@@ -1,0 +1,54 @@
+# Persona sessions
+
+A persona session is a usability test of one lab scenario: a DeepSeek agent plays one
+realistic participant from `library/` and works on the scenario the way a student does in
+the IDE: edit firmware, press Run, read the report, take hints. The rules the agent follows
+are in [PERSONA_MO.md](PERSONA_MO.md).
+
+## Run one
+
+```bash
+# 1. The participant surface (firmware, problem statement, renode notes) from the image:
+python3 factory/personas/session.py extract \
+  --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse --out ~/lab-sessions/surfaces/ghosttag
+# 2. A session (blocks of 20 character-minutes; stops on pass, give-up, out of runs or time):
+python3 factory/personas/session.py start --persona factory/personas/library/ioana-popescu.yaml \
+  --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse \
+  --surface ~/lab-sessions/surfaces/ghosttag \
+  --hints factory/personas/hints/nrf52840-swarm-ghosttag-apocalypse.md \
+  --env TAG_COUNT=6 --env SIMULATION_SECONDS=8 \
+  --sessions-root ~/lab-sessions --results-dir factory/results/personas/ghosttag
+```
+
+Keep `--sessions-root` outside every git repository: the agent's file tools are limited to
+its workspace, and opencode widens the project to an enclosing repository.
+
+## What runs where
+
+- [session.py](session.py) builds `<session>/workspace` (the agent's whole world) and
+  `<session>/private` (state, brief, config, block snapshots, runs), then calls
+  `~/workhorse/run-task-renode.sh` once per block with `WORKHORSE_CFG` set to the session's
+  locked-down opencode config (bash: only `./run-twin` and `./hint`; no web, no subagents, no
+  files outside the workspace). The config keeps the `{env:FEP_OWNER_TOKEN}` reference; the
+  launcher reads the owner token itself.
+- [twin.py](twin.py) is behind `./run-twin` and `./hint`. A run is a cluster job
+  (`factory/bin/lab run`) with the scenario image; the agent sees the log without lab
+  markers, the check list and `output/report.html`. Platform failures are refunded.
+- [feedback.py](feedback.py) holds the feedback form (ratings, the 10 SUS statements, NPS,
+  stuck points, mode-specific findings or review) and its validation.
+
+## Results
+
+`<results-dir>/<session-id>/` gets `summary.json`, `journal.md`, `feedback.json` and
+`rNN.txt` (exactly what the agent saw for each run). `summary.json`
+(`persona.summary/1`) has the end reason, per-block changed lines and pace overruns, runs
+with check progress and timings, hints with their block, tokens, wall time, the parsed
+feedback and the SUS score.
+
+## Tests
+
+```bash
+./.lab run --image renode-lab/pytest:py3.12 --firmware factory/personas --firmware-path /work \
+  --cpu 2 --mem 2Gi --id persona-tests --cmd 'cd /work && python3 -m pytest -q -p no:cacheprovider tests'
+```
+The tests use a fake `lab` and a scripted fake launcher; they never call a model or the cluster.

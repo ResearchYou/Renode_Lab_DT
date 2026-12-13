@@ -42,6 +42,10 @@ below holds and the evidence is in the branch.
   and `/workspace/output/report.html`, and exits 0 only if the run passed.
 - A build failure still produces a report that shows the compiler errors.
 - Runs offline, within 4 CPU / 4 GiB, in under 5 minutes wall time on a worker.
+- Works the way the platform starts it: `bash -lc "exec /workspace/scripts/entrypoint.sh"`,
+  no extra environment, `/workspace/firmware` and `/workspace/renode` read-only (build in
+  `/tmp`), only `/workspace/output` writable. Variants (course lab vs hackathon) are image
+  tags set by a build arg, never a participant-editable file.
 - Deterministic: the same firmware gives the same check results on every run.
 
 ## 4. Image

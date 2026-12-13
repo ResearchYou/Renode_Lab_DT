@@ -1,0 +1,590 @@
+#!/usr/bin/env python3
+"""Run one usability session: a persona plays a lab scenario in timed blocks.
+
+Build the participant surface first, then start the session::
+
+    session.py extract --image registry/scenario:x --out /tmp/surface
+    session.py start --persona library/ioana-popescu.yaml --image registry/scenario:x \\
+        --surface /tmp/surface --hints hints/scenario.md --sessions-root sessions \\
+        --results-dir results
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import difflib
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+import feedback
+
+SCHEMA_STATE = "persona.state/1"
+SCHEMA_SUMMARY = "persona.summary/1"
+HERE = Path(__file__).resolve().parent
+PERSONA_MO = HERE / "PERSONA_MO.md"
+RUNS_DIR = Path("/home/cez/workhorse/runs/renode")
+LAUNCHER = Path("/home/cez/workhorse/run-task-renode.sh")
+BASE_CONFIG = Path("/home/cez/workhorse/config-renode/opencode/opencode.json")
+LAB = HERE.parent / "bin" / "lab"
+SURFACE_PARTS = ("firmware", "problem", "renode")
+JOURNAL_TAIL = 2000
+GIVE_UP = "I GIVE UP"
+PACE_FACTOR = 1.5
+BLOCK_TIMEOUT = 4 * 3600
+HINT_RE = re.compile(r"^## Hint (\d+)\s*$")
+SLUG_CLEAN_RE = re.compile(r"[^a-z0-9]+")
+
+
+def utc_stamp() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso_utc(moment: datetime | None = None) -> str:
+    return (moment or utc_stamp()).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def slugify(text: str) -> str:
+    return SLUG_CLEAN_RE.sub("-", text.lower()).strip("-")
+
+
+def image_slug(image: str) -> str:
+    """The part of the image tag after the last ``:``, as a file-name safe slug."""
+    tag = image.rsplit(":", 1)[-1] if ":" in image.split("/")[-1] else image.rsplit("/", 1)[-1]
+    slug = slugify(tag)
+    if not slug:
+        raise ValueError(f"cannot make a session name from image {image!r}")
+    return slug
+
+
+def write_atomic(path: Path, text: str) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+def parse_hints(text: str) -> list[str]:
+    """Split a hint ladder into hint texts, one per ``## Hint N`` heading."""
+    hints: list[list[str]] = []
+    for line in text.splitlines():
+        match = HINT_RE.match(line)
+        if match:
+            hints.append([])
+        elif hints:
+            hints[-1].append(line)
+    return ["\n".join(hint).strip() for hint in hints]
+
+
+def render_value(value: Any, depth: int = 0) -> list[str]:
+    if isinstance(value, dict):
+        lines = []
+        for key, inner in value.items():
+            if isinstance(inner, (dict, list)):
+                lines.append("  " * depth + f"**{key}**:")
+                lines.extend(render_value(inner, depth + 1))
+            else:
+                lines.append("  " * depth + f"**{key}**: {inner}")
+        return lines
+    if isinstance(value, list):
+        return ["  " * depth + f"- {item}" for item in value]
+    return ["  " * depth + str(value)]
+
+
+def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int, max_block_runs: int,
+                 block_minutes: int) -> str:
+    name = persona["name"]
+    header = ["# Your character", ""]
+    for key, value in persona.items():
+        header.append(f"## {key}")
+        header.extend(render_value(value, 1) if isinstance(value, (dict, list)) else [str(value)])
+        header.append("")
+    rules = [
+        "# This session",
+        "",
+        "You work only inside this workspace:",
+        "- `firmware/`: your code.",
+        "- `problem/`: the task statement. `renode/`: notes about the emulated hardware.",
+        "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
+        "- `journal.md`: your think-aloud notes. `hints-seen.md`: the hints you took.",
+        "- `./run-twin`: builds and runs your firmware on the emulated hardware. `./hint`: the next hint.",
+        "",
+        "Your budgets for the whole session:",
+        f"- {minutes} minutes of the character's time, in blocks of {block_minutes} minutes.",
+        f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `./run-twin --last` is free.",
+        f"- {hints} hints.",
+        f"- A pace of about {persona.get('pace', {}).get('lines_per_block', '?')} changed code lines per block.",
+        f"- Mode: {persona.get('mode', 'solve')}.",
+        "",
+        "`./run-twin` takes 2-4 minutes: call it with a 600000 ms timeout. If a run is cut off or you lose its "
+        "output, `./run-twin --last` shows the last result again for free.",
+        "End every block with `BLOCK DONE`. If you give up, write `I GIVE UP` and the reason in the journal "
+        "and your final message.",
+        "",
+    ]
+    return "\n".join(header + rules)
+
+
+def load_persona(path: Path) -> dict[str, Any]:
+    persona = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(persona, dict):
+        raise ValueError(f"{path}: a persona file must hold a YAML mapping")
+    for key in ("id", "name"):
+        if not isinstance(persona.get(key), str) or not persona[key].strip():
+            raise ValueError(f"{path}: persona needs a non-empty {key}")
+    budget = persona.get("budget") or {}
+    for key in ("minutes", "runs", "hints"):
+        if not isinstance(budget.get(key), int) or budget[key] < 0:
+            raise ValueError(f"{path}: budget needs a whole number of {key}")
+    return persona
+
+
+def build_config(base_path: Path, brief_path: Path, effort: str) -> dict[str, Any]:
+    """The base config, locked down to the workspace and the twin commands."""
+    config = json.loads(base_path.read_text(encoding="utf-8"))
+    for section in ("provider", "providers"):
+        for provider in (config.get(section) or {}).values():
+            key = (provider.get("options") or {}).get("apiKey") or (provider.get("settings") or {}).get("apiKey")
+            if key is not None and not key.startswith("{env:"):
+                raise ValueError(f"{base_path}: a provider apiKey is a literal value; use an {{env:VAR}} reference")
+            for model in (provider.get("models") or {}).values():
+                model.setdefault("options", {})["reasoningEffort"] = effort
+    config["instructions"] = [str(PERSONA_MO), str(brief_path)]
+    permission = copy.deepcopy(config.get("permission") or {})
+    permission["bash"] = {"*": "deny", "./run-twin*": "allow", "./hint*": "allow"}
+    for name in ("task", "external_directory", "webfetch", "websearch"):
+        permission[name] = "deny"
+    config["permission"] = permission
+    return config
+
+
+def write_wrapper(path: Path, subcommand: str, session_dir: Path) -> None:
+    path.write_text(
+        "#!/usr/bin/env bash\n"
+        f'exec python3 "{HERE / "twin.py"}" {subcommand} --session "{session_dir}" "$@"\n',
+        encoding="utf-8",
+    )
+    path.chmod(0o755)
+
+
+def snapshot(source: Path, target: Path) -> None:
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns("build", ".git", "__pycache__"))
+
+
+def count_changed_lines(start: Path, end: Path) -> int:
+    """Added plus removed non-blank lines across every file of the two snapshots."""
+    names = {p.relative_to(root).as_posix() for root, _ in ((start, None), (end, None)) for p in root.rglob("*")}
+    changed = 0
+    for name in sorted(names):
+        before = read_lines(start / name)
+        after = read_lines(end / name)
+        for line in difflib.unified_diff(before, after, lineterm="", n=0):
+            if line[:1] in "+-" and not line.startswith(("+++", "---")) and line[1:].strip():
+                changed += 1
+    return changed
+
+
+def read_lines(path: Path) -> list[str]:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+
+
+def block_message(block: int, max_blocks: int, minute: int, minutes: int, runs_left: int, hints_left: int,
+                  persona: dict[str, Any], overrun_lines: int | None) -> str:
+    lines = [f"Block {block} of {max_blocks} starts (minute {minute} of {minutes}). "
+             f"Runs left {runs_left}, hints left {hints_left}."]
+    if block == 1:
+        lines.append(f"You have just sat down; start the way {persona['name']} would.")
+    elif overrun_lines is not None:
+        pace = (persona.get("pace") or {}).get("lines_per_block", 0)
+        lines.append(f"Note from the organisers: last block you changed {overrun_lines} lines; "
+                     f"{persona['name']} manages about {pace} lines in 20 minutes. Keep to that pace.")
+    return " ".join(lines) + "\n"
+
+
+def private_dir(state: dict[str, Any]) -> Path:
+    return Path(state["private"])
+
+
+def session_id(state: dict[str, Any]) -> str:
+    return private_dir(state).parent.name
+
+
+def config_file(state: dict[str, Any]) -> Path:
+    """The session's opencode.json."""
+    return private_dir(state) / "config" / "opencode" / "opencode.json"
+
+
+def parse_events(lines: list[str]) -> tuple[str | None, dict[str, int], str]:
+    """Session id, summed step tokens and the last text part of launcher JSONL events."""
+    session: str | None = None
+    tokens = {"input": 0, "output": 0, "reasoning": 0}
+    last_text = ""
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        if session is None and isinstance(event.get("sessionID"), str):
+            session = event["sessionID"]
+        # opencode --format json: {"type": "text"|"step_finish"|..., "sessionID": ..., "part": {...}}
+        part = event.get("part") if isinstance(event.get("part"), dict) else {}
+        if event.get("type") == "text" and isinstance(part.get("text"), str):
+            last_text = part["text"]
+        if event.get("type") == "step_finish":
+            for key in tokens:
+                value = (part.get("tokens") or {}).get(key)
+                tokens[key] += value if isinstance(value, int) else 0
+    return session, tokens, last_text
+
+
+def copy_results(session_dir: Path, results_dir: Path) -> None:
+    """Copy the summary, journal, feedback and every participant view into the results directory."""
+    target = results_dir / session_dir.name
+    target.mkdir(parents=True, exist_ok=True)
+    workspace = session_dir / "workspace"
+    files = [workspace / "journal.md", workspace / "feedback.json"]
+    files += sorted((session_dir / "private" / "runs").glob("r*/participant.txt"))
+    for path in files:
+        if path.is_file():
+            name = f"{path.parent.name}.txt" if path.name == "participant.txt" else path.name
+            shutil.copyfile(path, target / name)
+    shutil.copyfile(session_dir / "private" / "summary.json", target / "summary.json")
+
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    slug = image_slug(args.image)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = out.parent / f".{slug}-extract"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    command = [args.lab, "run", "--image", args.image, "--cmd", "true",
+               "--collect", "/workspace/firmware_seed", "--collect", "/workspace/problem_seed",
+               "--collect", "/workspace/renode", "--out", str(tmp), "--id", f"{slug}-extract"]
+    exit_code = subprocess.run(command).returncode
+    if exit_code != 0:
+        print(f"extract: the lab run failed ({exit_code}); see {tmp}", file=sys.stderr)
+        return 1
+    for name, source in zip(SURFACE_PARTS, ("firmware_seed", "problem_seed", "renode")):
+        origin = tmp / "output" / source
+        if not origin.exists():
+            print(f"extract: {origin} is missing; does the image build the participant surface?", file=sys.stderr)
+            return 1
+        target = out / name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.move(str(origin), str(target))
+    print(out)
+    return 0
+
+
+def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_dir: Path,
+                    max_blocks: int) -> dict[str, Any]:
+    """Fill the layout of a new session and return its starting state."""
+    workspace = session_dir / "workspace"
+    private = session_dir / "private"
+    for folder in (workspace / "output", private / "config" / "opencode", private / "blocks", private / "runs"):
+        folder.mkdir(parents=True)
+    for name in SURFACE_PARTS:
+        source = Path(args.surface) / name
+        if not source.is_dir():
+            raise FileNotFoundError(f"surface is missing {source}")
+        shutil.copytree(source, workspace / name)
+    (workspace / "journal.md").write_text(f"# Journal of {persona['name']}\n\n", encoding="utf-8")
+    write_wrapper(workspace / "run-twin", "run", private)
+    write_wrapper(workspace / "hint", "hint", private)
+
+    hints = parse_hints(Path(args.hints).read_text(encoding="utf-8"))
+    if not hints:
+        raise ValueError(f"{args.hints}: no '## Hint N' headings")
+    (private / "hints.json").write_text(json.dumps(hints, indent=2) + "\n", encoding="utf-8")
+
+    (private / "brief.md").write_text(
+        render_brief(persona, minutes=max_blocks * args.block_minutes, runs=persona["budget"]["runs"],
+                     hints=persona["budget"]["hints"], max_block_runs=args.max_block_runs,
+                     block_minutes=args.block_minutes),
+        encoding="utf-8",
+    )
+    config = build_config(Path(args.base_config), private / "brief.md", persona.get("reasoning_effort", "medium"))
+    write_atomic(private / "config" / "opencode" / "opencode.json", json.dumps(config, indent=2) + "\n")
+
+    return {
+        "schema": SCHEMA_STATE, "image": args.image, "env": args.env, "lab": str(Path(args.lab).resolve()),
+        "workspace": str(workspace.resolve()),
+        "private": str(private.resolve()), "run_prefix": f"p-{secrets.token_hex(4)}",
+        "cpu": args.cpu, "mem": args.mem, "timeout": args.timeout, "block": 1,
+        "block_minutes": args.block_minutes, "block_runs": 0, "max_block_runs": args.max_block_runs,
+        "runs_left": persona["budget"]["runs"], "hints_left": persona["budget"]["hints"],
+        "runs": [], "hints": [], "passed": False, "session": None,
+    }
+
+
+def create_session(args: argparse.Namespace) -> tuple[Path, Path, dict[str, Any], dict[str, Any], int]:
+    """Create the layout for one session: its directory, state path, state, persona and block count."""
+    persona = load_persona(Path(args.persona))
+    # Refuse a bad base config (for example a literal apiKey) before creating anything on disk.
+    build_config(Path(args.base_config), Path("brief.md"), persona.get("reasoning_effort", "medium"))
+    name = f"{image_slug(args.image)}--{persona['id']}--{utc_stamp().strftime('%Y%m%dT%H%M%SZ')}"
+    session_dir = Path(args.sessions_root) / name
+    if session_dir.exists():
+        raise FileExistsError(f"{session_dir} already exists")
+    max_blocks = args.max_blocks or persona["budget"]["minutes"] // args.block_minutes
+    state = prepare_session(args, persona, session_dir, max_blocks)
+    state_path = session_dir / "private" / "state.json"
+    write_state(state_path, state)
+    return session_dir, state_path, state, persona, max_blocks
+
+
+def run_launcher(session_dir: Path, private: Path, state: dict[str, Any], block: int, message: str,
+              launcher: Path, runs_dir: Path) -> dict[str, Any]:
+    """Run one opencode block through the launcher and measure it."""
+    block_dir = private / "blocks" / f"b{block:02d}"
+    block_dir.mkdir(parents=True, exist_ok=True)
+    workspace = Path(state["workspace"])
+    snapshot(workspace / "firmware", block_dir / "start")
+    message_file = block_dir / "message.md"
+    message_file.write_text(message, encoding="utf-8")
+
+    write_state(private / "state.json", state)
+    name = f"{session_dir.name}-b{block:02d}"
+    command = [str(launcher), name, str(message_file)]
+    if state.get("session"):
+        command += ["--session", state["session"]]
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(command, capture_output=True, text=True, timeout=BLOCK_TIMEOUT,
+                              env=launcher_env(state))
+        exit_code = proc.returncode
+    except subprocess.TimeoutExpired:
+        exit_code = 124
+    wall = round(time.monotonic() - started, 1)
+    # twin.py updated state.json during the block (runs, budgets, passed): reload it so the
+    # driver never writes back a stale copy.
+    fresh = json.loads((private / "state.json").read_text(encoding="utf-8"))
+    state.clear()
+    state.update(fresh)
+    events = copy_launcher_output(name, runs_dir, block_dir)
+    session, tokens, text = parse_events(events)
+    if session:
+        state["session"] = session
+    snapshot(workspace / "firmware", block_dir / "end")
+    return {
+        "n": block, "lines_changed": count_changed_lines(block_dir / "start", block_dir / "end"),
+        "runs": state["block_runs"], "tokens": tokens, "wall_seconds": wall,
+        "launcher_exit": exit_code, "final_text": text,
+    }
+
+
+def copy_launcher_output(name: str, runs_dir: Path, block_dir: Path) -> list[str]:
+    """Copy the launcher's event and error files into the block and return the event lines."""
+    lines: list[str] = []
+    for suffix in ("jsonl", "err"):
+        source = runs_dir / f"{name}.{suffix}"
+        if not source.exists():
+            (block_dir / f"launcher.{suffix}").write_text("", encoding="utf-8")
+            continue
+        shutil.copyfile(source, block_dir / f"launcher.{suffix}")
+        if suffix == "jsonl":
+            lines = source.read_text(encoding="utf-8", errors="replace").splitlines()
+    return lines
+
+
+def write_state(state_path: Path, state: dict[str, Any]) -> None:
+    write_atomic(state_path, json.dumps(state, indent=2) + "\n")
+
+
+def journal_tail(state: dict[str, Any]) -> str:
+    path = Path(state["workspace"]) / "journal.md"
+    return path.read_text(encoding="utf-8", errors="replace")[-JOURNAL_TAIL:]
+
+
+def end_reason(state: dict[str, Any], record: dict[str, Any], failed_twice: bool) -> str | None:
+    """Why the session stops after this block, or ``None`` to continue."""
+    if state["passed"]:
+        return "passed"
+    if GIVE_UP in record["final_text"] or GIVE_UP in journal_tail(state):
+        return "gave_up"
+    if state["runs_left"] == 0:
+        return "out_of_runs"
+    if failed_twice:
+        return "launcher_error"
+    return None
+
+
+def run_launcher_block(session_dir: Path, private: Path, state: dict[str, Any], block: int,
+                       launcher: Path, runs_dir: Path, max_blocks: int, minutes: int,
+                       persona: dict[str, Any], previous: int) -> dict[str, Any]:
+    state.update({"block": block, "block_runs": 0})
+    pace = (persona.get("pace") or {}).get("lines_per_block", 0)
+    overrun = previous if previous > pace * PACE_FACTOR else None
+    message = block_message(block, max_blocks, (block - 1) * state["block_minutes"], minutes,
+                            state["runs_left"], state["hints_left"], persona, overrun)
+    record = run_launcher(session_dir, private, state, block, message, launcher, runs_dir)
+    write_state(private / "state.json", state)
+    record["pace_overrun"] = overrun is not None
+    return record
+
+
+def read_feedback(state: dict[str, Any], mode: str) -> tuple[dict[str, Any] | None, list[str]]:
+    path = Path(state["workspace"]) / "feedback.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, [f"feedback.json could not be read: {exc}"]
+    if not isinstance(doc, dict):
+        return None, ["feedback.json must hold one JSON object"]
+    problems = feedback.validate(doc, mode)
+    return (None if problems else doc), problems
+
+
+def ask_feedback(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], reason: str,
+                 launcher: Path, runs_dir: Path) -> tuple[dict[str, Any] | None, list[str]]:
+    """Ask for feedback.json, once more if it does not validate; returns the doc and the problems."""
+    mode = persona.get("mode", "solve")
+    message = (f"The session is over ({reason}). Write feedback.json in the workspace, answering as "
+               f"{persona['name']}, exactly in this format:\n{feedback.schema_text(mode)}")
+    send_feedback_block(session_dir, state, message, launcher, runs_dir, 0)
+    doc, problems = read_feedback(state, mode)
+    if problems:
+        retry = ("feedback.json still has problems, rewrite the whole file:\n- " + "\n- ".join(problems)
+                 + "\n\n" + message)
+        send_feedback_block(session_dir, state, retry, launcher, runs_dir, 1)
+        doc, problems = read_feedback(state, mode)
+    return doc, problems
+
+
+def launcher_env(state: dict[str, Any]) -> dict[str, str]:
+    """The launcher environment: the workspace and the locked-down config dir.
+
+    The config keeps its ``{env:...}`` apiKey reference; the launcher reads the owner token
+    itself, so no key is ever written to disk here.
+    """
+    return dict(os.environ, WORKHORSE_WT=state["workspace"],
+                WORKHORSE_CFG=str(private_dir(state) / "config"))
+
+
+def send_feedback_block(session_dir: Path, state: dict[str, Any], text: str, launcher: Path,
+                       runs_dir: Path, attempt: int) -> None:
+    block_dir = private_dir(state) / "blocks" / f"feedback{attempt + 1}"
+    block_dir.mkdir(exist_ok=True)
+    message_file = block_dir / "message.md"
+    message_file.write_text(text, encoding="utf-8")
+    name = f"{session_dir.name}-fb{attempt + 1}"
+    command = [str(launcher), name, str(message_file)]
+    if state.get("session"):
+        command += ["--session", state["session"]]
+    try:
+        subprocess.run(command, capture_output=True, text=True, timeout=BLOCK_TIMEOUT, env=launcher_env(state))
+    except subprocess.TimeoutExpired:
+        pass
+    copy_launcher_output(name, runs_dir, block_dir)
+
+
+def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, Any], reason: str,
+                  blocks: list[dict[str, Any]], doc: dict[str, Any] | None,
+                  problems: list[str]) -> dict[str, Any]:
+    tokens_total = {key: sum(b["tokens"][key] for b in blocks) for key in ("input", "output", "reasoning")}
+    first_pass = next((run["n"] for run in state["runs"] if run.get("passed")), None)
+    return {
+        "schema": SCHEMA_SUMMARY, "session_id": session_dir.name,
+        "persona": {"id": persona["id"], "name": persona["name"], "mode": persona.get("mode", "solve"),
+                    "reasoning_effort": persona.get("reasoning_effort", "medium")},
+        "image": state["image"], "end_reason": reason, "passed": state["passed"],
+        "blocks": [{k: v for k, v in block.items() if k != "final_text"} for block in blocks],
+        "runs": state["runs"], "hints": state["hints"], "first_pass_run": first_pass,
+        "tokens_total": tokens_total, "wall_seconds": round(sum(b["wall_seconds"] for b in blocks), 1),
+        "feedback": doc, "feedback_problems": problems,
+        "sus": feedback.sus_score(doc["sus"]) if doc and not problems else None,
+    }
+
+
+def cmd_start(args: argparse.Namespace) -> int:
+    session_dir, _, state, persona, max_blocks = create_session(args)
+    private = session_dir / "private"
+    if args.dry_run:
+        print(session_dir)
+        print(private / "brief.md")
+        return 0
+
+    launcher = Path(args.launcher)
+    runs_dir = Path(args.runs_dir)
+    minutes = max_blocks * args.block_minutes
+    blocks: list[dict[str, Any]] = []
+    reason: str | None = None
+    while not reason:
+        previous = blocks[-1]["lines_changed"] if blocks else 0
+        record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir,
+                                    max_blocks, minutes, persona, previous)
+        blocks.append(record)
+        failed_twice = len(blocks) > 1 and record["launcher_exit"] != 0 and blocks[-2]["launcher_exit"] != 0
+        reason = end_reason(state, record, failed_twice)
+        if not reason and len(blocks) >= max_blocks:
+            reason = "out_of_time"
+    assert reason is not None
+
+    doc, problems = ask_feedback(session_dir, state, persona, reason, launcher, runs_dir)
+    summary = build_summary(session_dir, persona, state, reason, blocks, doc, problems)
+    write_atomic(private / "summary.json", json.dumps(summary, indent=2) + "\n")
+    copy_results(session_dir, Path(args.results_dir))
+    print(json.dumps({"session": str(session_dir), "end_reason": reason, "passed": state["passed"]}))
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    extract = sub.add_parser("extract", help="build the participant surface of an image")
+    extract.add_argument("--image", required=True)
+    extract.add_argument("--out", required=True)
+    extract.add_argument("--lab", default=str(LAB))
+
+    start = sub.add_parser("start", help="run one persona session")
+    start.add_argument("--persona", required=True)
+    start.add_argument("--image", required=True)
+    start.add_argument("--surface", required=True)
+    start.add_argument("--hints", required=True)
+    start.add_argument("--sessions-root", required=True)
+    start.add_argument("--results-dir", required=True)
+    start.add_argument("--env", action="append", default=[])
+    start.add_argument("--block-minutes", type=int, default=20)
+    start.add_argument("--max-blocks", type=int, default=None)
+    start.add_argument("--max-block-runs", type=int, default=4)
+    start.add_argument("--launcher", default=str(LAUNCHER))
+    start.add_argument("--base-config", default=str(BASE_CONFIG))
+    start.add_argument("--runs-dir", default=str(RUNS_DIR))
+    start.add_argument("--lab", default=str(LAB))
+    start.add_argument("--cpu", default="4")
+    start.add_argument("--mem", default="4Gi")
+    start.add_argument("--timeout", type=int, default=900)
+    start.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args()
+    try:
+        if args.command == "extract":
+            return cmd_extract(args)
+        return cmd_start(args)
+    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+        print(f"session: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,235 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+import feedback
+import session
+
+FEEDBACK = {
+    "persona_id": "test-persona", "finished": True, "minutes_spent": 25,
+    "ratings": {"task_clarity": 4, "difficulty": 3, "fun": 4, "learning": 5,
+                "report_usefulness": 3, "error_messages": 2, "realism": 4, "hints_quality": 4},
+    "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2], "nps": 7,
+    "stuck_points": [{"what": "crc", "minutes": 8, "resolved_by": "hint 1"}],
+    "confusing_terms": ["epoch"], "best_moment": "first pass", "worst_moment": "replay gate",
+    "suggestions": ["more examples"], "quote": "Tough but fair.",
+}
+
+PASSING = [{"twin": True}]
+
+
+def write_feedback(tmp_path: Path, doc: dict | None = None, name: str = "agent-feedback.json") -> Path:
+    path = tmp_path / name
+    path.write_text(json.dumps(doc or FEEDBACK))
+    return path
+
+
+def test_config_restricts_bash_and_sets_effort(agent) -> None:
+    result = agent([], "--dry-run")
+
+    assert result.returncode == 0, result.stderr
+    out = Path(result.stdout.splitlines()[0])
+    config = json.loads((out / "private" / "config" / "opencode" / "opencode.json").read_text())
+    assert config["permission"]["bash"] == {"*": "deny", "./run-twin*": "allow", "./hint*": "allow"}
+    for name in ("task", "external_directory", "webfetch", "websearch"):
+        assert config["permission"][name] == "deny"
+    assert config["permission"]["edit"] == "allow"
+    for section in ("provider", "providers"):
+        model = config[section]["fep"]["models"]["model-a"]
+        assert model["options"]["reasoningEffort"] == "low"
+    assert config["provider"]["fep"]["options"]["apiKey"] == "{env:FEP_OWNER_TOKEN}"
+    assert config["instructions"][0].endswith("PERSONA_MO.md") and Path(config["instructions"][0]).is_file()
+    assert config["instructions"][1].endswith("private/brief.md")
+
+
+def test_config_refuses_literal_api_key(agent, tmp_path: Path) -> None:
+    literal = tmp_path / "literal.json"
+    literal.write_text(json.dumps({"provider": {"fep": {"options": {"apiKey": "sk-live-secret"}}}}))
+    sessions = tmp_path / "sessions"
+
+    config_path = tmp_path / "opencode.json"
+    config = json.loads(config_path.read_text())
+    assert config["provider"]["fep"]["options"]["apiKey"].startswith("{env:")
+    config["provider"]["fep"]["options"]["apiKey"] = "sk-live-secret"
+    config_path.write_text(json.dumps(config))
+    result = agent([], "--dry-run")
+
+    assert result.returncode != 0
+    assert "apiKey" in result.stderr
+    assert not sessions.exists() or not any(sessions.iterdir())
+
+
+def test_brief_contains_character_and_rules(agent) -> None:
+    result = agent([], "--dry-run")
+
+    assert result.returncode == 0, result.stderr
+    brief = Path(result.stdout.splitlines()[1]).read_text()
+    assert brief.startswith("# Your character")
+    assert brief.startswith("# Your character")
+    assert "Test Persona" in brief
+    assert "**c**: a little" in brief
+    assert "- Renode" in brief
+    assert "600000 ms timeout" in brief and "`./run-twin --last`" in brief
+    assert "End every block with `BLOCK DONE`" in brief
+    assert "`I GIVE UP`" in brief
+    assert "6 runs of the twin in total" in brief
+
+
+def test_changed_lines_counts_non_blank_diff(tmp_path: Path) -> None:
+    start_dir = tmp_path / "start"
+    end_dir = tmp_path / "end"
+    start_dir.mkdir()
+    end_dir.mkdir()
+    (start_dir / "main.c").write_text("old one\n\nkeep\n")
+    (start_dir / "gone.c").write_text("removed line\n")
+    (end_dir / "main.c").write_text("new one\n\nkeep\nadded\n   \n")
+    (end_dir / "extra.c").write_text("fresh\n")
+
+    assert session.count_changed_lines(start_dir, end_dir) == 5
+
+
+def test_session_stops_when_passed(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+
+    result = agent([{"twin": True}, {"twin": True, "pass": True}, {"feedback": str(feedback)}])
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "passed"
+    assert summary["passed"] is True
+    assert [block["n"] for block in summary["blocks"]] == [1, 2]
+    assert [run["passed"] for run in summary["runs"]] == [False, True]
+    assert summary["first_pass_run"] == 2
+    assert summary["feedback_problems"] == []
+    assert summary["sus"] == 75.0
+
+
+def test_session_stops_on_give_up(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+
+    result = agent([{"journal": "not worth it", "text": "I GIVE UP, too hard", "feedback": str(feedback)}])
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "gave_up"
+    assert summary["passed"] is False
+    assert len(summary["blocks"]) == 1
+
+
+def test_give_up_in_journal_also_stops(agent, tmp_path: Path) -> None:
+    result = agent([{"journal": "I GIVE UP", "feedback": str(write_feedback(tmp_path))}])
+
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert result.returncode == 0
+    assert summary["end_reason"] == "gave_up"
+
+
+def test_session_stops_after_two_launcher_errors(agent, tmp_path: Path) -> None:
+    result = agent([{"fail": True}, {"fail": True}, {"twin": True}])
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "launcher_error"
+    assert len(summary["blocks"]) == 2
+
+
+def test_feedback_retry_lists_problems(agent, tmp_path: Path) -> None:
+    bad = write_feedback(tmp_path, {"persona_id": "test-persona", "sus": [1, 2, 3]}, "bad.json")
+    good = write_feedback(tmp_path, name="good.json")
+
+    result = agent([{"text": "I GIVE UP", "feedback": str(bad)}, {"feedback": str(bad)}, {"feedback": str(good)}])
+
+    assert result.returncode == 0, result.stderr
+    out = next((tmp_path / "sessions").iterdir())
+    retry = (out / "private" / "blocks" / "feedback2" / "message.md").read_text()
+    assert retry.startswith("feedback.json still has problems")
+    assert "- sus must list exactly 10" in retry
+    summary = json.loads((out / "private" / "summary.json").read_text())
+    assert summary["feedback_problems"] == []
+    assert summary["sus"] == 75.0
+
+
+def test_feedback_problems_recorded_after_retry(agent, tmp_path: Path) -> None:
+    bad = write_feedback(tmp_path, {"persona_id": "test-persona", "sus": [1, 2, 3]})
+
+    result = agent([{"text": "I GIVE UP", "feedback": str(bad)}])
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["feedback"] is None
+    assert summary["sus"] is None
+    assert summary["feedback_problems"]
+
+
+def test_summary_and_results_copied(agent, tmp_path: Path) -> None:
+    result = agent([{"twin": True, "pass": True}, {"feedback": str(write_feedback(tmp_path))}])
+
+    assert result.returncode == 0, result.stderr
+    name = next((tmp_path / "sessions").iterdir()).name
+    assert name.startswith("scenario--test-persona--")
+    copied = tmp_path / "results" / name
+    assert sorted(path.name for path in copied.iterdir()) == [
+        "feedback.json", "journal.md", "r01.txt", "summary.json"]
+    summary = json.loads((copied / "summary.json").read_text())
+    assert summary["schema"] == "persona.summary/1"
+    assert summary["persona"] == {"id": "test-persona", "name": "Test Persona", "mode": "solve",
+                                  "reasoning_effort": "low"}
+    assert summary["tokens_total"] == {"input": 100, "output": 20, "reasoning": 5}
+    assert (copied / "journal.md").read_text().startswith("# Journal of Test Persona")
+
+
+def test_dry_run_launches_nothing(agent, tmp_path: Path) -> None:
+    result = agent([], "--dry-run")
+
+    assert result.returncode == 0, result.stderr
+    out = Path(result.stdout.splitlines()[0])
+    assert (out / "workspace" / "journal.md").read_text() == "# Journal of Test Persona\n\n"
+    assert (out / "workspace" / "run-twin").stat().st_mode & 0o111
+    assert (out / "workspace" / "problem" / "problem.md").is_file()
+    assert not (out / "private" / "runs" / "r01").exists()
+
+
+def test_session_out_of_time(agent, tmp_path: Path) -> None:
+    steps = [{"twin": True} for _ in range(2)]
+
+    result = agent(steps, "--max-blocks", "2")
+
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert result.returncode == 0
+    assert summary["end_reason"] == "out_of_time"
+    assert len(summary["blocks"]) == 2
+
+
+def test_pace_note_only_after_an_overrun() -> None:
+    persona = {"name": "Test Persona", "pace": {"lines_per_block": 10}}
+    message = session.block_message(2, 5, 20, 100, 6, 3, persona, 99)
+    assert message.startswith("Block 2 of 5 starts (minute 20 of 100). Runs left 6, hints left 3.")
+    assert "Note from the organisers: last block you changed 99 lines" in message
+    message = session.block_message(1, 5, 0, 100, 6, 3, persona, None)
+    assert message.startswith("Block 1 of 5 starts (minute 0 of 100). Runs left 6, hints left 3.")
+    assert "You have just sat down; start the way Test Persona would." in message
+
+
+def test_feedback_text_mentions_every_sus_statement() -> None:
+    assert "lab environment" in feedback.schema_text("solve")
+
+
+def test_launcher_gets_env_config_resume_and_block_minutes(agent, tmp_path: Path) -> None:
+    result = agent([{"twin": True}, {"twin": True}, {"journal": "I GIVE UP"}, {}])
+
+    assert result.returncode == 0, result.stderr
+    events = tmp_path / "events"
+    name = next((tmp_path / "sessions").iterdir()).name
+    first = json.loads((events / f"{name}-b01.argv").read_text())
+    second = json.loads((events / f"{name}-b02.argv").read_text())
+    assert "--session" not in first
+    assert second[-2:] == ["--session", "ses_test"]
+    assert (events / f"{name}-b01.apikey").read_text() == "{env:FEP_OWNER_TOKEN}"
+    assert (events / f"{name}-b02.message").read_text().startswith("Block 2 of 6 starts (minute 20 of 120).")
+    summary = json.loads((tmp_path / "sessions" / name / "private" / "summary.json").read_text())
+    assert [run["n"] for run in summary["runs"]] == [1, 2]
+    assert summary["blocks"][0]["runs"] == 1 and summary["blocks"][2]["runs"] == 0
+    assert summary["end_reason"] == "gave_up"
