@@ -18,7 +18,7 @@ set -euo pipefail
 
 HOST="${LAB_HOST:-cloud_s1}"
 REMOTE=/srv/lab/bin/lab-remote
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30
           -o ControlMaster=auto -o "ControlPath=$HOME/.ssh/lab-cm-%C" -o ControlPersist=15m)
 
