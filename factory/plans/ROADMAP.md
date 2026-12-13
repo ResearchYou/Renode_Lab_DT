@@ -1,0 +1,31 @@
+# Scenario roadmap
+
+Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
+design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
+reference -> starter -> validator (labkit) -> mutation matrix -> measurements ->
+persona sessions -> fixes from feedback -> platform image.
+
+Status: `idea`, `spec`, `spike`, `build`, `test`, `personas`, `ready`.
+
+| # | Scenario (branch) | Hardware and topology | What participants build | Status |
+|---|---|---|---|---|
+| 1 | AquaLine water plant (`stm32f4-multi/modbus-water-plant`) | 6x STM32F4 on one RS-485 bus (UART hub); 5 trusted field devices with plant physics | Modbus RTU master: CRC, framing, polling schedule, timeouts/retries, exceptions, level and chlorine control, turbidity interlock, alarms to an HMI node | spike |
+| 2 | CAN body gateway (`stm32f4-multi/can-body-gateway`) | 5x STM32F4 with bxCAN on two CAN hubs (powertrain, body) | Gateway routing and filtering, signal packing (Intel/Motorola), cyclic timing, bus-off recovery, UDS 0x10/0x22/0x27 with seed/key | idea (needs CAN spike) |
+| 3 | Quadcopter altitude hold (`stm32f4/quad-altitude-hold`) | Flight controller + trusted physics node over SPI/UART at 1 kHz | Sensor fusion (complementary filter), cascaded PID, saturation and anti-windup, failsafe on sensor loss | idea |
+| 4 | Battery management (`stm32f4-multi/bms-daisy-chain`) | BMS master + 4 cell-monitor nodes in a UART daisy chain, trusted pack model | Cell polling with CRC, SoC (coulomb counting + OCV), balancing, OV/UV/OT protection with contactor timing | idea |
+| 5 | Secure boot and OTA (`nrf52840/secure-ota`) | nRF52840 with two flash slots, update server node over UART | Signature check (ed25519 provided), A/B swap, rollback on failed health check, power cut mid-update, anti-rollback counter | idea |
+| 6 | CubeSat on-board computer (`stm32f4-multi/cubesat-obc`) | OBC, EPS, ADCS, radio nodes on CAN; orbit/eclipse model | Mode state machine, CCSDS space packets, telecommand authentication, power budget in eclipse, watchdog | idea |
+| 7 | Ethernet Modbus TCP gateway (`stm32f746/modbus-tcp-gateway`) | STM32F746 Ethernet + RS-485 field bus; trusted SCADA client node | Zephyr networking, Modbus TCP to RTU bridging, transaction ids, concurrency, timeouts | idea |
+| 8 | Priority inversion clinic (`stm32f4/pathfinder-inversion`) | Single STM32F4, Zephyr threads, trace output | Diagnose missed deadlines from traces, fix with priority inheritance and work queues | idea |
+| 9 | Redundant safety controller (`stm32f4-multi/dual-channel-safety`) | 2 controller channels cross-checking over UART, e-stop chain, actuator node | 1oo2 voting, discrepancy detection, safe state within deadline, diagnostics coverage | idea |
+| 10 | Traffic corridor (`stm32f4-multi/traffic-green-wave`) | 4 intersection controllers on RS-485, vehicle flow model | Coordinated timing (green wave), pedestrian requests, emergency preemption, fail-flash mode | idea |
+| 11 | Fixed-point audio filter (`stm32f4/q15-audio-filter`) | STM32F4 with DMA ping-pong from an audio source node | q15 FIR/IIR, overflow handling, real-time deadline, SNR measured by the validator | idea |
+| 12 | Clock sync (`stm32f4-multi/ptp-lite-sync`) | 4 nodes with different clock drifts on CAN or Ethernet | PTP-like offset/delay estimation, servo, holdover; sync accuracy graded | idea |
+| 13 | BLE greenhouse (`nrf52840-swarm/greenhouse-duty-cycle`) | nRF52840 sensors + gateway on BLEMedium | Duty-cycled sampling, time slots, energy budget, missed-slot recovery | idea |
+| 14 | UART bootloader (`stm32f4/xmodem-bootloader`) | STM32F4 + host node sending a firmware image | XMODEM-CRC receive, flash programming rules, image validation, jump to app | idea |
+| 15 | Elevator group control (`stm32f4-multi/elevator-group`) | Car controllers + hall-call nodes on CAN | Dispatching (SCAN/LOOK), door interlocks, overload, fire service mode | idea |
+| 16 | Smart lock (`nrf52840/smart-lock-hardening`) | nRF52840 + keypad node + attacker node | Constant-time PIN check, lockout with persistent counter, tamper response, BLE pairing rules | idea |
+
+Existing scenarios to bring under the contract (personas and measurements first):
+`nrf52840-swarm/ghosttag-apocalypse`, `stm32f4/yubikey-challenge-response`,
+`rp2040-dual/*`, `stm32-dual/spi-protocol-v1`.
