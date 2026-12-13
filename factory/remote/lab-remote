@@ -281,7 +281,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             "image_pull_seconds": pull_seconds(pod["metadata"]["name"]),
         })
         if result.get("pod_scheduled"):
-            result["queue_seconds"] = round(result["pod_scheduled"] - created, 2)
+            result["queue_seconds"] = max(0.0, round(result["pod_scheduled"] - created, 2))  # k8s stamps are whole seconds
     if log_path.exists():
         for line in log_path.read_text(errors="replace").splitlines():
             if line.startswith("@@LAB_METRICS@@ "):
