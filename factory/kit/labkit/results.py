@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Collect the outcome of a lab run and write results.json and report.html.
+
+Typical use from a scenario validator::
+
+    results = Results("stm32-modbus-water-plant", "Water plant")
+    results.build(True, log_path=build_log)
+    results.check("crc", "Frames carry a valid CRC-16", crc_ok, weight=2)
+    results.write(Path("/workspace/output"))
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from . import logs
+
+SCHEMA = "labkit.results/1"
+GROUPS = ("build", "functional", "timing", "robustness", "safety", "security", "efficiency")
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+MAX_SERIES_POINTS = 2000
+MAX_TIMELINE = 500
+MAX_EVIDENCE = 12
+MAX_LINE = 400
+
+LEVELS = ("info", "warn", "error")
+BUILD_ERROR_LINES = 10
+BUILD_LOG_TAIL = 80
+TIMELINE_HEAD = 250
+TIMELINE_TAIL = 249
+
+_WARNING_RE = re.compile(r"\bwarning:", re.IGNORECASE)
+_ERROR_RE = re.compile(r"\berror:", re.IGNORECASE)
+
+
+def _clip(text: str, limit: int = MAX_LINE) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "\u2026"
+
+
+def _stride(count: int, limit: int) -> list[int]:
+    """Evenly spaced indices covering the whole range, always with first and last."""
+    return sorted({round(i * (count - 1) / (limit - 1)) for i in range(limit)})
+
+
+def _validate_id(kind: str, ident: str) -> None:
+    if not isinstance(ident, str) or not ID_RE.match(ident):
+        raise ValueError(f"bad {kind} id {ident!r}: use lowercase letters, digits, '_' or '-' (max 64)")
+
+
+class Results:
+    """One run's checks, metrics, series, timeline, logs and build log in schema order."""
+
+    def __init__(self, scenario_id: str, title: str, variant: str = "participant") -> None:
+        _validate_id("scenario", scenario_id)
+        self.scenario = {"id": scenario_id, "title": title, "variant": variant}
+        self._build: dict[str, Any] = {
+            "ok": True, "seconds": None, "warnings": 0, "errors": [], "log_tail": [],
+        }
+        self._run: dict[str, Any] = {}
+        self._checks: list[dict[str, Any]] = []
+        self._ids: set[str] = set()
+        self._metrics: list[dict[str, Any]] = []
+        self._series: list[dict[str, Any]] = []
+        self._series_ids: set[str] = set()
+        self._timeline: list[dict[str, Any]] = []
+        self._logs: list[dict[str, Any]] = []
+
+    def check(
+        self,
+        id: str,
+        title: str,
+        passed: bool,
+        *,
+        group: str = "functional",
+        weight: int = 1,
+        required: bool = True,
+        detail: str = "",
+        evidence: list[str] | None = None,
+        hint: str = "",
+    ) -> bool:
+        """Record one check, print it in the run log, and return ``passed``."""
+        _validate_id("check", id)
+        if id in self._ids:
+            raise ValueError(f"duplicate check id {id!r}")
+        if group not in GROUPS:
+            raise ValueError(f"unknown check group {group!r}; use one of {', '.join(GROUPS)}")
+        if weight < 1:
+            raise ValueError(f"weight must be at least 1, got {weight}")
+        self._ids.add(id)
+        self._checks.append({
+            "id": id,
+            "title": title,
+            "group": group,
+            "passed": bool(passed),
+            "weight": weight,
+            "required": required,
+            "detail": detail,
+            "evidence": [_clip(str(line)) for line in (evidence or [])[:MAX_EVIDENCE]],
+            "hint": hint,
+        })
+        verdict = "[PASS]" if passed else "[FAIL]"
+        print(f"{verdict} {title}: {detail}" if detail else f"{verdict} {title}")
+        return passed
+
+    def metric(
+        self,
+        name: str,
+        value: float | int | str,
+        *,
+        unit: str = "",
+        group: str = "functional",
+        target: str = "",
+    ) -> None:
+        if group not in GROUPS:
+            raise ValueError(f"unknown metric group {group!r}; use one of {', '.join(GROUPS)}")
+        self._metrics.append({"name": name, "value": value, "unit": unit, "group": group, "target": target})
+
+    def series(
+        self,
+        id: str,
+        title: str,
+        points: list[tuple[float, float]],
+        *,
+        x_label: str = "",
+        y_label: str = "",
+        step: bool = False,
+        bands: list[dict] | None = None,
+    ) -> None:
+        _validate_id("series", id)
+        if id in self._series_ids:
+            raise ValueError(f"duplicate series id {id!r}")
+        self._series_ids.add(id)
+        xy = [[float(x), float(y)] for x, y in points]
+        if len(xy) > MAX_SERIES_POINTS:
+            xy = [xy[i] for i in _stride(len(xy), MAX_SERIES_POINTS)]
+        self._series.append({
+            "id": id,
+            "title": title,
+            "x_label": x_label,
+            "y_label": y_label,
+            "step": bool(step),
+            "points": xy,
+            "bands": list(bands or []),
+        })
+
+    def event(self, t: float, source: str, text: str, level: str = "info") -> None:
+        if level not in LEVELS:
+            raise ValueError(f"unknown event level {level!r}; use one of {', '.join(LEVELS)}")
+        self._timeline.append({"t": float(t), "source": source, "level": level, "text": text})
+
+    def log(self, name: str, path: Path, *, tail_lines: int = 200) -> None:
+        """Attach the tail of a log file; a missing file is recorded, not raised."""
+        path = Path(path)
+        lines = logs.read_lines(path) if path.is_file() else []
+        tail = [_clip(line) for line in lines[-tail_lines:]] if tail_lines > 0 else []
+        self._logs.append({"name": name, "path": path.name, "missing": not path.is_file(), "tail": tail})
+
+    def build(self, ok: bool, *, seconds: float | None = None, log_path: Path | None = None) -> None:
+        self._build["ok"] = bool(ok)
+        self._build["seconds"] = seconds
+        if log_path is not None:
+            lines = logs.read_lines(Path(log_path))
+            self._build["warnings"] = sum(1 for line in lines if _WARNING_RE.search(line))
+            errors = [line for line in lines if _ERROR_RE.search(line)]
+            self._build["errors"] = [_clip(line) for line in errors[:BUILD_ERROR_LINES]]
+            self._build["log_tail"] = [_clip(line) for line in lines[-BUILD_LOG_TAIL:]]
+
+    def run_info(self, **fields: Any) -> None:
+        self._run.update(fields)
+
+    def passed(self) -> bool:
+        return self._build["ok"] is not False and all(c["passed"] for c in self._checks if c["required"])
+
+    def _score(self) -> tuple[int, int, float]:
+        earned = sum(c["weight"] for c in self._checks if c["passed"])
+        possible = sum(c["weight"] for c in self._checks)
+        percent = round(100 * earned / possible, 1) if possible else 0.0
+        return earned, possible, percent
+
+    def _summary(self, earned: int, possible: int) -> str:
+        text = f"{earned} of {possible} points"
+        failed_required = sum(1 for c in self._checks if c["required"] and not c["passed"])
+        if self._build["ok"] is False:
+            text += "; build failed"
+        if failed_required:
+            noun = "check" if failed_required == 1 else "checks"
+            text += f"; {failed_required} required {noun} failed"
+        return text
+
+    def _timeline_view(self) -> list[dict[str, Any]]:
+        timeline = sorted(self._timeline, key=lambda e: e["t"])
+        if len(timeline) <= MAX_TIMELINE:
+            return timeline
+        omitted = len(timeline) - TIMELINE_HEAD - TIMELINE_TAIL
+        marker = {
+            "t": timeline[TIMELINE_HEAD]["t"],
+            "source": "labkit",
+            "level": "warn",
+            "text": f"{omitted} events omitted",
+        }
+        return timeline[:TIMELINE_HEAD] + [marker] + timeline[-TIMELINE_TAIL:]
+
+    def to_dict(self) -> dict[str, Any]:
+        earned, possible, percent = self._score()
+        return {
+            "schema": SCHEMA,
+            "scenario": dict(self.scenario),
+            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "passed": self.passed(),
+            "score": {"earned": earned, "possible": possible, "percent": percent},
+            "summary": self._summary(earned, possible),
+            "build": {
+                "ok": self._build["ok"],
+                "seconds": self._build["seconds"],
+                "warnings": self._build["warnings"],
+                "errors": list(self._build["errors"]),
+                "log_tail": list(self._build["log_tail"]),
+            },
+            "run": dict(self._run),
+            "checks": [dict(c, evidence=list(c["evidence"])) for c in self._checks],
+            "metrics": [dict(m) for m in self._metrics],
+            "series": [dict(s, points=[list(p) for p in s["points"]], bands=[dict(b) for b in s["bands"]])
+                       for s in self._series],
+            "timeline": self._timeline_view(),
+            "logs": [dict(log, tail=list(log["tail"])) for log in self._logs],
+        }
+
+    def write(self, output_dir: Path, *, report: bool = True) -> int:
+        """Write results.json (and report.html), print the LAB_RESULT line, return the exit code."""
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        doc = self.to_dict()
+        (output_dir / "results.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        score = self._score()
+        if report:
+            from . import report as report_module  # report imports GROUPS from this module
+
+            (output_dir / "report.html").write_text(report_module.render(doc), encoding="utf-8")
+        passed_checks = sum(1 for c in self._checks if c["passed"])
+        print(
+            f"LAB_RESULT scenario={self.scenario['id']} variant={self.scenario['variant']} "
+            f"passed={int(doc['passed'])} score={doc['score']['earned']}/{doc['score']['possible']} "
+            f"checks={passed_checks}/{len(self._checks)}"
+        )
+        return 0 if doc["passed"] else 1
