@@ -1,0 +1,178 @@
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+import pytest
+
+from labkit import Results
+from labkit.results import MAX_EVIDENCE, MAX_LINE, MAX_SERIES_POINTS, MAX_TIMELINE
+
+
+def make_results(**kwargs) -> Results:
+    return Results("stm32-modbus-water-plant", "Water plant", **kwargs)
+
+
+def test_check_prints_pass_and_fail_lines(capsys: pytest.CaptureFixture[str]) -> None:
+    results = make_results()
+
+    assert results.check("crc", "Frames carry a CRC", True, detail="120/120 frames") is True
+    assert results.check("registers", "Registers follow the map", False) is False
+
+    out = capsys.readouterr().out
+    assert "[PASS] Frames carry a CRC: 120/120 frames" in out
+    assert "[FAIL] Registers follow the map\n" in out
+
+
+def test_duplicate_or_bad_check_id_raises() -> None:
+    results = make_results()
+    results.check("crc", "CRC", True)
+
+    with pytest.raises(ValueError):
+        results.check("crc", "CRC again", True)
+    with pytest.raises(ValueError):
+        results.check("Bad Id", "Uppercase", True)
+    with pytest.raises(ValueError):
+        results.check("crc2", "No weight", True, weight=0)
+
+
+def test_unknown_group_or_level_raises() -> None:
+    results = make_results()
+
+    with pytest.raises(ValueError):
+        results.check("crc", "CRC", True, group="nonsense")
+    with pytest.raises(ValueError):
+        results.metric("period", 1.0, group="nonsense")
+    with pytest.raises(ValueError):
+        results.event(0.0, "plc", "boot", level="debug")
+
+
+def test_optional_failure_lowers_score_but_keeps_run_passing() -> None:
+    results = make_results()
+    results.check("crc", "CRC", True, weight=3)
+    results.check("watchdog", "Watchdog", False, required=False)
+
+    doc = results.to_dict()
+    assert doc["passed"] is True
+    assert doc["score"] == {"earned": 3, "possible": 4, "percent": 75.0}
+
+
+def test_required_failure_fails_run_and_summary_says_so() -> None:
+    results = make_results()
+    results.check("crc", "CRC", True)
+    results.check("registers", "Registers", False)
+
+    doc = results.to_dict()
+    assert doc["passed"] is False
+    assert doc["summary"] == "1 of 2 points; 1 required check failed"
+
+
+def test_build_failure_fails_run_and_keeps_first_error_lines(tmp_path: Path) -> None:
+    log = tmp_path / "build.log"
+    log.write_text(
+        "".join(f"src/m{1 + i % 3}.c:{i}:5: error: boom {i}\n" for i in range(12))
+        + "".join(f"src/w{i}.c:1:1: WARNING: careful {i}\n" for i in range(3)),
+        encoding="utf-8",
+    )
+    results = make_results()
+    results.build(False, seconds=1.5, log_path=log)
+    results.check("crc", "CRC", True)
+
+    doc = results.to_dict()
+    assert doc["passed"] is False
+    assert doc["build"]["warnings"] == 3
+    assert len(doc["build"]["errors"]) == 10
+    assert "error: boom 0" in doc["build"]["errors"][0]
+    assert "error: boom 9" in doc["build"]["errors"][-1]
+    assert doc["summary"].endswith("; build failed")
+
+    results.build(False)
+    assert results.to_dict()["build"]["ok"] is False
+
+
+def test_series_is_downsampled_keeping_endpoints() -> None:
+    results = make_results()
+    points = [(float(i), float(i * i)) for i in range(5000)]
+
+    results.series("level", "Tank level", points)
+
+    kept = results.to_dict()["series"][0]["points"]
+    assert len(kept) == MAX_SERIES_POINTS
+    assert kept[0] == [0.0, 0.0]
+    assert kept[-1] == [4999.0, float(4999**2)]
+    assert all(b[0] > a[0] for a, b in zip(kept, kept[1:]))
+
+
+def test_timeline_is_sorted_and_capped_with_marker() -> None:
+    results = make_results()
+    times = list(range(700))
+    random.Random(7).shuffle(times)
+    for t in times:
+        results.event(float(t), "plc", f"note {t}")
+
+    timeline = results.to_dict()["timeline"]
+    assert len(timeline) == MAX_TIMELINE
+    stamps = [e["t"] for e in timeline[:250] + timeline[251:]]
+    assert stamps == sorted(stamps)
+    marker = timeline[250]
+    assert marker["source"] == "labkit"
+    assert marker["level"] == "warn"
+    assert marker["text"] == "201 events omitted"
+    assert timeline[249]["t"] == 249.0
+    assert timeline[250]["t"] == 250.0
+    assert timeline[251]["t"] == 451.0
+
+
+def test_log_tail_truncates_long_lines_and_marks_missing_file(tmp_path: Path) -> None:
+    log = tmp_path / "uart.log"
+    log.write_text("short\n" + "x" * (MAX_LINE + 50) + "\n", encoding="utf-8")
+
+    results = make_results()
+    results.log("UART", log)
+    results.log("Trace", tmp_path / "nope.log")
+
+    uart, trace = results.to_dict()["logs"]
+    assert uart["path"] == "uart.log"
+    assert uart["missing"] is False
+    assert uart["tail"][0] == "short"
+    assert len(uart["tail"][1]) == MAX_LINE
+    assert trace == {"name": "Trace", "path": "nope.log", "missing": True, "tail": []}
+
+
+def test_evidence_is_truncated() -> None:
+    results = make_results()
+    results.check("crc", "CRC", True, evidence=[f"line {i}" for i in range(MAX_EVIDENCE + 5)])
+
+    evidence = results.to_dict()["checks"][0]["evidence"]
+    assert len(evidence) == MAX_EVIDENCE
+
+
+def test_write_creates_json_and_report_and_returns_exit_code(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "output"
+    results = make_results()
+    results.check("crc", "CRC", True)
+    results.check("registers", "Registers", False)
+
+    assert results.write(out) == 1
+    assert json.loads((out / "results.json").read_text())["schema"] == "labkit.results/1"
+    assert "Water plant" in (out / "report.html").read_text()
+    assert "LAB_RESULT scenario=stm32-modbus-water-plant variant=participant passed=0 " \
+           "score=1/2 checks=1/2" in capsys.readouterr().out
+
+    passing = make_results(variant="reference")
+    passing.check("crc", "CRC", True)
+    (out / "report.html").unlink()
+    assert passing.write(out, report=False) == 0
+    assert not (out / "report.html").exists()
+
+def test_build_clips_long_error_and_tail_lines(tmp_path):
+    log = tmp_path / "build.log"
+    log.write_text("main.c:1: error: " + "x" * 1000 + "\n")
+    r = Results("demo", "Demo")
+    r.build(False, log_path=log)
+    doc = r.to_dict()
+    assert len(doc["build"]["errors"][0]) == 400
+    assert len(doc["build"]["log_tail"][0]) == 400
