@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Server-side half of the lab factory: builds images and runs them as Kubernetes Jobs.
+
+Runs on cloud_s1. The laptop-side `factory/bin/lab` copies sources into
+/srv/lab/contexts and calls this script over SSH.
+
+    lab-remote build --context NAME --dockerfile docker/Dockerfile --image REF [--target T] [--build-arg K=V]
+    lab-remote run --image REF --run-id ID [--firmware-tar PATH] [--firmware-path /workspace/firmware]
+                   [--cpu 4] [--mem 4Gi] [--timeout 1800] [--env K=V] [--collect /workspace/output]
+                   [--cmd 'shell command']
+    lab-remote gc
+
+Every command prints one JSON object on its last stdout line.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+LAB = Path("/srv/lab")
+CONTEXTS = LAB / "contexts"
+RUNS = LAB / "runs"
+KUBECONFIG = str(LAB / "kubeconfig")
+NAMESPACE = "lab-factory"
+REGISTRY = "10.0.0.1:5000"
+DONE_MARKER = "@@LAB_DONE@@"
+RUN_ID_RE = re.compile(r"^[a-z0-9]([-a-z0-9]{0,40}[a-z0-9])?$")
+
+# Runs inside the scenario container. Records cgroup CPU/memory around the command,
+# then waits (up to 10 min) for lab-remote to copy the outputs before exiting.
+SHIM = r"""#!/bin/bash
+set -u
+cg=/sys/fs/cgroup
+cpu0=$(awk '/^usage_usec/{print $2}' $cg/cpu.stat 2>/dev/null || echo 0)
+t0=$(date +%s.%N)
+bash -c "$LAB_CMD"
+rc=$?
+t1=$(date +%s.%N)
+cpu1=$(awk '/^usage_usec/{print $2}' $cg/cpu.stat 2>/dev/null || echo 0)
+peak=$(cat $cg/memory.peak 2>/dev/null || echo -1)
+throttled=$(awk '/^throttled_usec/{print $2}' $cg/cpu.stat 2>/dev/null || echo 0)
+secs=$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.3f", b-a}')
+echo "@@LAB_METRICS@@ {\"exit_code\": $rc, \"cmd_seconds\": $secs, \"cpu_usec\": $((cpu1 - cpu0)), \"memory_peak_bytes\": $peak, \"cpu_throttled_usec\": $throttled}"
+echo "@@LAB_DONE@@"
+for _ in $(seq 1 600); do [ -e /tmp/lab-collected ] && break; sleep 1; done
+exit $rc
+"""
+
+
+def kubectl(*args: str, input_text: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["kubectl", "--kubeconfig", KUBECONFIG, "-n", NAMESPACE, *args],
+        input=input_text, capture_output=True, text=True, check=check,
+    )
+
+
+def qualify(image: str) -> str:
+    """Images without a registry host come from the cluster registry, not Docker Hub."""
+    first = image.split("/", 1)[0]
+    if "/" in image and ("." in first or ":" in first or first == "localhost"):
+        return image
+    return f"{REGISTRY}/{image}"
+
+
+def emit(obj: dict) -> None:
+    print(json.dumps(obj, sort_keys=True))
+
+
+def parse_kv(items: list[str]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for item in items:
+        key, sep, value = item.partition("=")
+        if not sep or not key:
+            raise SystemExit(f"expected KEY=VALUE, got {item!r}")
+        out[key] = value
+    return out
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    context = (CONTEXTS / args.context).resolve()
+    if CONTEXTS.resolve() not in context.parents or not context.is_dir():
+        raise SystemExit(f"context must be a directory under {CONTEXTS}: {args.context}")
+    dockerfile = context / args.dockerfile
+    if not dockerfile.is_file():
+        raise SystemExit(f"missing Dockerfile: {dockerfile}")
+    image = qualify(args.image)
+    inside = f"/contexts/{args.context}"
+    cmd = [
+        "docker", "exec", "buildkitd", "buildctl", "build", "--progress", "plain",
+        "--frontend", "dockerfile.v0",
+        "--local", f"context={inside}",
+        "--local", f"dockerfile={inside}/{Path(args.dockerfile).parent.as_posix()}",
+        "--opt", f"filename={Path(args.dockerfile).name}",
+        "--output", f"type=image,name={image},push=true",
+        "--metadata-file", "/tmp/build-metadata.json",
+    ]
+    if args.target:
+        cmd += ["--opt", f"target={args.target}"]
+    for key, value in parse_kv(args.build_arg).items():
+        cmd += ["--opt", f"build-arg:{key}={value}"]
+    log_dir = RUNS / "_builds"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    log_path = log_dir / f"{args.context}-{stamp}.log"
+    t0 = time.monotonic()
+    with log_path.open("w") as log:
+        proc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, text=True)
+    seconds = round(time.monotonic() - t0, 1)
+    digest = ""
+    if proc.returncode == 0:
+        meta = subprocess.run(["docker", "exec", "buildkitd", "cat", "/tmp/build-metadata.json"],
+                              capture_output=True, text=True)
+        try:
+            digest = json.loads(meta.stdout).get("containerimage.digest", "")
+        except json.JSONDecodeError:
+            digest = ""
+    tail = log_path.read_text(errors="replace").splitlines()[-40:]
+    if proc.returncode != 0:
+        sys.stdout.write("\n".join(tail) + "\n")
+    emit({"command": "build", "ok": proc.returncode == 0, "image": image, "digest": digest,
+          "seconds": seconds, "log": str(log_path)})
+    return proc.returncode
+
+
+def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> dict:
+    env = [{"name": k, "value": v} for k, v in parse_kv(args.env).items()]
+    env.append({"name": "LAB_CMD", "value": args.cmd})
+    mounts = [{"name": "lab", "mountPath": "/lab"}]
+    volumes = [{"name": "lab", "configMap": {"name": f"lab-run-{args.run_id}", "defaultMode": 0o755}}]
+    init = []
+    if has_firmware:
+        mounts.append({"name": "fw", "mountPath": args.firmware_path})
+        volumes.append({"name": "fw", "emptyDir": {}})
+        init.append({
+            "name": "unpack-firmware", "image": image, "imagePullPolicy": "IfNotPresent",
+            "command": ["/bin/sh", "-c", "base64 -d /lab/firmware.tgz.b64 | tar xzf - -C /fw && ls -la /fw"],
+            "volumeMounts": [{"name": "lab", "mountPath": "/lab"}, {"name": "fw", "mountPath": "/fw"}],
+            "resources": {"requests": {"cpu": "100m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}},
+        })
+    resources = {"requests": {"cpu": args.cpu, "memory": args.mem}, "limits": {"cpu": args.cpu, "memory": args.mem}}
+    pod = {
+        "restartPolicy": "Never",
+        "priorityClassName": "lab-factory-low",
+        "enableServiceLinks": False,
+        "automountServiceAccountToken": False,
+        "initContainers": init,
+        "containers": [{
+            "name": "run", "image": image, "imagePullPolicy": "Always",
+            "command": ["/bin/bash", "/lab/shim.sh"], "env": env,
+            "volumeMounts": mounts, "resources": resources,
+        }],
+        "volumes": volumes,
+    }
+    if args.node:
+        pod["nodeSelector"] = {"kubernetes.io/hostname": args.node}
+    return {
+        "apiVersion": "batch/v1", "kind": "Job",
+        "metadata": {"name": f"lab-run-{args.run_id}", "labels": {"app": "lab-run", "lab-run-id": args.run_id}},
+        "spec": {"backoffLimit": 0, "activeDeadlineSeconds": args.timeout + 900, "ttlSecondsAfterFinished": 600,
+                 "template": {"metadata": {"labels": {"app": "lab-run", "lab-run-id": args.run_id}}, "spec": pod}},
+    }
+
+
+def iso(ts: str | None) -> float | None:
+    if not ts:
+        return None
+    return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
+
+
+def pod_for(run_id: str) -> dict | None:
+    out = kubectl("get", "pods", "-l", f"lab-run-id={run_id}", "-o", "json", check=False)
+    if out.returncode != 0:
+        return None
+    items = json.loads(out.stdout).get("items", [])
+    return items[0] if items else None
+
+
+def pull_seconds(pod_name: str) -> dict[str, float]:
+    out = kubectl("get", "events", "--field-selector", f"involvedObject.name={pod_name}", "-o", "json", check=False)
+    pulls: dict[str, float] = {}
+    if out.returncode != 0:
+        return pulls
+    for event in json.loads(out.stdout).get("items", []):
+        msg = event.get("message", "")
+        m = re.search(r'Successfully pulled image "([^"]+)" in ([0-9.]+)(ms|s)', msg)
+        if m:
+            value = float(m.group(2)) / (1000 if m.group(3) == "ms" else 1)
+            pulls[m.group(1)] = max(pulls.get(m.group(1), 0.0), value)
+    return pulls
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    if not RUN_ID_RE.match(args.run_id):
+        raise SystemExit("run id must be a lowercase DNS label of at most 42 characters")
+    image = qualify(args.image)
+    run_dir = RUNS / args.run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    data = {"shim.sh": SHIM}
+    has_firmware = bool(args.firmware_tar)
+    if has_firmware:
+        raw = Path(args.firmware_tar).read_bytes()
+        if len(raw) > 700_000:
+            raise SystemExit(f"firmware tarball is {len(raw)} bytes; the limit is 700000")
+        data["firmware.tgz.b64"] = base64.b64encode(raw).decode()
+    cm = {"apiVersion": "v1", "kind": "ConfigMap",
+          "metadata": {"name": f"lab-run-{args.run_id}", "labels": {"app": "lab-run", "lab-run-id": args.run_id}},
+          "data": data}
+    kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=true", check=False)
+    kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
+    kubectl("apply", "-f", "-", input_text=json.dumps(cm))
+    created = time.time()
+    kubectl("apply", "-f", "-", input_text=json.dumps(job_manifest(args, image, has_firmware)))
+
+    result: dict = {"command": "run", "run_id": args.run_id, "image": image, "cmd": args.cmd,
+                    "cpu": args.cpu, "mem": args.mem, "job_created": created}
+    log_path = run_dir / "log.txt"
+    deadline = created + args.timeout
+    pod: dict | None = None
+    status = "timeout"
+    collected = False
+    while time.time() < deadline:
+        pod = pod_for(args.run_id)
+        phase = (pod or {}).get("status", {}).get("phase")
+        cs = ((pod or {}).get("status", {}).get("containerStatuses") or [{}])[0]
+        waiting = cs.get("state", {}).get("waiting", {}).get("reason", "")
+        if waiting in ("ErrImagePull", "ImagePullBackOff", "InvalidImageName", "CreateContainerConfigError"):
+            status = f"error:{waiting}"
+            break
+        init_cs = ((pod or {}).get("status", {}).get("initContainerStatuses") or [{}])[0]
+        init_waiting = init_cs.get("state", {}).get("waiting", {}).get("reason", "")
+        if init_waiting in ("ErrImagePull", "ImagePullBackOff", "InvalidImageName"):
+            status = f"error:{init_waiting}"
+            break
+        if init_cs.get("state", {}).get("terminated", {}).get("exitCode", 0) not in (0, None):
+            status = "error:firmware-unpack"
+            break
+        if phase in ("Running", "Succeeded", "Failed"):
+            logs = kubectl("logs", pod["metadata"]["name"], "-c", "run", check=False).stdout
+            if DONE_MARKER in logs:
+                log_path.write_text(logs)
+                if phase == "Running" and args.collect:
+                    out_dir = run_dir / "output"
+                    out_dir.mkdir(exist_ok=True)
+                    for path in args.collect:
+                        target = out_dir / Path(path).name
+                        cp = kubectl("cp", "-c", "run", f"{pod['metadata']['name']}:{path}", str(target), check=False)
+                        collected = collected or cp.returncode == 0
+                kubectl("exec", pod["metadata"]["name"], "-c", "run", "--", "touch", "/tmp/lab-collected", check=False)
+                status = "completed"
+                break
+            if phase in ("Succeeded", "Failed"):
+                log_path.write_text(logs)
+                status = "completed-uncollected"
+                break
+        time.sleep(2)
+
+    for _ in range(30):
+        pod = pod_for(args.run_id) or pod
+        if (pod or {}).get("status", {}).get("phase") in ("Succeeded", "Failed") or status != "completed":
+            break
+        time.sleep(1)
+    if pod:
+        st = pod.get("status", {})
+        cs = (st.get("containerStatuses") or [{}])[0]
+        term = cs.get("state", {}).get("terminated", {})
+        conds = {c["type"]: c.get("lastTransitionTime") for c in st.get("conditions", [])}
+        result.update({
+            "node": pod.get("spec", {}).get("nodeName"),
+            "image_id": cs.get("imageID", ""),
+            "pod_scheduled": iso(conds.get("PodScheduled")),
+            "container_started": iso(cs.get("state", {}).get("running", {}).get("startedAt")) or iso(term.get("startedAt")),
+            "container_finished": iso(term.get("finishedAt")),
+            "image_pull_seconds": pull_seconds(pod["metadata"]["name"]),
+        })
+        if result.get("pod_scheduled"):
+            result["queue_seconds"] = round(result["pod_scheduled"] - created, 2)
+    if log_path.exists():
+        for line in log_path.read_text(errors="replace").splitlines():
+            if line.startswith("@@LAB_METRICS@@ "):
+                try:
+                    result.update(json.loads(line.split(" ", 1)[1]))
+                except json.JSONDecodeError:
+                    pass
+    result.update({"status": status, "collected": collected, "wall_seconds": round(time.time() - created, 2),
+                   "run_dir": str(run_dir)})
+    (run_dir / "metrics.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    if not args.keep:
+        kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=false", check=False)
+        kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
+    emit(result)
+    return 0 if status == "completed" and result.get("exit_code") == 0 else 1
+
+
+def cmd_gc(_: argparse.Namespace) -> int:
+    kubectl("delete", "jobs", "-l", "app=lab-run", "--field-selector", "status.successful=1", check=False)
+    out = kubectl("get", "configmaps", "-l", "app=lab-run", "-o", "name", check=False).stdout.split()
+    jobs = set(kubectl("get", "jobs", "-l", "app=lab-run", "-o", "name", check=False).stdout.replace("job.batch/", "").split())
+    removed = [cm for cm in out if cm.replace("configmap/", "") not in jobs]
+    for cm in removed:
+        kubectl("delete", cm, check=False)
+    emit({"command": "gc", "removed_configmaps": len(removed)})
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--context", required=True)
+    b.add_argument("--dockerfile", default="docker/Dockerfile")
+    b.add_argument("--image", required=True)
+    b.add_argument("--target", default="")
+    b.add_argument("--build-arg", action="append", default=[])
+    r = sub.add_parser("run")
+    r.add_argument("--image", required=True)
+    r.add_argument("--run-id", required=True)
+    r.add_argument("--firmware-tar", default="")
+    r.add_argument("--firmware-path", default="/workspace/firmware")
+    r.add_argument("--cpu", default="4")
+    r.add_argument("--mem", default="4Gi")
+    r.add_argument("--timeout", type=int, default=1800)
+    r.add_argument("--env", action="append", default=[])
+    r.add_argument("--collect", action="append", default=[])
+    r.add_argument("--cmd", default="/workspace/scripts/entrypoint.sh")
+    r.add_argument("--node", default="")
+    r.add_argument("--keep", action="store_true")
+    sub.add_parser("gc")
+    argv = sys.argv[1:]
+    if argv[:1] == ["--args-b64"] and len(argv) == 2:
+        argv = json.loads(base64.b64decode(argv[1]).decode())
+    args = parser.parse_args(argv)
+    return {"build": cmd_build, "run": cmd_run, "gc": cmd_gc}[args.command](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
