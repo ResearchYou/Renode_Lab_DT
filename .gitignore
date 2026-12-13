@@ -3,3 +3,7 @@ output/*
 report-app/node_modules/
 report-app/dist/
 *.tar
+.lab
+lab-runs/
+.opencode/
+__pycache__/

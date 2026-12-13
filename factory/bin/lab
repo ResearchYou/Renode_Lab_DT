@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# lab: build and run Renode lab scenarios on the eg106 cluster from a laptop checkout.
+#
+# Nothing heavy runs locally. Sources are copied to cloud_s1 (/srv/lab on the HDD),
+# images are built by BuildKit there and pushed to 10.0.0.1:5000, and runs are
+# Kubernetes Jobs in the lab-factory namespace on the workers.
+#
+#   lab install                                   copy lab-remote to cloud_s1
+#   lab build SRC_DIR --image NAME:TAG [--dockerfile docker/Dockerfile] [--target T] [--build-arg K=V]
+#   lab run --image NAME:TAG [--firmware DIR] [--out DIR] [--id ID] [--cpu 4] [--mem 4Gi]
+#           [--timeout 1800] [--env K=V] [--collect /workspace/output] [--cmd 'shell command'] [--node k8s-worker1]
+#   lab gc
+#
+# Image names without a registry host are pushed as 10.0.0.1:5000/NAME:TAG.
+# `lab run` copies the run directory (log.txt, metrics.json, output/) back to --out
+# (default ./lab-runs/ID) and exits with the run's exit code.
+set -euo pipefail
+
+HOST="${LAB_HOST:-cloud_s1}"
+REMOTE=/srv/lab/bin/lab-remote
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30
+          -o ControlMaster=auto -o "ControlPath=$HOME/.ssh/lab-cm-%C" -o ControlPersist=15m)
+
+rssh() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
+# The remote login shell is fish, so arguments travel as base64-encoded JSON.
+remote() {
+    local b64
+    b64="$(python3 -c 'import base64,json,sys; print(base64.b64encode(json.dumps(sys.argv[1:]).encode()).decode())' "$@")"
+    rssh "$REMOTE" --args-b64 "$b64"
+}
+die() { echo "lab: $*" >&2; exit 2; }
+slug() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-60; }
+
+cmd_install() {
+    rssh "mkdir -p /srv/lab/bin /srv/lab/runs/_uploads"
+    scp -q "${SSH_OPTS[@]}" "$HERE/../remote/lab-remote" "$HOST:$REMOTE"
+    rssh "chmod 0755 $REMOTE && $REMOTE --help >/dev/null && echo 'lab: lab-remote installed on $HOST'"
+}
+
+cmd_build() {
+    local src="${1:-}"; shift || true
+    [ -n "$src" ] && [ -d "$src" ] || die "build needs a source directory"
+    local image="" dockerfile="docker/Dockerfile" target="" bargs=()
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --image) image="$2"; shift 2 ;;
+            --dockerfile) dockerfile="$2"; shift 2 ;;
+            --target) target="$2"; shift 2 ;;
+            --build-arg) bargs+=(--build-arg "$2"); shift 2 ;;
+            *) die "unknown build option $1" ;;
+        esac
+    done
+    [ -n "$image" ] || die "build needs --image"
+    local ctx; ctx="$(slug "$image")"
+    rsync -a --delete --delete-excluded -e "ssh ${SSH_OPTS[*]}" \
+        --exclude .git --exclude output/ --exclude lab-runs/ --exclude node_modules/ \
+        --exclude __pycache__/ --exclude .pytest_cache/ --exclude build/ \
+        "$src/" "$HOST:/srv/lab/contexts/$ctx/"
+    local extra=()
+    [ -n "$target" ] && extra+=(--target "$target")
+    remote build --context "$ctx" --dockerfile "$dockerfile" --image "$image" "${extra[@]}" "${bargs[@]}"
+}
+
+cmd_run() {
+    local image="" fw="" out="" id="" args=()
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --image) image="$2"; shift 2 ;;
+            --firmware) fw="$2"; shift 2 ;;
+            --out) out="$2"; shift 2 ;;
+            --id) id="$2"; shift 2 ;;
+            --cpu|--mem|--timeout|--env|--collect|--node|--firmware-path) args+=("$1" "$2"); shift 2 ;;
+            --cmd) args+=(--cmd "$2"); shift 2 ;;
+            --keep) args+=(--keep); shift ;;
+            *) die "unknown run option $1" ;;
+        esac
+    done
+    [ -n "$image" ] || die "run needs --image"
+    [ -n "$id" ] || id="r$(date +%m%d%H%M%S)-$(printf '%04x' $RANDOM)"
+    id="$(slug "$id")"
+    [ -n "$out" ] || out="./lab-runs/$id"
+    if [ -n "$fw" ]; then
+        [ -d "$fw" ] || die "firmware directory not found: $fw"
+        local tgz; tgz="$(mktemp --suffix=.tgz)"
+        tar czf "$tgz" --exclude build --exclude .git --exclude __pycache__ -C "$fw" .
+        scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
+        rm -f "$tgz"
+        args+=(--firmware-tar "/srv/lab/runs/_uploads/$id.tgz")
+    fi
+    set +e
+    remote run --image "$image" --run-id "$id" "${args[@]}"
+    local rc=$?
+    set -e
+    mkdir -p "$out"
+    rsync -a -e "ssh ${SSH_OPTS[*]}" "$HOST:/srv/lab/runs/$id/" "$out/" || echo "lab: could not copy run directory back" >&2
+    echo "lab: run directory copied to $out"
+    return $rc
+}
+
+case "${1:-}" in
+    install) shift; cmd_install "$@" ;;
+    build) shift; cmd_build "$@" ;;
+    run) shift; cmd_run "$@" ;;
+    gc) shift; remote gc ;;
+    -h|--help|"") sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) die "unknown command $1" ;;
+esac
