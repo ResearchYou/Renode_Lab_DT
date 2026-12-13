@@ -202,3 +202,15 @@ exceptions and retries.
    renode README, instructor notes.
 5. `08-aqualine-matrix`: mutation matrix (at least 10 mutations), determinism, measurements.
 Then persona sessions (Ioana, Mihai, Elena, Andrei, Radu, Alex, Sofia) and fixes.
+
+## 11. Platform integration facts (from the platform runner, verified 2026-12-14)
+
+- The IDE's Run button creates a Job with the scenario image, `command: ["/bin/bash", "-lc"]`,
+  `args: ["exec /workspace/scripts/entrypoint.sh"]`, 4 CPU / 4096 MiB requests = limits,
+  `imagePullPolicy: Always`, no extra environment variables, no network.
+- Mounts from the user's PVC: `/workspace/firmware` (read-only), `/workspace/renode`
+  (read-only), `/workspace/output` (writable). Build in a copy under `/tmp`.
+- The variant (`LAB_LEVEL=core|full`) is chosen by the organiser per image tag
+  (`stm32f4-multi-modbus-water-plant` = full, `...-core` = course lab) through a build arg,
+  never by a participant-editable file.
+- Tests must run the image the same way: `./.lab run ... --cmd 'bash -lc "exec /workspace/scripts/entrypoint.sh"'`.
