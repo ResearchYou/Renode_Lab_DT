@@ -61,3 +61,8 @@ RUN python3 -m venv /opt/zephyr-venv \
 
 LABEL org.opencontainers.image.title="Renode lab base runtime" \
       org.opencontainers.image.description="Renode ${RENODE_VERSION} + Zephyr ${ZEPHYR_VERSION} (arm, riscv64) + bare-metal arm-none-eabi"
+
+# labkit (results.json + report.html + Renode helpers) for every scenario validator.
+# Last layer, so labkit changes do not invalidate the toolchain layers above.
+COPY kit/labkit /opt/labkit/labkit
+ENV PYTHONPATH=/opt/labkit
