@@ -1,0 +1,73 @@
+# Scenario contract: what "done" means for a lab scenario
+
+A scenario is a git branch named `<hardware>/<scenario>` (see `BRANCHES.md`). Its image
+tag is the branch name with `/` replaced by `-`. A scenario is done only when every item
+below holds and the evidence is in the branch.
+
+## 1. Story and learning goals
+
+- `scenario.yaml` at the branch root:
+  ```yaml
+  id: stm32-modbus-water-plant          # = image tag
+  title: Water treatment plant on Modbus RTU
+  hardware: [5x STM32F4 (Cortex-M4F), RS-485 multi-drop bus]
+  toolchain: zephyr-4.4.1               # or bare-metal-arm-none-eabi
+  difficulty: 3                         # 1 intro .. 5 expert
+  estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+  learning_goals: [...]                  # 4-8 concrete skills
+  prerequisites: [...]
+  checks: [...]                          # ids, same as the validator emits
+  ```
+- `docs/SCENARIO.md`: the design (story, topology diagram, roles, protocol or register
+  maps, physics, fault schedule, every check with its threshold and why).
+
+## 2. Participant surface (what a student sees in the IDE)
+
+- `firmware/`: the starter. It builds without errors, boots, prints something useful,
+  and fails the checks with readable reasons. TODOs name the concept, the file and the
+  function. No answers in comments.
+- `ide/problem/problem.md`: the task statement. Story, what to build, the exact
+  interface (pins, registers, message formats, timing), how checks are scored, how to
+  run, and a "where to start" section. Readable by a second-year student.
+- `renode/`: only what helps the student understand or debug the emulated hardware
+  (platform files, a README). Never trusted by the harness.
+- `docs/hints.md`: an ordered hint ladder (at least 6 hints) from gentle to specific.
+
+## 3. Harness (trusted, outside participant paths)
+
+- Lives in `/workspace/harness` inside the image, not under `/workspace/renode`,
+  `/workspace/firmware` or the seeds. Participants can edit everything they can see.
+- Builds the participant firmware from `/workspace/firmware`, runs Renode
+  deterministically, validates with `labkit`, writes `/workspace/output/results.json`
+  and `/workspace/output/report.html`, and exits 0 only if the run passed.
+- A build failure still produces a report that shows the compiler errors.
+- Runs offline, within 4 CPU / 4 GiB, in under 5 minutes wall time on a worker.
+- Deterministic: the same firmware gives the same check results on every run.
+
+## 4. Image
+
+- `docker/Dockerfile` starts `FROM 10.0.0.1:5000/renode-lab/base:<tag>` and follows the
+  platform contract: seeds at `/workspace/firmware_seed`, `/workspace/problem_seed`,
+  `/workspace/renode`; entrypoint `/workspace/scripts/entrypoint.sh`; report at
+  `/workspace/output/report.html`.
+- The reference solution is not in the participant image.
+
+## 5. Evidence (tests run on the cluster)
+
+- `reference/firmware/`: a complete solution that passes every check.
+- `tests/`: a pytest matrix run inside the image on the cluster:
+  - the reference passes every check;
+  - the starter builds and fails;
+  - at least 6 mutations of the reference (realistic student bugs) each fail the
+    specific check they target, and nothing else unexpected;
+  - the reference passes 3 times with identical check results (determinism);
+  - the participant surface contains no reference code or harness secrets.
+- `docs/MEASUREMENTS.md`: image size, build time, run wall time, virtual time, Renode
+  real-time factor, peak memory, CPU seconds, for starter and reference.
+
+## 6. People
+
+- At least 4 persona sessions (factory/personas) with different skill levels, their
+  run logs, scores over time, hint use and feedback in `factory/results/`.
+- `docs/instructor_notes.md`: expected pitfalls (from the persona sessions), grading
+  notes, timing for a 2-hour lab and for a hackathon.
