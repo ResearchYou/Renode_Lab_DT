@@ -404,36 +404,57 @@ def check_command(private: Path, state: dict[str, Any]) -> int:
     check_dir = private / "checks" / f"c{n:02d}"
     check_dir.mkdir(parents=True, exist_ok=True)
     workspace = Path(state["workspace"])
-    command = [
-        state["lab"], "run", "--image", state["image"], "--firmware", str(workspace / "firmware"),
-        "--id", f"{state['run_prefix']}-{check_dir.name}", "--out", str(check_dir),
-        "--cpu", "1", "--mem", "1Gi", "--timeout", str(CHECK_TIMEOUT), "--cmd", state["check_cmd"],
-    ]
+
+    def attempt(run_id: str) -> tuple[int, dict[str, Any], str]:
+        command = [
+            state["lab"], "run", "--image", state["image"], "--firmware", str(workspace / "firmware"),
+            "--id", run_id, "--out", str(check_dir),
+            "--cpu", "1", "--mem", "1Gi", "--timeout", str(CHECK_TIMEOUT), "--cmd", state["check_cmd"],
+        ]
+        for stale in ("metrics.json", "log.txt"):
+            (check_dir / stale).unlink(missing_ok=True)
+        try:
+            finished = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            (check_dir / "console.txt").write_bytes(finished.stdout)
+            code = finished.returncode
+        except OSError as exc:
+            (check_dir / "console.txt").write_text(f"Could not start {command[0]}: {exc}\n", encoding="utf-8")
+            code = 127
+        try:
+            found = json.loads((check_dir / "metrics.json").read_text(encoding="utf-8"))
+            text = (check_dir / "log.txt").read_text(encoding="utf-8", errors="replace")
+        except (OSError, json.JSONDecodeError):
+            found, text = {}, ""
+        return code, found if isinstance(found, dict) else {}, text
+
     print("Compiling your firmware with the native sample tests (no twin run)...", flush=True)
     started, stamp = time.monotonic(), utc_now()
-    try:
-        finished = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        (check_dir / "console.txt").write_bytes(finished.stdout)
-        exit_code = finished.returncode
-    except OSError as exc:
-        (check_dir / "console.txt").write_text(f"Could not start {command[0]}: {exc}\n", encoding="utf-8")
-        exit_code = 127
-    try:
-        metrics = json.loads((check_dir / "metrics.json").read_text(encoding="utf-8"))
-        log = (check_dir / "log.txt").read_text(encoding="utf-8", errors="replace")
-    except (OSError, json.JSONDecodeError):
-        metrics, log = {}, ""
-    infra = not (isinstance(metrics, dict) and metrics.get("status") in INFRA_STATUSES)
+    run_id = f"{state['run_prefix']}-{check_dir.name}"
+    exit_code, metrics, log = attempt(run_id)
+    retried = False
+    if metrics.get("status") not in INFRA_STATUSES:
+        # Round 6: a pod evicted for DiskPressure came back with no exit code and an empty log,
+        # and the participant read it as a compile error. Try once more under a fresh id.
+        print(f"The check did not start ({infra_reason(metrics, exit_code)}); trying once more.", flush=True)
+        retried = True
+        exit_code, metrics, log = attempt(f"{run_id}b")
+    infra = metrics.get("status") not in INFRA_STATUSES
     state = load_state(private)
-    state.setdefault("checks", []).append({
+    record: dict[str, Any] = {
         "n": n, "block": state["block"], "started": stamp, "exit_code": exit_code,
         "wall_seconds": round(time.monotonic() - started, 1), "infra_error": infra,
-    })
+    }
+    if retried:
+        record["retried"] = True
+    if infra:
+        record["infra_reason"] = infra_reason(metrics, exit_code)
+    state.setdefault("checks", []).append(record)
     if not infra:
         state["block_checks"] = state.get("block_checks", 0) + 1
     save_state(private, state)
     if infra:
-        print("The check could not start (platform problem, not your code). It was not counted.")
+        print(f"The check could not start ({record['infra_reason']}): a platform problem, not your code. "
+              "It was not counted.")
         return 2
     lines = strip_markers(log)
     saved_as = save_log(workspace, f"check-{n:02d}.log", lines)

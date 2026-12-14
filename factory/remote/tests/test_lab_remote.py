@@ -206,3 +206,17 @@ def test_a_rerun_stops_the_earlier_lab_remote_of_the_same_id(monkeypatch, tmp_pa
     pid_file.write_text("5151")                             # not a lab-remote process
     assert module.stop_previous(pid_file) is False
     assert len(signals) == 1
+
+
+def test_an_evicted_pod_is_a_platform_error_not_a_result() -> None:
+    """Round 6: DiskPressure evicted a check pod; it came back as an empty failure in 0.18 s."""
+    module = load()
+    evicted = {"spec": {"nodeName": "k8s-worker1"},
+               "status": {"phase": "Failed", "reason": "Evicted", "message": "The node had condition: [DiskPressure]. "}}
+    assert module.rejected_status(evicted) == (
+        "error:Evicted", "The node had condition: [DiskPressure]. (node k8s-worker1)")
+    refused = {"status": {"phase": "Failed", "reason": "OutOfcpu"}}
+    assert module.rejected_status(refused) == ("error:OutOfcpu", "the kubelet failed the pod (OutOfcpu) (node unknown)")
+    assert module.rejected_status({"status": {"phase": "Failed"}}) is None
+    assert module.rejected_status({"status": {"phase": "Failed", "reason": "DeadlineExceeded"}}) is None
+    assert module.rejected_status({"status": {"phase": "Running", "reason": "Evicted"}}) is None
