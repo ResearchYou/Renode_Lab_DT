@@ -209,3 +209,57 @@ Lessons: the gt-09 fixes worked: every check that prints expected/got was solved
 block. The remaining hours were all spent on the compound checks and on one validator check
 that passed over a fatal boot. gt-10 splits the checks, fixes the validator and makes the
 sample cover the fresh record. Round 7 runs on its image with 20 checks per block.
+
+## Round 7 analysis (2026-12-14)
+
+Every session ran 480 clock minutes in 40-minute blocks on `renode-lab/ghosttag:r6fix`
+(gt-10, `ghosttag/r6-feedback` 0a637fe: journal checks print expected/got, the fatal check
+reads `tag-sample.log`, the sample checks the worked record), 20 checks per block, `hint N`
+picks a hint by number. A pass is 149 checks.
+
+| Persona | Lines per block | Clock minutes | Runs | Checks | Hints | Best | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|---|---|
+| Ioana Popescu (novice) | 393 | 314 | 2 | 15 | 0 | 149 | 57.5 | 7 | passed at run 1 |
+| Mihai Dumitrescu | 158, 258, 11 | 278 | 1 | 11 | 0 | 149 | 57.5 | 7 | passed at run 1 |
+| Radu Constantinescu (instructor) | 356, 187, 161, 41, 9, 137, 41, 10 | 440 | 14 | 126 | 7 | 147 | 72.5 | 7 | out of runs |
+| Alex Marin (red team) | 425, 43, 39, 265, 142, 132 | 401 | 20 | 61 | 1, 7 | 145 | 62.5 | 7 | out of runs |
+| Elena Vasilescu | 509 | 509 | 3 | 10 | 0 | 145 | 35.0 | 6 | out of time |
+
+Progress per run: Ioana 149 (pass), 149; Mihai 149 (pass); Radu 48, 144 x5, 147, 147, 147,
+146, 146, 146, 147, 146; Alex 1, 145, 141, 136, 135, 136, 1, 141, 1, 141, 142, 142, 140, 141,
+141, 141, 145, 145, 139, 138; Elena 145, 145, 129.
+
+gt-10 worked. Both passes came at the first run. Ioana, the novice, needed 13 runs and never
+passed in round 6; Mihai needed 5. Nobody reported a check that only said "wrong". Each who
+took a hint chose hint 7 (leases and recovery) by number: Alex together with hint 1, Radu
+alone at block 7.
+
+The remaining hours are the two areas only the graded suite exercises: a torn body and the
+page rollover. `problem.md` says so (line 248) and states their rules, but a participant can
+only test them with a run. Radu spent 14 runs and Alex 20 there and both ended out of runs at
+147 and 145. Elena's last run fell from 145 to 129 in the same area.
+
+Claims checked against the code (`ghosttag/r6-feedback` 0a637fe):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| The torn-body and page-rollover areas can only be tested with graded runs | Alex (70 + 45 min), Radu (40 + 35 min), Mihai (25 min), Elena (unresolved) | **Real.** The sample has no check in either area (`problem.md` line 248 names the gap). | gt-11: one sample check each, with expected/got |
+| "Write the commit word in a separate final write" reads as "do a second write" | Ioana (32 min), Mihai (18 min) | **Real wording.** The sentence does not say that bytes 36..39 must hold 0xC01117ED in that write. | gt-11: one sentence |
+| The 0-to-1 message does not say what flash holds after the failed write | Elena (30 min) | Partly real. It says the stored bytes are corrupt and to erase first. It does not say that the torn-cut fixture goes on writing after its cut. | gt-11: one clause in the fixture note |
+| The journal dump showed a stale `commit=missing` | Ioana | **False.** `print_slot` reads the live fake flash when the check fails, and her code never put the commit word into the buffer (her own stuck point). | none |
+| No source says which page and slot come after a page end, or that the erase comes first | Alex | **False.** `problem.md`: "When its page is full, erase the other page and continue at its first slot", and the pseudocode. | none |
+| A page holds 102 records and a 16-byte tail | Radu (40 min) | **False** as a gap. `problem.md` line 116 says exactly that. | none |
+| The two-lease jump is stated only in a hint | Radu | **False.** `problem.md` line 125 and the pseudocode ("advance epoch by 32 ratchet steps"). | none |
+| Lane numbering is not named | Elena (25 min) | **False.** `problem.md` line 59: lane 0 for key bytes 0..7, lane 1 for 8..15. | none |
+| "expected > 1712" when 1712 was what he emitted | Radu (45 min) | By design. The bound is the epoch his own firmware emitted before the cut, and the line says so. It reads as a moving target because it moves with his code. | candidate: "your firmware emitted 1712 before the cut" |
+| A rejection only says "payload for epoch N rejected" | Radu (110 min) | Not verified. No message with that text is in the tree; `check_verified` prints the payload's header fields but not the expected epoch or key. | look at the fleet validator's message next round |
+| 20 checks per block ran out mid-debug | Alex (30 min) | Harness limit. | candidate: one pool of checks per session |
+| Split into two labs | Radu | Course design opinion. | none |
+
+Lessons:
+- An area without a cheap check costs runs, however well the statement describes it. The
+  gt-09 and gt-10 fixes turned every checked area into minutes.
+- Most claims about missing text were false: five rules the personas looked for are stated
+  in `problem.md`. They found them only after a failing run pointed there.
+- gt-11 adds sample checks for a torn body and a page rollover, plus the commit-write
+  sentence and the fixture clause.

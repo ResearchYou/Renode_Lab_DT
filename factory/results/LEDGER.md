@@ -159,3 +159,15 @@ sample's missing areas unnamed, the worked record not a check, "write #N" base, 
 last-slot prose, a fixed hint ladder), 1 platform (eviction, fixed 8fdb073), 2 harness
 limits, 3 by design, 2 false.
 Fixes: gt-10; round 7 with 20 checks per block.
+
+GhostTag round 7 (480-minute sessions on `r6fix`, 20 checks per block): Ioana and Mihai
+passed, both at their first run (Ioana needed 13 runs in round 6 and did not pass). Radu (147,
+14 runs) and Alex (145, 20 runs) ran out of runs in the two areas only the graded suite
+exercises: torn bodies and page rollover. Elena (145) ran out of time at her typing pace. Both
+hints taken were hint 7 by number. 12 claims checked:
+- 3 real: no sample check for those two areas, the commit-write sentence, the fixture note
+  after a cut;
+- 5 false: the rules were in `problem.md`;
+- 1 by design, 1 not verified, 1 harness limit (checks per block), 1 opinion.
+
+Next: gt-11. See [personas/ghosttag/README.md](personas/ghosttag/README.md).
