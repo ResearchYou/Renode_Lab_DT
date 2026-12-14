@@ -7,6 +7,9 @@
 #define TOKEN_CHALLENGE_SIZE    32U
 #define TOKEN_MAC_SIZE          32U
 
+/* Number of accepted AUTH identity pairs the token remembers for replay checks. */
+#define TOKEN_REPLAY_WINDOW     8u
+
 #define TOKEN_MAGIC0            0x59U
 #define TOKEN_MAGIC1            0x4BU
 #define TOKEN_VERSION           0x01U

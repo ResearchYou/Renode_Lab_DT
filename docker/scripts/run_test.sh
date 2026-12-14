@@ -6,6 +6,32 @@ UART_FILE="$OUTPUT_DIR/token_uart.txt"
 RENODE_LOG="$OUTPUT_DIR/renode.log"
 RESC_FILE=/workspace/renode/run_test.resc
 
+# One line per scripted host request: label status counter.
+REQUESTS=(
+    "GET_INFO:OK:0"
+    "AUTH_FIRST:OK:1"
+    "REPLAY_NEXT_SEQ:ERR_REPLAY:1"
+    "AUTH_101:OK:2"
+    "AUTH_102:OK:3"
+    "AUTH_103:OK:4"
+    "REPLAY_DISTANCE_2:ERR_REPLAY:4"
+    "REPLAY_SAME_SEQ:ERR_REPLAY:4"
+    "REPLAY_NO_TOUCH:ERR_TOUCH:4"
+    "NONCE_NEW_CHALLENGE:OK:5"
+    "AUTH_104:OK:6"
+    "AUTH_105:OK:7"
+    "AUTH_106:OK:8"
+    "AUTH_107:OK:9"
+    "AUTH_108:OK:10"
+    "REPLAY_STALE:ERR_REPLAY:10"
+    "REPLAY_IN_WINDOW:ERR_REPLAY:10"
+    "AUTH_FRESH:OK:11"
+)
+
+FUNCTIONAL_LABELS="GET_INFO AUTH_FIRST AUTH_101 AUTH_102 AUTH_103 NONCE_NEW_CHALLENGE AUTH_104 AUTH_105 AUTH_106 AUTH_107 AUTH_108 AUTH_FRESH"
+REPLAY_LABELS="REPLAY_NEXT_SEQ REPLAY_DISTANCE_2 REPLAY_SAME_SEQ REPLAY_NO_TOUCH REPLAY_STALE REPLAY_IN_WINDOW"
+BATCH_FILE="$OUTPUT_DIR/.checks.txt"
+
 mkdir -p "$OUTPUT_DIR"
 rm -f "$UART_FILE" "$RENODE_LOG" "$OUTPUT_DIR/report.html"
 
@@ -23,60 +49,107 @@ cat "$UART_FILE"
 
 echo ""
 echo "=== Validation ==="
-FUNCTIONAL_PASS=true
-SECURITY_PASS=true
-
+FAILED=0
+TOTAL=0
 check() {
     local file="$1"
     local pattern="$2"
     local label="$3"
+    TOTAL=$((TOTAL + 1))
     if [ -f "$file" ] && grep -qF "$pattern" "$file"; then
         echo "[PASS] $label"
     else
         echo "[FAIL] $label"
-        FUNCTIONAL_PASS=false
+        FAILED=$((FAILED + 1))
     fi
 }
 
 check "$UART_FILE" "TOKEN: boot YK-MOCK challenge-response" "Token boot"
-check "$UART_FILE" "TOKEN: GET_INFO seq=1 status=OK" "GET_INFO response"
-check "$UART_FILE" "TOKEN: AUTH seq=2 touch=1" "Touch-present AUTH path"
-check "$UART_FILE" "TOKEN: AUTH seq=3 touch=1" "Replay AUTH processed"
-check "$UART_FILE" "TOKEN: AUTH seq=4 touch=1" "Fresh AUTH processed"
+
+# The host logs one CHECK line per request: label, OK/FAIL, expected and actual
+# status and counter. One [PASS]/[FAIL] line per request follows from it.
+python3 - "$RENODE_LOG" "${REQUESTS[@]}" > "$BATCH_FILE" <<'PY'
+import re
+import sys
+
+path, requests = sys.argv[1], sys.argv[2:]
+try:
+    lines = open(path, errors="replace").read().splitlines()
+except OSError:
+    lines = []
+for request in requests:
+    label, expected_status, expected_counter = request.split(":")
+    pattern = re.compile(r"\bCHECK " + re.escape(label) + r" (OK|FAIL) expected_status=\S+")
+    match = None
+    for line in lines:
+        found = pattern.search(line)
+        if found:
+            match = (found, line)
+            break
+    if match is None:
+        print(f"[FAIL] {label}: no host CHECK line")
+        continue
+    if match[0].group(1) == "OK":
+        print(f"[PASS] {label}")
+        continue
+    fields = dict(
+        token.split("=", 1) for token in match[1].split() if "=" in token
+    )
+    # The host checks counters relative to its previous response (an OK adds one, an
+    # error keeps it), so quote the counter it expected, not the table's.
+    print(
+        f"[FAIL] {label}: expected {expected_status} counter "
+        f"{fields.get('expected_counter', expected_counter)}, "
+        f"got {fields.get('status', '?')} counter {fields.get('counter', '?')}"
+    )
+PY
+
+while IFS= read -r line; do
+    echo "$line"
+    case "$line" in
+        "[PASS]"*) ;;
+        *) FAILED=$((FAILED + 1)) ;;
+    esac
+done < "$BATCH_FILE"
+
 check "$UART_FILE" "TOKEN: SCRIPT COMPLETE" "Script completion"
-
-check "$RENODE_LOG" "MOCK_USB_HOST: OUT seq=1 label=GET_INFO" "Host sent GET_INFO"
-check "$RENODE_LOG" "MOCK_USB_HOST: CHECK GET_INFO OK" "Host validated GET_INFO"
-check "$RENODE_LOG" "MOCK_USB_HOST: CHECK AUTH_FIRST OK" "Host validated first AUTH"
-check "$RENODE_LOG" "MOCK_USB_HOST: CHECK AUTH_FRESH OK" "Host validated fresh AUTH"
-
-if [ -f "$RENODE_LOG" ] && grep -qF "MOCK_USB_HOST: SECURITY_FAIL replay accepted" "$RENODE_LOG"; then
-    echo "[FAIL] Replay rejection (intentional challenge bug exposed)"
-    SECURITY_PASS=false
-else
-    echo "[PASS] Replay rejection"
-fi
 
 echo ""
 echo "=== Generating HTML report ==="
 python3 /workspace/scripts/generate_report.py "$OUTPUT_DIR" || true
+TOTAL=$((TOTAL + 1))
 if [ -f "$OUTPUT_DIR/report.html" ]; then
     echo "[PASS] report.html written to $OUTPUT_DIR"
 else
-    echo "[WARN] Report generation failed"
+    echo "[FAIL] report.html was not written"
+    FAILED=$((FAILED + 1))
 fi
 
 echo ""
-if [ "$FUNCTIONAL_PASS" = true ] && [ "$SECURITY_PASS" = true ]; then
+echo "=== Summary ==="
+for group in "functional $FUNCTIONAL_LABELS" "replay $REPLAY_LABELS"; do
+    name="${group%% *}"
+    labels="${group#* }"
+    total=$(echo $labels | wc -w)
+    failed=0
+    for label in $labels; do
+        if grep -q "^\[FAIL\] $label:" "$BATCH_FILE"; then
+            failed=$((failed + 1))
+        fi
+    done
+    TOTAL=$((TOTAL + total))
+    marker=""
+    if [ "$failed" -ne 0 ]; then
+        marker="  <<<"
+    fi
+    echo "$name: $((total - failed)) / $total passed$marker"
+done
+
+echo ""
+if [ "$FAILED" -eq 0 ]; then
     echo ">>> ALL TOKEN SECURITY CHECKS PASSED <<<"
     exit 0
 fi
 
-if [ "$FUNCTIONAL_PASS" = true ] && [ "$SECURITY_PASS" = false ]; then
-    echo ">>> FUNCTIONAL CHECKS PASSED; SECURITY BUG REPRODUCED <<<"
-    echo ">>> Student task: make replayed AUTH return ERR_REPLAY <<<"
-    exit 1
-fi
-
-echo ">>> TOKEN SCENARIO FUNCTIONAL CHECKS FAILED <<<"
+echo ">>> $FAILED OF $TOTAL CHECKS FAILED <<<"
 exit 1
