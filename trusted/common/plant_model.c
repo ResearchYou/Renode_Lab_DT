@@ -1,0 +1,251 @@
+#include "plant_model.h"
+
+#include <string.h>
+
+#define U16_MAX_VAL 65535u
+#define LCG_MUL 1664525u
+#define LCG_ADD 1013904223u
+
+#define COIL_ON 0xFF00u
+#define COIL_OFF 0x0000u
+#define FC_WRITE_COIL 0x05u
+
+/* Unit ids of the field devices that own plant inputs; 0 is broadcast. */
+#define BROADCAST 0u
+#define PUMP 1u
+#define DOSE 2u
+#define TANK 3u
+
+static uint16_t to_reg(double v)
+{
+    if (!(v > 0.0)) {
+        return 0;
+    }
+    if (v >= (double)U16_MAX_VAL) {
+        return U16_MAX_VAL;
+    }
+    return (uint16_t)v;
+}
+
+void plant_init(struct plant_state *s, struct plant_inputs *in)
+{
+    memset(s, 0, sizeof(*s));
+    memset(in, 0, sizeof(*in));
+    s->level_mm = PLANT_LEVEL_START_MM;
+    s->cl_mg_l = PLANT_CL_START_MG_L;
+    s->cl_view = PLANT_CL_START_MG_L;
+    s->ph = PLANT_PH_BASE;
+    s->motor_temp_c = PLANT_MOTOR_AMBIENT_C;
+    s->tank_temp_c = PLANT_TANK_TEMP_C;
+    s->reagent_pct = PLANT_REAGENT_START_PCT;
+    for (uint32_t i = 0; i < PLANT_CL_DELAY_STEPS; i++) {
+        s->cl_delay[i] = PLANT_CL_START_MG_L;
+    }
+    s->lcg = PLANT_LCG_SEED;
+    in->outlet_open = true;
+}
+
+static void apply_one(struct plant_inputs *in, uint8_t unit, const struct mb_write_event *ev)
+{
+    if (ev->fc == FC_WRITE_COIL) {
+        uint16_t raw = ev->values[0];
+
+        if (ev->addr != 0u || ev->count != 1u || (raw != COIL_ON && raw != COIL_OFF)) {
+            return;
+        }
+        bool on = raw == COIL_ON;
+        if (unit == PUMP) {
+            in->pump_run = on;
+        } else if (unit == DOSE) {
+            in->dose_enable = on;
+        } else if (unit == TANK) {
+            in->outlet_open = on;
+        }
+        return;
+    }
+    /* Units 1 and 2 have one holding register at 0; anything wider is an address error. */
+    if (ev->addr != 0u || ev->count != 1u) {
+        return;
+    }
+    uint16_t val = ev->values[0];
+    if (unit == PUMP && val <= PLANT_SPEED_MAX_PCT) {
+        in->speed_pct = val;
+    } else if (unit == DOSE && val <= PLANT_DOSE_MAX_ML_H) {
+        in->dose_ml_h = val;
+    }
+}
+
+void plant_apply_write(struct plant_inputs *in, const struct mb_write_event *ev)
+{
+    if (ev->unit == BROADCAST) {
+        apply_one(in, PUMP, ev);
+        apply_one(in, DOSE, ev);
+        apply_one(in, TANK, ev);
+    } else {
+        apply_one(in, ev->unit, ev);
+    }
+}
+
+double plant_time_s(const struct plant_state *s)
+{
+    return (double)s->tick * PLANT_DT;
+}
+
+double plant_demand_lpm(double t)
+{
+    if (t < PLANT_PEAK_START_S) {
+        return PLANT_DEMAND_BASE_LPM;
+    }
+    if (t < PLANT_PEAK_END_S) {
+        return PLANT_DEMAND_PEAK_LPM;
+    }
+    return PLANT_DEMAND_LATE_LPM;
+}
+
+double plant_raw_turbidity(double t)
+{
+    if (t < PLANT_TURB_STORM_START_S) {
+        return PLANT_TURB_BASE_NTU;
+    }
+    if (t < PLANT_TURB_STORM_START_S + PLANT_TURB_RISE_S) {
+        return PLANT_TURB_BASE_NTU +
+               (PLANT_TURB_STORM_NTU - PLANT_TURB_BASE_NTU) * (t - PLANT_TURB_STORM_START_S) / PLANT_TURB_RISE_S;
+    }
+    if (t < PLANT_TURB_STORM_END_S) {
+        return PLANT_TURB_STORM_NTU;
+    }
+    if (t < PLANT_TURB_STORM_END_S + PLANT_TURB_FALL_S) {
+        return PLANT_TURB_STORM_NTU -
+               (PLANT_TURB_STORM_NTU - PLANT_TURB_BASE_NTU) * (t - PLANT_TURB_STORM_END_S) / PLANT_TURB_FALL_S;
+    }
+    return PLANT_TURB_BASE_NTU;
+}
+
+void plant_step(struct plant_state *s, const struct plant_inputs *in)
+{
+    const double dt = PLANT_DT;
+    const double t = plant_time_s(s);
+    const bool effective = in->pump_run && !s->pump_fault && !s->dry_run;
+    const bool hot = in->speed_pct > PLANT_SPEED_HOT_PCT;
+    const double target = effective ? (double)in->speed_pct * PLANT_PUMP_LPM_PER_PCT : 0.0;
+
+    s->flow_lpm += (target - s->flow_lpm) * dt / PLANT_FLOW_TAU_S;
+
+    s->dry_run = s->level_mm < PLANT_LEVEL_DRY_MM;
+
+    if (effective && hot) {
+        s->hot_s += dt;
+        s->motor_temp_c += PLANT_MOTOR_HEAT_C_PER_S * dt;
+    } else {
+        s->hot_s = 0.0;
+        s->motor_temp_c += (PLANT_MOTOR_AMBIENT_C - s->motor_temp_c) * dt / PLANT_MOTOR_TAU_S;
+    }
+    if (s->hot_s > PLANT_MOTOR_HOT_TRIP_S) {
+        s->pump_fault = true;
+    }
+
+    const double outflow = in->outlet_open ? plant_demand_lpm(t) : 0.0;
+
+    s->level_mm += (s->flow_lpm - outflow) / PLANT_TANK_AREA_M2 * dt;
+    if (s->level_mm > PLANT_LEVEL_MAX_MM) {
+        s->level_mm = PLANT_LEVEL_MAX_MM;
+        s->overflow = true;
+    }
+    if (s->level_mm < 0.0) {
+        s->level_mm = 0.0;
+    }
+
+    const double volume = (s->level_mm > PLANT_MIN_LEVEL_MM ? s->level_mm : PLANT_MIN_LEVEL_MM) * PLANT_TANK_AREA_M2;
+    const double dose = in->dose_enable ? (double)in->dose_ml_h * 2.0 : 0.0;
+
+    s->cl_mg_l += ((dose - s->cl_mg_l * outflow) / volume - PLANT_CL_DECAY * s->cl_mg_l) * dt;
+    if (s->cl_mg_l < 0.0) {
+        s->cl_mg_l = 0.0;
+    }
+    s->cl_view = s->cl_delay[s->cl_idx];
+    s->cl_delay[s->cl_idx] = s->cl_mg_l;
+    s->cl_idx = (s->cl_idx + 1u) % PLANT_CL_DELAY_STEPS;
+
+    s->turb_ntu = plant_raw_turbidity(t);
+    if ((s->tick + 1u) % PLANT_LCG_STEPS == 0u) {
+        s->lcg = s->lcg * LCG_MUL + LCG_ADD;
+        s->ph = PLANT_PH_BASE + ((double)(s->lcg >> 16) / 65535.0 - 0.5) * PLANT_PH_SPREAD;
+    }
+    s->reagent_pct -= dose * dt / PLANT_REAGENT_ML;
+    s->tank_temp_c = PLANT_TANK_TEMP_C;
+
+    if (effective && !s->was_running) {
+        s->pump_starts++;
+    }
+    s->was_running = effective;
+
+    s->tick++;
+}
+
+void plant_advance(struct plant_state *s, const struct plant_inputs *in, uint32_t steps)
+{
+    for (uint32_t i = 0; i < steps; i++) {
+        plant_step(s, in);
+    }
+}
+
+uint16_t plant_flow_x10(const struct plant_state *s)
+{
+    return to_reg(s->flow_lpm * PLANT_REG_SCALE);
+}
+
+uint16_t plant_motor_temp_x10(const struct plant_state *s)
+{
+    return to_reg(s->motor_temp_c * PLANT_REG_SCALE);
+}
+
+uint16_t plant_fault_code(const struct plant_state *s)
+{
+    if (s->pump_fault) {
+        return PLANT_FAULT_OVERTEMP;
+    }
+    return 0;
+}
+
+uint16_t plant_actual_dose(const struct plant_inputs *in)
+{
+    return in->dose_enable ? in->dose_ml_h : 0;
+}
+
+uint16_t plant_reagent_pct(const struct plant_state *s)
+{
+    return to_reg(s->reagent_pct);
+}
+
+uint16_t plant_level_mm(const struct plant_state *s)
+{
+    return to_reg(s->level_mm);
+}
+
+uint16_t plant_tank_temp_x10(const struct plant_state *s)
+{
+    return to_reg(s->tank_temp_c * PLANT_REG_SCALE);
+}
+
+uint16_t plant_cl_x100(const struct plant_state *s)
+{
+    return to_reg(s->cl_view * 100.0);
+}
+
+uint16_t plant_ph_x100(const struct plant_state *s)
+{
+    return to_reg(s->ph * 100.0);
+}
+
+uint16_t plant_turb_x100(const struct plant_state *s)
+{
+    return to_reg(s->turb_ntu * 100.0);
+}
+
+uint16_t plant_analyzer_status(const struct plant_state *s)
+{
+    if (plant_time_s(s) < PLANT_ANALYZER_VALID_S) {
+        return 2u;
+    }
+    return 1u;
+}
