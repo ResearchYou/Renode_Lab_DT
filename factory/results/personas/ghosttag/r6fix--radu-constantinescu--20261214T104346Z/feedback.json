@@ -1,0 +1,69 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": false,
+  "minutes_spent": 460,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "which epoch the tag must emit after a lease renewal, and which key belongs to it; the failure only said 'payload for epoch N rejected'", "minutes": 110, "resolved_by": "reading the test's next_epoch helper and printing both keys"},
+    {"what": "rollover boundary: slot 102 does not exist, 4096 bytes hold 102 records and a 16-byte tail", "minutes": 40, "resolved_by": "twin log showing a write past the page and an unerased page"},
+    {"what": "torn slot was rewritten on the boot after the cut, and flash refused the 0->1 bit changes", "minutes": 35, "resolved_by": "twin log naming the offset and the held byte"},
+    {"what": "how far the epoch must jump after a used-but-invalid slot; each of my values was the exact number the check then quoted", "minutes": 45, "resolved_by": "hint 7 and four twin runs"}
+  ],
+  "confusing_terms": [
+    "resume epoch vs the epoch a record stores a key for",
+    "lease",
+    "page rollover",
+    "'skip every possibly used epoch'",
+    "commit word"
+  ],
+  "best_moment": "the 2000-epoch endurance test going 4/4 in one step after an hour of arithmetic, because it proved the chain, the write budget and the single erase at once.",
+  "worst_moment": "the fourth twin run in a row coming back with 'expected > 1712' when 1712 was exactly what I had just emitted.",
+  "suggestions": [
+    "Split it into two labs: protocol/journal, then rollover/leases/energy.",
+    "State the four graded invariants in problem.md instead of only in a hint.",
+    "Put epoch, expected key and slot offset in every rejection message.",
+    "Show the starter baseline on the first run instead of 'passed=0'.",
+    "Annotate the worked 40-byte record field by field.",
+    "Give the rollover area its own tier so one off-by-one does not wipe out the rest."
+  ],
+  "quote": "The best hardware lab material I have seen in years, as long as you give it four hours instead of two.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 240,
+    "required_changes": [
+      "split into a protocol/journal lab and a rollover/lease/energy lab with separate grading",
+      "publish the record-key invariant (the key of the epoch 16 below the resume) in problem.md",
+      "publish the page geometry: 102 records per page, the 16-byte tail, and that a used-but-invalid slot is never rewritten",
+      "publish that a recovery resumes from the future epoch and skips ahead of a torn slot",
+      "rejection messages must carry epoch, expected key and slot offset",
+      "report the untouched-starter baseline (42/113) on the first run",
+      "a TA note on the lease arithmetic, since every TA will be asked about it"
+    ],
+    "learning_goals_covered": [
+      "implementing a keyed hash on a resource-constrained target",
+      "a one-way key ratchet and its epoch discipline",
+      "packet integrity with a MAC over a fixed header",
+      "append-only logging on flash with commit-last ordering",
+      "two-page journaling and rollover without epoch reuse",
+      "power-cut recovery and uncertain-slot handling",
+      "energy accounting as a design constraint"
+    ],
+    "cheating_risks": [
+      "hard-coding the worked 40-byte record passes the first checkpoint but nothing after it",
+      "a verifier that skips the MAC still passes 'valid payload accepted' and only fails the tamper check",
+      "the energy formula is printed, so a wrong counter can pass the energy line while durability fails",
+      "the contract files are byte-compared, so a student can edit them only by accident"
+    ]
+  }
+}
