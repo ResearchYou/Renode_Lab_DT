@@ -1,0 +1,44 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "fresh first record went to page 1 and erased a page, because my full-page test mistook slot 0 on an empty journal for a full page", "minutes": 10, "resolved_by": "check output with the journal dump"},
+    {"what": "page rollover on a torn body: my code wrote straight over the torn record and the flash refused the 0-to-1 bit change", "minutes": 20, "resolved_by": "reading the rollover fixture message and skipping to the first erased slot"},
+    {"what": "I retried a torn body write, which made the record look committed although hint 6 wants one body write then a final commit", "minutes": 15, "resolved_by": "hint 6"},
+    {"what": "compile error: slot_erased used before its declaration plus unused variables under -Werror", "minutes": 5, "resolved_by": "compiler output"}
+  ],
+  "confusing_terms": [
+    "canonical SipHash-2-4",
+    "partial final blocks",
+    "lane 0 and lane 1 of the ratchet key",
+    "domain-separated MAC key",
+    "comparison without early exit",
+    "reserve a lease",
+    "torn body / torn commit",
+    "uncertain slot",
+    "generation"
+  ],
+  "best_moment": "Seeing the fleet survive with passed=1 and tag 1 coming back at epoch 16 after the power cut, knowing none of my epochs were reused.",
+  "worst_moment": "The run where my retry of a torn write made torn writes and page rollover both drop, and I did not understand why a safer retry made it worse.",
+  "suggestions": [
+    "Explain in the statement that on a torn body the next boot writes into the first erased slot after the newest record, not over the torn bytes.",
+    "Say plainly that the body plus CRC go in one write and the commit only in the next, final write.",
+    "Add a hint about page rollover and torn records.",
+    "Allow more check runs per block, they are cheap and -Werror punishes small mistakes.",
+    "Use plainer words for the crypto terms (lane, domain separation, no early exit) or link a short explanation."
+  ],
+  "quote": "It looks scary at first, but it is written almost like pseudocode and the journal dump tells you what went wrong, so give it a try and ask the TA early."
+}

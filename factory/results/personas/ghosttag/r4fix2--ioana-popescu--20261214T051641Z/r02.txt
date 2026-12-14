@@ -1,0 +1,36 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+=== Host known-answer and tamper tests ===
+/workspace/build/participant-source/ghost_protocol.c: In function 'find_append_slot':
+/workspace/build/participant-source/ghost_protocol.c:263:13: error: implicit declaration of function 'slot_erased' [-Werror=implicit-function-declaration]
+  263 |         if (slot_erased(page_bytes + index * JOURNAL_RECORD_SIZE)) {
+      |             ^~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c: At top level:
+/workspace/build/participant-source/ghost_protocol.c:334:13: error: conflicting types for 'slot_erased'; have '_Bool(const uint8_t *)' {aka '_Bool(const unsigned char *)'}
+  334 | static bool slot_erased(const uint8_t *record)
+      |             ^~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:263:13: note: previous implicit declaration of 'slot_erased' with type 'int()'
+  263 |         if (slot_erased(page_bytes + index * JOURNAL_RECORD_SIZE)) {
+      |             ^~~~~~~~~~~
+cc1: all warnings being treated as errors
+[FAIL] protocol contract tests did not compile; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: not run: the protocol suite did not compile
+[FAIL] entire authorized fleet is discoverable: not run: the protocol suite did not compile
+[FAIL] every stable identity rotates on air: not run: the protocol suite did not compile
+[FAIL] unregistered clone traffic is rejected: not run: the protocol suite did not compile
+[FAIL] captured authorized traffic is rejected as replay: not run: the protocol suite did not compile
+[FAIL] power-cut recovery never reuses a ratchet epoch: not run: the protocol suite did not compile
+[FAIL] flash and advertising energy stays within budget: not run: the protocol suite did not compile
+[FAIL] no firmware fatal errors: not run: the protocol suite did not compile
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=none/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full log: logs/run-02.log
+Full report: output/report.html

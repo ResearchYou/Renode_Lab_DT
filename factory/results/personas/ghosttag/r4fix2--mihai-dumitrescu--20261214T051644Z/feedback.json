@@ -1,0 +1,56 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 5,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 2, 4, 3, 3, 3, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "The lease table and the worked example read as opposites: the table says the RAM epoch stays at the resume value, the example says 'resumes at epoch 0', and the sample test wants '0,1,2,3'. I rebuilt the journal four times before the hints settled the shape.",
+      "minutes": 120,
+      "resolved_by": "hint 7"
+    },
+    {
+      "what": "Wrapping back to a window's first epoch needs a SipHash inverse, which is not in the contract. My first attempt repeated the same key/lane mistake as the forward step.",
+      "minutes": 60,
+      "resolved_by": "own reasoning from the SipHash structure"
+    },
+    {
+      "what": "The epoch back-step at a renewal is still one window off: the payload for epoch 16 (or epoch 0 after a rollover) is rejected by my own verifier, so the endurance, torn-write and rollover areas stay red.",
+      "minutes": 45,
+      "resolved_by": "not resolved by the end"
+    },
+    {
+      "what": "The page fill after 100 renewals. My records did not stop a scan at the page end, so the scan ran into the next page and read past the journal. Nothing prints the slot layout, so I could not see the 16 leftover bytes.",
+      "minutes": 40,
+      "resolved_by": "own reasoning plus the offset in the read error"
+    }
+  ],
+  "confusing_terms": [
+    "the lease table versus the worked example ('resume epoch' in bytes 8..11, 'RAM epoch after the call')",
+    "a record 'for the resume epoch' holding the key of the epoch after it",
+    "'reserve before exhaustion' versus 'reserve when the epoch equals lease_end'",
+    "'append after the newest record' with 102 slots out of 4096/40",
+    "'103 x 40 = 4120' and the 16 bytes a page leaves over"
+  ],
+  "best_moment": "The run where the whole fleet went through: all six tags found and rotating, the clone and the replay both thrown out, and the reset tag coming back on a fresh epoch.",
+  "worst_moment": "The fourth rewrite of the journal, when fifteen produced packets in a row were rejected by my own verifier and the failure line just said 'rejects'.",
+  "suggestions": [
+    "One end-to-end worked trace of the journal: boot, sixteen emissions, the renewal, and the same slot dump — it would have saved two hours.",
+    "State plainly whether the record in the table is a record for epoch e or for e + 16; that single sentence is the whole task.",
+    "The failure 'produced a payload for epoch X that verify rejects' should print the key's first byte, the expected key's first byte and the lease_end.",
+    "Say that the 16 leftover bytes of a page are not slots; the 'stop at the first erased slot of each page' rule needs it.",
+    "Mention that wrapping back a window needs an inverse of the ratchet step, or accept the one-window lag it avoids."
+  ],
+  "quote": "Take it, it is the best embedded lab I have done, but budget three evenings and expect the journal wording to fight you."
+}
