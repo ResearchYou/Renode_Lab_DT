@@ -52,8 +52,10 @@ slug() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/--*/-/
 
 cmd_install() {
     rssh "mkdir -p /srv/lab/bin /srv/lab/runs/_uploads"
-    scp -q "${SSH_OPTS[@]}" "$HERE/../remote/lab-remote" "$HOST:$REMOTE"
-    rssh "chmod 0755 $REMOTE && $REMOTE --help >/dev/null && echo 'lab: lab-remote installed on $HOST'"
+    # Copy beside the live file and rename once it runs: workers start runs at any moment, and
+    # one that started during an in-place copy would read half a program.
+    scp -q "${SSH_OPTS[@]}" "$HERE/../remote/lab-remote" "$HOST:$REMOTE.new"
+    rssh "chmod 0755 $REMOTE.new && $REMOTE.new --help >/dev/null && mv -f $REMOTE.new $REMOTE && echo 'lab: lab-remote installed on $HOST'"
 }
 
 cmd_build() {

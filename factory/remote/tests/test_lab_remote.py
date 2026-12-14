@@ -143,3 +143,66 @@ def test_kubectl_output_with_invalid_utf8_is_kept(monkeypatch, tmp_path) -> None
     monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
     out = module.kubectl("logs", "pod", check=False).stdout
     assert out.startswith("boot ") and out.endswith(" ok\n")
+
+
+def fake_kubectl_returning(module, monkeypatch, stdout: str) -> list:
+    import subprocess
+    calls: list = []
+
+    def fake(*args, input_text=None, check=True):
+        calls.append(args)
+        return subprocess.CompletedProcess(list(args), 0, stdout, "")
+
+    monkeypatch.setattr(module, "kubectl", fake)
+    return calls
+
+
+def test_pod_for_takes_only_the_new_jobs_pod_and_skips_terminating_ones(monkeypatch) -> None:
+    """gt8s-suite: an old pod of the same run id made a rerun finish in 0.18 s with no log."""
+    import json
+    module = load()
+    old = {"metadata": {"name": "old", "deletionTimestamp": "2026-12-14T07:11:00Z"}, "status": {"phase": "Failed"}}
+    new = {"metadata": {"name": "new"}, "status": {"phase": "Pending"}}
+    calls = fake_kubectl_returning(module, monkeypatch, json.dumps({"items": [old, new]}))
+    assert module.pod_for("gt8s-suite", "uid-123")["metadata"]["name"] == "new"
+    assert "batch.kubernetes.io/controller-uid=uid-123" in calls[-1]
+    calls = fake_kubectl_returning(module, monkeypatch, json.dumps({"items": [old]}))
+    assert module.pod_for("gt8s-suite", "uid-123") is None
+    module.pod_for("gt8s-suite")
+    assert "lab-run-id=gt8s-suite" in calls[-1]
+
+
+def test_job_uid_is_read_from_create_output() -> None:
+    module = load()
+    assert module.job_uid_of('{"metadata": {"name": "lab-run-x", "uid": "abc-1"}}') == "abc-1"
+    assert module.job_uid_of("job.batch/lab-run-x created") == ""
+    assert module.job_uid_of("{}") == ""
+
+
+def test_job_create_error_is_limited_to_the_new_job(monkeypatch) -> None:
+    import json
+    module = load()
+    calls = fake_kubectl_returning(module, monkeypatch, json.dumps({"items": [{"message": "exceeded quota"}]}))
+    assert module.job_create_error("r1", "uid-9") == "exceeded quota"
+    assert any("involvedObject.uid=uid-9" in a for a in calls[-1])
+
+
+def test_a_rerun_stops_the_earlier_lab_remote_of_the_same_id(monkeypatch, tmp_path) -> None:
+    module = load()
+    pid_file = tmp_path / "remote.pid"
+    signals: list = []
+    alive = {4242: True}
+    monkeypatch.setattr(module, "is_lab_remote", lambda pid: alive.get(pid, False))
+
+    def fake_kill(pid, sig):
+        signals.append((pid, sig))
+        alive[pid] = False
+
+    monkeypatch.setattr(module.os, "kill", fake_kill)
+    assert module.stop_previous(pid_file) is False          # no pid file
+    pid_file.write_text("4242")
+    assert module.stop_previous(pid_file, wait_s=1) is True
+    assert signals == [(4242, module.signal.SIGTERM)]
+    pid_file.write_text("5151")                             # not a lab-remote process
+    assert module.stop_previous(pid_file) is False
+    assert len(signals) == 1
