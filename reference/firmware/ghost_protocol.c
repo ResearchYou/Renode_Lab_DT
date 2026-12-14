@@ -394,6 +394,7 @@ static int append_record(struct ghost_state *state, uint32_t resume_epoch,
             state->erase_count++;
         }
     }
+    state->journal_next = target;
 
     next.generation = state->generation + 1u;
     next.resume_epoch = resume_epoch;

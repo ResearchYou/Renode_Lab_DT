@@ -144,11 +144,23 @@ else
 fi
 set -e
 printf '%s\n' "$PROTOCOL_STATUS" >"$OUTPUT_DIR/protocol-tests.status"
+# gcc and a failing suite both exit 1; this file tells the validator which one it was.
+printf '%s\n' "$HOST_BUILD_STATUS" >"$OUTPUT_DIR/protocol-build.status"
 cat "$OUTPUT_DIR/protocol-tests.log"
 
-if [ "$PROTOCOL_STATUS" -ne 0 ]; then
-    echo "[FAIL] protocol contract tests failed; skipping firmware build and Renode"
+if [ "$HOST_BUILD_STATUS" -ne 0 ]; then
+    echo "[FAIL] protocol contract tests did not compile; skipping firmware build and Renode"
     exit 1
+fi
+if [ "$PROTOCOL_STATUS" -ne 0 ]; then
+    if [ "${GHOSTTAG_TWIN_AFTER_SUITE_FAIL:-1}" = "0" ]; then
+        echo "[FAIL] protocol contract tests failed; skipping firmware build and Renode"
+        echo "the protocol suite failed (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=0)" >"$OUTPUT_DIR/twin-skipped.txt"
+        exit 1
+    fi
+    # A journal bug must not hide rotation or replay problems, so the twin
+    # still runs; validate_swarm.py keeps the run failed.
+    echo "[FAIL] protocol contract tests failed; the twin still runs so you can see the fleet, but this run cannot pass"
 fi
 
 echo "=== Building participant nRF52840 tag firmware (Zephyr) ==="
@@ -167,6 +179,7 @@ build_after_cmake "$BUILD_DIR/gateway"
 
 test -s "$BUILD_DIR/tag/zephyr/zephyr.elf"
 test -s "$BUILD_DIR/gateway/zephyr/zephyr.elf"
+touch "$OUTPUT_DIR/firmware-built.txt"
 echo "=== Firmware builds complete ==="
 ls -lh "$BUILD_DIR/tag/zephyr/zephyr.elf" \
        "$BUILD_DIR/gateway/zephyr/zephyr.elf"

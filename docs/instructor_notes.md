@@ -34,6 +34,21 @@ self-reported `units` below the cost of `main.c`'s own flash counters; a
 statement now explains how the file is built, the 102-slot pages, a worked lease
 example, the measured write budget, and the energy formula.
 
+## Changes from persona round 4 (2026-12-14)
+
+Four of five simulated participants spent two to six hours on `status -1` or a
+bare `[FAIL]` from the journal fixtures. The graded and sample suites now print,
+once per test, the first fixture error that a failing check saw (refused or
+0-to-1 storage calls, ghost_state_boot/next_payload return codes with the state
+before the call, a rejected self-made payload), any injected power cut, and a
+dump of the fake journal decoding every used slot (magic, generation, resume
+epoch, erase count, CRC, commit word), under a per-area banner and summary. The
+twin now runs after a failing suite so rotation and replay can be studied, while
+the run still fails and every fleet check that did not run says `not run: <why>`.
+The header gains `journal_next`, a free field for slot bookkeeping, and named
+GHOST_ERR_* codes, the starter ships the CRC32, and the problem statement adds a
+lease table, boot pseudocode and a worked record.
+
 ## Guardrails
 
 - Never give participants `reference/firmware/` or the private seed helper.

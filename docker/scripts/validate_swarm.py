@@ -44,10 +44,52 @@ def add_check(checks: list[dict], label: str, passed: bool, detail: str) -> None
     print(f"[{state}] {label}: {detail}")
 
 
+def failing_areas(log: str) -> list[str]:
+    """Return "area 0/4" entries from the suite's final summary block."""
+    areas: list[str] = []
+    in_summary = False
+    for line in log.splitlines():
+        if line.strip() == "Suite summary by area:":
+            in_summary = True
+            continue
+        if not in_summary:
+            continue
+        match = re.fullmatch(r"  (?P<area>.+?) +(?P<passed>\d+)/(?P<total>\d+)", line)
+        if match is None:
+            break
+        if match.group("passed") != match.group("total"):
+            areas.append(f"{match.group('area')} {match.group('passed')}/{match.group('total')}")
+    return areas
+
+
+def suite_detail(output: Path) -> str:
+    try:
+        log = (output / "protocol-tests.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    return ", ".join(failing_areas(log))
+
+
+def twin_skip_reason(output: Path) -> str:
+    """Name the first reason the twin never ran."""
+    if (output / "contract-gate.txt").exists():
+        return "a contract file changed"
+    build_status = output / "protocol-build.status"
+    if build_status.exists() and build_status.read_text().strip() not in ("", "0"):
+        return "the protocol suite did not compile"
+    skipped = output / "twin-skipped.txt"
+    if skipped.exists() and skipped.read_text(encoding="utf-8").strip():
+        return skipped.read_text(encoding="utf-8").strip()
+    if not (output / "firmware-built.txt").exists():
+        return "the firmware build failed"
+    return "the twin did not start"
+
+
 def main() -> int:
     checks: list[dict] = []
     gate_path = OUTPUT / "contract-gate.txt"
     protocol_status_path = OUTPUT / "protocol-tests.status"
+    protocol_status: int | None = None
     if gate_path.exists():
         changed = " ".join(gate_path.read_text(encoding="utf-8").split())
         protocol_passed = False
@@ -62,12 +104,19 @@ def main() -> int:
         protocol_status = int(protocol_status_path.read_text().strip())
         protocol_passed = protocol_status == 0
         protocol_detail = f"exit={protocol_status}"
+        if protocol_status != 0:
+            failing = suite_detail(OUTPUT)
+            if failing:
+                protocol_detail = f"{protocol_detail}; failing areas: {failing}"
     add_check(
         checks,
         "protocol, persistence, and endurance suite",
         protocol_passed,
         protocol_detail,
     )
+
+    twin_ran = (OUTPUT / "renode.log").exists() or any(OUTPUT.glob("gateway-*.log"))
+    skip_reason = "" if twin_ran else twin_skip_reason(OUTPUT)
 
     seen_tags: set[int] = set()
     rotated_tags: set[int] = set()
@@ -145,6 +194,8 @@ def main() -> int:
     ]
     max_units = max((units for _, units, _ in costs), default=10**9)
     max_floor = max((floor for _, _, floor in costs), default=0)
+    # No energy line means nothing was measured: report None, never the 10**9 sentinel.
+    energy_units = max(max_units, max_floor) if costs else None
     under_reported = [cost for cost in costs if cost[1] < cost[2]]
     energy_ok = max_units <= ENERGY_BUDGET and not under_reported
     if not under_reported:
@@ -156,64 +207,62 @@ def main() -> int:
             f"(writes={match.group('writes')} erases={match.group('erases')} "
             f"advertisements={match.group('advertisements')})"
         )
+    if twin_ran and not energy_events:
+        energy_detail = "not run: no energy line in tag-sample.log"
     monotonic_after_cut = (
         bool(recovered_epochs)
         and max(recovered_epochs) >= 16
         and len(emitted_epochs) == len(set(emitted_epochs))
     )
 
-    add_check(
-        checks,
-        "all observer gateways boot",
-        len(ready_gateways) == GATEWAY_COUNT,
-        f"ready={len(ready_gateways)}/{GATEWAY_COUNT}",
-    )
-    add_check(
-        checks,
-        "entire authorized fleet is discoverable",
-        not missing,
-        "all tags seen" if not missing else f"missing={missing}",
-    )
-    add_check(
-        checks,
-        "every stable identity rotates on air",
-        not not_rotated,
-        "all tags rotated" if not not_rotated else f"not_rotated={not_rotated}",
-    )
-    add_check(
-        checks,
-        "unregistered clone traffic is rejected",
-        rogue_total > 0,
-        f"rogue_packets={rogue_total}",
-    )
-    add_check(
-        checks,
-        "captured authorized traffic is rejected as replay",
-        replay_total > 0,
-        f"replay_packets={replay_total}",
-    )
-    add_check(
-        checks,
-        "power-cut recovery never reuses a ratchet epoch",
-        monotonic_after_cut,
+    fleet_checks: list[tuple[str, bool, str]] = [
         (
-            f"recovered_epochs={recovered_epochs} unique_epochs={len(set(emitted_epochs))}"
-            if state_events
-            else "no persistent state evidence"
+            "all observer gateways boot",
+            len(ready_gateways) == GATEWAY_COUNT,
+            f"ready={len(ready_gateways)}/{GATEWAY_COUNT}",
         ),
-    )
-    add_check(
-        checks,
-        "flash and advertising energy stays within budget",
-        energy_ok,
-        energy_detail,
-    )
-    add_check(
-        checks,
-        "no firmware fatal errors",
-        not fatal_lines,
-        "none" if not fatal_lines else "; ".join(fatal_lines[:3]),
-    )
+        (
+            "entire authorized fleet is discoverable",
+            not missing,
+            "all tags seen" if not missing else f"missing={missing}",
+        ),
+        (
+            "every stable identity rotates on air",
+            not not_rotated,
+            "all tags rotated" if not not_rotated else f"not_rotated={not_rotated}",
+        ),
+        (
+            "unregistered clone traffic is rejected",
+            rogue_total > 0,
+            f"rogue_packets={rogue_total}",
+        ),
+        (
+            "captured authorized traffic is rejected as replay",
+            replay_total > 0,
+            f"replay_packets={replay_total}",
+        ),
+        (
+            "power-cut recovery never reuses a ratchet epoch",
+            monotonic_after_cut,
+            (
+                f"recovered_epochs={recovered_epochs} "
+                f"unique_epochs={len(set(emitted_epochs))}"
+                if state_events
+                else "no persistent state evidence"
+            ),
+        ),
+        ("flash and advertising energy stays within budget", energy_ok, energy_detail),
+        (
+            "no firmware fatal errors",
+            not fatal_lines,
+            "none" if not fatal_lines else "; ".join(fatal_lines[:3]),
+        ),
+    ]
+    for label, passed, detail in fleet_checks:
+        if twin_ran:
+            add_check(checks, label, passed, detail)
+        else:
+            add_check(checks, label, False, f"not run: {skip_reason}")
 
     result = {
         "scenario": "GhostTag Apocalypse",
@@ -226,7 +275,7 @@ def main() -> int:
         "rogue_packets": rogue_total,
         "replay_packets": replay_total,
         "power_cut_recovered": monotonic_after_cut,
-        "energy_units": max(max_units, max_floor),
+        "energy_units": energy_units,
         "checks": checks,
         "passed": all(check["passed"] for check in checks),
     }
@@ -245,7 +294,7 @@ def main() -> int:
                 f"rogues={rogue_total}",
                 f"replays={replay_total}",
                 f"recovered={int(monotonic_after_cut)}",
-                f"energy={max_units}/{ENERGY_BUDGET}",
+                f"energy={'none' if energy_units is None else energy_units}/{ENERGY_BUDGET}",
             ]
         )
     )

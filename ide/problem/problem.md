@@ -113,6 +113,71 @@ Worked example, exactly as the reference behaves:
 - if a non-erased invalid slot follows the newest valid record (resume 32), it
   resumes at 32 + 2 x 16 = 64 and writes resume 80 first.
 
+### Lease rules as a table
+
+| situation | resume epoch written | RAM epoch after the call | lease_end after the call |
+|---|---|---|---|
+| boot, fresh journal | 16 | 0 | 16 |
+| boot, clean reboot (newest valid record says R) | R + 16 | R | R + 16 |
+| boot, a non-erased invalid slot after the newest valid record (says R) | R + 48 | R + 32 | R + 48 |
+| `next_payload` while epoch E < lease_end | nothing | E + 1 (it emitted E) | unchanged |
+| `next_payload` when epoch E == lease_end | E + 16 | E + 1 (it emitted E) | E + 16 |
+
+The reference behaves like this pseudocode. Nothing is emitted before the
+record that covers it is durable.
+
+```text
+ghost_state_boot(state, seed, sector, storage):
+    zero the state, copy storage/seed/sector into it
+    scan both pages slot by slot, stopping at the first erased slot of each page;
+        keep the valid record with the highest generation
+    uncertain = any non-erased slot that is not a valid record, between the
+        newest valid record and the first erased slot of its page (both pages
+        from slot 0 when no record was found); when the newest record is in the
+        last slot of its page, slot 0 of the other page counts too
+    if a record was found:
+        epoch, generation, erase_count, epoch_key = that record, recovered = true
+    otherwise: epoch_key = ratchet key at epoch 0
+    if uncertain: advance epoch by 32 ratchet steps, recovered = true
+    reserve a lease (see below)
+
+ghost_state_next_payload(state, flags, out):
+    reject a NULL state or out, or epoch > lease_end
+    if epoch == lease_end: reserve a lease
+    emit the payload for epoch from epoch_key
+    epoch += 1, ratchet the key one step
+
+reserve a lease:
+    next = epoch + 16 ratchet steps from epoch_key
+    append a record: generation + 1, resume epoch = next, erase count,
+        key for next, magic and CRC over bytes 0..31
+        into the first erased slot after the newest record on its page; when
+        that page has none, erase the other page (erase_count + 1) and use its
+        slot 0; on a blank journal, slot 0 of page 0
+    write bytes 0..35, then the commit word 0xC01117ED at bytes 36..39
+    generation = generation + 1, lease_end = next
+```
+
+A worked 40-byte record: the first record a fresh boot writes with the fixture
+seed `0x0123456789abcdef`, sector 7, on a blank journal (page 0, slot 0):
+
+```text
+offset  0: 52 54 53 47 01 00 00 00 10 00
+offset 10: 00 00 00 00 00 00 2f 2d 37 62
+offset 20: 77 c7 12 83 d3 8c 7c 5b f0 ed
+offset 30: 5f 11 3d da 2e 28 ed 17 11 c0
+```
+
+| bytes | field | value |
+|---|---|---|
+| 0..3 | magic | `52 54 53 47` = 0x47535452 |
+| 4..7 | generation | 1 |
+| 8..11 | resume epoch | 16 |
+| 12..15 | erase count | 0 |
+| 16..31 | key at the resume epoch | `2f2d3762 77c71283 d38c7c5b f0ed5f11`, the epoch-16 known answer |
+| 32..35 | CRC32 over bytes 0..31 | `3d da 2e 28` = 0x282EDA3D |
+| 36..39 | commit word, written last | `ed 17 11 c0` = 0xC01117ED |
+
 ## Your six TODOs
 
 1. `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks.
@@ -140,8 +205,18 @@ compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
 may change. A changed contract file stops the run before anything is built and
 prints the diff.
 
-`firmware/tests/test_protocol.c` is a small sample with 20 checks; the graded
+`firmware/tests/test_protocol.c` is a small sample with 21 checks; the graded
 native suite runs 139 checks and prints every name.
+
+`crc32()` is already in the starter and is not graded by a check. A failing
+journal check prints the first fixture error of that test and dumps the fake
+flash: every used slot decoded as magic, generation, resume epoch, erase count,
+CRC and commit word, so a missing commit, a bad CRC or a 0-to-1 bit change is
+visible at once. Each area prints a banner when it starts and the suite ends with
+a per-area pass/fail summary.
+
+The twin still runs after a failing suite so rotation and replay can be studied,
+but the run itself still fails.
 
 ## Tests and resource limits
 
@@ -162,7 +237,11 @@ counts every record ever written (it survives reboots) and advertisements
 counts this boot. The validator also checks it against the twin's own flash
 counters.
 
-The reboot scenario must stay at or below 80 units. Across 2000 sequential
+The reboot scenario must stay at or below 80 units. The 80-unit budget is
+checked on the twin at every boot, from the `units=` line `main.c` prints;
+the 2000-epoch fixture checks write and erase counts instead. `main.c` counts
+advertisements itself and passes the count to `ghost_state_energy_units`, so the
+state does not need to store them. Across 2000 sequential
 epochs the reference writes 1 boot record + 124 renewals = 125 records = 250
 writes (the limit is 252) and erases exactly one page, when the 102 slots of
 the first page are full.

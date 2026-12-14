@@ -24,7 +24,12 @@ def main() -> int:
             ("Rogues rejected", result["rogue_packets"]),
             ("Replays rejected", result.get("replay_packets", 0)),
             ("Power-cut recovery", "PASS" if result.get("power_cut_recovered") else "FAIL"),
-            ("Energy units", f"{result.get('energy_units', 0)} / 80"),
+            (
+                "Energy units",
+                "not measured"
+                if result.get("energy_units") is None
+                else f"{result['energy_units']} / 80",
+            ),
         ]
     )
     checks = "".join(
