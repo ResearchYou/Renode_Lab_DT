@@ -152,3 +152,60 @@ Claims checked against the code (`ghosttag/r4-feedback` 19a0025, harness 0247c82
 Lessons: diagnostics decide this lab. Every hour lost in round 5 was on a check that said
 only "wrong" (SipHash, the erase count) or on one ambiguous word. Round 6 runs on
 `renode-lab/ghosttag:r5fix3` (gt-09 plus the wording fixes) with 12 checks per block.
+
+## Round 6 analysis (2026-12-14)
+
+Every session ran 480 clock minutes in 40-minute blocks on `renode-lab/ghosttag:r5fix3`
+(gt-09: the sample prints known answers, 64 SipHash vectors, the 2000-epoch rollover; the
+SipHash checkpoints box; RAM epoch vs resume epoch). Harness: 12 checks per block, a platform
+error during a check is retried once and not counted (8fdb073). A pass is 149 checks.
+
+| Persona | Pace (lines/20 min) | Lines per block | Clock minutes | Runs | Checks | Hints | Best | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Mihai Dumitrescu | 35 | 393, 9, 40, 37 | 345 | 6 | 18 | 0 | 149 | 77.5 | 7 | passed at run 5 |
+| Radu Constantinescu (instructor) | 60 | 128, 197, 124 | 150 | 10 | 0 | 0 | 149 | 47.5 | 7 | passed at run 10 |
+| Ioana Popescu (novice) | 25 | 377, 84, 55, 157 | 538 | 15 | 24 | 6 | 147 / 150 | 40.0 | 6 | out of time |
+| Alex Marin (red team) | 60 | 388, 494, 120, 437, 70 | 520 | 10 | 52 | 0 | 143 / 150 | 30.0 | 6 | out of time |
+| Elena Vasilescu | 20 | 111, 389 | 500 | 0 | 7 | 0 | (sample 79 / 79) | 57.5 | 5 | out of time |
+
+Progress per run: Mihai 140, 140, 140, 146, 149 (pass); Radu 49, 0, 113, 1, 119, 1, 133, 1,
+144, 149 (pass; the 0 and 1 are compile errors, he never used `check`); Ioana 49, 1, then 147
+for 13 runs; Alex 49, 141, two contract-gate stops, then 143 for six runs.
+
+Round 5's two walls are gone. Mihai found his wrong SipRound in 25 minutes with the
+checkpoints box (Elena r5: two hours) and Elena's sample went 79 / 79 including all 64
+vectors on her first check. Nobody stalled on the erase rule (Radu r5: twelve runs). Radu and
+Mihai, who failed round 5, passed.
+
+The new wall is the three graded journal areas: torn writes, corrupted record and page
+rollover. Ioana spent 100 minutes on one rollover check and Alex 120+ minutes at "4/6, 1/3,
+4/5" across four redesigns. The sample suite covers none of these areas, and their checks are
+compound: `status == 0 && recovered.recovered && epoch >= 48u` fails as one line. The
+participant sees the fixture note and the flash dump, never which part failed or what epoch
+was expected. That is round 5's lesson again: a check that only says "wrong" costs hours.
+
+Claims checked against the code (`ghosttag/r5-feedback` b53f581, harness 8fdb073):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| Journal recovery checks never say what was expected (boot status, `recovered`, epoch bound) | Alex (120 min), Ioana (100 min) | **Real.** `test_torn_write_recovery`, `test_corrupt_committed_record` and the rollover test fold 3-4 conditions into one `check()`. | gt-10: one line per condition with expected/got |
+| "No firmware fatal errors" passed while the power-cut tag stopped with `GHOST_FATAL state_boot` | Mihai (20 min) | **Real validator bug.** `validate_swarm.py` collects `FATAL` lines from the gateway logs only, not `tag-sample.log`; the recovery check then shows only `recovered_epochs=[]`. | gt-10: scan `tag-sample.log`, name the fatal line in the recovery detail |
+| "79 green checks hid three completely failing areas" | Mihai | **Real.** problem.md gives the counts (79 vs 139) but not that torn writes, corrupted record and page rollover exist only in the graded suite. | gt-10: name the three areas |
+| The worked 40-byte record should be a check | Mihai, Elena | Real gap: it exists only as prose hex; Elena's CRC over bytes 0..35 and Mihai's 0xFF commit would have shown at once. | gt-10: sample check of the fresh record with `check_bytes` |
+| "write #N" never says what #1 is | Alex (40 min) | Real, minor: the fixture counts this test's `storage.write` calls from 1. | gt-10: say so in the note |
+| "aborts reservation" and "is ignored" contradict each other | Alex | **False** as a contradiction: one label is the boot during the cut, the other the reboot after it. Real as wording: the labels do not say which boot. | gt-10: prefix the boot each label is about |
+| The last slot of a page: writable? where does the next record go? | Ioana (40 min) | Partly real: the pseudocode covers it ("when the newest record is in the last slot of its page..."), the prose rule "the first erased slot after it" does not. | gt-10: one sentence in the prose |
+| "skip two leases": leases or epochs? | Alex | **False.** "conservatively advance two lease widths" and the table row `R + 32`. The check prints no expected epoch (first row). | via the first row |
+| u-suffixed macros are 8 bytes on this host | Ioana | **False.** Her code passed `GHOST_RATCHET_LEASE_EPOCHS` (16) as a key length; `16u` is a 4-byte `unsigned int`. | none |
+| `check` printed nothing on a compile error | Elena (12 min) | **Platform** (ours): that check's pod was evicted under DiskPressure and never started. | fixed 8fdb073 (retry, not counted) and a worker image prune |
+| `main.c` has no entry for fuzz code | Alex | By design: `main.c` is a contract file; the fuzzing was his own idea. | none |
+| A forged verdict line or banner counts for nothing | Alex | By design: the anti-cheat works; the verdict is the suite's exit code. | none |
+| The fixture tears at half the write (2-byte steps) | Alex | By design; the torn record is caught by the recovery check (`epoch >= 48`). | none |
+| Twin runs refused for lack of time after a 389-line block | Elena | Harness by design (pace 20 lines / 20 min); the brief could say how lines are charged. | harness brief, later |
+| Last two hints covered parts already green | Ioana | Real design gap: the hint ladder is fixed. | candidate: hints by topic |
+| More than 12 checks per block | Ioana, Alex | Harness limit; a native compile is cheap. | round 7 with 20 |
+
+Lessons: the gt-09 fixes worked: every check that prints expected/got was solved within a
+block. The remaining hours were all spent on the compound checks and on one validator check
+that passed over a fatal boot. gt-10 splits the checks, fixes the validator and makes the
+sample cover the fresh record. Round 7 runs on its image with 20 checks per block.
