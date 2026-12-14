@@ -110,8 +110,15 @@ cmd_run() {
     # whatever a dead worker left running.
     if [ -n "${LAB_OWNER:-}" ]; then args+=(--owner "$LAB_OWNER"); fi
     set +e
-    remote run --image "$image" --run-id "$id" "${args[@]}"
+    # A stopped client must not leave its run behind: lab-remote keeps waiting for quota or
+    # for the pod after ssh goes away, so TERM/INT cancel the run on the cluster. The run goes
+    # in the background because bash runs traps only between commands, and `wait` is one.
+    remote run --image "$image" --run-id "$id" "${args[@]}" &
+    local run_pid=$!
+    trap 'kill "$run_pid" 2>/dev/null; remote cancel --run-id "$id" >/dev/null 2>&1; exit 143' TERM INT
+    wait "$run_pid"
     local rc=$?
+    trap - TERM INT
     set -e
     mkdir -p "$out"
     retry255 rsync -a -e "ssh ${SSH_OPTS[*]}" "$HOST:/srv/lab/runs/$id/" "$out/" \
