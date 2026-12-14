@@ -59,6 +59,8 @@ struct fake_flash {
     uint32_t writes;
     uint32_t erases;
     uint32_t fail_write;
+    uint32_t body_writes;   /* 36-byte record bodies */
+    uint32_t commit_writes; /* 4-byte commit words */
 };
 
 #define JOURNAL_MAGIC UINT32_C(0x47535452)
@@ -400,6 +402,11 @@ static int fake_write(void *context, uint32_t offset, const void *data,
     }
 
     flash->writes++;
+    if (length == 36u) {
+        flash->body_writes++;
+    } else if (length == 4u) {
+        flash->commit_writes++;
+    }
     size_t written = length;
     if (flash->fail_write == flash->writes) {
         written = length / 2u;
@@ -573,7 +580,8 @@ int main(void)
           "2000 epochs need at most 252 flash writes");
     check_u32_ok(status, 1u, endurance.erases,
                  "two-page journal needs one erase across 2000 epochs");
-    check(status == 0, "every 2000-epoch step returned GHOST_OK");
+    check(status == 0 && endurance.body_writes == endurance.commit_writes,
+          "every durable record has exactly one final commit");
 
     print_area_summary();
     printf("PROTOCOL_TESTS failures=%d\n", failures);
