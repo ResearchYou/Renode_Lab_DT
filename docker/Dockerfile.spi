@@ -47,10 +47,16 @@ COPY firmware/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
 RUN chmod +x /workspace/scripts/*.sh
 
-# Renode 1.16 made the LoadELF start address a mandatory argument; these scenario calls predate it.
-# 0 starts at the ELF entry point, as it used to.
-RUN sed -i 's#^sysbus LoadELF @#sysbus LoadELF @#' /workspace/renode/scripts/spi_test.resc
+# Renode 1.16.1 loads ELFs without a start address (that form works in this image); the lab's
+# scenario passes 0 as a third argument, which LoadELF reads as the `cpu` object, so the sed
+# drops it again. Kept only if the Renode version ever changes its signature.
+RUN sed -i -E 's#^(sysbus LoadELF @[^ ]+) 0$#\1#' /workspace/renode/scripts/spi_test.resc
 
-# The shared image entrypoint builds RP2040 firmware and runs run_test.sh; this lab needs
-# its STM32 firmware built with make and run_spi_test.sh to run.
-ENTRYPOINT ["/bin/bash", "/workspace/scripts/build_spi_firmware.sh"]
+# `lab run` does not use the image entrypoint: lab-remote starts the pod with /lab/shim.sh,
+# which runs /workspace/scripts/entrypoint.sh unless --cmd is given. That path holds the
+# shared image's RP2040 build + run_test.sh, so it is replaced here by the SPI build and test.
+# ENTRYPOINT below only serves `docker run` / docker compose.
+RUN printf '%s\n' '#!/bin/bash' 'set -e' '/workspace/scripts/build_spi_firmware.sh && exec /workspace/scripts/run_spi_test.sh' \
+    > /workspace/scripts/entrypoint.sh && chmod +x /workspace/scripts/entrypoint.sh
+
+ENTRYPOINT ["/bin/bash", "/workspace/scripts/entrypoint.sh"]
