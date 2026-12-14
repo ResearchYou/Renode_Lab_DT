@@ -192,19 +192,42 @@ def iso(ts: str | None) -> float | None:
     return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
 
 
-def pod_for(run_id: str) -> dict | None:
-    out = kubectl("get", "pods", "-l", f"lab-run-id={run_id}", "-o", "json", check=False)
+def pod_for(run_id: str, job_uid: str = "") -> dict | None:
+    """The run's pod: of the Job with uid job_uid when given, never one being deleted.
+
+    A rerun under the same id deletes the old Job, but its pod can outlive it for a while; a
+    selector on lab-run-id alone then returned that old, finished pod as this run's pod, and
+    the run came back `completed-uncollected` with an empty log in under a second.
+    """
+    selector = f"batch.kubernetes.io/controller-uid={job_uid}" if job_uid else f"lab-run-id={run_id}"
+    out = kubectl("get", "pods", "-l", selector, "-o", "json", check=False)
     if out.returncode != 0:
         return None
-    items = json.loads(out.stdout).get("items", [])
-    return items[0] if items else None
+    try:
+        items = json.loads(out.stdout).get("items", [])
+    except json.JSONDecodeError:
+        return None
+    live = [item for item in items if not item.get("metadata", {}).get("deletionTimestamp")]
+    return live[0] if live else None
 
 
-def job_create_error(run_id: str) -> str | None:
-    """The newest FailedCreate message of the run's Job (quota, LimitRange, admission), if any."""
-    out = kubectl("get", "events", "--field-selector",
-                  f"involvedObject.kind=Job,involvedObject.name=lab-run-{run_id},reason=FailedCreate",
-                  "-o", "json", check=False)
+def job_uid_of(created_json: str) -> str:
+    """The uid of a Job from `kubectl create -o json` output, or "" when it cannot be read."""
+    try:
+        return json.loads(created_json).get("metadata", {}).get("uid", "") or ""
+    except json.JSONDecodeError:
+        return ""
+
+
+def job_create_error(run_id: str, job_uid: str = "") -> str | None:
+    """The newest FailedCreate message of the run's Job (quota, LimitRange, admission), if any.
+
+    With job_uid, only events of that Job: an earlier Job of the same name keeps its events.
+    """
+    fields = f"involvedObject.kind=Job,involvedObject.name=lab-run-{run_id},reason=FailedCreate"
+    if job_uid:
+        fields += f",involvedObject.uid={job_uid}"
+    out = kubectl("get", "events", "--field-selector", fields, "-o", "json", check=False)
     try:
         items = json.loads(out.stdout or "{}").get("items") or []
     except json.JSONDecodeError:
@@ -304,12 +327,36 @@ def pull_seconds(pod_name: str) -> dict[str, float]:
     return pulls
 
 
+def stop_previous(pid_file: Path, wait_s: float = 10.0) -> bool:
+    """Stop an earlier lab-remote still waiting on the same run id; True if one was stopped.
+
+    The client retries `run` when ssh exits 255, which also happens when an open session
+    drops: the first lab-remote then keeps waiting and later writes its own log.txt and
+    metrics.json over the rerun's.
+    """
+    try:
+        pid = int(pid_file.read_text().strip())
+    except (OSError, ValueError):
+        return False
+    if not pid or pid == os.getpid() or not is_lab_remote(pid):
+        return False
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return False
+    deadline = time.time() + wait_s
+    while time.time() < deadline and is_lab_remote(pid):
+        time.sleep(0.2)
+    return True
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Run one job; its pid file lets `cancel` stop this process when the client goes away."""
     if not RUN_ID_RE.match(args.run_id):
         raise SystemExit("run id must be a lowercase DNS label of at most 42 characters")
     pid_file = RUNS / args.run_id / "remote.pid"
     pid_file.parent.mkdir(parents=True, exist_ok=True)
+    stop_previous(pid_file)
     pid_file.write_text(str(os.getpid()))
     # exit through `finally` on TERM, so the pid file never outlives this process
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -330,18 +377,8 @@ def cmd_cancel(args: argparse.Namespace) -> int:
     """Stop a run whose client is gone: the waiting lab-remote process, the Job and its ConfigMap."""
     if not RUN_ID_RE.match(args.run_id):
         raise SystemExit("run id must be a lowercase DNS label of at most 42 characters")
-    killed = False
     pid_file = RUNS / args.run_id / "remote.pid"
-    try:
-        pid = int(pid_file.read_text().strip())
-    except (OSError, ValueError):
-        pid = 0
-    if pid and pid != os.getpid() and is_lab_remote(pid):
-        try:
-            os.kill(pid, signal.SIGTERM)
-            killed = True
-        except ProcessLookupError:
-            pass
+    killed = stop_previous(pid_file, wait_s=0)
     pid_file.unlink(missing_ok=True)
     kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=false", check=False)
     kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
@@ -365,7 +402,9 @@ def run_job(args: argparse.Namespace) -> int:
     cm = {"apiVersion": "v1", "kind": "ConfigMap",
           "metadata": {"name": f"lab-run-{args.run_id}", "labels": {"app": "lab-run", "lab-run-id": args.run_id}},
           "data": data}
-    kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=true", check=False)
+    # Foreground: the old Job's pods are gone before the new Job counts against the quota.
+    kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--cascade=foreground",
+            "--wait=true", check=False)
     kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
     # The ConfigMap goes in only once the run fits: a ConfigMap waiting without its Job looks
     # like an orphan to `gc`, and a Job whose ConfigMap is gone stays Pending forever.
@@ -377,7 +416,8 @@ def run_job(args: argparse.Namespace) -> int:
     # object into an annotation capped at 256 KiB, which refused tarballs over about 190 KB.
     kubectl("create", "-f", "-", input_text=json.dumps(cm))
     created = time.time()
-    kubectl("create", "-f", "-", input_text=json.dumps(job_manifest(args, image, has_firmware)))
+    job = kubectl("create", "-f", "-", "-o", "json", input_text=json.dumps(job_manifest(args, image, has_firmware)))
+    job_uid = job_uid_of(job.stdout)
 
     result: dict = {"command": "run", "run_id": args.run_id, "image": image, "cmd": args.cmd,
                     "cpu": args.cpu, "mem": args.mem, "job_created": created,
@@ -388,12 +428,12 @@ def run_job(args: argparse.Namespace) -> int:
     status = "timeout"
     collected = False
     while time.time() < deadline:
-        pod = pod_for(args.run_id)
+        pod = pod_for(args.run_id, job_uid)
         if pod is None and time.time() - created > 4:
             # A Job whose pod the API refuses for good (for example cpu above the LimitRange)
             # never gets a pod; without this the run waits for the whole timeout. A full
             # namespace quota is temporary: the Job controller retries, so keep queueing.
-            message = job_create_error(args.run_id)
+            message = job_create_error(args.run_id, job_uid)
             if message and "exceeded quota" in message:
                 result["queued_for_quota"] = True
             elif message:
@@ -442,7 +482,7 @@ def run_job(args: argparse.Namespace) -> int:
         time.sleep(2)
 
     for _ in range(30):
-        pod = pod_for(args.run_id) or pod
+        pod = pod_for(args.run_id, job_uid) or pod
         if (pod or {}).get("status", {}).get("phase") in ("Succeeded", "Failed") or status != "completed":
             break
         time.sleep(1)
