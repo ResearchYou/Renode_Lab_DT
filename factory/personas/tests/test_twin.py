@@ -13,8 +13,7 @@ def read_state(private: Path) -> dict:
 
 
 def run_twin(private: Path, fake_lab: Path, *, passed: bool = True, last: bool = False) -> subprocess.CompletedProcess:
-    workspace = Path(read_state(private)["workspace"])
-    command = [str(workspace / "run-twin")] + (["--last"] if last else [])
+    command = [str(private / "bin" / "run-twin")] + (["--last"] if last else [])
     return subprocess.run(command, capture_output=True, text=True, timeout=120,
                           env={**os.environ, "FAKE_PASS": "1" if passed else "0"})
 
@@ -69,7 +68,7 @@ def test_run_refuses_when_out_of_runs(session: Path) -> None:
 
 def test_infra_failure_refunds_run(session: Path) -> None:
     workspace = Path(read_state(session)["workspace"])
-    result = subprocess.run([str(workspace / "run-twin")], capture_output=True, text=True, timeout=120,
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
                             env={**os.environ, "FAKE_INFRA": "1"})
 
     assert result.returncode == 2
@@ -92,7 +91,7 @@ def test_participant_view_hides_lab_markers(session: Path) -> None:
 
 def test_report_section_from_results_json(session: Path) -> None:
     workspace = Path(read_state(session)["workspace"])
-    result = subprocess.run([str(workspace / "run-twin")], capture_output=True, text=True, timeout=120,
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
                             env={**os.environ, "FAKE_RESULTS": "1"})
 
     report = result.stdout.split("=== Report ===", 1)[1]
@@ -155,4 +154,4 @@ def test_hints_in_order_and_budget(session: Path) -> None:
 
 def run_hint(private: Path) -> subprocess.CompletedProcess:
     workspace = Path(read_state(private)["workspace"])
-    return subprocess.run(["./hint"], capture_output=True, text=True, cwd=workspace, timeout=60)
+    return subprocess.run([str(private / "bin" / "hint")], capture_output=True, text=True, cwd=workspace, timeout=60)

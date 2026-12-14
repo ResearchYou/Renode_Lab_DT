@@ -2,10 +2,12 @@
 """Digital-twin commands behind the workspace scripts ``run-twin`` and ``hint``.
 
 The persona never calls this file directly; ``session.py`` writes two small shell
-wrappers into the workspace:
+wrappers into ``private/bin`` (on the persona's PATH, outside its workspace, so it cannot
+edit them):
 
-    ./run-twin                 run the current firmware on the twin (counted)
-    ./run-twin --last          show the last report again (free)
+    run-twin                   run the current firmware on the twin (counted)
+    run-twin --last            show the last report again (free)
+    hint                       show the next hint (counted)
 
 Budgets live in ``private/state.json``; the persona can only see what is printed.
 """
@@ -22,9 +24,12 @@ import sys
 import tarfile
 import tempfile
 import time
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+import pace
 
 LOG_TAIL_LINES = 150
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024
@@ -36,15 +41,10 @@ NO_RUNS = "No runs left: the lab time is over. Write your journal."
 BLOCK_CAP = "You already ran the twin {limit} times in this block. Finish the block with a journal entry and BLOCK DONE."
 INFRA_FAILED = "The twin could not start (platform problem, not your code). This run was not counted. Try again."
 NO_HINTS = "No hints left."
+PACE_LIMIT = ("You have changed {changed} lines of code in this block; {name} types about {cap} lines in "
+              "20 minutes. You cannot run more code than you could have typed by now: keep working on "
+              "what you have, or end the block with BLOCK DONE and continue in the next one.")
 
-
-def _traceback(title: str, run_dir: Path) -> None:
-    """Debug dump so a mysterious console.txt can be explained afterwards."""
-    import traceback
-
-    with (run_dir / "traceback.txt").open("a", encoding="utf-8") as handle:
-        handle.write(f"--- {title}\n")
-        traceback.print_exc(file=handle)
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -123,7 +123,8 @@ def collect_output(run_dir: Path, output: Path) -> None:
 
 
 def save_firmware_tgz(firmware: Path, target: Path) -> None:
-    with tempfile.NamedTemporaryFile(suffix=".tgz", delete=False) as tmp:
+    # The temporary file lives next to the target: os.replace cannot cross filesystems.
+    with tempfile.NamedTemporaryFile(suffix=".tgz", delete=False, dir=target.parent) as tmp:
         tmp_name = tmp.name
     try:
         with tarfile.open(tmp_name, "w:gz") as archive:
@@ -148,6 +149,21 @@ def run_command(state: dict[str, Any], private: Path) -> int:
     state["block_runs"] += 1
     save_state(private, state)
     run_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        return execute_run(state, private, workspace, run_dir, stamp)
+    except Exception:  # noqa: BLE001 - any harness crash must refund the run and be recorded
+        (run_dir / "traceback.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        state = load_state(private)
+        state["runs_left"] += 1
+        state["block_runs"] -= 1
+        state["runs"].append({"n": len(state["runs"]) + 1, "block": state["block"], "started": stamp,
+                              "exit_code": None, "passed": False, "infra_error": True, "harness_error": True})
+        save_state(private, state)
+        print(INFRA_FAILED)
+        return 2
+
+
+def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str) -> int:
     save_firmware_tgz(workspace / "firmware", run_dir / "firmware.tgz")
     record: dict[str, Any] = {"started": stamp}
 
@@ -281,6 +297,15 @@ def main() -> int:
     if state["block_runs"] >= state["max_block_runs"]:
         print(BLOCK_CAP.format(limit=state["max_block_runs"]))
         return 3
+    cap = state.get("pace_cap")
+    start = args.session / "blocks" / f"b{state['block']:02d}" / "start"
+    if cap and start.is_dir():
+        changed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
+        if changed > cap:
+            state["pace_refusals"] = state.get("pace_refusals", 0) + 1
+            save_state(args.session, state)
+            print(PACE_LIMIT.format(changed=changed, name=state.get("persona_name", "your character"), cap=cap))
+            return 4
     return run_command(state, args.session)
 
 
