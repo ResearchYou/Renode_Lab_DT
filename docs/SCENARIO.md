@@ -127,11 +127,13 @@ Renode does **not** emulate the baud rate: back-to-back bytes arrive at the same
 gaps inside a frame only appear when the sender's firmware stalls, and bus utilisation is
 computed from byte counts (11 bits each), never from airtime. Simultaneous senders
 interleave byte by byte (a CRC failure for every receiver).
-- A gap > 1.5 characters (860 us) inside a frame breaks it: the bytes up to the next 3.5
-  character silence form one broken frame, which the addressed node discards and logs as
-  `GAP_SPLIT`.
-- A request must start >= 3.5 characters (2005 us) after the end of the previous frame on the
-  bus (any sender); otherwise the addressed node ignores it and logs `GAP_VIOLATION`.
+- A gap > 1.5 characters (860 us) inside what the bus sees as one frame breaks it: the bytes
+  up to the next 3.5 characters of silence form one broken frame, which the addressed node
+  discards and logs as `GAP_SPLIT`; the HMI's monitor logs the frame as `st=SPLIT`.
+- A request started less than 3.5 characters (2005 us) after the previous frame on the bus
+  (any sender) leaves a gap under T3.5, so it merges with the frame before it and both are
+  lost (two broken frames on the wire). A sender waits 3.5 characters of silence before
+  every request.
 - Nodes reply 5..20 ms after a valid request (fixed per unit), never to broadcasts (unit 0)
   except writes, which they apply silently.
 
@@ -173,7 +175,7 @@ the rest are reported but not required) and `LAB_LEVEL=full` (hackathon, everyth
 | `register-map` | functional | 1 | no illegal function/address/value exceptions caused by the PLC |
 | `hmi-heartbeat` | functional | 1 | heartbeat increments once per second +- 200 ms |
 | `scada-mirror` | functional | 2 | mirror values within tolerance of truth (level +-20 mm, Cl +-0.05, turbidity +-0.20, flow +-5%) in >= 90% of 1 s samples |
-| `frame-gap` | timing | 2 | zero `GAP_VIOLATION` and `GAP_SPLIT` caused by the PLC |
+| `frame-gap` | timing | 2 | zero broken frames (`st=SPLIT` in the HMI's monitor log) that the PLC caused |
 | `poll-period` | timing | 1 | units 3/4: median interval 200 ms +- 10%, p95 <= 260 ms (outside F2) |
 | `response-timeout` | timing | 1 | during F2, retries spaced 50..200 ms |
 | `corrupt-frame-rejected` | robustness | 2 | F1 value never mirrored; unit 1 re-polled within 300 ms |

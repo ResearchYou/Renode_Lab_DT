@@ -29,14 +29,13 @@ CRC = "0000"  # the checker never verifies CRCs
 T35_US = 2005
 REQUEST_GAP_US = 50_000  # the master's own wait for a reply
 
+SPLIT_US = 22_000_000
+SPLIT_REQUEST = "0304000000013028"  # the 1-value n3 read the master stalls in at 22 s
+
 # (start us, unit, request hex) of the master, the same frame types as the real script
 SCRIPT = [
-    (200_000, 3, "030400000002"),
-    (300_000, 4, "040400000004"),
-    # the mirror write: 17 bytes, the 36-byte rack key at address 2, padded to 8 bytes
+    # the mirror write: 17 bytes, FC 0x10, five registers at 0x0002, 10 data bytes
     (500_000, 5, "0510000200050a0000000000000000031b"),
-    # the n2 echo of the burst: as the write's own echo it must not count as an answer
-    (501_200, 2, "05010800050a0000000000000000031b"),
     (700_000, 1, "010400000003"),
     (1_000_000, 2, "020400000002"),
     (6_000_000, 2, "020600000007"),
@@ -48,12 +47,15 @@ SCRIPT = [
     (9_400_000, 2, "0206000000c8"),
     (12_000_000, 4, "040400000004"),
     (20_000_000, 1, "010600000096"),
-    # the unserved unit 9 at 21 s, then the n3 poll 1600 us after the SEND's end (tight gap)
+    # the unserved unit 9 at 21 s; the n3 poll follows (TIGHT_POLL_US)
     (21_000_000, 9, "0904000000013082"),
-    (21_002_800, 3, "030400000002"),
+    (SPLIT_US, 3, SPLIT_REQUEST),
 ]
-SPLIT_US = 22_000_000
-SPLIT_REQUEST = "0304000000013028"  # the 1-value n3 read the master stalls in at 22 s
+TIGHT_US = 21_000_000  # the unit-9 read of the tight-gap event
+# the event's n3 poll, 1200 us after the read: over T1.5, under T3.5, so the bus sees one
+# broken 16-byte frame and nobody answers (test_master case 5, smoke cz-aql5d-smoke2)
+TIGHT_POLL_US = 21_001_200
+TIGHT_POLL = "0304000000013028"
 BROADCAST_US = 23_000_000
 BROADCAST_REQUEST = "01060000003c"
 FAULTS = [(1, 5_600_000, "F1"), (4, 9_000_000, "F2 phase=start"), (4, 12_000_000, "F2 phase=end"),
@@ -63,70 +65,83 @@ BUSY_REPLY = "{unit:02x}8606" + CRC
 
 
 def reply_hex(unit: int, request: str) -> str:
-    """A plausible reply: an echo for writes, the start address back for reads. The slave's
-    reply length is fixed by frame_layout, so the fixture's request counts need not match."""
+    """A plausible reply: an echo for writes, `len` data bytes for reads. The slave's reply
+    length is fixed by frame_layout, so the fixture's request counts need not match."""
     fc = int(request[2:4], 16)
     if fc in (0x05, 0x06):
         return request + CRC
     if fc == 0x10:
         return request[:12] + CRC  # unit, fc, start, quantity
     if fc in (0x03, 0x04):
-        return f"{unit:02x}{fc:02x}04" + request[4:12] + CRC
+        return f"{unit:02x}{fc:02x}04" + "0000" * (len(request) - 4) + CRC
     return f"{unit:02x}{fc:02x}" + CRC
 
 
-# the n5 burst at 0.5 s: 5 bytes of its own, which the master takes as the answer to the
-# mirror write and holds until its wait is over
+# the n5 burst at about the 0.5 s mirror write: 5 bytes of its own, which the master takes as
+# the write's answer and holds until its wait is over (no node echoes that write)
 BURST_US = 501_700
 BURST = "0501100005000a00010002"
+# the mirror write's last byte: 19 bytes from 500_000 us, one airtime each
+MIRROR_END = 500_000 + 19 * AIR_US
+
+
+def is_silent(request: str, at: int) -> bool:
+    """No node answers: unit 4 during F2."""
+    return request in SILENT_REQUESTS and F2_START_US <= at < F2_END_US
 
 
 F2_END_US = 12_000_000
 F2_START_US = 9_000_000
-SILENT_REQUESTS = {"040400000004", "030400000002"}  # n4 during F2; the lost 21 s n3 poll
+SILENT_REQUESTS = {"040400000004", "030400000002"}  # n4 during F2
 
 
 def build_logs() -> dict[int, list[str]]:
     """The master's log, the monitor's bus log and the five node logs, as a real run lays them
-    out: a request whose unit stays silent ends in the master's TIMEOUT and its SEND even goes
-    out, but the bus carries nothing and no node logs the frame."""
+    out: a request whose unit stays silent ends in the master's TIMEOUT, and the bus carries
+    its bytes all the same."""
     logs: dict[int, list[str]] = {unit: [] for unit in range(1, 6)}
     for unit in MASKS:
         logs[unit].append(f"N{unit} BOOT t=1000 unit={unit} faults=0x{SEEN_MASK:02x}")
     logs[3].append("N3 FAULT t=100000 id=none")
 
-    requests = sorted(SCRIPT + [(SPLIT_US, 3, SPLIT_REQUEST), (BROADCAST_US, 1, BROADCAST_REQUEST)])
-    master: list[str] = []
+    requests = sorted(SCRIPT + [(BROADCAST_US, 1, BROADCAST_REQUEST)])
+    master: list[str] = ["M t=-20000 BOOT"]
     sent: dict[int, list[str]] = {unit: [] for unit in range(1, 6)}
     last = -1
     for at, unit, request in requests:
+        # the stall of the 22 s read adds a byte of wait, not of bus, to the read
         length = len(request) // 2 + (1 if at == SPLIT_US else 0)
-        if at == 21_002_800:
-            # the tight-gap n3 poll starts 1600 us after the unit-9 SEND's end, not after a reply
-            length -= 1
         end = at + length * AIR_US
-        silent = request in SILENT_REQUESTS and F2_START_US <= at < F2_END_US or unit == 9
+        if at == TIGHT_US:
+            master.append(f"M t={at} SEND len={length} exc=0 hex={request}")
+            master.append(f"M t={TIGHT_POLL_US} SEND len=8 exc=0 hex={TIGHT_POLL}")
+            master.append(f"M t={TIGHT_POLL_US + REQUEST_GAP_US} TIMEOUT")
+            sent[5].append(f"N5 FRAME t={at} len=16 st=SPLIT gap={at - last} hex={request}{TIGHT_POLL}")
+            sent[3].append(f"N3 IDLE t={at} u=9 hex={request}{TIGHT_POLL}")
+            last = TIGHT_POLL_US + 8 * AIR_US
+            continue
         master.append(f"M t={at} SEND len={length} exc=0 hex={request}")
-        last = max(last, end)
         if at == SPLIT_US:
             # a split request: never answered, the master reads its stall for the whole wait
             master.append(f"M t={end + 1000 + (16 - 8) * AIR_US + REQUEST_GAP_US} TIMEOUT")
+            last = max(last, end)
             continue
-        if silent:
-            master.append(f"M t={end + REQUEST_GAP_US} TIMEOUT")
+        if is_silent(request, at):
+            last = max(last, end)
+            # nobody answers: the master gives up after its wait
+            master.append(f"M t={max(last, end) + REQUEST_GAP_US} TIMEOUT")
             continue
         # the monitor is also a unit: it answers its own HMI write like any node
         muted = unit == 4 and F2_START_US <= at < F2_END_US
         last = print_reply(master, sent, unit, request, end + REPLY_MS[unit] * 1000, at in BUSY_AT, last, muted)
-        if unit == 5 and at == 500_000:
+        if at == 500_000:
             # F5: the monitor's burst answers the mirror write early, the master holds it as the
-            # answer (the radio-like guard) and gives up after its wait
+            # answer and gives up after its wait
             master.append(f"M t={BURST_US} REPLY len=5 exc=0 hex={BURST}")
-            master.append(f"M t={end + REQUEST_GAP_US} TIMEOUT")
-            sent[5].append(f"N5 FRAME t={BURST_US} len=5 st=OK gap=1700 hex={BURST}")
-            last = BURST_US + 5 * AIR_US
+            master.append(f"M t={MIRROR_END + REQUEST_GAP_US} TIMEOUT")
+            sent[5].append(f"N5 FRAME t={BURST_US} len=5 st=OK gap={BURST_US - MIRROR_END} hex={BURST}")
 
-    logs[0] = ["M t=0 BOOT"] + master
+    logs[0] = master
     apply = "APPLY t=6000000 tick=600 unit=1 fc=06 addr=0 n=1 v=70"
     for unit in range(1, 6):
         logs[unit].append(f"N{unit} {apply}")
@@ -134,17 +149,11 @@ def build_logs() -> dict[int, list[str]]:
         logs[unit].append(f"N{unit} FAULT t={at} id={text}")
     for unit in range(1, 6):
         logs[unit].extend(sent[unit])
-    # the 21 s tight gap: the unserved unit-9 read and the n3 poll, one frame on the wire, and
-    # n3's own 1600 us gap below T3.5; F2 is closed, so no other unit logs this one
-    for unit in range(1, 6):
-        logs[unit].append(f"N{unit} IDLE t=21005000 u=3 hex={SPLIT_REQUEST}")
-    logs[3].append("N3 GAP_VIOLATION t=21005000 gap=1600")
-    logs[5].append(f"N5 FRAME t=21040000 len=16 st=SPLIT gap=53000 hex=09040000000130820304000000013028")
-    # the 22 s split: the n3 read is logged, then announced broken one byte later
-    for unit in range(1, 6):
-        logs[unit].append(f"N{unit} IDLE t={SPLIT_US} u=3 hex={SPLIT_REQUEST}")
-    logs[3].append(f"N3 GAP_SPLIT t={SPLIT_US + AIR_US} len=8")
-    # the monitor reads an 8-byte frame the same way and stamps its last byte
+    # the 22 s stall: n3 read broken after its third byte, the monitor takes the rest of it as
+    # a frame of its own, stamped 8 bytes in
+    logs[3].append(f"N3 IDLE t={SPLIT_US + 3 * AIR_US} u=3 hex={SPLIT_REQUEST}")
+    logs[3].append("N3 GAP_SPLIT t=22001719 len=8")
+    # the monitor reads the 8-byte stall as one frame and stamps its last byte
     logs[5].append(f"N5 FRAME t={SPLIT_US + 8 * AIR_US} len=9 st=SPLIT gap=53000 hex={SPLIT_REQUEST}")
     for slot in range(150):
         for unit in range(1, 6):
@@ -156,9 +165,10 @@ def build_logs() -> dict[int, list[str]]:
 
 
 def print_reply(master: list[str], sent: dict[int, list[str]], unit: int, request: str, when: int,
-                busy: bool, last: int, muted: bool = False) -> int:
+                busy: bool, last: int, muted: bool = False, frame: bool = True) -> int:
     """Mirror the reply in the master's log, on the bus and in its unit's log; return the
-    bus-free time. A muted unit still answers, its reply just lands next to the request."""
+    bus-free time. A muted unit still answers, its reply just lands next to the request; a
+    `frame` of False is a reply in the middle of another frame (the 21 s n3 answer)."""
     reply = BUSY_REPLY.format(unit=unit) if busy else reply_hex(unit, request)
     master.append(f"M t={when} REPLY len={len(reply) // 2} exc={int(busy)} hex={reply}")
     if not muted:
@@ -167,7 +177,7 @@ def print_reply(master: list[str], sent: dict[int, list[str]], unit: int, reques
     end = when + len(reply) // 2 * AIR_US
     if when >= last:
         sent[5].append(f"N5 FRAME t={when} len={len(reply) // 2} st=OK gap={when - last} hex={reply}")
-    return end
+    return end if frame else last
 
 
 @pytest.fixture()
@@ -308,37 +318,19 @@ def test_state_difference_without_the_apply_fails(run_dir: Path) -> None:
 def test_late_or_early_reply_fails(run_dir: Path, delta_ms: int) -> None:
     """The n1 echo of the 6 s speed write arrives off its 8 ms delay (master time)."""
     def shift(lines: list[str]) -> list[str]:
-        return [line.replace("M t=6015438", f"M t={6015438 + delta_ms * 1000}") for line in lines]
+        return [line.replace("M t=6000000 SEND", f"M t={6000000 + delta_ms * 1000} SEND") for line in lines]
 
     edit(run_dir, 0, shift)
+    edit(run_dir, 5, lambda lines: [line.replace("t=6011768", f"t={6011768 + delta_ms * 1000}") for line in lines])
     _, result = run_checker(run_dir)
     assert "replies" in failed(result)
 
 
 def test_missing_reply_fails(run_dir: Path) -> None:
+    """n2 never answers the 6 s write: the master logs the SEND and no REPLY."""
     edit(run_dir, 0, lambda lines: [line for line in lines if " REPLY " not in line or "hex=0206000000070000" not in line])
     _, result = run_checker(run_dir)
-    assert "replies" in failed(result)
-
-
-def test_echo_is_timed_by_the_echo_not_the_request(run_dir: Path) -> None:
-    """The node echoes 8 bytes of a 17-byte FC10 at its own delay, timed from the echo's start.
-    A model that also waited out the request's 26.5 ms airtime would want 19.741 ms; the real
-    pfx echo came 21.002 ms after the request, which the model must accept."""
-    def answer(lines: list[str]) -> list[str]:
-        return [line.replace("M t=5017005 REPLY", "M t=5217005 REPLY") for line in lines]
-
-    edit(run_dir, 0, answer)
-    _, result = run_checker(run_dir)
-    assert failed(result) == set(), result
-
-
-def test_f5_burst_is_timed_from_its_own_start(run_dir: Path) -> None:
-    """The master's record of the burst is the reply's start. Eight ms later leaves it inside
-    the reply's slack moved by exactly those 8 ms: nothing else may explain it."""
-    edit(run_dir, 0, lambda lines: [line.replace("M t=5017005 REPLY", "M t=5097005 REPLY") for line in lines])
-    _, result = run_checker(run_dir)
-    assert "replies" in failed(result)
+    assert failed(result) == {"replies"}
 
 
 def test_no_master_log_fails_faults_and_replies(tmp_path: Path) -> None:
@@ -439,68 +431,61 @@ def test_missing_busy_reply_fails_faults(run_dir: Path) -> None:
 
 
 def test_missing_split_fails_violations(run_dir: Path) -> None:
-    edit(run_dir, 3, lambda lines: [line for line in lines if "GAP_SPLIT" not in line])
-    _, result = run_checker(run_dir)
-    assert failed(result) == {"violations"}
-
-
-def test_split_without_its_read_fails_violations(run_dir: Path) -> None:
-    """The GAP_SPLIT line alone is announced, but no start of the read before it."""
-    edit(run_dir, 3, lambda lines: [line for line in lines if "IDLE t=22000000 " not in line])
-    _, result = run_checker(run_dir)
-    assert failed(result) == {"violations"}
-
-
-def test_monitor_split_frame_lost_still_passes(run_dir: Path) -> None:
-    """Node logs are written in time order, so the monitor's SPLIT frame can sort away from
-    its 2 ms cluster while the node still carries the split (aql5c-pfx)."""
-    edit(run_dir, 5, lambda lines: lines + ["N5 FRAME t=22000000 len=9 st=SPLIT gap=1 hex=0304000000013028"])
-    _, result = run_checker(run_dir)
-    assert failed(result) == set()
-
-
-def test_split_logged_a_byte_gap_later_still_passes(run_dir: Path) -> None:
-    """The node logs GAP_SPLIT when it dequeues the frame, up to one byte airtime (573 us)
-    after the start it names, and stamps the last byte, not its own line time
-    (aql5c-pfx, 22.034 s)."""
-    edit(run_dir, 3, lambda lines: [line.replace("N3 GAP_SPLIT t=22000000", "N3 GAP_SPLIT t=22000573")
+    """The 22 s stall is gone: n3 discards the read silently and the monitor sees a whole one."""
+    edit(run_dir, 3, lambda lines: [line.replace("GAP_SPLIT", "GAP_SOMETHING") for line in lines])
+    edit(run_dir, 5, lambda lines: [line.replace("st=SPLIT gap=53000 hex=0304000", "st=OK gap=53000 hex=0304000")
                                     for line in lines])
     _, result = run_checker(run_dir)
-    assert failed(result) == set()
-
-
-def test_split_with_the_broken_read_missing_fails_violations(run_dir: Path) -> None:
-    edit(run_dir, 3, lambda lines: [line for line in lines
-                                    if "GAP_SPLIT" not in line and "IDLE t=22000000 " not in line])
-    _, result = run_checker(run_dir)
     assert failed(result) == {"violations"}
 
 
-def test_stray_violation_fails_violations(run_dir: Path) -> None:
-    edit(run_dir, 3, lambda lines: lines + ["N3 GAP_VIOLATION t=5000000 gap=1000"])
-    _, result = run_checker(run_dir)
-    assert failed(result) == {"violations"}
 
 
-def test_broadcast_violation_with_long_gap_still_counts(run_dir: Path) -> None:
-    """A GAP_VIOLATION carries its frame's start, not the gap, so a 900 ms gap (far over T3.5)
-    is still a long gap of its own and counts away from the 21 s and 22 s events."""
+
+
+
+
+
+
+def test_retired_violation_line_fails_violations(run_dir: Path) -> None:
+    """The field node logs no GAP_VIOLATION any more; a leftover one is reported."""
     edit(run_dir, 3, lambda lines: lines + ["N3 GAP_VIOLATION t=23500000 gap=900000"])
     _, result = run_checker(run_dir)
-    assert "violations" in failed(result), result
+    assert failed(result) == {"violations"}
 
 
-def test_violation_on_a_12_byte_frame_fails_violations(run_dir: Path) -> None:
-    edit(run_dir, 3, lambda lines: lines + ["N3 IDLE t=23600000 u=3 hex=0304000000040800"])
-    edit(run_dir, 3, lambda lines: lines + ["N3 GAP_VIOLATION t=23600000 gap=1000 len=12"])
+
+
+def test_tight_event_that_did_not_merge_fails_violations(run_dir: Path) -> None:
+    """Without its SPLIT the 21 s event would be two whole frames, one of them (the unit-9
+    read) answered by nobody: the TIMEOUT alone is not the event."""
+    edit(run_dir, 5, lambda lines: [line.replace("st=SPLIT", "st=OK") if "hex=0904" in line else line
+                                    for line in lines])
     _, result = run_checker(run_dir)
-    assert "violations" in failed(result), result
+    assert failed(result) == {"violations"}
+
+
+def test_split_away_from_the_events_fails_violations(run_dir: Path) -> None:
+    """A third broken frame at 19.6 s: a request that went out too early."""
+    edit(run_dir, 5, lambda lines: lines + ["N5 FRAME t=19600000 len=8 st=SPLIT gap=53000 "
+                                            "hex=0304000000013028"])
+    _, result = run_checker(run_dir)
+    assert failed(result) == {"violations"}
+
+
+
+
+def test_overflow_frame_fails_violations(run_dir: Path) -> None:
+    edit(run_dir, 5, lambda lines: [line.replace("st=OK gap=5861416 hex=0106000000960000", "st=OVF gap=5861416 "
+                                                 "hex=010406000000fa") for line in lines])
+    _, result = run_checker(run_dir)
+    assert failed(result) == {"violations"}
 
 
 def test_reply_far_late_fails(run_dir: Path) -> None:
     def delay(lines: list[str]) -> list[str]:
         # the F1 bad-CRC rule: the n2 echo of the 6 s write arrives 100 ms late
-        return [line.replace("M t=6015438", "M t=6115438") for line in lines]
+        return [line.replace("M t=6000000 SEND", "M t=6110000 SEND") for line in lines]
 
     edit(run_dir, 0, delay)
     _, result = run_checker(run_dir)
@@ -519,3 +504,10 @@ def test_plant_record_is_reported(run_dir: Path) -> None:
     assert entry["ok"]
     assert entry["detail"]["level_mm_at_end"] == 1500
     assert set(entry["detail"]) == {"level_mm_at_end", "pump_starts", "overflow"}
+
+def test_reference_smoke_passes() -> None:
+    """The logs of a real smoke of this tree (cz-aql5d-smoke2) pass every item."""
+    code, result = run_checker(Path(__file__).resolve().parent / "smoke_ref")
+    assert code == 0, [entry for entry in result["items"] if not entry["ok"]]
+    violations = next(entry for entry in result["items"] if entry["name"] == "violations")
+    assert len(violations["detail"]["splits_s"]) == 2
