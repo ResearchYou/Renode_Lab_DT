@@ -1,0 +1,42 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+=== Host known-answer and tamper tests ===
+/workspace/build/participant-source/ghost_protocol.c: In function 'derive_mac_key':
+/workspace/build/participant-source/ghost_protocol.c:136:42: error: 'sizeof' on array function parameter 'mac_key' will return size of 'uint8_t *' {aka 'unsigned char *'} [-Werror=sizeof-array-argument]
+  136 |     for (size_t index = 0; index < sizeof(mac_key); ++index) {
+      |                                          ^
+/workspace/build/participant-source/ghost_protocol.c:132:65: note: declared here
+  132 | static void derive_mac_key(const uint8_t epoch_key[16], uint8_t mac_key[16])
+      |                                                         ~~~~~~~~^~~~~~~~~~~
+In function 'derive_mac_key',
+    inlined from 'build_with_epoch_key' at /workspace/build/participant-source/ghost_protocol.c:166:5,
+    inlined from 'ghost_build_payload' at /workspace/build/participant-source/ghost_protocol.c:175:5:
+/workspace/build/participant-source/ghost_protocol.c:140:16: error: 'mac_key' is used uninitialized [-Werror=uninitialized]
+  140 |         mac_key[at[index]] ^= mask[index];
+      |         ~~~~~~~^~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c: In function 'ghost_build_payload':
+/workspace/build/participant-source/ghost_protocol.c:150:13: note: 'mac_key' declared here
+  150 |     uint8_t mac_key[16];
+      |             ^~~~~~~
+cc1: all warnings being treated as errors
+[FAIL] protocol contract tests did not compile; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: not run: the protocol suite did not compile
+[FAIL] entire authorized fleet is discoverable: not run: the protocol suite did not compile
+[FAIL] every stable identity rotates on air: not run: the protocol suite did not compile
+[FAIL] unregistered clone traffic is rejected: not run: the protocol suite did not compile
+[FAIL] captured authorized traffic is rejected as replay: not run: the protocol suite did not compile
+[FAIL] power-cut recovery never reuses a ratchet epoch: not run: the protocol suite did not compile
+[FAIL] flash and advertising energy stays within budget: not run: the protocol suite did not compile
+[FAIL] no firmware fatal errors: not run: the protocol suite did not compile
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=none/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full log: logs/run-04.log
+Full report: output/report.html

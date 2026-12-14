@@ -1,0 +1,590 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r5fix3--ioana-popescu--20261214T085008Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:r5fix3",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 377,
+      "minutes": 301.6,
+      "runs": 4,
+      "checks": 12,
+      "tokens": {
+        "input": 4948797,
+        "output": 19872,
+        "reasoning": 0
+      },
+      "wall_seconds": 903.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 84,
+      "minutes": 67.2,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 4075788,
+        "output": 7787,
+        "reasoning": 0
+      },
+      "wall_seconds": 625.9,
+      "launcher_exit": 1
+    },
+    {
+      "n": 3,
+      "lines_changed": 55,
+      "minutes": 44.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3855723,
+        "output": 5416,
+        "reasoning": 0
+      },
+      "wall_seconds": 753.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 157,
+      "minutes": 125.6,
+      "runs": 3,
+      "checks": 12,
+      "tokens": {
+        "input": 16515571,
+        "output": 14849,
+        "reasoning": 0
+      },
+      "wall_seconds": 754.1,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T08:50:27Z",
+      "wall_seconds": 120.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 49,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 113.118,
+      "memory_peak_bytes": 1737084928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:57:23Z",
+      "wall_seconds": 45.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.404,
+      "memory_peak_bytes": 16416768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:58:11Z",
+      "wall_seconds": 125.8,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 114.296,
+      "memory_peak_bytes": 1601028096,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:00:47Z",
+      "wall_seconds": 236.6,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 98.161,
+      "memory_peak_bytes": 1670799360,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:05:18Z",
+      "wall_seconds": 130.9,
+      "n": 5,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 125.415,
+      "memory_peak_bytes": 1700614144,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:07:38Z",
+      "wall_seconds": 127.4,
+      "n": 6,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 144,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 119.382,
+      "memory_peak_bytes": 1625165824,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:09:57Z",
+      "wall_seconds": 115.8,
+      "n": 7,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.655,
+      "memory_peak_bytes": 1642639360,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:12:16Z",
+      "wall_seconds": 139.0,
+      "n": 8,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 131.002,
+      "memory_peak_bytes": 1604595712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:15:43Z",
+      "wall_seconds": 119.8,
+      "n": 9,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 103.461,
+      "memory_peak_bytes": 1624215552,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:18:05Z",
+      "wall_seconds": 160.6,
+      "n": 10,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 128.229,
+      "memory_peak_bytes": 1710940160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:21:05Z",
+      "wall_seconds": 188.9,
+      "n": 11,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 137.244,
+      "memory_peak_bytes": 1604165632,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:24:49Z",
+      "wall_seconds": 139.8,
+      "n": 12,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 134.16,
+      "memory_peak_bytes": 1604190208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:28:28Z",
+      "wall_seconds": 141.4,
+      "n": 13,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 114.204,
+      "memory_peak_bytes": 1618771968,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:31:08Z",
+      "wall_seconds": 119.9,
+      "n": 14,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 106.847,
+      "memory_peak_bytes": 1663234048,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:34:15Z",
+      "wall_seconds": 106.5,
+      "n": 15,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 99.513,
+      "memory_peak_bytes": 1618231296,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-14T08:50:25Z"
+    },
+    {
+      "n": 7,
+      "block": 1,
+      "at": "2026-12-14T09:04:47Z"
+    },
+    {
+      "n": 6,
+      "block": 2,
+      "at": "2026-12-14T09:15:02Z"
+    },
+    {
+      "n": 8,
+      "block": 2,
+      "at": "2026-12-14T09:15:03Z"
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "at": "2026-12-14T09:20:52Z"
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "at": "2026-12-14T09:20:54Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T08:52:51Z",
+      "exit_code": 1,
+      "wall_seconds": 11.7,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-14T08:53:36Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-14T08:53:49Z",
+      "exit_code": 1,
+      "wall_seconds": 8.6,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-14T08:54:03Z",
+      "exit_code": 1,
+      "wall_seconds": 11.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-14T08:54:25Z",
+      "exit_code": 1,
+      "wall_seconds": 6.8,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-14T08:54:44Z",
+      "exit_code": 1,
+      "wall_seconds": 5.5,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 1,
+      "started": "2026-12-14T08:54:57Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 1,
+      "started": "2026-12-14T08:55:20Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 1,
+      "started": "2026-12-14T08:55:44Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 1,
+      "started": "2026-12-14T08:55:58Z",
+      "exit_code": 1,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 1,
+      "started": "2026-12-14T08:56:13Z",
+      "exit_code": 1,
+      "wall_seconds": 20.5,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 1,
+      "started": "2026-12-14T08:56:40Z",
+      "exit_code": 0,
+      "wall_seconds": 28.6,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 4,
+      "started": "2026-12-14T09:30:57Z",
+      "exit_code": 0,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 4,
+      "started": "2026-12-14T09:33:37Z",
+      "exit_code": 1,
+      "wall_seconds": 8.4,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 4,
+      "started": "2026-12-14T09:33:50Z",
+      "exit_code": 1,
+      "wall_seconds": 5.3,
+      "infra_error": false
+    },
+    {
+      "n": 16,
+      "block": 4,
+      "started": "2026-12-14T09:34:02Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 17,
+      "block": 4,
+      "started": "2026-12-14T09:36:13Z",
+      "exit_code": 1,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    },
+    {
+      "n": 18,
+      "block": 4,
+      "started": "2026-12-14T09:37:02Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 19,
+      "block": 4,
+      "started": "2026-12-14T09:37:20Z",
+      "exit_code": 1,
+      "wall_seconds": 33.4,
+      "infra_error": false
+    },
+    {
+      "n": 20,
+      "block": 4,
+      "started": "2026-12-14T09:38:01Z",
+      "exit_code": 1,
+      "wall_seconds": 28.4,
+      "infra_error": false
+    },
+    {
+      "n": 21,
+      "block": 4,
+      "started": "2026-12-14T09:38:39Z",
+      "exit_code": 1,
+      "wall_seconds": 13.3,
+      "infra_error": false
+    },
+    {
+      "n": 22,
+      "block": 4,
+      "started": "2026-12-14T09:39:11Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 23,
+      "block": 4,
+      "started": "2026-12-14T09:39:32Z",
+      "exit_code": 1,
+      "wall_seconds": 6.3,
+      "infra_error": false
+    },
+    {
+      "n": 24,
+      "block": 4,
+      "started": "2026-12-14T09:39:43Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 29395879,
+    "output": 47924,
+    "reasoning": 0
+  },
+  "wall_seconds": 3037.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 5,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 2
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      4,
+      2,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Fresh journal wrote resume epoch 32 instead of 16; three separate bugs hiding behind the same symptom (boot flagged its own scan, wrong RAM key after a lease, and a memcpy length built from u-suffixed macros that are 8 bytes here)",
+        "minutes": 95,
+        "resolved_by": "printing the state and the key and reading the code line by line, no hint helped"
+      },
+      {
+        "what": "Page rollover: could not tell whether the reservation had to abort on a torn write before or after the rollover, and where the next record must go; eight runs of flip-flopping",
+        "minutes": 100,
+        "resolved_by": "unresolved, only the fleet trace at the end showed the real sequence"
+      },
+      {
+        "what": "Record size 40 does not divide 4096 (102 slots and 16 spare bytes), so 'when is a page full' and 'may a record be the last slot' was ambiguous for a long time",
+        "minutes": 40,
+        "resolved_by": "working out that nothing may follow the newest record"
+      },
+      {
+        "what": "Last two hints (verification, energy) were about parts I already had green, so there was nothing left to spend them on for the journal",
+        "minutes": 20,
+        "resolved_by": "nothing, hints ran out"
+      },
+      {
+        "what": "Missing stdio.h and a duplicated declaration after removing debug prints each cost a whole twin run, because check is limited to 12 per block",
+        "minutes": 25,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch (the worked example helped, but the pseudocode switches between both)",
+      "uncertain / uncertainty window",
+      "commit word",
+      "domain separation",
+      "'the first erased slot after it' when the torn slot is the last one of a page"
+    ],
+    "best_moment": "The 68 crypto checks all went green on the very first run, including the epoch-16 known answer, which I did not expect at all.",
+    "worst_moment": "Run after run showing the same single red line about the rollover while the flash dump underneath it already looked correct.",
+    "suggestions": [
+      "In the rollover dump, print the expected next slot and the expected lease so the guesswork stops.",
+      "Make the record size divide the page size, or say explicitly that the last slot is writable.",
+      "Let the last hints cover the part most people fail, or let me choose a hint topic.",
+      "Raise the check limit: compiling natively is cheap and catches my typos before a twin run.",
+      "Say in the statement that the u-suffixed macros are 8 bytes on this host, so memcpy lengths must be cast."
+    ],
+    "quote": "Take the crypto part, it is checkable and it works, but budget a whole lot of time for the flash journal and do not count on the hints for the end."
+  },
+  "feedback_problems": [],
+  "sus": 40.0
+}

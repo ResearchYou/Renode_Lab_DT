@@ -1,0 +1,179 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r5fix3--elena-vasilescu--20261214T085013Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:r5fix3",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 111,
+      "minutes": 111.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 389929,
+        "output": 5374,
+        "reasoning": 0
+      },
+      "wall_seconds": 85.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 389,
+      "minutes": 389.0,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 2424723,
+        "output": 18860,
+        "reasoning": 0
+      },
+      "wall_seconds": 217.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T08:50:59Z",
+      "exit_code": 1,
+      "wall_seconds": 28.7,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-14T08:53:04Z",
+      "exit_code": 1,
+      "wall_seconds": 4.4,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-14T08:53:29Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-14T08:53:45Z",
+      "exit_code": 1,
+      "wall_seconds": 11.7,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-14T08:54:05Z",
+      "exit_code": 1,
+      "wall_seconds": 7.3,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 2,
+      "started": "2026-12-14T08:54:18Z",
+      "exit_code": 1,
+      "wall_seconds": 9.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 2,
+      "started": "2026-12-14T08:54:46Z",
+      "exit_code": 0,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 2814652,
+    "output": 24234,
+    "reasoning": 0
+  },
+  "wall_seconds": 302.8,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 2,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "My edit split the ghost_state_boot signature over two lines and check printed nothing at all, only exit code 1 with an empty log; I found it only by opening the file at the line myself",
+        "minutes": 12,
+        "resolved_by": "reading firmware/ghost_protocol.c at the reported line"
+      },
+      {
+        "what": "CRC computed over 0..35 with the CRC word already in place: the journal dump showed crc=bad next to commit=ok and every payload that followed was rejected",
+        "minutes": 15,
+        "resolved_by": "the journal dump in the check report"
+      },
+      {
+        "what": "Lease vs RAM epoch and key: the record must carry the key for the resume epoch while the RAM key stays at the emitted epoch. Took three tries (first payload rejected, then call #17 in the endurance loop)",
+        "minutes": 30,
+        "resolved_by": "the expected/got line in check-03 and check-06"
+      },
+      {
+        "what": "run-twin refused with 'no time left' after my first real block of coding, so I never saw the swarm, the report.html or tag 1's reset in the twin",
+        "minutes": 10,
+        "resolved_by": "not resolved; wrote the journal and stopped"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch (the table helps, but the same word 'epoch' for two counters is easy to mix up)",
+      "torn write / torn commit",
+      "lease_end",
+      "sector as the first word of the journal at page 0 slot 0",
+      "company ID compared as 16 bits instead of a 32-bit read"
+    ],
+    "best_moment": "The 64 SipHash vectors and the epoch-16 ratchet known answer went green on my first check, which told me my frame and ratchet were right before I had written a single journal record.",
+    "worst_moment": "The first run-twin of the day bounced off with 'no time left for a run', so after all that checking I still had not seen the fleet rotate.",
+    "suggestions": [
+      "Print the compiler message inline in check; an empty log with exit code 1 cost me real time on a signature split over two lines.",
+      "Show the byte-by-byte expected record for the worked example as a check, not only in the prose; a debug print of my slot next to the expected 40 bytes would have caught the CRC range immediately.",
+      "Say plainly how the changed-line budget is charged. I wrote 389 lines in one block and was refused a run, so on the hardware side it means: one area per block, never a whole function file.",
+      "Make the difference between the RAM epoch, the lease end and the stored resume epoch a diagram, not only rows in a table; the two keys living in the same struct is the trap.",
+      "Re-run the twin automatically with the previous firmware instead of refusing the run, so a block that only edited code still shows the swarm."
+    ],
+    "quote": "If you like register maps and timing tables this is a decent protocol workout, but budget whole blocks for code and expect the tool to stop you from running instead of telling you what to expect."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

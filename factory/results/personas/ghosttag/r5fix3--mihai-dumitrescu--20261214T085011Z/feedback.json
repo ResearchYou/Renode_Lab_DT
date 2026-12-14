@@ -1,0 +1,65 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": true,
+  "minutes_spent": 350,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "SipHash round function: my first version of the mixer was wrong and every vector failed; the state checkpoints in the statement are what let me find it",
+      "minutes": 25,
+      "resolved_by": "statement checkpoints plus my own debug prints"
+    },
+    {
+      "what": "My build_record filled the record with 0xff and wrote every field except the commit word, so the commit write stored ffffffff and no record was ever valid - every boot treated the journal as fresh",
+      "minutes": 45,
+      "resolved_by": "dumping the raw slot bytes in the sample suite"
+    },
+    {
+      "what": "The append position after a torn or corrupted slot, including the page-rollover case where slot 0 of the next page is torn; my rollover condition was inverted",
+      "minutes": 30,
+      "resolved_by": "the GHOST_BOOT trace and rereading the statement"
+    },
+    {
+      "what": "The condensed run output showed only the last failure lines, so the real cause (GHOST_FATAL state_boot on tag 1) was invisible until I opened output/tag-sample.log",
+      "minutes": 20,
+      "resolved_by": "reading the full log files by line"
+    },
+    {
+      "what": "Writing a stdio-based trace in a file that also compiles into Zephyr; any debug print that sits in the hot path floods the run log",
+      "minutes": 15,
+      "resolved_by": "a compile-time JOURNAL_TRACE switch"
+    }
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch (the statement says they are easy to mix up, and they are)",
+    "lane 0 / lane 1 in the ratchet",
+    "domain byte vs domain-separated MAC key",
+    "torn write",
+    "'the epoch counter would wrap' (GHOST_ERR_EXHAUSTED) - never clear when it should fire",
+    "'constant-time' comparison and 'without early exit'",
+    "that the tolerance for a bad epoch is above 1,000,000 rather than a reject at some smaller bound",
+    "'the native suite' vs 'the graded native suite' - they are not the same thing"
+  ],
+  "best_moment": "The run where tag 1 came back after its reset with recovered_epochs=[16] and every single check went green, which felt like the power-cut story finally working exactly as it was described.",
+  "worst_moment": "Spending two runs sure that my boot logic was right while the flash said the commit word was never written at all, and only finding it by dumping raw bytes.",
+  "suggestions": [
+    "Make the sample suite cover the same areas as the graded one, or at least say loudly how many checks each has: 79 green checks hid three completely failing areas.",
+    "Show the failing area names, not just the last few failure lines, in the short run output - the cause was only in tag-sample.log and in the log file.",
+    "Mark the commit-word write in build_record explicitly in the statement, or give the worked 40-byte record as an assertable vector the sample suite checks.",
+    "Give the tag's own log its own section in the twin output when it ends in GHOST_FATAL, instead of making the participant find the file.",
+    "State clearly that the epoch sanity limit is above 1,000,000 and that any flag bits beyond 0x01 are accepted.",
+    "Offer a --trace or debug verbosity flag for the emulated run instead of making every participant invent a printf switch."
+  ],
+  "quote": "If you have written C but never touched flash or a hash, this lab teaches you both the hard way and makes you proud of it."
+}

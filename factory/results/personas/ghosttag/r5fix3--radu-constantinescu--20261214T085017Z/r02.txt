@@ -1,0 +1,3 @@
+
+Full log: logs/run-02.log
+Full report: output/report.html
