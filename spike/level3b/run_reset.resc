@@ -1,0 +1,25 @@
+# yk-05 Q2/Q3: the reset comes from here, never from the token or the host.
+# The host holds after AUTH_103 (request 6), the machine is reset, and the next
+# request compared after RESUME is LOW_NONCE_NOT_FULL (7) followed by
+# REPLAY_DISTANCE_2 (8). run.sh maps the {elf} token to the firmware under test.
+include @/tmp/l3/MockUSBHIDHost.cs
+EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
+
+logFile @/tmp/l3/renode.log true
+
+mach create "token"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+sysbus LoadELF @{elf}
+macro reset "sysbus LoadELF @{elf}"
+
+sysbus.mockUsb HoldAfter 6
+sysbus.usart1 CreateFileBackend @/tmp/l3/uart.txt true
+logLevel -1 sysbus.mockUsb
+
+emulation RunFor "00:00:02"
+echo "RESET NOW"
+machine Reset
+emulation RunFor "00:00:15"
+echo "Scenario complete"
+quit

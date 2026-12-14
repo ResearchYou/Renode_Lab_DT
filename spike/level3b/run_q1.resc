@@ -1,0 +1,18 @@
+# yk-05 Q1: bare-metal flash probe on sector 1 (0x08004000). run.sh prints the
+# ELF size first; sector 1 is only used when the ELF ends below 0x08004000.
+include @/tmp/l3/MockUSBHIDHost.cs
+EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
+
+logFile @/tmp/l3/renode.log true
+
+mach create "token"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+
+sysbus LoadELF @/tmp/l3/build/token.elf
+sysbus.usart1 CreateFileBackend @/tmp/l3/uart.txt true
+logLevel -1 sysbus.mockUsb
+
+emulation RunFor "00:00:02"
+echo "Scenario complete"
+quit
