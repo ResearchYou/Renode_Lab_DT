@@ -95,3 +95,47 @@ persona's profile implies, or a smaller model for low-skill personas).
 Lesson: level 2 turned the lab from a one-line fix into a design task the personas liked
 (learning 3-5, NPS 7-8), but they also found four rules the script never probes. A rule that no
 request exercises is only advice; yk-03 adds a request per rule boundary.
+
+## Round 3: level 2.1 (2026-12-14 06:42Z)
+
+Image `renode-lab/yubikey:l21b` (yubikey fa70082): 24 requests probe every replay-rule
+boundary, reply MACs are graded, and the starter checks replay before touch. Five personas,
+60-minute sessions in 20-minute blocks, six hints available.
+
+| Persona | Background | Runs (passing) | Infra | Hints | Clock min | SUS | NPS | Agent wall |
+|---|---|---|---|---|---|---|---|---|
+| Cristian Neagu | full-stack developer | 1 (1st) | 0 | 0 | 20.0 / 60 | 77.5 | 9 | 2.5 min |
+| Sofia Martins | Erasmus ECE student | 1 (1st) | 0 | 0 | 32.7 / 60 | 75.0 | 8 | 4.0 min |
+| Andrei Ionescu | embedded master's student | 2 (2nd) | 0 | 0 | 20.0 / 60 | 75.0 | 7 | 6.0 min |
+| Darius Stan | first-year CS, Python only | 2 (2nd) | 0 | 0 | 46.0 / 60 | 77.5 | 8 | 5.1 min |
+| Ana Georgescu | senior Zephyr engineer | 2 (2nd) | 0 | 0 | 20.5 / 60 | 67.5 | 7 | 6.0 min |
+
+All five passed with no hints and no infra failures. Andrei and Darius failed run 1 only on
+`REPLAY_NO_TOUCH`, the starter's planted order bug. Ana's run 1 failed to compile because she
+used `__align(8)`, an armcc keyword. Ratings: difficulty 2-3, learning 4-5, error messages
+2-3. Ratings are similar to round 2, and the new boundary rows did not make the lab harder:
+anyone who reads the worked example gets them right in one pass.
+
+Claims checked against the code (yubikey fa70082):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| "Your task" says the starter checks touch before replay and so answers `ERR_TOUCH`, while the precedence rule wants `ERR_TOUCH` | Ana (also confused Andrei and Sofia) | **Real**, and missed in the yk-03 review. The starter checks replay first (`handle_auth`), so the sentence states the opposite of the code. | fe83de6, image `l21c` |
+| The precedence is one comma-separated line, easy to read backwards | Andrei, Cristian | Real (doc). | fe83de6: a numbered list |
+| "Ring" is never defined | Sofia, Cristian | Real (doc). | fe83de6: glossary entry (8 pairs, first in, first out, searched as a whole) |
+| The stale rule's "lowest nonce in the ring" is ambiguous when two pairs share a nonce | Sofia, Ana | Real (wording). | fe83de6: "among the 8 stored pairs" |
+| The starter comment points at problem.md instead of stating the order | Andrei, Sofia, Cristian | By design: the order is the exercise. The comment names where the rule is. | none |
+| The console does not show expected vs actual | Ana, Darius | **False.** Each request prints `CHECK <label> OK/FAIL expected_status=... status=...`, and the summary prints `[FAIL] REPLAY_NO_TOUCH: expected ERR_TOUCH counter 5, got ERR_REPLAY counter 5`. | none |
+| The starter's response needs alignment (`__align(8)` failed) | Ana | **False.** `__align` is armcc syntax. The starter writes words assembled from bytes (`MOCK_IN_WORD`, firmware/main.c:90). | none |
+| A build error costs a whole twin run (2-4 min); no compile-only loop | Cristian, Andrei | Real (platform). | Platform suggestion: a Build button that stops after `make` |
+| Wants an optional harder part | Andrei | Design. | Level 3 candidate: a host-triggered reset mid-sequence, with the counter and the replay floor kept in flash |
+
+Persona realism: the narrative minutes do not match the clock. Andrei and Cristian report
+85 minutes, but the clock stopped at 20. Darius again wrote a correct C ring buffer from
+"Python only". The round-2 note on a novice error model still applies.
+
+Lesson: level 2.1 is now a clean 20-45 minute course lab (SUS 67.5-77.5, NPS 7-9). It is not a
+hackathon task. The one real defect was a task sentence written by the worker, which I kept
+in review because the precedence rows passed. **Review the prose against the code, not only
+the grader against the reference.** Round 4 needs either `l21c` with novice personas only, or
+a level 3.

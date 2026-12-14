@@ -1,0 +1,44 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 28,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "first version had replay before touch, so REPLAY_NO_TOUCH answered ERR_REPLAY instead of ERR_TOUCH. Fixed by swapping the two branches, no hint needed.",
+      "minutes": 8,
+      "resolved_by": "the failing check line plus the precedence line in problem.md"
+    },
+    {
+      "what": "the whole C part: pointers, the struct fields, copying the 32-byte challenge. I mostly copied the style of the code already there.",
+      "minutes": 10,
+      "resolved_by": "reading the existing helper same_challenge and guessing"
+    }
+  ],
+  "confusing_terms": [
+    "HID report / guard byte",
+    "ring vs window wording",
+    "packed struct",
+    "CRC-8"
+  ],
+  "best_moment": "First run came back with only one red row out of 27, so the ring idea was right from the start.",
+  "worst_moment": "Staring at the C file for the first minutes not knowing what a pointer-ish thing was and if I was allowed to touch the header.",
+  "suggestions": [
+    "Too much text: put a short list up front with the 4 rules and cut the long prose.",
+    "Show the expected status next to each label in the table so I don't have to derive it.",
+    "In the failure line, say which rule I got wrong, not just which status.",
+    "Mark clearly which parts of the file are ok to edit."
+  ],
+  "quote": "It's basically a sliding-window task on a fake USB key, the sim is cool and the verdict tells you what's red, give it a try."
+}
