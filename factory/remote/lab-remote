@@ -269,6 +269,21 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | Non
         time.sleep(5)
 
 
+def configmap_missing(pod_name: str) -> str | None:
+    """The FailedMount message of a pod whose ConfigMap does not exist, if any."""
+    out = kubectl("get", "events", "--field-selector", f"involvedObject.name={pod_name},reason=FailedMount",
+                  "-o", "json", check=False)
+    try:
+        items = json.loads(out.stdout or "{}").get("items") or []
+    except json.JSONDecodeError:
+        return None
+    for item in items:
+        message = item.get("message", "")
+        if "configmap" in message and "not found" in message:
+            return message
+    return None
+
+
 def pull_seconds(pod_name: str) -> dict[str, float]:
     out = kubectl("get", "events", "--field-selector", f"involvedObject.name={pod_name}", "-o", "json", check=False)
     pulls: dict[str, float] = {}
@@ -346,12 +361,13 @@ def run_job(args: argparse.Namespace) -> int:
           "data": data}
     kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=true", check=False)
     kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
-    kubectl("apply", "-f", "-", input_text=json.dumps(cm))
+    # The ConfigMap goes in only once the run fits: a ConfigMap waiting without its Job looks
+    # like an orphan to `gc`, and a Job whose ConfigMap is gone stays Pending forever.
     quota_wait, never = wait_for_quota(args.cpu, args.mem, args.timeout)
     if never:
-        kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
         emit({"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never})
         return 2
+    kubectl("apply", "-f", "-", input_text=json.dumps(cm))
     created = time.time()
     kubectl("apply", "-f", "-", input_text=json.dumps(job_manifest(args, image, has_firmware)))
 
@@ -390,6 +406,13 @@ def run_job(args: argparse.Namespace) -> int:
         if init_cs.get("state", {}).get("terminated", {}).get("exitCode", 0) not in (0, None):
             status = "error:firmware-unpack"
             break
+        if phase == "Pending" and pod and time.time() - created > 30:
+            # A pod whose ConfigMap is gone never starts; fail instead of waiting for the timeout.
+            missing = configmap_missing(pod["metadata"]["name"])
+            if missing:
+                status = "error:FailedMount"
+                result["error"] = missing
+                break
         if phase in ("Running", "Succeeded", "Failed"):
             logs = kubectl("logs", pod["metadata"]["name"], "-c", "run", check=False).stdout
             if DONE_MARKER in logs:
@@ -471,18 +494,46 @@ def killed_status(term: dict, mem: str) -> tuple[str, str] | None:
     return None
 
 
+GC_MIN_AGE_S = 900
+
+
+def age_seconds(stamp: str | None, now: float) -> float:
+    """Seconds since a Kubernetes timestamp ("2026-12-14T04:01:28Z"); 0 when it is missing."""
+    if not stamp:
+        return 0.0
+    return now - datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+
+
+def gc_targets(jobs: list[dict], configmaps: list[dict], now: float) -> tuple[list[str], list[str]]:
+    """Finished jobs and job-less ConfigMaps old enough that no live run can still need them.
+
+    gc runs whenever a worker or persona block exits, while other runs are in flight: a run
+    applies its ConfigMap before its Job and collects its output after the Job succeeds, so
+    young objects are left alone (GC_MIN_AGE_S).
+    """
+    old_jobs = [j["metadata"]["name"] for j in jobs
+                if j.get("status", {}).get("succeeded")
+                and age_seconds(j["status"].get("completionTime"), now) > GC_MIN_AGE_S]
+    job_names = {j["metadata"]["name"] for j in jobs}
+    old_cms = [c["metadata"]["name"] for c in configmaps
+               if c["metadata"]["name"] not in job_names
+               and age_seconds(c["metadata"].get("creationTimestamp"), now) > GC_MIN_AGE_S]
+    return old_jobs, old_cms
+
+
 def cmd_gc(args: argparse.Namespace) -> int:
     owner = owner_label(getattr(args, "owner", ""))
     if owner:
         # Everything the owner started, running or not: its worker is gone.
         kubectl("delete", "jobs", "-l", f"app=lab-run,lab-owner={owner}", "--wait=false", check=False)
-    kubectl("delete", "jobs", "-l", "app=lab-run", "--field-selector", "status.successful=1", check=False)
-    out = kubectl("get", "configmaps", "-l", "app=lab-run", "-o", "name", check=False).stdout.split()
-    jobs = set(kubectl("get", "jobs", "-l", "app=lab-run", "-o", "name", check=False).stdout.replace("job.batch/", "").split())
-    removed = [cm for cm in out if cm.replace("configmap/", "") not in jobs]
-    for cm in removed:
-        kubectl("delete", cm, check=False)
-    emit({"command": "gc", "removed_configmaps": len(removed)})
+    jobs = json.loads(kubectl("get", "jobs", "-l", "app=lab-run", "-o", "json", check=False).stdout or "{}")
+    cms = json.loads(kubectl("get", "configmaps", "-l", "app=lab-run", "-o", "json", check=False).stdout or "{}")
+    old_jobs, old_cms = gc_targets(jobs.get("items") or [], cms.get("items") or [], time.time())
+    for name in old_jobs:
+        kubectl("delete", "job", name, "--wait=false", check=False)
+    for name in old_cms:
+        kubectl("delete", "configmap", name, check=False)
+    emit({"command": "gc", "removed_jobs": len(old_jobs), "removed_configmaps": len(old_cms)})
     return 0
 
 
