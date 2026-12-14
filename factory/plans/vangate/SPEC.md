@@ -12,10 +12,11 @@ What is already known (`factory/spikes/can-probe/README.md`, renode-factory-w10
   `sysbus WriteDoubleWord 0x40006400 0x10000` (and 0x40006800) after `LoadELF`.
 - No bit timing: a frame arrives when the sender writes its mailbox; arrival jitter is the
   quantum (100 us quantum: p95 100 us, can-10c-e1-2). `can_send` takes 0 us of firmware time.
-- Two frames sent in the same virtual slot both arrive (300/300, can-10c-e2-2). The lower id
-  arrived first in 299/300 rounds, but the lower id also came from the same machine every
-  time, so arbitration is **not** established yet (review probe with swapped ids pending).
-  No check may depend on arrival order inside one quantum.
+- Two frames sent in the same virtual slot both arrive (300/300), 0-100 us apart, but there
+  is **no arbitration**: the machine created first is delivered first whatever the ids
+  (review probe cz-can-arb3: n0's 0x200 before n1's 0x100 in 299/300; swapped, n0's 0x100
+  first in 300/300). No check may depend on id priority or on arrival order inside one
+  quantum.
 - The stock `stm32f4.repl` builds `can2` as the slave of `can1` (shared filter banks).
 
 ## 1. Story
@@ -144,7 +145,7 @@ two machines (can-10c-e1-2); E5 gives the five-machine number. If 30 s does not 
 ## 9. Implementation tasks (DeepSeek)
 
 1. `10d` (running): CAN2 on the gateway, E4 alone, E5 load and cost.
-2. Review probe: arbitration with swapped ids (n0 0x100, n1 0x200).
+2. (done, cz-can-arb3: no arbitration; machine order decides.)
 3. `vg-01` trusted nodes n0, n1, n3, n4 (one Zephyr app with a role word, like AquaLine),
    `gen_resc.py`, the DBC header and `.dbc`, a scripted smoke gateway that only forwards.
 4. `vg-02` reference gateway (core and full); the starters.
