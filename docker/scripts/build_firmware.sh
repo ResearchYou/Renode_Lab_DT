@@ -6,7 +6,7 @@ SECTOR_INDEX="${SECTOR_INDEX:-0}"
 BUILD_DIR="${BUILD_DIR:-/workspace/build}"
 OUTPUT_DIR="${OUTPUT_DIR:-/workspace/output}"
 FIRMWARE_DIR="${FIRMWARE_DIR:-/workspace/firmware}"
-SEED_DIR="/workspace/firmware_seed"
+SEED_DIR="${SEED_DIR:-/workspace/firmware_seed}"
 GATEWAY_DIR="/workspace/support/gateway"
 TEST_FILE="/workspace/support/tests/test_protocol_contract.c"
 SOURCE_SNAPSHOT_DIR="$BUILD_DIR/participant-source"
@@ -24,16 +24,47 @@ if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
     FIRMWARE_DIR="$SEED_DIR"
 fi
 
+CONTRACT_FILES=(CMakeLists.txt prj.conf main.c include/ghost_protocol.h)
+CONTRACT_DIFF_LINES=40
+# Trailing whitespace is ignored for the hint only; apart from that the file
+# can be identical except for a missing final newline, which `cmp` still flags.
+contract_gate_differs_only_in_whitespace() {
+    python3 - "$1" "$2" <<'PY'
+import sys
+
+original, yours = (open(path, "rb").read() for path in sys.argv[1:3])
+print(1 if original.rstrip() == yours.rstrip() else 0)
+PY
+}
+
 # Only ghost_protocol.c is participant-controlled. Keeping the application,
 # header, and Zephyr build contract immutable prevents bypassing the protocol
-# checks by weakening the broadcaster or changing packet constants.
-for contract_file in CMakeLists.txt prj.conf main.c include/ghost_protocol.h; do
-    if ! cmp -s "$FIRMWARE_DIR/$contract_file" "$SEED_DIR/$contract_file"; then
-        echo "[ERROR] participant changed contract-controlled file: $contract_file" >&2
-        echo "[ERROR] edit only firmware/ghost_protocol.c" >&2
-        exit 2
+# checks by weakening the broadcaster or changing packet constants. Every
+# changed file is reported so one run lists all of them, along with the diff.
+contract_changed=0
+for contract_file in "${CONTRACT_FILES[@]}"; do
+    if cmp -s "$FIRMWARE_DIR/$contract_file" "$SEED_DIR/$contract_file"; then
+        continue
     fi
+    contract_changed=1
+    printf '%s\n' "$contract_file" >>"$OUTPUT_DIR/contract-gate.txt"
+    echo "[ERROR] contract file changed: $contract_file" >&2
+    echo "[ERROR] only firmware/ghost_protocol.c may change; the files CMakeLists.txt, prj.conf, main.c and include/ghost_protocol.h are compared byte for byte with the originals" >&2
+    if [ "$(contract_gate_differs_only_in_whitespace \
+            "$SEED_DIR/$contract_file" \
+            "$FIRMWARE_DIR/$contract_file")" = 1 ]; then
+        echo "[ERROR] the only difference is whitespace or the final newline" \
+            >&2
+    fi
+    echo "[INFO] --- diff for $contract_file (first $CONTRACT_DIFF_LINES lines) ---" \
+        >&2
+    diff -u --label "original/$contract_file" --label "yours/$contract_file" \
+        "$SEED_DIR/$contract_file" "$FIRMWARE_DIR/$contract_file" \
+        | head -n "$CONTRACT_DIFF_LINES" >&2 || true
 done
+if [ "$contract_changed" -ne 0 ]; then
+    exit 2
+fi
 
 if [ ! -f "$TEST_FILE" ]; then
     echo "[ERROR] immutable protocol contract test is missing: $TEST_FILE" >&2

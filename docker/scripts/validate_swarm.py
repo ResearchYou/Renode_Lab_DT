@@ -14,6 +14,7 @@ TAG_COUNT = int(os.environ.get("TAG_COUNT", "6"))
 GATEWAY_COUNT = int(os.environ.get("GATEWAY_COUNT", "3"))
 SECTOR = int(os.environ.get("SECTOR_INDEX", "0"))
 TAG_BASE = SECTOR * TAG_COUNT
+ENERGY_BUDGET = 80
 
 SIGHT = re.compile(
     r"GHOST_SIGHT gateway=(?P<gateway>\d+) tag=(?P<tag>\d+) "
@@ -45,17 +46,27 @@ def add_check(checks: list[dict], label: str, passed: bool, detail: str) -> None
 
 def main() -> int:
     checks: list[dict] = []
+    gate_path = OUTPUT / "contract-gate.txt"
     protocol_status_path = OUTPUT / "protocol-tests.status"
-    protocol_status = (
-        int(protocol_status_path.read_text().strip())
-        if protocol_status_path.exists()
-        else 127
-    )
+    if gate_path.exists():
+        changed = " ".join(gate_path.read_text(encoding="utf-8").split())
+        protocol_passed = False
+        protocol_detail = (
+            f"contract file changed: {changed}; restore the original "
+            f"(the diff is in the run log)"
+        )
+    elif not protocol_status_path.exists():
+        protocol_passed = False
+        protocol_detail = "not run (the build stopped earlier; see the log)"
+    else:
+        protocol_status = int(protocol_status_path.read_text().strip())
+        protocol_passed = protocol_status == 0
+        protocol_detail = f"exit={protocol_status}"
     add_check(
         checks,
         "protocol, persistence, and endurance suite",
-        protocol_status == 0,
-        f"exit={protocol_status}",
+        protocol_passed,
+        protocol_detail,
     )
 
     seen_tags: set[int] = set()
@@ -120,9 +131,31 @@ def main() -> int:
     ]
     energy_events = [ENERGY.search(line) for line in tag_lines]
     energy_events = [match for match in energy_events if match]
-    max_energy = max(
-        (int(match.group("units")) for match in energy_events), default=10**9
-    )
+    # units is computed by the participant's own code, so the twin's own flash
+    # counters set a floor the reported value must reach on every line.
+    costs = [
+        (
+            match,
+            int(match.group("units")),
+            8 * int(match.group("writes"))
+            + 40 * int(match.group("erases"))
+            + int(match.group("advertisements")),
+        )
+        for match in energy_events
+    ]
+    max_units = max((units for _, units, _ in costs), default=10**9)
+    max_floor = max((floor for _, _, floor in costs), default=0)
+    under_reported = [cost for cost in costs if cost[1] < cost[2]]
+    energy_ok = max_units <= ENERGY_BUDGET and not under_reported
+    if not under_reported:
+        energy_detail = f"units={max_units}/{ENERGY_BUDGET}"
+    else:
+        match, units, floor = under_reported[0]
+        energy_detail = (
+            f"units={units} but this boot's own counters already cost {floor} "
+            f"(writes={match.group('writes')} erases={match.group('erases')} "
+            f"advertisements={match.group('advertisements')})"
+        )
     monotonic_after_cut = (
         bool(recovered_epochs)
         and max(recovered_epochs) >= 16
@@ -172,8 +205,8 @@ def main() -> int:
     add_check(
         checks,
         "flash and advertising energy stays within budget",
-        max_energy <= 80,
-        f"units={max_energy}/80",
+        energy_ok,
+        energy_detail,
     )
     add_check(
         checks,
@@ -193,7 +226,7 @@ def main() -> int:
         "rogue_packets": rogue_total,
         "replay_packets": replay_total,
         "power_cut_recovered": monotonic_after_cut,
-        "energy_units": max_energy,
+        "energy_units": max(max_units, max_floor),
         "checks": checks,
         "passed": all(check["passed"] for check in checks),
     }
@@ -212,7 +245,7 @@ def main() -> int:
                 f"rogues={rogue_total}",
                 f"replays={replay_total}",
                 f"recovered={int(monotonic_after_cut)}",
-                f"energy={max_energy}/80",
+                f"energy={max_units}/{ENERGY_BUDGET}",
             ]
         )
     )

@@ -1,3 +1,5 @@
+/* CONTRACT FILE: every run compares it byte for byte with the original and stops if it
+ * differs. Edit only firmware/ghost_protocol.c. */
 #ifndef GHOST_PROTOCOL_H
 #define GHOST_PROTOCOL_H
 

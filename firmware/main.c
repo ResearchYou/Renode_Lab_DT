@@ -1,3 +1,5 @@
+/* CONTRACT FILE: every run compares it byte for byte with the original and stops if it
+ * differs. Edit only firmware/ghost_protocol.c. */
 #include <stdint.h>
 #include <stdio.h>
 

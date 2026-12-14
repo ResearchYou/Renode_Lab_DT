@@ -86,6 +86,9 @@ in 40-byte slots:
 | 32..35 | IEEE CRC32 over bytes `0..31` |
 | 36..39 | commit `0xC01117ED` |
 
+Each page holds 102 slots (4096 / 40); its last 16 bytes stay erased. The CRC
+covers bytes 0..31 only; the commit word is not covered.
+
 Write bytes `0..35` first and the commit word in a separate final write. A
 missing commit, bad CRC, bad magic, or half-written body is invalid.
 
@@ -100,6 +103,16 @@ Append after the newest record. When its page is full, erase the other page and
 continue at its first slot. Never erase the page containing the newest valid
 record before its successor is durable.
 
+Worked example, exactly as the reference behaves:
+
+- a fresh journal resumes at epoch 0 and writes record 1 (resume epoch 16, key
+  for 16) before the first advertisement;
+- epochs 0..15 are emitted; before emitting 16 it writes record 2 (resume 32);
+- after a clean reboot whose newest valid record says resume 32, it resumes at
+  32 and writes resume 48 before advertising;
+- if a non-erased invalid slot follows the newest valid record (resume 32), it
+  resumes at 32 + 2 x 16 = 64 and writes resume 80 first.
+
 ## Your six TODOs
 
 1. `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks.
@@ -110,11 +123,32 @@ record before its successor is durable.
 6. `ghost_state_next_payload`: reserve before exhaustion, emit once, advance
    RAM once.
 
+## How your file is built
+
+`ghost_protocol.c` is compiled twice: by the native suite with
+`gcc -std=c17 -O2 -Wall -Wextra -Werror` (no Zephyr headers available: no
+`zephyr/kernel.h`, no `printk`), and into the Zephyr tag firmware. Warnings are
+errors, including an unused `static` function and a function used before its
+declaration.
+
+For debug output, `printf` from `<stdio.h>` works in both builds. Native lines
+appear in the run log with the test output; the first tag's lines appear in
+`output/tag-sample.log`. Use integer formats: the tag firmware prints `%f` as
+`*float*`. The four contract
+files `CMakeLists.txt`, `prj.conf`, `main.c` and `include/ghost_protocol.h` are
+compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
+may change. A changed contract file stops the run before anything is built and
+prints the diff.
+
+`firmware/tests/test_protocol.c` is a small sample with 20 checks; the graded
+native suite runs 139 checks and prints every name.
+
 ## Tests and resource limits
 
 The native suite checks all 64 SipHash vectors, an exact ratchet vector, an
 exact 28-byte packet, every one-byte tamper, torn body writes, torn commits,
-CRC corruption, reboot recovery, and 2000-epoch endurance.
+CRC corruption, reboot recovery, and 2000-epoch endurance. A failing
+known-answer check prints the expected and the got value on the next line.
 
 The runtime energy formula is fixed:
 
@@ -122,9 +156,16 @@ The runtime energy formula is fixed:
 units = flash_writes * 8 + page_erases * 40 + advertisements
 ```
 
-One journal record costs two writes. The reboot scenario must stay at or below
-80 units. Across 2000 sequential epochs, the reference limit is at most 252
-writes and exactly one page erase.
+One journal record costs two writes. `ghost_state_energy_units` returns
+generation x 2 x 8 + erase count x 40 + advertisements, where generation
+counts every record ever written (it survives reboots) and advertisements
+counts this boot. The validator also checks it against the twin's own flash
+counters.
+
+The reboot scenario must stay at or below 80 units. Across 2000 sequential
+epochs the reference writes 1 boot record + 124 renewals = 125 records = 250
+writes (the limit is 252) and erases exactly one page, when the 102 slots of
+the first page are full.
 
 Passing native tests is necessary but not sufficient. The final output must
 include:
