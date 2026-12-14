@@ -1,0 +1,63 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+=== Host known-answer and tamper tests ===
+/workspace/build/participant-source/ghost_protocol.c: In function 'journal_reserve_slot':
+/workspace/build/participant-source/ghost_protocol.c:307:12: error: invalid storage class for function 'journal_write_record'
+  307 | static int journal_write_record(struct ghost_state *state, uint32_t epoch,
+      |            ^~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:340:13: error: invalid storage class for function 'advance_epoch'
+  340 | static bool advance_epoch(struct ghost_state *state, uint32_t steps)
+      |             ^~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:352:12: error: invalid storage class for function 'reserve_lease'
+  352 | static int reserve_lease(struct ghost_state *state)
+      |            ^~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:372:17: error: invalid storage class for function 'latest_of'
+  372 | static uint32_t latest_of(uint32_t journal_next)
+      |                 ^~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:378:13: error: invalid storage class for function 'set_journal_next'
+  378 | static void set_journal_next(struct ghost_state *state, uint32_t newest)
+      |             ^~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:551:1: error: expected declaration or statement at end of input
+  551 | }
+      | ^
+/workspace/build/participant-source/ghost_protocol.c: At top level:
+/workspace/build/participant-source/ghost_protocol.c:548:10: error: 'ghost_payload_eid' defined but not used [-Werror=unused-function]
+  548 | uint64_t ghost_payload_eid(const uint8_t payload[GHOST_PAYLOAD_SIZE])
+      |          ^~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:543:10: error: 'ghost_payload_sector' defined but not used [-Werror=unused-function]
+  543 | uint32_t ghost_payload_sector(const uint8_t payload[GHOST_PAYLOAD_SIZE])
+      |          ^~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:538:10: error: 'ghost_payload_epoch' defined but not used [-Werror=unused-function]
+  538 | uint32_t ghost_payload_epoch(const uint8_t payload[GHOST_PAYLOAD_SIZE])
+      |          ^~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:527:10: error: 'ghost_state_energy_units' defined but not used [-Werror=unused-function]
+  527 | uint32_t ghost_state_energy_units(const struct ghost_state *state,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:504:5: error: 'ghost_state_next_payload' defined but not used [-Werror=unused-function]
+  504 | int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:393:5: error: 'ghost_state_boot' defined but not used [-Werror=unused-function]
+  393 | int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+      |     ^~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+[FAIL] protocol contract tests did not compile; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: not run: the protocol suite did not compile
+[FAIL] entire authorized fleet is discoverable: not run: the protocol suite did not compile
+[FAIL] every stable identity rotates on air: not run: the protocol suite did not compile
+[FAIL] unregistered clone traffic is rejected: not run: the protocol suite did not compile
+[FAIL] captured authorized traffic is rejected as replay: not run: the protocol suite did not compile
+[FAIL] power-cut recovery never reuses a ratchet epoch: not run: the protocol suite did not compile
+[FAIL] flash and advertising energy stays within budget: not run: the protocol suite did not compile
+[FAIL] no firmware fatal errors: not run: the protocol suite did not compile
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=none/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full log: logs/run-09.log
+Full report: output/report.html

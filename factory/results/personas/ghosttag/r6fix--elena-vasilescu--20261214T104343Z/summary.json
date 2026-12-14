@@ -1,0 +1,234 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r6fix--elena-vasilescu--20261214T104343Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:r6fix",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 509,
+      "minutes": 509.0,
+      "runs": 3,
+      "checks": 10,
+      "tokens": {
+        "input": 4997182,
+        "output": 30956,
+        "reasoning": 0
+      },
+      "wall_seconds": 1342.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T10:52:59Z",
+      "wall_seconds": 126.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 145,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 106.963,
+      "memory_peak_bytes": 1690501120,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T10:57:32Z",
+      "wall_seconds": 139.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 145,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 129.094,
+      "memory_peak_bytes": 1610182656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T11:01:28Z",
+      "wall_seconds": 128.7,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 129,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 114.119,
+      "memory_peak_bytes": 1686360064,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T10:44:57Z",
+      "exit_code": 1,
+      "wall_seconds": 7.8,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-14T10:46:10Z",
+      "exit_code": 1,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-14T10:49:26Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-14T10:49:53Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-14T10:50:09Z",
+      "exit_code": 1,
+      "wall_seconds": 13.7,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-14T10:52:07Z",
+      "exit_code": 1,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 1,
+      "started": "2026-12-14T10:52:26Z",
+      "exit_code": 0,
+      "wall_seconds": 7.6,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 1,
+      "started": "2026-12-14T10:56:58Z",
+      "exit_code": 0,
+      "wall_seconds": 26.8,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 1,
+      "started": "2026-12-14T11:04:37Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 1,
+      "started": "2026-12-14T11:04:54Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 4997182,
+    "output": 30956,
+    "reasoning": 0
+  },
+  "wall_seconds": 1342.2,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": false,
+    "minutes_spent": 90,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The lane byte of the ratchet and the key layout (the record table says key 16..31 is 16 bytes); I only found the key layout, not the lane numbering",
+        "minutes": 25,
+        "resolved_by": "the worked 40-byte record table in problem.md (guessed the lane 0/1 order)"
+      },
+      {
+        "what": "After a power cut at the rollover, the retry wrote the incremented erase count into the half-written record: a 0 bit had to become 1, which flash cannot do; took three attempts to understand the fixture continues after the break",
+        "minutes": 30,
+        "resolved_by": "reading fake_write in firmware/tests/test_protocol.c"
+      },
+      {
+        "what": "A half-written record has a non-0xff magic, so my 'slot erased' test skipped it and the journal ran away; needed a separate 'blank body' notion",
+        "minutes": 20,
+        "resolved_by": "the run 3 failure dump (nothing written)"
+      },
+      {
+        "what": "The rollover tighten check (2/5 in every run): same failure text whether the first or the second pass after the cut is meant, no hint which",
+        "minutes": 15,
+        "resolved_by": "not resolved"
+      }
+    ],
+    "confusing_terms": [
+      "lane 0 / lane 1 (is it a counter byte or a byte inside the SipHash input?)",
+      "resume epoch vs RAM epoch",
+      "uncertain / non-erased invalid slot",
+      "erase count",
+      "tighten, not used in the problem text at all",
+      "body and half-written body"
+    ],
+    "best_moment": "The first run where the fleet rejected the clone and the replay and tag 1 came back at epoch 16 \u2014 that is the whole point of the design and it worked first time.",
+    "worst_moment": "The same rollover failure came back unchanged in two runs although the 0\u21921 rule had already been explained once, and the fixture keeps counting after its own break \u2014 for a hardware person that reads as a second cut at the same address.",
+    "suggestions": [
+      "Name the lane byte explicitly in the problem (e.g. 'lane is the last input byte, 0 for bytes 0..7, 1 for bytes 8..15').",
+      "Say in the 0\u21921 message that the write only writes the first half before it fails, i.e. what is actually in flash afterwards.",
+      "Give the rollover checks a line each: which pass after the cut, and whether the retry is expected to be commit-only or a whole body.",
+      "The problem file should mention the tighten pass at least once.",
+      "Show the energy cost of a retry somewhere so a gratuitous second body write is detected.",
+      "One extra run of budget: one build-and-run of the twin per change is the only way to see a rollover test."
+    ],
+    "quote": "The protocol part is a clean datasheet exercise and the register/flash discipline is exactly what I do at work, but a rollover retry that is not allowed to write the record it already half wrote is genuinely tricky, and the build-time formula (I changed about 500 lines in one block and the run was refused) is what ended me."
+  },
+  "feedback_problems": [],
+  "sus": 35.0
+}

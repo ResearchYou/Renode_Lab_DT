@@ -1,0 +1,58 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": true,
+  "minutes_spent": 252,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "the commit word was never written: the record dump said commit=0x00000000, but my second write reused raw+36, which memset had cleared, so only 0x00000000 reached flash. The endurance test then overwrote slot 0 into a 0x01 generation",
+      "minutes": 18,
+      "resolved_by": "reading the dump and adding write_u32_le(raw + 36, JOURNAL_COMMIT)"
+    },
+    {
+      "what": "a blank journal still erased page 0, and on top of that the function kept using the stale offset after correcting to slot 0, so the worked record had erases=1 and no commit",
+      "minutes": 10,
+      "resolved_by": "plan the slot before any write, correct the pointer first"
+    },
+    {
+      "what": "past the nested #define paste into the SIPROUND macro (RATCHET_DOMAIN undeclared)",
+      "minutes": 3,
+      "resolved_by": "compiler line number"
+    },
+    {
+      "what": "guessing what the hidden torn-write and page-rollover checks want; the sample suite has none of them",
+      "minutes": 25,
+      "resolved_by": "re-reading problem.md's pseudocode line by line, then the twin run"
+    }
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch, even with the table",
+    "conservatively advance two lease widths before reserving again",
+    "uncertain = any non-erased slot ... (both pages from slot 0 when no record was found)",
+    "SipHash lane 0 / lane 1",
+    "domain separator",
+    "commit word",
+    "torn write"
+  ],
+  "best_moment": "the 64 SipHash vectors went green on the first try after typing the rounds exactly as the checkpoint table described them; that was the first time in this lab I felt like a firmware engineer rather than a Java dev guessing.",
+  "worst_moment": "staring at commit=0x00000000 in the journal dump for four checks in a row, because the value that was staring at me did not say where it came from.",
+  "suggestions": [
+    "show the last two or three values a write put into a slot in the failure dump, not only the decoded fields",
+    "when a record is missing its commit word, print the address the code wrote it to and the address the buffer held it at",
+    "add one sample test for a torn body and one for a page rollover, it is where all the risk is",
+    "the compiler is the only cheap feedback here; it is good, keep it that fast",
+    "a sanity check that the fresh journal is blank before the first record (my erases=1 was only visible because of a worked-example test)"
+  ],
+  "quote": "If you want to know what flash endurance and crypto state actually feel like, this lab will tell you in one evening - bring a headache tablet and read the checkpoint table twice."
+}

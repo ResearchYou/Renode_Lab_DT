@@ -1,0 +1,52 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 96,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The commit word never got into the journal record: I did memset(record, 0xff) but forgot to write 0xC01117ED into bytes 36..39, so the 'separate final write' only wrote erases. Every journal check failed with commit=missing.",
+      "minutes": 32,
+      "resolved_by": "own debug print of the base offset plus a print of found/used in the scan; then a compile error finally named the real cause and I added the missing write"
+    },
+    {
+      "what": "The slot number after a page filled was computed from the global offset (4136 / 40 = 103), so a page with 101 free slots looked full and the code erased the other page twice.",
+      "minutes": 15,
+      "resolved_by": "read the 'page rollover' checks again and changed the slot to (offset % page size) / record size"
+    },
+    {
+      "what": "A second write aimed at the record base instead of base + 36, overwriting the magic with 0xff; the fake flash error 'needs a 0 to 1 bit change' was the only clue.",
+      "minutes": 10,
+      "resolved_by": "the fake flash error message itself"
+    }
+  ],
+  "confusing_terms": [
+    "ratchet / ratchet step (never heard it before this lab)",
+    "lease, lease_end, 'reserve a lease'",
+    "resume epoch versus RAM epoch in the journal worked example",
+    "torn write / torn commit",
+    "generation",
+    "energy units"
+  ],
+  "best_moment": "When all 64 SipHash vectors passed on the very first try and the epoch-16 known answer matched too, so the scariest part of the contract was just correct.",
+  "worst_moment": "Staring at 'commit=missing' for run after run while two PASS lines around it said the lease was durable, and not seeing that my own dumps were a stale view.",
+  "suggestions": [
+    "Fix the journal dump: it decodes commit as 'missing' after the test already rewrote the slot, which sent me looking in the wrong place for a long time.",
+    "Print the expected and got bytes of the worked 40-byte record on the line below the label, like the SipHash vectors do, instead of only hex blobs in the middle of a line.",
+    "Name the two kinds of write in the check labels (body write, commit write) so the 'distinct commit write' check is harder to satisfy by accident.",
+    "Add one line to the problem statement saying the commit word must be copied into bytes 36..39 of the record before the second write; it is easy to read 'write the commit word' as 'do a second write'.",
+    "Give a small worked example for the slot arithmetic when a page is full, because 'first erased slot after the newest record' hides how the slot is computed inside a page."
+  ],
+  "quote": "It looks terrifying at the start (ratchet, leases, torn writes) but the contract is literally spelled out, and getting the SipHash vectors and the fleet green felt like actually building something real, nu gluma."
+}
