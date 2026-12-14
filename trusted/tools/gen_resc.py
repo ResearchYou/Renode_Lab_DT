@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Write the Renode script for the two-machine HALO bus run.
+
+n0 runs the fake flight computer (later the participant firmware), n1 the trusted bus
+controller. Their USART3s share the halobus hub, their USART1s the halolink hub, and each
+USART2 goes to its own log file under --out.
+
+    gen_resc.py --fc-elf /tmp/b/fakefc/zephyr/zephyr.elf --bc-elf /tmp/b/bc/zephyr/zephyr.elf \
+        --out /tmp/out --resc /tmp/out/halo.resc --seconds 10.05
+"""
+
+from __future__ import annotations
+
+import argparse
+import shlex
+from pathlib import Path
+
+PLATFORM = "platforms/boards/stm32f4_discovery-kit.repl"
+NVIC_HZ = 168_000_000
+CONSOLE_UART = "usart2"
+BUS_UART = "usart3"
+LINK_UART = "usart1"
+BUS_HUB = "halobus"
+LINK_HUB = "halolink"
+
+
+def renode_time(seconds: float) -> str:
+    """Format seconds as the hh:mm:ss.ffffff stamp RunFor takes."""
+    micros = round(seconds * 1_000_000)
+    hours, micros = divmod(micros, 3_600 * 1_000_000)
+    minutes, micros = divmod(micros, 60 * 1_000_000)
+    secs, micros = divmod(micros, 1_000_000)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
+
+
+def machine(name: str, elf: Path, console_log: Path) -> list[str]:
+    return [
+        f'mach create "{name}"',
+        f"machine LoadPlatformDescription @{PLATFORM}",
+        # Renode's SysTick runs at 72 MHz, Zephyr assumes 168 MHz: this restores Zephyr time.
+        f"sysbus.nvic Frequency {NVIC_HZ}",
+        f"sysbus LoadELF @{elf}",
+        f"sysbus.{CONSOLE_UART} CreateFileBackend @{console_log} true",
+    ]
+
+
+def build_script(fc_elf: Path, bc_elf: Path, out: Path, quantum: float, seconds: float) -> str:
+    lines = machine("n0", fc_elf, out / "fc-console.log")
+    lines += machine("n1", bc_elf, out / "bc-evidence.log")
+    for hub, uart in ((BUS_HUB, BUS_UART), (LINK_HUB, LINK_UART)):
+        lines.append(f'emulation CreateUARTHub "{hub}"')
+        for node in ("n0", "n1"):
+            lines += [f'mach set "{node}"', f"connector Connect sysbus.{uart} {hub}"]
+    lines += [
+        "emulation SetGlobalSerialExecution true",
+        f'emulation SetGlobalQuantum "{quantum}"',
+        f'emulation RunFor "{renode_time(seconds)}"',
+        "quit",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--fc-elf", type=Path, required=True, help="fake FC (n0) ELF")
+    ap.add_argument("--bc-elf", type=Path, required=True, help="bus controller (n1) ELF")
+    ap.add_argument("--out", type=Path, required=True, help="directory for the console logs")
+    ap.add_argument("--resc", type=Path, help="script to write (default: <out>/halo.resc)")
+    ap.add_argument("--quantum", type=float, default=0.0001, help="global quantum in seconds")
+    ap.add_argument("--seconds", type=float, default=10.05, help="virtual run length in seconds")
+    args = ap.parse_args()
+
+    resc = args.resc or args.out / "halo.resc"
+    script = build_script(args.fc_elf, args.bc_elf, args.out, args.quantum, args.seconds)
+    args.out.mkdir(parents=True, exist_ok=True)
+    resc.write_text(script, encoding="utf-8")
+    print(f"wrote {shlex.quote(str(resc))}: quantum {args.quantum}, {renode_time(args.seconds)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

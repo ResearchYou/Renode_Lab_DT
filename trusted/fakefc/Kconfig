@@ -1,0 +1,16 @@
+# The fake flight computer's own option. An application Kconfig replaces Zephyr's top-level
+# Kconfig, so it must source Kconfig.zephyr or every Zephyr symbol becomes undefined.
+
+menu "HALO fake flight computer"
+
+config FAKEFC_DELAY_US
+	int "Answer delay for a SYNC in microseconds"
+	default 300
+	range 0 5000
+	help
+	  How long the fake flight computer waits before it answers a SYNC with its HK
+	  frame. The scripted exceptions (frames 300-302, 400 and 500) apply on top.
+
+endmenu
+
+source "Kconfig.zephyr"
