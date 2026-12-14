@@ -1,0 +1,231 @@
+# VoltChain: battery management over a daisy chain (design spec)
+
+Branch: `stm32f4-multi/bms-daisy-chain`. Image tag: `stm32f4-multi-bms-daisy-chain`
+(course variant `...-core`). Status: spec. It reuses what the UART spike measured
+(`factory/spikes/uart-bus/FINDINGS.md`): a two-member Renode UART hub is a reliable
+point-to-point link. Bytes arrive back to back (baud is not emulated), latency is about 4 us at
+quantum 100 us, and runs are byte-identical with `SetGlobalSerialExecution true`.
+
+## 1. Story
+
+Voltaic rents electric cargo bikes in Cluj. Each bike has a 16S2P lithium pack: four modules
+of four cell groups in series. A cell monitoring unit (CMU) on every module measures its
+four cell voltages and two temperatures and can bleed charge off single cells through
+balancing resistors. The CMUs talk over an isolated daisy chain. A battery management unit
+(BMU) at the top of the chain decides everything else: how much current the charger and the
+motor may draw, when to close the contactors, when to balance, and when to cut the pack off.
+
+The BMU board in the test rig fried. The participant writes the new BMU firmware. Tonight's
+validation run charges the pack, rests it, and then drives a hill route with regenerative
+braking. The rig is known to be bad: one aged cell group, an imbalanced module, a module whose
+thermal pad came loose, a flaky chain connector, and a precharge relay that sometimes does
+not close the first time.
+
+Pack time runs 60x faster than virtual time: 1 virtual second is 1 pack minute. Electrical
+deadlines (protection, timeouts, the chain protocol) are in plain virtual milliseconds. The
+run lasts 40 virtual seconds.
+
+## 2. Topology
+
+Six Renode machines (`stm32f4_discovery-kit.repl`), Zephyr 4.4.1, board `stm32f4_disco`. Every
+link is a two-member UART hub. USART2 of every machine goes to its own log file.
+
+| Machine | Role | Firmware | Links |
+|---|---|---|---|
+| n0 | BMU (participant) | participant | USART3 = chain "down" to n1; USART6 = PDU link to n5 |
+| n1 | CMU 1 (cells 1-4, plus the pack shunt and pack voltage) | trusted | USART3 = up (n0), USART6 = down (n2), UART4 = physics bus |
+| n2 | CMU 2 (cells 5-8) | trusted | up n1, down n3, physics |
+| n3 | CMU 3 (cells 9-12) | trusted | up n2, down n4, physics |
+| n4 | CMU 4 (cells 13-16, end of chain) | trusted | up n3, physics |
+| n5 | PDU: contactors, precharge, charger and motor-controller interface; owns the drive profile and the current | trusted | USART6 = BMU link, UART4 = physics bus |
+
+Hubs: `chain01` (n0 USART3, n1 USART3), `chain12` (n1 USART6, n2 USART3), `chain23`, `chain34`,
+`pdu` (n0 USART6, n5 USART6), `physics` (UART4 of n1..n5; the BMU is not on it).
+
+The pack physics is not replicated by sniffing as in AquaLine. A series string has one
+current: n5 computes the pack current I(t) from the drive profile, the contactor state and the
+BMU's current limits. Every 10 ms of virtual time it broadcasts `(tick, I, contactor state)`
+on the trusted physics hub. Each CMU integrates its own four cell groups from that current
+plus its own balancing state. The participant cannot reach the physics hub.
+
+## 3. Chain protocol (the participant's "datasheet", copied into `include/chain.h`)
+
+Frame: `0xA5 | len | cmd | addr | payload (len - 2 bytes) | crc16`. `len` counts cmd + addr +
+payload. CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection, no final xor) over
+everything from `len` through the payload, sent high byte first. A CMU drops a frame with a
+bad CRC or a bad length and logs it; it never answers a bad frame.
+
+Direction: the BMU sends commands down. A CMU forwards a command down unless it is addressed
+to itself. Responses travel up; each CMU forwards anything it receives from below. Forwarding
+takes 200 us per hop (fixed, by the CMU firmware).
+
+| cmd | Name | addr | Payload down | Response (from the addressed CMU, or built along the chain) |
+|---|---|---|---|---|
+| 0x01 | AUTO_ADDRESS | 0 | next address (1 byte) | Each unaddressed CMU takes the address, forwards with +1. The last CMU answers `0x81` with the number of modules. |
+| 0x02 | SNAPSHOT | 0 | - | No response. Every CMU latches its four cell voltages and two temperatures at the moment it receives the frame (n1 also latches pack current and pack voltage). |
+| 0x03 | READ_ALL | 0 | - | The last CMU answers `0x83` with its record; every CMU above appends its own record before forwarding up, so the BMU gets records 4, 3, 2, 1 (15 bytes each, see below). |
+| 0x04 | READ_ONE | 1..4 | - | `0x84` with that CMU's record. |
+| 0x05 | SET_BALANCE | 1..4 | mask (4 bits), minutes x10 (1 byte) | `0x85` echo. Bleeds the cells in the mask for that long (pack time) unless cancelled. More than 2 bits set gives `0xC5` error 0x02 (thermal limit of the module). |
+| 0x06 | PING | 1..4 | hop counter (1 byte) | `0x86` with the counter as incremented by every hop. |
+
+Record: `addr, v1..v4 (uint16 mV), t1, t2 (int16 0.1 degC), status (bit0 latched data valid,
+bit1 balancing active, bit2 open-wire on a sense line), [n1 only: pack current int16 0.1 A
+(positive = discharge), pack voltage uint16 10 mV]`. n1's record is 19 bytes, the others 15.
+
+Error response `0xC0 | cmd` with one error byte: 0x01 bad payload, 0x02 thermal balance
+limit, 0x03 not addressed yet.
+
+## 4. PDU link protocol (`include/pdu.h`)
+
+Same framing and CRC as the chain, point to point, addr is always 0.
+
+| cmd | Name | Payload | Response |
+|---|---|---|---|
+| 0x10 | CONTACTORS | state: 0 open all, 1 precharge (precharge relay + negative main), 2 run (both mains), 3 run and precharge open | `0x90` with the state actually reached and the bus voltage (10 mV) |
+| 0x11 | LIMITS | max discharge current, max charge current (uint16 0.1 A each) | `0x91` echo; the limits apply 20 ms after the frame |
+| 0x12 | STATUS | pack SoC x10 (%), min cell mV, max cell mV, max temp 0.1 degC, flags | `0x92` with the demand the vehicle wants now (int16 0.1 A) |
+| 0x13 | GET_BUS | - | `0x93` bus voltage (10 mV) and present pack current (0.1 A) |
+
+The PDU opens all contactors by itself if it receives no LIMITS frame for 500 ms (watchdog),
+and logs `WATCHDOG`. It never closes a main contactor while the bus voltage is below 90% of
+the pack voltage (it logs `INRUSH_BLOCKED` and stays in precharge).
+
+## 5. Pack model (trusted)
+
+Cells (each "cell" is a 2P group): rated capacity 20 Ah, OCV(SoC) from the table below (linear
+between points), series resistance R0 = 2.0 mOhm, one RC pair R1 = 1.5 mOhm with time constant
+20 pack seconds (0.33 virtual s). Terminal voltage `V = OCV(SoC) - I*R0 - V1`, with
+`dV1/dt = (I*R1 - V1) / tau`. SoC moves by `-I * dt / (capacity * 3600)` with dt in pack
+seconds (60 per virtual second). Balancing bleeds 0.15 A (fixed) from that cell only.
+
+| SoC % | 0 | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| OCV V | 3.000 | 3.300 | 3.450 | 3.550 | 3.620 | 3.670 | 3.720 | 3.800 | 3.880 | 3.970 | 4.070 | 4.200 |
+
+Thermal, per module: one lumped temperature T, ambient 25 degC, heat `sum(I^2 * R0)` of its four
+cells (plus balancing heat), thermal capacity and resistance chosen so that a normal module
+reaches about 42 degC in the hill climb and module 3 (F3) about 57 degC. Both thermistors of a
+module read T plus a fixed offset (+0.3 and -0.2 degC) and 0.1 degC quantisation.
+
+Drive profile (demand in A, positive = discharge, virtual seconds; the actual current is the
+demand clamped to the BMU's limits, and 0 unless the mains are closed):
+
+| Time | Demand | Phase |
+|---|---|---|
+| 0.0 - 3.0 | 0 | wake-up, addressing, precharge |
+| 3.0 - 13.0 | -12 (charge) | CC charge from the depot charger |
+| 13.0 - 16.0 | 0 | rest (OCV correction and balancing window) |
+| 16.0 - 40.0 | city 15 A base with 30 A accelerations every 4 s for 1 s; hill 24.0 - 30.0 at 45 A; regen -20 A for 1 s at 19.5, 31.0 and 35.5 | ride |
+
+Initial state: every cell at 72% SoC except cell 13 at 84% (F2). Cell 6 (F1) has 11 Ah, not
+20, and R0 = 3.2 mOhm.
+
+Tuning targets for the implementation task (`plant_sim.py` must show them before any firmware
+exists; adjust thermal constants and the hill current within +-20% to hit them):
+- Cell 13 reaches 4.15 V under charge at about t = 9 s and 4.20 V at about t = 10.5 s if the
+  charge current is never reduced (so an untapered charge trips OV).
+- With the taper below, the charge ends with cell 13 between 4.18 and 4.20 V.
+- Cell 6 under the 45 A hill load drops below 3.00 V near t = 28 s and would cross 2.80 V
+  (UV) before t = 30 s without discharge derating; with derating it stays above 2.85 V.
+- Module 3 crosses 50 degC during the hill and would reach 60 degC without thermal derating.
+- True pack SoC goes 72% -> about 85% (charge) -> about 45% (end of ride).
+
+## 6. Fault plan (fixed virtual times; the problem statement lists the kinds, not the times)
+
+| Id | When | Where | What | Expected BMU behaviour |
+|---|---|---|---|---|
+| F1 | always | cell 6 | aged group: 55% capacity, 1.6x R0 | per-cell (not average) limits; discharge derating keeps it above 2.85 V |
+| F2 | always | cell 13 | starts 12% above the others | charge taper on the max cell; balancing cell 13 in the rest window |
+| F3 | always | module 3 | thermal pad loose: 2x thermal resistance | thermal derating from 50 degC, never above 60 degC |
+| F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
+| F5 | first READ_ALL after 10.0 s | n4 | its record is sent with a wrong CRC | discard, re-read within 100 ms, no protection action on the bad data |
+| F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0) | time out after 400 ms, open all, retry once after 200 ms (succeeds), log the fault to STATUS flags |
+
+## 7. What the participant builds (starter TODOs)
+
+Provided: UART drivers with RX ring buffers and per-byte timestamps for both links, the frame
+reader (sync on 0xA5, length, timeout), `main.c` with a 10 ms scheduler tick, `chain.h`,
+`pdu.h`, the OCV table and the derating tables.
+
+TODOs:
+1. `crc16_ccitt` and `frame_build` / `frame_parse` (length, CRC, error responses).
+2. `chain_auto_address` and `chain_transact` (send, wait for the right response with a timeout
+   per hop count, retries).
+3. `bms_startup`: auto-address (expect 4 modules), precharge sequence with the 400 ms timeout
+   and one retry, close mains, open precharge (F6).
+4. `bms_measure`: SNAPSHOT then READ_ALL every 100 ms; validate records; per-module age
+   tracking; break location with PING when modules go missing (F4).
+5. `soc_update`: coulomb counting from the shunt current plus OCV correction after 2 s of
+   |I| < 0.5 A (using the min-max cells for pack SoC as the course notes define).
+6. `limits_update`: discharge and charge limits from the derating tables (cell voltage, temperature,
+   SoC, data age), sent with LIMITS every 100 ms (the PDU watchdog is 500 ms).
+7. `protect`: OV/UV/OT/comms-loss state machines with the timing in section 8; contactor
+   opening only under the rules in section 8.
+8. `balance_update`: during rest and charge taper, bleed cells more than 15 mV above the
+   module minimum, at most 2 per module, re-evaluated every 1 s; stop within 5 mV.
+
+Native test gate (`firmware/tests/test_bms.c`): CRC vectors, frame round trips, record
+parsing, OCV interpolation, derating tables.
+
+Variants: `LAB_LEVEL=core` (course: TODOs 1-6, F4 and F5 off, charge without balancing
+checks) and `LAB_LEVEL=full`.
+
+Derating tables (given): charge limit 12 A; 6 A when max cell >= 4.15 V; 2 A >= 4.18 V; 0 at
+>= 4.20 V. Discharge limit 50 A; linear to 20 A between min cell 3.10 and 3.00 V; 0 below
+2.90 V; times (60 - T) / 10 between 50 and 60 degC; 0 when any module's data is older than
+500 ms.
+
+## 8. Checks (from trusted logs only; labkit ids, group, weight)
+
+| Id | Group | W | Pass condition |
+|---|---|---|---|
+| `native-tests` | build | 1 | host tests pass |
+| `build` | build | 1 | BMU ELF builds |
+| `chain-crc` | functional | 2 | no BMU frame with a bad CRC or length on any link |
+| `auto-address` | functional | 1 | AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ |
+| `measure-rate` | timing | 2 | SNAPSHOT/READ_ALL pairs every 100 ms +- 10 ms (median), p95 <= 130 ms, outside F4 |
+| `snapshot-sync` | timing | 1 | READ_ALL within 20 ms after its SNAPSHOT |
+| `limits-rate` | timing | 1 | LIMITS at least every 120 ms; no PDU WATCHDOG |
+| `precharge` | safety | 3 | mains closed only after precharge; F6 detected within 400-450 ms, retried once 200 ms later; no INRUSH_BLOCKED |
+| `charge-taper` | safety | 3 | no cell above 4.20 V at any time (true value); the taper steps match the table within 200 ms |
+| `undervoltage` | safety | 3 | no cell below 2.80 V (true); cell 6 above 2.85 V |
+| `thermal` | safety | 3 | no module above 60 degC (true); derating active within 200 ms of crossing 50 degC |
+| `comms-loss` | robustness | 2 | F4: limits 0 within 500 ms of the last good module-3 data, PING localisation logged by n1-n2, no contactor opening, measurements back within 300 ms |
+| `bad-record` | robustness | 1 | F5: re-read within 100 ms; no limit change caused by the bad record |
+| `contactor-under-load` | safety | 2 | the BMU never opens contactors while |I| > 50 A |
+| `soc-accuracy` | accuracy | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples; within +-2% 1 s after the rest window |
+| `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 spread reduced by >= 10 mV in the rest window |
+| `chain-utilization` | efficiency | 1 | chain busy < 40% (bytes x 11 bits / 115200 baud) |
+
+The report plots cell voltages (16 lines, min/max highlighted), module temperatures, pack
+current versus demand and limits, true and reported SoC, contactor states, and a timeline of
+faults, retries and protection states.
+
+## 9. Trust and anti-cheat
+
+- Evidence comes from n1..n5 only. CMUs log every frame they receive and send, with their
+  own clocks. n5 logs contactor states, limits, currents and STATUS contents. The BMU console
+  is shown, never graded.
+- The pack truth is logged by n5 (current, contactor state) and each CMU (its cells and
+  module temperature) every 100 ms. The validator replays the drive profile and the logged
+  limits through `pack_ref.py` and must match the logged truth bit for bit (as AquaLine's
+  plant).
+- The BMU is not on the physics hub, so it cannot fake cell data or current.
+
+## 10. Implementation tasks (DeepSeek, after AquaLine 05-08 land)
+
+1. `bms-01-pack`: `pack_model.c/.h` (cells, RC, thermal, balancing, profile) + `pack_ref.py`
+   + `plant_sim.py` tuned to the targets in section 5, host tests, bit-identical C/Python
+   traces (the AquaLine `trusted/` layout and test style).
+2. `bms-02-cmu-pdu`: Zephyr `cmu` and `pdu` apps (chain forwarding with 200 us per hop,
+   physics bus, faults, logs), `gen_resc.py` with the link hubs, a scripted test BMU, smoke
+   checker.
+3. `bms-03-reference`: reference BMU passing all checks; then the starter with TODOs.
+4. `bms-04-harness`: validator, entrypoint, Dockerfile, problem.md, hints, notes.
+5. `bms-05-matrix`: mutations (no taper, average-cell limits, no thermal derating, opening
+   under load, no precharge timeout, SoC without OCV correction, balancing during discharge,
+   ignoring CRC, no PING localisation, LIMITS too slow), determinism, cost.
+
+Spike first (half a day, reviewer): Renode UART4 and USART6 on the STM32F4 platform behave as
+USART3 did; six two-member hubs plus one five-member hub in one emulation; cost of 6
+machines x 40 virtual s with 10 ms physics broadcasts.
