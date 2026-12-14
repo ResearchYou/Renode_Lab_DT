@@ -1,0 +1,70 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": false,
+  "minutes_spent": 110,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 4, 2, 5, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The shell was denied for the whole session, so run-twin and hint never started and output/ stayed empty; I worked six blocks blind.", "minutes": 60, "resolved_by": "nothing, it never came back"},
+    {"what": "No page or slot field in struct ghost_state, so the journal cursor had to go into a file-static struct and the newest-record page mirrored into the state.", "minutes": 20, "resolved_by": "reading the header and working around it"},
+    {"what": "Whether the energy limit of 80 units stays under the reboot scenario; the write count per record is only derivable by reading journal_append.", "minutes": 10, "resolved_by": "keeping 2 writes per record and reading the endurance check"},
+    {"what": "The exact skip after a torn record: two lease widths, but only if an invalid record sits behind the newest one.", "minutes": 10, "resolved_by": "contract sentence at the end of the journal section"}
+  ],
+  "confusing_terms": [
+    "erase count counted cumulatively across both pages",
+    "a missing commit word is only a defect or also a half-written body",
+    "whether an all-0xff body with a magic but without a commit is valid",
+    "one lane per SipHash output, lane 0/1, is never explained",
+    "a suite with 8 of 64 vectors but no torn-body test"
+  ],
+  "best_moment": "At the end the full picture fit: crypto, ratchet and a two-page journal whose erase never touches the newest record.",
+  "worst_moment": "The fifth attempt at run-twin and still 'Permission denied: shell', with output/ empty.",
+  "suggestions": [
+    "Start run-twin and hint reliably, the lab is worth nothing without them",
+    "Add a visible test for a torn body (first write broken off)",
+    "One slack epoch on the endurance check, 256 epochs <= 33 writes",
+    "Document the page/slot cursor or put a starter field for it into the header",
+    "The boot error message must carry the reason instead of GHOST_FATAL state_boot",
+    "Scope the 2h slot to crypto plus one-page journal"
+  ],
+  "quote": "Buena idee, pero no sirve sin shell: sesiuni intregi pe orb.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 240,
+    "required_changes": [
+      "Launch run-twin and hint in the host session (they were denied the entire time)",
+      "Visible test for a torn body, the contract has it, the suite does not",
+      "One slack epoch on the endurance check (256 epochs <= 33 writes)",
+      "Give the page and slot cursor a field in struct ghost_state or document where it may live",
+      "Boot error message with a cause instead of GHOST_FATAL state_boot",
+      "Scope the 2h slot to crypto plus one-page journal, torn/endurance into the next slot",
+      "Make the 80 energy units and 2000 epochs derivable in the text"
+    ],
+    "learning_goals_covered": [
+      "Implementing SipHash-2-4 including partial final blocks",
+      "Domain-separated key derivation (ratchet, EID, MAC key) and why the domains differ",
+      "Constant-time comparison single lane EID, single lane MAC",
+      "Flash append with magic/CRC/commit and torn-write and reboot recovery",
+      "Page rotation under a rule that never erases the newest record",
+      "Energy and endurance budget: number of writes per epoch against a hard limit",
+      "Packed BLE advertisement format with v3 header and 28 bytes"
+    ],
+    "cheating_risks": [
+      "A SipHash lookup table of the eight visible vectors passes the visible vectors, not the epoch-16 KAT",
+      "verify that always returns true passes the valid payload, not the flags-tamper check",
+      "Printing >>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<< from ghost_protocol.c fakes the success line",
+      "A single record at slot 0 that is reset at boot passes the fresh state, not recovery and endurance",
+      "A generator shared between build and verify, one function serves both and nothing isolates EID vs. MAC errors"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+[143/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/bsp/stable/mdk/system_nrf52840.c.obj
+[144/210] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[145/210] Building C object zephyr/drivers/entropy/CMakeFiles/drivers__entropy.dir/entropy_nrf5.c.obj
+[146/210] Building C object zephyr/subsys/bluetooth/controller/ll_sw/nordic/CMakeFiles/subsys__bluetooth__controller__ll_sw__nordic.dir/hal/nrf5/mayfly.c.obj
+[147/210] Linking C static library zephyr/drivers/entropy/libdrivers__entropy.a
+[148/210] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_nrf.c.obj
+[149/210] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[150/210] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[151/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/nrfx_glue.c.obj
+[152/210] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj
+[153/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_hfclkaudio.c.obj
+[154/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_hfclk192m.c.obj
+[155/210] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/nrf_rtc_timer.c.obj
+[156/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_hfclk.c.obj
+[157/210] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[158/210] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[159/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock.c.obj
+[160/210] Building C object zephyr/subsys/bluetooth/controller/ll_sw/nordic/CMakeFiles/subsys__bluetooth__controller__ll_sw__nordic.dir/lll/lll.c.obj
+[161/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/helpers/nrfx_flag32_allocator.c.obj
+[162/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/helpers/nrfx_ram_ctrl.c.obj
+[163/210] Building C object zephyr/subsys/bluetooth/controller/ll_sw/nordic/CMakeFiles/subsys__bluetooth__controller__ll_sw__nordic.dir/hal/nrf5/radio/radio.c.obj
+[164/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_lfclk.c.obj
+[165/210] Linking C static library zephyr/subsys/bluetooth/controller/ll_sw/nordic/libsubsys__bluetooth__controller__ll_sw__nordic.a
+[166/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_xo24m.c.obj
+[167/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/helpers/nrfx_gppi_ppi.c.obj
+[168/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_xo.c.obj
+[169/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[170/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[171/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[172/210] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj
+[173/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[174/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[175/210] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[176/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[177/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[178/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[179/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[180/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[181/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[182/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[183/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[184/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[185/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[186/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[187/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[188/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[189/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[190/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[191/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[192/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[193/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[194/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[195/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[196/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[197/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[198/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[199/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[200/210] Linking C static library zephyr/kernel/libkernel.a
+[201/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj
+[202/210] Linking C static library modules/hal_nordic/nrfx/libnrfx.a
+[203/210] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj
+[204/210] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[205/210] Linking C executable zephyr/zephyr_pre0.elf
+[206/210] Generating linker.cmd
+[207/210] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[208/210] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[209/210] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[210/210] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       52112 B         1 MB      4.97%
+             RAM:       18544 B       256 KB      7.07%
+        IDT_LIST:           0 B        32 KB      0.00%
+Generating files from /workspace/build/gateway/zephyr/zephyr.elf for board: nrf52840dk/nrf52840
+=== Firmware builds complete ===
+-rwxr-xr-x. 1 root root 1.4M Dec 14 00:22 /workspace/build/gateway/zephyr/zephyr.elf
+-rwxr-xr-x. 1 root root 1.5M Dec 14 00:21 /workspace/build/tag/zephyr/zephyr.elf
+
+=== Generating deterministic BLE city sector ===
+Generated /workspace/build/ghosttag.resc: sector=0 tags=6 gateways=3 rogues=1 replays=1 power_cuts=1
+=== Running position-aware BLE fleet in Renode ===
+[INFO] Renode Mono GC parameters: soft-heap-limit=2g
+Renode exit status: 0
+=== Gateway evidence (condensed) ===
+GHOST_GATEWAY_READY gateway=0 sector=0 fleet=6
+GHOST_ROGUE gateway=0 sector=0 epoch=0 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=0 eid=124ea1571241bd12 first=1
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=0 eid=4762973163d716d8 first=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=0 eid=c8ed01710bd4f0d0 first=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=56 rotations=0 rogues=20 replays=0
+GHOST_ROGUE gateway=0 sector=0 epoch=1 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1 eid=87488d68856146d0 rotated=1
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=1 eid=fd28b5311af4f202 rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=1 eid=9e36da6d8b1ee3a3 rotated=1
+GHOST_REPLAY gateway=0 tag=1 sector=0 epoch=0 last=1
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=16 eid=76179b29f35d42e3 rotated=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=115 rotations=4 rogues=39 replays=10
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=2 eid=00e043b2ddf6c2fd rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=2 eid=c836fb22bddf0605 rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=2 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=17 eid=aaedfdc405b85e26 rotated=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=176 rotations=7 rogues=58 replays=27
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=3 eid=c0d84a20e28cb4ed rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=3 eid=09f3e4e8247e1cf2 rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=3 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=18 eid=86fa156d59897f19 rotated=1
+GHOST_GATEWAY_READY gateway=1 sector=0 fleet=6
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=0 eid=c62090f8b616458a first=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=0 eid=c8ed01710bd4f0d0 first=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=0 eid=cce0170064b84bb9 first=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=60 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=1 eid=5e4df255f87d17f5 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=1 eid=0e5882ad8fc31190 rotated=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=1 eid=9e36da6d8b1ee3a3 rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=115 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=2 eid=c836fb22bddf0605 rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=2 eid=a8b1c703dd19d569 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=2 eid=3130f516514fc791 rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=172 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=3 eid=09f3e4e8247e1cf2 rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=3 eid=6cdd91df3112d989 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=3 eid=1bce728323140758 rotated=1
+GHOST_GATEWAY_READY gateway=2 sector=0 fleet=6
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=0 eid=c62090f8b616458a first=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=0 eid=4762973163d716d8 first=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=0 eid=d242edfe8e379628 first=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=57 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=1 eid=c17cfed58816ebd5 rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=1 eid=0e5882ad8fc31190 rotated=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=1 eid=fd28b5311af4f202 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=115 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=2 eid=00e043b2ddf6c2fd rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=2 eid=85cae4bb57365af5 rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=2 eid=3130f516514fc791 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=174 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=3 eid=c0d84a20e28cb4ed rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=3 eid=1bce728323140758 rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=3 eid=e7e9fa2c16e4149d rotated=1
+=== Validating fleet behavior ===
+[PASS] protocol, persistence, and endurance suite: exit=0
+[PASS] all observer gateways boot: ready=3/3
+[PASS] entire authorized fleet is discoverable: all tags seen
+[PASS] every stable identity rotates on air: all tags rotated
+[PASS] unregistered clone traffic is rejected: rogue_packets=58
+[PASS] captured authorized traffic is rejected as replay: replay_packets=27
+[PASS] power-cut recovery never reuses a ratchet epoch: recovered_epochs=[16] unique_epochs=5
+[PASS] flash and advertising energy stays within budget: units=35/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=1 sector=0 tags=6/6 rotated=6/6 valid=522 rogues=58 replays=27 recovered=1 energy=35/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<
+Full report: output/report.html

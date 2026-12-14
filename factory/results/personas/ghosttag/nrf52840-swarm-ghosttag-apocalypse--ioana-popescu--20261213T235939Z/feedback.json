@@ -1,0 +1,51 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 104,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 5,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 5,
+    "hints_quality": 2
+  },
+  "sus": [4, 4, 3, 2, 4, 3, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "verify rejected every packet including the valid one, because I compared 4 bytes for the 2-byte company id instead of 2",
+      "minutes": 12,
+      "resolved_by": "re-read the packet table in problem.md"
+    },
+    {
+      "what": "reboot recovery kept failing; my records never re-validated because the encoder did not store the commit word, so every append landed on slot 0 and no page ever filled",
+      "minutes": 20,
+      "resolved_by": "a DBG printf in reserve showed page=0 slot=0 and valid_after=0"
+    },
+    {
+      "what": "the garbage-recovery path bumped the resume epoch by two leases but kept the old key, so the key and epoch went out of step",
+      "minutes": 8,
+      "resolved_by": "ratcheting the key over the skipped epochs too"
+    }
+  ],
+  "confusing_terms": [
+    "lease / reserve a lease — I had to guess that the lease is what lets the tag emit without a flash write per epoch",
+    "torn body write vs torn commit write, and what 'conservatively advance two lease widths' means in practice",
+    "commit word written in a separate final write — it was not clear the record must still look valid with the commit present in the same buffer",
+    "generation field: nothing said it is the ordering key between the two pages"
+  ],
+  "best_moment": "The run where the whole city sector came back green: every tag rotating, the clone rejected and tag 1 recovered at epoch 16.",
+  "worst_moment": "The first run crashed with 'Invalid cross-device link' before it even compiled my code, and I had already used up a run.",
+  "suggestions": [
+    "Make run-twin work on the lab machines without the TMPDIR workaround, or say in the notes that firmware/ is the only editable thing and TMPDIR may need setting.",
+    "Always run the native tests and print their failure lines; do not print only the test names.",
+    "Say explicitly that the generation field orders records across the two pages.",
+    "Say explicitly that the persisted key must be the key for the resume epoch, not for the current epoch.",
+    "The hint ladder started at SipHash and never caught up with where I actually was.",
+    "Show the failing assertion's values, not just its name, when a journal check fails."
+  ],
+  "quote": "It is a lot of crypto concepts in two hours, but hitting the green line makes you feel like you really built something."
+}

@@ -1,0 +1,361 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "nrf52840-swarm-ghosttag-apocalypse--ioana-popescu--20261213T235939Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 71,
+      "runs": 3,
+      "tokens": {
+        "input": 750405,
+        "output": 5743,
+        "reasoning": 0
+      },
+      "wall_seconds": 424.2,
+      "launcher_exit": 0,
+      "pace_overrun": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 45,
+      "runs": 2,
+      "tokens": {
+        "input": 415873,
+        "output": 3476,
+        "reasoning": 0
+      },
+      "wall_seconds": 260.8,
+      "launcher_exit": 0,
+      "pace_overrun": true
+    },
+    {
+      "n": 3,
+      "lines_changed": 184,
+      "runs": 4,
+      "tokens": {
+        "input": 2097401,
+        "output": 12510,
+        "reasoning": 0
+      },
+      "wall_seconds": 308.9,
+      "launcher_exit": 0,
+      "pace_overrun": true
+    },
+    {
+      "n": 4,
+      "lines_changed": 35,
+      "runs": 4,
+      "tokens": {
+        "input": 2136230,
+        "output": 7371,
+        "reasoning": 0
+      },
+      "wall_seconds": 133.1,
+      "launcher_exit": 0,
+      "pace_overrun": true
+    },
+    {
+      "n": 5,
+      "lines_changed": 10,
+      "runs": 3,
+      "tokens": {
+        "input": 1422163,
+        "output": 2946,
+        "reasoning": 0
+      },
+      "wall_seconds": 307.9,
+      "launcher_exit": 0,
+      "pace_overrun": false
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T00:05:43Z",
+      "wall_seconds": 8.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 111,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.24,
+      "memory_peak_bytes": 15257600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:09:37Z",
+      "wall_seconds": 8.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 117,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.244,
+      "memory_peak_bytes": 15638528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:10:17Z",
+      "wall_seconds": 6.2,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 118,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.222,
+      "memory_peak_bytes": 13996032,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:13:14Z",
+      "wall_seconds": 8.3,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.22,
+      "memory_peak_bytes": 14548992,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:14:22Z",
+      "wall_seconds": 8.2,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 128,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.39,
+      "memory_peak_bytes": 14192640,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:15:01Z",
+      "wall_seconds": 7.2,
+      "n": 6,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 126,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.53,
+      "memory_peak_bytes": 13922304,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:15:48Z",
+      "wall_seconds": 8.3,
+      "n": 7,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 128,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.401,
+      "memory_peak_bytes": 14237696,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:16:37Z",
+      "wall_seconds": 8.3,
+      "n": 8,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 128,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.396,
+      "memory_peak_bytes": 14139392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:17:15Z",
+      "wall_seconds": 6.1,
+      "n": 9,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 128,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.397,
+      "memory_peak_bytes": 14544896,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:17:39Z",
+      "wall_seconds": 6.3,
+      "n": 10,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 128,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.395,
+      "memory_peak_bytes": 14340096,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:18:02Z",
+      "wall_seconds": 7.5,
+      "n": 11,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 128,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.433,
+      "memory_peak_bytes": 13545472,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:18:28Z",
+      "wall_seconds": 7.1,
+      "n": 12,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 136,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.391,
+      "memory_peak_bytes": 13791232,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:18:54Z",
+      "wall_seconds": 129.7,
+      "n": 13,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 149,
+      "checks_total": 149,
+      "node": "k8s-worker1",
+      "cmd_seconds": 123.416,
+      "memory_peak_bytes": 1719279616,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:21:16Z",
+      "wall_seconds": 132.5,
+      "n": 14,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 149,
+      "checks_total": 149,
+      "node": "k8s-worker1",
+      "cmd_seconds": 124.652,
+      "memory_peak_bytes": 1607045120,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 4,
+      "at": "2026-12-14T00:16:48Z"
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "at": "2026-12-14T00:17:29Z"
+    }
+  ],
+  "first_pass_run": 13,
+  "tokens_total": {
+    "input": 6822072,
+    "output": 32046,
+    "reasoning": 0
+  },
+  "wall_seconds": 1434.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 104,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 5,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 5,
+      "hints_quality": 2
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "verify rejected every packet including the valid one, because I compared 4 bytes for the 2-byte company id instead of 2",
+        "minutes": 12,
+        "resolved_by": "re-read the packet table in problem.md"
+      },
+      {
+        "what": "reboot recovery kept failing; my records never re-validated because the encoder did not store the commit word, so every append landed on slot 0 and no page ever filled",
+        "minutes": 20,
+        "resolved_by": "a DBG printf in reserve showed page=0 slot=0 and valid_after=0"
+      },
+      {
+        "what": "the garbage-recovery path bumped the resume epoch by two leases but kept the old key, so the key and epoch went out of step",
+        "minutes": 8,
+        "resolved_by": "ratcheting the key over the skipped epochs too"
+      }
+    ],
+    "confusing_terms": [
+      "lease / reserve a lease \u2014 I had to guess that the lease is what lets the tag emit without a flash write per epoch",
+      "torn body write vs torn commit write, and what 'conservatively advance two lease widths' means in practice",
+      "commit word written in a separate final write \u2014 it was not clear the record must still look valid with the commit present in the same buffer",
+      "generation field: nothing said it is the ordering key between the two pages"
+    ],
+    "best_moment": "The run where the whole city sector came back green: every tag rotating, the clone rejected and tag 1 recovered at epoch 16.",
+    "worst_moment": "The first run crashed with 'Invalid cross-device link' before it even compiled my code, and I had already used up a run.",
+    "suggestions": [
+      "Make run-twin work on the lab machines without the TMPDIR workaround, or say in the notes that firmware/ is the only editable thing and TMPDIR may need setting.",
+      "Always run the native tests and print their failure lines; do not print only the test names.",
+      "Say explicitly that the generation field orders records across the two pages.",
+      "Say explicitly that the persisted key must be the key for the resume epoch, not for the current epoch.",
+      "The hint ladder started at SipHash and never caught up with where I actually was.",
+      "Show the failing assertion's values, not just its name, when a journal check fails."
+    ],
+    "quote": "It is a lot of crypto concepts in two hours, but hitting the green line makes you feel like you really built something."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

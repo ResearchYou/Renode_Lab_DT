@@ -1,0 +1,56 @@
+# Factory ledger
+
+Every measurement, worker task and persona session, newest last. Raw run directories stay
+on cloud_s1 in `/srv/lab/runs/<id>/` (log.txt, metrics.json).
+
+## Infrastructure baselines (2026-12-14)
+
+| What | Value | Run id |
+|---|---|---|
+| Base image `renode-lab/base:zephyr4.4.1-renode1.16.1` | 2.79 GB compressed, 6 layers; cold build 670 s on s1 BuildKit; labkit-only rebuild 4 s | build logs in `/srv/lab/runs/_builds/` |
+| Base image first pull on a worker (HDD registry on s1) | 47.1 s for 2.79 GB (about 59 MB/s); warm pull 0.03 s | base-smoke |
+| Zephyr hello_world build, 4 CPU limit | stm32f4_disco 25.3 s, nrf52840dk 27.6 s (CPU-throttled 184 s of 174 s used: the 4-core limit binds) | base-smoke3 |
+| Renode boot + 2 virtual s, one machine | 5.2 s wall (mostly Renode start-up) | base-smoke3 |
+| GhostTag reference, 6 tags + 3 gateways + 2 attackers, 8 virtual s | 147 s wall, 141.8 s command, 446 CPU-s, throttled 272 s, peak 1.94 GB | e2e-ghosttag-ref |
+| Pure-Python test job (pytest image) | 7.5 s wall, 1.3 s command, 33 MB | labkit-review |
+
+Observations:
+- Every heavy run is CPU-bound at the 4-core limit. GhostTag would gain from 6-8 cores, but
+  the platform gives participants 4, so scenario timings must be judged at 4.
+- Job start overhead is about 5 s (scheduling, init container, firmware unpack).
+
+## Worker tasks (DeepSeek V4.1 Flash via opencode, owner token)
+
+| Task | Result | Wall | Steps | Tokens in / out | Review |
+|---|---|---|---|---|---|
+| 01-labkit | accepted (25 tests after review fix) | 3.0 min | 53 | 2.18 M / 25.3 k | clipped build error lines; otherwise clean |
+| 02-persona-harness | stopped at the 60 min limit, finished in review | 60 min | ~430 | 92.6 M / 140 k | Worker looped on one test for most of the hour. Review fixed real bugs: the driver wrote stale state back after each block (lost every run record), token parsing read the wrong event field, feedback was never revalidated after the retry, the API key was expanded into temp files (no token was written: tests ran without it; 1396 dirs deleted), block minute used total minutes; tests hard-coded PATH. 33 tests pass on the cluster. |
+| 03-spike-uart-bus | stopped at the time limit, finished in review (a68a2eb) | 120 min | ~600 | n/a | Worker built node firmware, gen_resc, analyze and 13 tests, then chased a probe crash. Review computed the answers from its logs and added determinism.sh. See [FINDINGS](../spikes/uart-bus/FINDINGS.md) on dev/spike-uart-bus. |
+| 04-aqualine-plant | stopped at the time limit, rewritten in review (aqualine 52d35b4) | 120 min | 614 tool calls | n/a | Worker spent its last hour on a segfault in its own test (125-register read past a 16-entry table) and wrote 1300 lines of debug scaffolding. Review found library bugs: GAP_SPLIT and OVERFLOW never reported, a clean frame polled late came back as GAP_SPLIT, unsupported FC answered as 0x80, FC 0x10 read past short frames, stdio in the library, motor heating while the pump was stopped, a wrong chlorine volume floor, and coil writes that never reached the model. The C trace and the Python mirror used different scripts and columns, so the equivalence test could never pass. Now 29 C tests, 5 pytest (bit-identical C/Python traces), ARM build clean. |
+| 10-spike-can-bus | stopped at the time limit; blocker solved in review; relaunched as 10b | 120 min | 295 tool calls | n/a | Worker spent the run patching Zephyr's bxCAN driver through modules and CMake. Review root cause: Renode STMCAN sets INAK only for INRQ=1 with SLEEP=0, but Zephyr and ST's HAL write INRQ while SLEEP is still set (MCR 0x10002 -> 0x10003). One monitor write per controller (MCR=0x10000 before boot) fixes it, with no driver change; Zephyr's counter sample then works across two machines. |
+
+Lessons for planning workers:
+- Open-ended spikes (Renode + Zephyr driver behaviour) make DeepSeek iterate for an hour
+  (45+ cluster runs). Give spikes the hard scaffolding (overlay, .resc, one working
+  experiment) and ask the worker only to extend and measure.
+- Tell workers explicitly when to stop and report instead of patching upstream code.
+- Fake test doubles written by the worker can hide driver bugs (the fake launcher rewrote
+  state.json); review test doubles as carefully as the code.
+- Workers 03, 04 and 10 all hit the 2-hour limit while debugging something peripheral to
+  the task (a probe, their own test, an upstream driver). Every plan now names the stop
+  condition ("if X, stop and report") and the reviewer budgets one hour to finish a killed
+  task.
+- A five-minute controlled probe by the reviewer (stock sample, register trace, model source)
+  beat the worker's two hours on the CAN blocker. Run that probe before writing a spike plan.
+
+## Spike results
+
+| Spike | Answer | Evidence |
+|---|---|---|
+| UART hub, 6x STM32F4 (Renode 1.16.1) | Baud rate not emulated (bytes back to back). Gaps the sender makes are preserved (500 -> 514 us). Latency 4 us median at quantum 100 us, 426 us at 1 ms. Collisions interleave bytes. Byte-identical reruns only with `SetGlobalSerialExecution true`. 6 machines x 20 virtual s: 24.7 s wall, 1.0 GB. | spike-e2e3, spike-uart-det1 |
+| CAN hub, STM32F4 bxCAN | Stock Zephyr driver fails init on STMCAN (INAK handshake); the platform-side MCR write fixes it. Suspected leak: a standard-id frame reached an extended-id filter. Measurements in progress (10b). | canprobe1-3 |
+
+## Persona sessions
+
+See [personas/ghosttag/README.md](personas/ghosttag/README.md). Round 2 is void (harness
+bugs); the harness was fixed in 1255bf9 and verified with live probes before round 3.
