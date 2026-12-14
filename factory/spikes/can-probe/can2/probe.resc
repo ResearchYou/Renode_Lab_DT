@@ -1,0 +1,30 @@
+include @/work/p/model/LabSTMCAN.cs
+mach create "n0"
+machine LoadPlatformDescription @/tmp/lab/board.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus WriteDoubleWord 0x40006400 0x10000
+sysbus WriteDoubleWord 0x40006800 0x10000
+sysbus WriteDoubleWord 0x080FC000 0x0
+sysbus.usart2 CreateFileBackend @/tmp/out/n0.log true
+
+mach create "n1"
+machine LoadPlatformDescription @/tmp/lab/board.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus WriteDoubleWord 0x40006400 0x10000
+sysbus WriteDoubleWord 0x40006800 0x10000
+sysbus WriteDoubleWord 0x080FC000 0x1
+sysbus.usart2 CreateFileBackend @/tmp/out/n1.log true
+emulation SetGlobalSerialExecution true
+emulation CreateCANHub "busA"
+emulation CreateCANHub "busB"
+mach set "n0"
+connector Connect sysbus.can1 busA
+connector Connect sysbus.can2 busB
+mach set "n1"
+connector Connect sysbus.can1 busA
+connector Connect sysbus.can2 busB
+
+emulation RunFor "00:00:01.200000"
+quit
