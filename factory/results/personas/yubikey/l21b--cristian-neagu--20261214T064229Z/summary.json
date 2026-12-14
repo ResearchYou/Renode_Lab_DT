@@ -1,0 +1,112 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l21b--cristian-neagu--20261214T064229Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:l21b",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 136534,
+        "output": 2196,
+        "reasoning": 0
+      },
+      "wall_seconds": 151.7,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T06:43:12Z",
+      "wall_seconds": 37.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.457,
+      "memory_peak_bytes": 793047040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 136534,
+    "output": 2196,
+    "reasoning": 0
+  },
+  "wall_seconds": 151.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 9,
+    "stuck_points": [
+      {
+        "what": "No real compile-check loop: I had to burn a whole 2-4 minute twin run just to see a build error, so I front-loaded all my typing instead of iterating like I normally would.",
+        "minutes": 8,
+        "resolved_by": "read the report and fixed only the first red check"
+      },
+      {
+        "what": "Had to keep flipping between the problem table and the code to work out which error wins over which, since the precedence order is only stated once in prose.",
+        "minutes": 6,
+        "resolved_by": "rereading the precedence line in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "guard byte",
+      "stale rule",
+      "ring versus window",
+      "reserved bytes",
+      "capability MAC"
+    ],
+    "best_moment": "Typing the ring and seeing every single check go green on the very first run - that almost never happens at 2 a.m.",
+    "worst_moment": "Waiting through the build and the whole emulator boot with no way to just compile first, wondering if a typo was going to cost me a run.",
+    "suggestions": [
+      "Add a fast compile-only button or a native check so the build loop does not cost a full twin run.",
+      "Print the precedence order right next to the touch/replay branch in the starter comments, not only in prose.",
+      "Make the report header show pass/fail counts up top so I can see whether I am close without scrolling.",
+      "Give a hint-level nudge during the first run instead of only after the fact."
+    ],
+    "quote": "It's basically a leaderboard machine: read once, write the ring, one run, all green - give me more of these."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

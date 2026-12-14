@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4,
+    "report_usefulness": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The word 'ring' is used but never defined; I had to infer from the worked example that it is a FIFO of the last 8 pairs and not a circular search of all 8 slots.", "minutes": 8, "resolved_by": "problem.md worked example"},
+    {"what": "The stale rule says 'the lowest nonce in the ring' but the ring can hold two pairs with the same nonce (row 13/14); I was not sure whether the minimum counts stored pairs only (it does).", "minutes": 4, "resolved_by": "re-reading the worked example"},
+    {"what": "The precedence paragraph lists the order, but the starter's handle_auth comment leaves it open and the starter checks replay before touch, so I had to trust the paragraph over the code.", "minutes": 5, "resolved_by": "re-reading problem.md 'Precedence'"}
+  ],
+  "confusing_terms": [
+    "ring (never defined, only shown in an example)",
+    "stale / staleness (the boundary is only clear from the example, not the rule text)",
+    "ERR_REPLAY vs ERR_TOUCH precedence was described in prose only",
+    "twin / digital twin for Renode",
+    "guard byte (I understood it only after the 'Guard byte' section)",
+    "TOKEN_REPLAY_WINDOW with a lowercase u suffix"
+  ],
+  "best_moment": "Seeing REPLAY_NO_TOUCH answer ERR_TOUCH and REPLAY_STALE answer ERR_REPLAY, exactly as the precedence and stale paragraphs say, on the first run.",
+  "worst_moment": "Staring at 'the lowest nonce in the ring' and not being sure whether a minimum over a ring that can hold the same nonce twice is well defined.",
+  "suggestions": [
+    "Define 'ring' the first time it is used, with the FIFO meaning spelled out.",
+    "State in the stale rule that the minimum is taken over the stored pairs only.",
+    "Give one sentence on the wrap-around of the nonce counter or say it is not needed.",
+    "In the starter comment of handle_auth, write the precedence order instead of pointing to the problem.md.",
+    "Show the expected-value arithmetic of the ring after every row in the table, not only in the two example blocks."
+  ],
+  "quote": "It is a real protocol problem with real numbers, but the statement should define its own words before it uses them."
+}
