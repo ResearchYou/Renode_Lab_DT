@@ -21,7 +21,8 @@ args = sys.argv[1:]
 out = Path(args[args.index("--out") + 1])
 out.mkdir(parents=True, exist_ok=True)
 (out / "args.json").write_text(json.dumps(args))
-(out / "log.txt").write_text("@@LAB_START@@\\nbuild ok\\n[PASS] frame crc\\n"
+long_lines = "".join(f"line {i}\\n" for i in range(1, int(os.environ.get("FAKE_LONG_LOG", "0")) + 1))
+(out / "log.txt").write_text("@@LAB_START@@\\nbuild ok\\n" + long_lines + "[PASS] frame crc\\n"
                              "[FAIL] replay refused: got accept\\n@@LAB_METRICS@@ {}\\n")
 if os.environ.get("FAKE_INFRA") == "1":
     sys.exit(1)

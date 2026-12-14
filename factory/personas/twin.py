@@ -34,7 +34,12 @@ from typing import Any
 
 import pace
 
-LOG_TAIL_LINES = 150
+# A log up to LOG_FULL_LINES is shown whole; a longer one shows its head and tail, and the
+# full text is saved under the workspace's logs/ for the persona's file tools (the IDE
+# terminal keeps the whole scrollback, so hiding it would be stricter than the real lab).
+LOG_FULL_LINES = 300
+LOG_HEAD_LINES = 60
+LOG_TAIL_LINES = 200
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024
 INFRA_STATUSES = ("completed", "completed-uncollected")
 # Two digits by convention; a refunded run can push the count past 99.
@@ -95,10 +100,31 @@ def count_markers(lines: list[str]) -> tuple[int, int]:
     return passed, failed
 
 
-def participant_view(log: str, results: dict[str, Any] | None) -> str:
-    """Exactly what the persona sees: the log without lab markers, then the report, then a pointer."""
-    lines = [line for line in log.splitlines() if not line.startswith("@@LAB_")]
-    parts = ["\n".join(lines[-LOG_TAIL_LINES:])]
+def strip_markers(log: str) -> list[str]:
+    return [line for line in log.splitlines() if not line.startswith("@@LAB_")]
+
+
+def visible_lines(lines: list[str], saved_as: str) -> str:
+    """The whole log when short; otherwise head, a pointer to the saved copy, and tail."""
+    if len(lines) <= LOG_FULL_LINES:
+        return "\n".join(lines)
+    hidden = len(lines) - LOG_HEAD_LINES - LOG_TAIL_LINES
+    marker = f"[... {hidden} lines not shown here; the whole log is in {saved_as} ...]"
+    return "\n".join(lines[:LOG_HEAD_LINES] + [marker] + lines[-LOG_TAIL_LINES:])
+
+
+def save_log(workspace: Path, name: str, lines: list[str]) -> str:
+    """Write the marker-free log to workspace/logs/name; return the workspace-relative path."""
+    logs = workspace / "logs"
+    logs.mkdir(exist_ok=True)
+    (logs / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return f"logs/{name}"
+
+
+def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "") -> str:
+    """Exactly what the persona sees: the log without lab markers, then the report, then pointers."""
+    lines = strip_markers(log)
+    parts = [visible_lines(lines, saved_as)]
     if results is not None:
         parts.append("=== Report ===")
         if results.get("summary"):
@@ -112,6 +138,8 @@ def participant_view(log: str, results: dict[str, Any] | None) -> str:
                 parts.append(f"[FAIL] {title}: {detail}".rstrip(": "))
             if check.get("hint"):
                 parts.append(f"    hint: {check['hint']}")
+    if saved_as:
+        parts.append(f"Full log: {saved_as}")
     parts.append("Full report: output/report.html")
     return "\n".join(parts) + "\n"
 
@@ -230,7 +258,8 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         else:
             passed, failed = count_markers(log.splitlines())
             total = passed + failed
-        view = participant_view(log, results)
+        saved_as = save_log(workspace, f"run-{run_dir.name[1:]}.log", strip_markers(log))
+        view = participant_view(log, results, saved_as)
         (run_dir / "participant.txt").write_text(view, encoding="utf-8")
         collect_output(run_dir, workspace / "output")
         print(view)
@@ -308,9 +337,6 @@ def take_hint(private: Path, state: dict[str, Any], wanted: int | None = None) -
     print(f"Hint {n}: {text}")
     return 0
 
-def strip_lab_markers(log: str) -> str:
-    lines = [line for line in log.splitlines() if not line.startswith("@@LAB_")]
-    return "\n".join(lines[-LOG_TAIL_LINES:]) + "\n"
 
 
 def check_command(private: Path, state: dict[str, Any]) -> int:
@@ -358,7 +384,10 @@ def check_command(private: Path, state: dict[str, Any]) -> int:
     if infra:
         print("The check could not start (platform problem, not your code). It was not counted.")
         return 2
-    sys.stdout.write(strip_lab_markers(log))
+    lines = strip_markers(log)
+    saved_as = save_log(workspace, f"check-{n:02d}.log", lines)
+    sys.stdout.write(visible_lines(lines, saved_as) + "\n")
+    print(f"Full log: {saved_as}")
     print(f"check finished with exit code {exit_code}.")
     return 0 if exit_code == 0 else 1
 

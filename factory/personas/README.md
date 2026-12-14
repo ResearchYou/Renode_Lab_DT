@@ -40,7 +40,9 @@ its workspace, and opencode widens the project to an enclosing repository.
   launcher reads the owner token itself.
 - [twin.py](twin.py) is behind `run-twin`, `hint` and `check` (wrappers in `private/bin`, on PATH).
   A run is a cluster job (`factory/bin/lab run`) with the scenario image; the agent sees the
-  log without lab markers, the check list and `output/report.html`. Platform failures are
+  log without lab markers (whole up to 300 lines, else the first 60 and last 200; every log is
+  saved whole in the workspace as `logs/run-NN.log` or `logs/check-NN.log`), the check list
+  and `output/report.html`. Platform failures are
   refunded. `run-twin --last` says when the firmware changed since that run. `hint N` takes a
   hint by topic (titles from `## Hint N: title` headings, listed in the brief); repeating a
   taken hint is free. `check` runs `--check-cmd` in the scenario image (1 CPU, ~5 s), costs no
