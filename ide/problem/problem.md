@@ -59,6 +59,33 @@ input:
 Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`. Replace the
 old key only after both outputs are computed.
 
+#### SipHash checkpoints
+
+If a vector fails, compare your four state words after each step with these (key
+00..0f; the message is bytes 00, 01, 02, ...):
+
+```text
+length 0 -> 726fdb47dd0e0e31
+after key setup           v0=7469686173716475 v1=6b617f6d656e6665 v2=6b7f62616d677361 v3=7b6b696e727e6c7b
+last block, round 1       v0=6864848c93698c85 v1=41d43f143c94a7dc v2=f3f94792d7121732 v3=5e52f75805987c12
+last block done (b=0)     v0=75126fd44af190b6 v1=084235164f06142b v2=37b04f9f8026831d v3=1b4678cde8253231
+after 4 final rounds      v0=e738d0dfdc9b2453 v1=214ac5771e0c4cd2 v2=e2ea71f68a57ef6d v3=56f7bf1995ce89dd
+
+length 8 -> 93f5f5799a932462
+block 0, round 1          v0=64668a929363847f v1=4ed232083d9aa8dc v2=f2f74892d8141a2e v3=9290f9810552f4a8
+block 0 done              v0=4a017198de0a59e0 v1=0d52f6f62a4f59a4 v2=634cb3577b01fd3d v3=a5224d6f55c7d9c8
+last block, round 1       v0=655a08856055e2b6 v1=42746857d06b1a26 v2=b437093319f9ae8d v3=c57b28aa24be42bc
+last block done (b=08<<56) v0=89d9124023d9a50f v1=b1d61ba5fb187052 v2=923c25dba476bcad v3=2db69326a593860d
+after 4 final rounds      v0=ad8e90f6fc5c5268 v1=45c7e1ccc8aa8902 v2=51fecd245ae89226 v3=2a424967f48d6d2e
+```
+
+- "round 1" is the state after the first SipRound of a block (after `v3 ^= m` and
+  one SipRound);
+- "block done" is after the second SipRound and `v0 ^= m`;
+- the last block is `b = (length << 56) | the remaining bytes`;
+- "after 4 final rounds" is after `v2 ^= 0xff` and four SipRounds; the result is
+  `v0 ^ v1 ^ v2 ^ v3`.
+
 For a packet at epoch `e`:
 
 - derive the epoch key by ratcheting from epoch 0 through `e`;
@@ -205,8 +232,10 @@ compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
 may change. A changed contract file stops the run before anything is built and
 prints the diff.
 
-`firmware/tests/test_protocol.c` is a small sample with 21 checks; the graded
-native suite runs 139 checks and prints every name.
+`firmware/tests/test_protocol.c` is a small sample with 79 checks; the graded
+native suite runs 139 checks and prints every name. Its SipHash, ratchet and
+endurance checks are the graded ones, and a failing one prints the expected and
+the got value.
 
 `crc32()` is already in the starter and is not graded by a check. A failing
 journal check prints the first fixture error of that test and dumps the fake
@@ -223,7 +252,8 @@ but the run itself still fails.
 The native suite checks all 64 SipHash vectors, an exact ratchet vector, an
 exact 28-byte packet, every one-byte tamper, torn body writes, torn commits,
 CRC corruption, reboot recovery, and 2000-epoch endurance. A failing
-known-answer check prints the expected and the got value on the next line.
+known-answer check prints the expected and the got value on the next line, in
+both the sample and the graded suite.
 
 The runtime energy formula is fixed:
 

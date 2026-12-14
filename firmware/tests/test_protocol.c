@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -7,6 +8,42 @@
 #include "ghost_protocol.h"
 
 static int failures;
+
+/* Known answers for key 00..0f over the message 00, 01, 02, ... */
+static const uint64_t siphash24_vectors[64] = {
+    UINT64_C(0x726fdb47dd0e0e31), UINT64_C(0x74f839c593dc67fd),
+    UINT64_C(0x0d6c8009d9a94f5a), UINT64_C(0x85676696d7fb7e2d),
+    UINT64_C(0xcf2794e0277187b7), UINT64_C(0x18765564cd99a68d),
+    UINT64_C(0xcbc9466e58fee3ce), UINT64_C(0xab0200f58b01d137),
+    UINT64_C(0x93f5f5799a932462), UINT64_C(0x9e0082df0ba9e4b0),
+    UINT64_C(0x7a5dbbc594ddb9f3), UINT64_C(0xf4b32f46226bada7),
+    UINT64_C(0x751e8fbc860ee5fb), UINT64_C(0x14ea5627c0843d90),
+    UINT64_C(0xf723ca908e7af2ee), UINT64_C(0xa129ca6149be45e5),
+    UINT64_C(0x3f2acc7f57c29bdb), UINT64_C(0x699ae9f52cbe4794),
+    UINT64_C(0x4bc1b3f0968dd39c), UINT64_C(0xbb6dc91da77961bd),
+    UINT64_C(0xbed65cf21aa2ee98), UINT64_C(0xd0f2cbb02e3b67c7),
+    UINT64_C(0x93536795e3a33e88), UINT64_C(0xa80c038ccd5ccec8),
+    UINT64_C(0xb8ad50c6f649af94), UINT64_C(0xbce192de8a85b8ea),
+    UINT64_C(0x17d835b85bbb15f3), UINT64_C(0x2f2e6163076bcfad),
+    UINT64_C(0xde4daaaca71dc9a5), UINT64_C(0xa6a2506687956571),
+    UINT64_C(0xad87a3535c49ef28), UINT64_C(0x32d892fad841c342),
+    UINT64_C(0x7127512f72f27cce), UINT64_C(0xa7f32346f95978e3),
+    UINT64_C(0x12e0b01abb051238), UINT64_C(0x15e034d40fa197ae),
+    UINT64_C(0x314dffbe0815a3b4), UINT64_C(0x027990f029623981),
+    UINT64_C(0xcadcd4e59ef40c4d), UINT64_C(0x9abfd8766a33735c),
+    UINT64_C(0x0e3ea96b5304a7d0), UINT64_C(0xad0c42d6fc585992),
+    UINT64_C(0x187306c89bc215a9), UINT64_C(0xd4a60abcf3792b95),
+    UINT64_C(0xf935451de4f21df2), UINT64_C(0xa9538f0419755787),
+    UINT64_C(0xdb9acddff56ca510), UINT64_C(0xd06c98cd5c0975eb),
+    UINT64_C(0xe612a3cb9ecba951), UINT64_C(0xc766e62cfcadaf96),
+    UINT64_C(0xee64435a9752fe72), UINT64_C(0xa192d576b245165a),
+    UINT64_C(0x0a8787bf8ecb74b2), UINT64_C(0x81b3e73d20b49b6f),
+    UINT64_C(0x7fa8220ba3b2ecea), UINT64_C(0x245731c13ca42499),
+    UINT64_C(0xb78dbfaf3a8d83bd), UINT64_C(0xea1ad565322a1a0b),
+    UINT64_C(0x60e61c23a3795013), UINT64_C(0x6606d7e446282b93),
+    UINT64_C(0x6ca4ecb15c5f91e1), UINT64_C(0x9f626da15c9625f3),
+    UINT64_C(0xe51b38608ef25f57), UINT64_C(0x958a324ceb064572),
+};
 
 /* Pass/fail counts per area, printed as "Suite summary by area:" at the end. */
 #define MAX_AREAS 8
@@ -226,6 +263,54 @@ static void check(bool condition, const char *label)
     }
 }
 
+/* Value-carrying variant: failing known-answer checks also print the values so
+ * a participant can see what their code produced. */
+static void check_u64(uint64_t expected, uint64_t actual, const char *label)
+{
+    record(expected == actual, label);
+    if (expected != actual) {
+        printf("       expected %016" PRIx64 "  got %016" PRIx64 "\n",
+               expected, actual);
+        print_fixture_details();
+    }
+}
+
+static void check_bytes(const uint8_t *expected, const uint8_t *actual,
+                        size_t length, const char *label)
+{
+    const bool same = memcmp(expected, actual, length) == 0;
+    record(same, label);
+    if (!same) {
+        printf("       expected ");
+        for (size_t index = 0; index < length; ++index) {
+            printf("%02x", expected[index]);
+        }
+        printf("  got ");
+        for (size_t index = 0; index < length; ++index) {
+            printf("%02x", actual[index]);
+        }
+        printf("\n");
+        print_fixture_details();
+    }
+}
+
+/* Like the value checks, but the check also fails when the calls before it
+ * failed. */
+static void check_u32_ok(int status, uint32_t expected, uint32_t actual,
+                         const char *label)
+{
+    record(status == 0 && expected == actual, label);
+    if (status != 0) {
+        printf("       a call before this check failed (status %d)\n", status);
+    } else if (expected != actual) {
+        printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
+               actual);
+    }
+    if (status != 0 || expected != actual) {
+        print_fixture_details();
+    }
+}
+
 static void begin_area(const char *area)
 {
     if (area_count < MAX_AREAS) {
@@ -395,12 +480,6 @@ static int boot(struct ghost_state *state, uint64_t seed, uint32_t sector,
 
 int main(void)
 {
-    static const uint64_t vectors[] = {
-        UINT64_C(0x726fdb47dd0e0e31), UINT64_C(0x74f839c593dc67fd),
-        UINT64_C(0x0d6c8009d9a94f5a), UINT64_C(0x85676696d7fb7e2d),
-        UINT64_C(0xcf2794e0277187b7), UINT64_C(0x18765564cd99a68d),
-        UINT64_C(0xcbc9466e58fee3ce), UINT64_C(0xab0200f58b01d137),
-    };
     uint8_t key[16];
     uint8_t message[64];
 
@@ -412,10 +491,11 @@ int main(void)
     for (size_t index = 0; index < sizeof(message); ++index) {
         message[index] = (uint8_t)index;
     }
-    for (size_t length = 0; length < 8u; ++length) {
+    for (size_t length = 0; length < 64u; ++length) {
         char label[64];
         snprintf(label, sizeof(label), "SipHash-2-4 vector length=%zu", length);
-        check(ghost_siphash24(key, message, length) == vectors[length], label);
+        check_u64(siphash24_vectors[length],
+                  ghost_siphash24(key, message, length), label);
     }
 
     static const uint8_t epoch16_key[16] = {
@@ -424,8 +504,7 @@ int main(void)
     };
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     ghost_ratchet_key(seed, 16u, key);
-    check(memcmp(key, epoch16_key, sizeof(key)) == 0,
-          "ratchet reaches the epoch-16 known answer");
+    check_bytes(epoch16_key, key, 16, "ratchet reaches the epoch-16 known answer");
 
     uint8_t first[GHOST_PAYLOAD_SIZE];
     uint8_t rotated[GHOST_PAYLOAD_SIZE];
@@ -483,14 +562,18 @@ int main(void)
     storage = storage_for(&endurance);
     status = boot(&state, seed, 7u, &storage, "fresh journal");
     uint32_t last = UINT32_MAX;
-    for (uint32_t index = 0; status == 0 && index < 256u; ++index) {
+    for (uint32_t index = 0; status == 0 && index < 2000u; ++index) {
         last = next_epoch(&state, seed);
         status = last == UINT32_MAX ? -1 : 0;
     }
-    check(status == 0 && endurance.writes <= 32u,
-          "256 epochs use at most 32 flash writes");
-    check(status == 0 && endurance.erases == 0u,
-          "256 epochs do not erase a journal page");
+
+    check(status == 0 && last == 1999u,
+          "2000 sequential payloads preserve exact ratchet ordering");
+    check(status == 0 && endurance.writes <= 252u,
+          "2000 epochs need at most 252 flash writes");
+    check_u32_ok(status, 1u, endurance.erases,
+                 "two-page journal needs one erase across 2000 epochs");
+    check(status == 0, "every 2000-epoch step returned GHOST_OK");
 
     print_area_summary();
     printf("PROTOCOL_TESTS failures=%d\n", failures);
