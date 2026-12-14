@@ -1,0 +1,38 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": false,
+  "minutes_spent": 140,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 3, 4, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Typing budget: I wrote all six functions in one block and the tool told me the 311 changed lines had already used the 140 minutes, so there was no run left at all.", "minutes": 15, "resolved_by": "nothing, the block just ended"},
+    {"what": "SipHash is the one part with no register map or timing diagram behind it; I had to trust my reading of the algorithm and the test vectors with no compiler feedback.", "minutes": 20, "resolved_by": "not resolved, never compiled"},
+    {"what": "Journal page rotation: getting slot, page and generation consistent so a page is only erased after its successor record is durable, and slot 102 lines up with the lease.", "minutes": 25, "resolved_by": "not resolved, written from the table only"}
+  ],
+  "confusing_terms": [
+    "generation (it is just the record counter, not an epoch)",
+    "endurance: the wording does not say whether the 32 writes include the boot reservation",
+    "lanes 0 and 1 for the ratchet - fine once read twice, but not obvious at a glance",
+    "the CRC range says 0..31 in the table while the record ends at 39"
+  ],
+  "best_moment": "The lease arithmetic falling out cleanly: 4096/40 = 102 slots, 20 slots per page pair lease cycle, 2000 epochs landing inside 252 writes and exactly one erase.",
+  "worst_moment": "Being told after a whole block of careful writing that I had used the entire session's minutes and had never once seen the compiler.",
+  "suggestions": [
+    "Show the remaining typing budget per block up front, before I start writing",
+    "Run the native vector tests even when the typing budget is exhausted, it costs nothing like a real run",
+    "Give a register-map style table for the journal layout showing slot to page mapping, like the packet table",
+    "Say in the text whether the energy counter from the previous boot carries over or is reset on reserve",
+    "Print in the report which individual vector or record failed, not only the check name"
+  ],
+  "quote": "If you like register maps and two-phase commits you will get a lot out of this, but bring your own compiler feedback because the pacing will eat your time."
+}

@@ -1,0 +1,86 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": false,
+  "minutes_spent": 120,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "Three compile slips (forward declaration without body, unused static helper, function used before its definition) each cost a whole 2-4 minute run because the suite is built with -Werror and nothing gets compiled past the host tests",
+      "minutes": 40,
+      "resolved_by": "reordering the CRC helpers myself after run 4"
+    },
+    {
+      "what": "Block 2 opened with 3 minutes left, then every run was refused because the block bills a flat 20 minutes for 0 changed lines; block 2 produced zero runs",
+      "minutes": 20,
+      "resolved_by": "nothing; ran out of clock with 10 runs unused"
+    },
+    {
+      "what": "The energy limit arithmetic: 2000/16 leases + boot record = 126 records x 2 writes = exactly the stated 252, and generation already doubles as the write count, so my own counter disagreed with the suite",
+      "minutes": 15,
+      "resolved_by": "still unresolved, wrote it into the review"
+    },
+    {
+      "what": "run-twin --last replayed the previous build's errors after a fix, so it looked as if the fix had done nothing",
+      "minutes": 10,
+      "resolved_by": "re-reading my own source to confirm the fix was applied"
+    }
+  ],
+  "confusing_terms": [
+    "reserve a lease / lease_end: the struct field is given but the statement's 'two lease widths' after a torn record never says whether the skip is on top of the normal lease or replaces it",
+    "conservatively advance two lease widths is contradicted by my natural reading of clean recovery, which also skips a lease",
+    "the schedule table promises 8 hours while the session clock gives 2",
+    "back to epoch 0 in the replay paragraph against epoch 0 used by main.c, which is ambiguous about tag 1's resumed epoch",
+    "errase granularity: the erase-once rule is enforced by the harness, not by the byte-addressed flash model in nrf52840.repl"
+  ],
+  "best_moment": "Reading the first starter run: 94 honest failures with an HTML report that turns the city dark, and every red line traced to a sentence in the statement.",
+  "worst_moment": "Being told there was no time for a run with 10 runs, all six TODOs written and not one green result to show.",
+  "suggestions": [
+    "Bill a short block pro rata and always allow one guaranteed run in it.",
+    "Turn -Werror off for participants, or add a build-only check that does not consume a run.",
+    "Give the 252-write and 80-unit limits 10-15 percent headroom and state that generation is the write count.",
+    "Make --last rebuild, or label it as showing the last completed run and not the current source.",
+    "Split TODO 1 (SipHash) and TODO 5 (journal) into a beginner and an advanced track.",
+    "Publish a prerequisites quiz on little-endian packing, CRC and flash write-without-erase three weeks ahead.",
+    "Make the lease width a parameter and have one hidden vector with a different width, so hard-coded 16 fails."
+  ],
+  "quote": "Brilliant problem, hostile clock: you spend the best part of the session fighting compiler warnings and the run counter instead of the flash journal you came for.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 150,
+    "required_changes": [
+      "Fix the clock: pro-rata billing for partial blocks plus one guaranteed run per block.",
+      "Remove -Werror for participants, since typos were worth two-thirds of one block.",
+      "Raise the 252-write and 80-unit limits by 10-15 percent and document that generation equals write count.",
+      "Make run-twin --last rebuild or label it as stale.",
+      "Add a 3-minute oral viva on ratchet and commit ordering per pair of students.",
+      "Run it as a 4th-year elective, not for 90 second-year students in 2-hour slots."
+    ],
+    "learning_goals_covered": [
+      "implement a specified keyed hash correctly, including message padding",
+      "implement a 16-byte two-lane ratchet with domain separation",
+      "pack and authenticate a little-endian wire format",
+      "constant-time comparison of EID and MAC",
+      "design a power-fail-safe dual-page journal with commit-after-body and CRC",
+      "recover conservatively from torn and corrupted records without epoch reuse",
+      "account for flash wear and energy within a fixed budget",
+      "read an emulator report and diagnose fleet-level failures"
+    ],
+    "cheating_risks": [
+      "the full acceptance suite is in the starter, so a memorised SipHash is indistinguishable from a reasoned one",
+      "printing the expected vector values instead of computing is not caught by the suite",
+      "hard-coding the lease width of 16 passes every published vector",
+      "the energy report comes from the harness counters, so a wrong internal counter can be papered over until the endurance check"
+    ]
+  }
+}

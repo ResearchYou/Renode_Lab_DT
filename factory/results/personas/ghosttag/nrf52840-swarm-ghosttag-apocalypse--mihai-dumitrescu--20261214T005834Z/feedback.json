@@ -1,0 +1,44 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": false,
+  "minutes_spent": 180,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 2,
+    "learning": 3,
+    "report_usefulness": 2,
+    "error_messages": 1,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [2, 5, 2, 4, 2, 5, 2, 5, 2, 4],
+  "nps": 4,
+  "stuck_points": [
+    {"what": "run-twin refused every run with 'participant changed contract-controlled file: include/ghost_protocol.h' after I briefly added two prototype lines and then restored the header line for line; the header has no line-ending or whitespace difference and the compile is never even reached, so I could not see what was being compared", "minutes": 55, "resolved_by": "never resolved; the hint only repeated 'only the .c is yours', which I already knew"},
+    {"what": "the native test file in firmware/tests is a short 8-vector test while the real suite has 63 vectors, a fixture that fills pages and a dozen torn/corrupt-record cases; the labels arrive only as a log after a run", "minutes": 20, "resolved_by": "guessing from the failure labels"},
+    {"what": "the journal contract contradicts itself: 4096-byte pages and 40-byte slots do not divide, yet a test label says 'fixture fills the first journal page exactly'", "minutes": 15, "resolved_by": "own arithmetic, unverified"},
+    {"what": "the commit value 0xC01117ED has 9 hex digits and does not fit a 32-bit word, the CRC32 field", "minutes": 10, "resolved_by": "used the low 32 bits, unverified"},
+    {"what": "the run was refused with 'typing 244 lines took 139 minutes, no time left for a run', so a whole block of code got compiled zero times", "minutes": 10, "resolved_by": "nothing; it cost me the last block"}
+  ],
+  "confusing_terms": [
+    "contract-controlled file (which files exactly, and is a restored file still 'changed'?)",
+    "slot: what a slot is when a page does not divide by the record size",
+    "commit word (written apart from the body, but where the magic checksum belongs)",
+    "reserve a lease (what exactly gets stored, the current key or the successor key)",
+    "lane 0 and lane 1 of the ratchet",
+    "energy units per record: the formula uses writes, the journal uses two writes per record, and nobody says which generation counts"
+  ],
+  "best_moment": "When SipHash, the ratchet and the packet builder were finally all in place and I could argue the whole wire contract from start to finish in a single file.",
+  "worst_moment": "The sixth identical 'participant changed contract-controlled file' line while the header was byte for byte the original, and no compile error under it to work from.",
+  "suggestions": [
+    "show a diff when the contract-file gate trips, not only the file name, and say whether mtime or hash is compared",
+    "put exactly the graded native test file into the workspace instead of a shortened one, so the failing checks are readable before a run",
+    "print the build and compile errors first when the gate trips, so partial code can still be judged",
+    "give run-twin a fast native-test-only mode that costs no run and less time, so iterating on SipHash does not cost a whole block",
+    "settle the page arithmetic: either a slot count that divides 4096 or pages that are a multiple of 40 bytes",
+    "make the commit word a real 32-bit value, or say in the task that the low 32 bits of 0xC01117ED are meant",
+    "say whether editing main.c is allowed, because main.c prints an energy figure that does not match the formula unless generation counts twice"
+  ],
+  "quote": "The task itself is worth it, but the run gate eats the evening before the first compile ever happens."
+}
