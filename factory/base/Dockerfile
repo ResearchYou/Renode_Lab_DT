@@ -63,6 +63,13 @@ RUN python3 -m venv /opt/zephyr-venv \
 # are silently set to n without it. Kept as its own layer so adding it did not rebuild the SDK.
 RUN cd /opt/zephyrproject && west update --narrow hal_st
 
+# Zephyr 4.4.1's mbedtls module builds its crypto from the separate tf-psa-crypto module, so
+# CONFIG_MBEDTLS fails at configure time without it ("TF-PSA-Crypto target ... does not
+# exist"). cryptography signs test images on the host side; construct runs Renode's own
+# tools/csv2resd. Own layer, so the SDK layer above is reused.
+RUN cd /opt/zephyrproject && west update --narrow tf-psa-crypto \
+    && /opt/zephyr-venv/bin/pip install --no-cache-dir cryptography construct
+
 LABEL org.opencontainers.image.title="Renode lab base runtime" \
       org.opencontainers.image.description="Renode ${RENODE_VERSION} + Zephyr ${ZEPHYR_VERSION} (arm, riscv64) + bare-metal arm-none-eabi"
 
