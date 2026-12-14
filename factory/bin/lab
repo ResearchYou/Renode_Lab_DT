@@ -101,7 +101,10 @@ cmd_run() {
     if [ -n "$fw" ]; then
         [ -d "$fw" ] || die "firmware directory not found: $fw"
         local tgz; tgz="$(mktemp --suffix=.tgz)"
-        tar czf "$tgz" --exclude build --exclude .git --exclude __pycache__ -C "$fw" .
+        # lab-runs/ and output/ hold earlier runs' results: packing them made `--firmware .`
+        # grow with every run until it no longer fit in the run's ConfigMap.
+        tar czf "$tgz" --exclude build --exclude .git --exclude __pycache__ \
+            --exclude ./lab-runs --exclude ./output -C "$fw" .
         retry255 scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
         rm -f "$tgz"
         args+=(--firmware-tar "/srv/lab/runs/_uploads/$id.tgz")

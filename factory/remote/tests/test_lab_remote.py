@@ -112,3 +112,23 @@ def test_gc_leaves_young_jobs_and_configmaps_of_live_runs_alone() -> None:
     old_jobs, old_cms = module.gc_targets(jobs, cms, now)
     assert old_jobs == ["lab-run-old"]
     assert old_cms == ["lab-run-orphan"]
+
+
+def test_kubectl_failure_reports_stderr_instead_of_a_traceback(monkeypatch) -> None:
+    import subprocess
+    import pytest
+    module = load()
+
+    def fake_run(cmd, **kwargs):
+        return subprocess.CompletedProcess(cmd, 1, "", "metadata.annotations: Too long\n")
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    with pytest.raises(SystemExit) as raised:
+        module.kubectl("create", "-f", "-", input_text="{}")
+    assert "kubectl create -f failed: metadata.annotations: Too long" in str(raised.value)
+    assert module.kubectl("get", "pods", check=False).returncode == 1
+
+
+def test_run_objects_are_created_not_applied() -> None:
+    text = LAB_REMOTE.read_text()
+    assert 'kubectl("apply"' not in text
