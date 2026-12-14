@@ -1,0 +1,28 @@
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus.usart2 CreateFileBackend @/tmp/out/n0.log true
+mach create "n1"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus.usart2 CreateFileBackend @/tmp/out/n1.log true
+emulation SetGlobalSerialExecution true
+emulation CreateUARTHub "h1"
+mach set "n0"
+connector Connect sysbus.usart1 h1
+mach set "n1"
+connector Connect sysbus.usart1 h1
+emulation CreateUARTHub "h3"
+mach set "n0"
+connector Connect sysbus.usart3 h3
+mach set "n1"
+connector Connect sysbus.usart3 h3
+emulation CreateUARTHub "h4"
+mach set "n0"
+connector Connect sysbus.uart4 h4
+mach set "n1"
+connector Connect sysbus.uart4 h4
+emulation RunFor "00:00:01.200000"
+quit
