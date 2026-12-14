@@ -1,0 +1,306 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r5fix3--radu-constantinescu--20261214T085017Z",
+  "persona": {
+    "id": "radu-constantinescu",
+    "name": "Radu Constantinescu",
+    "mode": "instructor-review",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:r5fix3",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 128,
+      "minutes": 42.7,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 824029,
+        "output": 5653,
+        "reasoning": 0
+      },
+      "wall_seconds": 358.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 197,
+      "minutes": 65.7,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1028864,
+        "output": 6595,
+        "reasoning": 0
+      },
+      "wall_seconds": 237.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 124,
+      "minutes": 41.3,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3770056,
+        "output": 10236,
+        "reasoning": 0
+      },
+      "wall_seconds": 656.2,
+      "launcher_exit": 1
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T08:50:35Z",
+      "wall_seconds": 120.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 49,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 112.352,
+      "memory_peak_bytes": 1700597760,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:52:53Z",
+      "wall_seconds": 19.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 0,
+      "node": "k8s-worker1",
+      "cmd_seconds": null,
+      "memory_peak_bytes": null,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:53:20Z",
+      "wall_seconds": 129.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 113,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 117.473,
+      "memory_peak_bytes": 1637744640,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:55:49Z",
+      "wall_seconds": 8.3,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.276,
+      "memory_peak_bytes": 16412672,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:56:22Z",
+      "wall_seconds": 128.6,
+      "n": 5,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 119,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 99.366,
+      "memory_peak_bytes": 1621225472,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T08:59:01Z",
+      "wall_seconds": 41.6,
+      "n": 6,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.353,
+      "memory_peak_bytes": 16502784,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:00:19Z",
+      "wall_seconds": 115.5,
+      "n": 7,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 110.552,
+      "memory_peak_bytes": 1599463424,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:02:59Z",
+      "wall_seconds": 94.5,
+      "n": 8,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.25,
+      "memory_peak_bytes": 16588800,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:05:02Z",
+      "wall_seconds": 139.7,
+      "n": 9,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 144,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 129.431,
+      "memory_peak_bytes": 1687818240,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T09:08:12Z",
+      "wall_seconds": 148.6,
+      "n": 10,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 149,
+      "checks_total": 149,
+      "node": "k8s-worker2",
+      "cmd_seconds": 132.819,
+      "memory_peak_bytes": 1604063232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 10,
+  "tokens_total": {
+    "input": 5622949,
+    "output": 22484,
+    "reasoning": 0
+  },
+  "wall_seconds": 1252.4,
+  "feedback": {
+    "persona_id": "radu-constantinescu",
+    "finished": true,
+    "minutes_spent": 164,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      2,
+      3,
+      3,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "compile failures (missing 'slot' variable at file scope, sizeof on array parameter) burned a run each; the runner aborts before any test and no line number-based quick fix helps",
+        "minutes": 20,
+        "resolved_by": "reading the compiler output myself"
+      },
+      {
+        "what": "journal_next used the hole index instead of the offset one slot past the newest record, so every reboot wrote at offset 8192 outside the 8192-byte journal",
+        "minutes": 18,
+        "resolved_by": "reading my own fake-flash dump"
+      },
+      {
+        "what": "first page scan stopped at the first non-erased (torn) slot, so the newest record was never found and recovery stayed unproven",
+        "minutes": 22,
+        "resolved_by": "rewriting the scan to separate search from journal path"
+      },
+      {
+        "what": "no quick native compile step separate from the full twin run; every typo costs 2-3 minutes against 14 runs",
+        "minutes": 15,
+        "resolved_by": "none, worked around by checking code by hand before each run"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch read differently from the pseudocode than from the table",
+      "'uncertain' slot: which page counts after the newest record is easy to misread (my first pass got the neighbour condition wrong)",
+      "'the head of the log' in the brief versus which lines the screenshot actually shows"
+    ],
+    "best_moment": "The first time the gateways lit up all six tags with rotating EIDs while tag 1 came back at epoch 16 and not at epoch 2.",
+    "worst_moment": "The fifth compile abort in a row after an hour of work, with four of my fourteen runs gone and no result to show the class.",
+    "suggestions": [
+      "Offer a quick native compile/test step (it exists, but every participant works in the twin runner) so typos don't eat the run budget.",
+      "Give every wire-contract check a printed vector a student can reproduce; the first vector segment is unreadable (got 0000...), not specific.",
+      "Split the 'SipHash and wire contract' area into 'SipHash vectors' and 'Wire/verify', so partial progress is visible early on.",
+      "Before the block, let one boot run through the heartbeat unchanged so the tests and logs can be inspected without a run.",
+      "Publish the reference record in pieces (magic, generation, resume epoch) rather than the full hex, or name the label per byte in the dump.",
+      "Print generation, resume epoch and next offset in the validation log, so a rolling tag can be traced (I picked the recovery epoch from tag-sample.log by hand).",
+      "Check in the tests that the reboot record is written *before* the first packet, as the contract demands; the check suite covers it only through the energy line.",
+      "A one-line expected/got helper for the log so a student sees the difference between a typo and a logic bug."
+    ],
+    "quote": "This is a serious, solid lab: SipHash, a key ratchet and a two-page journal with torn writes are exactly the real embedded problems he teaches, but the run budget with aborts without compile is the weak spot.",
+    "review": {
+      "verdict": "adopt-with-changes",
+      "median_student_minutes": 150,
+      "required_changes": [
+        "Free native compile/test step, or at least a compile-only check, so a `-Werror` slip does not cost a run.",
+        "Split the wire-contract area; every vector a student must reproduce (fnv/eia, epoch, key, packet) gets its full vector and full expected packet.",
+        "State clearly in the statement that a failing / backward byte gives the whole fabricated fixture, and that the dump is deliberately provided.",
+        "State the exact rule for the scan order (which slot counts on which page) in the pseudocode, not only in prose plus example.",
+        "Show generation, resume epoch and the journal offset in the GHOST_STATE_READY line (or a second line), so the recovery can be traced in the log and is not just 'green'.",
+        "Add a recovery check in the suite that places the first advertisement after the record, e.g. by an advertisement counter before the first packet.",
+        "Enlarge the run budget or shorten the wake-time of a run."
+      ],
+      "learning_goals_covered": [
+        "implementing a known hash primitive (SipHash-2-4) against fixed vectors and checkpoint states",
+        "key ratchets with domain separation and a lease/lifetime model",
+        "authenticated 28-byte packet layout and constant-time verification",
+        "flash constraints (1-to-0, page erase) and append-only journals",
+        "torn writes and CRC-protected commit records as an atomicity pattern",
+        "energy budgeting as a non-functional requirement"
+      ],
+      "cheating_risks": [
+        "ghost_verify_payload could just `return true` \u2014 the swarm stays green because cloning and re-signing are only tested by the suite, not by the twin",
+        "avoiding the recovery path: a boot without the recovery scan still passes the twin, because nothing checks tag 1's epoch jump to 16",
+        "hard-coding the exact 28-byte packet for seed/sector from the sample (green on that one vector, fails on the fleet)",
+        "forging a resume epoch from the record offset instead of ratcheting, so tests see generation but not the key",
+        "ignoring 'uncertain' slots: the twin has no case, only the hidden tests check it \u2014 a purely 'green-run' submission slips through"
+      ]
+    }
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

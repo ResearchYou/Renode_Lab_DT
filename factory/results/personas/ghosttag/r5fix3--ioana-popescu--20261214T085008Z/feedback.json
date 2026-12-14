@@ -1,0 +1,61 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 5,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [3, 4, 3, 3, 4, 2, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "Fresh journal wrote resume epoch 32 instead of 16; three separate bugs hiding behind the same symptom (boot flagged its own scan, wrong RAM key after a lease, and a memcpy length built from u-suffixed macros that are 8 bytes here)",
+      "minutes": 95,
+      "resolved_by": "printing the state and the key and reading the code line by line, no hint helped"
+    },
+    {
+      "what": "Page rollover: could not tell whether the reservation had to abort on a torn write before or after the rollover, and where the next record must go; eight runs of flip-flopping",
+      "minutes": 100,
+      "resolved_by": "unresolved, only the fleet trace at the end showed the real sequence"
+    },
+    {
+      "what": "Record size 40 does not divide 4096 (102 slots and 16 spare bytes), so 'when is a page full' and 'may a record be the last slot' was ambiguous for a long time",
+      "minutes": 40,
+      "resolved_by": "working out that nothing may follow the newest record"
+    },
+    {
+      "what": "Last two hints (verification, energy) were about parts I already had green, so there was nothing left to spend them on for the journal",
+      "minutes": 20,
+      "resolved_by": "nothing, hints ran out"
+    },
+    {
+      "what": "Missing stdio.h and a duplicated declaration after removing debug prints each cost a whole twin run, because check is limited to 12 per block",
+      "minutes": 25,
+      "resolved_by": "compiler error"
+    }
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch (the worked example helped, but the pseudocode switches between both)",
+    "uncertain / uncertainty window",
+    "commit word",
+    "domain separation",
+    "'the first erased slot after it' when the torn slot is the last one of a page"
+  ],
+  "best_moment": "The 68 crypto checks all went green on the very first run, including the epoch-16 known answer, which I did not expect at all.",
+  "worst_moment": "Run after run showing the same single red line about the rollover while the flash dump underneath it already looked correct.",
+  "suggestions": [
+    "In the rollover dump, print the expected next slot and the expected lease so the guesswork stops.",
+    "Make the record size divide the page size, or say explicitly that the last slot is writable.",
+    "Let the last hints cover the part most people fail, or let me choose a hint topic.",
+    "Raise the check limit: compiling natively is cheap and catches my typos before a twin run.",
+    "Say in the statement that the u-suffixed macros are 8 bytes on this host, so memcpy lengths must be cast."
+  ],
+  "quote": "Take the crypto part, it is checkable and it works, but budget a whole lot of time for the flash journal and do not count on the hints for the end."
+}
