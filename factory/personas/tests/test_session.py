@@ -33,7 +33,7 @@ def test_config_restricts_bash_and_sets_effort(agent) -> None:
     assert result.returncode == 0, result.stderr
     out = Path(result.stdout.splitlines()[0])
     config = json.loads((out / "private" / "config" / "opencode" / "opencode.json").read_text())
-    assert config["permission"]["bash"] == {"*": "deny", "./run-twin*": "allow", "./hint*": "allow"}
+    assert config["permission"]["bash"] == {"*": "deny", "run-twin*": "allow", "hint*": "allow"}
     for name in ("task", "external_directory", "webfetch", "websearch"):
         assert config["permission"][name] == "deny"
     assert config["permission"]["edit"] == "allow"
@@ -72,7 +72,8 @@ def test_brief_contains_character_and_rules(agent) -> None:
     assert "Test Persona" in brief
     assert "**c**: a little" in brief
     assert "- Renode" in brief
-    assert "600000 ms timeout" in brief and "`./run-twin --last`" in brief
+    assert "600000 ms timeout" in brief and "`run-twin --last`" in brief
+    assert "over 15 lines" in brief
     assert "End every block with `BLOCK DONE`" in brief
     assert "`I GIVE UP`" in brief
     assert "6 runs of the twin in total" in brief
@@ -187,7 +188,8 @@ def test_dry_run_launches_nothing(agent, tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     out = Path(result.stdout.splitlines()[0])
     assert (out / "workspace" / "journal.md").read_text() == "# Journal of Test Persona\n\n"
-    assert (out / "workspace" / "run-twin").stat().st_mode & 0o111
+    assert (out / "private" / "bin" / "run-twin").stat().st_mode & 0o111
+    assert not (out / "workspace" / "run-twin").exists()
     assert (out / "workspace" / "problem" / "problem.md").is_file()
     assert not (out / "private" / "runs" / "r01").exists()
 
@@ -203,12 +205,13 @@ def test_session_out_of_time(agent, tmp_path: Path) -> None:
     assert len(summary["blocks"]) == 2
 
 
-def test_pace_note_only_after_an_overrun() -> None:
+def test_dropped_lines_note_only_after_truncation() -> None:
     persona = {"name": "Test Persona", "pace": {"lines_per_block": 10}}
     message = session.block_message(2, 5, 20, 100, 6, 3, persona, 99)
     assert message.startswith("Block 2 of 5 starts (minute 20 of 100). Runs left 6, hints left 3.")
-    assert "Note from the organisers: last block you changed 99 lines" in message
-    message = session.block_message(1, 5, 0, 100, 6, 3, persona, None)
+    assert "Time ran out while you were typing last block: 99 changed lines" in message
+    assert "Time ran out" not in session.block_message(3, 5, 40, 100, 6, 3, persona, 0)
+    message = session.block_message(1, 5, 0, 100, 6, 3, persona, 0)
     assert message.startswith("Block 1 of 5 starts (minute 0 of 100). Runs left 6, hints left 3.")
     assert "You have just sat down; start the way Test Persona would." in message
 
@@ -233,3 +236,25 @@ def test_launcher_gets_env_config_resume_and_block_minutes(agent, tmp_path: Path
     assert [run["n"] for run in summary["runs"]] == [1, 2]
     assert summary["blocks"][0]["runs"] == 1 and summary["blocks"][2]["runs"] == 0
     assert summary["end_reason"] == "gave_up"
+
+
+def test_block_end_truncates_code_beyond_the_typing_cap(agent, tmp_path: Path) -> None:
+    result = agent([{"edit": 40}, {"journal": "I GIVE UP"}, {}])
+
+    assert result.returncode == 0, result.stderr
+    out = next((tmp_path / "sessions").iterdir())
+    summary = json.loads((out / "private" / "summary.json").read_text())
+    first = summary["blocks"][0]
+    assert first["lines_changed"] == 41 and first["lines_dropped"] == 26 and first["pace_overrun"] is True
+    main_c = (out / "workspace" / "firmware" / "main.c").read_text().splitlines()
+    assert main_c.count("/* changed */") == 14
+    assert (tmp_path / "events" / f"{out.name}-b02.message").read_text().count("26 changed lines") == 1
+
+
+def test_run_twin_refused_over_the_cap(agent, tmp_path: Path) -> None:
+    result = agent([{"edit": 40, "twin": True}, {"journal": "I GIVE UP"}, {}])
+
+    assert result.returncode == 0, result.stderr
+    out = next((tmp_path / "sessions").iterdir())
+    state = json.loads((out / "private" / "state.json").read_text())
+    assert state["runs"] == [] and state["pace_refusals"] == 1

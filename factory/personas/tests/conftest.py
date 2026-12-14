@@ -44,8 +44,9 @@ def session(tmp_path: Path, lab: Path) -> Path:
     private.mkdir()
     (private / "state.json").write_text(json_text(make_state(workspace, lab)))
     (private / "hints.json").write_text(json_text(HINTS))
-    wrapper(workspace / "run-twin", "run", private)
-    wrapper(workspace / "hint", "hint", private)
+    (private / "bin").mkdir()
+    wrapper(private / "bin" / "run-twin", "run", private)
+    wrapper(private / "bin" / "hint", "hint", private)
     return private
 
 

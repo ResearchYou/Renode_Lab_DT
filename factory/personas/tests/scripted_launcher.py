@@ -2,9 +2,9 @@
 """Fake launcher for the session tests, standing in for run-task-renode.sh.
 
 Every call is one block or one feedback round; call N performs step N of $FAKE_SCRIPT (the
-last step repeats). It never touches private/state.json: only ./run-twin does, as in a real
+last step repeats). It never touches private/state.json: only run-twin does, as in a real
 session. Steps may combine these keys:
-{"twin": true, "pass": bool}  run ./run-twin; the fake lab passes when "pass" is true
+{"twin": true, "pass": bool}  run run-twin (from PATH); the fake lab passes when "pass" is true
 {"edit": n}                   rewrite firmware/main.c with n lines
 {"journal": t}                append text to the journal
 {"feedback": path}            copy a feedback file into the workspace
@@ -49,7 +49,7 @@ if "edit" in step:
 if "feedback" in step:
     (workspace / "feedback.json").write_text(Path(step["feedback"]).read_text())
 if step.get("twin"):
-    subprocess.run([str(workspace / "run-twin")], capture_output=True, cwd=workspace,
+    subprocess.run(["run-twin"], capture_output=True, cwd=workspace,
                    env={**os.environ, "FAKE_PASS": "1" if step.get("pass") else "0"})
 if step.get("fail"):
     sys.exit(1)

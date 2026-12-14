@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import copy
-import difflib
 import json
 import os
 import re
@@ -29,6 +28,7 @@ from typing import Any
 import yaml
 
 import feedback
+import pace
 
 SCHEMA_STATE = "persona.state/1"
 SCHEMA_SUMMARY = "persona.summary/1"
@@ -101,9 +101,15 @@ def render_value(value: Any, depth: int = 0) -> list[str]:
     return ["  " * depth + str(value)]
 
 
+def pace_cap(persona: dict[str, Any]) -> int | None:
+    """Most changed code lines a persona may have in one block (pace plus 50% slack)."""
+    per_block = (persona.get("pace") or {}).get("lines_per_block")
+    return round(per_block * PACE_FACTOR) if isinstance(per_block, int) and per_block > 0 else None
+
+
 def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int, max_block_runs: int,
                  block_minutes: int) -> str:
-    name = persona["name"]
+    cap = pace_cap(persona)
     header = ["# Your character", ""]
     for key, value in persona.items():
         header.append(f"## {key}")
@@ -117,17 +123,21 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "- `problem/`: the task statement. `renode/`: notes about the emulated hardware.",
         "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
         "- `journal.md`: your think-aloud notes. `hints-seen.md`: the hints you took.",
-        "- `./run-twin`: builds and runs your firmware on the emulated hardware. `./hint`: the next hint.",
+        "- `run-twin` (a command, like the IDE's Run button): builds and runs your firmware on the emulated "
+        "hardware. `hint`: the next hint from the TA.",
         "",
         "Your budgets for the whole session:",
         f"- {minutes} minutes of the character's time, in blocks of {block_minutes} minutes.",
-        f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `./run-twin --last` is free.",
+        f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `run-twin --last` is free.",
         f"- {hints} hints.",
-        f"- A pace of about {persona.get('pace', {}).get('lines_per_block', '?')} changed code lines per block.",
+        f"- A typing pace of about {persona.get('pace', {}).get('lines_per_block', '?')} changed code lines per "
+        f"block. This is enforced: `run-twin` refuses to run while this block's changes are over "
+        f"{cap} lines, and when a block ends, changes beyond {cap} lines are lost (time ran out "
+        "while typing).",
         f"- Mode: {persona.get('mode', 'solve')}.",
         "",
-        "`./run-twin` takes 2-4 minutes: call it with a 600000 ms timeout. If a run is cut off or you lose its "
-        "output, `./run-twin --last` shows the last result again for free.",
+        "`run-twin` takes 2-4 minutes: call it with a 600000 ms timeout. If a run is cut off or you lose its "
+        "output, `run-twin --last` shows the last result again for free.",
         "End every block with `BLOCK DONE`. If you give up, write `I GIVE UP` and the reason in the journal "
         "and your final message.",
         "",
@@ -161,7 +171,7 @@ def build_config(base_path: Path, brief_path: Path, effort: str) -> dict[str, An
                 model.setdefault("options", {})["reasoningEffort"] = effort
     config["instructions"] = [str(PERSONA_MO), str(brief_path)]
     permission = copy.deepcopy(config.get("permission") or {})
-    permission["bash"] = {"*": "deny", "./run-twin*": "allow", "./hint*": "allow"}
+    permission["bash"] = {"*": "deny", "run-twin*": "allow", "hint*": "allow"}
     for name in ("task", "external_directory", "webfetch", "websearch"):
         permission[name] = "deny"
     config["permission"] = permission
@@ -185,34 +195,18 @@ def snapshot(source: Path, target: Path) -> None:
 
 def count_changed_lines(start: Path, end: Path) -> int:
     """Added plus removed non-blank lines across every file of the two snapshots."""
-    names = {p.relative_to(root).as_posix() for root, _ in ((start, None), (end, None)) for p in root.rglob("*")}
-    changed = 0
-    for name in sorted(names):
-        before = read_lines(start / name)
-        after = read_lines(end / name)
-        for line in difflib.unified_diff(before, after, lineterm="", n=0):
-            if line[:1] in "+-" and not line.startswith(("+++", "---")) and line[1:].strip():
-                changed += 1
-    return changed
-
-
-def read_lines(path: Path) -> list[str]:
-    try:
-        return path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
-        return []
+    return pace.changed_lines(start, end)
 
 
 def block_message(block: int, max_blocks: int, minute: int, minutes: int, runs_left: int, hints_left: int,
-                  persona: dict[str, Any], overrun_lines: int | None) -> str:
+                  persona: dict[str, Any], dropped_lines: int) -> str:
     lines = [f"Block {block} of {max_blocks} starts (minute {minute} of {minutes}). "
              f"Runs left {runs_left}, hints left {hints_left}."]
     if block == 1:
         lines.append(f"You have just sat down; start the way {persona['name']} would.")
-    elif overrun_lines is not None:
-        pace = (persona.get("pace") or {}).get("lines_per_block", 0)
-        lines.append(f"Note from the organisers: last block you changed {overrun_lines} lines; "
-                     f"{persona['name']} manages about {pace} lines in 20 minutes. Keep to that pace.")
+    elif dropped_lines:
+        lines.append(f"Time ran out while you were typing last block: {dropped_lines} changed lines did not make "
+                     "it into your files. Look at your files before you continue.")
     return " ".join(lines) + "\n"
 
 
@@ -308,8 +302,10 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
             raise FileNotFoundError(f"surface is missing {source}")
         shutil.copytree(source, workspace / name)
     (workspace / "journal.md").write_text(f"# Journal of {persona['name']}\n\n", encoding="utf-8")
-    write_wrapper(workspace / "run-twin", "run", private)
-    write_wrapper(workspace / "hint", "hint", private)
+    # The commands live outside the workspace (on PATH), so the persona cannot edit them.
+    (private / "bin").mkdir()
+    write_wrapper(private / "bin" / "run-twin", "run", private)
+    write_wrapper(private / "bin" / "hint", "hint", private)
 
     hints = parse_hints(Path(args.hints).read_text(encoding="utf-8"))
     if not hints:
@@ -333,6 +329,7 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
         "block_minutes": args.block_minutes, "block_runs": 0, "max_block_runs": args.max_block_runs,
         "runs_left": persona["budget"]["runs"], "hints_left": persona["budget"]["hints"],
         "runs": [], "hints": [], "passed": False, "session": None,
+        "pace_cap": pace_cap(persona), "persona_name": persona["name"], "pace_refusals": 0,
     }
 
 
@@ -384,9 +381,15 @@ def run_launcher(session_dir: Path, private: Path, state: dict[str, Any], block:
     session, tokens, text = parse_events(events)
     if session:
         state["session"] = session
+    lines_changed = pace.changed_lines(block_dir / "start", workspace / "firmware")
+    dropped = 0
+    cap = state.get("pace_cap")
+    if cap and lines_changed > cap:
+        # Time ran out while typing: only the first `cap` changed lines of the block survive.
+        _, dropped = pace.truncate(block_dir / "start", workspace / "firmware", cap)
     snapshot(workspace / "firmware", block_dir / "end")
     return {
-        "n": block, "lines_changed": count_changed_lines(block_dir / "start", block_dir / "end"),
+        "n": block, "lines_changed": lines_changed, "lines_dropped": dropped,
         "runs": state["block_runs"], "tokens": tokens, "wall_seconds": wall,
         "launcher_exit": exit_code, "final_text": text,
     }
@@ -430,15 +433,13 @@ def end_reason(state: dict[str, Any], record: dict[str, Any], failed_twice: bool
 
 def run_launcher_block(session_dir: Path, private: Path, state: dict[str, Any], block: int,
                        launcher: Path, runs_dir: Path, max_blocks: int, minutes: int,
-                       persona: dict[str, Any], previous: int) -> dict[str, Any]:
+                       persona: dict[str, Any], previous_dropped: int) -> dict[str, Any]:
     state.update({"block": block, "block_runs": 0})
-    pace = (persona.get("pace") or {}).get("lines_per_block", 0)
-    overrun = previous if previous > pace * PACE_FACTOR else None
     message = block_message(block, max_blocks, (block - 1) * state["block_minutes"], minutes,
-                            state["runs_left"], state["hints_left"], persona, overrun)
+                            state["runs_left"], state["hints_left"], persona, previous_dropped)
     record = run_launcher(session_dir, private, state, block, message, launcher, runs_dir)
     write_state(private / "state.json", state)
-    record["pace_overrun"] = overrun is not None
+    record["pace_overrun"] = record["lines_dropped"] > 0
     return record
 
 
@@ -476,7 +477,8 @@ def launcher_env(state: dict[str, Any]) -> dict[str, str]:
     The config keeps its ``{env:...}`` apiKey reference; the launcher reads the owner token
     itself, so no key is ever written to disk here.
     """
-    return dict(os.environ, WORKHORSE_WT=state["workspace"],
+    path = f"{private_dir(state) / 'bin'}:{os.environ.get('PATH', '/usr/bin:/bin')}"
+    return dict(os.environ, PATH=path, WORKHORSE_WT=state["workspace"],
                 WORKHORSE_CFG=str(private_dir(state) / "config"))
 
 
@@ -529,7 +531,7 @@ def cmd_start(args: argparse.Namespace) -> int:
     blocks: list[dict[str, Any]] = []
     reason: str | None = None
     while not reason:
-        previous = blocks[-1]["lines_changed"] if blocks else 0
+        previous = blocks[-1]["lines_dropped"] if blocks else 0
         record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir,
                                     max_blocks, minutes, persona, previous)
         blocks.append(record)
