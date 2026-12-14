@@ -32,6 +32,22 @@ static uint64_t rotate_left(uint64_t value, unsigned int shift)
     return (value << shift) | (value >> (64u - shift));
 }
 
+/* IEEE CRC32 (reflected, poly 0xEDB88320, init and final xor 0xFFFFFFFF).
+ * Finished: crc32("123456789") == 0xCBF43926. */
+__attribute__((unused)) /* the TODO stubs do not call it yet */
+static uint32_t crc32(const uint8_t *data, size_t length)
+{
+    uint32_t crc = UINT32_C(0xffffffff);
+    for (size_t index = 0; index < length; ++index) {
+        crc ^= data[index];
+        for (unsigned int bit = 0; bit < 8u; ++bit) {
+            const uint32_t mask = (uint32_t)-(int32_t)(crc & 1u);
+            crc = (crc >> 1) ^ (UINT32_C(0xedb88320) & mask);
+        }
+    }
+    return ~crc;
+}
+
 static void seed_to_key(uint64_t seed, uint8_t key[16])
 {
     write_u64_le(key, seed ^ UINT64_C(0xA5A5D3C7F00DBAAD));
@@ -102,6 +118,8 @@ bool ghost_verify_payload(uint64_t device_seed,
     /*
      * TODO 4: reject malformed headers and unreasonable epochs, then compare
      * the expected EID and MAC without an early-exit timing leak.
+     * The company ID is 16 bits (bytes 0..1, little-endian): compare two
+     * bytes, not read_u32_le.
      */
     (void)device_seed;
     (void)payload;

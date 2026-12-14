@@ -22,6 +22,14 @@
 #define GHOST_ENERGY_ADVERTISEMENT_UNITS 1u
 #define GHOST_RUNTIME_ENERGY_BUDGET 80u
 
+/* Return codes. Every function returning int uses 0 for success; the tests accept any
+ * non-zero code as a failure and print its name. */
+#define GHOST_OK 0
+#define GHOST_ERR_STORAGE (-1)   /* a storage callback failed */
+#define GHOST_ERR_CORRUPT (-2)   /* no usable record where one was required */
+#define GHOST_ERR_EXHAUSTED (-3) /* the epoch counter would wrap */
+#define GHOST_ERR_ARGUMENT (-4)  /* a NULL pointer or an impossible argument */
+
 /*
  * Wire layout (little-endian integers):
  *   0..1   company ID
@@ -51,6 +59,9 @@ struct ghost_state {
     uint32_t erase_count;
     uint8_t epoch_key[16];
     bool recovered;
+    /* Free for your implementation, e.g. the offset of the next journal slot. The tests and
+     * main.c never read it; ghost_state_boot should set it. */
+    uint32_t journal_next;
 };
 
 uint64_t ghost_siphash24(const uint8_t key[16], const uint8_t *message,

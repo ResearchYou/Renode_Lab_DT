@@ -1,4 +1,5 @@
 #include <inttypes.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -17,6 +18,17 @@ _Static_assert(GHOST_JOURNAL_PAGE_COUNT == 2u,
                "the journal alternates between two pages");
 
 static int failures;
+
+/* Pass/fail counts per area, printed as "Suite summary by area:" at the end. */
+#define MAX_AREAS 8
+static struct {
+    const char *name;
+    int passed;
+    int failed;
+} areas_seen[MAX_AREAS];
+static int area_count;
+
+static uint32_t read_u32_le(const uint8_t *p);
 
 static const uint64_t siphash24_vectors[64] = {
     UINT64_C(0x726fdb47dd0e0e31), UINT64_C(0x74f839c593dc67fd),
@@ -75,11 +87,218 @@ struct fake_flash {
     uint32_t last_body_offset;
 };
 
-static void check(bool condition, const char *label)
+#define JOURNAL_MAGIC UINT32_C(0x47535452)
+#define JOURNAL_COMMIT UINT32_C(0xC01117ED)
+#define JOURNAL_RECORD_SIZE 40u
+#define JOURNAL_RECORDS_PER_PAGE \
+    (GHOST_JOURNAL_PAGE_SIZE / JOURNAL_RECORD_SIZE)
+#define DUMP_HEAD_SLOTS 3u
+#define DUMP_TAIL_SLOTS 5u
+
+static char g_trace[320];   /* first fixture error in the current test */
+static char g_note[200];    /* injected power cut, if any */
+static bool g_trace_shown;
+static const struct fake_flash *g_flash; /* set by fake_flash_init */
+static uint32_t g_payload_calls;
+
+static const char *ghost_status_name(int rc)
+{
+    switch (rc) {
+    case GHOST_OK:
+        return "GHOST_OK";
+    case GHOST_ERR_STORAGE:
+        return "GHOST_ERR_STORAGE";
+    case GHOST_ERR_CORRUPT:
+        return "GHOST_ERR_CORRUPT";
+    case GHOST_ERR_EXHAUSTED:
+        return "GHOST_ERR_EXHAUSTED";
+    case GHOST_ERR_ARGUMENT:
+        return "GHOST_ERR_ARGUMENT";
+    default:
+        return "unknown code";
+    }
+}
+
+static void trace_reset(void)
+{
+    g_trace[0] = '\0';
+    g_note[0] = '\0';
+    g_trace_shown = false;
+    g_flash = NULL;
+    g_payload_calls = 0u;
+}
+
+static void trace_set(const char *fmt, ...)
+{
+    if (g_trace[0] != '\0') {
+        return;
+    }
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(g_trace, sizeof(g_trace), fmt, args);
+    va_end(args);
+}
+
+static void note_set(const char *fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(g_note, sizeof(g_note), fmt, args);
+    va_end(args);
+}
+
+static uint32_t test_crc32(const uint8_t *data, size_t length)
+{
+    uint32_t crc = UINT32_C(0xffffffff);
+    for (size_t index = 0; index < length; ++index) {
+        crc ^= data[index];
+        for (unsigned int bit = 0; bit < 8u; ++bit) {
+            const uint32_t mask = (uint32_t)-(int32_t)(crc & 1u);
+            crc = (crc >> 1) ^ (UINT32_C(0xedb88320) & mask);
+        }
+    }
+    return ~crc;
+}
+
+static bool slot_used(const uint8_t *slot)
+{
+    for (size_t index = 0; index < JOURNAL_RECORD_SIZE; ++index) {
+        if (slot[index] != 0xffu) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void print_slot(uint32_t page, uint32_t slot)
+{
+    const uint32_t offset = page * GHOST_JOURNAL_PAGE_SIZE +
+                            slot * JOURNAL_RECORD_SIZE;
+    const uint8_t *raw = g_flash->bytes + offset;
+    const bool magic_ok = read_u32_le(raw) == JOURNAL_MAGIC;
+    const bool crc_ok = read_u32_le(raw + 32) == test_crc32(raw, 32u);
+    const uint32_t commit = read_u32_le(raw + 36);
+
+    printf("       page %u slot %u (offset %u): magic=%s gen=%" PRIu32
+           " resume=%" PRIu32 " erases=%" PRIu32 " crc=%s commit=",
+           page, slot, offset, magic_ok ? "ok" : "bad", read_u32_le(raw + 4),
+           read_u32_le(raw + 8), read_u32_le(raw + 12), crc_ok ? "ok" : "bad");
+    if (commit == JOURNAL_COMMIT) {
+        printf("ok\n");
+    } else if (commit == UINT32_MAX) {
+        printf("missing\n");
+    } else {
+        printf("0x%08" PRIX32 "\n", commit);
+    }
+}
+
+static void dump_used_page(uint32_t page, const uint32_t *used,
+                           uint32_t used_count)
+{
+    if (used_count > DUMP_HEAD_SLOTS + DUMP_TAIL_SLOTS) {
+        for (uint32_t index = 0; index < DUMP_HEAD_SLOTS; ++index) {
+            print_slot(page, used[index]);
+        }
+        printf("       ... %" PRIu32 " more used slots ...\n",
+               used_count - DUMP_HEAD_SLOTS - DUMP_TAIL_SLOTS);
+        for (uint32_t index = used_count - DUMP_TAIL_SLOTS; index < used_count;
+             ++index) {
+            print_slot(page, used[index]);
+        }
+        return;
+    }
+    for (uint32_t index = 0; index < used_count; ++index) {
+        print_slot(page, used[index]);
+    }
+}
+
+/* The journal dump only explains a failure; every used slot shows its own
+ * decode result, so a bad magic or CRC is visible instead of hidden. */
+static void dump_journal(const struct fake_flash *flash)
+{
+    uint32_t used[JOURNAL_RECORDS_PER_PAGE];
+    uint32_t total = 0u;
+
+    for (uint32_t page = 0; page < GHOST_JOURNAL_PAGE_COUNT; ++page) {
+        uint32_t used_count = 0u;
+        for (uint32_t slot = 0; slot < JOURNAL_RECORDS_PER_PAGE; ++slot) {
+            if (slot_used(flash->bytes + page * GHOST_JOURNAL_PAGE_SIZE +
+                          slot * JOURNAL_RECORD_SIZE)) {
+                used[used_count++] = slot;
+            }
+        }
+        total += used_count;
+        dump_used_page(page, used, used_count);
+    }
+    if (total == 0u) {
+        printf("       (all 0xff: nothing was written)\n");
+    }
+}
+
+static void print_fixture_details(void)
+{
+    /* Once per test; the journal dump alone already shows a missing commit or a
+     * bad CRC, so it is printed even when no fixture call failed. */
+    if (g_trace_shown ||
+        (g_trace[0] == '\0' && g_note[0] == '\0' && g_flash == NULL)) {
+        return;
+    }
+    g_trace_shown = true;
+    if (g_trace[0] != '\0') {
+        printf("       first fixture error in this test: %s\n", g_trace);
+    }
+    if (g_note[0] != '\0') {
+        printf("       fixture note: %s\n", g_note);
+    }
+    if (g_flash != NULL) {
+        printf("       journal on the fake flash:\n");
+        dump_journal(g_flash);
+    }
+}
+
+/* Prints the PASS/FAIL line and counts it; the caller prints its own detail
+ * line, then print_fixture_details(), so the value that failed comes first. */
+static void record(bool condition, const char *label)
 {
     printf("[%s] %s\n", condition ? "PASS" : "FAIL", label);
+    if (area_count > 0) {
+        if (condition) {
+            areas_seen[area_count - 1].passed++;
+        } else {
+            areas_seen[area_count - 1].failed++;
+        }
+    }
     if (!condition) {
         failures++;
+    }
+}
+
+static void check(bool condition, const char *label)
+{
+    record(condition, label);
+    if (!condition) {
+        print_fixture_details();
+    }
+}
+
+static void begin_area(const char *area)
+{
+    if (area_count < MAX_AREAS) {
+        areas_seen[area_count].name = area;
+        areas_seen[area_count].passed = 0;
+        areas_seen[area_count].failed = 0;
+        area_count++;
+    }
+    printf("--- %s ---\n", area);
+}
+
+static void print_area_summary(void)
+{
+    printf("Suite summary by area:\n");
+    for (int index = 0; index < area_count; ++index) {
+        printf("  %-34s %3d/%d\n", areas_seen[index].name,
+               areas_seen[index].passed,
+               areas_seen[index].passed + areas_seen[index].failed);
     }
 }
 
@@ -87,10 +306,11 @@ static void check(bool condition, const char *label)
  * a participant can see what their code produced. */
 static void check_u64(uint64_t expected, uint64_t actual, const char *label)
 {
-    check(expected == actual, label);
+    record(expected == actual, label);
     if (expected != actual) {
         printf("       expected %016" PRIx64 "  got %016" PRIx64 "\n",
                expected, actual);
+        print_fixture_details();
     }
 }
 
@@ -98,7 +318,7 @@ static void check_bytes(const uint8_t *expected, const uint8_t *actual,
                         size_t length, const char *label)
 {
     const bool same = memcmp(expected, actual, length) == 0;
-    check(same, label);
+    record(same, label);
     if (!same) {
         printf("       expected ");
         for (size_t index = 0; index < length; ++index) {
@@ -109,15 +329,17 @@ static void check_bytes(const uint8_t *expected, const uint8_t *actual,
             printf("%02x", actual[index]);
         }
         printf("\n");
+        print_fixture_details();
     }
 }
 
 static void check_u32(uint32_t expected, uint32_t actual, const char *label)
 {
-    check(expected == actual, label);
+    record(expected == actual, label);
     if (expected != actual) {
         printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
                actual);
+        print_fixture_details();
     }
 }
 
@@ -125,12 +347,38 @@ static void check_u32(uint32_t expected, uint32_t actual, const char *label)
 static void check_u32_ok(int status, uint32_t expected, uint32_t actual,
                          const char *label)
 {
-    check(status == 0 && expected == actual, label);
+    record(status == 0 && expected == actual, label);
     if (status != 0) {
         printf("       a call before this check failed (status %d)\n", status);
     } else if (expected != actual) {
         printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
                actual);
+    }
+    if (status != 0 || expected != actual) {
+        print_fixture_details();
+    }
+}
+
+/* A payload that should verify gets its header fields printed when it does
+ * not, so a wrong company ID, version, epoch or sector is visible. */
+static void check_verified(const uint8_t payload[GHOST_PAYLOAD_SIZE],
+                           uint64_t seed, bool accepted, const char *label)
+{
+    record(accepted, label);
+    if (!accepted) {
+        printf("       payload: ");
+        for (size_t index = 0; index < GHOST_PAYLOAD_SIZE; ++index) {
+            printf("%02x", payload[index]);
+        }
+        printf("\n");
+        printf("       bytes 0..1 company ID 0x%04x (expected 0xF00D, 16 bits), "
+               "byte 2 version %u (expected 3), bytes 4..7 epoch %" PRIu32
+               ", bytes 8..11 sector %" PRIu32 "\n",
+               (unsigned int)(payload[0] | ((unsigned int)payload[1] << 8)),
+               (unsigned int)payload[2], read_u32_le(payload + 4),
+               read_u32_le(payload + 8));
+        (void)seed;
+        print_fixture_details();
     }
 }
 
@@ -193,12 +441,16 @@ static void fake_flash_init(struct fake_flash *flash)
     memset(flash, 0, sizeof(*flash));
     memset(flash->bytes, 0xff, sizeof(flash->bytes));
     flash->last_body_offset = UINT32_MAX;
+    g_flash = flash;
 }
 
 static int fake_read(void *context, uint32_t offset, void *data, size_t length)
 {
     struct fake_flash *flash = context;
     if ((size_t)offset + length > sizeof(flash->bytes)) {
+        trace_set("storage.read(offset=%" PRIu32 ", length=%zu) refused: past "
+                  "the end of the %u-byte journal",
+                  offset, length, (unsigned int)sizeof(flash->bytes));
         return -1;
     }
     memcpy(data, flash->bytes + offset, length);
@@ -211,6 +463,9 @@ static int fake_write(void *context, uint32_t offset, const void *data,
     struct fake_flash *flash = context;
     const uint8_t *source = data;
     if ((size_t)offset + length > sizeof(flash->bytes)) {
+        trace_set("storage.write(offset=%" PRIu32 ", length=%zu) refused: past "
+                  "the end of the %u-byte journal",
+                  offset, length, (unsigned int)sizeof(flash->bytes));
         return -1;
     }
 
@@ -222,9 +477,26 @@ static int fake_write(void *context, uint32_t offset, const void *data,
         flash->commit_writes++;
     }
 
+    for (size_t index = 0; index < length; ++index) {
+        const uint8_t old = flash->bytes[offset + index];
+        if ((old & source[index]) != source[index]) {
+            trace_set("storage.write(offset=%" PRIu32 ", length=%zu) needs a 0 to "
+                      "1 bit change at offset %" PRIu32 " (flash holds 0x%02x, "
+                      "you wrote 0x%02x); flash only clears bits, so the stored "
+                      "bytes are now corrupt; erase the page first",
+                      offset, length, offset + (uint32_t)index,
+                      (unsigned int)old, (unsigned int)source[index]);
+            break;
+        }
+    }
+
     size_t written = length;
     if (flash->fail_write == flash->writes) {
         written = length / 2u;
+        note_set("power cut injected by the fixture during write #%" PRIu32
+                 " (offset=%" PRIu32 ", length=%zu): %zu of %zu bytes written, "
+                 "the call returned -1",
+                 flash->writes, offset, length, written, length);
     }
     for (size_t index = 0; index < written; ++index) {
         flash->bytes[offset + index] &= source[index];
@@ -238,6 +510,10 @@ static int fake_erase(void *context, uint32_t offset, size_t length)
     if ((size_t)offset + length > sizeof(flash->bytes) ||
         offset % GHOST_JOURNAL_PAGE_SIZE != 0u ||
         length != GHOST_JOURNAL_PAGE_SIZE) {
+        trace_set("storage.erase(offset=%" PRIu32 ", length=%zu) refused: erase "
+                  "takes one whole %u-byte page at offset 0 or %u",
+                  offset, length, (unsigned int)GHOST_JOURNAL_PAGE_SIZE,
+                  (unsigned int)GHOST_JOURNAL_PAGE_SIZE);
         return -1;
     }
     memset(flash->bytes + offset, 0xff, length);
@@ -259,15 +535,62 @@ static struct ghost_storage storage_for(struct fake_flash *flash)
 static uint32_t next_epoch(struct ghost_state *state, uint64_t seed)
 {
     uint8_t payload[GHOST_PAYLOAD_SIZE];
-    if (ghost_state_next_payload(state, 0u, payload) != 0 ||
-        !ghost_verify_payload(seed, payload)) {
+    const uint32_t call = ++g_payload_calls;
+    const uint32_t epoch = state->epoch;
+    const uint32_t lease_end = state->lease_end;
+    const uint32_t generation = state->generation;
+    const uint32_t erase_count = state->erase_count;
+    const int rc = ghost_state_next_payload(state, 0u, payload);
+    if (rc != 0) {
+        trace_set("ghost_state_next_payload call #%" PRIu32 " returned %d (%s); "
+                  "state before the call: epoch=%" PRIu32 " lease_end=%" PRIu32
+                  " generation=%" PRIu32 " erase_count=%" PRIu32,
+                  call, rc, ghost_status_name(rc), epoch, lease_end, generation,
+                  erase_count);
+        return UINT32_MAX;
+    }
+    if (!ghost_verify_payload(seed, payload)) {
+        trace_set("ghost_state_next_payload call #%" PRIu32 " produced a payload "
+                  "for epoch %" PRIu32 " that ghost_verify_payload rejects",
+                  call, ghost_payload_epoch(payload));
         return UINT32_MAX;
     }
     return ghost_payload_epoch(payload);
 }
 
+static int boot(struct ghost_state *state, uint64_t seed, uint32_t sector,
+                const struct ghost_storage *storage, const char *why)
+{
+    const int rc = ghost_state_boot(state, seed, sector, storage);
+    if (rc != 0) {
+        trace_set("ghost_state_boot (%s) returned %d (%s)", why, rc,
+                  ghost_status_name(rc));
+    }
+    return rc;
+}
+
+/* The boot the fixture cuts is expected to fail: its error is the injected cut
+ * (the fixture note says which write), not a fault, so it is not recorded as the
+ * first fixture error. If the boot never reached the armed write, say so. */
+static int boot_during_cut(struct ghost_state *state, uint64_t seed,
+                           const struct ghost_storage *storage,
+                           const struct fake_flash *flash)
+{
+    const uint32_t armed = flash->fail_write;
+    const uint32_t writes_before = flash->writes;
+    const int rc = ghost_state_boot(state, seed, 7u, storage);
+    if (flash->writes < armed) {
+        note_set("the fixture armed a power cut at write #%" PRIu32 " (the %s write of this "
+                 "boot), but the boot made only %" PRIu32 " writes, so the cut never happened",
+                 armed, armed - writes_before == 1u ? "first" : "second",
+                 flash->writes - writes_before);
+    }
+    return rc;
+}
+
 static void test_siphash_and_wire_contract(void)
 {
+    trace_reset();
     uint8_t key[16];
     uint8_t message[64];
     for (size_t index = 0; index < sizeof(key); ++index) {
@@ -318,7 +641,8 @@ static void test_siphash_and_wire_contract(void)
               "epoch is encoded little-endian");
     check_u32(7u, ghost_payload_sector(first),
               "sector is encoded little-endian");
-    check(ghost_verify_payload(seed, first), "valid payload is accepted");
+    check_verified(first, seed, ghost_verify_payload(seed, first),
+                   "valid payload is accepted");
     check(ghost_payload_eid(first) != ghost_payload_eid(rotated),
           "ephemeral id rotates with the ratcheted epoch");
     check(ghost_payload_eid(first) != ghost_payload_eid(other_sector),
@@ -383,23 +707,25 @@ static void test_siphash_and_wire_contract(void)
 
 static void test_normal_recovery_and_budget(void)
 {
+    trace_reset();
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     struct fake_flash flash;
     fake_flash_init(&flash);
     struct ghost_storage storage = storage_for(&flash);
     struct ghost_state state;
 
-    int status = ghost_state_boot(&state, seed, 7u, &storage);
+    int status = boot(&state, seed, 7u, &storage, "fresh journal");
     check(status == 0 && !state.recovered,
           "fresh boot reserves state without claiming recovery");
     check(status == 0 && state.epoch == 0u && state.lease_end == 16u,
           "fresh state durably reserves epochs 0 through 15");
-    check(flash.body_writes == 1u && flash.commit_writes == 1u,
-          "journal body is followed by a distinct commit write");
+    record(flash.body_writes == 1u && flash.commit_writes == 1u,
+           "journal body is followed by a distinct commit write");
     if (flash.body_writes != 1u || flash.commit_writes != 1u) {
         printf("       expected body_writes=1 commit_writes=1  got "
                "body_writes=%" PRIu32 " commit_writes=%" PRIu32 "\n",
                flash.body_writes, flash.commit_writes);
+        print_fixture_details();
     }
 
     uint32_t before_cut = UINT32_MAX;
@@ -410,7 +736,7 @@ static void test_normal_recovery_and_budget(void)
     check_u32_ok(status, 3u, before_cut, "RAM advances inside the reserved lease");
 
     struct ghost_state recovered;
-    status = ghost_state_boot(&recovered, seed, 7u, &storage);
+    status = boot(&recovered, seed, 7u, &storage, "reboot of a clean journal");
     check(status == 0 && recovered.recovered,
           "reboot recovers the newest committed record");
     const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : 0u;
@@ -428,22 +754,23 @@ static void test_torn_write_recovery(uint32_t failing_write_delta,
                                      const char *failure_label,
                                      const char *recovery_label)
 {
+    trace_reset();
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     struct fake_flash flash;
     fake_flash_init(&flash);
     struct ghost_storage storage = storage_for(&flash);
     struct ghost_state state;
-    int status = ghost_state_boot(&state, seed, 7u, &storage);
+    int status = boot(&state, seed, 7u, &storage, "fresh journal");
     const uint32_t emitted = status == 0 ? next_epoch(&state, seed) : UINT32_MAX;
 
     flash.fail_write = flash.writes + failing_write_delta;
     struct ghost_state interrupted;
-    status = ghost_state_boot(&interrupted, seed, 7u, &storage);
+    status = boot_during_cut(&interrupted, seed, &storage, &flash);
     check(status != 0, failure_label);
 
     flash.fail_write = 0u;
     struct ghost_state recovered;
-    status = ghost_state_boot(&recovered, seed, 7u, &storage);
+    status = boot(&recovered, seed, 7u, &storage, "reboot after the cut");
     const uint32_t epoch = status == 0 ? next_epoch(&recovered, seed) : 0u;
     check(status == 0 && recovered.recovered && epoch != UINT32_MAX &&
               epoch >= 48u,
@@ -454,14 +781,16 @@ static void test_torn_write_recovery(uint32_t failing_write_delta,
 
 static void test_corrupt_committed_record(void)
 {
+    trace_reset();
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     struct fake_flash flash;
     fake_flash_init(&flash);
     struct ghost_storage storage = storage_for(&flash);
     struct ghost_state first;
     struct ghost_state second;
-    int status = ghost_state_boot(&first, seed, 7u, &storage);
-    status = status == 0 ? ghost_state_boot(&second, seed, 7u, &storage) : status;
+    int status = boot(&first, seed, 7u, &storage, "fresh journal");
+    status = status == 0 ? boot(&second, seed, 7u, &storage, "clean reboot")
+                         : status;
     const uint32_t emitted = status == 0 ? next_epoch(&second, seed) : UINT32_MAX;
 
     check(status == 0 && flash.last_body_offset != UINT32_MAX,
@@ -471,7 +800,7 @@ static void test_corrupt_committed_record(void)
     }
 
     struct ghost_state recovered;
-    status = ghost_state_boot(&recovered, seed, 7u, &storage);
+    status = boot(&recovered, seed, 7u, &storage, "reboot after a corrupted record");
     const uint32_t epoch = status == 0 ? next_epoch(&recovered, seed) : 0u;
     check(status == 0 && recovered.recovered && epoch != UINT32_MAX &&
               epoch >= 48u,
@@ -484,7 +813,7 @@ static int fill_first_journal_page(struct fake_flash *flash,
                                    struct ghost_state *state, uint64_t seed)
 {
     struct ghost_storage storage = storage_for(flash);
-    int status = ghost_state_boot(state, seed, 7u, &storage);
+    int status = boot(state, seed, 7u, &storage, "fresh journal");
     for (uint32_t index = 0; status == 0 && index <= 1616u; ++index) {
         status = next_epoch(state, seed) == UINT32_MAX ? -1 : 0;
     }
@@ -493,6 +822,7 @@ static int fill_first_journal_page(struct fake_flash *flash,
 
 static void test_rollover_failure_recovery(void)
 {
+    trace_reset();
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     struct fake_flash torn;
     fake_flash_init(&torn);
@@ -504,12 +834,12 @@ static void test_rollover_failure_recovery(void)
     struct ghost_storage storage = storage_for(&torn);
     torn.fail_write = torn.writes + 1u;
     struct ghost_state interrupted;
-    status = ghost_state_boot(&interrupted, seed, 7u, &storage);
+    status = boot_during_cut(&interrupted, seed, &storage, &torn);
     check(status != 0, "torn body at page rollover aborts reservation");
     torn.fail_write = 0u;
 
     struct ghost_state recovered;
-    status = ghost_state_boot(&recovered, seed, 7u, &storage);
+    status = boot(&recovered, seed, 7u, &storage, "reboot after the cut at page rollover");
     const uint32_t epoch = status == 0 ? next_epoch(&recovered, seed) : 0u;
     check(status == 0 && epoch != UINT32_MAX && epoch >= 1664u,
           "torn first record on the other page cannot reuse a lease");
@@ -519,7 +849,7 @@ static void test_rollover_failure_recovery(void)
     status = fill_first_journal_page(&corrupt, &state, seed);
     storage = storage_for(&corrupt);
     struct ghost_state crossed;
-    status = status == 0 ? ghost_state_boot(&crossed, seed, 7u, &storage)
+    status = status == 0 ? boot(&crossed, seed, 7u, &storage, "page rollover")
                          : status;
     const uint32_t emitted = status == 0 ? next_epoch(&crossed, seed)
                                          : UINT32_MAX;
@@ -529,7 +859,7 @@ static void test_rollover_failure_recovery(void)
         corrupt.bytes[corrupt.last_body_offset + 16u] ^= 0x01u;
     }
 
-    status = ghost_state_boot(&recovered, seed, 7u, &storage);
+    status = boot(&recovered, seed, 7u, &storage, "reboot after a corrupted record");
     const uint32_t after_corruption =
         status == 0 ? next_epoch(&recovered, seed) : 0u;
     check(status == 0 && after_corruption != UINT32_MAX &&
@@ -539,12 +869,13 @@ static void test_rollover_failure_recovery(void)
 
 static void test_endurance(void)
 {
+    trace_reset();
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     struct fake_flash flash;
     fake_flash_init(&flash);
     struct ghost_storage storage = storage_for(&flash);
     struct ghost_state state;
-    int status = ghost_state_boot(&state, seed, 7u, &storage);
+    int status = boot(&state, seed, 7u, &storage, "fresh journal");
     uint32_t last = UINT32_MAX;
     for (uint32_t index = 0; status == 0 && index < 2000u; ++index) {
         last = next_epoch(&state, seed);
@@ -563,16 +894,36 @@ static void test_endurance(void)
 
 int main(void)
 {
-    test_siphash_and_wire_contract();
-    test_normal_recovery_and_budget();
+    static const struct {
+        const char *area;
+        void (*run)(void);
+    } areas[] = {
+        {"SipHash and wire contract", test_siphash_and_wire_contract},
+        {"normal recovery and write budget",
+         test_normal_recovery_and_budget},
+    };
+
+    for (size_t index = 0; index < sizeof(areas) / sizeof(areas[0]); ++index) {
+        begin_area(areas[index].area);
+        areas[index].run();
+    }
+
+    begin_area("torn writes");
     test_torn_write_recovery(1u, "torn journal body aborts reservation",
                              "torn body is ignored with conservative recovery");
     test_torn_write_recovery(2u, "torn commit aborts reservation",
                              "missing commit is ignored with conservative recovery");
+
+    begin_area("corrupted record");
     test_corrupt_committed_record();
+
+    begin_area("page rollover");
     test_rollover_failure_recovery();
+
+    begin_area("endurance (2000 epochs)");
     test_endurance();
 
+    print_area_summary();
     printf("PROTOCOL_CONTRACT_TESTS failures=%d\n", failures);
     return failures == 0 ? 0 : 1;
 }

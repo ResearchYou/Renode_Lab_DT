@@ -124,3 +124,151 @@ def test_energy_below_the_twin_counters_fails(run_dir: Path) -> None:
         "(writes=2 erases=0 advertisements=1)"
     )
     assert validation["energy_units"] == 17
+
+
+FLEET_LABELS = [
+    "all observer gateways boot",
+    "entire authorized fleet is discoverable",
+    "every stable identity rotates on air",
+    "unregistered clone traffic is rejected",
+    "captured authorized traffic is rejected as replay",
+    "power-cut recovery never reuses a ratchet epoch",
+    ENERGY_LABEL,
+    "no firmware fatal errors",
+]
+
+
+def test_twin_that_never_ran_reports_no_invented_numbers(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    (output / "protocol-tests.log").write_text("[FAIL] fresh boot\n", encoding="utf-8")
+    (output / "firmware-built.txt").write_text("", encoding="utf-8")
+
+    result, validation = run_validator(output)
+
+    assert result.returncode != 0
+    assert [check["label"] for check in validation["checks"]] == [SUITE_LABEL, *FLEET_LABELS]
+    for label in FLEET_LABELS:
+        assert check_for(validation, label)["detail"].startswith("not run: ")
+    assert "1000000000" not in (output / "validation.json").read_text(encoding="utf-8")
+    assert validation["energy_units"] is None
+    assert "energy=none/80" in result.stdout
+
+
+def test_twin_that_never_ran_names_the_firmware_build(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "protocol-tests.status").write_text("0\n", encoding="utf-8")
+
+    _, validation = run_validator(output)
+
+    assert check_for(validation, ENERGY_LABEL)["detail"] == "not run: the firmware build failed"
+
+
+def test_twin_that_never_ran_names_a_changed_contract_file(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    (output / "contract-gate.txt").write_text("main.c\n", encoding="utf-8")
+
+    _, validation = run_validator(output)
+
+    for label in FLEET_LABELS:
+        assert check_for(validation, label)["detail"] == "not run: a contract file changed"
+
+
+def test_twin_that_never_ran_names_a_compile_failure(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    # gcc exits 1, the same code as a failing suite; protocol-build.status tells them apart.
+    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    (output / "protocol-build.status").write_text("1\n", encoding="utf-8")
+    (output / "protocol-build.log").write_text("gcc: error\n", encoding="utf-8")
+
+    _, validation = run_validator(output)
+
+    assert (
+        check_for(validation, ENERGY_LABEL)["detail"]
+        == "not run: the protocol suite did not compile"
+    )
+
+
+def test_compiled_suite_that_failed_is_not_called_a_compile_failure(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    (output / "protocol-build.status").write_text("0\n", encoding="utf-8")
+
+    _, validation = run_validator(output)
+
+    assert check_for(validation, ENERGY_LABEL)["detail"] == "not run: the firmware build failed"
+
+
+def test_failing_suite_detail_lists_only_failing_areas(run_dir: Path) -> None:
+    (run_dir / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    (run_dir / "protocol-tests.log").write_text(
+        "[FAIL] torn journal body aborts reservation\n"
+        "Suite summary by area:\n"
+        "  SipHash and wire contract          75/75\n"
+        "  normal recovery and write budget    3/8\n"
+        "  torn writes                         0/4\n",
+        encoding="utf-8",
+    )
+
+    _, validation = run_validator(run_dir)
+
+    suite = check_for(validation, SUITE_LABEL)
+    assert suite["passed"] is False
+    assert suite["detail"] == (
+        "exit=1; failing areas: normal recovery and write budget 3/8, torn writes 0/4"
+    )
+
+
+def test_twin_without_energy_line_says_not_run(run_dir: Path) -> None:
+    (run_dir / "tag-sample.log").write_text(
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n",
+        encoding="utf-8",
+    )
+
+    result, validation = run_validator(run_dir)
+
+    energy = check_for(validation, ENERGY_LABEL)
+    assert result.returncode != 0
+    assert energy["passed"] is False
+    assert energy["detail"] == "not run: no energy line in tag-sample.log"
+
+
+def test_report_says_not_measured_when_the_twin_never_ran(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    run_validator(output)
+
+    report = subprocess.run(
+        [sys.executable, str(ROOT / "docker/scripts/generate_report.py"), str(output)],
+        check=False, capture_output=True, text=True,
+    )
+
+    assert report.returncode == 0, report.stderr
+    page = (output / "report.html").read_text(encoding="utf-8")
+    assert "not measured" in page
+    assert "1000000000" not in page
+
+
+def test_suite_stop_names_the_suite_not_the_firmware(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
+    (output / "protocol-build.status").write_text("0\n", encoding="utf-8")
+    (output / "twin-skipped.txt").write_text(
+        "the protocol suite failed (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=0)\n", encoding="utf-8"
+    )
+
+    _, validation = run_validator(output)
+
+    assert (
+        check_for(validation, ENERGY_LABEL)["detail"]
+        == "not run: the protocol suite failed (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=0)"
+    )
+

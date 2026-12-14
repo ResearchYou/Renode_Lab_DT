@@ -14,7 +14,9 @@ echo
 mkdir -p "$OUTPUT_DIR"
 rm -f "$OUTPUT_DIR"/gateway-*.log "$OUTPUT_DIR/tag-sample.log" \
     "$OUTPUT_DIR/renode.log" "$OUTPUT_DIR/validation.json" \
-    "$OUTPUT_DIR/report.html" "$OUTPUT_DIR/contract-gate.txt"
+    "$OUTPUT_DIR/report.html" "$OUTPUT_DIR/contract-gate.txt" \
+    "$OUTPUT_DIR/firmware-built.txt" "$OUTPUT_DIR/protocol-build.status" \
+    "$OUTPUT_DIR/twin-skipped.txt"
 
 set +e
 /workspace/scripts/build_firmware.sh
