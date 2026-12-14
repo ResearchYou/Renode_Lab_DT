@@ -7,7 +7,9 @@ edit them):
 
     run-twin                   run the current firmware on the twin (counted)
     run-twin --last            show the last report again (free)
-    hint                       show the next hint (counted)
+    hint [N]                   show the next hint, or hint N (counted; a hint already taken is free)
+    check                      compile and run the lab's native sample tests, like a terminal in
+                               the IDE (free, capped per block; only when the lab defines it)
 
 Budgets live in ``private/state.json``; the persona can only see what is printed.
 """
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import shutil
@@ -41,6 +44,11 @@ NO_RUNS = "No runs left: the lab time is over. Write your journal."
 BLOCK_CAP = "You already ran the twin {limit} times in this block. Finish the block with a journal entry and BLOCK DONE."
 INFRA_FAILED = "The twin could not start (platform problem, not your code). This run was not counted. Try again."
 NO_HINTS = "No hints left."
+NO_SUCH_HINT = "There is no hint {n}; the hints are numbered 1 to {total}."
+NO_CHECK = "This lab has no quick check; use run-twin."
+CHECK_CAP = "You already used check {limit} times in this block."
+CHECK_TIMEOUT = 300
+STALE_LAST = "(This is run {n}. Your firmware has changed since that run; run-twin builds the current code.)"
 OUT_OF_TIME = ("Typing the {typed} lines you changed this block has taken about {minutes:.0f} minutes, which "
                "uses up the {left:.0f} minutes left in the session. There is no time left for a run: write your "
                "journal and end the block with BLOCK DONE.")
@@ -139,6 +147,17 @@ def save_firmware_tgz(firmware: Path, target: Path) -> None:
         raise
 
 
+def firmware_digest(firmware: Path) -> str:
+    """SHA-256 over the relative paths and bytes of the firmware tree (build dirs skipped)."""
+    digest = hashlib.sha256()
+    if firmware.is_dir():
+        for path in sorted(firmware.rglob("*")):
+            rel = path.relative_to(firmware)
+            if path.is_file() and not any(part in pace.SKIP_PARTS for part in rel.parts):
+                digest.update(rel.as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
 def run_command(state: dict[str, Any], private: Path) -> int:
     workspace = Path(state["workspace"])
     run_dir = private / "runs" / run_dir_name(len(state["runs"]) + 1)
@@ -165,6 +184,7 @@ def run_command(state: dict[str, Any], private: Path) -> int:
 
 def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str) -> int:
     save_firmware_tgz(workspace / "firmware", run_dir / "firmware.tgz")
+    (run_dir / "firmware.sha256").write_text(firmware_digest(workspace / "firmware") + "\n", encoding="utf-8")
     record: dict[str, Any] = {"started": stamp}
 
     command = [
@@ -245,20 +265,39 @@ def last_run(private: Path) -> int:
     path = pick_run(private)
     if path is None:
         print("No runs yet.")
-    else:
-        sys.stdout.write(path.read_text(encoding="utf-8"))
+        return 0
+    sys.stdout.write(path.read_text(encoding="utf-8"))
+    try:
+        then = (path.parent / "firmware.sha256").read_text(encoding="utf-8").strip()
+        workspace = Path(load_state(private)["workspace"])
+    except (OSError, json.JSONDecodeError, KeyError):
+        return 0
+    if then != firmware_digest(workspace / "firmware"):
+        print(STALE_LAST.format(n=int(path.parent.name[1:])))
     return 0
 
 
-def take_hint(private: Path, state: dict[str, Any]) -> int:
+def take_hint(private: Path, state: dict[str, Any], wanted: int | None = None) -> int:
+    """The lowest hint not taken yet, or hint ``wanted``; repeating a taken hint is free."""
     try:
         hints = json.loads((private / "hints.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         hints = []
-    if state["hints_left"] == 0 or len(state["hints"]) >= len(hints):
+    taken = {hint["n"] for hint in state["hints"]}
+    if wanted is not None:
+        if not 1 <= wanted <= len(hints):
+            print(NO_SUCH_HINT.format(n=wanted, total=len(hints)))
+            return 3
+        if wanted in taken:
+            print(f"Hint {wanted} (taken before): {hints[wanted - 1]}")
+            return 0
+        n = wanted
+    else:
+        free = [k for k in range(1, len(hints) + 1) if k not in taken]
+        n = free[0] if free else 0
+    if state["hints_left"] == 0 or n == 0:
         print(NO_HINTS)
         return 3
-    n = len(state["hints"]) + 1
     text = hints[n - 1]
     state["hints"].append({"n": n, "block": state["block"], "at": utc_now()})
     state["hints_left"] -= 1
@@ -269,14 +308,72 @@ def take_hint(private: Path, state: dict[str, Any]) -> int:
     print(f"Hint {n}: {text}")
     return 0
 
+def strip_lab_markers(log: str) -> str:
+    lines = [line for line in log.splitlines() if not line.startswith("@@LAB_")]
+    return "\n".join(lines[-LOG_TAIL_LINES:]) + "\n"
+
+
+def check_command(private: Path, state: dict[str, Any]) -> int:
+    """Compile and run the lab's native sample tests on the cluster, outside the twin."""
+    if not state.get("check_cmd"):
+        print(NO_CHECK)
+        return 3
+    limit = state.get("max_block_checks", 6)
+    if state.get("block_checks", 0) >= limit:
+        print(CHECK_CAP.format(limit=limit))
+        return 3
+    checks = state.setdefault("checks", [])
+    n = len(checks) + 1
+    check_dir = private / "checks" / f"c{n:02d}"
+    check_dir.mkdir(parents=True, exist_ok=True)
+    workspace = Path(state["workspace"])
+    command = [
+        state["lab"], "run", "--image", state["image"], "--firmware", str(workspace / "firmware"),
+        "--id", f"{state['run_prefix']}-{check_dir.name}", "--out", str(check_dir),
+        "--cpu", "1", "--mem", "1Gi", "--timeout", str(CHECK_TIMEOUT), "--cmd", state["check_cmd"],
+    ]
+    print("Compiling your firmware with the native sample tests (no twin run)...", flush=True)
+    started, stamp = time.monotonic(), utc_now()
+    try:
+        finished = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        (check_dir / "console.txt").write_bytes(finished.stdout)
+        exit_code = finished.returncode
+    except OSError as exc:
+        (check_dir / "console.txt").write_text(f"Could not start {command[0]}: {exc}\n", encoding="utf-8")
+        exit_code = 127
+    try:
+        metrics = json.loads((check_dir / "metrics.json").read_text(encoding="utf-8"))
+        log = (check_dir / "log.txt").read_text(encoding="utf-8", errors="replace")
+    except (OSError, json.JSONDecodeError):
+        metrics, log = {}, ""
+    infra = not (isinstance(metrics, dict) and metrics.get("status") in INFRA_STATUSES)
+    state = load_state(private)
+    state.setdefault("checks", []).append({
+        "n": n, "block": state["block"], "started": stamp, "exit_code": exit_code,
+        "wall_seconds": round(time.monotonic() - started, 1), "infra_error": infra,
+    })
+    if not infra:
+        state["block_checks"] = state.get("block_checks", 0) + 1
+    save_state(private, state)
+    if infra:
+        print("The check could not start (platform problem, not your code). It was not counted.")
+        return 2
+    sys.stdout.write(strip_lab_markers(log))
+    print(f"check finished with exit code {exit_code}.")
+    return 0 if exit_code == 0 else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="build and run the current firmware on the twin")
     run.add_argument("--session", required=True, type=Path, help="private session directory")
     run.add_argument("--last", action="store_true", help="show the last result again, free of charge")
-    hint = sub.add_parser("hint", help="show the next hint")
+    hint = sub.add_parser("hint", help="show the next hint, or hint N")
     hint.add_argument("--session", required=True, type=Path, help="private session directory")
+    hint.add_argument("number", nargs="?", type=int, help="the hint to take")
+    check = sub.add_parser("check", help="compile and run the native sample tests")
+    check.add_argument("--session", required=True, type=Path, help="private session directory")
     args = parser.parse_args()
 
     if args.command == "run" and args.last:
@@ -289,7 +386,9 @@ def main() -> int:
         return 1
 
     if args.command == "hint":
-        return take_hint(args.session, state)
+        return take_hint(args.session, state, args.number)
+    if args.command == "check":
+        return check_command(args.session, state)
 
     if state["runs_left"] == 0:
         print(NO_RUNS)
@@ -301,7 +400,8 @@ def main() -> int:
     start = args.session / "blocks" / f"b{state['block']:02d}" / "start"
     if pace_n and start.is_dir():
         typed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
-        minutes = pace.block_cost_minutes(typed, pace_n, state["block_minutes"])
+        # Pro rata: a block with little typing may still run when less than a block is left.
+        minutes = pace.typing_minutes(typed, pace_n, state["block_minutes"])
         left = state["minutes_budget"] - state["minutes_used"]
         if minutes > left:
             state["time_refusals"] = state.get("time_refusals", 0) + 1

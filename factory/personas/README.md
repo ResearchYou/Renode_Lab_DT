@@ -11,14 +11,21 @@ are in [PERSONA_MO.md](PERSONA_MO.md).
 # 1. The participant surface (firmware, problem statement, renode notes) from the image:
 python3 factory/personas/session.py extract \
   --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse --out ~/lab-sessions/surfaces/ghosttag
-# 2. A session (blocks of 20 character-minutes; stops on pass, give-up, out of runs or time):
+# 2. A session (stops on pass, give-up, out of runs or time). The scenario sets the length
+#    (GhostTag is an 8-hour hackathon) and the native check a participant runs in the IDE terminal:
 python3 factory/personas/session.py start --persona factory/personas/library/ioana-popescu.yaml \
   --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse \
   --surface ~/lab-sessions/surfaces/ghosttag \
   --hints factory/personas/hints/nrf52840-swarm-ghosttag-apocalypse.md \
   --env TAG_COUNT=6 --env SIMULATION_SECONDS=8 \
+  --session-minutes 480 --block-minutes 40 --max-blocks 0 \
+  --check-cmd 'cp -r /workspace/firmware /tmp/f && cd /tmp/f && gcc -std=c17 -O2 -Wall -Wextra -Werror -I include ghost_protocol.c tests/test_protocol.c -o /tmp/t && /tmp/t' \
   --sessions-root ~/lab-sessions --results-dir factory/results/personas/ghosttag
 ```
+
+Persona files give their typing pace per 20 minutes; longer blocks scale it. The clock charges a
+block its length or its typing time, whichever is longer; `run-twin` is refused only when this
+block's typing alone (pro rata) has used up the session's remaining minutes.
 
 Keep `--sessions-root` outside every git repository: the agent's file tools are limited to
 its workspace, and opencode widens the project to an enclosing repository.
@@ -28,12 +35,16 @@ its workspace, and opencode widens the project to an enclosing repository.
 - [session.py](session.py) builds `<session>/workspace` (the agent's whole world) and
   `<session>/private` (state, brief, config, block snapshots, runs), then calls
   `~/workhorse/run-task-renode.sh` once per block with `WORKHORSE_CFG` set to the session's
-  locked-down opencode config (shell: only `run-twin` and `hint`, alone; no Code Mode or
+  locked-down opencode config (shell: only `run-twin`, `hint` and `check`, alone; no Code Mode or
   automations, no web, no subagents, no files outside the workspace). The config keeps the `{env:FEP_OWNER_TOKEN}` reference; the
   launcher reads the owner token itself.
-- [twin.py](twin.py) is behind `run-twin` and `hint` (wrappers in `private/bin`, on PATH). A run is a cluster job
-  (`factory/bin/lab run`) with the scenario image; the agent sees the log without lab
-  markers, the check list and `output/report.html`. Platform failures are refunded.
+- [twin.py](twin.py) is behind `run-twin`, `hint` and `check` (wrappers in `private/bin`, on PATH).
+  A run is a cluster job (`factory/bin/lab run`) with the scenario image; the agent sees the
+  log without lab markers, the check list and `output/report.html`. Platform failures are
+  refunded. `run-twin --last` says when the firmware changed since that run. `hint N` takes a
+  hint by topic (titles from `## Hint N: title` headings, listed in the brief); repeating a
+  taken hint is free. `check` runs `--check-cmd` in the scenario image (1 CPU, ~5 s), costs no
+  run and no minutes, and is capped per block (`--max-block-checks`, default 6).
 - [feedback.py](feedback.py) holds the feedback form (ratings, the 10 SUS statements, NPS,
   stuck points, mode-specific findings or review) and its validation.
 

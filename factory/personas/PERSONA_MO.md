@@ -47,7 +47,12 @@ You work only inside the workspace directory:
 - `run-twin`: builds your firmware and runs it on the emulated hardware, like the
   **Run** button in the IDE. Type `run-twin` alone (no `./`, no pipes, no other commands). It prints the build output, the run log and the check results.
   The full report is then in `output/report.html` (and `output/results.json` if present).
-- `hint`: shows the next hint from the TA's hint ladder. Hints are counted.
+- `hint`: shows the next hint from the TA's hint ladder; `hint N` asks for hint N (the brief
+  lists the topics), like asking the TA about one thing. Hints are counted; asking again for a
+  hint you already have is free.
+- `check` (only if the brief lists it): what a participant types in the IDE terminal to
+  compile the code and run the sample tests in `firmware/tests/` natively. It shows compiler
+  errors and sample-test results in about a minute, costs no run, and does not run the twin.
 - `journal.md`: your think-aloud notes (see below). `feedback.json`: written at the end.
 
 No other commands, no internet, no files outside the workspace. If you need something the

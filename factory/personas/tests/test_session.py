@@ -34,8 +34,9 @@ def test_config_allows_only_the_twin_commands_and_sets_effort(agent) -> None:
     out = Path(result.stdout.splitlines()[0])
     config = json.loads((out / "private" / "config" / "opencode" / "opencode.json").read_text())
     commands = {"*": "deny"}
-    for form in ("run-twin", "run-twin *", "./run-twin", "./run-twin *", "hint", "hint *", "./hint", "./hint *"):
-        commands[form] = "allow"
+    for name in ("run-twin", "hint", "check"):
+        for form in (name, f"{name} *", f"./{name}", f"./{name} *"):
+            commands[form] = "allow"
     assert config["permission"]["shell"] == commands  # opencode 2.x
     assert config["permission"]["bash"] == commands   # opencode 1.x
     for name in ("task", "subagent", "external_directory", "webfetch", "websearch", "execute", "codemode",
@@ -286,3 +287,57 @@ def test_run_twin_refused_when_the_typing_used_up_the_session(agent, tmp_path: P
     state = json.loads((out / "private" / "state.json").read_text())
     assert state["runs"] == [] and state["time_refusals"] == 1
     assert (out / "workspace" / "firmware" / "main.c").read_text().count("/* changed */") == 70
+
+
+def dry_run_state(agent, tmp_path: Path, *extra: str) -> tuple[dict, str]:
+    result = agent([], "--dry-run", *extra)
+    assert result.returncode == 0, result.stderr
+    out = Path(result.stdout.splitlines()[0])
+    state = json.loads((out / "private" / "state.json").read_text())
+    return state, (out / "private" / "brief.md").read_text()
+
+
+def test_session_minutes_and_block_length_scale_the_pace(agent, tmp_path: Path) -> None:
+    state, brief = dry_run_state(agent, tmp_path, "--max-blocks", "0", "--session-minutes", "480",
+                                 "--block-minutes", "40")
+    assert state["minutes_budget"] == 480
+    assert state["pace_lines"] == 20  # 10 lines per 20 minutes -> 20 per 40-minute block
+    assert "- 480 minutes of the character's time; a block normally takes 40 minutes." in brief
+    assert "about 20 changed code lines per 40-minute block" in brief
+
+
+def test_brief_offers_check_only_when_the_lab_defines_it(agent, tmp_path: Path) -> None:
+    state, brief = dry_run_state(agent, tmp_path)
+    assert "`check`" not in brief and state["check_cmd"] is None
+    state, brief = dry_run_state(agent, tmp_path, "--check-cmd", "make test", "--max-block-checks", "3",
+                                 "--sessions-root", str(tmp_path / "sessions-2"))
+    assert "- `check`: what you would type in the IDE terminal" in brief
+    assert "you can use it 3 times per block" in brief
+    assert state["check_cmd"] == "make test" and state["max_block_checks"] == 3
+
+
+def test_hint_titles_parsed_and_listed() -> None:
+    text = "# Hints\n\n## Hint 1: where to start\nread\n\n## Hint 2\nsecond\n\n## Hint 3 - SipHash\nthird\n"
+    assert session.parse_hints(text) == ["read", "second", "third"]
+    assert session.parse_hint_titles(text) == ["where to start", "", "SipHash"]
+    brief = session.render_brief({"id": "x", "name": "X"}, minutes=60, runs=3, hints=2, max_block_runs=2,
+                                 block_minutes=20, hint_titles=session.parse_hint_titles(text))
+    assert "- Hint topics: 1. where to start; 3. SipHash." in brief
+    assert "`hint N` for hint N" in brief
+
+
+def test_block_message_states_the_pace() -> None:
+    persona = {"name": "Test Persona"}
+    state = {"minutes_used": 40.0, "minutes_budget": 480, "runs_left": 6, "hints_left": 3,
+             "block_minutes": 40, "pace_lines": 20}
+    message = session.block_message(2, state, persona, None)
+    assert "At your pace about 20 changed lines fit in this 40-minute block." in message
+
+
+def test_run_allowed_with_less_than_a_block_left_when_nothing_was_typed(agent, tmp_path: Path) -> None:
+    # Block 1 types 55 lines (110 of 120 minutes); block 2 runs at once with 10 minutes left.
+    result = agent([{"edit": 54}, {"twin": True}, {}])
+
+    assert result.returncode == 0, result.stderr
+    state = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "state.json").read_text())
+    assert len(state["runs"]) == 1 and state["time_refusals"] == 0

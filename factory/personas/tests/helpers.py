@@ -20,6 +20,7 @@ from pathlib import Path
 args = sys.argv[1:]
 out = Path(args[args.index("--out") + 1])
 out.mkdir(parents=True, exist_ok=True)
+(out / "args.json").write_text(json.dumps(args))
 (out / "log.txt").write_text("@@LAB_START@@\\nbuild ok\\n[PASS] frame crc\\n"
                              "[FAIL] replay refused: got accept\\n@@LAB_METRICS@@ {}\\n")
 if os.environ.get("FAKE_INFRA") == "1":

@@ -7,6 +7,8 @@ that much typing takes; nothing is ever deleted.
 
     changed_lines(start_dir, firmware_dir)        -> 57
     block_cost_minutes(57, 25, 20)                -> 45.6
+    typing_minutes(57, 25, 20)                    -> 45.6   (12 lines -> 9.6)
+    scaled_pace(25, 40)                           -> 50     (persona paces are per 20 minutes)
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ import difflib
 from pathlib import Path
 
 MAX_TEXT_BYTES = 1024 * 1024
+PACE_BLOCK_MINUTES = 20  # persona files give lines_per_block for a 20-minute block
 SKIP_PARTS = ("build", ".git", "__pycache__")
 
 
@@ -66,3 +69,21 @@ def block_cost_minutes(typed: int, pace_lines: int | None, block_minutes: int) -
     if not pace_lines or typed <= pace_lines:
         return float(block_minutes)
     return block_minutes * typed / pace_lines
+
+
+def typing_minutes(typed: int, pace_lines: int | None, block_minutes: int) -> float:
+    """Minutes the typing alone has taken so far: pro rata, with no minimum.
+
+    ``twin.py`` compares this with the session time left before a run, so a block with little
+    typing can still run even when less than a whole block of time remains.
+    """
+    if not pace_lines:
+        return 0.0
+    return block_minutes * typed / pace_lines
+
+
+def scaled_pace(lines_per_block: int | None, block_minutes: int) -> int | None:
+    """A persona's 20-minute pace converted to the session's block length."""
+    if not lines_per_block:
+        return None
+    return max(1, round(lines_per_block * block_minutes / PACE_BLOCK_MINUTES))
