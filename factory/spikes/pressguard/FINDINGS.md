@@ -149,3 +149,42 @@ about 1800 frames per virtual s. Options, cheapest first:
    not enough.
 
 Q2, Q3 and Q6 are still unmeasured; `analyze.py` can answer them now that frames arrive.
+
+## 8. Rates probe (review, runs cz-ps-rates1, cz-ps-rates2)
+
+[`rates.sh`](rates.sh) builds the node in variants and runs all five machines, quantum 100 us,
+5 virtual s each, one Renode at a time in a 4-CPU job. The periods and a `LOG_FRAMES` /
+`LOG_NET_FRAMES` switch are `EXTRA_CFLAGS` overrides in `node/src/main.c`. "Doubled" means
+telegrams (`OUT`, `INPUT`) every 8 ms, crosslink `XSTATE` and the channel scan every 4 ms.
+Wall seconds include Renode's start (about 3.5 s).
+
+| Variant | Tick | Periods | Per-frame log lines | Wall s | Wall s per virtual s | Peak GiB | Frames ok at n0 |
+|---|---|---|---|---|---|---|---|
+| base | tickless 10 kHz | spec | all nodes | 105.0 | 21.0 | 2.01 | 7696 |
+| tick2k | fixed 2 kHz | spec | all nodes | 93.5 | 18.7 | 1.90 | 7694 |
+| nolog | fixed 2 kHz | spec | none | 68.4 | 13.7 | 1.58 | 7688 |
+| slow | fixed 2 kHz | doubled | all nodes | 57.5 | 11.5 | 1.45 | 3946 |
+| slownolog | fixed 2 kHz | doubled | none | 45.5 | 9.1 | 1.30 | 3944 |
+| slowev | fixed 2 kHz | doubled | network node only (`FWD`) | 51.7 | 10.3 | 1.34 | 3944 |
+
+- `base` reproduces cz-ps-cost1 (104.55 s), so the rows compare.
+- Every variant: 0 bad frames, 0 overflows, the plant 5995 steps with 0 late steps.
+- The fixed tick saves only 11% here: the traffic, not the kernel tick, sets the cost.
+- A log line per frame costs about a quarter of the run.
+- Halving the frame rate costs about half.
+
+**Decision (review, 2026-12-14):**
+- Fixed 2 kHz tick on every node, as the contract says.
+- Doubled periods: 8 ms telegrams, 4 ms crosslink, 4 ms scan.
+- Per-frame lines only on the trusted network node, whose `FWD` log is the evidence. The
+  channels' consoles are not graded.
+
+At about 10.3 wall s per virtual s, a 5-minute harness run holds about 25 virtual s. SPEC.md
+must therefore:
+- recompute the response-time and watchdog figures of sections 3, 5 and 6 for the doubled
+  periods (the 20 ms partner-lost and the F8 "+24 ms" rules scale with the telegram period);
+- compress the fault plan of section 6 (today F8 at 40-75 s and X1 at 90-98 s) into
+  25 virtual s.
+
+Keeping the spec rates would leave about 15 virtual s (18.7 wall s per virtual s with all
+logs).
