@@ -40,6 +40,10 @@ import pace
 LOG_FULL_LINES = 300
 LOG_HEAD_LINES = 60
 LOG_TAIL_LINES = 200
+# A human scrolls or searches the terminal for the red lines; the persona only gets the clip.
+# So the [FAIL] lines (and their indented detail) of the hidden middle are lifted into the
+# view: run r14 of GhostTag round 5 hid an endurance failure's detail behind 930 build lines.
+LOG_LIFTED_LINES = 40
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024
 INFRA_STATUSES = ("completed", "completed-uncollected")
 # Two digits by convention; a refunded run can push the count past 99.
@@ -104,13 +108,35 @@ def strip_markers(log: str) -> list[str]:
     return [line for line in log.splitlines() if not line.startswith("@@LAB_")]
 
 
+def hidden_failures(lines: list[str]) -> list[str]:
+    """`[FAIL]` lines and the indented detail lines right after them, at most LOG_LIFTED_LINES."""
+    lifted: list[str] = []
+    in_failure = False
+    for line in lines:
+        if line.lstrip().startswith("[FAIL]"):
+            in_failure = True
+            lifted.append(line)
+        elif in_failure and line[:1] in (" ", "\t") and line.strip():
+            lifted.append(line)
+        else:
+            in_failure = False
+        if len(lifted) >= LOG_LIFTED_LINES:
+            break
+    return lifted[:LOG_LIFTED_LINES]
+
+
 def visible_lines(lines: list[str], saved_as: str) -> str:
-    """The whole log when short; otherwise head, a pointer to the saved copy, and tail."""
+    """The whole log when short; otherwise head, a pointer to the saved copy, the failure lines
+    of the part not shown, and tail."""
     if len(lines) <= LOG_FULL_LINES:
         return "\n".join(lines)
     hidden = len(lines) - LOG_HEAD_LINES - LOG_TAIL_LINES
     marker = f"[... {hidden} lines not shown here; the whole log is in {saved_as} ...]"
-    return "\n".join(lines[:LOG_HEAD_LINES] + [marker] + lines[-LOG_TAIL_LINES:])
+    shown = lines[:LOG_HEAD_LINES] + [marker]
+    lifted = hidden_failures(lines[LOG_HEAD_LINES:len(lines) - LOG_TAIL_LINES])
+    if lifted:
+        shown += ["[failure lines from the part not shown:]"] + lifted + ["[... end of those failure lines ...]"]
+    return "\n".join(shown + lines[-LOG_TAIL_LINES:])
 
 
 def save_log(workspace: Path, name: str, lines: list[str]) -> str:

@@ -261,3 +261,41 @@ def test_check_runs_lab_with_command_and_cap(session: Path) -> None:
     capped = run_cmd(session, "check")
     assert capped.returncode == 3
     assert capped.stdout == "You already used check 1 times in this block.\n"
+
+
+def test_failures_in_the_hidden_part_are_lifted_into_the_view() -> None:
+    import twin
+
+    lines = [f"build {i}" for i in range(100)]
+    lines[70:73] = ["[FAIL] endurance: erase count", "       expected 1  got 0", "[PASS] rollover"]
+    lines += [f"tail {i}" for i in range(250)]
+
+    view = twin.visible_lines(lines, "logs/run-01.log").splitlines()
+
+    marker = view.index("[... 90 lines not shown here; the whole log is in logs/run-01.log ...]")
+    assert marker == twin.LOG_HEAD_LINES
+    assert view[marker + 1:marker + 5] == [
+        "[failure lines from the part not shown:]",
+        "[FAIL] endurance: erase count",
+        "       expected 1  got 0",
+        "[... end of those failure lines ...]",
+    ]
+    assert "[PASS] rollover" not in view and view[-1] == "tail 249"
+
+
+def test_no_failure_section_when_the_hidden_part_has_none() -> None:
+    import twin
+
+    lines = [f"line {i}" for i in range(400)]
+
+    view = twin.visible_lines(lines, "logs/run-01.log")
+
+    assert "failure lines" not in view
+
+
+def test_lifted_failure_lines_are_capped() -> None:
+    import twin
+
+    hidden = [f"[FAIL] check {i}" for i in range(100)]
+
+    assert len(twin.hidden_failures(hidden)) == twin.LOG_LIFTED_LINES
