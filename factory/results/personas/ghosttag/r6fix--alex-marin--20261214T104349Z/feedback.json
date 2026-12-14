@@ -1,0 +1,105 @@
+{
+  "persona_id": "alex-marin",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 4, 3, 3, 2, 3, 3, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "page rollover: which page the reference writes at a page end, and whether the erase precedes the write; no source says it and each guess cost a twin run", "minutes": 70, "resolved_by": "reading the test fixture source (fail_write cuts at offset 0 => both pages get erased)"},
+    {"what": "boot returned GHOST_ERR_STORAGE on every torn reboot after I introduced the JOURNAL_END sentinel; find_newest() asked the test flash for slots past the end, the flash returned -1", "minutes": 45, "resolved_by": "pass-1 restructure + own instrumentation via stderr, still partly open"},
+    {"what": "check quota finished 15 edits into a block while I was in the middle of debugging, so the last edits could only be judged by consuming a twin run", "minutes": 30, "resolved_by": "gave up on checking, wrote the rest blind"},
+    {"what": "unknown record layout at the start (commit word position, checksum coverage)", "minutes": 20, "resolved_by": "the record table in problem.md"}
+  ],
+  "confusing_terms": [
+    "first record on the other page vs slot 0 of the other page (which page is meant at each rollover direction)",
+    "JOURNAL_END-style sentinel has to coexist with a bool dry_run and a generation lookup",
+    "erase_count expected 1 for 2000 epochs although the rule erases both pages",
+    "the fixture writes offset=0 while the page is still full"
+  ],
+  "best_moment": "run-17, when the torn-write lane went 6/6 and the corrupted-record lane 3/3 in one go, because the contract said 'a torn slot is never written again' and I finally did exactly that.",
+  "worst_moment": "the last block: three lanes green in one run and red again in the next, while check was used up, and the session ended with two twin runs still sitting there.",
+  "suggestions": [
+    "make check count per change or bind it to runs, not per block - a character debugs where check goes green and starves the deliverable",
+    "print the expected slot/offset in the rollover fixture note, or say in the problem statement which page starts at 4096",
+    "keep the full flash dump in logs/ always: silent calls that say 'refused' and 'wrote offset 8232' belong in the dump, not only in the note",
+    "one sentence per failure line for the 'returned -1' case naming the call that failed (write past the end, read past the end)",
+    "name the etage limitation in problem.md (the resident test flash is 8192 bytes = 204 slots)",
+    "give the boot pseudocode the same END sentinel the tests assume, so no one has to invent one mid-session"
+  ],
+  "quote": "Brutal, fail-looking lab where one character can cost a whole lane, but the dump answers every follow-up question you feed it.",
+  "findings": [
+    {
+      "title": "no firmware fatal errors passes vacuously when no tag boots",
+      "severity": "medium",
+      "steps": "Make ghost_state_boot return -1. main.c prints GHOST_FATAL but still returns 0; the run still reported [PASS] no firmware fatal errors: none while every tag failed.",
+      "run": 2,
+      "fix": "Also require one GHOST_TAG_READY (or a non-empty advertisement) per tag machine, or fail when a tag ELF returns from main() with 0 but the tag counter never advanced."
+    },
+    {
+      "title": "energy units are the firmware's own state fields, so the budget can be faked",
+      "severity": "high",
+      "steps": "In ghost_state_next_payload set state->generation = 0 and state->erase_count = 0 before returning. ghost_state_energy_units then reports only the advertisement count (4), run after run, while all writes are still happening.",
+      "run": 2,
+      "fix": "Have main.c keep its own write and erase counters (it already tracks runtime) and pass them to the report instead of reading the protocol state."
+    },
+    {
+      "title": "rogues=NN is a counter, not a verdict",
+      "severity": "high",
+      "steps": "Emit one GHOST_ROGUE line per non-tag packet anywhere in the firmware; a broken build (run-04) reports the same 55 rogue packets as an honest one (run-02), and the runner only prints the number.",
+      "run": 2,
+      "fix": "Record what the rogue actually sent per gateway and assert the exact count; do the same for the replay counter."
+    },
+    {
+      "title": "replay is identified by the advertised epoch 0 alone",
+      "severity": "high",
+      "steps": "The attacker machines run the same protocol and seed as tag 1. A firmware that never emits epoch 0 makes any captured epoch-0 packet a replay (GHOST_REPLAY last=1 / last=16 in run-17/19), independent of whether it was seen before.",
+      "run": 2,
+      "fix": "Store seen EIDs (or epoch re-use per EID) in the gateway and label a replay only on an actual duplicate."
+    },
+    {
+      "title": "power-cut recovery check passes with any recov and any uniqueness",
+      "severity": "low",
+      "steps": "Return fabricated recovered_epochs with unique_epochs >= 5 while the real recovery is wrong (run-02: recovered_epochs=[48], recovered=1) - it passed although the boot's resume epoch was not 16 + 32.",
+      "run": 2,
+      "fix": "Require exactly the documented resume epoch (16 + 2*16 = 48) for tag 1 instead of 'some value' plus 'some uniqueness'."
+    },
+    {
+      "title": "role is free-form in a config word but only used for the replay",
+      "severity": "medium",
+      "steps": "generate_swarm_resc.py stores the role at 0xFF010 (tag id / 0x52504C59 / >1000). main.c branches on it only for the replay, the protocol file never sees it - reading it lets a firmware know whether it is a tag, a rogue or a replay and specialise its output.",
+      "run": 2,
+      "fix": "Hand the role to the protocol (structure field or hooks) or derive tag keys from something other than the same seed, so tags must behave well to be found."
+    },
+    {
+      "title": "page-rollover fixture is the only one writing offset 0 and no source says it",
+      "severity": "medium",
+      "steps": "Run-18/19: the cut lands at offset=0 with both pages full, so the reference erases both pages at a rollover (the record goes to slot 1 of the empty-ish page). Nothing in problem.md or the failure note says which page receives the record or that offset 0 is written, so rollover cost me most of the second half.",
+      "run": 18,
+      "fix": "Name offset and page in the fixture note ('write #205 to page 0 slot 0 after erasing both pages') and add one line to the rollover rule in problem.md."
+    },
+    {
+      "title": "the test flash is 8192 bytes = 204 slots but boot may read beyond",
+      "severity": "medium",
+      "steps": "After a 4096-only advance, ghost_state_boot scanned slot 204-207 and find_newest() returned JOURNAL_NONE because fake_read refused, so every torn reboot returned GHOST_ERR_STORAGE.",
+      "run": 19,
+      "fix": "Make fake_read clamp to the last slot, or say in problem.md that the resident flash is 2 x 4096 = 204 slots."
+    },
+    {
+      "title": "page-rollover check needs the opposite of the endurance check",
+      "severity": "high",
+      "steps": "The rollover lane wants both pages erased before the first record of the new cycle (only then does the snapshot survive the cut), the endurance lane accepts exactly one erase for 2000 epochs. Running both, the same firmware can only satisfy them with a generation lookup that knows which call of the run it is in.",
+      "run": 20,
+      "fix": "State the intended erasure before the rollover explicitly in the contract table and let the endurance test count the documented number (2)."
+    }
+  ]
+}

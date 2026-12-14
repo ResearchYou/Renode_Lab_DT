@@ -1,0 +1,42 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": false,
+  "minutes_spent": 90,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The lane byte of the ratchet and the key layout (the record table says key 16..31 is 16 bytes); I only found the key layout, not the lane numbering", "minutes": 25, "resolved_by": "the worked 40-byte record table in problem.md (guessed the lane 0/1 order)"},
+    {"what": "After a power cut at the rollover, the retry wrote the incremented erase count into the half-written record: a 0 bit had to become 1, which flash cannot do; took three attempts to understand the fixture continues after the break", "minutes": 30, "resolved_by": "reading fake_write in firmware/tests/test_protocol.c"},
+    {"what": "A half-written record has a non-0xff magic, so my 'slot erased' test skipped it and the journal ran away; needed a separate 'blank body' notion", "minutes": 20, "resolved_by": "the run 3 failure dump (nothing written)"},
+    {"what": "The rollover tighten check (2/5 in every run): same failure text whether the first or the second pass after the cut is meant, no hint which", "minutes": 15, "resolved_by": "not resolved"}
+  ],
+  "confusing_terms": [
+    "lane 0 / lane 1 (is it a counter byte or a byte inside the SipHash input?)",
+    "resume epoch vs RAM epoch",
+    "uncertain / non-erased invalid slot",
+    "erase count",
+    "tighten, not used in the problem text at all",
+    "body and half-written body"
+  ],
+  "best_moment": "The first run where the fleet rejected the clone and the replay and tag 1 came back at epoch 16 — that is the whole point of the design and it worked first time.",
+  "worst_moment": "The same rollover failure came back unchanged in two runs although the 0→1 rule had already been explained once, and the fixture keeps counting after its own break — for a hardware person that reads as a second cut at the same address.",
+  "suggestions": [
+    "Name the lane byte explicitly in the problem (e.g. 'lane is the last input byte, 0 for bytes 0..7, 1 for bytes 8..15').",
+    "Say in the 0→1 message that the write only writes the first half before it fails, i.e. what is actually in flash afterwards.",
+    "Give the rollover checks a line each: which pass after the cut, and whether the retry is expected to be commit-only or a whole body.",
+    "The problem file should mention the tighten pass at least once.",
+    "Show the energy cost of a retry somewhere so a gratuitous second body write is detected.",
+    "One extra run of budget: one build-and-run of the twin per change is the only way to see a rollover test."
+  ],
+  "quote": "The protocol part is a clean datasheet exercise and the register/flash discipline is exactly what I do at work, but a rollover retry that is not allowed to write the record it already half wrote is genuinely tricky, and the build-time formula (I changed about 500 lines in one block and the run was refused) is what ended me."
+}
