@@ -1,0 +1,24 @@
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus WriteDoubleWord 0x40006400 0x10000
+sysbus WriteDoubleWord 0x40006800 0x10000
+sysbus WriteDoubleWord 0x080FC000 0x100
+sysbus.usart2 CreateFileBackend @/tmp/out/n0.log true
+mach create "n1"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus WriteDoubleWord 0x40006400 0x10000
+sysbus WriteDoubleWord 0x40006800 0x10000
+sysbus WriteDoubleWord 0x080FC000 0x101
+sysbus.usart2 CreateFileBackend @/tmp/out/n1.log true
+emulation SetGlobalSerialExecution true
+emulation CreateCANHub "bus"
+mach set "n0"
+connector Connect sysbus.can1 bus
+mach set "n1"
+connector Connect sysbus.can1 bus
+emulation RunFor "00:00:01.300000"
+quit
