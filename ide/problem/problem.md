@@ -38,6 +38,9 @@ boundary. Your job is the replay check that separates them.
 - **Guard byte** - the fixed byte `0x7E` at offset 63, outside the CRC. It
   marks the end of a frame, so a report that is short, shifted or cut off is
   caught even where the CRC alone could look plausible.
+- **Ring** - the token's memory of the last 8 accepted (nonce, challenge)
+  pairs. It is first in, first out: once it holds 8 pairs, each newly accepted
+  pair replaces the oldest one. It is searched as a whole.
 - **Replay** - an old, correctly authenticated request sent again, so that the
   token counts one touch twice.
 - **Touch** - a user presence bit the host sets in the status register; the
@@ -145,13 +148,16 @@ Rows that build on an earlier request name the pair as (nonce, fill) below.
 - The token remembers the last `TOKEN_REPLAY_WINDOW` = 8 accepted pairs in a
   ring. A request whose pair is in the ring is a replay.
 - Stale rule: once the ring is full, a request whose nonce is lower than the
-  lowest nonce in the ring is also a replay (it is older than anything the
+  lowest nonce among the 8 stored pairs is also a replay (it is older than anything the
   token still remembers; the honest host sends increasing nonces).
 - A request with a nonce already in the ring but a different challenge is NOT
   a replay.
-- Precedence when several errors apply: bad CRC (`ERR_CRC`), unknown command
-  (`ERR_CMD`), no touch (`ERR_TOUCH`), replay (`ERR_REPLAY`). The first that
-  applies is returned.
+- Precedence when several errors apply. The checks run in this order, and the
+  first that fails is returned:
+  1. bad CRC: `ERR_CRC`;
+  2. unknown command: `ERR_CMD`;
+  3. no touch: `ERR_TOUCH`;
+  4. replay: `ERR_REPLAY`.
 - A rejected request changes neither the counter nor the ring.
 - The ring lives in RAM; a reset forgets it (a known limit of this lab token).
 
@@ -189,9 +195,9 @@ the window rejects it.
 
 Implement `auth_is_replay` and `auth_remember` in `firmware/main.c`. The
 starter remembers only one request and compares the sequence number, so a
-replay sent with a new sequence is accepted; it also checks touch before the
-replay check, so a replay without touch answers `ERR_TOUCH` instead of
-`ERR_REPLAY`. The protocol header already defines `TOKEN_REPLAY_WINDOW`.
+replay sent with a new sequence is accepted; it also checks replay before
+touch, so a replay without touch answers `ERR_REPLAY` where the precedence
+rule wants `ERR_TOUCH`. The protocol header already defines `TOKEN_REPLAY_WINDOW`.
 
 The starter's `last_nonce`, `last_challenge`, `last_seq` and `have_last_auth`
 statics belong to the one-request check; delete them once the ring replaces it
