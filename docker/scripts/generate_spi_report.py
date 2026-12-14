@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
-generate_spi_report.py
-Parses master/slave UART outputs from the dual-STM32F746 STMP v1 test
-and produces a self-contained HTML report at /workspace/output/report.html.
+generate_spi_report.py [CHECKS_FILE]
+
+Renders the dual-STM32F746 STMP v1 test run as a self-contained HTML report. The verdict
+is not computed here: run_spi_test.sh writes one "[PASS] label" / "[FAIL] label" line per
+check to CHECKS_FILE (default /workspace/output/checks.txt), and this script renders those
+lines, so the report and the shell verdict cannot disagree. Usage:
+
+    python3 docker/scripts/generate_spi_report.py /workspace/output/checks.txt
 """
 
 import re, sys, json, base64, os
-from datetime import datetime
+from datetime import datetime, timezone
 
 try:
     import matplotlib
@@ -23,6 +28,7 @@ MASTER_UART = os.path.join(OUTPUT_DIR, "master_uart.txt")
 SLAVE_UART  = os.path.join(OUTPUT_DIR, "slave_uart.txt")
 RENODE_LOG  = os.path.join(OUTPUT_DIR, "renode.log")
 REPORT_PATH = os.path.join(OUTPUT_DIR, "report.html")
+CHECKS_PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(OUTPUT_DIR, "checks.txt")
 
 EXCHANGE_LABELS = {
     1:  "PING",
@@ -70,6 +76,12 @@ def read_file(path):
             return f.read()
     except FileNotFoundError:
         return ""
+
+
+def parse_checks(text):
+    """Return [(ok, label)] in the order the shell printed them."""
+    return [(m.group(1) == "PASS", m.group(2).strip())
+            for m in re.finditer(r"^\[(PASS|FAIL)\] (.+)$", text, re.MULTILINE)]
 
 
 def parse_master(text):
@@ -147,23 +159,30 @@ def frame_row(n, actual_mosi, actual_miso):
             f'{cell(exp_miso, got_miso)}</tr>')
 
 
-def build_report(master, slave, actual_mosi, actual_miso,
+def build_report(checks, master, slave, actual_mosi, actual_miso,
                  master_raw, slave_raw, log_raw):
     chart_b64 = make_chart(master)
     passed_count = len(master["pkt_ok"])
     failed_count = len(master["pkt_fail"])
-    overall = master["all_passed"] and slave["all_done"]
+    failed_checks = [label for ok, label in checks if not ok]
+    overall = bool(checks) and not failed_checks
     badge_bg = "#4caf50" if overall else "#f44336"
     badge_text = "ALL PASS" if overall else "FAIL"
 
     rows = "\n".join(frame_row(n, actual_mosi, actual_miso) for n in range(1, 11))
+    check_rows = "\n".join(
+        f'<tr><td style="background:{"#e8f5e9" if ok else "#ffebee"}">'
+        f'{"PASS" if ok else "FAIL"}</td><td>{label}</td></tr>'
+        for ok, label in checks) or '<tr><td colspan="2">no checks ran</td></tr>'
 
     chart_html = (f'<img src="data:image/png;base64,{chart_b64}" '
                   f'style="max-width:100%;margin:12px 0"/>'
                   if chart_b64 else "<p><em>matplotlib not available</em></p>")
 
+    timestamp = datetime.now(timezone.utc)
+
     summary_data = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": timestamp.isoformat(),
         "master_start": master["start"],
         "master_all_passed": master["all_passed"],
         "slave_start": slave["start"],
@@ -197,11 +216,19 @@ def build_report(master, slave, actual_mosi, actual_miso,
 </head>
 <body>
 <h1>STMP v1 — Dual STM32F746 SPI Protocol Test Report</h1>
-<p>Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC</p>
+<p>Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S')} UTC</p>
 <p><span class="badge">{badge_text}</span>
-   &nbsp; Exchanges: {passed_count} passed / {failed_count} failed</p>
+   &nbsp; Harness checks: {len(checks) - len(failed_checks)} passed /
+   {len(failed_checks)} failed</p>
 
 {chart_html}
+
+<h2>Harness Checks</h2>
+<p>Printed by the test runner.</p>
+<table>
+<thead><tr><th style="width:4em">Result</th><th>Check</th></tr></thead>
+<tbody>{check_rows}</tbody>
+</table>
 
 <h2>Per-Exchange Frame Verification</h2>
 <p>MOSI = master&rarr;slave request; MISO = slave&rarr;master response.
@@ -230,23 +257,24 @@ def build_report(master, slave, actual_mosi, actual_miso,
 
 
 def main():
+    checks_raw = read_file(CHECKS_PATH)
     master_raw = read_file(MASTER_UART)
     slave_raw  = read_file(SLAVE_UART)
     log_raw    = read_file(RENODE_LOG)
 
+    checks = parse_checks(checks_raw)
     master = parse_master(master_raw)
     slave  = parse_slave(slave_raw)
     actual_mosi, actual_miso = parse_log(log_raw)
 
-    html = build_report(master, slave, actual_mosi, actual_miso,
+    html = build_report(checks, master, slave, actual_mosi, actual_miso,
                         master_raw, slave_raw, log_raw)
     with open(REPORT_PATH, "w") as f:
         f.write(html)
     print(f"Report written to {REPORT_PATH}")
 
-    total_checks = 10
-    passed = sum(1 for n in range(1, 11) if n in master["pkt_ok"])
-    print(f"Checks: {passed}/{total_checks} passed")
+    failed = sum(1 for ok, _ in checks if not ok)
+    print(f"Checks: {len(checks) - failed}/{len(checks)} passed")
 
 
 if __name__ == "__main__":

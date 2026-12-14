@@ -198,65 +198,29 @@ void DMA2_Stream2_IRQHandler(void)
         return;
     }
 
-    switch (req->cmd) {
-
-    case STMP_CMD_PING_REQ:
-        uart_puts("SLAVE: ["); UART_INT(req->seq); uart_puts("] PING\r\n");
-        stmp_init_pkt(rsp, req->seq, STMP_CMD_PING_RSP);
-        rsp->payload[0] = req->seq;
-        stmp_finalize(rsp);
-        break;
-
-    case STMP_CMD_REG_WR: {
-        uint8_t  reg = req->payload[0];
-        uint32_t val = stmp_get_u32le(&req->payload[1]);
-        uart_puts("SLAVE: ["); UART_INT(req->seq);
-        uart_puts("] REG_WR["); UART_INT(reg); uart_puts("]=");
-        UART_HEX(val); uart_puts("\r\n");
-        stmp_init_pkt(rsp, req->seq, STMP_CMD_REG_WR_ACK);
-        rsp->payload[0] = reg;
-        if (reg < STMP_REG_COUNT) {
-            reg_table[reg]  = val;
-            rsp->payload[1] = STMP_STATUS_OK;
-        } else {
-            rsp->payload[1] = STMP_STATUS_ERR_REG;
-            slave_err_count++;
-        }
-        stmp_finalize(rsp);
-        break;
-    }
-
-    case STMP_CMD_REG_RD: {
-        uint8_t reg = req->payload[0];
-        uart_puts("SLAVE: ["); UART_INT(req->seq);
-        uart_puts("] REG_RD["); UART_INT(reg); uart_puts("]\r\n");
-        stmp_init_pkt(rsp, req->seq, STMP_CMD_REG_RD_RSP);
-        rsp->payload[0] = reg;
-        if (reg < STMP_REG_COUNT)
-            stmp_put_u32le(&rsp->payload[1], reg_table[reg]);
-        else
-            slave_err_count++;
-        stmp_finalize(rsp);
-        break;
-    }
-
-    case STMP_CMD_STAT_REQ:
-        uart_puts("SLAVE: ["); UART_INT(req->seq); uart_puts("] STAT\r\n");
-        stmp_init_pkt(rsp, req->seq, STMP_CMD_STAT_RSP);
-        stmp_put_u32le(&rsp->payload[0], slave_rx_count);
-        stmp_put_u32le(&rsp->payload[4], slave_tx_count);
-        stmp_put_u32le(&rsp->payload[8], slave_err_count);
-        stmp_finalize(rsp);
-        break;
-
-    default:
-        slave_err_count++;
-        uart_puts("SLAVE: ["); UART_INT(req->seq); uart_puts("] UNKNOWN_CMD\r\n");
-        stmp_init_pkt(rsp, req->seq, STMP_CMD_STAT_RSP);
-        rsp->payload[0] = STMP_STATUS_ERR_CMD;
-        stmp_finalize(rsp);
-        break;
-    }
+    /*
+     * TODO 3: replace the stats-only placeholder at the end of this function with a
+     * real answer in `rsp`, built with stmp_init_pkt() and the CRC fixed up in the one
+     * place below. problem.md has the layout, opcodes and status codes.
+     *
+     *   0x10 PING_REQ   -> 0x11 PING_RSP, payload[0] = req->seq
+     *   0x20 REG_WR     -> 0x21 REG_WR_ACK, payload[0] = reg, payload[1] = status;
+     *                      store the little-endian value from payload[1..4] in reg_table
+     *   0x30 REG_RD     -> 0x31 REG_RD_RSP, payload[0] = reg, payload[1..4] = value little-endian
+     *   0x40 STAT_REQ   -> 0x41 STAT_RSP, payload[0..3] = rx_count,
+     *                      payload[4..7] = tx_count, payload[8..11] = err_count, all LE
+     *   anything else   -> 0x41 STAT_RSP, payload[0] = STMP_STATUS_ERR_CMD, err_count++
+     *
+     * A reg id >= STMP_REG_COUNT answers STMP_STATUS_ERR_REG and counts as an error.
+     * Every case also prints the "SLAVE: [<seq>] ..." line its name shows below.
+     *
+     * For now every request is answered with a STAT_RSP plus the counters.
+     */
+    (void)req;
+    stmp_init_pkt(rsp, req->seq, STMP_CMD_STAT_RSP);
+    stmp_put_u32le(&rsp->payload[0], slave_rx_count);
+    stmp_put_u32le(&rsp->payload[4], slave_tx_count);
+    stmp_put_u32le(&rsp->payload[8], slave_err_count);
 
     slave_tx_count++;
     BCTRL_CTRL |= BCTRL_CTRL_ACK_RX;
