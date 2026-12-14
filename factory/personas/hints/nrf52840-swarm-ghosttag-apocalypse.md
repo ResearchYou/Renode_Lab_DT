@@ -16,7 +16,7 @@ Packet (TODO 3): fill bytes 0..11 from the packet table (little-endian), then th
 Verification (TODO 4): recompute EID and MAC for the claimed epoch and compare all 16 bytes without returning early (accumulate differences with |=). Reject a wrong company ID or version, and any epoch above 1,000,000, before doing any crypto.
 
 ## Hint 6: journal records (TODO 5)
-Journal records are 40 bytes: write bytes 0..35 (body plus CRC32 over bytes 0..31) in one write, then the commit word 0xC01117ED in a second, final write. On boot, scan every 40-byte slot in both pages; a record counts only if magic, CRC and commit are all valid. The newest is the one with the highest generation.
+Journal records are 40 bytes: write bytes 0..35 (body plus CRC32 over bytes 0..31) in one write, then the commit word 0xC01117ED in a second, final write. On boot, scan every 40-byte slot in both pages; a record counts only if magic, CRC and commit are all valid. The newest is the one with the highest generation. When a journal check fails, read the journal dump printed under it: `commit=missing`, `crc=bad` or a 0-to-1 write trace usually names the bug.
 
 ## Hint 7: leases and recovery (TODOs 5-6)
 Leases: before the first advertisement, persist a record whose resume epoch is 16 epochs ahead, and emit epochs up to it. After a reboot, resume from the saved future epoch and reserve the next lease before emitting. If you find a non-erased but invalid slot after the newest valid record, a write was torn: skip ahead two lease widths (32 epochs) to be safe.
