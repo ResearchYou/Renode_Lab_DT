@@ -54,6 +54,22 @@ RUN git clone --depth 1 https://github.com/matgla/Renode_RP2040.git /opt/renode-
             -e 's/limit: 0xffffffffffffffff/limit: (long)0x7fffffffffffffff/g' \
         {} +
 
+# Renode platform files apply an SVD from dl.antmicro.com at every start. Cluster pods have
+# no DNS, so each run spent about 100 s in five download retries. Fetch every referenced
+# SVD once here (platforms, plugin scripts, the RP2040 platform file) at its original name
+# in one fixed directory, point all references at the local copy, and fail if one is left.
+RUN mkdir -p /opt/renode/svd \
+    && grep -rhoE '@https://dl\.antmicro\.com/projects/renode/svd/[^ @"]+' /opt/renode /opt/renode-rp2040 \
+       | xargs -rn1 basename | sort -u > /tmp/svd-names \
+    && test -s /tmp/svd-names \
+    && while read -r name; do \
+        wget -q -O "/opt/renode/svd/$name" "https://dl.antmicro.com/projects/renode/svd/$name"; \
+       done < /tmp/svd-names \
+    && grep -rlE '@https://dl\.antmicro\.com/projects/renode/svd/' /opt/renode /opt/renode-rp2040 \
+       | xargs -r sed -i -E 's#@https://dl\.antmicro\.com/projects/renode/svd/([^ @"]+)#@/opt/renode/svd/\1#g' \
+    && ! grep -rq 'dl.antmicro.com/projects/renode/svd/' /opt/renode /opt/renode-rp2040 \
+    && rm /tmp/svd-names
+
 # Create working directories
 RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode
 
@@ -62,6 +78,9 @@ WORKDIR /workspace
 COPY docker/scripts/ /workspace/scripts/
 COPY renode/ /workspace/renode/
 COPY firmware/ /workspace/firmware/
+# Pristine copies: the persona harness and the IDE seed participant workspaces from these.
+COPY firmware/ /workspace/firmware_seed/
+COPY ide/problem/ /workspace/problem_seed/
 COPY --from=report-build /app/dist/index.html /workspace/scripts/report_template.html
 RUN chmod +x /workspace/scripts/*.sh
 
