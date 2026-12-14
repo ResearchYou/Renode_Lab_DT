@@ -1,0 +1,88 @@
+============================================
+  STM32F4 Mock HID Security Token Challenge
+  Renode-based microcontroller emulation
+============================================
+
+=== Building STM32F4 mock HID token firmware ===
+make: Entering directory '/workspace/firmware'
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o /workspace/build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o /workspace/build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=/workspace/build/token.map -nostdlib -ffreestanding /workspace/build/main.o /workspace/build/startup.o -o /workspace/build/token.elf
+arm-none-eabi-size /workspace/build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   2504	      0	     44	   2548	    9f4	/workspace/build/token.elf
+make: Leaving directory '/workspace/firmware'
+=== Build complete ===
+-rwxr-xr-x. 1 root root 21812 Dec 14 03:20 /workspace/build/token.elf
+
+=== Running STM32F4 mock HID token scenario in Renode ===
+03:20:11.0005 [INFO] Loaded monitor commands from: /opt/renode/scripts/monitor.py
+[0mRenode, version 1.15.3.18516 (03756cb5-202409171017)
+
+
+[31;1m(monitor) [0mi @/workspace/renode/run_test.resc
+
+03:20:11.1744 [INFO] Including script: /workspace/renode/run_test.resc
+03:20:11.6855 [INFO] System bus created.
+03:20:12.5207 [INFO] sysbus: Detected gzipped file, ungzipping.
+03:20:12.5256 [INFO] sysbus: Successfully ungzipped.
+03:20:12.6011 [INFO] sysbus: Loaded SVD: /tmp/renode-29/c5e86186-522f-41d8-bdd3-0bdeb3352e6c.tmp. Name: STM32F40x. Description: STM32F40x.
+03:20:12.6191 [INFO] MOCK_USB_HOST: OUT seq=1 label=GET_INFO cmd=GET_INFO touch=0 nonce=0x00000000 challenge=101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F
+03:20:12.6300 [INFO] sysbus: Loading segment of 2504 bytes length at 0x8000000.
+03:20:12.6394 [INFO] sysbus: Loading segment of 44 bytes length at 0x80009C8.
+Starting STM32F4 mock HID security-token scenario...
+03:20:12.8155 [INFO] cpu: Guessing VectorTableOffset value to be 0x8000000.
+03:20:12.8188 [INFO] cpu: Setting initial values: PC = 0x80007FF, SP = 0x20020000.
+03:20:12.8197 [INFO] token: Machine started.
+03:20:12.8537 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+03:20:12.8558 [INFO] mockUsb: MOCK_USB_HOST: IN seq=1 label=GET_INFO status=OK counter=0 crc=OK mac=594B4D4F434B3100010200000000000000000000000000000000000000000000
+03:20:12.8558 [INFO] mockUsb: MOCK_USB_HOST: CHECK GET_INFO OK
+03:20:12.8559 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=2 label=AUTH_FIRST cmd=AUTH touch=1 nonce=0x11223344 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+03:20:12.8559 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+03:20:12.8565 [INFO] mockUsb: MOCK_USB_HOST: IN seq=2 label=AUTH_FIRST status=OK counter=1 crc=OK mac=51F533B17C29C0DD6DA413B6B9DCA07028443519ECC11A23AB766FA24056D7BC
+03:20:12.8566 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_FIRST OK
+03:20:12.8566 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=3 label=AUTH_REPLAY cmd=AUTH touch=1 nonce=0x11223344 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+03:20:12.8566 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+03:20:12.8569 [INFO] mockUsb: MOCK_USB_HOST: IN seq=3 label=AUTH_REPLAY status=ERR_REPLAY counter=1 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+03:20:12.8569 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_REPLAY OK
+03:20:12.8570 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=4 label=AUTH_FRESH cmd=AUTH touch=1 nonce=0x55667788 challenge=404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F
+03:20:12.8570 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+03:20:12.8573 [INFO] mockUsb: MOCK_USB_HOST: IN seq=4 label=AUTH_FRESH status=OK counter=2 crc=OK mac=B6D672C7A8C4C444B1528613DBCDF19A1AD8FC48BAE9816A08BF6745FD8D1019
+03:20:12.8573 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_FRESH OK
+03:20:12.8573 [INFO] mockUsb: MOCK_USB_HOST: SCRIPT_DONE
+03:20:15.8225 [INFO] token: Machine paused.
+Scenario complete
+[;032mR[0m[;032me[0m[;032mn[0m[;032mo[0m[;032md[0m[;032me[0m[;032m [0m[;032mi[0m[;032ms[0m[;032m [0m[;032mq[0m[;032mu[0m[;032mi[0m[;032mt[0m[;032mt[0m[;032mi[0m[;032mn[0m[;032mg[0m[;032m
+[0m[;032m
+[0m[;032m
+[0m[0m[0m03:20:15.8459 [INFO] token: Disposed.
+
+=== Token UART Output ===
+TOKEN: boot YK-MOCK challenge-response
+TOKEN: resident secret loaded, touch-required auth enabled
+TOKEN: GET_INFO seq=1 status=OK
+TOKEN: AUTH seq=2 touch=1 nonce=0x11223344 status=OK counter=1
+TOKEN: AUTH seq=3 touch=1 nonce=0x11223344 status=ERR_REPLAY
+TOKEN: AUTH seq=4 touch=1 nonce=0x55667788 status=OK counter=2
+TOKEN: SCRIPT COMPLETE
+
+=== Validation ===
+[PASS] Token boot
+[PASS] GET_INFO response
+[PASS] Touch-present AUTH path
+[PASS] Replay AUTH processed
+[PASS] Fresh AUTH processed
+[PASS] Script completion
+[PASS] Host sent GET_INFO
+[PASS] Host validated GET_INFO
+[PASS] Host validated first AUTH
+[PASS] Host validated fresh AUTH
+[PASS] Replay rejection
+
+=== Generating HTML report ===
+[report] HTML report saved -> /workspace/output/report.html
+[PASS] report.html written to /workspace/output
+
+>>> ALL TOKEN SECURITY CHECKS PASSED <<<
+Full log: logs/run-02.log
+Full report: output/report.html

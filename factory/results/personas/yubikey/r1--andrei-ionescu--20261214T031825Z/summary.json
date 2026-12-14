@@ -1,0 +1,106 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r1--andrei-ionescu--20261214T031825Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:r1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 187111,
+        "output": 2232,
+        "reasoning": 0
+      },
+      "wall_seconds": 131.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T03:18:52Z",
+      "wall_seconds": 77.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.51,
+      "memory_peak_bytes": 792866816,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 187111,
+    "output": 2232,
+    "reasoning": 0
+  },
+  "wall_seconds": 131.8,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 8,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 1,
+      "fun": 3,
+      "learning": 2,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Nothing really blocked me; I just had to find the ONE condition to delete in is_replay_buggy(). No debugging, no trace, no replay of my own.",
+        "minutes": 4,
+        "resolved_by": "reading main.c"
+      }
+    ],
+    "confusing_terms": [
+      "Renode .resc / repl platform files",
+      "digital-twin",
+      "run-twin vs docker compose up from problem.md"
+    ],
+    "best_moment": "One deleted condition, first run, every check green \u2014 that is the kind of feedback loop you want from a bench.",
+    "worst_moment": "I finished in less than one block and the toolchain docs in problem.md (docker compose) do not match what I actually type in the lab.",
+    "suggestions": [
+      "More requests in the mock script: five different nonces interleaved, a replay at distance (not the immediate next frame), and a replay with the same seq.",
+      "The check keeps only the last (nonce, challenge) \u2014 the task should push toward a small history/ring buffer, otherwise the fix is a one-liner.",
+      "problem.md should describe the lab's own run-twin command instead of docker compose up.",
+      "Mark difficulty as bug-hunt if you want people to need the debugger/memory view; right now it reads like a tutorial.",
+      "Compile with -Wall -Wextra as a hard error and let the unused last_seq show up, so a student learns to chase warnings."
+    ],
+    "quote": "Fun warm-up and my replay check is honest now, but if you want a hackathon, give me more than one line to remove."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

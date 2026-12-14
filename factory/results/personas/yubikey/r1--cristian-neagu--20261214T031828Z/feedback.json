@@ -1,0 +1,28 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 7,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 1,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "nothing really — the bug comment in main.c basically handed me the answer", "minutes": 3, "resolved_by": "reading the comment in the file"}],
+  "confusing_terms": ["is_replay_buggy", "ERR_REPLAY vs ERR_TOUCH status naming", "mock HID host script/checks"],
+  "best_moment": "Deleting one line and watching 12/12 go green on the first rerun.",
+  "worst_moment": "Waiting 3 minutes for each run when the compile was obviously fine.",
+  "suggestions": [
+    "Make the fix less spoon-fed: drop or blur the 'intentional bug' comment so people actually read the protocol",
+    "Have the report show only the failing check by default, speed up the loop",
+    "Add a run-twin variant that skips the build if only non-code files changed",
+    "Show the expected vs actual status inline on a failed check instead of only in the log"
+  ],
+  "quote": "It's a warm-up exercise — one deleted line and done, good for a quick leaderboard point but not much of a security lesson."
+}

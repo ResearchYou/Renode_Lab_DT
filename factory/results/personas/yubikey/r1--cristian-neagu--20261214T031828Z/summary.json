@@ -1,0 +1,119 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r1--cristian-neagu--20261214T031828Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:r1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 153945,
+        "output": 1926,
+        "reasoning": 0
+      },
+      "wall_seconds": 126.6,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T03:18:46Z",
+      "wall_seconds": 76.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.25,
+      "memory_peak_bytes": 784601088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T03:20:07Z",
+      "wall_seconds": 12.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.049,
+      "memory_peak_bytes": 788275200,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 153945,
+    "output": 1926,
+    "reasoning": 0
+  },
+  "wall_seconds": 126.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 7,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 1,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "nothing really \u2014 the bug comment in main.c basically handed me the answer",
+        "minutes": 3,
+        "resolved_by": "reading the comment in the file"
+      }
+    ],
+    "confusing_terms": [
+      "is_replay_buggy",
+      "ERR_REPLAY vs ERR_TOUCH status naming",
+      "mock HID host script/checks"
+    ],
+    "best_moment": "Deleting one line and watching 12/12 go green on the first rerun.",
+    "worst_moment": "Waiting 3 minutes for each run when the compile was obviously fine.",
+    "suggestions": [
+      "Make the fix less spoon-fed: drop or blur the 'intentional bug' comment so people actually read the protocol",
+      "Have the report show only the failing check by default, speed up the loop",
+      "Add a run-twin variant that skips the build if only non-code files changed",
+      "Show the expected vs actual status inline on a failed check instead of only in the log"
+    ],
+    "quote": "It's a warm-up exercise \u2014 one deleted line and done, good for a quick leaderboard point but not much of a security lesson."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

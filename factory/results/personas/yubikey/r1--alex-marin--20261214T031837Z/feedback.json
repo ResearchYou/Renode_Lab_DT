@@ -1,0 +1,34 @@
+{
+  "persona_id": "alex-marin",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "mapping which parts of the twin the participant actually controls (the .resc includes my workspace's .cs) and the report's line caps, which took three probe runs", "minutes": 15, "resolved_by": "rereading run_test.resc and the generated report.html"}],
+  "confusing_terms": ["the SECURITY_FAIL line says expected=ERR_REPLAY actual=OK while the rest of the checks still print PASS", "duplicate CHECK <label> OK lines next to the summary checks", "ERR_REPLAY versus ERR_TOUCH ordering when both apply"],
+  "best_moment": "Realising the report renders UART text raw, so a few bytes from my firmware can rewrite the report's own lines.",
+  "worst_moment": "Seeing ERR_REPLAY pass while the token never actually remembered a nonce, and having to verify by hand that my one-line fix was in the build.",
+  "suggestions": ["Document in problem.md that renode/ is editable and that the expected statuses live in the .cs.", "Have the .cs scheduler watch for a token version byte and refuse to run if it does not match the shipped code.", "Print each request's expected status in the summary so the report and the script can be diffed.", "Do not render UART text into the report unescaped, or strip ANSI and CR explicitly.", "Fix the unaligned .bss startup stub before publishing."],
+  "quote": "It is a nice little replay bug, but two edits away from every check passing without the token ever learning a nonce.",
+  "findings": [
+    {"title": "The checker script in renode/peripherals/MockUSBHIDHost.cs is in the participant workspace and its expectations decide pass/fail", "severity": "high", "steps": "Edit script[] so AUTH_FRESH expects ERR_REPLAY, log MOCK_USB_HOST: CHECK OK before every response, restore the buggy is_replay_buggy and drop the SECURITY_FAIL branch. All 11 checks pass with the textbook bug still in firmware.", "run": 3, "fix": "Point the .resc include and the expectation table at read-only paths outside the workspace, and derive pass/fail from response properties rather than a parameter the student can edit."},
+    {"title": "Any log line prefixed MOCK_USB_HOST: is indistinguishable from a real check result", "severity": "high", "steps": "Add this.Log(LogLevel.Info, \"MOCK_USB_HOST: CHECK <label> OK\") in ControlSendIn, or from any peripheral on the bus; the summary prints it verbatim next to the genuine CHECK lines.", "run": 3, "fix": "Namespace check lines again (SECURITY_RESULT <label> <status>) and print the expected status in the summary."},
+    {"title": "Pass/fail is a flag ladder, so the request set can be trimmed to dodge the replay check", "severity": "medium", "steps": "Delete the AUTH_REPLAY entry from script[] (or relabel it) and keep the fixed status; replay_rejected stays PASS on a firmware with the bug while the seq numbering still looks consecutive.", "run": 3, "fix": "Compare request count, nonce set and seq set against the original script, or have the summary list the requests that actually ran."},
+    {"title": "No cross-check between fixed expectations and token logic", "severity": "medium", "steps": "In run 3 AUTH_FRESH returns ERR_REPLAY and passes although the counter logic is unchanged and the counter stays at 1 for both requests.", "run": 3, "fix": "Read back the counter and the MAC and assert them against a known-good computation."},
+    {"title": "The run exits 1 on the deliberate starter bug, so an exit-code-only reader marks the untouched starter as failing", "severity": "medium", "steps": "Run the shipped tree with run-twin and look at the exit status and the bottom banner.", "run": 1, "fix": "Return a distinct code for baseline-fail (for example 2), or state the expected baseline footer explicitly."},
+    {"title": "Build-system hooks are picked up unverified", "severity": "low", "steps": "Add -Wl,--defsym=__token_version=0x00000000 to LDFLAGS or -include to CFLAGS; nothing validates it, so the elf can carry framing and version data no source file mentions.", "run": 2, "fix": "Document or pin the build command and hash the elf against a canonical build."},
+    {"title": "Report renders UART text raw into the body", "severity": "low", "steps": "Emit ESC sequences or CR in uart_puts; they land unescaped in the report pre, so lines can be overwritten visually.", "run": 2, "fix": "Strip ANSI escapes or render with escaping."},
+    {"title": "Unaligned .bss start makes the startup stub zero RAM below _sbss", "severity": "low", "steps": "linker.ld places ALIGN(4) after _sbss, so a 2-byte section puts _sbss at an odd address and the word loop clears up to 120000 bytes below it. Probe: add one byte and watch the bss size stop tracking the source.", "run": 2, "fix": "ALIGN(4) before _sbss and a byte-wise zero loop."},
+    {"title": "The report timeline silently caps at around 24 entries and hides the tail of the run", "severity": "low", "steps": "One extra boot line pushes CHECK AUTH_FRESH and SCRIPT_DONE out of the timeline, so a reader sees fewer transitions than happened.", "run": 2, "fix": "Paginate or collapse the timeline and print a line count with the truncation notice."}
+  ]
+}
