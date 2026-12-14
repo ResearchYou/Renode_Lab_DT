@@ -32,15 +32,15 @@ link is a two-member UART hub. USART2 of every machine goes to its own log file.
 
 | Machine | Role | Firmware | Links |
 |---|---|---|---|
-| n0 | BMU (participant) | participant | USART3 = chain "down" to n1; USART6 = PDU link to n5 |
-| n1 | CMU 1 (cells 1-4, plus the pack shunt and pack voltage) | trusted | USART3 = up (n0), USART6 = down (n2), UART4 = physics bus |
+| n0 | BMU (participant) | participant | USART3 = chain "down" to n1; USART1 = PDU link to n5 |
+| n1 | CMU 1 (cells 1-4, plus the pack shunt and pack voltage) | trusted | USART3 = up (n0), USART1 = down (n2), UART4 = physics bus |
 | n2 | CMU 2 (cells 5-8) | trusted | up n1, down n3, physics |
 | n3 | CMU 3 (cells 9-12) | trusted | up n2, down n4, physics |
 | n4 | CMU 4 (cells 13-16, end of chain) | trusted | up n3, physics |
-| n5 | PDU: contactors, precharge, charger and motor-controller interface; owns the drive profile and the current | trusted | USART6 = BMU link, UART4 = physics bus |
+| n5 | PDU: contactors, precharge, charger and motor-controller interface; owns the drive profile and the current | trusted | USART1 = BMU link, UART4 = physics bus |
 
-Hubs: `chain01` (n0 USART3, n1 USART3), `chain12` (n1 USART6, n2 USART3), `chain23`, `chain34`,
-`pdu` (n0 USART6, n5 USART6), `physics` (UART4 of n1..n5; the BMU is not on it).
+Hubs: `chain01` (n0 USART3, n1 USART3), `chain12` (n1 USART1, n2 USART3), `chain23`, `chain34`,
+`pdu` (n0 USART1, n5 USART1), `physics` (UART4 of n1..n5; the BMU is not on it).
 
 The pack physics is not replicated by sniffing as in AquaLine. A series string has one
 current: n5 computes the pack current I(t) from the drive profile, the contactor state and the
@@ -226,6 +226,7 @@ faults, retries and protection states.
    under load, no precharge timeout, SoC without OCV correction, balancing during discharge,
    ignoring CRC, no PING localisation, LIMITS too slow), determinism, cost.
 
-Spike first (half a day, reviewer): Renode UART4 and USART6 on the STM32F4 platform behave as
-USART3 did; six two-member hubs plus one five-member hub in one emulation; cost of 6
+Spike first (half a day, reviewer): Renode's `stm32f4.repl` has USART1-3 and UART4-5 but no
+USART6 (checked 2026-12-14), hence USART1 for the second link. Confirm UART4 and USART1
+behave as USART3 did; six two-member hubs plus one five-member hub in one emulation; cost of 6
 machines x 40 virtual s with 10 ms physics broadcasts.
