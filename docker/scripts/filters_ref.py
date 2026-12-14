@@ -15,25 +15,25 @@ import random
 import re
 from pathlib import Path
 
-# Constants in firmware/model_weights.h come from the first source root that has them. The
-# reference main.c is optional: the repository has it, a run that uploads only a firmware
-# directory does not, and then the threshold limits fall back to their reference values.
-_HERE = Path(__file__).resolve()
-SOURCE_ROOTS = (
-    _HERE.parent.parent.parent,
-    Path("/workspace/firmware"),
-    Path("/workspace/firmware/firmware"),
+# Constants come from trusted copies only, never from the participant's /workspace/firmware
+# (its model_weights.h is editable: a changed threshold there would move the expected lines
+# with the firmware). In the image that is the seed of the shipped firmware; in a checkout
+# (the unit tests) it is the repository's firmware/. The image has no reference/, so the
+# threshold limits fall back to the reference values; a test keeps the two equal.
+_REPO = Path(__file__).resolve().parent.parent.parent
+WEIGHTS_CANDIDATES = (
+    Path("/workspace/firmware_seed/model_weights.h"),
+    _REPO / "firmware" / "model_weights.h",
 )
-# Kept equal to reference/firmware/main.c: only used where that file is not shipped.
+REFERENCE_MAIN = _REPO / "reference" / "firmware" / "main.c"
 FALLBACK_LIMITS = {"THRESHOLD_MIN_VALUE": 350, "THRESHOLD_MAX_VALUE": 750, "THRESHOLD_MAX_JUMP": 220}
 
 
-def source_file(*parts: str) -> Path:
-    for root in SOURCE_ROOTS:
-        candidate = root.joinpath(*parts)
+def weights_header() -> Path:
+    for candidate in WEIGHTS_CANDIDATES:
         if candidate.is_file():
             return candidate
-    raise SystemExit(f"{'/'.join(parts)} not found under {', '.join(map(str, SOURCE_ROOTS))}")
+    raise SystemExit(f"model_weights.h not found at {', '.join(map(str, WEIGHTS_CANDIDATES))}")
 
 
 MAX_SAMPLES = 64
@@ -72,13 +72,10 @@ def load_constants() -> dict[str, int]:
         "MODEL_WEIGHT_ABS_JUMP_Q0",
         "MODEL_KEEP_THRESHOLD_Q0",
     )
-    model_header = source_file("firmware", "model_weights.h")
+    model_header = weights_header()
     constants = {name: _numbered_define(model_header, name) for name in names}
-    reference_c = next(
-        (root / "reference" / "firmware" / "main.c" for root in SOURCE_ROOTS), FALLBACK_LIMITS
-    )
-    if reference_c.is_file():
-        constants.update({name: _numbered_define(reference_c, name) for name in FALLBACK_LIMITS})
+    if REFERENCE_MAIN.is_file():
+        constants.update({name: _numbered_define(REFERENCE_MAIN, name) for name in FALLBACK_LIMITS})
     else:
         constants.update(FALLBACK_LIMITS)
     return constants
