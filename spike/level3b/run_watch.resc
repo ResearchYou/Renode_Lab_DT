@@ -1,0 +1,26 @@
+# yk-05 Q5: does a write watchpoint on the record sector see the write?
+# run_reset.resc plus a write hook on the first three record words.
+include @/tmp/l3/MockUSBHIDHost.cs
+EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
+
+logFile @/tmp/l3/renode.log true
+
+mach create "token"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+
+sysbus LoadELF @{elf}
+sysbus AddWatchpointHook 0x08004000 4 Write "(lambda m: m.Log(0, 'WATCH-08004000'))"
+sysbus AddWatchpointHook 0x08004004 4 Write "(lambda m: m.Log(0, 'WATCH-08004004'))"
+sysbus AddWatchpointHook 0x08004008 4 Write "(lambda m: m.Log(0, 'WATCH-08004008'))"
+
+sysbus.mockUsb HoldAfter 6
+sysbus.usart1 CreateFileBackend @/tmp/l3/uart.txt true
+logLevel -1 sysbus.mockUsb
+
+emulation RunFor "00:00:02"
+echo "RESET NOW"
+machine Reset
+emulation RunFor "00:00:15"
+echo "Scenario complete"
+quit
