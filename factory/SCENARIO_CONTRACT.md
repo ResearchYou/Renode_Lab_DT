@@ -47,6 +47,11 @@ below holds and the evidence is in the branch.
   `/tmp`), only `/workspace/output` writable. Variants (course lab vs hackathon) are image
   tags set by a build arg, never a participant-editable file.
 - Deterministic: the same firmware gives the same check results on every run.
+- Trusted firmware never spins: no `k_busy_wait` loops and no polling loops on the clock.
+  Renode serves every SysTick read as a separate MMIO access, so a spinning STM32F4 costs
+  about 25 wall seconds per virtual second (AquaLine, aql-memprobe4); a sleeping one idles in
+  WFI and Renode skips ahead (6 machines, 6 virtual s: 28 s wall, aql-memprobe5). The starter
+  should not spin either, and problem.md says why.
 
 ## 4. Image
 
