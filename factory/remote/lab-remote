@@ -204,6 +204,69 @@ def job_create_error(run_id: str) -> str | None:
     return items[-1].get("message") if items else None
 
 
+QUANTITY_UNITS = {"": 1.0, "m": 1e-3, "k": 1e3, "M": 1e6, "G": 1e9,
+                  "Ki": 2.0**10, "Mi": 2.0**20, "Gi": 2.0**30, "Ti": 2.0**40}
+
+
+def quantity(text: str) -> float:
+    """A Kubernetes quantity ("500m", "4", "20992Mi", "6Gi") as cores or bytes."""
+    m = re.fullmatch(r"([0-9.]+)([A-Za-z]*)", str(text).strip())
+    if not m or m.group(2) not in QUANTITY_UNITS:
+        raise ValueError(f"not a quantity: {text!r}")
+    return float(m.group(1)) * QUANTITY_UNITS[m.group(2)]
+
+
+def quota_shortfall(quotas: list[dict], cpu: str, mem: str) -> str | None:
+    """Why a pod asking for cpu and mem does not fit the namespace quotas now, or None."""
+    want = {"requests.cpu": cpu, "limits.cpu": cpu, "requests.memory": mem, "limits.memory": mem}
+    for quota in quotas:
+        hard = quota.get("status", {}).get("hard", {})
+        used = quota.get("status", {}).get("used", {})
+        for key, amount in want.items():
+            if key in hard and quantity(used.get(key, "0")) + quantity(amount) > quantity(hard[key]) * (1 + 1e-9):
+                return f"{key} used {used.get(key, '0')} of {hard[key]}, this run needs {amount}"
+    return None
+
+
+def quota_never_fits(quotas: list[dict], cpu: str, mem: str) -> str | None:
+    """Why the run could not fit even in an empty namespace, or None."""
+    want = {"requests.cpu": cpu, "limits.cpu": cpu, "requests.memory": mem, "limits.memory": mem}
+    for quota in quotas:
+        hard = quota.get("status", {}).get("hard", {})
+        for key, amount in want.items():
+            if key in hard and quantity(amount) > quantity(hard[key]):
+                return f"this run needs {key} {amount}, the namespace allows {hard[key]}"
+    return None
+
+
+def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | None]:
+    """Hold the run until the namespace quota has room for it.
+
+    A pod the quota refuses sends the Job controller into its own retry backoff (up to six
+    minutes between tries), so a run created into a full namespace can sit idle long after
+    room frees up. Waiting here and creating the Job when it fits avoids that. Returns the
+    seconds waited and an error when the run can never fit.
+    """
+    start = time.time()
+    told = False
+    while True:
+        out = kubectl("get", "resourcequota", "-o", "json", check=False)
+        try:
+            quotas = json.loads(out.stdout or "{}").get("items") or []
+        except json.JSONDecodeError:
+            quotas = []
+        never = quota_never_fits(quotas, cpu, mem)
+        if never:
+            return time.time() - start, never
+        short = quota_shortfall(quotas, cpu, mem)
+        if short is None or time.time() - start > limit_s:
+            return time.time() - start, None
+        if not told:
+            print(f"lab: waiting for room in the namespace quota ({short})", file=sys.stderr, flush=True)
+            told = True
+        time.sleep(5)
+
+
 def pull_seconds(pod_name: str) -> dict[str, float]:
     out = kubectl("get", "events", "--field-selector", f"involvedObject.name={pod_name}", "-o", "json", check=False)
     pulls: dict[str, float] = {}
@@ -237,11 +300,17 @@ def cmd_run(args: argparse.Namespace) -> int:
     kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=true", check=False)
     kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
     kubectl("apply", "-f", "-", input_text=json.dumps(cm))
+    quota_wait, never = wait_for_quota(args.cpu, args.mem, args.timeout)
+    if never:
+        kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
+        emit({"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never})
+        return 2
     created = time.time()
     kubectl("apply", "-f", "-", input_text=json.dumps(job_manifest(args, image, has_firmware)))
 
     result: dict = {"command": "run", "run_id": args.run_id, "image": image, "cmd": args.cmd,
-                    "cpu": args.cpu, "mem": args.mem, "job_created": created}
+                    "cpu": args.cpu, "mem": args.mem, "job_created": created,
+                    "quota_wait_seconds": round(quota_wait, 1)}
     log_path = run_dir / "log.txt"
     deadline = created + args.timeout
     pod: dict | None = None

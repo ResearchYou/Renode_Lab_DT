@@ -56,3 +56,32 @@ def test_job_carries_the_owner_label_only_when_set() -> None:
     assert labelled["metadata"]["labels"]["lab-owner"] == "renode-yk-02"
     plain = module.job_manifest(manifest_args(), "img", False)
     assert "lab-owner" not in plain["metadata"]["labels"]
+
+
+def quota(used_cpu: str, used_mem: str) -> dict:
+    return {"status": {"hard": {"requests.cpu": "16", "requests.memory": "22Gi",
+                                "limits.cpu": "20", "limits.memory": "26Gi"},
+                       "used": {"requests.cpu": used_cpu, "requests.memory": used_mem,
+                                "limits.cpu": used_cpu, "limits.memory": used_mem}}}
+
+
+def test_quantity_reads_cores_and_bytes() -> None:
+    module = load()
+    assert module.quantity("500m") == 0.5
+    assert module.quantity("4") == 4
+    assert module.quantity("20992Mi") == 20992 * 2**20
+    assert module.quantity("6Gi") == 6 * 2**30
+
+
+def test_a_run_waits_while_the_quota_is_full_and_fits_when_room_frees() -> None:
+    module = load()
+    short = module.quota_shortfall([quota("13", "20992Mi")], "4", "4Gi")
+    assert short is not None and "requests.cpu" in short
+    assert module.quota_shortfall([quota("12", "18Gi")], "4", "4Gi") is None
+    assert module.quota_shortfall([], "4", "4Gi") is None
+
+
+def test_a_run_larger_than_the_whole_quota_is_refused() -> None:
+    module = load()
+    assert module.quota_never_fits([quota("0", "0")], "4", "4Gi") is None
+    assert "requests.memory" in module.quota_never_fits([quota("0", "0")], "2", "30Gi")
