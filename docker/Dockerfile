@@ -34,6 +34,15 @@ RUN wget -q https://github.com/renode/renode/releases/download/v${RENODE_VERSION
     && tar xzf renode-${RENODE_VERSION}.linux-portable.tar.gz -C /opt/renode --strip-components=1 \
     && rm renode-${RENODE_VERSION}.linux-portable.tar.gz
 
+# Renode's STM32F4 platform applies an SVD from dl.antmicro.com at every start. Cluster pods
+# have no DNS, so each run spent about 100 s in five download retries. Fetch it once here
+# and point the platform files at the local copy.
+RUN mkdir -p /opt/renode/svd \
+    && wget -q -O /opt/renode/svd/STM32F40x.svd.gz https://dl.antmicro.com/projects/renode/svd/STM32F40x.svd.gz \
+    && grep -rl 'dl.antmicro.com/projects/renode/svd/STM32F40x.svd.gz' /opt/renode/platforms \
+       | xargs -r sed -i 's#@https://dl.antmicro.com/projects/renode/svd/STM32F40x.svd.gz#@/opt/renode/svd/STM32F40x.svd.gz#' \
+    && ! grep -rq 'dl.antmicro.com/projects/renode/svd/STM32F40x' /opt/renode/platforms
+
 # Create working directories
 RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode
 
@@ -42,6 +51,9 @@ WORKDIR /workspace
 COPY docker/scripts/ /workspace/scripts/
 COPY renode/ /workspace/renode/
 COPY firmware/ /workspace/firmware/
+# Pristine copies: the persona harness and the IDE seed participant workspaces from these.
+COPY firmware/ /workspace/firmware_seed/
+COPY ide/problem/ /workspace/problem_seed/
 COPY --from=report-build /app/dist/index.html /workspace/scripts/report_template.html
 RUN chmod +x /workspace/scripts/*.sh
 
