@@ -241,10 +241,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     while time.time() < deadline:
         pod = pod_for(args.run_id)
         if pod is None and time.time() - created > 4:
-            # A Job whose pod the API refuses (for example cpu above the LimitRange) never
-            # gets a pod; without this the run waits for the whole timeout.
+            # A Job whose pod the API refuses for good (for example cpu above the LimitRange)
+            # never gets a pod; without this the run waits for the whole timeout. A full
+            # namespace quota is temporary: the Job controller retries, so keep queueing.
             message = job_create_error(args.run_id)
-            if message:
+            if message and "exceeded quota" in message:
+                result["queued_for_quota"] = True
+            elif message:
                 status = "error:FailedCreate"
                 result["error"] = message
                 break
