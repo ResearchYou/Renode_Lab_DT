@@ -1,0 +1,33 @@
+/*
+ * USART1 (PA9/PA10) and USART3 (PB10/PB11) are the two nets, USART2 is the
+ * console. Renode models no pins, but the Zephyr USART driver needs a pinctrl
+ * state before it starts. USART6 does not exist in stm32f4.repl.
+ */
+&pinctrl {
+	usart1_tx_pa9: usart1_tx_pa9 {
+		pinmux = <STM32_PINMUX('A', 9, AF7)>;
+	};
+	usart1_rx_pa10: usart1_rx_pa10 {
+		pinmux = <STM32_PINMUX('A', 10, AF7)>;
+	};
+	usart3_tx_pb10: usart3_tx_pb10 {
+		pinmux = <STM32_PINMUX('B', 10, AF7)>;
+	};
+	usart3_rx_pb11: usart3_rx_pb11 {
+		pinmux = <STM32_PINMUX('B', 11, AF7)>;
+	};
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart3 {
+	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
