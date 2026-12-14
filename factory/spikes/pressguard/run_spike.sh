@@ -32,6 +32,7 @@ run_cell() { # name machines quantum cpu mem
     KEEP="$wall"
     echo "cell $name wall=$wall"
     grep -E 'Elapsed|Maximum resident|Exit status' "$dir/time.txt"
+    echo "cell $name RX n0=$(grep -c ' RX ' "$dir/n0.log" 2>/dev/null) n1=$(grep -c ' RX ' "$dir/n1.log" 2>/dev/null) FWD n3=$(grep -c ' FWD ' "$dir/n3.log" 2>/dev/null)"
     python3 - "$name" "$KEEP" <<'PY'
 import json
 import re
@@ -59,6 +60,9 @@ report = {
     "boot": {k: [line for line in v if " BOOT " in line] for k, v in sorted(logs.items())},
     "starts": {k: sum(" START " in line for line in v) for k, v in sorted(logs.items())},
     "net_fwd": sum(" FWD " in line for line in logs.get("n3", [])),
+    "rx": {k: sum(" RX " in line for line in v) for k, v in sorted(logs.items()) if k in ("n0", "n1")},
+    "fwd": sum(" FWD " in line for line in logs.get("n3", [])),
+    "last_rxstat": {k: [line for line in v if " RXSTAT " in line][-1:] for k, v in sorted(logs.items())},
     "net_load": [line for line in logs.get("n3", []) if " LOAD busy_us" in line],
     "load": [line for line in logs.get("n2", []) if " LOAD busy_us" in line],
     "step_late": sum(" STEP_LATE " in line for line in logs.get("n2", [])),
@@ -86,6 +90,14 @@ trial() {
     grep -E 'Elapsed|Maximum resident|Exit status' "$dir/time.txt"
     for f in "$dir"/n*.log; do printf '%s lines=%s ' "$f" "$(grep -c . "$f")"; grep ' BOOT \| START \| LOAD \| FATAL ' "$f" | head -2; done
     echo "LOAD lines: $(grep -c ' LOAD busy_us' "$dir/n3.log")"
+    # RX per receiver and FWD on n3: n0/n1 receive on line 0, n2 receives on n3's
+    # second line, n3 forwards. RXSTAT shows where bytes and frames are lost.
+    for name in n0 n1 n2 n3; do
+        f="$dir/$name.log"
+        echo "RX $name: $(grep -c ' RX ' "$f")  RXOUT: $(grep -c ' RXOUT ' "$f")  FWD: $(grep -c ' FWD ' "$f")"
+        echo "RXSTAT $name:"; grep ' RXSTAT ' "$f"
+        echo "kind counts $name:"; awk '{print $2}' "$f" | sort | uniq -c | sort -rn | head -12
+    done
     echo "non existing peripheral warnings: $(grep -c 'non existing peripheral' "$dir/renode.out")"
     cp "$dir/time.txt" "$RES/trial.time.txt"
     cp "$dir/renode.out" "$RES/trial.renode.out"

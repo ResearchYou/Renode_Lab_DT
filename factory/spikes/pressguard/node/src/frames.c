@@ -8,18 +8,35 @@
 #include <zephyr/kernel.h>
 
 #include "roles.h"
+#include "log.h"
 
-#define NET_RING_MAX (48u * 1024u) /* the network node buffers a held connection */
+/* Every receiving line has a ring, an assembler and counters of its own; a byte
+ * of one line never lands in a frame of the other. 16 KiB each cover a 1 ms
+ * drain many times over, and both fit the static RAM. */
+#define LINE_RING (16u * 1024u)
 
-static const struct device *net_uart;
-static const struct device *other_uart; /* the network node's second line */
-static uint8_t ring[NET_RING_MAX];
-static uint32_t ring_len;
-static uint32_t head;
-static uint32_t tail;
+struct line {
+	const struct device *dev;
+	uint8_t ring[LINE_RING];
+	uint32_t head;
+	uint32_t tail;
+	uint64_t first_us; /* arrival of the sync byte of the frame being assembled */
+	bool active;
+	uint32_t pos;
+	uint8_t need;
+	uint8_t frame[PG_MAX_FRAME];
+	uint32_t bytes;
+	uint32_t frames_ok;
+	uint32_t frames_bad;
+	uint32_t overflows;
+	uint32_t calls;
+};
 
-static uint8_t rx_frame[PG_MAX_FRAME];
-static bool rx_cut; /* a frame was started and not finished */
+/* Index 0 is the role's own line, index 1 the network node's second one; the
+ * others are unused. */
+#define LINES 2u
+static struct line lines[LINES];
+static uint8_t line_count;
 static frame_cb_t handler;
 
 #define TX_FRAMES 64u
@@ -39,77 +56,68 @@ uint64_t now_us(void)
 	return k_cyc_to_us_floor64(k_cycle_get_64());
 }
 
-static uint64_t first_byte_us; /* arrival of the frame's sync byte */
-static void line_isr(const struct device *dev, void *user_data);
-
-/* Pushes the byte from an ISR or the work thread; the oldest one goes when the
- * reader does not keep up. */
-static void byte_in(uint8_t byte)
-{
-	uint32_t next;
-
-	if (byte == PG_SYNC) {
-		first_byte_us = now_us();
-	}
-	/* The lock covers the room check and both index moves, so the reader
-	 * never sees a half-updated pair. */
-	unsigned int key = irq_lock();
-
-	next = (head + 1u) % ring_len;
-	if (next == tail) {
-		tail = (tail + 1u) % ring_len;
-	}
-	ring[head] = byte;
-	head = next;
-	irq_unlock(key);
-}
-
+/* The ISR of one line. An unread byte stays in the driver's FIFO until the
+ * callback runs again, so losing it here costs one byte, not the line. */
 static void line_isr(const struct device *dev, void *user_data)
 {
-	ARG_UNUSED(user_data);
+	struct line *line = user_data;
+	uint8_t byte;
 
+	line->calls++;
 	while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) {
-		uint8_t byte;
-
 		if (uart_fifo_read(dev, &byte, 1) != 1) {
 			return;
 		}
-		/* Stamped here as well: a frame written in one go is otherwise over
-		 * before the work thread looks. */
-		byte_in(byte);
+		line->bytes++;
+		if (byte == PG_SYNC) {
+			/* stamped here: a frame written in one go is otherwise over
+			 * before the work thread looks */
+			line->first_us = now_us();
+		}
+		/* the driver's FIFO is 32 bytes; the ring must not grow while the
+		 * index pair is read */
+		unsigned int key = irq_lock();
+		uint32_t next = (line->head + 1u) % LINE_RING;
+
+		if (next == line->tail) {
+			/* full: the oldest byte goes and its assembler gives up on
+			 * the frame it was in */
+			line->tail = (line->tail + 1u) % LINE_RING;
+			line->overflows++;
+			line->active = false;
+		}
+		line->ring[line->head] = byte;
+		line->head = next;
+		irq_unlock(key);
 	}
-	(void)uart_irq_update(dev);
 }
 
-/* Registers the ISR and enables the receive; false when the driver refuses the
- * callback. */
-static bool line_open(const struct device *dev)
+/* The counters of every line, once a second: where frames are lost. */
+void frames_stats_log(void)
 {
-	if (uart_irq_callback_user_data_set(dev, line_isr, NULL) < 0) {
-		return false;
+	for (uint8_t index = 0; index < line_count; index++) {
+		logf_("RXSTAT line=%u bytes=%u ok=%u bad=%u ovf=%u calls=%u", index, lines[index].bytes,
+		      lines[index].frames_ok, lines[index].frames_bad, lines[index].overflows, lines[index].calls);
 	}
-	uart_irq_rx_enable(dev);
-	return true;
 }
 
-/* Reads a line the work thread owns itself. The polled lines are where uart_irq_update()
- * queues no callback, so the driver keeps the bytes until this reads them. */
-static void line_poll(const struct device *dev)
+/* A whole frame goes out at once; the receiver reads its FIFO while the frame
+ * is held together. */
+static void tx_line(uint8_t side)
 {
-	uint8_t byte;
+	struct tx_queue *queue = side == TX_OTHER ? &tx_plant : &tx_cell;
+	const struct device *uart = side == TX_OTHER ? lines[1].dev : lines[0].dev;
 
-	if (dev == NULL || !device_is_ready(dev)) {
-		return;
+	for (uint8_t i = 0; i < queue->len[queue->tail]; i++) {
+		uart_poll_out(uart, queue->frames[queue->tail][i]);
 	}
-	while (uart_poll_in(dev, &byte) == 0) {
-		byte_in(byte);
-	}
+	queue->tail = (queue->tail + 1u) % TX_FRAMES;
 }
 
 void frames_write(const char *data, size_t len)
 {
 	for (size_t i = 0; i < len; i++) {
-		uart_poll_out(net_uart, (uint8_t)data[i]);
+		uart_poll_out(lines[0].dev, (uint8_t)data[i]);
 	}
 }
 
@@ -117,64 +125,71 @@ void frames_write(const char *data, size_t len)
  * the connection, which is the role's business (main.c: on_frame). */
 static void deliver(struct frame *frame)
 {
-	handler(frame, pg_transport_ok(frame->bytes, frame->len) ? FRAME_OK : FRAME_BAD_TRANSPORT);
+	enum frame_rx_kind kind = pg_transport_ok(frame->bytes, frame->len) ? FRAME_OK : FRAME_BAD_TRANSPORT;
+
+	if (kind == FRAME_OK) {
+		lines[frame->line].frames_ok++;
+	} else {
+		lines[frame->line].frames_bad++;
+	}
+	handler(frame, kind);
+}
+
+/* Moves one byte through the line's own assembler. A frame is taken off on the
+ * sync byte alone and ends after its length byte says how long it is. */
+static void assemble(struct line *line, uint8_t index, uint8_t byte)
+{
+	if (!line->active) {
+		if (byte != PG_SYNC) {
+			return;
+		}
+		line->active = true;
+		line->pos = 0;
+		line->need = 0;
+	} else if (line->pos == 1u && byte == PG_SYNC) {
+		return; /* a repeated sync, keep the frame start */
+	}
+	if (line->pos >= PG_MAX_FRAME) {
+		line->active = false;
+		return;
+	}
+	line->frame[line->pos++] = byte;
+	if (line->pos == 5u) {
+		line->need = byte;
+		if (line->need > PG_MAX_PAYLOAD) {
+			line->active = false;
+			return;
+		}
+	}
+	if (line->pos >= 5u && line->pos == (uint32_t)PG_OVERHEAD + line->need) {
+		struct frame frame = {
+			.len = line->pos,
+			.src = line->frame[2],
+			.type = line->frame[3],
+			.plen = line->need,
+			.line = index,
+			.first_us = line->first_us,
+			.last_us = now_us(),
+		};
+
+		line->active = false;
+		memcpy(frame.bytes, line->frame, line->pos);
+		deliver(&frame);
+	}
 }
 
 void frames_drain(void)
 {
-	uint32_t pos = 0;
-	uint8_t need = 0;
-	bool active = false;
-	uint64_t first_us = 0;
+	for (uint8_t index = 0; index < line_count; index++) {
+		struct line *line = &lines[index];
 
-	while (tail != head) {
-		unsigned int key = irq_lock();
-		uint8_t byte = ring[tail];
+		while (line->tail != line->head) {
+			unsigned int key = irq_lock();
+			uint8_t byte = line->ring[line->tail];
 
-		tail = (tail + 1u) % ring_len;
-		irq_unlock(key);
-
-		if (!active) {
-			if (byte != PG_SYNC) {
-				continue;
-			}
-			active = true;
-			rx_cut = true;
-			first_us = first_byte_us;
-			pos = 0;
-			need = 0;
-			rx_frame[pos++] = byte;
-			continue;
-		}
-		if (pos == 1u && byte == PG_SYNC) {
-			continue; /* a repeated sync, keep the frame start */
-		}
-		if (pos >= PG_MAX_FRAME) {
-			active = false;
-			continue;
-		}
-		rx_frame[pos++] = byte;
-		if (pos == 5u) {
-			need = byte;
-			if (need > PG_MAX_PAYLOAD) {
-				active = false;
-				continue;
-			}
-		}
-		if (pos >= 5u && pos == (uint32_t)PG_OVERHEAD + need) {
-			struct frame frame = {
-				.len = pos,
-				.src = rx_frame[2],
-				.type = rx_frame[3],
-				.plen = need,
-				.first_us = first_us,
-				.last_us = now_us(),
-			};
-
-			active = false;
-			rx_cut = false;
-			memcpy(frame.bytes, rx_frame, pos);
-			deliver(&frame);
+			line->tail = (line->tail + 1u) % LINE_RING;
+			irq_unlock(key);
+			assemble(line, index, byte);
 		}
 	}
 }
@@ -203,34 +218,6 @@ void frames_tx_push_other(const uint8_t *bytes, size_t len)
 	memcpy(tx_plant.frames[tx_plant.head], bytes, len);
 	tx_plant.len[tx_plant.head] = (uint8_t)len;
 	tx_plant.head = next;
-}
-
-/* Reads the line the work thread owns (the network's second one) into the ring, so
- * its frames take their place behind the first line's instead of waiting in the
- * 32-byte FIFO. */
-void frames_drain_other(void)
-{
-	line_poll(other_uart);
-}
-
-/* Reads the own line as well. uart_irq_update() queues no callback on this
- * platform's USART, so its ISR never runs and the bytes must be polled for. */
-void frames_drain_own(void)
-{
-	line_poll(net_uart);
-}
-
-/* A whole frame goes out at once; the receiver reads its FIFO while the frame
- * is held together. */
-static void tx_line(uint8_t side)
-{
-	struct tx_queue *queue = side == TX_OTHER ? &tx_plant : &tx_cell;
-	const struct device *uart = side == TX_OTHER ? other_uart : net_uart;
-
-	for (uint8_t i = 0; i < queue->len[queue->tail]; i++) {
-		uart_poll_out(uart, queue->frames[queue->tail][i]);
-	}
-	queue->tail = (queue->tail + 1u) % TX_FRAMES;
 }
 
 bool frames_tx_head(uint8_t side)
@@ -299,18 +286,20 @@ bool frames_tx_pending(void)
 	return tx_cell.tail != tx_cell.head;
 }
 
-/* Reads the line the work thread owns (the network's second one) into the ring, so
- * its frames take their place behind the first line's instead of waiting in the
- * 32-byte FIFO. */
-/* True while bytes are queued or a frame is cut short mid-way: a run must not
- * end between the bytes of one frame. Both lines are only read by the work thread,
- * so the ring cannot grow while this is looked at. */
+/* True while a frame is cut short mid-way on any line: a run must not end
+ * between the bytes of one frame. Queued bytes are not tested, they can only
+ * be a partial frame whose rest never came. */
 bool frames_pending(void)
 {
-	return rx_cut || tail != head || head != (tail + ring_len - 1u) % ring_len || frames_line_due_us() == 1u;
+	for (uint8_t index = 0; index < line_count; index++) {
+		if (lines[index].active) {
+			return true;
+		}
+	}
+	return false;
 }
 
-uint8_t frames_init(uint8_t role, uint32_t ring_bytes)
+uint8_t frames_init(uint8_t role)
 {
 	const struct device *uart = role == ROLE_PLANT || role == ROLE_HMI ? DEVICE_DT_GET(DT_NODELABEL(usart1)) :
 				    DEVICE_DT_GET(DT_NODELABEL(usart3));
@@ -318,19 +307,24 @@ uint8_t frames_init(uint8_t role, uint32_t ring_bytes)
 	if (!device_is_ready(uart)) {
 		return PG_NO_ROLE;
 	}
+	lines[0].dev = uart;
+	line_count = 1u;
+	/* Only the role's own ports are enabled; a byte sent into a UART without
+	 * a backend would otherwise pile up as a receive error. The network node
+	 * is the only role with a second line. */
 	if (role == ROLE_NETWORK) {
-		other_uart = DEVICE_DT_GET(DT_NODELABEL(usart1));
-		if (!device_is_ready(other_uart)) {
+		lines[1].dev = DEVICE_DT_GET(DT_NODELABEL(usart1));
+		if (!device_is_ready(lines[1].dev)) {
 			return PG_NO_ROLE;
 		}
+		line_count = 2u;
 	}
-	ring_len = ring_bytes < sizeof(ring) ? ring_bytes : sizeof(ring);
-	net_uart = uart;
-	/* Only the role's own port is enabled; a byte sent into a UART without a
-	 * backend would otherwise pile up as a receive error. Both lines are read by
-	 * polling too (frames_drain_own(), frames_drain_other()): the callback that
-	 * line_open() registers does not run on this platform. */
-	line_open(net_uart);
+	for (uint8_t index = 0; index < line_count; index++) {
+		if (uart_irq_callback_user_data_set(lines[index].dev, line_isr, &lines[index]) < 0) {
+			return PG_NO_ROLE;
+		}
+		uart_irq_rx_enable(lines[index].dev);
+	}
 	return role;
 }
 
@@ -339,8 +333,7 @@ void frames_set_handler(frame_cb_t cb)
 	handler = cb;
 }
 
-uint32_t frames_line_due_us(void)
+uint8_t frames_lines(void)
 {
-	return NET_LINE_IDLE_US;
+	return line_count;
 }
-
