@@ -60,6 +60,13 @@ below holds and the evidence is in the branch.
   round up to 500 us. Any check that compares timestamps of two machines must say which
   clocks it trusts.
 - `emulation RunFor` takes `hh:mm:ss.ffffff`; a bare number is seconds (cz-chain-runfor1).
+- A power cut is `machine Reset` with `macro reset "sysbus LoadELF @<elf>; ..."`: flash is
+  kept, RAM is lost. `LoadELF` loads by **physical** address and zero-fills each segment's
+  MemSiz, so check every firmware that persists data in flash with `readelf -l`: no LOAD
+  segment may have a flash PhysAddr whose MemSiz reaches the persisted sectors. A bare-metal
+  `linker.ld` with `.data > RAM AT > FLASH` and a plain `.bss > RAM` gives `.bss` a flash
+  LMA, and every reset then zeroes the flash after the image (YubiKey level 3 spike,
+  cz-yk3-reset3; fix `.bss ... > RAM AT > RAM`).
 
 ## 4. Image
 
