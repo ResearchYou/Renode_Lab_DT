@@ -68,14 +68,14 @@ halobus:
 | Type | Dir | Payload | Notes |
 |---|---|---|---|
 | 0x01 SYNC | BC -> FC | `frame u16` | every 10 ms from t = 0.1 s, frame 1 first |
-| 0x81 HK | FC -> BC | `frame u16, meteo_seq u16, pressure_pa u32, temp_cdeg i16, meteo_chk u16, tlm_backlog u8, cmd_count u16, param_crc u16` | 17 bytes; answers the latest SYNC |
+| 0x81 HK | FC -> BC | `frame u16, meteo_seq u16, meteo_t_ms u32, pressure_pa u32, temp_cdeg i16, meteo_chk u16, tlm_backlog u8, cmd_count u16, param_crc u16` | 21 bytes; answers the latest SYNC |
 
 halolink:
 
 | Type | Dir | Payload | Notes |
 |---|---|---|---|
 | 0x10 SCI | BC -> FC | `block u16, n u16, samples i16[n]` | n = 2048 (4 KB of samples) |
-| 0x90 SCI_OUT | FC -> BC | `block u16, n u16, k_bits..., coded bytes` | output of `halo_compress()` |
+| 0x90 SCI_OUT | FC -> BC | `block u16, n u16, nbits u32, coded bytes` | output of `halo_compress()` (section 3a) |
 | 0x20 CMD | BC -> FC | `id u16, op u8, arg u32` | ops below |
 | 0xA0 ACK | FC -> BC | `id u16, status u8, param_crc u16` | status 0 ok, 1 bad op, 2 bad arg |
 | 0xB0 LOG | FC -> BC | `part u16, last u8, text...` | DUMP_LOG reply, parts of <= 200 bytes |
@@ -86,13 +86,54 @@ value in its 64-entry parameter table and recomputes the table's CRC-16, which e
 HK carries); `2 CAL` (recompute the meteo calibration); `3 DUMP_LOG` (send the logbook);
 `4 TRACE` (send the last 64 trace events).
 
-Meteo snapshot: `meteo_chk` is the CRC-16 of `meteo_seq, pressure_pa, temp_cdeg` (8 bytes, the
-HK layout) computed by the meteo task when it publishes. A housekeeping packet whose
+Meteo snapshot: `meteo_chk` is the CRC-16 of `meteo_seq, meteo_t_ms, pressure_pa, temp_cdeg`
+(12 bytes, the HK layout) computed by the meteo task when it publishes; `meteo_t_ms` is the
+firmware uptime at which the values were computed. A housekeeping packet whose
 snapshot was read while meteo was writing it fails the check: the BC sees torn reads.
 
 Trace event (8 bytes): `t_us u32, kind u8, thread u8, arg u16`; kinds 1 switch-in, 2
 switch-out, 3 ISR enter, 4 ISR exit, 5 lock wait, 6 lock take, 7 lock give, 8 mark; thread ids
 are the table in `include/halo.h`.
+
+## 3a. Exact algorithms (`trusted/common`, C and a bit-identical Python mirror)
+
+The BC regenerates, decodes and checks with these; the starter's `src/compress.c` and
+`src/atmosphere.c` implement the same definitions (participants may rewrite them as long as the
+output is identical, for the coder, or within tolerance, for the model). All integer arithmetic
+is modulo 2^32 on `uint32_t` unless an `int32_t` is named.
+
+Science samples, block `b` (0-based, as sent), `j` = 0..2047:
+- `tri(p)`: `q = p & 0xFFFF`; `q < 0x8000 ? 2q - 0x8000 : 0x17FFE - 2q` (int32, range -32768..32766).
+- `state = 0x9E3779B9 ^ (b * 0x85EBCA6B)`, then `state = 1` if it is 0. Per sample, first
+  `state ^= state << 13; state ^= state >> 17; state ^= state << 5` (xorshift32), then
+  `noise = (int32)(state >> 27) - 16` (-16..15).
+- `p1 = b * 1237 + j * (40 + 4 * (b % 7))`, `p2 = b * 4111 + j * (90 + 4 * (b % 5))`.
+- `x[j] = (tri(p1) >> 3) + (tri(p2) >> 4) + noise` (arithmetic shifts; int16 range). The
+  coder below brings a block to 40.5-42.1 % of raw (8 blocks checked, run halo-calc4).
+
+Rice coder (`halo_compress`, the SCI_OUT payload after `block, n, nbits`):
+- `d = x[j] - x[j-1]` (int32, `x[-1] = 0`), zigzag `u = (d << 1) ^ (d >> 31)` (u32, < 2^17).
+- 32 groups of 64 samples. For each group choose `k` in 0..15 with the fewest bits, ties to
+  the smaller `k`; cost of one `u` is `q + 1 + k` with `q = u >> k` when `q < 24`, else 41.
+- Emit `k` in 4 bits, then per sample: if `q < 24`, `q` one bits, a zero bit, the low `k`
+  bits of `u`; else 24 one bits and `u` in 17 bits. Bits MSB first into bytes, the last
+  byte padded with zero bits; `nbits` counts the bits before padding.
+- The BC accepts any `nbits`/bytes that decode to the original samples (a different `k`
+  choice still decodes), so the bound that matters is the size check.
+
+Flight profile and model (meteo; float in the FC, double in the BC):
+- Altitude `h = 21000 + 6 t` m, `t` = firmware uptime in s. Layer 20-32 km of the standard
+  atmosphere: `T = 216.65 + 0.001 (h - 20000)` K, `p = 5474.889 (216.65 / T)^34.1632` Pa.
+- `pressure_pa = round(p)`, `temp_cdeg = round((T - 273.15) * 100)`. The BC checks
+  `|pressure_pa - p(meteo_t_ms)| <= 0.5 %` and `|temp_cdeg - T| <= 20` cdeg.
+- CAL rebuilds the 64-point table `p(20000 + 250 i)` that meteo interpolates linearly in
+  between (the starter's design; within the 0.5 % tolerance by construction).
+
+Parameters: 64 `uint32` entries, initially `0x01010101 * i`; PARAM_SET sets entry `index` to
+`value24`. `param_crc` is the CRC-16 of the 256-byte table (little-endian entries). The
+starter also persists a 4 KB configuration image (the table, the calibration table, zero
+padding) on every PARAM_SET and recomputes its CRC-32 (IEEE, bitwise) inside the ISR (B3);
+nothing graded depends on that CRC-32.
 
 ## 4. The flight software (starter, `firmware/`)
 
@@ -128,8 +169,8 @@ The three bugs (all in participant code, none commented):
   longer than the 100 ms meteo period, so every DUMP_LOG deadlocks the two threads, and then
   `bus_sched` blocks on `info_lock` forever: three missed HK, safe mode.
 - B3, an interrupt handler that does the work. The halolink RX ISR parses and executes
-  commands. PARAM_SET recomputes the CRC-16 of the 64 x 4-byte parameter table bit by bit
-  (about 1.5 ms of CPU) inside the ISR. During the command burst (one CMD every 3 ms) the ISR
+  commands. PARAM_SET persists the 4 KB configuration image and recomputes its CRC-32 bit by
+  bit (about 1.5-2.5 ms of CPU) inside the ISR. During the command burst (one CMD every 3 ms) the ISR
   delays `bus_sched` by up to 1.5 ms per command, and HK latency and jitter blow past the
   limits. Fix: the ISR queues the bytes or frames (`k_msgq`, ring buffer) and an `uplink`
   thread below `bus_sched` executes them; ACKs may take up to 50 ms.
@@ -153,8 +194,8 @@ and the ISR does not run PARAM_SET); level 2 (hackathon) ships all three.
 
 The plan is fixed per level (no seeding needed: a fixed plan is deterministic and the
 participant cannot know which frames matter more than the others, since all count). The
-science samples come from a seeded generator on the BC (a sum of three sines plus noise,
-compressible to about 45 % with the shipped coder).
+science samples come from the generator of section 3a (two triangle waves plus noise,
+about 41 % of raw after the shipped coder).
 
 ## 6. What the participant builds
 
