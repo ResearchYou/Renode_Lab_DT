@@ -36,10 +36,27 @@
 #define TICK_MAX_MS 5u /* a wake later than this is a stalled virtual clock */
 #define RXSTAT_PERIOD_US 1000000u
 
+/* The rates probe (rates.sh) overrides these with EXTRA_CFLAGS. */
+#ifndef OUT_PERIOD_US
 #define OUT_PERIOD_US 4000u
+#endif
+#ifndef INPUT_PERIOD_US
 #define INPUT_PERIOD_US 4000u
+#endif
+#ifndef XSTATE_PERIOD_US
 #define XSTATE_PERIOD_US 2000u
+#endif
+#ifndef CH_SCAN_US
 #define CH_SCAN_US 2000u
+#endif
+/* 0: no TX/RX/FWD line per frame (RXSTAT still counts every frame each second). */
+#ifndef LOG_FRAMES
+#define LOG_FRAMES 1
+#endif
+/* The network node's FWD line is the scenario's trusted evidence; it can stay on alone. */
+#ifndef LOG_NET_FRAMES
+#define LOG_NET_FRAMES LOG_FRAMES
+#endif
 #define SCAN_LOG_US 2000000u /* log the scan start of the first 2 s, then every 100th */
 #define SCAN_LOG_EVERY 100u
 #define PARTNER_LOST_US 20000u
@@ -302,8 +319,10 @@ static void network_frame(const struct frame *frame)
 
 	/* the hop: from the last byte heard to the first byte sent (the launch
 	 * delay the next line's sender adds on top is not part of it) */
-	logf_("FWD dst=%02x type=%02x seq=%u rx_last_byte_us=%llu", frame->bytes[1], frame->type,
-	      pg_get16(&frame->bytes[5]), frame->last_us);
+	if (LOG_NET_FRAMES) {
+		logf_("FWD dst=%02x type=%02x seq=%u rx_last_byte_us=%llu", frame->bytes[1], frame->type,
+		      pg_get16(&frame->bytes[5]), frame->last_us);
+	}
 	if (experiment == EXP_INJECT && inject_frame(frame->bytes, frame->len, conn)) {
 		return;
 	}
@@ -382,8 +401,10 @@ static void send_frame(uint8_t dst, uint8_t type, const uint8_t *payload, uint8_
 	frames_tx_push(frame, size);
 	tx_waiting++;
 	unmask();
-	logf_("TX dst=%02x type=%02x seq=%u t_tx_us=%llu", dst, type, pg_get16(&frame[5]),
-	      now_us() + TX_LAUNCH_US);
+	if (LOG_FRAMES) {
+		logf_("TX dst=%02x type=%02x seq=%u t_tx_us=%llu", dst, type, pg_get16(&frame[5]),
+		      now_us() + TX_LAUNCH_US);
+	}
 	mark();
 	/* a frame at the head of the queue, a full minute before the launch */
 	k_work_reschedule(&launch_work, K_USEC(TX_LAUNCH_US));
@@ -675,13 +696,17 @@ static void on_frame(const struct frame *frame, enum frame_rx_kind kind)
 				last_inputs[self] = pg_get16(&frame->bytes[7]);
 				input_seen[self] = true;
 			}
-			log_at(frame->first_us, "RX conn=%08x seq=%u t_us=%llu type=%02x from=%02x ok=%u", conn, seq,
-			       frame->last_us, frame->type, frame->src, verdict == FRAME_OK);
+			if (LOG_FRAMES) {
+				log_at(frame->first_us, "RX conn=%08x seq=%u t_us=%llu type=%02x from=%02x ok=%u",
+				       conn, seq, frame->last_us, frame->type, frame->src, verdict == FRAME_OK);
+			}
 		}
 		if (frame->src == ADDR_B - self && frame->type == PG_TYPE_XSTATE) {
 			last_xstate_us[self] = (int64_t)frame->last_us;
-			log_at(frame->first_us, "RX conn=%08x seq=%u t_us=%llu type=%02x from=%02x ok=%u", conn, seq,
-			       frame->last_us, frame->type, frame->src, verdict == FRAME_OK);
+			if (LOG_FRAMES) {
+				log_at(frame->first_us, "RX conn=%08x seq=%u t_us=%llu type=%02x from=%02x ok=%u",
+				       conn, seq, frame->last_us, frame->type, frame->src, verdict == FRAME_OK);
+			}
 		}
 		break;
 	}
