@@ -33,9 +33,8 @@
 #define CONN_IO_B_IDX 1u
 #define CONN_A_IO_IDX 2u
 #define CONN_B_IO_IDX 3u
-#define NET_RING 8192u
-#define NET_RING_HOLD (48u * 1024u) /* the network node buffers a held connection */
 #define TICK_MAX_MS 5u /* a wake later than this is a stalled virtual clock */
+#define RXSTAT_PERIOD_US 1000000u
 
 #define OUT_PERIOD_US 4000u
 #define INPUT_PERIOD_US 4000u
@@ -118,6 +117,7 @@ static K_THREAD_STACK_DEFINE(work_stack, WORK_STACK);
 static struct k_thread work_thread;
 static struct k_timer stop_timer;
 static struct k_timer own_timer;
+static struct k_timer rxstat_timer;
 
 /* ---- forward declarations --------------------------------------------- */
 
@@ -186,7 +186,11 @@ static uint32_t frame_conn(uint8_t src, uint8_t dst)
 /* LOAD of the network node: the copies, the CRC recompute and the hold logic
  * are the only work it has. */
 static uint32_t net_frames;
+static struct k_work_delayable launch_work;
+#define TX_LAUNCH_US 500u /* the caller turns within five quanta of the launch */
 
+/* A forward is queued on the line it leaves by and wakes the send engine: nothing else
+ * would (review, cz-ps-rx3: without it the plant line carried no forwards at all). */
 static void net_bytes(const uint8_t *bytes, uint32_t len)
 {
 	net_frames++;
@@ -195,6 +199,7 @@ static void net_bytes(const uint8_t *bytes, uint32_t len)
 	} else {
 		frames_tx_push(bytes, len);
 	}
+	k_work_schedule(&launch_work, K_USEC(TX_LAUNCH_US));
 }
 
 /* Log lines and the injection log take the connection id, the queues the index. */
@@ -313,9 +318,7 @@ static void network_frame(const struct frame *frame)
 
 /* A frame is written whole from the work queue after a launch delay, from the
  * lowest priority thread. The launch time is known, so the TX line carries it. */
-#define TX_LAUNCH_US 500u /* the caller turns within five quanta of the launch */
 
-static struct k_work_delayable launch_work;
 static struct k_work_delayable end_work;
 static uint8_t tx_waiting; /* frames already due to start */
 
@@ -340,7 +343,7 @@ static void tx_step(void)
 		frames_tx_pop(TX_OTHER);
 	}
 	left = tx_frame();
-	if (crossed && left) {
+	if (left || (role == ROLE_NETWORK && frames_tx_pending_of(TX_OTHER))) {
 		k_work_reschedule(&launch_work, K_NO_WAIT);
 	}
 }
@@ -416,9 +419,6 @@ static void channel_due(void)
 		now = now_us();
 		if (now - start_us <= SCAN_LOG_US || scans[self] % SCAN_LOG_EVERY == 0u) {
 			log_at(start_us + (uint64_t)scans[self] * CH_SCAN_US, "SCAN %u", scans[self]);
-		}
-		if (scans[self] == 1u) {
-			stop_at(start_us + CH_SCAN_US);
 		}
 		channel_slice();
 	}
@@ -569,9 +569,6 @@ static void plant_step(void)
 	}
 	next_step_us += PLANT_STEP_US;
 	unmask();
-	if (physics_steps == 1u) {
-		stop_at(start_us + PLANT_STEP_US);
-	}
 	if (physics_steps % PLANT_PLOT_EVERY == 0u) {
 		log_at(stamp, "PLANT p=%.3f v=%.3f", (double)pos_mm, (double)vel_mm_s);
 	}
@@ -724,21 +721,24 @@ static void work(void *a, void *b, void *c)
 	ARG_UNUSED(c);
 
 	for (;;) {
-		frames_drain_own();
 		frames_drain();
-		frames_drain_other();
 		if (stopping) {
 			/* whatever is still on the line, then out */
 			while (frames_pending() && now_us() - stop_us < LAST_US) {
-				k_sleep(K_USEC(frames_line_due_us()));
-				frames_drain_own();
+				k_sleep(K_USEC(NET_LINE_IDLE_US));
 				frames_drain();
-				frames_drain_other();
 			}
 			break;
 		}
-		k_sleep(K_USEC(frames_line_due_us()));
+		k_sleep(K_USEC(NET_LINE_IDLE_US));
 	}
+}
+
+/* The counters of the receive lines, once a second; where frames are lost. */
+static void rxstat_tick(struct k_timer *timer)
+{
+	(void)timer;
+	frames_stats_log();
 }
 
 /* The timer is one-shot and re-armed to the next slot, not now + a period: a
@@ -764,8 +764,6 @@ static void stop_tick(struct k_timer *timer)
  * the stop timer's; the busiest step (the send engine) lands it. */
 static void end_run(void)
 {
-	uint64_t began = now_us();
-
 	k_busy_wait(1000u);
 	log_at(stop_us, "END");
 	log_flush();
@@ -840,7 +838,6 @@ int main(void)
 {
 	uint32_t word = *(volatile const uint32_t *)ROLE_ADDR;
 	uint64_t now = now_us();
-	uint32_t ring = NET_RING;
 	const char *tag = "?";
 
 	role = (uint8_t)(word & ROLE_MASK);
@@ -871,7 +868,6 @@ int main(void)
 		break;
 	case ROLE_NETWORK:
 		tag = "net";
-		ring = NET_RING_HOLD;
 		break;
 	case ROLE_HMI:
 		tag = "hmi";
@@ -881,9 +877,9 @@ int main(void)
 	}
 
 	/* A UART without a backend would pile received bytes up as errors, so only
-	 * the role's own port is enabled. The identity is logged before anything
+	 * the role's own ports are enabled. The identity is logged before anything
 	 * else, so a wrong role word shows as the first line. */
-	if (frames_init(role, ring) == PG_NO_ROLE) {
+	if (frames_init(role) == PG_NO_ROLE) {
 		log_start(tag);
 		logf_("BOOT role=%02x exp=%u", role, experiment);
 		logf_("FATAL net uart");
@@ -901,9 +897,12 @@ int main(void)
 	}
 
 	k_timer_init(&stop_timer, stop_tick, NULL);
+	k_timer_init(&rxstat_timer, rxstat_tick, NULL);
 	k_work_init_delayable(&launch_work, launch_work_fn);
 	k_work_init_delayable(&end_work, end_work_fn);
 	k_thread_create(&work_thread, work_stack, WORK_STACK, work, NULL, NULL, NULL, K_PRIO_PREEMPT(1), 0, K_NO_WAIT);
+	/* the first report is due one second after the start line */
+	k_timer_start(&rxstat_timer, K_USEC(RXSTAT_PERIOD_US), K_USEC(RXSTAT_PERIOD_US));
 
 	switch (role) {
 	case ROLE_CH_A:

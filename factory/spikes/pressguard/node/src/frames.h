@@ -1,5 +1,5 @@
-/* Interrupt-driven UART with a ring of stamped bytes, one line per received frame.
- * Where the ISR queues no callback the work thread reads the line by polling. */
+/* One interrupt-driven UART receive path per line: a ring of stamped bytes and
+ * an assembler of its own, so the bytes of two lines never mix. */
 
 #ifndef PG_FRAMES_H
 #define PG_FRAMES_H
@@ -25,25 +25,27 @@ struct frame {
 	uint8_t type;
 	uint32_t conn;
 	uint8_t plen;
+	uint8_t line;      /* the receiving line the frame came in on */
 	uint64_t first_us; /* arrival of the sync byte */
 	uint64_t last_us;  /* arrival of the crc16 low byte */
 };
 
 typedef void (*frame_cb_t)(const struct frame *frame, enum frame_rx_kind kind);
 
-/* Attaches the role's net UART (USART3 for the channels, USART1 for the rest),
- * with a ring of ``ring_bytes``; returns the role or PG_NO_ROLE on failure. */
-uint8_t frames_init(uint8_t role, uint32_t ring_bytes);
+/* Attaches the role's net UART (USART3 for the channels, USART1 for the rest)
+ * and, for the network node, its second line (USART1); returns the role or
+ * PG_NO_ROLE on failure. */
+uint8_t frames_init(uint8_t role);
 /* Feeds every received frame to ``handler``. */
 void frames_set_handler(frame_cb_t handler);
+/* Assembles what arrived on every line and delivers the finished frames. */
 void frames_drain(void);
-/* Reads the bytes off the own line into the same ring. */
-void frames_drain_own(void);
-/* Reads the bytes that arrived on the network node's second line into the
- * same ring, so the forwarding time taken there is used too. */
-void frames_drain_other(void);
-/* True while bytes are queued or the frame being read is not finished. */
+/* True while a frame being assembled on any line is not finished. */
 bool frames_pending(void);
+/* Counters of every receiving line on the once-a-second RXSTAT line. */
+void frames_stats_log(void);
+/* How many lines the role receives on: 1, or 2 for the network node. */
+uint8_t frames_lines(void);
 void frames_write(const char *data, size_t len);
 /* The line a frame goes to: the own one, or the network's second line. */
 #define TX_OWN 0u
@@ -66,11 +68,8 @@ bool frames_hold_push(uint8_t conn, const uint8_t *bytes, size_t len);
 /* Queues every frame held on connection index ``conn`` for sending, in order. */
 void frames_hold_release(uint8_t conn);
 
-/* Sleeping until bytes arrive where no timer has a free slot. */
-#define NET_LINE_IDLE_US 1000u /* the network's second line is polled this often */
-
-/* 1 while a receiving line is due now, else the next wait in us. */
-uint32_t frames_line_due_us();
+/* Sleeping until the work thread drains again. */
+#define NET_LINE_IDLE_US 1000u
 
 uint64_t now_us(void);
 
