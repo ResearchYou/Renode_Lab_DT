@@ -38,11 +38,24 @@ The target behavior is:
 
 - Threshold filter catches the gross high and low outliers.
 - TinyML filter also rejects two borderline jump samples.
-- The final summary line is:
+- On the published stream the final summary line is:
 
 ```text
 SUMMARY threshold_keep=8 threshold_drop=2 model_keep=6 model_drop=4 disagreements=2
 ```
+
+The model, not the threshold, judges the borderline jumps, because its score also
+counts the distance from the centre of the range: the same jump costs far more near
+the edge of the range than near 500, so sample 2 (612 after 506, a jump of 106) scores
+`-6 * 112 - 10 * 106 + 1200 = -532` and is dropped although the threshold tolerates
+a jump of up to 220.
+
+The harness does not only run the ten samples above. Each run also feeds a second,
+random stream of ten samples to the sensor and compares every `SAMPLE`, `THRESHOLD`,
+`MODEL`, `DISAGREE` and `SUMMARY` line with the expected one, so a firmware that prints
+fixed lines without reading the sensor and without running both filters fails. The seed
+of that stream is printed in the result; `LAB_STREAM_SEED=<n>` repeats a particular
+stream.
 
 ## Important Files
 

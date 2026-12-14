@@ -37,6 +37,33 @@ Use this file as the short run sheet. The fuller teaching material is in:
 - Model keeps 6 samples and drops 4.
 - The two method disagreements are samples `seq=2` and `seq=7`.
 
+## How the Validation Works
+
+`docker/scripts/run_test.sh` runs the firmware twice:
+
+1. With the ten published samples, plus the named checks that name what the lab is
+   about (outliers, borderline jumps, summary).
+2. With a fresh random stream that `docker/scripts/filters_ref.py gen` derives from a
+   printed seed. The stream always holds a range outlier, a jump the threshold keeps
+   and the model drops, and at least four samples both filters keep.
+
+For both runs every `SAMPLE`/`THRESHOLD`/`MODEL`/`DISAGREE`/`SUMMARY` line is compared
+in order with `filters_ref.py expect`, which mirrors the reference firmware and reads
+its constants from `reference/firmware/main.c` and `firmware/model_weights.h`. The
+first difference fails the run with `[FAIL] stream N line K: expected … got …`, so a
+hard-coded UART passes stream 1 at best and fails stream 2.
+
+To reproduce a participant's failure, rerun with the seed from their log:
+
+```bash
+docker run --rm --entrypoint /bin/bash -e LAB_STREAM_SEED=123456789 \
+  -v "$PWD/firmware":/workspace/firmware renode-lab/tinyml:latest \
+  -lc "/workspace/scripts/entrypoint.sh"
+```
+
+`python3 /workspace/scripts/filters_ref.py gen --seed 123456789` prints the samples of
+that stream and `... expect --samples <samples>` the lines the firmware should print.
+
 ## Validation Commands
 
 Starter/TODO variant:
@@ -52,7 +79,7 @@ Reference implementation:
 ```bash
 sg docker -c 'DOCKER_HOST=unix:///var/run/docker.sock docker run --rm --entrypoint /bin/bash \
   -v "$PWD":/host:ro renode_dt-digital-twin:latest \
-  -lc "cp /host/reference/firmware/main.c /workspace/firmware/main.c && /workspace/scripts/entrypoint.sh"'
+  -lc "cp /host/reference/firmware/main.c /workspace/firmware/firmware/main.c && /workspace/scripts/entrypoint.sh"'
 ```
 
 Expected reference result: all checks pass.
