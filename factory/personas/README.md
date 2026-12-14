@@ -28,10 +28,10 @@ its workspace, and opencode widens the project to an enclosing repository.
 - [session.py](session.py) builds `<session>/workspace` (the agent's whole world) and
   `<session>/private` (state, brief, config, block snapshots, runs), then calls
   `~/workhorse/run-task-renode.sh` once per block with `WORKHORSE_CFG` set to the session's
-  locked-down opencode config (bash: only `./run-twin` and `./hint`; no web, no subagents, no
-  files outside the workspace). The config keeps the `{env:FEP_OWNER_TOKEN}` reference; the
+  locked-down opencode config (shell: only `run-twin` and `hint`, alone; no Code Mode or
+  automations, no web, no subagents, no files outside the workspace). The config keeps the `{env:FEP_OWNER_TOKEN}` reference; the
   launcher reads the owner token itself.
-- [twin.py](twin.py) is behind `./run-twin` and `./hint`. A run is a cluster job
+- [twin.py](twin.py) is behind `run-twin` and `hint` (wrappers in `private/bin`, on PATH). A run is a cluster job
   (`factory/bin/lab run`) with the scenario image; the agent sees the log without lab
   markers, the check list and `output/report.html`. Platform failures are refunded.
 - [feedback.py](feedback.py) holds the feedback form (ratings, the 10 SUS statements, NPS,
@@ -41,7 +41,7 @@ its workspace, and opencode widens the project to an enclosing repository.
 
 `<results-dir>/<session-id>/` gets `summary.json`, `journal.md`, `feedback.json` and
 `rNN.txt` (exactly what the agent saw for each run). `summary.json`
-(`persona.summary/1`) has the end reason, per-block changed lines and pace overruns, runs
+(`persona.summary/1`) has the end reason, per-block changed lines and the minutes they cost, runs
 with check progress and timings, hints with their block, tokens, wall time, the parsed
 feedback and the SUS score.
 

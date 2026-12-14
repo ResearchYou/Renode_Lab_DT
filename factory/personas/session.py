@@ -35,13 +35,12 @@ SCHEMA_SUMMARY = "persona.summary/1"
 HERE = Path(__file__).resolve().parent
 PERSONA_MO = HERE / "PERSONA_MO.md"
 RUNS_DIR = Path("/home/cez/workhorse/runs/renode")
-LAUNCHER = Path("/home/cez/workhorse/run-task-renode.sh")
+LAUNCHER = HERE / "sandbox-launcher.sh"  # bubblewrap around ~/workhorse/run-task-renode.sh
 BASE_CONFIG = Path("/home/cez/workhorse/config-renode/opencode/opencode.json")
 LAB = HERE.parent / "bin" / "lab"
 SURFACE_PARTS = ("firmware", "problem", "renode")
 JOURNAL_TAIL = 2000
 GIVE_UP = "I GIVE UP"
-PACE_FACTOR = 1.5
 BLOCK_TIMEOUT = 4 * 3600
 HINT_RE = re.compile(r"^## Hint (\d+)\s*$")
 SLUG_CLEAN_RE = re.compile(r"[^a-z0-9]+")
@@ -101,15 +100,23 @@ def render_value(value: Any, depth: int = 0) -> list[str]:
     return ["  " * depth + str(value)]
 
 
-def pace_cap(persona: dict[str, Any]) -> int | None:
-    """Most changed code lines a persona may have in one block (pace plus 50% slack)."""
+DENIED_TOOLS = (
+    "task", "subagent", "external_directory", "webfetch", "websearch", "execute", "codemode", "automation",
+    "browser", "skill", "automation_*", "opencode_*", "opencode_session_move", "opencode_session_rename",
+    "opencode_worktree_create", "opencode_worktree_remove", "opencode_worktree_list", "opencode_models",
+    "opencode_list_mcp_events", "opencode_list_mcp_resources", "opencode_read_mcp_resource",
+)
+
+
+def pace_lines(persona: dict[str, Any]) -> int | None:
+    """Changed code lines the persona types in one block, or None for no typing clock."""
     per_block = (persona.get("pace") or {}).get("lines_per_block")
-    return round(per_block * PACE_FACTOR) if isinstance(per_block, int) and per_block > 0 else None
+    return per_block if isinstance(per_block, int) and per_block > 0 else None
 
 
 def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int, max_block_runs: int,
                  block_minutes: int) -> str:
-    cap = pace_cap(persona)
+    pace_n = pace_lines(persona)
     header = ["# Your character", ""]
     for key, value in persona.items():
         header.append(f"## {key}")
@@ -124,16 +131,19 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
         "- `journal.md`: your think-aloud notes. `hints-seen.md`: the hints you took.",
         "- `run-twin` (a command, like the IDE's Run button): builds and runs your firmware on the emulated "
-        "hardware. `hint`: the next hint from the TA.",
+        "hardware. `hint`: the next hint from the TA. Type them exactly like that, alone: they are on your "
+        "PATH (there is no `./run-twin` file), and the terminal accepts nothing else (no `ls`, `cat`, pipes "
+        "or `cd`): read and edit files with your file tools.",
         "",
         "Your budgets for the whole session:",
-        f"- {minutes} minutes of the character's time, in blocks of {block_minutes} minutes.",
+        f"- {minutes} minutes of the character's time; a block normally takes {block_minutes} minutes.",
         f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `run-twin --last` is free.",
         f"- {hints} hints.",
-        f"- A typing pace of about {persona.get('pace', {}).get('lines_per_block', '?')} changed code lines per "
-        f"block. This is enforced: `run-twin` refuses to run while this block's changes are over "
-        f"{cap} lines, and when a block ends, changes beyond {cap} lines are lost (time ran out "
-        "while typing).",
+        (f"- A typing pace of about {pace_n} changed code lines per {block_minutes}-minute block. Typing more "
+         f"is allowed but takes longer: a block in which you change {2 * pace_n} lines costs "
+         f"{2 * block_minutes} minutes of your session. `run-twin` refuses to start when the typing of this "
+         "block has already used up the session's remaining time." if pace_n else
+         "- No typing pace limit."),
         f"- Mode: {persona.get('mode', 'solve')}.",
         "",
         "`run-twin` takes 2-4 minutes: call it with a 600000 ms timeout. If a run is cut off or you lose its "
@@ -171,8 +181,20 @@ def build_config(base_path: Path, brief_path: Path, effort: str) -> dict[str, An
                 model.setdefault("options", {})["reasoningEffort"] = effort
     config["instructions"] = [str(PERSONA_MO), str(brief_path)]
     permission = copy.deepcopy(config.get("permission") or {})
-    permission["bash"] = {"*": "deny", "run-twin*": "allow", "hint*": "allow"}
-    for name in ("task", "external_directory", "webfetch", "websearch"):
+    # opencode 2.x asks for "shell" (1.x: "bash"). Only the two twin commands, alone, run.
+    commands = {"*": "deny"}
+    for name in ("run-twin", "hint"):
+        for form in (name, f"{name} *", f"./{name}", f"./{name} *"):
+            commands[form] = "allow"
+    # Edits stay inside the workspace: patterns are workspace-relative, so absolute and parent
+    # paths are refused (the worktree tools ask for "edit" with any directory).
+    permission["edit"] = {"*": "allow", "/*": "deny", "../*": "deny", "~*": "deny"}
+    permission["shell"] = dict(commands)
+    permission["bash"] = dict(commands)
+    # Code Mode can schedule automations (shell, prompt, code actions) and fetch URLs; its
+    # opencode_* tools can rename or move the session and create worktrees (2.4.3 exposes them
+    # as direct tools, not behind "execute").
+    for name in DENIED_TOOLS:
         permission[name] = "deny"
     config["permission"] = permission
     return config
@@ -198,15 +220,16 @@ def count_changed_lines(start: Path, end: Path) -> int:
     return pace.changed_lines(start, end)
 
 
-def block_message(block: int, max_blocks: int, minute: int, minutes: int, runs_left: int, hints_left: int,
-                  persona: dict[str, Any], dropped_lines: int) -> str:
-    lines = [f"Block {block} of {max_blocks} starts (minute {minute} of {minutes}). "
-             f"Runs left {runs_left}, hints left {hints_left}."]
+def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
+                  previous: dict[str, Any] | None) -> str:
+    used, budget = state["minutes_used"], state["minutes_budget"]
+    lines = [f"Block {block} starts at minute {used:.0f} of {budget}. "
+             f"Runs left {state['runs_left']}, hints left {state['hints_left']}."]
     if block == 1:
         lines.append(f"You have just sat down; start the way {persona['name']} would.")
-    elif dropped_lines:
-        lines.append(f"Time ran out while you were typing last block: {dropped_lines} changed lines did not make "
-                     "it into your files. Look at your files before you continue.")
+    elif previous and previous["minutes"] > state["block_minutes"]:
+        lines.append(f"Typing {previous['lines_changed']} changed lines took you {previous['minutes']:.0f} minutes "
+                     "last block.")
     return " ".join(lines) + "\n"
 
 
@@ -329,7 +352,8 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
         "block_minutes": args.block_minutes, "block_runs": 0, "max_block_runs": args.max_block_runs,
         "runs_left": persona["budget"]["runs"], "hints_left": persona["budget"]["hints"],
         "runs": [], "hints": [], "passed": False, "session": None,
-        "pace_cap": pace_cap(persona), "persona_name": persona["name"], "pace_refusals": 0,
+        "pace_lines": pace_lines(persona), "persona_name": persona["name"], "time_refusals": 0,
+        "minutes_used": 0.0, "minutes_budget": max_blocks * args.block_minutes,
     }
 
 
@@ -382,14 +406,11 @@ def run_launcher(session_dir: Path, private: Path, state: dict[str, Any], block:
     if session:
         state["session"] = session
     lines_changed = pace.changed_lines(block_dir / "start", workspace / "firmware")
-    dropped = 0
-    cap = state.get("pace_cap")
-    if cap and lines_changed > cap:
-        # Time ran out while typing: only the first `cap` changed lines of the block survive.
-        _, dropped = pace.truncate(block_dir / "start", workspace / "firmware", cap)
+    minutes = pace.block_cost_minutes(lines_changed, state.get("pace_lines"), state["block_minutes"])
+    state["minutes_used"] = round(state["minutes_used"] + minutes, 2)
     snapshot(workspace / "firmware", block_dir / "end")
     return {
-        "n": block, "lines_changed": lines_changed, "lines_dropped": dropped,
+        "n": block, "lines_changed": lines_changed, "minutes": round(minutes, 1),
         "runs": state["block_runs"], "tokens": tokens, "wall_seconds": wall,
         "launcher_exit": exit_code, "final_text": text,
     }
@@ -432,14 +453,12 @@ def end_reason(state: dict[str, Any], record: dict[str, Any], failed_twice: bool
 
 
 def run_launcher_block(session_dir: Path, private: Path, state: dict[str, Any], block: int,
-                       launcher: Path, runs_dir: Path, max_blocks: int, minutes: int,
-                       persona: dict[str, Any], previous_dropped: int) -> dict[str, Any]:
+                       launcher: Path, runs_dir: Path, persona: dict[str, Any],
+                       previous: dict[str, Any] | None) -> dict[str, Any]:
     state.update({"block": block, "block_runs": 0})
-    message = block_message(block, max_blocks, (block - 1) * state["block_minutes"], minutes,
-                            state["runs_left"], state["hints_left"], persona, previous_dropped)
+    message = block_message(block, state, persona, previous)
     record = run_launcher(session_dir, private, state, block, message, launcher, runs_dir)
     write_state(private / "state.json", state)
-    record["pace_overrun"] = record["lines_dropped"] > 0
     return record
 
 
@@ -479,7 +498,7 @@ def launcher_env(state: dict[str, Any]) -> dict[str, str]:
     """
     path = f"{private_dir(state) / 'bin'}:{os.environ.get('PATH', '/usr/bin:/bin')}"
     return dict(os.environ, PATH=path, WORKHORSE_WT=state["workspace"],
-                WORKHORSE_CFG=str(private_dir(state) / "config"))
+                WORKHORSE_CFG=str(private_dir(state) / "config"), PERSONA_SESSION=str(private_dir(state).parent))
 
 
 def send_feedback_block(session_dir: Path, state: dict[str, Any], text: str, launcher: Path,
@@ -527,17 +546,15 @@ def cmd_start(args: argparse.Namespace) -> int:
 
     launcher = Path(args.launcher)
     runs_dir = Path(args.runs_dir)
-    minutes = max_blocks * args.block_minutes
     blocks: list[dict[str, Any]] = []
     reason: str | None = None
     while not reason:
-        previous = blocks[-1]["lines_dropped"] if blocks else 0
-        record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir,
-                                    max_blocks, minutes, persona, previous)
+        record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir, persona,
+                                    blocks[-1] if blocks else None)
         blocks.append(record)
         failed_twice = len(blocks) > 1 and record["launcher_exit"] != 0 and blocks[-2]["launcher_exit"] != 0
         reason = end_reason(state, record, failed_twice)
-        if not reason and len(blocks) >= max_blocks:
+        if not reason and (state["minutes_used"] >= state["minutes_budget"] or len(blocks) >= max_blocks):
             reason = "out_of_time"
     assert reason is not None
 
