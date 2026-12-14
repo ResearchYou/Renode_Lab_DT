@@ -68,9 +68,12 @@ takes 200 us per hop (fixed, by the CMU firmware).
 | 0x05 | SET_BALANCE | 1..4 | mask (4 bits), minutes x10 (1 byte) | `0x85` echo. Bleeds the cells in the mask for that long (pack time) unless cancelled. More than 2 bits set gives `0xC5` error 0x02 (thermal limit of the module). |
 | 0x06 | PING | 1..4 | hop counter (1 byte) | `0x86` with the counter as incremented by every hop. |
 
-Record: `addr, v1..v4 (uint16 mV), t1, t2 (int16 0.1 degC), status (bit0 latched data valid,
-bit1 balancing active, bit2 open-wire on a sense line), [n1 only: pack current int16 0.1 A
-(positive = discharge), pack voltage uint16 10 mV]`. n1's record is 19 bytes, the others 15.
+Record: `addr, seq, v1..v4 (uint16 mV), t1, t2 (int16 0.1 degC), status (bit0 latched data
+valid, bit1 balancing active, bit2 open-wire on a sense line), [n1 only: pack current int16 0.1 A
+(positive = discharge), pack voltage uint16 10 mV]`. Multi-byte fields are big-endian, like the
+CRC. `seq` counts the SNAPSHOT frames this CMU has latched, modulo 256: a CMU that missed the
+last SNAPSHOT answers with a seq one behind the others and its old data. n1's record is 19
+bytes, the others 15.
 
 Error response `0xC0 | cmd` with one error byte: 0x01 bad payload, 0x02 thermal balance
 limit, 0x03 not addressed yet.
@@ -109,7 +112,8 @@ cells plus `0.15 A * V` for every bleeding cell, `C_th dT/dt = heat - (T - 25) /
 seconds with `C_th = 100 J/K` and `R_th = 1.0 K/W` (module 3: 3.0 K/W, F3). The constants are
 compressed like the clock, so a 6-minute hill heats a module the way an hour would. Both
 thermistors of a module read T plus a fixed offset (+0.3 and -0.2 degC) and 0.1 degC
-quantisation.
+quantisation. Every reported value (cell mV, temperature, pack current and voltage) truncates
+toward zero, like an ADC code, so a 3.2999 V cell reads 3299 mV.
 
 True pack SoC (graded against the BMU's estimate) is the mean of the 16 cell SoCs.
 
@@ -137,7 +141,7 @@ applied every 100 ms to the true values):
 
 | Target | No BMU | Table BMU |
 |---|---|---|
-| cell 13 crosses 4.15 V / 4.20 V | 8.17 s / 12.01 s (OV) | 8.17 s, then 6 A; max 4.159 V |
+| cell 13 crosses 4.15 V / 4.20 V | 8.17 s / 12.01 s (OV), peak 4.214 V | 8.17 s, then 6 A; max 4.159 V |
 | cell 6 crosses 3.00 V / 2.80 V (hill) | 38.49 s / 38.89 s (UV) | min 2.978 V |
 | module 3 crosses 50 degC / max | 35.48 s / 67.7 degC (OT) | 35.53 s / 54.2 degC |
 | module 1 (normal) / module 2 (cell 6) max | 44.5 / 47.4 degC | 41.5 / 44.0 degC |
