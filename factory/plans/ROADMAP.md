@@ -25,6 +25,7 @@ Status: `idea`, `spec`, `spike`, `build`, `test`, `personas`, `ready`.
 | 14 | UART bootloader (`stm32f4/xmodem-bootloader`) | STM32F4 + host node sending a firmware image | XMODEM-CRC receive, flash programming rules, image validation, jump to app | idea |
 | 15 | Elevator group control (`stm32f4-multi/elevator-group`) | Car controllers + hall-call nodes on CAN | Dispatching (SCAN/LOOK), door interlocks, overload, fire service mode | idea |
 | 16 | Smart lock (`nrf52840/smart-lock-hardening`) | nRF52840 + keypad node + attacker node | Constant-time PIN check, lockout with persistent counter, tamper response, BLE pairing rules | idea |
+| 17 | QuakeNet earthquake early warning (`stm32f4-multi/quakenet-eew`) | 6 stations with RESD-fed LIS2DW12 accelerometers + a centre on a TDMA radio channel (UART hub); trusted beacon/sniffer node; per-machine clock drift | Sensor driver at 100 Hz, beacon clock sync with holdover, band-pass + STA/LTA + AIC picking, Pd magnitude, TDMA with ACK/retransmit, grid-search location, alert with S-wave countdown for Bucharest | spec ([quakenet/SPEC.md](quakenet/SPEC.md)) |
 
 Existing scenarios to bring under the contract (personas and measurements first):
 `nrf52840-swarm/ghosttag-apocalypse`, `stm32f4/yubikey-challenge-response`,
