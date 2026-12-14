@@ -86,3 +86,14 @@ def test_constants_are_read_from_the_files() -> None:
 def test_parse_samples_rejects_more_than_64_values() -> None:
     with pytest.raises(SystemExit):
         filters_ref.parse_samples(",".join(["500"] * 65))
+
+def test_fallback_limits_equal_the_reference() -> None:
+    # The image ships no reference/, so the validator uses FALLBACK_LIMITS there.
+    for name, value in filters_ref.FALLBACK_LIMITS.items():
+        assert filters_ref._numbered_define(filters_ref.REFERENCE_MAIN, name) == value, name
+
+
+def test_weights_never_come_from_the_participant_workspace() -> None:
+    # /workspace/firmware is the participant's upload; its model_weights.h is editable.
+    assert all(not str(path).startswith("/workspace/firmware/") for path in filters_ref.WEIGHTS_CANDIDATES)
+    assert filters_ref.WEIGHTS_CANDIDATES[0] == Path("/workspace/firmware_seed/model_weights.h")
