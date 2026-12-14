@@ -52,6 +52,14 @@ below holds and the evidence is in the branch.
   about 25 wall seconds per virtual second (AquaLine, aql-memprobe4); a sleeping one idles in
   WFI and Renode skips ahead (6 machines, 6 virtual s: 28 s wall, aql-memprobe5). The starter
   should not spin either, and problem.md says why.
+- Trusted multi-machine firmware uses a fixed tick: `CONFIG_TICKLESS_KERNEL=n` and
+  `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000`, unless a scenario measures something better. With
+  Zephyr's default tickless kernel, firmware clocks of different machines drift apart in
+  Renode (a busy AquaLine node lost 1.14 ms per virtual second) and the run was 2.3 times
+  slower; at 2 kHz no node drifted (LEDGER, "Firmware clocks across machines"). Sleeps then
+  round up to 500 us. Any check that compares timestamps of two machines must say which
+  clocks it trusts.
+- `emulation RunFor` takes `hh:mm:ss.ffffff`; a bare number is seconds (cz-chain-runfor1).
 
 ## 4. Image
 
