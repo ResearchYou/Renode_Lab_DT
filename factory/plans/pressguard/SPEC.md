@@ -86,8 +86,12 @@ telegram from the wrong connection fails the CRC. Connection ids:
 
 Rules every endpoint applies (the IO block applies them too, trusted):
 - Every 8 ms each sender sends one telegram per connection, seq = previous + 1 (mod 65536).
-- The first telegram with a good CRC after boot or after a reset sets the expected seq.
-- A telegram is valid iff its CRC matches with this connection's id and seq == expected.
+- A connection is unsynchronised after boot, after a reset and after any error. On an
+  unsynchronised connection the next telegram with a good CRC sets the expected seq and is
+  valid. So one dropped, repeated or inserted telegram gives one `sequence` error; a swapped
+  pair gives two.
+- A telegram is valid iff its CRC matches with this connection's id and seq == expected
+  (expected = seq of the last valid telegram + 1, mod 65536).
 - Watchdog: 30 ms without a valid telegram on a connection is a timeout.
 - Error classes (the channel reports them): `crc` (CRC fails: corruption, masquerade, wrong
   address), `sequence` (CRC good, seq != expected: repetition, reordering, loss, insertion),
