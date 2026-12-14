@@ -83,6 +83,57 @@ static void check(bool condition, const char *label)
     }
 }
 
+/* Value-carrying variant: failing known-answer checks also print the values so
+ * a participant can see what their code produced. */
+static void check_u64(uint64_t expected, uint64_t actual, const char *label)
+{
+    check(expected == actual, label);
+    if (expected != actual) {
+        printf("       expected %016" PRIx64 "  got %016" PRIx64 "\n",
+               expected, actual);
+    }
+}
+
+static void check_bytes(const uint8_t *expected, const uint8_t *actual,
+                        size_t length, const char *label)
+{
+    const bool same = memcmp(expected, actual, length) == 0;
+    check(same, label);
+    if (!same) {
+        printf("       expected ");
+        for (size_t index = 0; index < length; ++index) {
+            printf("%02x", expected[index]);
+        }
+        printf("  got ");
+        for (size_t index = 0; index < length; ++index) {
+            printf("%02x", actual[index]);
+        }
+        printf("\n");
+    }
+}
+
+static void check_u32(uint32_t expected, uint32_t actual, const char *label)
+{
+    check(expected == actual, label);
+    if (expected != actual) {
+        printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
+               actual);
+    }
+}
+
+/* Like check_u32, but the check also fails when the calls before it failed. */
+static void check_u32_ok(int status, uint32_t expected, uint32_t actual,
+                         const char *label)
+{
+    check(status == 0 && expected == actual, label);
+    if (status != 0) {
+        printf("       a call before this check failed (status %d)\n", status);
+    } else if (expected != actual) {
+        printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
+               actual);
+    }
+}
+
 static uint32_t read_u32_le(const uint8_t *p)
 {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
@@ -230,9 +281,8 @@ static void test_siphash_and_wire_contract(void)
         char label[64];
         snprintf(label, sizeof(label), "SipHash-2-4 vector length=%zu",
                  length);
-        check(ghost_siphash24(key, message, length) ==
-                  siphash24_vectors[length],
-              label);
+        check_u64(siphash24_vectors[length],
+                  ghost_siphash24(key, message, length), label);
     }
 
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
@@ -240,8 +290,8 @@ static void test_siphash_and_wire_contract(void)
     uint8_t previous[16];
     ghost_ratchet_key(seed, 15u, previous);
     ghost_ratchet_key(seed, 16u, ratcheted);
-    check(memcmp(ratcheted, epoch16_key, sizeof(ratcheted)) == 0,
-          "ratchet reaches the epoch-16 known answer");
+    check_bytes(epoch16_key, ratcheted, sizeof(ratcheted),
+                "ratchet reaches the epoch-16 known answer");
     check(memcmp(ratcheted, previous, sizeof(ratcheted)) != 0,
           "ratchet changes the complete key schedule by epoch");
 
@@ -256,17 +306,18 @@ static void test_siphash_and_wire_contract(void)
     ghost_build_payload(seed, 8u, 41u, GHOST_FLAG_DISTRESS, other_sector);
     ghost_build_payload(seed ^ 1u, 7u, 41u, GHOST_FLAG_DISTRESS, other_seed);
 
-    check(memcmp(first, payload_vector, sizeof(first)) == 0,
-          "complete 28-byte v3 payload contract vector");
+    check_bytes(payload_vector, first, sizeof(first),
+                "complete 28-byte v3 payload contract vector");
     check(memcmp(first, repeated, sizeof(first)) == 0,
           "payload generation is deterministic");
     check(first[0] == 0x0du && first[1] == 0xf0u,
           "company id is encoded little-endian");
     check(first[2] == GHOST_PROTOCOL_VERSION, "protocol version is encoded");
     check(first[3] == GHOST_FLAG_DISTRESS, "flags are encoded");
-    check(ghost_payload_epoch(first) == 41u, "epoch is encoded little-endian");
-    check(ghost_payload_sector(first) == 7u,
-          "sector is encoded little-endian");
+    check_u32(41u, ghost_payload_epoch(first),
+              "epoch is encoded little-endian");
+    check_u32(7u, ghost_payload_sector(first),
+              "sector is encoded little-endian");
     check(ghost_verify_payload(seed, first), "valid payload is accepted");
     check(ghost_payload_eid(first) != ghost_payload_eid(rotated),
           "ephemeral id rotates with the ratcheted epoch");
@@ -345,14 +396,18 @@ static void test_normal_recovery_and_budget(void)
           "fresh state durably reserves epochs 0 through 15");
     check(flash.body_writes == 1u && flash.commit_writes == 1u,
           "journal body is followed by a distinct commit write");
+    if (flash.body_writes != 1u || flash.commit_writes != 1u) {
+        printf("       expected body_writes=1 commit_writes=1  got "
+               "body_writes=%" PRIu32 " commit_writes=%" PRIu32 "\n",
+               flash.body_writes, flash.commit_writes);
+    }
 
     uint32_t before_cut = UINT32_MAX;
     for (uint32_t index = 0; status == 0 && index < 4u; ++index) {
         before_cut = next_epoch(&state, seed);
         status = before_cut == UINT32_MAX ? -1 : 0;
     }
-    check(status == 0 && before_cut == 3u,
-          "RAM advances inside the reserved lease");
+    check_u32_ok(status, 3u, before_cut, "RAM advances inside the reserved lease");
 
     struct ghost_state recovered;
     status = ghost_state_boot(&recovered, seed, 7u, &storage);
@@ -443,8 +498,8 @@ static void test_rollover_failure_recovery(void)
     fake_flash_init(&torn);
     struct ghost_state state;
     int status = fill_first_journal_page(&torn, &state, seed);
-    check(status == 0 && torn.body_writes == 102u,
-          "fixture fills the first journal page exactly");
+    check_u32_ok(status, 102u, torn.body_writes,
+              "fixture fills the first journal page exactly");
 
     struct ghost_storage storage = storage_for(&torn);
     torn.fail_write = torn.writes + 1u;
@@ -500,8 +555,8 @@ static void test_endurance(void)
           "2000 sequential payloads preserve exact ratchet ordering");
     check(status == 0 && flash.writes <= 252u,
           "2000 epochs need at most 252 flash writes");
-    check(status == 0 && flash.erases == 1u,
-          "two-page journal needs one erase across 2000 epochs");
+    check_u32_ok(status, 1u, flash.erases,
+              "two-page journal needs one erase across 2000 epochs");
     check(status == 0 && flash.body_writes == flash.commit_writes,
           "every durable record has exactly one final commit");
 }

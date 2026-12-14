@@ -22,6 +22,18 @@
 5. Read the final evidence: 6/6 seen, 6/6 rotated, rogue and replay rejected,
    recovered epoch unique, energy at or below 80.
 
+## Changes from persona round 3 (2026-12-14)
+
+Three simulated participants lost runs without learning why, so this round
+makes the run self-explanatory: the contract gate now names every changed
+contract file, prints its diff, flags a missing final newline, and the validator
+reports "contract file changed" instead of `exit=127`; the native suite prints
+`expected`/`got` for failing known-answer checks; the energy check now rejects
+self-reported `units` below the cost of `main.c`'s own flash counters; a
+"CONTRACT FILE" banner sits on the four contract files; and the problem
+statement now explains how the file is built, the 102-slot pages, a worked lease
+example, the measured write budget, and the energy formula.
+
 ## Guardrails
 
 - Never give participants `reference/firmware/` or the private seed helper.
