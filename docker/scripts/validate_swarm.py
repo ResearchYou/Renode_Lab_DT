@@ -165,6 +165,10 @@ def main() -> int:
         if tag_log.exists()
         else []
     )
+    tag_fatal_lines = [
+        f"tag-sample: {line}" for line in tag_lines if "FATAL" in line
+    ]
+    fatal_lines.extend(tag_fatal_lines)
     state_events = [STATE.search(line) for line in tag_lines]
     state_events = [match for match in state_events if match]
     emitted_epochs = [int(match.group("epoch")) for match in state_events]
@@ -244,7 +248,8 @@ def main() -> int:
         (
             "power-cut recovery never reuses a ratchet epoch",
             monotonic_after_cut,
-            (
+            ("the tag stopped after the power cut: " if tag_fatal_lines else "")
+            + (
                 f"recovered_epochs={recovered_epochs} "
                 f"unique_epochs={len(set(emitted_epochs))}"
                 if state_events

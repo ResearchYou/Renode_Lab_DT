@@ -72,7 +72,7 @@ struct fake_flash {
 #define DUMP_TAIL_SLOTS 5u
 
 static char g_trace[320];   /* first fixture error in the current test */
-static char g_note[200];    /* injected power cut, if any */
+static char g_note[400];    /* injected power cut, if any */
 static bool g_trace_shown;
 static const struct fake_flash *g_flash; /* set by fake_flash_init */
 static uint32_t g_payload_calls;
@@ -313,6 +313,34 @@ static void check_u32_ok(int status, uint32_t expected, uint32_t actual,
     }
 }
 
+/* One check line; on failure, one detail line naming the first condition that failed. */
+static void check_reboot(const char *label, int status, bool need_recovered,
+                         bool recovered, uint32_t epoch, uint32_t min_epoch,
+                         uint32_t after_epoch /* UINT32_MAX: no "greater than" bound */)
+{
+    const bool ok = status == 0 && (!need_recovered || recovered) &&
+                    epoch != UINT32_MAX && epoch >= min_epoch &&
+                    (after_epoch == UINT32_MAX || epoch > after_epoch);
+    record(ok, label);
+    if (ok) {
+        return;
+    }
+    if (status != 0) {
+        printf("       the reboot returned %d (%s), expected 0\n", status,
+               ghost_status_name(status));
+    } else if (need_recovered && !recovered) {
+        printf("       recovered=0, expected 1: the reboot found no committed record\n");
+    } else if (epoch == UINT32_MAX) {
+        printf("       ghost_state_next_payload failed after the reboot (see the trace above)\n");
+    } else if (epoch < min_epoch) {
+        printf("       next emitted epoch %u, expected >= %u\n", epoch, min_epoch);
+    } else if (after_epoch != UINT32_MAX && epoch <= after_epoch) {
+        printf("       next emitted epoch %u, expected > %u (the epoch emitted before the cut)\n",
+               epoch, after_epoch);
+    }
+    print_fixture_details();
+}
+
 static void begin_area(const char *area)
 {
     if (area_count < MAX_AREAS) {
@@ -410,8 +438,10 @@ static int fake_write(void *context, uint32_t offset, const void *data,
     size_t written = length;
     if (flash->fail_write == flash->writes) {
         written = length / 2u;
-        note_set("power cut injected by the fixture during write #%u (offset=%u, "
-                 "length=%zu): %zu of %zu bytes written, the call returned -1",
+        note_set("this test cut power on purpose at its write #%u (each test counts "
+                 "its storage.write calls from 1 on a fresh flash; offset=%u, "
+                 "length=%zu): %zu of %zu bytes written, the call returned -1; "
+                 "the checks below are about the cut boot and its reboot",
                  flash->writes, offset, length, written, length);
     }
     for (size_t index = 0; index < written; ++index) {
@@ -526,6 +556,13 @@ int main(void)
 
     begin_area("normal recovery and write budget");
     trace_reset();
+    /* The first record from the worked example in problem.md, byte for byte. */
+    static const uint8_t worked_record[40] = {
+        0x52, 0x54, 0x53, 0x47, 0x01, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x2f, 0x2d, 0x37, 0x62, 0x77, 0xc7,
+        0x12, 0x83, 0xd3, 0x8c, 0x7c, 0x5b, 0xf0, 0xed, 0x5f, 0x11, 0x3d,
+        0xda, 0x2e, 0x28, 0xed, 0x17, 0x11, 0xc0,
+    };
     struct fake_flash flash;
     fake_flash_init(&flash);
     struct ghost_storage storage = storage_for(&flash);
@@ -534,6 +571,8 @@ int main(void)
     check(status == 0, "fresh state reserves a durable epoch lease");
     check(status == 0 && read_u32_le(flash.bytes + 8) == 16u,
           "fresh record stores resume epoch 16 at bytes 8..11");
+    check_bytes(worked_record, flash.bytes, 40u,
+                "fresh record matches the worked 40-byte example");
     uint32_t before_cut = 0u;
     if (status == 0) {
         for (uint32_t index = 0; index < 4u; ++index) {
@@ -551,10 +590,10 @@ int main(void)
     status = boot(&recovered, seed, 7u, &storage, "reboot of a clean journal");
     check(status == 0 && recovered.recovered,
           "reboot recovers a committed journal record");
-    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check(status == 0 && after_cut != UINT32_MAX &&
-              after_cut >= GHOST_RATCHET_LEASE_EPOCHS,
-          "power cut skips every possibly used epoch");
+    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : UINT32_MAX;
+    check_reboot("power cut skips every possibly used epoch", status, true,
+                 recovered.recovered, after_cut, GHOST_RATCHET_LEASE_EPOCHS,
+                 UINT32_MAX);
     check(status == 0 && ghost_verify_payload(seed, rotated),
           "gateway can verify the recovered ratchet epoch");
     check(status == 0 &&
