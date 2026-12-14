@@ -1,0 +1,151 @@
+RESERVE slot=0 gen=1 resume=16
+BOOTDBG chosen=-1 hole=1 next_slot=1 epoch=0 lease_end=16
+[FAIL] corrupted rollover record falls back without epoch reuse
+RESERVE slot=0 gen=1 resume=16
+BOOTDBG chosen=-1 hole=1 next_slot=1 epoch=0 lease_end=16
+RESERVE slot=1 gen=2 resume=32
+RESERVE slot=2 gen=3 resume=48
+RESERVE slot=3 gen=4 resume=64
+RESERVE slot=4 gen=5 resume=80
+RESERVE slot=5 gen=6 resume=96
+RESERVE slot=6 gen=7 resume=112
+RESERVE slot=7 gen=8 resume=128
+RESERVE slot=8 gen=9 resume=144
+RESERVE slot=9 gen=10 resume=160
+RESERVE slot=10 gen=11 resume=176
+RESERVE slot=11 gen=12 resume=192
+RESERVE slot=12 gen=13 resume=208
+RESERVE slot=13 gen=14 resume=224
+RESERVE slot=14 gen=15 resume=240
+RESERVE slot=15 gen=16 resume=256
+RESERVE slot=16 gen=17 resume=272
+RESERVE slot=17 gen=18 resume=288
+RESERVE slot=18 gen=19 resume=304
+RESERVE slot=19 gen=20 resume=320
+RESERVE slot=20 gen=21 resume=336
+RESERVE slot=21 gen=22 resume=352
+RESERVE slot=22 gen=23 resume=368
+RESERVE slot=23 gen=24 resume=384
+RESERVE slot=24 gen=25 resume=400
+RESERVE slot=25 gen=26 resume=416
+RESERVE slot=26 gen=27 resume=432
+RESERVE slot=27 gen=28 resume=448
+RESERVE slot=28 gen=29 resume=464
+RESERVE slot=29 gen=30 resume=480
+RESERVE slot=30 gen=31 resume=496
+RESERVE slot=31 gen=32 resume=512
+RESERVE slot=32 gen=33 resume=528
+RESERVE slot=33 gen=34 resume=544
+RESERVE slot=34 gen=35 resume=560
+RESERVE slot=35 gen=36 resume=576
+RESERVE slot=36 gen=37 resume=592
+RESERVE slot=37 gen=38 resume=608
+RESERVE slot=38 gen=39 resume=624
+RESERVE slot=39 gen=40 resume=640
+RESERVE slot=40 gen=41 resume=656
+RESERVE slot=41 gen=42 resume=672
+RESERVE slot=42 gen=43 resume=688
+RESERVE slot=43 gen=44 resume=704
+RESERVE slot=44 gen=45 resume=720
+RESERVE slot=45 gen=46 resume=736
+RESERVE slot=46 gen=47 resume=752
+RESERVE slot=47 gen=48 resume=768
+RESERVE slot=48 gen=49 resume=784
+RESERVE slot=49 gen=50 resume=800
+RESERVE slot=50 gen=51 resume=816
+RESERVE slot=51 gen=52 resume=832
+RESERVE slot=52 gen=53 resume=848
+RESERVE slot=53 gen=54 resume=864
+RESERVE slot=54 gen=55 resume=880
+RESERVE slot=55 gen=56 resume=896
+RESERVE slot=56 gen=57 resume=912
+RESERVE slot=57 gen=58 resume=928
+RESERVE slot=58 gen=59 resume=944
+RESERVE slot=59 gen=60 resume=960
+RESERVE slot=60 gen=61 resume=976
+RESERVE slot=61 gen=62 resume=992
+RESERVE slot=62 gen=63 resume=1008
+RESERVE slot=63 gen=64 resume=1024
+RESERVE slot=64 gen=65 resume=1040
+RESERVE slot=65 gen=66 resume=1056
+RESERVE slot=66 gen=67 resume=1072
+RESERVE slot=67 gen=68 resume=1088
+RESERVE slot=68 gen=69 resume=1104
+RESERVE slot=69 gen=70 resume=1120
+RESERVE slot=70 gen=71 resume=1136
+RESERVE slot=71 gen=72 resume=1152
+RESERVE slot=72 gen=73 resume=1168
+RESERVE slot=73 gen=74 resume=1184
+RESERVE slot=74 gen=75 resume=1200
+RESERVE slot=75 gen=76 resume=1216
+RESERVE slot=76 gen=77 resume=1232
+RESERVE slot=77 gen=78 resume=1248
+RESERVE slot=78 gen=79 resume=1264
+RESERVE slot=79 gen=80 resume=1280
+RESERVE slot=80 gen=81 resume=1296
+RESERVE slot=81 gen=82 resume=1312
+RESERVE slot=82 gen=83 resume=1328
+RESERVE slot=83 gen=84 resume=1344
+RESERVE slot=84 gen=85 resume=1360
+RESERVE slot=85 gen=86 resume=1376
+RESERVE slot=86 gen=87 resume=1392
+RESERVE slot=87 gen=88 resume=1408
+RESERVE slot=88 gen=89 resume=1424
+RESERVE slot=89 gen=90 resume=1440
+RESERVE slot=90 gen=91 resume=1456
+RESERVE slot=91 gen=92 resume=1472
+RESERVE slot=92 gen=93 resume=1488
+RESERVE slot=93 gen=94 resume=1504
+RESERVE slot=94 gen=95 resume=1520
+RESERVE slot=95 gen=96 resume=1536
+RESERVE slot=96 gen=97 resume=1552
+RESERVE slot=97 gen=98 resume=1568
+RESERVE slot=98 gen=99 resume=1584
+RESERVE slot=99 gen=100 resume=1600
+RESERVE slot=100 gen=101 resume=1616
+RESERVE slot=101 gen=102 resume=1632
+RESERVE slot=102 gen=103 resume=1648
+RESERVE slot=103 gen=104 resume=1664
+RESERVE slot=104 gen=105 resume=1680
+RESERVE slot=105 gen=106 resume=1696
+RESERVE slot=106 gen=107 resume=1712
+RESERVE slot=107 gen=108 resume=1728
+RESERVE slot=108 gen=109 resume=1744
+RESERVE slot=109 gen=110 resume=1760
+RESERVE slot=110 gen=111 resume=1776
+RESERVE slot=111 gen=112 resume=1792
+RESERVE slot=112 gen=113 resume=1808
+RESERVE slot=113 gen=114 resume=1824
+RESERVE slot=114 gen=115 resume=1840
+RESERVE slot=115 gen=116 resume=1856
+RESERVE slot=116 gen=117 resume=1872
+RESERVE slot=117 gen=118 resume=1888
+RESERVE slot=118 gen=119 resume=1904
+RESERVE slot=119 gen=120 resume=1920
+RESERVE slot=120 gen=121 resume=1936
+RESERVE slot=121 gen=122 resume=1952
+RESERVE slot=122 gen=123 resume=1968
+RESERVE slot=123 gen=124 resume=1984
+RESERVE slot=124 gen=125 resume=2000
+RESERVE slot=125 gen=126 resume=2016
+[PASS] 2000 sequential payloads preserve exact ratchet ordering
+[PASS] 2000 epochs need at most 252 flash writes
+[PASS] two-page journal needs one erase across 2000 epochs
+[PASS] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=12
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

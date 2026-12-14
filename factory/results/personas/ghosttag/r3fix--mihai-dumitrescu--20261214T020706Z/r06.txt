@@ -1,0 +1,151 @@
+[PASS] ratchet changes the complete key schedule by epoch
+DBG40 eid=4507000000
+DBG40 eid=4507000000
+DBG40 eid=4508000000
+DBG40 eid=4507000000
+[FAIL] complete 28-byte v3 payload contract vector
+       expected 0df003012900000007000000d2b4d135acc4fafa90b808d521f76ca7  got 0df003012900000007000000c0858155f5eeb2c9c71650e9abc561ec
+[PASS] payload generation is deterministic
+[PASS] company id is encoded little-endian
+[PASS] protocol version is encoded
+[PASS] flags are encoded
+[PASS] epoch is encoded little-endian
+[PASS] sector is encoded little-endian
+DBG40 eid=4507000000
+[PASS] valid payload is accepted
+[PASS] ephemeral id rotates with the ratcheted epoch
+[PASS] ephemeral id is bound to sector
+[PASS] ephemeral id is bound to device seed
+DBG40 eid=4507000000
+[PASS] wrong fleet seed is rejected
+DBG40 eid=4507000000
+[PASS] verification does not modify the packet
+[PASS] tamper at byte 0 is rejected
+[PASS] tamper at byte 1 is rejected
+[PASS] tamper at byte 2 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 3 is rejected
+[PASS] tamper at byte 4 is rejected
+[PASS] tamper at byte 5 is rejected
+[PASS] tamper at byte 6 is rejected
+[PASS] tamper at byte 7 is rejected
+DBG40 eid=4506000000
+[PASS] tamper at byte 8 is rejected
+DBG40 eid=4507010000
+[PASS] tamper at byte 9 is rejected
+DBG40 eid=4507000100
+[PASS] tamper at byte 10 is rejected
+DBG40 eid=4507000001
+[PASS] tamper at byte 11 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 12 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 13 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 14 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 15 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 16 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 17 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 18 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 19 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 20 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 21 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 22 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 23 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 24 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 25 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 26 is rejected
+DBG40 eid=4507000000
+[PASS] tamper at byte 27 is rejected
+[PASS] re-signed wrong company id is rejected
+[PASS] re-signed wrong protocol version is rejected
+DBG40 eid=4507000000
+[PASS] re-signed wrong ephemeral id is rejected
+[PASS] unreasonable ratchet epoch is rejected before derivation
+[PASS] stable seed is absent in little-endian form
+[PASS] stable seed is absent in big-endian form
+DBG reserve gen=1 resume=16 off=40 erase=0
+[PASS] fresh boot reserves state without claiming recovery
+[PASS] fresh state durably reserves epochs 0 through 15
+[PASS] journal body is followed by a distinct commit write
+DBG first emit epoch=0 lease_left=15 gen=1
+[FAIL] RAM advances inside the reserved lease
+       a call before this check failed (status -1)
+DBG reserve gen=1 resume=32 off=80 erase=0
+[PASS] reboot recovers the newest committed record
+DBG first emit epoch=16 lease_left=15 gen=1
+[FAIL] power cut skips every possibly emitted epoch
+[FAIL] reboot never reuses an emitted epoch
+[PASS] recovery and advertisements stay in the runtime energy budget
+DBG reserve gen=1 resume=16 off=40 erase=0
+DBG first emit epoch=0 lease_left=15 gen=1
+[PASS] torn journal body aborts reservation
+DBG reserve gen=1 resume=32 off=80 erase=0
+DBG first emit epoch=16 lease_left=15 gen=1
+[FAIL] torn body is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+DBG reserve gen=1 resume=16 off=40 erase=0
+DBG first emit epoch=0 lease_left=15 gen=1
+[PASS] torn commit aborts reservation
+DBG reserve gen=1 resume=32 off=80 erase=0
+DBG first emit epoch=16 lease_left=15 gen=1
+[FAIL] missing commit is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+DBG reserve gen=1 resume=16 off=40 erase=0
+DBG reserve gen=1 resume=32 off=80 erase=0
+DBG first emit epoch=16 lease_left=15 gen=1
+[PASS] test fixture located the newest committed record
+DBG reserve gen=1 resume=32 off=80 erase=0
+DBG first emit epoch=16 lease_left=15 gen=1
+[FAIL] CRC corruption falls back and conservatively skips two leases
+[FAIL] corrupted newest record cannot cause epoch reuse
+DBG reserve gen=1 resume=16 off=40 erase=0
+DBG first emit epoch=0 lease_left=15 gen=1
+[FAIL] fixture fills the first journal page exactly
+       a call before this check failed (status -1)
+[PASS] torn body at page rollover aborts reservation
+DBG reserve gen=1 resume=32 off=80 erase=0
+DBG first emit epoch=16 lease_left=15 gen=1
+[FAIL] torn first record on the other page cannot reuse a lease
+DBG reserve gen=1 resume=16 off=40 erase=0
+DBG first emit epoch=0 lease_left=15 gen=1
+[FAIL] page rollover commits first record on the other page
+DBG reserve gen=1 resume=32 off=80 erase=0
+DBG first emit epoch=16 lease_left=15 gen=1
+[FAIL] corrupted rollover record falls back without epoch reuse
+DBG reserve gen=1 resume=16 off=40 erase=0
+DBG first emit epoch=0 lease_left=15 gen=1
+[FAIL] 2000 sequential payloads preserve exact ratchet ordering
+[FAIL] 2000 epochs need at most 252 flash writes
+[FAIL] two-page journal needs one erase across 2000 epochs
+       a call before this check failed (status -1)
+[FAIL] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=18
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

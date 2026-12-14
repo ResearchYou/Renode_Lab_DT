@@ -1,0 +1,43 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "The EID input buffer: I built 5 bytes (0x45 + sector) where the contract is 9 bytes (0x45 || epoch || sector), so the sector was silently truncated and every envelope check failed. C does not tell you.", "minutes": 45, "resolved_by": "hint 4"},
+    {"what": "Reserve, ratification and emission were out of step: I ratcheted the key 16 ahead of the epoch while emitting from the old epoch, so every recovered packet failed to verify. Took several runs to even see it.", "minutes": 60, "resolved_by": "trial and error against the sample checks"},
+    {"what": "A second record could never be committed at offset 40: the body wrote fine but the commit word was refused, because the stale commit 0xC01117ED under it violates the 1-to-0 flash rule. The flash error is just -1 with no offset.", "minutes": 50, "resolved_by": "own debug prints, still unverified"},
+    {"what": "A fresh boot versus a recovered boot have different emission rules and nothing states that explicitly; the sample only hints at it via 'before_cut == 3'.", "minutes": 35, "resolved_by": "reading the sample test source"},
+    {"what": "The sample suite prints only PASS/FAIL; the printer output hid the top of the log during the 256-epoch run so I could not see the early failures.", "minutes": 20, "resolved_by": "silencing my own debug prints"}
+  ],
+  "confusing_terms": [
+    "reserve a lease (versus ratchet, emit, renew)",
+    "conservatively advance two lease widths",
+    "flag value of the guard slot",
+    "recovers a committed journal record",
+    "1-to-0 flash rule and how a torn commit is detected",
+    "CRC32/IEEE over which exact range"
+  ],
+  "best_moment": "Seeing the exact 28-byte packet vector turn green after growing the EID input to 9 bytes, knowing every tamper check passed too.",
+  "worst_moment": "The sixth run where the whole journal section was still red and my own got-value had not changed, with no offset on the -1 and no way to see which write was refused.",
+  "suggestions": [
+    "Make the flash storage return the failing offset and the bytes that break 1-to-0, not a bare -1.",
+    "Print the earliest failing check first, or put the numbered summary at the top of the run log.",
+    "State explicitly that a fresh boot emits from 0 while a recovery emits from the saved epoch.",
+    "Give the EID input length in the contract table columns, not only in prose.",
+    "Run the sample checks before printing the 256-epoch trace so short failures are visible.",
+    "Offer a 'run sample tests only' option that costs no run, like the check but with the named list."
+  ],
+  "quote": "The crypto half is a fair fight and the hints are genuinely good, but the journal needs a debugging loop far faster than one look per hour."
+}

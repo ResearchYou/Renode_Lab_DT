@@ -1,0 +1,35 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+=== Host known-answer and tamper tests ===
+/workspace/build/participant-source/ghost_protocol.c: In function 'slot_is_erased_at':
+/workspace/build/participant-source/ghost_protocol.c:219:53: error: implicit declaration of function 'journal_offset' [-Werror=implicit-function-declaration]
+  219 |     if (state->storage.read(state->storage.context, journal_offset(page, slot),
+      |                                                     ^~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c: At top level:
+/workspace/build/participant-source/ghost_protocol.c:247:17: error: conflicting types for 'journal_offset'; have 'uint32_t(uint32_t,  uint32_t)' {aka 'unsigned int(unsigned int,  unsigned int)'}
+  247 | static uint32_t journal_offset(uint32_t page, uint32_t slot)
+      |                 ^~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:219:53: note: previous implicit declaration of 'journal_offset' with type 'int()'
+  219 |     if (state->storage.read(state->storage.context, journal_offset(page, slot),
+      |                                                     ^~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

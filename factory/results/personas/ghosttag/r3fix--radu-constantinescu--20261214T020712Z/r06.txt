@@ -1,0 +1,151 @@
+       expected 314dffbe0815a3b4  got 7d8a645fe710c0c4
+[FAIL] SipHash-2-4 vector length=37
+       expected 027990f029623981  got 582f6c7df341896a
+[FAIL] SipHash-2-4 vector length=38
+       expected cadcd4e59ef40c4d  got d5f5a718b874e98d
+[FAIL] SipHash-2-4 vector length=39
+       expected 9abfd8766a33735c  got 43e76d45da711646
+[FAIL] SipHash-2-4 vector length=40
+       expected 0e3ea96b5304a7d0  got b7aab344601ba97f
+[FAIL] SipHash-2-4 vector length=41
+       expected ad0c42d6fc585992  got c8058f92a12803f5
+[FAIL] SipHash-2-4 vector length=42
+       expected 187306c89bc215a9  got 467b115324636d30
+[FAIL] SipHash-2-4 vector length=43
+       expected d4a60abcf3792b95  got b5585241cf1a5b77
+[FAIL] SipHash-2-4 vector length=44
+       expected f935451de4f21df2  got 3ee579cc32761d30
+[FAIL] SipHash-2-4 vector length=45
+       expected a9538f0419755787  got 119a1e0dee687116
+[FAIL] SipHash-2-4 vector length=46
+       expected db9acddff56ca510  got 554355131e39bd36
+[FAIL] SipHash-2-4 vector length=47
+       expected d06c98cd5c0975eb  got 0e201fcd2ed5a96e
+[FAIL] SipHash-2-4 vector length=48
+       expected e612a3cb9ecba951  got 212c58d2454ee73f
+[FAIL] SipHash-2-4 vector length=49
+       expected c766e62cfcadaf96  got d47792075d97e5fd
+[FAIL] SipHash-2-4 vector length=50
+       expected ee64435a9752fe72  got 66d95ae061a85fa3
+[FAIL] SipHash-2-4 vector length=51
+       expected a192d576b245165a  got 562cad1cf471daff
+[FAIL] SipHash-2-4 vector length=52
+       expected 0a8787bf8ecb74b2  got 342fb7aae0b3b685
+[FAIL] SipHash-2-4 vector length=53
+       expected 81b3e73d20b49b6f  got 6075c21c7df5bce2
+[FAIL] SipHash-2-4 vector length=54
+       expected 7fa8220ba3b2ecea  got 112ed53618e0bf1f
+[FAIL] SipHash-2-4 vector length=55
+       expected 245731c13ca42499  got 32936c067d233417
+[FAIL] SipHash-2-4 vector length=56
+       expected b78dbfaf3a8d83bd  got 727fd7c9187e02fb
+[FAIL] SipHash-2-4 vector length=57
+       expected ea1ad565322a1a0b  got 9a75644e66b76b9f
+[FAIL] SipHash-2-4 vector length=58
+       expected 60e61c23a3795013  got 65b32f212dee48f0
+[FAIL] SipHash-2-4 vector length=59
+       expected 6606d7e446282b93  got f47df034da8e61e4
+[FAIL] SipHash-2-4 vector length=60
+       expected 6ca4ecb15c5f91e1  got bd9852c6f94043cd
+[FAIL] SipHash-2-4 vector length=61
+       expected 9f626da15c9625f3  got ce86e2a3a11c5a10
+[FAIL] SipHash-2-4 vector length=62
+       expected e51b38608ef25f57  got bd0779dd2fb3e2f8
+[FAIL] SipHash-2-4 vector length=63
+       expected 958a324ceb064572  got bbc2f8d8f8db5997
+[PASS] ratchet reaches the epoch-16 known answer
+[PASS] ratchet changes the complete key schedule by epoch
+[FAIL] complete 28-byte v3 payload contract vector
+       expected 0df003012900000007000000d2b4d135acc4fafa90b808d521f76ca7  got 0df003012900000007000000c0858155f5eeb2c9eadd83571935c12e
+[PASS] payload generation is deterministic
+[PASS] company id is encoded little-endian
+[PASS] protocol version is encoded
+[PASS] flags are encoded
+[PASS] epoch is encoded little-endian
+[PASS] sector is encoded little-endian
+[FAIL] valid payload is accepted
+[PASS] ephemeral id rotates with the ratcheted epoch
+[PASS] ephemeral id is bound to sector
+[PASS] ephemeral id is bound to device seed
+[PASS] wrong fleet seed is rejected
+[PASS] verification does not modify the packet
+[PASS] tamper at byte 0 is rejected
+[PASS] tamper at byte 1 is rejected
+[PASS] tamper at byte 2 is rejected
+[PASS] tamper at byte 3 is rejected
+[PASS] tamper at byte 4 is rejected
+[PASS] tamper at byte 5 is rejected
+[PASS] tamper at byte 6 is rejected
+[PASS] tamper at byte 7 is rejected
+[PASS] tamper at byte 8 is rejected
+[PASS] tamper at byte 9 is rejected
+[PASS] tamper at byte 10 is rejected
+[PASS] tamper at byte 11 is rejected
+[PASS] tamper at byte 12 is rejected
+[PASS] tamper at byte 13 is rejected
+[PASS] tamper at byte 14 is rejected
+[PASS] tamper at byte 15 is rejected
+[PASS] tamper at byte 16 is rejected
+[PASS] tamper at byte 17 is rejected
+[PASS] tamper at byte 18 is rejected
+[PASS] tamper at byte 19 is rejected
+[PASS] tamper at byte 20 is rejected
+[PASS] tamper at byte 21 is rejected
+[PASS] tamper at byte 22 is rejected
+[PASS] tamper at byte 23 is rejected
+[PASS] tamper at byte 24 is rejected
+[PASS] tamper at byte 25 is rejected
+[PASS] tamper at byte 26 is rejected
+[PASS] tamper at byte 27 is rejected
+[PASS] re-signed wrong company id is rejected
+[PASS] re-signed wrong protocol version is rejected
+[PASS] re-signed wrong ephemeral id is rejected
+[PASS] unreasonable ratchet epoch is rejected before derivation
+[PASS] stable seed is absent in little-endian form
+[PASS] stable seed is absent in big-endian form
+[PASS] fresh boot reserves state without claiming recovery
+[PASS] fresh state durably reserves epochs 0 through 15
+[PASS] journal body is followed by a distinct commit write
+[FAIL] RAM advances inside the reserved lease
+       a call before this check failed (status -1)
+[PASS] reboot recovers the newest committed record
+[FAIL] power cut skips every possibly emitted epoch
+[FAIL] reboot never reuses an emitted epoch
+[FAIL] recovery and advertisements stay in the runtime energy budget
+[PASS] torn journal body aborts reservation
+[FAIL] torn body is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+[PASS] torn commit aborts reservation
+[FAIL] missing commit is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+[PASS] test fixture located the newest committed record
+[FAIL] CRC corruption falls back and conservatively skips two leases
+[FAIL] corrupted newest record cannot cause epoch reuse
+[FAIL] fixture fills the first journal page exactly
+       a call before this check failed (status -1)
+[PASS] torn body at page rollover aborts reservation
+[FAIL] torn first record on the other page cannot reuse a lease
+[FAIL] page rollover commits first record on the other page
+[FAIL] corrupted rollover record falls back without epoch reuse
+[FAIL] 2000 sequential payloads preserve exact ratchet ordering
+[FAIL] 2000 epochs need at most 252 flash writes
+[FAIL] two-page journal needs one erase across 2000 epochs
+       a call before this check failed (status -1)
+[FAIL] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=76
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

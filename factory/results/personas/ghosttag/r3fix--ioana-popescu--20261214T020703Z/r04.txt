@@ -1,0 +1,151 @@
+[PASS] unreasonable ratchet epoch is rejected before derivation
+[PASS] stable seed is absent in little-endian form
+[PASS] stable seed is absent in big-endian form
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+[PASS] fresh boot reserves state without claiming recovery
+[PASS] fresh state durably reserves epochs 0 through 15
+[PASS] journal body is followed by a distinct commit write
+DBG next epoch=0 lease=16 gen=1
+DBG emit epoch=0 lease=16 gen=1
+DBG next done epoch=1
+DBG next epoch=1 lease=16 gen=1
+DBG emit epoch=1 lease=16 gen=1
+DBG next done epoch=2
+[FAIL] RAM advances inside the reserved lease
+       a call before this check failed (status -1)
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=32 gen=2
+[PASS] reboot recovers the newest committed record
+DBG next epoch=16 lease=32 gen=2
+DBG emit epoch=16 lease=32 gen=2
+DBG next done epoch=17
+[PASS] power cut skips every possibly emitted epoch
+[FAIL] reboot never reuses an emitted epoch
+[PASS] recovery and advertisements stay in the runtime energy budget
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+DBG next epoch=0 lease=16 gen=1
+DBG emit epoch=0 lease=16 gen=1
+DBG next done epoch=1
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=-1 lease=0 gen=1
+[PASS] torn journal body aborts reservation
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=64 gen=2
+DBG next epoch=48 lease=64 gen=2
+DBG emit epoch=48 lease=64 gen=2
+DBG next done epoch=49
+[PASS] torn body is ignored with conservative recovery
+[PASS] torn journal record cannot cause epoch reuse
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+DBG next epoch=0 lease=16 gen=1
+DBG emit epoch=0 lease=16 gen=1
+DBG next done epoch=1
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=-1 lease=0 gen=1
+[PASS] torn commit aborts reservation
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=64 gen=2
+DBG next epoch=48 lease=64 gen=2
+DBG emit epoch=48 lease=64 gen=2
+DBG next done epoch=49
+[PASS] missing commit is ignored with conservative recovery
+[PASS] torn journal record cannot cause epoch reuse
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=32 gen=2
+DBG next epoch=16 lease=32 gen=2
+DBG emit epoch=16 lease=32 gen=2
+DBG next done epoch=17
+[PASS] test fixture located the newest committed record
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=64 gen=2
+DBG next epoch=48 lease=64 gen=2
+DBG emit epoch=48 lease=64 gen=2
+DBG next done epoch=49
+[PASS] CRC corruption falls back and conservatively skips two leases
+[PASS] corrupted newest record cannot cause epoch reuse
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+DBG next epoch=0 lease=16 gen=1
+DBG emit epoch=0 lease=16 gen=1
+DBG next done epoch=1
+DBG next epoch=1 lease=16 gen=1
+DBG emit epoch=1 lease=16 gen=1
+DBG next done epoch=2
+[FAIL] fixture fills the first journal page exactly
+       a call before this check failed (status -1)
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=-1 lease=0 gen=1
+[PASS] torn body at page rollover aborts reservation
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=64 gen=2
+DBG next epoch=48 lease=64 gen=2
+DBG emit epoch=48 lease=64 gen=2
+DBG next done epoch=49
+[FAIL] torn first record on the other page cannot reuse a lease
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+DBG next epoch=0 lease=16 gen=1
+DBG emit epoch=0 lease=16 gen=1
+DBG next done epoch=1
+DBG next epoch=1 lease=16 gen=1
+DBG emit epoch=1 lease=16 gen=1
+DBG next done epoch=2
+[FAIL] page rollover commits first record on the other page
+DBG boot scan status=0 gen=1 epoch=16 maxslot=0 status2=0
+DBG reserve target=1 page=0 slot=1 gen=1
+DBG boot reserved=0 lease=32 gen=2
+DBG next epoch=16 lease=32 gen=2
+DBG emit epoch=16 lease=32 gen=2
+DBG next done epoch=17
+[FAIL] corrupted rollover record falls back without epoch reuse
+DBG boot scan status=0 gen=0 epoch=0 maxslot=0 status2=0
+DBG reserve target=0 page=0 slot=0 gen=0
+DBG boot reserved=0 lease=16 gen=1
+DBG next epoch=0 lease=16 gen=1
+DBG emit epoch=0 lease=16 gen=1
+DBG next done epoch=1
+DBG next epoch=1 lease=16 gen=1
+DBG emit epoch=1 lease=16 gen=1
+DBG next done epoch=2
+[FAIL] 2000 sequential payloads preserve exact ratchet ordering
+[FAIL] 2000 epochs need at most 252 flash writes
+[FAIL] two-page journal needs one erase across 2000 epochs
+       a call before this check failed (status -1)
+[FAIL] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=10
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

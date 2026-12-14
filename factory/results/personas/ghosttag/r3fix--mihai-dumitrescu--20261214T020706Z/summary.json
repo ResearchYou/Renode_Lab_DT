@@ -1,0 +1,686 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r3fix--mihai-dumitrescu--20261214T020706Z",
+  "persona": {
+    "id": "mihai-dumitrescu",
+    "name": "Mihai Dumitrescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:r3fix",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 417,
+      "minutes": 238.3,
+      "runs": 4,
+      "checks": 6,
+      "tokens": {
+        "input": 1812103,
+        "output": 18766,
+        "reasoning": 0
+      },
+      "wall_seconds": 447.9,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 6,
+      "tokens": {
+        "input": 1827599,
+        "output": 8280,
+        "reasoning": 0
+      },
+      "wall_seconds": 657.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 44,
+      "minutes": 40.0,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 2303632,
+        "output": 8014,
+        "reasoning": 0
+      },
+      "wall_seconds": 188.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 42,
+      "minutes": 40.0,
+      "runs": 3,
+      "checks": 6,
+      "tokens": {
+        "input": 3184602,
+        "output": 7683,
+        "reasoning": 0
+      },
+      "wall_seconds": 566.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 23,
+      "minutes": 40.0,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 1798026,
+        "output": 4788,
+        "reasoning": 0
+      },
+      "wall_seconds": 187.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 52,
+      "minutes": 40.0,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 3798980,
+        "output": 7638,
+        "reasoning": 0
+      },
+      "wall_seconds": 192.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 7,
+      "lines_changed": 78,
+      "minutes": 44.6,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 2775641,
+        "output": 7080,
+        "reasoning": 0
+      },
+      "wall_seconds": 96.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T02:13:25Z",
+      "wall_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 122,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.262,
+      "memory_peak_bytes": 13623296,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:13:47Z",
+      "wall_seconds": 8.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 122,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.264,
+      "memory_peak_bytes": 14102528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:13:58Z",
+      "wall_seconds": 7.1,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 122,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.292,
+      "memory_peak_bytes": 13709312,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:14:16Z",
+      "wall_seconds": 7.2,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 123,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.332,
+      "memory_peak_bytes": 13660160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:14:37Z",
+      "wall_seconds": 91.3,
+      "n": 5,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.209,
+      "memory_peak_bytes": 21303296,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:25:34Z",
+      "wall_seconds": 8.2,
+      "n": 6,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 123,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.256,
+      "memory_peak_bytes": 14245888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:27:40Z",
+      "wall_seconds": 10.9,
+      "n": 7,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 125,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.304,
+      "memory_peak_bytes": 13811712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:28:15Z",
+      "wall_seconds": 8.2,
+      "n": 8,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 122,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.282,
+      "memory_peak_bytes": 13692928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:29:58Z",
+      "wall_seconds": 249.3,
+      "n": 9,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 124,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.271,
+      "memory_peak_bytes": 14106624,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:34:23Z",
+      "wall_seconds": 8.3,
+      "n": 10,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 126,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.264,
+      "memory_peak_bytes": 13754368,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:34:50Z",
+      "wall_seconds": 13.3,
+      "n": 11,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 126,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.271,
+      "memory_peak_bytes": 13623296,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:38:08Z",
+      "wall_seconds": 13.5,
+      "n": 12,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 126,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.261,
+      "memory_peak_bytes": 13983744,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:38:53Z",
+      "wall_seconds": 5.2,
+      "n": 13,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 126,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.265,
+      "memory_peak_bytes": 14012416,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:40:28Z",
+      "wall_seconds": 6.2,
+      "n": 14,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 127,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.265,
+      "memory_peak_bytes": 14094336,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:41:28Z",
+      "wall_seconds": 22.9,
+      "n": 15,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 127,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.267,
+      "memory_peak_bytes": 13824000,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:42:51Z",
+      "wall_seconds": 5.1,
+      "n": 16,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 127,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.289,
+      "memory_peak_bytes": 13713408,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:43:40Z",
+      "wall_seconds": 5.1,
+      "n": 17,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 131,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.299,
+      "memory_peak_bytes": 13668352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:44:07Z",
+      "wall_seconds": 6.3,
+      "n": 18,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 131,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.275,
+      "memory_peak_bytes": 13946880,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:44:56Z",
+      "wall_seconds": 10.3,
+      "n": 19,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 129,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.28,
+      "memory_peak_bytes": 14532608,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 4,
+      "at": "2026-12-14T02:29:13Z"
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "at": "2026-12-14T02:36:10Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T02:08:01Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-14T02:08:13Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-14T02:11:13Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-14T02:11:35Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-14T02:12:31Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-14T02:12:51Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 2,
+      "started": "2026-12-14T02:16:15Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 2,
+      "started": "2026-12-14T02:16:46Z",
+      "exit_code": 1,
+      "wall_seconds": 302.4,
+      "infra_error": true
+    },
+    {
+      "n": 9,
+      "block": 2,
+      "started": "2026-12-14T02:21:54Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 2,
+      "started": "2026-12-14T02:22:08Z",
+      "exit_code": 1,
+      "wall_seconds": 13.4,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 2,
+      "started": "2026-12-14T02:23:01Z",
+      "exit_code": 1,
+      "wall_seconds": 8.4,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 2,
+      "started": "2026-12-14T02:24:36Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 2,
+      "started": "2026-12-14T02:24:57Z",
+      "exit_code": 1,
+      "wall_seconds": 18.1,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 3,
+      "started": "2026-12-14T02:26:41Z",
+      "exit_code": 1,
+      "wall_seconds": 37.5,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 4,
+      "started": "2026-12-14T02:28:43Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 16,
+      "block": 4,
+      "started": "2026-12-14T02:29:30Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 17,
+      "block": 4,
+      "started": "2026-12-14T02:29:49Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    },
+    {
+      "n": 18,
+      "block": 4,
+      "started": "2026-12-14T02:34:17Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 19,
+      "block": 4,
+      "started": "2026-12-14T02:36:22Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 20,
+      "block": 4,
+      "started": "2026-12-14T02:37:29Z",
+      "exit_code": 1,
+      "wall_seconds": 22.6,
+      "infra_error": false
+    },
+    {
+      "n": 21,
+      "block": 5,
+      "started": "2026-12-14T02:40:15Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 22,
+      "block": 6,
+      "started": "2026-12-14T02:42:01Z",
+      "exit_code": 1,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    },
+    {
+      "n": 23,
+      "block": 6,
+      "started": "2026-12-14T02:42:42Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    },
+    {
+      "n": 24,
+      "block": 6,
+      "started": "2026-12-14T02:43:30Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 25,
+      "block": 7,
+      "started": "2026-12-14T02:44:47Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 26,
+      "block": 7,
+      "started": "2026-12-14T02:45:29Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 17500583,
+    "output": 62249,
+    "reasoning": 0
+  },
+  "wall_seconds": 2336.1,
+  "feedback": {
+    "persona_id": "mihai-dumitrescu",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "The EID input buffer: I built 5 bytes (0x45 + sector) where the contract is 9 bytes (0x45 || epoch || sector), so the sector was silently truncated and every envelope check failed. C does not tell you.",
+        "minutes": 45,
+        "resolved_by": "hint 4"
+      },
+      {
+        "what": "Reserve, ratification and emission were out of step: I ratcheted the key 16 ahead of the epoch while emitting from the old epoch, so every recovered packet failed to verify. Took several runs to even see it.",
+        "minutes": 60,
+        "resolved_by": "trial and error against the sample checks"
+      },
+      {
+        "what": "A second record could never be committed at offset 40: the body wrote fine but the commit word was refused, because the stale commit 0xC01117ED under it violates the 1-to-0 flash rule. The flash error is just -1 with no offset.",
+        "minutes": 50,
+        "resolved_by": "own debug prints, still unverified"
+      },
+      {
+        "what": "A fresh boot versus a recovered boot have different emission rules and nothing states that explicitly; the sample only hints at it via 'before_cut == 3'.",
+        "minutes": 35,
+        "resolved_by": "reading the sample test source"
+      },
+      {
+        "what": "The sample suite prints only PASS/FAIL; the printer output hid the top of the log during the 256-epoch run so I could not see the early failures.",
+        "minutes": 20,
+        "resolved_by": "silencing my own debug prints"
+      }
+    ],
+    "confusing_terms": [
+      "reserve a lease (versus ratchet, emit, renew)",
+      "conservatively advance two lease widths",
+      "flag value of the guard slot",
+      "recovers a committed journal record",
+      "1-to-0 flash rule and how a torn commit is detected",
+      "CRC32/IEEE over which exact range"
+    ],
+    "best_moment": "Seeing the exact 28-byte packet vector turn green after growing the EID input to 9 bytes, knowing every tamper check passed too.",
+    "worst_moment": "The sixth run where the whole journal section was still red and my own got-value had not changed, with no offset on the -1 and no way to see which write was refused.",
+    "suggestions": [
+      "Make the flash storage return the failing offset and the bytes that break 1-to-0, not a bare -1.",
+      "Print the earliest failing check first, or put the numbered summary at the top of the run log.",
+      "State explicitly that a fresh boot emits from 0 while a recovery emits from the saved epoch.",
+      "Give the EID input length in the contract table columns, not only in prose.",
+      "Run the sample checks before printing the 256-epoch trace so short failures are visible.",
+      "Offer a 'run sample tests only' option that costs no run, like the check but with the named list."
+    ],
+    "quote": "The crypto half is a fair fight and the hints are genuinely good, but the journal needs a debugging loop far faster than one look per hour."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}
