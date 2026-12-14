@@ -109,7 +109,8 @@ Science samples, block `b` (0-based, as sent), `j` = 0..2047:
   `noise = (int32)(state >> 27) - 16` (-16..15).
 - `p1 = b * 1237 + j * (40 + 4 * (b % 7))`, `p2 = b * 4111 + j * (90 + 4 * (b % 5))`.
 - `x[j] = (tri(p1) >> 3) + (tri(p2) >> 4) + noise` (arithmetic shifts; int16 range). The
-  coder below brings a block to 40.5-42.1 % of raw (8 blocks checked, run halo-calc4).
+  coder below brings a block to 39.8-43.3 % of raw (blocks 0..399, mean 41.3 %, run
+  cz-hc-rv5).
 
 Rice coder (`halo_compress`, the SCI_OUT payload after `block, n, nbits`):
 - `d = x[j] - x[j-1]` (int32, `x[-1] = 0`), zigzag `u = (d << 1) ^ (d >> 31)` (u32, < 2^17).
