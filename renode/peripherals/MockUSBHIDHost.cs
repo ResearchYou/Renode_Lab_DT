@@ -28,12 +28,37 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const byte Version = 0x01;
         private const byte Guard = 0x7E;
 
+        private const int CommandOffset = 4;
+        private const int NonceOffset = 6;
+        private const int ChallengeOffset = 10;
+        private const int MacOffset = 10;
+        private const int CrcOffset = 62;
+        private const int GuardOffset = 63;
+        private const int ChallengeSize = 32;
+        private const int ChallengeLast = ChallengeOffset + ChallengeSize - 1;
+
         private const byte CmdGetInfo = 0x01;
         private const byte CmdAuth = 0x02;
 
         private const byte StatusOk = 0x00;
+        private const byte StatusCrc = 0x01;
+        private const byte StatusCmd = 0x02;
         private const byte StatusTouch = 0x03;
         private const byte StatusReplay = 0x04;
+
+        // GET_INFO answers with this fixed capability MAC; every other reply must
+        // carry zeros instead (problem.md, "Response layout").
+        private static readonly byte[] GetInfoMac = Encoding.ASCII.GetBytes("YKMOCK1");
+
+        // The resident_secret of make_lab_mac in reference/firmware/main.c, copied so
+        // a graded MAC can be recomputed here.
+        private static readonly uint[] ResidentSecret =
+        {
+            0x8d, 0x34, 0x77, 0x10, 0x5a, 0xc9, 0x11, 0x42,
+            0xa1, 0xe0, 0x63, 0x2f, 0x9b, 0xd2, 0x7c, 0x08,
+            0x44, 0x91, 0xb6, 0x35, 0xef, 0x20, 0x19, 0xaa,
+            0x6c, 0xde, 0x03, 0x57, 0x88, 0x14, 0xf1, 0x2b,
+        };
 
         private readonly byte[] outReport = new byte[ReportSize];
         private readonly byte[] inReport = new byte[ReportSize];
@@ -49,9 +74,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public MockUSBHIDHost()
         {
-            // Nonces count up (the honest host never reuses one) and the challenge
-            // seed changes, so each expected answer follows from the replay rules
-            // in problem.md. Step 8 reuses step 5's HID sequence on purpose.
+            // One request per rule boundary, ordered so the ring is in a known state.
+            // Why each new row is there:
+            // LOW_NONCE_NOT_FULL: the stale rule applies only to a full ring (5 of
+            // 8 slots used here), so nonce 0x0FF is still fresh.
+            // BAD_CRC_REPLAY and UNKNOWN_CMD: precedence (CRC, then CMD, then touch,
+            // then replay) on requests that break several rules at once.
+            // NONCE_LAST_BYTE: a pair compare must cover all 32 challenge bytes.
+            // AUTH_109: pushes 0x0FF out so the ring's lowest nonce is 0x103.
+            // STALE_BOUNDARY: a nonce equal to the lowest is not stale (`<`, not
+            // `<=`), and the pair 0x103/0x43 is not in the ring.
+            // Nonces count up and the challenge seed changes per new pair, so every
+            // expected answer follows from the rules in problem.md.
             script = new[]
             {
                 new ScriptedRequest(1, CmdGetInfo, 0x000u, 0x10, false, "GET_INFO", StatusOk),
@@ -60,18 +94,24 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 new ScriptedRequest(4, CmdAuth,    0x101u, 0x21, true,  "AUTH_101", StatusOk),
                 new ScriptedRequest(5, CmdAuth,    0x102u, 0x22, true,  "AUTH_102", StatusOk),
                 new ScriptedRequest(6, CmdAuth,    0x103u, 0x23, true,  "AUTH_103", StatusOk),
-                new ScriptedRequest(7, CmdAuth,    0x101u, 0x21, true,  "REPLAY_DISTANCE_2", StatusReplay),
+                new ScriptedRequest(7, CmdAuth,    0x0FFu, 0x1F, true,  "LOW_NONCE_NOT_FULL", StatusOk),
+                new ScriptedRequest(8, CmdAuth,    0x101u, 0x21, true,  "REPLAY_DISTANCE_2", StatusReplay),
                 new ScriptedRequest(5, CmdAuth,    0x102u, 0x22, true,  "REPLAY_SAME_SEQ", StatusReplay),
-                new ScriptedRequest(8, CmdAuth,    0x103u, 0x23, false, "REPLAY_NO_TOUCH", StatusTouch),
-                new ScriptedRequest(9, CmdAuth,    0x103u, 0x33, true,  "NONCE_NEW_CHALLENGE", StatusOk),
-                new ScriptedRequest(10, CmdAuth,   0x104u, 0x24, true,  "AUTH_104", StatusOk),
-                new ScriptedRequest(11, CmdAuth,   0x105u, 0x25, true,  "AUTH_105", StatusOk),
-                new ScriptedRequest(12, CmdAuth,   0x106u, 0x26, true,  "AUTH_106", StatusOk),
-                new ScriptedRequest(13, CmdAuth,   0x107u, 0x27, true,  "AUTH_107", StatusOk),
-                new ScriptedRequest(14, CmdAuth,   0x108u, 0x28, true,  "AUTH_108", StatusOk),
-                new ScriptedRequest(15, CmdAuth,   0x100u, 0x20, true,  "REPLAY_STALE", StatusReplay),
-                new ScriptedRequest(16, CmdAuth,   0x104u, 0x24, true,  "REPLAY_IN_WINDOW", StatusReplay),
-                new ScriptedRequest(17, CmdAuth,   0x109u, 0x29, true,  "AUTH_FRESH", StatusOk),
+                new ScriptedRequest(9, CmdAuth,    0x103u, 0x23, false, "REPLAY_NO_TOUCH", StatusTouch),
+                new ScriptedRequest(10, CmdAuth,   0x103u, 0x23, true,  "BAD_CRC_REPLAY", StatusCrc, 0x00, true),
+                new ScriptedRequest(11, 0x7F,      0x103u, 0x23, false, "UNKNOWN_CMD", StatusCmd),
+                new ScriptedRequest(12, CmdAuth,   0x103u, 0x33, true,  "NONCE_NEW_CHALLENGE", StatusOk),
+                new ScriptedRequest(13, CmdAuth,   0x103u, 0x23, true,  "NONCE_LAST_BYTE", StatusOk, 0x01, false),
+                new ScriptedRequest(14, CmdAuth,   0x104u, 0x24, true,  "AUTH_104", StatusOk),
+                new ScriptedRequest(15, CmdAuth,   0x105u, 0x25, true,  "AUTH_105", StatusOk),
+                new ScriptedRequest(16, CmdAuth,   0x106u, 0x26, true,  "AUTH_106", StatusOk),
+                new ScriptedRequest(17, CmdAuth,   0x107u, 0x27, true,  "AUTH_107", StatusOk),
+                new ScriptedRequest(18, CmdAuth,   0x108u, 0x28, true,  "AUTH_108", StatusOk),
+                new ScriptedRequest(19, CmdAuth,   0x109u, 0x29, true,  "AUTH_109", StatusOk),
+                new ScriptedRequest(20, CmdAuth,   0x100u, 0x20, true,  "REPLAY_STALE", StatusReplay),
+                new ScriptedRequest(21, CmdAuth,   0x103u, 0x43, true,  "STALE_BOUNDARY", StatusOk),
+                new ScriptedRequest(22, CmdAuth,   0x104u, 0x24, true,  "REPLAY_IN_WINDOW", StatusReplay),
+                new ScriptedRequest(23, CmdAuth,   0x10Au, 0x2A, true,  "AUTH_FRESH", StatusOk),
             };
             LoadCurrentRequest();
         }
@@ -84,6 +124,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if (outReady) status |= StatusOutReady;
                 if (inReady) status |= StatusInReady;
                 if (done) status |= StatusDone;
+                // The touch bit describes the request, so it also stays set while the
+                // token still holds the request and builds its answer.
                 if (!done && scriptIndex < script.Length && script[scriptIndex].TouchPresent)
                 {
                     status |= StatusTouchPresent;
@@ -173,21 +215,28 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             outReport[2] = Version;
             outReport[3] = req.Sequence;
             outReport[4] = req.Command;
-            WriteUInt32(outReport, 6, req.Nonce);
+            WriteUInt32(outReport, NonceOffset, req.Nonce);
 
-            for (var i = 0; i < 32; i++)
+            for (var i = 0; i < ChallengeSize; i++)
             {
-                outReport[10 + i] = (byte)(req.ChallengeSeed + i);
+                outReport[ChallengeOffset + i] = (byte)(req.ChallengeSeed + i);
             }
+            outReport[ChallengeLast] ^= req.ChallengeLastXor;
+            // Later in the frame, so it cannot disturb the challenge bytes.
+            outReport[5] = req.ChallengeLastXor;
 
-            outReport[62] = Crc8(outReport, ReportSize - 2);
-            outReport[63] = Guard;
+            outReport[CrcOffset] = Crc8(outReport, ReportSize - 2);
+            if (req.BadCrc)
+            {
+                outReport[CrcOffset] ^= 0xFF;
+            }
+            outReport[GuardOffset] = Guard;
             outReady = true;
 
             this.Log(LogLevel.Info,
                 "MOCK_USB_HOST: OUT seq={0} label={1} cmd={2} touch={3} nonce=0x{4:X8} challenge={5}",
                 req.Sequence, req.Label, CommandName(req.Command), req.TouchPresent ? 1 : 0,
-                req.Nonce, Hex(outReport, 10, 32));
+                req.Nonce, Hex(outReport, ChallengeOffset, ChallengeSize));
         }
 
         private void HandleTokenResponse()
@@ -198,19 +247,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
 
             var req = script[scriptIndex];
-            var seq = inReport[3];
-            var status = inReport[4];
-            var counter = ReadUInt32(inReport, 6);
-            var crcOk = inReport[0] == Magic0 &&
-                        inReport[1] == Magic1 &&
-                        inReport[2] == Version &&
-                        inReport[63] == Guard &&
-                        inReport[62] == Crc8(inReport, ReportSize - 2);
+
+            // The reply is snapshot first: once this handler runs, the token can write
+            // more words while the CRC, MAC and report are still being read, so the
+            // shared buffer would mix two halves of the frame.
+            var frame = (byte[])inReport.Clone();
+            var seq = frame[3];
+            var status = frame[4];
+            var counter = ReadUInt32(frame, NonceOffset);
+            var crcOk = frame[0] == Magic0 &&
+                        frame[1] == Magic1 &&
+                        frame[2] == Version &&
+                        frame[GuardOffset] == Guard &&
+                        frame[CrcOffset] == Crc8(frame, ReportSize - 2);
+
+            var macKind = CheckMac(req, frame, counter);
 
             this.Log(LogLevel.Info,
                 "MOCK_USB_HOST: IN seq={0} label={1} status={2} counter={3} crc={4} mac={5}",
-                seq, req.Label, StatusName(status), counter, crcOk ? "OK" : "BAD",
-                Hex(inReport, 10, 32));
+                seq, req.Label, StatusName(status), counter, crcOk ? "OK" : "BAD", macKind);
 
             // Counter checks are relative so one wrong decision fails one step,
             // not every later one: an accepted request counts up by one, while
@@ -219,8 +274,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var expectedCounter = counterAdvances ? previousCounter + 1 : previousCounter;
             previousCounter = counter;
 
-            // A response must also be a well-formed frame (magic, version, guard, CRC-8).
-            var pass = crcOk && status == req.ExpectedStatus && expectedCounter == counter;
+            // A response must also be a well-formed frame (magic, version, guard,
+            // CRC-8), carry the promised status and counter, and the graded MAC.
+            var pass = crcOk && status == req.ExpectedStatus && expectedCounter == counter &&
+                       macKind == "OK";
             var actual = StatusName(status);
             if (!crcOk)
             {
@@ -228,9 +285,105 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
 
             this.Log(pass ? LogLevel.Info : LogLevel.Error,
-                "MOCK_USB_HOST: CHECK {0} {1} expected_status={2} status={3} expected_counter={4} counter={5}",
+                "MOCK_USB_HOST: CHECK {0} {1} expected_status={2} status={3} expected_counter={4} counter={5} mac={6}",
                 req.Label, pass ? "OK" : "FAIL", StatusName(req.ExpectedStatus), actual,
-                expectedCounter, counter);
+                expectedCounter, counter, macKind);
+        }
+
+        // "OK" is the graded value, "BAD" a wrong one; "NONZERO" means the MAC
+        // field was filled where the rule asks for zeros.
+        private string CheckMac(ScriptedRequest req, byte[] frame, uint counter)
+        {
+            var macEmpty = IsZero(frame, MacOffset, ChallengeSize);
+            if (req.ExpectedStatus != StatusOk)
+            {
+                return macEmpty ? "OK" : "NONZERO";
+            }
+
+            if (req.Command == CmdGetInfo)
+            {
+                return Equal(frame, MacOffset, GetInfoMac, 0, GetInfoMac.Length) ? "OK" : "NONZERO";
+            }
+
+            if (macEmpty)
+            {
+                return "BAD";
+            }
+
+            var expected = MakeLabMac(req, counter);
+            if (!Equal(frame, MacOffset, expected, 0, ChallengeSize))
+            {
+                this.Log(LogLevel.Error, "MOCK_USB_HOST: MAC expected={0} got={1}",
+                    Hex(expected, 0, ChallengeSize), Hex(frame, MacOffset, ChallengeSize));
+                return "BAD";
+            }
+            return "OK";
+        }
+
+        private static byte[] MakeLabMac(ScriptedRequest req, uint counter)
+        {
+            var state = new uint[] { 0x243F6A88u, 0x85A308D3u, 0x13198A2Eu, 0x03707344u,
+                                     0xA4093822u, 0x299F31D0u, 0x082EFA98u, 0xEC4E6C89u };
+            var challenge = new byte[ChallengeSize];
+            for (var i = 0; i < challenge.Length; i++)
+            {
+                challenge[i] = (byte)(req.ChallengeSeed + i);
+            }
+            challenge[challenge.Length - 1] ^= req.ChallengeLastXor;
+
+            for (var i = 0; i < state.Length; i++)
+            {
+                var secretWord = ResidentSecret[i * 4] | ResidentSecret[i * 4 + 1] << 8 |
+                                 ResidentSecret[i * 4 + 2] << 16 | ResidentSecret[i * 4 + 3] << 24;
+                state[i] ^= secretWord ^ req.Nonce ^ counter;
+            }
+
+            for (var round = 0u; round < 4u; round++)
+            {
+                for (var i = 0; i < challenge.Length; i++)
+                {
+                    var lane = (uint)i & 7u;
+                    state[lane] += challenge[i] + ResidentSecret[(i + (int)round) % 32];
+                    state[lane] = RotateLeft(state[lane], ((i + (int)round) & 7) + 3);
+                    state[lane] ^= state[(lane + 1u) & 7u] + 0x9E3779B9u + round;
+                }
+            }
+
+            var mac = new byte[ChallengeSize];
+            for (var i = 0; i < state.Length; i++)
+            {
+                WriteUInt32(mac, i * 4, state[i]);
+            }
+            return mac;
+        }
+
+        private static uint RotateLeft(uint value, int bits)
+        {
+            return (value << bits) | (value >> (32 - bits));
+        }
+
+        private static bool IsZero(byte[] buffer, int start, int length)
+        {
+            for (var i = 0; i < length; i++)
+            {
+                if (buffer[start + i] != 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool Equal(byte[] a, int aStart, byte[] b, int bStart, int length)
+        {
+            for (var i = 0; i < length; i++)
+            {
+                if (a[aStart + i] != b[bStart + i])
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private static uint ReadWord(byte[] buffer, long offset)
@@ -306,11 +459,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             switch (status)
             {
-                case 0x00: return "OK";
-                case 0x01: return "ERR_CRC";
-                case 0x02: return "ERR_CMD";
-                case 0x03: return "ERR_TOUCH";
-                case 0x04: return "ERR_REPLAY";
+                case StatusOk: return "OK";
+                case StatusCrc: return "ERR_CRC";
+                case StatusCmd: return "ERR_CMD";
+                case StatusTouch: return "ERR_TOUCH";
+                case StatusReplay: return "ERR_REPLAY";
                 default: return "ERR_UNKNOWN";
             }
         }
@@ -318,7 +471,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private struct ScriptedRequest
         {
             public ScriptedRequest(byte sequence, byte command, uint nonce,
-                byte challengeSeed, bool touchPresent, string label, byte expectedStatus)
+                byte challengeSeed, bool touchPresent, string label, byte expectedStatus,
+                byte challengeLastXor = 0x00, bool badCrc = false)
             {
                 Sequence = sequence;
                 Command = command;
@@ -327,6 +481,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 TouchPresent = touchPresent;
                 Label = label;
                 ExpectedStatus = expectedStatus;
+                ChallengeLastXor = challengeLastXor;
+                BadCrc = badCrc;
             }
 
             public readonly byte Sequence;
@@ -336,6 +492,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             public readonly bool TouchPresent;
             public readonly string Label;
             public readonly byte ExpectedStatus;
+            // XORed into challenge byte 31, and mirrored into flag byte 5.
+            public readonly byte ChallengeLastXor;
+            public readonly bool BadCrc;
         }
     }
 }

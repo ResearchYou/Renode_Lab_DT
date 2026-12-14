@@ -6,7 +6,7 @@ UART_FILE="$OUTPUT_DIR/token_uart.txt"
 RENODE_LOG="$OUTPUT_DIR/renode.log"
 RESC_FILE=/workspace/renode/run_test.resc
 
-# One line per scripted host request: label status counter.
+# One line per scripted host request: label status counter (all graded rows).
 REQUESTS=(
     "GET_INFO:OK:0"
     "AUTH_FIRST:OK:1"
@@ -14,22 +14,29 @@ REQUESTS=(
     "AUTH_101:OK:2"
     "AUTH_102:OK:3"
     "AUTH_103:OK:4"
-    "REPLAY_DISTANCE_2:ERR_REPLAY:4"
-    "REPLAY_SAME_SEQ:ERR_REPLAY:4"
-    "REPLAY_NO_TOUCH:ERR_TOUCH:4"
-    "NONCE_NEW_CHALLENGE:OK:5"
-    "AUTH_104:OK:6"
-    "AUTH_105:OK:7"
-    "AUTH_106:OK:8"
-    "AUTH_107:OK:9"
-    "AUTH_108:OK:10"
-    "REPLAY_STALE:ERR_REPLAY:10"
-    "REPLAY_IN_WINDOW:ERR_REPLAY:10"
-    "AUTH_FRESH:OK:11"
+    "LOW_NONCE_NOT_FULL:OK:5"
+    "REPLAY_DISTANCE_2:ERR_REPLAY:5"
+    "REPLAY_SAME_SEQ:ERR_REPLAY:5"
+    "REPLAY_NO_TOUCH:ERR_TOUCH:5"
+    "BAD_CRC_REPLAY:ERR_CRC:5"
+    "UNKNOWN_CMD:ERR_CMD:5"
+    "NONCE_NEW_CHALLENGE:OK:6"
+    "NONCE_LAST_BYTE:OK:7"
+    "AUTH_104:OK:8"
+    "AUTH_105:OK:9"
+    "AUTH_106:OK:10"
+    "AUTH_107:OK:11"
+    "AUTH_108:OK:12"
+    "AUTH_109:OK:13"
+    "REPLAY_STALE:ERR_REPLAY:13"
+    "STALE_BOUNDARY:OK:14"
+    "REPLAY_IN_WINDOW:ERR_REPLAY:14"
+    "AUTH_FRESH:OK:15"
 )
 
-FUNCTIONAL_LABELS="GET_INFO AUTH_FIRST AUTH_101 AUTH_102 AUTH_103 NONCE_NEW_CHALLENGE AUTH_104 AUTH_105 AUTH_106 AUTH_107 AUTH_108 AUTH_FRESH"
+FUNCTIONAL_LABELS="GET_INFO AUTH_FIRST AUTH_101 AUTH_102 AUTH_103 LOW_NONCE_NOT_FULL NONCE_NEW_CHALLENGE NONCE_LAST_BYTE AUTH_104 AUTH_105 AUTH_106 AUTH_107 AUTH_108 AUTH_109 STALE_BOUNDARY AUTH_FRESH"
 REPLAY_LABELS="REPLAY_NEXT_SEQ REPLAY_DISTANCE_2 REPLAY_SAME_SEQ REPLAY_NO_TOUCH REPLAY_STALE REPLAY_IN_WINDOW"
+PRECEDENCE_LABELS="BAD_CRC_REPLAY UNKNOWN_CMD"
 BATCH_FILE="$OUTPUT_DIR/.checks.txt"
 
 mkdir -p "$OUTPUT_DIR"
@@ -67,7 +74,8 @@ check() {
 check "$UART_FILE" "TOKEN: boot YK-MOCK challenge-response" "Token boot"
 
 # The host logs one CHECK line per request: label, OK/FAIL, expected and actual
-# status and counter. One [PASS]/[FAIL] line per request follows from it.
+# status and counter plus the MAC verdict. One [PASS]/[FAIL] line per request
+# follows from it; the host's result already covers status, counter, CRC and MAC.
 python3 - "$RENODE_LOG" "${REQUESTS[@]}" > "$BATCH_FILE" <<'PY'
 import re
 import sys
@@ -79,7 +87,11 @@ except OSError:
     lines = []
 for request in requests:
     label, expected_status, expected_counter = request.split(":")
-    pattern = re.compile(r"\bCHECK " + re.escape(label) + r" (OK|FAIL) expected_status=\S+")
+    pattern = re.compile(
+        r"\bCHECK " + re.escape(label) +
+        r" (OK|FAIL) expected_status=(?P<expected_status>\S+) status=(?P<status>\S+) "
+        r"expected_counter=(?P<expected_counter>\d+) counter=(?P<counter>\S+) mac=(?P<mac>\S+)"
+    )
     match = None
     for line in lines:
         found = pattern.search(line)
@@ -92,15 +104,13 @@ for request in requests:
     if match[0].group(1) == "OK":
         print(f"[PASS] {label}")
         continue
-    fields = dict(
-        token.split("=", 1) for token in match[1].split() if "=" in token
-    )
     # The host checks counters relative to its previous response (an OK adds one, an
-    # error keeps it), so quote the counter it expected, not the table's.
+    # error keeps it), so quote the status and counter it expected, not the table's.
     print(
-        f"[FAIL] {label}: expected {expected_status} counter "
-        f"{fields.get('expected_counter', expected_counter)}, "
-        f"got {fields.get('status', '?')} counter {fields.get('counter', '?')}"
+        f"[FAIL] {label}: expected {match[0].group('expected_status')} counter "
+        f"{match[0].group('expected_counter')}, "
+        f"got {match[0].group('status')} counter {match[0].group('counter')} "
+        f"mac={match[0].group('mac')}"
     )
 PY
 
@@ -127,13 +137,14 @@ fi
 
 echo ""
 echo "=== Summary ==="
-for group in "functional $FUNCTIONAL_LABELS" "replay $REPLAY_LABELS"; do
+for group in "functional $FUNCTIONAL_LABELS" "replay $REPLAY_LABELS" "precedence $PRECEDENCE_LABELS"; do
     name="${group%% *}"
     labels="${group#* }"
+    # shellcheck disable=SC2086 # the labels come from the intended word split
     total=$(echo $labels | wc -w)
     failed=0
     for label in $labels; do
-        if grep -q "^\[FAIL\] $label:" "$BATCH_FILE"; then
+        if grep -qF "[FAIL] $label:" "$BATCH_FILE"; then
             failed=$((failed + 1))
         fi
     done

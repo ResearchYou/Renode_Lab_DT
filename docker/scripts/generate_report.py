@@ -17,24 +17,31 @@ REQUESTS = [
     ("AUTH_101", "OK", 2),
     ("AUTH_102", "OK", 3),
     ("AUTH_103", "OK", 4),
-    ("REPLAY_DISTANCE_2", "ERR_REPLAY", 4),
-    ("REPLAY_SAME_SEQ", "ERR_REPLAY", 4),
-    ("REPLAY_NO_TOUCH", "ERR_TOUCH", 4),
-    ("NONCE_NEW_CHALLENGE", "OK", 5),
-    ("AUTH_104", "OK", 6),
-    ("AUTH_105", "OK", 7),
-    ("AUTH_106", "OK", 8),
-    ("AUTH_107", "OK", 9),
-    ("AUTH_108", "OK", 10),
-    ("REPLAY_STALE", "ERR_REPLAY", 10),
-    ("REPLAY_IN_WINDOW", "ERR_REPLAY", 10),
-    ("AUTH_FRESH", "OK", 11),
+    ("LOW_NONCE_NOT_FULL", "OK", 5),
+    ("REPLAY_DISTANCE_2", "ERR_REPLAY", 5),
+    ("REPLAY_SAME_SEQ", "ERR_REPLAY", 5),
+    ("REPLAY_NO_TOUCH", "ERR_TOUCH", 5),
+    ("BAD_CRC_REPLAY", "ERR_CRC", 5),
+    ("UNKNOWN_CMD", "ERR_CMD", 5),
+    ("NONCE_NEW_CHALLENGE", "OK", 6),
+    ("NONCE_LAST_BYTE", "OK", 7),
+    ("AUTH_104", "OK", 8),
+    ("AUTH_105", "OK", 9),
+    ("AUTH_106", "OK", 10),
+    ("AUTH_107", "OK", 11),
+    ("AUTH_108", "OK", 12),
+    ("AUTH_109", "OK", 13),
+    ("REPLAY_STALE", "ERR_REPLAY", 13),
+    ("STALE_BOUNDARY", "OK", 14),
+    ("REPLAY_IN_WINDOW", "ERR_REPLAY", 14),
+    ("AUTH_FRESH", "OK", 15),
 ]
 
 CHECK_RE = re.compile(
     r"MOCK_USB_HOST: CHECK (?P<label>\S+) (?P<result>OK|FAIL) "
     r"expected_status=(?P<expected_status>\S+) status=(?P<status>\S+) "
-    r"expected_counter=(?P<expected_counter>\d+) counter=(?P<counter>\d+)"
+    r"expected_counter=(?P<expected_counter>\d+) counter=(?P<counter>\S+) "
+    r"mac=(?P<mac>\S+)"
 )
 
 FUNCTIONAL = {
@@ -43,14 +50,20 @@ FUNCTIONAL = {
     "AUTH_101",
     "AUTH_102",
     "AUTH_103",
+    "LOW_NONCE_NOT_FULL",
     "NONCE_NEW_CHALLENGE",
+    "NONCE_LAST_BYTE",
     "AUTH_104",
     "AUTH_105",
     "AUTH_106",
     "AUTH_107",
     "AUTH_108",
+    "AUTH_109",
+    "STALE_BOUNDARY",
     "AUTH_FRESH",
 }
+
+PRECEDENCE = {"BAD_CRC_REPLAY", "UNKNOWN_CMD"}
 
 
 def read_text(path):
@@ -98,10 +111,15 @@ def parse_checks(renode_log):
 
 
 def summarize(checks):
-    """Count functional and replay requests that passed."""
-    groups = {"functional": [0, 0], "replay": [0, 0]}
+    """Count functional, replay and precedence requests that passed."""
+    groups = {"functional": [0, 0], "replay": [0, 0], "precedence": [0, 0]}
     for label, _expected_status, _expected_counter in REQUESTS:
-        group = "functional" if label in FUNCTIONAL else "replay"
+        if label in FUNCTIONAL:
+            group = "functional"
+        elif label in PRECEDENCE:
+            group = "precedence"
+        else:
+            group = "replay"
         groups[group][1] += 1
         if label in checks and checks[label].group("result") == "OK":
             groups[group][0] += 1
@@ -113,9 +131,10 @@ def request_rows(checks):
     for label, expected_status, expected_counter in REQUESTS:
         match = checks.get(label)
         if match is None:
-            status, counter, passed = "no response", "-", False
+            status, counter, mac, passed = "no response", "-", "-", False
         else:
             status, counter = match.group("status"), match.group("counter")
+            mac = match.group("mac")
             # the host compares counters relative to its previous response
             expected_counter = int(match.group("expected_counter"))
             passed = match.group("result") == "OK"
@@ -125,6 +144,7 @@ def request_rows(checks):
             f"<td>{expected_counter}</td>"
             f"<td>{html.escape(status)}</td>"
             f"<td>{html.escape(counter)}</td>"
+            f"<td>{html.escape(mac)}</td>"
             f"<td class=\"{'pass' if passed else 'fail'}\">{'PASS' if passed else 'FAIL'}</td></tr>"
         )
     return rows
@@ -134,11 +154,14 @@ def render_report(events, checks, token_uart, renode_log, output_path):
     groups = summarize(checks)
     functional_pass = groups["functional"][0] == groups["functional"][1]
     replay_pass = groups["replay"][0] == groups["replay"][1]
-    all_pass = functional_pass and replay_pass
+    precedence_pass = groups["precedence"][0] == groups["precedence"][1]
+    all_pass = functional_pass and replay_pass and precedence_pass
 
     status_text = "All checks passed"
     if not functional_pass:
         status_text = "Functional validation failed"
+    elif not precedence_pass:
+        status_text = "Error precedence is wrong"
     elif not replay_pass:
         status_text = "Replay protection is incomplete"
 
@@ -194,7 +217,7 @@ def render_report(events, checks, token_uart, renode_log, output_path):
   <h2>Requests</h2>
   <table>
     <tr><th>Label</th><th>Expected status</th><th>Expected counter</th>
-        <th>Actual status</th><th>Actual counter</th><th>Result</th></tr>
+        <th>Actual status</th><th>Actual counter</th><th>MAC</th><th>Result</th></tr>
     {''.join(request_rows(checks))}
   </table>
   <h2>Timeline</h2>
