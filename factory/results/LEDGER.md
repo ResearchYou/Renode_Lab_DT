@@ -73,3 +73,10 @@ Round 4 (480-minute sessions on the gt-07 image): first pass of the 8-hour forma
 149/149 after 9 runs). The other four stalled at 122-133 of 150 on the journal fixtures,
 whose only diagnostic was `status -1`. 13 claims checked: 8 real, 1 design change, 1 false, 2 harness bugs
 (150-line log tail), 1 by design. Fixes: harness log view, challenge task gt-08.
+
+YubiKey round 1 (6 personas, `renode-lab/yubikey:r1`): all passed in the first 20-minute
+block with 1-4 runs; SUS 65-82.5. The lab is a one-condition fix pointed at by the source
+comment. 12 claims checked: 7 real (design: spoiler, last-nonce-only memory, glossary, stale
+run command, error response, metrics resc, precedence), 2 harness gaps (ssh exit 255 under a
+burst, `logs/` not in the brief; fixed d98bd05, 36794c3), 3 false (all from the red team).
+See [personas/yubikey/README.md](personas/yubikey/README.md).

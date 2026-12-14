@@ -1,0 +1,106 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r1--darius-stan--20261214T031831Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:r1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 143348,
+        "output": 2092,
+        "reasoning": 0
+      },
+      "wall_seconds": 76.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T03:18:51Z",
+      "wall_seconds": 44.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 8.318,
+      "memory_peak_bytes": 765394944,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 143348,
+    "output": 2092,
+    "reasoning": 0
+  },
+  "wall_seconds": 76.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 14,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "nothing really, the comment in is_replay_buggy told me the bug outright so I never got stuck",
+        "minutes": 8,
+        "resolved_by": "the comment in main.c"
+      }
+    ],
+    "confusing_terms": [
+      "MOCK_OUT_WORD",
+      "USART/GPIO registers",
+      "packed struct",
+      "HID transport sequence",
+      "nonce vs challenge"
+    ],
+    "best_moment": "Seeing all checks green on the first try after deleting one line.",
+    "worst_moment": "Reading the UART and register code and realising I still have no idea what any of it does.",
+    "suggestions": [
+      "Hide or shorten the spoiler comment so you actually have to reason about the bug.",
+      "Give an example request and reply instead of only prose.",
+      "Explain what seq and nonce mean for people who never saw a protocol."
+    ],
+    "quote": "It's one line and the code comments tell you which one, but the run button and the verdict thing are cool."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

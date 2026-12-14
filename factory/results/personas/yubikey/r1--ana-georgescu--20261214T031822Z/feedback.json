@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 1,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 3, 3, 4, 2, 3, 2],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The twin would not start at all: three runs in a row returned 'platform problem, not your code', with no build output, no log, an empty output/ directory, run-twin --last said 'No runs yet' and none of them counted. From a student's seat you cannot tell a dead container from your own broken build.", "minutes": 12, "resolved_by": "nothing concrete: a fourth attempt worked, and hint 1 was taken in between only to get the grid moving"}
+  ],
+  "confusing_terms": ["platform problem, not your code", "the report row 'Replay rejection' / 'replay_rejected' (only learnable from a hint)", "run_metrics.resc loading firmware.elf while the token build produces token.elf"],
+  "best_moment": "After the wait, the fourth run showed CHECK AUTH_REPLAY OK with status ERR_REPLAY and the fresh AUTH still OK, so the one-line fix held on the first run that actually executed.",
+  "worst_moment": "Minute 6 to 16: three start failures with nothing to read, and no way to tell whether it was the environment or my edit.",
+  "suggestions": [
+    "Make platform failures print their own log and be counted, and let run-twin --last show them.",
+    "Print or name the report rows in the brief so a participant knows there is a 'Replay rejection' column before they start.",
+    "The task is a one-condition fix; add a second script entry that is a replay without touch and one where only a reserved byte differs, so the fix needs a decision and not a deletion.",
+    "Keep replay state in something that survives reset, or say explicitly that RAM-only is intended.",
+    "Drop run_metrics.resc or point it at token.elf; it is an RP2040 leftover.",
+    "Say in the problem statement that seq is transport and nonce+challenge is identity, and mention the window / monotonic counter of a real token."
+  ],
+  "quote": "It is a ten-minute bug-fix dressed as a challenge, so it is good for calibration and for a short demo, but the first quarter hour went on the twin not starting."
+}

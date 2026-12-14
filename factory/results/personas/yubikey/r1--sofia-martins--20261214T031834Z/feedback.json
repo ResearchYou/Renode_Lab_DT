@@ -1,0 +1,59 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "problem.md uses HID, MAC, nonce, CRC and 'replay' without defining any of them; I spent time deciding what MAC means (in my courses it is multiply-accumulate) and that 'replay' means sending the same captured request again. I solved it by reading the mock host source and the struct in token_protocol.h instead of asking for a hint.",
+      "minutes": 11,
+      "resolved_by": "reading renode/peripherals/MockUSBHIDHost.cs and firmware/token_protocol.h"
+    },
+    {
+      "what": "After the fix the ERR_REPLAY reply came back with an all-zero MAC and I was not sure whether that was a second bug; the statement never says what an error response should carry.",
+      "minutes": 4,
+      "resolved_by": "reading the error path in main.c (token_response_init zeroes the whole report)"
+    },
+    {
+      "what": "The report mentions logs/run-01.log and output/report.html but in this session I could read only output/report.html, not the logs directory contents.",
+      "minutes": 3,
+      "resolved_by": "the console summary of each run was enough"
+    }
+  ],
+  "confusing_terms": [
+    "HID (host? host interface device?)",
+    "HID transport sequence number",
+    "MAC over challenge || nonce || counter (MAC = multiply-accumulate for me)",
+    "nonce",
+    "CRC / crc8 / the CRC-8 table constant 0x07",
+    "replay protection (used, never defined)",
+    "guard byte, magic0/magic1",
+    "ERR_REPLAY vs ERR_TOUCH vs ERR_CRC, and what the counter is for",
+    "reserved[20] in both structs",
+    "REPL file, platform description, 'sysbus' in run_test.resc",
+    "docker compose up digital-twin (the statement gives a command I never use in this IDE)"
+  ],
+  "best_moment": "Writing the bug as an equation (nonce AND seq AND challenge) and seeing in the baseline run that only the seq conjunct was actually the culprit, so the fix was a single condition written out of the way of the correct parts.",
+  "worst_moment": "The opening minutes in problem.md where every second word was an abbreviation nobody had explained, so I had to hunt for the meaning of MAC and replay in other people's source code before I could even start.",
+  "suggestions": [
+    "Add a short glossary at the top of problem.md: HID report, nonce, challenge, MAC, CRC, replay protection.",
+    "State explicitly in the scenario what counts as a replay: same nonce and challenge, transport sequence must not matter.",
+    "Show the replay request and its expected response as a small table so the maths of the condition is unambiguous.",
+    "Say what an error response looks like (zero MAC, valid CRC) so a zeroed MAC does not look like a second bug.",
+    "Give the same information the run log gives inside the HTML report, and say where logs/ is.",
+    "Keep the mock host script visible next to the task; its labelled requests (AUTH_REPLAY, AUTH_FRESH) were the clearest thing in the whole lab.",
+    "The statement only shows the docker compose command, not the run-twin button that the IDE actually has."
+  ],
+  "quote": "Once I stopped on the abbreviations and found the scripted requests, the lab became very clear functional-spec thinking in C: read the request content, not the transport, if you compare two things."
+}
