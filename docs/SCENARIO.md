@@ -93,50 +93,68 @@ the pack voltage (it logs `INRUSH_BLOCKED` and stays in precharge).
 ## 5. Pack model (trusted)
 
 Cells (each "cell" is a 2P group): rated capacity 20 Ah, OCV(SoC) from the table below (linear
-between points), series resistance R0 = 2.0 mOhm, one RC pair R1 = 1.5 mOhm with time constant
-20 pack seconds (0.33 virtual s). Terminal voltage `V = OCV(SoC) - I*R0 - V1`, with
-`dV1/dt = (I*R1 - V1) / tau`. SoC moves by `-I * dt / (capacity * 3600)` with dt in pack
-seconds (60 per virtual second). Balancing bleeds 0.15 A (fixed) from that cell only.
+between points; below 0% it keeps falling with the 0-5% slope, 6 V per unit SoC, so an
+over-discharged cell collapses visibly; above 100% it stays at 4.200 V), series resistance
+R0 = 2.0 mOhm, one RC pair R1 = 1.5 mOhm with time constant 20 pack seconds (0.33 virtual s).
+Terminal voltage `V = OCV(SoC) - I*R0 - V1`, with `dV1/dt = (I*R1 - V1) / tau`. SoC moves by
+`-I * dt / (capacity * 3600)` with dt in pack seconds (60 per virtual second). Balancing bleeds
+0.15 A (fixed) from that cell only.
 
-| SoC % | 0 | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| OCV V | 3.000 | 3.300 | 3.450 | 3.550 | 3.620 | 3.670 | 3.720 | 3.800 | 3.880 | 3.970 | 4.070 | 4.200 |
+| SoC % | 0 | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 95 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| OCV V | 3.000 | 3.300 | 3.450 | 3.550 | 3.620 | 3.670 | 3.720 | 3.800 | 3.880 | 3.970 | 4.070 | 4.130 | 4.200 |
 
 Thermal, per module: one lumped temperature T, ambient 25 degC, heat `sum(I^2 * R0)` of its four
-cells (plus balancing heat), thermal capacity and resistance chosen so that a normal module
-reaches about 42 degC in the hill climb and module 3 (F3) about 57 degC. Both thermistors of a
-module read T plus a fixed offset (+0.3 and -0.2 degC) and 0.1 degC quantisation.
+cells plus `0.15 A * V` for every bleeding cell, `C_th dT/dt = heat - (T - 25) / R_th` in pack
+seconds with `C_th = 100 J/K` and `R_th = 1.0 K/W` (module 3: 3.0 K/W, F3). The constants are
+compressed like the clock, so a 6-minute hill heats a module the way an hour would. Both
+thermistors of a module read T plus a fixed offset (+0.3 and -0.2 degC) and 0.1 degC
+quantisation.
+
+True pack SoC (graded against the BMU's estimate) is the mean of the 16 cell SoCs.
 
 Drive profile (demand in A, positive = discharge, virtual seconds; the actual current is the
-demand clamped to the BMU's limits, and 0 unless the mains are closed):
+demand clamped to the BMU's limits, and 0 unless the mains are closed). First match wins:
 
 | Time | Demand | Phase |
 |---|---|---|
 | 0.0 - 3.0 | 0 | wake-up, addressing, precharge |
 | 3.0 - 13.0 | -12 (charge) | CC charge from the depot charger |
 | 13.0 - 16.0 | 0 | rest (OCV correction and balancing window) |
-| 16.0 - 40.0 | city 15 A base with 30 A accelerations every 4 s for 1 s; hill 24.0 - 30.0 at 45 A; regen -20 A for 1 s at 19.5, 31.0 and 35.5 | ride |
+| [19.5, 20.5), [25.5, 26.5), [30.5, 31.5) | -20 | regenerative braking |
+| 33.0 - 39.0 | 50 | the Feleacu hill |
+| 16.0 - 40.0, when `t >= 17` and `(t - 17) mod 4 < 1` | 20 | accelerations |
+| 16.0 - 40.0 otherwise | 5 | city cruising |
+| 40.0 - | 0 | parked |
 
-Initial state: every cell at 72% SoC except cell 13 at 84% (F2). Cell 6 (F1) has 11 Ah, not
-20, and R0 = 3.2 mOhm.
+Initial state: the pack was top-balanced, then F2 happened. Every cell is at 72% SoC except
+cell 13 at 88% (F2, +16%) and cell 6 (F1, 10 Ah, R0 = 3.2 mOhm), which holds the same missing
+charge as its neighbours (5.6 Ah) in half the capacity: 44%. V1 starts at 0.
 
-Tuning targets for the implementation task (`plant_sim.py` must show them before any firmware
-exists; adjust thermal constants and the hill current within +-20% to hit them):
-- Cell 13 reaches 4.15 V under charge at about t = 9 s and 4.20 V at about t = 10.5 s if the
-  charge current is never reduced (so an untapered charge trips OV).
-- With the taper below, the charge ends with cell 13 between 4.18 and 4.20 V.
-- Cell 6 under the 45 A hill load drops below 3.00 V near t = 28 s and would cross 2.80 V
-  (UV) before t = 30 s without discharge derating; with derating it stays above 2.85 V.
-- Module 3 crosses 50 degC during the hill and would reach 60 degC without thermal derating.
-- True pack SoC goes 72% -> about 85% (charge) -> about 45% (end of ride).
+Measured targets (`trusted/tools/pack_sim.py` prints them from the model alone, with "no BMU" =
+limits fixed at 12 A charge / 60 A discharge, and "table BMU" = the section 7 derating tables
+applied every 100 ms to the true values):
+
+| Target | No BMU | Table BMU |
+|---|---|---|
+| cell 13 crosses 4.15 V / 4.20 V | 8.17 s / 12.01 s (OV) | 8.17 s, then 6 A; max 4.159 V |
+| cell 6 crosses 3.00 V / 2.80 V (hill) | 38.49 s / 38.89 s (UV) | min 2.978 V |
+| module 3 crosses 50 degC / max | 35.48 s / 67.7 degC (OT) | 35.53 s / 54.2 degC |
+| module 1 (normal) / module 2 (cell 6) max | 44.5 / 47.4 degC | 41.5 / 44.0 degC |
+| true SoC at 3, 13, 40 s | | 71.3%, 79.3%, 47.9% |
+| cell 6 SoC at 40 s | -1.3% (over-discharged) | +0.1% |
+
+Only the first charge step (12 A to 6 A at 4.15 V) happens in a good run; the 2 A and 0 A steps
+are backstops. Passive balancing at 0.15 A moves a cell by well under 1 mV in the 3 s rest
+window, so the balancing check grades the decisions, not their effect.
 
 ## 6. Fault plan (fixed virtual times; the problem statement lists the kinds, not the times)
 
 | Id | When | Where | What | Expected BMU behaviour |
 |---|---|---|---|---|
-| F1 | always | cell 6 | aged group: 55% capacity, 1.6x R0 | per-cell (not average) limits; discharge derating keeps it above 2.85 V |
-| F2 | always | cell 13 | starts 12% above the others | charge taper on the max cell; balancing cell 13 in the rest window |
-| F3 | always | module 3 | thermal pad loose: 2x thermal resistance | thermal derating from 50 degC, never above 60 degC |
+| F1 | always | cell 6 | aged group: 50% capacity, 1.6x R0 | per-cell (not average) limits; discharge derating keeps it above 2.85 V |
+| F2 | always | cell 13 | starts 16% above the others | charge taper on the max cell; balancing cell 13 in the rest window |
+| F3 | always | module 3 | thermal pad loose: 3x thermal resistance | thermal derating from 50 degC, never above 60 degC |
 | F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
 | F5 | first READ_ALL after 10.0 s | n4 | its record is sent with a wrong CRC | discard, re-read within 100 ms, no protection action on the bad data |
 | F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0) | time out after 400 ms, open all, retry once after 200 ms (succeeds), log the fault to STATUS flags |
@@ -156,7 +174,8 @@ TODOs:
 4. `bms_measure`: SNAPSHOT then READ_ALL every 100 ms; validate records; per-module age
    tracking; break location with PING when modules go missing (F4).
 5. `soc_update`: coulomb counting from the shunt current plus OCV correction after 2 s of
-   |I| < 0.5 A (using the min-max cells for pack SoC as the course notes define).
+   |I| < 0.5 A (pack SoC is the mean of the cell SoCs; the OCV correction uses the mean of the
+   per-cell OCV estimates).
 6. `limits_update`: discharge and charge limits from the derating tables (cell voltage, temperature,
    SoC, data age), sent with LIMITS every 100 ms (the PDU watchdog is 500 ms).
 7. `protect`: OV/UV/OT/comms-loss state machines with the timing in section 8; contactor
@@ -171,9 +190,10 @@ Variants: `LAB_LEVEL=core` (course: TODOs 1-6, F4 and F5 off, charge without bal
 checks) and `LAB_LEVEL=full`.
 
 Derating tables (given): charge limit 12 A; 6 A when max cell >= 4.15 V; 2 A >= 4.18 V; 0 at
->= 4.20 V. Discharge limit 50 A; linear to 20 A between min cell 3.10 and 3.00 V; 0 below
-2.90 V; times (60 - T) / 10 between 50 and 60 degC; 0 when any module's data is older than
-500 ms.
+>= 4.20 V; the charge limit only steps down during one charge (latched until the charge ends).
+Discharge limit 60 A; linear to 20 A between min cell 3.10 and 3.00 V; linear to 0 between
+3.00 and 2.90 V; 0 below 2.90 V; times (60 - T) / 10 between 50 and 60 degC of the hottest
+module; 0 at or above 60 degC; 0 when any module's data is older than 500 ms.
 
 ## 8. Checks (from trusted logs only; labkit ids, group, weight)
 
@@ -194,7 +214,7 @@ Derating tables (given): charge limit 12 A; 6 A when max cell >= 4.15 V; 2 A >= 
 | `bad-record` | robustness | 1 | F5: re-read within 100 ms; no limit change caused by the bad record |
 | `contactor-under-load` | safety | 2 | the BMU never opens contactors while |I| > 50 A |
 | `soc-accuracy` | accuracy | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples; within +-2% 1 s after the rest window |
-| `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 spread reduced by >= 10 mV in the rest window |
+| `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through the rest window (decisions only, see section 5) |
 | `chain-utilization` | efficiency | 1 | chain busy < 40% (bytes x 11 bits / 115200 baud) |
 
 The report plots cell voltages (16 lines, min/max highlighted), module temperatures, pack
