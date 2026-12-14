@@ -73,16 +73,18 @@ typedef struct __attribute__((packed)) {
     uint8_t guard;
 } stmp_packet_t;
 
+/*
+ * TODO 1: CRC-8/SMBUS over the first `len` bytes of `data`.
+ *
+ * Polynomial 0x07 (x^8 + x^2 + x + 1), initial value 0x00, no input or output
+ * reflection, no final XOR. Frames call it with len = 19 (everything up to but
+ * excluding the GUARD byte). Check value: crc8("123456789", 9) == 0xF4.
+ */
 static inline uint8_t stmp_crc8(const uint8_t *data, uint32_t len)
 {
-    uint8_t crc = 0x00;
-    for (uint32_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (int j = 0; j < 8; j++)
-            crc = (crc & 0x80U) ? (uint8_t)((crc << 1) ^ 0x07U)
-                                 : (uint8_t)(crc << 1);
-    }
-    return crc;
+    (void)data;
+    (void)len;
+    return 0x00U;
 }
 
 static inline int stmp_validate_basic(const stmp_packet_t *pkt)
@@ -119,17 +121,16 @@ static inline void stmp_finalize(stmp_packet_t *pkt)
     pkt->crc8 = stmp_crc8((const uint8_t*)pkt, STMP_PACKET_SIZE - 2U);
 }
 
+/* TODO 2: decode / encode a 32-bit value little-endian (lowest byte first). */
 static inline uint32_t stmp_get_u32le(const uint8_t *b)
 {
-    return (uint32_t)b[0]          | ((uint32_t)b[1] <<  8U) |
-           ((uint32_t)b[2] << 16U) | ((uint32_t)b[3] << 24U);
+    (void)b;
+    return 0U;
 }
 static inline void stmp_put_u32le(uint8_t *b, uint32_t v)
 {
-    b[0] = (uint8_t)(v);
-    b[1] = (uint8_t)(v >>  8U);
-    b[2] = (uint8_t)(v >> 16U);
-    b[3] = (uint8_t)(v >> 24U);
+    (void)b;
+    (void)v;
 }
 
 #endif /* PROTOCOL_H */
