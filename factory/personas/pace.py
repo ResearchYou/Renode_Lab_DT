@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Typing budget for persona sessions: count and cap the code a persona changes per block.
+"""Typing clock for persona sessions: what the code a persona changes costs in session time.
 
-A real participant types a limited amount of code in 20 minutes. The session driver and
-``twin.py`` use this module to measure a block's changes against the block-start snapshot
-and, when a persona goes over its cap, keep only the first changes (file order, then hunk
-order; a long insertion is cut after the lines that fit), as if time ran out mid-typing.
+A real participant types a limited amount of code per block. The session driver and
+``twin.py`` measure a block's changes against the block-start snapshot and charge the time
+that much typing takes; nothing is ever deleted.
 
-    changed_lines(start_dir, firmware_dir)            -> 57
-    truncate(start_dir, firmware_dir, budget=37)      -> (37, 20)   kept, dropped
+    changed_lines(start_dir, firmware_dir)        -> 57
+    block_cost_minutes(57, 25, 20)                -> 45.6
 """
 
 from __future__ import annotations
@@ -58,45 +57,12 @@ def changed_lines(start: Path, end: Path) -> int:
     return total
 
 
-def truncate(start: Path, end: Path, budget: int) -> tuple[int, int]:
-    """Rewrite ``end`` so that at most ``budget`` changed lines remain; return (kept, dropped)."""
-    kept = dropped = 0
-    for name in sorted(_files(start) | _files(end)):
-        before, after = _read(start / name), _read(end / name)
-        if before is None or after is None:
-            continue
-        matcher = difflib.SequenceMatcher(None, before, after, autojunk=False)
-        out: list[str] = []
-        for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-            old, new = before[i1:i2], after[j1:j2]
-            if tag == "equal":
-                out += old
-                continue
-            cost = _cost(old) + _cost(new)
-            left = budget - kept
-            if cost <= left:
-                out += new
-                kept += cost
-            elif _cost(old) < left:
-                # Typing a replacement: the old lines go first, then as much new text as fits.
-                spent = _cost(old)
-                for line in new:
-                    if line.strip():
-                        if spent == left:
-                            break
-                        spent += 1
-                    out.append(line)
-                kept += spent
-                dropped += cost - spent
-            else:
-                out += old
-                dropped += cost
-        if out == after:
-            continue
-        target = end / name
-        if not out and not (start / name).exists():
-            target.unlink(missing_ok=True)
-        else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text("\n".join(out) + "\n", encoding="utf-8")
-    return kept, dropped
+def block_cost_minutes(typed: int, pace_lines: int | None, block_minutes: int) -> float:
+    """Minutes a block took: its own length, or longer when more was typed than the pace allows.
+
+    Typing ``k`` times the per-block pace takes ``k`` blocks of time, so a persona that writes
+    a whole solution at once pays for it in session minutes instead of losing code.
+    """
+    if not pace_lines or typed <= pace_lines:
+        return float(block_minutes)
+    return block_minutes * typed / pace_lines

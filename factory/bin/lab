@@ -21,6 +21,9 @@ REMOTE=/srv/lab/bin/lab-remote
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30
           -o ControlMaster=auto -o "ControlPath=$HOME/.ssh/lab-cm-%C" -o ControlPersist=15m)
+# LAB_SSH_CONFIG replaces the system ssh config (the persona sandbox sees root-owned files as
+# "nobody", which ssh refuses).
+if [[ -n ${LAB_SSH_CONFIG:-} ]]; then SSH_OPTS=(-F "$LAB_SSH_CONFIG" "${SSH_OPTS[@]}"); fi
 
 rssh() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 # The remote login shell is fish, so arguments travel as base64-encoded JSON.

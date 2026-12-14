@@ -41,9 +41,9 @@ NO_RUNS = "No runs left: the lab time is over. Write your journal."
 BLOCK_CAP = "You already ran the twin {limit} times in this block. Finish the block with a journal entry and BLOCK DONE."
 INFRA_FAILED = "The twin could not start (platform problem, not your code). This run was not counted. Try again."
 NO_HINTS = "No hints left."
-PACE_LIMIT = ("You have changed {changed} lines of code in this block; {name} types about {cap} lines in "
-              "20 minutes. You cannot run more code than you could have typed by now: keep working on "
-              "what you have, or end the block with BLOCK DONE and continue in the next one.")
+OUT_OF_TIME = ("Typing the {typed} lines you changed this block has taken about {minutes:.0f} minutes, which "
+               "uses up the {left:.0f} minutes left in the session. There is no time left for a run: write your "
+               "journal and end the block with BLOCK DONE.")
 
 
 def utc_now() -> str:
@@ -297,14 +297,16 @@ def main() -> int:
     if state["block_runs"] >= state["max_block_runs"]:
         print(BLOCK_CAP.format(limit=state["max_block_runs"]))
         return 3
-    cap = state.get("pace_cap")
+    pace_n = state.get("pace_lines")
     start = args.session / "blocks" / f"b{state['block']:02d}" / "start"
-    if cap and start.is_dir():
-        changed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
-        if changed > cap:
-            state["pace_refusals"] = state.get("pace_refusals", 0) + 1
+    if pace_n and start.is_dir():
+        typed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
+        minutes = pace.block_cost_minutes(typed, pace_n, state["block_minutes"])
+        left = state["minutes_budget"] - state["minutes_used"]
+        if minutes > left:
+            state["time_refusals"] = state.get("time_refusals", 0) + 1
             save_state(args.session, state)
-            print(PACE_LIMIT.format(changed=changed, name=state.get("persona_name", "your character"), cap=cap))
+            print(OUT_OF_TIME.format(typed=typed, minutes=minutes, left=left))
             return 4
     return run_command(state, args.session)
 

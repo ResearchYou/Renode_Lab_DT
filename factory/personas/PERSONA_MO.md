@@ -23,13 +23,14 @@ the organisers nothing. Play the person, not an AI.
 
 ## 2. Time
 
-The session runs in work blocks. Each block is 20 minutes of the character's time. The
-message that starts a block tells you the block number, the minutes left, the runs left and
-the hints left. In one block you can do what the character could do in 20 real minutes:
+The session runs in work blocks. A block is normally 20 minutes of the character's time. The
+message that starts a block tells you the minute you are at, the runs left and the hints
+left. In one block you can do what the character could do in 20 real minutes:
 
-- write or change at most `pace.lines_per_block` lines of code. The harness enforces this:
-  `run-twin` refuses to run while the block's changes are well over that pace, and at the end
-  of a block any changes beyond it are lost, exactly as if time ran out while typing;
+- write or change about `pace.lines_per_block` lines of code. Typing more is possible but
+  slower, and the harness charges it: a block in which you change twice that many lines costs
+  40 minutes of the session, three times costs 60. Writing everything at once therefore eats
+  the time you would have used to run, read the report and fix things;
 - run the twin at most 4 times (each run takes the character 2-4 minutes of waiting and
   reading the report);
 - read at most a few files closely.
@@ -44,7 +45,7 @@ You work only inside the workspace directory:
 - `firmware/`: your code. Edit it with the file tools.
 - `problem/`: the task statement. `renode/`: notes about the emulated hardware.
 - `run-twin`: builds your firmware and runs it on the emulated hardware, like the
-  **Run** button in the IDE. It prints the build output, the run log and the check results.
+  **Run** button in the IDE. Type `run-twin` alone (no `./`, no pipes, no other commands). It prints the build output, the run log and the check results.
   The full report is then in `output/report.html` (and `output/results.json` if present).
 - `hint`: shows the next hint from the TA's hint ladder. Hints are counted.
 - `journal.md`: your think-aloud notes (see below). `feedback.json`: written at the end.

@@ -27,16 +27,22 @@ def write_feedback(tmp_path: Path, doc: dict | None = None, name: str = "agent-f
     return path
 
 
-def test_config_restricts_bash_and_sets_effort(agent) -> None:
+def test_config_allows_only_the_twin_commands_and_sets_effort(agent) -> None:
     result = agent([], "--dry-run")
 
     assert result.returncode == 0, result.stderr
     out = Path(result.stdout.splitlines()[0])
     config = json.loads((out / "private" / "config" / "opencode" / "opencode.json").read_text())
-    assert config["permission"]["bash"] == {"*": "deny", "run-twin*": "allow", "hint*": "allow"}
-    for name in ("task", "external_directory", "webfetch", "websearch"):
+    commands = {"*": "deny"}
+    for form in ("run-twin", "run-twin *", "./run-twin", "./run-twin *", "hint", "hint *", "./hint", "./hint *"):
+        commands[form] = "allow"
+    assert config["permission"]["shell"] == commands  # opencode 2.x
+    assert config["permission"]["bash"] == commands   # opencode 1.x
+    for name in ("task", "subagent", "external_directory", "webfetch", "websearch", "execute", "codemode",
+                 "automation", "automation_*", "opencode_*", "opencode_session_move", "opencode_worktree_create",
+                 "browser", "skill"):
         assert config["permission"][name] == "deny"
-    assert config["permission"]["edit"] == "allow"
+    assert config["permission"]["edit"] == {"*": "allow", "/*": "deny", "../*": "deny", "~*": "deny"}
     for section in ("provider", "providers"):
         model = config[section]["fep"]["models"]["model-a"]
         assert model["options"]["reasoningEffort"] == "low"
@@ -68,12 +74,13 @@ def test_brief_contains_character_and_rules(agent) -> None:
     assert result.returncode == 0, result.stderr
     brief = Path(result.stdout.splitlines()[1]).read_text()
     assert brief.startswith("# Your character")
-    assert brief.startswith("# Your character")
     assert "Test Persona" in brief
     assert "**c**: a little" in brief
     assert "- Renode" in brief
     assert "600000 ms timeout" in brief and "`run-twin --last`" in brief
-    assert "over 15 lines" in brief
+    assert "about 10 changed code lines per 20-minute block" in brief
+    assert "change 20 lines costs 40 minutes" in brief
+    assert "there is no `./run-twin` file" in brief
     assert "End every block with `BLOCK DONE`" in brief
     assert "`I GIVE UP`" in brief
     assert "6 runs of the twin in total" in brief
@@ -205,15 +212,17 @@ def test_session_out_of_time(agent, tmp_path: Path) -> None:
     assert len(summary["blocks"]) == 2
 
 
-def test_dropped_lines_note_only_after_truncation() -> None:
+def test_block_message_reports_the_clock_and_slow_typing() -> None:
     persona = {"name": "Test Persona", "pace": {"lines_per_block": 10}}
-    message = session.block_message(2, 5, 20, 100, 6, 3, persona, 99)
-    assert message.startswith("Block 2 of 5 starts (minute 20 of 100). Runs left 6, hints left 3.")
-    assert "Time ran out while you were typing last block: 99 changed lines" in message
-    assert "Time ran out" not in session.block_message(3, 5, 40, 100, 6, 3, persona, 0)
-    message = session.block_message(1, 5, 0, 100, 6, 3, persona, 0)
-    assert message.startswith("Block 1 of 5 starts (minute 0 of 100). Runs left 6, hints left 3.")
+    state = {"minutes_used": 0.0, "minutes_budget": 120, "runs_left": 6, "hints_left": 3, "block_minutes": 20}
+    message = session.block_message(1, state, persona, None)
+    assert message.startswith("Block 1 starts at minute 0 of 120. Runs left 6, hints left 3.")
     assert "You have just sat down; start the way Test Persona would." in message
+    state["minutes_used"] = 82.0
+    message = session.block_message(2, state, persona, {"lines_changed": 41, "minutes": 82.0})
+    assert message.startswith("Block 2 starts at minute 82 of 120.")
+    assert "Typing 41 changed lines took you 82 minutes last block." in message
+    assert "Typing" not in session.block_message(3, state, persona, {"lines_changed": 9, "minutes": 20.0})
 
 
 def test_feedback_text_mentions_every_sus_statement() -> None:
@@ -231,30 +240,49 @@ def test_launcher_gets_env_config_resume_and_block_minutes(agent, tmp_path: Path
     assert "--session" not in first
     assert second[-2:] == ["--session", "ses_test"]
     assert (events / f"{name}-b01.apikey").read_text() == "{env:FEP_OWNER_TOKEN}"
-    assert (events / f"{name}-b02.message").read_text().startswith("Block 2 of 6 starts (minute 20 of 120).")
+    assert (events / f"{name}-b02.message").read_text().startswith("Block 2 starts at minute 20 of 120.")
     summary = json.loads((tmp_path / "sessions" / name / "private" / "summary.json").read_text())
     assert [run["n"] for run in summary["runs"]] == [1, 2]
     assert summary["blocks"][0]["runs"] == 1 and summary["blocks"][2]["runs"] == 0
     assert summary["end_reason"] == "gave_up"
 
 
-def test_block_end_truncates_code_beyond_the_typing_cap(agent, tmp_path: Path) -> None:
+def test_typing_over_the_pace_costs_minutes_and_keeps_the_code(agent, tmp_path: Path) -> None:
     result = agent([{"edit": 40}, {"journal": "I GIVE UP"}, {}])
 
     assert result.returncode == 0, result.stderr
     out = next((tmp_path / "sessions").iterdir())
     summary = json.loads((out / "private" / "summary.json").read_text())
     first = summary["blocks"][0]
-    assert first["lines_changed"] == 41 and first["lines_dropped"] == 26 and first["pace_overrun"] is True
+    assert first["lines_changed"] == 41 and first["minutes"] == 82.0  # 41 lines at 10 per 20 minutes
     main_c = (out / "workspace" / "firmware" / "main.c").read_text().splitlines()
-    assert main_c.count("/* changed */") == 14
-    assert (tmp_path / "events" / f"{out.name}-b02.message").read_text().count("26 changed lines") == 1
+    assert main_c.count("/* changed */") == 40
+    message = (tmp_path / "events" / f"{out.name}-b02.message").read_text()
+    assert message.startswith("Block 2 starts at minute 82 of 120.")
+    assert "Typing 41 changed lines took you 82 minutes last block." in message
 
 
-def test_run_twin_refused_over_the_cap(agent, tmp_path: Path) -> None:
+def test_session_runs_out_of_time_from_typing(agent, tmp_path: Path) -> None:
+    result = agent([{"edit": 40}, {"edit": 80}, {}])  # 82 + 80 minutes > 120
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "out_of_time" and len(summary["blocks"]) == 2
+
+
+def test_run_twin_allowed_while_the_typing_fits_the_session(agent, tmp_path: Path) -> None:
     result = agent([{"edit": 40, "twin": True}, {"journal": "I GIVE UP"}, {}])
+
+    assert result.returncode == 0, result.stderr
+    state = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "state.json").read_text())
+    assert len(state["runs"]) == 1 and state["time_refusals"] == 0
+
+
+def test_run_twin_refused_when_the_typing_used_up_the_session(agent, tmp_path: Path) -> None:
+    result = agent([{"edit": 70, "twin": True}, {"journal": "I GIVE UP"}, {}])
 
     assert result.returncode == 0, result.stderr
     out = next((tmp_path / "sessions").iterdir())
     state = json.loads((out / "private" / "state.json").read_text())
-    assert state["runs"] == [] and state["pace_refusals"] == 1
+    assert state["runs"] == [] and state["time_refusals"] == 1
+    assert (out / "workspace" / "firmware" / "main.c").read_text().count("/* changed */") == 70
