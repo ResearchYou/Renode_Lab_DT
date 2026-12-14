@@ -93,3 +93,22 @@ def test_cancel_only_signals_a_lab_remote_process() -> None:
     # the test runner is python running pytest, not lab-remote: never a cancel target
     assert module.is_lab_remote(os.getpid()) is False
     assert module.is_lab_remote(2**22 + 12345) is False
+
+
+def test_gc_leaves_young_jobs_and_configmaps_of_live_runs_alone() -> None:
+    from datetime import datetime, timezone
+    module = load()
+    now = datetime(2026, 12, 14, 5, 0, 0, tzinfo=timezone.utc).timestamp()
+    jobs = [
+        {"metadata": {"name": "lab-run-old"}, "status": {"succeeded": 1, "completionTime": "2026-12-14T04:30:00Z"}},
+        {"metadata": {"name": "lab-run-just-done"}, "status": {"succeeded": 1, "completionTime": "2026-12-14T04:59:00Z"}},
+        {"metadata": {"name": "lab-run-running"}, "status": {"active": 1}},
+    ]
+    cms = [
+        {"metadata": {"name": "lab-run-running", "creationTimestamp": "2026-12-14T04:00:00Z"}},
+        {"metadata": {"name": "lab-run-orphan", "creationTimestamp": "2026-12-14T04:10:00Z"}},
+        {"metadata": {"name": "lab-run-starting", "creationTimestamp": "2026-12-14T04:59:50Z"}},
+    ]
+    old_jobs, old_cms = module.gc_targets(jobs, cms, now)
+    assert old_jobs == ["lab-run-old"]
+    assert old_cms == ["lab-run-orphan"]
