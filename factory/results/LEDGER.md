@@ -129,8 +129,9 @@ round 6), 1 by design, 6 false. Fixes: gt-09, ea693ef, b53f581; round 6 on `r5fi
 GhostTag round 6 (480-minute sessions on `r5fix3`): Mihai (run 5) and Radu (run 10) passed;
 both had failed round 5. Ioana (147/150, 13 runs on one rollover check), Alex (143/150, SUS
 30) and Elena (sample 79/79, out of time by typing pace) did not. The gt-09 fixes worked
-(SipHash found in 25 minutes, nobody stuck on the erase rule). 16 claims checked: 7 real
+(SipHash found in 25 minutes, nobody stuck on the erase rule). 16 claims checked: 8 real
 (compound journal checks without expected/got, the fatal check ignores `tag-sample.log`, the
 sample's missing areas unnamed, the worked record not a check, "write #N" base, boot labels,
-last-slot prose), 1 platform (eviction, fixed 8fdb073), 2 harness limits, 3 by design, 3 false.
+last-slot prose, a fixed hint ladder), 1 platform (eviction, fixed 8fdb073), 2 harness
+limits, 3 by design, 2 false.
 Fixes: gt-10; round 7 with 20 checks per block.
