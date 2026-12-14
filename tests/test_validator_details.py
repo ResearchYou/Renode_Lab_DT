@@ -208,7 +208,7 @@ def test_compiled_suite_that_failed_is_not_called_a_compile_failure(tmp_path: Pa
 def test_failing_suite_detail_lists_only_failing_areas(run_dir: Path) -> None:
     (run_dir / "protocol-tests.status").write_text("1\n", encoding="utf-8")
     (run_dir / "protocol-tests.log").write_text(
-        "[FAIL] torn journal body aborts reservation\n"
+        "[FAIL] boot during the cut: torn journal body aborts reservation\n"
         "Suite summary by area:\n"
         "  SipHash and wire contract          75/75\n"
         "  normal recovery and write budget    3/8\n"
@@ -237,6 +237,28 @@ def test_twin_without_energy_line_says_not_run(run_dir: Path) -> None:
     assert result.returncode != 0
     assert energy["passed"] is False
     assert energy["detail"] == "not run: no energy line in tag-sample.log"
+
+
+def test_fatal_boot_of_the_tag_fails_the_fatal_and_recovery_checks(run_dir: Path) -> None:
+    (run_dir / "tag-sample.log").write_text(
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
+        "GHOST_ROTATE epoch=0\n"
+        + energy_line(0, 1, 2, 0, 17)
+        + "\n"
+        "GHOST_FATAL state_boot\n",
+        encoding="utf-8",
+    )
+
+    result, validation = run_validator(run_dir)
+
+    fatal = check_for(validation, "no firmware fatal errors")
+    assert result.returncode != 0
+    assert fatal["passed"] is False
+    assert "tag-sample: GHOST_FATAL state_boot" in fatal["detail"]
+    assert (
+        check_for(validation, "power-cut recovery never reuses a ratchet epoch")["detail"]
+        .startswith("the tag stopped after the power cut: ")
+    )
 
 
 def test_report_says_not_measured_when_the_twin_never_ran(tmp_path: Path) -> None:

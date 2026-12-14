@@ -96,7 +96,7 @@ struct fake_flash {
 #define DUMP_TAIL_SLOTS 5u
 
 static char g_trace[320];   /* first fixture error in the current test */
-static char g_note[200];    /* injected power cut, if any */
+static char g_note[400];    /* injected power cut, if any */
 static bool g_trace_shown;
 static const struct fake_flash *g_flash; /* set by fake_flash_init */
 static uint32_t g_payload_calls;
@@ -359,6 +359,35 @@ static void check_u32_ok(int status, uint32_t expected, uint32_t actual,
     }
 }
 
+/* One check line; on failure, one detail line naming the first condition that failed. */
+static void check_reboot(const char *label, int status, bool need_recovered,
+                         bool recovered, uint32_t epoch, uint32_t min_epoch,
+                         uint32_t after_epoch /* UINT32_MAX: no "greater than" bound */)
+{
+    const bool ok = status == 0 && (!need_recovered || recovered) &&
+                    epoch != UINT32_MAX && epoch >= min_epoch &&
+                    (after_epoch == UINT32_MAX || epoch > after_epoch);
+    record(ok, label);
+    if (ok) {
+        return;
+    }
+    if (status != 0) {
+        printf("       the reboot returned %d (%s), expected 0\n", status,
+               ghost_status_name(status));
+    } else if (need_recovered && !recovered) {
+        printf("       recovered=0, expected 1: the reboot found no committed record\n");
+    } else if (epoch == UINT32_MAX) {
+        printf("       ghost_state_next_payload failed after the reboot (see the trace above)\n");
+    } else if (epoch < min_epoch) {
+        printf("       next emitted epoch %" PRIu32 ", expected >= %" PRIu32 "\n",
+               epoch, min_epoch);
+    } else if (after_epoch != UINT32_MAX && epoch <= after_epoch) {
+        printf("       next emitted epoch %" PRIu32 ", expected > %" PRIu32
+               " (the epoch emitted before the cut)\n", epoch, after_epoch);
+    }
+    print_fixture_details();
+}
+
 /* A payload that should verify gets its header fields printed when it does
  * not, so a wrong company ID, version, epoch or sector is visible. */
 static void check_verified(const uint8_t payload[GHOST_PAYLOAD_SIZE],
@@ -493,9 +522,11 @@ static int fake_write(void *context, uint32_t offset, const void *data,
     size_t written = length;
     if (flash->fail_write == flash->writes) {
         written = length / 2u;
-        note_set("power cut injected by the fixture during write #%" PRIu32
-                 " (offset=%" PRIu32 ", length=%zu): %zu of %zu bytes written, "
-                 "the call returned -1",
+        note_set("this test cut power on purpose at its write #%" PRIu32
+                 " (each test counts its storage.write calls from 1 on a fresh "
+                 "flash; offset=%" PRIu32 ", length=%zu): %zu of %zu bytes "
+                 "written, the call returned -1; the checks below are about the "
+                 "cut boot and its reboot",
                  flash->writes, offset, length, written, length);
     }
     for (size_t index = 0; index < written; ++index) {
@@ -580,10 +611,10 @@ static int boot_during_cut(struct ghost_state *state, uint64_t seed,
     const uint32_t writes_before = flash->writes;
     const int rc = ghost_state_boot(state, seed, 7u, storage);
     if (flash->writes < armed) {
-        note_set("the fixture armed a power cut at write #%" PRIu32 " (the %s write of this "
-                 "boot), but the boot made only %" PRIu32 " writes, so the cut never happened",
-                 armed, armed - writes_before == 1u ? "first" : "second",
-                 flash->writes - writes_before);
+        note_set("this test armed a power cut at its write #%" PRIu32 " (counted "
+                 "from 1 on a fresh flash; write %" PRIu32 " of the boot), but the "
+                 "boot made only %" PRIu32 " writes, so the cut never happened",
+                 armed, armed - writes_before, flash->writes - writes_before);
     }
     return rc;
 }
@@ -739,10 +770,10 @@ static void test_normal_recovery_and_budget(void)
     status = boot(&recovered, seed, 7u, &storage, "reboot of a clean journal");
     check(status == 0 && recovered.recovered,
           "reboot recovers the newest committed record");
-    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check(status == 0 && after_cut != UINT32_MAX &&
-              after_cut >= GHOST_RATCHET_LEASE_EPOCHS,
-          "power cut skips every possibly emitted epoch");
+    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : UINT32_MAX;
+    check_reboot("power cut skips every possibly emitted epoch", status, true,
+                 recovered.recovered, after_cut, GHOST_RATCHET_LEASE_EPOCHS,
+                 UINT32_MAX);
     check(after_cut > before_cut, "reboot never reuses an emitted epoch");
     check(status == 0 &&
               ghost_state_energy_units(&recovered, 8u) <=
@@ -772,9 +803,8 @@ static void test_torn_write_recovery(uint32_t failing_write_delta,
     struct ghost_state recovered;
     status = boot(&recovered, seed, 7u, &storage, "reboot after the cut");
     const uint32_t epoch = status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check(status == 0 && recovered.recovered && epoch != UINT32_MAX &&
-              epoch >= 48u,
-          recovery_label);
+    check_reboot(recovery_label, status, true, recovered.recovered, epoch, 48u,
+                 UINT32_MAX);
     check(status == 0 && epoch > emitted,
           "torn journal record cannot cause epoch reuse");
 }
@@ -802,9 +832,8 @@ static void test_corrupt_committed_record(void)
     struct ghost_state recovered;
     status = boot(&recovered, seed, 7u, &storage, "reboot after a corrupted record");
     const uint32_t epoch = status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check(status == 0 && recovered.recovered && epoch != UINT32_MAX &&
-              epoch >= 48u,
-          "CRC corruption falls back and conservatively skips two leases");
+    check_reboot("CRC corruption falls back and conservatively skips two leases",
+                 status, true, recovered.recovered, epoch, 48u, UINT32_MAX);
     check(status == 0 && epoch > emitted,
           "corrupted newest record cannot cause epoch reuse");
 }
@@ -835,14 +864,15 @@ static void test_rollover_failure_recovery(void)
     torn.fail_write = torn.writes + 1u;
     struct ghost_state interrupted;
     status = boot_during_cut(&interrupted, seed, &storage, &torn);
-    check(status != 0, "torn body at page rollover aborts reservation");
+    check(status != 0,
+          "boot during the cut: torn body at page rollover aborts reservation");
     torn.fail_write = 0u;
 
     struct ghost_state recovered;
     status = boot(&recovered, seed, 7u, &storage, "reboot after the cut at page rollover");
     const uint32_t epoch = status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check(status == 0 && epoch != UINT32_MAX && epoch >= 1664u,
-          "torn first record on the other page cannot reuse a lease");
+    check_reboot("torn first record on the other page cannot reuse a lease", status,
+                 false, recovered.recovered, epoch, 1664u, UINT32_MAX);
 
     struct fake_flash corrupt;
     fake_flash_init(&corrupt);
@@ -862,9 +892,8 @@ static void test_rollover_failure_recovery(void)
     status = boot(&recovered, seed, 7u, &storage, "reboot after a corrupted record");
     const uint32_t after_corruption =
         status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check(status == 0 && after_corruption != UINT32_MAX &&
-              after_corruption >= 1664u && after_corruption > emitted,
-          "corrupted rollover record falls back without epoch reuse");
+    check_reboot("corrupted rollover record falls back without epoch reuse", status,
+                 true, recovered.recovered, after_corruption, 1664u, emitted);
 }
 
 static void test_endurance(void)
@@ -909,10 +938,12 @@ int main(void)
     }
 
     begin_area("torn writes");
-    test_torn_write_recovery(1u, "torn journal body aborts reservation",
-                             "torn body is ignored with conservative recovery");
-    test_torn_write_recovery(2u, "torn commit aborts reservation",
-                             "missing commit is ignored with conservative recovery");
+    test_torn_write_recovery(
+        1u, "boot during the cut: torn journal body aborts reservation",
+        "reboot after the cut: torn body is ignored with conservative recovery");
+    test_torn_write_recovery(
+        2u, "boot during the cut: torn commit aborts reservation",
+        "reboot after the cut: missing commit is ignored with conservative recovery");
 
     begin_area("corrupted record");
     test_corrupt_committed_record();

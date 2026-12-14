@@ -130,7 +130,9 @@ Append after the newest record. When its page is full, erase the other page and
 continue at its first slot. Never erase the page containing the newest valid
 record before its successor is durable. A torn or invalid slot is never written
 again (flash cannot turn its 0 bits back into 1): the next record goes into the
-first erased slot after it.
+first erased slot after it. Every slot including the last one of a page can hold
+a record; when no erased slot follows on that page, the next record goes to slot 0
+of the other page after that page is erased, as the pseudocode says.
 
 Two epochs appear below and are easy to mix up. The *resume epoch* is the field
 stored in a record: the first epoch a later boot may use. The *RAM epoch* is the
@@ -240,17 +242,20 @@ compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
 may change. A changed contract file stops the run before anything is built and
 prints the diff.
 
-`firmware/tests/test_protocol.c` is a small sample with 79 checks; the graded
+`firmware/tests/test_protocol.c` is a small sample with 80 checks; the graded
 native suite runs 139 checks and prints every name. Its SipHash, ratchet and
 endurance checks are the graded ones, and a failing one prints the expected and
-the got value.
+the got value. The sample has no torn-write, corrupted-record or page-rollover
+tests: those three graded areas run only in the graded suite, and each of their
+checks prints what it expected.
 
 `crc32()` is already in the starter and is not graded by a check. A failing
 journal check prints the first fixture error of that test and dumps the fake
 flash: every used slot decoded as magic, generation, resume epoch, erase count,
 CRC and commit word, so a missing commit, a bad CRC or a 0-to-1 bit change is
-visible at once. Each area prints a banner when it starts and the suite ends with
-a per-area pass/fail summary.
+visible at once. Each test counts its own `storage.write` calls from 1 on a fresh
+flash: write #3 is the third write of that test. Each area prints a banner when
+it starts and the suite ends with a per-area pass/fail summary.
 
 The twin still runs after a failing suite so rotation and replay can be studied,
 but the run itself still fails.
