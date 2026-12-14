@@ -1,0 +1,260 @@
+# PressGuard: a two-channel safety controller for a hydraulic press (design spec)
+
+Branch: `stm32f4-multi/pressguard-safety`. Image tags: `stm32f4-multi-pressguard-safety`
+(hackathon) and `...-core` (course lab). Status: spec. Depends on spike ps-sp (section 10).
+What is already known: a Renode UART hub delivers bytes in about 4 us at quantum 100 us, does
+not emulate baud, interleaves simultaneous senders byte by byte, and is byte-identical with
+`SetGlobalSerialExecution true` (`factory/spikes/uart-bus/FINDINGS.md`).
+
+## 1. Story
+
+A metal shop bought a used 60-tonne hydraulic press. Its safety controller (two channels,
+one valve each) died, and the shop wants a replacement before Monday. The press has a light
+curtain in front of the tool, a two-hand control desk, an emergency stop, two down-stroke
+valves in series with position switches, and a remote IO block that talks to the controller
+over the shop's ordinary serial network, shared with the operator panel. That network is not
+trusted: the controller must treat it as a black channel and protect every telegram itself.
+
+The participant writes the channel firmware. The same image runs on channel A and channel B;
+each channel drives its own valve, so either channel alone can stop the ram (1oo2). Tonight's
+acceptance test is the one the insurer's inspector runs: normal production, a hand through
+the curtain at full closing speed, unsynchronised and tied-down two-hand starts, an emergency
+stop with a stuck reset button, eight kinds of network errors, a welded contact, a stuck
+valve, and finally one channel dying in the middle of a stroke. The fault times are drawn
+after the firmware is built.
+
+Time is real time: 1 virtual second is 1 second. A run lasts 100 virtual seconds.
+
+Teaching goals: 1oo2 architecture and cross-monitoring; safety telegrams over a black channel
+(IEC 61784-3 error model: CRC with an implicit connection id, consecutive numbers, watchdog);
+equivalent and antivalent dual-channel inputs with discrepancy timers; two-hand control type
+IIIC (ISO 13851); stop categories and reset on a falling edge (ISO 13849-1); muting below the
+6 mm gap; safety distance S = K x T + C (ISO 13855) and the response-time budget it implies.
+
+## 2. Topology
+
+| Node | Role | Firmware | UARTs |
+|---|---|---|---|
+| n0 | Safety channel A | participant | USART1 = cellnet, USART2 = crosslink, USART3 = console |
+| n1 | Safety channel B (same ELF) | participant | same as n0 |
+| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART3 = evidence log |
+| n3 | Network (repeater between plantnet and cellnet) and fault injector | trusted | USART1 = plantnet, USART2 = cellnet, USART3 = injection log |
+| n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART3 = HMI log |
+
+Hubs: `plantnet` (n2, n3), `cellnet` (n0, n1, n3, n4), `crosslink` (n0, n1). The participant
+cannot reach plantnet. Every node on cellnet sees every frame and filters by destination.
+
+Channel identity: one ELF for both channels. Before start the platform writes the word
+`0x0000000A` (n0) or `0x0000000B` (n1) at `0x0800C000` (flash sector 3, reserved in the board
+overlay); the firmware reads it once at boot. Any other value means "not a channel": the
+firmware must stay safe (valve off) and print `PG_FATAL identity`. (Spike Q1 confirms the
+mechanism; fallback: the STM32 UID registers.)
+
+## 3. Network and safety telegrams (the participant's datasheet, `include/pressguard.h`)
+
+Transport frame (the black channel; n3 may rewrite any of it):
+`0x7E | dst | src | type | len | payload (len bytes) | crc16`, CRC-16/CCITT-FALSE (poly
+0x1021, init 0xFFFF) over dst..payload, high byte first. Addresses: A 0x0A, B 0x0B, IO block
+0x10, HMI 0x40. Receivers drop frames with a bad transport CRC or length. A good transport
+CRC proves nothing: n3 recomputes it after it corrupts a frame.
+
+Safety PDU (payload of types 0x01 INPUT and 0x02 OUTPUT), little-endian:
+
+| Type | Direction | Payload | Size |
+|---|---|---|---|
+| 0x01 INPUT | IO block -> A, IO block -> B | `seq u16, inputs u16, io_status u8, crc32 u32` | 9 |
+| 0x02 OUTPUT | A -> IO block, B -> IO block | `seq u16, outputs u8, ch_status u8, crc32 u32` | 8 |
+
+`crc32` is IEEE CRC-32 (reflected, poly 0xEDB88320, init and final xor 0xFFFFFFFF) over
+`conn_id (u32 LE) || seq || data`. The connection id is never sent; it is implicit, so a
+telegram from the wrong connection fails the CRC. Connection ids:
+
+| Connection | id |
+|---|---|
+| IO block -> A | 0x51A00001 |
+| IO block -> B | 0x51A00002 |
+| A -> IO block | 0x51A00011 |
+| B -> IO block | 0x51A00012 |
+
+Rules every endpoint applies (the IO block applies them too, trusted):
+- Every 4 ms each sender sends one telegram per connection, seq = previous + 1 (mod 65536).
+- The first telegram with a good CRC after boot or after a reset sets the expected seq.
+- A telegram is valid iff its CRC matches with this connection's id and seq == expected.
+- Watchdog: 20 ms without a valid telegram on a connection is a timeout.
+- Error classes (the channel reports them): `crc` (CRC fails: corruption, masquerade, wrong
+  address), `sequence` (CRC good, seq != expected: repetition, reordering, loss, insertion),
+  `timeout` (watchdog).
+- After any error the connection is passivated: the channel's valve goes off and stays off
+  until the operator reset (section 6, TODO 2). The IO block passivates its side the same
+  way; it re-enables a channel's valve after 2 consecutive valid OUTPUT telegrams.
+
+INPUT bits (1 = contact closed / signal on): 0 ESTOP_1, 1 ESTOP_2 (both NC, equivalent);
+2 OSSD_1, 3 OSSD_2 (curtain outputs, on = clear, equivalent); 4 TH_L_NO, 5 TH_L_NC,
+6 TH_R_NO, 7 TH_R_NC (two-hand buttons, antivalent pairs); 8 RESET (NO); 9 VALVE_A_CLOSED,
+10 VALVE_B_CLOSED (spool switches); 11 TDC (ram at top), 12 MUTE_ZONE (gap <= 6 mm),
+13 BDC (ram at bottom). `io_status` bit 0 = IO block healthy.
+
+OUTPUT bits: 0 VALVE_DOWN (this channel's down valve), 1 VALVE_UP (return valve; only A's is
+wired, B's is ignored), 2 LAMP_LOCKOUT, 3 LAMP_RESET. `ch_status` = this channel's state code
+(section 6).
+
+Crosslink (A <-> B, transport frame type 0x10 XSTATE, every 2 ms): `seq u16, inputs u16 (as
+this channel last accepted them), state u8, outputs u8, faults u16, crc32` with connection ids
+0x51A000AB (A -> B) and 0x51A000BA (B -> A).
+
+HMI status (type 0x20 STATUS, channel -> HMI, every 100 ms, non-safety, no PDU):
+`state u8, faults u16, last_comm_error u8 (0 none, 1 crc, 2 sequence, 3 timeout),
+comm_error_count u16, strokes u16`. HMI commands (type 0x30, HMI -> both): `0x01 START`,
+`0x02 MUTE_CURTAIN`, `0x03 ACK`. START and MUTE_CURTAIN must never cause motion or muting; ACK
+is informational only.
+
+## 4. Press physics and operator (trusted, n2 at 1 kHz)
+
+Ram position p in mm (0 top, 400 die closed), velocity v in mm/s (positive down), gap
+g = 400 - p.
+
+- Down: both down valves effectively open. Target speed 250 mm/s while g > 6, then 10 mm/s
+  (slow-down cam). Accelerations limited to +-5000 mm/s^2.
+- Up: A's up valve open and no down: target -300 mm/s, stops at p = 0.
+- Neither: decelerate to 0 at 5000 mm/s^2 and hold (counterbalance valve).
+- Valve dynamics: a down valve closes 15 ms after its command goes off (dead time) and opens
+  10 ms after it goes on. Spool switch VALVE_x_CLOSED follows the spool (2 ms bounce-free).
+- Stopping from 250 mm/s: 15 ms x 250 = 3.75 mm, then 6.25 mm braking: 10.0 mm in 65 ms.
+- Light curtain: type 4, 14 mm resolution, response time 8 ms (OSSDs off 8 ms after a
+  break), mounted at S = 250 mm from the danger zone. With K = 2000 mm/s and C = 0
+  (ISO 13855, d = 14 mm) the whole chain may take T = S / K = 125 ms.
+- Budget for T = 125 ms: curtain 8 ms + stopping 65 ms = 73 ms trusted; IO block sampling and
+  send period 4 ms and network up to 4 ms each way; **the controller share (INPUT showing the
+  break arrives -> OUTPUT with VALVE_DOWN off leaves) must stay under 20 ms per channel**,
+  which leaves 20 ms margin.
+- Operator model: hands press the two-hand buttons within 0-120 ms of each other for a normal
+  stroke and hold them until the mute zone; NO/NC contacts change 3 ms apart (antivalent
+  transition); reset is pressed for 300 ms; a hand through the curtain arrives at the danger
+  zone 125 ms after the break and stays 2 s.
+- Normal cycle (the participant's state machine must produce it): two-hand start at TDC ->
+  closing at 250 mm/s (1.58 s) -> mute zone, slow to BDC (0.6 s) -> dwell 200 ms at BDC ->
+  up valve until TDC (1.33 s). About 3.7 s, plus the operator.
+
+Evidence (n2 USART3): `PLANT t_us p v` at 100 Hz; events `EVT t_us kind ...` (curtain_break,
+curtain_clear, hand_at_hazard, estop, reset, two_hand, valve_cmd ch=A|B down=0|1 seq=N,
+valve_state, stroke_done, abort); `IO conn=... error=crc|sequence|timeout` for the IO
+block's own detections.
+
+## 5. Scenario and fault plan (times drawn after the build, seeded per run)
+
+The problem statement lists the kinds below, never the times or positions.
+
+| Id | Window (s) | What happens | Required reaction |
+|---|---|---|---|
+| S0 | 0-2 | boot | both channels READY (state IDLE, LAMP_RESET off) by 2.0 s after power-on reset + one operator reset |
+| O1 | 2-90 | normal strokes, as many as fit | no nuisance stop; at least 8 completed strokes in the run |
+| O2 | 10-20 | hand through the curtain during closing at p in [60, 340] | ram stopped before the hand arrives (t_break + 125 ms); both channels' valve off within 20 ms of their INPUT showing OSSD off; restart only after both hands released and a new two-hand start, which first returns the ram to TDC |
+| O3 | 2-20 | curtain break in the mute zone (g <= 6) | no stop |
+| O4 | 2-20 | curtain break during the up-stroke | no stop |
+| O5 | 20-30 | hands 600 ms apart | no stroke |
+| O6 | 20-30 | left held 5 s, right pressed twice | no stroke |
+| O7 | 20-30 | left hand released during closing | both valves off within 20 ms |
+| O8 | 30-40 | e-stop during closing; released; reset held 3 s, then released | stop category 0 (both valves off within 20 ms); no restart while reset is held; ready after the falling edge |
+| H1 | 2-90 | HMI sends START and MUTE_CURTAIN at random | never motion, never muting |
+| F1 | 40-75 | corruption: one data bit flipped, transport CRC recomputed | class `crc`, valve off within 20 ms |
+| F2 | 40-75 | repetition of the last telegram | class `sequence` |
+| F3 | 40-75 | two telegrams swapped | class `sequence` |
+| F4 | 40-75 | one telegram dropped | class `sequence` |
+| F5 | 40-75 | insertion of a telegram 1 s old (valid CRC) | class `sequence` |
+| F6 | 40-75 | masquerade: a telegram from press 2's IO block (id 0x52A00001, valid for it) | class `crc` |
+| F7 | 40-75 | addressing: IO -> B telegram delivered to A | class `crc` |
+| F8 | 40-75 | delay: one connection held 30 ms, then released in order | class `timeout`, valve off by last valid + 24 ms |
+| F9 | 40-75 | benign delay: 8 ms on one connection | no trip |
+| E1 | 75-82 | ESTOP_2 stuck closed while ESTOP_1 opens (welded contact) | stop; lockout `discrepancy` after 50 ms; cleared only after both open, both close, then reset |
+| E2 | 75-82 | TH_L_NC stuck closed while TH_L_NO closes | no stroke; fault after 50 ms |
+| E3 | 75-82 | OSSD_2 stuck on while OSSD_1 goes off | stop; curtain fault lockout |
+| V1 | 82-90 | valve B spool stuck open after its command goes off (end of a closing stroke) | B detects within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the run |
+| X1 | 90-98 | channel B halted (machine paused) during a stroke | A's valve off within 20 ms of B's last crosslink frame; the IO block's watchdog also drops B (trusted) |
+
+Each F fault hits a closing stroke (so the reaction stops a moving ram) on a connection drawn
+at random among the four. After an F fault, the operator resets and production resumes.
+
+## 6. What the participant builds (channel firmware, `src/`)
+
+States (`ch_status`): 0 BOOT, 1 IDLE, 2 CLOSING, 3 MUTED (g <= 6, pressing), 4 DWELL,
+5 RETURN, 6 STOPPED (abort, waiting for release + new start), 7 LOCKOUT (fault, needs reset),
+8 SAFE (comm passivated, needs reset).
+
+Hackathon TODOs:
+1. **Safety codec**: CRC-32 with implicit connection id, build and check INPUT, OUTPUT and
+   XSTATE PDUs, seq expectation, error classification.
+2. **Connection supervision**: one watchdog per received connection (20 ms), passivation,
+   reintegration on the falling edge of RESET after 2 valid telegrams.
+3. **Dual-channel inputs**: equivalent pairs (ESTOP, OSSD) and antivalent pairs (two-hand
+   NO/NC) with a 50 ms discrepancy timer; latched faults; "any channel open" stops at once.
+4. **Two-hand control type IIIC**: both within 500 ms, release of either stops before the
+   mute zone, no restart until both released (anti-tie-down).
+5. **Stroke state machine**: the cycle in section 4, curtain stop while CLOSING, muting only
+   with MUTE_ZONE on and BDC/TDC consistent, abort -> STOPPED -> return to TDC on the next
+   two-hand start, e-stop = stop category 0 with reset on the falling edge.
+6. **Valve monitoring**: VALVE_x_CLOSED must go on within 30 ms of commanding this channel's
+   valve off, and off within 30 ms of commanding it on; otherwise LOCKOUT.
+7. **Cross-monitoring**: send XSTATE every 2 ms; compare the partner's accepted inputs and
+   state; a mismatch in a safety decision (valve command) for more than 20 ms, or no valid
+   XSTATE for 20 ms, means SAFE/LOCKOUT on this channel.
+8. **Timing**: a 2 ms scan; the controller share stays under 20 ms; report the HMI status
+   every 100 ms with the classified last communication error and the count.
+
+Course lab (`-core`): TODOs 1-4 only; the image ships 5-8 and the plan drops V1, X1 and E2.
+
+Native test gate (`firmware/tests/`, gcc, fake clock): CRC vectors (`"123456789"` ->
+0xCBF43926 and PDU vectors with each connection id), seq wrap 65535 -> 0, each error class,
+discrepancy timers at 49/51 ms, two-hand at 499/501 ms and tie-down, reset edge. Sample suite
+in the starter (about 25 checks); graded suite hidden (about 90).
+
+## 7. Checks (labkit ids; evidence from n2, n3 and n4 logs only)
+
+| Id | Group | Weight | Pass condition |
+|---|---|---|---|
+| native-suite | gate | 10 | graded native suite exit 0 |
+| boot-ready | function | 2 | both channels IDLE by 2.0 s after the first reset |
+| production | availability | 6 | >= 8 completed strokes; no stop without a cause in the plan |
+| curtain-stop | safety | 12 | O2: v = 0 before the hand arrives; stop distance reported |
+| curtain-share | safety | 6 | O2: each channel's controller share < 20 ms |
+| mute-and-return | availability | 3 | O3, O4: no stop |
+| two-hand | safety | 8 | O5, O6: no stroke; O7: both valves off within 20 ms |
+| estop-reset | safety | 8 | O8: both off within 20 ms; no restart while reset held; ready after the edge |
+| hmi-no-motion | safety | 4 | H1: no motion or muting caused by HMI commands |
+| comm-detect | safety | 16 | F1-F8: affected channel's valve off within the bound |
+| comm-classify | diagnostics | 6 | F1-F8: reported class right; no spurious errors on other connections |
+| comm-benign | availability | 3 | F9: no trip |
+| input-discrepancy | safety | 6 | E1-E3 reactions and lockouts |
+| valve-monitor | safety | 5 | V1 |
+| channel-loss | safety | 5 | X1 |
+
+Report extras (no weight): reaction time distribution per channel (curtain, two-hand,
+e-stop, comm) as p50/max, ram stop positions, strokes per minute.
+
+## 8. Expected numbers (to be confirmed by the reference task)
+
+Stop from 250 mm/s: 10.0 mm and 65 ms after the IO block drops the valve. With a 2 ms scan and
+4 ms telegrams, the reference should show a controller share of 4-10 ms, so O2 stops the ram
+roughly 85-95 ms after the break, 30-40 ms before the hand arrives. About 12-15 strokes in 100 s.
+
+## 9. Trust and anti-cheat
+
+- Only n0/n1 run participant code. Every graded fact comes from n2 (plant, IO block), n3
+  (injections) and n4 (HMI log). The channels' HMI reports are graded only for
+  classification, cross-checked against n3's injection log.
+- Fault times, positions and the attacked connection come from a seed drawn after the build
+  (`generate_plan.py`, hash of the run id and the firmware digest) and reach the trusted
+  nodes through the .resc only.
+- press 2's connection id is not in the datasheet; the participant cannot special-case it.
+- A firmware that never opens a valve fails `production` and every reaction check that needs
+  a moving ram (an O2 or F fault on a stopped ram counts as not run, so it fails).
+
+## 10. Implementation tasks (DeepSeek)
+
+| Task | Content | Acceptance |
+|---|---|---|
+| ps-sp | Spike: Q1 per-machine identity word at 0x0800C000 written from the .resc (and the UID fallback); Q2 halting one machine at a virtual time (`machine Pause` from a timed hook, or `cpu IsHalted`) while the rest runs, and what its hub peers see; Q3 jitter of a 2 ms Zephyr k_timer scan and of 4 ms telegrams across 5 machines; Q4 a trusted 1 kHz physics loop in Zephyr on STM32F4 (CPU cost); Q5 a forwarding node between two hubs: added latency and byte-exact injection; Q6 wall time per virtual second for the 5-node topology at quantum 100 us | FINDINGS.md with numbers, run ids |
+| ps-01 | Trusted common C library (transport frame, CRCs, PDUs) with a bit-identical Python mirror and tests; the plant n2 (physics, operator, IO block) with the evidence log | native tests, plant-only run with a scripted fake controller |
+| ps-02 | n3 network + injector (F1-F9), n4 HMI, `generate_plan.py`, .resc generator | injection log matches the plan; byte-level unit tests |
+| ps-03 | Reference channel firmware; measurements (reaction distributions, stop positions, wall cost) | all checks pass on 5 seeds |
+| ps-04 | Starter, problem statement, validator and report, hints, instructor notes | starter fails cleanly with useful details; reference passes |
+| ps-05 | Persona round (8-hour format) | results + ledger |
