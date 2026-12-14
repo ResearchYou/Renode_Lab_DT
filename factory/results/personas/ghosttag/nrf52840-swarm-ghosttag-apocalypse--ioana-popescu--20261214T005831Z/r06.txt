@@ -1,0 +1,151 @@
+DEBUG siphash entered len=36
+[FAIL] SipHash-2-4 vector length=36
+DEBUG siphash entered len=37
+[FAIL] SipHash-2-4 vector length=37
+DEBUG siphash entered len=38
+[FAIL] SipHash-2-4 vector length=38
+DEBUG siphash entered len=39
+[FAIL] SipHash-2-4 vector length=39
+DEBUG siphash entered len=40
+[FAIL] SipHash-2-4 vector length=40
+DEBUG siphash entered len=41
+[FAIL] SipHash-2-4 vector length=41
+DEBUG siphash entered len=42
+[FAIL] SipHash-2-4 vector length=42
+DEBUG siphash entered len=43
+[FAIL] SipHash-2-4 vector length=43
+DEBUG siphash entered len=44
+[FAIL] SipHash-2-4 vector length=44
+DEBUG siphash entered len=45
+[FAIL] SipHash-2-4 vector length=45
+DEBUG siphash entered len=46
+[FAIL] SipHash-2-4 vector length=46
+DEBUG siphash entered len=47
+[FAIL] SipHash-2-4 vector length=47
+DEBUG siphash entered len=48
+[FAIL] SipHash-2-4 vector length=48
+DEBUG siphash entered len=49
+[FAIL] SipHash-2-4 vector length=49
+DEBUG siphash entered len=50
+[FAIL] SipHash-2-4 vector length=50
+DEBUG siphash entered len=51
+[FAIL] SipHash-2-4 vector length=51
+DEBUG siphash entered len=52
+[FAIL] SipHash-2-4 vector length=52
+DEBUG siphash entered len=53
+[FAIL] SipHash-2-4 vector length=53
+DEBUG siphash entered len=54
+[FAIL] SipHash-2-4 vector length=54
+DEBUG siphash entered len=55
+[FAIL] SipHash-2-4 vector length=55
+DEBUG siphash entered len=56
+[FAIL] SipHash-2-4 vector length=56
+DEBUG siphash entered len=57
+[FAIL] SipHash-2-4 vector length=57
+DEBUG siphash entered len=58
+[FAIL] SipHash-2-4 vector length=58
+DEBUG siphash entered len=59
+[FAIL] SipHash-2-4 vector length=59
+DEBUG siphash entered len=60
+[FAIL] SipHash-2-4 vector length=60
+DEBUG siphash entered len=61
+[FAIL] SipHash-2-4 vector length=61
+DEBUG siphash entered len=62
+[FAIL] SipHash-2-4 vector length=62
+DEBUG siphash entered len=63
+[FAIL] SipHash-2-4 vector length=63
+[FAIL] ratchet reaches the epoch-16 known answer
+[FAIL] ratchet changes the complete key schedule by epoch
+[FAIL] complete 28-byte v3 payload contract vector
+[PASS] payload generation is deterministic
+[PASS] company id is encoded little-endian
+[PASS] protocol version is encoded
+[PASS] flags are encoded
+[PASS] epoch is encoded little-endian
+[PASS] sector is encoded little-endian
+[FAIL] valid payload is accepted
+[FAIL] ephemeral id rotates with the ratcheted epoch
+[FAIL] ephemeral id is bound to sector
+[FAIL] ephemeral id is bound to device seed
+[PASS] wrong fleet seed is rejected
+[PASS] verification does not modify the packet
+[PASS] tamper at byte 0 is rejected
+[PASS] tamper at byte 1 is rejected
+[PASS] tamper at byte 2 is rejected
+[PASS] tamper at byte 3 is rejected
+[PASS] tamper at byte 4 is rejected
+[PASS] tamper at byte 5 is rejected
+[PASS] tamper at byte 6 is rejected
+[PASS] tamper at byte 7 is rejected
+[PASS] tamper at byte 8 is rejected
+[PASS] tamper at byte 9 is rejected
+[PASS] tamper at byte 10 is rejected
+[PASS] tamper at byte 11 is rejected
+[PASS] tamper at byte 12 is rejected
+[PASS] tamper at byte 13 is rejected
+[PASS] tamper at byte 14 is rejected
+[PASS] tamper at byte 15 is rejected
+[PASS] tamper at byte 16 is rejected
+[PASS] tamper at byte 17 is rejected
+[PASS] tamper at byte 18 is rejected
+[PASS] tamper at byte 19 is rejected
+[PASS] tamper at byte 20 is rejected
+[PASS] tamper at byte 21 is rejected
+[PASS] tamper at byte 22 is rejected
+[PASS] tamper at byte 23 is rejected
+[PASS] tamper at byte 24 is rejected
+[PASS] tamper at byte 25 is rejected
+[PASS] tamper at byte 26 is rejected
+[PASS] tamper at byte 27 is rejected
+DEBUG siphash entered len=20
+[PASS] re-signed wrong company id is rejected
+DEBUG siphash entered len=20
+[PASS] re-signed wrong protocol version is rejected
+DEBUG siphash entered len=20
+[PASS] re-signed wrong ephemeral id is rejected
+[PASS] unreasonable ratchet epoch is rejected before derivation
+[PASS] stable seed is absent in little-endian form
+[PASS] stable seed is absent in big-endian form
+[FAIL] fresh boot reserves state without claiming recovery
+[FAIL] fresh state durably reserves epochs 0 through 15
+[FAIL] journal body is followed by a distinct commit write
+[FAIL] RAM advances inside the reserved lease
+[FAIL] reboot recovers the newest committed record
+[FAIL] power cut skips every possibly emitted epoch
+[FAIL] reboot never reuses an emitted epoch
+[FAIL] recovery and advertisements stay in the runtime energy budget
+[PASS] torn journal body aborts reservation
+[FAIL] torn body is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+[PASS] torn commit aborts reservation
+[FAIL] missing commit is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+[FAIL] test fixture located the newest committed record
+[FAIL] CRC corruption falls back and conservatively skips two leases
+[FAIL] corrupted newest record cannot cause epoch reuse
+[FAIL] fixture fills the first journal page exactly
+[PASS] torn body at page rollover aborts reservation
+[FAIL] torn first record on the other page cannot reuse a lease
+[FAIL] page rollover commits first record on the other page
+[FAIL] corrupted rollover record falls back without epoch reuse
+[FAIL] 2000 sequential payloads preserve exact ratchet ordering
+[FAIL] 2000 epochs need at most 252 flash writes
+[FAIL] two-page journal needs one erase across 2000 epochs
+[FAIL] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=94
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

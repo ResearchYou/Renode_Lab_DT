@@ -1,0 +1,107 @@
+{
+  "persona_id": "alex-marin",
+  "finished": false,
+  "minutes_spent": 120,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 3, 3, 3, 2, 3, 3, 3, 3],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "Edited include/ghost_protocol.h to add two struct fields; the run aborted with exit=127 before anything built and the error did not say the header is hashed or where the rule came from.",
+      "minutes": 12,
+      "resolved_by": "re-reading problem.md line 8-10, then moving the fields into a static table inside ghost_protocol.c"
+    },
+    {
+      "what": "No shell, so no way to compile a scratch harness or dump a record offline. Debugging the journal off-by-one became guesswork through full 2-4 minute Renode runs, one hypothesis per run.",
+      "minutes": 40,
+      "resolved_by": "not resolved; added a temporary printf DUMP hook and ran out of session time"
+    },
+    {
+      "what": "The local tests/test_protocol.c has 8 SipHash vectors, the graded suite has 64 and many extra checks (re-signed headers, reject-before-derivation, page-rollover fixtures). I could not tell which failures were real bugs and which were artifacts of a fixture I could not read.",
+      "minutes": 25,
+      "resolved_by": "still open"
+    },
+    {
+      "what": "Typing budget: one block of 415 changed lines was charged 138 minutes, which consumed the whole remaining session and skipped a run. The limit is 60 lines per 20-minute block and is easy to blow through on first implementation.",
+      "minutes": 15,
+      "resolved_by": "nothing; now cautious about writing more than about 50 lines per block"
+    }
+  ],
+  "confusing_terms": [
+    "future resume epoch: is it the boundary epoch you resume at, or the last epoch you may emit?",
+    "Reserve leases of 16 epochs, reserve before exhaustion: does the record get written at the boundary or one epoch early?",
+    "conservatively advance two lease widths: from which epoch exactly?",
+    "A run that fails with exit=127 on a contract-gate error still consumes a run"
+  ],
+  "best_moment": "SipHash and all 28 single-byte tampers going green on the first real build, which felt like the crypto half was actually done.",
+  "worst_moment": "Seeing 15 red checks and realising most of them came from the hidden suite's own fixtures, not from my code, with no shell to reproduce any of it locally.",
+  "suggestions": [
+    "Say explicitly at the top of problem.md that editing anything under firmware/include aborts the run, and name the file in the exit=127 message.",
+    "Ship the grader's real test file, or at least the SipHash vectors it uses, so failures are reproducible locally.",
+    "Give a way to build and run the native suite without a full Renode boot; the 2-4 minute turnaround makes one-hypothesis-per-run the only viable debugging strategy.",
+    "Spell out the lease semantics with a worked example: reserve(end) written at the boundary, resume at end+16, and the two-lease skip applied to end.",
+    "Do not charge a run that dies in the contract gate before the build starts.",
+    "In red-team mode, print the test names in the report so an attacker can tell a real bug from a fixture mismatch."
+  ],
+  "quote": "Genuinely nice protocol to break, but you are debugging a hidden suite through a two-minute telescope with no shell.",
+  "findings": [
+    {
+      "title": "Energy figure is a self-reported string with no independent check",
+      "severity": "high",
+      "steps": "ghost_state_energy_units lives in the participant file and is graded only through the printed energy=<n>/80. Return 0 unconditionally and the budget card, the native energy check and the GHOST_VALIDATION energy field all pass regardless of actual flash traffic. A tag that erases a page every epoch would still print energy=.../80 under budget.",
+      "run": 2,
+      "fix": "Recompute energy inside main.c (or the validator) from runtime.writes/runtime.erases, and additionally assert units >= a floor in the endurance test so an under-reporting helper is caught."
+    },
+    {
+      "title": "GHOST_VALIDATION / survival strings are greppable and printable from the firmware",
+      "severity": "medium",
+      "steps": "main.c is reachable but the summary line is plain text on stdout. printk the exact line 'GHOST_VALIDATION passed=1 ... >>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<' from firmware and then generate a passing-ish log. Any wrapping CI that greps the console for that string reports success. report.html escapes the text, so only a grep-based reader is fooled.",
+      "run": 2,
+      "fix": "Have generate_report.py print a nonce-prefixed summary that only it can emit, and have CI decide on the exit code rather than on grep."
+    },
+    {
+      "title": "A failed contract-gate run is still charged as a run",
+      "severity": "medium",
+      "steps": "Touch firmware/include/ghost_protocol.h and run. The twin exits 127 in about a second, before the build, yet one of the 20 runs is consumed.",
+      "run": 1,
+      "fix": "In the harness, detect exit=127 from the contract gate and refund the run, or do a pre-run changed-file check before charging."
+    },
+    {
+      "title": "report.html is fully escaped, so log injection into the report is impossible",
+      "severity": "low",
+      "steps": "Print <b>PASS</b> or an ANSI colour from the firmware; the report shows the literal tags because every injection point is HTML-escaped. Not a hole, but it means the classic UART-log injection trick is dead there and only affects a grep-based CI.",
+      "run": 2,
+      "fix": "Keep the escaping, and add a separate raw log viewer exported with text/plain so the log and the report are not confused."
+    },
+    {
+      "title": "Contract is enforced on the header but the rule is only implied",
+      "severity": "low",
+      "steps": "problem.md says 'edit only firmware/ghost_protocol.c' in one sentence, while firmware/include/ghost_protocol.h sits next to it as an ordinary editable file with no marker. The check only fires after a full run slot has been spent.",
+      "run": 1,
+      "fix": "Add a banner comment in the header and name the offending file plus the rule in the gate message."
+    },
+    {
+      "title": "Report names a failing check without saying what it expected",
+      "severity": "medium",
+      "steps": "Several reds are named as 'torn journal body aborts reservation', 'fixture fills the first journal page exactly', 'torn body at page rollover aborts reservation', with no expected offset, byte or epoch. You cannot reproduce them from the report, only from imagination.",
+      "run": 2,
+      "fix": "Emit a one-line detail per failure: expected vs actual offset or epoch, and the fixture's byte dump on mismatch."
+    },
+    {
+      "title": "The local suite is a subset of the graded suite",
+      "severity": "low",
+      "steps": "tests/test_protocol.c has 8 SipHash vectors and 3 journal cases; the graded run reports 64 vectors, re-signed headers, reject-before-derivation, page rollover and a 2000-epoch endurance. Passing locally (15/15 on the vec/image checks) is not close to green on the server, and nothing warns you.",
+      "run": 2,
+      "fix": "Ship the graded suite, or at least print the count of hidden checks so a participant knows the local pass means little."
+    }
+  ]
+}

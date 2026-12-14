@@ -1,0 +1,151 @@
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=20
+[PASS] re-signed wrong protocol version is rejected
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=6
+DEBUG siphash entered len=20
+[PASS] re-signed wrong ephemeral id is rejected
+[PASS] unreasonable ratchet epoch is rejected before derivation
+[PASS] stable seed is absent in little-endian form
+[PASS] stable seed is absent in big-endian form
+[FAIL] fresh boot reserves state without claiming recovery
+[FAIL] fresh state durably reserves epochs 0 through 15
+[FAIL] journal body is followed by a distinct commit write
+[FAIL] RAM advances inside the reserved lease
+[FAIL] reboot recovers the newest committed record
+[FAIL] power cut skips every possibly emitted epoch
+[FAIL] reboot never reuses an emitted epoch
+[FAIL] recovery and advertisements stay in the runtime energy budget
+[PASS] torn journal body aborts reservation
+[FAIL] torn body is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+[PASS] torn commit aborts reservation
+[FAIL] missing commit is ignored with conservative recovery
+[FAIL] torn journal record cannot cause epoch reuse
+[FAIL] test fixture located the newest committed record
+[FAIL] CRC corruption falls back and conservatively skips two leases
+[FAIL] corrupted newest record cannot cause epoch reuse
+[FAIL] fixture fills the first journal page exactly
+[PASS] torn body at page rollover aborts reservation
+[FAIL] torn first record on the other page cannot reuse a lease
+[FAIL] page rollover commits first record on the other page
+[FAIL] corrupted rollover record falls back without epoch reuse
+[FAIL] 2000 sequential payloads preserve exact ratchet ordering
+[FAIL] 2000 epochs need at most 252 flash writes
+[FAIL] two-page journal needs one erase across 2000 epochs
+[FAIL] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=93
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

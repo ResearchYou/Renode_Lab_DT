@@ -53,4 +53,8 @@ Lessons for planning workers:
 ## Persona sessions
 
 See [personas/ghosttag/README.md](personas/ghosttag/README.md). Round 2 is void (harness
-bugs); the harness was fixed in 1255bf9 and verified with live probes before round 3.
+bugs); the harness was fixed in 1255bf9 and verified with live probes before round 3. Round 3 (5 personas) ended out of time with
+no pass: the sessions were too short for an 8-hour hackathon and the gate billed flat blocks.
+It still produced 9 verified findings (2 real GhostTag bugs: the contract gate hides the
+difference, the energy check trusts the participant). Fixes: harness 7b51475, challenge
+task gt-07.

@@ -1,0 +1,43 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 142,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 5,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [4, 3, 3, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "three identical reports in a row: my SipHash edit looked like it did nothing, because the build actually died on zephyr/kernel.h and then on printk, and the report has no compiler output", "minutes": 48, "resolved_by": "my own printf debug line and the compiler error text"},
+    {"what": "SipHash itself, no expected values anywhere and my debug output scrolls the early vector lengths off the top of the console", "minutes": 25, "resolved_by": "unresolved (hint 2 did not fix it)"},
+    {"what": "hints 1 and 3 answered other questions than the one I was blocked on (hint 3 was the ratchet while my SipHash was still red)", "minutes": 12, "resolved_by": "nothing, worked around"}
+  ],
+  "confusing_terms": [
+    "SipHash canonical / partial final block",
+    "two-lane ratchet",
+    "domain-separated MAC key",
+    "torn write and torn commit",
+    "lease width and conservative advance",
+    "commit word",
+    "GATES in order (native suite, Zephyr build, Renode) - not explained on the page"
+  ],
+  "best_moment": "When the build finally showed my own DEBUG line printing for every length, because then I knew for certain the twin runs my file.",
+  "worst_moment": "Getting the exact same 94 failures for the third time and having no idea whether my code was compiled at all.",
+  "suggestions": [
+    "Show the compiler and build output in the report, with the file and line number.",
+    "Do not scroll the console: send the full test log to output/ as a file so it can be read afterwards.",
+    "The native suite has no Zephyr headers, write that on the page (no printk, use printf).",
+    "Show expected and actual value on every failing vector line.",
+    "Make hints follow the schedule, so the SipHash hint comes before the ratchet one.",
+    "Split the schedule over the real two lab hours or hand out fewer TODOs, TODO 5 and 6 did not fit.",
+    "A small self-check entry point on the page that runs only the vectors."
+  ],
+  "quote": "It is a real challenge and I learned what a keyed hash and a flash journal are, but the toolchain fights you more than the problem does."
+}
