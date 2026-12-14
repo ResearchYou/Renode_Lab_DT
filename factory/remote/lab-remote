@@ -130,6 +130,12 @@ def cmd_build(args: argparse.Namespace) -> int:
     return proc.returncode
 
 
+def owner_label(owner: str) -> str:
+    """A Kubernetes label value for the run's owner (letters, digits, - _ . ; at most 63)."""
+    value = re.sub(r"[^A-Za-z0-9_.-]", "-", owner)[:63].strip("-_.")
+    return value
+
+
 def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> dict:
     env = [{"name": k, "value": v} for k, v in parse_kv(args.env).items()]
     env.append({"name": "LAB_CMD", "value": args.cmd})
@@ -161,9 +167,12 @@ def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> di
     }
     if args.node:
         pod["nodeSelector"] = {"kubernetes.io/hostname": args.node}
+    labels = {"app": "lab-run", "lab-run-id": args.run_id}
+    if owner_label(getattr(args, "owner", "")):
+        labels["lab-owner"] = owner_label(args.owner)
     return {
         "apiVersion": "batch/v1", "kind": "Job",
-        "metadata": {"name": f"lab-run-{args.run_id}", "labels": {"app": "lab-run", "lab-run-id": args.run_id}},
+        "metadata": {"name": f"lab-run-{args.run_id}", "labels": labels},
         "spec": {"backoffLimit": 0, "activeDeadlineSeconds": args.timeout + 900, "ttlSecondsAfterFinished": 600,
                  "template": {"metadata": {"labels": {"app": "lab-run", "lab-run-id": args.run_id}}, "spec": pod}},
     }
@@ -346,7 +355,11 @@ def killed_status(term: dict, mem: str) -> tuple[str, str] | None:
     return None
 
 
-def cmd_gc(_: argparse.Namespace) -> int:
+def cmd_gc(args: argparse.Namespace) -> int:
+    owner = owner_label(getattr(args, "owner", ""))
+    if owner:
+        # Everything the owner started, running or not: its worker is gone.
+        kubectl("delete", "jobs", "-l", f"app=lab-run,lab-owner={owner}", "--wait=false", check=False)
     kubectl("delete", "jobs", "-l", "app=lab-run", "--field-selector", "status.successful=1", check=False)
     out = kubectl("get", "configmaps", "-l", "app=lab-run", "-o", "name", check=False).stdout.split()
     jobs = set(kubectl("get", "jobs", "-l", "app=lab-run", "-o", "name", check=False).stdout.replace("job.batch/", "").split())
@@ -379,7 +392,9 @@ def main() -> int:
     r.add_argument("--cmd", default="/workspace/scripts/entrypoint.sh")
     r.add_argument("--node", default="")
     r.add_argument("--keep", action="store_true")
-    sub.add_parser("gc")
+    r.add_argument("--owner", default="", help="label the job with its owner (lab gc --owner deletes them)")
+    g = sub.add_parser("gc")
+    g.add_argument("--owner", default="", help="also delete every job of this owner, running or not")
     argv = sys.argv[1:]
     if argv[:1] == ["--args-b64"] and len(argv) == 2:
         argv = json.loads(base64.b64decode(argv[1]).decode())
