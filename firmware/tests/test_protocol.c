@@ -590,8 +590,8 @@ int main(void)
     status = boot(&recovered, seed, 7u, &storage, "reboot of a clean journal");
     check(status == 0 && recovered.recovered,
           "reboot recovers a committed journal record");
-    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : UINT32_MAX;
-    check_reboot("power cut skips every possibly used epoch", status, true,
+    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : 0u;
+    check_reboot("power cut skips every possibly used epoch", status, false,
                  recovered.recovered, after_cut, GHOST_RATCHET_LEASE_EPOCHS,
                  UINT32_MAX);
     check(status == 0 && ghost_verify_payload(seed, rotated),

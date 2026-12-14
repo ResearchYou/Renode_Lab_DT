@@ -770,8 +770,8 @@ static void test_normal_recovery_and_budget(void)
     status = boot(&recovered, seed, 7u, &storage, "reboot of a clean journal");
     check(status == 0 && recovered.recovered,
           "reboot recovers the newest committed record");
-    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : UINT32_MAX;
-    check_reboot("power cut skips every possibly emitted epoch", status, true,
+    const uint32_t after_cut = status == 0 ? next_epoch(&recovered, seed) : 0u;
+    check_reboot("power cut skips every possibly emitted epoch", status, false,
                  recovered.recovered, after_cut, GHOST_RATCHET_LEASE_EPOCHS,
                  UINT32_MAX);
     check(after_cut > before_cut, "reboot never reuses an emitted epoch");
@@ -892,8 +892,13 @@ static void test_rollover_failure_recovery(void)
     status = boot(&recovered, seed, 7u, &storage, "reboot after a corrupted record");
     const uint32_t after_corruption =
         status == 0 ? next_epoch(&recovered, seed) : 0u;
-    check_reboot("corrupted rollover record falls back without epoch reuse", status,
-                 true, recovered.recovered, after_corruption, 1664u, emitted);
+    if (emitted == UINT32_MAX) {
+        /* The rollover boot above failed: there is no emitted epoch to compare with. */
+        check(false, "corrupted rollover record falls back without epoch reuse");
+    } else {
+        check_reboot("corrupted rollover record falls back without epoch reuse", status,
+                     false, recovered.recovered, after_corruption, 1664u, emitted);
+    }
 }
 
 static void test_endurance(void)
