@@ -7,7 +7,7 @@ Organiser-side C11 code for the five trusted field nodes (units 1-5). The Zephyr
 | File | What it does |
 |---|---|
 | [common/mb_crc.c](common/mb_crc.c) | CRC-16/MODBUS (poly 0xA001, init 0xFFFF, low byte first on the wire). |
-| [common/mb_frame.c](common/mb_frame.c) | Builds frames from timestamped bytes: T1.5 gaps break a frame (`MB_FRAME_GAP_SPLIT`), T3.5 silence ends it, more than 256 bytes is `MB_FRAME_OVERFLOW`; reports the silence before each frame for `GAP_VIOLATION`; one-frame queue for late polls. |
+| [common/mb_frame.c](common/mb_frame.c) | Builds frames from timestamped bytes: T1.5 gaps break a frame (`MB_FRAME_GAP_SPLIT`), T3.5 silence ends it, more than 256 bytes is `MB_FRAME_OVERFLOW`; a request started under T3.5 after the previous frame therefore merges into a broken one; reports the silence before each frame for the monitor; one-frame queue for late polls. |
 | [common/mb_slave.c](common/mb_slave.c) | Handles a request for one unit through register callbacks (FC 0x01, 0x03, 0x04, 0x05, 0x06, 0x10; exceptions 1-4 and 6; broadcast writes silent). `mb_sniff_write` decodes an overheard write request; `mb_sniff_confirms` checks that a frame is the unit's normal response to it. |
 | [common/plant_model.c](common/plant_model.c) | The replicated plant, stepped every 10 ms in `double` with `-ffp-contract=off`, plus the scaled register views. |
 | [common/plant_ref.py](common/plant_ref.py) | The same plant in Python, same operation order; the validator uses it. |

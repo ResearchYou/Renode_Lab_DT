@@ -15,7 +15,6 @@ import argparse
 import json
 import re
 import statistics
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -70,18 +69,15 @@ REQUEST_GAP_US = 50_000
 F2_WAIT_SLACK_MS = (40.0, 60.0)
 STALE_AFTER_F2_US = 200_000
 STALE_GAP_US = 20_000
-# the unit-9 read the master sends 1400 us before the n3 poll, straight after the n3 read
-# the master pairs: a node that opened a frame with it logs the two on one CRC_BAD line
-SPLIT_FRAME = re.compile(r"09040000000130820304000000013028")
-# the n3 read the master stalls in, as it starts on the wire
-SPLIT_READ = re.compile(r"0304000000013028")
-# node lines within this much of the GAP_SPLIT belong to it
-LINE_MATCH_S = 0.002
-# the master lets its 8-byte FIFO drain 200 us before every send and leaves 1400 us between
-# the unit-9 read and the n3 poll of the 21 s event (test_master main.c FIFO_GAP_US,
-# GAP_TIGHT_US on top of it): the n3 poll starts 1600 us after the unit-9 SEND
-FIFO_GAP_US = 200
-GAP_TIGHT_US = 1400
+# the two scripted gap events on the master's clock (test_master main.c cases 5 and 6): each
+# request goes out after the master's 50 ms gap, so its broken frame lands in
+# [event - EVENT_EARLY_S, event + EVENT_WINDOW_S); n5's clock may sit a few ms behind
+EVENT_TIGHT_S = 21.0
+EVENT_STALL_S = 22.0
+EVENT_WINDOW_S = 0.1
+EVENT_EARLY_S = 0.005
+# the master's first poll goes out before the nodes are up
+BOOT_GRACE_S = 0.1
 
 NODE_LINE = re.compile(r"^N(\d) (.*)$")
 KIND = re.compile(r"^([A-Z_]+)\b ?(.*)$")
@@ -323,28 +319,17 @@ def answered_pair(pair: dict[str, Any]) -> bool:
 
 
 def ticketed_requests(directory: Path) -> list[dict[str, Any]]:
-    """Every master SEND with whether it got a REPLY and its own TIMEOUT. The TIMEOUT belongs
-    to the request before it, or the last one still unanswered when a tight-gap poll follows."""
+    """Every master SEND with its REPLY and its TIMEOUT, if any. Both belong to the last SEND:
+    the master collects after every request but the unserved unit-9 read of the 21 s gap event,
+    which it sends without waiting (test_master main.c case 5)."""
     requests: list[dict[str, Any]] = []
     for raw in (directory / "n0.log").read_text(errors="replace").splitlines():
         fields = dict(FIELD.findall(raw))
         if raw.startswith("M t=") and " SEND " in raw:
-            # the request starts FIFO_GAP_US public after the previous reply, or after the
-            # tight gap the 21 s event puts between its unit-9 read and the n3 poll
-            before = int(fields["t"])
-            tight = 0
-            if requests and requests[-1]["request"].startswith("09"):
-                tight = GAP_TIGHT_US
-            elif requests and requests[-1]["reply"] is not None:
-                tight = FIFO_GAP_US
             requests.append({"sent": int(fields["t"]), "request": fields.get("hex", ""),
-                             "start": before - tight, "reply": None, "tight": None})
+                             "reply": None, "timeout": None})
         elif requests and raw.startswith("M t=") and " TIMEOUT" in raw:
-            # a TIMEOUT belongs to the request it gives up on: still-unanswered unit-9 requests
-            # (the tight gap) before, the last SEND
-            waiting = [sent for sent in requests if sent["request"].startswith("09") and sent["tight"] is None
-                       and sent["reply"] is None]
-            (waiting[0] if waiting else requests[-1])["tight"] = int(fields["t"])
+            requests[-1]["timeout"] = int(fields["t"])
         elif requests and raw.startswith("M t=") and " REPLY " in raw and requests[-1]["reply"] is None:
             requests[-1]["reply"] = int(fields["t"])
             requests[-1]["reply_hex"] = fields.get("hex", "")
@@ -353,11 +338,11 @@ def ticketed_requests(directory: Path) -> list[dict[str, Any]]:
 
 def check_f2_signature(sent: dict[str, Any]) -> list[str]:
     """F2 means n4 is silent: the master gives up after its own wait and nothing answers."""
-    gap_ms = (sent["tight"] or 0) / 1000.0 - sent["sent"] / 1000.0
-    if sent["tight"] is not None and sent["reply"] is None and F2_WAIT_SLACK_MS[0] <= gap_ms <= F2_WAIT_SLACK_MS[1]:
+    gap_ms = (sent["timeout"] or 0) / 1000.0 - sent["sent"] / 1000.0
+    if sent["timeout"] is not None and sent["reply"] is None and F2_WAIT_SLACK_MS[0] <= gap_ms <= F2_WAIT_SLACK_MS[1]:
         return []
     return [f"n4 request at {seconds(sent['sent']):.3f}s inside F2 answered={sent['reply'] is not None} "
-            f"timeout={sent['tight'] is not None} gap_ms={gap_ms:.1f}"]
+            f"timeout={sent['timeout'] is not None} gap_ms={gap_ms:.1f}"]
 
 
 def check_f2_end(sent: dict[str, Any]) -> list[str]:
@@ -405,6 +390,26 @@ def request_length(sent: dict[str, Any]) -> int:
     return int(sent["len"])
 
 
+def unanswered_requests(directory: Path | None) -> list[dict[str, Any]]:
+    """Requests to a served unit that got no reply, except the ones the scenario silences: a
+    poll before the nodes are up, n4 during F2 and the lost requests of the two gap events
+    (cz-aql5d-smoke2 has exactly those). Broadcasts and unit 9 never get one."""
+    if directory is None or not (directory / "n0.log").is_file():
+        return []
+    events = (EVENT_TIGHT_S, EVENT_STALL_S)
+    out = []
+    for sent in ticketed_requests(directory):
+        at = seconds(sent["sent"])
+        unit = int(sent["request"][:2], 16) if len(sent["request"]) >= 2 else None
+        if (sent["reply"] is not None or unit not in REPLY_MS or at < BOOT_GRACE_S
+                or at > RUN_END_S - REQUEST_GAP_US / 1_000_000.0
+                or (unit == 4 and F2_FROM_S <= at < F2_TO_S)
+                or any(event - EVENT_EARLY_S <= at < event + EVENT_WINDOW_S for event in events)):
+            continue
+        out.append({"unit": unit, "t_s": round(at, 4), "request": sent["request"], "reply": None})
+    return out
+
+
 def check_replies(logs: dict[int, list], directory: Path | None = None) -> dict[str, Any]:
     """Every reply leaves its unit's fixed delay after the request's length. The F5 burst at
     25.0 s is an asynchronous frame of its own, logged with its own request's start, so it is
@@ -436,6 +441,7 @@ def check_replies(logs: dict[int, list], directory: Path | None = None) -> dict[
         if abs(delay_ms - want_ms) > REPLY_SLACK_US / 1000.0:
             problems.append({"unit": unit, "t_s": round(seconds(t_us), 4), "delay_ms": round(delay_ms, 3),
                              "want_ms": round(want_ms, 3), "request": f"{sent['hex']}: {reply_hex}"})
+    problems += unanswered_requests(directory)
     if not checked:
         return item("replies", False, {"problems": problems[:10], "unchecked": unchecked, "note": "no replies to check"})
     detail: dict[str, Any] = {"checked": checked, "problems": problems[:10], "unchecked": unchecked}
@@ -476,119 +482,32 @@ def check_faults(logs: dict[int, list], directory: Path) -> dict[str, Any]:
     return item("faults", not problems, detail)
 
 
-def flat_requests(directory: Path) -> list[dict[str, Any]]:
-    """The master's SENDs, so a split seen by the monitor can be traced to a request."""
-    flat = []
-    for raw in (directory / "n0.log").read_text(errors="replace").splitlines():
-        fields = dict(FIELD.findall(raw))
-        if raw.startswith("M t=") and " SEND " in raw:
-            flat.append({"t": int(fields["t"]), "hex": fields.get("hex", "")})
-    return flat
+def check_violations(logs: dict[int, list]) -> dict[str, Any]:
+    """The bus has exactly two broken frames, one per scripted gap event, and no overflow.
 
+    One gap rule (docs/SCENARIO.md): a gap over T1.5 inside what the bus sees as one frame
+    breaks it, and a request started under T3.5 after the previous frame is such a gap. The
+    HMI's monitor (n5) logs every frame it hears; its st=SPLIT lines are the bus's broken
+    frames. Event 5 (21 s) merges an unserved unit-9 read and an n3 poll 1200 us after it;
+    event 6 (22 s) stalls 1 ms inside an n3 read."""
+    frames = [(seconds(t_us), fields) for t_us, kind, fields in logs[MONITOR]
+              if kind == "FRAME" and seconds(t_us) <= RUN_END_S]
+    splits = [t for t, fields in frames if fields.get("st") == "SPLIT"]
+    events = (EVENT_TIGHT_S, EVENT_STALL_S)
 
-def check_split_lines(logs: dict[int, list], t_split: float) -> list[str]:
-    """The split read, as the node that logged it and as the monitor carry it: the node's
-    GAP_SPLIT line right after the start of an 8-byte read of its own unit, the monitor's
-    SPLIT frame the bytes of that read."""
-    broken = []
-    rows = [(t_us, kind, fields) for t_us, kind, fields in logs[3] if abs(seconds(t_us) - t_split) <= LINE_MATCH_S]
-    for index, (t_us, kind, fields) in enumerate(rows):
-        if kind != "GAP_SPLIT":
-            continue
-        before = rows[index - 1] if index else None
-        # the GAP_SPLIT is stamped with the last byte of its frame, so it comes between zero and
-        # one byte airtime after the read's own start; the line before only proves which read
-        before_is_read = before is not None and before[1] == "IDLE" and SPLIT_READ.match(before[2].get("hex", ""))
-        if not before_is_read or abs(t_us - before[0]) > AIR_US_PER_BYTE:
-            broken.append(f"n3 GAP_SPLIT without a broken n3 read before it: {fields.get('raw')}")
-    for unit in UNITS:
-        for t_us, kind, fields in logs[unit]:
-            if kind == "FRAME" and abs(seconds(t_us) - t_split) <= LINE_MATCH_S + AIR_US_PER_BYTE / 1_000_000.0:
-                if fields.get("st") == "SPLIT" and not SPLIT_READ.search(fields.get("hex", "")):
-                    broken.append(f"n{unit} split frame is {fields.get('hex')}")
-    return broken
+    def near(t: float, event: float) -> bool:
+        return event - EVENT_EARLY_S <= t < event + EVENT_WINDOW_S
 
-
-def check_violation_causes(logs: dict[int, list]) -> list[str]:
-    """Every GAP_VIOLATION line names its frame's start. Only the 21 s and 22 s events are
-    scripted: each is the frame of an 8-byte read (the unit 3 read, the unit 9 read before it).
-    A line on any other frame, or with a gap of T3.5 or more, is a send that queued behind
-    another node's frame or lost it."""
-    problems = []
-    for unit in UNITS:
-        for t_us, kind, fields in logs[unit]:
-            if kind != "GAP_VIOLATION" or seconds(t_us) > RUN_END_S:
-                continue
-            frame = [fields for at, other, fields in logs[unit] if other == "IDLE" and at == t_us]
-            hexes = frame[0].get("hex", "") if frame else ""
-            if int(fields.get("len", len(hexes) // 2)) != 8:
-                problems.append(f"n{unit} GAP_VIOLATION on a non-8-byte frame at {seconds(t_us):.3f}s")
-            if int(fields.get("gap", 0)) >= T35_US:
-                problems.append(f"n{unit} GAP_VIOLATION with gap {fields.get('gap')} at {seconds(t_us):.3f}s")
-    return problems
-
-
-def check_violations(logs: dict[int, list], directory: Path) -> dict[str, Any]:
-    """Both scripted gap events must show as what they were meant to be.
-
-    21 s (master event 5): a request to unit 9, which nobody serves, then the n3 poll 1400 us
-    behind it, under T3.5. The request is logged with a TIMEOUT by the master and the n3 poll
-    must be seen as a GAP_VIOLATION, at 21 s on n3 or on the monitor (whose clock is the
-    master's own; it needs a byte of the n3 poll to intern the start). The n3 clock can also
-    put the 1400 us as low as about 660 us (100 us quantum, spec section 6) and T1.5 is
-    860 us, so whoever started the unit-9 frame interning logs a short frame from unit 9 with
-    a bad CRC instead: n3 must then log a CRC_BAD for it. The TIMEOUT of unit 9 is the event
-    too.
-
-    22 s (event 6): the master stalls 1 ms after the third byte of an 8-byte n3 read, over
-    T1.5, for a GAP_SPLIT; nobody else may open a frame in those 1000 us or it would be the
-    bad-CRC interleave of two senders."""
-    near: dict[str, list[float]] = {"GAP_VIOLATION": [], "GAP_SPLIT": []}
-    for unit in UNITS:
-        for t_us, kind, _ in logs[unit]:
-            if kind in near and seconds(t_us) <= RUN_END_S:
-                near[kind].append(round(seconds(t_us), 3))
-    problems: list[str] = []
-    problems += check_violation_causes(logs)
-    # the n3 poll of the event starts about 660 us after the unit-9 request is over, so a
-    # frame that starts there and ends in a bad CRC carries its bytes.
-    crc_bad = [round(seconds(t_us), 3) for t_us, kind, fields in logs[3] if kind == "CRC_BAD"
-               and SPLIT_FRAME.search(fields.get("hex", "")) and abs(seconds(t_us) - 21.0) <= EVENT_TOLERANCE_S]
-    hits = [t for t in near["GAP_VIOLATION"] if abs(t - 21.0) <= EVENT_TOLERANCE_S]
-    if not hits and not crc_bad:
-        problems.append("the 21.0s n3 poll was taken without a GAP_VIOLATION (aql5c-pfx: n3 and "
-                        "n5 logged the unit-9 read and the n3 poll as one 16-byte frame)")
-    # the poll starts GAP_TIGHT_US after the unit-9 SEND, before its own FIFO wait, and a node
-    # logs the gap from the last byte it heard: only earlier than the tight gap itself is wrong
-    restricted = [t for t in near["GAP_VIOLATION"] if t < 21.0 + (GAP_TIGHT_US - FIFO_GAP_US) / 1_000_000.0]
-    if restricted:
-        problems.append(f"GAP_VIOLATION at the unit-9 request's own start: {restricted}")
-    if directory is not None and (directory / "n0.log").is_file() and not [
-            sent for sent in ticketed_requests(directory)
-            if sent["request"].startswith("09") and sent["tight"] is not None
-            and abs(seconds(sent["start"]) - 21.0) <= EVENT_TOLERANCE_S]:
-        problems.append("no master TIMEOUT for the unserved unit 9 at 21.0s")
-
-    # 22 s: the split n3 read, and only it. Its bytes reach n3 broken after the stall, so
-    # read the line right before the GAP_SPLIT line.
-    split = [t for t in near["GAP_SPLIT"] if abs(t - 22.0) <= EVENT_TOLERANCE_S]
-    if not split:
-        problems.append("no GAP_SPLIT near 22.0s")
-    elif len(split) > 1:
-        problems.append(f"GAP_SPLIT {len(split)} times at 22.0s")
-    else:
-        problems += check_split_lines(logs, split[0])
-        # the last line a node can take for the split is one byte airtime past the line the
-        # GAP_SPLIT is stamped with
-        late = [seconds(t_us) for t_us, kind, _ in logs[3] if kind == "GAP_SPLIT" and split[0] < seconds(t_us)]
-        href = late[0] if late and late[0] - split[0] <= AIR_US_PER_BYTE / 1_000_000.0 else split[0]
-        problems += check_split_lines(logs, href)
-    if len(near["GAP_SPLIT"]) > len(split):
-        problems.append(f"GAP_SPLIT away from 22.0s: {sorted(set(near['GAP_SPLIT']) - set(split))}")
-    detail: dict[str, Any] = {key: sorted(value) for key, value in near.items()}
-    detail["crc_bad"] = crc_bad
-    detail["splits"] = split
-    return item("violations", not problems, {"problems": problems, **detail})
+    problems = [f"{count} monitor SPLIT frames at the {event:.0f} s gap event, expected 1"
+                for event in events
+                if (count := sum(near(t, event) for t in splits)) != 1]
+    problems += [f"monitor SPLIT frame away from the gap events at {t:.3f}s"
+                 for t in splits if not any(near(t, event) for event in events)]
+    problems += [f"monitor OVF frame at {t:.3f}s" for t, fields in frames if fields.get("st") == "OVF"]
+    problems += [f"n{unit} logs the retired GAP_VIOLATION at {seconds(t_us):.3f}s"
+                 for unit in UNITS for t_us, kind, _ in logs[unit] if kind == "GAP_VIOLATION"]
+    return item("violations", not problems,
+                {"splits_s": [round(t, 6) for t in splits], "problems": problems})
 
 
 def check_plant(logs: dict[int, list]) -> dict[str, Any]:
@@ -617,7 +536,7 @@ def check(directory: Path) -> dict[str, Any]:
             check_state_consistent(logs),
             check_replies(logs, directory),
             check_faults(logs, directory),
-            check_violations(logs, directory),
+            check_violations(logs),
             check_plant(logs),
         ],
     }

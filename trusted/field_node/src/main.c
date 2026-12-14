@@ -298,10 +298,8 @@ static void handle_unit_frame(const uint8_t *f, size_t len, uint64_t first_us, u
         return;
     }
     *heard = true;
-    if (gap_us != UINT64_MAX && gap_us < MB_T35_US) {
-        node_log("GAP_VIOLATION t=%llu gap=%llu\n", (unsigned long long)first_us, (unsigned long long)gap_us);
-        return;
-    }
+    /* No gap test here: mb_frame_byte closes a frame only after T3.5, so an OK frame always
+     * carries a gap of T3.5 or more. A tighter request merged into a broken frame before. */
 
     uint8_t fc = f[1];
     struct mb_write_event ev;

@@ -24,13 +24,14 @@
 #define SEC(sec) ((uint64_t)(sec) * 1000u * 1000u)
 
 /* The poll loop wakes every 100 us so a reply is noticed quickly. It does not sleep on that
- * timer all day: at the end of a wait only the remaining tick time is slept. */
+ * timer all day: at the end of a wait only the remaining tick time is slept. The 2 kHz tick
+ * (prj.conf) rounds every sleep up to 500 us, so every gap below is such a multiple. */
 #define TICK_US 100u
 #define QUIET_UNTIL_US 0u
 #define REPLY_GAP_US MS(50)
 #define REPLY_SILENCE_US 2005u /* 3.5 characters after the last reply byte */
 #define RETRY_DELAY_US MS(60)
-#define FIFO_GAP_US 200u /* the hardware FIFO holds 8 bytes; let it drain between frames */
+#define FIFO_GAP_US 500u /* the hardware FIFO holds 8 bytes; let it drain between frames */
 
 #define FRAME_MAX 32u /* the longest frame here: the 19-byte FC 0x10 of hmi_mirror */
 #define UNIT_HMI 5u
@@ -54,15 +55,19 @@
 #define RETRIES_PEAK 2u
 #define RETRIES_KNOWN 3u
 #define GAP_NORMAL_US MS(50)
-/* Between T1.5 (859 us) and T3.5 (2005 us): a separate frame, but too early. */
-#define GAP_TIGHT_US 1400u
+/* From the unserved unit-9 read to the n3 poll: over T1.5 (860 us, a gap inside a frame) and
+ * under T3.5 (2005 us, a frame of its own), so the bus sees one broken frame. A busy wait, once:
+ * a sleep is rounded to the 2 kHz tick, and k_usleep(1000) + frame_gap() left 2000 us, two
+ * whole frames (review smoke cz-aql5d-smoke1, 21.04 s). */
+#define GAP_TIGHT_US 1200u
 #define UNIT_NOBODY 9u /* no node serves it, so a request to it gets no reply */
+/* A stall after the third byte of the n3 read, over T1.5: a gap inside one frame. */
 #define SPLIT_STALL_US 1000u
 #define STALL_AFTER 3u
 
 enum send_mode {
     SEND_NORMAL,
-    SEND_TIGHT, /* leaves 1 ms after the previous reply: GAP_VIOLATION */
+    SEND_TIGHT, /* no frame_gap(): the caller timed the gap before it */
     SEND_SPLIT, /* 1 ms stall after the third byte: GAP_SPLIT */
     SEND_BCAST, /* unit 0, nobody replies */
 };
@@ -173,7 +178,9 @@ static bool send_ready(uint8_t *f, size_t len, enum send_mode mode)
     reply_end = 0u;
     reply_exception = false;
     reply_first_us = 0u;
-    frame_gap();
+    if (mode != SEND_TIGHT) {
+        frame_gap();
+    }
     /* logged before the write, so its stamp is that of the first byte */
     log_hex(now_us(), "SEND", f, len, 0u);
     for (size_t i = 0; i < len; i++) {
@@ -400,18 +407,20 @@ int main(void)
                 write_reg(1u, HMI_SPEED_HIGH, RETRIES_KNOWN, true);
                 break;
             case 5: {
-                /* collect() waits the full T3.5 after a reply, so a tight gap can only follow
-                 * a frame nobody answers: a read of an unserved unit, then unit 3 polled
-                 * GAP_TIGHT_US after its last byte (send_ready adds FIFO_GAP_US). Before this,
-                 * the gap was 3.2 ms and no node ever logged the GAP_VIOLATION check_smoke
-                 * expects near 21 s (aql5c-mfix). */
+                /* A request started under T3.5 after a frame merges into it: the bus sees one
+                 * broken frame, which n5's monitor logs as st=SPLIT. Nothing serves unit 9, and
+                 * the n3 poll that follows GAP_TIGHT_US later is lost in the broken frame, so
+                 * the master logs a TIMEOUT for it. */
                 uint8_t f[FRAME_MAX];
                 size_t n = frame(f, UNIT_NOBODY, FC_READ_INPUT, 0u, 1u);
 
                 wait_until(after_reply(GAP_NORMAL_US));
                 send(f, n, SEND_NORMAL);
-                k_usleep(GAP_TIGHT_US - FIFO_GAP_US);
-                poll(3u, 1u);
+                k_busy_wait(GAP_TIGHT_US);
+                n = frame(f, 3u, FC_READ_INPUT, 0u, 1u);
+                if (send(f, n, SEND_TIGHT)) {
+                    collect();
+                }
                 break;
             }
             case 6: {
