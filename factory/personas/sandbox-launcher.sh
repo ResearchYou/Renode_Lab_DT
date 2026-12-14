@@ -15,6 +15,19 @@ RUNS=${PERSONA_RUNS_DIR:-/home/cez/workhorse/runs/renode}
 args=(--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp
       --bind "$SESSION" "$SESSION" --bind "$RUNS" "$RUNS"
       --unshare-pid --unshare-ipc --unshare-uts --die-with-parent)
+# opencode's database: one per session, inside the session directory. Ten opencode processes
+# on the shared ~/.local/share/opencode/opencode.db died with "database is locked" (round 6
+# lost a block that way). A session that began on the shared database keeps using it, since
+# its --session id lives there.
+own_data="$SESSION/private/opencode-data"
+if [[ " $* " != *" --session "* ]]; then
+    mkdir -p "$own_data"
+fi
+if [[ -d $own_data ]]; then
+    export WORKHORSE_DATA="$own_data"
+else
+    export WORKHORSE_DATA="$HOME/.local/share"
+fi
 for dir in "$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode"; do
     if [[ -d $dir ]]; then
         args+=(--bind "$dir" "$dir")
