@@ -1,0 +1,114 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l2r--elena-vasilescu--20261214T043654Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:l2r",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 58,
+      "minutes": 58.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 156521,
+        "output": 3301,
+        "reasoning": 0
+      },
+      "wall_seconds": 542.9,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T04:38:33Z",
+      "wall_seconds": 320.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 143,
+      "passed": false,
+      "infra_error": true
+    },
+    {
+      "started": "2026-12-14T04:44:43Z",
+      "wall_seconds": 13.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 21,
+      "checks_total": 21,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.273,
+      "memory_peak_bytes": 789565440,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 156521,
+    "output": 3301,
+    "reasoning": 0
+  },
+  "wall_seconds": 542.9,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": true,
+    "minutes_spent": 28,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "run-twin refused to start with 'platform problem, not your code' on the very first attempt; retried and it came up",
+        "minutes": 4,
+        "resolved_by": "retry"
+      }
+    ],
+    "confusing_terms": [
+      "HID report / sequence number as 'transport only' (needed the replay rules section twice to accept that seq must be ignored)",
+      "MAC over challenge || nonce || counter in the error case: short-lab-mac vs real HMAC-SHA1",
+      "rename of the sample column to 'digital-twin' instead of a plain build/run"
+    ],
+    "best_moment": "Reading the run log where REPLAY_NO_TOUCH came back ERR_TOUCH instead of ERR_REPLAY, and seeing that the precedence list in the rules table was handled without me writing one line of priority code.",
+    "worst_moment": "The very first Run button press died with 'platform problem' and no reason, which for a few seconds looked like my code or my environment was at fault.",
+    "suggestions": [
+      "Say in one line of the report why an error reply carries an all-zero MAC instead of just leaving the field undefined; it is the kind of detail a hardware reviewer checks first.",
+      "Give the run script's failing start a clearer hint (container not up, port busy) instead of only 'platform problem'.",
+      "For the discussion questions, point at the exact line that keeps the counter in RAM so a reader can locate it without grepping.",
+      "Keep the worked example ring table; it was the single clearest artifact in the whole brief."
+    ],
+    "quote": "It reads like a real protocol analyser trace exercise, but the first Run was a scare because it said the platform failed and not why."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

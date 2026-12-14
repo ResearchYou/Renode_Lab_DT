@@ -1,0 +1,108 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l2r--darius-stan--20261214T043703Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:l2r",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 126808,
+        "output": 1898,
+        "reasoning": 0
+      },
+      "wall_seconds": 97.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T04:38:16Z",
+      "wall_seconds": 13.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 21,
+      "checks_total": 21,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.343,
+      "memory_peak_bytes": 789647360,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 126808,
+    "output": 1898,
+    "reasoning": 0
+  },
+  "wall_seconds": 97.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 16,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "nothing really, just skimmed problem.md and copied the C patterns already in main.c; the C types and the ring indexing took a bit of thinking",
+        "minutes": 10,
+        "resolved_by": "the worked example in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "resident secret",
+      "stale rule",
+      "HID report",
+      "nonce vs sequence number",
+      "uint32_t / uint8_t",
+      "what ERR_CRC vs ERR_TOUCH precedence means in practice"
+    ],
+    "best_moment": "The run printed PASS on REPLAY_STALE and REPLAY_IN_WINDOW after the first try, so the logic I wrote in the problem actually worked.",
+    "worst_moment": "The build flooded me with 'defined but not used' warnings for the old variables and I wasn't sure if that was a real problem.",
+    "suggestions": [
+      "Add sample tests or a check command so I can look at the verdict faster instead of waiting for the twin every time",
+      "Explain the C types and the packed struct in one short paragraph for people coming from Python",
+      "Say clearly in the task that the unused-variable warnings are fine",
+      "Keep the worked example, that's what made the ring and the stale rule click"
+    ],
+    "quote": "Cool sim, the replay stuff is basically a sliding window problem, I got it green in one run."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

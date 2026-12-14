@@ -1,0 +1,68 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "My own block-edit ate the closing brace of same_challenge and left a dangling + ((uint32_t)... line from the header; the compiler then reported 30 errors about braces and parameter declarations instead of pointing at the real one.",
+      "minutes": 15,
+      "resolved_by": "re-reading the file with the editor and rebuilding the whole region by hand"
+    },
+    {
+      "what": "auth_is_replay and auth_remember were called from handle_auth before their definitions. Implicit-declaration warnings turned into static-after-non-static errors only at the end of a long list.",
+      "minutes": 6,
+      "resolved_by": "adding prototypes above handle_auth"
+    },
+    {
+      "what": "First aspect that had me stuck conceptually: whether the stale rule should fire before the ring is full. I edited it to auth_ring_size == 0U and had no run left in the block to confirm it.",
+      "minutes": 0,
+      "resolved_by": "not resolved in the block; left as an experiment for the next block"
+    }
+  ],
+  "confusing_terms": [
+    "stale rule: 'once the ring is full' — the guard condition is easy to drop and the only test for it is a nonce that has already been pushed out",
+    "the task says 'nothing else needs to change', yet the starter's token_request_t has a packed nonce at an unaligned offset; whether to switch to byte access is left open",
+    "the request/response tables are symmetric enough that a student can read ERR_CRC as graded when no test ever sends a bad CRC"
+  ],
+  "best_moment": "REPLAY_STALE and NONCE_NEW_CHALLENGE both came out right on the first functional run, because the window and the stale rule finally pulled in opposite directions.",
+  "worst_moment": "The 30-line brace cascade after my block edit, where the first error was in a function the real mistake had nothing to do with.",
+  "suggestions": [
+    "Compare the MAC of accepted AUTHs against the reference, or at least tell students the MAC is not graded",
+    "Add a bad-CRC and an unknown-command request so the precedence rule in the problem becomes something the grader actually checks",
+    "Stop pre-wiring the CRC/CMD/TOUCH precedence in the starter's dispatch; let students write the order",
+    "Print the number of runs spent in the run footer so novices see their budget burn",
+    "In instructor docs, list which checks map to which learning goal; the MAC gap and the pre-run ordering are invisible from the report"
+  ],
+  "quote": "The core exercise is a good, tight replay-protection problem, but the report grading leaves the MAC ungraded and the precedence pre-wired, so lazy students pass by half the reasoning.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 90,
+    "required_changes": [
+      "The report grades status, counter and response CRC but never compares the 32-byte MAC in the accepted responses, so a wrong MAC still scores 21/21. Compare it, or state clearly that MAC is out of scope.",
+      "handle_auth already returns ERR_CRC / ERR_CMD / ERR_TOUCH before any replay logic, so the precedence rule named in problem.md is free. Move the dispatch into the student's code."
+    ],
+    "learning_goals_covered": [
+      "recognise that request identity is (nonce, challenge) and that a transport sequence number does not identify a request",
+      "implement a bounded replay window instead of one remembered request",
+      "reason about why a window alone is not enough and add the monotonic stale rule",
+      "keep a rejected request from moving the counter (the counter and CRC checks enforce this)"
+    ],
+    "cheating_risks": [
+      "Printing the expected ERR_REPLAY per nonce is enough to pass: a switch over 0x100/0x101/0x102/0x103/0x104/0x100 gives all 6 replay checks without a ring.",
+      "The 17 scripted requests are visible in renode/peripherals/MockUSBHIDHost.cs, so a case-by-case switch is achievable and stays sculpted to the sample.",
+      "The MAC is not compared, so a token that answers any accepted AUTH with a zero or stale 32-byte MAC scores the same as a correct one."
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+============================================
+  STM32F4 Mock HID Security Token Challenge
+  Renode-based microcontroller emulation
+============================================
+
+=== Building STM32F4 mock HID token firmware ===
+make: Entering directory '/workspace/firmware'
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o /workspace/build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o /workspace/build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=/workspace/build/token.map -nostdlib -ffreestanding /workspace/build/main.o /workspace/build/startup.o -o /workspace/build/token.elf
+arm-none-eabi-size /workspace/build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   2612	      0	    300	   2912	    b60	/workspace/build/token.elf
+make: Leaving directory '/workspace/firmware'
+=== Build complete ===
+-rwxr-xr-x. 1 root root 22704 Dec 14 04:39 /workspace/build/token.elf
+
+=== Running STM32F4 mock HID token scenario in Renode ===
+04:39:55.6927 [INFO] Loaded monitor commands from: /opt/renode/scripts/monitor.py
+[0mRenode, version 1.15.3.18516 (03756cb5-202409171017)
+
+
+[31;1m(monitor) [0mi @/workspace/renode/run_test.resc
+
+04:39:55.8647 [INFO] Including script: /workspace/renode/run_test.resc
+04:39:56.3607 [INFO] System bus created.
+04:39:57.1565 [INFO] sysbus: Detected gzipped file, ungzipping.
+04:39:57.1614 [INFO] sysbus: Successfully ungzipped.
+04:39:57.2339 [INFO] sysbus: Loaded SVD: /tmp/renode-29/137529f2-77a4-4989-9ba8-ee5878b11913.tmp. Name: STM32F40x. Description: STM32F40x.
+04:39:57.2518 [INFO] MOCK_USB_HOST: OUT seq=1 label=GET_INFO cmd=GET_INFO touch=0 nonce=0x00000000 challenge=101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F
+04:39:57.2622 [INFO] sysbus: Loading segment of 2612 bytes length at 0x8000000.
+04:39:57.2715 [INFO] sysbus: Loading segment of 300 bytes length at 0x8000A34.
+Starting STM32F4 mock HID security-token scenario...
+04:39:57.4407 [INFO] cpu: Guessing VectorTableOffset value to be 0x8000000.
+04:39:57.4440 [INFO] cpu: Setting initial values: PC = 0x800086B, SP = 0x20020000.
+04:39:57.4450 [INFO] token: Machine started.
+04:39:57.4771 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4794 [INFO] mockUsb: MOCK_USB_HOST: IN seq=1 label=GET_INFO status=OK counter=0 crc=OK mac=594B4D4F434B3100010200000000000000000000000000000000000000000000
+04:39:57.4794 [INFO] mockUsb: MOCK_USB_HOST: CHECK GET_INFO OK expected_status=OK status=OK expected_counter=0 counter=0
+04:39:57.4795 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=2 label=AUTH_FIRST cmd=AUTH touch=1 nonce=0x00000100 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+04:39:57.4795 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4802 [INFO] mockUsb: MOCK_USB_HOST: IN seq=2 label=AUTH_FIRST status=OK counter=1 crc=OK mac=A4947E477E60B3251C7A77B506A7AC00179B01445A276156CF81555613893EDA
+04:39:57.4802 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_FIRST OK expected_status=OK status=OK expected_counter=1 counter=1
+04:39:57.4803 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=3 label=REPLAY_NEXT_SEQ cmd=AUTH touch=1 nonce=0x00000100 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+04:39:57.4803 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4807 [INFO] mockUsb: MOCK_USB_HOST: IN seq=3 label=REPLAY_NEXT_SEQ status=ERR_REPLAY counter=1 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+04:39:57.4807 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_NEXT_SEQ OK expected_status=ERR_REPLAY status=ERR_REPLAY expected_counter=1 counter=1
+04:39:57.4808 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=4 label=AUTH_101 cmd=AUTH touch=1 nonce=0x00000101 challenge=2122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40
+04:39:57.4808 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4812 [INFO] mockUsb: MOCK_USB_HOST: IN seq=4 label=AUTH_101 status=OK counter=2 crc=OK mac=FFA1E174D76B11965D19FD491390ECC3338CFD95906E0AC8A77CFC82268CE949
+04:39:57.4812 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_101 OK expected_status=OK status=OK expected_counter=2 counter=2
+04:39:57.4812 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=5 label=AUTH_102 cmd=AUTH touch=1 nonce=0x00000102 challenge=22232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F4041
+04:39:57.4812 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4816 [INFO] mockUsb: MOCK_USB_HOST: IN seq=5 label=AUTH_102 status=OK counter=3 crc=OK mac=C8157B17DAB74EB700B5E44CC69F05ACF9F1504DD0AE085EA88474AC822B3027
+04:39:57.4817 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_102 OK expected_status=OK status=OK expected_counter=3 counter=3
+04:39:57.4817 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=6 label=AUTH_103 cmd=AUTH touch=1 nonce=0x00000103 challenge=232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142
+04:39:57.4817 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4821 [INFO] mockUsb: MOCK_USB_HOST: IN seq=6 label=AUTH_103 status=OK counter=4 crc=OK mac=304FB6D45802AFC84E3C8307096B34077A34855A2B164D45AAC930019D79AE36
+04:39:57.4821 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_103 OK expected_status=OK status=OK expected_counter=4 counter=4
+04:39:57.4822 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=7 label=REPLAY_DISTANCE_2 cmd=AUTH touch=1 nonce=0x00000101 challenge=2122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40
+04:39:57.4822 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4825 [INFO] mockUsb: MOCK_USB_HOST: IN seq=7 label=REPLAY_DISTANCE_2 status=ERR_REPLAY counter=4 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+04:39:57.4825 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_DISTANCE_2 OK expected_status=ERR_REPLAY status=ERR_REPLAY expected_counter=4 counter=4
+04:39:57.4825 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=5 label=REPLAY_SAME_SEQ cmd=AUTH touch=1 nonce=0x00000102 challenge=22232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F4041
+04:39:57.4825 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4829 [INFO] mockUsb: MOCK_USB_HOST: IN seq=5 label=REPLAY_SAME_SEQ status=ERR_REPLAY counter=4 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+04:39:57.4829 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_SAME_SEQ OK expected_status=ERR_REPLAY status=ERR_REPLAY expected_counter=4 counter=4
+04:39:57.4829 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=8 label=REPLAY_NO_TOUCH cmd=AUTH touch=0 nonce=0x00000103 challenge=232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142
+04:39:57.4829 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4832 [INFO] mockUsb: MOCK_USB_HOST: IN seq=8 label=REPLAY_NO_TOUCH status=ERR_TOUCH counter=4 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+04:39:57.4832 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_NO_TOUCH OK expected_status=ERR_TOUCH status=ERR_TOUCH expected_counter=4 counter=4
+04:39:57.4832 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=9 label=NONCE_NEW_CHALLENGE cmd=AUTH touch=1 nonce=0x00000103 challenge=333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152
+04:39:57.4833 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4836 [INFO] mockUsb: MOCK_USB_HOST: IN seq=9 label=NONCE_NEW_CHALLENGE status=OK counter=5 crc=OK mac=461969138B1C6B6D3C1F5371D2AB56ECF54DA33A95ED1B9009371D79ADF56730
+04:39:57.4836 [INFO] mockUsb: MOCK_USB_HOST: CHECK NONCE_NEW_CHALLENGE OK expected_status=OK status=OK expected_counter=5 counter=5
+04:39:57.4836 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=10 label=AUTH_104 cmd=AUTH touch=1 nonce=0x00000104 challenge=2425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40414243
+04:39:57.4836 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4840 [INFO] mockUsb: MOCK_USB_HOST: IN seq=10 label=AUTH_104 status=OK counter=6 crc=OK mac=E3B3A8E443155E123A37B948DEC7CA20D2C5BD49BC0E6C48C3B774A9E06F5CDD
+04:39:57.4840 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_104 OK expected_status=OK status=OK expected_counter=6 counter=6
+04:39:57.4840 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=11 label=AUTH_105 cmd=AUTH touch=1 nonce=0x00000105 challenge=25262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F4041424344
+04:39:57.4853 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4856 [INFO] mockUsb: MOCK_USB_HOST: IN seq=11 label=AUTH_105 status=OK counter=7 crc=OK mac=C28B4D470FC24E8916F7BCAE14B423B51EB1B5F5532C48D75CD9DE07F9619898
+04:39:57.4856 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_105 OK expected_status=OK status=OK expected_counter=7 counter=7
+04:39:57.4857 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=12 label=AUTH_106 cmd=AUTH touch=1 nonce=0x00000106 challenge=262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445
+04:39:57.4857 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4859 [INFO] mockUsb: MOCK_USB_HOST: IN seq=12 label=AUTH_106 status=OK counter=8 crc=OK mac=BC61AC708FBEFF4CFA7919363E4E187B3F7B3CC60D83944A0F499CEAEBB299A7
+04:39:57.4859 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_106 OK expected_status=OK status=OK expected_counter=8 counter=8
+04:39:57.4860 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=13 label=AUTH_107 cmd=AUTH touch=1 nonce=0x00000107 challenge=2728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40414243444546
+04:39:57.4860 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4863 [INFO] mockUsb: MOCK_USB_HOST: IN seq=13 label=AUTH_107 status=OK counter=9 crc=OK mac=641F792A246C2191B9E2585240F5FACF7A84A977DD3BC5665ABCCCAD0D0C052A
+04:39:57.4864 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_107 OK expected_status=OK status=OK expected_counter=9 counter=9
+04:39:57.4864 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=14 label=AUTH_108 cmd=AUTH touch=1 nonce=0x00000108 challenge=28292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F4041424344454647
+04:39:57.4864 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4867 [INFO] mockUsb: MOCK_USB_HOST: IN seq=14 label=AUTH_108 status=OK counter=10 crc=OK mac=5AC3DFD43B6DD05EAB28E41D32A2905ED72FBF3CFE8CAA1DAF4CC65B0C06AC2B
+04:39:57.4867 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_108 OK expected_status=OK status=OK expected_counter=10 counter=10
+04:39:57.4867 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=15 label=REPLAY_STALE cmd=AUTH touch=1 nonce=0x00000100 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+04:39:57.4867 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4870 [INFO] mockUsb: MOCK_USB_HOST: IN seq=15 label=REPLAY_STALE status=ERR_REPLAY counter=10 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+04:39:57.4870 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_STALE OK expected_status=ERR_REPLAY status=ERR_REPLAY expected_counter=10 counter=10
+04:39:57.4870 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=16 label=REPLAY_IN_WINDOW cmd=AUTH touch=1 nonce=0x00000104 challenge=2425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40414243
+04:39:57.4870 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4873 [INFO] mockUsb: MOCK_USB_HOST: IN seq=16 label=REPLAY_IN_WINDOW status=ERR_REPLAY counter=10 crc=OK mac=0000000000000000000000000000000000000000000000000000000000000000
+04:39:57.4873 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_IN_WINDOW OK expected_status=ERR_REPLAY status=ERR_REPLAY expected_counter=10 counter=10
+04:39:57.4873 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=17 label=AUTH_FRESH cmd=AUTH touch=1 nonce=0x00000109 challenge=292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748
+04:39:57.4873 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+04:39:57.4876 [INFO] mockUsb: MOCK_USB_HOST: IN seq=17 label=AUTH_FRESH status=OK counter=11 crc=OK mac=C724CDB3AF72DAEFA3ED5D24EA217C70C96A9E3F67F8A913AE513D39E949D2A1
+04:39:57.4876 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_FRESH OK expected_status=OK status=OK expected_counter=11 counter=11
+04:39:57.4877 [INFO] mockUsb: MOCK_USB_HOST: SCRIPT_DONE
+04:40:00.4471 [INFO] token: Machine paused.
+Scenario complete
+[;032mR[0m[;032me[0m[;032mn[0m[;032mo[0m[;032md[0m[;032me[0m[;032m [0m[;032mi[0m[;032ms[0m[;032m [0m[;032mq[0m[;032mu[0m[;032mi[0m[;032mt[0m[;032mt[0m[;032mi[0m[;032mn[0m[;032mg[0m[;032m
+[0m[;032m
+[0m[;032m
+[0m[0m[0m04:40:00.4706 [INFO] token: Disposed.
+
+=== Token UART Output ===
+TOKEN: boot YK-MOCK challenge-response
+TOKEN: resident secret loaded, touch-required auth enabled
+TOKEN: GET_INFO seq=1 status=OK
+TOKEN: AUTH seq=2 touch=1 nonce=0x00000100 status=OK counter=1
+TOKEN: AUTH seq=3 touch=1 nonce=0x00000100 status=ERR_REPLAY
+TOKEN: AUTH seq=4 touch=1 nonce=0x00000101 status=OK counter=2
+TOKEN: AUTH seq=5 touch=1 nonce=0x00000102 status=OK counter=3
+TOKEN: AUTH seq=6 touch=1 nonce=0x00000103 status=OK counter=4
+TOKEN: AUTH seq=7 touch=1 nonce=0x00000101 status=ERR_REPLAY
+TOKEN: AUTH seq=5 touch=1 nonce=0x00000102 status=ERR_REPLAY
+TOKEN: AUTH seq=8 touch=0 nonce=0x00000103 status=ERR_TOUCH
+TOKEN: AUTH seq=9 touch=1 nonce=0x00000103 status=OK counter=5
+TOKEN: AUTH seq=10 touch=1 nonce=0x00000104 status=OK counter=6
+TOKEN: AUTH seq=11 touch=1 nonce=0x00000105 status=OK counter=7
+TOKEN: AUTH seq=12 touch=1 nonce=0x00000106 status=OK counter=8
+TOKEN: AUTH seq=13 touch=1 nonce=0x00000107 status=OK counter=9
+TOKEN: AUTH seq=14 touch=1 nonce=0x00000108 status=OK counter=10
+TOKEN: AUTH seq=15 touch=1 nonce=0x00000100 status=ERR_REPLAY
+TOKEN: AUTH seq=16 touch=1 nonce=0x00000104 status=ERR_REPLAY
+TOKEN: AUTH seq=17 touch=1 nonce=0x00000109 status=OK counter=11
+TOKEN: SCRIPT COMPLETE
+
+=== Validation ===
+[PASS] Token boot
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[PASS] REPLAY_NEXT_SEQ
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[PASS] REPLAY_DISTANCE_2
+[PASS] REPLAY_SAME_SEQ
+[PASS] REPLAY_NO_TOUCH
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] AUTH_104
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] REPLAY_STALE
+[PASS] REPLAY_IN_WINDOW
+[PASS] AUTH_FRESH
+[PASS] Script completion
+
+=== Generating HTML report ===
+[report] HTML report saved -> /workspace/output/report.html
+[PASS] report.html written to /workspace/output
+
+=== Summary ===
+functional: 12 / 12 passed
+replay: 6 / 6 passed
+
+>>> ALL TOKEN SECURITY CHECKS PASSED <<<
+Full log: logs/run-01.log
+Full report: output/report.html
