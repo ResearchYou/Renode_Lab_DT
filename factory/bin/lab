@@ -25,7 +25,22 @@ SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30
 # "nobody", which ssh refuses).
 if [[ -n ${LAB_SSH_CONFIG:-} ]]; then SSH_OPTS=(-F "$LAB_SSH_CONFIG" "${SSH_OPTS[@]}"); fi
 
-rssh() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
+# ssh exits 255 when it cannot connect or open a session: every lab call shares one
+# ControlMaster connection, and sshd allows 10 sessions per connection, so a burst of
+# parallel runs (workers plus personas) gets refused. Retry those with a jittered backoff;
+# any other exit code is the command's own and is returned at once.
+retry255() {
+    local attempt rc
+    for attempt in 1 2 3 4 5 6; do
+        rc=0
+        "$@" || rc=$?
+        [ "$rc" -ne 255 ] && return "$rc"
+        echo "lab: ssh refused (attempt $attempt of 6), retrying" >&2
+        sleep $(( attempt + RANDOM % 4 ))
+    done
+    return 255
+}
+rssh() { retry255 ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 # The remote login shell is fish, so arguments travel as base64-encoded JSON.
 remote() {
     local b64
@@ -56,7 +71,7 @@ cmd_build() {
     done
     [ -n "$image" ] || die "build needs --image"
     local ctx; ctx="$(slug "$image")"
-    rsync -a --delete --delete-excluded -e "ssh ${SSH_OPTS[*]}" \
+    retry255 rsync -a --delete --delete-excluded -e "ssh ${SSH_OPTS[*]}" \
         --exclude .git --exclude output/ --exclude lab-runs/ --exclude node_modules/ \
         --exclude __pycache__/ --exclude .pytest_cache/ --exclude build/ \
         "$src/" "$HOST:/srv/lab/contexts/$ctx/"
@@ -87,7 +102,7 @@ cmd_run() {
         [ -d "$fw" ] || die "firmware directory not found: $fw"
         local tgz; tgz="$(mktemp --suffix=.tgz)"
         tar czf "$tgz" --exclude build --exclude .git --exclude __pycache__ -C "$fw" .
-        scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
+        retry255 scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
         rm -f "$tgz"
         args+=(--firmware-tar "/srv/lab/runs/_uploads/$id.tgz")
     fi
@@ -96,7 +111,8 @@ cmd_run() {
     local rc=$?
     set -e
     mkdir -p "$out"
-    rsync -a -e "ssh ${SSH_OPTS[*]}" "$HOST:/srv/lab/runs/$id/" "$out/" || echo "lab: could not copy run directory back" >&2
+    retry255 rsync -a -e "ssh ${SSH_OPTS[*]}" "$HOST:/srv/lab/runs/$id/" "$out/" \
+        || echo "lab: could not copy run directory back" >&2
     echo "lab: run directory copied to $out"
     return $rc
 }
