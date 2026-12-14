@@ -46,6 +46,13 @@ Lessons for planning workers:
 | bms-01-pack | accepted after a review fix (voltchain 8cb9766) | 84 min | 450 tool calls | 54.6 M / 149 k | Worker delivered the trusted C pack model, chain framing, a bit-identical Python mirror, 16 C tests, 6 pytest and the target simulator (TARGETS OK, ARM -Werror build clean). Review found the spec one byte short on the chain record (14 bytes of fields for "15"); the worker had padded it with a per-record type byte. Replaced by `seq` (SNAPSHOT count mod 256, lets the BMU spot a CMU that missed a snapshot); spec now states big-endian fields, truncating views and the 4.214 V no-BMU peak. Cluster rerun after the fix: all pass. |
 | 10b-spike-can-bus-measure | stopped at the time limit, no measurements | 120 min | 550 tool calls | 77.1 M / 141 k | Worker reported (unverified) that the stock CAN hub path crashes in `CANMessageFrame.ToSocketCAN`, then wrote its own Python hub; `TransmitData` reached the hub but no receiver saw a frame while `RunFor` ran under serial execution. It spent the second hour on IronPython reflection. CAN stays parked until a narrowed spike reproduces the crash with a two-node stock `CANHub`. |
 
+## Platform lab audit (existing challenge images)
+
+| Image | Finding | Evidence | Action |
+|---|---|---|---|
+| `challenge-platform/digital-twin:stm32f4-yubikey-bugfix` | **Wrong firmware.** Its problem.md is the replay-bug challenge (AUTH, nonce, ERR_REPLAY), but the firmware is the HMAC-SHA1 validation twin (`validation/hmac-sha1-functional-twin`): no AUTH command, and the untouched starter passes all 11 checks. A participant has nothing to fix. | run yk-asis, exit 0, `HMAC-SHA1 FUNCTIONAL VALIDATION PASSED` | needs a rebuild from `stm32f4/yubikey-challenge-response` (production tag: user decision) |
+| same | **100 s lost per run.** Renode 1.15.3's STM32F4 platform downloads `STM32F40x.svd.gz` from dl.antmicro.com at start; pods have no DNS, so five 20 s retries. | yk-asis cmd 107.8 s | yubikey/persona-r1 6104e52 caches the SVD at build time: renode-lab/yubikey:r1 starter 7.2 s, replay check fails as intended (yk-r1-starter) |
+
 ## Spike results
 
 | Spike | Answer | Evidence |
