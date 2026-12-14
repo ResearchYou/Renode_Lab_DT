@@ -26,6 +26,10 @@ long_lines = "".join(f"line {i}\\n" for i in range(1, int(os.environ.get("FAKE_L
                              "[FAIL] replay refused: got accept\\n@@LAB_METRICS@@ {}\\n")
 if os.environ.get("FAKE_INFRA") == "1":
     sys.exit(1)
+once = out / "infra-once"
+if os.environ.get("FAKE_INFRA_ONCE") == "1" and not once.exists():
+    once.write_text("failed once")
+    sys.exit(143)
 (out / "output" / "output").mkdir(parents=True, exist_ok=True)
 (out / "output" / "output" / "report.html").write_text("<html>report</html>")
 if os.environ.get("FAKE_RESULTS") == "1":

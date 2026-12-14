@@ -73,9 +73,26 @@ def test_infra_failure_refunds_run(session: Path) -> None:
 
     assert result.returncode == 2
     assert "The twin could not start (platform problem, not your code). This run was not counted." in result.stdout
+    assert "trying once more" in result.stdout
+    assert "Cause: the lab command ended with code 1 without a result." in result.stdout
     state = read_state(session)
     assert (state["runs_left"], state["block_runs"], state["passed"]) == (18, 0, False)
     assert state["runs"][0]["infra_error"] is True
+    assert state["runs"][0]["retried"] is True
+    assert "Nothing was built or run" in (workspace / "logs" / "run-01.log").read_text()
+
+
+def test_one_platform_failure_is_retried_and_the_run_counts(session: Path) -> None:
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "FAKE_INFRA_ONCE": "1", "FAKE_PASS": "1"})
+
+    assert result.returncode == 0
+    assert "the run was stopped on the cluster before it started); trying once more." in result.stdout
+    state = read_state(session)
+    assert state["runs"][0]["infra_error"] is False and state["runs"][0]["retried"] is True
+    assert state["passed"] is True
+    args = json.loads((session / "runs" / "r01" / "args.json").read_text())
+    assert args[args.index("--id") + 1].endswith("-r01b")
 
 
 def test_participant_view_hides_lab_markers(session: Path) -> None:

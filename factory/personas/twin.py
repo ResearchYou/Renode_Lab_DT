@@ -210,21 +210,17 @@ def run_command(state: dict[str, Any], private: Path) -> int:
         return 2
 
 
-def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str) -> int:
-    save_firmware_tgz(workspace / "firmware", run_dir / "firmware.tgz")
-    (run_dir / "firmware.sha256").write_text(firmware_digest(workspace / "firmware") + "\n", encoding="utf-8")
-    record: dict[str, Any] = {"started": stamp}
-
+def lab_attempt(state: dict[str, Any], workspace: Path, run_dir: Path, run_id: str) -> tuple[int, dict[str, Any]]:
+    """One `lab run`; returns its exit code and metrics.json (empty when the lab left none)."""
+    (run_dir / "metrics.json").unlink(missing_ok=True)
     command = [
         state["lab"], "run", "--image", state["image"], "--firmware", str(workspace / "firmware"),
-        "--id", f"{state['run_prefix']}-{run_dir.name}", "--out", str(run_dir),
+        "--id", run_id, "--out", str(run_dir),
         "--collect", "/workspace/output", "--cpu", state["cpu"], "--mem", state["mem"],
         "--timeout", str(state["timeout"]),
     ]
     for item in state["env"]:
         command += ["--env", item]
-
-    started = time.monotonic()
     # Capture rather than hand the file to the child: a child process of the lab that
     # inherits our stdout keeps the file offset, so later writes would land over it.
     try:
@@ -234,16 +230,41 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
     except OSError as exc:
         output = f"Could not start {command[0]}: {exc}\n".encode()
         exit_code = 127
-    (run_dir / "console.txt").write_bytes(output)
-    record["wall_seconds"] = round(time.monotonic() - started, 1)
-
-    metrics: dict[str, Any] = {}
+    with (run_dir / "console.txt").open("ab") as console:
+        console.write(output)
     try:
         loaded = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
-        if isinstance(loaded, dict):
-            metrics = loaded
     except (OSError, json.JSONDecodeError):
-        metrics = {}
+        loaded = {}
+    return exit_code, loaded if isinstance(loaded, dict) else {}
+
+
+def infra_reason(metrics: dict[str, Any], exit_code: int) -> str:
+    """One plain sentence on why the platform did not run the firmware."""
+    status = metrics.get("status")
+    if status:
+        detail = str(metrics.get("error") or "").strip()
+        return f"the cluster reported {status}" + (f" ({detail[:160]})" if detail else "")
+    if exit_code == 143:
+        return "the run was stopped on the cluster before it started"
+    return f"the lab command ended with code {exit_code} without a result"
+
+
+def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str) -> int:
+    save_firmware_tgz(workspace / "firmware", run_dir / "firmware.tgz")
+    (run_dir / "firmware.sha256").write_text(firmware_digest(workspace / "firmware") + "\n", encoding="utf-8")
+    record: dict[str, Any] = {"started": stamp}
+
+    started = time.monotonic()
+    run_id = f"{state['run_prefix']}-{run_dir.name}"
+    exit_code, metrics = lab_attempt(state, workspace, run_dir, run_id)
+    if metrics.get("status") not in INFRA_STATUSES:
+        # A platform hiccup (a stopped job, a refused ssh session) is not the participant's
+        # problem: try once more before reporting it, under a fresh run id.
+        print(f"The twin did not start ({infra_reason(metrics, exit_code)}); trying once more.", flush=True)
+        record["retried"] = True
+        exit_code, metrics = lab_attempt(state, workspace, run_dir, f"{run_id}b")
+    record["wall_seconds"] = round(time.monotonic() - started, 1)
 
     if metrics and metrics.get("status") in INFRA_STATUSES:
         try:
@@ -274,13 +295,17 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
     else:
         state["runs_left"] += 1
         state["block_runs"] -= 1
+        reason = infra_reason(metrics, exit_code)
         record.update({"n": len(state["runs"]) + 1, "block": state["block"], "exit_code": exit_code,
-                       "passed": False, "infra_error": True})
+                       "passed": False, "infra_error": True, "infra_reason": reason})
+        # leave something to read: the participant saw "no log, nothing to look at" before
+        save_log(workspace, f"run-{run_dir.name[1:]}.log",
+                 [f"The twin did not start: {reason}.", "Nothing was built or run, and this run was not counted."])
 
     state["runs"].append(record)
     save_state(private, state)
     if "infra_error" in record and record["infra_error"]:
-        print(INFRA_FAILED)
+        print(f"{INFRA_FAILED} Cause: {record['infra_reason']}.")
         return 2
     return 0 if exit_code == 0 else 1
 
