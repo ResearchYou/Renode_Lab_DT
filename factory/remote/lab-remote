@@ -58,10 +58,14 @@ exit $rc
 
 
 def kubectl(*args: str, input_text: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+    proc = subprocess.run(
         ["kubectl", "--kubeconfig", KUBECONFIG, "-n", NAMESPACE, *args],
-        input=input_text, capture_output=True, text=True, check=check,
+        input=input_text, capture_output=True, text=True, check=False,
     )
+    if check and proc.returncode != 0:
+        # The client only sees what lab-remote prints: give it kubectl's reason, not a traceback.
+        raise SystemExit(f"lab-remote: kubectl {' '.join(args[:2])} failed: {proc.stderr.strip()}")
+    return proc
 
 
 def qualify(image: str) -> str:
@@ -367,9 +371,11 @@ def run_job(args: argparse.Namespace) -> int:
     if never:
         emit({"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never})
         return 2
-    kubectl("apply", "-f", "-", input_text=json.dumps(cm))
+    # `create`, not `apply`: both were deleted above, and client-side apply copies the whole
+    # object into an annotation capped at 256 KiB, which refused tarballs over about 190 KB.
+    kubectl("create", "-f", "-", input_text=json.dumps(cm))
     created = time.time()
-    kubectl("apply", "-f", "-", input_text=json.dumps(job_manifest(args, image, has_firmware)))
+    kubectl("create", "-f", "-", input_text=json.dumps(job_manifest(args, image, has_firmware)))
 
     result: dict = {"command": "run", "run_id": args.run_id, "image": image, "cmd": args.cmd,
                     "cpu": args.cpu, "mem": args.mem, "job_created": created,
