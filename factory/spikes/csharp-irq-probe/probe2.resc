@@ -1,0 +1,13 @@
+include @/work/t/TickIrq.cs
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "hub: Miscellaneous.TickIrq @ sysbus 0x50000000 { IRQ -> nvic@62 }"
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus WriteDoubleWord 0x080FC000 2
+sysbus.usart2 CreateFileBackend @/tmp/out2/n0.log true
+emulation SetGlobalSerialExecution true
+emulation RunFor "00:00:03.100000"
+sysbus.hub Ticks
+sysbus.hub Seq
+quit
