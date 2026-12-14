@@ -35,20 +35,22 @@ IIIC (ISO 13851); stop categories and reset on a falling edge (ISO 13849-1); mut
 
 | Node | Role | Firmware | UARTs |
 |---|---|---|---|
-| n0 | Safety channel A | participant | USART1 = cellnet, USART2 = crosslink, USART3 = console |
+| n0 | Safety channel A | participant | USART1 = cellnet, USART3 = crosslink, USART2 = console |
 | n1 | Safety channel B (same ELF) | participant | same as n0 |
-| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART3 = evidence log |
-| n3 | Network (repeater between plantnet and cellnet) and fault injector | trusted | USART1 = plantnet, USART2 = cellnet, USART3 = injection log |
-| n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART3 = HMI log |
+| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART2 = evidence log |
+| n3 | Network (repeater between plantnet and cellnet) and fault injector | trusted | USART1 = plantnet, USART3 = cellnet, USART2 = injection log |
+| n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART2 = HMI log |
 
 Hubs: `plantnet` (n2, n3), `cellnet` (n0, n1, n3, n4), `crosslink` (n0, n1). The participant
 cannot reach plantnet. Every node on cellnet sees every frame and filters by destination.
 
-Channel identity: one ELF for both channels. Before start the platform writes the word
-`0x0000000A` (n0) or `0x0000000B` (n1) at `0x0800C000` (flash sector 3, reserved in the board
-overlay); the firmware reads it once at boot. Any other value means "not a channel": the
-firmware must stay safe (valve off) and print `PG_FATAL identity`. (Spike Q1 confirms the
-mechanism; fallback: the STM32 UID registers.)
+USART2 is the Zephyr console on `stm32f4_disco`, so every node logs there.
+
+Channel identity: one ELF for both channels. Before start the platform writes the role word
+`0x0000000A` (n0) or `0x0000000B` (n1) at `0x080FC000` (last flash sector, the convention of
+AquaLine and QuakeNet, written with `sysbus WriteDoubleWord` after `LoadELF`); the firmware
+reads it once at boot. Any other value means "not a channel": the firmware must stay safe
+(valve off) and print `PG_FATAL identity`.
 
 ## 3. Network and safety telegrams (the participant's datasheet, `include/pressguard.h`)
 
@@ -135,7 +137,7 @@ g = 400 - p.
   closing at 250 mm/s (1.58 s) -> mute zone, slow to BDC (0.6 s) -> dwell 200 ms at BDC ->
   up valve until TDC (1.33 s). About 3.7 s, plus the operator.
 
-Evidence (n2 USART3): `PLANT t_us p v` at 100 Hz; events `EVT t_us kind ...` (curtain_break,
+Evidence (n2 USART2): `PLANT t_us p v` at 100 Hz; events `EVT t_us kind ...` (curtain_break,
 curtain_clear, hand_at_hazard, estop, reset, two_hand, valve_cmd ch=A|B down=0|1 seq=N,
 valve_state, stroke_done, abort); `IO conn=... error=crc|sequence|timeout` for the IO
 block's own detections.
@@ -252,7 +254,7 @@ roughly 85-95 ms after the break, 30-40 ms before the hand arrives. About 12-15 
 
 | Task | Content | Acceptance |
 |---|---|---|
-| ps-sp | Spike: Q1 per-machine identity word at 0x0800C000 written from the .resc (and the UID fallback); Q2 halting one machine at a virtual time (`machine Pause` from a timed hook, or `cpu IsHalted`) while the rest runs, and what its hub peers see; Q3 jitter of a 2 ms Zephyr k_timer scan and of 4 ms telegrams across 5 machines; Q4 a trusted 1 kHz physics loop in Zephyr on STM32F4 (CPU cost); Q5 a forwarding node between two hubs: added latency and byte-exact injection; Q6 wall time per virtual second for the 5-node topology at quantum 100 us | FINDINGS.md with numbers, run ids |
+| ps-sp | Spike: Q1 one ELF on two machines told apart by the role word at 0x080FC000; Q2 halting one machine at a virtual time (`machine Pause` from a timed hook, or `cpu IsHalted`) while the rest runs, and what its hub peers see; Q3 jitter of a 2 ms Zephyr k_timer scan and of 4 ms telegrams across 5 machines; Q4 a trusted 1 kHz physics loop in Zephyr on STM32F4 (CPU cost); Q5 a forwarding node between two hubs: added latency and byte-exact injection; Q6 wall time per virtual second for the 5-node topology at quantum 100 us | FINDINGS.md with numbers, run ids |
 | ps-01 | Trusted common C library (transport frame, CRCs, PDUs) with a bit-identical Python mirror and tests; the plant n2 (physics, operator, IO block) with the evidence log | native tests, plant-only run with a scripted fake controller |
 | ps-02 | n3 network + injector (F1-F9), n4 HMI, `generate_plan.py`, .resc generator | injection log matches the plan; byte-level unit tests |
 | ps-03 | Reference channel firmware; measurements (reaction distributions, stop positions, wall cost) | all checks pass on 5 seeds |
