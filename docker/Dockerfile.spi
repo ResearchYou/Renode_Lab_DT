@@ -16,7 +16,24 @@ RUN apt-get update \
     python3 \
     python3-matplotlib \
     ca-certificates \
+    wget \
     && rm -rf /var/lib/apt/lists/*
+
+# Renode platform files apply an SVD from dl.antmicro.com at every start. Cluster pods have
+# no DNS, so each run spent about 100 s in five download retries. Fetch every referenced
+# SVD once here (platforms, plugin scripts, the RP2040 platform file) at its original name
+# in one fixed directory, point all references at the local copy, and fail if one is left.
+RUN mkdir -p /opt/renode/svd \
+    && grep -rhoE '@https://dl\.antmicro\.com/projects/renode/svd/[^ @"]+' /opt/renode /opt/renode-rp2040 \
+       | xargs -rn1 basename | sort -u > /tmp/svd-names \
+    && test -s /tmp/svd-names \
+    && while read -r name; do \
+        wget -q -O "/opt/renode/svd/$name" "https://dl.antmicro.com/projects/renode/svd/$name"; \
+       done < /tmp/svd-names \
+    && grep -rlE '@https://dl\.antmicro\.com/projects/renode/svd/' /opt/renode /opt/renode-rp2040 \
+       | xargs -r sed -i -E 's#@https://dl\.antmicro\.com/projects/renode/svd/([^ @"]+)#@/opt/renode/svd/\1#g' \
+    && ! grep -rq 'dl.antmicro.com/projects/renode/svd/' /opt/renode /opt/renode-rp2040 \
+    && rm /tmp/svd-names
 
 RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode
 
@@ -25,6 +42,15 @@ WORKDIR /workspace
 COPY docker/scripts/ /workspace/scripts/
 COPY renode/ /workspace/renode/
 COPY firmware/ /workspace/firmware/
+# Pristine copies: the persona harness and the IDE seed participant workspaces from these.
+COPY firmware/ /workspace/firmware_seed/
+COPY ide/problem/ /workspace/problem_seed/
 RUN chmod +x /workspace/scripts/*.sh
 
-ENTRYPOINT ["/bin/bash"]
+# Renode 1.16 made the LoadELF start address a mandatory argument; these scenario calls predate it.
+# 0 starts at the ELF entry point, as it used to.
+RUN sed -i 's#^sysbus LoadELF @#sysbus LoadELF @#' /workspace/renode/scripts/spi_test.resc
+
+# The shared image entrypoint builds RP2040 firmware and runs run_test.sh; this lab needs
+# its STM32 firmware built with make and run_spi_test.sh to run.
+ENTRYPOINT ["/bin/bash", "/workspace/scripts/build_spi_firmware.sh"]
