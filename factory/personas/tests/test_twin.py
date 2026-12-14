@@ -86,7 +86,28 @@ def test_participant_view_hides_lab_markers(session: Path) -> None:
     assert "@@LAB_START@@" not in view and "@@LAB_METRICS@@" not in view
     assert "build ok" in view
     assert "[PASS] frame crc" in view
-    assert view.rstrip().endswith("Full report: output/report.html")
+    assert "lines not shown" not in view
+    assert view.rstrip().endswith("Full log: logs/run-01.log\nFull report: output/report.html")
+    workspace = Path(read_state(session)["workspace"])
+    saved = (workspace / "logs" / "run-01.log").read_text()
+    assert saved == "build ok\n[PASS] frame crc\n[FAIL] replay refused: got accept\n"
+
+
+def test_long_log_shows_head_and_tail_and_saves_the_whole_log(session: Path) -> None:
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "FAKE_LONG_LOG": "400"})
+
+    lines = result.stdout.splitlines()
+    # 403 log lines: build ok, line 1..400, two check lines. Head 60, marker, tail 200.
+    assert lines[1] == "build ok" and lines[60] == "line 59"
+    assert lines[61] == "[... 143 lines not shown here; the whole log is in logs/run-01.log ...]"
+    assert lines[62] == "line 203"
+    assert "line 60\n" not in result.stdout and "line 202\n" not in result.stdout
+    assert "[FAIL] replay refused: got accept" in result.stdout
+    workspace = Path(read_state(session)["workspace"])
+    saved = (workspace / "logs" / "run-01.log").read_text().splitlines()
+    assert len(saved) == 403 and saved[60] == "line 60" and saved[-1] == "[FAIL] replay refused: got accept"
+    assert not (workspace / "firmware" / "logs").exists()
 
 
 def test_report_section_from_results_json(session: Path) -> None:
@@ -207,7 +228,9 @@ def test_check_runs_lab_with_command_and_cap(session: Path) -> None:
     assert first.returncode == 1  # the fake lab exits 1 unless FAKE_PASS=1
     assert "[PASS] frame crc" in first.stdout
     assert "@@LAB_" not in first.stdout
-    assert first.stdout.rstrip().endswith("check finished with exit code 1.")
+    assert first.stdout.rstrip().endswith("Full log: logs/check-01.log\ncheck finished with exit code 1.")
+    workspace = Path(state["workspace"])
+    assert "[PASS] frame crc" in (workspace / "logs" / "check-01.log").read_text()
     args = json.loads((session / "checks" / "c01" / "args.json").read_text())
     assert args[args.index("--cmd") + 1] == "make -C /workspace/firmware test"
     assert args[args.index("--id") + 1] == "p-0123abcd-c01"

@@ -46,6 +46,8 @@ You work only inside the workspace directory:
 - `problem/`: the task statement. `renode/`: notes about the emulated hardware.
 - `run-twin`: builds your firmware and runs it on the emulated hardware, like the
   **Run** button in the IDE. Type `run-twin` alone (no `./`, no pipes, no other commands). It prints the build output, the run log and the check results.
+  A long log shows its first and last lines; the whole log is saved as `logs/run-NN.log`
+  (and `logs/check-NN.log` for `check`), like scrolling back in the IDE terminal.
   The full report is then in `output/report.html` (and `output/results.json` if present).
 - `hint`: shows the next hint from the TA's hint ladder; `hint N` asks for hint N (the brief
   lists the topics), like asking the TA about one thing. Hints are counted; asking again for a
