@@ -1,0 +1,51 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": false,
+  "minutes_spent": 415,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 5,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "SipHash-2-4 round order and rotation targets: my round mixed v3 and v0, rotated the wrong register in the second half and swapped the 17/16/21 shifts. The sample only prints FAIL, never the expected value or a step trace, so I could not see where my intermediate state diverged from the reference.",
+      "minutes": 120,
+      "resolved_by": "never fully resolved; hint 2 only described the final block, which was already right"
+    },
+    {
+      "what": "The native build treats warnings as errors, so two helper functions not called yet (slot_erased, record_valid) stopped the compile with 'defined but not used'. Fix was __attribute__((unused)).",
+      "minutes": 10,
+      "resolved_by": "compiler error text plus the starter's own use of the attribute on crc32"
+    },
+    {
+      "what": "My debug printf never appeared: the GHOST_SIP_DEBUG getenv flag is not forwarded into the native build, and I had switched tracing on after the message rounds, so two runs of trace showed the finalisation instead of the round under test.",
+      "minutes": 20,
+      "resolved_by": "printing unconditionally and moving the flag to the top of the function"
+    }
+  ],
+  "confusing_terms": [
+    "lane 0 / lane 1 in the ratchet input",
+    "non-erased invalid slot, conservatively advance two lease widths",
+    "torn body / torn commit",
+    "the two half-round referencing style 'a += b; d ^= a; b = rotl(b,13)' with no register names"
+  ],
+  "best_moment": "Watching the recovery area go from 0/7 to 7/7 and then endurance 2/2 without touching anything but my own journal code, because the two-page scan and the commit-word-last order behaved exactly as my oscilloscope instincts said they should.",
+  "worst_moment": "The thirteenth failing run on SipHash where the empty message still produced ef37b8f6 instead of 726fdb47 and I had already rewritten the same nine-line round four times with nothing new to read.",
+  "suggestions": [
+    "Print the expected value next to the got value on a failing known-answer check, as problem.md promises but the sample does not do.",
+    "Name the registers in the round reference (v0..v3) instead of a/b/c/d, and list all steps with their rotation sizes, so a hardware person can follow it without knowing the macro idiom.",
+    "Add a sample check that dumps the v0..v3 state after the first compression round, not only the final result.",
+    "Make GHOST_SIP_DEBUG actually work by passing the environment into the native build, or drop the getenv and print always.",
+    "Split the native suite so the non-crypto areas can be run alone; with SipHash broken every wire-format check reads as red even when the journal is correct.",
+    "And the epoch cap of 1,000,000: say whether it is inclusive, as the journal and packet tables are otherwise exact."
+  ],
+  "quote": "It is the closest thing to board bring-up I have seen in a firmware lab, and the flash and recovery part is genuinely well specified, but a half-remembered crypto primitive stops you dead because the suite tells you only that you are wrong."
+}

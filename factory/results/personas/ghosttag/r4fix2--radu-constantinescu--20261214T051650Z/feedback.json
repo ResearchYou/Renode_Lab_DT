@@ -1,0 +1,65 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": false,
+  "minutes_spent": 300,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 5,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 4, 3, 2, 2, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The record layout: the record's generation domain sits in the high-order bytes of the little-endian epoch, so my first version stored epoch 16 as bytes 10 00 00 00 and not 00 00 00 10. From the suite's 'expected' I read only 'true/false' and spent runs on both directions.", "minutes": 45, "resolved_by": "the fake-flash dump after a run; spec 1.2 after, but not reliably"},
+    {"what": "The rollover rule 'erase the other page' — three different interpretations (erase the other page from slot 0; erase the page just filled at its next slot; refill after erase) each ended in another geometry", "minutes": 70, "resolved_by": "partly; the page-rollover area is green now, the endurance erase count is still open"},
+    {"what": "The failing endurance check 'two-page journal needs one erase across 2000 epochs' - 'expected 1 got 0' prints only when the fixture has a complete history, and the fake-flash dump in 'check' only uploads part of the epoch run, so the dump ended mid-page after 256 epochs", "minutes": 40, "resolved_by": "stays open"},
+    {"what": "The trap 'fresh record stores resume epoch 16 at bytes 8..11': green means only that byte 8 reads 16. A fresh record put on an unsupported key order reads green by accident and only looks broken at the clock.", "minutes": 20, "resolved_by": "self-found"},
+    {"what": "No way to see which page my journal writes to; PAGE/ERASED lines for this were pure guesswork until a printf stood inside the erase.", "minutes": 35, "resolved_by": "own printf"}
+  ],
+  "confusing_terms": [
+    "Erase the other page",
+    "resume epoch",
+    "generation",
+    "erase count",
+    "corrupted rollover record falls back without epoch reuse"
+  ],
+  "best_moment": "The moment the first nine SipHash vectors, the ratchet epoch-16 answer and the 28-byte packet layout all came green on the first try, because the contract had enough detail to derive them without guessing.",
+  "worst_moment": "The fifth time the endurance counter said 'expected 1 got 0' with a dump that showed a wholly clean 250-write run and I had no way to tell which of 'erase', 'count it' or 'somewhere else' the grader wanted at exactly that point.",
+  "suggestions": [
+    "One short intro sentence in §1 with the goal and the SipHash prerequisite, before any table.",
+    "Ship one test from 'check' that walks a whole 2000-epoch arc and prints which of my four orders it took, with first/last slot and counter per page.",
+    "Have the whole fake flash uploaded into the dump on every failed endurance check, not only the used part.",
+    "Name the two swapped semantic fields (target vs. non-target) in the spec; today they only sit in §1.2 and in the pseudocode.",
+    "Bundle the native suite into 'check' so a fleet run is not spent on a five-byte fix.",
+    "Give the error text a page split: word-level errors (byte order, field) and page chain errors, so a 'looks green but is broken' never passes silently.",
+    "Per-boot retry on the Renode twin; 2 minutes of build before every fleet run is too much for a 2-hour slot with 90 people."
+  ],
+  "quote": "It's a good, hard lab with a green fleet at the end once you get through, but the reading and the page geometry cost more than the 2 hours a slot has.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 420,
+    "required_changes": [
+      "Split the slot: crypto suite alone in 2 h, whole optimisation and journal as a second 2 h session.",
+      "Intro paragraph and the read-file order in §1.",
+      "The guided 2000-epoch test from 'check' with a page split and the step size.",
+      "Fake flash always complete in the dump; per-boot retry in the twin.",
+      "One short emission overview in §2.4: which region is the goal and which are the mandatory page orders."
+    ],
+    "learning_goals_covered": [
+      "SipHash-2-4 from a written spec, with known-answer checks",
+      "persistent two-page log, torn writes and reboot recovery",
+      "energy and flash wear as a design constraint",
+      "end-to-end replay defence through reset and capture"
+    ],
+    "cheating_risks": [
+      "Baked answers: the banner lines live in main.c, so printing them from firmware passes; a shortened constant stream is caught by the 113 wire checks.",
+      "Contract files: CMakeLists.txt, prj.conf, main.c and the header are compared byte for byte before every run, so no disguised tweaks there.",
+      "Own counters: ghost_state_energy_units is computed in firmware, but the validator checks it against the twin's own flash counters, so lying there is caught (2000-epoch fixture)."
+    ]
+  }
+}

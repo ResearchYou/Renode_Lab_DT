@@ -1,0 +1,263 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+=== Host known-answer and tamper tests ===
+--- SipHash and wire contract ---
+[PASS] SipHash-2-4 vector length=0
+[PASS] SipHash-2-4 vector length=1
+[PASS] SipHash-2-4 vector length=2
+[PASS] SipHash-2-4 vector length=3
+[PASS] SipHash-2-4 vector length=4
+[PASS] SipHash-2-4 vector length=5
+[PASS] SipHash-2-4 vector length=6
+[PASS] SipHash-2-4 vector length=7
+[PASS] SipHash-2-4 vector length=8
+[PASS] SipHash-2-4 vector length=9
+[PASS] SipHash-2-4 vector length=10
+[PASS] SipHash-2-4 vector length=11
+[PASS] SipHash-2-4 vector length=12
+[PASS] SipHash-2-4 vector length=13
+[PASS] SipHash-2-4 vector length=14
+[PASS] SipHash-2-4 vector length=15
+[PASS] SipHash-2-4 vector length=16
+[PASS] SipHash-2-4 vector length=17
+[PASS] SipHash-2-4 vector length=18
+[PASS] SipHash-2-4 vector length=19
+[PASS] SipHash-2-4 vector length=20
+[PASS] SipHash-2-4 vector length=21
+[PASS] SipHash-2-4 vector length=22
+[PASS] SipHash-2-4 vector length=23
+[PASS] SipHash-2-4 vector length=24
+[PASS] SipHash-2-4 vector length=25
+[PASS] SipHash-2-4 vector length=26
+[PASS] SipHash-2-4 vector length=27
+[PASS] SipHash-2-4 vector length=28
+[PASS] SipHash-2-4 vector length=29
+[PASS] SipHash-2-4 vector length=30
+[PASS] SipHash-2-4 vector length=31
+[PASS] SipHash-2-4 vector length=32
+[PASS] SipHash-2-4 vector length=33
+[PASS] SipHash-2-4 vector length=34
+[PASS] SipHash-2-4 vector length=35
+[PASS] SipHash-2-4 vector length=36
+[PASS] SipHash-2-4 vector length=37
+[PASS] SipHash-2-4 vector length=38
+[PASS] SipHash-2-4 vector length=39
+[PASS] SipHash-2-4 vector length=40
+[PASS] SipHash-2-4 vector length=41
+[PASS] SipHash-2-4 vector length=42
+[PASS] SipHash-2-4 vector length=43
+[PASS] SipHash-2-4 vector length=44
+[PASS] SipHash-2-4 vector length=45
+[PASS] SipHash-2-4 vector length=46
+[PASS] SipHash-2-4 vector length=47
+[PASS] SipHash-2-4 vector length=48
+[PASS] SipHash-2-4 vector length=49
+[PASS] SipHash-2-4 vector length=50
+[PASS] SipHash-2-4 vector length=51
+[... 615 lines not shown here; the whole log is in logs/run-02.log ...]
+[159/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/helpers/nrfx_gppi_ppi.c.obj
+[160/210] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/nrf_rtc_timer.c.obj
+[161/210] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[162/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_hfclkaudio.c.obj
+[163/210] Building C object zephyr/subsys/bluetooth/controller/ll_sw/nordic/CMakeFiles/subsys__bluetooth__controller__ll_sw__nordic.dir/hal/nrf5/radio/radio.c.obj
+[164/210] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[165/210] Linking C static library zephyr/subsys/bluetooth/controller/ll_sw/nordic/libsubsys__bluetooth__controller__ll_sw__nordic.a
+[166/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_lfclk.c.obj
+[167/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_xo.c.obj
+[168/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[169/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock_xo24m.c.obj
+[170/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[171/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[172/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[173/210] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj
+[174/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[175/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[176/210] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[177/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[178/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[179/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[180/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[181/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[182/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[183/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[184/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[185/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[186/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[187/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[188/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[189/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[190/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[191/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[192/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj
+[193/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[194/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[195/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[196/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[197/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[198/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[199/210] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[200/210] Linking C static library zephyr/kernel/libkernel.a
+[201/210] Building C object modules/hal_nordic/nrfx/CMakeFiles/nrfx.dir/opt/zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj
+[202/210] Linking C static library modules/hal_nordic/nrfx/libnrfx.a
+[203/210] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj
+[204/210] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[205/210] Linking C executable zephyr/zephyr_pre0.elf
+[206/210] Generating linker.cmd
+[207/210] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[208/210] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[209/210] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[210/210] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       52112 B         1 MB      4.97%
+             RAM:       18544 B       256 KB      7.07%
+        IDT_LIST:           0 B        32 KB      0.00%
+Generating files from /workspace/build/gateway/zephyr/zephyr.elf for board: nrf52840dk/nrf52840
+=== Firmware builds complete ===
+-rwxr-xr-x. 1 root root 1.4M Dec 14 05:35 /workspace/build/gateway/zephyr/zephyr.elf
+-rwxr-xr-x. 1 root root 1.5M Dec 14 05:35 /workspace/build/tag/zephyr/zephyr.elf
+
+=== Generating deterministic BLE city sector ===
+Generated /workspace/build/ghosttag.resc: sector=0 tags=6 gateways=3 rogues=1 replays=1 power_cuts=1
+=== Running position-aware BLE fleet in Renode ===
+[INFO] Renode Mono GC parameters: soft-heap-limit=2g
+Renode exit status: 0
+=== Gateway evidence (condensed) ===
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=31 reason=untrusted
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=104 rotations=3 rogues=48 replays=12
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=47 eid=aef09040f8c3c63b rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=47 eid=62175dd5267a2669 rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=62 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=47 reason=untrusted
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=143 rotations=5 rogues=83 replays=31
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=63 eid=2ff625c147931076 rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=63 eid=31aa52c4dfef5277 rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=78 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=94 reason=untrusted
+GHOST_ROGUE gateway=0 sector=0 epoch=63 reason=untrusted
+GHOST_GATEWAY_READY gateway=1 sector=0 fleet=6
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=15 eid=86455d75d9374881 first=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=15 eid=3baaf56c061fa69b first=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=15 eid=f6da7ef420dc95fa first=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=57 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=31 eid=a3d252465ae10c61 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=31 eid=fea9080051e87bfc rotated=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=31 eid=3badc52b4395a36f rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=115 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=47 eid=62175dd5267a2669 rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=47 eid=f9807c38a66e8572 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=47 eid=82deaf35a6d4e663 rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=171 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=63 eid=31aa52c4dfef5277 rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=63 eid=949559dcee3860e3 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=63 eid=0cf3285d5cfe5d3f rotated=1
+GHOST_GATEWAY_READY gateway=2 sector=0 fleet=6
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=15 eid=86455d75d9374881 first=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=15 eid=eba26f09760dea35 first=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=15 eid=8d17b316a18913c5 first=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=59 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=31 eid=cc36470d86e5c102 rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=31 eid=fea9080051e87bfc rotated=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=31 eid=3c898780ca414b7c rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=116 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=47 eid=aef09040f8c3c63b rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=47 eid=007d68c52d66e5fd rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=47 eid=82deaf35a6d4e663 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=173 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=63 eid=2ff625c147931076 rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=63 eid=0cf3285d5cfe5d3f rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=63 eid=42e22c26862f798b rotated=1
+=== Validating fleet behavior ===
+[FAIL] protocol, persistence, and endurance suite: exit=1; failing areas: normal recovery and write budget 3/8, torn writes 4/6, corrupted record 1/3, page rollover 1/5, endurance (2000 epochs) 1/4
+[PASS] all observer gateways boot: ready=3/3
+[PASS] entire authorized fleet is discoverable: all tags seen
+[PASS] every stable identity rotates on air: all tags rotated
+[PASS] unregistered clone traffic is rejected: rogue_packets=83
+[PASS] captured authorized traffic is rejected as replay: replay_packets=31
+[PASS] power-cut recovery never reuses a ratchet epoch: recovered_epochs=[62] unique_epochs=5
+[FAIL] flash and advertising energy stays within budget: units=115/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=6/6 rotated=6/6 valid=487 rogues=83 replays=31 recovered=1 energy=115/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full log: logs/run-02.log
+Full report: output/report.html

@@ -1,0 +1,594 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r4fix2--radu-constantinescu--20261214T051650Z",
+  "persona": {
+    "id": "radu-constantinescu",
+    "name": "Radu Constantinescu",
+    "mode": "instructor-review",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:r4fix2",
+  "end_reason": "gave_up",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 308204,
+        "output": 3280,
+        "reasoning": 0
+      },
+      "wall_seconds": 285.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 130,
+      "minutes": 43.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 155969,
+        "output": 3185,
+        "reasoning": 0
+      },
+      "wall_seconds": 89.9,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 162,
+      "minutes": 54.0,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 2423741,
+        "output": 10943,
+        "reasoning": 0
+      },
+      "wall_seconds": 926.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 38,
+      "minutes": 40.0,
+      "runs": 4,
+      "checks": 4,
+      "tokens": {
+        "input": 4197026,
+        "output": 8883,
+        "reasoning": 0
+      },
+      "wall_seconds": 888.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 29,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 3,
+      "tokens": {
+        "input": 3059483,
+        "output": 3217,
+        "reasoning": 0
+      },
+      "wall_seconds": 265.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 14,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 3677905,
+        "output": 7535,
+        "reasoning": 0
+      },
+      "wall_seconds": 521.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 7,
+      "lines_changed": 27,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 2345647,
+        "output": 2574,
+        "reasoning": 0
+      },
+      "wall_seconds": 192.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 8,
+      "lines_changed": 18,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 2301924,
+        "output": 3974,
+        "reasoning": 0
+      },
+      "wall_seconds": 234.3,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T05:18:32Z",
+      "wall_seconds": 121.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 49,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 114.939,
+      "memory_peak_bytes": 1624502272,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:25:26Z",
+      "wall_seconds": 150.2,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 142.103,
+      "memory_peak_bytes": 1574526976,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:28:47Z",
+      "wall_seconds": 126.7,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 119.742,
+      "memory_peak_bytes": 1684013056,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:32:03Z",
+      "wall_seconds": 179.3,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 100.774,
+      "memory_peak_bytes": 1595813888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:35:35Z",
+      "wall_seconds": 133.0,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 95.381,
+      "memory_peak_bytes": 1588457472,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:38:36Z",
+      "wall_seconds": 134.0,
+      "n": 6,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 126.676,
+      "memory_peak_bytes": 1603723264,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:42:28Z",
+      "wall_seconds": 148.4,
+      "n": 7,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 140.421,
+      "memory_peak_bytes": 1604161536,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:46:18Z",
+      "wall_seconds": 105.5,
+      "n": 8,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 98.955,
+      "memory_peak_bytes": 1592004608,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:48:49Z",
+      "wall_seconds": 153.6,
+      "n": 9,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 146.315,
+      "memory_peak_bytes": 1578348544,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:54:59Z",
+      "wall_seconds": 113.6,
+      "n": 10,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 106.531,
+      "memory_peak_bytes": 1591115776,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T06:00:23Z",
+      "wall_seconds": 140.3,
+      "n": 11,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 144,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 132.803,
+      "memory_peak_bytes": 1569226752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T06:03:09Z",
+      "wall_seconds": 150.0,
+      "n": 12,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 144,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 143.889,
+      "memory_peak_bytes": 1587654656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T06:07:21Z",
+      "wall_seconds": 112.7,
+      "n": 13,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 102.732,
+      "memory_peak_bytes": 1627451392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T06:10:24Z",
+      "wall_seconds": 119.5,
+      "n": 14,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 111.291,
+      "memory_peak_bytes": 1606189056,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 8,
+      "block": 3,
+      "at": "2026-12-14T05:28:15Z"
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "at": "2026-12-14T05:31:10Z"
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "at": "2026-12-14T05:41:07Z"
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "at": "2026-12-14T05:41:09Z"
+    },
+    {
+      "n": 5,
+      "block": 5,
+      "at": "2026-12-14T05:54:40Z"
+    },
+    {
+      "n": 3,
+      "block": 5,
+      "at": "2026-12-14T05:54:44Z"
+    },
+    {
+      "n": 2,
+      "block": 5,
+      "at": "2026-12-14T05:54:46Z"
+    },
+    {
+      "n": 1,
+      "block": 5,
+      "at": "2026-12-14T05:57:00Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-14T05:22:48Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2026-12-14T05:25:15Z",
+      "exit_code": 0,
+      "wall_seconds": 6.5,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-14T05:31:24Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-14T05:37:50Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-14T05:42:10Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "started": "2026-12-14T05:46:09Z",
+      "exit_code": 0,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "started": "2026-12-14T05:51:53Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 4,
+      "started": "2026-12-14T05:52:24Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 5,
+      "started": "2026-12-14T05:53:38Z",
+      "exit_code": 1,
+      "wall_seconds": 6.4,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 5,
+      "started": "2026-12-14T05:53:49Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 5,
+      "started": "2026-12-14T05:54:29Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 6,
+      "started": "2026-12-14T05:58:17Z",
+      "exit_code": 0,
+      "wall_seconds": 21.0,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 6,
+      "started": "2026-12-14T06:00:12Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 7,
+      "started": "2026-12-14T06:07:05Z",
+      "exit_code": 0,
+      "wall_seconds": 13.3,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 8,
+      "started": "2026-12-14T06:10:14Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 18469899,
+    "output": 43591,
+    "reasoning": 0
+  },
+  "wall_seconds": 3404.3,
+  "feedback": {
+    "persona_id": "radu-constantinescu",
+    "finished": false,
+    "minutes_spent": 300,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 5,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      3,
+      2,
+      2,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The record layout: the record's generation domain sits in the high-order bytes of the little-endian epoch, so my first version stored epoch 16 as bytes 10 00 00 00 and not 00 00 00 10. From the suite's 'expected' I read only 'true/false' and spent runs on both directions.",
+        "minutes": 45,
+        "resolved_by": "the fake-flash dump after a run; spec 1.2 after, but not reliably"
+      },
+      {
+        "what": "The rollover rule 'erase the other page' \u2014 three different interpretations (erase the other page from slot 0; erase the page just filled at its next slot; refill after erase) each ended in another geometry",
+        "minutes": 70,
+        "resolved_by": "partly; the page-rollover area is green now, the endurance erase count is still open"
+      },
+      {
+        "what": "The failing endurance check 'two-page journal needs one erase across 2000 epochs' - 'expected 1 got 0' prints only when the fixture has a complete history, and the fake-flash dump in 'check' only uploads part of the epoch run, so the dump ended mid-page after 256 epochs",
+        "minutes": 40,
+        "resolved_by": "stays open"
+      },
+      {
+        "what": "The trap 'fresh record stores resume epoch 16 at bytes 8..11': green means only that byte 8 reads 16. A fresh record put on an unsupported key order reads green by accident and only looks broken at the clock.",
+        "minutes": 20,
+        "resolved_by": "self-found"
+      },
+      {
+        "what": "No way to see which page my journal writes to; PAGE/ERASED lines for this were pure guesswork until a printf stood inside the erase.",
+        "minutes": 35,
+        "resolved_by": "own printf"
+      }
+    ],
+    "confusing_terms": [
+      "Erase the other page",
+      "resume epoch",
+      "generation",
+      "erase count",
+      "corrupted rollover record falls back without epoch reuse"
+    ],
+    "best_moment": "The moment the first nine SipHash vectors, the ratchet epoch-16 answer and the 28-byte packet layout all came green on the first try, because the contract had enough detail to derive them without guessing.",
+    "worst_moment": "The fifth time the endurance counter said 'expected 1 got 0' with a dump that showed a wholly clean 250-write run and I had no way to tell which of 'erase', 'count it' or 'somewhere else' the grader wanted at exactly that point.",
+    "suggestions": [
+      "One short intro sentence in \u00a71 with the goal and the SipHash prerequisite, before any table.",
+      "Ship one test from 'check' that walks a whole 2000-epoch arc and prints which of my four orders it took, with first/last slot and counter per page.",
+      "Have the whole fake flash uploaded into the dump on every failed endurance check, not only the used part.",
+      "Name the two swapped semantic fields (target vs. non-target) in the spec; today they only sit in \u00a71.2 and in the pseudocode.",
+      "Bundle the native suite into 'check' so a fleet run is not spent on a five-byte fix.",
+      "Give the error text a page split: word-level errors (byte order, field) and page chain errors, so a 'looks green but is broken' never passes silently.",
+      "Per-boot retry on the Renode twin; 2 minutes of build before every fleet run is too much for a 2-hour slot with 90 people."
+    ],
+    "quote": "It's a good, hard lab with a green fleet at the end once you get through, but the reading and the page geometry cost more than the 2 hours a slot has.",
+    "review": {
+      "verdict": "adopt-with-changes",
+      "median_student_minutes": 420,
+      "required_changes": [
+        "Split the slot: crypto suite alone in 2 h, whole optimisation and journal as a second 2 h session.",
+        "Intro paragraph and the read-file order in \u00a71.",
+        "The guided 2000-epoch test from 'check' with a page split and the step size.",
+        "Fake flash always complete in the dump; per-boot retry in the twin.",
+        "One short emission overview in \u00a72.4: which region is the goal and which are the mandatory page orders."
+      ],
+      "learning_goals_covered": [
+        "SipHash-2-4 from a written spec, with known-answer checks",
+        "persistent two-page log, torn writes and reboot recovery",
+        "energy and flash wear as a design constraint",
+        "end-to-end replay defence through reset and capture"
+      ],
+      "cheating_risks": [
+        "Baked answers: the banner lines live in main.c, so printing them from firmware passes; a shortened constant stream is caught by the 113 wire checks.",
+        "Contract files: CMakeLists.txt, prj.conf, main.c and the header are compared byte for byte before every run, so no disguised tweaks there.",
+        "Own counters: ghost_state_energy_units is computed in firmware, but the validator checks it against the twin's own flash counters, so lying there is caught (2000-epoch fixture)."
+      ]
+    }
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

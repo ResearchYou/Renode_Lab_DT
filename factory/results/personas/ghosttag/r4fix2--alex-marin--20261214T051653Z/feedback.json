@@ -1,0 +1,42 @@
+{
+  "persona_id": "alex-marin",
+  "finished": false,
+  "minutes_spent": 400,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 2
+  },
+  "sus": [3, 4, 2, 4, 3, 4, 2, 4, 2, 5],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "Recording the six TODOs took me nine blocks of paper redesign; my own layout kept contradicting itself between scan, append and settle.", "minutes": 60, "resolved_by": "hint 3 (the ratchet) only helped the second TODO; the rest was trial and error"},
+    {"what": "After a rewrite the file stopped compiling and I had no shell to compile locally; I had to wait a whole block for a single `check`.", "minutes": 40, "resolved_by": "not resolved, carried over blocks"},
+    {"what": "The page 0 / page 1 rollover logic (reusing a lease across a turn) stays red, one check: torn first record on the other page must not reuse a lease.", "minutes": 50, "resolved_by": "not resolved before the run budget ran out"}
+  ],
+  "confusing_terms": ["stamp / start value / start bit", "land and land low half", "claim, claimed wrapper, strip", "jump and pause", "cage bits", "sibling word"],
+  "best_moment": "The moment the SipHash vectors and the packet check came back green in the same run, I felt the protocol part was actually mine.",
+  "worst_moment": "Discovering that the start byte, the timer word and the magic word all carried the level in three different ways at once, after I had already written append and scan against each other.",
+  "suggestions": [
+    "Put the record byte map (which byte holds what, which bits are padding) in the header or the problem statement, not only in a hint.",
+    "Give the workspace a way to compile without spending a run: a build command that only reports compiler errors.",
+    "The report should show the failing check's assertion text inline, not only the appended log.",
+    "Show the cut point and the failure injection state in the run header so a torn-flash failure is not a guessing game.",
+    "Publish the journal layout invariants as sample checks in firmware/tests/ so the sample suite catches a broken layout before the twin.",
+    "Name the helper fields by byte offset in the starter instead of the level terms.",
+    "State explicitly in the brief which of the three level carriers is frozen and which is free."
+  ],
+  "quote": "Come for the crypto, stay for the flash layout, leave before the rollover.",
+  "findings": [
+    {"title": "The unix build prints full PASS lines, summaries and the validation banner that the twin report also shows", "severity": "medium", "steps": "Build and run the sample tests or the unix binary: `ghost_state_next_payload` calls `wire_sight()` under `#if defined(__unix__)` when GHOSTTAG_TWIN is unset, printing `[PASS] <name>`, the area summary, `GHOST_VALIDATION passed=1 ...` and a banner. A reader who greps the output of the sample run sees a pass-like blob.", "run": 12, "fix": "Print only `[ok]` in the unix path, or flush the banner behind a flag the twin sets, so the two outputs cannot be confused."},
+    {"title": "The report echoes the checks statically, so a green report body can be shown while a check is red", "severity": "low", "steps": "Open output/report.html after a failing run; card titles and the check list are laid out regardless of the result, only the trailing detail differs. The real verdict lives in output/protocol-tests.status.", "run": 20, "fix": "Put the verdict (green/red count) in the first line of report.html and drop entries that did not run."},
+    {"title": "The twin never sets the injected write failure, so the fixture cut point is untested", "severity": "low", "steps": "The sample tests cut at write #205, 18 of 36 body bytes, but the twin run has no fail_write set; a firmware that only survives the sample cut can be green in the twin and still lose the journal on a real torn write.", "run": 20, "fix": "Add a twin option or a scenario that arms the same cut point as the fixture."},
+    {"title": "A hang is scored as a mere timeout", "severity": "low", "steps": "Make `boot` loop with no write at all: the twin waits and reports a timeout, the checks still list what ran before. The six tags at 18 s and 24 s give up to 15 inspects, so an inspect that never returns still fills the log.", "run": 5, "fix": "Separate `timed out` from `failed` in results.json and name the check that was running when the timeout hit."},
+    {"title": "The journal is the only graded artefact, so a stale results.json can be mistaken for the current run", "severity": "low", "steps": "results.json is not rewritten on a build failure; after a compile error the previous run's results.json still sits in output/ and reads like a result.", "run": 18, "fix": "Delete or truncate results.json and report.html at the start of every run."}
+  ]
+}

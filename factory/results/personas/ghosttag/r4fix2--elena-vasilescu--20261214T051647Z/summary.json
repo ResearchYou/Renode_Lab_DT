@@ -1,0 +1,361 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r4fix2--elena-vasilescu--20261214T051647Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:r4fix2",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 305430,
+        "output": 3611,
+        "reasoning": 0
+      },
+      "wall_seconds": 139.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 185,
+      "minutes": 185.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 422172,
+        "output": 5331,
+        "reasoning": 0
+      },
+      "wall_seconds": 159.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 68,
+      "minutes": 68.0,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 1549130,
+        "output": 10045,
+        "reasoning": 0
+      },
+      "wall_seconds": 337.9,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 28,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 1346285,
+        "output": 10376,
+        "reasoning": 0
+      },
+      "wall_seconds": 600.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 20,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 1095329,
+        "output": 6291,
+        "reasoning": 0
+      },
+      "wall_seconds": 188.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 128,
+      "minutes": 128.0,
+      "runs": 0,
+      "checks": 4,
+      "tokens": {
+        "input": 2033022,
+        "output": 10050,
+        "reasoning": 0
+      },
+      "wall_seconds": 438.1,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [
+    {
+      "n": 2,
+      "block": 3,
+      "at": "2026-12-14T05:22:41Z"
+    },
+    {
+      "n": 1,
+      "block": 6,
+      "at": "2026-12-14T05:46:06Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T05:18:25Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-14T05:18:45Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-14T05:21:22Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-14T05:22:31Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-14T05:22:57Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-14T05:23:21Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "started": "2026-12-14T05:24:08Z",
+      "exit_code": 1,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 3,
+      "started": "2026-12-14T05:24:34Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "started": "2026-12-14T05:24:53Z",
+      "exit_code": 1,
+      "wall_seconds": 7.3,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 4,
+      "started": "2026-12-14T05:27:28Z",
+      "exit_code": 1,
+      "wall_seconds": 29.0,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 4,
+      "started": "2026-12-14T05:29:53Z",
+      "exit_code": 1,
+      "wall_seconds": 51.3,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 4,
+      "started": "2026-12-14T05:31:02Z",
+      "exit_code": 1,
+      "wall_seconds": 7.2,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 4,
+      "started": "2026-12-14T05:32:47Z",
+      "exit_code": 1,
+      "wall_seconds": 12.1,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 4,
+      "started": "2026-12-14T05:33:47Z",
+      "exit_code": 1,
+      "wall_seconds": 153.1,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 4,
+      "started": "2026-12-14T05:36:46Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 16,
+      "block": 5,
+      "started": "2026-12-14T05:37:44Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 17,
+      "block": 5,
+      "started": "2026-12-14T05:38:13Z",
+      "exit_code": 1,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    },
+    {
+      "n": 18,
+      "block": 5,
+      "started": "2026-12-14T05:39:50Z",
+      "exit_code": 1,
+      "wall_seconds": 8.6,
+      "infra_error": false
+    },
+    {
+      "n": 19,
+      "block": 6,
+      "started": "2026-12-14T05:41:13Z",
+      "exit_code": 1,
+      "wall_seconds": 8.5,
+      "infra_error": false
+    },
+    {
+      "n": 20,
+      "block": 6,
+      "started": "2026-12-14T05:43:47Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 21,
+      "block": 6,
+      "started": "2026-12-14T05:45:45Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 22,
+      "block": 6,
+      "started": "2026-12-14T05:47:02Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 6751368,
+    "output": 45704,
+    "reasoning": 0
+  },
+  "wall_seconds": 1863.2,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": false,
+    "minutes_spent": 415,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 5,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 2
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "SipHash-2-4 round order and rotation targets: my round mixed v3 and v0, rotated the wrong register in the second half and swapped the 17/16/21 shifts. The sample only prints FAIL, never the expected value or a step trace, so I could not see where my intermediate state diverged from the reference.",
+        "minutes": 120,
+        "resolved_by": "never fully resolved; hint 2 only described the final block, which was already right"
+      },
+      {
+        "what": "The native build treats warnings as errors, so two helper functions not called yet (slot_erased, record_valid) stopped the compile with 'defined but not used'. Fix was __attribute__((unused)).",
+        "minutes": 10,
+        "resolved_by": "compiler error text plus the starter's own use of the attribute on crc32"
+      },
+      {
+        "what": "My debug printf never appeared: the GHOST_SIP_DEBUG getenv flag is not forwarded into the native build, and I had switched tracing on after the message rounds, so two runs of trace showed the finalisation instead of the round under test.",
+        "minutes": 20,
+        "resolved_by": "printing unconditionally and moving the flag to the top of the function"
+      }
+    ],
+    "confusing_terms": [
+      "lane 0 / lane 1 in the ratchet input",
+      "non-erased invalid slot, conservatively advance two lease widths",
+      "torn body / torn commit",
+      "the two half-round referencing style 'a += b; d ^= a; b = rotl(b,13)' with no register names"
+    ],
+    "best_moment": "Watching the recovery area go from 0/7 to 7/7 and then endurance 2/2 without touching anything but my own journal code, because the two-page scan and the commit-word-last order behaved exactly as my oscilloscope instincts said they should.",
+    "worst_moment": "The thirteenth failing run on SipHash where the empty message still produced ef37b8f6 instead of 726fdb47 and I had already rewritten the same nine-line round four times with nothing new to read.",
+    "suggestions": [
+      "Print the expected value next to the got value on a failing known-answer check, as problem.md promises but the sample does not do.",
+      "Name the registers in the round reference (v0..v3) instead of a/b/c/d, and list all steps with their rotation sizes, so a hardware person can follow it without knowing the macro idiom.",
+      "Add a sample check that dumps the v0..v3 state after the first compression round, not only the final result.",
+      "Make GHOST_SIP_DEBUG actually work by passing the environment into the native build, or drop the getenv and print always.",
+      "Split the native suite so the non-crypto areas can be run alone; with SipHash broken every wire-format check reads as red even when the journal is correct.",
+      "And the epoch cap of 1,000,000: say whether it is inclusive, as the journal and packet tables are otherwise exact."
+    ],
+    "quote": "It is the closest thing to board bring-up I have seen in a firmware lab, and the flash and recovery part is genuinely well specified, but a half-remembered crypto primitive stops you dead because the suite tells you only that you are wrong."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

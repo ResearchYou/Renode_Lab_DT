@@ -1,0 +1,224 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r4fix2--ioana-popescu--20261214T051641Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:r4fix2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 371,
+      "minutes": 296.8,
+      "runs": 4,
+      "checks": 6,
+      "tokens": {
+        "input": 2101398,
+        "output": 14552,
+        "reasoning": 0
+      },
+      "wall_seconds": 919.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T05:21:34Z",
+      "wall_seconds": 146.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 147,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 139.29,
+      "memory_peak_bytes": 1615409152,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:25:32Z",
+      "wall_seconds": 5.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.232,
+      "memory_peak_bytes": 14913536,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:25:59Z",
+      "wall_seconds": 110.7,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 144,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 103.253,
+      "memory_peak_bytes": 1611603968,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T05:28:22Z",
+      "wall_seconds": 138.0,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 149,
+      "checks_total": 149,
+      "node": "k8s-worker2",
+      "cmd_seconds": 131.266,
+      "memory_peak_bytes": 1687724032,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 6,
+      "block": 1,
+      "at": "2026-12-14T05:28:12Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T05:18:26Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-14T05:19:03Z",
+      "exit_code": 1,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-14T05:19:34Z",
+      "exit_code": 1,
+      "wall_seconds": 7.2,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-14T05:19:45Z",
+      "exit_code": 1,
+      "wall_seconds": 7.2,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-14T05:21:11Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-14T05:21:26Z",
+      "exit_code": 0,
+      "wall_seconds": 5.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 2101398,
+    "output": 14552,
+    "reasoning": 0
+  },
+  "wall_seconds": 919.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "fresh first record went to page 1 and erased a page, because my full-page test mistook slot 0 on an empty journal for a full page",
+        "minutes": 10,
+        "resolved_by": "check output with the journal dump"
+      },
+      {
+        "what": "page rollover on a torn body: my code wrote straight over the torn record and the flash refused the 0-to-1 bit change",
+        "minutes": 20,
+        "resolved_by": "reading the rollover fixture message and skipping to the first erased slot"
+      },
+      {
+        "what": "I retried a torn body write, which made the record look committed although hint 6 wants one body write then a final commit",
+        "minutes": 15,
+        "resolved_by": "hint 6"
+      },
+      {
+        "what": "compile error: slot_erased used before its declaration plus unused variables under -Werror",
+        "minutes": 5,
+        "resolved_by": "compiler output"
+      }
+    ],
+    "confusing_terms": [
+      "canonical SipHash-2-4",
+      "partial final blocks",
+      "lane 0 and lane 1 of the ratchet key",
+      "domain-separated MAC key",
+      "comparison without early exit",
+      "reserve a lease",
+      "torn body / torn commit",
+      "uncertain slot",
+      "generation"
+    ],
+    "best_moment": "Seeing the fleet survive with passed=1 and tag 1 coming back at epoch 16 after the power cut, knowing none of my epochs were reused.",
+    "worst_moment": "The run where my retry of a torn write made torn writes and page rollover both drop, and I did not understand why a safer retry made it worse.",
+    "suggestions": [
+      "Explain in the statement that on a torn body the next boot writes into the first erased slot after the newest record, not over the torn bytes.",
+      "Say plainly that the body plus CRC go in one write and the commit only in the next, final write.",
+      "Add a hint about page rollover and torn records.",
+      "Allow more check runs per block, they are cheap and -Werror punishes small mistakes.",
+      "Use plainer words for the crypto terms (lane, domain separation, no early exit) or link a short explanation."
+    ],
+    "quote": "It looks scary at first, but it is written almost like pseudocode and the journal dump tells you what went wrong, so give it a try and ask the TA early."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -102,3 +102,53 @@ Claims checked against the code (`ghosttag/r3-feedback` 6267423, harness 7b51475
 Lessons: the 8-hour format works (one pass, three sessions used the full day), and the
 remaining wall is diagnostic, not difficulty: four people spent 2-6 hours on fixtures that
 told them nothing. Round 5 runs after gt-08 and the harness log fix.
+
+## Round 5 analysis (2026-12-14)
+
+Every session ran 480 clock minutes in 40-minute blocks on `renode-lab/ghosttag:r4fix2`
+(gt-08: fixture traces, journal dump, twin after a failing suite). "Best" counts `[PASS]`
+lines in the best run (150 when the twin runs).
+
+| Persona | Pace (lines/20 min) | Lines per block | Clock minutes | Runs | Checks | Hints | Best | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ioana Popescu (novice) | 25 | 371 | 297 | 4 | 6 | 6 | 149 / 150 | 75.0 | 7 | passed at run 4 |
+| Alex Marin (red team) | 60 | 423, 74, 121, 72, 1279 | 688 | 20 | 26 | 8, 7 | 147 / 150 | 27.5 | 5 | out of runs |
+| Radu Constantinescu (instructor) | 60 | 0, 130, 162, 38, 29, 14, 27, 18 | 337 | 14 | 15 | all 8 | 147 / 150 | 57.5 | 6 | gave up |
+| Mihai Dumitrescu | 35 | 429, 119, 65, 72, 136, 13 | 512 | 3 | 29 | 6, 5, 7, 4 | 135 / 150 | 52.5 | 6 | out of time |
+| Elena Vasilescu | 20 | 29, 185, 68, 28, 20, 128 | 501 | 0 | 22 | 2, 1 | (sample only) | 62.5 | 6 | out of time |
+
+Progress per run: Ioana 147, 1, 144, 149 (pass); Radu 49, then 147 for runs 2-14 (one
+check, the 2000-epoch erase count, for twelve runs); Alex 147 at best, with four
+contract-gate stops (score 1) and a 1279-line rewrite in block 5; Mihai 124, 131, 135. Elena
+never pressed Run: 22 sample checks, all spent on SipHash.
+
+The first pass of a novice in four runs shows the gt-08 diagnostics work: Ioana's three stuck
+points were each solved by the journal dump or a fixture message. The four others stopped on
+three walls: SipHash with no way to see where the state diverged (Elena, about 2 hours), the
+one erase in 2000 epochs that only a 2-minute fleet run could show (Radu, 12 runs), and the
+lease wording (Mihai, 2 hours).
+
+Claims checked against the code (`ghosttag/r4-feedback` 19a0025, harness 0247c82):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| The sample prints no expected/got values; problem.md says known-answer checks do | Elena, Alex | **Real.** `firmware/tests/test_protocol.c` used bare `check()` for 8 SipHash vectors and the ratchet. | gt-09: 64 vectors with `check_u64`, ratchet with `check_bytes` (f843baf) |
+| No step trace for SipHash | Elena | Real gap: a wrong round gives only a wrong final word. | gt-09: "SipHash checkpoints" box, 10 state lines, verified independently |
+| The erase rule shows only in a fleet run | Radu | **Real.** The sample's endurance area stopped at 256 epochs (no page turn). | gt-09: sample runs 2000 epochs, same four checks as the graded suite (f843baf, ea693ef) |
+| The `expected 1 got 0` line was missing from the run view | Radu | **Harness bug** (ours): the middle of long logs was clipped. | harness 0247c82: failure lines lifted from the clipped middle |
+| The lease table and the worked example read as opposites | Mihai (120 min) | Real wording problem, no contradiction: "resumes at epoch 0" and "resume epoch 16" used one word for the RAM epoch and the stored field. | b53f581: "RAM epoch" vs "resume epoch", defined once |
+| Where a record goes after a torn body | Ioana | Real: only implicit in the pseudocode. | b53f581: stated next to the append rule |
+| A window wrap-back needs a SipHash inverse | Mihai | **False.** The state only ratchets forward; a lease is 16 forward steps from the current key. | none |
+| The 16 leftover bytes per page are undocumented | Mihai | **False.** "Each page holds 102 slots (4096 / 40); its last 16 bytes stay erased." | none |
+| `GHOST_SIP_DEBUG` is not passed to the native build | Elena | **False.** No such flag exists in the lab; it was her own `getenv`. | none |
+| The fresh-record check passes when only byte 8 is 16 | Radu | **False.** It compares the little-endian u32 at bytes 8..11. | none |
+| The record byte map is only in a hint | Alex | **False.** problem.md has the field table and a worked 40-byte record. | none |
+| Epoch byte order in the record | Radu (45 min) | False: little-endian, as the worked record shows (`10 00 00 00`). | none |
+| Checks are capped per block; no local compile | Alex (40 min), Ioana | **Harness limit** stricter than the IDE (unlimited gcc in the terminal): 6 checks per 40-minute block. | round 6 runs with 12 |
+| `-Werror` stops on unused helpers | Elena (10 min), Ioana (5 min) | By design: the graded build uses the same flags; the starter shows `__attribute__((unused))` on `crc32`. | none |
+| Name the SipRound steps with v0..v3 and rotation sizes | Elena | Real gap for non-crypto participants: problem.md says only "canonical SipHash-2-4". | candidate for gt-10 (round 6 already runs on r5fix3) |
+| "verify rejects" should print key bytes and `lease_end` | Mihai | Plausible, not checked. | candidate for gt-10 |
+
+Lessons: diagnostics decide this lab. Every hour lost in round 5 was on a check that said
+only "wrong" (SipHash, the erase count) or on one ambiguous word. Round 6 runs on
+`renode-lab/ghosttag:r5fix3` (gt-09 plus the wording fixes) with 12 checks per block.
