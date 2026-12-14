@@ -183,6 +183,18 @@ def pod_for(run_id: str) -> dict | None:
     return items[0] if items else None
 
 
+def job_create_error(run_id: str) -> str | None:
+    """The newest FailedCreate message of the run's Job (quota, LimitRange, admission), if any."""
+    out = kubectl("get", "events", "--field-selector",
+                  f"involvedObject.kind=Job,involvedObject.name=lab-run-{run_id},reason=FailedCreate",
+                  "-o", "json", check=False)
+    try:
+        items = json.loads(out.stdout or "{}").get("items") or []
+    except json.JSONDecodeError:
+        return None
+    return items[-1].get("message") if items else None
+
+
 def pull_seconds(pod_name: str) -> dict[str, float]:
     out = kubectl("get", "events", "--field-selector", f"involvedObject.name={pod_name}", "-o", "json", check=False)
     pulls: dict[str, float] = {}
@@ -228,6 +240,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     collected = False
     while time.time() < deadline:
         pod = pod_for(args.run_id)
+        if pod is None and time.time() - created > 4:
+            # A Job whose pod the API refuses (for example cpu above the LimitRange) never
+            # gets a pod; without this the run waits for the whole timeout.
+            message = job_create_error(args.run_id)
+            if message:
+                status = "error:FailedCreate"
+                result["error"] = message
+                break
         phase = (pod or {}).get("status", {}).get("phase")
         cs = ((pod or {}).get("status", {}).get("containerStatuses") or [{}])[0]
         waiting = cs.get("state", {}).get("waiting", {}).get("reason", "")
