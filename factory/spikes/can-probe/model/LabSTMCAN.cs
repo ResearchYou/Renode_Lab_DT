@@ -6,12 +6,13 @@
 // Full license text is available in 'licenses/MIT.txt'.
 //
 // LabSTMCAN: Renode's STMCAN (renode-infrastructure add012af, the commit Renode v1.16.1 pins)
-// renamed, with four fixes marked "lab fix" (see ../README.md, runs cz-can-model1..7):
+// renamed, with five fixes marked "lab fix" (see ../README.md, runs cz-can-model1..7):
 //  1. a zero-length frame carried Data == null and crashed CANHub's logging copy;
 //  2. RDTR was built before filter matching, so FMI always read 0 and Zephyr called the
 //     callback of filter 0 for every frame;
 //  3. a 16-bit id/mask bank checked only its first filter;
 //  4. 16-bit filters had the id/mask halves and the RTR/IDE bits swapped against ST's layout.
+//  5. filter numbers ran on across CAN2's banks, so CAN2 reported FMI 28 for its first filter.
 // Load with `include @LabSTMCAN.cs` and a .repl that uses `CAN.LabSTMCAN`.
 //
 using System;
@@ -502,14 +503,24 @@ namespace Antmicro.Renode.Peripherals.CAN
         public void PrioritizeFiFoFilters(uint fifo)
         {
             uint firstFilterNumber = 0;
+            uint slaveFilterBase = 0;
 
             FifoFiltersPrioritized[fifo].Clear();
 
             // Enumarate Fifo filters and add to priolist
             for(int i = 0; i < NumberOfFilterBanks; i++)
             {
+                if(i == registers.CAN_FMR.CAN2StartBank)
+                {
+                    // lab fix: CAN2 numbers its filters from its own first bank (RM0090 32.7.4,
+                    // Zephyr's can_stm32 relies on it); a global count gave CAN2 indices past
+                    // Zephyr's callback tables and the CPU jumped to 0 (cz-can2-init3).
+                    // FirstFilterNumber stays global because the priority sort needs it unique.
+                    slaveFilterBase = firstFilterNumber;
+                }
                 if(FilterBanks[i].FifoAssignment == fifo)
                 {
+                    FilterBanks[i].MatchIndexBase = (i >= registers.CAN_FMR.CAN2StartBank) ? slaveFilterBase : 0;
                     FilterBanks[i].FirstFilterNumber = firstFilterNumber;
                     firstFilterNumber += FilterBanks[i].NumberOfFiltersInBank();
                     FifoFiltersPrioritized[fifo].Add(FilterBanks[i]);
@@ -862,7 +873,7 @@ namespace Antmicro.Renode.Peripherals.CAN
                                 ((filters[i].STID & filters[mask].STID) == (msg.STID & filters[mask].STID))
                             )
                         {
-                            msg.FilterMatchIndex = filterNumber;
+                            msg.FilterMatchIndex = filterNumber - MatchIndexBase;
                             msg.GenerateRDTRRegister(); // lab fix: RDTR was built before the match, so FMI always read 0
                             msg.RxFifo = FifoAssignment;
                             return true;
@@ -880,7 +891,7 @@ namespace Antmicro.Renode.Peripherals.CAN
                                 (filters[i].RTR == msg.RTR)
                            )
                         {
-                            msg.FilterMatchIndex = filterNumber;
+                            msg.FilterMatchIndex = filterNumber - MatchIndexBase;
                             msg.GenerateRDTRRegister(); // lab fix: RDTR was built before the match, so FMI always read 0
                             msg.RxFifo = FifoAssignment;
                             return true;
@@ -981,6 +992,7 @@ namespace Antmicro.Renode.Peripherals.CAN
             public uint FifoAssignment;
             public uint[] FR = new uint[2];
             public uint FirstFilterNumber;
+            public uint MatchIndexBase; // lab fix: number of the first filter of this CAN's banks
             public bool BelongsToMaster;
             public const int STIDSHIFT = 21;
             public const int STIDSHIFT2 = 5;
