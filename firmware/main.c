@@ -186,10 +186,12 @@ static void handle_auth(const token_request_t *req, token_response_t *rsp,
     int touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
     uint8_t rsp_status = TOKEN_STATUS_OK;
 
-    if (!touch) {
-        rsp_status = TOKEN_STATUS_ERR_TOUCH;
-    } else if (auth_is_replay(req)) {
+    /* The CRC and the command are checked before this handler. Which of touch
+     * and replay is checked first is in problem.md, "Replay rules". */
+    if (auth_is_replay(req)) {
         rsp_status = TOKEN_STATUS_ERR_REPLAY;
+    } else if (!touch) {
+        rsp_status = TOKEN_STATUS_ERR_TOUCH;
     }
 
     if (rsp_status == TOKEN_STATUS_OK) {

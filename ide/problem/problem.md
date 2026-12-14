@@ -18,10 +18,10 @@ The token supports:
   monotonic counter, and returns a MAC over `challenge || nonce || counter`
   using a resident secret.
 
-The host script sends 18 requests: ordinary ones and replays of earlier ones,
-re-sent with a new HID sequence number, one sent twice with the same sequence,
-one replayed without touch, and one fresh nonce with an old challenge. Your
-job is the replay check that separates them.
+The host script sends 24 requests: ordinary AUTHs, replays of earlier ones
+(re-sent with a new HID sequence number, with the same sequence, without touch,
+with a broken CRC and as an unknown command), and requests that sit on a rule
+boundary. Your job is the replay check that separates them.
 
 ## Glossary
 
@@ -35,10 +35,14 @@ job is the replay check that separates them.
   token would use HMAC-SHA1.
 - **CRC-8** - checksum over the whole frame except the CRC and guard bytes,
   polynomial `0x07`, starting at 0.
+- **Guard byte** - the fixed byte `0x7E` at offset 63, outside the CRC. It
+  marks the end of a frame, so a report that is short, shifted or cut off is
+  caught even where the CRC alone could look plausible.
 - **Replay** - an old, correctly authenticated request sent again, so that the
   token counts one touch twice.
 - **Touch** - a user presence bit the host sets in the status register; the
-  token reads it, the host does not send it inside the report.
+  token reads it, the host does not send it inside the report. The bit stays
+  set until the request has been answered.
 
 ## Request and response layout
 
@@ -74,8 +78,65 @@ Response (token to host):
 
 An accepted AUTH answers `OK` with the incremented counter and a fresh MAC.
 An error response carries the error status, the unchanged counter, an
-all-zero MAC and a valid CRC. `GET_INFO` answers `OK` and leaves the counter
-alone.
+all-zero MAC and a valid CRC. `GET_INFO` answers `OK`, leaves the counter
+alone and answers with a fixed capability MAC `YKMOCK1` followed by zeros,
+then `0x01` (the `GET_INFO` command) and `0x02` (the `AUTH` command) at
+MAC bytes 8 and 9.
+
+### Guard byte
+
+Every request must carry the guard byte `0x7E` at offset 63. A wrong guard is
+a frame that did not arrive intact, so the token rejects it like a bad CRC:
+`ERR_CRC` with the unchanged counter and a zero MAC. Checking the CRC without
+the guard would let a frame with a valid checksum but a damaged tail through.
+The helper `token_validate_request` in `token_protocol.h` checks the guard
+together with the magic, the version and the CRC. The host script checks every
+reply guard as well, so the answer must set it to `0x7E`.
+
+### MAC
+
+The MAC is graded. An `OK` answer to an AUTH must carry exactly the MAC that
+`make_lab_mac` produces for that request (nonce, all 32 challenge bytes) and
+the new counter, using `resident_secret`. Every other answer, including
+`GET_INFO` except for its fixed capability string, carries an all-zero MAC.
+The mock host recomputes the MAC of each reply and fails the request as soon
+as a single byte differs (`mac=BAD`), when a zero MAC stands where a MAC
+belongs (`mac=BAD`), when a non-zero MAC stands on an error answer
+(`mac=NONZERO`), or when the fixed capability MAC of `GET_INFO` is missing or
+wrong. `token_response_init` already zeroes the MAC and clears all reserved
+bytes, so an error answer only needs `token_response_finalize`.
+
+## What the 24 requests probe
+
+The script runs every request in this table; the expected answer of each one
+follows from the rules below.
+
+Names such as `AUTH_101` hold the nonce in hex; `AUTH_FIRST` is the first AUTH.
+The host script is not graded: change the firmware, not the script.
+
+The challenge of every request is a fill pattern (challenge byte *i* is
+`fill + i`); `NONCE_LAST_BYTE` XORs `0x01` into the last byte afterwards.
+Rows that build on an earlier request name the pair as (nonce, fill) below.
+
+| # | Label | What it probes |
+|---|---|---|
+| 1 | `GET_INFO` | An info request is answered without touch. |
+| 2 | `AUTH_FIRST` | A fresh, touched AUTH is accepted. |
+| 3 | `REPLAY_NEXT_SEQ` | A replay under a new HID sequence number is still a replay. |
+| 4-6 | `AUTH_101`, `AUTH_102`, `AUTH_103` | Three fresh pairs, nonces counting up. |
+| 7 | `LOW_NONCE_NOT_FULL` | A nonce below the lowest ring nonce while the ring is not yet full. |
+| 8 | `REPLAY_DISTANCE_2` | A pair two AUTHs back is a replay. |
+| 9 | `REPLAY_SAME_SEQ` | A replay that reuses the HID sequence number is a replay too. |
+| 10 | `REPLAY_NO_TOUCH` | A replay without touch - does touch or replay win? |
+| 11 | `BAD_CRC_REPLAY` | A replayed pair with a broken CRC - does the CRC or the replay win? |
+| 12 | `UNKNOWN_CMD` | An unknown command without touch - does the command or the touch win? |
+| 13 | `NONCE_NEW_CHALLENGE` | A known nonce with a new challenge is a new pair. |
+| 14 | `NONCE_LAST_BYTE` | A pair that differs from `AUTH_103` only in the last challenge byte. |
+| 15-20 | `AUTH_104` ... `AUTH_109` | Fresh pairs that fill the ring; `AUTH_109` pushes `LOW_NONCE_NOT_FULL` out. |
+| 21 | `REPLAY_STALE` | A nonce below the full ring's lowest nonce is stale. |
+| 22 | `STALE_BOUNDARY` | A nonce equal to the lowest ring nonce with a new challenge. |
+| 23 | `REPLAY_IN_WINDOW` | A pair still inside the ring after the stale rule fired. |
+| 24 | `AUTH_FRESH` | Ordinary new traffic still works. |
 
 ## Replay rules
 
@@ -94,31 +155,47 @@ alone.
 - A rejected request changes neither the counter nor the ring.
 - The ring lives in RAM; a reset forgets it (a known limit of this lab token).
 
-Worked example, from the reference run. The host sends nonce `0x100` with
-challenge byte fill `0x20`, then `0x101`/`0x21`, `0x102`/`0x22`, `0x103`/`0x23`
-and later each of them again. After `NONCE_NEW_CHALLENGE` (nonce `0x103`,
-challenge fill `0x33`) the ring holds 5 pairs:
+Worked example, from the reference run. `AUTH_FIRST` adds `(0x100,0x20)`, then
+`AUTH_101`, `AUTH_102` and `AUTH_103` add `(0x101,0x21)`, `(0x102,0x22)` and
+`(0x103,0x23)`. `LOW_NONCE_NOT_FULL` (`0x0FF`/`0x1F`) is accepted because the
+ring holds just 4 of 8 pairs, so the stale rule does not apply yet and the
+ring becomes:
 
 ```
-(0x100,0x20) (0x101,0x21) (0x102,0x22) (0x103,0x23) (0x103,0x33)
+(0x100,0x20) (0x101,0x21) (0x102,0x22) (0x103,0x23) (0x0FF,0x1F)
 ```
 
-Five more AUTHs fill the ring to 8 pairs and push the two oldest out:
+After `NONCE_NEW_CHALLENGE` (`0x103`/`0x33`) it holds 6 pairs:
 
 ```
-(0x102,0x22) (0x103,0x23) (0x103,0x33) (0x104,0x24) ... (0x108,0x28)
+(0x100,0x20) (0x101,0x21) (0x102,0x22) (0x103,0x23) (0x0FF,0x1F) (0x103,0x33)
 ```
 
-The lowest remembered nonce is now `0x102`. Nonce `0x100` is gone from the
-ring but lower, so the stale rule rejects it. Nonce `0x104` is still in the
-ring, so the window rejects it.
+From here the ring fills with `NONCE_LAST_BYTE` and `AUTH_104` .. `AUTH_109`.
+After `AUTH_109` (`0x109`/`0x29`) the ring is full and holds the last 8 pairs;
+`0x0FF`, `0x100`, `0x101` and `0x102` have been pushed out:
+
+```
+(0x103,0x23) (0x103,0x33) (0x104,0x24) ... (0x109,0x29)
+```
+
+The lowest remembered nonce is `0x103`. `REPLAY_STALE` (`0x100`/`0x20`) is
+gone from the ring but lower, so the stale rule rejects it. `STALE_BOUNDARY`
+(`0x103`/`0x43`) is equal to the lowest nonce with a pair that is not stored,
+so it is fresh. `REPLAY_IN_WINDOW` (`0x104`/`0x24`) is still in the ring, so
+the window rejects it.
 
 ## Your task
 
-Implement `auth_is_replay` and `auth_remember` in `firmware/main.c` and nothing
-else needs to change. The starter remembers only one request and also compares
-the sequence number, so a replay sent with a new sequence is accepted. The
-protocol header already defines `TOKEN_REPLAY_WINDOW`.
+Implement `auth_is_replay` and `auth_remember` in `firmware/main.c`. The
+starter remembers only one request and compares the sequence number, so a
+replay sent with a new sequence is accepted; it also checks touch before the
+replay check, so a replay without touch answers `ERR_TOUCH` instead of
+`ERR_REPLAY`. The protocol header already defines `TOKEN_REPLAY_WINDOW`.
+
+The starter's `last_nonce`, `last_challenge`, `last_seq` and `have_last_auth`
+statics belong to the one-request check; delete them once the ring replaces it
+(otherwise the compiler warns "defined but not used").
 
 ## How to run
 
