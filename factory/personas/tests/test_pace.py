@@ -25,3 +25,17 @@ def test_block_cost_is_the_block_until_the_pace_then_proportional() -> None:
     assert pace.block_cost_minutes(50, 25, 20) == 40.0
     assert pace.block_cost_minutes(57, 25, 20) == 45.6
     assert pace.block_cost_minutes(500, None, 20) == 20.0
+
+
+def test_typing_minutes_is_pro_rata_without_a_minimum() -> None:
+    assert pace.typing_minutes(0, 25, 20) == 0.0
+    assert pace.typing_minutes(12, 25, 20) == 9.6
+    assert pace.typing_minutes(57, 25, 20) == 45.6
+    assert pace.typing_minutes(500, None, 20) == 0.0
+
+
+def test_scaled_pace_converts_the_20_minute_pace() -> None:
+    assert pace.scaled_pace(25, 40) == 50
+    assert pace.scaled_pace(25, 20) == 25
+    assert pace.scaled_pace(1, 5) == 1
+    assert pace.scaled_pace(None, 40) is None

@@ -155,3 +155,69 @@ def test_hints_in_order_and_budget(session: Path) -> None:
 def run_hint(private: Path) -> subprocess.CompletedProcess:
     workspace = Path(read_state(private)["workspace"])
     return subprocess.run([str(private / "bin" / "hint")], capture_output=True, text=True, cwd=workspace, timeout=60)
+
+def run_cmd(private: Path, name: str, *args: str) -> subprocess.CompletedProcess:
+    workspace = Path(read_state(private)["workspace"])
+    return subprocess.run([str(private / "bin" / name), *args], capture_output=True, text=True,
+                          cwd=workspace, timeout=60)
+
+
+def test_hint_by_number_and_repeat_is_free(session: Path) -> None:
+    assert run_cmd(session, "hint", "3").stdout == "Hint 3: third hint\n"
+    assert run_cmd(session, "hint").stdout == "Hint 1: first hint\n"
+    again = run_cmd(session, "hint", "3")
+    assert again.returncode == 0
+    assert again.stdout == "Hint 3 (taken before): third hint\n"
+    state = read_state(session)
+    assert state["hints_left"] == 4
+    assert [hint["n"] for hint in state["hints"]] == [3, 1]
+    missing = run_cmd(session, "hint", "9")
+    assert missing.returncode == 3
+    assert missing.stdout == "There is no hint 9; the hints are numbered 1 to 3.\n"
+
+
+def test_last_says_when_firmware_changed(session: Path) -> None:
+    run_twin(session, session)
+    fresh = run_twin(session, session, last=True)
+    assert "has changed since that run" not in fresh.stdout
+
+    workspace = Path(read_state(session)["workspace"])
+    (workspace / "firmware" / "main.c").write_text("int main(void) { return 1; }\n")
+    stale = run_twin(session, session, last=True)
+    assert stale.stdout.rstrip().endswith(
+        "(This is run 1. Your firmware has changed since that run; run-twin builds the current code.)")
+
+
+def test_check_without_command_is_refused(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "check", "check", session)
+    result = run_cmd(session, "check")
+    assert result.returncode == 3
+    assert result.stdout == "This lab has no quick check; use run-twin.\n"
+
+
+def test_check_runs_lab_with_command_and_cap(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "check", "check", session)
+    state = read_state(session)
+    state.update({"check_cmd": "make -C /workspace/firmware test", "max_block_checks": 1})
+    (session / "state.json").write_text(json.dumps(state))
+
+    first = run_cmd(session, "check")
+    assert first.returncode == 1  # the fake lab exits 1 unless FAKE_PASS=1
+    assert "[PASS] frame crc" in first.stdout
+    assert "@@LAB_" not in first.stdout
+    assert first.stdout.rstrip().endswith("check finished with exit code 1.")
+    args = json.loads((session / "checks" / "c01" / "args.json").read_text())
+    assert args[args.index("--cmd") + 1] == "make -C /workspace/firmware test"
+    assert args[args.index("--id") + 1] == "p-0123abcd-c01"
+    after = read_state(session)
+    assert after["block_checks"] == 1
+    assert after["runs_left"] == state["runs_left"]
+    assert after["runs"] == []
+    [record] = after["checks"]
+    assert record["n"] == 1 and record["infra_error"] is False and record["exit_code"] == 1
+
+    capped = run_cmd(session, "check")
+    assert capped.returncode == 3
+    assert capped.stdout == "You already used check 1 times in this block.\n"

@@ -42,7 +42,7 @@ SURFACE_PARTS = ("firmware", "problem", "renode")
 JOURNAL_TAIL = 2000
 GIVE_UP = "I GIVE UP"
 BLOCK_TIMEOUT = 4 * 3600
-HINT_RE = re.compile(r"^## Hint (\d+)\s*$")
+HINT_RE = re.compile(r"^## Hint (\d+)(?:\s*[:-]\s*(.*?))?\s*$")
 SLUG_CLEAN_RE = re.compile(r"[^a-z0-9]+")
 
 
@@ -85,6 +85,11 @@ def parse_hints(text: str) -> list[str]:
     return ["\n".join(hint).strip() for hint in hints]
 
 
+def parse_hint_titles(text: str) -> list[str]:
+    """The optional titles of a hint ladder (``## Hint 2: SipHash``), "" where a hint has none."""
+    return [(match.group(2) or "").strip() for match in map(HINT_RE.match, text.splitlines()) if match]
+
+
 def render_value(value: Any, depth: int = 0) -> list[str]:
     if isinstance(value, dict):
         lines = []
@@ -108,15 +113,22 @@ DENIED_TOOLS = (
 )
 
 
-def pace_lines(persona: dict[str, Any]) -> int | None:
-    """Changed code lines the persona types in one block, or None for no typing clock."""
+def pace_lines(persona: dict[str, Any], block_minutes: int = pace.PACE_BLOCK_MINUTES) -> int | None:
+    """Changed code lines the persona types in one block, or None for no typing clock.
+
+    Persona files give the pace for a 20-minute block; longer blocks scale it.
+    """
     per_block = (persona.get("pace") or {}).get("lines_per_block")
-    return per_block if isinstance(per_block, int) and per_block > 0 else None
+    if not (isinstance(per_block, int) and per_block > 0):
+        return None
+    return pace.scaled_pace(per_block, block_minutes)
 
 
 def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int, max_block_runs: int,
-                 block_minutes: int) -> str:
-    pace_n = pace_lines(persona)
+                 block_minutes: int, hint_titles: list[str] | None = None, check: bool = False,
+                 max_block_checks: int = 6) -> str:
+    pace_n = pace_lines(persona, block_minutes)
+    titles = [f"{n}. {title}" for n, title in enumerate(hint_titles or [], 1) if title]
     header = ["# Your character", ""]
     for key, value in persona.items():
         header.append(f"## {key}")
@@ -131,9 +143,13 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
         "- `journal.md`: your think-aloud notes. `hints-seen.md`: the hints you took.",
         "- `run-twin` (a command, like the IDE's Run button): builds and runs your firmware on the emulated "
-        "hardware. `hint`: the next hint from the TA. Type them exactly like that, alone: they are on your "
-        "PATH (there is no `./run-twin` file), and the terminal accepts nothing else (no `ls`, `cat`, pipes "
-        "or `cd`): read and edit files with your file tools.",
+        "hardware. `hint`: the next hint from the TA, or `hint N` for hint N. Type them exactly like that, "
+        "alone: they are on your PATH (there is no `./run-twin` file), and the terminal accepts nothing else "
+        "(no `ls`, `cat`, pipes or `cd`): read and edit files with your file tools.",
+        *([f"- `check`: what you would type in the IDE terminal to compile your code and run the sample "
+           f"tests in `firmware/tests/` natively, without the twin. It takes about a minute, costs no run, "
+           f"and you can use it {max_block_checks} times per block."] if check else []),
+        *([f"- Hint topics: {'; '.join(titles)}."] if titles else []),
         "",
         "Your budgets for the whole session:",
         f"- {minutes} minutes of the character's time; a block normally takes {block_minutes} minutes.",
@@ -141,8 +157,8 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         f"- {hints} hints.",
         (f"- A typing pace of about {pace_n} changed code lines per {block_minutes}-minute block. Typing more "
          f"is allowed but takes longer: a block in which you change {2 * pace_n} lines costs "
-         f"{2 * block_minutes} minutes of your session. `run-twin` refuses to start when the typing of this "
-         "block has already used up the session's remaining time." if pace_n else
+         f"{2 * block_minutes} minutes of your session. `run-twin` refuses to start only when the typing of "
+         "this block has already used up the session's remaining time." if pace_n else
          "- No typing pace limit."),
         f"- Mode: {persona.get('mode', 'solve')}.",
         "",
@@ -183,7 +199,7 @@ def build_config(base_path: Path, brief_path: Path, effort: str) -> dict[str, An
     permission = copy.deepcopy(config.get("permission") or {})
     # opencode 2.x asks for "shell" (1.x: "bash"). Only the two twin commands, alone, run.
     commands = {"*": "deny"}
-    for name in ("run-twin", "hint"):
+    for name in ("run-twin", "hint", "check"):
         for form in (name, f"{name} *", f"./{name}", f"./{name} *"):
             commands[form] = "allow"
     # Edits stay inside the workspace: patterns are workspace-relative, so absolute and parent
@@ -225,6 +241,9 @@ def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
     used, budget = state["minutes_used"], state["minutes_budget"]
     lines = [f"Block {block} starts at minute {used:.0f} of {budget}. "
              f"Runs left {state['runs_left']}, hints left {state['hints_left']}."]
+    if state.get("pace_lines"):
+        lines.append(f"At your pace about {state['pace_lines']} changed lines fit in this "
+                     f"{state['block_minutes']}-minute block.")
     if block == 1:
         lines.append(f"You have just sat down; start the way {persona['name']} would.")
     elif previous and previous["minutes"] > state["block_minutes"]:
@@ -329,8 +348,10 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
     (private / "bin").mkdir()
     write_wrapper(private / "bin" / "run-twin", "run", private)
     write_wrapper(private / "bin" / "hint", "hint", private)
+    write_wrapper(private / "bin" / "check", "check", private)
 
-    hints = parse_hints(Path(args.hints).read_text(encoding="utf-8"))
+    hint_text = Path(args.hints).read_text(encoding="utf-8")
+    hints = parse_hints(hint_text)
     if not hints:
         raise ValueError(f"{args.hints}: no '## Hint N' headings")
     (private / "hints.json").write_text(json.dumps(hints, indent=2) + "\n", encoding="utf-8")
@@ -338,7 +359,8 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
     (private / "brief.md").write_text(
         render_brief(persona, minutes=max_blocks * args.block_minutes, runs=persona["budget"]["runs"],
                      hints=persona["budget"]["hints"], max_block_runs=args.max_block_runs,
-                     block_minutes=args.block_minutes),
+                     block_minutes=args.block_minutes, hint_titles=parse_hint_titles(hint_text),
+                     check=bool(args.check_cmd), max_block_checks=args.max_block_checks),
         encoding="utf-8",
     )
     config = build_config(Path(args.base_config), private / "brief.md", persona.get("reasoning_effort", "medium"))
@@ -352,8 +374,10 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
         "block_minutes": args.block_minutes, "block_runs": 0, "max_block_runs": args.max_block_runs,
         "runs_left": persona["budget"]["runs"], "hints_left": persona["budget"]["hints"],
         "runs": [], "hints": [], "passed": False, "session": None,
-        "pace_lines": pace_lines(persona), "persona_name": persona["name"], "time_refusals": 0,
-        "minutes_used": 0.0, "minutes_budget": max_blocks * args.block_minutes,
+        "pace_lines": pace_lines(persona, args.block_minutes), "persona_name": persona["name"],
+        "time_refusals": 0, "minutes_used": 0.0, "minutes_budget": max_blocks * args.block_minutes,
+        "check_cmd": args.check_cmd, "max_block_checks": args.max_block_checks, "block_checks": 0,
+        "checks": [],
     }
 
 
@@ -366,7 +390,9 @@ def create_session(args: argparse.Namespace) -> tuple[Path, Path, dict[str, Any]
     session_dir = Path(args.sessions_root) / name
     if session_dir.exists():
         raise FileExistsError(f"{session_dir} already exists")
-    max_blocks = args.max_blocks or persona["budget"]["minutes"] // args.block_minutes
+    # The scenario's length (for example an 8-hour hackathon) wins over the persona's default.
+    minutes = args.session_minutes or persona["budget"]["minutes"]
+    max_blocks = args.max_blocks or max(1, minutes // args.block_minutes)
     state = prepare_session(args, persona, session_dir, max_blocks)
     state_path = session_dir / "private" / "state.json"
     write_state(state_path, state)
@@ -411,7 +437,8 @@ def run_launcher(session_dir: Path, private: Path, state: dict[str, Any], block:
     snapshot(workspace / "firmware", block_dir / "end")
     return {
         "n": block, "lines_changed": lines_changed, "minutes": round(minutes, 1),
-        "runs": state["block_runs"], "tokens": tokens, "wall_seconds": wall,
+        "runs": state["block_runs"], "checks": state.get("block_checks", 0), "tokens": tokens,
+        "wall_seconds": wall,
         "launcher_exit": exit_code, "final_text": text,
     }
 
@@ -455,7 +482,7 @@ def end_reason(state: dict[str, Any], record: dict[str, Any], failed_twice: bool
 def run_launcher_block(session_dir: Path, private: Path, state: dict[str, Any], block: int,
                        launcher: Path, runs_dir: Path, persona: dict[str, Any],
                        previous: dict[str, Any] | None) -> dict[str, Any]:
-    state.update({"block": block, "block_runs": 0})
+    state.update({"block": block, "block_runs": 0, "block_checks": 0})
     message = block_message(block, state, persona, previous)
     record = run_launcher(session_dir, private, state, block, message, launcher, runs_dir)
     write_state(private / "state.json", state)
@@ -529,7 +556,8 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
                     "reasoning_effort": persona.get("reasoning_effort", "medium")},
         "image": state["image"], "end_reason": reason, "passed": state["passed"],
         "blocks": [{k: v for k, v in block.items() if k != "final_text"} for block in blocks],
-        "runs": state["runs"], "hints": state["hints"], "first_pass_run": first_pass,
+        "runs": state["runs"], "hints": state["hints"], "checks": state.get("checks", []),
+        "first_pass_run": first_pass,
         "tokens_total": tokens_total, "wall_seconds": round(sum(b["wall_seconds"] for b in blocks), 1),
         "feedback": doc, "feedback_problems": problems,
         "sus": feedback.sus_score(doc["sus"]) if doc and not problems else None,
@@ -586,6 +614,11 @@ def main() -> int:
     start.add_argument("--block-minutes", type=int, default=20)
     start.add_argument("--max-blocks", type=int, default=None)
     start.add_argument("--max-block-runs", type=int, default=4)
+    start.add_argument("--session-minutes", type=int, default=None,
+                       help="session length set by the scenario (default: the persona's budget)")
+    start.add_argument("--check-cmd", default=None,
+                       help="shell command for `check` inside the lab image (firmware at /workspace/firmware)")
+    start.add_argument("--max-block-checks", type=int, default=6)
     start.add_argument("--launcher", default=str(LAUNCHER))
     start.add_argument("--base-config", default=str(BASE_CONFIG))
     start.add_argument("--runs-dir", default=str(RUNS_DIR))
