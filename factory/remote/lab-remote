@@ -312,6 +312,14 @@ def cmd_run(args: argparse.Namespace) -> int:
                     result.update(json.loads(line.split(" ", 1)[1]))
                 except json.JSONDecodeError:
                     pass
+    if status == "completed-uncollected" and pod:
+        term = ((pod.get("status", {}).get("containerStatuses") or [{}])[0]).get("state", {}).get("terminated", {})
+        result["termination_reason"] = term.get("reason")
+        if result.get("exit_code") is None:
+            result["exit_code"] = term.get("exitCode")
+        killed = killed_status(term, args.mem)
+        if killed:
+            status, result["error"] = killed
     result.update({"status": status, "collected": collected, "wall_seconds": round(time.time() - created, 2),
                    "run_dir": str(run_dir)})
     (run_dir / "metrics.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
@@ -320,6 +328,22 @@ def cmd_run(args: argparse.Namespace) -> int:
         kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
     emit(result)
     return 0 if status == "completed" and result.get("exit_code") == 0 else 1
+
+
+def killed_status(term: dict, mem: str) -> tuple[str, str] | None:
+    """Status and message for a container the kernel or kubelet killed, else None.
+
+    Without this a run killed for memory looks like an ordinary failure with no exit code,
+    and the caller debugs its own program instead of raising --mem.
+    """
+    reason = term.get("reason") or ""
+    if reason == "OOMKilled":
+        return ("error:OOMKilled",
+                f"the container went over --mem {mem} and the kernel killed it (OOMKilled); "
+                "raise --mem or cut memory use")
+    if term.get("exitCode") == 137 and reason != "Completed":
+        return ("error:killed", f"the container was killed (exit 137, reason {reason or 'unknown'})")
+    return None
 
 
 def cmd_gc(_: argparse.Namespace) -> int:
