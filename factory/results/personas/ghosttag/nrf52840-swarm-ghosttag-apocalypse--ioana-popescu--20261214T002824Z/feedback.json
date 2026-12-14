@@ -1,0 +1,57 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 120,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 5,
+  "stuck_points": [
+    {
+      "what": "The Run button (run-twin) never worked, it only said Permission denied: shell, and eventually ls would not run either, so I could not build, see the report or check anything",
+      "minutes": 100,
+      "resolved_by": "nothing, it stayed blocked all session"
+    },
+    {
+      "what": "The hint command was also a shell command, so it was blocked too and hints-seen.md never appeared",
+      "minutes": 10,
+      "resolved_by": "nothing, I used my own reasoning instead"
+    },
+    {
+      "what": "Over four blocks the end of my edits was silently lost (a missing memcpy in the ratchet, a missing closing brace plus return, a whole reserve_lease function), so the file did not even compile and I only found out by rereading",
+      "minutes": 60,
+      "resolved_by": "retyping in small pieces and grepping after each piece"
+    },
+    {
+      "what": "The 256-epoch endurance check wants at most 32 flash writes, my own arithmetic came out at 34 and I could not tell if the fix landed",
+      "minutes": 10,
+      "resolved_by": "not resolved, I flagged it in the journal"
+    }
+  ],
+  "confusing_terms": [
+    "lease / reserve a lease (why 16 epochs, why skip two leases)",
+    "two-lane ratchet and the meaning of lane 0 and lane 1",
+    "torn body write versus torn commit",
+    "conservative advance on recovery, it was not clear if it bumps the epoch or skips records",
+    "energy units budget, it is not obvious which writes count as two",
+    "canonical SipHash-2-4 partial final block"
+  ],
+  "best_moment": "Filling in verify and the record append and rereading them afterwards, when the pieces finally joined up into something that looks like a real tag.",
+  "worst_moment": "Opening the file at the start of a block and seeing that the end of what I typed the block before was gone, for the third time.",
+  "suggestions": [
+    "Take the journal and packet contract apart into two separate lab sessions, it is a lot for one",
+    "Have the Run and hint buttons work even when the terminal does not, the lesson was over before I saw a single PASS",
+    "Say explicitly whether 'advance two lease widths' means adding 2*16 to the epoch or skipping two record slots",
+    "Show one worked record example with its CRC so the byte layout is not guesswork",
+    "Warn on the page that lines typed at the very end of a block can be lost"
+  ],
+  "quote": "It is a good exercise on privacy tags but I never once got to click Run, so I left not knowing if anything I wrote works."
+}

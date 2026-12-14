@@ -1,0 +1,60 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+=== Host known-answer and tamper tests ===
+/workspace/build/participant-source/ghost_protocol.c: In function 'ghost_state_next_payload':
+/workspace/build/participant-source/ghost_protocol.c:297:5: error: implicit declaration of function 'ghost_touch_pending' [-Werror=implicit-function-declaration]
+  297 |     ghost_touch_pending(state);
+      |     ^~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c: At top level:
+/workspace/build/participant-source/ghost_protocol.c:333:5: error: redefinition of 'ghost_state_boot'
+  333 | int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+      |     ^~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:313:5: note: previous definition of 'ghost_state_boot' with type 'int(struct ghost_state *, uint64_t,  uint32_t,  const struct ghost_storage *)' {aka 'int(struct ghost_state *, long unsigned int,  unsigned int,  const struct ghost_storage *)'}
+  313 | int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+      |     ^~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:353:13: error: conflicting types for 'ghost_touch_pending'; have 'void(struct ghost_state *)' [-Werror]
+  353 | static void ghost_touch_pending(struct ghost_state *state)
+      |             ^~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:353:13: error: static declaration of 'ghost_touch_pending' follows non-static declaration
+/workspace/build/participant-source/ghost_protocol.c:297:5: note: previous implicit declaration of 'ghost_touch_pending' with type 'void(struct ghost_state *)'
+  297 |     ghost_touch_pending(state);
+      |     ^~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:359:5: error: redefinition of 'ghost_state_next_payload'
+  359 | int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:283:5: note: previous definition of 'ghost_state_next_payload' with type 'int(struct ghost_state *, uint8_t,  uint8_t *)' {aka 'int(struct ghost_state *, unsigned char,  unsigned char *)'}
+  283 | int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:377:10: error: redefinition of 'ghost_state_energy_units'
+  377 | uint32_t ghost_state_energy_units(const struct ghost_state *state,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:301:10: note: previous definition of 'ghost_state_energy_units' with type 'uint32_t(const struct ghost_state *, uint32_t)' {aka 'unsigned int(const struct ghost_state *, unsigned int)'}
+  301 | uint32_t ghost_state_energy_units(const struct ghost_state *state,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:388:5: error: redefinition of 'ghost_state_boot'
+  388 | int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+      |     ^~~~~~~~~~~~~~~~
+/workspace/build/participant-source/ghost_protocol.c:313:5: note: previous definition of 'ghost_state_boot' with type 'int(struct ghost_state *, uint64_t,  uint32_t,  const struct ghost_storage *)' {aka 'int(struct ghost_state *, long unsigned int,  unsigned int,  const struct ghost_storage *)'}
+  313 | int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+      |     ^~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html

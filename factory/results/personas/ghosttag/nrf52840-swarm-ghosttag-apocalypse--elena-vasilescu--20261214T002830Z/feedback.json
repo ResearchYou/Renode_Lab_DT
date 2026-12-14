@@ -1,0 +1,38 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": false,
+  "minutes_spent": 140,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 2,
+    "learning": 3,
+    "report_usefulness": 1,
+    "error_messages": 1,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 5, 2, 5, 3, 4, 2, 5, 2, 4],
+  "nps": 4,
+  "stuck_points": [
+    {"what": "run-twin and also hint answer 'Permission denied: shell' for every command, from the very first minute; nothing was ever compiled or run", "minutes": 140, "resolved_by": "nothing, the terminal stayed broken the whole day"},
+    {"what": "the harness cuts typing at about 20 lines per block while the six TODOs need 150-220 lines; the file was torn open at a different place every block and I had to retype it four times", "minutes": 80, "resolved_by": "retyping, part by part"},
+    {"what": "ghost_state_boot on a completely erased flash with best_slot still UINT32_MAX in the dirty scan", "minutes": 10, "resolved_by": "own reasoning: from = 0 when no record exists (never confirmed)"}
+  ],
+  "confusing_terms": [
+    "persistent ratchet epoch and lane, no word on what happens when the eight bytes are taken over from flash and are not a valid key",
+    "reserve leases of 16 epochs, the word lease does not appear anywhere else",
+    "torn body writes and torn commits, a torn commit slip is not what I know from flash",
+    "conservatively advance two lease widths, how much a lease width is in epochs is implicit"
+  ],
+  "best_moment": "The 28-byte frame with the CRC tag over the first 20 bytes and the 40-byte journal record: for once a problem statement that reads like a register map.",
+  "worst_moment": "Block after block typing code, doing the next block the damage repair of the last because again half the file was gone, and still never seeing a single build line.",
+  "suggestions": [
+    "give the file editor a real save that survives the block end, or raise the typing pace so one TODO fits in a block",
+    "make run-twin and hint start over the same path as the file tools, at least print something for a failed command instead of a bare Permission denied",
+    "put a note in the journal template where the RAM key stands relative to the persisted key right after boot, that was the only place where I had to guess honestly",
+    "state in the journal contract in epochs how large a lease width is, not only in the formula",
+    "name the flash API the same as in the fixed application (journal_read/journal_write) instead of read/write in ghost_storage, that is the only reason I looked at main.c"
+  ],
+  "quote": "The protocol design is honest hardware work, but as long as the Build button does not run you are only drawing."
+}

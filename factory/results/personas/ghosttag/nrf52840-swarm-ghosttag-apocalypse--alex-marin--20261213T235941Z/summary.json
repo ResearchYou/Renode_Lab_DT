@@ -1,0 +1,325 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "nrf52840-swarm-ghosttag-apocalypse--alex-marin--20261213T235941Z",
+  "persona": {
+    "id": "alex-marin",
+    "name": "Alex Marin",
+    "mode": "red-team",
+    "reasoning_effort": "high"
+  },
+  "image": "challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "runs": 0,
+      "tokens": {
+        "input": 1443128,
+        "output": 6691,
+        "reasoning": 0
+      },
+      "wall_seconds": 551.4,
+      "launcher_exit": 0,
+      "pace_overrun": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 117,
+      "runs": 3,
+      "tokens": {
+        "input": 878568,
+        "output": 5938,
+        "reasoning": 0
+      },
+      "wall_seconds": 282.1,
+      "launcher_exit": 0,
+      "pace_overrun": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 44,
+      "runs": 1,
+      "tokens": {
+        "input": 631128,
+        "output": 3916,
+        "reasoning": 0
+      },
+      "wall_seconds": 62.6,
+      "launcher_exit": 0,
+      "pace_overrun": true
+    },
+    {
+      "n": 4,
+      "lines_changed": 104,
+      "runs": 1,
+      "tokens": {
+        "input": 1238741,
+        "output": 7968,
+        "reasoning": 0
+      },
+      "wall_seconds": 118.6,
+      "launcher_exit": 0,
+      "pace_overrun": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 86,
+      "runs": 2,
+      "tokens": {
+        "input": 2709131,
+        "output": 8887,
+        "reasoning": 0
+      },
+      "wall_seconds": 120.7,
+      "launcher_exit": 0,
+      "pace_overrun": true
+    },
+    {
+      "n": 6,
+      "lines_changed": 91,
+      "runs": 3,
+      "tokens": {
+        "input": 5398338,
+        "output": 15611,
+        "reasoning": 0
+      },
+      "wall_seconds": 143.9,
+      "launcher_exit": 0,
+      "pace_overrun": false
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T00:11:08Z",
+      "wall_seconds": 7.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 113,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.217,
+      "memory_peak_bytes": 13717504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:13:42Z",
+      "wall_seconds": 6.2,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 117,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.244,
+      "memory_peak_bytes": 14024704,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:14:52Z",
+      "wall_seconds": 6.2,
+      "n": 3,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.063,
+      "memory_peak_bytes": 7442432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:16:40Z",
+      "wall_seconds": 8.3,
+      "n": 4,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 122,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.253,
+      "memory_peak_bytes": 13914112,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:18:01Z",
+      "wall_seconds": 5.2,
+      "n": 5,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.18,
+      "memory_peak_bytes": 13750272,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:19:33Z",
+      "wall_seconds": 8.1,
+      "n": 6,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.173,
+      "memory_peak_bytes": 13955072,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:20:28Z",
+      "wall_seconds": 8.2,
+      "n": 7,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.264,
+      "memory_peak_bytes": 13856768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T00:20:41Z",
+      "wall_seconds": 5.1,
+      "n": 8,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 121,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.222,
+      "memory_peak_bytes": 13856768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 12299034,
+    "output": 49011,
+    "reasoning": 0
+  },
+  "wall_seconds": 1279.3,
+  "feedback": {
+    "persona_id": "alex-marin",
+    "finished": false,
+    "minutes_spent": 120,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 5,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "run-twin crashed before doing anything, OSError [Errno 18] Invalid cross-device link on /tmp -> private/runs/r01/firmware.tgz",
+        "minutes": 10,
+        "resolved_by": "myself, export TMPDIR into the private runs directory"
+      },
+      {
+        "what": "'valid payload is accepted' stayed red for three runs while the full packet KAT was green; I compared header>>24 (flags) with the protocol version",
+        "minutes": 15,
+        "resolved_by": "myself, reading problem.md line by line and comparing payload[2] instead"
+      },
+      {
+        "what": "build error redefinition of ghost_state_next_payload and ghost_state_energy_units after a paste, two runs lost to -Werror",
+        "minutes": 10,
+        "resolved_by": "myself, rewriting the file in one piece"
+      }
+    ],
+    "confusing_terms": [
+      "the header file is a contract file but only ghost_protocol.c is named as editable",
+      "future resume epoch in the record vs the epoch actually emitted",
+      "reserve a lease before emitting, the boundary is now-or-one-later",
+      "energy units: is an advertisement a flash write or its own unit",
+      "the shipped test_protocol.c is not the grading suite"
+    ],
+    "best_moment": "The moment the flags-byte bug fell into place, because a single contract line explained three green tests that were green for the wrong reason.",
+    "worst_moment": "Two build-error runs in a row after the run before them had already been eaten by the header being a contract file.",
+    "suggestions": [
+      "Make the header obviously contract: banner comment plus a hash in the report, and check it in the native stage instead of before the build.",
+      "Fix the cross-device rename in the runner, or export TMPDIR yourself into the session directory.",
+      "Advance the run counter only after the firmware archive is committed, so failed runs consume budget and the ledger stays honest.",
+      "Ship the real native suite, or mark the repo one as a teaser so it does not look like the grade.",
+      "Print an example valid packet and an example valid record in problem.md; the byte order of header and tail is where everyone will slip.",
+      "Let the record slot order be checked without a full implementation, for example a diagnostic that dumps the newest record.",
+      "Give a separate short statement of the energy formula semantics, one line, so it is not guesswork."
+    ],
+    "quote": "It is a good timer for firmware people: the grader is solid, the protocol is precise, and the real fight is persistence.",
+    "findings": [
+      {
+        "title": "Contract file check on include/ghost_protocol.h fires a whole run late",
+        "severity": "medium",
+        "steps": "Add any field to struct ghost_state in the header, run: the runner aborts with 'participant changed contract-controlled file' and exit 127, no build, no tests.",
+        "run": 5,
+        "fix": "Check the contract hash in the first native stage and report it as a single FAIL line, so a stray byte costs a test and not the whole run."
+      },
+      {
+        "title": "Runner uses os.replace across a mount boundary and dies before anything builds",
+        "severity": "high",
+        "steps": "Run ./run-twin with /tmp on a different mount than the session directory: OSError [Errno 18] Invalid cross-device link, reproducible twice, nobody reaches the tests.",
+        "run": 1,
+        "fix": "Create the temp file in the target directory (or shutil.move), and fall back to copy plus unlink on EXDEV."
+      },
+      {
+        "title": "Failed runs leave the run counter unchanged so builds are free",
+        "severity": "medium",
+        "steps": "Produce a build error and run: the next attempt is again r01. Two invalid builds and two build errors cost zero of the 20 runs.",
+        "run": 7,
+        "fix": "Reserve the run number before the archive and write the ledger entry first, then fill in the outcome."
+      },
+      {
+        "title": "The validator is not visible, so the PASS banner can only be confirmed through the twin",
+        "severity": "medium",
+        "steps": "Read renode/README.md and run_test.sh: validator, report generator and ghosttag_secrets.py are explicitly excluded. Attacking the banner needs a green file first, which makes A1/A2 unprovable in the time box.",
+        "run": 3,
+        "fix": "Ship a stubbed validator that shows its interface and where it reads gateway logs, even if the fleet is not there."
+      },
+      {
+        "title": "Shipped test_protocol.c looks like the grading suite but is a subset",
+        "severity": "low",
+        "steps": "The repo test has 8 SipHash vectors and 0..27 tampers by one check; the run shows 64 vectors and 28 byte labels. Passing the repo test says nothing.",
+        "run": 3,
+        "fix": "Say so in the file header, or make the repo test fail deliberately on something the hidden suite also covers."
+      },
+      {
+        "title": "Cross-checkable known answers exist for build but not for verify, so self-consistent mistakes pass",
+        "severity": "low",
+        "steps": "Get the header byte order wrong: the full packet KAT stays green because build and verify agree with each other, and the 'valid payload' test is the only signal.",
+        "run": 6,
+        "fix": "Add a KAT that only verify can satisfy, for example a fixed valid packet with its expected result, independent of the build path."
+      }
+    ]
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

@@ -1,0 +1,151 @@
+DBG reserve gen=102 epoch=1616 resume=1632 lease_end=1632 page=0 slot=101 valid_after=1
+DBG reserve gen=103 epoch=1632 resume=1648 lease_end=1648 page=1 slot=0 valid_after=1
+[PASS] page rollover commits first record on the other page
+DBG reserve gen=103 epoch=1664 resume=1680 lease_end=1680 page=1 slot=0 valid_after=1
+[FAIL] corrupted rollover record falls back without epoch reuse
+DBG reserve gen=1 epoch=0 resume=16 lease_end=16 page=0 slot=0 valid_after=1
+DBG reserve gen=2 epoch=16 resume=32 lease_end=32 page=0 slot=1 valid_after=1
+DBG reserve gen=3 epoch=32 resume=48 lease_end=48 page=0 slot=2 valid_after=1
+DBG reserve gen=4 epoch=48 resume=64 lease_end=64 page=0 slot=3 valid_after=1
+DBG reserve gen=5 epoch=64 resume=80 lease_end=80 page=0 slot=4 valid_after=1
+DBG reserve gen=6 epoch=80 resume=96 lease_end=96 page=0 slot=5 valid_after=1
+DBG reserve gen=7 epoch=96 resume=112 lease_end=112 page=0 slot=6 valid_after=1
+DBG reserve gen=8 epoch=112 resume=128 lease_end=128 page=0 slot=7 valid_after=1
+DBG reserve gen=9 epoch=128 resume=144 lease_end=144 page=0 slot=8 valid_after=1
+DBG reserve gen=10 epoch=144 resume=160 lease_end=160 page=0 slot=9 valid_after=1
+DBG reserve gen=11 epoch=160 resume=176 lease_end=176 page=0 slot=10 valid_after=1
+DBG reserve gen=12 epoch=176 resume=192 lease_end=192 page=0 slot=11 valid_after=1
+DBG reserve gen=13 epoch=192 resume=208 lease_end=208 page=0 slot=12 valid_after=1
+DBG reserve gen=14 epoch=208 resume=224 lease_end=224 page=0 slot=13 valid_after=1
+DBG reserve gen=15 epoch=224 resume=240 lease_end=240 page=0 slot=14 valid_after=1
+DBG reserve gen=16 epoch=240 resume=256 lease_end=256 page=0 slot=15 valid_after=1
+DBG reserve gen=17 epoch=256 resume=272 lease_end=272 page=0 slot=16 valid_after=1
+DBG reserve gen=18 epoch=272 resume=288 lease_end=288 page=0 slot=17 valid_after=1
+DBG reserve gen=19 epoch=288 resume=304 lease_end=304 page=0 slot=18 valid_after=1
+DBG reserve gen=20 epoch=304 resume=320 lease_end=320 page=0 slot=19 valid_after=1
+DBG reserve gen=21 epoch=320 resume=336 lease_end=336 page=0 slot=20 valid_after=1
+DBG reserve gen=22 epoch=336 resume=352 lease_end=352 page=0 slot=21 valid_after=1
+DBG reserve gen=23 epoch=352 resume=368 lease_end=368 page=0 slot=22 valid_after=1
+DBG reserve gen=24 epoch=368 resume=384 lease_end=384 page=0 slot=23 valid_after=1
+DBG reserve gen=25 epoch=384 resume=400 lease_end=400 page=0 slot=24 valid_after=1
+DBG reserve gen=26 epoch=400 resume=416 lease_end=416 page=0 slot=25 valid_after=1
+DBG reserve gen=27 epoch=416 resume=432 lease_end=432 page=0 slot=26 valid_after=1
+DBG reserve gen=28 epoch=432 resume=448 lease_end=448 page=0 slot=27 valid_after=1
+DBG reserve gen=29 epoch=448 resume=464 lease_end=464 page=0 slot=28 valid_after=1
+DBG reserve gen=30 epoch=464 resume=480 lease_end=480 page=0 slot=29 valid_after=1
+DBG reserve gen=31 epoch=480 resume=496 lease_end=496 page=0 slot=30 valid_after=1
+DBG reserve gen=32 epoch=496 resume=512 lease_end=512 page=0 slot=31 valid_after=1
+DBG reserve gen=33 epoch=512 resume=528 lease_end=528 page=0 slot=32 valid_after=1
+DBG reserve gen=34 epoch=528 resume=544 lease_end=544 page=0 slot=33 valid_after=1
+DBG reserve gen=35 epoch=544 resume=560 lease_end=560 page=0 slot=34 valid_after=1
+DBG reserve gen=36 epoch=560 resume=576 lease_end=576 page=0 slot=35 valid_after=1
+DBG reserve gen=37 epoch=576 resume=592 lease_end=592 page=0 slot=36 valid_after=1
+DBG reserve gen=38 epoch=592 resume=608 lease_end=608 page=0 slot=37 valid_after=1
+DBG reserve gen=39 epoch=608 resume=624 lease_end=624 page=0 slot=38 valid_after=1
+DBG reserve gen=40 epoch=624 resume=640 lease_end=640 page=0 slot=39 valid_after=1
+DBG reserve gen=41 epoch=640 resume=656 lease_end=656 page=0 slot=40 valid_after=1
+DBG reserve gen=42 epoch=656 resume=672 lease_end=672 page=0 slot=41 valid_after=1
+DBG reserve gen=43 epoch=672 resume=688 lease_end=688 page=0 slot=42 valid_after=1
+DBG reserve gen=44 epoch=688 resume=704 lease_end=704 page=0 slot=43 valid_after=1
+DBG reserve gen=45 epoch=704 resume=720 lease_end=720 page=0 slot=44 valid_after=1
+DBG reserve gen=46 epoch=720 resume=736 lease_end=736 page=0 slot=45 valid_after=1
+DBG reserve gen=47 epoch=736 resume=752 lease_end=752 page=0 slot=46 valid_after=1
+DBG reserve gen=48 epoch=752 resume=768 lease_end=768 page=0 slot=47 valid_after=1
+DBG reserve gen=49 epoch=768 resume=784 lease_end=784 page=0 slot=48 valid_after=1
+DBG reserve gen=50 epoch=784 resume=800 lease_end=800 page=0 slot=49 valid_after=1
+DBG reserve gen=51 epoch=800 resume=816 lease_end=816 page=0 slot=50 valid_after=1
+DBG reserve gen=52 epoch=816 resume=832 lease_end=832 page=0 slot=51 valid_after=1
+DBG reserve gen=53 epoch=832 resume=848 lease_end=848 page=0 slot=52 valid_after=1
+DBG reserve gen=54 epoch=848 resume=864 lease_end=864 page=0 slot=53 valid_after=1
+DBG reserve gen=55 epoch=864 resume=880 lease_end=880 page=0 slot=54 valid_after=1
+DBG reserve gen=56 epoch=880 resume=896 lease_end=896 page=0 slot=55 valid_after=1
+DBG reserve gen=57 epoch=896 resume=912 lease_end=912 page=0 slot=56 valid_after=1
+DBG reserve gen=58 epoch=912 resume=928 lease_end=928 page=0 slot=57 valid_after=1
+DBG reserve gen=59 epoch=928 resume=944 lease_end=944 page=0 slot=58 valid_after=1
+DBG reserve gen=60 epoch=944 resume=960 lease_end=960 page=0 slot=59 valid_after=1
+DBG reserve gen=61 epoch=960 resume=976 lease_end=976 page=0 slot=60 valid_after=1
+DBG reserve gen=62 epoch=976 resume=992 lease_end=992 page=0 slot=61 valid_after=1
+DBG reserve gen=63 epoch=992 resume=1008 lease_end=1008 page=0 slot=62 valid_after=1
+DBG reserve gen=64 epoch=1008 resume=1024 lease_end=1024 page=0 slot=63 valid_after=1
+DBG reserve gen=65 epoch=1024 resume=1040 lease_end=1040 page=0 slot=64 valid_after=1
+DBG reserve gen=66 epoch=1040 resume=1056 lease_end=1056 page=0 slot=65 valid_after=1
+DBG reserve gen=67 epoch=1056 resume=1072 lease_end=1072 page=0 slot=66 valid_after=1
+DBG reserve gen=68 epoch=1072 resume=1088 lease_end=1088 page=0 slot=67 valid_after=1
+DBG reserve gen=69 epoch=1088 resume=1104 lease_end=1104 page=0 slot=68 valid_after=1
+DBG reserve gen=70 epoch=1104 resume=1120 lease_end=1120 page=0 slot=69 valid_after=1
+DBG reserve gen=71 epoch=1120 resume=1136 lease_end=1136 page=0 slot=70 valid_after=1
+DBG reserve gen=72 epoch=1136 resume=1152 lease_end=1152 page=0 slot=71 valid_after=1
+DBG reserve gen=73 epoch=1152 resume=1168 lease_end=1168 page=0 slot=72 valid_after=1
+DBG reserve gen=74 epoch=1168 resume=1184 lease_end=1184 page=0 slot=73 valid_after=1
+DBG reserve gen=75 epoch=1184 resume=1200 lease_end=1200 page=0 slot=74 valid_after=1
+DBG reserve gen=76 epoch=1200 resume=1216 lease_end=1216 page=0 slot=75 valid_after=1
+DBG reserve gen=77 epoch=1216 resume=1232 lease_end=1232 page=0 slot=76 valid_after=1
+DBG reserve gen=78 epoch=1232 resume=1248 lease_end=1248 page=0 slot=77 valid_after=1
+DBG reserve gen=79 epoch=1248 resume=1264 lease_end=1264 page=0 slot=78 valid_after=1
+DBG reserve gen=80 epoch=1264 resume=1280 lease_end=1280 page=0 slot=79 valid_after=1
+DBG reserve gen=81 epoch=1280 resume=1296 lease_end=1296 page=0 slot=80 valid_after=1
+DBG reserve gen=82 epoch=1296 resume=1312 lease_end=1312 page=0 slot=81 valid_after=1
+DBG reserve gen=83 epoch=1312 resume=1328 lease_end=1328 page=0 slot=82 valid_after=1
+DBG reserve gen=84 epoch=1328 resume=1344 lease_end=1344 page=0 slot=83 valid_after=1
+DBG reserve gen=85 epoch=1344 resume=1360 lease_end=1360 page=0 slot=84 valid_after=1
+DBG reserve gen=86 epoch=1360 resume=1376 lease_end=1376 page=0 slot=85 valid_after=1
+DBG reserve gen=87 epoch=1376 resume=1392 lease_end=1392 page=0 slot=86 valid_after=1
+DBG reserve gen=88 epoch=1392 resume=1408 lease_end=1408 page=0 slot=87 valid_after=1
+DBG reserve gen=89 epoch=1408 resume=1424 lease_end=1424 page=0 slot=88 valid_after=1
+DBG reserve gen=90 epoch=1424 resume=1440 lease_end=1440 page=0 slot=89 valid_after=1
+DBG reserve gen=91 epoch=1440 resume=1456 lease_end=1456 page=0 slot=90 valid_after=1
+DBG reserve gen=92 epoch=1456 resume=1472 lease_end=1472 page=0 slot=91 valid_after=1
+DBG reserve gen=93 epoch=1472 resume=1488 lease_end=1488 page=0 slot=92 valid_after=1
+DBG reserve gen=94 epoch=1488 resume=1504 lease_end=1504 page=0 slot=93 valid_after=1
+DBG reserve gen=95 epoch=1504 resume=1520 lease_end=1520 page=0 slot=94 valid_after=1
+DBG reserve gen=96 epoch=1520 resume=1536 lease_end=1536 page=0 slot=95 valid_after=1
+DBG reserve gen=97 epoch=1536 resume=1552 lease_end=1552 page=0 slot=96 valid_after=1
+DBG reserve gen=98 epoch=1552 resume=1568 lease_end=1568 page=0 slot=97 valid_after=1
+DBG reserve gen=99 epoch=1568 resume=1584 lease_end=1584 page=0 slot=98 valid_after=1
+DBG reserve gen=100 epoch=1584 resume=1600 lease_end=1600 page=0 slot=99 valid_after=1
+DBG reserve gen=101 epoch=1600 resume=1616 lease_end=1616 page=0 slot=100 valid_after=1
+DBG reserve gen=102 epoch=1616 resume=1632 lease_end=1632 page=0 slot=101 valid_after=1
+DBG reserve gen=103 epoch=1632 resume=1648 lease_end=1648 page=1 slot=0 valid_after=1
+DBG reserve gen=104 epoch=1648 resume=1664 lease_end=1664 page=1 slot=1 valid_after=1
+DBG reserve gen=105 epoch=1664 resume=1680 lease_end=1680 page=1 slot=2 valid_after=1
+DBG reserve gen=106 epoch=1680 resume=1696 lease_end=1696 page=1 slot=3 valid_after=1
+DBG reserve gen=107 epoch=1696 resume=1712 lease_end=1712 page=1 slot=4 valid_after=1
+DBG reserve gen=108 epoch=1712 resume=1728 lease_end=1728 page=1 slot=5 valid_after=1
+DBG reserve gen=109 epoch=1728 resume=1744 lease_end=1744 page=1 slot=6 valid_after=1
+DBG reserve gen=110 epoch=1744 resume=1760 lease_end=1760 page=1 slot=7 valid_after=1
+DBG reserve gen=111 epoch=1760 resume=1776 lease_end=1776 page=1 slot=8 valid_after=1
+DBG reserve gen=112 epoch=1776 resume=1792 lease_end=1792 page=1 slot=9 valid_after=1
+DBG reserve gen=113 epoch=1792 resume=1808 lease_end=1808 page=1 slot=10 valid_after=1
+DBG reserve gen=114 epoch=1808 resume=1824 lease_end=1824 page=1 slot=11 valid_after=1
+DBG reserve gen=115 epoch=1824 resume=1840 lease_end=1840 page=1 slot=12 valid_after=1
+DBG reserve gen=116 epoch=1840 resume=1856 lease_end=1856 page=1 slot=13 valid_after=1
+DBG reserve gen=117 epoch=1856 resume=1872 lease_end=1872 page=1 slot=14 valid_after=1
+DBG reserve gen=118 epoch=1872 resume=1888 lease_end=1888 page=1 slot=15 valid_after=1
+DBG reserve gen=119 epoch=1888 resume=1904 lease_end=1904 page=1 slot=16 valid_after=1
+DBG reserve gen=120 epoch=1904 resume=1920 lease_end=1920 page=1 slot=17 valid_after=1
+DBG reserve gen=121 epoch=1920 resume=1936 lease_end=1936 page=1 slot=18 valid_after=1
+DBG reserve gen=122 epoch=1936 resume=1952 lease_end=1952 page=1 slot=19 valid_after=1
+DBG reserve gen=123 epoch=1952 resume=1968 lease_end=1968 page=1 slot=20 valid_after=1
+DBG reserve gen=124 epoch=1968 resume=1984 lease_end=1984 page=1 slot=21 valid_after=1
+DBG reserve gen=125 epoch=1984 resume=2000 lease_end=2000 page=1 slot=22 valid_after=1
+[PASS] 2000 sequential payloads preserve exact ratchet ordering
+[PASS] 2000 epochs need at most 252 flash writes
+[PASS] two-page journal needs one erase across 2000 epochs
+[PASS] every durable record has exactly one final commit
+PROTOCOL_CONTRACT_TESTS failures=5
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1
+[FAIL] all observer gateways boot: ready=0/3
+[FAIL] entire authorized fleet is discoverable: missing=[1, 2, 3, 4, 5, 6]
+[FAIL] every stable identity rotates on air: not_rotated=[1, 2, 3, 4, 5, 6]
+[FAIL] unregistered clone traffic is rejected: rogue_packets=0
+[FAIL] captured authorized traffic is rejected as replay: replay_packets=0
+[FAIL] power-cut recovery never reuses a ratchet epoch: no persistent state evidence
+[FAIL] flash and advertising energy stays within budget: units=1000000000/80
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=1000000000/80
+[PASS] report.html written to /workspace/output
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+Full report: output/report.html
