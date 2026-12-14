@@ -100,23 +100,20 @@ static int same_challenge(const uint8_t *a, const uint8_t *b)
     return diff == 0U;
 }
 
-static int is_replay_buggy(const token_request_t *req)
+/* TODO: return 1 if this AUTH must be rejected as a replay (problem.md, "Replay rules"). */
+static int auth_is_replay(const token_request_t *req)
 {
     if (!have_last_auth) {
         return 0;
     }
 
-    /*
-     * Intentional challenge bug:
-     * replay protection incorrectly includes the transport sequence number.
-     * A captured request replayed with a new HID sequence is accepted.
-     */
     return req->nonce == last_nonce &&
            req->seq == last_seq &&
            same_challenge(req->challenge, last_challenge);
 }
 
-static void remember_auth(const token_request_t *req)
+/* TODO: record an accepted AUTH (problem.md, "Replay rules"). */
+static void auth_remember(const token_request_t *req)
 {
     last_nonce = req->nonce;
     last_seq = req->seq;
@@ -191,7 +188,7 @@ static void handle_auth(const token_request_t *req, token_response_t *rsp,
 
     if (!touch) {
         rsp_status = TOKEN_STATUS_ERR_TOUCH;
-    } else if (is_replay_buggy(req)) {
+    } else if (auth_is_replay(req)) {
         rsp_status = TOKEN_STATUS_ERR_REPLAY;
     }
 
@@ -199,7 +196,7 @@ static void handle_auth(const token_request_t *req, token_response_t *rsp,
         auth_counter++;
         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
         make_lab_mac(req, auth_counter, rsp->mac);
-        remember_auth(req);
+        auth_remember(req);
     } else {
         token_response_init(rsp, req->seq, rsp_status, auth_counter);
     }

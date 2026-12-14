@@ -1,21 +1,14 @@
-# Renode script for RP2040 Digital Twin — with metrics collection (Option D)
+# Renode script for the STM32F4 token — with metrics collection (Option D)
 # Enables the built-in metrics analyzer to capture CPU execution data.
 
-path add @/opt/renode-rp2040
-
-include @boards/initialize_raspberry_pico.resc
-
-sysbus LoadELF @/workspace/build/firmware.elf
-
-sysbus.cpu0 VectorTableOffset 0x00000000
-sysbus.cpu1 VectorTableOffset 0x00000000
+sysbus LoadELF @/workspace/build/token.elf
 
 # Capture UART to file as usual
-sysbus.uart0 CreateFileBackend @/workspace/output/uart_output.txt true
+sysbus.usart1 CreateFileBackend @/workspace/output/uart_output.txt true
 
-# Log SIO peripheral accesses (GPIO ground truth)
+# Log peripheral accesses (ground truth)
 logFile @/workspace/output/renode.log true
-sysbus LogPeripheralAccess sysbus.sio
+sysbus LogPeripheralAccess sysbus.usart1
 
 # Enable built-in metrics collection
 machine EnableMetrics @/workspace/output/metrics.bin

@@ -32,6 +32,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const byte CmdAuth = 0x02;
 
         private const byte StatusOk = 0x00;
+        private const byte StatusTouch = 0x03;
         private const byte StatusReplay = 0x04;
 
         private readonly byte[] outReport = new byte[ReportSize];
@@ -39,6 +40,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly ScriptedRequest[] script;
 
         private int scriptIndex;
+        private uint previousCounter;
         private bool outReady;
         private bool inReady;
         private bool done;
@@ -47,12 +49,29 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public MockUSBHIDHost()
         {
+            // Nonces count up (the honest host never reuses one) and the challenge
+            // seed changes, so each expected answer follows from the replay rules
+            // in problem.md. Step 8 reuses step 5's HID sequence on purpose.
             script = new[]
             {
-                new ScriptedRequest(1, CmdGetInfo, 0x00000000u, 0x10, false, "GET_INFO", StatusOk),
-                new ScriptedRequest(2, CmdAuth,    0x11223344u, 0x20, true,  "AUTH_FIRST", StatusOk),
-                new ScriptedRequest(3, CmdAuth,    0x11223344u, 0x20, true,  "AUTH_REPLAY", StatusReplay),
-                new ScriptedRequest(4, CmdAuth,    0x55667788u, 0x40, true,  "AUTH_FRESH", StatusOk),
+                new ScriptedRequest(1, CmdGetInfo, 0x000u, 0x10, false, "GET_INFO", StatusOk),
+                new ScriptedRequest(2, CmdAuth,    0x100u, 0x20, true,  "AUTH_FIRST", StatusOk),
+                new ScriptedRequest(3, CmdAuth,    0x100u, 0x20, true,  "REPLAY_NEXT_SEQ", StatusReplay),
+                new ScriptedRequest(4, CmdAuth,    0x101u, 0x21, true,  "AUTH_101", StatusOk),
+                new ScriptedRequest(5, CmdAuth,    0x102u, 0x22, true,  "AUTH_102", StatusOk),
+                new ScriptedRequest(6, CmdAuth,    0x103u, 0x23, true,  "AUTH_103", StatusOk),
+                new ScriptedRequest(7, CmdAuth,    0x101u, 0x21, true,  "REPLAY_DISTANCE_2", StatusReplay),
+                new ScriptedRequest(5, CmdAuth,    0x102u, 0x22, true,  "REPLAY_SAME_SEQ", StatusReplay),
+                new ScriptedRequest(8, CmdAuth,    0x103u, 0x23, false, "REPLAY_NO_TOUCH", StatusTouch),
+                new ScriptedRequest(9, CmdAuth,    0x103u, 0x33, true,  "NONCE_NEW_CHALLENGE", StatusOk),
+                new ScriptedRequest(10, CmdAuth,   0x104u, 0x24, true,  "AUTH_104", StatusOk),
+                new ScriptedRequest(11, CmdAuth,   0x105u, 0x25, true,  "AUTH_105", StatusOk),
+                new ScriptedRequest(12, CmdAuth,   0x106u, 0x26, true,  "AUTH_106", StatusOk),
+                new ScriptedRequest(13, CmdAuth,   0x107u, 0x27, true,  "AUTH_107", StatusOk),
+                new ScriptedRequest(14, CmdAuth,   0x108u, 0x28, true,  "AUTH_108", StatusOk),
+                new ScriptedRequest(15, CmdAuth,   0x100u, 0x20, true,  "REPLAY_STALE", StatusReplay),
+                new ScriptedRequest(16, CmdAuth,   0x104u, 0x24, true,  "REPLAY_IN_WINDOW", StatusReplay),
+                new ScriptedRequest(17, CmdAuth,   0x109u, 0x29, true,  "AUTH_FRESH", StatusOk),
             };
             LoadCurrentRequest();
         }
@@ -115,6 +134,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Array.Clear(outReport, 0, outReport.Length);
             Array.Clear(inReport, 0, inReport.Length);
             scriptIndex = 0;
+            previousCounter = 0;
             outReady = false;
             inReady = false;
             done = false;
@@ -192,23 +212,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 seq, req.Label, StatusName(status), counter, crcOk ? "OK" : "BAD",
                 Hex(inReport, 10, 32));
 
-            if (status == req.ExpectedStatus && crcOk)
+            // Counter checks are relative so one wrong decision fails one step,
+            // not every later one: an accepted request counts up by one, while
+            // errors and GET_INFO keep the counter.
+            var counterAdvances = req.ExpectedStatus == StatusOk && req.Command == CmdAuth;
+            var expectedCounter = counterAdvances ? previousCounter + 1 : previousCounter;
+            previousCounter = counter;
+
+            // A response must also be a well-formed frame (magic, version, guard, CRC-8).
+            var pass = crcOk && status == req.ExpectedStatus && expectedCounter == counter;
+            var actual = StatusName(status);
+            if (!crcOk)
             {
-                this.Log(LogLevel.Info, "MOCK_USB_HOST: CHECK {0} OK", req.Label);
-                return;
+                actual += "+BAD_CRC";
             }
 
-            if (req.Label == "AUTH_REPLAY" && req.ExpectedStatus == StatusReplay && status == StatusOk)
-            {
-                this.Log(LogLevel.Error,
-                    "MOCK_USB_HOST: SECURITY_FAIL replay accepted seq={0} expected=ERR_REPLAY actual=OK",
-                    seq);
-                return;
-            }
-
-            this.Log(LogLevel.Error,
-                "MOCK_USB_HOST: CHECK {0} FAIL expected={1} actual={2} crc={3}",
-                req.Label, StatusName(req.ExpectedStatus), StatusName(status), crcOk ? "OK" : "BAD");
+            this.Log(pass ? LogLevel.Info : LogLevel.Error,
+                "MOCK_USB_HOST: CHECK {0} {1} expected_status={2} status={3} expected_counter={4} counter={5}",
+                req.Label, pass ? "OK" : "FAIL", StatusName(req.ExpectedStatus), actual,
+                expectedCounter, counter);
         }
 
         private static uint ReadWord(byte[] buffer, long offset)
