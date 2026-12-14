@@ -141,6 +141,8 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "- `firmware/`: your code.",
         "- `problem/`: the task statement. `renode/`: notes about the emulated hardware.",
         "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
+        "- `logs/`: the whole log of every run (`run-01.log`, ...) and check (`check-01.log`, ...); a long "
+        "log is shortened on screen, so read the file with your file tools.",
         "- `journal.md`: your think-aloud notes. `hints-seen.md`: the hints you took.",
         "- `run-twin` (a command, like the IDE's Run button): builds and runs your firmware on the emulated "
         "hardware. `hint`: the next hint from the TA, or `hint N` for hint N. Type them exactly like that, "

@@ -85,6 +85,7 @@ def test_brief_contains_character_and_rules(agent) -> None:
     assert "End every block with `BLOCK DONE`" in brief
     assert "`I GIVE UP`" in brief
     assert "6 runs of the twin in total" in brief
+    assert "- `logs/`: the whole log of every run" in brief
 
 
 def test_changed_lines_counts_non_blank_diff(tmp_path: Path) -> None:
