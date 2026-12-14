@@ -45,3 +45,53 @@ Claims checked against the code (branch `yubikey/persona-r1` 6104e52):
 Lesson: a 7-second loop and a one-line fix give high usability scores and no learning signal;
 the lab needs a second level where the fix is a decision (history window, precedence,
 persistence) and the checks probe it.
+
+## Round 2: level 2 (2026-12-14 04:36Z)
+
+Image `renode-lab/yubikey:l2r` (yubikey e637cc9: ring of 8 (nonce, challenge) pairs, stale
+rule, touch before replay, 18 requests with relative counters, 21 checks; a run takes 7 s).
+Harness as round 1 plus `--session-minutes 60` and the level-2 hint ladder
+(`factory/personas/hints/stm32f4-yubikey-l2.md`). Four personas new to the lab, two (Ana,
+Darius) from round 1.
+
+| Persona | Background | Runs (passing) | Infra | Hints | Clock min | SUS | NPS | Agent wall |
+|---|---|---|---|---|---|---|---|---|
+| Darius Stan | first-year CS, Python only | 1 (1st) | 0 | 0 | 39 / 60 | 77.5 | 8 | 1.6 min |
+| Mihai Dumitrescu | Java backend developer moving to embedded | 1 (1st) | 0 | 2 | 28.6 / 60 | 77.5 | 7 | 3.6 min |
+| Ana Georgescu | senior Zephyr engineer | 2 (2nd) | 1 | 0 | 20 / 60 | 70.0 | 7 | 9.6 min |
+| Elena Vasilescu | hardware engineer (PCB, bring-up) | 2 (2nd) | 1 | 0 | 58 / 60 | 72.5 | 8 | 9.0 min |
+| Ioana Popescu | second-year CS student | 3 (3rd) | 1 | 0 | 36.8 / 60 | 75.0 | 8 | 9.5 min |
+| Radu Constantinescu | associate professor, embedded systems | 5 (5th) | 1 | 0 | 22.3 / 60 | 75.0 | 7 | 10.4 min |
+
+All six passed inside one hour of clock time (rounds 1: all inside 20 minutes, mostly with a
+one-line fix). Each wrote the ring, the stale rule and the full-pair compare; the only failing
+runs were a starter run (Ioana, Radu: 16/21, the five replay checks) and Radu's own brace
+cascade after a block edit. Four infra failures came from our lab-remote race (below), not
+from the lab.
+
+Claims checked against the code (yubikey e637cc9):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| The precedence rule (CRC, CMD, touch, replay) is only text: no request has a bad CRC or an unknown command | Ana, Radu | **Real.** The 18 requests all carry a good CRC and a known command. | yk-03: a replay with a bad CRC (ERR_CRC) and an unknown command (ERR_CMD) |
+| Comparing one byte of the challenge passes: the script's challenges are fill+i | Ana | **Real.** Different fills already differ in byte 0. | yk-03: same nonce, challenge differing only in byte 31 |
+| The stale rule's "once the ring is full" is never tested | Radu, Mihai | **Real.** A stale rule over the filled slots of a part-full ring passes all 18 requests. | yk-03: a lower nonce while the ring is not full must be accepted; a nonce equal to the lowest with a new challenge must be accepted (`<` not `<=`) |
+| The MAC is not graded, and an error reply's zero MAC is not checked | Radu, Mihai | **Real.** The host logs the MAC and checks only magic, version, guard and CRC-8. | yk-03: host recomputes the lab MAC for OK replies and requires zeros for errors |
+| The starter pre-wires the touch-before-replay order | Radu | Real (design: half the precedence reasoning is done for them). | yk-03: starter checks replay first; REPLAY_NO_TOUCH fails until they fix the order |
+| Request labels are only explained by the hints | Mihai | Real (doc). | yk-03: a table of the request labels and what each probes, no expected values |
+| "Platform problem, not your code" with no cause or log | Ana, Elena, Ioana, Radu | **Harness bug** (ours): the quota wait applied a run's ConfigMap before its Job; `lab gc` at a block exit deleted it as an orphan, and the pod waited on a missing volume until I cancelled it. | 90bd1a8 (ConfigMap after the quota wait, gc spares young objects, FailedMount fails fast); 2803206 (twin retries once, names the cause, leaves a log) |
+| Unused-variable warnings flood the build after the rewrite | Darius | Real (the starter's `last_*` statics). | yk-03: problem.md says they may be deleted |
+| The guard byte is never explained | Ana | Real (doc). | yk-03 |
+| The packed nonce sits at an unaligned offset | Radu | **Not a problem.** GCC emits safe access for packed members, and Cortex-M4 allows unaligned loads. | none |
+
+Persona realism: Darius is written as a first-year who knows only Python and lists C types and
+pointers under "does not know", yet he wrote a correct C ring buffer before his first run
+("copied the C patterns already in main.c"). The typing clock charged him 39 minutes, which is
+plausible, but the knowledge limits are not enforced: the model's own competence leaks through.
+Novice results from these rounds overstate how easy a lab is for real novices. Next step in
+the harness: a novice error model (for example, compile errors injected at the rate the
+persona's profile implies, or a smaller model for low-skill personas).
+
+Lesson: level 2 turned the lab from a one-line fix into a design task the personas liked
+(learning 3-5, NPS 7-8), but they also found four rules the script never probes. A rule that no
+request exercises is only advice; yk-03 adds a request per rule boundary.

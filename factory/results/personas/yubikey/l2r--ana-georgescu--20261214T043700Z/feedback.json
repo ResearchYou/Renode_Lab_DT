@@ -1,0 +1,40 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 14,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 2,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 3, 2, 5, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "first run-twin refused with 'platform problem, not your code', no log, no output dir, nothing to read",
+      "minutes": 3,
+      "resolved_by": "just ran it again, second attempt worked"
+    }
+  ],
+  "confusing_terms": [
+    "guard byte: never explained, only that a wrong one maps to ERR_CRC together with magic and version",
+    "chronicle of a 'simple keyed mix' called an MAC"
+  ],
+  "best_moment": "Getting all 18 checks green on the first real run, exactly as the rules read on paper.",
+  "worst_moment": "The first run dying with a one-line platform message and not even a log file to look at.",
+  "suggestions": [
+    "Put a real bad-CRC and an unknown-command step into the script: precedence is now only in the text and never exercised.",
+    "Say in the statement that the challenge must be compared at all 32 bytes; the script's seed+i challenges make a 4-byte comparison pass.",
+    "Explicitly warn that touch precedes replay, since a student who moves the replay check into process_report silently breaks REPLAY_NO_TOUCH.",
+    "Latch the touch bit for a few reports and add a gap between reports, so the mock behaves like a device instead of a memory dump.",
+    "Add a reset-and-replay step to show that ring and counter both live in RAM and forget everything.",
+    "Show the size line's bss growth and name the 300 bytes so students see the RAM cost of the window.",
+    "Write a cause into the platform-failure message and always leave a log behind."
+  ],
+  "quote": "Straightforward, well-specified firmware exercise, but the twin is coarser than real hardware and a fast reader is done before the course has started."
+}

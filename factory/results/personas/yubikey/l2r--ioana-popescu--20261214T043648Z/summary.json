@@ -1,0 +1,133 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l2r--ioana-popescu--20261214T043648Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:l2r",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 370160,
+        "output": 3677,
+        "reasoning": 0
+      },
+      "wall_seconds": 572.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T04:37:53Z",
+      "wall_seconds": 23.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 21,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.319,
+      "memory_peak_bytes": 788197376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T04:38:59Z",
+      "wall_seconds": 317.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 143,
+      "passed": false,
+      "infra_error": true
+    },
+    {
+      "started": "2026-12-14T04:45:22Z",
+      "wall_seconds": 13.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 21,
+      "checks_total": 21,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.259,
+      "memory_peak_bytes": 787742720,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 370160,
+    "output": 3677,
+    "reasoning": 0
+  },
+  "wall_seconds": 572.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 62,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "the run refused to start once with only 'platform problem, not your code', no detail",
+        "minutes": 4,
+        "resolved_by": "just running it again"
+      },
+      {
+        "what": "the first report only said ERR_REPLAY expected, it did not really tell me why seq was wrong to compare",
+        "minutes": 6,
+        "resolved_by": "re-reading problem.md section Replay rules"
+      }
+    ],
+    "confusing_terms": [
+      "stale rule",
+      "ring window",
+      "ERR_REPLAY precedence",
+      "MAC keyed mix"
+    ],
+    "best_moment": "Seeing all six replay checks go green and the report table show the counter staying still while the fresh AUTH counted on.",
+    "worst_moment": "The twin refused to start right after I had written the code, and for a second I thought I had broken the build.",
+    "suggestions": [
+      "When a run refuses with the platform problem, say a little more or retry by itself.",
+      "The replay rule section would be easier with one small diagram of the ring filling up and pushing the oldest out.",
+      "Maybe the failed check line could name the two requests compared, not only the label."
+    ],
+    "quote": "Once you get what (nonce, challenge) means, this lab is actually a really good exercise in replay protection."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

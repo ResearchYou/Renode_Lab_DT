@@ -1,0 +1,180 @@
+============================================
+  STM32F4 Mock HID Security Token Challenge
+  Renode-based microcontroller emulation
+============================================
+
+=== Building STM32F4 mock HID token firmware ===
+make: Entering directory '/workspace/firmware'
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o /workspace/build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o /workspace/build/startup.o
+main.c: In function 'same_challenge':
+main.c:98:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+   98 | {
+      | ^
+main.c:110:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+  110 | {
+      | ^
+main.c:120:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+  120 | {
+      | ^
+main.c:126:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+  126 | {
+      | ^
+main.c:158:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+  158 | {
+      | ^
+main.c:178:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+  178 | {
+      | ^
+main.c:216:1: error: expected declaration specifiers before '+' token
+  216 | + ((uint32_t)rsp->challenge[i] << (8U * b));
+      | ^
+main.c:217:5: error: expected declaration specifiers before '}' token
+  217 |     }
+      |     ^
+main.c:218:5: error: expected declaration specifiers before 'if'
+  218 |     if (!token_validate_request(&rsp)) {
+      |     ^~
+main.c:222:7: error: expected declaration specifiers before 'else'
+  222 |     } else if (rsp->cmd == TOKEN_CMD_GET_INFO) {
+      |       ^~~~
+main.c:226:7: error: expected declaration specifiers before 'else'
+  226 |     } else {
+      |       ^~~~
+main.c:240:5: error: expected declaration specifiers before 'for'
+  240 |     for (int i = 0; i < 8; i++) {
+      |     ^~~
+main.c:240:21: error: expected declaration specifiers before 'i'
+  240 |     for (int i = 0; i < 8; i++) {
+      |                     ^
+main.c:240:28: error: expected declaration specifiers before 'i'
+  240 |     for (int i = 0; i < 8; i++) {
+      |                            ^
+main.c:243:5: error: expected declaration specifiers before 'rsp'
+  243 |     rsp->seq = z[4];
+      |     ^~~
+main.c:244:5: error: expected declaration specifiers before 'guzzle'
+  244 |     guzzle(&z, rsp->status);
+      |     ^~~~~~
+main.c:245:5: error: expected declaration specifiers before 'memcpy'
+  245 |     memcpy(rsp->payload, &z, 8);
+      |     ^~~~~~
+main.c:247:5: error: expected declaration specifiers before 'while'
+  247 |     while (rsp->payload[8] != 0xAD) {
+      |     ^~~~~
+main.c:252:5: error: expected declaration specifiers before 'dump'
+  252 |     dump(rsp);
+      |     ^~~~
+main.c:254:5: error: expected declaration specifiers before 'timer_tick_phase'
+  254 |     timer_tick_phase = (timer_tick_phase + 1U) % 4U;
+      |     ^~~~~~~~~~~~~~~~
+main.c:255:5: error: expected declaration specifiers before 'return'
+  255 |     return 1;
+      |     ^~~~~~
+main.c:256:1: error: expected declaration specifiers before '}' token
+  256 | }
+      | ^
+main.c:259:5: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'uint8_t'
+  259 |     uint8_t request_bytes[TOKEN_REPORT_SIZE];
+      |     ^~~~~~~
+main.c:261:5: error: parameter 'req' is initialized
+  261 |     token_request_t *req = (token_request_t *)request_bytes;
+      |     ^~~~~~~~~~~~~~~
+main.c:261:47: error: 'request_bytes' undeclared (first use in this function)
+  261 |     token_request_t *req = (token_request_t *)request_bytes;
+      |                                               ^~~~~~~~~~~~~
+main.c:261:47: note: each undeclared identifier is reported only once for each function it appears in
+main.c:262:5: error: parameter 'status' is initialized
+  262 |     uint32_t status = MOCK_STATUS;
+      |     ^~~~~~~~
+main.c:264:5: error: expected declaration specifiers before 'copy_from_words'
+  264 |     copy_from_words(request_bytes);
+      |     ^~~~~~~~~~~~~~~
+In file included from main.c:2:
+stm32f4.h:30:25: error: expected declaration specifiers before '(' token
+   30 | #define MOCK_CONTROL    (*(volatile uint32_t *)(MOCK_USB_BASE + 0x04))
+      |                         ^
+main.c:265:5: note: in expansion of macro 'MOCK_CONTROL'
+  265 |     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+      |     ^~~~~~~~~~~~
+main.c:267:5: error: expected declaration specifiers before 'if'
+  267 |     if (!token_validate_request(req)) {
+      |     ^~
+main.c:271:7: error: expected declaration specifiers before 'else'
+  271 |     } else if (req->cmd == TOKEN_CMD_GET_INFO) {
+      |       ^~~~
+main.c:273:7: error: expected declaration specifiers before 'else'
+  273 |     } else if (req->cmd == TOKEN_CMD_AUTH) {
+      |       ^~~~
+main.c:275:7: error: expected declaration specifiers before 'else'
+  275 |     } else {
+      |       ^~~~
+main.c:281:5: error: expected declaration specifiers before 'copy_to_words'
+  281 |     copy_to_words((const uint8_t *)&rsp);
+      |     ^~~~~~~~~~~~~
+stm32f4.h:30:25: error: expected declaration specifiers before '(' token
+   30 | #define MOCK_CONTROL    (*(volatile uint32_t *)(MOCK_USB_BASE + 0x04))
+      |                         ^
+main.c:282:5: note: in expansion of macro 'MOCK_CONTROL'
+  282 |     MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
+      |     ^~~~~~~~~~~~
+main.c:283:1: error: expected declaration specifiers before '}' token
+  283 | }
+      | ^
+main.c:286:1: error: expected '=', ',', ';', 'asm' or '__attribute__' before '{' token
+  286 | {
+      | ^
+main.c:94:12: error: old-style parameter declarations in prototyped function definition
+   94 | static int same_challenge(const uint8_t *a, const uint8_t *b)
+      |            ^~~~~~~~~~~~~~
+main.c:306: error: expected '{' at end of input
+main.c:305:1: warning: no return statement in function returning non-void [-Wreturn-type]
+  305 | }
+      | ^
+main.c:94:42: warning: unused parameter 'a' [-Wunused-parameter]
+   94 | static int same_challenge(const uint8_t *a, const uint8_t *b)
+      |                           ~~~~~~~~~~~~~~~^
+main.c:94:60: warning: unused parameter 'b' [-Wunused-parameter]
+   94 | static int same_challenge(const uint8_t *a, const uint8_t *b)
+      |                                             ~~~~~~~~~~~~~~~^
+main.c: At top level:
+main.c:94:12: warning: 'same_challenge' defined but not used [-Wunused-function]
+   94 | static int same_challenge(const uint8_t *a, const uint8_t *b)
+      |            ^~~~~~~~~~~~~~
+main.c:83:13: warning: 'copy_to_words' defined but not used [-Wunused-function]
+   83 | static void copy_to_words(const uint8_t *src)
+      |             ^~~~~~~~~~~~~
+main.c:72:13: warning: 'copy_from_words' defined but not used [-Wunused-function]
+   72 | static void copy_from_words(uint8_t *dst)
+      |             ^~~~~~~~~~~~~~~
+main.c:63:13: warning: 'uart_hex32' defined but not used [-Wunused-function]
+   63 | static void uart_hex32(uint32_t value)
+      |             ^~~~~~~~~~
+main.c:46:13: warning: 'uart_uint' defined but not used [-Wunused-function]
+   46 | static void uart_uint(uint32_t value)
+      |             ^~~~~~~~~
+main.c:18:13: warning: 'uart_init' defined but not used [-Wunused-function]
+   18 | static void uart_init(void)
+      |             ^~~~~~~~~
+main.c:16:12: warning: 'have_last_auth' defined but not used [-Wunused-variable]
+   16 | static int have_last_auth;
+      |            ^~~~~~~~~~~~~~
+main.c:15:16: warning: 'last_seq' defined but not used [-Wunused-variable]
+   15 | static uint8_t last_seq;
+      |                ^~~~~~~~
+main.c:14:16: warning: 'last_challenge' defined but not used [-Wunused-variable]
+   14 | static uint8_t last_challenge[TOKEN_CHALLENGE_SIZE];
+      |                ^~~~~~~~~~~~~~
+main.c:13:17: warning: 'last_nonce' defined but not used [-Wunused-variable]
+   13 | static uint32_t last_nonce;
+      |                 ^~~~~~~~~~
+main.c:12:17: warning: 'auth_counter' defined but not used [-Wunused-variable]
+   12 | static uint32_t auth_counter;
+      |                 ^~~~~~~~~~~~
+main.c:5:22: warning: 'resident_secret' defined but not used [-Wunused-const-variable=]
+    5 | static const uint8_t resident_secret[TOKEN_MAC_SIZE] = {
+      |                      ^~~~~~~~~~~~~~~
+make: *** [Makefile:33: /workspace/build/main.o] Error 1
+make: Leaving directory '/workspace/firmware'
+Full log: logs/run-02.log
+Full report: output/report.html
