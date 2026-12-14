@@ -1,7 +1,8 @@
 # AquaLine: Modbus RTU water treatment plant (design spec)
 
 Branch: `stm32f4-multi/modbus-water-plant`. Image tag: `stm32f4-multi-modbus-water-plant`.
-Status: spec. Numbers marked **[spike]** depend on the Renode UART-hub spike (dev/spike-uart-bus).
+Status: spec. Bus timing confirmed by the Renode UART-hub spike (renode-factory
+`factory/spikes/uart-bus/FINDINGS.md`, 2026-12-14).
 
 ## 1. Story
 
@@ -73,7 +74,10 @@ function, 0x02 illegal data address, 0x03 illegal data value, 0x04 server device
 `plant_model.c` is deterministic integer/fixed-point code, stepped every 10 ms of virtual
 time. Every trusted node runs a full copy. Its only inputs are the master's write requests
 that the node overhears on the bus (RS-485 is multi-drop: every node receives every frame),
-plus the fixed disturbance schedule. Because every node sees the same frames, every copy
+plus the fixed disturbance schedule. A copy applies a write only when it also overhears the
+addressed unit's normal response (`mb_sniff_confirms`: the echo for 0x05/0x06, the 8-byte
+response for 0x10), so a write refused with an exception (F3 busy, a range error) changes no
+copy; broadcast writes apply at once. Because every node sees the same frames, every copy
 computes the same plant. Each node reports only its own quantities in its registers and
 logs.
 
@@ -98,8 +102,8 @@ logs.
 Expected dynamics with a correct controller: the level falls from 1500 mm at 50 mm/s
 until the pump starts near 1200 mm (about t = 6 s); the morning peak (8..16 s) nearly
 cancels the 70% pump; the storm closes the outlet valve and the level climbs about 90 mm/s,
-so the pump must stop at 1800 mm, or the tank reaches 2200 mm (the safety limit) around
-t = 27 s and overflows soon after. A pump left at 100% overheats after 10 s.
+so the pump must stop at 1800 mm, or a 70% pump takes the tank to 2200 mm (the safety
+limit) around t = 22.3 s and to overflow at about 24.5 s. A pump left at 100% overheats after 10 s.
 
 ## 5. Fault plan (trusted nodes, fixed virtual times)
 
@@ -116,10 +120,16 @@ The problem statement lists the kinds of faults, not the times.
 ## 6. Bus timing rules (enforced by every trusted node)
 
 Character time at 19200 baud 8E1 = 11 bits = 573 us. Each trusted node timestamps every
-received byte with its own virtual clock **[spike: confirm receive-time fidelity and
-quantum]**.
-- A gap > 1.5 characters (860 us) inside a frame ends the frame (the rest is a new, broken
-  frame); log `GAP_SPLIT`.
+received byte in its RX interrupt with its own virtual clock. Measured in the spike (quantum
+100 us, `SetGlobalSerialExecution true`): delivery latency 4 us median (-27..43 us), gaps the
+sender creates arrive within 15 us (500 -> 514 us, 2000 -> 2014 us), runs are byte-identical.
+Renode does **not** emulate the baud rate: back-to-back bytes arrive at the same instant, so
+gaps inside a frame only appear when the sender's firmware stalls, and bus utilisation is
+computed from byte counts (11 bits each), never from airtime. Simultaneous senders
+interleave byte by byte (a CRC failure for every receiver).
+- A gap > 1.5 characters (860 us) inside a frame breaks it: the bytes up to the next 3.5
+  character silence form one broken frame, which the addressed node discards and logs as
+  `GAP_SPLIT`.
 - A request must start >= 3.5 characters (2005 us) after the end of the previous frame on the
   bus (any sender); otherwise the addressed node ignores it and logs `GAP_VIOLATION`.
 - Nodes reply 5..20 ms after a valid request (fixed per unit), never to broadcasts (unit 0)
