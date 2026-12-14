@@ -1,0 +1,63 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 2, 4, 2, 5, 1, 4],
+  "nps": 4,
+  "stuck_points": [
+    {
+      "what": "The journal records my code had just written were never accepted as valid on the next boot; every reboot fell through to the fresh path. My page scan also filled the record struct only for valid slots, so a blank journal produced garbage resume epochs (22017, 3804442327) that jumped straight from the debug printf.",
+      "minutes": 160,
+      "resolved_by": "my own printf, not a hint (partly unresolved at the end)"
+    },
+    {
+      "what": "Off-by-one confusion on the lease: the sample test expected the fourth payload at epoch 3 while the worked example says record 1 holds resume epoch 16. I could not tell from the text whether the record stores the epoch in use or the epoch 16 ahead.",
+      "minutes": 90,
+      "resolved_by": "only my own debug printf of epoch and lease_end"
+    },
+    {
+      "what": "The header is a fixed contract file but struct ghost_state has no field for a slot cursor or the advertisement counter, and ghost_state_energy_units is handed advertisements by the caller while main.c keeps its own copy. I kept a side table keyed on the state pointer, which I am sure is not what the reference does.",
+      "minutes": 40,
+      "resolved_by": "not resolved, just worked around"
+    },
+    {
+      "what": "Twin output is cut at the top of the log, so the first of the 139 checks and my earliest debug lines are never visible; the run after that also lost its beginning.",
+      "minutes": 20,
+      "resolved_by": "nothing, I guessed from the later lines"
+    },
+    {
+      "what": "Terminal refused a pipe: run-twin 2>&1 | grep only gave a permission error, so with 139 check names I had no way to filter the output.",
+      "minutes": 10,
+      "resolved_by": "nothing, read the full log by eye"
+    }
+  ],
+  "confusing_terms": [
+    "lease / reserve a lease (no definition of what is being reserved from what)",
+    "a hole, as in 'a non-erased invalid slot follows the newest valid record'",
+    "ratchet down to epoch",
+    "torn write / torn body / torn commit - I know tearing from flash and it is fine here, but the three are used interchangeably",
+    "the runtime energy budget of 80 units without saying which scenario measures it",
+    "resume epoch: the epoch in use, or the epoch after the lease, as in the worked example"
+  ],
+  "best_moment": "My SipHash passed all 64 published vectors on the first run, and the whole 28-byte packet with all 28 single-byte tamper checks went green without a second attempt, so the crypto part sat where I could see it.",
+  "worst_moment": "Sitting in front of the third and fourth run of the same journal bug with the debug lines cut off the top of the log, and being unable to tell whether the header I may not touch was meant to carry the slot cursor.",
+  "suggestions": [
+    "Say in the contract table which value the resume-epoch field holds: the epoch in use plus the lease width, worked through for the very first record, not only in a later reboot example.",
+    "Either give ghost_state room for the slot cursor, or state plainly that bookkeeping outside the struct is expected.",
+    "Do not cut the head of the run log: the first checks are exactly the ones a careful person reads first.",
+    "Allow one pipe for run-twin (filtering 139 check names is the normal way to read a report).",
+    "Give the sample tests a named check for the byte at offset 8 of a fresh record so the resume/lease off-by-one is caught locally instead of by an endurance check.",
+    "State which scenario the 80-unit budget applies to; on the endurance test it reads as a limit that a fresh boot already nearly breaks."
+  ],
+  "quote": "The crypto and the wire format are a clean, checkable job, but the journal bookkeeping is where you will lose an afternoon unless someone hands you the lease rules as a table."
+}

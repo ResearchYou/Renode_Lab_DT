@@ -1,0 +1,103 @@
+{
+  "persona_id": "alex-marin",
+  "finished": true,
+  "minutes_spent": 218,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "verify rejected every packet because the header gate compared four bytes (read_u32_le) against the two-byte company ID 0xF00D; the sample test only said 'valid payload is accepted', so I rewrote correct crypto for two blocks instead of checking the header", "minutes": 50, "resolved_by": "self, after isolating the gate by returning true for epoch 0"},
+    {"what": "verification of my own freshly built packet failed while the packet vector passed; the real cause was my own diff helper returning 256 &amp; 0xff == 0 for 'equal'", "minutes": 25, "resolved_by": "self, rewrote it as a branch-free diff_mask/or-compare"},
+    {"what": "journal checks came back as 'a call before this check failed (status -1)' because next_payload hard-refused when the pointer-keyed side table entry was gone", "minutes": 20, "resolved_by": "self, LRU ring table without that gate"},
+    {"what": "the sector in the EID input looked wrong because the packet vector did not match; I burned checks investigating a non-existent deviation", "minutes": 20, "resolved_by": "hint 5 restated the layout, but the real fix was the header cast"}
+  ],
+  "confusing_terms": [
+    "the packet vector 'expected' line was the only way to see a value; nothing printed my got-values for the verify checks",
+    "'torn journal body aborts reservation' vs 'torn body is ignored with conservative recovery' use the same words for two different situations",
+    "energy units: the formula is given, but not what counts as one flash write from the tag side"
+  ],
+  "best_moment": "The run where the packet contract vector went green byte for byte, and then the whole journal block followed in the next run.",
+  "worst_moment": "Two blocks chasing a crypto bug that was a 4-byte-vs-2-byte integer compare in my own header check.",
+  "suggestions": [
+    "Print the got-value next to every comparison check, not only for the packet vector; a single got=EID line would have saved me an hour.",
+    "Give the header gate its own check ('valid company id is accepted', 'four-byte read of the company id is rejected') so a broken gate is visible.",
+    "Say explicitly in the verify TODO that the company ID is 16 bit, since read_u32_le is right there next to it.",
+    "Make check print the compiler and test output verbatim, including my own printf lines.",
+    "Let run-twin print the tag-sample.log lines in the report; the native printf output is currently invisible everywhere."
+  ],
+  "quote": "It is a well-built rachet-and-journal lab, but nearly every minute I lost was down to the platform hiding my own output.",
+  "findings": [
+    {
+      "title": "Native printf output is invisible: neither check nor run-twin shows it, tag-sample.log is not surfaced",
+      "severity": "medium",
+      "steps": "Add printf() to ghost_verify_payload and run `check`; the lines never appear although problem.md says native lines appear 'in the run log'. Same for run-twin and the report.",
+      "run": 2,
+      "fix": "Concatenate the native binary's stdout into the check and run-twin output and show output/tag-sample.log in report.html."
+    },
+    {
+      "title": "Got-values are only printed for the packet vector, so every other known-answer check is a 1-bit oracle",
+      "severity": "medium",
+      "steps": "Break ghost_ratchet_key or the EID derivation and run the suite; all failing checks print only 'expected <hex>' without a got value, so you must binary-search your own bug.",
+      "run": 2,
+      "fix": "Print 'got <hex>' for every known-answer and comparison check, as already done for the packet vector."
+    },
+    {
+      "title": "Contract vector prints the reference packet, which is a free spec oracle but is only visible after the run has already failed",
+      "severity": "low",
+      "steps": "Run the suite once with TODO 3 unimplemented; the log prints the full expected 28-byte packet and both halves of a correct ratchet can be read off it.",
+      "run": 1,
+      "fix": "Nothing to fix, document it: it is the intended teaching aid, but say so in problem.md so participants look at it earlier."
+    },
+    {
+      "title": "check and run-twin share no budget, so run-twin is used as a slow linter",
+      "severity": "low",
+      "steps": "Use all 6 checks in a block, then hit a compile error; the only way to compile is a full twin run, which costs one of the 20 runs and 2-4 minutes.",
+      "run": 6,
+      "fix": "Count a run-twin that stops in the native stage without reaching Renode as a partial run, or allow a 7th check."
+    },
+    {
+      "title": "A compile error in the participant file and a test failure look identical in the report",
+      "severity": "low",
+      "steps": "Introduce a duplicate declaration; the report shows the same 'protocol, persistence, and endurance suite: exit=1' line and eight unchanged downstream FAILs, so the gates look far worse than they are.",
+      "run": 4,
+      "fix": "Separate 'build' from 'native tests' in the report and mark skipped gates as 'not reached', not as FAIL."
+    },
+    {
+      "title": "The grader reports a sample-derived failure label that hides where it comes from",
+      "severity": "low",
+      "steps": "The header gate bug made 'valid payload is accepted' fail while 'tampered flags are rejected' passed, which reads as a crypto problem, not a header problem.",
+      "run": 5,
+      "fix": "Fail the header checks first ('correct company id and version are accepted') so the earliest failing gate names the cause."
+    },
+    {
+      "title": "Journal contract is underspecified, so an honest implementation can be non-conforming in ways only the hidden suite knows",
+      "severity": "medium",
+      "steps": "Fill a page without erasing the other one, then reboot and emit two payloads; whether the append slot must come from flash content or from RAM, and whether a torn slot may be overwritten, is stated nowhere. The suite says 'fixture fills the first journal page exactly', implying slot positions must be derivable from flash.",
+      "run": 2,
+      "fix": "State that the append position is always the slot after the newest non-erased slot, not after the newest valid one, and that a slot is never rewritten after any write touched it."
+    },
+    {
+      "title": "Energy cross-check trusts the generation counter that the participant's own code sets",
+      "severity": "low",
+      "steps": "Have ghost_state_energy_units report a constant 1 while still writing every record; the twin's flash counters are only used for the units that this function itself returns.",
+      "run": 7,
+      "fix": "Cross-check state->generation against the twin write counter divided by two, as the tag's main.c already prints 'writes=%u'."
+    },
+    {
+      "title": "No verdict on constant-time comparison, only 'without early exit' prose",
+      "severity": "low",
+      "steps": "Write verify with an early-return byte loop; all checks still pass, so the constant-time requirement is unenforced by any test.",
+      "run": 7,
+      "fix": "Add a check on a compiled assembly or a timing proxy, or state that it is a code-review criterion."
+    }
+  ]
+}

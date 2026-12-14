@@ -1,0 +1,55 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 5,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "next_payload emitted payloads that failed my own verify from epoch 1 on, because I ratcheted the key and then overwrote it with an unused all-zero buffer",
+      "minutes": 60,
+      "resolved_by": "own debug print: made next_payload verify its own output"
+    },
+    {
+      "what": "the first record went to page 1 slot 0 instead of page 0 slot 0, so every rollover check was one page off",
+      "minutes": 35,
+      "resolved_by": "debug print of the append offsets"
+    },
+    {
+      "what": "page rollover and the 2000-epoch checks still fail; the fixture tears writes 2 and 3 and my code passes the -1 up instead of recovering",
+      "minutes": 40,
+      "resolved_by": "not resolved"
+    },
+    {
+      "what": "every persistence row said only 'a call before this check failed (status -1)' with no reason",
+      "minutes": 60,
+      "resolved_by": "not resolved, report gives no detail"
+    }
+  ],
+  "confusing_terms": [
+    "reserve a lease / lease width (needed hint 7 to be sure)",
+    "conservatively advance two lease widths",
+    "constant-time compare without early exit",
+    "torn write",
+    "the last 16 bytes of a page stay erased"
+  ],
+  "best_moment": "when the 28-byte packet contract vector and all 64 SipHash vectors went green without a single change.",
+  "worst_moment": "the third run in a row that showed the same eight persistence rows and my debug prints all looked correct.",
+  "suggestions": [
+    "when a fixture check fails, say which call returned -1 and at which offset",
+    "put the epoch/lease rules in the header as a comment near the state struct",
+    "give a small sample that fills a page so the rollover can be seen locally",
+    "state clearly whether a torn second write is retried at the same slot or the next one"
+  ],
+  "quote": "The crypto part is a nice, honest exercise, but the journal part needs a worked sample or you chase offsets for three blocks."
+}

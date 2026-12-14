@@ -43,6 +43,8 @@ Lessons for planning workers:
   task.
 - A five-minute controlled probe by the reviewer (stock sample, register trace, model source)
   beat the worker's two hours on the CAN blocker. Run that probe before writing a spike plan.
+| bms-01-pack | accepted after a review fix (voltchain 8cb9766) | 84 min | 450 tool calls | 54.6 M / 149 k | Worker delivered the trusted C pack model, chain framing, a bit-identical Python mirror, 16 C tests, 6 pytest and the target simulator (TARGETS OK, ARM -Werror build clean). Review found the spec one byte short on the chain record (14 bytes of fields for "15"); the worker had padded it with a per-record type byte. Replaced by `seq` (SNAPSHOT count mod 256, lets the BMU spot a CMU that missed a snapshot); spec now states big-endian fields, truncating views and the 4.214 V no-BMU peak. Cluster rerun after the fix: all pass. |
+| 10b-spike-can-bus-measure | stopped at the time limit, no measurements | 120 min | 550 tool calls | 77.1 M / 141 k | Worker reported (unverified) that the stock CAN hub path crashes in `CANMessageFrame.ToSocketCAN`, then wrote its own Python hub; `TransmitData` reached the hub but no receiver saw a frame while `RunFor` ran under serial execution. It spent the second hour on IronPython reflection. CAN stays parked until a narrowed spike reproduces the crash with a two-node stock `CANHub`. |
 
 ## Spike results
 
@@ -59,3 +61,8 @@ no pass: the sessions were too short for an 8-hour hackathon and the gate billed
 It still produced 9 verified findings (2 real GhostTag bugs: the contract gate hides the
 difference, the energy check trusts the participant). Fixes: harness 7b51475, challenge
 task gt-07.
+
+Round 4 (480-minute sessions on the gt-07 image): first pass of the 8-hour format (Alex,
+149/149 after 9 runs). The other four stalled at 122-133 of 150 on the journal fixtures,
+whose only diagnostic was `status -1`. 13 claims checked: 8 real, 1 design change, 1 false, 2 harness bugs
+(150-line log tail), 1 by design. Fixes: harness log view, challenge task gt-08.

@@ -1,0 +1,549 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r3fix--ioana-popescu--20261214T020703Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:r3fix",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 320,
+      "minutes": 256.0,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 517817,
+        "output": 8061,
+        "reasoning": 0
+      },
+      "wall_seconds": 338.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 40.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 1402625,
+        "output": 10296,
+        "reasoning": 0
+      },
+      "wall_seconds": 575.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 88,
+      "minutes": 70.4,
+      "runs": 1,
+      "checks": 6,
+      "tokens": {
+        "input": 2392389,
+        "output": 10471,
+        "reasoning": 0
+      },
+      "wall_seconds": 355.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 23,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 6,
+      "tokens": {
+        "input": 1821342,
+        "output": 6473,
+        "reasoning": 0
+      },
+      "wall_seconds": 193.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 3,
+      "checks": 5,
+      "tokens": {
+        "input": 4324233,
+        "output": 11643,
+        "reasoning": 0
+      },
+      "wall_seconds": 300.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 13,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1066279,
+        "output": 3241,
+        "reasoning": 0
+      },
+      "wall_seconds": 153.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-14T02:13:42Z",
+      "wall_seconds": 306.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 131,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.248,
+      "memory_peak_bytes": 14102528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:19:10Z",
+      "wall_seconds": 26.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 131,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.247,
+      "memory_peak_bytes": 13717504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:19:50Z",
+      "wall_seconds": 36.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 131,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.245,
+      "memory_peak_bytes": 13873152,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:20:47Z",
+      "wall_seconds": 67.8,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 131,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.261,
+      "memory_peak_bytes": 13803520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:25:34Z",
+      "wall_seconds": 14.5,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.246,
+      "memory_peak_bytes": 13778944,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:30:44Z",
+      "wall_seconds": 22.8,
+      "n": 6,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.248,
+      "memory_peak_bytes": 14221312,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:31:48Z",
+      "wall_seconds": 8.3,
+      "n": 7,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.257,
+      "memory_peak_bytes": 13615104,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:32:11Z",
+      "wall_seconds": 14.2,
+      "n": 8,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.259,
+      "memory_peak_bytes": 12873728,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:34:45Z",
+      "wall_seconds": 9.4,
+      "n": 9,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.336,
+      "memory_peak_bytes": 13615104,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:37:35Z",
+      "wall_seconds": 10.2,
+      "n": 10,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 0.249,
+      "memory_peak_bytes": 14290944,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-14T02:38:01Z",
+      "wall_seconds": 37.7,
+      "n": 11,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 133,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 0.262,
+      "memory_peak_bytes": 13967360,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 7,
+      "block": 3,
+      "at": "2026-12-14T02:22:19Z"
+    },
+    {
+      "n": 6,
+      "block": 5,
+      "at": "2026-12-14T02:31:29Z"
+    },
+    {
+      "n": 8,
+      "block": 5,
+      "at": "2026-12-14T02:35:21Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-14T02:07:40Z",
+      "exit_code": 1,
+      "wall_seconds": 22.6,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-14T02:08:12Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-14T02:10:00Z",
+      "exit_code": 1,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-14T02:10:50Z",
+      "exit_code": 1,
+      "wall_seconds": 10.2,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-14T02:11:05Z",
+      "exit_code": 1,
+      "wall_seconds": 14.3,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-14T02:11:28Z",
+      "exit_code": 1,
+      "wall_seconds": 10.3,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 2,
+      "started": "2026-12-14T02:12:49Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 2,
+      "started": "2026-12-14T02:13:26Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "started": "2026-12-14T02:22:41Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 3,
+      "started": "2026-12-14T02:22:58Z",
+      "exit_code": 1,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 3,
+      "started": "2026-12-14T02:23:09Z",
+      "exit_code": 1,
+      "wall_seconds": 7.5,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 3,
+      "started": "2026-12-14T02:24:36Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 3,
+      "started": "2026-12-14T02:25:19Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 3,
+      "started": "2026-12-14T02:26:40Z",
+      "exit_code": 1,
+      "wall_seconds": 67.8,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 4,
+      "started": "2026-12-14T02:28:15Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 16,
+      "block": 4,
+      "started": "2026-12-14T02:28:25Z",
+      "exit_code": 1,
+      "wall_seconds": 37.3,
+      "infra_error": false
+    },
+    {
+      "n": 17,
+      "block": 4,
+      "started": "2026-12-14T02:29:18Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 18,
+      "block": 4,
+      "started": "2026-12-14T02:29:42Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 19,
+      "block": 4,
+      "started": "2026-12-14T02:30:01Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 20,
+      "block": 4,
+      "started": "2026-12-14T02:30:27Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 21,
+      "block": 5,
+      "started": "2026-12-14T02:32:04Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 22,
+      "block": 5,
+      "started": "2026-12-14T02:32:53Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 23,
+      "block": 5,
+      "started": "2026-12-14T02:33:28Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 24,
+      "block": 5,
+      "started": "2026-12-14T02:33:52Z",
+      "exit_code": 1,
+      "wall_seconds": 12.0,
+      "infra_error": false
+    },
+    {
+      "n": 25,
+      "block": 5,
+      "started": "2026-12-14T02:34:18Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 11524685,
+    "output": 50185,
+    "reasoning": 0
+  },
+  "wall_seconds": 1917.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 5,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "next_payload emitted payloads that failed my own verify from epoch 1 on, because I ratcheted the key and then overwrote it with an unused all-zero buffer",
+        "minutes": 60,
+        "resolved_by": "own debug print: made next_payload verify its own output"
+      },
+      {
+        "what": "the first record went to page 1 slot 0 instead of page 0 slot 0, so every rollover check was one page off",
+        "minutes": 35,
+        "resolved_by": "debug print of the append offsets"
+      },
+      {
+        "what": "page rollover and the 2000-epoch checks still fail; the fixture tears writes 2 and 3 and my code passes the -1 up instead of recovering",
+        "minutes": 40,
+        "resolved_by": "not resolved"
+      },
+      {
+        "what": "every persistence row said only 'a call before this check failed (status -1)' with no reason",
+        "minutes": 60,
+        "resolved_by": "not resolved, report gives no detail"
+      }
+    ],
+    "confusing_terms": [
+      "reserve a lease / lease width (needed hint 7 to be sure)",
+      "conservatively advance two lease widths",
+      "constant-time compare without early exit",
+      "torn write",
+      "the last 16 bytes of a page stay erased"
+    ],
+    "best_moment": "when the 28-byte packet contract vector and all 64 SipHash vectors went green without a single change.",
+    "worst_moment": "the third run in a row that showed the same eight persistence rows and my debug prints all looked correct.",
+    "suggestions": [
+      "when a fixture check fails, say which call returned -1 and at which offset",
+      "put the epoch/lease rules in the header as a comment near the state struct",
+      "give a small sample that fills a page so the rollover can be seen locally",
+      "state clearly whether a torn second write is retried at the same slot or the next one"
+    ],
+    "quote": "The crypto part is a nice, honest exercise, but the journal part needs a worked sample or you chase offsets for three blocks."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}
