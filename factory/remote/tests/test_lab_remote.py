@@ -132,3 +132,14 @@ def test_kubectl_failure_reports_stderr_instead_of_a_traceback(monkeypatch) -> N
 def test_run_objects_are_created_not_applied() -> None:
     text = LAB_REMOTE.read_text()
     assert 'kubectl("apply"' not in text
+
+
+def test_kubectl_output_with_invalid_utf8_is_kept(monkeypatch, tmp_path) -> None:
+    """A pod log with raw UART bytes must not crash lab-remote (it used to lose the log)."""
+    module = load()
+    fake = tmp_path / "kubectl"
+    fake.write_bytes(b"#!/bin/sh\nprintf 'boot \\317\\377 ok\\n'\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    out = module.kubectl("logs", "pod", check=False).stdout
+    assert out.startswith("boot ") and out.endswith(" ok\n")

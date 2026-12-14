@@ -60,7 +60,9 @@ exit $rc
 def kubectl(*args: str, input_text: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
     proc = subprocess.run(
         ["kubectl", "--kubeconfig", KUBECONFIG, "-n", NAMESPACE, *args],
-        input=input_text, capture_output=True, text=True, check=False,
+        # errors="replace": pod logs carry raw UART bytes, and one invalid byte used to crash
+        # the run and lose its log.
+        input=input_text, capture_output=True, text=True, errors="replace", check=False,
     )
     if check and proc.returncode != 0:
         # The client only sees what lab-remote prints: give it kubectl's reason, not a traceback.
