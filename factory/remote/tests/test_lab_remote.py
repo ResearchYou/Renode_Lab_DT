@@ -85,3 +85,11 @@ def test_a_run_larger_than_the_whole_quota_is_refused() -> None:
     module = load()
     assert module.quota_never_fits([quota("0", "0")], "4", "4Gi") is None
     assert "requests.memory" in module.quota_never_fits([quota("0", "0")], "2", "30Gi")
+
+
+def test_cancel_only_signals_a_lab_remote_process() -> None:
+    import os
+    module = load()
+    # the test runner is python running pytest, not lab-remote: never a cancel target
+    assert module.is_lab_remote(os.getpid()) is False
+    assert module.is_lab_remote(2**22 + 12345) is False

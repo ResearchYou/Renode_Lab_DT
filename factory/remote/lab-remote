@@ -18,7 +18,9 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -282,6 +284,51 @@ def pull_seconds(pod_name: str) -> dict[str, float]:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    """Run one job; its pid file lets `cancel` stop this process when the client goes away."""
+    if not RUN_ID_RE.match(args.run_id):
+        raise SystemExit("run id must be a lowercase DNS label of at most 42 characters")
+    pid_file = RUNS / args.run_id / "remote.pid"
+    pid_file.parent.mkdir(parents=True, exist_ok=True)
+    pid_file.write_text(str(os.getpid()))
+    # exit through `finally` on TERM, so the pid file never outlives this process
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    try:
+        return run_job(args)
+    finally:
+        pid_file.unlink(missing_ok=True)
+
+
+def is_lab_remote(pid: int) -> bool:
+    try:
+        return b"lab-remote" in Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return False
+
+
+def cmd_cancel(args: argparse.Namespace) -> int:
+    """Stop a run whose client is gone: the waiting lab-remote process, the Job and its ConfigMap."""
+    if not RUN_ID_RE.match(args.run_id):
+        raise SystemExit("run id must be a lowercase DNS label of at most 42 characters")
+    killed = False
+    pid_file = RUNS / args.run_id / "remote.pid"
+    try:
+        pid = int(pid_file.read_text().strip())
+    except (OSError, ValueError):
+        pid = 0
+    if pid and pid != os.getpid() and is_lab_remote(pid):
+        try:
+            os.kill(pid, signal.SIGTERM)
+            killed = True
+        except ProcessLookupError:
+            pass
+    pid_file.unlink(missing_ok=True)
+    kubectl("delete", "job", f"lab-run-{args.run_id}", "--ignore-not-found", "--wait=false", check=False)
+    kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
+    emit({"command": "cancel", "run_id": args.run_id, "stopped_remote": killed})
+    return 0
+
+
+def run_job(args: argparse.Namespace) -> int:
     if not RUN_ID_RE.match(args.run_id):
         raise SystemExit("run id must be a lowercase DNS label of at most 42 characters")
     image = qualify(args.image)
@@ -464,11 +511,13 @@ def main() -> int:
     r.add_argument("--owner", default="", help="label the job with its owner (lab gc --owner deletes them)")
     g = sub.add_parser("gc")
     g.add_argument("--owner", default="", help="also delete every job of this owner, running or not")
+    c = sub.add_parser("cancel")
+    c.add_argument("--run-id", required=True)
     argv = sys.argv[1:]
     if argv[:1] == ["--args-b64"] and len(argv) == 2:
         argv = json.loads(base64.b64decode(argv[1]).decode())
     args = parser.parse_args(argv)
-    return {"build": cmd_build, "run": cmd_run, "gc": cmd_gc}[args.command](args)
+    return {"build": cmd_build, "run": cmd_run, "gc": cmd_gc, "cancel": cmd_cancel}[args.command](args)
 
 
 if __name__ == "__main__":
