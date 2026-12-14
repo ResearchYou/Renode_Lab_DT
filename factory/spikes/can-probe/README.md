@@ -32,5 +32,23 @@ controllers after `LoadELF` (the INAK/SLEEP init workaround from task 10).
 3. First frame at the receiver 300 us after boot; the four `can_send` calls of one period take
    0 us of firmware time (no bit timing).
 
-Workarounds until the model is fixed: send no RTR or DLC-0 frames; register every filter with
-one callback that dispatches on `frame->id` and `frame->flags` itself.
+## The fixed model ([model/LabSTMCAN.cs](model/LabSTMCAN.cs), runs cz-can-model1..7)
+
+A renamed copy of the stock model compiles at run time (`include @.../LabSTMCAN.cs`) and
+replaces both controllers through a copy of the board `.repl` whose `stm32f4.repl` says
+`CAN.LabSTMCAN` ([model/run-model.sh](model/run-model.sh) builds that copy). Four fixes:
+
+| # | Stock behaviour | Fix | Shown by |
+|---|---|---|---|
+| 1 | `ExtractDataRegisters` leaves `Data` null at DLC 0: RTR and empty frames crash the hub | always `new byte[DLC]` | model1: rtr and dlc0 runs finish |
+| 2 | `CAN_RDTR` is built in the constructor, before matching sets `FilterMatchIndex`: FMI is always 0, so Zephyr calls filter 0's callback for every frame | regenerate RDTR after a match | model3 logged FMI 7 for the 0x10 frame; model4: A and B exact |
+| 3 | 16-bit id/mask loop `i < numOfFilters / 2` checks one of a bank's two filters | `i < numOfFilters` | model4/5 |
+| 4 | 16-bit banks read id and mask halves swapped, and RTR/IDE bits swapped (ST: id 15:0, mask 31:16; RTR bit 4, IDE bit 3) | swap both | model5: 0x7FF no longer hits A; model7: RTR frames reach C with `CONFIG_CAN_ACCEPT_RTR=y` |
+
+With the model: every filter receives exactly its frames (A=B=C=10 of 10, nothing
+misrouted), the extended 0x10 frame matches no filter, RTR frames are dropped by default as on
+silicon (Zephyr sets the RTR mask bit unless `CONFIG_CAN_ACCEPT_RTR=y`), and DLC-0 frames
+arrive. The MCR=0x10000 init workaround is still needed (not fixed in the model).
+
+Without the model: send no RTR or DLC-0 frames, and register every filter with one callback
+that dispatches on `frame->id` and `frame->flags` itself.
