@@ -128,17 +128,25 @@ corrupted record hid its generation and resume epoch.
 
 Append after the newest record. When its page is full, erase the other page and
 continue at its first slot. Never erase the page containing the newest valid
-record before its successor is durable.
+record before its successor is durable. A torn or invalid slot is never written
+again (flash cannot turn its 0 bits back into 1): the next record goes into the
+first erased slot after it.
+
+Two epochs appear below and are easy to mix up. The *resume epoch* is the field
+stored in a record: the first epoch a later boot may use. The *RAM epoch* is the
+epoch the state emits next. A record written at RAM epoch E stores resume epoch
+E + 16.
 
 Worked example, exactly as the reference behaves:
 
-- a fresh journal resumes at epoch 0 and writes record 1 (resume epoch 16, key
-  for 16) before the first advertisement;
-- epochs 0..15 are emitted; before emitting 16 it writes record 2 (resume 32);
-- after a clean reboot whose newest valid record says resume 32, it resumes at
-  32 and writes resume 48 before advertising;
-- if a non-erased invalid slot follows the newest valid record (resume 32), it
-  resumes at 32 + 2 x 16 = 64 and writes resume 80 first.
+- a fresh journal starts at RAM epoch 0 and writes record 1 (resume epoch 16,
+  key for 16) before the first advertisement;
+- epochs 0..15 are emitted; before emitting 16 it writes record 2 (resume epoch
+  32);
+- after a clean reboot whose newest valid record stores resume epoch 32, the RAM
+  epoch is 32 and it writes record 3 (resume epoch 48) before advertising;
+- if a non-erased invalid slot follows that newest valid record (resume epoch
+  32), the RAM epoch is 32 + 2 x 16 = 64 and it writes resume epoch 80 first.
 
 ### Lease rules as a table
 
