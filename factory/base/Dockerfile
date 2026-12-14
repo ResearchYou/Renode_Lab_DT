@@ -59,6 +59,10 @@ RUN python3 -m venv /opt/zephyr-venv \
     && west sdk install --install-dir /opt/zephyr-sdk --gnu-toolchains arm-zephyr-eabi riscv64-zephyr-elf \
     && rm -rf /root/.cache
 
+# ST's sensor HAL (hal_st): Zephyr's ST MEMS drivers (LIS2DW12, LSM6DSO, ...) depend on it and
+# are silently set to n without it. Kept as its own layer so adding it did not rebuild the SDK.
+RUN cd /opt/zephyrproject && west update --narrow hal_st
+
 LABEL org.opencontainers.image.title="Renode lab base runtime" \
       org.opencontainers.image.description="Renode ${RENODE_VERSION} + Zephyr ${ZEPHYR_VERSION} (arm, riscv64) + bare-metal arm-none-eabi"
 

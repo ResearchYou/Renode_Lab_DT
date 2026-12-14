@@ -8,6 +8,8 @@ on cloud_s1 in `/srv/lab/runs/<id>/` (log.txt, metrics.json).
 | What | Value | Run id |
 |---|---|---|
 | Base image `renode-lab/base:zephyr4.4.1-renode1.16.1` | 2.79 GB compressed, 6 layers; cold build 670 s on s1 BuildKit; labkit-only rebuild 4 s | build logs in `/srv/lab/runs/_builds/` |
+| Base image `hal_st` layer (2026-12-14) | Added as its own layer after the SDK: 12 s rebuild, no SDK rebuild. Enables Zephyr's ST MEMS sensor drivers. | base-halst-lis |
+| Run ConfigMap size | The firmware tarball travels in the run's ConfigMap. `kubectl apply` also copied it into a 256 KiB annotation, so tarballs over about 190 KB failed (gt-08 lost an hour); `kubectl create` takes the documented 700 KB. | dbg-cm1, dbg-cm2 |
 | Base image first pull on a worker (HDD registry on s1) | 47.1 s for 2.79 GB (about 59 MB/s); warm pull 0.03 s | base-smoke |
 | Zephyr hello_world build, 4 CPU limit | stm32f4_disco 25.3 s, nrf52840dk 27.6 s (CPU-throttled 184 s of 174 s used: the 4-core limit binds) | base-smoke3 |
 | Renode boot + 2 virtual s, one machine | 5.2 s wall (mostly Renode start-up) | base-smoke3 |
@@ -61,8 +63,8 @@ Lessons for planning workers:
 |---|---|---|
 | Why did AquaLine's 6-machine smoke die with "missing bytes"? | The kernel OOM-killed Renode (anon-rss 8.37 GB at an 8Gi limit); lab now reports `error:OOMKilled`. | aql-smoke-rv2, worker2 kernel log |
 | What makes it slow? | The field nodes spun in `k_busy_wait`. 0.2 virtual s: n0 alone 4 s wall, +1 spinning node 8 s, +5 nodes 30 s (about 25 wall s per virtual s per spinning node). Quantum (100 us vs 1 ms) and serial execution change it by under 40 %. With the loop sleeping (`k_usleep`) 6 machines run 6 virtual s in 28 s and 30 virtual s in 108-113 s. Rule added to the scenario contract: trusted firmware never spins. | aql-memprobe4, -5, -6, -8 |
-| Does Renode leak memory? | Yes, in the managed heap: about 15 MB per wall second of emulation, whatever the quantum or machine count (30 virtual s: 2.1-2.2 GB at quantum 100 us, 1.6 GB at 1 ms in 71 s). Mono's `max-heap-size=1g` ends in `OutOfMemoryException` after 48 s, so the objects are live, not garbage. Renode here is a Mono bundle: `DOTNET_*` settings do nothing. Cause being narrowed (launch mode next). Budget: `--mem` >= 0.8 GB + 15 MB x expected wall seconds. | aql-memprobe7, -8 |
-| Is firmware time virtual time? | No. `stm32f4_discovery-kit.repl` runs SysTick at 72 MHz while Zephyr's `stm32f4_disco` assumes 168 MHz, so firmware time = virtual time x 72/168: 30 virtual s end at firmware t = 12.82 s. Every "virtual seconds" in a run script is 0.43 firmware seconds; all nodes share the skew, so cross-node timing stays consistent. | aql-memprobe8 (TAIL lines) |
+| Does Renode leak memory? | Only in the launch mode labkit uses: `--console` with stdin closed (`/dev/null`). That mode is also the fast one: it spreads about the same CPU work (70-90 s user for 6 machines x 10 virtual s) over ~1.8 cores, 42 s wall, and its heap grows about 15 MB per wall second (live objects: Mono `max-heap-size=1g` ends in `OutOfMemoryException`). Every other mode (stdin held open, no console, with or without `--hide-log`) stays flat at 0.69 GB but takes 70-110 s. `--hide-log` changes nothing. Renode here is a Mono bundle, so `DOTNET_*` settings do nothing. Decision: keep the fast mode for runs up to ~3 minutes and budget `--mem` >= 0.8 GB + 15 MB x wall s; cut wall time in the firmware (no spinning, few wakeups). | aql-memprobe7, -9, -12, -13 |
+| Is firmware time virtual time? | No. `stm32f4_discovery-kit.repl` runs SysTick at 72 MHz while Zephyr's `stm32f4_disco` assumes 168 MHz, so firmware time = virtual time x 72/168: 30 virtual s end at firmware t = 12.82 s, and AquaLine's 30-second smoke never reached its faults after t = 12.8 s. Fix: `sysbus.nvic Frequency 168000000` after loading the platform; 10 virtual s then end at firmware t = 9.97 s. All nodes share the skew, so cross-node timing was consistent either way. | aql-memprobe8, -10 |
 
 ## Spike results
 
@@ -70,6 +72,7 @@ Lessons for planning workers:
 |---|---|---|
 | UART hub, 6x STM32F4 (Renode 1.16.1) | Baud rate not emulated (bytes back to back). Gaps the sender makes are preserved (500 -> 514 us). Latency 4 us median at quantum 100 us, 426 us at 1 ms. Collisions interleave bytes. Byte-identical reruns only with `SetGlobalSerialExecution true`. 6 machines x 20 virtual s: 24.7 s wall, 1.0 GB. | spike-e2e3, spike-uart-det1 |
 | CAN hub, STM32F4 bxCAN | Stock Zephyr driver fails init on STMCAN (INAK handshake); the platform-side MCR write fixes it. Suspected leak: a standard-id frame reached an extended-id filter. Measurements in progress (10b). | canprobe1-3 |
+| QuakeNet sensor spike (qn-sp: LIS2DW12 on I2C, interrupt line) | No answer: the worker hit its 2-hour limit without one working build. Zephyr set `CONFIG_LIS2DW12` to n because `ZEPHYR_HAL_ST_MODULE` was n: the base image fetched only the cmsis, nordic and stm32 HALs. Fixed by a `hal_st` layer (rebuild 12 s); a LIS2DW12 app now builds for `stm32f4_disco` (28 s at 4 CPU). Renode notes kept for the relaunch: attach with `LoadPlatformDescriptionFromString 'accel: Sensors.LIS2DW12 @ i2c1 0x19'`; `Interrupt1` is read-only. | qn-halst, base-halst-lis |
 
 ## Persona sessions
 
