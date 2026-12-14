@@ -513,7 +513,7 @@ def run_job(args: argparse.Namespace) -> int:
         result["termination_reason"] = term.get("reason")
         if result.get("exit_code") is None:
             result["exit_code"] = term.get("exitCode")
-        killed = killed_status(term, args.mem)
+        killed = rejected_status(pod) or killed_status(term, args.mem)
         if killed:
             status, result["error"] = killed
     result.update({"status": status, "collected": collected, "wall_seconds": round(time.time() - created, 2),
@@ -524,6 +524,23 @@ def run_job(args: argparse.Namespace) -> int:
         kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
     emit(result)
     return 0 if status == "completed" and result.get("exit_code") == 0 else 1
+
+
+def rejected_status(pod: dict) -> tuple[str, str] | None:
+    """Status and message for a pod the kubelet evicted or refused, else None.
+
+    A pod evicted for node pressure, or refused at admission (OutOfcpu, ...), fails with a
+    pod-level reason, usually before its container starts. It used to come back
+    `completed-uncollected` with no exit code and an empty log in 0.18 s, which a participant
+    reads as their own failure (round 6: DiskPressure on k8s-worker1 evicted a check).
+    DeadlineExceeded is the Job's own time limit, not a refusal, and is left alone.
+    """
+    st = pod.get("status", {})
+    reason = st.get("reason") or ""
+    if st.get("phase") != "Failed" or not reason or reason == "DeadlineExceeded":
+        return None
+    message = (st.get("message") or "").strip() or f"the kubelet failed the pod ({reason})"
+    return f"error:{reason}", f"{message} (node {pod.get('spec', {}).get('nodeName') or 'unknown'})"
 
 
 def killed_status(term: dict, mem: str) -> tuple[str, str] | None:

@@ -299,3 +299,45 @@ def test_lifted_failure_lines_are_capped() -> None:
     hidden = [f"[FAIL] check {i}" for i in range(100)]
 
     assert len(twin.hidden_failures(hidden)) == twin.LOG_LIFTED_LINES
+
+
+def test_a_check_the_platform_did_not_start_is_retried_once(session: Path) -> None:
+    """Round 6: an evicted check pod read as the participant's own compile error."""
+    from helpers import wrapper
+    wrapper(session / "bin" / "check", "check", session)
+    state = read_state(session)
+    state.update({"check_cmd": "make -C /workspace/firmware test", "max_block_checks": 2})
+    (session / "state.json").write_text(json.dumps(state))
+    workspace = Path(state["workspace"])
+
+    result = subprocess.run([str(session / "bin" / "check")], capture_output=True, text=True, cwd=workspace,
+                            timeout=60, env={**os.environ, "FAKE_INFRA_ONCE": "1"})
+
+    assert "The check did not start (the run was stopped on the cluster before it started); trying once more." \
+        in result.stdout
+    assert result.returncode == 1 and "[PASS] frame crc" in result.stdout
+    args = json.loads((session / "checks" / "c01" / "args.json").read_text())
+    assert args[args.index("--id") + 1] == "p-0123abcd-c01b"
+    [record] = read_state(session)["checks"]
+    assert record["infra_error"] is False and record["retried"] is True
+    assert read_state(session)["block_checks"] == 1
+
+
+def test_a_check_that_never_starts_is_not_counted_and_says_why(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "check", "check", session)
+    state = read_state(session)
+    state.update({"check_cmd": "make -C /workspace/firmware test"})
+    (session / "state.json").write_text(json.dumps(state))
+
+    result = subprocess.run([str(session / "bin" / "check")], capture_output=True, text=True,
+                            cwd=Path(state["workspace"]), timeout=60, env={**os.environ, "FAKE_INFRA": "1"})
+
+    assert result.returncode == 2
+    assert result.stdout.rstrip().endswith(
+        "The check could not start (the lab command ended with code 1 without a result): "
+        "a platform problem, not your code. It was not counted.")
+    after = read_state(session)
+    assert after.get("block_checks", 0) == 0
+    [record] = after["checks"]
+    assert record["infra_error"] is True and record["retried"] is True
