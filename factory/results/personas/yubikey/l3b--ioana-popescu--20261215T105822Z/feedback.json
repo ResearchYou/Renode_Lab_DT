@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 1,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 3, 3, 3, 3, 4, 2, 4],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "I wrote persist_state and restore_state both in one go (99 lines); the tool said that took 79 minutes and ate the whole 60-minute session, so run-twin refused to run and I never saw my code compile or any check result", "minutes": 60, "resolved_by": "not resolved - out of time"}
+  ],
+  "confusing_terms": [
+    "compaction (the TODO comment says erase and write the restored state back compactly, I was not sure if I was supposed to do that or just erase)",
+    "the typing budget / lines-per-block limit was not explained before I started, I only saw it when run-twin refused",
+    "record vs slot, I had to guess the record format on my own"
+  ],
+  "best_moment": "Reading the flash driver and realizing the two TODO functions were only about choosing a record layout and an index, not about registers.",
+  "worst_moment": "run-twin refused to start because my edits used up the whole session, and I had not even seen my code compile once.",
+  "suggestions": [
+    "Show the typing budget and the lines changed so far before the first edit, not only when the run is refused.",
+    "Warn at around 25 lines in a block that the next block will be charged extra time.",
+    "Let a refused run still do a compile/check so the participant at least sees whether the code builds."
+  ],
+  "quote": "The problem statement was clear and the driver was given, but I typed too much in one block, the run never started, and I left without knowing if my code even works."
+}
