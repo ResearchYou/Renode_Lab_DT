@@ -5,8 +5,11 @@ project(halo_bc)
 target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../common)
 target_sources(app PRIVATE
     src/main.c
+    src/plan.c
     ../common/halo_frame.c
     ../common/halo_msgs.c
     ../common/halo_atmo.c
     ../common/halo_params.c
+    ../common/halo_science.c
+    ../common/halo_rice.c
 )

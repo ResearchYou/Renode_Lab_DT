@@ -9,4 +9,6 @@ target_sources(app PRIVATE
     ../common/halo_msgs.c
     ../common/halo_atmo.c
     ../common/halo_params.c
+    ../common/halo_science.c
+    ../common/halo_rice.c
 )

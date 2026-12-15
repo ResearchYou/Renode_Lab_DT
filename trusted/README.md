@@ -52,7 +52,7 @@ blocks 0..399 compress to at most 45 % of raw. Both commands must exit 0.
 
 ## Known bounds
 
-- Blocks 0..399 compress to 39.75-43.26 % of raw (mean 41.30 %, run `cz-hc-rv5`).
+- Blocks 0..399 compress to 39.75-43.26 % of raw (mean 41.30 %, run `hc01a3-h6`).
 - `HALO_MAX_PAYLOAD` is 10600 bytes: a worst-case 2048-sample SCI_OUT of 32 escaping groups.
 - The parser buffer holds `HALO_MAX_PAYLOAD + 7` bytes, so one pending long frame plus a sync byte
   always fits.
