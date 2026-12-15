@@ -1,0 +1,132 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l3--andrei-ionescu--20261215T023359Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:l3",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 206,
+      "minutes": 58.9,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 650315,
+        "output": 8165,
+        "reasoning": 0
+      },
+      "wall_seconds": 390.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-15T02:35:41Z",
+      "wall_seconds": 48.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 42.58,
+      "memory_peak_bytes": 1131360256,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-15T02:37:03Z",
+      "wall_seconds": 113.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 44.676,
+      "memory_peak_bytes": 1142591488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-15T02:39:02Z",
+      "wall_seconds": 40.4,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.656,
+      "memory_peak_bytes": 1115176960,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 650315,
+    "output": 8165,
+    "reasoning": 0
+  },
+  "wall_seconds": 390.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Renode's flash controller spams 'Unhandled write to offset 0x10 ... PSIZE/PG' warnings on every FLASH_CR write, looks like a firmware error until you realise it's the emulator not modelling those bits",
+        "minutes": 8,
+        "resolved_by": "read the warning text carefully and checked read-back works anyway"
+      }
+    ],
+    "confusing_terms": [
+      "PG bit is ignored by Renode's flash_controller \u2014 does programming actually happen on the store or on PG?",
+      "REC_SIZE mentioned in stm32f4.h TOKEN_MAX_RECORDS macro but never defined anywhere"
+    ],
+    "best_moment": "First run, zero compiler errors, all 27 checks green \u2014 including the power cut \u2014 on the first shot.",
+    "worst_moment": "The wall of flash_controller 'Unhandled write' warnings in the Renode log made a working flash driver look broken.",
+    "suggestions": [
+      "Model PSIZE and PG in the Renode flash controller, or drop the warnings \u2014 they read like errors and make participants chase ghosts.",
+      "Define REC_SIZE in stm32f4.h or drop the TOKEN_MAX_RECORDS macro that references it.",
+      "The starter already has the replay logic; make the level-3 task a bit harder (e.g. no pre-provided record layout hints) for participants who know STM32.",
+      "Silence the Renode monitor command dump at startup \u2014 it buries the actual log."
+    ],
+    "quote": "It's basically RM0090 flash programming in a box: if you've done STM32 bare metal you finish it in 20 minutes, and the emulator's flash warnings are the only friction."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

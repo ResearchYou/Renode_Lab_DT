@@ -139,3 +139,37 @@ hackathon task. The one real defect was a task sentence written by the worker, w
 in review because the precedence rows passed. **Review the prose against the code, not only
 the grader against the reference.** Round 4 needs either `l21c` with novice personas only, or
 a level 3.
+
+## Round 4: level 3 (2026-12-15 02:33Z)
+
+Image `renode-lab/yubikey:l3` (yubikey ca85de7): power cut after request 6; the starter keeps
+level 2.1's rules and leaves four flash TODOs (erase, program word, persist, restore). Four
+personas who all did level 2.1, 60-minute sessions in 20-minute blocks, seven hints available.
+
+| Persona | Background | Runs (passing) | Hints | Session min | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|
+| Andrei Ionescu | embedded master's student | 3 (1st) | 0 | 58.9 / 60 | 77.5 | 7 | passed |
+| Ana Georgescu | senior Zephyr engineer | 0 | 0 | 66 / 60 | 52.5 | 6 | out of time |
+| Sofia Martins | Erasmus ECE student | 1 (none; 25/28) | 0 | 89.3 / 60 | 35.0 | 5 | out of time |
+| Darius Stan | first-year CS, Python only | 0 | 0 | 148 / 60 | 32.5 | 5 | out of time |
+
+One of four passed. The three others wrote the whole flash driver plus persistence in one go
+(92-264 changed lines) and the session clock charged the typing before their first run, so
+Ana and Darius never ran anything and Sofia ran once. Andrei wrote 206 lines and passed on his
+first run. Level 3 as built is a 60-90 minute task for someone who knows STM32 flash, not a
+60-minute course lab.
+
+Claims checked against the code (yubikey ca85de7):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| `TOKEN_MAX_RECORDS` in the starter's `stm32f4.h` uses `REC_SIZE`, which nothing defines | Ana, Andrei, Sofia | **Real.** The worker cut `REC_SIZE` out with the reference's record code and left the macro. | yk-07: removed from the starter |
+| RM0090 is cited but not in the workspace | Sofia | Partly real. `stm32f4.h` defines every bit used; the sequence is only in a TODO comment. | yk-07: the FLASH_CR sequence as a table in problem.md |
+| Renode logs `Unhandled write` warnings for FLASH_CR's PSIZE/PG, which look like firmware errors | Andrei | Real (emulator: Renode does not model those bits; read-back works). | yk-07: a "Renode notes" paragraph |
+| The task is too big for 60 minutes: driver plus persistence is ~150-260 lines | Ana, Darius, Sofia | **Real** (design). Level 3 is about persistence, not register-level flash programming. | yk-07: the driver is given; persist and restore stay TODOs (~60-100 lines) |
+| The session charges typing time before the first run, so one big block ends the session | Ana, Darius | Persona harness (a real student compiles earlier), but it hides how far they got. | Harness suggestion: warn before a block goes over the budget |
+| Flash needs RCC FLITFEN and caches off while unlocked | Ana | Not checked on silicon; Renode models neither, and the reference passes without. | none |
+| Wants a harder variant without record-layout hints | Andrei | Design. | Candidate level 3.1: wear levelling or a torn-write test |
+
+Lesson: a level's TODOs should match the concept it teaches; the register-level driver is a
+separate skill. Round 5 runs on level 3 after yk-07 (`l3b`), with novice personas included.

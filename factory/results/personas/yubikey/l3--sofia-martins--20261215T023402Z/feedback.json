@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": false,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 2, 3, 3, 4, 3, 4],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "RM0090 is cited for the flash controller registers but the manual is not in the workspace; I had to guess the FLASH_CR bits from the comments and the define names", "minutes": 15, "resolved_by": "not resolved, never got to test it"},
+    {"what": "TOKEN_MAX_RECORDS in stm32f4.h uses REC_SIZE which is defined nowhere; I avoided it", "minutes": 5, "resolved_by": "wrote my own constant"},
+    {"what": "the typing pace: 92 changed lines in the second block cost 61 minutes and the run was refused, so my flash code was never compiled or run", "minutes": 18, "resolved_by": "session ended"}
+  ],
+  "confusing_terms": [
+    "HID (never defined in the glossary, only implied)",
+    "STM32F4 Discovery / Renode",
+    "RM0090 section 3.9 (a manual I do not have)",
+    "FLASH_CR bits SER, SNB, PSIZE, STRT, PG and FLASH_SR BSY - the names are listed but not explained beyond one comment",
+    "SNB / PSIZE / STRT abbreviations",
+    "LoadELF / ELF segments / LMA (the linker note explains .bss AT > RAM but not what LMA is)",
+    "REC_SIZE (used in stm32f4.h, never defined)",
+    "TOKEN_MAX_RECORDS",
+    "power cut vs reset (the statement uses both for the same event)"
+  ],
+  "best_moment": "The first run matched the statement's prediction exactly - only the three flash checks failed - which made the task feel well understood.",
+  "worst_moment": "After writing the whole flash persistence code, run-twin refused to run because typing the 92 lines used up the whole remaining session time, so I never saw whether my code compiled.",
+  "suggestions": [
+    "Include the relevant RM0090 register description (or a diagram of FLASH_CR bits) in the workspace instead of citing an external manual.",
+    "Define REC_SIZE in stm32f4.h or remove TOKEN_MAX_RECORDS.",
+    "Add a 'check' command to compile natively before a run.",
+    "Make the typing allowance less punishing for a block that contains one big function - or say clearly how many lines the persistence code will need."
+  ],
+  "quote": "The task itself is clear and I understand the replay rules, but I spent the whole time typing flash code and the run I needed to see if it works was refused."
+}

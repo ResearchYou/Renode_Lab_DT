@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": false,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "I wrote all the flash code in one go and the tool said typing took 148 minutes, so it never let me press Run and the whole session was used up before anything got tested", "minutes": 20, "resolved_by": "nothing, session ended"}
+  ],
+  "confusing_terms": ["flash sector / SER / SNB / STRT bits", "PSIZE x32", "TOKEN_MAX_RECORDS macro used before REC_SIZE", "power cut / reset", "ring not full vs full", "it reads 0x00000000 not 0xFF"],
+  "best_moment": "realizing the whole thing is just save (counter, ring) to flash and read it back at boot, the rest was already written for me.",
+  "worst_moment": "the run button refused to run because I typed too many lines at once, so I never even saw a verdict.",
+  "suggestions": ["don't let one block of typing kill the whole time budget, warn before I go over", "the flash register stuff is too hardware for a first C person, give the half-written flash functions with just the missing bits", "the README/renode notes need a plain-english page on what reset does to memory"],
+  "quote": "It's like Codeforces but the judge refuses to judge you if you type too fast."
+}
