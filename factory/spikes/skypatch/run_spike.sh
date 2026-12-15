@@ -23,6 +23,7 @@ export PYTHONPATH="/opt/labkit${PYTHONPATH:+:$PYTHONPATH}"
 echo "== build (host: $(hostname -s), $(nproc) cpus)"
 # set -e would end the build before a check runs if a step fails; fail every step alone.
 set +e
+if [[ "${SKIP_BUILD:-0}" != 1 ]]; then
 rm -rf "$BUILD"
 mkdir -p "$BUILD"
 # One app, three link addresses: base (0x08000000, the flash/cut/crypto/dump
@@ -114,6 +115,13 @@ with_vector() {  # name elf out.bin
 }
 with_vector slotA-vector "$elf_a" "$BUILD/slotA.bin"
 with_vector slotB-vector "$elf_b" "$BUILD/slotB.bin"
+else
+elf_base="$BUILD/base/zephyr/zephyr.elf"
+elf_a="$BUILD/slotA/zephyr/zephyr.elf"
+elf_b="$BUILD/slotB/zephyr/zephyr.elf"
+elf_base_plain="$BUILD/base-plain/zephyr/zephyr.elf"
+boot_elf="$BUILD/boot/boot.elf"
+fi
 
 if [[ "${BUILD_ONLY:-0}" == 1 ]]; then
     echo "== build only: $BUILD"
@@ -145,7 +153,7 @@ run() {  # name --max-wall s gen args...
     cd "$dir"
     echo "{\"wall_ms\": 0, \"exit_code\": -1}" >"$dir/time.json"
     # gen in the foreground so its error text lands here and not in a buffer flush order
-    if ! python3 "$HERE/gen_resc.py" --out-dir "$dir" "$@" >"$dir/gen.log" 2>&1; then
+    if ! python3 -B "$HERE/gen_resc.py" --out-dir "$dir" "$@" >"$dir/gen.log" 2>&1; then
         cat "$dir/gen.log"
         echo "--- $name: generator failed"
         return 1
@@ -174,16 +182,24 @@ run() {  # name --max-wall s gen args...
 
 # DEBUG_ONLY names the runs to do: DEBUG_ONLY="flash1 cut" run_spike.sh. Read below the
 # experiment section, so the script does not call itself from the worker function.
+# SKIP_BUILD=1 reuses the build dir of the previous run in the same pod (debugging only).
 debug_runs() {
     local name
+    if [[ "${SKIP_BUILD:-0}" == 1 && -x "$BUILD/boot/boot.elf" ]]; then
+        elf_base="$BUILD/base/zephyr/zephyr.elf"
+        boot_elf="$BUILD/boot/boot.elf"
+    fi
+    # the slot images are the SPK1-headed .bin files, not the slot ELFs
+    elf_a="$BUILD/slotA.bin"
+    elf_b="$BUILD/slotB.bin"
     for name in $DEBUG_ONLY; do
         case "$name" in
             flash*) run "$name" --max-wall 300 --experiment flash --elf "$elf_base" || true ;;
             cut) run cut --max-wall 60 --experiment cut --elf "$elf_base" || true ;;
             dump) run dump --max-wall 60 --experiment dump --elf "$elf_base" || true ;;
-            boot) run boot --max-wall 240 --experiment boot --boot-elf "$elf_base_plain" --trace-slice \
+            boot) run boot --max-wall 240 --experiment boot --boot-elf "$boot_elf" --trace-slice \
                      --elf "$elf_a" --elf-b "$elf_b" --marker-log || true ;;
-            bootB) run bootB --max-wall 120 --experiment bootB --boot-elf "$elf_base_plain" \
+            bootB) run bootB --max-wall 120 --experiment bootB --boot-elf "$boot_elf" \
                      --elf "$elf_a" --elf-b "$elf_b" --marker-log || true ;;
             crypto) run crypto --max-wall 120 --experiment crypto --elf "$elf_base" || true ;;
             evidence) run evidence --max-wall 120 --experiment evidence --elf "$elf_base" || true ;;
@@ -207,10 +223,10 @@ for ((attempt = 1; attempt <= Q1_RUNS; attempt++)); do
 done
 run cut --max-wall 60 --experiment cut --elf "$elf_base" || failed=$((failed + 1))
 run dump --max-wall 60 --experiment dump --elf "$elf_base" || failed=$((failed + 1))
-run boot --max-wall 240 --experiment boot --boot-elf "$boot_elf" --elf "$elf_a" \
-    --elf-b "$elf_b" || failed=$((failed + 1))
-run bootB --max-wall 120 --experiment bootB --boot-elf "$boot_elf" --elf "$elf_a" \
-    --elf-b "$elf_b" || failed=$((failed + 1))
+run boot --max-wall 240 --experiment boot --boot-elf "$boot_elf" --elf "$BUILD/slotA.bin" \
+    --elf-b "$BUILD/slotB.bin" || failed=$((failed + 1))
+run bootB --max-wall 120 --experiment bootB --boot-elf "$boot_elf" --elf "$BUILD/slotA.bin" \
+    --elf-b "$BUILD/slotB.bin" || failed=$((failed + 1))
 run crypto --max-wall 120 --experiment crypto --elf "$elf_base" || failed=$((failed + 1))
 run evidence --max-wall 120 --experiment evidence --elf "$elf_base" || failed=$((failed + 1))
 if [[ "$Q4_FIVE" == 1 ]]; then
