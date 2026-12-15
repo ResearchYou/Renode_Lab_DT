@@ -1,0 +1,92 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l3b--darius-stan--20261215T105819Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:l3b",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 110,
+      "minutes": 110.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 132020,
+        "output": 3107,
+        "reasoning": 0
+      },
+      "wall_seconds": 48.7,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 132020,
+    "output": 3107,
+    "reasoning": 0
+  },
+  "wall_seconds": 48.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": false,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      2,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "wrote all the code at once and the run-twin refused because typing took 110 minutes, no run happened",
+        "minutes": 60,
+        "resolved_by": "nothing, out of time"
+      }
+    ],
+    "confusing_terms": [
+      "flash sector",
+      "compaction",
+      "ring",
+      "magic word",
+      "persist/restore",
+      "FLASH_CR PG bit",
+      "32-bit word programming"
+    ],
+    "best_moment": "Reading the two TODOs and thinking, ok, it's basically a checkpoint array, I can do that in Python logic.",
+    "worst_moment": "run-twin wouldn't start because I typed too many lines at once, and my whole session was gone before I saw any verdict.",
+    "suggestions": [
+      "Tell people how many lines a block allows before the run refuses, or let a small change still get one run.",
+      "problem.md is way too long; put the two TODOs and the 44-word record idea at the top."
+    ],
+    "quote": "Cool sim tho, but I wrote my solution and never even got to submit it."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

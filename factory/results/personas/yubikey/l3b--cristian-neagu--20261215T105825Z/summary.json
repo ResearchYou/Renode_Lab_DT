@@ -1,0 +1,87 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l3b--cristian-neagu--20261215T105825Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:l3b",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 161,
+      "minutes": 64.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 422775,
+        "output": 9268,
+        "reasoning": 0
+      },
+      "wall_seconds": 77.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 422775,
+    "output": 9268,
+    "reasoning": 0
+  },
+  "wall_seconds": 77.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": false,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "run-twin refused to start because the harness counted 161 changed lines as ~64 minutes and burned the whole session budget, so I never got a single build or run",
+        "minutes": 20,
+        "resolved_by": "not resolved, session ran out"
+      }
+    ],
+    "confusing_terms": [
+      "the typing-budget message '161 changed lines has taken about 64 minutes' when the brief said 50 lines per block and the TODO was supposed to be 60-100 lines"
+    ],
+    "best_moment": "sketching the append-only flash record layout with a CRC32 so the newest valid record wins after the reset.",
+    "worst_moment": "typing for a block and then hitting run-twin only to be told there was no time left to run it.",
+    "suggestions": [
+      "Count only the lines I actually need to touch (the TODO bodies), or at least warn the typing cost live as I edit so I can trim before the block ends",
+      "Let the block still give one run even if typing ran over, or make the budget message appear before the run button is pressed",
+      "The starter comment says erase-on-every-AUTH passes; say up front whether the fancy append log is expected or just points"
+    ],
+    "quote": "The task itself is straightforward - it's just a log format in flash - but the harness ate my whole session on typing before I got one green check."
+  },
+  "feedback_problems": [],
+  "sus": 35.0
+}

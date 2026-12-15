@@ -1,0 +1,33 @@
+============================================
+  STM32F4 Mock HID Security Token Challenge
+  Renode-based microcontroller emulation
+============================================
+
+=== Building STM32F4 mock HID token firmware ===
+make: Entering directory '/workspace/firmware'
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o /workspace/build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o /workspace/build/startup.o
+main.c: In function 'fstore_encode':
+main.c:268:10: warning: operation on 'w' may be undefined [-Wsequence-point]
+  268 |     buf[w++] = crc32_words(buf, w);
+      |         ~^~
+main.c: In function 'fstore_append':
+main.c:305:33: error: 'NULL' undeclared (first use in this function)
+  305 |         if (flash_erase_sector1(NULL) != 0) {
+      |                                 ^~~~
+main.c:13:1: note: 'NULL' is defined in header '<stddef.h>'; did you forget to '#include <stddef.h>'?
+   12 | #include "token_protocol.h"
+  +++ |+#include <stddef.h>
+   13 | 
+main.c:305:33: note: each undeclared identifier is reported only once for each function it appears in
+  305 |         if (flash_erase_sector1(NULL) != 0) {
+      |                                 ^~~~
+main.c: In function 'restore_state':
+main.c:367:33: error: 'NULL' undeclared (first use in this function)
+  367 |         if (flash_erase_sector1(NULL) != 0) {
+      |                                 ^~~~
+main.c:367:33: note: 'NULL' is defined in header '<stddef.h>'; did you forget to '#include <stddef.h>'?
+make: *** [Makefile:33: /workspace/build/main.o] Error 1
+make: Leaving directory '/workspace/firmware'
+Full log: logs/run-01.log
+Full report: output/report.html

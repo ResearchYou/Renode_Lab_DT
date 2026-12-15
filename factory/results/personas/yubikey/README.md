@@ -173,3 +173,42 @@ Claims checked against the code (yubikey ca85de7):
 
 Lesson: a level's TODOs should match the concept it teaches; the register-level driver is a
 separate skill. Round 5 runs on level 3 after yk-07 (`l3b`), with novice personas included.
+
+## Round 5: level 3 with the driver given (2026-12-15 10:58Z)
+
+Image `renode-lab/yubikey:l3b` (yubikey/level-3 7fadfab, yk-07): the starter ships the flash
+driver, only `persist_state` and `restore_state` are TODOs, problem.md says "about 60-100
+lines". Round 4's four personas plus two novices new to level 3 (Ioana, Cristian); 60-minute
+sessions in 20-minute blocks, seven hints. Unit `wh-round-yk5` (`lab-sessions/round-yk5.sh`).
+
+| Persona | Background | Lines | Typing min | Runs (checks) | Hints | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|---|
+| Ana Georgescu | senior Zephyr engineer | 199 | 50 | 28/28 | 0 | 65.0 | 7 | passed, run 1 |
+| Andrei Ionescu | embedded master's student | 175 | 50 | build error, 28/28 | 0 | 50.0 | 6 | passed, run 2 |
+| Cristian Neagu (novice) | full-stack, no bare metal | 161 | 64 | none | 0 | 35.0 | 5 | out of time |
+| Ioana Popescu (novice) | second-year CS | 99 | 79 | none | 0 | 42.5 | 5 | out of time |
+| Darius Stan (novice) | first-year CS, Python only | 110 | 110 | none | 0 | 47.5 | 6 | out of time |
+| Sofia Martins | Erasmus ECE student | 192 | 128 | none | 0 | 32.5 | 4 | out of time |
+
+Two of six passed (round 4: one of four). Giving the driver worked for the two fast typists:
+Ana, who ran out of time in round 4, passed at her first run. The four others failed the
+same way as in round 4, only later: each wrote both functions plus a record format (magic,
+CRC, pack/unpack, compaction) in one go, the typing clock (`factory/personas/pace.py`) charged
+64-128 minutes for it, and the harness refused every run and every build. None of the four
+compiled their code once, so nothing here says the code was wrong. All four wrote in their
+journal that they should have written one function and run it.
+
+What this says about the lab, not the personas:
+
+- problem.md's "about 60-100 lines" is low: the passing solutions are 175-199 lines and the
+  novices' 99-161 lines were not finished. At a novice's pace (1-1.5 lines per minute) the
+  level does not fit 60 minutes.
+- Nothing pushes towards a first run early. Hint 1 says where to start, but nobody asked for a
+  hint; problem.md has no "persist first, run, then restore" order.
+
+Next (yk-08): give the record (a `struct token_record` with magic, counter and the ring, plus
+`record_valid()` and `record_append()` helpers) so the TODOs are only the decisions (when to
+append, how to find the newest, when to compact), about 30-40 lines; say in problem.md to write
+`persist_state` first and run (the log shows the records being written even before
+`restore_state` exists). Then round 6 with the same six. Sessions stay 60 minutes: the level
+has to fit a lab slot, not the other way round.

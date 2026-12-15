@@ -1,0 +1,40 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": false,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 1,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 4,
+  "stuck_points": [
+    {"what": "Pressing Run was refused: my single edit of the persistence code counted as 192 changed lines and was charged as 128 minutes, which used up the whole 60-minute session, so I never got a build, a run or a report. Nothing warned me before the edit that a large paste would cost that much.", "minutes": 20, "resolved_by": "not resolved; session ended out_of_time"},
+    {"what": "The word 'log' in 'so the log starts fresh with room for new records' and 'the sector fills up' is not defined in the glossary, so I had to guess whether the flash holds several records or only one. I chose an append-only log of 77-word records with a checksum and compaction.", "minutes": 10, "resolved_by": "not resolved, guessed from the wording in the starter comment"}
+  ],
+  "confusing_terms": [
+    "log (not in glossary; 'so the log starts fresh' — one record or many?)",
+    "compaction (used in a TODO comment, never defined)",
+    "stale rule 'once the ring is full' — I read full as replay_count == 8, but the statement never says it",
+    "no rule for a 32-bit nonce wrapping around; the stale rule just uses '<'",
+    "auth_pair_t has a counter field that auth_remember never fills — is it part of the pair or not?",
+    "persist_state / restore_state are described in problem.md as 'about 60-100 lines' but the brief pays for a block as 30 lines"
+  ],
+  "best_moment": "Working out on paper which four pairs and which counter value have to come back after the reset so that request 7 is accepted and requests 8 and 9 are still replays — that part finally made the ring and the stale rule click together for me.",
+  "worst_moment": "Typing the persistence code in one edit and having the IDE tell me afterwards that it cost 128 minutes and refusing to build or run anything at all.",
+  "suggestions": [
+    "Show the remaining typing-time budget before an edit is saved, and make a large edit a warning rather than a refusal at Run.",
+    "Still let me build/see compiler errors even when the run time is used up — not seeing the compiler output for my own code is the worst part.",
+    "Define 'log', 'record' and 'compaction' in the glossary, and say whether the flash may hold one record or several.",
+    "Say explicitly that the stale rule applies when replay_count == TOKEN_REPLAY_WINDOW, and what happens to compare 32-bit nonces.",
+    "Either remove the unused counter field of auth_pair_t or say why it is there.",
+    "State the typing pace more visibly next to 'Your task', because 'about 60-100 lines' sounds like one sitting's work."
+  ],
+  "quote": "The problem about what has to survive a power cut is actually clear and interesting, but the lab's time rule on how much I may type meant I wrote the whole solution and never got to press Run once."
+}

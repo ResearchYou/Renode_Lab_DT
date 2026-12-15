@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 3, 3, 3, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Renode log flooded with one 'Unhandled write to offset 0x10 PG/PSIZE' warning per flash word (~77 per AUTH, ~800 lines per run) - had to grep the log to see whether my read-back verify printed a failure", "minutes": 3, "resolved_by": "grepped logs/run-01.log; brief mentions the warning is harmless"}
+  ],
+  "confusing_terms": ["Level 2.1 vs Level 3: the brief says the level 2.1 replay rules are already in the starter but never says whether level 2.1 was a separate prior task", "'stale rule': described as comparing to the lowest stored nonce, but it is really a window-min check, not a monotonic high-water mark - wording reads like a real anti-rollback"],
+  "best_moment": "The power-cut check passing on the first run with the log showing 'restored counter=4 ring=4 slot=4' and the very next request (LOW_NONCE_NOT_FULL) accepted because the ring was known to be not full.",
+  "worst_moment": "Scrolling through 800 lines of flash_controller 'Unhandled write' warnings to find out whether my own verify-failure message had fired.",
+  "suggestions": [
+    "Silence or rate-limit the Renode FLASH_CR 'Unhandled write' warnings in the platform script, or set the flash_controller log level to warning-once; it buries the UART output and any printf a student adds.",
+    "State plainly in the task section that the only work left is persist_state/restore_state and that level 2.1 is already done; right now students will hunt for a missing replay bug that isn't there.",
+    "Add a note in the debrief that a real token would keep a high-water-mark counter in flash and that STALE_BOUNDARY accepting 0x103 after 0x109 is the documented rule, not what a YubiKey does.",
+    "Mention in the level 3 text that erase-every-AUTH passes but wears the sector: one sentence on wear vs append log + compaction would make the 'flash wear' discussion hit harder.",
+    "Show the expected boot line and failure hint in the report when a check fails (e.g. 'ring empty after reset: restore_state returned nothing') so student debugging doesn't mean grepping the Renode log."
+  ],
+  "quote": "Honest, small and well-scoped on the flash side - a good 30-minute exercise for any embedded student who has not met flash wear or power-cut persistence before - but budget another hour if you want them to question the replay rule itself."
+}
