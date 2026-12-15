@@ -116,8 +116,10 @@ in 40-byte slots:
 Each page holds 102 slots (4096 / 40); its last 16 bytes stay erased. The CRC
 covers bytes 0..31 only; the commit word is not covered.
 
-Write bytes `0..35` first and the commit word in a separate final write. A
-missing commit, bad CRC, bad magic, or half-written body is invalid.
+Write bytes `0..35` first, then the 4-byte commit word `0xC01117ED` (little-endian,
+so the bytes `ed 17 11 c0`) in a separate final 4-byte `storage.write` to bytes
+`36..39` of the same slot. A missing commit, bad CRC, bad magic, or half-written body
+is invalid.
 
 Reserve leases of 16 epochs. Before emitting from a fresh state, persist the
 key and epoch immediately after the lease. On clean recovery, resume from that
@@ -242,12 +244,13 @@ compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
 may change. A changed contract file stops the run before anything is built and
 prints the diff.
 
-`firmware/tests/test_protocol.c` is a small sample with 80 checks; the graded
+`firmware/tests/test_protocol.c` is a small sample; the graded
 native suite runs 139 checks and prints every name. Its SipHash, ratchet and
 endurance checks are the graded ones, and a failing one prints the expected and
-the got value. The sample has no torn-write, corrupted-record or page-rollover
-tests: those three graded areas run only in the graded suite, and each of their
-checks prints what it expected.
+the got value. The sample has one torn-body and one page-rollover test, with
+different parameters from the graded ones, so you can debug those areas without
+spending a run. The sample has no corrupted-record test: that area runs only in
+the graded suite, and each of its checks prints what it expected.
 
 `crc32()` is already in the starter and is not graded by a check. A failing
 journal check prints the first fixture error of that test and dumps the fake

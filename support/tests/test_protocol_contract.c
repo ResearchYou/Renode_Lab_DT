@@ -524,10 +524,14 @@ static int fake_write(void *context, uint32_t offset, const void *data,
         written = length / 2u;
         note_set("this test cut power on purpose at its write #%" PRIu32
                  " (each test counts its storage.write calls from 1 on a fresh "
-                 "flash; offset=%" PRIu32 ", length=%zu): %zu of %zu bytes "
-                 "written, the call returned -1; the checks below are about the "
-                 "cut boot and its reboot",
-                 flash->writes, offset, length, written, length);
+                 "flash; offset=%" PRIu32 ", length=%zu): the cut stored the "
+                 "first %zu of %zu bytes;%s the call returned -1; the boot "
+                 "under test stops here and the checks below are about its "
+                 "reboot",
+                 flash->writes, offset, length, written, length,
+                 length == JOURNAL_RECORD_SIZE
+                     ? " the rest of the slot is still erased;"
+                     : " the commit word stays erased;");
     }
     for (size_t index = 0; index < written; ++index) {
         flash->bytes[offset + index] &= source[index];
