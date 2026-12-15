@@ -1,0 +1,330 @@
+"""plc_report.py against small hand-written node logs: one passing excerpt and one that breaks
+the check each test is about.
+
+    python3 -m pytest -q trusted/tools/tests
+
+An excerpt is some seconds of traffic in the style of the spec's poll rate, all of it in n5's
+monitor log (which is all the checks read). Times are us, the hex frames carry a fake CRC,
+`badcrc=1` marks a request with a broken checksum. A test that points its log at another moment
+moves `log.first`; tests about one check may let the start of the run be off.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import plc_report
+
+TANK = "030400000001" + "0000"
+ANALYZER = "040400000004" + "0000"
+PUMP = "010400000003" + "0000"
+DOSE = "020400000001" + "0000"
+HMI_WRITE = "0510000000070e" + "".join(f"{reg:04x}" for reg in range(0, 7))
+
+
+class Log:
+    def __init__(self) -> None:
+        self.lines: dict[int, list[str]] = {n: [f"N{n} BOOT t=117 unit={n} faults=0x17"] for n in range(1, 6)}
+        self.first = 500_000
+        self.hmi_bits = 0
+
+    def frame(self, unit: int, hexes: str, at: int, status: str = "OK", gap: int = plc_report.T35_US,
+              badcrc: bool = False) -> None:
+        self.lines[5].append(f"N5 FRAME t={at} len={len(hexes) // 2} st={status} gap={gap} "
+                             f"hex={hexes}{' badcrc=1' if badcrc else ''}")
+
+    def hmi(self, reg: int, value: int, at: int) -> None:
+        """A single-register FC 0x06 write to the HMI."""
+        self.lines[5].append(f"N5 APPLY t={at} tick=0 unit=5 fc=06 addr={reg} n=1 v={value}")
+        self.lines[5].append(f"N5 HMI t={at} reg={reg} v={value}")
+
+    def hmi_all(self, values: list[int], at: int) -> None:
+        """The FC 0x10 write of registers 0..6: alarm bits, state, beat and the mirror."""
+        joined = ",".join(str(value) for value in values)
+        self.lines[5].append(f"N5 APPLY t={at} tick=500 unit=5 fc=10 addr=0 n=7 v={joined}")
+
+    def apply(self, unit: int, addr: int, value: int, at: int) -> None:
+        """The plant copy of every node logs each applied write; n5's monitor log switches
+        (unit=5) are the ones the report reads."""
+        for node in self.lines:
+            self.lines[node].append(f"N{node} APPLY t={at} unit={unit} fc=06 addr={addr} n=1 v={value}")
+
+    def fault(self, unit: int, fault: str, at: int) -> None:
+        self.lines[unit].append(f"N{unit} FAULT t={at} id={fault}")
+
+    def write(self, directory: Path) -> Path:
+        for unit, lines in self.lines.items():
+            (directory / f"n{unit}.log").write_text("\n".join(lines) + "\n")
+        return directory
+
+
+def polls(log: Log, first: int, units: tuple[int, ...] = (1, 2, 3, 4), seed: int = 5) -> None:
+    """One second of traffic, one row every 33.33 ms: the HMI write of registers 0..6 at the
+    top, then units 3 and 4 alternating (a unit left out of `units` is walked as the other of
+    the two), and units 1 and 2 twice each. No two rows are closer than T3.5."""
+    hmi = HMI_WRITE + "0000"
+    plan = [5] + [3, 4] * 5 + [1, 2, 1, 3, 4, 2, 3, 4] + [3, 4] * 6
+
+    for step in range(30):
+        unit = plan[step]
+        at = first + step * 33_333
+        if unit == 5:
+            log.frame(5, hmi, at)
+        elif unit in units:
+            log.frame(unit, {1: PUMP, 2: DOSE, 3: TANK, 4: ANALYZER}[unit], at)
+        elif unit in (1, 2):
+            log.frame(4, ANALYZER, at)  # no pump: the analyzer takes the row
+        else:
+            log.frame(3, TANK, at)  # no analyzer: the tank takes the row
+
+
+def seconds(log: Log, count: int, units: tuple[int, ...] = (1, 2, 3, 4), beat: bool = True) -> None:
+    """`count` seconds of traffic with the HMI write of registers 0..6 at the top of each second
+    (its heartbeat counts up): the excerpt all tests start from."""
+    for stamp in range(count):
+        polls(log, log.first + stamp * 1_000_000, units)
+        log.hmi_all([log.hmi_bits, 1, stamp if beat else 0, 1500, 70, 80, 3000],
+                    log.first + stamp * 1_000_000 + 500)
+
+
+def second(log: Log, at: int, units: tuple[int, ...] = (1, 2, 3, 4), beat: int | None = None,
+           alarm: int | None = None, hmi: int | None = None, beat_at: int | None = None,
+           beat_first: bool = False) -> None:
+    """One second like `seconds` starts one, but with gaps where the check under test needs them:
+    the HMI write at `hmi` (0.5 s by default, first move `beat_at`), never within 200 ms of a
+    neighbouring row."""
+    value = at // 1_000_000 if beat is None else beat
+    values = [log.hmi_bits if alarm is None else alarm, 1, value if beat_at is None else beat_at, 1500, 70, 80, 3000]
+    if beat_first:
+        log.hmi_all(values, at - 300_000)
+    polls(log, at, units)
+    if not beat_first:
+        log.hmi_all(values, at + (500_000 if hmi is None else hmi))
+
+
+def run(directory: Path) -> dict[str, str]:
+    return {text.split()[1]: text for text in plc_report.report(directory)}
+
+
+def check(directory: Path, name: str) -> str:
+    return run(directory)[name]
+
+def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
+    """A run the way it goes well: the analyzer goes silent in its window, unit 1 has one
+    corrupted reply that the retry replaces, and the dosing pump answers busy once. (The check
+    under test would shrink the rates and rows the excerpt maker writes, so the maker is not
+    used here.)"""
+    log = Log()
+    log.first = 0
+    for stamp in range(9):  # 0.5 .. 8.5 s with the analyzer
+        polls(log, log.first + stamp * 1_000_000)
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
+    # F2 (9..12 s): the analyzer is silent; its requests go out 150 ms apart, the alarm bit 0
+    # is up from the HMI write at 9.5 s
+    for stamp in range(9, 12):
+        polls(log, log.first + stamp * 1_000_000, units=(1, 2, 3))
+        log.hmi_all([1, 1, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
+    for attempt in range(20):
+        log.frame(4, ANALYZER, 9_000_000 + attempt * 150_000)
+    log.frame(1, "018400000000", 11_520_000)  # the corrupted unit 1 reply
+    log.fault(1, "F1", 11_520_000)
+    log.frame(1, PUMP, 11_700_000)  # its retry
+    for stamp in range(12, 30):  # the alarm clears at 13.4 s, within 1.5 s of 12.0 s
+        polls(log, log.first + stamp * 1_000_000)
+        log.hmi_all([1 if stamp == 12 else 0, 1, stamp, 1500, 70, 80, 3000],
+                    log.first + stamp * 1_000_400)
+    # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
+    # is lost, the retry 55 ms on; the HMI retries the write an hour later
+    log.frame(2, "0206" + "0000" + "0260", 14_455_000, gap=2_000)  # the write
+    log.frame(2, "0286" + "0601" + "0000" + "0000", 14_490_000)  # echoed, then busy
+    log.frame(2, "0206" + "0000" + "0260", 14_545_000)  # the retry
+    log.frame(2, "0286" + "0601" + "0000" + "0000", 14_600_000)  # its echo
+    log.apply(2, 0, 260, 14_600_000)
+    
+    log.frame(5, "05060002", 25_700_000)  # the request under the burst merges with it
+    log.fault(5, "F5", 25_720_000)
+    log.frame(3, TANK, 25_300_000, gap=20_000)
+    log.write(tmp_path)
+    results = run(tmp_path)
+    assert [text for text in results.values() if text.startswith("FAIL")] == []
+    assert len(results) == len(plc_report.CHECKS)
+
+
+def test_multi_register_apply_is_split_per_register(tmp_path: Path) -> None:
+    """The HMI line of one FC 0x10 write carries every register value; each is applied at its
+    own address, so the alarm bits and the heartbeat are both seen."""
+    log = Log()
+    seconds(log, 2)
+    log.write(tmp_path)
+    logs = plc_report.load(tmp_path)
+    values = {addr: value for addr, value, _ in logs.applied(5)}
+    assert values[0x0000] == 0
+    assert values[0x0002] == 1
+    assert values[0x0006] == 3000
+
+
+def test_crc_bad_request_fails(tmp_path: Path) -> None:
+    log = Log()
+    log.frame(3, TANK, log.first, badcrc=True)
+    log.write(tmp_path)
+    assert check(tmp_path, "crc-valid").startswith("FAIL")
+
+
+def test_missing_polls_fail_coverage(tmp_path: Path) -> None:
+    log = Log()
+    seconds(log, 2)
+    log.lines[5] = [text for text in log.lines[5] if not text.startswith("N5 FRAME t=") or "hex=0204" not in text]
+    log.write(tmp_path)
+    assert check(tmp_path, "poll-coverage").startswith("FAIL")
+
+
+def test_off_map_address_fails(tmp_path: Path) -> None:
+    """Coil 0x0005 of unit 1, which the PLC only ever writes at 0x0000."""
+    log = Log()
+    seconds(log, 3)
+    log.frame(1, "0105" + "0005" + "0001", log.first + 1_830_000, gap=300)
+    log.write(tmp_path)
+    assert check(tmp_path, "register-map").startswith("FAIL")
+
+
+def test_static_heartbeat_fails(tmp_path: Path) -> None:
+    """The heartbeat counts up once per second; here it does not move on."""
+    log = Log()
+    log.first = 0
+    for stamp in range(4):
+        polls(log, stamp * 1_000_000)
+        log.hmi_all([0, 1, 11 if stamp < 2 else 10, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    assert "4 beats" in check(tmp_path, "hmi-heartbeat")
+
+
+def test_hmi_coil_write_fails_register_map(tmp_path: Path) -> None:
+    """The HMI holds no coils: an FC 0x05 write to it answers illegal address."""
+    log = Log()
+    seconds(log, 2)
+    log.frame(5, "0505" + "0000" + "00ff", log.first + 1_830_000, gap=300)
+    log.write(tmp_path)
+    assert check(tmp_path, "register-map").startswith("FAIL")
+
+
+def test_extra_split_fails_frame_gap(tmp_path: Path) -> None:
+    log = Log()
+    log.frame(3, "030400" + "0000" + "01", log.first, status="SPLIT")
+    log.write(tmp_path)
+    assert check(tmp_path, "frame-gap").startswith("FAIL")
+
+
+def test_slow_polls_fail_period(tmp_path: Path) -> None:
+    log = Log()
+    for stamp in range(5):
+        log.frame(4, ANALYZER, log.first + stamp * 300_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "poll-period").startswith("FAIL")
+
+
+def test_answered_f2_request_fails_timeout(tmp_path: Path) -> None:
+    """An answer inside the 9..12 s window: the requests are not retries of each other."""
+    log = Log()
+    log.first = 9_500_000
+    seconds(log, 3)
+    log.frame(4, "0484" + "00" * 4, 9_560_000 + 5_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "response-timeout").startswith("FAIL")
+
+
+def test_short_retry_spacing_fails_timeout(tmp_path: Path) -> None:
+    log = Log()
+    log.first = 9_500_000
+    for stamp in range(4):
+        log.frame(4, ANALYZER, 9_500_000 + stamp * 20_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "response-timeout").startswith("FAIL")
+
+
+def test_absurd_value_fails_corrupt(tmp_path: Path) -> None:
+    log = Log()
+    seconds(log, 2)
+    log.fault(1, "F1", log.first + 1_600_000)
+    log.apply(1, 0, 65000, log.first + 1_620_000)
+    log.hmi_all([0, 1, 1, 1500, 70, 80, 65000], log.first + 1_620_000)
+    log.frame(1, PUMP, log.first + 1_650_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "corrupt-frame-rejected").startswith("FAIL")
+
+
+def test_slow_repoll_fails_corrupt(tmp_path: Path) -> None:
+    log = Log()
+    seconds(log, 3)
+    log.lines[5] = [text for text in log.lines[5] if "hex=01" not in text]
+    log.fault(1, "F1", log.first + 1_600_000)
+    log.frame(1, PUMP, log.first + 2_600_000)
+    log.write(tmp_path)
+    assert "poll after 1000 ms" in check(tmp_path, "corrupt-frame-rejected")
+
+
+def test_late_alarm_fails_offline(tmp_path: Path) -> None:
+    """The analyzer goes silent at 9.0 s and the pump with it, so the writes of the late seconds
+    carry no beat; the alarm word only gets bit 0 at the write 1.5 s after the silence, past
+    the 1 s deadline."""
+    log = Log()
+    log.first = 0
+    for stamp in range(11):  # 0 .. 10.5 s, the first apply of the HMI word at 0.5 s
+        second(log, stamp * 1_000_000, units=(3, 4) if stamp >= 9 else (1, 2, 3, 4),
+               alarm=1 if stamp >= 10 else 0)
+    log.write(tmp_path)
+    result = check(tmp_path, "offline-detected")
+    assert result.startswith("FAIL")
+    assert "bit 0 after 1505 ms" in result
+
+
+def test_stuck_alarm_fails_offline_clear(tmp_path: Path) -> None:
+    """The alarm is set in time but never clears after the F2 window ends at 12.0 s."""
+    log = Log()
+    log.first = 9_000_000
+    log.hmi_bits = 1
+    seconds(log, 6)
+    log.write(tmp_path)
+    result = check(tmp_path, "offline-detected")
+    assert "cleared after none ms" in result
+
+
+def test_busy_retry_too_soon_fails(tmp_path: Path) -> None:
+    """The setpoint write is answered busy; the retry comes 31 ms after the answer, where 50 ms
+    are due once the answer's 8 bytes and T3.5 pass."""
+    log = Log()
+    log.first = 0
+    for stamp in range(280):  # one poll every 50 ms, clear of the HMI slots
+        log.frame(3, TANK, 10_000 + stamp * 50_000)
+    for stamp in range(3):  # the HMI slot of second 0 at 0.7 s, then every 1.5 s
+        log.hmi_all([0, 1, stamp + 10, 1500, 70, 80, 3000], 700_000 + stamp * 1_500_000)
+    log.frame(2, "0206" + "0000" + "0260", 1_505_000)  # the setpoint write to the dosing pump
+    log.frame(2, "0286" + "0601" + "0000" + "0000", 1_529_000)  # its echo, then the busy answer
+    log.frame(2, "0206" + "0000" + "0260", 1_560_000)  # the retry 31 ms after the answer
+    log.frame(2, "0286" + "0601" + "0000" + "0000", 1_585_000)  # its echo
+    log.apply(2, 0, 260, 1_585_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "busy-retry")
+    assert result.startswith("FAIL")
+    assert "1 retried, 26 ms shortest" in result
+
+
+def test_slow_resync_fails(tmp_path: Path) -> None:
+    """The run reaches the 25 s burst; the next request comes 700 ms after it."""
+    log = Log()
+    log.first = 24_500_000
+    log.frame(5, "0506" + "0002" + "0001", 24_600_000)
+    log.fault(5, "F5", 25_100_000)
+    log.frame(3, TANK, 25_700_000, gap=20_000)
+    log.frame(3, TANK, 27_000_000)  # the ladder is back, but the first request was late
+    log.write(tmp_path)
+    assert check(tmp_path, "noise-resync").startswith("FAIL")
+
+
+def test_busy_bus_fails_utilization(tmp_path: Path) -> None:
+    """Back-to-back 8-byte requests every 5 ms: the byte time (573 us each) is over half the
+    time the bus is observed."""
+    log = Log()
+    for stamp in range(800):
+        log.frame(1, PUMP, 500_000 + stamp * 5_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "bus-utilization").startswith("FAIL")
