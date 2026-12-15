@@ -38,7 +38,8 @@ SECTIONS
         *(COMMON)
         . = ALIGN(4);
         _ebss = .;
-    } > RAM
+    } > RAM AT > RAM   /* review fix: without AT, ld gives .bss a flash LMA after .data, and
+                          LoadELF (physical addresses) zero-fills that flash on every reload */
 
     _end = .;
 }

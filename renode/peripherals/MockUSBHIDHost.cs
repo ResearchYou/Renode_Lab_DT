@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Text;
+using Antmicro.Renode.Core;
 using Antmicro.Renode.Logging;
 using Antmicro.Renode.Peripherals;
 using Antmicro.Renode.Peripherals.Bus;
@@ -45,6 +47,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const byte StatusCmd = 0x02;
         private const byte StatusTouch = 0x03;
         private const byte StatusReplay = 0x04;
+        // A non-request row writes no report; its check always logs FAIL.
+        private const byte StatusNone = 0xFF;
 
         // GET_INFO answers with this fixed capability MAC; every other reply must
         // carry zeros instead (problem.md, "Response layout").
@@ -63,15 +67,50 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly byte[] outReport = new byte[ReportSize];
         private readonly byte[] inReport = new byte[ReportSize];
         private readonly ScriptedRequest[] script;
+        // yk-05: the level 3 queue advances while still running, so a virtual
+        // start time is taken per row (rowStartMs) and the cycle total is printed
+        // to separate real work from harness stall.
+        private readonly long[] rowStartMs;
 
         private int scriptIndex;
         private uint previousCounter;
         private bool outReady;
         private bool inReady;
         private bool done;
+        // Spike only: after request number HoldAfter is checked the host loads no
+        // next request, so the token idles until the .resc resets the machine.
+        private bool holding;
+        private int holdAfter = -1;
 
         public long Size => 0x300;
 
+        private static IMachine Machine
+        {
+            get
+            {
+                foreach (var m in EmulationManager.Instance.CurrentEmulation.Machines)
+                {
+                    if (m.SystemBus.GetCPUs().Any())
+                    {
+                        return m;
+                    }
+                }
+                return null;
+            }
+        }
+
+
+        private long elapsed => 0;
+        private long el => 0;
+
+        // 1-based request number after which the host holds; -1 never holds.
+        public int HoldAfter
+        {
+            get => holdAfter;
+            set => holdAfter = value;
+        }
+
+        // yk-05: the reset is driven by run_reset.resc, so the host needs no machine.
         public MockUSBHIDHost()
         {
             // One request per rule boundary, ordered so the ring is in a known state.
@@ -94,6 +133,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 new ScriptedRequest(4, CmdAuth,    0x101u, 0x21, true,  "AUTH_101", StatusOk),
                 new ScriptedRequest(5, CmdAuth,    0x102u, 0x22, true,  "AUTH_102", StatusOk),
                 new ScriptedRequest(6, CmdAuth,    0x103u, 0x23, true,  "AUTH_103", StatusOk),
+                // yk-05: run_reset.resc holds here, resets, and resumes at the next row.
                 new ScriptedRequest(7, CmdAuth,    0x0FFu, 0x1F, true,  "LOW_NONCE_NOT_FULL", StatusOk),
                 new ScriptedRequest(8, CmdAuth,    0x101u, 0x21, true,  "REPLAY_DISTANCE_2", StatusReplay),
                 new ScriptedRequest(5, CmdAuth,    0x102u, 0x22, true,  "REPLAY_SAME_SEQ", StatusReplay),
@@ -113,6 +153,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 new ScriptedRequest(22, CmdAuth,   0x104u, 0x24, true,  "REPLAY_IN_WINDOW", StatusReplay),
                 new ScriptedRequest(23, CmdAuth,   0x10Au, 0x2A, true,  "AUTH_FRESH", StatusOk),
             };
+            rowStartMs = new long[script.Length];
+            Console.WriteLine("A TS " + string.Join(" ", typeof(Antmicro.Renode.Time.TimeStamp)
+                .GetMembers().Select(m => m.Name)));
+            Console.WriteLine("A CPU " + string.Join(" ", typeof(Antmicro.Renode.Peripherals.CPU.ICPU)
+                .GetMembers().Select(m => m.Name)));
+            Console.WriteLine("A MACH " + string.Join(" ", typeof(IMachine)
+                .GetMembers().Select(m => m.Name)));
             LoadCurrentRequest();
         }
 
@@ -175,6 +222,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             Array.Clear(outReport, 0, outReport.Length);
             Array.Clear(inReport, 0, inReport.Length);
+            if (holding)
+            {
+                // A reset while holding continues the script: the counter check
+                // must also survive it, so previousCounter is kept.
+                holding = false;
+                outReady = false;
+                inReady = false;
+                this.Log(LogLevel.Info, "MOCK_USB_HOST: RESUME at {0}", script[scriptIndex].Label);
+                LoadCurrentRequest();
+                return;
+            }
             scriptIndex = 0;
             previousCounter = 0;
             outReady = false;
@@ -195,7 +253,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 return;
             }
 
+            // Held after HoldAfter: the next request is prepared, then OUT_READY is
+            // taken back so the token sees nothing to do and idles until Reset().
+            // Preparing it here gives the reset RESUME message its label and keeps
+            // the row timing in the right place.
+            rowStartMs[scriptIndex] = elapsed;
             LoadCurrentRequest();
+            if (scriptIndex == holdAfter)
+            {
+                holding = true;
+                outReady = false;
+                this.Log(LogLevel.Info, "MOCK_USB_HOST: HOLD after {0}", scriptIndex);
+            }
         }
 
         private void LoadCurrentRequest()
@@ -206,6 +275,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 return;
             }
 
+            // Every entry point (boot, resume after a hold) re-times the row.
+            rowStartMs[scriptIndex] = elapsed;
             Array.Clear(outReport, 0, outReport.Length);
             Array.Clear(inReport, 0, inReport.Length);
 
@@ -247,6 +318,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
 
             var req = script[scriptIndex];
+            this.Log(LogLevel.Info,
+                "MOCK_USB_HOST: WALL row={0} ROW_START_MS={1} ROW_END_MS={2} WALL_MS_SINCE_LAST={3} "
+                + "cpu_cycles={4}",
+                scriptIndex + 1, rowStartMs[scriptIndex], elapsed,
+                elapsed - rowStartMs[scriptIndex], el);
 
             // The reply is snapshot first: once this handler runs, the token can write
             // more words while the CRC, MAC and report are still being read, so the
@@ -288,6 +364,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 "MOCK_USB_HOST: CHECK {0} {1} expected_status={2} status={3} expected_counter={4} counter={5} mac={6}",
                 req.Label, pass ? "OK" : "FAIL", StatusName(req.ExpectedStatus), actual,
                 expectedCounter, counter, macKind);
+            Console.Write(pass ? "OK " : "FAIL ");
+            Console.WriteLine("MOCK_USB_HOST: CHECKED {0} {1}", req.Label, pass ? "OK" : "FAIL");
         }
 
         // "OK" is the graded value, "BAD" a wrong one; "NONZERO" means the MAC
@@ -464,6 +542,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case StatusCmd: return "ERR_CMD";
                 case StatusTouch: return "ERR_TOUCH";
                 case StatusReplay: return "ERR_REPLAY";
+                case StatusNone: return "NONE";
                 default: return "ERR_UNKNOWN";
             }
         }

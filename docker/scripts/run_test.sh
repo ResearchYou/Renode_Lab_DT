@@ -73,6 +73,16 @@ check() {
 
 check "$UART_FILE" "TOKEN: boot YK-MOCK challenge-response" "Token boot"
 
+# The power cut is part of the scenario: the host must hold after request 6,
+# the machine must reset, and the host must resume at request 7.
+TOTAL=$((TOTAL + 1))
+if grep -qF "HOLD after 6" "$RENODE_LOG" 2>/dev/null && grep -qF "RESUME at" "$RENODE_LOG" 2>/dev/null; then
+    echo "[PASS] POWER_CUT"
+else
+    echo "[FAIL] POWER_CUT: the reset did not happen"
+    FAILED=$((FAILED + 1))
+fi
+
 # The host logs one CHECK line per request: label, OK/FAIL, expected and actual
 # status and counter plus the MAC verdict. One [PASS]/[FAIL] line per request
 # follows from it; the host's result already covers status, counter, CRC and MAC.

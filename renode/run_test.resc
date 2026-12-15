@@ -2,6 +2,8 @@
 #
 # A single STM32F4 Discovery board runs token firmware. A custom memory-mapped
 # MockUSBHIDHost peripheral at 0x50000000 drives fixed 64-byte HID-like reports.
+# After request 6 (AUTH_103) the host holds, the machine is reset (a power cut
+# that clears RAM), and the host resumes at request 7.
 
 include @/workspace/renode/peripherals/MockUSBHIDHost.cs
 EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
@@ -14,11 +16,17 @@ machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
 machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
 
 sysbus LoadELF @/workspace/build/token.elf
+macro reset "sysbus LoadELF @/workspace/build/token.elf"
+
+sysbus.mockUsb HoldAfter 6
 sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 
 logLevel -1 sysbus.mockUsb
 
 echo "Starting STM32F4 mock HID security-token scenario..."
-emulation RunFor "00:00:03"
+emulation RunFor "00:00:02"
+echo "RESET NOW"
+machine Reset
+emulation RunFor "00:00:15"
 echo "Scenario complete"
 quit

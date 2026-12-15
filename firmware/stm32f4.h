@@ -39,4 +39,36 @@
 #define MOCK_CONTROL_ACK_OUT       (1U << 0)
 #define MOCK_CONTROL_SEND_IN       (1U << 1)
 
+/* FLASH interface, RM0090 section 3.9. The record area is flash sector 1
+ * (0x08004000, 16 KB); the ELF only reaches the end of sector 0. */
+#define FLASH_R_BASE        0x40023C00UL
+#define FLASH_KEYR          (*(volatile uint32_t *)(FLASH_R_BASE + 0x04))
+#define FLASH_SR            (*(volatile uint32_t *)(FLASH_R_BASE + 0x0C))
+#define FLASH_CR            (*(volatile uint32_t *)(FLASH_R_BASE + 0x10))
+
+#define FLASH_KEY1          0x45670123UL
+#define FLASH_KEY2          0xCDEF89ABUL
+
+#define FLASH_SR_BSY        (1U << 16)
+#define FLASH_SR_PGSERR     (1U << 7)
+#define FLASH_SR_PGPERR     (1U << 6)
+#define FLASH_SR_PGAERR     (1U << 5)
+#define FLASH_SR_WRPERR     (1U << 4)
+#define FLASH_SR_OPERR      (1U << 1)
+#define FLASH_SR_EOP        (1U << 0)
+#define FLASH_SR_ERRORS     (FLASH_SR_PGSERR | FLASH_SR_PGPERR | FLASH_SR_PGAERR | \
+                             FLASH_SR_WRPERR | FLASH_SR_OPERR)
+
+#define FLASH_CR_PG         (1U << 0)
+#define FLASH_CR_SER        (1U << 1)
+#define FLASH_CR_SNB_SHIFT  3U
+#define FLASH_CR_PSIZE_X32  (2U << 8)
+#define FLASH_CR_STRT       (1U << 16)
+#define FLASH_CR_LOCK       (1U << 31)
+
+#define FLASH_SECTOR_1_ADDR 0x08004000UL
+#define FLASH_SECTOR_1_SIZE 0x4000UL
+
+#define TOKEN_MAX_RECORDS   (FLASH_SECTOR_1_SIZE / REC_SIZE)
+
 #endif /* STM32F4_H */
