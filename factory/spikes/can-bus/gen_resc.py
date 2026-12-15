@@ -28,11 +28,12 @@ EXPERIMENTS = {"e1": 1, "e2": 2, "e3": 3, "e4": 4, "e5": 5}
 MACHINES = {"e1": 2, "e2": 3, "e3": 3, "e4": 1, "e5": 5}
 GATEWAY = "e3"
 E5_MEASURED = "e5"
+RUN_MARGIN_S = 0.05
 
 
-def role_value(experiment: int, node: int) -> int:
-    """Flash role word: node id in bits 0-7, experiment in bits 8-15."""
-    return node | (experiment << 8)
+def role_value(experiment: int, node: int, seconds: int = 0) -> int:
+    """Flash role word: node id in bits 0-7, experiment in bits 8-15, e5 seconds in bits 24-31."""
+    return node | (experiment << 8) | ((seconds & 0xFF) << 24)
 
 
 def hub_plan(experiment: str, machines: int) -> list[tuple[str, list[tuple[str, str, bool]]]]:
@@ -46,11 +47,13 @@ def hub_plan(experiment: str, machines: int) -> list[tuple[str, list[tuple[str, 
         ]
     if experiment == E5_MEASURED:
         # five listeners overrun can1's four filter slots, so n4 sits behind its own hub and
-        # is fed by n0..n3 relaying on can2; each relay sends every frame twice
+        # is fed by n0..n3 relaying on can2; each of the three senders other than a frame's
+        # own relays it, so the counter sees every frame three times. Bus A has no loopback:
+        # the sender's own echo would be a fourth frame in the 3-deep RX FIFO of each sender.
         return [
-            ("bus-a", [(f"n{i}", "can1", True) for i in range(machines - 1)]),
-            ("bus-b", [(f"n{i}", "can2", True) for i in range(machines - 1)]
-                      + [(f"n{machines - 1}", "can1", True)]),
+            ("bus-a", [(f"n{i}", "can1", False) for i in range(machines - 1)]),
+            ("bus-b", [(f"n{i}", "can2", False) for i in range(machines - 1)]
+                      + [(f"n{machines - 1}", "can1", False)]),
         ]
     return [("bus-a", [(f"n{i}", "can1", True) for i in range(machines)])]
 
@@ -89,7 +92,8 @@ def main() -> int:
         script.load_elf(str(args.elf.resolve()))
         for base in CAN_BASES:
             script.raw(f"sysbus WriteDoubleWord {base:#010x} {MCR_AWAKE:#x}")
-        script.raw(f"sysbus WriteDoubleWord {ROLE_WORD:#010x} {role_value(experiment, node) | (machines << 16):#x}")
+        role = role_value(experiment, node, int(round(args.seconds))) | (machines << 16)
+        script.raw(f"sysbus WriteDoubleWord {ROLE_WORD:#010x} {role:#x}")
         script.uart_file("usart2", str(out_dir / f"uart-n{node}.log"))
     script.serial_execution()
     for hub, connections in hub_plan(args.experiment, machines):
@@ -99,7 +103,9 @@ def main() -> int:
             script.raw(f"connector Connect sysbus.{can} {hub}")
     script.quantum(args.quantum_us / 1_000_000)
     script.log_file(str(out_dir / "renode.log"))
-    script.run_for(args.seconds)
+    # e5's last COUNT line falls at the counter node's own t=seconds, a few hundred us after
+    # the run starts; without a margin the run stops before it
+    script.run_for(args.seconds + RUN_MARGIN_S)
     script.quit()
     (out_dir / "run.resc").write_text(script.text(), encoding="utf-8")
     return 0

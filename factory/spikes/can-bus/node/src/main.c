@@ -62,16 +62,22 @@
 #define E4_GAP_US         10000ULL
 
 /* e5: n0..n3 send 250 frames/s on hub A, n4 alone on hub B counts per id and second. Each
- * sender relays one frame A->B per period, next sender in turn: can1 has only four filter
- * slots (bank 14 is the gateway's), so no listener filters more than its own three ids. */
+ * sender relays the other three senders' frames A->B, so the counter sees every frame three
+ * times; hub A has no loopback (the sender's own echo would overrun the 3-deep RX FIFO). */
 #define E5_BASE_ID        0x400U
 #define E5_PERIOD_US      4000ULL /* 250 frames/s */
-#define E5_SECONDS        20U
+#define E5_SECONDS        20U /* default when role bits 24-31 are zero */
 #define E5_SENDERS        4U
 #define E5_COUNTER        4U
+#define E5_RELAY_SENDERS  E5_SENDERS
 #define E5_RELAY_SLOT_US  (E5_PERIOD_US / 2U) /* first half period: own frame, second: relay */
+#define E5_RELAY_SPACING_US (E5_RELAY_SLOT_US / (E5_RELAY_SENDERS * E5_RELAY_SENDERS))
+/* Snapshot phase inside each second: after the period's relays (t+2..3.75 ms) and before the
+ * next period's start, so each window holds exactly e5_seconds' worth of whole periods. */
+#define E5_COUNT_PHASE_US  1000U
 #define MAX_DATA_LEN      8U
 #define NODES_SHIFT       16U /* role bits 16-23: node count (unused by the node) */
+#define SECONDS_SHIFT     24U /* role bits 24-31: e5 length in seconds (0: E5_SECONDS) */
 #define DEFAULT_NODES     5U
 /* Standard ids need the 11-bit standard mask: Zephyr's can_add_rx_filter rejects a standard
  * id combined with the extended mask. The model must still see all 29 id bits (see README). */
@@ -83,6 +89,7 @@ static const struct device *const can2 = DEVICE_DT_GET(DT_NODELABEL(can2));
 static uint8_t experiment;
 static uint8_t node;
 static uint8_t nodes;
+static uint8_t e5_seconds = E5_SECONDS;
 /* scratch per context: an RX callback in ISR context must not overwrite a line a thread is
  * still printing. Each node has at most one RX filter per bus, so one ISR buffer is enough. */
 static char hex[2U * MAX_DATA_LEN + 1U];
@@ -397,45 +404,91 @@ static void e4_alone(void)
 	LINE("N%u t=%llu DONE\n", node, now_us());
 }
 
-/* e5 frame start time in mailbox 0 of can1, then the request bit: the hub takes it at once. */
-static void e5_send_one(uint32_t id, uint64_t t)
+/* e5 frame start time in mailbox 0 of `dev`, then the request bit: the hub takes it at once. */
+static void e5_send_one(const struct device *dev, uint32_t id, uint64_t t)
 {
-	mm_reg_t mailbox = CAN_BASE(can1) + CAN_TI0R;
+	mm_reg_t mailbox = CAN_BASE(dev) + CAN_TI0R;
 
 	sys_write32(1U | (uint32_t)t << 16U, mailbox + MAILBOX_OFF_DT);
 	sys_write32((uint32_t)node << 4, mailbox + MAILBOX_OFF_DL); /* unused, carries the sender */
 	sys_write32(id << TI0R_STID_POS | TI0R_TXRQ, mailbox + MAILBOX_OFF_TI);
 }
 
-/* Sender: own frame in the first half of the period, one frame from can2 relayed in its
- * second half. The distance to the next period leaves room for both sends. */
+static const uint32_t e5_own_id(void)
+{
+	return E5_BASE_ID + node;
+}
+
+/* Frames received from hub A wait here for the sender thread's second half of the period. */
+static struct k_spinlock e5_relay_lock;
+static uint32_t e5_relay_ids[E5_SENDERS];
+static uint8_t e5_relay_count;
+
+/* Sender: own frame in the first half of the period, the other senders' frames relayed on can2
+ * in the second half, one per slot (node * E5_SENDERS + j) so the counter's 3-deep FIFO sees
+ * them spread out instead of overrunning. */
+static void e5_relay_flush(uint64_t t)
+{
+	uint32_t ids[E5_SENDERS];
+	uint8_t n;
+	k_spinlock_key_t key = k_spin_lock(&e5_relay_lock);
+
+	n = e5_relay_count;
+	if (n > E5_SENDERS) {
+		n = E5_SENDERS;
+	}
+	for (uint32_t j = 0; j < n; j++) {
+		ids[j] = e5_relay_ids[j];
+	}
+	e5_relay_count = 0;
+	k_spin_unlock(&e5_relay_lock, key);
+	for (uint32_t j = 0; j < n; j++) {
+		uint64_t target = t + E5_RELAY_SLOT_US +
+				  (uint64_t)(node * E5_SENDERS + j) * E5_RELAY_SPACING_US;
+
+		k_sleep(K_TIMEOUT_ABS_US(target));
+		e5_send_one(can2, ids[j], now_us());
+	}
+}
+
 static void e5_send(void)
 {
 	uint32_t id = E5_BASE_ID + node;
 	uint64_t start = now_us();
 
-	for (uint32_t seq = 0; seq < E5_SECONDS * 1000000U / E5_PERIOD_US; seq++) {
+	for (uint32_t seq = 0; seq < (uint32_t)e5_seconds * 1000000U / E5_PERIOD_US; seq++) {
 		uint64_t t = now_us();
 
 		LINE("N%u t=%llu TX id=%03x seq=%u\n", node, t, id, seq);
-		e5_send_one(id, t);
+		e5_send_one(can1, id, t);
 		k_sleep(K_TIMEOUT_ABS_US(t + E5_RELAY_SLOT_US));
-		k_sleep(K_TIMEOUT_ABS_US(t + E5_PERIOD_US - 1U));
+		e5_relay_flush(t);
 		wait_slot(start, seq + 1U, E5_PERIOD_US);
 	}
 	LINE("N%u t=%llu DONE\n", node, now_us());
 }
 
-/* One frame from hub A, relayed on hub B in the gap between the node's own frames. */
+/* One frame from hub A recorded for relay on hub B (can2): the three senders other than the
+ * frame's own each relay it, so the counter on hub B sees every frame three times. The node's
+ * own id is skipped in case a hub echo ever returns it. */
 static void e5_relay_rx(const struct device *dev, struct can_frame *frame, void *user_data)
 {
+	k_spinlock_key_t key;
+
 	ARG_UNUSED(dev);
 	ARG_UNUSED(user_data);
-	e5_send_one(frame->id, now_us());
+	if (frame->id == e5_own_id()) {
+		return;
+	}
+	key = k_spin_lock(&e5_relay_lock);
+	if (e5_relay_count < E5_SENDERS) {
+		e5_relay_ids[e5_relay_count++] = frame->id;
+	}
+	k_spin_unlock(&e5_relay_lock, key);
 }
 
-/* Counter, alone on hub B: one line per second, copy-then-clear callback. Its own filter only
- * matches 0x404, so nothing it sends comes back forever; an empty line is a quiet second. */
+/* Counter, alone on hub B (can1): one line per second, copy-then-clear callback. It sends
+ * nothing, so no loopback; an empty line is a quiet second. */
 static uint32_t e5_counts[0x10]; /* one slot per low id nibble */
 
 static void e5_count_rx(const struct device *dev, struct can_frame *frame, void *user_data)
@@ -450,23 +503,23 @@ static void e5_count(void)
 	static uint32_t snap[0x10]; /* kept across the sleeps, hence static */
 	char line[128];
 
-	for (uint32_t sec = 1; sec <= E5_SECONDS; sec++) {
+	for (uint32_t sec = 1; sec <= e5_seconds; sec++) {
 		uint32_t sum = 0;
 		uint64_t t;
 		int len;
 
-		k_sleep(K_TIMEOUT_ABS_US((uint64_t)sec * 1000000ULL));
+		k_sleep(K_TIMEOUT_ABS_US((uint64_t)sec * 1000000ULL + E5_COUNT_PHASE_US));
 		t = now_us();
 		for (uint32_t i = 0; i < E5_SENDERS; i++) {
-			snap[E5_BASE_ID + i] = e5_counts[E5_BASE_ID + i];
-			e5_counts[E5_BASE_ID + i] = 0;
-			sum += snap[E5_BASE_ID + i];
+			snap[i] = e5_counts[i];
+			e5_counts[i] = 0;
+			sum += snap[i];
 		}
 		len = snprintk(line, sizeof(line), "N%u t=%llu COUNT sec=%u", node, t, sec);
 		for (uint32_t i = 0; i < E5_SENDERS; i++) {
 			if (len > 0 && (size_t)len < sizeof(line)) {
 				len += snprintk(&line[len], sizeof(line) - (size_t)len, " 0x%03x=%u",
-						E5_BASE_ID + i, snap[E5_BASE_ID + i]);
+						E5_BASE_ID + i, snap[i]);
 			}
 		}
 		if (len > 0 && (size_t)len < sizeof(line)) {
@@ -477,15 +530,18 @@ static void e5_count(void)
 	LINE("N%u t=%llu DONE\n", node, now_us());
 }
 
-/* The three ids that are not the node's own, on the bus the node listens to. */
+/* One group filter for ids 0x400..0x403 (mask 0x7FC). The model's 16-bit id/mask bank leaves an
+ * unused second half all zeros, and a zero mask matches every frame, so one filter avoids the
+ * empty half (and stays in bank 7); the callback sorts out the node's own id. */
+#define E5_GROUP_MASK 0x7FCU
+
 static void e5_register_filters(const struct device *dev)
 {
-	for (uint32_t i = 0; i < E5_SENDERS; i++) {
-		if (E5_BASE_ID + i != E5_BASE_ID + node) {
-			(void)add_id_filter(dev, E5_BASE_ID + i,
-					    node == E5_COUNTER ? e5_count_rx : e5_relay_rx, NULL);
-		}
-	}
+	const struct can_filter filter = {.id = E5_BASE_ID, .mask = E5_GROUP_MASK, .flags = 0U};
+	int slot = can_add_rx_filter(dev, node == E5_COUNTER ? e5_count_rx : e5_relay_rx, NULL,
+				     &filter);
+
+	LINE("N%u t=%llu FILTER id=%03x slot=%d\n", node, now_us(), filter.id, slot);
 }
 
 int main(void)
@@ -497,6 +553,10 @@ int main(void)
 	nodes = (uint8_t)((role >> NODES_SHIFT) & 0xFFU);
 	if (nodes == 0U) {
 		nodes = DEFAULT_NODES;
+	}
+	e5_seconds = (uint8_t)((role >> SECONDS_SHIFT) & 0xFFU);
+	if (e5_seconds == 0U) {
+		e5_seconds = E5_SECONDS;
 	}
 	LINE("N%u t=%llu BOOT exp=%u\n", node, now_us(), experiment);
 
@@ -557,7 +617,7 @@ int main(void)
 			e5_register_filters(can1);
 			e5_send();
 		} else {
-			e5_register_filters(can2);
+			e5_register_filters(can1); /* n4's can1 is the one on hub B */
 			e5_count();
 		}
 		break;
