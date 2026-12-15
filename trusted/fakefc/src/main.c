@@ -18,7 +18,7 @@
  * Science: USART1 receives one SCI per plan block. The handler only hands a complete, checked
  * SCI payload to a free pool slot and queues it; the link thread Rice-codes it and sends SCI_OUT
  * on USART1. Block 10 is answered with an nbits one higher than the encoder returned, so the
- * bus controller's decode fails.
+ * bus controller's decode fails. The block size n is the build option HALO_SCI_N (default 2048).
  */
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -346,7 +346,7 @@ static void link_isr(const struct device *dev, void *user_data)
 
 static void link_thread(void *p1, void *p2, void *p3)
 {
-    static int16_t x[HALO_BLOCK_SAMPLES];
+    static int16_t x[HALO_SCI_N];
     uint8_t *frame_buf = tx_answer;
 
     ARG_UNUSED(p1);
