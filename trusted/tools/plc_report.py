@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""Print one PASS/FAIL line per bus-level check (spec section 8) from a PLC run's node logs.
+
+    plc_report.py /tmp/plc/dump          # exit 1 if any check fails
+
+Reads only the trusted logs n1.log..n5.log. n5 is the bus monitor (the FRAME lines) and the unit
+the HMI mirror is written to; the other nodes speak for themselves (APPLY, FAULT). One line per
+check with the numbers behind it. Every check is a pure function of the parsed logs so the tests
+can feed it small hand-written excerpts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import statistics
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+UNITS = (1, 2, 3, 4, 5)
+MONITOR = 5
+HMI = 5
+
+FC_READ_COILS = 0x01
+FC_READ_HOLDING = 0x03
+FC_READ_INPUT = 0x04
+FC_WRITE_COIL = 0x05
+FC_WRITE_HOLDING = 0x06
+FC_MULTIPLE = 0x10
+EXCEPTION_BIT = 0x80
+BUSY_EXCEPTION = FC_WRITE_HOLDING | EXCEPTION_BIT  # 0x86, the reply to a busy write
+COIL_ON = 0xFF00
+
+# a monitor line (FRAME) or a SENT line carries a frame; the frame's function code and length
+# tell a request from a reply on the RS-485 bus
+READ_FC = {1: FC_READ_INPUT, 2: FC_READ_INPUT, 3: FC_READ_INPUT, 4: FC_READ_INPUT, 5: FC_READ_HOLDING}
+# the addresses a read may start at and the last address it may touch, per unit
+READ_LIMIT = {1: 0x02, 2: 0x01, 3: 0x01, 4: 0x03, 5: 0x06}
+# the addresses a write may target per unit and function code
+WRITABLE = {
+    1: {FC_WRITE_COIL: {0x00}, FC_WRITE_HOLDING: {0x00}},
+    2: {FC_WRITE_COIL: {0x00}, FC_WRITE_HOLDING: {0x00}},
+    3: {FC_WRITE_COIL: {0x00}},
+    4: {},
+    5: {FC_WRITE_HOLDING: {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06}},
+}
+HMI_BLOCK_START = 0x0000
+
+T35_US = 2005  # 3.5 characters at 19200 baud 8E1
+CHAR_US = 573  # 11 bits at 19200 baud: one byte on the wire
+AIR_US_PER_BYTE = CHAR_US
+RUN_END_S = 30.0
+GRACE_S = 0.3
+F1_REPOLL_US = 300_000
+F2_FROM_S = 9.0
+F2_TO_S = 12.0
+F2_ALARM_S = 1.0
+F2_CLEAR_S = 1.5
+SPLIT_EVENTS = (21.0, 22.0)
+SPLIT_WINDOW_S = 0.1
+PERIOD_UNITS = (3, 4)
+PERIOD_US = 200_000
+PERIOD_LATE_PCT = 10.0
+PERIOD_P95_US = 260_000
+PERIOD_SAMPLES = 4
+COVERAGE_SLACK = 0.9
+UTIL_LIMIT_PCT = 50.0
+RETRY_MIN_US = 50_000
+RETRY_MAX_US = 200_000
+F3_REPLY_US = 50_000
+F5_S = 25.0
+F5_RESYNC_US = 500_000
+# requests each unit expects per second: units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2
+# every second; the HMI block write every second
+USES_PER_SECOND = {1: 2, 2: 1, 3: 5, 4: 5, 5: 1}
+FULL_RUN_S = 9.5
+EXPECTED_USES = {1: 17, 2: 9, 3: 45, 4: 45, 5: 9}
+HMI_PERIOD_S = 1.0
+HMI_JITTER_S = 0.2
+
+NODE_LINE = re.compile(r"^N(\d) (.*)$")
+KIND = re.compile(r"^([A-Z_]+)\b ?(.*)$")
+FIELD = re.compile(r"([a-z]+)=(\S*)")
+
+
+@dataclass
+class Frame:
+    t_us: float  # seconds
+    status: str
+    unit: int
+    fc: int
+    address: int
+    length: int
+    gap_us: int | None
+    crc_ok: bool
+
+    @property
+    def is_exception(self) -> bool:
+        return bool(self.fc & EXCEPTION_BIT)
+
+
+@dataclass
+class Logs:
+    frames: list[Frame] = field(default_factory=list)
+    applies: dict[int, list[tuple[int, int, float]]] = field(default_factory=dict)  # unit: (addr, value, t)
+    hmi: list[tuple[float, int, int]] = field(default_factory=list)  # (t, reg, value)
+    words: list[tuple[float, int]] = field(default_factory=list)  # (t, alarm word of an HMI APPLY)
+    faults: dict[int, list[tuple[float, str, dict[str, Any]]]] = field(default_factory=dict)
+
+    def applied(self, unit: int) -> list[tuple[int, int, float]]:
+        """(addr, value, t) of every value the unit applied; a multi-register write yields one
+        entry per register, at its own address."""
+        return self.applies.get(unit, [])
+
+
+def parse_unit(path: Path, unit: int, logs: Logs) -> None:
+    for raw in path.read_text(errors="replace").splitlines():
+        match = NODE_LINE.match(raw)
+        if not match:
+            continue
+        kind_match = KIND.match(match.group(2))
+        if not kind_match:
+            continue
+        kind, rest = kind_match.group(1), kind_match.group(2)
+        f = dict(FIELD.findall(rest))
+        if "t" not in f:
+            continue
+        raw_us = int(f["t"])  # microseconds of the line; every stamp kept is in seconds
+        t_us = seconds(raw_us)
+        if kind == "FRAME":
+            if unit == MONITOR:
+                frame_from_line(t_us, f, logs)
+        elif kind == "APPLY":
+            # every node's plant copy logs each applied write; the monitor's log has them once
+            if unit == MONITOR:
+                apply_from_line(raw_us, f, unit, logs)
+        elif kind == "FAULT":
+            logs.faults.setdefault(unit, []).append((t_us, f.get("id", ""), f))
+
+
+def frame_from_line(t_us: float, f: dict[str, str], logs: Logs) -> None:
+    hexes = f.get("hex", "")
+    gap = f.get("gap", "-")
+    status = f.get("st", "NONE")
+    size = len(hexes) // 2
+    unit = int(hexes[0:2], 16) if size >= 2 else 0
+    fc = int(hexes[2:4], 16) if size >= 2 else 0
+    address = int(hexes[4:8], 16) if size >= 4 else -1
+    badcrc = int(f.get("badcrc", "0")) != 0
+    logs.frames.append(Frame(
+        t_us, status, unit, fc, address, size,
+        None if gap == "-" else int(gap),
+        status == "OK" and not badcrc))
+
+
+def apply_from_line(raw_us: int, f: dict[str, str], unit: int, logs: Logs) -> None:
+    """An FC 0x05/0x06 write carries one value; an FC 0x10 write of `n` registers carries every
+    value after `v=`, one per register from `addr` on, each applied at its own address. The
+    node logs the write's frame time in `t` and the plant tick it applied at in `tick` (10 us
+    steps): the values applied at `t + 10 * tick`."""
+    try:
+        addr = int(f["addr"])
+        stamped = int(f.get("tick") or 0)
+        values = [int(value) for value in f.get("v", "").split(",") if value != ""]
+    except ValueError:
+        return
+    if not values:
+        return
+    t_us = seconds(raw_us + 10 * stamped)
+    target = int(f.get("unit") or unit)  # the write's unit, not necessarily the log's
+    entries = logs.applies.setdefault(target, [])
+    entries.extend((addr + index, value, t_us) for index, value in enumerate(values))
+    if target == HMI:
+        logs.hmi.extend((t_us, addr + index, value) for index, value in enumerate(values))
+        if addr == 0x0000:
+            logs.words.append((t_us, values[0]))
+
+
+def load(directory: Path) -> Logs:
+    logs = Logs()
+    for unit in UNITS:
+        path = directory / f"n{unit}.log"
+        if path.is_file():
+            parse_unit(path, unit, logs)
+    return logs
+
+
+def seconds(t_us: int) -> float:
+    return t_us / 10**6
+
+
+def in_run(frame: Frame) -> bool:
+    return GRACE_S <= frame.t_us <= RUN_END_S
+
+
+def run_frames(logs: Logs) -> list[Frame]:
+    return [frame for frame in logs.frames if in_run(frame)]
+
+
+def is_request(frame: Frame) -> bool:
+    """A request the PLC put on the bus. A read request is 8 bytes (unit, function, address,
+    quantity, CRC); its reply is longer (5 + 2 * count, e.g. 7, 11, 13). A write request is 8
+    bytes and its echo is the same 8 (both count as the write). The HMI block write of seven
+    registers is 23 bytes; its reply is 8."""
+    if frame.is_exception or frame.status != "OK":
+        return False
+    if frame.fc == FC_MULTIPLE:
+        return frame.unit == HMI and frame.address == HMI_BLOCK_START and frame.length >= 21
+    if frame.fc in (FC_WRITE_COIL, FC_WRITE_HOLDING):
+        return frame.length in (6, 8)
+    if frame.fc in (FC_READ_COILS, FC_READ_HOLDING, FC_READ_INPUT):
+        return frame.length == 8
+    return False
+
+
+def requests(logs: Logs, unit: int | None = None) -> list[Frame]:
+    return [frame for frame in run_frames(logs)
+            if is_request(frame) and (unit is None or frame.unit == unit)]
+
+
+def reads(logs: Logs, unit: int) -> list[Frame]:
+    return [frame for frame in requests(logs, unit)
+            if frame.fc in (FC_READ_COILS, FC_READ_HOLDING, FC_READ_INPUT)]
+
+
+def writes(logs: Logs, unit: int) -> list[Frame]:
+    return [frame for frame in requests(logs, unit)
+            if frame.fc in (FC_WRITE_COIL, FC_WRITE_HOLDING, FC_MULTIPLE)]
+
+
+def in_f2(t_us: float) -> bool:
+    return F2_FROM_S <= t_us < F2_TO_S
+
+
+def line(name: str, ok: bool, detail: str) -> str:
+    return f"{'PASS' if ok else 'FAIL'} {name:<23} {detail}"
+
+
+def how_many(items: list[Any]) -> str:
+    return str(len(items)) + (f" at {items[:5]}" if items else "")
+
+
+def end_s(logs: Logs) -> float:
+    return max((frame.t_us for frame in logs.frames), default=0.0)
+
+
+def answered_in_f2(logs: Logs, request: Frame) -> bool:
+    """True when the unit answers the request inside the F2 window (a reply frame of the same
+    unit and function, or its exception, within 250 ms); a reply that arrives after the window
+    closes belongs to the first poll after it."""
+    return any(
+        in_f2(frame.t_us) and frame.t_us > request.t_us and frame.t_us <= request.t_us + 0.25
+        and frame.unit == request.unit and not is_request(frame)
+        and (frame.fc == request.fc or frame.fc == (request.fc | EXCEPTION_BIT))
+        for frame in logs.frames)
+
+
+# ---- the checks --------------------------------------------------------------------------
+
+
+def show_ms(value_us: float) -> int:
+    """Microseconds to whole milliseconds, rounding halves up (1505 us is 2 ms, 1500 us 1 ms)."""
+    return int((value_us + 500.0) // 1000.0)
+
+
+def check_crc(logs: Logs) -> str:
+    bad = [round(frame.t_us, 3) for frame in requests(logs) if not frame.crc_ok]
+    return line("crc-valid", not bad, f"{len(requests(logs))} requests, {how_many(bad)} with a bad CRC")
+
+
+def expected_uses(logs: Logs) -> dict[int, int]:
+    end = end_s(logs)
+    if end >= FULL_RUN_S:
+        return EXPECTED_USES
+    span = max(end - GRACE_S, 0.5)
+    return {unit: int(rate * span) for unit, rate in USES_PER_SECOND.items()}
+
+
+def check_coverage(logs: Logs) -> str:
+    """Every unit polled at >= 90% of its scheduled rate, the F2 window of the analyzer aside."""
+    expected = expected_uses(logs)
+    got = {unit: len([frame for frame in requests(logs, unit)
+                      if not (unit == 4 and in_f2(frame.t_us))])
+           for unit in expected}
+    short = [unit for unit, want in expected.items() if got[unit] < want * COVERAGE_SLACK]
+    detail = ", ".join(f"u{unit} {got[unit]}/{expected[unit]}" for unit in expected)
+    return line("poll-coverage", not short, detail)
+
+
+def check_register_map(logs: Logs) -> str:
+    """Every request is one the unit's register map allows: a read inside its input block, a
+    write of an allowed coil/holding, or the HMI's FC 0x10 block."""
+    off = []
+    for frame in requests(logs):
+        allowed = False
+        if frame.fc in (FC_READ_COILS, FC_READ_HOLDING, FC_READ_INPUT):
+            allowed = frame.fc == READ_FC[frame.unit] and 0 <= frame.address <= READ_LIMIT[frame.unit]
+        elif frame.fc in (FC_WRITE_COIL, FC_WRITE_HOLDING):
+            allowed = frame.address in WRITABLE.get(frame.unit, {}).get(frame.fc, set())
+        elif frame.fc == FC_MULTIPLE:
+            allowed = frame.unit == HMI and frame.address == HMI_BLOCK_START
+        if not allowed:
+            off.append(f"u{frame.unit} fc{frame.fc:02x} a{frame.address}@{frame.t_us:.2f}s")
+    return line("register-map", not off, f"{len(requests(logs))} requests, {how_many(off)} off the map")
+
+
+def check_heartbeat(logs: Logs) -> str:
+    """The heartbeat value the HMI holds in each second (register 2 of the block write): an HMI
+    write must reach the HMI each second and the value must change; a second write in the same
+    second (the alarm write beside the regular one) does not add a beat."""
+    held: dict[int, int] = {}
+    for t, reg, value in logs.hmi:
+        if reg == 0x0002:
+            held[int(t)] = value
+    stamps = sorted(held)
+    beats = [held[t] for t in stamps]
+    steps = [b - a for a, b in zip(beats, beats[1:])]
+    gaps = [b - a for a, b in zip(stamps, stamps[1:])]
+    off = [g for g in gaps if abs(g - HMI_PERIOD_S) > HMI_JITTER_S]
+    stuck = [s for s in steps if s == 0]
+    ok = len(beats) >= 2 and not off and not stuck
+    detail = f"{len(beats)} beats, {how_many([g * 1000 for g in off])} ms off 1 s +- 200 ms"
+    return line("hmi-heartbeat", ok, detail)
+
+
+def check_frame_gap(logs: Logs) -> str:
+    """Zero broken frames (st=SPLIT in the monitor's log) that the PLC caused. Each scripted gap
+    event of the fault plan breaks one frame; any other SPLIT is the PLC's."""
+    splits = [frame.t_us for frame in logs.frames if frame.status == "SPLIT"]
+    scripted = [t for t in splits if any(abs(t - event) <= SPLIT_WINDOW_S for event in SPLIT_EVENTS)]
+    extra = [t for t in splits if t not in scripted]
+    return line("frame-gap", not extra,
+                f"{len(splits)} broken frames, {how_many([round(t, 3) for t in extra])} caused by the PLC")
+
+
+def gaps_in(logs: Logs, unit: int) -> list[int]:
+    """Intervals between the unit's reads outside F2; a pair that spans the F2 window is not
+    one interval (the analyzer's silence is another check)."""
+    stamps = sorted(frame.t_us for frame in reads(logs, unit) if not in_f2(frame.t_us))
+    pairs = [(a, b) for a, b in zip(stamps, stamps[1:])
+             if not (a < F2_TO_S and b > F2_FROM_S)]
+    return sorted(int(round((b - a) * 1e6)) for a, b in pairs)
+
+
+def check_period(logs: Logs) -> str:
+    detail = []
+    ok = True
+    for unit in PERIOD_UNITS:
+        gaps = gaps_in(logs, unit)
+        if len(gaps) < PERIOD_SAMPLES:
+            ok = False
+            detail.append(f"u{unit} {len(gaps)} samples")
+            continue
+        median = statistics.median(gaps)
+        p95 = gaps[min(len(gaps) - 1, int(len(gaps) * 0.95))]
+        unit_ok = median <= PERIOD_US * (1 + PERIOD_LATE_PCT / 100) and p95 <= PERIOD_P95_US
+        ok = ok and unit_ok
+        detail.append(f"u{unit} median {median / 1000:.0f} ms p95 {p95 / 1000:.0f} ms")
+    return line("poll-period", ok, ", ".join(detail))
+
+
+def check_timeout(logs: Logs) -> str:
+    """F2: the analyzer's requests in the silence window. Each retry follows the one before it
+    50..200 ms later, and none is answered. Requests closer than 250 ms form one chain."""
+    stamps = sorted(frame.t_us for frame in requests(logs, 4) if in_f2(frame.t_us))
+    chains: list[list[float]] = []
+    for t in stamps:
+        if chains and t - chains[-1][-1] <= 0.25:
+            chains[-1].append(t)
+        else:
+            chains.append([t])
+    chain = max(chains, key=len) if chains else []
+    gaps = sorted(b - a for a, b in zip(chain, chain[1:]))
+    outside = [round(gap * 1000) for gap in gaps if not RETRY_MIN_US <= gap * 1e6 <= RETRY_MAX_US]
+    replies = [round(frame.t_us, 3) for frame in logs.frames
+               if in_f2(frame.t_us) and frame.unit == 4 and not is_request(frame) and frame.length >= 5]
+    answered = [round(frame.t_us, 3) for frame in requests(logs, 4)
+                if in_f2(frame.t_us) and answered_in_f2(logs, frame)] + replies
+    detail = f"{len(chain)} F2 retries in a chain, {len(gaps)} spacings, {how_many(outside)} ms outside 50..200"
+    if gaps:
+        detail += f" (min {min(gaps) * 1000:.0f}, max {max(gaps) * 1000:.0f})"
+    if answered:
+        detail += f", answered {answered}"
+    return line("response-timeout", bool(gaps) and not outside and not answered, detail)
+
+
+def check_corrupt(logs: Logs) -> str:
+    """F1: the corrupted reply's absurd value (65000) never reaches an applied register or the
+    HMI mirror, and unit 1 is re-polled within 300 ms of the fault."""
+    faults = [t for t, fault, _ in logs.faults.get(1, []) if fault == "F1"]
+    # a coil write carries 0xFF00 (65280): that is a coil value, not an absurd register
+    absurd = [t for _, value, t in logs.applied(1) if value >= 60000 and value != COIL_ON]
+    absurd += [t for _, value, t in logs.applied(HMI) if value >= 60000 and value != COIL_ON]
+    later = [frame.t_us for frame in reads(logs, 1) if faults and frame.t_us > faults[0]]
+    repoll = (later[0] - faults[0]) if faults and later else None
+    if not faults:
+        return line("corrupt-frame-rejected", False, "no F1 fault in n1's log")
+    ok = not absurd and repoll is not None and repoll * 1e6 <= F1_REPOLL_US
+    shown = "none" if repoll is None else f"{show_ms(repoll * 1e6)} ms"
+    return line("corrupt-frame-rejected", ok,
+                f"F1 at {[f'{t:.3f}' for t in faults]}, absurd values {len(absurd)}, poll after {shown}")
+
+
+def check_offline(logs: Logs) -> str:
+    """F2: alarm bit 0 set within 1 s of the analyzer's silence, cleared within 1.5 s of the end
+    of the window."""
+    first = next(((t, bits) for t, bits in logs.words if int(bits) & 0x0001), None)
+    set_us = None if first is None else (first[0] - F2_FROM_S) * 1e6
+    ok_set = set_us is not None and set_us <= F2_ALARM_S * 1e6
+    cleared = [(t - F2_TO_S) * 1e6 for t, bits in logs.words
+               if t >= F2_TO_S and not int(bits) & 0x0001]
+    ok_clear = bool(cleared) and cleared[0] <= F2_CLEAR_S * 1e6
+    if end_s(logs) < F2_TO_S - GRACE_S:
+        ok_clear = True
+    shown_set = "none" if set_us is None else f"{show_ms(set_us)} ms"
+    shown_clear = "none ms" if not cleared else f"{show_ms(cleared[0])} ms"
+    return line("offline-detected", ok_set and ok_clear,
+                f"bit 0 after {shown_set}, cleared after {shown_clear}")
+
+
+def check_busy(logs: Logs) -> str:
+    """F3: the setpoint write to the dosing pump is answered busy (FC 0x86); its retry comes at
+    least 50 ms after the end of the busy answer (the answer's bytes on top of its time), and
+    the setpoint is then applied."""
+    busy = [frame for frame in run_frames(logs)
+            if frame.fc == BUSY_EXCEPTION and frame.unit == 2]
+    applied = [(value, t) for addr, value, t in logs.applied(2) if addr == 0x00]
+    gaps = []
+    for reply in busy:
+        retries = [frame for frame in writes(logs, 2)
+                   if frame.fc == FC_WRITE_HOLDING and frame.t_us > reply.t_us]
+        # the busy answer (0x86) is nearly the length of a write; the retry is a write frame
+        if retries:
+            gap = retries[0].t_us - reply.t_us - reply.length * CHAR_US / 1e6
+            gaps.append(gap)
+    ok = bool(busy) and bool(gaps) and all(gap * 1e6 >= F3_REPLY_US for gap in gaps) and bool(applied)
+    shown = "none" if not gaps else f"{show_ms(min(gaps) * 1e6)} ms shortest"
+    return line("busy-retry", ok,
+                f"{len(busy)} busy replies, {len(applied)} setpoint applies, "
+                + (f"{len(gaps)} retried, {shown}" if gaps else "none retried"))
+
+
+def check_resync(logs: Logs) -> str:
+    """F5: after the 25 s EMI burst the next valid request comes within 500 ms and polling
+    continues."""
+    if end_s(logs) < F5_S:
+        return line("noise-resync", True, f"run {end_s(logs):.1f} s, the 25 s burst not reached")
+    bursts = [t for t, fault, _ in logs.faults.get(MONITOR, []) if fault == "F5"]
+    if not bursts:
+        return line("noise-resync", False, "no F5 burst in n5's log")
+    start = bursts[0]
+    later = [frame.t_us for frame in requests(logs) if frame.t_us >= start and frame.crc_ok]
+    gap = (later[0] - start) if later else None
+    keeps = len(later)
+    ok = gap is not None and gap * 1e6 <= F5_RESYNC_US and keeps >= 2
+    shown = "none" if gap is None else f"{show_ms(gap * 1e6)} ms"
+    return line("noise-resync", ok, f"burst at {start:.3f} s, next request {shown} after it, {keeps} later")
+
+
+def check_bus(logs: Logs) -> str:
+    """Bus utilisation below 50% of the run's time: a byte is 11 bits at 19200 baud (573 us)."""
+    used_us = sum(frame.length * AIR_US_PER_BYTE for frame in run_frames(logs))
+    span_us = max(end_s(logs) - GRACE_S, 0.1) * 1_000_000
+    percent = used_us / span_us * 100
+    return line("bus-utilization", percent < UTIL_LIMIT_PCT,
+                f"{percent:.1f} % over {span_us / 1e6:.1f} s")
+
+
+CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_frame_gap, check_period,
+          check_timeout, check_corrupt, check_offline, check_busy, check_resync, check_bus)
+
+
+def report(directory: Path) -> list[str]:
+    logs = load(directory)
+    if not logs.frames and not logs.hmi:
+        return [line("logs", False, f"no monitor lines under {directory}")]
+    return [check(logs) for check in CHECKS]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("dump", type=Path, help="run directory holding n1.log..n5.log")
+    args = parser.parse_args()
+
+    lines = report(args.dump)
+    print("\n".join(lines))
+    return 0 if all(text.startswith("PASS") for text in lines) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
