@@ -1,0 +1,92 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l3--darius-stan--20261215T023408Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:l3",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 148,
+      "minutes": 148.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 184157,
+        "output": 3477,
+        "reasoning": 0
+      },
+      "wall_seconds": 84.7,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 184157,
+    "output": 3477,
+    "reasoning": 0
+  },
+  "wall_seconds": 84.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": false,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "I wrote all the flash code in one go and the tool said typing took 148 minutes, so it never let me press Run and the whole session was used up before anything got tested",
+        "minutes": 20,
+        "resolved_by": "nothing, session ended"
+      }
+    ],
+    "confusing_terms": [
+      "flash sector / SER / SNB / STRT bits",
+      "PSIZE x32",
+      "TOKEN_MAX_RECORDS macro used before REC_SIZE",
+      "power cut / reset",
+      "ring not full vs full",
+      "it reads 0x00000000 not 0xFF"
+    ],
+    "best_moment": "realizing the whole thing is just save (counter, ring) to flash and read it back at boot, the rest was already written for me.",
+    "worst_moment": "the run button refused to run because I typed too many lines at once, so I never even saw a verdict.",
+    "suggestions": [
+      "don't let one block of typing kill the whole time budget, warn before I go over",
+      "the flash register stuff is too hardware for a first C person, give the half-written flash functions with just the missing bits",
+      "the README/renode notes need a plain-english page on what reset does to memory"
+    ],
+    "quote": "It's like Codeforces but the judge refuses to judge you if you type too fast."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

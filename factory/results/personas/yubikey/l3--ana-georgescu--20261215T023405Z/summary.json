@@ -1,0 +1,92 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "l3--ana-georgescu--20261215T023405Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:l3",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 264,
+      "minutes": 66.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 443444,
+        "output": 11772,
+        "reasoning": 0
+      },
+      "wall_seconds": 208.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 443444,
+    "output": 11772,
+    "reasoning": 0
+  },
+  "wall_seconds": 208.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": false,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 2
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      2,
+      3,
+      2,
+      3,
+      4,
+      3,
+      3
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "run-twin refused to start: the 264 changed lines I wrote in one block were charged 66 minutes against a 60-minute session, so I never got a compile or a power-cut run out of the flash driver",
+        "minutes": 66,
+        "resolved_by": "not resolved - out of time"
+      }
+    ],
+    "confusing_terms": [
+      "typing pace: the brief says about 80 changed lines per 20-minute block and '160 lines costs 40 minutes', but 264 changed lines in block 1 cost 66 minutes and zeroed the whole 60-minute budget before any run",
+      "'changes in this block' vs 'changed lines' - I do not know whether edits to stm32f4.h counted or only main.c"
+    ],
+    "best_moment": "Reading the header and spotting TOKEN_MAX_RECORDS = FLASH_SECTOR_1_SIZE / REC_SIZE and designing an append-only record log with CRC-32, erase only when full, instead of the erase-every-AUTH the TODO comments nudge you toward.",
+    "worst_moment": "Typing the flash driver, pressing run-twin and being told the session clock was already gone with nothing compiled, let alone tested across the reset.",
+    "suggestions": [
+      "Do not charge the typing time before the first run: a session with 0 runs and 0 feedback on the code teaches nothing.",
+      "Split the flash driver into shorter TODOs or give a 3x bigger line budget for this level; a stub plus a correct append-log driver is ~250 lines even with no comments.",
+      "Define REC_SIZE and TOKEN_MAX_RECORDS in stm32f4.h - the header already uses REC_SIZE without defining it, which is a free hint and a free compile error.",
+      "Add RCC_AHB1ENR FLITFEN and FLASH_ACR bits to stm32f4.h and say so, because on a real STM32F4 the flash registers ignore writes without the interface clock and the caches must be off while unlocked.",
+      "State in problem.md that erasing the sector on every AUTH passes the grader but is not what a real token does - that is the discussion worth having.",
+      "The mock keeps MOCK_STATUS_TOUCH_PRESENT set until the next script row, not until the request is answered as the glossary says; align the wording or the model.",
+      "Show compile errors from run-twin even when the run is refused, or offer a free build-only check."
+    ],
+    "quote": "The task itself is a solid flash-persistence exercise, but the session clock charged me 66 minutes for writing the code and then refused the only run I had, so I left without knowing whether it works."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

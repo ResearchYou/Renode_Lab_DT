@@ -1,0 +1,263 @@
+============================================
+  STM32F4 Mock HID Security Token Challenge
+  Renode-based microcontroller emulation
+============================================
+
+=== Building STM32F4 mock HID token firmware ===
+make: Entering directory '/workspace/firmware'
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o /workspace/build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o /workspace/build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=/workspace/build/token.map -nostdlib -ffreestanding /workspace/build/main.o /workspace/build/startup.o -o /workspace/build/token.elf
+arm-none-eabi-size /workspace/build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   3816	      0	    340	   4156	   103c	/workspace/build/token.elf
+make: Leaving directory '/workspace/firmware'
+=== Build complete ===
+-rwxr-xr-x. 1 root root 28972 Dec 15 02:35 /workspace/build/token.elf
+
+=== Running STM32F4 mock HID token scenario in Renode ===
+02:35:45.3904 [INFO] Loaded monitor commands from: /opt/renode/scripts/monitor.py
+[0mRenode, version 1.15.3.18516 (03756cb5-202409171017)
+
+
+[31;1m(monitor) [0mi @/workspace/renode/run_test.resc
+
+02:35:45.5856 [INFO] Including script: /workspace/renode/run_test.resc
+02:35:46.2114 [INFO] System bus created.
+02:35:47.0643 [INFO] sysbus: Detected gzipped file, ungzipping.
+02:35:47.0692 [INFO] sysbus: Successfully ungzipped.
+02:35:47.1440 [INFO] sysbus: Loaded SVD: /tmp/renode-29/0b1ef2ea-1565-499f-aada-30a43da689ef.tmp. Name: STM32F40x. Description: STM32F40x.
+A TS ToString get_TimeElapsed get_Domain Equals GetHashCode GetType .ctor TimeElapsed Domain
+A CPU get_Architecture get_MultiprocessingId get_Model get_PC set_PC get_IsHalted set_IsHalted get_Bus get_OnPossessedThread get_ExecutedInstructions SyncTime add_Halted remove_Halted get_TimeHandle Step get_ExecutionMode set_ExecutionMode get_Endianness get_State add_StateChanged remove_StateChanged Architecture MultiprocessingId Model PC IsHalted Bus OnPossessedThread ExecutedInstructions TimeHandle ExecutionMode Endianness State Halted StateChanged
+A MACH AddUserStateHook AppendDirtyAddresses AttachGPIO AttachGPIO AttachGPIO CheckRecorderPlayer EnableGdbLogging EnableProfiler GetAllNames GetAnyNameOrTypeName GetChildrenPeripherals GetClockSourceInfo GetLocalName GetNewDirtyAddressesForCore GetParentPeripherals GetPeripheralRegistrationPoints GetPeripheralsOfType GetPeripheralsOfType GetRegisteredPeripherals GetSystemBus HandleTimeDomainEvent HandleTimeDomainEvent HandleTimeDomainEvent HandleTimeDomainEvent HandleTimeProgress InitAtomicMemoryState IsRegistered ObtainManagedThread ObtainManagedThread ObtainPausedState Pause PauseAndRequestEmulationPause PlayFrom PostCreationActions RecordTo RegisterAsAChildOf RegisterBusController RequestReset RequestResetInSafeState Reset ScheduleAction SetLocalName Start StartGdbServer StartGdbServer StopGdbServer ToString TryGetAnyName TryGetBusController TryGetByName TryGetByName TryGetLocalName TryRestartTranslationBlockOnCurrentCpu UnregisterAsAChildOf UnregisterAsAChildOf UnregisterFromParent ExchangeRegistrationPointForPeripheral get_Item get_AtomicMemoryStatePointer get_ClockSource get_HasRecorder get_HasPlayer get_Profiler get_UserState set_UserState get_SystemBus get_PeripheralsGroups get_Platform set_Platform get_IsPaused get_ElapsedVirtualTime get_LocalTimeSource set_LocalTimeSource get_RealTimeClockDateTime get_RealTimeClockMode set_RealTimeClockMode get_RealTimeClockStart get_InternalPause add_MachineReset remove_MachineReset add_PeripheralsChanged remove_PeripheralsChanged add_RealTimeClockModeChanged remove_RealTimeClockModeChanged add_StateChanged remove_StateChanged Item AtomicMemoryStatePointer ClockSource HasRecorder HasPlayer Profiler UserState SystemBus PeripheralsGroups Platform IsPaused ElapsedVirtualTime LocalTimeSource RealTimeClockDateTime RealTimeClockMode RealTimeClockStart InternalPause MachineReset PeripheralsChanged RealTimeClockModeChanged StateChanged
+02:35:47.1663 [INFO] MOCK_USB_HOST: OUT seq=1 label=GET_INFO cmd=GET_INFO touch=0 nonce=0x00000000 challenge=101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F
+02:35:47.1784 [INFO] sysbus: Loading segment of 3816 bytes length at 0x8000000.
+02:35:47.1861 [INFO] sysbus: Loading segment of 340 bytes length at 0x20000000.
+Starting STM32F4 mock HID security-token scenario...
+02:35:47.4008 [INFO] cpu: Guessing VectorTableOffset value to be 0x8000000.
+02:35:47.4042 [INFO] cpu: Setting initial values: PC = 0x8000C8F, SP = 0x20020000.
+02:35:47.4050 [INFO] token: Machine started.
+02:35:47.4432 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+02:35:47.4454 [INFO] mockUsb: MOCK_USB_HOST: WALL row=1 ROW_START_MS=0 ROW_END_MS=0 WALL_MS_SINCE_LAST=0 cpu_cycles=0
+02:35:47.4457 [INFO] mockUsb: MOCK_USB_HOST: IN seq=1 label=GET_INFO status=OK counter=0 crc=OK mac=OK
+02:35:47.4457 [INFO] mockUsb: MOCK_USB_HOST: CHECK GET_INFO OK expected_status=OK status=OK expected_counter=0 counter=0 mac=OK
+OK MOCK_USB_HOST: CHECKED GET_INFO OK
+02:35:47.4461 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=2 label=AUTH_FIRST cmd=AUTH touch=1 nonce=0x00000100 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+02:35:47.4462 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+02:35:47.4514 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4515 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [9] when writing value 0x20A. Tags: PSIZE (0x2).
+02:35:47.4525 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4526 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x209. Tags: PG (0x1), PSIZE (0x2).
+02:35:47.4526 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4526 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x209. Tags: PG (0x1), PSIZE (0x2).
+02:35:47.4526 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4527 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x209. Tags: PG (0x1), PSIZE (0x2).
+02:35:47.4527 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4527 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x209. Tags: PG (0x1), PSIZE (0x2).
+02:35:47.4527 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4528 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x209. Tags: PG (0x1), PSIZE (0x2).
+02:35:47.4528 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:35:47.4528 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x209. Tags: PG (0x1), PSIZE (0x2).
+[... 2369 lines not shown here; the whole log is in logs/run-01.log ...]
+02:36:23.6324 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6324 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6324 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6325 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6325 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6325 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6325 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6326 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6326 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6326 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6327 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6327 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6327 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6328 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6328 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6328 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6328 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6329 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6329 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6329 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6329 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6330 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6330 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6330 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6330 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6331 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6331 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6331 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6331 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6332 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6332 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6332 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6333 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6333 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6333 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6333 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6334 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6334 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6334 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6335 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6335 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6347 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6347 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6347 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6348 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6348 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6348 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6348 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6349 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6349 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6349 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6349 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6350 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6350 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6350 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6351 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6351 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6351 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6351 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6352 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6352 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6352 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6352 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6353 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6353 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6353 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6353 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6354 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6354 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6354 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6354 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6355 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6355 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6355 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6355 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6356 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6356 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6356 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6357 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6357 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6357 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6357 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6358 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6358 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6358 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6358 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6359 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6359 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6359 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6360 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6360 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6360 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6360 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6361 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6361 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6361 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6361 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6362 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6362 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6362 [WARNING] flash_controller: Unhandled write to offset 0xC. Unhandled bits: [0-1, 4-7] when writing value 0xF3. Tags: EOP (0x1), OPERR (0x1), WRPERR (0x1), PGAERR (0x1), PGPERR (0x1), PGSERR (0x1).
+02:36:23.6363 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+02:36:23.6370 [INFO] mockUsb: MOCK_USB_HOST: WALL row=24 ROW_START_MS=0 ROW_END_MS=0 WALL_MS_SINCE_LAST=0 cpu_cycles=0
+OK MOCK_USB_HOST: CHECKED AUTH_FRESH OK
+02:36:23.6370 [INFO] mockUsb: MOCK_USB_HOST: IN seq=23 label=AUTH_FRESH status=OK counter=15 crc=OK mac=OK
+02:36:23.6370 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_FRESH OK expected_status=OK status=OK expected_counter=15 counter=15 mac=OK
+02:36:23.6371 [INFO] mockUsb: MOCK_USB_HOST: SCRIPT_DONE
+02:36:25.3753 [INFO] token: Machine paused.
+Scenario complete
+[;032mR[0m[;032me[0m[;032mn[0m[;032mo[0m[;032md[0m[;032me[0m[;032m [0m[;032mi[0m[;032ms[0m[;032m [0m[;032mq[0m[;032mu[0m[;032mi[0m[;032mt[0m[;032mt[0m[;032mi[0m[;032mn[0m[;032mg[0m[;032m
+[0m[;032m
+[0m[;032m
+[0m[0m[0m02:36:25.4187 [INFO] token: Disposed.
+
+=== Token UART Output ===
+TOKEN: boot YK-MOCK challenge-response
+TOKEN: resident secret loaded, touch-required auth enabled
+FLASH: restore found=0 seq=0 counter=0 ring=0
+TOKEN: GET_INFO seq=1 status=OK
+FLASH: saved seq=1 slot=0
+TOKEN: AUTH seq=2 touch=1 nonce=0x00000100 status=OK counter=1
+TOKEN: AUTH seq=3 touch=1 nonce=0x00000100 status=ERR_REPLAY
+FLASH: saved seq=2 slot=1
+TOKEN: AUTH seq=4 touch=1 nonce=0x00000101 status=OK counter=2
+FLASH: saved seq=3 slot=2
+TOKEN: AUTH seq=5 touch=1 nonce=0x00000102 status=OK counter=3
+FLASH: saved seq=4 slot=3
+TOKEN: AUTH seq=6 touch=1 nonce=0x00000103 status=OK counter=4
+TOKEN: boot YK-MOCK challenge-response
+TOKEN: resident secret loaded, touch-required auth enabled
+FLASH: restore found=1 seq=4 counter=4 ring=4
+FLASH: saved seq=5 slot=4
+TOKEN: AUTH seq=7 touch=1 nonce=0x000000FF status=OK counter=5
+TOKEN: AUTH seq=8 touch=1 nonce=0x00000101 status=ERR_REPLAY
+TOKEN: AUTH seq=5 touch=1 nonce=0x00000102 status=ERR_REPLAY
+TOKEN: AUTH seq=9 touch=0 nonce=0x00000103 status=ERR_TOUCH
+TOKEN: BAD_CRC
+TOKEN: UNKNOWN_CMD
+FLASH: saved seq=6 slot=5
+TOKEN: AUTH seq=12 touch=1 nonce=0x00000103 status=OK counter=6
+FLASH: saved seq=7 slot=6
+TOKEN: AUTH seq=13 touch=1 nonce=0x00000103 status=OK counter=7
+FLASH: saved seq=8 slot=7
+TOKEN: AUTH seq=14 touch=1 nonce=0x00000104 status=OK counter=8
+FLASH: saved seq=9 slot=8
+TOKEN: AUTH seq=15 touch=1 nonce=0x00000105 status=OK counter=9
+FLASH: saved seq=10 slot=9
+TOKEN: AUTH seq=16 touch=1 nonce=0x00000106 status=OK counter=10
+FLASH: saved seq=11 slot=10
+TOKEN: AUTH seq=17 touch=1 nonce=0x00000107 status=OK counter=11
+FLASH: saved seq=12 slot=11
+TOKEN: AUTH seq=18 touch=1 nonce=0x00000108 status=OK counter=12
+FLASH: saved seq=13 slot=12
+TOKEN: AUTH seq=19 touch=1 nonce=0x00000109 status=OK counter=13
+TOKEN: AUTH seq=20 touch=1 nonce=0x00000100 status=ERR_REPLAY
+FLASH: saved seq=14 slot=13
+TOKEN: AUTH seq=21 touch=1 nonce=0x00000103 status=OK counter=14
+TOKEN: AUTH seq=22 touch=1 nonce=0x00000104 status=ERR_REPLAY
+FLASH: saved seq=15 slot=14
+TOKEN: AUTH seq=23 touch=1 nonce=0x0000010A status=OK counter=15
+TOKEN: SCRIPT COMPLETE
+
+=== Validation ===
+[PASS] Token boot
+[PASS] POWER_CUT
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[PASS] REPLAY_NEXT_SEQ
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[PASS] LOW_NONCE_NOT_FULL
+[PASS] REPLAY_DISTANCE_2
+[PASS] REPLAY_SAME_SEQ
+[PASS] REPLAY_NO_TOUCH
+[PASS] BAD_CRC_REPLAY
+[PASS] UNKNOWN_CMD
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] NONCE_LAST_BYTE
+[PASS] AUTH_104
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] AUTH_109
+[PASS] REPLAY_STALE
+[PASS] STALE_BOUNDARY
+[PASS] REPLAY_IN_WINDOW
+[PASS] AUTH_FRESH
+[PASS] Script completion
+
+=== Generating HTML report ===
+[report] HTML report saved -> /workspace/output/report.html
+[PASS] report.html written to /workspace/output
+
+=== Summary ===
+functional: 16 / 16 passed
+replay: 6 / 6 passed
+precedence: 2 / 2 passed
+
+>>> ALL TOKEN SECURITY CHECKS PASSED <<<
+Full log: logs/run-01.log
+Full report: output/report.html
