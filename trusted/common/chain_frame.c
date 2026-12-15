@@ -15,18 +15,15 @@ static uint16_t get_be16(const uint8_t *in)
 
 uint16_t chain_crc16(const uint8_t *buf, size_t len)
 {
+    static const uint16_t tab[16] = {0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7,
+                                     0x8108, 0x9129, 0xA14A, 0xB16B, 0xC18C, 0xD1AD, 0xE1CE, 0xF1EF};
     uint16_t crc = CHAIN_CRC_INIT;
 
+    /* Nibble table: a 64-byte frame's CRC is a few hundred table lookups, not 512 bit loops, so
+     * the interrupt path stays within the 100 us emulation quantum. */
     for (size_t i = 0; i < len; i++) {
-        crc ^= (uint16_t)buf[i] << 8;
-        for (int bit = 0; bit < 8; bit++) {
-            bool top = (crc & 0x8000u) != 0u;
-
-            crc = (uint16_t)(crc << 1);
-            if (top) {
-                crc = (uint16_t)(crc ^ CHAIN_POLY);
-            }
-        }
+        crc = (uint16_t)((crc << 4) ^ tab[((crc >> 12) ^ (buf[i] >> 4)) & 0x0Fu]);
+        crc = (uint16_t)((crc << 4) ^ tab[((crc >> 12) ^ buf[i]) & 0x0Fu]);
     }
     return crc;
 }

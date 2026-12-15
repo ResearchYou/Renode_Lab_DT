@@ -1,0 +1,55 @@
+/*
+ * The three links of a CMU. The contestant writes the board down without the pins these
+ * lines use: USART3 needs PB10 (TX) and PB11 (RX) for the "up" line, USART1 needs PB6 (TX)
+ * and PB7 (RX) for the "down" line, UART4 needs PC10 (TX) and PC11 (RX) for the physics bus.
+ * Every link is 115200 baud 8N1. Renode models no pins, but the Zephyr STM32 driver refuses
+ * to start without a pinctrl state, which also sets the USART clock sources the driver
+ * expects, so all of this is spelled out here. USART2 stays the log console.
+ */
+
+&pinctrl {
+	usart3_tx_pb10: usart3_tx_pb10 {
+		pinmux = <STM32_PINMUX('B', 10, AF7)>;
+	};
+
+	usart3_rx_pb11: usart3_rx_pb11 {
+		pinmux = <STM32_PINMUX('B', 11, AF7)>;
+	};
+
+	usart1_tx_pb6: usart1_tx_pb6 {
+		pinmux = <STM32_PINMUX('B', 6, AF7)>;
+	};
+
+	usart1_rx_pb7: usart1_rx_pb7 {
+		pinmux = <STM32_PINMUX('B', 7, AF7)>;
+	};
+
+	uart4_tx_pc10: uart4_tx_pc10 {
+		pinmux = <STM32_PINMUX('C', 10, AF8)>;
+	};
+
+	uart4_rx_pc11: uart4_rx_pc11 {
+		pinmux = <STM32_PINMUX('C', 11, AF8)>;
+	};
+};
+
+&usart3 {
+	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pb6 &usart1_rx_pb7>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&uart4 {
+	pinctrl-0 = <&uart4_tx_pc10 &uart4_rx_pc11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
