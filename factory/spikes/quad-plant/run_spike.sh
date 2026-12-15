@@ -98,22 +98,16 @@ csv_summary() {
         END { printf "lines=%d tstep_not_10000=%d bad_nf=%d uniform_rows=%d\n", NR, bad+0, badnf+0, c["1000,1000,1000,1000"]+0 }' \
         "$OUT/runs/$1/plant.csv"
 }
-csv_at() { awk -F, -v a="$2" '$1<=a { z=$2; t=$1 } END { printf "t=%d z=%.3f", t, z }' "$OUT/runs/$1/plant.csv"; }
+csv_at() { awk -F, -v a="$2" 'NR>1 && $1+0<=a+0 { z=$2; t=$1 } END { printf "t=%d z=%.3f", t, z }' "$OUT/runs/$1/plant.csv"; }
 csv_mean() {
-    awk -F, -v c="$2" -v a="$3" -v b="$4" '$1>=a && $1<=b { s+=$c; n++ } END { printf "%.3f", n ? s/n : 0 }' \
+    awk -F, -v c="$2" -v a="$3" -v b="$4" 'NR>1 && $1+0>=a+0 && $1+0<=b+0 { s+=$c; n++ } END { printf "%.3f", n ? s/n : 0 }' \
         "$OUT/runs/$1/plant.csv"
 }
-csv_pulses() { awk -F, -v a="$2" '$1>=a { printf "%d,", $4 }' "$OUT/runs/$1/plant.csv" | head -c 400; }
-# The row of the first firmware write of the ramp, with SIM=t. SIM=t only gives 1000 us to the
-# four channels (the fly image's Q2 start), so the first non-off row is the ramp; in the q2 app
-# u0 is 0 before the first TIM3 write, so any row from SIM on marks the ramp start.
+csv_pulses() { awk -F, -v a="$2" 'NR>1 && $1+0>=a+0 { printf "%d,", $4 }' "$OUT/runs/$1/plant.csv" | head -c 400; }
+# The row of the first firmware write of the ramp: the first row whose channel 1 is at least 1000 us.
 pwm_on_us() {
     local f="$OUT/runs/$1/plant.csv" a="${2:-0}" # awk -v skips the next word on an empty var
-    if [ -n "${SIM:-}" ]; then
-        awk -F, -v a="$a" '$1>=a && $4+0 != 1000 { print $1; exit }' "$f"
-    else
-        awk -F, -v a="$a" '$1>=a { print $1; exit }' "$f"
-    fi
+    awk -F, -v a="$a" 'NR>1 && $1+0>=a+0 && $4+0 >= 1000 { print $1; exit }' "$f"
 }
 q2_rows() { awk -F, -v a="$2" -v b="$(($2 + 20000))" '$1>=a && $1<=b { printf "%s %s,%s,%s,%s | ", $1, $4, $5, $6, $7 }' "$OUT/runs/$1/plant.csv"; }
 # Every set a Q2 step line prints must show in the CSV within 10 ms of the ramp start, in
@@ -125,8 +119,9 @@ q2_check() {
     [ -n "$start" ] || { echo "the first ramp set never reached the CSV"; return 1; }
     while read -r line; do
         want="${line#*pulses=}"
+        want="${want//$'\r'/}"
         got=$(awk -F, -v a="$start" -v b="$(($start + 10000 + i * 100000))" -v w="${want// /,}" \
-            '$1>=a && $1<=b && $4","$5","$6","$7==w { print $1; exit }' "$OUT/runs/$1/plant.csv")
+            'NR>1 && $1+0>=a+0 && $1+0<=b+0 && $4","$5","$6","$7==w { print $1; exit }' "$OUT/runs/$1/plant.csv")
         if [ -n "$got" ]; then ok=$((ok + 1)); echo "Q2 hit want=$want at $got"; else bad=$((bad + 1)); echo "Q2 MISS want=$want"; fi
         i=$((i + 1))
     done < <(grep -E "^Q2 step=" "$OUT/runs/$1/uart.txt")

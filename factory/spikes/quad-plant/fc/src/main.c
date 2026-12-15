@@ -26,6 +26,7 @@
 #define REG_RC_SEQ    0x20
 #define REG_RC_ARM    0x24
 #define REG_RC_ALT_MM 0x28
+#define REG_MOTOR0    0x30
 #define REG_MODE      0x40
 #define REG_LOOP      0x44
 
@@ -108,6 +109,10 @@ static void set_pulses(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3)
 		if (rc != 0) {
 			failed |= 1u << i;
 		}
+	}
+	/* Fallback read-back (plan Q2): the four pulses in hub registers MOTOR0..3. */
+	for (uint32_t i = 0; i < 4; i++) {
+		HUB(REG_MOTOR0 + 4 * i) = pulses[i];
 	}
 	if (failed) {
 		printk("PWM set failed mask=%#x\n", failed);
@@ -261,17 +266,19 @@ static void control_step(void)
 		u = 0.0;
 		HUB(REG_MODE) = 0;
 	} else {
-		double h = est.alt_f - est.ref;
-		double vz = clampd(est.vz_f, -2.0, 2.0);
+		/* The plant's barometer pressure falls with altitude (p0 - 11.9 Pa/m * z), so the
+		 * height above the arming reference is ref minus the filtered altitude. */
+		double h = est.ref - est.alt_f;
+		double vz = clampd(-est.vz_f, -2.0, 2.0);
 		double target = sp / 1000.0;
-		double thr = HOVER + 0.05 * (target - h) - 0.04 * vz;
+		double thr = HOVER + 0.10 * (target - h) - 0.08 * vz;
 
 		u = clampd(thr, 0.0, 1.0);
 	}
 	uint32_t pulse = clamp_pulse(1000L + (long)(u * 1000.0 + 0.5));
 
 	set_pulses(pulse, pulse, pulse, pulse);
-	HUB(REG_LOOP) = seq;
+	HUB(REG_LOOP) = seq | LOOP_RAMP_OVER; /* clears the ramp flag: the fly loop owns LOOP now */
 	loop_count++;
 	(void)acc;
 }
@@ -290,7 +297,7 @@ static void fly_loop(void)
 		if (now - last_report >= 500) {
 			last_report = now;
 			printk("Q4 t=%u loops=%u isr=%u seq=%u alt_cm=%d arm=%u sp=%u\n", now, loop_count,
-			       isr_calls, HUB(REG_IMU_SEQ), (int)(HUB(REG_BARO_P) / (11.9 * 16.0) * 100),
+			       isr_calls, HUB(REG_IMU_SEQ), (int)((est.ref - est.alt_f) * 100.0 + 0.5),
 			       HUB(REG_RC_ARM), HUB(REG_RC_ALT_MM));
 		}
 	}
