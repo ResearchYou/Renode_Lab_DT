@@ -3,8 +3,8 @@
 ## Hint 1: where to start
 Run the untouched firmware once. 21 requests pass and three fail, all after the power cut
 (LOW_NONCE_NOT_FULL, REPLAY_DISTANCE_2, REPLAY_SAME_SEQ): the token forgot its counter and its
-replay ring when RAM was cleared. Everything you write is the four TODO functions in
-firmware/main.c. Read "Level 3: survive a power cut" in problem.md first.
+replay ring when RAM was cleared. Everything you write is the two TODO functions persist_state
+and restore_state in firmware/main.c. Read "Level 3: survive a power cut" in problem.md first.
 
 ## Hint 2: what has to survive
 After request 6 the token has accepted five AUTHs: the counter (5) and the five (nonce,
@@ -12,11 +12,12 @@ challenge) pairs in the ring. Request 7 needs the counter, requests 8 and 9 need
 must be in flash sector 1 (0x08004000, 16 KiB) before the cut, so write after every accepted
 AUTH (`persist_state`), and read them back once at boot (`restore_state`).
 
-## Hint 3: the flash controller, in order
-Unlock: write 0x45670123 then 0xCDEF89AB to FLASH_KEYR. Erase: wait for BSY clear, set SER and
-SNB=1 (and PSIZE for 32-bit) in FLASH_CR, then STRT, wait for BSY clear, clear SER. Program:
-set PG (and PSIZE), write the 32-bit word to its address, wait for BSY clear, clear PG. Read the
-word back to check it.
+## Hint 3: use the given driver
+The flash driver is already in firmware/main.c: `flash_erase_sector1`, `flash_program_word`,
+`flash_unlock`, `flash_lock` and `flash_wait_idle` work; you do not need to touch FLASH_CR
+yourself. Call `flash_erase_sector1` before the first write, then `flash_unlock`, your
+`flash_program_word` calls, and `flash_lock`. problem.md has the FLASH_CR sequence the driver
+follows in case you want to know what it does.
 
 ## Hint 4: erase first, always
 In this emulator a word that was never erased reads 0x00000000, not 0xFF, and programming it
