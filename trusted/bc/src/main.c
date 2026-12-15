@@ -436,7 +436,7 @@ static void sci_isr(const struct device *dev, void *user_data)
  * send time is kept per block, the latency of its SCI_OUT counts from it. */
 static void plan_thread(void *p1, void *p2, void *p3)
 {
-    static int16_t x[HALO_BLOCK_SAMPLES];
+    static int16_t x[HALO_SCI_N];
     static uint8_t sci_raw[HALO_SCI_LEN];
 
     ARG_UNUSED(p1);

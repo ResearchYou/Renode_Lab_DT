@@ -3,7 +3,10 @@
 # and print the evidence the grader will read.
 #
 # Environment: FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default
-# 0.0001), WORK (scratch directory, default /tmp/halo), RENODE_TIMEOUT_S (wall cap, default 300).
+# 0.0001), WORK (scratch directory, default /tmp/halo), RENODE_TIMEOUT_S (wall cap, default 300),
+# SCI_N (samples per SCI block, default 2048), VIRT_S (virtual seconds to run, default 10.05),
+# RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
+# Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
 #
 # Both apps build for the stock stm32f4_disco board with their own
 # boards/stm32f4_disco.overlay (USART1 and USART3). The fake FC's answer delay is its Kconfig
@@ -19,34 +22,41 @@ RESC="$WORK/halo.resc"
 FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-300}"
+SCI_N="${SCI_N:-2048}"
+VIRT_S="${VIRT_S:-10.05}"
+RESC_EXTRA="${RESC_EXTRA:-}"
 LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+$|sci-sent block=[0-9]+$|sci-out block=[0-9]+ )'
 
 rm -rf "$WORK"
 mkdir -p "$OUT"
 
 west build -p always -b stm32f4_disco -d "$WORK/b-fakefc" fakefc -- \
-    -DCONFIG_FAKEFC_DELAY_US="$FAKEFC_DELAY_US" > "$WORK/build-fakefc.log" 2>&1 || {
+    -DCONFIG_FAKEFC_DELAY_US="$FAKEFC_DELAY_US" -DHALO_SCI_N="$SCI_N" > "$WORK/build-fakefc.log" 2>&1 || {
     tail -30 "$WORK/build-fakefc.log"
     exit 1
 }
-west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc \
-    > "$WORK/build-bc.log" 2>&1 || {
+west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc -- \
+    -DHALO_SCI_N="$SCI_N" > "$WORK/build-bc.log" 2>&1 || {
     tail -30 "$WORK/build-bc.log"
     exit 1
 }
 
 python3 tools/gen_resc.py --fc-elf "$WORK/b-fakefc/zephyr/zephyr.elf" \
-    --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$OUT" --resc "$RESC" --quantum "$QUANTUM"
+    --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$OUT" --resc "$RESC" --quantum "$QUANTUM" \
+    --seconds "$VIRT_S" $RESC_EXTRA
 
 start_s=$(date +%s.%N)
 set +e
-timeout "$RENODE_TIMEOUT_S" renode --disable-xwt --console -e "include @$RESC" \
-    < /dev/null > "$WORK/renode.log" 2>&1
+/usr/bin/time -v -o "$WORK/time.txt" timeout "$RENODE_TIMEOUT_S" renode --disable-xwt --console \
+    -e "include @$RESC" < /dev/null > "$WORK/renode.log" 2>&1
 rc=$?
 set -e
 end_s=$(date +%s.%N)
+WALL_S=$(awk -v a="$start_s" -v b="$end_s" 'BEGIN { printf "%.2f", b - a }')
+PEAK_KIB=$(awk -F': ' '/Maximum resident set size/ { print $2 }' "$WORK/time.txt")
+echo "COST n=$SCI_N virt_s=$VIRT_S wall_s=$WALL_S peak_mib=$(( ${PEAK_KIB:-0} / 1024 ))"
 
-echo "renode rc=$rc wall_s=$(awk -v a="$start_s" -v b="$end_s" 'BEGIN { printf "%.2f", b - a }')"
+echo "renode rc=$rc wall_s=$WALL_S"
 grep -iE "error|exception" "$WORK/renode.log" | sed 's/^/renode: /' | head -20 || true
 
 LOG="$OUT/bc-evidence.log"

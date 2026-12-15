@@ -2,7 +2,11 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(halo_fakefc)
 
-target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../common)
+target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../common ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set(HALO_SCI_N 2048 CACHE STRING "Samples per SCI block")
+target_compile_definitions(app PRIVATE HALO_SCI_N=${HALO_SCI_N})
+# Force-include the n override into every app and common source (see src/sci_n.h).
+target_compile_options(app PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/sci_n.h)
 target_sources(app PRIVATE
     src/main.c
     ../common/halo_frame.c

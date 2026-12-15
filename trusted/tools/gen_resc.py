@@ -33,20 +33,34 @@ def renode_time(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
 
 
-def machine(name: str, elf: Path, console_log: Path) -> list[str]:
-    return [
+def machine(name: str, elf: Path, console_log: Path | None) -> list[str]:
+    lines = [
         f'mach create "{name}"',
         f"machine LoadPlatformDescription @{PLATFORM}",
         # Renode's SysTick runs at 72 MHz, Zephyr assumes 168 MHz: this restores Zephyr time.
         f"sysbus.nvic Frequency {NVIC_HZ}",
         f"sysbus LoadELF @{elf}",
-        f"sysbus.{CONSOLE_UART} CreateFileBackend @{console_log} true",
     ]
+    if console_log is not None:
+        lines.append(f"sysbus.{CONSOLE_UART} CreateFileBackend @{console_log} true")
+    return lines
 
 
-def build_script(fc_elf: Path, bc_elf: Path, out: Path, quantum: float, seconds: float) -> str:
-    lines = machine("n0", fc_elf, out / "fc-console.log")
-    lines += machine("n1", bc_elf, out / "bc-evidence.log")
+def build_script(
+    fc_elf: Path,
+    bc_elf: Path,
+    out: Path,
+    quantum: float,
+    seconds: float,
+    log_level: int | None = None,
+    fc_log: bool = True,
+    extra_logs: bool = True,
+) -> str:
+    lines = []
+    if log_level is not None:
+        lines.append(f"logLevel {log_level}")
+    lines += machine("n0", fc_elf, out / "fc-console.log" if fc_log else None)
+    lines += machine("n1", bc_elf, out / "bc-evidence.log" if extra_logs else None)
     for hub, uart in ((BUS_HUB, BUS_UART), (LINK_HUB, LINK_UART)):
         lines.append(f'emulation CreateUARTHub "{hub}"')
         for node in ("n0", "n1"):
@@ -68,10 +82,22 @@ def main() -> int:
     ap.add_argument("--resc", type=Path, help="script to write (default: <out>/halo.resc)")
     ap.add_argument("--quantum", type=float, default=0.0001, help="global quantum in seconds")
     ap.add_argument("--seconds", type=float, default=10.05, help="virtual run length in seconds")
+    ap.add_argument("--log-level", type=int, help="Renode log level (3 = errors only)")
+    ap.add_argument("--no-fc-log", action="store_true", help="no file backend on the FC console")
+    ap.add_argument("--min-logs", action="store_true", help="only the BC evidence log backend")
     args = ap.parse_args()
 
     resc = args.resc or args.out / "halo.resc"
-    script = build_script(args.fc_elf, args.bc_elf, args.out, args.quantum, args.seconds)
+    script = build_script(
+        args.fc_elf,
+        args.bc_elf,
+        args.out,
+        args.quantum,
+        args.seconds,
+        args.log_level,
+        not args.no_fc_log,
+        not args.min_logs,
+    )
     args.out.mkdir(parents=True, exist_ok=True)
     resc.write_text(script, encoding="utf-8")
     print(f"wrote {shlex.quote(str(resc))}: quantum {args.quantum}, {renode_time(args.seconds)}")
