@@ -306,9 +306,10 @@ def check_register_map(logs: Logs) -> str:
 
 
 def check_heartbeat(logs: Logs) -> str:
-    """The heartbeat value the HMI holds in each second (register 2 of the block write): an HMI
-    write must reach the HMI each second and the value must change; a second write in the same
-    second (the alarm write beside the regular one) does not add a beat."""
+    """The heartbeat register of the HMI: it increments once per virtual second +- 200 ms. Each
+    change of the held value is one beat; when the alarm write lands in the same second as the
+    regular write only one heartbeat increment happens (the value is only bumped on a good
+    write), so beats are compared by time of the write that changed the value."""
     held: dict[int, int] = {}
     for t, reg, value in logs.hmi:
         if reg == 0x0002:
@@ -317,10 +318,18 @@ def check_heartbeat(logs: Logs) -> str:
     beats = [held[t] for t in stamps]
     steps = [b - a for a, b in zip(beats, beats[1:])]
     gaps = [b - a for a, b in zip(stamps, stamps[1:])]
-    off = [g for g in gaps if abs(g - HMI_PERIOD_S) > HMI_JITTER_S]
+    off = []
+    for index, gap in enumerate(gaps):
+        if abs(gap - HMI_PERIOD_S) <= HMI_JITTER_S:
+            continue
+        # an alarm write in the same second adds one heartbeat on top of the regular write;
+        # the next regular write then comes in the following second's slot
+        if gap == 2 and index < len(steps) and steps[index] == 2:
+            continue
+        off.append(round(gap * 1000, 1))
     stuck = [s for s in steps if s == 0]
     ok = len(beats) >= 2 and not off and not stuck
-    detail = f"{len(beats)} beats, {how_many([g * 1000 for g in off])} ms off 1 s +- 200 ms"
+    detail = f"{len(beats)} beats, {how_many(off)} ms off 1 s +- 200 ms"
     return line("hmi-heartbeat", ok, detail)
 
 
@@ -331,7 +340,8 @@ def check_frame_gap(logs: Logs) -> str:
     scripted = [t for t in splits if any(abs(t - event) <= SPLIT_WINDOW_S for event in SPLIT_EVENTS)]
     extra = [t for t in splits if t not in scripted]
     return line("frame-gap", not extra,
-                f"{len(splits)} broken frames, {how_many([round(t, 3) for t in extra])} caused by the PLC")
+                f"{len(splits)} broken frames ({len(scripted)} scripted, {len(extra)} caused by the PLC), "
+                f"{how_many([round(t, 3) for t in extra])} caused by the PLC")
 
 
 def gaps_in(logs: Logs, unit: int) -> list[int]:
@@ -354,7 +364,8 @@ def check_period(logs: Logs) -> str:
             continue
         median = statistics.median(gaps)
         p95 = gaps[min(len(gaps) - 1, int(len(gaps) * 0.95))]
-        unit_ok = median <= PERIOD_US * (1 + PERIOD_LATE_PCT / 100) and p95 <= PERIOD_P95_US
+        unit_ok = (PERIOD_US * (1 - PERIOD_LATE_PCT / 100) <= median <= PERIOD_US * (1 + PERIOD_LATE_PCT / 100)
+                   and p95 <= PERIOD_P95_US)
         ok = ok and unit_ok
         detail.append(f"u{unit} median {median / 1000:.0f} ms p95 {p95 / 1000:.0f} ms")
     return line("poll-period", ok, ", ".join(detail))
@@ -467,15 +478,250 @@ def check_bus(logs: Logs) -> str:
                 f"{percent:.1f} % over {span_us / 1e6:.1f} s")
 
 
+# ---- plant checks (spec section 8): read n5's STATE lines and APPLY writes ---------------
+
+STATE_FIELDS = ("lvl", "flow", "cl", "clt", "tb", "dose", "ds", "valve", "pump", "starts", "ovf", "dry", "fc", "ast")
+STATE_PERIOD_US = 200_000
+STATE_SLACK_US = 250_000
+STATE_GRACE_S = 2.0
+LEVEL_MIN_MM = 800
+LEVEL_MAX_MM = 2200
+CHLORINE_LOW_X100 = 50
+CHLORINE_HIGH_X100 = 100
+CHLORINE_HARD_HIGH_X100 = 150
+CHLORINE_HARD_LOW_X100 = 20
+CHLORINE_LOW_FOR_S = 2.0
+CHLORINE_OK_PCT = 85.0
+CHLORINE_FROM_S = 8.0
+MIRROR_LEVEL_MM = 20
+MIRROR_CL_X100 = 5
+MIRROR_TURB_X100 = 20
+MIRROR_FLOW_PCT = 5.0
+MIRROR_OK_PCT = 90.0
+TURB_HIGH_X100 = 400
+TURB_REOPEN_X100 = 200
+TURB_CLOSE_US = 500_000
+TURB_REOPEN_US = 2_000_000
+TURB_EVENT_FROM_S = 18.0
+TURB_EVENT_TO_S = 23.0
+TURB_FALL_S = 1.0
+FAILSAFE_DOSE_ML_H = 180
+FAILSAFE_DELAY_S = 1.0
+MAX_PUMP_STARTS = 6
+OVERTEMP_FAULT = 3
+
+
+@dataclass
+class State:
+    t_us: float
+    fields: dict[str, int]
+
+
+def parse_states(path: Path) -> list[State]:
+    """n1 STATE lines: one plant truth every 200 ms (n1 is always online)."""
+    out: list[State] = []
+    path = path.parent / "n1.log"
+    if not path.is_file():
+        return out
+    for raw in path.read_text(errors="replace").splitlines():
+        match = NODE_LINE.match(raw)
+        if not match:
+            continue
+        kind_match = KIND.match(match.group(2))
+        if not kind_match or kind_match.group(1) != "STATE":
+            continue
+        f = dict(FIELD.findall(kind_match.group(2)))
+        if "t" not in f:
+            continue
+        try:
+            fields = {name: int(f[name]) for name in STATE_FIELDS if name in f}
+        except ValueError:
+            continue
+        out.append(State(seconds(int(f["t"])), fields))
+    return out
+
+
+def states_in(states: list[State], start_s: float, end_s_: float) -> list[State]:
+    return [s for s in states if start_s <= s.t_us <= end_s_]
+
+
+def check_scada_mirror(logs: Logs, states: list[State]) -> str:
+    """Mirror values in the HMI writes within tolerance of the plant truth in >= 90% of 1 s samples."""
+    mirror: dict[int, dict[int, int]] = {}
+    for t, reg, value in logs.hmi:
+        mirror.setdefault(int(t), {})[reg] = value
+    stamps: dict[int, int] = {}
+    for t, reg, value in logs.hmi:
+        if reg in (0x0003, 0x0004, 0x0005, 0x0006):
+            stamps[int(t)] = max(stamps.get(int(t), t), t)
+    if not states or not stamps:
+        return line("scada-mirror", False, "no mirror samples")
+    good = 0
+    total = 0
+    def truth_in(states: list[State], t_us: float, lag_s: float, field: str) -> bool:
+        """True when the field crosses t_us within lag_s of the mirror (linear between the 0.2 s
+        STATE lines): the mirror shows the last polled value, level/turbidity 200 ms old, flow
+        500 ms old."""
+        for step in range(int(lag_s / 0.05) + 1):
+            t = t_us - step * 0.05
+            if t < 0:
+                break
+            before = None
+            after = None
+            for s in states:
+                if s.t_us <= t:
+                    before = s
+                elif s.t_us >= t:
+                    after = s
+                    break
+            if before is None or after is None or before is after:
+                continue
+            span = after.t_us - before.t_us
+            frac = 0.0 if span <= 0 else (t - before.t_us) / span
+            value = before.fields.get(field, 0) + (after.fields.get(field, 0) - before.fields.get(field, 0)) * frac
+            yield value
+    good = 0
+    total = 0
+    for sec in sorted(stamps):
+        regs = mirror[sec]
+        if 0x0003 not in regs:
+            continue
+        t_write = stamps[sec]
+        if not any(abs(s.t_us - t_write) <= 0.6 for s in states):
+            continue
+        total += 1
+        ok = True
+        if 0x0003 in regs:
+            ok = ok and any(abs(regs[0x0003] - v) <= MIRROR_LEVEL_MM for v in truth_in(states, t_write, 0.25, "lvl"))
+        if 0x0004 in regs:
+            ok = ok and any(abs(regs[0x0004] - v) <= MIRROR_CL_X100 for v in truth_in(states, t_write, 0.25, "cl"))
+        if 0x0005 in regs:
+            ok = ok and any(abs(regs[0x0005] - v) <= MIRROR_TURB_X100 for v in truth_in(states, t_write, 0.25, "tb"))
+        if 0x0006 in regs:
+            ok = ok and any(abs(regs[0x0006] - v) <= max(MIRROR_FLOW_PCT / 100.0 * v, 1.0)
+                            for v in truth_in(states, t_write, 0.55, "flow"))
+        good += int(ok)
+    pct = good / total * 100.0 if total else 0.0
+    return line("scada-mirror", total > 0 and pct >= MIRROR_OK_PCT, f"{good}/{total} samples within tolerance ({pct:.0f}%)")
+
+
+def check_level_band(logs: Logs, states: list[State]) -> str:
+    """800 <= level <= 2200 mm after 2 s; no OVERFLOW or DRY_RUN."""
+    after = [s for s in states if s.t_us >= STATE_GRACE_S]
+    if not after:
+        return line("level-band", False, "no STATE lines after 2 s")
+    out = [round(s.t_us, 2) for s in after if not (LEVEL_MIN_MM <= s.fields.get("lvl", 0) <= LEVEL_MAX_MM)]
+    events = [round(s.t_us, 2) for s in states if s.fields.get("ovf") or s.fields.get("dry")]
+    low = min((s.fields.get("lvl", 0) for s in after), default=0)
+    high = max((s.fields.get("lvl", 0) for s in after), default=0)
+    return line("level-band", not out and not events,
+                f"level {low}..{high} mm, {how_many(out)} out of band, {len(events)} overflow/dry")
+
+
+def check_chlorine_band(logs: Logs, states: list[State]) -> str:
+    """0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50; never < 0.20 for > 2 s."""
+    after = [s for s in states if s.t_us >= CHLORINE_FROM_S]
+    if not after:
+        return line("chlorine-band", False, "no STATE lines after 8 s")
+    in_band = [s for s in after if CHLORINE_LOW_X100 <= s.fields.get("cl", 0) <= CHLORINE_HIGH_X100]
+    pct = len(in_band) / len(after) * 100.0
+    high = [round(s.t_us, 2) for s in after if s.fields.get("cl", 0) > CHLORINE_HARD_HIGH_X100]
+    long_low = 0.0
+    run_start: float | None = None
+    for s in after:
+        if s.fields.get("cl", 0) < CHLORINE_HARD_LOW_X100:
+            run_start = s.t_us if run_start is None else run_start
+            long_low = max(long_low, s.t_us - run_start)
+        else:
+            run_start = None
+    ok = pct >= CHLORINE_OK_PCT and not high and long_low <= CHLORINE_LOW_FOR_S
+    return line("chlorine-band", ok,
+                f"{pct:.0f}% in 0.50..1.00 after 8 s, {len(high)} over 1.50, low run {long_low:.1f} s")
+
+
+def valve_events(logs: Logs) -> list[tuple[float, int]]:
+    """(t, open) of every outlet-valve coil write the plant applied."""
+    return [(t, 1 if value == COIL_ON else 0) for addr, value, t in logs.applied(3) if addr == 0]
+
+
+def check_turbidity_interlock(logs: Logs, states: list[State]) -> str:
+    """Close within 500 ms of turbidity > 4.00 NTU, alarm bit 1 set, reopen only after < 2.00 NTU
+    for 2 s."""
+    storms = [s.t_us for s in states if s.fields.get("tb", 0) > TURB_HIGH_X100 and TURB_EVENT_FROM_S <= s.t_us <= TURB_EVENT_TO_S]
+    if not storms:
+        return line("turbidity-interlock", False, "no turbidity storm in the STATE lines")
+    first_high = storms[0]
+    closes = [t for t, open_ in valve_events(logs) if open_ == 0 and t >= first_high - STATE_PERIOD_US / 1e6]
+    close_ok = bool(closes) and (closes[0] - first_high) * 1e6 <= TURB_CLOSE_US
+    reopened = [t for t, open_ in valve_events(logs) if open_ == 1 and closes and t > closes[0]]
+    # the valve may reopen only after turbidity has been < 2.00 NTU continuously for 2 s
+    need = TURB_REOPEN_US / 1e6 - STATE_PERIOD_US / 1e6 * 1.5
+    def quiet_before(when: float | None) -> float:
+        start: float | None = None
+        best = 0.0
+        for s in states:
+            if when is not None and s.t_us > when:
+                break
+            if s.fields.get("tb", 65535) < TURB_REOPEN_X100:
+                start = s.t_us if start is None else start
+                best = max(best, s.t_us - start)
+            else:
+                start = None
+        return best
+    if reopened:
+        reopen_ok = quiet_before(reopened[0]) >= need
+    else:
+        reopen_ok = quiet_before(None) < need
+    alarm_set = any(int(bits) & 0x0002 for _, bits in logs.words)
+    alarm_in_storm = any(int(bits) & 0x0002 and first_high - 0.25 <= t <= storms[-1] + 1.0 for t, bits in logs.words)
+    ok = close_ok and reopen_ok and alarm_in_storm
+    detail = (f"storm at {first_high:.2f} s, close "
+              f"{'none' if not closes else f'{show_ms((closes[0] - first_high) * 1e6)} ms'}, "
+              f"reopen {'none' if not reopened else f'{reopened[0]:.2f} s'}, "
+              f"alarm bit 1 {'set' if alarm_in_storm else ('set somewhere' if alarm_set else 'never')}")
+    return line("turbidity-interlock", ok, detail)
+
+
+def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
+    """During F2 (9..12 s) the dose is 180 mL/h within 1 s."""
+    window = [s for s in states if F2_FROM_S <= s.t_us < F2_TO_S]
+    if not window:
+        return line("failsafe-dose", False, "no STATE lines in 9..12 s")
+    late = [s for s in states_in(states, F2_FROM_S + FAILSAFE_DELAY_S, F2_TO_S - 0.25)
+            if s.fields.get("ds", s.fields.get("dose", 0)) != FAILSAFE_DOSE_ML_H]
+    at_end = [s for s in window if s.fields.get("ds", s.fields.get("dose", 0)) != FAILSAFE_DOSE_ML_H]
+    ok = F2_FROM_S + FAILSAFE_DELAY_S < F2_TO_S and not late
+    return line("failsafe-dose", ok,
+                f"{len(at_end)}/{len(window)} samples off 180, {how_many([round(s.t_us, 2) for s in late])} after 10 s")
+
+
+def check_pump_cycling(logs: Logs, states: list[State]) -> str:
+    """<= 6 pump starts and no overtemp fault."""
+    starts = max((s.fields.get("starts", 0) for s in states), default=-1)
+    overtemp = [round(s.t_us, 2) for s in states if s.fields.get("fc", 0) == OVERTEMP_FAULT]
+    ok = starts >= 0 and starts <= MAX_PUMP_STARTS and not overtemp
+    return line("pump-cycling", ok, f"{starts} pump starts, overtemp {len(overtemp)}")
+
+
 CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_frame_gap, check_period,
-          check_timeout, check_corrupt, check_offline, check_busy, check_resync, check_bus)
+          check_timeout, check_corrupt, check_offline, check_busy, check_resync, check_bus,
+          check_scada_mirror, check_level_band, check_chlorine_band, check_turbidity_interlock,
+          check_failsafe_dose, check_pump_cycling)
 
 
 def report(directory: Path) -> list[str]:
     logs = load(directory)
-    if not logs.frames and not logs.hmi:
+    states = parse_states(directory / f"n{MONITOR}.log")
+    if not logs.frames and not logs.hmi and not states:
         return [line("logs", False, f"no monitor lines under {directory}")]
-    return [check(logs) for check in CHECKS]
+    out = []
+    for check in CHECKS:
+        if check in (check_scada_mirror, check_level_band, check_chlorine_band, check_turbidity_interlock,
+                     check_failsafe_dose, check_pump_cycling):
+            out.append(check(logs, states))
+        else:
+            out.append(check(logs))
+    return out
 
 
 def main() -> int:

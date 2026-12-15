@@ -52,6 +52,15 @@ class Log:
     def fault(self, unit: int, fault: str, at: int) -> None:
         self.lines[unit].append(f"N{unit} FAULT t={at} id={fault}")
 
+    def state(self, at: int, **values: int) -> None:
+        """One n5 STATE line (plant truth every 200 ms at run time)."""
+        fields = {"tick": at // 10_000, "lvl": 1500, "flow": 0, "mt": 250, "fc": 0, "dose": 0, "rg": 80,
+                  "cl": 70, "clt": 70, "ph": 720, "tb": 80, "ast": 1, "pump": 0, "en": 1, "valve": 1,
+                  "sp": 0, "ds": 0, "ovf": 0, "dry": 0, "starts": 0}
+        fields.update(values)
+        body = " ".join(f"{key}={value}" for key, value in fields.items())
+        self.lines[1].append(f"N1 STATE t={at} {body}")
+
     def write(self, directory: Path) -> Path:
         for unit, lines in self.lines.items():
             (directory / f"n{unit}.log").write_text("\n".join(lines) + "\n")
@@ -59,23 +68,25 @@ class Log:
 
 
 def polls(log: Log, first: int, units: tuple[int, ...] = (1, 2, 3, 4), seed: int = 5) -> None:
-    """One second of traffic, one row every 33.33 ms: the HMI write of registers 0..6 at the
-    top, then units 3 and 4 alternating (a unit left out of `units` is walked as the other of
-    the two), and units 1 and 2 twice each. No two rows are closer than T3.5."""
+    """One second of traffic, one row every 50 ms: the HMI write of registers 0..6 at the
+    top, units 3 and 4 each every 200 ms (a silent tank or analyzer row is dropped), unit 1
+    twice and unit 2 twice. No two rows are closer than T3.5."""
     hmi = HMI_WRITE + "0000"
-    plan = [5] + [3, 4] * 5 + [1, 2, 1, 3, 4, 2, 3, 4] + [3, 4] * 6
+    # slot 0 HMI; u3 at 1,5,9,13,17; u4 at 3,7,11,15,19; u1 at 2,12; u2 at 4,14
+    plan = [5, 3, 1, 4, 2, 3, 0, 4, 0, 3, 0, 4, 1, 3, 2, 4, 0, 3, 0, 4]
 
-    for step in range(30):
+    for step in range(20):
         unit = plan[step]
-        at = first + step * 33_333
+        at = first + step * 50_000
+        if unit == 0:
+            continue
         if unit == 5:
             log.frame(5, hmi, at)
         elif unit in units:
             log.frame(unit, {1: PUMP, 2: DOSE, 3: TANK, 4: ANALYZER}[unit], at)
         elif unit in (1, 2):
             log.frame(4, ANALYZER, at)  # no pump: the analyzer takes the row
-        else:
-            log.frame(3, TANK, at)  # no analyzer: the tank takes the row
+        # a tank or analyzer row of a unit that is silent in this second is dropped
 
 
 def seconds(log: Log, count: int, units: tuple[int, ...] = (1, 2, 3, 4), beat: bool = True) -> None:
@@ -124,14 +135,17 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     for stamp in range(9, 12):
         polls(log, log.first + stamp * 1_000_000, units=(1, 2, 3))
         log.hmi_all([1, 1, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
-    for attempt in range(20):
+    for attempt in range(3):  # one poll cycle: 3 attempts 150 ms apart; then 1 s offline probes
         log.frame(4, ANALYZER, 9_000_000 + attempt * 150_000)
+    for attempt in range(2):
+        log.frame(4, ANALYZER, 10_500_000 + attempt * 1_000_000)
     log.frame(1, "018400000000", 11_520_000)  # the corrupted unit 1 reply
     log.fault(1, "F1", 11_520_000)
     log.frame(1, PUMP, 11_700_000)  # its retry
     for stamp in range(12, 30):  # the alarm clears at 13.4 s, within 1.5 s of 12.0 s
         polls(log, log.first + stamp * 1_000_000)
-        log.hmi_all([1 if stamp == 12 else 0, 1, stamp, 1500, 70, 80, 3000],
+        tb = 650 if 18 <= stamp < 23 else 80
+        log.hmi_all([1 if stamp == 12 else 0, 1, stamp, 1500, 70, tb, 3000],
                     log.first + stamp * 1_000_400)
     # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
     # is lost, the retry 55 ms on; the HMI retries the write an hour later
@@ -144,6 +158,14 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     log.frame(5, "05060002", 25_700_000)  # the request under the burst merges with it
     log.fault(5, "F5", 25_720_000)
     log.frame(3, TANK, 25_300_000, gap=20_000)
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        log.state(at, lvl=1500, cl=70, tb=tb, flow=3000, ds=180 if 9_000_000 <= at < 12_000_000 else 0,
+                  valve=1, starts=2)
+    log.apply(3, 0, 0, 18_050_000)
+    log.apply(3, 0, 0xFF00, 26_400_000)
+    log.hmi_all([0x0002, 2, 9, 1500, 70, 650, 3000], 18_300_000)
     log.write(tmp_path)
     results = run(tmp_path)
     assert [text for text in results.values() if text.startswith("FAIL")] == []
@@ -328,3 +350,118 @@ def test_busy_bus_fails_utilization(tmp_path: Path) -> None:
         log.frame(1, PUMP, 500_000 + stamp * 5_000)
     log.write(tmp_path)
     assert check(tmp_path, "bus-utilization").startswith("FAIL")
+
+
+def plant_states(log: Log, count: int = 150, step: int = 200_000, **overrides: int) -> None:
+    """One STATE line per 200 ms from 0.2 s to count * 0.2 s."""
+    for index in range(1, count + 1):
+        log.state(index * step, **overrides)
+
+
+def test_scada_mirror_within_tolerance_passes(tmp_path: Path) -> None:
+    log = Log()
+    for stamp in range(10):
+        at = (stamp + 1) * 1_000_000
+        log.state(at, lvl=1500, cl=70, tb=80, flow=3000)
+        log.hmi_all([0, 1, stamp, 1505, 72, 85, 3050], at + 500)
+    log.write(tmp_path)
+    assert check(tmp_path, "scada-mirror").startswith("PASS")
+
+
+def test_scada_mirror_bad_level_fails(tmp_path: Path) -> None:
+    log = Log()
+    for stamp in range(10):
+        at = (stamp + 1) * 1_000_000
+        log.state(at, lvl=1500, cl=70, tb=80, flow=3000)
+        log.hmi_all([0, 1, stamp, 1600, 72, 85, 3050], at + 500)
+    log.write(tmp_path)
+    assert check(tmp_path, "scada-mirror").startswith("FAIL")
+
+
+def test_level_in_band_after_grace_passes(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, lvl=1500)
+    log.write(tmp_path)
+    assert check(tmp_path, "level-band").startswith("PASS")
+
+
+def test_level_overflow_fails(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, lvl=1500)
+    log.state(10_200_000, lvl=2400, ovf=1)
+    log.write(tmp_path)
+    assert check(tmp_path, "level-band").startswith("FAIL")
+
+
+def test_chlorine_in_band_passes(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, cl=70)
+    log.write(tmp_path)
+    assert check(tmp_path, "chlorine-band").startswith("PASS")
+
+
+def test_chlorine_spike_fails(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, cl=70)
+    log.state(12_200_000, cl=160)
+    log.write(tmp_path)
+    assert check(tmp_path, "chlorine-band").startswith("FAIL")
+
+
+def test_turbidity_interlock_closes_and_reopens_passes(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        log.state(at, tb=tb, valve=0 if 18_000_000 <= at < 25_200_000 else 1)
+    log.hmi_all([0x0002, 2, 1, 1500, 70, 650, 3000], 18_300_000)
+    log.apply(3, 0, 0, 18_100_000)
+    log.apply(3, 0, 0xFF00, 25_200_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "turbidity-interlock").startswith("PASS")
+
+
+def test_turbidity_interlock_slow_close_fails(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        log.state(at, tb=tb, valve=0 if 18_000_000 <= at < 25_200_000 else 1)
+    log.hmi_all([0x0002, 2, 1, 1500, 70, 650, 3000], 18_300_000)
+    log.apply(3, 0, 0, 18_700_000)
+    log.apply(3, 0, 0xFF00, 25_200_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "turbidity-interlock").startswith("FAIL")
+
+
+def test_failsafe_dose_180_passes(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.write(tmp_path)
+    assert check(tmp_path, "failsafe-dose").startswith("PASS")
+
+
+def test_failsafe_dose_late_fails(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 10_200_000 <= at < 12_000_000 else 190)
+    log.write(tmp_path)
+    assert check(tmp_path, "failsafe-dose").startswith("FAIL")
+
+
+def test_pump_cycling_within_limit_passes(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, starts=3, fc=0)
+    log.write(tmp_path)
+    assert check(tmp_path, "pump-cycling").startswith("PASS")
+
+
+def test_pump_overtemp_fails(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, starts=3, fc=0)
+    log.state(12_200_000, fc=3)
+    log.write(tmp_path)
+    assert check(tmp_path, "pump-cycling").startswith("FAIL")
