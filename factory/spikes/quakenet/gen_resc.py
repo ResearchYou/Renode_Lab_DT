@@ -20,6 +20,7 @@ from pathlib import Path
 
 PLATFORM = "/opt/renode/platforms/boards/stm32f4_discovery-kit.repl"
 WRAPPER = "/tmp/q/probe/LIS2DW12Bus.cs"
+ACCEL = "/tmp/q/QnAccel.cs"
 ELF = "/tmp/q/build/zephyr/zephyr.elf"
 ROLE_WORD = 0x080FC000
 OVERLAY = "/tmp/q/node/app.overlay"
@@ -31,6 +32,16 @@ ROLE_SENSOR_QUIET = 2
 ROLE_IDLE = 3
 ROLE_CLOCK_REF = 4
 ROLE_CLOCK_LISTEN = 5
+ROLE_FIFO = 6
+ROLE_MMIO = 7
+ACCEL_PATHS = ("i2c", "mmio")
+ACCEL_MMIO_BASE = 0x50001000
+# nvic line 62 (IRQ_CONNECT 62, the hub of the verified csharp-irq-probe); 13 is EXTI0
+ACCEL_MMIO_LINE = "IRQ -> nvic@62"
+ACCEL_MMIO_IRQ = 62
+# hold the sensor back StartMs after the firmware enables it, so the start-up flood is read
+ACCEL_START_MS = 1000
+ACCEL_FILE = "burst.resd"
 
 LATE_BOOT_S = 1.2
 COST_SECONDS = 10
@@ -47,7 +58,7 @@ OVERLAY_I2C1 = "&i2c1 {"
 class Node:
     name: str
     role: int
-    sensor: bool = False
+    sensor: bool | str = False
     resd: str | None = None
     halt: bool = False
     drift_ppm: int | None = None
@@ -65,18 +76,26 @@ def role_word(mode: int, ppm: int | None) -> int:
     return mode if ppm is None else mode | ((ppm & 0xFFFF) << 8)
 
 
-def feed(path: str) -> str:
+def feed(path: str, accel: str = "i2c") -> str:
     # the stock FeedAccelerationSamplesFromRESD cannot find the inner model through the
     # wrapper; LIS2DW12Bus.PlayResd plays the file itself
+    if accel == "mmio":
+        # the model loads the file on its first tick, once the script has left this line
+        return f"sysbus.acc Path @{path}\nsysbus.acc StartMs \"{ACCEL_START_MS}\""
     return f"sysbus.i2c1.acc PlayResd @{path}"
 
 
-def node_lines(node: Node, out_dir: Path) -> list[str]:
+def node_lines(node: Node, out_dir: Path, accel: str = "i2c") -> list[str]:
     lines = [f'mach create "{node.name}"', f"machine LoadPlatformDescription @{PLATFORM}"]
     if node.halt:
         lines.append("cpu IsHalted true")
     lines.append(f"sysbus.nvic Frequency {round(NOMINAL_HZ * (1 + (node.drift_ppm or 0) / 1e6))}")
-    if node.sensor:
+    if node.sensor == "mmio":
+        # the C# include goes at the top of the resc (see write): after a machine exists it
+        # is ignored and the device cannot be created
+        lines.append(f"machine LoadPlatformDescriptionFromString \"acc: Miscellaneous.QnAccel @ sysbus "
+                     f"{ACCEL_MMIO_BASE:#x} {{ {ACCEL_MMIO_LINE} }}\"")
+    elif node.sensor:
         lines.append(f"include @{WRAPPER}")
         lines.append('machine LoadPlatformDescriptionFromString "acc: Sensors.LIS2DW12Bus @ i2c1 0x19 '
                      '{ Interrupt1 -> gpioPortB@0 }"')
@@ -84,7 +103,9 @@ def node_lines(node: Node, out_dir: Path) -> list[str]:
     lines.append(f"sysbus WriteDoubleWord {ROLE_WORD:#010x} {node.role}")
     lines.append(f"sysbus.usart2 CreateFileBackend @{out_dir / (node.name + '.log')} true")
     if node.resd:
-        lines.append(feed(node.resd))
+        # PlayResd takes the whole line as its path, so only the mmio setters get a word
+        kind = node.sensor if node.sensor in ACCEL_PATHS else accel
+        lines.extend(feed(str(out_dir / node.resd), kind).splitlines())
     return lines
 
 
@@ -96,6 +117,8 @@ def finish_lines(index: int, queries: list[str]) -> list[str]:
     """
     lines = [f'log "TAG{index}"']
     lines.extend(f'log "ERR{index}"\n{query}' for query in queries)
+    # a bare query line only logs its result; the change script with the "INS" prefix does too
+    lines.extend(f'log "INS{index}="\n{query}' for query in queries)
     return lines
 
 
@@ -122,17 +145,21 @@ QUERIES = {
     "drift": ["sysbus.cpu ExecutedInstructions"],
     "lateboot": ["sysbus.cpu ExecutedInstructions"],
     "cost": ["sysbus.cpu ExecutedInstructions"],
+    "path": ["sysbus.cpu ExecutedInstructions", "sysbus.i2c1.acc ResdApplied",
+             "sysbus.acc Ticks", "sysbus.acc Count", "sysbus.acc Underruns"],
 }
 
 
-def finish(ex: str, node_count: int) -> list[str]:
+def finish(ex: str, nodes: list[Node]) -> list[str]:
     lines: list[str] = []
-    for i in range(node_count):
+    for i, node in enumerate(nodes):
         lines.append(f'mach set "n{i}"')
-        if ex == "resd":
-            lines.extend(finish_lines(i, QUERIES[ex]))
-        else:
-            lines.extend(finish_lines(i, QUERIES[ex]))
+        # the mmio and idle machines have no I2C sensor to query; QnAccel has its own counters
+        query = [q for q in QUERIES[ex]
+                 if (not q.startswith("sysbus.i2c1.acc") or node.sensor == "i2c")
+                 and (not q.startswith("sysbus.acc") or node.sensor == "mmio")]
+        if query:
+            lines.extend(finish_lines(i, query))
     return lines
 
 
@@ -151,6 +178,33 @@ def fast_overlay() -> str:
     return FAST_I2C_OVERLAY
 
 
+# qn-sp4 sensor paths, one row per question. "machines" holds the sensor machines; "idle" adds
+# idle ones, which print a line per second so a stall shows in the log.
+PATH_ROWS = {
+    "q1": {"machines": 1, "mode": ROLE_SENSOR_ALL, "sensor": "i2c"},
+    "q1-idle": {"machines": 1, "mode": ROLE_IDLE},
+    "q1-quiet": {"machines": 1, "mode": ROLE_SENSOR_QUIET, "sensor": "i2c"},
+    "q2": {"machines": 1, "mode": ROLE_FIFO, "sensor": "i2c"},
+    "q3": {"machines": 1, "mode": ROLE_MMIO, "sensor": "mmio"},
+    "q4-4": {"machines": 4, "mode": ROLE_MMIO, "sensor": "mmio"},
+    "q4-7": {"machines": 7, "idle": 1, "mode": ROLE_MMIO, "sensor": "mmio"},
+}
+PATH_QUERIES = ["sysbus.cpu ExecutedInstructions"]
+
+
+def path_nodes(row: str, out_dir: Path) -> list[Node]:
+    spec = PATH_ROWS[row]
+    nodes = []
+    for i in range(spec["machines"]):
+        # the feed needs a sensor peripheral, an idle row like q1-idle has none
+        sensor = spec.get("sensor", False)
+        nodes.append(Node(f"n{i}", spec["mode"], sensor=sensor,
+                          resd=ACCEL_FILE if sensor else None))
+    for i in range(spec.get("idle", 0)):
+        nodes.append(Node(f"n{len(nodes)}", ROLE_IDLE))
+    return nodes
+
+
 def experiment_for(ex: str, row: str, seconds: float, out_dir: Path) -> Experiment:
     if ex == "const":
         node = Node("n0", ROLE_SENSOR_ALL, sensor=True, resd=str(out_dir / "const.resd"))
@@ -165,6 +219,10 @@ def experiment_for(ex: str, row: str, seconds: float, out_dir: Path) -> Experime
     if ex == "lateboot":
         return Experiment([Node("n0", ROLE_CLOCK_REF), Node("n1", ROLE_CLOCK_LISTEN, drift_ppm=180, halt=True)],
                           late_commands(seconds))
+    if ex == "path":
+        if row not in PATH_ROWS:
+            raise ValueError(f"unknown row {row!r}")
+        return Experiment(path_nodes(row, out_dir), normal_commands(seconds))
     if ex == "cost":
         if row not in "abcdefg":
             raise ValueError(f"unknown row {row!r}")
@@ -177,7 +235,7 @@ def experiment_for(ex: str, row: str, seconds: float, out_dir: Path) -> Experime
 
 
 def write(ex: str, out_dir: Path, *, seconds: float, row: str, quantum_us: int | None,
-          overlay: str | None) -> int:
+          overlay: str | None, accel: str = "i2c") -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
         plan = experiment_for(ex, row, seconds, out_dir)
@@ -187,14 +245,19 @@ def write(ex: str, out_dir: Path, *, seconds: float, row: str, quantum_us: int |
     plan.quantum_us = quantum_us
     plan.overlay = overlay
     # serial execution: without it two runs of the same script differ (review run cz-qn-det1)
-    lines: list[str] = ['emulation CreateUARTHub "radio"', 'emulation SetGlobalSerialExecution true']
+    # the harness comments out the "emulation SetUserDataPrefix" line and writes the row dir
+    # into a second one; the machine logs then land beside the console
+    lines: list[str] = [f"# emulation SetUserDataPrefix {out_dir.resolve()}"]
+    if any(node.sensor == "mmio" for node in plan.nodes):
+        lines.append(f"include @{ACCEL}")
+    lines += ['emulation CreateUARTHub "radio"', 'emulation SetGlobalSerialExecution true']
     for node in plan.nodes:
-        lines.extend(node_lines(node, out_dir))
+        lines.extend(node_lines(node, out_dir, accel))
         lines.extend([f'mach set "{node.name}"', "connector Connect sysbus.usart3 radio"])
     if plan.quantum_us:
         lines.append(f'emulation SetGlobalQuantum "00:00:00.{plan.quantum_us:06d}"')
     lines.extend(plan.commands)
-    lines.extend(finish(ex, len(plan.nodes)))
+    lines.extend(finish(ex, plan.nodes))
     lines.append("quit")
     name = ex if not row else f"{ex}-{row}"
     resc = out_dir / f"{name}.resc"
@@ -209,7 +272,9 @@ def write(ex: str, out_dir: Path, *, seconds: float, row: str, quantum_us: int |
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--experiment", choices=["const", "resd", "drift", "lateboot", "cost"], required=True)
+    parser.add_argument("--experiment", choices=["const", "resd", "drift", "lateboot", "cost", "path"],
+                        required=True)
+    parser.add_argument("--accel", choices=ACCEL_PATHS, default="i2c")
     parser.add_argument("--row", default="")
     parser.add_argument("--seconds", type=float)
     parser.add_argument("--quantum-us", type=int)
@@ -218,7 +283,7 @@ def main() -> int:
     args = parser.parse_args()
     default = {"resd": RESD_SECONDS, "const": CONST_SECONDS}.get(args.experiment, COST_SECONDS)
     return write(args.experiment, args.out_dir, seconds=args.seconds or default, row=args.row,
-                 quantum_us=args.quantum_us, overlay=args.overlay)
+                 quantum_us=args.quantum_us, overlay=args.overlay, accel=args.accel)
 
 
 if __name__ == "__main__":
