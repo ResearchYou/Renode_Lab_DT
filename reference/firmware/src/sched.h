@@ -23,6 +23,19 @@ uint64_t sched_now_us(void);
 /* Values from a unit-3 reply. */
 void sched_level(uint16_t level_mm);
 
+/* The analyzer replied with its status valid bit (cleared when it goes offline). */
+void sched_analyzer_valid_set(bool valid);
+bool sched_analyzer_valid(void);
+
+/* Last values the control loop wrote, so it only sends a change. */
+bool sched_pump_run_seen(void);
+uint16_t sched_speed_seen(void);
+void sched_note_pump(bool run, uint16_t speed_pct);
+bool sched_valve_seen(void);
+void sched_note_valve(bool open);
+uint16_t sched_dose_seen(void);
+void sched_note_dose(uint16_t dose_ml_h);
+
 /* The mirror the HMI registers are written from: level, chlorine, turbidity, flow. */
 void sched_mirror(uint16_t level_mm, uint16_t cl_x100, uint16_t turb_x100, uint16_t flow_x10);
 

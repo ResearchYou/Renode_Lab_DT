@@ -36,7 +36,7 @@ int main(void)
     tx_init();
     sched_init();
     k_sleep(K_MSEC(5));
-    printk("PLC BOOT t=%llu speed=%u dose=%u\n", (unsigned long long)sched_now_us(), 60u, 190u);
+    printk("PLC BOOT t=%llu speed=%u dose=%u\n", (unsigned long long)sched_now_us(), 70u, 180u);
     action_poll_tank();
     actions_boot();
     online_lines();

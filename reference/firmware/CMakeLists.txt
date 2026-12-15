@@ -6,6 +6,7 @@ project(aqualine_reference)
 target_sources(app PRIVATE
     src/actions.c
     src/bus_uart.c
+    src/control.c
     src/main.c
     src/modbus.c
     src/sched.c

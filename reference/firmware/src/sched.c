@@ -80,17 +80,77 @@ uint64_t sched_now_us(void)
     return now_us();
 }
 
+static bool analyzer_valid;
+static bool pump_run_seen;
+static uint16_t speed_seen;
+static bool valve_seen = true;
+static uint16_t dose_seen = 190u;
+
 void sched_level(uint16_t level_mm)
 {
     (void)level_mm;
 }
 
+void sched_analyzer_valid_set(bool valid)
+{
+    analyzer_valid = valid;
+}
+
+bool sched_analyzer_valid(void)
+{
+    return analyzer_valid;
+}
+
+bool sched_pump_run_seen(void)
+{
+    return pump_run_seen;
+}
+
+uint16_t sched_speed_seen(void)
+{
+    return speed_seen;
+}
+
+void sched_note_pump(bool run, uint16_t speed_pct)
+{
+    pump_run_seen = run;
+    speed_seen = speed_pct;
+}
+
+bool sched_valve_seen(void)
+{
+    return valve_seen;
+}
+
+void sched_note_valve(bool open)
+{
+    valve_seen = open;
+}
+
+uint16_t sched_dose_seen(void)
+{
+    return dose_seen;
+}
+
+void sched_note_dose(uint16_t dose_ml_h)
+{
+    dose_seen = dose_ml_h;
+}
+
+static uint16_t mirror_level, mirror_cl, mirror_turb, mirror_flow;
+static bool mirror_known;
+
 void sched_mirror(uint16_t level_mm, uint16_t cl_x100, uint16_t turb_x100, uint16_t flow_x10)
 {
-    (void)level_mm;
-    (void)cl_x100;
-    (void)turb_x100;
-    (void)flow_x10;
+    if (mirror_known && level_mm == mirror_level && cl_x100 == mirror_cl && turb_x100 == mirror_turb &&
+        flow_x10 == mirror_flow) {
+        return;
+    }
+    mirror_level = level_mm;
+    mirror_cl = cl_x100;
+    mirror_turb = turb_x100;
+    mirror_flow = flow_x10;
+    mirror_known = true;
 }
 
 void sched_alarm_changed(void)
@@ -115,6 +175,11 @@ void sched_offline(uint8_t unit)
 
     if (item != NULL) {
         item->online = false;
+        /* the next try is the offline probe a second on, not the overdue poll slot */
+        item->due_us = item->last_try_us + SCHED_PROBE_INTERVAL_US;
+        if (unit == UNIT_ANALYZER) {
+            analyzer_valid = false;
+        }
         sched_alarm_bits();
     }
 }
@@ -125,6 +190,9 @@ void sched_online_again(uint8_t unit)
 
     if (item != NULL) {
         item->online = true;
+        if (unit == UNIT_ANALYZER) {
+            analyzer_valid = false;
+        }
         sched_alarm_bits();
     }
 }
@@ -225,6 +293,8 @@ bool sched_run(uint64_t due_us)
         return true;
     }
     if (next_alarm_us != UINT64_MAX && due_us >= next_alarm_us) {
+        /* Only the HMI write: the regular polls keep their own slots, so a forced tank or
+         * analyzer poll does not crowd the retry spacing of a transaction in progress. */
         next_alarm_us = UINT64_MAX;
         note(&items[HMI]);
         action_hmi_write();
@@ -248,8 +318,11 @@ bool sched_run(uint64_t due_us)
         note(&items[0]);
         action_poll_tank();
         k_sleep(K_USEC(HMI_GAP_US));
-        note(&items[1]);
-        action_poll_analyzer();
+        /* an offline analyzer is probed on its own 1 s slot, not from here */
+        if (items[1].online) {
+            note(&items[1]);
+            action_poll_analyzer();
+        }
         items[HMI].due_us = end + items[HMI].period_us;
         return true;
     }
