@@ -19,7 +19,7 @@ RESC="$WORK/halo.resc"
 FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-300}"
-LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end )'
+LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+$|sci-sent block=[0-9]+$|sci-out block=[0-9]+ )'
 
 rm -rf "$WORK"
 mkdir -p "$OUT"
@@ -93,6 +93,23 @@ for kind in sync hk hk-orphan clock; do
 done
 echo "== frames 299-303, 400, 500"
 grep -E '^HALO_EV t=[0-9]+ (hk|hk-orphan) frame=(299|30[0-3]|400|500) ' "$GOOD" || echo "(none)"
+echo "== plan"
+grep -E ' plan ' "$GOOD" || echo "(none)"
+echo "== science counts"
+echo "sci-sent: $(grep -cE '^HALO_EV t=[0-9]+ sci-sent ' "$GOOD" || true)"
+echo "sci-out: $(grep -cE '^HALO_EV t=[0-9]+ sci-out ' "$GOOD" || true)"
+echo "ok=0: $(grep -c ' ok=0 ' "$GOOD" || true)"
+echo "== sci-out of blocks 9-11"
+grep -E '^HALO_EV t=[0-9]+ sci-out block=(9|1[01]) ' "$GOOD" || echo "(none)"
+echo "== sci-out latency"
+grep -oE '^HALO_EV t=[0-9]+ sci-out block=[0-9]+ lat=[0-9]+ ' "$GOOD" |
+    awk '{ print substr($5, 5) + 0 }' 2>/dev/null |
+    sort -n |
+    awk '{ v[++n] = $1 }
+        END {
+            if (n == 0) { print "sci-out lat: no usable block"; exit }
+            printf "sci-out lat: n=%d min=%d median=%d max=%d\n", n, v[1], v[int((n + 1) / 2)], v[n]
+        }' || true
 echo "== end line"
 grep -E ' end ' "$GOOD" || echo "(none)"
 echo "== first 5"
