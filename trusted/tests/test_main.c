@@ -494,6 +494,10 @@ int main(int argc, char **argv)
         TESTS[i].fn();
         ran++;
     }
-    printf("%d tests, %d failed\n", ran, failures);
+    if (failures == 0) {
+        printf("%d tests, all passed\n", ran);
+    } else {
+        printf("%d tests, %d failures\n", ran, failures);
+    }
     return failures == 0 ? 0 : 1;
 }
