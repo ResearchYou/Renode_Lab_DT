@@ -21,6 +21,8 @@
 #define REG_ACC_Z     0x0C
 #define REG_BARO_SEQ  0x10
 #define REG_BARO_P    0x14
+#define REG_RANGE_SEQ 0x18
+#define REG_RANGE_MM  0x1C
 #define REG_RC_SEQ    0x20
 #define REG_RC_ARM    0x24
 #define REG_RC_ALT_MM 0x28
@@ -36,6 +38,7 @@
 #define MODE_IDLE 1
 #define MODE_PWM  2
 #define MODE_FLY  4
+#define MODE_FLY_Q2 14 /* the fly app plus the Q2 ramp: one .resc serves Q2 and Q4 */
 
 /* The Kconfig symbol, set with west build -- -DCONFIG_APP_MODE=<n> */
 #define APP_MODE CONFIG_APP_MODE
@@ -46,12 +49,15 @@
 #define BARO_SRC 1
 #endif
 #ifndef HOVER
-#define HOVER 0.60
+#define HOVER 0.55
 #endif
 
 #define REPORT_MS 100
 #define PWM_PERIOD_US 2500u   /* 400 Hz */
 #define PWM_OFF_US 1000u
+/* LOOP bit 31: the last PWM write of the Q2 ramp, so the plant can leave the ramp's LOOP
+ * writes out of the latency statistics. */
+#define LOOP_RAMP_OVER 0x80000000u
 
 static K_SEM_DEFINE(imu_sem, 0, 1);
 static const struct device *const pwm = DEVICE_DT_GET(DT_NODELABEL(pwm3));
@@ -94,8 +100,9 @@ static void set_pulses(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3)
 	const uint32_t pulses[4] = { p0, p1, p2, p3 };
 	uint32_t failed = 0;
 
+	/* Zephyr numbers the STM32 PWM channels 1-4, so CCR1..4 are channels 1..4. */
 	for (uint32_t i = 0; i < 4; i++) {
-		int rc = pwm_set(pwm, i, PWM_USEC(PWM_PERIOD_US), PWM_USEC(pulses[i]),
+		int rc = pwm_set(pwm, i + 1, PWM_USEC(PWM_PERIOD_US), PWM_USEC(pulses[i]),
 				 PWM_POLARITY_NORMAL);
 
 		if (rc != 0) {
@@ -153,10 +160,13 @@ static void pwm_ramp(void)
 	k_msleep(100);
 	set_pulses(steps[3], steps[2], steps[1], steps[0]);
 	printk("Q2 final 2000 1500 1250 1000\n");
+	HUB(REG_LOOP) = LOOP_RAMP_OVER;
 }
 
 struct est {
 	bool have_prev;
+	uint32_t t0;
+	bool was_arm;
 	double alt;
 	double prev_alt;
 	double ref;
@@ -188,8 +198,10 @@ static uint32_t clamp_pulse(long p)
 	return (uint32_t)clampd((double)p, 1000.0, 2000.0);
 }
 
-/* Crude P loop: baro altitude against a reference taken in the first 0.5 s, direction from
- * the baro difference. Hover feed-forward 0.60 everywhere, +-0.05 per m of error. */
+/* Crude P loop: baro altitude against the launch altitude, direction from the baro
+ * difference. Thrust is 0.3u + 0.7u^2 of 16.5 N against 1.15-1.40 kg, so full power
+ * (31 cm/s^2 net) sits just above hover at 1.15 kg: a 0.55 hover feed-forward leaves only
+ * ~1 cm/s^2 of P authority and the craft climbs gently. */
 static void control_step(void)
 {
 	uint32_t seq = HUB(REG_IMU_SEQ);
@@ -219,12 +231,21 @@ static void control_step(void)
 	}
 	alt = est.have_baro ? est.baro_alt : 0.0;
 	if (!est.have_prev) {
+		est.t0 = now;
 		est.ref = alt;
 		est.alt_f = alt;
 		est.prev_alt = alt;
 		est.have_prev = true;
 	}
-	if (now < 500) {
+	/* Reference (ground) altitude: re-taken the moment the craft arms, after half a second
+	 * of standing (the baro filter needs it), then slowly filtered. The ground row is a
+	 * full-scale offset (random p0), so the error is only relative. */
+	if (arm && !est.was_arm) {
+		est.t0 = now;
+		est.ref = alt;
+	}
+	est.was_arm = arm != 0;
+	if (k_uptime_get_32() - est.t0 < 500) {
 		est.ref = est.ref * 0.98 + alt * 0.02;
 	}
 	if (dt > 0.0 && dt < 0.1) {
@@ -259,15 +280,18 @@ static void fly_loop(void)
 {
 	uint32_t last_report = 0;
 
+	printk("Q4 fly loop: tick=%u\n", k_uptime_get_32());
+
 	while (true) {
 		k_sem_take(&imu_sem, K_FOREVER);
 		control_step();
 		uint32_t now = k_uptime_get_32();
 
-		if (now - last_report >= 1000) {
+		if (now - last_report >= 500) {
 			last_report = now;
-			printk("Q4 t=%u loops=%u isr=%u seq=%u alt_cm=%d\n", now, loop_count,
-			       isr_calls, HUB(REG_IMU_SEQ), (int)(HUB(REG_BARO_P) / (11.9 * 16.0) * 100));
+			printk("Q4 t=%u loops=%u isr=%u seq=%u alt_cm=%d arm=%u sp=%u\n", now, loop_count,
+			       isr_calls, HUB(REG_IMU_SEQ), (int)(HUB(REG_BARO_P) / (11.9 * 16.0) * 100),
+			       HUB(REG_RC_ARM), HUB(REG_RC_ALT_MM));
 		}
 	}
 }
@@ -280,7 +304,9 @@ int main(void)
 		return 0;
 	}
 	hub_init();
-	if (APP_MODE == MODE_PWM) {
+	/* No CCR reset: Renode's TIM3 did not change through it once the machine ran, so the
+	 * reset only hid a PWM whose schedule never started. The fly image serves Q2 as well. */
+	if (APP_MODE == MODE_PWM || APP_MODE == MODE_FLY_Q2) {
 		pwm_ramp();
 	}
 	if (APP_MODE == MODE_FLY) {

@@ -19,18 +19,15 @@ echo "== tmp: $(ls -la /tmp/run /tmp/out | tr '\n' '|')"
 t_us() { date +%s%6N; }
 
 # renode_run NAME RESC WALL_TIMEOUT_S: leaves $OUT/runs/NAME/{out.txt,mem_kb,uart.txt,plant.csv}.
+# Peak memory is Renode's own VmHWM, measured by `time -v`; the old /proc walk read the
+# `timeout` wrapper (about 1.6 MB).
 renode_run() {
-    local name="$1" resc="$2" to="$3" pid m=0 v rc
+    local name="$1" resc="$2" to="$3" rc
     mkdir -p "$OUT/runs/$name"
-    ( timeout "$to" renode --disable-xwt --console -e "include @$resc" < /dev/null > "$OUT/runs/$name/raw.txt" 2>&1 ) &
-    pid=$!
-    while kill -0 "$pid" 2>/dev/null; do
-        v=$(awk '/VmHWM/ {print $2}' "/proc/$pid/status" 2>/dev/null)
-        if [ -n "$v" ] && [ "$v" -gt "$m" ]; then m=$v; fi
-        sleep 0.2
-    done
-    wait "$pid"; rc=$?
-    echo "$m" > "$OUT/runs/$name/mem_kb"
+    timeout "$to" /usr/bin/time -v -o "$OUT/runs/$name/time.txt" \
+        renode --disable-xwt --console -e "include @$resc" < /dev/null > "$OUT/runs/$name/raw.txt" 2>&1
+    rc=$?
+    awk '/Maximum resident set size/ {print $NF}' "$OUT/runs/$name/time.txt" > "$OUT/runs/$name/mem_kb"
     sed 's/\x1b\[[0-9;]*m//g' "$OUT/runs/$name/raw.txt" > "$OUT/runs/$name/out.txt"
     if [ -f /tmp/out/uart.txt ]; then
         cp /tmp/out/uart.txt "$OUT/runs/$name/uart.txt"
@@ -38,6 +35,8 @@ renode_run() {
     fi
     if [ -f /tmp/run/plant.csv ]; then
         cp /tmp/run/plant.csv "$OUT/runs/$name/plant.csv"
+        cp /tmp/run/plant.csv /tmp/run/$name.csv # TEMP per-case copy
+        rm -f /tmp/run/plant.csv
         rm -f /tmp/run/plant.csv
     fi
     if [ -n "${RENODE_DEBUG:-}" ]; then
@@ -52,10 +51,10 @@ renode_run() {
 faults() {
     if grep -qE "error executing|Could not|compilation errors" "$OUT/runs/$1/out.txt"; then
         echo "== CASE $1 faults:"
-        grep -hE "error executing|Could not|compilation errors" "$OUT/runs/$1/out.txt" | head -5
+        grep -hE "error executing|Could not|compilation errors|error CS[0-9]+" "$OUT/runs/$1/out.txt" | head -5
         return 1
     fi
-    echo "== CASE $1 faults: none"
+    echo "== CASE $1 faults: $(grep -cE 'error executing|Could not|compilation errors' "$OUT/runs/$1/out.txt")"
 }
 
 # run_case NAME MODE SEED SECONDS WALL_TIMEOUT_S
@@ -69,6 +68,13 @@ run_case() {
     wall=$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.2f", (b-a)/1e6}')
     rps=$(awk -v w="$wall" -v s="$secs" 'BEGIN{printf "%.1f", w/s}')
     echo "== CASE $name mode=$mode seed=$seed secs=$secs rc=$rc wall=$wall wall_per_vs=$rps mem_kb=$(cat "$OUT/runs/$name/mem_kb")"
+    # `lab run` copies only the log back; these markers carry the evidence in it.
+    echo "@@CSV $name $(sed -n '2p' "$OUT/runs/$name/plant.csv")"
+    if [ -n "${PLANT_DEBUG:-}" ]; then
+        echo "-- plant log $name, Q2 step and CCR rows:"
+        grep -E "Q2 step" "$OUT/runs/$name/uart.txt" | sed 's/^/uart: /'
+        awk -F, -v a="$OUT/runs/$name/plant.csv" 'BEGIN{}' ; sed -n '118,136p' "$OUT/runs/$name/plant.csv" | sed 's/^/csv: /'
+    fi
     if faults "$name"; then echo "== CASE $name ok"; fi
 }
 
@@ -98,6 +104,34 @@ csv_mean() {
         "$OUT/runs/$1/plant.csv"
 }
 csv_pulses() { awk -F, -v a="$2" '$1>=a { printf "%d,", $4 }' "$OUT/runs/$1/plant.csv" | head -c 400; }
+# The row of the first firmware write of the ramp, with SIM=t. SIM=t only gives 1000 us to the
+# four channels (the fly image's Q2 start), so the first non-off row is the ramp; in the q2 app
+# u0 is 0 before the first TIM3 write, so any row from SIM on marks the ramp start.
+pwm_on_us() {
+    local f="$OUT/runs/$1/plant.csv" a="${2:-0}" # awk -v skips the next word on an empty var
+    if [ -n "${SIM:-}" ]; then
+        awk -F, -v a="$a" '$1>=a && $4+0 != 1000 { print $1; exit }' "$f"
+    else
+        awk -F, -v a="$a" '$1>=a { print $1; exit }' "$f"
+    fi
+}
+q2_rows() { awk -F, -v a="$2" -v b="$(($2 + 20000))" '$1>=a && $1<=b { printf "%s %s,%s,%s,%s | ", $1, $4, $5, $6, $7 }' "$OUT/runs/$1/plant.csv"; }
+# Every set a Q2 step line prints must show in the CSV within 10 ms of the ramp start, in
+# uart order; the two rounds revisit step 0 to 3, so the window grows by one step each 100 ms.
+q2_check() {
+    local start ok=0 bad=0 want got i=0
+    start=$(pwm_on_us "$1" "${2:-0}")
+    printf 'K2 ramp started at t_us=%s\n' "$start"
+    [ -n "$start" ] || { echo "the first ramp set never reached the CSV"; return 1; }
+    while read -r line; do
+        want="${line#*pulses=}"
+        got=$(awk -F, -v a="$start" -v b="$(($start + 10000 + i * 100000))" -v w="${want// /,}" \
+            '$1>=a && $1<=b && $4","$5","$6","$7==w { print $1; exit }' "$OUT/runs/$1/plant.csv")
+        if [ -n "$got" ]; then ok=$((ok + 1)); echo "Q2 hit want=$want at $got"; else bad=$((bad + 1)); echo "Q2 MISS want=$want"; fi
+        i=$((i + 1))
+    done < <(grep -E "^Q2 step=" "$OUT/runs/$1/uart.txt")
+    echo "steps=$((ok + bad)) matched=$ok missed=$bad"
+}
 
 cat > "$OUT/precise.conf" <<CONF
 CONFIG_TICKLESS_KERNEL=n
@@ -108,12 +142,13 @@ case "$PRECISE" in
 1) printf 'CONFIG_PM=y\nCONFIG_PM_DEVICE=y\nCONFIG_PM_MIN_RESIDENCY_SUSPEND_TICKS=1\n' >> "$OUT/precise.conf" ;;
 2) printf 'CONFIG_SYS_POWER=y\nCONFIG_PM=y\n' >> "$OUT/precise.conf" ;;
 esac
+# The acceptance command sets RENODE_DEBUG=1; the run then prints Renode's own output.
 echo "== config: $(tr '\n' ' ' < "$OUT/precise.conf")"
 
 echo "== build"
 build q1 1 "$OUT/precise.conf" || { echo "== BUILD FAILED"; exit 1; }
 build q2 2 "$OUT/precise.conf" || { echo "== BUILD FAILED"; exit 1; }
-if [ "${FLY:-0}" = 1 ]; then build fly 4 "$OUT/precise.conf" || { echo "== BUILD FAILED"; exit 1; }; fi
+if [ "${FLY:-0}" = 1 ]; then build fly 14 "$OUT/precise.conf" || { echo "== BUILD FAILED"; exit 1; }; fi
 
 if [ "${PROBE:-0}" = 1 ]; then
     for dev in timers3 nvic; do
@@ -133,14 +168,44 @@ grep -E "^Q1 " "$OUT/runs/q1/uart.txt" | tail -4
 grep -E "RUN_END|start" "$OUT/runs/q1/out.txt" | cut -c1-200
 echo "== Q1 csv: $(csv_summary q1)"
 
-use_elf q2
-run_case q2 2 1234 3 300
-grep -E "^Q2 " "$OUT/runs/q2/uart.txt" | tail -20
-grep -iE "pwm|gpio|stm32" "$OUT/runs/q2/out.txt" | head -20
+rm -f /tmp/run/plant.csv # a Q1 run that wrote no CSV leaves its rows behind
+if [ "${FLY:-0}" = 1 ]; then
+    # The fly image serves Q2 too: it starts every channel with the TIM3 probe (SIM=t), and
+    # the ramp goes on from there.
+    use_elf fly
+    run_case q2 14 1234 3 300
+    SIM=t
+else
+    use_elf q2
+    run_case q2 2 1234 3 300
+fi
+grep -E "^Q2 |^qdfc" "$OUT/runs/q2/uart.txt" | head -14
 echo "== Q2 csv, pulses t=1.0 s on: $(csv_pulses q2 1000000)"
+printf 'K2 check (ramp row %s, first rows %s):\n' "$(pwm_on_us q2)" "$(awk -F, 'NR>1 && NR<=4 {printf "%s ", $1}' "$OUT/runs/q2/plant.csv")"
+q2_check q2
 
 if [ "${FLY:-0}" = 1 ]; then
     use_elf fly
+    if [ "${FLY_SECS:-50}" != 50 ]; then
+        # Q4 step 1: the short run, to see whether the loop arms and flies at all.
+        # The .resc is mode 4, so the ELF must be the mode 4 fly image, not the mode 14 q2 one.
+        build q4x 4 "$OUT/precise.conf" || { echo "== BUILD FAILED"; exit 1; }
+        use_elf q4x
+        run_case q4s 4 1234 "$FLY_SECS" 600
+        grep -iE "pwm|SR |PLANT|error" "$OUT/runs/q4s/out.txt" | head -20 | cut -c1-200
+        grep -hE "Q2 tim3|Q1 t=2900|PWM set failed" "$OUT/runs/q1/uart.txt" "$OUT/runs/q4s/uart.txt" 2>/dev/null | head -4
+        for a in 1000000 3000000; do echo "== Q4 short pulses at ${a} us: $(csv_pulses q4s "$a")"; done
+        grep -aE "^(Q4 |Q2 step|Q2 final)" "$OUT/runs/q4s/uart.txt" | head -14
+        echo "== Q4 uart bytes=$(stat -c %s "$OUT/runs/q4s/uart.txt" 2>/dev/null)"
+        grep -aoE "PLANT: 0.400s [^|]*|qdfc mode=[0-9]+" "$OUT/runs/q4s/uart.txt" | head -2
+        echo "== Q4 short z per second, u0, baro_reg: $(awk -F, 'NR>1 && $1 % 1000000 == 0 { printf "%d:z=%s,u0=%s,baro=%s ", $1/1000000, $2, $4, $9 }' "$OUT/runs/q4s/plant.csv")"
+        grep -E "baro|RC_ARM|alt" "$OUT/runs/q4s/uart.txt" | head -6
+        echo "== Q4 plant: $(grep -E 'PLANT: .*(bus |LATENCY|end)' "$OUT/runs/q4s/out.txt" | cut -c1-120 | tr '\n' '|')"
+        echo "== Q4 first PWMDBG, z: $(grep -E 'PWMDBG' "$OUT/runs/q4s/out.txt" | head -25 | cut -c1-120 | tr '\n' '|')"
+        echo "== Q4 z rows: $(awk -F, 'NR>1 && NR<=60 { printf "%s:%s ", $1, $2 }' "$OUT/runs/q4s/plant.csv")"
+    else
+    build q4x 4 "$OUT/precise.conf" || { echo "== BUILD FAILED"; exit 1; }
+    use_elf q4x
     run_case q4a 4 1234 50 1500
     run_case q4b 4 1234 50 1500
     if cmp -s "$OUT/runs/q4a/plant.csv" "$OUT/runs/q4b/plant.csv"; then
@@ -157,7 +222,11 @@ if [ "${FLY:-0}" = 1 ]; then
     grep -hE "RUN_END|LATENCY" "$OUT/runs/q4a/out.txt" "$OUT/runs/q4b/out.txt" | cut -c1-250
     grep -E "gust|buoy|brownout|stuck|RC_ARM" "$OUT/runs/q4a/out.txt" | head -12
     grep -E "^Q4 " "$OUT/runs/q4a/uart.txt" | head -8
+    grep -E "^Q4 " "$OUT/runs/q4a/uart.txt" | head -8
+    echo "== Q4 z per second (t_s:z_m): $(awk -F, 'NR>1 && $1 % 1000000 == 0 { printf "%d:%.2f ", $1/1000000, $2 }' "$OUT/runs/q4a/plant.csv")"
     echo "== Q4b pulses at 15 s: $(csv_pulses q4b 15000000)"
+    echo "== Q4 u0..u3 at 15 s: $(awk -F, 'NR>1 && $1 >= 15000000 { printf "%s ", $4","$5","$6","$7; exit }' "$OUT/runs/q4a/plant.csv")"
+    fi
 fi
 
 DATE_S; echo "== end"

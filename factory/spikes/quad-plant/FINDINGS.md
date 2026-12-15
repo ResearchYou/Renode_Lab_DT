@@ -39,8 +39,37 @@ review:
   - `IRQ_CONNECT(62, 0, hub_isr, NULL, 0)`.
 - CSV: 300 rows, `t_us` in steps of exactly 10000.
 
-## Q2 so far (cz-qd-fix4)
+## Q2: PWM read-back from TIM3 (qd-sp1b2)
 
-- `pwm_set(pwm, 0, ...)` fails: STM32 PWM channels are numbered 1-4.
-- The CSV's four motor columns are the last `LOOP` value, not TIM3. Read-back is still open.
-- `run_spike.sh`'s `mem_kb` is the memory of the `timeout` wrapper (about 1.6 MB), not of Renode.
+- `pwm_set(pwm, 0, ...)` fails: STM32 PWM channels are numbered 1-4. `set_pulses` now calls
+  `pwm_set(pwm, i + 1, ...)`.
+- The read-back is the real TIM3 through the system bus,
+  `machine.GetSystemBus(this)` once in the constructor and then `ReadDoubleWord(0x4000042C)`
+  (ARR) and `0x40000434..0x40000440` (CCR1..4) on every physics tick. `GetSystemBus` compiles
+  first try; no fallback registers were needed. `IBusController.Log` does not exist: log
+  through `this.Log` and pass the bus value in.
+- **Renode's TIM3 does not tick at the overlay's 84 MHz.** A 1000 us pulse (`PSC` 84) leaves
+  CCR1 988 with ARR 2469, i.e. a 241.795 MHz TIM3 clock (`CCR = us * 241.795`). At 84 MHz CCR
+  would be 82.8 for that pulse and `248` for 2500 us, which is why every row was "off".
+  ARR is still 2469 (2500 us), so the period is right; only the clock differs. The hub
+  converts with the measured 241.795 MHz, which reads 1000/1250/1500/2000 us back exactly.
+- After the conversion the CSV follows the PWM (qd-sp1b2-q2-7 and later).
+- Still open: the Q2 *check* never matched, because Zephyr's `set_pulses` writes the four
+  channels one by one and a bus snapshot can catch a half-updated set (1500,1000,1000,1000).
+- `run_spike.sh`'s `mem_kb` was the memory of the `timeout` wrapper (about 1.6 MB), not of
+  Renode; it is now `/usr/bin/time -v` ("Maximum resident set size"), about 0.7-0.8 GB.
+- Still open: in the first full run (qd-sp1b2-all) the TIM3 read-back of the *later* runs never
+  saw a value change: every plane stuck at 8 us from 10 ms on even while the firmware
+  printed 1000-2000 us. The whole Q4 column of that run is therefore not usable.
+- Second finding of that run: the first read (tick 1) returned 65535 on CCR1..4 even though
+  the firmware probe read 0xFFF at main; they do settle by tick 3, so SamplePwm retries.
+
+## Q4: closed loop (qd-sp1b2-q4-*)
+
+- The plant only stepped physics once `MODE` was non-zero; it now steps on `armed` alone.
+  `k_uptime_get_32()` is in ms, not ticks.
+- The craft armed, commanded `sp=1500` and stood still (q4-11): full power was below the
+  1.40 kg weight, so the feed-forward 0.60 could only fall with altitude. Two firmware fixes:
+  hover feed-forward 0.55, and the reference altitude is re-taken when arming instead of
+  being the unseeded first baro reading (the ground row is a random 100 kPa offset).
+  After them it leaves the pad (q4-12 onward).
