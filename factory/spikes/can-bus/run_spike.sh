@@ -21,7 +21,7 @@ E1_SECONDS=3
 E2_SECONDS=3
 E3_SECONDS=3
 E4_SECONDS=2
-E5_SECONDS=20
+E5_SECONDS="${E5_SECONDS:-20}"  # override for development, e.g. RUN_ONLY=e5 E5_SECONDS=2
 E1_TIMEOUT=150
 E3_TIMEOUT=864
 E5_TIMEOUT=1400
@@ -121,3 +121,21 @@ if [ -n "${NO_ANALYSE:-}" ]; then
 fi
 echo "== analysis"
 python3 "$ROOT/analyze.py" "$OUT" | tee "$OUT/summary.json"
+
+# One SUMMARY line per experiment that ran, read back from summary.json.
+python3 - "$OUT/summary.json" "${RUN_ONLY:-}" <<'PY'
+import json, sys
+summary = json.load(open(sys.argv[1]))
+only = sys.argv[2]
+def ran(name):
+    return (not only) or only == name
+e3 = summary.get("e3") or {}
+if ran("e3") and e3.get("run"):
+    print(f"SUMMARY e3 sent={e3['sent']} forwarded={e3['forwarded']} "
+          f"received={e3['received']} lost={e3['lost']}")
+e5a = summary.get("e5_run_a") or {}
+if ran("e5") and e5a.get("run"):
+    identical = summary.get("e5_logs_identical") is True
+    print(f"SUMMARY e5 sent={e5a['sent_total']} received={e5a['received_total']} "
+          f"lost={e5a['lost']} identical={str(identical).lower()}")
+PY

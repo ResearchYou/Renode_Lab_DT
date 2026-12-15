@@ -299,6 +299,59 @@ def test_e3_lost_frame_before_the_gateway_filter_exists_is_reported_twice(tmp_pa
     assert summary["lost_without_first"] == 0
 
 
+def test_e3_gateway_lines_counts_the_gateway_receives(tmp_path: Path) -> None:
+    # the gateway logs RX (and FWD), never TX; gateway_lines is its RX count of the source id
+    frame = e1_frame(2000, 1)
+    write_run(
+        tmp_path,
+        "e3",
+        {
+            "n0": [line(0, 0, "BOOT", "exp=3"), line(0, 2000, "TX", "id=300", "seq=1")],
+            "n1": [line(1, 0, "BOOT", "exp=3"), line(1, 500, "FILTER", "id=300", "slot=0"),
+                   line(1, 2150, "RX", "id=300", "dlc=8", "q=0", "data=" + frame),
+                   line(1, 2200, "FWD", "id=4ff", "ret=0")],
+            "n2": [line(2, 0, "BOOT", "exp=3"),
+                   line(2, 2300, "RX", "id=4ff", "dlc=8", "data=" + frame)],
+        },
+    )
+
+    summary = analyze.summarise_e3(tmp_path)
+
+    assert summary["gateway_lines"] == 1
+    assert summary["forwarded"] == 1
+    assert summary["received"] == 1
+    assert summary["lost"] == 0
+
+
+def test_e3_frame_sent_after_the_gateway_filter_exists_is_forwarded(tmp_path: Path) -> None:
+    # the gateway's filter exists at its t=500 us: seq 0 (300 us) is lost, seq 1 (10.3 ms)
+    # is forwarded and counted even though it is under the old 20 ms cutoff
+    payload = e1_payload(10300, 1)
+    gateway_stamp = e1_frame(10400, 1)
+    write_run(
+        tmp_path,
+        "e3",
+        {
+            "n0": [line(0, 0, "BOOT", "exp=3"), line(0, 300, "TX", "id=300", "seq=0"),
+                   line(0, 10300, "TX", "id=300", "seq=1")],
+            "n1": [line(1, 0, "BOOT", "exp=3"), line(1, 500, "FILTER", "id=300", "slot=0"),
+                   line(1, 10400, "RX", "id=300", "dlc=8", "q=0", "data=" + payload),
+                   line(1, 10400, "FWD", "id=4ff", "ret=0")],
+            "n2": [line(2, 0, "BOOT", "exp=3"),
+                   line(2, 10500, "RX", "id=4ff", "dlc=8", "data=" + gateway_stamp)],
+        },
+    )
+
+    summary = analyze.summarise_e3(tmp_path)
+
+    assert summary["sent"] == 2
+    assert summary["gateway_lines"] == 1
+    assert summary["forwarded"] == 1
+    assert summary["received"] == 1
+    assert summary["lost"] == 1
+    assert summary["lost_without_first"] == 0
+
+
 def test_e3_gateway_echo_on_its_own_bus_is_flagged(tmp_path: Path) -> None:
     frame = e1_frame(2600, 7)
     write_run(

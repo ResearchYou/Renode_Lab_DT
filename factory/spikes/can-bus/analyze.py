@@ -313,12 +313,24 @@ def sounds_the_gateway(run_dir: Path) -> bool | None:
     return all(u32_at(e, 0) >= u32_at(e, 4) for e in forwarded if e.get("data")) and gateway_rx == 0
 
 
+def gateway_on_us(events: list[dict[str, Any]], off: dict[int, int]) -> int:
+    """When the gateway's 0x300 filter exists, relative to node 0's clock.
+
+    Falls back to GATEWAY_ON_US when the log has no FILTER line (synthetic logs).
+    """
+    for event in events:
+        if event["what"] == "FILTER" and event["node"] == E3_GATEWAY and event.get("id") == ID_300:
+            return event["t"] - off.get(E3_GATEWAY, 0)
+    return GATEWAY_ON_US
+
+
 def summarise_e3(results: Path) -> dict[str, Any]:
     run_dir = first_run(results, "e3")
     if run_dir is None:
         return {"run": None}
     events, bad = load_run(run_dir)
     off = boot_offsets(run_dir, events)
+    on_us = gateway_on_us(events, off)
     sent_by = {seq_of(e): e["node"] for e in events if e["what"] == "TX"}
     sent = set(sent_by)
     # the source's send time, from the payload the gateway still carried before overwriting it
@@ -334,7 +346,7 @@ def summarise_e3(results: Path) -> dict[str, Any]:
             continue
         # n0's first frame leaves before n1 has registered its filter: it is no hop loss, but
         # it may still show up here, so it is dropped and no timing is taken from it either
-        if sent_line.get(u32_at(event, 4), 0) - off[0] < GATEWAY_ON_US:
+        if sent_line.get(u32_at(event, 4), 0) - off[0] < on_us:
             continue
         sink[u32_at(event, 4)] = event["t"]
     forwarded = sorted(sink.values())
@@ -344,18 +356,25 @@ def summarise_e3(results: Path) -> dict[str, Any]:
     hop = [(e["t"] - off[E3_SINK]) - (u32_at(e, 0) - off[e["node"]])
            for e in events if e["what"] == "RX" and e["id"] == E3_FORWARDED_ID
            and e["node"] == E3_SINK and u32_at(e, 4) in sent_line
-           and sent_line.get(u32_at(e, 4), 0) - off[0] >= GATEWAY_ON_US]
+           and sent_line.get(u32_at(e, 4), 0) - off[0] >= on_us]
     # the prepended frame stays out of the end-to-end time, it never passed the gateway
     # both hosts' boot offsets taken off: the gap of a node powering up later is not a hop
     end_to_end = [(t - off[E3_SINK]) - (sent_at.get(seq, sent_line[seq]) - off[0])
                   for seq, t in sink.items()]
+    # the gateway never logs a TX line: its receives are the RX lines on n1 for the source id,
+    # and node 2's received is the count of its RX lines for the forwarded id
+    gateway_lines = sum(1 for e in events
+                        if e["what"] == "RX" and e["node"] == E3_GATEWAY and e.get("id") == ID_300)
+    received = sum(1 for e in events
+                   if e["what"] == "RX" and e["node"] == E3_SINK and e.get("id") == E3_FORWARDED_ID)
     return {
         "run": str(run_dir),
         "id_level": sounds_the_gateway(run_dir),
         "sent": len(sent),
-        "gateway_lines": sent_by.get(E3_GATEWAY, -1),
+        "gateway_lines": gateway_lines,
         "arrived_on_a": len(arrived_on_a),
         "forwarded": len(sink),
+        "received": received,
         "lost": len(sent - set(sink)),
         "lost_without_first": len((sent - {first}) - set(sink)),
         "tx_errors": {"can1": sum((e["what"] == "TXERR") for e in events),
@@ -408,16 +427,24 @@ def summarise_e5(results: Path, name: str) -> dict[str, Any]:
     seconds = max((u32_of(e, "sec") for e in events if e["what"] == "COUNT"), default=0)
     counts = parse_counts(events)
     sent = collections.Counter(e["id"] for e in events if e["what"] == "TX")
-    received = collections.Counter()
+    raw = collections.Counter()
     for per_id in counts.values():
-        received.update(per_id)
+        raw.update(per_id)
+    # every frame is relayed by the other three senders on hub B, so the counter sees each
+    # frame three times; derive the copies per frame from the log (1 for logs without relays)
+    copies = max(1, round(sum(raw.values()) / sum(sent.values()))) if sum(sent.values()) else 1
+    received = collections.Counter({key: value // copies for key, value in raw.items()})
     wall = read_wall(run_dir)
     peak = peak_kib(run_dir)
     return {
         "run": str(run_dir),
         "seconds": seconds,
         "sent": {f"0x{k:03x}": v for k, v in sorted(sent.items())},
+        "received_raw": {f"0x{k:03x}": v for k, v in sorted(raw.items())},
+        "copies_per_frame": copies,
         "received": {f"0x{k:03x}": v for k, v in sorted(received.items())},
+        "sent_total": sum(sent.values()),
+        "received_total": sum(received.values()),
         "per_second_min": min((v for per_id in counts.values() for v in per_id.values()), default=None),
         "per_second_max": max((v for per_id in counts.values() for v in per_id.values()), default=None),
         "lost": sum(sent.values()) - sum(received.values()),
