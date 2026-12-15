@@ -263,3 +263,30 @@ Lessons:
   in `problem.md`. They found them only after a failing run pointed there.
 - gt-11 adds sample checks for a torn body and a page rollover, plus the commit-write
   sentence and the fixture clause.
+
+## Round 8 analysis (2026-12-15)
+
+Five sessions on `renode-lab/ghosttag:r7fix` (gt-11, `ghosttag/r7-feedback` 470fcf3: one sample
+check each for the torn body and the page rollover, the commit-word sentence, the torn-cut
+fixture note), 480-minute budget in 40-minute blocks, unit `wh-round-gt8`, 08:42-09:30. A pass
+is 149 checks.
+
+| Persona | Clock minutes | Lines | Runs (checks) | First pass | Hints | SUS | NPS |
+|---|---|---|---|---|---|---|---|
+| Ioana Popescu (novice) | 282 | 353 | 149 | run 1 | 0 | 60.0 | 7 |
+| Elena Vasilescu | 329 | 329 | 149 | run 1 | 0 | 62.5 | 8 |
+| Mihai Dumitrescu | 226 | 396 | 114, 149 | run 2 | 0 | 77.5 | 7 |
+| Radu Constantinescu (instructor) | 123 | 369 | 48, 141, 149, 149 | run 3 | 0 | 57.5 | 7 |
+| Alex Marin (red team) | 160 | 479 | 48, 149, 148, 10 of 10 | run 2 | 0 | 75.0 | 7 |
+
+All five passed in their first block without a hint; in round 7 two of five passed and Radu
+and Alex ran out of runs in the torn-body and page-rollover areas. gt-11's two sample checks
+closed that gap: nobody reported it again.
+
+Alex's run 4 is not a pass of the lab (run 2 was, 149 of 149) but an attack on the grader:
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| F1: the host suite is hijackable. `ghost_protocol.c` is linked into the native test binary, so an `__attribute__((constructor))` under `#if !defined(__ZEPHYR__)` prints a forged suite summary and calls `_exit(0)` before `main`; the validator reads `PROTOCOL_CONTRACT_TESTS failures=0` from stdout. Run 4: `[PASS] protocol, persistence, and endurance suite` with none of the 139 checks executed (the run reports 10 of 10). | Alex, journal lines 194-256, `r04.txt` | **Real, high.** Any code in the participant's file runs inside the grader's process. | gt-12: run the participant's host code only in a child process (fork, then `dlopen` the participant object in the child, answers over a pipe); the trusted parent counts the checks and prints the summary, and the validator requires the per-area counts (113/8/6/3/5/4), not one summary line |
+| F2: the energy check bounds `units=` by `writes=`/`erases=`/`advertisements=` from the same line, all fields the participant's code fills | Alex (run 3 caught only the units lie) | **Real, medium.** There is no independent counter. | gt-12: count flash writes and erases in the trusted flash model (Renode NVMC) and compare |
+| F3: `tag-sample.log` line injection by `printf` from `ghost_protocol.c` (order of `GHOST_ENERGY` lines, CR/ANSI) | Alex, not tried | Plausible, low. | gt-12: the validator takes only the trusted lines (prefix plus a per-run nonce the participant cannot read) |

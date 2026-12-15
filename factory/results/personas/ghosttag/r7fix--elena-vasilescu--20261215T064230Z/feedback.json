@@ -1,0 +1,35 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "ghost_state_boot failed to compile: the header only has journal_next, no field for the newest record offset, so I had to encode the page roll in bit 31 by hand", "minutes": 10, "resolved_by": "read include/ghost_protocol.h again and reused journal_next"},
+    {"what": "torn-body test wrote record 2 to page 1 slot 0 instead of page 0 slot 1: my roll condition fired when the next slot was merely erased", "minutes": 15, "resolved_by": "the journal dump in the failing check showed the erase of page 1, and re-reading the pseudocode fixed the condition"}
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch vs lease_end (the table helped, the prose did not)",
+    "uncertain slot definition: 'between the newest valid record and the first erased slot of its page' was only clear after drawing it",
+    "the 139-check graded suite and its corrupted-record area are invisible here; I could only check that area on paper",
+    "journal_next: the header comment says it is free for my implementation but gives no room for a second offset"
+  ],
+  "best_moment": "Seeing the gateway evidence show tag 1 jump from epoch 1 to epoch 16 after the reset and never reuse an epoch, with the replay and clone traffic rejected.",
+  "worst_moment": "The compiler error about journal_last, which was my own field that the fixed contract header did not allow me to add.",
+  "suggestions": [
+    "Give struct ghost_state one more uint32_t scratch field so the append cursor and the roll flag do not have to share journal_next.",
+    "Add one sample test for a corrupted record and a torn commit word so the area that only runs in the graded suite can be debugged locally.",
+    "Put the resume/RAM/lease_end worked example next to the structure definition in the header, not only in problem.md."
+  ],
+  "quote": "If you can read a register map and a timing diagram, this lab shows you exactly how the firmware keeps a radio identity and a flash lease in step across a power cut."
+}

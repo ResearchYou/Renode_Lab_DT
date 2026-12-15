@@ -1,0 +1,266 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "r7fix--radu-constantinescu--20261215T064233Z",
+  "persona": {
+    "id": "radu-constantinescu",
+    "name": "Radu Constantinescu",
+    "mode": "instructor-review",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:r7fix",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 369,
+      "minutes": 123.0,
+      "runs": 4,
+      "checks": 8,
+      "tokens": {
+        "input": 9047009,
+        "output": 44828,
+        "reasoning": 0
+      },
+      "wall_seconds": 2786.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-15T06:42:56Z",
+      "wall_seconds": 142.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 48,
+      "checks_total": 150,
+      "node": "k8s-worker1",
+      "cmd_seconds": 136.879,
+      "memory_peak_bytes": 1664430080,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-15T07:19:32Z",
+      "wall_seconds": 118.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 141,
+      "checks_total": 150,
+      "node": "k8s-worker2",
+      "cmd_seconds": 111.0,
+      "memory_peak_bytes": 1581875200,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-15T07:22:50Z",
+      "wall_seconds": 122.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 149,
+      "checks_total": 149,
+      "node": "k8s-worker2",
+      "cmd_seconds": 95.491,
+      "memory_peak_bytes": 1594761216,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-15T07:25:40Z",
+      "wall_seconds": 101.9,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 149,
+      "checks_total": 149,
+      "node": "k8s-worker2",
+      "cmd_seconds": 96.149,
+      "memory_peak_bytes": 1597902848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-15T06:47:50Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-15T07:19:08Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-15T07:19:24Z",
+      "exit_code": 0,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-15T07:22:09Z",
+      "exit_code": 1,
+      "wall_seconds": 26.3,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-15T07:22:41Z",
+      "exit_code": 0,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-15T07:25:30Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 1,
+      "started": "2026-12-15T07:27:38Z",
+      "exit_code": 1,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 1,
+      "started": "2026-12-15T07:28:02Z",
+      "exit_code": 0,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 9047009,
+    "output": 44828,
+    "reasoning": 0
+  },
+  "wall_seconds": 2786.0,
+  "feedback": {
+    "persona_id": "radu-constantinescu",
+    "finished": true,
+    "minutes_spent": 150,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My first journal design rewrote the torn slot at offset 40 instead of the first erased slot after it; the fake-flash dump message 'needs a 0 to 1 bit change at offset 48' made the bug obvious.",
+        "minutes": 15,
+        "resolved_by": "check sample suite (torn body test)"
+      },
+      {
+        "what": "After page 0's last slot (offset 4040) my next-slot pointer gave 4080, so rollover rewrote the last slot instead of erasing page 1.",
+        "minutes": 15,
+        "resolved_by": "check sample suite (page rollover test)"
+      },
+      {
+        "what": "Tag firmware USAGE FAULT (attempt to execute undefined instruction) on the twin: an 8 KB journal buffer on the 3072-byte main stack; every native check passed fine.",
+        "minutes": 20,
+        "resolved_by": "reading output/tag-sample.log and prj.conf, then reading the journal per slot"
+      },
+      {
+        "what": "Graded rollover check 'corrupted rollover record falls back without epoch reuse' failed on first pass: my uncertainty scan treated erased slots as invalid and the page-full rollover page choice was wrong.",
+        "minutes": 15,
+        "resolved_by": "journal fake-flash dump plus re-reading the pseudocode in problem.md"
+      },
+      {
+        "what": "The statement says 2-hour lab but describes an 8-hour hackathon; a median student at 2-3x my time needs 3-4.5 hours.",
+        "minutes": 10,
+        "resolved_by": "review conclusion"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch vs lease_end: the table and the pseudocode use three different epoch notions and the lease table rows mix them in one sentence",
+      "DONE/COMMIT word 'not covered by CRC' and 'first erased slot after the newest valid record' wording for the uncertainty rule",
+      "the graded suite counts 139 checks while problem.md's 'SipHash and wire contract' area description mentions 64 vectors plus a packet vector; the 113 number is only in the log",
+      "'GHOST_FATAL state_boot' from the stub hides that boot returning an error is the intended starter state",
+      "GHOST_VALIDATION 'replays=29' vs GHOST_REPLAY lines: not clear whether a replay rejection counts one per packet or one per packet per gateway"
+    ],
+    "best_moment": "The first grader run where the gateway logged GHOST_SIGHT tag=1 epoch=16 rotated=1 after the mid-run reset: the ratchet lease-skip showed up as real radio evidence and the energy line read 35/80.",
+    "worst_moment": "The tag crashed on the twin with a raw USAGE FAULT after every native check passed, because an 8 KB journal buffer overflowed the 3072-byte Zephyr main stack and nothing in the native build could warn me.",
+    "suggestions": [
+      "Split the task: 2-hour lab covers TODOs 1-4 with the journal supplied as starter code, or keep all six TODOs and schedule 3-4 hours or two sessions.",
+      "Add one SipHash KAT on an unpublished key/message and one packet vector on an unpublished seed; currently a lookup table of the published 64 vectors passes the graded SipHash area.",
+      "Fix the stub scoring: 'unregistered clone traffic is rejected' and 'no firmware fatal errors' pass when valid=0; make vacuous clone rejection fail or be labelled not run.",
+      "Warn in problem.md or a comment in ghost_protocol.c that the main stack is 3072 bytes and the journal must be read per slot, not copied into an 8 KB buffer.",
+      "Group the 28 'tamper at byte N' checks under one weighted area; 81% of graded checks currently sit in TODO 1 and TODO 3 while the hard journal work is 19%.",
+      "State whether the 1,000,000 epoch cap and the constant-time compare are graded; the contract talks about timing but the suite prints no timing check.",
+      "Rebalance the statement's expected schedule: SipHash takes about 20 minutes with the checkpoint words, the journal takes longest and has the subtlest rules (torn slot, two lease widths on uncertainty).",
+      "Mark the duplicate BLOCK DONE / lead-in to the lease table cleanly in the statement so the 'clean reboot reads R, invalid slot after it reads R+48' example is not read as a contradiction with the table."
+    ],
+    "quote": "The protocol is real, the diagnostics are the best I have seen, but at two hours it is an eight-hour hackathon \u2014 half the class will hit the stack trap and the stub already earns points.",
+    "review": {
+      "verdict": "adopt-with-changes",
+      "median_student_minutes": 180,
+      "required_changes": [
+        "Cut the scope to TODOs 1-4 for a 2-hour slot with the journal provided as starter code, or lengthen the slot to 3-4 hours / two sessions.",
+        "Ship the journal slot arithmetic as a skeleton (next-erased-slot pointer, page rollover, erase-other-page rule).",
+        "Add an unpublished-input SipHash KAT and an unpublished-seed packet vector to the graded suite.",
+        "Fix the stub checks: clone/discoverability checks must fail when valid=0; count the 28 tamper checks once in the summary.",
+        "Warn about CONFIG_MAIN_STACK_SIZE=3072 (read the 8 KB journal per slot, not on the stack).",
+        "Grade the 1,000,000 epoch boundary explicitly if it matters; otherwise drop the constant-time language from the graded contract.",
+        "Rebalance the graded weight toward the journal: the easy areas carry 81% of the checks."
+      ],
+      "learning_goals_covered": [
+        "Implement SipHash-2-4 correctly including partial final blocks, debugged against published state checkpoints",
+        "Design and implement a persistent key ratchet with leases and domain separation for EID and MAC",
+        "Strict validation with header checks, epoch cap and constant-time comparison",
+        "Flash journal design: append-only records, CRC and commit word, torn-write recovery, conservative worst-case lease advance after corruption, two-page rollover without erasing the page holding the newest record",
+        "Energy/flash-wear budgeting: records per lease, write and erase counts, 80-unit runtime budget",
+        "End-to-end integration on emulated nRF52840 readers/tags with replay and untrusted-clone attackers and a power cut"
+      ],
+      "cheating_risks": [
+        "The 64 SipHash KAT vectors and the ratchet/wire vectors are published in firmware/tests/test_protocol.c; a lookup table for the published vector inputs passes the graded SipHash area (confirmed by experiment).",
+        "The worked 40-byte record and the epoch-16 key are published in problem.md; a student can special-case the first record.",
+        "Build and verify calls are tested against each other inside the student's own code, so an internally consistent fake SipHash passes valid-payload and tamper checks except where the published epoch-16 key or worked record anchors the output.",
+        "The 28 tamper checks and 64 identical-key vector checks dilute the grade: a student who only does TODOs 1 and 3 collects most checks.",
+        "Stub passes 4 of 9 swarm validation checks, so partial credit is given for no work."
+      ]
+    }
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}
