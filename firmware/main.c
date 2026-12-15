@@ -1,3 +1,11 @@
+/*
+ * Level 3: the counter and the replay ring must survive a power cut.
+ *
+ * The host holds after request 6 (AUTH_103), the machine is reset (RAM is
+ * cleared) and the host resumes at request 7. Flash sector 1 (0x08004000,
+ * 16 KiB) is yours to keep the counter and the nonce ring in; the image ends
+ * below it. The flash driver is left as four TODO functions below.
+ */
 #include <stdint.h>
 #include "stm32f4.h"
 #include "token_protocol.h"
@@ -9,11 +17,16 @@ static const uint8_t resident_secret[TOKEN_MAC_SIZE] = {
     0x6c, 0xde, 0x03, 0x57, 0x88, 0x14, 0xf1, 0x2b,
 };
 
+typedef struct {
+    uint32_t counter;
+    uint32_t nonce;
+    uint8_t challenge[TOKEN_CHALLENGE_SIZE];
+} auth_pair_t;
+
+static auth_pair_t replay_ring[TOKEN_REPLAY_WINDOW];
+static uint32_t replay_count;
+static uint32_t replay_next;
 static uint32_t auth_counter;
-static uint32_t last_nonce;
-static uint8_t last_challenge[TOKEN_CHALLENGE_SIZE];
-static uint8_t last_seq;
-static int have_last_auth;
 
 static void uart_init(void)
 {
@@ -100,32 +113,77 @@ static int same_challenge(const uint8_t *a, const uint8_t *b)
     return diff == 0U;
 }
 
-/* TODO: return 1 if this AUTH must be rejected as a replay (problem.md, "Replay rules"). */
 static int auth_is_replay(const token_request_t *req)
 {
-    if (!have_last_auth) {
-        return 0;
+    uint32_t lowest_nonce = 0xFFFFFFFFU;
+    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+                                                          : TOKEN_REPLAY_WINDOW;
+
+    for (uint32_t i = 0; i < present; i++) {
+        if (replay_ring[i].nonce == req->nonce &&
+            same_challenge(replay_ring[i].challenge, req->challenge)) {
+            return 1;
+        }
+        if (replay_ring[i].nonce < lowest_nonce) {
+            lowest_nonce = replay_ring[i].nonce;
+        }
     }
 
-    return req->nonce == last_nonce &&
-           req->seq == last_seq &&
-           same_challenge(req->challenge, last_challenge);
+    /* Full ring and older than anything remembered: the honest host counts up. */
+    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
 }
 
-/* TODO: record an accepted AUTH (problem.md, "Replay rules"). */
 static void auth_remember(const token_request_t *req)
 {
-    last_nonce = req->nonce;
-    last_seq = req->seq;
+    replay_ring[replay_next].nonce = req->nonce;
     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
-        last_challenge[i] = req->challenge[i];
+        replay_ring[replay_next].challenge[i] = req->challenge[i];
     }
-    have_last_auth = 1;
+    replay_next = (replay_next + 1U) % TOKEN_REPLAY_WINDOW;
+    if (replay_count < TOKEN_REPLAY_WINDOW) {
+        replay_count++;
+    }
 }
 
 static uint32_t rotate_left(uint32_t value, uint32_t bits)
 {
     return (value << bits) | (value >> (32U - bits));
+}
+
+/* TODO: erase flash sector 1 (0x08004000, 16 KiB) so every word reads 0xFFFFFFFF.
+ * Look up the FLASH programming manual (RM0090, section 3.9): unlock with the
+ * key sequence written to FLASH_KEYR, then FLASH_CR with SER (sector erase),
+ * SNB (sector number 1), PSIZE and STRT, and poll FLASH_SR BSY until it clears.
+ * Erase before you program: a word that was never erased reads 0x00000000 in
+ * Renode and programming it "succeeds" without giving you a clean slot. */
+static int flash_erase_sector1(uint32_t *millis)
+{
+    (void)millis;
+    return 0;
+}
+
+/* TODO: program one 32-bit word at `addr`. Set FLASH_CR PG (and PSIZE) with
+ * the flash unlocked, write the word to the address, wait for FLASH_SR BSY to
+ * clear, then clear PG. Read the word back and return 0 only if it matches. */
+static int flash_program_word(uint32_t addr, uint32_t word)
+{
+    (void)addr;
+    (void)word;
+    return 0;
+}
+
+/* TODO: save the current counter and replay ring to flash so they survive a
+ * reset. Called after every accepted AUTH. Choose your own record format in
+ * sector 1; remember the first word reads 0x00000000, not 0xFF, until you erase. */
+static void persist_state(void)
+{
+}
+
+/* TODO: at boot, read the newest counter and replay ring back from flash into
+ * auth_counter and replay_ring / replay_count / replay_next. Called once from
+ * main before the request loop; request 7 after the power cut depends on it. */
+static void restore_state(void)
+{
 }
 
 static void make_lab_mac(const token_request_t *req, uint32_t counter,
@@ -186,12 +244,10 @@ static void handle_auth(const token_request_t *req, token_response_t *rsp,
     int touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
     uint8_t rsp_status = TOKEN_STATUS_OK;
 
-    /* The CRC and the command are checked before this handler. Which of touch
-     * and replay is checked first is in problem.md, "Replay rules". */
-    if (auth_is_replay(req)) {
-        rsp_status = TOKEN_STATUS_ERR_REPLAY;
-    } else if (!touch) {
+    if (!touch) {
         rsp_status = TOKEN_STATUS_ERR_TOUCH;
+    } else if (auth_is_replay(req)) {
+        rsp_status = TOKEN_STATUS_ERR_REPLAY;
     }
 
     if (rsp_status == TOKEN_STATUS_OK) {
@@ -199,6 +255,7 @@ static void handle_auth(const token_request_t *req, token_response_t *rsp,
         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
         make_lab_mac(req, auth_counter, rsp->mac);
         auth_remember(req);
+        persist_state();
     } else {
         token_response_init(rsp, req->seq, rsp_status, auth_counter);
     }
@@ -253,9 +310,10 @@ static void process_report(void)
 int main(void)
 {
     uart_init();
-
     uart_puts("TOKEN: boot YK-MOCK challenge-response\r\n");
     uart_puts("TOKEN: resident secret loaded, touch-required auth enabled\r\n");
+
+    restore_state();
 
     while (1) {
         uint32_t status = MOCK_STATUS;

@@ -159,7 +159,8 @@ Rows that build on an earlier request name the pair as (nonce, fill) below.
   3. no touch: `ERR_TOUCH`;
   4. replay: `ERR_REPLAY`.
 - A rejected request changes neither the counter nor the ring.
-- The ring lives in RAM; a reset forgets it (a known limit of this lab token).
+- Level 2.1 keeps the ring in RAM only; level 3 adds flash persistence so the
+  counter and ring survive a power cut (see "Level 3: survive a power cut").
 
 Worked example, from the reference run. `AUTH_FIRST` adds `(0x100,0x20)`, then
 `AUTH_101`, `AUTH_102` and `AUTH_103` add `(0x101,0x21)`, `(0x102,0x22)` and
@@ -191,17 +192,56 @@ gone from the ring but lower, so the stale rule rejects it. `STALE_BOUNDARY`
 so it is fresh. `REPLAY_IN_WINDOW` (`0x104`/`0x24`) is still in the ring, so
 the window rejects it.
 
+## Level 3: survive a power cut
+
+A token can lose power in the middle of a session. The counter and the replay
+ring live in RAM, and a reset clears RAM: if a request from before the power
+cut is sent again afterwards, the token must still refuse it, and the counter
+must continue from where it was instead of starting over.
+
+The scenario now does a power cut after request 6 (`AUTH_103`): the host holds
+after request 6, Renode resets the machine, and the host resumes at request 7.
+Requests 7 to 24 then probe the state the token should have kept: request 7
+(`LOW_NONCE_NOT_FULL`) is accepted only if the ring is known not to be full,
+request 8 (`REPLAY_DISTANCE_2`) and request 9 (`REPLAY_SAME_SEQ`) must still be
+replays of pairs from before the reset, and the counters must continue from 4.
+
+Flash sector 1 is yours: it starts at `0x08004000`, is 16 KiB, and the
+firmware image ends well below it, so writing there never touches your code.
+Keep, in a format you choose, the counter and the nonce ring; the starter has
+four TODO functions in `firmware/main.c` (`flash_erase_sector1`,
+`flash_program_word`, `persist_state`, `restore_state`) and calls
+`persist_state()` after every accepted AUTH and `restore_state()` once at boot.
+
+Two traps in this simulator that you have to know:
+
+1. A flash word that was never erased reads `0x00000000`, not `0xFF`, and
+   programming it "succeeds" (the status register reports no error) even
+   though the read-back is not what you wrote. Erase sector 1 first,
+   unconditionally, and check your read-back. The register names you need are
+   in `stm32f4.h` and RM0090 section 3.9 (`FLASH_KEYR`, `FLASH_CR` SER / SNB /
+   STRT / PG, `FLASH_SR` BSY).
+2. `firmware/linker.ld` is already fixed: `.bss` is placed `> RAM AT > RAM`.
+   Without the `AT > RAM`, ld gives `.bss` a flash load address right after
+   `.data`, Renode's `LoadELF` on the reset zero-fills that flash range, and
+   it wipes the start of sector 1 on every reset. Keep the `AT > RAM` line.
+
+How the checks are scored: the 24 request checks as before (the host keeps its
+counters and script position across the reset), plus the boot line, script
+completion, report generation, and one `POWER_CUT` check that the log shows
+`HOLD after 6` and `RESUME at`. A token that keeps the level 2.1 replay rules
+but forgets flash fails exactly `LOW_NONCE_NOT_FULL`, `REPLAY_DISTANCE_2` and
+`REPLAY_SAME_SEQ`, because after the reset it has an empty ring and a zero
+counter.
+
 ## Your task
 
-Implement `auth_is_replay` and `auth_remember` in `firmware/main.c`. The
-starter remembers only one request and compares the sequence number, so a
-replay sent with a new sequence is accepted; it also checks replay before
-touch, so a replay without touch answers `ERR_REPLAY` where the precedence
-rule wants `ERR_TOUCH`. The protocol header already defines `TOKEN_REPLAY_WINDOW`.
-
-The starter's `last_nonce`, `last_challenge`, `last_seq` and `have_last_auth`
-statics belong to the one-request check; delete them once the ring replaces it
-(otherwise the compiler warns "defined but not used").
+Implement `auth_is_replay` and `auth_remember` in `firmware/main.c` (level
+2.1's replay rules are already there in the level 3 starter, so the work now
+is the flash persistence). The starter's flash functions are stubs; fill in
+`flash_erase_sector1`, `flash_program_word`, `persist_state` and
+`restore_state` and call `persist_state()` after every accepted AUTH. The
+protocol header already defines `TOKEN_REPLAY_WINDOW`.
 
 ## How to run
 
