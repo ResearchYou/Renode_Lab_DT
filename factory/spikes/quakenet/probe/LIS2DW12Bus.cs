@@ -49,7 +49,8 @@ namespace Antmicro.Renode.Peripherals.Sensors
         {
             tickNs += 1000000000UL / DrdyHz;
             ApplyResd();
-            if(!innerLine)
+            PushFifo();
+            if(!innerLine || (ctrl4 & 0x20) != 0)
             {
                 return;
             }
@@ -63,7 +64,11 @@ namespace Antmicro.Renode.Peripherals.Sensors
             if(number == 0)
             {
                 innerLine = value;
-                Interrupt1.Set(value);
+                // a FIFO configuration (CTRL4 bit 5) owns the line: DRDY does not pulse it
+                if((ctrl4 & 0x20) == 0)
+                {
+                    Interrupt1.Set(value);
+                }
             }
             else
             {
@@ -81,6 +86,10 @@ namespace Antmicro.Renode.Peripherals.Sensors
                 lastRegister = data[0];
             }
             inner.Write(data);
+            if(data.Length >= 2)
+            {
+                FifoWriteRegister(data[0], data[1]);
+            }
         }
 
         public byte[] Read(int count = 1)
@@ -88,9 +97,19 @@ namespace Antmicro.Renode.Peripherals.Sensors
             // STM32F4_I2C asks for one byte per read message and answers the rest of a
             // multi-byte read from an empty FIFO (zeros). Hand it the whole block the LIS2DW12
             // driver reads at these addresses: X/Y/Z (6 bytes) and the temperature (2 bytes).
-            if(count == 1 && lastRegister == 0x28)
+            if(count == 1 && lastRegister == 0x2E)
             {
-                count = 6;
+                return new byte[] { FifoReadRegister(0x2E) };
+            }
+            else if(count == 1 && lastRegister == 0x2F)
+            {
+                return new byte[] { FifoReadRegister(0x2F) };
+            }
+            else if(count == 1 && lastRegister >= 0x28 && lastRegister < 0x2E)
+            {
+                // with the FIFO in continuous mode the read empties the whole FIFO (mode 6) and
+                // keeps the pointer, so a drain loop that reads FIFO_SAMPLES next sees 0
+                return FifoBlock();
             }
             else if(count == 1 && lastRegister == 0x0D)
             {
@@ -217,6 +236,108 @@ namespace Antmicro.Renode.Peripherals.Sensors
             throw new RecoverableException("no constant-frequency acceleration block in " + path);
         }
 
+        // The stock LIS2DW12 has none of the FIFO: FIFO_CTRL, FIFO_SAMPLES and the 6-byte reads
+        // from OUT_X_L answer 0. Mode 6 needs them, so this wrapper keeps an 32-sample FIFO
+        // itself, pushed on every DrdyHz tick from the same PlayResd stream. Like the chip, it
+        // keeps the newest 32 and sets the overrun bit (FIFO_SAMPLES bit 6) of the first read.
+        // A read from OUT_X_L returns the whole FIFO, 6 bytes each and oldest first, which the
+        // stock Read(count) cannot do; the register pointer does not move.
+        public uint FifoThreshold
+        {
+            get { return fifoThreshold; }
+            set { fifoThreshold = value; UpdateFifoIrq(); }
+        }
+
+        private void PushFifo()
+        {
+            if(ResdLastIndex < 0 || fifoCount > 0 && fifoLast == ResdLastIndex)
+            {
+                return;
+            }
+            fifoLast = ResdLastIndex;
+            if(fifoCount == FifoSize)
+            {
+                fifoHead = (fifoHead + 1) % FifoSize;
+                fifoCount--;
+                fifoOverflow = true;
+            }
+            var slot = (fifoHead + fifoCount) % FifoSize;
+            for(var axis = 0; axis < 3; axis++)
+            {
+                // micro-g to the 14-bit two's complement register pair, as the pattern's LSB14
+                var steps = resd[(int)ResdLastIndex * 3 + axis] / FifoUgPerLsb14;
+                if(steps > FifoMax14) steps = FifoMax14;
+                if(steps < -FifoMax14 - 1) steps = -FifoMax14 - 1;
+                var value = (ushort)(steps & 0x3FFF);
+                fifo[slot * 6 + axis * 2] = (byte)value;
+                fifo[slot * 6 + axis * 2 + 1] = (byte)(value >> 8);
+            }
+            fifoCount++;
+            UpdateFifoIrq();
+        }
+
+        // CTRL4 bit 5 routes the watermark to INT1 and bit 6 (INT1_DATA) the data-ready; the
+        // firmware that uses the FIFO sets only bit 5, so the line stays quiet until the FIFO
+        // reaches the watermark.
+        private void UpdateFifoIrq()
+        {
+            if((ctrl4 & 0x20) == 0 || fifoThreshold == 0)
+            {
+                return;
+            }
+            Interrupt1.Set(fifoCount >= fifoThreshold);
+        }
+
+        private byte FifoReadRegister(byte register)
+        {
+            switch(register)
+            {
+            case 0x2E:
+                return (byte)((ctrl4 & 0x20) != 0 ? fifoCtrl : fifoCtrl & ~0x08);
+            case 0x2F:
+                var samples = (byte)(fifoCount & 0x3F);
+                if(fifoOverflow)
+                {
+                    samples |= 0x40;
+                    fifoOverflow = false;
+                }
+                return samples;
+            }
+            return 0;
+        }
+
+        private void FifoWriteRegister(byte register, byte value)
+        {
+            if(register == 0x2E)
+            {
+                fifoCtrl = value;
+                // continuous mode holds the FIFO, bypass throws it away
+                if((value & 0x08) == 0)
+                {
+                    fifoCount = 0;
+                }
+                fifoThreshold = (uint)((value >> 5) + 1);
+                UpdateFifoIrq();
+            }
+            else if(register == 0x1D)
+            {
+                ctrl4 = value;
+                UpdateFifoIrq();
+            }
+        }
+
+        private byte[] FifoBlock()
+        {
+            var bytes = new byte[fifoCount * 6];
+            for(var i = 0; i < fifoCount; i++)
+            {
+                System.Array.Copy(fifo, ((fifoHead + i) % FifoSize) * 6, bytes, i * 6, 6);
+            }
+            fifoCount = 0;
+            UpdateFifoIrq();
+            return bytes;
+        }
+
         public ulong ResdSamples { get; private set; }
         public ulong ResdApplied { get; private set; }
         public long ResdLastIndex { get; private set; } = -1;
@@ -261,7 +382,18 @@ namespace Antmicro.Renode.Peripherals.Sensors
         public GPIO Interrupt2 { get; private set; }
 
         private readonly LIS2DW12 inner;
+        private const int FifoSize = 32;
+        private const int FifoUgPerLsb14 = 244;    // ug per 14-bit step at +-2 g (1e6 / 4096)
+        private const int FifoMax14 = 8191;
         private readonly LimitTimer drdyTimer;
+        private readonly byte[] fifo = new byte[FifoSize * 6];
+        private byte ctrl4;
+        private byte fifoCtrl;
+        private uint fifoThreshold = 25;
+        private int fifoHead;
+        private int fifoCount;
+        private long fifoLast = -1;
+        private bool fifoOverflow;
         private bool innerLine;
         private ulong tickNs;
         private int[] resd;

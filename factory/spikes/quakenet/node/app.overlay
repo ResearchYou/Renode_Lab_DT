@@ -23,4 +23,10 @@
 	current-speed = <115200>;
 	status = "okay";
 };
-/ { aliases { accel0 = &accel; }; };
+/* mode 7: the QnAccel model's IRQ line; the model drives it, the firmware only reads it */
+/ { aliases { accel0 = &accel; acc0 = &acc0; }; };
+/ {
+	acc0: acc0 {
+		gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+	};
+};

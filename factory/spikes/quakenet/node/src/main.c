@@ -8,6 +8,8 @@
  *   3 idle           no sensor use
  *   4 clock-ref      one byte per 100 ms on USART3, log the sequence number
  *   5 clock-listen   log timestamped USART3 bytes, plus one idle line per second
+ *   6 fifo           drain the LIS2DW12 FIFO in the 25-sample threshold interrupt, print each
+ *   7 mmio           drain the memory-mapped QnAccel FIFO in its interrupt, print in a thread
  *
  * Every mode prints BOOT first, so late or halted starts can be found in the log.
  *
@@ -17,8 +19,11 @@
 #include <stdio.h>
 
 #include <zephyr/device.h>
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/i2c.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/uart.h>
+#include <zephyr/irq.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
@@ -32,6 +37,8 @@
 #define MODE_IDLE 3
 #define MODE_CLOCK_REF 4
 #define MODE_CLOCK_LISTEN 5
+#define MODE_FIFO 6
+#define MODE_MMIO 7
 
 #define SENSOR_STACK_SIZE 2048
 #define SENSOR_PRIORITY 6
@@ -42,6 +49,40 @@
 #define LISTEN_STACK_SIZE 2048
 #define LISTEN_PRIORITY 6
 #define LISTEN_RING_LEN 128
+
+/* mode 6 drains in the GPIO ISR, so only mode 7 has a thread */
+#define QN_STACK_SIZE 2048
+#define QN_IRQ_PRIORITY 2
+#define FIFO_THRESHOLD 25
+#define FIFO_SAMPLE_SIZE 6
+#define FIFO_BATCH_MAX FIFO_THRESHOLD
+/* one u32 holds the micro-g of one axis (72 virtual s of a 2 g signal fits int32) */
+#define FIFO_AXIS_MAX 4
+
+/* the LIS2DW12 register map, as far as the FIFO needs it */
+#define LIS2DW_CTRL4 0x1Du
+#define LIS2DW_CTRL4_INT1_FTH BIT(5)
+#define LIS2DW_FIFO_CTRL 0x2Eu
+#define LIS2DW_FIFO_CTRL_FTH(f) (((f) - 1) << 5)
+#define LIS2DW_FIFO_MODE_CONTINUOUS BIT(3)
+#define LIS2DW_FIFO_SAMPLES 0x2Fu
+#define LIS2DW_FIFO_SAMPLES_OVR BIT(6)
+#define LIS2DW_OUT_X_L 0x28u
+
+/* mode 7: the QnAccel register map */
+#define QN_ACCEL_BASE 0x50001000u
+/* nvic line 62: IRQ_CONNECT(62) and { IRQ -> nvic@62 }, as in the verified csharp-irq-probe */
+#define QN_ACCEL_IRQ 62
+#define QN_ACCEL_CTRL 0x00u
+#define QN_ACCEL_X 0x04u
+#define QN_ACCEL_Y 0x08u
+#define QN_ACCEL_Z 0x0Cu
+#define QN_ACCEL_COUNT 0x14u /* reading it drops the IRQ line */
+
+#define QN_PRIORITY 6
+#define QN_RING_LEN 64
+/* the sensor counts from CTRL on: give the ISR thread, which sleeps, time to get scheduled */
+#define QN_SETTLE_US 1000
 
 #define TICK_PERIOD_US 1000000
 #define REF_YIELD_US 500
@@ -56,11 +97,13 @@ static struct k_thread sensor_tid;
 static struct k_thread idle_tid;
 static struct k_thread ref_tid;
 static struct k_thread listen_tid;
+static struct k_thread qn_tid;
 
 K_THREAD_STACK_DEFINE(sensor_stack, SENSOR_STACK_SIZE);
 K_THREAD_STACK_DEFINE(idle_stack, IDLE_STACK_SIZE);
 K_THREAD_STACK_DEFINE(ref_stack, REF_STACK_SIZE);
 K_THREAD_STACK_DEFINE(listen_stack, LISTEN_STACK_SIZE);
+K_THREAD_STACK_DEFINE(qn_stack, QN_STACK_SIZE);
 
 static uint32_t now_us(void)
 {
@@ -301,6 +344,167 @@ static void listen_thread(void *p1, void *p2, void *p3)
 	}
 }
 
+/* ---- mode 6: data-ready bursts out of the LIS2DW12 FIFO ---- */
+
+static const struct i2c_dt_spec bus = I2C_DT_SPEC_GET(DT_ALIAS(accel0));
+static const struct gpio_dt_spec fifo_gpio = GPIO_DT_SPEC_GET(DT_ALIAS(accel0), irq_gpios);
+static struct gpio_callback fifo_cb;
+
+static uint32_t fifo_batch[FIFO_BATCH_MAX * FIFO_AXIS_MAX];
+
+/* FIFO_SAMPLES counts the samples waiting after OUT_X_L, 6 bytes each. X's top two bits are
+ * always the value's sign, so the stream carries its own sample index there instead (see
+ * gen_resd.py); k.awk reads it back to find a lost or repeated sample. */
+static int fifo_burst(void)
+{
+	uint8_t raw[FIFO_BATCH_MAX * FIFO_SAMPLE_SIZE];
+	uint8_t n;
+
+	if (i2c_reg_read_byte_dt(&bus, LIS2DW_FIFO_SAMPLES, &n) < 0) {
+		return -EIO;
+	}
+	n &= ~LIS2DW_FIFO_SAMPLES_OVR;
+	if (n == 0) {
+		return 0;
+	}
+	if (n > FIFO_BATCH_MAX) {
+		n = FIFO_BATCH_MAX;
+	}
+	if (i2c_burst_read_dt(&bus, LIS2DW_OUT_X_L, raw, n * FIFO_SAMPLE_SIZE) < 0) {
+		return -EIO;
+	}
+	for (uint32_t i = 0; i < n; i++) {
+		const uint8_t *s = &raw[i * FIFO_SAMPLE_SIZE];
+
+		/* the 14-bit two's complement value, sign-extended */
+		for (int a = 0; a < 3; a++) {
+			uint32_t v = (uint32_t)s[a * 2] | (uint32_t)(s[a * 2 + 1] & 0x3F) << 8;
+
+			fifo_batch[i * FIFO_AXIS_MAX + a] = (v & 0x2000u) ? (v | 0xFFFFC000u) : v;
+		}
+	}
+	return n;
+}
+
+/* The burst runs in the GPIO ISR, not a thread, so the line drops before the handler leaves
+ * and the writer prints the FIFO contents in the I2C exchange order. The ISR then prints one
+ * A line per sample: k is the exchange index X's top bits carry, t the uptime at the burst. */
+static void fifo_drain(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
+{
+	static uint32_t n;
+	int b;
+	uint32_t t;
+
+	ARG_UNUSED(dev);
+	ARG_UNUSED(cb);
+	ARG_UNUSED(pins);
+
+	t = now_us();
+	while ((b = fifo_burst()) > 0) {
+		for (int i = 0; i < b; i++) {
+			printk("A k=%u t=%u x=%lld y=%lld z=%lld\n", n++, t,
+			       (long long)(int32_t)fifo_batch[i * FIFO_AXIS_MAX] * 9801000 / 4096,
+			       (long long)(int32_t)fifo_batch[i * FIFO_AXIS_MAX + 1] * 9801000 / 4096,
+			       (long long)(int32_t)fifo_batch[i * FIFO_AXIS_MAX + 2] * 9801000 / 4096);
+		}
+	}
+}
+
+static void fifo_configure(void)
+{
+	if (i2c_reg_write_byte_dt(&bus, LIS2DW_FIFO_CTRL,
+				  LIS2DW_FIFO_CTRL_FTH(FIFO_THRESHOLD) | LIS2DW_FIFO_MODE_CONTINUOUS) < 0 ||
+	    i2c_reg_write_byte_dt(&bus, LIS2DW_CTRL4, LIS2DW_CTRL4_INT1_FTH) < 0) {
+		printk("ERR fifo\n");
+		return;
+	}
+	/* the model's FIFO raises INT1 on PB0 when the watermark is reached */
+	if (gpio_pin_configure_dt(&fifo_gpio, GPIO_INPUT) < 0) {
+		printk("ERR fifo\n");
+		return;
+	}
+	gpio_init_callback(&fifo_cb, fifo_drain, BIT(fifo_gpio.pin));
+	gpio_add_callback(fifo_gpio.port, &fifo_cb);
+	gpio_pin_interrupt_configure_dt(&fifo_gpio, GPIO_INT_EDGE_TO_ACTIVE);
+}
+
+static void fifo_thread(void *p1, void *p2, void *p3)
+{
+	ARG_UNUSED(p1);
+	ARG_UNUSED(p2);
+	ARG_UNUSED(p3);
+
+	k_usleep(QN_SETTLE_US);
+	fifo_configure();
+}
+
+/* ---- mode 7: FIFO of the memory-mapped QnAccel ---- */
+
+struct qn_sample {
+	uint32_t ug[FIFO_AXIS_MAX];
+};
+
+static struct qn_sample qn_ring[QN_RING_LEN];
+static volatile uint32_t qn_head;
+static volatile uint32_t qn_tail;
+
+static uint32_t qn_reg(uint32_t offset)
+{
+	return *(volatile uint32_t *)(QN_ACCEL_BASE + offset);
+}
+
+static void qn_isr(const void *arg)
+{
+	unsigned int key;
+
+	ARG_UNUSED(arg);
+	key = irq_lock();
+
+	/* the COUNT read also drops the level IRQ; the thread only gets to sleep again after the END */
+	while (qn_reg(QN_ACCEL_COUNT) != 0) {
+		struct qn_sample sample;
+		uint32_t head = qn_head;
+
+		sample.ug[0] = qn_reg(QN_ACCEL_X);
+		sample.ug[1] = qn_reg(QN_ACCEL_Y);
+		sample.ug[2] = qn_reg(QN_ACCEL_Z);
+		qn_ring[head % QN_RING_LEN] = sample;
+		qn_head = head + 1;
+	}
+	irq_unlock(key);
+	k_sem_give(&sample_sem);
+}
+
+static void qn_thread(void *p1, void *p2, void *p3)
+{
+	ARG_UNUSED(p1);
+	ARG_UNUSED(p2);
+	ARG_UNUSED(p3);
+
+	while (true) {
+		if (qn_tail == qn_head) {
+			k_sem_take(&sample_sem, K_FOREVER);
+			continue;
+		}
+		for (; qn_tail != qn_head; qn_tail++) {
+			struct qn_sample s = qn_ring[qn_tail % QN_RING_LEN];
+
+			/* micro-g to micro-m/s^2: 1 g = 9.801001 m/s^2 = 1e6 ug, as read_micro() */
+			printk("A k=%u t=%u x=%lld y=%lld z=%lld\n", qn_tail, now_us(),
+			       (long long)(int32_t)s.ug[0] * 9801 / 1000,
+			       (long long)(int32_t)s.ug[1] * 9801 / 1000,
+			       (long long)(int32_t)s.ug[2] * 9801 / 1000);
+		}
+	}
+}
+
+static void qn_configure(void)
+{
+	IRQ_CONNECT(QN_ACCEL_IRQ, QN_IRQ_PRIORITY, qn_isr, NULL, 0);
+	irq_enable(QN_ACCEL_IRQ);
+	*(volatile uint32_t *)(QN_ACCEL_BASE + QN_ACCEL_CTRL) = 1;
+}
+
 /* ---- start-up ---- */
 
 int main(void)
@@ -311,6 +515,7 @@ int main(void)
 	k_sem_init(&sample_sem, 0, K_SEM_MAX_LIMIT);
 	k_sem_init(&idle_tick, 0, K_SEM_MAX_LIMIT);
 	k_timer_init(&idle_timer, idle_timer_expiry, NULL);
+
 	k_timer_start(&idle_timer, K_USEC(TICK_PERIOD_US), K_USEC(TICK_PERIOD_US));
 
 	printk("BOOT mode=%u t=%u\n", mode, now_us());
@@ -343,6 +548,21 @@ int main(void)
 		uart_irq_rx_enable(radio);
 		k_thread_create(&listen_tid, listen_stack, K_THREAD_STACK_SIZEOF(listen_stack),
 				listen_thread, NULL, NULL, NULL, LISTEN_PRIORITY, 0, K_NO_WAIT);
+		break;
+	case MODE_FIFO:
+		accel = DEVICE_DT_GET(DT_ALIAS(accel0));
+		if (!device_is_ready(accel)) {
+			printk("ERR accel\n");
+			break;
+		}
+		/* a thread start sets the thread timer up; the main thread cannot sleep before it */
+		k_thread_create(&qn_tid, qn_stack, K_THREAD_STACK_SIZEOF(qn_stack),
+				fifo_thread, NULL, NULL, NULL, QN_PRIORITY, 0, K_NO_WAIT);
+		break;
+	case MODE_MMIO:
+		qn_configure();
+		k_thread_create(&qn_tid, qn_stack, K_THREAD_STACK_SIZEOF(qn_stack),
+				qn_thread, NULL, NULL, NULL, QN_PRIORITY, 0, K_NO_WAIT);
 		break;
 	default:
 		printk("ERR mode %u\n", mode);
