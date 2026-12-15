@@ -208,23 +208,43 @@ replays of pairs from before the reset, and the counters must continue from 4.
 
 Flash sector 1 is yours: it starts at `0x08004000`, is 16 KiB, and the
 firmware image ends well below it, so writing there never touches your code.
-Keep, in a format you choose, the counter and the nonce ring; the starter has
-four TODO functions in `firmware/main.c` (`flash_erase_sector1`,
-`flash_program_word`, `persist_state`, `restore_state`) and calls
-`persist_state()` after every accepted AUTH and `restore_state()` once at boot.
+Keep, in a format you choose, the counter and the nonce ring.
+
+The flash driver is given in the starter `firmware/main.c`: `flash_unlock`,
+`flash_lock`, `flash_wait_idle`, `flash_erase_sector1` and
+`flash_program_word` are implemented, so you do not need RM0090. The two TODO
+functions are `persist_state` (called after every accepted AUTH) and
+`restore_state` (called once at boot). Because the driver is given, the
+flash part is small: `persist_state` and `restore_state` together are about
+60-100 lines.
+
+The driver does exactly this sequence on the flash controller (`FLASH_CR`
+and `FLASH_SR` are in `stm32f4.h`):
+
+| Step | Register sequence |
+|---|---|
+| Unlock | write `FLASH_KEY1` then `FLASH_KEY2` to `FLASH_KEYR`; `FLASH_CR.LOCK` clears |
+| Erase sector 1 | wait `FLASH_SR.BSY` = 0, `FLASH_CR` = SER, SNB=1, PSIZE x32, then STRT; wait BSY = 0 |
+| Program a word | `FLASH_CR` = PG, PSIZE x32; write the 32-bit word to its address; wait `FLASH_SR.BSY` = 0; clear PG |
+| Lock | set `FLASH_CR.LOCK` |
 
 Two traps in this simulator that you have to know:
 
 1. A flash word that was never erased reads `0x00000000`, not `0xFF`, and
    programming it "succeeds" (the status register reports no error) even
    though the read-back is not what you wrote. Erase sector 1 first,
-   unconditionally, and check your read-back. The register names you need are
-   in `stm32f4.h` and RM0090 section 3.9 (`FLASH_KEYR`, `FLASH_CR` SER / SNB /
-   STRT / PG, `FLASH_SR` BSY).
+   unconditionally, and check your read-back.
 2. `firmware/linker.ld` is already fixed: `.bss` is placed `> RAM AT > RAM`.
    Without the `AT > RAM`, ld gives `.bss` a flash load address right after
    `.data`, Renode's `LoadELF` on the reset zero-fills that flash range, and
    it wipes the start of sector 1 on every reset. Keep the `AT > RAM` line.
+
+Renode notes: Renode does not model the `PSIZE` and `PG` bits of `FLASH_CR`,
+so it logs `Unhandled write` warnings when the driver sets them. They are
+harmless: the erase, the program and the read-back still work. You can keep
+`persist_state` and `restore_state` simple: erasing the sector on every AUTH
+passes the checks, though a real token would wear its flash out that way (a
+good discussion point).
 
 How the checks are scored: the 24 request checks as before (the host keeps its
 counters and script position across the reset), plus the boot line, script
@@ -236,12 +256,11 @@ counter.
 
 ## Your task
 
-Implement `auth_is_replay` and `auth_remember` in `firmware/main.c` (level
-2.1's replay rules are already there in the level 3 starter, so the work now
-is the flash persistence). The starter's flash functions are stubs; fill in
-`flash_erase_sector1`, `flash_program_word`, `persist_state` and
-`restore_state` and call `persist_state()` after every accepted AUTH. The
-protocol header already defines `TOKEN_REPLAY_WINDOW`.
+Implement `persist_state` and `restore_state` in `firmware/main.c` (level
+2.1's replay rules and the flash driver are already there in the level 3
+starter, so the work now is the persistence logic). `persist_state()` is
+already called after every accepted AUTH and `restore_state()` once at boot.
+The protocol header already defines `TOKEN_REPLAY_WINDOW`.
 
 ## How to run
 

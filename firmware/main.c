@@ -4,7 +4,8 @@
  * The host holds after request 6 (AUTH_103), the machine is reset (RAM is
  * cleared) and the host resumes at request 7. Flash sector 1 (0x08004000,
  * 16 KiB) is yours to keep the counter and the nonce ring in; the image ends
- * below it. The flash driver is left as four TODO functions below.
+ * below it. The flash driver is given below; persist_state and restore_state
+ * are left as TODO functions.
  */
 #include <stdint.h>
 #include "stm32f4.h"
@@ -150,38 +151,99 @@ static uint32_t rotate_left(uint32_t value, uint32_t bits)
     return (value << bits) | (value >> (32U - bits));
 }
 
-/* TODO: erase flash sector 1 (0x08004000, 16 KiB) so every word reads 0xFFFFFFFF.
- * Look up the FLASH programming manual (RM0090, section 3.9): unlock with the
- * key sequence written to FLASH_KEYR, then FLASH_CR with SER (sector erase),
- * SNB (sector number 1), PSIZE and STRT, and poll FLASH_SR BSY until it clears.
- * Erase before you program: a word that was never erased reads 0x00000000 in
- * Renode and programming it "succeeds" without giving you a clean slot. */
+/* Flash driver, implemented for you. It follows RM0090 section 3.9; you do
+ * not need the manual to finish level 3. Call it from persist_state and
+ * restore_state below. */
+
+/* Writes the two unlock keys to FLASH_KEYR (KEY1 then KEY2); LOCK clears in
+ * FLASH_CR once both are accepted. */
+static int flash_unlock(void)
+{
+    if (!(FLASH_CR & FLASH_CR_LOCK)) {
+        return 0;
+    }
+    FLASH_KEYR = FLASH_KEY1;
+    FLASH_KEYR = FLASH_KEY2;
+    return (FLASH_CR & FLASH_CR_LOCK) ? -1 : 0;
+}
+
+/* Sets LOCK in FLASH_CR so stray writes cannot reach the flash controller. */
+static void flash_lock(void)
+{
+    FLASH_CR |= FLASH_CR_LOCK;
+}
+
+/* Polls FLASH_SR BSY until the controller is idle; fails on a timeout or on
+ * any error flag in FLASH_SR_ERRORS. */
+static int flash_wait_idle(void)
+{
+    uint32_t spins = 0;
+    while (FLASH_SR & FLASH_SR_BSY) {
+        if (++spins > 500000U) {
+            return -1;
+        }
+    }
+    return (FLASH_SR & FLASH_SR_ERRORS) ? -1 : 0;
+}
+
+/* Erases sector 1 (0x08004000, 16 KiB): unlock, FLASH_CR with SER, SNB=1 and
+ * PSIZE x32, then STRT, wait for BSY to clear, and lock again. Every word of
+ * the sector reads 0xFFFFFFFF afterwards. Erase before you program: a word
+ * that was never erased reads 0x00000000 in Renode and programming it
+ * "succeeds" without giving you a clean slot. `millis` may be NULL. */
 static int flash_erase_sector1(uint32_t *millis)
 {
     (void)millis;
-    return 0;
+    if (flash_unlock() != 0) {
+        return -1;
+    }
+    FLASH_CR = FLASH_CR_SER | (1U << FLASH_CR_SNB_SHIFT) | FLASH_CR_PSIZE_X32;
+    FLASH_CR |= FLASH_CR_STRT;
+    int rc = flash_wait_idle();
+    flash_lock();
+    return rc;
 }
 
-/* TODO: program one 32-bit word at `addr`. Set FLASH_CR PG (and PSIZE) with
- * the flash unlocked, write the word to the address, wait for FLASH_SR BSY to
- * clear, then clear PG. Read the word back and return 0 only if it matches. */
+/* Programs one 32-bit word at `addr`: FLASH_CR with PG and PSIZE x32, write
+ * the word to `addr`, wait for BSY to clear, then clear PG. Returns 0 on
+ * success, -1 on a wait timeout or an error flag in FLASH_SR. The caller must
+ * hold the flash unlocked (flash_unlock) around a run of calls, and erase the
+ * sector first. */
 static int flash_program_word(uint32_t addr, uint32_t word)
 {
-    (void)addr;
-    (void)word;
-    return 0;
+    FLASH_CR = FLASH_CR_PG | FLASH_CR_PSIZE_X32;
+    *(volatile uint32_t *)addr = word;
+    int rc = flash_wait_idle();
+    FLASH_CR &= ~FLASH_CR_PG;
+    return rc;
 }
 
-/* TODO: save the current counter and replay ring to flash so they survive a
- * reset. Called after every accepted AUTH. Choose your own record format in
- * sector 1; remember the first word reads 0x00000000, not 0xFF, until you erase. */
+/* Save the current counter and replay ring to flash so they survive a reset.
+ * Called after every accepted AUTH.
+ *
+ * The record format is yours: give each record a magic word so restore_state
+ * can tell your records from blank or garbage flash. Erase sector 1 (16 KiB,
+ * FLASH_SECTOR_1_SIZE) before the first write with flash_erase_sector1; a
+ * word that was never erased reads 0x00000000, not 0xFF. Unlock around the
+ * flash_program_word calls and lock afterwards, and plan for the sector
+ * filling up.
+ *
+ * TODO: implement persist_state here. */
 static void persist_state(void)
 {
 }
 
-/* TODO: at boot, read the newest counter and replay ring back from flash into
- * auth_counter and replay_ring / replay_count / replay_next. Called once from
- * main before the request loop; request 7 after the power cut depends on it. */
+/* At boot, read the newest valid record back from flash into auth_counter and
+ * replay_ring / replay_count / replay_next: the newest record's counter and
+ * the newest pairs win. Called once from main before the request loop;
+ * request 7 after the power cut depends on it.
+ *
+ * After restoring, erase the sector and write the restored state back
+ * compactly (compaction), so the log starts fresh with room for new records.
+ * Never erase before you have restored. Erase sector 1 if it holds nothing of
+ * yours yet (first boot).
+ *
+ * TODO: implement restore_state here. */
 static void restore_state(void)
 {
 }
