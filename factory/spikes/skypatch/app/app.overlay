@@ -1,0 +1,29 @@
+/* The "base" image runs at 0x08000000, so it must not be confined to a code partition:
+ * the cut experiment erases and programs all of sectors 5 and 6. The slot builds pass
+ * -DCONFIG_USE_DT_CODE_PARTITION=n rigidly after the overlay and keep the default
+ * code partition, which the offset then moves to the slot base.
+ *
+ * USE_DT_CODE_PARTITION=n alone leaves CONFIG_FLASH_LOAD_OFFSET at 0 and drops the image
+ * on 0x08000000, where it overwrites the bootloader of the boot runs. The prj.conf sets
+ * the offset to 0 for the base image and the slot builds pass their own. */
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x00000000 0x10000>;
+		};
+		sector1: partition@10000 {
+			label = "sector1";
+			reg = <0x00010000 0x4000>;
+		};
+		/* A "slot" is the whole sector 5+6 region: worst case, an image is written over both. */
+		slot_partition: partition@20000 {
+			label = "slots";
+			reg = <0x00020000 0x40000>;
+		};
+	};
+};
