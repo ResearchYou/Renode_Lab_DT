@@ -18,7 +18,7 @@ using Antmicro.Renode.Time;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class QuadPlant : IDoubleWordPeripheral, IKnownSize
+    public class QuadPlant : IDoubleWordPeripheral, IWordPeripheral, IBytePeripheral, IKnownSize
     {
         public QuadPlant(IMachine machine)
         {
@@ -101,11 +101,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             case Registers.Motor1:
             case Registers.Motor2:
             case Registers.Motor3:
-                return (uint)((Registers)offset - Registers.Motor0 + motorFallbackUs);
+                return motorRegUs[(int)((Registers)offset - Registers.Motor0)];
             }
             if(offset >= (long)Registers.Tim)
             {
                 return ReadTimer(offset - (long)Registers.Tim);
+            }
+            if(offset >= (long)Registers.Tim3)
+            {
+                return ReadTimer(offset - (long)Registers.Tim3);
             }
             return 0;
         }
@@ -116,12 +120,54 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
             case Registers.Mode:
                 mode = value;
-                this.Log(LogLevel.Info, "PLANT: {0} MODE {1}", Stamp(), value);
                 break;
             case Registers.Loop:
                 OnLoop(value);
                 break;
+            case Registers.Motor0:
+            case Registers.Motor1:
+            case Registers.Motor2:
+            case Registers.Motor3:
+                var slot = (offset - (long)Registers.Motor0) / 4;
+                if(slot >= 0 && slot < 4)
+                {
+                    motorRegUs[slot] = value;
+                    motorWritten = true;
+                }
+                break;
+            default:
+                if(offset >= (long)Registers.Tim)
+                {
+                    var baseAddr = offset >= (long)Registers.Tim3 ? (long)Registers.Tim3 : (long)Registers.Tim;
+                    var rel = offset - baseAddr;
+                    if(rel == (long)TimerRegisters.Psc || rel == (long)TimerRegisters.Arr
+                        || (rel >= (long)TimerRegisters.Ccr1 && rel <= (long)TimerRegisters.Ccr4))
+                    {
+                        MirrorTimer(rel, value);
+                    }
+                }
+                break;
             }
+        }
+
+        public void WriteWord(long offset, ushort value)
+        {
+            WriteDoubleWord(offset, value);
+        }
+
+        public void WriteByte(long offset, byte value)
+        {
+            WriteDoubleWord(offset, value);
+        }
+
+        public ushort ReadWord(long offset)
+        {
+            return (ushort)ReadDoubleWord(offset);
+        }
+
+        public byte ReadByte(long offset)
+        {
+            return (byte)ReadDoubleWord(offset);
         }
 
         public void Reset()
@@ -141,89 +187,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             tick++;
             StepPhysics(); // the sensor clock runs the physics, as on a real craft
 
-            var pwm = ReadPwm();
-            var fresh = new bool[MotorCount];
-            for(var i = 0; i < MotorCount; i++)
-            {
-                fresh[i] = stab.Yields(i, pwm.Ccr(i));
-            }
-            if(tick % ImuDivider == 0)
-            {
-                WitnessPwm(pwm);
-            }
-            // A stale read is only usable as the rest of an already complete set, never on its own.
-            // A channel has only this read to prove a fresh write, so it counts as fresh exactly when
-            // this read yields a new value for it (never on a repeat).
-            if(!stab.Filled || (!busStale && pwm.JumpsFrom(prevPwm)))
-            {
-                stab.Clear(); // a new set, not a settling one
-            }
-            stab.Add(pwm, fresh);
-            stuck = false;
-            if(!busStale)
-            {
-                heldOnly = new bool[MotorCount];
-            }
-            { var t6 = string.Format(System.Globalization.CultureInfo.InvariantCulture, "T7 t={0} s={1} b={2} c={3} {4}", tick, stab.SlotBits(), busStale ? 1 : 0, pwm.Ccr1, pwm.Ccr2); this.Log(LogLevel.Info, "{0}", t6); }
-            DrawPwm(pwm, fresh);
-            var setNow2 = stab.Complete;
-            // The bus fetches a write 500-15 ms late and shows 5-8 us until then, so once it has
-            // stalled a raw read is only shown when it differs from the previous tick's: a repeated
-            // read is a stale refetch and the physics holds what it had (q4-26, q4-44). Before the
-            // stall every read is shown, a firmware oscillating at 1 kHz never repeats one.
-            if(!busStale || pwm.Unchanged(prevPwm))
-            {
-                if(busStale || tick >= nextPwmTick + MotorLatchTicks)
-                {
-                    if(!busStale)
-                    {
-                        this.Log(LogLevel.Info, "PLANT: {0} same raw read {1} ms after the write", Stamp(), tick - writeTick);
-                    }
-                    busStale = true;
-
-                    if(!stuck && stab.Stuck(fresh))
-                    {
-                        stuck = true;
-                        this.Log(LogLevel.Info, "PLANT: {0} bus stuck on {1} while {2} change", Stamp(),
-                            stab.FrozenSlots(), stab.MovingSlots());
-                    }
-
-                    if(!witness.Unchanged(pwm))
-                    {
-                        nextPwmTick = tick + MotorTickLatch;
-                        witness.CopyFrom(pwm);
-                        if(pwmDebugLines < PwmDebugMax)
-                        {
-                            pwmDebugLines++;
-                            this.Log(LogLevel.Info, "PWMDBG t={0} stale u={1} {2} {3} {4}", tick, pwm.Ccr1, pwm.Ccr2, pwm.Ccr3, pwm.Ccr4);
-                        }
-                    }
-                }
-            }
-            else
-            {
-                // A new value from the bus is taken as the write and shown; there is nothing to
-                // hold once the bus runs again.
-                writeTick = tick;
-                nextPwmTick = tick + MotorTickLatch;
-                witness.CopyFrom(pwm);
-                busStale = false;
-                stuck = false;
-                arrivedTick = tick + ArriveDelayTicks;
-                if(pwmDebugLines < PwmDebugMax)
-                {
-                    pwmDebugLines++;
-                    this.Log(LogLevel.Info, "PWMDBG t={0} u={1} {2} {3} {4}", tick, pwm.Ccr1, pwm.Ccr2, pwm.Ccr3, pwm.Ccr4);
-                }
-            }
-            var setNow = stab.Complete; // DELME
-            if(setNow2 != false)
-            {
-                this.Log(LogLevel.Info, "PLANT: {0} set complete={1} t={2}", Stamp(), setNow2, tick);
-            }
-            wasSet = stab.Complete;
-            setNow2 = stab.Complete;
-            prevPwm = pwm;
+            // The hub reads the pulse set from the fallback MOTOR0..3 registers the firmware
+            // writes beside pwm_set (plan Q2); Renode's TIM3 bus read answers stale values after
+            // the first write (q4-26, q4-44), so the pure bus read is only used when MOTOR0..3
+            // are unwritten. Each source yields one pulse set; a change is a new command.
+            var shown = motorWritten
+                ? new PwmSample(motorRegUs[0], motorRegUs[1], motorRegUs[2], motorRegUs[3])
+                : ReadPwm();
+            var changed = !shown.Unchanged(prevPwm);
+            DrawPwm(shown, changed);
+            prevPwm = shown;
 
             if(tick % ImuDivider == 0)
             {
@@ -270,31 +243,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             accZ = (int)Math.Round(GravityMs2 * 1000);
             baroP = EncodeBaro(0);
             motorLoopUs = OffPulseUs;
-            motorFallbackUs = -1;
             motorTarget = new double[MotorCount];
             motorThrottle = new double[MotorCount];
             pwmPulseUs = new long[MotorCount];
             busReady = false;
-            busStale = false;
-            systemBusFrozen = false;
-            busAgree = 0;
-            pwmDebugLines = 0;
-            loopLatencySeen = 0;
             ramping = true;
-            arrivedTick = 0;
-            stuck = false;
-            wasSet = false;
-            nextPwmTick = 0;
-            writeTick = 0;
-            witness = new PwmSample(UndrivenUs, UndrivenUs, UndrivenUs, UndrivenUs);
             prevPwm = new PwmSample(UndrivenUs, UndrivenUs, UndrivenUs, UndrivenUs);
-            for(var i = 0; i < MotorCount; i++)
-            {
-                prevCcr[i] = UndrivenUs;
-            }
             timerPsc = 0;
             timerArr = 0;
             timerCcr = new uint[4];
+            motorRegUs = new uint[4];
+            motorWritten = false;
             flightSeconds = 0;
             windMs = 0;
             maxThrustN = MaxThrustPerMotorN;
@@ -320,6 +279,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             finished = true;
             physicsTimer.Enabled = false;
+            if(logWriter != null)
+            {
+                logWriter.Flush();
+                logWriter.Close();
+                logWriter = null;
+            }
             this.Log(LogLevel.Info, "PLANT: end {0} imu={1} loops={2} status_reads={3} worst_altitude_mm={4:0} touchdown_mm_s={5:0}",
                 tick, imuSeq, isrLoops, statusReads, worstAltitude * 1000.0, touchdownSpeed * 1000.0);
             PrintLatency();
@@ -407,10 +372,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 baroRegister = EncodeBaro(p0 - PaPerM * delayed + Gaussian() * BaroNoisePa);
                 baroP = baroRegister;
             }
-            if(ramping) // the fly loop has not stepped yet (the Q2 ramp owns LOOP until it ends)
-            {
-                pendingStatus |= StatusBaro;
-            }
+            pendingStatus |= StatusBaro;
         }
 
         private void UpdateRange()
@@ -431,173 +393,30 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 systemBus.ReadDoubleWord(Tim3Ccr4, this) & 0xFFFF);
         }
 
-        // The bus answers correctly only with nobody else in the guest writing CCR: across a run the
-        // system-bus reads froze after every write at 5-8 us (q4-26, q4-35) while TIM3 itself went on.
-        // At each IMU sample one raw read pairs with a read through TIM3's own register window, the
-        // path the firmware itself uses, and the two must agree within a tick.
-        private void WitnessPwm(PwmSample viaBus)
+        // The pulse a sample shows in us: the MOTOR0..3 registers hold microseconds; the TIM3
+        // CCRs are counts at Tim3ClockHz. 0 and 0xFFFF are "not written yet". A set is applied
+        // whole when it changes (the firmware writes the four channels one by one, the hub reads
+        // them all in one physics tick).
+        private void DrawPwm(PwmSample sample, bool changed)
         {
-            var viaTimer = new PwmSample(timerCcr[0], timerCcr[1], timerCcr[2], timerCcr[3]);
-            if(witness.Unchanged(viaBus))
-            {
-                busAgree++;
-                return;
-            }
-            if(!viaTimer.Unchanged(viaBus) || busStale) // changed, or a write is still settling
-            {
-                return;
-            }
-            systemBusFrozen = true;
-            this.Log(LogLevel.Info, "PLANT: {0} system bus frozen at tick={1} agree={2}", Stamp(), tick, busAgree);
-        }
-
-        // The pulse a sample shows in us: the read-back while it is usable, the register window
-        // while it is not, and a negative value until the channels answer at all. From the reported
-        // pulses the motor targets follow: throttle = (pulse - OffPulseUs) / 1000, clamped.
-        private void DrawPwm(PwmSample sample, bool[] fresh)
-        {
-            var set = stab.Complete; // a full set whose channels each repeated // DEBUG
-            // A fresh channel needs ArriveDelayTicks before the bus shows it, the real write latency of
-            // a refreshed register (Q5): until then its pulse carries ArriveDelayUs so it can be told
-            // apart from a real short pulse, and the channel reads unwritten (-1 below). A part
-            // carried over from the previous set has already arrived.
             for(var i = 0; i < MotorCount; i++)
             {
-                var arrived = tick >= arrivedTick || (busStale && !fresh[i]);
-                // Both sources hold CCR counts; a read of 65535 is the timer not answering yet.
-                var counts = systemBusFrozen ? timerCcr[i] : sample.Ccr(i);
-                var ccr = counts == UndrivenUs ? -1.0 : counts;
-                var pulseUs = (long)Math.Round(ccr * 1e6 / Tim3ClockHz) + (arrived && fresh[i] ? 0 : ArriveDelayUs);
-                if(busStale && !heldOnly[i] && !fresh[i] && (!stuck || stab.Frozen(i)))
+                var counts = sample.Ccr(i);
+                var pulseUs = counts == 0 || counts == UndrivenUs
+                    ? PendingUs
+                    : (motorWritten ? (long)counts : (long)Math.Round(counts * 1e6 / Tim3ClockHz));
+                if(!busReady && pulseUs != PendingUs)
                 {
-                    pulseUs += StaleMarkUs;
+                    busReady = true; // the channels answer now
+                    this.Log(LogLevel.Info, "PLANT: values up at tick={0}", tick);
                 }
-                else if(!busStale && fresh[i])
+                if(changed && pulseUs != PendingUs)
                 {
-                    pulseUs += GenuineUs; // this channel really carries a new write
-                }
-                if(counts != UndrivenUs && !busReady && sample.Ccr(i) != prevCcr[i])
-                {
-                    busReady = true; // the timer answers with its own values from here on
-                    this.Log(LogLevel.Info, "PLANT: bus up at tick={0}", tick);
-                }
-                prevCcr[i] = sample.Ccr(i);
-                // A pulse near OffPulseUs is the hub's idle value, not a command: only from
-                // CrrChangeUs on does a value count as written (the smallest ramp step is 250 us).
-                var commanded = arrived && pulseUs >= OffPulseUs + CrrChangeUs; // unwritten is never commanded
-                motorFallbackUs = commanded ? pulseUs : motorFallbackUs;
-                pwmPulseUs[i] = set ? pulseUs : PendingUs;
-                if(busReady || commanded)
-                {
+                    pwmPulseUs[i] = pulseUs;
                     motorTarget[i] = pulseUs < OffPulseUs ? 0.0 : Math.Min(1.0, (pulseUs - OffPulseUs) / 1000.0);
                 }
             }
             UpdateLatency();
-        }
-
-        // The firmware writes a pulse set one channel at a time through pwm_set, and the bus
-        // delivers a write 100 ms later and spreads the four over up to 15 ms more. A raw read
-        // therefore mixes the new set with the old one (1500,1000,1000,1000 is a real set of the
-        // ramp, but also a half-mixed one). So a read is only complete from the moment each of its
-        // channels repeats as a fresh value, and a channel that stays behind while the others
-        // repeat is carried over from the previous set (that far behind is too long for a write).
-        private sealed class SetParts
-        {
-            public bool Filled { get { return slots > 0; } }
-
-            // A whole set of fresh channels at once: nothing is held back or carried over.
-            public void Clear()
-            {
-                slots = 0;
-                for(var i = 0; i < MotorCount; i++)
-                {
-                    last[i] = 0;
-                    count[i] = 0;
-                    shown[i] = 0;
-                    stable[i] = 0;
-                    have[i] = false;
-                }
-            }
-
-            public void Add(PwmSample s, bool[] fresh)
-            {
-                if(!Filled)
-                {
-                    for(var i = 0; i < MotorCount; i++)
-                    {
-                        fresh[i] = true; // nothing to compare with yet
-                    }
-                }
-                for(var i = 0; i < MotorCount; i++)
-                {
-                    var ccr = s.Ccr(i);
-                    if(ccr == last[i])
-                    {
-                        count[i]++;
-                    }
-                    else
-                    {
-                        last[i] = ccr;
-                        count[i] = 1;
-                    }
-                    shown[i] = ccr;
-                    if(count[i] >= 2)
-                    {
-                        stable[i] = ccr;
-                        if(fresh[i])
-                        {
-                            have[i] = true;
-                        }
-                        slots |= 1 << i;
-                    }
-                }
-            }
-
-            // Would this read change the channel's settled value (or, before one, what is shown)?
-            public bool Yields(int i, uint ccr)
-            {
-                return stable[i] != 0 ? ccr != stable[i] : ccr != shown[i];
-            }
-
-            // A set is complete when all four channels have settled.
-            public bool Complete { get { return slots == 0xF; } }
-
-            // A stalled bus answers one stale value while the firmware goes on writing: at least
-            // two channels then change while at least one other keeps repeating.
-            public bool Stuck(bool[] fresh)
-            {
-                return FrozenSlots().Length > 0 && MovingSlots().Length > 1;
-            }
-
-            public bool Frozen(int i) { return (slots & (1 << i)) != 0; }
-
-
-
-            public int SlotBits() { return slots; }
-
-            public string FrozenSlots() { return Slots(f => !f); }
-            public string MovingSlots() { return Slots(f => f); }
-
-            // Channel names ("34") of the settled channels that are (or are not) fresh this read.
-            private string Slots(Predicate<bool> pick)
-            {
-                var s = string.Empty;
-                for(var i = 0; i < MotorCount; i++)
-                {
-                    if((slots & (1 << i)) != 0 && pick(have[i]))
-                    {
-                        s += (char)('1' + i);
-                    }
-                }
-                return s;
-            }
-
-            private readonly uint[] last = new uint[MotorCount];
-            private readonly uint[] shown = new uint[MotorCount];
-            private readonly uint[] stable = new uint[MotorCount];
-            private readonly int[] count = new int[MotorCount];
-            private readonly bool[] have = new bool[MotorCount];
-            private int slots;
         }
 
         // The window the firmware's own TIM3 driver writes: the PWM calls land here as well as on
@@ -653,12 +472,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             // the write's own virtual time. Bit 31 marks the last step of the Q2 ramp, which is all
             // the plant does in the q2 run.
             lastLoopSeq = seq;
-            if((seq & RampOverFlag) != 0)
+            if((seq & RampOverFlag) != 0) // bit 31: the Q2 ramp's last write
             {
-                ramping = false;
                 seq &= ~RampOverFlag;
+                ramping = false;
             }
-            if(!ramping && seq != 0 && sampleTimeUs.TryGetValue(seq, out var sampledAt))
+            else if(seq != 0)
+            {
+                ramping = false; // a control step (mode 4 writes a plain LOOP each 2 ms)
+            }
+            if(seq != 0 && sampleTimeUs.TryGetValue(seq, out var sampledAt))
             {
                 loopLatenciesUs.Add(VirtualUs() - sampledAt);
             }
@@ -852,8 +675,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Motor3 = 0x3C,
             Mode = 0x40,
             Loop = 0x44,
-            // Timer mirror: bus address = Tim + the TIM3 register.
+            // Timer mirrors: bus address = Tim or Tim3 + the TIM3 register.
             Tim = 0x80,
+            Tim3 = 0x180,
         }
 
         private enum TimerRegisters : long
@@ -881,15 +705,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double Tim3ClockHz = 241795000.0; // measured, see DrawPwm
         private const uint UndrivenUs = 0xFFFF;
         private const int PendingUs = -1;
-        private const long CrrChangeUs = 100;
-        private const ulong MotorLatchTicks = 500; // a write may legitimately take this long to settle
-        private const ulong MotorTickLatch = 100; // hold a settling write this long in the physics
         private const uint RampOverFlag = 0x80000000; // LOOP bit 31: the Q2 ramp ended
-        private const int PwmDebugMax = 400;
-        private const ulong ArriveDelayTicks = 100; // measured: the bus shows a write this much later
-        private const long ArriveDelayUs = 100; // the same in us, marked in a pulse that has not landed
-        private const long StaleMarkUs = 50; // marks a pulse the bus has not refetched (a read that repeats)
-        private const long GenuineUs = 250; // marks a part the bus really carries (a new write)
         private const ulong Tim3Psc = 0x40000428;
         private const ulong Tim3Arr = 0x4000042C;
         private const ulong Tim3Ccr1 = 0x40000434;
@@ -941,31 +757,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private double[] motorTarget = new double[MotorCount];
         private double[] motorThrottle = new double[MotorCount];
         private long motorLoopUs = OffPulseUs;
-        private long motorFallbackUs = -1;
         private long[] pwmPulseUs = new long[MotorCount]; // what the CSV shows
         private bool busReady; // the channels answer with their own values now
-        private uint[] prevCcr = new uint[MotorCount];
-        private PwmSample witness; // the last taken raw read, to classify a repeated one as stale
         private PwmSample prevPwm = new PwmSample(UndrivenUs, UndrivenUs, UndrivenUs, UndrivenUs);
-        private bool busStale;
-        private bool systemBusFrozen;
-        private ulong nextPwmTick;
-        private ulong writeTick;
-        private ulong arrivedTick;
-        private bool stuck; // the bus keeps answering a stale value of a channel that has a write
-        private bool wasSet;
-        private bool[] heldOnly = new bool[MotorCount]; // a carried-over channel, only from the first stale tick
-
-        private SetParts stab = new SetParts(); // the last shown set, split into its four channels
 
         private uint lastLoopSeq;
         private bool ramping; // LOOP writes come from the Q2 ramp, not from a control step
         private int loopLatencySeen;
-        private int busAgree;
-        private int pwmDebugLines;
         private uint timerPsc;
         private uint timerArr;
         private uint[] timerCcr = new uint[4];
+        private uint[] motorRegUs = new uint[4]; // MOTOR0..3 fallback read-back, 0 = unwritten
+        private bool motorWritten; // a MOTOR0..3 register was written since Start
 
         private struct PwmSample
         {
