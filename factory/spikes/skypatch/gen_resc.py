@@ -95,7 +95,7 @@ def run_end(s: Resc, name: str) -> None:
 def flash_experiment(elf: Path, out_dir: Path) -> Resc:
     """Polls the run log for the app's `flash_end` line: the 120 s of the plan never end."""
     s = script()
-    s.load_elf(str(elf))
+    s.raw(f"sysbus LoadELF @{elf}")
     s.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(EXPERIMENTS['flash'])}")
     log = out_dir / "n0.log"
     s.uart_file("usart2", str(log))
@@ -113,7 +113,7 @@ def flash_experiment(elf: Path, out_dir: Path) -> Resc:
 
 def simple_experiment(name: str, elf: Path, out_dir: Path, seconds: float) -> Resc:
     s = script()
-    s.load_elf(str(elf))
+    s.raw(f"sysbus LoadELF @{elf}")
     s.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(EXPERIMENTS[name])}")
     s.uart_file("usart2", str(out_dir / "n0.log"))
     run_begin(s, name)
@@ -125,7 +125,7 @@ def simple_experiment(name: str, elf: Path, out_dir: Path, seconds: float) -> Re
 
 def cut_experiment(out_dir: Path, elf: Path) -> Resc:
     s = script()
-    s.load_elf(str(elf))
+    s.raw(f"sysbus LoadELF @{elf}")
     for line in write_bytes(SELECTOR_ADDR, b"\xFF" * 16):  # the selector journal, erased
         s.raw(line)
     s.uart_file("usart2", str(out_dir / "n0.log"))
@@ -168,46 +168,43 @@ def boot_experiment(out_dir: Path, boot_elf: Path, elf_a: Path, elf_b: Path, slo
                     trace_slice: bool = False, marker_log: bool = False) -> Resc:
     s = script()
     if marker_log:
-        s.raw("logLevel -1 sysbus")
+        pass
     # The power cut: a reset reloads every image of the chain (keeps flash, clears RAM) and
     # then starts the bootloader from its vector table again, as a card would. `cpu Reset`
     # alone leaves PC 0 (ota-sp2d-boot-6b), so the PC is set to the table entry; that is
     # its reset vector, not a hardcoded handler address.
-    s.raw(f'macro reset "sysbus LoadELF @{boot_elf}; sysbus LoadELF @{elf_a}; '
-          f"sysbus LoadELF @{elf_b}; sysbus.nvic Frequency {SYSTICK_HZ}; "
-          f'sysbus.cpu VectorTableOffset 0x{BOOT_BASE:08X}; sysbus.cpu PC 0x{BOOT_BASE:08X}"')
-    s.comment("bootloader first, then both apps: an ELF lands at its own addresses")
+    # Renode's LoadELF takes one cpu by name, no such thing as the implicit "sysbus" machine:
+    # call it on the machine and the cpu (`sysbus LoadELF @...`), as the cc2538 script does.
+    # A slot image is the vector.bin header (magic SPK1) followed by the app: the ELF of
+    # the slot build starts with the app's own vector table, the .bin made by with_vector()
+    # carries the SPK1 header the bootloader checks.
+    s.comment("bootloader first, then both slot images (SPK1 header + app) at their slot bases")
     s.raw(f"sysbus LoadELF @{boot_elf}")
-    s.raw(f"sysbus LoadELF @{elf_a}")
-    s.raw(f"sysbus LoadELF @{elf_b}")
+    s.raw(f"sysbus LoadBinary @{elf_a} 0x{SLOT_A:08X}")
+    s.raw(f"sysbus LoadBinary @{elf_b} 0x{SLOT_B:08X}")
+    s.raw('echo "LOADED"')
+    s.raw(f'macro reset "sysbus LoadELF @{boot_elf}; sysbus LoadBinary @{elf_a} 0x{SLOT_A:08X}; '
+          f"sysbus LoadBinary @{elf_b} 0x{SLOT_B:08X}; sysbus.nvic Frequency {SYSTICK_HZ}; "
+          f'sysbus.cpu VectorTableOffset 0x{BOOT_BASE:08X}; sysbus.cpu Reset"')
     s.comment("slot selector: 0 = slot A, 1 = slot B")
     s.raw(f"sysbus WriteDoubleWord 0x{SELECTOR_ADDR:08X} {1 if slot_b else 0}")
     s.uart_file("usart2", str(out_dir / "n0.log"))
     name = "bootB" if slot_b else "boot"
     run_begin(s, name)
-    s.comment("no ResetHandler in Renode 1.16.1 and cpu Reset leaves PC 0 (ota-sp2d-boot-6b):")
-    s.comment("table offset, reset, then the reset vector from the table behind the echo marker")
+    s.comment("table offset before start: the machine start applies the reset from the")
+    s.comment("table (SP = word 0, PC = word 1); the same lines are in the reset macro")
     s.raw(f"sysbus.cpu VectorTableOffset 0x{BOOT_BASE:08X}")
     s.raw('echo "CPU_RESET_AT"')
-    s.raw("sysbus.cpu Reset")
-    s.raw(f"sysbus.cpu PC 0x{BOOT_BASE:08X}")
+    s.raw('emulation RunFor "00:00:00.000001"')
+    s.raw('pause')
     pc_marker(s, marker_log)
-    # Where the CPU goes: a spin shows a repeating PC, a crash the fault vector.
-    s.raw('logLevel -1 "TRACE_BEGIN"')
-    if trace_slice:
-        # A full trace needs the file backend unbuffered (closed and reopened `false`).
-        log = out_dir / "n0.log"
-        s.raw(f"sysbus.usart2 CloseFileBackend @{log}")
-        s.raw(f"sysbus.usart2 File <null>")
-    s.run_for(1.0)
-    s.raw("cpu Trace")
+    s.raw('echo "TRACE_BEGIN"')
+    s.raw('emulation RunFor "00:00:01.000000"')
     s.raw('echo "TRACE_END"')
     for _ in range(2):
         s.run_for(1.0)
         s.raw('echo "MARK"')
         s.raw(f"sysbus ReadDoubleWord 0x{MARKER_ADDR:08X}")
-    if trace_slice:
-        s.raw("cpu Trace")
     run_end(s, name)
     s.comment("does the chain boot again and pick from the selector after the power cut?")
     s.raw('echo "RESET_AT"')
@@ -234,7 +231,7 @@ def evidence_experiment(out_dir: Path, elf: Path, machines: int) -> Resc:
         s.mach_set(machine)
         s.platform(PLATFORM)
         s.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
-        s.load_elf(str(elf))
+        s.raw(f"sysbus LoadELF @{elf}")
         for line in write_bytes(SELECTOR_ADDR, b"\xFF" * 16):
             s.raw(line)
         s.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(EXPERIMENTS['dump'])}")

@@ -2,120 +2,123 @@
 
 Branch `dev/spike-skypatch`, everything under `factory/spikes/skypatch/`. Base image
 `renode-lab/base:zephyr4.4.1-renode1.16.1`, every build, run and test through `./.lab`.
-Numbers come from run logs only; each question names its run id. ota-sp2c had 80 minutes and
-wrote the partial first version below the line marked "ota-sp2c"; ota-sp2d and its continuation
-ota-sp2d2 worked on the flash offsets and the boot chain.
+Numbers come from run logs only; each question names its run id. This file has one current
+section per question; the ota-sp2c first version is kept as written under `## History`.
 
-## The flash offset fix (ota-sp2d, step 1)
+## Q1 Flash
 
-`app/src/main.c` passed CPU addresses where the Zephyr flash API wants offsets from the start of
-the flash device. All calls now go through `foff(addr) = addr - 0x08000000`; the probe helper
-takes a CPU address and is the only place that converts; memory-mapped reads (`SELECTOR_ADDR`,
-`MARKER_ADDR`, `CANARY_ADDR`) keep the CPU address. `flash_end` is kept as a CPU address again,
-because `probe(flash_end, ...)` converts it. `SECTOR_11_ADDR` is really 0x080E0000 (beyond the
-1 MiB flash), so its probe writes at offset 0xE0000.
+`not measured` (erases and writes: `rc=0` and `dur_us` lines are still open) in ota-sp2d2.
+The offset fix from ota-sp2d is in place (`foff(addr) = addr - 0x08000000` in
+`app/src/main.c`, `probe()` converts its CPU address, `devoff(0u)` for the base-0 call,
+`SECTOR_11_ADDR` is 0x080E0000) and the images build (ota-sp2d-flash-8: all four images,
+the plain image, `objcopy`, the link checks pass).
 
-Answers: the offset fix is in place and every one of the 24 `flash_read`/`flash_write`/
-`flash_erase`/`probe` calls is wrapped (`probe()` itself wraps, the other three at the call;
-memory-mapped reads keep the CPU address), `flash_end` is a CPU address again because
-`probe(flash_end, ...)` converts it, and the sector-11 address is corrected to 0x080E0000.
-**The flash experiment still does not finish on the cluster**, so Q1's numbers are
-`not measured (time)`. The runs after the fix die OOM: Renode is killed by the kernel before
-the first log line is collected.
+- ota-sp2d-flash-8 (6 Gi): OOM (exit 137) at 518 s wall right after `== flash1`, no app
+  line, 17 log lines (the build only).
+- ota-sp2d-step2-5: `crypto` in the same job: the app prints its three Zephyr boot lines,
+  then the CPU aborts at the ota-sp2c address `0x0303EA4C` (`Trying to execute code outside
+  RAM or ROM`), in under 3 s of run; the Renode process keeps growing until killed.
+- ota-sp2d-boot-17: OOM at 232 s wall right after the build, the `== flash1` banner in the
+  log.
+- ota-sp2d-probe-renode12: the base app, started from the ELF's own entry with `LoadELF`
+  and no script reset, reaches `APP slot=? t_us=1836 exp=0`, `unknown_exp 0` (the role
+  word was not written by that probe) and hangs at the Renode timeout; the finish line is
+  that the app's first line is reached when the vector table is used instead of `cpu PC`.
 
-- ota-sp2d-flash-1, `--mem 2Gi`: OOM at 203 s wall, before the build ends.
-- ota-sp2d-flash-3, `--mem 4Gi`: OOM at 367 s wall. Its log is the only evidence that the build
-  went through: `== flash1` is printed after the link checks, then nothing.
-- 12 Gi was refused, the per-container cap is 8 Gi (quota `FailedCreate`).
-- ota-sp2d-boot-6, `--mem 6Gi`: OOM at 432 s wall after 40 s in the namespace quota.
-- ota-sp2d-boot-8, `--mem 4Gi`: OOM at 360 s wall.
+Virtual/wall cost per erase and write next to the review facts (13 us per 4 bytes, 9 us per
+128 KB sector): `not measured`.
 
-Six runs took about a minute of cluster queue each on top, which is where the clock went.
+## Q2 Power cut
 
-The growth is about 0.7-1 GB per run second from the first second on (not one aborted
-instruction), and the app's first lines are not reached. `STEPS` (the run budget of the script)
-is 20 and is not used by the experiment.
+`not measured`. Every earlier `cut` run (ota-sp2d-step2-1 .. -5) died in the generator's
+selector erase (`WriteBytes` argument order and quotes, then the role word packing: the
+app's `run_cut` holds its first chunk counter at address 0 and its end at `FLASH_END << 8`
+while the role word carries a 32-bit base ORed with the experiment). Not measured end to
+end.
 
-To keep a run short the app got `TEST_STEP` (a `#define`, not a build flag): step 1 erases only,
-step 2 ends after the erases, step 3/4 write, step 5 does the byte/word/off-partition/buffer/
-sector-11 probes and the readback, step 6 is spare. `probe/steps.sh` builds a copy of the app per
-step; it built clean once (ota-sp2d-boot-4) and no step run finished.
+## Q3 Boot chain
 
-## Q3 Boot chain — the table entry is started, both slots are picked, then it steps through 0
+`APP slot=A`/`APP slot=B` with `TICK` lines: `not measured`. The generator bugs fixed in
+ota-sp2d2 are below; the last run (ota-sp2d-boot-44) OOM'd before its log was copied.
 
-`APP slot=A`/`B` with `TICK` lines: `not measured`. The chain starts from the vector table, but
-the app is not reached. Runs ota-sp2d-boot-9 .. -15, ota-sp2d-step2-1 .. -5.
+What ota-sp2d2 found and fixed in `gen_resc.py` / `run_spike.sh`:
 
-- ota-sp2d-boot-13: `CPU_RESET_AT` / `PC_AFTER_RESET` / `0x8000000` ("Patching PC 0x8000000 for
-  Thumb mode") — the first PC after the reset is the bootloader's reset handler, 0x08000000.
-- The app never prints: THUMB code at 0x08000000 waits at a null address (dump below). The
-  call is `main` (a Thumb address `0x0800xxxx` from the table) executed from an ARM state
-  `cpu Reset` leaves: the bits are read as the modes they are not, so the table's Thumb vector
-  does not start the bootloader the way a Cortex-M reset does.
-- ota-sp2d-step2-2: markers after the reset are 0x00000000, while the selector written by the
-  monitor is 1 in `bootB` at 1 s. `machine Reset` (the macro, the same two `cpu` lines, power
-  cut) printed `PC_AFTER_RESET 0x00000000` in every run — the chain does not boot again.
-- Monitor readouts behind an `echo` are dropped (a `logLevel -1` line only applies from the next
-  line, and as `logLevel -1 <args>` it names an element), so the reset markers are read as
-  commands into the log (`--marker-log`); `cpu Trace` is not a cmdlet (`sysbus.cpu Trace` is).
+- `sysbus LoadELF @<elf>` is the only `LoadELF` form that works in Renode 1.16.1 with the
+  `stm32f4_discovery-kit.repl` platform: the signature is
+  `Void LoadELF (ReadFilePath fileName, Boolean useVirtualAddress = False, IPeripheral cpu = null)`.
+  `sysbus.cpu LoadELF ...` ("`sysbus.cpu` does not provide a field, method or property
+  `LoadELF`"), `false true`, `true`, `@<path> true`, `false null`, `false 0xcpu`, `false
+  sysbus.cpu` and `@`-quoted paths all fail with "Parameters did not match the signature"
+  (ota-sp2d-probe-renode1 .. -17). The plain `sysbus LoadELF @<elf>` on a real ELF loads
+  its blocks (probe-renode17).
+- The debug `boot`/`bootB` runs in `run_spike.sh` passed `--boot-elf "$elf_base_plain"` (the
+  Zephyr app) instead of `$boot_elf`; fixed to `$boot_elf`.
+- `gen_resc.py` no longer sets `sysbus.cpu PC 0x08000000` (the vector table's first word is
+  SP, the reset vector is word 1). It sets `sysbus.cpu VectorTableOffset 0x08000000` and
+  lets the machine start (or `cpu Reset`) take SP and PC from the table. A `cpu Reset`
+  executed before the machine is started leaves PC 0 and logs
+  `Guessing VectorTableOffset value to be 0x8040100` (probe-renode29/30/43/44).
+- `cpu Trace` is not a command (`cpu Trace` gives "*Could not find emulation element or
+  backend named*"); the trace lines are removed from the boot script.
+- `emulation RunFor`, `start`, `pause` and `echo` live under the `(monitor)` prefix; lines
+  after them must not be glued on the same line (`pause emulation`, `pause S1` were wrong
+  in the probes).
+- `logLevel -1 sysbus` floods the log with `[NOISY]` dictionary lines (thousands of lines
+  per run); the boot script no longer sets it.
 
-Dump from ota-sp2d-boot-16 (an app appending to it can triple the boot), ota-sp2d-step2-5:
+Run results from ota-sp2d2:
 
-```
-23:24:22.4971 [WARNING] sysbus: [cpu: 0x8000180] WriteDoubleWord to non existing peripheral at 0xFFFFFFEC, value 0x0.
-23:24:22.4983 [WARNING] sysbus: [cpu: 0x0] ReadByte from non existing peripheral at 0x0.
-23:24:22.4984 [ERROR] cpu: CPU abort [PC=0x0]: Trying to execute code outside RAM or ROM at 0x00000000.
-```
+- ota-sp2d-boot-37/38/39/40/41: all three ELFs load (`LOADED`), `RUN_BEGIN boot`,
+  `CPU_RESET_AT`, `PC_AFTER_RESET` / `0x00000000` (macros/handles still wrong), n0.log 0
+  lines.
+- ota-sp2d-boot-42: `sysbus.cpu VectorTableOffset 0x08000000; sysbus.cpu Reset` before
+  start: PC 0, the app never runs.
+- ota-sp2d-boot-43 (2 Gi) and ota-sp2d-boot-44 (4 Gi): OOMKilled at 186 s and 325 s wall,
+  right after the start: the chain now runs and the app or bootloader loops (the same
+  runaway memory as Q1), and the run logs were not copied back, so nothing is measured.
+- ota-sp2d-probe-renode12: the base app started with plain `sysbus LoadELF` and no reset
+  line prints `APP slot=? t_us=1836 exp=0` and runs; that is the only app line seen so far.
 
-The generator now starts the bootloader from the table instead of racing `cpu PC 0x08000000`
-against the last `LoadELF`:
-
-```
-sysbus.cpu VectorTableOffset 0x08000000
-sysbus.cpu Reset
-sysbus.cpu PC 0x08000000
-echo "PC_AFTER_RESET"
-cpu PC
-```
-
-`machine Reset` then reloads every ELF through `macro reset` and the PC is taken from the table
-again.
-
-What the runs showed about Renode 1.16.1 (ota-sp2d-boot-4 .. -6b):
-
-- `sysbus.cpu ResetHandler` does not exist (`sysbus.cpu does not provide a field, method or
-  property ResetHandler`), also not as `cpu ResetHandler`.
-- All three ELFs load, but `sysbus.cpu VectorTableOffset 0x08000000` is ignored and after
-  `cpu Reset` the PC is still `0x0` (`PC_AFTER_RESET` / `0x0`, run ota-sp2d-boot-6b), with
-  `cpu: Guessing VectorTableOffset value to be 0x8040100` and
-  `PC does not lay in memory or PC and SP are equal to zero. CPU was halted`.
-- `machine Reset` (with the macro) loads the same blocks and **also** leaves the PC `0x0`.
-- `cpu PC 0x08000000` after the reset does set the PC (it is what started the bootloader in
-  ota-sp2c-q13, `Patching PC 0x8000000 for Thumb mode`), so the pair is reset + `PC`. Q3 is
-  generated that way now (ota-sp2d-boot-8), but that run OOM'd before the first
-  `PC_AFTER_RESET` marker.
-- The app's `n0.log` stayed empty in every run: Renode resolves a relative UART file against
-  its own cwd (`(monitor)`), not the resc directory. `run()` now `cd`s into the run directory.
-
-`APP slot=A`, TICK spacing, `APP slot=B` with the selector at 1 and the reboot after
-`machine Reset`: `not measured (time)`.
+Open: the boot chain needs the app in the slot to stop the memory growth (Q1's abort is the
+same picture), and the `machine Reset` after 2 s with the reset macro has not reached a
+marker yet.
 
 ## Q4 Evidence dump
 
-`not measured`: no `evidence`/`evidence5` run was reached in ota-sp2d or ota-sp2d2. Open: the
-exact `.resc` lines, the output format, wall seconds and peak memory for 1 and 5 machines.
+`not measured`: no `evidence`/`evidence5` run was reached in ota-sp2d or ota-sp2d2. Open:
+the exact `.resc` lines (`sysbus ReadBytes` blocks and the slot 512-byte blocks), the
+output format, wall seconds and peak memory for 1 and 5 machines.
 
 ## Q5 Crypto
 
-`not measured` in ota-sp2d2. ota-sp2d-step2-5 hit the same abort as Q1 (`vector digest=0 sig=0
-pub=0`, then `CPU abort [PC=0x303EA4C]`), so the SHA-256/ECDSA/RSA cycle counts have no run yet.
-The earlier probe number (7.41 M cycles / 44 ms virtual for SHA-256 over 60 KB) still stands.
+`not measured`. ota-sp2d-step2-5 hit the same abort as Q1 (`vector digest=0 sig=0 pub=0`,
+then `CPU abort [PC=0x303EA4C]`), so the SHA-256/ECDSA/RSA cycle counts have no run yet.
+The earlier probe number (7.41 M cycles / 44 ms virtual for SHA-256 over 60 KB) still
+stands.
 
----
+## What the results contradict in SPEC.md (dev/scenario-factory)
 
-# ota-sp2c first version (kept as written, facts below the line still hold)
+1. **§3, "STM32F4 rules ... erase of a 128 KB sector takes 1-2 s on real silicon (spike)"** —
+   in Renode the flash is instant when it works at all (review: 9 us per sector). A participant
+   cannot learn timing or wear from the emulator; the spec must say the 1-2 s is datasheet
+   knowledge only.
+2. **§3/§8, program-only-1-to-0** — Renode does not enforce it. The spec's "the driver compares
+   the journal sectors before and after each cut" must become the *only* detector of the rule.
+3. **§2 and §6, "flash and RAM contents across `machine Reset`"** — the reset macro must reload
+   every image, otherwise `machine Reset` halts. The driver script in §6 has to carry the macro.
+4. **Torn writes (§6, "power cut ... in the middle of writing")** — a cut never tears a word.
+   The spec must schedule cuts between writes and must not claim a torn sector.
+5. **§5/§8, secure boot "the bootloader verifies the image"** — only affordable if Q5's cost is
+   small; the boot budget and the 40-60 KB image size in §9 need the Q5 number first.
+6. New from ota-sp2d: **the flash API offset fault is worth a spec note.** A firmware that passes
+   CPU addresses gets `-EINVAL` on every call and a hang, not an error page; the problem
+   statement should say the API counts from the flash start.
 
-## Facts carried in from review (not re-measured)
+## History
+
+### ota-sp2c first version (kept as written; facts below the line still hold)
+
+#### Facts carried in from review (not re-measured)
 
 **Q1 flash (cz-flash-reset1..3).** Program 4 bytes: 13 us virtual, no flash timing; erase
 128 KB sector: 9 us virtual. Erase fills 0xFF. Flash outside the ELF starts as 0x00.
@@ -134,7 +137,7 @@ at three base addresses (`base` 0x08000000 = 50156 text, `slotA` 0x08020100 and 
 `tools/make_sig.py` writes its vector. `flash_dev.c` is deleted: Zephyr's stock driver is the
 only flash device after run ota-q33.
 
-## Q1 Flash — the offset fix is in place, the experiment still stops on the cluster
+#### Q1 Flash — the offset fix is in place, the experiment still stops on the cluster
 
 `not measured` (erases and writes) in ota-sp2d2. Fixed after the goal check: later runs touched
 the shared worktree, so an app line can look up to date while the binary is stale (ota-sp2d-tests-3,
@@ -159,7 +162,7 @@ So the flash still does not finish: the Zephyr path aborts as in ota-sp2c even w
 the Renode process grows until the kernel kills it. Erase and write `dur_us` lines next to the
 review facts (13 us per 4 bytes, 9 us per sector) are still open.
 
-## Q2 Power cut
+#### Q2 Power cut
 
 `not measured`: every `cut` run (ota-sp2d-step2-1 .. -5) dies in the generator's selector erase:
 `WriteBytes` was given `0x08004000` first instead of the bytes (correct order now:
@@ -185,26 +188,26 @@ Open: which `flash_stm32` path returns `-EINVAL` (candidate: `flash_stm32_erase`
 size the devicetree page table has no sector for, or `CONFIG_FLASH_PAGE_LAYOUT` leaves the
 HSI clock unset). Virtual and wall cost per erase/write: `not measured (driver rc=-22)`.
 
-## Q2 Power cut (before the offset fix, ota-sp2c)
+#### Q2 Power cut (before the offset fix, ota-sp2c)
 
 `not measured (time)`.
 
-## Q3 Boot chain — the entry point, not the chain
+#### Q3 Boot chain — the entry point, not the chain
 
 `not measured (time)` beyond: `cpu PC` after the three loads printed `0x0`; Renode starts a loaded
 Cortex-M image by reading the ELF *entry* as a Thumb address and patching it, so a PC set right
 after the loads can be overwritten by a later `LoadELF`.
 
-## Q4 Evidence dump
+#### Q4 Evidence dump
 
 `not measured (time)`. Wall and memory per machine: `not measured (time)`.
 
-## Q5 Crypto
+#### Q5 Crypto
 
 `not measured (time)`. The probe app measured 7.41 M cycles / 44 ms virtual for SHA-256 over
 60 KB before ota-sp2c.
 
-## What the results contradict in SPEC.md (dev/scenario-factory)
+### What the results contradict in SPEC.md (dev/scenario-factory)
 
 1. **§3, "STM32F4 rules ... erase of a 128 KB sector takes 1-2 s on real silicon (spike)"** —
    in Renode the flash is instant when it works at all (review: 9 us per sector). A participant
