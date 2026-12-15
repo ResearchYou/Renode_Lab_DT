@@ -7,6 +7,7 @@
 set -euo pipefail
 
 OUT="$1"
+MODE="$2"
 SEED="$3"
 SECONDS_VIRT="$4"
 ELF="${ELF:?ELF must point at the firmware}"
