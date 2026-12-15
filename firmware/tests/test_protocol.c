@@ -58,9 +58,13 @@ struct fake_flash {
     uint8_t bytes[GHOST_JOURNAL_SIZE];
     uint32_t writes;
     uint32_t erases;
-    uint32_t fail_write;
-    uint32_t body_writes;   /* 36-byte record bodies */
-    uint32_t commit_writes; /* 4-byte commit words */
+    uint32_t fail_write;       /* write number that is cut; 0 for none */
+    uint32_t body_writes;      /* 36-byte record bodies */
+    uint32_t commit_writes;    /* 4-byte commit words */
+    uint32_t last_body_offset; /* slot of the newest body write */
+    uint32_t cut_after_write;  /* cut the next body write, then disarm on reboot */
+    uint32_t cut_prefix_bytes; /* bytes of the cut body that reached flash */
+    uint32_t erase_offsets[4]; /* page offset of each erase call */
 };
 
 #define JOURNAL_MAGIC UINT32_C(0x47535452)
@@ -76,6 +80,7 @@ static char g_note[400];    /* injected power cut, if any */
 static bool g_trace_shown;
 static const struct fake_flash *g_flash; /* set by fake_flash_init */
 static uint32_t g_payload_calls;
+static uint64_t g_seed;   /* seed the sample state functions use */
 
 static uint32_t read_u32_le(const uint8_t *p);
 
@@ -391,6 +396,15 @@ static void fake_flash_init(struct fake_flash *flash)
     g_flash = flash;
 }
 
+/* magic, CRC and commit all decode: the slot holds a committed record. */
+static bool record_valid(uint32_t offset)
+{
+    const uint8_t *raw = g_flash->bytes + offset;
+    return read_u32_le(raw) == JOURNAL_MAGIC &&
+           read_u32_le(raw + 32) == test_crc32(raw, 32u) &&
+           read_u32_le(raw + 36) == JOURNAL_COMMIT;
+}
+
 static int fake_read(void *context, uint32_t offset, void *data, size_t length)
 {
     struct fake_flash *flash = context;
@@ -430,19 +444,40 @@ static int fake_write(void *context, uint32_t offset, const void *data,
     }
 
     flash->writes++;
-    if (length == 36u) {
+    const bool body = length == 36u;
+    if (body) {
         flash->body_writes++;
+        flash->last_body_offset = offset;
     } else if (length == 4u) {
         flash->commit_writes++;
     }
     size_t written = length;
-    if (flash->fail_write == flash->writes) {
+    bool cut = flash->fail_write == flash->writes;
+    if (!cut && body && flash->cut_after_write > 0u) {
+        if (--flash->cut_after_write == 0u) {
+            cut = true;
+        }
+    }
+    if (cut) {
         written = length / 2u;
-        note_set("this test cut power on purpose at its write #%u (each test counts "
+        flash->cut_prefix_bytes = (uint32_t)written;
+        if (body) {
+            /* A cut body leaves the rest of the slot used but invalid, not
+             * erased, so the next writer must not take the same slot. */
+            for (size_t index = written; index < JOURNAL_RECORD_SIZE; ++index) {
+                flash->bytes[offset + index] = (uint8_t)index;
+            }
+        }
+        note_set("this test cut power at its write #%u (each test counts "
                  "its storage.write calls from 1 on a fresh flash; offset=%u, "
-                 "length=%zu): %zu of %zu bytes written, the call returned -1; "
-                 "the checks below are about the cut boot and its reboot",
-                 flash->writes, offset, length, written, length);
+                 "length=%zu): the cut stored the first %zu of %zu bytes;%s "
+                 "the call returned -1;%s the checks below are about its "
+                 "reboot",
+                 flash->writes, offset, length, written, length,
+                 body ? " the rest of the slot is still erased;"
+                      : " the commit word stays erased;",
+                 body ? " the slot is not erased, so it cannot be taken again;"
+                      : "");
     }
     for (size_t index = 0; index < written; ++index) {
         flash->bytes[offset + index] &= source[index];
@@ -463,6 +498,9 @@ static int fake_erase(void *context, uint32_t offset, size_t length)
         return -1;
     }
     memset(flash->bytes + offset, 0xff, length);
+    if (flash->erases < sizeof(flash->erase_offsets) / sizeof(flash->erase_offsets[0])) {
+        flash->erase_offsets[flash->erases] = offset;
+    }
     flash->erases++;
     return 0;
 }
@@ -508,11 +546,106 @@ static int boot(struct ghost_state *state, uint64_t seed, uint32_t sector,
                 const struct ghost_storage *storage, const char *why)
 {
     const int rc = ghost_state_boot(state, seed, sector, storage);
-    if (rc != 0) {
+    if (rc != 0 && g_trace[0] == '\0') {
         trace_set("ghost_state_boot (%s) returned %d (%s)", why, rc,
                   ghost_status_name(rc));
     }
     return rc;
+}
+
+/* The cut boot aborts on purpose: its -1 is the injected cut, not a fault. */
+static void boot_without_trace(struct ghost_state *state,
+                               const struct ghost_storage *storage)
+{
+    (void)ghost_state_boot(state, g_seed, 7u, storage);
+}
+
+static void test_sample_torn_body(void)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0123456789abcdef);
+    struct fake_flash flash;
+    fake_flash_init(&flash);
+    struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    int status = boot(&state, g_seed, 7u, &storage, "fresh journal");
+    uint32_t emitted = UINT32_MAX;
+    /* Emit through the fresh lease: epochs 0..15 (record 1, slot 0). */
+    for (uint32_t index = 0; status == 0 && index < 16u; ++index) {
+        emitted = next_epoch(&state, g_seed);
+        status = emitted == UINT32_MAX ? -1 : 0;
+    }
+    /* The newest valid record is record 1 with resume epoch 16. The next boot
+     * writes record 2 on slot 1; the cut takes power in the middle of its
+     * body, so the torn slot holds no readable record. */
+    const uint32_t newest_valid = read_u32_le(flash.bytes + 8u);
+    flash.cut_after_write = 1u;
+    struct ghost_state interrupted;
+    boot_without_trace(&interrupted, &storage);
+    flash.cut_after_write = 0u;
+    const uint32_t torn_offset = flash.last_body_offset;
+    const bool torn = flash.cut_prefix_bytes > 0u &&
+                      flash.cut_prefix_bytes < JOURNAL_RECORD_SIZE &&
+                      torn_offset == JOURNAL_RECORD_SIZE;
+    check(torn, "the cut lands in the body of record 2 (offset 40)");
+
+    struct ghost_state recovered;
+    status = boot(&recovered, g_seed, 7u, &storage, "reboot after the cut");
+    const uint32_t next = status == 0 ? next_epoch(&recovered, g_seed) : 0u;
+    /* The reboot skips two lease widths past the newest valid resume epoch. */
+    const uint32_t expected_min = newest_valid + 2u * GHOST_RATCHET_LEASE_EPOCHS;
+    check(status == 0, "reboot after a torn body returns 0");
+    if (status != 0) {
+        printf("       the reboot returned %d (%s), expected 0\n", status,
+               ghost_status_name(status));
+        print_fixture_details();
+    }
+    check(status == 0 && recovered.recovered,
+          "reboot after a torn body comes back recovered");
+    check_reboot("reboot after a torn body emits at least two leases past the "
+                 "newest valid resume epoch", status, true, recovered.recovered,
+                 next, expected_min, emitted);
+    check(status == 0 && flash.last_body_offset > torn_offset,
+          "the next record starts past the torn slot (it is not written again)");
+    if (status == 0 && flash.last_body_offset <= torn_offset) {
+        printf("       next record at offset %u, expected past the torn slot at "
+               "%u\n", flash.last_body_offset, torn_offset);
+        print_fixture_details();
+    }
+}
+
+static void test_sample_page_rollover(void)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0123456789abcdef);
+    struct fake_flash flash;
+    fake_flash_init(&flash);
+    const struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    int status = boot(&state, g_seed, 7u, &storage, "fresh journal");
+    /* Fill page 0 with its 102 slots: the fresh record is slot 0, then one
+     * record per lease (16 emits): 102 records of 16 emits. */
+    const uint32_t fill_emits =
+        JOURNAL_RECORDS_PER_PAGE * GHOST_RATCHET_LEASE_EPOCHS;
+    for (uint32_t index = 0; status == 0 && index < fill_emits; ++index) {
+        status = next_epoch(&state, g_seed) == UINT32_MAX ? -1 : 0;
+    }
+    const uint32_t last_slot_offset =
+        (JOURNAL_RECORDS_PER_PAGE - 1u) * JOURNAL_RECORD_SIZE;
+    check_u32_ok(status, 0u, flash.erases,
+                 "no erase while page 0 fills");
+    check(status == 0 && record_valid(last_slot_offset),
+          "page 0's last slot (offset 4040) holds a valid record before rollover");
+
+    status = next_epoch(&state, g_seed) == UINT32_MAX ? -1 : 0;
+    check_u32_ok(status, GHOST_JOURNAL_PAGE_SIZE, flash.last_body_offset,
+                 "the next record goes to slot 0 of page 1 (offset 4096)");
+    check_u32_ok(status, 1u, flash.erases,
+                 "page 1 was erased exactly once before that write");
+    check(status == 0 && flash.erase_offsets[0] == GHOST_JOURNAL_PAGE_SIZE,
+          "the erased page is page 1 (offset 4096)");
+    check(status == 0 && record_valid(last_slot_offset),
+          "page 0's last record is still valid (magic, CRC, commit)");
 }
 
 int main(void)
@@ -621,6 +754,12 @@ int main(void)
                  "two-page journal needs one erase across 2000 epochs");
     check(status == 0 && endurance.body_writes == endurance.commit_writes,
           "every durable record has exactly one final commit");
+
+    begin_area("torn body recovery");
+    test_sample_torn_body();
+
+    begin_area("page rollover");
+    test_sample_page_rollover();
 
     print_area_summary();
     printf("PROTOCOL_TESTS failures=%d\n", failures);
