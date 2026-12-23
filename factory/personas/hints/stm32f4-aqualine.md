@@ -34,8 +34,9 @@ reading at or above 2.00 NTU resets `calm_since_us = 0`. `interlock_storm()` ret
 
 ## Hint 5: the alarm word must keep bit 0
 `alarms_update` builds `bits` from scratch but starts with `sched_alarms() &
-ALARM_ANALYZER_OFFLINE`, so the analyzer-offline bit that `sched_offline()` in `sched.c` owns
-is not lost. Everything else is OR-ed in from the inputs (turbidity latched or > 4.00, level
+ALARM_SCHED_MASK`, so the offline bits that `sched_offline()` in `sched.c` owns (0 analyzer,
+5 VFD, 6 dosing pump) are not lost; `actions.c` keeps the same three bits when it writes the
+HMI word. Everything else is OR-ed in from the inputs (turbidity latched or > 4.00, level
 > 2200, level < 800, pump fault != 0, chlorine outside 0.50..1.00). State: 2 when latched,
 3 when `!in->cl_valid`, 1 otherwise. Finally `if (out->alarms != bits) { out->alarms = bits;
 sched_alarm_changed(); }` — without that call the HMI alarm bit waits for the next 1 s slot

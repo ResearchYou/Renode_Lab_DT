@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:35 (relay time).
+Last update: 2026-12-23 13:38 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -45,29 +45,26 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 |---|---|---|---|---|---|
 | rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
 | yk10 | FEP | YubiKey: `flash_wear` check (29th), mutation that erases at every AUTH, round-9 wording; image `yubikey:yk10` | `w3-yk10.txt` | 625ff9b4-ae66-478a-bf74-4d9cf5a6c576 | 90 min |
+| hc07 | FEP | HALO: image level written into the seeded `prj.conf`, LEVEL.md, top box, glossary, per-level estimates; images `halo:hc07-l1`/`-l2` | `w3-hc07.txt` | cf45a2ce-f91d-4889-8486-ec8c4f4c7ea7 | 90 min |
+| gt18 | FEP | GhostTag: no vacuous passes on a dead firmware, uncertain-slot diagram and example, check output, gateway logs in the report; image `ghosttag:gt18` | `w3-gt18.txt` | 38af974a-e4d7-43fd-bd21-ba2f806aa0c9 | 100 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
 
-GhostTag persona round 11 on `gt17` is done and written up (5/5 passed, no hints, mean SUS
-70.0, four red-team attacks refused; `results/personas/ghosttag/README.md`). Its task list is
-gt-18 (not dispatched yet: brief to write): preconditions for the two checks the dead starter
-passes vacuously, a page/slot diagram and worked example for the "uncertain slot" rule, the
-boot-0 wording, gateway logs in the report, one summary line for the SipHash vectors. Launch
-GhostTag rounds with `--check-cmd '/workspace/scripts/check.sh /workspace/firmware'`.
+AquaLine persona round 3 on `aqualine:aql10` (full level; six personas: Andrei, Ana, Cristian,
+Ioana, Darius, Sofia; 150-minute sessions in 30-minute blocks; the scenario's eight hints;
+`--check-cmd 'cd /workspace/firmware/tests && bash run.sh'`) started 13:38 as a background job;
+logs `~/lab-sessions/logs/aql3-*.log`, surface `~/lab-sessions/surfaces/aqualine-aql10`,
+results in `results/personas/aqualine/` (new directory: write its README with the round, as
+`results/personas/halo/README.md`). Already seen in the surface: `renode/README.md` line 35
+still talks about RP2040 legacy scripts that are no longer there.
 
-Reviewer run still queued at the namespace quota: `bms07-rv-ref` (reference on the final
-`bms:bms07` digest; expected exit 0, 15/15; output `~/lab-runs/bms07/rv-ref/`). The cluster
-is at 16 of 16 CPUs with four workers and the HALO round: start no further persona round
-until HALO's has ended.
+Persona rounds done and written up today: YubiKey 8 and 9, GhostTag 11 (`gt17`, 5/5, task
+gt18), HALO 1 (`hc06-l1`, 6/6 in one block, mean SUS 67.5, task hc07). In all four every
+persona passed and none took a hint: the rounds find unclear text, misleading configuration
+and grader holes, not difficulty (see the note at the end of
+`results/personas/halo/README.md`). Launch GhostTag rounds with
+`--check-cmd '/workspace/scripts/check.sh /workspace/firmware'`.
 
-HALO persona round 1 on `halo:hc06-l1` (level 1; six personas: Andrei, Ana, Cristian, Ioana,
-Darius, Sofia; 180-minute sessions in 30-minute blocks; seven level-1 hints in
-`factory/personas/hints/stm32f4-halo-l1.md`) started 13:26 as a background job; logs
-`~/lab-sessions/logs/halo1-*.log`, surface `~/lab-sessions/surfaces/halo-hc06-l1`, results in
-`results/personas/halo/` (new directory: it needs a README with the round, format as
-`results/personas/yubikey/README.md` round 9).
-
-Persona round 9 on `yubikey:yk09` is done and written up (6/6, mean SUS 75.0, difficulty 3
-for four of six; finding: erasing at every AUTH passes, task yk10).
+`bms07-rv-ref` (reference on the final `bms:bms07` digest) passed 15/15.
 
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.

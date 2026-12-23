@@ -1,0 +1,28 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 45,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Not blocked, but had to reason carefully about the lock-order inversion between log_lock and info_lock; the level-2 paths were not exercised because the run reported variant=level1 despite prj.conf setting CONFIG_HALO_LEVEL=2.", "minutes": 10, "resolved_by": "own code inspection"}],
+  "confusing_terms": ["run variant reporting: CONFIG_HALO_LEVEL=2 in prj.conf yet the report says variant=level1"],
+  "best_moment": "Seeing all 11 checks turn green on the first run with HK p99 at 0.6 ms after replacing the semaphore with a mutex and shrinking the critical sections.",
+  "worst_moment": "Realising the run only exercised level 1, so my PARAM_SET and DUMP_LOG fixes were not actually tested by the bench.",
+  "suggestions": [
+    "Make the twin run the level configured in prj.conf, or clearly report why it overrides CONFIG_HALO_LEVEL.",
+    "Add a note in halo.h that k_sem has no priority inheritance and that mutexes must be used for shared state on the HK path.",
+    "In the report, show which level/plan was actually executed and how many PARAM_SET/DUMP_LOG events were sent.",
+    "Consider simulating some UART baud timing so TX backpressure behaves like real hardware."
+  ],
+  "quote": "This is a solid RTOS concurrency clinic for a mentor: three realistic faults, a fast repeatable bench, and one clean run once you fix the locks, critical sections and ISR offloading."
+}
