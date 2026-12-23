@@ -163,6 +163,7 @@ window, so the balancing check grades the decisions, not their effect.
 | F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV and the whole READ_ALL answer leaving n1 is sent with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read within 100 ms, no protection action on the bad data; do not use the 2500 mV record |
 | F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0) | time out after 400 ms, open all, retry once after 200 ms (succeeds), log the fault to STATUS flags |
 | F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4300 mV while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
+| F8 | 10.05 s on | link n2-n1 | the first READ_ALL answer n2 forwards after 10.05 s (the first slot after F5) is dropped once | retry the READ_ALL once on timeout (`chain_transact` retries = 1); the retry succeeds within the same slot; without the retry the round is missing and `bad-record` fails |
 
 ## 7. What the participant builds (starter TODOs)
 
@@ -284,7 +285,7 @@ the participant-surface requirements of the scenario contract.
   them).
 - `docs/hints.md`: the ordered hint ladder for this scenario, 11 hints graded from a nudge to
   nearly the answer, each tied to one or two check ids.
-- Fault plan surface: the statement's fault table in `ide/problem/problem.md` lists F1-F7
+- Fault plan surface: the statement's fault table in `ide/problem/problem.md` lists F1-F8
   with the kind and required behaviour (F7: reported over-voltage during the hill climb, and
   the 120 ms opening hold from `contactor-under-load`); exact event times stay unpublished.
 - Workflow and scoring: the platform starts `bash -lc "exec /workspace/scripts/entrypoint.sh"`
