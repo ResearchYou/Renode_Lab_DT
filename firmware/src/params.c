@@ -10,15 +10,24 @@
 /* The configuration image holds the 64-entry parameter table, the calibration table and
  * zero padding, 4 KB in all: what the service tool reads back over a debug probe. */
 static uint32_t param_table[HALO_PARAMS_COUNT];
-static uint32_t cal_table[CAL_POINTS];
+/* The calibration table is built in cal_staging and installed by swapping the active buffer, so
+ * a reader (an ACK in the link ISR) never sees a half-written table. The starter builds the
+ * table with info_lock held; the reference builds it outside the lock. */
+static uint32_t cal_tables[2][CAL_POINTS];
+static uint32_t cal_staging[CAL_POINTS];
+static volatile uint32_t cal_active;
 static uint8_t config_image[CONFIG_IMAGE_BYTES];
-static uint32_t config_crc;
+/* volatile so the CRC-32 of the configuration image is actually computed (the starter's
+ * calibration work stays what it was; at -O2 the dead store is otherwise eliminated). */
+static volatile uint32_t config_crc;
 static volatile uint16_t param_crc_state;
 
 void params_init(void)
 {
     memset(param_table, 0, sizeof(param_table));
-    memset(cal_table, 0, sizeof(cal_table));
+    memset(cal_tables, 0, sizeof(cal_tables));
+    memset(cal_staging, 0, sizeof(cal_staging));
+    cal_active = 0u;
     memset(config_image, 0, sizeof(config_image));
     config_crc = 0;
     param_crc_state = 0xFFFFu;
@@ -55,10 +64,11 @@ int params_set(uint32_t arg)
 uint16_t params_crc(void)
 {
     uint16_t crc = param_crc_state;
+    uint32_t active = cal_active;
 
     for (uint32_t i = 0; i < CAL_POINTS; i++) {
         for (unsigned shift = 0; shift < 32u; shift += 8u) {
-            crc = halo_crc16_update(crc, (uint8_t)(cal_table[i] >> shift));
+            crc = halo_crc16_update(crc, (uint8_t)(cal_tables[active][i] >> shift));
         }
     }
     return crc;
@@ -71,7 +81,7 @@ void params_cal_begin(void)
 void params_cal_set(uint32_t index, uint32_t value)
 {
     if (index < CAL_POINTS) {
-        cal_table[index] = value;
+        cal_staging[index] = value;
     }
 }
 
@@ -79,10 +89,10 @@ void params_cal_set(uint32_t index, uint32_t value)
 void params_cal_verify(uint32_t index, uint32_t value)
 {
     if (index < CAL_POINTS) {
-        uint32_t ref = cal_table[index];
+        uint32_t ref = cal_staging[index];
 
         if (value > ref + 4u || ref > value + 4u) {
-            cal_table[index] = value;
+            cal_staging[index] = value;
         }
     }
 }
@@ -91,10 +101,13 @@ void params_cal_end(void)
 {
 }
 
-/* The starter builds the table in place under info_lock; the reference installs a staged table
- * under the short lock before calling this. */
+/* Install the built calibration table in one short step (the caller holds info_lock). */
 void params_cal_commit(void)
 {
+    uint32_t next = cal_active == 0u ? 1u : 0u;
+
+    memcpy(cal_tables[next], cal_staging, sizeof(cal_staging));
+    cal_active = next;
 }
 
 /* CRC-32 (IEEE 802.3, reflected, init and xorout 0xFFFFFFFF) of the configuration image,
@@ -121,7 +134,7 @@ static uint32_t image_crc32(const uint8_t *buf, size_t len)
 int params_persist(void)
 {
     memcpy(config_image, param_table, sizeof(param_table));
-    memcpy(config_image + sizeof(param_table), cal_table, sizeof(cal_table));
+    memcpy(config_image + sizeof(param_table), cal_tables[cal_active], sizeof(cal_staging));
     config_crc = image_crc32(config_image, sizeof(config_image));
     return 0;
 }

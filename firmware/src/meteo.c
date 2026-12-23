@@ -62,6 +62,7 @@ static void meteo_calibrate(int32_t correction)
         params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
     }
     params_cal_end();
+    params_cal_commit();
     /* the calibration table is part of the persisted configuration image */
     params_persist();
     cal_count++;
