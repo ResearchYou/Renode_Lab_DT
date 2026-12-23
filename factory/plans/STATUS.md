@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 15:20 (relay time).
+Last update: 2026-12-23 15:16 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -20,7 +20,7 @@ worker running, kill `opencode serve --hostname=127.0.0.1 --port=...` and probe 
 the owner at the check-in before the expiry.
 
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
-time (owner's rule), fallback only. Balance 3.45 USD at 13:14
+time (owner's rule), fallback only. Balance 3.45 USD at 15:14 (unchanged since 13:14)
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
@@ -69,7 +69,7 @@ default stays `hold-plain`, and timing claims carry the node and load.
 
 Persona rounds running: GhostTag round 12 on `gt18` since 14:39 (four of five finished and
 passed by 15:14, the red-team session still going; logs `~/lab-sessions/logs/gt12-*`, results
-`gt18--*`); QuakeNet round 1 on `qn06` since 15:19 (six personas, 240 minutes in 30-minute
+`gt18--*`); QuakeNet round 1 on `qn06` since 15:16 (six personas, 240 minutes in 30-minute
 blocks, `check` = `cd /workspace/firmware/tests && make`, run timeout 1200 s because of the
 node power management; logs `qn1-*`, results `results/personas/quakenet/`). Next: VoltChain
 round 1 on `bms07` when GhostTag's has ended, then AquaLine round 4 on `aql11`.
