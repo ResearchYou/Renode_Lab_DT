@@ -48,6 +48,35 @@ ground commands and their replies. Both on `stm32f4_discovery-kit.repl`, Zephyr 
 `stm32f4_disco`, quantum 100 us, serial execution. USART1 needs an overlay on `stm32f4_disco`
 (pins PB6/PB7, as in the VoltChain chain spike); the trusted side ships it.
 
+```mermaid
+flowchart LR
+    FC["n0 flight computer (participant firmware)<br/>USART3 halobus, USART1 halolink, USART2 console"]
+    BC["n1 bus controller (trusted)<br/>plan, SYNC, validator evidence<br/>USART3 halobus, USART1 halolink, USART2 evidence log"]
+    BUS(("halobus hub<br/>SYNC 0x01 / HK 0x81 every 10 ms"))
+    LINK(("halolink hub<br/>SCI 0x10 / SCI_OUT 0x90<br/>CMD 0x20 / ACK 0xA0<br/>LOG 0xB0 / TRACE 0xB1"))
+    FC -->|"HK, SCI_OUT, ACK, LOG, TRACE"| BUS
+    BC -->|"SYNC"| BUS
+    BC -->|"SCI, CMD, DUMP_LOG/TRACE"| LINK
+    FC -->|"HK, SCI_OUT, ACK, LOG, TRACE"| LINK
+    BUS --> FC
+    BUS --> BC
+    LINK --> FC
+    LINK --> BC
+    BC --> EV["bc-evidence.log<br/>(graded)"]
+    FC --> CON["fc-console.log<br/>(not graded)"]
+    EV --> VAL["trusted/tools/halo_check.py<br/>-> labkit results.json + report.html"]
+```
+
+### Roles and trust boundaries
+
+| Role | Machine | Firmware / files | Trust boundary |
+|---|---|---|---|
+| Flight computer (FC) | `n0` | Participant `firmware/`; fixed contract is `include/halo.h` | Participant controls priorities, locks, threads, work queues and the coder; every graded fact comes from the BC log, never from the FC console or its trace ring |
+| Bus controller (BC) | `n1` | Trusted `trusted/bc/`, `trusted/common/` | Harness-owned; sends the fixed per-level plan, measures HK latency, decodes SCI_OUT, validates ACKs, DUMP_LOG and TRACE, and writes the evidence log |
+| Harness | host/container | `trusted/harness/run_eval.sh`, `lab_results.py`, `trusted/tools/gen_resc.py`, `halo_check.py` | Trusted, outside `/workspace/firmware`; builds the BC first, builds the FC as uid 65534, runs Renode serially, writes `/workspace/output/results.json` and `report.html` |
+| Reference | not in participant image | `reference/firmware/` (same as `firmware/` with B1-B3 fixed) | Used for grading evidence, mutation matrix and measurements; never shipped in the participant image |
+| Renode bench | two machines | `stm32f4_discovery-kit.repl`, `gen_resc.py` generated `halo.resc` | Quantum 100 us, `SetGlobalSerialExecution true`, fixed 2 kHz Zephyr tick (`CONFIG_TICKLESS_KERNEL=n`, `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000`), `sysbus.nvic Frequency 168000000` |
+
 Platform facts checked in the base image (halo-facts, halo-facts2): Zephyr 4.4.1 has
 `CONFIG_TRACING_USER` with `sys_trace_thread_switched_in_user`/`_out_user`,
 `sys_trace_isr_enter_user`/`_exit_user` and `sys_trace_idle_user`
@@ -200,6 +229,46 @@ participant cannot know which frames matter more than the others, since all coun
 science samples come from the generator of section 3a (two triangle waves plus noise,
 about 41 % of raw after the shipped coder).
 
+### Timing requirements and clocks
+
+| Quantity | Value | Source / note |
+|---|---|---|
+| Virtual run length | 10.05 s | `run_eval.sh` `VIRT_S=10.05`; script line `00:00:10.050000` |
+| Renode global quantum | 100 us (`0.0001` s) | `gen_resc.py --quantum 0.0001`; serial execution |
+| Firmware clock | fixed 2 kHz tick, `CONFIG_TICKLESS_KERNEL=n`, `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000` | both FC and BC `prj.conf`; avoids cross-machine drift in Renode (sleeps round to 500 us) |
+| SYNC period | every 10 ms from t = 0.1 s, frame 1 first | `trusted/bc/src/plan.c`; BC sends SYNC on `halobus` |
+| HK answer | each SYNC gets its HK; measured deadline 2.0 ms | check `hk-deadline`, frames 50-999 |
+| HK latency limits | p99 <= 1.0 ms, max <= 1.8 ms | check `hk-latency` |
+| Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
+| Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c`; section 3a gives the full 2048-sample coder contract |
+| Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
+| Command burst | level 2: 128 CMD, one every 3 ms from 6.0 s; level 1: 12 CMD, one every 30 ms, NOP/CAL only | `trusted/bc/src/plan.c` |
+| ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
+| DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
+| TRACE | request at 9.5 s; reply 64 events, monotonic, known kinds/thread ids, paired ISR | check `trace` |
+| Boot | first HK by 0.5 s | check `boot` |
+| Safe mode | BC never sees 3 missed HK in a row | check `no-safe-mode` |
+
+The FC and BC clocks are both driven by the same Renode virtual time with the fixed 2 kHz
+tick, so cross-machine timestamps are consistent; every graded deadline is measured from
+the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the NVIC to
+168 MHz to match Zephyr's `stm32f4_disco` assumption (the stock platform runs SysTick at
+72 MHz).
+
+### Fault schedule (starter bugs and where they show)
+
+| Fault | Where in starter | Plan window where it shows | Level 2 / level 1 check impact |
+|---|---|---|---|
+| B1 priority inversion with long critical section | `firmware/src/meteo.c:77` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-22 ms | `hk-deadline`, `hk-latency` |
+| B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode` |
+| B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `PARAM_SET` calls `params_persist()` (4 KB image copy and bit-by-bit CRC-32, ~1.5-2.5 ms) inside the ISR | command burst from 6.0 s; every HK late in the burst | level 1 ISR does not run `PARAM_SET` and the burst is 12 CMD at 30 ms; level 2 `hk-deadline`/`hk-latency` (masked by B1 fix in the mutation matrix, see `trusted/README.md`) |
+
+The three incident extracts in `ide/problem/incidents/` are the BC evidence windows from
+the level 2 starter run `hc02c-starter-l2`: `b1-cal.txt` (first late HK at frame 302 in
+the CAL at 3.0 s), `b2-dump.txt` (DUMP_LOG request at 7.0 s and the missed HKs from frame
+697) and `b3-uplink.txt` (late HKs from frame 600 in the command burst). The level 1
+starter shows only B1 (`hk-deadline` and `hk-latency`).
+
 ## 6. What the participant builds
 
 They fix the flight software so the plan passes, without weakening what the BC checks. They
@@ -214,19 +283,19 @@ ask for it and score it in the feedback analysis.
 
 ## 7. Checks (labkit ids; evidence from the BC log only)
 
-| Id | Weight | Pass condition |
-|---|---|---|
-| build | gate | the firmware compiles |
-| boot | 2 | first HK by 0.5 s |
-| hk-deadline | 25 | every SYNC from frame 50 on gets its HK within 2.0 ms (frames 50-999) |
-| hk-latency | 10 | p99 HK latency <= 1.0 ms, max <= 1.8 ms |
-| hk-consistent | 10 | `meteo_chk` valid in every HK |
-| meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model |
-| science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI |
-| uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's table after the commands acked so far |
-| dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, and HK continues (level 2) |
-| no-safe-mode | 10 | the BC never saw 3 missed HK in a row |
-| trace | 2 | the TRACE reply has 64 events, monotonic timestamps, known kinds and thread ids, ISR enter/exit paired |
+| Id | Weight | Pass condition | Threshold and why |
+|---|---|---|---|
+| build | gate | the firmware compiles | Any build failure blocks every other check (labkit gate); report.html still shows the compiler errors |
+| boot | 2 | first HK by 0.5 s | 0.5 s = FC boot and first SYNC at 0.1 s with margin; catches a firmware that never starts or never answers the bus |
+| hk-deadline | 25 | every SYNC from frame 50 on gets its HK within 2.0 ms (frames 50-999) | 2.0 ms is the mission's hard housekeeping deadline; frames before 50 cover boot; three misses trigger safe mode |
+| hk-latency | 10 | p99 HK latency <= 1.0 ms, max <= 1.8 ms | p99 1.0 ms keeps the tail inside the 2.0 ms deadline for almost every frame; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
+| hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; a torn read from an unsynchronised publisher fails this check |
+| meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model | 250 ms is 2.5 meteo periods; 0.5 % is the atmosphere-model tolerance for the 64-point linearly interpolated calibration |
+| science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI | 60 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
+| uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's table after the commands acked so far | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable |
+| dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, and HK continues (level 2) | 1.0 s is the ground-station retry timeout for the 5-part log reply; "HK continues" catches a deadlock while the flush sleeps |
+| no-safe-mode | 10 | the BC never saw 3 missed HK in a row | three consecutive missed HKs power-cycle the FC in the story; this is the flight-level safety consequence, distinct from per-frame deadline |
+| trace | 2 | the TRACE reply has 64 events, monotonic timestamps, known kinds and thread ids, ISR enter/exit paired | the fixed-size trace ring must be readable and well-formed; low weight because it is a diagnostic aid, not a flight-control function |
 
 Each check's details list failures by plan window ("science pass, CAL at 3.0 s: frames
 301-303 late by 4.1, 2.2, 0.3 ms"). Report extras (no weight): HK latency over time with the

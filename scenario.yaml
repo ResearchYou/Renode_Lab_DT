@@ -1,0 +1,37 @@
+id: halo
+title: "HALO-7 flight computer: real-time clinic"
+hardware:
+  - 2x STM32F4 Discovery (Cortex-M4F) under Renode: n0 flight computer (participant) and n1 bus controller (trusted)
+  - two Renode UART hubs: halobus at USART3 (SYNC/HK at 10 ms) and halolink at USART1 (science blocks, commands, replies)
+  - USART2 console on each node (n0 FC console, n1 BC evidence log)
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes:
+  novice: 180
+  intermediate: 120
+  expert: 60
+learning_goals:
+  - Diagnose priority inversion from a context-switch trace and a bus-controller latency log.
+  - Bound a critical section by computing outside the lock and publishing a snapshot copy under a short lock or by double buffering.
+  - Explain why k_mutex priority inheritance alone does not bound blocking when the critical section is long.
+  - Find and break a lock-order deadlock between a log flush and a periodic publisher.
+  - Move command parsing and PARAM_SET persistence out of an interrupt handler into a deferred thread below bus_sched.
+  - Preserve protocol consistency (meteo_chk, param_crc, ACK after execution, Rice-coded output) while changing concurrency.
+  - Verify the fix against per-window HK deadlines, latency percentiles, science, uplink and dump-log checks.
+prerequisites:
+  - C programming with pointers, fixed-width integers, volatile and race-free shared state.
+  - Zephyr threads, priorities, k_sem, k_mutex, k_msgq, timers and interrupt-driven UART.
+  - Real-time scheduling basics: priority inversion, priority inheritance, rate-monotonic assignment and bounded critical sections.
+  - Deadlock and lock ordering; ISR work deferral; framing, CRC-16 and Rice coding basics.
+checks:
+  - build
+  - boot
+  - hk-deadline
+  - hk-latency
+  - hk-consistent
+  - meteo-fresh
+  - science
+  - uplink
+  - dump-log
+  - no-safe-mode
+  - trace
