@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 19:40 (relay time).
+Last update: 2026-12-23 20:27 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -47,7 +47,7 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (four workers at 19:40; cap is four streams)
+## Running (four workers at 20:27; cap is four streams)
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
@@ -56,22 +56,18 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 `--collect /workspace/output`), then pushes. A worker that ends early is sent back with
 `t3_thread_send` (threadId = the child thread id).
 
-Progress at 19:17, read from the threads (the limits below were written before the engine's
-capacity was known; a worker is cancelled for going off task, not for its minutes): qd02 64
-steps in 2 h 23 min, its host model reproduces the qd01 plant to under 0.0005 mm and it is
-flying the reference controller in it (its simulator is still under `/tmp/opencode`, one
-changed file in the worktree); bms09 56 steps in 1 h 22 min, still reading, nothing changed;
-ps07 seven changed files. ps08 reported at 19:33 and is accepted (`ps/docs` 549ffa3, pushed;
-merge into `ps/recovered` after ps07). hc09 took its slot at 19:38. Next to dispatch when a
-slot frees, in this order: `w6-qn07.txt`, `w6-aql12.txt`. Nothing is
-dispatched after about 01:30 (engine restart at 04:00).
+Since 19:14: ps08, ps07 and qd02 reported, were rerun and are accepted and pushed (ledger).
+hc09 dispatched 19:38, qn07 and aql12 at 20:11 (probe 2.1 s to first token with two workers
+open). A worker is cancelled for going off task, not for its minutes. Next to dispatch when a
+slot frees: `w7-qd03.txt` (UnderDeck validator and image). Nothing is dispatched after about
+01:30 (engine restart at 04:00).
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
-| ps07 | FEP | PressGuard: participant starter (eight stub modules, sample suite), trusted graded native suite in `trusted/native/` compiled against the participant's modules with trusted headers and a nonce, four attack trees; image `pressguard:ps07` | `w6-ps07.txt` | f5c076ed-c51c-4344-8784-485505937aec | 170 min |
 | hc09 | FEP | HALO: the starter updates the snapshot in place so deleting the lock fails `hk-consistent`; mutants `starter_no_lock`, `torn_publish`; images `hc09-l1/-l2`; dispatched 19:38 | `w6-hc09.txt` | 81b21568-d56f-4b26-843d-fd1f2f55d485 | 150 min |
 | bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
-| qd02 | FEP | UnderDeck: reference flight controller (`reference/firmware`, host tests), `flight_metrics.py`, three seeds flown against the SPEC section 7 conditions | `w5-qd02.txt` | e8b6d29c-6b57-42f3-b210-1f73d05a245c | 170 min |
+| qn07 | FEP | QuakeNet: confirmation rule into the statement, trusted detector replay evidence for the false PICK, glossary, slot priority, full n7 logs; image `qn07`; dispatched 20:11 | `w6-qn07.txt` | 1efb9123-4ab0-44f2-a2f9-b798489b306f | 150 min |
+| aql12 | FEP | AquaLine: mutation matrix on `aql11` (14+ reference mutants, four starter shortcuts, EXPECTED, never-killed lists); no image rebuild; dispatched 20:11 | `w6-aql12.txt` | 8090945b-37d5-4789-8962-ded27150d822 | 150 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
@@ -92,9 +88,10 @@ Fix is the owner's (root on the nodes): governor `performance`. Until then: Quak
 default stays `hold-plain`, and timing claims carry the node and load.
 
 QuakeNet round 1 is written up for the three finished sessions
-(`results/personas/quakenet/README.md`); task qn07 (brief `w6-qn07.txt`) waits for engine room.
-Briefs written and not dispatched, in this order of value: `w6-hc09.txt` (HALO lock),
-`w6-qn07.txt`, `w6-aql12.txt` (AquaLine matrix).
+(`results/personas/quakenet/README.md`); task qn07 is running.
+Brief written and not dispatched: `w7-qd03.txt` (UnderDeck validator and image). To write:
+qd04 (UnderDeck starter, statement, hints, in a second worktree), hc10 (HALO calibration with
+a checked effect, after hc09), ps09 (PressGuard: boundary mutants killed by run evidence).
 
 Persona rounds: GhostTag round 12 on `gt18` is done; its fixes are in `gt19` (reviewed, pushed
 605cb65), so round 13 runs on `gt19` when the engine has room (see the saturation rule above). QuakeNet
