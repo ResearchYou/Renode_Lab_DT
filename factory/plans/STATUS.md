@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 19:50 (relay time).
+Last update: 2026-12-23 19:40 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -47,7 +47,7 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (four workers at 19:50; cap is four streams)
+## Running (four workers at 19:40; cap is four streams)
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to

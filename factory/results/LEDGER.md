@@ -1293,7 +1293,7 @@ steps an hour per worker a task of 200 steps takes most of an evening, so tonigh
 to finish these four, start hc09 and qn07 as slots free, and leave the persona rounds for a
 window with no workers.
 
-## ps08 review (2026-12-23 19:50)
+## ps08 review (2026-12-23 19:38)
 
 PressGuard statement, hints and instructor notes, branch `ps/docs` 1b179f7 + my 549ffa3, pushed.
 No cluster runs in this task. What I reran: the worked INPUT telegram from `pg_ref.py` (same
@@ -1321,3 +1321,8 @@ These go into the merge review after ps07; no persona round before they are sett
 hc09 dispatched 19:38 in the freed slot (probe at 19:36: first token 0.9 s with three workers
 open, one sample).
 
+
+19:40: ps07 ended its turn with `ps07-starter` still running (its commit 7fce51b and
+`ps07-ref` exit 0 exist; no report). Sent back into the same thread to finish the goal check.
+The times "19:50" I first wrote in this section and in STATUS were not read from the clock;
+corrected to 19:38 and 19:40.
