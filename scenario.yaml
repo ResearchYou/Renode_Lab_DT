@@ -1,0 +1,38 @@
+id: nrf52840-swarm-ghosttag-apocalypse
+title: "GhostTag Apocalypse: offline BLE rescue-tag protocol"
+hardware:
+  - 6x Nordic nRF52840 tags (nrf52840dk/nrf52840 under Renode)
+  - 3x Nordic nRF52840 observer gateways
+  - 1x unregistered clone and 1x replay attacker (nRF52840)
+  - position-aware Renode BLE medium (92 m wireless range)
+toolchain: zephyr-4.4.1
+difficulty: 5
+estimated_minutes:
+  novice: 480
+  intermediate: 300
+  expert: 180
+learning_goals:
+  - Implement canonical SipHash-2-4 including partial final message blocks
+  - Implement a two-lane, domain-separated per-epoch key ratchet
+  - Build and verify a fixed 28-byte authenticated BLE payload with ephemeral IDs
+  - Implement a two-page, CRC32-protected flash journal with commit-last records
+  - Recover safely from torn writes, corrupted records, and page rollover
+  - Reserve durable 16-epoch leases so a power cut never reuses an on-air epoch
+  - Meet the fixed flash-write, erase, and advertising energy budget
+  - Diagnose multi-machine Renode gateway evidence and validator failures
+prerequisites:
+  - C17 programming with pointers, fixed-width integers, and bit operations
+  - Hashing and message-authentication concepts (key, MAC, domain separation)
+  - Flash persistence semantics (1-to-0 writes, page erase, torn writes)
+  - Basic Zephyr and command-line build workflow
+checks:
+  - protocol, persistence, and endurance suite
+  - all observer gateways boot
+  - entire authorized fleet is discoverable
+  - every stable identity rotates on air
+  - unregistered clone traffic is rejected
+  - captured authorized traffic is rejected as replay
+  - power-cut recovery never reuses a ratchet epoch
+  - flash and advertising energy stays within budget
+  - one evidence line of each kind per boot
+  - no firmware fatal errors

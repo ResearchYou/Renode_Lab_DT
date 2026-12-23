@@ -27,6 +27,12 @@ is accepted it builds and runs the small sample suite `tests/test_protocol.c`
 and prints its output. A refusal costs no twin run; a passing `check` is still
 not the full graded suite (for example, it has no corrupted-record tests).
 
+## Where to start
+
+1. Open `firmware/ghost_protocol.c` first, with `firmware/include/ghost_protocol.h` beside it for the public API and constants. `firmware/ghost_protocol.c` is the only file you edit.
+2. Run `check` in the terminal and read the first failure. The first sample check to make pass is `[PASS] SipHash-2-4 vector length=0` from `firmware/tests/test_protocol.c`; once it passes, keep the remaining SipHash vectors passing as you work through the first TODO, then move to the next TODO in order.
+3. Re-run `check` after each change (use `check path/to/firmware` if you are not in the firmware directory). It compiles with the graded flags, runs the object inspection, and runs the sample suite without spending a twin run. Use the full simulation only after the sample suite passes; then inspect `output/tag-sample.log` and `output/report.html`.
+
 ## Expected schedule
 
 | Time | Target |
