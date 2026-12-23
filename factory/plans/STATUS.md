@@ -39,6 +39,17 @@ sudo, which asks for a password; the owner's or a secret card.
 
 ## Running
 
+**Until the reboot nothing on relay restarts by itself** (stale user systemd manager, exit
+127). The FEP tunnel dropped at about 11:55 and is now a hand-started detached ssh (pid in
+`ss -ltnp | grep 19132`, log `~/lab-sessions/logs/fep-tunnel-manual.log`); if FEP gives
+`http=000` while the exporter says `deepseek_up 1`, start it again with the ssh command of
+`systemctl --user cat fep-deepseek-tunnel.service`. sp05 and gt17 died in that drop
+("completed without an assistant result"); their worktrees hold uncommitted work:
+skypatch (validator `check_skypatch.py`, tests, gen_resc_gw.py, README with
+`SP05_GW1_*` placeholders; the reviewer's runs `sp05-rv-pytest`, `sp05-rv-gw1` are the goal
+check), ghosttag (Dockerfile, entrypoint.sh, run_test.sh, scenario.yaml, `harness/`; one run
+`gt17-ref`). Not relaunched before the reboot.
+
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); runs in flight
 then may have failed for that reason: check before blaming a worker. bms05 ended its first
 turn early ("waiting on the probe run"); it was sent back at 11:33 with a 13:00 stop, new
@@ -52,10 +63,8 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 | Tag | Provider | Scenario and task | Brief | Session, uuid | Started, limit |
 |---|---|---|---|---|---|
 | bms05 | metered | VoltChain: image `bms:bms05`, labkit harness, starter native tests compile | `w1-bms05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 601d3263-5cfc-4046-b6f0-0b7a50f0f8db | 11:13 |
-| sp05 | FEP | SkyPatch: gen_resc_gw default, validator on synthetic logs | `c-sp05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, b078e4e3-233d-4dae-ab87-6400c30850c9 | 11:16 |
 | aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:16, 100 min |
 | qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
-| gt17 | FEP | GhostTag: results.json and report through labkit; image `ghosttag:gt17` | `w2-gt17.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, d7adfcbd-e657-4dfa-98b4-726bf3e1fbef | 11:16, 100 min |
 
 Persona round 8 on `yubikey:yk08` is done and written up (6/6 passed, mean SUS 72.5;
 `results/personas/yubikey/README.md`). No persona job is running.

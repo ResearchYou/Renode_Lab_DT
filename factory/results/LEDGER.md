@@ -405,3 +405,15 @@ The validator computes 11 of the spec's 15 checks. Not computable from today's t
 `run_plant.sh` west arguments and its `.resc` generator (it made one fake channel and no
 operator table). Open for the next task: the four missing checks (trusted log lines), starter,
 image. Metered balance 3.50 USD at 11:57 (4.31 at 11:00: qn04, ps04 and 40 minutes of bms05).
+
+### FEP tunnel dropped and could not restart (2026-12-23 about 11:55-11:59)
+
+A short network blip (DNS for `fep.grid.pub.ro` failed for a moment) ended the ssh tunnel on
+19132. `fep-deepseek-tunnel.service` is `Restart=always`, but relay's user systemd manager
+still runs 257.5 after the upgrade and cannot exec anything (`systemd-executor (deleted)`,
+status 127), so the unit looped without ever starting ssh. The engine itself was up the whole
+time (exporter: 2 workers ready). Two FEP workers ended "without an assistant result" in that
+window: sp05 and gt17; both left uncommitted work. The tunnel now runs as a detached process
+of the orchestrator's shell (same ssh command as the unit, log
+`~/lab-sessions/logs/fep-tunnel-manual.log`) until the reboot. The same would happen to
+`t3code.service` or any other tunnel if it died: nothing can be restarted before the reboot.
