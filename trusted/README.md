@@ -11,7 +11,11 @@ wrap it; nothing here depends on Zephyr, allocates, prints or uses libm. The des
 | [common/pack_ref.py](common/pack_ref.py) | The same pack in Python, same operation order; the validator uses it. |
 
 The pack starts with the F1 (aged cell 6), F2 (cell 13 too full) and F3 (loose thermal pad on
-module 3) faults built into `pack_default_params`, so every node sees the same rig.
+module 3) faults built into `pack_default_params`, so every node sees the same rig. The drive
+profile climbs the hill at 60 A from 33.0 to 39.0 s. F7 (module 2 cell 5 reported as 4300 mV
+during physics ticks 3340-3540, i.e. 33.4-35.4 s) is applied only when `record_encode_latch`
+encodes the module 2 record, so the SNAP/TRUTH lines keep the true cell values (the CMU logs
+`FAULT F7 start|end t=<us>`).
 
 The PDU (n5, `pdu/src/main.c`) talks to the BMU on USART1 and broadcasts the pack inputs on
 UART4 every 10 ms; it keeps its own pack copy for the pack voltage. Precharge has a fixed RC
@@ -68,6 +72,11 @@ check.
   limit, so a BMU that ignores CRCs sees a bad cell and would cut the discharge limit
   (`model.c`, `f5_corrupt_record` + `f5_corrupt_crc`); every later record is good. n4 logs
   `FAULT F5 t=<us>` (the frame's arrival stamp).
+- F7 (CMU, n2 only): during the 60 A hill climb (physics ticks 3340-3540, 33.4-35.4 s) module
+  2 cell 5 is encoded as 4300 mV in its READ_ALL record while the true cell is normal; the
+  latch and SNAP line stay true. The BMU sees an over-voltage (OV flag, charge limit 0), waits
+  for the discharge derating to bring the true current to at most 50 A, holds for 120 ms and
+  opens the mains. n2 logs `FAULT F7 start t=<us>` / `FAULT F7 end t=<us>`.
 - PDU (n5): `LIMITS dis=<0.1 A> chg=<0.1 A>` for every LIMITS frame it received; `OPEN t=<us>`
   when the mains open (contactor state to 0 from RUN or RUN+PRECHARGE_OPEN, watchdog included).
   `CONT state=<s> bus=<10 mV>`, `PHYS tick=`, `STATUS ...`, `WATCHDOG`, `INRUSH_BLOCKED` are

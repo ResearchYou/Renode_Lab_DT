@@ -155,7 +155,7 @@ def _demand_before_run(k: int) -> float:
     if (REGEN_S <= k < REGEN_E_S) or (REGEN2_S <= k < REGEN2_E_S) or (REGEN3_S <= k < REGEN3_E_S):
         return -20.0
     if HILL_S <= k < HILL_E_S:
-        return 50.0
+        return 60.0
     if k >= ACCEL_S and (k - ACCEL_S) % ACCEL_PERIOD_S < ACCEL_ON_S:
         return 20.0
     return 5.0

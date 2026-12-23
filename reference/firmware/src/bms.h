@@ -60,6 +60,8 @@ struct bms {
     uint8_t bal_sent[BMS_MODULES]; /* last mask sent per module */
     uint32_t last_bal_ms;          /* bal.last_ms of the last SET_BALANCE pass */
     int16_t current_da;
+    bool open_safe_active;    /* current has stayed within the 50 A opening band */
+    uint32_t open_safe_since_ms;
     uint16_t mv[BMS_CELLS];
     int16_t temp_dc[BMS_MODULES];
     uint32_t last_status_ms;

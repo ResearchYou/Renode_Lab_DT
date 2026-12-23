@@ -39,7 +39,7 @@ static double demand_before_run(uint32_t k)
         return -20.0;
     }
     if (k >= HILL_S && k < HILL_E_S) {
-        return 50.0;
+        return 60.0;
     }
     if (k >= ACCEL_S && (k - ACCEL_S) % ACCEL_PERIOD_S < ACCEL_ON_S) {
         return 20.0;
