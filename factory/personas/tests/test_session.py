@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -342,3 +343,30 @@ def test_run_allowed_with_less_than_a_block_left_when_nothing_was_typed(agent, t
     assert result.returncode == 0, result.stderr
     state = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "state.json").read_text())
     assert len(state["runs"]) == 1 and state["time_refusals"] == 0
+
+
+EXTRACT_LAB = '''#!/usr/bin/env python3
+import sys
+from pathlib import Path
+args = sys.argv[1:]
+out = Path(args[args.index("--out") + 1])
+with open(Path(__file__).with_name("extract-ids.txt"), "a") as ids:
+    ids.write(args[args.index("--id") + 1] + "\\n")
+for part in ("firmware_seed", "problem_seed", "renode"):
+    (out / "output" / part).mkdir(parents=True, exist_ok=True)
+(out / "output" / "firmware_seed" / "main.c").write_text("int main(void) { return 0; }\\n")
+'''
+
+
+def test_extract_run_id_names_the_image_and_time(tmp_path: Path) -> None:
+    """Two images with the same tag must not share a lab run directory (and its old files)."""
+    lab = tmp_path / "extract-lab"
+    lab.write_text(EXTRACT_LAB, encoding="utf-8")
+    lab.chmod(0o755)
+    for image in ("renode-lab/yubikey:r1", "renode-lab/aqualine:r1"):
+        args = argparse.Namespace(image=image, out=str(tmp_path / "surf"), lab=str(lab))
+        assert session.cmd_extract(args) == 0
+    ids = (tmp_path / "extract-ids.txt").read_text().split()
+    assert ids[0].startswith("extract-yubikey-r1-") and ids[1].startswith("extract-aqualine-r1-")
+    assert ids[0] != ids[1]
+    assert (tmp_path / "surf" / "firmware" / "main.c").exists()

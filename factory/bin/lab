@@ -75,11 +75,23 @@ cmd_build() {
     local ctx; ctx="$(slug "$image")"
     retry255 rsync -a --delete --delete-excluded -e "ssh ${SSH_OPTS[*]}" \
         --exclude .git --exclude output/ --exclude lab-runs/ --exclude node_modules/ \
-        --exclude __pycache__/ --exclude .pytest_cache/ --exclude build/ \
+        --exclude __pycache__/ --exclude .pytest_cache/ --exclude build/ "${SECRET_EXCLUDES[@]}" \
         "$src/" "$HOST:/srv/lab/contexts/$ctx/"
     local extra=()
     [ -n "$target" ] && extra+=(--target "$target")
     remote build --context "$ctx" --dockerfile "$dockerfile" --image "$image" "${extra[@]}" "${bargs[@]}"
+}
+
+# Credential files never leave this machine: worktrees of Renode_Lab_DT carry a tracked
+# .git-credentials at their root, and `--firmware .` or a build context copied it to cloud_s1.
+SECRET_EXCLUDES=(--exclude .git-credentials --exclude .netrc)
+
+# pack_firmware DIR TGZ: the tarball a run uploads. lab-runs/ and output/ hold earlier runs'
+# results: packing them made `--firmware .` grow with every run until it no longer fit in the
+# run's ConfigMap.
+pack_firmware() {
+    tar czf "$2" --exclude build --exclude .git --exclude __pycache__ \
+        --exclude ./lab-runs --exclude ./output "${SECRET_EXCLUDES[@]}" -C "$1" .
 }
 
 cmd_run() {
@@ -103,10 +115,7 @@ cmd_run() {
     if [ -n "$fw" ]; then
         [ -d "$fw" ] || die "firmware directory not found: $fw"
         local tgz; tgz="$(mktemp --suffix=.tgz)"
-        # lab-runs/ and output/ hold earlier runs' results: packing them made `--firmware .`
-        # grow with every run until it no longer fit in the run's ConfigMap.
-        tar czf "$tgz" --exclude build --exclude .git --exclude __pycache__ \
-            --exclude ./lab-runs --exclude ./output -C "$fw" .
+        pack_firmware "$fw" "$tgz"
         retry255 scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
         rm -f "$tgz"
         args+=(--firmware-tar "/srv/lab/runs/_uploads/$id.tgz")

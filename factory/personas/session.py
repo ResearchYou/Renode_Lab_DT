@@ -313,9 +313,14 @@ def cmd_extract(args: argparse.Namespace) -> int:
     tmp = out.parent / f".{slug}-extract"
     if tmp.exists():
         shutil.rmtree(tmp)
+    # The lab keeps a run directory per id and merges a new run's output into it, so the id
+    # names the image (not only its tag) and the time: `r1-extract` of an old image left its
+    # files in a new image's surface.
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ").lower()
+    run_id = f"extract-{slugify(args.image.rsplit('/', 1)[-1])}-{stamp}"
     command = [args.lab, "run", "--image", args.image, "--cmd", "true",
                "--collect", "/workspace/firmware_seed", "--collect", "/workspace/problem_seed",
-               "--collect", "/workspace/renode", "--out", str(tmp), "--id", f"{slug}-extract"]
+               "--collect", "/workspace/renode", "--out", str(tmp), "--id", run_id]
     exit_code = subprocess.run(command).returncode
     if exit_code != 0:
         print(f"extract: the lab run failed ({exit_code}); see {tmp}", file=sys.stderr)
