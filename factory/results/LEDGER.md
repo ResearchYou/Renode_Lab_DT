@@ -1517,3 +1517,57 @@ scenarios (VoltChain, PressGuard, HALO, QuakeNet).
 Dispatched aql13: Part A the two phase defects with a six-phase sweep of the reference;
 Part B the unexercised requirements one at a time (alarm bits, chlorine target, reset after
 failsafe, saturation, invalid readings). AquaLine persona round 4 waits for it.
+
+## bms09 review (2026-12-23 22:49)
+
+VoltChain, `bms/recovered` bf1fca8 plus my baseline commit 88d5483. The worker changed the
+trusted fault plan in five parts so the five survivors of bms08 fail: an over-voltage sense
+fault during the 60 A hill (F7), the bad-CRC answer moved to the last hop so it reaches the
+BMU (F5), one dropped READ_ALL answer (F8), one missed SNAPSHOT with a repeated sequence
+number (F9), a -0.5 A shunt offset on module 1. Three of the five parts exposed a bug in the
+reference (opening never retried after a deferred open; READ_ALL without a retry; a repeated
+sequence number held the old limits instead of zeroing them). 16 of 16 mutants now fail at
+least one check; never killed: `chain-crc`, `chain-utilization`. The statement carries F7-F9
+and the 120 ms rule. My runs on an image rebuilt from the final commit (`bms09j`,
+`~/lab-runs/bms09rv/`):
+
+| Run | Change | Result |
+|---|---|---|
+| `bms09-rv-ref` | none | exit 0, 15 of 15, 231 s; `bad-record` shows both events (re-read +24 ms; stale seq: limits 0/0 at 18.514 s, recovered 18.610 s) |
+| `bms09-rv-starter` | none | exit 1, 3 of 15 (`chain-crc`, `contactor-under-load`, `undervoltage`), as before bms09 |
+| `bms09-rv-hold0` | opening hold 120 ms -> 0 | exit 1, 14 of 15: `contactor-under-load`: `n5 34.907s opened at |I|=51.6 A (TRUTH tick 3480)` |
+| `bms09-rv-hold60` | opening hold 60 ms | exit 0, 15 of 15 |
+| `bms09-rv-phase37`, `-phase73` | BMU tick started 37 and 73 ms later | exit 0, 15 of 15 both |
+
+Notes. The reference passes at three phases of its 100 ms slot (the new faults are triggered
+by "first frame after t", not by a fixed instant, which is the right pattern). The opening
+rule is stated in the statement and enforced by the check's look-back, but the failing
+detail gives the current and a tick, not the opening time minus the look-back: to improve
+with the next VoltChain task. Baseline declared (`scenario.yaml`, `lab_results.py`), image
+`bms09k`.
+
+## qd04 review (2026-12-23 22:49)
+
+UnderDeck, `stm32f4/quad-altitude-hold` f4084ef, pushed. Starter with three stub modules,
+12-check sample suite, statement (225 lines), 22 hints, instructor notes, scenario
+description, image `underdeck:qd04` with the starter and a declared baseline. Checked by me:
+the statement's check table equals `scenario.yaml` in order; `check_no_leak.py` prints
+nothing; stubs contain no reference logic (read); my runs `~/lab-runs/qd04rv/`: starter on
+seeds 77 and 31337 passes the same five checks as on 1234 (`build`, `arm-discipline`,
+`rate-limits`, `loop-timing`, `actuator-smoothness`; report "0 of 9 checks beyond the
+starter"), reference on seed 31337 14 of 14 ("9 of 9").
+
+Measured order of work (worker, seed 1234): fusion alone changes no flight check (5 of 14);
+fusion and control 11 of 14; control alone 4 of 14 (the estimate stays 0, the drone climbs
+at 8.8 m/s). **Risk for the persona round: no flight check moves until two of the three
+modules are written.** The statement says so and names the sample suite and the UART line as
+the feedback for step 1; round 1 will show whether that is enough or the starter should
+carry a simple given fusion (the SPEC's two-level idea).
+Open in the statement: three thresholds the header does not give ("close to the set point",
+"impossible specific-force sample", "valid recently").
+
+Dispatched 22:42 qd05 (battery voltage drawn per run and a steady-state condition so a
+controller without integral action fails; mutation matrix of 22 + 4 with kills from flight
+checks only) and 22:43 vg01 (VanGate, new scenario: CAN catalogue and codec with a Python
+mirror, four trusted nodes playing the shift without the tester, a smoke gateway, cost of
+five machines for 30 s). Worktree `~/lab-wt/vangate`, branch `stm32f4-multi/can-body-gateway`.
