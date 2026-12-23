@@ -341,7 +341,7 @@ def check_coverage(logs: Logs) -> str:
                       if not (unit == 4 and in_f2(frame.t_us))])
            for unit in expected}
     short = [unit for unit, want in expected.items() if got[unit] < want * COVERAGE_SLACK]
-    detail = ", ".join(f"u{unit} {got[unit]}/{expected[unit]}" for unit in expected)
+    detail = ", ".join(f"u{unit} scheduled {expected[unit]} seen {got[unit]}" for unit in expected)
     return line("poll-coverage", not short, detail)
 
 
@@ -683,8 +683,9 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             value = before.fields.get(field, 0) + (after.fields.get(field, 0) - before.fields.get(field, 0)) * frac
             yield value
     good = 0
+    bad = 0
     total = 0
-    failing: list[str] = []
+    failing: list[tuple[float, int, int, float]] = []
     for sec in sorted(stamps):
         regs = mirror[sec]
         if 0x0003 not in regs:
@@ -705,12 +706,18 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             if not within:
                 ok = False
                 nearest = min(values, key=lambda v: abs(regs[reg] - v), default=0.0)
-                failing.append(f"t={sec}s reg 0x{reg:04x} PLC {regs[reg]} plant {nearest:.1f}")
+                failing.append((t_write, reg, regs[reg], nearest))
         good += int(ok)
+        bad += int(not ok)
     pct = good / total * 100.0 if total else 0.0
     detail = f"{good}/{total} samples within tolerance ({pct:.0f}%)"
     if failing:
-        detail += ", first failing: " + "; ".join(failing[:3])
+        detail += ", first failing: " + "; ".join(
+            f"t={t:.2f}s reg 0x{reg:04x} PLC {got} plant {nearest:.1f}"
+            for t, reg, got, nearest in failing[:3])
+        if total > 0 and pct >= MIRROR_OK_PCT:
+            detail += (f" (passes with {bad} failing sample(s): the check allows "
+                       f"{100.0 - MIRROR_OK_PCT:.0f}%, {MIRROR_OK_PCT:.0f}% of samples must be within tolerance)")
     return line("scada-mirror", total > 0 and pct >= MIRROR_OK_PCT, detail)
 
 
@@ -816,12 +823,26 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     window = [s for s in states if F2_FROM_S <= s.t_us < F2_TO_S]
     if not window:
         return line("failsafe-dose", False, "no STATE lines in 9..12 s")
+
+    def dose(s: State) -> int:
+        return s.fields.get("ds", s.fields.get("dose", 0))
+
     late = [s for s in states_in(states, F2_FROM_S + FAILSAFE_DELAY_S, F2_TO_S - 0.25)
-            if s.fields.get("ds", s.fields.get("dose", 0)) != FAILSAFE_DOSE_ML_H]
-    at_end = [s for s in window if s.fields.get("ds", s.fields.get("dose", 0)) != FAILSAFE_DOSE_ML_H]
+            if dose(s) != FAILSAFE_DOSE_ML_H]
+    at_end = [s for s in window if dose(s) != FAILSAFE_DOSE_ML_H]
     ok = F2_FROM_S + FAILSAFE_DELAY_S < F2_TO_S and not late
-    return line("failsafe-dose", ok,
-                f"{len(at_end)}/{len(window)} samples off 180, {how_many([round(s.t_us, 2) for s in late])} after 10 s")
+    detail = (f"{len(at_end)}/{len(window)} samples off {FAILSAFE_DOSE_ML_H}, "
+              f"{len(late)} after {F2_FROM_S + FAILSAFE_DELAY_S:.1f} s")
+    if late:
+        s = late[0]
+        detail += (f"; first failing t={s.t_us:.2f} s got {dose(s)} mL/h "
+                   f"expected {FAILSAFE_DOSE_ML_H}")
+    elif at_end:
+        s = at_end[0]
+        detail += (f"; first off t={s.t_us:.2f} s got {dose(s)} mL/h "
+                   f"expected {FAILSAFE_DOSE_ML_H} (passes within the "
+                   f"{FAILSAFE_DELAY_S:.1f} s start allowance and 0.25 s end allowance)")
+    return line("failsafe-dose", ok, detail)
 
 
 def check_pump_cycling(logs: Logs, states: list[State]) -> str:

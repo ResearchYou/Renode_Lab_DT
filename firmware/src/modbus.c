@@ -17,7 +17,7 @@ static uint8_t high_byte(uint16_t v)
     return (uint8_t)(v >> 8);
 }
 
-/* TODO 1 */
+/* CRC-16/MODBUS, given in the starter. */
 uint16_t mb_crc16(const uint8_t *buf, size_t len)
 {
     uint16_t crc = CRC_INIT;
@@ -36,7 +36,7 @@ static bool is_write_multi(uint8_t fc)
     return fc == FC_WRITE_MULTIPLE;
 }
 
-/* TODO 2 */
+/* Request builder, given in the starter. */
 size_t mb_build_request(uint8_t unit, uint8_t fc, uint16_t addr, uint16_t value, const uint16_t *vals,
                         uint8_t *out, size_t max)
 {
@@ -111,7 +111,7 @@ static size_t expected_len(uint8_t fc, uint8_t byte_count)
     }
 }
 
-/* TODO 3 */
+/* Response parser, given in the starter. */
 enum mb_parse mb_parse_response(uint8_t unit, uint8_t fc, const uint8_t *frame, size_t len, uint8_t *byte_count,
                                 uint8_t *exception)
 {

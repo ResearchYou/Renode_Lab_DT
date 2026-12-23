@@ -5,8 +5,9 @@
 The participant fills in four TODO functions in `firmware/src/control.c`; the bus master
 (`bus_uart.c`, `modbus.c`, `transact.c`), the scheduler (`sched.c`, `actions.c`) and the
 register map (`include/registers.h`) are complete and verified by the host gate
-(`firmware/tests/run.sh`). The starter compiles, boots, keeps safe defaults (pump off, dose 0,
-valve open, no alarm bits) and passes every bus-level check.
+(`firmware/tests/run.sh`). The starter compiles, boots, keeps safe outputs (pump off at 0 %,
+dose 180 mL/h, valve open, no alarm bits, state 0), passes every bus-level check and 18 of 22
+full-level checks.
 
 ## Reference solution, in words
 
@@ -21,7 +22,7 @@ valve open, no alarm bits) and passes every bus-level check.
   same call); while latched, reopen only after `turb_x100 < 200` has held for
   `TURB_REOPEN_US` (2 s); any reading >= 200 restarts the timer. `interlock_storm()` returns
   the latch.
-- `alarms_update`: start from `sched_alarms() & ALARM_ANALYZER_OFFLINE` (bit 0 owned by
+- `alarms_update`: start from `sched_alarms() & ALARM_SCHED_MASK` (bits 0, 5 and 6 owned by
   `sched_offline()`), OR in bit 1 (latched or turbidity > 4.00), bit 2 (> 2200 mm), bit 3
   (< 800 mm), bit 4 (Cl outside 0.50..1.00 when valid), bit 5 (pump fault != 0); state 2 if
   latched, 3 if the analyzer is invalid, 1 otherwise; call `sched_alarm_changed()` when the
@@ -29,14 +30,16 @@ valve open, no alarm bits) and passes every bus-level check.
 
 ## Which checks fail on the starter, and why
 
-- `level-band` FAIL: pump stays off, the tank drains from 1500 mm to below 800 mm once the
-  300..600 L/min town demand empties it.
-- `chlorine-band` FAIL: dose stays 0, residual decays from 0.70 mg/L below 0.50.
-- `turbidity-interlock` FAIL: valve never closes at t = 18 s, alarm bit 1 never set.
-- `failsafe-dose` PASS (starter dose is 0, the check only requires 180 mL/h during F2; it
-  fails on the reference only if the `cl_valid == false` branch is wrong).
-- `pump-cycling`: passes on the starter (0 starts, no overtemp) and must stay passing: a
-  100 % pump or a single threshold trips it.
+- `level-band` FAIL: the pump stays off, the tank drains from 1500 mm to below 800 mm once
+  the 300..600 L/min town demand empties it.
+- `dose-response` FAIL: the dose is fixed at 180 mL/h and does not rise after the 17 s
+  raw-water demand step.
+- `turbidity-interlock` FAIL: the valve never closes at t = 18 s and alarm bit 1 is never set.
+- `alarm-word` FAIL: alarm word 0 and state 0 throughout (bits 2, 3, 4 and the state fail).
+- `chlorine-band` PASS (180 mL/h holds the base-demand band), `failsafe-dose` PASS (the
+  starter dose is already 180 mL/h; it fails on the reference only if the `cl_valid == false`
+  branch is wrong) and `pump-cycling` PASS (0 starts, no overtemp; a 100 % pump or a single
+  threshold trips it).
 - All bus checks pass on the starter: `crc-valid`, `poll-coverage`, `register-map`,
   `hmi-heartbeat`, `frame-gap`, `poll-period`, `response-timeout`, `corrupt-frame-rejected`,
   `offline-detected`, `busy-retry`, `noise-resync`, `bus-utilization`, `scada-mirror`
