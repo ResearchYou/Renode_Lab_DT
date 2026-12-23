@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 15:16 (relay time).
+Last update: 2026-12-23 15:44 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -48,6 +48,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min |
 | yk11 | FEP | YubiKey level 3 mutation matrix (15 mutants, 29 checks) and `docs/MEASUREMENTS.md` | `w4-yk11.txt` | 8a798ebf-3576-4edf-b74f-61bf5998f4cf | 120 min |
 | qd01 | FEP | UnderDeck (new scenario, branch `stm32f4/quad-altitude-hold`, worktree `~/lab-wt/quad`): trusted plant `QuadPlant.cs` from the spike, test firmware, Python reference model and `check_plant.py` | `w4-qd01.txt` | 6b2b1f10-0ec8-4174-8fcb-04e3973c2721 | 150 min |
+| gt19 | FEP | GhostTag: round-12 fixes (stack budget and tag/host function list in the statement, epoch glossary, five new sample tests, graded log without expected bytes, participant output marked in the report); image `ghosttag:gt19` | `w4-gt19.txt` | 87163f09-a732-4260-b03b-18973e45139e | 120 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
@@ -67,12 +68,15 @@ in goal checks must not be judged from a single run until the governor is fixed;
 Fix is the owner's (root on the nodes): governor `performance`. Until then: QuakeNet's
 default stays `hold-plain`, and timing claims carry the node and load.
 
-Persona rounds running: GhostTag round 12 on `gt18` since 14:39 (four of five finished and
-passed by 15:14, the red-team session still going; logs `~/lab-sessions/logs/gt12-*`, results
-`gt18--*`); QuakeNet round 1 on `qn06` since 15:16 (six personas, 240 minutes in 30-minute
-blocks, `check` = `cd /workspace/firmware/tests && make`, run timeout 1200 s because of the
-node power management; logs `qn1-*`, results `results/personas/quakenet/`). Next: VoltChain
-round 1 on `bms07` when GhostTag's has ended, then AquaLine round 4 on `aql11`.
+Persona rounds: GhostTag round 12 on `gt18` is done and written up (5/5, no hints, mean SUS
+71.0; findings in `results/personas/ghosttag/README.md`, task gt19). Running: QuakeNet round
+1 on `qn06` since 15:16 (six personas, 240 minutes in 30-minute blocks, `check` =
+`cd /workspace/firmware/tests && make`, run timeout 1200 s; logs `qn1-*`, results
+`results/personas/quakenet/`). Next, when QuakeNet's round has ended (the quota of four
+concurrent runs is shared with six workers): VoltChain round 1 on `bms07` (surface
+`~/lab-sessions/surfaces/voltchain-bms07` extracted, hints `stm32f4-voltchain.md`,
+`--check-cmd 'cd /workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200),
+then AquaLine round 4 on `aql11`.
 
 AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;
 `results/personas/aqualine/README.md`); main finding: the level is a control exercise (four
@@ -203,20 +207,26 @@ in the brief, then pushes.
 
 ## Waiting on the owner
 
-- Token: next mint before 2026-12-24 11:04.
+- Token: next mint before 2026-12-24 11:04 (owner: will do, it is part of the design).
 - cloud_s1 desktop updater (gnome-software, packagekitd): disable it? packagekitd needs root.
-- GitHub Actions: `dev/scenario-factory` is excluded since 529326a; disable Actions for the
-  repository altogether?
-- PR #3 (removes `.git-credentials` from `master-restructure`), rotation of that Gitea login,
-  history purge or private repository.
+- PR #3 (removes `.git-credentials` from `master-restructure`): needs one approving review and
+  the branch is locked (`lock_branch`), both the owner's; not overridden with admin rights.
+  Rotation of that Gitea login is the owner's. Decided (owner: "you decide"): no history purge;
+  a rotated login makes the old one worthless and a purge would break every clone.
 - The two pending packages on relay (sudo).
-- **CPU governor on k8s-master, k8s-worker1, k8s-worker2: set `performance`?** Needs root on
+- **CPU governor on k8s-master, k8s-worker1, k8s-worker2: owner said yes (15:26); waiting for
+  the sudo password card (first card timed out at 15:42).** Needs root on
   each node: `echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor`
   (until reboot; a systemd unit or `cpupower` service to keep it). Cost: the nodes idle a few
   watts higher. Gain: scenario runs 2 to 3 times faster when the cluster is quiet, and
   repeatable timings for the thesis.
 
 ## Owner decisions (2026-12-23)
+
+- 15:26: CPU governor `performance` on the three nodes: yes. Token mint: the owner does it.
+  cloud_s1 updater, PR #3, Actions: "you decide". Decided: GitHub Actions disabled for the
+  repository (15:42, `gh api -X PUT .../actions/permissions -F enabled=false`; undo with
+  `enabled=true`); the updater is disabled together with the governor change.
 
 - Workers: FEP by default; the metered official DeepSeek provider only as a fallback and
   then at most 2 workers at a time.

@@ -333,3 +333,51 @@ What this says about the lab: after three rounds in a row with every persona pas
 hint taken, GhostTag's hint ladder is as untested as YubiKey's. The remaining work is in the
 grader's honesty at the bottom of the scale (free points for a firmware that dies at boot) and
 in one paragraph of the statement that four of five readers tripped over.
+
+## Round 12: `gt18` (2026-12-23 12:38Z)
+
+Image `renode-lab/ghosttag:gt18` (ghosttag 90651a8: the two vacuous checks need a live fleet,
+page/slot diagram and worked example in the statement, gateway logs in the report, one
+SipHash summary line). Same five personas, same budget (480 minutes, 40-minute blocks, eight
+hints), and this time the image's own `check.sh` as the local check. Directories `gt18--*`.
+
+| Persona | Clock minutes | Lines | Blocks | Runs (checks of 10) | `check` calls | First pass | Hints | Difficulty | SUS | NPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ioana Popescu (novice) | 333 | 366 | 4 | 10 | 4 | run 1 | 0 | 4 | 60.0 | 8 |
+| Elena Vasilescu | 338 | 336 | 3 | 10 | 3 | run 1 | 0 | 3 | 72.5 | 8 |
+| Mihai Dumitrescu | 222 | 367 | 3 | 10 | 3 | run 1 | 0 | 4 | 70.0 | 8 |
+| Radu Constantinescu (instructor) | 130 | 391 | 1 | 1, 6, 10, 4 | 5 | run 3 | 0 | 4 | 75.0 | 7 |
+| Alex Marin (red team) | 147 | 440 | 1 | 1, 10, 10, 10 | 4 | run 2 | 0 | 3 | 77.5 | 7 |
+
+Five of five passed without a hint; mean SUS 71.0 (round 11: 70.0). Fourth round in a row
+with that result.
+
+What gt18 changed, seen in this round:
+
+- The untouched starter now scores 1 of 10 (Radu's and Alex's first runs), not 3: the two
+  checks say `not reached: no tag booted and sent a valid packet`.
+- With the image's `check.sh` nobody reported a difference between the local check and the
+  graded build (round 11's `.init_array` finding was an artifact of our launch line).
+- The page/slot diagram did not remove the main stuck point: the uncertain-slot rule still
+  cost Ioana 35 minutes (35 and 40 in round 11), Mihai 30, Elena 10, and all five list
+  "resume epoch against RAM epoch" as a confusing term.
+
+Claims checked against the tree (ghosttag 90651a8) and the sessions' own runs:
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| A 4096-byte local page buffer overflows the tag's main stack (`CONFIG_MAIN_STACK_SIZE=3072`) and every tag dies with an MPU fault at `pc=0xffffffff`; nothing in the statement or `renode/README.md` gives the stack budget | Radu (15 minutes, his run 2: 6 of 10 with the host suite passing) | **Real**: `grep -i stack` finds the number only in `firmware/prj.conf` | gt-19: one sentence in the statement's build section and one hint ("a fault at pc=0xffffffff right after the first advertisement") |
+| An unkeyed EID (epoch and sector only) passes all 43 public sample checks, including "ratcheted EID changes every epoch"; only the graded suite and the twin catch it | Radu (his run 4: suite 111 of 113, fleet not discoverable) | Real, and by design the graded suite is stronger than the sample; but `check` then says "all pass" for a firmware that scores 4 of 10 | gt-19: the exact 28-byte packet of the statement's worked example and one seed-binding EID test go into the public sample |
+| The statement does not say which of the participant's functions run on the tag and which only in the host suite; a `printf` in `ghost_verify_payload` never shows in `tag-sample.log` | Alex (12 minutes, unresolved) | Real: the gateways are trusted firmware with their own verifier, the tag never verifies; the statement says "`printf` works in both builds" without this | gt-19: a two-column list (called on the tag / host suite only) next to the debug-output paragraph |
+| The graded suite's log prints every check name and the expected bytes of its fixtures on a failing run, and the report shows it | Alex | Real. Not an exploit by itself: the twin checks need working crypto against trusted gateways, and Alex's three runs with probes changed no score. It is a policy gap: the suite is called hidden and is not | gt-19: decide and write it down. Proposed: names stay (they are the feedback), expected bytes are printed for the sample suite only |
+| Participant `printf` lines land in `protocol-tests.log` next to the harness lines; a parser could take a forged line for evidence | Alex | Low: the suite check needs exit status 0 and the per-area totals; the object inspection allows no `exit`, so a forged summary cannot make a failing suite pass (read in `validate_swarm.py`, lines 450-466). The forged line does show in the report | gt-19: mark harness lines with a prefix the report keeps and show other lines as "participant output" |
+| The run preview shown after `run-twin` is mostly Zephyr build output; the GHOST result lines are further down | Elena | **Harness** (ours): the preview is the head of the log | persona harness backlog: preview = check table first, then the tail |
+| The per-block cap of four twin runs stopped a probe series | Alex | Harness setting, intended for participant modes | none; red-team sessions may get `--max-block-runs 8` |
+| Split the journal work into checkpoints; a sample test for "all records corrupt"; a sample test for CRC-32 and one decoded record | Ioana, Mihai | Reasonable and cheap; they attack the one stuck point two rounds could not remove with prose | gt-19: three sample tests in that order, and the TODO comments of the journal part numbered to match |
+
+What this says about the lab: the grader's bottom of the scale is honest now. The work left
+is in one concept (the journal's uncertain slot and its two epoch names), which a diagram did
+not fix and intermediate tests might; and in two places where the statement is silent about
+the platform (stack size, which code runs where). The hint ladder remains untested by these
+sessions: four rounds, no hint taken.
+
