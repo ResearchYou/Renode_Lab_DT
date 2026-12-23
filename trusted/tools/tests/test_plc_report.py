@@ -251,6 +251,26 @@ def test_noise_resync_not_reached_fails(tmp_path: Path) -> None:
     assert "not reached" in result
 
 
+def test_crc_bad_frame_overlapping_f5_burst_is_ignored() -> None:
+    """Excerpt of aql12-dose_wrong_target 24.9..25.2 s: the request `010400000003b00b` and the
+    F5 burst `ff00aa55133700` collide, N1 logs one 15-byte CRC_BAD frame over the burst. The
+    PLC request itself is fine; noise-resync judges the recovery, so crc-valid must pass."""
+    directory = Path(__file__).resolve().parent / "aql13_crc_burst"
+    result = check(directory, "crc-valid")
+    assert result.startswith("PASS"), result
+    assert "10 requests, 0 with a bad CRC" in result
+
+
+def test_reply_to_pre_window_request_at_f2_boundary_passes() -> None:
+    """Excerpt of aql12-level_no_hysteresis 8.9..9.6 s: the analyzer request at 8.982 s started
+    before F2 and its reply lands at 9.002 s. The field node answers it (f2_drops tests the
+    request's first byte), so response-timeout must not count it as answered in F2."""
+    directory = Path(__file__).resolve().parent / "aql13_f2_boundary"
+    result = check(directory, "response-timeout")
+    assert result.startswith("PASS"), result
+    assert "3 F2 retries" in result and "answered" not in result
+
+
 def test_missing_polls_fail_coverage(tmp_path: Path) -> None:
     log = Log()
     seconds(log, 2)

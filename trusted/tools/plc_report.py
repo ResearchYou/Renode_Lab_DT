@@ -294,13 +294,26 @@ def end_s(logs: Logs) -> float:
     return max((frame.t_us for frame in logs.frames), default=0.0)
 
 
+def answers_pre_window(logs: Logs, reply: Frame) -> bool:
+    """True when a reply inside F2 answers a unit-4 request whose first byte arrived before
+    9.0 s. The field node decides F2 by the request's first-byte time (f2_drops), so a request
+    that started before the window still gets its normal reply, which may land just after
+    9.0 s."""
+    return any(
+        request.t_us < F2_FROM_S and 0.0 < reply.t_us - request.t_us <= 0.25
+        and reply.unit == request.unit
+        and (reply.fc == request.fc or reply.fc == (request.fc | EXCEPTION_BIT))
+        for request in requests(logs, 4))
+
+
 def answered_in_f2(logs: Logs, request: Frame) -> bool:
     """True when the unit answers the request inside the F2 window (a reply frame of the same
-    unit and function, or its exception, within 250 ms); a reply that arrives after the window
-    closes belongs to the first poll after it."""
+    unit and function, or its exception, within 250 ms); a reply that answers a request from
+    before the window and a reply that arrives after the window closes do not count."""
     return any(
         in_f2(frame.t_us) and frame.t_us > request.t_us and frame.t_us <= request.t_us + 0.25
         and frame.unit == request.unit and not is_request(frame)
+        and not answers_pre_window(logs, frame)
         and (frame.fc == request.fc or frame.fc == (request.fc | EXCEPTION_BIT))
         for frame in logs.frames)
 
@@ -313,12 +326,33 @@ def show_ms(value_us: float) -> int:
     return int((value_us + 500.0) // 1000.0)
 
 
+def overlaps_f5_burst(logs: Logs, t_s: float, length: int) -> bool:
+    """True when a node's CRC_BAD frame (t_s, length bytes) overlaps the monitor's logged F5
+    burst: the PLC's own request collided with the injected noise, which is the fault itself
+    (noise-resync judges the recovery), not a bad CRC built by the PLC."""
+    start = t_s
+    end = t_s + max(length, 1) * CHAR_US / 1e6
+    for burst_t, fault, fields in logs.faults.get(MONITOR, []):
+        if fault != "F5":
+            continue
+        try:
+            burst_len = int(fields.get("len", "7") or 7)
+        except ValueError:
+            burst_len = 7
+        burst_end = burst_t + burst_len * CHAR_US / 1e6
+        if start < burst_end and end > burst_t:
+            return True
+    return False
+
+
 def check_crc(logs: Logs) -> str:
     """No request on the bus from the PLC has a bad CRC. The monitor's `badcrc` field never
     marks a request (it is only set on the scripted F1 reply), so the nodes' CRC_BAD lines are
-    the evidence: a frame the nodes could not answer because its checksum is wrong."""
+    the evidence: a frame the nodes could not answer because its checksum is wrong. A CRC_BAD
+    frame that overlaps the logged F5 burst is the injected collision, not the PLC's CRC."""
     bad = [round(frame.t_us, 3) for frame in requests(logs) if not frame.crc_ok]
-    crc_bad = sorted({round(t, 3) for t, _ in logs.crc_bad if GRACE_S <= t <= RUN_END_S} - set(bad))
+    crc_bad = sorted({round(t, 3) for t, length in logs.crc_bad
+                      if GRACE_S <= t <= RUN_END_S and not overlaps_f5_burst(logs, t, length)} - set(bad))
     all_bad = sorted(set(bad) | set(crc_bad))
     detail = f"{len(requests(logs))} requests, {how_many(all_bad)} with a bad CRC"
     if crc_bad:
@@ -468,7 +502,8 @@ def check_timeout(logs: Logs) -> str:
     gaps = sorted(b - a for a, b in zip(chain, chain[1:]))
     outside = [round(gap * 1000) for gap in gaps if not RETRY_MIN_US <= gap * 1e6 <= RETRY_MAX_US]
     replies = [round(frame.t_us, 3) for frame in logs.frames
-               if in_f2(frame.t_us) and frame.unit == 4 and not is_request(frame) and frame.length >= 5]
+               if in_f2(frame.t_us) and frame.unit == 4 and not is_request(frame) and frame.length >= 5
+               and not answers_pre_window(logs, frame)]
     answered = [round(frame.t_us, 3) for frame in requests(logs, 4)
                 if in_f2(frame.t_us) and answered_in_f2(logs, frame)] + replies
     detail = f"{len(chain)} F2 retries in a chain, {len(gaps)} spacings, {how_many(outside)} ms outside 50..200"
