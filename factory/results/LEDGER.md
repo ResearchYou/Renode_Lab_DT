@@ -685,3 +685,34 @@ The wording findings of round 9 are applied too (per-check hints for the three p
 checks, level 2.1 recap, the non-atomic wording). The persona hint file is synced again. This
 closes the validity gap round 9 found; first mutation kept as a patch file in the scenario
 (`tests/mutations/erase_every_auth.patch`), the start of YubiKey's mutation matrix.
+
+### hc07, HALO level consistency (FEP worker, 13:38-13:55; reviewer to 13:58)
+
+halo pushed (worker 4ae2c2c plus one reviewer commit); images `halo:hc07-l1`, `hc07-l2`. The
+image build writes its level into the seeded `prj.conf` and into `problem/LEVEL.md`; the
+statement opens with a box that points there and names the checks the starter fails per
+level; `scenario.yaml` gains `levels:` (level 1: difficulty 2, 60/45/30 minutes; level 2: the
+old values); the report's run information carries the trusted level and the level found in
+the participant's `prj.conf`. Verified from the collected files:
+
+| Goal check | Result | Run |
+|---|---|---|
+| references | exit 0, 11 of 11 on both levels | hc07-ref-l1, hc07-ref-l2 |
+| starters | exit 1; level 1 fails `hk-deadline`, `hk-latency`; level 2 those plus `dump-log`, `no-safe-mode` | hc07-starter-l1, hc07-starter-l2 |
+| level in the surface | `CONFIG_HALO_LEVEL` 1 and 2 in the two images, LEVEL.md matches | surfaces extracted after the last rebuild |
+| run information | `level` and `prj_conf_level` present in results.json | hc07-ref-l1 |
+
+Reviewer change: the statement named LEVEL.md by its image path; it now says "the file next
+to this one". The images were rebuilt after that one-line change (digests 6f558bcc...,
+715c3be6...) and only their surfaces were checked again, not the four runs.
+HALO persona round 2 (level 2) started 13:58.
+
+### AquaLine persona round 3 on `aql10` (13:38-13:59)
+
+Six of six passed without a hint, mean SUS 74.2, about 150 changed lines each. Checked
+findings in `results/personas/aqualine/README.md`. The one that matters for the thesis: the
+starter leaves only the four control functions open and already passes 18 of 22 checks, while
+three of the manifest's seven learning goals are about implementing Modbus framing, polling
+and fault recovery. Task aql11 (dispatched 14:02) makes the manifest honest, adds native tests
+for the participant's own functions, and fixes wording and report details; a bus level with
+the Modbus layer stubbed is noted as planned work.

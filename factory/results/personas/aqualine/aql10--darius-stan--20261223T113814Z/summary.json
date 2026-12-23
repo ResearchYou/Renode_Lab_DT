@@ -1,0 +1,119 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql10--darius-stan--20261223T113814Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql10",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 148,
+      "minutes": 148.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 274956,
+        "output": 3333,
+        "reasoning": 1603
+      },
+      "wall_seconds": 472.9,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:39:01Z",
+      "wall_seconds": 165.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 160.547,
+      "memory_peak_bytes": 2300493824,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:43:18Z",
+      "wall_seconds": 163.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 157.007,
+      "memory_peak_bytes": 2364198912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 274956,
+    "output": 3333,
+    "reasoning": 1603
+  },
+  "wall_seconds": 472.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 22,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "PI dose units: mg/L vs x100 and how the 190 base dose fits the formula, so dose-response stayed at 180 on run 1",
+        "minutes": 10,
+        "resolved_by": "problem.md control_chlorine section"
+      }
+    ],
+    "confusing_terms": [
+      "x100 fixed-point suffix",
+      "hysteresis",
+      "integrator anti-windup",
+      "FC 0x10 / PDU",
+      "T3.5"
+    ],
+    "best_moment": "All 33 checks went green on the second run, the controller code was way shorter than the scary problem statement.",
+    "worst_moment": "Reading the 250-line problem statement tired at night and wondering why the units were called cl_x100 instead of just mg/L.",
+    "suggestions": [
+      "too much text, put a tiny input/output example for each control function up front",
+      "say the units in plain mg/L next to x100 constants"
+    ],
+    "quote": "Cool sim tho, the starter does all the bus stuff so you only write 4 C functions and get all green fast."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

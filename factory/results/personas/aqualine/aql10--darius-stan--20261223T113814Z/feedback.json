@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 22,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "PI dose units: mg/L vs x100 and how the 190 base dose fits the formula, so dose-response stayed at 180 on run 1", "minutes": 10, "resolved_by": "problem.md control_chlorine section"}
+  ],
+  "confusing_terms": ["x100 fixed-point suffix", "hysteresis", "integrator anti-windup", "FC 0x10 / PDU", "T3.5"],
+  "best_moment": "All 33 checks went green on the second run, the controller code was way shorter than the scary problem statement.",
+  "worst_moment": "Reading the 250-line problem statement tired at night and wondering why the units were called cl_x100 instead of just mg/L.",
+  "suggestions": ["too much text, put a tiny input/output example for each control function up front", "say the units in plain mg/L next to x100 constants"],
+  "quote": "Cool sim tho, the starter does all the bus stuff so you only write 4 C functions and get all green fast."
+}

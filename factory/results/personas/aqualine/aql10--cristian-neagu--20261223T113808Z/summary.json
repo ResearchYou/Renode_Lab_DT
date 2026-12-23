@@ -1,0 +1,98 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql10--cristian-neagu--20261223T113808Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql10",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 164,
+      "minutes": 65.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 185669,
+        "output": 3090,
+        "reasoning": 1396
+      },
+      "wall_seconds": 354.3,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:39:08Z",
+      "wall_seconds": 264.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 142.325,
+      "memory_peak_bytes": 2326196224,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 185669,
+    "output": 3090,
+    "reasoning": 1396
+  },
+  "wall_seconds": 354.3,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "T3.5 and SPLIT frame timing",
+      "hysteresis wording in the level section",
+      "0-based PDU addresses vs register addresses"
+    ],
+    "best_moment": "Seeing all 33 checks go green on my first run after filling in all four stubs in one go.",
+    "worst_moment": "Waiting almost two minutes for the first twin run, then seeing one scada-mirror sample slightly off even though the check passed.",
+    "suggestions": [
+      "Add a fast native test that exercises the control functions so I don't have to wait two minutes per run.",
+      "Show the control-loop unit tests alongside the existing CRC frame tests.",
+      "Clarify in the report why a check with a failing sample still passes."
+    ],
+    "quote": "Read the TODO comments, fill the four functions, hit Run, all green on the first try - easy leaderboard points."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,173 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql10--ioana-popescu--20261223T113811Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql10",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 281474,
+        "output": 1780,
+        "reasoning": 2237
+      },
+      "wall_seconds": 487.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 76,
+      "minutes": 60.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 162810,
+        "output": 1783,
+        "reasoning": 376
+      },
+      "wall_seconds": 228.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 49,
+      "minutes": 38.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 179251,
+        "output": 1464,
+        "reasoning": 572
+      },
+      "wall_seconds": 305.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:38:38Z",
+      "wall_seconds": 146.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 140.96,
+      "memory_peak_bytes": 2283139072,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:43:48Z",
+      "wall_seconds": 147.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 141.308,
+      "memory_peak_bytes": 2313236480,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:46:30Z",
+      "wall_seconds": 211.8,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 161.905,
+      "memory_peak_bytes": 2296229888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:50:22Z",
+      "wall_seconds": 255.3,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 163.193,
+      "memory_peak_bytes": 2310713344,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 623535,
+    "output": 5027,
+    "reasoning": 3185
+  },
+  "wall_seconds": 1020.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 120,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Working out that the PI error must be converted from hundredths of mg/L to mg/L and that the first valid reading after the analyzer outage must use dt = 0",
+        "minutes": 10,
+        "resolved_by": "problem.md control_chlorine section"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup and integrator saturation wording",
+      "degraded vs starting plant state at startup",
+      "scripted SPLIT gaps vs gaps caused by the PLC"
+    ],
+    "best_moment": "Seeing 33 of 33 points pass after the chlorine PI started reacting to the 17 s demand step.",
+    "worst_moment": "The second block took much longer than planned because I changed many lines at once and lost a whole extra block.",
+    "suggestions": [
+      "Split the control.c TODOs into smaller guided steps in the report so the first run shows one or two failing checks per task.",
+      "Add a short example of the PI error units and the first-valid-call dt rule directly in control.h comments."
+    ],
+    "quote": "It was scary at first but the report tells you exactly which check fails, and once the hysteresis and PI click it feels really satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

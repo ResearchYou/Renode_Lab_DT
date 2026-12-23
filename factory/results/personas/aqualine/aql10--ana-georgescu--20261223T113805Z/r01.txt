@@ -1,0 +1,51 @@
+test_modbus: all pass
+/tmp/plc/dump/aqualine.resc
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:54.72
+Maximum resident set size (kbytes): 2099756
+logs in /tmp/plc/dump
+PASS crc-valid               509 requests, 0 with a bad CRC
+PASS poll-coverage           u1 69/17, u2 118/9, u3 149/45, u4 133/45, u5 32/9
+PASS register-map            509 requests, 0 off the map
+PASS hmi-heartbeat           32 beats, 0 ms off 1 s +- 200 ms
+PASS frame-gap               0 broken frames (0 scripted, 0 caused by the PLC)
+PASS poll-period             u3 median 201 ms p95 211 ms, u4 median 201 ms p95 222 ms
+PASS response-timeout        3 F2 retries in a chain, 2 spacings, 0 ms outside 50..200 (min 162, max 162)
+PASS corrupt-frame-rejected  F1 at ['5.134'], absurd values 0, poll after 0 ms
+PASS offline-detected        bit 0 after 820 ms, cleared after 239 ms
+PASS busy-retry              2 busy replies, 62 setpoint applies, 2 retried, 60 ms shortest
+PASS noise-resync            burst at 25.001 s, next request 65 ms after it, 95 later
+PASS bus-utilization         15.3 % over 29.6 s
+PASS scada-mirror            28/29 samples within tolerance (97%), first failing: t=1s reg 0x0006 PLC 2660 plant 2351.3
+PASS level-band              level 1152..1848 mm, 0 out of band, 0 overflow/dry
+PASS chlorine-band           100% in 0.50..1.00 after 8 s, 0 over 1.50, low run 0.0 s
+PASS dose-response           dose 190 mL/h before 17 s, peak 215 mL/h in the next 10 s (rise 25 mL/h, need 20)
+PASS turbidity-interlock     storm at 18.20 s, close 119 ms, reopen 26.01 s, alarm bit 1 set
+PASS failsafe-dose           4/15 samples off 180, 0 after 10 s
+PASS alarm-word              32 HMI samples match plant truth
+PASS pump-cycling            2 pump starts, overtemp 0
+=== Report ===
+33 of 33 points
+[PASS] Host tests of the frame layer pass
+[PASS] The PLC firmware builds
+[PASS] No PLC request on the bus has a bad CRC
+[PASS] Every unit is polled at >= 90% of its scheduled rate
+[PASS] No request outside the register map
+[PASS] The HMI heartbeat advances once per second +- 200 ms
+[PASS] No broken frames caused by the PLC
+[PASS] Units 3 and 4 are polled every 200 ms (p95 <= 260 ms)
+[PASS] During F2 retries are spaced 50..200 ms
+[PASS] The F1 value is never mirrored; unit 1 is re-polled
+[PASS] Alarm bit 0 follows the F2 analyzer outage
+[PASS] F3 busy: retried >= 50 ms later, no offline alarm
+[PASS] Next valid request within 500 ms after the F5 burst
+[PASS] Bus traffic is under 50% of the run time
+[PASS] The HMI mirror agrees with plant truth in >= 90% of samples
+[PASS] Tank level stays within 800..2200 mm
+[PASS] Chlorine stays in 0.50..1.00 mg/L after 8 s
+[PASS] Dose rises >= 20 mL/h within 10 s of the 17 s demand step
+[PASS] Valve closes in 500 ms, reopens after 2 s below 2 NTU
+[PASS] During F2 the dose is 180 mL/h within 1 s
+[PASS] Alarm bits 2-4 and plant state follow the plant truth
+[PASS] At most 6 pump starts and no overtemp fault
+Full log: logs/run-01.log
+Full report: output/report.html

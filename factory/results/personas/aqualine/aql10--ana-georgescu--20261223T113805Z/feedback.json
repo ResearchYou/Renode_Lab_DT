@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 12,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "poll-coverage counts like 'u1 69/17' without saying which number is scheduled and which is actual",
+    "bit 5 of the alarm word shared between scheduler offline tracking and control pump fault takes a careful read of registers.h",
+    "failsafe-dose detail '4/15 samples off 180' is unclear until you realize the first second is grace"
+  ],
+  "best_moment": "Everything went green on the first run because the starter bus layer held up and the control requirements were precise enough to implement in one careful pass.",
+  "worst_moment": "Re-reading the chlorine anti-windup and failsafe integrator wording to be sure a half-read interpretation would not silently fail the F2 window.",
+  "suggestions": [
+    "Label the poll-coverage numbers explicitly (scheduled vs actual) or use a percentage like the other timing checks.",
+    "Print the first failing sample of failsafe-dose and scada-mirror with the time and both values, as alarm-word already does.",
+    "Add a one-line note in problem.md that bit 5 is ORed from sched.c and the control loop, not overwritten.",
+    "Mention in the task that the analyzer polls continue during the 1 s failsafe grace; students will otherwise think their failsafe is late."
+  ],
+  "quote": "The lab is realistic enough to be worth using in the hackathon, and the bus layer is solid, but the debrief must explain the shared alarm bit and the failsafe grace window."
+}

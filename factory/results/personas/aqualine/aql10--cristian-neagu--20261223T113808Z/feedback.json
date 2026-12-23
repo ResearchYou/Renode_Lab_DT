@@ -1,0 +1,27 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["T3.5 and SPLIT frame timing", "hysteresis wording in the level section", "0-based PDU addresses vs register addresses"],
+  "best_moment": "Seeing all 33 checks go green on my first run after filling in all four stubs in one go.",
+  "worst_moment": "Waiting almost two minutes for the first twin run, then seeing one scada-mirror sample slightly off even though the check passed.",
+  "suggestions": [
+    "Add a fast native test that exercises the control functions so I don't have to wait two minutes per run.",
+    "Show the control-loop unit tests alongside the existing CRC frame tests.",
+    "Clarify in the report why a check with a failing sample still passes."
+  ],
+  "quote": "Read the TODO comments, fill the four functions, hit Run, all green on the first try - easy leaderboard points."
+}
