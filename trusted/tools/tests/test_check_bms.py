@@ -53,10 +53,12 @@ class Sim:
         self.rows: dict[int, list[tuple[int, int, str]]] = {n: [] for n in (1, 2, 3, 4, 5)}
         self.cont: list[tuple[int, int]] = [(600_000, 1), (1_000_000, 0), (1_200_000, 1),
                                             (1_400_000, 2), (1_430_000, 3)]  # (t_us, state)
-        self.changes: list[tuple[int, int, int]] = [(22_200_000, 0, 0), (22_900_000, 600, 120)]  # (t_us, dis, chg)
+        self.changes: list[tuple[int, int, int]] = [(18_600_000, 0, 0), (18_700_000, 600, 120),
+                                                    (22_200_000, 0, 0), (22_900_000, 600, 120)]  # (t_us, dis, chg)
         self.read_ms: list[int] = [1000 + 100 * k + 2 for k in range(401)]
         self.snap_ms: list[int] = [1000 + 100 * k for k in range(401)]
         self.f5_ms: int | None = 10_000  # F5 in the READ_ALL at f5_ms + 2
+        self.f9_ms: int | None = 18_500  # F9: module 2 misses this SNAPSHOT (stale seq)
         self.pings: list[tuple[int, int, int]] = [(1, 22_200_000, 3), (2, 22_200_300, 3),
                                                    (1, 22_300_000, 3), (2, 22_300_300, 3)]
         self.extra: list[str] = []  # extra n5 lines
@@ -80,7 +82,7 @@ class Sim:
 
     def limits_at(self, t_us: int) -> tuple[int, int]:
         dis, chg = 600, 120
-        for ct, d, c in self.changes:
+        for ct, d, c in sorted(self.changes):
             if ct <= t_us:
                 dis, chg = d, c
         return dis, chg
@@ -127,6 +129,9 @@ class Sim:
                 for cmu in (1, 2, 3, 4):
                     if cmu >= 3 and F4_FROM_MS < ms < F4_TO_MS:
                         continue  # the link n2-n3 is broken: no SNAPSHOT beyond n2
+                    if cmu == 2 and self.f9_ms is not None and ms == self.f9_ms:
+                        self.add(cmu, t + cmu * HOP_US, f"FAULT F9 t={(t + cmu * HOP_US)}", 4)
+                        continue  # F9: module 2 misses this SNAPSHOT
                     self.rx(cmu, "UP", t + cmu * HOP_US, check_bms.SNAPSHOT)
                 self.add(1, t + 100, f"TRUTH tick={ms // 10} mv=3900 3900 3900 3900 dc=253 248 "
                                       f"da={self.da} v10=6231")
@@ -141,14 +146,16 @@ class Sim:
             self.rx(3, "UP", t + 2 * HOP_US, check_bms.READ_ALL)
             self.rx(4, "UP", t + 3 * HOP_US, check_bms.READ_ALL)
             bad_f5 = self.f5_ms is not None and ms == self.f5_ms + 2
+            stale_f9 = self.f9_ms is not None and ms == self.f9_ms + 2
+            rec2 = record(2, seq - 1 if stale_f9 else seq)
             self.tx(4, "UP", t + 3 * HOP_US, 0x80 | check_bms.READ_ALL, record(4, seq), bad_crc=bad_f5)
             self.tx(3, "UP", t + 2 * HOP_US, 0x80 | check_bms.READ_ALL, record(4, seq) + record(3, seq))
             if ms in self.drop_answers_ms:
                 continue
             self.tx(2, "UP", t + 4 * HOP_US, 0x80 | check_bms.READ_ALL,
-                    record(4, seq) + record(3, seq) + record(2, seq))
+                    record(4, seq) + record(3, seq) + rec2)
             self.tx(1, "UP", t + 5 * HOP_US, 0x80 | check_bms.READ_ALL,
-                    record(4, seq) + record(3, seq) + record(2, seq) + record(1, seq))
+                    record(4, seq) + record(3, seq) + rec2 + record(1, seq))
         for unit, t, addr in self.pings:
             self.rx(unit, "UP", t, check_bms.PING, bytes([unit]), addr=addr)
         self.add(2, 22_000_500, "FAULT F4 start t=22000500", 0)

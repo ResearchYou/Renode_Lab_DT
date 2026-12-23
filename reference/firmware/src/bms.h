@@ -45,6 +45,7 @@ struct bms {
     bool link_ok;
     uint32_t bad_record_ms; /* slot time of the last round with a missing/stale record, 0 = ok */
     uint8_t missed_rounds;  /* consecutive rounds with a missing/stale answer */
+    bool seq_stale;         /* this round had a repeated seq (stale latched data) */
     uint32_t slot_ms;       /* current slot time (for age bookkeeping) */
     uint32_t last_slot_ms;
     uint16_t pack_10mv;
