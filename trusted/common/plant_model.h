@@ -26,6 +26,9 @@
 #define PLANT_DOSE_MAX_ML_H 400u
 #define PLANT_CL_START_MG_L 0.70
 #define PLANT_CL_DECAY 0.02
+/* Raw-water chlorine demand (1/min): the river turns as the morning peak starts. */
+#define PLANT_CL_DEMAND_STEP_S 17.0
+#define PLANT_CL_DEMAND_STEP 0.05
 #define PLANT_CL_DELAY_STEPS 150u
 #define PLANT_MOTOR_AMBIENT_C 25.0
 #define PLANT_MOTOR_TAU_S 30.0
@@ -85,6 +88,7 @@ void plant_step(struct plant_state *s, const struct plant_inputs *in);
 
 double plant_time_s(const struct plant_state *s);
 double plant_demand_lpm(double t);
+double plant_cl_demand(double t);
 double plant_raw_turbidity(double t);
 
 /* Register views: scaled, clamped to 0..65535, rounded down. */

@@ -11,7 +11,10 @@ moves `log.first`; tests about one check may let the start of the run be off.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import plc_report
 
@@ -134,7 +137,7 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     # is up from the HMI write at 9.5 s
     for stamp in range(9, 12):
         polls(log, log.first + stamp * 1_000_000, units=(1, 2, 3))
-        log.hmi_all([1, 1, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
+        log.hmi_all([1, 3, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
     for attempt in range(3):  # one poll cycle: 3 attempts 150 ms apart; then 1 s offline probes
         log.frame(4, ANALYZER, 9_000_000 + attempt * 150_000)
     for attempt in range(2):
@@ -145,9 +148,10 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     for stamp in range(12, 30):  # the alarm clears at 13.4 s, within 1.5 s of 12.0 s
         polls(log, log.first + stamp * 1_000_000)
         tb = 650 if 18 <= stamp < 23 else 80
-        log.hmi_all([1 if stamp == 12 else 0, 1, stamp, 1500, 70, tb, 3000],
+        state = 3 if stamp < 12 else (2 if 18 <= stamp < 26 else 1)
+        log.hmi_all([1 if stamp == 12 else 0, state, stamp, 1500, 70, tb, 3000],
                     log.first + stamp * 1_000_400)
-    # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
+        # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
     # is lost, the retry 55 ms on; the HMI retries the write an hour later
     log.frame(2, "0206" + "0000" + "0260", 14_455_000, gap=2_000)  # the write
     log.frame(2, "0286" + "0601" + "0000" + "0000", 14_490_000)  # echoed, then busy
@@ -161,8 +165,9 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     for index in range(1, 151):
         at = index * 200_000
         tb = 650 if 18_000_000 <= at < 23_000_000 else 80
-        log.state(at, lvl=1500, cl=70, tb=tb, flow=3000, ds=180 if 9_000_000 <= at < 12_000_000 else 0,
-                  valve=1, starts=2)
+        ast = 0 if 9_000_000 <= at < 12_000_000 else 1
+        ds = 180 if 9_000_000 <= at < 12_000_000 else (230 if 17_000_000 < at <= 27_000_000 else 195)
+        log.state(at, lvl=1500, cl=70, tb=tb, flow=3000, ds=ds, valve=1, starts=2, ast=ast)
     log.apply(3, 0, 0, 18_050_000)
     log.apply(3, 0, 0xFF00, 26_400_000)
     log.hmi_all([0x0002, 2, 9, 1500, 70, 650, 3000], 18_300_000)
@@ -192,6 +197,43 @@ def test_crc_bad_request_fails(tmp_path: Path) -> None:
     assert check(tmp_path, "crc-valid").startswith("FAIL")
 
 
+def test_crc_bad_frame_logged_by_node_fails(tmp_path: Path) -> None:
+    """The PLC sends a lone request whose CRC is wrong (Alex, run 7): the monitor counts it as a
+    request with badcrc=0, the nodes log CRC_BAD; crc-valid names both numbers."""
+    log = Log()
+    log.first = 0
+    for stamp in range(4):
+        polls(log, stamp * 1_000_000)
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.frame(1, PUMP, 1_500_000, badcrc=True)
+    log.lines[3].append("N3 CRC_BAD t=1500000 len=8")
+    log.write(tmp_path)
+    result = check(tmp_path, "crc-valid")
+    assert result.startswith("FAIL"), result
+    assert "with a bad CRC" in result and "1.5" in result
+
+
+def test_crc_bad_line_outside_run_is_ignored(tmp_path: Path) -> None:
+    log = Log()
+    seconds(log, 3)
+    log.lines[1].append("N1 CRC_BAD t=10000 len=8")
+    log.write(tmp_path)
+    assert check(tmp_path, "crc-valid").startswith("PASS")
+
+
+def test_noise_resync_not_reached_fails(tmp_path: Path) -> None:
+    """The bus goes quiet at 13 s: the 25 s burst is never reached and noise-resync fails."""
+    log = Log()
+    log.first = 0
+    for stamp in range(13):
+        polls(log, stamp * 1_000_000)
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "noise-resync")
+    assert result.startswith("FAIL"), result
+    assert "not reached" in result
+
+
 def test_missing_polls_fail_coverage(tmp_path: Path) -> None:
     log = Log()
     seconds(log, 2)
@@ -218,6 +260,27 @@ def test_static_heartbeat_fails(tmp_path: Path) -> None:
         log.hmi_all([0, 1, 11 if stamp < 2 else 10, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
     log.write(tmp_path)
     assert "4 beats" in check(tmp_path, "hmi-heartbeat")
+
+
+def test_heartbeat_lines_straddling_a_second_boundary_pass(tmp_path: Path) -> None:
+    """The node logs one HMI line per register a few tens of us apart: the lines of one write
+    that straddle an integer second (0.99998 s and 1.00002 s) are one beat, not two."""
+    log = Log()
+    log.first = 500_000
+    for stamp in range(5):
+        polls(log, log.first + stamp * 1_000_000)
+        # the heartbeat line of the write; the other register lines of the same write repeat
+        # the same value 20 us either side. Beat 2's lines straddle the 2.5 s mark.
+        at = log.first + stamp * 1_000_000 + 500
+        if stamp == 2:
+            at = log.first + stamp * 1_000_000 + 500 - 20
+        log.hmi(0x0003, 1500, at - 20)
+        log.hmi(0x0002, stamp, at)
+        log.hmi(0x0004, 70, at + 20)
+    log.write(tmp_path)
+    result = check(tmp_path, "hmi-heartbeat")
+    assert result.startswith("PASS"), result
+    assert "5 beats" in result
 
 
 def test_hmi_coil_write_fails_register_map(tmp_path: Path) -> None:
@@ -408,6 +471,35 @@ def test_chlorine_spike_fails(tmp_path: Path) -> None:
     assert check(tmp_path, "chlorine-band").startswith("FAIL")
 
 
+def test_dose_response_rise_after_step_passes(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=230 if 17_000_000 < at <= 27_000_000 else 195)
+    log.write(tmp_path)
+    result = check(tmp_path, "dose-response")
+    assert result.startswith("PASS"), result
+    assert "rise 35" in result
+
+
+def test_dose_response_constant_dose_fails(tmp_path: Path) -> None:
+    log = Log()
+    plant_states(log, ds=250)
+    log.write(tmp_path)
+    result = check(tmp_path, "dose-response")
+    assert result.startswith("FAIL"), result
+    assert "rise 0" in result
+
+
+def test_dose_response_rise_outside_window_fails(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=230 if at > 27_200_000 else 195)
+    log.write(tmp_path)
+    assert check(tmp_path, "dose-response").startswith("FAIL")
+
+
 def test_turbidity_interlock_closes_and_reopens_passes(tmp_path: Path) -> None:
     log = Log()
     for index in range(1, 151):
@@ -465,3 +557,113 @@ def test_pump_overtemp_fails(tmp_path: Path) -> None:
     log.state(12_200_000, fc=3)
     log.write(tmp_path)
     assert check(tmp_path, "pump-cycling").startswith("FAIL")
+
+
+def alarm_word_log(tmp_path: Path, *, lvl: int = 1500, cl: int = 70, alarm: int = 0,
+                   state: int = 1) -> Path:
+    """15 s of plant truth at ``lvl``/``cl`` and 1 s HMI writes carrying ``alarm`` and
+    ``state``: the excerpt the alarm-word tests start from."""
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        log.state(index * 200_000, lvl=lvl, cl=cl)
+    for stamp in range(15):
+        log.hmi_all([alarm, state, stamp, lvl, cl, 80, 3000], stamp * 1_000_000 + 500)
+    return log.write(tmp_path)
+
+
+def test_alarm_word_level_high_set_and_clear_passes(tmp_path: Path) -> None:
+    """Level above 2200 mm sets bit 2; the bit clears within 1 s after the level falls."""
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        lvl = 2300 if 3_000_000 <= index * 200_000 < 6_000_000 else 1500
+        log.state(index * 200_000, lvl=lvl, cl=70)
+    for stamp in range(15):
+        bits = 0x0004 if 4 <= stamp < 7 else 0x0000
+        state = 3 if 9 <= stamp < 12 else 1
+        log.hmi_all([bits, state, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    assert check(tmp_path, "alarm-word").startswith("PASS")
+    log.write(tmp_path)
+    assert check(tmp_path, "alarm-word").startswith("PASS")
+
+
+def test_alarm_word_level_high_missing_bit_fails(tmp_path: Path) -> None:
+    log = alarm_word_log(tmp_path, lvl=2300, alarm=0x0000)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL")
+    assert "bit 2" in result and "expected 1, got 0" in result
+
+
+def test_alarm_word_level_low_stuck_bit_fails(tmp_path: Path) -> None:
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        lvl = 600 if index * 200_000 < 6_000_000 else 1500
+        log.state(index * 200_000, lvl=lvl, cl=70)
+    # bit 3 stays set even after the level is back in range
+    for stamp in range(15):
+        log.hmi_all([0x0008, 1, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL")
+    assert "bit 3" in result and "expected 0, got 1" in result
+
+
+def test_alarm_word_chlorine_out_of_band_fails_when_missing(tmp_path: Path) -> None:
+    log = alarm_word_log(tmp_path, cl=120, alarm=0x0000)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL")
+    assert "bit 4" in result and "expected 1, got 0" in result
+
+
+def test_alarm_word_state_degraded_fails_when_normal(tmp_path: Path) -> None:
+    """The analyzer is silent 9..12 s: state must be 3 (degraded), not 1."""
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        ast = 0 if 9_000_000 <= index * 200_000 < 12_000_000 else 1
+        log.state(index * 200_000, ast=ast)
+    for stamp in range(15):
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL")
+    assert "state" in result and "expected 3, got 1" in result
+
+
+def test_alarm_word_state_storm_fails_when_normal(tmp_path: Path) -> None:
+    log = Log()
+    log.first = 0
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        log.state(at, tb=tb)
+    for stamp in range(30):
+        state = 3 if 9 <= stamp < 12 else 1
+        log.hmi_all([0, state, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL")
+    assert "state" in result and "expected 2, got " in result
+
+
+def test_frame_gap_detail_says_caused_by_the_plc_once(tmp_path: Path) -> None:
+    log = Log()
+    log.frame(3, "030400" + "0000" + "01", log.first, status="SPLIT")
+    log.write(tmp_path)
+    result = check(tmp_path, "frame-gap")
+    assert result.count("caused by the PLC") == 1
+
+
+def test_scada_mirror_detail_lists_first_three_failing_samples(tmp_path: Path) -> None:
+    log = Log()
+    for stamp in range(10):
+        at = (stamp + 1) * 1_000_000
+        log.state(at, lvl=1500, cl=70, tb=80, flow=3000)
+        log.hmi_all([0, 1, stamp, 1600, 72, 85, 3050], at + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("FAIL")
+    assert result.count("reg 0x0003") == 3 and "PLC 1600 plant 1500.0" in result

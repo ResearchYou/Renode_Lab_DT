@@ -114,8 +114,8 @@ void interlock_turbidity(struct control_outputs *out, const struct control_input
 
 void alarms_update(struct control_outputs *out, const struct control_inputs *in)
 {
-    /* Bit 0 (analyzer offline) stays with the offline tracking in sched.c. */
-    uint16_t bits = sched_alarms() & ALARM_ANALYZER_OFFLINE;
+    /* Bits 0, 5 and 6 (units offline) stay with the offline tracking in sched.c. */
+    uint16_t bits = sched_alarms() & ALARM_SCHED_MASK;
 
     if (storm_latched) {
         bits |= ALARM_TURB_HIGH;

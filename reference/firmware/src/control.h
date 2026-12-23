@@ -15,8 +15,8 @@
 #define CHLORINE_DOSE_MAX_ML_H 400u
 #define CHLORINE_DOSE_FAILSAFE_ML_H 180u
 #define CHLORINE_DOSE_BASE_ML_H 190u
-#define CHLORINE_PI_KP 4.0f            /* mL/h per mg/L */
-#define CHLORINE_PI_KI 6.0f            /* mL/h per (mg/L s) */
+#define CHLORINE_PI_KP 8.0f            /* mL/h per mg/L */
+#define CHLORINE_PI_KI 12.0f           /* mL/h per (mg/L s) */
 #define CHLORINE_BAND_LOW_X100 50u     /* 0.50 mg/L */
 #define CHLORINE_BAND_HIGH_X100 100u   /* 1.00 mg/L */
 #define TURB_INTERLOCK_X100 400u       /* 4.00 NTU */

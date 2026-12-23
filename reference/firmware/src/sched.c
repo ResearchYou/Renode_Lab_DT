@@ -15,6 +15,7 @@
 #define HMI_COIL_TRIES 3u
 
 #define HMI_GAP_US MS(12) /* between the requests of one HMI slot */
+#define SCHED_ALARM_MERGE_US MS(150) /* an alarm this close before the regular HMI slot waits for it */
 #define REPEAT_GAP_US MS(10) /* the safe value again after an exception */
 #define SLICE_US MS(1)
 
@@ -40,6 +41,7 @@ static struct item items[] = {
 
 static uint16_t alarm_word;
 static uint64_t next_alarm_us;
+static uint64_t next_hmi_us; /* the regular HMI write slot, a fixed 1 s grid */
 static uint64_t repeat_due_us;
 static uint8_t repeat_unit;
 
@@ -69,6 +71,7 @@ void sched_init(void)
     items[2].due_us = now + MS(500);
     items[3].due_us = now + MS(1000);
     items[HMI].due_us = now + MS(1000);
+    next_hmi_us = items[HMI].due_us;
     next_alarm_us = UINT64_MAX;
     repeat_unit = 0u;
     alarm_word = 0u;
@@ -249,7 +252,7 @@ static uint64_t slot_due(struct item *item)
         uint64_t wait = item->period_us > SCHED_PROBE_INTERVAL_US ? item->period_us : SCHED_PROBE_INTERVAL_US;
 
         due = item->last_try_us + wait;
-    } else if (item->unit == UNIT_HMI && next_alarm_us < item->due_us) {
+    } else if (item->unit == UNIT_HMI && next_alarm_us < next_hmi_us) {
         due = next_alarm_us;
     } else {
         due = item->due_us;
@@ -259,7 +262,7 @@ static uint64_t slot_due(struct item *item)
 
 uint64_t sched_due(void)
 {
-    uint64_t soonest = next_alarm_us < items[HMI].due_us ? next_alarm_us : items[HMI].due_us;
+    uint64_t soonest = next_alarm_us < next_hmi_us ? next_alarm_us : next_hmi_us;
 
     for (size_t i = 0; i < ITEM_COUNT; i++) {
         if (items[i].unit == UNIT_HMI) {
@@ -294,23 +297,33 @@ bool sched_run(uint64_t due_us)
     }
     if (next_alarm_us != UINT64_MAX && due_us >= next_alarm_us) {
         /* Only the HMI write: the regular polls keep their own slots, so a forced tank or
-         * analyzer poll does not crowd the retry spacing of a transaction in progress. */
+         * analyzer poll does not crowd the retry spacing of a transaction in progress. The
+         * alarm write does not move the regular slot; an alarm due soon before it merges into
+         * the regular write instead of adding a second beat ~100 ms before the slot, which
+         * would leave the next regular beat a second and a half after the alarm one. */
         next_alarm_us = UINT64_MAX;
-        note(&items[HMI]);
-        action_hmi_write();
-        return true;
+        if (next_hmi_us > now_us() && next_hmi_us - now_us() <= SCHED_ALARM_MERGE_US) {
+            next_hmi_us = now_us();
+        } else {
+            items[HMI].last_try_us = now_us();
+            action_hmi_write();
+            return true;
+        }
     }
-    if (due_us >= items[HMI].due_us) {
+    if (due_us >= next_hmi_us) {
         bool tank_first = items[0].online && now_us() >= slot_due(&items[0]);
         uint64_t end;
 
-        note(&items[HMI]);
+        /* last_try_us is the slot, not the moment the slot's requests finished: the tank
+         * poll and the silence gaps before the write would otherwise add a few ms to every
+         * period and the 1 s grid would drift. */
+        items[HMI].last_try_us = next_hmi_us;
         if (tank_first) {
             note(&items[0]);
             action_poll_tank();
             k_sleep(K_USEC(HMI_GAP_US));
         }
-        end = now_us() + HMI_GAP_US;
+        end = next_hmi_us + HMI_GAP_US;
         action_hmi_write();
         k_sleep(K_USEC(HMI_GAP_US));
         /* Units 3 and 4 go every 200 ms, so both are due again well before the next HMI slot:
@@ -324,6 +337,7 @@ bool sched_run(uint64_t due_us)
             action_poll_analyzer();
         }
         items[HMI].due_us = end + items[HMI].period_us;
+        next_hmi_us = end + items[HMI].period_us;
         return true;
     }
     for (size_t i = 0; i < ITEM_COUNT; i++) {

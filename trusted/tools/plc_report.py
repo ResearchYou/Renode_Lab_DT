@@ -78,6 +78,10 @@ FULL_RUN_S = 9.5
 EXPECTED_USES = {1: 17, 2: 9, 3: 45, 4: 45, 5: 9}
 HMI_PERIOD_S = 1.0
 HMI_JITTER_S = 0.2
+# spec section 8: the heartbeat increments once per virtual second +- 200 ms
+HMI_STEP_SLACK_S = 0.2
+HMI_MERGE_US = 5_000  # the register lines of one FC 0x10 write land within a few 10s of us
+HMI_MERGE_GAP_S = HMI_MERGE_US / 1e6
 
 NODE_LINE = re.compile(r"^N(\d) (.*)$")
 KIND = re.compile(r"^([A-Z_]+)\b ?(.*)$")
@@ -105,13 +109,32 @@ class Logs:
     frames: list[Frame] = field(default_factory=list)
     applies: dict[int, list[tuple[int, int, float]]] = field(default_factory=dict)  # unit: (addr, value, t)
     hmi: list[tuple[float, int, int]] = field(default_factory=list)  # (t, reg, value)
+    hmi_words: list[tuple[float, int, int]] = field(default_factory=list)  # same, on the log clock
     words: list[tuple[float, int]] = field(default_factory=list)  # (t, alarm word of an HMI APPLY)
     faults: dict[int, list[tuple[float, str, dict[str, Any]]]] = field(default_factory=dict)
+    # (t, len) of the nodes' CRC_BAD lines: a frame on the bus that failed its checksum
+    crc_bad: list[tuple[float, int]] = field(default_factory=list)
 
     def applied(self, unit: int) -> list[tuple[int, int, float]]:
         """(addr, value, t) of every value the unit applied; a multi-register write yields one
         entry per register, at its own address."""
         return self.applies.get(unit, [])
+
+
+def hmi_words(logs: Logs) -> list[tuple[int, dict[int, int]]]:
+    """Every HMI write grouped into its FC 0x10 block: (time in us, regs) where regs maps the
+    register address to the value of that write (lines closer than HMI_MERGE_GAP_S are one
+    write, timed by its last line)."""
+    source = logs.hmi_words
+    out: list[tuple[int, dict[int, int]]] = []
+    last_t: int | None = None
+    for t, reg, value in sorted(source):
+        t_us = int(round(t * 1e6))
+        if last_t is None or t_us - last_t > HMI_MERGE_US:
+            out.append((t_us, {}))
+        out[-1][1][reg] = value
+        last_t = t_us
+    return out
 
 
 def parse_unit(path: Path, unit: int, logs: Logs) -> None:
@@ -137,6 +160,12 @@ def parse_unit(path: Path, unit: int, logs: Logs) -> None:
                 apply_from_line(raw_us, f, unit, logs)
         elif kind == "FAULT":
             logs.faults.setdefault(unit, []).append((t_us, f.get("id", ""), f))
+        elif kind == "CRC_BAD":
+            try:
+                length = int(f.get("len", "0") or 0)
+            except ValueError:
+                length = 0
+            logs.crc_bad.append((t_us, length))
 
 
 def frame_from_line(t_us: float, f: dict[str, str], logs: Logs) -> None:
@@ -173,6 +202,9 @@ def apply_from_line(raw_us: int, f: dict[str, str], unit: int, logs: Logs) -> No
     entries.extend((addr + index, value, t_us) for index, value in enumerate(values))
     if target == HMI:
         logs.hmi.extend((t_us, addr + index, value) for index, value in enumerate(values))
+        # The apply happened at tick; the log line is stamped when the node printed it, up to
+        # a decisecond of printk latency later. The alarm-word check reads that clock.
+        logs.hmi_words.extend((seconds(raw_us), addr + index, value) for index, value in enumerate(values))
         if addr == 0x0000:
             logs.words.append((t_us, values[0]))
 
@@ -265,8 +297,16 @@ def show_ms(value_us: float) -> int:
 
 
 def check_crc(logs: Logs) -> str:
+    """No request on the bus from the PLC has a bad CRC. The monitor's `badcrc` field never
+    marks a request (it is only set on the scripted F1 reply), so the nodes' CRC_BAD lines are
+    the evidence: a frame the nodes could not answer because its checksum is wrong."""
     bad = [round(frame.t_us, 3) for frame in requests(logs) if not frame.crc_ok]
-    return line("crc-valid", not bad, f"{len(requests(logs))} requests, {how_many(bad)} with a bad CRC")
+    crc_bad = sorted({round(t, 3) for t, _ in logs.crc_bad if GRACE_S <= t <= RUN_END_S} - set(bad))
+    all_bad = sorted(set(bad) | set(crc_bad))
+    detail = f"{len(requests(logs))} requests, {how_many(all_bad)} with a bad CRC"
+    if crc_bad:
+        detail += f" ({len(crc_bad)} CRC_BAD frames)"
+    return line("crc-valid", not all_bad, detail)
 
 
 def expected_uses(logs: Logs) -> dict[int, int]:
@@ -307,29 +347,55 @@ def check_register_map(logs: Logs) -> str:
 
 def check_heartbeat(logs: Logs) -> str:
     """The heartbeat register of the HMI: it increments once per virtual second +- 200 ms. Each
-    change of the held value is one beat; when the alarm write lands in the same second as the
-    regular write only one heartbeat increment happens (the value is only bumped on a good
-    write), so beats are compared by time of the write that changed the value."""
-    held: dict[int, int] = {}
-    for t, reg, value in logs.hmi:
-        if reg == 0x0002:
-            held[int(t)] = value
-    stamps = sorted(held)
-    beats = [held[t] for t in stamps]
-    steps = [b - a for a, b in zip(beats, beats[1:])]
+    distinct held value is one beat, timed by its last line (the node logs one HMI line per
+    register a few tens of us apart, so the lines of one write can straddle an integer second).
+    A beat is on time when it sits in a 1 s +- 200 ms window after the previous beat. An alarm
+    write that lands in the same second adds one heartbeat right away and the next regular
+    write is pushed to its following slot: the two beats together still span one window (or
+    the extra beat sits inside the second of its neighbour and the next regular beat comes
+    back in step)."""
+    samples = [(t, value) for t, reg, value in logs.hmi if reg == 0x0002]
+    # The node logs one HMI line per register, a few tens of microseconds apart: the lines of
+    # one FC 0x10 write can straddle a second boundary (0.99999 s and 1.00001 s), so lines of
+    # the same write carry the same heartbeat value. Same-valued samples closer than
+    # HMI_MERGE_US are one write, timed by its last line; a new value is a new beat.
+    samples.sort()
+    stamps: list[float] = []
+    beats: list[int] = []
+    for t, value in samples:
+        if beats and value == beats[-1] and t - stamps[-1] <= HMI_MERGE_GAP_S:
+            stamps[-1] = t
+        else:
+            stamps.append(t)
+            beats.append(value)
+    written = len(stamps)
     gaps = [b - a for a, b in zip(stamps, stamps[1:])]
     off = []
-    for index, gap in enumerate(gaps):
-        if abs(gap - HMI_PERIOD_S) <= HMI_JITTER_S:
+    index = 0
+    while index < len(gaps):
+        gap = gaps[index]
+        nxt = gaps[index + 1] if index + 1 < len(gaps) else None
+        if abs(gap - HMI_PERIOD_S) <= HMI_STEP_SLACK_S:
+            index += 1
             continue
-        # an alarm write in the same second adds one heartbeat on top of the regular write;
-        # the next regular write then comes in the following second's slot
-        if gap == 2 and index < len(steps) and steps[index] == 2:
+        # An alarm write in the same second adds one heartbeat beside the regular write: the
+        # two beats share a 1 s +- jitter window (their gaps sum to 1 s), or the alarm write
+        # pushes the next regular write to its following slot (the gaps sum to 2 s).
+        if nxt is not None and abs(gap + nxt - HMI_PERIOD_S) <= HMI_JITTER_S:
+            index += 2
+            continue
+        if nxt is not None and abs(gap + nxt - 2 * HMI_PERIOD_S) <= HMI_STEP_SLACK_S:
+            index += 2
+            continue
+        # An alarm beat that lands shortly after a regular one without moving the next slot.
+        if nxt is not None and gap < HMI_PERIOD_S - HMI_JITTER_S and abs(nxt - HMI_PERIOD_S) <= HMI_STEP_SLACK_S:
+            index += 1
             continue
         off.append(round(gap * 1000, 1))
-    stuck = [s for s in steps if s == 0]
-    ok = len(beats) >= 2 and not off and not stuck
-    detail = f"{len(beats)} beats, {how_many(off)} ms off 1 s +- 200 ms"
+        index += 1
+    stuck = [b - a for a, b in zip(beats, beats[1:]) if b == a]
+    ok = written >= 2 and not off and not stuck
+    detail = f"{written} beats, {how_many(off)} ms off 1 s +- 200 ms"
     return line("hmi-heartbeat", ok, detail)
 
 
@@ -340,8 +406,8 @@ def check_frame_gap(logs: Logs) -> str:
     scripted = [t for t in splits if any(abs(t - event) <= SPLIT_WINDOW_S for event in SPLIT_EVENTS)]
     extra = [t for t in splits if t not in scripted]
     return line("frame-gap", not extra,
-                f"{len(splits)} broken frames ({len(scripted)} scripted, {len(extra)} caused by the PLC), "
-                f"{how_many([round(t, 3) for t in extra])} caused by the PLC")
+                f"{len(splits)} broken frames ({len(scripted)} scripted, {len(extra)} caused by the PLC)"
+                + (f" at {how_many([round(t, 3) for t in extra])}" if extra else ""))
 
 
 def gaps_in(logs: Logs, unit: int) -> list[int]:
@@ -456,7 +522,7 @@ def check_resync(logs: Logs) -> str:
     """F5: after the 25 s EMI burst the next valid request comes within 500 ms and polling
     continues."""
     if end_s(logs) < F5_S:
-        return line("noise-resync", True, f"run {end_s(logs):.1f} s, the 25 s burst not reached")
+        return line("noise-resync", False, f"run {end_s(logs):.1f} s, the {F5_S:.0f} s burst not reached")
     bursts = [t for t, fault, _ in logs.faults.get(MONITOR, []) if fault == "F5"]
     if not bursts:
         return line("noise-resync", False, "no F5 burst in n5's log")
@@ -509,6 +575,19 @@ FAILSAFE_DOSE_ML_H = 180
 FAILSAFE_DELAY_S = 1.0
 MAX_PUMP_STARTS = 6
 OVERTEMP_FAULT = 3
+# alarm-word (problem.md "alarms_update"): bits 2 (level high > 2200 mm), 3 (level low < 800 mm)
+# and 4 (chlorine outside 0.50..1.00 mg/L); plant state 2 during the storm interlock, 3 while
+# degraded (analyzer invalid), 1 otherwise after start-up
+ALARM_LEVEL_HIGH_BIT = 1 << 2
+ALARM_LEVEL_LOW_BIT = 1 << 3
+ALARM_CL_OUT_BIT = 1 << 4
+ALARM_WORD_DELAY_S = 1.0
+ALARM_WORD_PERIOD_S = 0.2
+ALARM_WORD_TOLERANCE_S = 0.25
+STATE_STARTUP_S = 1.0
+PLANT_STATE_NORMAL = 1
+PLANT_STATE_STORM_INTERLOCK = 2
+PLANT_STATE_DEGRADED = 3
 
 
 @dataclass
@@ -545,8 +624,16 @@ def states_in(states: list[State], start_s: float, end_s_: float) -> list[State]
     return [s for s in states if start_s <= s.t_us <= end_s_]
 
 
+MIRROR_REGISTERS = {0x0003: ("level", MIRROR_LEVEL_MM, "lvl", 0.25),
+                    0x0004: ("Cl", MIRROR_CL_X100, "cl", 0.25),
+                    0x0005: ("turbidity", MIRROR_TURB_X100, "tb", 0.25),
+                    0x0006: ("flow", MIRROR_FLOW_PCT, "flow", 0.55)}
+
+
 def check_scada_mirror(logs: Logs, states: list[State]) -> str:
-    """Mirror values in the HMI writes within tolerance of the plant truth in >= 90% of 1 s samples."""
+    """Mirror values in the HMI writes within tolerance of the plant truth in >= 90% of 1 s
+    samples; the detail lists the first 3 failing samples (time, register, PLC value, plant
+    value)."""
     mirror: dict[int, dict[int, int]] = {}
     for t, reg, value in logs.hmi:
         mirror.setdefault(int(t), {})[reg] = value
@@ -556,9 +643,7 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             stamps[int(t)] = max(stamps.get(int(t), t), t)
     if not states or not stamps:
         return line("scada-mirror", False, "no mirror samples")
-    good = 0
-    total = 0
-    def truth_in(states: list[State], t_us: float, lag_s: float, field: str) -> bool:
+    def truth_in(states: list[State], t_us: float, lag_s: float, field: str) -> Any:
         """True when the field crosses t_us within lag_s of the mirror (linear between the 0.2 s
         STATE lines): the mirror shows the last polled value, level/turbidity 200 ms old, flow
         500 ms old."""
@@ -582,6 +667,7 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             yield value
     good = 0
     total = 0
+    failing: list[str] = []
     for sec in sorted(stamps):
         regs = mirror[sec]
         if 0x0003 not in regs:
@@ -591,18 +677,24 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             continue
         total += 1
         ok = True
-        if 0x0003 in regs:
-            ok = ok and any(abs(regs[0x0003] - v) <= MIRROR_LEVEL_MM for v in truth_in(states, t_write, 0.25, "lvl"))
-        if 0x0004 in regs:
-            ok = ok and any(abs(regs[0x0004] - v) <= MIRROR_CL_X100 for v in truth_in(states, t_write, 0.25, "cl"))
-        if 0x0005 in regs:
-            ok = ok and any(abs(regs[0x0005] - v) <= MIRROR_TURB_X100 for v in truth_in(states, t_write, 0.25, "tb"))
-        if 0x0006 in regs:
-            ok = ok and any(abs(regs[0x0006] - v) <= max(MIRROR_FLOW_PCT / 100.0 * v, 1.0)
-                            for v in truth_in(states, t_write, 0.55, "flow"))
+        for reg, (_name, tol, field, lag) in MIRROR_REGISTERS.items():
+            if reg not in regs:
+                continue
+            values = list(truth_in(states, t_write, lag, field))
+            if field == "flow":
+                within = any(abs(regs[reg] - v) <= max(tol / 100.0 * v, 1.0) for v in values)
+            else:
+                within = any(abs(regs[reg] - v) <= tol for v in values)
+            if not within:
+                ok = False
+                nearest = min(values, key=lambda v: abs(regs[reg] - v), default=0.0)
+                failing.append(f"t={sec}s reg 0x{reg:04x} PLC {regs[reg]} plant {nearest:.1f}")
         good += int(ok)
     pct = good / total * 100.0 if total else 0.0
-    return line("scada-mirror", total > 0 and pct >= MIRROR_OK_PCT, f"{good}/{total} samples within tolerance ({pct:.0f}%)")
+    detail = f"{good}/{total} samples within tolerance ({pct:.0f}%)"
+    if failing:
+        detail += ", first failing: " + "; ".join(failing[:3])
+    return line("scada-mirror", total > 0 and pct >= MIRROR_OK_PCT, detail)
 
 
 def check_level_band(logs: Logs, states: list[State]) -> str:
@@ -682,6 +774,26 @@ def check_turbidity_interlock(logs: Logs, states: list[State]) -> str:
     return line("turbidity-interlock", ok, detail)
 
 
+DOSE_STEP_S = 17.0
+DOSE_RESPONSE_WINDOW_S = 10.0
+DOSE_RESPONSE_MIN_ML_H = 20
+
+
+def check_dose_response(logs: Logs, states: list[State]) -> str:
+    """The PLC's chlorine dose follows the raw-water demand step at 17 s: within the 10 s after
+    17 s the dose reaches at least 20 mL/h above its value just before the step."""
+    before = [s for s in states if DOSE_STEP_S - STATE_PERIOD_S <= s.t_us <= DOSE_STEP_S]
+    after = [s for s in states if DOSE_STEP_S < s.t_us <= DOSE_STEP_S + DOSE_RESPONSE_WINDOW_S]
+    if not before or not after:
+        return line("dose-response", False, "no STATE lines around the step at 17 s")
+    base = before[-1].fields.get("ds", before[-1].fields.get("dose", 0))
+    peak = max(s.fields.get("ds", s.fields.get("dose", 0)) for s in after)
+    rise = peak - base
+    return line("dose-response", rise >= DOSE_RESPONSE_MIN_ML_H,
+                f"dose {base} mL/h before 17 s, peak {peak} mL/h in the next {DOSE_RESPONSE_WINDOW_S:.0f} s "
+                f"(rise {rise} mL/h, need {DOSE_RESPONSE_MIN_ML_H})")
+
+
 def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     """During F2 (9..12 s) the dose is 180 mL/h within 1 s."""
     window = [s for s in states if F2_FROM_S <= s.t_us < F2_TO_S]
@@ -703,10 +815,109 @@ def check_pump_cycling(logs: Logs, states: list[State]) -> str:
     return line("pump-cycling", ok, f"{starts} pump starts, overtemp {len(overtemp)}")
 
 
+STATE_PERIOD_S = STATE_PERIOD_US / 1e6
+# the HMI word may be up to 1 s late either way; the STATE grid is 0.2 s
+ALARM_WORD_LAG_S = ALARM_WORD_DELAY_S
+HMI_SAMPLE_GRACE_S = GRACE_S
+
+
+def plant_truth_at(states: list[State], t_s: float) -> State | None:
+    """The STATE line nearest to t_s (seconds) within 0.75 of a STATE period, or None."""
+    best = min(states, key=lambda s: abs(s.t_us - t_s), default=None)
+    if best is None or abs(best.t_us - t_s) > STATE_PERIOD_S * 0.75:
+        return None
+    return best
+
+
+def storm_expected(states: list[State], t_s: float) -> bool:
+    """True while the turbidity interlock holds the outlet closed at t_s (problem.md: latched
+    above 4.00 NTU, reopened after < 2.00 NTU for 2 s)."""
+    latched = False
+    quiet_since: float | None = None
+    for s in states:
+        if s.t_us > t_s:
+            break
+        tb = s.fields.get("tb", 0)
+        if tb > TURB_HIGH_X100:
+            latched = True
+            quiet_since = None
+        elif latched:
+            if tb >= TURB_REOPEN_X100:
+                quiet_since = None
+            elif quiet_since is None:
+                quiet_since = s.t_us
+            elif s.t_us - quiet_since >= TURB_REOPEN_US / 1e6 - STATE_PERIOD_S * 1.5:
+                latched = False
+    return latched
+
+
+def bit_expected(states: list[State], t_s: float, bit: int) -> bool | None:
+    """The truth value of alarm bit 2, 3 or 4 at t_s (seconds), or None when unknown."""
+    truth = plant_truth_at(states, t_s)
+    if truth is None:
+        return None
+    if bit == 2:
+        return truth.fields.get("lvl", 0) > LEVEL_MAX_MM
+    if bit == 3:
+        return truth.fields.get("lvl", 0) < LEVEL_MIN_MM
+    if bit == 4:
+        if truth.fields.get("ast", 1) == 0:
+            return None  # analyzer silent: the PLC has no valid chlorine reading
+        cl = truth.fields.get("cl", 0)
+        return cl < CHLORINE_LOW_X100 or cl > CHLORINE_HIGH_X100
+    return None
+
+
+def state_expected(states: list[State], t_s: float) -> int | None:
+    """PLANT_STATE the PLC owes the HMI at t_s: 2 during the storm interlock, 3 while the
+    analyzer is degraded (offline at F2; its reading invalid while it warms up), else 1."""
+    truth = plant_truth_at(states, t_s)
+    if truth is None:
+        return None
+    if storm_expected(states, t_s):
+        return PLANT_STATE_STORM_INTERLOCK
+    if in_f2(t_s) or truth.fields.get("ast", 1) == 0:
+        return PLANT_STATE_DEGRADED
+    return PLANT_STATE_NORMAL
+
+
+def check_alarm_word(logs: Logs, states: list[State]) -> str:
+    """Alarm bits 2 (level high), 3 (level low) and 4 (chlorine out of band) are set while the
+    plant truth condition holds and clear after it, within 1 s; PLANT_STATE is 2 while the storm
+    interlock holds, 3 while degraded (the analyzer's reading is invalid), else 1 after
+    start-up. The detail names the first wrong sample (time, bit or state, expected, got)."""
+    samples = [(t / 1e6, regs) for t, regs in hmi_words(logs) if t >= HMI_SAMPLE_GRACE_S * 1e6]
+    if not samples or not states:
+        return line("alarm-word", False, "no HMI alarm-word samples")
+    mismatches: list[tuple[float, str, int, int]] = []
+    for t, regs in samples:
+        bits = regs.get(0x0000)
+        if bits is not None:
+            for bit, mask in ((2, ALARM_LEVEL_HIGH_BIT), (3, ALARM_LEVEL_LOW_BIT), (4, ALARM_CL_OUT_BIT)):
+                got = int(bool(bits & mask))
+                wants = [w for w in (bit_expected(states, t, bit), bit_expected(states, t - ALARM_WORD_LAG_S, bit))
+                         if w is not None]
+                if wants and got not in {int(w) for w in wants}:
+                    mismatches.append((t, f"bit {bit}", int(wants[0]), got))
+        got_state = regs.get(0x0001)
+        if t >= STATE_STARTUP_S and got_state is not None:
+            wants = [w for w in (state_expected(states, t), state_expected(states, t - ALARM_WORD_LAG_S))
+                     if w is not None]
+            if wants and got_state not in wants:
+                mismatches.append((t, "state", wants[0], got_state))
+    mismatches.sort(key=lambda item: item[0])
+    if mismatches:
+        t, what, want, got = mismatches[0]
+        detail = f"{t:.1f} s {what}: expected {want}, got {got} ({len(mismatches)} wrong samples)"
+    else:
+        detail = f"{len(samples)} HMI samples match plant truth"
+    return line("alarm-word", not mismatches, detail)
+
+
 CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_frame_gap, check_period,
           check_timeout, check_corrupt, check_offline, check_busy, check_resync, check_bus,
-          check_scada_mirror, check_level_band, check_chlorine_band, check_turbidity_interlock,
-          check_failsafe_dose, check_pump_cycling)
+          check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
+          check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling)
 
 
 def report(directory: Path) -> list[str]:
@@ -716,8 +927,8 @@ def report(directory: Path) -> list[str]:
         return [line("logs", False, f"no monitor lines under {directory}")]
     out = []
     for check in CHECKS:
-        if check in (check_scada_mirror, check_level_band, check_chlorine_band, check_turbidity_interlock,
-                     check_failsafe_dose, check_pump_cycling):
+        if check in (check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
+                     check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling):
             out.append(check(logs, states))
         else:
             out.append(check(logs))
