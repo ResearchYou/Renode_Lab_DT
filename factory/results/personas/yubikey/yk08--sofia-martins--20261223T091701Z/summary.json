@@ -1,0 +1,191 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk08--sofia-martins--20261223T091701Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk08",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 257814,
+        "output": 2234,
+        "reasoning": 941
+      },
+      "wall_seconds": 1108.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 344660,
+        "output": 1680,
+        "reasoning": 1197
+      },
+      "wall_seconds": 801.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 360833,
+        "output": 1201,
+        "reasoning": 366
+      },
+      "wall_seconds": 202.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T09:17:47Z",
+      "wall_seconds": 1053.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.153,
+      "memory_peak_bytes": 1146630144,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T09:35:41Z",
+      "retried": true,
+      "wall_seconds": 370.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 1 without a result"
+    },
+    {
+      "started": "2026-12-23T09:41:57Z",
+      "retried": true,
+      "wall_seconds": 401.8,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 1 without a result"
+    },
+    {
+      "started": "2026-12-23T09:48:44Z",
+      "retried": true,
+      "wall_seconds": 1.1,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 1 without a result"
+    },
+    {
+      "started": "2026-12-23T09:48:54Z",
+      "retried": true,
+      "wall_seconds": 1.4,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 1 without a result"
+    },
+    {
+      "started": "2026-12-23T09:49:02Z",
+      "wall_seconds": 186.0,
+      "n": 6,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.858,
+      "memory_peak_bytes": 1109893120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 6,
+  "tokens_total": {
+    "input": 963307,
+    "output": 5115,
+    "reasoning": 2504
+  },
+  "wall_seconds": 2112.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 50,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      3,
+      3
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The run-twin command failed five times in a row with a platform error ('the lab command ended with code 1 without a result') and no build or twin output; it was not my code and the runs were not counted, so I could not verify restore_state for about 20 minutes.",
+        "minutes": 20,
+        "resolved_by": "retrying run-twin in the next block"
+      }
+    ],
+    "confusing_terms": [
+      "RM0090 is mentioned without saying what it is (a reference manual)",
+      "YubiKey and HID are used without a definition; I guessed from context",
+      "'compact' used as a verb in restore_state without being defined",
+      "slot vs sector is a bit subtle at first",
+      "HMAC-SHA1 is mentioned but not needed"
+    ],
+    "best_moment": "Seeing 'restored counter=4' after the reset and all 28 checks pass on the first working run of restore_state.",
+    "worst_moment": "run-twin refusing to start five times in a row after I had already written and saved the code.",
+    "suggestions": [
+      "Add a one-line definition of RM0090 (STM32F4 reference manual) and of YubiKey/HID in the glossary.",
+      "Make the platform failure message say whether the build was attempted so students know their code is not at fault."
+    ],
+    "quote": "Once the twin actually ran, the flash persistence was very clear and the TODO comments told me almost exactly what to write, but the platform outage ate half my session."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}
