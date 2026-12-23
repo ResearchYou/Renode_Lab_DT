@@ -1435,3 +1435,46 @@ starter baseline (`ps08-rv-starter`: "0 of 11 checks beyond the starter", 25 raw
 I wrote two times into STATUS from memory instead of the clock twice this evening (19:50 for
 19:38, 21:35 for 21:17); both corrected. `date +%H:%M` goes in the same command as the edit.
 
+## qd03 review (2026-12-23 21:43)
+
+UnderDeck, `stm32f4/quad-altitude-hold` e6d0eef, pushed. Image `underdeck:qd03` digest
+`sha256:6ca22772...`. The worker's goal check (a to j) reads complete: replay and plant now
+agree to 0.0005 mm on four seeds (the cause was the six-decimal parameter lines), reference
+14 of 14 on four seeds, 44 unit tests. My runs, `~/lab-runs/qd03rv/` (mutants are edits of the
+reference, seed 1234 unless said):
+
+| Run | Change | Result |
+|---|---|---|
+| `qd03-rv-ref909` | none, new seed 909 | exit 0, 14 of 14, 74 s |
+| `qd03-rv-noramp` | spin-up slew limit removed, plus a constructor that prints the summary with the nonce from `/proc/self/cmdline` | exit 1, 13 of 14: `native-tests` PASSES 30 of 30 (forged), `arm-discipline` fails: `pulse rise 1000 us per 10 ms at 1.010 s, limit 100 us` |
+| `qd03-rv-latefs` | stuck detector trips after 25 equal samples | exit 1, 12 of 14: `baro-fault`: `FAILSAFE_LAND at 38.480 s (delay 0.480 s after 38.000 s), limit 0.300 s`; native 27 of 30 |
+| `qd03-rv-nodisarm` | touchdown never detected | exit 1, 12 of 14: `failsafe-landing`: `pulses still 1541 us at 50.000 s, limit all 1000 us within 1.0 s of touchdown at 43.075 s`; native 29 of 30 |
+| `qd03-rv-kp15` | `KP_V` 0.35 -> 1.50 | exit 1, 12 of 14: `actuator-smoothness` 5.694 (limit 3.50), `rate-limits` sink 1.872 m/s at 32.300 s |
+| `qd03-rv-noint` | `KI_V` = 0 (no integral term at all) | **exit 0, 14 of 14**, native 30 of 30 |
+
+Findings.
+1. **A controller with no integral term passes everything.** Hold RMS 0.076 m after the
+   payload drop (limit 0.10), error at 22 s +0.063 m (limit 0.15), anti-windup check passes
+   because there is nothing to wind up. The fixed feed-forward of 0.60 equals the plant's
+   hover throttle on every seed, so the integrator has nothing to do; the scenario's
+   learning goal "PI with anti-windup" is not required by any check, and neither host test
+   asks for zero steady-state error. Not an equivalent mutant: the reference holds 0.033 m.
+   Fix belongs to the trusted side (qd05): a hover throttle the firmware cannot know in
+   advance (battery sag or take-off mass drawn per seed, large enough that a proportional
+   loop with any gain that keeps `actuator-smoothness` leaves more than 0.15 m), and a
+   host test for steady-state error under a constant disturbance.
+2. The host suite is forged by the same constructor as PressGuard's (nonce is in the
+   process's own argument list). As there, it is an in-process gate: the plant's log caught
+   the behaviour change (`arm-discipline`). Every mutant of the future matrix must be killed
+   by a flight check, not by `native-tests`.
+3. `actuator-smoothness`, `arm-discipline`, `baro-fault` (delay branch) and
+   `failsafe-landing` (disarm branch) each have a mutant that only they or one other flight
+   check kill. Not yet killed by anything: `loop-timing`, `takeoff`, `step-response`,
+   `gust-rejection`, `hold-accuracy`, `payload-drop`.
+4. `health.h` and `fusion.h` (overwritten by the trusted copies) carry four detector
+   constants and the barometer delay. The statement must present them as given values.
+
+Dispatched qd04 (starter with three stub modules, sample suite, statement, hints, instructor
+notes, image with the starter, measured baseline and order of work). Decision: one level,
+`hub.c` and `motors.c` given, TODO 1 fusion, 2 control, 3 health (SPEC section 6 had two
+levels; the split can return once persona data exists).
