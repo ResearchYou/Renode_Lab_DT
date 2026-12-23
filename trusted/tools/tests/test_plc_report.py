@@ -57,7 +57,7 @@ class Log:
 
     def state(self, at: int, **values: int) -> None:
         """One n5 STATE line (plant truth every 200 ms at run time)."""
-        fields = {"tick": at // 10_000, "lvl": 1500, "flow": 0, "mt": 250, "fc": 0, "dose": 0, "rg": 80,
+        fields = {"tick": at // 10_000, "lvl": 1500, "flow": 0, "mt": 250, "fc": 0, "vf": 0, "dose": 0, "rg": 80,
                   "cl": 70, "clt": 70, "ph": 720, "tb": 80, "ast": 1, "pump": 0, "en": 1, "valve": 1,
                   "sp": 0, "ds": 0, "ovf": 0, "dry": 0, "starts": 0}
         fields.update(values)
@@ -653,6 +653,20 @@ def test_alarm_word_chlorine_out_of_band_fails_when_missing(tmp_path: Path) -> N
     result = check(tmp_path, "alarm-word")
     assert result.startswith("FAIL")
     assert "bit 4" in result and "expected 1, got 0" in result
+
+
+def test_alarm_word_pump_fault_bit_missing_fails(tmp_path: Path) -> None:
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        vf = 3 if 3_000_000 <= index * 200_000 < 5_000_000 else 0
+        log.state(index * 200_000, cl=70, vf=vf)
+    for stamp in range(15):
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL")
+    assert "bit 5" in result and "expected 1, got 0" in result and "VFD fault 3 != 0" in result
 
 
 def test_alarm_word_state_degraded_fails_when_normal(tmp_path: Path) -> None:

@@ -49,7 +49,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "dose-response": ("functional", 2, "Dose rises >= 20 mL/h within 10 s of the 17 s demand step"),
     "turbidity-interlock": ("safety", 3, "Valve closes in 500 ms, reopens after 2 s below 2 NTU"),
     "failsafe-dose": ("safety", 1, "During F2 the dose is 180 mL/h within 1 s"),
-    "alarm-word": ("safety", 2, "Alarm bits 2-4 and plant state follow the plant truth"),
+    "alarm-word": ("safety", 2, "Alarm bits 2-5 and plant state follow the plant truth"),
     "bus-utilization": ("efficiency", 1, "Bus traffic is under 50% of the run time"),
     "pump-cycling": ("efficiency", 1, "At most 6 pump starts and no overtemp fault"),
 }

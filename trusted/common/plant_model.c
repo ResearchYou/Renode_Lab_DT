@@ -104,7 +104,11 @@ double plant_demand_lpm(double t)
 
 double plant_cl_demand(double t)
 {
-    return t < PLANT_CL_DEMAND_STEP_S ? 0.0 : PLANT_CL_DEMAND_STEP;
+    double demand = t < PLANT_CL_DEMAND_STEP_S ? 0.0 : PLANT_CL_DEMAND_STEP;
+    if (t >= PLANT_CL_DEMAND_DIP_START_S && t < PLANT_CL_DEMAND_DIP_END_S) {
+        demand += PLANT_CL_DEMAND_DIP;
+    }
+    return demand;
 }
 
 double plant_raw_turbidity(double t)
@@ -210,6 +214,15 @@ uint16_t plant_fault_code(const struct plant_state *s)
         return PLANT_FAULT_OVERTEMP;
     }
     return 0;
+}
+
+uint16_t plant_vfd_fault_code(const struct plant_state *s)
+{
+    double t = plant_time_s(s);
+    if (t >= PLANT_VFD_FAULT_FROM_S && t < PLANT_VFD_FAULT_TO_S) {
+        return PLANT_FAULT_OVERTEMP;
+    }
+    return plant_fault_code(s);
 }
 
 uint16_t plant_actual_dose(const struct plant_inputs *in)

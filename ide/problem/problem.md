@@ -109,7 +109,8 @@ The tank holds 6 L per mm and starts at 1500 mm; the outflow is 300 L/min until 
 600 L/min during the morning peak 8..16 s and 420 L/min after. Overflow at 2400 mm, dry intake
 at 300 mm. The raw-water chlorine demand also steps up at t = 17 s (the river turns), so a
 fixed dose that held the band earlier drifts out of it: hold 0.80 mg/L with the PI, not with
-a constant.
+a constant. A 0.9 s clean-water slug at 25.8 s lowers that demand, so the residual briefly rises
+above 1.00 mg/L; alarm bit 4 must follow it and the PI must bring it back.
 
 ### `control_chlorine(out, in, now_us)` — chlorine dose PI
 
@@ -200,6 +201,7 @@ Do not change the HMI write protocol in `actions.c`: one FC 0x10 per second of r
 | F3 | first 2 writes after 14.0 s to unit 2 | exception 0x06 busy | retry >= 50 ms later, no offline alarm, setpoint applied |
 | F4 | 18.0..23.0 s | turbidity storm | close the valve within 500 ms of > 4.00 NTU, alarm bit 1, state 2; reopen only after < 2.00 NTU for 2 s |
 | F5 | first idle moment after 25.0 s | 7 bytes of garbage (EMI burst) | resynchronise on silence, keep polling, next valid request within 500 ms |
+| F6 | 26.0..30.0 s unit 1 | `FAULT_CODE` reports 3 (overtemp) on a scripted reply | stop the pump and set alarm bit 5 while the fault code is reported |
 
 The two scripted broken frames at 21.0 s and 22.0 s are injected by the fault plan, not by the
 PLC (see "scripted" gaps in the glossary). Most of the fault handling is already in
@@ -258,10 +260,11 @@ when the run ends before that window or the window has no evidence:
 - `turbidity-interlock` — valve closed within 500 ms of > 4.00 NTU, alarm bit 1 set, reopened
   only after < 2.00 NTU for 2 s.
 - `failsafe-dose` — during F2 the applied dose is 180 mL/h within 1 s.
-- `alarm-word` — alarm bits 2 (level high), 3 (level low) and 4 (chlorine out of band) are set
-  while the condition holds and cleared within 1 s after it; `PLANT_STATE` is 2 during the
-  storm interlock, 3 while degraded, else 1 after start-up; the detail names the first wrong
-  sample (time, bit or state, expected, got).
+- `alarm-word` — alarm bits 2 (level high), 3 (level low), 4 (chlorine out of band) and 5
+  (VFD pump fault) are set while the condition holds and cleared within 1 s after it;
+  `PLANT_STATE` is 2 during the storm interlock, 3 while degraded, else 1 after start-up; the
+  detail names the first wrong sample (time, bit or state, expected, got, plant truth and
+  limit).
 - `bus-utilization` — bus traffic is under 50 % of the run time.
 - `pump-cycling` — at most 6 pump starts and no overtemp fault.
 

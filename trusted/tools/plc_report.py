@@ -598,7 +598,7 @@ def check_bus(logs: Logs) -> str:
 
 # ---- plant checks (spec section 8): read n5's STATE lines and APPLY writes ---------------
 
-STATE_FIELDS = ("lvl", "flow", "cl", "clt", "tb", "dose", "ds", "valve", "pump", "starts", "ovf", "dry", "fc", "ast")
+STATE_FIELDS = ("lvl", "flow", "cl", "clt", "tb", "dose", "ds", "valve", "pump", "starts", "ovf", "dry", "fc", "vf", "ast")
 STATE_PERIOD_US = 200_000
 STATE_SLACK_US = 250_000
 STATE_GRACE_S = 2.0
@@ -627,12 +627,13 @@ FAILSAFE_DOSE_ML_H = 180
 FAILSAFE_DELAY_S = 1.0
 MAX_PUMP_STARTS = 6
 OVERTEMP_FAULT = 3
-# alarm-word (problem.md "alarms_update"): bits 2 (level high > 2200 mm), 3 (level low < 800 mm)
-# and 4 (chlorine outside 0.50..1.00 mg/L); plant state 2 during the storm interlock, 3 while
-# degraded (analyzer invalid), 1 otherwise after start-up
+# alarm-word (problem.md "alarms_update"): bits 2 (level high > 2200 mm), 3 (level low < 800 mm),
+# 4 (chlorine outside 0.50..1.00 mg/L) and 5 (VFD fault code != 0); plant state 2 during the
+# storm interlock, 3 while degraded (analyzer invalid), 1 otherwise after start-up
 ALARM_LEVEL_HIGH_BIT = 1 << 2
 ALARM_LEVEL_LOW_BIT = 1 << 3
 ALARM_CL_OUT_BIT = 1 << 4
+ALARM_PUMP_FAULT_BIT = 1 << 5
 ALARM_WORD_DELAY_S = 1.0
 ALARM_WORD_PERIOD_S = 0.2
 ALARM_WORD_TOLERANCE_S = 0.25
@@ -938,7 +939,24 @@ def bit_expected(states: list[State], t_s: float, bit: int) -> bool | None:
             return None  # analyzer silent: the PLC has no valid chlorine reading
         cl = truth.fields.get("cl", 0)
         return cl < CHLORINE_LOW_X100 or cl > CHLORINE_HIGH_X100
+    if bit == 5:
+        return truth.fields.get("vf", 0) != 0
     return None
+
+
+def bit_reason(states: list[State], t_s: float, bit: int) -> str:
+    truth = plant_truth_at(states, t_s)
+    if truth is None:
+        return ""
+    if bit == 2:
+        return f"level {truth.fields.get('lvl', 0)} > {LEVEL_MAX_MM} mm"
+    if bit == 3:
+        return f"level {truth.fields.get('lvl', 0)} < {LEVEL_MIN_MM} mm"
+    if bit == 4:
+        return f"cl {truth.fields.get('cl', 0)} outside {CHLORINE_LOW_X100}..{CHLORINE_HIGH_X100}"
+    if bit == 5:
+        return f"VFD fault {truth.fields.get('vf', 0)} != 0"
+    return ""
 
 
 def state_expected(states: list[State], t_s: float) -> int | None:
@@ -955,33 +973,38 @@ def state_expected(states: list[State], t_s: float) -> int | None:
 
 
 def check_alarm_word(logs: Logs, states: list[State]) -> str:
-    """Alarm bits 2 (level high), 3 (level low) and 4 (chlorine out of band) are set while the
-    plant truth condition holds and clear after it, within 1 s; PLANT_STATE is 2 while the storm
-    interlock holds, 3 while degraded (the analyzer's reading is invalid), else 1 after
-    start-up. The detail names the first wrong sample (time, bit or state, expected, got)."""
+    """Alarm bits 2 (level high), 3 (level low), 4 (chlorine out of band) and 5 (VFD fault) are
+    set while the plant truth condition holds and clear after it, within 1 s; PLANT_STATE is 2
+    while the storm interlock holds, 3 while degraded (the analyzer's reading is invalid), else 1
+    after start-up. The detail names the first wrong sample (time, bit or state, expected, got,
+    plant truth and limit)."""
     samples = [(t / 1e6, regs) for t, regs in hmi_words(logs) if t >= HMI_SAMPLE_GRACE_S * 1e6]
     if not samples or not states:
         return line("alarm-word", False, "no HMI alarm-word samples")
-    mismatches: list[tuple[float, str, int, int]] = []
+    mismatches: list[tuple[float, str, int, int, str]] = []
     for t, regs in samples:
         bits = regs.get(0x0000)
         if bits is not None:
-            for bit, mask in ((2, ALARM_LEVEL_HIGH_BIT), (3, ALARM_LEVEL_LOW_BIT), (4, ALARM_CL_OUT_BIT)):
+            for bit, mask in ((2, ALARM_LEVEL_HIGH_BIT), (3, ALARM_LEVEL_LOW_BIT),
+                              (4, ALARM_CL_OUT_BIT), (5, ALARM_PUMP_FAULT_BIT)):
                 got = int(bool(bits & mask))
                 wants = [w for w in (bit_expected(states, t, bit), bit_expected(states, t - ALARM_WORD_LAG_S, bit))
                          if w is not None]
                 if wants and got not in {int(w) for w in wants}:
-                    mismatches.append((t, f"bit {bit}", int(wants[0]), got))
+                    mismatches.append((t, f"bit {bit}", int(wants[0]), got, bit_reason(states, t, bit)))
         got_state = regs.get(0x0001)
         if t >= STATE_STARTUP_S and got_state is not None:
             wants = [w for w in (state_expected(states, t), state_expected(states, t - ALARM_WORD_LAG_S))
                      if w is not None]
             if wants and got_state not in wants:
-                mismatches.append((t, "state", wants[0], got_state))
+                mismatches.append((t, "state", wants[0], got_state, ""))
     mismatches.sort(key=lambda item: item[0])
     if mismatches:
-        t, what, want, got = mismatches[0]
-        detail = f"{t:.1f} s {what}: expected {want}, got {got} ({len(mismatches)} wrong samples)"
+        t, what, want, got, reason = mismatches[0]
+        detail = f"{t:.1f} s {what}: expected {want}, got {got}"
+        if reason:
+            detail += f", plant {reason}"
+        detail += f" ({len(mismatches)} wrong samples)"
     else:
         detail = f"{len(samples)} HMI samples match plant truth"
     return line("alarm-word", not mismatches, detail)

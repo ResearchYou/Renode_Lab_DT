@@ -28,6 +28,11 @@ PLANT_CL_START_MG_L = 0.70
 PLANT_CL_DECAY = 0.02
 PLANT_CL_DEMAND_STEP_S = 17.0
 PLANT_CL_DEMAND_STEP = 0.05
+PLANT_CL_DEMAND_DIP_START_S = 25.8
+PLANT_CL_DEMAND_DIP_END_S = 26.7
+PLANT_CL_DEMAND_DIP = -0.8
+PLANT_VFD_FAULT_FROM_S = 26.0
+PLANT_VFD_FAULT_TO_S = 30.0
 PLANT_CL_DELAY_STEPS = 150
 PLANT_MOTOR_AMBIENT_C = 25.0
 PLANT_MOTOR_TAU_S = 30.0
@@ -115,7 +120,10 @@ def plant_demand_lpm(t: float) -> float:
 
 
 def plant_cl_demand(t: float) -> float:
-    return 0.0 if t < PLANT_CL_DEMAND_STEP_S else PLANT_CL_DEMAND_STEP
+    demand = 0.0 if t < PLANT_CL_DEMAND_STEP_S else PLANT_CL_DEMAND_STEP
+    if t >= PLANT_CL_DEMAND_DIP_START_S and t < PLANT_CL_DEMAND_DIP_END_S:
+        demand += PLANT_CL_DEMAND_DIP
+    return demand
 
 
 def plant_raw_turbidity(t: float) -> float:
@@ -215,6 +223,17 @@ def plant_step(s: PlantState, inp: PlantInputs) -> None:
     s.was_running = effective
 
     s.tick += 1
+
+
+def plant_fault_code(s: PlantState) -> int:
+    return PLANT_FAULT_OVERTEMP if s.pump_fault else 0
+
+
+def plant_vfd_fault_code(s: PlantState) -> int:
+    t = plant_time_s(s)
+    if PLANT_VFD_FAULT_FROM_S <= t < PLANT_VFD_FAULT_TO_S:
+        return PLANT_FAULT_OVERTEMP
+    return plant_fault_code(s)
 
 
 def to_reg(v: float) -> int:
