@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn06--andrei-ionescu--20261223T131611Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quakenet:qn06",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 89,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 260770,
+        "output": 3489,
+        "reasoning": 9322
+      },
+      "wall_seconds": 1386.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 145,
+      "minutes": 41.4,
+      "runs": 4,
+      "checks": 4,
+      "tokens": {
+        "input": 1420116,
+        "output": 7488,
+        "reasoning": 21637
+      },
+      "wall_seconds": 5386.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T13:44:51Z",
+      "wall_seconds": 367.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 286.833,
+      "memory_peak_bytes": 993275904,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T14:15:46Z",
+      "wall_seconds": 221.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 215.702,
+      "memory_peak_bytes": 1036746752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T14:32:23Z",
+      "wall_seconds": 416.1,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 410.97,
+      "memory_peak_bytes": 983187456,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T14:57:56Z",
+      "wall_seconds": 539.8,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 535.255,
+      "memory_peak_bytes": 981663744,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 2,
+      "at": "2026-12-23T14:27:49Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T13:38:44Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-23T13:44:29Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-23T14:14:32Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-23T14:32:08Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-23T14:56:05Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 1680886,
+    "output": 10977,
+    "reasoning": 30959
+  },
+  "wall_seconds": 6772.6,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 95,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "S1 sent a false PICK at 25.9 s; my 5-sample and then 20-sample STA/LTA confirmations both let the pre-event noise burst through",
+        "minutes": 20,
+        "resolved_by": "hint 4"
+      },
+      {
+        "what": "Heartbeat-rate failed by 122 us because a queued PICK took S1's slot in the heartbeat superframe and pushed the heartbeat one superframe late",
+        "minutes": 15,
+        "resolved_by": "reading output/results.json and reordering serve_slot"
+      }
+    ],
+    "confusing_terms": [
+      "HEARTBEAT payload wording: 'network time of the frame's first byte by the station's clock' is ambiguous until you realise it must be predicted network time",
+      "role word bits 8..15 for the organisers' test stations",
+      "why serve_slot's TX_MARGIN_US of 500 us leaves so little room for a 14-byte HEARTBEAT"
+    ],
+    "best_moment": "The fourth twin run printing 11/11 with all six checks green, especially S4's retransmitted PICK arriving intact in the next superframe.",
+    "worst_moment": "The heartbeat-rate check failing by 122 microseconds after everything else was already passing.",
+    "suggestions": [
+      "Keep the full n7.log in the workspace instead of only a truncated tail in results.json",
+      "Let the terminal run the native tests and show compiler output directly like a normal IDE",
+      "Print the detector's ratio and confirmation state in the run report when a false PICK fails",
+      "Allow sending two short frames in a slot or document the heartbeat-versus-PICK slot priority"
+    ],
+    "quote": "It is a good bare-metal-ish embedded exercise and the TDMA/STA-LTA logic is satisfying, but the tooling feels like a locked-down web IDE compared with Keil or CubeIDE."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

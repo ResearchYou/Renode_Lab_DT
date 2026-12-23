@@ -61,6 +61,15 @@ lab build . --image renode-lab/<scenario>:<tag>
    push, do not touch other worktrees, and never commit `.git-credentials`, tokens or keys
    other than the lab's own test keys.
 9. If the same failure survives three attempts, stop and report it with the three run ids.
+10. The cluster is reached through `lab build` and `lab run` only. Never ssh to a cluster
+    node, never call `kubectl`, `docker`, `crictl` or `ctr`, never create Kubernetes objects,
+    never add a setuid program or a privileged step to an image. If a run seems to use an old
+    image, build under a new tag and compare the `image_id` in `metrics.json` with the digest
+    `lab build` printed. A problem of the platform is reported, not repaired.
+11. Scenario images run as root with root-owned trusted trees that have no group or other
+    write bit. No `USER` line: the runner's firmware upload unpacks as the image's user.
+12. Never hide a file from git (`skip-worktree`, `assume-unchanged`, `.git/info/exclude`).
+    If the goal check forbids a path your task needs, stop and report.
 
 ## Report
 

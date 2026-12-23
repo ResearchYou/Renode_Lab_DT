@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 16:52 (relay time).
+Last update: 2026-12-23 17:17 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -20,7 +20,7 @@ worker running, kill `opencode serve --hostname=127.0.0.1 --port=...` and probe 
 the owner at the check-in before the expiry.
 
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
-time (owner's rule), fallback only. Balance 3.45 USD at 15:14 (unchanged since 13:14)
+time (owner's rule), fallback only. Balance 3.45 USD at 17:14 (unchanged since 13:14)
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
@@ -43,9 +43,9 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
-| ps06 | FEP | PressGuard: platform image `pressguard:ps06` (trusted parts prebuilt), entrypoint with labkit results, `scenario.yaml`; no starter yet (ps07) | `w4-ps06.txt` | 244c8f6b-7334-4cd0-a67d-9a95be02f91d | 120 min |
-| hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min, over since 16:26; told at 16:46 to wrap up by 17:10, cancel after that |
-| bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min |
+| ps06b | FEP | PressGuard image, continuation of the cancelled ps06 (its uncommitted work is in the worktree): no `USER` line, no setuid helper, only `lab`; image `pressguard:ps06b` | `w5-ps06b.txt` | 2e4b6e99-79dd-426a-a2af-c05a6cb89315 | 100 min |
+| hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min, over since 16:26; told at 16:46 to wrap up by 17:10, cancel after that; past its limit (17:10), writing its report at 17:17: cancel if no report by 17:40 |
+| bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min; past its limit (17:08), writing its report at 17:17: cancel if no report by 17:40 |
 | yk12 | FEP | YubiKey: seven more mutants, kill the survivors `ring_7` and `cmd_before_crc` by appended requests, explain the never-killed checks; image `yubikey:yk12` | `w5-yk12.txt` | 312cba3a-2b81-4db0-aefb-c6c91ce615fa | 150 min |
 | qd02 | FEP | UnderDeck: reference flight controller (`reference/firmware`, host tests), `flight_metrics.py`, three seeds flown against the SPEC section 7 conditions | `w5-qd02.txt` | e8b6d29c-6b57-42f3-b210-1f73d05a245c | 170 min |
 | gt19 | FEP | GhostTag: round-12 fixes (stack budget and tag/host function list in the statement, epoch glossary, five new sample tests, graded log without expected bytes, participant output marked in the report); image `ghosttag:gt19` | `w4-gt19.txt` | 87163f09-a732-4260-b03b-18973e45139e | 120 min |
@@ -68,15 +68,17 @@ in goal checks must not be judged from a single run until the governor is fixed;
 Fix is the owner's (root on the nodes): governor `performance`. Until then: QuakeNet's
 default stays `hold-plain`, and timing claims carry the node and load.
 
-Persona rounds: GhostTag round 12 on `gt18` is done and written up (5/5, no hints, mean SUS
-71.0; findings in `results/personas/ghosttag/README.md`, task gt19). Running: QuakeNet round
-1 on `qn06` since 15:16 (six personas, 240 minutes in 30-minute blocks, `check` =
-`cd /workspace/firmware/tests && make`, run timeout 1200 s; logs `qn1-*`, results
-`results/personas/quakenet/`). Next, when QuakeNet's round has ended (the quota of four
-concurrent runs is shared with six workers): VoltChain round 1 on `bms07` (surface
-`~/lab-sessions/surfaces/voltchain-bms07` extracted, hints `stm32f4-voltchain.md`,
-`--check-cmd 'cd /workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200),
-then AquaLine round 4 on `aql11`.
+Persona rounds: GhostTag round 12 on `gt18` is done and written up (task gt19). QuakeNet
+round 1 on `qn06`: three sessions finished (Andrei passed with one hint, Cristian passed,
+Darius ran out of time with one run: the first failed session and the first hint taken in
+any round today); the other three were killed at 17:16 by the 2-hour limit of the
+orchestrator's own background shell and were restarted at 17:17 **detached** (`setsid nohup`,
+logs `~/lab-sessions/logs/qn1b-*.log`, last line `<persona> exit=<rc>` when done). Write the
+round up when those three have ended (`results/personas/quakenet/qn06--*`). Rule: persona
+rounds are always launched detached. Next: VoltChain round 1 on `bms07` (surface
+`~/lab-sessions/surfaces/voltchain-bms07`, hints `stm32f4-voltchain.md`, `--check-cmd 'cd
+/workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200), then AquaLine
+round 4 on `aql11`.
 
 AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;
 `results/personas/aqualine/README.md`); main finding: the level is a control exercise (four
