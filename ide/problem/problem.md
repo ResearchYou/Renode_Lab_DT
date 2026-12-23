@@ -1,3 +1,8 @@
+> **This session runs the level in `/workspace/problem_seed/LEVEL.md`.** `CONFIG_HALO_LEVEL` in `prj.conf` shows the level and cannot change it.
+>
+> **What this level asks and where to look first.** The level 1 starter fails `hk-deadline` and `hk-latency`; the level 2 starter fails those two plus `dump-log` and `no-safe-mode`.
+> Every check must pass, and the report's per-window latency table is the first place to look.
+
 # HALO-7 flight computer: real-time clinic
 
 ## Story
@@ -57,7 +62,7 @@ Command ops:
 
 - 0 NOP: no effect.
 - 1 PARAM_SET: `arg` is index u8 << 24 | value u24, index < 64. The FC stores the value in its 64-entry parameter table and recomputes the table's CRC-16, which every ACK and HK carries. The table is all zero at boot.
-- 2 CAL: ask the meteo task to recompute the 64-point calibration table.
+- 2 CAL (calibration): ask the meteo task to recompute the 64-point calibration table.
 - 3 DUMP_LOG: send the logbook in LOG parts.
 - 4 TRACE: send the last 64 trace-ring events.
 
@@ -206,12 +211,14 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 | Snapshot | One complete meteo reading (`seq`, time, pressure, temperature, check) published for the HK task to read. |
 | Torn read | Reading a snapshot while it is half updated, so fields from two different readings are mixed and `meteo_chk` no longer matches. |
 | Meteo | The meteorology task: standard-atmosphere pressure and temperature every 100 ms; CAL rebuilds its calibration table. |
-| Calibration (CAL) | Rebuilding the 64-point pressure table used by meteo; a multi-millisecond computation. |
+| CAL (calibration) | Rebuilding the 64-point pressure table used by meteo; a multi-millisecond computation. |
 | Telemetry | The task that compresses a received science block and sends SCI_OUT. |
 | Science block / SCI / SCI_OUT | One 512-sample block sent by the BC on halolink / the compressed reply the FC sends back. |
 | Rice coding | Lossless compression of integer samples using per-group unary quotients and k low bits; the FC's `halo_compress`. |
 | CRC-16/CCITT-FALSE | Frame and snapshot checksum, polynomial `0x1021`, initial value `0xFFFF`. |
 | Parameter table / `param_crc` | 64 uint32 configuration entries set by PARAM_SET / CRC-16 over the table, carried in every ACK and HK. |
+| `u24` | Unsigned 24-bit integer (0 to 16777215): PARAM_SET's `arg` packs the 8-bit parameter index in the top byte and the 24-bit value in the low three bytes. |
+| `cdeg` | Centidegrees Celsius (hundredths of a degree): 20 cdeg = 0.20 °C, the unit of `temp_cdeg`. |
 | Uplink | The FC's command path from the ground (BC) on halolink: CMD parsing, execution and ACK. |
 | CMD / ACK | A command frame from the BC / the FC's one reply carrying the command id, status and current `param_crc`. |
 | DUMP_LOG / logbook | A request to send the 512-entry event log / the ring of records and the code that formats and flushes it in LOG parts. |

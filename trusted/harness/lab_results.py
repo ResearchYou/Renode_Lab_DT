@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib.util
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,16 @@ def _load_tool(directory: Path, name: str, alias: str) -> Any:
         sys.path.insert(0, str(directory))
     spec.loader.exec_module(module)
     return module
+
+
+def read_prj_level(path: Path) -> int | None:
+    """Return CONFIG_HALO_LEVEL from a prj.conf, ignoring commented lines."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = re.search(r"^CONFIG_HALO_LEVEL\s*=\s*(\d+)", text, re.MULTILINE)
+    return int(match.group(1)) if match else None
 
 
 def latency_stats(lats: list[int]) -> dict[str, float]:
@@ -169,6 +180,7 @@ def main() -> int:
     parser.add_argument("--dump", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--level", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--firmware-prj", type=Path, default=Path("/workspace/firmware/prj.conf"))
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--renode-exit", type=int, default=0)
@@ -176,7 +188,8 @@ def main() -> int:
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{args.level}")
-    results.run_info(level=args.level, renode_exit=args.renode_exit,
+    results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
+                     renode_exit=args.renode_exit,
                      virtual_seconds=10.05 if not args.build_failed else 0.0)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
