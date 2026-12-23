@@ -4,37 +4,46 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 04:47 (relay time).
+Last update: 2026-12-23 05:25 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
-the restart check the engine is back before relaunching. Not a reason to use the metered
-provider.
+the restart check the engine is back before relaunching.
 
-State at 04:03: the 04:00 restart is in progress (tunnel refuses, `deepseek_up 0`). Cut by
-it: qn04 and bms05 (failed, `ECONNRESET`; quakenet's worktree holds an uncommitted half-written
-starter, keep it), as-aql and as-halo (rows written from their runs), probably yk08, gt16,
-ps04, sp05 and the persona round as well. When the engine answers again: read each task's
-status, keep what its worktree holds, and relaunch the cut ones with "continue from the
-worktree" added to the same brief. Persona sessions that ended on launcher errors are void:
-move them out of `results/personas/yubikey/` and rerun.
+**No DeepSeek capacity since 04:00 on 2026-12-23.** The FEP engine has not come back
+(05:17: the tunnel listens on 19132 and returns an empty reply; the cloud_s3 exporter has
+`deepseek_up 0`, router, gateway and both workers 0; the owner token file was re-minted at
+04:53). The metered provider was tried as the fallback at 05:16 with two workers (yk08,
+qn04): both failed at the first request with `Authentication Fails (governor)`, so its API
+key is not accepted. Both are the owner's to fix. Until one of them answers, a check-in
+does only reviewer work on the cluster. First thing every check-in: `curl /v1/models` on
+the tunnel with the owner token; when it returns 200, relaunch as below on FEP.
 
-HALO: `run_eval.sh` fixed (halo 6baf812); `halo:hc04-l1` and `hc04-l2` verified at 04:14
-(reference 11/11 on both, starters 9/11 and 7/11; ledger). HALO's next task is the contract
-inventory the cut assessment never wrote, then hints and a persona round on level 1.
+To relaunch when the engine answers (briefs in `~/lab-reports/20261223/briefs/`):
 
-All six wave-1 workers failed at 04:00 with `ECONNRESET` (uncommitted work left in the
-worktrees: yubikey 6 files, ghosttag 5, ps 1, quakenet a half-written starter, skypatch and
-bms none). The five YubiKey persona sessions died with no tokens and were moved to
-`~/lab-sessions/void/`.
+| Tag | Brief | Worktree holds (uncommitted) |
+|---|---|---|
+| yk08 | `c-yk08.txt` (the w1 brief plus "continue from the worktree") | Dockerfile, build_firmware.sh, entrypoint.sh changed; new `harness/`, `scenario.yaml`, `docs/hints.md`; no cluster run yet |
+| qn04 | `c-qn04.txt` (same) | half-written starter: CMakeLists changed, `main.c` deleted, new `app.overlay`, `include/`, `prj.conf`, `src/`, `tests/`; no cluster run yet |
+| ps04 | `w1-ps04.txt` plus the same continuation paragraph | nothing (a `__pycache__`) |
+| sp05 | `w1-sp05.txt` | nothing |
+| bms05 | `w1-bms05.txt` | nothing |
+| aqualine | to write: core-level validator finding (`as-aql-image-reference-core`: reference fails `corrupt-frame-rejected`, `busy-retry`, `noise-resync`), contract inventory, measurements | clean |
+| halo | to write: contract inventory, hints.md, then a persona round on `hc04-l1` | clean |
+| personas | YubiKey level 3 on `yubikey:bt02`, 60-minute sessions, 20-minute blocks: Ana, Cristian, Ioana, Darius, Sofia (Andrei passed at run 1). Void sessions are in `~/lab-sessions/void/` | |
 
-State at 04:47: the engine is still down, 47 minutes after the restart (probed every 30 s
-from 04:37 to 04:46: the tunnel listens on 19132 but gets an empty reply; exporter on
-cloud_s3 has `deepseek_up 0`, router, gateway and both workers 0). The 04:36 one-off
-relaunched nothing. Nothing is running. **The next check-in does the relaunch** once
-`/v1/models` answers 200: the six wave-1 tasks with "continue from what the worktree already
-holds" added to the same brief, the AquaLine and HALO wave-1 tasks, and the five YubiKey
-persona sessions (Ana, Cristian, Ioana, Darius, Sofia). Not on the metered provider.
+gt16 is done: the cut worker had written everything; reviewed against the goal check
+(manifest fields, 10 check labels equal to the validator's, 8 hints, every number equal to
+`metrics.json` of gt16-ref, gt16-starter and the as-gt ARM builds) and pushed as ghosttag
+105b9f4. GhostTag's next step is results.json through labkit, then persona round 9.
+
+HALO: `halo:hc04-l1` and `hc04-l2` verified (reference 11/11 on both, starters 9/11 and
+7/11; ledger).
+
+Running at 05:25: only the orchestrator's own background shell job `bickvi7o9`, two SkyPatch
+memory probes with Renode's stdin held open (`rv-sp-n1-v50-stdin`, and
+`rv-sp-n3-v120-stdin` at 6 GiB), outputs in `~/lab-runs/review/sp-*-stdin`. Baseline with
+stdin closed: one station, 50 virtual s, 2.39 GB peak, 165 s (`as-sp-gw-n1-v50`).
 
 ## Where things are
 
@@ -68,52 +77,26 @@ everything up to 2026-12-15 12:55. Recovered from the cluster and pushed on 2026
 Still lost:
 - the ledger rows, roadmap statuses and persona results written after 12-15 12:55 (the raw
   runs are in `cloud_s1:/srv/lab/runs/`: `p-*` persona runs, `g<epoch>-*` goal checks);
-- `~/workhorse/run-task-renode.sh`, the opencode launcher `factory/personas/session.py`
-  calls (and `sandbox-launcher.sh` wraps), so persona sessions cannot run yet;
+- `~/workhorse/run-task-renode.sh` (replaced by `factory/personas/run-block.sh`);
 - the goal-check scripts (`goals/lib.sh`);
 - the quad (UnderDeck) and CAN (VanGate) work after their pushed spike branches, if any.
 
 Newer than the recovered trees and not applied (debug uploads of tasks cut mid-way):
 `hc03-dbg6` and `hc03-ref-l2` (HALO level 2 firmware), in `~/lab-recovery/uploads`.
 
-## Running
+## Earlier waves
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
-
-Wave 0 (assessments, session `67de914c-0ad8-488e-a432-8f38090ef92e`), still running at 04:05:
-
-| Tag | Scenario | uuid |
-|---|---|---|
-| as-aql | aqualine | 3c279115-2b8d-44a0-a143-402e04738813 |
-| as-halo | halo | 3dffc3c3-5f6a-4d49-880e-6b6d05111314 |
-
-Done and in the ledger: as-yk, as-gt, as-ps, as-qn, as-sp, as-bms.
-
-Wave 1 (session `91682230-4efc-411f-8660-b413308bf23e`), started 03:50, briefs in
-`~/lab-reports/20261223/briefs/w1-<tag>.txt`, reports to `~/lab-reports/20261223/<tag>.md`.
-Workers commit in their worktree and do not push; the reviewer runs the goal check in the
-brief, then pushes.
-
-| Tag | Scenario | Task | uuid |
-|---|---|---|---|
-| yk08 | yubikey | labkit results.json, build-failure report, scenario.yaml, hints.md; image `yubikey:yk08` | 78cf8fd9-1704-4719-9d83-9a42f1a59297 |
-| gt16 | ghosttag | contract documents: scenario.yaml, SCENARIO.md, hints.md, MEASUREMENTS.md | f3c0f6c0-1f04-4ecf-aace-4aa65f579f95 |
-| ps04 | ps | validator for the spec's checks through labkit, fixtures; run_plant.sh fix | e58cbb44-7f51-4ea7-b7d6-189c43e5de79 |
-| qn04 | quakenet | starter, problem.md, hints (core level) | a7fb94ee-3ca5-48a0-8d61-2a31044dbef7 |
-| sp05 | skypatch | run_gateway.sh default, validator on synthetic logs | 5f32de06-5919-4bb7-b4fa-b77724f22698 |
-| bms05 | bms | image `bms:bms05` and labkit harness; starter native tests compile | a4b3baef-00b2-4f7c-9528-6d4faf6071dd |
-
-Persona round, YubiKey level 3 on `yubikey:bt02`, 60-minute sessions (started 04:00 as one
-background shell command of the orchestrator, id `blnf7vvfg`; logs `~/lab-sessions/logs/yk9-*.log`,
-results `factory/results/personas/yubikey/bt02--*`): Ana, Cristian, Ioana, Darius, Sofia.
-Andrei already passed at run 1 (probe). When it ends: write the round into
-`results/personas/yubikey/README.md` and the ledger, commit.
+Wave 0 (assessments, session `67de914c-0ad8-488e-a432-8f38090ef92e`): all eight in the
+ledger; as-aql and as-halo were cut at 04:00 and their rows were written from their runs.
+Wave 1 (session `91682230-4efc-411f-8660-b413308bf23e`, started 03:50): all six failed at
+04:00 with `ECONNRESET`; nothing to collect from the tasks, only from the worktrees (table
+above). Workers commit in their worktree and do not push; the reviewer runs the goal check
+in the brief, then pushes.
 
 ## Next (in order)
 
-1. When as-aql and as-halo report: ledger rows, then one wave-1 task each (AquaLine is the
-   most finished scenario: measurements and a persona round; HALO: finish level 2 from
-   `hc03-dbg6`).
+1. Relaunch table above, as soon as the engine answers.
 2. Persona launcher: done (`factory/personas/run-block.sh`, 0be73a2). Start sessions with
    `PATH=~/lab-sessions/venv/bin:$PATH python factory/personas/session.py start ...`.
 3. SkyPatch three-station memory (as-sp-gw-n3-v120 OOM at 4 GiB): a five-minute reviewer
