@@ -45,10 +45,9 @@ sudo, which asks for a password; the owner's or a secret card.
 `http=000` while the exporter says `deepseek_up 1`, start it again with the ssh command of
 `systemctl --user cat fep-deepseek-tunnel.service`. sp05 and gt17 died in that drop
 ("completed without an assistant result"); their worktrees hold uncommitted work:
-skypatch (validator `check_skypatch.py`, tests, gen_resc_gw.py, README with
-`SP05_GW1_*` placeholders; the reviewer's runs `sp05-rv-pytest`, `sp05-rv-gw1` are the goal
-check), ghosttag (Dockerfile, entrypoint.sh, run_test.sh, scenario.yaml, `harness/`; one run
-`gt17-ref`). Not relaunched before the reboot.
+skypatch: reviewed, goal check passed, committed and pushed (0066845); ghosttag (Dockerfile, entrypoint.sh, run_test.sh, scenario.yaml, `harness/`; one run
+`gt17-ref`, which passed 10/10): the reviewer is running gt17's goal check, background job
+`gt17-rv-*` runs, outputs `~/lab-runs/gt17/rv-*`. Not relaunched before the reboot.
 
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); runs in flight
 then may have failed for that reason: check before blaming a worker. bms05 ended its first
