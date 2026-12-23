@@ -1699,3 +1699,22 @@ hc11 (9 changed files, 10 runs), sp07 (7 changed files, 11 runs) are inside thei
 No dispatch after 01:30. The cluster quota is the bottleneck tonight: reviewer runs waited
 3 to 12 minutes each.
 
+## ps09 (PressGuard matrix, partial; 3f7d88f + f8c5e3f on `wip/ps-ps09`, written 01:45)
+
+Worker stopped 60 minutes past its limit after two reminders (it ended one turn with runs
+pending). Done: the trusted plan draws the two-hand boundary on both sides (O5 560-576 ms
+apart must not start a stroke, O9 470-480 ms must) and discrepancy probes; reference 15 of
+15 on seeds 1, 2, 3; `th600` and `th400` now fail `two-hand` in the run, not only in the
+in-process suite; 32 mutant patches with a prepare/compare runner; 102 unit tests.
+Not done: **the 32-mutant matrix on the final image.** The numbers in the report (14 killed
+by a run check, 15 killed only by the in-process suite, 3 survive: `dwell400`,
+`hmi_start_starts`, `estop_normal_stop`) are from the plan before the probes.
+Reviewer: the declared starter baseline was stale (four ids; the starter now passes
+`mute-and-return` and `estop-reset` only, `ps09-starter` 2 of 15): fixed in f8c5e3f, image
+`pressguard:ps09b` (`sha256:c5739cff...`). The matrix (starter, reference, 32 mutants,
+seed 1, four at a time, about 6 minutes a run) is scheduled on the cluster for 03:38, when
+the worker wave has stopped for the engine restart: `~/lab-runs/ps09m/` (`done.txt`, then
+`trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m/runs`).
+Fifteen mutants killed only by the forgeable in-process suite are fifteen requirements the
+run plan does not exercise: the next PressGuard task, after the matrix is read.
+
