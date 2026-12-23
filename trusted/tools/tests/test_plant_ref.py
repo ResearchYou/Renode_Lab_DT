@@ -34,6 +34,21 @@ def test_free_fall_from_2m_lands_at_analytic_time():
     assert abs(measured - analytic) < 0.002, (measured, analytic)
 
 
+def test_battery_start_voltage_scales_hover_throttle():
+    # The same throttle gives less thrust from a lower-charge pack.
+    high = hover_throttle(1.40, voltage=16.8)
+    low = hover_throttle(1.40, voltage=14.4)
+    assert low > high + 0.1, (high, low)
+    full = PlantModel(script_enabled=False, armed=True, initial_z=10.0,
+                      battery_start_v=16.8)
+    low_battery = PlantModel(script_enabled=False, armed=True, initial_z=10.0,
+                             battery_start_v=14.4)
+    for _ in range(100):
+        full.step((1500, 1500, 1500, 1500))
+        low_battery.step((1500, 1500, 1500, 1500))
+    assert low_battery.vz < full.vz - 0.01, (low_battery.vz, full.vz)
+
+
 def test_terminal_sink_speed_matches_drag_formula():
     mass = 1.40
     model = PlantModel(script_enabled=False, armed=True, initial_z=10000.0)

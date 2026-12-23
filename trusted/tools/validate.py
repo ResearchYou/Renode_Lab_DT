@@ -41,7 +41,8 @@ CHECKS: dict[str, tuple[str, int, str]] = {
                 "Takeoff reaches 1.5 m +-0.15 m within 3 s with overshoot < 0.30 m"),
     "step-response": ("functional", 3,
                       "Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s"),
-    "hold-accuracy": ("functional", 3, "RMS altitude error < 0.10 m in the quiet windows"),
+    "hold-accuracy": ("functional", 3,
+                      "RMS error < 0.10 m and last-second mean error within 0.18 m"),
     "gust-rejection": ("functional", 2,
                        "Downdraft deviation < 0.60 m and back within +-0.15 m 2 s after it"),
     "payload-drop": ("functional", 2,
@@ -75,6 +76,12 @@ STEP_RISE_S = 4.0
 STEP_OVERSHOOT_M = 0.50
 STEP_SETTLE_S = 6.0
 HOLD_RMS_M = 0.10
+HOLD_SS_M = 0.18
+HOLD_SS_WINDOWS = (
+    ("7.000-8.000 s", "mean_7_8_m"),
+    ("13.000-14.000 s", "mean_13_14_m"),
+    ("25.000-26.000 s", "mean_25_26_m"),
+)
 GUST_DEV_M = 0.60
 GUST_ERR_M = 0.15
 DROP_DEV_M = 0.40
@@ -258,11 +265,23 @@ def check_hold_accuracy(m):
             fails.append(f"no altitude samples in {label}, limit RMS {HOLD_RMS_M:.2f} m")
         elif value >= HOLD_RMS_M:
             fails.append(f"RMS {value:.3f} m in {label}, limit {HOLD_RMS_M:.2f} m")
+    steady = [(label, m.get(key)) for label, key in HOLD_SS_WINDOWS]
+    for label, value in steady:
+        if value is None:
+            fails.append(f"no altitude samples in {label}, limit last-second mean "
+                         f"error +-{HOLD_SS_M:.2f} m")
+        elif abs(value) >= HOLD_SS_M:
+            fails.append(f"mean altitude error {value:+.3f} m in {label}, "
+                         f"limit +-{HOLD_SS_M:.2f} m")
     if fails:
         detail = "; ".join(fails)
     else:
         detail = ("RMS " + " / ".join(f"{v:.3f}" for _l, v in windows) +
-                  f" m in 5.0-8.0, 12.0-14.0, 22.0-26.0 s (limit {HOLD_RMS_M:.2f} m)")
+                  f" m in 5.0-8.0, 12.0-14.0, 22.0-26.0 s (limit {HOLD_RMS_M:.2f} m); "
+                  "last-second mean error " +
+                  " / ".join(f"{v:+.3f}" for _l, v in steady) +
+                  f" m in 7.000-8.000, 13.000-14.000, 25.000-26.000 s "
+                  f"(limit +-{HOLD_SS_M:.2f} m)")
     return (not fails), detail, [fm.format_line("hold-accuracy", m)]
 
 

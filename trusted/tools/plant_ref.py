@@ -17,7 +17,8 @@ MOTOR_LAG_S = 0.040
 MAX_THRUST_PER_MOTOR_N = 8.0
 MOTOR_COUNT = 4
 DRAG_N_PER_S2 = 0.25
-BATTERY_START_V = 16.8
+BATTERY_NOMINAL_V = 16.8
+BATTERY_START_V = BATTERY_NOMINAL_V  # default full 4S pack; drawn per run in the plant
 BATTERY_DROP_V_PER_S = 0.012
 BROWNOUT_FRACTION = 0.30
 GUST_WIND_MS = -3.0
@@ -70,8 +71,9 @@ class PlantModel:
 
     def __init__(self, gust_factor=1.0, drop_mass_kg=MASS_WITHOUT_BUOY_KG,
                  script_enabled=True, armed=False, initial_z=0.0, initial_v=0.0,
-                 initial_mass_kg=MASS_WITH_BUOY_KG):
+                 initial_mass_kg=MASS_WITH_BUOY_KG, battery_start_v=BATTERY_START_V):
         self.gust_factor = gust_factor
+        self.battery_start_v = battery_start_v
         self.drop_mass_kg = drop_mass_kg
         self.script_enabled = script_enabled
         self.armed = armed
@@ -114,10 +116,10 @@ class PlantModel:
                 u = 1.0
             targets.append(u)
 
-        battery = BATTERY_START_V - BATTERY_DROP_V_PER_S * self.armed_seconds
+        battery = self.battery_start_v - BATTERY_DROP_V_PER_S * self.armed_seconds
         if battery < 0.0:
             battery = 0.0
-        voltage_ratio = battery / BATTERY_START_V
+        voltage_ratio = battery / BATTERY_NOMINAL_V
         volume = voltage_ratio * voltage_ratio
 
         thrust_sum = 0.0
@@ -154,7 +156,7 @@ class PlantModel:
 def hover_throttle(mass_kg, voltage=BATTERY_START_V):
     """Throttle u at which the static thrust curve balances mass_kg at the given voltage."""
     ratio = (mass_kg * GRAVITY_MS2) / (
-        MAX_THRUST_PER_MOTOR_N * MOTOR_COUNT * (voltage / BATTERY_START_V) ** 2
+        MAX_THRUST_PER_MOTOR_N * MOTOR_COUNT * (voltage / BATTERY_NOMINAL_V) ** 2
     )
     disc = 0.3 * 0.3 + 4.0 * 0.7 * ratio
     return (-0.3 + math.sqrt(disc)) / (2.0 * 0.7)
@@ -166,6 +168,7 @@ def run_reference(params, rows):
         gust_factor=params.get("gust_factor", 1.0),
         drop_mass_kg=params.get("drop_mass_kg", MASS_WITHOUT_BUOY_KG),
         script_enabled=True,
+        battery_start_v=params.get("battery_start_v", BATTERY_START_V),
     )
     result = []
     for row in rows:

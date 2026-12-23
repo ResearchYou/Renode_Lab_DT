@@ -66,10 +66,12 @@ at 1 kHz virtual time:
   9.81 m/s^2.
 - Motor throttle `u = (pulse - 1000) / 1000` clamped to [0, 1], first-order lag with 40 ms
   time constant; static thrust `T = 8.0 N * (0.3 u + 0.7 u^2) * (V / 16.8)^2`.
-- Battery `V = 16.8 V - 0.012 V/s * t_armed`.
+- Battery `V = V0 - 0.012 V/s * t_armed`, with `V0` drawn uniformly from 14.4 to 14.8 V
+  per run (4S pack not always full; thrust scales as `(V / 16.8)^2`).
 - Air drag `-0.25 * v_rel * |v_rel|` N with `v_rel = v - w`.
 - Ground at z = 0: no penetration; touchdown speed recorded.
-- Hover throttle is about 0.60 with the buoy and 0.53 without.
+- Hover throttle is about 0.60 with the buoy and 0.53 without at 16.8 V, and higher from
+  a lower starting voltage (about 0.72 and 0.64 at 14.4 V).
 - `ACC_Z` = `(F_thrust + F_drag + F_ground) / m` + bias + noise (sigma 0.15 m/s^2), bias
   uniform in [-0.30, 0.30] m/s^2 per run.
 - `BARO_P` = `p0 - 11.9 Pa/m * z(t - 20 ms)` + noise (sigma 4 Pa, about 0.34 m); `p0`
@@ -106,11 +108,11 @@ and `events.log` except for `build` and `native-tests`.
 | Check id | Weight | Threshold and reason |
 |---|---:|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced; a build failure still produces a report with the compiler errors. |
-| `native-tests` | 1 | trusted host suite (30 checks) exits 0 with all checks passed and the correct nonce; catches unit-level errors such as bias symmetry, delay, saturation and anti-windup before flight. |
+| `native-tests` | 1 | trusted host suite (31 checks) exits 0 with all checks passed and the correct nonce; catches unit-level errors such as bias symmetry, delay, saturation and anti-windup before flight. |
 | `arm-discipline` | 2 | every pulse 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms; safe arming and a motor spin-up ramp. |
 | `takeoff` | 2 | reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m; confirms the takeoff mode and outer loop start cleanly. |
 | `step-response` | 3 | 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, within ±0.15 m by 6 s (14.0 s); the main altitude tracking and stability check. |
-| `hold-accuracy` | 3 | RMS altitude error below 0.10 m in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s; fusion noise and controller steady accuracy. |
+| `hold-accuracy` | 3 | RMS altitude error below 0.10 m in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) within ±0.18 m; fusion noise, controller steady accuracy and integral action against the unknown hover throttle. |
 | `gust-rejection` | 2 | downdraft 14.0-17.0 s: deviation below 0.60 m; at 19.0 s (2 s after the end) error within ±0.15 m; disturbance rejection. |
 | `payload-drop` | 2 | drop 20.0-22.0 s: deviation below 0.40 m; at 22.0 s error within ±0.15 m; integral action and mass-change recovery. |
 | `anti-windup` | 3 | after the 26.0-27.5 s brownout: overshoot above 6.0 m below 0.40 m and within ±0.15 m by 31.0 s; checks the integrator did not wind up during saturation. |
