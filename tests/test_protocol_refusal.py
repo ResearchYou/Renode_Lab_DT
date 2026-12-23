@@ -168,7 +168,7 @@ def test_check_accepts_the_reference_and_runs_the_sample_suite(tmp_path: Path) -
         line for line in result.stdout.splitlines() if "SipHash-2-4" in line
     ]
     assert siphash_lines == ["[PASS] SipHash-2-4 all 64 vectors match"]
-    assert "  SipHash and wire contract           68/68" in result.stdout
+    assert "  SipHash and wire contract           70/70" in result.stdout
 
 
 def test_check_prints_the_first_failing_siphash_vector(tmp_path: Path) -> None:

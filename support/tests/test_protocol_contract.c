@@ -7,6 +7,33 @@
 
 #include "ghost_protocol.h"
 
+/* Every line the graded harness prints carries this fixed prefix. Lines from
+ * the participant's own printf calls do not, so the report can show them
+ * separately under "participant output". */
+#define SUITE_PREFIX "[suite] "
+static bool suite_at_line_start = true;
+
+static void suite_printf(const char *format, ...)
+{
+    char buffer[4096];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+    for (const char *cursor = buffer; *cursor != '\0'; ++cursor) {
+        if (suite_at_line_start) {
+            fputs(SUITE_PREFIX, stdout);
+            suite_at_line_start = false;
+        }
+        putchar(*cursor);
+        if (*cursor == '\n') {
+            suite_at_line_start = true;
+        }
+    }
+}
+
+#define printf suite_printf
+
 _Static_assert(GHOST_COMPANY_ID == 0xF00Du,
                "company id is part of the wire contract");
 _Static_assert(GHOST_PROTOCOL_VERSION == 3u, "protocol version is fixed");
@@ -256,11 +283,17 @@ static void print_fixture_details(void)
     }
 }
 
-/* Prints the PASS/FAIL line and counts it; the caller prints its own detail
- * line, then print_fixture_details(), so the value that failed comes first. */
+/* Prints the PASS/FAIL line and counts it. A failing graded check names its
+ * area and label and says "mismatch" without printing the expected value. */
 static void record(bool condition, const char *label)
 {
-    printf("[%s] %s\n", condition ? "PASS" : "FAIL", label);
+    if (condition) {
+        printf("[PASS] %s\n", label);
+    } else {
+        const char *area =
+            area_count > 0 ? areas_seen[area_count - 1].name : "";
+        printf("[FAIL] %s: %s mismatch\n", area, label);
+    }
     if (area_count > 0) {
         if (condition) {
             areas_seen[area_count - 1].passed++;
@@ -302,14 +335,12 @@ static void print_area_summary(void)
     }
 }
 
-/* Value-carrying variant: failing known-answer checks also print the values so
- * a participant can see what their code produced. */
+/* Value-carrying checks in the graded suite print only the area, label and
+ * "mismatch" on failure; the expected values stay in the sample suite. */
 static void check_u64(uint64_t expected, uint64_t actual, const char *label)
 {
     record(expected == actual, label);
     if (expected != actual) {
-        printf("       expected %016" PRIx64 "  got %016" PRIx64 "\n",
-               expected, actual);
         print_fixture_details();
     }
 }
@@ -320,15 +351,6 @@ static void check_bytes(const uint8_t *expected, const uint8_t *actual,
     const bool same = memcmp(expected, actual, length) == 0;
     record(same, label);
     if (!same) {
-        printf("       expected ");
-        for (size_t index = 0; index < length; ++index) {
-            printf("%02x", expected[index]);
-        }
-        printf("  got ");
-        for (size_t index = 0; index < length; ++index) {
-            printf("%02x", actual[index]);
-        }
-        printf("\n");
         print_fixture_details();
     }
 }
@@ -337,8 +359,6 @@ static void check_u32(uint32_t expected, uint32_t actual, const char *label)
 {
     record(expected == actual, label);
     if (expected != actual) {
-        printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
-               actual);
         print_fixture_details();
     }
 }
@@ -348,18 +368,13 @@ static void check_u32_ok(int status, uint32_t expected, uint32_t actual,
                          const char *label)
 {
     record(status == 0 && expected == actual, label);
-    if (status != 0) {
-        printf("       a call before this check failed (status %d)\n", status);
-    } else if (expected != actual) {
-        printf("       expected %" PRIu32 "  got %" PRIu32 "\n", expected,
-               actual);
-    }
     if (status != 0 || expected != actual) {
         print_fixture_details();
     }
 }
 
-/* One check line; on failure, one detail line naming the first condition that failed. */
+/* One check line; a failing graded check is only its mismatch line plus any
+ * journal fixture trace, without the expected threshold values. */
 static void check_reboot(const char *label, int status, bool need_recovered,
                          bool recovered, uint32_t epoch, uint32_t min_epoch,
                          uint32_t after_epoch /* UINT32_MAX: no "greater than" bound */)
@@ -368,45 +383,20 @@ static void check_reboot(const char *label, int status, bool need_recovered,
                     epoch != UINT32_MAX && epoch >= min_epoch &&
                     (after_epoch == UINT32_MAX || epoch > after_epoch);
     record(ok, label);
-    if (ok) {
-        return;
+    if (!ok) {
+        print_fixture_details();
     }
-    if (status != 0) {
-        printf("       the reboot returned %d (%s), expected 0\n", status,
-               ghost_status_name(status));
-    } else if (need_recovered && !recovered) {
-        printf("       recovered=0, expected 1: the reboot found no committed record\n");
-    } else if (epoch == UINT32_MAX) {
-        printf("       ghost_state_next_payload failed after the reboot (see the trace above)\n");
-    } else if (epoch < min_epoch) {
-        printf("       next emitted epoch %" PRIu32 ", expected >= %" PRIu32 "\n",
-               epoch, min_epoch);
-    } else if (after_epoch != UINT32_MAX && epoch <= after_epoch) {
-        printf("       next emitted epoch %" PRIu32 ", expected > %" PRIu32
-               " (the epoch emitted before the cut)\n", epoch, after_epoch);
-    }
-    print_fixture_details();
 }
 
-/* A payload that should verify gets its header fields printed when it does
- * not, so a wrong company ID, version, epoch or sector is visible. */
+/* A payload that should verify is named by its check line; the graded log
+ * does not print the packet or its expected header values again. */
 static void check_verified(const uint8_t payload[GHOST_PAYLOAD_SIZE],
                            uint64_t seed, bool accepted, const char *label)
 {
+    (void)payload;
+    (void)seed;
     record(accepted, label);
     if (!accepted) {
-        printf("       payload: ");
-        for (size_t index = 0; index < GHOST_PAYLOAD_SIZE; ++index) {
-            printf("%02x", payload[index]);
-        }
-        printf("\n");
-        printf("       bytes 0..1 company ID 0x%04x (expected 0xF00D, 16 bits), "
-               "byte 2 version %u (expected 3), bytes 4..7 epoch %" PRIu32
-               ", bytes 8..11 sector %" PRIu32 "\n",
-               (unsigned int)(payload[0] | ((unsigned int)payload[1] << 8)),
-               (unsigned int)payload[2], read_u32_le(payload + 4),
-               read_u32_le(payload + 8));
-        (void)seed;
         print_fixture_details();
     }
 }
@@ -757,9 +747,6 @@ static void test_normal_recovery_and_budget(void)
     record(flash.body_writes == 1u && flash.commit_writes == 1u,
            "journal body is followed by a distinct commit write");
     if (flash.body_writes != 1u || flash.commit_writes != 1u) {
-        printf("       expected body_writes=1 commit_writes=1  got "
-               "body_writes=%" PRIu32 " commit_writes=%" PRIu32 "\n",
-               flash.body_writes, flash.commit_writes);
         print_fixture_details();
     }
 

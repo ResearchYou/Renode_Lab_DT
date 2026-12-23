@@ -45,6 +45,28 @@ static const uint64_t siphash24_vectors[64] = {
     UINT64_C(0xe51b38608ef25f57), UINT64_C(0x958a324ceb064572),
 };
 
+/* The worked 28-byte packet from problem.md: fixture seed 0x0123456789abcdef,
+ * sector 7, epoch 41, flags GHOST_FLAG_DISTRESS. */
+static const uint8_t payload_vector[GHOST_PAYLOAD_SIZE] = {
+    0x0d, 0xf0, 0x03, 0x01, 0x29, 0x00, 0x00, 0x00,
+    0x07, 0x00, 0x00, 0x00, 0xd2, 0xb4, 0xd1, 0x35,
+    0xac, 0xc4, 0xfa, 0xfa, 0x90, 0xb8, 0x08, 0xd5,
+    0x21, 0xf7, 0x6c, 0xa7,
+};
+
+static const uint8_t epoch16_key[16] = {
+    0x2f, 0x2d, 0x37, 0x62, 0x77, 0xc7, 0x12, 0x83,
+    0xd3, 0x8c, 0x7c, 0x5b, 0xf0, 0xed, 0x5f, 0x11,
+};
+
+/* The worked 40-byte record from problem.md, byte for byte. */
+static const uint8_t worked_record[40] = {
+    0x52, 0x54, 0x53, 0x47, 0x01, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x2f, 0x2d, 0x37, 0x62, 0x77, 0xc7,
+    0x12, 0x83, 0xd3, 0x8c, 0x7c, 0x5b, 0xf0, 0xed, 0x5f, 0x11, 0x3d,
+    0xda, 0x2e, 0x28, 0xed, 0x17, 0x11, 0xc0,
+};
+
 /* Pass/fail counts per area, printed as "Suite summary by area:" at the end. */
 #define MAX_AREAS 8
 static struct {
@@ -752,6 +774,96 @@ static void test_sample_corrupted_record(void)
     }
 }
 
+/* Journal checkpoint 1: a slot whose body disagrees with its CRC-32 must be
+ * rejected; with no valid record the boot conservatively skips two leases. */
+static void test_sample_crc32_rejects_corrupt_record(void)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0123456789abcdef);
+    struct fake_flash flash;
+    fake_flash_init(&flash);
+    memcpy(flash.bytes, worked_record, sizeof(worked_record));
+    /* The worked record stores CRC 0x282EDA3D; change a body byte without
+     * updating the CRC so the record must fail the CRC check. */
+    flash.bytes[16] ^= 0x01u;
+    const struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    const int status = boot(&state, g_seed, 7u, &storage,
+                            "record whose body does not match its CRC-32");
+    check(status == 0 && state.recovered &&
+              state.epoch == 2u * GHOST_RATCHET_LEASE_EPOCHS,
+          "journal checkpoint 1: a record whose body does not match its "
+          "CRC-32 is rejected");
+    check(status == 0 && state.lease_end == 3u * GHOST_RATCHET_LEASE_EPOCHS &&
+              state.generation == 1u && state.erase_count == 0u,
+          "journal checkpoint 1: the boot then reserves a fresh lease at "
+          "epoch 32");
+    check(status == 0 && flash.last_body_offset == JOURNAL_RECORD_SIZE,
+          "journal checkpoint 1: the corrupt slot is skipped, not rewritten");
+}
+
+/* Journal checkpoint 2: decode one known committed record (magic, commit,
+ * CRC-32, generation, resume epoch and key). */
+static void test_sample_decode_worked_record(void)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0123456789abcdef);
+    struct fake_flash flash;
+    fake_flash_init(&flash);
+    memcpy(flash.bytes, worked_record, sizeof(worked_record));
+    const struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    const int status = boot(&state, g_seed, 7u, &storage,
+                            "known committed record");
+    check(status == 0 && state.recovered,
+          "journal checkpoint 2: the worked record boots as recovered state");
+    check(status == 0 && state.epoch == GHOST_RATCHET_LEASE_EPOCHS &&
+              state.lease_end == 2u * GHOST_RATCHET_LEASE_EPOCHS,
+          "journal checkpoint 2: its resume epoch 16 becomes the RAM epoch "
+          "and the boot reserves 32");
+    check(status == 0 && state.generation == 2u && state.erase_count == 0u,
+          "journal checkpoint 2: generation 1 is decoded and the boot writes "
+          "generation 2");
+    check(status == 0 && memcmp(state.epoch_key, epoch16_key,
+                                sizeof(epoch16_key)) == 0,
+          "journal checkpoint 2: the decoded key is the epoch-16 known answer");
+    check(status == 0 && next_epoch(&state, g_seed) == 16u,
+          "journal checkpoint 2: the next emitted payload is for epoch 16");
+}
+
+/* Journal checkpoint 3: all non-erased slots are corrupt, so there is no
+ * valid record at all; the boot must not trust any of them. */
+static void test_sample_all_records_corrupt(void)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0123456789abcdef);
+    struct fake_flash flash;
+    fake_flash_init(&flash);
+    memcpy(flash.bytes, worked_record, sizeof(worked_record));
+    flash.bytes[16] ^= 0x01u;
+    memcpy(flash.bytes + JOURNAL_RECORD_SIZE, worked_record,
+           sizeof(worked_record));
+    flash.bytes[JOURNAL_RECORD_SIZE] ^= 0xa5u;
+    memcpy(flash.bytes + GHOST_JOURNAL_PAGE_SIZE, worked_record,
+           sizeof(worked_record));
+    memset(flash.bytes + GHOST_JOURNAL_PAGE_SIZE + 36u, 0xff, 4u);
+    const struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    const int status = boot(&state, g_seed, 7u, &storage,
+                            "every non-erased slot corrupt");
+    check(status == 0 && state.recovered &&
+              state.epoch == 2u * GHOST_RATCHET_LEASE_EPOCHS,
+          "journal checkpoint 3: with every record corrupt no valid record is "
+          "decoded and the boot skips two leases");
+    check(status == 0 && state.lease_end == 3u * GHOST_RATCHET_LEASE_EPOCHS &&
+              state.generation == 1u && state.erase_count == 0u,
+          "journal checkpoint 3: the boot reserves generation 1 at epoch 32");
+    check(status == 0 &&
+              flash.last_body_offset == 2u * JOURNAL_RECORD_SIZE,
+          "journal checkpoint 3: the new record goes into the first erased "
+          "slot after the corrupt records");
+}
+
 int main(void)
 {
     uint8_t key[16];
@@ -781,18 +893,23 @@ int main(void)
         printf("[PASS] SipHash-2-4 all 64 vectors match\n");
     }
 
-    static const uint8_t epoch16_key[16] = {
-        0x2f, 0x2d, 0x37, 0x62, 0x77, 0xc7, 0x12, 0x83,
-        0xd3, 0x8c, 0x7c, 0x5b, 0xf0, 0xed, 0x5f, 0x11,
-    };
     const uint64_t seed = UINT64_C(0x0123456789abcdef);
     ghost_ratchet_key(seed, 16u, key);
     check_bytes(epoch16_key, key, 16, "ratchet reaches the epoch-16 known answer");
 
+    uint8_t worked_packet[GHOST_PAYLOAD_SIZE];
     uint8_t first[GHOST_PAYLOAD_SIZE];
     uint8_t rotated[GHOST_PAYLOAD_SIZE];
+    uint8_t other_seed[GHOST_PAYLOAD_SIZE];
+    ghost_build_payload(seed, 7u, 41u, GHOST_FLAG_DISTRESS, worked_packet);
     ghost_build_payload(seed, 7u, 0u, GHOST_FLAG_DISTRESS, first);
     ghost_build_payload(seed, 7u, 1u, GHOST_FLAG_DISTRESS, rotated);
+    ghost_build_payload(seed ^ 1u, 7u, 41u, GHOST_FLAG_DISTRESS, other_seed);
+    check_bytes(payload_vector, worked_packet, sizeof(worked_packet),
+                "complete 28-byte v3 payload contract vector");
+    check(ghost_payload_eid(worked_packet) !=
+              ghost_payload_eid(other_seed),
+          "ephemeral id is bound to the device seed for one epoch and sector");
     check_verified(first, ghost_verify_payload(seed, first),
                    "valid v3 payload is accepted");
     check(ghost_payload_eid(first) != ghost_payload_eid(rotated),
@@ -800,15 +917,13 @@ int main(void)
     first[3] ^= GHOST_FLAG_DISTRESS;
     check(!ghost_verify_payload(seed, first), "tampered flags are rejected");
 
+    begin_area("journal record checkpoints");
+    test_sample_crc32_rejects_corrupt_record();
+    test_sample_decode_worked_record();
+    test_sample_all_records_corrupt();
+
     begin_area("normal recovery and write budget");
     trace_reset();
-    /* The first record from the worked example in problem.md, byte for byte. */
-    static const uint8_t worked_record[40] = {
-        0x52, 0x54, 0x53, 0x47, 0x01, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x2f, 0x2d, 0x37, 0x62, 0x77, 0xc7,
-        0x12, 0x83, 0xd3, 0x8c, 0x7c, 0x5b, 0xf0, 0xed, 0x5f, 0x11, 0x3d,
-        0xda, 0x2e, 0x28, 0xed, 0x17, 0x11, 0xc0,
-    };
     struct fake_flash flash;
     fake_flash_init(&flash);
     struct ghost_storage storage = storage_for(&flash);
@@ -847,6 +962,15 @@ int main(void)
                   GHOST_RUNTIME_ENERGY_BUDGET,
           "runtime flash and advertising energy stays in budget");
 
+    begin_area("torn body recovery");
+    test_sample_torn_body();
+
+    begin_area("corrupted record");
+    test_sample_corrupted_record();
+
+    begin_area("page rollover");
+    test_sample_page_rollover();
+
     begin_area("endurance (2000 epochs)");
     trace_reset();
     struct fake_flash endurance;
@@ -867,15 +991,6 @@ int main(void)
                  "two-page journal needs one erase across 2000 epochs");
     check(status == 0 && endurance.body_writes == endurance.commit_writes,
           "every durable record has exactly one final commit");
-
-    begin_area("torn body recovery");
-    test_sample_torn_body();
-
-    begin_area("corrupted record");
-    test_sample_corrupted_record();
-
-    begin_area("page rollover");
-    test_sample_page_rollover();
 
     print_area_summary();
     printf("PROTOCOL_TESTS failures=%d\n", failures);

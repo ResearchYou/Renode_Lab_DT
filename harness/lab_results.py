@@ -21,6 +21,7 @@ import io
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, "/opt/labkit")
@@ -29,6 +30,7 @@ from labkit import Results  # noqa: E402
 SCENARIO_ID = "nrf52840-swarm-ghosttag-apocalypse"
 SCENARIO_TITLE = "GhostTag Apocalypse: offline BLE rescue-tag protocol"
 VARIANT = "participant"
+SUITE_PREFIX = "[suite] "
 
 
 def check_id(label: str) -> str:
@@ -94,12 +96,34 @@ def main() -> int:
         for name, path in (
             ("validation.json", validation_path),
             ("protocol-build.log", output / "protocol-build.log"),
-            ("protocol-tests.log", output / "protocol-tests.log"),
             ("renode.log", output / "renode.log"),
             ("tag-sample.log", output / "tag-sample.log"),
         ):
             if path.is_file():
                 results.log(name, path)
+        protocol_tests = output / "protocol-tests.log"
+        if protocol_tests.is_file():
+            lines = protocol_tests.read_text(
+                encoding="utf-8", errors="replace"
+            ).splitlines()
+            harness_lines = [line for line in lines if line.startswith(SUITE_PREFIX)]
+            participant_lines = [
+                line for line in lines if not line.startswith(SUITE_PREFIX)
+            ]
+            with tempfile.TemporaryDirectory(prefix="ghosttag-logs-") as tmp:
+                harness_path = Path(tmp) / "protocol-tests.log"
+                harness_path.write_text(
+                    "".join(line + "\n" for line in harness_lines),
+                    encoding="utf-8",
+                )
+                results.log("protocol-tests.log", harness_path)
+                if participant_lines:
+                    participant_path = Path(tmp) / "participant-output.log"
+                    participant_path.write_text(
+                        "".join(line + "\n" for line in participant_lines),
+                        encoding="utf-8",
+                    )
+                    results.log("participant output", participant_path)
         for path in sorted(output.glob("gateway-*.log")):
             results.log(path.name, path)
 
