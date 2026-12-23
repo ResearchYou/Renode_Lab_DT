@@ -1,0 +1,121 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc07-l2--ioana-popescu--20261223T120050Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 199490,
+        "output": 3138,
+        "reasoning": 3492
+      },
+      "wall_seconds": 304.1,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:01:31Z",
+      "wall_seconds": 111.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 105.221,
+      "memory_peak_bytes": 1750175744,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:04:01Z",
+      "wall_seconds": 107.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 97.738,
+      "memory_peak_bytes": 1779589120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 199490,
+    "output": 3138,
+    "reasoning": 3492
+  },
+  "wall_seconds": 304.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "understanding why HK frames were late during CAL and then every frame after it",
+        "minutes": 25,
+        "resolved_by": "reading the code and changing info_lock to a mutex plus shrinking the critical section"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "priority inversion",
+      "critical section",
+      "k_mutex vs k_sem",
+      "trace ring",
+      "param_crc"
+    ],
+    "best_moment": "Seeing all 11 checks turn green on the second run after changing the lock and moving CAL out of it.",
+    "worst_moment": "Reading run 1's report and seeing 384 late HK frames plus 282 missing, with no clear line saying which lock was the problem.",
+    "suggestions": [
+      "The failed check message could mention which thread or lock was active at the first late HK.",
+      "Add a short note in the starter comments about which lock order is expected between log_lock and info_lock.",
+      "Explain in the problem statement why running PARAM_SET's CRC in the ISR matters, since it did not fail in my run."
+    ],
+    "quote": "The lab is tricky but rewarding: if you find the lock problem, the whole report goes green at once."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

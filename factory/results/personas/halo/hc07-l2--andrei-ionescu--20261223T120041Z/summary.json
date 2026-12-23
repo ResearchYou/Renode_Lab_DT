@@ -1,0 +1,96 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc07-l2--andrei-ionescu--20261223T120041Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/halo:hc07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 86,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 716617,
+        "output": 7596,
+        "reasoning": 11186
+      },
+      "wall_seconds": 405.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:04:08Z",
+      "wall_seconds": 189.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 103.75,
+      "memory_peak_bytes": 1771249664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 716617,
+    "output": 7596,
+    "reasoning": 11186
+  },
+  "wall_seconds": 405.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 15,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "CONFIG_TICKLESS_KERNEL",
+      "Kconfig help text that names the bugs"
+    ],
+    "best_moment": "All 11 checks went green on the very first run after fixing the three concurrency faults in one pass.",
+    "worst_moment": "Opening Kconfig and seeing the three bug names spelled out in the help comment, which made the hackathon less of a diagnosis exercise.",
+    "suggestions": [
+      "Move the bug descriptions out of firmware/Kconfig help text so participants actually have to diagnose them from the report and incident logs.",
+      "Give the report the exact expected vs observed param_crc and CRC history per command to speed up debugging without hints."
+    ],
+    "quote": "A solid RTOS concurrency exercise with a realistic report, though the Kconfig comment spoils the bugs and the Zephyr build flow is not what I use at work."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

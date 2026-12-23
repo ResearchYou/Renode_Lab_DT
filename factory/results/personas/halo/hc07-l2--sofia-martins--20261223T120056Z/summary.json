@@ -1,0 +1,123 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc07-l2--sofia-martins--20261223T120056Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/halo:hc07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 628081,
+        "output": 5953,
+        "reasoning": 12061
+      },
+      "wall_seconds": 663.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:03:31Z",
+      "wall_seconds": 337.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 105.867,
+      "memory_peak_bytes": 1736114176,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:09:50Z",
+      "wall_seconds": 118.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.772,
+      "memory_peak_bytes": 1747943424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 628081,
+    "output": 5953,
+    "reasoning": 12061
+  },
+  "wall_seconds": 663.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding Zephyr locks and why info_lock being a semaphore caused the 10 ms HK latency, plus the meaning of several abbreviations",
+        "minutes": 10,
+        "resolved_by": "glossary and Kconfig help"
+      }
+    ],
+    "confusing_terms": [
+      "HK",
+      "BC",
+      "FC",
+      "CAL",
+      "ISR",
+      "torn read",
+      "priority inversion",
+      "priority inheritance",
+      "CRC-16/CCITT-FALSE"
+    ],
+    "best_moment": "Seeing all 11 checks turn green with p99 latency 0.6 ms after changing the lock type and shortening the critical section.",
+    "worst_moment": "Seeing the untouched starter stuck at a steady 10.4 ms HK latency and missing frames after DUMP_LOG, and having to work out why from the incident logs.",
+    "suggestions": [
+      "Define abbreviations like HK, BC, FC, CAL and ISR at their first use instead of only in the glossary.",
+      "Mention in the problem statement that the report's failing frame numbers can be matched against the incident windows."
+    ],
+    "quote": "It looks scary with Zephyr and Renode, but once you match the latency numbers to the lock and critical section the concurrency bugs are very logical and satisfying to fix."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

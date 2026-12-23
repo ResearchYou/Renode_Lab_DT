@@ -45,3 +45,46 @@ round produced several verified ones), but they do not measure difficulty for a 
 a DeepSeek "first-year student" reads 224 lines and three source files in one block and spots
 a priority inversion. Difficulty and time estimates in the manifests therefore stay estimates
 until humans try the labs; persona clock minutes are a lower bound.
+
+## Round 2: level 2 on `hc07-l2` (2026-12-23 12:00Z)
+
+Image `renode-lab/halo:hc07-l2` (halo after hc-07: the level is in the seeded `prj.conf`, in
+`LEVEL.md` and at the top of the statement). The same six personas, 180-minute sessions in
+30-minute blocks, all 14 hints. Directories `hc07-l2--*`. A pass is 11 of 11 checks.
+
+| Persona | Clock minutes | Lines | Runs (checks of 11) | Hints | Difficulty | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|---|
+| Ana Georgescu | 46 | 185 | 7, 10, 11 | 0 | 3 | 77.5 | 7 | passed, run 3 |
+| Andrei Ionescu | 30 | 86 | 11 | 0 | 2 | 75.0 | 8 | passed, run 1 |
+| Cristian Neagu (novice) | 30 | 60 | 7, 11 | 0 | 3 | 77.5 | 8 | passed, run 2 |
+| Darius Stan (novice) | 142 | 142 | 7, 8, 11 | 0 | 3 | 55.0 | 7 | passed, run 3 |
+| Ioana Popescu (novice) | 30 | 27 | 7, 11 | 0 | 3 | 55.0 | 7 | passed, run 2 |
+| Sofia Martins | 30 | 18 | 7, 11 | 0 | 3 | 75.0 | 7 | passed, run 2 |
+
+Six of six passed without a hint, mean SUS 69.2. Nobody doubted the level this time (round 1:
+four of six), so hc-07 did its job.
+
+The finding of the round is in the "Lines" column. Level 2 is specified as three bugs (B1
+priority inversion on `info_lock`, B2 the logbook lock-order deadlock, B3 command execution
+in the halolink interrupt handler). Sofia passed 11 of 11 with 18 changed lines and Ioana
+with 27: `info_lock` becomes a mutex, the long calibration moves out of the locked region
+(and, for Sofia, `sync_tick` counts more than one pending SYNC). Neither touched the lock
+order or the interrupt handler. Ioana wrote that she could not see why the ISR work mattered
+"since it did not fail in my run".
+
+Claims checked against the code (halo after hc-07):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| Level 2 passes with only B1 repaired (mutex plus a short critical section); B2 and B3 are still in the code | Sofia's and Ioana's final firmware (`diff` of their workspace against the surface) | **Real, and the scenario's own mutation table already says so**: `trusted/mutations/EXPECTED` lists `deadlock_fixed_only L2 FAIL: none` and `no_lock L2 FAIL: none`. "Mutation matrix 9/9" meant the runs match that table, not that every mutant dies | hc-08: for each of B1, B2, B3 a mutant "reference with only this bug put back" must fail a check, and `no_lock` (no protection of the shared snapshot) must fail `hk-consistent`; change the trusted plan or add evidence until they do, reference still 11 of 11 |
+| `firmware/Kconfig` help text names the three bugs | Andrei (worst moment), Sofia (used it) | **Real**: lines 11-14 list B1, B2 and B3 with their places | hc-08: neutral help text |
+| The 10.4 ms latency that stays after the first CAL is a one-frame SYNC backlog, not lock hold time | Cristian, Ana, Sofia (rounds 1 and 2) | Real: `sync_tick` is a binary semaphore (`K_SEM_DEFINE(sync_tick, 0, 1)`), so SYNCs that arrive during the stall are lost and the scheduler stays one frame behind. It is part of the starter's behaviour and nowhere in the statement or hints | hc-08: one hint about it (not in the statement) |
+| The report should say which lock or thread was active at the first late HK | Ana, Darius, Ioana, Cristian (four of six; also round 1) | A real improvement: the TRACE reply carries lock events but only for the last 64 | idea after hc-08: lock holder per late window in the report |
+| `param_crc` ordering between a PARAM_SET just before a SYNC and the HK that follows is not stated | Ana | Real: the uplink check expects the HK to include PARAM_SETs acked before the SYNC; the statement gives the rule in half a sentence | hc-08: one sentence with an example |
+| Abbreviations (HK, BC, FC, CAL, ISR) only in the glossary | Sofia | Minor | hc-08: expand at first use |
+
+What this says about the lab: usability is fine at both levels; the weakness is again
+validity. HALO's level 2 does not make the participant find two of its three bugs, and the
+project's own mutation file recorded that as "expected". From now on a mutation table counts
+as passed only when every mutant that puts a specified bug back fails a check; survivors are
+listed as defects.

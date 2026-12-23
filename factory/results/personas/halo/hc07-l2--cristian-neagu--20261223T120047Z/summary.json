@@ -1,0 +1,118 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc07-l2--cristian-neagu--20261223T120047Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 508974,
+        "output": 4710,
+        "reasoning": 5187
+      },
+      "wall_seconds": 396.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:01:15Z",
+      "wall_seconds": 98.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.766,
+      "memory_peak_bytes": 1741209600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:04:16Z",
+      "wall_seconds": 182.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 105.107,
+      "memory_peak_bytes": 1768869888,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 508974,
+    "output": 4710,
+    "reasoning": 5187
+  },
+  "wall_seconds": 396.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 21,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Reading the run 1 report, I thought CAL holding info_lock was the whole story, but the HK latency stayed stuck around 10.4 ms because bus_sched kept a permanent one-frame SYNC backlog after the stall.",
+        "minutes": 6,
+        "resolved_by": "reading bus_sched.c and the incident log"
+      }
+    ],
+    "confusing_terms": [
+      "torn read",
+      "priority inheritance",
+      "nearest-rank p99",
+      "DUMP_LOG last flag semantics"
+    ],
+    "best_moment": "Seeing the second run come back 101/101 in two runs with p99 at 0.6 ms.",
+    "worst_moment": "Staring at incident b2 where HK just dies after DUMP_LOG at 7 s before realizing it was a lock-order deadlock between log_lock and info_lock.",
+    "suggestions": [
+      "Put the lock-order diagram next to the incident files so people spot the inversion faster.",
+      "Make the report show a quick diff of which window got better between runs."
+    ],
+    "quote": "It's a solid 2 a.m. hackathon lab: four nasty concurrency bugs, and if you actually read the incident logs and fix the locks you can green it in two runs."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

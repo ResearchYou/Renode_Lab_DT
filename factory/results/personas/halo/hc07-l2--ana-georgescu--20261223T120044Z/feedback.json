@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Uplink check: HK param_crc mismatches at frames 607, 608 and 618 after deferring commands to a thread, because meteo_calibrate held params_lock across the 64 floating-point evaluations and the BC expects HK param_crc to include PARAM_SETs sent before the SYNC.", "minutes": 8, "resolved_by": "own analysis of the BC evidence log"}
+  ],
+  "confusing_terms": [
+    "param_crc expectation in HK versus ACK ordering after a PARAM_SET sent just before a SYNC",
+    "the incident extracts showing a constant ~10.4 ms latency before any CAL, which is the semaphore-saturation phase offset rather than raw lock hold time"
+  ],
+  "best_moment": "Seeing the HK latency drop from a permanent 10.4 ms offset to p99 0.6 ms once the sync_tick saturation and lock issues were fixed.",
+  "worst_moment": "The uplink param_crc failure on the second run, where the ACKs were delayed by the lock held during CAL and the HK frames exposed the race.",
+  "suggestions": [
+    "Add a note in the report about the param_crc ordering rule between SYNC, PARAM_SET and ACK.",
+    "Make the error messages point at the specific command or lock involved, not just the frame numbers.",
+    "Include a trace view or timeline that shows which thread held which lock around the late HKs."
+  ],
+  "quote": "A sharp real-time concurrency clinic: three realistic Zephyr bugs that are painful to debug but cleanly observable once you trust the evidence log."
+}

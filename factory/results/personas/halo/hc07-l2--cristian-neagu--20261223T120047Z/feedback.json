@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 21,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Reading the run 1 report, I thought CAL holding info_lock was the whole story, but the HK latency stayed stuck around 10.4 ms because bus_sched kept a permanent one-frame SYNC backlog after the stall.", "minutes": 6, "resolved_by": "reading bus_sched.c and the incident log"}],
+  "confusing_terms": ["torn read", "priority inheritance", "nearest-rank p99", "DUMP_LOG last flag semantics"],
+  "best_moment": "Seeing the second run come back 101/101 in two runs with p99 at 0.6 ms.",
+  "worst_moment": "Staring at incident b2 where HK just dies after DUMP_LOG at 7 s before realizing it was a lock-order deadlock between log_lock and info_lock.",
+  "suggestions": ["Put the lock-order diagram next to the incident files so people spot the inversion faster.", "Make the report show a quick diff of which window got better between runs."],
+  "quote": "It's a solid 2 a.m. hackathon lab: four nasty concurrency bugs, and if you actually read the incident logs and fix the locks you can green it in two runs."
+}
