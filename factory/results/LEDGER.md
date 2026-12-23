@@ -574,3 +574,13 @@ The `persist_state` and `restore_state` comments now say what must hold afterwar
 longer list the steps; the steps are hints 3 to 6. The persona hint file
 (`factory/personas/hints/stm32f4-yubikey-l3.md`) is now a copy of the scenario's
 `docs/hints.md`. Persona round 9 on `yk09` started 13:11 with the same six personas.
+
+### Check-in 13:14 (2026-12-23): relay rebooted, wave 3 running
+
+Since 11:14: wave 2 fully reviewed and pushed (qn05 last), relay rebooted for the system
+upgrade and back in two minutes, wave 3 dispatched at 13:01. Already reviewed from wave 3:
+bms06 and yk09. Running: rmode (two probe runs done), hc06 (task statement committed in its
+worktree, runs in progress), ps05, bms07, and two persona rounds (GhostTag on `gt17`: three
+of five sessions ended "passed" within ten minutes; YubiKey round 9 on `yk09`: one of six).
+FEP 200, owner token valid until 2026-12-24 11:04, metered balance 3.45 USD (nothing ran
+there since 12:07), cloud_s1 8 GB free.
