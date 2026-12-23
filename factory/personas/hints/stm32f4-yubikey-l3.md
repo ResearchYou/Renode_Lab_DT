@@ -12,28 +12,27 @@ challenge) pairs in the ring. Request 7 needs the counter, requests 8 and 9 need
 must be in flash sector 1 (0x08004000, 16 KiB) before the cut, so write after every accepted
 AUTH (`persist_state`), and read them back once at boot (`restore_state`).
 
-## Hint 3: use the given driver
-The flash driver is already in firmware/main.c: `flash_erase_sector1`, `flash_program_word`,
-`flash_unlock`, `flash_lock` and `flash_wait_idle` work; you do not need to touch FLASH_CR
-yourself. Call `flash_erase_sector1` before the first write, then `flash_unlock`, your
-`flash_program_word` calls, and `flash_lock`. problem.md has the FLASH_CR sequence the driver
-follows in case you want to know what it does.
+## Hint 3: use the given helpers
+The flash driver and the record format are already in firmware/main.c. You do not design a
+layout or touch FLASH_CR. `persist_state` is: `record_from_state(&rec)`, then the first slot
+where `record_is_blank(slot)` is true, then `record_write(slot, &rec)`. `restore_state` is: for
+every slot with `record_valid(slot)`, `record_read` it and keep the one with the highest
+counter; then `record_to_state(&newest)`. Write `persist_state` first and run once.
 
-## Hint 4: erase first, always
-In this emulator a word that was never erased reads 0x00000000, not 0xFF, and programming it
-"succeeds". If your code looks for the first 0xFFFFFFFF word to find a free slot, it finds none
-on a fresh sector. Erase sector 1 when it holds nothing of yours, before the first write.
+## Hint 4: a fresh sector is not blank here
+In this emulator a word that was never erased reads 0x00000000, not 0xFFFFFFFF, so on the first
+boot `record_is_blank` is false for every slot. When no slot is blank, `persist_state` erases
+sector 1 with `flash_erase_sector1(0)` and writes slot 0; `restore_state` erases sector 1 even
+when it found no valid record, so later writes find blank slots.
 
-## Hint 5: a record format you can find again
-Give every record a fixed size and a magic word, so `restore_state` can tell your records from
-garbage and stop at the first word that is not one. Appending one record per accepted AUTH is
-simpler than rewriting a block: the counter is the newest record's counter, the ring is the
-newest 8 records' pairs.
+## Hint 5: the newest record is the highest counter
+Do not take the last valid slot: after a boot compacts the sector, slot 0 holds the restored
+record and later records follow it. Compare `counter` and keep the largest.
 
-## Hint 6: the sector fills up
-16 KiB holds a few hundred small records. At boot, after you restored the state, erase the
-sector and write the state back compactly (the ring plus the counter), so the log never runs
-out of room. Never erase before you have restored.
+## Hint 6: compact at boot, after loading
+After `record_to_state`, erase sector 1 and write the same record back to slot 0 with
+`record_write`, so the sector never fills between power cuts. Load first, then erase: erasing
+before you have read the newest record throws the state away.
 
 ## Hint 7: what must not change
 Level 2.1's rules (pair identity, the 8-slot ring, the stale rule with `<`, the check order)

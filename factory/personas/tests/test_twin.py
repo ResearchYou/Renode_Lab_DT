@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+
+import twin
 from pathlib import Path
 
 TWIN = Path(__file__).resolve().parents[1] / "twin.py"
@@ -108,6 +110,12 @@ def test_participant_view_hides_lab_markers(session: Path) -> None:
     workspace = Path(read_state(session)["workspace"])
     saved = (workspace / "logs" / "run-01.log").read_text()
     assert saved == "build ok\n[PASS] frame crc\n[FAIL] replay refused: got accept\n"
+
+
+def test_participant_view_names_report_html_only_when_written() -> None:
+    log = "@@LAB_START@@\nbuild ok\n"
+    assert "Full report:" not in twin.participant_view(log, None, "logs/run-01.log", has_report=False)
+    assert twin.participant_view(log, None, "logs/run-01.log").rstrip().endswith("Full report: output/report.html")
 
 
 def test_long_log_shows_head_and_tail_and_saves_the_whole_log(session: Path) -> None:

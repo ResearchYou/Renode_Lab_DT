@@ -147,8 +147,10 @@ def save_log(workspace: Path, name: str, lines: list[str]) -> str:
     return f"logs/{name}"
 
 
-def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "") -> str:
-    """Exactly what the persona sees: the log without lab markers, then the report, then pointers."""
+def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "",
+                     has_report: bool = True) -> str:
+    """Exactly what the persona sees: the log without lab markers, then the report, then pointers.
+    The report.html pointer appears only when the image wrote one."""
     lines = strip_markers(log)
     parts = [visible_lines(lines, saved_as)]
     if results is not None:
@@ -166,7 +168,8 @@ def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "
                 parts.append(f"    hint: {check['hint']}")
     if saved_as:
         parts.append(f"Full log: {saved_as}")
-    parts.append("Full report: output/report.html")
+    if has_report:
+        parts.append("Full report: output/report.html")
     return "\n".join(parts) + "\n"
 
 
@@ -306,7 +309,8 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
             passed, failed = count_markers(log.splitlines())
             total = passed + failed
         saved_as = save_log(workspace, f"run-{run_dir.name[1:]}.log", strip_markers(log))
-        view = participant_view(log, results, saved_as)
+        has_report = (run_dir / "output" / "output" / "report.html").is_file()
+        view = participant_view(log, results, saved_as, has_report)
         (run_dir / "participant.txt").write_text(view, encoding="utf-8")
         collect_output(run_dir, workspace / "output")
         print(view)
