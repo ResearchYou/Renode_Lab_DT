@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 14:39 (relay time).
+Last update: 2026-12-23 14:41 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -47,6 +47,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min |
 | bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min |
 | yk11 | FEP | YubiKey level 3 mutation matrix (15 mutants, 29 checks) and `docs/MEASUREMENTS.md` | `w4-yk11.txt` | 8a798ebf-3576-4edf-b74f-61bf5998f4cf | 120 min |
+| qd01 | FEP | UnderDeck (new scenario, branch `stm32f4/quad-altitude-hold`, worktree `~/lab-wt/quad`): trusted plant `QuadPlant.cs` from the spike, test firmware, Python reference model and `check_plant.py` | `w4-qd01.txt` | 6b2b1f10-0ec8-4174-8fcb-04e3973c2721 | 150 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed

@@ -845,3 +845,12 @@ Asked the owner: `performance` governor on the three nodes.
 Both briefs carry the rule from HALO round 2: a mutant that puts a specified wrong behaviour
 back and fails nothing is a `SURVIVES (defect)` row, and a check no mutant kills is listed.
 Still running from wave 3: ps05 (limit 14:51), hc08 (limit 16:26).
+
+### UnderDeck started (14:40)
+
+Branch `stm32f4/quad-altitude-hold` from the blueprint without the credential file
+(`fix/remove-tracked-credentials` 0bfff7e), spike `dev/spike-quad` 6bb3f5d copied to
+`spike/quad-plant` (68985af), pushed. Worker qd01 (FEP, 6b2b1f10, brief `w4-qd01.txt`): the
+trusted plant with a Python reference model; the goal check compares the C# physics with the
+Python model tick by tick (2 mm, 5 mm/s). Decision taken for the spec: the motor command is
+the hub registers `MOTOR0..3`; TIM3 read-back is dropped (stale in a closed loop, spike Q2).
