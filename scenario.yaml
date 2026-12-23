@@ -1,0 +1,28 @@
+id: quakenet
+title: "QuakeNet: earthquake early warning for Bucharest"
+hardware:
+  - 6x STM32F4 (Cortex-M4F) MEMS accelerometer stations on a shared 9600-baud radio
+  - 1x STM32F4 trusted network controller (n7) and radio sniffer
+  - Renode stm32f4_disco machines with the QnAccel sensor model
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes: {novice: 240, intermediate: 150, expert: 75}
+learning_goals:
+  - Read a memory-mapped accelerometer FIFO from its level interrupt and buffer samples with local timestamps.
+  - Synchronise a drifting local clock to a TDMA beacon master with a phase-locked loop or regression and hold over lost beacons.
+  - Filter acceleration data with a band-pass filter and detect a P-wave onset with an STA/LTA detector without false picks.
+  - Report sensor health from a flat-line RMS test and pack status bits into the HEARTBEAT payload.
+  - Schedule frames in their TDMA slot using network time and retransmit when the beacon ACK bit is missing.
+  - Diagnose multi-machine Renode runs from the network controller's frame log and the six core checks.
+prerequisites:
+  - C programming with fixed-width integers, structs and ring buffers.
+  - Zephyr basics: threads, timers, GPIO interrupts and USART.
+  - Sampling, RMS/STA/LTA ratios and a first-order/biquad digital filter.
+  - TDMA slot timing, frame formats and CRC-16.
+checks:
+  - heartbeat-rate
+  - sync-accuracy
+  - pick-accuracy
+  - no-false-pick
+  - sensor-health
+  - retransmit
