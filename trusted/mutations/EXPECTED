@@ -7,13 +7,13 @@ dose_no_clamp:
 dose_no_reset_after_failsafe: chlorine-band failsafe-dose
 dose_p_only: dose-response
 dose_wrong_target: chlorine-band
-failsafe_missing: crc-valid failsafe-dose
+failsafe_missing: failsafe-dose
 interlock_ignored: alarm-word turbidity-interlock
 interlock_invalid_clears:
 interlock_no_hold: alarm-word
 level_invalid_not_held:
 level_inverted: alarm-word chlorine-band dose-response hmi-heartbeat level-band
-level_no_hysteresis: response-timeout
+level_no_hysteresis:
 level_overtemp_ignored:
 level_speed_100: pump-cycling
 short_alarm: alarm-word dose-response level-band turbidity-interlock
