@@ -7,7 +7,13 @@
  * bytes at a time (one GET in flight, repeat after 300 ms, abort after three silent repeats),
  * hashes header bytes 0x00..0x1F and the payload with sp_sha256, compares with the header's
  * sha256 field, sends RESULT (0 or 6) and logs "TS t=<us> st=<id> done bytes=<n> sha=<ok|bad>".
- * It writes no flash.
+ *
+ * For the winter power-cut run (sp06) it writes each received chunk to the inactive slot B
+ * (flash offset 0x40000, erased before the first write) and persists a one-word progress
+ * marker in reserved sector 3 (0x0C000) after every chunk, so after `machine Reset` it resumes
+ * at the last durable offset and re-hashes the slot at the end. It is a stand-in, not the
+ * reference bootloader: no signature check, no boot-state journal (sectors 1-2 stay blank),
+ * no trial boot, no rollback and no CONFIRMED frame.
  */
 #include <stdarg.h>
 #include <stdio.h>
@@ -16,6 +22,7 @@
 #include <string.h>
 
 #include <zephyr/device.h>
+#include <zephyr/drivers/flash.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/irq.h>
 #include <zephyr/kernel.h>
@@ -25,6 +32,16 @@
 #include "sp_sha256.h"
 
 #define ROLE_ADDR 0x080FC000u
+#define FLASH_SLOT_B_OFF 0x40000u /* flash offset of slot B (0x08040000) */
+#define FLASH_SLOT_B_SIZE 0x20000u
+#define FLASH_PROG_OFF 0x0C000u /* reserved sector 3, 16 KiB: stand-in progress marker */
+#define FLASH_PROG_SIZE 0x4000u
+#define PROG_MAGIC 0x53505450u /* "SPTP" */
+/* The power-cut driver writes the virtual microseconds of the cut into flash sector 4 before
+ * `machine Reset`; the fresh boot adds that base to k_uptime_get() so its TS lines stay in
+ * the run's virtual timeline while the station's own uptime restarts at 0. */
+#define BOOT_TIME_ADDR 0x08010000u
+#define BOOT_TIME_MAGIC 0x53504254u /* "SPBT" */
 #define RING_LEN 16384u
 #define RX_CHUNK 32u
 #define WORK_LOOP_US 250u
@@ -41,10 +58,19 @@
 /* One character time at the hub's line rate (115200 8N1 = 86.8 us); sleeps round up to the
  * 10 kHz tick (100 us). */
 #define BYTE_TIME_US 100u
+/* Shared-radio medium access: the hub interleaves bytes from two senders that overlap, so a
+ * station sends only after the channel has been quiet for QUIET_US (longer than the 4 ms frame
+ * silence of spec section 4) and after its turn in an id-ordered round robin. `last_winner` is
+ * the station that last transmitted (or the target of the last gateway DATA); the next station
+ * in id order gets slot 0. Slots are SLOT_US apart and a station frame is at most 21 bytes
+ * (~4 ms at the 100 us byte pace), so one turn fits in a slot without overlapping the next. */
+#define QUIET_US 4000u
+#define TX_SLOT_US 8000u
 #define HELLO_COUNTER 1u
 #define STATION_ID_MAX 3u
 
 static const struct device *const radio = DEVICE_DT_GET(DT_NODELABEL(usart3));
+static const struct device *const flash_dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_flash_controller));
 
 static uint8_t ring[RING_LEN];
 static volatile uint32_t ring_head;
@@ -62,7 +88,30 @@ K_THREAD_STACK_DEFINE(logger_stack, 4096);
 
 static uint8_t self_id;
 static uint8_t seq_next;
+static uint32_t boot_base_us;
 static uint64_t now_us;
+
+static uint64_t abs_now_us(void)
+{
+    return (uint64_t)boot_base_us + (uint64_t)k_uptime_get() * 1000u;
+}
+static uint64_t last_rx_us;
+static uint8_t last_winner; /* 0 before any frame; 1..3 station id */
+static uint8_t tx_pending_buf[SP_MAX_FRAME];
+static size_t tx_pending_len;
+static bool tx_pending;
+static uint64_t tx_pending_since;
+static bool tx_pending_is_get;
+static uint32_t tx_pending_get_off;
+static bool boot_completed; /* this boot already sent RESULT/done for a full slot */
+static struct {
+    uint32_t magic;
+    uint32_t image_id;
+    uint32_t offset;
+    uint32_t crc;
+} prog_rec;
+static uint8_t tx_pending_is_result;
+static uint8_t tx_pending_result_code;
 
 static void log_post(const char *fmt, ...)
 {
@@ -109,6 +158,7 @@ static void radio_drain(void)
         if (got <= 0) {
             break;
         }
+        last_rx_us = abs_now_us();
         for (int i = 0; i < got; i++) {
             uint32_t next = (ring_head + 1u) % RING_LEN;
 
@@ -139,17 +189,6 @@ static bool poll_rx(struct sp_frame *f)
     }
 }
 
-static void send_frame(uint8_t dst, uint8_t type, const uint8_t *payload, size_t len)
-{
-    uint8_t wire[SP_MAX_FRAME];
-    size_t n = sp_frame_build(dst, self_id, type, seq_next++, payload, len, wire, sizeof(wire));
-
-    for (size_t i = 0; i < n; i++) {
-        uart_poll_out(radio, wire[i]);
-        k_usleep(BYTE_TIME_US);
-    }
-}
-
 struct session {
     bool active;
     uint8_t image_id;
@@ -167,6 +206,101 @@ struct session {
 
 static struct session sess;
 
+/* Queue one frame for the medium-access sender; the main loop transmits it when the channel
+ * is quiet and this station's round-robin slot has come. */
+static void queue_frame(uint8_t dst, uint8_t type, const uint8_t *payload, size_t len)
+{
+    size_t n;
+
+    if (tx_pending) {
+        if (!tx_pending_is_get && !tx_pending_is_result) {
+            tx_pending = false; /* a queued HELLO yields to a protocol answer */
+        } else {
+            return;
+        }
+    }
+    n = sp_frame_build(dst, self_id, type, seq_next++, payload, len, tx_pending_buf,
+                       sizeof(tx_pending_buf));
+    if (n == 0u) {
+        return;
+    }
+    tx_pending_len = n;
+    tx_pending = true;
+    tx_pending_since = abs_now_us();
+}
+
+static void tx_maybe_send(void)
+{
+    uint8_t rank;
+    uint64_t base;
+
+    if (!tx_pending) {
+        return;
+    }
+    now_us = abs_now_us();
+    base = last_rx_us + QUIET_US;
+    if (now_us < base) {
+        return;
+    }
+    if (tx_pending_since > base) {
+        base = tx_pending_since;
+    }
+    rank = (uint8_t)((self_id + 3u - last_winner - 1u) % 3u);
+    if (now_us < base + (uint64_t)rank * TX_SLOT_US) {
+        return;
+    }
+    tx_pending = false;
+    if (tx_pending_is_get) {
+        log_post("TS t=%u GET id=%u off=%u max=%u", (unsigned)now_us, (unsigned)sess.image_id,
+                 (unsigned)tx_pending_get_off, (unsigned)SP_MAX_DATA);
+        sess.last_tx_us = now_us;
+        tx_pending_is_get = false;
+    } else if (tx_pending_is_result) {
+        log_post("TS t=%u RESULT id=%u code=%u", (unsigned)now_us, (unsigned)sess.image_id,
+                 tx_pending_result_code);
+        tx_pending_is_result = false;
+    }
+    for (size_t i = 0; i < tx_pending_len; i++) {
+        uart_poll_out(radio, tx_pending_buf[i]);
+        k_usleep(BYTE_TIME_US);
+    }
+    last_winner = self_id;
+    radio_drain();
+}
+
+static uint32_t prog_crc(uint32_t magic, uint32_t image_id, uint32_t offset)
+{
+    return magic ^ image_id ^ offset ^ 0xA5A55A5Au;
+}
+
+static uint32_t load_progress(uint8_t image_id)
+{
+    if (flash_read(flash_dev, FLASH_PROG_OFF, &prog_rec, sizeof(prog_rec)) != 0) {
+        return 0;
+    }
+    if (prog_rec.magic != PROG_MAGIC || prog_rec.image_id != image_id ||
+        prog_rec.crc != prog_crc(prog_rec.magic, prog_rec.image_id, prog_rec.offset)) {
+        return 0;
+    }
+    return prog_rec.offset;
+}
+
+static void save_progress(uint8_t image_id, uint32_t offset, bool log_it)
+{
+    int rc;
+
+    (void)flash_erase(flash_dev, FLASH_PROG_OFF, FLASH_PROG_SIZE);
+    log_post("TS t=%u ERASE st=%u sector=3", (unsigned)now_us, self_id);
+    prog_rec.magic = PROG_MAGIC;
+    prog_rec.image_id = image_id;
+    prog_rec.offset = offset;
+    prog_rec.crc = prog_crc(PROG_MAGIC, image_id, offset);
+    rc = flash_write(flash_dev, FLASH_PROG_OFF, &prog_rec, sizeof(prog_rec));
+    if (rc == 0 && log_it) {
+        log_post("TS t=%u PROGRESS st=%u off=%u", (unsigned)now_us, self_id, (unsigned)offset);
+    }
+}
+
 static void send_hello(void)
 {
     struct sp_hello h = {
@@ -179,7 +313,7 @@ static void send_hello(void)
     uint8_t payload[SP_HELLO_LEN];
 
     sp_hello_pack(&h, payload);
-    send_frame(SP_ADDR_GATEWAY, SP_T_HELLO, payload, sizeof(payload));
+    queue_frame(SP_ADDR_GATEWAY, SP_T_HELLO, payload, sizeof(payload));
 }
 
 static void send_get(uint32_t offset)
@@ -192,9 +326,9 @@ static void send_get(uint32_t offset)
     uint8_t payload[SP_GET_LEN];
 
     sp_get_pack(&g, payload);
-    send_frame(SP_ADDR_GATEWAY, SP_T_GET, payload, sizeof(payload));
-    log_post("TS t=%u GET id=%u off=%u max=%u", (unsigned)now_us, sess.image_id,
-             (unsigned)offset, (unsigned)SP_MAX_DATA);
+    tx_pending_is_get = true;
+    tx_pending_get_off = offset;
+    queue_frame(SP_ADDR_GATEWAY, SP_T_GET, payload, sizeof(payload));
 }
 
 static void send_result(uint8_t code)
@@ -206,18 +340,22 @@ static void send_result(uint8_t code)
     uint8_t payload[SP_RESULT_LEN];
 
     sp_result_pack(&r, payload);
-    send_frame(SP_ADDR_GATEWAY, SP_T_RESULT, payload, sizeof(payload));
-    log_post("TS t=%u RESULT id=%u code=%u", (unsigned)now_us, sess.image_id, code);
+    tx_pending_is_result = true;
+    tx_pending_result_code = code;
+    queue_frame(SP_ADDR_GATEWAY, SP_T_RESULT, payload, sizeof(payload));
 }
+
+static void session_complete(void);
 
 static void session_start(const struct sp_offer *o)
 {
+    uint32_t resume;
+
     sess.active = true;
     sess.image_id = o->image_id;
     sess.slot = o->slot;
     sess.version = o->version;
     sess.size = o->size;
-    sess.offset = 0;
     sess.repeats = 0;
     sp_sha256_init(&sess.hash);
     sess.hash_started = false;
@@ -225,8 +363,22 @@ static void session_start(const struct sp_offer *o)
     memset(sess.header, 0xFF, sizeof(sess.header));
     log_post("TS t=%u OFFER id=%u ver=%u slot=%u size=%u", (unsigned)now_us, o->image_id,
              (unsigned)o->version, o->slot, (unsigned)o->size);
-    send_get(0);
+    resume = load_progress(o->image_id);
+    if (resume > o->size) {
+        resume = 0;
+    }
+    if (resume == 0u) {
+        (void)flash_erase(flash_dev, FLASH_SLOT_B_OFF, FLASH_SLOT_B_SIZE);
+        log_post("TS t=%u ERASE st=%u sector=6", (unsigned)now_us, self_id);
+        save_progress(o->image_id, 0u, false);
+    }
+    sess.offset = resume;
+    if (sess.offset >= sess.size) {
+        session_complete();
+        return;
+    }
     sess.last_tx_us = now_us;
+    send_get(sess.offset);
 }
 
 /* Hash header[0..0x1F] and the payload: the bytes that clear the signature check's digest. */
@@ -265,21 +417,43 @@ static void hash_chunk(uint32_t offset, const uint8_t *data, size_t len)
     }
 }
 
+/* Re-hash the whole image from slot B flash (works after a reset resume too): sha256 over
+ * header[0..0x1F] || payload, compared with the header's sha256 field. */
 static void session_complete(void)
 {
     uint8_t digest[SP_SHA256_LEN];
+    uint8_t header[SP_HEADER_SIZE];
+    uint8_t chunk[512];
+    struct sp_sha256 hash;
     struct sp_image_header h;
+    uint32_t pos;
     bool ok = false;
 
-    if (sess.hash_started && sess.payload_seen
-        && sp_header_parse(sess.header, sizeof(sess.header), &h) == 0) {
-        sp_sha256_final(&sess.hash, digest);
-        ok = memcmp(digest, h.sha256, SP_HASH_LEN) == 0;
+    if (flash_read(flash_dev, FLASH_SLOT_B_OFF, header, sizeof(header)) == 0 &&
+        sp_header_parse(header, sizeof(header), &h) == 0 &&
+        sess.size >= SP_HEADER_SIZE && sess.size - SP_HEADER_SIZE == h.payload_size) {
+        sp_sha256_init(&hash);
+        sp_sha256_update(&hash, header, SP_HEADER_HASHED);
+        pos = SP_PAYLOAD_OFFSET;
+        while (pos < sess.size) {
+            size_t take = (sess.size - pos) > sizeof(chunk) ? sizeof(chunk) : (sess.size - pos);
+
+            if (flash_read(flash_dev, FLASH_SLOT_B_OFF + pos, chunk, take) != 0) {
+                break;
+            }
+            sp_sha256_update(&hash, chunk, take);
+            pos += (uint32_t)take;
+        }
+        if (pos >= sess.size) {
+            sp_sha256_final(&hash, digest);
+            ok = memcmp(digest, h.sha256, SP_HASH_LEN) == 0;
+        }
     }
     send_result(ok ? SP_RESULT_OK : SP_RESULT_HASH_MISMATCH);
     log_post("TS t=%u st=%u done bytes=%u sha=%s", (unsigned)now_us, self_id,
              (unsigned)sess.offset, ok ? "ok" : "bad");
     sess.active = false;
+    boot_completed = true;
 }
 
 static void handle_data(const struct sp_frame *f)
@@ -310,14 +484,28 @@ static void handle_data(const struct sp_frame *f)
     if (sess.hash_started) {
         hash_chunk(offset, data, len);
     }
+    if (flash_write(flash_dev, FLASH_SLOT_B_OFF + offset, data, len) != 0) {
+        log_post("TS t=%u FLASH_ERR st=%u off=%u", (unsigned)now_us, self_id,
+                 (unsigned)offset);
+    }
     sess.offset += (uint32_t)len;
+    save_progress(image_id, sess.offset, true);
     sess.repeats = 0;
     if (sess.offset >= sess.size) {
+        if (tx_pending && tx_pending_is_get) {
+            tx_pending = false;
+            tx_pending_is_get = false;
+        }
         session_complete();
         return;
     }
-    send_get(sess.offset);
+    /* A retry for the old offset may still be queued; replace it with the next GET. */
+    if (tx_pending && tx_pending_is_get) {
+        tx_pending = false;
+        tx_pending_is_get = false;
+    }
     sess.last_tx_us = now_us;
+    send_get(sess.offset);
 }
 
 static void handle_offer(const struct sp_frame *f)
@@ -336,11 +524,22 @@ static void handle_offer(const struct sp_frame *f)
     if (sess.active && sess.image_id == o.image_id && sess.offset > 0u) {
         return; /* already receiving this image */
     }
+    if (!sess.active && boot_completed && load_progress(o.image_id) >= o.size) {
+        return; /* this boot already delivered the complete image */
+    }
     session_start(&o);
 }
 
 static void handle_frame(const struct sp_frame *f)
 {
+    /* Every station hears the whole hub: track which station last used the channel so the
+     * round-robin order rotates (the source of a station frame, or the target of gateway DATA). */
+    if (f->src >= SP_ADDR_STATION_MIN && f->src <= STATION_ID_MAX) {
+        last_winner = f->src;
+    } else if (f->type == SP_T_DATA && f->dst >= SP_ADDR_STATION_MIN &&
+               f->dst <= STATION_ID_MAX) {
+        last_winner = f->dst;
+    }
     if (f->dst != self_id && f->dst != SP_ADDR_BROADCAST) {
         return;
     }
@@ -364,7 +563,7 @@ static void poll_timers(void)
     if ((polls & 0x3FFFu) == 0u) {
         log_post("TS t=%u POLLS n=%u", (unsigned)now_us, (unsigned)polls);
     }
-    if (sess.active && now_us - sess.last_tx_us >= RETRY_US) {
+    if (sess.active && !tx_pending && now_us - sess.last_tx_us >= RETRY_US) {
         if (sess.repeats >= MAX_SILENT_REPEATS) {
             log_post("TS t=%u ABORT st=%u bytes=%u", (unsigned)now_us, self_id,
                      (unsigned)sess.offset);
@@ -395,13 +594,21 @@ int main(void)
     }
     sp_parser_init(&parser);
     /* RX and TX are polled (radio_drain, send_frame): no USART interrupt is enabled. */
-    now_us = (uint64_t)k_uptime_get() * 1000u;
-    next_hello = now_us + 200000u; /* let the other nodes come up before the first HELLO */
-    printk("TS t=%u BOOT st=%u\n", (unsigned)now_us, self_id);
+    {
+        uint32_t magic = *(const volatile uint32_t *)BOOT_TIME_ADDR;
+        uint32_t base = *(const volatile uint32_t *)(BOOT_TIME_ADDR + 4u);
+
+        boot_base_us = (magic == BOOT_TIME_MAGIC) ? base : 0u;
+    }
+    now_us = abs_now_us();
+    next_hello = now_us + 300000u; /* let the gateway's boot STATUS? burst finish */
+    printk("TS t=%u BOOT st=%u ver=%u slot=0 trial=0 attempts=0 id=0 uptime_us=%u\n",
+           (unsigned)now_us, self_id, (unsigned)(0x00010000u),
+           (unsigned)k_uptime_get() * 1000u);
 
     while (true) {
         k_usleep(WORK_LOOP_US);
-        now_us = (uint64_t)k_uptime_get() * 1000u;
+        now_us = abs_now_us();
         radio_drain();
         while (poll_rx(&f)) {
             handle_frame(&f);
@@ -412,10 +619,11 @@ int main(void)
                      (unsigned)parser.len_errors, (unsigned)parser.sync_skips);
         }
         poll_timers();
-        if (now_us >= next_hello) {
+        if (now_us >= next_hello && !tx_pending) {
             send_hello();
             next_hello = now_us + HELLO_PERIOD_US;
         }
+        tx_maybe_send();
     }
     return 0;
 }

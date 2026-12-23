@@ -13,7 +13,7 @@
 # that says so.
 # Work dir: $SP_WORK (default /tmp/sp-gw). Prints the wall time and peak memory of the Renode
 # run (/usr/bin/time -v), the check_transfer.py output and "transfer: PASS|FAIL"; exit 0 only
-# on PASS.
+# on PASS. SP_RENODE_MODE=hold|plain|eof selects the Renode launch mode (default hold).
 set -euo pipefail
 
 # Print the default virtual seconds for N and exit (used by the tools tests).
@@ -70,11 +70,28 @@ python3 "$TOOLS/gen_resc_gw.py" --gateway "$GW_ELF" --station "$TS_ELF" --images
 
 rc=0
 t0=$(date +%s%N)
-# Renode's stdin is held open on purpose: with --console and a closed stdin its heap grows
-# about 15 MB per wall second (2.39 GB for one station; 0.77 GB with stdin open, run
-# rv-sp-n1-v50-stdin).
-timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt" renode --disable-xwt --console --plain \
-    "$WORK/run/gw.resc" < <(sleep 7200) >"$WORK/run/renode.out" 2>"$WORK/run/renode.err" || rc=$?
+# Renode launch mode (SP_RENODE_MODE, see trusted/README.md):
+#   hold (default):  stdin held open, colour console (fastest in the sp06 three-station table:
+#                    sp06-n3-hold 659.9 s / 0.72 GiB, sp06-n3-plain 684.9 s / 0.76 GiB)
+#   plain:           stdin held open + --plain (QuakeNet's default)
+#   eof:             stdin at end of file; its heap grows with wall time (OOMKilled at 6 GiB after
+#                    473.6 s on three stations, sp06-n3-eof)
+MODE="${SP_RENODE_MODE:-hold}"
+case "$MODE" in
+    plain) renode_opts=(--plain); renode_hold=1 ;;
+    hold)  renode_opts=(); renode_hold=1 ;;
+    eof)   renode_opts=(); renode_hold=0 ;;
+    *) echo "SP_RENODE_MODE must be plain, hold or eof (got '$MODE')" >&2; exit 2 ;;
+esac
+if [ "$renode_hold" = 1 ]; then
+    timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt" \
+        renode --disable-xwt --console "${renode_opts[@]}" "$WORK/run/gw.resc" \
+        < <(sleep 7200) >"$WORK/run/renode.out" 2>"$WORK/run/renode.err" || rc=$?
+else
+    timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt" \
+        renode --disable-xwt --console "${renode_opts[@]}" "$WORK/run/gw.resc" \
+        </dev/null >"$WORK/run/renode.out" 2>"$WORK/run/renode.err" || rc=$?
+fi
 t1=$(date +%s%N)
 wall_ms=$(( (t1 - t0) / 1000000 ))
 mem=$(sed -n 's/^[[:space:]]*Maximum resident set size (kbytes): //p' "$WORK/run/time.txt" | head -1)
