@@ -226,7 +226,7 @@ static void radio_irq(const struct device *dev, void *user_data)
     }
 }
 
-/* ---- detect and health (TODO 3, 5 live in firmware/src/quakenet.c) ---------------------- */
+/* ---- detect and health (functions in firmware/src/quakenet.c) --------------------------- */
 
 static void process_sample(const struct sample *s)
 {
