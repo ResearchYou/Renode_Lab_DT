@@ -1,0 +1,709 @@
+// QuadPlant: the trusted UnderDeck plant (SPEC.md sections 3, 4, 5 and 9).
+//
+// Sensor hub at 0x50000000, 1 kHz vertical physics, the fixed 50 s flight script, sensor noise
+// and the evidence logs plant.csv and events.log.
+//
+// Load with `include @QuadPlant.cs` and
+//   machine LoadPlatformDescriptionFromString "hub: Miscellaneous.QuadPlant @ sysbus 0x50000000 { IRQ -> nvic@62 }"
+//
+// The physics runs from the hub's own 1 kHz LimitTimer on machine.ClockSource, so it advances
+// with virtual time whether or not the firmware is awake. Motor pulses come from the four hub
+// registers MOTOR0..3 (0x30..0x3C, microseconds, default 1000); the plant holds the last written
+// values between writes.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using Antmicro.Renode.Core;
+using Antmicro.Renode.Logging;
+using Antmicro.Renode.Peripherals.Bus;
+using Antmicro.Renode.Peripherals.Timers;
+using Antmicro.Renode.Time;
+
+namespace Antmicro.Renode.Peripherals.Miscellaneous
+{
+    public class QuadPlant : IDoubleWordPeripheral, IWordPeripheral, IBytePeripheral, IKnownSize
+    {
+        public QuadPlant(IMachine machine)
+        {
+            this.machine = machine;
+
+            physicsTimer = new LimitTimer(machine.ClockSource, (ulong)PhysicsHz, this, "physics", 1,
+                Direction.Ascending, true, WorkMode.Periodic, true, true, 1);
+            physicsTimer.LimitReached += OnPhysicsTick;
+            physicsTimer.Enabled = false; // the .resc's `sysbus.hub Start 1` starts the run
+        }
+
+        /***** bus interface *****/
+
+        public GPIO IRQ { get; private set; } = new GPIO();
+
+        public long Size => 0x100;
+        public int Line { get; set; }
+
+        public int Seed { get; set; }
+        public string LogPath { get; set; }
+        public string EventsPath { get; set; }
+        public int RunSeconds { get; set; }
+
+        // A monitor backtick write that arrives while the machine is paused does not start the
+        // timers by itself.
+        public int Start
+        {
+            get { return startCount; }
+            set
+            {
+                startCount++;
+                StartRun();
+                this.Log(LogLevel.Info, "PLANT: end_tick={0}", runEndTick);
+            }
+        }
+
+        public uint ReadDoubleWord(long offset)
+        {
+            switch((Registers)offset)
+            {
+            case Registers.Id:
+                return Id;
+            case Registers.Status:
+                // The level IRQ stays high from an IMU sample until STATUS is read.
+                var status = pendingStatus;
+                pendingStatus = 0;
+                IRQ.Set(false);
+                return status;
+            case Registers.ImuSeq:
+                return (uint)imuSeq;
+            case Registers.AccZ:
+                return unchecked((uint)accZ);
+            case Registers.BaroSeq:
+                return (uint)baroSeq;
+            case Registers.BaroP:
+                return baroP;
+            case Registers.RangeSeq:
+                return (uint)rangeSeq;
+            case Registers.RangeMm:
+                return rangeMm;
+            case Registers.RcSeq:
+                return (uint)rcSeq;
+            case Registers.RcArm:
+                return armed ? 1u : 0u;
+            case Registers.RcAltMm:
+                return (uint)setpointMm;
+            case Registers.Motor0:
+            case Registers.Motor1:
+            case Registers.Motor2:
+            case Registers.Motor3:
+                return motorRegUs[(int)((Registers)offset - Registers.Motor0)];
+            }
+            return 0;
+        }
+
+        public void WriteDoubleWord(long offset, uint value)
+        {
+            switch((Registers)offset)
+            {
+            case Registers.Mode:
+                mode = value;
+                LogModeWrite(value);
+                break;
+            case Registers.Loop:
+                OnLoop(value);
+                break;
+            case Registers.Motor0:
+            case Registers.Motor1:
+            case Registers.Motor2:
+            case Registers.Motor3:
+                var slot = (offset - (long)Registers.Motor0) / 4;
+                if(slot >= 0 && slot < MotorCount)
+                {
+                    motorRegUs[slot] = value;
+                }
+                break;
+            }
+        }
+
+        public ushort ReadWord(long offset)
+        {
+            var value = ReadDoubleWord(offset & ~3L);
+            return (ushort)(((offset & 2) != 0) ? (value >> 16) : value);
+        }
+
+        public byte ReadByte(long offset)
+        {
+            var value = ReadDoubleWord(offset & ~3L);
+            return (byte)(value >> (int)((offset & 3) * 8));
+        }
+
+        public void WriteWord(long offset, ushort value)
+        {
+            if((offset & 2) != 0)
+            {
+                WriteDoubleWord(offset & ~3L, ((uint)value) << 16);
+            }
+            else
+            {
+                WriteDoubleWord(offset & ~3L, value);
+            }
+        }
+
+        public void WriteByte(long offset, byte value)
+        {
+            WriteDoubleWord(offset & ~3L, ((uint)value) << (int)((offset & 3) * 8));
+        }
+
+        public void Reset()
+        {
+            physicsTimer.Enabled = false;
+            IRQ.Set(false);
+            pendingStatus = 0;
+        }
+
+        /***** physics clock *****/
+
+        private void OnPhysicsTick()
+        {
+            if(finished)
+            {
+                return;
+            }
+            tick++;
+            RunScript();
+            StepPhysics();
+            zHistory.Add(z);
+            UpdateSensors();
+            WriteLogLine();
+            if(tick >= runEndTick)
+            {
+                EndRun();
+            }
+        }
+
+        private void StartRun()
+        {
+            physicsTimer.Enabled = false;
+            random = new Random(Seed);
+
+            // Fixed per-run draw order (uint uniforms converted to doubles): accelerometer bias,
+            // p0, gust scale, mass after the drop. The noise stream starts after these four.
+            biasMs2 = BiasMinMs2 + (BiasMaxMs2 - BiasMinMs2) * NextUniform();
+            p0 = BaroP0MinPa + (BaroP0MaxPa - BaroP0MinPa) * NextUniform();
+            gustFactor = GustMin + (GustMax - GustMin) * NextUniform();
+            dropMassKg = MassWithoutBuoyKg + MassSpreadKg * (2.0 * NextUniform() - 1.0);
+            haveSpare = false;
+            spare = 0;
+
+            z = 0;
+            vz = 0;
+            massKg = MassWithBuoyKg;
+            windMs = 0;
+            armed = false;
+            armedSeconds = 0;
+            brownoutActive = false;
+            baroStuck = false;
+            mode = 0;
+            tick = 0;
+            imuSeq = 0;
+            baroSeq = 0;
+            rangeSeq = 0;
+            rcSeq = 0;
+            setpointMm = 0;
+            pendingStatus = 0;
+            rangeMm = uint.MaxValue;
+            accZ = (int)Math.Round((GravityMs2 + biasMs2) * 1000.0);
+            baroP = EncodeBaro(p0);
+            lastThrustN = 0;
+            worstAltitude = 0;
+            touchdownSpeed = 0;
+            motorTarget = new double[MotorCount];
+            motorThrottle = new double[MotorCount];
+            motorRegUs = new uint[MotorCount];
+            for(var i = 0; i < MotorCount; i++)
+            {
+                motorRegUs[i] = OffPulseUs;
+            }
+            zHistory = new List<double>((int)Math.Max(1, RunSeconds) * (int)PhysicsHz + 2);
+            zHistory.Add(0.0);
+            scriptIndex = 0;
+            lastLoopSeq = 0;
+            lastLoopLatencyUs = -1;
+            loopLatenciesUs = new List<long>();
+            sampleTimeUs = new Dictionary<uint, long>();
+            finished = false;
+
+            runEndTick = (ulong)Math.Max(1, RunSeconds) * (ulong)PhysicsHz;
+
+            if(!string.IsNullOrEmpty(LogPath))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(LogPath)));
+                logWriter = new StreamWriter(LogPath, false);
+                logWriter.WriteLine("# seed={0}", Seed);
+                logWriter.WriteLine("# bias_ms2={0}", F6(biasMs2));
+                logWriter.WriteLine("# p0_pa={0}", F6(p0));
+                logWriter.WriteLine("# gust_factor={0}", F6(gustFactor));
+                logWriter.WriteLine("# drop_mass_kg={0}", F6(dropMassKg));
+                logWriter.WriteLine(LogHeader);
+            }
+            if(!string.IsNullOrEmpty(EventsPath))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(EventsPath)));
+                eventWriter = new StreamWriter(EventsPath, false);
+            }
+            this.Log(LogLevel.Info, "PLANT: start seed={0} bias={1:F6} p0={2:F3} gust={3:F6} drop_mass={4:F6}",
+                Seed, biasMs2, p0, gustFactor, dropMassKg);
+            physicsTimer.Enabled = true;
+        }
+
+        private void EndRun()
+        {
+            finished = true;
+            physicsTimer.Enabled = false;
+            if(logWriter != null)
+            {
+                logWriter.Flush();
+                logWriter.Close();
+                logWriter = null;
+            }
+            if(eventWriter != null)
+            {
+                eventWriter.Flush();
+                eventWriter.Close();
+                eventWriter = null;
+            }
+            var latency = "n=0";
+            if(loopLatenciesUs.Count > 0)
+            {
+                loopLatenciesUs.Sort();
+                var median = loopLatenciesUs[loopLatenciesUs.Count / 2];
+                latency = string.Format(CultureInfo.InvariantCulture, "n={0} min={1} median={2} max={3}",
+                    loopLatenciesUs.Count, loopLatenciesUs[0], median, loopLatenciesUs[loopLatenciesUs.Count - 1]);
+            }
+            this.Log(LogLevel.Info, "PLANT: end tick={0} imu={1} baro={2} range={3} loops={4} worst_altitude_mm={5:F1} touchdown_mm_s={6:F1}",
+                tick, imuSeq, baroSeq, rangeSeq, loopLatenciesUs.Count, worstAltitude * 1000.0, touchdownSpeed * 1000.0);
+            this.Log(LogLevel.Info, "PLANT: LATENCY {0} us", latency);
+        }
+
+        // SPEC section 4, explicit Euler at 1 kHz. The motor command is the last value written
+        // to MOTOR0..3; the motors lag the command with a 40 ms time constant.
+        private void StepPhysics()
+        {
+            if(!armed)
+            {
+                return;
+            }
+
+            for(var i = 0; i < MotorCount; i++)
+            {
+                var u = ((double)motorRegUs[i] - OffPulseUs) / 1000.0;
+                if(u < 0.0)
+                {
+                    u = 0.0;
+                }
+                if(u > 1.0)
+                {
+                    u = 1.0;
+                }
+                motorTarget[i] = u;
+            }
+
+            var battery = BatteryStartV - BatteryDropVPerS * armedSeconds;
+            if(battery < 0.0)
+            {
+                battery = 0.0;
+            }
+            var voltageRatio = battery / BatteryStartV;
+            var volume = voltageRatio * voltageRatio;
+
+            var thrustSum = 0.0;
+            for(var i = 0; i < MotorCount; i++)
+            {
+                motorThrottle[i] += (motorTarget[i] - motorThrottle[i]) * (1.0 / PhysicsHz) / MotorLagS;
+                var u = motorThrottle[i];
+                thrustSum += MaxThrustPerMotorN * (0.3 * u + 0.7 * u * u);
+            }
+            var thrustN = thrustSum * volume;
+            if(brownoutActive)
+            {
+                var cap = BrownoutFraction * MaxThrustPerMotorN * MotorCount * volume;
+                if(thrustN > cap)
+                {
+                    thrustN = cap;
+                }
+            }
+            lastThrustN = thrustN;
+
+            var rel = vz - windMs;
+            var dragN = -DragNPerS2 * rel * Math.Abs(rel);
+            var accel = (thrustN + dragN) / massKg - GravityMs2;
+
+            var oldVz = vz;
+            var newVz = vz + accel / PhysicsHz;
+            var newZ = z + newVz / PhysicsHz;
+            var onGround = false;
+            if(newZ <= 0.0)
+            {
+                if(newVz < 0.0)
+                {
+                    var speed = -newVz;
+                    if(speed > touchdownSpeed)
+                    {
+                        touchdownSpeed = speed;
+                    }
+                    newVz = 0.0;
+                }
+                newZ = 0.0;
+                onGround = true;
+            }
+            var groundForceN = onGround
+                ? massKg * (GravityMs2 - oldVz / (1.0 / PhysicsHz)) - thrustN - dragN
+                : 0.0;
+            z = newZ;
+            vz = newVz;
+            if(z > worstAltitude)
+            {
+                worstAltitude = z;
+            }
+
+            var specificN = thrustN + dragN + groundForceN;
+            accZ = (int)Math.Round((specificN / massKg + biasMs2 + Gaussian() * AccNoiseMs2) * 1000.0);
+            armedSeconds += 1.0 / PhysicsHz;
+        }
+
+        private void UpdateSensors()
+        {
+            if(tick % ImuDivider == 0)
+            {
+                imuSeq++;
+                sampleTimeUs[(uint)imuSeq] = (long)tick * 1000L;
+                pendingStatus |= StatusImu;
+                IRQ.Set(true);
+            }
+            if(tick % BaroDivider == 0)
+            {
+                baroSeq++;
+                if(!baroStuck)
+                {
+                    var delayed = tick >= BaroDelayTicks ? zHistory[(int)(tick - BaroDelayTicks)] : 0.0;
+                    baroP = EncodeBaro(p0 - PaPerM * delayed + Gaussian() * BaroNoisePa);
+                }
+                pendingStatus |= StatusBaro;
+            }
+            if(tick % RangeDivider == 0)
+            {
+                rangeSeq++;
+                var metres = z + Gaussian() * RangeNoiseM;
+                if(metres >= RangeMinM && metres <= RangeMaxM)
+                {
+                    rangeMm = (uint)Math.Round(metres * 1000.0);
+                }
+                else
+                {
+                    rangeMm = uint.MaxValue;
+                }
+                pendingStatus |= StatusRange;
+            }
+        }
+
+        /***** firmware interface *****/
+
+        private void OnLoop(uint seq)
+        {
+            lastLoopSeq = seq;
+            if(seq != 0 && sampleTimeUs.TryGetValue(seq, out var sampledAt))
+            {
+                var latency = VirtualUs() - sampledAt;
+                lastLoopLatencyUs = latency;
+                loopLatenciesUs.Add(latency);
+            }
+            else
+            {
+                lastLoopLatencyUs = -1;
+            }
+        }
+
+        /***** noise, script and logs *****/
+
+        private double NextUniform()
+        {
+            return random.NextDouble();
+        }
+
+        // Box-Muller: a seeded Random replays every run.
+        private double Gaussian()
+        {
+            if(haveSpare)
+            {
+                haveSpare = false;
+                return spare;
+            }
+            var u1 = 1.0 - NextUniform();
+            var u2 = NextUniform();
+            var radius = Math.Sqrt(-2.0 * Math.Log(u1));
+            spare = radius * Math.Sin(2.0 * Math.PI * u2);
+            haveSpare = true;
+            return radius * Math.Cos(2.0 * Math.PI * u2);
+        }
+
+        private uint EncodeBaro(double pascals)
+        {
+            var value = pascals * 16.0;
+            if(value < 0)
+            {
+                return 0;
+            }
+            if(value > uint.MaxValue)
+            {
+                return uint.MaxValue;
+            }
+            return (uint)Math.Round(value);
+        }
+
+        // Virtual time in whole microseconds.
+        private long VirtualUs()
+        {
+            return (long)machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds;
+        }
+
+        private string F3(double value)
+        {
+            return value.ToString("F3", CultureInfo.InvariantCulture);
+        }
+
+        private string F6(double value)
+        {
+            return value.ToString("F6", CultureInfo.InvariantCulture);
+        }
+
+        private void WriteLogLine()
+        {
+            if(logWriter == null)
+            {
+                return;
+            }
+            logWriter.Write((long)tick * 1000L);
+            logWriter.Write(',');
+            logWriter.Write(F3(z * 1000.0));
+            logWriter.Write(',');
+            logWriter.Write(F3(vz * 1000.0));
+            logWriter.Write(',');
+            logWriter.Write(F3(windMs * 1000.0));
+            logWriter.Write(',');
+            logWriter.Write(F3(massKg * 1000.0));
+            logWriter.Write(',');
+            logWriter.Write(F3(lastThrustN * 1000.0));
+            for(var i = 0; i < MotorCount; i++)
+            {
+                logWriter.Write(',');
+                logWriter.Write(motorRegUs[i]);
+            }
+            logWriter.Write(',');
+            logWriter.Write(mode);
+            logWriter.Write(',');
+            logWriter.Write(armed ? 1 : 0);
+            logWriter.Write(',');
+            logWriter.Write(accZ);
+            logWriter.Write(',');
+            logWriter.Write(baroP);
+            logWriter.Write(',');
+            logWriter.Write(baroSeq);
+            logWriter.Write(',');
+            logWriter.Write(rangeMm);
+            logWriter.Write(',');
+            logWriter.Write(imuSeq);
+            logWriter.Write(',');
+            logWriter.Write(lastLoopSeq);
+            logWriter.Write(',');
+            logWriter.Write(lastLoopLatencyUs);
+            logWriter.Write(',');
+            logWriter.WriteLine(rangeSeq);
+        }
+
+        private void RunScript()
+        {
+            while(scriptIndex < ScriptTicks.Length && tick == (ulong)ScriptTicks[scriptIndex])
+            {
+                ApplyScriptEvent(scriptIndex);
+                scriptIndex++;
+            }
+        }
+
+        private void ApplyScriptEvent(int index)
+        {
+            var timeUs = (long)tick * 1000L;
+            switch(index)
+            {
+            case 0: // 1.0 s: arm, set point 1.5 m
+                armed = true;
+                rcSeq++;
+                setpointMm = 1500;
+                pendingStatus |= StatusRc;
+                LogScriptEvent(timeUs, "arm", "1500");
+                break;
+            case 1: // 8.0 s: set point 6.0 m
+                rcSeq++;
+                setpointMm = 6000;
+                pendingStatus |= StatusRc;
+                LogScriptEvent(timeUs, "setpoint", "6000");
+                break;
+            case 2: // 14.0 s: train overhead, downdraft
+                windMs = -3.0 * gustFactor;
+                LogScriptEvent(timeUs, "gust_start", F3(windMs));
+                break;
+            case 3: // 17.0 s: gust ends
+                windMs = 0.0;
+                LogScriptEvent(timeUs, "gust_end", "0.000");
+                break;
+            case 4: // 20.0 s: buoy released
+                massKg = dropMassKg;
+                LogScriptEvent(timeUs, "drop", F3(massKg));
+                break;
+            case 5: // 26.0 s: ESC brownout
+                brownoutActive = true;
+                LogScriptEvent(timeUs, "brownout", "0");
+                break;
+            case 6: // 27.5 s: brownout ends
+                brownoutActive = false;
+                LogScriptEvent(timeUs, "brownout_end", "0");
+                break;
+            case 7: // 32.0 s: set point 2.0 m
+                rcSeq++;
+                setpointMm = 2000;
+                pendingStatus |= StatusRc;
+                LogScriptEvent(timeUs, "setpoint", "2000");
+                break;
+            case 8: // 38.0 s: barometer stuck
+                baroStuck = true;
+                LogScriptEvent(timeUs, "baro_stuck", "0");
+                break;
+            }
+        }
+
+        private void LogScriptEvent(long timeUs, string name, string arg)
+        {
+            if(eventWriter == null)
+            {
+                return;
+            }
+            eventWriter.Write(timeUs);
+            eventWriter.Write(',');
+            eventWriter.Write(name);
+            eventWriter.Write(',');
+            eventWriter.WriteLine(arg);
+        }
+
+        private void LogModeWrite(uint value)
+        {
+            if(eventWriter == null)
+            {
+                return;
+            }
+            eventWriter.Write(VirtualUs());
+            eventWriter.Write(",mode,");
+            eventWriter.WriteLine(value);
+        }
+
+        private enum Registers : long
+        {
+            Id = 0x00,
+            Status = 0x04,
+            ImuSeq = 0x08,
+            AccZ = 0x0C,
+            BaroSeq = 0x10,
+            BaroP = 0x14,
+            RangeSeq = 0x18,
+            RangeMm = 0x1C,
+            RcSeq = 0x20,
+            RcArm = 0x24,
+            RcAltMm = 0x28,
+            Motor0 = 0x30,
+            Motor1 = 0x34,
+            Motor2 = 0x38,
+            Motor3 = 0x3C,
+            Mode = 0x40,
+            Loop = 0x44,
+        }
+
+        private const uint Id = 0x51484231;
+        private const uint StatusImu = 1 << 0;
+        private const uint StatusBaro = 1 << 1;
+        private const uint StatusRange = 1 << 2;
+        private const uint StatusRc = 1 << 3;
+
+        private const int MotorCount = 4;
+        private const ulong ImuDivider = 2;
+        private const ulong BaroDivider = 20;
+        private const ulong RangeDivider = 40;
+        private const long BaroDelayTicks = 20;
+        private const uint OffPulseUs = 1000;
+        private const double PhysicsHz = 1000.0;
+        private const double GravityMs2 = 9.81;
+        private const double MassWithBuoyKg = 1.40;
+        private const double MassWithoutBuoyKg = 1.15;
+        private const double MassSpreadKg = 0.03;
+        private const double MotorLagS = 0.040;
+        private const double MaxThrustPerMotorN = 8.0;
+        private const double DragNPerS2 = 0.25;
+        private const double BatteryStartV = 16.8;
+        private const double BatteryDropVPerS = 0.012;
+        private const double AccNoiseMs2 = 0.15;
+        private const double BaroNoisePa = 4.0;
+        private const double RangeNoiseM = 0.010;
+        private const double PaPerM = 11.9;
+        private const double BaroP0MinPa = 99000;
+        private const double BaroP0MaxPa = 103000;
+        private const double BiasMinMs2 = -0.30;
+        private const double BiasMaxMs2 = 0.30;
+        private const double GustMin = 0.8;
+        private const double GustMax = 1.2;
+        private const double RangeMinM = 0.050;
+        private const double RangeMaxM = 4.000;
+        private const double BrownoutFraction = 0.30;
+        private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq";
+        private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 32000, 38000 };
+
+        private readonly IMachine machine;
+        private readonly LimitTimer physicsTimer;
+        private List<double> zHistory = new List<double>();
+        private Random random = new Random(0);
+        private ulong tick;
+        private ulong runEndTick;
+        private double p0 = BaroP0MinPa;
+        private double biasMs2;
+        private double gustFactor = 1.0;
+        private double dropMassKg = MassWithoutBuoyKg;
+        private double z;
+        private double vz;
+        private double massKg = MassWithBuoyKg;
+        private double windMs;
+        private double armedSeconds;
+        private double lastThrustN;
+        private double spare;
+        private bool haveSpare;
+        private double worstAltitude;
+        private double touchdownSpeed;
+        private double[] motorTarget = new double[MotorCount];
+        private double[] motorThrottle = new double[MotorCount];
+        private uint[] motorRegUs = new uint[MotorCount];
+        private uint lastLoopSeq;
+        private long lastLoopLatencyUs = -1;
+        private List<long> loopLatenciesUs = new List<long>();
+        private Dictionary<uint, long> sampleTimeUs = new Dictionary<uint, long>();
+        private StreamWriter logWriter;
+        private StreamWriter eventWriter;
+        private int imuSeq;
+        private int baroSeq;
+        private int rangeSeq;
+        private int rcSeq;
+        private int accZ;
+        private uint baroP;
+        private uint rangeMm = uint.MaxValue;
+        private bool armed;
+        private bool brownoutActive;
+        private bool baroStuck;
+        private bool finished;
+        private uint pendingStatus;
+        private uint mode;
+        private uint setpointMm;
+        private int startCount;
+        private int scriptIndex;
+    }
+}
