@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:00 (relay time).
+Last update: 2026-12-23 13:12 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -24,32 +24,39 @@ time (owner's rule), fallback only. Balance 3.46 USD at 12:07
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
-## Relay rebooted at 13:00 (owner's request, 2026-12-23 11:25)
+## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
-Reason: a year of updates installed 03:19-03:49 (kernel 6.14.3 running, 7.3.9 installed; user
-systemd manager stuck at 257.5, which could not start anything). Every worktree was clean and
-pushed before it. **First thing at the next check-in**, in this order:
-1. `uname -r` is 7.3.9-arch1-1; `systemctl --user --version` is 262; `systemd-run --user
-   --wait true` exits 0.
-2. `systemctl --user status fep-deepseek-tunnel.service` active and owning port 19132 (the
-   hand-started ssh of this morning is gone with the reboot); the other tunnels and
-   cloudflared up.
-3. FEP: `/v1/models` with the owner token gives 200; then a delegate probe ("reply ok").
-4. `lab run` from relay (any short run), `opencode auth list` shows DeepSeek.
-5. Then dispatch the next wave below.
-If relay did not come back, nothing here can tell: the owner will see the check-in missing.
-Two packages were still pending (python-imageio, python-platformdirs): they need sudo, which
-asks for a password; the owner's or a secret card.
+All checks passed at 13:00: kernel 7.3.9-arch1-1, systemd 262.3, `systemd-run --user` exit 0,
+`fep-deepseek-tunnel.service` owns port 19132, the three `t3-tunnel-cloud_s*` services,
+cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab run` from
+relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
+restart by themselves again.
 
-## Running
+## Running (wave 3, dispatched 13:05-13:10)
 
-Nothing: no worker, no persona job, no cluster run.
+Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
+session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all five. Briefs in `~/lab-reports/20261223/briefs/`, reports to
+`~/lab-reports/20261223/<tag>.md`, run outputs in `~/lab-runs/<tag>/`. Workers commit in
+their worktree and do not push; the reviewer runs the goal check in the brief (with
+`--collect /workspace/output`), then pushes. A worker that ends early is sent back with
+`t3_thread_send` (threadId = the child thread id).
 
-Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
-Briefs in `~/lab-reports/20261223/briefs/`, reports to `~/lab-reports/20261223/<tag>.md`,
-run outputs in `~/lab-runs/<tag>/`. Workers commit in their worktree and do not push; the
-reviewer runs the goal check in the brief (with `--collect /workspace/output`), then pushes.
-Say in every brief: never end your turn while a run is pending; run in the foreground.
+| Tag | Provider | Scenario and task | Brief | uuid | Limit |
+|---|---|---|---|---|---|
+| rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
+| yk09 | FEP | YubiKey: round-8 findings (log noise, TODO comments, glossary); image `yubikey:yk09` | `w3-yk09.txt` | 51b94b46-0286-4d40-be26-6f7b408e47ec | 80 min |
+| hc06 | FEP | HALO: real `ide/problem/problem.md`; images `halo:hc06-l1`, `hc06-l2` | `w3-hc06.txt` | 243d4e86-fa72-4560-9e7b-6b1582059c6c | 80 min |
+| ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
+| bms06 | FEP | VoltChain: native suite re-run, scenario.yaml, hints, measurements | `w3-bms06.txt` | 208b4a04-e485-444b-8dc8-b66fcb471919 | 60 min |
+
+Persona round on `ghosttag:gt17` (the 11th GhostTag round: 8 in the README, gt12 and gt14
+lost): five personas (Ioana, Elena, Mihai, Radu, Alex), 480-minute budget, 40-minute blocks,
+started 13:10 as a background job of the orchestrator; logs `~/lab-sessions/logs/gt11-*.log`
+(last line `<persona> exit=N` when a session ends), surface
+`~/lab-sessions/surfaces/ghosttag-gt17`, results land in `results/personas/ghosttag/`. When
+all five have ended: write the round into `results/personas/ghosttag/README.md` (table as in
+round 8: clock minutes, lines, runs, first pass, hints, SUS, NPS; then findings, each checked
+against the files before it is believed).
 
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
@@ -62,7 +69,7 @@ of 15 checks), hc05 (halo 7e3dbce), gt16 (ghosttag 105b9f4), yk08 (yubikey ce321
 SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`, persona round 8
 on `yubikey:yk08` (6/6 passed, mean SUS 72.5; `results/personas/yubikey/README.md`).
 
-## Next wave, per scenario
+## After wave 3, per scenario
 
 - **Renode launch mode (all multi-machine scenarios), first.** `renode --console` with stdin
   held open is small and slow (QuakeNet 453 s, 0.83 GB), with stdin at end of file fast and
