@@ -25,7 +25,8 @@ below (no extra sections such as `.init_array`, no undeclared global symbols,
 no library calls outside the allowed list, no inline assembly). If the object
 is accepted it builds and runs the small sample suite `tests/test_protocol.c`
 and prints its output. A refusal costs no twin run; a passing `check` is still
-not the full graded suite (for example, it has no corrupted-record tests).
+not the full graded suite (for example, it checks fewer corruption and
+recovery fixtures than the graded suite).
 
 ## Where to start
 
@@ -160,10 +161,11 @@ first erased slot after it. Every slot including the last one of a page can hold
 a record; when no erased slot follows on that page, the next record goes to slot 0
 of the other page after that page is erased, as the pseudocode says.
 
-Two epochs appear below and are easy to mix up. The *resume epoch* is the field
-stored in a record: the first epoch a later boot may use. The *RAM epoch* is the
-epoch the state emits next. A record written at RAM epoch E stores resume epoch
-E + 16.
+Glossary: the *resume epoch* is the field stored in a record, the first epoch a
+later boot may use. The *RAM epoch* is the epoch the state emits next. They
+differ when a lease is reserved: the new record stores resume epoch E + 16
+while the RAM epoch is still E, and after a clean reboot the RAM epoch resumes
+at the stored value.
 
 Worked example, exactly as the reference behaves:
 
@@ -247,6 +249,15 @@ lease stores resume epoch 1664 + 16 = 1680 at page 1 slot 0 after erasing page
 1. If page 1 slot 0 were erased instead, no slot would be uncertain: the boot
 RAM epoch would be 1632 and the reserved lease would store resume epoch 1648.
 
+A worked 28-byte packet for the same fixture seed `0x0123456789abcdef`, sector
+7, epoch 41, flags `GHOST_FLAG_DISTRESS` (`0x01`):
+
+```text
+offset  0: 0d f0 03 01 29 00 00 00 07 00 00 00
+offset 12: d2 b4 d1 35 ac c4 fa fa 90 b8 08 d5
+offset 24: 21 f7 6c a7
+```
+
 A worked 40-byte record: the first record a fresh boot writes with the fixture
 seed `0x0123456789abcdef`, sector 7, on a blank journal (page 0, slot 0):
 
@@ -288,11 +299,27 @@ declaration.
 For debug output, `printf` from `<stdio.h>` works in both builds. Native lines
 appear in the run log with the test output; the first tag's lines appear in
 `output/tag-sample.log`. Use integer formats: the tag firmware prints `%f` as
-`*float*`. The four contract
-files `CMakeLists.txt`, `prj.conf`, `main.c` and `include/ghost_protocol.h` are
-compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
-may change. A changed contract file stops the run before anything is built and
-prints the diff.
+`*float*`. The tag's main thread stack is `CONFIG_MAIN_STACK_SIZE` bytes
+(`3072` in `firmware/prj.conf`), so a 4096-byte flash page cannot be copied into
+a local array; read or decode one 40-byte slot at a time.
+
+The functions your file exports differ by where they run:
+
+| Called on the tag (directly by `firmware/main.c`) | Exercised only by the host suite |
+|---|---|
+| `ghost_build_payload`, `ghost_state_boot`, `ghost_state_next_payload`, `ghost_payload_epoch`, `ghost_payload_eid`, `ghost_state_energy_units` | `ghost_siphash24`, `ghost_ratchet_key`, `ghost_verify_payload`, `ghost_payload_sector` |
+
+The tag reaches helpers such as `ghost_siphash24` and `ghost_ratchet_key`
+through its own build and journal functions, but it never calls
+`ghost_verify_payload`. The observer gateways are trusted firmware built with
+the reference protocol object, not your file, and have their own verifier, so a
+`printf` in a verify function never appears in a twin log (such as
+`output/tag-sample.log` or a gateway log).
+
+The four contract files `CMakeLists.txt`, `prj.conf`, `main.c` and
+`include/ghost_protocol.h` are compared byte for byte with the originals, and
+only `firmware/ghost_protocol.c` may change. A changed contract file stops the
+run before anything is built and prints the diff.
 
 Before the native suite links your file, it compiles `ghost_protocol.c` alone
 and refuses the object, with the reason, if it:
@@ -307,13 +334,15 @@ and refuses the object, with the reason, if it:
   `putchar`, `fputs`, `fputc`, `fwrite`, `fflush`, `snprintf`, `sprintf`;
 - contains inline assembly.
 
-`firmware/tests/test_protocol.c` is a small sample; the graded
-native suite runs 139 checks and prints every name. Its SipHash, ratchet and
-endurance checks are the graded ones, and a failing one prints the expected and
-the got value. The sample has one torn-body and one page-rollover test, with
-different parameters from the graded ones, so you can debug those areas without
-spending a run. The sample has no corrupted-record test: that area runs only in
-the graded suite, and each of its checks prints what it expected.
+`firmware/tests/test_protocol.c` is a small sample; the graded native suite runs
+139 checks and prints every area and check name. In the sample, a failing
+known-answer check prints the expected and the got value on the next line; in
+the graded suite a failing check prints its area, its name and `mismatch`, not
+the expected value. The sample has one torn-body and one page-rollover test,
+with different parameters from the graded ones, so you can debug those areas
+without spending a run; it also has CRC-32, decoded-record and
+all-records-corrupt checks. The graded suite has more corruption and recovery
+fixtures.
 
 `crc32()` is already in the starter and is not graded by a check. A failing
 journal check prints the first fixture error of that test and dumps the fake
@@ -331,8 +360,9 @@ but the run itself still fails.
 The native suite checks all 64 SipHash vectors, an exact ratchet vector, an
 exact 28-byte packet, every one-byte tamper, torn body writes, torn commits,
 CRC corruption, reboot recovery, and 2000-epoch endurance. A failing
-known-answer check prints the expected and the got value on the next line, in
-both the sample and the graded suite.
+known-answer check prints the expected and the got value on the next line in
+the sample suite; the graded suite prints its area, its name and `mismatch`
+without the expected value.
 
 The runtime energy formula is fixed:
 

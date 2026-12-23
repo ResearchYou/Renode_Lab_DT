@@ -133,6 +133,10 @@ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
      * TODO 5: recover the newest committed CRC-protected journal record from
      * either flash page. Reserve the next 16-epoch lease before returning.
      * A torn body or missing final commit word must never become valid state.
+     * Journal checkpoints in the sample suite, in order:
+     *   1. reject a slot whose body disagrees with its CRC-32;
+     *   2. decode one known committed record (fields, CRC-32 and key);
+     *   3. recover when every non-erased slot is corrupt (no valid record).
      */
     (void)state;
     (void)device_seed;
@@ -145,8 +149,9 @@ int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
                              uint8_t out[GHOST_PAYLOAD_SIZE])
 {
     /*
-     * TODO 6: reserve another lease before exhaustion, emit the current
-     * ratcheted payload, then advance RAM state exactly once.
+     * TODO 6: journal checkpoint 4, after the TODO 5 checkpoints: reserve
+     * another lease before exhaustion, emit the current ratcheted payload,
+     * then advance RAM state exactly once.
      */
     (void)state;
     (void)flags;

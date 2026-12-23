@@ -15,6 +15,12 @@ GATEWAY_COUNT = int(os.environ.get("GATEWAY_COUNT", "3"))
 SECTOR = int(os.environ.get("SECTOR_INDEX", "0"))
 TAG_BASE = SECTOR * TAG_COUNT
 ENERGY_BUDGET = 80
+SUITE_PREFIX = "[suite] "
+
+
+def suite_line(line: str) -> str:
+    """Strip the graded harness prefix so the suite summary still parses."""
+    return line[len(SUITE_PREFIX):] if line.startswith(SUITE_PREFIX) else line
 
 SIGHT = re.compile(
     r"GHOST_SIGHT gateway=(?P<gateway>\d+) tag=(?P<tag>\d+) "
@@ -49,6 +55,7 @@ def failing_areas(log: str) -> list[str]:
     areas: list[str] = []
     in_summary = False
     for line in log.splitlines():
+        line = suite_line(line)
         if line.strip() == "Suite summary by area:":
             in_summary = True
             continue
@@ -68,6 +75,7 @@ def summary_areas(log: str) -> list[tuple[str, int, int]]:
     rows: list[tuple[str, int, int]] = []
     in_summary = False
     for line in log.splitlines():
+        line = suite_line(line)
         if line.strip() == "Suite summary by area:":
             in_summary = True
             continue
@@ -84,7 +92,10 @@ def summary_mismatch(log: str, expected: tuple[tuple[str, int], ...]) -> str:
     """Name the first area whose summary row is missing or not its full count."""
     if not expected:
         return "suite totals could not be read from support/tests/test_protocol_contract.c"
-    headers = sum(1 for line in log.splitlines() if line.strip() == "Suite summary by area:")
+    headers = sum(
+        1 for line in log.splitlines()
+        if suite_line(line).strip() == "Suite summary by area:"
+    )
     if headers > 1:
         return f"the area summary appears {headers} times; only the suite prints it"
     rows = summary_areas(log)

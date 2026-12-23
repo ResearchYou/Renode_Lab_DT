@@ -224,7 +224,7 @@ if [ "$status" -eq 0 ]; then
     status=$?
 fi
 if [ "$status" -ne 0 ] && [ ! -f "$TMP/protocol-tests.log" ]; then
-    cp "$log" "$TMP/protocol-tests.log"
+    sed 's/^/[suite] /' "$log" >"$TMP/protocol-tests.log"
 fi
 cp "$log" "$OUT/protocol-build.log"
 cp "$TMP/protocol-tests.log" "$OUT/protocol-tests.log"

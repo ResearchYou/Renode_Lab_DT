@@ -23,3 +23,6 @@ Leases: before the first advertisement, persist a record whose resume epoch is 1
 
 ## Hint 8: energy and flash wear
 Energy is units = flash_writes * 8 + page_erases * 40 + advertisements, and one record costs 2 writes (16 units). Writing a record every epoch blows the 80-unit budget; one record per 16-epoch lease does not. Erase the other page only when the current page is full and never the page holding the newest valid record.
+
+## Hint 9: faults right after the first advertisement
+If every tag stops with a fault at `pc=0xffffffff` right after the first advertisement, suspect the main thread's stack: check the size of local arrays and buffers against `CONFIG_MAIN_STACK_SIZE` in `firmware/prj.conf` before blaming the radio or the journal logic.

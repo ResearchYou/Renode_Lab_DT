@@ -62,6 +62,15 @@ def test_starter_implementation_fails_contract() -> None:
     result = compile_and_run(STARTER.read_text(encoding="utf-8"))
     assert result.returncode != 0
     assert "[FAIL]" in result.stdout
+    assert (
+        "[suite] [FAIL] SipHash and wire contract: "
+        "SipHash-2-4 vector length=0 mismatch"
+    ) in result.stdout
+    assert "expected 726fdb47dd0e0e31" not in result.stdout
+    assert all(
+        not line or line.startswith("[suite] ")
+        for line in result.stdout.splitlines()
+    )
 
 
 MUTATIONS = [
