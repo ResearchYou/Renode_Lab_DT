@@ -26,13 +26,13 @@ prerequisites:
   - Flash persistence semantics (1-to-0 writes, page erase, torn writes)
   - Basic Zephyr and command-line build workflow
 checks:
-  - protocol, persistence, and endurance suite
-  - all observer gateways boot
-  - entire authorized fleet is discoverable
-  - every stable identity rotates on air
-  - unregistered clone traffic is rejected
-  - captured authorized traffic is rejected as replay
-  - power-cut recovery never reuses a ratchet epoch
-  - flash and advertising energy stays within budget
-  - one evidence line of each kind per boot
-  - no firmware fatal errors
+  - protocol_persistence_and_endurance_suite
+  - all_observer_gateways_boot
+  - entire_authorized_fleet_is_discoverable
+  - every_stable_identity_rotates_on_air
+  - unregistered_clone_traffic_is_rejected
+  - captured_authorized_traffic_is_rejected_as_replay
+  - power_cut_recovery_never_reuses_a_ratchet_epoch
+  - flash_and_advertising_energy_stays_within_budget
+  - one_evidence_line_of_each_kind_per_boot
+  - no_firmware_fatal_errors

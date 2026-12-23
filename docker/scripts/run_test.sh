@@ -8,7 +8,8 @@ export MONO_GC_PARAMS
 mkdir -p "$OUTPUT_DIR"
 rm -f "$OUTPUT_DIR"/gateway-*.log "$OUTPUT_DIR/tag-sample.log" \
       "$OUTPUT_DIR/renode.log" "$OUTPUT_DIR/validation.json" \
-      "$OUTPUT_DIR/report.html"
+      "$OUTPUT_DIR/report.html" "$OUTPUT_DIR/report-legacy.html" \
+      "$OUTPUT_DIR/results.json"
 
 echo "=== Generating deterministic BLE city sector ==="
 RESC_OUTPUT="$RESC_FILE" python3 /workspace/scripts/generate_swarm_resc.py
@@ -41,12 +42,15 @@ if [ "$RENODE_STATUS" -ne 0 ]; then
     echo "[FAIL] Renode did not exit cleanly; inspect $OUTPUT_DIR/renode.log"
 fi
 if [ "$REPORT_STATUS" -eq 0 ]; then
+    mv -f "$OUTPUT_DIR/report.html" "$OUTPUT_DIR/report-legacy.html" || true
     echo "[PASS] report.html written to $OUTPUT_DIR"
 else
     echo "[FAIL] report generation failed"
 fi
+python3 /workspace/harness/lab_results.py --output "$OUTPUT_DIR"
+LAB_RESULTS_STATUS=$?
 
-if [ "$RENODE_STATUS" -eq 0 ] && [ "$VALIDATION_STATUS" -eq 0 ]; then
+if [ "$RENODE_STATUS" -eq 0 ] && [ "$VALIDATION_STATUS" -eq 0 ] && [ "$LAB_RESULTS_STATUS" -eq 0 ]; then
     echo ">>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<"
     exit 0
 fi

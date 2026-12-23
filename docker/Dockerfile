@@ -84,6 +84,11 @@ FROM toolchain AS participant-runtime
 
 ARG VCS_REF=unknown
 
+ENV PYTHONPATH=/opt/labkit
+
+# labkit (results.json + report.html) comes from the shared base image.
+COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1 /opt/labkit /opt/labkit
+
 LABEL org.opencontainers.image.title="GhostTag Apocalypse participant runtime" \
       org.opencontainers.image.revision="${VCS_REF}"
 
@@ -99,11 +104,12 @@ RUN mkdir -p /opt/renode/svd \
 
 RUN mkdir -p /workspace/build /workspace/output /workspace/firmware \
     /workspace/firmware_seed /workspace/problem_seed /workspace/support \
-    /workspace/renode
+    /workspace/renode /workspace/harness
 
 WORKDIR /workspace
 
 COPY --chmod=0755 docker/scripts/ /workspace/scripts/
+COPY harness/ /workspace/harness/
 COPY firmware/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
 COPY --chmod=0444 ide/renode/README.md /workspace/renode/README.md
@@ -124,6 +130,7 @@ RUN chown -R root:root /workspace \
     && find /workspace -type d -exec chmod u+rwx,go+rx {} + \
     && chmod -R go-w /workspace \
     && chmod 0755 \
+        /workspace/harness /workspace/harness/lab_results.py \
         /workspace/scripts/build_firmware.sh /workspace/scripts/check.sh \
         /workspace/scripts/entrypoint.sh /workspace/scripts/generate_report.py \
         /workspace/scripts/generate_swarm_resc.py /workspace/scripts/run_test.sh \
