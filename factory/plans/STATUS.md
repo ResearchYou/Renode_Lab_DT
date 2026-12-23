@@ -76,6 +76,11 @@ in goal checks must not be judged from a single run until the governor is fixed;
 Fix is the owner's (root on the nodes): governor `performance`. Until then: QuakeNet's
 default stays `hold-plain`, and timing claims carry the node and load.
 
+QuakeNet round 1 is written up for the three finished sessions
+(`results/personas/quakenet/README.md`); task qn07 (brief `w6-qn07.txt`) waits for engine room.
+Briefs written and not dispatched, in this order of value: `w6-hc09.txt` (HALO lock),
+`w6-qn07.txt`, `w6-aql12.txt` (AquaLine matrix).
+
 Persona rounds: GhostTag round 12 on `gt18` is done; its fixes are in `gt19` (reviewed, pushed
 605cb65), so round 13 runs on `gt19` when the engine has room (see the saturation rule above). QuakeNet
 round 1 on `qn06`: three sessions finished (Andrei passed with one hint, Cristian passed,
