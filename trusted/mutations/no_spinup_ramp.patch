@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -41,7 +41,7 @@
+ #endif
+ #define U_MIN        0.0f
+ #define U_MAX        1.0f
+-#define PULSE_SLEW_US_PER_S 3000.0f /* 30 us per 10 ms, limit 100 us per 10 ms */
++#define PULSE_SLEW_US_PER_S 1000000.0f /* no spin-up ramp */
+ 
+ static float clampf(float v, float lo, float hi)
+ {

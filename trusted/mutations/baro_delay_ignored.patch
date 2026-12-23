@@ -1,0 +1,11 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -154,7 +154,7 @@
+ 	const float baro_alt = (s->p0_pa - (float)baro_raw * 0.0625f) / PA_PER_M;
+ 	/* The plant's barometer reads z(t - 20 ms).  Compare against the stored delayed z. */
+ 	const int delayed_idx =
+-		(s->hist_idx - 1 - FUSION_BARO_DELAY_STEPS + 2 * FUSION_HIST_LEN) % FUSION_HIST_LEN;
++		(s->hist_idx - 1 + 2 * FUSION_HIST_LEN) % FUSION_HIST_LEN;
+ 	const float delayed_z = s->z_hist[delayed_idx];
+ 
+ 	if (s->range_recent_s <= RANGE_RECENT_WINDOW_S) {

@@ -1,0 +1,12 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -193,6 +193,9 @@
+ 
+ void fusion_update_range(fusion_state_t *s, uint32_t range_mm)
+ {
++	(void)range_mm;
++	(void)s;
++	return;
+ 	if (!s->calibrated) {
+ 		return;
+ 	}

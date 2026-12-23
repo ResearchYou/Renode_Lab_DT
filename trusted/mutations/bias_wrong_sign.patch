@@ -1,0 +1,11 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -94,7 +94,7 @@
+ 	if (!s->calibrated) {
+ 		return;
+ 	}
+-	float a = (float)acc_mms2 * 0.001f - GRAVITY_MS2 - s->bias_ms2;
++	float a = (float)acc_mms2 * 0.001f - GRAVITY_MS2 + s->bias_ms2;
+ 	const float dt2 = dt * dt;
+ 
+ 	/* A touchdown normal-force spike (or any impossible sample) is ignored for one step. */

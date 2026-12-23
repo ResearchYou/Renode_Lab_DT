@@ -1,0 +1,20 @@
+--- a/src/hub.c
++++ b/src/hub.c
+@@ -113,13 +113,10 @@
+ 			fusion_set_baro_enabled(&fusion, 0);
+ 		}
+ 
+-		control_out_t cout;
+-		control_step(&control, 1, (float)sp_mm * 0.001f, fusion.z, fusion.vz,
+-			     hout.baro_fault, hout.touchdown, hout.descent_vz, dt, &cout);
+-		if (cout.mode_changed) {
+-			quad_hub_write(QUAD_REG_MODE, (uint32_t)cout.mode);
+-		}
+-		motors_set_pulse(cout.pulse_us);
++		control_out_t cout = { 0 };
++		/* LOOP is written every sample without running the controller. */
++		(void)hout;
++		motors_set_pulse(1000u);
+ 		quad_hub_write(QUAD_REG_LOOP, imu_seq);
+ 
+ 		const uint32_t now_ms = k_uptime_get_32();

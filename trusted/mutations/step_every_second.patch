@@ -1,0 +1,21 @@
+--- a/src/hub.c
++++ b/src/hub.c
+@@ -113,11 +113,13 @@
+ 			fusion_set_baro_enabled(&fusion, 0);
+ 		}
+ 
+-		control_out_t cout;
+-		control_step(&control, 1, (float)sp_mm * 0.001f, fusion.z, fusion.vz,
+-			     hout.baro_fault, hout.touchdown, hout.descent_vz, dt, &cout);
+-		if (cout.mode_changed) {
+-			quad_hub_write(QUAD_REG_MODE, (uint32_t)cout.mode);
++		static control_out_t cout;
++		if ((imu_seq & 1u) == 0u) {
++			control_step(&control, 1, (float)sp_mm * 0.001f, fusion.z, fusion.vz,
++				     hout.baro_fault, hout.touchdown, hout.descent_vz, dt, &cout);
++			if (cout.mode_changed) {
++				quad_hub_write(QUAD_REG_MODE, (uint32_t)cout.mode);
++			}
+ 		}
+ 		motors_set_pulse(cout.pulse_us);
+ 		quad_hub_write(QUAD_REG_LOOP, imu_seq);

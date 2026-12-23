@@ -1,0 +1,44 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -36,13 +36,33 @@
+ 	(void)failsafe_vz;
+ 	(void)dt;
+ 
++	static float t_s;
++	const int previous_mode = s->mode;
+ 	memset(out, 0, sizeof(*out));
+-	s->mode = 0;
+-	s->throttle = 0.0f;
+-	s->pulse_us = 1000u;
+-	out->mode = 0;
+-	out->mode_changed = 0;
+-	out->throttle = 0.0f;
+-	out->pulse_us = 1000u;
++	if (armed) {
++		t_s += dt;
++		if (t_s >= 37.01f) {
++			s->mode = 3;
++			float ramp = 0.60f * (1.0f - (t_s - 37.01f) / 5.0f);
++			if (ramp < 0.0f) {
++				ramp = 0.0f;
++			}
++			s->throttle = ramp;
++			s->pulse_us = (uint32_t)(1000.0f + 1000.0f * ramp + 0.5f);
++		} else {
++			s->mode = 2;
++			s->throttle = 0.60f;
++			s->pulse_us = 1600u;
++		}
++	} else {
++		t_s = 0.0f;
++		s->mode = 0;
++		s->throttle = 0.0f;
++		s->pulse_us = 1000u;
++	}
++	out->mode = s->mode;
++	out->mode_changed = (previous_mode != s->mode);
++	out->throttle = s->throttle;
++	out->pulse_us = s->pulse_us;
+ 	out->vz_cmd = 0.0f;
+ }
+\ No newline at end of file

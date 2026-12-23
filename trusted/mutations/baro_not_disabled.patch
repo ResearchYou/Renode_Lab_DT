@@ -1,0 +1,11 @@
+--- a/src/hub.c
++++ b/src/hub.c
+@@ -110,7 +110,7 @@
+ 		health_step(&health, in_failsafe, baro_seq, baro_raw, fusion.z, fusion.vz, dt,
+ 			    &hout);
+ 		if (hout.new_fault) {
+-			fusion_set_baro_enabled(&fusion, 0);
++			/* barometer left enabled after the fault */
+ 		}
+ 
+ 		control_out_t cout;

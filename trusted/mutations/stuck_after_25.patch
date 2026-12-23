@@ -1,0 +1,11 @@
+--- a/src/health.c
++++ b/src/health.c
+@@ -43,7 +43,7 @@
+ 			} else {
+ 				s->same_count = 0;
+ 			}
+-			if (s->same_count >= HEALTH_STUCK_SAMPLES) {
++			if (s->same_count >= 25) {
+ 				s->baro_fault = 1;
+ 				out->new_fault = 1;
+ 			}
