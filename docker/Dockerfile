@@ -22,6 +22,18 @@ COPY firmware/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
 COPY renode/ /workspace/renode/
 
+# Prebuild the trusted n7 controller and the Zephyr kernel/library cache for the station
+# project (the fixed work path matches the harness) so a graded run only configures and
+# rebuilds the participant's app sources. Neither is reference station code.
+RUN mkdir -p /tmp/qn-harness/apps \
+    && cp -r /workspace/firmware /tmp/qn-harness/apps/station \
+    && west build -p always -b stm32f4_disco -d /opt/qn-n7-build /workspace/harness/n7 -- -DUSER_CACHE_DIR=/tmp/qn-zcache \
+    && cp -a /opt/qn-n7-build/zephyr/zephyr.elf /workspace/harness/n7.elf \
+    && rm -rf /opt/qn-n7-build \
+    && west build -p always -b stm32f4_disco -d /tmp/qn-harness/apps/station/build /tmp/qn-harness/apps/station -- -DUSER_CACHE_DIR=/tmp/qn-zcache \
+    && cp -a /tmp/qn-harness/apps/station/build /workspace/harness/station-build \
+    && rm -rf /tmp/qn-harness /tmp/qn-zcache
+
 RUN chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/firmware \
         /workspace/firmware_seed /workspace/problem_seed /workspace/renode /workspace/output \

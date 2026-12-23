@@ -44,10 +44,33 @@ build() {
 }
 
 echo "== build n7 and station" >&2
-build n7
-build station
+if [ -n "${QN_N7_ELF:-}" ] && [ -f "$QN_N7_ELF" ]; then
+    N7_ELF="$QN_N7_ELF"
+else
+    build n7
+    N7_ELF="$WORK/apps/n7/build/zephyr/zephyr.elf"
+fi
+if [ -d "${QN_STATION_CACHE:-}" ]; then
+    # Reuse the Zephyr kernel/library objects built into the image for the participant's
+    # station project; the app sources (and their objects) are rebuilt from $STATION.
+    cp -a "$QN_STATION_CACHE" "$WORK/apps/station/build"
+    rm -rf "$WORK/apps/station/build/CMakeFiles/app.dir" \
+        "$WORK/apps/station/build/zephyr/zephyr.elf"
+    if ! "$WEST" build -p auto -b stm32f4_disco -d "$WORK/apps/station/build" \
+            "$WORK/apps/station" >"$WORK/station.build.log" 2>&1; then
+        if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/station/build" \
+                "$WORK/apps/station" >"$WORK/station.build.log" 2>&1; then
+            echo "build of station failed:" >&2
+            grep -E "error:|undefined reference" "$WORK/station.build.log" >&2 \
+                || tail -n 20 "$WORK/station.build.log" >&2
+            exit 1
+        fi
+    fi
+else
+    build station
+fi
 
-python3 "$TOOLS/gen_resc.py" --n7 "$WORK/apps/n7/build/zephyr/zephyr.elf" \
+python3 "$TOOLS/gen_resc.py" --n7 "$N7_ELF" \
     --no-teststation --station-elf "$WORK/apps/station/build/zephyr/zephyr.elf" \
     --stations 1,2,3,4,5,6 --resd-dir "$WORK/run" --truth "$WORK/run/truth.json" \
     --f5 --f4 --seconds "$SECONDS_VIRT" --out-dir "$WORK/run" >&2
