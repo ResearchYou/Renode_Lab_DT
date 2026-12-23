@@ -78,15 +78,36 @@ python3 "$TOOLS/gen_resc.py" --n7 "$N7_ELF" \
 
 echo "== renode ($SECONDS_VIRT virtual s, S1..S6 + n7, F4+F5)" >&2
 rc=0
-# Renode's --console has two modes here, measured on the same image and node with the
-# reference station (same six check lines in both):
-#   stdin at end of file: 176 s wall, 3.03 GB peak (grows about 17 MB per wall second);
-#   stdin held open:      453 s wall, 0.83 GB peak.
-# The default is the fast one; give the run 4 GiB or more. QN_RENODE_STDIN=hold picks the
-# small, slow one (runs qn05-rv-ref-nostdin and qn05-rv-ref).
+# Renode --console launch modes, measured on qn05 with the reference station (same six
+# check lines in every mode; runs rmode-*):
+#   stdin held open + --plain: 213 s wall, 0.81 GB peak (274 s pod CPU; rmode-hold-plain)
+#   stdin held open:           453 s wall, 0.83 GB peak (532 s pod CPU; qn05-rv-ref)
+#   stdin at end of file:      176 s wall, 3.03 GB peak (441 s pod CPU; qn05-rv-ref-nostdin,
+#                              memory grows about 17 MB per wall second)
+# The default is hold + --plain: --plain only drops the console steering codes and holding
+# stdin open avoids the console log growth. Other probes with the same six lines: --plain
+# alone 190 s / 3.09 GB (rmode-plain), --hide-log 209 s / 3.32 GB (rmode-hidelog),
+# hold + --hide-log 235 s / 0.81 GB (rmode-hold-hidelog), --port 12345 without --console
+# 288 s / 0.84 GB (rmode-port), script -qfc pty 233 s / 0.82 GB (rmode-pty). Give the run
+# 4 GiB anyway. QN_RENODE_MODE=hold|closed (or QN_RENODE_STDIN=hold|closed) selects an old
+# mode without --plain; the default is QN_RENODE_MODE=hold-plain.
+MODE="${QN_RENODE_MODE:-}"
+if [ -z "$MODE" ]; then
+    case "${QN_RENODE_STDIN:-}" in
+        hold) MODE=hold ;;
+        closed) MODE=closed ;;
+        *) MODE=hold-plain ;;
+    esac
+fi
+case "$MODE" in
+    hold-plain) renode_opts=(--plain); renode_hold=1 ;;
+    hold)       renode_opts=(); renode_hold=1 ;;
+    closed)     renode_opts=(); renode_hold=0 ;;
+    *) echo "unknown QN_RENODE_MODE=$MODE (want hold-plain, hold, closed)" >&2; exit 2 ;;
+esac
 renode_cmd=(timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt"
-    renode --disable-xwt --console "$WORK/run/quakenet.resc")
-if [ "${QN_RENODE_STDIN:-closed}" = hold ]; then
+    renode --disable-xwt --console "${renode_opts[@]}" "$WORK/run/quakenet.resc")
+if [ "$renode_hold" = 1 ]; then
     "${renode_cmd[@]}" < <(sleep 7200) >"$WORK/run/console.log" 2>&1 || rc=$?
 else
     "${renode_cmd[@]}" </dev/null >"$WORK/run/console.log" 2>&1 || rc=$?
