@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:05 (relay time).
+Last update: 2026-12-23 13:15 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -20,7 +20,7 @@ worker running, kill `opencode serve --hostname=127.0.0.1 --port=...` and probe 
 the owner at the check-in before the expiry.
 
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
-time (owner's rule), fallback only. Balance 3.46 USD at 12:07
+time (owner's rule), fallback only. Balance 3.45 USD at 13:14
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
