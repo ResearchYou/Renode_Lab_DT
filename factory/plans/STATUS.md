@@ -57,7 +57,6 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
 | yk12 | FEP | YubiKey: seven more mutants, kill the survivors `ring_7` and `cmd_before_crc` by appended requests, explain the never-killed checks; image `yubikey:yk12` | `w5-yk12.txt` | 312cba3a-2b81-4db0-aefb-c6c91ce615fa | 150 min |
 | qd02 | FEP | UnderDeck: reference flight controller (`reference/firmware`, host tests), `flight_metrics.py`, three seeds flown against the SPEC section 7 conditions | `w5-qd02.txt` | e8b6d29c-6b57-42f3-b210-1f73d05a245c | 170 min |
-| gt19 | FEP | GhostTag: round-12 fixes (stack budget and tag/host function list in the statement, epoch glossary, five new sample tests, graded log without expected bytes, participant output marked in the report); image `ghosttag:gt19` | `w4-gt19.txt` | 87163f09-a732-4260-b03b-18973e45139e | 120 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
@@ -77,7 +76,8 @@ in goal checks must not be judged from a single run until the governor is fixed;
 Fix is the owner's (root on the nodes): governor `performance`. Until then: QuakeNet's
 default stays `hold-plain`, and timing claims carry the node and load.
 
-Persona rounds: GhostTag round 12 on `gt18` is done and written up (task gt19). QuakeNet
+Persona rounds: GhostTag round 12 on `gt18` is done; its fixes are in `gt19` (reviewed, pushed
+605cb65), so round 13 runs on `gt19` when the engine has room (see the saturation rule above). QuakeNet
 round 1 on `qn06`: three sessions finished (Andrei passed with one hint, Cristian passed,
 Darius ran out of time with one run: the first failed session and the first hint taken in
 any round today); the other three were killed at 17:16 by the 2-hour limit of the

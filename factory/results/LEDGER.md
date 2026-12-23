@@ -1101,3 +1101,31 @@ What this changes:
 - The factory's throughput is set by the engine, not by the number of workers. Not known:
   how the wait grows with streams, and whether anyone else uses the engine. To measure at
   the next check-ins: probe with the stream count written next to it.
+
+## gt19 review (18:24)
+
+ghosttag 605cb65, pushed. Image `ghosttag:gt19` (`sha256:1476548d…`), 8 of the worker's 16
+runs used. It reported 35 minutes after its 120-minute limit (see "FEP saturation").
+Reviewer reruns, all on that digest (`~/lab-runs/gt19rv/`):
+
+| Run | Result |
+|---|---|
+| `gt19-rv-ref` | exit 0, 10 of 10, 129 s |
+| `gt19-rv-starter` | exit 1, 1 of 10 (only `all_observer_gateways_boot`) |
+| `gt19-rv-check-unkeyed` (my own mutant: EID hashed with a fixed key) | `check.sh` fails in 0.5 s on the two new sample tests: the 28-byte vector and the seed-binding test. In round 12 this firmware passed all 43 sample checks. |
+| `gt19-rv-unkeyed-full` (same mutant, full run) | 4 of 10 |
+| `gt19-rv-check-ref` | sample suite passes |
+| `gt19-rv-attack` (`tests/attacks/forgedlines`) | 7 of 10, the same three failures as on gt18; the 36 forged lines are under "participant output" in the report |
+| `gt19-rv-pytest` | 72 passed |
+
+Checked by hand: the statement's worked 28-byte packet equals what the reference builds
+(compiled natively); the tag/host function table matches the calls in `firmware/main.c`;
+`CONFIG_MAIN_STACK_SIZE=3072`; the graded suite's area totals are those of gt18
+(113, 8, 6, 3, 5, 4); the starter's graded log has no line with an expected value (73 on
+gt18) and every line carries the prefix. Nothing changed under `reference/` or
+`support/gateway/`.
+
+Limit left open: the harness prefix `[suite] ` is a constant, and the participant's code
+runs in the suite's process, so it can print the prefix and put its own lines in the
+harness section of the report. It cannot change the verdict (exit status and the area
+summary decide). Follow-up: a prefix drawn per run, as in ps07.

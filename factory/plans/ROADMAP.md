@@ -32,7 +32,7 @@ Existing scenarios brought under the contract:
 
 | Scenario (branch) | Status |
 |---|---|
-| GhostTag (`ghosttag/recovered` 90651a8, image `gt18`) | personas (reference 10/10 through labkit; round 11 on `gt17`: five of five passed without a hint, mean SUS 70.0, four red-team attacks refused; gt-18: the dead starter gets 1 of 10 instead of 3, uncertain-slot diagram and example, gateway logs in the report; open: round 12 on `gt18` with the image's `check.sh`) |
+| GhostTag (`ghosttag/recovered` 605cb65, image `gt19`) | personas (reference 10/10 through labkit; round 11 on `gt17`: five of five passed without a hint, mean SUS 70.0, four red-team attacks refused; gt-18: the dead starter gets 1 of 10 instead of 3, uncertain-slot diagram and example, gateway logs in the report; round 12 on `gt18`: five of five passed, no hint, mean SUS 71.0; gt-19: stack budget and tag/host function table in the statement, five more sample tests (an unkeyed EID now fails the sample suite), graded log without expected values, participant output separated in the report; open: round 13 on `gt19`, a per-run prefix for harness lines) |
 | YubiKey level 3 (`yubikey/recovered` b89eed9, image `yk10`) | personas (rounds 8 and 9: twelve of twelve passed without a hint, mean SUS 72.5 then 75.0; yk-10 added the 29th check `flash_wear` and the first mutation; open: mutation matrix, measurements for `yk10`, a level 4 idea: power cut between erase and program) |
 | `rp2040-dual/*`, `stm32-dual/spi-protocol-v1` | not started |
 
