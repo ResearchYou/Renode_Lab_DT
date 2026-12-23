@@ -127,7 +127,7 @@ if [ "$build_ok" -ne 0 ] && ! grep -qE "error:|undefined reference|fatal error" 
     fail_build "$reason"
 fi
 kill_user_procs || true
-if [ "$build_ok" = 0 ]; then
+if [ "$build_ok" -ne 0 ]; then
     echo "build of the flight computer failed:" >&2
     grep -E "error:|undefined reference|fatal error" "$OUT/build.log" | head -20 >&2 || tail -n 20 "$OUT/build.log" >&2
     reason="$(grep -m 1 -E "error:|undefined reference" "$OUT/build.log" || echo 'firmware build failed (see build.log)')"
