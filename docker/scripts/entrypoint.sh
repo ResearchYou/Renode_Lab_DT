@@ -1,16 +1,60 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+# Run the QuakeNet core scenario against the participant firmware in /workspace/firmware.
+#
+#     exec /workspace/scripts/entrypoint.sh
+#
+# Builds /workspace/firmware as the station firmware, runs the trusted core network (seed 1,
+# n7 + S1..S6 for 45 virtual s with F4 and F5) and writes labkit's results.json and
+# report.html to /workspace/output. A build failure still gets results.json (build.ok=false)
+# and a report.html showing the compiler error lines. Exits 0 only when all six checks pass.
+set -uo pipefail
+
+FIRMWARE_DIR=/workspace/firmware
+SEED_DIR=/workspace/firmware_seed
+SEED=1
+HARNESS=/workspace/harness
+WORK=/tmp/qn-harness
+RUN_LOG=/tmp/qn-harness-run.log
+OUT=/workspace/output
+
+mkdir -p "$OUT"
+rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/build.log" "$RUN_LOG"
+rm -rf "$OUT/logs"
+
+if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
+    echo "no participant firmware under $FIRMWARE_DIR; using $SEED_DIR" >&2
+    FIRMWARE_DIR="$SEED_DIR"
+fi
 
 echo "============================================"
-echo "  RP2040 Digital Twin POC"
-echo "  Renode-based microcontroller emulation"
+echo "  QuakeNet: earthquake early warning"
 echo "============================================"
-echo ""
 
-# Step 1: Build firmware
-/workspace/scripts/build_firmware.sh
+QN_ROOT="$HARNESS" STATION_DIR="$FIRMWARE_DIR" QN_WORK="$WORK" \
+    bash "$HARNESS/tools/run_station.sh" "$SEED" 2>&1 | tee "$RUN_LOG"
+status=${PIPESTATUS[0]}
 
-echo ""
+if [ -d "$WORK/run" ]; then
+    mkdir -p "$OUT/logs"
+    cp -a "$WORK/run/." "$OUT/logs/" 2>/dev/null || true
+fi
+if [ -f "$WORK/station.build.log" ]; then
+    cp "$WORK/station.build.log" "$OUT/build.log" 2>/dev/null || true
+elif [ -f "$WORK/n7.build.log" ]; then
+    cp "$WORK/n7.build.log" "$OUT/build.log" 2>/dev/null || true
+fi
 
-# Step 2: Run in Renode and validate
-/workspace/scripts/run_test.sh
+if [ ! -f "$WORK/apps/station/build/zephyr/zephyr.elf" ] || \
+        [ ! -f "$WORK/apps/n7/build/zephyr/zephyr.elf" ]; then
+    python3 "$HARNESS/tools/lab_results.py" --output "$OUT" \
+        --build-failed --build-log "$OUT/build.log"
+    exit $?
+fi
+
+python3 "$HARNESS/tools/lab_results.py" --output "$OUT" \
+    --run-log "$RUN_LOG" --run-dir "$WORK/run" --build-log "$OUT/build.log"
+result_status=$?
+if [ "$result_status" -ne 0 ]; then
+    exit "$result_status"
+fi
+exit "$status"

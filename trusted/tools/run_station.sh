@@ -56,7 +56,7 @@ echo "== renode ($SECONDS_VIRT virtual s, S1..S6 + n7, F4+F5)" >&2
 rc=0
 timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt" \
     renode --disable-xwt --console "$WORK/run/quakenet.resc" \
-    >"$WORK/run/console.log" 2>&1 || rc=$?
+    < <(sleep 7200) >"$WORK/run/console.log" 2>&1 || rc=$?
 sed -i 's/\x1b\[[0-9;]*m//g' "$WORK/run/console.log"
 wall_s=$(awk -F': ' '/^[[:space:]]*Elapsed \(wall clock\)/{split($2,a,":"); n=length(a); print a[n-2]*3600+a[n-1]*60+a[n]}' "$WORK/run/time.txt" 2>/dev/null || echo 0)
 mem_kib=$(sed -n 's/^[[:space:]]*Maximum resident set size (kbytes): //p' "$WORK/run/time.txt" | head -1)
@@ -74,7 +74,7 @@ status=0
 python3 "$TOOLS/check_core.py" "$WORK/run/n7.log" "$WORK/run/truth.json" || status=$?
 if [ "$status" -ne 0 ]; then
     echo "--- n7.log lines: $(wc -l < "$WORK/run/n7.log")" >&2
-    grep -E "PICK|fault F4|HEARTBEAT" "$WORK/run/n7.log" | head -20 >&2
+    { grep -E "PICK|fault F4|HEARTBEAT" "$WORK/run/n7.log" || true; } | head -20 >&2
     for k in 1 2 3 4 5 6; do
         echo "--- n$k.log:" >&2
         tail -5 "$WORK/run/n$k.log" 2>/dev/null >&2 || true
