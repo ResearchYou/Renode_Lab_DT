@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 01:45 (relay time).
+Last update: 2026-12-24 02:00 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -73,9 +73,7 @@ running its first mutants. Nothing is dispatched after about 01:30 (engine resta
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | vg02 | FEP | VanGate: shift changes so every requirement is visible at any gateway phase (longer F2 with a wrong speed, F6-F8, SoC ramp, signed `PackPower`), the reference gateway without diagnostics (`reference/gw/`, rules R1-R5), `check_gw.py` judging from the trusted logs with measured clock bands, phase sweep of seven phases, 19 mutants each tied to an item; dispatched 00:21 | `w10-vg02.txt` | c0f66d37-9f78-4e56-915c-05b8dd2ff8ae | stop 03:35 |
-| qd05 | FEP | UnderDeck: battery voltage drawn per run plus a steady-state condition so that no-integral controllers fail (family of 15 on four seeds), then the mutation matrix (22 reference mutants, 4 starter shortcuts, kills from flight checks only); image `underdeck:qd05`; dispatched 22:42 | `w9-qd05.txt` | bd9170a9-066c-4daa-b20c-3ce959ec608d | 230 min |
 | hc11 | FEP | HALO: finish hc10 from 30bb2a3 (`wip/halo-hc10`): calibration cost back inside `meteo_calibrate` instead of the link interrupt, then the whole hc10 goal check on images `hc11-l1/-l2`; dispatched 00:21 | `w10-hc11.txt` | b1e68c1b-938a-4f7d-ab17-127b975394f7 | stop 03:30 |
-| sp07 | FEP | SkyPatch: where the wall time of a run goes (10 kHz tick, per-byte sleeps, 250 us polling loops, the driver's 1 ms slices), one change per 20-second run, then the combination that keeps the air behaviour; target 120 virtual s in 300 s of wall; table of shift length against image size; one run at a time on 2 CPUs; dispatched 00:30 | `w10-sp07.txt` | b8b94ecd-de00-4a2c-b4c3-b050f5d9bf6e | stop 03:30 |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed

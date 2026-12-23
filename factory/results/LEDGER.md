@@ -1755,3 +1755,22 @@ Reviewer runs `~/lab-runs/qd05rv/` on `underdeck:qd05`: `qd05-rv-ref2025` exit 0
 host suite 31 of 31. Queued: reference seed 13, my forged-suite no-integral mutant on seed
 77, late failsafe and no-ramp on seed 5.
 
+## sp07 review (SkyPatch run cost, bc1378a, pushed; written 02:00)
+
+Accepted from the run records (metrics and logs under `~/lab-runs/sp07/`): `sp07-n3` and
+`sp07-n3b` exit 0, `wall_ms=190807` / `191590`, the three stations done at 111.148, 110.143,
+110.261 s with `sha=ok`, identical on the repeat, `window_max=1920 limit=1920`,
+`transfer: PASS`; `sp07-winter` exit 0, `wall_ms=205537`, three driver cuts, station 1
+resumes at `off=25056`, the same four validator PASS as sp06.
+**120 virtual s: 730 s -> 191 s of Renode wall; with the power-cut driver 1219 s -> 206 s.**
+Where the time was (20-second runs, one change each): the 10 kHz tick (3.1x, but it halves
+the air rate unless the pacing goes per frame), 250 us polling loops (1.4x), polling instead
+of blocking on the UART interrupt (1.18x), per-byte sleeps (1.16x), logging (1.04x);
+combined 3.94x. The driver's 1 ms slicing is gone: cuts come from a hook on the gateway's
+log lines and land at the same byte offset.
+Worker's model for a whole shift (three updates, one resume, trial boot and rollback, three
+raider attempts): 62 KiB image 230 virtual s / 394 s wall; 32 KiB 129 s / 221 s; 16 KiB
+73 s / 125 s. **Decision (orchestrator): the image is 32 KiB**, the largest that keeps the
+full shift inside the 5-minute contract with margin; the SPEC gets the number with the next
+SkyPatch task (bootloader, A/B application, boot-state journal, raider).
+
