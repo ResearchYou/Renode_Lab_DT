@@ -21,11 +21,9 @@ COPY firmware/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
 COPY renode/ /workspace/renode/
 
-# setpriv (util-linux) runs participant code as uid 65534; pkill/pgrep (procps) clean up.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends util-linux procps \
-    && rm -rf /var/lib/apt/lists/* \
-    && chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
+# Participant code runs as uid 65534 (python3 drops privileges in run_bms.sh); no apt installs
+# are needed because the base image has python3, coreutils timeout and /usr/bin/time.
+RUN chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/output \
     && chmod -R go-w /workspace/harness /workspace/scripts /workspace/firmware_seed \
     && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
