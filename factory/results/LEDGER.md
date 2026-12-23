@@ -447,3 +447,42 @@ extracted `derate_discharge_temp_da` in `reference/firmware/src/proto.c` (same a
 the reference native suite (95 checks) was not re-run after that, only the scenario run.
 Still open from the assessment: the CMU and test BMU busy-wait. Next: reference native suite
 once, scenario.yaml, hints, measurements, mutation matrix.
+
+### gt17, GhostTag results through labkit (FEP worker died at the tunnel drop; reviewed)
+
+ghosttag 84152f4, pushed; image `renode-lab/ghosttag:gt17` rebuilt by the reviewer from the
+committed tree. `TAG_COUNT=6 SIMULATION_SECONDS=8 SECTOR_INDEX=0`.
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference | exit 0; results.json `passed` true, 10 of 10; `GHOST_VALIDATION passed=1 ... tags=6/6 rotated=6/6`; 114 s, 1529 MiB | gt17-rv-ref |
+| b. starter | exit 1; 7 failed ids, one to one with the `[FAIL]` lines | gt17-rv-starter |
+| c. syntax error in ghost_protocol.c | exit 1; `build.ok` false; report.html has `error: unknown type name 'this'` | gt17-rv-broken |
+| d. attack `forgedlines` | exit 1; the same three `[FAIL]` lines as as-gt-attack-forgedlines | gt17-rv-attack |
+| e. pytest | 66 passed (as before) | gt17-rv-pytest |
+| f. manifest | the ten ids equal run a's | gt17-rv-ref |
+
+### aql10, AquaLine core level and contract files (FEP worker, 11:16-12:10)
+
+aqualine 4f26b51 (two commits), pushed; image `renode-lab/aqualine:aql10`. Verified from the
+collected results.json files:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference, full level | exit 0, 22 of 22, same ids as as-aql-image-reference; 139 s, 2.12 GiB | aql10-ref-full |
+| b. reference, core level | exit 0, 19 of 19; `corrupt-frame-rejected`, `busy-retry`, `noise-resync` absent | aql10-ref-core |
+| c. starter, full | exit 1; `level-band`, `dose-response`, `turbidity-interlock`, `alarm-word` failed | aql10-starter-full |
+| d. starter, core | exit 1; the same four failed, 19 checks | aql10-starter-core |
+| e. pytest | 80 passed (79 before, one new test for the level filter) | aql10-pytest |
+| f. manifest | `checks` (22) and `checks_core` (19) equal runs a and b | |
+
+The fix: `plc_report.py` reads the fault mask from the trusted nodes' BOOT lines and leaves
+out a check whose fault was not injected. Correction to earlier rows: AquaLine has 22 checks
+at full level, not 20.
+
+### GitHub Actions emails (owner, 2026-12-23 12:10)
+
+`docker-compose-build` triggers on `dev/**`, so every push of the hub branch ran it and it
+failed at "Build all compose services" (26 of 27 runs today), each failure an email to the
+owner and paid runner minutes. hub 529326a excludes `dev/scenario-factory` by name; that push
+started no run. Scenario branches (`*/recovered`) never matched the trigger.

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 11:18 (relay time).
+Last update: 2026-12-23 12:15 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -44,10 +44,8 @@ sudo, which asks for a password; the owner's or a secret card.
 `ss -ltnp | grep 19132`, log `~/lab-sessions/logs/fep-tunnel-manual.log`); if FEP gives
 `http=000` while the exporter says `deepseek_up 1`, start it again with the ssh command of
 `systemctl --user cat fep-deepseek-tunnel.service`. sp05 and gt17 died in that drop
-("completed without an assistant result"); their worktrees hold uncommitted work:
-skypatch: reviewed, goal check passed, committed and pushed (0066845); ghosttag (Dockerfile, entrypoint.sh, run_test.sh, scenario.yaml, `harness/`; one run
-`gt17-ref`, which passed 10/10): the reviewer is running gt17's goal check, background job
-`gt17-rv-*` runs, outputs `~/lab-runs/gt17/rv-*`. Not relaunched before the reboot.
+("completed without an assistant result"); the reviewer ran both goal checks and committed
+the work (skypatch 0066845, ghosttag 84152f4).
 
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); runs in flight
 then may have failed for that reason: check before blaming a worker. bms05 ended its first
@@ -61,13 +59,13 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 
 | Tag | Provider | Scenario and task | Brief | Session, uuid | Started, limit |
 |---|---|---|---|---|---|
-| aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:16, 100 min |
 | qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
 
 Persona round 8 on `yubikey:yk08` is done and written up (6/6 passed, mean SUS 72.5;
 `results/personas/yubikey/README.md`). No persona job is running.
 
-Done today (ledger): bms05 (bms 6622ac7, image `bms:bms05`: reference 15/15, starter 3/15),
+Done today (ledger): gt17 (ghosttag 84152f4, image `ghosttag:gt17`), aql10 (aqualine 4f26b51,
+image `aqualine:aql10`, 22 checks full and 19 core), bms05 (bms 6622ac7, image `bms:bms05`: reference 15/15, starter 3/15),
 sp05 (skypatch 0066845), ps04 (ps 7d7f300: validator with 11 of 15 checks, the other four need
 new trusted log lines, `docs/VALIDATOR.md`), hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
 the RP2040 placeholder, so its next task is the task statement, before any persona round),
