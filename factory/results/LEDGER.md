@@ -249,3 +249,14 @@ or a reboot is the owner's to do.
 | hc04-ref-l2 | exit 0, 11/11, 101/101 | 118 s, 1.62 GiB |
 | hc04-starter-l2 | exit 1, 7/11, 48/101 | 115 s, 1.62 GiB |
 
+
+### Check-in 05:14 (2026-12-23): no DeepSeek capacity
+
+| What | Result | Evidence |
+|---|---|---|
+| FEP engine after the 04:00 restart | Not back at 05:17 (77 minutes): tunnel returns an empty reply, exporter `deepseek_up 0`, router, gateway and both workers 0 | probes at 04:37-04:46 every 30 s, 05:14, 05:17 |
+| Metered provider as the fallback, two workers (yk08, qn04 continuation briefs) | Both failed at the first request: `Authentication Fails (governor)` | delegate tasks of session `08c08ae2-3d44-4341-a779-6274864aef8a` |
+| gt16, GhostTag contract documents (written by the worker cut at 04:00, reviewed by the orchestrator) | Goal check a-e pass: manifest has every field and 8 learning goals; its 10 check labels are the 10 `add_check` labels of `validate_swarm.py` and all appear in the reference log; 8 hints; every number in MEASUREMENTS.md equals `metrics.json`; only `scenario.yaml`, `docs/` and `problem.md` touched. ghosttag 105b9f4 | gt16-ref (exit 0, 137 s, 1615 MiB), gt16-starter (exit 1, 102 s, 1471 MiB), as-gt-arm-reference, as-gt-arm-starter |
+
+Lesson: a worker cut by an outage can leave a finished result uncommitted. Read the worktree
+before relaunching; gt16 needed a review and a commit, not a second worker.
