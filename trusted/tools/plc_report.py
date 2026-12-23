@@ -604,6 +604,7 @@ STATE_SLACK_US = 250_000
 STATE_GRACE_S = 2.0
 LEVEL_MIN_MM = 800
 LEVEL_MAX_MM = 2200
+CHLORINE_TARGET_X100 = 80
 CHLORINE_LOW_X100 = 50
 CHLORINE_HIGH_X100 = 100
 CHLORINE_HARD_HIGH_X100 = 150
@@ -611,6 +612,14 @@ CHLORINE_HARD_LOW_X100 = 20
 CHLORINE_LOW_FOR_S = 2.0
 CHLORINE_OK_PCT = 85.0
 CHLORINE_FROM_S = 8.0
+# The PI must settle on the 0.80 mg/L target, not merely stay inside the 0.50..1.00 band:
+# mean analyzer chlorine over the settled 19..25 s window. Reference runs aql13-phase-0,
+# aql13-phase-3 and aql13-phase-7 measured 61.03 x100 (spread 0.03); the 1.5 x100 tolerance
+# leaves room for phase jitter and still separates target 1.00 (aql12-dose_wrong_target 63.53).
+CHLORINE_SETTLED_FROM_S = 19.0
+CHLORINE_SETTLED_TO_S = 25.0
+CHLORINE_SETTLED_MEAN_X100 = 61.0
+CHLORINE_SETTLED_TOL_X100 = 1.5
 MIRROR_LEVEL_MM = 20
 MIRROR_CL_X100 = 5
 MIRROR_TURB_X100 = 20
@@ -771,7 +780,8 @@ def check_level_band(logs: Logs, states: list[State]) -> str:
 
 
 def check_chlorine_band(logs: Logs, states: list[State]) -> str:
-    """0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50; never < 0.20 for > 2 s."""
+    """0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50; never < 0.20 for > 2 s; and the
+    settled mean over 19..25 s within 1.5 x100 of the reference's 61.0 (target 0.80)."""
     after = [s for s in states if s.t_us >= CHLORINE_FROM_S]
     if not after:
         return line("chlorine-band", False, "no STATE lines after 8 s")
@@ -786,9 +796,16 @@ def check_chlorine_band(logs: Logs, states: list[State]) -> str:
             long_low = max(long_low, s.t_us - run_start)
         else:
             run_start = None
-    ok = pct >= CHLORINE_OK_PCT and not high and long_low <= CHLORINE_LOW_FOR_S
+    settled = [s.fields.get("cl", 0)
+               for s in states_in(states, CHLORINE_SETTLED_FROM_S, CHLORINE_SETTLED_TO_S)]
+    settled_mean = sum(settled) / len(settled) if settled else 0.0
+    settled_ok = bool(settled) and abs(settled_mean - CHLORINE_SETTLED_MEAN_X100) <= CHLORINE_SETTLED_TOL_X100
+    ok = pct >= CHLORINE_OK_PCT and not high and long_low <= CHLORINE_LOW_FOR_S and settled_ok
     return line("chlorine-band", ok,
-                f"{pct:.0f}% in 0.50..1.00 after 8 s, {len(high)} over 1.50, low run {long_low:.1f} s")
+                f"{pct:.0f}% in 0.50..1.00 after 8 s, {len(high)} over 1.50, low run {long_low:.1f} s; "
+                f"settled {CHLORINE_SETTLED_FROM_S:.0f}..{CHLORINE_SETTLED_TO_S:.0f} s mean cl "
+                f"{settled_mean:.1f} x100 (limit {CHLORINE_SETTLED_MEAN_X100:.1f} +/- "
+                f"{CHLORINE_SETTLED_TOL_X100:.1f}, target {CHLORINE_TARGET_X100})")
 
 
 def valve_events(logs: Logs) -> list[tuple[float, int]]:

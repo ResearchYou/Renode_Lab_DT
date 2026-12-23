@@ -132,12 +132,12 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     log.first = 0
     for stamp in range(9):  # 0.5 .. 8.5 s with the analyzer
         polls(log, log.first + stamp * 1_000_000)
-        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
+        log.hmi_all([0, 1, stamp, 1500, 61, 80, 3000], log.first + stamp * 1_000_400)
     # F2 (9..12 s): the analyzer is silent; its requests go out 150 ms apart, the alarm bit 0
     # is up from the HMI write at 9.5 s
     for stamp in range(9, 12):
         polls(log, log.first + stamp * 1_000_000, units=(1, 2, 3))
-        log.hmi_all([1, 3, stamp, 1500, 70, 80, 3000], log.first + stamp * 1_000_400)
+        log.hmi_all([1, 3, stamp, 1500, 61, 80, 3000], log.first + stamp * 1_000_400)
     for attempt in range(3):  # one poll cycle: 3 attempts 150 ms apart; then 1 s offline probes
         log.frame(4, ANALYZER, 9_000_000 + attempt * 150_000)
     for attempt in range(2):
@@ -149,7 +149,7 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
         polls(log, log.first + stamp * 1_000_000)
         tb = 650 if 18 <= stamp < 23 else 80
         state = 3 if stamp < 12 else (2 if 18 <= stamp < 26 else 1)
-        log.hmi_all([1 if stamp == 12 else 0, state, stamp, 1500, 70, tb, 3000],
+        log.hmi_all([1 if stamp == 12 else 0, state, stamp, 1500, 61, tb, 3000],
                     log.first + stamp * 1_000_400)
         # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
     # is lost, the retry 55 ms on; the HMI retries the write an hour later
@@ -167,10 +167,10 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
         tb = 650 if 18_000_000 <= at < 23_000_000 else 80
         ast = 0 if 9_000_000 <= at < 12_000_000 else 1
         ds = 180 if 9_000_000 <= at < 12_000_000 else (230 if 17_000_000 < at <= 27_000_000 else 195)
-        log.state(at, lvl=1500, cl=70, tb=tb, flow=3000, ds=ds, valve=1, starts=2, ast=ast)
+        log.state(at, lvl=1500, cl=61, tb=tb, flow=3000, ds=ds, valve=1, starts=2, ast=ast)
     log.apply(3, 0, 0, 18_050_000)
     log.apply(3, 0, 0xFF00, 26_400_000)
-    log.hmi_all([0x0002, 2, 9, 1500, 70, 650, 3000], 18_300_000)
+    log.hmi_all([0x0002, 2, 9, 1500, 61, 650, 3000], 18_300_000)
     log.write(tmp_path)
     results = run(tmp_path)
     assert [text for text in results.values() if text.startswith("FAIL")] == []
@@ -495,17 +495,29 @@ def test_level_overflow_fails(tmp_path: Path) -> None:
 
 def test_chlorine_in_band_passes(tmp_path: Path) -> None:
     log = Log()
-    plant_states(log, cl=70)
+    plant_states(log, cl=61)
     log.write(tmp_path)
     assert check(tmp_path, "chlorine-band").startswith("PASS")
 
 
 def test_chlorine_spike_fails(tmp_path: Path) -> None:
     log = Log()
-    plant_states(log, cl=70)
+    plant_states(log, cl=61)
     log.state(12_200_000, cl=160)
     log.write(tmp_path)
     assert check(tmp_path, "chlorine-band").startswith("FAIL")
+
+
+def test_chlorine_settles_on_band_edge_fails(tmp_path: Path) -> None:
+    """A loop that targets 1.00 mg/L stays inside 0.50..1.00 but settles off the reference
+    mean (63.5 against 61.0 +/- 1.5 x100 in the 19..25 s window)."""
+    log = Log()
+    plant_states(log, cl=64)
+    log.write(tmp_path)
+    result = check(tmp_path, "chlorine-band")
+    assert result.startswith("FAIL")
+    assert "settled 19..25 s mean cl 64.0 x100" in result
+    assert "limit 61.0 +/- 1.5" in result
 
 
 def test_dose_response_rise_after_step_passes(tmp_path: Path) -> None:

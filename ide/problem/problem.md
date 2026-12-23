@@ -253,7 +253,8 @@ when the run ends before that window or the window has no evidence:
   polling continues; a run that ends before 25 s fails ("not reached").
 - `level-band` — 800 <= level <= 2200 mm after the 2 s grace; no overflow or dry run.
 - `chlorine-band` — 0.50..1.00 mg/L for >= 85 % of t >= 8 s; never > 1.50; never < 0.20
-  for more than 2 s.
+  for more than 2 s; and the settled 19..25 s mean is 0.61 +/- 0.015 mg/L (the PI settled on
+  the target, not on the edge of the band).
 - `dose-response` — the pump's dose (`ds` in the plant truth) reaches at least 20 mL/h above
   its value just before 17 s within the 10 s after the raw-water demand step; a constant dose
   fails it.
