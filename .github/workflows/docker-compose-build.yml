@@ -6,6 +6,9 @@ on:
       - master
       - master-restructure
       - dev/**
+      # The factory hub branch holds plans, the ledger and the persona harness, not a
+      # compose scenario: every push there failed this build (26 of 27 runs on 2026-12-23).
+      - '!dev/scenario-factory'
   workflow_dispatch:
 
 jobs:
