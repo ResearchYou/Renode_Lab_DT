@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 14:27 (relay time).
+Last update: 2026-12-23 14:40 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -45,6 +45,8 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 |---|---|---|---|---|---|
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
 | hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min |
+| bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | (see ledger) | 150 min |
+| yk11 | FEP | YubiKey level 3 mutation matrix (15 mutants, 29 checks) and `docs/MEASUREMENTS.md` | `w4-yk11.txt` | (see ledger) | 120 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
@@ -52,14 +54,19 @@ lines), and `trusted/mutations/EXPECTED` had listed two surviving mutants as exp
 hc08. Rule from now on: a mutation table passes only when every mutant that puts a specified
 bug back fails a check; survivors are defects.
 
-Reviewer experiment running since 14:25 (background job of the orchestrator): QuakeNet
-reference twice on k8s-worker1, `freq-a-plain` then `freq-b-burner` (a busy loop next to the
-run), outputs `~/lab-runs/rmode/freq-*`. Question: is the 215 s against 450 s spread of the
-same launch mode the nodes' CPU frequency scaling (`intel_pstate` `powersave` on all three
-i5-12400 nodes; idle cores sit at 0.8 GHz)? If the burner run is about twice as fast, ask
-the owner to set the `performance` governor on the three nodes (sudo there needs a password).
+**Run times on this cluster depend on how busy the node is (measured 14:25-14:37).** The
+same image and firmware (QuakeNet reference, `quakenet:qn06`, k8s-worker1): 519 s of Renode
+and 602 CPU-seconds on a quiet node (`freq-a-plain`), 169 s and about 207 CPU-seconds with a
+busy loop running next to it (`freq-b-burner`). The three nodes use `intel_pstate` with the
+`powersave` governor; Renode's machine threads sleep and wake many times a second, and the
+cores stay slow for such work. Consequences: (1) wall times and CPU-seconds in every
+`MEASUREMENTS.md` so far are valid only as "on this cluster at that load"; (2) time limits
+in goal checks must not be judged from a single run until the governor is fixed; (3) the
+"fast" closed-stdin Renode mode was fast because its spinning thread kept the cores awake.
+Fix is the owner's (root on the nodes): governor `performance`. Until then: QuakeNet's
+default stays `hold-plain`, and timing claims carry the node and load.
 
-Next persona round to start when the frequency experiment has ended: GhostTag round 12 on `gt18`
+Next persona round (starting 14:45): GhostTag round 12 on `gt18`
 (surface to extract, the five of round 11, `--check-cmd '/workspace/scripts/check.sh
 /workspace/firmware'`, hints file already synced with gt18).
 
@@ -198,6 +205,11 @@ in the brief, then pushes.
 - PR #3 (removes `.git-credentials` from `master-restructure`), rotation of that Gitea login,
   history purge or private repository.
 - The two pending packages on relay (sudo).
+- **CPU governor on k8s-master, k8s-worker1, k8s-worker2: set `performance`?** Needs root on
+  each node: `echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor`
+  (until reboot; a systemd unit or `cpupower` service to keep it). Cost: the nodes idle a few
+  watts higher. Gain: scenario runs 2 to 3 times faster when the cluster is quiet, and
+  repeatable timings for the thesis.
 
 ## Owner decisions (2026-12-23)
 
