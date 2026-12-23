@@ -45,8 +45,8 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 |---|---|---|---|---|---|
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
 | hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min |
-| bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | (see ledger) | 150 min |
-| yk11 | FEP | YubiKey level 3 mutation matrix (15 mutants, 29 checks) and `docs/MEASUREMENTS.md` | `w4-yk11.txt` | (see ledger) | 120 min |
+| bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min |
+| yk11 | FEP | YubiKey level 3 mutation matrix (15 mutants, 29 checks) and `docs/MEASUREMENTS.md` | `w4-yk11.txt` | 8a798ebf-3576-4edf-b74f-61bf5998f4cf | 120 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
