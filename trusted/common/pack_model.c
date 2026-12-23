@@ -197,6 +197,11 @@ int16_t pack_current_da(const struct pack_state *s)
     return to_i16(s->current * PACK_CURRENT_DA_SCALE);
 }
 
+int16_t pack_shunt_da(const struct pack_state *s)
+{
+    return to_i16(s->current * PACK_CURRENT_DA_SCALE + (double)PACK_SHUNT_OFFSET_DA);
+}
+
 uint16_t pack_voltage_10mv(const struct pack_state *s)
 {
     double sum = 0.0;

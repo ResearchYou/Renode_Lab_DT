@@ -113,7 +113,10 @@ seconds with `C_th = 100 J/K` and `R_th = 1.0 K/W` (module 3: 3.0 K/W, F3). The 
 compressed like the clock, so a 6-minute hill heats a module the way an hour would. Both
 thermistors of a module read T plus a fixed offset (+0.3 and -0.2 degC) and 0.1 degC
 quantisation. Every reported value (cell mV, temperature, pack current and voltage) truncates
-toward zero, like an ADC code, so a 3.2999 V cell reads 3299 mV.
+toward zero, like an ADC code, so a 3.2999 V cell reads 3299 mV. The module 1 shunt current
+reading has a constant -0.5 A offset (`PACK_SHUNT_OFFSET_DA = -5`): reported = true - 0.5 A at
+every load, including rest; pure coulomb counting with the offset drifts out of the 2 % rest
+tolerance and the OCV correction after rest removes it.
 
 True pack SoC (graded against the BMU's estimate) is the mean of the 16 cell SoCs.
 
