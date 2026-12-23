@@ -773,3 +773,63 @@ priority inversion repaired passes 11 of 11 (18 and 27 changed lines). `EXPECTED
 matrix 9/9" counted agreement with that table. Second finding: `firmware/Kconfig`'s help text
 names the three bugs. Task hc08 (dispatched 14:26): per-bug mutants, plan changes until each
 dies, reference unchanged at 11 of 11.
+
+### rmode, QuakeNet Renode launch modes (FEP worker, reviewed 14:15)
+
+quakenet b69876c (worker 48a8b59, a8b5029, 80f1792 plus one reviewer commit), pushed; image
+`renode-lab/quakenet:qn06`. The worker found that `--plain` removes most of the cost of
+holding stdin open. Reviewer runs on the worker's image, reference firmware, 6 of 6 each:
+
+| Mode (`QN_RENODE_MODE`) | Run | Node | Wall s | CPU s | Peak GB | Renode log kept |
+|---|---|---|---:|---:|---:|---|
+| `hold-plain-hidelog` | rmode-rv-default | k8s-worker2 | 225 | 250 | 0.91 | no (`console.log` empty) |
+| `hold-plain` | rmode-rv-holdplain | k8s-worker1 | 258 | 279 | 0.93 | yes |
+
+The reviewer made `hold-plain` the default (a participant needs the Renode log more than
+10 % of run time) and rebuilt the image. The first two runs on the rebuilt image took 454 s
+and 427 s with 510 and 481 CPU-seconds (`rmode-rv2-ref` 6 of 6, `rmode-rv2-starter` the five
+expected failures), on a quiet cluster. Same mode, same firmware, twice the CPU time: not
+the launch mode. See the next section.
+
+### Node power management decides run time (reviewer experiment, 14:25-14:37)
+
+Question: why does the same QuakeNet run cost 250 CPU-seconds at one time and 500 at another?
+Observation before the experiment: all three nodes (i5-12400) run `intel_pstate` with the
+`powersave` governor, energy preference `balance_performance`; on a quiet node most cores
+read 0.8 GHz, on a node with other runs 4.0 GHz.
+
+Experiment, both runs on k8s-worker1, image `quakenet:qn06`, reference firmware, default
+mode, one after the other with nothing else on the node:
+
+| Run | Extra load | Renode wall s | Pod CPU s | Peak GB | Core frequencies during the run (kHz, sorted) |
+|---|---|---:|---:|---:|---|
+| freq-a-plain | none | 519.0 | 602 | 0.99 | 800000 ... 3546889, median about 3.0 GHz at the one sample taken |
+| freq-b-burner | `sh -c "while :; do :; done"` in the same pod | 169.3 | 382, of which about 175 the loop | 0.98 | 2524618 ... 4000263, eight of twelve cores at 3.96 GHz or more |
+
+Both passed 6 of 6. The simulation itself cost about 207 CPU-seconds with the loop and 602
+without: 2.9 times. What the experiment shows: a core kept busy elsewhere in the package
+makes Renode's work 2.9 times cheaper. What it does not separate: clock frequency against
+the latency of leaving deep idle states; both are power management of the node and both go
+away with the `performance` governor (idle states may need `cpuidle` limits as well, to be
+measured after the governor change). One frequency sample per run is thin; the wall and CPU
+figures are the evidence.
+
+What this changes:
+
+1. Earlier findings re-read. "Closed stdin is fast, held stdin is slow" (12:00) was partly
+   this: the closed-stdin Renode spins a thread (the 17 MB/s leak) and so keeps the package
+   awake. `--plain` helped on a busy cluster; on a quiet one `hold-plain` took 519 s.
+2. Every wall-time and CPU-second figure in the `MEASUREMENTS.md` files and in this ledger
+   is "on this cluster at that load". Comparisons made within one busy wave hold roughly;
+   comparisons across waves do not. Memory figures are not affected.
+3. The SkyPatch three-station "stall" (1083 s, `rv-sp-n3-v120-stdin`) and the VoltChain
+   "25 wall seconds per virtual second for busy-waiting trusted nodes" rule were measured
+   without controlling this. Both need one run pair (quiet, with loop) before anyone
+   changes firmware because of them.
+4. Time limits in goal checks (QuakeNet "under 300 s") cannot be judged from one run.
+   Until the governor is changed a reviewer who needs a timing runs the pair.
+5. Not done on purpose: a busy loop in a scenario's entrypoint would make the numbers look
+   good and burn a core of whatever machine a student runs it on. The fix belongs to the
+   node, and the root there is the owner's.
+
+Asked the owner: `performance` governor on the three nodes.
