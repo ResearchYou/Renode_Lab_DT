@@ -2,4 +2,7 @@
 output/*
 report-app/node_modules/
 report-app/dist/
-*.tar
+*.tar__pycache__/
+*.pyc
+trusted/tests/test_main
+trusted/tests/vg_cli
