@@ -8,17 +8,21 @@
  
  
  /* Safe from any context (the scan work item, interrupt locks): K_NO_WAIT never blocks; a full
-@@ -317,8 +318,24 @@
+@@ -317,8 +318,28 @@
  {
      struct pg_scan_out out;
      uint32_t now = now_ms();
 +    uint8_t prev_state = scan.stroke.state;
  
      pg_scan(&scan, now, &out);
++    /* mutation (ps05 curtain-share): O2's hand-through stop (left NO down, right released,
++     * OSSDs still on) holds VALVE_DOWN on for three more OUTPUT slots (~24 ms) */
 +    if (out.state == PG_ST_STOPPED && prev_state == PG_ST_CLOSING &&
-+        (scan.last_inputs & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) !=
-+            (PG_IN_OSSD_1 | PG_IN_OSSD_2)) {
-+        curtain_delay = 6; /* mutation (ps05 curtain-share): ~24 ms late valve off */
++        (scan.last_inputs & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) ==
++            (PG_IN_OSSD_1 | PG_IN_OSSD_2) &&
++        (scan.last_inputs & PG_IN_TH_L_NO) != 0u &&
++        (scan.last_inputs & PG_IN_TH_R_NO) == 0u) {
++        curtain_delay = 3;
 +    }
 +    if (out.send_output && curtain_delay > 0) {
 +        struct pg_output po;
