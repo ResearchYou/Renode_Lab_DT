@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 14:41 (relay time).
+Last update: 2026-12-23 15:01 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -43,7 +43,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
-| ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
+| ps06 | FEP | PressGuard: platform image `pressguard:ps06` (trusted parts prebuilt), entrypoint with labkit results, `scenario.yaml`; no starter yet (ps07) | `w4-ps06.txt` | 244c8f6b-7334-4cd0-a67d-9a95be02f91d | 120 min |
 | hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min |
 | bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min |
 | yk11 | FEP | YubiKey level 3 mutation matrix (15 mutants, 29 checks) and `docs/MEASUREMENTS.md` | `w4-yk11.txt` | 8a798ebf-3576-4edf-b74f-61bf5998f4cf | 120 min |
@@ -87,7 +87,8 @@ and grader holes, not difficulty (see the note at the end of
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): aql11 (aqualine fc4a741, image `aqualine:aql11`: honest manifest, native control
+Done today (ledger): ps05 (ps c0503f2: validator with all 15 checks, 102 tests, four mutants each
+killed by its own check; reference 15/15 in 366 s), aql11 (aqualine fc4a741, image `aqualine:aql11`: honest manifest, native control
 tests, labelled report details), rmode (quakenet b69876c, image `quakenet:qn06`: held stdin with
 `--plain`), gt18 (ghosttag 90651a8, image `ghosttag:gt18`: the dead starter gets 1 of 10 instead
 of 3, uncertain-slot diagram and example, gateway logs in the report), hc07 (halo, images `halo:hc07-l1`/`-l2`: the image level is in the seeded

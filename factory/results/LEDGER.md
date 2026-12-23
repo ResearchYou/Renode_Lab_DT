@@ -854,3 +854,29 @@ Branch `stm32f4/quad-altitude-hold` from the blueprint without the credential fi
 trusted plant with a Python reference model; the goal check compares the C# physics with the
 Python model tick by tick (2 mm, 5 mm/s). Decision taken for the spec: the motor command is
 the hub registers `MOTOR0..3`; TIM3 read-back is dropped (stale in a closed loop, spike Q2).
+
+### ps05, PressGuard: the four missing checks (FEP worker, 13:01-14:52; reviewed 15:00)
+
+ps c0503f2 (24b9f03, 815ed0b, c0503f2), pushed. Reviewer reruns on the base image:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. pytest | 102 passed (92 before) | ps05-rv-pytest |
+| b. reference, three segments, validate | exit 0, `checks=15/15`, score 100/100 | ps05-rv-ref |
+| c. fake channel | exit 1, 10 of 15; fails `boot-ready`, `production`, `hmi-no-motion`, `comm-classify`, `valve-monitor` (of the new four only `valve-monitor`: the fake has no valve-feedback monitor) | ps05-fake-3 (worker's run, read from its results.json) |
+| d. one mutant per new check | `native_suite`, `comm_detect`, `valve_monitor`, `curtain_share`: each fails exactly its check | ps05-mut-2, ps05-mut-3 (worker), ps05-rv-mut-comm (reviewer) |
+| e. cost of b | 366 s, 2.44 GiB (k8s-worker2, busy cluster) | ps05-rv-ref |
+
+Read in the diff: no threshold of the eleven older checks changed; nothing under `reference/`;
+no skip-worktree entry, nothing new in `.git/info/exclude`. Two changes in the trusted press
+model are fixes, not new behaviour: a steady broken light-curtain beam restarted the 8 ms
+response timer every millisecond (so the OSSD outputs never dropped while the beam stayed
+broken), and the plant gained the V1 fault (a valve's closed switch reading open). The
+worker's first `curtain_share` mutant failed `input-discrepancy` instead of its own check;
+it narrowed the mutant (c0503f2) rather than the check.
+
+Open, from the worker and agreed: `channel-loss` has no mutant (with seed 1 channel A is
+already off from E3 when X1 happens, so the "A carries on" half is not exercised); the four
+mutants cover only the four new checks, a matrix for all 15 is a later task. Next: ps06
+(image, entrypoint, manifest; dispatched 15:01, 244c8f6b), then ps07 (starter, statement,
+hints).

@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 297,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the journal lease rules, especially resume epoch versus RAM epoch and when the uncertain-slot +32 advance applies", "minutes": 35, "resolved_by": "re-reading the worked examples and pseudocode in problem.md"}
+  ],
+  "confusing_terms": ["resume epoch vs RAM epoch", "uncertain slot", "torn body", "commit word", "ratchet lane"],
+  "best_moment": "Seeing the full twin run print 10/10 checks and GHOST_VALIDATION passed=1 after all the code compiled and worked on the first try.",
+  "worst_moment": "Realizing that the journal implementation was hundreds of lines and that I had spent most of my time reading the very detailed lease and rollover rules before writing anything.",
+  "suggestions": [
+    "Split the journal TODOs into smaller checkpoints, for example boot scanning separate from lease reservation and rollover.",
+    "Add one more sample test that corrupts all records so the no-valid-record uncertain path is easier to debug."
+  ],
+  "quote": "The cryptographic and journal parts were much harder than the Arduino labs, but the worked examples made it doable, and seeing the whole fleet survive was really rewarding."
+}

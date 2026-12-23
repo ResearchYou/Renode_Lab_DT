@@ -1,0 +1,33 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": true,
+  "minutes_spent": 309,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The exact definition of an uncertain slot after the newest valid record, especially the slot-101 rollover case, took careful rereading of the worked example before I trusted my scan logic.", "minutes": 10, "resolved_by": "problem.md worked example (slot 101 of page 0)"}
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch (easy to mix up despite the table)",
+    "uncertain slot / non-erased invalid slot wording",
+    "CMake and Kconfig build messages in the twin log"
+  ],
+  "best_moment": "My first journal record matched the worked 40-byte example byte for byte on the first compile.",
+  "worst_moment": "The twin run buried the validation result under a long truncated Zephyr build log, so I had to open logs/run-01.log to find the GHOST lines.",
+  "suggestions": [
+    "Show the GHOST validation summary and energy line before the Zephyr build output in the run summary.",
+    "Add a compact register-map style table of the journal slot offsets next to the pseudocode.",
+    "Make the twin log screen preview include the first and last few GHOST_ lines rather than mostly compiler steps."
+  ],
+  "quote": "If you have written register-level firmware and want to see how a key ratchet and a two-page flash journal are actually implemented, this lab is precise and genuinely satisfying."
+}
