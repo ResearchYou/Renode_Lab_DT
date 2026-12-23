@@ -1,59 +1,34 @@
-# ── Stage 1: Build Vue report template ──
-FROM node:20-alpine AS report-build
-WORKDIR /app
-COPY report-app/package.json report-app/package-lock.json ./
-RUN npm ci
-COPY report-app/ .
-RUN npm run build
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
 
-# ── Stage 2: Digital twin runtime ──
-FROM ubuntu:24.04
+ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
-ARG RENODE_VERSION=1.15.3
-ARG PICO_SDK_VERSION=1.5.1
-
-ENV DEBIAN_FRONTEND=noninteractive
-ENV PICO_SDK_PATH=/opt/pico-sdk
-ENV PATH="/opt/renode:${PATH}"
-
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc-arm-none-eabi \
-    libnewlib-arm-none-eabi \
-    libstdc++-arm-none-eabi-newlib \
-    cmake \
-    build-essential \
-    git \
-    python3 \
-    python3-matplotlib \
-    wget \
-    ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Renode portable (includes its own Mono runtime)
-RUN wget -q https://github.com/renode/renode/releases/download/v${RENODE_VERSION}/renode-${RENODE_VERSION}.linux-portable.tar.gz \
-    && mkdir -p /opt/renode \
-    && tar xzf renode-${RENODE_VERSION}.linux-portable.tar.gz -C /opt/renode --strip-components=1 \
-    && rm renode-${RENODE_VERSION}.linux-portable.tar.gz
-
-# Clone Pico SDK
-RUN git clone --depth 1 --branch ${PICO_SDK_VERSION} \
-    https://github.com/raspberrypi/pico-sdk.git ${PICO_SDK_PATH} \
-    && cd ${PICO_SDK_PATH} \
-    && git submodule update --init --depth 1
-
-# Clone community RP2040 Renode support
-RUN git clone --depth 1 https://github.com/matgla/Renode_RP2040.git /opt/renode-rp2040
-
-# Create working directories
-RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode
+# Platform layout: seeds, trusted harness outside the participant paths, scripts, output.
+# Every directory the trusted side writes is root-owned and not writable by 65534; only
+# /workspace/output and /tmp are writable for participants (contract section 3).
+RUN mkdir -p /workspace/firmware /workspace/output /workspace/renode \
+    /workspace/firmware_seed /workspace/problem_seed /workspace/scripts \
+    /workspace/harness \
+    && chmod 0755 /workspace/harness /workspace/scripts
 
 WORKDIR /workspace
 
+# Contract section 3: the harness (trusted nodes, pack model, tools) lives in /workspace/harness,
+# never under the participant's firmware, problem or renode paths. The reference solution is
+# not copied into the image.
+COPY trusted/ /workspace/harness/
 COPY docker/scripts/ /workspace/scripts/
+COPY firmware/ /workspace/firmware_seed/
+COPY ide/problem/ /workspace/problem_seed/
 COPY renode/ /workspace/renode/
-COPY firmware/ /workspace/firmware/
-COPY --from=report-build /app/dist/index.html /workspace/scripts/report_template.html
-RUN chmod +x /workspace/scripts/*.sh
+
+# setpriv (util-linux) runs participant code as uid 65534; pkill/pgrep (procps) clean up.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends util-linux procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
+    && chown -R root:root /workspace/harness /workspace/scripts /workspace/output \
+    && chmod -R go-w /workspace/harness /workspace/scripts /workspace/firmware_seed \
+    && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
+    && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
 
 ENTRYPOINT ["/bin/bash"]

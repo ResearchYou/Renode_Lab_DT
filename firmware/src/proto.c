@@ -102,7 +102,8 @@ uint16_t soc_pack10(const struct soc_state *s)
 
 /* ---- derating limits (TODO 6) ------------------------------------------------------------- */
 
-static uint16_t charge_table(uint16_t vmax_mv)
+/* TODO 6: used once limits_update calls the derating tables; the stub returns 0/0 first. */
+static uint16_t __attribute__((unused)) charge_table(uint16_t vmax_mv)
 {
     if (vmax_mv >= LIMITS_CHG_ZERO_MV) {
         return 0u;
@@ -116,7 +117,7 @@ static uint16_t charge_table(uint16_t vmax_mv)
     return LIMITS_CHG_MAX_DA;
 }
 
-static uint16_t discharge_table(uint16_t vmin_mv, int16_t hottest_dc)
+static uint16_t __attribute__((unused)) discharge_table(uint16_t vmin_mv, int16_t hottest_dc)
 {
     uint32_t base;
 
