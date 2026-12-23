@@ -328,3 +328,22 @@ was empty. The key in that file was valid all along (direct `chat/completions` 2
 4.31 USD). Registered with `opencode auth login deepseek --method key` through a pty; a
 one-word delegate probe then answered. qn04 and ps04 dispatched there at 11:00 (the cap of
 two). FEP still down at 11:00, seven hours after the restart.
+
+### qn04, QuakeNet starter, task statement and hints (metered worker, 11:00-11:12)
+
+Continued the half-written starter the cut worker left. quakenet 0be236a (three commits), pushed.
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. starter builds for `stm32f4_disco` | exit 0, no warning, 28 KB flash | qn04-build-starter3 |
+| b. starter in the network | exit 1, Renode ends by itself (164 s, 2.86 GB); 5 core checks FAIL with reasons (`heartbeat-rate`, `sync-accuracy`, `pick-accuracy`, `sensor-health`, `retransmit`); `no-false-pick` passes trivially with 0 picks | qn04-starter |
+| c. reference unchanged | 6/6, exit 0 (198 s, 3.08 GB) | qn04-ref |
+| d. no reference code in the starter | 8 TODO functions, bodies of 2 to 4 lines; `trusted/` and `reference/` untouched | diff 20de799..0be236a |
+
+Also: boot line `ST 1 boot: starter with TODOs 1,2,3,5,6 pending` (qn04-boot-starter),
+problem.md of 12 sections, 9 hints. Open: `run_station.sh` stops in its failure branch when a
+`grep | head` matches nothing under `set -euo pipefail`, so the per-station log tails are not
+printed; goes into the image-and-harness task.
+
+Cost on the metered provider: balance 4.31 -> 4.04 USD between 11:00 and 11:12, with qn04
+finished and ps04 twelve minutes in.
