@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 45,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Too much text in the problem; had to find the TODO functions and the worked example to know what to do. Also did not know what slots/records meant at first.", "minutes": 10, "resolved_by": "reading firmware/main.c TODOs and the worked example"}],
+  "confusing_terms": ["slot", "record", "compact", "sector erase", "read-back", "ring", "stale rule", "guard byte", ".bss/linker"],
+  "best_moment": "When restore_state worked on the first try and the boot printed restored counter=4 and all 28 checks went green.",
+  "worst_moment": "First run had 3 red checks and I had to go back and write restore_state, which was annoying because the problem text was long.",
+  "suggestions": ["Too much text, put the two TODOs and the example closer to the top.", "Say clearly that the record helpers do all the flash work so you can skip the register section."],
+  "quote": "It looks scary with flash and registers but the helpers do the hard part, you just write two loops and you're done."
+}

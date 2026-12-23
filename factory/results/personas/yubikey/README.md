@@ -264,3 +264,48 @@ What this says about the lab: yk-08's change did what round 5 asked for (the lev
 the TODO comments the level is a transcription exercise for the two experienced personas and
 "ez" for a first-year. yk-09 moves the steps from the comments into the hint ladder, so a
 participant who needs them pays a hint for them, and quiets the log.
+
+## Round 9: level 3 on `yk09` (2026-12-23 11:11Z)
+
+Image `renode-lab/yubikey:yk09` (yubikey 864e5f1: the `flash_controller` warnings silenced, the
+`persist_state`/`restore_state` comments cut down to what must hold afterwards, the steps moved
+into hints 3 to 6, glossary and worked example in problem.md). The same six personas, 60-minute
+sessions in 20-minute blocks, eight hints (the persona hint file is now a copy of the
+scenario's `docs/hints.md`). Directories `yk09--*`. No cluster trouble during the round.
+
+| Persona | Lines | Runs (checks) | Hints | Difficulty | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|
+| Ana Georgescu | 55 | 28/28 | 0 | 2 | 75.0 | 8 | passed, run 1 |
+| Andrei Ionescu | 59 | 28/28 | 0 | 3 | 80.0 | 8 | passed, run 1 |
+| Cristian Neagu (novice) | 45 | 25/28, 28/28 | 0 | 2 | 72.5 | 8 | passed, run 2 |
+| Darius Stan (novice) | 50 | 25/28, 28/28 | 0 | 3 | 72.5 | 7 | passed, run 2 |
+| Ioana Popescu (novice) | 56 | 25/28, 28/28 | 0 | 3 | 72.5 | 8 | passed, run 2 |
+| Sofia Martins | 56 | 25/28, 28/28 | 0 | 3 | 77.5 | 8 | passed, run 2 |
+
+Six of six passed again, still without a hint, with 45-59 changed lines (round 8: 40-56).
+Mean SUS 75.0 (round 8: 72.5; without the two sessions the outage hit, round 8's four were at
+76.9, so the usability score did not move). Difficulty went from 2 for five of six to 3 for
+four of six, and nobody wrote that the comments gave the code away: cutting the comments made
+the level a little harder without costing a pass or a hint. NPS 7-8 for everyone (round 8:
+6-8). Nobody mentioned log noise.
+
+Claims checked against the code (yubikey 864e5f1):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| A solution that erases the sector at every AUTH passes; the 24 requests never fill the sector, so the erase-when-full path and compaction are never exercised | Andrei, Ana | **Real**: nothing in `harness/` or the mock host counts erases, and a record is 308 bytes, so the 16 KiB sector has 53 slots for a run of 24 requests | yk-10: a wear check (sector erases during the run at most a small number that the reference meets), reported with the count |
+| The report gives the same hint sentence for each of the three power-cut failures | Ioana | Real: `check_hint` in `harness/lab_results.py` returns one sentence for the whole group | yk-10: one hint per check, naming `restore_state` where that is the cause |
+| problem.md still talks about `Unhandled write` warnings | Andrei | Real: line 298 explains warnings that yk-09 no longer prints | yk-10: remove the sentence |
+| `YK-MOCK` and `YKMOCK1` appear in the output and are not in the glossary | Sofia | Real: `YKMOCK1` is used at line 89 without a definition, `YK-MOCK` nowhere | yk-10: two glossary lines |
+| "Level 2.1" is referred to as if the reader had done it | Andrei | Partly: one line (207) says what it kept in RAM, nothing says what its rules were | yk-10: a three-line recap |
+| "The newest state is never lost even if the sector was full" next to "erase-then-program is not atomic" reads as a contradiction | Sofia, Ana | Real wording problem in the new starter comment and problem.md | yk-10: say plainly that the lab never cuts power between the erase and the write |
+| The statement is long; put the two TODOs and the example near the top | Darius, Ioana | Real: the level 3 task starts at line 210 of 330 | yk-10: a five-line "what you do in this level" box at the top |
+| Flash register initials (SER, SNB, STRT, PSIZE) are never expanded | Sofia | Real, and they are not needed: the driver is given | yk-10: expand once or say they are inside the given driver |
+| First `run-twin` died with exit code 255 and was retried silently | Ana | **Infra** (ours): one `lab run` failed to start and the harness retried it | harness: print one line before the retry saying the platform, not the code, failed |
+| "Bare-metal, not Zephyr" | Andrei | As in round 8: the persona's own goal | none |
+
+What this says about the lab: the level is now stable for a 60-minute slot (two rounds, twelve
+of twelve passes, no hints), so the hint ladder is untested: nobody has needed it. The open
+weakness is validity, not usability: the checks accept a solution that would destroy real
+flash. yk-10 adds the wear check; the round after it should include a persona told to take
+the laziest passing route.

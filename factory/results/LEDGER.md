@@ -584,3 +584,33 @@ worktree, runs in progress), ps05, bms07, and two persona rounds (GhostTag on `g
 of five sessions ended "passed" within ten minutes; YubiKey round 9 on `yk09`: one of six).
 FEP 200, owner token valid until 2026-12-24 11:04, metered balance 3.45 USD (nothing ran
 there since 12:07), cloud_s1 8 GB free.
+
+### hc06, HALO task statement (FEP worker, 13:01-13:17; reviewer to 13:26)
+
+halo ab00040 (worker 861da43 plus one reviewer commit), pushed; images `halo:hc06-l1` and
+`hc06-l2` rebuilt from it. The worker replaced the RP2040 placeholder by a 224-line task
+statement; its threshold table was checked against `trusted/tools/halo_check.py` and
+`trusted/common/halo_ref.py` (every number of the check table matches a constant there).
+Reviewer finding and fix: `renode/`, which the participant can read, still held the two
+RP2040 scripts; nothing reads them, so they are replaced by a README that says what the
+trusted run does and which files come back. (First attempt at that fix removed the directory
+and the two builds failed with an empty digest while the runs silently used the old images;
+caught by the empty digest. Check the digest of a build before trusting a run on its tag.)
+
+| Goal check | Result | Run |
+|---|---|---|
+| reference, level 1 | exit 0, 11 of 11, 101/101 | hc06-rv2-ref-l1 |
+| reference, level 2 | exit 0, 11 of 11, 101/101 | hc06-rv2-ref-l2 |
+| starter, level 1 | exit 1, 9 of 11 (`hk-deadline`, `hk-latency`) | hc06-rv2-starter-l1 |
+| statement in the image | the new text; no `rp2040` anywhere in the participant surface | surface extract |
+
+HALO persona round 1 (level 1) started 13:26 with six personas.
+
+### YubiKey persona round 9 on `yk09` (13:11-13:17)
+
+Six of six passed without a hint, mean SUS 75.0 (round 8: 72.5), difficulty 3 from four of
+six (round 8: 2 from five of six), 45-59 lines. Written up with ten checked findings in
+`results/personas/yubikey/README.md`. The important one is about validity: nothing counts
+sector erases, so a solution that erases at every AUTH passes all 28 checks, and the 24
+requests never fill the 53-slot sector. Task yk10 (dispatched 13:26) adds a 29th check
+`flash_wear` with a mutation that must fail only it, and fixes the wording findings.

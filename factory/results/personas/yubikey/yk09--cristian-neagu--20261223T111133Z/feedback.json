@@ -1,0 +1,25 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 18,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "After the reset the counter restarted at 1 and the old replays were accepted; I had not filled in the persist/restore TODOs.", "minutes": 4, "resolved_by": "report hint and problem.md"}
+  ],
+  "confusing_terms": ["why the sector starts reading 0 instead of 0xFF", "what 'compact' means exactly at boot"],
+  "best_moment": "Seeing restored counter=4 in the UART log right after the reset and all the red checks flipping green in one run.",
+  "worst_moment": "The first run burned 2-4 minutes just to confirm the TODOs were the only thing missing.",
+  "suggestions": ["Put the exact boot log line the checker expects in the problem statement so I don't have to guess the wording."],
+  "quote": "Two runs and all 28 checks green, I just had to fill in two functions with the helpers they already gave me."
+}

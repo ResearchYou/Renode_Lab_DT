@@ -1,0 +1,137 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk09--darius-stan--20261223T111139Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk09",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 124934,
+        "output": 1085,
+        "reasoning": 435
+      },
+      "wall_seconds": 221.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 151188,
+        "output": 905,
+        "reasoning": 247
+      },
+      "wall_seconds": 91.6,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:12:02Z",
+      "wall_seconds": 191.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.019,
+      "memory_peak_bytes": 1122603008,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:15:29Z",
+      "wall_seconds": 76.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.659,
+      "memory_peak_bytes": 1020780544,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 276122,
+    "output": 1990,
+    "reasoning": 682
+  },
+  "wall_seconds": 313.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 45,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Too much text in the problem; had to find the TODO functions and the worked example to know what to do. Also did not know what slots/records meant at first.",
+        "minutes": 10,
+        "resolved_by": "reading firmware/main.c TODOs and the worked example"
+      }
+    ],
+    "confusing_terms": [
+      "slot",
+      "record",
+      "compact",
+      "sector erase",
+      "read-back",
+      "ring",
+      "stale rule",
+      "guard byte",
+      ".bss/linker"
+    ],
+    "best_moment": "When restore_state worked on the first try and the boot printed restored counter=4 and all 28 checks went green.",
+    "worst_moment": "First run had 3 red checks and I had to go back and write restore_state, which was annoying because the problem text was long.",
+    "suggestions": [
+      "Too much text, put the two TODOs and the example closer to the top.",
+      "Say clearly that the record helpers do all the flash work so you can skip the register section."
+    ],
+    "quote": "It looks scary with flash and registers but the helpers do the hard part, you just write two loops and you're done."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

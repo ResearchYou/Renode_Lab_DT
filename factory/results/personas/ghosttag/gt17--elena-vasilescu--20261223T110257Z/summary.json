@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt17--elena-vasilescu--20261223T110257Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt17",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 49,
+      "minutes": 49.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 194979,
+        "output": 2066,
+        "reasoning": 1579
+      },
+      "wall_seconds": 90.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 170690,
+        "output": 1513,
+        "reasoning": 769
+      },
+      "wall_seconds": 42.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 33,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 154560,
+        "output": 1040,
+        "reasoning": 463
+      },
+      "wall_seconds": 31.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 218,
+      "minutes": 218.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 540098,
+        "output": 3799,
+        "reasoning": 11740
+      },
+      "wall_seconds": 380.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:09:49Z",
+      "wall_seconds": 120.9,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 109.198,
+      "memory_peak_bytes": 1606971392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T11:03:23Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-23T11:04:12Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-23T11:04:51Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-23T11:05:28Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-23T11:09:24Z",
+      "exit_code": 0,
+      "wall_seconds": 20.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 1060327,
+    "output": 8418,
+    "reasoning": 14551
+  },
+  "wall_seconds": 543.6,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": true,
+    "minutes_spent": 169,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The wording for the 'uncertain' invalid slot in ghost_state_boot was hard to map onto page/slot ranges, especially the special case when the newest record is in the last slot of its page.",
+        "minutes": 15,
+        "resolved_by": "rereading the pseudocode and the torn-body/corrupted-record sample tests"
+      },
+      {
+        "what": "The struct ghost_storage with function pointers and their context argument is not the C style I usually write at board bring-up.",
+        "minutes": 10,
+        "resolved_by": "reading include/ghost_protocol.h and main.c carefully"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch versus RAM epoch",
+      "ephemeral ID (EID)",
+      "ratchet lease",
+      "uncertain slot",
+      "torn body write",
+      "object inspection refused"
+    ],
+    "best_moment": "My first journal record matched the worked 40-byte example byte for byte, CRC and commit word included.",
+    "worst_moment": "Trying to work out from one long sentence which slots count as uncertain after the newest valid record.",
+    "suggestions": [
+      "Add a small ASCII page/slot map showing the page base, 102 slots of 40 bytes, and the erased 16-byte tail next to the journal table.",
+      "Keep the worked 40-byte record and the byte-for-byte decode in the problem statement; that made the flash layout concrete."
+    ],
+    "quote": "If you can read a register map and a timing diagram, you can do this lab, but budget real time for the journal state machine."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

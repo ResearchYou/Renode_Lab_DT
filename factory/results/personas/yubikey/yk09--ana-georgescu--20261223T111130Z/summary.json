@@ -1,0 +1,104 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk09--ana-georgescu--20261223T111130Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk09",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 55,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 182879,
+        "output": 2216,
+        "reasoning": 1686
+      },
+      "wall_seconds": 195.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:12:23Z",
+      "retried": true,
+      "wall_seconds": 128.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.898,
+      "memory_peak_bytes": 1107140608,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 182879,
+    "output": 2216,
+    "reasoning": 1686
+  },
+  "wall_seconds": 195.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 15,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "run-twin reported the lab command exited with code 255 without a result on the first attempt and silently retried; the retry worked, but a student would not know whether they broke something.",
+        "minutes": 2,
+        "resolved_by": "automatic retry on the second attempt"
+      }
+    ],
+    "confusing_terms": [
+      "\"newest valid record\" is defined by highest counter, which is fine, but tie-breaking between equal-counter records is not specified",
+      "erase-then-program being called \"not atomic\" while the harness never cuts power there is slightly contradictory wording"
+    ],
+    "best_moment": "The post-reset UART line `restored counter=4` and all cross-reset replay checks going green on the first run, confirming the persistence logic was right the first time.",
+    "worst_moment": "The first run-twin attempt aborted with exit code 255 before producing any output, which looked like a broken workspace rather than a transient startup problem.",
+    "suggestions": [
+      "Print a clear one-line message before retrying run-twin when the first launch dies with code 255, so students know it is infrastructure and not their build.",
+      "Mention explicitly that the simulator may read unwritten flash as 0x00000000; the problem does mention it, but a starter comment near record_is_blank would help novices.",
+      "In a follow-up level, require write-ahead counter advancement and compaction only when the sector is full, so flash wear is actually exercised."
+    ],
+    "quote": "A clean, well-scoped persistence exercise with good record helpers; a strong embedded engineer finishes it in one sitting, while novices will learn the replay-window and flash-record tradeoffs the hard way."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
