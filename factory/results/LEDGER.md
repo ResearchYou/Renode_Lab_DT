@@ -387,3 +387,21 @@ six). Nine `run-twin` calls failed in about 1 s during the cloud_s1 outage and g
 477-1067 s to return. Write-up: `results/personas/yubikey/README.md` "Round 8". Next: yk-09
 (quiet the flash controller log, move the steps from the TODO comments into the hints, four
 glossary lines, worked example first), then a round on it.
+
+### ps04, PressGuard validator through labkit (metered worker, 11:00-11:55)
+
+ps 7d7f300 (+ a `.gitignore` commit), pushed. Verified from the run logs:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. pytest | `92 passed`; 11 failing-fixture tests, one per implemented check | ps04-pytest-6 |
+| b. reference, three segments, then `validate.py` | `passed=1 score=63/63 checks=11/11`, exit 0 (297 s for the three segments in series, 2.23 GB) | ps04-ref-4 |
+| c. fake channel with output faults | `passed=0 score=45/63 checks=7/11`; failures name event and time (`hmi-no-motion FAIL H1 MUTE_CURTAIN at 4.500 s`) | ps04-fake-2 |
+| d. `run_plant.sh` | `PASS strokes 3`, `PASS io_faults`, `PASS input_clean`, exit 0 | ps04-plant-2 |
+
+The validator computes 11 of the spec's 15 checks. Not computable from today's trusted logs
+(`docs/VALIDATOR.md` lists the log line each needs): `native-suite`, `curtain-share`,
+`comm-detect`, `valve-monitor`; and one sub-condition of `channel-loss`. Also fixed:
+`run_plant.sh` west arguments and its `.resc` generator (it made one fake channel and no
+operator table). Open for the next task: the four missing checks (trusted log lines), starter,
+image. Metered balance 3.50 USD at 11:57 (4.31 at 11:00: qn04, ps04 and 40 minutes of bms05).
