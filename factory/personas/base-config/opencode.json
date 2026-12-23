@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+  "small_model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+  "autoupdate": false,
+  "share": "disabled",
+  "provider": {
+    "fep": {
+      "name": "FEP DeepSeek V4.1 Flash",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://localhost:19132/v1",
+        "apiKey": "{env:FEP_OWNER_TOKEN}"
+      },
+      "models": {
+        "deepseek-ai/DeepSeek-V4.1-Flash": {
+          "name": "DeepSeek V4.1 Flash (FEP)",
+          "reasoning": true,
+          "tool_call": true,
+          "limit": {"context": 524288, "input": 491520, "output": 32768}
+        }
+      }
+    }
+  }
+}
