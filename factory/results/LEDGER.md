@@ -878,5 +878,5 @@ it narrowed the mutant (c0503f2) rather than the check.
 Open, from the worker and agreed: `channel-loss` has no mutant (with seed 1 channel A is
 already off from E3 when X1 happens, so the "A carries on" half is not exercised); the four
 mutants cover only the four new checks, a matrix for all 15 is a later task. Next: ps06
-(image, entrypoint, manifest; dispatched 15:01, 244c8f6b), then ps07 (starter, statement,
+(image, entrypoint, manifest; dispatched 15:00, 244c8f6b), then ps07 (starter, statement,
 hints).
