@@ -2,7 +2,7 @@
 # Run the YubiKey level 3 scenario against /workspace/firmware.
 #
 # The legacy [PASS]/[FAIL] lines and the >>> ... <<< summary stay on stdout for the
-# persona harness; /workspace/harness/lab_results.py reads the same 28 lines and writes
+# persona harness; /workspace/harness/lab_results.py reads the same 29 lines and writes
 # labkit's /workspace/output/results.json and report.html. A failed build still gets
 # results.json (build.ok=false) and a report.html with the compiler error lines.
 set -uo pipefail

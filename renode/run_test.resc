@@ -24,6 +24,11 @@ sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 logLevel -1 sysbus.mockUsb
 logLevel 3 sysbus.flash_controller
 
+# Trusted wear counter (yk-10): a write to FLASH_CR (offset 0x10) with SER
+# (bit 1) and STRT (bit 16) set starts a sector erase. Append one line per
+# erase to a trusted log; nothing the firmware prints is involved.
+sysbus SetHookBeforePeripheralWrite sysbus.flash_controller "if offset == 0x10 and (value & 0x10002) == 0x10002: f=open('/workspace/output/flash_erases.log','a'); f.write('erase'+chr(10)); f.close()"
+
 echo "Starting STM32F4 mock HID security-token scenario..."
 emulation RunFor "00:00:02"
 echo "RESET NOW"
