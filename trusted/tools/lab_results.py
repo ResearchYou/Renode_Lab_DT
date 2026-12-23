@@ -65,6 +65,8 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
 }
 
 
+STARTER_BASELINE = ["chain-crc", "contactor-under-load", "undervoltage"]
+
 def add_check(results: Results, check_id: str, passed: bool, detail: str) -> None:
     group, weight, title, hint = CHECKS[check_id]
     with contextlib.redirect_stdout(sys.stderr):
@@ -92,6 +94,10 @@ def main() -> int:
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="participant")
+    # Checks the untouched starter passes (measured: bms09-rv-starter); the report shows
+    # progress beyond them. Keep in step with `baseline:` in scenario.yaml.
+    if hasattr(results, "baseline"):
+        results.baseline(STARTER_BASELINE)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
