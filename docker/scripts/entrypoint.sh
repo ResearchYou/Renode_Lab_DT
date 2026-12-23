@@ -49,8 +49,9 @@ elif [ -f "$WORK/n7.build.log" ]; then
     cp "$WORK/n7.build.log" "$OUT/build.log" 2>/dev/null || true
 fi
 
-if [ ! -f "$WORK/apps/station/build/zephyr/zephyr.elf" ] || \
-        [ ! -f "$WORK/apps/n7/build/zephyr/zephyr.elf" ]; then
+N7_ELF="$HARNESS/n7.elf"
+[ -f "$N7_ELF" ] || N7_ELF="$WORK/apps/n7/build/zephyr/zephyr.elf"
+if [ ! -f "$WORK/apps/station/build/zephyr/zephyr.elf" ] || [ ! -f "$N7_ELF" ]; then
     python3 "$HARNESS/tools/lab_results.py" --output "$OUT" \
         --build-failed --build-log "$OUT/build.log"
     exit $?
