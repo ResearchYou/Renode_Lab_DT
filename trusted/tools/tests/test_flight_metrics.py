@@ -119,6 +119,10 @@ def test_hold_gust_drop_and_antiwindup(tmp_path):
     assert abs(hold["rms_5_8_m"] - 0.02) < 1e-3
     assert abs(hold["rms_12_14_m"] - 0.03) < 1e-3
     assert abs(hold["rms_22_26_m"] - 0.04) < 1e-3
+    assert abs(hold["mean_7_8_m"]) < 0.01
+    assert abs(hold["mean_13_14_m"]) < 0.01
+    assert abs(hold["mean_25_26_m"]) < 0.01
+    assert hold["mean_max_abs_m"] < 0.01
     gust = fm.measure_gust_rejection(parsed)
     assert abs(gust["max_dev_m"] - 0.4) < 1e-3
     assert gust["recovery_s"] == 0.0  # already inside +-0.15 m at 17.0 s
@@ -129,6 +133,22 @@ def test_hold_gust_drop_and_antiwindup(tmp_path):
     assert abs(windup["overshoot_above_6m_m"] - 0.2) < 1e-3
     assert windup["settle_to_band_s"] is not None
     assert abs(windup["brownout_sink_depth_m"] - 0.933) < 0.01
+
+
+def test_hold_accuracy_measures_last_second_mean_error(tmp_path):
+    rows = []
+    for i in range(0, 261):
+        t = i * 0.1
+        z = 1.5 if t < 8.0 else 6.0
+        if 25.0 <= t < 26.0:
+            z += 0.19
+        rows.append(make_row(t, z_m=z, armed=1 if t >= 1.0 else 0,
+                             mode=2 if t >= 5.0 else 1))
+    run_dir = write_run(tmp_path, rows, [(1_000_000, "arm", "1500")])
+    _p, parsed = fm.parse_plant_csv(run_dir / "plant.csv")
+    hold = fm.measure_hold_accuracy(parsed)
+    assert abs(hold["mean_25_26_m"] - 0.19) < 0.01
+    assert abs(hold["mean_max_abs_m"] - 0.19) < 0.01
 
 
 def test_rate_limits_baro_fault_and_failsafe_landing(tmp_path):

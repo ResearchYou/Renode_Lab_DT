@@ -10,6 +10,7 @@ typedef struct {
 	float vz;
 	float motor;
 	float armed_seconds;
+	float disturbance_up_n; /* constant extra upward force, N */
 } pm_plant_t;
 
 static void pm_step(pm_plant_t *p, uint32_t pulse, float dt, float mass_kg,
@@ -39,7 +40,7 @@ static void pm_step(pm_plant_t *p, uint32_t pulse, float dt, float mass_kg,
 		}
 		float rel = p->vz;
 		float drag = -0.25f * rel * fabsf(rel);
-		float accel = (thrust + drag) / mass_kg - 9.81f;
+		float accel = (thrust + drag + p->disturbance_up_n) / mass_kg - 9.81f;
 
 		p->vz += accel * dt;
 		p->z += p->vz * dt;
@@ -173,8 +174,46 @@ static void test_saturation_and_antiwindup(void)
 	      "recovers to the 6 m band after the brownout");
 }
 
+static void test_constant_disturbance_steady_state(void)
+{
+	control_state_t ctl;
+	control_out_t out;
+	pm_plant_t plant = { 0 };
+	const float dt = 0.002f;
+	const float setpoint = 2.0f;
+	float sum_err = 0.0f;
+	float sum_sq = 0.0f;
+	int n = 0;
+
+	/* A constant 2 N upward disturbance moves the hover throttle away from the
+	 * feed-forward term; only the integral action can remove the steady error. */
+	plant.disturbance_up_n = 2.0f;
+	control_init(&ctl);
+	for (int step = 0; step < 10000; step++) {
+		float t = (float)step * dt;
+		int armed = (t >= 1.0f) ? 1 : 0;
+
+		control_step(&ctl, armed, setpoint, plant.z, plant.vz, 0, 0, -0.40f, dt,
+			     &out);
+		pm_step(&plant, out.pulse_us, dt, 1.40f, armed, 0);
+		if (t >= 18.0f) {
+			float err = plant.z - setpoint;
+
+			sum_err += err;
+			sum_sq += err * err;
+			n++;
+		}
+	}
+	float mean_err = (n > 0) ? sum_err / (float)n : 99.0f;
+	float rms_err = (n > 0) ? sqrtf(sum_sq / (float)n) : 99.0f;
+
+	CHECK(ctl.mode == 2 && fabsf(mean_err) < 0.02f && rms_err < 0.02f,
+	      "altitude error goes to zero with a constant disturbance");
+}
+
 void run_control_tests(void)
 {
 	test_control_step_response();
 	test_saturation_and_antiwindup();
+	test_constant_disturbance_steady_state();
 }

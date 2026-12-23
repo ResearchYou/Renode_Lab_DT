@@ -57,7 +57,7 @@ The flight is one fixed 50-second script. The set point and the aircraft state c
 | 38.0 | barometer stuck: `BARO_P` repeats its last value while `BARO_SEQ` keeps counting |
 | 38.0 to 50.0 | detect the failure, land on accelerometer and rangefinder, and disarm |
 
-The seed is drawn after the build, so every run has different noise, accelerometer bias, mounting pressure, gust strength and dropped payload within the stated ranges. The report prints the seed, and you can replay a run with `QUAD_SEED=n`.
+The seed is drawn after the build, so every run has different noise, accelerometer bias, mounting pressure, gust strength, dropped payload and battery starting voltage within the stated ranges. The 4S battery starts between 14.4 V and 14.8 V (drawn per run) and sags slowly while armed, so the throttle that hovers is not the same on every run. The report prints the seed, and you can replay a run with `QUAD_SEED=n`.
 
 `MODE` and `LOOP` writes are claims logged by the plant. The checks that use them also read the physics: the barometer-fault check needs the descent to follow the mode change, and the loop-timing check samples the motor registers when `LOOP` is written.
 
@@ -78,7 +78,7 @@ The starter under `/workspace/firmware` builds and boots. It fails the checks wi
 | `firmware/src/fusion.c` | TODO 1, stub. |
 | `firmware/src/control.c` | TODO 2, stub. |
 | `firmware/src/health.c` | TODO 3, stub. |
-| `firmware/tests/` | Sample host suite: `Makefile`, `test_common.h`, `test_main.c`, `test_sample.c`. It has 12 checks and prints one `PASS name` or `FAIL name` line per check and a last line `SUMMARY pass=N fail=M`. |
+| `firmware/tests/` | Sample host suite: `Makefile`, `test_common.h`, `test_main.c`, `test_sample.c`. It has 13 checks and prints one `PASS name` or `FAIL name` line per check and a last line `SUMMARY pass=N fail=M`. |
 
 Three rules about what is graded:
 
@@ -144,11 +144,11 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
 | Check id | Weight | Pass condition | Example failure detail |
 |---|---:|---|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced with the grader's copies. | `firmware build failed: /tmp/qd-stage/fw/src/control.c:8:30: error: expected expression before ';' token` |
-| `native-tests` | 1 | The trusted host suite compiled against your three modules passes every check and exits 0. | `native suite failed: passed=0 failed=0 rc=1 (total 0, expected 30); NATIVE_ERROR no SUMMARY line with the right nonce` |
+| `native-tests` | 1 | The trusted host suite compiled against your three modules passes every check and exits 0. | `native suite failed: passed=0 failed=0 rc=1 (total 0, expected 31); NATIVE_ERROR no SUMMARY line with the right nonce` |
 | `arm-discipline` | 2 | Every pulse is 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms. | `post-disarm pulse 1200 us at 43.500 s, limit 1000 us` |
 | `takeoff` | 2 | The altitude reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m. | `reached 1.5 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
 | `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, and within ±0.15 m by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
-| `hold-accuracy` | 3 | RMS altitude error is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s. | `RMS 0.142 m in 22.0-26.0 s, limit 0.10 m` |
+| `hold-accuracy` | 3 | RMS altitude error is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.18 m. | `RMS 0.142 m in 22.0-26.0 s, limit 0.10 m; mean altitude error -0.210 m in 25.000-26.000 s, limit +-0.18 m` |
 | `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation is below 0.60 m, and at 19.0 s the error is within ±0.15 m. | `gust deviation 0.750 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
 | `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation is below 0.40 m, and at 22.0 s the error is within ±0.15 m. | `drop deviation 0.450 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
 | `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above 6.0 m is below 0.40 m and the altitude is within ±0.15 m by 31.0 s. | `overshoot 0.641 m above 6.0 m at 29.188 s, limit 0.40 m` |
@@ -166,7 +166,7 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
   cd /workspace/firmware/tests && make && ./test_sample
   ```
 
-  It prints one `PASS name` or `FAIL name` line per check and the last line `SUMMARY pass=N fail=M`. The exit code is 0 only when `M` is 0. The starter fails most of the checks; the three finished modules pass all 12 checks.
+  It prints one `PASS name` or `FAIL name` line per check and the last line `SUMMARY pass=N fail=M`. The exit code is 0 only when `M` is 0. The starter fails most of the checks; the three finished modules pass all 13 checks.
 
 - **Full run**: press **Run** in the IDE or run `/workspace/scripts/entrypoint.sh` inside the run image. The entrypoint replaces the headers with the grader's copies, runs the hidden host suite, builds `fc.elf`, draws a seed, flies 50 virtual seconds and validates the plant log. The run takes a couple of minutes of wall time. The exit code is 0 only when all 14 checks pass. A build failure still writes the report and shows the compiler errors.
 
@@ -214,7 +214,7 @@ Run the sample suite after each function you change; it takes seconds. Run the f
 | Saturation | Limiting a command to its allowed range: throttle 0 to 1, pulse 1000 to 2000 us, vertical-speed command to the climb and sink limits. |
 | Anti-windup | Preventing the integrator from growing while the output is saturated, so the controller does not overshoot when the saturation ends. |
 | Cascade | Two controllers in series: the outer altitude controller produces a vertical-speed set point, and the inner vertical-speed controller produces the throttle. |
-| Feed-forward | A fixed command added to the controller output to hold a nominal condition. Here a fixed throttle term helps hover without waiting for the integrator. |
+| Feed-forward | A fixed command added to the controller output to hold a nominal condition. Here a fixed throttle term near the hover throttle helps the controller without waiting for the integrator; because the hover throttle depends on the battery voltage and the dropped buoy, the controller still needs integral action to remove the remaining steady-state error. |
 | Slew limit | A limit on how fast a command may change per step. The spin-up ramp is a pulse slew limit of 100 us per 10 ms after ARM. |
 | Integrator | The accumulated part of the controller that removes steady error, such as the slow thrust loss during the flight and the different hover throttle before and after the buoy drops. |
 | Failsafe | The safe behaviour after a sensor fault: enter FAILSAFE_LAND, command a slow descent inside the 0.2 to 0.8 m/s band, and land without relying on the failed sensor. |

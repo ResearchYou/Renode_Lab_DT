@@ -184,11 +184,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             random = new Random(Seed);
 
             // Fixed per-run draw order (uint uniforms converted to doubles): accelerometer bias,
-            // p0, gust scale, mass after the drop. The noise stream starts after these four.
+            // p0, gust scale, mass after the drop, battery starting voltage. The noise stream
+            // starts after these five.
             biasMs2 = BiasMinMs2 + (BiasMaxMs2 - BiasMinMs2) * NextUniform();
             p0 = BaroP0MinPa + (BaroP0MaxPa - BaroP0MinPa) * NextUniform();
             gustFactor = GustMin + (GustMax - GustMin) * NextUniform();
             dropMassKg = MassWithoutBuoyKg + MassSpreadKg * (2.0 * NextUniform() - 1.0);
+            batteryStartV = BatteryStartMinV + (BatteryStartMaxV - BatteryStartMinV) * NextUniform();
             haveSpare = false;
             spare = 0;
 
@@ -241,6 +243,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 logWriter.WriteLine("# p0_pa={0}", p0.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine("# gust_factor={0}", gustFactor.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine("# drop_mass_kg={0}", dropMassKg.ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# battery_start_v={0}", batteryStartV.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine(LogHeader);
             }
             if(!string.IsNullOrEmpty(EventsPath))
@@ -248,8 +251,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(EventsPath)));
                 eventWriter = new StreamWriter(EventsPath, false);
             }
-            this.Log(LogLevel.Info, "PLANT: start seed={0} bias={1:F6} p0={2:F3} gust={3:F6} drop_mass={4:F6}",
-                Seed, biasMs2, p0, gustFactor, dropMassKg);
+            this.Log(LogLevel.Info, "PLANT: start seed={0} bias={1:F6} p0={2:F3} gust={3:F6} drop_mass={4:F6} battery={5:F4}",
+                Seed, biasMs2, p0, gustFactor, dropMassKg, batteryStartV);
             physicsTimer.Enabled = true;
         }
 
@@ -305,12 +308,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 motorTarget[i] = u;
             }
 
-            var battery = BatteryStartV - BatteryDropVPerS * armedSeconds;
+            var battery = batteryStartV - BatteryDropVPerS * armedSeconds;
             if(battery < 0.0)
             {
                 battery = 0.0;
             }
-            var voltageRatio = battery / BatteryStartV;
+            var voltageRatio = battery / BatteryNominalV;
             var volume = voltageRatio * voltageRatio;
 
             var thrustSum = 0.0;
@@ -642,7 +645,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double MotorLagS = 0.040;
         private const double MaxThrustPerMotorN = 8.0;
         private const double DragNPerS2 = 0.25;
-        private const double BatteryStartV = 16.8;
+        private const double BatteryNominalV = 16.8;
+        private const double BatteryStartMinV = 14.4;
+        private const double BatteryStartMaxV = 14.8;
         private const double BatteryDropVPerS = 0.012;
         private const double AccNoiseMs2 = 0.15;
         private const double BaroNoisePa = 4.0;
@@ -667,6 +672,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong tick;
         private ulong runEndTick;
         private double p0 = BaroP0MinPa;
+        private double batteryStartV = BatteryNominalV;
         private double biasMs2;
         private double gustFactor = 1.0;
         private double dropMassKg = MassWithoutBuoyKg;

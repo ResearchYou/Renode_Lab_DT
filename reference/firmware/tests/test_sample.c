@@ -1,4 +1,4 @@
-/* Small sample host suite (12 checks).  The graded suite is trusted/native; this one is
+/* Small sample host suite (13 checks).  The graded suite is trusted/native; this one is
  * yours to run and change while you work. */
 #include "test_common.h"
 #include "control.h"
@@ -49,6 +49,78 @@ static void sample_fusion(void)
 	CHECK(nearf(fusion.p0_pa, p0_true, 3.0f), "barometer reference near truth");
 	CHECK(nearf(fusion.z, 0.0f, 1.0e-4f) && nearf(fusion.vz, 0.0f, 1.0e-4f),
 	      "flight state starts at rest on the platform");
+}
+
+/* Minimal point-mass vertical plant for the steady-state disturbance check. */
+typedef struct {
+	float z;
+	float vz;
+	float motor;
+	float armed_seconds;
+} sample_pm_t;
+
+static void sample_pm_step(sample_pm_t *p, uint32_t pulse, float dt, float mass_kg,
+			   int armed, float disturbance_up_n)
+{
+	float u = ((float)pulse - 1000.0f) / 1000.0f;
+
+	if (u < 0.0f) {
+		u = 0.0f;
+	}
+	if (u > 1.0f) {
+		u = 1.0f;
+	}
+	if (armed) {
+		p->motor += (u - p->motor) * dt / 0.040f;
+		float battery = 16.8f - 0.012f * p->armed_seconds;
+		float volume = (battery / 16.8f) * (battery / 16.8f);
+		float thrust = 4.0f * 8.0f * (0.3f * p->motor + 0.7f * p->motor * p->motor) *
+			       volume;
+		float rel = p->vz;
+		float drag = -0.25f * rel * fabsf(rel);
+		float accel = (thrust + drag + disturbance_up_n) / mass_kg - 9.81f;
+
+		p->vz += accel * dt;
+		p->z += p->vz * dt;
+		if (p->z <= 0.0f) {
+			p->z = 0.0f;
+			if (p->vz < 0.0f) {
+				p->vz = 0.0f;
+			}
+		}
+		p->armed_seconds += dt;
+	}
+}
+
+static void sample_constant_disturbance(void)
+{
+	control_state_t ctl;
+	control_out_t out;
+	sample_pm_t plant = { 0 };
+	const float dt = 0.002f;
+	const float setpoint = 2.0f;
+	float sum_sq = 0.0f;
+	int n = 0;
+
+	control_init(&ctl);
+	for (int step = 0; step < 10000; step++) {
+		float t = (float)step * dt;
+		int armed = (t >= 1.0f) ? 1 : 0;
+
+		control_step(&ctl, armed, setpoint, plant.z, plant.vz, 0, 0, -0.40f, dt,
+			     &out);
+		sample_pm_step(&plant, out.pulse_us, dt, 1.40f, armed, 2.0f);
+		if (t >= 18.0f) {
+			float err = plant.z - setpoint;
+
+			sum_sq += err * err;
+			n++;
+		}
+	}
+	float rms = (n > 0) ? sqrtf(sum_sq / (float)n) : 99.0f;
+
+	CHECK(ctl.mode == 2 && rms < 0.02f,
+	      "altitude error goes to zero with a constant disturbance");
 }
 
 static void sample_control(void)
@@ -134,5 +206,6 @@ void run_sample_tests(void)
 {
 	sample_fusion();
 	sample_control();
+	sample_constant_disturbance();
 	sample_health();
 }

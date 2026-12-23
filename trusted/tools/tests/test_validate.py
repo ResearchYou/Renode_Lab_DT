@@ -129,7 +129,7 @@ def write_run(tmp_path, rows, events, *, build_ok=True, native=None):
         "west build ok\n" if build_ok
         else "src/control.c:142:1: error: expected ')' before 'if'\n")
     if native is None:
-        native = "NATIVE_SUITE passed=30 failed=0 rc=0\n"
+        native = "NATIVE_SUITE passed=31 failed=0 rc=0\n"
     (run_dir / "native_suite.log").write_text(native)
     return run_dir
 
@@ -283,6 +283,19 @@ def test_mutant_details_name_number_limit_and_time(tmp_path):
     run_dir2 = build_case(tmp_path / "second", mutate_rate)
     detail2 = validate.evaluate(run_dir2)["rate-limits"][1]
     assert "3.000" in detail2 and "2.50" in detail2 and "12.000 s" in detail2
+
+
+def test_hold_accuracy_mean_fails_without_rms(tmp_path):
+    rows = base_rows()
+    for r in rows:
+        if 25_000_000 <= r["t_us"] < 26_000_000:
+            r["z_mm"] = 6190.0
+    run_dir = write_run(tmp_path, rows, base_events())
+    result = validate.evaluate(run_dir)
+    passed, detail, _ = result["hold-accuracy"]
+    assert not passed
+    assert "mean altitude error +0.190 m in 25.000-26.000 s, limit +-0.18 m" in detail
+    assert "RMS" not in detail
 
 
 def test_missing_failsafe_fails_with_sentence(tmp_path):

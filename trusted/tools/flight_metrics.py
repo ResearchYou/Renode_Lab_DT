@@ -235,16 +235,36 @@ def rms_error(rows, t0, t1, setpoint_m):
     return math.sqrt(sum((z_m(r) - setpoint_m) ** 2 for r in window) / len(window))
 
 
+# Steady-state sub-windows: the last second of each quiet window (transient over).
+HOLD_SS_WINDOWS = ((7.0, 8.0, TAKEOFF_SP_M), (13.0, 14.0, STEP_SP_M),
+                   (25.0, 26.0, STEP_SP_M))
+
+
+def mean_error(rows, t0, t1, setpoint_m):
+    window = rows_between(rows, t0, t1)
+    if not window:
+        return None
+    return sum(z_m(r) - setpoint_m for r in window) / len(window)
+
+
 def measure_hold_accuracy(rows):
     w1 = rms_error(rows, 5.0, 8.0, TAKEOFF_SP_M)
     w2 = rms_error(rows, 12.0, 14.0, STEP_SP_M)
     w3 = rms_error(rows, 22.0, 26.0, STEP_SP_M)
     vals = [v for v in (w1, w2, w3) if v is not None]
+    m1 = mean_error(rows, 7.0, 8.0, TAKEOFF_SP_M)
+    m2 = mean_error(rows, 13.0, 14.0, STEP_SP_M)
+    m3 = mean_error(rows, 25.0, 26.0, STEP_SP_M)
+    means = [abs(v) for v in (m1, m2, m3) if v is not None]
     return {
         "rms_5_8_m": w1,
         "rms_12_14_m": w2,
         "rms_22_26_m": w3,
         "rms_max_m": max(vals) if vals else None,
+        "mean_7_8_m": m1,
+        "mean_13_14_m": m2,
+        "mean_25_26_m": m3,
+        "mean_max_abs_m": max(means) if means else None,
     }
 
 
@@ -598,6 +618,10 @@ UNIT_SUFFIX = {
     "rms_12_14_m": "m",
     "rms_22_26_m": "m",
     "rms_max_m": "m",
+    "mean_7_8_m": "m",
+    "mean_13_14_m": "m",
+    "mean_25_26_m": "m",
+    "mean_max_abs_m": "m",
     "max_dev_m": "m",
     "recovery_s": "s",
     "err_at_19s_m": "m",
