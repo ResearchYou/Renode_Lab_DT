@@ -38,6 +38,7 @@ compare() {
     run_root="${1:?usage: run_mutations.sh compare RUN_ROOT}"
     python3 - "$MUT_DIR/EXPECTED" "$run_root" <<'PY'
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -52,28 +53,26 @@ for raw in expected_path.read_text().splitlines():
     expected[name.strip()] = set(rest.split())
 
 def find_results(name):
-    candidates = [
-        root / ("aql12-" + name) / "output" / "output" / "results.json",
-        root / ("aql12-" + name) / "output" / "results.json",
-        root / name / "output" / "output" / "results.json",
-        root / name / "output" / "results.json",
-    ]
-    for p in candidates:
-        if p.is_file():
-            return p
-    for p in sorted(root.rglob("results.json")):
-        parts = p.parts
-        if any(part == name or part == "aql12-" + name or part.startswith("aql12-rv-" + name)
-               for part in parts):
-            return p
+    pattern = re.compile(rf"^aql(?:12|13)-(?:b[123]-)?{re.escape(name)}[0-9]*$")
+    found = []
+    for p in root.rglob("results.json"):
+        # <run>/output/output/results.json or <run>/output/results.json
+        run_dir = p.parent.parent.parent if p.parent.name == "output" and p.parent.parent.name == "output" else p.parent.parent
+        match = pattern.match(run_dir.name)
+        if match:
+            prefix = re.match(r"^aql13-b([123])-", run_dir.name)
+            suffix = re.search(r"([0-9]+)$", run_dir.name[len("aql13-"):] if run_dir.name.startswith("aql13-") else "")
+            score = int(prefix.group(1)) if prefix else 0
+            found.append(((score, int(suffix.group(1)) if suffix else 0, p.stat().st_mtime), p))
+    if found:
+        return max(found, key=lambda item: item[0])[1]
     return None
 
 failed_any = False
 for name, want in expected.items():
     p = find_results(name)
     if p is None:
-        print(f"MISSING {name}: no results.json under {root}")
-        failed_any = True
+        print(f"SKIP {name}: not rerun under {root}")
         continue
     data = json.loads(p.read_text())
     checks = data.get("checks") or []

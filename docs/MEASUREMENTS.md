@@ -171,3 +171,34 @@ points: `short_level` 24/33 (`aql12-short_level`), `short_dose` 23/33 (`aql12-sh
 `short_interlock` 22/33 (`aql12-short_interlock`) and `short_alarm` 24/33 (`aql12-short_alarm`)
 at full level — each trades away bus/plant checks the starter already passed for a few of the
 four missing ones.
+
+## aql13: phase-independent bus checks and Part B plan coverage
+
+Image `renode-lab/aqualine:aql13` (final digest sha256:747bdb331e2f1ffb5d7850354e00c7787363a12028e6961d8f143c4808a077fb).
+Part A fixed the F5 silence test (last byte on the bus, not the frame before) and made
+`crc-valid` ignore a node `CRC_BAD` overlapping the logged F5 burst; `response-timeout`
+ignores the reply to an analyzer request whose first byte arrived before 9.0 s. New tests and
+fixtures are `trusted/tools/tests/test_plc_report.py`, `aql13_crc_burst/`, `aql13_f2_boundary/`;
+`aql13-pytest2` runs 89 passed. Six phase runs (`aql13-phase-0/3/7/13/21/34`, reference start
+delayed by 5+n ms) all exit 0, 33/33, 22/22. Final reference `aql13-ref` passes 33/33 (22/22).
+
+Part B items done (all on full level; starter score after each in brackets):
+- B1: chlorine demand dip 25.8..26.7 s and scripted VFD fault code 3 at 26.0..30.0 s;
+  `alarm-word` grades bits 4 and 5 and prints plant truth/limit; `aql13-b1-ref3` 33/33;
+  `aql13-b1-alarm_one_bit_wrong3` fails `alarm-word` (27.2 s bit 5, VFD fault 3 != 0);
+  starter `aql13-starter-b1` 24/33.
+- B2: `chlorine-band` settled 19..25 s mean 61.0 +/- 1.5 x100 (reference phases 61.03..61.07);
+  `aql13-b2-ref` 33/33; `aql13-b2-dose_wrong_target` fails `chlorine-band` (mean 63.5);
+  starter `aql13-starter-b2` 22/33 (chlorine-band now also fails, mean 74.6).
+- B3: `failsafe-dose` first dose write after 12 s 190..195 mL/h; `aql13-b3-ref` 33/33;
+  `aql13-b3-dose_no_reset_after_failsafe` fails `failsafe-dose` (181 at 12.19 s) and
+  `chlorine-band` (59.1); starter `aql13-starter-b3` 21/33.
+- B4/B5 not done: the attempted analyzer over-report disturbance made the reference fail
+  `dose-response` (peak 210, rise 11) and was reverted (`aql13-b4-ref`). `dose_no_clamp` and
+  `dose_no_antiwindup` remain unexercised; B5 faults (`level_overtemp_ignored`,
+  `level_invalid_not_held`, `interlock_invalid_clears`) remain survivors.
+Final starter `aql13-starter`: 21/33 (63.6%, 16/22 checks), failing `level-band`,
+`chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`.
+`aql13-level_no_hysteresis` remains SURVIVES (all 22 checks pass, level 1112..1433 mm,
+4 pump starts). `run_mutations.sh compare ~/lab-runs/aql13` reports OK for the six rerun
+mutants (exit 0; un-rerun mutants show SKIP).
