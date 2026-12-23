@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 03:30 (relay time), check-in 0 (restart after the wipe).
+Last update: 2026-12-23 04:20 (relay time), after wave 0's first five reports.
 
 ## Where things are
 
@@ -48,46 +48,57 @@ Newer than the recovered trees and not applied (debug uploads of tasks cut mid-w
 
 ## Running
 
-Wave 0, started 03:25: state assessments, read-only, 90-minute cap, report to
-`~/lab-reports/20261223/<name>.md`. Task ids are
-`node:delegated-task:command%3Amcp%3A67de914c-0ad8-488e-a432-8f38090ef92e%3Adelegate-task%3A<uuid>`.
+Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
+
+Wave 0 (assessments, session `67de914c-0ad8-488e-a432-8f38090ef92e`), still running at 04:20:
 
 | Tag | Scenario | uuid |
 |---|---|---|
 | as-aql | aqualine | 3c279115-2b8d-44a0-a143-402e04738813 |
 | as-halo | halo | 3dffc3c3-5f6a-4d49-880e-6b6d05111314 |
-| as-gt | ghosttag | 4464b12f-9751-4aea-b533-a6c401347194 |
-| as-yk | yubikey | 897f0f86-5f9d-417f-b1d6-5c950e3f546f |
 | as-bms | bms | 94080d63-85de-428d-bdce-81801c7a09f5 |
-| as-ps | ps | 7e0c0d15-c659-4fbb-8983-c4b93b884f9c |
-| as-qn | quakenet | dbddab72-2e19-4670-a48d-08685cc49d64 |
-| as-sp | skypatch | b0bd7e6f-c31f-4de3-bde0-53709bb67f25 |
 
-Review at the next check-in: spot-check two run ids per report against
-`cloud_s1:/srv/lab/runs/<id>/log.txt`, then fold the results into LEDGER and ROADMAP.
+Done and in the ledger: as-yk, as-gt, as-ps, as-qn, as-sp.
+
+Wave 1 (session `91682230-4efc-411f-8660-b413308bf23e`), started 04:15, briefs in
+`~/lab-reports/20261223/briefs/w1-<tag>.txt`, reports to `~/lab-reports/20261223/<tag>.md`.
+Workers commit in their worktree and do not push; the reviewer runs the goal check in the
+brief, then pushes.
+
+| Tag | Scenario | Task | uuid |
+|---|---|---|---|
+| yk08 | yubikey | labkit results.json, build-failure report, scenario.yaml, hints.md; image `yubikey:yk08` | 78cf8fd9-1704-4719-9d83-9a42f1a59297 |
+| gt16 | ghosttag | contract documents: scenario.yaml, SCENARIO.md, hints.md, MEASUREMENTS.md | f3c0f6c0-1f04-4ecf-aace-4aa65f579f95 |
+| ps04 | ps | validator for the spec's checks through labkit, fixtures; run_plant.sh fix | e58cbb44-7f51-4ea7-b7d6-189c43e5de79 |
+| qn04 | quakenet | starter, problem.md, hints (core level) | a7fb94ee-3ca5-48a0-8d61-2a31044dbef7 |
+| sp05 | skypatch | run_gateway.sh default, validator on synthetic logs | 5f32de06-5919-4bb7-b4fa-b77724f22698 |
 
 ## Next (in order)
 
-1. Fold the eight assessments into LEDGER and ROADMAP; pick each scenario's next build task
-   from its report and dispatch wave 1 with a goal check per task.
-2. Rebuild the persona launcher (the lost `run-task-renode.sh`): one opencode block per call,
-   locked-down config, own database per session; then run the harness tests
-   (`factory/personas/tests`) and one live probe session. Reviewer's job, not a worker's.
-3. Persona rounds, most finished scenarios first: AquaLine round 1 (hint ladder exists),
-   YubiKey level 3 on `bt02`, GhostTag round 9 on `gt15`, HALO level 1.
-4. Rebuild the goal-check helper (unique job names per check; `[1-9][0-9]* (failed|failures|error)`
-   as the failure pattern) and give every wave-1 brief a goal script.
+1. When as-aql, as-halo and as-bms report: ledger rows, then one wave-1 task each (AquaLine is
+   the most finished scenario: measurements and a persona round; HALO: finish level 2 from
+   `hc03-dbg6`; VoltChain: image and validator).
+2. Rebuild the persona launcher (the lost `run-task-renode.sh`; interface in
+   `factory/personas/session.py` `run_launcher`, `launcher_env` and `sandbox-launcher.sh`;
+   paths there still say `/home/cez/workhorse`). Then the harness tests and one live probe
+   session. Reviewer's job.
+3. SkyPatch three-station memory (as-sp-gw-n3-v120 OOM at 4 GiB): a five-minute reviewer
+   probe first; the ledger says Renode leaks only when started with `--console` and stdin
+   closed.
+4. Persona rounds: AquaLine round 1, YubiKey level 3 on `yk08`, GhostTag round 9 on `gt15`.
 5. Reconstruct the 12-15/12-16 ledger rows from `/srv/lab/runs` (persona `p-*` runs first).
-6. Scenarios not started: VanGate (CAN gateway) and UnderDeck (quad) from their spikes, then
+6. Promote each `*/recovered` branch to its canonical name once its wave-1 goal check passes
+   (owner agreed, 2026-12-23). Main stays a barebones blueprint.
+7. Scenarios not started: VanGate (CAN gateway) and UnderDeck (quad) from their spikes, then
    specs for the `idea` rows of the roadmap.
 
-## Questions for the owner
+## Owner decisions (2026-12-23)
 
-- `.git-credentials` is tracked in this repository on every branch since March 2026 (the
-  recovered aqualine, halo, ghosttag and yubikey trees no longer carry it). Rotate the token
-  and remove the file from the remaining branches?
-- Worker model: the self-hosted FEP engine is the default. Is the hosted
-  `deepseek/deepseek-flash` allowed as a fallback when FEP is down, and is there a cap on
-  parallel workers (the last setup ran ten)?
-- Should the `*/recovered` branches become the canonical scenario branches of `BRANCHES.md`
-  (`stm32f4-multi/modbus-water-plant` and so on) once each passes its assessment?
+- Workers: FEP by default; the metered official DeepSeek provider only as a fallback and
+  then at most 2 workers at a time.
+- `*/recovered` branches may become the canonical scenario branches. The main branch must
+  stay a barebones setup that is the blueprint for new scenarios.
+- `.git-credentials` (a Gitea login, in a public GitHub repository): removed from the tips of
+  ps, quakenet, skypatch (aqualine, halo, ghosttag, yubikey never carried it after recovery;
+  bms after its assessment ends); PR #3 removes it from `master-restructure`. Rotation and
+  any history purge are the owner's.
