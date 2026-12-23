@@ -1292,3 +1292,32 @@ on task, all slow, none cancelled. Nothing dispatched: four streams is the cap. 
 steps an hour per worker a task of 200 steps takes most of an evening, so tonight's plan is
 to finish these four, start hc09 and qn07 as slots free, and leave the persona rounds for a
 window with no workers.
+
+## ps08 review (2026-12-23 19:50)
+
+PressGuard statement, hints and instructor notes, branch `ps/docs` 1b179f7 + my 549ffa3, pushed.
+No cluster runs in this task. What I reran: the worked INPUT telegram from `pg_ref.py` (same
+16 bytes), its CRC-32 0x33E7B452 and CRC-16 0xC4F8 with independent code, the three CRC check
+values (0x29B1, 0xCBF43926, 0x22896B0A; my first recomputation of the last one was wrong
+because of a Python octal escape, the statement is right), `check_no_leak.py` exit 0, 24 hints,
+`PG_FATAL identity` in `main.c`, the antivalent-pair reading against `reference/firmware/src/inputs.c`
+lines 46-48 (released pair may read NO open with either NC value; the statement says the same).
+One change of mine: the statement told participants to run a command on `trusted/common/pg_ref.py`,
+which their workspace does not have; the bytes stay, the command moved to `docs/INSTRUCTOR.md`.
+
+The worker's list of places where the sources disagree is the useful part (ps08.md, OPEN 1-12):
+- `trusted/common/pg_safety.c` `pg_status_pack` and `pg_ref.py` `status_pack` write a CRC-32
+  over bytes 4-7 of STATUS, while the headers, the reference and the trusted HMI use the
+  five-field layout with no CRC. Only `trusted/tests/test_main.c` calls the pack function, so
+  no run is affected; the function is wrong and should go.
+- `inputs.h` line 4 says antivalent pairs "must be opposite"; the plant and the reference treat
+  a released pair with both contacts open as healthy. The header a participant reads is the
+  misleading one. Fix the header comment in ps07's trusted copy.
+- `PG_FAULT_TWOHAND` is defined and never set by the reference; LAMP_RESET's exact condition
+  and the BOOT to IDLE condition are not written in any header.
+- Not checkable yet: every starter path in the statement assumes the ps07 layout.
+These go into the merge review after ps07; no persona round before they are settled.
+
+hc09 dispatched 19:38 in the freed slot (probe at 19:36: first token 0.9 s with three workers
+open, one sample).
+
