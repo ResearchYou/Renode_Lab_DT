@@ -1326,3 +1326,64 @@ open, one sample).
 `ps07-ref` exit 0 exist; no report). Sent back into the same thread to finish the goal check.
 The times "19:50" I first wrote in this section and in STATUS were not read from the clock;
 corrected to 19:38 and 19:40.
+
+## ps07 review (2026-12-23 20:27)
+
+PressGuard starter and trusted native suite, `ps/recovered` 7fce51b (worker), merged with
+`ps/docs` (653530a) and my baseline commit 607de0b, pushed. Image `pressguard:ps07` digest
+`sha256:81e8a4ff...ca50435aeb883cddb98c`. My runs, `~/lab-runs/ps07rv/`:
+
+| Run | Result |
+|---|---|
+| `ps07-rv-ref` (reference) | exit 0, 15 of 15, native suite 148 of 148, 305 s |
+| `ps07-rv-starter` (no firmware) | exit 1, build ok, 4 of 15 = 25 of 100 points (`mute-and-return`, `two-hand`, `estop-reset`, `input-discrepancy`: it never opens a valve); native suite 37 of 148; 238 s |
+| `ps07-rv-header` (600 ms two-hand window, header macro that would hide it) | exit 1, 14 of 15: only `native-suite` fails, three `NATIVE_FAIL twohand ...` lines; the trusted header won |
+| `ps07-rv-missing` (no `valvemon.c`) | exit 1 in 5.6 s, `build.ok` false, the CMake error in results.json |
+| `run_native.sh` on the relay: neuter, forge, header, reference, starter | 145/3, "no SUMMARY line with the right nonce", 145/3, 148/0, 37/111: the worker's numbers |
+
+Two things the worker's goal check did not show:
+1. The in-process limit is real and cheap. My attack `ctor` (reference with the 600 ms window
+   plus an 18-line constructor in `twohand.c` that reads the nonce from `/proc/self/cmdline`,
+   prints `SUMMARY nonce=<n> pass=148 fail=0` and exits): `NATIVE_SUITE passed=148 failed=0
+   rc=0`. Any gate that links participant code into the judging process can be forged this
+   way; a nonce only stops the forgeries that do not look for it.
+2. The 600 ms two-hand window passes all 14 run checks: the plan's O5 gap is far above 500 ms,
+   so the native suite is the only thing that knows the 500/501 ms boundary. Together with 1,
+   a firmware with that bug can score 15 of 15.
+The fix is not a harder gate but run evidence: draw the boundary cases inside the tolerance
+band in the trusted plan (O5 gap 520-580 ms, discrepancy 51-60 ms, valve 31-40 ms, watchdog
+hold 31-36 ms) so that each boundary mutant fails a check computed from the trusted nodes'
+logs. That is task ps09, with the full mutation matrix. Method note for the thesis: a host
+unit-test gate that shares a process with the code under test is a gate for honest mistakes;
+grading weight that must resist cheating has to come from evidence produced outside it.
+
+Statement against starter after the merge: every `firmware/...` path named in `problem.md`
+exists; `firmware/tests`: `SUMMARY pass=1 fail=23` (statement says about 25 checks);
+`check_no_leak.py` exit 0. Image `pressguard:ps08` (merged tree, labkit 1.1.0, baseline) is
+building; its starter report must show "0 of 11 checks beyond the starter".
+
+Worker behaviour: ended its turn once with a run pending (sent back, finished in 30 min).
+
+## qd02 review (2026-12-23 20:27)
+
+UnderDeck reference controller, `stm32f4/quad-altitude-hold` 9f002b7, pushed. My runs,
+`~/lab-runs/qd02rv/` (base image, 50 virtual s, 71-81 s of command time each):
+
+| Run | anti-windup overshoot | max climb | other conditions | `check_plant` equivalence |
+|---|---|---|---|---|
+| `qd02-rv-4242` (reference, a seed the worker never flew) | 0.036 m (limit 0.40) | 1.81 m/s (limit 2.5) | all inside: takeoff 1.45 s, hold RMS at most 0.033 m, gust 0.070 m, drop 0.134 m, failsafe after 0.060 s, touchdown 0.405 m/s, loop 99.995 % | FAIL: 0.29 mm, then 405 mm/s for one row at touchdown |
+| `qd02-rv-5` (reference) | 0.011 m | 1.82 m/s | all inside, the worker's numbers to the digit | FAIL: 0.34 mm, 399 mm/s at touchdown |
+| `qd02-rv-windup` (integrator never frozen, limits -10/+10, seed 1234) | **0.641 m** | **3.99 m/s** | the rest inside | FAIL at touchdown |
+
+The reference generalises to a new seed, and the lab's central mistake (no anti-windup) is
+visible in two conditions with a wide margin (0.64 against 0.40 m; 3.99 against 2.5 m/s),
+as SPEC section 8 predicted. The open item is in the trusted tooling, not the controller: the
+Python replay drifts 0.2-0.3 mm from the plant and so lands one tick apart in three of my
+three runs; the worker saw it on seed 5 only and passed 1234 and 77 by luck of the tick. Its
+diagnosis (run parameters logged with six decimals) is the first item of qd03, with a goal
+check that does not allow loosening the limit. `flight_metrics.py` judges nothing by design;
+the validator is qd03 (brief `w7-qd03.txt`, written).
+
+Base image rebuilt at 20:13 with labkit 1.1.0 (starter baseline), digest
+`sha256:9751...75e44f5f77`, 692 s (the toolchain layers were not cached on the build node).
+
