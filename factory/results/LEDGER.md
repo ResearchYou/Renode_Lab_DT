@@ -1190,3 +1190,33 @@ an effect the BC can check (the CAL request carries a value that changes the tab
 `param_crc` in HK must match the BC's table within a stated time after each CAL), with the
 mutant "never calibrates" in `EXPECTED` failing `uplink` or a new check. hc10's brief is
 written after hc09 reports, because both touch `meteo.c`.
+
+## What the untouched starter scores (18:39)
+
+Read from the collected `results.json` of the latest starter run of each scenario
+(`~/lab-runs/<tag>/*starter*`); no new runs.
+
+| Scenario (image) | Checks passed | Points | Share |
+|---|---|---|---|
+| YubiKey (`yk12`, worker's run, not yet reviewed) | 28 of 31 | 28 of 31 | 90 % |
+| AquaLine full (`aql11`) | 18 of 22 | 24 of 33 | 73 % |
+| HALO level 1 (`hc08-l1`) | 9 of 11 | 66 of 101 | 65 % |
+| HALO level 2 (`hc08-l2`) | 7 of 11 | 48 of 101 | 48 % |
+| VoltChain (`bms07`) | 3 of 15 | 7 of 29 | 24 % |
+| QuakeNet (`qn06`) | 1 of 6 | 2 of 11 | 18 % |
+| GhostTag (`gt19`) | 1 of 10 | 1 of 10 | 10 % |
+| PressGuard (`ps06b`, seed is the trusted fake channel, not a starter) | 10 of 15 | 77 of 100 | 77 % |
+
+A participant who submits the starter untouched has 90 % on YubiKey and 73 % on AquaLine.
+Two different things are mixed in one number: checks that guard what the starter already
+does (they must stay green while the participant works) and checks the task is about. For
+a hackathon leaderboard or a grade the number is misleading, and "passed" hangs on the last
+few checks. Not a defect of any one check.
+
+Decision (orchestrator): keep the checks, change what the report says. `scenario.yaml` gets
+the starter's result as a measured baseline, and the labkit report shows the points above
+the baseline next to the raw score ("task progress: 2 of 9 checks beyond the starter").
+Queued as a labkit task; the baseline of each scenario is re-measured by its goal check, so
+it cannot go stale silently. GhostTag went the other way in gt18 (dead firmware gets no
+free checks, 3 of 10 to 1 of 10); where "not reached" is the honest verdict that is better
+than a baseline, and aql12 Part D asks for the numbers needed to decide it for AquaLine.

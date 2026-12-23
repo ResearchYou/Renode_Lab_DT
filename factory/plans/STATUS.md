@@ -227,6 +227,9 @@ in the brief, then pushes.
    check, the retry and see what still passes): HALO level 1 gave 11 of 11 with `info_lock`
    deleted (ledger, 2026-12-23). GhostTag, YubiKey, QuakeNet, AquaLine, VoltChain, then
    PressGuard.
+6. labkit: starter baseline in `scenario.yaml` and "task progress beyond the starter" in the
+   report (the untouched starter scores 90 % on YubiKey, 73 % on AquaLine, 65 % on HALO level
+   1; table in the ledger, 2026-12-23).
 
 ## Waiting on the owner
 
