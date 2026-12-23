@@ -84,12 +84,14 @@ any round today); the other three were killed at 17:16 by the 2-hour limit of th
 orchestrator's own background shell and were restarted at 17:17 **detached** (`setsid nohup`,
 logs `~/lab-sessions/logs/qn1b-*.log`, last line `<persona> exit=<rc>` when done). Write the
 round up when those three have ended (`results/personas/quakenet/qn06--*`). Rule: persona
-rounds are always launched detached. Next: HALO round 3 on `hc08-l2` when the three QuakeNet sessions have ended (extract the
-surface, hints `stm32f4-halo-l2.md` synced, 180/30, six personas, detached). VoltChain round 1
-waits for bms09 (the scenario changes); its launch data for `bms07`: (surface
-`~/lab-sessions/surfaces/voltchain-bms07`, hints `stm32f4-voltchain.md`, `--check-cmd 'cd
-/workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200), then AquaLine
-round 4 on `aql11`.
+rounds are always launched detached; a killed session continues with `session.py resume`
+(since 18:30). Order of the next rounds, each only when `factory/bin/fep-probe.py` shows the
+engine has room: GhostTag round 13 on `gt19` (surface `ghosttag-gt19`), AquaLine round 4 on
+`aql11` (surface `aqualine-aql11`), VoltChain round 1 after bms09 (launch data for `bms07`:
+surface `voltchain-bms07`, hints `stm32f4-voltchain.md`, `--check-cmd 'cd
+/workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200), HALO round 3 after
+hc09 (not on `hc08`: level 1 passes with the lock deleted, see the ledger; surface
+`halo-hc08-l2` is extracted but must be redone for hc09).
 
 AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;
 `results/personas/aqualine/README.md`); main finding: the level is a control exercise (four
@@ -221,6 +223,10 @@ in the brief, then pushes.
    specs for the `idea` rows of the roadmap.
 4. Persona harness: the message for a platform failure should say "your code was not built
    or run".
+5. Starter-based deletion mutants on every scenario with a starter (delete the lock, the
+   check, the retry and see what still passes): HALO level 1 gave 11 of 11 with `info_lock`
+   deleted (ledger, 2026-12-23). GhostTag, YubiKey, QuakeNet, AquaLine, VoltChain, then
+   PressGuard.
 
 ## Waiting on the owner
 

@@ -1129,3 +1129,39 @@ Limit left open: the harness prefix `[suite] ` is a constant, and the participan
 runs in the suite's process, so it can print the prefix and put its own lines in the
 harness section of the report. It cannot change the verdict (exit status and the area
 summary decide). Follow-up: a prefix drawn per run, as in ps07.
+
+## HALO level 1 is solved by deleting the lock (18:30)
+
+Found while deciding what to do with the equivalent mutant `no_lock` of hc08. That mutant is
+the *reference* without `info_lock`. I ran the same deletion on the *starter*: six lines
+(`k_sem_take` / `k_sem_give` of `info_lock` in `bus_sched.c`, `infobus.c`, `meteo.c`),
+nothing else, on the hc08 images.
+
+| Run | Result |
+|---|---|
+| `hc09-pre-nolock-l1` | exit 0, **11 of 11**; `hk-deadline` no HK over 2.0 ms, `hk-latency` p99 0.6 ms max 1.1 ms, `hk-consistent` 990/990 |
+| `hc09-pre-nolock-l2` | 9 of 11; fails `hk-deadline`, `hk-latency` (one frame, 741, late by 5.6 ms); `hk-consistent` 990/990 |
+
+So the lab that teaches priority inversion accepts "remove the lock" as the solution of
+level 1. Cause: `meteo_update` fills a local snapshot and stores it with one struct
+assignment (one load-multiple/store-multiple pair), so no reader ever sees half of it.
+`docs/SCENARIO.md` and hint 7 say a read without the lock fails `hk-consistent` because
+"meteo writes field by field"; the code does not. No mutant in `EXPECTED` fails
+`hk-consistent`: the check has never failed for any firmware.
+
+None of the twelve personas of rounds 1 and 2 did this: all twelve journals describe the
+intended fix (mutex, short critical section). Twelve sessions and a 13-row mutation matrix
+missed it, because every mutant but one started from the reference.
+
+Method rule added: **a mutation matrix also needs mutants that start from the starter and
+delete the mechanism the lab is about** (the lock, the check, the retry), not only mutants
+that put a bug back into the reference. The reference-based ones ask "does the grader
+notice a missing rule"; the starter-based ones ask "is there a shorter way to green than
+the lesson". To run on every scenario with a starter: GhostTag, YubiKey, QuakeNet,
+AquaLine, VoltChain, and PressGuard once ps07 lands.
+
+Task hc09 (brief `w6-hc09.txt`, not dispatched yet: the engine is saturated): the starter
+updates the published snapshot in place, field by field, across the cycle's work, under the
+lock as today; new mutants `starter_no_lock` and `torn_publish` must fail `hk-consistent`;
+the document sentences are made true; the reference does not change. HALO persona round 3
+waits for it: a round on hc08 would test a lab with this hole.
