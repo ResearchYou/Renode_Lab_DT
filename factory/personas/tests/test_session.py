@@ -370,3 +370,59 @@ def test_extract_run_id_names_the_image_and_time(tmp_path: Path) -> None:
     assert ids[0].startswith("extract-yubikey-r1-") and ids[1].startswith("extract-aqualine-r1-")
     assert ids[0] != ids[1]
     assert (tmp_path / "surf" / "firmware" / "main.c").exists()
+
+
+def test_resume_charges_the_cut_block_and_carries_on(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    steps = [{"twin": True}, {"edit": 12, "twin": True, "kill_driver": True},
+             {"twin": True, "pass": True}, {"feedback": str(feedback)}]
+
+    killed = agent(steps)
+
+    session_dir = next((tmp_path / "sessions").iterdir())
+    assert killed.returncode == -9
+    assert not (session_dir / "private" / "summary.json").exists()
+    progress = json.loads((session_dir / "private" / "progress.json").read_text())
+    assert [block["n"] for block in progress["blocks"]] == [1]
+
+    resumed = agent.resume(session_dir)
+
+    assert resumed.returncode == 0, resumed.stderr
+    summary = json.loads((session_dir / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "passed"
+    assert [block["n"] for block in summary["blocks"]] == [1, 2, 3]
+    assert [block.get("interrupted", False) for block in summary["blocks"]] == [False, True, False]
+    cut = summary["blocks"][1]
+    assert cut["lines_changed"] >= 12 and cut["runs"] == 1 and cut["minutes"] > 0
+    assert len(summary["runs"]) == 3
+    message = (tmp_path / "events" / f"{session_dir.name}-b03.message").read_text()
+    assert "cut short" in message
+    assert (tmp_path / "results" / session_dir.name / "summary.json").is_file() or any(
+        path.name == "summary.json" for path in (tmp_path / "results").rglob("summary.json"))
+
+
+def test_resume_refuses_a_finished_session(agent, tmp_path: Path) -> None:
+    agent([{"twin": True, "pass": True}, {"feedback": str(write_feedback(tmp_path))}])
+    session_dir = next((tmp_path / "sessions").iterdir())
+
+    result = agent.resume(session_dir)
+
+    assert result.returncode == 2
+    assert "finished" in result.stderr
+
+
+def test_resume_after_the_last_block_only_asks_for_feedback(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    agent([{"twin": True, "pass": True}, {"feedback": str(feedback)}])
+    session_dir = next((tmp_path / "sessions").iterdir())
+    # As if the driver died after the last block and before the feedback round.
+    (session_dir / "private" / "summary.json").unlink()
+    calls_before = int((tmp_path / "events" / "calls").read_text())
+
+    result = agent.resume(session_dir)
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((session_dir / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "passed"
+    assert len(summary["blocks"]) == 1
+    assert int((tmp_path / "events" / "calls").read_text()) == calls_before + 1
