@@ -1,16 +1,41 @@
 /*
- * Level 3 spike: the counter and the replay ring live in flash sector 1
- * (0x08004000), append-only RING records:
- * [0..3] magic, [4..7] counter, [8..11] nonce, [12..31] challenge, [32..43]
- * zero, [44] CRC8 over [0..43]. A nonce of 0 marks a boot record, which only
- * carries the counter. The counter is the highest record counter and the ring
- * is the newest 8 nonce records, so a reset reads the newest state back. A
- * record whose magic is not RING or whose CRC8 is bad ends the scan. Once the
- * sector has no room the newest state is compacted into a fresh erase.
+ * Level 3: the counter and the replay ring must survive a power cut.
+ *
+ * The host holds after request 6 (AUTH_103), the machine is reset (RAM is
+ * cleared) and the host resumes at request 7. Flash sector 1 (0x08004000,
+ * 16 KiB) is yours to keep the counter and the nonce ring in; the image ends
+ * below it. The flash driver, the record format and its helpers are given
+ * below; persist_state and restore_state are left as TODO functions.
  */
+#include <stddef.h>
 #include <stdint.h>
 #include "stm32f4.h"
 #include "token_protocol.h"
+
+/* C library routines the compiler may call. The build is -nostdlib, so GCC's
+ * implicit calls for struct assignment, zeroing and similar have nowhere else
+ * to go. `no-tree-loop-distribute-patterns` stops GCC from turning each loop
+ * into a call to itself. */
+__attribute__((used, optimize("no-tree-loop-distribute-patterns")))
+void *memcpy(void *dst, const void *src, size_t n)
+{
+    uint8_t *d = (uint8_t *)dst;
+    const uint8_t *s = (const uint8_t *)src;
+    for (size_t i = 0; i < n; i++) {
+        d[i] = s[i];
+    }
+    return dst;
+}
+
+__attribute__((used, optimize("no-tree-loop-distribute-patterns")))
+void *memset(void *dst, int c, size_t n)
+{
+    uint8_t *d = (uint8_t *)dst;
+    for (size_t i = 0; i < n; i++) {
+        d[i] = (uint8_t)c;
+    }
+    return dst;
+}
 
 static const uint8_t resident_secret[TOKEN_MAC_SIZE] = {
     0x8d, 0x34, 0x77, 0x10, 0x5a, 0xc9, 0x11, 0x42,
@@ -19,24 +44,15 @@ static const uint8_t resident_secret[TOKEN_MAC_SIZE] = {
     0x6c, 0xde, 0x03, 0x57, 0x88, 0x14, 0xf1, 0x2b,
 };
 
-#define REC_MAGIC       0x334B5955UL   /* "UYK3" */
-#define REC_FIXED       44U            /* header, challenge, zero fill */
-#define REC_SIZE        (REC_FIXED + 1U)
-#define REC_WORDS       ((REC_SIZE + 3U) / 4U)   /* 12 words, zero padded */
-
 typedef struct {
-    uint32_t counter;
     uint32_t nonce;
     uint8_t challenge[TOKEN_CHALLENGE_SIZE];
 } auth_pair_t;
-
-static void store_pair(const auth_pair_t *pair);
 
 static auth_pair_t replay_ring[TOKEN_REPLAY_WINDOW];
 static uint32_t replay_count;
 static uint32_t replay_next;
 static uint32_t auth_counter;
-static uint32_t record_next;
 
 static void uart_init(void)
 {
@@ -145,15 +161,6 @@ static int auth_is_replay(const token_request_t *req)
 
 static void auth_remember(const token_request_t *req)
 {
-    auth_pair_t pair;
-
-    pair.counter = auth_counter;
-    pair.nonce = req->nonce;
-    for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
-        pair.challenge[i] = req->challenge[i];
-    }
-    store_pair(&pair);
-
     replay_ring[replay_next].nonce = req->nonce;
     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
         replay_ring[replay_next].challenge[i] = req->challenge[i];
@@ -169,29 +176,12 @@ static uint32_t rotate_left(uint32_t value, uint32_t bits)
     return (value << bits) | (value >> (32U - bits));
 }
 
-static uint8_t record_crc8(const uint8_t *rec)
-{
-    uint8_t crc = 0x00U;
-    for (uint32_t i = 0; i < REC_SIZE - 1U; i++) {
-        crc ^= rec[i];
-        for (uint32_t bit = 0; bit < 8U; bit++) {
-            crc = (crc & 0x80U) ? (uint8_t)((crc << 1) ^ 0x07U) : (uint8_t)(crc << 1);
-        }
-    }
-    return crc;
-}
+/* Flash driver, implemented for you. It follows RM0090 section 3.9; you do
+ * not need the manual to finish level 3. Call it from persist_state and
+ * restore_state below. */
 
-static uint32_t words_to_millis(uint32_t cycles)
-{
-    static const uint32_t cycles_per_ms = 168000U;   /* 168 MHz / 1000 */
-    return (cycles + (cycles_per_ms / 2U)) / cycles_per_ms;
-}
-
-static uint32_t cycle_count(void)
-{
-    return *(volatile uint32_t *)0xE0001004UL;   /* DWT CYCCNT */
-}
-
+/* Writes the two unlock keys to FLASH_KEYR (KEY1 then KEY2); LOCK clears in
+ * FLASH_CR once both are accepted. */
 static int flash_unlock(void)
 {
     if (!(FLASH_CR & FLASH_CR_LOCK)) {
@@ -202,11 +192,14 @@ static int flash_unlock(void)
     return (FLASH_CR & FLASH_CR_LOCK) ? -1 : 0;
 }
 
+/* Sets LOCK in FLASH_CR so stray writes cannot reach the flash controller. */
 static void flash_lock(void)
 {
     FLASH_CR |= FLASH_CR_LOCK;
 }
 
+/* Polls FLASH_SR BSY until the controller is idle; fails on a timeout or on
+ * any error flag in FLASH_SR. */
 static int flash_wait_idle(void)
 {
     uint32_t spins = 0;
@@ -218,23 +211,29 @@ static int flash_wait_idle(void)
     return (FLASH_SR & FLASH_SR_ERRORS) ? -1 : 0;
 }
 
+/* Erases sector 1 (0x08004000, 16 KiB): unlock, FLASH_CR with SER, SNB=1 and
+ * PSIZE x32, then STRT, wait for BSY to clear, and lock again. Every word of
+ * the sector reads 0xFFFFFFFF afterwards. Erase before you program: a word
+ * that was never erased reads 0x00000000 in Renode and programming it
+ * "succeeds" without giving you a clean slot. `millis` may be NULL. */
 static int flash_erase_sector1(uint32_t *millis)
 {
-    uint32_t start = cycle_count();
-
+    (void)millis;
     if (flash_unlock() != 0) {
         return -1;
     }
     FLASH_CR = FLASH_CR_SER | (1U << FLASH_CR_SNB_SHIFT) | FLASH_CR_PSIZE_X32;
     FLASH_CR |= FLASH_CR_STRT;
     int rc = flash_wait_idle();
-    if (millis != 0) {
-        *millis = words_to_millis(cycle_count() - start);
-    }
     flash_lock();
     return rc;
 }
 
+/* Programs one 32-bit word at `addr`: FLASH_CR with PG and PSIZE x32, write
+ * the word to `addr`, wait for BSY to clear, then clear PG. Returns 0 on
+ * success, -1 on a wait timeout or an error flag in FLASH_SR. The caller must
+ * hold the flash unlocked (flash_unlock) around a run of calls, and erase the
+ * sector first. */
 static int flash_program_word(uint32_t addr, uint32_t word)
 {
     FLASH_CR = FLASH_CR_PG | FLASH_CR_PSIZE_X32;
@@ -244,30 +243,103 @@ static int flash_program_word(uint32_t addr, uint32_t word)
     return rc;
 }
 
-/* Appends one record; returns 0 or -1 when a word reads back wrong. */
-static int record_append(uint32_t counter, uint32_t nonce, const uint8_t *challenge)
-{
-    uint8_t rec[REC_SIZE];
-    const uint32_t *words = (const uint32_t *)rec;
-    uint32_t addr = FLASH_SECTOR_1_ADDR + record_next;
+/* Record format, implemented for you. A record is one snapshot of the state:
+ * the magic, the counter, replay_count, replay_next, the 8 ring pairs (a nonce
+ * word and the 32 challenge bytes each) and a CRC-8 check word over the rest.
+ * RECORD_WORDS is its size in 32-bit words and RECORD_SLOTS is how many
+ * records fit in sector 1. A slot holds a record when record_valid() is true;
+ * a slot that was never written reads 0xFFFFFFFF in its magic word. */
 
-    for (uint32_t i = 0; i < REC_SIZE; i++) {
-        rec[i] = 0U;
+#define RECORD_MAGIC        0x334B5955UL   /* "UYK3" */
+#define RECORD_PAIR_WORDS   9U             /* nonce, challenge and one zero word for the CRC */
+#define RECORD_WORDS        (4U + (TOKEN_REPLAY_WINDOW * RECORD_PAIR_WORDS) + 1U)
+#define RECORD_SLOTS        (FLASH_SECTOR_1_SIZE / (RECORD_WORDS * 4U))
+
+struct token_record {
+    uint32_t magic;
+    uint32_t counter;
+    uint32_t replay_count;
+    uint32_t replay_next;
+    uint32_t word[TOKEN_REPLAY_WINDOW * RECORD_PAIR_WORDS];
+    uint32_t check;
+};
+
+static uint32_t record_addr(uint32_t slot)
+{
+    return FLASH_SECTOR_1_ADDR + (slot * RECORD_WORDS * 4U);
+}
+
+static int record_is_blank(uint32_t slot)
+{
+    return *(volatile uint32_t *)record_addr(slot) == 0xFFFFFFFFUL;
+}
+
+static int record_valid(uint32_t slot)
+{
+    const struct token_record *rec = (const struct token_record *)record_addr(slot);
+    return rec->magic == RECORD_MAGIC &&
+           rec->check == token_crc8((const uint8_t *)rec, RECORD_WORDS * 4U - 4U);
+}
+
+static void record_read(uint32_t slot, struct token_record *rec)
+{
+    const volatile uint32_t *src = (const volatile uint32_t *)record_addr(slot);
+    uint32_t *dst = (uint32_t *)rec;
+    for (uint32_t i = 0; i < RECORD_WORDS; i++) {
+        dst[i] = src[i];
     }
-    __builtin_memcpy(rec, &(uint32_t){REC_MAGIC}, sizeof(uint32_t));
-    __builtin_memcpy(rec + 4, &counter, sizeof(uint32_t));
-    __builtin_memcpy(rec + 8, &nonce, sizeof(uint32_t));
-    if (challenge != 0) {
-        for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
-            rec[12U + i] = challenge[i];
+}
+
+static void record_from_state(struct token_record *rec)
+{
+    uint8_t *bytes = (uint8_t *)rec;
+    for (uint32_t i = 0; i < RECORD_WORDS * 4U; i++) {
+        bytes[i] = 0U;
+    }
+    rec->magic = RECORD_MAGIC;
+    rec->counter = auth_counter;
+    rec->replay_count = replay_count;
+    rec->replay_next = replay_next;
+    for (uint32_t i = 0; i < TOKEN_REPLAY_WINDOW; i++) {
+        uint8_t *pair = (uint8_t *)&rec->word[i * RECORD_PAIR_WORDS];
+        uint32_t nonce = replay_ring[i].nonce;
+        for (uint32_t b = 0; b < 4U; b++) {
+            pair[b] = (uint8_t)(nonce >> (8U * b));
+        }
+        for (uint32_t b = 0; b < TOKEN_CHALLENGE_SIZE; b++) {
+            pair[4U + b] = replay_ring[i].challenge[b];
         }
     }
-    rec[REC_SIZE - 1] = record_crc8(rec);
+    rec->check = token_crc8(bytes, RECORD_WORDS * 4U - 4U);
+}
+
+static void record_to_state(const struct token_record *rec)
+{
+    auth_counter = rec->counter;
+    replay_count = rec->replay_count < TOKEN_REPLAY_WINDOW ? rec->replay_count
+                                                           : TOKEN_REPLAY_WINDOW;
+    replay_next = rec->replay_next < TOKEN_REPLAY_WINDOW ? rec->replay_next : 0U;
+    for (uint32_t i = 0; i < TOKEN_REPLAY_WINDOW; i++) {
+        const uint8_t *pair = (const uint8_t *)&rec->word[i * RECORD_PAIR_WORDS];
+        replay_ring[i].nonce = (uint32_t)pair[0] | ((uint32_t)pair[1] << 8) |
+                               ((uint32_t)pair[2] << 16) | ((uint32_t)pair[3] << 24);
+        for (uint32_t b = 0; b < TOKEN_CHALLENGE_SIZE; b++) {
+            replay_ring[i].challenge[b] = pair[4U + b];
+        }
+    }
+}
+
+/* Unlocks the flash, programs every word of the record into the slot, locks
+ * again and checks the read-back. Returns 0 on success, -1 on a flash error. */
+static int record_write(uint32_t slot, const struct token_record *rec)
+{
+    const uint32_t *words = (const uint32_t *)rec;
+    uint32_t addr = record_addr(slot);
 
     if (flash_unlock() != 0) {
         return -1;
     }
-    for (uint32_t i = 0; i < REC_WORDS; i++) {
+    for (uint32_t i = 0; i < RECORD_WORDS; i++) {
         if (flash_program_word(addr + (i * 4U), words[i]) != 0) {
             flash_lock();
             return -1;
@@ -275,117 +347,86 @@ static int record_append(uint32_t counter, uint32_t nonce, const uint8_t *challe
     }
     flash_lock();
 
-    for (uint32_t i = 0; i < REC_WORDS; i++) {
+    for (uint32_t i = 0; i < RECORD_WORDS; i++) {
         if (*(volatile uint32_t *)(addr + (i * 4U)) != words[i]) {
             return -1;
         }
     }
-    record_next += REC_SIZE;
     return 0;
 }
 
-static int record_is_valid(uint32_t addr)
+/* Save the current counter and replay ring to flash so they survive a reset.
+ * Called after every accepted AUTH.
+ *
+ * TODO: implement persist_state here.
+ *
+ * Build the record with record_from_state(), find the first blank slot with
+ * record_is_blank() and write the record there with record_write(). If no
+ * slot is blank, erase sector 1 with flash_erase_sector1() and write the
+ * record to slot 0 (sector 1 is the only one, so between that erase and the
+ * write the state is only in RAM; the lab never cuts power there). Print a
+ * message with uart_puts() when a write fails. */
+static void persist_state(void)
 {
-    const uint8_t *rec = (const uint8_t *)addr;
-    uint32_t magic;
-    __builtin_memcpy(&magic, rec, sizeof(magic));
-    return magic == REC_MAGIC && record_crc8(rec) == rec[REC_SIZE - 1];
-}
+    struct token_record rec;
 
-static void record_read(uint32_t addr, uint32_t *counter, uint32_t *nonce,
-                        uint8_t *challenge)
-{
-    const uint8_t *rec = (const uint8_t *)addr;
-    __builtin_memcpy(counter, rec + 4, sizeof(*counter));
-    __builtin_memcpy(nonce, rec + 8, sizeof(*nonce));
-    if (challenge != 0) {
-        for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
-            challenge[i] = rec[12U + i];
-        }
-    }
-}
-
-/* Erases the sector, then appends the pairs and a boot record with `counter`.
- * Erasing first means the survivor records never mix with the compacted ones. */
-static void record_compact(const auth_pair_t *ring, uint32_t count, uint32_t counter)
-{
-    static const uint8_t empty[TOKEN_CHALLENGE_SIZE] = {0};
-
-    record_next = 0U;
-    flash_erase_sector1(0);
-    for (uint32_t i = 0; i < count; i++) {
-        if (record_append(ring[i].counter, ring[i].nonce, ring[i].challenge) != 0) {
-            uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
-        }
-    }
-    if (record_append(counter, 0U, empty) != 0) {
-        uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
-    }
-}
-
-
-static void store_pair(const auth_pair_t *pair)
-{
-    if ((record_next + REC_SIZE) > FLASH_SECTOR_1_SIZE) {
-        record_compact(replay_ring, replay_count, auth_counter);
-    }
-    if (record_append(pair->counter, pair->nonce, pair->challenge) != 0) {
-        uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
-    }
-}
-
-/* Boot path: read the newest state back, then compact what survives. */
-static void restore_from_flash(void)
-{
-    static auth_pair_t all[TOKEN_MAX_RECORDS];
-    uint32_t records = 0;
-    uint32_t kept = 0;
-    uint32_t nonce_seen = 0;
-
-    uart_puts("TOKEN: boot YK-MOCK challenge-response\r\n");
-
-    while ((records < TOKEN_MAX_RECORDS) &&
-           record_is_valid(FLASH_SECTOR_1_ADDR + (records * REC_SIZE))) {
-        records++;
-    }
-
-    /* Review fix: a torn append already ends the scan above (bad CRC), so every
-     * valid record counts, including the pairs appended after the boot record. */
-    for (uint32_t i = 0; i < records; i++) {
-        auth_pair_t rec;
-        record_read(FLASH_SECTOR_1_ADDR + (i * REC_SIZE), &rec.counter, &rec.nonce,
-                    rec.challenge);
-        if (rec.counter > auth_counter) {
-            auth_counter = rec.counter;
-        }
-        if (rec.nonce != 0U) {
-            if (kept == TOKEN_REPLAY_WINDOW) {
-                for (uint32_t s = 1; s < TOKEN_REPLAY_WINDOW; s++) {
-                    all[s - 1U] = all[s];
-                }
-                kept--;
-                nonce_seen--;
+    record_from_state(&rec);
+    for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+        if (record_is_blank(slot)) {
+            if (record_write(slot, &rec) != 0) {
+                uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
             }
-            all[kept++] = rec;
-            nonce_seen++;
+            return;
         }
     }
-
-    uart_puts("TOKEN: restored pairs=");
-    uart_uint(kept);
-    uart_puts(" nonces_seen=");
-    uart_uint(nonce_seen);
-    uart_puts(" counter=");
-    uart_uint(auth_counter);
-    uart_puts("\r\n");
-
-    for (uint32_t i = 0; i < kept; i++) {
-        replay_ring[i] = all[i];
+    flash_erase_sector1(0);
+    if (record_write(0, &rec) != 0) {
+        uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
     }
-    replay_count = kept;
-    replay_next = kept % TOKEN_REPLAY_WINDOW;
-    record_compact(replay_ring, replay_count, auth_counter);
-    uart_puts("TOKEN: boot done\r\n");
+}
+
+/* At boot, read the newest valid record back from flash into auth_counter and
+ * replay_ring / replay_count / replay_next. Called once from main before the
+ * request loop; request 7 after the power cut depends on it.
+ *
+ * TODO: implement restore_state here.
+ *
+ * Find the newest valid record: the slot with record_valid() true and the
+ * highest counter. Load it with record_to_state(). Then compact: erase sector
+ * 1 with flash_erase_sector1() and write the same record back to slot 0 with
+ * record_write(). If no slot is valid (first boot, or sector 1 holds nothing
+ * of yours yet), just erase sector 1. Never erase before you have loaded the
+ * newest record. Print the restored counter with uart_uint() so the log
+ * shows what came back. */
+static void restore_state(void)
+{
+    struct token_record rec;
+    struct token_record newest;
+    int found = 0;
+
+    for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+        if (record_valid(slot)) {
+            record_read(slot, &rec);
+            if (!found || rec.counter >= newest.counter) {
+                for (uint32_t w = 0; w < RECORD_WORDS; w++) {
+                    ((uint32_t *)&newest)[w] = ((const uint32_t *)&rec)[w];
+                }
+                found = 1;
+            }
+        }
+    }
+    if (found) {
+        record_to_state(&newest);
+        uart_puts("TOKEN: restored counter=");
+        uart_uint(auth_counter);
+        uart_puts(" pairs=");
+        uart_uint(replay_count);
+        uart_puts("\r\n");
+    }
+    flash_erase_sector1(0);
+    if (found && record_write(0, &newest) != 0) {
+        uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
+    }
 }
 
 static void make_lab_mac(const token_request_t *req, uint32_t counter,
@@ -457,6 +498,7 @@ static void handle_auth(const token_request_t *req, token_response_t *rsp,
         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
         make_lab_mac(req, auth_counter, rsp->mac);
         auth_remember(req);
+        persist_state();
     } else {
         token_response_init(rsp, req->seq, rsp_status, auth_counter);
     }
@@ -511,9 +553,10 @@ static void process_report(void)
 int main(void)
 {
     uart_init();
+    uart_puts("TOKEN: boot YK-MOCK challenge-response\r\n");
     uart_puts("TOKEN: resident secret loaded, touch-required auth enabled\r\n");
 
-    restore_from_flash();
+    restore_state();
 
     while (1) {
         uint32_t status = MOCK_STATUS;
