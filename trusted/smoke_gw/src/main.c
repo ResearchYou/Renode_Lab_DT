@@ -195,6 +195,7 @@ int main(void)
         m.speed_valid = has101;
         m.brake_warn = brake ? 1u : 0u;
         m.batt_low = soc < 20u ? 1u : 0u;
+        m.pack_power_kw = 0;
         if (vg_pack_300(d, &m) == 0) {
             struct can_frame f = {.id = VG_MSG_GW_CLUSTER_ID, .dlc = VG_FRAME_DLC, .flags = 0u};
 

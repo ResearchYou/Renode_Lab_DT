@@ -82,6 +82,7 @@ LAYOUT = {
         "brake_warn": (20, 1, BYTE_ORDER_INTEL),
         "batt_low": (21, 1, BYTE_ORDER_INTEL),
         "counter": (24, 4, BYTE_ORDER_INTEL),
+        "pack_power_kw": (32, 8, BYTE_ORDER_INTEL),
     },
     MSG_BCM_DOORS_ID: {
         "door_driver": (0, 1, BYTE_ORDER_INTEL),
@@ -90,7 +91,7 @@ LAYOUT = {
         "door_rear": (3, 1, BYTE_ORDER_INTEL),
     },
 }
-SIGNED_FIELDS = {MSG_BMS_STATUS_ID: {"packi_x10"}}
+SIGNED_FIELDS = {MSG_BMS_STATUS_ID: {"packi_x10"}, MSG_GW_CLUSTER_ID: {"pack_power_kw"}}
 WIDTHS = {
     "counter": 4,
     "veh_speed_x100": 16,
@@ -110,6 +111,7 @@ WIDTHS = {
     "speed_valid": 1,
     "brake_warn": 1,
     "batt_low": 1,
+    "pack_power_kw": 8,
 }
 
 
@@ -273,9 +275,10 @@ def pack_210(counter: int, doors: int) -> bytes:
 
 
 def pack_300(counter: int, disp_speed_x10: int, soc_pct: int, speed_valid: int, brake_warn: int,
-             batt_low: int) -> bytes:
+             batt_low: int, pack_power_kw: int) -> bytes:
     return pack(MSG_GW_CLUSTER_ID, dict(counter=counter, disp_speed_x10=disp_speed_x10, soc_pct=soc_pct,
-                                        speed_valid=speed_valid, brake_warn=brake_warn, batt_low=batt_low))
+                                        speed_valid=speed_valid, brake_warn=brake_warn, batt_low=batt_low,
+                                        pack_power_kw=pack_power_kw))
 
 
 def pack_310(doors: int) -> bytes:
@@ -330,13 +333,41 @@ DOOR_TABLE = [
 F1_START_MS = 6000
 F1_END_MS = 6200
 F2_START_MS = 9000
-F2_BAD_CRC_MS = (9000, 9010, 9020)
-F2_REPEAT_MS = (9030, 9040)
-F2_END_MS = 9050
+F2_BAD_CRC_COUNT = 6
+F2_REPEAT_COUNT = 8
+F2_SPEED_OFFSET_X100 = 4000
+F2_BAD_CRC_MS = tuple(F2_START_MS + 10 * i for i in range(F2_BAD_CRC_COUNT))
+F2_REPEAT_MS = tuple(F2_START_MS + 10 * (F2_BAD_CRC_COUNT + i) for i in range(F2_REPEAT_COUNT))
+F2_END_MS = F2_START_MS + 10 * (F2_BAD_CRC_COUNT + F2_REPEAT_COUNT)
 F3_START_MS = 12000
 F3_END_MS = 14000
 F3_PERIOD_MS = 1
 F5_MS = 26000
+F6_START_MS = 20000
+F6_END_MS = 21500
+F6_ABS_START_MS = 20200
+F6_ABS_END_MS = 20600
+F7_START_MS = 22000
+F7_COUNT = 4
+F7_END_MS = 22400
+F7_SOC_X2 = 6
+F8_START_MS = 23000
+F8_COUNT = 10
+F8_END_MS = 23200
+
+PACKI_TABLE = [
+    (0, 0),
+    (2000, -600),
+    (5500, 450),
+    (7500, 0),
+    (8500, -600),
+    (11000, 0),
+    (12500, 450),
+    (16000, 0),
+    (18000, -600),
+    (22000, 450),
+    (26000, 0),
+]
 
 BMS_NORMAL = {"soc_x2": 156, "packv_x10": 3500, "packi_x10": 450}
 BMS_F5 = {"soc_x2": 19, "packv_x10": 3500, "packi_x10": -1800}
@@ -359,6 +390,14 @@ def profile_at(t_ms: int) -> tuple[int, int, int]:
 
 def doors_at(t_ms: int) -> int:
     return _lookup(DOOR_TABLE, t_ms)[1]
+
+
+def soc_x2_at(t_ms: int) -> int:
+    return max(0, 156 - t_ms // 2000)
+
+
+def packi_x10_at(t_ms: int) -> int:
+    return _lookup(PACKI_TABLE, t_ms)[1]
 
 
 def _xorshift32(state: int) -> int:
@@ -397,3 +436,13 @@ def soc_x2_to_pct(soc_x2: int) -> int:
 
 def batt_low(soc_x2: int) -> int:
     return 1 if soc_x2 < 20 else 0
+
+
+def pack_power_kw(packv_x10: int, packi_x10: int) -> int:
+    """PackV * PackI / 1000 rounded to nearest kW, saturated to -127..+127."""
+    product = packv_x10 * packi_x10  # 0.01 W
+    if product >= 0:
+        kw = (product + 50_000) // 100_000
+    else:
+        kw = -((-product + 50_000) // 100_000)
+    return max(-127, min(127, kw))

@@ -154,14 +154,16 @@ static void test_300_intel_roundtrip(void)
 {
     uint8_t d[8];
     vg_300_t m = {.counter = 9, .disp_speed_x10 = 500, .soc_pct = 78, .speed_valid = 1,
-                  .brake_warn = 1, .batt_low = 0};
+                  .brake_warn = 1, .batt_low = 0, .pack_power_kw = -63};
     vg_300_t out;
 
     CHECK_EQ_INT(vg_pack_300(d, &m), 0);
     CHECK_EQ_INT(d[0], 0xF4); /* 500 & 0xFF */
     CHECK_EQ_INT(d[1] & 0x0F, 0x01); /* 500 >> 8 */
     CHECK_EQ_INT(d[3], 0x09); /* counter in byte 3 bits 3..0 */
+    CHECK_EQ_INT(d[4], 0xC1); /* -63 kW, signed 8 bit */
     CHECK(vg_unpack_300(d, &out));
+    CHECK_EQ_INT(out.pack_power_kw, -63);
     CHECK_EQ_INT(out.counter, m.counter);
     CHECK_EQ_INT(out.disp_speed_x10, m.disp_speed_x10);
     CHECK_EQ_INT(out.soc_pct, m.soc_pct);
@@ -176,7 +178,7 @@ static void test_invalid_values_rejected(void)
     vg_101_t a = {.counter = 16, .veh_speed_x100 = 0, .gear = 0, .ready_to_drive = 0};
     vg_110_t b = {.counter = 0, .wheel_fl = 4096, .wheel_fr = 0, .wheel_rl = 0, .wheel_rr = 0};
     vg_300_t c = {.counter = 0, .disp_speed_x10 = 4096, .soc_pct = 0, .speed_valid = 0,
-                  .brake_warn = 0, .batt_low = 0};
+                  .brake_warn = 0, .batt_low = 0, .pack_power_kw = 0};
 
     CHECK_EQ_INT(vg_pack_101(d, &a), -1);
     CHECK_EQ_INT(vg_pack_110(d, &b), -1);
@@ -194,7 +196,7 @@ static void test_codec_each_unused_bit_zero(void)
     vg_1a0_t e = {.counter = 0, .soc_x2 = 0, .packv_x10 = 0, .packi_x10 = 0};
     vg_210_t f = {.counter = 0, .doors = 0};
     vg_300_t g = {.counter = 0, .disp_speed_x10 = 0, .soc_pct = 0, .speed_valid = 0,
-                  .brake_warn = 0, .batt_low = 0};
+                  .brake_warn = 0, .batt_low = 0, .pack_power_kw = 0};
     vg_310_t h = {.doors = 0};
 
     CHECK_EQ_INT(vg_pack_101(d, &a), 0);

@@ -59,17 +59,18 @@ def test_doors_and_cluster():
     assert vg_ref.unpack(0x210, g)["doors"] == vg_ref.DOOR_DRIVER | vg_ref.DOOR_SLIDING
     b = vg_ref.pack_310(0xF)
     assert b[0] == 0x0F and vg_ref.unpack(0x310, b)["doors"] == 0xF
-    c = vg_ref.pack_300(9, 500, 78, 1, 1, 0)
-    assert c[0] == 0xF4 and c[1] & 0x0F == 1 and c[3] == 9
+    c = vg_ref.pack_300(9, 500, 78, 1, 1, 0, -63)
+    assert c[0] == 0xF4 and c[1] & 0x0F == 1 and c[3] == 9 and c[4] == 0xC1
     out = vg_ref.unpack(0x300, c)
     assert out["counter"] == 9 and out["disp_speed_x10"] == 500 and out["soc_pct"] == 78
     assert out["speed_valid"] == 1 and out["brake_warn"] == 1 and out["batt_low"] == 0
+    assert out["pack_power_kw"] == -63
 
 
 def test_unused_bits_zero():
     for data in (vg_ref.pack_101(0, 0, 0, 0), vg_ref.pack_110(0, 0, 0, 0, 0),
                  vg_ref.pack_130(0, 0, 0), vg_ref.pack_1a0(0, 0, 0, 0),
-                 vg_ref.pack_210(0, 0), vg_ref.pack_300(0, 0, 0, 0, 0, 0)):
+                 vg_ref.pack_210(0, 0), vg_ref.pack_300(0, 0, 0, 0, 0, 0, 0)):
         assert all(b == 0 for b in data[:7])
     assert all(b == 0 for b in vg_ref.pack_310(0))
 
@@ -96,3 +97,17 @@ def test_shift_tables_and_fake_values():
     assert 17500 <= a["speed_x100"] <= 18500 and a["brake_fault"] == 1
     assert vg_ref.veh_to_disp_raw(5000) == 500
     assert vg_ref.soc_x2_to_pct(19) == 10 and vg_ref.batt_low(19) == 1 and vg_ref.batt_low(156) == 0
+    assert vg_ref.F2_BAD_CRC_MS == (9000, 9010, 9020, 9030, 9040, 9050)
+    assert vg_ref.F2_REPEAT_MS == (9060, 9070, 9080, 9090, 9100, 9110, 9120, 9130)
+    assert vg_ref.F2_END_MS == 9140
+    assert vg_ref.soc_x2_at(0) == 156 and vg_ref.soc_x2_at(2000) == 155
+    assert vg_ref.soc_x2_at(25800) == 144
+    assert vg_ref.packi_x10_at(3000) == -600 and vg_ref.packi_x10_at(6000) == 450
+    assert vg_ref.packi_x10_at(7600) == 0 and vg_ref.packi_x10_at(22100) == 450
+    assert vg_ref.pack_power_kw(3500, -1800) == -63
+    assert vg_ref.pack_power_kw(3500, 450) == 16
+    assert vg_ref.pack_power_kw(3500, -600) == -21
+    assert vg_ref.pack_power_kw(500, 1100) == 6
+    assert vg_ref.pack_power_kw(500, -1100) == -6
+    assert vg_ref.pack_power_kw(3500, 32767) == 127
+    assert vg_ref.pack_power_kw(3500, -32768) == -127

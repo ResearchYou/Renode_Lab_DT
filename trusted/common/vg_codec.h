@@ -56,6 +56,7 @@ typedef struct {
     uint8_t speed_valid;
     uint8_t brake_warn;
     uint8_t batt_low;
+    int8_t pack_power_kw; /* 1 kW, signed */
 } vg_300_t;
 
 typedef struct {

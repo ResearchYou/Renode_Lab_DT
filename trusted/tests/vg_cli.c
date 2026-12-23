@@ -54,8 +54,8 @@ int main(void)
         uint8_t d[8];
         if (strcmp(op, "P") == 0) {
             long counter = strtol(tok[2], NULL, 10);
-            long v[6] = {0};
-            for (int i = 3; i < n && i < 9; i++) {
+            long v[8] = {0};
+            for (int i = 3; i < n && i < 10; i++) {
                 v[i - 3] = strtol(tok[i], NULL, 10);
             }
             int rc = -1;
@@ -82,7 +82,8 @@ int main(void)
             } else if (strcmp(msg, "300") == 0) {
                 vg_300_t m = {.counter = (uint8_t)counter, .disp_speed_x10 = (uint16_t)v[0],
                               .soc_pct = (uint8_t)v[1], .speed_valid = (uint8_t)v[2],
-                              .brake_warn = (uint8_t)v[3], .batt_low = (uint8_t)v[4]};
+                              .brake_warn = (uint8_t)v[3], .batt_low = (uint8_t)v[4],
+                              .pack_power_kw = (int8_t)v[5]};
                 rc = vg_pack_300(d, &m);
             } else if (strcmp(msg, "310") == 0) {
                 vg_310_t m = {.doors = (uint8_t)v[0]};
@@ -119,8 +120,8 @@ int main(void)
             } else if (strcmp(msg, "300") == 0) {
                 vg_300_t m;
                 ok = vg_unpack_300(d, &m);
-                printf("%d %u %u %u %u %u %u\n", ok, m.counter, m.disp_speed_x10, m.soc_pct,
-                       m.speed_valid, m.brake_warn, m.batt_low);
+                printf("%d %u %u %u %u %u %u %d\n", ok, m.counter, m.disp_speed_x10,
+                       m.soc_pct, m.speed_valid, m.brake_warn, m.batt_low, m.pack_power_kw);
             } else if (strcmp(msg, "310") == 0) {
                 vg_310_t m;
                 ok = vg_unpack_310(d, &m);

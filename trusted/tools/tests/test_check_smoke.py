@@ -29,17 +29,23 @@ def build_clean() -> dict[int, list[str]]:
     fake = vg_ref.f3_fake(SEED)
     # n1 receives n0's 0x101 with F1 and F2.
     counter = 0
+    f2_bad = {ms * 1000 for ms in vg_ref.F2_BAD_CRC_MS}
+    f2_repeat = {ms * 1000 for ms in vg_ref.F2_REPEAT_MS}
     for t_us in range(200_000, 30_000_000, 10_000):
         if 6_000_000 <= t_us < 6_200_000:
             continue
         t_ms = t_us // 1000
         speed, gear, rtd = vg_ref.profile_at(t_ms)
-        if t_us in (9_000_000, 9_010_000, 9_020_000):
+        if t_us in f2_bad or t_us in f2_repeat:
+            speed += vg_ref.F2_SPEED_OFFSET_X100
+            if t_us in f2_bad:
+                counter = (counter + 1) & 15
+            elif t_us == min(f2_repeat):
+                counter = (counter + 1) & 15
             data = bytearray(vg_ref.pack_101(counter, speed, gear, rtd))
-            data[7] ^= 0xFF
+            if t_us in f2_bad:
+                data[7] ^= 0xFF
             logs[1].append(rx_line(1, t_us, 0x101, bytes(data)))
-        elif t_us in (9_030_000, 9_040_000):
-            logs[1].append(rx_line(1, t_us, 0x101, vg_ref.pack_101(counter, speed, gear, rtd)))
         else:
             counter = (counter + 1) & 15
             logs[1].append(rx_line(1, t_us, 0x101, vg_ref.pack_101(counter, speed, gear, rtd)))
@@ -49,20 +55,34 @@ def build_clean() -> dict[int, list[str]]:
         c110 = (c110 + 1) & 15
         logs[0].append(rx_line(0, t_us, 0x110, vg_ref.pack_110(c110, 0, 0, 0, 0)))
     for t_us in range(200_000, 30_000_000, 20_000):
-        c130 = (c130 + 1) & 15
-        logs[0].append(rx_line(0, t_us, 0x130, vg_ref.pack_130(c130, 0, 0)))
+        t_ms = t_us // 1000
+        f6 = vg_ref.F6_START_MS <= t_ms < vg_ref.F6_END_MS
+        f6_abs = vg_ref.F6_ABS_START_MS <= t_ms < vg_ref.F6_ABS_END_MS
+        f8 = vg_ref.F8_START_MS <= t_ms < vg_ref.F8_END_MS
+        if not f8:
+            c130 = (c130 + 1) & 15
+        brake = 1 if (f6 or f8) else 0
+        abs_active = 1 if f6_abs else 0
+        logs[0].append(rx_line(0, t_us, 0x130, vg_ref.pack_130(c130, brake, abs_active)))
     for t_us in range(200_000, 30_000_000, 100_000):
+        t_ms = t_us // 1000
+        f7 = vg_ref.F7_START_MS <= t_ms < vg_ref.F7_END_MS
         c1a0 = (c1a0 + 1) & 15
-        if t_us >= 26_000_000:
-            data = vg_ref.pack_1a0(c1a0, 19, 3500, -1800)
+        if t_ms >= vg_ref.F5_MS:
+            soc, packi = 19, -1800
         else:
-            data = vg_ref.pack_1a0(c1a0, 156, 3500, 450)
-        logs[0].append(rx_line(0, t_us, 0x1A0, data))
+            soc, packi = vg_ref.soc_x2_at(t_ms), vg_ref.packi_x10_at(t_ms)
+        if f7:
+            soc = vg_ref.F7_SOC_X2
+        data = bytearray(vg_ref.pack_1a0(c1a0, soc, 3500, packi))
+        if f7:
+            data[7] ^= 0xFF
+        logs[0].append(rx_line(0, t_us, 0x1A0, bytes(data)))
     # n3 receives gateway 0x300 and the F3 body frames.
     c300 = 0
     for t_us in range(100_000, 30_000_000, 50_000):
         c300 = (c300 + 1) & 15
-        logs[3].append(rx_line(3, t_us, 0x300, vg_ref.pack_300(c300, 0, 78, 1, 0, 0)))
+        logs[3].append(rx_line(3, t_us, 0x300, vg_ref.pack_300(c300, 0, 78, 1, 0, 0, 0)))
     c101 = c130_f = 0
     for t_us in range(12_000_000, 14_000_000, 1000):
         c101 = (c101 + 1) & 15
@@ -169,6 +189,48 @@ def test_f5_fails(tmp_path: Path, clean_logs):
             logs[0][i] = rx_line(0, 26_000_000, 0x1A0, vg_ref.pack_1a0(counter, 100, 3500, 1000))
             break
     assert not run_check(tmp_path, logs)["f5"]
+
+
+def test_f6_passes(tmp_path: Path, clean_logs):
+    assert run_check(tmp_path, fresh(clean_logs))["f6"]
+
+
+def test_f6_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for i, line in enumerate(logs[0]):
+        if " id=0x130 " in line and " t=20500000 " in line:
+            t = int(line.split("t=")[1].split()[0])
+            logs[0][i] = rx_line(0, t, 0x130, vg_ref.pack_130(1, 0, 0))
+            break
+    assert not run_check(tmp_path, logs)["f6"]
+
+
+def test_f7_passes(tmp_path: Path, clean_logs):
+    assert run_check(tmp_path, fresh(clean_logs))["f7"]
+
+
+def test_f7_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for i, line in enumerate(logs[0]):
+        if " id=0x1a0 " in line and " t=22000000 " in line:
+            t = int(line.split("t=")[1].split()[0])
+            logs[0][i] = rx_line(0, t, 0x1A0, vg_ref.pack_1a0(1, 6, 3500, 450))
+            break
+    assert not run_check(tmp_path, logs)["f7"]
+
+
+def test_f8_passes(tmp_path: Path, clean_logs):
+    assert run_check(tmp_path, fresh(clean_logs))["f8"]
+
+
+def test_f8_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for i, line in enumerate(logs[0]):
+        if " id=0x130 " in line and " t=23000000 " in line:
+            t = int(line.split("t=")[1].split()[0])
+            logs[0][i] = rx_line(0, t, 0x130, vg_ref.pack_130(7, 1, 0))
+            break
+    assert not run_check(tmp_path, logs)["f8"]
 
 
 def test_doors_passes(tmp_path: Path, clean_logs):

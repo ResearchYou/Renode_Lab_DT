@@ -13,7 +13,8 @@
  *   - 0x110 wheel speeds are packed MSB-first across bytes 1..6 as FL, FR, RL, RR.
  *   - 0x130 lives in byte 1: BrakeFault at bit 7, AbsActive at bit 6.
  *   - 0x210 DoorOpen bits are byte 1 bits 0..3 (driver, passenger, sliding, rear).
- *   - 0x300 DispSpeed bits 0..11, SoC bits 12..18, flags bits 19..21, counter bits 24..27.
+ *   - 0x300 DispSpeed bits 0..11, SoC bits 12..18, flags bits 19..21, counter bits 24..27,
+ *     PackPower signed 8 bit bits 32..39 (1 kW per step, saturated -127..127).
  *   - 0x310 DoorOpen bits are byte 0 bits 0..3 (driver, passenger, sliding, rear).
  *   - BattLow turns on below 10.0 % state of charge.
  */
@@ -215,6 +216,11 @@
 #define VG_300_COUNTER_BYTE_ORDER VG_BYTE_ORDER_INTEL
 #define VG_300_COUNTER_SCALE 1.0
 #define VG_300_COUNTER_OFFSET 0.0
+#define VG_300_PACKPOWER_START_BIT 32u
+#define VG_300_PACKPOWER_LEN 8u
+#define VG_300_PACKPOWER_BYTE_ORDER VG_BYTE_ORDER_INTEL
+#define VG_300_PACKPOWER_SCALE 1.0
+#define VG_300_PACKPOWER_OFFSET 0.0
 
 /* 0x310 BCM_Doors, n3, 100 ms */
 #define VG_MSG_BCM_DOORS_ID 0x310u

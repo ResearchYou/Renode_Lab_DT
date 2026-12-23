@@ -50,6 +50,7 @@ BO_ 768 GW_Cluster: 8 n2
  SG_ BrakeWarn : 20|1@1+ (1,0) [0|1] "" n3,n4
  SG_ BattLow : 21|1@1+ (1,0) [0|1] "" n3,n4
  SG_ AliveCounter : 24|4@1+ (1,0) [0|15] "" n3,n4
+ SG_ PackPower : 32|8@1- (1,0) [-127|127] "kW" n3,n4
 
 BO_ 784 BCM_Doors: 8 n3
  SG_ DoorDriver : 0|1@1+ (1,0) [0|1] "" n4

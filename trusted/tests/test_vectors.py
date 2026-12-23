@@ -33,7 +33,7 @@ def random_fields(msg: str, rng: random.Random) -> list[int]:
         return [counter, rng.randrange(16)]
     if msg == "300":
         return [counter, rng.randrange(1 << 12), rng.randrange(128), rng.randrange(2),
-                rng.randrange(2), rng.randrange(2)]
+                rng.randrange(2), rng.randrange(2), rng.randrange(-128, 128)]
     return [0, rng.randrange(16)]
 
 
@@ -68,7 +68,7 @@ def py_unpack_values(msg: str, data: bytes) -> list[int]:
         return [out["counter"], out["doors"]]
     if msg == "300":
         return [out["counter"], out["disp_speed_x10"], out["soc_pct"], out["speed_valid"],
-                out["brake_warn"], out["batt_low"]]
+                out["brake_warn"], out["batt_low"], out["pack_power_kw"]]
     return [out["doors"]]
 
 

@@ -48,6 +48,23 @@ const struct vg_door_row vg_door_table[] = {
 };
 const uint32_t vg_door_table_len = sizeof(vg_door_table) / sizeof(vg_door_table[0]);
 
+/* Pack current by driving phase before F5: -60.0 A accelerating, +45.0 A braking,
+ * 0 at standstill/cruise.  F5 (from 26.0 s) replaces it with -180.0 A. */
+const struct vg_packi_row vg_packi_table[] = {
+    {0u, 0},
+    {2000u, -600},
+    {5500u, 450},
+    {7500u, 0},
+    {8500u, -600},
+    {11000u, 0},
+    {12500u, 450},
+    {16000u, 0},
+    {18000u, -600},
+    {22000u, 450},
+    {26000u, 0},
+};
+const uint32_t vg_packi_table_len = sizeof(vg_packi_table) / sizeof(vg_packi_table[0]);
+
 void vg_profile_at(uint32_t t_ms, uint16_t *speed_x100, uint8_t *gear, uint8_t *rtd)
 {
     const struct vg_profile_row *row = &vg_speed_table[0];
@@ -68,6 +85,27 @@ uint8_t vg_doors_at(uint32_t t_ms)
         doors = vg_door_table[i].doors;
     }
     return doors;
+}
+
+uint8_t vg_soc_x2_at(uint32_t t_ms)
+{
+    int steps = (int)(t_ms / 2000u);
+    int soc = 156 - steps;
+
+    if (soc < 0) {
+        soc = 0;
+    }
+    return (uint8_t)soc;
+}
+
+int16_t vg_packi_x10_at(uint32_t t_ms)
+{
+    int16_t value = vg_packi_table[0].packi_x10;
+
+    for (uint32_t i = 0; i < vg_packi_table_len && vg_packi_table[i].t_ms <= t_ms; i++) {
+        value = vg_packi_table[i].packi_x10;
+    }
+    return value;
 }
 
 static uint32_t xorshift32(uint32_t state)

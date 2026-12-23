@@ -283,6 +283,8 @@ int vg_pack_300(uint8_t d[8], const vg_300_t *m)
     put_intel(d, VG_300_BRAKEWARN_START_BIT, VG_300_BRAKEWARN_LEN, m->brake_warn);
     put_intel(d, VG_300_BATTLOW_START_BIT, VG_300_BATTLOW_LEN, m->batt_low);
     put_intel(d, VG_300_COUNTER_START_BIT, VG_300_COUNTER_LEN, m->counter);
+    put_intel(d, VG_300_PACKPOWER_START_BIT, VG_300_PACKPOWER_LEN,
+              (uint32_t)(uint8_t)m->pack_power_kw);
     return 0;
 }
 
@@ -297,6 +299,7 @@ bool vg_unpack_300(const uint8_t d[8], vg_300_t *m)
     m->brake_warn = (uint8_t)get_intel(d, VG_300_BRAKEWARN_START_BIT, VG_300_BRAKEWARN_LEN);
     m->batt_low = (uint8_t)get_intel(d, VG_300_BATTLOW_START_BIT, VG_300_BATTLOW_LEN);
     m->counter = (uint8_t)get_intel(d, VG_300_COUNTER_START_BIT, VG_300_COUNTER_LEN);
+    m->pack_power_kw = (int8_t)get_intel(d, VG_300_PACKPOWER_START_BIT, VG_300_PACKPOWER_LEN);
     return true;
 }
 

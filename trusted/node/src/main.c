@@ -172,20 +172,25 @@ static void run_vcu(void)
             continue;
         }
         vg_profile_at(t_ms, &speed, &gear, &rtd);
-        vg_101_t m = {.counter = counter, .veh_speed_x100 = speed, .gear = gear,
-                      .ready_to_drive = rtd};
-        bool bad_crc = (t_ms == 9000u || t_ms == 9010u || t_ms == 9020u);
-        bool repeated = (t_ms == 9030u || t_ms == 9040u);
-
-        if (bad_crc || repeated) {
-            m.counter = counter;
+        if (t_ms >= VG_F2_START_MS && t_ms < VG_F2_END_MS) {
+            const uint32_t bad_end = VG_F2_START_MS + VG_F2_BAD_CRC_COUNT * 10u;
+            speed = (uint16_t)(speed + VG_F2_SPEED_OFFSET_X100);
+            if (t_ms < bad_end) {
+                counter = (uint8_t)((counter + 1u) & 0x0Fu);
+            } else if (t_ms == bad_end) {
+                counter = (uint8_t)((counter + 1u) & 0x0Fu);
+            }
+            vg_101_t m = {.counter = counter, .veh_speed_x100 = speed, .gear = gear,
+                          .ready_to_drive = rtd};
             if (vg_pack_101(data, &m) == 0) {
-                if (bad_crc) {
+                if (t_ms < bad_end) {
                     data[7] ^= 0xFFu;
                 }
                 tx_frame(VG_MSG_VCU_SPEED_ID, data);
             }
         } else {
+            vg_101_t m = {.counter = counter, .veh_speed_x100 = speed, .gear = gear,
+                          .ready_to_drive = rtd};
             counter = (uint8_t)((counter + 1u) & 0x0Fu);
             m.counter = counter;
             if (vg_pack_101(data, &m) == 0) {
@@ -214,29 +219,67 @@ static void send_110(uint8_t *counter, uint32_t t_ms)
     }
 }
 
-static void send_130(uint8_t *counter)
+static void send_130(uint8_t *counter, uint32_t t_ms)
 {
     uint8_t data[8];
+    bool f6 = (t_ms >= VG_F6_START_MS && t_ms < VG_F6_END_MS);
+    bool f6_abs = (t_ms >= VG_F6_ABS_START_MS && t_ms < VG_F6_ABS_END_MS);
+    bool f8 = (t_ms >= VG_F8_START_MS && t_ms < VG_F8_END_MS);
+    uint8_t brake = (f6 || f8) ? 1u : 0u;
+    uint8_t abs = f6_abs ? 1u : 0u;
 
-    *counter = (uint8_t)((*counter + 1u) & 0x0Fu);
-    vg_130_t m = {.counter = *counter, .brake_fault = 0u, .abs_active = 0u};
+    if (t_ms == VG_F6_START_MS) {
+        log_line("FAULT t=%llu id=F6 phase=start", (unsigned long long)now_us());
+    }
+    if (t_ms == VG_F6_END_MS) {
+        log_line("FAULT t=%llu id=F6 phase=end", (unsigned long long)now_us());
+    }
+    if (t_ms == VG_F8_START_MS) {
+        log_line("FAULT t=%llu id=F8 phase=start", (unsigned long long)now_us());
+    }
+    if (t_ms == VG_F8_END_MS) {
+        log_line("FAULT t=%llu id=F8 phase=end", (unsigned long long)now_us());
+    }
+    if (!f8) {
+        *counter = (uint8_t)((*counter + 1u) & 0x0Fu);
+    }
+    vg_130_t m = {.counter = *counter, .brake_fault = brake, .abs_active = abs};
     if (vg_pack_130(data, &m) == 0) {
         tx_frame(VG_MSG_ABS_STATUS_ID, data);
     }
 }
 
-static void send_1a0(uint8_t *counter, bool f5)
+static void send_1a0(uint8_t *counter, uint32_t t_ms)
 {
     uint8_t data[8];
+    bool f5 = (t_ms >= VG_F5_MS);
+    bool f7 = (t_ms >= VG_F7_START_MS && t_ms < VG_F7_END_MS);
+    uint8_t soc;
+    int16_t packi;
 
-    *counter = (uint8_t)((*counter + 1u) & 0x0Fu);
-    vg_1a0_t m;
-    if (f5) {
-        m = (vg_1a0_t){.counter = *counter, .soc_x2 = 19u, .packv_x10 = 3500u, .packi_x10 = -1800};
-    } else {
-        m = (vg_1a0_t){.counter = *counter, .soc_x2 = 156u, .packv_x10 = 3500u, .packi_x10 = 450};
+    if (t_ms == VG_F7_START_MS) {
+        log_line("FAULT t=%llu id=F7 phase=start", (unsigned long long)now_us());
     }
+    if (t_ms == VG_F7_END_MS) {
+        log_line("FAULT t=%llu id=F7 phase=end", (unsigned long long)now_us());
+    }
+    *counter = (uint8_t)((*counter + 1u) & 0x0Fu);
+    if (f5) {
+        soc = 19u;
+        packi = -1800;
+    } else {
+        soc = vg_soc_x2_at(t_ms);
+        packi = vg_packi_x10_at(t_ms);
+    }
+    if (f7) {
+        soc = VG_F7_SOC_X2;
+    }
+    vg_1a0_t m = {.counter = *counter, .soc_x2 = soc, .packv_x10 = 3500u,
+                  .packi_x10 = packi};
     if (vg_pack_1a0(data, &m) == 0) {
+        if (f7) {
+            data[7] ^= 0xFFu;
+        }
         tx_frame(VG_MSG_BMS_STATUS_ID, data);
     }
 }
@@ -263,12 +306,12 @@ static void run_bms_abs(void)
             now = now_us();
         }
         while (next130 <= now) {
-            send_130(&c130);
+            send_130(&c130, (uint32_t)(next130 / 1000u));
             next130 += MS(20);
             now = now_us();
         }
         while (next1a0 <= now) {
-            send_1a0(&c1a0, next1a0 / 1000u >= VG_F5_MS);
+            send_1a0(&c1a0, (uint32_t)(next1a0 / 1000u));
             next1a0 += MS(100);
             now = now_us();
         }

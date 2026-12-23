@@ -4,7 +4,7 @@
     check_smoke.py OUT_DIR
 
 Prints one `name: OK|FAIL detail` line for each item and exits non-zero on any FAIL.
-Items: periods, f1, f2, f3, f5, doors, truth.
+Items: periods, f1, f2, f3, f5, f6, f7, f8, doors, truth.
 """
 
 from __future__ import annotations
@@ -29,13 +29,17 @@ PERIOD_RECEIVER = {0x101: 1, 0x110: 0, 0x130: 0, 0x1A0: 0, 0x310: 4, 0x300: 3}
 PERIOD_US = {msg_id: period * 1000 for msg_id, period in vg_ref.PERIOD_MS.items()}
 
 F1_WINDOW_S = (5.5, 6.5)
-F2_WINDOW_US = (8_900_000, 9_200_000)
+F2_WINDOW_US = (8_999_000, 9_140_000)
 F3_WINDOW_US = (12_000_000, 14_000_000)
 F5_MIN_US = 26_000_000
 F5_MAX_US = 26_100_000
+F6_WINDOW_US = (20_000_000, 21_500_000)
+F6_ABS_WINDOW_US = (20_200_000, 20_600_000)
+F7_WINDOW_US = (22_000_000, 22_400_000)
+F8_WINDOW_US = (23_000_000, 23_200_000)
 DOOR_MAX_DELAY_US = 20_000
 DOOR_CLOCK_SLACK_US = 5_000
-TRUTH_EXCLUDE_MS = ((6000, 6200), (9000, 9050), (12000, 14000))
+TRUTH_EXCLUDE_MS = ((6000, 6200), (9000, 9140), (12000, 14000))
 
 
 def parse_log(path: Path) -> list[tuple[int, str, dict[str, Any]]]:
@@ -166,20 +170,35 @@ def check_f2(logs: dict[int, list]) -> dict[str, Any]:
     frames = rx_frames(logs[1], 0x101, F2_WINDOW_US[0], F2_WINDOW_US[1])
     bad: list[float] = []
     repeated: list[tuple[float, int]] = []
-    last_valid_counter: int | None = None
+    valid: list[tuple[int, int]] = []
+    speed_ok = True
     for t_us, _, data in frames:
         decoded = vg_ref.unpack(0x101, data)
+        expected_speed = vg_ref.profile_at(t_us // 1000)[0] + vg_ref.F2_SPEED_OFFSET_X100
+        if decoded["veh_speed_x100"] != expected_speed:
+            speed_ok = False
         if not decoded["crc_ok"]:
             bad.append(round(t_us / 1e6, 6))
             continue
-        counter = decoded["counter"]
-        if last_valid_counter is not None and counter == last_valid_counter:
-            repeated.append((round(t_us / 1e6, 6), counter))
-        last_valid_counter = counter
-    ok = len(bad) == 3 and len(repeated) == 2
+        repeated.append((round(t_us / 1e6, 6), decoded["counter"]))
+        valid.append((t_us, decoded["counter"]))
+    counters = {counter for _, counter in valid}
+    ok = (
+        len(bad) == vg_ref.F2_BAD_CRC_COUNT
+        and len(valid) == vg_ref.F2_REPEAT_COUNT
+        and len(counters) == 1
+        and speed_ok
+    )
     if ok:
-        ok = all(8.99 <= t <= 9.10 for t in bad) and all(8.99 <= t <= 9.10 for t, _ in repeated)
-    return item("f2", ok, {"bad_crc_s": bad, "repeated_counter_s": repeated})
+        ok = (all(8.99 <= t <= 9.10 for t in bad)
+              and all(8.99 <= t <= 9.15 for t, _ in repeated))
+    return item("f2", ok, {
+        "bad_crc": len(bad),
+        "repeated_counter": len(repeated),
+        "bad_crc_s": bad,
+        "repeated_counter_s": repeated,
+        "speed_offset_ok": speed_ok,
+    })
 
 
 def check_f3(logs: dict[int, list], meta: dict[str, Any]) -> dict[str, Any]:
@@ -253,6 +272,98 @@ def check_f5(logs: dict[int, list]) -> dict[str, Any]:
         "soc_pct": soc,
         "packi_a": packi,
         "crc_ok": decoded["crc_ok"],
+    })
+
+
+def check_f6(logs: dict[int, list]) -> dict[str, Any]:
+    frames = rx_frames(logs[0], 0x130, F6_WINDOW_US[0], F6_WINDOW_US[1])
+    before = [f for f in rx_frames(logs[0], 0x130, F6_WINDOW_US[0] - 20_000,
+                                   F6_WINDOW_US[0] - 1)]
+    after = [f for f in rx_frames(logs[0], 0x130, F6_WINDOW_US[1],
+                                  F6_WINDOW_US[1] + 20_000)]
+    all_valid = True
+    brake_all = len(frames) > 0
+    abs_frames = 0
+    abs_outside = 0
+    for t_us, _, data in frames:
+        decoded = vg_ref.unpack(0x130, data)
+        if not decoded["crc_ok"]:
+            all_valid = False
+        if decoded["brake_fault"] != 1:
+            brake_all = False
+        in_abs = F6_ABS_WINDOW_US[0] <= t_us < F6_ABS_WINDOW_US[1]
+        if in_abs:
+            if decoded["abs_active"] != 1:
+                all_valid = False
+            abs_frames += 1
+        elif decoded["abs_active"] != 0:
+            abs_outside += 1
+    edges_ok = True
+    for frame_list in (before, after):
+        if frame_list:
+            decoded = vg_ref.unpack(0x130, frame_list[0][2])
+            if not decoded["crc_ok"] or decoded["brake_fault"] != 0:
+                edges_ok = False
+    ok = (all_valid and brake_all and abs_frames > 0 and abs_outside == 0 and edges_ok
+          and len(frames) >= 70)
+    return item("f6", ok, {
+        "frames": len(frames),
+        "brake_fault_all": brake_all,
+        "abs_active_frames": abs_frames,
+        "abs_outside": abs_outside,
+        "crc_ok_all": all_valid,
+        "edges_brake_fault_zero": edges_ok,
+    })
+
+
+def check_f7(logs: dict[int, list]) -> dict[str, Any]:
+    frames = rx_frames(logs[0], 0x1A0, F7_WINDOW_US[0], F7_WINDOW_US[1])
+    bad = 0
+    soc_ok = True
+    times = []
+    for t_us, _, data in frames:
+        decoded = vg_ref.unpack(0x1A0, data)
+        if not decoded["crc_ok"]:
+            bad += 1
+            times.append(round(t_us / 1e6, 6))
+        if decoded["soc_x2"] != vg_ref.F7_SOC_X2:
+            soc_ok = False
+    ok = len(frames) == vg_ref.F7_COUNT and bad == vg_ref.F7_COUNT and soc_ok
+    return item("f7", ok, {
+        "frames": len(frames),
+        "bad_crc": bad,
+        "bad_crc_s": times,
+        "soc_pct": vg_ref.F7_SOC_X2 * 0.5,
+        "soc_all_match": soc_ok,
+    })
+
+
+def check_f8(logs: dict[int, list]) -> dict[str, Any]:
+    all_130 = rx_frames(logs[0], 0x130)
+    prev = [f for f in all_130 if f[0] < F8_WINDOW_US[0]]
+    frames = [f for f in all_130 if F8_WINDOW_US[0] <= f[0] < F8_WINDOW_US[1]]
+    prev_counter = None
+    if prev:
+        prev_counter = vg_ref.unpack(0x130, prev[-1][2])["counter"]
+    counters = set()
+    crc_ok = True
+    brake_ok = len(frames) > 0
+    for _, _, data in frames:
+        decoded = vg_ref.unpack(0x130, data)
+        if not decoded["crc_ok"]:
+            crc_ok = False
+        if decoded["brake_fault"] != 1:
+            brake_ok = False
+        counters.add(decoded["counter"])
+    repeated_prev = len(counters) == 1 and prev_counter is not None and next(iter(counters)) == prev_counter
+    ok = (len(frames) == vg_ref.F8_COUNT and crc_ok and brake_ok and repeated_prev)
+    return item("f8", ok, {
+        "frames": len(frames),
+        "crc_ok_all": crc_ok,
+        "brake_fault_all": brake_ok,
+        "counters": sorted(counters),
+        "prev_counter": prev_counter,
+        "repeated_previous": repeated_prev,
     })
 
 
@@ -341,6 +452,9 @@ def check(directory: Path) -> dict[str, Any]:
         check_f2(logs),
         check_f3(logs, meta),
         check_f5(logs),
+        check_f6(logs),
+        check_f7(logs),
+        check_f8(logs),
         check_doors(logs, meta),
         check_truth(logs),
     ]
