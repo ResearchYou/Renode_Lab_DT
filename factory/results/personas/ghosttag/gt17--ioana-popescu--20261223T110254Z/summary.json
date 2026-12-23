@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt17--ioana-popescu--20261223T110254Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt17",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 55,
+      "minutes": 44.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 184007,
+        "output": 2136,
+        "reasoning": 513
+      },
+      "wall_seconds": 81.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 64,
+      "minutes": 51.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 218871,
+        "output": 2116,
+        "reasoning": 584
+      },
+      "wall_seconds": 42.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 220,
+      "minutes": 176.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 228880,
+        "output": 3314,
+        "reasoning": 4644
+      },
+      "wall_seconds": 132.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 213670,
+        "output": 690,
+        "reasoning": 124
+      },
+      "wall_seconds": 155.7,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:07:17Z",
+      "wall_seconds": 142.2,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 137.684,
+      "memory_peak_bytes": 1544724480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T11:03:39Z",
+      "exit_code": 1,
+      "wall_seconds": 29.3,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-23T11:04:46Z",
+      "exit_code": 1,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-23T11:06:50Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 845428,
+    "output": 8256,
+    "reasoning": 5865
+  },
+  "wall_seconds": 412.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 280,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the uncertain slot rule and when the boot advances by 32 epochs versus just 16",
+        "minutes": 35,
+        "resolved_by": "rereading the lease table and worked example in problem.md"
+      },
+      {
+        "what": "The two-page journal write order and making sure a torn body slot is never written again",
+        "minutes": 40,
+        "resolved_by": "the journal dump in check output and the torn body sample test"
+      }
+    ],
+    "confusing_terms": [
+      "ratchet / ratcheted key",
+      "torn write",
+      "uncertain slot",
+      "resume epoch vs RAM epoch",
+      "commit word",
+      "lease"
+    ],
+    "best_moment": "Seeing all 64 SipHash vectors pass on the very first check, and then the whole sample suite going green with zero failures.",
+    "worst_moment": "The first time ghost_state_boot existed but every journal test still failed with GHOST_ERR_STORAGE and all I could see was a wall of red text.",
+    "suggestions": [
+      "Add a small diagram showing which slots count as uncertain for the torn and corrupted cases.",
+      "Give one more sample test that prints the expected boot epoch for an uncertain journal, not just the minimum."
+    ],
+    "quote": "It looks scary at first with the CRC and two flash pages, but the worked record and the check command make it very doable if you go one TODO at a time."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}
