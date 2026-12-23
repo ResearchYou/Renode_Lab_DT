@@ -1,4 +1,4 @@
-> **This session runs the level in `/workspace/problem_seed/LEVEL.md`.** `CONFIG_HALO_LEVEL` in `prj.conf` shows the level and cannot change it.
+> **This session runs the level named in `LEVEL.md`, the file next to this one.** `CONFIG_HALO_LEVEL` in `prj.conf` shows the level and cannot change it.
 >
 > **What this level asks and where to look first.** The level 1 starter fails `hk-deadline` and `hk-latency`; the level 2 starter fails those two plus `dump-log` and `no-safe-mode`.
 > Every check must pass, and the report's per-window latency table is the first place to look.
