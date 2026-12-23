@@ -1,0 +1,19 @@
+--- a/src/params.c
++++ b/src/params.c
+@@ -60,15 +60,7 @@
+ /* CRC-16 over the 256-byte parameter table followed by the 256-byte calibration table. */
+ uint16_t params_crc(void)
+ {
+-    uint16_t crc = param_crc_state;
+-    uint32_t active = cal_active;
+-
+-    for (uint32_t i = 0; i < CAL_POINTS; i++) {
+-        for (unsigned shift = 0; shift < 32u; shift += 8u) {
+-            crc = halo_crc16_update(crc, (uint8_t)(cal_tables[active][i] >> shift));
+-        }
+-    }
+-    return crc;
++    return param_crc_state;
+ }
+ 
+ void params_cal_begin(void)

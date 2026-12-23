@@ -1,0 +1,12 @@
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -86,7 +86,8 @@
+ 
+     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
+         uint32_t cal_tick_ms =
+-            ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
++            ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS +
++            5u * METEO_PERIOD_MS;
+ 
+         if ((int32_t)(boundary - cal_tick_ms) >= 0) {
+             k_sem_reset(&cal_tick);

@@ -95,6 +95,14 @@ TEMP_TOL_CDEG = 20.0
 
 PARAMS_COUNT = 64
 PARAMS_SET_BAD_ARG = 2
+CAL_POINTS = 64
+CAL_BASE_M = 20000.0
+CAL_STEP_M = 250.0
+CAL_LAYER_TOP_M = 20000.0
+CAL_LAYER_T0_K = 216.65
+CAL_LAYER_P0_PA = 5474.889
+CAL_LAYER_LAPSE_K_PER_M = 0.001
+CAL_LAYER_EXP = 34.1632
 
 TID_IDLE = 0
 TID_BUS_SCHED = 1
@@ -590,8 +598,38 @@ def params_set(table: list[int], arg: int) -> int:
     return 0
 
 
-def params_crc(table: list[int]) -> int:
-    return crc16(b"".join(struct.pack("<I", v & U32_MASK) for v in table))
+def cal_init() -> list[int]:
+    # All zero before the first CAL (SCENARIO.md section 3).
+    return [0] * CAL_POINTS
+
+
+_CAL_BASE: list[int] | None = None
+
+
+def _cal_base() -> list[int]:
+    global _CAL_BASE
+    if _CAL_BASE is None:
+        base: list[int] = []
+        for i in range(CAL_POINTS):
+            h = CAL_BASE_M + i * CAL_STEP_M
+            t_k = CAL_LAYER_T0_K + CAL_LAYER_LAPSE_K_PER_M * (h - CAL_LAYER_TOP_M)
+            p = CAL_LAYER_P0_PA * math.pow(CAL_LAYER_T0_K / t_k, CAL_LAYER_EXP)
+            base.append(_round_half_away(p))
+        _CAL_BASE = base
+    return _CAL_BASE
+
+
+def cal_table(correction: int) -> list[int]:
+    """The 64-point calibration table for a signed ground-pressure correction in Pa."""
+    return [(base + correction) & U32_MASK for base in _cal_base()]
+
+
+def params_crc(table: list[int], cal: list[int] | None = None) -> int:
+    if cal is None:
+        cal = cal_init()
+    data = b"".join(struct.pack("<I", v & U32_MASK) for v in table)
+    data += b"".join(struct.pack("<I", v & U32_MASK) for v in cal)
+    return crc16(data)
 
 
 def main() -> int:

@@ -2,6 +2,14 @@
 
 #include "halo_msgs.h"
 
+/* Ground-pressure correction in Pa carried by CAL command id: signed, in -400..+400, never 0. */
+int32_t plan_cal_correction(uint16_t id)
+{
+    int32_t c = (int32_t)(((uint32_t)id * 151u) % 801u) - 400;
+
+    return c == 0 ? -212 : c;
+}
+
 void plan_build(uint32_t sci_t_us[PLAN_BLOCK_COUNT])
 {
     size_t i = 0;

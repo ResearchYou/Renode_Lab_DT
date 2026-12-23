@@ -1,5 +1,5 @@
---- a/src/uplink.c	2026-12-16 15:22:18.453653990 +0200
-+++ b/src/uplink.c	2026-12-16 15:22:06.628140462 +0200
+--- a/src/uplink.c
++++ b/src/uplink.c
 @@ -142,6 +142,7 @@
  {
      uint8_t status = HALO_STATUS_OK;

@@ -108,18 +108,28 @@ def _atmo_lines() -> list[str]:
 
 def _params_lines() -> list[str]:
     table = ref.params_init()
-    lines = [f"params {ref.params_crc(table):04x}"]
+    cal = ref.cal_init()
+    lines = [f"params {ref.params_crc(table, cal):04x}"]
     rc = ref.params_set(table, 0x00000001)
-    lines.append(f"params {ref.params_crc(table):04x}")
+    lines.append(f"params {ref.params_crc(table, cal):04x}")
     rc = ref.params_set(table, 0x3F123456)
-    lines.append(f"params {ref.params_crc(table):04x}")
+    lines.append(f"params {ref.params_crc(table, cal):04x}")
     rc = ref.params_set(table, 0x40000000)
     lines.append(f"params rc {rc}")
-    lines.append(f"params {ref.params_crc(table):04x}")
+    lines.append(f"params {ref.params_crc(table, cal):04x}")
     ref.params_set(table, 0x05FFFFFF)
-    lines.append(f"params {ref.params_crc(table):04x}")
+    lines.append(f"params {ref.params_crc(table, cal):04x}")
     ref.params_set(table, (1 << 24) | ((1 * 2654435761) & 0xFFFFFF))
-    lines.append(f"params {ref.params_crc(table):04x}")
+    lines.append(f"params {ref.params_crc(table, cal):04x}")
+    return lines
+
+
+def _cal_lines() -> list[str]:
+    lines = []
+    for correction in (-212, 400):
+        cal = ref.cal_table(correction)
+        crc = ref.crc16(b"".join(struct.pack("<I", v) for v in cal))
+        lines.append(f"cal {correction} {crc:04x} {cal[0]} {cal[16]} {cal[63]}")
     return lines
 
 
@@ -132,6 +142,7 @@ def python_lines() -> list[str]:
     lines += [_rice_line(name, x, False) for name, x in _edge_inputs().items()]
     lines += _atmo_lines()
     lines += _params_lines()
+    lines += _cal_lines()
     return lines
 
 
@@ -147,7 +158,7 @@ def c_lines() -> list[str]:
 
 
 def test_vector_counts_match(c_lines: list[str]) -> None:
-    expected = 1 + 11 + 2 * len(VECTOR_BLOCKS) + 4 + 21 + 7
+    expected = 1 + 11 + 2 * len(VECTOR_BLOCKS) + 4 + 21 + 7 + 2
     assert len(c_lines) == expected and len(python_lines()) == expected
 
 

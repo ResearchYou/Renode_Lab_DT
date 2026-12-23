@@ -167,20 +167,34 @@ static void atmo_line(double t)
 static void params_lines(void)
 {
     uint32_t table[HALO_PARAMS_COUNT];
+    uint32_t cal[HALO_PARAMS_COUNT];
 
     halo_params_init(table);
-    printf("params %04x\n", halo_params_crc(table));
+    halo_cal_init(cal);
+    printf("params %04x\n", halo_params_crc(table, cal));
     halo_params_set(table, 0x00000001u);
-    printf("params %04x\n", halo_params_crc(table));
+    printf("params %04x\n", halo_params_crc(table, cal));
     halo_params_set(table, 0x3F123456u);
-    printf("params %04x\n", halo_params_crc(table));
+    printf("params %04x\n", halo_params_crc(table, cal));
     printf("params rc %d\n", halo_params_set(table, 0x40000000u));
-    printf("params %04x\n", halo_params_crc(table));
+    printf("params %04x\n", halo_params_crc(table, cal));
     halo_params_set(table, 0x05FFFFFFu);
-    printf("params %04x\n", halo_params_crc(table));
+    printf("params %04x\n", halo_params_crc(table, cal));
     /* The burst pattern's value for id 1: index 1, value (1 * 2654435761) & 0xFFFFFF. */
     halo_params_set(table, (uint32_t)1u << 24 | 0x3779B1u);
-    printf("params %04x\n", halo_params_crc(table));
+    printf("params %04x\n", halo_params_crc(table, cal));
+}
+
+static void cal_lines(void)
+{
+    static const int32_t corrections[] = {-212, 400};
+    uint32_t cal[HALO_PARAMS_COUNT];
+
+    for (size_t k = 0; k < sizeof(corrections) / sizeof(corrections[0]); k++) {
+        halo_cal_table(corrections[k], cal);
+        printf("cal %d %04x %u %u %u\n", (int)corrections[k],
+               halo_crc16((const uint8_t *)cal, sizeof(cal)), cal[0], cal[16], cal[63]);
+    }
 }
 
 int main(void)
@@ -205,5 +219,6 @@ int main(void)
         atmo_line((double)k / 2.0);
     }
     params_lines();
+    cal_lines();
     return 0;
 }

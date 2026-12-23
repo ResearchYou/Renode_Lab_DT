@@ -66,6 +66,9 @@ struct plan_cmd {
 /* Fills sci_t_us with PLAN_BLOCK_COUNT stamps; sci_t_us must hold that many. */
 void plan_build(uint32_t sci_t_us[PLAN_BLOCK_COUNT]);
 
+/* The ground-pressure correction (Pa, signed, -400..+400, never 0) of CAL command id. */
+int32_t plan_cal_correction(uint16_t id);
+
 /* Fills the CAL, DUMP_LOG and command stamps (cal_t_us, dump_t_us, cmd_t_us, TRACE in trace_t_us)
  * and the burst (ids 1 up; level 2: PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: NOP, CAL
  * repeating). */

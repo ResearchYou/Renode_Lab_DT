@@ -1,6 +1,6 @@
 --- a/include/halo.h
 +++ b/include/halo.h
-@@ -221,7 +221,6 @@
+@@ -229,7 +229,6 @@
  
  /* uplink.c */
  void uplink_init(void);
@@ -85,7 +85,7 @@
          break;
 +#endif
      case HALO_OP_CAL:
-         meteo_request_cal();
+         meteo_request_cal((int32_t)m->arg);
          break;
 @@ -169,45 +169,27 @@
      uplink_send_ack(m->id, status);

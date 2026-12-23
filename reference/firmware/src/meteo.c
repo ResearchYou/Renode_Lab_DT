@@ -7,7 +7,7 @@
 #include "log_share.h"
 
 #define METEO_PERIOD_MS 100u
-#define CAL_REQUEST_MARGIN_MS 5u
+#define CAL_REQUEST_MARGIN_MS 0u
 #define CAL_POINTS 64u
 #define CAL_BASE_M 20000u
 #define CAL_STEP_M 250u
@@ -19,23 +19,27 @@
 
 static uint32_t cal_count;
 static volatile uint32_t cal_request_ms;
+static volatile int32_t cal_request_corr;
 
 void meteo_init(void)
 {
     cal_count = 0;
     cal_request_ms = 0;
+    cal_request_corr = 0;
 }
 
-void meteo_request_cal(void)
+void meteo_request_cal(int32_t correction)
 {
     cal_request_ms = k_uptime_get_32();
+    cal_request_corr = correction;
     k_sem_give(&cal_tick);
 }
 
-/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs outside
- * info_lock (about 5 ms of CPU: the 64 atmosphere model evaluations), so meteo cannot hold the
- * snapshot lock across it. */
-static void meteo_calibrate(void)
+/* Rebuild the 64-point calibration table
+ *   cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + correction, T = 216.65 + 0.25 i
+ * (halo.h) and log the event. Runs outside info_lock (about 5 ms of CPU: the 64 atmosphere model
+ * evaluations); only installing the finished table takes the short info_lock. */
+static void meteo_calibrate(int32_t correction)
 {
     uint32_t stamp = k_uptime_get_32();
 
@@ -51,14 +55,19 @@ static void meteo_calibrate(void)
         /* and through the flight-profile model (time for this altitude) as a cross-check */
         float t_s = (h - 21000.0f) / 6.0f;
         uint32_t pv = atmo_pressure_view(t_s);
+        uint32_t base = (uint32_t)(pd + 0.5);
 
-        params_cal_set(i, (uint32_t)(p + 0.5f));
+        params_cal_set(i, (uint32_t)((int32_t)base + correction));
+        params_cal_verify(i, (uint32_t)((int32_t)(uint32_t)(p + 0.5f) + correction));
         if (pd > 0.0) {
-            params_cal_verify(i, (uint32_t)(pd + 0.5));
+            params_cal_verify(i, (uint32_t)((int32_t)base + correction));
         }
-        params_cal_verify(i, pv);
+        params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
     }
     params_cal_end();
+    k_mutex_lock(&info_lock, K_FOREVER);
+    params_cal_commit();
+    k_mutex_unlock(&info_lock);
     /* the calibration table is part of the persisted configuration image */
     params_persist();
     cal_count++;
@@ -69,8 +78,7 @@ static void meteo_calibrate(void)
  * standard-atmosphere model is evaluated and the finished snapshot published under the short
  * info_lock. The logbook entry is added under log_lock after the lock is released, so the
  * meteo task holds info_lock and log_lock one at a time. A CAL command is serviced at the
- * first 100 ms tick after the frame was received (with a few ms of margin for the link and
- * receiver latency). */
+ * first 100 ms tick after the frame was received. */
 static void meteo_update(uint32_t boundary)
 {
     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
@@ -82,7 +90,7 @@ static void meteo_update(uint32_t boundary)
 
         if ((int32_t)(boundary - cal_tick_ms) >= 0) {
             k_sem_reset(&cal_tick);
-            meteo_calibrate();
+            meteo_calibrate(cal_request_corr);
         } else {
             k_sem_give(&cal_tick);
         }

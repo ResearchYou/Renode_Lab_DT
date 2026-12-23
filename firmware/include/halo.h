@@ -19,8 +19,15 @@
  *   0xB0 LOG     (FC -> BC)   part u16, last u8, text...                 parts of <= 200 bytes
  *   0xB1 TRACE   (FC -> BC)   count u8, events (8 bytes each)
  *
- * Ops: 0 NOP; 1 PARAM_SET (arg = index u8 << 24 | value u24, index < 64); 2 CAL;
+ * Ops: 0 NOP; 1 PARAM_SET (arg = index u8 << 24 | value u24, index < 64);
+ *      2 CAL (arg = int32 ground-pressure correction c in Pa, signed);
  *      3 DUMP_LOG; 4 TRACE.
+ *
+ * CAL table: i = 0..63, h = 20000 + 250 i m, T = 216.65 + 0.001 (h - 20000) K,
+ *   cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + c.
+ * The calibration table is all zero before the first CAL. param_crc (ACK and HK) is
+ * CRC-16/CCITT-FALSE over the 256 bytes of the parameter table followed by the 256 bytes of the
+ * calibration table, each entry little-endian (64 uint32 entries per table).
  *
  * Meteo snapshot: meteo_chk is the CRC-16 of meteo_seq, meteo_t_ms, pressure_pa, temp_cdeg
  * (12 bytes, HK layout) computed by the meteo task when it publishes. meteo_t_ms is the
@@ -191,6 +198,7 @@ void params_cal_set(uint32_t index, uint32_t value);
 void params_cal_verify(uint32_t index, uint32_t value);
 void params_cal_begin(void);
 void params_cal_end(void);
+void params_cal_commit(void);
 int params_persist(void);
 
 /* infobus.c: the snapshot the meteo task publishes for HK. */
@@ -241,7 +249,7 @@ void bus_sched_thread(void *p1, void *p2, void *p3);
 
 /* meteo.c */
 void meteo_init(void);
-void meteo_request_cal(void);
+void meteo_request_cal(int32_t correction);
 void meteo_thread(void *p1, void *p2, void *p3);
 
 /* main.c */

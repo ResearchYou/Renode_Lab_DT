@@ -183,6 +183,7 @@ static bool run_logged; /* the end line has been formatted */
 static bool drops_logged; /* the HALO_EV drops line has been formatted */
 
 static uint32_t params[HALO_PARAMS_COUNT]; /* the BC's copy of the FC parameter table */
+static uint32_t cal[HALO_PARAMS_COUNT];    /* the BC's copy of the FC calibration table */
 
 static int16_t sci_want[HALO_BLOCK_SAMPLES]; /* regenerated block, logger only */
 static int16_t sci_got[HALO_SCI_MAX];        /* decoded block, logger only */
@@ -713,8 +714,9 @@ static void send_sci(uint16_t b)
     link_send(HALO_T_SCI, sci_raw, HALO_SCI_LEN);
 }
 
-/* One CMD frame: the BC logs the request, then sends it. A PARAM_SET command is applied to the
- * BC's own table before the frame leaves, so cmd_want_crc is what its ACK must carry. */
+/* One CMD frame: the BC logs the request, then sends it. A PARAM_SET updates the BC's parameter
+ * table and a CAL its calibration table before the frame leaves, so cmd_want_crc is what its
+ * ACK may carry. */
 static void send_one_cmd(uint32_t slot, uint8_t op, uint32_t arg)
 {
     struct halo_cmd m = {.id = (uint16_t)(slot + 1u), .op = op, .arg = arg};
@@ -722,22 +724,27 @@ static void send_one_cmd(uint32_t slot, uint8_t op, uint32_t arg)
 
     if (op == HALO_OP_PARAM_SET) {
         halo_params_set(params, arg);
+    } else if (op == HALO_OP_CAL) {
+        halo_cal_table((int32_t)arg, cal);
     }
     cmd_sent_us[slot] = now_us();
-    cmd_want_crc[slot] = halo_params_crc(params);
+    cmd_want_crc[slot] = halo_params_crc(params, cal);
     ev_put("HALO_EV t=%u cmd id=%u op=%u arg=%08x t_us=%u\n", cmd_sent_us[slot], m.id, m.op, m.arg,
            cmd_sent_us[slot]);
     halo_cmd_pack(&m, payload);
     link_send(HALO_T_CMD, payload, sizeof(payload));
 }
 
-/* One burst command: PARAM_SET index = id % 64, value = (id * 2654435761) & 0xFFFFFF. */
+/* One burst command: PARAM_SET index = id % 64, value = (id * 2654435761) & 0xFFFFFF; CAL carries
+ * its ground-pressure correction in arg. */
 static void send_cmd(uint32_t slot)
 {
     struct halo_cmd c = {.id = (uint16_t)(slot + 1u), .op = plan_cmds[slot].op, .arg = 0u};
 
     if (c.op == HALO_OP_PARAM_SET) {
         c.arg = (uint32_t)plan_cmds[slot].index << 24 | (c.id * PLAN_PARAM_HASH & 0xFFFFFFu);
+    } else if (c.op == HALO_OP_CAL) {
+        c.arg = (uint32_t)plan_cal_correction(c.id);
     }
     send_one_cmd(slot, c.op, c.arg);
 }
@@ -805,7 +812,10 @@ static void plan_thread(void *p1, void *p2, void *p3)
             send_sci((uint16_t)b);
             b++;
         } else if (what == 2u) {
-            send_one_cmd(PLAN_CMD_COUNT + (uint32_t)slot, HALO_OP_CAL, 0u);
+            uint16_t id = (uint16_t)(PLAN_CMD_COUNT + (uint32_t)slot + 1u);
+
+            send_one_cmd(PLAN_CMD_COUNT + (uint32_t)slot, HALO_OP_CAL,
+                         (uint32_t)plan_cal_correction(id));
             cal++;
         } else if (what == 3u) {
             send_cmd((uint32_t)slot);
@@ -934,6 +944,7 @@ int main(void)
 
     halo_parser_init(&rx_parser);
     halo_params_init(params);
+    halo_cal_init(cal);
     plan_build(sci_t_us);
     plan_build_events(cal_t_us, cmd_t_us, plan_cmds, dump_t_us, &trace_t_us);
 

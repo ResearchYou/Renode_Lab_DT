@@ -338,16 +338,36 @@ def test_atmo_check_bits() -> None:
 
 def test_params_init_set_and_crc() -> None:
     table = ref.params_init()
+    cal = ref.cal_init()
     assert all(v == 0 for v in table)  # all zero at boot
-    assert ref.params_crc(table) == ref.crc16(bytes(256))  # CRC of the 256 zero bytes
+    assert all(v == 0 for v in cal)  # calibration table all zero before the first CAL
+    assert ref.params_crc(table, cal) == ref.crc16(bytes(512))  # 256 param + 256 cal zero bytes
+    assert ref.params_crc(table, cal) == 0x1634
     assert ref.params_set(table, 0x00000001) == 0
     assert table[0] == 1
     assert ref.params_set(table, 0x3F123456) == 0
     assert table[63] == 0x123456
-    before = ref.params_crc(table)
+    before = ref.params_crc(table, cal)
     assert ref.params_set(table, 0x40000000) == ref.PARAMS_SET_BAD_ARG
     assert ref.params_set(table, 0xFFFFFFFF) == ref.PARAMS_SET_BAD_ARG
-    assert ref.params_crc(table) == before
-    assert before == ref.crc16(b"".join(v.to_bytes(4, "little") for v in table))
+    assert ref.params_crc(table, cal) == before
+    assert before == ref.crc16(
+        b"".join(v.to_bytes(4, "little") for v in table)
+        + b"".join(v.to_bytes(4, "little") for v in cal)
+    )
     table[0] = 2
-    assert ref.params_crc(table) != before
+    assert ref.params_crc(table, cal) != before
+
+
+def test_cal_table_and_crc_hand_values() -> None:
+    table = ref.params_init()
+    cal = ref.cal_table(-212)
+    # round(5474.889) - 212, round(5263.376) - 212, ... and the top point round(497.931) - 212.
+    assert cal[:3] == [5263, 5051, 4848]
+    assert cal[16] == 2718 and cal[63] == 286
+    assert ref.params_crc(table, cal) == 0x0CF9
+    table[0] = 1
+    table[63] = 0x123456
+    assert ref.params_crc(table, cal) == 0x1C62
+    cal7 = ref.cal_table(7)
+    assert cal7[0] == 5482 and cal7[63] == 505

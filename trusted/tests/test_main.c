@@ -809,13 +809,20 @@ static void atmo_check_bits(void)
 static void params_init_set_and_crc(void)
 {
     static uint32_t table[HALO_PARAMS_COUNT];
-    const uint16_t before = 0xFFFF; /* the zero table's crc is 0x41E8, not this value */
+    static uint32_t cal[HALO_PARAMS_COUNT];
+    static uint8_t bytes[2u * HALO_PARAMS_COUNT * 4u];
+    const uint16_t before = 0xFFFF; /* the zero tables' crc is 0x1634, not this value */
 
     halo_params_init(table);
+    halo_cal_init(cal);
     for (uint32_t i = 0; i < HALO_PARAMS_COUNT; i++) {
         CHECK_EQ(table[i], 0u); /* all zero at boot */
+        CHECK_EQ(cal[i], 0u);   /* calibration table all zero before the first CAL */
     }
-    CHECK_EQ(halo_params_crc(table), halo_crc16((const uint8_t *)table, 256));
+    memcpy(bytes, table, sizeof(table));
+    memcpy(bytes + sizeof(table), cal, sizeof(cal));
+    CHECK_EQ(halo_params_crc(table, cal), halo_crc16(bytes, sizeof(bytes)));
+    CHECK_EQ(halo_params_crc(table, cal), 0x1634);
     CHECK_EQ(halo_params_set(table, 0x00000001u), 0);
     CHECK_EQ(table[0], 1u);
     CHECK_EQ(halo_params_set(table, 0x3F123456u), 0);
@@ -823,13 +830,43 @@ static void params_init_set_and_crc(void)
     CHECK_EQ(halo_params_set(table, 0x40000000u), HALO_PARAMS_SET_BAD_ARG);
     CHECK_EQ(halo_params_set(table, 0xFFFFFFFFu), HALO_PARAMS_SET_BAD_ARG);
     CHECK_EQ(table[63], 0x123456u); /* the bad set leaves the table alone */
-    const uint16_t after = halo_params_crc(table);
+    const uint16_t after = halo_params_crc(table, cal);
 
     CHECK(after != before);
     /* The CRC walks the entries little-endian: entry 0 contributes 01 00 00 00. */
-    CHECK_EQ(halo_params_crc(table), halo_crc16((const uint8_t *)table, 256));
+    memcpy(bytes, table, sizeof(table));
+    memcpy(bytes + sizeof(table), cal, sizeof(cal));
+    CHECK_EQ(halo_params_crc(table, cal), halo_crc16(bytes, sizeof(bytes)));
     table[0] = 2;
-    CHECK(halo_params_crc(table) != after);
+    CHECK(halo_params_crc(table, cal) != after);
+    PASS();
+}
+
+static void cal_table_and_crc_match_hand_values(void)
+{
+    static uint32_t table[HALO_PARAMS_COUNT];
+    static uint32_t cal[HALO_PARAMS_COUNT];
+    static uint8_t bytes[2u * HALO_PARAMS_COUNT * 4u];
+
+    halo_params_init(table);
+    halo_cal_init(cal);
+    CHECK_EQ(halo_params_crc(table, cal), 0x1634); /* CRC-16 of 512 zero bytes */
+    halo_cal_table(-212, cal);
+    CHECK_EQ(cal[0], 5263); /* round(5474.889) - 212 */
+    CHECK_EQ(cal[1], 5051); /* round(5263.376) - 212 */
+    CHECK_EQ(cal[2], 4848);
+    CHECK_EQ(cal[16], 2718);
+    CHECK_EQ(cal[63], 286);
+    CHECK_EQ(halo_params_crc(table, cal), 0x0CF9);
+    table[0] = 1u;
+    table[63] = 0x123456u;
+    CHECK_EQ(halo_params_crc(table, cal), 0x1C62);
+    halo_cal_table(7, cal);
+    CHECK_EQ(cal[0], 5482);
+    CHECK_EQ(cal[63], 505);
+    memcpy(bytes, table, sizeof(table));
+    memcpy(bytes + sizeof(table), cal, sizeof(cal));
+    CHECK_EQ(halo_params_crc(table, cal), halo_crc16(bytes, sizeof(bytes)));
     PASS();
 }
 
@@ -861,6 +898,7 @@ static const struct test TESTS[] = {
     {"atmo_values_at_zero", atmo_values_at_zero},
     {"atmo_check_bits", atmo_check_bits},
     {"params_init_set_and_crc", params_init_set_and_crc},
+    {"cal_table_and_crc_match_hand_values", cal_table_and_crc_match_hand_values},
 };
 
 int main(int argc, char **argv)
