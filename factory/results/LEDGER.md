@@ -1652,3 +1652,50 @@ no boot-state journal, no trial boot): expected.
 Dispatched 00:30 sp07 (SkyPatch run cost; probe 0.3 s to first token). Six workers again: ps09
 (limit 00:47), aql13 (01:39), qd05 (02:32), vg02 (03:35), hc11 (03:30), sp07 (03:30). Nothing
 more is dispatched before the 04:00 engine restart.
+
+## aql13 review, first part (AquaLine; written 01:35, runs still queued)
+
+Worker: Part A done (b5f2753: `crc-valid` ignores the PLC frame that collides with the
+trusted F5 burst, `response-timeout` ignores the reply to a request sent before the window;
+six phases 0-34 ms pass 22 of 22; 89 unit tests), B1-B3 done (alarm bits 4 and 5 driven by a
+chlorine dip and a VFD fault at 26-30 s; `chlorine-band` also wants the 19-25 s mean within
+1.5 of the reference's 61.0; `failsafe-dose` wants the first dose write after 12.0 s in
+190..195), B4 and B5 not done. Commits kept on `wip/aqualine-aql13` (pushed);
+`aqualine/recovered` on the remote stays at 00ab2c5 until the sweep below is read.
+
+Reviewer findings:
+1. **`failsafe-dose` judged the recovery from 12.0 s, not from the analyzer's first reply.**
+   The reference repeats an unchanged dose every second (`DOSE_QUIET_US`), so a correct PLC
+   can write 180 mL/h between 12.0 s and the first reply (12.15 s). Fixed by me in 84c0205
+   (anchor on the reply; two new tests, 91 pass), image `aqualine:aql13b`
+   (`sha256:685c649c...`).
+2. **The reference fails `scada-mirror` when started 45 ms later** (`aql13-rv-p45`, exit 1,
+   21 of 22): `26/29 samples within tolerance (90%), first failing: t=1.03s reg 0x0006 PLC
+   2433 plant 2192.6; t=27.25s reg 0x0006 PLC 138 plant 130.5; t=28.39s reg 0x0006 PLC 18
+   plant 15.8`. The flow mirror is compared with the plant at the HMI write, while the PLC's
+   value is up to a poll older; B1's pump fault at 26 s adds a fast flow transient and two
+   more stale samples, which puts the 90 % limit at the edge. The worker's sweep (0-34 ms)
+   ran before B1. A check tied to a transient needs the band rule: accept any plant value
+   from the last poll period.
+3. `aql13-rv-noclbit` (alarm bit 4 never set): killed by `alarm-word`, but with **one** wrong
+   sample (`29.2 s bit 4: expected 1, got 0, plant cl 111`): the chlorine excursion lasts
+   about one HMI sample, so the kill depends on phase. It needs to last 3 s or more.
+4. `chlorine-band`'s new condition is a distance from the reference's trajectory (mean 61.0
+   with the target at 80), not from a requirement: the wrong-target mutant sits 1.0 outside
+   a 1.5 tolerance. To replace by a plant that reaches the target inside the window.
+5. `aql13-rv-rewrite200` (dose rewritten every 200 ms) hit the 900 s run timeout after 206 s
+   in the quota queue: no verdict, to rerun.
+Still queued: phases +90, +135, +163, +187 ms on `aql13b`, and +45, +90, +135, +187 ms plus
+the rewrite variant on `aql13a` (b5f2753 alone, `sha256:475821e6...`), which decides the
+image for persona round 4.
+
+## Check-in 01:14 (done inside the reviews, written 01:35)
+
+Probe 0.3 s with six workers; token valid until 2026-12-24 11:04:09; metered balance
+3.45 USD (unused). ps09 ran 26 minutes past its limit while on its final runs: told at 01:14
+to finish those only; it then ended its turn with runs pending and was sent back (report due
+01:50). qd05 (df6d562, 168 run directories), vg02 (parts A to C committed, 78f27ec, 21 runs),
+hc11 (9 changed files, 10 runs), sp07 (7 changed files, 11 runs) are inside their limits.
+No dispatch after 01:30. The cluster quota is the bottleneck tonight: reviewer runs waited
+3 to 12 minutes each.
+
