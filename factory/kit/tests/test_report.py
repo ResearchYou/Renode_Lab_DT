@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from labkit import Results
 from labkit.report import render
 
 KIT_DIR = Path(__file__).resolve().parents[1]
@@ -96,3 +97,16 @@ def test_report_cli_writes_file_and_fails_without_results(tmp_path: Path) -> Non
     )
     assert done.returncode == 0
     assert "Demo" in (tmp_path / "report.html").read_text()
+
+def test_report_shows_task_progress_and_regressions() -> None:
+    results = Results("demo", "Demo")
+    results.check("boot", "Boots", False)
+    results.check("build", "Builds", True)
+    results.check("crc", "CRC", True)
+    results.baseline(["boot", "build"])
+
+    html = render(results.to_dict())
+
+    assert "Your task: 1 of 1 checks beyond the starter" in html
+    assert "Passed in the starter, fails now: boot" in html
+    assert "(passes in the starter)" in html and "(passed in the starter)" in html

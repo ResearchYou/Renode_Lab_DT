@@ -17,7 +17,11 @@ below holds and the evidence is in the branch.
   learning_goals: [...]                  # 4-8 concrete skills
   prerequisites: [...]
   checks: [...]                          # ids, same as the validator emits
+  baseline: [...]                        # ids the untouched starter passes (measured)
   ```
+  `baseline` is measured by the goal check that runs the starter, never written by hand,
+  and the validator passes it to `labkit` (`results.baseline(ids)`), so the report shows the
+  participant's progress beyond the starter next to the raw score.
 - `docs/SCENARIO.md`: the design (story, topology diagram, roles, protocol or register
   maps, physics, fault schedule, every check with its threshold and why).
 
