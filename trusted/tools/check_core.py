@@ -25,6 +25,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import replay  # noqa: E402
+
 SUPERFRAME_US = 200_000
 SLOT_US = 20_000
 HEARTBEAT_PERIOD_US = 2_000_000
@@ -163,13 +166,27 @@ def check_sync_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     return True, f"n={len(errors)} p95={p95} us max={errors[-1]} us"
 
 
-def check_pick_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+def _pick_evidence(frames: list[Frame], truth: Truth, samples_dir: Path | None) -> list[str]:
+    if samples_dir is None:
+        return []
+    lines: list[str] = []
+    for f in frames:
+        pick_us = f.pick_t_us if f.pick_t_us is not None else f.t_us + f.off_us - 2000
+        ev = replay.replay_pick(samples_dir, f.src, pick_us, truth.p_s.get(f.src))
+        if ev is not None:
+            lines.append(ev.line())
+    return lines
+
+
+def check_pick_accuracy(frames: list[Frame], truth: Truth,
+                        samples_dir: Path | None = None) -> tuple[bool, str]:
     picks: dict[int, list[Frame]] = {k: [] for k in WORKING}
     for f in frames:
         if not f.tx and f.type == "PICK" and f.crc_ok and f.src in picks:
             picks[f.src].append(f)
     fails: list[str] = []
     details: list[str] = []
+    bad: list[Frame] = []
     for k in WORKING:
         if not picks[k]:
             fails.append(f"S{k} no PICK")
@@ -185,23 +202,30 @@ def check_pick_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
         if abs(err) > PICK_TOL_US:
             fails.append(f"S{k} PICK error {err / 1000.0:+.1f} ms (> 100 ms) "
                          f"(pick_t_us={f.pick_t_us} t={f.t_us} true={true_us})")
+            bad.append(f)
     if fails:
-        return False, "; ".join(fails[:3])
+        evidence = _pick_evidence(bad[:3], truth, samples_dir)
+        return False, "; ".join(fails[:3] + evidence)
     return True, " ".join(details)
 
 
-def check_no_false_pick(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+def check_no_false_pick(frames: list[Frame], truth: Truth,
+                        samples_dir: Path | None = None) -> tuple[bool, str]:
     first_p = min(truth.p_s.values()) if truth.p_s else None
     picks = [f for f in frames if not f.tx and f.type == "PICK" and 1 <= f.src <= 6]
     fails: list[str] = []
+    bad: list[Frame] = []
     for f in picks:
         if f.src == S5:
             fails.append(f"S5 PICK t={f.t_us}")
+            bad.append(f)
         if first_p is not None and f.pick_t_us is not None and \
                 f.pick_t_us < first_p * 1_000_000:
             fails.append(f"S{f.src} PICK before P arrival t={f.pick_t_us} us")
+            bad.append(f)
     if fails:
-        return False, "; ".join(fails[:3])
+        evidence = _pick_evidence(bad[:3], truth, samples_dir)
+        return False, "; ".join(fails[:3] + evidence)
     return True, f"picks={len(picks)}"
 
 
@@ -257,8 +281,16 @@ CHECKS = (("heartbeat-rate", check_heartbeat_rate), ("sync-accuracy", check_sync
           ("sensor-health", check_sensor_health), ("retransmit", check_retransmit))
 
 
-def run(frames: list[Frame], truth: Truth) -> list[tuple[str, bool, str]]:
-    return [(name, *fn(frames, truth)) for name, fn in CHECKS]
+def run(frames: list[Frame], truth: Truth,
+        samples_dir: Path | None = None) -> list[tuple[str, bool, str]]:
+    out: list[tuple[str, bool, str]] = []
+    for name, fn in CHECKS:
+        if fn in (check_pick_accuracy, check_no_false_pick):
+            result = fn(frames, truth, samples_dir)
+        else:
+            result = fn(frames, truth)
+        out.append((name, *result))
+    return out
 
 
 def main() -> int:
@@ -266,14 +298,20 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("log", type=Path)
     parser.add_argument("truth", type=Path)
+    parser.add_argument("--samples-dir", type=Path, default=None,
+                        help="directory of the generator's S1..S6.resd files for replay evidence")
     args = parser.parse_args()
     if not args.log.is_file():
         print(f"check_core: no log at {args.log}", file=sys.stderr)
         return 1
     truth = load_truth(args.truth)
     ok = True
-    for name, passed, detail in run(parse_log(args.log), truth):
+    for name, passed, detail in run(parse_log(args.log), truth, args.samples_dir):
         print(f"{name}: {'PASS' if passed else 'FAIL'} {detail}")
+        if not passed:
+            for part in detail.split("; "):
+                if part.startswith("evidence: "):
+                    print(part)
         ok = ok and passed
     return 0 if ok else 1
 

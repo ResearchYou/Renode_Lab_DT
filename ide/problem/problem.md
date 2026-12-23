@@ -27,10 +27,15 @@ of beacons goes missing.
 | P / S wave | First compressional / later shear wave of an earthquake. P is weak and arrives first; S is the damaging wave. |
 | PICK | The station's report of the P-wave arrival time to the network. |
 | TDMA | Time-division multiple access: the channel is divided into fixed slots in a 200 ms superframe, one per sender. No collisions when everyone stays in their slot. |
+| Superframe | One 200 ms TDMA period (`QN_SUPERFRAME_US = 200000`), aligned to network time 0 and divided into the eight slots in "TDMA timing". |
 | Beacon | Frame from the trusted network controller `n7`, carrying network time, the superframe number and the ACK bitmap. |
+| ACK bitmap | One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact. |
 | Heartbeat | Periodic station status frame: clock time, health/sync/trigger status, noise RMS. |
-| STA/LTA | Short-term average / long-term average energy ratio trigger used to detect an impulsive arrival. |
-| Holdover | Keeping the network-clock estimate (offset and drift) while beacons are missing. |
+| STA/LTA | Short-term average / long-term average trigger ratio: STA is the mean squared 1-10 Hz band-passed Z over the last 50 samples (0.5 s), LTA the mean over the last 1000 samples (10 s), and the ratio STA/LTA rises on an impulsive arrival. |
+| Group delay | The delay of the STA/LTA ratio peak behind the onset because the STA window averages the past 50 samples; `QN_STA_GROUP_DELAY_SAMPLES = 25` samples (0.25 s) is subtracted from the trigger crossing to get the pick time. |
+| Holdover | Continuing to compute network time from the last learned clock offset and drift while beacons are missing. |
+| Biquad | A second-order IIR filter section (two poles, two zeros); the detector's 1-10 Hz band-pass is two cascaded RBJ biquad sections stepped by `qn_biquad_step`. |
+| Deviation RMS vs raw RMS | Deviation RMS is the RMS about the sliding-window mean (square root of the variance), so the constant 1 g of a dead sensor gives 0; raw RMS includes that 1 g mean and stays about 1000 mg even on a flat line. |
 | CRC-16/CCITT-FALSE | Frame checksum: polynomial 0x1021, initial value 0xFFFF, sent high byte first. |
 | Flat line | A dead sensor reading a perfect constant (in this lab S5 reads exactly 1 g on Z). |
 | F1..F5 | The scripted faults your firmware must survive (see "Faults you must survive"). |
@@ -136,7 +141,7 @@ Every frame, on the air and in the logs, is:
 | Type | Name | Sender | Payload (length) |
 |---|---|---|---|
 | `0x01` | `BEACON` | n7 | network time of first byte (`u32`, us), superframe number (`u16`), ACK bitmap (`u8`) — 7 bytes |
-| `0x10` | `HEARTBEAT` | station, every 10th superframe (2 s) | network time of the frame's first byte by the station's clock (`u32`, us), status (`u8`), noise RMS (`u16`, ug) — 7 bytes |
+| `0x10` | `HEARTBEAT` | station, every 10th superframe (2 s) | the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us), status (`u8`), noise RMS (`u16`, ug) — 7 bytes |
 | `0x11` | `PICK` | station | P arrival network time (`u32`, units of 100 us), peak acceleration in the first second after the pick (`u16`, ug x 10) — 6 bytes |
 
 BEACON details: the ACK bitmap has bit `k` (`1 << k`) set when the frame sent by station
@@ -184,6 +189,17 @@ its bit arrived. If the next beacon's bit for your station is 0, retransmit the 
 the same `seq` in your slot in the next superframe, at most **3** times total. Fault F4
 drops S4's first PICK this way.
 
+Slot priority when two frames are due: if a PICK (new or retransmitted) and the periodic
+HEARTBEAT fall in the same superframe, send both in that slot: the PICK first, then the
+HEARTBEAT immediately after it in the same `serve_slot()` call (two independent `if`s, not
+an `if`/`else`). The slot is 20 ms (`QN_SLOT_US = 20000`) with a 2 ms lead and a 2 ms tail
+(`QN_SLOT_LEAD_US = QN_SLOT_TAIL_US = 2000` us), leaving 16 ms of air time. The 13-byte
+PICK charges 13.546 ms of air time (`13 * 1042` us) and the 14-byte HEARTBEAT 14.588 ms
+(`14 * 1042` us): each fits alone, but together they charge 28.134 ms, more than the 16 ms
+available. The radio hub delivers bytes without pacing them by that air time, so the
+reference sends the two frames back to back and both arrive; do not let a PICK take the
+slot and drop or postpone the HEARTBEAT to the next superframe.
+
 ## What is already in the starter
 
 All files are under `firmware/`:
@@ -218,15 +234,26 @@ caller contract.
 
 3. **Detection (`TODO 3`, `qn_detector_step` in `firmware/src/quakenet.c`)** — run an
    STA/LTA detector on the band-passed Z sample that `process_sample()` feeds in: STA window
-   0.5 s (50 samples), LTA window 10 s (1000 samples), trigger ratio **4.0**, re-arm below
-   **1.5**. A brief noise fluctuation must not cause a false PICK (the P wave is vertical and
-   in the 1-10 Hz band; the F1 truck is 12-18 Hz and outside it). The core pick time is the
-   trigger time minus the STA group delay (`QN_STA_GROUP_DELAY_SAMPLES = 25` samples); with
-   the 100 Hz rate, `pick_n = trigger_crossing_n - 25`. Update the `struct qn_detector`
-   fields the glue reads (`n`, `pending`, `triggered`, `armed`, `trigger_n`, `pick_n`,
-   `pick_valid`) and return true once when a pick is produced. Produce at most **one PICK
-   per event**; `process_sample()` turns the returned pick into the PICK payload with the
-   network timestamp.
+   0.5 s (50 samples), LTA window 10 s (1000 samples), trigger ratio `QN_TRIGGER_RATIO`
+   (**4.0**), re-arm below `QN_REARM_RATIO` (**1.5**). Compare ratios only after
+   `n >= QN_LTA_SAMPLES` (1000) and skip the comparison while `lta <= 1e-12`. The background
+   noise alone takes the ratio over 4.0 for a few samples several times in a run. The
+   confirmation rule is: when `armed` and the ratio first reaches `QN_TRIGGER_RATIO`, set
+   `pending` and store that sample's index in `pending_n`; the ratio must then stay at or
+   above `QN_TRIGGER_RATIO` on each of the next `QN_STA_SAMPLES` (50) samples, confirming
+   when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51
+   consecutive samples at or above 4.0). Any sample below `QN_TRIGGER_RATIO` before then
+   clears `pending`, and a later crossing can start a new pending window. On confirmation
+   set `triggered = true`, `armed = false`, `pending = false`, `trigger_n = pending_n`, and
+   take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES` (the
+   first crossing minus 25 samples, 0.25 s of group delay, not the confirmation sample);
+   set `pick_valid = true` and return true once. After a pick, wait for the ratio to fall
+   below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.
+   The P wave is vertical and in the 1-10 Hz band; the F1 truck is 12-18 Hz and outside it.
+   Update the `struct qn_detector` fields the glue reads (`n`, `pending`, `triggered`,
+   `armed`, `trigger_n`, `pick_n`, `pick_valid`) and return true once when a pick is
+   produced. Produce at most **one PICK per event**; `process_sample()` turns the returned
+   pick into the PICK payload with the network timestamp.
 
 4. **Health (`TODO 5`, `qn_health_step` in `firmware/src/quakenet.c`)** — maintain the
    sliding 5 s window (500 samples) of Z and its deviation RMS. A station is unhealthy
@@ -296,8 +323,9 @@ weights of passing checks. A failed check prints a readable reason, for example
   F1..F5, and writes `output/results.json` and `output/report.html`. `results.json` uses
   labkit's format (`schema: "labkit.results/1"`) with one entry per check (`id`, `group`,
   `passed`, `weight`, `detail`) and an overall `passed`; the run exits 0 only when all
-  checks pass. The console log `output/logs/n<k>.log` (your `ST ...` lines on USART2) is
-  useful for debugging but never graded; only n7's log is evidence.
+  checks pass. The full trusted evidence log is copied to `output/logs/n7.log` (the report
+  embeds only a tail of it); only n7's log is graded. Your stations' `ST ...` console lines
+  on USART2 are useful for debugging but never graded.
 
 The run takes about 3 minutes of wall time because eight Renode machines run 45 virtual
 seconds. Your firmware must never spin or poll the clock in a busy loop: sleep with
