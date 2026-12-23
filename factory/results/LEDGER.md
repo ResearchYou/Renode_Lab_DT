@@ -911,3 +911,43 @@ rule is still the main stuck point after the diagram. Task gt19 (FEP, 87163f09).
 VoltChain's image has an empty `/workspace/firmware` until the platform or a run fills it
 (`bms07-ls-probe`); its `tests/Makefile` builds `test_bms` without running it, so the local
 check is `make && ./test_bms`. To look at in the VoltChain round: whether the statement says so.
+
+### yk11, YubiKey level 3 mutation matrix (FEP worker, 14:38-15:47; reviewed 16:50)
+
+yubikey f9bca9c, pushed. 15 mutants on `yubikey:yk10`, 17 runs. Reviewer: `yk11-rv-ref` 29 of
+29; three mutants rebuilt from the patch files and rerun (`yk11-rv-ring_7` passes 29 of 29,
+`yk11-rv-no_stale_rule` fails `replay_stale`, `yk11-rv-counter_not_restored` fails
+`low_nonce_not_full`): as `EXPECTED`. `compare` prints OK for all 15; nothing changed under
+`reference/`, `firmware/`, `docker/`, `renode/`, `harness/`; the two measurement rows equal
+`metrics.json`.
+
+Result: 13 of 15 killed. **Survivors: `ring_7`** (a ring of seven pairs: the request that
+would notice is rejected by the stale rule anyway) **and `cmd_before_crc`** (no request has
+both an unknown command and a bad CRC, so the order of those two checks is never observed,
+although the statement specifies it). **19 of the 29 checks were failed by no mutant**; most
+are the `auth_1xx` requests that fill the ring, but `stale_boundary`, `bad_crc_replay` and
+`unknown_cmd` are on that list because the matrix had no mutant for them, which is a gap in
+my brief, not a result. yk12 (FEP, 312cba3a): seven more mutants, appended requests to kill
+the survivors, one line per still-unkilled check.
+
+### qd01, UnderDeck trusted plant (FEP worker, 14:40-16:22; reviewed 16:50)
+
+quad dc55d9d on `stm32f4/quad-altitude-hold`, pushed. Reviewer reruns:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. rest, 50 s | all six items OK; z = 0, mean `acc_z` 9748.93 against 9749.45 expected | qd01-rv-rest |
+| b. constant throttle 50 s; cut at 6 s | C# against the Python model: max 0.068 mm and 0.005 mm/s; 0.0005 mm | qd01-rv-climb, qd01-rv-cut |
+| c. determinism, seeds | `plant.csv` byte-identical for seed 1234 twice; seed 77 changes all five parameters | qd01-rv-climb2, qd01-rv-seed2 |
+| d. pytest | 3 passed | qd01-rv-pytest |
+| e. no TIM3 or probe code left | 0 | grep |
+| f. cost | 71 to 134 s wall for the same 50 s flight (node load again), 1.5 GiB | qd01-rv-climb, -climb2 |
+
+The reference model was read against SPEC section 4 by the reviewer (thrust curve, battery,
+drag, brownout cap, ground). The worker added one column (`range_seq`) so the rangefinder
+rate can be counted at rest, and said so. Next: qd02 (FEP, e8b6d29c), the reference
+controller and the measured numbers behind the thresholds of SPEC section 7.
+
+hc08 passed its 120-minute limit at 16:26 while still producing plan changes (five TRACE
+requests on the 7.5 s SYNC to expose B3); steered at 16:46 to finish by 17:10 and to revert
+whatever is not proven.

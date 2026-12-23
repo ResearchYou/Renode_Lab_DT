@@ -1,0 +1,50 @@
+============================================
+  QuakeNet: earthquake early warning
+============================================
+== generate seed 1
+seed 1: M 6.50 at (-11.0, 10.4) km, depth 128.2 km, origin 19.02 s -> /tmp/qn-harness/run
+== build n7 and station
+/tmp/qn-harness/run/quakenet.resc
+== renode (45 virtual s, S1..S6 + n7, F4+F5)
+renode exit=0 wall_s=504.32 peak_kib=821196
+heartbeat-rate: FAIL S1 no HEARTBEAT; S2 no HEARTBEAT; S3 no HEARTBEAT
+sync-accuracy: FAIL no HEARTBEAT after sync
+pick-accuracy: FAIL S1 no PICK; S2 no PICK; S3 no PICK
+no-false-pick: PASS picks=0
+sensor-health: FAIL S5 no HEARTBEAT within 10 s; S1 no HEARTBEAT; S2 no HEARTBEAT
+retransmit: FAIL S4 sent no PICK
+--- n7.log lines: 227
+--- n1.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 1 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+--- n2.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 2 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+--- n3.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 3 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+--- n4.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 4 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+--- n5.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 5 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+--- n6.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 6 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+LAB_RESULT scenario=quakenet variant=core passed=0 score=2/11 checks=1/6
+=== Report ===
+2 of 11 points; 5 required checks failed
+[FAIL] Every station sends one HEARTBEAT per 2 s +- 1 superframe: S1 no HEARTBEAT; S2 no HEARTBEAT; S3 no HEARTBEAT
+[FAIL] HEARTBEAT clock time is within 2 ms (3 ms during F5) for >= 95%: no HEARTBEAT after sync
+    hint: Sync and holdover follow the beacons: see qn_sync_on_beacon and qn_sync_net_now in src/quakenet.c and docs/hints.md.
+[FAIL] Every working station picks the P arrival within 100 ms: S1 no PICK; S2 no PICK; S3 no PICK
+    hint: The detector uses the 1-10 Hz band-pass and STA/LTA: see qn_detector_step in src/quakenet.c and docs/hints.md.
+[PASS] No PICK before the true P arrival and none from the flat sensor
+    hint: Re-arm above the noise and ignore the flat-lined sensor: see qn_detector_step and qn_health_step in src/quakenet.c.
+[FAIL] S5 reports bit0 = 0 within 10 s and every other station 1: S5 no HEARTBEAT within 10 s; S1 no HEARTBEAT; S2 no HEARTBEAT
+    hint: Set HEARTBEAT status bit0 from the flat-line health check in qn_health_step.
+[FAIL] F4: S4's collided PICK is retransmitted intact in the next superframe: S4 sent no PICK
+    hint: Queue the frame and repeat its seq when the beacon ACK bit is 0: see qn_retx_on_sent and qn_retx_on_ack in src/quakenet.c.
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,85 @@
+============================================
+  QuakeNet: earthquake early warning
+============================================
+== generate seed 1
+seed 1: M 6.50 at (-11.0, 10.4) km, depth 128.2 km, origin 19.02 s -> /tmp/qn-harness/run
+== build n7 and station
+/tmp/qn-harness/run/quakenet.resc
+== renode (45 virtual s, S1..S6 + n7, F4+F5)
+renode exit=0 wall_s=289.3 peak_kib=833612
+heartbeat-rate: PASS S1=22 S2=22 S3=22 S4=22 S5=22 S6=22
+sync-accuracy: PASS n=132 p95=281 us max=281 us
+pick-accuracy: FAIL S1 PICK error -11080.5 ms (> 100 ms) (pick_t_us=25902400 t=26422964 true=36982856)
+no-false-pick: FAIL S1 PICK before P arrival t=25902400 us
+sensor-health: PASS S5 flat, others ok
+retransmit: PASS first PICK t=38282882 not intact, retx t=38482884 intact
+--- n7.log lines: 366
+    | N7 t=2023020 rx type=HEARTBEAT src=1 seq=1 len=14 crc=ok slot=1 off_us=3020 air_us=14588 hb_t=2022799 status=0x03 rms_ug=968
+    | N7 t=2042820 rx type=HEARTBEAT src=2 seq=1 len=14 crc=ok slot=2 off_us=2820 air_us=14588 hb_t=2042600 status=0x03 rms_ug=1075
+    | N7 t=2062920 rx type=HEARTBEAT src=3 seq=1 len=14 crc=ok slot=3 off_us=2920 air_us=14588 hb_t=2062700 status=0x03 rms_ug=1078
+    | N7 t=2083120 rx type=HEARTBEAT src=4 seq=1 len=14 crc=ok slot=4 off_us=3120 air_us=14588 hb_t=2082899 status=0x03 rms_ug=941
+    | N7 t=2103421 rx type=HEARTBEAT src=5 seq=1 len=14 crc=ok slot=5 off_us=3421 air_us=14588 hb_t=2103201 status=0x02 rms_ug=0
+    | N7 t=2122921 rx type=HEARTBEAT src=6 seq=1 len=14 crc=ok slot=6 off_us=2921 air_us=14588 hb_t=2122714 status=0x03 rms_ug=1022
+    | N7 t=4023140 rx type=HEARTBEAT src=1 seq=2 len=14 crc=ok slot=1 off_us=3140 air_us=14588 hb_t=4022899 status=0x03 rms_ug=984
+    | N7 t=4042940 rx type=HEARTBEAT src=2 seq=2 len=14 crc=ok slot=2 off_us=2940 air_us=14588 hb_t=4042701 status=0x03 rms_ug=1034
+    | N7 t=4063340 rx type=HEARTBEAT src=3 seq=2 len=14 crc=ok slot=3 off_us=3340 air_us=14588 hb_t=4063100 status=0x03 rms_ug=1037
+    | N7 t=4083340 rx type=HEARTBEAT src=4 seq=2 len=14 crc=ok slot=4 off_us=3340 air_us=14588 hb_t=4083099 status=0x03 rms_ug=996
+    | N7 t=4103441 rx type=HEARTBEAT src=5 seq=2 len=14 crc=ok slot=5 off_us=3441 air_us=14588 hb_t=4103201 status=0x02 rms_ug=0
+    | N7 t=4122941 rx type=HEARTBEAT src=6 seq=2 len=14 crc=ok slot=6 off_us=2941 air_us=14588 hb_t=4122722 status=0x03 rms_ug=975
+    | N7 t=6023160 rx type=HEARTBEAT src=1 seq=3 len=14 crc=ok slot=1 off_us=3160 air_us=14588 hb_t=6022899 status=0x03 rms_ug=971
+    | N7 t=6043060 rx type=HEARTBEAT src=2 seq=3 len=14 crc=ok slot=2 off_us=3060 air_us=14588 hb_t=6042799 status=0x03 rms_ug=1013
+    | N7 t=6063260 rx type=HEARTBEAT src=3 seq=3 len=14 crc=ok slot=3 off_us=3260 air_us=14588 hb_t=6063000 status=0x03 rms_ug=985
+    | N7 t=6082960 rx type=HEARTBEAT src=4 seq=3 len=14 crc=ok slot=4 off_us=2960 air_us=14588 hb_t=6082699 status=0x03 rms_ug=1031
+    | N7 t=6103361 rx type=HEARTBEAT src=5 seq=3 len=14 crc=ok slot=5 off_us=3361 air_us=14588 hb_t=6103101 status=0x02 rms_ug=0
+    | N7 t=6122961 rx type=HEARTBEAT src=6 seq=3 len=14 crc=ok slot=6 off_us=2961 air_us=14588 hb_t=6122730 status=0x03 rms_ug=986
+    | N7 t=8023280 rx type=HEARTBEAT src=1 seq=4 len=14 crc=ok slot=1 off_us=3280 air_us=14588 hb_t=8022999 status=0x03 rms_ug=992
+    | N7 t=8043180 rx type=HEARTBEAT src=2 seq=4 len=14 crc=ok slot=2 off_us=3180 air_us=14588 hb_t=8042900 status=0x03 rms_ug=1004
+--- n1.log:
+    | ST 1 cross local=26050799 ratio_x100=395
+    | ST 1 confirmed local=26140799 trig_local=25640799
+    | ST 1 pick t_net=25902474 local=25800799
+    | ST 1 cross local=37200799 ratio_x100=397
+    | ST 1 confirmed local=37290799 trig_local=36790799
+--- n2.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 2 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+    | ST 2 cross local=36470800 ratio_x100=392
+    | ST 2 confirmed local=36560800 trig_local=36060800
+    | ST 2 pick t_net=37414918 local=36220800
+--- n3.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 3 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+    | ST 3 cross local=38040800 ratio_x100=394
+    | ST 3 confirmed local=38130800 trig_local=37630800
+    | ST 3 pick t_net=37840438 local=37790800
+--- n4.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 4 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+    | ST 4 cross local=37840799 ratio_x100=375
+    | ST 4 confirmed local=37930799 trig_local=37430799
+    | ST 4 pick t_net=37844807 local=37590799
+--- n5.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 5 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+--- n6.log:
+    | *** Booting Zephyr OS build v4.4.1 ***
+    | ST 6 boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)
+    | ST 6 cross local=36990810 ratio_x100=385
+    | ST 6 confirmed local=37080810 trig_local=36580810
+    | ST 6 pick t_net=36941955 local=36740810
+LAB_RESULT scenario=quakenet variant=core passed=0 score=6/11 checks=4/6
+=== Report ===
+6 of 11 points; 2 required checks failed
+[PASS] Every station sends one HEARTBEAT per 2 s +- 1 superframe
+[PASS] HEARTBEAT clock time is within 2 ms (3 ms during F5) for >= 95%
+    hint: Sync and holdover follow the beacons: see qn_sync_on_beacon and qn_sync_net_now in src/quakenet.c and docs/hints.md.
+[FAIL] Every working station picks the P arrival within 100 ms: S1 PICK error -11080.5 ms (> 100 ms) (pick_t_us=25902400 t=26422964 true=36982856)
+    hint: The detector uses the 1-10 Hz band-pass and STA/LTA: see qn_detector_step in src/quakenet.c and docs/hints.md.
+[FAIL] No PICK before the true P arrival and none from the flat sensor: S1 PICK before P arrival t=25902400 us
+    hint: Re-arm above the noise and ignore the flat-lined sensor: see qn_detector_step and qn_health_step in src/quakenet.c.
+[PASS] S5 reports bit0 = 0 within 10 s and every other station 1
+    hint: Set HEARTBEAT status bit0 from the flat-line health check in qn_health_step.
+[PASS] F4: S4's collided PICK is retransmitted intact in the next superframe
+    hint: Queue the frame and repeat its seq when the beacon ACK bit is 0: see qn_retx_on_sent and qn_retx_on_ack in src/quakenet.c.
+Full log: logs/run-03.log
+Full report: output/report.html

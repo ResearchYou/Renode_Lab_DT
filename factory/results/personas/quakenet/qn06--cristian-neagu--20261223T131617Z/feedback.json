@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 90,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "STA/LTA detector false-picked S1 at t=26s before the real P wave; 3, 10 and 30 samples of confirmation were all too short", "minutes": 25, "resolved_by": "own testing with 100-sample confirmation"}
+  ],
+  "confusing_terms": ["STA/LTA energies", "holdover", "group delay", "TDMA superframe", "ACK bitmap"],
+  "best_moment": "Seeing 11/11 and all six checks green on the twin after bumping the confirmation window to one second.",
+  "worst_moment": "Waiting 3-7 minutes per twin run just to see the same two red detector lines.",
+  "suggestions": [
+    "Make run-twin print the detector ratio over time or let me see sample values when a false pick happens.",
+    "Shorten the twin run or show partial results sooner so debugging the detector doesn't cost a full run each time.",
+    "Say explicitly in the problem statement that there is a brief pre-event noise fluctuation on S1."
+  ],
+  "quote": "The TDMA/sync/retransmit parts were basically copy-paste from the struct comments, but the STA/LTA confirmation tuning cost me the most runs; still worth it for the points."
+}

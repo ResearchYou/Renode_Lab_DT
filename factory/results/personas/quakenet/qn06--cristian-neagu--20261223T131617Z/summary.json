@@ -1,0 +1,223 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn06--cristian-neagu--20261223T131617Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn06",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 77,
+      "minutes": 30.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 198009,
+        "output": 3266,
+        "reasoning": 2518
+      },
+      "wall_seconds": 1213.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 119,
+      "minutes": 47.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 211499,
+        "output": 2675,
+        "reasoning": 6500
+      },
+      "wall_seconds": 1278.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 6,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 3,
+      "tokens": {
+        "input": 441044,
+        "output": 2333,
+        "reasoning": 4627
+      },
+      "wall_seconds": 2214.6,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T13:27:04Z",
+      "wall_seconds": 518.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 512.822,
+      "memory_peak_bytes": 972320768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T13:43:40Z",
+      "wall_seconds": 430.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 424.851,
+      "memory_peak_bytes": 984023040,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T14:03:10Z",
+      "wall_seconds": 304.3,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 297.931,
+      "memory_peak_bytes": 984829952,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T14:12:45Z",
+      "wall_seconds": 300.3,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 293.837,
+      "memory_peak_bytes": 977354752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T14:26:58Z",
+      "wall_seconds": 227.4,
+      "n": 5,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 221.753,
+      "memory_peak_bytes": 977309696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-23T13:43:10Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2026-12-23T14:01:35Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-23T14:12:07Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-23T14:25:15Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "tokens_total": {
+    "input": 850552,
+    "output": 8274,
+    "reasoning": 13645
+  },
+  "wall_seconds": 4706.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 90,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "STA/LTA detector false-picked S1 at t=26s before the real P wave; 3, 10 and 30 samples of confirmation were all too short",
+        "minutes": 25,
+        "resolved_by": "own testing with 100-sample confirmation"
+      }
+    ],
+    "confusing_terms": [
+      "STA/LTA energies",
+      "holdover",
+      "group delay",
+      "TDMA superframe",
+      "ACK bitmap"
+    ],
+    "best_moment": "Seeing 11/11 and all six checks green on the twin after bumping the confirmation window to one second.",
+    "worst_moment": "Waiting 3-7 minutes per twin run just to see the same two red detector lines.",
+    "suggestions": [
+      "Make run-twin print the detector ratio over time or let me see sample values when a false pick happens.",
+      "Shorten the twin run or show partial results sooner so debugging the detector doesn't cost a full run each time.",
+      "Say explicitly in the problem statement that there is a brief pre-event noise fluctuation on S1."
+    ],
+    "quote": "The TDMA/sync/retransmit parts were basically copy-paste from the struct comments, but the STA/LTA confirmation tuning cost me the most runs; still worth it for the points."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

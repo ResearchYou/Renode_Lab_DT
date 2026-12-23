@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn06--darius-stan--20261223T131623Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn06",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 47.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 191098,
+        "output": 1681,
+        "reasoning": 1017
+      },
+      "wall_seconds": 314.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 73,
+      "minutes": 73.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 132270,
+        "output": 1775,
+        "reasoning": 998
+      },
+      "wall_seconds": 516.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 51,
+      "minutes": 51.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 143588,
+        "output": 962,
+        "reasoning": 1511
+      },
+      "wall_seconds": 324.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 70,
+      "minutes": 70.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 969615,
+        "output": 2683,
+        "reasoning": 14714
+      },
+      "wall_seconds": 2204.9,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T13:39:52Z",
+      "wall_seconds": 373.9,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 368.278,
+      "memory_peak_bytes": 1039368192,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T13:20:43Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-23T13:28:14Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-23T13:35:14Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-23T14:08:36Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 1436571,
+    "output": 7101,
+    "reasoning": 18240
+  },
+  "wall_seconds": 3360.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": false,
+    "minutes_spent": 240,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "C pointers and double/int64 stuff in the firmware files, first time seeing C",
+        "minutes": 35,
+        "resolved_by": "trial and error plus compiler errors"
+      },
+      {
+        "what": "first twin run had a false early S1 pick and skipped heartbeats; fixing it used the rest of my time before I could rerun",
+        "minutes": 45,
+        "resolved_by": "not resolved, ran out of time"
+      }
+    ],
+    "confusing_terms": [
+      "biquad",
+      "STA/LTA group delay",
+      "holdover",
+      "TDMA superframe",
+      "deviation RMS vs raw RMS"
+    ],
+    "best_moment": "The judge said ALL PASS on the native tests after I got the STA/LTA detector working.",
+    "worst_moment": "The twin run showed 4/11 with a false S1 pick, and then I had no time left to rerun after fixing it.",
+    "suggestions": [
+      "Split each block's coding work smaller so a fix plus a twin run fits in one block.",
+      "Show the failing check numbers right in the editor next to the file, not in a huge report."
+    ],
+    "quote": "Cool sim tho, but the C firmware and the long twin waits are rough for a first-timer."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

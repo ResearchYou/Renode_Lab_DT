@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": false,
+  "minutes_spent": 240,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "C pointers and double/int64 stuff in the firmware files, first time seeing C", "minutes": 35, "resolved_by": "trial and error plus compiler errors"},
+    {"what": "first twin run had a false early S1 pick and skipped heartbeats; fixing it used the rest of my time before I could rerun", "minutes": 45, "resolved_by": "not resolved, ran out of time"}
+  ],
+  "confusing_terms": ["biquad", "STA/LTA group delay", "holdover", "TDMA superframe", "deviation RMS vs raw RMS"],
+  "best_moment": "The judge said ALL PASS on the native tests after I got the STA/LTA detector working.",
+  "worst_moment": "The twin run showed 4/11 with a false S1 pick, and then I had no time left to rerun after fixing it.",
+  "suggestions": ["Split each block's coding work smaller so a fix plus a twin run fits in one block.", "Show the failing check numbers right in the editor next to the file, not in a huge report."],
+  "quote": "Cool sim tho, but the C firmware and the long twin waits are rough for a first-timer."
+}
