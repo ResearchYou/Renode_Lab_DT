@@ -208,6 +208,7 @@ Reports in `~/lab-reports/20261223/<name>.md`. Claims spot-checked against
 | as-ps PressGuard (no image) | 23 min, 12 runs | trusted C 48/48, 17 + 61 + 55 pytest, reference gate 148/148, network segment and all three segments with the reference channels pass every check the tools have (as-ps-segments: P/N/E 105/110/59 s wall, about 2 GiB each) | `run_plant.sh` passes west arguments in the wrong place; no validator for the spec's check list; participant surface is still the RP2040 placeholder; no image |
 | as-qn QuakeNet (no image) | 14 min, 11 runs | native 30/30, 85 + 38 pytest, four ARM builds, sensor and n7 smokes, end-to-end core network 6/6 (as-qn-net: 175 s wall, 3.0 GiB for seven machines, 45 virtual s) | no starter, problem.md, hints, image or labkit harness |
 | as-sp SkyPatch (`trusted/` only) | 21 min, 14 runs | C 9/9, pytest except one, gateway and test station build, one station takes the image (as-sp-gw-n1-v50: 136 s, 2.3 GiB) | `run_gateway.sh` default VIRT_S is never evaluated; one gateway-tools test disagrees with the generator default; three stations for 120 virtual s are OOM-killed at 4 GiB (as-sp-gw-n3-v120); no reference bootloader or app, raider, power-cut driver, validator, surface |
+| as-bms VoltChain (no image) | 37 min, 17 runs | trusted C 16/16, 6 + 67 pytest, reference BMU native 95/95, all ARM builds, chain addressing and PING, smoke, full 41 s scenario with the reference BMU 15/15 (as-bms-scenario-ref; peaks 2.98 to 3.36 GB at a 6 GiB limit) | starter's native tests do not compile under -Werror (unused statics left by the TODO stubs); CMU and test BMU busy-wait; docker/, ide/ and renode/ are still the RP2040 placeholder; no image, validator or hints |
 
 Lessons:
 - A closed assessment brief (run what exists, change nothing, 20-run cap) took DeepSeek 14 to
@@ -216,3 +217,20 @@ Lessons:
   40 to 70 s per run; nothing was lost.
 - The repository on GitHub is public. Reference solutions and the SkyPatch test keys are
   pushed there, as they were before the wipe.
+
+### Persona harness back on relay
+
+| What | Result | Run |
+|---|---|---|
+| `factory/personas/run-block.sh` (0be73a2) replaces the lost `~/workhorse/run-task-renode.sh` | `opencode run --standalone --format json` with `XDG_CONFIG_HOME` = the session's config and `XDG_DATA_HOME` = the session's own database; the FEP token goes from its file into `FEP_OWNER_TOKEN`, never to disk. Event lines have the shape `parse_events` expects. | probe1 (scratch) |
+| Harness tests | 59 passed | persona-tests-relay1 |
+| Live session, Andrei Ionescu on `yubikey:bt02`, 60 minutes | A free `find` was refused (`Permission denied: shell`), `run-twin` ran; passed at run 1, 28/28, SUS 77.5, 78 s wall, 181 k input tokens | `personas/yubikey/bt02--andrei-ionescu--20261223T015606Z` |
+
+Relay needs PyYAML for `session.py`: a venv at `~/lab-sessions/venv` (put its `bin` first on
+PATH; the `run-twin` wrappers call `python3`).
+
+Relay's systemd user manager cannot start new services: it still runs 257.5 after an upgrade
+to 262.3 without a re-exec, so every `systemd-run --user` unit dies with status 127
+(`systemd-executor (deleted): ... libsystemd-core-257.5-2.so`). Persona sessions therefore
+run as children of the orchestrator's shell and die with it; `systemctl --user daemon-reexec`
+or a reboot is the owner's to do.

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 04:20 (relay time), after wave 0's first five reports.
+Last update: 2026-12-23 04:05 (relay time). Earlier clock times in this file were guesses about 25 minutes fast; wave 1 started at 03:50.
 
 ## Where things are
 
@@ -50,17 +50,16 @@ Newer than the recovered trees and not applied (debug uploads of tasks cut mid-w
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
 
-Wave 0 (assessments, session `67de914c-0ad8-488e-a432-8f38090ef92e`), still running at 04:20:
+Wave 0 (assessments, session `67de914c-0ad8-488e-a432-8f38090ef92e`), still running at 04:05:
 
 | Tag | Scenario | uuid |
 |---|---|---|
 | as-aql | aqualine | 3c279115-2b8d-44a0-a143-402e04738813 |
 | as-halo | halo | 3dffc3c3-5f6a-4d49-880e-6b6d05111314 |
-| as-bms | bms | 94080d63-85de-428d-bdce-81801c7a09f5 |
 
-Done and in the ledger: as-yk, as-gt, as-ps, as-qn, as-sp.
+Done and in the ledger: as-yk, as-gt, as-ps, as-qn, as-sp, as-bms.
 
-Wave 1 (session `91682230-4efc-411f-8660-b413308bf23e`), started 04:15, briefs in
+Wave 1 (session `91682230-4efc-411f-8660-b413308bf23e`), started 03:50, briefs in
 `~/lab-reports/20261223/briefs/w1-<tag>.txt`, reports to `~/lab-reports/20261223/<tag>.md`.
 Workers commit in their worktree and do not push; the reviewer runs the goal check in the
 brief, then pushes.
@@ -72,16 +71,21 @@ brief, then pushes.
 | ps04 | ps | validator for the spec's checks through labkit, fixtures; run_plant.sh fix | e58cbb44-7f51-4ea7-b7d6-189c43e5de79 |
 | qn04 | quakenet | starter, problem.md, hints (core level) | a7fb94ee-3ca5-48a0-8d61-2a31044dbef7 |
 | sp05 | skypatch | run_gateway.sh default, validator on synthetic logs | 5f32de06-5919-4bb7-b4fa-b77724f22698 |
+| bms05 | bms | image `bms:bms05` and labkit harness; starter native tests compile | a4b3baef-00b2-4f7c-9528-6d4faf6071dd |
+
+Persona round, YubiKey level 3 on `yubikey:bt02`, 60-minute sessions (started 04:00 as one
+background shell command of the orchestrator, id `blnf7vvfg`; logs `~/lab-sessions/logs/yk9-*.log`,
+results `factory/results/personas/yubikey/bt02--*`): Ana, Cristian, Ioana, Darius, Sofia.
+Andrei already passed at run 1 (probe). When it ends: write the round into
+`results/personas/yubikey/README.md` and the ledger, commit.
 
 ## Next (in order)
 
-1. When as-aql, as-halo and as-bms report: ledger rows, then one wave-1 task each (AquaLine is
-   the most finished scenario: measurements and a persona round; HALO: finish level 2 from
-   `hc03-dbg6`; VoltChain: image and validator).
-2. Rebuild the persona launcher (the lost `run-task-renode.sh`; interface in
-   `factory/personas/session.py` `run_launcher`, `launcher_env` and `sandbox-launcher.sh`;
-   paths there still say `/home/cez/workhorse`). Then the harness tests and one live probe
-   session. Reviewer's job.
+1. When as-aql and as-halo report: ledger rows, then one wave-1 task each (AquaLine is the
+   most finished scenario: measurements and a persona round; HALO: finish level 2 from
+   `hc03-dbg6`).
+2. Persona launcher: done (`factory/personas/run-block.sh`, 0be73a2). Start sessions with
+   `PATH=~/lab-sessions/venv/bin:$PATH python factory/personas/session.py start ...`.
 3. SkyPatch three-station memory (as-sp-gw-n3-v120 OOM at 4 GiB): a five-minute reviewer
    probe first; the ledger says Renode leaks only when started with `--console` and stdin
    closed.
