@@ -6,7 +6,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 
 Last update: 2026-12-23 04:03 (relay time).
 
-**FEP restarts every day at 04:00 relay time** (owner, 2026-12-23). Nothing that talks to the
+**FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
 the restart check the engine is back before relaunching. Not a reason to use the metered
 provider.
