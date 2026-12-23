@@ -260,7 +260,8 @@ when the run ends before that window or the window has no evidence:
   fails it.
 - `turbidity-interlock` — valve closed within 500 ms of > 4.00 NTU, alarm bit 1 set, reopened
   only after < 2.00 NTU for 2 s.
-- `failsafe-dose` — during F2 the applied dose is 180 mL/h within 1 s.
+- `failsafe-dose` — during F2 the applied dose is 180 mL/h within 1 s, and the first dose
+  write after the analyzer returns resets the integrator to the 190 mL/h base with `dt = 0`.
 - `alarm-word` — alarm bits 2 (level high), 3 (level low), 4 (chlorine out of band) and 5
   (VFD pump fault) are set while the condition holds and cleared within 1 s after it;
   `PLANT_STATE` is 2 during the storm interlock, 3 while degraded, else 1 after start-up; the

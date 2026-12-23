@@ -4,7 +4,7 @@ alarm_word_zero: hmi-heartbeat turbidity-interlock
 dose_constant: dose-response
 dose_no_antiwindup:
 dose_no_clamp:
-dose_no_reset_after_failsafe:
+dose_no_reset_after_failsafe: chlorine-band failsafe-dose
 dose_p_only: dose-response
 dose_wrong_target: chlorine-band
 failsafe_missing: crc-valid failsafe-dose

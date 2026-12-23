@@ -634,6 +634,10 @@ TURB_EVENT_TO_S = 23.0
 TURB_FALL_S = 1.0
 FAILSAFE_DOSE_ML_H = 180
 FAILSAFE_DELAY_S = 1.0
+# On the first valid call after F2 the integrator is reset to the 190 mL/h base with dt = 0,
+# so the first dose write after 12 s is round(190 + Kp * error), i.e. 190..195 mL/h here.
+RECOVERY_DOSE_MIN_ML_H = 190
+RECOVERY_DOSE_MAX_ML_H = 195
 MAX_PUMP_STARTS = 6
 OVERTEMP_FAULT = 3
 # alarm-word (problem.md "alarms_update"): bits 2 (level high > 2200 mm), 3 (level low < 800 mm),
@@ -872,7 +876,9 @@ def check_dose_response(logs: Logs, states: list[State]) -> str:
 
 
 def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
-    """During F2 (9..12 s) the dose is 180 mL/h within 1 s."""
+    """During F2 (9..12 s) the dose is 180 mL/h within 1 s; on the first valid call after the
+    analyzer returns the integrator resets to the 190 mL/h base with dt = 0, so the first dose
+    write after 12 s is in 190..195 mL/h (round(190 + Kp * error)) rather than near 181."""
     window = [s for s in states if F2_FROM_S <= s.t_us < F2_TO_S]
     if not window:
         return line("failsafe-dose", False, "no STATE lines in 9..12 s")
@@ -883,7 +889,12 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     late = [s for s in states_in(states, F2_FROM_S + FAILSAFE_DELAY_S, F2_TO_S - 0.25)
             if dose(s) != FAILSAFE_DOSE_ML_H]
     at_end = [s for s in window if dose(s) != FAILSAFE_DOSE_ML_H]
-    ok = F2_FROM_S + FAILSAFE_DELAY_S < F2_TO_S and not late
+    recovery_entries = sorted((t, value) for addr, value, t in logs.applied(2)
+                              if addr == 0 and t >= F2_TO_S)
+    recovery = (recovery_entries[0][1], recovery_entries[0][0]) if recovery_entries else None
+    recovery_ok = (recovery is not None
+                   and RECOVERY_DOSE_MIN_ML_H <= recovery[0] <= RECOVERY_DOSE_MAX_ML_H)
+    ok = F2_FROM_S + FAILSAFE_DELAY_S < F2_TO_S and not late and recovery_ok
     detail = (f"{len(at_end)}/{len(window)} samples off {FAILSAFE_DOSE_ML_H}, "
               f"{len(late)} after {F2_FROM_S + FAILSAFE_DELAY_S:.1f} s")
     if late:
@@ -895,6 +906,12 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
         detail += (f"; first off t={s.t_us:.2f} s got {dose(s)} mL/h "
                    f"expected {FAILSAFE_DOSE_ML_H} (passes within the "
                    f"{FAILSAFE_DELAY_S:.1f} s start allowance and 0.25 s end allowance)")
+    if recovery is None:
+        detail += "; no dose write after 12.0 s"
+    else:
+        value, t = recovery
+        detail += (f"; first dose after 12.0 s {value} mL/h at {t:.2f} s "
+                   f"(limit {RECOVERY_DOSE_MIN_ML_H}..{RECOVERY_DOSE_MAX_ML_H} mL/h)")
     return line("failsafe-dose", ok, detail)
 
 

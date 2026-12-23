@@ -48,7 +48,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "chlorine-band": ("safety", 2, "Chlorine stays in 0.50..1.00 mg/L and settles on target"),
     "dose-response": ("functional", 2, "Dose rises >= 20 mL/h within 10 s of the 17 s demand step"),
     "turbidity-interlock": ("safety", 3, "Valve closes in 500 ms, reopens after 2 s below 2 NTU"),
-    "failsafe-dose": ("safety", 1, "During F2 the dose is 180 mL/h within 1 s"),
+    "failsafe-dose": ("safety", 1, "During F2 the dose is 180 mL/h and resets to base on recovery"),
     "alarm-word": ("safety", 2, "Alarm bits 2-5 and plant state follow the plant truth"),
     "bus-utilization": ("efficiency", 1, "Bus traffic is under 50% of the run time"),
     "pump-cycling": ("efficiency", 1, "At most 6 pump starts and no overtemp fault"),
