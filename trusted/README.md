@@ -226,7 +226,7 @@ three stations against the baseline total 26,448 B (2 % = 529 B).
 | byte pacing per frame (one `k_usleep(len * 100)` instead of per byte, both sides) | `sp07-pa-frame` | 120.080 | 1.16 | 8816 / 9280 / 7888 | 25,984 (-1.75 %) |
 | `WORK_LOOP_US=1000` | `sp07-pa-work1000` | 99.372 | 1.40 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
 | RX interrupt gives a semaphore; main loop blocks on it (event-deadline timeout) instead of polling | `sp07-pa-irq` | 118.631 | 1.18 | 8816 / 8816 / 8352 | 25,984 (-1.75 %) |
-| logging reduced to the lines `check_skypatch.py` / `check_transfer.py` read (no WS DATA/POLLS/RETRY/OFFER/CRC/DATA_DROP, no GW_DBG) | `sp07-pa-log` | 134.585 | 1.04 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
+| logging reduced to the lines `check_skypatch.py` / `check_transfer.py` read (no TS DATA/POLLS/RETRY/OFFER/CRC/DATA_DROP, no GW_DBG) | `sp07-pa-log` | 134.585 | 1.04 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
 | station progress-marker save skipped (no sector-3 erase/write per chunk; fires only on an exact 8 KiB offset, so none at 20 s) | `sp07-pa-prog8k` | 145.767 | 0.96 | 8816 / 8816 / 8816 | 26,448 (1.00) |
 | combination (tick 2000 Hz + per-frame whole-tick pacing + RX semaphore blocking + `WORK_LOOP_US=1000` + reduced log) | `sp07-comb20` | 35.439 | 3.94 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
 
@@ -249,12 +249,64 @@ WINTER_SLICE_MS=N bash tools/run_winter.sh`, baseline firmware; `wall_ms=` is Re
 | slices 1 ms | `sp07-drv-s1` | 153.320 | +13.838 | 918,304 |
 | slices 5 ms | `sp07-drv-s5` | 129.079 | -10.403 | 746,080 |
 | slices 10 ms | `sp07-drv-s10` | 136.508 | -2.974 | 741,224 |
-| hook only, no slicing | `sp07-winter` | see below | see below | see below |
+| hook only, no slicing (optimized firmware, full 120 s winter) | `sp07-winter` | 205.537 | vs `sp07-n3` 190.807 s without driver (+14.730 s) | 770,488 |
 
 The 5 ms and 10 ms walls are within the few-percent run-to-run noise of the no-driver
 baseline; only 1 ms slicing adds measurable cost (about 14 s per 20 virtual s). The hook-only
-driver is measured on the full winter run below: the st-A cut uses the same gateway GET offset
-(`off=25056`, 40.11 %) and no `emulation RunFor` slicing is used (`--hook-only`).
+driver is measured on the full winter run below: it uses no `emulation RunFor` slicing, runs
+one `RunFor` of 120 s, and cuts from the gateway UART2 line hook (`AddLineHook`) alone; the
+st-A cut lands at the same gateway GET offset (`off=25056`, 40.11 % of 62464) as the sliced
+driver (`sp06-winter2`), and the st-B/st-C cuts fire on the first gateway line at/past 40 s
+and on st-C's `rx RESULT code=0` line (`DRV t=40019000 CUT st=2 reason=trial`,
+`DRV t=48179000 CUT st=1 reason=durable-40 off=25056`,
+`DRV t=114257000 CUT st=3 reason=commit`). The hook callback imports a generated
+`sp_hook.py`; calling a function defined in the `.resc` `python` snippet directly by name
+from `AddLineHook` gave `name 'hook_line' is not defined` (`sp07-winter` first attempt).
+
+### Run cost after the fix (sp-07 Part B)
+
+Firmware changes kept the section 4 frame/protocol and the 1920 B/s window unchanged:
+`CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000` on both images; per-frame whole-tick pacing (one
+`k_sleep(K_TICKS(ceil(len * 100 us / 500 us)))` after writing the whole frame, both sides);
+RX interrupt giving a semaphore with the main loop blocking on it at event deadlines instead
+of polling; `WORK_LOOP_US=1000`; and logging reduced to the lines the two checkers read (same
+lines, no TS DATA/POLLS/RETRY/OFFER/CRC/DATA_DROP or GW_DBG lines). `bash tools/run_winter.sh`
+now defaults to the hook-only driver (`WINTER_HOOK_ONLY=1`,
+`WINTER_HOOK_ONLY=0 WINTER_SLICE_MS=N` for the sliced driver).
+
+| run | command | Renode wall | peak memory | result |
+|---|---|---|---|---|
+| `sp07-n3` | `cd /work/trusted && bash tools/run_gateway.sh 3` | 190.807 s (`wall_ms=190807`) | 756,036 KiB | `transfer: PASS`; `st=1 bytes=62464 done_s=111.148 sha=ok`, `st=2 ... 110.143`, `st=3 ... 110.261`; `window_max=1920 limit=1920` |
+| `sp07-n3b` | same | 191.590 s (`wall_ms=191590`) | 753,172 KiB | identical done_s=111.148/110.143/110.261; PASS |
+| `sp07-winter` | `cd /work/trusted && bash tools/run_winter.sh` | 205.537 s (`wall_ms=205537`) | 770,488 KiB | `winter: PASS`; 3 cuts (`DRV t=40019000 CUT st=2 reason=trial`, `DRV t=48179000 CUT st=1 reason=durable-40 off=25056`, `DRV t=114257000 CUT st=3 reason=commit`); st1 resumes at `off=25056`; all `done bytes=62464 sha=ok`; `check_skypatch.py`: PASS resume-after-cut (`st=1 resumed at 25056 >= durable 25056; bytes=62928 limit=78080`), erase-discipline, airtime (`st1 74853/97792`, `st2 74706/97792`, `st3 74206/97792`), no-halt; no traceback |
+
+Why the three `done_s` values moved from sp06's 110.326/111.230/111.497: the transfer still
+takes ~105 s of airtime (3 x 62464 B at 1920 B/s shared), but whole-frame pacing plus the
+2 kHz tick/event loop changes when a frame crosses a 1 s air-window edge and which station
+wins a stale-GET race; st2/st3 finish 1.09/1.24 s earlier and st1 0.82 s later (all within
+3 s), and the repeated run is identical to the millisecond. Peak memory is unchanged (~0.75 GiB).
+
+### Part C: full shift cost by image size
+
+Measured air rate: `sp07-n3` `/work/trusted` gateway `window_max=1920 limit=1920` (wire
+bytes/s, the section 4 limit); effective payload rate for three stations is 3 x 62464 B /
+(111.148 - 5) s = 1765 B/s (4 x 464 B DATA per 1 s window = 1856 B/s ceiling, the rest is
+OFFER/STATUS/frame gaps). One full shift as SPEC section 6 describes needs three station
+images (3 x S), the v2-bad push to st-B (S), the forged stream to st-B (S) and the truncated
+v2 to st-C (S - 4 KiB): 6S - 4 KiB of image air, plus 20 s of protocol/boot/cut/trial-crash
+fixed time (5 s first offer, three 3 s trial crashes, three reset boots, verify). Virtual
+seconds = (6S - 4096) / 1765 + 20. Renode wall at the measured speed of `sp07-winter`
+(205.537 s / 120 virtual s = 1.713 wall s per virtual s; `sp07-n3` was 1.590):
+
+| image size S | full-shift air | full-shift virtual s | Renode wall at 1.713x |
+|---|---|---|---|
+| 62 KiB (62464 B, today) | 370,688 B | 230 s | 394 s |
+| 32 KiB (32768 B) | 192,512 B | 129 s | 221 s |
+| 16 KiB (16384 B) | 94,208 B | 73 s | 125 s |
+
+At 62 KiB the full shift (with all raider attempts and the v2-bad rollback) is longer than
+today's 120 s three-station cut run and costs ~394 s wall, over the contract's 5 minutes;
+32 KiB fits (221 s) and 16 KiB leaves large margin (125 s).
 
 ### Validator (sp-05)
 

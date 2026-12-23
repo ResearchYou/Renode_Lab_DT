@@ -19,7 +19,9 @@ and gateway n3 on the radio hub, plus an IronPython driver embedded in the .resc
     first 512 bytes of slots A and B with `sysbus.ReadBytes` and writes 12 `FLASH` lines.
 
 Output files in out-dir: n3.log (gateway UART), n0.log..n2.log (stations), driver.log (DRV
-lines), flash.txt (FLASH blocks).
+lines), flash.txt (FLASH blocks). Options: --slice-ms N runs the sliced driver (default 1 ms);
+--hook-only runs one RunFor with no slicing and cuts from the gateway UART2 AddLineHook via
+the generated sp_hook.py module (the default of run_winter.sh).
 """
 
 from __future__ import annotations
@@ -93,6 +95,116 @@ def load_image_lines(image_dir: Path) -> list[str]:
             raise SystemExit(f"missing image {path}")
         lines.append(f"sysbus LoadBinary @{path.resolve()} 0x{IMAGE_BASE + i * IMAGE_STRIDE:08X}")
     return lines
+
+
+def hook_module_source(seconds: float = SECONDS) -> str:
+    """Self-contained IronPython module imported by the gateway-line hook in hook-only mode."""
+    dumps = ", ".join(
+        "(%r, 0x%08X, %d)" % (label, addr, size) for label, addr, size in DUMPS
+    )
+    return '''import System
+from System.IO import StreamWriter
+
+MON = None
+DRV = None
+TOTAL_US = %(total)d
+IMAGE_SIZE = %(image_size)d
+CUT_A_FRACTION = %(cut_a)r
+CUT_A_MAX_FRACTION = %(cut_a_max)r
+CUT_B_US = %(cut_b)d
+CUT_C_DELAY_US = %(cut_c_delay)d
+BOOT_TIME_ADDR = 0x%(boot_addr)08X
+BOOT_TIME_MAGIC = 0x%(boot_magic)08X
+DUMPS = [%(dumps)s]
+now_us = 0
+image_size = IMAGE_SIZE
+cut_a_done = False
+cut_b_done = False
+cut_c_done = False
+
+def _dur(us):
+    s, us2 = divmod(int(us), 1000000)
+    return "00:%%02d:%%02d.%%06d" %% (s // 60, s %% 60, us2)
+
+def _cut(st, reason, t_us, off=None):
+    extra = "" if off is None else " off=%%d" %% off
+    DRV.WriteLine("DRV t=%%d CUT st=%%d reason=%%s%%s" %% (t_us, st, reason, extra))
+    MON.Parse('mach set "n%%d"' %% (st - 1))
+    MON.Parse("sysbus WriteDoubleWord 0x%%08X %%d" %% (BOOT_TIME_ADDR, BOOT_TIME_MAGIC))
+    MON.Parse("sysbus WriteDoubleWord 0x%%08X %%d" %%
+              (BOOT_TIME_ADDR + 4, (t_us + 1000) & 0xFFFFFFFF))
+    MON.Parse("machine Reset")
+
+def hook_line(line):
+    global now_us, image_size, cut_a_done, cut_b_done, cut_c_done
+    parts = line.split()
+    if len(parts) < 5 or parts[0] != "GW" or not parts[1].startswith("t="):
+        return
+    direction = parts[2]
+    ftype = parts[3]
+    try:
+        t_us = int(parts[1][2:])
+    except ValueError:
+        return
+    fields = {}
+    for q in parts[4:]:
+        if "=" in q:
+            k, v = q.split("=", 1)
+            try:
+                fields[k] = int(v)
+            except ValueError:
+                fields[k] = v
+    if t_us > now_us:
+        now_us = t_us
+    if "size" in fields and isinstance(fields["size"], int) and fields["size"] > 0:
+        image_size = fields["size"]
+    if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
+        off = fields.get("off", 0)
+        if (off * 100 >= int(CUT_A_FRACTION * 100) * image_size
+                and off <= CUT_A_MAX_FRACTION * image_size):
+            _cut(1, "durable-40", t_us, off)
+            cut_a_done = True
+    if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \
+            and fields.get("code") == 0 and not cut_c_done:
+        _cut(3, "commit", t_us)
+        cut_c_done = True
+    if not cut_b_done and t_us >= CUT_B_US:
+        _cut(2, "trial", t_us)
+        cut_b_done = True
+
+def _dump(flwriter):
+    for st in (1, 2, 3):
+        MON.Parse('mach set "n%%d"' %% (st - 1))
+        sysbus = MON.Machine["sysbus"]
+        for label, addr, size in DUMPS:
+            data = sysbus.ReadBytes(addr, size)
+            text = "".join("%%02X" %% (b & 0xFF) for b in data)
+            flwriter.WriteLine("FLASH st=%%d addr=0x%%08X data=%%s" %% (st, addr, text))
+
+def run(monitor, drv_path, flash_path):
+    global MON, DRV, now_us, image_size, cut_a_done, cut_b_done, cut_c_done
+    MON = monitor
+    DRV = StreamWriter(drv_path, False)
+    DRV.AutoFlush = True
+    flw = StreamWriter(flash_path, False)
+    flw.AutoFlush = True
+    now_us = 0
+    image_size = IMAGE_SIZE
+    cut_a_done = False
+    cut_b_done = False
+    cut_c_done = False
+    MON.Parse('emulation RunFor "' + _dur(TOTAL_US) + '"')
+    print("WINTER-DRV emulation done now_us=%%d" %% now_us)
+    _dump(flw)
+    print("WINTER-DRV dump done")
+    DRV.Close()
+    flw.Close()
+''' % {
+        "total": int(seconds * 1_000_000), "image_size": IMAGE_SIZE,
+        "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
+        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US,
+        "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
+    }
 
 
 def driver_script(out_dir: Path, seconds: float = SECONDS, slice_ms: float = 1.0,
@@ -298,6 +410,7 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
                  stations: int = 3, seconds: float = SECONDS, quantum: float = QUANTUM_S,
                  serial_execution: bool = True, slice_ms: float = 1.0,
                  hook_only: bool = False) -> Resc:
+    out_dir.mkdir(parents=True, exist_ok=True)
     script = Resc()
     script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
                    f"{seconds:g} s, cuts and flash dumps")
@@ -336,8 +449,12 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
     script.raw("python $winter_driver")
     script.mach_set("n3")
     if hook_only:
-        script.raw(f'sysbus.usart2 AddLineHook "GW t=" "hook_line(line)"')
-        script.raw('python "run_hook_only()"')
+        (out_dir / "sp_hook.py").write_text(hook_module_source(seconds))
+        script.raw(f'python "import sys; sys.path.insert(0, {str(out_dir)!r})"')
+        script.raw('python "import sp_hook"')
+        script.raw('sysbus.usart2 AddLineHook "GW t=" "import sp_hook; sp_hook.hook_line(line)"')
+        script.raw('python "sp_hook.run(monitor, %r, %r)"' % (
+            str((out_dir / "driver.log").resolve()), str((out_dir / "flash.txt").resolve())))
     else:
         hook_path = str((out_dir / "hook.log").resolve())
         hook_code = "f = open(%r, 'a'); f.write(line.rstrip() + chr(10)); f.close()" % hook_path
