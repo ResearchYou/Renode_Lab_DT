@@ -1,0 +1,43 @@
+id: stm32f4-multi-bms-daisy-chain
+title: "VoltChain: battery management over a daisy chain"
+hardware:
+  - "6x STM32F4 Discovery (Cortex-M4F) under Renode: n0 BMU (participant), n1-n4 CMUs, n5 PDU"
+  - USART3 UART daisy chain between the BMU and four CMUs (200 us per-hop forwarding)
+  - USART1 point-to-point PDU link; trusted UART4 physics bus on n1-n5
+  - USART2 console/evidence log on each node
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes:
+  novice: 240
+  intermediate: 150
+  expert: 75
+learning_goals:
+  - Implement and validate a CRC-16 framed master protocol over a multi-drop UART daisy chain with addressing, timeouts and retries.
+  - Build a non-blocking precharge state machine with timeout, retry, inrush guard and fault flag reporting.
+  - Schedule periodic SNAPSHOT/READ_ALL measurement rounds and track per-module age, sequence freshness and link faults.
+  - Derive per-cell over/under-voltage and per-module thermal derating limits with a latched charge taper and stale-data cutoffs.
+  - Estimate pack SoC by coulomb counting from the shunt current and correct drift with OCV after rest.
+  - Implement OV/UV/OT/comms-loss protection that defers contactor opening above 50 A.
+  - Implement passive cell balancing gated to rest and charge taper with per-module thermal limits.
+  - Verify the firmware against the host unit tests and the closed-loop trusted CMU/PDU scenario checks.
+prerequisites:
+  - C programming with fixed-width integers, big-endian decoding, bit masks and CRC arithmetic.
+  - Zephyr threads, timers, UART drivers, ring buffers and non-blocking state machines.
+  - "Battery basics: OCV versus SoC, coulomb counting, series cell groups and passive balancing."
+  - Protocol framing, timeouts and retries, and fault-safe protection state machines.
+checks:
+  - chain-crc
+  - auto-address
+  - measure-rate
+  - snapshot-sync
+  - limits-rate
+  - precharge
+  - comms-loss
+  - bad-record
+  - contactor-under-load
+  - chain-utilization
+  - charge-taper
+  - undervoltage
+  - thermal
+  - soc-accuracy
+  - balancing
