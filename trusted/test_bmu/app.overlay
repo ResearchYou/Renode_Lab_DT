@@ -1,4 +1,5 @@
-/* The BMU's chain line: USART3 on PB10/PB11, 115200 8N1. USART2 stays the log. */
+/* The BMU's two lines: USART3 on PB10/PB11 is the chain, USART1 on PB6/PB7 the PDU link,
+ * both 115200 8N1. USART2 stays the log. */
 &pinctrl {
 	usart3_tx_pb10: usart3_tx_pb10 {
 		pinmux = <STM32_PINMUX('B', 10, AF7)>;
@@ -7,10 +8,25 @@
 	usart3_rx_pb11: usart3_rx_pb11 {
 		pinmux = <STM32_PINMUX('B', 11, AF7)>;
 	};
+
+	usart1_tx_pb6: usart1_tx_pb6 {
+		pinmux = <STM32_PINMUX('B', 6, AF7)>;
+	};
+
+	usart1_rx_pb7: usart1_rx_pb7 {
+		pinmux = <STM32_PINMUX('B', 7, AF7)>;
+	};
 };
 
 &usart3 {
 	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pb6 &usart1_rx_pb7>;
 	pinctrl-names = "default";
 	current-speed = <115200>;
 	status = "okay";

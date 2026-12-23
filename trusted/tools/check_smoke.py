@@ -7,7 +7,10 @@ Evidence runs on the nodes' own clocks: n1..n4 (the CMUs), n5 (the PDU stub) and
 BMU). Each CMU logs every frame it receives or sends with its own stamp (`RX|TX <UP|DOWN|PHY>
 t_us=<t> <hex>`), its TRUTH every tenth step, its SNAP on a SNAPSHOT and its BALANCE lines.
 The run is the 20 virtual second smoke: AUTO_ADDRESS at 0.5 s, then SNAPSHOT/READ_ALL every
-100 ms from 1.0 s, READ_ONE 2 at 5.0 s, SET_BALANCE module 4 at 13.5 s.
+100 ms from 1.0 s, READ_ONE 2 at 5.0 s, SET_BALANCE module 4 at 13.5 s. The bench-only items
+(`served`, `balance`) judge the test BMU's bench script and are skipped with --no-bench-script
+when the BMU is another app (BMU_DIR=reference/firmware). `read_rate` allows one re-read
+READ_ALL within 100 ms after F5's bad-CRC record (n4's `FAULT F5` line).
 
 pack_ref.py and the CMUs run the same pack model from the same inputs, so the replay is
 exact, not approximate.
@@ -54,7 +57,7 @@ AUTO_ADDRESS = pack_ref.CHAIN_CMD_AUTO_ADDRESS
 READ_ONE = pack_ref.CHAIN_CMD_READ_ONE
 SET_BALANCE = pack_ref.CHAIN_CMD_SET_BALANCE
 PING = pack_ref.CHAIN_CMD_PING
-RX_LINE = re.compile(r"^(RX|TX) (UP|DOWN|PHY) t_us=(\d+) ([0-9a-f]+)$")
+RX_LINE = re.compile(r"^(RX|TX) (?:(UP|DOWN|PHY) )?t_us=(\d+) ([0-9a-f]+)$")
 SNAP = re.compile(r"^SNAP seq=(\d+) tick=(\d+) mv=((?:\d+ ){3}\d+) dc=(-?\d+) (-?\d+)$")
 TRUTH = re.compile(r"^TRUTH tick=(\d+) mv=((?:\d+ ){3}\d+) dc=(-?\d+) (-?\d+)( da=(-?\d+) v10=(\d+))?$")
 BALANCE = re.compile(r"^BALANCE state=([01]) masks=([0-9a-f]{2}) ([0-9a-f]{2}) ([0-9a-f]{2}) ([0-9a-f]{2})$")
@@ -63,6 +66,24 @@ RSP = re.compile(r"^RSP cmd=(\d+) addr=(\d+) st=(\d+)$")
 PHYS = re.compile(r"^PHYS tick=(\d+) c=(\d+) dis=(\d+) chg=(\d+)$")
 PHYS_CMD = 0x20
 PHYS_PAYLOAD_LEN = 9
+PDU_CONTACTORS = 0x10
+PDU_LIMITS = 0x11
+PDU_STATUS = 0x12
+PDU_GET_BUS = 0x13
+PDU_CONTACTORS_RSP = 0x90
+PDU_LIMITS_RSP = 0x91
+PDU_STATUS_RSP = 0x92
+PDU_GET_BUS_RSP = 0x93
+CONT = re.compile(r"^CONT state=(\d+) bus=(\d+)$")
+PDU_CONTACTORS_1_S = 0.6
+PDU_F6_WAIT_S = 0.4
+PDU_F6_GAP_S = 0.2
+PDU_LIMITS_PERIOD_US = 100_000
+PDU_LIMITS_APPLY_US = 20_000
+PDU_LIMITS_SLACK_US = 5_000
+PDU_CLOSE_BUS_SLACK_US = 50_000
+INRUSH_NUM = 9
+INRUSH_DEN = 10
 
 
 class Event:
@@ -203,40 +224,79 @@ def check_addressed(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         f"{seconds(first_read or 0):.3f}s" + ("" if not problems else " " + "; ".join(problems[:3]))
 
 
-def check_read_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_read_rate(logs: dict[int, list[Event]], f5_us: int | None = None) -> tuple[bool, str]:
     """From 1.0 s every READ_ALL is answered by four records (4..1) and the seq of each CMU
-    advances by one per READ_ALL."""
+    advances by one per READ_ALL.
+
+    f5_us, when given, is the arrival stamp of F5's bad-CRC READ_ALL answer (n4's FAULT F5).
+    The answer to the grid READ_ALL just before F5 carries the bad CRC and is not forwarded
+    by the CMUs, so that one grid point may be unanswered and the seq jumps by two across
+    it; and the BMU may send one extra READ_ALL within 100 ms after F5 (the re-read). Every
+    other check stays as strict as it is."""
     problems = []
     reads = [e for e in read_alls(logs[1]) if seconds(e.t_us) >= READ_FROM_S]
     ans = answers(logs[1])
+    f5_slot = None
+    reread = None
+    if f5_us is not None:
+        before = [r for r in reads if r.t_us <= f5_us]
+        if before and f5_us - before[-1].t_us <= 100_000:
+            f5_slot = before[-1]
+        window = [r for r in reads if f5_us < r.t_us <= f5_us + 100_000]
+        if window and len(reads) > 1:
+            origin = reads[0].t_us
+            off_grid = [r for r in window
+                        if abs(r.t_us - (origin + round((r.t_us - origin) / 100_000) * 100_000)) > 5_000]
+            if off_grid:
+                reread = off_grid[0]
+            if len(off_grid) > 1:
+                problems.append(f"{len(off_grid) - 1} extra READ_ALLs within 100 ms after F5")
+    grid = [r for r in reads if r is not reread]
     seqs: list[list[int]] = []
-    for read in reads:
+    unanswered: set[int] = set()
+    for read in grid:
         follow = next((a for a in ans if read.t_us <= a.t_us <= read.t_us + 100_000), None)
         if follow is None:
+            if read is f5_slot:
+                unanswered.add(id(read))
+                seqs.append([])
+                continue
             problems.append(f"READ_ALL at {seconds(read.t_us):.3f}s unanswered")
             seqs.append([])
             continue
         records = split_records(frame(follow)[2])
         seqs.append([record_values(r)["seq"] for r in records])
-    for before, after in zip(seqs, seqs[1:]):
-        if len(before) != len(CMUS) or len(after) != len(CMUS):
+    # the seq advances by one per answered READ_ALL. The SNAPSHOT behind each grid READ_ALL
+    # still gives every CMU its next seq, even when the answer is lost (F5: n4's bad-CRC
+    # record is dropped by n3 so no answer reaches n1 and the next seq skips one). Count the
+    # unanswered F5 slot when the next answered one is compared.
+    last: list[int] | None = None
+    missed = 0
+    for read, seq in zip(grid, seqs):
+        if len(seq) != len(CMUS):
+            missed += 1 if id(read) in unanswered else 0
             continue
-        for cmu, (old, new) in enumerate(zip(before, after), start=1):
-            if new != (old + 1) % 256:
-                problems.append(f"n{cmu} seq {old} then {new}")
-                break
+        if last is not None:
+            want_step = 1 + missed
+            for cmu, (old, new) in enumerate(zip(last, seq), start=1):
+                if new != (old + want_step) % 256:
+                    problems.append(f"n{cmu} seq {old} then {new}")
+                    break
+        missed = 0
+        last = seq
     # the BMU sends one every 100 ms from 1.0 s; the last one leaves before 20 s
     want = round((END_S - 0.1 - 1.0) / 0.1)
-    if len(reads) < want:
-        problems.append(f"{len(reads)} READ_ALLs from 1.0 s, {want} due")
+    if len(grid) < want:
+        problems.append(f"{len(grid)} READ_ALLs from 1.0 s, {want} due")
     # they arrive on a 100 ms grid
-    times = [e.t_us for e in reads]
+    times = [e.t_us for e in grid]
     gaps = [b - a for a, b in zip(times, times[1:])]
     bad_gaps = [g for g in gaps if abs(g - 100_000) > 5_000]
     if bad_gaps:
         problems.append(f"READ_ALL spacing {min(bad_gaps) / 1000:.0f}-{max(bad_gaps) / 1000:.0f} ms")
-    return not problems, f"{len(reads)} READ_ALLs from 1.0 s" + (
-        "" if not problems else " " + "; ".join(problems[:3]))
+    detail = f"{len(grid)} READ_ALLs from 1.0 s" + (
+        f", 1 re-read within 100 ms after F5" if reread is not None else "")
+    return not problems, detail + ("" if not problems else " " + "; ".join(problems[:3]))
 
 
 def snaps(cmu: int, lines: list[Event]) -> dict[int, tuple[list[int], list[int]]]:
@@ -249,9 +309,10 @@ def snaps(cmu: int, lines: list[Event]) -> dict[int, tuple[list[int], list[int]]
     return out
 
 
-def check_records(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_records(logs: dict[int, list[Event]], f5_us: int | None = None) -> tuple[bool, str]:
     """Every record a CMU answers with (READ_ALL answers on the way up, READ_ONE) carries the
-    seq and the values of its SNAP with that seq; CMU 1's record is the 19-byte one."""
+    seq and the values of its SNAP with that seq; CMU 1's record is the 19-byte one. One
+    record (n4's) may differ from its SNAP: F5's corrupted record after f5_us."""
     problems = []
     checked = 0
     for cmu in CMUS:
@@ -278,6 +339,9 @@ def check_records(logs: dict[int, list[Event]]) -> tuple[bool, str]:
                 source = value["addr"]
                 latched = all_snaps[source].get(value["seq"])
                 if latched != (value["mv"], value["dc"]):
+                    if (f5_us is not None and source == 4 and e.t_us is not None
+                            and f5_us - 10_000 <= e.t_us <= f5_us + 10_000):
+                        continue
                     problems.append(f"n{source} record seq {value['seq']} {(value['mv'], value['dc'])} "
                                     f"against {latched}")
         if not own_snap:
@@ -468,6 +532,9 @@ def replay_cmu(cmu: int, log: list[Event], inputs: dict[int, tuple[int, int, int
             elif cmu == 1 and match.group(6) is not None and (
                     int(match.group(6)), int(match.group(7))) != shunt[tick]:
                 problems.append(f"n1 TRUTH tick {tick} da/v10 differ")
+            continue
+        if event.direction is not None and frame(event) is None and event.line in ("UP", "DOWN"):
+            problems.append(f"n{cmu} bad frame at {seconds(event.t_us or 0):.3f}s")
     if matched == 0:
         problems.append(f"n{cmu} logged no TRUTH or SNAP")
     return not problems, problems, matched
@@ -495,12 +562,18 @@ def forwarded_holds(log: list[Event]) -> list[int]:
     """Hold time of every forwarded frame on one CMU: the TX of a frame minus the RX of the
     frame it forwards, both on this CMU's own clock."""
     holds: list[int] = []
-    rx_events = [(e, frame(e)) for e in log if e.direction in ("RX", "TX") and e.line in ("UP", "DOWN")]
+    rx_events = [(e, frame(e)) for e in log if e.direction in ("RX", "TX")]
     for i, (e, f) in enumerate(rx_events):
         if e.direction != "TX" or f is None:
             continue
         for e0, f0 in reversed(rx_events[:i]):
             if e0.direction != "RX" or e0.line == e.line:
+                continue
+            if f0 is None:
+                if e0.line == "PDU":
+                    continue
+                if e0.line in ("UP", "DOWN"):
+                    break
                 continue
             if e.t_us - e0.t_us > 2000:
                 break
@@ -508,6 +581,110 @@ def forwarded_holds(log: list[Event]) -> list[int]:
                 holds.append(e.t_us - e0.t_us)
                 break
     return holds
+
+
+def pdu_cmds(log: list[Event], direction: str, cmd: int | None = None) -> list[tuple[Event, bytes]]:
+    """The PDU link frames of one direction on n5 (payload bytes of the valid ones)."""
+    out = []
+    for e, (fc, _addr, payload) in frames(log, direction, cmd=cmd):
+        out.append((e, payload))
+    return out
+
+
+def pdu_state_reaches(log: list[Event], state: int) -> list[Event]:
+    """The CONT lines on n5 where the relays reached `state` (the first entry of the sequence)."""
+    return [e for e in log if (m := CONT.match(e.text)) and int(m.group(1)) == state]
+
+
+def pdu_range(log: list[Event], rsp_cmd: int) -> list[tuple[Event, bytes]]:
+    return pdu_cmds(log, "TX", rsp_cmd)
+
+
+def check_pdu(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+    """The PDU answered CONTACTORS 1 -> 0 -> 1 -> 2 with F6's timing and the limits applied 20 ms
+    after their frame; no INRUSH_BLOCKED and no WATCHDOG on n5."""
+    n5 = logs[PDU]
+    problems: list[str] = []
+    text = [e.text for e in n5]
+    if any(t.startswith("INRUSH_BLOCKED") for t in text):
+        problems.append("INRUSH_BLOCKED logged")
+    if any(t.startswith("WATCHDOG") for t in text):
+        problems.append("WATCHDOG logged")
+    reqs = [(e, payload[0]) for e, payload in pdu_cmds(n5, "RX", PDU_CONTACTORS) if len(payload) == 1]
+    answered = pdu_cmds(n5, "TX", PDU_CONTACTORS_RSP)
+    if len(reqs) != len(answered):
+        problems.append(f"{len(reqs)} CONTACTORS frames, {len(answered)} answers")
+    states = []
+    for e, payload in answered:
+        if len(payload) == 3:
+            states.append((e, payload[0], int.from_bytes(payload[1:3], "big")))
+    # The first four requests and answers: 1 -> 0 -> 1 -> 2 with the F6 timing.
+    want = [1, 0, 1, 2]
+    if [s for _, s, _ in states[:4]] != want:
+        problems.append(f"contactor sequence {[s for _, s, _ in states[:4]]} != {want}")
+    else:
+        t1, t0, t1b, t2 = [e.t_us for e, _, _ in states[:4]]
+        if abs(t1 / 1e6 - PDU_CONTACTORS_1_S) > 0.05:
+            problems.append(f"CONTACTORS 1 at {t1 / 1e6:.3f}s")
+        if abs((t0 - t1) / 1e6 - PDU_F6_WAIT_S) > 0.05:
+            problems.append(f"F6 wait {(t0 - t1) / 1e6:.3f}s")
+        if abs((t1b - t0) / 1e6 - PDU_F6_GAP_S) > 0.05:
+            problems.append(f"F6 retry gap {(t1b - t0) / 1e6:.3f}s")
+    # The mains close only once GET_BUS showed the bus at 90 % of the pack (the pack voltage
+    # from the nearest CMU 1 record before the close).
+    close_t = states[3][0].t_us if len(states) >= 4 else None
+    pack_v = None
+    for e, (cmd, _addr, payload) in frames(logs[1], "TX", "UP"):
+        if cmd == (0x80 | READ_ALL) and len(payload) >= pack_ref.CHAIN_RECORD_SHUNT_LEN:
+            if close_t is None or e.t_us <= close_t:
+                pack_v = int.from_bytes(payload[-2:], "big")
+    if close_t is not None and pack_v:
+        get_bus = [(e, int.from_bytes(p[:2], "big")) for e, p in pdu_cmds(n5, "TX", PDU_GET_BUS_RSP)
+                   if len(p) == 4]
+        ready = [e for e, v in get_bus if v * INRUSH_DEN >= pack_v * INRUSH_NUM]
+        if not ready or ready[0].t_us > close_t + PDU_CLOSE_BUS_SLACK_US:
+            problems.append("mains closed before GET_BUS showed 90 %")
+        bus_at_close = states[3][2]
+        if bus_at_close * INRUSH_DEN < pack_v * INRUSH_NUM:
+            problems.append(f"mains closed at bus {bus_at_close} < 90 % of pack {pack_v}")
+    # The limits apply 20 ms after their LIMITS frame: the next PHYS tick after that carries
+    # the new values, and the ticks before it still carry the old ones.
+    limits = [(e, int.from_bytes(pl[0:2], "big"), int.from_bytes(pl[2:4], "big"))
+              for e, pl in pdu_cmds(n5, "RX", PDU_LIMITS) if len(pl) == 4]
+    # PHYS lines carry no t_us: their tick k is k * 10 ms (the run's 10 ms broadcast grid).
+    # The synthetic test log writes PHYS ticks from 0 without a prior TX; a real run starts
+    # both at t = 0, so the grid is the same.
+    phys = []
+    for e in n5:
+        m = PHYS.match(e.text)
+        if m:
+            phys.append((int(m.group(1)) * STEP_US, int(m.group(3)), int(m.group(4))))
+    if not phys:
+        problems.append("n5 logged no PHYS")
+    bad_apply = 0
+    old = (600, 120)  # the run's limits before the first LIMITS frame
+    for e, dis, chg in limits[:5]:
+        apply_at = e.t_us + PDU_LIMITS_APPLY_US
+        # ticks strictly between the frame and the apply time still carry the old limits
+        before = [p for p in phys if e.t_us < p[0] < apply_at - PDU_LIMITS_SLACK_US]
+        # the first tick at or after the apply time (minus one tick of slack) carries the new
+        after = [p for p in phys if p[0] >= apply_at - PDU_LIMITS_SLACK_US]
+        if any(p[1:] != old for p in before):
+            bad_apply += 1
+        if not after or after[0][1:] != (dis, chg):
+            bad_apply += 1
+        old = (dis, chg)
+    if bad_apply:
+        problems.append(f"limits not applied 20 ms after the frame ({bad_apply} mismatches)")
+    # LIMITS arrives every 100 ms: the watchdog must not fire.
+    lt = [e.t_us for e, _, _ in limits]
+    gaps = [b - a for a, b in zip(lt, lt[1:])]
+    if gaps and max(gaps) > 500_000:
+        problems.append(f"LIMITS gap {max(gaps) / 1000:.0f} ms")
+    seq = " -> ".join(str(s) for _, s, _ in states[:4])
+    bus = states[3][2] if len(states) >= 4 else 0
+    return not problems, f"contactor sequence {seq}, bus at close {bus} (pack {pack_v})" + (
+        "" if not problems else " " + "; ".join(problems[:3]))
 
 
 def check_hold(logs: dict[int, list[Event]]) -> tuple[bool, str]:
@@ -521,9 +698,43 @@ def check_hold(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         " " + " ".join(bad[:3]) if bad else "")
 
 
+def find_f5(logs: dict[int, list[Event]]) -> int | None:
+    """The arrival stamp of F5's bad-CRC READ_ALL answer, as n4 logs it."""
+    for event in logs[4]:
+        if event.text.startswith("FAULT F5 t="):
+            try:
+                return int(event.text.split("t=", 1)[1].split()[0])
+            except ValueError:
+                return None
+    return None
+
+
+def smoke_results(logs: dict[int, list[Event]], test_bmu: bool = True) -> list[tuple[str, bool, str]]:
+    """Every smoke item, in report order. A BMU without the bench script (BMU_DIR=reference)
+    skips the bench-only items instead of failing them."""
+    results: list[tuple[str, bool, str]] = [("addressed", *check_addressed(logs))]
+    if test_bmu:
+        results.append(("served", *check_served(logs)))
+    else:
+        results.append(("served", True, "SKIP bench script only (BMU_DIR is not the test BMU)"))
+    f5 = find_f5(logs)
+    results.append(("read_rate", *check_read_rate(logs, f5)))
+    results.append(("records", *check_records(logs, f5)))
+    results.append(("truth_replay", *check_truth(logs)))
+    results.append(("hop_hold", *check_hold(logs)))
+    if test_bmu:
+        results.append(("balance", *check_balance(logs)))
+    else:
+        results.append(("balance", True, "SKIP bench script only (BMU_DIR is not the test BMU)"))
+    results.append(("pdu", *check_pdu(logs)))
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("directory", type=Path, help="run directory with n0.log..n5.log")
+    parser.add_argument("--no-bench-script", action="store_true",
+                        help="the BMU is not the test BMU: skip the bench-only items")
     args = parser.parse_args()
 
     logs = {}
@@ -535,18 +746,10 @@ def main() -> int:
     if not any(e.direction == "RX" for e in logs[1]):
         raise SystemExit("n1 logged no frame")
 
-    results = [
-        ("addressed", check_addressed(logs)),
-        ("served", check_served(logs)),
-        ("read_rate", check_read_rate(logs)),
-        ("records", check_records(logs)),
-        ("truth_replay", check_truth(logs)),
-        ("hop_hold", check_hold(logs)),
-        ("balance", check_balance(logs)),
-    ]
-    for name, (ok, detail) in results:
+    results = smoke_results(logs, test_bmu=not args.no_bench_script)
+    for name, ok, detail in results:
         print(f"{name}: {'ok' if ok else 'FAIL'} {detail}")
-    return 0 if all(ok for _, (ok, _) in results) else 1
+    return 0 if all(ok for _, ok, _ in results) else 1
 
 
 if __name__ == "__main__":

@@ -13,6 +13,12 @@ wrap it; nothing here depends on Zephyr, allocates, prints or uses libm. The des
 The pack starts with the F1 (aged cell 6), F2 (cell 13 too full) and F3 (loose thermal pad on
 module 3) faults built into `pack_default_params`, so every node sees the same rig.
 
+The PDU (n5, `pdu/src/main.c`) talks to the BMU on USART1 and broadcasts the pack inputs on
+UART4 every 10 ms; it keeps its own pack copy for the pack voltage. Precharge has a fixed RC
+time constant of 60 ms (`PRECHARGE_TAU_MS`), a main contactor closes only at >= 90 % of the
+pack voltage, the limits apply 20 ms after their LIMITS frame, and 500 ms without LIMITS opens
+everything.
+
 ## Tests
 
 All builds and tests run on the cluster (never on a laptop):
@@ -38,3 +44,158 @@ All builds and tests run on the cluster (never on a laptop):
 Scripts: A is a plain charge/drive run with no BMU (12 A / 60 A fixed), B the same run with a
 good scripted BMU (charge taper, balancing, discharge derating), C a run with the contactors
 open and every cell bleeding. Times in the scripts are step indexes (1 step = 10 ms).
+
+## Validator (bms-03a)
+
+`tools/check_bms.py RUN_DIR` checks the protocol rules of `docs/SCENARIO.md` section 8 from the
+n1..n5 logs only (never the BMU console): one `<id>: PASS|FAIL <details>` line each for
+`chain-crc`, `auto-address`, `measure-rate`, `snapshot-sync`, `limits-rate`, `precharge`,
+`comms-loss`, `bad-record`, `contactor-under-load` and `chain-utilization`, and a `not computed`
+line for each physics check (`charge-taper`, `undervoltage`, `thermal`, `soc-accuracy`,
+`balancing`) until task bms-03c. Every FAIL names the time, the node and the evidence line; a
+check without its evidence FAILs with `not reached`. `tools/scenario.sh` builds the apps
+(`west`, copied to `/tmp/vc`), runs the 41 virtual second plan with the test BMU and runs the
+checker; `tools/tests/test_check_bms.py` has one passing and one failing synthetic excerpt per
+check.
+
+**Faults F4 and F5 and the lines added for the validator**
+
+- F4 (CMU, n2 and n3): from 22.0 s to 22.8 s n2 drops its DOWN transmit frames (`main.c` TX
+  thread) and n3 drops its UP receive bytes (`line_closed`), both ways. n2 and n3 log
+  `FAULT F4 start t=<us>` and `FAULT F4 end t=<us>` on their own clocks.
+- F5 (CMU, n4 only): the first READ_ALL that reaches n4 after 10.0 s goes up with its CRC
+  byte flipped and its data corrupted: cell 1 of n4's record reads 2500 mV, below the UV
+  limit, so a BMU that ignores CRCs sees a bad cell and would cut the discharge limit
+  (`model.c`, `f5_corrupt_record` + `f5_corrupt_crc`); every later record is good. n4 logs
+  `FAULT F5 t=<us>` (the frame's arrival stamp).
+- PDU (n5): `LIMITS dis=<0.1 A> chg=<0.1 A>` for every LIMITS frame it received; `OPEN t=<us>`
+  when the mains open (contactor state to 0 from RUN or RUN+PRECHARGE_OPEN, watchdog included).
+  `CONT state=<s> bus=<10 mV>`, `PHYS tick=`, `STATUS ...`, `WATCHDOG`, `INRUSH_BLOCKED` are
+  unchanged.
+
+**Runs**
+
+`tools/scenario.sh` on `bms03a-run-1` and `bms03a-run-2` (4 CPU / 6 GiB, 1500 s timeout, test
+BMU, 41 virtual s). The check lines are byte-identical:
+
+```
+chain-crc: PASS 0 bad frames received by n1..n5 (F5 record excluded)
+auto-address: PASS AUTO_ADDRESS once at 0.504s, 4 CMUs addressed, first READ_ALL 1.003s
+measure-rate: PASS 389 pairs, median 100.0 ms, p95 100.0 ms
+snapshot-sync: PASS 399 READ_ALL within 20 ms (max 2.4 ms)
+limits-rate: PASS 405 LIMITS frames, max gap 100 ms, no WATCHDOG
+precharge: PASS F6 detected at 1.001s (399 ms), retry at 1.201s (+200 ms), mains at 1.401s
+comms-loss: FAIL n5 21.903s last good module-3 data at n2; no LIMITS 0/0 after it
+bad-record: PASS bad record at 10.003s, re-read at 10.103s (+100 ms), no limit change
+contactor-under-load: PASS no contactor opening (mains never opened)
+chain-utilization: PASS busiest segment n1 UP busy 7.5% over 40.805s
+charge-taper: not computed (task bms-03c)
+undervoltage: not computed (task bms-03c)
+thermal: not computed (task bms-03c)
+soc-accuracy: not computed (task bms-03c)
+balancing: not computed (task bms-03c)
+```
+
+The test BMU is not the reference. Reading `test_bmu/src/main.c`:
+
+- `chain-crc`: predicts PASS: it only sends frames built with `chain_frame_build`; the one bad
+  CRC on the wire is F5's, which the check excludes.
+- `auto-address`: predicts PASS: one AUTO_ADDRESS at 0.5 s, READ_ALL from 1.0 s.
+- `measure-rate`, `snapshot-sync`: predict PASS: SNAPSHOT then READ_ALL 2 ms later on a 100 ms
+  grid from 1.0 s to 40.9 s.
+- `limits-rate`: predicts PASS: LIMITS 600/120 every 100 ms from 0.5 s, no gap over 120 ms.
+- `precharge`: predicts PASS: CONTACTORS 1 at 0.6 s, 0 at 1.0 s, 1 at 1.2 s, 2 when GET_BUS
+  shows 90% (F6 400 ms / 200 ms retry), never INRUSH_BLOCKED.
+- `comms-loss`: predicts FAIL: it never lowers the limits to 0 and never PINGs during F4
+  (PING is only sent 0.35-0.7 s), so `no LIMITS 0/0 after it` is right.
+- `bad-record`: predicts PASS (marginal): it never reacts to the bad CRC (it drops it), but
+  its fixed 100 ms poll's next READ_ALL reaches n4 at 10.103 s, 100 ms after the bad record's
+  frame arrived at n4 at 10.003 s. The check allows 5 ms of hop jitter and sees no limit
+  change.
+- `contactor-under-load`: predicts PASS: it opens nothing (mains stay closed after 1.4 s).
+- `chain-utilization`: predicts PASS: the chain is mostly idle (7.5%).
+
+## Physics checks (bms-03c)
+
+`tools/truth.py RUN_DIR [--summary]` reprints the true pack per physics tick from the n1..n5
+logs only (never the BMU console):
+
+- `PHYS tick= c= dis= chg=` (n5, every 10 ms): the contactor state and the current limits
+  that drive the pack step.
+- `SET_BALANCE` frames each CMU received (`RX UP`, cmd 0x05) and its own `RX PHY` log: the
+  bleed mask of that module, from the first physics tick after the frame arrived for
+  `duration * 10` ticks (0.1 pack minute = 10 ticks), as `chain.c` does. `BALANCE state=`
+  lines carry the same global view.
+- Every value not logged is replayed with `pack_ref.py` (the bit-identical mirror of
+  `common/pack_model.c`), stepped with those inputs. The true pack (section 5: all modules'
+  logged bleed masks) supplies the graded values; each CMU keeps its own copy with only its
+  own module's mask, so every `TRUTH tick=` (cell mV and thermistor 0.1 degC; n1 also pack
+  current 0.1 A and voltage 10 mV) and `SNAP` line is cross-checked against a replay of that
+  CMU's copy: any difference is a mismatches entry and fails every physics check (a log that
+  disagrees with the replay is not "true").
+- The graded true values are the model's doubles after each step: cell voltages (V), module
+  temperatures (degC), pack SoC (mean of the 16 cell SoCs); `t = tick * 0.01 s`.
+
+The five checks (all in `check_bms.py`, each prints `<id>: PASS|FAIL <details>`; a FAIL names
+the time, the cell or module and the true value; a check without its evidence FAILs with
+`not reached`; a replay mismatch FAILs `replay differs from the logged TRUTH`):
+
+- `charge-taper`: no true cell above 4.20 V; for each taper threshold the true max cell
+  crosses in the charge (4.15 V -> 6 A, 4.18 V -> 2 A, 4.20 V -> 0 A), the matching charge
+  limit change in n5's LIMITS within 200 ms of the crossing.
+- `undervoltage`: no true cell below 2.80 V; cell 6 stays above 2.85 V.
+- `thermal`: no true module above 60 degC; a discharge derating (LIMITS dis < 60 A) within
+  200 ms of the true hottest module crossing 50 degC.
+- `soc-accuracy`: n5's STATUS SoC (the STATUS frame n5 received) within +-5 % of the true
+  pack SoC in >= 90 % of samples, and within +-2 % from 1 s after the rest window (>= 17.0 s).
+- `balancing`: from the chain's SET_BALANCE frames (or the CMUs' `BALANCE state=1` lines):
+  only cells true above module min + 15 mV, at most 2 per module, none during discharge
+  (true current > 0.5 A), cell 13 (module 4 cell 0) bled in the rest window 13.0-16.0 s.
+
+`tools/tests/test_physics_checks.py` exercises the five checks on synthetic n1..n5 traces
+stepped by `pack_ref.py`: `Sim("good")` passes all five; `Sim("table_bmu")` (derating tables
+every 100 ms on the true values) passes `charge-taper`, `undervoltage`, `thermal`;
+`Sim("no_bmu")` (fixed 60 A / 12 A) fails those three at the section 5 times (OV 12.01 s,
+UV 38.89 s, module 3 60 degC at 37.16 s, each within 0.1 s); one mutation per check fails
+it.
+
+**F5 data corruption (bms-03c)**
+
+F5 now corrupts n4's record data as well as its CRC: cell 1 of n4's record reads 2500 mV
+(`F5_BAD_CELL_MV` in `model.c`, `f5_corrupt_record`) in the one READ_ALL after 10.0 s that
+goes out with the flipped CRC; `bad-record` still holds (the test BMU ignores CRCs but its
+fixed limits never change; its next 100 ms READ_ALL is the re-read).
+
+**Runs (`bms03c-run-1`, `bms03c-run-2`)**
+
+`tools/scenario.sh` with the test BMU (fixed 60 A / 12 A, no balancing schedule, fixed STATUS
+SoC 71.2 %), 4 CPU / 6 GiB, timeout 1500. The 15 check lines are byte-identical in
+`bms03c-run-1` and `bms03c-run-2`:
+
+```
+chain-crc: PASS 0 bad frames received by n1..n5 (F5 record excluded)
+auto-address: PASS AUTO_ADDRESS once at 0.504s, 4 CMUs addressed, first READ_ALL 1.003s
+measure-rate: PASS 389 pairs, median 100.0 ms, p95 100.0 ms
+snapshot-sync: PASS 399 READ_ALL within 20 ms (max 2.4 ms)
+limits-rate: PASS 405 LIMITS frames, max gap 100 ms, no WATCHDOG
+precharge: PASS F6 detected at 1.001s (399 ms), retry at 1.201s (+200 ms), mains at 1.401s
+comms-loss: FAIL n5 21.903s last good module-3 data at n2; no LIMITS 0/0 after it
+bad-record: PASS bad record at 10.003s, re-read at 10.103s (+100 ms), no limit change
+contactor-under-load: PASS no contactor opening (mains never opened)
+chain-utilization: PASS busiest segment n1 UP busy 7.5% over 40.805s
+charge-taper: FAIL n5 12.01s cell 13 true 4.200 V > 4.20 V (100 samples)
+undervoltage: FAIL n5 38.89s cell 6 true 2.795 V < 2.80 V (12 samples)
+thermal: FAIL n5 37.16s module 3 true 60.02 degC > 60 degC (286 samples)
+soc-accuracy: FAIL n5 17.099s STATUS SoC 71.2% true 81.3% (> +-2% 1 s after the rest window)
+balancing: PASS 1 balance decisions checked; cell 13 bled from 13.500s for 1 decision(s) in the rest window
+```
+
+The test BMU never derates, so the three safety checks FAIL at the section 5 "no BMU"
+column: cell 13 crosses 4.20 V at 12.01 s (pack_sim 12.01 s), cell 6 falls below 2.80 V at
+38.89 s (pack_sim 38.89 s), module 3 crosses 60 degC at 37.16 s (pack_sim's table gives
+module 3 50 degC at 35.48 s and 67.7 degC peak, "60 degC near 36-37 s"; the replay's 60 degC
+crossing is 37.16 s). No difference over 0.2 s; the simulated CMUs' TRUTH/SNAP lines match
+the pack_ref replay at every tick (the same times as pack_sim's "no BMU" run). `soc-accuracy`
+FAILs because the test BMU reports a fixed 71.2 % while the true pack is at 81.3 % a second
+after the rest window; `balancing` PASSes on its single SET_BALANCE (module 4, 13.5 s,
+cell 13).

@@ -50,7 +50,11 @@ PHYS tick=46 c=2 dis=600 chg=120
 PHYS tick=47 c=2 dis=600 chg=120
 PHYS tick=48 c=2 dis=600 chg=120
 PHYS tick=49 c=2 dis=600 chg=120
+RX t_us=500000 a506110002580078ea57
 PHYS tick=50 c=2 dis=600 chg=120
+TX t_us=500200 a5069100025800783e77
+RX t_us=501000 a50b120002c80d480f3c00fd00524b
+TX t_us=501200 a50492000000b3fd
 PHYS tick=51 c=2 dis=600 chg=120
 PHYS tick=52 c=2 dis=600 chg=120
 PHYS tick=53 c=2 dis=600 chg=120
@@ -60,7 +64,14 @@ PHYS tick=56 c=2 dis=600 chg=120
 PHYS tick=57 c=2 dis=600 chg=120
 PHYS tick=58 c=2 dis=600 chg=120
 PHYS tick=59 c=2 dis=600 chg=120
+RX t_us=600000 a5031000014c5e
+RX t_us=600000 a506110002580078ea57
 PHYS tick=60 c=2 dis=600 chg=120
+CONT state=1 bus=0
+TX t_us=600200 a50590000100005cab
+TX t_us=600200 a5069100025800783e77
+RX t_us=601000 a50b120002c80d480f3c00fd00524b
+TX t_us=601200 a50492000000b3fd
 PHYS tick=61 c=2 dis=600 chg=120
 PHYS tick=62 c=2 dis=600 chg=120
 PHYS tick=63 c=2 dis=600 chg=120
@@ -70,7 +81,11 @@ PHYS tick=66 c=2 dis=600 chg=120
 PHYS tick=67 c=2 dis=600 chg=120
 PHYS tick=68 c=2 dis=600 chg=120
 PHYS tick=69 c=2 dis=600 chg=120
+RX t_us=700000 a506110002580078ea57
 PHYS tick=70 c=2 dis=600 chg=120
+TX t_us=700200 a5069100025800783e77
+RX t_us=701000 a50b120002c80d480f3c00fd00524b
+TX t_us=701200 a50492000000b3fd
 PHYS tick=71 c=2 dis=600 chg=120
 PHYS tick=72 c=2 dis=600 chg=120
 PHYS tick=73 c=2 dis=600 chg=120
@@ -80,7 +95,11 @@ PHYS tick=76 c=2 dis=600 chg=120
 PHYS tick=77 c=2 dis=600 chg=120
 PHYS tick=78 c=2 dis=600 chg=120
 PHYS tick=79 c=2 dis=600 chg=120
+RX t_us=800000 a506110002580078ea57
 PHYS tick=80 c=2 dis=600 chg=120
+TX t_us=800200 a5069100025800783e77
+RX t_us=801000 a50b120002c80d480f3c00fd00524b
+TX t_us=801200 a50492000000b3fd
 PHYS tick=81 c=2 dis=600 chg=120
 PHYS tick=82 c=2 dis=600 chg=120
 PHYS tick=83 c=2 dis=600 chg=120
@@ -90,7 +109,11 @@ PHYS tick=86 c=2 dis=600 chg=120
 PHYS tick=87 c=2 dis=600 chg=120
 PHYS tick=88 c=2 dis=600 chg=120
 PHYS tick=89 c=2 dis=600 chg=120
+RX t_us=900000 a506110002580078ea57
 PHYS tick=90 c=2 dis=600 chg=120
+TX t_us=900200 a5069100025800783e77
+RX t_us=901000 a50b120002c80d480f3c00fd00524b
+TX t_us=901200 a50492000000b3fd
 PHYS tick=91 c=2 dis=600 chg=120
 PHYS tick=92 c=2 dis=600 chg=120
 PHYS tick=93 c=2 dis=600 chg=120
@@ -100,7 +123,14 @@ PHYS tick=96 c=2 dis=600 chg=120
 PHYS tick=97 c=2 dis=600 chg=120
 PHYS tick=98 c=2 dis=600 chg=120
 PHYS tick=99 c=2 dis=600 chg=120
+RX t_us=1000000 a5031000005c7f
+RX t_us=1000000 a506110002580078ea57
 PHYS tick=100 c=2 dis=600 chg=120
+CONT state=0 bus=0
+TX t_us=1000200 a50590000000006b9b
+TX t_us=1000200 a5069100025800783e77
+RX t_us=1001000 a50b120002c80d480f3c00fd00524b
+TX t_us=1001200 a50492000000b3fd
 PHYS tick=101 c=2 dis=600 chg=120
 PHYS tick=102 c=2 dis=600 chg=120
 PHYS tick=103 c=2 dis=600 chg=120
@@ -110,7 +140,11 @@ PHYS tick=106 c=2 dis=600 chg=120
 PHYS tick=107 c=2 dis=600 chg=120
 PHYS tick=108 c=2 dis=600 chg=120
 PHYS tick=109 c=2 dis=600 chg=120
+RX t_us=1100000 a506110002580078ea57
 PHYS tick=110 c=2 dis=600 chg=120
+TX t_us=1100200 a5069100025800783e77
+RX t_us=1101000 a50b120002c80d480f3c00fd00524b
+TX t_us=1101200 a50492000000b3fd
 PHYS tick=111 c=2 dis=600 chg=120
 PHYS tick=112 c=2 dis=600 chg=120
 PHYS tick=113 c=2 dis=600 chg=120
@@ -120,7 +154,14 @@ PHYS tick=116 c=2 dis=600 chg=120
 PHYS tick=117 c=2 dis=600 chg=120
 PHYS tick=118 c=2 dis=600 chg=120
 PHYS tick=119 c=2 dis=600 chg=120
+RX t_us=1200000 a506110002580078ea57
 PHYS tick=120 c=2 dis=600 chg=120
+RX t_us=1200200 a5031000014c5e
+TX t_us=1200200 a5069100025800783e77
+CONT state=1 bus=0
+TX t_us=1200400 a50590000100005cab
+RX t_us=1201000 a50b120002c80d480f3c00fd00524b
+TX t_us=1201200 a50492000000b3fd
 PHYS tick=121 c=2 dis=600 chg=120
 PHYS tick=122 c=2 dis=600 chg=120
 PHYS tick=123 c=2 dis=600 chg=120
@@ -130,27 +171,82 @@ PHYS tick=126 c=2 dis=600 chg=120
 PHYS tick=127 c=2 dis=600 chg=120
 PHYS tick=128 c=2 dis=600 chg=120
 PHYS tick=129 c=2 dis=600 chg=120
+RX t_us=1300000 a506110002580078ea57
+RX t_us=1300000 a5021300f4dc
 PHYS tick=130 c=2 dis=600 chg=120
+TX t_us=1300200 a5069100025800783e77
+TX t_us=1300200 a5069300040e0000815f
+RX t_us=1301000 a50b120002c80d480f3c00fd00524b
+TX t_us=1301200 a50492000000b3fd
+RX t_us=1310000 a5021300f4dc
 PHYS tick=131 c=2 dis=600 chg=120
+TX t_us=1310200 a5069300076f0000b6d8
+RX t_us=1320000 a5021300f4dc
 PHYS tick=132 c=2 dis=600 chg=120
+TX t_us=1320200 a50693000a4100001299
+RX t_us=1330000 a5021300f4dc
 PHYS tick=133 c=2 dis=600 chg=120
+TX t_us=1330200 a50693000c9a0000a065
+RX t_us=1340000 a5021300f4dc
 PHYS tick=134 c=2 dis=600 chg=120
+TX t_us=1340200 a50693000e8e0000d2ae
+RX t_us=1350000 a5021300f4dc
 PHYS tick=135 c=2 dis=600 chg=120
+TX t_us=1350200 a5069300103000008ead
+RX t_us=1360000 a5021300f4dc
 PHYS tick=136 c=2 dis=600 chg=120
+TX t_us=1360200 a5069300118c00007387
+RX t_us=1370000 a5021300f4dc
 PHYS tick=137 c=2 dis=600 chg=120
+TX t_us=1370200 a506930012ad000059ad
+RX t_us=1380000 a5021300f4dc
+RX t_us=1380000 a5031000027c3d
 PHYS tick=138 c=2 dis=600 chg=120
+CONT state=2 bus=5800
+TX t_us=1380200 a5069300139f000084dc
+TX t_us=1380200 a50590000216a898cc
+RX t_us=1390000 a5021300f4dc
 PHYS tick=139 c=2 dis=600 chg=120
+TX t_us=1390200 a506930014680000b333
+RX t_us=1400000 a506110002580078ea57
+RX t_us=1400000 a5021300f4dc
 PHYS tick=140 c=2 dis=600 chg=120
+TX t_us=1400200 a5069100025800783e77
+TX t_us=1400200 a506930015100000b42e
+RX t_us=1401000 a50b120002c80d480f3c00fd00524b
+TX t_us=1401200 a50492000000b3fd
+RX t_us=1410000 a5021300f4dc
 PHYS tick=141 c=2 dis=600 chg=120
+TX t_us=1410200 a5069300159c0000fa15
+RX t_us=1420000 a5021300f4dc
 PHYS tick=142 c=2 dis=600 chg=120
+TX t_us=1420200 a5069300161000002ff2
+RX t_us=1430000 a5021300f4dc
 PHYS tick=143 c=2 dis=600 chg=120
+TX t_us=1430200 a50693001671000083a9
+RX t_us=1440000 a5021300f4dc
 PHYS tick=144 c=2 dis=600 chg=120
+TX t_us=1440200 a506930016c200002406
+RX t_us=1450000 a5021300f4dc
 PHYS tick=145 c=2 dis=600 chg=120
+TX t_us=1450200 a506930017050000f1d5
+RX t_us=1460000 a5021300f4dc
 PHYS tick=146 c=2 dis=600 chg=120
+TX t_us=1460200 a5069300173e0000c481
+RX t_us=1470000 a5021300f4dc
 PHYS tick=147 c=2 dis=600 chg=120
+TX t_us=1470200 a5069300176c0000f42f
+RX t_us=1480000 a5021300f4dc
 PHYS tick=148 c=2 dis=600 chg=120
+TX t_us=1480200 a5069300179300003b4c
+RX t_us=1490000 a5021300f4dc
 PHYS tick=149 c=2 dis=600 chg=120
+TX t_us=1490200 a506930017b40000381a
+RX t_us=1500000 a506110002580078ea57
 PHYS tick=150 c=2 dis=600 chg=120
+TX t_us=1500200 a5069100025800783e77
+RX t_us=1501000 a50b120002c80d480f3c00fd00524b
+TX t_us=1501200 a50492000000b3fd
 PHYS tick=151 c=2 dis=600 chg=120
 PHYS tick=152 c=2 dis=600 chg=120
 PHYS tick=153 c=2 dis=600 chg=120
@@ -160,7 +256,11 @@ PHYS tick=156 c=2 dis=600 chg=120
 PHYS tick=157 c=2 dis=600 chg=120
 PHYS tick=158 c=2 dis=600 chg=120
 PHYS tick=159 c=2 dis=600 chg=120
+RX t_us=1600000 a506110002580078ea57
 PHYS tick=160 c=2 dis=600 chg=120
+TX t_us=1600200 a5069100025800783e77
+RX t_us=1601000 a50b120002c80d480f3c00fd00524b
+TX t_us=1601200 a50492000000b3fd
 PHYS tick=161 c=2 dis=600 chg=120
 PHYS tick=162 c=2 dis=600 chg=120
 PHYS tick=163 c=2 dis=600 chg=120
@@ -170,7 +270,11 @@ PHYS tick=166 c=2 dis=600 chg=120
 PHYS tick=167 c=2 dis=600 chg=120
 PHYS tick=168 c=2 dis=600 chg=120
 PHYS tick=169 c=2 dis=600 chg=120
+RX t_us=1700000 a506110002580078ea57
 PHYS tick=170 c=2 dis=600 chg=120
+TX t_us=1700200 a5069100025800783e77
+RX t_us=1701000 a50b120002c80d480f3c00fd00524b
+TX t_us=1701200 a50492000000b3fd
 PHYS tick=171 c=2 dis=600 chg=120
 PHYS tick=172 c=2 dis=600 chg=120
 PHYS tick=173 c=2 dis=600 chg=120
@@ -180,7 +284,11 @@ PHYS tick=176 c=2 dis=600 chg=120
 PHYS tick=177 c=2 dis=600 chg=120
 PHYS tick=178 c=2 dis=600 chg=120
 PHYS tick=179 c=2 dis=600 chg=120
+RX t_us=1800000 a506110002580078ea57
 PHYS tick=180 c=2 dis=600 chg=120
+TX t_us=1800200 a5069100025800783e77
+RX t_us=1801000 a50b120002c80d480f3c00fd00524b
+TX t_us=1801200 a50492000000b3fd
 PHYS tick=181 c=2 dis=600 chg=120
 PHYS tick=182 c=2 dis=600 chg=120
 PHYS tick=183 c=2 dis=600 chg=120
@@ -190,7 +298,11 @@ PHYS tick=186 c=2 dis=600 chg=120
 PHYS tick=187 c=2 dis=600 chg=120
 PHYS tick=188 c=2 dis=600 chg=120
 PHYS tick=189 c=2 dis=600 chg=120
+RX t_us=1900000 a506110002580078ea57
 PHYS tick=190 c=2 dis=600 chg=120
+TX t_us=1900200 a5069100025800783e77
+RX t_us=1901000 a50b120002c80d480f3c00fd00524b
+TX t_us=1901200 a50492000000b3fd
 PHYS tick=191 c=2 dis=600 chg=120
 PHYS tick=192 c=2 dis=600 chg=120
 PHYS tick=193 c=2 dis=600 chg=120
@@ -200,7 +312,11 @@ PHYS tick=196 c=2 dis=600 chg=120
 PHYS tick=197 c=2 dis=600 chg=120
 PHYS tick=198 c=2 dis=600 chg=120
 PHYS tick=199 c=2 dis=600 chg=120
+RX t_us=2000000 a506110002580078ea57
 PHYS tick=200 c=2 dis=600 chg=120
+TX t_us=2000200 a5069100025800783e77
+RX t_us=2001000 a50b120002c80d480f3c00fd00524b
+TX t_us=2001200 a50492000000b3fd
 PHYS tick=201 c=2 dis=600 chg=120
 PHYS tick=202 c=2 dis=600 chg=120
 PHYS tick=203 c=2 dis=600 chg=120
@@ -210,7 +326,11 @@ PHYS tick=206 c=2 dis=600 chg=120
 PHYS tick=207 c=2 dis=600 chg=120
 PHYS tick=208 c=2 dis=600 chg=120
 PHYS tick=209 c=2 dis=600 chg=120
+RX t_us=2100000 a506110002580078ea57
 PHYS tick=210 c=2 dis=600 chg=120
+TX t_us=2100200 a5069100025800783e77
+RX t_us=2101000 a50b120002c80d480f3c00fd00524b
+TX t_us=2101200 a50492000000b3fd
 PHYS tick=211 c=2 dis=600 chg=120
 PHYS tick=212 c=2 dis=600 chg=120
 PHYS tick=213 c=2 dis=600 chg=120
@@ -220,7 +340,11 @@ PHYS tick=216 c=2 dis=600 chg=120
 PHYS tick=217 c=2 dis=600 chg=120
 PHYS tick=218 c=2 dis=600 chg=120
 PHYS tick=219 c=2 dis=600 chg=120
+RX t_us=2200000 a506110002580078ea57
 PHYS tick=220 c=2 dis=600 chg=120
+TX t_us=2200200 a5069100025800783e77
+RX t_us=2201000 a50b120002c80d480f3c00fd00524b
+TX t_us=2201200 a50492000000b3fd
 PHYS tick=221 c=2 dis=600 chg=120
 PHYS tick=222 c=2 dis=600 chg=120
 PHYS tick=223 c=2 dis=600 chg=120
@@ -230,7 +354,11 @@ PHYS tick=226 c=2 dis=600 chg=120
 PHYS tick=227 c=2 dis=600 chg=120
 PHYS tick=228 c=2 dis=600 chg=120
 PHYS tick=229 c=2 dis=600 chg=120
+RX t_us=2300000 a506110002580078ea57
 PHYS tick=230 c=2 dis=600 chg=120
+TX t_us=2300200 a5069100025800783e77
+RX t_us=2301000 a50b120002c80d480f3c00fd00524b
+TX t_us=2301200 a50492000000b3fd
 PHYS tick=231 c=2 dis=600 chg=120
 PHYS tick=232 c=2 dis=600 chg=120
 PHYS tick=233 c=2 dis=600 chg=120
@@ -240,7 +368,11 @@ PHYS tick=236 c=2 dis=600 chg=120
 PHYS tick=237 c=2 dis=600 chg=120
 PHYS tick=238 c=2 dis=600 chg=120
 PHYS tick=239 c=2 dis=600 chg=120
+RX t_us=2400000 a506110002580078ea57
 PHYS tick=240 c=2 dis=600 chg=120
+TX t_us=2400200 a5069100025800783e77
+RX t_us=2401000 a50b120002c80d480f3c00fd00524b
+TX t_us=2401200 a50492000000b3fd
 PHYS tick=241 c=2 dis=600 chg=120
 PHYS tick=242 c=2 dis=600 chg=120
 PHYS tick=243 c=2 dis=600 chg=120
@@ -250,7 +382,11 @@ PHYS tick=246 c=2 dis=600 chg=120
 PHYS tick=247 c=2 dis=600 chg=120
 PHYS tick=248 c=2 dis=600 chg=120
 PHYS tick=249 c=2 dis=600 chg=120
+RX t_us=2500000 a506110002580078ea57
 PHYS tick=250 c=2 dis=600 chg=120
+TX t_us=2500200 a5069100025800783e77
+RX t_us=2501000 a50b120002c80d480f3c00fd00524b
+TX t_us=2501200 a50492000000b3fd
 PHYS tick=251 c=2 dis=600 chg=120
 PHYS tick=252 c=2 dis=600 chg=120
 PHYS tick=253 c=2 dis=600 chg=120
@@ -260,7 +396,11 @@ PHYS tick=256 c=2 dis=600 chg=120
 PHYS tick=257 c=2 dis=600 chg=120
 PHYS tick=258 c=2 dis=600 chg=120
 PHYS tick=259 c=2 dis=600 chg=120
+RX t_us=2600000 a506110002580078ea57
 PHYS tick=260 c=2 dis=600 chg=120
+TX t_us=2600200 a5069100025800783e77
+RX t_us=2601000 a50b120002c80d480f3c00fd00524b
+TX t_us=2601200 a50492000000b3fd
 PHYS tick=261 c=2 dis=600 chg=120
 PHYS tick=262 c=2 dis=600 chg=120
 PHYS tick=263 c=2 dis=600 chg=120
@@ -270,7 +410,11 @@ PHYS tick=266 c=2 dis=600 chg=120
 PHYS tick=267 c=2 dis=600 chg=120
 PHYS tick=268 c=2 dis=600 chg=120
 PHYS tick=269 c=2 dis=600 chg=120
+RX t_us=2700000 a506110002580078ea57
 PHYS tick=270 c=2 dis=600 chg=120
+TX t_us=2700200 a5069100025800783e77
+RX t_us=2701000 a50b120002c80d480f3c00fd00524b
+TX t_us=2701200 a50492000000b3fd
 PHYS tick=271 c=2 dis=600 chg=120
 PHYS tick=272 c=2 dis=600 chg=120
 PHYS tick=273 c=2 dis=600 chg=120
@@ -280,7 +424,11 @@ PHYS tick=276 c=2 dis=600 chg=120
 PHYS tick=277 c=2 dis=600 chg=120
 PHYS tick=278 c=2 dis=600 chg=120
 PHYS tick=279 c=2 dis=600 chg=120
+RX t_us=2800000 a506110002580078ea57
 PHYS tick=280 c=2 dis=600 chg=120
+TX t_us=2800200 a5069100025800783e77
+RX t_us=2801000 a50b120002c80d480f3c00fd00524b
+TX t_us=2801200 a50492000000b3fd
 PHYS tick=281 c=2 dis=600 chg=120
 PHYS tick=282 c=2 dis=600 chg=120
 PHYS tick=283 c=2 dis=600 chg=120
@@ -290,7 +438,11 @@ PHYS tick=286 c=2 dis=600 chg=120
 PHYS tick=287 c=2 dis=600 chg=120
 PHYS tick=288 c=2 dis=600 chg=120
 PHYS tick=289 c=2 dis=600 chg=120
+RX t_us=2900000 a506110002580078ea57
 PHYS tick=290 c=2 dis=600 chg=120
+TX t_us=2900200 a5069100025800783e77
+RX t_us=2901000 a50b120002c80d480f3c00fd00524b
+TX t_us=2901200 a50492000000b3fd
 PHYS tick=291 c=2 dis=600 chg=120
 PHYS tick=292 c=2 dis=600 chg=120
 PHYS tick=293 c=2 dis=600 chg=120
@@ -300,7 +452,11 @@ PHYS tick=296 c=2 dis=600 chg=120
 PHYS tick=297 c=2 dis=600 chg=120
 PHYS tick=298 c=2 dis=600 chg=120
 PHYS tick=299 c=2 dis=600 chg=120
+RX t_us=3000000 a506110002580078ea57
 PHYS tick=300 c=2 dis=600 chg=120
+TX t_us=3000200 a5069100025800783e77
+RX t_us=3001000 a50b120002c80d480f3c00fd00524b
+TX t_us=3001200 a50492000000b3fd
 PHYS tick=301 c=2 dis=600 chg=120
 PHYS tick=302 c=2 dis=600 chg=120
 PHYS tick=303 c=2 dis=600 chg=120
@@ -310,7 +466,11 @@ PHYS tick=306 c=2 dis=600 chg=120
 PHYS tick=307 c=2 dis=600 chg=120
 PHYS tick=308 c=2 dis=600 chg=120
 PHYS tick=309 c=2 dis=600 chg=120
+RX t_us=3100000 a506110002580078ea57
 PHYS tick=310 c=2 dis=600 chg=120
+TX t_us=3100200 a5069100025800783e77
+RX t_us=3101000 a50b120002c80d480f3c00fd00524b
+TX t_us=3101200 a50492000000b3fd
 PHYS tick=311 c=2 dis=600 chg=120
 PHYS tick=312 c=2 dis=600 chg=120
 PHYS tick=313 c=2 dis=600 chg=120
@@ -320,7 +480,11 @@ PHYS tick=316 c=2 dis=600 chg=120
 PHYS tick=317 c=2 dis=600 chg=120
 PHYS tick=318 c=2 dis=600 chg=120
 PHYS tick=319 c=2 dis=600 chg=120
+RX t_us=3200000 a506110002580078ea57
 PHYS tick=320 c=2 dis=600 chg=120
+TX t_us=3200200 a5069100025800783e77
+RX t_us=3201000 a50b120002c80d480f3c00fd00524b
+TX t_us=3201200 a50492000000b3fd
 PHYS tick=321 c=2 dis=600 chg=120
 PHYS tick=322 c=2 dis=600 chg=120
 PHYS tick=323 c=2 dis=600 chg=120
@@ -330,7 +494,11 @@ PHYS tick=326 c=2 dis=600 chg=120
 PHYS tick=327 c=2 dis=600 chg=120
 PHYS tick=328 c=2 dis=600 chg=120
 PHYS tick=329 c=2 dis=600 chg=120
+RX t_us=3300000 a506110002580078ea57
 PHYS tick=330 c=2 dis=600 chg=120
+TX t_us=3300200 a5069100025800783e77
+RX t_us=3301000 a50b120002c80d480f3c00fd00524b
+TX t_us=3301200 a50492000000b3fd
 PHYS tick=331 c=2 dis=600 chg=120
 PHYS tick=332 c=2 dis=600 chg=120
 PHYS tick=333 c=2 dis=600 chg=120
@@ -340,7 +508,11 @@ PHYS tick=336 c=2 dis=600 chg=120
 PHYS tick=337 c=2 dis=600 chg=120
 PHYS tick=338 c=2 dis=600 chg=120
 PHYS tick=339 c=2 dis=600 chg=120
+RX t_us=3400000 a506110002580078ea57
 PHYS tick=340 c=2 dis=600 chg=120
+TX t_us=3400200 a5069100025800783e77
+RX t_us=3401000 a50b120002c80d480f3c00fd00524b
+TX t_us=3401200 a50492000000b3fd
 PHYS tick=341 c=2 dis=600 chg=120
 PHYS tick=342 c=2 dis=600 chg=120
 PHYS tick=343 c=2 dis=600 chg=120
@@ -350,7 +522,11 @@ PHYS tick=346 c=2 dis=600 chg=120
 PHYS tick=347 c=2 dis=600 chg=120
 PHYS tick=348 c=2 dis=600 chg=120
 PHYS tick=349 c=2 dis=600 chg=120
+RX t_us=3500000 a506110002580078ea57
 PHYS tick=350 c=2 dis=600 chg=120
+TX t_us=3500200 a5069100025800783e77
+RX t_us=3501000 a50b120002c80d480f3c00fd00524b
+TX t_us=3501200 a50492000000b3fd
 PHYS tick=351 c=2 dis=600 chg=120
 PHYS tick=352 c=2 dis=600 chg=120
 PHYS tick=353 c=2 dis=600 chg=120
@@ -360,7 +536,11 @@ PHYS tick=356 c=2 dis=600 chg=120
 PHYS tick=357 c=2 dis=600 chg=120
 PHYS tick=358 c=2 dis=600 chg=120
 PHYS tick=359 c=2 dis=600 chg=120
+RX t_us=3600000 a506110002580078ea57
 PHYS tick=360 c=2 dis=600 chg=120
+TX t_us=3600200 a5069100025800783e77
+RX t_us=3601000 a50b120002c80d480f3c00fd00524b
+TX t_us=3601200 a50492000000b3fd
 PHYS tick=361 c=2 dis=600 chg=120
 PHYS tick=362 c=2 dis=600 chg=120
 PHYS tick=363 c=2 dis=600 chg=120
@@ -370,7 +550,11 @@ PHYS tick=366 c=2 dis=600 chg=120
 PHYS tick=367 c=2 dis=600 chg=120
 PHYS tick=368 c=2 dis=600 chg=120
 PHYS tick=369 c=2 dis=600 chg=120
+RX t_us=3700000 a506110002580078ea57
 PHYS tick=370 c=2 dis=600 chg=120
+TX t_us=3700200 a5069100025800783e77
+RX t_us=3701000 a50b120002c80d480f3c00fd00524b
+TX t_us=3701200 a50492000000b3fd
 PHYS tick=371 c=2 dis=600 chg=120
 PHYS tick=372 c=2 dis=600 chg=120
 PHYS tick=373 c=2 dis=600 chg=120
@@ -380,7 +564,11 @@ PHYS tick=376 c=2 dis=600 chg=120
 PHYS tick=377 c=2 dis=600 chg=120
 PHYS tick=378 c=2 dis=600 chg=120
 PHYS tick=379 c=2 dis=600 chg=120
+RX t_us=3800000 a506110002580078ea57
 PHYS tick=380 c=2 dis=600 chg=120
+TX t_us=3800200 a5069100025800783e77
+RX t_us=3801000 a50b120002c80d480f3c00fd00524b
+TX t_us=3801200 a50492000000b3fd
 PHYS tick=381 c=2 dis=600 chg=120
 PHYS tick=382 c=2 dis=600 chg=120
 PHYS tick=383 c=2 dis=600 chg=120
@@ -390,7 +578,11 @@ PHYS tick=386 c=2 dis=600 chg=120
 PHYS tick=387 c=2 dis=600 chg=120
 PHYS tick=388 c=2 dis=600 chg=120
 PHYS tick=389 c=2 dis=600 chg=120
+RX t_us=3900000 a506110002580078ea57
 PHYS tick=390 c=2 dis=600 chg=120
+TX t_us=3900200 a5069100025800783e77
+RX t_us=3901000 a50b120002c80d480f3c00fd00524b
+TX t_us=3901200 a50492000000b3fd
 PHYS tick=391 c=2 dis=600 chg=120
 PHYS tick=392 c=2 dis=600 chg=120
 PHYS tick=393 c=2 dis=600 chg=120
@@ -400,7 +592,11 @@ PHYS tick=396 c=2 dis=600 chg=120
 PHYS tick=397 c=2 dis=600 chg=120
 PHYS tick=398 c=2 dis=600 chg=120
 PHYS tick=399 c=2 dis=600 chg=120
+RX t_us=4000000 a506110002580078ea57
 PHYS tick=400 c=2 dis=600 chg=120
+TX t_us=4000200 a5069100025800783e77
+RX t_us=4001000 a50b120002c80d480f3c00fd00524b
+TX t_us=4001200 a50492000000b3fd
 PHYS tick=401 c=2 dis=600 chg=120
 PHYS tick=402 c=2 dis=600 chg=120
 PHYS tick=403 c=2 dis=600 chg=120
@@ -410,7 +606,11 @@ PHYS tick=406 c=2 dis=600 chg=120
 PHYS tick=407 c=2 dis=600 chg=120
 PHYS tick=408 c=2 dis=600 chg=120
 PHYS tick=409 c=2 dis=600 chg=120
+RX t_us=4100000 a506110002580078ea57
 PHYS tick=410 c=2 dis=600 chg=120
+TX t_us=4100200 a5069100025800783e77
+RX t_us=4101000 a50b120002c80d480f3c00fd00524b
+TX t_us=4101200 a50492000000b3fd
 PHYS tick=411 c=2 dis=600 chg=120
 PHYS tick=412 c=2 dis=600 chg=120
 PHYS tick=413 c=2 dis=600 chg=120
@@ -420,7 +620,11 @@ PHYS tick=416 c=2 dis=600 chg=120
 PHYS tick=417 c=2 dis=600 chg=120
 PHYS tick=418 c=2 dis=600 chg=120
 PHYS tick=419 c=2 dis=600 chg=120
+RX t_us=4200000 a506110002580078ea57
 PHYS tick=420 c=2 dis=600 chg=120
+TX t_us=4200200 a5069100025800783e77
+RX t_us=4201000 a50b120002c80d480f3c00fd00524b
+TX t_us=4201200 a50492000000b3fd
 PHYS tick=421 c=2 dis=600 chg=120
 PHYS tick=422 c=2 dis=600 chg=120
 PHYS tick=423 c=2 dis=600 chg=120
@@ -430,7 +634,11 @@ PHYS tick=426 c=2 dis=600 chg=120
 PHYS tick=427 c=2 dis=600 chg=120
 PHYS tick=428 c=2 dis=600 chg=120
 PHYS tick=429 c=2 dis=600 chg=120
+RX t_us=4300000 a506110002580078ea57
 PHYS tick=430 c=2 dis=600 chg=120
+TX t_us=4300200 a5069100025800783e77
+RX t_us=4301000 a50b120002c80d480f3c00fd00524b
+TX t_us=4301200 a50492000000b3fd
 PHYS tick=431 c=2 dis=600 chg=120
 PHYS tick=432 c=2 dis=600 chg=120
 PHYS tick=433 c=2 dis=600 chg=120
@@ -440,7 +648,11 @@ PHYS tick=436 c=2 dis=600 chg=120
 PHYS tick=437 c=2 dis=600 chg=120
 PHYS tick=438 c=2 dis=600 chg=120
 PHYS tick=439 c=2 dis=600 chg=120
+RX t_us=4400000 a506110002580078ea57
 PHYS tick=440 c=2 dis=600 chg=120
+TX t_us=4400200 a5069100025800783e77
+RX t_us=4401000 a50b120002c80d480f3c00fd00524b
+TX t_us=4401200 a50492000000b3fd
 PHYS tick=441 c=2 dis=600 chg=120
 PHYS tick=442 c=2 dis=600 chg=120
 PHYS tick=443 c=2 dis=600 chg=120
@@ -450,7 +662,11 @@ PHYS tick=446 c=2 dis=600 chg=120
 PHYS tick=447 c=2 dis=600 chg=120
 PHYS tick=448 c=2 dis=600 chg=120
 PHYS tick=449 c=2 dis=600 chg=120
+RX t_us=4500000 a506110002580078ea57
 PHYS tick=450 c=2 dis=600 chg=120
+TX t_us=4500200 a5069100025800783e77
+RX t_us=4501000 a50b120002c80d480f3c00fd00524b
+TX t_us=4501200 a50492000000b3fd
 PHYS tick=451 c=2 dis=600 chg=120
 PHYS tick=452 c=2 dis=600 chg=120
 PHYS tick=453 c=2 dis=600 chg=120
@@ -460,7 +676,11 @@ PHYS tick=456 c=2 dis=600 chg=120
 PHYS tick=457 c=2 dis=600 chg=120
 PHYS tick=458 c=2 dis=600 chg=120
 PHYS tick=459 c=2 dis=600 chg=120
+RX t_us=4600000 a506110002580078ea57
 PHYS tick=460 c=2 dis=600 chg=120
+TX t_us=4600200 a5069100025800783e77
+RX t_us=4601000 a50b120002c80d480f3c00fd00524b
+TX t_us=4601200 a50492000000b3fd
 PHYS tick=461 c=2 dis=600 chg=120
 PHYS tick=462 c=2 dis=600 chg=120
 PHYS tick=463 c=2 dis=600 chg=120
@@ -470,7 +690,11 @@ PHYS tick=466 c=2 dis=600 chg=120
 PHYS tick=467 c=2 dis=600 chg=120
 PHYS tick=468 c=2 dis=600 chg=120
 PHYS tick=469 c=2 dis=600 chg=120
+RX t_us=4700000 a506110002580078ea57
 PHYS tick=470 c=2 dis=600 chg=120
+TX t_us=4700200 a5069100025800783e77
+RX t_us=4701000 a50b120002c80d480f3c00fd00524b
+TX t_us=4701200 a50492000000b3fd
 PHYS tick=471 c=2 dis=600 chg=120
 PHYS tick=472 c=2 dis=600 chg=120
 PHYS tick=473 c=2 dis=600 chg=120
@@ -480,7 +704,11 @@ PHYS tick=476 c=2 dis=600 chg=120
 PHYS tick=477 c=2 dis=600 chg=120
 PHYS tick=478 c=2 dis=600 chg=120
 PHYS tick=479 c=2 dis=600 chg=120
+RX t_us=4800000 a506110002580078ea57
 PHYS tick=480 c=2 dis=600 chg=120
+TX t_us=4800200 a5069100025800783e77
+RX t_us=4801000 a50b120002c80d480f3c00fd00524b
+TX t_us=4801200 a50492000000b3fd
 PHYS tick=481 c=2 dis=600 chg=120
 PHYS tick=482 c=2 dis=600 chg=120
 PHYS tick=483 c=2 dis=600 chg=120
@@ -490,7 +718,11 @@ PHYS tick=486 c=2 dis=600 chg=120
 PHYS tick=487 c=2 dis=600 chg=120
 PHYS tick=488 c=2 dis=600 chg=120
 PHYS tick=489 c=2 dis=600 chg=120
+RX t_us=4900000 a506110002580078ea57
 PHYS tick=490 c=2 dis=600 chg=120
+TX t_us=4900200 a5069100025800783e77
+RX t_us=4901000 a50b120002c80d480f3c00fd00524b
+TX t_us=4901200 a50492000000b3fd
 PHYS tick=491 c=2 dis=600 chg=120
 PHYS tick=492 c=2 dis=600 chg=120
 PHYS tick=493 c=2 dis=600 chg=120
@@ -500,7 +732,11 @@ PHYS tick=496 c=2 dis=600 chg=120
 PHYS tick=497 c=2 dis=600 chg=120
 PHYS tick=498 c=2 dis=600 chg=120
 PHYS tick=499 c=2 dis=600 chg=120
+RX t_us=5000000 a506110002580078ea57
 PHYS tick=500 c=2 dis=600 chg=120
+TX t_us=5000200 a5069100025800783e77
+RX t_us=5001000 a50b120002c80d480f3c00fd00524b
+TX t_us=5001200 a50492000000b3fd
 PHYS tick=501 c=2 dis=600 chg=120
 PHYS tick=502 c=2 dis=600 chg=120
 PHYS tick=503 c=2 dis=600 chg=120
@@ -510,7 +746,11 @@ PHYS tick=506 c=2 dis=600 chg=120
 PHYS tick=507 c=2 dis=600 chg=120
 PHYS tick=508 c=2 dis=600 chg=120
 PHYS tick=509 c=2 dis=600 chg=120
+RX t_us=5100000 a506110002580078ea57
 PHYS tick=510 c=2 dis=600 chg=120
+TX t_us=5100200 a5069100025800783e77
+RX t_us=5101000 a50b120002c80d480f3c00fd00524b
+TX t_us=5101200 a50492000000b3fd
 PHYS tick=511 c=2 dis=600 chg=120
 PHYS tick=512 c=2 dis=600 chg=120
 PHYS tick=513 c=2 dis=600 chg=120
@@ -520,7 +760,11 @@ PHYS tick=516 c=2 dis=600 chg=120
 PHYS tick=517 c=2 dis=600 chg=120
 PHYS tick=518 c=2 dis=600 chg=120
 PHYS tick=519 c=2 dis=600 chg=120
+RX t_us=5200000 a506110002580078ea57
 PHYS tick=520 c=2 dis=600 chg=120
+TX t_us=5200200 a5069100025800783e77
+RX t_us=5201000 a50b120002c80d480f3c00fd00524b
+TX t_us=5201200 a50492000000b3fd
 PHYS tick=521 c=2 dis=600 chg=120
 PHYS tick=522 c=2 dis=600 chg=120
 PHYS tick=523 c=2 dis=600 chg=120

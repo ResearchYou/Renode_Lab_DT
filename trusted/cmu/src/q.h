@@ -65,6 +65,10 @@ void tx_put(uint8_t line, bool hold, uint32_t rx_us, const uint8_t *d, size_t n)
 /* The RX thread's exit for a chain frame from UP or DOWN (the handlers take mutexes). */
 void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx_us);
 
+/* F4: n2 drops its DOWN transmit bytes, n3 drops UP receive bytes, 22.0-22.8 s. */
+bool f4_drop_tx(void);
+bool f4_drop_rx(void);
+
 /* The global balance view, shown by BALANCE lines. */
 void log_balance(uint8_t state, const uint8_t *masks);
 

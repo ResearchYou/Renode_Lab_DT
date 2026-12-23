@@ -57,3 +57,43 @@ size_t record_encode_latch(bool with_shunt, uint8_t *out)
 	k_mutex_unlock(&display_mutex);
 	return chain_rec_encode(&r, with_shunt, out);
 }
+
+/* F5: cell 1 of the corrupted n4 record reads 2500 mV, below the UV limit. */
+#define F5_BAD_CELL_MV 2500u
+
+/* F5 (n4 only): the record built for the READ_ALL answered after 10.0 s carries cell 1 at
+ * 2500 mV (and the frame's CRC is flipped on the wire); every later READ_ALL record is good. */
+void f5_corrupt_record(uint8_t *record, size_t len)
+{
+	if (len >= CHAIN_RECORD_LEN) {
+		record[2] = (uint8_t)(F5_BAD_CELL_MV >> 8);
+		record[3] = (uint8_t)F5_BAD_CELL_MV;
+	}
+}
+
+#define F5_AFTER_US 10000000u
+static bool f5_done;
+static bool f5_crc_pending;
+
+bool f5_corrupt_now(uint32_t rx_us)
+{
+	char text[48];
+
+	if (node_index != 4u || f5_done || rx_us <= F5_AFTER_US) {
+		return false;
+	}
+	f5_done = true;
+	f5_crc_pending = true;
+	snprintk(text, sizeof(text), "FAULT F5 t=%u", rx_us);
+	log_line(text);
+	return true;
+}
+
+/* Flip CRC bits of a built frame so its check fails but its length is intact (F5 once). */
+void f5_corrupt_crc(uint8_t *frame, size_t len)
+{
+	if (f5_crc_pending && len >= CHAIN_OVERHEAD) {
+		f5_crc_pending = false;
+		frame[len - 1u] ^= 0x5Au;
+	}
+}
