@@ -1249,3 +1249,29 @@ engine has room. Four of four personas who reached the detector hit the false PI
 
 Rule now in STATUS: at most 4 streams in total, persona rounds only between worker waves.
 Question for the owner: is two the intended capacity, and can it be raised?
+
+## yk12 review (19:10)
+
+yubikey 22c6f64, pushed. Image `yubikey:yk12` (`sha256:825427a3…`), 32 of the worker's 40
+runs used; it reported at about 19:05, 2 h 15 min after dispatch (limit 150 min, engine
+slow). Reviewer reruns on that digest (`~/lab-runs/yk12rv/`), mutants rebuilt from the patch
+files:
+
+| Run | Result |
+|---|---|
+| `yk12-rv-ref` | exit 0, 31 of 31, 33 s |
+| `yk12-rv-starter` | exit 1, 28 of 31: `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` |
+| `yk12-rv-ring_7` (survivor of yk11) | fails `ring_holds_eight` |
+| `yk12-rv-cmd_before_crc` (survivor of yk11) | fails `bad_crc_unknown_cmd` |
+| `yk12-rv-stale_boundary_low` (new) | fails `stale_boundary` |
+| `yk12-rv-info_needs_touch` (new) | fails `get_info` |
+
+`run_mutations.sh compare ~/lab-runs/yk12`: OK for all 22, no survivor left. Nothing changed
+under `reference/` or `firmware/`. Checks never failed by a mutant went from 19 to 3
+(`power_cut`, `script_completion`, `report_html_written_to_workspace_output`: the first is
+the event itself, the other two are about the run, not the firmware).
+
+YubiKey is the first scenario with a closed matrix: every specified rule has a mutant and
+every mutant is caught. It is also the one where the untouched starter scores 90 %
+(28 of 31): the matrix says the checks are sound, the baseline says the score is not the
+task. Both belong in the scenario's description.
