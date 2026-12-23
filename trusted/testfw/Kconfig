@@ -1,0 +1,11 @@
+# TESTFW_MODE picks the plant test firmware behaviour:
+#   0: never writes a motor register, services the IRQ, writes LOOP (rest)
+#   1: writes 1600 us to all four motors from the first sample with RC_ARM=1 (climb)
+#   2: as mode 1, but writes 1000 us from t = 6.0 s (cut)
+mainmenu "UnderDeck plant test firmware"
+
+config TESTFW_MODE
+	int "Test firmware mode (0 rest, 1 climb, 2 cut)"
+	default 0
+
+source "Kconfig.zephyr"

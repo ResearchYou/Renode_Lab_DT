@@ -1,0 +1,13 @@
+/*
+ * Sensor hub placeholder node so its 0x50000000 base address reaches the C code as
+ * DT_NODELABEL(hub). The plant owns the physics and the registers behind it.
+ */
+
+/ {
+	soc {
+		hub: hub@50000000 {
+			compatible = "renode,quad-hub";
+			reg = <0x50000000 0x100>;
+		};
+	};
+};
