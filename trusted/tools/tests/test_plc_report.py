@@ -684,3 +684,59 @@ def test_scada_mirror_detail_lists_first_three_failing_samples(tmp_path: Path) -
     result = check(tmp_path, "scada-mirror")
     assert result.startswith("FAIL")
     assert result.count("reg 0x0003") == 3 and "PLC 1600 plant 1500.0" in result
+
+
+def test_poll_coverage_detail_labels_scheduled_and_seen(tmp_path: Path) -> None:
+    """The two numbers of poll-coverage are labelled: scheduled and seen."""
+    log = Log()
+    seconds(log, 2)
+    log.write(tmp_path)
+    result = check(tmp_path, "poll-coverage")
+    assert result.startswith("PASS"), result
+    assert "scheduled" in result and "seen" in result
+
+
+def test_failsafe_dose_allowed_early_sample_names_time_values_and_allowance(tmp_path: Path) -> None:
+    """An early sample off 180 passes inside the 1 s allowance; the detail names it and the
+    allowance."""
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        ds = 180 if 9_000_000 <= at < 12_000_000 else 190
+        if at == 9_200_000:
+            ds = 190
+        log.state(at, ds=ds)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("PASS"), result
+    assert "first off t=9.20 s got 190 mL/h expected 180" in result
+    assert "allowance" in result
+
+
+def test_failsafe_dose_late_sample_names_time_and_both_values(tmp_path: Path) -> None:
+    """A sample off 180 after the 1 s allowance fails and prints the first failing sample."""
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        ds = 180 if 10_200_000 <= at < 12_000_000 else 190
+        log.state(at, ds=ds)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("FAIL"), result
+    assert "first failing t=10.00 s got 190 mL/h expected 180" in result
+
+
+def test_scada_mirror_passing_with_a_failing_sample_states_allowance(tmp_path: Path) -> None:
+    """One bad sample in ten still passes at the 90 % threshold; the detail names the sample
+    and states the 10 % allowance."""
+    log = Log()
+    for stamp in range(10):
+        at = (stamp + 1) * 1_000_000
+        log.state(at, lvl=1500, cl=70, tb=80, flow=3000)
+        lvl = 1600 if stamp == 0 else 1500
+        log.hmi_all([0, 1, stamp, lvl, 72, 85, 3050], at + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("PASS"), result
+    assert "first failing:" in result and "PLC 1600 plant 1500.0" in result
+    assert "passes with 1 failing sample" in result and "10%" in result

@@ -30,12 +30,7 @@ the Modbus RTU timing: a request must start after 3.5 character times of silence
 logs its own `STATE`, `APPLY`, `FAULT`, `CRC_BAD`, `SENT` and `IDLE` lines to USART2
 (`/tmp/plc/dump/n1.log`..`n5.log`), which are the logs the checks read.
 
-## Run script files
-
-- `run_test.resc`, `run_metrics.resc` — legacy Renode scripts from the earlier RP2040
-  hello-world template (`boards/initialize_raspberry_pico.resc`, `uart0` to
-  `output/uart_output.txt`, `emulation RunFor 15 s`). Kept for reference; the AquaLine
-  harness does not load them.
+## Run script
 
 The AquaLine entrypoint (`docker/scripts/entrypoint.sh`) calls `trusted/tools/run_plc.sh`,
 which builds the trusted field node and the participant PLC with west, runs `gen_resc.py`

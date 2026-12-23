@@ -16,6 +16,11 @@ turbidity will spike and the chlorine analyzer is known to drop off the bus.
 |---|---|
 | VFD | Variable frequency drive: the motor controller of the intake pump (unit 1). Its `RUN` coil starts and stops the pump, `SPEED_PCT` sets the speed. |
 | HMI | Human-machine interface: the operator panel and alarm annunciator (unit 5). The PLC writes the alarm word, plant state, heartbeat and the mirror values to it once per second. |
+| PLC | Programmable logic controller: here the participant's STM32F4 firmware on machine `n0`, the Modbus master that reads the field devices, runs the control functions and writes the actuators and HMI. |
+| RS-485 | The multi-drop serial electrical standard the plant devices share: one twisted pair, half-duplex, every unit hears every frame; 19200 baud 8E1 here. |
+| Coil | A Modbus single-bit register (FC 0x01 read, FC 0x05 write); the actuator switches here are coils: VFD `RUN`, dosing pump `ENABLE`, tank `OUTLET_VALVE`. |
+| Holding register | A Modbus 16-bit read/write register (FC 0x03 read, FC 0x06/0x10 write); the actuator setpoints and the HMI block here are holding registers. |
+| Clearwell | The tank that stores treated water before it feeds the town; its `LEVEL_MM` input drives the pump hysteresis and its `OUTLET_VALVE` coil the turbidity interlock. |
 | RTU | Remote terminal unit; here also the Modbus RTU framing on the RS-485 bus: binary frames with a 16-bit CRC, ended by a silence of 3.5 characters. |
 | PDU | Protocol data unit: the part of a Modbus request after the unit id (function code, address, value). All addresses in this task are 0-based PDU addresses. |
 | NTU | Nephelometric turbidity unit: a measure of how cloudy the water is. The storm takes it from 0.8 to 6.5 NTU; the interlock closes the outlet above 4.00 NTU. |
@@ -58,19 +63,22 @@ Bus timing rules that the trusted nodes enforce:
 
 ## What the starter already does
 
-`firmware/src/` is a complete Modbus RTU master and scheduler. It compiles and passes the host
-tests (`firmware/tests/run.sh` checks the CRC vectors and frame building/parsing) and boots.
-`bus_uart.c` (interrupt RX ring buffer with per-byte timestamps, `bus_send`, `bus_read_frame`),
-`modbus.c` (CRC-16/MODBUS, request builder, response parser) and `transact.c` (retry policy,
-per-unit timeouts and statistics, online/offline tracking) are done. `sched.c` runs the poll
-table: units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2 every 1 s, the HMI block write
-every 1 s and again within 200 ms of an alarm change; an offline unit is probed once a second.
+`firmware/src/` is a complete Modbus RTU master and scheduler. It compiles and boots; the
+frame-layer host tests pass (`test_modbus.c`), and the sample control tests (`test_control.c`,
+run after them by `firmware/tests/run.sh`) fail on the four stubs and name each function.
+`bus_uart.c` (interrupt RX ring buffer with per-byte timestamps, `bus_send`, `bus_read_frame`), `modbus.c`
+(CRC-16/MODBUS, request builder, response parser) and `transact.c` (retry policy, per-unit
+timeouts and statistics, online/offline tracking) are done. `sched.c` runs the poll table:
+units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2 every 1 s, the HMI block write every
+1 s and again within 200 ms of an alarm change; an offline unit is probed once a second.
 `actions.c` turns replies into a control view, mirrors the values the PLC believes to the HMI,
 pushes changed actuator values to the bus and keeps the safe boot values: pump 60 % (running),
-dose 180 mL/h, valve open. The four functions in `firmware/src/control.c` are stubs that keep
-those safe defaults, so the plant runs with the pump at 60 % and the dose fixed at 180 mL/h
-and nothing is controlled by the level, chlorine or turbidity readings. The starter passes the
-bus-level checks and fails the plant checks (see "Where to start").
+dose 180 mL/h, valve open. The four functions in `firmware/src/control.c` are stubs that write
+safe outputs (pump off at 0 %, dose 180 mL/h, valve open, no alarm bits, state 0), so the plant
+runs with the pump off and the dose fixed at 180 mL/h and nothing is controlled by the level,
+chlorine or turbidity readings. The starter passes 18 of the 22 full-level checks (all bus
+checks) and fails the four plant checks `level-band`, `dose-response`, `turbidity-interlock`
+and `alarm-word` (see "Where to start").
 
 ## Your task: the four functions in `firmware/src/control.c`
 
@@ -89,6 +97,9 @@ VFD `FAULT_CODE`. Keep a pump state across calls:
 - stop the pump when `in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP` (running at
   > 90 % for 10 s overheats the motor, so use the 70 % control speed, not 100 %);
 - set `out->pump_run` and `out->speed_pct` (70 or 0). A safe default is pump off at 0 %.
+- when `in->level_valid` is false, `control_level` keeps the previous pump state (the level
+  neither starts nor stops the pump; the overtemp check still applies) and still writes the
+  current state to `out->pump_run` and `out->speed_pct`.
 
 After an overtemp stop the pump stays off while the level is between the thresholds (the stop
 clears the hysteresis state); it may start again only when a valid level reading is below
@@ -108,18 +119,31 @@ Residual chlorine in the clearwell must stay in **0.50..1.00 mg/L** (`CHLORINE_B
 in 0.01 mg/L (1.5 s transport delay); `in->cl_valid` is false while the analyzer is offline or
 its status is not valid.
 
-- PI controller toward 0.80 mg/L (`CHLORINE_TARGET_X100`); `now_us` lets you compute `dt`;
-  `CHLORINE_PI_KP` and `CHLORINE_PI_KI` are in `control.h` (start from `CHLORINE_DOSE_BASE_ML_H`
-  = 190 mL/h, the dose that holds 0.80 mg/L at base demand; the morning peak needs ~310 mL/h).
-- clamp the dose setpoint to 0..400 mL/h (`CHLORINE_DOSE_MAX_ML_H`) and stop the integrator
-  from winding up while the output is saturated.
+- `in->cl_x100` and `CHLORINE_TARGET_X100` are in 0.01 mg/L (`_x100`) units: the error in
+  mg/L is `error = (CHLORINE_TARGET_X100 - cl_x100) / 100.0f`. `CHLORINE_PI_KP` = 8.0 mL/h
+  per mg/L and `CHLORINE_PI_KI` = 12.0 mL/h per (mg/L s) are in `control.h`; `now_us` gives
+  `dt` in seconds since the previous valid call.
+- the integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that
+  holds 0.80 mg/L at base demand; the morning peak needs ~310 mL/h) on the first valid call,
+  and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.
+  The output is `integral + CHLORINE_PI_KP * error`, clamped to 0..400 mL/h
+  (`CHLORINE_DOSE_MAX_ML_H`); on the first valid call `dt = 0`, so the output is
+  `round(190 + Kp * error)`.
+- worked step: at the first valid call (`now_us = 0`) with `cl_x100 = 60` (0.60 mg/L),
+  `error = (80 - 60) / 100 = 0.20 mg/L`, `Kp * error = 8.0 * 0.20 = 1.6 mL/h` and `dt = 0`,
+  so the output is `round(190 + 1.6) = 192 mL/h`. One second later, still at `cl_x100 = 60`,
+  `dt = 1.0 s`, the integrator becomes `190 + 12.0 * 0.20 * 1.0 = 192.4 mL/h` and the output
+  is `round(192.4 + 1.6) = 194 mL/h`.
+- anti-windup (one line): if this call's candidate output `integral_new + Kp * error` would
+  exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous
+  integrator for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.
 - while `in->cl_valid == false` dose the fail-safe **180 mL/h**
   (`CHLORINE_DOSE_FAILSAFE_ML_H`) and **hold the integrator there**: on every call with
-  `cl_valid == false` set the integrator to 180 mL/h and return 180 mL/h at once (do not
-  integrate while the reading is missing). When the analyzer becomes valid again the
-  controller starts from the integrator at 180 mL/h and integrates from that moment on (the
-  `dt` of the first valid call is 0); from then on it runs the PI as above. This must apply
-  within 1 s of the analyzer going silent.
+  `cl_valid == false` set the integrator to 180 mL/h, set the time of that call so the next
+  valid call has `dt = 0`, and return 180 mL/h at once (do not integrate while the reading is
+  missing). When the analyzer becomes valid again the first valid call resets the integrator
+  to the 190 mL/h base dose and has `dt = 0`; from then on it runs the PI as above. This must
+  apply within 1 s of the analyzer going silent.
 - set `out->dose_ml_h`. A safe default is the fail-safe 180 mL/h.
 
 ### `interlock_turbidity(out, in, now_us)` — storm interlock (fault F4)
@@ -155,10 +179,11 @@ Fill in `out->alarms` (bits `ALARM_*` in `registers.h`) and `out->state` (`PLANT
 - bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;
 - bit 5 pump fault — `in->pump_valid && in->motor_fault != 0`;
 - state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3
-  (`PLANT_STATE_DEGRADED`) when the analyzer is not valid, else 1 (`PLANT_STATE_NORMAL`); 0
-  (`PLANT_STATE_STARTING`) before the first replies. State 0 is the boot value in `actions.c`
-  (the HMI writes it until the first `alarms_update` call), so `alarms_update` itself returns
-  only state 2, 3 or 1;
+  (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false (the analyzer is offline or its
+  `STATUS` valid bit is clear; `turb_valid` is not the flag for state 3), else 1
+  (`PLANT_STATE_NORMAL`); 0 (`PLANT_STATE_STARTING`) before the first replies. State 0 is the
+  boot value in `actions.c` (the HMI writes it until the first `alarms_update` call), so
+  `alarms_update` itself returns only state 2, 3 or 1;
 - call `sched_alarm_changed()` when the alarm word changes, so the HMI write follows within
   200 ms.
 
@@ -193,7 +218,9 @@ build did not fail). From a shell: `./.lab run --image <tag> --firmware . --coll
 /workspace/output` (or `docker-compose up digital-twin` locally). A build failure or a failed
 `firmware/tests/run.sh` still produces `results.json` and `report.html` (with the compiler or
 test error). `output/logs/n0.log` is your PLC console (useful, never graded); the checks read
-only the trusted nodes' logs.
+only the trusted nodes' logs. `firmware/tests/run.sh` now runs the frame-layer tests and the
+sample control tests in `test_control.c` (each named after the function it checks); use it as
+the fast loop before spending a twin run.
 
 ## The checks
 
@@ -201,7 +228,7 @@ Each line below is one check id that the report prints; the report shows PASS/FA
 numbers behind it, and an HTML timeline. A check that judges a fault window (F1..F5) fails
 when the run ends before that window or the window has no evidence:
 
-- `native-tests` — the host gate in `firmware/tests/run.sh` (CRC vectors, frame build/parse).
+- `native-tests` — the harness's frame-layer host gate (CRC vectors, frame build/parse); your own `firmware/tests/run.sh` also runs the sample control tests in `test_control.c` and is the fast loop before a twin run.
 - `build` — the PLC Zephyr ELF builds.
 - `crc-valid` — no PLC request on the bus has a bad CRC (the nodes' `CRC_BAD` lines are
   counted too: "N requests, M with a bad CRC").
@@ -240,17 +267,19 @@ when the run ends before that window or the window has no evidence:
 
 ## Where to start
 
-1. Run the untouched firmware once and read the FAIL lines. The starter keeps the pump at
-   60 %, the dose at 180 mL/h and the valve open, with no alarm bits, and fails these checks:
-   `scada-mirror`, `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`,
-   `failsafe-dose`, `alarm-word` (the tank runs dry, so the volume-dependent checks vary with
-   timing). Everything else already passes.
-2. Implement `control_level` first (state variable + hysteresis + overtemp stop) and run.
+1. Run `firmware/tests/run.sh` first: the frame tests pass and the control sample tests
+   fail, naming the four stub functions. For the twin run, the untouched starter leaves the
+   pump off at 0 % speed, the dose at 180 mL/h, the valve open and the alarm word 0; it
+   passes 18 of 22 checks and fails `level-band`, `dose-response`, `turbidity-interlock` and
+   `alarm-word`.
+2. Implement `control_level` first (state variable + hysteresis + overtemp stop) and check
+   with `firmware/tests/run.sh`.
 3. Implement `interlock_turbidity` and `alarms_update` (bit 1, the state, and
    `sched_alarm_changed()`); note the offline bits 0, 5 and 6 must survive from
    `sched_alarms() & ALARM_SCHED_MASK`.
 4. Implement `control_chlorine` last: start the integrator at 190 mL/h, clamp, anti-windup,
    and the 180 mL/h path while `cl_valid` is false.
-5. If you get stuck, run the `hint` command (it prints the raw hint ladder), and read the
-   console log `output/logs/n0.log` for your own `PLC` lines. Re-run after every change; the
-   whole run takes ~2 minutes on the cluster.
+5. Run the twin once when the host tests pass. If a check still fails, read the report's
+   detail and the logs before changing anything; if you get stuck, run the `hint` command
+   (it prints the raw hint ladder), and read the console log `output/logs/n0.log` for your
+   own `PLC` lines. Re-run after every change; the whole run takes ~2 minutes on the cluster.

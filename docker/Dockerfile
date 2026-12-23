@@ -17,6 +17,9 @@ WORKDIR /workspace
 COPY trusted/ /workspace/harness/
 COPY docker/scripts/ /workspace/scripts/
 COPY firmware/ /workspace/firmware_seed/
+# Also populate the default /workspace/firmware with the starter, so a run without --firmware
+# (and the platform mount falling back) has the same starter tree to build and test.
+COPY firmware/ /workspace/firmware/
 COPY ide/problem/ /workspace/problem_seed/
 COPY renode/README.md /workspace/renode/README.md
 

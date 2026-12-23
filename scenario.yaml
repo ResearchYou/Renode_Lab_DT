@@ -4,16 +4,15 @@ hardware:
   - 6x STM32F4 (Cortex-M4F) under Renode: 1 participant PLC and 5 trusted field devices
   - RS-485 multi-drop bus at 19200 baud 8E1 (Renode UART hub)
 toolchain: zephyr-4.4.1
-difficulty: 3
-estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+difficulty: 2
+estimated_minutes: {novice: 150, intermediate: 80, expert: 40}
 learning_goals:
-  - Implement Modbus RTU CRC-16, request building, response parsing and exception handling.
-  - Schedule multi-unit polling and retries within the RS-485 3.5-character silence timing.
-  - Control the intake pump with level hysteresis at 70 % speed and an overtemp stop.
-  - Tune a chlorine dose PI controller with anti-windup and a 180 mL/h fail-safe mode.
-  - Latch a turbidity storm interlock and reopen the outlet valve only after 2 s below 2.00 NTU.
-  - Maintain the alarm word, plant state and SCADA mirror values for the HMI.
-  - Recover from a corrupt reply, an analyzer outage, a busy exception and an EMI burst.
+  - Implement the clearwell level hysteresis in control_level: pump at 70 % below 1200 mm, off above 1800 mm, keep the state in between and stop on a VFD overtemp fault.
+  - Implement the chlorine dose PI controller in control_chlorine with _x100 fixed-point readings, the 190 mL/h base dose, 0..400 mL/h saturation, anti-windup and the 180 mL/h fail-safe when cl_valid is false.
+  - Latch the turbidity storm interlock in interlock_turbidity (close above 4.00 NTU, reopen after 2 s below 2.00 NTU) and expose it through interlock_storm.
+  - Maintain the HMI alarm word, plant state and SCADA mirror in alarms_update: keep the scheduler's offline bits, set bits 1..5 for the plant conditions and call sched_alarm_changed on a change.
+  - Explain what the given Modbus RTU master and scheduler already do (CRC-16, frame build/parse, T3.5 silence, retries, poll table, offline tracking and the HMI block write) and why the starter passes the bus checks.
+  - Read the PLC console, node logs and timing report to find which control output causes a failed check, and verify each fix with the host tests in firmware/tests/run.sh before a twin run.
 prerequisites:
   - C programming with fixed-width integers, bit operations and static state.
   - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery board.

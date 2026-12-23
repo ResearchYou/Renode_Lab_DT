@@ -139,31 +139,48 @@ interleave byte by byte (a CRC failure for every receiver).
 
 ## 7. What the participant builds (starter TODOs)
 
-Provided and complete: `bus_uart.c` (interrupt RX ring buffer with per-byte timestamps,
-`bus_send`, `bus_read_frame` that returns a frame after 3.5-character silence or a
-timeout), `main.c` (boot, console, main loop calling the scheduler every 10 ms),
-`registers.h`.
+Provided and complete at the current control level: `bus_uart.c` (interrupt RX ring buffer
+with per-byte timestamps, `bus_send`, `bus_read_frame` that returns a frame after
+3.5-character silence or a timeout), `modbus.c` (CRC-16/MODBUS, request builder, response
+parser), `transact.c` (retry policy, per-unit timeouts and statistics, online/offline
+tracking), `sched.c` (poll table: units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2
+every 1 s, the HMI block write every 1 s and within 200 ms of an alarm change, offline
+probing), `actions.c` (register map view, HMI mirror, actuator writes) and `main.c` (boot,
+console, main loop calling the scheduler every 10 ms) and `registers.h`.
 
-TODOs (one function each, named in the problem statement):
-1. `mb_crc16` (CRC-16/MODBUS: poly 0xA001 reflected, init 0xFFFF, low byte first on the wire).
-2. `mb_build_request` for FC 0x03/0x04/0x05/0x06/0x10.
-3. `mb_parse_response`: address, function, exception responses, byte count, length, CRC.
-4. `mb_transact`: wait for 3.5-character silence, send, wait for the reply with a timeout,
-   retry policy, per-unit statistics.
-5. `sched_tick`: the poll table (units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2
-   every 1 s, HMI write every 1 s and within 200 ms of an alarm change), offline tracking
-   and probing.
-6. `control_level`: hysteresis (pump on below 1200 mm at 70%, off above 1800 mm).
-7. `control_chlorine`: PI on the dose setpoint toward 0.80 mg/L, clamped 0..400 mL/h,
-   anti-windup; fail-safe 180 mL/h when the analyzer is offline or not valid.
-8. `interlock_turbidity` and `alarms_update`.
+The four open TODOs (one function each, named in the problem statement, all in
+`firmware/src/control.c`):
+1. `control_level`: hysteresis (pump on below 1200 mm at 70 %, off above 1800 mm, keep the
+   state in between) and the overtemp stop.
+2. `control_chlorine`: PI on the dose setpoint toward 0.80 mg/L from the 190 mL/h base dose,
+   clamped 0..400 mL/h, anti-windup; fail-safe 180 mL/h when the analyzer is offline or its
+   reading is not valid.
+3. `interlock_turbidity` (and `interlock_storm`): latch above 4.00 NTU, reopen only after
+   2 s below 2.00 NTU.
+4. `alarms_update`: alarm bits 1..5, the plant state, the scheduler's offline bits kept, and
+   `sched_alarm_changed()` on a change.
 
-A native test gate (`firmware/tests/test_modbus.c`, host gcc) checks CRC vectors and frame
-building/parsing before Renode runs, like the GhostTag gate.
+A native sample gate (`firmware/tests/run.sh`, host gcc) runs `test_modbus.c` (CRC vectors
+and frame building/parsing) and `test_control.c` (sample cases for the four control
+functions: level thresholds, one PI step with numbers, the interlock latch and 2 s reopen,
+each alarm bit). It is the fast loop before a twin run.
 
-Variants: `LAB_LEVEL=core` (2-hour course lab: TODOs 1-6; faults F1, F3, F5 off, so their
-checks `corrupt-frame-rejected`, `busy-retry` and `noise-resync` are absent from the core
-level's results) and `LAB_LEVEL=full` (hackathon, everything).
+Variants: `LAB_LEVEL=core` (course lab: the same four control functions, with faults F1, F3,
+F5 off, so their checks `corrupt-frame-rejected`, `busy-retry` and `noise-resync` are absent
+from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
+
+## Levels
+
+- **Control level (built, this image).** The Modbus RTU master, poll scheduler, fault
+  handling and HMI mirror are given and complete in the starter; the participant writes the
+  four control functions in `firmware/src/control.c` and reads the bus evidence
+  (`output/logs/n0.log`, the trusted node logs in the report) and the timing/check report
+  to debug them. The starter passes the bus-level checks and 18 of the 22 full-level checks.
+- **Bus level (planned, not built).** A separate level where the Modbus framing
+  (`mb_crc16`, `mb_build_request`, `mb_parse_response` in `modbus.c`) and the scheduler
+  (`sched.c`, including retries, T3.5 timing and offline tracking) are stubbed for the
+  participant to implement, with the control functions given. It is planned work; this tree
+  builds only the control level.
 
 ## 8. Checks (labkit ids, group, weight)
 
