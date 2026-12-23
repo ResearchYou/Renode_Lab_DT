@@ -4,3 +4,6 @@ report-app/node_modules/
 report-app/dist/
 *.tar
 __pycache__/
+# credentials never belong in the tree
+.git-credentials
+.netrc
