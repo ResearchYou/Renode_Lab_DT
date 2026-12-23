@@ -61,14 +61,14 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 
 | Tag | Provider | Scenario and task | Brief | Session, uuid | Started, limit |
 |---|---|---|---|---|---|
-| bms05 | metered | VoltChain: image `bms:bms05`, labkit harness, starter native tests compile | `w1-bms05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 601d3263-5cfc-4046-b6f0-0b7a50f0f8db | 11:13 |
 | aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:16, 100 min |
 | qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
 
 Persona round 8 on `yubikey:yk08` is done and written up (6/6 passed, mean SUS 72.5;
 `results/personas/yubikey/README.md`). No persona job is running.
 
-Done today (ledger): ps04 (ps 7d7f300: validator with 11 of 15 checks, the other four need
+Done today (ledger): bms05 (bms 6622ac7, image `bms:bms05`: reference 15/15, starter 3/15),
+sp05 (skypatch 0066845), ps04 (ps 7d7f300: validator with 11 of 15 checks, the other four need
 new trusted log lines, `docs/VALIDATOR.md`), hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
 the RP2040 placeholder, so its next task is the task statement, before any persona round),
 gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
@@ -87,7 +87,8 @@ After this wave, per scenario:
   round 1 on level 1 with the new hints.
 - QuakeNet: mutation matrix, measurements, then a persona round on `qn05`.
 - PressGuard: the four checks the validator cannot compute yet (trusted log lines per
-  `docs/VALIDATOR.md`), then starter and image. VoltChain: per bms05's report. SkyPatch: the three-station
+  `docs/VALIDATOR.md`), then starter and image. VoltChain: re-run the reference native suite (95 checks) after the
+  `derate_discharge_temp_da` extraction, then scenario.yaml, hints, measurements, mutations. SkyPatch: the three-station
   stall and the polling test station (`rv-sp-n3-v120-stdin`).
 
 Reviewer work done while the engine was down (ledger, check-ins 05:14 to 09:14):
