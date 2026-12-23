@@ -1,0 +1,216 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt18--radu-constantinescu--20261223T123859Z",
+  "persona": {
+    "id": "radu-constantinescu",
+    "name": "Radu Constantinescu",
+    "mode": "instructor-review",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt18",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 391,
+      "minutes": 130.3,
+      "runs": 4,
+      "checks": 5,
+      "tokens": {
+        "input": 1146055,
+        "output": 12220,
+        "reasoning": 8376
+      },
+      "wall_seconds": 1653.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:41:26Z",
+      "wall_seconds": 153.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 146.981,
+      "memory_peak_bytes": 1550012416,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:53:25Z",
+      "wall_seconds": 140.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 134.918,
+      "memory_peak_bytes": 1580929024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:58:10Z",
+      "wall_seconds": 145.4,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 139.336,
+      "memory_peak_bytes": 1553117184,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T13:02:39Z",
+      "wall_seconds": 139.1,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 133.218,
+      "memory_peak_bytes": 1580781568,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T12:52:00Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-23T12:52:48Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-23T12:57:44Z",
+      "exit_code": 0,
+      "wall_seconds": 10.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-23T13:02:21Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-23T13:05:49Z",
+      "exit_code": 0,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 1146055,
+    "output": 12220,
+    "reasoning": 8376
+  },
+  "wall_seconds": 1653.0,
+  "feedback": {
+    "persona_id": "radu-constantinescu",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 5,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "All tags hit an opaque MPU Fault (Instruction Access Violation, pc=0xffffffff) right after the first advertisement because my 4096-byte journal page buffer overflowed the Zephyr main stack; nothing in problem.md or renode/README.md mentions the stack budget.",
+        "minutes": 15,
+        "resolved_by": "Reading output/tag-sample.log and shrinking the local buffer to a 40-byte slot buffer"
+      },
+      {
+        "what": "Replacing the contract keyed EID with an unkeyed epoch/sector EID still passed all 43 public sample checks, including 'ratcheted EID changes every epoch'; only the hidden graded suite caught the missing exact 28-byte packet vector and the seed-binding property.",
+        "minutes": 10,
+        "resolved_by": "Graded suite failure report showing expected vs got packet bytes"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch versus RAM epoch (clarified by the worked example, but easy to mix up while coding)",
+      "uncertain slot rule when the newest record is in the last slot of its page (the page-rollover worked example helps, but the prose in the pseudocode is subtle)"
+    ],
+    "best_moment": "Seeing the first fresh 40-byte journal record match the worked example byte for byte and then watching all six tags rotate and reject the replay and clone in Renode.",
+    "worst_moment": "Watching every tag die with an MPU fault at pc=0xffffffff after the first advertisement with no stack-size warning in the lab notes.",
+    "suggestions": [
+      "Add the exact 28-byte v3 payload contract vector (and a seed-binding EID check) to the public sample suite so an unkeyed EID is caught by `check`, not only by the graded suite or twin.",
+      "Document the Zephyr main-thread stack size in renode/README.md or problem.md, or add a hint that large local page buffers can overflow the main stack and manifest as an MPU fault at pc=0xffffffff.",
+      "In the student-facing error output, surface a short note when the reboot/hidden-suite check fails due to a contract packet mismatch so students know to compare the exact vector.",
+      "For a 90-student 2-hour lab slot, consider splitting the journal recovery/corruption edge cases into a follow-up session or providing TA hints specifically for the uncertain-slot and rollover rules.",
+      "Add a small note in the report about which sample checks are also graded versus sample-only, so students can judge whether passing `check` means they are close to full credit."
+    ],
+    "quote": "This is a genuinely good embedded-systems lab: real crypto, flash-write semantics, and a fleet simulation that catches shortcuts, provided you fix the sample-suite EID gap and warn students about the Zephyr stack limit.",
+    "review": {
+      "verdict": "adopt-with-changes",
+      "median_student_minutes": 180,
+      "required_changes": [
+        "Put the exact 28-byte v3 payload contract vector into the public sample suite (or state it explicitly in problem.md) so a non-contract EID cannot pass all public checks.",
+        "Document the Zephyr main-thread stack size in renode/README.md and explain that oversized local buffers manifest as an MPU fault at pc=0xffffffff.",
+        "Clarify the resume-epoch versus RAM-epoch naming and the last-slot/to other-page uncertain-slot rule with one more worked table or diagram.",
+        "For a 90-student, 2-hour lab with PhD TAs, either reduce the required journal-recovery edge cases or add a TA hint ladder item covering torn slots, uncertain slots, and page rollover."
+      ],
+      "learning_goals_covered": [
+        "Canonical SipHash-2-4 with partial final blocks and known-answer validation",
+        "Domain-separated key ratcheting and keyed ephemeral IDs",
+        "Packet authentication with constant-time comparison and strict header/epoch validation",
+        "Flash journal layout, 1-to-0 writes, CRC-protected records, and separate commit writes",
+        "Lease-based epoch reservation, torn-write recovery, corruption handling, and page rollover",
+        "Energy budget accounting and flash-wear limits"
+      ],
+      "cheating_risks": [
+        "Hard-coding the worked 40-byte fresh journal record or SipHash vectors would pass the public sample but should fail the graded suite's varied seeds, sectors, and fixtures.",
+        "An unkeyed or simplified EID passes the public sample completely today; only the graded suite catches it, so students who stop at `check` will get a late surprise.",
+        "A student could pass the twin without demonstrating constant-time comparison; timing side-channel behavior is not directly tested and should be graded via code review or an explicit check if it is a learning goal."
+      ]
+    }
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
