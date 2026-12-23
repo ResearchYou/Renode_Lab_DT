@@ -834,7 +834,7 @@ What this changes:
 
 Asked the owner: `performance` governor on the three nodes.
 
-### Wave 4 started (14:38-14:42)
+### Wave 4 started (14:38-14:39)
 
 - bms08 (FEP, be44b522): VoltChain mutation matrix, brief `w4-bms08.txt`, limit 150 min.
 - yk11 (FEP, 8a798ebf): YubiKey level 3 mutation matrix and measurements page, brief
