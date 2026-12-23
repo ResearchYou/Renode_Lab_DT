@@ -1,0 +1,10 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -68,7 +68,6 @@
+     if (!cl_seen) {
+         cl_seen = true;
+         cl_last_us = now_us;
+-        cl_integral = (float)CHLORINE_DOSE_BASE_ML_H;
+     }
+     float dt_s = (float)(now_us > cl_last_us ? now_us - cl_last_us : 0u) / 1000000.0f;
+     cl_last_us = now_us;

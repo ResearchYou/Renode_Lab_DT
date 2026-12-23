@@ -1,0 +1,24 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -97,17 +97,10 @@
+         valve_open = false;
+         calm_since_us = 0u;
+     } else if (storm_latched) {
+-        if (in->turb_valid && in->turb_x100 < TURB_REOPEN_X100) {
+-            if (calm_since_us == 0u) {
+-                calm_since_us = now_us;
+-            } else if (now_us - calm_since_us >= TURB_REOPEN_US) {
+-                storm_latched = false;
+-                valve_open = true;
+-                calm_since_us = 0u;
+-            }
+-        } else {
+-            calm_since_us = 0u;
+-        }
++        (void)now_us;
++        storm_latched = false;
++        valve_open = true;
++        calm_since_us = 0u;
+     }
+     out->valve_open = valve_open;
+ }

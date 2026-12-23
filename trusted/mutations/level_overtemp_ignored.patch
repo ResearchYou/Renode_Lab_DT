@@ -1,0 +1,12 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -43,9 +43,6 @@
+         } else if (in->level_mm > LEVEL_PUMP_OFF_MM) {
+             pump_on = false;
+         }
+-    }
+-    if (in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP) {
+-        pump_on = false;
+     }
+     out->pump_run = pump_on;
+     out->speed_pct = pump_on ? PUMP_CONTROL_SPEED_PCT : 0u;
