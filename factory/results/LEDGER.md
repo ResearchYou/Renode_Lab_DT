@@ -237,3 +237,15 @@ to 262.3 without a re-exec, so every `systemd-run --user` unit dies with status 
 (`systemd-executor (deleted): ... libsystemd-core-257.5-2.so`). Persona sessions therefore
 run as children of the orchestrator's shell and die with it; `systemctl --user daemon-reexec`
 or a reboot is the owner's to do.
+
+### HALO images with the harness fix (review, 2026-12-23)
+
+`halo:hc04-l1` and `halo:hc04-l2` built from halo 6baf812, each run as the platform starts it:
+
+| Run | Result | Wall, peak |
+|---|---|---|
+| hc04-ref-l1 | exit 0, 11/11 checks, 101/101 | 117 s, 1.62 GiB |
+| hc04-starter-l1 | exit 1, 9/11, 66/101 | 117 s, 1.62 GiB |
+| hc04-ref-l2 | exit 0, 11/11, 101/101 | 118 s, 1.62 GiB |
+| hc04-starter-l2 | exit 1, 7/11, 48/101 | 115 s, 1.62 GiB |
+
