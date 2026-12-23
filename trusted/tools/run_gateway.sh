@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build the SkyPatch gateway and test station once, make the images, run N test stations on the
-# radio with the gateway for VIRT_S virtual seconds (default 50, settable from the environment)
+# radio with the gateway for VIRT_S virtual seconds (default 15 + 35 N, so 50 for one station;
+# settable from the environment)
 # and check the transfer (sp-04a).
 #
 #     bash trusted/tools/run_gateway.sh N      # N = 1..3
@@ -20,7 +21,7 @@ if [ "$#" -ne 1 ] || ! [[ "$1" =~ ^[123]$ ]]; then
     exit 2
 fi
 N="$1"
-VIRT_S="${VIRT_S:-15 + 35 * N}"
+VIRT_S="${VIRT_S:-$((15 + 35 * N))}"
 if ! [[ "$VIRT_S" =~ ^[1-9][0-9]*$ ]]; then
     echo "VIRT_S must be a positive integer (got '$VIRT_S')" >&2
     exit 2
@@ -60,8 +61,11 @@ python3 "$TOOLS/gen_resc_gw.py" --gateway "$GW_ELF" --station "$TS_ELF" --images
 
 rc=0
 t0=$(date +%s%N)
+# Renode's stdin is held open on purpose: with --console and a closed stdin its heap grows
+# about 15 MB per wall second (2.39 GB for one station; 0.77 GB with stdin open, run
+# rv-sp-n1-v50-stdin).
 timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt" renode --disable-xwt --console --plain \
-    "$WORK/run/gw.resc" >"$WORK/run/renode.out" 2>"$WORK/run/renode.err" || rc=$?
+    "$WORK/run/gw.resc" < <(sleep 7200) >"$WORK/run/renode.out" 2>"$WORK/run/renode.err" || rc=$?
 t1=$(date +%s%N)
 wall_ms=$(( (t1 - t0) / 1000000 ))
 mem=$(sed -n 's/^[[:space:]]*Maximum resident set size (kbytes): //p' "$WORK/run/time.txt" | head -1)
