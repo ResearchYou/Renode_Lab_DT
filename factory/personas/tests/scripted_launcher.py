@@ -10,9 +10,11 @@ session. Steps may combine these keys:
 {"feedback": path}            copy a feedback file into the workspace
 {"text": t}                   final message (default "BLOCK DONE")
 {"fail": true}                exit 1 after writing the events
+{"kill_driver": true}         kill the session driver (the parent) mid-block, as a reboot would
 """
 import json
 import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -51,6 +53,9 @@ if "feedback" in step:
 if step.get("twin"):
     subprocess.run(["run-twin"], capture_output=True, cwd=workspace,
                    env={**os.environ, "FAKE_PASS": "1" if step.get("pass") else "0"})
+if step.get("kill_driver"):
+    os.kill(os.getppid(), signal.SIGKILL)
+    sys.exit(137)
 if step.get("fail"):
     sys.exit(1)
 emit("text", {"type": "text", "text": step.get("text", "BLOCK DONE")})

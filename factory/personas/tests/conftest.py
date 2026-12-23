@@ -114,6 +114,15 @@ def agent(tmp_path: Path, persona_dir: Path, surface: Path, base_config: Path):
         ]
         return subprocess.run(command, capture_output=True, text=True, timeout=300, env=environment)
 
+    def resume(session_dir: Path, *extra: str) -> subprocess.CompletedProcess:
+        """Continue a session of this fixture; the script's call counter carries on."""
+        events = tmp_path / "events"
+        environment = {"PATH": "/usr/local/bin:/usr/bin:/bin", "FAKE_EVENTS_DIR": str(events),
+                       "FAKE_SCRIPT": str(tmp_path / "script.json"), "LAB": str(tmp_path / "lab")}
+        command = [sys.executable, str(SESSION), "resume", "--session", str(session_dir), *extra]
+        return subprocess.run(command, capture_output=True, text=True, timeout=300, env=environment)
+
+    run.resume = resume
     return run
 
 @pytest.fixture

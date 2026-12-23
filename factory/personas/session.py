@@ -7,6 +7,13 @@ Build the participant surface first, then start the session::
     session.py start --persona library/ioana-popescu.yaml --image registry/scenario:x \\
         --surface /tmp/surface --hints hints/scenario.md --sessions-root sessions \\
         --results-dir results
+
+A session that was killed (reboot, a shell that hit its time limit) continues with::
+
+    session.py resume --session sessions/<name>
+
+The interrupted block is charged for what was typed and run in it, then the next block
+starts in the same agent conversation.
 """
 
 from __future__ import annotations
@@ -248,6 +255,9 @@ def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
                      f"{state['block_minutes']}-minute block.")
     if block == 1:
         lines.append(f"You have just sat down; start the way {persona['name']} would.")
+    elif previous and previous.get("interrupted"):
+        lines.append("Your last block was cut short by an outage in the lab room. Your files are as you left "
+                     "them; a run that was in progress then is lost. Read your journal and carry on.")
     elif previous and previous["minutes"] > state["block_minutes"]:
         lines.append(f"Typing {previous['lines_changed']} changed lines took you {previous['minutes']:.0f} minutes "
                      "last block.")
@@ -429,11 +439,19 @@ def run_launcher(session_dir: Path, private: Path, state: dict[str, Any], block:
     except subprocess.TimeoutExpired:
         exit_code = 124
     wall = round(time.monotonic() - started, 1)
+    return close_block(private, state, block, name, runs_dir, wall, exit_code)
+
+
+def close_block(private: Path, state: dict[str, Any], block: int, name: str, runs_dir: Path,
+                wall: float, exit_code: int) -> dict[str, Any]:
+    """Measure a block from what it left on disk: runs, typed lines, minutes, tokens."""
+    block_dir = private / "blocks" / f"b{block:02d}"
     # twin.py updated state.json during the block (runs, budgets, passed): reload it so the
     # driver never writes back a stale copy.
     fresh = json.loads((private / "state.json").read_text(encoding="utf-8"))
     state.clear()
     state.update(fresh)
+    workspace = Path(state["workspace"])
     events = copy_launcher_output(name, runs_dir, block_dir)
     session, tokens, text = parse_events(events)
     if session:
@@ -571,6 +589,40 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
     }
 
 
+def write_progress(private: Path, blocks: list[dict[str, Any]], reason: str | None) -> None:
+    """Keep the finished blocks and the end reason on disk, so a killed session can resume."""
+    write_atomic(private / "progress.json", json.dumps({"blocks": blocks, "reason": reason}, indent=2) + "\n")
+
+
+def next_reason(state: dict[str, Any], blocks: list[dict[str, Any]], max_blocks: int) -> str | None:
+    """Why the session stops after its last block, or ``None`` to continue."""
+    record = blocks[-1]
+    failed = [b["launcher_exit"] != 0 and not b.get("interrupted") for b in blocks[-2:]]
+    reason = end_reason(state, record, len(failed) == 2 and all(failed))
+    if not reason and (state["minutes_used"] >= state["minutes_budget"] or len(blocks) >= max_blocks):
+        reason = "out_of_time"
+    return reason
+
+
+def drive(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], blocks: list[dict[str, Any]],
+          reason: str | None, max_blocks: int, launcher: Path, runs_dir: Path, results_dir: Path) -> int:
+    """Run blocks until the session ends, ask for feedback, write and copy the summary."""
+    private = session_dir / "private"
+    while not reason:
+        record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir, persona,
+                                    blocks[-1] if blocks else None)
+        blocks.append(record)
+        reason = next_reason(state, blocks, max_blocks)
+        write_progress(private, blocks, reason)
+
+    doc, problems = ask_feedback(session_dir, state, persona, reason, launcher, runs_dir)
+    summary = build_summary(session_dir, persona, state, reason, blocks, doc, problems)
+    write_atomic(private / "summary.json", json.dumps(summary, indent=2) + "\n")
+    copy_results(session_dir, results_dir)
+    print(json.dumps({"session": str(session_dir), "end_reason": reason, "passed": state["passed"]}))
+    return 0
+
+
 def cmd_start(args: argparse.Namespace) -> int:
     session_dir, _, state, persona, max_blocks = create_session(args)
     private = session_dir / "private"
@@ -579,26 +631,41 @@ def cmd_start(args: argparse.Namespace) -> int:
         print(private / "brief.md")
         return 0
 
-    launcher = Path(args.launcher)
-    runs_dir = Path(args.runs_dir)
-    blocks: list[dict[str, Any]] = []
-    reason: str | None = None
-    while not reason:
-        record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir, persona,
-                                    blocks[-1] if blocks else None)
-        blocks.append(record)
-        failed_twice = len(blocks) > 1 and record["launcher_exit"] != 0 and blocks[-2]["launcher_exit"] != 0
-        reason = end_reason(state, record, failed_twice)
-        if not reason and (state["minutes_used"] >= state["minutes_budget"] or len(blocks) >= max_blocks):
-            reason = "out_of_time"
-    assert reason is not None
+    plan = {"persona": persona, "max_blocks": max_blocks, "launcher": str(Path(args.launcher).resolve()),
+            "runs_dir": str(Path(args.runs_dir).resolve()), "results_dir": str(Path(args.results_dir).resolve())}
+    write_atomic(private / "plan.json", json.dumps(plan, indent=2) + "\n")
+    write_progress(private, [], None)
+    return drive(session_dir, state, persona, [], None, max_blocks, Path(args.launcher), Path(args.runs_dir),
+                 Path(args.results_dir))
 
-    doc, problems = ask_feedback(session_dir, state, persona, reason, launcher, runs_dir)
-    summary = build_summary(session_dir, persona, state, reason, blocks, doc, problems)
-    write_atomic(private / "summary.json", json.dumps(summary, indent=2) + "\n")
-    copy_results(session_dir, Path(args.results_dir))
-    print(json.dumps({"session": str(session_dir), "end_reason": reason, "passed": state["passed"]}))
-    return 0
+
+def cmd_resume(args: argparse.Namespace) -> int:
+    """Continue a session whose driver was killed."""
+    session_dir = Path(args.session).resolve()
+    private = session_dir / "private"
+    if (private / "summary.json").exists():
+        raise ValueError(f"{session_dir} is finished (summary.json exists)")
+    for name in ("state.json", "plan.json", "progress.json"):
+        if not (private / name).is_file():
+            raise FileNotFoundError(f"{private / name} is missing: this session cannot be resumed")
+    state = json.loads((private / "state.json").read_text(encoding="utf-8"))
+    plan = json.loads((private / "plan.json").read_text(encoding="utf-8"))
+    progress = json.loads((private / "progress.json").read_text(encoding="utf-8"))
+    blocks, reason = progress["blocks"], progress["reason"]
+    runs_dir = Path(args.runs_dir or plan["runs_dir"])
+
+    # A block that had started (its start snapshot exists) but has no record was cut off.
+    # Charge it for what it typed and ran; its edits stay in the workspace.
+    block = len(blocks) + 1
+    if not reason and (private / "blocks" / f"b{block:02d}" / "start").is_dir():
+        record = close_block(private, state, block, f"{session_dir.name}-b{block:02d}", runs_dir, 0.0, 130)
+        record["interrupted"] = True
+        blocks.append(record)
+        write_state(private / "state.json", state)
+        reason = next_reason(state, blocks, plan["max_blocks"])
+        write_progress(private, blocks, reason)
+    return drive(session_dir, state, plan["persona"], blocks, reason, plan["max_blocks"],
+                 Path(args.launcher or plan["launcher"]), runs_dir, Path(args.results_dir or plan["results_dir"]))
 
 
 def main() -> int:
@@ -635,10 +702,18 @@ def main() -> int:
     start.add_argument("--timeout", type=int, default=900)
     start.add_argument("--dry-run", action="store_true")
 
+    resume = sub.add_parser("resume", help="continue a session whose driver was killed")
+    resume.add_argument("--session", required=True, help="the session directory")
+    resume.add_argument("--launcher", default=None, help="default: the one the session started with")
+    resume.add_argument("--runs-dir", default=None)
+    resume.add_argument("--results-dir", default=None)
+
     args = parser.parse_args()
     try:
         if args.command == "extract":
             return cmd_extract(args)
+        if args.command == "resume":
+            return cmd_resume(args)
         return cmd_start(args)
     except (ValueError, FileNotFoundError, FileExistsError) as exc:
         print(f"session: {exc}", file=sys.stderr)

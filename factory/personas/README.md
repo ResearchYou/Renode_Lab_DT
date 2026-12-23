@@ -32,6 +32,17 @@ block's typing alone (pro rata) has used up the session's remaining minutes.
 Keep `--sessions-root` outside every git repository: the agent's file tools are limited to
 its workspace, and opencode widens the project to an enclosing repository.
 
+Launch rounds detached (`setsid nohup bash -c "..." &`), one log per session: a session takes
+hours and a shell with a time limit kills it. A killed session continues with
+
+```bash
+python factory/personas/session.py resume --session ~/lab-sessions/<session>
+```
+
+The cut block is charged for what it typed and ran (marked `interrupted` in the summary), the
+persona is told about the outage, and the next block goes on in the same agent conversation.
+Sessions started before 2026-12-23 18:30 have no `private/plan.json` and cannot be resumed.
+
 ## What runs where
 
 - [session.py](session.py) builds `<session>/workspace` (the agent's whole world) and
