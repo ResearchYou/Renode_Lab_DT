@@ -1,0 +1,71 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -20,9 +20,9 @@
+     {
+         struct meteo_snapshot snap;
+ 
+-        k_mutex_lock(&info_lock, K_FOREVER);
++        k_sem_take(&info_lock, K_FOREVER);
+         infobus_snapshot_locked(&snap);
+-        k_mutex_unlock(&info_lock);
++        k_sem_give(&info_lock);
+         hk.frame = frame;
+         hk.meteo_seq = snap.seq;
+         hk.meteo_t_ms = snap.t_ms;
+--- a/src/infobus.c
++++ b/src/infobus.c
+@@ -32,8 +32,8 @@
+ {
+     uint16_t seq;
+ 
+-    k_mutex_lock(&info_lock, K_FOREVER);
++    k_sem_take(&info_lock, K_FOREVER);
+     seq = publish_seq;
+-    k_mutex_unlock(&info_lock);
++    k_sem_give(&info_lock);
+     return seq;
+ }
+\ No newline at end of file
+--- a/src/log_share.h
++++ b/src/log_share.h
+@@ -21,7 +21,7 @@
+  *   dump_tick   given by the command handler for DUMP_LOG
+  *   trace_tick  given by the command handler for TRACE
+  */
+-extern struct k_mutex info_lock;
++extern struct k_sem info_lock;
+ extern struct k_mutex log_lock;
+ extern struct k_sem sync_tick;
+ extern struct k_sem sci_tick;
+--- a/src/main.c
++++ b/src/main.c
+@@ -24,7 +24,7 @@
+ #define BUS_SYNC_HISTORY 8u
+ #define IDLE_SLEEP_MS 1000u
+ 
+-K_MUTEX_DEFINE(info_lock);
++K_SEM_DEFINE(info_lock, 1, 1);
+ K_MUTEX_DEFINE(log_lock);
+ K_SEM_DEFINE(sync_tick, 0, 1);
+ K_SEM_DEFINE(sci_tick, 0, 16);
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -76,6 +76,7 @@
+     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
+     struct meteo_snapshot snap;
+ 
++    k_sem_take(&info_lock, K_FOREVER);
+     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
+         uint32_t cal_tick_ms =
+             ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
+@@ -92,9 +93,8 @@
+     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
+     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     infobus_publish_locked(&snap);
+-    k_mutex_unlock(&info_lock);
++    k_sem_give(&info_lock);
+     logbook_add_meteo(&snap);
+ }
+ 

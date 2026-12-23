@@ -1,0 +1,153 @@
+--- a/include/halo.h
++++ b/include/halo.h
+@@ -221,7 +221,6 @@
+ 
+ /* uplink.c */
+ void uplink_init(void);
+-void uplink_thread(void *p1, void *p2, void *p3);
+ uint16_t uplink_cmd_count(void);
+ uint32_t uplink_backlog(void);
+ void uplink_send_ack(uint16_t id, uint8_t status);
+--- a/src/main.c
++++ b/src/main.c
+@@ -142,7 +142,6 @@
+ }
+ 
+ K_THREAD_DEFINE(bus_sched_tid, 1024, bus_sched_thread, NULL, NULL, NULL, 2, 0, 0);
+-K_THREAD_DEFINE(uplink_tid, 2048, uplink_thread, NULL, NULL, NULL, 4, 0, 0);
+ K_THREAD_DEFINE(telemetry_tid, 2048, telemetry_thread, NULL, NULL, NULL, 8, 0, 0);
+ K_THREAD_DEFINE(meteo_tid, 2048, meteo_thread, NULL, NULL, NULL, 10, 0, 0);
+ K_THREAD_DEFINE(logbook_tid, 2048, logbook_thread, NULL, NULL, NULL, 12, 0, 0);
+--- a/src/trace.c
++++ b/src/trace.c
+@@ -100,9 +100,8 @@
+         const char *name;
+         uint8_t tid;
+     } table[] = {
+-        {"bus_sched_tid", HALO_TID_BUS_SCHED}, {"uplink_tid", HALO_TID_UPLINK},
+-        {"telemetry_tid", HALO_TID_TELEMETRY}, {"meteo_tid", HALO_TID_METEO},
+-        {"logbook_tid", HALO_TID_LOGBOOK},
++        {"bus_sched_tid", HALO_TID_BUS_SCHED}, {"telemetry_tid", HALO_TID_TELEMETRY},
++        {"meteo_tid", HALO_TID_METEO},         {"logbook_tid", HALO_TID_LOGBOOK},
+     };
+ 
+     if (thread == NULL) {
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -17,12 +17,11 @@
+ #define HALOLINK_SR_TXE (1u << 7)
+ 
+ #define TX_RING_LEN 12288u
+-#define RX_Q_LEN 8u
+ 
+ static const struct device *const link_uart = DEVICE_DT_GET(DT_NODELABEL(usart1));
+ 
+ /* One received frame under construction. The handler fills rx_buf, checks the CRC and then
+- * puts the completed frame into the rx queue; the uplink thread parses it and executes it. */
++ * hands the payload to the command handler or the science pool. */
+ struct rx_frame {
+     uint8_t type;
+     uint16_t len;
+@@ -35,10 +34,6 @@
+ static uint8_t rx_state;
+ static uint16_t cmd_count;
+ 
+-/* Frames waiting for the uplink thread. The handler copies the finished frame into the queue
+- * (K_NO_WAIT): a CMD, a SYNC or a SCI block costs the interrupt handler one memcpy only. */
+-K_MSGQ_DEFINE(rx_q, sizeof(struct rx_frame), RX_Q_LEN, 4);
+-
+ /* Transmit ring shared by the telemetry thread (SCI_OUT) and the receiver (ACK, LOG, TRACE).
+  * Both append complete frames; the interrupt handler drains the ring on TXE. */
+ static uint8_t tx_ring[TX_RING_LEN];
+@@ -136,8 +131,9 @@
+     halolink_send(HALO_T_TRACE, payload, 1u + HALO_TRACE_EVENT_LEN * HALO_TRACE_MAX);
+ }
+ 
+-/* Execute one CMD frame in the uplink thread: PARAM_SET writes the configuration image and
+- * recomputes its CRC-32, CAL, DUMP_LOG and TRACE are carried out before the ACK. */
++/* Execute one CMD frame in the context that received it: PARAM_SET writes the configuration
++ * image and recomputes its CRC-32, CAL, DUMP_LOG and TRACE are carried out before the ACK.
++ * Level 1 (course lab) does not use PARAM_SET, so the handler does not run it. */
+ static void execute_cmd(const struct halo_cmd *m)
+ {
+     uint8_t status = HALO_STATUS_OK;
+@@ -146,11 +142,15 @@
+     case HALO_OP_NOP:
+         break;
+     case HALO_OP_PARAM_SET:
++#if CONFIG_HALO_LEVEL == 1
++        break;
++#else
+         status = (uint8_t)params_set(m->arg);
+         if (status == HALO_STATUS_OK) {
+             params_persist();
+         }
+         break;
++#endif
+     case HALO_OP_CAL:
+         meteo_request_cal();
+         break;
+@@ -169,45 +169,27 @@
+     uplink_send_ack(m->id, status);
+ }
+ 
+-/* Parse and act on one frame. Runs in the uplink thread, never in the interrupt handler. */
+-static void handle_frame(const struct rx_frame *f)
++static void handle_frame(void)
+ {
+-    if (f->type == HALO_T_SYNC && f->len == HALO_SYNC_LEN) {
++    if (rx.type == HALO_T_SYNC && rx.len == HALO_SYNC_LEN) {
+         struct halo_sync s;
+ 
+-        if (halo_sync_unpack(f->payload, f->len, &s) == 0) {
++        if (halo_sync_unpack(rx.payload, rx.len, &s) == 0) {
+             bus_sync_put(s.frame);
+         }
+-    } else if (f->type == HALO_T_CMD && f->len == HALO_CMD_LEN) {
++    } else if (rx.type == HALO_T_CMD && rx.len == HALO_CMD_LEN) {
+         struct halo_cmd m;
+ 
+-        if (halo_cmd_unpack(f->payload, f->len, &m) == 0) {
++        if (halo_cmd_unpack(rx.payload, rx.len, &m) == 0) {
+             execute_cmd(&m);
+         }
+-    } else if (f->type == HALO_T_SCI) {
++    } else if (rx.type == HALO_T_SCI) {
+         struct halo_sci_hdr hdr;
+ 
+-        if (halo_sci_hdr_unpack(f->payload, HALO_SCI_HDR_LEN, &hdr) == 0 &&
+-            hdr.n == HALO_SCI_MAX && f->len == HALO_SCI_LEN) {
+-            sci_post_block(hdr.block, (const int16_t *)(f->payload + HALO_SCI_HDR_LEN));
+-        }
+-    }
+-}
+-
+-/* The uplink thread: waits for whole frames the halolink handler has queued and executes them.
+- * It runs below bus_sched (priority 4), so a burst of commands costs bus_sched nothing. */
+-void uplink_thread(void *p1, void *p2, void *p3)
+-{
+-    struct rx_frame f;
+-
+-    ARG_UNUSED(p1);
+-    ARG_UNUSED(p2);
+-    ARG_UNUSED(p3);
+-    for (;;) {
+-        if (k_msgq_get(&rx_q, &f, K_FOREVER) != 0) {
+-            continue;
++        if (halo_sci_hdr_unpack(rx.payload, HALO_SCI_HDR_LEN, &hdr) == 0 &&
++            hdr.n == HALO_SCI_MAX && rx.len == HALO_SCI_LEN) {
++            sci_post_block(hdr.block, (const int16_t *)(rx.payload + HALO_SCI_HDR_LEN));
+         }
+-        handle_frame(&f);
+     }
+ }
+ 
+@@ -255,7 +237,7 @@
+         rx_crc = halo_crc16_update(rx_crc, byte);
+         rx_state = RX_IDLE;
+         if (rx_crc == 0u) {
+-            (void)k_msgq_put(&rx_q, &rx, K_NO_WAIT);
++            handle_frame();
+         }
+         break;
+     }

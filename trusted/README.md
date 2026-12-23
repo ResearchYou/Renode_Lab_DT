@@ -360,20 +360,52 @@ Two entries run at a time, each in its own `WORK`/`FC_DIR` under `$MUT_WORK` (de
 | `raw_science` | `src/telemetry.c:81-90` (`halo_compress` replaced by a raw copy of the 512 samples, `nbits = 8192`) | `science` (section 7: coded size <= 60 % of raw; 1024 bytes = 100 %; section 9: "Sending raw samples fails the 60 % size bound") | `science` MATCH |
 | `ack_first` | `src/uplink.c:141-169` (`uplink_send_ack` before the `switch` executes the command) | `uplink` (section 7: the ACK carries the `param_crc` after the commands acked so far; section 9: "ACKing before executing fails `uplink`") | `uplink` MATCH |
 
-`trusted/mutations/EXPECTED` as it stands now (one line per entry; the reference and the
-starter first):
+`trusted/mutations/EXPECTED` as it stands now (hc-08; one line per entry; the reference and
+the starter first; a mutant that puts a specified bug back and still fails nothing is marked
+`SURVIVES (defect)`, never listed as expected):
 
 ```
 reference L2 FAIL: none
 starter L2 FAIL: hk-deadline hk-latency dump-log no-safe-mode
+ref_plus_b1 L2 FAIL: hk-deadline hk-latency
+ref_plus_b2 L2 FAIL: hk-deadline science uplink dump-log no-safe-mode trace
+ref_plus_b3 L2 FAIL: hk-deadline hk-latency
+persona_min L2 FAIL: hk-deadline hk-latency
+no_lock L2 SURVIVES (defect): snapshot copy is one stmia/ldmia, never torn
 k_mutex_only L2 FAIL: hk-deadline hk-latency
-no_lock L2 FAIL: none
 isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
-deadlock_fixed_only L2 FAIL: none
+deadlock_fixed_only L2 FAIL: hk-deadline hk-latency
 meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency uplink
 raw_science L2 FAIL: science
 ack_first L2 FAIL: uplink
 ```
+
+### hc-08: level 2 must make the participant repair B3 too
+
+Part A runs on `renode-lab/halo:hc07-l2` (`--firmware` each mutant copy, `--cmd
+/workspace/scripts/entrypoint.sh --collect /workspace/output`):
+
+| Mutant | Run id | Failed checks (before the plan change) |
+|---|---|---|
+| `ref_plus_b1` | `hc08-a-ref_plus_b1` | `hk-deadline hk-latency` |
+| `ref_plus_b2` | `hc08-a-ref_plus_b2` | `hk-deadline science uplink dump-log no-safe-mode trace` |
+| `ref_plus_b3` | `hc08-a-ref_plus_b3` | none (11/11) |
+| `no_lock` | `hc08-a-no_lock` | none (11/11) |
+| `persona_min` | `hc08-a-persona_min` | none (11/11) |
+
+Part B: B3 was masked because `params_persist()` compiles to two 256-byte copies (the 4 KB
+copy and bit-by-bit CRC-32 were eliminated by `-O2` dead-store elimination; disassembly run
+`hc08-objdump`) and `execute_cmd`'s TRACE work is the only ISR work that delays HK enough.
+Level 2's plan now makes the last five commands of the 128-command burst (ids 124-128) TRACE
+requests sent together at 7.4995 s, on the 7.5 s SYNC, and `check_trace` expects one reply per
+TRACE request. Run `hc08-plan-test2` (base image, `run_bc.sh`): reference level 2 and level 1
+both 11/11, `ref_plus_b3` and `persona_min` fail `hk-deadline hk-latency` (frame 741 by
+5.6 ms). `no_lock` survives: `infobus_publish_locked` and `infobus_snapshot_locked` compile to
+a single `stmia.w`/`ldmia` of the 16-byte snapshot (`hc08-objdump2`, `hc08-objdump3` with
+`-O1`, `-Os`, `-O0`), so the 100 ms publish is single-instruction and interrupts check between
+instructions: no interleaving of a SYNC read with a publish can mix snapshot fields.
+`run_mutations.sh` accepts `persona_min` (patch against `firmware/`) and treats a `SURVIVES`
+line as expecting no failed check.
 
 ### Changed expectations
 

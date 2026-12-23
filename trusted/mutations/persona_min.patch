@@ -1,0 +1,101 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -17,7 +17,7 @@
+     uint8_t frame_buf[HALO_OVERHEAD + HALO_HK_LEN];
+     size_t len;
+ 
+-    k_sem_take(&info_lock, K_FOREVER);
++    k_mutex_lock(&info_lock, K_FOREVER);
+     {
+         struct meteo_snapshot snap;
+ 
+@@ -32,7 +32,7 @@
+         hk.cmd_count = uplink_cmd_count();
+         hk.param_crc = params_crc();
+     }
+-    k_sem_give(&info_lock);
++    k_mutex_unlock(&info_lock);
+     halo_hk_pack(&hk, payload);
+     len = halo_frame_build(HALO_T_HK, payload, sizeof(payload), frame_buf, sizeof(frame_buf));
+     for (size_t i = 0; i < len; i++) {
+--- a/src/infobus.c
++++ b/src/infobus.c
+@@ -31,8 +31,8 @@
+ {
+     uint16_t seq;
+ 
+-    k_sem_take(&info_lock, K_FOREVER);
++    k_mutex_lock(&info_lock, K_FOREVER);
+     seq = publish_seq;
+-    k_sem_give(&info_lock);
++    k_mutex_unlock(&info_lock);
+     return seq;
+ }
+\ No newline at end of file
+--- a/src/log_share.h
++++ b/src/log_share.h
+@@ -20,7 +20,7 @@
+  *   dump_tick   given by the command handler for DUMP_LOG
+  *   trace_tick  given by the command handler for TRACE
+  */
+-extern struct k_sem info_lock;
++extern struct k_mutex info_lock;
+ extern struct k_mutex log_lock;
+ extern struct k_sem sync_tick;
+ extern struct k_sem sci_tick;
+--- a/src/main.c
++++ b/src/main.c
+@@ -23,7 +23,7 @@
+ #define BUS_SYNC_HISTORY 8u
+ #define IDLE_SLEEP_MS 1000u
+ 
+-K_SEM_DEFINE(info_lock, 1, 1);
++K_MUTEX_DEFINE(info_lock);
+ K_MUTEX_DEFINE(log_lock);
+ K_SEM_DEFINE(sync_tick, 0, 1);
+ K_SEM_DEFINE(sci_tick, 0, 16);
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -32,9 +32,8 @@
+     k_sem_give(&cal_tick);
+ }
+ 
+-/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs with
+- * info_lock held, like the publish below (about 5 ms of CPU: the 64 atmosphere model
+- * evaluations). */
++/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. About 5 ms
++ * of CPU: the 64 atmosphere model evaluations. Runs without info_lock so HK is not blocked. */
+ static void meteo_calibrate(void)
+ {
+     uint32_t stamp = k_uptime_get_32();
+@@ -66,15 +65,14 @@
+ }
+ 
+ /* One meteo cycle: a pending CAL rebuilds the calibration table, then the
+- * standard-atmosphere model is evaluated and the snapshot published. The whole cycle runs
+- * under info_lock. A CAL command is serviced at the first 100 ms tick after the frame was
+- * received (with a few ms of margin for the link and receiver latency). */
++ * standard-atmosphere model is evaluated and the snapshot published. Only the final
++ * snapshot store is done under info_lock; CAL and the model run outside so HK is never
++ * blocked by the long computation. */
+ static void meteo_update(uint32_t boundary)
+ {
+     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
+     struct meteo_snapshot snap;
+ 
+-    k_sem_take(&info_lock, K_FOREVER);
+     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
+         uint32_t cal_tick_ms =
+             ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
+@@ -91,9 +89,10 @@
+     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
+     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
++    k_mutex_lock(&info_lock, K_FOREVER);
+     infobus_publish_locked(&snap);
++    k_mutex_unlock(&info_lock);
+     logbook_add_meteo(&snap);
+-    k_sem_give(&info_lock);
+ }
+ 
+ void meteo_thread(void *p1, void *p2, void *p3)

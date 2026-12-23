@@ -136,12 +136,17 @@ run_one() { # name
     case "$name" in
         starter)   dir="$REPO/firmware" ;;
         reference) dir="$REPO/reference/firmware" ;;
+        persona_min) base="$REPO/firmware" ;;
+        *)         base="$REPO/reference/firmware" ;;
+    esac
+    case "$name" in
+        starter|reference) ;;
         *)
             if [ ! -s "$PATCHES/$name.patch" ]; then
                 echo "run_mutations.sh: no patch $PATCHES/$name.patch" >&2
                 return 2
             fi
-            cp -r "$REPO/reference/firmware" "$dir"
+            cp -r "$base" "$dir"
             if ! apply_patch "$dir" "$PATCHES/$name.patch" > "$WORK/patch-$name.txt" 2>&1; then
                 echo "run_mutations.sh: patch $name does not apply:" >&2
                 cat "$WORK/patch-$name.txt" >&2
