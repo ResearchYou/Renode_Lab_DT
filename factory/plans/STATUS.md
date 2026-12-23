@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 17:53 (relay time).
+Last update: 2026-12-23 19:17 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -35,7 +35,7 @@ its progress (`t3_thread_read`); a persona round is a block of engine time (six 
 about two hours of the whole engine), so it runs when no worker wave is open.
 
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
-time (owner's rule), fallback only. Balance 3.45 USD at 17:14 (unchanged since 13:14)
+time (owner's rule), fallback only. Balance 3.45 USD at 19:14 (unchanged since 13:14)
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
@@ -47,14 +47,23 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (wave 3, dispatched 13:01)
+## Running (four workers at 19:17; cap is four streams)
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
-session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all five. Briefs in `~/lab-reports/20261223/briefs/`, reports to
+session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
 `~/lab-reports/20261223/<tag>.md`, run outputs in `~/lab-runs/<tag>/`. Workers commit in
 their worktree and do not push; the reviewer runs the goal check in the brief (with
 `--collect /workspace/output`), then pushes. A worker that ends early is sent back with
 `t3_thread_send` (threadId = the child thread id).
+
+Progress at 19:17, read from the threads (the limits below were written before the engine's
+capacity was known; a worker is cancelled for going off task, not for its minutes): qd02 64
+steps in 2 h 23 min, its host model reproduces the qd01 plant to under 0.0005 mm and it is
+flying the reference controller in it (its simulator is still under `/tmp/opencode`, one
+changed file in the worktree); bms09 56 steps in 1 h 22 min, still reading, nothing changed;
+ps07 seven changed files; ps08 has read its sources and is writing. Next to dispatch when a
+slot frees, in this order: `w6-hc09.txt`, `w6-qn07.txt`, `w6-aql12.txt`. Nothing is
+dispatched after about 01:30 (engine restart at 04:00).
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
@@ -254,8 +263,11 @@ in the brief, then pushes.
   Rotation of that Gitea login is the owner's. Decided (owner: "you decide"): no history purge;
   a rotated login makes the old one worthless and a purge would break every clone.
 - The two pending packages on relay (sudo).
-- **CPU governor on k8s-master, k8s-worker1, k8s-worker2: owner said yes (15:26); waiting for
-  the sudo password card (first card timed out at 15:42).** Needs root on
+- **Engine capacity: asked at 18:55 and 19:14 whether two requests at a time is intended and
+  whether it can be raised.**
+- **CPU governor on k8s-master, k8s-worker1, k8s-worker2: owner said yes (15:26); the sudo
+  password card timed out twice (15:42, 16:44); open it again when the owner says they are at
+  the keyboard.** Needs root on
   each node: `echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor`
   (until reboot; a systemd unit or `cpupower` service to keep it). Cost: the nodes idle a few
   watts higher. Gain: scenario runs 2 to 3 times faster when the cluster is quiet, and
