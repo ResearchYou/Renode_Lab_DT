@@ -35,5 +35,10 @@ checks:
   - failsafe-landing
   - loop-timing
   - actuator-smoothness
-# Measured from the untouched starter when the starter lands in a later task.
-baseline: []
+# Measured from the untouched starter (run qd04-starter); same list as validate.py STARTER_BASELINE.
+baseline:
+  - build
+  - arm-discipline
+  - rate-limits
+  - loop-timing
+  - actuator-smoothness

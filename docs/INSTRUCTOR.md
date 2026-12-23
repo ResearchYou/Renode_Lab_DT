@@ -1,0 +1,40 @@
+# UnderDeck instructor notes
+
+## What the scenario teaches
+
+The participant writes the altitude firmware of a quadcopter that inspects a railway bridge from below. The acceptance test is one fixed 50-second flight on a trusted physics model with a fresh random seed: calibration, takeoff, a step to 6 m, a downdraft, a payload drop, an ESC brownout, a step back to 2 m and a stuck barometer that forces a failsafe landing.
+
+The work covers the core skills of a flight controller:
+
+- Sensor fusion: calibrating the accelerometer bias and barometer reference on the platform, blending an accelerometer, a delayed barometer and a downward rangefinder into altitude and vertical speed, learning and freezing the barometer ground offset near the water, and continuing on accelerometer and rangefinder when the barometer fails.
+- A cascaded controller: an outer altitude loop that produces a vertical-speed set point, an inner vertical-speed loop that produces throttle, feed-forward, output saturation, integral action and anti-windup against the brownout and the changing hover throttle.
+- Safety and arming discipline: the spin-up ramp, pulses at 1000 us before ARM and after disarm, climb and sink limits, a latched failsafe mode and a commanded descent inside the 0.2 to 0.8 m/s band.
+- Fault handling: distinguishing a stuck barometer value from a missing sequence, latching the fault, detecting touchdown on the fused estimate and disarming.
+- Reading evidence: the plant log, the report plots, the mode timeline and the UART estimate log.
+
+## Expected order of work and time
+
+The header interfaces and `hub.c` are fixed; the participant writes `firmware/src/fusion.c` (TODO 1), `firmware/src/control.c` (TODO 2) and `firmware/src/health.c` (TODO 3). The scenario is sized for a 2-hour lab. `scenario.yaml` estimates 180 minutes for a novice, 120 for an intermediate participant and 75 for an expert. For an intermediate participant, a useful split of the 120 minutes is:
+
+| Step | Module | Topic | Time |
+|---|---|---|---:|
+| 1 | `firmware/src/fusion.c` | Calibration, prediction, delayed barometer, rangefinder, offset | 30 min |
+| 2 | `firmware/src/control.c` | Modes, cascade, saturation, anti-windup, rate limits, slew limit | 45 min |
+| 3 | `firmware/src/health.c` | Stuck and missing barometer, failsafe descent, touchdown and disarm | 25 min |
+| 4 | all three | Sample suite, full runs, report plots and timeline | 20 min |
+
+The measured order on seed 1234 is 5 of 14 checks with the untouched starter, 5 of 14 after TODO 1 alone (fusion changes no flight check because the control stub keeps the motors at 1000 us), 11 of 14 after TODO 1 and TODO 2, and 14 of 14 with all three modules. Doing TODO 2 before TODO 1 leaves the estimate at zero, scores 4 of 14 and fails `rate-limits`. The sample suite takes seconds and the full run takes one to two minutes, so the participant should run the sample suite after each function and the full run after each module.
+
+## Three mistakes to expect most often
+
+1. **No anti-windup, or integrating during saturation.** The measured mutant `qd03-windup` (integrator not frozen while the output is saturated and bounded much too wide) fails `anti-windup` with `overshoot 0.641 m above 6.0 m at 29.188 s, limit 0.40 m`, also fails `rate-limits` with `climb 3.988 m/s at 27.968 s, limit 2.50 m/s`, and fails the trusted host suite (2 of 30 checks). The overshoot is large and visible in the altitude plot after the 27.5 s brownout end.
+2. **A stuck detector that trusts `BARO_SEQ`, or no stuck detector at all.** The measured mutant `qd03-nostuck` (stuck condition disabled) fails `baro-fault` with `no MODE=FAILSAFE_LAND write after 38.000 s, limit 0.300 s`, fails `failsafe-landing` with `the failsafe never starts (no MODE=FAILSAFE_LAND write)`, and fails the trusted host suite (3 of 30 checks). A detector based only on `BARO_SEQ` fails the same checks because the sequence keeps counting while the pressure value repeats.
+3. **Fusion delay, bias or reference errors.** Ignoring the 20 ms barometer delay, using the wrong sign for the accelerometer bias, or skipping calibration leaves a slow altitude error or a drift in the quiet windows. The trusted host suite checks the bias and reference estimates and the altitude RMS, and the flight shows the error in `hold-accuracy` and `gust-rejection`. This was not measured as a separate qd03 flight mutant; the host suite catches it first.
+
+## Known limits
+
+- The graded host suite compiles and runs the participant's three `.c` files in its own process with the trusted header copies, and the summary line is bound to a random nonce. A determined participant can still read data from the suite process. The host suite is a gate for honest mistakes, not a hostile-code sandbox; the flight checks, which read only the plant's log, are the ones that resist cheating.
+- The flight checks read only `plant.csv` and `events.log`. The UART output is shown in the report for debugging and is never graded.
+- One seed is drawn per run after the build, and the noise, accelerometer bias, mounting pressure, gust strength and dropped payload all vary with it. The report prints the seed so a failure can be replayed with `QUAD_SEED=n`; a firmware tuned to one seed is not tuned to another.
+- The participant's `firmware/tests/` is editable and does not affect the hidden suite. The hidden suite reports check names only.
+- The plant has one vertical axis and a black-box attitude loop; the scenario does not test horizontal flight or attitude control.

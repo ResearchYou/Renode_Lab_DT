@@ -1,0 +1,145 @@
+# UnderDeck: altitude hold for a bridge-inspection quadcopter (scenario design)
+
+Branch: `stm32f4/quad-altitude-hold`. Image tag: `stm32f4-quad-altitude-hold` (this image
+is the full variant; the build tag is `renode-lab/underdeck:qd04` during development).
+Design source: `factory/plans/quad/SPEC.md`.
+
+## 1. Story and teaching goals
+
+The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. Its steel deck
+is inspected from below by a small quadcopter that flies 2 to 6 m above the water, under the
+deck, where there is no GPS. It holds its height from a barometer, an accelerometer and a
+downward rangefinder, and drops a floating water-quality sensor into the river during the
+flight. Trains passing overhead push gusts of air down from the deck. The participant
+rewrites the altitude firmware: arming, sensor fusion, a cascaded height controller that
+does not wind up, and a safe landing when the barometer fails. The acceptance test is one
+scripted 50-second flight on a trusted physics model with a fresh random seed.
+
+The scenario teaches: the memory-mapped sensor hub and its 500 Hz data-ready interrupt;
+calibration of accelerometer bias and barometer reference; altitude and vertical-speed
+fusion from accelerometer, delayed barometer and rangefinder with a range-window offset;
+a cascaded altitude to vertical-speed to throttle controller with saturation, anti-windup,
+climb and sink limits and a spin-up slew limit; a mode state machine with a latched
+failsafe; stuck and missing barometer detection; touchdown detection on the fused estimate;
+and diagnosis from the plant log, report plots and timeline.
+
+## 2. Topology
+
+One Renode machine (`stm32f4_discovery-kit.repl`), Zephyr 4.4.1, board `stm32f4_disco`.
+
+| Part | What | Trusted |
+|---|---|---|
+| `fc` | participant `fc.elf` (the participant's `firmware/`) | no |
+| `sysbus.hub` | `QuadPlant.cs` at `0x50000000`: sensor hub registers, data-ready IRQ, 1 kHz vertical physics, the 50 s flight script, `plant.csv` and `events.log` | yes |
+| `MOTOR0..3` | motor commands in hub registers `0x30..0x3C`, 1000 to 2000 us; TIM3 PWM is not used | yes |
+| USART2 | participant debug log (`uart.txt`), shown in the report, never graded | no |
+
+The data-ready IRQ is NVIC line 62, level triggered, fires once per IMU sample at 500 Hz
+and is dropped by reading `STATUS`. The host suite runs on the worker in a separate process
+from the Renode plant.
+
+## 3. Trust boundary and what can change
+
+- **Trusted, not participant-editable in the image**: `/workspace/trusted/` (the Renode
+  plant `trusted/renode/QuadPlant.cs`, the trusted host suite `trusted/native/`, the flight
+  runner and validator `trusted/tools/`), `/workspace/scripts/entrypoint.sh`,
+  `/workspace/renode/` and the image copies of the interface headers.
+- **Participant-editable**: `/workspace/firmware/` and everything under it, in particular
+  `firmware/src/fusion.c`, `firmware/src/control.c`, `firmware/src/health.c` and
+  `firmware/tests/`. The participant can also edit the fixed headers and given files in
+  their copy, but the entrypoint overwrites `firmware/include/*.h` with the trusted copies
+  before the host suite, the build and the flight.
+- **Seeds**: the seed is drawn after the build in `/tmp/run` unless `QUAD_SEED` is set. It
+  drives the accelerometer bias, weather pressure `p0`, gust scale and dropped mass of the
+  plant; the noise stream starts after those four draws.
+- **Image layout**: `/workspace/firmware_seed` and `/workspace/firmware` hold the starter,
+  `/workspace/problem_seed` holds `problem.md`, `/workspace/trusted` the harness, and
+  `/workspace/output` is the only writable directory during a run. The image contains no
+  `reference/` tree and runs as root with root-owned files and no group or other write bit.
+
+## 4. Plant and sensor model (trusted)
+
+Vertical axis only; the attitude loop is a black box that keeps the drone level. Integrated
+at 1 kHz virtual time:
+
+- Mass 1.40 kg with the buoy, 1.15 kg after the drop (`drop_mass_kg` varies ±0.03 kg); g =
+  9.81 m/s^2.
+- Motor throttle `u = (pulse - 1000) / 1000` clamped to [0, 1], first-order lag with 40 ms
+  time constant; static thrust `T = 8.0 N * (0.3 u + 0.7 u^2) * (V / 16.8)^2`.
+- Battery `V = 16.8 V - 0.012 V/s * t_armed`.
+- Air drag `-0.25 * v_rel * |v_rel|` N with `v_rel = v - w`.
+- Ground at z = 0: no penetration; touchdown speed recorded.
+- Hover throttle is about 0.60 with the buoy and 0.53 without.
+- `ACC_Z` = `(F_thrust + F_drag + F_ground) / m` + bias + noise (sigma 0.15 m/s^2), bias
+  uniform in [-0.30, 0.30] m/s^2 per run.
+- `BARO_P` = `p0 - 11.9 Pa/m * z(t - 20 ms)` + noise (sigma 4 Pa, about 0.34 m); `p0`
+  uniform in [99000, 103000] Pa per run; 50 Hz.
+- `RANGE_MM` = z + noise (sigma 10 mm), 25 Hz, valid 50 to 4000 mm, `0xFFFFFFFF`
+  otherwise.
+
+Flight script (fixed): 0-1 s calibrate disarmed; 1.0 s ARM and set point 1.5 m; 8.0 s set
+point 6.0 m; 14.0-17.0 s downdraft w = -3.0 m/s (±20% per run); 20.0 s buoy release
+(1.40 to 1.15 kg, ±0.03 kg); 26.0-27.5 s brownout with total thrust capped at 30% of
+maximum; 32.0 s set point 2.0 m; 38.0 s barometer stuck (value repeats, `BARO_SEQ` keeps
+counting); 38.0-50.0 s detect and land on accelerometer and rangefinder and disarm.
+
+## 5. Evidence sources
+
+- `plant.csv`: one row per 1 ms tick with `t_us, z_mm, v_mms, wind_mms, mass_g, thrust_mN,
+  m0..m3, mode, armed, acc_z, baro_p, baro_seq, range_mm, imu_seq, loop_seq, loop_lat_us,
+  range_seq`, preceded by the seed and plant parameters.
+- `events.log`: script events (`arm`, `setpoint`, `gust_start`, `gust_end`, `drop`,
+  `brownout`, `brownout_end`, `baro_stuck`) and every `MODE` write, with microsecond time.
+- The trusted host suite result (`native_suite.log`) for `native-tests`.
+- The west build return code and log for `build`.
+- The participant UART log (`uart.txt`) is shown in the report and parsed only to draw an
+  optional estimate series; it is never graded.
+- `MODE` and `LOOP` writes are claims from the participant. The checks that use them also
+  read the physics: `baro-fault` requires the landing to follow the mode write, and
+  `loop-timing` samples the motor registers when `LOOP` is written.
+
+## 6. Checks
+
+Weights add up to 28; all 14 checks are required for exit code 0. Evidence is `plant.csv`
+and `events.log` except for `build` and `native-tests`.
+
+| Check id | Weight | Threshold and reason |
+|---|---:|---|
+| `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced; a build failure still produces a report with the compiler errors. |
+| `native-tests` | 1 | trusted host suite (30 checks) exits 0 with all checks passed and the correct nonce; catches unit-level errors such as bias symmetry, delay, saturation and anti-windup before flight. |
+| `arm-discipline` | 2 | every pulse 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms; safe arming and a motor spin-up ramp. |
+| `takeoff` | 2 | reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m; confirms the takeoff mode and outer loop start cleanly. |
+| `step-response` | 3 | 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, within ±0.15 m by 6 s (14.0 s); the main altitude tracking and stability check. |
+| `hold-accuracy` | 3 | RMS altitude error below 0.10 m in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s; fusion noise and controller steady accuracy. |
+| `gust-rejection` | 2 | downdraft 14.0-17.0 s: deviation below 0.60 m; at 19.0 s (2 s after the end) error within ±0.15 m; disturbance rejection. |
+| `payload-drop` | 2 | drop 20.0-22.0 s: deviation below 0.40 m; at 22.0 s error within ±0.15 m; integral action and mass-change recovery. |
+| `anti-windup` | 3 | after the 26.0-27.5 s brownout: overshoot above 6.0 m below 0.40 m and within ±0.15 m by 31.0 s; checks the integrator did not wind up during saturation. |
+| `rate-limits` | 1 | climb below 2.5 m/s and sink below 1.2 m/s outside 26.0-28.5 s and the failsafe descent; keeps the flight inside its speed envelope. |
+| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` within 300 ms of 38.0 s, no earlier failsafe, and altitude below 1.7 m within 2.0 s of the claim; checks stuck detection and a real descent. |
+| `failsafe-landing` | 3 | touchdown by 50 s; descent 0.2-0.8 m/s from 0.5 s after the failsafe write to 0.2 s before touchdown; touchdown speed below 0.5 m/s; no bounce above 0.1 m; all pulses 1000 us within 1 s of touchdown; safe landing and disarm. |
+| `loop-timing` | 2 | from ARM to disarm at least 99% of IMU samples get a `LOOP` write with their sequence before the next sample, median sample-to-`LOOP` latency below 300 us; keeps the 500 Hz loop inside the 2 ms sample period. |
+| `actuator-smoothness` | 1 | throttle total variation in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s below 3.50; discourages chattering commands to the motors. |
+
+The untouched starter passes `build`, `arm-discipline`, `rate-limits`, `loop-timing` and
+`actuator-smoothness` (measured baseline), so the report shows progress on the remaining
+nine checks "beyond the starter".
+
+## 7. Report and baseline
+
+The validator writes `/workspace/output/results.json` (labkit schema `labkit.results/1`)
+and `/workspace/output/report.html`. The report shows the score, the check table with detail
+lines, task progress beyond the starter, the altitude and set point plot, the optional UART
+estimate plot, the throttle plot, the loop-latency histogram, the event and mode timeline
+and the tails of the build, UART and events logs. `validate.py` calls
+`results.baseline(STARTER_BASELINE)` with the same ids as `scenario.yaml`'s `baseline:`
+list, both measured from the untouched starter run `qd04-starter`.
+
+## 8. Known limits
+
+- The host suite links participant modules into its own process; the nonce stops simple
+  forged summaries but not a program that inspects its process. Flight checks read only the
+  plant logs and are the anti-cheat evidence.
+- One seed per run; the four seeded draws vary bias, weather, gust and dropped mass. A
+  firmware special-cased to one seed does not generalise.
+- The plant is one vertical axis with a black-box attitude loop; horizontal flight and
+  yaw are outside the scenario.

@@ -14,12 +14,13 @@ WORKDIR /workspace
 
 COPY trusted/ /workspace/trusted/
 COPY docker/scripts/ /workspace/scripts/
+COPY ide/problem/ /workspace/problem_seed/
 COPY renode/ /workspace/renode/
 
-# Seed firmware for now: trusted/testfw is copied to /workspace/firmware_seed (the starter
-# replaces it in a later task).  /workspace/firmware stays empty until the runner unpacks
-# the participant firmware there; the entrypoint falls back to firmware_seed when it is absent.
-COPY trusted/testfw/ /workspace/firmware_seed/
+# Seed /workspace/firmware and /workspace/firmware_seed from the participant starter.
+# reference/ is not in the image.
+COPY firmware/ /workspace/firmware/
+COPY firmware/ /workspace/firmware_seed/
 
 RUN chmod +x /workspace/scripts/entrypoint.sh \
         /workspace/trusted/tools/*.sh /workspace/trusted/tools/*.py \
