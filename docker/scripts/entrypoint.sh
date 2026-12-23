@@ -30,7 +30,7 @@ echo "============================================"
 echo "  QuakeNet: earthquake early warning"
 echo "============================================"
 
-# Redirect to a file rather than piping to tee: run_station holds Renode's stdin open with
+# Redirect to a file rather than piping to tee: run_station can hold Renode's stdin open with
 # a long `sleep` in a process substitution, and an inherited pipe fd would keep tee (and
 # this script) waiting until that sleep exits.
 QN_ROOT="$HARNESS" STATION_DIR="$FIRMWARE_DIR" QN_WORK="$WORK" \
