@@ -84,11 +84,9 @@ static bool rx_beacon;
 /* PICK state. */
 static uint8_t next_seq;
 static bool event_picked;
-static bool pick_sent_intact;
 static uint8_t pick_seq;
 static uint8_t pick_payload[PAYLOAD_MAX];
 static uint8_t pick_plen;
-static uint32_t pick_sf;
 static bool pick_queued;
 static uint32_t pick_t_us;
 
@@ -148,6 +146,7 @@ static void radio_send(const uint8_t *buf, size_t n)
 static void accel_isr(const void *arg)
 {
     ARG_UNUSED(arg);
+    (void)sample_index;
     (void)qn_reg(QN_ACCEL_COUNT);
     (void)qn_reg(QN_ACCEL_Z);
 }
