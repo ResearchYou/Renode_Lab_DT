@@ -100,6 +100,8 @@ def main() -> int:
         ):
             if path.is_file():
                 results.log(name, path)
+        for path in sorted(output.glob("gateway-*.log")):
+            results.log(path.name, path)
 
     with contextlib.redirect_stdout(sys.stderr):
         return results.write(output)

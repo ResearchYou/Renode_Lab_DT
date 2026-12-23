@@ -164,6 +164,18 @@ def test_check_accepts_the_reference_and_runs_the_sample_suite(tmp_path: Path) -
     result = run_check(REFERENCE, tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Suite summary by area:" in result.stdout
+    siphash_lines = [
+        line for line in result.stdout.splitlines() if "SipHash-2-4" in line
+    ]
+    assert siphash_lines == ["[PASS] SipHash-2-4 all 64 vectors match"]
+    assert "  SipHash and wire contract           68/68" in result.stdout
+
+
+def test_check_prints_the_first_failing_siphash_vector(tmp_path: Path) -> None:
+    result = run_check(ROOT / "firmware", tmp_path)
+    assert result.returncode != 0
+    assert "[FAIL] SipHash-2-4 vector length=0" in result.stdout
+    assert "expected 726fdb47dd0e0e31  got 0000000000000000" in result.stdout
 
 
 def test_check_in_the_ide_uses_the_current_directory_and_its_sample_suite(tmp_path: Path) -> None:

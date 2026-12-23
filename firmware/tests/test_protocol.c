@@ -270,6 +270,15 @@ static void check(bool condition, const char *label)
     }
 }
 
+/* Count a passing check that prints no line of its own (a batched group
+ * prints one summary line when every member passes). */
+static void record_silent_pass(void)
+{
+    if (area_count > 0) {
+        areas_seen[area_count - 1].passed++;
+    }
+}
+
 /* Value-carrying variant: failing known-answer checks also print the values so
  * a participant can see what their code produced. */
 static void check_u64(uint64_t expected, uint64_t actual, const char *label)
@@ -756,11 +765,20 @@ int main(void)
     for (size_t index = 0; index < sizeof(message); ++index) {
         message[index] = (uint8_t)index;
     }
+    bool all_siphash_match = true;
     for (size_t length = 0; length < 64u; ++length) {
+        const uint64_t actual = ghost_siphash24(key, message, length);
+        if (actual == siphash24_vectors[length]) {
+            record_silent_pass();
+            continue;
+        }
+        all_siphash_match = false;
         char label[64];
         snprintf(label, sizeof(label), "SipHash-2-4 vector length=%zu", length);
-        check_u64(siphash24_vectors[length],
-                  ghost_siphash24(key, message, length), label);
+        check_u64(siphash24_vectors[length], actual, label);
+    }
+    if (all_siphash_match) {
+        printf("[PASS] SipHash-2-4 all 64 vectors match\n");
     }
 
     static const uint8_t epoch16_key[16] = {
