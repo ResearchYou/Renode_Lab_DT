@@ -20,8 +20,16 @@ for spec in \
     d="$MUT/$name"
     mkdir -p "$d"
     cp -r "$ROOT/reference" "$d/reference"
-    if ! (cd "$d" && patch -p1 <"$patch") >"$d/patch.log" 2>&1; then
+    if command -v patch >/dev/null 2>&1; then
+        (cd "$d" && patch -p1 <"$patch") >"$d/patch.log" 2>&1
+        prc=$?
+    else
+        python3 "$ROOT/trusted/tests/apply_patch.py" "$patch" "$d" >"$d/patch.log" 2>&1
+        prc=$?
+    fi
+    if [ "$prc" -ne 0 ]; then
         echo "MUTATION $name expected=$expected patch=FAIL"
+        cat "$d/patch.log"
         status=1; continue
     fi
     PG_WORK="$d/pg" CH_DIR="$d/reference/firmware" bash "$ROOT/trusted/tools/run_segments.sh" \
