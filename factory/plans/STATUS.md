@@ -58,12 +58,8 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 | qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
 | gt17 | FEP | GhostTag: results.json and report through labkit; image `ghosttag:gt17` | `w2-gt17.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, d7adfcbd-e657-4dfa-98b4-726bf3e1fbef | 11:16, 100 min |
 
-Persona round, YubiKey level 3 on `yubikey:yk08`, 60-minute sessions, 20-minute blocks, six
-personas (Andrei, Ana, Cristian, Ioana, Darius, Sofia): one background shell job of the
-orchestrator, id `bf52738fd`, started 11:16; logs `~/lab-sessions/logs/yk10-*.log`, results
-`factory/results/personas/yubikey/yk08--*`. When it ends: write the round into
-`results/personas/yubikey/README.md` and the ledger, commit. Sessions that ended on a
-launcher error are void (move them to `~/lab-sessions/void/`).
+Persona round 8 on `yubikey:yk08` is done and written up (6/6 passed, mean SUS 72.5;
+`results/personas/yubikey/README.md`). No persona job is running.
 
 Done today (ledger): hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
 the RP2040 placeholder, so its next task is the task statement, before any persona round),
@@ -71,7 +67,12 @@ gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
 0be236a), SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`.
 
 After this wave, per scenario:
-- YubiKey: results of the round, fixes from feedback.
+- YubiKey: yk-09 from round 8 (brief to write): raise the log level of
+  `sysbus.flash_controller` in the trusted `.resc`; cut the TODO comments of `persist_state`
+  and `restore_state` down to what must hold and move the steps into hints 3 to 6; glossary
+  lines for RM0090, YubiKey, HID, compact; worked example before the rules; one sentence on
+  non-atomic erase-then-program. Goal check: reference 28/28, starter fails the same 3,
+  fewer than 10 warning lines in the log. Then round 9 with the same six.
 - GhostTag: persona round 9 on `gt17`.
 - AquaLine: persona round 3 on `aql10` (hints `factory/personas/hints/stm32f4-aqualine.md`).
 - HALO: write `ide/problem/problem.md` (placeholder today), rebuild the images, then persona
