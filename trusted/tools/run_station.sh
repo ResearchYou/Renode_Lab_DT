@@ -53,6 +53,7 @@ fi
 if [ -d "${QN_STATION_CACHE:-}" ]; then
     # Reuse the Zephyr kernel/library objects built into the image for the participant's
     # station project; the app sources (and their objects) are rebuilt from $STATION.
+    rm -rf "$WORK/apps/station/build"
     cp -a "$QN_STATION_CACHE" "$WORK/apps/station/build"
     rm -rf "$WORK/apps/station/build/CMakeFiles/app.dir" \
         "$WORK/apps/station/build/zephyr/zephyr.elf"
@@ -97,10 +98,13 @@ status=0
 python3 "$TOOLS/check_core.py" "$WORK/run/n7.log" "$WORK/run/truth.json" || status=$?
 if [ "$status" -ne 0 ]; then
     echo "--- n7.log lines: $(wc -l < "$WORK/run/n7.log")" >&2
-    { grep -E "PICK|fault F4|HEARTBEAT" "$WORK/run/n7.log" || true; } | head -20 >&2
+    # Station UART text is the participant's: quote it with a prefix so no line of it can be
+    # read as a check line by lab_results.py.
+    { grep -E "PICK|fault F4|HEARTBEAT" "$WORK/run/n7.log" || true; } | head -20 \
+        | sed 's/^/    | /' >&2
     for k in 1 2 3 4 5 6; do
         echo "--- n$k.log:" >&2
-        tail -5 "$WORK/run/n$k.log" 2>/dev/null >&2 || true
+        { tail -5 "$WORK/run/n$k.log" 2>/dev/null || true; } | sed 's/^/    | /' >&2
     done
 fi
 exit "$status"
