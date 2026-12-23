@@ -3,3 +3,6 @@ output/*
 report-app/node_modules/
 report-app/dist/
 *.tar
+# credentials never belong in the tree
+.git-credentials
+.netrc
