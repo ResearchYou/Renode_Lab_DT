@@ -17,7 +17,7 @@ static void latch_values(void)
 	}
 	lat.ddegc[0] = pack_temp_dc(&pack_state, node_mod, 0);
 	lat.ddegc[1] = pack_temp_dc(&pack_state, node_mod, 1);
-	lat.pack_da = pack_current_da(&pack_state);
+	lat.pack_da = pack_shunt_da(&pack_state); /* module 1 shunt view: -0.5 A offset */
 	lat.pack_10mv = pack_voltage_10mv(&pack_state);
 	lat.tick = pack_state.tick;
 	lat.valid = true;

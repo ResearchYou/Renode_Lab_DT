@@ -418,6 +418,8 @@ static void views_truncate_toward_zero(void)
     ps.temp[0] = 25.09; /* +0.3 degC -> 25.39 degC = 253.9 ddegC */
     ps.temp[1] = 25.04; /* -0.2 degC -> 24.84 degC = 248.4 ddegC */
     ps.current = 12.349;
+    CHECK_EQ(pack_current_da(&ps), 123);
+    CHECK_EQ(pack_shunt_da(&ps), 118); /* -0.5 A shunt offset */
     CHECK_EQ(pack_cell_mv(&ps, 2), 10999);
     CHECK_EQ(pack_cell_mv(&ps, 0), 0);
     CHECK_EQ(pack_cell_mv(&ps, 1), 0);
@@ -428,6 +430,7 @@ static void views_truncate_toward_zero(void)
     CHECK_EQ(pack_current_da(&ps), 123);
     ps.current = -12.399; /* toward zero, not floor */
     CHECK_EQ(pack_current_da(&ps), -123);
+    CHECK_EQ(pack_shunt_da(&ps), -128);
     CHECK_EQ(pack_voltage_10mv(&ps), 15348); /* the two odd cells included */
     ps.v[2] = 70000.0; /* saturates */
     ps.temp[2] = 4000.0;
@@ -435,11 +438,13 @@ static void views_truncate_toward_zero(void)
     CHECK_EQ(pack_cell_mv(&ps, 2), 65535);
     CHECK_EQ(pack_temp_dc(&ps, 2, 0), 32767);
     CHECK_EQ(pack_current_da(&ps), 32767);
+    CHECK_EQ(pack_shunt_da(&ps), 32767);
     CHECK_EQ(pack_voltage_10mv(&ps), 65535);
     ps.temp[3] = -3300.0;
     ps.current = -3300.5;
     CHECK_EQ(pack_temp_dc(&ps, 3, 0), -32768);
     CHECK_EQ(pack_current_da(&ps), -32768);
+    CHECK_EQ(pack_shunt_da(&ps), -32768);
     PASS();
 }
 

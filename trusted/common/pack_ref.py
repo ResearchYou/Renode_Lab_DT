@@ -48,6 +48,7 @@ PACK_CONTACTOR_RUN_PRECHARGE_OPEN = 3
 
 PACK_TEMP_SENSOR_OFFSET = 0.3
 PACK_TEMP_SENSOR_OFFSET_LOW = -0.2
+PACK_SHUNT_OFFSET_DA = -5  # module 1 shunt reading offset (reported = true - 0.5 A)
 
 PACK_DEFAULT_CAP_AH = 20.0
 PACK_DEFAULT_R0 = 0.0020
@@ -244,6 +245,10 @@ def pack_temp_dc(s: PackState, module: int, sensor: int) -> int:
 
 def pack_current_da(s: PackState) -> int:
     return _to_i16(s.current * PACK_CURRENT_DA_SCALE)
+
+
+def pack_shunt_da(s: PackState) -> int:
+    return _to_i16(s.current * PACK_CURRENT_DA_SCALE + float(PACK_SHUNT_OFFSET_DA))
 
 
 def pack_voltage_10mv(s: PackState) -> int:

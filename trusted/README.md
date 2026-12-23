@@ -15,7 +15,10 @@ module 3) faults built into `pack_default_params`, so every node sees the same r
 profile climbs the hill at 60 A from 33.0 to 39.0 s. F7 (module 2 cell 5 reported as 4300 mV
 during physics ticks 3340-3540, i.e. 33.4-35.4 s) is applied only when `record_encode_latch`
 encodes the module 2 record, so the SNAP/TRUTH lines keep the true cell values (the CMU logs
-`FAULT F7 start|end t=<us>`).
+`FAULT F7 start|end t=<us>`). The module 1 shunt reading has a constant -0.5 A offset
+(`PACK_SHUNT_OFFSET_DA`, `pack_shunt_da` in both models): module 1's encoded record reports
+true current - 0.5 A while its TRUTH `da=` line keeps the true value; pure coulomb counting
+drifts beyond the 2 % rest tolerance and the OCV correction brings it back.
 
 The PDU (n5, `pdu/src/main.c`) talks to the BMU on USART1 and broadcasts the pack inputs on
 UART4 every 10 ms; it keeps its own pack copy for the pack voltage. Precharge has a fixed RC

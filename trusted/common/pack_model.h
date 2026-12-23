@@ -35,6 +35,10 @@
 #define PACK_TEMP_SENSOR_OFFSET 0.3 /* high thermistor */
 #define PACK_TEMP_SENSOR_OFFSET_LOW (-0.2) /* low thermistor */
 
+/* The module 1 shunt has a constant -0.5 A offset in its reading (reported = true - 0.5 A);
+ * the statement documents it as a property of the shunt. */
+#define PACK_SHUNT_OFFSET_DA (-5)
+
 #define PACK_DEFAULT_CAP_AH 20.0
 #define PACK_DEFAULT_R0 0.0020
 #define PACK_DEFAULT_SOC 0.72
@@ -102,6 +106,9 @@ double pack_ocv(double soc);
 uint16_t pack_cell_mv(const struct pack_state *s, int cell);
 int16_t pack_temp_dc(const struct pack_state *s, int module, int sensor);
 int16_t pack_current_da(const struct pack_state *s);
+/* The module 1 shunt view (pack_current_da plus PACK_SHUNT_OFFSET_DA); TRUTH lines keep the
+ * true current. */
+int16_t pack_shunt_da(const struct pack_state *s);
 uint16_t pack_voltage_10mv(const struct pack_state *s);
 double pack_true_soc(const struct pack_state *s);
 
