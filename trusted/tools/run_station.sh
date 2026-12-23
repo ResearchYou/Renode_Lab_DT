@@ -78,9 +78,19 @@ python3 "$TOOLS/gen_resc.py" --n7 "$N7_ELF" \
 
 echo "== renode ($SECONDS_VIRT virtual s, S1..S6 + n7, F4+F5)" >&2
 rc=0
-timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt" \
-    renode --disable-xwt --console "$WORK/run/quakenet.resc" \
-    < <(sleep 7200) >"$WORK/run/console.log" 2>&1 || rc=$?
+# Renode's --console has two modes here, measured on the same image and node with the
+# reference station (same six check lines in both):
+#   stdin at end of file: 176 s wall, 3.03 GB peak (grows about 17 MB per wall second);
+#   stdin held open:      453 s wall, 0.83 GB peak.
+# The default is the fast one; give the run 4 GiB or more. QN_RENODE_STDIN=hold picks the
+# small, slow one (runs qn05-rv-ref-nostdin and qn05-rv-ref).
+renode_cmd=(timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt"
+    renode --disable-xwt --console "$WORK/run/quakenet.resc")
+if [ "${QN_RENODE_STDIN:-closed}" = hold ]; then
+    "${renode_cmd[@]}" < <(sleep 7200) >"$WORK/run/console.log" 2>&1 || rc=$?
+else
+    "${renode_cmd[@]}" </dev/null >"$WORK/run/console.log" 2>&1 || rc=$?
+fi
 sed -i 's/\x1b\[[0-9;]*m//g' "$WORK/run/console.log"
 wall_s=$(awk -F': ' '/^[[:space:]]*Elapsed \(wall clock\)/{split($2,a,":"); n=length(a); print a[n-2]*3600+a[n-1]*60+a[n]}' "$WORK/run/time.txt" 2>/dev/null || echo 0)
 mem_kib=$(sed -n 's/^[[:space:]]*Maximum resident set size (kbytes): //p' "$WORK/run/time.txt" | head -1)
