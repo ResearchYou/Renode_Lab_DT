@@ -2,7 +2,7 @@
  *
  * The precharge sequence (F6: 400 ms timeout, one retry 200 ms later) is a non-blocking state
  * machine stepped from the 10 ms tick. The 100 ms slot runs SNAPSHOT/READ_ALL, re-reads a
- * missing or stale answer inside the slot (F5), and then runs the pure control functions of
+ * once on timeout (F5 / a dropped answer), and then runs the pure control functions of
  * proto.c: SoC, derating limits, protection and balancing. The 10 ms tick sends LIMITS and
  * steps the contactor state machine; a fault that has latched opens the mains once, and only
  * when the pack current (GET_BUS) is at or below 50 A.
@@ -205,7 +205,7 @@ bool bms_measure(struct bms *bms, uint32_t now, struct chain_record *records, bo
     (void)now;
     chain_send_raw(CHAIN_CMD_SNAPSHOT, 0, NULL, 0);
     k_sleep(K_MSEC(BMS_SNAPSHOT_DELAY_MS));
-    err = chain_transact(CHAIN_CMD_READ_ALL, 0, NULL, 0, 0, &rsp, buf, sizeof(buf));
+    err = chain_transact(CHAIN_CMD_READ_ALL, 0, NULL, 0, 1, &rsp, buf, sizeof(buf));
     bms->round++;
     if (err != 0) {
         printk("C BAD record at 0\n");
@@ -503,7 +503,7 @@ void bms_slot(struct bms *bms, uint32_t at_ms)
     bms->slot_ms = at_ms;
     chain_send_raw(CHAIN_CMD_SNAPSHOT, 0, NULL, 0);
     k_sleep(K_MSEC(BMS_SNAPSHOT_DELAY_MS));
-    err = chain_transact(CHAIN_CMD_READ_ALL, 0, NULL, 0, 0, &rsp, buf, sizeof(buf));
+    err = chain_transact(CHAIN_CMD_READ_ALL, 0, NULL, 0, 1, &rsp, buf, sizeof(buf));
     bms->round++;
     if (err != 0) {
         printk("C BAD record at 0\n");

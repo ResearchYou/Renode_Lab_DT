@@ -78,6 +78,10 @@ check.
   latch and SNAP line stay true. The BMU sees an over-voltage (OV flag, charge limit 0), waits
   for the discharge derating to bring the true current to at most 50 A, holds for 120 ms and
   opens the mains. n2 logs `FAULT F7 start t=<us>` / `FAULT F7 end t=<us>`.
+- F8 (CMU, n2 only): the first READ_ALL answer n2 forwards up after 10.05 s (slot 10.105 s)
+  is dropped once (`chain.c` `f8_drop_answer`) and n2 logs `FAULT F8 t=<us>`; the BMU's one
+  READ_ALL retry gets the next attempt within the same slot. Without the retry the F5 slot's
+  follow-up round has no answer and `bad-record` fails.
 - PDU (n5): `LIMITS dis=<0.1 A> chg=<0.1 A>` for every LIMITS frame it received; `OPEN t=<us>`
   when the mains open (contactor state to 0 from RUN or RUN+PRECHARGE_OPEN, watchdog included).
   `CONT state=<s> bus=<10 mV>`, `PHYS tick=`, `STATUS ...`, `WATCHDOG`, `INRUSH_BLOCKED` are

@@ -49,6 +49,7 @@ static uint8_t rec_bytes[CHAIN_RECORD_MAX];
 static uint8_t rec_len;
 static bool f4_up_logged;
 static bool f5_n1_done;
+static bool f8_n2_done;
 
 /* One frame line, formatted by hand: this runs in the UART receive interrupt, and snprintk
  * there costs long enough to push a forwarded frame past its hold when it lands on the
@@ -231,6 +232,23 @@ void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx
 	}
 }
 
+/* F8: drop the first READ_ALL answer n2 forwards up after 10.05 s (the slot after F5). The
+ * BMU must retry the READ_ALL once on timeout; the retry succeeds. */
+static bool f8_drop_answer(uint32_t rx_us)
+{
+	if (node_index != 2u || f8_n2_done || rx_us <= 10050000u) {
+		return false;
+	}
+	f8_n2_done = true;
+	{
+		char text[48];
+
+		snprintk(text, sizeof(text), "FAULT F8 t=%u", rx_us);
+		log_line(text);
+	}
+	return true;
+}
+
 /* F5: flip the last CRC byte of the first READ_ALL answer n1 forwards after 10.0 s, so the
  * bad frame reaches the BMU on the last trusted hop instead of being dropped by n3. */
 static bool f5_last_hop_crc(uint8_t *frame, size_t len, uint32_t rx_us)
@@ -267,6 +285,9 @@ bool chain_interrupt(uint8_t line, const uint8_t *f, size_t len, uint32_t rx_us)
 			uint8_t out[CHAIN_MAX_FRAME];
 			size_t n;
 
+			if (f8_drop_answer(rx_us)) {
+				return false;
+			}
 			memcpy(payload, fr.payload, fr.payload_len);
 			memcpy(payload + fr.payload_len, rec_bytes, rec_len);
 			n = chain_frame_build(fr.cmd, fr.addr, payload, fr.payload_len + rec_len, out);
