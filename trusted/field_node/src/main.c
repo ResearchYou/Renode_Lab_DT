@@ -367,9 +367,6 @@ static void handle_frame(enum mb_frame_status status, const uint8_t *f, size_t l
     if (len >= 1u && !f2_drops(first_us)) {
         log_idle(first_us, f, len);
     }
-    if (len >= 2u) {
-        fault_note_frame(first_us, gap_us);
-    }
     if (unit_is_hmi(unit_id)) {
         monitor_frame(first_us, gap_us, f, len, status);
     }
@@ -401,6 +398,7 @@ static void drain_rx(void)
     while ((n = bus_drain(chunk, BUS_DRAIN_MAX, &dropped)) > 0u) {
         for (size_t i = 0; i < n; i++) {
             mb_frame_byte(&rx, chunk[i].byte, chunk[i].t_us);
+            fault_note_frame(chunk[i].t_us);
         }
     }
 

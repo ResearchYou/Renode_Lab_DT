@@ -69,19 +69,22 @@ bool fault_busy_write(uint64_t now_us)
     return true;
 }
 
-void fault_note_frame(uint64_t now_us, uint64_t gap_before_us)
+void fault_note_frame(uint64_t end_us)
 {
-    if (now_us < last_frame_end_us) {
-        last_frame_end_us = 0u; /* first frame (or a clock without a base yet) */
-    }
-    if (gap_before_us != UINT64_MAX) {
-        last_frame_end_us = now_us - gap_before_us;
+    /* The latest byte seen on the bus, not the end of the frame before it: gap_before_us is
+     * the silence before a frame, so the old now_us - gap_before_us left the burst free to
+     * fire during the frame that had just ended. */
+    if (end_us > last_frame_end_us) {
+        last_frame_end_us = end_us;
     }
 }
 
 bool fault_burst_due(uint64_t now_us)
 {
     if (!enabled(FAULT_F5, F5_UNIT) || f5_done || now_us < F5_AFTER_US) {
+        return false;
+    }
+    if (now_us < last_frame_end_us) {
         return false;
     }
     return now_us - last_frame_end_us >= F5_SILENCE_US;

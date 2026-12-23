@@ -50,8 +50,9 @@ bool fault_silenced(uint64_t now_us, bool *quiet, bool *done);
 /* Called for every write request addressed to the unit; true when it must get exception 0x06. */
 bool fault_busy_write(uint64_t now_us);
 
-/* The silence before the latest frame ended; UINT64_MAX for the first frame ever. */
-void fault_note_frame(uint64_t now_us, uint64_t gap_before_us);
+/* The time of the latest byte on the bus: silence is measured from this byte, whether or not
+ * the frame containing it has been closed by T3.5 yet. */
+void fault_note_frame(uint64_t end_us);
 
 /* True once the bus has been silent for F5_SILENCE_US after F5_AFTER_US. */
 bool fault_burst_due(uint64_t now_us);
