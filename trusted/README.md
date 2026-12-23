@@ -206,6 +206,56 @@ logs (results.json written, no traceback); checks needing the raider (forged, do
 truncated, rollback) and the bootloader journal (commit-cut, trial-cut, all-updated) still
 fail or cannot be judged, as expected.
 
+### Run cost (sp-07)
+
+All Part A runs use the base image, `--firmware . --firmware-path /work --cpu 2 --mem 6Gi`,
+20 virtual seconds, three stations and one run at a time; the command is
+`cd /work/trusted && VIRT_S=20 bash tools/run_gateway.sh 3` with the id below
+(`--out ~/lab-runs/sp07/<id> --collect /tmp/sp-gw/run`). Wall is the `wall_ms=` line printed by
+`run_gateway.sh` (Renode only, not build); bytes per station are the highest `TS ... PROGRESS
+st=N off=` (or last received DATA offset + length, identical when no progress line was due)
+before t=20 s. Factor is baseline wall / change wall; the air column is total bytes across the
+three stations against the baseline total 26,448 B (2 % = 529 B).
+
+| change | run | Renode wall (s) | factor | bytes st1 / st2 / st3 at 20 s | total vs baseline |
+|---|---|---|---|---|---|
+| baseline (`WORK_LOOP_US=250`, tick 10 kHz, per-byte `k_usleep(100)`, polled RX, full log) | `sp07-pa-base` | 139.482 | 1.00 | 8816 / 8816 / 8816 | 26,448 (1.00) |
+| tick 2000 Hz, whole-tick per-byte sleep (`BYTE_TIME_US=500`, `WORK_LOOP_US=500`, `k_usleep(500)`) | `sp07-pa-tick2000` | 44.546 | 3.13 | 4176 / 4176 / 4176 | 12,528 (-52.6 %) |
+| tick 2000 Hz, `k_sleep(K_TICKS(1))` per byte | `sp07-pa-tick2000b` | 42.096 | 3.31 | 4176 / 4176 / 4176 | 12,528 (-52.6 %) |
+| tick 2000 Hz, `k_sleep(K_TICKS(1))` every 5 bytes (one tick keeps the 200 us/byte pace of the 10 kHz build) | `sp07-pa-tick2000c` | 45.692 | 3.05 | 9280 / 8816 / 6960 | 25,056 (-5.3 %) |
+| byte pacing per frame (one `k_usleep(len * 100)` instead of per byte, both sides) | `sp07-pa-frame` | 120.080 | 1.16 | 8816 / 9280 / 7888 | 25,984 (-1.75 %) |
+| `WORK_LOOP_US=1000` | `sp07-pa-work1000` | 99.372 | 1.40 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
+| RX interrupt gives a semaphore; main loop blocks on it (event-deadline timeout) instead of polling | `sp07-pa-irq` | 118.631 | 1.18 | 8816 / 8816 / 8352 | 25,984 (-1.75 %) |
+| logging reduced to the lines `check_skypatch.py` / `check_transfer.py` read (no WS DATA/POLLS/RETRY/OFFER/CRC/DATA_DROP, no GW_DBG) | `sp07-pa-log` | 134.585 | 1.04 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
+| station progress-marker save skipped (no sector-3 erase/write per chunk; fires only on an exact 8 KiB offset, so none at 20 s) | `sp07-pa-prog8k` | 145.767 | 0.96 | 8816 / 8816 / 8816 | 26,448 (1.00) |
+| combination (tick 2000 Hz + per-frame whole-tick pacing + RX semaphore blocking + `WORK_LOOP_US=1000` + reduced log) | `sp07-comb20` | 35.439 | 3.94 | 8816 / 8352 / 8816 | 25,984 (-1.75 %) |
+
+The tick-2000 Hz row halves the air rate on its own: a 2 kHz whole-tick sleep costs two ticks
+(1 ms, `k_usleep(500)` and `k_sleep(K_TICKS(1))` alike), so a 480-byte DATA frame takes 480 ms
+and only two 1920-byte windows' worth of frames fit in 1 s. Grouping five bytes per tick keeps
+the baseline 96 ms frame time but the 1 ms loop granularity changes the station retry timing
+(9280/8816/6960). Per-frame pacing, by contrast, is a single sleep of `len * 100 us` (a whole
+96 ticks for a 480-byte frame at 2 kHz) and keeps the air-rate total within 2 %; the small
+per-station differences at 20 s are just which frame crossed the t=20 s line. Progress-marker
+flash erase/write per 464-byte chunk is not a cost in Renode (skipping it did not help; the
+difference is within run-to-run noise); logging is only a few percent. The dominant cost is the
+10 kHz tick plus 250 us polling on four machines, then per-byte sleeps.
+
+Driver cost (same base image and command, `WINTER_SECONDS=20 WINTER_HOOK_ONLY=0
+WINTER_SLICE_MS=N bash tools/run_winter.sh`, baseline firmware; `wall_ms=` is Renode only):
+
+| driver mode | run | Renode wall (s) | vs no-driver baseline (139.482 s) | peak (KiB) |
+|---|---|---|---|---|
+| slices 1 ms | `sp07-drv-s1` | 153.320 | +13.838 | 918,304 |
+| slices 5 ms | `sp07-drv-s5` | 129.079 | -10.403 | 746,080 |
+| slices 10 ms | `sp07-drv-s10` | 136.508 | -2.974 | 741,224 |
+| hook only, no slicing | `sp07-winter` | see below | see below | see below |
+
+The 5 ms and 10 ms walls are within the few-percent run-to-run noise of the no-driver
+baseline; only 1 ms slicing adds measurable cost (about 14 s per 20 virtual s). The hook-only
+driver is measured on the full winter run below: the st-A cut uses the same gateway GET offset
+(`off=25056`, 40.11 %) and no `emulation RunFor` slicing is used (`--hook-only`).
+
 ### Validator (sp-05)
 
 `trusted/tools/check_skypatch.py` checks the 11 rules of spec section 7 over synthetic logs:

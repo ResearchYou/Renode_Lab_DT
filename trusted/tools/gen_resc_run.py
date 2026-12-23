@@ -95,7 +95,8 @@ def load_image_lines(image_dir: Path) -> list[str]:
     return lines
 
 
-def driver_script(out_dir: Path, seconds: float = SECONDS) -> str:
+def driver_script(out_dir: Path, seconds: float = SECONDS, slice_ms: float = 1.0,
+                  hook_only: bool = False) -> str:
     """IronPython driver embedded in the .resc (Renode's python command is IronPython 2.7)."""
     drv = str((out_dir / "driver.log").resolve())
     fl = str((out_dir / "flash.txt").resolve())
@@ -103,6 +104,7 @@ def driver_script(out_dir: Path, seconds: float = SECONDS) -> str:
     dumps = ", ".join(
         "(%r, 0x%08X, %d)" % (label, addr, size) for label, addr, size in DUMPS
     )
+    step = max(1, int(round(slice_ms * 1000.0)))
     return '''import System
 from System.IO import FileStream, FileMode, FileAccess, FileShare, StreamWriter
 
@@ -111,6 +113,7 @@ FLASH_PATH = %(fl)r
 HOOK_PATH = %(hook)r
 TOTAL_US = %(total)d
 STEP_US = %(step)d
+HOOK_ONLY = %(hook_only)r
 IMAGE_SIZE = %(image_size)d
 CUT_A_FRACTION = %(cut_a)r
 CUT_A_MAX_FRACTION = %(cut_a_max)r
@@ -144,6 +147,70 @@ def _dump(flwriter):
             data = sysbus.ReadBytes(addr, size)
             text = "".join("%%02X" %% (b & 0xFF) for b in data)
             flwriter.WriteLine("FLASH st=%%d addr=0x%%08X data=%%s" %% (st, addr, text))
+
+def _parse_gw(line):
+    parts = line.split()
+    if len(parts) < 5 or parts[0] != "GW" or not parts[1].startswith("t="):
+        return None
+    direction = parts[2]
+    ftype = parts[3]
+    fields = {}
+    for p in parts[4:]:
+        if "=" in p:
+            k, v = p.split("=", 1)
+            try:
+                fields[k] = int(v)
+            except ValueError:
+                fields[k] = v
+    try:
+        t_us = int(parts[1][2:])
+    except ValueError:
+        t_us = None
+    return direction, ftype, fields, t_us
+
+def hook_line(line):
+    # Called from the gateway UART2 AddLineHook during a single RunFor: cut immediately on
+    # the same gateway condition as the sliced driver. No emulation slicing, no hook.log.
+    global now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_c_at
+    parsed = _parse_gw(line)
+    if parsed is None:
+        return
+    direction, ftype, fields, t_us = parsed
+    if t_us is not None and t_us > now_us:
+        now_us = t_us
+    if "size" in fields and isinstance(fields["size"], int) and fields["size"] > 0:
+        image_size = fields["size"]
+    if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
+        off = fields.get("off", 0)
+        if (off * 100 >= int(CUT_A_FRACTION * 100) * image_size
+                and off <= CUT_A_MAX_FRACTION * image_size):
+            _cut(HOOK_DRV, 1, "durable-40", t_us if t_us is not None else now_us, off)
+            cut_a_done = True
+    if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \
+            and fields.get("code") == 0 and not cut_c_done:
+        _cut(HOOK_DRV, 3, "commit", t_us if t_us is not None else now_us)
+        cut_c_done = True
+    if not cut_b_done and t_us is not None and t_us >= CUT_B_US:
+        _cut(HOOK_DRV, 2, "trial", t_us)
+        cut_b_done = True
+
+def run_hook_only():
+    global HOOK_DRV, now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_c_at
+    HOOK_DRV = StreamWriter(DRV_PATH, False)
+    HOOK_DRV.AutoFlush = True
+    flw = StreamWriter(FLASH_PATH, False)
+    flw.AutoFlush = True
+    now_us = 0
+    image_size = IMAGE_SIZE
+    cut_a_done = False
+    cut_b_done = False
+    cut_c_done = False
+    monitor.Parse('emulation RunFor "' + _dur(TOTAL_US) + '"')
+    print("WINTER-DRV emulation done now_us=%%d" %% now_us)
+    _dump(flw)
+    print("WINTER-DRV dump done")
+    HOOK_DRV.Close()
+    flw.Close()
 
 def winter_run():
     drv = StreamWriter(DRV_PATH, False)
@@ -221,7 +288,7 @@ def winter_run():
     hk.Close()
 ''' % {
         "drv": drv, "fl": fl, "hook": hook, "total": int(seconds * 1_000_000),
-        "step": 1000, "image_size": IMAGE_SIZE,
+        "step": step, "hook_only": bool(hook_only), "image_size": IMAGE_SIZE,
         "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
         "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US,
         "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
@@ -229,7 +296,8 @@ def winter_run():
 
 def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
                  stations: int = 3, seconds: float = SECONDS, quantum: float = QUANTUM_S,
-                 serial_execution: bool = True) -> Resc:
+                 serial_execution: bool = True, slice_ms: float = 1.0,
+                 hook_only: bool = False) -> Resc:
     script = Resc()
     script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
                    f"{seconds:g} s, cuts and flash dumps")
@@ -263,14 +331,18 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
     if serial_execution:
         script.serial_execution()
     script.raw('set winter_driver """')
-    script.raw(driver_script(out_dir, seconds).rstrip("\n"))
+    script.raw(driver_script(out_dir, seconds, slice_ms, hook_only).rstrip("\n"))
     script.raw('"""')
     script.raw("python $winter_driver")
     script.mach_set("n3")
-    hook_path = str((out_dir / "hook.log").resolve())
-    hook_code = "f = open(%r, 'a'); f.write(line.rstrip() + chr(10)); f.close()" % hook_path
-    script.raw(f'sysbus.usart2 AddLineHook "GW t=" "{hook_code}"')
-    script.raw('python "winter_run()"')
+    if hook_only:
+        script.raw(f'sysbus.usart2 AddLineHook "GW t=" "hook_line(line)"')
+        script.raw('python "run_hook_only()"')
+    else:
+        hook_path = str((out_dir / "hook.log").resolve())
+        hook_code = "f = open(%r, 'a'); f.write(line.rstrip() + chr(10)); f.close()" % hook_path
+        script.raw(f'sysbus.usart2 AddLineHook "GW t=" "{hook_code}"')
+        script.raw('python "winter_run()"')
     script.quit()
     return script
 
@@ -282,6 +354,10 @@ def main() -> int:
     ap.add_argument("--images", type=Path, required=True)
     ap.add_argument("--stations", type=int, default=3, choices=(1, 2, 3))
     ap.add_argument("--seconds", type=float, default=SECONDS)
+    ap.add_argument("--slice-ms", type=float, default=1.0,
+                    help="emulation slice for the sliced driver (default 1 ms)")
+    ap.add_argument("--hook-only", action="store_true",
+                    help="no emulation slicing: cuts from the gateway UART line hook alone")
     ap.add_argument("--out-dir", type=Path, required=True)
     args = ap.parse_args()
     if args.seconds <= 0:
@@ -294,7 +370,8 @@ def main() -> int:
     for name in ("driver.log", "flash.txt", "hook.log"):
         (out / name).write_text("")
     script = build_script(args.gateway.resolve(), args.station.resolve(), args.images.resolve(),
-                          out, args.stations, args.seconds)
+                          out, args.stations, args.seconds, slice_ms=args.slice_ms,
+                          hook_only=args.hook_only)
     path = script.write(out / "winter.resc")
     print(path)
     return 0

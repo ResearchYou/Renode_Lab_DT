@@ -70,3 +70,23 @@ def test_generated_resc_has_three_stations_cuts_and_dump_commands(tmp_path: Path
         assert addr in script
     assert "sysbus.ReadBytes(addr, size)" in script
     assert 'FLASH st=' in script
+
+
+def test_driver_slice_and_hook_only_generation(tmp_path: Path) -> None:
+    images = tmp_path / "img"
+    images.mkdir()
+    for name in GEN.IMAGES:
+        (images / f"{name}.bin").write_bytes(b"\0" * 16)
+    gw = tmp_path / "gw.elf"
+    ts = tmp_path / "ts.elf"
+    gw.write_bytes(b"")
+    ts.write_bytes(b"")
+    sliced = GEN.build_script(gw, ts, images, tmp_path / "run5", 3, slice_ms=5.0).text()
+    assert "STEP_US = 5000" in sliced
+    assert 'python "winter_run()"' in sliced
+    hooked = GEN.build_script(gw, ts, images, tmp_path / "runh", 3, hook_only=True).text()
+    assert "HOOK_ONLY = True" in hooked
+    assert 'AddLineHook "GW t=" "hook_line(line)"' in hooked
+    assert 'python "run_hook_only()"' in hooked
+    assert 'python "winter_run()"' not in hooked
+    assert "def hook_line(line):" in hooked
