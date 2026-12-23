@@ -60,6 +60,13 @@
 /* One character time at the hub's line rate (115200 8N1 = 86.8 us); sleeps round up to the
  * 10 kHz tick (100 us). */
 #define BYTE_TIME_US 100u
+/* Shared-radio medium access: start a frame only after the hub has been quiet for 3 ms, so a
+ * gateway reply never starts on top of a station's GET/HELLO/RESULT frame (tests send a frame
+ * at most ~4 ms long after 4 ms of silence). A 464-byte DATA (480 bytes with overhead) lets
+ * four frames fit the 1 s / 1920-byte air window (4 * 480 = 1920) instead of three 528-byte
+ * frames (1584), which the three-station update needs to finish inside 120 virtual s. */
+#define GW_QUIET_US 3000u
+#define DATA_CHUNK_MAX 464u
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -75,6 +82,7 @@ static volatile uint32_t ring_head;
 static volatile uint32_t ring_tail;
 static struct sp_parser parser;
 static uint8_t frame_copy[SP_MAX_PAYLOAD];
+static uint64_t last_rx_us;
 
 static uint64_t now_us;
 static uint8_t seq_next;
@@ -125,6 +133,7 @@ static void radio_drain(void)
         if (got <= 0) {
             break;
         }
+        last_rx_us = (uint64_t)k_uptime_get() * 1000u;
         for (int i = 0; i < got; i++) {
             uint32_t next = (ring_head + 1u) % RING_LEN;
 
@@ -397,6 +406,9 @@ static bool tx_send_due(void)
     }
     f = &txq[tx_tail];
     now_us = (uint64_t)k_uptime_get() * 1000u;
+    if (now_us < last_rx_us + GW_QUIET_US) {
+        return false;
+    }
     if (air_ready_us(f->len) > now_us) {
         return false;
     }
@@ -444,6 +456,9 @@ static void answer_get(uint8_t st, const struct sp_get *g)
     n = g->max_bytes;
     if (n > SP_MAX_DATA) {
         n = SP_MAX_DATA;
+    }
+    if (n > DATA_CHUNK_MAX) {
+        n = DATA_CHUNK_MAX;
     }
     if (n > avail) {
         n = avail;

@@ -23,6 +23,9 @@ station firmware reimplements the same code; this tree is the contract it is com
 | `tools/make_images.sh OUT` | Builds v0/v1/v2 for slots A and B, `v2-bad`, `forged` (second key), `truncated` (4 KiB cut, header unchanged) and prints one line per image: name, size, sha256, `verify=ok\|bad` |
 | `tools/check_skypatch.py` | Validator of the 11 spec section 7 checks over the gateway log, power-cut driver log, station logs and the final flash dumps; writes `results.json` and `report.html` with labkit and exits 0 only when all 11 pass (`--help` shows the inputs) |
 | `tools/check_transfer.py`, `tools/tests/test_check_transfer.py` | Gateway transfer checker (sp-04a) and its synthetic tests |
+| `tools/gen_resc_run.py` | Winter run script generator: 3 stations, repeated v2 offers, the st-A/st-B/st-C power cuts and the 12 monitor-read flash dumps (sp-06) |
+| `tools/run_winter.sh` | Runs the winter cuts/dumps on the cluster and prints the DRV lines, st-A resume GETs, done lines and winter: PASS/FAIL |
+| `tests/test_winter_tools.py` | Tests for the generator cut conditions and the generated .resc cut/dump commands |
 | `tools/tests/test_check_skypatch.py` | One synthetic set passing all 11 checks and one failing set for each check, each failing exactly that check |
 | `keys/` | Committed test keys: `sign.key.pem` / `sign.key.pub.pem` (fleet test key), `forged.key.pem` / `forged.key.pub.pem` (attacker key) |
 
@@ -148,14 +151,60 @@ used `VIRT_S=30` and closed Renode's stdin; they stopped after ~38 KB of the 62,
 | `as-sp-gw-n3-v120` (`VIRT_S=120`, closed stdin) | 3 | FAIL OOMKilled at 4 GiB | 333.63 s | killed at 4 GiB |
 | `sp05-rv-gw1` (default `VIRT_S`, stdin held open) | 1 | PASS (`transfer: PASS`, `st=1 bytes=62464 done_s=45.228 sha=ok`) | 163.41 s (cmd 157.627 s; Renode `wall_ms=131389`) | 788,733,952 B (0.79 GB) |
 
-### Known issue: memory
+### Three stations, launch mode and the collision fix (sp-06)
 
-With Renode's stdin closed (`--console`), its heap grew with wall time: the 50 s one-station run
-`as-sp-gw-n1-v50` peaked at 2.39 GB and the 120 s three-station run `as-sp-gw-n3-v120` was
-OOMKilled at 4 GiB. `run_gateway.sh` now holds Renode's stdin open (`< <(sleep 7200)`); the
-one-station default run is in the table above (`sp05-rv-gw1`). The old `sp04a` measurements
-(1.8 GB at 30 s) were with stdin closed. Three stations at 120 virtual seconds were not
-re-measured here.
+`SP_RENODE_MODE` selects Renode's launch mode (`hold` default, `plain`, `eof`). The three
+baseline 120 s three-station runs (all on the base image, `--mem 6Gi`, before any protocol fix;
+first GET = first `GW ... rx GET st=N` line in `n3.log`):
+
+| run (mode) | Renode wall | peak memory | first GET st=1/2/3 | check_transfer |
+|---|---|---|---|---|
+| `sp06-n3-hold` (stdin held) | 659.869 s | 0.72 GB (`peak_kib=718296`) | 20.904 s / none / none | FAIL: aborts st=1,2,3, bytes=0 |
+| `sp06-n3-plain` (stdin held + `--plain`) | 684.882 s | 0.76 GB (`peak_kib=761120`) | 20.904 s / none / none | FAIL: aborts st=1,2,3, bytes=0 |
+| `sp06-n3-eof` (stdin at EOF) | OOMKilled at 473.62 s | killed at 6 GiB | no logs survived the kill | none (killed) |
+
+Why no transfer started: the three stations transmitted in lockstep on the shared hub, so their
+bytes interleaved and corrupted each other. All three sent `TS t=15204000 GET id=3 off=0
+max=512` at the same timestamp (`n1.log`/`n2.log`), retried every 300 ms at the same instants,
+and every station also transmitted while the gateway was still sending its back-to-back
+`GW t=7000000/7004000/7009000 tx OFFER` frames; the gateway saw `GW_CRC_BAD` bursts and
+duplicate `GW t=35303000 rx GET st=1 ...` frames, and the stations logged `TS ... CRC el=...`
+and `le=...` as the parser swallowed the corrupted traffic. The fix (no protocol change):
+listen-before-talk on both sides. Stations send after 4 ms of channel silence and in a
+rotating id-order slot (`QUIET_US=4000`, `TX_SLOT_US=8000`, winner from the last observed
+frame, edited teststation/src/main.c); the gateway starts a frame only after 3 ms of silence
+(`GW_QUIET_US=3000`) and answers GET with at most 464 payload bytes (`DATA_CHUNK_MAX=464`) so
+four 480-byte wire frames fit the 1920-byte 1 s air budget exactly (4 x 480 = 1920) instead of
+three 528-byte frames (1584). With that fix both runs pass:
+
+| run | duration | Renode wall | peak memory | done_s st=1 / 2 / 3 |
+|---|---|---|---|---|
+| `sp06-n3` | 120 virtual s | 729.917 s | 0.72 GB (`peak_kib=720920`) | 110.326 / 111.230 / 111.497, all `sha=ok` |
+| `sp06-n3b` | 120 virtual s | 728.006 s | 0.72 GB (`peak_kib=719308`) | 110.326 / 111.230 / 111.497, all `sha=ok` |
+
+The default launch mode is `hold`: it was the faster of the two hold modes in the table and
+stays far under 6 GiB; `eof` grows Renode's heap with wall time and was OOMKilled at 6 GiB.
+
+### Winter cuts and dumps (sp-06)
+
+`trusted/teststation/` now writes every received chunk to slot B (erasing sector 6 once) and
+keeps a one-word progress marker in reserved sector 3 so `machine Reset` loses RAM but keeps
+the partial slot; it re-hashes the slot at the end and resumes from the marker after the
+gateway offers v2 again (plan entries every 4 s). It is a stand-in, not the reference
+bootloader: it does no signature check, writes no boot-state journal records (sectors 1-2 stay
+blank), has no trial boot, rollback or CONFIRMED frame, and after a reset the driver writes
+the cut time to flash sector 4 so the fresh boot's `TS t=` lines stay in the run timeline
+while its own uptime restarts (`BOOT ... uptime_us=0`).
+
+`bash trusted/tools/run_winter.sh` runs `gen_resc_run.py`: the driver watches the gateway's
+`GW t=` UART lines, resets only the target station with `mach set nX; machine Reset` (macro
+reset reloads the ELF and the NVIC clock), and emits the `DRV`/`FLASH` formats of the table
+above. st-A is cut at its first GET past 40 % (offset 25056, 40.11 %), st-C 2 ms after its
+rx RESULT ok, st-B at 40 s; at 120 s it dumps each station's sectors 1, 2, slot A head and
+slot B head with `sysbus.ReadBytes` (12 `FLASH` blocks). `check_skypatch.py` parses the real
+logs (results.json written, no traceback); checks needing the raider (forged, downgrade,
+truncated, rollback) and the bootloader journal (commit-cut, trial-cut, all-updated) still
+fail or cannot be judged, as expected.
 
 ### Validator (sp-05)
 

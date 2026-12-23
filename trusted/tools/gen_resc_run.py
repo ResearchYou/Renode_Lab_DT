@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Write the Renode script for the SkyPatch winter power-cut/dump run (sp-06).
+
+    gen_resc_run.py --gateway gw.elf --station ts.elf --images /tmp/img --out-dir /tmp/winter
+
+The script is the gateway transfer topology of gen_resc_gw.py with three stations (n0..n2)
+and gateway n3 on the radio hub, plus an IronPython driver embedded in the .resc:
+
+  * the plan table offers v2 (image 3, v2-b, target slot B) to every station at 5 s and then
+    every 4 s (29 entries, station 0 = all stations) so a station that was reset gets the
+    offer again and resumes from its flash progress marker;
+  * power cut of st-A at the first gateway rx GET whose offset is past 40 % of the image
+    (logged `DRV t=<us> CUT st=1 reason=durable-40 off=<off>`);
+  * power cut of st-C 2 ms after its rx RESULT ok frame (`DRV ... CUT st=3 reason=commit`);
+  * power cut of st-B at 40 s (`DRV ... CUT st=2 reason=trial`);
+  * each cut writes the cut time to flash sector 4 for the fresh boot's timeline, then
+    `mach set nX; machine Reset` (the reset macro reloads the ELF and keeps flash);
+  * at 120 s it reads each station's journal sectors 1-2 (0x08004000, 0x08008000) and the
+    first 512 bytes of slots A and B with `sysbus.ReadBytes` and writes 12 `FLASH` lines.
+
+Output files in out-dir: n3.log (gateway UART), n0.log..n2.log (stations), driver.log (DRV
+lines), flash.txt (FLASH blocks).
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+for _p in ("/opt/labkit", str(Path(__file__).resolve().parent.parent.parent / "labkit")):
+    sys.path.insert(0, _p)
+
+from labkit.resc import Resc  # noqa: E402
+
+PLATFORM = "stm32f4_discovery-kit.repl"
+ROLE_ADDR = 0x080FC000
+PLAN_TABLE_ADDR = 0x080E0000
+IMAGE_BASE = 0x08080000
+IMAGE_STRIDE = 0x10000
+IMAGES = ("v1-a", "v1-b", "v2-a", "v2-b", "v2-bad")
+QUANTUM_S = 0.0001
+SYSTICK_HZ = 168_000_000
+SECONDS = 120.0
+OFFER_START_MS = 5000
+OFFER_PERIOD_MS = 4000
+IMAGE_SIZE = 62464
+CUT_A_FRACTION = 0.40
+CUT_A_MAX_FRACTION = 0.45
+CUT_B_US = 40_000_000
+CUT_C_DELAY_US = 2000
+BOOT_TIME_MAGIC = 0x53504254
+BOOT_TIME_ADDR = 0x08010000
+DUMPS = (
+    ("journal sector 1", 0x08004000, 0x4000),
+    ("journal sector 2", 0x08008000, 0x4000),
+    ("slot A head", 0x08020000, 512),
+    ("slot B head", 0x08040000, 512),
+)
+
+
+def offer_times_ms(seconds: float = SECONDS) -> list[int]:
+    """Offer times: 5 s, then every 4 s, fitting the 32-entry plan table."""
+    end_ms = int(seconds * 1000)
+    times = list(range(OFFER_START_MS, end_ms, OFFER_PERIOD_MS))
+    return times[:31]
+
+
+def plan_lines(seconds: float = SECONDS) -> list[str]:
+    """Plan table words: count, then (t_ms, station=0 all, image=3 v2-b) per offer."""
+    times = offer_times_ms(seconds)
+    words: list[int] = [len(times)]
+    for t_ms in times:
+        words += [t_ms, 0, 3]
+    return [f"sysbus WriteDoubleWord 0x{PLAN_TABLE_ADDR + 4 * i:08X} {w}"
+            for i, w in enumerate(words)]
+
+
+def cut_a_triggered(offset: int, image_size: int = IMAGE_SIZE) -> bool:
+    """True at the first GET past 40 % of the image (and inside the 40-45 % window)."""
+    if image_size <= 0:
+        return False
+    return (offset * 100 >= CUT_A_FRACTION * 100 * image_size
+            and offset <= CUT_A_MAX_FRACTION * image_size)
+
+
+def load_image_lines(image_dir: Path) -> list[str]:
+    lines = []
+    for i, name in enumerate(IMAGES):
+        path = image_dir / f"{name}.bin"
+        if not path.is_file():
+            raise SystemExit(f"missing image {path}")
+        lines.append(f"sysbus LoadBinary @{path.resolve()} 0x{IMAGE_BASE + i * IMAGE_STRIDE:08X}")
+    return lines
+
+
+def driver_script(out_dir: Path, seconds: float = SECONDS) -> str:
+    """IronPython driver embedded in the .resc (Renode's python command is IronPython 2.7)."""
+    drv = str((out_dir / "driver.log").resolve())
+    fl = str((out_dir / "flash.txt").resolve())
+    hook = str((out_dir / "hook.log").resolve())
+    dumps = ", ".join(
+        "(%r, 0x%08X, %d)" % (label, addr, size) for label, addr, size in DUMPS
+    )
+    return '''import System
+from System.IO import FileStream, FileMode, FileAccess, FileShare, StreamWriter
+
+DRV_PATH = %(drv)r
+FLASH_PATH = %(fl)r
+HOOK_PATH = %(hook)r
+TOTAL_US = %(total)d
+STEP_US = %(step)d
+IMAGE_SIZE = %(image_size)d
+CUT_A_FRACTION = %(cut_a)r
+CUT_A_MAX_FRACTION = %(cut_a_max)r
+CUT_B_US = %(cut_b)d
+CUT_C_DELAY_US = %(cut_c_delay)d
+BOOT_TIME_ADDR = 0x%(boot_addr)08X
+BOOT_TIME_MAGIC = 0x%(boot_magic)08X
+DUMPS = [%(dumps)s]
+GW_LINES = []
+
+def _dur(us):
+    s, us2 = divmod(int(us), 1000000)
+    return "00:%%02d:%%02d.%%06d" %% (s // 60, s %% 60, us2)
+
+def _cut(drv, st, reason, t_us, off=None):
+    extra = "" if off is None else " off=%%d" %% off
+    drv.WriteLine("DRV t=%%d CUT st=%%d reason=%%s%%s" %% (t_us, st, reason, extra))
+    monitor.Parse('mach set "n%%d"' %% (st - 1))
+    # The fresh boot starts its TS timeline at this cut time (1 ms after it) while its own
+    # k_uptime restarts at 0; flash sectors 1-2, 5, 6 and the ELF are untouched by the reset.
+    monitor.Parse("sysbus WriteDoubleWord 0x%%08X %%d" %% (BOOT_TIME_ADDR, BOOT_TIME_MAGIC))
+    monitor.Parse("sysbus WriteDoubleWord 0x%%08X %%d" %%
+                  (BOOT_TIME_ADDR + 4, (t_us + 1000) & 0xFFFFFFFF))
+    monitor.Parse("machine Reset")
+
+def _dump(flwriter):
+    for st in (1, 2, 3):
+        monitor.Parse('mach set "n%%d"' %% (st - 1))
+        sysbus = monitor.Machine["sysbus"]
+        for label, addr, size in DUMPS:
+            data = sysbus.ReadBytes(addr, size)
+            text = "".join("%%02X" %% (b & 0xFF) for b in data)
+            flwriter.WriteLine("FLASH st=%%d addr=0x%%08X data=%%s" %% (st, addr, text))
+
+def winter_run():
+    drv = StreamWriter(DRV_PATH, False)
+    drv.AutoFlush = True
+    flw = StreamWriter(FLASH_PATH, False)
+    flw.AutoFlush = True
+    hk = FileStream(HOOK_PATH, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+    pos = 0
+    idx = 0
+    now_us = 0
+    image_size = IMAGE_SIZE
+    cut_a_done = False
+    cut_b_done = False
+    cut_c_done = False
+    cut_c_at = None
+    pending_a_off = None
+    print("WINTER-DRV start total_us=%%d" %% TOTAL_US)
+    while now_us < TOTAL_US:
+        delta = STEP_US
+        if now_us + delta > TOTAL_US:
+            delta = TOTAL_US - now_us
+        if cut_c_at is not None and not cut_c_done and now_us + delta > cut_c_at:
+            delta = cut_c_at - now_us if cut_c_at > now_us else 0
+        if delta > 0:
+            monitor.Parse('emulation RunFor "' + _dur(delta) + '"')
+            now_us += delta
+        cur = hk.Length
+        if cur > pos:
+            hk.Seek(pos, System.IO.SeekOrigin.Begin)
+            arr = System.Array.CreateInstance(System.Byte, int(cur - pos))
+            hk.Read(arr, 0, int(cur - pos))
+            pos = cur
+            for line in System.Text.Encoding.ASCII.GetString(arr).splitlines():
+                GW_LINES.append(line)
+        while idx < len(GW_LINES):
+            line = GW_LINES[idx]
+            idx += 1
+            parts = line.split()
+            if len(parts) < 5 or parts[0] != "GW" or not parts[1].startswith("t="):
+                continue
+            direction = parts[2]
+            ftype = parts[3]
+            fields = {}
+            for p in parts[4:]:
+                if "=" in p:
+                    k, v = p.split("=", 1)
+                    try:
+                        fields[k] = int(v)
+                    except ValueError:
+                        fields[k] = v
+            if "size" in fields and isinstance(fields["size"], int) and fields["size"] > 0:
+                image_size = fields["size"]
+            if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
+                off = fields.get("off", 0)
+                if (off * 100 >= int(CUT_A_FRACTION * 100) * image_size
+                        and off <= CUT_A_MAX_FRACTION * image_size):
+                    pending_a_off = off
+            if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \\
+                    and fields.get("code") == 0 and cut_c_at is None:
+                cut_c_at = fields.get("t", now_us) + CUT_C_DELAY_US
+        if pending_a_off is not None and not cut_a_done:
+            _cut(drv, 1, "durable-40", now_us, pending_a_off)
+            cut_a_done = True
+        if cut_c_at is not None and not cut_c_done and now_us >= cut_c_at:
+            _cut(drv, 3, "commit", now_us)
+            cut_c_done = True
+        if not cut_b_done and now_us >= CUT_B_US:
+            _cut(drv, 2, "trial", now_us)
+            cut_b_done = True
+    print("WINTER-DRV emulation done now_us=%%d" %% now_us)
+    _dump(flw)
+    print("WINTER-DRV dump done")
+    drv.Close()
+    flw.Close()
+    hk.Close()
+''' % {
+        "drv": drv, "fl": fl, "hook": hook, "total": int(seconds * 1_000_000),
+        "step": 1000, "image_size": IMAGE_SIZE,
+        "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
+        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US,
+        "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
+    }
+
+def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
+                 stations: int = 3, seconds: float = SECONDS, quantum: float = QUANTUM_S,
+                 serial_execution: bool = True) -> Resc:
+    script = Resc()
+    script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
+                   f"{seconds:g} s, cuts and flash dumps")
+    renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
+    script.path_add(str(renode_dir))
+    script.path_add(str(renode_dir / "platforms/boards"))
+    script.mach_create("n3")
+    script.mach_set("n3")
+    script.platform(PLATFORM)
+    script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
+    script.load_elf(str(gateway))
+    for line in load_image_lines(image_dir):
+        script.raw(line)
+    for line in plan_lines(seconds):
+        script.raw(line)
+    script.uart_file("usart2", str(out_dir / "n3.log"))
+    for i in range(stations):
+        name = f"n{i}"
+        script.mach_create(name)
+        script.mach_set(name)
+        script.platform(PLATFORM)
+        script.raw(f'macro reset "sysbus LoadELF @{station}; sysbus.nvic Frequency {SYSTICK_HZ}"')
+        script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
+        script.load_elf(str(station))
+        script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {i + 1}")
+        script.uart_file("usart2", str(out_dir / f"{name}.log"))
+    conns = [("n3", "usart3")] + [(f"n{i}", "usart3") for i in range(stations)]
+    script.uart_hub("radio", conns)
+    script.raw("logLevel 3")
+    script.quantum(quantum)
+    if serial_execution:
+        script.serial_execution()
+    script.raw('set winter_driver """')
+    script.raw(driver_script(out_dir, seconds).rstrip("\n"))
+    script.raw('"""')
+    script.raw("python $winter_driver")
+    script.mach_set("n3")
+    hook_path = str((out_dir / "hook.log").resolve())
+    hook_code = "f = open(%r, 'a'); f.write(line.rstrip() + chr(10)); f.close()" % hook_path
+    script.raw(f'sysbus.usart2 AddLineHook "GW t=" "{hook_code}"')
+    script.raw('python "winter_run()"')
+    script.quit()
+    return script
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--gateway", type=Path, required=True)
+    ap.add_argument("--station", type=Path, required=True)
+    ap.add_argument("--images", type=Path, required=True)
+    ap.add_argument("--stations", type=int, default=3, choices=(1, 2, 3))
+    ap.add_argument("--seconds", type=float, default=SECONDS)
+    ap.add_argument("--out-dir", type=Path, required=True)
+    args = ap.parse_args()
+    if args.seconds <= 0:
+        ap.error("--seconds must be positive")
+    for name, path in (("--gateway", args.gateway), ("--station", args.station)):
+        if not path.is_file():
+            ap.error(f"{name}: no ELF at {path}")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    out = args.out_dir.resolve()
+    for name in ("driver.log", "flash.txt", "hook.log"):
+        (out / name).write_text("")
+    script = build_script(args.gateway.resolve(), args.station.resolve(), args.images.resolve(),
+                          out, args.stations, args.seconds)
+    path = script.write(out / "winter.resc")
+    print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
