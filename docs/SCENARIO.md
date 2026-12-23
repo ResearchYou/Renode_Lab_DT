@@ -84,7 +84,9 @@ halolink:
 Ops: `0 NOP`; `1 PARAM_SET` (arg = `index u8 << 24 | value u24`, index < 64; the FC stores the
 value in its 64-entry parameter table and recomputes the table's CRC-16, which every ACK and
 HK carries); `2 CAL` (recompute the meteo calibration); `3 DUMP_LOG` (send the logbook);
-`4 TRACE` (send the last 64 trace events).
+`4 TRACE` (send the last 64 trace events). `param_crc` is the CRC-16/CCITT-FALSE over the
+256 bytes of the table (the 64 `uint32` entries in order, each little-endian); the table is
+all zero at boot.
 
 Meteo snapshot: `meteo_chk` is the CRC-16 of `meteo_seq, meteo_t_ms, pressure_pa, temp_cdeg`
 (12 bytes, the HK layout) computed by the meteo task when it publishes; `meteo_t_ms` is the
@@ -130,8 +132,8 @@ Flight profile and model (meteo; float in the FC, double in the BC):
 - CAL rebuilds the 64-point table `p(20000 + 250 i)` that meteo interpolates linearly in
   between (the starter's design; within the 0.5 % tolerance by construction).
 
-Parameters: 64 `uint32` entries, initially `0x01010101 * i`; PARAM_SET sets entry `index` to
-`value24`. `param_crc` is the CRC-16 of the 256-byte table (little-endian entries). The
+Parameters: 64 `uint32` entries, all zero at boot; PARAM_SET sets entry `index` to `value24`.
+`param_crc` is the CRC-16 of the 256-byte table (little-endian entries). The
 starter also persists a 4 KB configuration image (the table, the calibration table, zero
 padding) on every PARAM_SET and recomputes its CRC-32 (IEEE, bitwise) inside the ISR (B3);
 nothing graded depends on that CRC-32.

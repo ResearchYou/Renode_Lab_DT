@@ -21,7 +21,7 @@ int32_t halo_tri(uint32_t p)
     return (q < 0x8000u) ? (int32_t)(2u * q) - 0x8000 : 0x17FFE - (int32_t)(2u * q);
 }
 
-void halo_science_block(uint16_t b, int16_t x[2048])
+void halo_science_block(uint16_t b, int16_t x[HALO_BLOCK_SAMPLES])
 {
     uint32_t state = 0x9E3779B9u ^ ((uint32_t)b * 0x85EBCA6Bu);
     uint32_t step1 = (uint32_t)(40u + 4u * (b % 7u));

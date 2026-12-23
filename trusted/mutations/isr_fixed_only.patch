@@ -1,0 +1,222 @@
+--- a/src/bus_sched.c	2026-12-16 15:51:40.484092288 +0200
++++ b/src/bus_sched.c	2026-12-16 15:51:43.391811058 +0200
+@@ -8,8 +8,8 @@
+ 
+ static const struct device *const bus_uart = DEVICE_DT_GET(DT_NODELABEL(usart3));
+ 
+-/* Answer one SYNC frame: copy the meteo snapshot under the short info_lock, then pack and send
+- * HK outside it. The lock covers one struct copy only, so meteo can never hold it for long. */
++/* Answer one SYNC frame: copy the meteo snapshot, read the counters and send HK. The whole
++ * assembly happens while info_lock is held. */
+ static void send_hk(uint16_t frame)
+ {
+     struct halo_hk hk;
+@@ -17,12 +17,11 @@
+     uint8_t frame_buf[HALO_OVERHEAD + HALO_HK_LEN];
+     size_t len;
+ 
++    k_sem_take(&info_lock, K_FOREVER);
+     {
+         struct meteo_snapshot snap;
+ 
+-        k_mutex_lock(&info_lock, K_FOREVER);
+         infobus_snapshot_locked(&snap);
+-        k_mutex_unlock(&info_lock);
+         hk.frame = frame;
+         hk.meteo_seq = snap.seq;
+         hk.meteo_t_ms = snap.t_ms;
+@@ -33,6 +32,7 @@
+         hk.cmd_count = uplink_cmd_count();
+         hk.param_crc = params_crc();
+     }
++    k_sem_give(&info_lock);
+     halo_hk_pack(&hk, payload);
+     len = halo_frame_build(HALO_T_HK, payload, sizeof(payload), frame_buf, sizeof(frame_buf));
+     for (size_t i = 0; i < len; i++) {
+--- a/src/infobus.c	2026-12-16 15:51:40.483433967 +0200
++++ b/src/infobus.c	2026-12-16 15:51:43.391731097 +0200
+@@ -5,10 +5,9 @@
+ #include "log_share.h"
+ 
+ /* The snapshot the meteo task publishes for the housekeeping frame. Written only under
+- * info_lock, a k_mutex defined in main.c that is held for one struct copy and nothing else.
+- * The lock order is always info_lock then log_lock: the meteo task holds info_lock and calls
+- * logbook_add_meteo() (takes log_lock), so the logbook never takes info_lock with log_lock
+- * held (logbook_format only runs on a snapshot of the ring taken under log_lock). */
++ * info_lock (the lock itself lives in main.c). The logbook reads the publication count via
++ * infobus_publish_seq(): logbook_flush runs with log_lock held and takes info_lock there,
++ * the same order every other user of the two locks follows except the meteo task itself. */
+ static struct meteo_snapshot published;
+ static uint16_t publish_seq;
+ 
+@@ -32,8 +31,8 @@
+ {
+     uint16_t seq;
+ 
+-    k_mutex_lock(&info_lock, K_FOREVER);
++    k_sem_take(&info_lock, K_FOREVER);
+     seq = publish_seq;
+-    k_mutex_unlock(&info_lock);
++    k_sem_give(&info_lock);
+     return seq;
+ }
+\ No newline at end of file
+--- a/src/logbook.c	2026-12-16 15:51:40.483537738 +0200
++++ b/src/logbook.c	2026-12-16 15:51:43.391892402 +0200
+@@ -62,34 +62,27 @@
+     return LOGBOOK_ENTRIES;
+ }
+ 
+-/* The flush's private copy of the ring and the meteo tag for the current part. logbook_flush
+- * fills them under log_lock (the copy) and with no lock held (the tag, from
+- * infobus_publish_seq()), so logbook_format() never takes info_lock with log_lock held. */
+-static uint8_t flush_ring[LOGBOOK_ENTRIES];
+-static bool flush_wrapped;
+-static uint16_t flush_seq;
+-
+-/* Format ring slot `index` in log order (oldest first) from the flush's copy of the ring.
+- * Called by logbook_flush() with no lock held: the locks are taken at the edges of the copy. */
++/* Called with log_lock held: format ring slot `index` in log order (oldest first). Each
++ * record is tagged with the meteo sequence that is current at format time (infobus_seq). */
+ size_t logbook_format(uint16_t index, char *out, size_t cap)
+ {
+-    uint16_t oldest = flush_wrapped ? entry_next : 0u;
++    uint16_t oldest = entry_wrapped ? entry_next : 0u;
+     uint16_t slot = (uint16_t)((oldest + index) % LOGBOOK_ENTRIES);
++    uint16_t seq = infobus_publish_seq();
+     uint8_t code;
+ 
+     if (cap < 2u) {
+         return 0;
+     }
+-    code = (uint8_t)((flush_ring[slot] + (flush_seq % 3u) * 3u) % 64u);
+-    out[0] = flush_ring[slot] == 0u && !flush_wrapped ? '-' : encode(code);
++    code = (uint8_t)((entries[slot] + (seq % 3u) * 3u) % 64u);
++    out[0] = entries[slot] == 0u && !entry_wrapped ? '-' : encode(code);
+     out[1] = '\0';
+     return 1u;
+ }
+ 
+ /* Send the last 512 log entries, oldest first, in parts of at most HALO_LOG_TEXT_MAX bytes.
+  * One part goes out every LOGBOOK_PART_DELAY_MS on the link, so a full flush takes about
+- * 120 ms. log_lock is held only to copy the ring; info_lock (the meteo sequence) is taken
+- * between the copies with no other lock held. */
++ * 120 ms. The ring stays locked for the whole flush. */
+ void logbook_flush(void)
+ {
+     uint16_t part = 0;
+@@ -97,14 +90,9 @@
+     uint8_t payload[HALO_LOG_HDR_LEN + HALO_LOG_TEXT_MAX];
+ 
+     k_mutex_lock(&log_lock, K_FOREVER);
+-    memcpy(flush_ring, entries, sizeof(flush_ring));
+-    flush_wrapped = entry_wrapped;
+-    k_mutex_unlock(&log_lock);
+-
+     while (cursor < LOGBOOK_ENTRIES) {
+         size_t filled = 0;
+ 
+-        flush_seq = infobus_publish_seq();
+         while (cursor < LOGBOOK_ENTRIES) {
+             char tmp[8u];
+             size_t n = logbook_format(cursor, tmp, sizeof(tmp));
+@@ -124,6 +112,7 @@
+             k_msleep(LOGBOOK_PART_DELAY_MS);
+         }
+     }
++    k_mutex_unlock(&log_lock);
+ }
+ 
+ /* The logbook thread: waits for a DUMP_LOG request and flushes the logbook. */
+--- a/src/log_share.h	2026-12-16 15:51:40.483614692 +0200
++++ b/src/log_share.h	2026-12-16 15:51:43.391968595 +0200
+@@ -12,8 +12,7 @@
+  * Shared kernel objects of the flight software. Frames arrive on both UARTs at any time, so
+  * the receivers, the worker threads and the logbook share these symbols (defined in main.c).
+  *
+- *   info_lock   k_mutex that guards the published meteo snapshot (infobus.c); lock order is
+- *               info_lock then log_lock, never the other way round
++ *   info_lock   guards the published meteo snapshot (infobus.c)
+  *   log_lock    guards the logbook ring (logbook.c)
+  *   sync_tick   given by the halobus receiver for every SYNC frame
+  *   sci_tick    given by the halolink receiver for every new science block
+@@ -21,7 +20,7 @@
+  *   dump_tick   given by the command handler for DUMP_LOG
+  *   trace_tick  given by the command handler for TRACE
+  */
+-extern struct k_mutex info_lock;
++extern struct k_sem info_lock;
+ extern struct k_mutex log_lock;
+ extern struct k_sem sync_tick;
+ extern struct k_sem sci_tick;
+--- a/src/main.c	2026-12-16 15:51:40.483856937 +0200
++++ b/src/main.c	2026-12-16 15:51:48.684596515 +0200
+@@ -4,8 +4,7 @@
+  * Threads, priorities from docs/SCENARIO.md section 4 (lower number = higher priority):
+  *
+  *   bus_sched   prio 2   answers every SYNC with HK
+- *   uplink      prio 4   halolink RX: parses CMD and SCI frames and acts on them; the
+- *                        halolink ISR only queues frames
++ *   uplink      ISR      halolink RX: parses CMD and SCI frames and acts on them
+  *   telemetry   prio 8   Rice-codes a received science block and sends SCI_OUT
+  *   meteo       prio 10  100 ms period: standard-atmosphere model, publishes the snapshot;
+  *                        CAL rebuilds the 64-point calibration table
+@@ -24,7 +23,7 @@
+ #define BUS_SYNC_HISTORY 8u
+ #define IDLE_SLEEP_MS 1000u
+ 
+-K_MUTEX_DEFINE(info_lock);
++K_SEM_DEFINE(info_lock, 1, 1);
+ K_MUTEX_DEFINE(log_lock);
+ K_SEM_DEFINE(sync_tick, 0, 1);
+ K_SEM_DEFINE(sci_tick, 0, 16);
+--- a/src/meteo.c	2026-12-16 15:51:40.483703536 +0200
++++ b/src/meteo.c	2026-12-16 15:51:43.391633487 +0200
+@@ -32,9 +32,9 @@
+     k_sem_give(&cal_tick);
+ }
+ 
+-/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs outside
+- * info_lock (about 5 ms of CPU: the 64 atmosphere model evaluations), so meteo cannot hold the
+- * snapshot lock across it. */
++/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs with
++ * info_lock held, like the publish below (about 5 ms of CPU: the 64 atmosphere model
++ * evaluations). */
+ static void meteo_calibrate(void)
+ {
+     uint32_t stamp = k_uptime_get_32();
+@@ -65,17 +65,16 @@
+     logbook_add_cal(stamp);
+ }
+ 
+-/* One meteo cycle: a pending CAL rebuilds the calibration table (outside info_lock), then the
+- * standard-atmosphere model is evaluated and the finished snapshot published under the short
+- * info_lock. The logbook entry is added under log_lock after the lock is released, so the
+- * meteo task holds info_lock and log_lock one at a time. A CAL command is serviced at the
+- * first 100 ms tick after the frame was received (with a few ms of margin for the link and
+- * receiver latency). */
++/* One meteo cycle: a pending CAL rebuilds the calibration table, then the
++ * standard-atmosphere model is evaluated and the snapshot published. The whole cycle runs
++ * under info_lock. A CAL command is serviced at the first 100 ms tick after the frame was
++ * received (with a few ms of margin for the link and receiver latency). */
+ static void meteo_update(uint32_t boundary)
+ {
+     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
+     struct meteo_snapshot snap;
+ 
++    k_sem_take(&info_lock, K_FOREVER);
+     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
+         uint32_t cal_tick_ms =
+             ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
+@@ -92,10 +91,9 @@
+     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
+     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     infobus_publish_locked(&snap);
+-    k_mutex_unlock(&info_lock);
+     logbook_add_meteo(&snap);
++    k_sem_give(&info_lock);
+ }
+ 
+ void meteo_thread(void *p1, void *p2, void *p3)

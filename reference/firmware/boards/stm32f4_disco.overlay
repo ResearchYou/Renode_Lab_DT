@@ -1,0 +1,37 @@
+/*
+ * HALO node UARTs on stm32f4_disco: USART3 (PB10/PB11) = halobus, USART1 (PB6/PB7) = halolink,
+ * USART2 stays the console. Renode models no pins, but the Zephyr STM32 driver needs a
+ * pinctrl state to start (copied from factory/spikes/uart-irq-probe).
+ */
+
+&pinctrl {
+	usart3_tx_pb10: usart3_tx_pb10 {
+		pinmux = <STM32_PINMUX('B', 10, AF7)>;
+	};
+
+	usart3_rx_pb11: usart3_rx_pb11 {
+		pinmux = <STM32_PINMUX('B', 11, AF7)>;
+	};
+
+	usart1_tx_pb6: usart1_tx_pb6 {
+		pinmux = <STM32_PINMUX('B', 6, AF7)>;
+	};
+
+	usart1_rx_pb7: usart1_rx_pb7 {
+		pinmux = <STM32_PINMUX('B', 7, AF7)>;
+	};
+};
+
+&usart3 {
+	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pb6 &usart1_rx_pb7>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};

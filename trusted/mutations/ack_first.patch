@@ -1,0 +1,18 @@
+--- a/src/uplink.c	2026-12-16 15:22:18.453653990 +0200
++++ b/src/uplink.c	2026-12-16 15:22:06.628140462 +0200
+@@ -142,6 +142,7 @@
+ {
+     uint8_t status = HALO_STATUS_OK;
+ 
++    uplink_send_ack(m->id, status);
+     switch (m->op) {
+     case HALO_OP_NOP:
+         break;
+@@ -166,7 +167,6 @@
+     }
+     cmd_count++;
+     logbook_add_cmd(m->id, m->op);
+-    uplink_send_ack(m->id, status);
+ }
+ 
+ /* Parse and act on one frame. Runs in the uplink thread, never in the interrupt handler. */

@@ -1,0 +1,9 @@
+reference L2 FAIL: none
+starter L2 FAIL: hk-deadline hk-latency dump-log no-safe-mode
+k_mutex_only L2 FAIL: hk-deadline hk-latency
+no_lock L2 FAIL: none
+isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
+deadlock_fixed_only L2 FAIL: none
+meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency uplink
+raw_science L2 FAIL: science
+ack_first L2 FAIL: uplink

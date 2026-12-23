@@ -1,5 +1,7 @@
 #include "plan.h"
 
+#include "halo_msgs.h"
+
 void plan_build(uint32_t sci_t_us[PLAN_BLOCK_COUNT])
 {
     size_t i = 0;
@@ -15,4 +17,38 @@ void plan_build(uint32_t sci_t_us[PLAN_BLOCK_COUNT])
         sci_t_us[i++] =
             PLAN_LAST_US - (uint32_t)(PLAN_SECOND_PASS_COUNT - 1u - b) * PLAN_FAST_STEP_US;
     }
+}
+
+void plan_build_events(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN_CMD_COUNT],
+                       struct plan_cmd cmds[PLAN_CMD_COUNT],
+                       uint32_t dump_t_us[PLAN_DUMP_LOG_COUNT], uint32_t *trace_t_us)
+{
+#if CONFIG_HALO_LEVEL == 1
+    static const uint32_t cal_us[PLAN_CAL_COUNT] = {3000000u, 3500000u, 4000000u};
+    /* NOP, CAL repeating: no PARAM_SET at level 1. */
+    static const uint8_t ops[2] = {HALO_OP_NOP, HALO_OP_CAL};
+#else
+    static const uint32_t cal_us[PLAN_CAL_COUNT] = {3000000u, 3500000u, 4000000u, 8500000u};
+    /* PARAM_SET, PARAM_SET, NOP, CAL repeating. */
+    static const uint8_t ops[4] = {HALO_OP_PARAM_SET, HALO_OP_PARAM_SET, HALO_OP_NOP, HALO_OP_CAL};
+#endif
+
+    for (size_t i = 0; i < PLAN_CAL_COUNT; i++) {
+        cal_t_us[i] = cal_us[i];
+    }
+    for (size_t i = 0; i < PLAN_CMD_COUNT; i++) {
+        uint8_t op = ops[i % sizeof(ops)];
+        uint32_t id = (uint32_t)i + 1u; /* ids start at 1 */
+
+        cmd_t_us[i] = PLAN_CMD_FIRST_US + (uint32_t)i * PLAN_CMD_STEP_US;
+        cmds[i].op = op;
+        cmds[i].index = op == HALO_OP_PARAM_SET ? (uint8_t)(id % PLAN_PARAM_IDS) : PLAN_SET_NO_INDEX;
+    }
+#if PLAN_DUMP_LOG_COUNT > 0u
+    dump_t_us[0] = PLAN_DUMP_LOG_FIRST_US;
+    dump_t_us[1] = PLAN_DUMP_LOG_SECOND_US;
+#else
+    ARG_UNUSED(dump_t_us);
+#endif
+    *trace_t_us = PLAN_TRACE_US;
 }
