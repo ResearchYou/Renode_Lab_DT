@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 11:05 (relay time).
+Last update: 2026-12-23 11:20 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
@@ -27,18 +27,19 @@ task ids `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>
 
 | Tag | Brief | uuid | Limit |
 |---|---|---|---|
-| qn04 | `c-qn04.txt` | 425bd2b8-2a82-4df6-a0a3-bb89d344b63f | 110 min, 12 runs |
-| ps04 | `w1-ps04.txt` | 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 | see brief |
+| ps04 | `w1-ps04.txt` | 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 (session `bfea6d0f-...`) | see brief |
+| bms05 | `w1-bms05.txt` | 601d3263-5cfc-4046-b6f0-0b7a50f0f8db (session `58f01572-af59-4465-9fa3-c0a0f16ec84e`, started 11:18) | see brief |
+
+qn04 is done (ledger): starter, problem.md and 9 hints, goal check a-d passes, quakenet
+0be236a pushed. QuakeNet's next task (brief to write): image and labkit harness, plus the
+`run_station.sh` failure-branch fix. Balance 4.04 USD at 11:12.
 
 Still to launch (on FEP when it answers; on the metered provider two at a time, next in
-order: bms05, sp05, aqualine, halo; briefs in `~/lab-reports/20261223/briefs/`):
+order: sp05, quakenet image, aqualine, halo; briefs in `~/lab-reports/20261223/briefs/`):
 
 | Tag | Brief | Worktree holds (uncommitted) |
 |---|---|---|
-| qn04 | `c-qn04.txt` (same) | half-written starter: CMakeLists changed, `main.c` deleted, new `app.overlay`, `include/`, `prj.conf`, `src/`, `tests/`; no cluster run yet |
-| ps04 | `w1-ps04.txt` plus the same continuation paragraph | nothing (a `__pycache__`) |
 | sp05 | `c-sp05.txt` (the w1 brief plus what the reviewer already fixed) | clean; `run_gateway.sh` fix committed |
-| bms05 | `w1-bms05.txt` | nothing |
 | aqualine | to write: core-level validator finding (`as-aql-image-reference-core`: reference fails `corrupt-frame-rejected`, `busy-retry`, `noise-resync`), contract inventory, measurements | clean |
 | halo | to write: contract inventory, hints.md, then a persona round on `hc04-l1` | clean |
 | personas | YubiKey level 3 on `yubikey:yk08` (make the surface `~/lab-sessions/surfaces/yubikey-yk08` first, the way `yubikey-bt02` was made), 60-minute sessions, 20-minute blocks: all six personas (Andrei's pass at run 1 was on `bt02`). Void sessions are in `~/lab-sessions/void/` | |
@@ -62,8 +63,7 @@ Reviewer work done while the engine is down (ledger, check-ins 05:14 to 09:14):
 - Persona history rebuilt from the cluster: `results/personas/RECOVERED-ROUNDS.md`. AquaLine
   had two rounds before the wipe, so its next round is round 3.
 
-Reviewer work still open without workers: the quakenet half-written starter (read it against
-qn04's goal check before relaunching); the AquaLine core-level finding
+Reviewer work still open: the AquaLine core-level finding
 (`as-aql-image-reference-core`); GhostTag results.json through labkit (same pattern as
 yubikey `harness/lab_results.py`).
 
