@@ -833,3 +833,15 @@ What this changes:
    node, and the root there is the owner's.
 
 Asked the owner: `performance` governor on the three nodes.
+
+### Wave 4 started (14:38-14:42)
+
+- bms08 (FEP, be44b522): VoltChain mutation matrix, brief `w4-bms08.txt`, limit 150 min.
+- yk11 (FEP, 8a798ebf): YubiKey level 3 mutation matrix and measurements page, brief
+  `w4-yk11.txt`, limit 120 min.
+- GhostTag persona round 12 on `ghosttag:gt18` (five personas of round 11, the image's own
+  `check.sh`, surface `~/lab-sessions/surfaces/ghosttag-gt18`, logs `~/lab-sessions/logs/gt12-*`).
+
+Both briefs carry the rule from HALO round 2: a mutant that puts a specified wrong behaviour
+back and fails nothing is a `SURVIVES (defect)` row, and a check no mutant kills is listed.
+Still running from wave 3: ps05 (limit 14:51), hc08 (limit 16:26).
