@@ -1,0 +1,39 @@
+id: pressguard
+title: "PressGuard: two-channel safety controller for a hydraulic press"
+hardware:
+  - 2x STM32F4 (Cortex-M4F) safety channels on Renode, one ELF distinguished by a role word
+  - 3x trusted STM32F4 nodes on Renode (press plant with IO block, network fault injector, HMI panel)
+  - UART hubs: plantnet, cellnet and a 4 ms crosslink between channels A and B
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes: {novice: 210, intermediate: 150, expert: 90}
+learning_goals:
+  - Implement the safety codec: IEEE CRC-32 with the implicit connection id, INPUT/OUTPUT/XSTATE PDU pack and check, sequence expectation and crc/sequence/timeout error classification.
+  - Supervise the two received connections with a 30 ms watchdog, passivation after any error and reintegration on the falling edge of RESET after two valid telegrams.
+  - Handle equivalent ESTOP/OSSD and antivalent two-hand inputs with 50 ms discrepancy timers, latched faults and an immediate stop when either channel opens.
+  - Implement two-hand control type IIIC (both buttons within 500 ms, release stops before the mute zone, no restart until both are released).
+  - Implement the closing/muted/dwell/return stroke state machine, curtain stop at full speed, muting only in the 6 mm zone, stop category 0 and reset on the falling edge.
+  - Monitor the valve feedback switch within 30 ms of the valve command and cross-monitor the partner's inputs, state and valve command over the 4 ms XSTATE link.
+  - Report the classified last communication error, error count and stroke count to the HMI every 100 ms and keep the 4 ms scan controller share under 20 ms.
+prerequisites:
+  - C programming with fixed-width integers, bit operations, structs and static state.
+  - Zephyr 4.4.1 build and run workflow for STM32F4 Discovery under Renode.
+  - CRC-16 and CRC-32 framing, byte order and sequence numbers over an unreliable serial link.
+  - Digital safety inputs (equivalent and antivalent pairs), discrepancy timers and latched faults.
+  - Two-hand control, muting, stop categories and reset on a falling edge; reading timing budgets from a datasheet.
+checks:
+  - native-suite
+  - boot-ready
+  - production
+  - curtain-stop
+  - curtain-share
+  - mute-and-return
+  - two-hand
+  - estop-reset
+  - hmi-no-motion
+  - comm-detect
+  - comm-classify
+  - comm-benign
+  - input-discrepancy
+  - valve-monitor
+  - channel-loss
