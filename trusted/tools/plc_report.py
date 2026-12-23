@@ -878,7 +878,10 @@ def check_dose_response(logs: Logs, states: list[State]) -> str:
 def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     """During F2 (9..12 s) the dose is 180 mL/h within 1 s; on the first valid call after the
     analyzer returns the integrator resets to the 190 mL/h base with dt = 0, so the first dose
-    write after 12 s is in 190..195 mL/h (round(190 + Kp * error)) rather than near 181."""
+    write after the analyzer's first reply past 12 s is in 190..195 mL/h
+    (round(190 + Kp * error)) rather than near 181. The anchor is that reply, not 12.0 s: a
+    PLC whose last request before 12.0 s went unanswered may still (re)write the fail-safe
+    180 mL/h after 12.0 s, and that write is correct."""
     window = [s for s in states if F2_FROM_S <= s.t_us < F2_TO_S]
     if not window:
         return line("failsafe-dose", False, "no STATE lines in 9..12 s")
@@ -889,8 +892,12 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     late = [s for s in states_in(states, F2_FROM_S + FAILSAFE_DELAY_S, F2_TO_S - 0.25)
             if dose(s) != FAILSAFE_DOSE_ML_H]
     at_end = [s for s in window if dose(s) != FAILSAFE_DOSE_ML_H]
+    replies = sorted(frame.t_us for frame in run_frames(logs)
+                     if frame.unit == 4 and not is_request(frame) and not frame.is_exception
+                     and frame.status == "OK" and frame.length >= 5 and frame.t_us >= F2_TO_S)
+    back_s = replies[0] if replies else None
     recovery_entries = sorted((t, value) for addr, value, t in logs.applied(2)
-                              if addr == 0 and t >= F2_TO_S)
+                              if addr == 0 and back_s is not None and t >= back_s)
     recovery = (recovery_entries[0][1], recovery_entries[0][0]) if recovery_entries else None
     recovery_ok = (recovery is not None
                    and RECOVERY_DOSE_MIN_ML_H <= recovery[0] <= RECOVERY_DOSE_MAX_ML_H)
@@ -906,12 +913,14 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
         detail += (f"; first off t={s.t_us:.2f} s got {dose(s)} mL/h "
                    f"expected {FAILSAFE_DOSE_ML_H} (passes within the "
                    f"{FAILSAFE_DELAY_S:.1f} s start allowance and 0.25 s end allowance)")
-    if recovery is None:
-        detail += "; no dose write after 12.0 s"
+    if back_s is None:
+        detail += "; no analyzer reply after 12.0 s"
+    elif recovery is None:
+        detail += f"; no dose write after the analyzer's first reply at {back_s:.2f} s"
     else:
         value, t = recovery
-        detail += (f"; first dose after 12.0 s {value} mL/h at {t:.2f} s "
-                   f"(limit {RECOVERY_DOSE_MIN_ML_H}..{RECOVERY_DOSE_MAX_ML_H} mL/h)")
+        detail += (f"; analyzer back at {back_s:.2f} s, first dose after it {value} mL/h at "
+                   f"{t:.2f} s (limit {RECOVERY_DOSE_MIN_ML_H}..{RECOVERY_DOSE_MAX_ML_H} mL/h)")
     return line("failsafe-dose", ok, detail)
 
 

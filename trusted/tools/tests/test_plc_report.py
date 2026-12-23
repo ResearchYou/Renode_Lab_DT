@@ -22,6 +22,7 @@ TANK = "030400000001" + "0000"
 ANALYZER = "040400000004" + "0000"
 PUMP = "010400000003" + "0000"
 DOSE = "020400000001" + "0000"
+ANALYZER_REPLY = "040408004502cc00500001" + "0000"
 HMI_WRITE = "0510000000070e" + "".join(f"{reg:04x}" for reg in range(0, 7))
 
 
@@ -159,6 +160,7 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     log.frame(2, "0286" + "0601" + "0000" + "0000", 14_600_000)  # its echo
     log.apply(2, 0, 260, 14_600_000)
     
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)  # the post-F2 reset to the 190 mL/h base
     log.frame(5, "05060002", 25_700_000)  # the request under the burst merges with it
     log.fault(5, "F5", 25_720_000)
@@ -581,6 +583,7 @@ def test_failsafe_dose_180_passes(tmp_path: Path) -> None:
     for index in range(1, 151):
         at = index * 200_000
         log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     assert check(tmp_path, "failsafe-dose").startswith("PASS")
@@ -591,6 +594,7 @@ def test_failsafe_dose_late_fails(tmp_path: Path) -> None:
     for index in range(1, 151):
         at = index * 200_000
         log.state(at, ds=180 if 10_200_000 <= at < 12_000_000 else 190)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     assert check(tmp_path, "failsafe-dose").startswith("FAIL")
@@ -603,12 +607,41 @@ def test_failsafe_recovery_reset_missing_fails(tmp_path: Path) -> None:
     for index in range(1, 151):
         at = index * 200_000
         log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.frame(4, ANALYZER_REPLY, 12_154_000)
     log.apply(2, 0, 181, 12_174_000)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("FAIL")
-    assert "first dose after 12.0 s 181 mL/h at 12.17 s" in result
+    assert "analyzer back at 12.15 s, first dose after it 181 mL/h at 12.17 s" in result
     assert "limit 190..195 mL/h" in result
+
+
+def test_failsafe_rewrite_before_the_analyzer_answers_passes(tmp_path: Path) -> None:
+    """A PLC that writes the fail-safe 180 mL/h again at 12.03 s, because its request of
+    11.99 s went unanswered, is correct: the recovery is judged from the analyzer's first
+    reply (12.15 s) on."""
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_200_000 else 190)
+    log.apply(2, 0, 180, 12_030_000)
+    log.frame(4, ANALYZER_REPLY, 12_154_000)
+    log.apply(2, 0, 191, 12_194_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("PASS"), result
+
+
+def test_failsafe_no_analyzer_reply_after_window_fails(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.apply(2, 0, 191, 12_194_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("FAIL")
+    assert "no analyzer reply after 12.0 s" in result
 
 
 def test_pump_cycling_within_limit_passes(tmp_path: Path) -> None:
@@ -770,6 +803,7 @@ def test_failsafe_dose_allowed_early_sample_names_time_values_and_allowance(tmp_
         if at == 9_200_000:
             ds = 190
         log.state(at, ds=ds)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
@@ -785,6 +819,7 @@ def test_failsafe_dose_late_sample_names_time_and_both_values(tmp_path: Path) ->
         at = index * 200_000
         ds = 180 if 10_200_000 <= at < 12_000_000 else 190
         log.state(at, ds=ds)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
