@@ -41,3 +41,5 @@ checks:
   - thermal
   - soc-accuracy
   - balancing
+# Checks the untouched starter passes (bms09-rv-starter).
+baseline: [chain-crc, contactor-under-load, undervoltage]
