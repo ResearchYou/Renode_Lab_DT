@@ -86,7 +86,9 @@ def test_driver_slice_and_hook_only_generation(tmp_path: Path) -> None:
     assert 'python "winter_run()"' in sliced
     hooked = GEN.build_script(gw, ts, images, tmp_path / "runh", 3, hook_only=True).text()
     assert "HOOK_ONLY = True" in hooked
-    assert 'AddLineHook "GW t=" "hook_line(line)"' in hooked
-    assert 'python "run_hook_only()"' in hooked
+    assert 'AddLineHook "GW t=" "import sp_hook; sp_hook.hook_line(line)"' in hooked
+    assert 'sp_hook.run(monitor' in hooked
     assert 'python "winter_run()"' not in hooked
-    assert "def hook_line(line):" in hooked
+    hook_py = (tmp_path / "runh" / "sp_hook.py").read_text()
+    assert "def hook_line(line):" in hook_py
+    assert 'MON.Parse("machine Reset")' in hook_py

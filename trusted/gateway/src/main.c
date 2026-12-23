@@ -37,7 +37,7 @@
 #define RADIO_UART DEVICE_DT_GET(DT_NODELABEL(usart3))
 #define RING_LEN 8192u
 #define RX_CHUNK 32u
-#define WORK_LOOP_US 250u
+#define WORK_LOOP_US 1000u
 #define LOG_FLUSH_US 100000u
 #define LOG_QUEUE_LEN 256u
 #define LOG_LINE_LEN 96u
@@ -57,9 +57,10 @@
 /* 19,200 baud 8N1 = 1,920 bytes/s: no 1 s window may carry more than 1920 air bytes. */
 #define AIR_WINDOW_US 1000000u
 #define AIR_BYTES_MAX 1920u
-/* One character time at the hub's line rate (115200 8N1 = 86.8 us); sleeps round up to the
- * 10 kHz tick (100 us). */
+/* One character time at the hub's line rate (115200 8N1 = 86.8 us); at 2 kHz a tick is
+ * 500 us, so the per-frame pacing sleep below rounds up to whole ticks. */
 #define BYTE_TIME_US 100u
+#define TICK_US 500u
 /* Shared-radio medium access: start a frame only after the hub has been quiet for 3 ms, so a
  * gateway reply never starts on top of a station's GET/HELLO/RESULT frame (tests send a frame
  * at most ~4 ms long after 4 ms of silence). A 464-byte DATA (480 bytes with overhead) lets
@@ -83,6 +84,7 @@ static volatile uint32_t ring_tail;
 static struct sp_parser parser;
 static uint8_t frame_copy[SP_MAX_PAYLOAD];
 static uint64_t last_rx_us;
+static K_SEM_DEFINE(rx_sem, 0, 1);
 
 static uint64_t now_us;
 static uint8_t seq_next;
@@ -119,17 +121,15 @@ static void logger_entry(void *a, void *b, void *c)
     }
 }
 
-/* Drain the USART receive FIFO into the ring. Called from the main loop (polled RX, no RX
- * interrupt): under Renode's serial execution an interrupt that fires while the loop sleeps
- * can preempt the bytes of a frame in flight; polled reads keep every byte in arrival order.
- * Bytes are dropped only if the main loop falls this far behind, which the pacing prevents. */
-static void radio_drain(void)
+/* USART RX interrupt: drain the FIFO into the ring and wake the main loop with rx_sem. */
+static void radio_irq_handler(const struct device *dev, void *user_data)
 {
     uint8_t chunk[RX_CHUNK];
     int got;
 
-    while (uart_irq_update(radio) && uart_irq_rx_ready(radio)) {
-        got = uart_fifo_read(radio, chunk, sizeof(chunk));
+    ARG_UNUSED(user_data);
+    while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) {
+        got = uart_fifo_read(dev, chunk, sizeof(chunk));
         if (got <= 0) {
             break;
         }
@@ -143,6 +143,7 @@ static void radio_drain(void)
             ring[ring_head] = chunk[i];
             ring_head = next;
         }
+        k_sem_give(&rx_sem);
     }
 }
 
@@ -417,9 +418,13 @@ static bool tx_send_due(void)
     log_post("GW t=%u %s", (unsigned)start_us, f->log);
     for (uint16_t i = 0; i < f->len; i++) {
         uart_poll_out(radio, f->wire[i]);
-        /* The emulated USART does not pace writes at the line rate; a byte time of gap lets
-         * the receiving station's ISR drain its one-byte register before the next byte. */
-        k_usleep(BYTE_TIME_US);
+    }
+    /* Per-frame pacing: one whole-tick sleep of the frame's line time (100 us/byte) instead
+     * of a wakeup per byte, so the next frame cannot start earlier than on a real link. */
+    {
+        uint32_t ticks = ((uint32_t)f->len * BYTE_TIME_US + TICK_US - 1u) / TICK_US;
+
+        k_sleep(K_TICKS(ticks > 0u ? ticks : 1u));
     }
     now_us = (uint64_t)k_uptime_get() * 1000u;
     air_record_at(start_us, f->len);
@@ -614,10 +619,7 @@ static void pending_gets(void)
     }
 }
 
-/* Wait until `until` or WORK_LOOP_US, whichever is first. The loop keeps draining the radio
- * while it waits (a frame being received can take 5 ms; a 1 s air window can hold the next
- * DATA for seconds), so a GET that arrives while the transmitter is paced is read as it comes
- * in, not left in the FIFO until the next frame starts. */
+/* Block on the RX semaphore until `until` (or an RX interrupt wakes us). */
 static void sleep_until(uint64_t until)
 {
     uint64_t now = (uint64_t)k_uptime_get() * 1000u;
@@ -625,11 +627,12 @@ static void sleep_until(uint64_t until)
     if (until > now) {
         uint64_t d = until - now;
 
-        if (d > WORK_LOOP_US) {
-            d = WORK_LOOP_US;
+        if (d > 1000000u) {
+            d = 1000000u;
         }
-        k_usleep((int32_t)d);
-        radio_drain();
+        (void)k_sem_take(&rx_sem, K_USEC((int64_t)d));
+    } else {
+        (void)k_sem_take(&rx_sem, K_NO_WAIT);
     }
 }
 
@@ -643,8 +646,8 @@ int main(void)
                     logger_entry, NULL, NULL, NULL, K_PRIO_PREEMPT(2), 0, K_NO_WAIT);
 
     sp_parser_init(&parser);
-    /* RX is polled with uart_fifo_read (radio_drain) and TX with uart_poll_out: no USART
-     * interrupt is enabled, so neither direction can preempt the other mid-frame. */
+    (void)uart_irq_callback_user_data_set(radio, radio_irq_handler, NULL);
+    uart_irq_rx_enable(radio);
     images_load();
     plan_load();
     now_us = (uint64_t)k_uptime_get() * 1000u;
@@ -655,7 +658,6 @@ int main(void)
 
         now_us = (uint64_t)k_uptime_get() * 1000u;
         crc_before = parser.crc_errors;
-        radio_drain();
         while (poll_rx(&f)) {
             handle_frame(&f);
         }
@@ -671,20 +673,28 @@ int main(void)
         while (tx_send_due()) {
         }
         now_us = (uint64_t)k_uptime_get() * 1000u;
-        if (tx_tail != tx_head) {
-            uint64_t next_tx = air_ready_us(txq[tx_tail].len);
-            static uint64_t last_dbg;
+        {
+            uint64_t wake = now_us + 1000000u;
 
-            if (now_us - last_dbg >= 500000u) {
-                last_dbg = now_us;
-                log_post("GW_DBG t=%u q=%u cnt=%u used=%u next=%u", (unsigned)now_us,
-                         (unsigned)((tx_head + TX_QUEUE_LEN - tx_tail) % TX_QUEUE_LEN),
-                         (unsigned)air_count, (unsigned)air_used_at(now_us),
-                         (unsigned)next_tx);
+            if (plan_next < plan_count) {
+                uint64_t pt = (uint64_t)plan[plan_next].t_ms * 1000u;
+                if (pt < wake) {
+                    wake = pt;
+                }
             }
-            sleep_until(next_tx > now_us ? next_tx : now_us + WORK_LOOP_US);
-        } else {
-            sleep_until(now_us + WORK_LOOP_US);
+            if (next_status < wake) {
+                wake = next_status;
+            }
+            if (tx_tail != tx_head) {
+                uint64_t next_tx = air_ready_us(txq[tx_tail].len);
+                if (next_tx < wake) {
+                    wake = next_tx;
+                }
+                if (last_rx_us + GW_QUIET_US < wake) {
+                    wake = last_rx_us + GW_QUIET_US;
+                }
+            }
+            sleep_until(wake > now_us ? wake : now_us + WORK_LOOP_US);
         }
     }
     return 0;

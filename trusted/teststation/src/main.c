@@ -44,7 +44,7 @@
 #define BOOT_TIME_MAGIC 0x53504254u /* "SPBT" */
 #define RING_LEN 16384u
 #define RX_CHUNK 32u
-#define WORK_LOOP_US 250u
+#define WORK_LOOP_US 1000u
 #define LOG_FLUSH_US 100000u
 #define LOG_QUEUE_LEN 256u
 #define LOG_LINE_LEN 128u
@@ -55,9 +55,10 @@
 #define MAX_SILENT_REPEATS 15u
 #define HELLO_PERIOD_US 5000000u
 #define HELLO_VERSION 1u /* u16 minor of major<<16|minor; running v1 */
-/* One character time at the hub's line rate (115200 8N1 = 86.8 us); sleeps round up to the
- * 10 kHz tick (100 us). */
+/* One character time at the hub's line rate (115200 8N1 = 86.8 us); at 2 kHz a tick is
+ * 500 us, so the per-frame pacing sleep below rounds up to whole ticks. */
 #define BYTE_TIME_US 100u
+#define TICK_US 500u
 /* Shared-radio medium access: the hub interleaves bytes from two senders that overlap, so a
  * station sends only after the channel has been quiet for QUIET_US (longer than the 4 ms frame
  * silence of spec section 4) and after its turn in an id-ordered round robin. `last_winner` is
@@ -96,6 +97,7 @@ static uint64_t abs_now_us(void)
     return (uint64_t)boot_base_us + (uint64_t)k_uptime_get() * 1000u;
 }
 static uint64_t last_rx_us;
+static K_SEM_DEFINE(rx_sem, 0, 1);
 static uint8_t last_winner; /* 0 before any frame; 1..3 station id */
 static uint8_t tx_pending_buf[SP_MAX_FRAME];
 static size_t tx_pending_len;
@@ -145,16 +147,15 @@ static void logger_entry(void *a, void *b, void *c)
     }
 }
 
-/* Drain the USART receive FIFO into the ring from the main loop: under Renode's serial
- * execution an RX interrupt firing while the loop sleeps can preempt the bytes of a frame in
- * flight, so the radio is polled (no USART interrupt is enabled). */
-static void radio_drain(void)
+/* USART RX interrupt: drain the FIFO into the ring and wake the main loop with rx_sem. */
+static void radio_irq_handler(const struct device *dev, void *user_data)
 {
     uint8_t chunk[RX_CHUNK];
     int got;
 
-    while (uart_irq_update(radio) && uart_irq_rx_ready(radio)) {
-        got = uart_fifo_read(radio, chunk, sizeof(chunk));
+    ARG_UNUSED(user_data);
+    while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) {
+        got = uart_fifo_read(dev, chunk, sizeof(chunk));
         if (got <= 0) {
             break;
         }
@@ -168,6 +169,7 @@ static void radio_drain(void)
             ring[ring_head] = chunk[i];
             ring_head = next;
         }
+        k_sem_give(&rx_sem);
     }
 }
 
@@ -262,10 +264,13 @@ static void tx_maybe_send(void)
     }
     for (size_t i = 0; i < tx_pending_len; i++) {
         uart_poll_out(radio, tx_pending_buf[i]);
-        k_usleep(BYTE_TIME_US);
+    }
+    {
+        uint32_t ticks = ((uint32_t)tx_pending_len * BYTE_TIME_US + TICK_US - 1u) / TICK_US;
+
+        k_sleep(K_TICKS(ticks > 0u ? ticks : 1u));
     }
     last_winner = self_id;
-    radio_drain();
 }
 
 static uint32_t prog_crc(uint32_t magic, uint32_t image_id, uint32_t offset)
@@ -361,8 +366,6 @@ static void session_start(const struct sp_offer *o)
     sess.hash_started = false;
     sess.payload_seen = false;
     memset(sess.header, 0xFF, sizeof(sess.header));
-    log_post("TS t=%u OFFER id=%u ver=%u slot=%u size=%u", (unsigned)now_us, o->image_id,
-             (unsigned)o->version, o->slot, (unsigned)o->size);
     resume = load_progress(o->image_id);
     if (resume > o->size) {
         resume = 0;
@@ -469,12 +472,8 @@ static void handle_data(const struct sp_frame *f)
     }
     len = (size_t)n;
     if (!sess.active || image_id != sess.image_id || offset != sess.offset) {
-        log_post("TS t=%u DATA_DROP id=%u off=%u len=%u", (unsigned)now_us, image_id,
-                 (unsigned)offset, (unsigned)len);
         return;
     }
-    log_post("TS t=%u DATA id=%u off=%u len=%u c=%u", (unsigned)now_us, image_id,
-             (unsigned)offset, (unsigned)len, (unsigned)parser.crc_errors);
     if (offset == 0u) {
         sess.hash_started = true;
     }
@@ -484,10 +483,7 @@ static void handle_data(const struct sp_frame *f)
     if (sess.hash_started) {
         hash_chunk(offset, data, len);
     }
-    if (flash_write(flash_dev, FLASH_SLOT_B_OFF + offset, data, len) != 0) {
-        log_post("TS t=%u FLASH_ERR st=%u off=%u", (unsigned)now_us, self_id,
-                 (unsigned)offset);
-    }
+    (void)flash_write(flash_dev, FLASH_SLOT_B_OFF + offset, data, len);
     sess.offset += (uint32_t)len;
     save_progress(image_id, sess.offset, true);
     sess.repeats = 0;
@@ -557,12 +553,6 @@ static void handle_frame(const struct sp_frame *f)
 
 static void poll_timers(void)
 {
-    static uint32_t polls;
-
-    polls++;
-    if ((polls & 0x3FFFu) == 0u) {
-        log_post("TS t=%u POLLS n=%u", (unsigned)now_us, (unsigned)polls);
-    }
     if (sess.active && !tx_pending && now_us - sess.last_tx_us >= RETRY_US) {
         if (sess.repeats >= MAX_SILENT_REPEATS) {
             log_post("TS t=%u ABORT st=%u bytes=%u", (unsigned)now_us, self_id,
@@ -571,8 +561,6 @@ static void poll_timers(void)
             return;
         }
         sess.repeats++;
-        log_post("TS t=%u RETRY off=%u n=%u", (unsigned)now_us, (unsigned)sess.offset,
-                 (unsigned)sess.repeats);
         send_get(sess.offset);
         sess.last_tx_us = now_us;
     }
@@ -582,7 +570,6 @@ int main(void)
 {
     struct sp_frame f;
     uint64_t next_hello;
-    uint32_t crc_seen = 0;
 
     k_msgq_init(&log_queue, (char *)log_buf, LOG_LINE_LEN, LOG_QUEUE_LEN);
     k_thread_create(&logger_thread, logger_stack, K_THREAD_STACK_SIZEOF(logger_stack),
@@ -593,7 +580,8 @@ int main(void)
         self_id = SP_ADDR_STATION_MIN;
     }
     sp_parser_init(&parser);
-    /* RX and TX are polled (radio_drain, send_frame): no USART interrupt is enabled. */
+    (void)uart_irq_callback_user_data_set(radio, radio_irq_handler, NULL);
+    uart_irq_rx_enable(radio);
     {
         uint32_t magic = *(const volatile uint32_t *)BOOT_TIME_ADDR;
         uint32_t base = *(const volatile uint32_t *)(BOOT_TIME_ADDR + 4u);
@@ -607,16 +595,40 @@ int main(void)
            (unsigned)k_uptime_get() * 1000u);
 
     while (true) {
-        k_usleep(WORK_LOOP_US);
+        {
+            uint64_t wake = next_hello;
+
+            if (sess.active && !tx_pending) {
+                uint64_t retry_at = sess.last_tx_us + RETRY_US;
+                if (retry_at < wake) {
+                    wake = retry_at;
+                }
+            }
+            if (tx_pending) {
+                uint64_t base = last_rx_us + QUIET_US;
+                uint8_t rank = (uint8_t)((self_id + 3u - last_winner - 1u) % 3u);
+                if (tx_pending_since > base) {
+                    base = tx_pending_since;
+                }
+                uint64_t ready = base + (uint64_t)rank * TX_SLOT_US;
+                if (ready < wake) {
+                    wake = ready;
+                }
+            }
+            now_us = abs_now_us();
+            if (wake > now_us) {
+                uint64_t d = wake - now_us;
+                if (d > 1000000u) {
+                    d = 1000000u;
+                }
+                (void)k_sem_take(&rx_sem, K_USEC((int64_t)d));
+            } else {
+                (void)k_sem_take(&rx_sem, K_NO_WAIT);
+            }
+        }
         now_us = abs_now_us();
-        radio_drain();
         while (poll_rx(&f)) {
             handle_frame(&f);
-        }
-        if (parser.crc_errors != crc_seen) {
-            crc_seen = parser.crc_errors;
-            log_post("TS t=%u CRC el=%u le=%u ss=%u", (unsigned)now_us, (unsigned)crc_seen,
-                     (unsigned)parser.len_errors, (unsigned)parser.sync_skips);
         }
         poll_timers();
         if (now_us >= next_hello && !tx_pending) {
