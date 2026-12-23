@@ -1,0 +1,138 @@
+/* Small sample host suite (12 checks).  The graded suite is trusted/native; this one is
+ * yours to run and change while you work. */
+#include "test_common.h"
+#include "control.h"
+#include "fusion.h"
+#include "health.h"
+
+#include <math.h>
+#include <stdint.h>
+
+static uint32_t prng_state = 0x12345678u;
+
+static float prng_uniform(void)
+{
+	prng_state = prng_state * 1664525u + 1013904223u;
+	return (float)(prng_state >> 8) * (1.0f / 16777216.0f);
+}
+
+static float prng_gauss(void)
+{
+	float u1 = prng_uniform();
+	float u2 = prng_uniform();
+
+	if (u1 < 1.0e-6f) {
+		u1 = 1.0e-6f;
+	}
+	return sqrtf(-2.0f * logf(u1)) * cosf(6.2831853f * u2);
+}
+
+static void sample_fusion(void)
+{
+	const float bias_true = 0.18f;
+	const float p0_true = 101325.0f;
+	fusion_state_t fusion;
+
+	fusion_init(&fusion);
+	prng_state = 0xA5A5u;
+	for (int i = 0; i < 500; i++) {
+		float acc = (9.81f + bias_true + 0.15f * prng_gauss()) * 1000.0f;
+		float p = p0_true + 4.0f * prng_gauss();
+
+		fusion_calibrate_acc(&fusion, (int32_t)lrintf(acc));
+		if ((i % 10) == 0) {
+			fusion_calibrate_baro(&fusion, (uint32_t)lrintf(p * 16.0f));
+		}
+	}
+	fusion_finish_calibration(&fusion);
+	CHECK(nearf(fusion.bias_ms2, bias_true, 0.01f), "accelerometer bias estimate near truth");
+	CHECK(nearf(fusion.p0_pa, p0_true, 3.0f), "barometer reference near truth");
+	CHECK(nearf(fusion.z, 0.0f, 1.0e-4f) && nearf(fusion.vz, 0.0f, 1.0e-4f),
+	      "flight state starts at rest on the platform");
+}
+
+static void sample_control(void)
+{
+	control_state_t ctl;
+	control_out_t out;
+	const float dt = 0.002f;
+	uint32_t pulses[10];
+	int pulses_ok = 1;
+	float max_rise = 0.0f;
+
+	control_init(&ctl);
+	control_step(&ctl, 0, 1.5f, 0.0f, 0.0f, 0, 0, -0.40f, dt, &out);
+	CHECK(out.mode == 0 && out.pulse_us == 1000u, "disarmed output is 1000 us in DISARMED");
+
+	for (int i = 0; i < 10; i++) {
+		control_step(&ctl, 1, 1.5f, 0.0f, 0.0f, 0, 0, -0.40f, dt, &out);
+		pulses[i] = out.pulse_us;
+		if (out.pulse_us < 1000u || out.pulse_us > 2000u) {
+			pulses_ok = 0;
+		}
+		if (i >= 5) {
+			float rise = (float)pulses[i] - (float)pulses[i - 5];
+
+			if (rise > max_rise) {
+				max_rise = rise;
+			}
+		}
+	}
+	CHECK(pulses_ok && max_rise <= 100.0f,
+	      "pulses stay in range and rise at most 100 us per 10 ms");
+	CHECK(ctl.mode == 1 && nearf(out.vz_cmd, 1.65f, 0.01f),
+	      "controller enters TAKEOFF with a rate-limited climb command");
+	CHECK(fabsf(ctl.integral) < 1.0e-6f, "integrator does not wind up while saturated");
+
+	control_step(&ctl, 1, 2.0f, 2.0f, 0.0f, 1, 0, -0.40f, dt, &out);
+	CHECK(out.mode == 3 && nearf(out.vz_cmd, -0.40f, 0.01f),
+	      "barometer fault enters FAILSAFE_LAND with the descent command");
+}
+
+static void sample_health(void)
+{
+	health_state_t health;
+	health_out_t out;
+	uint32_t seq = 100u;
+	uint32_t value = 123456u;
+	int false_fault = 0;
+	int fault_step = -1;
+
+	health_init(&health);
+	health_begin_flight(&health, seq);
+	for (int i = 0; i < 250; i++) {
+		seq++;
+		value = 120000u + (uint32_t)(i * 7919u % 4000u);
+		health_step(&health, 0, seq, value, 0.0f, 0.0f, 0.020f, &out);
+		if (out.baro_fault) {
+			false_fault = 1;
+		}
+	}
+	CHECK(!false_fault, "no stuck fault on varying barometer samples");
+	for (int i = 1; i <= 20; i++) {
+		seq++;
+		health_step(&health, 0, seq, value, 0.0f, 0.0f, 0.020f, &out);
+		if (out.new_fault && fault_step < 0) {
+			fault_step = i;
+		}
+	}
+	CHECK(fault_step > 0 && fault_step <= 15 && out.baro_fault == 1 &&
+	      out.descent_vz <= -0.2f && out.descent_vz >= -0.8f,
+	      "stuck barometer detected within 300 ms and latched with the descent command");
+
+	health_init(&health);
+	health_begin_flight(&health, seq);
+	for (int i = 0; i < 300; i++) {
+		health_step(&health, 0, seq, 120000u, 1.8f, -0.1f, 0.002f, &out);
+	}
+	CHECK(out.baro_fault == 1, "missing BARO_SEQ is detected as a fault");
+	health_step(&health, 1, seq, 120000u, -0.02f, -0.4f, 0.002f, &out);
+	CHECK(out.touchdown == 1 && out.disarm == 1, "touchdown is declared at the platform");
+}
+
+void run_sample_tests(void)
+{
+	sample_fusion();
+	sample_control();
+	sample_health();
+}

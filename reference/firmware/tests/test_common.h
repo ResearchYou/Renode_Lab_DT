@@ -21,8 +21,6 @@ static inline int nearf(float a, float b, float tol)
 	return fabsf(a - b) <= tol;
 }
 
-void run_fusion_tests(void);
-void run_control_tests(void);
-void run_health_tests(void);
+void run_sample_tests(void);
 
 #endif

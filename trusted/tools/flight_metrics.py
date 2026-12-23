@@ -125,14 +125,18 @@ def measure_arm_discipline(rows, events):
         disarm_t = mode0[0] / 1e6 if mode0 else None
 
     pre = [r for r in rows if arm_t is None or r["t_us"] / 1e6 < arm_t]
-    pre_max = max((max(pulses(r)) for r in pre), default=0)
+    pre_row = max(pre, key=lambda r: max(pulses(r)), default=None)
+    pre_max = max(pulses(pre_row)) if pre_row is not None else 0
     if disarm_t is not None:
         post = [r for r in rows if r["t_us"] / 1e6 >= disarm_t]
-        post_max = max((max(pulses(r)) for r in post), default=0)
+        post_row = max(post, key=lambda r: max(pulses(r)), default=None)
+        post_max = max(pulses(post_row)) if post_row is not None else 0
     else:
+        post_row = None
         post_max = 0
 
     max_rise = 0
+    max_rise_at = None
     if arm_t is not None:
         arm_idx = next((i for i, r in enumerate(rows) if r["t_us"] / 1e6 >= arm_t), len(rows))
         for i in range(arm_idx + 10, len(rows)):
@@ -144,10 +148,14 @@ def measure_arm_discipline(rows, events):
                 diff = rows[i]["m%d" % j] - rows[i - 10]["m%d" % j]
                 if diff > max_rise:
                     max_rise = diff
+                    max_rise_at = t1 / 1e6
     return {
         "pre_arm_max_pulse_us": pre_max,
         "post_disarm_max_pulse_us": post_max,
         "max_rise_10ms_us": max_rise,
+        "pre_arm_max_at_s": pre_row["t_us"] / 1e6 if pre_row is not None else None,
+        "post_disarm_max_at_s": post_row["t_us"] / 1e6 if post_row is not None else None,
+        "max_rise_at_s": max_rise_at,
     }
 
 
@@ -162,11 +170,14 @@ def measure_takeoff(rows, events):
         if abs(z_m(r) - TAKEOFF_SP_M) <= BAND_M:
             t_reach = r["t_us"] / 1e6 - arm_t
             break
-    max_z = max((z_m(r) for r in window), default=0.0)
+    max_row = max(window, key=lambda r: z_m(r), default=None)
+    max_z = z_m(max_row) if max_row is not None else 0.0
     return {
         "t_reach_s": t_reach,
         "overshoot_m": max_z - TAKEOFF_SP_M,
         "max_z_m": max_z,
+        "t_reach_abs_s": (t_reach + arm_t) if t_reach is not None else None,
+        "max_z_at_s": max_row["t_us"] / 1e6 if max_row is not None else None,
     }
 
 
@@ -192,10 +203,15 @@ def measure_step_response(rows):
             last_outside = r["t_us"] / 1e6
     if last_outside is None:
         settle = window[0]["t_us"] / 1e6 - STEP_T_S if window else None
+        settle_abs = window[0]["t_us"] / 1e6 if window else None
     else:
         after = [r for r in window if r["t_us"] / 1e6 > last_outside]
         if after:
             settle = after[0]["t_us"] / 1e6 - STEP_T_S
+            settle_abs = after[0]["t_us"] / 1e6
+        else:
+            settle_abs = None
+    max_row = max(window, key=lambda r: z_m(r), default=None)
     at_14 = [r for r in rows if abs(r["t_us"] / 1e6 - GUST_START_S) <= 1.0e-6]
     z_end = z_m(at_14[0]) if at_14 else (window[-1]["z_mm"] / 1000.0 if window else None)
     return {
@@ -204,6 +220,11 @@ def measure_step_response(rows):
         "settle_to_band_s": settle,
         "max_z_m": max_z,
         "z_at_14s_m": z_end,
+        "t10_s": t10,
+        "t90_s": t90,
+        "max_z_at_s": max_row["t_us"] / 1e6 if max_row is not None else None,
+        "last_outside_s": last_outside,
+        "settle_abs_s": settle_abs,
     }
 
 
@@ -236,7 +257,8 @@ def time_to_band_after(rows, t_start, t_end, setpoint_m):
 
 def measure_gust_rejection(rows):
     gust = rows_between(rows, GUST_START_S, GUST_END_S)
-    max_dev = max((abs(z_m(r) - STEP_SP_M) for r in gust), default=None)
+    dev_row = max(gust, key=lambda r: abs(z_m(r) - STEP_SP_M), default=None)
+    max_dev = abs(z_m(dev_row) - STEP_SP_M) if dev_row is not None else None
     recovery = time_to_band_after(rows, GUST_END_S, DROP_T_S, STEP_SP_M)
     at_19 = rows_between(rows, 19.0, 19.0 + 0.001)
     err_19 = (z_m(at_19[0]) - STEP_SP_M) if at_19 else None
@@ -244,12 +266,14 @@ def measure_gust_rejection(rows):
         "max_dev_m": max_dev,
         "recovery_s": recovery,
         "err_at_19s_m": err_19,
+        "max_dev_at_s": dev_row["t_us"] / 1e6 if dev_row is not None else None,
     }
 
 
 def measure_payload_drop(rows):
     window = rows_between(rows, DROP_T_S, DROP_T_S + 2.0)
-    max_dev = max((abs(z_m(r) - STEP_SP_M) for r in window), default=None)
+    dev_row = max(window, key=lambda r: abs(z_m(r) - STEP_SP_M), default=None)
+    max_dev = abs(z_m(dev_row) - STEP_SP_M) if dev_row is not None else None
     recovery = time_to_band_after(rows, DROP_T_S, BROWNOUT_START_S, STEP_SP_M)
     at_22 = rows_between(rows, DROP_T_S + 2.0, DROP_T_S + 2.001)
     err_22 = (z_m(at_22[0]) - STEP_SP_M) if at_22 else None
@@ -257,12 +281,14 @@ def measure_payload_drop(rows):
         "max_dev_m": max_dev,
         "recovery_s": recovery,
         "err_at_22s_m": err_22,
+        "max_dev_at_s": dev_row["t_us"] / 1e6 if dev_row is not None else None,
     }
 
 
 def measure_anti_windup(rows):
     window = rows_between(rows, BROWNOUT_END_S, SETPOINT_LOW_T_S)
-    max_z = max((z_m(r) for r in window), default=None)
+    peak_row = max(window, key=lambda r: z_m(r), default=None)
+    max_z = z_m(peak_row) if peak_row is not None else None
     overshoot = (max_z - STEP_SP_M) if max_z is not None else None
     # Sink depth during the brownout (for context).
     brownout = rows_between(rows, BROWNOUT_START_S, BROWNOUT_END_S)
@@ -273,10 +299,26 @@ def measure_anti_windup(rows):
         "settle_to_band_s": settle,
         "peak_z_m": max_z,
         "brownout_sink_depth_m": (STEP_SP_M - min_z) if min_z is not None else None,
+        "peak_z_at_s": peak_row["t_us"] / 1e6 if peak_row is not None else None,
+        "settle_abs_s": (BROWNOUT_END_S + settle) if settle is not None else None,
     }
 
 
-def measure_rate_limits(rows):
+def first_touchdown_time(rows, after_s):
+    """First row after `after_s` that returns to the ground after being airborne."""
+    seen_airborne = False
+    for r in rows:
+        t = r["t_us"] / 1e6
+        if t < after_s:
+            continue
+        if r["z_mm"] > 0.0:
+            seen_airborne = True
+        elif seen_airborne and r["z_mm"] <= 0.0:
+            return t
+    return None
+
+
+def measure_rate_limits(rows, events=None):
     max_up = 0.0
     max_down_raw = 0.0
     max_down = 0.0
@@ -295,41 +337,107 @@ def measure_rate_limits(rows):
         max_down_raw = max(max_down_raw, -vz)
         if not (BROWNOUT_START_S <= t < grace_end):
             max_down = max(max_down, -vz)
+
+    arm_t = first_event_time(events, "arm") if events is not None else None
+    if arm_t is None:
+        armed_rows = [r for r in rows if r["armed"] == 1]
+        arm_t = armed_rows[0]["t_us"] / 1e6 if armed_rows else None
+    failsafe_t = first_event_time(events, "mode", 3) if events is not None else None
+    touchdown_t = first_touchdown_time(rows, arm_t) if arm_t is not None else None
+    window_max_climb = None
+    window_max_climb_at = None
+    window_max_sink = None
+    window_max_sink_at = None
+    if arm_t is not None:
+        end_t = touchdown_t if touchdown_t is not None else (rows[-1]["t_us"] / 1e6 if rows else arm_t)
+        for r in rows:
+            t = r["t_us"] / 1e6
+            if t < arm_t or t > end_t:
+                continue
+            vz = vz_ms(r)
+            if window_max_climb is None or vz > window_max_climb:
+                window_max_climb = vz
+                window_max_climb_at = t
+            if BROWNOUT_START_S <= t < BROWNOUT_END_S + 1.0:
+                continue
+            if failsafe_t is not None and t >= failsafe_t:
+                continue
+            sink = -vz
+            if window_max_sink is None or sink > window_max_sink:
+                window_max_sink = sink
+                window_max_sink_at = t
     return {
         "max_climb_ms": max_up,
         "max_sink_ms": max_down,
         "max_sink_raw_ms": max_down_raw,
         "max_climb_brownout_ms": max_up_brownout,
         "max_sink_brownout_ms": max_down_brownout,
+        "window_arm_s": arm_t,
+        "window_touchdown_s": touchdown_t,
+        "failsafe_start_s": failsafe_t,
+        "window_max_climb_ms": window_max_climb,
+        "window_max_climb_at_s": window_max_climb_at,
+        "window_max_sink_ms": window_max_sink,
+        "window_max_sink_at_s": window_max_sink_at,
     }
 
 
-def measure_baro_fault(events):
+def measure_baro_fault(events, rows=None):
     failsafe_times = mode_events(events, 3)
     before = [t for t in failsafe_times if t / 1e6 < BARO_FAULT_S]
     first = failsafe_times[0] / 1e6 if failsafe_times else None
+    first_before = (min(before) / 1e6) if before else None
     delay = (first - BARO_FAULT_S) if first is not None else None
+    descent_time = None
+    descent_below_s = None
+    lowest_z = None
+    lowest_z_at = None
+    if rows is not None and first is not None:
+        claim = first
+        end = claim + 2.0
+        for r in rows:
+            t = r["t_us"] / 1e6
+            if t < claim:
+                continue
+            if t > end:
+                break
+            z = z_m(r)
+            if lowest_z is None or z < lowest_z:
+                lowest_z = z
+                lowest_z_at = t
+            if descent_time is None and z < 1.7:
+                descent_time = t - claim
+                descent_below_s = t
     return {
         "detect_delay_s": delay,
         "failsafe_mode_time_s": first,
         "failsafe_before_38s": len(before),
+        "first_before_38s_s": first_before,
+        "descent_below_1_7_time_s": descent_time,
+        "descent_below_1_7_at_s": descent_below_s,
+        "lowest_z_in_2s_m": lowest_z,
+        "lowest_z_in_2s_at_s": lowest_z_at,
     }
 
 
+FAILSAFE_KEYS = (
+    "touchdown_s", "descent_speed_min_ms", "descent_speed_p10_ms",
+    "descent_speed_median_ms", "descent_speed_max_ms", "descent_speed_mean_ms",
+    "touchdown_speed_ms", "bounce_height_m", "disarm_delay_s",
+    "descent_window_samples", "descent_window_min_ms", "descent_window_min_at_s",
+    "descent_window_max_ms", "descent_window_max_at_s",
+    "touchdown_speed_at_s", "bounce_at_s", "last_nonzero_pulse_us",
+    "last_nonzero_at_s", "lowest_z_m", "lowest_z_at_s",
+)
+
+
 def measure_failsafe_landing(rows, events):
+    def empty():
+        return {key: None for key in FAILSAFE_KEYS}
+
     failsafe_t = first_event_time(events, "mode", 3)
     if failsafe_t is None:
-        return {
-            "touchdown_s": None,
-            "descent_speed_min_ms": None,
-            "descent_speed_p10_ms": None,
-            "descent_speed_median_ms": None,
-            "descent_speed_max_ms": None,
-            "descent_speed_mean_ms": None,
-            "touchdown_speed_ms": None,
-            "bounce_height_m": None,
-            "disarm_delay_s": None,
-        }
+        return empty()
     window = [r for r in rows if r["t_us"] / 1e6 >= failsafe_t]
     touch_idx = None
     for i, r in enumerate(window):
@@ -338,29 +446,38 @@ def measure_failsafe_landing(rows, events):
                 touch_idx = i
                 break
     if touch_idx is None:
-        return {
-            "touchdown_s": None,
-            "descent_speed_min_ms": None,
-            "descent_speed_max_ms": None,
-            "descent_speed_mean_ms": None,
-            "touchdown_speed_ms": None,
-            "bounce_height_m": None,
-            "disarm_delay_s": None,
-        }
+        out = empty()
+        if window:
+            low = min(window, key=lambda r: z_m(r))
+            out["lowest_z_m"] = z_m(low)
+            out["lowest_z_at_s"] = low["t_us"] / 1e6
+        return out
     descent = [r for r in window[:touch_idx] if r["z_mm"] > 0]
     speeds = [-vz_ms(r) for r in descent]
     sorted_speeds = sorted(speeds)
     touch_speed = (-vz_ms(window[touch_idx - 1])) if touch_idx > 0 else 0.0
+    touch_speed_at = window[touch_idx - 1]["t_us"] / 1e6 if touch_idx > 0 else None
     touch_t = window[touch_idx]["t_us"] / 1e6
-    bounce = max((z_m(r) for r in window[touch_idx:]), default=0.0)
+    bounce_row = max(window[touch_idx:], key=lambda r: z_m(r), default=None)
+    bounce = z_m(bounce_row) if bounce_row is not None else 0.0
     last_nonzero = None
+    last_nonzero_pulse = None
     for r in window[touch_idx:]:
         if max(pulses(r)) > 1000:
             last_nonzero = r["t_us"] / 1e6
+            last_nonzero_pulse = max(pulses(r))
     disarm_delay = (last_nonzero - touch_t) if last_nonzero is not None else 0.0
+    win_lo = failsafe_t + 0.5
+    win_hi = touch_t - 0.2
+    descent_window = [r for r in rows
+                      if win_lo <= r["t_us"] / 1e6 <= win_hi and r["z_mm"] >= 0]
     def pct(p):
         return sorted_speeds[min(len(sorted_speeds) - 1, int(p * len(sorted_speeds)))] if sorted_speeds else None
 
+    def speed_at(row):
+        return -vz_ms(row)
+    win_min_row = min(descent_window, key=speed_at, default=None)
+    win_max_row = max(descent_window, key=speed_at, default=None)
     return {
         "touchdown_s": touch_t,
         "descent_speed_min_ms": sorted_speeds[0] if sorted_speeds else None,
@@ -371,6 +488,17 @@ def measure_failsafe_landing(rows, events):
         "touchdown_speed_ms": touch_speed,
         "bounce_height_m": bounce,
         "disarm_delay_s": disarm_delay,
+        "descent_window_samples": len(descent_window),
+        "descent_window_min_ms": speed_at(win_min_row) if win_min_row is not None else None,
+        "descent_window_min_at_s": win_min_row["t_us"] / 1e6 if win_min_row is not None else None,
+        "descent_window_max_ms": speed_at(win_max_row) if win_max_row is not None else None,
+        "descent_window_max_at_s": win_max_row["t_us"] / 1e6 if win_max_row is not None else None,
+        "touchdown_speed_at_s": touch_speed_at,
+        "bounce_at_s": bounce_row["t_us"] / 1e6 if bounce_row is not None else None,
+        "last_nonzero_pulse_us": last_nonzero_pulse,
+        "last_nonzero_at_s": last_nonzero,
+        "lowest_z_m": min((z_m(r) for r in window[touch_idx:]), default=0.0),
+        "lowest_z_at_s": touch_t,
     }
 
 
@@ -387,21 +515,35 @@ def measure_loop_timing(rows, events):
         seq = r["imu_seq"]
         if seq <= 0:
             continue
-        entry = samples.setdefault(seq, {"matched": False, "lat": None})
+        entry = samples.setdefault(
+            seq, {"seen_loop": False, "lat": None, "t_s": r["t_us"] / 1e6,
+                  "lat_at_s": None})
         if r["loop_seq"] == seq:
-            entry["matched"] = True
+            entry["seen_loop"] = True
             if r["loop_lat_us"] >= 0:
                 entry["lat"] = r["loop_lat_us"]
+                entry["lat_at_s"] = r["t_us"] / 1e6
     n = len(samples)
-    matched = sum(1 for v in samples.values() if v["matched"])
-    lats = sorted(v["lat"] for v in samples.values() if v["matched"] and v["lat"] is not None)
-    median_lat = lats[len(lats) // 2] if lats else None
-    max_lat = lats[-1] if lats else None
+    on_time = sum(1 for v in samples.values()
+                  if v["seen_loop"] and v["lat"] is not None and v["lat"] < 2000)
+    missing = [v for v in samples.values() if not v["seen_loop"]]
+    late = [v for v in samples.values()
+            if v["seen_loop"] and (v["lat"] is None or v["lat"] >= 2000 or v["lat"] < 0)]
+    lats = sorted((v["lat"], v["lat_at_s"]) for v in samples.values()
+                  if v["seen_loop"] and v["lat"] is not None)
+    median_lat = lats[len(lats) // 2][0] if lats else None
+    max_lat = lats[-1][0] if lats else None
+    max_lat_at = lats[-1][1] if lats else None
     return {
         "samples": n,
-        "on_time_pct": (100.0 * matched / n) if n else None,
+        "on_time_pct": (100.0 * on_time / n) if n else None,
         "median_latency_us": median_lat,
         "max_latency_us": max_lat,
+        "missing_loop_samples": len(missing),
+        "first_missing_s": min((v["t_s"] for v in missing), default=None),
+        "late_loop_samples": len(late),
+        "first_late_s": min((v["t_s"] for v in late), default=None),
+        "max_latency_at_s": max_lat_at,
     }
 
 
@@ -434,8 +576,8 @@ def measure_run(run_dir):
         "gust-rejection": measure_gust_rejection(rows),
         "payload-drop": measure_payload_drop(rows),
         "anti-windup": measure_anti_windup(rows),
-        "rate-limits": measure_rate_limits(rows),
-        "baro-fault": measure_baro_fault(events),
+        "rate-limits": measure_rate_limits(rows, events),
+        "baro-fault": measure_baro_fault(events, rows),
         "failsafe-landing": measure_failsafe_landing(rows, events),
         "loop-timing": measure_loop_timing(rows, events),
         "actuator-smoothness": measure_actuator_smoothness(rows),
@@ -468,9 +610,48 @@ UNIT_SUFFIX = {
     "max_sink_raw_ms": "m/s",
     "max_climb_brownout_ms": "m/s",
     "max_sink_brownout_ms": "m/s",
+    "window_arm_s": "s",
+    "window_touchdown_s": "s",
+    "failsafe_start_s": "s",
+    "window_max_climb_ms": "m/s",
+    "window_max_climb_at_s": "s",
+    "window_max_sink_ms": "m/s",
+    "window_max_sink_at_s": "s",
+    "pre_arm_max_at_s": "s",
+    "post_disarm_max_at_s": "s",
+    "max_rise_at_s": "s",
+    "t_reach_abs_s": "s",
+    "max_z_at_s": "s",
+    "t10_s": "s",
+    "t90_s": "s",
+    "last_outside_s": "s",
+    "settle_abs_s": "s",
+    "max_dev_at_s": "s",
+    "peak_z_at_s": "s",
+    "descent_below_1_7_time_s": "s",
+    "descent_below_1_7_at_s": "s",
+    "lowest_z_in_2s_m": "m",
+    "lowest_z_in_2s_at_s": "s",
+    "descent_window_samples": "",
+    "descent_window_min_ms": "m/s",
+    "descent_window_min_at_s": "s",
+    "descent_window_max_ms": "m/s",
+    "descent_window_max_at_s": "s",
+    "touchdown_speed_at_s": "s",
+    "bounce_at_s": "s",
+    "last_nonzero_pulse_us": "us",
+    "last_nonzero_at_s": "s",
+    "lowest_z_m": "m",
+    "lowest_z_at_s": "s",
+    "missing_loop_samples": "",
+    "first_missing_s": "s",
+    "late_loop_samples": "",
+    "first_late_s": "s",
+    "max_latency_at_s": "s",
     "detect_delay_s": "s",
     "failsafe_mode_time_s": "s",
     "failsafe_before_38s": "",
+    "first_before_38s_s": "s",
     "touchdown_s": "s",
     "descent_speed_min_ms": "m/s",
     "descent_speed_p10_ms": "m/s",
