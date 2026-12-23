@@ -1571,3 +1571,17 @@ controller without integral action fails; mutation matrix of 22 + 4 with kills f
 checks only) and 22:43 vg01 (VanGate, new scenario: CAN catalogue and codec with a Python
 mirror, four trusted nodes playing the shift without the tester, a smoke gateway, cost of
 five machines for 30 s). Worktree `~/lab-wt/vangate`, branch `stm32f4-multi/can-body-gateway`.
+
+## Check-in 23:14 (written 23:15)
+
+Probe 0.3 s to first token with six workers open; `ready_workers: 2`; token valid until
+2026-12-24 11:04:09; metered balance 3.45 USD (unused). Since 21:14 four results were
+reviewed and pushed (qd03, aql12, bms09, qd04) and four tasks dispatched (qd04, aql13, qd05,
+vg01). All six running tasks are inside their limits: ps09 (65 run directories, limit
+00:47), hc10 (7 runs, 13 changed files, limit 00:15), sp06 (21 runs, limit 00:36), aql13
+(Part A committed as b5f2753, 13 runs, limit 01:39), qd05 (3 changed files, no run yet,
+limit 02:32), vg01 (no file yet after 31 minutes: one reasoning block open since 22:46 and
+still streaming at 23:14; to look at again when the next worker reports, steer if it has
+written nothing by then; limit 02:03). No dispatch: six is the cap and the 16-CPU quota
+already makes runs queue 5 to 12 minutes. `bms09k` confirmed: starter "0 of 12 checks beyond
+the starter", reference "12 of 12". Surfaces extracted for `underdeck:qd04` and `bms09k`.
