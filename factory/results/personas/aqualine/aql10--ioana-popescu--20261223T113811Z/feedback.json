@@ -1,0 +1,32 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 120,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Working out that the PI error must be converted from hundredths of mg/L to mg/L and that the first valid reading after the analyzer outage must use dt = 0", "minutes": 10, "resolved_by": "problem.md control_chlorine section"}
+  ],
+  "confusing_terms": [
+    "anti-windup and integrator saturation wording",
+    "degraded vs starting plant state at startup",
+    "scripted SPLIT gaps vs gaps caused by the PLC"
+  ],
+  "best_moment": "Seeing 33 of 33 points pass after the chlorine PI started reacting to the 17 s demand step.",
+  "worst_moment": "The second block took much longer than planned because I changed many lines at once and lost a whole extra block.",
+  "suggestions": [
+    "Split the control.c TODOs into smaller guided steps in the report so the first run shows one or two failing checks per task.",
+    "Add a short example of the PI error units and the first-valid-call dt rule directly in control.h comments."
+  ],
+  "quote": "It was scary at first but the report tells you exactly which check fails, and once the hysteresis and PI click it feels really satisfying."
+}

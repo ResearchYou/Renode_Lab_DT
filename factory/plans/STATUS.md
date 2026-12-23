@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:39 (relay time).
+Last update: 2026-12-23 14:02 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -44,20 +44,23 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
-| hc07 | FEP | HALO: image level written into the seeded `prj.conf`, LEVEL.md, top box, glossary, per-level estimates; images `halo:hc07-l1`/`-l2` | `w3-hc07.txt` | cf45a2ce-f91d-4889-8486-ec8c4f4c7ea7 | 90 min |
+| aql11 | FEP | AquaLine: manifest says what the level teaches, native tests for the control functions, statement and report wording; image `aqualine:aql11` | `w3-aql11.txt` | 852d45b1-4aae-4c67-a4d2-6fe5b30aa995 | 100 min |
 | gt18 | FEP | GhostTag: no vacuous passes on a dead firmware, uncertain-slot diagram and example, check output, gateway logs in the report; image `ghosttag:gt18` | `w3-gt18.txt` | 38af974a-e4d7-43fd-bd21-ba2f806aa0c9 | 100 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
 
-AquaLine persona round 3 on `aqualine:aql10` (full level; six personas: Andrei, Ana, Cristian,
-Ioana, Darius, Sofia; 150-minute sessions in 30-minute blocks; the scenario's eight hints;
-`--check-cmd 'cd /workspace/firmware/tests && bash run.sh'`) started 13:38 as a background job;
-logs `~/lab-sessions/logs/aql3-*.log`, surface `~/lab-sessions/surfaces/aqualine-aql10`,
-results in `results/personas/aqualine/` (new directory: write its README with the round, as
-`results/personas/halo/README.md`). Already seen in the surface: `renode/README.md` line 35
-still talks about RP2040 legacy scripts that are no longer there.
+HALO persona round 2 on `halo:hc07-l2` (level 2; the same six; 180-minute sessions in
+30-minute blocks; all 14 hints in `factory/personas/hints/stm32f4-halo-l2.md`) started 13:58
+as a background job; logs `~/lab-sessions/logs/halo2-*.log`, surface
+`~/lab-sessions/surfaces/halo-hc07-l2`, results in `results/personas/halo/` (`hc07-l2--*`);
+add it to that README as round 2. Things to check in it: whether anyone still doubts the
+level, and Sofia's round-1 claim that the single-count `sync_tick` semaphore loses wakeups.
+
+AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;
+`results/personas/aqualine/README.md`); main finding: the level is a control exercise (four
+functions) while the manifest's learning goals describe a Modbus exercise; task aql11.
 
 Persona rounds done and written up today: YubiKey 8 and 9, GhostTag 11 (`gt17`, 5/5, task
-gt18), HALO 1 (`hc06-l1`, 6/6 in one block, mean SUS 67.5, task hc07). In all four every
+gt18), HALO 1 (`hc06-l1`, 6/6 in one block, mean SUS 67.5, task hc07), AquaLine 3. In all five every
 persona passed and none took a hint: the rounds find unclear text, misleading configuration
 and grader holes, not difficulty (see the note at the end of
 `results/personas/halo/README.md`). Launch GhostTag rounds with
@@ -68,7 +71,8 @@ and grader holes, not difficulty (see the note at the end of
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): yk10 (yubikey b89eed9, image `yubikey:yk10`: 29th check `flash_wear`, mutation
+Done today (ledger): hc07 (halo, images `halo:hc07-l1`/`-l2`: the image level is in the seeded
+`prj.conf`, LEVEL.md, per-level estimates in the manifest), yk10 (yubikey b89eed9, image `yubikey:yk10`: 29th check `flash_wear`, mutation
 `erase_every_auth` fails only it), bms07 (bms be79cda, image `bms:bms07`: real task statement, `renode/README.md`),
 hc06 (halo ab00040, images `halo:hc06-l1`/`hc06-l2`: real task statement,
 `renode/README.md` instead of the RP2040 scripts), yk09 (yubikey 864e5f1, image `yubikey:yk09`: no warning noise, contract
