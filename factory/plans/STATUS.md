@@ -51,7 +51,6 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 
 | Tag | Provider | Scenario and task | Brief | Session, uuid | Started, limit |
 |---|---|---|---|---|---|
-| ps04 | metered | PressGuard: validator through labkit, fixtures, run_plant.sh fix | `w1-ps04.txt` | `bfea6d0f-5c6f-47b3-9a2a-f6b85ff9a6d9`, 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 | 11:00 |
 | bms05 | metered | VoltChain: image `bms:bms05`, labkit harness, starter native tests compile | `w1-bms05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 601d3263-5cfc-4046-b6f0-0b7a50f0f8db | 11:13 |
 | sp05 | FEP | SkyPatch: gen_resc_gw default, validator on synthetic logs | `c-sp05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, b078e4e3-233d-4dae-ab87-6400c30850c9 | 11:16 |
 | aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:16, 100 min |
@@ -61,7 +60,8 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 Persona round 8 on `yubikey:yk08` is done and written up (6/6 passed, mean SUS 72.5;
 `results/personas/yubikey/README.md`). No persona job is running.
 
-Done today (ledger): hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
+Done today (ledger): ps04 (ps 7d7f300: validator with 11 of 15 checks, the other four need
+new trusted log lines, `docs/VALIDATOR.md`), hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
 the RP2040 placeholder, so its next task is the task statement, before any persona round),
 gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
 0be236a), SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`.
@@ -78,7 +78,8 @@ After this wave, per scenario:
 - HALO: write `ide/problem/problem.md` (placeholder today), rebuild the images, then persona
   round 1 on level 1 with the new hints.
 - QuakeNet: mutation matrix, measurements, then a persona round on `qn05`.
-- PressGuard: starter and image. VoltChain: per bms05's report. SkyPatch: the three-station
+- PressGuard: the four checks the validator cannot compute yet (trusted log lines per
+  `docs/VALIDATOR.md`), then starter and image. VoltChain: per bms05's report. SkyPatch: the three-station
   stall and the polling test station (`rv-sp-n3-v120-stdin`).
 
 Reviewer work done while the engine was down (ledger, check-ins 05:14 to 09:14):
