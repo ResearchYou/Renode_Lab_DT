@@ -65,14 +65,14 @@ harmless in problem.md).
   names the three checks and the two functions, hint 2 explains what must
   survive (counter 5 and 5 pairs before the cut; request 7 needs the counter,
   8 and 9 the ring).
-- `persist_state` written, `restore_state` empty or failing: hint 3 gives the
-  helper call sequence for each; point them at the record helper section in
-  problem.md.
+- `persist_state` written, `restore_state` empty or failing: hints 3 to 6 cover
+  saving a record, the blank-sector trap, choosing the newest record and
+  compacting at boot; point them at the record helper section in problem.md.
 - First boot writes nothing because the sector reads `0x00000000`, not blank:
   hint 4 (erase sector 1, write slot 0; erase in `restore_state` too).
 - `restore_state` restores the wrong record: hint 5, newest is the highest
   `counter`, not the last valid slot.
 - Reset after a restore loses state or sector fills: hint 6, compact at boot
   after loading, never erase before reading.
-- Level 2.1 checks regress: hint 7, do not touch the replay rules or
-  `linker.ld` (`.bss > RAM AT > RAM` keeps the reset from wiping sector 1).
+- Level 2.1 checks regress: hint 7, do not touch the replay rules; hint 8,
+  keep `linker.ld` (`.bss > RAM AT > RAM` keeps the reset from wiping sector 1).

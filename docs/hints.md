@@ -12,29 +12,36 @@ challenge) pairs in the ring. Request 7 needs the counter, requests 8 and 9 need
 must be in flash sector 1 (0x08004000, 16 KiB) before the cut, so write after every accepted
 AUTH (`persist_state`), and read them back once at boot (`restore_state`).
 
-## Hint 3: use the given helpers
+## Hint 3: how to save a record
 The flash driver and the record format are already in firmware/main.c. You do not design a
-layout or touch FLASH_CR. `persist_state` is: `record_from_state(&rec)`, then the first slot
-where `record_is_blank(slot)` is true, then `record_write(slot, &rec)`. `restore_state` is: for
-every slot with `record_valid(slot)`, `record_read` it and keep the one with the highest
-counter; then `record_to_state(&newest)`. Write `persist_state` first and run once.
+layout or touch FLASH_CR. The helpers can turn the current RAM state into a record, tell you
+whether a slot is blank, and write a record into a slot. What should happen when no blank slot
+is left? If a write fails, print something with `uart_puts` so the log shows it.
 
 ## Hint 4: a fresh sector is not blank here
 In this emulator a word that was never erased reads 0x00000000, not 0xFFFFFFFF, so on the first
-boot `record_is_blank` is false for every slot. When no slot is blank, `persist_state` erases
-sector 1 with `flash_erase_sector1(0)` and writes slot 0; `restore_state` erases sector 1 even
-when it found no valid record, so later writes find blank slots.
+boot no slot looks blank even though it holds nothing. Erase sector 1 when you have no free
+slot; and have `restore_state` leave the sector erased when it finds no valid record, so later
+writes find blank slots. Remember the sector is the only place the state lives between an
+erase and the next write; this lab never cuts power there.
 
 ## Hint 5: the newest record is the highest counter
 Do not take the last valid slot: after a boot compacts the sector, slot 0 holds the restored
-record and later records follow it. Compare `counter` and keep the largest.
+record and later records follow it. Look at every valid slot, read it, and keep the one with
+the highest `counter`; ignore slots whose magic or CRC is bad. Load that record into the RAM
+state, and print the restored counter with `uart_uint`.
 
 ## Hint 6: compact at boot, after loading
-After `record_to_state`, erase sector 1 and write the same record back to slot 0 with
-`record_write`, so the sector never fills between power cuts. Load first, then erase: erasing
-before you have read the newest record throws the state away.
+Once the newest record is loaded, erase sector 1 and put that same record back in slot 0, so
+the sector starts fresh and never fills between power cuts. Load before you erase: erasing
+first throws the state away. If there was no valid record, erasing the sector is all there is
+to do.
 
-## Hint 7: what must not change
-Level 2.1's rules (pair identity, the 8-slot ring, the stale rule with `<`, the check order)
-still apply after the cut, unchanged. Do not touch `linker.ld`: it already keeps `.bss` out of
-flash, otherwise reloading the image at reset would zero the start of sector 1.
+## Hint 7: level 2.1 must still hold
+The pair identity, the 8-slot ring, the stale rule with `<` and the check order still apply
+after the cut, unchanged. Only persistence is new.
+
+## Hint 8: leave the linker alone
+Do not touch linker.ld: `.bss` is already placed `> RAM AT > RAM`, so reloading the image at
+reset does not zero the start of sector 1. Moving it back would make the saved flash state
+disappear on every reset.

@@ -358,29 +358,28 @@ static int record_write(uint32_t slot, const struct token_record *rec)
 /* Save the current counter and replay ring to flash so they survive a reset.
  * Called after every accepted AUTH.
  *
- * Build the record with record_from_state(), find the first blank slot with
- * record_is_blank() and write the record there with record_write(). If no
- * slot is blank, erase sector 1 with flash_erase_sector1() and write the
- * record to slot 0 (sector 1 is the only one, so between that erase and the
- * write the state is only in RAM; the lab never cuts power there). Print a
- * message with uart_puts() when a write fails.
+ * When it returns, sector 1 holds a valid record with auth_counter,
+ * replay_count, replay_next and all 8 ring pairs from after this AUTH, and
+ * the newest state is never lost even if the sector was full; a failed write
+ * is reported with uart_puts(). An erased slot (magic 0xFFFFFFFF) is free,
+ * while an invalid or half-written record (bad magic or CRC) is treated as
+ * holding no state.
  *
  * TODO: implement persist_state here. */
 static void persist_state(void)
 {
 }
 
-/* At boot, read the newest valid record back from flash into auth_counter and
- * replay_ring / replay_count / replay_next. Called once from main before the
- * request loop; request 7 after the power cut depends on it.
+/* At boot, restore auth_counter, replay_ring, replay_count and replay_next
+ * from flash. Called once from main before the request loop; request 7 after
+ * the power cut depends on it.
  *
- * Find the newest valid record: the slot with record_valid() true and the
- * highest counter. Load it with record_to_state(). Then compact: erase sector
- * 1 with flash_erase_sector1() and write the same record back to slot 0 with
- * record_write(). If no slot is valid (first boot, or sector 1 holds nothing
- * of yours yet), just erase sector 1. Never erase before you have loaded the
- * newest record. Print the restored counter with uart_uint() so the log
- * shows what came back.
+ * When it returns, the state is that of the newest valid record in sector 1
+ * (the valid one with the highest counter), or the initial empty state when
+ * there is none. An erased sector or a half-written record (bad magic or
+ * CRC) counts as no record. The restored counter is printed with uart_uint(),
+ * and sector 1 is then compacted to that single valid record so later resets
+ * never see stale state or exhaust the slots.
  *
  * TODO: implement restore_state here. */
 static void restore_state(void)

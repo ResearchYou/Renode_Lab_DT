@@ -22,6 +22,7 @@ sysbus.mockUsb HoldAfter 6
 sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 
 logLevel -1 sysbus.mockUsb
+logLevel 3 sysbus.flash_controller
 
 echo "Starting STM32F4 mock HID security-token scenario..."
 emulation RunFor "00:00:02"
