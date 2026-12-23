@@ -1,0 +1,8 @@
+# APP_MODE picks the question the firmware answers: 1 idle loop, 2 PWM, 4 closed loop.
+mainmenu "qd-sp1 spike firmware"
+
+config APP_MODE
+	int "Spike mode (1 idle, 2 PWM, 4 closed loop)"
+	default 1
+
+source "Kconfig.zephyr"
