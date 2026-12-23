@@ -140,6 +140,18 @@ static uint16_t charge_table(uint16_t vmax_mv)
     return LIMITS_CHG_MAX_DA;
 }
 
+static uint32_t derate_discharge_temp_da(uint32_t base, int16_t hottest_dc)
+{
+    if (hottest_dc >= LIMITS_TEMP_CUT_DC) {
+        return 0u;
+    }
+    if (hottest_dc > LIMITS_TEMP_DERATE_DC) {
+        base = base * (uint32_t)(LIMITS_TEMP_CUT_DC - hottest_dc) /
+               (uint32_t)(LIMITS_TEMP_CUT_DC - LIMITS_TEMP_DERATE_DC);
+    }
+    return base;
+}
+
 static uint16_t discharge_table(uint16_t vmin_mv, int16_t hottest_dc)
 {
     uint32_t base;
@@ -160,14 +172,7 @@ static uint16_t discharge_table(uint16_t vmin_mv, int16_t hottest_dc)
     } else {
         base = LIMITS_DIS_MAX_DA;
     }
-    if (hottest_dc >= LIMITS_TEMP_CUT_DC) {
-        return 0u;
-    }
-    if (hottest_dc > LIMITS_TEMP_DERATE_DC) {
-        base = base * (uint32_t)(LIMITS_TEMP_CUT_DC - hottest_dc) /
-               (uint32_t)(LIMITS_TEMP_CUT_DC - LIMITS_TEMP_DERATE_DC);
-    }
-    return (uint16_t)base;
+    return (uint16_t)derate_discharge_temp_da(base, hottest_dc);
 }
 
 void limits_init(struct limits_state *l)

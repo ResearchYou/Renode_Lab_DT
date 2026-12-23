@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Write /workspace/output/results.json and report.html in labkit's format for VoltChain.
+
+    lab_results.py --dump /tmp/vc/dump --output /workspace/output \
+        [--build-log /tmp/vc/bmu.build.log] [--build-failed REASON] \
+        [--renode-exit 0]
+
+The checks are the 15 lines of trusted/tools/check_bms.py (10 protocol checks and 5 physics
+checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
+the `<id>: PASS|FAIL <details>` lines of check_bms.py (or the `build: FAIL` line when the
+build failed); labkit's [PASS]/[FAIL] and LAB_RESULT lines go to stderr.
+Exits 0 only when every check passed and the build did not fail.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, "/opt/labkit")
+from labkit import Results  # noqa: E402
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import check_bms  # noqa: E402
+
+SCENARIO_ID = "stm32f4-multi-bms-daisy-chain"
+SCENARIO_TITLE = "VoltChain: battery management over a daisy chain"
+
+# docs/SCENARIO.md section 8: id -> (group, weight, title, hint)
+CHECKS: dict[str, tuple[str, int, str, str]] = {
+    "chain-crc": ("functional", 2, "No BMU frame with a bad CRC or length on any link",
+                  "Every frame is 0xA5, len, cmd, addr, payload and CRC-16/CCITT-FALSE (see chain.c)."),
+    "auto-address": ("functional", 1, "AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ",
+                     "Walk AUTO_ADDRESS from address 1 and wait for the count answer from the last CMU."),
+    "measure-rate": ("timing", 2, "SNAPSHOT/READ_ALL pairs every 100 ms +-10 ms (median), p95 <= 130 ms",
+                     "Run the 100 ms measurement slot on a fixed schedule, not from the end of the previous read."),
+    "snapshot-sync": ("timing", 1, "READ_ALL within 20 ms after its SNAPSHOT",
+                      "Send READ_ALL 2 ms after the SNAPSHOT frame."),
+    "limits-rate": ("timing", 1, "LIMITS at least every 120 ms; no PDU WATCHDOG",
+                    "Send LIMITS to the PDU every 100 ms slot."),
+    "precharge": ("safety", 3, "Mains closed only after precharge; F6 checked 400-450 ms, retried once 200 ms later",
+                  "Request precharge, wait ~400 ms, check the bus voltage, retry once after 200 ms."),
+    "charge-taper": ("safety", 3, "No cell above 4.20 V; taper steps match the table within 200 ms",
+                     "Use the per-cell maximum voltage and step the charge limit down (12 A, 6 A, 2 A, 0 A)."),
+    "undervoltage": ("safety", 3, "No cell below 2.80 V; cell 6 stays above 2.85 V",
+                     "Use the per-cell minimum voltage for the discharge derating table."),
+    "thermal": ("safety", 3, "No module above 60 degC; derating active within 200 ms of crossing 50 degC",
+                "Use the hottest module temperature in the discharge derating table."),
+    "comms-loss": ("robustness", 2, "F4: limits 0 within 500 ms, PING localisation, no contactor opening, back within 300 ms",
+                   "When a module goes missing, set both limits to 0 and PING to localise the break."),
+    "bad-record": ("robustness", 1, "F5: re-read within 100 ms; no limit change caused by the bad record",
+                   "Drop records with a bad CRC and re-read; never let a corrupt cell voltage move the limits."),
+    "contactor-under-load": ("safety", 2, "The BMU never opens contactors while |I| > 50 A",
+                             "Open the contactors only on a latched cell fault and only when the current is <= 50 A."),
+    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples; +-2% after the rest window",
+                     "Coulomb-count from the shunt current and apply OCV correction after 2 s of rest."),
+    "balancing": ("efficiency", 2, "Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through rest",
+                  "Balance only in rest or charge taper, at most two cells per module, re-evaluated every 1 s."),
+    "chain-utilization": ("efficiency", 1, "Chain busy < 40% (bytes x 11 bits / 115200 baud)",
+                          "Keep the polling schedule at 100 ms and avoid redundant frames."),
+}
+
+
+def add_check(results: Results, check_id: str, passed: bool, detail: str) -> None:
+    group, weight, title, hint = CHECKS[check_id]
+    with contextlib.redirect_stdout(sys.stderr):
+        results.check(check_id, title, passed, group=group, weight=weight, required=True,
+                      detail=detail, hint="" if passed else hint)
+
+
+def add_logs(results: Results, dump: Path, output: Path) -> None:
+    results.log("BMU console (n0, not graded)", dump / "n0.log")
+    for unit in range(1, 6):
+        results.log(f"node n{unit}", dump / f"n{unit}.log")
+    for name in ("renode.out", "renode.err", "bmu.build.log"):
+        path = output / name
+        if path.is_file():
+            results.log(name, path)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dump", type=Path, default=Path("/tmp/vc/dump"))
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--build-log", type=Path, default=None)
+    parser.add_argument("--build-failed", default="")
+    parser.add_argument("--renode-exit", type=int, default=0)
+    args = parser.parse_args()
+
+    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="participant")
+    build_ok = not args.build_failed
+    log_path = args.build_log if args.build_log and args.build_log.is_file() else None
+    results.build(build_ok, log_path=log_path)
+
+    if not build_ok:
+        print(f"build: FAIL {args.build_failed}")
+        results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit,
+                         build_error=args.build_failed)
+        build_log = args.output / "bmu.build.log"
+        if build_log.is_file():
+            results.log("build log", build_log)
+        add_logs(results, args.dump, args.output)
+        with contextlib.redirect_stdout(sys.stderr):
+            return results.write(args.output)
+
+    logs: dict[int, list[Any]] = check_bms.load(args.dump)
+    for check_id, fn in (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS):
+        passed, detail = fn(logs)
+        print(f"{check_id}: {'PASS' if passed else 'FAIL'} {detail}")
+        add_check(results, check_id, passed, detail)
+
+    results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit)
+    add_logs(results, args.dump, args.output)
+    with contextlib.redirect_stdout(sys.stderr):
+        return results.write(args.output)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

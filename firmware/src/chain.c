@@ -59,7 +59,8 @@ static void chain_delay_ms(uint32_t ms)
     chain_test_delay_ms(ms);
 }
 
-static void chain_raw_send(const uint8_t *f, size_t n)
+/* TODO 2: used once chain_transact sends a frame; the stub does not send yet. */
+static void __attribute__((unused)) chain_raw_send(const uint8_t *f, size_t n)
 {
     chain_test_send(f, n);
 }
@@ -142,7 +143,8 @@ static uint32_t chain_timeout_ms(uint8_t addr)
 }
 
 /* Wait for one frame with cmd 0x80 | cmd and addr matching (any error frame also matches). */
-static int chain_wait_answer(uint8_t cmd, uint8_t addr, uint8_t retries, struct chain_frame *rsp,
+/* TODO 2: used once chain_transact calls it; the stub returns a timeout first. */
+static int __attribute__((unused)) chain_wait_answer(uint8_t cmd, uint8_t addr, uint8_t retries, struct chain_frame *rsp,
                              uint8_t *rsp_buf, size_t rsp_buf_len)
 {
     uint32_t deadline = chain_now_ms() + chain_timeout_ms(addr) * (retries + 1u);
