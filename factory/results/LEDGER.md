@@ -260,3 +260,26 @@ or a reboot is the owner's to do.
 
 Lesson: a worker cut by an outage can leave a finished result uncommitted. Read the worktree
 before relaunching; gt16 needed a review and a commit, not a second worker.
+
+### SkyPatch memory probe (review, 2026-12-23)
+
+`trusted/tools/run_gateway.sh` starts Renode with `--console` and inherits a closed stdin,
+the mode the AquaLine probes found leaking. Same script with one change, Renode's stdin held
+open (`< <(sleep 7200)`), base image, 4 CPU:
+
+| Run | Stations, virtual s | Result | Renode wall, peak (cgroup) |
+|---|---|---|---|
+| as-sp-gw-n1-v50 (stdin closed, baseline) | 1, 50 | transfer PASS | 136 s, 2.39 GB |
+| rv-sp-n1-v50-stdin | 1, 50 | transfer PASS, same `done_s=45.228`, `window_max=1640` | 115 s, 0.77 GB |
+| as-sp-gw-n3-v120 (stdin closed, baseline) | 3, 120 | OOMKilled at 4 GiB after 334 s | - |
+| rv-sp-n3-v120-stdin (6 GiB limit) | 3, 120 | exit 1, transfer FAIL: all three stations `bytes=0`, `not-done ... still running at VIRT_S=120s` | 1083 s, 0.90 GB |
+
+Findings: (1) memory is solved by holding stdin open, at no wall-time cost here (unlike the
+AquaLine probes, where that mode was slower); three stations fit in 1 GB. (2) With three
+stations no transfer starts: every station receives its OFFER at about 17 s and sends
+`GET off=0`, then the gateway log shows nothing until `STATUS?` polls from 105 s and one
+`GW_CRC_BAD`. One station alone completes in 45 s, so this is a multi-station fault in the
+gateway or test station (first suspect: the three GETs collide and nobody retries), not a
+Renode limit. (3) Three stations cost 9 wall s per virtual s (1083 s for 120 s), four times
+the 5-minute budget; the test station prints `POLLS n=16384` every 6.5 virtual s, so it polls
+in a loop instead of sleeping.

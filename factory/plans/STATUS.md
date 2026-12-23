@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 05:25 (relay time).
+Last update: 2026-12-23 05:40 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
@@ -26,7 +26,7 @@ To relaunch when the engine answers (briefs in `~/lab-reports/20261223/briefs/`)
 | yk08 | `c-yk08.txt` (the w1 brief plus "continue from the worktree") | Dockerfile, build_firmware.sh, entrypoint.sh changed; new `harness/`, `scenario.yaml`, `docs/hints.md`; no cluster run yet |
 | qn04 | `c-qn04.txt` (same) | half-written starter: CMakeLists changed, `main.c` deleted, new `app.overlay`, `include/`, `prj.conf`, `src/`, `tests/`; no cluster run yet |
 | ps04 | `w1-ps04.txt` plus the same continuation paragraph | nothing (a `__pycache__`) |
-| sp05 | `w1-sp05.txt` | nothing |
+| sp05 | `c-sp05.txt` (the w1 brief plus the stdin change) | nothing |
 | bms05 | `w1-bms05.txt` | nothing |
 | aqualine | to write: core-level validator finding (`as-aql-image-reference-core`: reference fails `corrupt-frame-rejected`, `busy-retry`, `noise-resync`), contract inventory, measurements | clean |
 | halo | to write: contract inventory, hints.md, then a persona round on `hc04-l1` | clean |
@@ -40,10 +40,13 @@ gt16 is done: the cut worker had written everything; reviewed against the goal c
 HALO: `halo:hc04-l1` and `hc04-l2` verified (reference 11/11 on both, starters 9/11 and
 7/11; ledger).
 
-Running at 05:25: only the orchestrator's own background shell job `bickvi7o9`, two SkyPatch
-memory probes with Renode's stdin held open (`rv-sp-n1-v50-stdin`, and
-`rv-sp-n3-v120-stdin` at 6 GiB), outputs in `~/lab-runs/review/sp-*-stdin`. Baseline with
-stdin closed: one station, 50 virtual s, 2.39 GB peak, 165 s (`as-sp-gw-n1-v50`).
+Running at 05:40: nothing.
+
+SkyPatch memory probe done (ledger, "SkyPatch memory probe"): holding Renode's stdin open
+takes one station from 2.39 GB to 0.77 GB and three stations from OOM at 4 GiB to 0.90 GB.
+Three stations still fail, for other reasons: no transfer starts (all `bytes=0` at 120
+virtual s) and the run takes 1083 s wall. sp05's brief (`c-sp05.txt`) now includes the stdin
+change; the multi-station stall and the polling test station are the task after it.
 
 ## Where things are
 
@@ -99,9 +102,8 @@ in the brief, then pushes.
 1. Relaunch table above, as soon as the engine answers.
 2. Persona launcher: done (`factory/personas/run-block.sh`, 0be73a2). Start sessions with
    `PATH=~/lab-sessions/venv/bin:$PATH python factory/personas/session.py start ...`.
-3. SkyPatch three-station memory (as-sp-gw-n3-v120 OOM at 4 GiB): a five-minute reviewer
-   probe first; the ledger says Renode leaks only when started with `--console` and stdin
-   closed.
+3. SkyPatch with three stations: why no transfer starts (`rv-sp-n3-v120-stdin`), and the
+   test station's polling loop (9 wall s per virtual s). One worker task after sp05.
 4. Persona rounds: AquaLine round 1, YubiKey level 3 on `yk08`, GhostTag round 9 on `gt15`.
 5. Reconstruct the 12-15/12-16 ledger rows from `/srv/lab/runs` (persona `p-*` runs first).
 6. Promote each `*/recovered` branch to its canonical name once its wave-1 goal check passes
