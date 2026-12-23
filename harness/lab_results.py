@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Write /workspace/output/results.json and report.html from validation.json.
+
+    lab_results.py --output /workspace/output
+
+The trusted validator already judged the run and wrote validation.json with one
+entry per check. Each entry becomes one labkit check: the id is the lower-case
+label with every run of non-alphanumeric characters replaced by `_` (for example
+`all_observer_gateways_boot`), the title is the label, and the detail is the
+validator's detail. A firmware that did not compile or was refused still gets
+results.json (build.ok=false, build log attached) and a report.html that shows the
+compiler's or the inspector's message. Exits 0 only when the build succeeded and
+every check passed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/opt/labkit")
+from labkit import Results  # noqa: E402
+
+SCENARIO_ID = "nrf52840-swarm-ghosttag-apocalypse"
+SCENARIO_TITLE = "GhostTag Apocalypse: offline BLE rescue-tag protocol"
+VARIANT = "participant"
+
+
+def check_id(label: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")[:64]
+
+
+def refusal_reason(output: Path) -> str:
+    path = output / "protocol-refused.txt"
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8", errors="replace").strip()
+
+
+def build_log_path(output: Path) -> Path | None:
+    for name in ("protocol-build.log", "protocol-tests.log", "contract-gate.txt"):
+        path = output / name
+        if path.is_file():
+            return path
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output", type=Path, default=Path("/workspace/output"))
+    args = parser.parse_args()
+    output = args.output
+
+    validation = {}
+    validation_path = output / "validation.json"
+    if validation_path.is_file():
+        validation = json.loads(validation_path.read_text(encoding="utf-8", errors="replace"))
+    checks = validation.get("checks", [])
+
+    # firmware-built.txt is written only after the host protocol suite accepted
+    # the participant file and both Zephyr images linked. A suite failure with
+    # GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1 still builds the twin, so it counts as ok.
+    build_ok = (output / "firmware-built.txt").is_file()
+    log_path = build_log_path(output)
+    refused = refusal_reason(output)
+
+    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=VARIANT)
+
+    # labkit prints a [PASS]/[FAIL] line per check; keep stdout clean so the
+    # validator's own check lines and GHOST_VALIDATION stay exactly as they are.
+    with contextlib.redirect_stdout(io.StringIO()):
+        results.build(build_ok, log_path=log_path)
+        run_info = {"build_ok": build_ok}
+        if refused:
+            run_info["refused"] = refused
+        if not build_ok:
+            run_info["build_failed"] = True
+        results.run_info(**run_info)
+        for item in checks:
+            label = str(item.get("label", ""))
+            results.check(
+                check_id(label),
+                label,
+                bool(item.get("passed")),
+                weight=1,
+                required=True,
+                detail=str(item.get("detail", "")),
+            )
+        for name, path in (
+            ("validation.json", validation_path),
+            ("protocol-build.log", output / "protocol-build.log"),
+            ("protocol-tests.log", output / "protocol-tests.log"),
+            ("renode.log", output / "renode.log"),
+            ("tag-sample.log", output / "tag-sample.log"),
+        ):
+            if path.is_file():
+                results.log(name, path)
+
+    with contextlib.redirect_stdout(sys.stderr):
+        return results.write(output)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
