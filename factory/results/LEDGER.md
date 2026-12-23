@@ -1585,3 +1585,66 @@ still streaming at 23:14; to look at again when the next worker reports, steer i
 written nothing by then; limit 02:03). No dispatch: six is the cap and the 16-CPU quota
 already makes runs queue 5 to 12 minutes. `bms09k` confirmed: starter "0 of 12 checks beyond
 the starter", reference "12 of 12". Surfaces extracted for `underdeck:qd04` and `bms09k`.
+
+## vg01 review (VanGate trusted side, 4e86ea9; written 00:3x on 24 Dec)
+
+Worker goal check a-h complete: host tests 9 C + 25 pytest, 1750 C-against-Python vectors;
+smoke gateway seeds 1 and 2 pass the seven smoke items; seed 1 repeated gives byte-identical
+n0/n3/n4 logs; the leaky gateway fails `f3` (3986 leaked frames); the silent gateway plays
+the whole 30 s. **Cost of five machines, 30 virtual s: 64 s Renode wall, 94-98 s in all,
+1.5 GiB** (SPEC section 7 answered: no shortening needed).
+
+Reviewer runs `~/lab-runs/vg01rv/` (base image, patched copies of `trusted/smoke_gw`):
+`vg01-rv-ref3` (seed 3, unpatched) exit 0, seven items OK, fake speed 177.97 km/h;
+`vg01-rv-sparseleak` (one body 0x130 in a hundred forwarded to the powertrain bus) exit 1:
+`f3: FAIL ... "leaked": 20`. `vg01-rv-slowdoors` (0x210 sent 30 ms late) exit 1: `doors: FAIL ... "delay_max_ms": 30.367`;
+`vg01-rv-doors10` (10 ms late) exit 0, delay 10.37 ms; `vg01-rv-period60` (0x300 every 60 ms)
+exit 1: `periods: FAIL ["0x300: count 499 < 0.9*596", "0x300: max 60101 us", ...]`;
+`vg01-rv-phase37` (gateway cycle shifted by 37.3 ms) exit 0, seven items OK. Accepted and
+pushed (`stm32f4-multi/can-body-gateway` 4e86ea9).
+
+Read in the code, and the reason vg02 changes the shift before the reference is written:
+- **F2 cannot separate a gateway without the CRC or counter check at every phase.** Its
+  frames carry the true speed and the invalid stretch (8.99 to 9.05 s) leaves a window
+  shorter than the gateway's 50 ms cycle. vg02: six bad-CRC then eight repeated-counter
+  frames, all carrying speed + 40 km/h.
+- **BrakeFault is 0 all shift, SoC constant until F5, only 0x101 ever carries a bad frame,
+  PackI reaches no output.** A gateway that never sets BrakeWarn, or validates only 0x101,
+  or reads the current unsigned, would pass. vg02 adds F6 (real BrakeFault 20.0-21.5 s), F7
+  (bad-CRC 0x1A0 with SoC 3 %), F8 (repeated-counter 0x130 with BrakeFault), an SoC ramp, a
+  PackI table with both signs and a signed `PackPower` signal in 0x300.
+- 0x110 (the four 12-bit wheel speeds) is decoded by nobody: open for vg-03 (give it an
+  output or drop it from the catalogue).
+- The door delay reads 0.0 ms because node clocks differ by a few hundred microseconds and
+  the checker clamps at 0: vg02 measures the offsets and uses them as the band.
+- n0's log lost 14 of 4000 lines under the leaky flood: the firewall check counts leaks on
+  n0 and n1 and takes the larger.
+
+## hc10 (HALO calibration, partial; stopped at its 180-minute limit)
+
+Told to stop at 00:17; report `hc10.md`, commits 3378399 and 30bb2a3 kept on
+`wip/halo-hc10` (pushed), `halo/recovered` on the remote stays at e99d821. Done: CAL carries
+a correction, the table is in `param_crc`, reference, starter, bus controller and checker
+agree (22 C and 99 Python unit tests), four mutants written, `hc10-nocal-l2` fails `uplink`
+with the detail line. Not done: reference, starter and matrix runs on the final images.
+Defect left in the tree: to restore the starter's calibration cost the worker made
+`config_crc` volatile, which puts a 4096-byte CRC-32 into the link interrupt on every
+PARAM_SET; in the level-2 burst the meteo ticks then lag (`mt=6100` first seen at 6.240 s
+against 6.160 s in hc09) and `meteo-fresh` fails from frame 626. hc11 (dispatched 00:21)
+moves the cost into `meteo_calibrate` and runs the goal check.
+
+## sp06 review (SkyPatch three stations and power cuts, 6b99798, pushed)
+
+Accepted from the run records (not rerun: one run is 12 to 21 minutes of a quota that is
+full): `sp06-n3` and `sp06-n3b` exit 0 with identical lines (`st=1 ... done_s=110.326`,
+`st=2 ... 111.230`, `st=3 ... 111.497`, `window_max=1920 limit=1920`, `transfer: PASS`);
+`sp06-winter2` exit 0 with the three driver cuts (`CUT st=2 reason=trial` at 40.0 s,
+`CUT st=1 reason=durable-40 off=25056` at 49.36 s, `CUT st=3 reason=commit` at 118.5 s), all
+three stations finishing with `sha=ok`, 12 flash dumps. Before the fix three stations never
+transferred (collisions); the fix is listen-before-talk with rotating slots.
+**Cost is the finding: 120 virtual s of four machines take 730 s of Renode wall (0.16x), and
+1219 s with the 1 ms power-cut driver.** VanGate runs five machines at 0.47x, so the cause is
+in SkyPatch's firmware or `.resc` (to measure in sp07: quantum, idle behaviour of the
+listen-before-talk loops, the driver's slice), and the 62 KB image at 1.6 kB/s needs 113 s of
+air time on its own. Seven of the eleven validator checks cannot be judged yet (no raider,
+no boot-state journal, no trial boot): expected.

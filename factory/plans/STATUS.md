@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 23:15 (relay time).
+Last update: 2026-12-24 00:30 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -54,7 +54,7 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (six workers at 23:15; engine answers in 0.3 s)
+## Running (six workers at 00:25 on 24 Dec; engine answers in 0.2 s)
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
@@ -72,12 +72,11 @@ running its first mutants. Nothing is dispatched after about 01:30 (engine resta
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
-| vg01 | FEP | VanGate (new): CAN catalogue header and DBC, codec with Python mirror, trusted nodes n0/n1/n3/n4 playing the shift without the UDS tester, smoke gateway, `check_smoke.py`, cost of five machines for 30 s; worktree `~/lab-wt/vangate`; dispatched 22:43 | `w9-vg01.txt` | e757d06c-54a1-45d9-b854-9cc86bd1f3ba | 200 min |
+| vg02 | FEP | VanGate: shift changes so every requirement is visible at any gateway phase (longer F2 with a wrong speed, F6-F8, SoC ramp, signed `PackPower`), the reference gateway without diagnostics (`reference/gw/`, rules R1-R5), `check_gw.py` judging from the trusted logs with measured clock bands, phase sweep of seven phases, 19 mutants each tied to an item; dispatched 00:21 | `w10-vg02.txt` | c0f66d37-9f78-4e56-915c-05b8dd2ff8ae | stop 03:35 |
 | aql13 | FEP | AquaLine: `crc-valid` and `response-timeout` fail a correct PLC at some poll phases (fix, unit tests, six-phase sweep of the reference); then the requirements the plan never exercises, one at a time; image `aqualine:aql13`; dispatched 21:59 | `w8-aql13.txt` | 669116f3-4e11-43bb-a043-a715c777257d | 220 min |
 | qd05 | FEP | UnderDeck: battery voltage drawn per run plus a steady-state condition so that no-integral controllers fail (family of 15 on four seeds), then the mutation matrix (22 reference mutants, 4 starter shortcuts, kills from flight checks only); image `underdeck:qd05`; dispatched 22:42 | `w9-qd05.txt` | bd9170a9-066c-4daa-b20c-3ce959ec608d | 230 min |
 | ps09 | FEP | PressGuard: mutation matrix of 24+ mutants where a kill must come from a run check, boundary cases drawn into the trusted plan (two-hand 520-580 ms and its mirror); image `pressguard:ps09`; dispatched 20:47 | `w7-ps09.txt` | 96d4473c-b706-4a72-9354-eb3f27e185ee | 240 min |
-| hc10 | FEP | HALO: CAL carries a correction, the calibration table enters `param_crc`, so removing the calibration fails `uplink`; four mutants; images `hc10-l1/-l2`; dispatched 21:15 | `w7-hc10.txt` | fb93b832-26ce-42c4-90d2-d9e581f43341 | 180 min |
-| sp06 | FEP | SkyPatch: three stations that transfer (three launch modes measured), the `.resc` power-cut driver with flash dumps, real driver lines through `check_skypatch.py`; dispatched 21:16 | `w7-sp06.txt` | 987b76c1-a6d4-448f-84c1-4d85334aff68 | 200 min |
+| hc11 | FEP | HALO: finish hc10 from 30bb2a3 (`wip/halo-hc10`): calibration cost back inside `meteo_calibrate` instead of the link interrupt, then the whole hc10 goal check on images `hc11-l1/-l2`; dispatched 00:21 | `w10-hc11.txt` | b1e68c1b-938a-4f7d-ab17-127b975394f7 | stop 03:30 |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
