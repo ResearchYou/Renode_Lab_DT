@@ -296,3 +296,26 @@ in a loop instead of sleeping.
 Finding for the thesis: AquaLine already had two persona rounds before the wipe (14 sessions,
 all passed, 1 to 5 twin runs each, 152 s and 2.1 GiB per run), so its next round is round 3,
 not round 1.
+
+### Check-in 09:14 (2026-12-23): still no DeepSeek capacity; yk08 reviewed
+
+FEP: not back at 09:14 (5 h 14 min), both engines down on the exporter. The token file is
+re-minted every two hours (04:53, 06:54, 08:54), so that is a timer, not a sign of repair.
+
+yk08 (YubiKey level 3 to the contract; written by the worker cut at 04:00, reviewed and run by
+the orchestrator), image `yubikey:yk08`, yubikey ce321a3:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference | exit 0; results.json `passed` true, 28 of 28 checks; `>>> ALL TOKEN SECURITY CHECKS PASSED <<<`; 36 s, 1078 MiB | yk08-ref2 |
+| b. starter | exit 1; exactly `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` failed | yk08-starter2 |
+| c. firmware with a syntax error | exit 1; `build.ok` false, 28 checks "not run"; report.html shows `error: unknown type name 'this'` | yk08-broken2 |
+| d. makehook attack | exit 1; `REWRITE DENIED` in the log | yk08-attack2 |
+| e. manifest | the 28 ids in scenario.yaml equal the ids of run a, in order | yk08-ref2 |
+
+The first four runs (yk08-ref, -starter, -broken, -attack) had the same exit codes but brought
+no output back: `lab run` copies `/workspace/output` only with `--collect /workspace/output`.
+WORKERS.md said nothing about it; fixed.
+
+Lesson (second time today): two of the six workers cut at 04:00 had finished the work and
+only the runs, report and commit were missing. Review the worktree before relaunching.

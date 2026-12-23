@@ -33,7 +33,7 @@ Existing scenarios brought under the contract:
 | Scenario (branch) | Status |
 |---|---|
 | GhostTag (`ghosttag/recovered`, image `gt15`) | personas (reference passes three times with one hash, starter fails, 9 attacks refused; manifest, SCENARIO.md, hints and measurements added in 105b9f4; open: results.json through labkit, persona round 9) |
-| YubiKey level 3 (`yubikey/recovered`, image `bt02`) | personas (reference 28/28, starter fails 3 checks; one persona passed on relay; open: results.json through labkit, build-failure report, manifest, task yk08, then the rest of the round) |
+| YubiKey level 3 (`yubikey/recovered`, image `yk08`) | personas (reference 28/28, starter fails 3 checks, results.json and report through labkit also on a failed build, manifest and hints: ce321a3, runs `yk08-*2`; open: persona round on `yk08`) |
 | `rp2040-dual/*`, `stm32-dual/spi-protocol-v1` | not started |
 
 Statuses above were rewritten on 2026-12-23 from the assessments after the wipe (ledger,

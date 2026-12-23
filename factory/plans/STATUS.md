@@ -4,16 +4,16 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 07:30 (relay time).
+Last update: 2026-12-23 09:35 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
 the restart check the engine is back before relaunching.
 
 **No DeepSeek capacity since 04:00 on 2026-12-23.** The FEP engine has not come back
-(07:14-07:20 the gateway answered 502 `upstream unavailable`, then stopped answering again;
-both engines are down on the cloud_s3 exporter; the owner token file was re-minted at 04:53
-and 06:54, so something is trying). The metered provider rejects its API key
+(09:14: no reply on the tunnel, both engines down on the cloud_s3 exporter; 07:14-07:20 the
+gateway answered 502 `upstream unavailable`). The owner token file is re-minted every two
+hours by a timer (04:53, 06:54, 08:54). The metered provider rejects its API key
 (`Authentication Fails (governor)`, tried 05:16 and 07:23). Both are the owner's to fix.
 Until one of them answers, a check-in does only reviewer work on the cluster. First thing
 every check-in: `curl /v1/models` on the tunnel with the owner token; when it returns 200,
@@ -24,14 +24,13 @@ To relaunch when the engine answers (briefs in `~/lab-reports/20261223/briefs/`)
 
 | Tag | Brief | Worktree holds (uncommitted) |
 |---|---|---|
-| yk08 | `c-yk08.txt` (the w1 brief plus "continue from the worktree") | Dockerfile, build_firmware.sh, entrypoint.sh changed; new `harness/`, `scenario.yaml`, `docs/hints.md`; no cluster run yet |
 | qn04 | `c-qn04.txt` (same) | half-written starter: CMakeLists changed, `main.c` deleted, new `app.overlay`, `include/`, `prj.conf`, `src/`, `tests/`; no cluster run yet |
 | ps04 | `w1-ps04.txt` plus the same continuation paragraph | nothing (a `__pycache__`) |
 | sp05 | `c-sp05.txt` (the w1 brief plus what the reviewer already fixed) | clean; `run_gateway.sh` fix committed |
 | bms05 | `w1-bms05.txt` | nothing |
 | aqualine | to write: core-level validator finding (`as-aql-image-reference-core`: reference fails `corrupt-frame-rejected`, `busy-retry`, `noise-resync`), contract inventory, measurements | clean |
 | halo | to write: contract inventory, hints.md, then a persona round on `hc04-l1` | clean |
-| personas | YubiKey level 3 on `yubikey:bt02`, 60-minute sessions, 20-minute blocks: Ana, Cristian, Ioana, Darius, Sofia (Andrei passed at run 1). Void sessions are in `~/lab-sessions/void/` | |
+| personas | YubiKey level 3 on `yubikey:yk08` (make the surface `~/lab-sessions/surfaces/yubikey-yk08` first, the way `yubikey-bt02` was made), 60-minute sessions, 20-minute blocks: all six personas (Andrei's pass at run 1 was on `bt02`). Void sessions are in `~/lab-sessions/void/` | |
 
 gt16 is done: the cut worker had written everything; reviewed against the goal check
 (manifest fields, 10 check labels equal to the validator's, 8 hints, every number equal to
@@ -41,9 +40,12 @@ gt16 is done: the cut worker had written everything; reviewed against the goal c
 HALO: `halo:hc04-l1` and `hc04-l2` verified (reference 11/11 on both, starters 9/11 and
 7/11; ledger).
 
-Running at 07:30: nothing.
+Running at 09:35: nothing.
 
-Reviewer work done while the engine is down (ledger, check-ins 05:14 and 07:14):
+yk08 is done (ledger, check-in 09:14): the cut worker had written it all; goal check a-e
+passes on image `yubikey:yk08`; yubikey ce321a3 pushed. gt16 likewise (ghosttag 105b9f4).
+
+Reviewer work done while the engine is down (ledger, check-ins 05:14 to 09:14):
 - SkyPatch: `run_gateway.sh` default and memory fixed and pushed (`rv-sp-n1-default`: PASS,
   0.77 GB). Three stations still fail: no transfer starts (`rv-sp-n3-v120-stdin`, all
   `bytes=0` at 120 virtual s) and the run takes 1083 s wall. sp05 (`c-sp05.txt`) keeps the
@@ -51,9 +53,10 @@ Reviewer work done while the engine is down (ledger, check-ins 05:14 and 07:14):
 - Persona history rebuilt from the cluster: `results/personas/RECOVERED-ROUNDS.md`. AquaLine
   had two rounds before the wipe, so its next round is round 3.
 
-Reviewer work still open without workers: read the yk08 leftovers in `~/lab-wt/yubikey`
-against the yk08 goal check (the worker may have been close, as gt16 was); the AquaLine
-core-level finding (`as-aql-image-reference-core`).
+Reviewer work still open without workers: the quakenet half-written starter (read it against
+qn04's goal check before relaunching); the AquaLine core-level finding
+(`as-aql-image-reference-core`); GhostTag results.json through labkit (same pattern as
+yubikey `harness/lab_results.py`).
 
 ## Where things are
 

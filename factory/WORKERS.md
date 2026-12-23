@@ -22,11 +22,15 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware DIR --firmwa
     --id <tag>-<what> --out ~/lab-runs/<tag>/<what> --cmd 'cd /work && <command>'
 # Run a scenario image the way the platform does (its entrypoint builds /workspace/firmware,
 # runs Renode, validates); --firmware replaces the participant firmware:
-lab run --image renode-lab/aqualine:aql09b --firmware reference/firmware --id <tag>-ref --out ~/lab-runs/<tag>/ref
+lab run --image renode-lab/aqualine:aql09b --firmware reference/firmware --id <tag>-ref --out ~/lab-runs/<tag>/ref \
+    --collect /workspace/output
 # Build an image from a source tree (BuildKit on the cluster):
 lab build . --image renode-lab/<scenario>:<tag>
 ```
 
+- Nothing but `log.txt` and `metrics.json` comes back unless you pass `--collect PATH`
+  (`--collect /workspace/output` for a scenario image: that is where results.json and
+  report.html are).
 - Defaults: 4 CPU, 4 GiB, 1800 s timeout; `--cpu`, `--mem`, `--timeout`, `--env K=V`,
   `--collect /path` change them. The run directory (`log.txt`, `metrics.json`, `output/`)
   is copied to `--out`; the exit code is the run's.
