@@ -161,8 +161,9 @@ TODOs (one function each, named in the problem statement):
 A native test gate (`firmware/tests/test_modbus.c`, host gcc) checks CRC vectors and frame
 building/parsing before Renode runs, like the GhostTag gate.
 
-Variants: `LAB_LEVEL=core` (2-hour course lab: TODOs 1-6; faults F1, F3, F5 off; checks for
-the rest are reported but not required) and `LAB_LEVEL=full` (hackathon, everything).
+Variants: `LAB_LEVEL=core` (2-hour course lab: TODOs 1-6; faults F1, F3, F5 off, so their
+checks `corrupt-frame-rejected`, `busy-retry` and `noise-resync` are absent from the core
+level's results) and `LAB_LEVEL=full` (hackathon, everything).
 
 ## 8. Checks (labkit ids, group, weight)
 

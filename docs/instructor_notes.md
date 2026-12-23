@@ -71,8 +71,10 @@ The scripted broken frames at 21.0 s and 22.0 s are caused by the plant/fault pl
   (`test_modbus`) runs first and a failure stops before Renode.
 - Variants: `LAB_LEVEL=core` runs faults `core` (F1, F3, F5 off) for the 2-hour course lab
   where only TODOs `control_level` and `alarms_update` up to `control_chlorine` are expected
-  (problem statement: implement level, interlock and alarms first); `LAB_LEVEL=full` is the
-  hackathon with all faults and all checks required.
+  (problem statement: implement level, interlock and alarms first); the checks of the faults
+  not injected at that level (`corrupt-frame-rejected`, `busy-retry`, `noise-resync`) are
+  absent from the results rather than failed; `LAB_LEVEL=full` is the hackathon with all
+  faults and all checks required.
 - Determinism: the plant, the nodes and the fault schedule are fixed-point and fixed-time; two
   runs of the same firmware give identical PASS/FAIL lines and near-identical numbers.
 - Participants can only edit `/workspace/firmware`, `/workspace/renode` and `/workspace/problem`;

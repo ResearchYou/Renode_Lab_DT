@@ -1,0 +1,65 @@
+id: aqualine
+title: "AquaLine: Modbus RTU water treatment plant"
+hardware:
+  - 6x STM32F4 (Cortex-M4F) under Renode: 1 participant PLC and 5 trusted field devices
+  - RS-485 multi-drop bus at 19200 baud 8E1 (Renode UART hub)
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+learning_goals:
+  - Implement Modbus RTU CRC-16, request building, response parsing and exception handling.
+  - Schedule multi-unit polling and retries within the RS-485 3.5-character silence timing.
+  - Control the intake pump with level hysteresis at 70 % speed and an overtemp stop.
+  - Tune a chlorine dose PI controller with anti-windup and a 180 mL/h fail-safe mode.
+  - Latch a turbidity storm interlock and reopen the outlet valve only after 2 s below 2.00 NTU.
+  - Maintain the alarm word, plant state and SCADA mirror values for the HMI.
+  - Recover from a corrupt reply, an analyzer outage, a busy exception and an EMI burst.
+prerequisites:
+  - C programming with fixed-width integers, bit operations and static state.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery board.
+  - Modbus RTU framing: CRC-16/MODBUS, function codes, exception responses and T3.5 silence.
+  - Closed-loop control basics: hysteresis, PI control, saturation and anti-windup.
+  - Reading a register map and timing requirements from a task statement.
+checks:
+  - native-tests
+  - build
+  - crc-valid
+  - poll-coverage
+  - register-map
+  - hmi-heartbeat
+  - frame-gap
+  - poll-period
+  - response-timeout
+  - corrupt-frame-rejected
+  - offline-detected
+  - busy-retry
+  - noise-resync
+  - bus-utilization
+  - scada-mirror
+  - level-band
+  - chlorine-band
+  - dose-response
+  - turbidity-interlock
+  - failsafe-dose
+  - alarm-word
+  - pump-cycling
+checks_core:
+  - native-tests
+  - build
+  - crc-valid
+  - poll-coverage
+  - register-map
+  - hmi-heartbeat
+  - frame-gap
+  - poll-period
+  - response-timeout
+  - offline-detected
+  - bus-utilization
+  - scada-mirror
+  - level-band
+  - chlorine-band
+  - dose-response
+  - turbidity-interlock
+  - failsafe-dose
+  - alarm-word
+  - pump-cycling

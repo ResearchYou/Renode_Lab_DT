@@ -6,7 +6,8 @@
 Reads only the trusted logs n1.log..n5.log. n5 is the bus monitor (the FRAME lines) and the unit
 the HMI mirror is written to; the other nodes speak for themselves (APPLY, FAULT). One line per
 check with the numbers behind it. Every check is a pure function of the parsed logs so the tests
-can feed it small hand-written excerpts.
+can feed it small hand-written excerpts. A check whose fault is not in the run's fault mask (the
+nodes' BOOT lines) is not part of the results: it is omitted, not counted and not shown as failed.
 """
 
 from __future__ import annotations
@@ -21,6 +22,14 @@ from typing import Any
 UNITS = (1, 2, 3, 4, 5)
 MONITOR = 5
 HMI = 5
+
+# Fault mask bits (trusted/field_node/src/faults.h); gen_resc.py sets the mask per level:
+# full 0x17, core 0x02 (F2 only; the F4 storm is plant physics and always runs).
+FAULT_F1 = 0x01  # n1: one reply with a bad CRC and the absurd flow 65000
+FAULT_F2 = 0x02  # n4: analyzer silent 9..12 s
+FAULT_F3 = 0x04  # n2: exception 0x06 busy on the first two writes after 14 s
+FAULT_F4 = 0x08  # plant: turbidity storm 18..23 s (always simulated)
+FAULT_F5 = 0x10  # n5: 7-byte EMI burst after 25 s
 
 FC_READ_COILS = 0x01
 FC_READ_HOLDING = 0x03
@@ -114,6 +123,8 @@ class Logs:
     faults: dict[int, list[tuple[float, str, dict[str, Any]]]] = field(default_factory=dict)
     # (t, len) of the nodes' CRC_BAD lines: a frame on the bus that failed its checksum
     crc_bad: list[tuple[float, int]] = field(default_factory=list)
+    # fault mask from each node's BOOT line: the faults gen_resc.py injected at this level
+    boot_faults: dict[int, int] = field(default_factory=dict)
 
     def applied(self, unit: int) -> list[tuple[int, int, float]]:
         """(addr, value, t) of every value the unit applied; a multi-register write yields one
@@ -151,7 +162,13 @@ def parse_unit(path: Path, unit: int, logs: Logs) -> None:
             continue
         raw_us = int(f["t"])  # microseconds of the line; every stamp kept is in seconds
         t_us = seconds(raw_us)
-        if kind == "FRAME":
+        if kind == "BOOT":
+            try:
+                if "faults" in f:
+                    logs.boot_faults[unit] = int(f["faults"], 0)
+            except ValueError:
+                pass
+        elif kind == "FRAME":
             if unit == MONITOR:
                 frame_from_line(t_us, f, logs)
         elif kind == "APPLY":
@@ -919,6 +936,41 @@ CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_
           check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
           check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling)
 
+# a check whose fault is not injected in this run is not part of the run's results:
+# check -> (unit whose boot mask decides, fault bit)
+CHECK_FAULT = {
+    check_corrupt: (1, FAULT_F1),
+    check_busy: (2, FAULT_F3),
+    check_resync: (5, FAULT_F5),
+}
+
+
+def fault_injected(logs: Logs, unit: int, bit: int) -> bool:
+    """Whether the fault's node was started with the bit in its fault mask.
+
+    If a run has no BOOT lines at all, every check stays in the results (a missing log must not
+    make a level easier). The mask is the one gen_resc.py wrote for the level: full 0x17, core
+    0x02, so at core the F1/F3/F5 checks are absent rather than failed."""
+    masks = logs.boot_faults
+    if not masks:
+        return True
+    mask = masks.get(unit)
+    if mask is None:
+        mask = 0
+        for value in masks.values():
+            mask |= value
+    return (mask & bit) != 0
+
+
+def active_checks(logs: Logs) -> list[Any]:
+    out = []
+    for check in CHECKS:
+        need = CHECK_FAULT.get(check)
+        if need is not None and not fault_injected(logs, *need):
+            continue
+        out.append(check)
+    return out
+
 
 def report(directory: Path) -> list[str]:
     logs = load(directory)
@@ -926,7 +978,7 @@ def report(directory: Path) -> list[str]:
     if not logs.frames and not logs.hmi and not states:
         return [line("logs", False, f"no monitor lines under {directory}")]
     out = []
-    for check in CHECKS:
+    for check in active_checks(logs):
         if check in (check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
                      check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling):
             out.append(check(logs, states))
