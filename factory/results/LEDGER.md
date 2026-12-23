@@ -545,7 +545,7 @@ Five FEP workers: rmode (QuakeNet, Renode launch mode), yk09 (YubiKey, round-8 f
 (HALO task statement), ps05 (PressGuard, four missing checks), bms06 (VoltChain contract
 documents). GhostTag persona round on `gt17` started 13:03 with five personas.
 
-### bms06, VoltChain contract documents (FEP worker, 13:01-13:20)
+### bms06, VoltChain contract documents (FEP worker, 13:01-13:07)
 
 bms a6412e6, pushed. Goal check re-run by the reviewer: `bms06-native` (reference host suite)
 `checks: 95 passed, 0 failed`, so the `derate_discharge_temp_da` extraction of bms05 is safe;
