@@ -1,7 +1,7 @@
 # UnderDeck: altitude hold for a bridge-inspection quadcopter (design spec)
 
 Branch: `stm32f4/quad-altitude-hold`. Image tags: `stm32f4-quad-altitude-hold` (full) and
-`...-core` (course lab). Status: spec. Depends on a plant spike (section 10, `qd-sp1`).
+`...-core` (course lab). Status: build (plant, qd01). The plant spike (`qd-sp1`, `dev/spike-quad` 6bb3f5d) is done.
 
 What is already known, and why the design looks like this:
 - A polled I2C sensor is too slow for a flight loop in Renode. QuakeNet's LIS2DW12 at 100 Hz
@@ -35,7 +35,7 @@ One Renode machine (`stm32f4_discovery-kit.repl`), Zephyr 4.4.1, board `stm32f4_
 |---|---|---|
 | `fc` | participant `fc.elf` | no |
 | `sysbus.hub` | `QuadPlant.cs` at 0x50000000: sensor hub registers, data-ready IRQ, the physics, the flight script, the evidence log | yes |
-| TIM3 CH1-4 | ESC PWM at 400 Hz (PA6, PA7, PB0, PB1); the plant reads `PSC`, `ARR`, `CCR1..4` (spike Q2; fallback: `MOTOR[i]` hub registers) | the timer is Renode's |
+| `MOTOR0..3` | motor commands, hub registers 0x30..0x3C (section 3); TIM3 PWM is not used (spike Q2) | yes |
 | USART2 | participant debug log (shown in the report, never graded) | |
 
 ## 3. The sensor hub (the participant's datasheet, `include/quad_hub.h`)
@@ -60,7 +60,10 @@ fires once per IMU sample, every 2 ms.
 | 0x40 | `MODE` | W | 0 DISARMED, 1 TAKEOFF, 2 HOLD, 3 FAILSAFE_LAND, 4 LANDED (logged by the plant) |
 | 0x44 | `LOOP` | W | written at the end of every control step with the `IMU_SEQ` it used; the plant samples the motor outputs at this moment |
 
-Motor command: pulse width 1000 us (off) to 2000 us (full), 400 Hz.
+Motor command (decided 2026-12-23 after spike Q2): four hub registers `MOTOR0..3` at 0x30..0x3C,
+R/W, pulse width in us, 1000 (off) to 2000 (full); unwritten reads 1000. The TIM3 PWM read-back
+of the first design is dropped: Renode's bus read of CCR1..4 goes stale in a closed loop. The
+IRQ is NVIC line 62 (level, dropped by a `STATUS` read).
 
 ## 4. Physics and sensors (trusted, `QuadPlant.cs`, integrated at 1 kHz virtual)
 
@@ -143,9 +146,9 @@ mutation). Cost target: one machine, 50 virtual s, a 500 Hz loop: under 3 minute
 
 - The seed is drawn after the build, in `/tmp/run`; the report prints it so any run replays.
 - The plant is the only evidence; the participant cannot reach it except through the hub
-  registers and TIM3. Truth (z, v, wind, mass) is never in a register.
+  registers. Truth (z, v, wind, mass) is never in a register.
 - `MODE` and `LOOP` writes are claims; checks that use them also use the physics
-  (`baro-fault` needs the landing to follow; `loop-timing` samples the real PWM at `LOOP`).
+  (`baro-fault` needs the landing to follow; `loop-timing` samples the motor registers at `LOOP`).
 
 ## 10. Implementation tasks (DeepSeek)
 
