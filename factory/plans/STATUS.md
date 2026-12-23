@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 12:15 (relay time).
+Last update: 2026-12-23 13:00 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -12,67 +12,64 @@ the engine may be running across 04:00: cap or hold work dispatched after about 
 after the restart check the engine is back before relaunching (`curl /v1/models` on the
 tunnel with the owner token).
 
+**FEP owner token: 24 hours, minted by the owner by hand, no timer on relay.** The current
+one expires 2026-12-24 11:04 (decode the second dot-separated part for `exp`; never print the
+token). T3's opencode server reads it once at start: a server older than the last mint fails
+every delegate with `unauthorized` when the older token expires (12:29 today). Then: with no
+worker running, kill `opencode serve --hostname=127.0.0.1 --port=...` and probe again. Tell
+the owner at the check-in before the expiry.
+
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
-time (owner's rule), fallback only. The earlier `Authentication Fails (governor)` was a
-missing opencode v2 credential (`opencode auth list`), not a bad key. Balance 4.01 USD at
-11:14 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the
-cost into the ledger, do not dispatch there below 1 USD. The two tasks below started there
-while FEP was down and stay there until they end; nothing new goes there while FEP answers.
+time (owner's rule), fallback only. Balance 3.46 USD at 12:07
+(`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
+the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
-## Reboot of relay pending (owner, 2026-12-23 11:25)
+## Relay rebooted at 13:00 (owner's request, 2026-12-23 11:25)
 
-The owner asked: when the workers now running are done, reboot relay so the system upgrade
-takes effect (a year of updates; full upgrade installed 2026-12-23 03:19-03:49, running
-kernel 6.14.3, installed 7.3.9; the user systemd manager is still 257.5). Until then:
-**dispatch nothing new**; as tasks end, review, commit, push. When the last of the seven
-workers and the persona job have ended and every branch is pushed:
-1. pre-flight: `/boot/vmlinuz-linux` and `/boot/initramfs-linux.img` dated after the upgrade,
-   `/usr/lib/modules/7.3.9-arch1-1` present, the default loader entry points at them,
-   `Linger=yes`, `t3code.service` and the tunnels enabled (all true at 11:25);
-2. write here "rebooting at HH:MM", commit, push;
-3. `systemctl reboot` (allowed without a password: login1 `CanReboot` = yes).
-After the reboot (the next scheduled check-in wakes this thread): check `uname -r`, the user
-manager's version, `systemd-run --user` (was broken, exit 127), the tunnels, FEP, `lab`
-from relay, the opencode credential (`opencode auth list`), then dispatch the next wave.
-Two packages were still pending at 11:25 (python-imageio, python-platformdirs): they need
-sudo, which asks for a password; the owner's or a secret card.
+Reason: a year of updates installed 03:19-03:49 (kernel 6.14.3 running, 7.3.9 installed; user
+systemd manager stuck at 257.5, which could not start anything). Every worktree was clean and
+pushed before it. **First thing at the next check-in**, in this order:
+1. `uname -r` is 7.3.9-arch1-1; `systemctl --user --version` is 262; `systemd-run --user
+   --wait true` exits 0.
+2. `systemctl --user status fep-deepseek-tunnel.service` active and owning port 19132 (the
+   hand-started ssh of this morning is gone with the reboot); the other tunnels and
+   cloudflared up.
+3. FEP: `/v1/models` with the owner token gives 200; then a delegate probe ("reply ok").
+4. `lab run` from relay (any short run), `opencode auth list` shows DeepSeek.
+5. Then dispatch the next wave below.
+If relay did not come back, nothing here can tell: the owner will see the check-in missing.
+Two packages were still pending (python-imageio, python-platformdirs): they need sudo, which
+asks for a password; the owner's or a secret card.
 
 ## Running
 
-**Until the reboot nothing on relay restarts by itself** (stale user systemd manager, exit
-127). The FEP tunnel dropped at about 11:55 and is now a hand-started detached ssh (pid in
-`ss -ltnp | grep 19132`, log `~/lab-sessions/logs/fep-tunnel-manual.log`); if FEP gives
-`http=000` while the exporter says `deepseek_up 1`, start it again with the ssh command of
-`systemctl --user cat fep-deepseek-tunnel.service`. sp05 and gt17 died in that drop
-("completed without an assistant result"); the reviewer ran both goal checks and committed
-the work (skypatch 0066845, ghosttag 84152f4).
-
-cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); runs in flight
-then may have failed for that reason: check before blaming a worker. bms05 ended its first
-turn early ("waiting on the probe run"); it was sent back at 11:33 with a 13:00 stop, new
-task id `node:delegated-task:command%3Amcp%3A58f01572-af59-4465-9fa3-c0a0f16ec84e%3Athread-send%3A06f0844b-4bd7-408e-9238-15a7080cf6fc`.
+Nothing: no worker, no persona job, no cluster run.
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
 Briefs in `~/lab-reports/20261223/briefs/`, reports to `~/lab-reports/20261223/<tag>.md`,
 run outputs in `~/lab-runs/<tag>/`. Workers commit in their worktree and do not push; the
 reviewer runs the goal check in the brief (with `--collect /workspace/output`), then pushes.
+Say in every brief: never end your turn while a run is pending; run in the foreground.
 
-| Tag | Provider | Scenario and task | Brief | Session, uuid | Started, limit |
-|---|---|---|---|---|---|
-| qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
+cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
+(root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Persona round 8 on `yubikey:yk08` is done and written up (6/6 passed, mean SUS 72.5;
-`results/personas/yubikey/README.md`). No persona job is running.
+Done today (ledger): qn05 (quakenet bfaa928, image `quakenet:qn05`: reference 6/6 in 182 s),
+gt17 (ghosttag 84152f4, image `ghosttag:gt17`), aql10 (aqualine 4f26b51, image
+`aqualine:aql10`, 22 checks full and 19 core), bms05 (bms 6622ac7, image `bms:bms05`:
+reference 15/15, starter 3/15), sp05 (skypatch 0066845), ps04 (ps 74751ac: validator with 11
+of 15 checks), hc05 (halo 7e3dbce), gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04,
+SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`, persona round 8
+on `yubikey:yk08` (6/6 passed, mean SUS 72.5; `results/personas/yubikey/README.md`).
 
-Done today (ledger): gt17 (ghosttag 84152f4, image `ghosttag:gt17`), aql10 (aqualine 4f26b51,
-image `aqualine:aql10`, 22 checks full and 19 core), bms05 (bms 6622ac7, image `bms:bms05`: reference 15/15, starter 3/15),
-sp05 (skypatch 0066845), ps04 (ps 7d7f300: validator with 11 of 15 checks, the other four need
-new trusted log lines, `docs/VALIDATOR.md`), hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
-the RP2040 placeholder, so its next task is the task statement, before any persona round),
-gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
-0be236a), SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`.
+## Next wave, per scenario
 
-After this wave, per scenario:
+- **Renode launch mode (all multi-machine scenarios), first.** `renode --console` with stdin
+  held open is small and slow (QuakeNet 453 s, 0.83 GB), with stdin at end of file fast and
+  leaking (176 s, 3.03 GB); ledger. Probe on `quakenet:qn05` with the reference: no
+  `--console` and the monitor on a port, `--hide-log`/log to file, `--plain`; goal: under
+  200 s and under 1.5 GB with the same six check lines. Then apply to SkyPatch
+  (`run_gateway.sh` holds stdin open since e87b6c0), PressGuard, VoltChain, HALO, AquaLine.
 - YubiKey: yk-09 from round 8 (brief to write): raise the log level of
   `sysbus.flash_controller` in the trusted `.resc`; cut the TODO comments of `persist_state`
   and `restore_state` down to what must hold and move the steps into hints 3 to 6; glossary
@@ -81,25 +78,22 @@ After this wave, per scenario:
   fewer than 10 warning lines in the log. Then round 9 with the same six.
 - GhostTag: persona round 9 on `gt17`.
 - AquaLine: persona round 3 on `aql10` (hints `factory/personas/hints/stm32f4-aqualine.md`).
-- HALO: write `ide/problem/problem.md` (placeholder today), rebuild the images, then persona
-  round 1 on level 1 with the new hints.
-- QuakeNet: mutation matrix, measurements, then a persona round on `qn05`.
+- HALO: write `ide/problem/problem.md` (still the RP2040 placeholder), rebuild the images,
+  then persona round 1 on level 1 with the new hints.
+- QuakeNet: starter run in the default mode on the final image, measurements, mutation
+  matrix, pytest for `trusted/tools/lab_results.py`, then a persona round on `qn05` (use
+  `--mem 6Gi` until the launch mode is settled).
 - PressGuard: the four checks the validator cannot compute yet (trusted log lines per
-  `docs/VALIDATOR.md`), then starter and image. VoltChain: re-run the reference native suite (95 checks) after the
-  `derate_discharge_temp_da` extraction, then scenario.yaml, hints, measurements, mutations. SkyPatch: the three-station
-  stall and the polling test station (`rv-sp-n3-v120-stdin`).
+  `docs/VALIDATOR.md`), then starter and image.
+- VoltChain: re-run the reference native suite (95 checks) after the
+  `derate_discharge_temp_da` extraction, then scenario.yaml, hints, measurements, mutations.
+- SkyPatch: measure three stations again with stdin at end of file and 6 GiB before calling
+  it a stall (`rv-sp-n3-v120-stdin` was the slow mode: 1083 s wall, all `bytes=0`); the
+  polling test station; then the bootloader/app/raider/power-cut driver that emits the
+  validator's log lines.
 
-Reviewer work done while the engine was down (ledger, check-ins 05:14 to 09:14):
-- SkyPatch: `run_gateway.sh` default and memory fixed and pushed (`rv-sp-n1-default`: PASS,
-  0.77 GB). Three stations still fail: no transfer starts (`rv-sp-n3-v120-stdin`, all
-  `bytes=0` at 120 virtual s) and the run takes 1083 s wall. sp05 (`c-sp05.txt`) keeps the
-  rest of its task; the multi-station stall and the polling test station are the task after.
-- Persona history rebuilt from the cluster: `results/personas/RECOVERED-ROUNDS.md`. AquaLine
-  had two rounds before the wipe, so its next round is round 3.
-
-Reviewer work still open: the AquaLine core-level finding
-(`as-aql-image-reference-core`); GhostTag results.json through labkit (same pattern as
-yubikey `harness/lab_results.py`).
+Persona history rebuilt from the cluster: `results/personas/RECOVERED-ROUNDS.md` (AquaLine
+had two rounds before the wipe, so its next round is round 3).
 
 ## Where things are
 
@@ -150,20 +144,26 @@ Wave 1 (session `91682230-4efc-411f-8660-b413308bf23e`, started 03:50): all six 
 above). Workers commit in their worktree and do not push; the reviewer runs the goal check
 in the brief, then pushes.
 
-## Next (in order)
+## Backlog (after the next wave)
 
-1. Relaunch table above, as soon as the engine answers.
-2. Persona launcher: done (`factory/personas/run-block.sh`, 0be73a2). Start sessions with
-   `PATH=~/lab-sessions/venv/bin:$PATH python factory/personas/session.py start ...`.
-3. SkyPatch with three stations: why no transfer starts (`rv-sp-n3-v120-stdin`), and the
-   test station's polling loop (9 wall s per virtual s). One worker task after sp05.
-4. Persona rounds: AquaLine round 3, YubiKey level 3 on `yk08`, GhostTag round 9 on `gt15`.
-5. Reconstruct the 12-15/12-16 ledger rows from `/srv/lab/runs`: persona runs done
-   (`RECOVERED-ROUNDS.md`); goal-check runs `g<epoch>-*` still to do.
-6. Promote each `*/recovered` branch to its canonical name once its wave-1 goal check passes
-   (owner agreed, 2026-12-23). Main stays a barebones blueprint.
-7. Scenarios not started: VanGate (CAN gateway) and UnderDeck (quad) from their spikes, then
+1. Reconstruct the 12-15/12-16 goal-check ledger rows from `/srv/lab/runs` (`g<epoch>-*`);
+   persona runs are done (`RECOVERED-ROUNDS.md`).
+2. Promote each `*/recovered` branch to its canonical name once its goal checks pass (owner
+   agreed, 2026-12-23). Main stays a barebones blueprint.
+3. Scenarios not started: VanGate (CAN gateway) and UnderDeck (quad) from their spikes, then
    specs for the `idea` rows of the roadmap.
+4. Persona harness: the message for a platform failure should say "your code was not built
+   or run".
+
+## Waiting on the owner
+
+- Token: next mint before 2026-12-24 11:04.
+- cloud_s1 desktop updater (gnome-software, packagekitd): disable it? packagekitd needs root.
+- GitHub Actions: `dev/scenario-factory` is excluded since 529326a; disable Actions for the
+  repository altogether?
+- PR #3 (removes `.git-credentials` from `master-restructure`), rotation of that Gitea login,
+  history purge or private repository.
+- The two pending packages on relay (sudo).
 
 ## Owner decisions (2026-12-23)
 

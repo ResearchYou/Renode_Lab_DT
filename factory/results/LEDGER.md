@@ -486,3 +486,52 @@ at full level, not 20.
 failed at "Build all compose services" (26 of 27 runs today), each failure an email to the
 owner and paid runner minutes. hub 529326a excludes `dev/scenario-factory` by name; that push
 started no run. Scenario branches (`*/recovered`) never matched the trigger.
+
+### qn05, QuakeNet image and labkit harness (FEP worker 11:16-12:29, reviewer to 12:55)
+
+quakenet bfaa928 (four worker commits, two reviewer commits), pushed; image
+`renode-lab/quakenet:qn05`. The worker died with its reference run in flight (next section);
+the reviewer ran the goal check. Report: `~/lab-reports/20261223/qn05.md`.
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference station | exit 0, 6 of 6 | qn05-rv-ref2 |
+| b. starter | exit 1; heartbeat-rate, sync-accuracy, pick-accuracy, sensor-health, retransmit failed with details | qn05-rv-starter |
+| c. syntax error in main.c | exit 1; `build.ok` false; report.html has the `error:` line | qn05-rv-broken |
+| d. limits | reference 182 s, 3.30 GB in the default mode; starter only measured in hold mode (491 s, 0.99 GB) | qn05-rv-ref2 |
+| e. manifest | six ids equal run a's | qn05-rv-ref |
+
+Reviewer fixes: station log tails are quoted (`    | `) so participant UART text cannot be
+read as a check line; a shipped `build/` directory is removed before the cached build is
+copied in.
+
+### Renode `--console`: holding stdin open trades memory for time (12:35-12:55)
+
+Same image, same node, QuakeNet reference (seven machines, 45 virtual s), same check lines:
+
+| stdin | Renode wall | Peak RSS | Run |
+|---|---|---|---|
+| held open | 453 s | 0.83 GB | qn05-rv-ref |
+| end of file | 176 s | 3.03 GB | qn05-rv-ref-nostdin |
+
+So the "memory fix" of this morning is a 2.6 times slowdown on a multi-machine run. QuakeNet
+now defaults to end of file (`QN_RENODE_STDIN=hold` for the other). SkyPatch's
+`run_gateway.sh` (e87b6c0) still holds stdin open: its three-station run of 1083 s wall
+(`rv-sp-n3-v120-stdin`) has to be measured again in the other mode before the "stall" is
+blamed on the firmware. Open: a launch mode that is both fast and small (no `--console`,
+monitor on a port, or log to file instead of the console).
+
+### Workers died with `unauthorized` at 12:29
+
+qn05, its continuation and a probe all failed with `unauthorized` while `curl` with the owner
+token file got 200. Cause: T3's opencode server (started 11:00:04) read the token before the
+owner minted a new one at 11:04:09, and the older token expired at 12:29. With that server
+process gone, the next delegate started a fresh one and a probe answered "ok" (12:38). The
+token lives 24 hours (`exp` 2026-12-24 11:04) and is minted by the owner by hand; there is no
+timer on relay.
+
+### Relay reboot (owner's request), 13:00
+
+Pre-flight at 12:29: kernel 7.3.9-arch1-1 and its initramfs in /boot, modules present, loader
+entry points at them, `Linger=yes`, `t3code.service`, tunnels and sshd enabled, `pacman -Qkk
+linux` clean, login1 `CanReboot` yes. Every worktree clean and pushed at 12:58.
