@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 21:17 (relay time).
+Last update: 2026-12-23 21:43 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -74,7 +74,7 @@ running its first mutants. Nothing is dispatched after about 01:30 (engine resta
 |---|---|---|---|---|---|
 | bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
 | aql12 | FEP | AquaLine: mutation matrix on `aql11` (14+ reference mutants, four starter shortcuts, EXPECTED, never-killed lists); no image rebuild; dispatched 20:11 | `w6-aql12.txt` | 8090945b-37d5-4789-8962-ded27150d822 | 150 min |
-| qd03 | FEP | UnderDeck: exact plant replay (parameter precision), labkit validator for the 14 checks, trusted host suite, entrypoint and image `underdeck:qd03`; dispatched 20:44 | `w7-qd03.txt` | 68dbbd47-4285-4652-9a61-3599b9a528a5 | 170 min |
+| qd04 | FEP | UnderDeck: starter (fusion, control, health as stubs), sample suite, statement, hints, instructor notes, image `underdeck:qd04` with the starter, measured baseline and order of work; dispatched 21:39 | `w8-qd04.txt` | 7b1ba7a2-ef61-42cd-834b-71bda2f64340 | 170 min |
 | ps09 | FEP | PressGuard: mutation matrix of 24+ mutants where a kill must come from a run check, boundary cases drawn into the trusted plan (two-hand 520-580 ms and its mirror); image `pressguard:ps09`; dispatched 20:47 | `w7-ps09.txt` | 96d4473c-b706-4a72-9354-eb3f27e185ee | 240 min |
 | hc10 | FEP | HALO: CAL carries a correction, the calibration table enters `param_crc`, so removing the calibration fails `uplink`; four mutants; images `hc10-l1/-l2`; dispatched 21:15 | `w7-hc10.txt` | fb93b832-26ce-42c4-90d2-d9e581f43341 | 180 min |
 | sp06 | FEP | SkyPatch: three stations that transfer (three launch modes measured), the `.resc` power-cut driver with flash dumps, real driver lines through `check_skypatch.py`; dispatched 21:16 | `w7-sp06.txt` | 987b76c1-a6d4-448f-84c1-4d85334aff68 | 200 min |
@@ -99,7 +99,10 @@ default stays `hold-plain`, and timing claims carry the node and load.
 
 QuakeNet round 1 is written up for the three finished sessions
 (`results/personas/quakenet/README.md`); its fixes are in `qn07` (09be3d5, reviewed, pushed).
-To write: qd04 (UnderDeck starter, statement, hints) when qd03 reports.
+qd03 reviewed and pushed at 21:43 (e6d0eef): five of my six mutants fail a flight check, but a
+controller with no integral term passes 14 of 14 (ledger). To write: qd05 (UnderDeck: a hover
+throttle the firmware cannot know, so the integrator is needed; then the mutation matrix with
+kills from flight checks only), after qd04, same worktree.
 
 Persona rounds: GhostTag round 12 on `gt18` is done; its fixes are in `gt19` (reviewed, pushed
 605cb65), so round 13 runs on `gt19` when the engine has room (see the saturation rule above). QuakeNet
