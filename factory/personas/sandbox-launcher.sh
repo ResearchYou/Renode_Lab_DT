@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run one persona block through the workhorse launcher inside bubblewrap.
+# Run one persona block through run-block.sh inside bubblewrap.
 #
 #   PERSONA_SESSION=<session dir> sandbox-launcher.sh NAME PROMPT_FILE [--session ID]
 #
@@ -9,8 +9,11 @@
 # The network stays shared (FEP API, ssh to the lab cluster).
 set -euo pipefail
 SESSION=${PERSONA_SESSION:?set PERSONA_SESSION to the session directory}
-LAUNCHER=${PERSONA_INNER_LAUNCHER:-/home/cez/workhorse/run-task-renode.sh}
-RUNS=${PERSONA_RUNS_DIR:-/home/cez/workhorse/runs/renode}
+HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
+LAUNCHER=${PERSONA_INNER_LAUNCHER:-$HERE/run-block.sh}
+RUNS=${PERSONA_RUNS_DIR:-$HOME/lab-sessions/launcher-runs}
+mkdir -p "$RUNS"
+export WORKHORSE_RUNS="$RUNS"
 
 args=(--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp
       --bind "$SESSION" "$SESSION" --bind "$RUNS" "$RUNS"

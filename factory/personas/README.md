@@ -34,7 +34,7 @@ its workspace, and opencode widens the project to an enclosing repository.
 
 - [session.py](session.py) builds `<session>/workspace` (the agent's whole world) and
   `<session>/private` (state, brief, config, block snapshots, runs), then calls
-  `~/workhorse/run-task-renode.sh` once per block with `WORKHORSE_CFG` set to the session's
+  [run-block.sh](run-block.sh) (through [sandbox-launcher.sh](sandbox-launcher.sh), bubblewrap) once per block with `WORKHORSE_CFG` set to the session's
   locked-down opencode config (shell: only `run-twin`, `hint` and `check`, alone; no Code Mode or
   automations, no web, no subagents, no files outside the workspace). The config keeps the `{env:FEP_OWNER_TOKEN}` reference; the
   launcher reads the owner token itself.
