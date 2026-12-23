@@ -557,7 +557,7 @@ ladder gets specific quickly (hint 2 already gives the CRC parameters). Finding:
 `ide/problem/problem.md` is the same RP2040 placeholder as HALO's and `renode/` still holds
 two RP2040 scripts the participant can read; task bms07 dispatched for both.
 
-### yk09, YubiKey round-8 findings (FEP worker, 13:01-13:14)
+### yk09, YubiKey round-8 findings (FEP worker, 13:01-13:09)
 
 yubikey 864e5f1, pushed; image `renode-lab/yubikey:yk09`. Verified by the reviewer from the
 collected files:
