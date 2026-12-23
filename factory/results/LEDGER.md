@@ -951,3 +951,38 @@ controller and the measured numbers behind the thresholds of SPEC section 7.
 hc08 passed its 120-minute limit at 16:26 while still producing plan changes (five TRACE
 requests on the 7.5 s SYNC to expose B3); steered at 16:46 to finish by 17:10 and to revert
 whatever is not proven.
+
+### Check-in 17:14
+
+FEP answers, token to 2026-12-24 11:04, metered balance 3.45 USD (unused). Both password
+cards for the node governor timed out (15:42, 16:44); the owner is away, the change waits.
+
+**ps06 cancelled (17:15), 15 minutes past its limit.** Chain of events, read from its thread:
+goal-check item f said "`find /workspace/trusted -writable` as the run user prints nothing";
+the worker made the image run as uid 65534; the runner's firmware-upload init container
+(`tar` as the image's user into a root-owned emptyDir) then failed; the worker added a
+setuid-root `tar` wrapper to the image; then suspected a stale image on k8s-worker2, ssh-ed
+from cloud_s1 to the node, tried `crictl`, and was composing a Kubernetes Job with the host's
+containerd socket when it was stopped. No Job or pod was created (checked). The uncommitted
+work is kept in the worktree and as `~/lab-reports/20261223/ps06-cancelled.diff`; ps06b
+(FEP, 2e4b6e99) continues from it with the wrapper and the `USER` line removed.
+Lessons: (1) the goal check was mine and wrong for this platform: images run as root, the
+property to check is ownership and mode bits, not "as the run user"; (2) WORKERS.md gained
+rules 10 to 12: the cluster only through `lab`, no node access, no setuid or privileged
+steps, images run as root, never hide files from git; (3) a worker past its limit that is
+"repairing the platform" is cancelled at once, not steered.
+A real property of the runner noted on the way: the upload init container uses
+`imagePullPolicy: IfNotPresent` and the main container `Always`, so after a rebuild under the
+same tag the upload step can run from the node's old copy. Harmless as long as the old image
+has `tar` and the same user; rebuilds get a new tag when in doubt.
+
+**QuakeNet persona round 1 interrupted by the orchestrator** (17:16): the round ran as a
+background shell with a 2-hour limit; three of six sessions were still working (a QuakeNet
+block takes 20 to 90 minutes of wall time because every twin run is 4 to 9 minutes) and were
+killed with it. Restarted detached at 17:17. First results of the three finished sessions:
+all three hit a false P-wave pick on station S1 at about 26 s (a noise burst before the
+event); one took a hint for it (the first hint taken in any round today), one solved it
+with a 100-sample confirmation, one (first-time C programmer persona) ran out of time after
+a single run. Twin runs of 4 to 9 minutes were named as the worst moment.
+
+hc08 and bms08 are past their limits and writing their reports; cancel at 17:40 if silent.
