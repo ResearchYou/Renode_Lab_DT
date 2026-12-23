@@ -30,9 +30,13 @@ echo "============================================"
 echo "  QuakeNet: earthquake early warning"
 echo "============================================"
 
+# Redirect to a file rather than piping to tee: run_station holds Renode's stdin open with
+# a long `sleep` in a process substitution, and an inherited pipe fd would keep tee (and
+# this script) waiting until that sleep exits.
 QN_ROOT="$HARNESS" STATION_DIR="$FIRMWARE_DIR" QN_WORK="$WORK" \
-    bash "$HARNESS/tools/run_station.sh" "$SEED" 2>&1 | tee "$RUN_LOG"
-status=${PIPESTATUS[0]}
+    bash "$HARNESS/tools/run_station.sh" "$SEED" >"$RUN_LOG" 2>&1
+status=$?
+cat "$RUN_LOG"
 
 if [ -d "$WORK/run" ]; then
     mkdir -p "$OUT/logs"
