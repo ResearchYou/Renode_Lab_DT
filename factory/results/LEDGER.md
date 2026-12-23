@@ -888,6 +888,6 @@ FEP answers (31 tokens/s on a probe), token valid to 2026-12-24 11:04, metered b
 `hk-deadline`/`hk-latency`, `ref_plus_b2` fails six checks, `ref_plus_b3`, `no_lock` and
 `persona_min` fail nothing), yk11 (12 of 15 mutants run), bms08 (still reading the reference
 and the logs after 36 minutes, no run yet), qd01 (planning, no file yet), ps06 (14 minutes
-in). The cluster was idle (one pod), so QuakeNet persona round 1 started at 15:19.
+in). The cluster was idle (one pod), so QuakeNet persona round 1 started at 15:16.
 An oddity to explain in hc08's review: the persona's solution still contains B2 and passes,
 while the reference with B2 put back fails six checks.
