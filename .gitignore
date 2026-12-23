@@ -11,3 +11,6 @@ trusted/tests/gw_cli
 trusted/tests/test_isotp
 trusted/tests/test_uds
 trusted/tests/vg_cli
+# credentials never belong in the tree
+.git-credentials
+.netrc
