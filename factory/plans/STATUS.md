@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 04:03 (relay time).
+Last update: 2026-12-23 04:47 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
@@ -26,7 +26,15 @@ inventory the cut assessment never wrote, then hints and a persona round on leve
 All six wave-1 workers failed at 04:00 with `ECONNRESET` (uncommitted work left in the
 worktrees: yubikey 6 files, ghosttag 5, ps 1, quakenet a half-written starter, skypatch and
 bms none). The five YubiKey persona sessions died with no tokens and were moved to
-`~/lab-sessions/void/`. The one-off scheduled task at 04:36 relaunches all of it.
+`~/lab-sessions/void/`.
+
+State at 04:47: the engine is still down, 47 minutes after the restart (probed every 30 s
+from 04:37 to 04:46: the tunnel listens on 19132 but gets an empty reply; exporter on
+cloud_s3 has `deepseek_up 0`, router, gateway and both workers 0). The 04:36 one-off
+relaunched nothing. Nothing is running. **The next check-in does the relaunch** once
+`/v1/models` answers 200: the six wave-1 tasks with "continue from what the worktree already
+holds" added to the same brief, the AquaLine and HALO wave-1 tasks, and the five YubiKey
+persona sessions (Ana, Cristian, Ioana, Darius, Sofia). Not on the metered provider.
 
 ## Where things are
 
