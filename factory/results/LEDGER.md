@@ -319,3 +319,12 @@ WORKERS.md said nothing about it; fixed.
 
 Lesson (second time today): two of the six workers cut at 04:00 had finished the work and
 only the runs, report and commit were missing. Review the worktree before relaunching.
+
+### Metered provider fixed (2026-12-23 11:00)
+
+`Authentication Fails (governor)` on every `deepseek/*` request was a missing credential:
+opencode v2.4.3 does not read `~/.local/share/opencode/auth.json`, and `opencode auth list`
+was empty. The key in that file was valid all along (direct `chat/completions` 200, balance
+4.31 USD). Registered with `opencode auth login deepseek --method key` through a pty; a
+one-word delegate probe then answered. qn04 and ps04 dispatched there at 11:00 (the cap of
+two). FEP still down at 11:00, seven hours after the restart.
