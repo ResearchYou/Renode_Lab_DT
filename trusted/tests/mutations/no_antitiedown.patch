@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/twohand.c
++++ b/reference/firmware/src/twohand.c
+@@ -56,7 +56,7 @@
+         return false;
+     }
+ 
+-    if (th->need_release) {
++    if (false && th->need_release) {
+         return false;
+     }
+ 

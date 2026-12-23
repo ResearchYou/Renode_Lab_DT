@@ -1,0 +1,33 @@
+# mutant: failed check ids (Part B ps08 for 30 rows; ps09 final for th600/th400)
+clim10: NATIVE-ONLY Part B ps08
+clim40: NATIVE-ONLY Part B ps08
+comm_detect: comm-detect
+crc_no_conn_id: boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,native-suite,production,valve-monitor
+crossmon_conflict_ignored: NATIVE-ONLY Part B ps08
+curtain_ignored_closing: input-discrepancy,native-suite
+curtain_share: curtain-share
+disc100: NATIVE-ONLY Part B ps08
+disc25: NATIVE-ONLY Part B ps08
+dwell100: NATIVE-ONLY Part B ps08
+dwell400: SURVIVES
+estop_normal_stop: SURVIVES
+hmi_start_starts: SURVIVES
+input_fault_no_sequence: NATIVE-ONLY Part B ps08
+muting_no_mute_zone: curtain-stop,hmi-no-motion,native-suite,production
+native_suite: NATIVE-ONLY pg_crc32 final XOR is not on the segment wire path
+no_antitiedown: NATIVE-ONLY Part B ps08
+passivation_no_edge: NATIVE-ONLY Part B ps08
+reset_rising: comm-classify,native-suite,production
+run1: NATIVE-ONLY Part B ps08
+seq_reported_crc: comm-classify,native-suite
+short_always_idle: channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,native-suite,production,valve-monitor
+short_status_only: comm-benign,comm-classify,curtain-share,curtain-stop,native-suite,production,valve-monitor
+status_count_zero: comm-classify,native-suite
+th400: native-suite, two-hand
+th600: native-suite, production, two-hand
+valve_monitor: valve-monitor
+valvemon_never_latches: native-suite,valve-monitor
+vlim15: curtain-share,curtain-stop,mute-and-return,native-suite,production
+vlim60: native-suite,valve-monitor
+wd20: NATIVE-ONLY Part B ps08
+wd45: NATIVE-ONLY Part B ps08

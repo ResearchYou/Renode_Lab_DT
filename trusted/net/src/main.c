@@ -226,7 +226,13 @@ static void table_arm(uint64_t now)
         int conn = pg_net_table_conn(table[next_arm].word);
 
         if (conn >= 0 && conn < (int)PG_INJECT_CONNS) {
-            (void)pg_inject_arm(&inj[conn], fault, (uint32_t)now);
+            uint32_t param = pg_net_table_param(table[next_arm].word);
+
+            if (fault == PG_INJ_F10 || fault == PG_INJ_F11) {
+                (void)pg_inject_arm_param(&inj[conn], fault, param * 1000u, (uint32_t)now);
+            } else {
+                (void)pg_inject_arm(&inj[conn], fault, (uint32_t)now);
+            }
         }
         next_arm++;
     }

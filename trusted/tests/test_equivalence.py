@@ -117,9 +117,16 @@ def _plan_operator(segment: str, seed: int) -> list[dict[str, Any]]:
     events.sort(key=lambda e: (e["t_s"], e["id"]))
     words = [len(events)]
     for e in events:
-        apart = int(e.get("apart_ms", 0)) & 0xFF
-        seed_word = int(e.get("seed", 0)) & 0xFF if e["id"] == "O1" else 0
-        words += [round(e["t_s"] * 1000), pg_ref.OP_IDS.index(e["id"]) + 1, apart, seed_word]
+        if e["id"] == "O1":
+            apart = (int(e.get("apart_ms", 0)) & 0xFF) | ((int(e.get("seed", 0)) & 0xFF) << 8)
+            seed_word = 0
+        elif "hold_ms" in e:
+            apart = int(e["hold_ms"]) & 0xFFFF
+            seed_word = 0
+        else:
+            apart = int(e.get("apart_ms", 0)) & 0xFFFF
+            seed_word = 0
+        words += [round(e["t_s"] * 1000), pg_ref.OP_ID_NUM[e["id"]], apart, seed_word]
     return words
 
 

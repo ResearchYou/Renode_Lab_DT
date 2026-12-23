@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/inputs.c
++++ b/reference/firmware/src/inputs.c
+@@ -128,7 +128,7 @@
+     bool any = false;
+ 
+     for (unsigned pair = 0; pair < PG_PAIR_COUNT; pair++) {
+-        bool ready = in->fault[pair] && in->cleared_open[pair] && in->cleared_closed[pair];
++        bool ready = in->fault[pair];
+ 
+         if (!ready) {
+             continue;

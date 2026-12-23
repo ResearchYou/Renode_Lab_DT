@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -158,7 +158,7 @@
+         st.state = so.state;
+         st.faults = so.faults;
+         st.last_comm_error = s->sup.last_error;
+-        st.comm_error_count = s->sup.error_count;
++        st.comm_error_count = 0u;
+         st.strokes = so.strokes;
+         pg_status_build(&st, out->status);
+     }

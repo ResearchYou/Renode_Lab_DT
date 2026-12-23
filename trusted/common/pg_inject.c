@@ -119,14 +119,20 @@ bool pg_inject_init(struct pg_inject *inj, int conn, uint32_t conn_id)
     return true;
 }
 
-bool pg_inject_arm(struct pg_inject *inj, int fault, uint32_t now_us)
+bool pg_inject_arm_param(struct pg_inject *inj, int fault, uint32_t param_us, uint32_t now_us)
 {
     if (fault <= PG_INJ_NONE || fault > PG_INJ_FAULT_COUNT) {
         return false;
     }
     inj->armed = fault;
     inj->armed_at_us = now_us;
+    inj->armed_param_us = param_us;
     return true;
+}
+
+bool pg_inject_arm(struct pg_inject *inj, int fault, uint32_t now_us)
+{
+    return pg_inject_arm_param(inj, fault, 0u, now_us);
 }
 
 bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t now_us)
@@ -171,6 +177,9 @@ bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t n
     }
     bool in_hold = false;
 
+    if (inj->shift_us != 0u && fault == PG_INJ_NONE) {
+        due += inj->shift_us;
+    }
     if (inj->hold_pending) {
         if (now_us < inj->hold_until_us) {
             due = inj->hold_until_us;
@@ -180,7 +189,7 @@ bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t n
         }
     }
     if (in_hold && fault == PG_INJ_NONE) {
-        fault = PG_INJ_F8; /* every frame held in the 40 ms window belongs to the hold */
+        fault = inj->hold_fault; /* every frame held in the window belongs to the hold */
     }
 
     switch (fault) {
@@ -224,12 +233,27 @@ bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t n
          * every frame pushed during the window */
         if (!in_hold) {
             inj->hold_pending = true;
+            inj->hold_fault = PG_INJ_F8;
             inj->hold_until_us = now_us + PG_INJECT_HOLD_US;
             due = inj->hold_until_us;
         }
         break;
     case PG_INJ_F9:
         due = now_us + PG_INJECT_BENIGN_US;
+        break;
+    case PG_INJ_F10:
+        /* hold this and the following frames for armed_param_us, then release in order */
+        if (!in_hold) {
+            inj->hold_pending = true;
+            inj->hold_fault = PG_INJ_F10;
+            inj->hold_until_us = now_us + inj->armed_param_us;
+            due = inj->hold_until_us;
+        }
+        break;
+    case PG_INJ_F11:
+        /* shift this connection's stream by armed_param_us from here on */
+        inj->shift_us = inj->armed_param_us;
+        due = now_us + inj->shift_us;
         break;
     default:
         break;
@@ -288,7 +312,8 @@ bool pg_inject_take_report(struct pg_inject *inj, struct pg_inj_frame *out)
 const char *pg_inject_fault_name(int fault)
 {
     static const char *const names[PG_INJ_FAULT_COUNT + 1] = {"F0", "F1", "F2", "F3", "F4",
-                                                              "F5", "F6", "F7", "F8", "F9"};
+                                                              "F5", "F6", "F7", "F8", "F9",
+                                                              "F10", "F11"};
 
     if (fault < 0 || fault > PG_INJ_FAULT_COUNT) {
         return "F?";

@@ -49,7 +49,7 @@ SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
 HUB_XLINK = "crosslink"
-SECONDS = 25.0
+SECONDS = 36.0
 
 
 def x1_time(seed: int) -> float:

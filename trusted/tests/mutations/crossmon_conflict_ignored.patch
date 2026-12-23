@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -90,8 +90,7 @@
+         if (!cm->conflict) {
+             cm->conflict = true;
+             cm->conflict_since_ms = now_ms;
+-        } else if ((uint32_t)(now_ms - cm->conflict_since_ms) > PG_CROSS_LIMIT_MS &&
+-                   !cm->mismatch_latched) {
++        } else if (false) {
+             cm->mismatch_latched = true;
+             cm->mismatch_ms = now_ms;
+         }

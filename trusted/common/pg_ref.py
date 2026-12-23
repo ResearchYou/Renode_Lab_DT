@@ -575,15 +575,21 @@ class Press:
 OP_O1, OP_O2, OP_O3, OP_O4 = 1, 2, 3, 4
 OP_O5, OP_O6, OP_O7, OP_O8 = 5, 6, 7, 8
 OP_E1, OP_E2, OP_E3 = 9, 10, 11
-OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3")
+OP_AUTO, OP_O9, OP_D1, OP_D2, OP_A1, OP_RESET, OP_C1 = 12, 13, 14, 15, 16, 17, 18
+OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3",
+          "O9", "D1", "D2", "A1", "R1")
+OP_ID_NUM = {"O1": 1, "O2": 2, "O3": 3, "O4": 4, "O5": 5, "O6": 6, "O7": 7, "O8": 8,
+             "E1": 9, "E2": 10, "E3": 11, "O9": 13, "D1": 14, "D2": 15, "A1": 16,
+             "R1": 17, "C1": 18}
 MAX_EVENTS = 48  # PG_OP_MAX_EVENTS, the pending overlay queue's length too
-OP_NAMES = {i + 1: n for i, n in enumerate(OP_IDS)}
+OP_NAMES = {OP_ID_NUM[n]: n for n in OP_ID_NUM}
 
 CONTACT_MS = 3
 MAX_APART_MS = 120
 RESET_MS = 300
 O2_TRAVEL_MS = 125
 O2_STAY_MS = 2000
+RESTART_GAP_MS = 50
 O5_APART_MS = 600
 O6_LEAD_MS = 1500
 O6_PRESS_MS = 150
@@ -601,7 +607,7 @@ STROKE_MAX_MS = 3600
 SKIP_WINDOW_MS = 3000
 HOLD_MAX_MS = 1000
 CYCLE_MS = 4500
-OVERLAY_IDS = (OP_O2, OP_O3, OP_O4, OP_O7, OP_O8, OP_E1, OP_E2, OP_E3)
+OVERLAY_IDS = (OP_O2, OP_O3, OP_O4, OP_O7, OP_O8, OP_E1, OP_E2, OP_E3, OP_D1, OP_D2, OP_A1, OP_RESET)
 
 
 def _op_rng_next(state: int) -> tuple[int, int]:
@@ -641,7 +647,13 @@ def op_load_table(words: list[int]) -> list[OpEvent]:
         if 2 + 2 * i + 1 >= len(words):
             break
         w = words[2 + 2 * i]
-        out.append(OpEvent(words[1 + 2 * i], (w >> 16) & 0xFFFF, w & 0xFF, (w >> 8) & 0xFF))
+        id_ = (w >> 16) & 0xFFFF
+        param = w & 0xFFFF
+        if id_ == OP_O1:
+            apart, seed = param & 0xFF, (param >> 8) & 0xFF
+        else:
+            apart, seed = param, 0
+        out.append(OpEvent(words[1 + 2 * i], id_, apart, seed))
     return out
 
 
@@ -651,7 +663,7 @@ PHASE_IDLE, PHASE_APART, PHASE_HOLD, PHASE_O2_HAND, PHASE_O2_RESET = 0, 1, 2, 3,
 class Overlay:
     __slots__ = (
         "active", "id", "t0", "t_aux", "t_break", "step", "hand_announced", "reset_on",
-        "reset_plan", "reset_hold", "t_reset",
+        "reset_plan", "reset_hold", "t_reset", "duration_ms",
     )
 
     def __init__(self) -> None:
@@ -666,6 +678,7 @@ class Overlay:
         self.reset_plan = 3
         self.reset_hold = 0
         self.t_reset = 0
+        self.duration_ms = 0
 
 
 class Operator:
@@ -675,7 +688,7 @@ class Operator:
         self.events = sorted(events or [], key=lambda e: e.t_ms)
         self.n = len(self.events)
         self.next = 0
-        self.pending: list[tuple[int, int]] = []  # (t0, id) waiting for the running overlay
+        self.pending: list[tuple[int, int, int]] = []  # (t0, id, duration) waiting overlay
         self.phase = PHASE_IDLE
         self.id = 0
         self.t0 = 0
@@ -780,7 +793,7 @@ class Operator:
         state = (self.seed * 2654435761 + self.n + id_) & 0xFFFFFFFF
         state, r = _op_rng_next(state)
         left_first = (r & 1) == 0
-        apart = min(apart, MAX_APART_MS)
+        apart = min(apart, O5_APART_MS)
         self._episode_begin(id_, t_ms)
         self.apart = apart
         self.left_first = left_first
@@ -883,7 +896,12 @@ class Operator:
                 ov.reset_on = False
                 ov.step = 2
             return
-        if ov.step == 2 and self._ov_reset_adv(t_ms):
+        if ov.step == 2:
+            if self._ov_reset_adv(t_ms):
+                ov.step = 3
+                ov.t_aux = t_ms
+            return
+        if ov.step == 3 and t_ms - ov.t_aux >= RESTART_GAP_MS:
             self._start_two_hand(OP_O2, t_ms, self.stage_apart, HOLD_MAX_MS)
             ov.active = False
             ov.hand_announced = False
@@ -931,7 +949,7 @@ class Operator:
             ov.step = 2
             ov.t_aux = t_ms
         if ov.step == 2 and t_ms >= ov.t_aux + O8_RESTART_MS:
-            self._start_two_hand(OP_O8, t_ms, 10, HOLD_MAX_MS)
+            self._start_two_hand(OP_O8, t_ms, 10, 0)
             ov.active = False
 
     def _e_overlay(self, t_ms: int) -> None:
@@ -989,14 +1007,68 @@ class Operator:
             self._curtain_clear(t_ms)
             ov.active = False
 
+    def _disc_overlay(self, t_ms: int) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            self.force_off |= IN_OSSD_1
+            ov.t_aux = t_ms
+            ov.step = 1
+            self._emit(t_ms, f"discrepancy elem={OP_NAMES[ov.id]} state=on ms={ov.duration_ms}")
+        if t_ms - ov.t_aux >= ov.duration_ms:
+            self.force_off &= ~IN_OSSD_1 & 0xFFFF
+            ov.active = False
+            self._emit(t_ms, f"discrepancy elem={OP_NAMES[ov.id]} state=off")
+
+    def _tie_overlay(self, t_ms: int) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            self.left_down = self.right_down = False
+            self.left_phase = self.right_phase = True
+            self.left_pressed = self.right_pressed = True
+            self._emit(t_ms, "two_hand elem=A1 state=start apart_ms=0")
+            ov.t_aux = t_ms
+            ov.step = 1
+        elif ov.step == 1:
+            if t_ms - ov.t_aux >= 300:
+                self._hand_drive(False, False, 0, False)
+                self._emit(t_ms, "tiedown elem=A1 state=released_right")
+                ov.t_aux = t_ms
+                ov.step = 2
+        elif ov.step == 2:
+            if t_ms - ov.t_aux >= 200:
+                self._hand_drive(False, True, CONTACT_MS + 1, True)
+                self._emit(t_ms, "tiedown elem=A1 state=repressed_right")
+                ov.t_aux = t_ms
+                ov.step = 3
+        elif ov.step == 3:
+            if t_ms - ov.t_aux >= 300:
+                self._hands_release()
+                self._emit(t_ms, "tiedown elem=A1 state=released")
+                self._start_reset(t_ms, RESET_MS)
+                ov.step = 4
+        else:
+            if self._reset_advance(t_ms):
+                ov.active = False
+
+    def _reset_overlay(self, t_ms: int) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            ov.t_reset = ov.t0
+            ov.reset_hold = ov.duration_ms
+            ov.reset_plan = 0
+            ov.step = 1
+        if self._ov_reset_adv(t_ms):
+            ov.active = False
+
     def _overlay_start_next(self) -> None:
         if self.ov.active or not self.pending:
             return
-        t0, id_ = self.pending.pop(0)
+        t0, id_, dur = self.pending.pop(0)
         self.ov = Overlay()
         self.ov.active = True
         self.ov.id = id_
         self.ov.t0 = t0
+        self.ov.duration_ms = dur
         self.ov.reset_plan = 3
 
     def _overlay_step(self, t_ms: int, pr: Press) -> None:
@@ -1012,6 +1084,12 @@ class Operator:
             self._o7_overlay(t_ms, pr)
         elif ov.id == OP_O8:
             self._o8_overlay(t_ms, pr)
+        elif ov.id in (OP_D1, OP_D2):
+            self._disc_overlay(t_ms)
+        elif ov.id == OP_A1:
+            self._tie_overlay(t_ms)
+        elif ov.id == OP_RESET:
+            self._reset_overlay(t_ms)
         else:
             self._e_overlay(t_ms)
         self._overlay_start_next()
@@ -1020,12 +1098,16 @@ class Operator:
         self.seed = ev.seed
         if ev.id == OP_O1:
             self._start_two_hand(OP_O1, t_ms, ev.apart_ms, 0)
+        elif ev.id == OP_O9:
+            self._start_two_hand(OP_O9, t_ms, ev.apart_ms, 0)
+        elif ev.id == OP_C1:
+            self._start_two_hand(OP_C1, t_ms, ev.apart_ms, 0)
         elif ev.id == OP_O5:
             self._episode_begin(OP_O5, t_ms)
             self.left_first = (ev.apart_ms & 1) == 0
-            self.apart = O5_APART_MS
+            self.apart = ev.apart_ms if ev.apart_ms != 0 else O5_APART_MS
             self.phase = PHASE_APART
-            self._emit(t_ms, f"two_hand elem=O5 state=start apart_ms={O5_APART_MS}")
+            self._emit(t_ms, f"two_hand elem=O5 state=start apart_ms={self.apart}")
         elif ev.id == OP_O6:
             self._episode_begin(OP_O6, t_ms)
             self.phase = PHASE_HOLD
@@ -1035,9 +1117,10 @@ class Operator:
                 self.ov.active = True
                 self.ov.id = ev.id
                 self.ov.t0 = t_ms
+                self.ov.duration_ms = ev.apart_ms
                 self.ov.reset_plan = 3
             elif len(self.pending) < MAX_EVENTS:
-                self.pending.append((t_ms, ev.id))
+                self.pending.append((t_ms, ev.id, ev.apart_ms))
 
     def _synthetic_o1(self, t_ms: int) -> None:
         state, a = _op_rng_next(self.seed)
@@ -1060,8 +1143,9 @@ class Operator:
             elif self.id == OP_O5 and self.phase == PHASE_HOLD and t_ms - self.t0 >= self.apart + HOLD_MAX_MS:
                 self._hands_release()
                 self.phase = PHASE_IDLE
-            elif self.id == OP_O1 and self.phase == PHASE_HOLD and self.hold_ms == 0 and (
+            elif self.id in (OP_O1, OP_O8, OP_O9, OP_C1) and self.phase == PHASE_HOLD and self.hold_ms == 0 and (
                 TRAVEL_MM - pr.p <= MUTE_GAP_MM or t_ms - self.t0 >= STROKE_MAX_MS
+                or (t_ms - self.t0 >= self.apart + 200 and pr.p <= TDC_MM and pr.v == 0.0)
             ):
                 self._hands_release()
                 self.phase = PHASE_IDLE

@@ -33,6 +33,12 @@
 #define PG_OP_E2 10u
 #define PG_OP_E3 11u
 #define PG_OP_AUTO 12u /* trusted recovery stroke (not an operator-plan event) */
+#define PG_OP_O9 13u   /* two-hand start just inside the 500 ms window (drawn 440-480 ms) */
+#define PG_OP_D1 14u   /* discrepancy pulse just inside the 50 ms limit (drawn 32-43 ms) */
+#define PG_OP_D2 15u   /* discrepancy pulse just outside the 50 ms limit (drawn 58-74 ms) */
+#define PG_OP_A1 16u   /* anti-tie-down: release right, re-press while left held */
+#define PG_OP_RESET 17u /* reset pulse, param = hold ms */
+#define PG_OP_C1 18u   /* N cross-monitor conflict probe start */
 
 /* Timing constants, ms (spec sections 4 and 5). */
 #define PG_OP_CONTACT_MS 3u        /* NO/NC contacts change 3 ms apart */
@@ -40,7 +46,8 @@
 #define PG_OP_RESET_MS 300u        /* reset pressed 300 ms */
 #define PG_OP_O2_TRAVEL_MS 125u    /* hand reaches the danger zone 125 ms after the break */
 #define PG_OP_O2_STAY_MS 2000u     /* and stays there 2 s */
-#define PG_OP_O5_APART_MS 600u     /* O5: hands 600 ms apart */
+#define PG_OP_RESTART_GAP_MS 50u   /* reset low for a scan/frame before the new hands */
+#define PG_OP_O5_APART_MS 600u     /* default O5 apart when no table param is given */
 #define PG_OP_O6_LEAD_MS 1500u     /* O6: left held 1.5 s before the right press */
 #define PG_OP_O6_PRESS_MS 150u     /* O6: one right press lasts this long */
 #define PG_OP_O6_GAP_MS 200u       /* O6: right released, then pressed again */
@@ -68,8 +75,8 @@ struct pg_op_faults {
 struct pg_op_event {
     uint32_t t_ms;     /* event time, ms since power-on */
     uint8_t id;        /* PG_OP_O1..PG_OP_E3 */
-    uint16_t apart_ms; /* O1: hands-apart ms (0-120); O5: 600 */
-    uint8_t seed;      /* O1: draws the order of the hands */
+    uint16_t apart_ms; /* O1: hands-apart ms (0-120); O5/O9/O5/C1 apart; D1/D2 duration; R1 hold */
+    uint8_t seed;      /* O1 (bits 15..8 of the table param): draws the order of the hands */
 };
 
 struct pg_op;
@@ -96,6 +103,7 @@ struct pg_op_overlay {
     uint8_t reset_plan; /* 0 press at t_reset, 1 release, 2 done, 3 none */
     uint16_t reset_hold;
     uint32_t t_reset;
+    uint16_t duration_ms; /* D1/D2 pulse duration; R1 reset hold */
 };
 
 /* An overlay event waiting for the current one to end (one overlay runs at a time; a new one
@@ -103,6 +111,7 @@ struct pg_op_overlay {
 struct pg_op_pending {
     uint32_t t0;  /* table time, the skip window counts from here */
     uint8_t id;
+    uint16_t duration_ms;
 };
 
 struct pg_op {

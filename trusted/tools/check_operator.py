@@ -31,7 +31,8 @@ X1_TOLERANCE_US = 40_000
 # n0 keeps sending after n1 stops: at the 8 ms OUTPUT period the next lines are a few ms
 # later; the margin here only rules out n0 stopping with n1.
 RESTART_MARGIN_US = 1_000
-OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3")
+OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3",
+          "O9", "D1", "D2", "A1", "R1")
 EVT_RE = re.compile(r"^EVT (\d+) (\S+)(.*)$")
 IO_RE = re.compile(r"^IO (\d+) conn=([AB]) error=(\S+)")
 OUTPUT_RE = re.compile(r"^(?:OUT|TX|SEND|FAKE) (\d+)")
@@ -78,8 +79,12 @@ def event_ok(eid: str, t_us: int, evts: list[tuple[int, str, dict[str, str]]]) -
     skipped = bool(skipped_lines)
     why = skipped_lines[0][1].get("why", "") if skipped else ""
     resets = [t for t, kind, _ in evts if kind == "reset"]
-    if eid in ("O1", "O5"):
+    if eid in ("O1", "O5", "O9", "A1"):
         matched = any(kind == "two_hand" and f.get("elem") == eid for _, kind, f in evts)
+    elif eid in ("D1", "D2"):
+        matched = any(kind == "discrepancy" and f.get("elem") == eid for _, kind, f in evts)
+    elif eid == "R1":
+        matched = any(t_us - 50_000 <= t <= t_us + 600_000 for t in resets)
     elif eid == "O6":
         matched = True  # its episode has no EVT line; a skip would show above
     elif eid in ("O3", "O4"):

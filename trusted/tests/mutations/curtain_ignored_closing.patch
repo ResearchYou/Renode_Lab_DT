@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -238,7 +238,7 @@
+             /* Muting is reached on the MUTE_ZONE edge: the operator holds the hands until
+              * the mute zone and releases them on the same scan it turns on, so the zones are
+              * checked before the hand release (the curtain still has to be clear). */
+-            if (!curtain_clear(raw)) {
++            if (false && !curtain_clear(raw)) {
+                 abort_stroke(st, out, false);
+             } else if (bit(raw, PG_IN_TDC) && bit(raw, PG_IN_BDC)) {
+                 abort_stroke(st, out, false);

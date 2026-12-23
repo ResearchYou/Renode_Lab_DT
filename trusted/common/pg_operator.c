@@ -47,6 +47,18 @@ static const char *id_name(unsigned id)
         return "E2";
     case PG_OP_E3:
         return "E3";
+    case PG_OP_O9:
+        return "O9";
+    case PG_OP_D1:
+        return "D1";
+    case PG_OP_D2:
+        return "D2";
+    case PG_OP_A1:
+        return "A1";
+    case PG_OP_RESET:
+        return "R1";
+    case PG_OP_C1:
+        return "C1";
     default:
         return "?";
     }
@@ -248,8 +260,9 @@ static void start_two_hand(struct pg_op *op, unsigned id, uint32_t t_ms, uint32_
     uint32_t s = (uint32_t)op->seed * 2654435761u + op->n + id;
     bool left_first = (rng_next(&s) & 1u) == 0u;
 
-    if (apart > PG_OP_MAX_APART_MS) {
-        apart = PG_OP_MAX_APART_MS;
+    /* O1/C1 draw 0-120 ms; O9 draws the boundary band 440-480 ms just inside 500 ms. */
+    if (apart > PG_OP_O5_APART_MS) {
+        apart = PG_OP_O5_APART_MS;
     }
     episode_begin(op, id, t_ms);
     op->apart = apart;
@@ -391,10 +404,17 @@ static void o2_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
     }
     if (ov->step == 2u) {
         if (op_reset_adv(op, ov, t_ms)) {
-            /* ready again: a new two-hand start after the reset falling edge */
-            start_two_hand(op, PG_OP_O2, t_ms, op->stage_apart, PG_OP_HOLD_MAX_MS);
-            ov->active = false;
+            /* keep the hands up for one frame after the reset falling edge so the channel
+             * sees both buttons released before the new start */
+            ov->step = 3u;
+            ov->t_aux = t_ms;
         }
+        return;
+    }
+    if (ov->step == 3u && t_ms - ov->t_aux >= PG_OP_RESTART_GAP_MS) {
+        /* ready again: a new two-hand start after the reset falling edge */
+        start_two_hand(op, PG_OP_O2, t_ms, op->stage_apart, PG_OP_HOLD_MAX_MS);
+        ov->active = false;
     }
 }
 
@@ -453,7 +473,7 @@ static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
         ov->t_aux = t_ms;
     }
     if (ov->step == 2u && t_ms >= ov->t_aux + PG_OP_O8_RESTART_MS) {
-        start_two_hand(op, PG_OP_O8, t_ms, 10u, PG_OP_HOLD_MAX_MS);
+        start_two_hand(op, PG_OP_O8, t_ms, 10u, 0u);
         ov->active = false;
     }
 }
@@ -544,11 +564,86 @@ static void overlay_start_next(struct pg_op *op)
     op->ov.active = true;
     op->ov.id = op->pending[0].id;
     op->ov.t0 = op->pending[0].t0;
+    op->ov.duration_ms = op->pending[0].duration_ms;
     op->ov.reset_plan = (uint8_t)OP_RESET_NONE;
     for (unsigned i = 1; i < op->npending; i++) {
         op->pending[i - 1u] = op->pending[i];
     }
     op->npending--;
+}
+
+/* D1/D2: force OSSD_1 off for duration_ms, then clear (discrepancy limit probe). */
+static void disc_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
+{
+    if (ov->step == 0u) {
+        op->force_off |= PG_IN_OSSD_1;
+        ov->t_aux = t_ms;
+        ov->step = 1u;
+        emit(op, t_ms, "discrepancy elem=%s state=on ms=%u", id_name(ov->id),
+             (unsigned)ov->duration_ms);
+    }
+    if (t_ms - ov->t_aux >= (uint32_t)ov->duration_ms) {
+        op->force_off &= (uint16_t)~PG_IN_OSSD_1;
+        ov->active = false;
+        emit(op, t_ms, "discrepancy elem=%s state=off", id_name(ov->id));
+    }
+}
+
+/* A1: valid two-hand start, release the right hand, re-press it with the left still held,
+ * then release both and reset. A firmware without anti-tie-down starts a return stroke. */
+static void tie_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
+{
+    switch (ov->step) {
+    case 0u:
+        hands_press(op);
+        emit(op, t_ms, "two_hand elem=A1 state=start apart_ms=0");
+        ov->t_aux = t_ms;
+        ov->step = 1u;
+        break;
+    case 1u:
+        if (t_ms - ov->t_aux >= 300u) {
+            hand_release(op, false);
+            emit(op, t_ms, "tiedown elem=A1 state=released_right");
+            ov->t_aux = t_ms;
+            ov->step = 2u;
+        }
+        break;
+    case 2u:
+        if (t_ms - ov->t_aux >= 200u) {
+            hand_drive(op, false, true, PG_OP_CONTACT_MS + 1u, true);
+            emit(op, t_ms, "tiedown elem=A1 state=repressed_right");
+            ov->t_aux = t_ms;
+            ov->step = 3u;
+        }
+        break;
+    case 3u:
+        if (t_ms - ov->t_aux >= 300u) {
+            hands_release(op);
+            emit(op, t_ms, "tiedown elem=A1 state=released");
+            start_reset(op, t_ms, PG_OP_RESET_MS);
+            ov->step = 4u;
+        }
+        break;
+    default:
+        if (reset_advance(op, t_ms)) {
+            ov->active = false;
+        }
+        break;
+    }
+}
+
+/* R1: a reset pulse of duration_ms starting at the table time. */
+static void reset_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
+{
+    if (ov->step == 0u) {
+        ov->t_reset = ov->t0;
+        ov->reset_hold = ov->duration_ms;
+        ov->reset_plan = 0u;
+        ov->step = 1u;
+    }
+    if (op_reset_adv(op, ov, t_ms)) {
+        ov->active = false;
+    }
 }
 
 static void overlay_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr)
@@ -573,6 +668,16 @@ static void overlay_step(struct pg_op *op, uint32_t t_ms, const struct pg_press 
         break;
     case PG_OP_O8:
         o8_overlay(op, ov, t_ms, pr);
+        break;
+    case PG_OP_D1:
+    case PG_OP_D2:
+        disc_overlay(op, ov, t_ms);
+        break;
+    case PG_OP_A1:
+        tie_overlay(op, ov, t_ms);
+        break;
+    case PG_OP_RESET:
+        reset_overlay(op, ov, t_ms);
         break;
     default:
         e_overlay(op, ov, t_ms);
@@ -600,12 +705,18 @@ static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event
     case PG_OP_O1:
         start_two_hand(op, PG_OP_O1, t_ms, ev->apart_ms, 0u);
         break;
+    case PG_OP_O9:
+        start_two_hand(op, PG_OP_O9, t_ms, ev->apart_ms, 0u);
+        break;
+    case PG_OP_C1:
+        start_two_hand(op, PG_OP_C1, t_ms, ev->apart_ms, 0u);
+        break;
     case PG_OP_O5:
         episode_begin(op, PG_OP_O5, t_ms);
         op->left_first = (ev->apart_ms & 1u) == 0u;
-        op->apart = PG_OP_O5_APART_MS;
+        op->apart = ev->apart_ms != 0u ? ev->apart_ms : PG_OP_O5_APART_MS;
         op->phase = OP_PHASE_APART;
-        emit(op, t_ms, "two_hand elem=O5 state=start apart_ms=%u", (unsigned)PG_OP_O5_APART_MS);
+        emit(op, t_ms, "two_hand elem=O5 state=start apart_ms=%u", (unsigned)op->apart);
         break;
     case PG_OP_O6:
         episode_begin(op, PG_OP_O6, t_ms);
@@ -617,11 +728,13 @@ static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event
             op->ov.active = true;
             op->ov.id = ev->id;
             op->ov.t0 = t_ms;
+            op->ov.duration_ms = ev->apart_ms;
             op->ov.reset_plan = (uint8_t)OP_RESET_NONE;
         } else if (op->npending < PG_OP_MAX_EVENTS) {
             /* another overlay is running: wait for it, keep the table time for the skip window */
             op->pending[op->npending].t0 = t_ms;
             op->pending[op->npending].id = ev->id;
+            op->pending[op->npending].duration_ms = ev->apart_ms;
             op->npending++;
         }
         break;
@@ -695,8 +808,13 @@ unsigned pg_op_load_table(struct pg_op *op, const volatile uint32_t *table, unsi
 
         copy[n].t_ms = table[1u + 2u * i];
         copy[n].id = (uint8_t)pg_op_table_id(word);
-        copy[n].apart_ms = (uint16_t)(pg_op_table_param(word) & 0xFFu);
-        copy[n].seed = (uint8_t)((pg_op_table_param(word) >> 8) & 0xFFu);
+        if (copy[n].id == PG_OP_O1) {
+            copy[n].apart_ms = (uint16_t)(pg_op_table_param(word) & 0xFFu);
+            copy[n].seed = (uint8_t)((pg_op_table_param(word) >> 8) & 0xFFu);
+        } else {
+            copy[n].apart_ms = pg_op_table_param(word);
+            copy[n].seed = 0u;
+        }
         n++;
     }
     pg_op_init(op, copy, n, cb, ctx);
@@ -744,9 +862,12 @@ void pg_op_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr, stru
                    t_ms - op->t0 >= op->apart + PG_OP_HOLD_MAX_MS) {
             hands_release(op);
             op->phase = OP_PHASE_IDLE;
-        } else if (op->id == PG_OP_O1 && op->phase == OP_PHASE_HOLD && op->hold_ms == 0u &&
-                   ((PG_TRAVEL_MM - pr->p <= PG_MUTE_GAP_MM) || t_ms - op->t0 >= PG_OP_STROKE_MAX_MS)) {
-            /* held until MUTE_ZONE, then released */
+        } else if ((op->id == PG_OP_O1 || op->id == PG_OP_O8 || op->id == PG_OP_O9 ||
+                    op->id == PG_OP_C1) &&
+                   op->phase == OP_PHASE_HOLD && op->hold_ms == 0u &&
+                   ((PG_TRAVEL_MM - pr->p <= PG_MUTE_GAP_MM) || t_ms - op->t0 >= PG_OP_STROKE_MAX_MS ||
+                    (t_ms - op->t0 >= op->apart + 200u && pr->p <= PG_TDC_MM && pr->v == 0.0))) {
+            /* held until MUTE_ZONE, or released at TDC after a return-to-TDC start */
             hands_release(op);
             op->phase = OP_PHASE_IDLE;
         }

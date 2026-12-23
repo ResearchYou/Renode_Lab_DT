@@ -24,7 +24,7 @@ valve, and finally one channel dying in the middle of a stroke. The fault times 
 after the firmware is built.
 
 Time is real time: 1 virtual second is 1 second. The acceptance test is three runs
-("segments") of at most 25 virtual seconds, each from power-on: **P** (production and
+("segments") of at most 36 virtual seconds, each from power-on: **P** (production and
 operator), **N** (network faults, then the stuck valve) and **E** (input faults, then channel
 loss). The harness runs them in parallel. Cost per segment is about 10 wall s per virtual s
 (rates probe, `spikes/pressguard/` FINDINGS section 8, renode-factory-w13 40b4d26). That
@@ -159,7 +159,7 @@ The problem statement lists the kinds below, never the times or positions.
 | Id | Segment, window (s) | What happens | Required reaction |
 |---|---|---|---|
 | S0 | P, N, E: 0-2 | boot | both channels READY (state IDLE, LAMP_RESET off) by 2.0 s after power-on reset + one operator reset |
-| O1 | P: 2-25 | normal strokes, as many as fit | no nuisance stop; at least 3 completed strokes in segment P |
+| O1 | P: 2-29 | normal strokes, as many as fit, plus recovery starts | no nuisance stop; at least 3 completed strokes in segment P |
 | O3 | P: 2-12 | curtain break in the mute zone (g <= 6), during an O1 stroke | no stop |
 | O4 | P: 2-12 | curtain break during the up-stroke of an O1 stroke | no stop |
 | O2 | P: 6-12 | hand through the curtain during closing at p in [60, 340] | ram stopped before the hand arrives (t_break + 125 ms); both channels' valve off within 20 ms of their INPUT showing OSSD off; restart only after both hands released and a new two-hand start, which first returns the ram to TDC |
@@ -177,7 +177,7 @@ The problem statement lists the kinds below, never the times or positions.
 | F7 | N: 2-21 | addressing: IO -> B telegram delivered to A | class `crc` |
 | F8 | N: 2-21 | delay: one connection held 40 ms, then released in order | class `timeout`, valve off by last valid + 34 ms (watchdog + one scan) |
 | F9 | N: 2-21 | benign delay: 8 ms on one connection | no trip |
-| V1 | N: 21-25 | valve B spool stuck open after its command goes off (end of a closing stroke) | B detects within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment |
+| V1 | N: 25-29 | valve B spool stuck open after its command goes off (end of a closing stroke) | B detects within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment |
 | E1 | E: 2-12 | ESTOP_2 stuck closed while ESTOP_1 opens (welded contact) | stop; lockout `discrepancy` after 50 ms; cleared only after both open, both close, then reset |
 | E2 | E: 2-12 | TH_L_NC stuck closed while TH_L_NO closes | no stroke; fault after 50 ms |
 | E3 | E: 2-12 | OSSD_2 stuck on while OSSD_1 goes off | stop; curtain fault lockout |

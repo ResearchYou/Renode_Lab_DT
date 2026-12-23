@@ -1,0 +1,10 @@
+--- a/reference/firmware/src/supervision.c
++++ b/reference/firmware/src/supervision.c
+@@ -76,6 +76,7 @@
+         s->valid_run++;
+     }
+     r.valid = true;
++    s->passivated = false;
+     return r;
+ }
+ 
