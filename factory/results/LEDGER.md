@@ -1718,3 +1718,40 @@ the worker wave has stopped for the engine restart: `~/lab-runs/ps09m/` (`done.t
 Fifteen mutants killed only by the forgeable in-process suite are fifteen requirements the
 run plan does not exercise: the next PressGuard task, after the matrix is read.
 
+## aql13 review, second part (written 02:00)
+
+Sweep on `aql13b` (final tree): +135, +163, +187 ms pass 22 of 22; +45 and +90 ms fail
+`scada-mirror` only. Sweep on `aql13a` (b5f2753 alone): +135 ms and the 200 ms dose rewrite
+pass, +45 and +90 ms fail `scada-mirror` with the same samples. **Correction to the first
+part: the defect is older than aql13** (the pump stop at 26 s was already in the plan), so
+rounds 1 to 3 of the personas ran with it. Cause, read in `plc_report.py` and the p45 log:
+the mirrored flow (138 at 27.2 s, polled at 26.79 s) was compared with 50 ms samples of the
+plant one by one (146.6, 130.2: within 5 % of neither), over a window that
+`int(0.55 / 0.05)` cut to 0.50 s, while a 500 ms poll can be 0.59 s old.
+Fixed by me in 65f28b2: the value must lie between the smallest and largest plant value of
+the window (plus tolerance); windows from the poll periods with the 30 % `poll-period`
+allows (0.30 s, 0.70 s); the start-up sample before 2 s not counted; 93 unit tests. All
+eleven stored reference logs (phases 0, 7, 34, 45, 90, 135, 163, 187 ms on both trees, the
+rewrite variant) now give 28 of 28 samples and no failing check. Image `aqualine:aql13c`
+(`sha256:5b1f52b6...`). In the queue on it: +45 ms, the rewrite variant, and two mirror
+mutants (refreshed every 12th call; flow two refreshes old), because **no mutant of the
+matrix fails `scada-mirror`**: whether the check catches a stale mirror at all is not known.
+
+## qd05 review, first part (UnderDeck; bb97c4a, written 02:00)
+
+Worker goal check a-j complete: battery start voltage drawn per run (14.4-14.8 V) with
+replay equivalence 0.0005 mm on four seeds; reference 14 of 14 on six seeds; `hold-accuracy`
+also wants the last-second mean within 0.18 m; my earlier no-integral mutant now fails six
+flight checks (`qd05-noint`, 7 of 14); starter 5 of 14, "0 of 9 beyond the starter"; matrix
+of 26 with compare OK: 18 killed by a flight check, 3 only by the in-process suite
+(`missing_timeout_removed`, `no_hold_entered`, `rangefinder_ignored`), 5 survive
+(`baro_delay_ignored`, `baro_not_disabled`, `step_every_second` are grader defects;
+`failsafe_not_latched`, `int_not_reset_arm` shown identical to the reference trace). Never
+killed: `build`, `loop-timing`. Honest limit, stated by the worker: of the 15 no-integral
+controllers, the two with a feed-forward tuned to this battery (0.65, 0.70 at KP_V 0.35)
+pass every flight check on one to three of four seeds; a wider voltage range breaks the
+reference's own `anti-windup` settle time.
+Reviewer runs `~/lab-runs/qd05rv/` on `underdeck:qd05`: `qd05-rv-ref2025` exit 0, 14 of 14,
+host suite 31 of 31. Queued: reference seed 13, my forged-suite no-integral mutant on seed
+77, late failsafe and no-ramp on seed 5.
+
