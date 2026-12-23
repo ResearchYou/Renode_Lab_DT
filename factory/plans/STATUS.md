@@ -19,8 +19,14 @@ status, keep what its worktree holds, and relaunch the cut ones with "continue f
 worktree" added to the same brief. Persona sessions that ended on launcher errors are void:
 move them out of `results/personas/yubikey/` and rerun.
 
-HALO: `run_eval.sh` fixed (halo 6baf812); background shell job `bmwg8dev1` builds
-`halo:hc04-l1`/`hc04-l2` and runs reference and starter on each (`~/lab-runs/review/hc04-*`).
+HALO: `run_eval.sh` fixed (halo 6baf812); `halo:hc04-l1` and `hc04-l2` verified at 04:14
+(reference 11/11 on both, starters 9/11 and 7/11; ledger). HALO's next task is the contract
+inventory the cut assessment never wrote, then hints and a persona round on level 1.
+
+All six wave-1 workers failed at 04:00 with `ECONNRESET` (uncommitted work left in the
+worktrees: yubikey 6 files, ghosttag 5, ps 1, quakenet a half-written starter, skypatch and
+bms none). The five YubiKey persona sessions died with no tokens and were moved to
+`~/lab-sessions/void/`. The one-off scheduled task at 04:36 relaunches all of it.
 
 ## Where things are
 
