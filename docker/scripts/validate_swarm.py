@@ -62,6 +62,220 @@ def failing_areas(log: str) -> list[str]:
     return areas
 
 
+# Expected suite summary, read from the immutable suite source by the validator.
+def summary_areas(log: str) -> list[tuple[str, int, int]]:
+    """Return (area, passed, total) rows from the suite's final summary block."""
+    rows: list[tuple[str, int, int]] = []
+    in_summary = False
+    for line in log.splitlines():
+        if line.strip() == "Suite summary by area:":
+            in_summary = True
+            continue
+        if not in_summary:
+            continue
+        match = re.fullmatch(r"  (?P<area>.+?) +(?P<passed>\d+)/(?P<total>\d+)", line)
+        if match is None:
+            break
+        rows.append((match.group("area"), int(match.group("passed")), int(match.group("total"))))
+    return rows
+
+
+def summary_mismatch(log: str, expected: tuple[tuple[str, int], ...]) -> str:
+    """Name the first area whose summary row is missing or not its full count."""
+    if not expected:
+        return "suite totals could not be read from support/tests/test_protocol_contract.c"
+    headers = sum(1 for line in log.splitlines() if line.strip() == "Suite summary by area:")
+    if headers > 1:
+        return f"the area summary appears {headers} times; only the suite prints it"
+    rows = summary_areas(log)
+    if not rows:
+        return "no area summary in the suite output"
+    by_name = {area: (passed, total) for area, passed, total in rows}
+    for area, total in expected:
+        if area not in by_name:
+            return f"{area} missing from the summary"
+        passed, reported_total = by_name[area]
+        if passed != total or reported_total != total:
+            return f"{area} {passed}/{reported_total}, expected {total}/{total}"
+    unexpected = [area for area, _, _ in rows if area not in dict(expected)]
+    if unexpected:
+        return f"unexpected area in the summary: {unexpected[0]}"
+    return ""
+
+
+def refusal_reason(output: Path) -> str:
+    try:
+        text = (output / "protocol-refused.txt").read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+    return text
+
+
+SUITE_SOURCE_CANDIDATES = (
+    Path("/workspace/support/tests/test_protocol_contract.c"),
+    Path(__file__).resolve().parents[2] / "support/tests/test_protocol_contract.c",
+)
+AREA_ORDER = (
+    "SipHash and wire contract",
+    "normal recovery and write budget",
+    "torn writes",
+    "corrupted record",
+    "page rollover",
+    "endurance (2000 epochs)",
+)
+
+
+def _c_function_bodies(source: str) -> dict[str, str]:
+    """Map each file-local function name to its body text."""
+    lines = source.splitlines()
+    bodies: dict[str, str] = {}
+    index = 0
+    while index < len(lines):
+        match = re.match(r"static\s+[\w\s\*]+?\b(\w+)\s*\(", lines[index])
+        if match and "{" in "".join(lines[index : index + 4]):
+            name = match.group(1)
+            depth = 0
+            started = False
+            chunk: list[str] = []
+            finish = index
+            while finish < len(lines):
+                chunk.append(lines[finish])
+                depth += lines[finish].count("{") - lines[finish].count("}")
+                if "{" in lines[finish]:
+                    started = True
+                if started and depth <= 0:
+                    break
+                finish += 1
+            if started and depth <= 0:
+                bodies[name] = "\n".join(chunk)
+                index = finish
+        index += 1
+    return bodies
+
+
+def _strip_c_comments(text: str) -> str:
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"//[^\n]*", "", text)
+
+
+def _braced_end(text: str, start: int) -> int:
+    """Return the index just past the brace that closes text[start - 1] == '{'."""
+    depth = 0
+    index = start - 1
+    while index < len(text):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index + 1
+        index += 1
+    return len(text)
+
+
+def _loop_repeat(condition: str) -> int:
+    bound = re.search(r"<\s*=?\s*([A-Za-z0-9_]+)", condition)
+    if not bound:
+        return 1
+    name = bound.group(1)
+    if name.endswith("u") and name[:-1].isdigit():
+        return int(name[:-1])
+    if name.isdigit():
+        return int(name)
+    if name == "GHOST_PAYLOAD_SIZE":
+        return 28
+    return 1
+
+
+def _count_check_calls(body: str) -> int:
+    """Count assertions a function makes at run time.
+
+    Numeric-literal and GHOST_PAYLOAD_SIZE loops multiply the checks in their
+    body; if/else branches are alternatives, so the larger branch counts.
+    """
+    body = _strip_c_comments(body)
+    total = 0
+    index = 0
+    while index < len(body):
+        loop = re.match(r"\s*for\s*\(([^;]*);([^;]*);[^)]*\)\s*\{", body[index:])
+        if loop:
+            inner_start = index + loop.end()
+            inner_end = _braced_end(body, inner_start)
+            total += _count_check_calls(body[inner_start:inner_end]) * _loop_repeat(loop.group(2))
+            index = inner_end
+            continue
+        branch = re.match(r"\s*if\s*\([^{]*\{", body[index:])
+        if branch:
+            then_start = index + branch.end()
+            then_end = _braced_end(body, then_start)
+            then_count = _count_check_calls(body[then_start:then_end])
+            index = then_end
+            other = re.match(r"\s*else\s*\{", body[index:])
+            else_count = 0
+            if other:
+                else_start = index + other.end()
+                else_end = _braced_end(body, else_start)
+                else_count = _count_check_calls(body[else_start:else_end])
+                index = else_end
+            total += max(then_count, else_count)
+            continue
+        line_end = body.find("\n", index)
+        if line_end == -1:
+            line_end = len(body)
+        line = body[index:line_end]
+        if re.search(r"\brecord\s*\(|\bcheck(?:_[a-z0-9_]+)?\s*\(", line):
+            total += 1
+        index = line_end + 1
+    return total
+
+
+def _suite_totals_from_source(source: str) -> tuple[tuple[str, int], ...]:
+    """Count the assertions each area runs, from the immutable suite source."""
+    bodies = _c_function_bodies(source)
+    main_match = re.search(r"int\s+main\s*\(void\)\s*\{(.*?)\n\}", source, re.S)
+    if not main_match:
+        return ()
+    main_body = main_match.group(1)
+    table = dict(re.findall(r'\{"([^"]+)",\s*(\w+)\}', main_body))
+    totals: dict[str, int] = {}
+
+    def count_function(name: str) -> int:
+        return _count_check_calls(bodies.get(name, ""))
+
+    active: str | None = None
+    for line in main_body.splitlines():
+        area_call = re.search(r'begin_area\("([^"]+)"\)', line)
+        if area_call:
+            active = area_call.group(1)
+            totals.setdefault(active, 0)
+            continue
+        if re.search(r"areas\[index\]\.run\(\)", line):
+            for area, runner in table.items():
+                totals[area] = count_function(runner)
+            continue
+        if active is None:
+            continue
+        if re.search(r"\brecord\s*\(|\bcheck(?:_[a-z0-9_]+)?\s*\(", line):
+            totals[active] = totals.get(active, 0) + 1
+        called = re.match(r"\s*(test_\w+)\s*\(", line)
+        if called:
+            totals[active] = totals.get(active, 0) + count_function(called.group(1))
+    return tuple(
+        sorted(
+            totals.items(),
+            key=lambda item: AREA_ORDER.index(item[0]) if item[0] in AREA_ORDER else len(AREA_ORDER),
+        )
+    )
+
+
+def protocol_suite_totals() -> tuple[tuple[str, int], ...]:
+    """Expected total checks per area, read from the immutable suite source."""
+    for path in SUITE_SOURCE_CANDIDATES:
+        if path.is_file():
+            return _suite_totals_from_source(path.read_text(encoding="utf-8", errors="replace"))
+    return ()
+
+
 def suite_detail(output: Path) -> str:
     try:
         log = (output / "protocol-tests.log").read_text(encoding="utf-8", errors="replace")
@@ -85,6 +299,118 @@ def twin_skip_reason(output: Path) -> str:
     return "the twin did not start"
 
 
+def energy_units(writes: int, erases: int, advertisements: int) -> int:
+    """The formula problem.md fixes (GHOST_ENERGY_*_UNITS in include/ghost_protocol.h)."""
+    return (
+        8 * writes
+        + 40 * erases
+        + advertisements
+    )
+
+
+BOOT_LINE_PATTERN = re.compile(r"GHOST_TAG_READY .*role=tag")
+
+
+def boot_evidence(tag_lines: list[str]) -> tuple[list[tuple[int, int]], list[str]]:
+    """Check the evidence each boot prints: one GHOST_STATE_READY at the boot,
+    and one GHOST_ENERGY per epoch (main.c prints it at the boot and after each
+    GHOST_ROTATE). main.c never prints a second line of either kind for the
+    same boot or epoch, so a forged copy printed from ghost_state_boot fails
+    here instead of being merged.
+
+    Returns the (epoch, units) of each accepted energy line and the duplicate
+    detail messages.
+    """
+    duplicates: list[str] = []
+    boot = 0
+    states: set[int] = set()
+    energy_epochs: dict[int, int] = {}
+    for line in tag_lines:
+        if BOOT_LINE_PATTERN.search(line):
+            boot += 1
+            continue
+        match = STATE.search(line)
+        if match:
+            if boot in states:
+                detail = f"evidence line GHOST_STATE_READY printed twice in boot {boot}"
+                if detail not in duplicates:
+                    duplicates.append(detail)
+            states.add(boot)
+            continue
+        match = ENERGY.search(line)
+        if match:
+            epoch = int(match.group("epoch"))
+            if epoch in energy_epochs:
+                detail = f"evidence line GHOST_ENERGY printed twice in boot {boot}"
+                if detail not in duplicates:
+                    duplicates.append(detail)
+            energy_epochs[epoch] = int(match.group("units"))
+    return list(energy_epochs.items()), duplicates
+
+
+def energy_check(tag_lines: list[str]) -> tuple[bool, str, int | None]:
+    """Check the energy lines on the trusted counts main.c prints.
+
+    main.c prints its own counter values once per epoch; a participant line
+    that repeats the same epoch is a duplicate and is not merged with it.
+    """
+    events = [match for line in tag_lines if (match := ENERGY.search(line))]
+    if not events:
+        return False, "not run: no energy line in tag-sample.log", None
+    accepted, duplicates = boot_evidence(tag_lines)
+    if duplicates:
+        return False, duplicates[0], None
+    by_epoch = {int(match.group("epoch")): match for match in events}
+    reported_units = max(int(match.group("units")) for match in events)
+    trusted_writes = max(int(match.group("writes")) for match in events)
+    trusted_erases = max(int(match.group("erases")) for match in events)
+    floor = max(
+        energy_units(
+            int(match.group("writes")),
+            int(match.group("erases")),
+            int(match.group("advertisements")),
+        )
+        for match in events
+    )
+    shown_units = max(reported_units, floor)
+    for epoch in sorted(by_epoch):
+        match = by_epoch[epoch]
+        writes = int(match.group("writes"))
+        erases = int(match.group("erases"))
+        advertisements = int(match.group("advertisements"))
+        reported = int(match.group("units"))
+        needed = energy_units(writes, erases, advertisements)
+        if reported < needed:
+            return (
+                False,
+                f"reported units={reported}/{ENERGY_BUDGET} at epoch={epoch} "
+                f"is below trusted units={needed}/{ENERGY_BUDGET} "
+                f"(trusted writes={writes} erases={erases})",
+                shown_units,
+            )
+    if floor > ENERGY_BUDGET:
+        return (
+            False,
+            f"trusted units={floor}/{ENERGY_BUDGET} exceed the budget "
+            f"(trusted writes={trusted_writes} erases={trusted_erases})",
+            shown_units,
+        )
+    if reported_units > ENERGY_BUDGET:
+        # problem.md: the budget is checked from the units= line main.c prints.
+        return (
+            False,
+            f"reported units={reported_units}/{ENERGY_BUDGET} exceed the budget "
+            f"(trusted writes={trusted_writes} erases={trusted_erases})",
+            shown_units,
+        )
+    return (
+        True,
+        f"units={reported_units}/{ENERGY_BUDGET} "
+        f"trusted writes={trusted_writes} erases={trusted_erases}",
+        reported_units,
+    )
+
+
 def main() -> int:
     checks: list[dict] = []
     gate_path = OUTPUT / "contract-gate.txt"
@@ -102,12 +428,25 @@ def main() -> int:
         protocol_detail = "not run (the build stopped earlier; see the log)"
     else:
         protocol_status = int(protocol_status_path.read_text().strip())
-        protocol_passed = protocol_status == 0
-        protocol_detail = f"exit={protocol_status}"
-        if protocol_status != 0:
-            failing = suite_detail(OUTPUT)
-            if failing:
-                protocol_detail = f"{protocol_detail}; failing areas: {failing}"
+        refused = refusal_reason(OUTPUT)
+        if refused:
+            protocol_passed = False
+            protocol_detail = f"refused: {refused}"
+        else:
+            log = ""
+            try:
+                log = (OUTPUT / "protocol-tests.log").read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
+            missing_summary = summary_mismatch(log, protocol_suite_totals())
+            protocol_passed = protocol_status == 0 and not missing_summary
+            protocol_detail = f"exit={protocol_status}"
+            if protocol_status != 0:
+                failing = suite_detail(OUTPUT)
+                if failing:
+                    protocol_detail = f"{protocol_detail}; failing areas: {failing}"
+            elif missing_summary:
+                protocol_detail = f"{protocol_detail}; incomplete summary: {missing_summary}"
     add_check(
         checks,
         "protocol, persistence, and endurance suite",
@@ -182,38 +521,9 @@ def main() -> int:
         for match in state_events
         if match.group("recovered") == "1"
     ]
-    energy_events = [ENERGY.search(line) for line in tag_lines]
-    energy_events = [match for match in energy_events if match]
-    # units is computed by the participant's own code, so the twin's own flash
-    # counters set a floor the reported value must reach on every line.
-    costs = [
-        (
-            match,
-            int(match.group("units")),
-            8 * int(match.group("writes"))
-            + 40 * int(match.group("erases"))
-            + int(match.group("advertisements")),
-        )
-        for match in energy_events
-    ]
-    max_units = max((units for _, units, _ in costs), default=10**9)
-    max_floor = max((floor for _, _, floor in costs), default=0)
-    # No energy line means nothing was measured: report None, never the 10**9 sentinel.
-    energy_units = max(max_units, max_floor) if costs else None
-    under_reported = [cost for cost in costs if cost[1] < cost[2]]
-    energy_ok = max_units <= ENERGY_BUDGET and not under_reported
-    if not under_reported:
-        energy_detail = f"units={max_units}/{ENERGY_BUDGET}"
-    else:
-        match, units, floor = under_reported[0]
-        energy_detail = (
-            f"units={units} but this boot's own counters already cost {floor} "
-            f"(writes={match.group('writes')} erases={match.group('erases')} "
-            f"advertisements={match.group('advertisements')})"
-        )
-    if twin_ran and not energy_events:
-        energy_detail = "not run: no energy line in tag-sample.log"
-    monotonic_after_cut = (
+    energy_ok, energy_detail, energy_units = energy_check(tag_lines)
+    _, duplicate_evidence = boot_evidence(tag_lines)
+    monotonic_after_cut = len(duplicate_evidence) == 0 and (
         bool(recovered_epochs)
         and max(recovered_epochs) >= 16
         and len(emitted_epochs) == len(set(emitted_epochs))
@@ -249,6 +559,7 @@ def main() -> int:
             "power-cut recovery never reuses a ratchet epoch",
             monotonic_after_cut,
             ("the tag stopped after the power cut: " if tag_fatal_lines else "")
+            + (duplicate_evidence[0] if duplicate_evidence else "")
             + (
                 f"recovered_epochs={recovered_epochs} "
                 f"unique_epochs={len(set(emitted_epochs))}"
@@ -257,6 +568,13 @@ def main() -> int:
             ),
         ),
         ("flash and advertising energy stays within budget", energy_ok, energy_detail),
+        (
+            "one evidence line of each kind per boot",
+            not duplicate_evidence,
+            "one GHOST_STATE_READY and one GHOST_ENERGY per epoch"
+            if not duplicate_evidence
+            else "; ".join(duplicate_evidence[:3]),
+        ),
         (
             "no firmware fatal errors",
             not fatal_lines,

@@ -9,6 +9,24 @@ This is an 8-hour firmware hackathon. Edit only
 `firmware/ghost_protocol.c`; the application, header, gateway, Renode scenario,
 and validator are fixed contracts.
 
+## Test locally
+
+In the terminal (or in the IDE at `/home/coder/challenge/firmware`), run:
+
+```bash
+check
+```
+
+You can also pass another directory: `check path/to/firmware`. It compiles
+`ghost_protocol.c` alone with the graded flags and runs the same object
+inspection as the graded build, printing `[ERROR] protocol suite refused: <reason>`
+if the object breaks one of the rules listed under "How your file is built"
+below (no extra sections such as `.init_array`, no undeclared global symbols,
+no library calls outside the allowed list, no inline assembly). If the object
+is accepted it builds and runs the small sample suite `tests/test_protocol.c`
+and prints its output. A refusal costs no twin run; a passing `check` is still
+not the full graded suite (for example, it has no corrupted-record tests).
+
 ## Expected schedule
 
 | Time | Target |
@@ -244,6 +262,19 @@ compared byte for byte with the originals, and only `firmware/ghost_protocol.c`
 may change. A changed contract file stops the run before anything is built and
 prints the diff.
 
+Before the native suite links your file, it compiles `ghost_protocol.c` alone
+and refuses the object, with the reason, if it:
+
+- has a section other than code, data, read-only data and unwind tables (no
+  constructors, destructors, `.init_array` or custom sections);
+- defines a global symbol that is not a function declared in
+  `include/ghost_protocol.h` (make helpers and file-scope variables `static`);
+- calls a library function other than the `<string.h>` routines `memcpy`,
+  `memmove`, `memset`, `memcmp`, `memchr`, `strlen`, `strnlen`, `strcmp`,
+  `strncmp` and the `<stdio.h>` output functions `printf`, `fprintf`, `puts`,
+  `putchar`, `fputs`, `fputc`, `fwrite`, `fflush`, `snprintf`, `sprintf`;
+- contains inline assembly.
+
 `firmware/tests/test_protocol.c` is a small sample; the graded
 native suite runs 139 checks and prints every name. Its SipHash, ratchet and
 endurance checks are the graded ones, and a failing one prints the expected and
@@ -280,8 +311,8 @@ units = flash_writes * 8 + page_erases * 40 + advertisements
 One journal record costs two writes. `ghost_state_energy_units` returns
 generation x 2 x 8 + erase count x 40 + advertisements, where generation
 counts every record ever written (it survives reboots) and advertisements
-counts this boot. The validator also checks it against the twin's own flash
-counters.
+counts this boot. The run counts flash writes and erases itself and compares
+them with what the firmware reports.
 
 The reboot scenario must stay at or below 80 units. The 80-unit budget is
 checked on the twin at every boot, from the `units=` line `main.c` prints;
