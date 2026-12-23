@@ -88,7 +88,7 @@ size_t record_encode_latch(bool with_shunt, uint8_t *out)
 #define F5_BAD_CELL_MV 2500u
 
 /* F5 (n4 only): the record built for the READ_ALL answered after 10.0 s carries cell 1 at
- * 2500 mV (and the frame's CRC is flipped on the wire); every later READ_ALL record is good. */
+ * 2500 mV; the final answer leaving n1 has its CRC flipped on the wire; later records are good. */
 void f5_corrupt_record(uint8_t *record, size_t len)
 {
 	if (len >= CHAIN_RECORD_LEN) {
@@ -99,7 +99,6 @@ void f5_corrupt_record(uint8_t *record, size_t len)
 
 #define F5_AFTER_US 10000000u
 static bool f5_done;
-static bool f5_crc_pending;
 
 bool f5_corrupt_now(uint32_t rx_us)
 {
@@ -109,17 +108,11 @@ bool f5_corrupt_now(uint32_t rx_us)
 		return false;
 	}
 	f5_done = true;
-	f5_crc_pending = true;
 	snprintk(text, sizeof(text), "FAULT F5 t=%u", rx_us);
 	log_line(text);
 	return true;
 }
 
-/* Flip CRC bits of a built frame so its check fails but its length is intact (F5 once). */
-void f5_corrupt_crc(uint8_t *frame, size_t len)
-{
-	if (f5_crc_pending && len >= CHAIN_OVERHEAD) {
-		f5_crc_pending = false;
-		frame[len - 1u] ^= 0x5Au;
-	}
-}
+/* F5's wrong CRC is applied on the last trusted hop (n1 -> BMU) by chain.c so the bad answer
+ * actually reaches the BMU; n4 still sends its corrupted record with a valid CRC so n3..n1
+ * forward it. */
