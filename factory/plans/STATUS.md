@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:12 (relay time).
+Last update: 2026-12-23 13:05 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -32,7 +32,7 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (wave 3, dispatched 13:05-13:10)
+## Running (wave 3, dispatched 13:01)
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all five. Briefs in `~/lab-reports/20261223/briefs/`, reports to
@@ -51,7 +51,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 
 Persona round on `ghosttag:gt17` (the 11th GhostTag round: 8 in the README, gt12 and gt14
 lost): five personas (Ioana, Elena, Mihai, Radu, Alex), 480-minute budget, 40-minute blocks,
-started 13:10 as a background job of the orchestrator; logs `~/lab-sessions/logs/gt11-*.log`
+started 13:03 as a background job of the orchestrator; logs `~/lab-sessions/logs/gt11-*.log`
 (last line `<persona> exit=N` when a session ends), surface
 `~/lab-sessions/surfaces/ghosttag-gt17`, results land in `results/personas/ghosttag/`. When
 all five have ended: write the round into `results/personas/ghosttag/README.md` (table as in
