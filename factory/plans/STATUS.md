@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:38 (relay time).
+Last update: 2026-12-23 13:39 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -44,7 +44,6 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
-| yk10 | FEP | YubiKey: `flash_wear` check (29th), mutation that erases at every AUTH, round-9 wording; image `yubikey:yk10` | `w3-yk10.txt` | 625ff9b4-ae66-478a-bf74-4d9cf5a6c576 | 90 min |
 | hc07 | FEP | HALO: image level written into the seeded `prj.conf`, LEVEL.md, top box, glossary, per-level estimates; images `halo:hc07-l1`/`-l2` | `w3-hc07.txt` | cf45a2ce-f91d-4889-8486-ec8c4f4c7ea7 | 90 min |
 | gt18 | FEP | GhostTag: no vacuous passes on a dead firmware, uncertain-slot diagram and example, check output, gateway logs in the report; image `ghosttag:gt18` | `w3-gt18.txt` | 38af974a-e4d7-43fd-bd21-ba2f806aa0c9 | 100 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
@@ -69,7 +68,8 @@ and grader holes, not difficulty (see the note at the end of
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): bms07 (bms be79cda, image `bms:bms07`: real task statement, `renode/README.md`),
+Done today (ledger): yk10 (yubikey b89eed9, image `yubikey:yk10`: 29th check `flash_wear`, mutation
+`erase_every_auth` fails only it), bms07 (bms be79cda, image `bms:bms07`: real task statement, `renode/README.md`),
 hc06 (halo ab00040, images `halo:hc06-l1`/`hc06-l2`: real task statement,
 `renode/README.md` instead of the RP2040 scripts), yk09 (yubikey 864e5f1, image `yubikey:yk09`: no warning noise, contract
 comments, glossary), bms06 (bms a6412e6: native suite 95/95, scenario.yaml, 11 hints,

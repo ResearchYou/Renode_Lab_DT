@@ -33,7 +33,7 @@ Existing scenarios brought under the contract:
 | Scenario (branch) | Status |
 |---|---|
 | GhostTag (`ghosttag/recovered` 84152f4, image `gt17`) | personas (reference 10/10 through labkit, starter fails 7, 9 attacks refused, manifest, SCENARIO.md, hints, measurements; open: persona round 9) |
-| YubiKey level 3 (`yubikey/recovered` 864e5f1, image `yk09`) | personas (rounds 8 and 9: twelve of twelve passed without a hint, mean SUS 72.5 then 75.0; open: yk-10, a `flash_wear` check, because erasing at every AUTH passes today) |
+| YubiKey level 3 (`yubikey/recovered` b89eed9, image `yk10`) | personas (rounds 8 and 9: twelve of twelve passed without a hint, mean SUS 72.5 then 75.0; yk-10 added the 29th check `flash_wear` and the first mutation; open: mutation matrix, measurements for `yk10`, a level 4 idea: power cut between erase and program) |
 | `rp2040-dual/*`, `stm32-dual/spi-protocol-v1` | not started |
 
 Statuses above were rewritten on 2026-12-23 from the assessments after the wipe (ledger,
