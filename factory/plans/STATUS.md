@@ -61,7 +61,6 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | ps07 | FEP | PressGuard: participant starter (eight stub modules, sample suite), trusted graded native suite in `trusted/native/` compiled against the participant's modules with trusted headers and a nonce, four attack trees; image `pressguard:ps07` | `w6-ps07.txt` | f5c076ed-c51c-4344-8784-485505937aec | 170 min |
 | ps08 | FEP | PressGuard documents only, worktree `~/lab-wt/ps-docs` branch `ps/docs`: `ide/problem/problem.md`, `docs/hints.md` (16+ hints), `docs/INSTRUCTOR.md`; no cluster runs | `w6-ps08.txt` | edc07271-a91d-46ba-b1e2-385599680de5 | 120 min |
 | bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
-| yk12 | FEP | YubiKey: seven more mutants, kill the survivors `ring_7` and `cmd_before_crc` by appended requests, explain the never-killed checks; image `yubikey:yk12` | `w5-yk12.txt` | 312cba3a-2b81-4db0-aefb-c6c91ce615fa | 150 min |
 | qd02 | FEP | UnderDeck: reference flight controller (`reference/firmware`, host tests), `flight_metrics.py`, three seeds flown against the SPEC section 7 conditions | `w5-qd02.txt` | e8b6d29c-6b57-42f3-b210-1f73d05a245c | 170 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
