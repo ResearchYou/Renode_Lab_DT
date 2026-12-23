@@ -535,3 +535,12 @@ timer on relay.
 Pre-flight at 12:29: kernel 7.3.9-arch1-1 and its initramfs in /boot, modules present, loader
 entry points at them, `Linger=yes`, `t3code.service`, tunnels and sshd enabled, `pacman -Qkk
 linux` clean, login1 `CanReboot` yes. Every worktree clean and pushed at 12:58.
+Back at 12:59 (reboot issued 12:57). Checks at 13:00, all passed: kernel 7.3.9-arch1-1,
+systemd 262.3, `systemd-run --user` exit 0, the FEP tunnel service owns port 19132, FEP 200,
+delegate probe "ok", cluster run `postboot-1300`, opencode credential stored.
+
+### Wave 3 dispatched (13:05-13:10)
+
+Five FEP workers: rmode (QuakeNet, Renode launch mode), yk09 (YubiKey, round-8 findings), hc06
+(HALO task statement), ps05 (PressGuard, four missing checks), bms06 (VoltChain contract
+documents). GhostTag persona round on `gt17` started 13:10 with five personas.
