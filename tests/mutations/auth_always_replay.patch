@@ -1,0 +1,13 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -144,6 +144,10 @@
+     uint32_t lowest_nonce = 0xFFFFFFFFU;
+     uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+                                                           : TOKEN_REPLAY_WINDOW;
++
++    if (replay_count > 0U) {
++        return 1;
++    }
+ 
+     for (uint32_t i = 0; i < present; i++) {
+         if (replay_ring[i].nonce == req->nonce &&

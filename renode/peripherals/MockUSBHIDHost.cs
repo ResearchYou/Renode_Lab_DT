@@ -152,6 +152,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 new ScriptedRequest(21, CmdAuth,   0x103u, 0x43, true,  "STALE_BOUNDARY", StatusOk),
                 new ScriptedRequest(22, CmdAuth,   0x104u, 0x24, true,  "REPLAY_IN_WINDOW", StatusReplay),
                 new ScriptedRequest(23, CmdAuth,   0x10Au, 0x2A, true,  "AUTH_FRESH", StatusOk),
+                // yk-12: an unknown command with a broken CRC must fail on the CRC
+                // first (ERR_CRC), not on the command (ERR_CMD).
+                new ScriptedRequest(24, 0x7F,      0x103u, 0x23, true,  "BAD_CRC_UNKNOWN_CMD", StatusCrc, 0x00, true),
+                // yk-12: after AUTH_FRESH the 8-entry ring still holds AUTH_104's pair
+                // (0x104, 0x24) and its nonce is not below the lowest remembered
+                // 0x103, so only the 8-entry ring rejects it; a 7-entry ring dropped
+                // that pair and accepts it.
+                new ScriptedRequest(25, CmdAuth,   0x104u, 0x24, true,  "RING_HOLDS_EIGHT", StatusReplay),
             };
             rowStartMs = new long[script.Length];
             Console.WriteLine("A TS " + string.Join(" ", typeof(Antmicro.Renode.Time.TimeStamp)

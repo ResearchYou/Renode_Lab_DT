@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Turn the 29 token check lines into /workspace/output/results.json and report.html.
+"""Turn the 31 token check lines into /workspace/output/results.json and report.html.
 
     lab_results.py --output /workspace/output --run-log /tmp/yubikey-run.log \
         [--build-log /workspace/output/build.log] [--build-failed]
 
-The graded run prints 29 `[PASS] <name>` / `[FAIL] <name>: <detail>` lines. Each
+The graded run prints 31 `[PASS] <name>` / `[FAIL] <name>: <detail>` lines. Each
 becomes one labkit check whose id is the lower-case check name with non-alphanumeric
 characters replaced by `_` (for example `LOW_NONCE_NOT_FULL` -> `low_nonce_not_full`).
 A build failure writes results.json with build.ok=false and a report.html that shows
@@ -52,6 +52,8 @@ REQUEST_LABELS = [
     "STALE_BOUNDARY",
     "REPLAY_IN_WINDOW",
     "AUTH_FRESH",
+    "BAD_CRC_UNKNOWN_CMD",
+    "RING_HOLDS_EIGHT",
 ]
 
 FUNCTIONAL_LABELS = {
@@ -63,8 +65,9 @@ FUNCTIONAL_LABELS = {
 REPLAY_LABELS = {
     "REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ",
     "REPLAY_NO_TOUCH", "REPLAY_STALE", "REPLAY_IN_WINDOW",
+    "RING_HOLDS_EIGHT",
 }
-PRECEDENCE_LABELS = {"BAD_CRC_REPLAY", "UNKNOWN_CMD"}
+PRECEDENCE_LABELS = {"BAD_CRC_REPLAY", "UNKNOWN_CMD", "BAD_CRC_UNKNOWN_CMD"}
 
 REPORT_LABEL = "report.html written to /workspace/output"
 CHECK_NAMES = ["Token boot", "POWER_CUT"] + REQUEST_LABELS + [

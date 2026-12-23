@@ -1,7 +1,7 @@
 # Hint ladder: stm32f4/yubikey-challenge-response, level 3 (survive a power cut)
 
 ## Hint 1: where to start
-Run the untouched firmware once. 21 requests pass and three fail, all after the power cut
+Run the untouched firmware once. 23 requests pass and three fail, all after the power cut
 (LOW_NONCE_NOT_FULL, REPLAY_DISTANCE_2, REPLAY_SAME_SEQ): the token forgot its counter and its
 replay ring when RAM was cleared. Everything you write is the two TODO functions persist_state
 and restore_state in firmware/main.c. Read "Level 3: survive a power cut" in problem.md first.

@@ -1,0 +1,10 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -553,7 +553,6 @@
+ int main(void)
+ {
+     uart_init();
+-    uart_puts("TOKEN: boot YK-MOCK challenge-response\r\n");
+     uart_puts("TOKEN: resident secret loaded, touch-required auth enabled\r\n");
+ 
+     restore_state();
