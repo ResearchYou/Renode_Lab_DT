@@ -31,7 +31,7 @@ services:
     volumes:
       - challenge-firmware:/workspace/firmware:ro
       - challenge-output:/workspace/output
-    entrypoint: ["/bin/bash", "-c", "/workspace/scripts/build_firmware.sh && /workspace/scripts/run_metrics.sh"]
+    entrypoint: ["/bin/bash", "/workspace/scripts/entrypoint.sh"]
     profiles:
       - metrics
 
