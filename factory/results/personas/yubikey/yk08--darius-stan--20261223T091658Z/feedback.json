@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The flash logs were full of scary 'Unhandled write' warnings after every AUTH and I thought my code was broken.", "minutes": 2, "resolved_by": "reread problem.md warning note"}
+  ],
+  "confusing_terms": ["record", "replay ring", "sector", "stale rule", "NOSTDLIB", "read-back"],
+  "best_moment": "Seeing 28/28 on the second submit after copying the two TODO comments into code almost line by line.",
+  "worst_moment": "Scrolling through a thousand lines of yellow flash warnings just to find one check line.",
+  "suggestions": [
+    "Hide or summarize the flash_controller Unhandled write warnings, they flood the log.",
+    "Put the full worked example with input/output before the wall of rules, not after.",
+    "Maybe make the TODO comments less of a full solution if it's supposed to be hard."
+  ],
+  "quote": "The comments basically wrote the C for me, ez 28/28, but the log is way too much text."
+}

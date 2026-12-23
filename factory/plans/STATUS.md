@@ -39,6 +39,11 @@ sudo, which asks for a password; the owner's or a secret card.
 
 ## Running
 
+cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); runs in flight
+then may have failed for that reason: check before blaming a worker. bms05 ended its first
+turn early ("waiting on the probe run"); it was sent back at 11:33 with a 13:00 stop, new
+task id `node:delegated-task:command%3Amcp%3A58f01572-af59-4465-9fa3-c0a0f16ec84e%3Athread-send%3A06f0844b-4bd7-408e-9238-15a7080cf6fc`.
+
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
 Briefs in `~/lab-reports/20261223/briefs/`, reports to `~/lab-reports/20261223/<tag>.md`,
 run outputs in `~/lab-runs/<tag>/`. Workers commit in their worktree and do not push; the
@@ -50,7 +55,6 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 | bms05 | metered | VoltChain: image `bms:bms05`, labkit harness, starter native tests compile | `w1-bms05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 601d3263-5cfc-4046-b6f0-0b7a50f0f8db | 11:13 |
 | sp05 | FEP | SkyPatch: gen_resc_gw default, validator on synthetic logs | `c-sp05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, b078e4e3-233d-4dae-ab87-6400c30850c9 | 11:16 |
 | aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:16, 100 min |
-| hc05 | FEP | HALO: scenario.yaml, SCENARIO.md gaps, hints (two levels), MEASUREMENTS.md | `w2-hc05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 7387a24b-f439-4a4b-913e-85b077b1e9a5 | 11:16, 80 min |
 | qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
 | gt17 | FEP | GhostTag: results.json and report through labkit; image `ghosttag:gt17` | `w2-gt17.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, d7adfcbd-e657-4dfa-98b4-726bf3e1fbef | 11:16, 100 min |
 
@@ -61,14 +65,17 @@ orchestrator, id `bf52738fd`, started 11:16; logs `~/lab-sessions/logs/yk10-*.lo
 `results/personas/yubikey/README.md` and the ledger, commit. Sessions that ended on a
 launcher error are void (move them to `~/lab-sessions/void/`).
 
-Done today (ledger): gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
+Done today (ledger): hc05 (halo 7e3dbce; finding: HALO's `ide/problem/problem.md` is still
+the RP2040 placeholder, so its next task is the task statement, before any persona round),
+gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
 0be236a), SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`.
 
 After this wave, per scenario:
 - YubiKey: results of the round, fixes from feedback.
 - GhostTag: persona round 9 on `gt17`.
 - AquaLine: persona round 3 on `aql10` (hints `factory/personas/hints/stm32f4-aqualine.md`).
-- HALO: persona round 1 on `hc04-l1` with the new hints.
+- HALO: write `ide/problem/problem.md` (placeholder today), rebuild the images, then persona
+  round 1 on level 1 with the new hints.
 - QuakeNet: mutation matrix, measurements, then a persona round on `qn05`.
 - PressGuard: starter and image. VoltChain: per bms05's report. SkyPatch: the three-station
   stall and the polling test station (`rv-sp-n3-v120-stdin`).

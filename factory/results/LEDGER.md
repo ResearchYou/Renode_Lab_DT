@@ -354,3 +354,26 @@ FEP answered 200 at 11:14 (down 04:00 to about 11:10, seven hours, not the half 
 owner expects; told the owner). Dispatched on FEP at 11:16: sp05, aql10, hc05, qn05, gt17, and
 the YubiKey persona round on `yk08` (six sessions). ps04 and bms05 stay on the metered
 provider where they started (balance 4.01 USD at 11:14).
+
+### hc05, HALO contract documents (FEP worker, 11:16-11:40)
+
+halo 7e3dbce, pushed. Goal check re-run by the reviewer: manifest has every field and 7
+learning goals; its 11 check ids equal results.json of hc05-ref-l1 (`build`, `boot`,
+`hk-deadline`, `hk-latency`, `hk-consistent`, `meteo-fresh`, `science`, `uplink`, `dump-log`,
+`no-safe-mode`, `trace`; level 2 has the same ids); 14 hints (7 per level), no code blocks;
+every number in MEASUREMENTS.md equals `metrics.json` of the four hc04 runs; only
+`scenario.yaml` and `docs/` touched. Finding: `ide/problem/problem.md` of HALO is still the
+RP2040 placeholder ("RP2040 Hello World Challenge"), so there is no task statement: that is
+HALO's next task and it comes before any persona round.
+
+### cloud_s1 ran out of memory (2026-12-23, about 11:35 to 11:49)
+
+ssh to cloud_s1 timed out at the banner, the registry and the Kubernetes API refused
+connections, load average 164, 138 MB of 15.4 GB available. Cause: the desktop updater, not
+the lab: `gnome-software --gapplication-service` at 9.07 GB RSS (up 21 h 51 min, since
+cloud_s1's last boot) and `packagekitd` at 2.6 GB and 67 % CPU for 9 h 52 min. gnome-software
+was gone (killed by the kernel or ended) before the reviewer's `kill` reached it; 9.0 GB
+available at 11:49, nodes Ready, lab pods running again. Runs in flight at that time may show
+ssh retries or a lost result (hc05-ref-l1b was one, cancelled); persona sessions of the yk08
+round may have a failed `run-twin` in that window. packagekitd (root) still runs. It will
+happen again unless the updater is kept from starting on the cluster master: owner's call.
