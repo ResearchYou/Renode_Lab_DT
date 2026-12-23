@@ -1,0 +1,133 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk09--ioana-popescu--20261223T111136Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk09",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 145894,
+        "output": 1407,
+        "reasoning": 1384
+      },
+      "wall_seconds": 202.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 164720,
+        "output": 925,
+        "reasoning": 535
+      },
+      "wall_seconds": 71.3,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:12:18Z",
+      "wall_seconds": 151.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.088,
+      "memory_peak_bytes": 1108946944,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:15:09Z",
+      "wall_seconds": 54.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.399,
+      "memory_peak_bytes": 1113161728,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 310614,
+    "output": 2332,
+    "reasoning": 1919
+  },
+  "wall_seconds": 273.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the fresh-flash trap where an unerased sector reads 0x00000000 instead of 0xFFFFFFFF, and whether an invalid slot counts as free",
+        "minutes": 5,
+        "resolved_by": "problem.md section 'Level 3' and the starter record_is_blank comment"
+      }
+    ],
+    "confusing_terms": [
+      "nonce ring and replay_next wrap-around",
+      "stale rule versus the 8-pair window",
+      "compacting the record at boot",
+      "record CRC-8 check word layout"
+    ],
+    "best_moment": "Seeing the boot log print TOKEN: restored counter=4 after the reset and all 28 checks turning green on the second run.",
+    "worst_moment": "The first run still failed the three power-cut checks and the report hint was the same generic line repeated for each failure, which was a bit scary until I remembered restore_state was still empty.",
+    "suggestions": [
+      "In the report, make the hint for the three power-cut failures mention restore_state explicitly instead of repeating the same sentence.",
+      "The task statement is long; a short checklist at the top of the two TODO functions and the expected order to implement them would help.",
+      "Explain replay_next and the ring wrap-around with a small diagram, not only the worked example."
+    ],
+    "quote": "It was a bit intimidating at first with all the flash details, but once the starter helpers clicked, finishing both functions and passing every check felt really good."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

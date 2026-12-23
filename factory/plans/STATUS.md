@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:15 (relay time).
+Last update: 2026-12-23 13:26 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -44,7 +44,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
-| hc06 | FEP | HALO: real `ide/problem/problem.md`; images `halo:hc06-l1`, `hc06-l2` | `w3-hc06.txt` | 243d4e86-fa72-4560-9e7b-6b1582059c6c | 80 min |
+| yk10 | FEP | YubiKey: `flash_wear` check (29th), mutation that erases at every AUTH, round-9 wording; image `yubikey:yk10` | `w3-yk10.txt` | 625ff9b4-ae66-478a-bf74-4d9cf5a6c576 | 90 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
 | bms07 | FEP | VoltChain: real `ide/problem/problem.md` (RP2040 placeholder today), `renode/` README, image `bms:bms07` | `w3-bms07.txt` | 99ddd7d2-507d-4924-8abe-874f29c0d8df | 80 min |
 
@@ -57,17 +57,21 @@ all five have ended: write the round into `results/personas/ghosttag/README.md` 
 round 8: clock minutes, lines, runs, first pass, hints, SUS, NPS; then findings, each checked
 against the files before it is believed).
 
-Persona round 9 on `yubikey:yk09` (level 3, the same six as round 8, 60-minute sessions in
-20-minute blocks) started 13:11 as a second background job; logs
-`~/lab-sessions/logs/ykr9-*.log`, surface `~/lab-sessions/surfaces/yubikey-yk09`, results in
-`results/personas/yubikey/`. Compare with round 8: mean SUS 72.5, difficulty 2 of 5 from
-everyone, 40-56 lines; the question is whether cutting the TODO comments made it a real
-exercise without losing anyone.
+HALO persona round 1 on `halo:hc06-l1` (level 1; six personas: Andrei, Ana, Cristian, Ioana,
+Darius, Sofia; 180-minute sessions in 30-minute blocks; seven level-1 hints in
+`factory/personas/hints/stm32f4-halo-l1.md`) started 13:26 as a background job; logs
+`~/lab-sessions/logs/halo1-*.log`, surface `~/lab-sessions/surfaces/halo-hc06-l1`, results in
+`results/personas/halo/` (new directory: it needs a README with the round, format as
+`results/personas/yubikey/README.md` round 9).
+
+Persona round 9 on `yubikey:yk09` is done and written up (6/6, mean SUS 75.0, difficulty 3
+for four of six; finding: erasing at every AUTH passes, task yk10).
 
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): yk09 (yubikey 864e5f1, image `yubikey:yk09`: no warning noise, contract
+Done today (ledger): hc06 (halo ab00040, images `halo:hc06-l1`/`hc06-l2`: real task statement,
+`renode/README.md` instead of the RP2040 scripts), yk09 (yubikey 864e5f1, image `yubikey:yk09`: no warning noise, contract
 comments, glossary), bms06 (bms a6412e6: native suite 95/95, scenario.yaml, 11 hints,
 measurements), qn05 (quakenet bfaa928, image `quakenet:qn05`: reference 6/6 in 182 s),
 gt17 (ghosttag 84152f4, image `ghosttag:gt17`), aql10 (aqualine 4f26b51, image

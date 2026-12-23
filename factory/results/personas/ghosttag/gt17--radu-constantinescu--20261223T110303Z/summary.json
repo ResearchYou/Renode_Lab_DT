@@ -1,0 +1,234 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt17--radu-constantinescu--20261223T110303Z",
+  "persona": {
+    "id": "radu-constantinescu",
+    "name": "Radu Constantinescu",
+    "mode": "instructor-review",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt17",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 118,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 473107,
+        "output": 4365,
+        "reasoning": 1927
+      },
+      "wall_seconds": 256.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 205,
+      "minutes": 68.3,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 1631912,
+        "output": 6570,
+        "reasoning": 11436
+      },
+      "wall_seconds": 839.3,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:03:38Z",
+      "wall_seconds": 145.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 138.329,
+      "memory_peak_bytes": 1507696640,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:10:00Z",
+      "wall_seconds": 194.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.404,
+      "memory_peak_bytes": 1542934528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:13:50Z",
+      "wall_seconds": 163.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 97.725,
+      "memory_peak_bytes": 1519398912,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:16:57Z",
+      "wall_seconds": 116.0,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.228,
+      "memory_peak_bytes": 1574825984,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:19:11Z",
+      "wall_seconds": 105.6,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 99.305,
+      "memory_peak_bytes": 1556180992,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T11:06:47Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-23T11:09:33Z",
+      "exit_code": 0,
+      "wall_seconds": 17.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-23T11:19:02Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 2105019,
+    "output": 10935,
+    "reasoning": 13363
+  },
+  "wall_seconds": 1095.4,
+  "feedback": {
+    "persona_id": "radu-constantinescu",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      2,
+      4,
+      2,
+      4,
+      3,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "problem.md says 'check path/to/firmware' but running 'check firmware' failed with a twin.py argparse usage error; had to run 'check' alone.",
+        "minutes": 2,
+        "resolved_by": "ran check with no argument"
+      },
+      {
+        "what": "The 'uncertain' recovery rule (non-erased invalid slots after the newest valid record, and slot 0 of the other page when the newest record is in the last slot) needed careful re-reading of the pseudocode before implementing TODO 5.",
+        "minutes": 10,
+        "resolved_by": "re-read problem.md recovery pseudocode and lease table"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch (the worked example and table clarify it, but the wording is easy to misread)",
+      "the exact scope of 'uncertain' invalid slots when the newest record is in the last slot of its page",
+      "'check path/to/firmware' advertised in problem.md but rejected by the CLI"
+    ],
+    "best_moment": "Seeing the full twin run report GHOST_VALIDATION passed=1 tags=6/6 rotated=6/6 recovered=1 energy=35/80 and the fleet-survived banner after the flash journal recovery worked.",
+    "worst_moment": "Running the untouched starter and discovering it already scores 3/10, including a vacuous clone-rejection pass while every tag dies with GHOST_FATAL state_boot.",
+    "suggestions": [
+      "Fix the untouched-starter free points: gate clone rejection and evidence-line credit on a non-fatal boot with at least one valid packet.",
+      "Fix the documentation/CLI mismatch for check path/to/firmware.",
+      "Include gateway evidence (SIGHT/ROGUE/REPLAY/SUMMARY) in report.html, not only in terminal output; the report currently shows only validation.json, renode warnings and tag-sample.log.",
+      "Summarize the 64 SipHash vector PASS lines instead of printing them all, to keep check output readable.",
+      "For a 2-hour lab slot with 90 students, split the work into two labs or reduce to four TODOs (crypto/packet one week, journal/twin the next); median student needs about 2-3 hours as written.",
+      "Require students to paste check output before the TA hands out hints; the hint ladder is otherwise well scoped."
+    ],
+    "quote": "This is a genuinely good embedded-security lab with a precise contract and strong grader, but fix the 30% free score for doing nothing and give students the gateway evidence in the report.",
+    "review": {
+      "verdict": "adopt-with-changes",
+      "median_student_minutes": 150,
+      "required_changes": [
+        "Make the untouched starter score lower (clone-rejection and evidence-line checks should not pass on a fatal boot / zero valid packets).",
+        "Fix check path/to/firmware documentation or CLI argument handling.",
+        "Add gateway evidence (or a readable rejection summary) to report.html so students can diagnose rogue/replay/recovery behavior.",
+        "Condense the 64 SipHash vector PASS lines and the Zephyr build output in run-twin/check display.",
+        "Split into two 2-hour lab sessions or trim the scope to fit a 2-hour slot for 90 students with PhD TAs."
+      ],
+      "learning_goals_covered": [
+        "SipHash-2-4 including partial final blocks and endianness",
+        "key ratcheting with domain separation and persistent epoch state",
+        "authenticated packet construction with EID/MAC and constant-time verification",
+        "flash write semantics (1-to-0 bits, page erase), CRC32 records and separate commit word",
+        "torn-write, corrupted-record and reboot recovery with lease reservation to avoid epoch reuse",
+        "flash wear and energy accounting under a fixed budget",
+        "end-to-end BLE swarm behavior: rotation, untrusted clone rejection, replay rejection and power-cut recovery"
+      ],
+      "cheating_risks": [
+        "Untouched starter already passes 3/10 checks (gateway boot, vacuous clone rejection, evidence-line existence), giving free partial credit.",
+        "Under-reporting energy is caught by cross-checking against trusted write/erase counters, though only a lower-bound comparison was observed.",
+        "Printing fake GHOST_STATE_READY/GHOST_ENERGY lines is caught by per-boot duplicate-line parsing and GHOST_FATAL detection.",
+        "Hard-coding the worked fixture fails because per-tag seeds and sectors vary; orphaned object inspection blocks extra globals/library calls and inline asm.",
+        "A verify-always-true shortcut would fail the graded 139-check tamper suite, but the twin alone mostly tests the build side, so students should be told the native suite gates the protocol point."
+      ]
+    }
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

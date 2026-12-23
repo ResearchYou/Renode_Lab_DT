@@ -1,0 +1,133 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk09--sofia-martins--20261223T111142Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk09",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 141273,
+        "output": 1831,
+        "reasoning": 1216
+      },
+      "wall_seconds": 224.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 22.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 200597,
+        "output": 1435,
+        "reasoning": 790
+      },
+      "wall_seconds": 98.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:12:23Z",
+      "wall_seconds": 173.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.675,
+      "memory_peak_bytes": 1115807744,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:15:42Z",
+      "wall_seconds": 74.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 38.186,
+      "memory_peak_bytes": 1092800512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 341870,
+    "output": 3266,
+    "reasoning": 2006
+  },
+  "wall_seconds": 323.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 45,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The sentence 'the newest state is never lost even if the sector was full' next to 'Erase-then-program is not atomic' confused me until I reread the power-cut paragraph and understood the reset never happens between erase and program.",
+        "minutes": 5,
+        "resolved_by": "rereading problem.md 'Level 3' section"
+      }
+    ],
+    "confusing_terms": [
+      "YK-MOCK / YKMOCK1 (appear in boot string and GET_INFO but are not defined in the glossary)",
+      "PSIZE x32, SER, SNB, STRT (flash register abbreviations in the driver table, never expanded)",
+      "HID (expanded as 'USB Human Interface Device' but its role in the mock host is only implied)"
+    ],
+    "best_moment": "Seeing 'TOKEN: restored counter=4' after the simulated power cut, and then 28/28 checks passing on the first run with restore_state written.",
+    "worst_moment": "Seeing the three power-cut checks fail after run 1 and worrying for a moment that my persist_state was wrong, until the boot log showed it was simply not being read back yet.",
+    "suggestions": [
+      "Expand or remove the flash register abbreviations (SER, SNB, STRT, PSIZE x32) in the driver table, or say they are hidden inside the given functions.",
+      "Define YK-MOCK and YKMOCK1 in the glossary since they appear in output and are graded.",
+      "Rephrase 'the newest state is never lost even if the sector was full' to say plainly that the harness never cuts power between erase and reprogram.",
+      "Add one sentence to 'How to work' noting that the log will show a persist line even before restore_state exists, so the first-run warnings are expected."
+    ],
+    "quote": "It is a very clearly written lab for its two flash functions, but read the glossary first, because the flash register initials and the YK-MOCK strings are never explained."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

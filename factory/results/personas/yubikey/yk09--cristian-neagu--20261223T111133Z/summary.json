@@ -1,0 +1,115 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk09--cristian-neagu--20261223T111133Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk09",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 208458,
+        "output": 1387,
+        "reasoning": 1099
+      },
+      "wall_seconds": 275.9,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:11:47Z",
+      "wall_seconds": 160.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.413,
+      "memory_peak_bytes": 1122209792,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:14:53Z",
+      "wall_seconds": 72.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 41.965,
+      "memory_peak_bytes": 1136664576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 208458,
+    "output": 1387,
+    "reasoning": 1099
+  },
+  "wall_seconds": 275.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 18,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "After the reset the counter restarted at 1 and the old replays were accepted; I had not filled in the persist/restore TODOs.",
+        "minutes": 4,
+        "resolved_by": "report hint and problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "why the sector starts reading 0 instead of 0xFF",
+      "what 'compact' means exactly at boot"
+    ],
+    "best_moment": "Seeing restored counter=4 in the UART log right after the reset and all the red checks flipping green in one run.",
+    "worst_moment": "The first run burned 2-4 minutes just to confirm the TODOs were the only thing missing.",
+    "suggestions": [
+      "Put the exact boot log line the checker expects in the problem statement so I don't have to guess the wording."
+    ],
+    "quote": "Two runs and all 28 checks green, I just had to fill in two functions with the helpers they already gave me."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
