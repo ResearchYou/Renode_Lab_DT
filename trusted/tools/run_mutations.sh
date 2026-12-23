@@ -14,8 +14,8 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_DIR="$ROOT/trusted/mutations"
 REF="$ROOT/reference/firmware"
-IMAGE="${IMAGE:-renode-lab/bms:bms07}"
-OUT_ROOT="${BMS08_RUNS:-$HOME/lab-runs/bms08}"
+IMAGE="${IMAGE:-renode-lab/bms:bms09i}"
+OUT_ROOT="${BMS09_RUNS:-$HOME/lab-runs/bms09}"
 
 build() {
     for patch in "$MUT_DIR"/*.patch; do
@@ -24,7 +24,7 @@ build() {
         rm -rf "$dest"
         cp -r "$REF" "$dest"
         (cd "$dest" && git apply "$patch")
-        echo "lab run --image $IMAGE --id bms08-$name --out $OUT_ROOT/$name --firmware /tmp/$name --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output"
+        echo "lab run --image $IMAGE --id bms09-$name --out $OUT_ROOT/$name --firmware /tmp/$name --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output"
     done
 }
 
@@ -49,6 +49,8 @@ def find_results(name):
     candidates = [
         root / name / "output" / "output" / "results.json",
         root / name / "output" / "results.json",
+        root / ("bms09-" + name) / "output" / "output" / "results.json",
+        root / ("bms09-" + name) / "output" / "results.json",
         root / ("bms08-" + name) / "output" / "output" / "results.json",
         root / ("bms08-" + name) / "output" / "results.json",
     ]
@@ -57,8 +59,8 @@ def find_results(name):
             return p
     for p in sorted(root.rglob("results.json")):
         parts = p.parts
-        if any(part == name or part == "bms08-" + name or part.startswith("bms08-rv-" + name)
-               for part in parts):
+        if any(part == name or part == "bms09-" + name or part == "bms08-" + name
+               or part.startswith("bms08-rv-" + name) for part in parts):
             return p
     return None
 

@@ -57,3 +57,48 @@ Never killed by any mutant: `chain-crc`, `contactor-under-load`, `chain-utilizat
   the check fails only for `|I| > 50 A`, so it cannot fail on this plan.
 - `chain-utilization`: all 17 runs pass; the busiest segment ranges from 5.2 %
   (`bms08-measure-slow`) to 12.7 % (`bms08-address-fixed`), far below the 40 % limit.
+## Mutant matrix (bms09)
+
+Image `renode-lab/bms:bms09i` (digest
+`sha256:a4bffaa2d73c472d6eb61e3552e42e254967210d5b5809d7ed1054e4d30e7155`), command
+`/workspace/scripts/entrypoint.sh`, `--collect /workspace/output`, one run per mutant, ids and
+outputs under `~/lab-runs/bms09/`. Baseline `bms09-ref` with `--firmware reference/firmware`:
+exit 0, 15/15 checks, score 29/29, `contactor-under-load: PASS 1 openings, all at |I| <= 50 A`
+(`~/lab-runs/bms09/bms09-ref/`). The untouched starter `bms09-starter` (no `--firmware`): exit
+1, 3/15 checks, 12 failed ids (`auto-address measure-rate snapshot-sync limits-rate precharge
+comms-loss bad-record chain-utilization charge-taper thermal soc-accuracy balancing`), same 12
+failed ids as `bms07-rv-starter`.
+
+| Mutant | exit_code | Failed check ids | Run id |
+|---|---:|---|---|
+| crc_not_checked | 1 | bad-record | bms09-crc_not_checked |
+| no_retry | 1 | bad-record | bms09-no_retry |
+| address_fixed | 1 | auto-address precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing | bms09-address_fixed |
+| measure_slow | 1 | measure-rate | bms09-measure_slow |
+| no_snapshot | 1 | measure-rate snapshot-sync precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing | bms09-no_snapshot |
+| limits_slow | 1 | limits-rate bad-record charge-taper | bms09-limits_slow |
+| precharge_no_timeout | 1 | precharge charge-taper thermal | bms09-precharge_no_timeout |
+| comms_loss_ignored | 1 | comms-loss bad-record | bms09-comms_loss_ignored |
+| stale_record_used | 1 | bad-record | bms09-stale_record_used |
+| open_under_load | 1 | contactor-under-load thermal | bms09-open_under_load |
+| no_taper | 1 | charge-taper thermal | bms09-no_taper |
+| uv_ignored | 1 | undervoltage thermal soc-accuracy | bms09-uv_ignored |
+| ot_ignored | 1 | thermal | bms09-ot_ignored |
+| soc_no_ocv | 1 | soc-accuracy | bms09-soc_no_ocv |
+| soc_sign | 1 | soc-accuracy | bms09-soc_sign |
+| balance_always | 1 | charge-taper undervoltage thermal soc-accuracy balancing | bms09-balance_always |
+
+All five bms08 survivors are now killed: `crc_not_checked`, `no_retry`,
+`stale_record_used` (each fails `bad-record`), `open_under_load` (`contactor-under-load`,
+`thermal`), `soc_no_ocv` (`soc-accuracy`: worst rest error 2.10 % at 40.907 s vs the 2 %
+tolerance; `bms09-ref` worst rest error 0.99 % at 37.007 s). `uv_ignored` also fails
+`thermal` and `soc-accuracy` after its patch stopped implementing both discharge-table legs;
+all 11 mutants that died in bms08 still die.
+
+Never killed by any mutant: `chain-crc`, `chain-utilization` (was `chain-crc`,
+`contactor-under-load`, `chain-utilization`; `contactor-under-load` is now killed by
+`open_under_load`).
+
+Host checks on `bms09-hosttests2`: `./test_main` `16 tests, all passed`; `pytest tests
+tools/tests` `73 passed in 16.88s`; `pack_sim.py` `TARGETS OK`; reference `./test_bms`
+`checks: 95 passed, 0 failed`; exit 0.

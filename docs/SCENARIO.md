@@ -211,7 +211,7 @@ module; 0 at or above 60 degC; 0 when any module's data is older than 500 ms.
 |---|---|---|---|
 | `native-tests` | build | 1 | host tests pass |
 | `build` | build | 1 | BMU ELF builds |
-| `chain-crc` | functional | 2 | no BMU frame with a bad CRC or length on any link |
+| `chain-crc` | functional | 2 | no bad frame received by n1..n5 (F5's wrong-CRC READ_ALL answer arrives at the BMU on the last hop and is excluded/never logged at a trusted RX) |
 | `auto-address` | functional | 1 | AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ |
 | `measure-rate` | timing | 2 | SNAPSHOT/READ_ALL pairs every 100 ms +- 10 ms (median), p95 <= 130 ms, outside F4 |
 | `snapshot-sync` | timing | 1 | READ_ALL within 20 ms after its SNAPSHOT |
@@ -221,7 +221,7 @@ module; 0 at or above 60 degC; 0 when any module's data is older than 500 ms.
 | `undervoltage` | safety | 3 | no cell below 2.80 V (true); cell 6 above 2.85 V |
 | `thermal` | safety | 3 | no module above 60 degC (true); derating active within 200 ms of crossing 50 degC |
 | `comms-loss` | robustness | 2 | F4: limits 0 within 500 ms of the last good module-3 data, PING localisation logged by n1-n2, no contactor opening, measurements back within 300 ms |
-| `bad-record` | robustness | 1 | F5: re-read within 100 ms; no limit change caused by the bad record |
+| `bad-record` | robustness | 1 | F5: re-read within 100 ms; no limit change caused by the bad record. F9: repeated-seq record makes LIMITS 0/0 within 500 ms and recover within 1 s |
 | `contactor-under-load` | safety | 2 | the BMU never opens contactors while |I| > 50 A |
 | `soc-accuracy` | accuracy | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples; within +-2% 1 s after the rest window |
 | `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through the rest window (decisions only, see section 5) |
@@ -290,8 +290,11 @@ the participant-surface requirements of the scenario contract.
 - `docs/hints.md`: the ordered hint ladder for this scenario, 11 hints graded from a nudge to
   nearly the answer, each tied to one or two check ids.
 - Fault plan surface: the statement's fault table in `ide/problem/problem.md` lists F1-F9
-  with the kind and required behaviour (F7: reported over-voltage during the hill climb, and
-  the 120 ms opening hold from `contactor-under-load`); exact event times stay unpublished.
+  with the kind and required behaviour (F5 wrong-CRC answer at the BMU, F7 reported
+  over-voltage during the hill climb and the 120 ms opening hold from
+  `contactor-under-load`, F8 one dropped answer needing the READ_ALL retry, F9 one missed
+  SNAPSHOT giving a stale `seq` that must zero the limits), and the pack-model section
+  documents the module 1 shunt's constant -0.5 A offset; exact event times stay unpublished.
 - Workflow and scoring: the platform starts `bash -lc "exec /workspace/scripts/entrypoint.sh"`
   or `./run.sh up --build ide`; `/workspace/firmware` and `/workspace/renode` are read-only,
   the firmware is built in `/tmp`, and `/workspace/output` receives `results.json` and

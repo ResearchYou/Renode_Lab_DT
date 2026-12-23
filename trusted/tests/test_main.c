@@ -367,8 +367,8 @@ static void voltage_sags_and_the_rc_pair_relaxes(void)
     pack_step(&ps, &pp, &pin);
     /* V = OCV(soc after the step) - I R0 - V1, and the pair builds toward I R1 by one step. */
     CHECK_EQ(ps.current, 60);
-    CHECK_NEAR(ps.v1[0], 50.0 * 0.0015 * 0.6 / 20.0, 1e-15);
-    CHECK_NEAR(ps.v[0], pack_ocv(ps.soc[0]) - 50.0 * 0.002 - ps.v1[0], 1e-15);
+    CHECK_NEAR(ps.v1[0], 60.0 * 0.0015 * 0.6 / 20.0, 1e-15);
+    CHECK_NEAR(ps.v[0], pack_ocv(ps.soc[0]) - 60.0 * 0.002 - ps.v1[0], 1e-15);
     pin.contactor = PACK_CONTACTOR_OFF;
     double v1_before = ps.v1[0];
     steps(34); /* about one tau (20 pack s): the pair keeps (1 - 0.6/20)^34 */
