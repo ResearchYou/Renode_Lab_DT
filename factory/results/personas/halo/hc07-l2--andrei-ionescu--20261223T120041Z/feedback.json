@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 15,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["CONFIG_TICKLESS_KERNEL", "Kconfig help text that names the bugs"],
+  "best_moment": "All 11 checks went green on the very first run after fixing the three concurrency faults in one pass.",
+  "worst_moment": "Opening Kconfig and seeing the three bug names spelled out in the help comment, which made the hackathon less of a diagnosis exercise.",
+  "suggestions": ["Move the bug descriptions out of firmware/Kconfig help text so participants actually have to diagnose them from the report and incident logs.", "Give the report the exact expected vs observed param_crc and CRC history per command to speed up debugging without hints."],
+  "quote": "A solid RTOS concurrency exercise with a realistic report, though the Kconfig comment spoils the bugs and the Zephyr build flow is not what I use at work."
+}

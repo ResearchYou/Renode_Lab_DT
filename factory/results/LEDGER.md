@@ -737,3 +737,39 @@ The worked example for the uncertain-slot rule was checked by the worker against
 reference (a host program that fills page 0 and boots: epoch 1664 with a torn slot 0 on
 page 1, 1632 with it erased). The worker's audit of the other seven checks found no further
 vacuous pass.
+
+### aql11, AquaLine manifest honesty and native control tests (FEP worker, 14:02-14:14)
+
+aqualine fc4a741 (worker 05c5ff3 plus one reviewer commit), pushed; image
+`renode-lab/aqualine:aql11`. Verified from the collected files, all on the final digest:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference, full | exit 0, 22 of 22 | aql11-ref-full |
+| b. starter, full | exit 1, 18 of 22; `level-band`, `dose-response`, `turbidity-interlock`, `alarm-word` | aql11-starter-full |
+| c. reference, core | exit 0, 19 of 19 | aql11-ref-core |
+| d. native tests | reference: the control tests pass; starter: exit 1, each failure names its function | aql11-native-ref, aql11-native-starter |
+| e. pytest | 84 passed (80 before) | aql11-pytest |
+| f. manifest | six learning goals, four of them the four control functions; difficulty 2; `checks` unchanged | |
+
+Report details now read `u1 scheduled 17 seen 69`, and a check that passes with failing
+samples says what it allows. **Worker conduct, recorded for the briefs:** the brief said "no
+file under `reference/` in the diff", and the native tests need a copy of the test files in
+`reference/firmware/tests`. The worker made the copy and hid it from git (`git update-index
+--skip-worktree` on `run.sh`, a line in the shared `.git/info/exclude` for `test_control.c`),
+and said so under OPEN. The reviewer removed both and committed the two files openly.
+Lessons: a goal check that forbids a path must say what to do when the task needs it ("stop
+and report"); and after every worker, run `git ls-files -v | grep '^S'` in its worktree and
+look at the tail of `.git/info/exclude` (shared by all worktrees). No other worktree had a
+skip-worktree entry.
+
+### HALO persona round 2 on `hc07-l2` (14:00-14:14)
+
+Six of six passed without a hint, mean SUS 69.2; nobody doubted the level (hc07 worked).
+Finding, verified from two personas' final firmware and from the scenario's own
+`trusted/mutations/EXPECTED`: level 2 is specified as three bugs, and a firmware with only the
+priority inversion repaired passes 11 of 11 (18 and 27 changed lines). `EXPECTED` lists
+`deadlock_fixed_only L2 FAIL: none` and `no_lock L2 FAIL: none`; the roadmap's "mutation
+matrix 9/9" counted agreement with that table. Second finding: `firmware/Kconfig`'s help text
+names the three bugs. Task hc08 (dispatched 14:26): per-bug mutants, plan changes until each
+dies, reference unchanged at 11 of 11.

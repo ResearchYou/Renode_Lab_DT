@@ -1,0 +1,139 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc07-l2--darius-stan--20261223T120053Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 142,
+      "minutes": 142.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1373547,
+        "output": 9915,
+        "reasoning": 23824
+      },
+      "wall_seconds": 905.6,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:02:54Z",
+      "wall_seconds": 97.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.078,
+      "memory_peak_bytes": 1752608768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:05:47Z",
+      "wall_seconds": 203.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 107.692,
+      "memory_peak_bytes": 1760878592,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T12:11:10Z",
+      "wall_seconds": 285.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 112.738,
+      "memory_peak_bytes": 1741975552,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 1373547,
+    "output": 9915,
+    "reasoning": 23824
+  },
+  "wall_seconds": 905.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 5,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "HK was 10 ms late from 2 s and missing after DUMP_LOG; I did not know C locks or priority inversion at first",
+        "minutes": 35,
+        "resolved_by": "reading the incident files and code comments"
+      },
+      {
+        "what": "one late HK and two param_crc mismatches during the 6 s command burst",
+        "minutes": 20,
+        "resolved_by": "moved commands out of the ISR and stopped CAL from holding the params lock"
+      }
+    ],
+    "confusing_terms": [
+      "critical section",
+      "priority inheritance",
+      "torn read",
+      "semaphore vs mutex",
+      "parameter image CRC"
+    ],
+    "best_moment": "Seeing all 11 checks green after only three submits, with p99 latency at 0.2 ms.",
+    "worst_moment": "The first report showed everything red and DUMP_LOG deadlocked with no obvious C error to fix.",
+    "suggestions": [
+      "problem.md has too much text; put the input/output examples and failing frames near the top",
+      "show in the report which lock or task caused each late HK",
+      "give the starter a short comment on the wire contract instead of making us read the whole header"
+    ],
+    "quote": "Honestly I understood like half the problem text, but the report and the code comments were enough to get all the checks green, and the simulator is cool."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

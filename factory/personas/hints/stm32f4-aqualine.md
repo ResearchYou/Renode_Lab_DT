@@ -1,12 +1,13 @@
 # Hint ladder: stm32f4-multi/modbus-water-plant (AquaLine PLC)
 
 ## Hint 1: where to start
-Run the untouched firmware once. The bus checks pass (`crc-valid`, `poll-coverage`,
-`register-map`, `hmi-heartbeat`, `poll-period`, timing and robustness checks) and the plant
-checks fail (`level-band`, `chlorine-band`, `turbidity-interlock`, `failsafe-dose`,
-`pump-cycling`): the starter keeps pump off, dose 0, valve open and alarm word 0. Everything
-you write is the four TODO functions in `firmware/src/control.c`; `actions.c` calls them on
-every reply through `control_cycle()`. Read "Your task" in problem.md and `control.h` first.
+Run `firmware/tests/run.sh` first: the frame tests pass and the control sample tests fail on
+the four stubs, naming each function. On the untouched twin the bus checks and
+`chlorine-band`, `failsafe-dose` and `pump-cycling` pass; the starter keeps the pump off at
+0 %, dose 180 mL/h, valve open and alarm word 0, and fails `level-band`, `dose-response`,
+`turbidity-interlock` and `alarm-word` (18 of 22). Everything you write is the four TODO
+functions in `firmware/src/control.c`; `actions.c` calls them on every reply through
+`control_cycle()`. Read "Your task" in problem.md and `control.h` first.
 
 ## Hint 2: the controller runs on every reply
 `control_cycle()` is called after every tank poll, analyzer reply and pump reply, and the

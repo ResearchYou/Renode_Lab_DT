@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 5,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "HK was 10 ms late from 2 s and missing after DUMP_LOG; I did not know C locks or priority inversion at first", "minutes": 35, "resolved_by": "reading the incident files and code comments"},
+    {"what": "one late HK and two param_crc mismatches during the 6 s command burst", "minutes": 20, "resolved_by": "moved commands out of the ISR and stopped CAL from holding the params lock"}
+  ],
+  "confusing_terms": ["critical section", "priority inheritance", "torn read", "semaphore vs mutex", "parameter image CRC"],
+  "best_moment": "Seeing all 11 checks green after only three submits, with p99 latency at 0.2 ms.",
+  "worst_moment": "The first report showed everything red and DUMP_LOG deadlocked with no obvious C error to fix.",
+  "suggestions": [
+    "problem.md has too much text; put the input/output examples and failing frames near the top",
+    "show in the report which lock or task caused each late HK",
+    "give the starter a short comment on the wire contract instead of making us read the whole header"
+  ],
+  "quote": "Honestly I understood like half the problem text, but the report and the code comments were enough to get all the checks green, and the simulator is cool."
+}
