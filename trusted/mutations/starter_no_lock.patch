@@ -1,0 +1,48 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -17,7 +17,6 @@
+     uint8_t frame_buf[HALO_OVERHEAD + HALO_HK_LEN];
+     size_t len;
+ 
+-    k_sem_take(&info_lock, K_FOREVER);
+     {
+         struct meteo_snapshot snap;
+ 
+@@ -32,7 +31,6 @@
+         hk.cmd_count = uplink_cmd_count();
+         hk.param_crc = params_crc();
+     }
+-    k_sem_give(&info_lock);
+     halo_hk_pack(&hk, payload);
+     len = halo_frame_build(HALO_T_HK, payload, sizeof(payload), frame_buf, sizeof(frame_buf));
+     for (size_t i = 0; i < len; i++) {
+--- a/src/infobus.c
++++ b/src/infobus.c
+@@ -44,8 +44,6 @@
+ {
+     uint16_t seq;
+ 
+-    k_sem_take(&info_lock, K_FOREVER);
+     seq = publish_seq;
+-    k_sem_give(&info_lock);
+     return seq;
+ }
+\ No newline at end of file
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -74,7 +74,6 @@
+     uint16_t seq = (uint16_t)(t_ms / METEO_PERIOD_MS);
+     struct meteo_snapshot snap;
+ 
+-    k_sem_take(&info_lock, K_FOREVER);
+     infobus_publish_begin_locked(seq, t_ms);
+     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
+         uint32_t cal_tick_ms =
+@@ -95,7 +94,6 @@
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+     infobus_publish_chk_locked(snap.chk);
+     logbook_add_meteo(&snap);
+-    k_sem_give(&info_lock);
+ }
+ 
+ void meteo_thread(void *p1, void *p2, void *p3)

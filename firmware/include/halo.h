@@ -201,7 +201,9 @@ struct meteo_snapshot {
     int16_t temp_cdeg;
     uint16_t chk;
 };
-void infobus_publish_locked(const struct meteo_snapshot *snap);
+void infobus_publish_begin_locked(uint16_t seq, uint32_t t_ms);
+void infobus_publish_values_locked(uint32_t pressure_pa, int16_t temp_cdeg);
+void infobus_publish_chk_locked(uint16_t chk);
 void infobus_snapshot_locked(struct meteo_snapshot *snap);
 uint16_t infobus_publish_seq(void);
 

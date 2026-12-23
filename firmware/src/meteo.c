@@ -65,16 +65,17 @@ static void meteo_calibrate(void)
     logbook_add_cal(stamp);
 }
 
-/* One meteo cycle: a pending CAL rebuilds the calibration table, then the
- * standard-atmosphere model is evaluated and the snapshot published. The whole cycle runs
- * under info_lock. A CAL command is serviced at the first 100 ms tick after the frame was
- * received (with a few ms of margin for the link and receiver latency). */
+/* One meteo cycle: updates the published snapshot in place under info_lock. A CAL command is
+ * serviced at the first 100 ms tick after the frame was received (with a few ms of margin
+ * for the link and receiver latency). */
 static void meteo_update(uint32_t boundary)
 {
     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
+    uint16_t seq = (uint16_t)(t_ms / METEO_PERIOD_MS);
     struct meteo_snapshot snap;
 
     k_sem_take(&info_lock, K_FOREVER);
+    infobus_publish_begin_locked(seq, t_ms);
     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
         uint32_t cal_tick_ms =
             ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
@@ -86,12 +87,13 @@ static void meteo_update(uint32_t boundary)
             k_sem_give(&cal_tick);
         }
     }
-    snap.seq = (uint16_t)(t_ms / METEO_PERIOD_MS);
+    snap.seq = seq;
     snap.t_ms = t_ms;
     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+    infobus_publish_values_locked(snap.pressure_pa, snap.temp_cdeg);
     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
-    infobus_publish_locked(&snap);
+    infobus_publish_chk_locked(snap.chk);
     logbook_add_meteo(&snap);
     k_sem_give(&info_lock);
 }
