@@ -424,15 +424,60 @@ def test_one_failing_fixture_per_implemented_id() -> None:
     assert [f(base_files()) for f in FAIL_FIXTURES] == IMPLEMENTED_IDS
 
 
-def test_failing_fixtures(tmp_path: Path) -> None:
-    for mutate in FAIL_FIXTURES:
-        files = base_files()
-        target = mutate(files)
-        root = write_tree(tmp_path / f"logs-{target}", files)
-        rc, data, output = run_validator(root, tmp_path / f"out-{target}")
-        assert rc == 1, (target, output)
-        assert data["passed"] is False, (target, output)
-        bad = failed_ids(data)
-        assert bad == {target}, (target, bad, output)
-        detail = next(c["detail"] for c in data["checks"] if c["id"] == target)
-        assert detail, (target, output)
+def assert_fails_only(tmp_path: Path, mutate: Any, target: str) -> None:
+    files = base_files()
+    mutated = mutate(files)
+    assert mutated == target
+    root = write_tree(tmp_path / f"logs-{target}", files)
+    rc, data, output = run_validator(root, tmp_path / f"out-{target}")
+    assert rc == 1, (target, output)
+    assert data["passed"] is False, (target, output)
+    bad = failed_ids(data)
+    assert bad == {target}, (target, bad, output)
+    detail = next(c["detail"] for c in data["checks"] if c["id"] == target)
+    assert detail, (target, output)
+
+
+# One failing-fixture test per implemented check id (goal check ps04-pytest).
+def test_failing_fixture_boot_ready(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_boot_ready, "boot-ready")
+
+
+def test_failing_fixture_production(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_production, "production")
+
+
+def test_failing_fixture_curtain_stop(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_curtain_stop, "curtain-stop")
+
+
+def test_failing_fixture_mute_and_return(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_mute_and_return, "mute-and-return")
+
+
+def test_failing_fixture_two_hand(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_two_hand, "two-hand")
+
+
+def test_failing_fixture_estop_reset(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_estop_reset, "estop-reset")
+
+
+def test_failing_fixture_hmi_no_motion(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_hmi_no_motion, "hmi-no-motion")
+
+
+def test_failing_fixture_comm_classify(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_comm_classify, "comm-classify")
+
+
+def test_failing_fixture_comm_benign(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_comm_benign, "comm-benign")
+
+
+def test_failing_fixture_input_discrepancy(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_input_discrepancy, "input-discrepancy")
+
+
+def test_failing_fixture_channel_loss(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_channel_loss, "channel-loss")
