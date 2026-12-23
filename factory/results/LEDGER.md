@@ -891,3 +891,23 @@ and the logs after 36 minutes, no run yet), qd01 (planning, no file yet), ps06 (
 in). The cluster was idle (one pod), so QuakeNet persona round 1 started at 15:16.
 An oddity to explain in hc08's review: the persona's solution still contains B2 and passes,
 while the reference with B2 put back fails six checks.
+
+### Owner answers and GhostTag round 12 (15:26-15:44)
+
+Owner, 15:26: governor `performance` on the nodes, yes, with a password card; the token mint
+is theirs; updater, PR #3 and Actions "you decide". Done: GitHub Actions disabled for the
+repository (reversible setting). Not done: PR #3 is blocked by branch protection (one
+approving review required, `lock_branch` on); that gate is the owner's and was not bypassed
+with admin rights. No history purge (decision recorded in STATUS). The first password card
+timed out after 15 minutes; a second one is opened after this commit.
+
+GhostTag round 12 on `gt18`: 5 of 5, no hints, mean SUS 71.0. gt18's grader fixes hold (the
+starter scores 1 of 10; with the image's `check.sh` no local/graded difference was reported).
+New, verified: no stack budget in the statement (3072 bytes; a 4096-byte local buffer kills
+every tag), an unkeyed EID passes the whole public sample, the statement does not say which
+functions run on the tag, the "hidden" suite prints its expected bytes. The uncertain-slot
+rule is still the main stuck point after the diagram. Task gt19 (FEP, 87163f09).
+
+VoltChain's image has an empty `/workspace/firmware` until the platform or a run fills it
+(`bms07-ls-probe`); its `tests/Makefile` builds `test_bms` without running it, so the local
+check is `make && ./test_bms`. To look at in the VoltChain round: whether the statement says so.
