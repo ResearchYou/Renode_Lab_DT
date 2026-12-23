@@ -22,6 +22,7 @@
 #define BMS_MEASURE_PERIOD_MS 100u
 #define BMS_STALE_MS 500u
 #define BMS_BAD_RECORD_REREAD_MS 100u
+#define BMS_OPEN_HOLD_MS 120u /* the check looks 120 ms before each opening */
 
 #define BMS_PRECHARGE_TIMEOUT_MS 400u
 #define BMS_PRECHARGE_GAP_MS 200u
@@ -366,11 +367,32 @@ static void bms_control(struct bms *bms, uint32_t at_ms)
     balance_update(&bms->bal, at_ms, bms->mv, &bms->lim_state, bms->current_da);
     bms_send_balance(bms);
 
+    /* The contactor-under-load check looks 120 ms before an opening: a fault that arrives
+     * while the current is within 50 A may open the mains only after the current has stayed
+     * inside the band for 120 ms (two 100 ms slots). A fault at |I| > 50 A waits in
+     * protect_update; when the current falls the safe timer starts from the first slot. */
+    if (!open_request) {
+        bms->open_safe_active = false;
+    } else if (bms->mains_closed) {
+        if (bms->current_da <= PROT_OPEN_MAX_DA && bms->current_da >= -PROT_OPEN_MAX_DA) {
+            if (!bms->open_safe_active) {
+                bms->open_safe_active = true;
+                bms->open_safe_since_ms = at_ms;
+            }
+            if (at_ms - bms->open_safe_since_ms < BMS_OPEN_HOLD_MS) {
+                open_request = false;
+                /* protect_update marks the open one-shot when it raises open_request; the
+                 * deferred open has not happened yet, so let the next slot request it again. */
+                bms->prot.opened = false;
+            }
+        }
+    }
     if (open_request && bms->mains_closed) {
         struct pdu_contactor_rsp rsp;
 
         if (pdu_contactors(PDU_STATE_OFF, &rsp) == 0) {
             bms->mains_closed = false;
+            bms->open_safe_active = false;
             printk("C PROTECT open flags=0x%02x current=%d\n", (unsigned)pflags, bms->current_da);
         }
     }

@@ -258,7 +258,7 @@ static void demand_profile_at_every_boundary(void)
         {1950, -20}, {2049, -20},  {2050, 5},    {2099, 5},    {2100, 20},
         {2499, 5},   {2500, 20},   {2549, 20},   {2550, -20},  {2649, -20},  {2650, 5},
         {2899, 5},   {2900, 20},   {3049, 5},    {3050, -20},  {3149, -20},  {3150, 5},
-        {3299, 5},   {3300, 50},   {3699, 50},   {3700, 50},   {3750, 50},   {3899, 50},
+        {3299, 5},   {3300, 60},   {3699, 60},   {3700, 60},   {3750, 60},   {3899, 60},
         {3900, 5},   {3999, 5},    {4000, 0},    {5000, 0},
     };
 
@@ -308,15 +308,15 @@ static void limits_clamp_the_current_both_ways(void)
     pin.chg_limit_a = 0.0; /* the classic charge cut-off */
     steps(1);
     CHECK_EQ(ps.current, 0);
-    /* The hill from tick 3300: a 30 A discharge limit holds the 50 A demand down. */
+    /* The hill from tick 3300: a 30 A discharge limit holds the 60 A demand down. */
     ps.tick = 3300;
     pin.dis_limit_a = 30.0;
     pack_step(&ps, &pp, &pin);
-    CHECK_EQ(ps.demand, 50);
+    CHECK_EQ(ps.demand, 60);
     CHECK_EQ(ps.current, 30);
     pin.dis_limit_a = 60.0; /* the limit lifts back */
     pack_step(&ps, &pp, &pin);
-    CHECK_EQ(ps.current, 50);
+    CHECK_EQ(ps.current, 60);
     PASS();
 }
 
@@ -366,7 +366,7 @@ static void voltage_sags_and_the_rc_pair_relaxes(void)
     pin.contactor = PACK_CONTACTOR_RUN;
     pack_step(&ps, &pp, &pin);
     /* V = OCV(soc after the step) - I R0 - V1, and the pair builds toward I R1 by one step. */
-    CHECK_EQ(ps.current, 50);
+    CHECK_EQ(ps.current, 60);
     CHECK_NEAR(ps.v1[0], 50.0 * 0.0015 * 0.6 / 20.0, 1e-15);
     CHECK_NEAR(ps.v[0], pack_ocv(ps.soc[0]) - 50.0 * 0.002 - ps.v1[0], 1e-15);
     pin.contactor = PACK_CONTACTOR_OFF;

@@ -126,7 +126,7 @@ demand clamped to the BMU's limits, and 0 unless the mains are closed). First ma
 | 3.0 - 13.0 | -12 (charge) | CC charge from the depot charger |
 | 13.0 - 16.0 | 0 | rest (OCV correction and balancing window) |
 | [19.5, 20.5), [25.5, 26.5), [30.5, 31.5) | -20 | regenerative braking |
-| 33.0 - 39.0 | 50 | the Feleacu hill |
+| 33.0 - 39.0 | 60 | the Feleacu hill |
 | 16.0 - 40.0, when `t >= 17` and `(t - 17) mod 4 < 1` | 20 | accelerations |
 | 16.0 - 40.0 otherwise | 5 | city cruising |
 | 40.0 - | 0 | parked |
@@ -142,11 +142,11 @@ applied every 100 ms to the true values):
 | Target | No BMU | Table BMU |
 |---|---|---|
 | cell 13 crosses 4.15 V / 4.20 V | 8.17 s / 12.01 s (OV), peak 4.214 V | 8.17 s, then 6 A; max 4.159 V |
-| cell 6 crosses 3.00 V / 2.80 V (hill) | 38.49 s / 38.89 s (UV) | min 2.978 V |
-| module 3 crosses 50 degC / max | 35.48 s / 67.7 degC (OT) | 35.53 s / 54.2 degC |
-| module 1 (normal) / module 2 (cell 6) max | 44.5 / 47.4 degC | 41.5 / 44.0 degC |
+| cell 6 crosses 3.00 V / 2.80 V (hill) | 37.49 s / 37.83 s (UV) | min 2.974 V |
+| module 3 crosses 50 degC / max | 34.56 s / 86.2 degC (OT) | 34.59 s / 54.19 degC |
+| module 1 (normal) / module 2 (cell 6) max | 53.0 / 57.2 degC | 43.8 / 46.6 degC |
 | true SoC at 3, 13, 40 s | | 71.3%, 79.3%, 47.9% |
-| cell 6 SoC at 40 s | -1.3% (over-discharged) | +0.1% |
+| cell 6 SoC at 40 s | -11.3% (over-discharged) | 0.0% |
 
 Only the first charge step (12 A to 6 A at 4.15 V) happens in a good run; the 2 A and 0 A steps
 are backstops. Passive balancing at 0.15 A moves a cell by well under 1 mV in the 3 s rest
@@ -162,6 +162,7 @@ window, so the balancing check grades the decisions, not their effect.
 | F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
 | F5 | first READ_ALL after 10.0 s | n4 | its record is sent with a wrong CRC | discard, re-read within 100 ms, no protection action on the bad data |
 | F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0) | time out after 400 ms, open all, retry once after 200 ms (succeeds), log the fault to STATUS flags |
+| F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4300 mV while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
 
 ## 7. What the participant builds (starter TODOs)
 
@@ -283,6 +284,9 @@ the participant-surface requirements of the scenario contract.
   them).
 - `docs/hints.md`: the ordered hint ladder for this scenario, 11 hints graded from a nudge to
   nearly the answer, each tied to one or two check ids.
+- Fault plan surface: the statement's fault table in `ide/problem/problem.md` lists F1-F7
+  with the kind and required behaviour (F7: reported over-voltage during the hill climb, and
+  the 120 ms opening hold from `contactor-under-load`); exact event times stay unpublished.
 - Workflow and scoring: the platform starts `bash -lc "exec /workspace/scripts/entrypoint.sh"`
   or `./run.sh up --build ide`; `/workspace/firmware` and `/workspace/renode` are read-only,
   the firmware is built in `/tmp`, and `/workspace/output` receives `results.json` and

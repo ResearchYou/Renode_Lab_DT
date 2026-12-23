@@ -40,6 +40,31 @@ void latch_snapshot(void)
 	log_line(text);
 }
 
+/* F7 (n2 only): an over-voltage sensor fault on module 2 cell 1 reports 4.300 V during
+ * 33.4-35.4 s of the hill climb, while the true cell stays normal. The latch/SNAP keep the
+ * true value; only the encoded record (what the BMU sees) carries the fault. */
+#define F7_MODULE_INDEX 2u
+#define F7_MV 4300u
+#define F7_START_TICK 3340u
+#define F7_END_TICK 3540u
+static bool f7_was_active;
+static void f7_apply_record(struct chain_record *r)
+{
+	bool active = node_index == F7_MODULE_INDEX && lat.tick >= F7_START_TICK &&
+		      lat.tick <= F7_END_TICK;
+
+	if (active) {
+		r->mv[0] = F7_MV;
+	}
+	if (active != f7_was_active) {
+		char text[48];
+
+		f7_was_active = active;
+		snprintk(text, sizeof(text), "FAULT F7 %s t=%u", active ? "start" : "end", now_us());
+		log_line(text);
+	}
+}
+
 size_t record_encode_latch(bool with_shunt, uint8_t *out)
 {
 	struct chain_record r = {.addr = node_addr};
@@ -54,6 +79,7 @@ size_t record_encode_latch(bool with_shunt, uint8_t *out)
 	r.ddegc[1] = lat.ddegc[1];
 	r.pack_da = lat.pack_da;
 	r.pack_10mv = lat.pack_10mv;
+	f7_apply_record(&r);
 	k_mutex_unlock(&display_mutex);
 	return chain_rec_encode(&r, with_shunt, out);
 }
