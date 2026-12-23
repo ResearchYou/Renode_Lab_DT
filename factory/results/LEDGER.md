@@ -426,3 +426,24 @@ passing set and 11 failing sets for `check_skypatch.py`, CLI test); `sp05-rv-gw1
 `gen_resc_gw.py` default reconciled to 50 s. The validator judges the 11 checks of spec
 section 7, but no node prints the station-side lines yet (`TS ... PROGRESS/ERASE/BOOT/
 ROLLBACK`, `DRV ... CUT`, `FLASH`): the README lists them for the bootloader, app and driver.
+
+### bms05, VoltChain image and labkit harness (metered worker, 11:13-12:10, sent back once)
+
+bms 6622ac7 (two commits), pushed. Image `renode-lab/bms:bms05` on the base image. Verified
+from the run logs:
+
+| Goal check | Result | Run |
+|---|---|---|
+| reference | exit 0, `passed=1 score=29/29 checks=15/15`, 223 s, 2.80 GB | bms05-ref |
+| starter | exit 1, `passed=0 score=7/29 checks=3/15`, 174 s, 2.57 GB | bms05-starter |
+| firmware with a syntax error | exit 1, `build: FAIL .../main.c:95:21: error: ...`, results.json and report written | bms05-broken |
+| starter native tests | compile (`make_exit=0`), `30 passed, 130 failed` | bms05-startertests |
+| no reference in the image | no reference directory, the reference-only helper name is absent | bms05-noref |
+
+Notes: the worker ended its first turn while a run was pending ("waiting on the probe run")
+and had to be sent back: say "never end your turn while a run is pending" in every brief.
+The brief's last check needed a name that exists only in the reference, so the worker
+extracted `derate_discharge_temp_da` in `reference/firmware/src/proto.c` (same arithmetic);
+the reference native suite (95 checks) was not re-run after that, only the scenario run.
+Still open from the assessment: the CMU and test BMU busy-wait. Next: reference native suite
+once, scenario.yaml, hints, measurements, mutation matrix.
