@@ -87,8 +87,8 @@ us: 2 ms guard plus 500 us margin). After waking, read `t = now_us() + netclock.
 if `t >= due + QN_SLOT_US - QN_SLOT_TAIL_US` you missed the slot, return without sending.
 In order: (1) if `retx.pending && retx.send_now`, call `send_frame(QN_TYPE_PICK, pick_seq,
 pick_payload, pick_plen)`, then `qn_retx_on_sent(&retx, pick_seq, sf, true)`; else if
-`pick_queued && !retx.pending`, clear `pick_queued`, send the PICK, record `pick_sf = sf`
-and call `qn_retx_on_sent(&retx, pick_seq, sf, false)`. (2) if `sf % QN_HEARTBEAT_EVERY_SF
+`pick_queued && !retx.pending`, clear `pick_queued`, send the PICK and call
+`qn_retx_on_sent(&retx, pick_seq, sf, false)`. (2) if `sf % QN_HEARTBEAT_EVERY_SF
 == 0`, build the 7-byte HEARTBEAT payload: `u32` network time of the first byte
 (`now_us() + netclock.offset_us`), status byte (bit 0 health.ok, bit 1 netclock.synced, bit
 2 detector.triggered), `u16` `health.rms_mg * 1000`, and send with seq `sf / 10`. Both
