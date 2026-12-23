@@ -663,3 +663,25 @@ untested. Manifest difficulty and time estimates stay estimates until humans try
 gt18 (GhostTag): preconditions for the checks a dead firmware passes, uncertain-slot diagram
 and worked example, check output, gateway logs in the report. hc07 (HALO): level consistency
 and wording. AquaLine round 3 on `aql10` with six personas, full level.
+
+### yk10, YubiKey flash wear check (FEP worker, 13:26-13:45)
+
+yubikey b89eed9, pushed; image `renode-lab/yubikey:yk10`. A trusted Renode hook
+(`sysbus SetHookBeforePeripheralWrite sysbus.flash_controller` in `renode/run_test.resc`)
+appends one line per write to FLASH_CR with SER and STRT set; `run_test.sh` empties the log
+before the run and counts it afterwards. Nothing the firmware prints is involved. Verified
+from the collected files, all three runs on the final digest:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference | exit 0, 29 of 29, `flash_wear` erases=2 limit=4 | yk10-ref |
+| b. starter | exit 1, the same three failures as before, `flash_wear` passes (erases=0) | yk10-starter |
+| c. mutation: erase before every record write | exit 1, only `flash_wear` failed (erases=17 limit=4) | yk10-mut-erase |
+| d. manifest | 29 ids equal run a's | |
+| e. starter code | comment-only change against 864e5f1 | |
+| f. statement | no `Unhandled write` sentence; `YK-MOCK` in the glossary; top box naming the two functions | |
+
+The wording findings of round 9 are applied too (per-check hints for the three power-cut
+checks, level 2.1 recap, the non-atomic wording). The persona hint file is synced again. This
+closes the validity gap round 9 found; first mutation kept as a patch file in the scenario
+(`tests/mutations/erase_every_auth.patch`), the start of YubiKey's mutation matrix.

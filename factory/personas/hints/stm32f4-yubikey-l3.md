@@ -16,14 +16,16 @@ AUTH (`persist_state`), and read them back once at boot (`restore_state`).
 The flash driver and the record format are already in firmware/main.c. You do not design a
 layout or touch FLASH_CR. The helpers can turn the current RAM state into a record, tell you
 whether a slot is blank, and write a record into a slot. What should happen when no blank slot
-is left? If a write fails, print something with `uart_puts` so the log shows it.
+is left? If a write fails, print something with `uart_puts` so the log shows it. Erasing on
+every AUTH would wear real flash out: the `flash_wear` check counts sector erases during the
+run, so append into a blank slot and erase only when the sector is full.
 
 ## Hint 4: a fresh sector is not blank here
 In this emulator a word that was never erased reads 0x00000000, not 0xFFFFFFFF, so on the first
 boot no slot looks blank even though it holds nothing. Erase sector 1 when you have no free
 slot; and have `restore_state` leave the sector erased when it finds no valid record, so later
 writes find blank slots. Remember the sector is the only place the state lives between an
-erase and the next write; this lab never cuts power there.
+erase and the next write; the lab never cuts power between the erase and the write that follows.
 
 ## Hint 5: the newest record is the highest counter
 Do not take the last valid slot: after a boot compacts the sector, slot 0 holds the restored
