@@ -1220,3 +1220,32 @@ Queued as a labkit task; the baseline of each scenario is re-measured by its goa
 it cannot go stale silently. GhostTag went the other way in gt18 (dead firmware gets no
 free checks, 3 of 10 to 1 of 10); where "not reached" is the honest verdict that is better
 than a baseline, and aql12 Part D asks for the numbers needed to decide it for AquaLine.
+
+## Engine capacity, second look (18:55)
+
+| Time | Open streams | First token | Note |
+|---|---|---|---|
+| 18:07 | 9 (6 workers, 3 sessions) | 81 s (not streamed, whole answer) | |
+| 18:10 | 9 | 74 s | |
+| 18:15 | 9 | 80 s | |
+| 18:43 | 8 (gt19 done) | 108 s | |
+| 18:49 | 5 (sessions paused 18:46) | 133 s | |
+| 18:54 | 5 | 134 s | |
+
+The wait did not fall when I took three streams away, so "saturated at nine" was the wrong
+reading. With `ready_workers: 2` the simplest model that fits is two requests served at a
+time, the rest queued. Then the number of workers above two or three buys nothing, a wave of
+eight is eight tasks each four times slower, and every time limit I put in a brief this
+afternoon was fiction. Not proven: I cannot see the engine's queue, and I do not know
+whether anyone else uses it.
+
+Done at 18:46: the three running QuakeNet sessions (Ana in block 1 with two runs and the
+same false PICK at 26.05 s, hint 4 taken; Ioana in block 5, 137 of 240 minutes, one run;
+Sofia in block 3, 62 minutes, two runs) were given `plan.json` and `progress.json`
+reconstructed from their block directories (the reconstructed minutes equal the state's:
+136.6 and 62.0) and stopped with SIGTERM to their process groups. They continue with
+`session.py resume --session ~/lab-sessions/qn06--<persona>--20261223T1516*` when the
+engine has room. Four of four personas who reached the detector hit the false PICK.
+
+Rule now in STATUS: at most 4 streams in total, persona rounds only between worker waves.
+Question for the owner: is two the intended capacity, and can it be raised?
