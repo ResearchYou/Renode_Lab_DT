@@ -1,12 +1,13 @@
+diff --git a/src/proto.c b/src/proto.c
+index f10722c..fb43348 100644
 --- a/src/proto.c
 +++ b/src/proto.c
-@@ -154,24 +154,9 @@
+@@ -154,25 +154,11 @@ static uint32_t derate_discharge_temp_da(uint32_t base, int16_t hottest_dc)
  
  static uint16_t discharge_table(uint16_t vmin_mv, int16_t hottest_dc)
  {
 -    uint32_t base;
-+    uint32_t base = LIMITS_DIS_MAX_DA;
- 
+-
 -    if (vmin_mv < LIMITS_DIS_CUT_MV) {
 -        base = 0u;
 -    } else if (vmin_mv < LIMITS_DIS_ZERO_MV) {
@@ -23,7 +24,12 @@
 -    } else {
 -        base = LIMITS_DIS_MAX_DA;
 -    }
+-    return (uint16_t)derate_discharge_temp_da(base, hottest_dc);
++    uint32_t base = LIMITS_DIS_MAX_DA;
++
 +    (void)vmin_mv;
-     return (uint16_t)derate_discharge_temp_da(base, hottest_dc);
++    (void)hottest_dc;
++    return (uint16_t)derate_discharge_temp_da(base, LIMITS_TEMP_DERATE_DC);
  }
  
+ void limits_init(struct limits_state *l)

@@ -57,7 +57,7 @@ open and every cell bleeding. Times in the scripts are step indexes (1 step = 10
 `tools/check_bms.py RUN_DIR` checks the protocol rules of `docs/SCENARIO.md` section 8 from the
 n1..n5 logs only (never the BMU console): one `<id>: PASS|FAIL <details>` line each for
 `chain-crc`, `auto-address`, `measure-rate`, `snapshot-sync`, `limits-rate`, `precharge`,
-`comms-loss`, `bad-record`, `contactor-under-load` and `chain-utilization`, and a `not computed`
+`comms-loss`, `bad-record` (F5 bad record plus F9 stale seq), `contactor-under-load` and `chain-utilization`, and a `not computed`
 line for each physics check (`charge-taper`, `undervoltage`, `thermal`, `soc-accuracy`,
 `balancing`) until task bms-03c. Every FAIL names the time, the node and the evidence line; a
 check without its evidence FAILs with `not reached`. `tools/scenario.sh` builds the apps
@@ -65,7 +65,7 @@ check without its evidence FAILs with `not reached`. `tools/scenario.sh` builds 
 checker; `tools/tests/test_check_bms.py` has one passing and one failing synthetic excerpt per
 check.
 
-**Faults F4 and F5 and the lines added for the validator**
+**Faults F4-F5 and F7-F9 and the lines added for the validator**
 
 - F4 (CMU, n2 and n3): from 22.0 s to 22.8 s n2 drops its DOWN transmit frames (`main.c` TX
   thread) and n3 drops its UP receive bytes (`line_closed`), both ways. n2 and n3 log

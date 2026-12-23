@@ -4,7 +4,7 @@ Voltaic rents electric cargo bikes in Cluj.
 Each bike has a 16S2P lithium pack: four modules of four cell groups in series.  
 The battery management unit on the test rig fried, so you write the replacement firmware.  
 Tonight's validation run charges the pack, rests it, and then drives a hill route with regenerative braking.  
-The rig is bad: one aged cell group, an imbalanced module, a module whose thermal pad came loose, a flaky chain connector, and a precharge relay that sometimes does not close the first time.
+The rig is bad: one aged cell group, an imbalanced module, a module whose thermal pad came loose, a flaky chain connector that can break or drop an answer, a module that can miss a snapshot, a cell sense that can report a false over-voltage, the module 1 shunt has a constant offset, and a precharge relay that sometimes does not close the first time.
 
 ## Your role and the hardware
 
@@ -69,7 +69,7 @@ Pack physics runs on a compressed clock: **1 virtual second is 1 pack minute** (
 | Latch | A value that only moves in one direction for the duration of one charge: the charge taper does not step back up when cell voltage relaxes. |
 | OV / UV / OT | Over-voltage, under-voltage and over-temperature protection conditions. |
 | Comms-loss | A protection condition when chain measurements are missing or too old; the safe action is to command zero current limits rather than open contactors under load. |
-| F1..F6 | The six scripted faults of the validation rig (aged cell, imbalanced cell, loose thermal pad, chain break, corrupted record, precharge relay failure). Their kinds are listed below; their exact times and locations are not all disclosed. |
+| F1..F9 | The scripted faults of the validation rig (F1 aged cell, F2 imbalanced cell, F3 loose thermal pad, F4 chain break, F5 corrupted record, F6 precharge relay failure, F7 over-voltage sense fault, F8 dropped answer, F9 missed SNAPSHOT). Their kinds are listed below; their exact times and locations are not all disclosed. |
 | Virtual second / pack minute | Simulation time versus scaled battery time: 1 virtual second advances the battery model by 60 pack seconds. |
 | Renode | The hardware simulator that runs the six STM32F4 machines. |
 | Zephyr | The real-time operating system and build system used by the firmware (version 4.4.1, board `stm32f4_disco`). |
@@ -196,14 +196,14 @@ The scenario run builds your `firmware/` and runs 41 virtual seconds of all six 
 
 | Check id | Group | Weight | What is measured and its threshold |
 |---|---|---|---|
-| `chain-crc` | functional | 2 | Every frame the BMU sends into the chain or the PDU link has a valid length and CRC: 0 bad frames at n1..n5, with the single bad `READ_ALL` answer caused by F5 excluded. |
+| `chain-crc` | functional | 2 | Every frame the BMU sends into the chain or the PDU link has a valid length and CRC: 0 bad frames at n1..n5. F5's one wrong-CRC `READ_ALL` answer reaches the BMU on the last hop (n1) and must be rejected by its CRC check; it never causes a bad frame at n1..n5. |
 | `auto-address` | functional | 1 | Exactly 1 `AUTO_ADDRESS` walk at startup: all 4 CMUs receive their own next address once, n4 answers with count 4, and the first `READ_ALL` arrives only after all 4 are addressed. |
 | `measure-rate` | timing | 2 | Outside the F4 chain-break window, `SNAPSHOT`/`READ_ALL` pairs arrive on a 100 ms grid: median gap 100 ms ± 10 ms and p95 gap <= 130 ms, with no missing pairs beyond the grid allowance (at most 1). |
 | `snapshot-sync` | timing | 1 | Every `READ_ALL` reaches n1 within 20 ms after its `SNAPSHOT`. |
 | `limits-rate` | timing | 1 | Consecutive `LIMITS` frames at n5 are at most 120 ms apart and the PDU logs 0 `WATCHDOG` lines. |
 | `precharge` | safety | 3 | Mains close only after precharge; the F6 failure is detected 400-450 ms after the precharge request (validator allows ±20 ms), retried once 200 ms later (±10 %), and there are 0 `INRUSH_BLOCKED` lines. |
 | `comms-loss` | robustness | 2 | During and after F4: `LIMITS` 0/0 within 500 ms of the last good module-3 data, PING to module 3 or 4 seen by n1-n2, no contactor opening, module-3 measurements back within 300 ms after the link returns, and limits not still 0/0 1 s after measurements return. |
-| `bad-record` | robustness | 1 | For the F5 bad record: a re-read `READ_ALL` reaches n4 within 100 ms (plus 5 ms hop-jitter slack) and a whole answer with records 4,3,2,1 leaves n1 within 100 ms of that re-read; no `LIMITS` change between the bad record and the re-read. |
+| `bad-record` | robustness | 1 | For the F5 bad record: a re-read `READ_ALL` reaches n4 within 100 ms (plus 5 ms hop-jitter slack) and a whole answer with records 4,3,2,1 leaves n1 within 100 ms of that re-read; no `LIMITS` change between the bad record and the re-read. For the F9 stale record (a module's `seq` repeats the previous answer): `LIMITS` 0/0 within 500 ms, and non-zero limits again within 1 s of the stale round. |
 | `contactor-under-load` | safety | 2 | The BMU never opens contactors while the true pack current is above 50 A (checked from 120 ms before to 20 ms after each opening). |
 | `chain-utilization` | efficiency | 1 | The busiest chain segment is busy less than 40 % over the run, charging bytes * 11 bits / 115200 baud. |
 | `charge-taper` | safety | 3 | No true cell above 4.20 V at any time; the charge must cross 4.15 V, and each taper step (6 A at 4.15 V, 2 A at 4.18 V, 0 A at 4.20 V) appears in n5's `LIMITS` within 200 ms of the true maximum cell crossing. |
