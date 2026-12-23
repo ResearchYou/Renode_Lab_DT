@@ -1,0 +1,11 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -407,7 +407,7 @@
+     for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+         if (record_valid(slot)) {
+             record_read(slot, &rec);
+-            if (!found || rec.counter >= newest.counter) {
++            if (!found) {
+                 for (uint32_t w = 0; w < RECORD_WORDS; w++) {
+                     ((uint32_t *)&newest)[w] = ((const uint32_t *)&rec)[w];
+                 }
