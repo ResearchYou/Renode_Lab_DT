@@ -188,3 +188,31 @@ hints taken were hint 7 by number. 12 claims checked:
 - 1 by design, 1 not verified, 1 harness limit (checks per block), 1 opinion.
 
 Next: gt-11. See [personas/ghosttag/README.md](personas/ghosttag/README.md).
+
+## Restart on relay (2026-12-23)
+
+The orchestrator host was wiped after 2026-12-16 20:56. Everything between 12-15 12:55 (the
+last push) and the wipe was rebuilt from `cloud_s1:/srv/lab/contexts` and
+`/srv/lab/runs/_uploads` into `*/recovered` branches (see `../plans/STATUS.md`). The rows of
+this ledger for those 32 hours are lost; the raw runs remain on cloud_s1.
+
+### Wave 0: state assessments of the recovered trees (read-only, DeepSeek V4.1 Flash on FEP)
+
+Reports in `~/lab-reports/20261223/<name>.md`. Claims spot-checked against
+`/srv/lab/runs/<id>/log.txt` on cloud_s1: all held.
+
+| Task | Wall | Works (run id) | Does not / missing |
+|---|---|---|---|
+| as-yk YubiKey level 3 (`yubikey:bt02`) | 14 min, 9 runs | reference 28/28 (as-yk-ref), three identical reference runs, starter fails exactly LOW_NONCE_NOT_FULL, REPLAY_DISTANCE_2, REPLAY_SAME_SEQ (as-yk-starter), makehook attack denied; 33-38 s and 1.04 GiB per run | no scenario.yaml, SCENARIO.md, hints.md in the tree; no labkit results.json; a build failure writes no report; no pytest matrix (the `-goal` images held it); image on ubuntu:24.04 |
+| as-gt GhostTag (`ghosttag:gt15`) | 32 min, 20 runs | reference e2e passes three times with one validation.json hash, 66 pytest, native 139/139, starter fails, all nine red-team attacks refused; 110 s, 1.57 GiB | no scenario.yaml, SCENARIO.md, hints.md, MEASUREMENTS.md; validation.json instead of labkit results.json; mutation tests assert only non-zero |
+| as-ps PressGuard (no image) | 23 min, 12 runs | trusted C 48/48, 17 + 61 + 55 pytest, reference gate 148/148, network segment and all three segments with the reference channels pass every check the tools have (as-ps-segments: P/N/E 105/110/59 s wall, about 2 GiB each) | `run_plant.sh` passes west arguments in the wrong place; no validator for the spec's check list; participant surface is still the RP2040 placeholder; no image |
+| as-qn QuakeNet (no image) | 14 min, 11 runs | native 30/30, 85 + 38 pytest, four ARM builds, sensor and n7 smokes, end-to-end core network 6/6 (as-qn-net: 175 s wall, 3.0 GiB for seven machines, 45 virtual s) | no starter, problem.md, hints, image or labkit harness |
+| as-sp SkyPatch (`trusted/` only) | 21 min, 14 runs | C 9/9, pytest except one, gateway and test station build, one station takes the image (as-sp-gw-n1-v50: 136 s, 2.3 GiB) | `run_gateway.sh` default VIRT_S is never evaluated; one gateway-tools test disagrees with the generator default; three stations for 120 virtual s are OOM-killed at 4 GiB (as-sp-gw-n3-v120); no reference bootloader or app, raider, power-cut driver, validator, surface |
+
+Lessons:
+- A closed assessment brief (run what exists, change nothing, 20-run cap) took DeepSeek 14 to
+  32 minutes and came back accurate. The same model lost two hours on open spikes.
+- The namespace quota is 16 requested CPUs: four 4-CPU runs at a time. Eight workers queued
+  40 to 70 s per run; nothing was lost.
+- The repository on GitHub is public. Reference solutions and the SkyPatch test keys are
+  pushed there, as they were before the wipe.
