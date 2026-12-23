@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 11:35 (relay time).
+Last update: 2026-12-23 11:18 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -30,15 +30,15 @@ reviewer runs the goal check in the brief (with `--collect /workspace/output`), 
 |---|---|---|---|---|---|
 | ps04 | metered | PressGuard: validator through labkit, fixtures, run_plant.sh fix | `w1-ps04.txt` | `bfea6d0f-5c6f-47b3-9a2a-f6b85ff9a6d9`, 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 | 11:00 |
 | bms05 | metered | VoltChain: image `bms:bms05`, labkit harness, starter native tests compile | `w1-bms05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 601d3263-5cfc-4046-b6f0-0b7a50f0f8db | 11:13 |
-| sp05 | FEP | SkyPatch: gen_resc_gw default, validator on synthetic logs | `c-sp05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, b078e4e3-233d-4dae-ab87-6400c30850c9 | 11:30 |
-| aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:30, 100 min |
-| hc05 | FEP | HALO: scenario.yaml, SCENARIO.md gaps, hints (two levels), MEASUREMENTS.md | `w2-hc05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 7387a24b-f439-4a4b-913e-85b077b1e9a5 | 11:30, 80 min |
-| qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:30, 110 min |
-| gt17 | FEP | GhostTag: results.json and report through labkit; image `ghosttag:gt17` | `w2-gt17.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, d7adfcbd-e657-4dfa-98b4-726bf3e1fbef | 11:30, 100 min |
+| sp05 | FEP | SkyPatch: gen_resc_gw default, validator on synthetic logs | `c-sp05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, b078e4e3-233d-4dae-ab87-6400c30850c9 | 11:16 |
+| aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:16, 100 min |
+| hc05 | FEP | HALO: scenario.yaml, SCENARIO.md gaps, hints (two levels), MEASUREMENTS.md | `w2-hc05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 7387a24b-f439-4a4b-913e-85b077b1e9a5 | 11:16, 80 min |
+| qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:16, 110 min |
+| gt17 | FEP | GhostTag: results.json and report through labkit; image `ghosttag:gt17` | `w2-gt17.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, d7adfcbd-e657-4dfa-98b4-726bf3e1fbef | 11:16, 100 min |
 
 Persona round, YubiKey level 3 on `yubikey:yk08`, 60-minute sessions, 20-minute blocks, six
 personas (Andrei, Ana, Cristian, Ioana, Darius, Sofia): one background shell job of the
-orchestrator, id `bf52738fd`, started 11:33; logs `~/lab-sessions/logs/yk10-*.log`, results
+orchestrator, id `bf52738fd`, started 11:16; logs `~/lab-sessions/logs/yk10-*.log`, results
 `factory/results/personas/yubikey/yk08--*`. When it ends: write the round into
 `results/personas/yubikey/README.md` and the ledger, commit. Sessions that ended on a
 launcher error are void (move them to `~/lab-sessions/void/`).
