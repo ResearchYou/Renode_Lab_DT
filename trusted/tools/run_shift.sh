@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Build what is not built, generate the .resc and run one VanGate shift headless under Renode.
 #
-#     run_shift.sh GW_DIR SEED SECONDS OUT_DIR
+#     run_shift.sh GW_DIR SEED SECONDS OUT_DIR [CMAKE_OPT ...]
 #
 # Leaves OUT_DIR/n0.log ... n4.log, vangate.resc, meta.json, metrics.json, renode.time.
 # Env: VG_LEAKY=1 builds smoke_gw with LEAKY=1; VG_WORK (default /tmp/vg-work) is the build dir.
+# Extra CMAKE_OPT arguments are passed to west as -- -D<option>.
 set -euo pipefail
 
-if [ "$#" -ne 4 ]; then
-    echo "usage: run_shift.sh GW_DIR SEED SECONDS OUT_DIR" >&2
+if [ "$#" -lt 4 ]; then
+    echo "usage: run_shift.sh GW_DIR SEED SECONDS OUT_DIR [CMAKE_OPT ...]" >&2
     exit 2
 fi
 
@@ -16,6 +17,8 @@ GW_DIR="$(cd "$1" && pwd)"
 SEED="$2"
 SECONDS_RUN="$3"
 OUT_DIR="$4"
+shift 4
+CMAKE_OPTS=("$@")
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
@@ -24,6 +27,7 @@ LEAKY="${VG_LEAKY:-0}"
 TOTAL_START="$(date +%s.%N)"
 BUILD_START="$TOTAL_START"
 GW_NAME="$(basename "$GW_DIR")"
+GW_OPT_TAG="$(printf '%s' "${CMAKE_OPTS[*]:-}" | cksum | awk '{print $1}')"
 
 mkdir -p "$WORK"
 
@@ -43,17 +47,20 @@ fi
 
 GW_SUFFIX=""
 [ "$LEAKY" = "1" ] && GW_SUFFIX="-leaky"
-GW_BUILD="$WORK/build/gw-$GW_NAME$GW_SUFFIX"
+GW_BUILD="$WORK/build/gw-$GW_NAME$GW_SUFFIX-$GW_OPT_TAG"
 GW_ELF="$GW_BUILD/zephyr/zephyr.elf"
 if [ ! -f "$GW_ELF" ]; then
-    EXTRA=""
+    EXTRA=()
     if [ "$GW_NAME" = "smoke_gw" ]; then
-        EXTRA="-DLEAKY=$LEAKY"
+        EXTRA+=("-DLEAKY=$LEAKY")
     fi
-    # shellcheck disable=SC2086
+    for opt in "${CMAKE_OPTS[@]:-}"; do
+        [ -n "$opt" ] && EXTRA+=("-D$opt")
+    done
     "$WEST" build -p always -b stm32f4_disco -d "$GW_BUILD" "$GW_DIR" \
-        -- -DUSER_CACHE_DIR="$WORK/zcache" $EXTRA >"$WORK/$GW_NAME$GW_SUFFIX.build.log" 2>&1 \
-        || build_fail "$WORK/$GW_NAME$GW_SUFFIX.build.log"
+        -- -DUSER_CACHE_DIR="$WORK/zcache" "${EXTRA[@]}" \
+        >"$WORK/$GW_NAME$GW_SUFFIX-$GW_OPT_TAG.build.log" 2>&1 \
+        || build_fail "$WORK/$GW_NAME$GW_SUFFIX-$GW_OPT_TAG.build.log"
 fi
 BUILD_END="$(date +%s.%N)"
 
@@ -84,6 +91,7 @@ gw_name = sys.argv[4]
 leaky = sys.argv[5] == "1"
 rc = int(sys.argv[6])
 total_start, build_end, renode_start, renode_end = map(float, sys.argv[7:11])
+cmake_opts = sys.argv[11] if len(sys.argv) > 11 else ""
 
 elapsed_s = None
 peak_kb = None
@@ -104,11 +112,17 @@ if time_file.is_file():
         peak_kb = int(m.group(1))
 if elapsed_s is None:
     elapsed_s = renode_end - renode_start
-mode = "quiet" if gw_name == "quiet_gw" else ("leaky" if leaky else "smoke")
+if gw_name == "quiet_gw":
+    mode = "quiet"
+elif gw_name == "smoke_gw":
+    mode = "leaky" if leaky else "smoke"
+else:
+    mode = gw_name
 metrics = {
     "seed": seed,
     "virtual_seconds": seconds,
     "gateway": mode,
+    "cmake_opts": cmake_opts,
     "renode_rc": rc,
     "build_wall_s": round(build_end - total_start, 3),
     "renode_wall_s": round(elapsed_s, 3),
@@ -123,7 +137,8 @@ metrics = {
 (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 meta_file = out_dir / "meta.json"
 meta = json.loads(meta_file.read_text()) if meta_file.is_file() else {}
-meta.update({"seed": seed, "seconds": seconds, "gateway": mode, "renode_rc": rc})
+meta.update({"seed": seed, "seconds": seconds, "gateway": mode, "renode_rc": rc,
+              "cmake_opts": cmake_opts})
 meta_file.write_text(json.dumps(meta, indent=2) + "\n")
 print("METRICS " + json.dumps(metrics))
 PY

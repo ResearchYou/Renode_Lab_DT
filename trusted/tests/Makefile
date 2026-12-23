@@ -1,11 +1,13 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2
-CPPFLAGS += -I../common
+CPPFLAGS += -I../common -I../../reference/gw
 
 COMMON = ../common/vg_codec.c
 HEADERS = ../common/vg_codec.h ../common/vangate_dbc.h
+GW_COMMON = ../../reference/gw/gw_e2e.c ../../reference/gw/gw_cluster.c ../../reference/gw/gw_doors.c
+GW_HEADERS = ../../reference/gw/gw_e2e.h ../../reference/gw/gw_cluster.h ../../reference/gw/gw_doors.h
 
-all: test_main vg_cli
+all: test_main vg_cli test_gw gw_cli
 
 test_main: test_main.c $(COMMON) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_main.c $(COMMON)
@@ -13,10 +15,17 @@ test_main: test_main.c $(COMMON) $(HEADERS)
 vg_cli: vg_cli.c $(COMMON) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ vg_cli.c $(COMMON)
 
-check: test_main
+test_gw: test_gw.c $(COMMON) $(HEADERS) $(GW_COMMON) $(GW_HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_gw.c $(COMMON) $(GW_COMMON)
+
+gw_cli: gw_cli.c $(COMMON) $(HEADERS) $(GW_COMMON) $(GW_HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ gw_cli.c $(COMMON) $(GW_COMMON)
+
+check: test_main test_gw
 	./test_main
+	./test_gw
 
 clean:
-	rm -f test_main vg_cli
+	rm -f test_main vg_cli test_gw gw_cli
 
 .PHONY: all check clean

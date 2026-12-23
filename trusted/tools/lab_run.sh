@@ -2,6 +2,8 @@
 # Entry script for the cluster runs: copy /work to /tmp, build and run there, collect /tmp/out.
 #   lab_run.sh host
 #   lab_run.sh shift <smoke|leaky|quiet> <seed> <seconds>
+#   lab_run.sh gw <gateway-dir> <seed> <seconds> [KEY=VALUE[,KEY=VALUE...]]
+# lab_run.sh gw runs check_gw.py on the logs (Part C); lab_run.sh shift runs check_smoke.py.
 set -u
 
 MODE="${1:-}"
@@ -21,17 +23,53 @@ if [ "$MODE" = "host" ]; then
     fi
     ./trusted/tests/test_main >"$OUT/c_tests.log" 2>&1
     c_rc=$?
+    ./trusted/tests/test_gw >"$OUT/gw_tests.log" 2>&1
+    g_rc=$?
     python3 -m pytest -q -s -p no:cacheprovider trusted/tests trusted/tools/tests \
         >"$OUT/pytest.log" 2>&1
     p_rc=$?
     echo "=== c_tests (rc=$c_rc) last 3 lines:"
     tail -n 3 "$OUT/c_tests.log"
+    echo "=== gw_tests (rc=$g_rc) last 3 lines:"
+    tail -n 3 "$OUT/gw_tests.log"
     echo "=== pytest (rc=$p_rc) last 3 lines:"
     tail -n 3 "$OUT/pytest.log"
     echo "=== counts:"
-    grep -E "^SUMMARY|VECTORS|passed|failed" "$OUT/c_tests.log" "$OUT/pytest.log" | tail -n 10
-    [ "$c_rc" -eq 0 ] && [ "$p_rc" -eq 0 ]
+    grep -E "^SUMMARY|VECTORS|GW_VECTORS|passed|failed" "$OUT/c_tests.log" "$OUT/gw_tests.log" "$OUT/pytest.log" | tail -n 15
+    [ "$c_rc" -eq 0 ] && [ "$g_rc" -eq 0 ] && [ "$p_rc" -eq 0 ]
     exit $?
+fi
+
+if [ "$MODE" = "gw" ]; then
+    GW_DIR="${2:?gateway directory required}"
+    SEED="${3:-1}"
+    SECS="${4:-30}"
+    OPTS="${5:-}"
+    CMAKE_ARGS=()
+    if [ -n "$OPTS" ]; then
+        IFS=', ' read -r -a parts <<< "$OPTS"
+        for opt in "${parts[@]}"; do
+            [ -n "$opt" ] && CMAKE_ARGS+=("$opt")
+        done
+    fi
+    export VG_WORK=/tmp/vg-work
+    LOG=/tmp/vg-run_shift.log
+    bash trusted/tools/run_shift.sh "$GW_DIR" "$SEED" "$SECS" "$OUT" "${CMAKE_ARGS[@]}" >"$LOG" 2>&1
+    shift_rc=$?
+    cat "$LOG"
+    cp "$LOG" "$OUT/run_shift.log" 2>/dev/null || true
+    if [ "$shift_rc" -ne 0 ]; then
+        exit "$shift_rc"
+    fi
+    if [ -f trusted/tools/check_gw.py ]; then
+        python3 trusted/tools/check_gw.py "$OUT" >"$OUT/check_gw.txt" 2>&1
+        check_rc=$?
+        cat "$OUT/check_gw.txt"
+        echo "CHECK_GW_RC=$check_rc"
+        echo "$check_rc" >"$OUT/check_gw_rc.txt"
+        exit "$check_rc"
+    fi
+    exit 0
 fi
 
 if [ "$MODE" = "shift" ]; then
@@ -77,5 +115,5 @@ PY
     exit "$check_rc"
 fi
 
-echo "usage: lab_run.sh host | lab_run.sh shift <smoke|leaky|quiet> <seed> <seconds>" >&2
+echo "usage: lab_run.sh host | lab_run.sh shift <smoke|leaky|quiet> <seed> <seconds> | lab_run.sh gw <gateway-dir> <seed> <seconds> [KEY=VALUE,...]" >&2
 exit 2

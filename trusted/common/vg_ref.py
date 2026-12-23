@@ -446,3 +446,130 @@ def pack_power_kw(packv_x10: int, packi_x10: int) -> int:
     else:
         kw = -((-product + 50_000) // 100_000)
     return max(-127, min(127, kw))
+
+# ---- R1-R3 gateway model (mirror of reference/gw/gw_e2e.c and gw_cluster.c) ----
+
+class E2EState:
+    """Validation state of one protected PT message: rule R1."""
+
+    def __init__(self) -> None:
+        self.ref_valid = False
+        self.ref_counter = 0
+        self.drop_dlc = 0
+        self.drop_crc = 0
+        self.drop_counter = 0
+
+    def reset(self) -> None:
+        self.ref_valid = False
+        self.ref_counter = 0
+
+    def validate(self, dlc: int, data_id: int, data: bytes | bytearray) -> str:
+        if dlc != FRAME_DLC:
+            self.drop_dlc += 1
+            return "DLC"
+        if data[7] != e2e_crc8(data_id, data):
+            self.drop_crc += 1
+            return "CRC"
+        counter = data[0] & 0x0F
+        if not self.ref_valid:
+            self.ref_valid = True
+            self.ref_counter = counter
+            return "OK"
+        delta = (counter - self.ref_counter) & 0x0F
+        if delta in (1, 2):
+            self.ref_counter = counter
+            return "OK"
+        self.drop_counter += 1
+        if delta > 2:
+            self.ref_counter = counter
+        return "COUNTER"
+
+
+class ClusterModel:
+    """Content of 0x300 and the 0x101 timeout/recovery state: rules R2 and R3."""
+
+    def __init__(self) -> None:
+        self.has_101 = False
+        self.speed_x100 = 0
+        self.last_101_us = 0
+        self.speed_valid = False
+        self.good_after_timeout = 0
+        self.timeout_latched = False
+        self.soc_x2 = 0
+        self.packv_x10 = 0
+        self.packi_x10 = 0
+        self.brake_fault = 0
+
+    def on_101(self, t_us: int, speed_x100: int) -> None:
+        self.has_101 = True
+        self.speed_x100 = speed_x100
+        self.last_101_us = t_us
+        if not self.speed_valid:
+            if self.good_after_timeout < 2:
+                self.good_after_timeout += 1
+            if self.good_after_timeout >= 2:
+                self.speed_valid = True
+
+    def on_101_invalid(self) -> None:
+        if not self.speed_valid:
+            self.good_after_timeout = 0
+
+    def on_130(self, brake_fault: int) -> None:
+        self.brake_fault = 1 if brake_fault else 0
+
+    def on_1a0(self, soc_x2: int, packv_x10: int, packi_x10: int) -> None:
+        self.soc_x2 = soc_x2
+        self.packv_x10 = packv_x10
+        self.packi_x10 = packi_x10
+
+    def build(self, now_us: int) -> tuple[dict[str, int], bool]:
+        timed_out = (not self.has_101) or (
+            now_us > self.last_101_us and (now_us - self.last_101_us) > 30000)
+        if timed_out:
+            self.timeout_latched = True
+            self.speed_valid = False
+            self.good_after_timeout = 0
+        valid = self.speed_valid
+        out = {
+            "speed_valid": 1 if valid else 0,
+            "disp_speed_x10": veh_to_disp_raw(self.speed_x100) if valid else 0,
+            "soc_pct": soc_x2_to_pct(self.soc_x2),
+            "batt_low": batt_low(self.soc_x2),
+            "brake_warn": 1 if self.brake_fault else 0,
+            "pack_power_kw": pack_power_kw(self.packv_x10, self.packi_x10),
+        }
+        return out, timed_out
+
+
+class GatewayModel:
+    """The R1-R3 pipeline as in reference/gw/main.c."""
+
+    def __init__(self) -> None:
+        self.e2e = {0x101: E2EState(), 0x110: E2EState(), 0x130: E2EState(), 0x1A0: E2EState()}
+        self.cluster = ClusterModel()
+
+    def reset(self) -> None:
+        self.e2e = {0x101: E2EState(), 0x110: E2EState(), 0x130: E2EState(), 0x1A0: E2EState()}
+        self.cluster = ClusterModel()
+
+    def on_pt(self, msg_id: int, dlc: int, t_us: int, data: bytes | bytearray) -> str:
+        state = self.e2e[msg_id]
+        result = state.validate(dlc, DATA_ID[msg_id], data)
+        if msg_id == 0x101:
+            if result == "OK":
+                decoded = unpack(0x101, data)
+                self.cluster.on_101(t_us, decoded["veh_speed_x100"])
+            else:
+                self.cluster.on_101_invalid()
+        elif msg_id == 0x130 and result == "OK":
+            self.cluster.on_130(unpack(0x130, data)["brake_fault"])
+        elif msg_id == 0x1A0 and result == "OK":
+            decoded = unpack(0x1A0, data)
+            self.cluster.on_1a0(decoded["soc_x2"], decoded["packv_x10"], decoded["packi_x10"])
+        return result
+
+    def build(self, t_us: int) -> tuple[dict[str, int], bool]:
+        out, timed_out = self.cluster.build(t_us)
+        if timed_out:
+            self.e2e[0x101].reset()
+        return out, timed_out
