@@ -1275,3 +1275,20 @@ YubiKey is the first scenario with a closed matrix: every specified rule has a m
 every mutant is caught. It is also the one where the untouched starter scores 90 %
 (28 of 31): the matrix says the checks are sound, the baseline says the score is not the
 task. Both belong in the scenario's description.
+
+## Check-in 19:17
+
+Engine: probe 116 s to the first token with four workers open, `ready_workers: 2`, token
+`exp` 2026-12-24 11:04:09. Metered balance 3.45 USD, unused.
+
+Since 17:14: ps06b, gt19 and yk12 reviewed and pushed (sections above); ps07 and ps08
+dispatched at 18:09; three persona sessions paused at 18:46; found without any worker: the
+PressGuard native-suite hole, HALO level 1 passing with the lock deleted or the calibration
+removed, the starter baseline table, the engine's capacity. Tooling: `session.py resume`,
+`fep-probe.py`, labkit 1.1.0 with the starter baseline.
+
+Workers at 19:17: qd02 (2 h 23 min, 64 steps), bms09 (1 h 22 min, 56 steps), ps07, ps08; all
+on task, all slow, none cancelled. Nothing dispatched: four streams is the cap. At about 30
+steps an hour per worker a task of 200 steps takes most of an evening, so tonight's plan is
+to finish these four, start hc09 and qn07 as slots free, and leave the persona rounds for a
+window with no workers.
