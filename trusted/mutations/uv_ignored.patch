@@ -1,0 +1,29 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -154,24 +154,9 @@
+ 
+ static uint16_t discharge_table(uint16_t vmin_mv, int16_t hottest_dc)
+ {
+-    uint32_t base;
++    uint32_t base = LIMITS_DIS_MAX_DA;
+ 
+-    if (vmin_mv < LIMITS_DIS_CUT_MV) {
+-        base = 0u;
+-    } else if (vmin_mv < LIMITS_DIS_ZERO_MV) {
+-        /* linear 0 -> 20 A over 2.90 .. 3.00 V */
+-        base = (uint32_t)(vmin_mv - LIMITS_DIS_CUT_MV) * LIMITS_DIS_KNEE_DA /
+-               (LIMITS_DIS_ZERO_MV - LIMITS_DIS_CUT_MV);
+-    } else if (vmin_mv < LIMITS_DIS_SOFT_MV) {
+-        /* linear 20 -> 60 A over 3.00 .. 3.10 V */
+-        uint32_t span = LIMITS_DIS_SOFT_MV - LIMITS_DIS_ZERO_MV;
+-
+-        base = LIMITS_DIS_KNEE_DA + ((uint32_t)(vmin_mv - LIMITS_DIS_ZERO_MV) *
+-                                     (LIMITS_DIS_MAX_DA - LIMITS_DIS_KNEE_DA) + span - 1u) /
+-                                        span;
+-    } else {
+-        base = LIMITS_DIS_MAX_DA;
+-    }
++    (void)vmin_mv;
+     return (uint16_t)derate_discharge_temp_da(base, hottest_dc);
+ }
+ 

@@ -16,3 +16,44 @@ run's `exit_code` field. The run directories are under `~/lab-runs/bms05/` and
 Sources: `~/lab-runs/bms05/ref/metrics.json`, `~/lab-runs/bms05/starter/metrics.json`,
 `~/lab-runs/bms05/broken/metrics.json`, `~/lab-runs/bms05/startertests/metrics.json`,
 `~/lab-runs/bms06/native/metrics.json`.
+
+## Mutant matrix (bms08)
+
+Image `renode-lab/bms:bms07` (digest
+`sha256:c3302bc23be615f29e5392d3ffc88055b1bca08aacc61ac0e762f000fbd1ea47`), command
+`/workspace/scripts/entrypoint.sh`, `--collect /workspace/output`, one run per mutant.
+Baseline `bms08-ref` with `--firmware reference/firmware`: exit 0, 15/15 checks, score 29/29
+(`~/lab-runs/bms08/ref/`). Each mutant patch is in `trusted/mutations/` and its failed check
+ids are in `trusted/mutations/EXPECTED`. Outputs are under `~/lab-runs/bms08/`; numbers and
+details below are from the run's `metrics.json` and collected `results.json`.
+
+| Mutant | exit_code | Failed check ids | Run id |
+|---|---:|---|---|
+| crc_not_checked | 0 | SURVIVES (defect): identical check details to `bms08-ref`; the F5 bad-CRC answer is dropped by trusted CMU n3 (`chain_frame_parse` in `trusted/cmu/src/chain.c`), so no bad frame ever reaches the BMU and its CRC check is not exercised; `chain-crc: PASS 0 bad frames received by n1..n5 (F5 record excluded)`, `bad-record: PASS bad record at 10.005s, re-read at 10.105s (+101 ms), no limit change` | bms08-crc-not-checked |
+| no_retry | 0 | SURVIVES (defect): identical logs and check details to `bms08-ref`; the only requests with retries > 0 are startup auto-address (`CHAIN_ADDR_RETRIES=2`) and startup PING (`BMS_PING_RETRIES=1`) and both succeed on the first attempt; READ_ALL and PING-localize pass retries 0, and the F5 lost READ_ALL is also retries 0, so no timed-out request is retried | bms08-no-retry |
+| address_fixed | 1 | auto-address precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing | bms08-address-fixed |
+| measure_slow | 1 | measure-rate bad-record | bms08-measure-slow |
+| no_snapshot | 1 | measure-rate snapshot-sync precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing | bms08-no-snapshot |
+| limits_slow | 1 | limits-rate charge-taper thermal | bms08-limits-slow |
+| precharge_no_timeout | 1 | precharge charge-taper thermal | bms08-precharge-no-timeout |
+| comms_loss_ignored | 1 | comms-loss | bms08-comms-loss-ignored |
+| stale_record_used | 0 | SURVIVES (defect): identical check details to `bms08-ref`; n0 logs 9 `C STALE` slots (slot 10000 F5, slots 22000-22700 F4) where the whole READ_ALL answer timed out, and the accepted REC lines have no repeated consecutive `seq`; no CMU ever answered READ_ALL with its previous sequence number on this plan, so treating a repeated seq as fresh is unobservable | bms08-stale-record-used |
+| open_under_load | 0 | SURVIVES (defect): logs and check details are byte-identical to `bms08-ref`; the mutant opens when `|current_da| > 500` (strictly above 50 A), but the trusted drive profile's maximum demand is 50.0 A (`pack_demand_a`, HILL 50.0), so true current never exceeds 50.0 A; `contactor-under-load: PASS no contactor opening (mains never opened)`; even at exactly 50.0 A the check uses strict `> OPEN_CURRENT_DA=500` | bms08-open-under-load |
+| no_taper | 1 | charge-taper thermal | bms08-no-taper |
+| uv_ignored | 1 | undervoltage | bms08-uv-ignored |
+| ot_ignored | 1 | thermal | bms08-ot-ignored |
+| soc_no_ocv | 0 | SURVIVES (defect): all 15 checks pass; `soc-accuracy: PASS SoC within +-5 % in 400/400 samples (100.0%); rest +-2 % OK`; the replay of this run's n5 STATUS against truth has a maximum rest-window error of 1.13 %, below the 2 % tolerance, so omitting the OCV correction after rest does not trip the check | bms08-soc-no-ocv |
+| soc_sign | 1 | soc-accuracy | bms08-soc-sign |
+| balance_always | 1 | charge-taper undervoltage thermal soc-accuracy balancing | bms08-balance-always |
+
+Never killed by any mutant: `chain-crc`, `contactor-under-load`, `chain-utilization`.
+
+- `chain-crc`: the only bad-CRC frame in the plan is the F5 answer, which the check excludes
+  and the trusted CMUs drop before the BMU; no mutant corrupts a frame the BMU sends, and all
+  17 runs report `chain-crc: PASS`.
+- `contactor-under-load`: all 17 runs pass; `no_taper`, `uv_ignored` and `ot_ignored` each
+  open once and the check reports `1 openings, all at |I| <= 50 A`; every other run has no
+  opening. True pack current never exceeds 50.0 A with the profile demand capped at 50.0 A and
+  the check fails only for `|I| > 50 A`, so it cannot fail on this plan.
+- `chain-utilization`: all 17 runs pass; the busiest segment ranges from 5.2 %
+  (`bms08-measure-slow`) to 12.7 % (`bms08-address-fixed`), far below the 40 % limit.

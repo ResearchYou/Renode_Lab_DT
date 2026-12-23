@@ -1,0 +1,21 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -17,7 +17,7 @@
+ #include "pdu.h"
+ 
+ #define TICK_MS 10u
+-#define LIMITS_PERIOD_MS 100u
++#define LIMITS_PERIOD_MS 250u
+ #define MEASURE_FROM_MS 1000u
+ #define MEASURE_PERIOD_MS 100u
+ 
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -500,7 +500,6 @@
+         bms->missed_rounds = 0u;
+     }
+     bms_control(bms, at_ms);
+-    bms_limits_send(bms);
+ }
+ 
+ /* Fallback for a slot that slipped: if the slot grid has not run for more than one period

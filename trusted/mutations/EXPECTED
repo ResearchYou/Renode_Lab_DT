@@ -1,0 +1,17 @@
+# mutant: failed check ids (empty after colon = no check failed; SURVIVES)
+crc_not_checked:
+no_retry:
+address_fixed: auto-address precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing
+measure_slow: measure-rate bad-record
+no_snapshot: measure-rate snapshot-sync precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing
+limits_slow: limits-rate charge-taper thermal
+precharge_no_timeout: precharge charge-taper thermal
+comms_loss_ignored: comms-loss
+stale_record_used:
+open_under_load:
+no_taper: charge-taper thermal
+uv_ignored: undervoltage
+ot_ignored: thermal
+soc_no_ocv:
+soc_sign: soc-accuracy
+balance_always: charge-taper undervoltage thermal soc-accuracy balancing

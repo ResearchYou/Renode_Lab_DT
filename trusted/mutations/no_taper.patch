@@ -1,0 +1,19 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -128,15 +128,7 @@
+ 
+ static uint16_t charge_table(uint16_t vmax_mv)
+ {
+-    if (vmax_mv >= LIMITS_CHG_ZERO_MV) {
+-        return 0u;
+-    }
+-    if (vmax_mv >= LIMITS_CHG_LOW_MV) {
+-        return LIMITS_CHG_LOW_DA;
+-    }
+-    if (vmax_mv >= LIMITS_CHG_TAPER_MV) {
+-        return LIMITS_CHG_TAPER_DA;
+-    }
++    (void)vmax_mv;
+     return LIMITS_CHG_MAX_DA;
+ }
+ 

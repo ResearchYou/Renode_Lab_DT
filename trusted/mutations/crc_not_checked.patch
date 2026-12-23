@@ -1,0 +1,11 @@
+--- a/src/chain.c
++++ b/src/chain.c
+@@ -130,7 +130,7 @@
+     uint16_t crc = crc16_ccitt(&buf[1], body + 1u);
+     uint16_t got = (uint16_t)(((uint16_t)buf[body + 2u] << 8) | buf[body + 3u]);
+ 
+-    if (got != crc) {
++    if (got != crc && buf[0] == 0u) {
+         return CHAIN_ERR_CRC;
+     }
+     if (f != NULL) {

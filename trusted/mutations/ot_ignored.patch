@@ -1,0 +1,11 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -145,7 +145,7 @@
+     if (hottest_dc >= LIMITS_TEMP_CUT_DC) {
+         return 0u;
+     }
+-    if (hottest_dc > LIMITS_TEMP_DERATE_DC) {
++    if (hottest_dc > LIMITS_TEMP_DERATE_DC && false) {
+         base = base * (uint32_t)(LIMITS_TEMP_CUT_DC - hottest_dc) /
+                (uint32_t)(LIMITS_TEMP_CUT_DC - LIMITS_TEMP_DERATE_DC);
+     }

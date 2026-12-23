@@ -1,0 +1,11 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -88,7 +88,7 @@
+     } else {
+         s->rest_ms = 0;
+     }
+-    if (s->rest_ms >= SOC_REST_MS) {
++    if (s->rest_ms >= SOC_REST_MS && false) {
+         double mean = 0.0;
+ 
+         for (int i = 0; i < PROTO_CELLS; i++) {

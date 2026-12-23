@@ -1,0 +1,19 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -236,13 +236,9 @@
+ 
+ bool balance_allowed(const struct limits_state *l, int16_t current_da)
+ {
+-    if (current_da > SOC_REST_CUR_DA) {
+-        return false; /* discharge: delta-t riders never bleed */
+-    }
+-    if (current_da >= -SOC_REST_CUR_DA) {
+-        return true; /* rest */
+-    }
+-    return l->charging && l->chg_latched_da < LIMITS_CHG_MAX_DA; /* charge taper */
++    (void)l;
++    (void)current_da;
++    return true;
+ }
+ 
+ /* ---- protection (TODO 7) ------------------------------------------------------------------ */
