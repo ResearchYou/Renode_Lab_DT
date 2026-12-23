@@ -67,11 +67,12 @@ check.
 - F4 (CMU, n2 and n3): from 22.0 s to 22.8 s n2 drops its DOWN transmit frames (`main.c` TX
   thread) and n3 drops its UP receive bytes (`line_closed`), both ways. n2 and n3 log
   `FAULT F4 start t=<us>` and `FAULT F4 end t=<us>` on their own clocks.
-- F5 (CMU, n4 only): the first READ_ALL that reaches n4 after 10.0 s goes up with its CRC
-  byte flipped and its data corrupted: cell 1 of n4's record reads 2500 mV, below the UV
-  limit, so a BMU that ignores CRCs sees a bad cell and would cut the discharge limit
-  (`model.c`, `f5_corrupt_record` + `f5_corrupt_crc`); every later record is good. n4 logs
-  `FAULT F5 t=<us>` (the frame's arrival stamp).
+- F5 (CMU, n4 and n1): the first READ_ALL that reaches n4 after 10.0 s carries a corrupted
+  record: cell 1 of n4's record reads 2500 mV, below the UV limit, so a BMU that ignores
+  CRCs sees a bad cell and would cut the discharge limit (`model.c`, `f5_corrupt_record`).
+  n4 sends it with a valid CRC so n3..n1 forward it; the last trusted hop (n1, `chain.c`
+  `f5_last_hop_crc`) flips the CRC byte of the final answer so the wrong-CRC frame reaches
+  the BMU. Every later record is good. n4 logs `FAULT F5 t=<us>` (the frame's arrival stamp).
 - F7 (CMU, n2 only): during the 60 A hill climb (physics ticks 3340-3540, 33.4-35.4 s) module
   2 cell 5 is encoded as 4300 mV in its READ_ALL record while the true cell is normal; the
   latch and SNAP line stay true. The BMU sees an over-voltage (OV flag, charge limit 0), waits

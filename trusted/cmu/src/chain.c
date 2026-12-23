@@ -48,6 +48,7 @@ uint32_t balance_until; /* physics tick at which the mask is cleared, 0 = no exp
 static uint8_t rec_bytes[CHAIN_RECORD_MAX];
 static uint8_t rec_len;
 static bool f4_up_logged;
+static bool f5_n1_done;
 
 /* One frame line, formatted by hand: this runs in the UART receive interrupt, and snprintk
  * there costs long enough to push a forwarded frame past its hold when it lands on the
@@ -200,7 +201,6 @@ static void command(const struct chain_frame *fr, uint32_t rx_us)
 				f5_corrupt_record(rsp, n);
 			}
 			n = chain_frame_build((uint8_t)(0x80u | fr->cmd), node_addr, rsp, n, frame);
-			f5_corrupt_crc(frame, n);
 			tx_put(LINE_UP, false, 0u, frame, n);
 		}
 		break;
@@ -231,6 +231,18 @@ void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx
 	}
 }
 
+/* F5: flip the last CRC byte of the first READ_ALL answer n1 forwards after 10.0 s, so the
+ * bad frame reaches the BMU on the last trusted hop instead of being dropped by n3. */
+static bool f5_last_hop_crc(uint8_t *frame, size_t len, uint32_t rx_us)
+{
+	if (node_index != 1u || f5_n1_done || rx_us <= 10000000u || len < CHAIN_OVERHEAD) {
+		return false;
+	}
+	f5_n1_done = true;
+	frame[len - 1u] ^= 0x5Au;
+	return true;
+}
+
 /* The interrupt path: forward the frame or answer it if no mutex is needed. The RX thread
  * also runs command() for the frames it handles (latch, record encode, balance view). */
 bool chain_interrupt(uint8_t line, const uint8_t *f, size_t len, uint32_t rx_us)
@@ -258,6 +270,7 @@ bool chain_interrupt(uint8_t line, const uint8_t *f, size_t len, uint32_t rx_us)
 			memcpy(payload, fr.payload, fr.payload_len);
 			memcpy(payload + fr.payload_len, rec_bytes, rec_len);
 			n = chain_frame_build(fr.cmd, fr.addr, payload, fr.payload_len + rec_len, out);
+			f5_last_hop_crc(out, n, rx_us);
 			tx_put(LINE_UP, true, rx_us, out, n);
 		} else {
 			/* Already one whole frame on the wire: forward the bytes untouched. */

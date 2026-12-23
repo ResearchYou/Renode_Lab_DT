@@ -160,7 +160,7 @@ window, so the balancing check grades the decisions, not their effect.
 | F2 | always | cell 13 | starts 16% above the others | charge taper on the max cell; balancing cell 13 in the rest window |
 | F3 | always | module 3 | thermal pad loose: 3x thermal resistance | thermal derating from 50 degC, never above 60 degC |
 | F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
-| F5 | first READ_ALL after 10.0 s | n4 | its record is sent with a wrong CRC | discard, re-read within 100 ms, no protection action on the bad data |
+| F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV and the whole READ_ALL answer leaving n1 is sent with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read within 100 ms, no protection action on the bad data; do not use the 2500 mV record |
 | F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0) | time out after 400 ms, open all, retry once after 200 ms (succeeds), log the fault to STATUS flags |
 | F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4300 mV while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
 
