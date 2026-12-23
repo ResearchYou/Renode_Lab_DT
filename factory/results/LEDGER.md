@@ -1077,3 +1077,27 @@ Dispatched at 18:09, both FEP:
 - ps08 (edc07271), worktree `~/lab-wt/ps-docs`, branch `ps/docs`: statement, hint ladder,
   instructor page. Written in parallel against the layout ps07 builds; the reviewer checks
   the two against each other at merge.
+
+## FEP saturation (18:15)
+
+Before launching HALO persona round 3 I probed the engine. Streams at the time: workers
+gt19, yk12, qd02, bms09, ps07, ps08 and three QuakeNet persona sessions.
+
+| Probe | First token | After the first |
+|---|---|---|
+| 18:07, not streamed | 81 s for 120 tokens in total | |
+| 18:10, streamed | 74.1 s | 3.3 chunks/s |
+| 18:15, streamed (`factory/bin/fep-probe.py`) | 80.5 s | 5.7 chunks/s |
+
+`/health`: `{"healthy":true,"ready_workers":2}`. ps07's first steps took 123, 20 and 50 s.
+The morning probe with few streams answered at 31 tok/s.
+
+What this changes:
+- HALO round 3 is held until the QuakeNet sessions end. A persona session is not shortened
+  by the queue (its minutes are simulated), it only takes longer on the wall.
+- Today's overruns (hc08 56 min over, gt19 past 120 min) are probably this and not the
+  workers: I had 8 to 11 streams open most of the afternoon. Not shown: I have no probe
+  from those hours.
+- The factory's throughput is set by the engine, not by the number of workers. Not known:
+  how the wait grows with streams, and whether anyone else uses the engine. To measure at
+  the next check-ins: probe with the stream count written next to it.

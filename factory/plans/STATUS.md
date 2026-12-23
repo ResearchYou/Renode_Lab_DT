@@ -19,6 +19,15 @@ every delegate with `unauthorized` when the older token expires (12:29 today). T
 worker running, kill `opencode serve --hostname=127.0.0.1 --port=...` and probe again. Tell
 the owner at the check-in before the expiry.
 
+**FEP is saturated at 9 streams (measured 18:07 to 18:15).** With six workers and three
+persona sessions, `factory/bin/fep-probe.py` waited 74, 81 and 80 s for the first token
+(31 tok/s at once in the morning with few streams); `/health` says `ready_workers: 2`; the
+new worker ps07 took 20 to 120 s per step. More streams past this point add waiting, not
+work, and wall-clock limits in briefs stop meaning anything. Rules until the curve is
+measured: run the probe before adding a worker or a persona round and add nothing when the
+first token takes more than about 15 s; at most 6 FEP streams in total; judge a worker by
+its progress (`t3_thread_read`), not by its minutes, while the probe is slow.
+
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
 time (owner's rule), fallback only. Balance 3.45 USD at 17:14 (unchanged since 13:14)
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
