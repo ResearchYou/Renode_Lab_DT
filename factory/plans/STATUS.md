@@ -4,7 +4,23 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 04:05 (relay time). Earlier clock times in this file were guesses about 25 minutes fast; wave 1 started at 03:50.
+Last update: 2026-12-23 04:03 (relay time).
+
+**FEP restarts every day at 04:00 relay time** (owner, 2026-12-23). Nothing that talks to the
+engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
+the restart check the engine is back before relaunching. Not a reason to use the metered
+provider.
+
+State at 04:03: the 04:00 restart is in progress (tunnel refuses, `deepseek_up 0`). Cut by
+it: qn04 and bms05 (failed, `ECONNRESET`; quakenet's worktree holds an uncommitted half-written
+starter, keep it), as-aql and as-halo (rows written from their runs), probably yk08, gt16,
+ps04, sp05 and the persona round as well. When the engine answers again: read each task's
+status, keep what its worktree holds, and relaunch the cut ones with "continue from the
+worktree" added to the same brief. Persona sessions that ended on launcher errors are void:
+move them out of `results/personas/yubikey/` and rerun.
+
+HALO: `run_eval.sh` fixed (halo 6baf812); background shell job `bmwg8dev1` builds
+`halo:hc04-l1`/`hc04-l2` and runs reference and starter on each (`~/lab-runs/review/hc04-*`).
 
 ## Where things are
 
