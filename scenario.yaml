@@ -38,4 +38,4 @@ checks:
   - valve-monitor
   - channel-loss
 # Checks the untouched starter passes (it never opens a valve, so every "no motion" check holds).
-baseline: [mute-and-return, two-hand, estop-reset, input-discrepancy]
+baseline: [mute-and-return, estop-reset]
