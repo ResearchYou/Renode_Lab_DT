@@ -1,0 +1,180 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt18--ioana-popescu--20261223T123853Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt18",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 53,
+      "minutes": 42.4,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 224248,
+        "output": 1743,
+        "reasoning": 678
+      },
+      "wall_seconds": 227.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 57,
+      "minutes": 45.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 194414,
+        "output": 1717,
+        "reasoning": 705
+      },
+      "wall_seconds": 88.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 256,
+      "minutes": 204.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 197866,
+        "output": 3751,
+        "reasoning": 7949
+      },
+      "wall_seconds": 612.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 290912,
+        "output": 927,
+        "reasoning": 385
+      },
+      "wall_seconds": 189.6,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T12:54:34Z",
+      "wall_seconds": 117.1,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 105.477,
+      "memory_peak_bytes": 1625382912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-23T12:40:29Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-23T12:42:13Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-23T12:43:55Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-23T12:53:36Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 907440,
+    "output": 8138,
+    "reasoning": 9717
+  },
+  "wall_seconds": 1117.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 297,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the journal lease rules, especially resume epoch versus RAM epoch and when the uncertain-slot +32 advance applies",
+        "minutes": 35,
+        "resolved_by": "re-reading the worked examples and pseudocode in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch",
+      "uncertain slot",
+      "torn body",
+      "commit word",
+      "ratchet lane"
+    ],
+    "best_moment": "Seeing the full twin run print 10/10 checks and GHOST_VALIDATION passed=1 after all the code compiled and worked on the first try.",
+    "worst_moment": "Realizing that the journal implementation was hundreds of lines and that I had spent most of my time reading the very detailed lease and rollover rules before writing anything.",
+    "suggestions": [
+      "Split the journal TODOs into smaller checkpoints, for example boot scanning separate from lease reservation and rollover.",
+      "Add one more sample test that corrupts all records so the no-valid-record uncertain path is easier to debug."
+    ],
+    "quote": "The cryptographic and journal parts were much harder than the Arduino labs, but the worked examples made it doable, and seeing the whole fleet survive was really rewarding."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}
