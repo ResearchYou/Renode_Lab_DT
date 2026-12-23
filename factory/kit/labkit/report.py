@@ -124,10 +124,32 @@ def _header(doc: dict[str, Any]) -> str:
         f'({_esc(score.get("percent", 0))}%)</span>'
         f'<span class="track"><span class="fill" style="width:{percent:.1f}%"></span></span>'
         "</div>"
+        f"{_task_bar(doc)}"
         f'<p class="meta">{_esc(doc.get("summary", ""))}</p>'
         f'<p class="meta">Generated {_esc(doc.get("generated_at", ""))}</p>'
         "</header>"
     )
+
+
+def _task_bar(doc: dict[str, Any]) -> str:
+    """Progress beyond the starter, when the scenario gave a baseline."""
+    task = doc.get("task")
+    if not isinstance(task, dict):
+        return ""
+    percent = min(100.0, max(0.0, _num(task.get("percent"))))
+    line = (
+        '<div class="bar">'
+        f'<span class="meta">Your task: {_esc(task.get("checks_passed", 0))} of '
+        f'{_esc(task.get("checks_total", 0))} checks beyond the starter '
+        f'({_esc(task.get("points_earned", 0))} of {_esc(task.get("points_possible", 0))} points)</span>'
+        f'<span class="track"><span class="fill" style="width:{percent:.1f}%"></span></span>'
+        "</div>"
+    )
+    regressions = task.get("regressions") or []
+    if regressions:
+        names = ", ".join(_esc(name) for name in regressions)
+        line += f'<p class="hint">Passed in the starter, fails now: {names}</p>'
+    return line
 
 
 def _build_panel(doc: dict[str, Any]) -> str:
@@ -148,12 +170,14 @@ def _check(check: dict[str, Any]) -> str:
         f'<span class="pill {state}">{"PASS" if passed else "FAIL"}</span>',
         f'<strong>{_esc(check.get("title", ""))}</strong>',
     ]
-    if check.get("weight", 1) != 1 or not check.get("required", True):
-        tags = []
-        if check.get("weight", 1) != 1:
-            tags.append(f"weight {_esc(check.get('weight'))}")
-        if not check.get("required", True):
-            tags.append("optional")
+    tags = []
+    if check.get("weight", 1) != 1:
+        tags.append(f"weight {_esc(check.get('weight'))}")
+    if not check.get("required", True):
+        tags.append("optional")
+    if check.get("in_starter"):
+        tags.append("passes in the starter" if passed else "passed in the starter")
+    if tags:
         parts.append(f' <span class="meta">({", ".join(tags)})</span>')
     if check.get("detail"):
         parts.append(f'<p class="detail">{_esc(check["detail"])}</p>')

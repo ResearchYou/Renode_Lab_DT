@@ -21,6 +21,7 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `series` | `[{id, title, x_label, y_label, step, points, bands}]`; at most 2000 downsampled points. |
 | `timeline` | `[{t, source, level, text}]` sorted by `t`; above 500 events the middle is summarised. |
 | `logs` | `[{name, path, missing, tail}]`; tails are cut to 400 characters per line. |
+| `task` | Only when the validator called `baseline([...])`: `{baseline_ids, unknown_baseline_ids, checks_passed, checks_total, points_earned, points_possible, percent, regressions}`. Counts the checks the untouched starter does not pass; `regressions` are checks the starter passed and this firmware does not. Each check then also carries `in_starter`. `score` and `passed` are unchanged. |
 
 ## Usage in a validator
 
@@ -44,7 +45,14 @@ def main() -> int:
     return results.write(out)
 ```
 
-`write()` prints `LAB_RESULT scenario=... passed=0|1 ...` and returns 0 when the run passed,
+**Starter baseline.** Measure which checks the untouched starter passes (the scenario's
+goal check runs the starter anyway), write the ids into `scenario.yaml` as `baseline:`, and
+have the validator call `results.baseline(ids)`. The report then shows "Your task: K of M
+checks beyond the starter" under the score, tags the starter's checks, and names any of them
+that the participant broke. Why: on 2026-12-23 the untouched starter scored 90 % on YubiKey,
+73 % on AquaLine and 65 % on HALO level 1.
+
+`write()` prints `LAB_RESULT scenario=... passed=0|1 ...` (with `task=K/M` when a baseline is set) and returns 0 when the run passed,
 else 1, so the entrypoint can exit with it. Rebuild a report alone with
 `python3 -m labkit.report OUTPUT_DIR`.
 

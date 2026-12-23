@@ -176,3 +176,57 @@ def test_build_clips_long_error_and_tail_lines(tmp_path):
     doc = r.to_dict()
     assert len(doc["build"]["errors"][0]) == 400
     assert len(doc["build"]["log_tail"][0]) == 400
+
+
+def test_baseline_reports_progress_beyond_the_starter(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    results = Results("demo", "Demo")
+    results.check("build", "Builds", True)
+    results.check("boot", "Boots", True, weight=2)
+    results.check("crc", "CRC", True, weight=3)
+    results.check("timeout", "Timeout", False, weight=4)
+    results.baseline(["build", "boot"])
+
+    doc = results.to_dict()
+
+    assert doc["score"] == {"earned": 6, "possible": 10, "percent": 60.0}
+    assert doc["task"] == {
+        "baseline_ids": ["build", "boot"], "unknown_baseline_ids": [], "checks_passed": 1,
+        "checks_total": 2, "points_earned": 3, "points_possible": 7, "percent": 42.9, "regressions": [],
+    }
+    assert [c["in_starter"] for c in doc["checks"]] == [True, True, False, False]
+    assert doc["summary"].endswith("task progress 1 of 2 checks beyond the starter")
+    results.write(tmp_path)
+    assert "checks=3/4 task=1/2" in capsys.readouterr().out
+
+
+def test_baseline_names_regressions_and_unknown_ids(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    results = Results("demo", "Demo")
+    results.check("boot", "Boots", False)
+    results.check("crc", "CRC", True)
+    results.baseline(["boot", "gone", "boot"])
+
+    doc = results.to_dict()
+
+    assert doc["task"]["regressions"] == ["boot"]
+    assert doc["task"]["baseline_ids"] == ["boot"]
+    assert doc["task"]["unknown_baseline_ids"] == ["gone"]
+    assert "1 check the starter passed now fails" in doc["summary"]
+    assert doc["passed"] is False
+    results.write(tmp_path)
+    assert "baseline names checks this run does not have: gone" in capsys.readouterr().out
+
+
+def test_without_baseline_the_document_has_no_task_fields() -> None:
+    results = Results("demo", "Demo")
+    results.check("boot", "Boots", True)
+
+    doc = results.to_dict()
+
+    assert "task" not in doc
+    assert "in_starter" not in doc["checks"][0]
+    assert doc["summary"] == "1 of 1 points"
+
+
+def test_baseline_rejects_a_bad_id() -> None:
+    with pytest.raises(ValueError):
+        Results("demo", "Demo").baseline(["Not An Id"])

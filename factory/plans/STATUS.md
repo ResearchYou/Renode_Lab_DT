@@ -227,9 +227,13 @@ in the brief, then pushes.
    check, the retry and see what still passes): HALO level 1 gave 11 of 11 with `info_lock`
    deleted (ledger, 2026-12-23). GhostTag, YubiKey, QuakeNet, AquaLine, VoltChain, then
    PressGuard.
-6. labkit: starter baseline in `scenario.yaml` and "task progress beyond the starter" in the
-   report (the untouched starter scores 90 % on YubiKey, 73 % on AquaLine, 65 % on HALO level
-   1; table in the ledger, 2026-12-23).
+6. labkit 1.1.0 has the starter baseline (`results.baseline(ids)`, `task` in results.json,
+   "Your task: K of M checks beyond the starter" in the report; 30 tests). Not in any image
+   yet: rebuild the base image (`lab build factory --dockerfile base/Dockerfile --image
+   renode-lab/base:zephyr4.4.1-renode1.16.1`) when no worker is building, because it
+   invalidates every scenario's build cache once; then each scenario's next task adds
+   `baseline:` to `scenario.yaml` and the one call (the untouched starter scores 90 % on
+   YubiKey, 73 % on AquaLine, 65 % on HALO level 1; table in the ledger, 2026-12-23).
 
 ## Waiting on the owner
 

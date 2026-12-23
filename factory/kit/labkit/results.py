@@ -6,6 +6,7 @@ Typical use from a scenario validator::
     results = Results("stm32-modbus-water-plant", "Water plant")
     results.build(True, log_path=build_log)
     results.check("crc", "Frames carry a valid CRC-16", crc_ok, weight=2)
+    results.baseline(["build", "boot"])   # what the untouched starter passes (measured)
     results.write(Path("/workspace/output"))
 """
 
@@ -15,7 +16,7 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from . import logs
 
@@ -68,6 +69,19 @@ class Results:
         self._series_ids: set[str] = set()
         self._timeline: list[dict[str, Any]] = []
         self._logs: list[dict[str, Any]] = []
+        self._baseline: list[str] | None = None
+
+    def baseline(self, passed_ids: Iterable[str]) -> None:
+        """Name the checks the untouched starter passes, as measured on this scenario.
+
+        With a baseline the results also say how far the participant is beyond the starter
+        (``task``), and which checks the starter passed and this firmware does not
+        (``regressions``). Scores and the pass verdict do not change.
+        """
+        ids = list(dict.fromkeys(passed_ids))
+        for ident in ids:
+            _validate_id("baseline check", ident)
+        self._baseline = ids
 
     def check(
         self,
@@ -181,6 +195,25 @@ class Results:
         percent = round(100 * earned / possible, 1) if possible else 0.0
         return earned, possible, percent
 
+    def _task(self) -> dict[str, Any] | None:
+        """Progress beyond the starter: the checks the starter does not pass, and regressions."""
+        if self._baseline is None:
+            return None
+        starter = set(self._baseline)
+        beyond = [c for c in self._checks if c["id"] not in starter]
+        possible = sum(c["weight"] for c in beyond)
+        earned = sum(c["weight"] for c in beyond if c["passed"])
+        return {
+            "baseline_ids": [i for i in self._baseline if i in self._ids],
+            "unknown_baseline_ids": [i for i in self._baseline if i not in self._ids],
+            "checks_passed": sum(1 for c in beyond if c["passed"]),
+            "checks_total": len(beyond),
+            "points_earned": earned,
+            "points_possible": possible,
+            "percent": round(100 * earned / possible, 1) if possible else 0.0,
+            "regressions": [c["id"] for c in self._checks if c["id"] in starter and not c["passed"]],
+        }
+
     def _summary(self, earned: int, possible: int) -> str:
         text = f"{earned} of {possible} points"
         failed_required = sum(1 for c in self._checks if c["required"] and not c["passed"])
@@ -189,6 +222,12 @@ class Results:
         if failed_required:
             noun = "check" if failed_required == 1 else "checks"
             text += f"; {failed_required} required {noun} failed"
+        task = self._task()
+        if task:
+            text += f"; task progress {task['checks_passed']} of {task['checks_total']} checks beyond the starter"
+            if task["regressions"]:
+                count = len(task["regressions"])
+                text += f"; {count} {'check' if count == 1 else 'checks'} the starter passed now {'fails' if count == 1 else 'fail'}"
         return text
 
     def _timeline_view(self) -> list[dict[str, Any]]:
@@ -206,6 +245,17 @@ class Results:
 
     def to_dict(self) -> dict[str, Any]:
         earned, possible, percent = self._score()
+        doc = self._document(earned, possible, percent)
+        task = self._task()
+        if task:
+            # Additive: readers of labkit.results/1 that do not know `task` are unaffected.
+            doc["task"] = task
+            starter = set(task["baseline_ids"])
+            for check in doc["checks"]:
+                check["in_starter"] = check["id"] in starter
+        return doc
+
+    def _document(self, earned: int, possible: int, percent: float) -> dict[str, Any]:
         return {
             "schema": SCHEMA,
             "scenario": dict(self.scenario),
@@ -241,9 +291,13 @@ class Results:
 
             (output_dir / "report.html").write_text(report_module.render(doc), encoding="utf-8")
         passed_checks = sum(1 for c in self._checks if c["passed"])
+        task = doc.get("task")
+        if task and task["unknown_baseline_ids"]:
+            print(f"labkit: baseline names checks this run does not have: {', '.join(task['unknown_baseline_ids'])}")
         print(
             f"LAB_RESULT scenario={self.scenario['id']} variant={self.scenario['variant']} "
             f"passed={int(doc['passed'])} score={doc['score']['earned']}/{doc['score']['possible']} "
             f"checks={passed_checks}/{len(self._checks)}"
+            + (f" task={task['checks_passed']}/{task['checks_total']}" if task else "")
         )
         return 0 if doc["passed"] else 1
