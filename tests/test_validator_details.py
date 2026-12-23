@@ -432,3 +432,105 @@ def test_suite_stop_names_the_suite_not_the_firmware(tmp_path: Path) -> None:
         == "not run: the protocol suite failed (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=0)"
     )
 
+
+CLONE_LABEL = "unregistered clone traffic is rejected"
+NOT_REACHED_DETAIL = "not reached: no tag booted and sent a valid packet"
+
+
+def test_dead_firmware_fails_the_clone_and_evidence_checks_as_not_reached(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "gateway-0.log").write_text(
+        "GHOST_GATEWAY_READY gateway=0 sector=0 fleet=1\n"
+        "GHOST_ROGUE gateway=0 sector=0 epoch=0 reason=untrusted\n"
+        "GHOST_SUMMARY gateway=0 sector=0 unique=0 valid=0 rotations=0 rogues=31 replays=0\n",
+        encoding="utf-8",
+    )
+    (output / "tag-sample.log").write_text(
+        "*** Booting Zephyr OS ***\nGHOST_FATAL state_boot\n", encoding="utf-8"
+    )
+
+    result, validation = run_validator(output)
+
+    assert result.returncode != 0
+    clone = check_for(validation, CLONE_LABEL)
+    evidence = check_for(validation, EVIDENCE_LABEL)
+    assert clone["passed"] is False
+    assert clone["detail"] == NOT_REACHED_DETAIL
+    assert evidence["passed"] is False
+    assert evidence["detail"] == NOT_REACHED_DETAIL
+
+
+def test_boot_without_a_valid_packet_fails_the_precondition(run_dir: Path) -> None:
+    (run_dir / "gateway-0.log").write_text(
+        "GHOST_GATEWAY_READY gateway=0 sector=0 fleet=1\n"
+        "GHOST_ROGUE gateway=0 sector=0 epoch=0 reason=untrusted\n"
+        "GHOST_SUMMARY gateway=0 sector=0 unique=0 valid=0 rotations=0 rogues=1 replays=0\n",
+        encoding="utf-8",
+    )
+
+    result, validation = run_validator(run_dir)
+
+    assert result.returncode != 0
+    for label in (CLONE_LABEL, EVIDENCE_LABEL):
+        check = check_for(validation, label)
+        assert check["passed"] is False
+        assert check["detail"] == NOT_REACHED_DETAIL
+
+
+def test_valid_packets_with_a_fatal_boot_still_fail_the_precondition(run_dir: Path) -> None:
+    (run_dir / "tag-sample.log").write_text(
+        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
+        + energy_line(0, 1, 2, 0, 17)
+        + "\nGHOST_FATAL state_advance\n",
+        encoding="utf-8",
+    )
+
+    result, validation = run_validator(run_dir)
+
+    assert result.returncode != 0
+    for label in (CLONE_LABEL, EVIDENCE_LABEL):
+        check = check_for(validation, label)
+        assert check["passed"] is False
+        assert check["detail"] == NOT_REACHED_DETAIL
+
+
+def test_live_firmware_measures_the_clone_and_evidence_checks(run_dir: Path) -> None:
+    result, validation = run_validator(run_dir)
+
+    assert result.returncode != 0  # the fixture suite never wrote a passing summary
+    clone = check_for(validation, CLONE_LABEL)
+    evidence = check_for(validation, EVIDENCE_LABEL)
+    assert clone["passed"] is True
+    assert clone["detail"] == "rogue_packets=1"
+    assert evidence["passed"] is True
+    assert evidence["detail"] == "one GHOST_STATE_READY and one GHOST_ENERGY per epoch"
+
+
+def test_duplicate_evidence_before_the_first_tag_ready_names_the_prefix(run_dir: Path) -> None:
+    (run_dir / "tag-sample.log").write_text(
+        "*** Booting Zephyr OS ***\n"
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
+        + energy_line(0, 1, 2, 0, 17)
+        + "\n"
+        + energy_line(0, 1, 2, 0, 17)
+        + "\nGHOST_TAG_READY sector=0 protocol=3 role=tag\n",
+        encoding="utf-8",
+    )
+
+    result, validation = run_validator(run_dir)
+
+    assert result.returncode != 0
+    detail = check_for(validation, EVIDENCE_LABEL)["detail"]
+    assert (
+        "evidence line GHOST_STATE_READY printed twice before the first GHOST_TAG_READY"
+        in detail
+    )
+    assert (
+        "evidence line GHOST_ENERGY printed twice before the first GHOST_TAG_READY"
+        in detail
+    )
+    assert "boot 0" not in detail
+

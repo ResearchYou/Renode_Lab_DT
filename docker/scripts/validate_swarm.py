@@ -309,6 +309,25 @@ def energy_units(writes: int, erases: int, advertisements: int) -> int:
 
 
 BOOT_LINE_PATTERN = re.compile(r"GHOST_TAG_READY .*role=tag")
+NOT_REACHED = "not reached: no tag booted and sent a valid packet"
+
+
+def tag_booted_without_fatal(tag_lines: list[str]) -> bool:
+    """True when at least one GHOST_TAG_READY tag boot has no FATAL line."""
+    boots: list[list[str]] = []
+    current: list[str] | None = None
+    for line in tag_lines:
+        if BOOT_LINE_PATTERN.search(line):
+            current = [line]
+            boots.append(current)
+        elif current is not None:
+            current.append(line)
+    return any(not any("FATAL" in line for line in boot) for boot in boots)
+
+
+def duplicate_detail(kind: str, boot: int) -> str:
+    where = "before the first GHOST_TAG_READY" if boot == 0 else f"in boot {boot}"
+    return f"evidence line {kind} printed twice {where}"
 
 
 def boot_evidence(tag_lines: list[str]) -> tuple[list[tuple[int, int]], list[str]]:
@@ -332,7 +351,7 @@ def boot_evidence(tag_lines: list[str]) -> tuple[list[tuple[int, int]], list[str
         match = STATE.search(line)
         if match:
             if boot in states:
-                detail = f"evidence line GHOST_STATE_READY printed twice in boot {boot}"
+                detail = duplicate_detail("GHOST_STATE_READY", boot)
                 if detail not in duplicates:
                     duplicates.append(detail)
             states.add(boot)
@@ -341,7 +360,7 @@ def boot_evidence(tag_lines: list[str]) -> tuple[list[tuple[int, int]], list[str
         if match:
             epoch = int(match.group("epoch"))
             if epoch in energy_epochs:
-                detail = f"evidence line GHOST_ENERGY printed twice in boot {boot}"
+                detail = duplicate_detail("GHOST_ENERGY", boot)
                 if detail not in duplicates:
                     duplicates.append(detail)
             energy_epochs[epoch] = int(match.group("units"))
@@ -497,6 +516,7 @@ def main() -> int:
     rogue_total = sum(item["rogues"] for item in summaries.values())
     replay_total = sum(item["replays"] for item in summaries.values())
     valid_total = sum(item["valid"] for item in summaries.values())
+    registered_seen = expected_tags & seen_tags
 
     tag_log = OUTPUT / "tag-sample.log"
     tag_lines = (
@@ -529,6 +549,11 @@ def main() -> int:
         and len(emitted_epochs) == len(set(emitted_epochs))
     )
 
+    fleet_alive = (
+        tag_booted_without_fatal(tag_lines)
+        and valid_total > 0
+        and bool(registered_seen)
+    )
     fleet_checks: list[tuple[str, bool, str]] = [
         (
             "all observer gateways boot",
@@ -547,8 +572,8 @@ def main() -> int:
         ),
         (
             "unregistered clone traffic is rejected",
-            rogue_total > 0,
-            f"rogue_packets={rogue_total}",
+            fleet_alive and rogue_total > 0,
+            f"rogue_packets={rogue_total}" if fleet_alive else NOT_REACHED,
         ),
         (
             "captured authorized traffic is rejected as replay",
@@ -570,10 +595,14 @@ def main() -> int:
         ("flash and advertising energy stays within budget", energy_ok, energy_detail),
         (
             "one evidence line of each kind per boot",
-            not duplicate_evidence,
-            "one GHOST_STATE_READY and one GHOST_ENERGY per epoch"
-            if not duplicate_evidence
-            else "; ".join(duplicate_evidence[:3]),
+            fleet_alive and not duplicate_evidence,
+            (
+                "one GHOST_STATE_READY and one GHOST_ENERGY per epoch"
+                if not duplicate_evidence
+                else "; ".join(duplicate_evidence[:3])
+            )
+            if fleet_alive
+            else NOT_REACHED,
         ),
         (
             "no firmware fatal errors",

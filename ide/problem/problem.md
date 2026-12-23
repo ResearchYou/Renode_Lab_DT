@@ -30,7 +30,7 @@ not the full graded suite (for example, it has no corrupted-record tests).
 ## Where to start
 
 1. Open `firmware/ghost_protocol.c` first, with `firmware/include/ghost_protocol.h` beside it for the public API and constants. `firmware/ghost_protocol.c` is the only file you edit.
-2. Run `check` in the terminal and read the first failure. The first sample check to make pass is `[PASS] SipHash-2-4 vector length=0` from `firmware/tests/test_protocol.c`; once it passes, keep the remaining SipHash vectors passing as you work through the first TODO, then move to the next TODO in order.
+2. Run `check` in the terminal and read the first failure. The first sample check to make pass is the SipHash summary line `[PASS] SipHash-2-4 all 64 vectors match` from `firmware/tests/test_protocol.c` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values); once it passes, keep the SipHash vectors passing as you work through the first TODO, then move to the next TODO in order.
 3. Re-run `check` after each change (use `check path/to/firmware` if you are not in the firmware directory). It compiles with the graded flags, runs the object inspection, and runs the sample suite without spending a twin run. Use the full simulation only after the sample suite passes; then inspect `output/tag-sample.log` and `output/report.html`.
 
 ## Expected schedule
@@ -220,6 +220,32 @@ reserve a lease:
     write bytes 0..35, then the commit word 0xC01117ED at bytes 36..39
     generation = generation + 1, lease_end = next
 ```
+
+A journal page has 102 slots of 40 bytes (4080 bytes) followed by a 16-byte
+erased tail; the second page has the same layout one page later:
+
+```text
+page 0 (base 0)                                              page 1 (base 4096)
+slot 0   slot 1   ...   slot 100   slot 101   erased tail    slot 0    slot 1   ...
+0..39    40..79         4000..4039 4040..4079 4080..4095     4096..4135 4136..4175
+[40 B]   [40 B]         [40 B]     [40 B]     [16 B, 0xff]  [40 B]    [40 B]
+```
+
+Worked example with the newest valid record in the last slot of its page:
+page 0 slots 0..101 are all non-erased and slot 101 (offset 4040..4079) is the
+newest valid record; it stores resume epoch 1632 (the reference's record 102 on
+a fresh journal, one record per 16-epoch lease: 102 x 16 = 1632). Page 1 slot 0
+(offset 4096..4135) is non-erased but invalid (for example a torn record whose
+commit word is missing); slots 1..101 of page 1 and its erased tail are 0xff.
+The newest record is in slot 101 (the last slot of page 0), so the only slots
+that count as uncertain are the slots after it on page 0 (there are none) and
+slot 0 of page 1, which is non-erased and invalid: that slot is uncertain. Page
+0 slots 0..100 come before the newest record and never count; page 1 slots
+1..101 are not examined when the newest record is in the last slot. The boot
+RAM epoch is 1632 + 2 x 16 = 1664 (recovered = true), and the boot's reserved
+lease stores resume epoch 1664 + 16 = 1680 at page 1 slot 0 after erasing page
+1. If page 1 slot 0 were erased instead, no slot would be uncertain: the boot
+RAM epoch would be 1632 and the reserved lease would store resume epoch 1648.
 
 A worked 40-byte record: the first record a fresh boot writes with the fixture
 seed `0x0123456789abcdef`, sector 7, on a blank journal (page 0, slot 0):
