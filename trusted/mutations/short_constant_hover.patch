@@ -1,0 +1,28 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -37,12 +37,18 @@
+ 	(void)dt;
+ 
+ 	memset(out, 0, sizeof(*out));
+-	s->mode = 0;
+-	s->throttle = 0.0f;
+-	s->pulse_us = 1000u;
+-	out->mode = 0;
++	if (armed) {
++		s->mode = 2;
++		s->throttle = 0.60f;
++		s->pulse_us = 1600u;
++	} else {
++		s->mode = 0;
++		s->throttle = 0.0f;
++		s->pulse_us = 1000u;
++	}
++	out->mode = s->mode;
+ 	out->mode_changed = 0;
+-	out->throttle = 0.0f;
+-	out->pulse_us = 1000u;
++	out->throttle = s->throttle;
++	out->pulse_us = s->pulse_us;
+ 	out->vz_cmd = 0.0f;
+ }
+\ No newline at end of file

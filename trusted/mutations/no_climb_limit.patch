@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -19,7 +19,7 @@
+ #define KP_Z         2.00f /* (m/s) per m */
+ #endif
+ #ifndef CLIMB_MAX_MS
+-#define CLIMB_MAX_MS 1.65f /* below the 2.5 m/s limit */
++#define CLIMB_MAX_MS 100.0f /* no climb limit */
+ #endif
+ #ifndef SINK_MAX_MS
+ #define SINK_MAX_MS  0.95f /* below the 1.2 m/s limit */

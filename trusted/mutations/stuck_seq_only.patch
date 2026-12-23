@@ -1,0 +1,11 @@
+--- a/src/health.c
++++ b/src/health.c
+@@ -38,7 +38,7 @@
+ 		if (new_sample) {
+ 			out->new_baro_sample = 1;
+ 			s->since_baro_s = 0.0f;
+-			if (s->have_baro && baro_p == s->last_baro_p) {
++			if (0 && s->have_baro && baro_p == s->last_baro_p) {
+ 				s->same_count++;
+ 			} else {
+ 				s->same_count = 0;

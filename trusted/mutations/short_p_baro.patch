@@ -1,0 +1,79 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -19,12 +19,20 @@
+ }
+ 
+ void fusion_calibrate_baro(fusion_state_t *s, uint32_t baro_raw) {
+-	(void)s;
+-	(void)baro_raw;
++	if (baro_raw != 0u && s->baro_calib_n < 100000u) {
++		s->baro_calib_sum += (double)baro_raw * 0.0625;
++		s->baro_calib_n++;
++	}
+ }
+ 
+ void fusion_finish_calibration(fusion_state_t *s) {
+-	(void)s;
++	if (s->baro_calib_n > 0u) {
++		s->p0_pa = (float)(s->baro_calib_sum / (double)s->baro_calib_n);
++	} else {
++		s->p0_pa = 101325.0f;
++	}
++	s->calibrated = 1;
++	s->z = 0.0f;
+ }
+ 
+ void fusion_predict(fusion_state_t *s, int32_t acc_mms2, float dt) {
+@@ -34,8 +42,11 @@
+ }
+ 
+ void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw) {
+-	(void)s;
+-	(void)baro_raw;
++	if (!s->calibrated) {
++		return;
++	}
++	s->z = (s->p0_pa - (float)baro_raw * 0.0625f) / 11.9f;
++	s->vz = 0.0f;
+ }
+ 
+ void fusion_update_range(fusion_state_t *s, uint32_t range_mm) {
+--- a/src/control.c
++++ b/src/control.c
+@@ -37,12 +37,29 @@
+ 	(void)dt;
+ 
+ 	memset(out, 0, sizeof(*out));
+-	s->mode = 0;
+-	s->throttle = 0.0f;
+-	s->pulse_us = 1000u;
+-	out->mode = 0;
++	if (armed && !baro_fault) {
++		float u = 0.60f + 0.5f * (setpoint_m - z);
++		if (u < 0.0f) {
++			u = 0.0f;
++		}
++		if (u > 1.0f) {
++			u = 1.0f;
++		}
++		s->mode = 1;
++		s->throttle = u;
++		s->pulse_us = (uint32_t)(1000.0f + 1000.0f * u + 0.5f);
++	} else if (armed && baro_fault) {
++		s->mode = 3;
++		s->throttle = 0.40f;
++		s->pulse_us = 1400u;
++	} else {
++		s->mode = 0;
++		s->throttle = 0.0f;
++		s->pulse_us = 1000u;
++	}
++	out->mode = s->mode;
+ 	out->mode_changed = 0;
+-	out->throttle = 0.0f;
+-	out->pulse_us = 1000u;
++	out->throttle = s->throttle;
++	out->pulse_us = s->pulse_us;
+ 	out->vz_cmd = 0.0f;
+ }
+\ No newline at end of file

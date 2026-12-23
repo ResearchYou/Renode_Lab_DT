@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -28,7 +28,7 @@
+ #define KP_V         0.35f /* throttle per m/s */
+ #endif
+ #ifndef KI_V
+-#define KI_V         0.25f /* throttle per (m/s * s) */
++#define KI_V         0.0f /* throttle per (m/s * s) */
+ #endif
+ #ifndef INT_MIN
+ #define INT_MIN      (-0.20f)

@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -122,7 +122,7 @@
+ 	if (baro_fault) {
+ 		s->mode = MODE_FAILSAFE;
+ 	} else if (s->mode == MODE_FAILSAFE) {
+-		/* latched until touchdown */
++		s->mode = MODE_HOLD;
+ 	} else if (s->mode == MODE_TAKEOFF && z >= setpoint_m - 0.05f) {
+ 		s->mode = MODE_HOLD;
+ 	}

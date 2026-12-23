@@ -1,0 +1,27 @@
+# mutant: failed check ids (empty after colon = no check failed; SURVIVES)
+baro_delay_ignored: 
+baro_not_disabled: 
+bias_not_subtracted: failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response
+bias_wrong_sign: actuator-smoothness anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response
+failsafe_descent_band: failsafe-landing
+failsafe_not_latched: 
+int_not_reset_arm: 
+kp_v_150: actuator-smoothness rate-limits
+missing_timeout_removed: native-tests
+no_antiwindup: anti-windup native-tests rate-limits
+no_climb_limit: rate-limits
+no_disarm_after_touchdown: arm-discipline
+no_hold_entered: native-tests
+no_sink_limit: rate-limits
+no_spinup_ramp: arm-discipline native-tests
+noint: anti-windup failsafe-landing gust-rejection hold-accuracy native-tests step-response takeoff
+range_invalid_used: actuator-smoothness anti-windup failsafe-landing gust-rejection hold-accuracy native-tests payload-drop rate-limits step-response takeoff
+rangefinder_ignored: native-tests
+short_constant_hover: anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+short_loop_no_control: anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+short_p_baro: actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop rate-limits step-response takeoff
+short_timer_failsafe: anti-windup arm-discipline failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+step_every_second: 
+stuck_after_25: baro-fault native-tests
+stuck_seq_only: baro-fault failsafe-landing native-tests
+touchdown_never: failsafe-landing native-tests

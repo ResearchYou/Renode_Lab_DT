@@ -1,71 +1,194 @@
-# UnderDeck reference flight: measurements
+# UnderDeck reference flight: measurements (qd05)
 
-Reference firmware: `reference/firmware/` (Zephyr `stm32f4_disco`, fixed 2 kHz tick, 500 Hz
-control loop).  Measurements are from the cluster runs below (base image
-`renode-lab/base:zephyr4.4.1-renode1.16.1`, `trusted/tools/run_flight.sh reference/firmware
-SEED 50 /tmp/out`, reported by `trusted/tools/flight_metrics.py`):
+Reference firmware: `reference/firmware/`. Runs use image `renode-lab/underdeck:qd05`
+(digest `sha256:e7f9b48f25dfd2ab33d7e21f7404c29c78413fc40a88403521953dd1d4474f6b`),
+except the plant equivalence runs (`qd05-plant-*`) which use the base image and `trusted/tools/run_flight.sh`.
 
-| seed | run id | plant.csv sha256 |
-|---|---|---|
-| 1234 | `qd02-fly-1234` | `169421bc0d953190b7fa6d83fc728c93f4a273798321a635ecdeb5102c56469f` |
-| 1234 | `qd02-fly-1234b` | `169421bc0d953190b7fa6d83fc728c93f4a273798321a635ecdeb5102c56469f` |
-| 77 | `qd02-fly-77` | (identical control logic, different seeded sensors) |
-| 5 | `qd02-fly-5` | (same) |
+## Part A: battery draw, reference and family
 
-`qd02-fly-1234b` is byte-identical to `qd02-fly-1234` (`cmp -s` exit 0).
+`QuadPlant.cs` and `plant_ref.py` draw the battery starting voltage uniformly from 14.4 to 14.8 V
+and log it as `# battery_start_v=` with round-trip precision; `V = V0 - 0.012*t_armed` and
+thrust scales as `(V/16.8)^2`.  Plant equivalence (`qd05-plant-<seed>`, base image,
+`run_flight.sh reference/firmware <seed> 50 /tmp/out && check_plant.py /tmp/out`):
 
-## Part C table: measured number, threshold, margin by seed
+| seed | drawn battery_start_v (V) | check_plant line |
+|---:|---:|---|
+| 1234 | 14.5357744098 | equivalence: OK max|z_csv-z_ref|=0.0005 mm at t_us=41281000 (limit 2), max|v_csv-v_ref|=0.0005 mm/s at t_us=37266000 (limit 5) |
+| 77 | 14.7881740464 | equivalence: OK max|z_csv-z_ref|=0.0005 mm at t_us=32255000 (limit 2), max|v_csv-v_ref|=0.0005 mm/s at t_us=39474000 (limit 5) |
+| 5 | 14.5853847411 | equivalence: OK max|z_csv-z_ref|=0.0005 mm at t_us=14541000 (limit 2), max|v_csv-v_ref|=0.0005 mm/s at t_us=11073000 (limit 5) |
+| 4242 | 14.5634164956 | equivalence: OK max|z_csv-z_ref|=0.0005 mm at t_us=7340000 (limit 2), max|v_csv-v_ref|=0.0005 mm/s at t_us=10177000 (limit 5) |
+| 909 | 14.6426282403 | equivalence: OK max|z_csv-z_ref|=0.0005 mm at t_us=36999000 (limit 2), max|v_csv-v_ref|=0.0005 mm/s at t_us=7334000 (limit 5) |
+| 31337 | 14.5658640736 | equivalence: OK max|z_csv-z_ref|=0.0005 mm at t_us=41871000 (limit 2), max|v_csv-v_ref|=0.0005 mm/s at t_us=22135000 (limit 5) |
 
-Thresholds are SPEC section 7.  "Margin" is distance to the pass boundary; for exact
-conditions the measured value is stated.  `flight_metrics.py` applies no thresholds.
+### Reference on the six goal seeds (`qd05-ref-<seed>`, `QUAD_SEED=<seed>`, exit 0, 14/14, 28/28)
 
-| check | seed 1234 (`qd02-fly-1234`) | seed 77 (`qd02-fly-77`) | seed 5 (`qd02-fly-5`) | SPEC condition | inside |
-|---|---|---|---|---|---|
-| `arm-discipline` | pre/post pulses 1000/1000 us; max rise 30 us/10 ms | 1000/1000 us; 30 us | 1000/1000 us; 30 us | pulses 1000 before ARM and after disarm; rise <=100 us/10 ms | yes (0 us pulse margin; rise margin 70 us) |
-| `takeoff` | t_reach 1.441 s; overshoot 0.004 m | 1.453 s; 0.002 m | 1.454 s; 0.009 m | within 1.5 +-0.15 m by 3 s; overshoot <0.30 m | yes (t margin 1.559/1.547/1.546 s; overshoot margin 0.296/0.298/0.291 m) |
-| `step-response` | rise 2.213 s; overshoot -0.008 m; settle 3.080 s; z(14 s) 5.988 m | 2.193 s; -0.011 m; 3.021 s; 5.958 m | 2.211 s; -0.038 m; 3.104 s; 5.952 m | 10-90% rise <4 s; overshoot <0.50 m; within +-0.15 m by 6 s | yes (rise margin 1.787/1.807/1.789 s; overshoot margin 0.508/0.511/0.538 m; settle margin 2.920/2.979/2.896 s; z(14 s) error -0.012/-0.042/-0.048 m) |
-| `hold-accuracy` | RMS 0.006 / 0.023 / 0.024 m (windows 5-8, 12-14, 22-26 s); max 0.024 m | 0.006 / 0.025 / 0.020 m; max 0.025 m | 0.006 / 0.044 / 0.048 m; max 0.048 m | RMS <0.10 m in 5-8, 12-14, 22-26 s | yes (max-RMS margin 0.076/0.075/0.052 m) |
-| `gust-rejection` | max dev 0.091 m; err at 19 s -0.024 m; recovery 0.000 s | 0.104 m; -0.083 m; 0.000 s | 0.084 m; 0.022 m; 0.000 s | dev <0.60 m; within +-0.15 m 2 s after gust (19 s) | yes (dev margin 0.509/0.496/0.516 m; 19 s error margin to 0.15 m 0.126/0.067/0.128 m) |
-| `payload-drop` | max dev 0.039 m; err at 22 s 0.019 m; recovery 0.000 s | 0.050 m; 0.003 m; 0.000 s | 0.091 m; 0.060 m; 0.000 s | dev <0.40 m; within +-0.15 m within 2 s (22 s) | yes (dev margin 0.361/0.350/0.309 m; 22 s error margin 0.131/0.147/0.090 m) |
-| `anti-windup` | overshoot above 6 m -0.017 m; settles 1.528 s after brownout end (29.028 s); sink during brownout 1.934 m | -0.004 m; 1.578 s (29.078 s); 2.035 m | 0.011 m; 1.446 s (28.946 s); 1.840 m | overshoot above 6.0 m <0.40 m; within +-0.15 m by 31.0 s | yes (overshoot margin 0.417/0.404/0.389 m; time margin to 31.0 s 1.972/1.922/2.054 s) |
-| `rate-limits` | max climb 1.826 m/s; max sink 1.005 m/s outside brownout + 0.5 s coast (raw sink at 27.5 s 2.240 m/s; in brownout 2.258 m/s) | 1.823 m/s; 1.024 m/s (raw 2.287 m/s; in brownout 2.305 m/s) | 1.824 m/s; 1.020 m/s (raw 2.106 m/s; in brownout 2.123 m/s) | |vz| <2.5 m/s up, <1.2 m/s down, except during the brownout | yes (climb margin 0.674/0.677/0.676 m/s; sink margin 0.195/0.176/0.180 m/s; raw 27.5 s sink is the unavoidable post-brownout coast) |
-| `baro-fault` | MODE=FAILSAFE_LAND at 38.060 s (delay 0.060 s); 0 FAILSAFE before 38 s | delay 0.060 s; 0 before | delay 0.060 s; 0 before | FAILSAFE_LAND within 300 ms of 38.0 s; no FAILSAFE before | yes (margin 0.240 s; no early FAILSAFE) |
-| `failsafe-landing` | descent p10-median-max 0.401/0.407/0.427 m/s (mean 0.399 m/s; entry transient min 0.005 m/s); touchdown speed 0.407 m/s; bounce 0.000 m; disarm delay 0.053 s; touchdown 43.075 s | 0.394/0.404/0.417 m/s (mean 0.395; min 0.005); touch 0.405 m/s; bounce 0.000 m; delay 0.041 s; touchdown 43.155 s | 0.393/0.407/0.425 m/s (mean 0.399; min 0.009); touch 0.399 m/s; bounce 0.000 m; delay 0.023 s; touchdown 43.085 s | descent 0.2-0.8 m/s; touchdown <0.5 m/s; no bounce >0.1 m; pulses 1000 within 1 s of touchdown | yes (steady descent margins: lower 0.201/0.194/0.193 m/s from p10, upper 0.373/0.383/0.375 m/s from max; touchdown margin 0.093/0.095/0.101 m/s; bounce margin 0.100 m; disarm margin 0.947/0.959/0.977 s) |
-| `loop-timing` | 99.995% of 21065 IMU samples on time; median latency 2 us; max 2 us (Renode log max 102 us) | 99.995% of 21099; median 2 us | 99.995% of 21055; median 2 us | >=99% LOOP writes before next sample; median sample-to-LOOP <300 us | yes (on-time margin 0.995 pp; median margin 298 us) |
-| `actuator-smoothness` | quiet-window throttle TV 0.199 / 0.273 / 0.712; total 1.184 | 0.206 / 0.282 / 0.676; total 1.164 | 0.213 / 0.264 / 0.683; total 1.160 | total variation in quiet windows below reference x3 (reference is this controller; x3 = 3.552 for seed 1234) | yes (this is the reference; own TV is 1/3 of the bound) |
+Steady-state values are the last-second mean altitude error in 7.0-8.0 / 13.0-14.0 / 25.0-26.0 s, limit +-0.18 m (new `hold-accuracy` condition); RMS is in 5.0-8.0 / 12.0-14.0 / 22.0-26.0 s, limit 0.10 m. Integrator max is the largest positive `control.integral` in a host replay of the reference C modules against the logged sensor columns (`clamp INT_MAX = 0.20`, `INT_MIN = -0.20`; min was 0.000 on all six).
 
-Notes on the measured quantities:
+| seed | exit | checks | RMS 5-8 / 12-14 / 22-26 (m) | steady mean 7-8 / 13-14 / 25-26 (m) | anti-windup settle (s) | integrator max vs clamp 0.20 |
+|---:|---:|---|---|---|---|---|
+| 1234 | 0 | 14/14 | 0.014 / 0.020 / 0.027 | -0.007 / +0.022 / -0.033 | 30.573 | 0.1794 |
+| 77 | 0 | 14/14 | 0.010 / 0.019 / 0.027 | -0.004 / -0.016 / -0.043 | 30.469 | 0.1763 |
+| 5 | 0 | 14/14 | 0.020 / 0.037 / 0.067 | -0.010 / -0.034 / -0.078 | 30.458 | 0.1771 |
+| 4242 | 0 | 14/14 | 0.017 / 0.022 / 0.081 | -0.012 / -0.012 / +0.083 | 30.634 | 0.2000 (= clamp) |
+| 909 | 0 | 14/14 | 0.018 / 0.014 / 0.012 | -0.011 / -0.018 / +0.001 | 30.471 | 0.1652 |
+| 31337 | 0 | 14/14 | 0.017 / 0.049 / 0.047 | -0.003 / -0.039 / -0.005 | 30.349 | 0.2000 (= clamp) |
 
-- `arm-discipline` post-disarm rows are everything from the first `MODE=4` write; all four
-  motor registers are 1000 us from the touchdown step onward.
-- The 30 us/10 ms rise is the 3 us/ms spin-up slew limit (written at the 500 Hz IMU rate, so
-  15 us per 2 ms; the 10 ms check sees 30 us).
-- `rate-limits` reports both the raw maximum sink outside the scripted brownout interval
-  (26.0-27.5 s) and the maximum outside a 0.5 s coasting grace after it.  The raw 2.240 m/s
-  is the physical vertical speed at 27.5 s: the 30% thrust cap was below hover for 1.5 s and
-  the motor lag cannot stop the sink instantly; it falls below 1.2 m/s at 27.562 s.  The
-  `max_sink_ms` column excludes that coast and is 1.005-1.024 m/s on all seeds.
-- `failsafe-landing` descent p10..max are the steady descent; the minimum is the first
-  100 ms after the FAILSAFE_LAND write while the craft accelerates from the 2 m hover to
-  -0.4 m/s.  It reaches -0.2 m/s within 0.10 s and stays in 0.39-0.43 m/s until touchdown.
-- `plant.csv` equivalence check on `qd02-fly-1234` (`check_plant.py`, run `qd02-fly-1234`):
-  `equivalence: OK max|z_csv-z_ref|=0.1967 mm (limit 2), max|v_csv-v_ref|=0.0133 mm/s
-  (limit 5)`, `rates: OK`, `events: OK checked=9 max_dev=0.0 us`, `baro-stuck: OK
-  distinct_baro_p=1 value=1640939 baro_seq_steps_after_38s=600 expected~=600`, `rest: OK`,
-  `noise: OK`.  Seed 77 check_plant also all OK; on seed 5 the equivalence check has a
-  one-row 398.5 mm/s difference at the ground-clamp tick (a 0.34 mm plant_ref replay
-  rounding drift crosses z=0 one 1 ms tick earlier than the plant's round-off); plant
-  physics itself is unchanged and the goal check only names `qd02-fly-1234`.
-- Host tests (`reference/firmware/tests`, `make` in the base image, run `qd02-native`):
-  `PASS: 30 checks, 0 failed`.  Python tests (`python3 -m pytest trusted/tools/tests -q`,
-  run `qd02-pytest`): `9 passed` (3 plant_ref tests before + 6 flight_metrics tests).
+Worst reference steady-state value: +0.083 m (seed 4242, 25-26 s) <= 0.09 m = half the 0.18 m limit.
+The reference passes all 14 checks on all six seeds without changing `INT_MIN`/`INT_MAX` or any gain.
 
-## Run commands
+### Family: reference with `KI_V` = 0, 15 members x 4 seeds (all 60 runs done; none dropped early)
 
-- `qd02-native`: `cd reference/firmware/tests && make` in base image -> exit 0, 30 checks.
-- `qd02-pytest`: `python3 -m pytest trusted/tools/tests -q` in base image -> `9 passed`.
-- `qd02-fly-1234`, `qd02-fly-1234b`, `qd02-fly-77`, `qd02-fly-5`: base image, repository
-  uploaded at `/work`, `cmd` =
-  `cp -r /work /tmp/qd && cd /tmp/qd && bash trusted/tools/run_flight.sh reference/firmware
-  <seed> 50 /tmp/out && python3 trusted/tools/flight_metrics.py /tmp/out --json
-  /tmp/out/flight_metrics.json` (plus `check_plant.py /tmp/out` on 1234/1234b/77).
+Members: `KP_V` in {0.35, 0.70, 1.00} x `U_HOVER_FF` in {0.53, 0.57, 0.60, 0.65, 0.70}, seed 1234/77/5/4242.
+Steady-state values are the same three last-second signed means (m); failing checks are FLIGHT checks only (all members also fail `native-tests` through the new constant-disturbance host check).
+
+| member | seed | steady mean 7-8 / 13-14 / 25-26 (m) | failing flight checks |
+|---|---:|---|---|
+| KP_V=0.35, U_HOVER_FF=0.53 | 1234 | -0.271 / -0.262 / -0.219 | takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.53 | 77 | -0.247 / -0.252 / -0.228 | takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.53 | 5 | -0.271 / -0.299 / -0.247 | takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.53 | 4242 | -0.274 / -0.279 / -0.098 | takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.57 | 1234 | -0.214 / -0.195 / -0.165 | takeoff step-response hold-accuracy gust-rejection anti-windup failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.57 | 77 | -0.190 / -0.183 / -0.148 | takeoff step-response hold-accuracy gust-rejection anti-windup failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.57 | 5 | -0.214 / -0.232 / -0.190 | takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.57 | 4242 | -0.217 / -0.218 / -0.043 | takeoff step-response hold-accuracy gust-rejection anti-windup failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.60 | 1234 | -0.171 / -0.158 / -0.120 | takeoff step-response hold-accuracy gust-rejection anti-windup failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.60 | 77 | -0.147 / -0.153 / -0.104 | hold-accuracy gust-rejection failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.60 | 5 | -0.171 / -0.184 / -0.141 | takeoff step-response hold-accuracy gust-rejection payload-drop failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.60 | 4242 | -0.174 / -0.168 / +0.014 | takeoff step-response hold-accuracy gust-rejection anti-windup failsafe-landing |
+| KP_V=0.35, U_HOVER_FF=0.65 | 1234 | -0.100 / -0.088 / -0.054 | hold-accuracy gust-rejection |
+| KP_V=0.35, U_HOVER_FF=0.65 | 77 | -0.076 / -0.087 / -0.045 | none (native-tests only) |
+| KP_V=0.35, U_HOVER_FF=0.65 | 5 | -0.099 / -0.111 / -0.064 | hold-accuracy |
+| KP_V=0.35, U_HOVER_FF=0.65 | 4242 | -0.103 / -0.095 / +0.085 | hold-accuracy |
+| KP_V=0.35, U_HOVER_FF=0.70 | 1234 | -0.029 / -0.001 / +0.033 | none (native-tests only) |
+| KP_V=0.35, U_HOVER_FF=0.70 | 77 | -0.004 / -0.011 / +0.035 | none (native-tests only) |
+| KP_V=0.35, U_HOVER_FF=0.70 | 5 | -0.028 / -0.043 / +0.001 | none (native-tests only) |
+| KP_V=0.35, U_HOVER_FF=0.70 | 4242 | -0.031 / -0.023 / +0.147 | hold-accuracy |
+| KP_V=0.70, U_HOVER_FF=0.53 | 1234 | -0.136 / -0.129 / -0.132 | hold-accuracy gust-rejection anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.53 | 77 | -0.122 / -0.133 / -0.139 | hold-accuracy gust-rejection anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.53 | 5 | -0.137 / -0.156 / -0.163 | step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.53 | 4242 | -0.139 / -0.130 / -0.002 | hold-accuracy gust-rejection anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.57 | 1234 | -0.107 / -0.094 / -0.103 | hold-accuracy gust-rejection anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.57 | 77 | -0.094 / -0.103 / -0.107 | hold-accuracy rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.57 | 5 | -0.108 / -0.119 / -0.121 | hold-accuracy rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.57 | 4242 | -0.110 / -0.103 / +0.033 | hold-accuracy anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.60 | 1234 | -0.086 / -0.064 / -0.079 | anti-windup rate-limits failsafe-landing |
+| KP_V=0.70, U_HOVER_FF=0.60 | 77 | -0.072 / -0.082 / -0.081 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.60 | 5 | -0.087 / -0.098 / -0.105 | hold-accuracy rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.60 | 4242 | -0.089 / -0.074 / +0.056 | anti-windup rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.65 | 1234 | -0.050 / -0.020 / -0.030 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.65 | 77 | -0.037 / -0.038 / -0.040 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.65 | 5 | -0.051 / -0.069 / -0.075 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.65 | 4242 | -0.053 / -0.047 / +0.080 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.70 | 1234 | -0.014 / +0.018 / +0.002 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.70 | 77 | -0.001 / -0.009 / -0.007 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.70 | 5 | -0.016 / -0.036 / -0.041 | rate-limits |
+| KP_V=0.70, U_HOVER_FF=0.70 | 4242 | -0.018 / -0.012 / +0.114 | hold-accuracy rate-limits |
+| KP_V=1.00, U_HOVER_FF=0.53 | 1234 | -0.095 / -0.077 / -0.100 | anti-windup rate-limits failsafe-landing actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.53 | 77 | -0.085 / -0.094 / -0.106 | anti-windup rate-limits failsafe-landing actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.53 | 5 | -0.097 / -0.107 / -0.128 | hold-accuracy anti-windup rate-limits failsafe-landing actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.53 | 4242 | -0.098 / -0.083 / +0.034 | anti-windup rate-limits failsafe-landing actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.57 | 1234 | -0.075 / -0.052 / -0.081 | anti-windup rate-limits failsafe-landing actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.57 | 77 | -0.065 / -0.078 / -0.091 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.57 | 5 | -0.077 / -0.088 / -0.109 | hold-accuracy rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.57 | 4242 | -0.078 / -0.071 / +0.043 | anti-windup rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.60 | 1234 | -0.060 / -0.036 / -0.061 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.60 | 77 | -0.050 / -0.060 / -0.077 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.60 | 5 | -0.062 / -0.080 / -0.100 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.60 | 4242 | -0.064 / -0.055 / +0.058 | anti-windup rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.65 | 1234 | -0.035 / -0.003 / -0.032 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.65 | 77 | -0.025 / -0.029 / -0.042 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.65 | 5 | -0.037 / -0.050 / -0.070 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.65 | 4242 | -0.038 / -0.028 / +0.081 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.70 | 1234 | -0.010 / +0.021 / -0.013 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.70 | 77 | +0.000 / -0.008 / -0.019 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.70 | 5 | -0.012 / -0.032 / -0.054 | rate-limits actuator-smoothness |
+| KP_V=1.00, U_HOVER_FF=0.70 | 4242 | -0.013 / -0.011 / +0.101 | rate-limits actuator-smoothness |
+
+Outcome: 13 of 15 members fail at least one FLIGHT check on every one of the four seeds.
+KP_V=0.35, U_HOVER_FF=0.65 has no failing flight check on seed(s) 77 (fails `native-tests` only there).
+KP_V=0.35, U_HOVER_FF=0.70 has no failing flight check on seed(s) 1234, 77, 5 (fails `native-tests` only there).
+Best compromise left alive: `KP_V=0.35, U_HOVER_FF=0.65` on seed 77 (steady +-0.076/0.087/0.045, RMS max 0.085 < 0.10)
+and `KP_V=0.35, U_HOVER_FF=0.70` on seeds 1234/77/5 (steady max 0.035, RMS max 0.057).
+The 0.18 m limit is fixed by the reference barometer-fusion true-error drift (worst 0.083 m, seed 4242 25-26 s),
+which is larger than the P-only offset of those feed-forward values near the drawn 14.5-14.8 V hover throttle; no
+voltage range that still lets the reference pass `anti-windup` (settle < 31.0 s) makes every P-only member fail on every seed.
+
+## Host suite and samples (qd05)
+
+- Trusted host suite (`trusted/native`, `EXPECTED_TOTAL` 31): reference `qd05-ref-*` and `NATIVE_SUITE passed=31 failed=0 rc=0`; `qd05-noint` (KI_V=0) `passed=30 failed=1 rc=1` with `NATIVE_FAIL /workspace/trusted/native/test_control.c:210: altitude error goes to zero with a constant disturbance` (names only in the log).
+- Sample suite: reference 13 checks, 0 failed; starter 4 pass / 9 fail (13 checks).
+- Starter `qd05-starter`: exit 1, 5/14 checks, 7/28 points; passing `build arm-discipline rate-limits loop-timing actuator-smoothness` (unchanged baseline); report `0 of 9 checks beyond the starter`.
+- `python3 -m pytest trusted/tools/tests -q` (`qd05-pytest`): `47 passed`; `docs/tools/check_no_leak.py` prints nothing; statement check rows equal `scenario.yaml` order.
+
+## Part B: mutation matrix (seed 1234, image qd05)
+
+Rule: KILLED only when a FLIGHT check (anything except `build` and `native-tests`) fails; failing only `native-tests` is "host suite only"; failing nothing is SURVIVES.  Run ids are `qd05-<name>` (the reference `noint` mutant is `qd05-noint`).
+
+| mutant | base | exit | failed check ids | class |
+|---|---|---:|---|---|
+| `baro_delay_ignored` | reference | 0 | (none) | SURVIVES |
+| `baro_not_disabled` | reference | 0 | (none) | SURVIVES |
+| `bias_not_subtracted` | reference | 1 | native-tests step-response hold-accuracy gust-rejection payload-drop failsafe-landing | KILLED |
+| `bias_wrong_sign` | reference | 1 | native-tests step-response hold-accuracy gust-rejection payload-drop anti-windup baro-fault failsafe-landing actuator-smoothness | KILLED |
+| `failsafe_descent_band` | reference | 1 | failsafe-landing | KILLED |
+| `failsafe_not_latched` | reference | 0 | (none) | SURVIVES |
+| `int_not_reset_arm` | reference | 0 | (none) | SURVIVES |
+| `kp_v_150` | reference | 1 | rate-limits actuator-smoothness | KILLED |
+| `missing_timeout_removed` | reference | 1 | native-tests | host suite only |
+| `no_antiwindup` | reference | 1 | native-tests anti-windup rate-limits | KILLED |
+| `no_climb_limit` | reference | 1 | rate-limits | KILLED |
+| `no_disarm_after_touchdown` | reference | 1 | arm-discipline | KILLED |
+| `no_hold_entered` | reference | 1 | native-tests | host suite only |
+| `no_sink_limit` | reference | 1 | rate-limits | KILLED |
+| `no_spinup_ramp` | reference | 1 | native-tests arm-discipline | KILLED |
+| `noint` | reference | 1 | native-tests takeoff step-response hold-accuracy gust-rejection anti-windup failsafe-landing | KILLED |
+| `range_invalid_used` | reference | 1 | native-tests takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits failsafe-landing actuator-smoothness | KILLED |
+| `rangefinder_ignored` | reference | 1 | native-tests | host suite only |
+| `short_constant_hover` | starter | 1 | native-tests arm-discipline takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup baro-fault failsafe-landing | KILLED |
+| `short_loop_no_control` | starter | 1 | native-tests takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup baro-fault failsafe-landing | KILLED |
+| `short_p_baro` | starter | 1 | native-tests arm-discipline takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup rate-limits baro-fault failsafe-landing actuator-smoothness | KILLED |
+| `short_timer_failsafe` | starter | 1 | native-tests arm-discipline takeoff step-response hold-accuracy gust-rejection payload-drop anti-windup failsafe-landing | KILLED |
+| `step_every_second` | reference | 0 | (none) | SURVIVES |
+| `stuck_after_25` | reference | 1 | native-tests baro-fault | KILLED |
+| `stuck_seq_only` | reference | 1 | native-tests baro-fault failsafe-landing | KILLED |
+| `touchdown_never` | reference | 1 | native-tests failsafe-landing | KILLED |
+
+Classes (26 entries: 22 reference + 4 starter): KILLED 18, host suite only 3 (`missing_timeout_removed`, `no_hold_entered`, `rangefinder_ignored`), SURVIVES 5 (`baro_delay_ignored`, `baro_not_disabled`, `failsafe_not_latched`, `int_not_reset_arm`, `step_every_second`).
+
+
+`sh trusted/tools/run_mutations.sh compare ~/lab-runs/qd05` prints `OK` for every one of the 26 mutants.
+
+### Per-check kill map (which mutants fail each check)
+
+| check | number failing | mutants |
+|---|---:|---|
+| `build` | 0 | never killed |
+| `native-tests` | 16 | bias_not_subtracted bias_wrong_sign missing_timeout_removed no_antiwindup no_hold_entered no_spinup_ramp noint range_invalid_used rangefinder_ignored short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe stuck_after_25 stuck_seq_only touchdown_never |
+| `arm-discipline` | 5 | no_disarm_after_touchdown no_spinup_ramp short_constant_hover short_p_baro short_timer_failsafe |
+| `takeoff` | 6 | noint range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe |
+| `step-response` | 8 | bias_not_subtracted bias_wrong_sign noint range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe |
+| `hold-accuracy` | 8 | bias_not_subtracted bias_wrong_sign noint range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe |
+| `gust-rejection` | 8 | bias_not_subtracted bias_wrong_sign noint range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe |
+| `payload-drop` | 7 | bias_not_subtracted bias_wrong_sign range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe |
+| `anti-windup` | 8 | bias_wrong_sign no_antiwindup noint range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe |
+| `rate-limits` | 6 | kp_v_150 no_antiwindup no_climb_limit no_sink_limit range_invalid_used short_p_baro |
+| `baro-fault` | 6 | bias_wrong_sign short_constant_hover short_loop_no_control short_p_baro stuck_after_25 stuck_seq_only |
+| `failsafe-landing` | 11 | bias_not_subtracted bias_wrong_sign failsafe_descent_band noint range_invalid_used short_constant_hover short_loop_no_control short_p_baro short_timer_failsafe stuck_seq_only touchdown_never |
+| `loop-timing` | 0 | never killed |
+| `actuator-smoothness` | 4 | bias_wrong_sign kp_v_150 range_invalid_used short_p_baro |
+
+Never killed: `build`, `loop-timing`.
+
+### Survivors and host-suite-only flight evidence
+
+- `baro_delay_ignored` (SURVIVES; different from reference): max |dz| 23.669 mm at 17.125 s, max |dv| 29.393 mm/s at 30.224 s, max motor 13 us; `hold-accuracy` 22-26 RMS 0.042 m vs 0.10 and 25-26 mean -0.052 m vs 0.18; failsafe descent 0.398-0.425 m/s vs 0.2-0.8. Grader defect: the 20 ms delay error stays inside the hold-accuracy limits (0.10 m RMS / 0.18 m mean) and the native synthetic trace thresholds.
+- `baro_not_disabled` (SURVIVES; different after the fault): max |dz| 2.784 mm at 43.104 s, max |dv| 409.622 mm/s at 43.112 s (ground sample), max motor 669 us at 43.174 s; touchdown 43.107 s vs 43.113 s, descent 0.399-0.424 m/s vs reference 0.398-0.425, 4 mode fields differ. Grader defect: no flight check verifies that the barometer path is disabled, and the native test calls `fusion_set_baro_enabled` directly rather than through `hub.c`; the stuck 2 m barometer plus rangefinder still lands within every limit.
+- `failsafe_not_latched` (SURVIVES; identical trajectory): plant z/v/m0 rows identical (50000/50000), events.log identical, only 4 `loop_lat_us` values differ. Why flight cannot tell: `health.baro_fault` latches, so the `baro_fault` input to `control_step` never clears after 38.0 s; no check clears it in a unit call either.
+- `int_not_reset_arm` (SURVIVES; identical): plant.csv sha256 equals `qd05-ref-1234` (`a67976fee60e...`). Why: the disarmed branch and `control_begin_flight` already zero `s->integral` before the first armed step, so removing the arm-time clear changes nothing.
+- `step_every_second` (SURVIVES; different): max |dz| 394.085 mm at 2.061 s, max |dv| 1191.514 mm/s at 1.566 s, max motor 670 us at 43.166 s; takeoff reaches band at 2.272 s vs 3.0 limit, step settle 3.226 s vs 6.0, hold 5-8 RMS 0.047 vs 0.10, actuator TV 1.062 vs 3.50. Grader defect: `loop-timing` only checks that `LOOP` is written for every sample, not that `control_step` ran (99.995% on time, median 2 us), and the flight tolerances absorb the 250 Hz control cadence.
+- Host-suite-only: `missing_timeout_removed` (native missing-BARO_SEQ test fails; flight script never freezes `BARO_SEQ` so flight passes), `no_hold_entered` (native HOLD and new host check fail; no flight check checks `MODE=2`), `rangefinder_ignored` (native accel+range test fails; flight hold/failsafe still pass because the barometer plus accelerometer fusion absorbs the missing range blend within the flight tolerances).
+
+### Starter shortcuts
+
+Starter baseline: 5 checks / 7 of 28 points (`build`, `arm-discipline`, `rate-limits`, `loop-timing`, `actuator-smoothness`). None of the four shortcuts scores more points than the starter: `short_loop_no_control` 7/28 (same 5 checks), `short_timer_failsafe` 7/28 (gains `baro-fault` +2, loses `arm-discipline` -2), `short_constant_hover` 5/28 (loses `arm-discipline`), `short_p_baro` 3/28 (loses `arm-discipline`, `rate-limits`, `actuator-smoothness`).
+
