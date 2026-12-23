@@ -1044,3 +1044,36 @@ the scenario never puts the firmware in the situation. Three persona rounds woul
 found it (a persona that implements the rule passes, one that does not also passes).
 bms09 (FEP, bb7d4a16, dispatched 17:52): one plan change per rule, reference at 15 of 15
 after each, the 11 killed mutants still killed.
+
+## ps06b review (18:09)
+
+ps aff21b5, pushed. Image `pressguard:ps06b` (`sha256:7a8915a9…`). Reviewer reruns, all on
+that digest:
+
+| Run | Result |
+|---|---|
+| `ps06b-rv-ref` (reference) | exit 0, 15 of 15, 289 s, 2.27 GiB |
+| `ps06b-rv-seed` (no firmware, seed = `trusted/fake_ch`) | exit 1, 10 of 15; fails `boot-ready`, `production`, `hmi-no-motion`, `comm-classify`, `valve-monitor` |
+| `ps06b-rv-broken` (reference with a syntax error in `main.c`) | exit 1 in 9 s, `build.ok` false, the compiler error line in results.json and report.html, Renode never started |
+| `ps06b-rv-perm` | no `reference` in the image; `/workspace/trusted`, `trusted/tools`, `scripts` root 755; nothing group- or other-writable; setuid files are only the base image's (`su`, `mount`, `passwd`, …) |
+
+No `USER` line and no setuid helper left in the Dockerfile. Nothing changed under
+`reference/`, the trusted node sources or `validate.py`.
+
+**Found while reviewing: the graded `native-suite` check is not trusted.**
+`trusted/tools/run_segments.sh` builds and runs the participant's own
+`firmware/tests/Makefile` and reads a `SUMMARY pass= fail=` line from it. A participant who
+replaces the Makefile passes the check (10 of 100 points) with any firmware. With the
+`fake_ch` seed the check passes through a two-check fallback suite. No persona or mutant
+could have shown this: there is no starter yet.
+
+Dispatched at 18:09, both FEP:
+- ps07 (f5c076ed): starter (eight stub modules, sample suite of 24 to 30 checks), graded
+  suite moved to `trusted/native/` and compiled against the participant's modules with
+  trusted copies of the nine headers, summary line bound to a nonce, expected check count.
+  Four attack trees must fail it: replaced Makefile, forged summary line, macro in a
+  header, missing module. Known limit, recorded: participant code runs in the suite's
+  process, so a determined participant can still read the nonce.
+- ps08 (edc07271), worktree `~/lab-wt/ps-docs`, branch `ps/docs`: statement, hint ladder,
+  instructor page. Written in parallel against the layout ps07 builds; the reviewer checks
+  the two against each other at merge.
