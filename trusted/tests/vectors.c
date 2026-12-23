@@ -178,6 +178,9 @@ static void params_lines(void)
     printf("params %04x\n", halo_params_crc(table));
     halo_params_set(table, 0x05FFFFFFu);
     printf("params %04x\n", halo_params_crc(table));
+    /* The burst pattern's value for id 1: index 1, value (1 * 2654435761) & 0xFFFFFF. */
+    halo_params_set(table, (uint32_t)1u << 24 | 0x3779B1u);
+    printf("params %04x\n", halo_params_crc(table));
 }
 
 int main(void)

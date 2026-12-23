@@ -1,4 +1,4 @@
-/* HALO parameter table (spec section 3): 64 uint32 entries, entry i starts at 0x01010101 * i. */
+/* HALO parameter table (spec section 3): 64 uint32 entries, all zero at boot. */
 #ifndef HALO_PARAMS_H
 #define HALO_PARAMS_H
 
@@ -7,7 +7,7 @@
 #define HALO_PARAMS_COUNT 64u
 #define HALO_PARAMS_SET_BAD_ARG 2
 
-/* Fill table with the power-on values. */
+/* Fill table with the power-on values: all zero. */
 void halo_params_init(uint32_t table[64]);
 
 /* PARAM_SET: index = arg >> 24, value = arg & 0xFFFFFF. Returns 0, or HALO_PARAMS_SET_BAD_ARG. */

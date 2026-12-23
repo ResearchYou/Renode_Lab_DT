@@ -1,0 +1,18 @@
+# The HALO flight computer's own option. An application Kconfig replaces Zephyr's top-level
+# Kconfig, so it must source Kconfig.zephyr or every Zephyr symbol becomes undefined.
+
+menu "HALO flight computer"
+
+config HALO_LEVEL
+	int "Scenario level (1 = course lab, 2 = hackathon)"
+	default 2
+	range 1 2
+	help
+	  Level 2 ships all three bugs: priority inversion on info_lock (B1), the logbook
+	  lock-order deadlock (B2) and command execution in the halolink interrupt handler (B3).
+	  Level 1 ships B1 only: the BC plan has no DUMP_LOG, the command burst is 12 NOP/CAL
+	  commands one per 30 ms, and the handler does not run PARAM_SET.
+
+endmenu
+
+source "Kconfig.zephyr"

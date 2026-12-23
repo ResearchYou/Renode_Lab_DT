@@ -1,0 +1,22 @@
+--- a/src/meteo.c	2026-12-16 15:22:18.453598203 +0200
++++ b/src/meteo.c	2026-12-16 15:21:53.231072386 +0200
+@@ -76,6 +76,7 @@
+     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
+     struct meteo_snapshot snap;
+ 
++    k_mutex_lock(&info_lock, K_FOREVER);
+     if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
+         uint32_t cal_tick_ms =
+             ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
+@@ -92,10 +93,9 @@
+     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
+     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     infobus_publish_locked(&snap);
+-    k_mutex_unlock(&info_lock);
+     logbook_add_meteo(&snap);
++    k_mutex_unlock(&info_lock);
+ }
+ 
+ void meteo_thread(void *p1, void *p2, void *p3)

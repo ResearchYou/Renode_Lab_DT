@@ -72,6 +72,9 @@ static uint8_t big_payload[HALO_MAX_FRAME]; /* an exact longest payload fills it
 static uint8_t coded[40000];
 static int16_t block[HALO_BLOCK_SAMPLES];
 static int16_t back[HALO_BLOCK_SAMPLES];
+/* The Rice coder still takes blocks up to HALO_MAX_SAMPLES, for the cost experiments. */
+static int16_t big_block[HALO_MAX_SAMPLES];
+static int16_t big_back[HALO_MAX_SAMPLES];
 
 /* Fill the scratch buffers with known values before the first test. */
 static void touch_and_init(void)
@@ -583,6 +586,33 @@ static void rice_round_trip_blocks_0_to_9(void)
     PASS();
 }
 
+/* Block 10 at n=512 (hc-01f): a wrong count in the SCI_OUT header breaks the decode, a right
+ * one decodes to the same 512 samples the generator gives. */
+static void rice_block_10_round_trip_at_n512(void)
+{
+    uint32_t nbits = 0;
+    size_t n;
+
+    CHECK_EQ((unsigned)HALO_BLOCK_SAMPLES, 512u);
+    halo_science_block(10u, block);
+    n = halo_rice_encode(block, HALO_BLOCK_SAMPLES, coded, sizeof(coded), &nbits);
+    CHECK(n > 0u);
+    CHECK_EQ(n, (nbits + 7u) / 8u);
+    CHECK_EQ(halo_rice_decode(coded, n, nbits, HALO_BLOCK_SAMPLES, back), 0);
+    for (size_t j = 0; j < HALO_BLOCK_SAMPLES; j++) {
+        CHECK_EQ(back[j], block[j]);
+    }
+    /* One bit more in the header than the stream holds makes the decoder read past the stream:
+ * a value with the one extra bit left over, or a short read when that last bit cannot finish. */
+    {
+        int rc = halo_rice_decode(coded, ((nbits + 1u) + 7u) / 8u, nbits + 1u, HALO_BLOCK_SAMPLES,
+                                  back);
+
+        CHECK(rc == HALO_RICE_ERR_LEFT || rc == HALO_RICE_ERR_SHORT);
+    }
+    PASS();
+}
+
 static void rice_round_trip_edge_inputs(void)
 {
     static const int16_t edges[] = {0, INT16_MIN, INT16_MAX, -1, 1};
@@ -717,18 +747,22 @@ static void rice_encode_wants_a_whole_group_and_the_cap(void)
     uint32_t nbits = 0;
     uint8_t small_cap[8];
 
-    memset(block, 0, sizeof(block));
-    CHECK_EQ(halo_rice_encode(block, 0, coded, sizeof(coded), &nbits), 0u);
-    CHECK_EQ(halo_rice_encode(block, HALO_GROUP - 1u, coded, sizeof(coded), &nbits), 0u);
-    CHECK_EQ(halo_rice_encode(block, HALO_MAX_SAMPLES + 1u, coded, sizeof(coded), &nbits), 0u);
-    CHECK_EQ(halo_rice_encode(block, 2u * HALO_MAX_SAMPLES, coded, sizeof(coded), &nbits), 0u);
+    memset(big_block, 0, sizeof(big_block));
+    CHECK_EQ(halo_rice_encode(big_block, 0, coded, sizeof(coded), &nbits), 0u);
+    CHECK_EQ(halo_rice_encode(big_block, HALO_GROUP - 1u, coded, sizeof(coded), &nbits), 0u);
+    CHECK_EQ(halo_rice_encode(big_block, HALO_MAX_SAMPLES + 1u, coded, sizeof(coded), &nbits), 0u);
+    CHECK_EQ(halo_rice_encode(big_block, 2u * HALO_MAX_SAMPLES, coded, sizeof(coded), &nbits), 0u);
     /* 68 bits of all-zero input need 9 bytes: 8 are one short. */
-    CHECK_EQ(halo_rice_encode(block, HALO_GROUP, small_cap, sizeof(small_cap), &nbits), 0u);
-    CHECK_EQ(halo_rice_encode(block, HALO_GROUP, coded, 9u, &nbits), 9u);
+    CHECK_EQ(halo_rice_encode(big_block, HALO_GROUP, small_cap, sizeof(small_cap), &nbits), 0u);
+    CHECK_EQ(halo_rice_encode(big_block, HALO_GROUP, coded, 9u, &nbits), 9u);
     CHECK_EQ(nbits, HALO_K_BITS + HALO_GROUP);
-    /* The whole block still encodes into its full size. */
-    CHECK_EQ(halo_rice_encode(block, HALO_MAX_SAMPLES, coded, sizeof(coded), &nbits),
+    /* The largest block still encodes into its full size (2048 samples are still allowed). */
+    CHECK_EQ(halo_rice_encode(big_block, HALO_MAX_SAMPLES, coded, sizeof(coded), &nbits),
              (size_t)(HALO_MAX_SAMPLES / HALO_GROUP * (HALO_K_BITS + HALO_GROUP) + 7u) / 8u);
+    CHECK_EQ(halo_rice_decode(coded, (nbits + 7u) / 8u, nbits, HALO_MAX_SAMPLES, big_back), 0);
+    for (size_t j = 0; j < HALO_MAX_SAMPLES; j++) {
+        CHECK_EQ(big_back[j], 0);
+    }
     PASS();
 }
 
@@ -775,12 +809,13 @@ static void atmo_check_bits(void)
 static void params_init_set_and_crc(void)
 {
     static uint32_t table[HALO_PARAMS_COUNT];
-    const uint16_t before = 0xA1B2;
+    const uint16_t before = 0xFFFF; /* the zero table's crc is 0x41E8, not this value */
 
     halo_params_init(table);
-    CHECK_EQ(table[0], 0u);
-    CHECK_EQ(table[1], 0x01010101u);
-    CHECK_EQ(table[63], 0x3F3F3F3Fu);
+    for (uint32_t i = 0; i < HALO_PARAMS_COUNT; i++) {
+        CHECK_EQ(table[i], 0u); /* all zero at boot */
+    }
+    CHECK_EQ(halo_params_crc(table), halo_crc16((const uint8_t *)table, 256));
     CHECK_EQ(halo_params_set(table, 0x00000001u), 0);
     CHECK_EQ(table[0], 1u);
     CHECK_EQ(halo_params_set(table, 0x3F123456u), 0);
@@ -818,6 +853,7 @@ static const struct test TESTS[] = {
     {"meteo_chk_changes_with_every_field", meteo_chk_changes_with_every_field},
     {"science_block_zero_matches_the_formula", science_block_zero_matches_the_formula},
     {"rice_round_trip_blocks_0_to_9", rice_round_trip_blocks_0_to_9},
+    {"rice_block_10_round_trip_at_n512", rice_block_10_round_trip_at_n512},
     {"rice_round_trip_edge_inputs", rice_round_trip_edge_inputs},
     {"rice_escape_and_k_choice", rice_escape_and_k_choice},
     {"rice_decode_errors", rice_decode_errors},

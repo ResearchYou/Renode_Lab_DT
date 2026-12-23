@@ -1,0 +1,18 @@
+--- a/src/telemetry.c	2026-12-16 15:22:18.453797108 +0200
++++ b/src/telemetry.c	2026-12-16 15:22:06.628140462 +0200
+@@ -78,11 +78,12 @@
+         if (!sci_take_block(&block, samples)) {
+             continue;
+         }
+-        nbytes = halo_compress(samples, HALO_SCI_MAX, frame + HALO_OVERHEAD + HALO_SCI_OUT_HDR_LEN,
+-                               HALO_MAX_FRAME - HALO_OVERHEAD - HALO_SCI_OUT_HDR_LEN, &nbits);
+-        if (nbytes == 0u) {
++        nbytes = HALO_SCI_MAX * sizeof(int16_t);
++        if (nbytes > HALO_MAX_FRAME - HALO_OVERHEAD - HALO_SCI_OUT_HDR_LEN) {
+             continue;
+         }
++        memcpy(frame + HALO_OVERHEAD + HALO_SCI_OUT_HDR_LEN, samples, nbytes);
++        nbits = (uint32_t)(nbytes * 8u);
+         hdr.block = block;
+         hdr.n = HALO_SCI_MAX;
+         hdr.nbits = nbits;

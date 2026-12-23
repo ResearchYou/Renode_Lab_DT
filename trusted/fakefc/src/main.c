@@ -18,7 +18,7 @@
  * Science: USART1 receives one SCI per plan block. The handler only hands a complete, checked
  * SCI payload to a free pool slot and queues it; the link thread Rice-codes it and sends SCI_OUT
  * on USART1. Block 10 is answered with an nbits one higher than the encoder returned, so the
- * bus controller's decode fails. The block size n is the build option HALO_SCI_N (default 2048).
+ * bus controller's decode fails. The block size n is the build option HALO_SCI_N (default 512).
  */
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -34,6 +34,7 @@
 #include "halo_params.h"
 #include "halo_rice.h"
 #include "halo_science.h"
+#include "halo_threads.h"
 
 #define DEFAULT_DELAY_US CONFIG_FAKEFC_DELAY_US
 #define LATE_DELAY_US 2500u
@@ -44,15 +45,31 @@
 #define WRONG_CHK_XOR 0xFFFFu
 
 #define METEO_PERIOD_MS 100u
+#define CLOCK_COUNTER_HZ 168u /* same clock scale as the BC's now_us */
 
 #define IDLE_SLEEP_MS 1000u
 
 /* The SCI fault and the pool the handler hands the payloads to. A slot holds the 8 key bytes
  * and the payload (its header and the samples). */
 #define FAULT_BLOCK 10u
+/* Fault: the ACK of this CMD id carries a wrong param_crc (every other ACK is right). */
+#define FAULT_ACK_ID 77u
+#define WRONG_CRC_XOR 0x5A5Au
 #define POOL_SLOTS 2u
 #define SCI_Q_LEN 4u
 #define KEY_LEN 8u
+
+/* Replies: a CMD from the BC (ACK, and LOG or TRACE when DUMP_LOG or TRACE) and nothing larger
+ * than a TRACE reply. The handler queues a complete frame; the cmd thread answers it. */
+#define CMD_Q_LEN 8u
+#define LOG_PARTS 5u /* parts of at most HALO_LOG_TEXT_MAX (200) text bytes each */
+
+struct cmd_frame {
+    uint8_t type;
+    uint16_t len;
+    uint8_t payload[HALO_TRACE_MAX_LEN];
+};
+K_MSGQ_DEFINE(cmd_q, sizeof(struct cmd_frame), CMD_Q_LEN, 4);
 
 enum { LINK_IDLE = 0, W_TYPE, W_LEN_LO, W_LEN_HI, W_BODY, W_CRC, W_CRC_LO }; /* LINK_IDLE: between frames */
 
@@ -93,6 +110,10 @@ static struct {
     uint16_t crc; /* over type and payload, from HALO_CRC_INIT */
 } w;
 
+/* A small reply frame (CMD, LOG, TRACE) received on USART1, queued for the cmd thread. */
+static struct cmd_frame rx_cmd;
+static size_t rx_cmd_have;
+
 /* The meteo task's published snapshot. */
 struct meteo_snap {
     uint16_t seq;
@@ -104,6 +125,12 @@ struct meteo_snap {
 static struct meteo_snap meteo;
 
 static uint32_t params[HALO_PARAMS_COUNT];
+static uint32_t cmd_count;
+
+static uint32_t now_us(void)
+{
+    return k_cycle_get_32() / CLOCK_COUNTER_HZ;
+}
 
 static uint32_t delay_for(uint16_t frame)
 {
@@ -123,7 +150,7 @@ static void send_hk(uint16_t frame)
         .temp_cdeg = meteo.temp_cdeg,
         .meteo_chk = meteo.chk,
         .tlm_backlog = 0u,
-        .cmd_count = 0u,
+        .cmd_count = (uint16_t)cmd_count,
         .param_crc = halo_params_crc(params),
     };
     uint8_t payload[HALO_HK_LEN];
@@ -194,8 +221,10 @@ static struct sci_key *key_now(void)
 }
 
 /* The first byte after the payload is the CRC: 0 when the frame survived all of it. Only a good
- * frame hands its slot on; every other way out of here goes through link_drop, which frees it. */
-static void link_crc(uint8_t byte)
+ * frame hands its slot on; every other way out of here goes through link_drop, which frees it.
+ * Returns true when the frame was dropped and this byte may be rescanned as a sync byte. A good
+ * frame's last CRC byte is data: when it is 0xA5 it must not open the next frame. */
+static bool link_crc(uint8_t byte)
 {
     struct sci_key *key;
     size_t idx;
@@ -203,25 +232,37 @@ static void link_crc(uint8_t byte)
     w.crc = halo_crc16_update(w.crc, byte);
     if (w.state == W_CRC) {
         w.state = W_CRC_LO; /* the CRC has two bytes, high then low */
-        return;
+        return false;
     }
     if (w.crc != 0u) {
         link_crc_errors++;
         link_drop();
-        return;
+        return true;
+    }
+    if (w.type != HALO_T_SCI) {
+        struct cmd_frame c = rx_cmd;
+
+        w.state = LINK_IDLE;
+        if (c.type != HALO_T_CMD && c.type != HALO_T_LOG && c.type != HALO_T_TRACE) {
+            return false;
+        }
+        if (k_msgq_put(&cmd_q, &c, K_NO_WAIT) != 0) {
+            link_drops++;
+        }
+        return false;
     }
     if (w.slot == NULL) {
         w.state = LINK_IDLE;
-        return;
+        return false;
     }
-    if (w.type != HALO_T_SCI || w.len != HALO_SCI_LEN) {
+    if (w.len != HALO_SCI_LEN) {
         link_drop();
-        return;
+        return false;
     }
     key = (struct sci_key *)w.slot->buf;
     if (key->n != HALO_SCI_MAX) {
         link_drop();
-        return;
+        return false;
     }
     idx = (size_t)(w.slot - sci_pool);
     w.slot = NULL; /* the slot belongs to link_thread now, the CRC of a bad answer cannot free it */
@@ -230,6 +271,7 @@ static void link_crc(uint8_t byte)
         link_drops++;
         sci_pool[idx].busy = false;
     }
+    return false;
 }
 
 /* One received byte of a frame: sync, type, len, payload, CRC. Nothing waits for a gap: a
@@ -243,15 +285,7 @@ static void link_byte(uint8_t byte)
         }
         w.slot = NULL;
         w.have = 0;
-        for (size_t i = 0; i < POOL_SLOTS && w.slot == NULL; i++) {
-            if (!sci_pool[i].busy) {
-                sci_pool[i].busy = true;
-                w.slot = &sci_pool[i];
-            }
-        }
-        if (w.slot == NULL) {
-            link_drops++; /* no free slot: the frame is read and thrown away */
-        }
+        rx_cmd_have = 0;
         w.crc = HALO_CRC_INIT; /* the CRC covers type, len and payload */
         w.state = W_TYPE;
         return;
@@ -270,8 +304,30 @@ static void link_byte(uint8_t byte)
         break;
     case W_LEN_HI:
         w.len |= (size_t)byte << 8;
-        if (w.slot == NULL) {
-            w.state = W_CRC;
+        if (w.type == HALO_T_SCI) {
+            for (size_t i = 0; i < POOL_SLOTS && w.slot == NULL; i++) {
+                if (!sci_pool[i].busy) {
+                    sci_pool[i].busy = true;
+                    w.slot = &sci_pool[i];
+                }
+            }
+            if (w.slot == NULL) {
+                link_drops++; /* no free slot: the frame is read and thrown away */
+                w.state = W_CRC;
+                break;
+            }
+        }
+        if (w.type != HALO_T_SCI) {
+            /* ACK, LOG and TRACE replies of the BC's own log test: small frames. */
+            if (w.len > HALO_TRACE_MAX_LEN) {
+                link_len_errors++;
+                link_drop();
+                break;
+            }
+            rx_cmd.type = w.type;
+            rx_cmd.len = (uint16_t)w.len;
+            rx_cmd_have = 0;
+            w.state = W_BODY;
             break;
         }
         if (w.len != HALO_SCI_LEN) {
@@ -283,7 +339,7 @@ static void link_byte(uint8_t byte)
         w.state = W_BODY;
         break;
     case W_BODY:
-        if (w.slot != NULL) {
+        if (w.slot != NULL && w.type == HALO_T_SCI) {
             struct sci_key *key = key_now();
 
             if (key->wr < KEY_LEN + HALO_SCI_LEN) {
@@ -291,6 +347,8 @@ static void link_byte(uint8_t byte)
             }
             key->n = (uint16_t)(w.slot->buf[KEY_LEN + 2u] |
                                 w.slot->buf[KEY_LEN + 3u] << 8);
+        } else if (rx_cmd_have < sizeof(rx_cmd.payload)) {
+            rx_cmd.payload[rx_cmd_have++] = byte;
         }
         if (++w.have == w.len) {
             w.state = W_CRC;
@@ -332,10 +390,9 @@ static void link_isr(const struct device *dev, void *user_data)
         uint8_t byte = (uint8_t)*LINK_DR;
 
         if (w.state == W_CRC || w.state == W_CRC_LO) {
-            link_crc(byte);
-            /* only the byte after a good frame may open the next one: a 0xA5 in the checksum of a
-             * bad frame must not hide the sync of the frame behind it */
-            if (w.state == LINK_IDLE && byte == HALO_SYNC) {
+            /* only the checksum of a frame that was dropped may hide the sync of the frame
+             * behind it; a good frame's checksum byte is data, even when it is 0xA5 */
+            if (link_crc(byte) && byte == HALO_SYNC) {
                 link_byte(byte);
             }
         } else {
@@ -387,12 +444,134 @@ static void link_thread(void *p1, void *p2, void *p3)
                                HALO_SCI_OUT_HDR_LEN + nbytes, frame_buf, HALO_MAX_FRAME);
         tx_len = len;
         tx_pos = 0;
+        k_sem_reset(&tx_done);
         uart_irq_tx_enable(link_uart);
         if (k_sem_take(&tx_done, K_MSEC(50)) != 0) {
             uart_irq_tx_disable(link_uart); /* fallback: the poll path */
             for (; tx_pos < tx_len; tx_pos++) {
                 uart_poll_out(link_uart, frame_buf[tx_pos]);
             }
+        }
+        k_sem_reset(&tx_done);
+    }
+}
+
+/* --- the reply stream of the fake FC: ACK for every CMD, LOG for DUMP_LOG, TRACE for TRACE --- */
+
+/* Send one frame (ACK, LOG or TRACE) on USART1. The link thread's SCI_OUT uses the interrupt
+ * driven transmitter; these small replies are polled out from the cmd thread instead, so the
+ * two never share the tx buffer or the tx_done semaphore. A reply takes at most a few ms and
+ * the bus thread (prio 5) preempts this one (prio 8). */
+static void send_reply(uint8_t type, const uint8_t *payload, size_t len)
+{
+    uint8_t frame_buf[HALO_OVERHEAD + HALO_TRACE_MAX_LEN];
+    size_t n = halo_frame_build(type, payload, len, frame_buf, sizeof(frame_buf));
+
+    for (size_t i = 0; i < n; i++) {
+        uart_poll_out(link_uart, frame_buf[i]);
+    }
+}
+
+static void send_ack(uint16_t id, uint8_t status)
+{
+    struct halo_ack a = {.id = id, .status = status, .param_crc = halo_params_crc(params)};
+    uint8_t payload[HALO_ACK_LEN];
+
+    if (id == FAULT_ACK_ID) {
+        a.param_crc ^= WRONG_CRC_XOR; /* the deliberate fault: one ACK with a wrong param_crc */
+    }
+    halo_ack_pack(&a, payload);
+    send_reply(HALO_T_ACK, payload, sizeof(payload));
+}
+
+static void send_log(void)
+{
+    static const char fmt[] = "halo fake FC log part %u: answers CMD with ACK, LOG and TRACE";
+
+    for (uint16_t part = 0; part < LOG_PARTS; part++) {
+        struct halo_log_hdr h = {.part = part, .last = part == LOG_PARTS - 1u ? 1u : 0u};
+        uint8_t payload[HALO_LOG_HDR_LEN + HALO_LOG_TEXT_MAX];
+        char line[HALO_LOG_TEXT_MAX + 1u];
+        int n = snprintk(line, sizeof(line), fmt, (unsigned)part);
+        size_t len = n > 0 && (size_t)n <= HALO_LOG_TEXT_MAX ? (size_t)n : 0u;
+
+        halo_log_hdr_pack(&h, payload);
+        memcpy(payload + HALO_LOG_HDR_LEN, line, len);
+        send_reply(HALO_T_LOG, payload, HALO_LOG_HDR_LEN + len);
+    }
+}
+
+/* 64 trace events: switch-in / switch-out pairs over the cycle of trace threads, with an ISR
+ * enter/exit pair every fourth pair. Timestamps are monotonic, kinds are 1..4, thread ids are
+ * HALO_TID_*. */
+static void send_trace(void)
+{
+    static uint8_t payload[HALO_TRACE_MAX_LEN];
+    static const uint8_t threads[] = {HALO_TID_BUS_SCHED, HALO_TID_UPLINK, HALO_TID_TELEMETRY,
+                                      HALO_TID_METEO, HALO_TID_LOGBOOK};
+    struct halo_trace tr = {.count = HALO_TRACE_MAX};
+    uint32_t t_us = now_us();
+
+    halo_trace_pack(&tr, payload);
+    for (size_t i = 0; i < HALO_TRACE_MAX; i += 2u) {
+        bool isr = (i / 2u) % 4u == 3u;
+        struct halo_trace_event enter = {
+            .t_us = t_us + (uint32_t)i * 10u,
+            .kind = (uint8_t)(isr ? HALO_KIND_ISR_ENTER : HALO_KIND_SWITCH_IN),
+            .thread = isr ? HALO_TID_ISR : threads[(i / 2u) % ARRAY_SIZE(threads)],
+            .arg = 0u,
+        };
+        struct halo_trace_event exit = {
+            .t_us = t_us + (uint32_t)(i + 1u) * 10u,
+            .kind = (uint8_t)(isr ? HALO_KIND_ISR_EXIT : HALO_KIND_SWITCH_OUT),
+            .thread = enter.thread,
+            .arg = 0u,
+        };
+
+        halo_trace_event_pack(&enter, payload + 1u + i * HALO_TRACE_EVENT_LEN);
+        halo_trace_event_pack(&exit, payload + 1u + (i + 1u) * HALO_TRACE_EVENT_LEN);
+    }
+    send_reply(HALO_T_TRACE, payload, sizeof(payload));
+}
+
+static void execute_cmd(const struct halo_cmd *m)
+{
+    uint8_t status = HALO_STATUS_OK;
+
+    cmd_count++;
+    switch (m->op) {
+    case HALO_OP_PARAM_SET:
+        status = (uint8_t)halo_params_set(params, m->arg);
+        break;
+    case HALO_OP_NOP:
+    case HALO_OP_CAL:
+    case HALO_OP_DUMP_LOG:
+    case HALO_OP_TRACE:
+        break;
+    default:
+        status = HALO_STATUS_BAD_OP;
+        break;
+    }
+    send_ack(m->id, status);
+    if (m->op == HALO_OP_DUMP_LOG) {
+        send_log();
+    } else if (m->op == HALO_OP_TRACE) {
+        send_trace();
+    }
+}
+
+static void cmd_thread(void *p1, void *p2, void *p3)
+{
+    ARG_UNUSED(p1);
+    ARG_UNUSED(p2);
+    ARG_UNUSED(p3);
+    for (;;) {
+        struct cmd_frame c;
+        struct halo_cmd m;
+
+        k_msgq_get(&cmd_q, &c, K_FOREVER);
+        if (c.type == HALO_T_CMD && halo_cmd_unpack(c.payload, c.len, &m) == 0) {
+            execute_cmd(&m);
         }
     }
 }
@@ -435,6 +614,7 @@ static void meteo_thread(void *p1, void *p2, void *p3)
 
 K_THREAD_DEFINE(bus_tid, 2048, bus_thread, NULL, NULL, NULL, 5, 0, 0);
 K_THREAD_DEFINE(link_tid, 4096, link_thread, NULL, NULL, NULL, 7, 0, 0);
+K_THREAD_DEFINE(cmd_tid, 2048, cmd_thread, NULL, NULL, NULL, 8, 0, 0);
 K_THREAD_DEFINE(meteo_tid, 2048, meteo_thread, NULL, NULL, NULL, 9, 0, 0);
 
 int main(void)

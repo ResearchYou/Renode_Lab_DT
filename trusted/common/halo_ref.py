@@ -63,10 +63,10 @@ LOG_TEXT_MAX = 200
 TRACE_EVENT_LEN = 8
 TRACE_MAX = 64
 TRACE_MAX_LEN = 1 + TRACE_EVENT_LEN * TRACE_MAX
-SCI_MAX = 2048
+SCI_MAX = 512
 SCI_LEN = SCI_HDR_LEN + 2 * SCI_MAX
 
-BLOCK_SAMPLES = 2048
+BLOCK_SAMPLES = 512
 GROUP = 64
 MAX_SAMPLES = 2048
 K_MAX = 15
@@ -95,6 +95,16 @@ TEMP_TOL_CDEG = 20.0
 
 PARAMS_COUNT = 64
 PARAMS_SET_BAD_ARG = 2
+
+TID_IDLE = 0
+TID_BUS_SCHED = 1
+TID_UPLINK = 2
+TID_TELEMETRY = 3
+TID_METEO = 4
+TID_LOGBOOK = 5
+TID_SYSWORK = 6
+TID_ISR = 7
+TID_COUNT = 8
 
 RICE_ERR_LEN = "ERR_LEN"
 RICE_ERR_SHORT = "ERR_SHORT"
@@ -568,7 +578,8 @@ def atmo_check(meteo_t_ms: int, pressure_pa_val: int, temp_cdeg: int) -> int:
 # ---- parameters -----------------------------------------------------------------------
 
 def params_init() -> list[int]:
-    return [(0x01010101 * i) & U32_MASK for i in range(PARAMS_COUNT)]
+    # All zero at boot (SCENARIO.md section 3).
+    return [0] * PARAMS_COUNT
 
 
 def params_set(table: list[int], arg: int) -> int:

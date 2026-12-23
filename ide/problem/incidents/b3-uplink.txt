@@ -1,0 +1,83 @@
+window: command burst from 6.0 s
+plan time: 6.00 s
+check id: hk-deadline
+HALO_EV t=5810007 sync frame=572
+HALO_EV t=5810400 hk frame=571 lat=10390 seq=57 mt=5700 p=4653 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5820010 sync frame=573
+HALO_EV t=5820400 hk frame=572 lat=10393 seq=57 mt=5700 p=4653 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5830014 sync frame=574
+HALO_EV t=5830400 hk frame=573 lat=10390 seq=57 mt=5700 p=4653 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5840010 sync frame=575
+HALO_EV t=5840400 hk frame=574 lat=10386 seq=57 mt=5700 p=4653 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5850007 sync frame=576
+HALO_EV t=5850401 hk frame=575 lat=10391 seq=57 mt=5700 p=4653 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5860010 sync frame=577
+HALO_EV t=5860401 hk frame=576 lat=10394 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5870007 sync frame=578
+HALO_EV t=5870401 hk frame=577 lat=10391 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5880010 sync frame=579
+HALO_EV t=5880401 hk frame=578 lat=10394 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5890007 sync frame=580
+HALO_EV t=5890401 hk frame=579 lat=10391 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5900010 sync frame=581
+HALO_EV t=5900401 hk frame=580 lat=10394 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5910007 sync frame=582
+HALO_EV t=5910586 hk frame=581 lat=10576 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5920010 sync frame=583
+HALO_EV t=5920401 hk frame=582 lat=10394 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5930007 sync frame=584
+HALO_EV t=5930584 hk frame=583 lat=10574 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5940017 sync frame=585
+HALO_EV t=5940401 hk frame=584 lat=10394 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5950007 sync frame=586
+HALO_EV t=5950402 hk frame=585 lat=10385 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5960010 sync frame=587
+HALO_EV t=5960402 hk frame=586 lat=10395 seq=58 mt=5800 p=4652 tc=-5547 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5970007 sync frame=588
+HALO_EV t=5970588 hk frame=587 lat=10578 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5980010 sync frame=589
+HALO_EV t=5980402 hk frame=588 lat=10395 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=5990340 sync frame=590
+HALO_EV t=5990702 hk frame=589 lat=10692 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=6000022 cmd id=1 op=1 arg=013779b1 t_us=6000022
+HALO_EV t=6000010 sync frame=591
+HALO_EV t=6000402 hk frame=590 lat=10062 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=3 pcrc=41e8
+HALO_EV t=6003005 cmd id=2 op=1 arg=026ef362 t_us=6003005
+HALO_EV t=6006012 cmd id=3 op=0 arg=00000000 t_us=6006012
+HALO_EV t=6009005 cmd id=4 op=2 arg=00000000 t_us=6009005
+HALO_EV t=6010007 sync frame=592
+HALO_EV t=6000663 ack id=1 status=0 crc=3ffa want=3ffa t_us=6000022
+HALO_EV t=6003563 ack id=2 status=0 crc=e7a5 want=e7a5 t_us=6003005
+HALO_EV t=6006563 ack id=3 status=0 crc=e7a5 want=e7a5 t_us=6006012
+HALO_EV t=6009563 ack id=4 status=0 crc=e7a5 want=e7a5 t_us=6009005
+HALO_EV t=6010402 hk frame=591 lat=10392 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=7 pcrc=e7a5
+HALO_EV t=6012005 cmd id=5 op=1 arg=05156075 t_us=6012005
+HALO_EV t=6015005 cmd id=6 op=1 arg=064cda26 t_us=6015005
+HALO_EV t=6018005 cmd id=7 op=0 arg=00000000 t_us=6018005
+HALO_EV t=6020007 sync frame=593
+HALO_EV t=6012563 ack id=5 status=0 crc=100d want=100d t_us=6012005
+HALO_EV t=6015563 ack id=6 status=0 crc=ae4b want=ae4b t_us=6015005
+HALO_EV t=6018563 ack id=7 status=0 crc=ae4b want=ae4b t_us=6018005
+HALO_EV t=6020402 hk frame=592 lat=10395 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=10 pcrc=ae4b
+HALO_EV t=6021005 cmd id=8 op=2 arg=00000000 t_us=6021005
+HALO_EV t=6024005 cmd id=9 op=1 arg=09f34739 t_us=6024005
+HALO_EV t=6027005 cmd id=10 op=1 arg=0a2ac0ea t_us=6027005
+HALO_EV t=6030022 cmd id=11 op=0 arg=00000000 t_us=6030022
+HALO_EV t=6030010 sync frame=594
+HALO_EV t=6021563 ack id=8 status=0 crc=ae4b want=ae4b t_us=6021005
+HALO_EV t=6024563 ack id=9 status=0 crc=47d9 want=47d9 t_us=6024005
+HALO_EV t=6027563 ack id=10 status=0 crc=60b9 want=60b9 t_us=6027005
+HALO_EV t=6030405 hk frame=593 lat=10398 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=13 pcrc=60b9
+HALO_EV t=6030663 ack id=11 status=0 crc=60b9 want=60b9 t_us=6030022
+HALO_EV t=6033005 cmd id=12 op=2 arg=00000000 t_us=6033005
+HALO_EV t=6036005 cmd id=13 op=1 arg=0dd12dfd t_us=6036005
+HALO_EV t=6039012 cmd id=14 op=1 arg=0e08a7ae t_us=6039012
+HALO_EV t=6040007 sync frame=595
+HALO_EV t=6033563 ack id=12 status=0 crc=60b9 want=60b9 t_us=6033005
+HALO_EV t=6036563 ack id=13 status=0 crc=735b want=735b t_us=6036005
+HALO_EV t=6039564 ack id=14 status=0 crc=e3bb want=e3bb t_us=6039012
+HALO_EV t=6040402 hk frame=594 lat=10392 seq=59 mt=5900 p=4652 tc=-5546 chk=ok backlog=0 cmds=17 pcrc=e3bb
+HALO_EV t=6042005 cmd id=15 op=0 arg=00000000 t_us=6042005
+HALO_EV t=6045005 cmd id=16 op=2 arg=00000000 t_us=6045005
+HALO_EV t=6048005 cmd id=17 op=1 arg=11af14c1 t_us=6048005
+HALO_EV t=6050014 sync frame=596

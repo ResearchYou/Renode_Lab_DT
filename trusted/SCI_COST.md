@@ -28,9 +28,28 @@ its logging or the UART file backends.
 
 RECOMMEND n=512
 
-Extrapolated, not measured, from the 3 virtual s rows: at 2048 the peak already reaches 2810 MiB
-and rises about 670 MiB per virtual s in the burst, so 10 s would far exceed 3 GiB (OOM) and
-300 s wall (about 470 s). n=1024 would take about 154 s wall (fits 300 s) and peak about
-1331 + 7 * ~340 = ~3.7 GiB (does not fit 3 GiB). n=512 takes about 66 s wall and peaks about
-895 + 7 * ~140 = ~1.9 GiB, both inside the limits. n=512 is the largest n whose 10 s run is
-extrapolated to fit 3 GiB and 300 s.
+## Step 3: 10 s at n=512 (measured)
+
+Run `hc01f-full-1`: `./.lab run` at 4 CPU / 6 GiB, timeout 1500, `VIRT_S=10 bash run_bc.sh` (no
+`SCI_N`, so the default n=512). This run had the fake FC's block 10 fault switched off; the
+fault is deliberate (the BC must report one block it cannot decode, `ok=0` with `err=-3`) and
+is back in `trusted/fakefc/src/main.c`, so a default run shows `ok=0: 1` (block 10 only). The
+fault changes one header field and none of the cost figures below.
+
+- wall 75.97 s (renode rc=0), peak MiB 1710 (Renode alone, `/usr/bin/time -v`)
+- `COST n=512 virt_s=10 wall_s=75.97 peak_mib=1710`
+- blocks sent 258 (plan sci=258), SCI_OUT returned 257, `ok=0: 0` (fault off)
+- sci-out latency: n=257 min=10012 median=10020 max=10028 us, so every one within 300 ms of its
+  SCI; the one block without an SCI_OUT is the last plan block, sent too close to the 10 s end.
+  The default `VIRT_S=10.05` is kept for that reason.
+
+The measured 10 s n=512 run fits the limits with room: 1710 MiB (inside 3 GiB) and 76 s wall
+(inside 300 s).
+
+Extrapolated from the 3 virtual s rows (these two figures are projections, unlike the
+measured n=512 run above): at 2048 the peak already reaches 2810 MiB and rises about 670 MiB
+per virtual s in the burst, so 10 s would far exceed 3 GiB (OOM) and 300 s wall (about 470 s).
+n=1024 would take about 154 s wall (fits 300 s) and peak about 1331 + 7 * ~340 = ~3.7 GiB
+(does not fit 3 GiB). For n=512 the projection gave about 66 s wall and ~1.9 GiB; the run
+above measured 75.97 s and 1710 MiB. n=512 is the largest n whose 10 s run fits 3 GiB and
+300 s.

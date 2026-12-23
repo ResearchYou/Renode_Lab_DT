@@ -2,9 +2,12 @@
 # Build the fake flight computer and the bus controller, run both in Renode for 10 virtual s
 # and print the evidence the grader will read.
 #
-# Environment: FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default
-# 0.0001), WORK (scratch directory, default /tmp/halo), RENODE_TIMEOUT_S (wall cap, default 300),
-# SCI_N (samples per SCI block, default 2048), VIRT_S (virtual seconds to run, default 10.05),
+# Environment: LEVEL (scenario level 1 or 2, default 2; built into both the FC app and the BC
+# plan, and passed to halo_check.py), FC_DIR (absolute path of the FC app to build, default the
+# fake FC fakefc),
+# FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default 0.0001),
+# WORK (scratch directory, default /tmp/halo), RENODE_TIMEOUT_S (wall cap, default 300),
+# SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.05),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
 # Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
 #
@@ -12,9 +15,23 @@
 # boards/stm32f4_disco.overlay (USART1 and USART3). The fake FC's answer delay is its Kconfig
 # option CONFIG_FAKEFC_DELAY_US (fakefc/Kconfig); the FC waits for it with k_busy_wait in its bus
 # thread, which takes one SYNC at a time (frames 300-302 wait 2500 us, frame 400 gets no answer).
+# FC_DIR replaces the fake FC with another Zephyr app (the participant firmware goes here).
 set -euo pipefail
 
-cd "$(dirname "$0")"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+cd "$HERE"
+
+LEVEL="${LEVEL:-2}"
+case "$LEVEL" in
+    1|2) ;;
+    *) echo "run_bc.sh: LEVEL must be 1 or 2: $LEVEL" >&2; exit 2 ;;
+esac
+
+FC_DIR="${FC_DIR:-$HERE/fakefc}"
+case "$FC_DIR" in
+    /*) ;;
+    *) echo "run_bc.sh: FC_DIR must be an absolute path: $FC_DIR" >&2; exit 2 ;;
+esac
 
 WORK="${WORK:-/tmp/halo}"
 OUT="$WORK/out"
@@ -22,26 +39,34 @@ RESC="$WORK/halo.resc"
 FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-300}"
-SCI_N="${SCI_N:-2048}"
+SCI_N="${SCI_N:-512}"
 VIRT_S="${VIRT_S:-10.05}"
 RESC_EXTRA="${RESC_EXTRA:-}"
-LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+$|sci-sent block=[0-9]+$|sci-out block=[0-9]+ )'
+LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=)|^HALO_EV drops n=[0-9]+$'
 
 rm -rf "$WORK"
 mkdir -p "$OUT"
 
-west build -p always -b stm32f4_disco -d "$WORK/b-fakefc" fakefc -- \
-    -DCONFIG_FAKEFC_DELAY_US="$FAKEFC_DELAY_US" -DHALO_SCI_N="$SCI_N" > "$WORK/build-fakefc.log" 2>&1 || {
-    tail -30 "$WORK/build-fakefc.log"
-    exit 1
-}
+if [ "$FC_DIR" = "$HERE/fakefc" ]; then
+    west build -p always -b stm32f4_disco -d "$WORK/b-fc" "$FC_DIR" -- \
+        -DCONFIG_FAKEFC_DELAY_US="$FAKEFC_DELAY_US" -DHALO_SCI_N="$SCI_N" > "$WORK/build-fc.log" 2>&1 || {
+        tail -30 "$WORK/build-fc.log"
+        exit 1
+    }
+else
+    west build -p always -b stm32f4_disco -d "$WORK/b-fc" "$FC_DIR" -- \
+        -DCONFIG_HALO_LEVEL="$LEVEL" > "$WORK/build-fc.log" 2>&1 || {
+        tail -30 "$WORK/build-fc.log"
+        exit 1
+    }
+fi
 west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc -- \
-    -DHALO_SCI_N="$SCI_N" > "$WORK/build-bc.log" 2>&1 || {
+    -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" > "$WORK/build-bc.log" 2>&1 || {
     tail -30 "$WORK/build-bc.log"
     exit 1
 }
 
-python3 tools/gen_resc.py --fc-elf "$WORK/b-fakefc/zephyr/zephyr.elf" \
+python3 tools/gen_resc.py --fc-elf "$WORK/b-fc/zephyr/zephyr.elf" \
     --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$OUT" --resc "$RESC" --quantum "$QUANTUM" \
     --seconds "$VIRT_S" $RESC_EXTRA
 
@@ -122,7 +147,12 @@ grep -oE '^HALO_EV t=[0-9]+ sci-out block=[0-9]+ lat=[0-9]+ ' "$GOOD" |
         }' || true
 echo "== end line"
 grep -E ' end ' "$GOOD" || echo "(none)"
+echo "== drops"
+grep -E '^HALO_EV drops ' "$GOOD" || echo "(none)"
 echo "== first 5"
 head -5 "$GOOD"
 echo "== last 5"
 tail -5 "$GOOD"
+echo "== checks (clean log)"
+python3 tools/halo_check.py "$GOOD" --level "$LEVEL" ${HALO_RESULTS:+--results "$HALO_RESULTS"} || true
+

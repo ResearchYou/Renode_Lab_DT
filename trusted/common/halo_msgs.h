@@ -49,7 +49,7 @@
 #define HALO_TRACE_EVENT_LEN 8u
 #define HALO_TRACE_MAX 64u
 #define HALO_TRACE_MAX_LEN (1u + HALO_TRACE_EVENT_LEN * HALO_TRACE_MAX)
-#define HALO_SCI_MAX 2048u
+#define HALO_SCI_MAX 512u
 #define HALO_SCI_LEN (HALO_SCI_HDR_LEN + 2u * HALO_SCI_MAX)
 
 struct halo_sync {

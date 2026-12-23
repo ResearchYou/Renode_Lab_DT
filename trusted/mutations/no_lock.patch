@@ -1,0 +1,36 @@
+--- a/src/bus_sched.c	2026-12-16 15:22:18.453909542 +0200
++++ b/src/bus_sched.c	2026-12-16 15:21:58.453098921 +0200
+@@ -20,9 +20,7 @@
+     {
+         struct meteo_snapshot snap;
+ 
+-        k_mutex_lock(&info_lock, K_FOREVER);
+         infobus_snapshot_locked(&snap);
+-        k_mutex_unlock(&info_lock);
+         hk.frame = frame;
+         hk.meteo_seq = snap.seq;
+         hk.meteo_t_ms = snap.t_ms;
+--- a/src/infobus.c	2026-12-16 15:22:18.453418162 +0200
++++ b/src/infobus.c	2026-12-16 15:21:58.453098921 +0200
+@@ -32,8 +32,6 @@
+ {
+     uint16_t seq;
+ 
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     seq = publish_seq;
+-    k_mutex_unlock(&info_lock);
+     return seq;
+ }
+\ No newline at end of file
+--- a/src/meteo.c	2026-12-16 15:22:18.453598203 +0200
++++ b/src/meteo.c	2026-12-16 15:21:58.453098921 +0200
+@@ -92,9 +92,7 @@
+     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
+     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     infobus_publish_locked(&snap);
+-    k_mutex_unlock(&info_lock);
+     logbook_add_meteo(&snap);
+ }
+ 

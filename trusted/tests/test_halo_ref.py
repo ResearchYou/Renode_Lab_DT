@@ -338,7 +338,8 @@ def test_atmo_check_bits() -> None:
 
 def test_params_init_set_and_crc() -> None:
     table = ref.params_init()
-    assert table[0] == 0 and table[1] == 0x01010101 and table[63] == 0x3F3F3F3F
+    assert all(v == 0 for v in table)  # all zero at boot
+    assert ref.params_crc(table) == ref.crc16(bytes(256))  # CRC of the 256 zero bytes
     assert ref.params_set(table, 0x00000001) == 0
     assert table[0] == 1
     assert ref.params_set(table, 0x3F123456) == 0

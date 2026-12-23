@@ -2,12 +2,11 @@
 
 #include "halo_frame.h"
 
-#define PARAMS_SEED 0x01010101u
-
 void halo_params_init(uint32_t table[64])
 {
+    /* The table is all zero at boot (SCENARIO.md section 3). */
     for (uint32_t i = 0; i < HALO_PARAMS_COUNT; i++) {
-        table[i] = PARAMS_SEED * i;
+        table[i] = 0u;
     }
 }
 
