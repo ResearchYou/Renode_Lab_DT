@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 21:43 (relay time).
+Last update: 2026-12-23 22:00 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -73,7 +73,7 @@ running its first mutants. Nothing is dispatched after about 01:30 (engine resta
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
-| aql12 | FEP | AquaLine: mutation matrix on `aql11` (14+ reference mutants, four starter shortcuts, EXPECTED, never-killed lists); no image rebuild; dispatched 20:11 | `w6-aql12.txt` | 8090945b-37d5-4789-8962-ded27150d822 | 150 min |
+| aql13 | FEP | AquaLine: `crc-valid` and `response-timeout` fail a correct PLC at some poll phases (fix, unit tests, six-phase sweep of the reference); then the requirements the plan never exercises, one at a time; image `aqualine:aql13`; dispatched 21:59 | `w8-aql13.txt` | 669116f3-4e11-43bb-a043-a715c777257d | 220 min |
 | qd04 | FEP | UnderDeck: starter (fusion, control, health as stubs), sample suite, statement, hints, instructor notes, image `underdeck:qd04` with the starter, measured baseline and order of work; dispatched 21:39 | `w8-qd04.txt` | 7b1ba7a2-ef61-42cd-834b-71bda2f64340 | 170 min |
 | ps09 | FEP | PressGuard: mutation matrix of 24+ mutants where a kill must come from a run check, boundary cases drawn into the trusted plan (two-hand 520-580 ms and its mirror); image `pressguard:ps09`; dispatched 20:47 | `w7-ps09.txt` | 96d4473c-b706-4a72-9354-eb3f27e185ee | 240 min |
 | hc10 | FEP | HALO: CAL carries a correction, the calibration table enters `param_crc`, so removing the calibration fails `uplink`; four mutants; images `hc10-l1/-l2`; dispatched 21:15 | `w7-hc10.txt` | fb93b832-26ce-42c4-90d2-d9e581f43341 | 180 min |
@@ -118,7 +118,7 @@ rounds are always launched detached; a killed session continues with `session.py
 hints 1-8 only): QuakeNet round 2 on `qn07` with all six personas (the three paused `qn06`
 sessions are not resumed: the statement changed under them; they stay as round 1 data),
 GhostTag round 13 on `gt19`, HALO round 3 on `hc09` (or on hc10 if it lands first), AquaLine
-round 4 on `aql11`, VoltChain round 1 after bms09 (`--check-cmd 'cd /workspace/firmware/tests
+round 4 on `aql13` (not `aql11`: two of its bus checks depend on the poll phase, ledger), VoltChain round 1 after bms09 (`--check-cmd 'cd /workspace/firmware/tests
 && make && ./test_bms'`, 240/30, timeout 1200), PressGuard round 1 after ps09.
 
 AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;

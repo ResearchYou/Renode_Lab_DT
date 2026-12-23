@@ -1478,3 +1478,42 @@ Dispatched qd04 (starter with three stub modules, sample suite, statement, hints
 notes, image with the starter, measured baseline and order of work). Decision: one level,
 `hub.c` and `motors.c` given, TODO 1 fusion, 2 control, 3 health (SPEC section 6 had two
 levels; the split can return once persona data exists).
+
+## aql12 review (2026-12-23 22:00)
+
+AquaLine, `aqualine/recovered` 00ab2c5, pushed. No image change (`aql11`). The matrix: 18
+mutants of the reference's `control.c`, 4 starter shortcuts, 22 runs; `run_mutations.sh
+compare ~/lab-runs/aql12` gives 22 `OK` (rerun by me), the patch set applies, and the diff
+touches only `trusted/mutations/`, the runner script and `docs/MEASUREMENTS.md`. Accepted as a
+measurement. What it measured is a weak grader on the control side, and I read the logs of
+the odd kills instead of rerunning them:
+
+1. **Two bus checks fail a correct PLC depending on the phase of its poll schedule.**
+   `dose_wrong_target` and `failsafe_missing` fail `crc-valid`, and the PLC's frame was valid:
+   N5 logs the request `010400000003b00b` as `FRAME t=24999851 st=OK`, the trusted EMI burst
+   goes out at t=25000543 (0.7 ms later, although the node should wait for 5 ms of silence),
+   and N1 logs request plus burst as one `CRC_BAD len=15` frame, which `check_crc` charges to
+   the PLC. `level_no_hysteresis` fails `response-timeout` with `answered [9.002]`: a request
+   sent just before the analyzer's silence window is answered 2 ms inside it. The reference
+   passes both only because its schedule misses the two instants. A participant whose loop
+   has another phase would lose points for nothing; nobody saw it because every run so far
+   used the reference's or the starter's timing.
+2. `alarm-word` compares bits 2, 3 and 4, and the plan never drives the level or the chlorine
+   out of band: the bits are always 0, so a zeroed alarm word passes `alarm-word`.
+3. Seven mutants pass 22 of 22. The worker calls six "equivalent" because their `N5 APPLY`
+   logs equal the reference's. They are equal only on this fault plan (no over-temperature
+   reply, no invalid level, no saturated dose, no invalid reading while latched, bit 5 never
+   set): unexercised requirements, not equivalent programs. The seventh
+   (`dose_no_reset_after_failsafe`) changes the writes and still passes.
+4. `dose_wrong_target` regulates to 1.00 and `chlorine-band` reports 100% in 0.50..1.00.
+5. The four starter shortcuts score 22-24 of 33 against the starter's 24: no shortcut gains.
+   Starter baseline: 24/33 full, 20/29 core.
+
+Rule added: **a check tied to a fault time must pass the reference at several phases of its
+schedule (phase sweep), and a mutant killed by a check that has nothing to do with the
+mutated behaviour is a symptom to read in the log, not a kill.** To apply to the other bus
+scenarios (VoltChain, PressGuard, HALO, QuakeNet).
+
+Dispatched aql13: Part A the two phase defects with a six-phase sweep of the reference;
+Part B the unexercised requirements one at a time (alarm bits, chlorine target, reset after
+failsafe, saturation, invalid readings). AquaLine persona round 4 waits for it.
