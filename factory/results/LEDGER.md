@@ -417,3 +417,12 @@ window: sp05 and gt17; both left uncommitted work. The tunnel now runs as a deta
 of the orchestrator's shell (same ssh command as the unit, log
 `~/lab-sessions/logs/fep-tunnel-manual.log`) until the reboot. The same would happen to
 `t3code.service` or any other tunnel if it died: nothing can be restarted before the reboot.
+
+### sp05, SkyPatch validator on synthetic logs (FEP worker died at the tunnel drop; reviewed)
+
+skypatch 0066845, pushed. Goal check run by the reviewer: `sp05-rv-pytest` 49 passed (one
+passing set and 11 failing sets for `check_skypatch.py`, CLI test); `sp05-rv-gw1`
+`bash tools/run_gateway.sh 1` with nothing set: `transfer: PASS`, `done_s=45.228`, 0.79 GB.
+`gen_resc_gw.py` default reconciled to 50 s. The validator judges the 11 checks of spec
+section 7, but no node prints the station-side lines yet (`TS ... PROGRESS/ERASE/BOOT/
+ROLLBACK`, `DRV ... CUT`, `FLASH`): the README lists them for the bootloader, app and driver.
