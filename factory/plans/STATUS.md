@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 13:26 (relay time).
+Last update: 2026-12-23 13:35 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -46,16 +46,18 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
 | yk10 | FEP | YubiKey: `flash_wear` check (29th), mutation that erases at every AUTH, round-9 wording; image `yubikey:yk10` | `w3-yk10.txt` | 625ff9b4-ae66-478a-bf74-4d9cf5a6c576 | 90 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
-| bms07 | FEP | VoltChain: real `ide/problem/problem.md` (RP2040 placeholder today), `renode/` README, image `bms:bms07` | `w3-bms07.txt` | 99ddd7d2-507d-4924-8abe-874f29c0d8df | 80 min |
 
-Persona round on `ghosttag:gt17` (the 11th GhostTag round: 8 in the README, gt12 and gt14
-lost): five personas (Ioana, Elena, Mihai, Radu, Alex), 480-minute budget, 40-minute blocks,
-started 13:03 as a background job of the orchestrator; logs `~/lab-sessions/logs/gt11-*.log`
-(last line `<persona> exit=N` when a session ends), surface
-`~/lab-sessions/surfaces/ghosttag-gt17`, results land in `results/personas/ghosttag/`. When
-all five have ended: write the round into `results/personas/ghosttag/README.md` (table as in
-round 8: clock minutes, lines, runs, first pass, hints, SUS, NPS; then findings, each checked
-against the files before it is believed).
+GhostTag persona round 11 on `gt17` is done and written up (5/5 passed, no hints, mean SUS
+70.0, four red-team attacks refused; `results/personas/ghosttag/README.md`). Its task list is
+gt-18 (not dispatched yet: brief to write): preconditions for the two checks the dead starter
+passes vacuously, a page/slot diagram and worked example for the "uncertain slot" rule, the
+boot-0 wording, gateway logs in the report, one summary line for the SipHash vectors. Launch
+GhostTag rounds with `--check-cmd '/workspace/scripts/check.sh /workspace/firmware'`.
+
+Reviewer run still queued at the namespace quota: `bms07-rv-ref` (reference on the final
+`bms:bms07` digest; expected exit 0, 15/15; output `~/lab-runs/bms07/rv-ref/`). The cluster
+is at 16 of 16 CPUs with four workers and the HALO round: start no further persona round
+until HALO's has ended.
 
 HALO persona round 1 on `halo:hc06-l1` (level 1; six personas: Andrei, Ana, Cristian, Ioana,
 Darius, Sofia; 180-minute sessions in 30-minute blocks; seven level-1 hints in
@@ -70,7 +72,8 @@ for four of six; finding: erasing at every AUTH passes, task yk10).
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): hc06 (halo ab00040, images `halo:hc06-l1`/`hc06-l2`: real task statement,
+Done today (ledger): bms07 (bms be79cda, image `bms:bms07`: real task statement, `renode/README.md`),
+hc06 (halo ab00040, images `halo:hc06-l1`/`hc06-l2`: real task statement,
 `renode/README.md` instead of the RP2040 scripts), yk09 (yubikey 864e5f1, image `yubikey:yk09`: no warning noise, contract
 comments, glossary), bms06 (bms a6412e6: native suite 95/95, scenario.yaml, 11 hints,
 measurements), qn05 (quakenet bfaa928, image `quakenet:qn05`: reference 6/6 in 182 s),

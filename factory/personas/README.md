@@ -13,13 +13,15 @@ python3 factory/personas/session.py extract \
   --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse --out ~/lab-sessions/surfaces/ghosttag
 # 2. A session (stops on pass, give-up, out of runs or time). The scenario sets the length
 #    (GhostTag is an 8-hour hackathon) and the native check a participant runs in the IDE terminal:
+#    use the image's own check script, never a hand-written compile line: the script also runs the
+#    object inspection of the graded build, and a persona must see what a participant sees.
 python3 factory/personas/session.py start --persona factory/personas/library/ioana-popescu.yaml \
   --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse \
   --surface ~/lab-sessions/surfaces/ghosttag \
   --hints factory/personas/hints/nrf52840-swarm-ghosttag-apocalypse.md \
   --env TAG_COUNT=6 --env SIMULATION_SECONDS=8 \
   --session-minutes 480 --block-minutes 40 --max-blocks 0 \
-  --check-cmd 'cp -r /workspace/firmware /tmp/f && cd /tmp/f && gcc -std=c17 -O2 -Wall -Wextra -Werror -I include ghost_protocol.c tests/test_protocol.c -o /tmp/t && /tmp/t' \
+  --check-cmd '/workspace/scripts/check.sh /workspace/firmware' \
   --sessions-root ~/lab-sessions --results-dir factory/results/personas/ghosttag
 ```
 

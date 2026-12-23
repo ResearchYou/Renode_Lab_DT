@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding why HK frames were late from 3.0 s onwards even though bus_sched had priority 2; I did not know that a K_SEM has no priority inheritance and that holding it during the 64-point CAL made things worse.", "minutes": 20, "resolved_by": "reading the glossary and the Kconfig note, then changing info_lock to a K_MUTEX"}
+  ],
+  "confusing_terms": ["priority inheritance", "K_SEM versus K_MUTEX", "Rice coding (I did not need to change it, but I could not explain it)", "torn read"],
+  "best_moment": "Seeing 101/101 and HK p99 drop from 11.1 ms to 0.6 ms after a small lock change.",
+  "worst_moment": "Staring at the late frames for a while and worrying that the fix would involve rewriting the whole firmware.",
+  "suggestions": [
+    "Put a short comment in main.c that info_lock is a semaphore on purpose, so the difference from K_MUTEX is visible",
+    "The one-line check output is clear, but the report's per-window timing could be mentioned in the problem statement as the first place to look"
+  ],
+  "quote": "I was scared of the RTOS parts, but the report showed the timing problem clearly and fixing the semaphore into a mutex made everything pass."
+}

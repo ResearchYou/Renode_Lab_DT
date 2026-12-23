@@ -614,3 +614,32 @@ six (round 8: 2 from five of six), 45-59 lines. Written up with ten checked find
 sector erases, so a solution that erases at every AUTH passes all 28 checks, and the 24
 requests never fill the 53-slot sector. Task yk10 (dispatched 13:26) adds a 29th check
 `flash_wear` with a mutation that must fail only it, and fixes the wording findings.
+
+### bms07, VoltChain task statement (FEP worker, 13:08-13:30)
+
+bms be79cda, pushed; image `renode-lab/bms:bms07`. The RP2040 placeholder is replaced by a
+246-line statement (story, roles, glossary, both protocols, eight numbered TODOs, the fifteen
+checks with thresholds) and `renode/` holds a README instead of the two RP2040 scripts. The
+threshold table was spot-checked against `trusted/tools/check_bms.py` (constants at lines
+57-77; the contactor window is 120 ms before to 20 ms after the opening, as the statement
+says, although the constants' names suggest the opposite). Only `ide/problem/`, `renode/` and
+section 11 of `docs/SCENARIO.md` changed.
+
+| Goal check | Result | Run |
+|---|---|---|
+| reference | exit 0, 15/15 (on the digest before the last wording edit) | bms07-ref |
+| starter, final digest | exit 1, 3/15, same three ids as bms05-starter | bms07-rv-starter |
+| surface, final digest | new statement, `/workspace/renode` holds only README.md, no `rp2040` | bms07-surface2 |
+| reference, final digest | queued at the quota when this was written | bms07-rv-ref |
+
+### GhostTag persona round 11 on `gt17` (13:03-13:28)
+
+Five of five passed without a hint (three on their first twin run), mean SUS 70.0 (round 8:
+66.5). The red-team persona tried four attacks (forged evidence lines, tampered run script,
+under-reported energy, `.init_array` constructor); the grader refused all four. Checked
+findings in `results/personas/ghosttag/README.md`; the two that matter: the dead starter gets
+3 of 10 (two checks pass vacuously), and four of five personas tripped over the "uncertain
+slot" paragraph. Two findings were ours: the session's `check` took no path argument
+(`twin.py` fixed) and the round was launched with a hand-written compile line instead of the
+image's `check.sh`, so the persona's local check skipped the object inspection (README fixed;
+`gt17-rv-checksh` shows the image's script works).
