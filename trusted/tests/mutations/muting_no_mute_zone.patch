@@ -1,0 +1,20 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -24,7 +24,7 @@
+ static bool mute_zone_ok(uint16_t raw, bool ch_b)
+ {
+     (void)ch_b;
+-    return bit(raw, PG_IN_MUTE_ZONE) && !(bit(raw, PG_IN_TDC) && bit(raw, PG_IN_BDC));
++    return !(bit(raw, PG_IN_TDC) && bit(raw, PG_IN_BDC));
+ }
+ 
+ void pg_stroke_init(struct pg_stroke *st)
+@@ -252,7 +252,7 @@
+         case PG_ST_MUTED:
+             /* In the mute zone the hands are released once the zone is reached (the operator
+              * holds them until MUTE_ZONE); a release stops only before the mute zone. */
+-            if (!bit(raw, PG_IN_MUTE_ZONE)) {
++            if (false && !bit(raw, PG_IN_MUTE_ZONE)) {
+                 st->state = PG_ST_CLOSING;
+             } else if (bit(raw, PG_IN_BDC) ||
+                        (uint32_t)(now_ms - st->dwell_t0_ms) >= PG_DWELL_MS) {

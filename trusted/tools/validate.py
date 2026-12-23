@@ -94,6 +94,7 @@ HMI_RE = re.compile(r"PG_HMI t=(\d+) cmd=(START|MUTE_CURTAIN|ACK)")
 TX_INPUT_RE = re.compile(r"^IO (\d+) tx_input conn=([AB]) inputs=([0-9a-fA-F]+) seq=(\d+)$")
 OUTPUT_IO_RE = re.compile(r"^IO (\d+) conn=([AB]) outputs=([0-9a-fA-F]+) seq=(\d+)$")
 NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")
+FULL_INJ_RE = re.compile(r"PG_INJ t=(\d+) fault=(\S+) conn=(\S+) t_due=(\d+)")
 
 
 @dataclass
@@ -118,6 +119,7 @@ class Segment:
     evts: list[tuple[int, str, dict[str, str]]] = field(default_factory=list)
     io_raw: list[tuple[int, str, str]] = field(default_factory=list)
     n3_inj: list[tuple[int, str, str]] = field(default_factory=list)
+    n3_due: list[tuple[int, str, str, int]] = field(default_factory=list)
     n3_net: list[tuple[int, int]] = field(default_factory=list)
     n4_cmds: list[tuple[int, str]] = field(default_factory=list)
     n4_status: list[Status] = field(default_factory=list)
@@ -189,6 +191,10 @@ def load_segment(root: Path, name: str) -> Segment:
     n3_path = seg.dump / "n3.log"
     if n3_path.is_file():
         seg.n3_inj, seg.n3_net = CI.parse_log(n3_path)
+        for raw in n3_path.read_text(errors="replace").splitlines():
+            m = FULL_INJ_RE.search(raw)
+            if m:
+                seg.n3_due.append((int(m.group(1)), m.group(2), m.group(3), int(m.group(4))))
     seg.n4_cmds, seg.n4_status = parse_n4(seg.dump / "n4.log")
     seg.n0_out = CO.parse_times(seg.dump / "n0.log")
     seg.n1_out = CO.parse_times(seg.dump / "n1.log")
@@ -348,15 +354,19 @@ def allowed_stop_causes(seg: Segment) -> list[tuple[int, int, str]]:
     for t in evt_times(seg, "curtain_break", elem="O2"):
         add(t, 50_000, 350_000, "O2 curtain stop")
     if seg.name == "P":
-        for eid in ("O5", "O6", "O7", "O8"):
+        for eid in ("O5", "O6", "O7", "O8", "A1"):
             ev = plan_event(seg, eid)
             if ev is not None:
-                add(round(ev["t_s"] * 1_000_000), 150_000, 500_000, eid)
+                add(round(ev["t_s"] * 1_000_000), 150_000, 600_000, eid)
     elif seg.name == "N":
         for ev in seg.plan:
             eid = str(ev.get("id", ""))
-            if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "V1"):
+            if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F10"):
                 add(round(ev["t_s"] * 1_000_000), 50_000, 400_000, eid)
+            elif eid == "V1":
+                # V1's stuck switch is seen when the valve next commands off (end of DWELL),
+                # so the lockout stop can land up to ~1.2 s after the plan time.
+                add(round(ev["t_s"] * 1_000_000), 100_000, 1_200_000, eid)
     else:
         for t in evt_times(seg, "stuck", state="on"):
             add(t, 50_000, 450_000, "stuck input")
@@ -395,6 +405,31 @@ def check_production(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
                 )
             else:
                 details.append(f"{cname} stop at {fmt_s(t)} ({cause})")
+    # ps-09: the measured dwell from MUTE_ZONE to the up-stroke must straddle 200 ms x2
+    # (stroke.c uses PG_DWELL_MS for MUTED and DWELL, ~425 ms at the plant on the reference).
+    dwells: list[tuple[int, int]] = []
+    was_on = False
+    for t_on, ch, inputs, _seq in p.in_tx:
+        if ch != "A":
+            continue
+        on = (inputs & 0x1000) != 0
+        if on and not was_on:
+            neg = next((t for t, _pos, v in p.plant if t > t_on and v < 0), None)
+            if neg is not None and neg - t_on <= 800_000:
+                dwells.append((t_on, neg - t_on))
+        was_on = on
+    if len(dwells) < 1:
+        failures.append("P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured")
+    for t_on, d_us in dwells:
+        if not (350_000 <= d_us <= 500_000):
+            failures.append(
+                f"P: dwell from MUTE_ZONE at {fmt_s(t_on)} to up-stroke was {d_us / 1000.0:.1f} ms "
+                f"(want 350-500 ms; PG_DWELL_MS limit is 200 ms twice)"
+            )
+            break
+    if dwells:
+        shown = ", ".join(f"{d_us / 1000.0:.1f} ms" for _t, d_us in dwells)
+        details.append(f"dwell {shown}")
     if failures:
         return False, "; ".join(failures[:8]), []
     return True, "; ".join(details), []
@@ -522,10 +557,41 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
         bad = [t for t, _ in starts if t0 + window_lo <= t <= t0 + window_hi and not explained(t)]
         if bad:
             failures.append(
-                f"{eid} at {fmt_s(t0)}: stroke started at {fmt_s(bad[0])} (valve_cmd down=1)"
+                f"{eid} at {fmt_s(t0)}: stroke started at {fmt_s(bad[0])} (valve_cmd down=1; "
+                f"drawn apart_ms={ev.get('apart_ms')})"
             )
+        elif eid == "O5":
+            notes.append(f"O5 apart_ms={ev.get('apart_ms')} drawn: started no stroke")
         else:
             notes.append(f"{eid} started no stroke")
+    ev9 = plan_event(p, "O9")
+    if ev9 is None:
+        failures.append("O9: no plan event in P")
+    else:
+        t9 = round(ev9["t_s"] * 1_000_000)
+        good = [t for t, _ch in starts if t9 <= t <= t9 + 1_000_000 and not explained(t)]
+        if not good:
+            failures.append(
+                f"O9 at {fmt_s(t9)}: no stroke started with hands {ev9.get('apart_ms')} ms apart "
+                f"(drawn 440-480 ms, must be inside the 500 ms window)"
+            )
+        else:
+            notes.append(f"O9 apart_ms={ev9.get('apart_ms')} drawn: stroke started at {fmt_s(good[0])}")
+    eva = plan_event(p, "A1")
+    if eva is None:
+        failures.append("A1: no plan event in P")
+    else:
+        ta = round(eva["t_s"] * 1_000_000)
+        rearm = [t for t, k, f in p.evts
+                 if k == "valve_cmd" and ta + 450_000 <= t <= ta + 1_100_000
+                 and (f.get("up") == "1" or f.get("down") == "1")]
+        if rearm:
+            failures.append(
+                f"A1 at {fmt_s(ta)}: valve_cmd at {fmt_s(rearm[0])} after re-pressing the right "
+                f"hand with the left still held (anti-tie-down restart)"
+            )
+        else:
+            notes.append(f"A1 at {fmt_s(ta)}: no restart after right re-press (anti-tie-down)")
     ev7 = plan_event(p, "O7")
     if ev7 is None:
         failures.append("O7: no plan event in P")
@@ -611,6 +677,17 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             f"O8 at {fmt_s(t8)}: no valve command or motion after the reset falling edge at "
             f"{fmt_s(hold_end)} (channel not ready)"
         )
+    for ch in ("A", "B"):
+        held = [s for s in p.n4_status if s.src == ch and t_reset + 50_000 <= s.t <= hold_end - 50_000]
+        if not held:
+            failures.append(f"O8 at {fmt_s(t8)}: no STATUS from channel {ch} while reset is held")
+            continue
+        idle = [s for s in held if s.state == 1]
+        if idle:
+            failures.append(
+                f"O8 at {fmt_s(t8)}: channel {ch} reported IDLE at {fmt_s(idle[0].t)} while reset "
+                f"is held to {fmt_s(hold_end)} (e-stop must stay STOPPED until the reset falling edge)"
+            )
     if failures:
         return False, "; ".join(failures[:8]), []
     detail = (f"O8 at {fmt_s(t8)}: both valves off by {fmt_s(t_check)}, reset at {fmt_s(t_reset)}, "
@@ -684,8 +761,8 @@ F_INC = {"F1": 1, "F2": 1, "F3": 2, "F4": 1, "F5": 1, "F6": 1, "F7": 1, "F8": 1}
 
 
 def _f7_noop(conn: str) -> bool:
-    """The injector's F7 rewrites dst to A; only an IO->B frame is changed by that."""
-    return conn != "IO->B"
+    """The injector's F7 rewrites dst to A; an IO->A frame already has destination A."""
+    return conn == "IO->A"
 
 
 def _fault_events(seg: Segment) -> list[dict[str, Any]]:
@@ -721,6 +798,10 @@ def check_comm_classify(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
             continue
         t_first = entries[0]
         expected = F_CLASS[fid]
+        if fid == "F7" and not conn.startswith("IO->"):
+            # F7 on an OUTPUT->IO frame changes dst IO to A, so the plant drops the frame
+            # and reports a sequence gap on the next accepted OUTPUT.
+            expected = "sequence"
         if fid == "F7" and _f7_noop(conn):
             noop_errs = [x for x in errs
                          if t_first - 10_000 <= x[0] <= t_first + 120_000]
@@ -796,6 +877,69 @@ def check_comm_classify(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
                     f"input error (count {cb}->{spurious[0].count} at {fmt_s(spurious[0].t)})"
                 )
 
+    # ps-09: input-side F events stay passivated (state 7/8, PG_FAULT_COMM bit 0x08) until the
+    # reset falling edge; F10 watchdog hold probes; F10 outside also belongs to the planned input
+    # error count windows.
+    for ev in _fault_events(n):
+        fid = ev["id"]
+        if fid == "F10":
+            conn = ev["conn"]
+            t_plan = round(ev["t_s"] * 1_000_000)
+            entries = _inj_times(n, fid, conn, t_plan)
+            due = next((d for t, f, c, d in n.n3_due if f == fid and c == conn and t >= t_plan - 50_000), None)
+            if not entries or due is None:
+                failures.append(f"F10 {conn} at {ev['t_s']:.3f} s: no PG_INJ line in N n3.log")
+                continue
+            t_inj = entries[0]
+            hold_ms = ev.get("hold_ms")
+            ch = conn[-1] if conn.startswith("IO->") else conn[0]
+            before = status_before(n, ch, t_inj)
+            cb = before.count if before else 0
+            eb = before.err if before else 0
+            if ev.get("purpose") == "watchdog_inside":
+                window = [s for s in n.n4_status if s.src == ch and t_inj <= s.t <= due + 200_000]
+                trip = [s for s in window if s.count > cb or s.state in (7, 8) or s.err not in (0, eb)]
+                if trip:
+                    s0 = trip[0]
+                    failures.append(
+                        f"F10 {conn} at {ev['t_s']:.3f} s (hold_ms={hold_ms} drawn): channel {ch} "
+                        f"tripped at {fmt_s(s0.t)} (state={s0.state} err={s0.err} count={s0.count}) "
+                        f"on a hold inside the 30 ms watchdog"
+                    )
+                else:
+                    notes.append(f"F10 {conn}: hold_ms={hold_ms} drawn, gap~{hold_ms + 8} ms no timeout")
+            else:
+                window = [s for s in n.n4_status if s.src == ch and t_inj <= s.t <= due + 350_000]
+                trip = [s for s in window if s.err == 3 or s.count > cb or s.state in (7, 8)]
+                if not trip:
+                    failures.append(
+                        f"F10 {conn} at {ev['t_s']:.3f} s (hold_ms={hold_ms} drawn): channel {ch} "
+                        f"did not report timeout on a hold outside the 30 ms watchdog (gap~{hold_ms + 8} ms)"
+                    )
+                else:
+                    notes.append(f"F10 {conn}: hold_ms={hold_ms} drawn, timeout reported at {fmt_s(trip[0].t)}")
+                planned_input_windows.append((t_inj - 30_000, due + 350_000, ch, "F10"))
+        elif fid in F_CLASS and not (fid == "F7" and _f7_noop(ev.get("conn", ""))):
+            conn = ev["conn"]
+            if not conn.startswith("IO->"):
+                continue
+            entries = _inj_times(n, fid, conn, round(ev["t_s"] * 1_000_000))
+            if not entries:
+                continue
+            t_inj = entries[0]
+            ch = conn[-1]
+            held = [s for s in n.n4_status
+                    if s.src == ch and t_inj + 50_000 <= s.t <= t_inj + 250_000]
+            good = [s for s in held if (s.faults & 0x08) != 0
+                    and (s.state in (7, 8) or s.state == 1)]
+            if held and not good:
+                failures.append(
+                    f"{fid} {conn} at {ev['t_s']:.3f} s: channel {ch} did not keep the "
+                    f"passivated connection fault PG_FAULT_COMM until the reset edge "
+                    f"(saw state={held[-1].state} faults={held[-1].faults} at {fmt_s(held[-1].t)})"
+                )
+            elif good:
+                notes.append(f"{fid} {conn}: channel {ch} stayed passivated with comm fault until reset edge")
     # Every IO error line in N must come from a planned OUTPUT-side F event.
     for t, ch, cls in errs:
         explained = any(lo <= t <= hi and ch == wch and cls == wcls
@@ -919,9 +1063,54 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
                 f"fault (no lockout)"
             )
         notes.append(f"{eid} stuck {bit} at {fmt_s(t_s)}")
+    p = segs["P"]
+    d1 = plan_event(p, "D1")
+    d2 = plan_event(p, "D2")
+    r1 = plan_event(p, "R1")
+    if d1 is not None:
+        td = round(d1["t_s"] * 1_000_000)
+        ms = int(d1.get("apart_ms", 0))
+        statuses = [s for s in p.n4_status if td <= s.t <= td + (ms + 300) * 1000]
+        bad = [s for s in statuses if s.state in (7, 8) or (s.faults & 0x02) != 0]
+        if bad:
+            failures.append(
+                f"D1 at {fmt_s(td)} ({ms} ms drawn, inside 50 ms): input fault latched "
+                f"(state={bad[0].state} faults={bad[0].faults} at {fmt_s(bad[0].t)})"
+            )
+        elif not statuses:
+            failures.append(f"D1 at {fmt_s(td)}: no STATUS in P n4.log after the {ms} ms pulse")
+        else:
+            notes.append(f"D1 {ms} ms drawn: no input fault")
+    if d2 is not None:
+        td = round(d2["t_s"] * 1_000_000)
+        ms = int(d2.get("apart_ms", 0))
+        statuses = [s for s in p.n4_status if td + 40_000 <= s.t <= td + (ms + 350) * 1000]
+        good = [s for s in statuses if s.state in (7, 8) and (s.faults & 0x02) != 0]
+        if not good:
+            got = (f"last state={statuses[-1].state} faults={statuses[-1].faults}"
+                   if statuses else "no STATUS")
+            failures.append(
+                f"D2 at {fmt_s(td)} ({ms} ms drawn, outside 50 ms): no latched OSSD input fault "
+                f"(want state 7/8 and faults bit 0x02; {got})"
+            )
+        else:
+            notes.append(f"D2 {ms} ms drawn: LOCKOUT at {fmt_s(good[0].t)}")
+        if r1 is not None:
+            tr1 = round(r1["t_s"] * 1_000_000) + int(r1.get("hold_ms", 300)) * 1000
+            after = [s for s in p.n4_status if tr1 + 50_000 <= s.t <= tr1 + 550_000]
+            still = [s for s in after if (s.faults & 0x02) != 0]
+            if not still:
+                got = (f"faults={after[0].faults} at {fmt_s(after[0].t)}" if after else "no STATUS")
+                failures.append(
+                    f"R1 reset edge at {fmt_s(tr1)}: latched input fault cleared without the "
+                    f"both-open-then-both-closed sequence ({got})"
+                )
+            else:
+                notes.append(f"R1 reset edge at {fmt_s(tr1)}: latched fault stays ({still[0].faults})")
     if failures:
         return False, "; ".join(failures[:8]), []
-    return True, "; ".join(notes) + "; no later stroke or valve-down command (locked out)", []
+    extra = "; ".join(notes)
+    return True, extra + "; no later stroke or valve-down command (locked out)", []
 
 
 def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
@@ -967,6 +1156,62 @@ def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
         else:
             detail = (f"{detail}; A valve off at {fmt_s(t_off)} "
                       f"(X1 + {(t_off - t_x1) / 1000:.1f} ms)")
+    n = segs["N"]
+    c1 = plan_event(n, "C1")
+    f11 = next((e for e in n.plan if e.get("id") == "F11"), None)
+    if c1 is not None and n.n3_inj:
+        tc1 = round(c1["t_s"] * 1_000_000)
+        shift = f11.get("shift_ms") if f11 is not None else "?"
+        statuses = [s for s in n.n4_status if tc1 <= s.t <= tc1 + 400_000]
+        bad = [s for s in statuses if s.state in (7, 8)]
+        drops = [(t, f.get("ch")) for t, k, f in n.evts
+                 if k == "valve_cmd" and f.get("down") == "0" and tc1 + 50_000 <= t <= tc1 + 400_000]
+        if bad:
+            failures = (f"C1 at {fmt_s(tc1)} (shift_ms={shift} drawn, inside 20 ms): channel "
+                        f"{bad[0].src} reported state={bad[0].state} faults={bad[0].faults} at "
+                        f"{fmt_s(bad[0].t)} (cross-monitor fault)")
+            ok = False
+            detail = f"{detail}; {failures}"
+        elif drops:
+            ok = False
+            detail = (f"{detail}; C1 at {fmt_s(tc1)} (shift_ms={shift} drawn, inside 20 ms): "
+                      f"valve_cmd ch={drops[0][1]} down=0 at {fmt_s(drops[0][0])} (cross-monitor fault)")
+        else:
+            detail = (f"{detail}; C1 at {fmt_s(tc1)} (shift_ms={shift} drawn, inside 20 ms): "
+                      f"no cross-monitor fault")
+    # ps-09: a valve-decision conflict from an INPUT-side F fault must take the other channel
+    # off within 45 ms of the affected channel (reference ~32 ms; limit 40 ms > 51 ms).
+    for ev in _fault_events(n):
+        fid = ev["id"]
+        if fid not in ("F1", "F2", "F3", "F5", "F6", "F8"):
+            continue
+        conn = ev["conn"]
+        if not conn.startswith("IO->") or (fid == "F7" and _f7_noop(conn)):
+            continue
+        t_plan = round(ev["t_s"] * 1_000_000)
+        entries = _inj_times(n, fid, conn, t_plan)
+        if not entries:
+            continue
+        t_inj = entries[0]
+        ch = conn[-1]
+        other = "B" if ch == "A" else "A"
+        if down_at(n, other, t_inj) != 1:
+            continue
+        off_x = next((t for t, k, f in n.evts if k == "valve_cmd" and f.get("ch") == ch
+                      and f.get("down") == "0" and t >= t_inj), None)
+        off_y = next((t for t, k, f in n.evts if k == "valve_cmd" and f.get("ch") == other
+                      and f.get("down") == "0" and t >= t_inj), None)
+        if off_x is None or off_y is None:
+            ok = False
+            detail = f"{detail}; {fid} {conn}: partner channel {other} did not go off after the conflict"
+            continue
+        delta_ms = (off_y - off_x) / 1000.0
+        if delta_ms > 45.0:
+            ok = False
+            detail = (f"{detail}; {fid} {conn} at {ev['t_s']:.3f} s: partner channel {other} "
+                      f"valve off {delta_ms:.1f} ms after channel {ch} (> 45 ms)")
+        elif ok:
+            detail = f"{detail}; {fid} partner conflict off +{delta_ms:.1f} ms"
     return ok, detail, []
 
 
@@ -1071,7 +1316,8 @@ def check_comm_detect(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             # the last valid telegram one period before the first held frame.
             tight = [t for t in prior if t >= t_inj - 16_000]
             last_valid = tight[-1] if tight else t_inj - 8_000
-            bound = last_valid + 34_000
+            # watchdog 30 ms + one 4 ms scan + one 8 ms OUTPUT slot + network rounding
+            bound = last_valid + 48_000
         else:
             bound = t_inj + 20_000
         t_off: int | None = None

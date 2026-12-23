@@ -51,8 +51,10 @@ def test_different_seed_changes_f_order() -> None:
 
 def test_every_event_id_appears_in_its_segment() -> None:
     want = {
-        "P": {"S0", "O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "H1"},
-        "N": {"S0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "V1"},
+        "P": {"S0", "O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "A1", "O9",
+              "D1", "D2", "R1", "H1"},
+        "N": {"S0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10",
+              "F11", "R1", "C1", "V1"},
         "E": {"S0", "E1", "E2", "E3", "X1"},
     }
     for seg, ids in want.items():
@@ -78,7 +80,7 @@ def test_s0_is_first_v1_last_in_n_x1_last_in_e() -> None:
         assert pe[-1]["id"] == "X1"
         pp = run_cli(seed, "P")
         assert pp[0]["id"] == "S0"
-        o1 = [e["t_s"] for e in pp if e["id"] == "O1"]
+        o1 = [e["t_s"] for e in pp if e["id"] == "O1" and e.get("kind") == "normal_stroke"]
         assert o1 == sorted(o1)
 
 
@@ -87,26 +89,28 @@ def test_segment_n_is_time_ordered_with_faults_before_v1() -> None:
         plan = run_cli(seed, "N")
         times = [e["t_s"] for e in plan]
         assert times == sorted(times)
-        assert all(e["t_s"] <= 21.0 for e in plan if e["id"].startswith("F"))
+        assert all(e["t_s"] <= 21.0 for e in plan if e["id"] in GP.FAULT_IDS and not e.get("what"))
 
 
 def test_f_faults_are_about_2s_apart_on_the_four_connections() -> None:
     conns = set(GP.CONNS)
     for seed in range(1, 10):
         faults = sorted(
-            (e for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS), key=lambda e: e["t_s"]
+            (e for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS and not e.get("what")),
+            key=lambda e: e["t_s"],
         )
         assert len(faults) == 9
         for a, b in zip(faults, faults[1:]):
             assert 1.5 <= b["t_s"] - a["t_s"] <= 2.5, (seed, a, b)
         assert all(e["conn"] in conns for e in faults)
-    drawn = {e["conn"] for seed in range(1, 10) for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS}
+    drawn = {e["conn"] for seed in range(1, 10) for e in run_cli(seed, "N")
+             if e["id"] in GP.FAULT_IDS and not e.get("what")}
     assert drawn == conns
 
 
 def test_f_order_differs_between_seeds() -> None:
-    a = [e["id"] for e in run_cli(1, "N") if e["id"] in GP.FAULT_IDS]
-    b = [e["id"] for e in run_cli(2, "N") if e["id"] in GP.FAULT_IDS]
+    a = [e["id"] for e in run_cli(1, "N") if e["id"] in GP.FAULT_IDS and not e.get("what")]
+    b = [e["id"] for e in run_cli(2, "N") if e["id"] in GP.FAULT_IDS and not e.get("what")]
     assert sorted(a) == sorted(b)
     assert a != b
 
@@ -132,7 +136,8 @@ def test_resc_words_fill_the_fault_table_with_the_plan_f_events() -> None:
             text=True,
         ).stdout
         out = raw.splitlines()
-        faults = [e for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS]
+        faults = [e for e in run_cli(seed, "N")
+                  if e["id"] in GP.FAULT_IDS or e["id"] in ("F10", "F11")]
         assert GP.TABLE_ADDR == 0x080E0000
         assert len(out) == 1 + 2 * len(faults), (seed, out, [(e["id"], e["conn"], e["t_s"]) for e in faults])
         words = [int(line.split()[-1]) for line in out]
@@ -144,8 +149,9 @@ def test_resc_words_fill_the_fault_table_with_the_plan_f_events() -> None:
         assert words[0] == len(faults)
         want = []
         for e in faults:
+            param = int(e.get("hold_ms", e.get("shift_ms", 0))) & 0xFFFF
             want.append(round(e["t_s"] * 1000))
-            want.append((int(e["id"][1:]) << 8) | GP.CONNS.index(e["conn"]))
+            want.append((param << 16) | (int(e["id"][1:]) << 8) | GP.CONNS.index(e["conn"]))
         assert words[1:] == want, (seed, words[1:5], want[:4])
 
 
@@ -193,21 +199,25 @@ def test_resc_words_segments_p_and_e_fill_the_operator_table() -> None:
             assert words[0] == len(ops)
             want = []
             for e in ops:
-                param = e.get("apart_ms", 0) & 0xFF
                 if e["id"] == "O1":
-                    param |= e["seed"] << 8
+                    param = (e.get("apart_ms", 0) & 0xFF) | ((e["seed"] & 0xFF) << 8)
+                elif "hold_ms" in e:
+                    param = e["hold_ms"] & 0xFFFF
+                else:
+                    param = e.get("apart_ms", 0) & 0xFFFF
                 want.append(round(e["t_s"] * 1000))
-                want.append(((GP.OP_IDS.index(e["id"]) + 1) << 16) | param)
+                want.append((GP.OP_ID_NUM[e["id"]] << 16) | param)
             assert words[1:] == want, (seg, seed, words[1:], want)
             if seg == "P":
                 ids = {e["id"] for e in ops}
-                assert ids == set(GP.OPERATOR_IDS), ids
+                assert set(GP.OPERATOR_IDS) <= ids, ids
 
 
 def test_plan_p_operator_events_sit_in_their_strokes() -> None:
     for seed in range(1, 6):
         plan = run_cli(seed, "P")
-        o1 = [e["t_s"] for e in plan if e["id"] == "O1"]
+        o1 = [e["t_s"] for e in plan if e["id"] == "O1" and e.get("kind") == "normal_stroke"]
+        o1_all = [e["t_s"] for e in plan if e["id"] == "O1"]
         assert len(o1) >= 3, (seed, o1)
         for a, b in zip(o1, o1[1:]):
             assert b - a >= GP.O1_MIN_GAP_S - 0.01, (seed, a, b)
@@ -224,8 +234,9 @@ def test_plan_p_operator_events_sit_in_their_strokes() -> None:
         o7 = next(e["t_s"] for e in plan if e["id"] == "O7")
         o8 = next(e["t_s"] for e in plan if e["id"] == "O8")
         off7, off8 = GP.O_OFFSET_MS["O7"] / 1000.0, GP.O_OFFSET_MS["O8"] / 1000.0
-        assert any(s >= 12.0 and off7 - 0.011 <= o7 - s <= off7 + 0.311 for s in o1), (seed, o7, o1)
-        assert any(s >= 18.0 and off8 - 0.011 <= o8 - s <= off8 + 0.311 for s in o1), (seed, o8, o1)
+        assert any(s >= 12.0 and off7 - 0.011 <= o7 - s <= off7 + 0.311 for s in o1_all), (seed, o7, o1_all)
+        assert any(s >= 18.0 and off8 - 0.011 <= o8 - s <= off8 + 0.311 for s in o1_all), (seed, o8, o1_all)
         o6 = next(e["t_s"] for e in plan if e["id"] == "O6")
-        off6 = -GP.O_OFFSET_MS["O6"] / 1000.0
-        assert any(s >= 12.0 and off6 - 0.311 <= s - o6 <= off6 + 0.011 for s in o1), (seed, o6, o1)
+        assert 12.0 <= o6 <= 18.0
+        # O6 has its own clean slot, not overlapping another two-hand episode.
+        assert not any(o6 - 0.5 <= s <= o6 + 2.1 for s in o1_all), (seed, o6, o1_all)

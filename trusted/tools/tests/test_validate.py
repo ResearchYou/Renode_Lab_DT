@@ -38,12 +38,19 @@ P_PLAN = [
     {"id": "O6", "t_s": 11.0, "what": "left_held_right_twice", "apart_ms": 200},
     {"id": "O7", "t_s": 14.0, "what": "left_released_closing", "apart_ms": 10},
     {"id": "O8", "t_s": 16.0, "what": "estop_reset_held_1s", "apart_ms": 10},
+    {"id": "A1", "t_s": 8.5, "what": "release_right_repress_left_held", "apart_ms": 0},
+    {"id": "O9", "t_s": 15.5, "what": "hands_just_inside_window", "apart_ms": 470},
+    {"id": "D1", "t_s": 17.0, "what": "discrepancy_just_inside", "apart_ms": 38},
+    {"id": "D2", "t_s": 17.4, "what": "discrepancy_just_outside", "apart_ms": 62},
+    {"id": "R1", "t_s": 18.0, "what": "reset_after_discrepancy", "hold_ms": 300},
     {"id": "H1", "t_s": 19.0, "cmd": "ACK", "n": 2},
 ]
 
 P_PLANT = [
     (0, 0, 0),
     (2_000_000, 0, 0),
+    (3_000_000, 0, 0),
+    (3_400_000, 0, -50_000),
     (5_900_000, 87_500, 250_000),
     (5_990_000, 90_000, 250_000),
     (6_000_000, 92_500, 250_000),
@@ -70,6 +77,13 @@ P_EVENTS = [
     (6_125_000, "hand_at_hazard", {"elem": "O2"}),
     (6_125_000, "curtain_clear", {}),
     (8_000_000, "two_hand", {"elem": "O5", "state": "start", "apart_ms": "600"}),
+    (8_500_000, "two_hand", {"elem": "A1", "state": "start", "apart_ms": "0"}),
+    (15_500_000, "two_hand", {"elem": "O9", "state": "start", "apart_ms": "470"}),
+    (17_000_000, "discrepancy", {"elem": "D1", "state": "on", "ms": "38"}),
+    (17_038_000, "discrepancy", {"elem": "D1", "state": "off"}),
+    (17_400_000, "discrepancy", {"elem": "D2", "state": "on", "ms": "62"}),
+    (17_462_000, "discrepancy", {"elem": "D2", "state": "off"}),
+    (18_000_000, "reset", {}),
     (10_000_000, "stroke_done", {}),
     (14_400_000, "reset", {}),
     (15_900_000, "valve_cmd", {"ch": "A", "down": "1", "seq": "1"}),
@@ -89,8 +103,16 @@ P_N4 = [
     "PG_HMI_STATUS t=5000000 src=B state=1 faults=0 err=0 count=0 strokes=0",
     "PG_HMI t=5200000 cmd=MUTE_CURTAIN",
     "PG_HMI t=19000000 cmd=ACK",
-    "PG_HMI_STATUS t=19000000 src=A state=1 faults=0 err=0 count=0 strokes=0",
-    "PG_HMI_STATUS t=19000000 src=B state=1 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=19000000 src=A state=1 faults=0 err=1 count=0 strokes=0",
+    "PG_HMI_STATUS t=19000000 src=B state=1 faults=0 err=1 count=0 strokes=0",
+    "PG_HMI_STATUS t=16400000 src=A state=6 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=16400000 src=B state=6 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=17100000 src=A state=6 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=17100000 src=B state=6 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=17500000 src=A state=7 faults=2 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=17500000 src=B state=7 faults=2 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=18500000 src=A state=1 faults=2 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=18500000 src=B state=1 faults=2 err=0 count=0 strokes=0",
 ]
 
 N_PLAN = [
@@ -105,6 +127,12 @@ N_PLAN = [
     {"id": "F2", "t_s": 16.0, "conn": "B->IO"},
     {"id": "F1", "t_s": 18.0, "conn": "IO->A"},
     {"id": "V1", "t_s": 21.5, "channel": "B"},
+    {"id": "F10", "t_s": 1.0, "conn": "IO->A", "purpose": "watchdog_inside", "hold_ms": 16},
+    {"id": "F10", "t_s": 1.6, "conn": "IO->A", "purpose": "watchdog_outside", "hold_ms": 28},
+    {"id": "R1", "t_s": 2.0, "hold_ms": 300},
+    {"id": "F1", "t_s": 19.496, "conn": "IO->A", "what": "reintegrate_one_valid"},
+    {"id": "F11", "t_s": 24.598, "conn": "IO->A", "shift_ms": 14},
+    {"id": "C1", "t_s": 24.6, "what": "crossmon_shift_inside", "apart_ms": 10},
 ]
 
 N_INJ = [
@@ -117,6 +145,10 @@ N_INJ = [
     "PG_INJ t=14000000 fault=F6 conn=IO->A t_due=14000000 len=16",
     "PG_INJ t=16000000 fault=F2 conn=B->IO t_due=16000000 len=15",
     "PG_INJ t=18000000 fault=F1 conn=IO->A t_due=18000000 len=16",
+    "PG_INJ t=1000000 fault=F10 conn=IO->A t_due=1016000 len=16",
+    "PG_INJ t=1600000 fault=F10 conn=IO->A t_due=1628000 len=16",
+    "PG_INJ t=19496000 fault=F1 conn=IO->A t_due=19496000 len=16",
+    "PG_INJ t=24598000 fault=F11 conn=IO->A t_due=24612000 len=16",
     "NET fwd_up=250 fwd_down=274",
     "NET fwd_up=500 fwd_down=544",
     "NET fwd_up=750 fwd_down=814",
@@ -177,6 +209,10 @@ N_STATUS = [
     (16_200_000, "B", 8, 8, 2, 1, 0),
     (18_200_000, "A", 8, 8, 1, 3, 0),
     (18_200_000, "B", 8, 8, 2, 1, 0),
+    (1_700_000, "A", 8, 8, 3, 1, 0),
+    (1_700_000, "B", 1, 0, 0, 0, 0),
+    (19_600_000, "A", 8, 8, 1, 4, 0),
+    (19_600_000, "B", 1, 0, 0, 1, 0),
     (21_600_000, "A", 7, 16, 1, 3, 0),
     (21_600_000, "B", 7, 16, 2, 1, 0),
 ]
@@ -256,6 +292,7 @@ def _status_text(statuses: list[tuple[int, str, int, int, int, int, int]]) -> st
 
 def base_files() -> dict[str, str]:
     p_n2 = (_plant_text(P_PLANT) + _evt_text(P_EVENTS)).splitlines() + [
+        "IO 3000000 tx_input conn=A inputs=1000 seq=1",
         "IO 5995000 tx_input conn=A inputs=7ff seq=1",
         "IO 5995000 tx_input conn=B inputs=7ff seq=1",
         "IO 6005000 tx_input conn=A inputs=7f3 seq=2",

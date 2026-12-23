@@ -3,7 +3,8 @@
  * The script (gen_resc_net.py, from `generate_plan.py --resc-words`) writes, after LoadELF:
  *   word 0: count (number of F events that follow, 0..PG_NET_TABLE_MAX)
  *   word 1 + 2*i:     t_ms   (event time, ms since power-on)
- *   word 2 + 2*i:     fault << 8 | conn   (fault 1..9 = F1..F9, conn 0..3 = IO->A, IO->B, A->IO, B->IO)
+ *   word 2 + 2*i:     param << 16 | fault << 8 | conn (fault 1..11 = F1..F11, conn 0..3 = IO->A,
+ *                     IO->B, A->IO, B->IO; param is the F10 hold or F11 shift in ms, 0 otherwise)
  * n3 reads the table once at boot and arms each fault when t_ms has come. PG_NET_TABLE_ADDR is
  * the start of sector 11 (0x080E0000, 128 KiB); the role word sits in the same sector at
  * 0x080FC000, far above the table. Same layout as NET_TABLE_* in tools/generate_plan.py.
@@ -28,6 +29,11 @@ static inline int pg_net_table_fault(uint32_t word)
 static inline int pg_net_table_conn(uint32_t word)
 {
     return (int)(word & PG_NET_CONN_MASK);
+}
+
+static inline uint32_t pg_net_table_param(uint32_t word)
+{
+    return (word >> 16) & 0xFFFFu;
 }
 
 #endif

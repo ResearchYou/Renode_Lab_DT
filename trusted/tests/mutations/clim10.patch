@@ -1,0 +1,26 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -65,12 +65,12 @@
+     if (!cm->seen_valid) {
+         cm->partner_lost = true;
+         cm->conflict = false;
+-        if ((uint32_t)(now_ms - cm->silent_since_ms) > PG_CROSS_LIMIT_MS) {
++        if ((uint32_t)(now_ms - cm->silent_since_ms) > 10u) {
+             cm->silence_latched = true;
+         }
+         return !cm->silence_latched;
+     }
+-    if (since_newest > PG_CROSS_LIMIT_MS) {
++    if (since_newest > 10u) {
+         if (!cm->silence_latched) {
+             cm->silence_latched = true;
+             cm->silence_ms = now_ms;
+@@ -90,7 +90,7 @@
+         if (!cm->conflict) {
+             cm->conflict = true;
+             cm->conflict_since_ms = now_ms;
+-        } else if ((uint32_t)(now_ms - cm->conflict_since_ms) > PG_CROSS_LIMIT_MS &&
++        } else if ((uint32_t)(now_ms - cm->conflict_since_ms) > 10u &&
+                    !cm->mismatch_latched) {
+             cm->mismatch_latched = true;
+             cm->mismatch_ms = now_ms;

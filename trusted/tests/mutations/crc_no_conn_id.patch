@@ -1,0 +1,15 @@
+--- a/reference/firmware/src/pg_codec.c
++++ b/reference/firmware/src/pg_codec.c
+@@ -69,10 +69,8 @@
+ 
+ uint32_t pg_crc32_conn(uint32_t conn_id, const uint8_t *data, size_t len)
+ {
+-    uint8_t id[4];
+-
+-    put32(id, conn_id);
+-    return crc32_raw(crc32_raw(PG_CRC32_INIT, id, sizeof(id)), data, len) ^ PG_CRC32_INIT;
++    (void)conn_id;
++    return pg_crc32(data, len);
+ }
+ 
+ size_t pg_frame_build(uint8_t dst, uint8_t src, uint8_t type, const uint8_t *payload, size_t len,

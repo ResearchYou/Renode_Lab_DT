@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/twohand.c
++++ b/reference/firmware/src/twohand.c
+@@ -67,7 +67,7 @@
+             th->started = true;
+             return true;
+         }
+-        if ((uint32_t)(now_ms - th->first_ms) <= PG_TWOHAND_MS) {
++        if ((uint32_t)(now_ms - th->first_ms) <= 400u) {
+             th->left_latched = true;
+             th->right_latched = true;
+             th->started = true;

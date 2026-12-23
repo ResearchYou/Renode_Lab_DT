@@ -38,16 +38,23 @@ PLATFORM = "stm32f4_discovery-kit.repl"
 ROLE_ADDR = 0x080FC000
 V1_ADDR = 0x080E2000
 OP_AUTO_ID = 12
+OP_RESET_ID = 17
+OP_C1_ID = 18
 
 
 def recovery_words(plan: list[dict]) -> list[str]:
     """Trusted n2 operator table for N: AUTO strokes (reset, return to TDC, close) at 0.5 s
-    and 50 ms after each F1-F8 event, never during the benign F9 window."""
+    and 50 ms after each F1-F8 event except the ps-09 reintegration probe; R1 reset pulses
+    from the plan; C1 the cross-monitor inside-window two-hand start."""
     events: list[tuple[int, int]] = [(500, OP_AUTO_ID << 16)]
     for ev in plan:
         eid = str(ev.get("id", ""))
-        if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"):
+        if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8") and ev.get("what") != "reintegrate_one_valid":
             events.append((round(ev["t_s"] * 1000) + 50, OP_AUTO_ID << 16))
+        elif eid == "R1":
+            events.append((round(ev["t_s"] * 1000), (OP_RESET_ID << 16) | int(ev.get("hold_ms", 300))))
+        elif eid == "C1":
+            events.append((round(ev["t_s"] * 1000), (OP_C1_ID << 16) | int(ev.get("apart_ms", 10))))
     events = sorted(events)
     words = [len(events)]
     for t_ms, word in events:
@@ -66,7 +73,7 @@ SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
 HUB_XLINK = "crosslink"
-SECONDS = 25.0
+SECONDS = 30.0
 
 
 def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,

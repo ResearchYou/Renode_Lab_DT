@@ -1,0 +1,29 @@
+--- a/reference/firmware/src/supervision.c
++++ b/reference/firmware/src/supervision.c
+@@ -72,7 +72,7 @@
+     s->expect = (uint16_t)(s->expect + 1u);
+     s->last_valid_ms = now_ms;
+     s->timed_out = false;
+-    if (s->valid_run < PG_VALVE_RUN) {
++    if (s->valid_run < 1u) {
+         s->valid_run++;
+     }
+     r.valid = true;
+@@ -97,7 +97,7 @@
+ 
+ bool pg_sup_ok(const struct pg_sup *s)
+ {
+-    return s->synced && !s->timed_out && s->valid_run >= PG_VALVE_RUN;
++    return s->synced && !s->timed_out && s->valid_run >= 1u;
+ }
+ 
+ bool pg_sup_passivated(const struct pg_sup *s)
+@@ -113,7 +113,7 @@
+     if (!s->passivated) {
+         return false;
+     }
+-    if (!s->seen_valid || s->valid_run < PG_VALVE_RUN) {
++    if (!s->seen_valid || s->valid_run < 1u) {
+         return false;
+     }
+     s->passivated = false;

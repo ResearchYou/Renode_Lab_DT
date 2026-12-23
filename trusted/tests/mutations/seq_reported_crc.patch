@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/supervision.c
++++ b/reference/firmware/src/supervision.c
+@@ -44,7 +44,7 @@
+     uint16_t seq = (uint16_t)(pdu[0] | ((uint16_t)pdu[1] << 8));
+ 
+     if (s->synced && seq != s->expect) {
+-        return pg_sup_feed_classified(s, PG_CLASS_SEQUENCE, now_ms);
++        return pg_sup_feed_classified(s, PG_CLASS_CRC, now_ms);
+     }
+     s->expect = seq;
+     r = pg_sup_feed_classified(s, PG_CLASS_OK, now_ms);

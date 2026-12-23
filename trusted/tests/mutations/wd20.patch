@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/supervision.c
++++ b/reference/firmware/src/supervision.c
+@@ -86,7 +86,7 @@
+     }
+     int32_t since = (int32_t)(now_ms - s->last_valid_ms);
+ 
+-    if (since < (int32_t)PG_WATCHDOG_MS) {
++    if (since < (int32_t)20) {
+         return false;
+     }
+     s->timed_out = true;

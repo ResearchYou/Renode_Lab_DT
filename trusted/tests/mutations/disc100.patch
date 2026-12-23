@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/inputs.c
++++ b/reference/firmware/src/inputs.c
+@@ -96,7 +96,7 @@
+             in->t0_ms[pair] = now_ms;
+             continue;
+         }
+-        if ((uint32_t)(now_ms - in->t0_ms[pair]) > PG_DISCREPANCY_MS) {
++        if ((uint32_t)(now_ms - in->t0_ms[pair]) > 100u) {
+             in->fault[pair] = true;
+             in->cleared_open[pair] = false;
+             in->lamp_reset = true;

@@ -65,7 +65,7 @@ def check(plan: list[dict[str, Any]], inj: list[tuple[int, str, str]], net: list
             failures.append(f"{label}: not injected")
             continue
         good = [i for i in matches if t_us <= inj[i][0] <= t_us + TOLERANCE_US]
-        if fid not in ("F2", "F5", "F8"):
+        if fid not in ("F2", "F5", "F8", "F10"):
             # One report per trigger for the single-frame faults. The same fault may be planned
             # on another connection later, so take the first in the window.
             if len(good) > 1:
@@ -86,11 +86,11 @@ def check(plan: list[dict[str, Any]], inj: list[tuple[int, str, str]], net: list
         if not good:
             failures.append(f"{label}: not injected")
             continue
-        if fid not in ("F2", "F5", "F8"):
+        if fid not in ("F2", "F5", "F8", "F10"):
             i = good[0]
             used[i] = True
             continue
-        # Multi-frame faults (F2: repeat, F5: insertion, F8: whole hold) report every frame;
+        # Multi-frame faults (F2 repeat, F5 insert, F8/F10 hold) report every frame;
         # the event's first frame is the earliest one at or after the trigger.
         after = [i for i in good if inj[i][0] >= t_us]
         if not after:

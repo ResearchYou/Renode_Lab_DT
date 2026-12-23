@@ -1,0 +1,330 @@
+--- a/firmware/src/pg_codec.c
++++ b/firmware/src/pg_codec.c
+@@ -1,8 +1,4 @@
+-/* TODO 1 (pg_codec.c): Safety codec.
+- * Implement the transport frame CRC-16 and the safety PDU CRC-32 with the implicit connection
+- * id. Build and check the INPUT, OUTPUT, XSTATE and STATUS PDUs, and classify received
+- * telegrams as ok, crc or sequence while tracking the expected sequence number.
+- */
++/* starter shortcut codec: enough of the transport and PDU builders to send heartbeats */
+ #include "pg_codec.h"
+ 
+ #include <stdbool.h>
+@@ -10,38 +6,77 @@
+ #include <stdint.h>
+ #include <string.h>
+ 
++static void put16(uint8_t *p, uint16_t v)
++{
++    p[0] = (uint8_t)(v & 0xFFu);
++    p[1] = (uint8_t)((v >> 8) & 0xFFu);
++}
++
++static void put32(uint8_t *p, uint32_t v)
++{
++    p[0] = (uint8_t)(v & 0xFFu);
++    p[1] = (uint8_t)((v >> 8) & 0xFFu);
++    p[2] = (uint8_t)((v >> 16) & 0xFFu);
++    p[3] = (uint8_t)((v >> 24) & 0xFFu);
++}
++
+ uint16_t pg_crc16(const uint8_t *data, size_t len)
+ {
+-    (void)data;
+-    (void)len;
+-    return 0u;
++    uint16_t crc = PG_CRC16_INIT;
++
++    for (size_t i = 0; i < len; i++) {
++        crc ^= (uint16_t)((uint16_t)data[i] << 8);
++        for (unsigned bit = 0; bit < 8u; bit++) {
++            crc = (crc & 0x8000u) != 0u ? (uint16_t)((crc << 1) ^ PG_CRC16_POLY)
++                                        : (uint16_t)(crc << 1);
++        }
++    }
++    return crc;
++}
++
++static uint32_t crc32_raw(uint32_t crc, const uint8_t *data, size_t len)
++{
++    for (size_t i = 0; i < len; i++) {
++        crc ^= data[i];
++        for (unsigned bit = 0; bit < 8u; bit++) {
++            crc = (crc & 1u) != 0u ? (crc >> 1) ^ PG_CRC32_POLY : crc >> 1;
++        }
++    }
++    return crc;
+ }
+ 
+ uint32_t pg_crc32(const uint8_t *data, size_t len)
+ {
+-    (void)data;
+-    (void)len;
+-    return 0u;
++    return crc32_raw(PG_CRC32_INIT, data, len) ^ PG_CRC32_INIT;
+ }
+ 
+ uint32_t pg_crc32_conn(uint32_t conn_id, const uint8_t *data, size_t len)
+ {
+-    (void)conn_id;
+-    (void)data;
+-    (void)len;
+-    return 0u;
++    uint8_t id[4];
++
++    put32(id, conn_id);
++    return crc32_raw(crc32_raw(PG_CRC32_INIT, id, sizeof(id)), data, len) ^ PG_CRC32_INIT;
+ }
+ 
+ size_t pg_frame_build(uint8_t dst, uint8_t src, uint8_t type, const uint8_t *payload, size_t len,
+                       uint8_t *out)
+ {
+-    (void)dst;
+-    (void)src;
+-    (void)type;
+-    (void)payload;
+-    (void)len;
+-    (void)out;
+-    return 0u;
++    if (len > PG_MAX_PAYLOAD) {
++        return 0;
++    }
++    out[0] = PG_SYNC;
++    out[1] = dst;
++    out[2] = src;
++    out[3] = type;
++    out[4] = (uint8_t)len;
++    for (size_t i = 0; i < len; i++) {
++        out[5 + i] = payload[i];
++    }
++    uint16_t crc = pg_crc16(&out[1], len + 4u);
++
++    out[5 + len] = (uint8_t)(crc >> 8);
++    out[6 + len] = (uint8_t)(crc & 0xFFu);
++    return len + PG_OVERHEAD;
+ }
+ 
+ bool pg_frame_parse(const uint8_t *buf, size_t len, struct pg_rx_frame *f)
+@@ -61,22 +96,30 @@
+ 
+ void pg_output_build(const struct pg_output *pdu, uint32_t conn_id, uint8_t *out)
+ {
+-    (void)pdu;
+-    (void)conn_id;
+-    memset(out, 0, PG_OUTPUT_LEN);
++    put16(&out[0], pdu->seq);
++    out[2] = pdu->outputs;
++    out[3] = pdu->ch_status;
++    put32(&out[4], pg_crc32_conn(conn_id, out, PG_OUTPUT_LEN - 4u));
+ }
+ 
+ void pg_xstate_build(const struct pg_xstate *pdu, uint32_t conn_id, uint8_t *out)
+ {
+-    (void)pdu;
+-    (void)conn_id;
+-    memset(out, 0, PG_XSTATE_LEN);
++    put16(&out[0], pdu->seq);
++    put16(&out[2], pdu->inputs);
++    out[4] = pdu->state;
++    out[5] = pdu->outputs;
++    put16(&out[6], pdu->faults);
++    put32(&out[8], pg_crc32_conn(conn_id, out, PG_XSTATE_LEN - 4u));
+ }
+ 
+ void pg_status_build(const struct pg_status *pdu, uint8_t *out)
+ {
+-    (void)pdu;
+-    memset(out, 0, PG_STATUS_LEN);
++    out[0] = pdu->state;
++    put16(&out[1], pdu->faults);
++    out[3] = pdu->last_comm_error;
++    put16(&out[4], pdu->comm_error_count);
++    out[6] = (uint8_t)pdu->strokes;
++    out[7] = 0u;
+ }
+ 
+ bool pg_input_check(const uint8_t *buf, size_t len, uint32_t conn_id, struct pg_input *pdu)
+@@ -84,41 +127,30 @@
+     (void)buf;
+     (void)len;
+     (void)conn_id;
+-    if (pdu != NULL) {
+-        memset(pdu, 0, sizeof(*pdu));
+-    }
++    (void)pdu;
+     return false;
+ }
+-
+ bool pg_output_check(const uint8_t *buf, size_t len, uint32_t conn_id, struct pg_output *pdu)
+ {
+     (void)buf;
+     (void)len;
+     (void)conn_id;
+-    if (pdu != NULL) {
+-        memset(pdu, 0, sizeof(*pdu));
+-    }
++    (void)pdu;
+     return false;
+ }
+-
+ bool pg_xstate_check(const uint8_t *buf, size_t len, uint32_t conn_id, struct pg_xstate *pdu)
+ {
+     (void)buf;
+     (void)len;
+     (void)conn_id;
+-    if (pdu != NULL) {
+-        memset(pdu, 0, sizeof(*pdu));
+-    }
++    (void)pdu;
+     return false;
+ }
+-
+ bool pg_status_check(const uint8_t *buf, size_t len, struct pg_status *pdu)
+ {
+     (void)buf;
+     (void)len;
+-    if (pdu != NULL) {
+-        memset(pdu, 0, sizeof(*pdu));
+-    }
++    (void)pdu;
+     return false;
+ }
+ 
+@@ -132,5 +164,5 @@
+     if (synced != NULL) {
+         *synced = false;
+     }
+-    return PG_CLASS_CRC;
+-}
+\ No newline at end of file
++    return PG_CLASS_OK;
++}
+--- a/firmware/src/stroke.c
++++ b/firmware/src/stroke.c
+@@ -1,9 +1,3 @@
+-/* TODO 5 (stroke.c): Stroke state machine.
+- * Own the channel state, the valve decision and the fault latches for the closing, muted,
+- * dwell and return cycle. A curtain break stops during closing, muting needs the mute zone
+- * with consistent position switches, an abort returns to TDC on the next start, and an
+- * emergency stop is stop category 0 with reset on the falling edge.
+- */
+ #include "stroke.h"
+ 
+ #include <stdbool.h>
+@@ -13,15 +7,13 @@
+ void pg_stroke_init(struct pg_stroke *st)
+ {
+     memset(st, 0, sizeof(*st));
+-    st->state = PG_ST_BOOT;
++    st->state = PG_ST_IDLE;
+ }
+ 
+ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_t now_ms,
+                     struct pg_stroke_out *out)
+ {
+-    (void)st;
+-    (void)in;
+-    (void)now_ms;
++    (void)st; (void)in; (void)now_ms;
+     memset(out, 0, sizeof(*out));
+-    out->state = PG_ST_BOOT;
+-}
+\ No newline at end of file
++    out->state = PG_ST_IDLE;
++}
+--- a/firmware/src/scan.c
++++ b/firmware/src/scan.c
+@@ -1,9 +1,4 @@
+-/* TODO 8 (scan.c): 4 ms scan.
+- * Compose supervision, inputs, two-hand, stroke, valve monitor and cross-monitor into one
+- * scan that builds this channel's OUTPUT word, XSTATE PDU and periodic HMI STATUS report with
+- * the classified last communication error and count. The safe default reports BOOT with all
+- * outputs off and nothing to send.
+- */
++/* starter shortcut scan: heartbeat only, the ram never moves */
+ #include "scan.h"
+ 
+ #include <stdbool.h>
+@@ -11,43 +6,61 @@
+ #include <stdint.h>
+ #include <string.h>
+ 
++static bool due(uint32_t now, uint32_t *next, uint32_t period)
++{
++    if ((int32_t)(now - *next) >= 0) {
++        *next += period;
++        return true;
++    }
++    return false;
++}
++
+ void pg_scan_init(struct pg_scan *s, bool ch_b, uint32_t now_ms)
+ {
+     memset(s, 0, sizeof(*s));
+     s->ch_b = ch_b;
+     s->now_ms = now_ms;
+-    pg_sup_init(&s->sup, ch_b ? PG_CONN_IO_B : PG_CONN_IO_A, now_ms);
+-    pg_inputs_init(&s->inputs);
+-    pg_twohand_init(&s->twohand);
+-    pg_stroke_init(&s->stroke);
+-    pg_valvemon_init(&s->valvemon);
+-    pg_crossmon_init(&s->crossmon, ch_b, now_ms);
++    s->next_xstate_ms = now_ms;
++    s->next_output_ms = now_ms;
++    s->next_status_ms = now_ms;
+ }
+ 
+-struct pg_sup_result pg_scan_input(struct pg_scan *s, const uint8_t *pdu, size_t len,
+-                                   uint32_t now_ms)
++struct pg_sup_result pg_scan_input(struct pg_scan *s, const uint8_t *pdu, size_t len, uint32_t now_ms)
+ {
+-    (void)s;
+-    (void)pdu;
+-    (void)len;
+-    (void)now_ms;
+     struct pg_sup_result r = {PG_CLASS_OK, false, false, PG_ERR_NONE};
++    (void)s; (void)pdu; (void)len; (void)now_ms;
+     return r;
+ }
+ 
+ bool pg_scan_xstate(struct pg_scan *s, const uint8_t *pdu, size_t len, uint32_t now_ms)
+ {
+-    (void)s;
+-    (void)pdu;
+-    (void)len;
+-    (void)now_ms;
++    (void)s; (void)pdu; (void)len; (void)now_ms;
+     return false;
+ }
+ 
+ void pg_scan(struct pg_scan *s, uint32_t now_ms, struct pg_scan_out *out)
+ {
+-    (void)s;
+-    (void)now_ms;
+     memset(out, 0, sizeof(*out));
+-    out->state = PG_ST_BOOT;
+-}
+\ No newline at end of file
++    s->now_ms = now_ms;
++    out->state = PG_ST_IDLE;
++    out->send_xstate = due(now_ms, &s->next_xstate_ms, PG_XLINK_MS);
++    out->send_output = due(now_ms, &s->next_output_ms, PG_TELEGRAM_MS);
++    out->send_status = due(now_ms, &s->next_status_ms, PG_STATUS_MS);
++    if (out->send_xstate) {
++        struct pg_xstate xs = {0};
++        xs.seq = (uint16_t)s->out_seq++;
++        xs.state = PG_ST_IDLE;
++        pg_xstate_build(&xs, s->ch_b ? PG_CONN_B_A : PG_CONN_A_B, out->xstate);
++    }
++    if (out->send_output) {
++        struct pg_output po = {0};
++        po.seq = s->out_seq++;
++        po.ch_status = PG_ST_IDLE;
++        pg_output_build(&po, s->ch_b ? PG_CONN_B_IO : PG_CONN_A_IO, out->output_pdu);
++    }
++    if (out->send_status) {
++        struct pg_status st = {0};
++        st.state = PG_ST_IDLE;
++        pg_status_build(&st, out->status);
++    }
++}

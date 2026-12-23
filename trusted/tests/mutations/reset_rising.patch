@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -75,7 +75,7 @@
+                                       (raw & PG_IN_TH_L_NO) != 0u && s->inputs.two_hand_ok[0],
+                                       (raw & PG_IN_TH_R_NO) != 0u && s->inputs.two_hand_ok[1], now_ms);
+     reset_now = (raw & PG_IN_RESET) != 0u;
+-    reset_edge = s->booted && s->reset_prev && !reset_now;
++    reset_edge = s->booted && !s->reset_prev && reset_now;
+ 
+     if (reset_edge) {
+         (void)pg_inputs_reset_edge(&s->inputs, reset_now, s->reset_prev);

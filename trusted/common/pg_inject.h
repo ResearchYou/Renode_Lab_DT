@@ -70,7 +70,9 @@ enum pg_inj_fault {
     PG_INJ_F7 = 7, /* addressing: an IO -> B telegram delivered to A */
     PG_INJ_F8 = 8, /* connection held 40 ms, then released in order */
     PG_INJ_F9 = 9, /* benign 8 ms delay */
-    PG_INJ_FAULT_COUNT = 9,
+    PG_INJ_F10 = 10, /* connection held for a drawn 14-30 ms (watchdog boundary probe) */
+    PG_INJ_F11 = 11, /* the connection's frames delayed by a drawn 14 ms from the trigger on */
+    PG_INJ_FAULT_COUNT = 11,
 };
 
 /* One frame as staged or emitted: wire bytes (len of them) and where it came from. */
@@ -96,12 +98,15 @@ struct pg_inject {
     /* the armed fault (its trigger is the next pushed frame), PG_INJ_NONE when none */
     int armed;
     uint32_t armed_at_us;
+    uint32_t armed_param_us; /* F10 hold or F11 shift, from pg_inject_arm_param */
+    uint32_t shift_us;       /* F11: persistent shift of this connection's frames */
     /* F3: the frame before the trigger waits until the frame after the trigger is pushed */
     bool swap_pending;
     struct pg_inj_frame swap_first;
     /* F8: the connection is held until the hold ends */
     bool hold_pending;
     uint32_t hold_until_us;
+    int hold_fault; /* PG_INJ_F8 or PG_INJ_F10 */
     /* the last frame pg_inject_pop returned, for pg_inject_take_report */
     struct pg_inj_frame report;
     bool has_report;
@@ -118,6 +123,9 @@ bool pg_inject_init(struct pg_inject *inj, int conn, uint32_t conn_id);
  * after it: the next one goes out after the one after it. Returns false when fault is
  * PG_INJ_NONE or unknown. now_us is the arming time kept in the report. */
 bool pg_inject_arm(struct pg_inject *inj, int fault, uint32_t now_us);
+
+/* Arm a fault with a duration/offset parameter in microseconds (F10 hold, F11 shift). */
+bool pg_inject_arm_param(struct pg_inject *inj, int fault, uint32_t param_us, uint32_t now_us);
 
 /* Pass the frame the connection's parser just delivered. Frames whose payload length is not
  * the type's fixed length (or above PG_MAX_PAYLOAD) are refused (false). Returns true when

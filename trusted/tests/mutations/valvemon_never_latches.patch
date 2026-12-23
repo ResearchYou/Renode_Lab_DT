@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/valvemon.c
++++ b/reference/firmware/src/valvemon.c
+@@ -26,7 +26,7 @@
+     if (agree) {
+         return vm->fault_latched;
+     }
+-    if ((uint32_t)(now_ms - vm->since_ms) > PG_VALVE_LIMIT_MS && !vm->fault_latched) {
++    if (false) {
+         vm->fault_latched = true;
+         vm->fault_ms = now_ms;
+     }

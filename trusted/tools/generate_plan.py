@@ -34,7 +34,7 @@ from typing import Any
 WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
     "P": {
         "S0": (0.0, 2.0),
-        "O1": (2.0, 25.0),
+        "O1": (2.0, 29.0),
         "O3": (2.0, 12.0),
         "O4": (2.0, 12.0),
         "O2": (6.0, 12.0),
@@ -42,6 +42,11 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "O6": (12.0, 18.0),
         "O7": (12.0, 18.0),
         "O8": (18.0, 25.0),
+        "A1": (27.4, 27.6),
+        "O9": (29.0, 29.4),
+        "D1": (33.2, 33.6),
+        "D2": (33.9, 34.3),
+        "R1": (34.6, 35.0),
         "H1": (2.0, 25.0),
     },
     "N": {
@@ -55,7 +60,11 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "F7": (2.0, 21.0),
         "F8": (2.0, 21.0),
         "F9": (2.0, 21.0),
-        "V1": (21.0, 25.0),
+        "F10": (0.9, 1.7),
+        "F11": (24.4, 24.8),
+        "R1": (1.9, 20.0),
+        "C1": (24.5, 24.8),
+        "V1": (25.0, 29.0),
     },
     "E": {
         "S0": (0.0, 2.0),
@@ -67,7 +76,12 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
 }
 
 OPERATOR_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8")
-OP_IDS = OPERATOR_IDS + ("E1", "E2", "E3")
+OP_IDS = OPERATOR_IDS + ("E1", "E2", "E3", "O9", "D1", "D2", "A1", "R1")
+OP_ID_NUM = {
+    "O1": 1, "O2": 2, "O3": 3, "O4": 4, "O5": 5, "O6": 6, "O7": 7, "O8": 8,
+    "E1": 9, "E2": 10, "E3": 11, "O9": 13, "D1": 14, "D2": 15, "A1": 16,
+    "R1": 17, "C1": 18,
+}
 OP_TABLE_ADDR = 0x080E0000  # n2's own flash, sector 11 (n4's HMI table is another machine)
 OP_TABLE_MAX = 48
 O1_MIN_GAP_S = 4.6
@@ -137,37 +151,61 @@ def _plan_p(rng: random.Random) -> list[dict[str, Any]]:
     w = WINDOWS["P"]
 
     out.append({"id": "S0", "t_s": 0.0})
-    # O1 strokes: the operator starts a normal stroke at random times from 2 to 20.5 s,
-    # at least O1_MIN_GAP_S apart so each stroke returns to TDC before the next one.
-    t = round(rng.uniform(2.0, 2.5), 2)
-    while t <= w["O1"][1]:
-        out.append({"id": "O1", "t_s": t, "kind": "normal_stroke", "apart_ms": _apart_ms(rng),
-                    "seed": rng.randrange(O_SEED_MAX + 1)})
-        t = round(t + rng.uniform(O1_MIN_GAP_S, O1_MIN_GAP_S + 0.3), 2)
-    # O3/O4/O2 sit inside an O1 stroke that starts in [2, 12) (O2's stroke starts from 6.5 s so
-    # p is already in [60, 340] when the O2 time comes); O7/O8/O6 inside a stroke from 12 s;
-    # O5 is a separate two-hand try. O6's stroke starts 1.5 s after its table time.
-    for eid, key in (("O3", "curtain_break_mute_zone"), ("O4", "curtain_break_upstroke")):
-        out.append({"id": eid, "t_s": _draw_in_stroke(rng, out, eid, *w[eid], o1_hi=12.0),
-                    "what": key, "apart_ms": _apart_ms(rng)})
-    out.append({"id": "O2", "t_s": _draw_in_stroke(rng, out, "O2", *w["O2"], o1_lo=6.5, o1_hi=12.0),
+
+    def o1(t: float, kind: str) -> dict[str, Any]:
+        ev = {"id": "O1", "t_s": round(t, 2), "kind": kind,
+              "apart_ms": _apart_ms(rng), "seed": rng.randrange(O_SEED_MAX + 1)}
+        out.append(ev)
+        return ev
+
+    # A: one clean full stroke inside 2-6 s (O3 in the mute zone, O4 on the up-stroke).
+    a = o1(rng.uniform(2.0, 2.35), "normal_stroke")
+    # O3 sits just after the MUTE_ZONE edge (and before DWELL ends) so the break is inside
+    # the moving muted phase; O4 sits on the up-stroke.
+    out.append({"id": "O3", "t_s": round(a["t_s"] + 1.74 + rng.randrange(41) / 1000.0, 2),
+                "what": "curtain_break_mute_zone", "apart_ms": _apart_ms(rng)})
+    out.append({"id": "O4", "t_s": round(a["t_s"] + 2.6 + rng.randrange(301) / 1000.0, 2),
+                "what": "curtain_break_upstroke", "apart_ms": _apart_ms(rng)})
+    # B: O2 takes over the closing phase and stops the stroke; its 2 s hand stay, reset and
+    # restart hold the operator until about 11 s, so the next stroke starts at 12 s.
+    b = o1(7.0, "normal_stroke")
+    out.append({"id": "O2", "t_s": round(b["t_s"] + 0.4 + rng.randrange(301) / 1000.0, 2),
                 "what": "hand_through_curtain", "apart_ms": _apart_ms(rng)})
-    out.append({"id": "O5", "t_s": _event_time(rng, *w["O5"]), "what": "hands_600ms_apart", "apart_ms": 600})
-    out.append({"id": "O6", "t_s": _draw_in_stroke(rng, out, "O6", *w["O6"], o1_lo=12.0),
-                "what": "left_held_right_twice", "apart_ms": 200})
-    out.append({"id": "O7", "t_s": _draw_in_stroke(rng, out, "O7", *w["O7"], o1_lo=12.0),
+    # C: a stroke from 12 s that O7 aborts while closing (12.5-12.6 s); its reset returns the
+    # controller to IDLE with the ram part way down.
+    c = o1(12.0, "normal_stroke")
+    out.append({"id": "O7", "t_s": round(c["t_s"] + 0.5 + rng.randrange(101) / 1000.0, 2),
                 "what": "left_released_closing", "apart_ms": _apart_ms(rng)})
-    out.append({"id": "O8", "t_s": _draw_in_stroke(rng, out, "O8", *w["O8"], o1_lo=18.0),
+    # Recovery start returns the stopped ram to TDC (hands release at TDC); then clean slots
+    # for O6 and O5 that never overlap another hand episode.
+    o1(13.75, "return_to_tdc")
+    out.append({"id": "O6", "t_s": 14.8, "what": "left_held_right_twice", "apart_ms": 200})
+    out.append({"id": "O5", "t_s": 17.0,
+                "what": "hands_just_above_window", "apart_ms": rng.randrange(520, 581)})
+    # E: closing stroke for O8 (estop + 1 s reset), then its return-to-TDC restart.
+    e = o1(19.0, "normal_stroke")
+    out.append({"id": "O8", "t_s": round(e["t_s"] + 0.5 + rng.randrange(101) / 1000.0, 2),
                 "what": "estop_reset_held_1s", "apart_ms": _apart_ms(rng)})
-    for i in range(3):
-        out.append(
-            {
-                "id": "H1",
-                "t_s": _event_time(rng, *w["H1"]),
-                "cmd": rng.choice(["START", "MUTE_CURTAIN", "ACK"]),
-                "n": i,
-            }
-        )
+    # F: one full closing stroke after O8 recovers; third completed stroke comes from O9.
+    o1(23.6, "normal_stroke")
+    # ps-09 probes: anti-tie-down, inside two-hand window, discrepancy boundary, reset edge
+    out.append({"id": "A1", "t_s": 27.5, "what": "release_right_repress_left_held",
+                "apart_ms": 0})
+    out.append({"id": "O1", "t_s": 28.65, "kind": "return_to_tdc_after_a1",
+                "apart_ms": _apart_ms(rng), "seed": rng.randrange(O_SEED_MAX + 1)})
+    out.append({"id": "O9", "t_s": 29.2, "what": "hands_just_inside_window",
+                "apart_ms": rng.randrange(440, 481)})
+    out.append({"id": "D1", "t_s": 33.4, "what": "discrepancy_just_inside",
+                "apart_ms": rng.randrange(32, 44)})
+    out.append({"id": "D2", "t_s": 34.1, "what": "discrepancy_just_outside",
+                "apart_ms": rng.randrange(58, 75)})
+    out.append({"id": "R1", "t_s": 34.8, "what": "reset_after_discrepancy", "hold_ms": 300})
+    # H1 commands in quiet TDC/IDLE windows away from every operator event (+-0.4 s).
+    h1_times = (6.3, 15.3, 22.5)
+    h1_cmds = [rng.choice(["MUTE_CURTAIN", "ACK"]) for _ in range(3)]
+    h1_cmds[0] = "START"
+    for i, (t, cmd) in enumerate(zip(h1_times, h1_cmds)):
+        out.append({"id": "H1", "t_s": t, "cmd": cmd, "n": i})
     out.sort(key=lambda e: (e["t_s"], e["id"]))
     return out
 
@@ -183,7 +221,21 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
         if fid == "F1":
             ev["bit"] = rng.randrange(8)
         out.append(ev)
-    out.sort(key=lambda e: e["t_s"])
+    # ps-09 boundary probes: watchdog hold inside/outside the 30 ms limit on one INPUT
+    # connection; a reset edge with only one valid telegram after a planned crc error; a
+    # 14 ms shift of one INPUT stream (cross-monitor conflict inside the 20 ms limit).
+    out.append({"id": "F10", "t_s": 1.0, "conn": "IO->A", "purpose": "watchdog_inside",
+                "hold_ms": rng.randrange(14, 19)})
+    out.append({"id": "F10", "t_s": 1.6, "conn": "IO->A", "purpose": "watchdog_outside",
+                "hold_ms": rng.randrange(24, 31)})
+    out.append({"id": "R1", "t_s": 2.0, "what": "reset_after_hold_probe", "hold_ms": 300})
+    out.append({"id": "F1", "t_s": 19.496, "conn": "IO->A", "bit": rng.randrange(8),
+                "what": "reintegrate_one_valid"})
+    out.append({"id": "R1", "t_s": 19.2, "what": "reset_high_before_edge", "hold_ms": 300})
+    out.append({"id": "R1", "t_s": 19.8, "what": "reset_after_edge", "hold_ms": 200})
+    out.append({"id": "F11", "t_s": 24.598, "conn": "IO->A", "shift_ms": 14})
+    out.append({"id": "C1", "t_s": 24.6, "what": "crossmon_shift_inside", "apart_ms": 10})
+    out.sort(key=lambda e: (e["t_s"], e["id"]))
     out.append({"id": "V1", "t_s": _event_time(rng, *WINDOWS["N"]["V1"]), "channel": "B"})
     return out
 
@@ -235,18 +287,20 @@ def build_plan(seed: int, segment: str) -> list[dict[str, Any]]:
 
 
 def table_words(plan: list[dict[str, Any]], addr: int = TABLE_ADDR) -> list[str]:
-    """Renode ``WriteDoubleWord`` lines for the plan's F events (n3's fault table)."""
-    faults = [e for e in plan if e["id"] in FAULT_IDS]
+    """Renode ``WriteDoubleWord`` lines for the plan's fault events (n3's fault table)."""
+    faults = [e for e in plan if e["id"] in FAULT_IDS or e["id"] in ("F10", "F11")]
     words = [len(faults)]
     for e in faults:
         t_ms = round(e["t_s"] * 1000)
-        packed = (int(e["id"][1:]) << 8) | CONNS.index(e["conn"])
+        param = int(e.get("hold_ms", e.get("shift_ms", 0))) & 0xFFFF
+        packed = (param << 16) | (int(e["id"][1:]) << 8) | CONNS.index(e["conn"])
         words.append(t_ms)
         words.append(packed)
-    # Check the packed layout against pg_net_table.h: fault in bits 15..8, conn in bits 7..0.
+    # Check the packed layout against pg_net_table.h: param bits 31..16, fault 15..8, conn 7..0.
     for i, e in enumerate(faults):
+        param = int(e.get("hold_ms", e.get("shift_ms", 0))) & 0xFFFF
         assert words[1 + 2 * i] == round(e["t_s"] * 1000), (i, words[1 + 2 * i])
-        assert words[2 + 2 * i] == (int(e["id"][1:]) << 8) | CONNS.index(e["conn"]), (i, words[2 + 2 * i])
+        assert words[2 + 2 * i] == (param << 16) | (int(e["id"][1:]) << 8) | CONNS.index(e["conn"]), (i, words[2 + 2 * i])
     return [f"sysbus WriteDoubleWord 0x{addr + 4 * i:08X} {w}" for i, w in enumerate(words)]
 
 
@@ -269,11 +323,14 @@ def op_words(plan: list[dict[str, Any]], addr: int = OP_TABLE_ADDR) -> list[str]
     assert len(events) <= OP_TABLE_MAX, len(events)
     words = [len(events)]
     for e in events:
-        param = int(e.get("apart_ms", 0)) & 0xFF
         if e["id"] == "O1":
-            param |= (int(e["seed"]) & O_SEED_MAX) << 8
+            param = (int(e.get("apart_ms", 0)) & 0xFF) | ((int(e["seed"]) & O_SEED_MAX) << 8)
+        elif "hold_ms" in e:
+            param = int(e["hold_ms"]) & 0xFFFF
+        else:
+            param = int(e.get("apart_ms", 0)) & 0xFFFF
         words.append(round(e["t_s"] * 1000))
-        words.append((OP_IDS.index(e["id"]) + 1 << 16) | param)
+        words.append((OP_ID_NUM[e["id"]] << 16) | param)
     return [f"sysbus WriteDoubleWord 0x{addr + 4 * i:08X} {w}" for i, w in enumerate(words)]
 
 
