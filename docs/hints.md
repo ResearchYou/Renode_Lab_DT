@@ -44,25 +44,32 @@ gap at 180 ppm the drift correction moves the estimate by only ~0.18 ms. Watch t
 units: slope is seconds per second, and storing it as `llround(slope * 1e9)` with integer
 division by 1e9 gives nanosecond precision.
 
-## Hint 4: detection — STA/LTA energies, confirmation, and the group delay
+## Hint 4: detection — STA/LTA energies, and what a failed run reports
 
 Feed each band-passed Z sample (mg) from `process_sample()` into `qn_detector_step`. Keep
 the last `QN_STA_SAMPLES` (50) and `QN_LTA_SAMPLES` (1000) squared samples in the two
 circular arrays and their running sums in `sta_sum` and `lta_sum`: add the new squared
 value and subtract the value overwritten at the ring head, then advance the head and
 increment `d->n`. Wait until `d->n >= QN_LTA_SAMPLES` before comparing: `sta = sta_sum /
-50.0`, `lta = lta_sum / 1000.0`, `ratio = sta / lta` (skip if `lta <= 1e-12`). A single
-sample over `QN_TRIGGER_RATIO` (4.0) is not a pick: the 1 mg noise floor crosses 4.0 for a
-few samples without an earthquake. Use the `pending`/`pending_n` fields to remember the
-first crossing of 4.0 and require the ratio to stay >= 4.0 for a full STA window (50
-samples); if it falls back below 4.0 first, clear `pending`. When confirmed, set
-`triggered = true`, `armed = false`, `pending = false`, `trigger_n = pending_n`,
-`pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES`, `pick_valid = true` and return `true`
-once. While triggered, wait for the ratio to drop below `QN_REARM_RATIO` (1.5) to set
-`triggered = false` and `armed = true` again; do not emit a second pick for the same
-event (`process_sample()` also guards with `event_picked`). The cascade of two 1-10 Hz
-band-pass sections is already applied in `process_sample()` (`bp` then `bp2`), so the
-12-18 Hz truck at S3 is strongly attenuated before it reaches you.
+50.0`, `lta = lta_sum / 1000.0`, `ratio = sta / lta` (skip if `lta <= 1e-12`). Implement
+the confirmation and pick-time rule from the statement (TODO 3) with the `pending` /
+`pending_n` / `pick_n` fields. While triggered, wait for the ratio to drop below
+`QN_REARM_RATIO` (1.5) to set `triggered = false` and `armed = true` again; do not emit a
+second pick for the same event (`process_sample()` also guards with `event_picked`). The
+cascade of two 1-10 Hz band-pass sections is already applied in `process_sample()` (`bp`
+then `bp2`), so the 12-18 Hz truck at S3 is strongly attenuated before it reaches you.
+
+If a false PICK remains (`no-false-pick` or `pick-accuracy` FAIL), read the replay evidence
+the check now prints in its detail line: `evidence: S<k> pick_t=... trigger_t=...
+ratio_at_trigger=... consecutive_ge_4.0=N samples p_arrival=...`. The trusted side replays
+the specified detector on that station's generated samples around your PICK's trigger
+sample. `ratio_at_trigger` is the STA/LTA ratio at the trigger sample; `consecutive_ge_4.0`
+is how many consecutive samples stayed at or above 4.0 from there; `p_arrival` is the true
+P arrival time the plan has for that station. Compare them with the statement's
+confirmation count (the crossing plus `QN_STA_SAMPLES` = 50 more samples): if
+`consecutive_ge_4.0` is short (noise or truck, before `p_arrival`) the trigger should not
+have fired; if the pick time is off while the ratio run is long, check `pick_n =
+pending_n - QN_STA_GROUP_DELAY_SAMPLES` and the network-clock conversion.
 
 ## Hint 5: health — deviation RMS, not raw 1 g RMS
 
