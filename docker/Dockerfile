@@ -26,6 +26,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-matplotlib \
     wget \
     ca-certificates \
+    util-linux \
+    procps \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Renode portable (includes its own Mono runtime)
@@ -55,6 +57,14 @@ COPY firmware/ /workspace/firmware/
 COPY firmware/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
 COPY --from=report-build /app/dist/index.html /workspace/scripts/report_template.html
-RUN chmod +x /workspace/scripts/*.sh
+# Participant builds run as uid 65534 (docker/scripts/build_firmware.sh): the trusted trees
+# and the ELF drop point are root-owned and not group/other writable; only /workspace/firmware
+# stays writable for the IDE and the participant's own builds.
+RUN chmod +x /workspace/scripts/*.sh \
+    && chown -R root:root /workspace/scripts /workspace/renode /workspace/output /workspace/build \
+        /workspace/firmware_seed /workspace/problem_seed \
+    && chmod -R go-w /workspace/scripts /workspace/renode /workspace/firmware_seed /workspace/problem_seed \
+    && chmod 0755 /workspace/output /workspace/build \
+    && chmod 0777 /workspace/firmware
 
 ENTRYPOINT ["/bin/bash"]

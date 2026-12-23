@@ -208,15 +208,52 @@ replays of pairs from before the reset, and the counters must continue from 4.
 
 Flash sector 1 is yours: it starts at `0x08004000`, is 16 KiB, and the
 firmware image ends well below it, so writing there never touches your code.
-Keep, in a format you choose, the counter and the nonce ring.
+The counter and the nonce ring are kept there as whole records, one record per
+slot.
 
-The flash driver is given in the starter `firmware/main.c`: `flash_unlock`,
-`flash_lock`, `flash_wait_idle`, `flash_erase_sector1` and
-`flash_program_word` are implemented, so you do not need RM0090. The two TODO
-functions are `persist_state` (called after every accepted AUTH) and
-`restore_state` (called once at boot). Because the driver is given, the
-flash part is small: `persist_state` and `restore_state` together are about
-60-100 lines.
+The flash driver and the record format are given in the starter
+`firmware/main.c`, so you do not need RM0090 and you do not design a layout.
+The driver is `flash_unlock`, `flash_lock`, `flash_wait_idle`,
+`flash_erase_sector1` and `flash_program_word`. A record is
+`struct token_record`: the magic, the counter, `replay_count`, `replay_next`,
+the 8 ring pairs (a nonce word and the 32 challenge bytes each, padded to
+`RECORD_PAIR_WORDS` words) and a CRC-8 check word. `RECORD_WORDS` is its size
+in 32-bit words and `RECORD_SLOTS` is how many records fit in sector 1. The
+record helpers are:
+
+- `record_addr(slot)` - address of a slot in sector 1.
+- `record_is_blank(slot)` - true when the slot's magic word reads `0xFFFFFFFF`.
+- `record_valid(slot)` - true when the slot has the magic and a matching CRC-8.
+- `record_read(slot, rec)` - copy one slot into a `struct token_record`.
+- `record_from_state(rec)` - fill `rec` from the current counter and ring.
+- `record_to_state(rec)` - load the counter and ring from `rec`.
+- `record_write(slot, rec)` - unlock, program every word of `rec` into the
+  slot, lock, and check the read-back; returns 0 on success, -1 on failure.
+
+The firmware links without the C library (`-nostdlib`), so `main.c` provides
+`memcpy` and `memset`: struct assignment (`newest = rec;`) and `= {0}` work as
+usual, and `NULL` comes from `<stddef.h>` (already included). There is no
+`printf`; print with `uart_puts` and `uart_uint`.
+
+The two TODO functions are `persist_state` (called after every accepted AUTH)
+and `restore_state` (called once at boot). With the record helpers given,
+`persist_state` and `restore_state` together are only the decisions: about 45
+lines in the reference.
+
+### How to work
+
+Write `persist_state` first and run once. Until `restore_state` exists, the
+boot does nothing and the three power-cut checks (`LOW_NONCE_NOT_FULL`,
+`REPLAY_DISTANCE_2`, `REPLAY_SAME_SEQ`) still fail, but the firmware builds
+and runs, and the log shows a record being written after each accepted AUTH
+(print a line with `uart_puts` in `persist_state` and it appears after every
+`AUTH ... OK`). Once that works, write `restore_state` and run again: the
+boot prints the restored counter and all the checks pass.
+
+The reference `persist_state` and `restore_state` are about 45 lines
+together: build the record and write it to the first blank slot (or erase
+sector 1 and use slot 0 when the sector is full); at boot, find the newest
+valid record, load it, then erase sector 1 and write it back to slot 0.
 
 The driver does exactly this sequence on the flash controller (`FLASH_CR`
 and `FLASH_SR` are in `stm32f4.h`):
