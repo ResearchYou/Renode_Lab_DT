@@ -42,8 +42,14 @@ bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
 
 GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
 TS_ELF="$WORK/apps/teststation/build/zephyr/zephyr.elf"
-python3 "$TOOLS/gen_resc_run.py" --gateway "$GW_ELF" --station "$TS_ELF" --images "$WORK/images" \
-    --seconds "${WINTER_SECONDS:-120}" --out-dir "$WORK/run" >/dev/null
+GEN_ARGS=(--gateway "$GW_ELF" --station "$TS_ELF" --images "$WORK/images"
+    --seconds "${WINTER_SECONDS:-120}" --out-dir "$WORK/run")
+if [ "${WINTER_HOOK_ONLY:-1}" = 1 ]; then
+    GEN_ARGS+=(--hook-only)
+else
+    GEN_ARGS+=(--slice-ms "${WINTER_SLICE_MS:-1}")
+fi
+python3 "$TOOLS/gen_resc_run.py" "${GEN_ARGS[@]}" >/dev/null
 
 rc=0
 t0=$(date +%s%N)
