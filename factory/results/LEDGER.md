@@ -664,7 +664,7 @@ gt18 (GhostTag): preconditions for the checks a dead firmware passes, uncertain-
 and worked example, check output, gateway logs in the report. hc07 (HALO): level consistency
 and wording. AquaLine round 3 on `aql10` with six personas, full level.
 
-### yk10, YubiKey flash wear check (FEP worker, 13:26-13:45)
+### yk10, YubiKey flash wear check (FEP worker, 13:26-13:38)
 
 yubikey b89eed9, pushed; image `renode-lab/yubikey:yk10`. A trusted Renode hook
 (`sysbus SetHookBeforePeripheralWrite sysbus.flash_controller` in `renode/run_test.resc`)
