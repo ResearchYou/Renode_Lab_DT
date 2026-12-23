@@ -1445,7 +1445,7 @@ CHECK_ORDER = [
 ]
 
 
-STARTER_BASELINE = ["mute-and-return", "two-hand", "estop-reset", "input-discrepancy"]
+STARTER_BASELINE = ["mute-and-return", "estop-reset"]
 
 
 def main(argv: list[str] | None = None) -> int:
