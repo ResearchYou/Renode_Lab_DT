@@ -1,0 +1,72 @@
+# Working on the lab factory (read this before your task)
+
+You are one worker with one task in one git worktree. A reviewer checks your result against
+the task's goal check; anything you report must be reproducible from a run id.
+
+## Where things are
+
+- Your worktree: named in the task (for example `~/lab-wt/aqualine`). Work only there.
+- Factory hub (read-only for you unless the task says otherwise): `~/Renode_Lab_DT-factory`.
+  - `factory/SCENARIO_CONTRACT.md`: what "done" means for a scenario.
+  - `factory/plans/<scenario>/SPEC.md`: the design of each scenario.
+  - `factory/results/LEDGER.md`: measurements and what earlier workers got wrong.
+  - `factory/kit/README.md`: `labkit`, the results and report library validators use.
+- Nothing heavy runs on this machine: no docker, no Renode, no west, no arm-none-eabi-gcc
+  here. Every build and test is a cluster run through `lab` (on PATH).
+
+## `lab`
+
+```bash
+# Run a command in an image, with a directory uploaded into the container:
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware DIR --firmware-path /work \
+    --id <tag>-<what> --out ~/lab-runs/<tag>/<what> --cmd 'cd /work && <command>'
+# Run a scenario image the way the platform does (its entrypoint builds /workspace/firmware,
+# runs Renode, validates); --firmware replaces the participant firmware:
+lab run --image renode-lab/aqualine:aql09b --firmware reference/firmware --id <tag>-ref --out ~/lab-runs/<tag>/ref
+# Build an image from a source tree (BuildKit on the cluster):
+lab build . --image renode-lab/<scenario>:<tag>
+```
+
+- Defaults: 4 CPU, 4 GiB, 1800 s timeout; `--cpu`, `--mem`, `--timeout`, `--env K=V`,
+  `--collect /path` change them. The run directory (`log.txt`, `metrics.json`, `output/`)
+  is copied to `--out`; the exit code is the run's.
+- An upload must stay under about 700 KB packed. `build/`, `.git`, `output/` and `lab-runs/`
+  are left out.
+- Images: `renode-lab/base:zephyr4.4.1-renode1.16.1` (Zephyr 4.4.1 SDK, Renode 1.16.1, gcc,
+  python3 with pytest, labkit in `/opt/labkit`) and `renode-lab/pytest:py3.12` (python only,
+  starts in 2 s). Pods have no internet.
+- Run ids start with your task tag. Give every run its own id.
+- At most 5 runs at a time across everyone, so do not start more than 2 at once.
+
+## Rules
+
+1. Do the task you were given, then stop and report. If the stop condition in the task
+   happens, stop and report what you found. Do not start a neighbouring task.
+2. Never patch Zephyr, Renode or other upstream code to get past a problem. Report it.
+3. No scratch-script loops. If you need an analysis, write one script in the tree, run it,
+   keep it or delete it.
+4. Do not weaken a test or a check to make it pass. A test you believe is wrong goes in the
+   report with the reason.
+5. Every number or fact you write into a document comes from a run you made; name the run id.
+   Do not write a measurement you did not take.
+6. Trusted firmware never spins (`k_busy_wait`, polling the clock): it costs about 25 wall
+   seconds per virtual second per machine in Renode. Multi-machine trusted firmware uses
+   `CONFIG_TICKLESS_KERNEL=n` and `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000`.
+7. `emulation RunFor` takes `hh:mm:ss.ffffff`; a bare number is seconds.
+8. Commit your work in your worktree with conventional messages (`feat(scope): ...`). Do not
+   push, do not touch other worktrees, and never commit `.git-credentials`, tokens or keys
+   other than the lab's own test keys.
+9. If the same failure survives three attempts, stop and report it with the three run ids.
+
+## Report
+
+End with a report file at the path the task gives, and repeat its summary as your final
+message:
+
+```
+RESULT: done | partial | blocked
+GOAL CHECK: <command and run id> -> <pass/fail and the line that shows it>
+WHAT CHANGED: <files, commits>
+RUNS: <run id: what it showed> ...
+OPEN: <what is not done, what the reviewer should look at>
+```
