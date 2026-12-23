@@ -690,10 +690,14 @@ def states_in(states: list[State], start_s: float, end_s_: float) -> list[State]
     return [s for s in states if start_s <= s.t_us <= end_s_]
 
 
-MIRROR_REGISTERS = {0x0003: ("level", MIRROR_LEVEL_MM, "lvl", 0.25),
-                    0x0004: ("Cl", MIRROR_CL_X100, "cl", 0.25),
-                    0x0005: ("turbidity", MIRROR_TURB_X100, "tb", 0.25),
-                    0x0006: ("flow", MIRROR_FLOW_PCT, "flow", 0.55)}
+# Lag window of each mirror register: the unit's poll period with the 30 % the poll-period
+# check allows, plus 50 ms for the exchange and the HMI write (units 3 and 4 every 200 ms:
+# 0.30 s; unit 1 every 500 ms: 0.70 s). With 0.55 s for the flow a correct PLC failed samples
+# whose poll was 0.59 s old (aql13-rv-p45, t=28.39 s).
+MIRROR_REGISTERS = {0x0003: ("level", MIRROR_LEVEL_MM, "lvl", 0.30),
+                    0x0004: ("Cl", MIRROR_CL_X100, "cl", 0.30),
+                    0x0005: ("turbidity", MIRROR_TURB_X100, "tb", 0.30),
+                    0x0006: ("flow", MIRROR_FLOW_PCT, "flow", 0.70)}
 
 
 def check_scada_mirror(logs: Logs, states: list[State]) -> str:
@@ -713,7 +717,7 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
         """True when the field crosses t_us within lag_s of the mirror (linear between the 0.2 s
         STATE lines): the mirror shows the last polled value, level/turbidity 200 ms old, flow
         500 ms old."""
-        for step in range(int(lag_s / 0.05) + 1):
+        for step in range(int(round(lag_s / 0.05)) + 1):
             t = t_us - step * 0.05
             if t < 0:
                 break
@@ -740,6 +744,8 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
         if 0x0003 not in regs:
             continue
         t_write = stamps[sec]
+        if t_write < STATE_GRACE_S:
+            continue  # start-up: the pump is spinning up and the first polls are just in
         if not any(abs(s.t_us - t_write) <= 0.6 for s in states):
             continue
         total += 1
@@ -748,10 +754,19 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             if reg not in regs:
                 continue
             values = list(truth_in(states, t_write, lag, field))
-            if field == "flow":
-                within = any(abs(regs[reg] - v) <= max(tol / 100.0 * v, 1.0) for v in values)
+            # The mirror shows a value the PLC polled somewhere inside the lag window, so it is
+            # right when it lies between the smallest and the largest plant value of that
+            # window (plus the tolerance). Comparing with the 50 ms samples one by one failed a
+            # correct PLC while the flow fell fast: 138 lies between the samples 146.6 and
+            # 130.2 but within 5 % of neither (aql13-rv-p45, t=27.2 s).
+            if not values:
+                within = False
+            elif field == "flow":
+                low, high = min(values), max(values)
+                within = (low - max(tol / 100.0 * low, 1.0) <= regs[reg]
+                          <= high + max(tol / 100.0 * high, 1.0))
             else:
-                within = any(abs(regs[reg] - v) <= tol for v in values)
+                within = min(values) - tol <= regs[reg] <= max(values) + tol
             if not within:
                 ok = False
                 nearest = min(values, key=lambda v: abs(regs[reg] - v), default=0.0)
