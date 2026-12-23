@@ -19,6 +19,24 @@ missing opencode v2 credential (`opencode auth list`), not a bad key. Balance 4.
 cost into the ledger, do not dispatch there below 1 USD. The two tasks below started there
 while FEP was down and stay there until they end; nothing new goes there while FEP answers.
 
+## Reboot of relay pending (owner, 2026-12-23 11:25)
+
+The owner asked: when the workers now running are done, reboot relay so the system upgrade
+takes effect (a year of updates; full upgrade installed 2026-12-23 03:19-03:49, running
+kernel 6.14.3, installed 7.3.9; the user systemd manager is still 257.5). Until then:
+**dispatch nothing new**; as tasks end, review, commit, push. When the last of the seven
+workers and the persona job have ended and every branch is pushed:
+1. pre-flight: `/boot/vmlinuz-linux` and `/boot/initramfs-linux.img` dated after the upgrade,
+   `/usr/lib/modules/7.3.9-arch1-1` present, the default loader entry points at them,
+   `Linger=yes`, `t3code.service` and the tunnels enabled (all true at 11:25);
+2. write here "rebooting at HH:MM", commit, push;
+3. `systemctl reboot` (allowed without a password: login1 `CanReboot` = yes).
+After the reboot (the next scheduled check-in wakes this thread): check `uname -r`, the user
+manager's version, `systemd-run --user` (was broken, exit 127), the tunnels, FEP, `lab`
+from relay, the opencode credential (`opencode auth list`), then dispatch the next wave.
+Two packages were still pending at 11:25 (python-imageio, python-platformdirs): they need
+sudo, which asks for a password; the owner's or a secret card.
+
 ## Running
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
