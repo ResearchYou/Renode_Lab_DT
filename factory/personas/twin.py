@@ -479,6 +479,9 @@ def main() -> int:
     hint.add_argument("number", nargs="?", type=int, help="the hint to take")
     check = sub.add_parser("check", help="compile and run the native sample tests")
     check.add_argument("--session", required=True, type=Path, help="private session directory")
+    # Task statements advertise `check path/to/firmware`; the session has one firmware tree,
+    # so the path is accepted and ignored instead of ending in a usage error.
+    check.add_argument("path", nargs="?", help="ignored: the session's firmware is checked")
     args = parser.parse_args()
 
     if args.command == "run" and args.last:

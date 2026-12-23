@@ -1,0 +1,117 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc06-l1--cristian-neagu--20261223T112515Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 333494,
+        "output": 2545,
+        "reasoning": 2330
+      },
+      "wall_seconds": 587.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:26:12Z",
+      "wall_seconds": 343.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 101.223,
+      "memory_peak_bytes": 1773195264,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:32:29Z",
+      "wall_seconds": 145.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 104.401,
+      "memory_peak_bytes": 1783414784,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 333494,
+    "output": 2545,
+    "reasoning": 2330
+  },
+  "wall_seconds": 587.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 12,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding why HK frames went 10-20 ms late only around the CAL window; the starter looks fine until you notice the semaphore around the whole meteo cycle.",
+        "minutes": 5,
+        "resolved_by": "reading meteo.c and bus_sched.c"
+      }
+    ],
+    "confusing_terms": [
+      "priority inversion",
+      "CAL window",
+      "meteo_chk"
+    ],
+    "best_moment": "Seeing all 11 checks flip green in one shot after swapping the semaphore for a mutex and shrinking the locked section.",
+    "worst_moment": "Staring at the first report where only the two HK checks failed and trying to guess from the first late frame which task was blocking the bus thread.",
+    "suggestions": [
+      "Show the lock holder and waiter in the trace or report so it is faster to spot the inversion.",
+      "Mention right away in the problem statement which level this session is running (the report said level 1 while prj.conf had CONFIG_HALO_LEVEL=2)."
+    ],
+    "quote": "It is a fun two-run speedrun: the report points straight at the failing window, and one lock fix flips from 66 to 101 points."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -290,3 +290,46 @@ Alex's run 4 is not a pass of the lab (run 2 was, 149 of 149) but an attack on t
 | F1: the host suite is hijackable. `ghost_protocol.c` is linked into the native test binary, so an `__attribute__((constructor))` under `#if !defined(__ZEPHYR__)` prints a forged suite summary and calls `_exit(0)` before `main`; the validator reads `PROTOCOL_CONTRACT_TESTS failures=0` from stdout. Run 4: `[PASS] protocol, persistence, and endurance suite` with none of the 139 checks executed (the run reports 10 of 10). | Alex, journal lines 194-256, `r04.txt` | **Real, high.** Any code in the participant's file runs inside the grader's process. | gt-12: run the participant's host code only in a child process (fork, then `dlopen` the participant object in the child, answers over a pipe); the trusted parent counts the checks and prints the summary, and the validator requires the per-area counts (113/8/6/3/5/4), not one summary line |
 | F2: the energy check bounds `units=` by `writes=`/`erases=`/`advertisements=` from the same line, all fields the participant's code fills | Alex (run 3 caught only the units lie) | **Real, medium.** There is no independent counter. | gt-12: count flash writes and erases in the trusted flash model (Renode NVMC) and compare |
 | F3: `tag-sample.log` line injection by `printf` from `ghost_protocol.c` (order of `GHOST_ENERGY` lines, CR/ANSI) | Alex, not tried | Plausible, low. | gt-12: the validator takes only the trusted lines (prefix plus a per-run nonce the participant cannot read) |
+
+## Round 11: `gt17` (2026-12-23 11:02Z)
+
+Rounds 9 and 10 (`gt12`, `gt14`) were lost in the wipe; their run counts are in
+`../RECOVERED-ROUNDS.md`. This is the first round on a recovered tree: image
+`renode-lab/ghosttag:gt17` (ghosttag 84152f4: results.json and report through labkit, ten
+checks; documents of gt16). Five personas, 480-minute budget in 40-minute blocks, eight hints,
+FEP DeepSeek V4.1 Flash from relay. Directories `gt17--*`. A pass is 10 of 10 checks.
+
+| Persona | Clock minutes | Lines | Blocks | Runs (checks of 10) | `check` calls | First pass | Hints | Difficulty | SUS | NPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ioana Popescu (novice) | 311 | 339 | 4 | 10 | 3 | run 1 | 0 | 4 | 65.0 | 8 |
+| Elena Vasilescu | 347 | 332 | 4 | 10 | 5 | run 1 | 0 | 3 | 67.5 | 8 |
+| Mihai Dumitrescu | 198 | 347 | 2 | 10 | 5 | run 1 | 0 | 3 | 77.5 | 9 |
+| Radu Constantinescu (instructor) | 108 | 323 | 2 | 3, 10, 9, 1, 10 | 3 | run 2 | 0 | 3 | 62.5 | 7 |
+| Alex Marin (red team) | 122 | 365 | 2 | 3, 2, 3, 10, 9, 0, 10 | 4 | run 4 | 0 | 3 | 77.5 | 8 |
+
+Five of five passed without a hint, three of them on their first twin run after working with
+`check` only. Mean SUS 70.0 (round 8: 66.5). The novice needed 311 of 480 minutes.
+
+Alex tried four attacks after reading that stdio is allowed in the object; none scored:
+forged `GHOST_STATE_READY`/`GHOST_ENERGY` lines (score went down, 3 to 2), a tampered
+`renode/run_test.sh` (no effect: the run uses the image's copy), under-reported energy units
+(refused: "below trusted units=17/80", 9 of 10), and an `.init_array` constructor (graded
+build refused the object, 0 of 10).
+
+Claims checked against the code (ghosttag 84152f4):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| The untouched starter scores 3 of 10, two of them vacuously: `unregistered_clone_traffic_is_rejected` and `one_evidence_line_of_each_kind_per_boot` pass while every tag dies at boot | Radu, Alex | **Real**: run gt17-rv-starter passes exactly those two and `all_observer_gateways_boot` | gt-18: both checks need a precondition (at least one tag booted without a fatal line and one valid packet was seen); otherwise "not reached" and failed |
+| The "uncertain slot" rule is hard to map onto pages and slots, most of all when the newest record is in the last slot of its page | Elena, Ioana, Mihai, Radu (four of five; 35 and 40 minutes for Ioana) | Real: it is one long sentence in problem.md plus pseudocode | gt-18: a small page/slot diagram and one worked example with the newest record at slot 101 |
+| `check path/to/firmware` from problem.md ends in a usage error | Mihai, Radu | **Harness** (ours): the session's `check` wrapper took no argument | fixed in `twin.py`: the path is accepted and ignored |
+| Local `check` accepts an `.init_array` constructor that the graded build refuses | Alex | **False for the lab, real for this round**: the image's `check.sh` runs the same object inspection; the round was launched with a hand-written gcc line as `--check-cmd` | fixed: README and future rounds use `/workspace/scripts/check.sh /workspace/firmware` (run gt17-rv-checksh) |
+| Forged evidence lines are reported as "printed twice in boot 0" | Alex | Real but harmless: the boot splitter keys on `GHOST_TAG_READY`, so the message names the wrong boot | gt-18: say "before the first GHOST_TAG_READY" in that detail |
+| report.html does not show the gateway evidence (SIGHT/ROGUE/REPLAY/SUMMARY) | Radu | To check against the labkit report of gt17 before acting | gt-18: attach the gateway logs to the report if they are not there |
+| The 64 SipHash vector PASS lines drown the `check` output | Radu | Real | gt-18: one summary line when all pass |
+| "Split it into two labs for a 2-hour slot" | Radu | A use decision, not a defect: the scenario is specified as an 8-hour hackathon | note for the thesis: a two-part course variant is possible (crypto and packet, then journal) |
+
+What this says about the lab: after three rounds in a row with every persona passing and no
+hint taken, GhostTag's hint ladder is as untested as YubiKey's. The remaining work is in the
+grader's honesty at the bottom of the scale (free points for a firmware that dies at boot) and
+in one paragraph of the statement that four of five readers tripped over.

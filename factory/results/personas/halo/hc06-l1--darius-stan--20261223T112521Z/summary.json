@@ -1,0 +1,120 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc06-l1--darius-stan--20261223T112521Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 272423,
+        "output": 2860,
+        "reasoning": 1508
+      },
+      "wall_seconds": 291.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:25:38Z",
+      "wall_seconds": 113.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.467,
+      "memory_peak_bytes": 1760935936,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:28:08Z",
+      "wall_seconds": 119.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 93.059,
+      "memory_peak_bytes": 1769197568,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 272423,
+    "output": 2860,
+    "reasoning": 1508
+  },
+  "wall_seconds": 291.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 15,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      3,
+      2,
+      3,
+      3,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Trying to understand what a lock/semaphore and priority inheritance mean in C firmware on first sight",
+        "minutes": 10,
+        "resolved_by": "read main.c and problem.md thread table"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "k_mutex vs k_sem",
+      "critical section",
+      "ISR",
+      "torn read"
+    ],
+    "best_moment": "Submitting the lock change and seeing 11/11 green on the second run.",
+    "worst_moment": "Reading the huge problem statement full of hardware and protocol details before finding the one thing that mattered, the info_lock type.",
+    "suggestions": [
+      "Put a tiny input/output example of the failing verdict near the top of the problem statement",
+      "Explain clearly in C terms that k_sem has no priority inheritance and k_mutex does",
+      "Less prose about the balloon story, more concrete code snippets"
+    ],
+    "quote": "It looked scary with C and hardware everywhere, but it was basically one bad lock type, two submissions and done."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

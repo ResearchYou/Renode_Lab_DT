@@ -1,0 +1,118 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc06-l1--ioana-popescu--20261223T112518Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 295585,
+        "output": 4311,
+        "reasoning": 3295
+      },
+      "wall_seconds": 357.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:26:11Z",
+      "wall_seconds": 99.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.253,
+      "memory_peak_bytes": 1769361408,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:28:57Z",
+      "wall_seconds": 131.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 110.712,
+      "memory_peak_bytes": 1722339328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 295585,
+    "output": 4311,
+    "reasoning": 3295
+  },
+  "wall_seconds": 357.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding why HK frames were late from 3.0 s onwards even though bus_sched had priority 2; I did not know that a K_SEM has no priority inheritance and that holding it during the 64-point CAL made things worse.",
+        "minutes": 20,
+        "resolved_by": "reading the glossary and the Kconfig note, then changing info_lock to a K_MUTEX"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "K_SEM versus K_MUTEX",
+      "Rice coding (I did not need to change it, but I could not explain it)",
+      "torn read"
+    ],
+    "best_moment": "Seeing 101/101 and HK p99 drop from 11.1 ms to 0.6 ms after a small lock change.",
+    "worst_moment": "Staring at the late frames for a while and worrying that the fix would involve rewriting the whole firmware.",
+    "suggestions": [
+      "Put a short comment in main.c that info_lock is a semaphore on purpose, so the difference from K_MUTEX is visible",
+      "The one-line check output is clear, but the report's per-window timing could be mentioned in the problem statement as the first place to look"
+    ],
+    "quote": "I was scared of the RTOS parts, but the report showed the timing problem clearly and fixing the semaphore into a mutex made everything pass."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc06-l1--sofia-martins--20261223T112525Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/halo:hc06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 763624,
+        "output": 6753,
+        "reasoning": 9249
+      },
+      "wall_seconds": 486.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T11:26:46Z",
+      "wall_seconds": 146.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 94.774,
+      "memory_peak_bytes": 1760948224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T11:31:32Z",
+      "wall_seconds": 107.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 91.129,
+      "memory_peak_bytes": 1753104384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 763624,
+    "output": 6753,
+    "reasoning": 9249
+  },
+  "wall_seconds": 486.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The run report said variant=level1 and only 16 commands, while prj.conf and the Kconfig default both said CONFIG_HALO_LEVEL=2; I did not know which plan the BC would actually run.",
+        "minutes": 5,
+        "resolved_by": "report/results.json showing the level-1 plan"
+      },
+      {
+        "what": "After the CAL at 3.0 s, HK latency stayed at about 10.4 ms forever instead of recovering, and I did not see why the queue never emptied.",
+        "minutes": 10,
+        "resolved_by": "reading main.c and bus_sched.c; the binary sync_tick semaphore lost wakeups when several SYNCs arrived during the lock stall"
+      }
+    ],
+    "confusing_terms": [
+      "u24",
+      "cdeg",
+      "variant=level1 vs CONFIG_HALO_LEVEL=2",
+      "CAL abbreviation before it is defined",
+      "CCITT-FALSE beyond polynomial and initial value"
+    ],
+    "best_moment": "Seeing the HK latency drop from 11.1 ms p99 to 0.6 ms p99 and all 11 checks turn green on the second run.",
+    "worst_moment": "Staring at the flat 10.4 ms line after the first CAL and thinking my lock change had somehow made the scheduling permanently worse.",
+    "suggestions": [
+      "Add u24 and cdeg to the glossary.",
+      "Make the configured CONFIG_HALO_LEVEL and the reported scenario variant agree, or explain in the statement why they can differ.",
+      "State clearly in the hint list that CAL means the calibration command, since the hint topics use the abbreviation before the command table.",
+      "In the report, show the level actually used by the trusted BC next to the build configuration."
+    ],
+    "quote": "It is a good real-time debugging puzzle once you match the latency graph with the source, but read the glossary carefully because a few abbreviations and the level setting are confusing."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}
