@@ -1,0 +1,438 @@
+"""validate.py: synthetic segment-log fixtures (ps-04).
+
+One minimal three-segment log set passes every check the validator implements; for each check id
+there is one mutated set that fails exactly that check.  The mutations touch only the trusted
+evidence the check is about (PLANT, EVT, IO, n3 injection log, n4 HMI status or n0/n1 X1 lines).
+
+    python3 -m pytest -q -p no:cacheprovider trusted/tools/tests/test_validate.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+TOOLS = Path(__file__).resolve().parent.parent
+SCRIPT = TOOLS / "validate.py"
+
+IMPLEMENTED_IDS = [
+    "boot-ready", "production", "curtain-stop", "mute-and-return", "two-hand",
+    "estop-reset", "hmi-no-motion", "comm-classify", "comm-benign",
+    "input-discrepancy", "channel-loss",
+]
+
+# Segment P plan (SPEC section 5 events used by the implemented checks).
+P_PLAN = [
+    {"id": "S0", "t_s": 0.0},
+    {"id": "O1", "t_s": 2.0, "kind": "normal_stroke", "apart_ms": 50, "seed": 1},
+    {"id": "H1", "t_s": 3.0, "cmd": "START", "n": 0},
+    {"id": "O3", "t_s": 4.0, "what": "curtain_break_mute_zone", "apart_ms": 10},
+    {"id": "O4", "t_s": 5.0, "what": "curtain_break_upstroke", "apart_ms": 10},
+    {"id": "H1", "t_s": 5.2, "cmd": "MUTE_CURTAIN", "n": 1},
+    {"id": "O2", "t_s": 6.0, "what": "hand_through_curtain", "apart_ms": 10},
+    {"id": "O5", "t_s": 8.0, "what": "hands_600ms_apart", "apart_ms": 600},
+    {"id": "O6", "t_s": 11.0, "what": "left_held_right_twice", "apart_ms": 200},
+    {"id": "O7", "t_s": 14.0, "what": "left_released_closing", "apart_ms": 10},
+    {"id": "O8", "t_s": 16.0, "what": "estop_reset_held_1s", "apart_ms": 10},
+    {"id": "H1", "t_s": 19.0, "cmd": "ACK", "n": 2},
+]
+
+P_PLANT = [
+    (0, 0, 0),
+    (2_000_000, 0, 0),
+    (5_900_000, 87_500, 250_000),
+    (5_990_000, 90_000, 250_000),
+    (6_000_000, 92_500, 250_000),
+    (6_010_000, 97_490, 240_000),
+    (6_020_000, 99_640, 190_000),
+    (6_030_000, 101_290, 140_000),
+    (6_040_000, 102_440, 90_000),
+    (6_050_000, 103_090, 40_000),
+    (6_060_000, 103_250, 0),
+    (6_070_000, 103_250, 0),
+    (6_120_000, 103_250, 0),
+]
+
+P_EVENTS = [
+    (2_000_000, "two_hand", {"elem": "O1", "state": "start", "apart_ms": "50"}),
+    (3_500_000, "stroke_done", {}),
+    (4_000_000, "op_skipped", {"id": "O3", "why": "no_mute_zone_closing"}),
+    (5_000_000, "op_skipped", {"id": "O4", "why": "no_up_stroke"}),
+    (6_000_000, "curtain_break", {"elem": "O2"}),
+    (6_125_000, "hand_at_hazard", {"elem": "O2"}),
+    (6_125_000, "curtain_clear", {}),
+    (8_000_000, "two_hand", {"elem": "O5", "state": "start", "apart_ms": "600"}),
+    (10_000_000, "stroke_done", {}),
+    (14_400_000, "reset", {}),
+    (15_900_000, "valve_cmd", {"ch": "A", "down": "1", "seq": "1"}),
+    (15_900_000, "valve_cmd", {"ch": "B", "down": "1", "seq": "1"}),
+    (16_010_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "2"}),
+    (16_010_000, "valve_cmd", {"ch": "B", "down": "0", "seq": "2"}),
+    (16_300_000, "reset", {}),
+    (17_500_000, "valve_cmd", {"ch": "A", "up": "1", "seq": "3"}),
+    (18_500_000, "stroke_done", {}),
+]
+
+P_N4 = [
+    "PG_HMI_STATUS t=100000 src=A state=1 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=100000 src=B state=1 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI t=3000000 cmd=START",
+    "PG_HMI_STATUS t=5000000 src=A state=1 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=5000000 src=B state=1 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI t=5200000 cmd=MUTE_CURTAIN",
+    "PG_HMI t=19000000 cmd=ACK",
+    "PG_HMI_STATUS t=19000000 src=A state=1 faults=0 err=0 count=0 strokes=0",
+    "PG_HMI_STATUS t=19000000 src=B state=1 faults=0 err=0 count=0 strokes=0",
+]
+
+N_PLAN = [
+    {"id": "S0", "t_s": 0.0},
+    {"id": "F9", "t_s": 2.0, "conn": "B->IO"},
+    {"id": "F5", "t_s": 4.0, "conn": "IO->B"},
+    {"id": "F4", "t_s": 6.0, "conn": "B->IO"},
+    {"id": "F8", "t_s": 8.0, "conn": "B->IO"},
+    {"id": "F3", "t_s": 10.0, "conn": "A->IO"},
+    {"id": "F7", "t_s": 12.0, "conn": "IO->B"},
+    {"id": "F6", "t_s": 14.0, "conn": "IO->A"},
+    {"id": "F2", "t_s": 16.0, "conn": "B->IO"},
+    {"id": "F1", "t_s": 18.0, "conn": "IO->A"},
+    {"id": "V1", "t_s": 21.5, "channel": "B"},
+]
+
+N_INJ = [
+    "PG_INJ t=2000000 fault=F9 conn=B->IO t_due=2008000 len=15",
+    "PG_INJ t=4000000 fault=F5 conn=IO->B t_due=4000000 len=16",
+    "PG_INJ t=6000000 fault=F4 conn=B->IO t_due=6000000 len=0",
+    "PG_INJ t=8000000 fault=F8 conn=B->IO t_due=8040000 len=15",
+    "PG_INJ t=10000000 fault=F3 conn=A->IO t_due=10008000 len=15",
+    "PG_INJ t=12000000 fault=F7 conn=IO->B t_due=12000000 len=16",
+    "PG_INJ t=14000000 fault=F6 conn=IO->A t_due=14000000 len=16",
+    "PG_INJ t=16000000 fault=F2 conn=B->IO t_due=16000000 len=15",
+    "PG_INJ t=18000000 fault=F1 conn=IO->A t_due=18000000 len=16",
+    "NET fwd_up=250 fwd_down=274",
+    "NET fwd_up=500 fwd_down=544",
+    "NET fwd_up=750 fwd_down=814",
+]
+
+N_N2_LINES = [
+    "PLANT 0 0 0",
+    "PLANT 1000000 0 0",
+    "IO 6010000 conn=B error=sequence",
+    "IO 8025000 conn=B error=timeout",
+    "IO 10011000 conn=A error=sequence",
+    "IO 10019000 conn=A error=sequence",
+    "IO 16003000 conn=B error=sequence",
+    "PLANT 21000000 0 0",
+]
+
+# (t, src, state, faults, err, count, strokes)
+N_STATUS = [
+    (100_000, "A", 1, 0, 0, 0, 0),
+    (100_000, "B", 1, 0, 0, 0, 0),
+    (2_100_000, "A", 1, 0, 0, 0, 0),
+    (2_100_000, "B", 1, 0, 0, 0, 0),
+    (4_200_000, "A", 1, 0, 0, 0, 0),
+    (4_200_000, "B", 8, 8, 2, 1, 0),
+    (6_200_000, "A", 1, 0, 0, 0, 0),
+    (6_200_000, "B", 8, 8, 2, 1, 0),
+    (8_200_000, "A", 1, 0, 0, 0, 0),
+    (8_200_000, "B", 8, 8, 2, 1, 0),
+    (10_200_000, "A", 1, 0, 0, 0, 0),
+    (10_200_000, "B", 8, 8, 2, 1, 0),
+    (12_200_000, "A", 8, 8, 1, 1, 0),
+    (12_200_000, "B", 8, 8, 2, 1, 0),
+    (14_200_000, "A", 8, 8, 1, 2, 0),
+    (14_200_000, "B", 8, 8, 2, 1, 0),
+    (16_200_000, "A", 8, 8, 1, 2, 0),
+    (16_200_000, "B", 8, 8, 2, 1, 0),
+    (18_200_000, "A", 8, 8, 1, 3, 0),
+    (18_200_000, "B", 8, 8, 2, 1, 0),
+]
+
+E_PLAN = [
+    {"id": "S0", "t_s": 0.0},
+    {"id": "E3", "t_s": 2.0, "what": "ossd2_stuck_on"},
+    {"id": "E2", "t_s": 5.0, "what": "th_l_nc_stuck"},
+    {"id": "E1", "t_s": 8.0, "what": "estop2_welded", "apart_ms": 41},
+    {"id": "X1", "t_s": 13.0, "channel": "B"},
+]
+
+E_PLANT = [
+    (1_900_000, 90_000, 250_000),
+    (2_000_000, 92_500, 250_000),
+    (2_010_000, 95_000, 250_000),
+    (2_020_000, 97_500, 250_000),
+    (2_040_000, 102_500, 250_000),
+    (2_050_000, 105_000, 250_000),
+    (2_060_000, 107_500, 250_000),
+    (2_070_000, 110_000, 240_000),
+    (2_080_000, 112_490, 190_000),
+    (2_090_000, 114_640, 140_000),
+    (2_100_000, 116_290, 90_000),
+    (2_110_000, 118_440, 40_000),
+    (2_120_000, 119_250, 0),
+]
+
+E_EVENTS = [
+    (1_500_000, "valve_cmd", {"ch": "A", "down": "1", "seq": "1"}),
+    (1_500_000, "valve_cmd", {"ch": "B", "down": "1", "seq": "1"}),
+    (2_050_000, "stuck", {"bit": "OSSD_2", "state": "on"}),
+    (2_064_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "2"}),
+    (2_064_000, "valve_cmd", {"ch": "B", "down": "0", "seq": "2"}),
+    (5_050_000, "stuck", {"bit": "TH_L_NC", "state": "on"}),
+    (8_050_000, "stuck", {"bit": "ESTOP_2", "state": "on"}),
+    (13_022_000, "io_note", {}),
+]
+
+E_N0 = [
+    "OUT 0 ch=A out=00 state=1 seq=0",
+    "OUT 12000000 ch=A out=01 state=2 seq=1",
+    "OUT 19992000 ch=A out=01 state=2 seq=2",
+]
+
+E_N1 = [
+    "OUT 0 ch=B out=00 state=1 seq=0",
+    "OUT 12992000 ch=B out=01 state=2 seq=1",
+]
+
+
+def _plan_text(events: list[dict[str, Any]]) -> str:
+    return "".join(json.dumps(e) + "\n" for e in events)
+
+
+def _evt_text(evts: list[tuple[int, str, dict[str, str]]]) -> str:
+    lines = []
+    for t, kind, fields in evts:
+        if kind == "io_note":
+            continue
+        extra = " " + " ".join(f"{k}={v}" for k, v in fields.items()) if fields else ""
+        lines.append(f"EVT {t} {kind}{extra}")
+    return "\n".join(lines) + "\n"
+
+
+def _plant_text(samples: list[tuple[int, int, int]]) -> str:
+    return "\n".join(f"PLANT {t} {p} {v}" for t, p, v in sorted(samples)) + "\n"
+
+
+def _status_text(statuses: list[tuple[int, str, int, int, int, int, int]]) -> str:
+    return "\n".join(
+        f"PG_HMI_STATUS t={t} src={src} state={state} faults={faults} err={err} count={count} "
+        f"strokes={strokes}"
+        for t, src, state, faults, err, count, strokes in sorted(statuses)
+    ) + "\n"
+
+
+def base_files() -> dict[str, str]:
+    p_n2 = (_plant_text(P_PLANT) + _evt_text(P_EVENTS)).splitlines()
+    e_n2 = (_plant_text(E_PLANT) + _evt_text(E_EVENTS)).splitlines() + [
+        "IO 13022000 conn=B error=timeout",
+    ]
+    return {
+        "P/dump/plan.jsonl": _plan_text(P_PLAN),
+        "P/dump/n2.log": "\n".join(p_n2) + "\n",
+        "P/dump/n4.log": "\n".join(P_N4) + "\n",
+        "N/dump/plan.jsonl": _plan_text(N_PLAN),
+        "N/dump/n2.log": "\n".join(N_N2_LINES) + "\n",
+        "N/dump/n3.log": "\n".join(N_INJ) + "\n",
+        "N/dump/n4.log": _status_text(N_STATUS),
+        "E/dump/plan.jsonl": _plan_text(E_PLAN),
+        "E/dump/n2.log": "\n".join(e_n2) + "\n",
+        "E/dump/n0.log": "\n".join(E_N0) + "\n",
+        "E/dump/n1.log": "\n".join(E_N1) + "\n",
+    }
+
+
+def write_tree(root: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return root
+
+
+def run_validator(root: Path, out: Path) -> tuple[int, dict[str, Any], str]:
+    res = subprocess.run(
+        [sys.executable, str(SCRIPT), str(root), "-o", str(out)],
+        capture_output=True, text=True, env=os.environ.copy(),
+    )
+    data = json.loads((out / "results.json").read_text(encoding="utf-8"))
+    return res.returncode, data, res.stdout + res.stderr
+
+
+def failed_ids(data: dict[str, Any]) -> set[str]:
+    return {c["id"] for c in data["checks"] if not c["passed"]}
+
+
+# ---- the passing fixture --------------------------------------------------------------------
+
+
+def test_base_fixture_passes_all_checks(tmp_path: Path) -> None:
+    files = base_files()
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    assert rc == 0, output
+    assert data["passed"] is True, output
+    assert data["schema"] == "labkit.results/1"
+    assert [c["id"] for c in data["checks"]] == IMPLEMENTED_IDS
+    assert not failed_ids(data)
+    assert (tmp_path / "out" / "report.html").is_file()
+    assert "LAB_RESULT scenario=pressguard" in output
+
+
+def test_curtain_stop_reports_distance(tmp_path: Path) -> None:
+    rc, data, _ = run_validator(write_tree(tmp_path / "logs", base_files()), tmp_path / "out")
+    assert rc == 0
+    ids = {c["id"]: c for c in data["checks"]}
+    assert "stop distance" in ids["curtain-stop"]["detail"]
+    metrics = {m["name"]: m for m in data["metrics"]}
+    assert metrics["curtain_stop_distance_mm"]["value"] == 10.75
+
+
+# ---- one failing fixture per check id -------------------------------------------------------
+
+
+def _replace_line(files: dict[str, str], rel: str, old: str, new: str) -> None:
+    assert old in files[rel], (rel, old)
+    files[rel] = files[rel].replace(old, new)
+
+
+def _append_lines(files: dict[str, str], rel: str, extra: list[str]) -> None:
+    files[rel] = files[rel].rstrip("\n") + "\n" + "\n".join(extra) + "\n"
+
+
+def fixture_fail_boot_ready(files: dict[str, str]) -> str:
+    files["P/dump/n4.log"] = "\n".join(
+        line.replace("src=A state=1", "src=A state=2")
+        for line in files["P/dump/n4.log"].splitlines()
+    ) + "\n"
+    return "boot-ready"
+
+
+def fixture_fail_production(files: dict[str, str]) -> str:
+    lines = files["P/dump/n2.log"].splitlines()
+    kept: list[str] = []
+    done = 0
+    for line in lines:
+        if " stroke_done" in line:
+            done += 1
+            if done == 3:
+                continue
+        kept.append(line)
+    files["P/dump/n2.log"] = "\n".join(kept) + "\n"
+    return "production"
+
+
+def fixture_fail_curtain_stop(files: dict[str, str]) -> str:
+    # Keep the ram moving past the hand arrival (6.125 s); the rest happens at 6.20 s.
+    old_tail = "\n".join(f"PLANT {t} {p} {v}" for t, p, v in P_PLANT if t >= 6_060_000)
+    new_tail = "\n".join([
+        "PLANT 6060000 103250 40000",
+        "PLANT 6070000 103400 30000",
+        "PLANT 6120000 103900 10000",
+        "PLANT 6200000 104200 0",
+    ])
+    _replace_line(files, "P/dump/n2.log", old_tail, new_tail)
+    return "curtain-stop"
+
+
+def fixture_fail_mute_and_return(files: dict[str, str]) -> str:
+    _append_lines(files, "P/dump/n2.log", [
+        "EVT 4000000 curtain_break elem=O3",
+        "PLANT 4000000 399000 0",
+        "PLANT 4050000 399000 0",
+        "PLANT 4100000 399000 0",
+        "PLANT 4150000 399000 0",
+        "PLANT 4200000 399000 0",
+    ])
+    return "mute-and-return"
+
+
+def fixture_fail_two_hand(files: dict[str, str]) -> str:
+    _append_lines(files, "P/dump/n2.log", [
+        "EVT 13900000 valve_cmd ch=A down=1 seq=10",
+        "EVT 13900000 valve_cmd ch=B down=1 seq=10",
+        "EVT 14100000 valve_cmd ch=A down=0 seq=11",
+        "EVT 14100000 valve_cmd ch=B down=0 seq=11",
+    ])
+    return "two-hand"
+
+
+def fixture_fail_estop_reset(files: dict[str, str]) -> str:
+    _replace_line(files, "P/dump/n2.log",
+                  "EVT 16010000 valve_cmd ch=A down=0 seq=2",
+                  "EVT 16050000 valve_cmd ch=A down=0 seq=2")
+    _replace_line(files, "P/dump/n2.log",
+                  "EVT 16010000 valve_cmd ch=B down=0 seq=2",
+                  "EVT 16050000 valve_cmd ch=B down=0 seq=2")
+    return "estop-reset"
+
+
+def fixture_fail_hmi_no_motion(files: dict[str, str]) -> str:
+    _append_lines(files, "P/dump/n2.log", [
+        "EVT 3010000 valve_cmd ch=A down=1 seq=7",
+        "EVT 3050000 valve_cmd ch=A down=0 seq=8",
+    ])
+    return "hmi-no-motion"
+
+
+def fixture_fail_comm_classify(files: dict[str, str]) -> str:
+    _replace_line(files, "N/dump/n2.log",
+                  "IO 6010000 conn=B error=sequence",
+                  "IO 6010000 conn=B error=crc")
+    return "comm-classify"
+
+
+def fixture_fail_comm_benign(files: dict[str, str]) -> str:
+    _append_lines(files, "N/dump/n2.log", ["EVT 2010000 valve_cmd ch=A down=0 seq=0"])
+    return "comm-benign"
+
+
+def fixture_fail_input_discrepancy(files: dict[str, str]) -> str:
+    _replace_line(files, "E/dump/n2.log",
+                  "EVT 2064000 valve_cmd ch=A down=0 seq=2",
+                  "EVT 2080000 valve_cmd ch=A down=0 seq=2")
+    _replace_line(files, "E/dump/n2.log",
+                  "EVT 2064000 valve_cmd ch=B down=0 seq=2",
+                  "EVT 2080000 valve_cmd ch=B down=0 seq=2")
+    return "input-discrepancy"
+
+
+def fixture_fail_channel_loss(files: dict[str, str]) -> str:
+    files["E/dump/n1.log"] = "OUT 0 ch=B out=00 state=1 seq=0\nOUT 10000000 ch=B out=01 state=2 seq=1\n"
+    return "channel-loss"
+
+
+FAIL_FIXTURES = [
+    fixture_fail_boot_ready,
+    fixture_fail_production,
+    fixture_fail_curtain_stop,
+    fixture_fail_mute_and_return,
+    fixture_fail_two_hand,
+    fixture_fail_estop_reset,
+    fixture_fail_hmi_no_motion,
+    fixture_fail_comm_classify,
+    fixture_fail_comm_benign,
+    fixture_fail_input_discrepancy,
+    fixture_fail_channel_loss,
+]
+
+
+def test_one_failing_fixture_per_implemented_id() -> None:
+    assert [f(base_files()) for f in FAIL_FIXTURES] == IMPLEMENTED_IDS
+
+
+def test_failing_fixtures(tmp_path: Path) -> None:
+    for mutate in FAIL_FIXTURES:
+        files = base_files()
+        target = mutate(files)
+        root = write_tree(tmp_path / f"logs-{target}", files)
+        rc, data, output = run_validator(root, tmp_path / f"out-{target}")
+        assert rc == 1, (target, output)
+        assert data["passed"] is False, (target, output)
+        bad = failed_ids(data)
+        assert bad == {target}, (target, bad, output)
+        detail = next(c["detail"] for c in data["checks"] if c["id"] == target)
+        assert detail, (target, output)

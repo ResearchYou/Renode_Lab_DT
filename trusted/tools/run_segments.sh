@@ -40,7 +40,12 @@ done
 
 build() {
     local app="$1"
-    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/$app/build" "$WORK/apps/$app" \
+    shift
+    local extra=()
+    if [ "$#" -gt 0 ]; then
+        extra=(-- "$@")
+    fi
+    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/$app/build" "$WORK/apps/$app" "${extra[@]}" \
         >"$WORK/$app.build.log" 2>&1; then
         echo "build of $app failed:" >&2
         grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2 || tail -n 20 "$WORK/$app.build.log" >&2
@@ -53,9 +58,21 @@ CH_DIR="${CH_DIR:-}"
 build plant
 if [ -n "$CH_DIR" ]; then
     # The reference app is outside trusted/ (its sources are in $CH_DIR); its own CMakeLists
-    # lists its sources, so no include path leaves the app directory.
+    # lists its sources, so no include path leaves the app directory. A fake_ch channel gets
+    # its 15/16/17 s OUTPUT faults on (CH_FAKE_OUTPUT_FAULTS=auto|on|off); the goal-check fake
+    # run passes CH_DIR=trusted/fake_ch, which enables them unless CH_FAKE_OUTPUT_FAULTS=off.
     cp -r "$CH_DIR" "$WORK/apps/ref_ch"
-    build ref_ch
+    faults_mode="${CH_FAKE_OUTPUT_FAULTS:-auto}"
+    if [ "$faults_mode" = "auto" ]; then
+        case "$(basename "${CH_DIR%/}")" in
+            fake_ch) faults_mode=on ;;
+            *) faults_mode=off ;;
+        esac
+    fi
+    case "$faults_mode" in
+        1|on|ON|true|yes) build ref_ch -DPG_FAKE_OUTPUT_FAULTS=ON ;;
+        *) build ref_ch ;;
+    esac
 else
     build fake_ch
 fi

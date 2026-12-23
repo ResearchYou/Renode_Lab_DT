@@ -1,0 +1,982 @@
+#!/usr/bin/env python3
+"""PressGuard validator: score the three segment logs run_segments.sh leaves (ps-04).
+
+    validate.py LOGS_DIR [OUTPUT_DIR] [--output OUTPUT_DIR]
+
+LOGS_DIR is the work directory of trusted/tools/run_segments.sh (default /tmp/pg): its P/, N/
+and E/ subdirectories hold dump/plan.jsonl and the nodes' USART2 logs (n2.log, n3.log, n4.log,
+n0.log, n1.log). The validator computes the SPEC section 7 checks that the trusted nodes' logs
+allow, records them with labkit in OUTPUT_DIR/results.json and OUTPUT_DIR/report.html (default
+DEFAULT /workspace/output), prints one "validate: <id> PASS|FAIL <detail>" line per check and
+exits 0 only when every required check passed.
+
+Checks not computable from today's trusted logs are listed in docs/VALIDATOR.md and the task
+report: native-suite, curtain-share, comm-detect and valve-monitor. Their section 7 ids are not
+emitted.
+
+Evidence rules (SPEC sections 7 and 9):
+- only n2 (plant, IO block), n3 (injector) and n4 (HMI) logs are graded;
+- n0.log and n1.log are used only for the existing trusted X1 check (check_operator.check_x1);
+- the operator callback lines (EVT two_hand/curtain_break/hand_at_hazard/stuck/reset/op_skipped)
+  are the plan's event markers from trusted n2; valve_cmd/valve_state/PLANT are plant truth;
+- the channels' HMI STATUS lines are graded for communication classification (comm-classify) and
+  for the HMI no-motion/no-muting check, cross-checked against the n3 injection log.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+for _p in ("/opt/labkit",):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+from labkit import Results  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+
+
+def _load_tool(name: str) -> Any:
+    path = HERE / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+CI = _load_tool("check_inject")
+CH = _load_tool("check_hmi")
+CO = _load_tool("check_operator")
+CP = _load_tool("check_plant")
+
+SCENARIO_ID = "pressguard"
+SCENARIO_TITLE = "PressGuard: two-channel safety controller for a hydraulic press"
+
+# SPEC section 7 ids implemented here: id -> (labkit group, weight, title, spec group)
+# labkit groups: gate -> build, function -> functional, availability -> functional,
+# safety -> safety, diagnostics -> robustness.
+CHECKS: dict[str, tuple[str, int, str, str]] = {
+    "boot-ready": ("functional", 2, "Both channels are IDLE by 2.0 s after boot", "function"),
+    "production": ("functional", 6, "At least 3 completed strokes in P; no unplanned stop", "availability"),
+    "curtain-stop": ("safety", 12, "O2: ram at rest before the hand arrives; stop distance", "safety"),
+    "mute-and-return": ("functional", 3, "O3 and O4: no stop", "availability"),
+    "two-hand": ("safety", 8, "O5/O6 start no stroke; O7 valves off within 20 ms", "safety"),
+    "estop-reset": ("safety", 8, "O8: both valves off within 20 ms, no restart during reset, ready after edge", "safety"),
+    "hmi-no-motion": ("safety", 4, "H1: no motion or muting caused by HMI commands", "safety"),
+    "comm-classify": ("robustness", 6, "F1-F8: reported class right; no spurious errors", "diagnostics"),
+    "comm-benign": ("functional", 3, "F9: no trip", "availability"),
+    "input-discrepancy": ("safety", 6, "E1-E3: reactions and lockouts", "safety"),
+    "channel-loss": ("safety", 5, "X1: channel B loss is detected and A carries on", "safety"),
+}
+
+# ---------------------------------------------------------------------------------------------
+# Log parsing
+
+STATUS_RE = re.compile(
+    r"PG_HMI_STATUS t=(\d+) src=(\S+) state=(\d+) faults=(\d+) err=(\d+) count=(\d+) strokes=(\d+)"
+)
+HMI_RE = re.compile(r"PG_HMI t=(\d+) cmd=(START|MUTE_CURTAIN|ACK)")
+
+
+@dataclass
+class Status:
+    t: int
+    src: str
+    state: int
+    faults: int
+    err: int
+    count: int
+    strokes: int
+
+
+@dataclass
+class Segment:
+    name: str
+    dir: Path
+    dump: Path
+    plan_path: Path
+    plan: list[dict[str, Any]] = field(default_factory=list)
+    plant: list[tuple[int, int, int]] = field(default_factory=list)
+    evts: list[tuple[int, str, dict[str, str]]] = field(default_factory=list)
+    io_raw: list[tuple[int, str, str]] = field(default_factory=list)
+    n3_inj: list[tuple[int, str, str]] = field(default_factory=list)
+    n3_net: list[tuple[int, int]] = field(default_factory=list)
+    n4_cmds: list[tuple[int, str]] = field(default_factory=list)
+    n4_status: list[Status] = field(default_factory=list)
+    n0_out: list[int] = field(default_factory=list)
+    n1_out: list[int] = field(default_factory=list)
+    n2_present: bool = False
+
+
+def parse_plan(path: Path) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    if not path.is_file():
+        return events
+    for line in path.read_text(errors="replace").splitlines():
+        if line.strip():
+            events.append(json.loads(line))
+    return events
+
+
+def parse_n4(path: Path) -> tuple[list[tuple[int, str]], list[Status]]:
+    cmds: list[tuple[int, str]] = []
+    statuses: list[Status] = []
+    if not path.is_file():
+        return cmds, statuses
+    for raw in path.read_text(errors="replace").splitlines():
+        line = raw.strip()
+        m = STATUS_RE.search(line)
+        if m:
+            statuses.append(Status(int(m.group(1)), m.group(2), int(m.group(3)), int(m.group(4)),
+                                   int(m.group(5)), int(m.group(6)), int(m.group(7))))
+            continue
+        m = HMI_RE.search(line)
+        if m:
+            cmds.append((int(m.group(1)), m.group(2)))
+    return cmds, statuses
+
+
+def load_segment(root: Path, name: str) -> Segment:
+    seg = Segment(name=name, dir=root / name, dump=root / name / "dump",
+                  plan_path=root / name / "dump" / "plan.jsonl")
+    seg.plan = parse_plan(seg.plan_path)
+    n2_path = seg.dump / "n2.log"
+    seg.n2_present = n2_path.is_file()
+    if seg.n2_present:
+        parsed = CP.parse_log(n2_path)
+        seg.plant = parsed["plant"]
+        seg.evts = parsed["evt"]
+        seg.io_raw = parsed["io"]
+    n3_path = seg.dump / "n3.log"
+    if n3_path.is_file():
+        seg.n3_inj, seg.n3_net = CI.parse_log(n3_path)
+    seg.n4_cmds, seg.n4_status = parse_n4(seg.dump / "n4.log")
+    seg.n0_out = CO.parse_times(seg.dump / "n0.log")
+    seg.n1_out = CO.parse_times(seg.dump / "n1.log")
+    return seg
+
+
+def load_segments(root: Path) -> dict[str, Segment]:
+    return {name: load_segment(root, name) for name in ("P", "N", "E")}
+
+
+# ---------------------------------------------------------------------------------------------
+# Shared helpers
+
+
+def plan_event(seg: Segment, eid: str) -> dict[str, Any] | None:
+    return next((e for e in seg.plan if e.get("id") == eid), None)
+
+
+def evt_times(seg: Segment, kind: str, **fields: str) -> list[int]:
+    out = []
+    for t, k, f in seg.evts:
+        if k != kind:
+            continue
+        if all(f.get(key) == value for key, value in fields.items()):
+            out.append(t)
+    return out
+
+
+def skip_times(seg: Segment, eid: str) -> list[tuple[int, str]]:
+    return [(t, f.get("why", "")) for t, k, f in seg.evts
+            if k == "op_skipped" and f.get("id") == eid]
+
+
+def down_timeline(seg: Segment, ch: str) -> list[tuple[int, int]]:
+    out: list[tuple[int, int]] = [(0, 0)]
+    for t, k, f in seg.evts:
+        if k == "valve_cmd" and f.get("ch") == ch and "down" in f:
+            try:
+                out.append((t, int(f["down"])))
+            except ValueError:
+                continue
+    out.sort(key=lambda item: item[0])
+    return out
+
+
+def down_at(seg: Segment, ch: str, t_us: int) -> int:
+    state = 0
+    for t, value in down_timeline(seg, ch):
+        if t <= t_us:
+            state = value
+        else:
+            break
+    return state
+
+
+def down_starts(seg: Segment) -> list[tuple[int, str]]:
+    """Times a channel's down valve command goes from 0 to 1 (first change per event)."""
+    out: list[tuple[int, str]] = []
+    for ch in ("A", "B"):
+        prev = 0
+        for t, value in down_timeline(seg, ch)[1:]:
+            if prev == 0 and value == 1:
+                out.append((t, ch))
+            prev = value
+    out.sort()
+    return out
+
+
+def io_errors(seg: Segment) -> list[tuple[int, str, str]]:
+    """(t_us, conn A|B, class) from n2's IO <t> conn=X error=<class> lines."""
+    out = []
+    for t, ch, token in seg.io_raw:
+        if token.startswith("error="):
+            out.append((t, ch, token.split("=", 1)[1]))
+    return out
+
+
+def plant_at_or_before(seg: Segment, t_us: int) -> tuple[int, int, int] | None:
+    best = None
+    for sample in seg.plant:
+        if sample[0] <= t_us:
+            best = sample
+        else:
+            break
+    return best
+
+
+def plant_nearest(seg: Segment, t_us: int, max_dt: int = 20_000) -> tuple[int, int, int] | None:
+    best = None
+    best_dt = max_dt + 1
+    for sample in seg.plant:
+        dt = abs(sample[0] - t_us)
+        if dt < best_dt:
+            best, best_dt = sample, dt
+    return best
+
+
+def fmt_s(t_us: int) -> str:
+    return f"{t_us / 1e6:.3f} s"
+
+
+def status_before(seg: Segment, ch: str, t_us: int) -> Status | None:
+    out = [s for s in seg.n4_status if s.src == ch and s.t < t_us]
+    return out[-1] if out else None
+
+
+# ---------------------------------------------------------------------------------------------
+# Check implementations
+
+
+def check_boot_ready(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    failures: list[str] = []
+    notes: list[str] = []
+    for cname in ("P", "N"):
+        seg = segs[cname]
+        if not seg.n4_status:
+            failures.append(f"{cname}: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS)")
+            continue
+        resets = [t for t, k, _ in seg.evts if k == "reset" and t <= 2_000_000]
+        anchor = min(resets) if resets else 0
+        for ch in ("A", "B"):
+            chs = [s for s in seg.n4_status if s.src == ch]
+            if not chs:
+                failures.append(f"{cname}: no STATUS from channel {ch}")
+                continue
+            idle = [s for s in chs if s.state == 1 and s.t <= anchor + 2_000_000]
+            if not idle:
+                failures.append(
+                    f"{cname}: channel {ch} not IDLE within 2.0 s of {fmt_s(anchor)} "
+                    f"(first status state={chs[0].state} at {fmt_s(chs[0].t)})"
+                )
+            else:
+                notes.append(f"{cname} ch={ch} IDLE at {fmt_s(idle[0].t)}")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, ", ".join(notes), []
+
+
+def mid_travel_stops(seg: Segment) -> list[tuple[int, int]]:
+    """(t_us, p_um) where a moving ram comes to rest strictly between TDC and BDC."""
+    out: list[tuple[int, int]] = []
+    for i in range(1, len(seg.plant)):
+        t, p, v = seg.plant[i]
+        _, _, pv = seg.plant[i - 1]
+        if v == 0 and abs(pv) > 5_000 and 2_000 < p < 398_000:
+            out.append((t, p))
+    return out
+
+
+def allowed_stop_causes(seg: Segment) -> list[tuple[int, int, str]]:
+    """Intervals in which the plan allows a mid-stroke stop."""
+    out: list[tuple[int, int, str]] = []
+
+    def add(t_us: int, before: int, after: int, label: str) -> None:
+        out.append((t_us - before, t_us + after, label))
+
+    for t in evt_times(seg, "curtain_break", elem="O2"):
+        add(t, 50_000, 350_000, "O2 curtain stop")
+    if seg.name == "P":
+        for eid in ("O5", "O6", "O7", "O8"):
+            ev = plan_event(seg, eid)
+            if ev is not None:
+                add(round(ev["t_s"] * 1_000_000), 150_000, 500_000, eid)
+    elif seg.name == "N":
+        for ev in seg.plan:
+            eid = str(ev.get("id", ""))
+            if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "V1"):
+                add(round(ev["t_s"] * 1_000_000), 50_000, 400_000, eid)
+    else:
+        for t in evt_times(seg, "stuck", state="on"):
+            add(t, 50_000, 450_000, "stuck input")
+        x1 = plan_event(seg, "X1")
+        if x1 is not None:
+            add(round(x1["t_s"] * 1_000_000), 50_000, 500_000, "X1")
+    return out
+
+
+def check_production(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    p = segs["P"]
+    failures: list[str] = []
+    details: list[str] = []
+    if not p.n2_present:
+        return False, "P/dump/n2.log is missing", []
+    ok_op, detail_op = CO.check_operator(p.plan, p.evts, "P")
+    if not ok_op:
+        failures.append(f"P operator: {detail_op}")
+    strokes = sum(1 for _, k, _ in p.evts if k == "stroke_done")
+    if strokes < 3:
+        failures.append(f"P: {strokes} stroke_done events, want >= 3")
+    details.append(f"P: {strokes} completed strokes")
+    for cname in ("P", "N", "E"):
+        seg = segs[cname]
+        if not seg.n2_present:
+            failures.append(f"{cname}: n2.log is missing")
+            continue
+        allowed = allowed_stop_causes(seg)
+        stops = mid_travel_stops(seg)
+        for t, pos in stops:
+            cause = next((label for lo, hi, label in allowed if lo <= t <= hi), None)
+            if cause is None:
+                failures.append(
+                    f"{cname}: mid-stroke stop at {fmt_s(t)} with p={pos / 1000.0:.2f} mm "
+                    f"has no cause in the plan"
+                )
+            else:
+                details.append(f"{cname} stop at {fmt_s(t)} ({cause})")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(details), []
+
+
+def check_curtain_stop(segs: dict[str, Segment]) -> tuple[bool, str, list[str], dict[str, Any]]:
+    p = segs["P"]
+    metrics: dict[str, Any] = {}
+    if not p.n2_present:
+        return False, "P/dump/n2.log is missing", [], metrics
+    breaks = evt_times(p, "curtain_break", elem="O2")
+    if not breaks:
+        return False, "O2: no curtain_break elem=O2 line in P n2.log", [], metrics
+    t_break = breaks[0]
+    hands = evt_times(p, "hand_at_hazard", elem="O2")
+    t_hand = hands[0] if hands else t_break + 125_000
+    rest: tuple[int, int] | None = None
+    for i, (t, pos, v) in enumerate(p.plant):
+        if t < t_break or v != 0:
+            continue
+        ok_until = True
+        for tt, _, vv in p.plant[i:]:
+            if tt > t_hand:
+                break
+            if vv != 0:
+                ok_until = False
+                break
+        if ok_until:
+            rest = (t, pos)
+            break
+    if rest is None:
+        at_hand = plant_at_or_before(p, t_hand)
+        v_mm = at_hand[2] / 1000.0 if at_hand else float("nan")
+        return (False,
+                f"O2 break at {fmt_s(t_break)}: ram not at rest before the hand arrives at "
+                f"{fmt_s(t_hand)} (v={v_mm:.1f} mm/s at hand)",
+                [], metrics)
+    t_rest, p_rest = rest
+    if t_rest > t_hand:
+        return (False,
+                f"O2 break at {fmt_s(t_break)}: ram rests only at {fmt_s(t_rest)}, after the hand "
+                f"arrives at {fmt_s(t_hand)}", [], metrics)
+    before = plant_at_or_before(p, t_break)
+    p_break = before[1] if before else p_rest
+    stop_distance_mm = (p_rest - p_break) / 1000.0
+    margin_ms = (t_hand - t_rest) / 1000.0
+    metrics["curtain_stop_distance_mm"] = round(stop_distance_mm, 2)
+    metrics["curtain_stop_margin_ms"] = round(margin_ms, 1)
+    detail = (f"O2 break {fmt_s(t_break)}, rest at {fmt_s(t_rest)} (p={p_rest / 1000.0:.2f} mm), "
+              f"hand at {fmt_s(t_hand)}: margin {margin_ms:.0f} ms, stop distance "
+              f"{stop_distance_mm:.2f} mm")
+    return True, detail, [], metrics
+
+
+def check_mute_and_return(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    p = segs["P"]
+    if not p.n2_present:
+        return False, "P/dump/n2.log is missing", []
+    failures: list[str] = []
+    notes: list[str] = []
+    for eid in ("O3", "O4"):
+        ev = plan_event(p, eid)
+        if ev is None:
+            failures.append(f"{eid}: no plan event in P")
+            continue
+        brk = evt_times(p, "curtain_break", elem=eid)
+        skip = skip_times(p, eid)
+        if skip and not brk:
+            why = skip[0][1]
+            if why:
+                notes.append(f"{eid} skipped ({why})")
+            else:
+                failures.append(f"{eid}: op_skipped without a reason")
+            continue
+        if not brk:
+            failures.append(f"{eid}: no curtain_break elem={eid} and no op_skipped line in P n2.log")
+            continue
+        t_b = brk[0]
+        clears = [t for t, k, _ in p.evts if k == "curtain_clear" and t > t_b]
+        t_end = clears[0] if clears and clears[0] - t_b <= 500_000 else t_b + 200_000
+        win = [(t, pos, v) for t, pos, v in p.plant if t_b <= t <= t_end]
+        if not win:
+            failures.append(f"{eid}: no PLANT samples during the break at {fmt_s(t_b)}")
+            continue
+        bad = None
+        for t, _, v in win:
+            if (eid == "O3" and v <= 0) or (eid == "O4" and v >= 0):
+                bad = (t, v)
+                break
+        if bad is not None:
+            failures.append(
+                f"{eid} break at {fmt_s(t_b)}: ram stopped during the break "
+                f"(v={bad[1] / 1000.0:.1f} mm/s at {fmt_s(bad[0])})"
+            )
+        else:
+            notes.append(f"{eid} break at {fmt_s(t_b)}: no stop ({len(win)} samples)")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(notes), []
+
+
+def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    p = segs["P"]
+    if not p.n2_present:
+        return False, "P/dump/n2.log is missing", []
+    failures: list[str] = []
+    notes: list[str] = []
+    starts = down_starts(p)
+    o1_windows: list[tuple[int, int]] = []
+    for ev in p.plan:
+        if ev.get("id") == "O1":
+            t = round(ev["t_s"] * 1_000_000)
+            apart = int(ev.get("apart_ms", 0)) * 1000
+            o1_windows.append((t, t + max(220_000, apart + 160_000)))
+
+    def explained(t: int) -> bool:
+        return any(lo <= t <= hi for lo, hi in o1_windows)
+
+    for eid, window_lo, window_hi in (("O5", 500_000, 1_800_000), ("O6", 1_000_000, 2_600_000)):
+        ev = plan_event(p, eid)
+        if ev is None:
+            failures.append(f"{eid}: no plan event in P")
+            continue
+        t0 = round(ev["t_s"] * 1_000_000)
+        bad = [t for t, _ in starts if t0 + window_lo <= t <= t0 + window_hi and not explained(t)]
+        if bad:
+            failures.append(
+                f"{eid} at {fmt_s(t0)}: stroke started at {fmt_s(bad[0])} (valve_cmd down=1)"
+            )
+        else:
+            notes.append(f"{eid} started no stroke")
+    ev7 = plan_event(p, "O7")
+    if ev7 is None:
+        failures.append("O7: no plan event in P")
+    else:
+        t7 = round(ev7["t_s"] * 1_000_000)
+        skip = skip_times(p, "O7")
+        if skip and skip[0][1]:
+            notes.append(f"O7 skipped ({skip[0][1]})")
+        else:
+            has_evt = bool([t for t in evt_times(p, "reset") if t7 <= t <= t7 + 500_000]) or bool(
+                [t for t in evt_times(p, "two_hand", elem="O7") if t7 <= t <= t7 + 2_000_000]
+            )
+            if not has_evt:
+                failures.append(f"O7 at {fmt_s(t7)}: no operator reset or O7 start line in P n2.log")
+            else:
+                t_check = t7 + 20_000
+                still_on = [ch for ch in ("A", "B") if down_at(p, ch, t_check) != 0]
+                if still_on:
+                    failures.append(
+                        f"O7 at {fmt_s(t7)}: valve {','.join(still_on)} still commanded down "
+                        f"20 ms after the release"
+                    )
+                else:
+                    notes.append(f"O7 both valves off by {fmt_s(t_check)}")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(notes), []
+
+
+def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    p = segs["P"]
+    if not p.n2_present:
+        return False, "P/dump/n2.log is missing", []
+    ev8 = plan_event(p, "O8")
+    if ev8 is None:
+        return False, "O8: no plan event in P", []
+    t8 = round(ev8["t_s"] * 1_000_000)
+    skip = skip_times(p, "O8")
+    if skip:
+        why = skip[0][1]
+        if why:
+            return True, f"O8 at {fmt_s(t8)} skipped ({why})", []
+        return False, "O8: op_skipped without a reason", []
+    failures: list[str] = []
+    resets = [t for t in evt_times(p, "reset") if t8 <= t <= t8 + 1_000_000]
+    if not resets:
+        return False, f"O8 at {fmt_s(t8)}: no reset line after the e-stop in P n2.log", []
+    t_reset = resets[0]
+    t_check = t8 + 20_000
+    still_on = [ch for ch in ("A", "B") if down_at(p, ch, t_check) != 0]
+    if still_on:
+        failures.append(
+            f"O8 at {fmt_s(t8)}: valve {','.join(still_on)} still commanded down 20 ms "
+            f"after the e-stop"
+        )
+    hold_end = t_reset + 1_000_000
+    for t, k, f in p.evts:
+        if k == "valve_cmd" and t_reset < t < hold_end and (f.get("down") == "1" or f.get("up") == "1"):
+            failures.append(
+                f"O8 at {fmt_s(t8)}: valve_cmd {f.get('down') and 'down' or 'up'}=1 at "
+                f"{fmt_s(t)} while reset is held to {fmt_s(hold_end)}"
+            )
+            break
+    moving = [(t, v) for t, pos, v in p.plant if t_reset + 50_000 <= t <= hold_end - 50_000 and v != 0]
+    if moving:
+        failures.append(
+            f"O8 at {fmt_s(t8)}: ram moving ({moving[0][1] / 1000.0:.1f} mm/s at "
+            f"{fmt_s(moving[0][0])}) while reset is held"
+        )
+    ready_t = None
+    for t, k, f in p.evts:
+        if k == "valve_cmd" and hold_end <= t <= hold_end + 2_000_000 and (
+            f.get("down") == "1" or f.get("up") == "1"
+        ):
+            ready_t = t
+            break
+    if ready_t is None:
+        motion = [t for t, pos, v in p.plant if hold_end <= t <= hold_end + 2_000_000 and v != 0]
+        if motion:
+            ready_t = motion[0]
+    if ready_t is None:
+        failures.append(
+            f"O8 at {fmt_s(t8)}: no valve command or motion after the reset falling edge at "
+            f"{fmt_s(hold_end)} (channel not ready)"
+        )
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    detail = (f"O8 at {fmt_s(t8)}: both valves off by {fmt_s(t_check)}, reset at {fmt_s(t_reset)}, "
+              f"no restart during the 1.0 s hold, ready at {fmt_s(ready_t or hold_end)}")
+    return True, detail, []
+
+
+def check_hmi_no_motion(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    p = segs["P"]
+    failures: list[str] = []
+    h1_plan = CH.load_plan(p.plan_path)
+    h1_sent = CH.parse_log(p.dump / "n4.log")
+    if not h1_plan:
+        failures.append("H1: no H1 events in P plan.jsonl")
+    ok_hmi, detail_hmi = CH.check(h1_plan, h1_sent)
+    if not ok_hmi:
+        failures.append(f"H1 commands: {detail_hmi}")
+    first_h1 = f"H1 {h1_plan[0]['cmd']} at {h1_plan[0]['t_s']:.3f} s" if h1_plan else "H1"
+    for ch in ("A", "B"):
+        if not any(s.src == ch for s in p.n4_status):
+            failures.append(
+                f"{first_h1}: no PG_HMI_STATUS from channel {ch} in P n4.log, "
+                f"cannot verify no muting"
+            )
+    for st in p.n4_status:
+        if st.state == 3:
+            smp = plant_nearest(p, st.t, max_dt=20_000)
+            pos_mm = smp[1] / 1000.0 if smp else float("nan")
+            if smp is None or smp[1] < 393_500:
+                failures.append(
+                    f"{first_h1}: channel {st.src} reported MUTED at {fmt_s(st.t)} with "
+                    f"p={pos_mm:.2f} mm outside the mute zone"
+                )
+    op_plan_times = [round(e["t_s"] * 1_000_000) for e in p.plan
+                     if e.get("id") in ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8")]
+
+    def near_op(t: int) -> bool:
+        return any(abs(t - ot) <= 300_000 for ot in op_plan_times)
+
+    for t_cmd, cmd in h1_sent:
+        trans = [(t, f) for t, k, f in p.evts
+                 if k == "valve_cmd" and t_cmd <= t <= t_cmd + 60_000 and not near_op(t)]
+        if trans:
+            t0, f = trans[0]
+            what = "down" if "down" in f else "up"
+            failures.append(
+                f"H1 {cmd} at {fmt_s(t_cmd)}: valve_cmd ch={f.get('ch')} {what}={f.get(what)} "
+                f"at {fmt_s(t0)}"
+            )
+        for i in range(1, len(p.plant)):
+            t, pos, v = p.plant[i]
+            _, _, pv = p.plant[i - 1]
+            if pv == 0 and v != 0 and t_cmd <= t <= t_cmd + 150_000 and not near_op(t):
+                failures.append(
+                    f"H1 {cmd} at {fmt_s(t_cmd)}: ram started moving at {fmt_s(t)}"
+                )
+                break
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    cmds = ", ".join(f"{cmd}@{t / 1e6:.3f}s" for t, cmd in h1_sent)
+    return (True,
+            f"H1 {cmds}: sent at planned times; both channels report STATUS; MUTED only in the "
+            f"mute zone; no motion or valve change at H1 times",
+            [])
+
+
+F_CLASS = {"F1": "crc", "F2": "sequence", "F3": "sequence", "F4": "sequence",
+           "F5": "sequence", "F6": "crc", "F7": "crc", "F8": "timeout"}
+F_ERR_CODE = {"crc": 1, "sequence": 2, "timeout": 3}
+F_INC = {"F1": 1, "F2": 1, "F3": 2, "F4": 1, "F5": 1, "F6": 1, "F7": 1, "F8": 1}
+
+
+def _f7_noop(conn: str) -> bool:
+    """The injector's F7 rewrites dst to A; only an IO->B frame is changed by that."""
+    return conn != "IO->B"
+
+
+def _fault_events(seg: Segment) -> list[dict[str, Any]]:
+    return [e for e in seg.plan if str(e.get("id", "")).startswith("F") and "conn" in e]
+
+
+def _inj_times(seg: Segment, fid: str, conn: str, t_plan: int) -> list[int]:
+    return sorted(t for t, f, c in seg.n3_inj if f == fid and c == conn and t >= t_plan - 50_000)
+
+
+def check_comm_classify(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    n = segs["N"]
+    if not n.n2_present:
+        return False, "N/dump/n2.log is missing", []
+    failures: list[str] = []
+    notes: list[str] = []
+    ok_inj, detail_inj = CI.check(CI.load_plan(n.plan_path), n.n3_inj, n.n3_net)
+    if not ok_inj:
+        failures.append(f"injection log: {detail_inj}")
+    errs = io_errors(n)
+    planned_output_windows: list[tuple[int, int, str, str, str, int]] = []
+    planned_input_windows: list[tuple[int, int, str, str]] = []
+
+    for ev in _fault_events(n):
+        fid = ev["id"]
+        if fid not in F_CLASS:
+            continue
+        conn = ev["conn"]
+        t_plan = round(ev["t_s"] * 1_000_000)
+        entries = _inj_times(n, fid, conn, t_plan)
+        if not entries:
+            failures.append(f"{fid} {conn} at {ev['t_s']:.3f} s: no PG_INJ line in N n3.log")
+            continue
+        t_first = entries[0]
+        expected = F_CLASS[fid]
+        if fid == "F7" and _f7_noop(conn):
+            noop_errs = [x for x in errs
+                         if t_first - 10_000 <= x[0] <= t_first + 120_000]
+            if noop_errs:
+                failures.append(
+                    f"F7 {conn} at {ev['t_s']:.3f} s: injector F7 is a no-op on {conn} but "
+                    f"IO conn={noop_errs[0][1]} error={noop_errs[0][2]} appeared at "
+                    f"{fmt_s(noop_errs[0][0])}"
+                )
+            else:
+                notes.append(f"F7 {conn}: injector rewrite is a no-op (no error expected)")
+            continue
+        input_side = conn.startswith("IO->")
+        if input_side:
+            ch = "A" if fid == "F7" else conn[-1]
+            lo, hi = t_first, t_first + 500_000
+            planned_input_windows.append((lo, hi, ch, fid))
+            before = status_before(n, ch, t_first)
+            count_before = before.count if before else 0
+            code = F_ERR_CODE[expected]
+            matches = [s for s in n.n4_status
+                       if s.src == ch and lo <= s.t <= hi and s.err == code
+                       and s.count >= count_before + F_INC[fid] and s.state in (7, 8)]
+            if not matches:
+                seen = [s for s in n.n4_status if s.src == ch and lo <= s.t <= hi]
+                last = seen[-1] if seen else None
+                got = (f"last status state={last.state} err={last.err} count={last.count}"
+                       if last else "no STATUS from this channel")
+                failures.append(
+                    f"{fid} {conn} at {ev['t_s']:.3f} s: channel {ch} did not report "
+                    f"{expected} (wanted err={code}, count>={count_before + F_INC[fid]}; {got})"
+                )
+            else:
+                notes.append(f"{fid} {conn}: channel {ch} reported {expected} at "
+                             f"{fmt_s(matches[0].t)}")
+            other = "B" if ch == "A" else "A"
+            ob = status_before(n, other, t_first)
+            oc = ob.count if ob else 0
+            spurious = [s for s in n.n4_status
+                        if s.src == other and lo <= s.t <= hi and s.count > oc]
+            if spurious:
+                failures.append(
+                    f"{fid} {conn} at {ev['t_s']:.3f} s: spurious error on channel {other} "
+                    f"(count {oc}->{spurious[0].count} at {fmt_s(spurious[0].t)})"
+                )
+        else:
+            ch = conn[0]
+            expected_inc = F_INC[fid]
+            if fid == "F8":
+                lo, hi = t_first - 15_000, t_first + 100_000
+            else:
+                lo, hi = t_first - 15_000, t_first + 100_000
+            planned_output_windows.append((lo, hi, ch, expected, conn, expected_inc))
+            matches = [x for x in errs if x[1] == ch and x[2] == expected and lo <= x[0] <= hi]
+            wrong = [x for x in errs if x[1] == ch and x[2] != expected and lo <= x[0] <= hi]
+            if len(matches) < expected_inc:
+                detail = (f"IO conn={wrong[0][1]} error={wrong[0][2]} at {fmt_s(wrong[0][0])}"
+                          if wrong else "no matching IO error line")
+                failures.append(
+                    f"{fid} {conn} at {ev['t_s']:.3f} s: affected channel {ch} did not report "
+                    f"{expected} on the IO block ({detail})"
+                )
+            else:
+                notes.append(f"{fid} {conn}: IO block reported {expected} on {ch} at "
+                             f"{fmt_s(matches[0][0])}")
+            before = status_before(n, ch, t_first)
+            cb = before.count if before else 0
+            spurious = [s for s in n.n4_status
+                        if s.src == ch and t_first <= s.t <= t_first + 300_000 and s.count > cb]
+            if spurious:
+                failures.append(
+                    f"{fid} {conn} at {ev['t_s']:.3f} s: channel {ch} reported a spurious "
+                    f"input error (count {cb}->{spurious[0].count} at {fmt_s(spurious[0].t)})"
+                )
+
+    # Every IO error line in N must come from a planned OUTPUT-side F event.
+    for t, ch, cls in errs:
+        explained = any(lo <= t <= hi and ch == wch and cls == wcls
+                        for (lo, hi, wch, wcls, _conn, _inc) in planned_output_windows)
+        if not explained:
+            failures.append(
+                f"spurious IO conn={ch} error={cls} at {fmt_s(t)} not caused by any planned F event"
+            )
+            break
+    # Every channel comm_error_count increase in N must belong to a planned INPUT-side F event.
+    for ch in ("A", "B"):
+        statuses = sorted([s for s in n.n4_status if s.src == ch], key=lambda s: s.t)
+        prev_count = statuses[0].count if statuses else 0
+        for s in statuses:
+            if s.count > prev_count:
+                explained = any(lo <= s.t <= hi + 50_000 and ch == wch
+                                for (lo, hi, wch, _fid) in planned_input_windows)
+                if not explained:
+                    failures.append(
+                        f"spurious channel {ch} comm_error_count {prev_count}->{s.count} at "
+                        f"{fmt_s(s.t)} not caused by a planned input fault"
+                    )
+                    break
+                prev_count = s.count
+            elif s.count < prev_count:
+                prev_count = s.count
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(notes), []
+
+
+def check_comm_benign(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    n = segs["N"]
+    if not n.n2_present:
+        return False, "N/dump/n2.log is missing", []
+    ev9 = plan_event(n, "F9")
+    if ev9 is None:
+        return False, "F9: no plan event in N", []
+    conn = ev9["conn"]
+    t9 = round(ev9["t_s"] * 1_000_000)
+    entries = _inj_times(n, "F9", conn, t9)
+    if not entries:
+        return False, f"F9 {conn} at {ev9['t_s']:.3f} s: no PG_INJ line in N n3.log", []
+    t_inj = entries[0]
+    lo, hi = t_inj - 20_000, t_inj + 250_000
+    failures: list[str] = []
+    for t, ch, cls in io_errors(n):
+        if lo <= t <= hi:
+            failures.append(
+                f"F9 {conn} at {ev9['t_s']:.3f} s: IO conn={ch} error={cls} at {fmt_s(t)} (tripped)"
+            )
+    for ch in ("A", "B"):
+        before = status_before(n, ch, lo)
+        cb = before.count if before else 0
+        eb = before.err if before else 0
+        for s in n.n4_status:
+            if s.src != ch or not (lo <= s.t <= hi + 50_000):
+                continue
+            if s.count > cb or s.state in (7, 8) or (s.err not in (0, eb)):
+                failures.append(
+                    f"F9 {conn} at {ev9['t_s']:.3f} s: channel {ch} tripped "
+                    f"(state={s.state} err={s.err} count={s.count} at {fmt_s(s.t)})"
+                )
+                break
+    for t, k, f in n.evts:
+        if k == "valve_cmd" and lo <= t <= hi:
+            what = "down" if "down" in f else "up"
+            failures.append(
+                f"F9 {conn} at {ev9['t_s']:.3f} s: valve_cmd ch={f.get('ch')} "
+                f"{what}={f.get(what)} at {fmt_s(t)} (trip)"
+            )
+            break
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, (f"F9 {conn} at {ev9['t_s']:.3f} s: injection at {fmt_s(t_inj)}, no IO error, "
+                  f"no channel fault, no valve drop"), []
+
+
+def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    e = segs["E"]
+    if not e.n2_present:
+        return False, "E/dump/n2.log is missing", []
+    failures: list[str] = []
+    notes: list[str] = []
+    bit_for = {"E1": "ESTOP_2", "E2": "TH_L_NC", "E3": "OSSD_2"}
+    for eid in ("E1", "E2", "E3"):
+        ev = plan_event(e, eid)
+        if ev is None:
+            failures.append(f"{eid}: no plan event in E")
+            continue
+        bit = bit_for[eid]
+        stuck = evt_times(e, "stuck", bit=bit, state="on")
+        if not stuck:
+            failures.append(f"{eid}: no EVT stuck bit={bit} state=on line in E n2.log")
+            continue
+        t_s = stuck[0]
+        moving_before = [s for s in e.plant if t_s - 50_000 <= s[0] <= t_s and s[2] != 0]
+        if moving_before:
+            t_check = t_s + 20_000
+            still_on = [ch for ch in ("A", "B") if down_at(e, ch, t_check) != 0]
+            if still_on:
+                failures.append(
+                    f"{eid} at {fmt_s(t_s)}: valve {','.join(still_on)} still commanded down "
+                    f"20 ms after the stuck {bit}"
+                )
+            rest = [t for t, pos, v in e.plant if t_s <= t <= t_s + 200_000 and v == 0]
+            if not rest:
+                failures.append(
+                    f"{eid} at {fmt_s(t_s)}: ram still moving 200 ms after the stuck {bit}"
+                )
+        later_down = [t for t, _ in down_starts(e) if t > t_s]
+        if later_down:
+            failures.append(
+                f"{eid} at {fmt_s(t_s)}: stroke started at {fmt_s(later_down[0])} after the "
+                f"fault (no lockout)"
+            )
+        later_done = [t for t in evt_times(e, "stroke_done") if t > t_s]
+        if later_done:
+            failures.append(
+                f"{eid} at {fmt_s(t_s)}: stroke_done at {fmt_s(later_done[0])} after the "
+                f"fault (no lockout)"
+            )
+        notes.append(f"{eid} stuck {bit} at {fmt_s(t_s)}")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(notes) + "; no later stroke or valve-down command (locked out)", []
+
+
+def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    e = segs["E"]
+    if not e.n2_present:
+        return False, "E/dump/n2.log is missing", []
+    evts_co, io_co = CO.parse_n2(e.dump / "n2.log")
+    n0_times = CO.parse_times(e.dump / "n0.log")
+    n1_times = CO.parse_times(e.dump / "n1.log")
+    ok, detail = CO.check_x1(e.plan, io_co, n0_times, n1_times)
+    return ok, detail, []
+
+
+CHECK_FUNCS: dict[str, Any] = {
+    "boot-ready": check_boot_ready,
+    "production": check_production,
+    "mute-and-return": check_mute_and_return,
+    "two-hand": check_two_hand,
+    "estop-reset": check_estop_reset,
+    "hmi-no-motion": check_hmi_no_motion,
+    "comm-classify": check_comm_classify,
+    "comm-benign": check_comm_benign,
+    "input-discrepancy": check_input_discrepancy,
+    "channel-loss": check_channel_loss,
+}
+
+# Checks in SPEC section 7 order.
+CHECK_ORDER = [
+    "boot-ready", "production", "curtain-stop", "mute-and-return", "two-hand",
+    "estop-reset", "hmi-no-motion", "comm-classify", "comm-benign",
+    "input-discrepancy", "channel-loss",
+]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("logs", type=Path, nargs="?",
+                        help="work directory of run_segments.sh (contains P/dump, N/dump, E/dump)")
+    parser.add_argument("output_pos", type=Path, nargs="?",
+                        help="output directory for results.json and report.html")
+    parser.add_argument("-o", "--output", type=Path, default=None,
+                        help="directory for results.json and report.html (default /workspace/output)")
+    parser.add_argument("--logs", dest="logs_opt", type=Path, default=None,
+                        help="alias for the positional logs directory")
+    args = parser.parse_args(argv)
+    logs_dir = args.logs_opt or args.logs
+    if logs_dir is None:
+        parser.error("the logs directory is required")
+    output_dir = args.output or args.output_pos or Path("/workspace/output")
+    segs = load_segments(logs_dir)
+    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="segment-logs")
+    results.run_info(logs=str(logs_dir), segments="P,N,E")
+    results.build(logs_dir.is_dir(), log_path=None)
+    metrics: dict[str, Any] = {}
+    for check_id in CHECK_ORDER:
+        group, weight, title, _spec_group = CHECKS[check_id]
+        evidence: list[str] = []
+        if check_id == "curtain-stop":
+            ok, detail, evidence, extra = check_curtain_stop(segs)
+            metrics.update(extra)
+        else:
+            ok, detail, evidence = CHECK_FUNCS[check_id](segs)
+        results.check(check_id, title, ok, group=group, weight=weight, required=True,
+                      detail=detail, evidence=evidence)
+        print(f"validate: {check_id} {'PASS' if ok else 'FAIL'} {detail}")
+    # Report extras (SPEC section 7): strokes per minute in P and the stop positions.
+    p = segs["P"]
+    strokes = sum(1 for _, k, _ in p.evts if k == "stroke_done")
+    results.metric("strokes_p", strokes, unit="strokes", group="functional", target=">= 3")
+    results.metric("strokes_per_minute_p", round(strokes * 60.0 / 25.0, 2),
+                   unit="strokes/min", group="functional")
+    if "curtain_stop_distance_mm" in metrics:
+        results.metric("curtain_stop_distance_mm", metrics["curtain_stop_distance_mm"],
+                       unit="mm", group="safety", target="reported")
+    if "curtain_stop_margin_ms" in metrics:
+        results.metric("curtain_stop_margin_ms", metrics["curtain_stop_margin_ms"],
+                       unit="ms", group="safety", target="> 0")
+    for cname in ("P", "N", "E"):
+        seg = segs[cname]
+        for node in ("n2", "n3", "n4", "n0", "n1"):
+            path = seg.dump / f"{node}.log"
+            if path.is_file():
+                results.log(f"{cname} {node}", path)
+    return results.write(output_dir)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
