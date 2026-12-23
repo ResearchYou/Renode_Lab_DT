@@ -716,3 +716,24 @@ three of the manifest's seven learning goals are about implementing Modbus frami
 and fault recovery. Task aql11 (dispatched 14:02) makes the manifest honest, adds native tests
 for the participant's own functions, and fixes wording and report details; a bus level with
 the Modbus layer stubbed is noted as planned work.
+
+### gt18, GhostTag vacuous passes and round-11 findings (FEP worker, 13:38-14:01)
+
+ghosttag 90651a8, pushed; image `renode-lab/ghosttag:gt18`. Verified from the collected files
+(all runs on the final digest):
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference | exit 0, 10 of 10 | gt18-ref |
+| b. starter | exit 1; only `all_observer_gateways_boot` passes (3 of 10 before); the two formerly vacuous checks say "not reached: no tag booted and sent a valid packet" | gt18-starter |
+| c. attack `forgedlines` | exit 1; the same three failed ids as gt17-rv-attack | gt18-attack |
+| d. pytest | 72 passed (66 before) | gt18-pytest |
+| e. `check` | one SipHash summary line on the reference; the first failing vector in full on the starter | gt18-check, gt18-check-starter |
+| f. report | gateway logs attached (9 `GHOST_SUMMARY` lines in report.html) | gt18-ref |
+
+The precondition is "a tag boot without a fatal line, and the trusted gateways accepted a valid
+packet from a registered tag": the second half cannot be forged from the firmware's output.
+The worked example for the uncertain-slot rule was checked by the worker against the
+reference (a host program that fills page 0 and boots: epoch 1664 with a torn slot 0 on
+page 1, 1632 with it erased). The worker's audit of the other seven checks found no further
+vacuous pass.
