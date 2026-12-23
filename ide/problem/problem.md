@@ -1,21 +1,223 @@
-# RP2040 Hello World Challenge
+# HALO-7 flight computer: real-time clinic
 
-Implement and iterate firmware in `firmware/main.c`.
+## Story
 
-## Goal
-- Boot the RP2040 firmware in Renode.
-- Print a clear hello-world boot message and basic LED cycle logs over UART.
-- Produce a passing HTML report in `output/report.html`.
+HALO-7 is a stratospheric balloon gondola carrying a science payload.
+Its flight computer (FC) runs Zephyr and talks over two UART links to the gondola's trusted bus controller (BC), which owns the radio and the power switches.
+Every 10 ms the BC sends a SYNC frame and expects a housekeeping packet back within 2 ms; three missed packets in a row put the flight in safe mode and power-cycle the FC, losing the science of that pass.
+HALO-6 lost three passes the same way: the software worked on the bench and failed only when science blocks, a sensor calibration and a burst of ground commands arrived together.
+Your job is to fix the flight software before HALO-7 launches and prove the fix on this Renode integration bench.
 
-## Files
-- Firmware code: `firmware/main.c`
-- Harness output: `output/*.txt`
+## Hardware and bench
 
-## Workflow
-1. Edit code in the left editor pane.
-2. The results panel on the right updates when you refresh it after a test run.
-3. Run tests:
-   - `docker-compose up digital-twin` (the test runner)
+Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.05 virtual seconds; the bench's virtual clock is the firmware's clock.
 
-## Optional PDF
-Place a PDF statement in this folder (e.g. `problem.pdf`) and open it in a side tab.
+| Node | Role | Firmware | UARTs |
+|---|---|---|---|
+| n0 | Flight computer (FC) | Your code in `firmware/` | USART3 = `halobus`; USART1 = `halolink`; USART2 = console |
+| n1 | Bus controller (BC) | Trusted, outside your code | USART3 = `halobus`; USART1 = `halolink`; USART2 = evidence log |
+
+Two UART hubs keep the 10 ms housekeeping traffic apart from the large science and command frames:
+
+- `halobus` carries only SYNC from the BC and HK from the FC.
+- `halolink` carries science blocks, commands and their replies (SCI_OUT, ACK, LOG, TRACE).
+- USART2 is a console for your own log lines; it is useful for debugging and is never graded. Every graded fact comes from the BC's evidence log.
+
+The BC is trusted and has its own fixed plan: every command, science block, calibration request, log dump request and trace request in the run comes from it. You may change anything under `firmware/` (priorities, locks, threads, queues, the coder) as long as the wire contract in `firmware/include/halo.h` stays intact.
+
+## Protocol and timing
+
+Every frame on both links has the form:
+
+```
+0xA5 | type | len_lo | len_hi | payload (len bytes) | crc16_hi | crc16_lo
+```
+
+`crc16` is CRC-16/CCITT-FALSE (polynomial `0x1021`, initial value `0xFFFF`) over type..payload; multi-byte payload fields are little-endian. A receiver resynchronises on `0xA5` after a bad CRC or length. The full datasheet is `firmware/include/halo.h`.
+
+### halobus
+
+| Type | Direction | Payload | Timing |
+|---|---|---|---|
+| `0x01` SYNC | BC to FC | `frame` u16 | every 10 ms from 0.1 s, frame 1 first |
+| `0x81` HK | FC to BC | `frame` u16, `meteo_seq` u16, `meteo_t_ms` u32, `pressure_pa` u32, `temp_cdeg` i16, `meteo_chk` u16, `tlm_backlog` u8, `cmd_count` u16, `param_crc` u16 | 21 bytes, one per SYNC, answers the latest SYNC frame number |
+
+### halolink
+
+| Type | Direction | Payload | Notes |
+|---|---|---|---|
+| `0x10` SCI | BC to FC | `block` u16, `n` u16, `samples` i16[n] | n = 512 samples |
+| `0x90` SCI_OUT | FC to BC | `block` u16, `n` u16, `nbits` u32, coded bytes | output of `halo_compress` |
+| `0x20` CMD | BC to FC | `id` u16, `op` u8, `arg` u32 | ops below |
+| `0xA0` ACK | FC to BC | `id` u16, `status` u8, `param_crc` u16 | status 0 ok, 1 bad op, 2 bad arg |
+| `0xB0` LOG | FC to BC | `part` u16, `last` u8, text... | DUMP_LOG reply, parts of at most 200 text bytes |
+| `0xB1` TRACE | FC to BC | `count` u8, events (8 bytes each) | TRACE reply |
+
+Command ops:
+
+- 0 NOP: no effect.
+- 1 PARAM_SET: `arg` is index u8 << 24 | value u24, index < 64. The FC stores the value in its 64-entry parameter table and recomputes the table's CRC-16, which every ACK and HK carries. The table is all zero at boot.
+- 2 CAL: ask the meteo task to recompute the 64-point calibration table.
+- 3 DUMP_LOG: send the logbook in LOG parts.
+- 4 TRACE: send the last 64 trace-ring events.
+
+`param_crc` is CRC-16/CCITT-FALSE over the 256 bytes of the parameter table (the 64 `uint32` entries in order, each little-endian).
+
+A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds are 1 switch-in, 2 switch-out, 3 ISR enter, 4 ISR exit, 5 lock wait, 6 lock take, 7 lock give, 8 mark. Thread ids 0..7 are the table in `firmware/include/halo.h`.
+
+### Meteo and science contracts
+
+- Flight profile: altitude h = 21000 + 6 t m, where t is firmware uptime in seconds. In the 20-32 km standard-atmosphere layer, T = 216.65 + 0.001 (h - 20000) K and p = 5474.889 (216.65 / T)^34.1632 Pa. `pressure_pa` is round(p); `temp_cdeg` is round((T - 273.15) * 100).
+- `meteo_chk` is CRC-16/CCITT-FALSE over the 12 bytes `meteo_seq`, `meteo_t_ms`, `pressure_pa`, `temp_cdeg` in HK layout. `meteo_t_ms` is the firmware uptime at which the values were computed; the meteo task publishes a new snapshot every 100 ms.
+- CAL rebuilds the 64-point table p(20000 + 250 i) that the meteo task interpolates linearly between; the starter's model is in `firmware/src/atmosphere.c` and the calibration in `firmware/src/params.c`, and it is within the BC's 0.5 % pressure tolerance.
+- A science block has 512 int16 samples. `halo_compress` in `firmware/src/compress.c` is an adaptive Rice coder: difference from the previous sample (0 before the first), zigzag, 32 groups of 64 samples, each group picks the smallest k in 0..15, emits k in 4 bits, then for each sample either q ones, a zero and k low bits when q < 24, or 24 ones and the raw 17 bits on escape; bits are MSB first, `nbits` counts the bits before zero padding. The BC decodes SCI_OUT and accepts any bitstream that decodes to the original samples, so the size bound is what matters.
+
+### Plan windows and timing
+
+| Quantity | Value |
+|---|---|
+| Virtual run length | 10.05 s; TRACE at 9.5 s; end at 10.0 s |
+| SYNC period | every 10 ms from 0.1 s, frame 1 first |
+| HK deadline | 2.0 ms after each SYNC |
+| Meteo period | every 100 ms |
+| Science blocks | 258 in the plan: 8 blocks every 200 ms from 0.5 to 1.9 s, 200 blocks every 20 ms from 2.0 to 6.0 s, 50 blocks every 20 ms from 8.0 to 9.0 s |
+| ACK limit | 50 ms after its CMD |
+| DUMP_LOG | returns within 1.0 s of the request |
+| TRACE | reply to the request at 9.5 s |
+
+The plan differs by level:
+
+- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 12-command burst from 6.0 s, one CMD every 30 ms (NOP and CAL only, no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
+- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command burst from 6.0 s, one CMD every 3 ms (PARAM_SET, PARAM_SET, NOP and CAL repeating); DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
+
+## The flight software and files you edit
+
+The starter is not a skeleton: it is a complete flight software tree that builds, boots and answers the bus, with three concurrency faults that a real team could ship. Nothing in it says TODO. Everything under `firmware/` is yours to edit.
+
+Current threads and priorities in `firmware/src/main.c` (lower number = higher priority):
+
+| Thread / context | Priority | Trigger | Work |
+|---|---|---|---|
+| `bus_sched` | 2 | SYNC on halobus | copy the meteo snapshot, read counters, send HK |
+| uplink RX handler | interrupt | halolink RX | parse frames, execute commands and send ACK |
+| `telemetry` | 8 | SCI block | compress and send SCI_OUT (about 8-12 ms of CPU) |
+| `meteo` | 10 | every 100 ms, CAL | evaluate the atmosphere model, publish the snapshot; CAL rebuilds the calibration table (about 6 ms of CPU) |
+| `logbook` | 12 | DUMP_LOG | format and send the logbook (about 120 ms) |
+
+Files:
+
+| File | Content |
+|---|---|
+| `firmware/include/halo.h` | Protocol datasheet: frame types, message structs, opcodes, status codes, trace kinds and thread ids, function prototypes. Keep the wire contract. |
+| `firmware/src/main.c` | UART devices, shared kernel objects (`info_lock`, `log_lock`, `sync_tick`, `sci_tick`, `cal_tick`, `dump_tick`, `trace_tick`), thread priorities and definitions, bus RX handler `bus_isr`, SYNC queue `bus_sync_put` / `bus_sync_take`. |
+| `firmware/src/log_share.h` | Declarations of the shared kernel objects. |
+| `firmware/src/bus_sched.c` | SYNC -> HK path: `send_hk` and `bus_sched_thread`. |
+| `firmware/src/uplink.c` | halolink transmitter and receiver: `halolink_isr`, `execute_cmd`, `handle_frame`, `uplink_send_ack`, `halolink_send`, `uplink_cmd_count`, `uplink_backlog`. |
+| `firmware/src/telemetry.c` | Two-slot science pool and the `telemetry_thread` that calls `halo_compress`. |
+| `firmware/src/compress.c` | Adaptive Rice coder `halo_compress`. |
+| `firmware/src/meteo.c` | `meteo_update`, `meteo_calibrate`, `meteo_request_cal` and `meteo_thread`. |
+| `firmware/src/atmosphere.c` | Standard-atmosphere model: `atmo_altitude_m`, `atmo_temp_k`, `atmo_pressure_pa`, `atmo_pressure_view`, `atmo_temp_cdeg_view`. |
+| `firmware/src/infobus.c` | Published meteo snapshot: `infobus_publish_locked`, `infobus_snapshot_locked`, `infobus_publish_seq`. |
+| `firmware/src/logbook.c` | Logbook ring and flush: `logbook_init`, `logbook_add_cmd`, `logbook_add_cal`, `logbook_add_meteo`, `logbook_format`, `logbook_flush`, `logbook_thread`. |
+| `firmware/src/params.c` | 64-entry parameter table, calibration table and 4 KiB configuration image: `params_init`, `params_set`, `params_crc`, `params_cal_begin`, `params_cal_set`, `params_cal_verify`, `params_cal_end`, `params_persist`. |
+| `firmware/src/trace.c` | User-tracing hooks and the 1024-event RAM ring: `trace_record`, `trace_mark`, `trace_collect`, plus the `CONFIG_TRACING_USER` hook functions. |
+| `firmware/src/frame.c` | Framing, CRC-16 and payload packing/unpacking: `halo_crc16_update`, `halo_crc16`, `halo_frame_build`, `halo_hk_pack`, `halo_sync_unpack`, `halo_cmd_unpack`, `halo_ack_pack`, `halo_meteo_chk`. |
+| `firmware/CMakeLists.txt`, `firmware/prj.conf`, `firmware/Kconfig`, `firmware/boards/stm32f4_disco.overlay` | Zephyr build configuration for `stm32f4_disco`, the 2 kHz fixed tick, `CONFIG_HALO_LEVEL`, the USART1 overlay. |
+
+The image level is baked in as `CONFIG_HALO_LEVEL` (1 or 2); the trusted BC's plan follows the same level.
+
+## What each level asks
+
+What is graded is observable behaviour at the bus controller, never the shape of your code.
+
+**Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 through 999 with HK within 2.0 ms; keep HK latency p99 at or below 1.0 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and within the model tolerances; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct `param_crc` on ACK and HK; and reply to TRACE with 64 well-formed events. The BC must never see three missed HK in a row.
+
+**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a slow 12-command burst arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
+
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table and its CRC-16), and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+
+## The eleven checks and scoring
+
+The trusted validator scores the BC evidence log with these 11 checks (labkit ids). Each check is weighted; the run passes only when all 11 pass, and the reported score is the sum of the weights of passing checks (101 in all). A failed check prints a readable reason naming the failing frames or blocks.
+
+| Id | Weight | What is measured and threshold |
+|---|---|---|
+| `build` | 1 | Gate: `firmware/` builds a Zephyr ELF for `stm32f4_disco`. A build failure still writes the report with the compiler log and blocks every other check. |
+| `boot` | 2 | First HK by 0.5 s. |
+| `hk-deadline` | 25 | Every SYNC frame from 50 through 999 gets its HK within 2.0 ms; late frames or missing HKs fail. |
+| `hk-latency` | 10 | Over all HK latencies: nearest-rank p99 <= 1.0 ms and max <= 1.8 ms. |
+| `hk-consistent` | 10 | `meteo_chk` is valid in every HK (CRC-16 over the 12-byte snapshot fields). |
+| `meteo-fresh` | 8 | Every HK snapshot age <= 250 ms, pressure within 0.5 % and temperature within 20 cdeg (0.20 °C) of the BC's model. |
+| `science` | 15 | All 258 planned blocks returned exactly once, decoding to the original samples, coded size <= 60 % of raw (512 samples x 16 bits), each within 300 ms of its SCI. |
+| `uplink` | 10 | Every CMD acked once, in order, within 50 ms; status 0; `param_crc` in every ACK and HK matches the BC's parameter table after the commands acked so far. |
+| `dump-log` | 8 | Each DUMP_LOG returns contiguous parts from 0 (at most 5 parts, each at most 200 text bytes), `last` set only on the final part, final part within 1.0 s, and every SYNC in the next 50 ms gets its HK. Level 1 passes as not in plan. |
+| `no-safe-mode` | 10 | The BC never saw 3 missed HK in a row across the run. |
+| `trace` | 2 | One TRACE reply with 64 events, monotonic `t_us`, kinds 1..8, thread ids 0..7, and ISR enter/exit paired. |
+
+The report also shows HK latency over time with the plan windows shaded, per-window latency statistics, telemetry latency, coded science size, and the FC console. These extras have no weight but are the fastest way to see a fault move or disappear.
+
+## How to build and run
+
+In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.05 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 only when all 11 checks pass. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
+
+```
+docker compose up digital-twin
+```
+
+The run has a 5-minute wall-time limit on the bench. The firmware must never busy-wait or poll the clock in a tight loop: Renode serves every SysTick read as an MMIO access, so a spinning STM32F4 costs about 25 wall seconds per virtual second. Sleep with `k_sleep` or `k_msleep`, or wait on semaphores, mutexes and message queues so Renode can skip idle time. The starter's threads already sleep.
+
+## Where the hints are
+
+- `docs/hints.md`: an ordered 14-hint ladder (7 hints for level 1, then 7 for level 2), from a gentle symptom to a specific direction. No patch code.
+- `ide/problem/incidents/b1-cal.txt`, `ide/problem/incidents/b2-dump.txt` and `ide/problem/incidents/b3-uplink.txt`: three HALO-6 incident extracts from a level 2 starter run. Each is the BC's evidence window around one failure: the first late HK in the CAL at 3.0 s, the DUMP_LOG request at 7.0 s with the HKs that follow, and the late HKs of the command burst from 6.0 s.
+- `docs/SCENARIO.md`: the design spec (topology, protocol, plan, timing and fault schedule).
+
+## Where to start
+
+1. Read `firmware/include/halo.h` and the thread setup in `firmware/src/main.c`, then run the untouched starter once and read the failed check lines and the incident files. Compare the report's HK latency chart with the plan windows.
+2. Follow one failing path at a time: `firmware/src/bus_sched.c`, `firmware/src/meteo.c` and `firmware/src/infobus.c` for the HK path and snapshot publishing; `firmware/src/logbook.c` and `firmware/src/infobus.c` for the log flush; `firmware/src/uplink.c` and `firmware/src/params.c` for the command path.
+3. Keep the wire contract and `meteo_chk`, `param_crc`, Rice-coded SCI_OUT and ACK-after-execution behaviour intact while you change concurrency. Rerun and check all 11 lines, not only the one you were chasing.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| FC / BC | Flight computer (n0, your firmware) / bus controller (n1, trusted, owns the radio and power switches). |
+| `halobus` / `halolink` | The two Renode UART hubs: 10 ms SYNC/HK traffic / science blocks, commands and replies. |
+| `SYNC` | 10 ms frame from the BC carrying the frame number the next HK must echo. |
+| Housekeeping (HK) | The 21-byte periodic status packet: frame number, meteo snapshot and CRC, telemetry backlog, command count and parameter-table CRC. |
+| Safe mode | What the story's BC enters after three missed HK in a row; it power-cycles the FC and loses the pass. |
+| UART / USART | Serial port peripheral; here emulated by Renode, with bytes delivered almost instantly (no baud simulation). |
+| Renode | The emulator that runs both STM32F4 boards and their UART hubs. |
+| Zephyr | The real-time operating system the firmware is built with (version 4.4.1). |
+| Virtual time | The emulated clock of the Renode machines. A run lasts 10.05 virtual seconds, which takes wall time on the cluster. |
+| Fixed tick | Both firmwares use a non-tickless 2 kHz Zephyr tick so their clocks do not drift apart in Renode; sleeps round up to 500 us. |
+| Thread priority | Zephyr scheduling priority; a lower number runs first. |
+| ISR | Interrupt service routine: code that runs when a UART interrupt arrives, preempting threads. |
+| Context switch | A change of which thread or ISR is running, recorded in the trace. |
+| Trace | The FC's 1024-event RAM ring of context switches and ISR entries/exits, returned on a TRACE request; it is a debugging aid and its content is not trusted by the grader. |
+| Preemption | A higher-priority thread or ISR interrupting a lower-priority one. |
+| Priority inversion | A high-priority thread waiting for a lock held by a low-priority thread, while a medium-priority thread keeps the low-priority holder from running. |
+| Priority inheritance | A lock owner temporarily inherits the priority of the highest waiter so it can finish and release the lock. |
+| Critical section | Code that runs while holding a lock; its length bounds how long other threads can be blocked. |
+| Semaphore / mutex | Zephyr synchronisation objects. A plain semaphore (`k_sem`) does not inherit priority; a mutex (`k_mutex`) does. |
+| Lock order | The fixed order in which threads take two or more locks; taking them in opposite orders can deadlock. |
+| Deadlock | Two threads each holding a lock and waiting for the lock the other holds, so neither ever proceeds. |
+| Snapshot | One complete meteo reading (`seq`, time, pressure, temperature, check) published for the HK task to read. |
+| Torn read | Reading a snapshot while it is half updated, so fields from two different readings are mixed and `meteo_chk` no longer matches. |
+| Meteo | The meteorology task: standard-atmosphere pressure and temperature every 100 ms; CAL rebuilds its calibration table. |
+| Calibration (CAL) | Rebuilding the 64-point pressure table used by meteo; a multi-millisecond computation. |
+| Telemetry | The task that compresses a received science block and sends SCI_OUT. |
+| Science block / SCI / SCI_OUT | One 512-sample block sent by the BC on halolink / the compressed reply the FC sends back. |
+| Rice coding | Lossless compression of integer samples using per-group unary quotients and k low bits; the FC's `halo_compress`. |
+| CRC-16/CCITT-FALSE | Frame and snapshot checksum, polynomial `0x1021`, initial value `0xFFFF`. |
+| Parameter table / `param_crc` | 64 uint32 configuration entries set by PARAM_SET / CRC-16 over the table, carried in every ACK and HK. |
+| Uplink | The FC's command path from the ground (BC) on halolink: CMD parsing, execution and ACK. |
+| CMD / ACK | A command frame from the BC / the FC's one reply carrying the command id, status and current `param_crc`. |
+| DUMP_LOG / logbook | A request to send the 512-entry event log / the ring of records and the code that formats and flushes it in LOG parts. |
+| `meteo_chk` | CRC-16 of the meteo snapshot fields, computed when the snapshot is published and checked in every HK. |
+| `tlm_backlog` / `cmd_count` | Number of science blocks waiting for telemetry / number of commands executed so far, both reported in HK. |
+| p99 | Nearest-rank 99th percentile: the smallest latency with at least 99 % of the samples at or below it. |
+| Framing | `0xA5` sync byte, type, length, payload and CRC-16 envelope around every message. |
+| Little-endian | Multi-byte integers are sent least-significant byte first. |
+| `k_sleep` / `k_msleep` | Zephyr sleep calls used to wait without spinning. |
