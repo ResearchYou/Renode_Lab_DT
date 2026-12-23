@@ -74,13 +74,15 @@ cp -r reference "$T/"; cp -r trusted/common "$T/trusted/"
   --cmd 'cp -r /work/repo /tmp/r && cd /tmp/r/reference/firmware/tests && make -s 2>&1 | tail -5; ./test_gate > /tmp/g.out 2>&1; rc=$?; tail -200 /tmp/g.out; echo "gate-rc=$rc"; cd /tmp/r && python3 -m pytest -q -p no:cacheprovider reference/firmware/tests 2>&1 | tail -5'
 ```
 
-ARM check (every `src/*.c` compiles for Cortex-M4):
+ARM check (the pure C11 library sources `src/*.c` other than `main.c` compile for Cortex-M4):
 
 ```bash
 ./.lab run --id ps03d-arm-1 --image renode-lab/base:zephyr4.4.1-renode1.16.1 \
   --firmware "$T" --firmware-path /work/repo --cpu 1 --mem 1Gi \
-  --cmd 'cd /work/repo/reference/firmware/src && for f in *.c; do arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -O2 -Wall -Wextra -Werror -I../include -I. -c "$f" -o /tmp/x.o || echo "ARMFAIL $f"; done; echo arm-done'
+  --cmd 'cd /work/repo/reference/firmware/src && for f in *.c; do [ "$f" = main.c ] && continue; arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -O2 -Wall -Wextra -Werror -I../include -I. -c "$f" -o /tmp/x.o || echo "ARMFAIL $f"; done; echo arm-done'
 ```
+
+`main.c` is the Zephyr application entry: it includes `<zephyr/device.h>`, `<zephyr/drivers/uart.h>`, `<zephyr/irq.h>` and `<zephyr/kernel.h>`, so it needs the Zephyr build's generated include paths and is built by the `west build -b stm32f4_disco` of `trusted/tools/run_segments.sh` (and `run_plant.sh`); the bare `arm-none-eabi-gcc` command above covers the eight library sources alongside it.
 
 ## Run ids
 

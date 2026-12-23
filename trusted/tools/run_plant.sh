@@ -19,7 +19,12 @@ cp -r "$TRUSTED/node_common" "$WORK/node_common"
 build() {
     local app="$1"
     shift
-    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/$app/build" "$@" "$WORK/$app" \
+    local extra=()
+    # Extra arguments are CMake arguments: west wants them after the source directory and "--".
+    if [ "$#" -gt 0 ]; then
+        extra=(-- "$@")
+    fi
+    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/$app/build" "$WORK/$app" "${extra[@]}" \
         >"$WORK/$app.build.log" 2>&1; then
         echo "build of $app failed:" >&2
         grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2 || tail -n 20 "$WORK/$app.build.log" >&2
@@ -28,7 +33,7 @@ build() {
 }
 
 build plant
-build fake_ch -- -DPG_FAKE_OUTPUT_FAULTS=ON
+build fake_ch -DPG_FAKE_OUTPUT_FAULTS=ON
 
 python3 "$TOOLS/gen_resc_plant.py" --plant "$WORK/plant/build/zephyr/zephyr.elf" \
     --fake "$WORK/fake_ch/build/zephyr/zephyr.elf" --out-dir "$WORK/dump"
