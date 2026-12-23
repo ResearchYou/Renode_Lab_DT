@@ -8,10 +8,12 @@ config HALO_LEVEL
 	default 2
 	range 1 2
 	help
-	  Level 2 ships all three bugs: priority inversion on info_lock (B1), the logbook
-	  lock-order deadlock (B2) and command execution in the halolink interrupt handler (B3).
-	  Level 1 ships B1 only: the BC plan has no DUMP_LOG, the command burst is 12 NOP/CAL
-	  commands one per 30 ms, and the handler does not run PARAM_SET.
+	  Level 2 runs the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command
+	  burst from 6.0 s with PARAM_SET, PARAM_SET, NOP, CAL repeating, its last five
+	  commands sent as TRACE requests at 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; TRACE at
+	  9.5 s; and the halolink handler executes PARAM_SET. Level 1 runs CAL at 3.0, 3.5
+	  and 4.0 s; a 12-command NOP/CAL burst one per 30 ms from 6.0 s; no DUMP_LOG; TRACE
+	  at 9.5 s; and the halolink handler does not execute PARAM_SET.
 
 endmenu
 

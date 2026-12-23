@@ -218,7 +218,7 @@ and the ISR does not run PARAM_SET); level 2 (hackathon) ships all three.
 | 0.5-2.0 s | nominal: SYNC, meteo, 1 SCI every 200 ms |
 | 2.0-6.0 s | science pass: 1 SCI every 20 ms (200 blocks, telemetry at 40-60 % CPU) |
 | 3.0, 3.5, 4.0 s | CAL (B1 window) |
-| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, NOP, CAL mixed; level 1: 12 CMD, one per 30 ms, no PARAM_SET) |
+| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: 12 CMD, one per 30 ms, no PARAM_SET); at level 2 ids 124-128 are five TRACE requests sent together at 7.4995 s, on the 7.5 s SYNC |
 | 7.0 s | DUMP_LOG (level 2 only) |
 | 8.0-9.0 s | science pass 2 with a CAL at 8.5 s and a DUMP_LOG at 8.6 s (level 2) |
 | 9.5 s | TRACE |
@@ -242,7 +242,7 @@ about 41 % of raw after the shipped coder).
 | Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
 | Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c`; section 3a gives the full 2048-sample coder contract |
 | Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
-| Command burst | level 2: 128 CMD, one every 3 ms from 6.0 s; level 1: 12 CMD, one every 30 ms, NOP/CAL only | `trusted/bc/src/plan.c` |
+| Command burst | level 2: 128 CMD, ids 1-123 one every 3 ms from 6.0 s and ids 124-128 five TRACE requests at 7.4995 s; level 1: 12 CMD, one every 30 ms, NOP/CAL only | `trusted/bc/src/plan.c` |
 | ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
 | DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
 | TRACE | request at 9.5 s; reply 64 events, monotonic, known kinds/thread ids, paired ISR | check `trace` |

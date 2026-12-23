@@ -1,0 +1,79 @@
+--- a/src/logbook.c
++++ b/src/logbook.c
+@@ -62,34 +62,27 @@
+     return LOGBOOK_ENTRIES;
+ }
+ 
+-/* The flush's private copy of the ring and the meteo tag for the current part. logbook_flush
+- * fills them under log_lock (the copy) and with no lock held (the tag, from
+- * infobus_publish_seq()), so logbook_format() never takes info_lock with log_lock held. */
+-static uint8_t flush_ring[LOGBOOK_ENTRIES];
+-static bool flush_wrapped;
+-static uint16_t flush_seq;
+-
+-/* Format ring slot `index` in log order (oldest first) from the flush's copy of the ring.
+- * Called by logbook_flush() with no lock held: the locks are taken at the edges of the copy. */
++/* Called with log_lock held: format ring slot `index` in log order (oldest first). Each
++ * record is tagged with the meteo sequence that is current at format time (infobus_seq). */
+ size_t logbook_format(uint16_t index, char *out, size_t cap)
+ {
+-    uint16_t oldest = flush_wrapped ? entry_next : 0u;
++    uint16_t oldest = entry_wrapped ? entry_next : 0u;
+     uint16_t slot = (uint16_t)((oldest + index) % LOGBOOK_ENTRIES);
++    uint16_t seq = infobus_publish_seq();
+     uint8_t code;
+ 
+     if (cap < 2u) {
+         return 0;
+     }
+-    code = (uint8_t)((flush_ring[slot] + (flush_seq % 3u) * 3u) % 64u);
+-    out[0] = flush_ring[slot] == 0u && !flush_wrapped ? '-' : encode(code);
++    code = (uint8_t)((entries[slot] + (seq % 3u) * 3u) % 64u);
++    out[0] = entries[slot] == 0u && !entry_wrapped ? '-' : encode(code);
+     out[1] = '\0';
+     return 1u;
+ }
+ 
+ /* Send the last 512 log entries, oldest first, in parts of at most HALO_LOG_TEXT_MAX bytes.
+  * One part goes out every LOGBOOK_PART_DELAY_MS on the link, so a full flush takes about
+- * 120 ms. log_lock is held only to copy the ring; info_lock (the meteo sequence) is taken
+- * between the copies with no other lock held. */
++ * 120 ms. The ring stays locked for the whole flush. */
+ void logbook_flush(void)
+ {
+     uint16_t part = 0;
+@@ -97,14 +90,9 @@
+     uint8_t payload[HALO_LOG_HDR_LEN + HALO_LOG_TEXT_MAX];
+ 
+     k_mutex_lock(&log_lock, K_FOREVER);
+-    memcpy(flush_ring, entries, sizeof(flush_ring));
+-    flush_wrapped = entry_wrapped;
+-    k_mutex_unlock(&log_lock);
+-
+     while (cursor < LOGBOOK_ENTRIES) {
+         size_t filled = 0;
+ 
+-        flush_seq = infobus_publish_seq();
+         while (cursor < LOGBOOK_ENTRIES) {
+             char tmp[8u];
+             size_t n = logbook_format(cursor, tmp, sizeof(tmp));
+@@ -124,6 +112,7 @@
+             k_msleep(LOGBOOK_PART_DELAY_MS);
+         }
+     }
++    k_mutex_unlock(&log_lock);
+ }
+ 
+ /* The logbook thread: waits for a DUMP_LOG request and flushes the logbook. */
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -94,8 +94,8 @@
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+     k_mutex_lock(&info_lock, K_FOREVER);
+     infobus_publish_locked(&snap);
+-    k_mutex_unlock(&info_lock);
+     logbook_add_meteo(&snap);
++    k_mutex_unlock(&info_lock);
+ }
+ 
+ void meteo_thread(void *p1, void *p2, void *p3)

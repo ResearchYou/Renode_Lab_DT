@@ -551,8 +551,9 @@ def check_trace(log: LogData) -> tuple[bool, str]:
     if not log.trace:
         return False, "no TRACE line in the log"
     problems: list[str] = []
-    if len(log.trace) > 1:
-        problems.append(f"{len(log.trace)} TRACE replies in the log")
+    requests = sum(1 for rec in log.cmd if rec.get("op") == halo_ref.OP_TRACE)
+    if len(log.trace) != requests:
+        problems.append(f"{len(log.trace)} TRACE replies for {requests} TRACE requests")
     for rec in log.trace:
         count = rec.get("count")
         events = rec.get("events", [])
@@ -594,7 +595,7 @@ def check_trace(log: LogData) -> tuple[bool, str]:
             problems.append(f"{depth} ISR enter(s) without exit")
     if problems:
         return False, "; ".join(problems)
-    return True, f"{TRACE_EVENTS} events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired"
+    return True, f"{len(log.trace)} reply(s) of {TRACE_EVENTS} events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired"
 
 
 def run_checks(text: str, level: int = 2) -> list[tuple[str, bool, str]]:

@@ -41,6 +41,13 @@ void plan_build_events(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN
         uint32_t id = (uint32_t)i + 1u; /* ids start at 1 */
 
         cmd_t_us[i] = PLAN_CMD_FIRST_US + (uint32_t)i * PLAN_CMD_STEP_US;
+#if CONFIG_HALO_LEVEL != 1
+        if (i >= PLAN_TAIL_TRACE_FIRST) {
+            /* Five TRACE requests sent together on the SYNC at 7.5 s. */
+            op = HALO_OP_TRACE;
+            cmd_t_us[i] = PLAN_TAIL_TRACE_US;
+        }
+#endif
         cmds[i].op = op;
         cmds[i].index = op == HALO_OP_PARAM_SET ? (uint8_t)(id % PLAN_PARAM_IDS) : PLAN_SET_NO_INDEX;
     }

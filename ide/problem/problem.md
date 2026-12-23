@@ -9,7 +9,7 @@
 
 HALO-7 is a stratospheric balloon gondola carrying a science payload.
 Its flight computer (FC) runs Zephyr and talks over two UART links to the gondola's trusted bus controller (BC), which owns the radio and the power switches.
-Every 10 ms the BC sends a SYNC frame and expects a housekeeping packet back within 2 ms; three missed packets in a row put the flight in safe mode and power-cycle the FC, losing the science of that pass.
+Every 10 ms the BC sends a SYNC frame and expects a housekeeping packet (HK) back within 2 ms; three missed packets in a row put the flight in safe mode and power-cycle the FC, losing the science of that pass.
 HALO-6 lost three passes the same way: the software worked on the bench and failed only when science blocks, a sensor calibration and a burst of ground commands arrived together.
 Your job is to fix the flight software before HALO-7 launches and prove the fix on this Renode integration bench.
 
@@ -62,13 +62,14 @@ Command ops:
 
 - 0 NOP: no effect.
 - 1 PARAM_SET: `arg` is index u8 << 24 | value u24, index < 64. The FC stores the value in its 64-entry parameter table and recomputes the table's CRC-16, which every ACK and HK carries. The table is all zero at boot.
+The `param_crc` in an HK must include every PARAM_SET whose ACK the BC had received before the SYNC that triggered that HK: for example, if the ACK for PARAM_SET id 10 arrived before the SYNC for frame 20, the HK for frame 20 carries the table with id 10 and all earlier acked PARAM_SETs applied.
 - 2 CAL (calibration): ask the meteo task to recompute the 64-point calibration table.
 - 3 DUMP_LOG: send the logbook in LOG parts.
 - 4 TRACE: send the last 64 trace-ring events.
 
 `param_crc` is CRC-16/CCITT-FALSE over the 256 bytes of the parameter table (the 64 `uint32` entries in order, each little-endian).
 
-A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds are 1 switch-in, 2 switch-out, 3 ISR enter, 4 ISR exit, 5 lock wait, 6 lock take, 7 lock give, 8 mark. Thread ids 0..7 are the table in `firmware/include/halo.h`.
+A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds are 1 switch-in, 2 switch-out, 3 interrupt service routine (ISR) enter, 4 ISR exit, 5 lock wait, 6 lock take, 7 lock give, 8 mark. Thread ids 0..7 are the table in `firmware/include/halo.h`.
 
 ### Meteo and science contracts
 
@@ -93,7 +94,7 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 The plan differs by level:
 
 - Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 12-command burst from 6.0 s, one CMD every 30 ms (NOP and CAL only, no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
-- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command burst from 6.0 s, one CMD every 3 ms (PARAM_SET, PARAM_SET, NOP and CAL repeating); DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
+- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command burst from 6.0 s, one CMD every 3 ms (PARAM_SET, PARAM_SET, NOP and CAL repeating) with its last five commands sent as TRACE requests at 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
 
 ## The flight software and files you edit
 
@@ -139,7 +140,7 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a slow 12-command burst arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table and its CRC-16), and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table and its CRC-16) with its last five commands sent as TRACE requests at 7.4995 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
 
 ## The eleven checks and scoring
 
@@ -173,7 +174,7 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 
 ## Where the hints are
 
-- `docs/hints.md`: an ordered 14-hint ladder (7 hints for level 1, then 7 for level 2), from a gentle symptom to a specific direction. No patch code.
+- `docs/hints.md`: an ordered 15-hint ladder (8 hints for level 1, then 7 for level 2), from a gentle symptom to a specific direction. No patch code.
 - `ide/problem/incidents/b1-cal.txt`, `ide/problem/incidents/b2-dump.txt` and `ide/problem/incidents/b3-uplink.txt`: three HALO-6 incident extracts from a level 2 starter run. Each is the BC's evidence window around one failure: the first late HK in the CAL at 3.0 s, the DUMP_LOG request at 7.0 s with the HKs that follow, and the late HKs of the command burst from 6.0 s.
 - `docs/SCENARIO.md`: the design spec (topology, protocol, plan, timing and fault schedule).
 
