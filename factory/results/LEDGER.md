@@ -283,3 +283,16 @@ gateway or test station (first suspect: the three GETs collide and nobody retrie
 Renode limit. (3) Three stations cost 9 wall s per virtual s (1083 s for 120 s), four times
 the 5-minute budget; the test station prints `POLLS n=16384` every 6.5 virtual s, so it polls
 in a loop instead of sleeping.
+
+### Check-in 07:14 (2026-12-23): still no DeepSeek capacity
+
+| What | Result | Evidence |
+|---|---|---|
+| FEP engine | Not back, 3 h 26 min after the restart. Gateway answered 502 `upstream unavailable` from 07:14 to 07:20, then nothing again; both engines down on the exporter the whole time; token file re-minted at 06:54 | probes 07:14-07:26 |
+| Metered provider | One-word probe: `Authentication Fails (governor)` again | delegate probe, session `c400af8d-7726-4b3e-ad4a-49f66d7fb645` |
+| SkyPatch `run_gateway.sh` (reviewer fix): default VIRT_S evaluated, Renode stdin held open | `bash run_gateway.sh 1` with nothing set: exit 0, `transfer: PASS`, `done_s=45.228`, 111 s Renode wall, 0.77 GB peak. skypatch e87b6c0 | rv-sp-n1-default |
+| Persona history rebuilt from `cloud_s1:/srv/lab/runs/p-*` | 89 sessions, 956 runs. Six rounds had lost their result directories (36 sessions): yubikey l3c 6/6 passed, ghosttag gt12 5/5, aqualine r1 7/7, aqualine r2 7/7, ghosttag gt14 5/5, yubikey bt02 6/6. Persona names, hints and SUS of those rounds are gone | `results/personas/RECOVERED-ROUNDS.md`, `recovered/p-runs.tsv` |
+
+Finding for the thesis: AquaLine already had two persona rounds before the wipe (14 sessions,
+all passed, 1 to 5 twin runs each, 152 s and 2.1 GiB per run), so its next round is round 3,
+not round 1.

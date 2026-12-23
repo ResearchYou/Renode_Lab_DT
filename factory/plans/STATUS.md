@@ -4,20 +4,21 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 05:40 (relay time).
+Last update: 2026-12-23 07:30 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
 the restart check the engine is back before relaunching.
 
 **No DeepSeek capacity since 04:00 on 2026-12-23.** The FEP engine has not come back
-(05:17: the tunnel listens on 19132 and returns an empty reply; the cloud_s3 exporter has
-`deepseek_up 0`, router, gateway and both workers 0; the owner token file was re-minted at
-04:53). The metered provider was tried as the fallback at 05:16 with two workers (yk08,
-qn04): both failed at the first request with `Authentication Fails (governor)`, so its API
-key is not accepted. Both are the owner's to fix. Until one of them answers, a check-in
-does only reviewer work on the cluster. First thing every check-in: `curl /v1/models` on
-the tunnel with the owner token; when it returns 200, relaunch as below on FEP.
+(07:14-07:20 the gateway answered 502 `upstream unavailable`, then stopped answering again;
+both engines are down on the cloud_s3 exporter; the owner token file was re-minted at 04:53
+and 06:54, so something is trying). The metered provider rejects its API key
+(`Authentication Fails (governor)`, tried 05:16 and 07:23). Both are the owner's to fix.
+Until one of them answers, a check-in does only reviewer work on the cluster. First thing
+every check-in: `curl /v1/models` on the tunnel with the owner token; when it returns 200,
+relaunch as below on FEP. Do not probe the metered provider again before the owner says the
+key is fixed.
 
 To relaunch when the engine answers (briefs in `~/lab-reports/20261223/briefs/`):
 
@@ -26,7 +27,7 @@ To relaunch when the engine answers (briefs in `~/lab-reports/20261223/briefs/`)
 | yk08 | `c-yk08.txt` (the w1 brief plus "continue from the worktree") | Dockerfile, build_firmware.sh, entrypoint.sh changed; new `harness/`, `scenario.yaml`, `docs/hints.md`; no cluster run yet |
 | qn04 | `c-qn04.txt` (same) | half-written starter: CMakeLists changed, `main.c` deleted, new `app.overlay`, `include/`, `prj.conf`, `src/`, `tests/`; no cluster run yet |
 | ps04 | `w1-ps04.txt` plus the same continuation paragraph | nothing (a `__pycache__`) |
-| sp05 | `c-sp05.txt` (the w1 brief plus the stdin change) | nothing |
+| sp05 | `c-sp05.txt` (the w1 brief plus what the reviewer already fixed) | clean; `run_gateway.sh` fix committed |
 | bms05 | `w1-bms05.txt` | nothing |
 | aqualine | to write: core-level validator finding (`as-aql-image-reference-core`: reference fails `corrupt-frame-rejected`, `busy-retry`, `noise-resync`), contract inventory, measurements | clean |
 | halo | to write: contract inventory, hints.md, then a persona round on `hc04-l1` | clean |
@@ -40,13 +41,19 @@ gt16 is done: the cut worker had written everything; reviewed against the goal c
 HALO: `halo:hc04-l1` and `hc04-l2` verified (reference 11/11 on both, starters 9/11 and
 7/11; ledger).
 
-Running at 05:40: nothing.
+Running at 07:30: nothing.
 
-SkyPatch memory probe done (ledger, "SkyPatch memory probe"): holding Renode's stdin open
-takes one station from 2.39 GB to 0.77 GB and three stations from OOM at 4 GiB to 0.90 GB.
-Three stations still fail, for other reasons: no transfer starts (all `bytes=0` at 120
-virtual s) and the run takes 1083 s wall. sp05's brief (`c-sp05.txt`) now includes the stdin
-change; the multi-station stall and the polling test station are the task after it.
+Reviewer work done while the engine is down (ledger, check-ins 05:14 and 07:14):
+- SkyPatch: `run_gateway.sh` default and memory fixed and pushed (`rv-sp-n1-default`: PASS,
+  0.77 GB). Three stations still fail: no transfer starts (`rv-sp-n3-v120-stdin`, all
+  `bytes=0` at 120 virtual s) and the run takes 1083 s wall. sp05 (`c-sp05.txt`) keeps the
+  rest of its task; the multi-station stall and the polling test station are the task after.
+- Persona history rebuilt from the cluster: `results/personas/RECOVERED-ROUNDS.md`. AquaLine
+  had two rounds before the wipe, so its next round is round 3.
+
+Reviewer work still open without workers: read the yk08 leftovers in `~/lab-wt/yubikey`
+against the yk08 goal check (the worker may have been close, as gt16 was); the AquaLine
+core-level finding (`as-aql-image-reference-core`).
 
 ## Where things are
 
@@ -104,8 +111,9 @@ in the brief, then pushes.
    `PATH=~/lab-sessions/venv/bin:$PATH python factory/personas/session.py start ...`.
 3. SkyPatch with three stations: why no transfer starts (`rv-sp-n3-v120-stdin`), and the
    test station's polling loop (9 wall s per virtual s). One worker task after sp05.
-4. Persona rounds: AquaLine round 1, YubiKey level 3 on `yk08`, GhostTag round 9 on `gt15`.
-5. Reconstruct the 12-15/12-16 ledger rows from `/srv/lab/runs` (persona `p-*` runs first).
+4. Persona rounds: AquaLine round 3, YubiKey level 3 on `yk08`, GhostTag round 9 on `gt15`.
+5. Reconstruct the 12-15/12-16 ledger rows from `/srv/lab/runs`: persona runs done
+   (`RECOVERED-ROUNDS.md`); goal-check runs `g<epoch>-*` still to do.
 6. Promote each `*/recovered` branch to its canonical name once its wave-1 goal check passes
    (owner agreed, 2026-12-23). Main stays a barebones blueprint.
 7. Scenarios not started: VanGate (CAN gateway) and UnderDeck (quad) from their spikes, then
