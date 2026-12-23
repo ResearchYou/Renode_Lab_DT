@@ -630,7 +630,7 @@ section 11 of `docs/SCENARIO.md` changed.
 | reference | exit 0, 15/15 (on the digest before the last wording edit) | bms07-ref |
 | starter, final digest | exit 1, 3/15, same three ids as bms05-starter | bms07-rv-starter |
 | surface, final digest | new statement, `/workspace/renode` holds only README.md, no `rp2040` | bms07-surface2 |
-| reference, final digest | queued at the quota when this was written | bms07-rv-ref |
+| reference, final digest | exit 0, 15/15 | bms07-rv-ref |
 
 ### GhostTag persona round 11 on `gt17` (13:03-13:28)
 
@@ -643,3 +643,23 @@ slot" paragraph. Two findings were ours: the session's `check` took no path argu
 (`twin.py` fixed) and the round was launched with a hand-written compile line instead of the
 image's `check.sh`, so the persona's local check skipped the object inspection (README fixed;
 `gt17-rv-checksh` shows the image's script works).
+
+### HALO persona round 1 on `hc06-l1` (13:25-13:36)
+
+Six of six passed in their first 30-minute block, no hint, mean SUS 67.5 (Darius 47.5: "huge
+problem statement before the one thing that mattered"). Four personas changed 16 to 26 lines
+(one lock type). Checked findings in `results/personas/halo/README.md`; the main one: the
+seeded `prj.conf` says `CONFIG_HALO_LEVEL=2` in the level-1 image, the trusted run overrides
+it, and four of six did not know which level they were on (two repaired level-2 faults the
+image never exercises). Task hc07 dispatched 13:38.
+
+Method note (also in that README): across YubiKey rounds 8 and 9, GhostTag 11 and HALO 1,
+23 of 23 sessions passed and none took a hint. Persona rounds are a text, configuration and
+grader review; they do not measure difficulty for a human novice, and the hint ladders are
+untested. Manifest difficulty and time estimates stay estimates until humans try the labs.
+
+### gt18 and hc07 dispatched, AquaLine persona round 3 started (13:38)
+
+gt18 (GhostTag): preconditions for the checks a dead firmware passes, uncertain-slot diagram
+and worked example, check output, gateway logs in the report. hc07 (HALO): level consistency
+and wording. AquaLine round 3 on `aql10` with six personas, full level.
