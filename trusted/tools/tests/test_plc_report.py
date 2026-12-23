@@ -177,6 +177,23 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     assert len(results) == len(plc_report.CHECKS)
 
 
+def test_core_level_omits_checks_for_faults_not_injected(tmp_path: Path) -> None:
+    """At LAB_LEVEL=core gen_resc.py sets faults=0x02 (F2 only): the F1, F3 and F5 checks are
+    absent from the results (not failed), while every check the core level can inject stays."""
+    log = Log()
+    for unit, lines in log.lines.items():
+        log.lines[unit] = [text.replace("faults=0x17", "faults=0x02") for text in lines]
+    seconds(log, 2)
+    log.write(tmp_path)
+    results = run(tmp_path)
+    for absent in ("corrupt-frame-rejected", "busy-retry", "noise-resync"):
+        assert absent not in results
+    assert len(results) == len(plc_report.CHECKS) - 3
+    for present in ("response-timeout", "offline-detected", "failsafe-dose", "turbidity-interlock",
+                    "level-band", "alarm-word", "crc-valid", "poll-coverage"):
+        assert present in results
+
+
 def test_multi_register_apply_is_split_per_register(tmp_path: Path) -> None:
     """The HMI line of one FC 0x10 write carries every register value; each is applied at its
     own address, so the alarm bits and the heartbeat are both seen."""
