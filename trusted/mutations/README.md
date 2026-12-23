@@ -20,7 +20,7 @@ is therefore omitted; `level_no_hysteresis` is the mutant for that rule.
 - `dose_p_only` (reference): "The output is `integral + CHLORINE_PI_KP * error`" with `CHLORINE_PI_KI` integrating over `dt` — drops the integral term.
 - `dose_no_clamp` (reference): "The output is `integral + CHLORINE_PI_KP * error`, clamped to 0..400 mL/h (`CHLORINE_DOSE_MAX_ML_H`)" — returns the raw rounded value without the clamp.
 - `dose_no_antiwindup` (reference): "anti-windup (one line): if this call's candidate output `integral_new + Kp * error` would exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator for this call (discard `integral_new`)" — removes the anti-windup block.
-- `dose_wrong_target` (reference): "the error in mg/L is `error = (CHLORINE_TARGET_X100 - cl_x100) / 100.0f`" (target 0.80 mg/L) — targets 1.00 mg/L instead.
+- `dose_wrong_target` (reference): "the error in mg/L is `error = (CHLORINE_TARGET_X100 - cl_x100) / 100.0f`" (target 0.80 mg/L) — targets 1.00 mg/L instead; `chlorine-band` now checks the settled 19..25 s mean against 61.0 +/- 1.5 x100, and it reads 63.5 (`aql13-b2-dose_wrong_target`).
 - `dose_constant` (reference): "hold 0.80 mg/L with the PI, not with a constant" — sets `error = 0`, giving the fixed 190 mL/h base dose.
 - `dose_no_reset_after_failsafe` (reference): "When the analyzer becomes valid again the first valid call resets the integrator to the 190 mL/h base dose and has `dt = 0`" — leaves the integrator at the 180 mL/h fail-safe value after recovery.
 - `failsafe_missing` (reference): "while `in->cl_valid == false` dose the fail-safe **180 mL/h** (`CHLORINE_DOSE_FAILSAFE_ML_H`)" — returns/holds 190 mL/h instead of 180 mL/h while invalid.

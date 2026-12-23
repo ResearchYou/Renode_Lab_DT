@@ -6,7 +6,7 @@ dose_no_antiwindup:
 dose_no_clamp:
 dose_no_reset_after_failsafe:
 dose_p_only: dose-response
-dose_wrong_target: crc-valid
+dose_wrong_target: chlorine-band
 failsafe_missing: crc-valid failsafe-dose
 interlock_ignored: alarm-word turbidity-interlock
 interlock_invalid_clears:
