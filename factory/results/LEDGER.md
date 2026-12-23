@@ -986,3 +986,61 @@ with a 100-sample confirmation, one (first-time C programmer persona) ran out of
 a single run. Twin runs of 4 to 9 minutes were named as the worst moment.
 
 hc08 and bms08 are past their limits and writing their reports; cancel at 17:40 if silent.
+
+### hc08, HALO level 2 enforces its bugs (FEP worker, 14:26-17:22, limit 120 min; reviewed 17:51)
+
+halo 946b38d, pushed; images `halo:hc08-l1` (`sha256:fb13ae1f...`), `hc08-l2`
+(`sha256:ff9a970e...`). The worker ran 56 minutes over its limit and did not run the goal
+check on images; the reviewer did:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference, both levels | exit 0, 11 of 11 | hc08-rv-ref-l1, hc08-rv-ref-l2 |
+| b. starters | level 1 fails `hk-deadline`, `hk-latency`; level 2 those and `dump-log`, `no-safe-mode` | hc08-rv-starter-l1, -l2 |
+| c, d. matrix, 13 entries | 13 of 13 as `EXPECTED`: `ref_plus_b1`, `ref_plus_b3` and `persona_min` fail `hk-deadline`/`hk-latency`, `ref_plus_b2` fails six checks, `no_lock` fails nothing | hc08-rv-matrix (868 s, 3.7 GiB) |
+| e. Kconfig help names no bug | grep prints nothing | |
+
+How B3 became observable: a firmware that executes commands in the interrupt handler was
+never late, because the compiler had removed the expensive part of `PARAM_SET` (dead-store
+elimination; disassembly in `hc08-objdump`). The plan now sends its last five burst commands
+as TRACE requests at 7.4995 s, just before the 7.5 s SYNC; answering them in the handler
+delays the housekeeping frame by 5.6 ms. `check_trace` went from "at most one TRACE reply"
+to "one reply per request"; no threshold changed. Level 1's plan is unchanged.
+
+`no_lock` (all three lock pairs removed from the reference) passes 11 of 11: the snapshot is
+16 bytes and the compiler copies it with one load-multiple/store-multiple pair at every
+optimisation level tried (`hc08-objdump2`, `-objdump3`), so no interleaving can mix fields.
+This refines the rule of 14:26: **a surviving mutant is a defect of the grader unless it is
+shown to be equivalent on the target**; this one is equivalent, and what is wrong is any
+sentence in the statement or hints that says the lock is needed for consistency. To check
+in the next HALO task together with round 3's findings. (A participant may now "repair" the
+priority inversion by deleting the lock. On this target that is correct engineering by
+accident of the compiler; whether the lab should make the lock necessary, with a snapshot
+that cannot be copied in one instruction, is an open design question.)
+
+My slip in this review: the first four image runs failed at once because a shell function
+passed `--firmware DIR` as one word (zsh does not split unquoted variables); rerun inline.
+
+### bms08, VoltChain mutation matrix (FEP worker, 14:38-17:30, limit 150 min; reviewed 17:51)
+
+bms b943e46, pushed. 16 mutants on `bms:bms07`, 17 runs. Reviewer: three mutants rebuilt
+from the patch files and rerun (`bms08-rv-crc-not-checked` 15 of 15, `-comms-loss-ignored`
+fails `comms-loss`, `-soc-sign` fails `soc-accuracy`): as `EXPECTED`; `compare` OK for all
+16; nothing changed under `reference/`, `firmware/` or `check_bms.py`.
+
+**Five of sixteen firmwares that break a rule of the statement score 15 of 15:**
+
+| Mutant | Why nothing fails |
+|---|---|
+| `crc_not_checked` | the plan's one bad-CRC frame (F5) is dropped by a trusted CMU before the BMU sees it |
+| `no_retry` | no request the statement says to retry ever times out |
+| `stale_record_used` | no CMU ever answers with a repeated sequence number |
+| `open_under_load` | the current never exceeds 50.0 A (the check is strict `> 50 A`) and the mains never open: `contactor-under-load` says "no contactor opening" for every firmware, the reference included |
+| `soc_no_ocv` | without OCV correction the error is 1.13 %, inside the 2 % tolerance |
+
+Never failed by any mutant: `chain-crc`, `contactor-under-load`, `chain-utilization`.
+This is the same class as HALO's finding, larger: the checks exist and have thresholds, but
+the scenario never puts the firmware in the situation. Three persona rounds would not have
+found it (a persona that implements the rule passes, one that does not also passes).
+bms09 (FEP, bb7d4a16, dispatched 17:52): one plan change per rule, reference at 15 of 15
+after each, the 11 killed mutants still killed.
