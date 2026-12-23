@@ -1,0 +1,28 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -50,6 +50,7 @@
+ } auth_pair_t;
+ 
+ static auth_pair_t replay_ring[TOKEN_REPLAY_WINDOW];
++static uint8_t replay_seq[TOKEN_REPLAY_WINDOW];
+ static uint32_t replay_count;
+ static uint32_t replay_next;
+ static uint32_t auth_counter;
+@@ -146,8 +147,7 @@
+                                                           : TOKEN_REPLAY_WINDOW;
+ 
+     for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
++        if (replay_seq[i] == req->seq) {
+             return 1;
+         }
+         if (replay_ring[i].nonce < lowest_nonce) {
+@@ -162,6 +162,7 @@
+ static void auth_remember(const token_request_t *req)
+ {
+     replay_ring[replay_next].nonce = req->nonce;
++    replay_seq[replay_next] = req->seq;
+     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
+         replay_ring[replay_next].challenge[i] = req->challenge[i];
+     }

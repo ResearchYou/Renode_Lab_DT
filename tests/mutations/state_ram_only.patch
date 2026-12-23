@@ -1,0 +1,24 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -368,21 +368,6 @@
+  * message with uart_puts() when a write fails. */
+ static void persist_state(void)
+ {
+-    struct token_record rec;
+-
+-    record_from_state(&rec);
+-    for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+-        if (record_is_blank(slot)) {
+-            if (record_write(slot, &rec) != 0) {
+-                uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
+-            }
+-            return;
+-        }
+-    }
+-    flash_erase_sector1(0);
+-    if (record_write(0, &rec) != 0) {
+-        uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
+-    }
+ }
+ 
+ /* At boot, read the newest valid record back from flash into auth_counter and

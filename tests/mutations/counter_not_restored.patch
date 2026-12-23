@@ -1,0 +1,10 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -417,6 +417,7 @@
+     }
+     if (found) {
+         record_to_state(&newest);
++        auth_counter = 0U;
+         uart_puts("TOKEN: restored counter=");
+         uart_uint(auth_counter);
+         uart_puts(" pairs=");

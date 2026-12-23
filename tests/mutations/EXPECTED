@@ -1,0 +1,16 @@
+# mutant  failed check ids (comma separated, - means no check fails)
+state_ram_only low_nonce_not_full,replay_distance_2,replay_same_seq
+ring_not_restored replay_distance_2,replay_same_seq
+counter_not_restored low_nonce_not_full
+seq_is_identity replay_next_seq,replay_distance_2,replay_same_seq,replay_in_window
+nonce_only_identity nonce_new_challenge,nonce_last_byte,replay_stale
+challenge_prefix nonce_last_byte,replay_stale
+no_stale_rule replay_stale
+stale_when_not_full low_nonce_not_full
+ring_7 -
+replay_before_touch replay_no_touch
+cmd_before_crc -
+reject_counts replay_next_seq,replay_distance_2,replay_same_seq,replay_no_touch,replay_stale,replay_in_window
+touch_not_required replay_no_touch
+erase_every_auth flash_wear
+reads_slot_0 low_nonce_not_full,replay_distance_2,replay_same_seq

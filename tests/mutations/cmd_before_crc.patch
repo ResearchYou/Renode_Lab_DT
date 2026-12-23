@@ -1,0 +1,27 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -532,18 +532,18 @@
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+ 
+-    if (!token_validate_request(req)) {
++    if (req->cmd != TOKEN_CMD_GET_INFO && req->cmd != TOKEN_CMD_AUTH) {
++        token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CMD, auth_counter);
++        token_response_finalize(&rsp);
++        uart_puts("TOKEN: UNKNOWN_CMD\r\n");
++    } else if (!token_validate_request(req)) {
+         token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CRC, auth_counter);
+         token_response_finalize(&rsp);
+         uart_puts("TOKEN: BAD_CRC\r\n");
+     } else if (req->cmd == TOKEN_CMD_GET_INFO) {
+         handle_get_info(req, &rsp);
+-    } else if (req->cmd == TOKEN_CMD_AUTH) {
+-        handle_auth(req, &rsp, status);
+     } else {
+-        token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CMD, auth_counter);
+-        token_response_finalize(&rsp);
+-        uart_puts("TOKEN: UNKNOWN_CMD\r\n");
++        handle_auth(req, &rsp, status);
+     }
+ 
+     copy_to_words((const uint8_t *)&rsp);
