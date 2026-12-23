@@ -80,30 +80,36 @@ echo "== renode ($SECONDS_VIRT virtual s, S1..S6 + n7, F4+F5)" >&2
 rc=0
 # Renode --console launch modes, measured on qn05 with the reference station (same six
 # check lines in every mode; runs rmode-*):
-#   stdin held open + --plain: 213 s wall, 0.81 GB peak (274 s pod CPU; rmode-hold-plain)
-#   stdin held open:           453 s wall, 0.83 GB peak (532 s pod CPU; qn05-rv-ref)
-#   stdin at end of file:      176 s wall, 3.03 GB peak (441 s pod CPU; qn05-rv-ref-nostdin,
-#                              memory grows about 17 MB per wall second)
-# The default is hold + --plain: --plain only drops the console steering codes and holding
-# stdin open avoids the console log growth. Other probes with the same six lines: --plain
-# alone 190 s / 3.09 GB (rmode-plain), --hide-log 209 s / 3.32 GB (rmode-hidelog),
+#   stdin held open + --plain + --hide-log: 215 s wall, 0.82 GB peak (297 s pod CPU; default,
+#                                           rmode-hold-plain-hidelog)
+#   stdin held open + --plain:              213 s wall, 0.81 GB peak (274 s pod CPU; worker2,
+#                                           rmode-hold-plain)
+#   stdin held open:                        453 s wall, 0.83 GB peak (532 s pod CPU; qn05-rv-ref)
+#   stdin at end of file:                   176 s wall, 3.03 GB peak (441 s pod CPU;
+#                                           qn05-rv-ref-nostdin, memory grows about 17 MB/s)
+# The default keeps stdin open so the console does not accumulate its log, and passes
+# --plain and --hide-log to cut console output processing. Other probes, same six lines:
+# --plain alone 190 s / 3.09 GB (rmode-plain), --hide-log 209 s / 3.32 GB (rmode-hidelog),
 # hold + --hide-log 235 s / 0.81 GB (rmode-hold-hidelog), --port 12345 without --console
-# 288 s / 0.84 GB (rmode-port), script -qfc pty 233 s / 0.82 GB (rmode-pty). Give the run
-# 4 GiB anyway. QN_RENODE_MODE=hold|closed (or QN_RENODE_STDIN=hold|closed) selects an old
-# mode without --plain; the default is QN_RENODE_MODE=hold-plain.
+# 288 s / 0.84 GB (rmode-port), script -qfc pty 233 s / 0.82 GB (rmode-pty), hold + plain
+# + hide-log + hide-analyzers 273 s / 0.81 GB on a loaded worker (rmode-hold-all). Give
+# the run 4 GiB anyway. QN_RENODE_MODE=hold-plain|hold|closed (or QN_RENODE_STDIN=hold|
+# closed) selects an old mode; the default is hold-plain-hidelog.
 MODE="${QN_RENODE_MODE:-}"
 if [ -z "$MODE" ]; then
     case "${QN_RENODE_STDIN:-}" in
         hold) MODE=hold ;;
         closed) MODE=closed ;;
-        *) MODE=hold-plain ;;
+        hold-plain) MODE=hold-plain ;;
+        *) MODE=hold-plain-hidelog ;;
     esac
 fi
 case "$MODE" in
-    hold-plain) renode_opts=(--plain); renode_hold=1 ;;
-    hold)       renode_opts=(); renode_hold=1 ;;
-    closed)     renode_opts=(); renode_hold=0 ;;
-    *) echo "unknown QN_RENODE_MODE=$MODE (want hold-plain, hold, closed)" >&2; exit 2 ;;
+    hold-plain-hidelog) renode_opts=(--plain --hide-log); renode_hold=1 ;;
+    hold-plain)         renode_opts=(--plain); renode_hold=1 ;;
+    hold)               renode_opts=(); renode_hold=1 ;;
+    closed)             renode_opts=(); renode_hold=0 ;;
+    *) echo "unknown QN_RENODE_MODE=$MODE (want hold-plain-hidelog, hold-plain, hold, closed)" >&2; exit 2 ;;
 esac
 renode_cmd=(timeout "$RENODE_TIMEOUT" /usr/bin/time -v -o "$WORK/run/time.txt"
     renode --disable-xwt --console "${renode_opts[@]}" "$WORK/run/quakenet.resc")
