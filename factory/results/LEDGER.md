@@ -347,3 +347,10 @@ printed; goes into the image-and-harness task.
 
 Cost on the metered provider: balance 4.31 -> 4.04 USD between 11:00 and 11:12, with qn04
 finished and ps04 twelve minutes in.
+
+### Check-in 11:14 (2026-12-23): FEP back, wave 2 dispatched
+
+FEP answered 200 at 11:14 (down 04:00 to about 11:10, seven hours, not the half hour the
+owner expects; told the owner). Dispatched on FEP at 11:30: sp05, aql10, hc05, qn05, gt17, and
+the YubiKey persona round on `yk08` (six sessions). ps04 and bms05 stay on the metered
+provider where they started (balance 4.01 USD at 11:14).
