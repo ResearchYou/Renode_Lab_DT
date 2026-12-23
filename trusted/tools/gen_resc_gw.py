@@ -33,7 +33,7 @@ IMAGES = ("v1-a", "v1-b", "v2-a", "v2-b", "v2-bad")
 PLAN_T_MS = 5000
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
-SECONDS = 120.0
+SECONDS = 50.0
 
 
 def load_image_lines(image_dir: Path) -> list[str]:

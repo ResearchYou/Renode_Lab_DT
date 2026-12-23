@@ -7,6 +7,8 @@ usage:
 from __future__ import annotations
 
 import importlib.util
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -100,3 +102,32 @@ def test_script_loads_images_stations_and_plan(tmp_path: Path) -> None:
     assert 'emulation CreateUARTHub "radio"' in script
     assert 'connector Connect sysbus.usart3 radio' in script
     assert 'emulation RunFor "00:00:50.000000"' in script
+
+
+def test_gen_resc_default_seconds_is_50(tmp_path: Path) -> None:
+    assert GEN.SECONDS == 50.0
+    images = tmp_path / "img"
+    images.mkdir()
+    for name in GEN.IMAGES:
+        (images / f"{name}.bin").write_bytes(b"\0" * 16)
+    script = GEN.build_script(tmp_path / "gw.elf", tmp_path / "ts.elf", images, 1,
+                              tmp_path).text()
+    assert 'emulation RunFor "00:00:50.000000"' in script
+
+
+def test_run_gateway_default_virt_s_is_evaluated() -> None:
+    script = TOOLS / "run_gateway.sh"
+    env = dict(os.environ)
+    env.pop("VIRT_S", None)
+    expected = {1: "50", 2: "85", 3: "120"}
+    for n, want in expected.items():
+        proc = subprocess.run(
+            ["bash", str(script), "--print-default-virt-s", str(n)],
+            capture_output=True, text=True, check=True, env=env,
+        )
+        assert proc.stdout.strip() == want
+    bad = subprocess.run(
+        ["bash", str(script), "--print-default-virt-s", "4"],
+        capture_output=True, text=True, env=env,
+    )
+    assert bad.returncode == 2

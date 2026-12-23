@@ -21,6 +21,9 @@ station firmware reimplements the same code; this tree is the contract it is com
 | `tools/sign_image.py` | Signs a slot image (ECDSA P-256 over SHA-256 with the header's sha256 field as the prehashed message); `--dummy N` makes the deterministic payload; `--marker bad` marks the health-check payload; `--truncate N` cuts payload bytes after signing; `--gen-key` creates a key pair |
 | `tools/gen_keys.py` | Generates the two committed test keys (`keys/sign.key*.pem`, `keys/forged.key.pem`) |
 | `tools/make_images.sh OUT` | Builds v0/v1/v2 for slots A and B, `v2-bad`, `forged` (second key), `truncated` (4 KiB cut, header unchanged) and prints one line per image: name, size, sha256, `verify=ok\|bad` |
+| `tools/check_skypatch.py` | Validator of the 11 spec section 7 checks over the gateway log, power-cut driver log, station logs and the final flash dumps; writes `results.json` and `report.html` with labkit and exits 0 only when all 11 pass (`--help` shows the inputs) |
+| `tools/check_transfer.py`, `tools/tests/test_check_transfer.py` | Gateway transfer checker (sp-04a) and its synthetic tests |
+| `tools/tests/test_check_skypatch.py` | One synthetic set passing all 11 checks and one failing set for each check, each failing exactly that check |
 | `keys/` | Committed test keys: `sign.key.pem` / `sign.key.pub.pem` (fleet test key), `forged.key.pem` / `forged.key.pub.pem` (attacker key) |
 
 ## Conventions
@@ -47,17 +50,20 @@ station firmware reimplements the same code; this tree is the contract it is com
 Everything runs on the cluster, never on a workstation:
 
 ```bash
-./.lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --firmware-path /work/trusted --cpu 1 --mem 1Gi --cmd 'cp -r /work/trusted /tmp/t && cd /tmp/t/tests && make -s && ./test_main && python3 -m pytest -q -p no:cacheprovider'
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --firmware-path /work/trusted --cpu 1 --mem 1Gi --id <tag>-pytest --out ~/lab-runs/<tag>/pytest --cmd 'cp -r /work/trusted /tmp/t && cd /tmp/t/tests && make -s && ./test_main && make -s sp_trace && cd .. && python3 -m pytest -q -p no:cacheprovider tests tools/tests'
 ```
 
 The tests build `test_main` and `sp_trace` with `make` in `tests/`, then run the C unit tests and
-pytest (`test_equivalence.py`, `test_sp_ref.py`, `test_tools.py`). `test_main` prints `PASS`/`FAIL`
-per test and a summary and exits 0 only when all pass.
+pytest (`tests/test_equivalence.py`, `tests/test_sp_ref.py`, `tests/test_tools.py`,
+`tests/test_gateway_tools.py`, `tools/tests/test_check_transfer.py`,
+`tools/tests/test_check_skypatch.py`). `test_main` prints `PASS`/`FAIL` per test and a summary
+and exits 0 only when all pass. (There is no `./.lab` wrapper in this worktree; `lab` is the
+cluster command.)
 
 ARM check:
 
 ```bash
-./.lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --firmware-path /work/trusted --cpu 1 --mem 1Gi --cmd 'cd /work/trusted/common && for f in *.c; do arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -O2 -Wall -Wextra -Werror -c "$f" -o /tmp/x.o || echo "ARMFAIL $f"; done; echo arm-done'
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --firmware-path /work/trusted --cpu 1 --mem 1Gi --id <tag>-arm --out ~/lab-runs/<tag>/arm --cmd 'cd /work/trusted/common && for f in *.c; do arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -O2 -Wall -Wextra -Werror -c "$f" -o /tmp/x.o || echo "ARMFAIL $f"; done; echo arm-done'
 ```
 
 ## `make_images.sh` output
@@ -116,19 +122,20 @@ at VIRT_S=<S>s` (FAIL).
 
 ### VIRT_S
 
-`run_gateway.sh N` runs for `VIRT_S` virtual seconds, default 30, settable from the environment
-(`VIRT_S=12 bash tools/run_gateway.sh 1`); `gen_resc_gw.py --seconds` writes it into the `.resc`.
-30 s because Renode's RSS grows with virtual time (see below) and the 1.3 KB images finish by
-about 7 virtual s in a one-station run (`ora-sp04a` dbg84: `st=1 sha=ok` at 7 s); a longer run
-only buys RSS. The current full 62 KB v2-b images need more than 30 s (see the runs below).
+`run_gateway.sh N` runs for `VIRT_S` virtual seconds, default `15 + 35 * N` (50 for one station,
+85 for two, 120 for three), settable from the environment (`VIRT_S=12 bash tools/run_gateway.sh
+1`); `gen_resc_gw.py --seconds` writes it into the `.resc` (its own default is 50, matching
+`check_transfer.py`'s `DEFAULT_VIRT_S`). One 62,464-byte image is ~32.5 s of airtime at
+1,920 B/s plus the pacing gaps, so 50 s lets a one-station transfer finish. The default arithmetic
+is tested by `tests/test_gateway_tools.py` (`run_gateway.sh --print-default-virt-s N` prints it
+without building or running Renode).
 
 ### Runs
 
-All on `renode-lab/base:zephyr4.4.1-renode1.16.1`, 4 CPU / 4 GiB. The runs were failing
-(`transfer: FAIL`): the gateway stopped after about 38 KB of the 62,464-byte image
-(`st=1 bytes=0 done_s=- sha=bad`, `not-done st=1 transfer still running at VIRT_S=30s`,
-`window_max=1640 limit=1920 virt_s=30`). Numbers are from the `@@LAB_METRICS@@` lines and
-`run_gateway.sh`'s `wall_ms`/`peak_kib`.
+All on `renode-lab/base:zephyr4.4.1-renode1.16.1`, 4 CPU / 4 GiB. Numbers are from the
+`@@LAB_METRICS@@` lines and `run_gateway.sh`'s `wall_ms`/`peak_kib`. The old `sp04a-one*` runs
+used `VIRT_S=30` and closed Renode's stdin; they stopped after ~38 KB of the 62,464-byte image
+(`not-done st=1 transfer still running at VIRT_S=30s`, `window_max=1640 limit=1920 virt_s=30`).
 
 | run | N | result | wall (`cmd_seconds`) | memory peak |
 |---|---|---|---|---|
@@ -136,20 +143,48 @@ All on `renode-lab/base:zephyr4.4.1-renode1.16.1`, 4 CPU / 4 GiB. The runs were 
 | `sp04a-one-g` (RX polled, noise injection) | 1 | FAIL, same point | 111.447 s (wall_ms=85568, peak_kib=1624948 in `sp04a-dbg4`) | 1,816,092,672 B (1.816 GB) |
 | `sp04a-one-h` (RX drained while pacing) | 1 | FAIL, same point | 121.726 s | 1,831,735,296 B (1.832 GB) |
 | `sp04a-one-i` (older-GET drop, 10 retries) | 1 | FAIL, 75 DATA, 38,400 bytes | 117.189 s (wall_ms=71868, peak_kib=1558608 in `sp04a-dbg7`) | 1,825,431,552 B (1.825 GB) |
-| `sp04a-three` | 3 | not run | - | - |
+| `as-sp-gw-n1` (default `VIRT_S` unevaluated) | 1 | FAIL exit 2, `VIRT_S must be a positive integer (got '15 + 35 * N')` | - | - |
+| `as-sp-gw-n1-v50` (`VIRT_S=50`, closed stdin) | 1 | PASS (`transfer: PASS`, `st=1 bytes=62464 done_s=45.228 sha=ok`) | 169.97 s (cmd 165.469 s; Renode `wall_ms=136015`) | 2,391,740,416 B peak (Renode `peak_kib=2291332`) |
+| `as-sp-gw-n3-v120` (`VIRT_S=120`, closed stdin) | 3 | FAIL OOMKilled at 4 GiB | 333.63 s | killed at 4 GiB |
+| `sp05-rv-gw1` (default `VIRT_S`, stdin held open) | 1 | PASS (`transfer: PASS`, `st=1 bytes=62464 done_s=45.228 sha=ok`) | 163.41 s (cmd 157.627 s; Renode `wall_ms=131389`) | 788,733,952 B (0.79 GB) |
 
 ### Known issue: memory
 
-Renode's RSS grows with virtual time: 880 MB at 20 s, 1.2 GB at 40 s, 2.1 GB longer (sp-04a2
-measurements); a 120-virtual-second run is killed. Own numbers, 30 virtual s with 5 machines
-(gateway + 1 station): 1.83 GB peak (`sp04a-one`), 1.82 GB (`sp04a-one-i`), Renode's own
-`peak_kib` 1,558,608-1,728,132 KiB and `wall_ms` 71-98 s. 30 s costs 1.8 GB; the 4 GiB limit is
-comfortable for 30 s but not for 120 s. That growth is the next task's subject and was not
-chased here.
+With Renode's stdin closed (`--console`), its heap grew with wall time: the 50 s one-station run
+`as-sp-gw-n1-v50` peaked at 2.39 GB and the 120 s three-station run `as-sp-gw-n3-v120` was
+OOMKilled at 4 GiB. `run_gateway.sh` now holds Renode's stdin open (`< <(sleep 7200)`); the
+one-station default run is in the table above (`sp05-rv-gw1`). The old `sp04a` measurements
+(1.8 GB at 30 s) were with stdin closed. Three stations at 120 virtual seconds were not
+re-measured here.
+
+### Validator (sp-05)
+
+`trusted/tools/check_skypatch.py` checks the 11 rules of spec section 7 over synthetic logs:
+the gateway log (existing `GW`/`GW_CRC_BAD` lines), the power-cut driver log (`DRV` lines),
+station logs (`TS` lines) and the final flash dumps (`FLASH` lines):
+
+```bash
+python3 trusted/tools/check_skypatch.py --gateway n3.log --driver driver.log \
+    --station stations.log --flash-dir flash/ --output /workspace/output
+```
+
+It writes `results.json` and `report.html` with labkit and exits 0 only when all 11 checks pass.
+Every failure names the station, the event and the log line that proves it. The gateway and test
+station lines are the formats above; the new lines for events no node logs yet are:
+
+| line | who writes it | fields |
+|---|---|---|
+| `DRV t=<us> CUT st=<id> reason=<label>` | power-cut driver before `machine Reset` | `t` virtual microseconds; `st` 1..3; `reason` token (`durable-40`, `commit`, `trial`) |
+| `TS t=<us> PROGRESS st=<id> off=<bytes>` | station update agent when it persists `ota_progress` to the journal | `st` 1..3; `off` durable byte offset |
+| `TS t=<us> ERASE st=<id> sector=<n>` | station bootloader/app flash code on every sector erase | `st` 1..3; `sector` 0..11 (sectors 1-2 journal, 5 slot A, 6 slot B) |
+| `TS t=<us> BOOT st=<id> ver=<v> slot=<s> trial=<0\|1> attempts=<a> id=<image>` | station bootloader before jumping to a slot | `ver` full `major<<16\|minor` or minor; `slot` 0=A 1=B; `trial`; `attempts` (durable count); `id` image id (extends the existing `TS ... BOOT st=<id>` line, which may omit fields) |
+| `TS t=<us> BOOT_HALT st=<id> reason=<token>` | station bootloader when neither slot verifies | `st`; `reason` token |
+| `TS t=<us> ROLLBACK st=<id> from=<slot> to=<slot> ver=<v> attempts=<a> id=<image>` | station bootloader after a failed trial falls back | slots like `BOOT`; `attempts` <= 3; `id` the failed image |
+| `FLASH st=<id> addr=<hex> data=<hex>` | power-cut driver flash dump at the end of the run (`sysbus ReadBytes`) | `st`; absolute STM32 address; hex bytes (chunks concatenate; 32-byte chunks in the tests). Must cover journal sectors 1-2 `0x08004000..0x0800BFFF` and the first 512 bytes of slots A `0x08020000` and B `0x08040000` |
 
 ### What sp-04b (raider, `.resc` driver) still needs
 
 The gateway has no raider hooks yet (no forged v0 / downgrade / truncated offer answers, no
 CONFIRMED sender on the gateway side; it logs CONFIRMED and RESULT when it receives them), no
-`machine Reset` driver, no flash dumps/validator. The test station does not write flash and
-never sends CONFIRMED.
+`machine Reset` driver and no flash dumps; `check_skypatch.py` has only been tested on synthetic
+logs. The test station does not write flash and never sends CONFIRMED.

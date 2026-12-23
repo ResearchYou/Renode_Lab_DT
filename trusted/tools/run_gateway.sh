@@ -16,6 +16,15 @@
 # on PASS.
 set -euo pipefail
 
+# Print the default virtual seconds for N and exit (used by the tools tests).
+if [ "$#" -eq 2 ] && [ "$1" = "--print-default-virt-s" ]; then
+    if ! [[ "$2" =~ ^[123]$ ]]; then
+        echo "usage: $0 --print-default-virt-s N   (N = 1..3)" >&2
+        exit 2
+    fi
+    echo "$((15 + 35 * $2))"
+    exit 0
+fi
 if [ "$#" -ne 1 ] || ! [[ "$1" =~ ^[123]$ ]]; then
     echo "usage: $0 N   (N = 1..3)" >&2
     exit 2
