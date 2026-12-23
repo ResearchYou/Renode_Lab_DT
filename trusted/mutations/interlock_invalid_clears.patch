@@ -1,0 +1,13 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -105,6 +105,10 @@
+                 valve_open = true;
+                 calm_since_us = 0u;
+             }
++        } else if (!in->turb_valid) {
++            storm_latched = false;
++            valve_open = true;
++            calm_since_us = 0u;
+         } else {
+             calm_since_us = 0u;
+         }

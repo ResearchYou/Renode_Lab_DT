@@ -1,0 +1,16 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -76,11 +76,8 @@
+     kp_term = CHLORINE_PI_KP * error;
+     integral = cl_integral + CHLORINE_PI_KI * error * dt_s;
+     candidate = integral + kp_term;
+-    /* Anti-windup: hold the integrator when the output saturates in the error's direction. */
+-    if ((candidate > (float)CHLORINE_DOSE_MAX_ML_H && error > 0.0f) ||
+-        (candidate < 0.0f && error < 0.0f)) {
+-        integral = cl_integral;
+-    }
++    /* Anti-windup removed: the integrator is not held while the output saturates. */
++    (void)candidate;
+     if (integral < 0.0f) {
+         integral = 0.0f;
+     } else if (integral > (float)CHLORINE_DOSE_MAX_ML_H) {

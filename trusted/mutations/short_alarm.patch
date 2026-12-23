@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -63,7 +63,7 @@
+      * when chlorine is outside 0.50..1.00 mg/L, bit 5 on a pump fault, and call
+      * sched_alarm_changed() when the word changes. A safe default is no alarm bits and
+      * state 0. */
+-    out->alarms = 0u;
++    out->alarms = 0x007Fu;
+     out->state = 0u;
+ }
+ 

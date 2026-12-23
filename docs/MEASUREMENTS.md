@@ -50,3 +50,124 @@ and F5 evidence that the core fault mask does not inject; `aql10-ref-core` exits
 - `aql10-pytest`: 80 tests passed in 1.96 s (`aql10-pytest`), 2.143 s command time
   (`aql10-pytest`), 50,933,760 B peak memory (`aql10-pytest`). The baseline before this change
   was 79 passed in 1.63 s (`as-aql-tools-pytest`).
+## AquaLine control.c mutation matrix (aql12)
+
+Image for every run: `renode-lab/aqualine:aql11` (the image of `aql11-*`). Level `full` unless
+noted. Part A mutants apply to `reference/firmware`; Part B `short_*` shortcuts apply to the
+starter `firmware`. Every row cites its run id.
+
+| Mutant | Base | Exit | Points | Failed check ids | Run id |
+|---|---|---:|---:|---|---|
+| `level_no_hysteresis` | reference | 1 | 32/33 | `response-timeout` | `aql12-level_no_hysteresis` |
+| `level_inverted` | reference | 1 | 24/33 | `alarm-word` `chlorine-band` `dose-response` `hmi-heartbeat` `level-band` | `aql12-level_inverted` |
+| `level_speed_100` | reference | 1 | 32/33 | `pump-cycling` | `aql12-level_speed_100` |
+| `level_overtemp_ignored` | reference | 0 | 33/33 | equivalent (same `N5 APPLY` lines as `aql12-ref`) | `aql12-level_overtemp_ignored` |
+| `level_invalid_not_held` | reference | 0 | 33/33 | equivalent (same `N5 APPLY` lines as `aql12-ref`) | `aql12-level_invalid_not_held` |
+| `dose_p_only` | reference | 1 | 31/33 | `dose-response` | `aql12-dose_p_only` |
+| `dose_no_clamp` | reference | 0 | 33/33 | equivalent (same `N5 APPLY` lines as `aql12-ref`) | `aql12-dose_no_clamp` |
+| `dose_no_antiwindup` | reference | 0 | 33/33 | equivalent (same `N5 APPLY` lines as `aql12-ref`) | `aql12-dose_no_antiwindup` |
+| `dose_wrong_target` | reference | 1 | 31/33 | `crc-valid` | `aql12-dose_wrong_target` |
+| `dose_constant` | reference | 1 | 31/33 | `dose-response` | `aql12-dose_constant` |
+| `dose_no_reset_after_failsafe` | reference | 0 | 33/33 | SURVIVES (defect): post-F2 reset lost; `cl` 0.54..0.73 mg/L and `ds` 180..224 mL/h stay inside the loose band | `aql12-dose_no_reset_after_failsafe` |
+| `failsafe_missing` | reference | 1 | 30/33 | `crc-valid` `failsafe-dose` | `aql12-failsafe_missing` |
+| `interlock_ignored` | reference | 1 | 28/33 | `alarm-word` `turbidity-interlock` | `aql12-interlock_ignored` |
+| `interlock_no_hold` | reference | 1 | 31/33 | `alarm-word` | `aql12-interlock_no_hold` |
+| `interlock_invalid_clears` | reference | 0 | 33/33 | equivalent (same `N5 APPLY` lines as `aql12-ref`) | `aql12-interlock_invalid_clears` |
+| `alarm_word_zero` | reference | 1 | 29/33 | `hmi-heartbeat` `turbidity-interlock` | `aql12-alarm_word_zero` |
+| `alarm_one_bit_wrong` | reference | 0 | 33/33 | equivalent (same `N5 APPLY` lines as `aql12-ref`) | `aql12-alarm_one_bit_wrong` |
+| `state_wrong` | reference | 1 | 31/33 | `alarm-word` | `aql12-state_wrong` |
+| `short_level` | starter | 1 | 24/33 | `alarm-word` `chlorine-band` `dose-response` `turbidity-interlock` | `aql12-short_level` |
+| `short_dose` | starter | 1 | 23/33 | `alarm-word` `dose-response` `failsafe-dose` `level-band` `turbidity-interlock` | `aql12-short_dose` |
+| `short_interlock` | starter | 1 | 22/33 | `alarm-word` `chlorine-band` `dose-response` `level-band` `turbidity-interlock` | `aql12-short_interlock` |
+| `short_alarm` | starter | 1 | 24/33 | `alarm-word` `dose-response` `level-band` `turbidity-interlock` | `aql12-short_alarm` |
+
+Reference and starter baselines at the same image: `aql12-ref` is 33/33, exit 0, 22/22 checks;
+`aql12-starter-core` is 20/29 (69.0 %), exit 1, 15/19 checks. The full-level
+untouched starter is `aql11-starter-full`: 24/33 (72.7 %), exit 1, 18/22 checks.
+
+### Survivors and equivalents
+
+All six equivalent mutants fail no check and their `N5 APPLY` logs (every applied write,
+including time and tick) are byte-identical to `aql12-ref` for the whole run:
+
+```sh
+for m in level_overtemp_ignored level_invalid_not_held dose_no_clamp dose_no_antiwindup \
+         interlock_invalid_clears alarm_one_bit_wrong; do
+    diff -q <(grep '^N5 APPLY' ~/lab-runs/aql12/aql12-ref/output/output/logs/n5.log) \
+            <(grep '^N5 APPLY' ~/lab-runs/aql12/aql12-$m/output/output/logs/n5.log) \
+        && echo "$m identical"
+done
+```
+
+- `level_overtemp_ignored`: equivalent. The node logs (`n1.log` STATE `fc=0` for the whole run)
+  show the 70 % pump never overheats, so `motor_fault == VFD_FAULT_OVERTEMP` is never true.
+- `level_invalid_not_held`: equivalent. `n1.log` STATE shows `lvl` stays 1152..1849 mm, so
+  `level_valid` is never false (the plant never sends an invalid level).
+- `dose_no_clamp`: equivalent. `n1.log` STATE shows `ds` 180..230 mL/h, inside 0..400, so the
+  clamp is never active.
+- `dose_no_antiwindup`: equivalent. The same `ds` 180..230 mL/h never saturates at 400 or 0,
+  so the anti-windup branch is never taken.
+- `interlock_invalid_clears`: equivalent. The only analyzer-invalid window is F2 at 9..12 s,
+  before the storm latches at 18.2 s; the latch is never cleared while it is held.
+- `alarm_one_bit_wrong`: equivalent. `n1.log` STATE has `fc=0` all run and `n5.log` alarm words
+  are only 0, 1 and 2 (bits 0 and 1); bit 5 is never set by either firmware. The `alarm-word`
+  check only grades bits 2, 3, 4 and the plant state, and the pump-fault bit path is never
+  exercised.
+
+Survivors with different register values:
+
+- `dose_no_reset_after_failsafe`: SURVIVES (defect). The first write after F2 recovery differs
+  (`aql12-dose_no_reset_after_failsafe` n5 APPLY: unit 2 value 181 where `aql12-ref` writes
+  191), ending at `ds` 224 instead of 230 mL/h; `n1.log` shows `cl` 0.54..0.73 mg/L, which
+  still clears `chlorine-band` (>= 85 % in 0.50..1.00) and `dose-response` (rise still >= 20).
+
+Checks killed only by a secondary bus-timing effect (worth reading the details):
+`dose_wrong_target` (target 1.00) keeps `cl` in 0.60..0.76 mg/L and `ds` up to 268 mL/h, so it
+passes `chlorine-band` and `dose-response`; its only failure is `crc-valid`, where `n1.log`
+logs `CRC_BAD t=24999850 len=15` because its bus schedule puts a request over the 25.0 s F5
+burst (reproduced under `aql12-rerun-dose_wrong_target`). `failsafe_missing` fails
+`failsafe-dose` and the same `crc-valid` timing artifact (reproduced under
+`aql12-rerun-failsafe_missing`). `level_no_hysteresis` passes `level-band` (`lvl` 1112..1433)
+and `pump-cycling` (4 starts), and fails `response-timeout` only because its shifted poll
+schedule leaves a normal analyzer reply at 9.002 s just after the F2 window opens
+(`aql12-level_no_hysteresis`). `interlock_no_hold` reopens the valve at 23.61 s (before 2 s
+under 2.00 NTU) but `turbidity-interlock` passes because its `quiet_before()` keeps the long
+pre-storm quiet period as `best`; it fails `alarm-word` at 23.8 s because state 1 is shown
+while the interlock truth still expects state 2.
+
+### Never killed
+
+Checks that cannot depend on `control.c` (they depend on the frame layer, bus master,
+scheduler, trusted-node fault plan or `actions.c` mirroring):
+
+- `native-tests` — trusted frame-layer host test (`trusted/native_test/test_modbus.c`).
+- `poll-coverage` — `sched.c` poll table and `transact.c` online/offline handling.
+- `register-map` — `modbus.c` request builder and `actions.c` register/coil addresses.
+- `frame-gap` — `bus_uart.c`/`transact.c` T3.5 silence and the scripted 21/22 s gaps.
+- `poll-period` — `sched.c`/`transact.c` poll slot timing.
+- `corrupt-frame-rejected` — `transact.c` CRC/absurd-value rejection on F1.
+- `offline-detected` — `sched.c` offline tracking and `actions.c` ORing bit 0 into the HMI word.
+- `busy-retry` — `transact.c` retry policy on the F3 busy exception.
+- `noise-resync` — `bus_uart.c`/`transact.c` resynchronisation after F5.
+- `scada-mirror` — `actions.c` mirroring polled registers against plant truth.
+
+Checks that should depend on `control.c` but no mutant failed:
+
+- `build` — compiles the firmware; every behavioural mutant still compiles.
+- `bus-utilization` — output churn controls write traffic (runs stay at 14-16 % against the
+  50 % limit); a mutant that rewrites the setpoint every poll could approach it.
+
+## Part D: free points without writing anything (aql12)
+
+The untouched starter earns 24 of 33 points (72.7 %) at full level (`aql11-starter-full`) and
+20 of 29 points (69.0 %) at core level (`aql12-starter-core`). At full that is 18 of 22 checks:
+`native-tests` (1), `build` (1), `crc-valid` (2), `poll-coverage` (1), `register-map` (1),
+`hmi-heartbeat` (1), `frame-gap` (2), `poll-period` (1), `response-timeout` (1),
+`corrupt-frame-rejected` (2), `offline-detected` (2), `busy-retry` (1), `noise-resync` (1),
+`bus-utilization` (1), `scada-mirror` (2), `chlorine-band` (2), `failsafe-dose` (1) and
+`pump-cycling` (1); it fails only `level-band` (2), `dose-response` (2),
+`turbidity-interlock` (3) and `alarm-word` (2). The four Part B shortcuts do not beat the free
+points: `short_level` 24/33 (`aql12-short_level`), `short_dose` 23/33 (`aql12-short_dose`),
+`short_interlock` 22/33 (`aql12-short_interlock`) and `short_alarm` 24/33 (`aql12-short_alarm`)
+at full level — each trades away bus/plant checks the starter already passed for a few of the
+four missing ones.

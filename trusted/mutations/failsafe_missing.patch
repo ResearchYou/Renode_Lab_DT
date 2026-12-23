@@ -1,0 +1,15 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -59,10 +59,10 @@
+     float integral;
+ 
+     if (!in->cl_valid) {
+-        cl_integral = (float)CHLORINE_DOSE_FAILSAFE_ML_H;
++        cl_integral = (float)CHLORINE_DOSE_BASE_ML_H;
+         cl_seen = false;
+         cl_last_us = now_us;
+-        out->dose_ml_h = CHLORINE_DOSE_FAILSAFE_ML_H;
++        out->dose_ml_h = CHLORINE_DOSE_BASE_ML_H;
+         return;
+     }
+     if (!cl_seen) {

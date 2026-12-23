@@ -1,0 +1,15 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -38,11 +38,7 @@
+ void control_level(struct control_outputs *out, const struct control_inputs *in)
+ {
+     if (in->level_valid) {
+-        if (in->level_mm < LEVEL_PUMP_ON_MM) {
+-            pump_on = true;
+-        } else if (in->level_mm > LEVEL_PUMP_OFF_MM) {
+-            pump_on = false;
+-        }
++        pump_on = in->level_mm < LEVEL_PUMP_ON_MM;
+     }
+     if (in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP) {
+         pump_on = false;

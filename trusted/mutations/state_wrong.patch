@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -138,7 +138,7 @@
+     if (storm_latched) {
+         out->state = PLANT_STATE_STORM_INTERLOCK;
+     } else if (!in->cl_valid) {
+-        out->state = PLANT_STATE_DEGRADED;
++        out->state = PLANT_STATE_NORMAL;
+     } else {
+         out->state = PLANT_STATE_NORMAL;
+     }

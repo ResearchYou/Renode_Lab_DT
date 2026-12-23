@@ -1,0 +1,23 @@
+# mutant: failed check ids (empty after colon = no check failed; SURVIVES/equivalent)
+alarm_one_bit_wrong:
+alarm_word_zero: hmi-heartbeat turbidity-interlock
+dose_constant: dose-response
+dose_no_antiwindup:
+dose_no_clamp:
+dose_no_reset_after_failsafe:
+dose_p_only: dose-response
+dose_wrong_target: crc-valid
+failsafe_missing: crc-valid failsafe-dose
+interlock_ignored: alarm-word turbidity-interlock
+interlock_invalid_clears:
+interlock_no_hold: alarm-word
+level_invalid_not_held:
+level_inverted: alarm-word chlorine-band dose-response hmi-heartbeat level-band
+level_no_hysteresis: response-timeout
+level_overtemp_ignored:
+level_speed_100: pump-cycling
+short_alarm: alarm-word dose-response level-band turbidity-interlock
+short_dose: alarm-word dose-response failsafe-dose level-band turbidity-interlock
+short_interlock: alarm-word chlorine-band dose-response level-band turbidity-interlock
+short_level: alarm-word chlorine-band dose-response turbidity-interlock
+state_wrong: alarm-word

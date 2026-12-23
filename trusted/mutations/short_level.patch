@@ -1,0 +1,13 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -24,8 +24,8 @@
+      * in between (no cycling). Stop the pump when the VFD reports an over-temperature fault
+      * (in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP). A safe default is pump off at
+      * 0 %. */
+-    out->pump_run = false;
+-    out->speed_pct = 0u;
++    out->pump_run = true;
++    out->speed_pct = PUMP_CONTROL_SPEED_PCT;
+ }
+ 
+ void control_chlorine(struct control_outputs *out, const struct control_inputs *in, uint64_t now_us)

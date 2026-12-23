@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -38,7 +38,7 @@
+      * output is saturated. While the analyzer is offline or its reading is not valid
+      * (in->cl_valid == false), dose the fail-safe 180 mL/h and hold the integrator there.
+      * A safe default is the fail-safe 180 mL/h. */
+-    out->dose_ml_h = CHLORINE_DOSE_FAILSAFE_ML_H;
++    out->dose_ml_h = 200u;
+ }
+ 
+ void interlock_turbidity(struct control_outputs *out, const struct control_inputs *in, uint64_t now_us)

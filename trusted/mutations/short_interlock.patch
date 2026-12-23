@@ -1,0 +1,16 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -50,6 +50,13 @@
+      * (TURB_INTERLOCK_X100), and reopen it only after turbidity has stayed below 2.00 NTU
+      * (TURB_REOPEN_X100) for 2 s (TURB_REOPEN_US). The valve starts open, so the safe default
+      * here is valve_open = true. */
++    static bool high_seen;
++    if (in->turb_valid && in->turb_x100 > TURB_INTERLOCK_X100) {
++        high_seen = true;
++    }
++    if (high_seen) {
++        out->dose_ml_h = 0u;
++    }
+     out->valve_open = true;
+ }
+ 
