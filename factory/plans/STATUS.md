@@ -19,14 +19,20 @@ every delegate with `unauthorized` when the older token expires (12:29 today). T
 worker running, kill `opencode serve --hostname=127.0.0.1 --port=...` and probe again. Tell
 the owner at the check-in before the expiry.
 
-**FEP is saturated at 9 streams (measured 18:07 to 18:15).** With six workers and three
-persona sessions, `factory/bin/fep-probe.py` waited 74, 81 and 80 s for the first token
-(31 tok/s at once in the morning with few streams); `/health` says `ready_workers: 2`; the
-new worker ps07 took 20 to 120 s per step. More streams past this point add waiting, not
-work, and wall-clock limits in briefs stop meaning anything. Rules until the curve is
-measured: run the probe before adding a worker or a persona round and add nothing when the
-first token takes more than about 15 s; at most 6 FEP streams in total; judge a worker by
-its progress (`t3_thread_read`), not by its minutes, while the probe is slow.
+**The engine is the factory's bottleneck (measured 18:07 to 18:54).** `factory/bin/fep-probe.py`
+(a 300-token streamed request) waited for its first token: 74, 81, 80 s with nine streams
+open (six workers, three persona sessions), 108 s with eight, and 133, 134 s with five
+(workers only, after the persona sessions were paused). In the morning, with one or two
+streams, it answered at once at 31 tok/s. `/health` says `ready_workers: 2`. Working model,
+not proven: the engine serves two requests at a time and queues the rest, and a worker
+request with a long context takes 30 to 60 s, so the wait is about (open streams / 2) x that
+and does not fall until the stream count is near two. One persona session sends 0.9 to 1.7
+million input tokens.
+Rules: run the probe before adding a worker or a persona round; **at most 4 FEP streams in
+total** (workers and persona sessions together) until the owner says the capacity is
+different; a worker's wall-clock limit means little while the probe is slow, so judge it by
+its progress (`t3_thread_read`); a persona round is a block of engine time (six sessions,
+about two hours of the whole engine), so it runs when no worker wave is open.
 
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
 time (owner's rule), fallback only. Balance 3.45 USD at 17:14 (unchanged since 13:14)
