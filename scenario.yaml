@@ -10,6 +10,19 @@ estimated_minutes:
   novice: 180
   intermediate: 120
   expert: 60
+levels:
+  1:
+    difficulty: 2
+    estimated_minutes:
+      novice: 60
+      intermediate: 45
+      expert: 30
+  2:
+    difficulty: 4
+    estimated_minutes:
+      novice: 180
+      intermediate: 120
+      expert: 60
 learning_goals:
   - Diagnose priority inversion from a context-switch trace and a bus-controller latency log.
   - Bound a critical section by computing outside the lock and publishing a snapshot copy under a short lock or by double buffering.
