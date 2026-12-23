@@ -4,23 +4,34 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 09:35 (relay time).
+Last update: 2026-12-23 11:05 (relay time).
 
 **FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
 engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
 the restart check the engine is back before relaunching.
 
-**No DeepSeek capacity since 04:00 on 2026-12-23.** The FEP engine has not come back
-(09:14: no reply on the tunnel, both engines down on the cloud_s3 exporter; 07:14-07:20 the
-gateway answered 502 `upstream unavailable`). The owner token file is re-minted every two
-hours by a timer (04:53, 06:54, 08:54). The metered provider rejects its API key
-(`Authentication Fails (governor)`, tried 05:16 and 07:23). Both are the owner's to fix.
-Until one of them answers, a check-in does only reviewer work on the cluster. First thing
-every check-in: `curl /v1/models` on the tunnel with the owner token; when it returns 200,
-relaunch as below on FEP. Do not probe the metered provider again before the owner says the
-key is fixed.
+**FEP is down since the 04:00 restart on 2026-12-23** (11:00: no reply on the tunnel, both
+engines down on the cloud_s3 exporter). First thing every check-in: `curl /v1/models` on the
+tunnel with the owner token; when it returns 200, relaunch the rest of the table below on FEP.
 
-To relaunch when the engine answers (briefs in `~/lab-reports/20261223/briefs/`):
+**The metered provider works since 11:00** (`deepseek/deepseek-flash`, at most 2 workers at
+a time, owner's rule). The earlier `Authentication Fails (governor)` was a missing
+credential, not a bad key: opencode v2 does not read the old `auth.json`; the owner gave the
+key through a secret card and it is registered (`opencode auth list` shows DeepSeek). The
+account had 4.31 USD at 11:00: read the balance (`GET https://api.deepseek.com/user/balance`)
+at every check-in, write what the two workers cost into the ledger, and stop dispatching
+there below 1 USD.
+
+Running since 11:00 on the metered provider (session `bfea6d0f-5c6f-47b3-9a2a-f6b85ff9a6d9`,
+task ids `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`):
+
+| Tag | Brief | uuid | Limit |
+|---|---|---|---|
+| qn04 | `c-qn04.txt` | 425bd2b8-2a82-4df6-a0a3-bb89d344b63f | 110 min, 12 runs |
+| ps04 | `w1-ps04.txt` | 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 | see brief |
+
+Still to launch (on FEP when it answers; on the metered provider two at a time, next in
+order: bms05, sp05, aqualine, halo; briefs in `~/lab-reports/20261223/briefs/`):
 
 | Tag | Brief | Worktree holds (uncommitted) |
 |---|---|---|
@@ -39,8 +50,6 @@ gt16 is done: the cut worker had written everything; reviewed against the goal c
 
 HALO: `halo:hc04-l1` and `hc04-l2` verified (reference 11/11 on both, starters 9/11 and
 7/11; ledger).
-
-Running at 09:35: nothing.
 
 yk08 is done (ledger, check-in 09:14): the cut worker had written it all; goal check a-e
 passes on image `yubikey:yk08`; yubikey ce321a3 pushed. gt16 likewise (ghosttag 105b9f4).
