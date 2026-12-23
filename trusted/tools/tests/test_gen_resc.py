@@ -1,0 +1,108 @@
+"""gen_resc.py: script lines, clock drift as a frequency and the n7 table (task qn-02).
+
+    python3 -m pytest -q tools/tests
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import struct
+import sys
+from pathlib import Path
+from typing import Any
+
+TOOLS = Path(__file__).resolve().parent.parent
+SCRIPT = TOOLS / "gen_resc.py"
+
+
+def _load() -> Any:
+    spec = importlib.util.spec_from_file_location("gen_resc", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["gen_resc"] = module
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+GR = _load()
+
+
+def test_drift_is_a_frequency_in_hz() -> None:
+    assert GR.clock_hz(0) == 168_000_000
+    assert GR.clock_hz(180) == 168_030_240
+    assert GR.clock_hz(-90) == 167_984_880
+    assert GR.DRIFT_PPM == {0: 30, 1: -40, 2: 180, 3: 25, 4: -90, 5: 10, 6: -15, 7: 0}
+    assert GR.BOOT_OFFSET_MS[2] == 1200
+
+
+def test_table_words_and_bytes() -> None:
+    flags = GR.N7_FLAG_VALID | GR.N7_FLAG_F4 | GR.N7_FLAG_F5
+    words = GR.n7_table_words(20000, 20000, flags, 5000)
+    assert words == [20000, 20000, flags, 5000]
+    data = GR.n7_table_bytes(20000, 20000, True, False, 0)
+    assert struct.unpack("<4I", data) == (20000, 20000, GR.N7_FLAG_VALID | GR.N7_FLAG_F4, 0)
+
+
+def test_role_word_layout() -> None:
+    # bits 0..7 role, bits 8..15 station id (test station), bits 16..31 table magic
+    n7 = GR.role_word(GR.ROLE_N7, True)
+    assert n7 & 0xFF == 7
+    assert (n7 >> 16) & 0xFFFF == GR.ROLE_MAGIC
+    st = GR.role_word(0, True, 2)
+    assert (st >> 16) & 0xFFFF == GR.ROLE_MAGIC
+    assert (st >> 8) & 0xFF == 2 and st & 0xFF == 0
+    plain = GR.role_word(3, False)
+    assert plain == 3
+
+
+def test_script_has_serial_execution_and_hub(tmp_path: Path) -> None:
+    elf = tmp_path / "x.elf"
+    elf.write_bytes(b"\x7fELF")
+    machines = GR.build_machines(
+        n7=elf, stations=[2, 4], test_stations={2, 4}, teststation=elf, station_elf=None,
+        centre=None, resd_dir=None)
+    table = tmp_path / "n7_table.bin"
+    table.write_bytes(GR.n7_table_bytes(20000, 20000, True, True, 5000))
+    text = GR.build_script(machines, out_dir=tmp_path, n7_table=table, seconds=40).text()
+    assert "emulation SetGlobalSerialExecution true" in text
+    assert 'emulation CreateUARTHub "radio"' in text
+    assert "cpu IsHalted true" in text
+    assert f"sysbus.nvic Frequency {GR.clock_hz(180)}" in text
+    assert f"sysbus.nvic Frequency {GR.clock_hz(-90)}" in text
+    assert f"sysbus.nvic Frequency {GR.clock_hz(0)}" in text
+    assert text.count(f"sysbus LoadBinary @{table.resolve()} 0x{GR.N7_TABLE_ADDR:08X}") == 3
+    assert text.count("sysbus.usart2 CreateFileBackend @") == 3
+    assert text.count("connector Connect sysbus.usart3 radio") == 3
+    assert text.count("cpu IsHalted true") == 2  # S4 (250 ms) and S2 (1200 ms)
+    assert text.count("cpu IsHalted false") == 2
+
+
+def test_accel_only_for_stations_with_resd(tmp_path: Path) -> None:
+    elf = tmp_path / "x.elf"
+    elf.write_bytes(b"\x7fELF")
+    resd_dir = tmp_path / "run"
+    resd_dir.mkdir()
+    machines = GR.build_machines(
+        n7=elf, stations=[1, 2], test_stations=set(), teststation=None, station_elf=elf,
+        centre=None, resd_dir=resd_dir)
+    table = tmp_path / "n7_table.bin"
+    table.write_bytes(GR.n7_table_bytes(0, 0, False, False, 0))
+    text = GR.build_script(machines, out_dir=tmp_path, n7_table=table, seconds=10).text()
+    assert text.count("Miscellaneous.QnAccel") == 2
+    assert f"sysbus.acc Path @{(resd_dir / 'S1.resd').resolve()}" in text
+    assert f"sysbus.acc Path @{(resd_dir / 'S2.resd').resolve()}" in text
+    assert "include @" in text and "QnAccel.cs" in text
+
+
+def test_no_teststation_uses_station_elf(tmp_path: Path) -> None:
+    elf = tmp_path / "x.elf"
+    elf.write_bytes(b"\x7fELF")
+    centre = tmp_path / "c.elf"
+    centre.write_bytes(b"\x7fELF")
+    machines = GR.build_machines(
+        n7=elf, stations=[0, 1], test_stations=set(), teststation=None, station_elf=elf,
+        centre=centre, resd_dir=None)
+    names = [m.name for m in machines]
+    assert names == ["n7", "n0", "n1"]
+    assert machines[1].elf == centre and machines[1].role == 0
+    assert machines[2].elf == elf and machines[2].role == 1

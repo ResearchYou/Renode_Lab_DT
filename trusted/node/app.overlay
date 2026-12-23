@@ -1,0 +1,32 @@
+&pinctrl {
+	i2c1_scl_pb6: i2c1_scl_pb6 { pinmux = <STM32_PINMUX('B', 6, AF4)>; };
+	i2c1_sda_pb9: i2c1_sda_pb9 { pinmux = <STM32_PINMUX('B', 9, AF4)>; };
+	usart3_tx_pb10: usart3_tx_pb10 { pinmux = <STM32_PINMUX('B', 10, AF7)>; };
+	usart3_rx_pb11: usart3_rx_pb11 { pinmux = <STM32_PINMUX('B', 11, AF7)>; };
+};
+&i2c1 {
+	pinctrl-0 = <&i2c1_scl_pb6 &i2c1_sda_pb9>;
+	pinctrl-names = "default";
+	status = "okay";
+	accel: accel@19 {
+		compatible = "st,lis2dw12";
+		reg = <0x19>;
+		status = "okay";
+		irq-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+		int-pin = <1>;
+		odr = <100>;
+	};
+};
+&usart3 {
+	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+/* mode 7: the QnAccel model's IRQ line; the model drives it, the firmware only reads it */
+/ { aliases { accel0 = &accel; acc0 = &acc0; }; };
+/ {
+	acc0: acc0 {
+		gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+	};
+};
