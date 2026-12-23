@@ -43,6 +43,8 @@ checks:
   - stale_boundary
   - replay_in_window
   - auth_fresh
+  - bad_crc_unknown_cmd
+  - ring_holds_eight
   - script_completion
   - report_html_written_to_workspace_output
   - flash_wear

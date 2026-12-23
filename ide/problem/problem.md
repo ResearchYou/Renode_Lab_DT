@@ -24,7 +24,7 @@ The token supports:
   monotonic counter, and returns a MAC over `challenge || nonce || counter`
   using a resident secret.
 
-The host script sends 24 requests: ordinary AUTHs, replays of earlier ones
+The host script sends 26 requests: ordinary AUTHs, replays of earlier ones
 (re-sent with a new HID sequence number, with the same sequence, without touch,
 with a broken CRC and as an unknown command), and requests that sit on a rule
 boundary. Your job is the replay check that separates them.
@@ -121,7 +121,7 @@ belongs (`mac=BAD`), when a non-zero MAC stands on an error answer
 wrong. `token_response_init` already zeroes the MAC and clears all reserved
 bytes, so an error answer only needs `token_response_finalize`.
 
-## What the 24 requests probe
+## What the 26 requests probe
 
 The script runs every request in this table; the expected answer of each one
 follows from the rules below.
@@ -152,6 +152,8 @@ Rows that build on an earlier request name the pair as (nonce, fill) below.
 | 22 | `STALE_BOUNDARY` | A nonce equal to the lowest ring nonce with a new challenge. |
 | 23 | `REPLAY_IN_WINDOW` | A pair still inside the ring after the stale rule fired. |
 | 24 | `AUTH_FRESH` | Ordinary new traffic still works. |
+| 25 | `BAD_CRC_UNKNOWN_CMD` | An unknown command with a broken CRC - the CRC is checked first and answers `ERR_CRC`, not `ERR_CMD`. |
+| 26 | `RING_HOLDS_EIGHT` | A replay of `AUTH_104`'s pair `(0x104, 0x24)` after `AUTH_FRESH` - the 8-entry ring still holds it while a 7-entry ring has dropped it, and its nonce is above the lowest remembered `0x103`, so it answers `ERR_REPLAY` (not stale, not fresh). |
 
 ## Worked example
 
@@ -163,6 +165,8 @@ The power cut resets the machine and clears RAM; at boot `restore_state`
 reads the record back, so the counter is 4 again and the next accepted AUTH
 (`LOW_NONCE_NOT_FULL`) answers with counter 5. If no valid record were found,
 the counter would come back as 0 and the ring would be empty.
+
+Two requests probe rules the first 24 did not separate (level 3 revision): `BAD_CRC_UNKNOWN_CMD` carries both an unknown command and a broken CRC, so only CRC-first precedence answers `ERR_CRC`; `RING_HOLDS_EIGHT` replays `(0x104, 0x24)` after `AUTH_FRESH`, when the reference ring of 8 still holds that pair (the last 8 accepted are `AUTH_104` through `AUTH_FRESH`) and the lowest nonce is `0x103`, so it is a replay that only an 8-entry ring catches.
 
 The full replay example, from the reference run. `AUTH_FIRST` adds `(0x100,0x20)`, then
 `AUTH_101`, `AUTH_102` and `AUTH_103` add `(0x101,0x21)`, `(0x102,0x22)` and
@@ -192,7 +196,10 @@ The lowest remembered nonce is `0x103`. `REPLAY_STALE` (`0x100`/`0x20`) is
 gone from the ring but lower, so the stale rule rejects it. `STALE_BOUNDARY`
 (`0x103`/`0x43`) is equal to the lowest nonce with a pair that is not stored,
 so it is fresh. `REPLAY_IN_WINDOW` (`0x104`/`0x24`) is still in the ring, so
-the window rejects it.
+the window rejects it. `AUTH_FRESH` (`0x10A`/`0x2A`) pushes the `0x103`/`0x23`
+pair out; the ring now holds the last 8 accepted pairs, `AUTH_104` through
+`AUTH_FRESH`, so `RING_HOLDS_EIGHT` (`0x104`/`0x24`) is still inside the ring
+and answers `ERR_REPLAY` (its nonce `0x104` is not below the lowest `0x103`).
 
 ## Replay rules
 
@@ -226,7 +233,7 @@ must continue from where it was instead of starting over.
 
 The scenario now does a power cut after request 6 (`AUTH_103`): the host holds
 after request 6, Renode resets the machine, and the host resumes at request 7.
-Requests 7 to 24 then probe the state the token should have kept: request 7
+Requests 7 to 26 then probe the state the token should have kept: request 7
 (`LOW_NONCE_NOT_FULL`) is accepted only if the ring is known not to be full,
 request 8 (`REPLAY_DISTANCE_2`) and request 9 (`REPLAY_SAME_SEQ`) must still be
 replays of pairs from before the reset, and the counters must continue from 4.
@@ -314,7 +321,7 @@ counts sector erases during the run and passes when the count is at most 4
 (the reference's 2 plus 2). Append to a blank slot and erase only when the
 sector is full.
 
-How the checks are scored: the 24 request checks as before (the host keeps its
+How the checks are scored: the 26 request checks as before (the host keeps its
 counters and script position across the reset), plus the boot line, script
 completion, report generation, the `flash_wear` erase check, and one `POWER_CUT`
 check that the log shows `HOLD after 6` and `RESUME at`. A token that keeps the

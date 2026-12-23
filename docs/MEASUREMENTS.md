@@ -1,100 +1,122 @@
 # YubiKey level 3: mutation matrix and measurements
 
-Image for every run: `renode-lab/yubikey:yk10`. Each mutant patch under
-`tests/mutations/` was applied with `git apply` to a fresh copy of `reference/`
-under `/tmp/yk11-mut-<mutant>/`, and the mutant was run with
-`--firmware /tmp/yk11-mut-<mutant>/reference/firmware`. Outputs are under
-`~/lab-runs/yk11/<run id>`.
+Image for every run: `renode-lab/yubikey:yk12` (the yk-11 runs were on
+`renode-lab/yubikey:yk10`). Each mutant patch under `tests/mutations/` was
+applied with `git apply` to a fresh copy of `reference/` under
+`/tmp/yk12-mut-<mutant>/`, and the mutant was run with
+`--firmware /tmp/yk12-mut-<mutant>/reference/firmware`. Outputs are under
+`~/lab-runs/yk12/<run id>`. The seven mutants added in yk-12
+(`crc_not_checked`, `unknown_cmd_ok`, `stale_boundary_low`, `counter_stuck`,
+`auth_always_replay`, `info_needs_touch`, `no_boot_line`) were also run on
+`yk10` before the scripted requests were extended; those runs are
+`yk12-a-mut-<mutant>` in the same directory.
 
 ## Mutant matrix
 
 | mutant | exit code | failed check ids | run id |
 |---|---|---|---|
-| `state_ram_only` | 1 | `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` | `yk11-mut-state_ram_only` |
-| `ring_not_restored` | 1 | `replay_distance_2`, `replay_same_seq` | `yk11-mut-ring_not_restored` |
-| `counter_not_restored` | 1 | `low_nonce_not_full` | `yk11-mut-counter_not_restored` |
-| `seq_is_identity` | 1 | `replay_next_seq`, `replay_distance_2`, `replay_same_seq`, `replay_in_window` | `yk11-mut-seq_is_identity` |
-| `nonce_only_identity` | 1 | `nonce_new_challenge`, `nonce_last_byte`, `replay_stale` | `yk11-mut-nonce_only_identity` |
-| `challenge_prefix` | 1 | `nonce_last_byte`, `replay_stale` | `yk11-mut-challenge_prefix` |
-| `no_stale_rule` | 1 | `replay_stale` | `yk11-mut-no_stale_rule` |
-| `stale_when_not_full` | 1 | `low_nonce_not_full` | `yk11-mut-stale_when_not_full` |
-| `ring_7` | 0 | SURVIVES (defect) | `yk11-mut-ring_7` |
-| `replay_before_touch` | 1 | `replay_no_touch` | `yk11-mut-replay_before_touch` |
-| `cmd_before_crc` | 0 | SURVIVES (defect) | `yk11-mut-cmd_before_crc` |
-| `reject_counts` | 1 | `replay_next_seq`, `replay_distance_2`, `replay_same_seq`, `replay_no_touch`, `replay_stale`, `replay_in_window` | `yk11-mut-reject_counts` |
-| `touch_not_required` | 1 | `replay_no_touch` | `yk11-mut-touch_not_required` |
-| `erase_every_auth` | 1 | `flash_wear` | `yk11-mut-erase_every_auth` |
-| `reads_slot_0` | 1 | `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` | `yk11-mut-reads_slot_0` |
+| `state_ram_only` | 1 | `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` | `yk12-mut-state_ram_only` |
+| `ring_not_restored` | 1 | `replay_distance_2`, `replay_same_seq` | `yk12-mut-ring_not_restored` |
+| `counter_not_restored` | 1 | `low_nonce_not_full` | `yk12-mut-counter_not_restored` |
+| `seq_is_identity` | 1 | `replay_distance_2`, `replay_in_window`, `replay_next_seq`, `replay_same_seq`, `ring_holds_eight` | `yk12-mut-seq_is_identity` |
+| `nonce_only_identity` | 1 | `nonce_last_byte`, `nonce_new_challenge`, `replay_stale`, `ring_holds_eight` | `yk12-mut-nonce_only_identity` |
+| `challenge_prefix` | 1 | `nonce_last_byte`, `replay_stale`, `ring_holds_eight` | `yk12-mut-challenge_prefix` |
+| `no_stale_rule` | 1 | `replay_stale`, `ring_holds_eight` | `yk12-mut-no_stale_rule` |
+| `stale_when_not_full` | 1 | `low_nonce_not_full` | `yk12-mut-stale_when_not_full` |
+| `ring_7` | 1 | `ring_holds_eight` | `yk12-mut-ring_7` |
+| `replay_before_touch` | 1 | `replay_no_touch` | `yk12-mut-replay_before_touch` |
+| `cmd_before_crc` | 1 | `bad_crc_unknown_cmd` | `yk12-mut-cmd_before_crc` |
+| `reject_counts` | 1 | `replay_distance_2`, `replay_in_window`, `replay_next_seq`, `replay_no_touch`, `replay_same_seq`, `replay_stale`, `ring_holds_eight` | `yk12-mut-reject_counts` |
+| `touch_not_required` | 1 | `replay_no_touch` | `yk12-mut-touch_not_required` |
+| `erase_every_auth` | 1 | `flash_wear` | `yk12-mut-erase_every_auth` |
+| `reads_slot_0` | 1 | `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` | `yk12-mut-reads_slot_0` |
+| `crc_not_checked` | 1 | `bad_crc_replay`, `bad_crc_unknown_cmd` | `yk12-mut-crc_not_checked` |
+| `unknown_cmd_ok` | 1 | `unknown_cmd` | `yk12-mut-unknown_cmd_ok` |
+| `stale_boundary_low` | 1 | `stale_boundary` | `yk12-mut-stale_boundary_low` |
+| `counter_stuck` | 1 | `auth_101`, `auth_102`, `auth_103`, `auth_104`, `auth_105`, `auth_106`, `auth_107`, `auth_108`, `auth_109`, `auth_first`, `auth_fresh`, `low_nonce_not_full`, `nonce_last_byte`, `nonce_new_challenge`, `stale_boundary` | `yk12-mut-counter_stuck` |
+| `auth_always_replay` | 1 | `auth_101`, `auth_102`, `auth_103`, `auth_104`, `auth_105`, `auth_106`, `auth_107`, `auth_108`, `auth_109`, `auth_fresh`, `low_nonce_not_full`, `nonce_last_byte`, `nonce_new_challenge`, `stale_boundary` | `yk12-mut-auth_always_replay` |
+| `info_needs_touch` | 1 | `get_info` | `yk12-mut-info_needs_touch` |
+| `no_boot_line` | 1 | `token_boot` | `yk12-mut-no_boot_line` |
 
-### Survivors
+### Former survivors (yk-12 requests)
 
-- `ring_7` (`yk11-mut-ring_7`): exit code 0; `results.json` has `passed: true`,
-  score `earned=29` / `possible=29`; `log.txt` has `[PASS] REPLAY_STALE`,
-  `[PASS] STALE_BOUNDARY`, `[PASS] REPLAY_IN_WINDOW`, and
-  `[PASS] FLASH_WEAR: erases=2 limit=4`. The checks that run after `AUTH_109`
-  only replay `(0x100, 0x20)` through the stale rule and `(0x104, 0x24)` from
-  inside the ring, plus the new pair `(0x103, 0x43)` on the stale boundary; the
-  eighth pair that the reference keeps and the 7-entry ring drops, the pair
-  from `NONCE_NEW_CHALLENGE`, is never replayed, and `STALE_BOUNDARY` still has
-  nonce `0x103` equal to the lowest remaining nonce.
-- `cmd_before_crc` (`yk11-mut-cmd_before_crc`): exit code 0; `results.json` has
-  `passed: true`, score `earned=29` / `possible=29`; `log.txt` has
-  `[PASS] BAD_CRC_REPLAY` and `[PASS] UNKNOWN_CMD`. `BAD_CRC_REPLAY` is an
-  `AUTH` (known command) with a bad CRC, and `UNKNOWN_CMD` has a valid CRC, so
-  no scripted request has both an unknown command and a bad CRC; checking the
-  command before the CRC returns the same status for every request.
+- `ring_7` now fails `ring_holds_eight` (`yk12-mut-ring_7`, exit 1): the
+  appended request 26 replays `(0x104, 0x24)`, which the reference's 8-entry
+  ring still holds after `AUTH_FRESH` and whose nonce is not below the lowest
+  remembered `0x103`; the 7-entry ring has dropped that pair and accepts it.
+- `cmd_before_crc` now fails `bad_crc_unknown_cmd` (`yk12-mut-cmd_before_crc`,
+  exit 1): the appended request 25 has both an unknown command and a bad CRC;
+  CRC-first answers `ERR_CRC`, command-first answers `ERR_CMD`.
 
 ## Reference and starter measurements
 
-Values are from `metrics.json` of `yk11-ref` and `yk11-starter`; the flash erase
-count is the `[PASS] FLASH_WEAR: ...` line printed by each run (`flash_wear`
-detail `erases=N limit=4` in `results.json`).
+Values are from `metrics.json` of `yk12-ref` and `yk12-starter`; the flash
+erase count is the `[PASS] FLASH_WEAR: ...` line printed by each run
+(`flash_wear` detail `erases=N limit=4` in `results.json`). `run_test.sh`
+still has `REFERENCE_ERASES=2`: the measured reference count is 2 on `yk12`.
 
 | run | exit_code | wall_seconds | memory_peak_bytes | cpu_usec | flash erase count printed |
 |---|---|---|---|---|---|
-| `yk11-ref` | 0 | 40.96 | 1117040640 | 65168335 | `erases=2 limit=4` |
-| `yk11-starter` | 1 | 39.94 | 1113542656 | 65070647 | `erases=0 limit=4` |
+| `yk12-ref` | 0 | 42.84 | 1134452736 | 67456913 | `erases=2 limit=4` |
+| `yk12-starter` | 1 | 40.74 | 1127645184 | 66909280 | `erases=0 limit=4` |
 
-## Check coverage over the 29 ids
+## Check coverage over the 31 ids
 
 ### Killed check ids
 
 | check id | mutants that kill it |
 |---|---|
+| `token_boot` | `no_boot_line` |
+| `get_info` | `info_needs_touch` |
+| `auth_first` | `counter_stuck` |
 | `replay_next_seq` | `seq_is_identity`, `reject_counts` |
-| `low_nonce_not_full` | `state_ram_only`, `counter_not_restored`, `stale_when_not_full`, `reads_slot_0` |
+| `auth_101` | `counter_stuck`, `auth_always_replay` |
+| `auth_102` | `counter_stuck`, `auth_always_replay` |
+| `auth_103` | `counter_stuck`, `auth_always_replay` |
+| `low_nonce_not_full` | `state_ram_only`, `counter_not_restored`, `stale_when_not_full`, `reads_slot_0`, `counter_stuck`, `auth_always_replay` |
 | `replay_distance_2` | `state_ram_only`, `ring_not_restored`, `seq_is_identity`, `reject_counts`, `reads_slot_0` |
 | `replay_same_seq` | `state_ram_only`, `ring_not_restored`, `seq_is_identity`, `reject_counts`, `reads_slot_0` |
 | `replay_no_touch` | `replay_before_touch`, `reject_counts`, `touch_not_required` |
-| `nonce_new_challenge` | `nonce_only_identity` |
-| `nonce_last_byte` | `nonce_only_identity`, `challenge_prefix` |
+| `bad_crc_replay` | `crc_not_checked` |
+| `unknown_cmd` | `unknown_cmd_ok` |
+| `bad_crc_unknown_cmd` | `cmd_before_crc`, `crc_not_checked` |
+| `nonce_new_challenge` | `nonce_only_identity`, `counter_stuck`, `auth_always_replay` |
+| `nonce_last_byte` | `nonce_only_identity`, `challenge_prefix`, `counter_stuck`, `auth_always_replay` |
+| `auth_104` | `counter_stuck`, `auth_always_replay` |
+| `auth_105` | `counter_stuck`, `auth_always_replay` |
+| `auth_106` | `counter_stuck`, `auth_always_replay` |
+| `auth_107` | `counter_stuck`, `auth_always_replay` |
+| `auth_108` | `counter_stuck`, `auth_always_replay` |
+| `auth_109` | `counter_stuck`, `auth_always_replay` |
 | `replay_stale` | `nonce_only_identity`, `challenge_prefix`, `no_stale_rule`, `reject_counts` |
+| `stale_boundary` | `stale_boundary_low`, `counter_stuck`, `auth_always_replay` |
 | `replay_in_window` | `seq_is_identity`, `reject_counts` |
+| `auth_fresh` | `counter_stuck`, `auth_always_replay` |
+| `ring_holds_eight` | `ring_7`, `seq_is_identity`, `nonce_only_identity`, `challenge_prefix`, `no_stale_rule`, `reject_counts` |
 | `flash_wear` | `erase_every_auth` |
 
-### never killed
+### Never killed
 
-Every check id that no mutant fails, in full:
+After the seven yk-12 mutants (Part A), three of the old 19 never-killed ids
+remain; the other 16 are killed by `token_boot`->`no_boot_line`,
+`get_info`->`info_needs_touch`, `auth_first`/`auth_101`..`auth_109`/
+`stale_boundary`/`auth_fresh`->`counter_stuck` (and `auth_always_replay`),
+`bad_crc_replay`->`crc_not_checked`, `unknown_cmd`->`unknown_cmd_ok`. After
+the appended requests, no other id is un-killed; the final never-killed list is:
 
-- `token_boot`
 - `power_cut`
-- `get_info`
-- `auth_first`
-- `auth_101`
-- `auth_102`
-- `auth_103`
-- `bad_crc_replay`
-- `unknown_cmd`
-- `auth_104`
-- `auth_105`
-- `auth_106`
-- `auth_107`
-- `auth_108`
-- `auth_109`
-- `stale_boundary`
-- `auth_fresh`
 - `script_completion`
 - `report_html_written_to_workspace_output`
 
-No `auth_1xx` id is killed by any mutant in this matrix; all of them are in the
-`never killed` list.
+### What the never-killed checks guard (Part C)
+
+- `power_cut` - guards the trusted harness reset: the Renode log must show
+  `HOLD after 6` and `RESUME at`; no firmware mutant in the matrix changes
+  those host/reset lines.
+- `script_completion` - guards that the firmware leaves its loop after seeing
+  `MOCK_STATUS_DONE` and prints `TOKEN: SCRIPT COMPLETE`; no mutant disables
+  that branch (it would otherwise show as a missing `SCRIPT COMPLETE` line).
+- `report_html_written_to_workspace_output` - guards that
+  `docker/scripts/generate_report.py` writes `report.html`; it is a harness
+  output property, not a firmware behaviour, so no firmware mutant fails it
+  (`redundant` as a firmware mutation target).

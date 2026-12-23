@@ -35,6 +35,8 @@ REQUESTS = [
     ("STALE_BOUNDARY", "OK", 14),
     ("REPLAY_IN_WINDOW", "ERR_REPLAY", 14),
     ("AUTH_FRESH", "OK", 15),
+    ("BAD_CRC_UNKNOWN_CMD", "ERR_CRC", 15),
+    ("RING_HOLDS_EIGHT", "ERR_REPLAY", 15),
 ]
 
 CHECK_RE = re.compile(
@@ -63,7 +65,7 @@ FUNCTIONAL = {
     "AUTH_FRESH",
 }
 
-PRECEDENCE = {"BAD_CRC_REPLAY", "UNKNOWN_CMD"}
+PRECEDENCE = {"BAD_CRC_REPLAY", "UNKNOWN_CMD", "BAD_CRC_UNKNOWN_CMD"}
 
 
 def read_text(path):
