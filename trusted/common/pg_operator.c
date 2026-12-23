@@ -1,0 +1,694 @@
+#include "pg_operator.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+
+#include "pg_op_table.h"
+
+#define OP_WORD_MAX 96u
+#define OP_RESET_NONE 3u
+
+static void emit(struct pg_op *op, uint32_t t_ms, const char *fmt, ...)
+{
+    char line[OP_WORD_MAX];
+    va_list args;
+
+    if (op->cb == NULL) {
+        return;
+    }
+    va_start(args, fmt);
+    (void)vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    op->cb(op->cb_ctx, t_ms, line);
+}
+
+static const char *id_name(unsigned id)
+{
+    switch (id) {
+    case PG_OP_O1:
+        return "O1";
+    case PG_OP_O2:
+        return "O2";
+    case PG_OP_O3:
+        return "O3";
+    case PG_OP_O4:
+        return "O4";
+    case PG_OP_O5:
+        return "O5";
+    case PG_OP_O6:
+        return "O6";
+    case PG_OP_O7:
+        return "O7";
+    case PG_OP_O8:
+        return "O8";
+    case PG_OP_E1:
+        return "E1";
+    case PG_OP_E2:
+        return "E2";
+    case PG_OP_E3:
+        return "E3";
+    default:
+        return "?";
+    }
+}
+
+static uint32_t rng_next(uint32_t *s)
+{
+    *s = *s * 1103515245u + 12345u;
+    return (*s >> 16) & 0x7FFFu;
+}
+
+/* The press is closing: v >= 0 below the top (the BDC dwell counts as closing for O7/O8). */
+static bool closing(const struct pg_press *pr)
+{
+    return pr->v >= 0.0 && pr->p > PG_TDC_MM;
+}
+
+/* The ram is at the bottom (within the last mm before the die or already there). */
+static bool at_bottom(const struct pg_press *pr)
+{
+    return pr->p >= PG_BDC_MM - 1.0;
+}
+
+static void hands_release(struct pg_op *op)
+{
+    op->left_down = false;
+    op->right_down = false;
+    op->left_phase = false;
+    op->right_phase = false;
+    op->left_pressed = false;
+    op->right_pressed = false;
+}
+
+static void episode_begin(struct pg_op *op, unsigned id, uint32_t t_ms)
+{
+    op->id = id;
+    op->t0 = t_ms;
+    op->t_aux = t_ms;
+    op->t_hand = 0u;
+    op->step = 0u;
+    op->reset_on = false;
+    op->reset_plan = (uint8_t)OP_RESET_NONE;
+    op->reset_hold = 0u;
+    op->t_reset = 0u;
+    op->hold_ms = 0u;
+    op->estop_open = false;
+    hands_release(op);
+}
+
+static void episode_done(struct pg_op *op)
+{
+    hands_release(op);
+    op->phase = OP_PHASE_IDLE;
+}
+
+static void curtain_clear(struct pg_op *op, uint32_t t_ms)
+{
+    if (op->curtain) {
+        op->curtain = false;
+        emit(op, t_ms, "curtain_clear");
+    }
+}
+
+static void curtain_break(struct pg_op *op, uint32_t t_ms, unsigned id)
+{
+    if (!op->curtain) {
+        op->curtain = true;
+        emit(op, t_ms, "curtain_break elem=%s", id_name(id));
+    }
+}
+
+static void start_reset(struct pg_op *op, uint32_t at_ms, uint16_t hold_ms)
+{
+    op->t_reset = at_ms;
+    op->reset_plan = 0u;
+    op->reset_hold = hold_ms;
+    op->reset_on = false;
+}
+
+/* Advance a running reset press; true on the millisecond of its falling edge. */
+static bool reset_advance(struct pg_op *op, uint32_t t_ms)
+{
+    if (op->reset_plan == 0u && t_ms >= op->t_reset) {
+        op->reset_on = true;
+        op->reset_plan = 1u;
+        emit(op, t_ms, "reset");
+    }
+    if (op->reset_plan == 1u && t_ms >= op->t_reset + op->reset_hold) {
+        op->reset_on = false;
+        op->reset_plan = 2u;
+        return true;
+    }
+    return false;
+}
+
+/* Contacts of one hand: NC opens when the hand goes down, NO closes PG_OP_CONTACT_MS later
+ * when the button is also pressed. */
+static void hand_drive(struct pg_op *op, bool left, bool down, uint32_t since_down, bool pressed)
+{
+    bool no_closed = down && pressed && since_down >= PG_OP_CONTACT_MS;
+
+    if (left) {
+        op->left_down = down && !no_closed;
+        op->left_phase = no_closed;
+        op->left_pressed = no_closed;
+    } else {
+        op->right_down = down && !no_closed;
+        op->right_phase = no_closed;
+        op->right_pressed = no_closed;
+    }
+}
+
+static void hand_release(struct pg_op *op, bool left)
+{
+    hand_drive(op, left, false, 0u, false);
+}
+
+/* Two-hand start: the first hand at t_ms, the second `apart` ms later. hold_ms > 0: both let
+ * go after hold_ms (second first), the episode ends; 0: the caller releases them. */
+static void start_two_hand(struct pg_op *op, unsigned id, uint32_t t_ms, uint32_t apart, uint32_t hold_ms)
+{
+    uint32_t s = (uint32_t)op->seed * 2654435761u + op->n + id;
+    bool left_first = (rng_next(&s) & 1u) == 0u;
+
+    if (apart > PG_OP_MAX_APART_MS) {
+        apart = PG_OP_MAX_APART_MS;
+    }
+    episode_begin(op, id, t_ms);
+    op->apart = apart;
+    op->left_first = left_first;
+    op->hold_ms = hold_ms;
+    op->phase = OP_PHASE_APART;
+    emit(op, t_ms, "two_hand elem=%s state=start apart_ms=%u", id_name(id), (unsigned)apart);
+}
+
+/* Drive the two-hand contacts of the current episode. Returns false when the episode ends. */
+static bool two_hand_drive(struct pg_op *op, uint32_t t_ms)
+{
+    uint32_t dt = t_ms - op->t0;
+    bool first_left = op->left_first;
+    bool second_up = dt >= op->apart;
+    bool second_go = op->hold_ms != 0u && dt >= op->hold_ms;
+    bool first_go = op->hold_ms != 0u && dt >= op->hold_ms + PG_OP_CONTACT_MS;
+
+    if (op->phase == OP_PHASE_APART && second_up) {
+        op->phase = OP_PHASE_HOLD;
+    }
+    if (first_left) {
+        hand_drive(op, true, !first_go, dt, true);
+        hand_drive(op, false, second_up && !second_go, second_up ? dt - op->apart : 0u, true);
+    } else {
+        hand_drive(op, false, !first_go, dt, true);
+        hand_drive(op, true, second_up && !second_go, second_up ? dt - op->apart : 0u, true);
+    }
+    if (op->hold_ms != 0u && dt >= op->hold_ms + PG_OP_CONTACT_MS) {
+        episode_done(op);
+        return false;
+    }
+    return true;
+}
+
+/* O6: left held 1.5 s, right pressed twice, all released. */
+static void o6_drive(struct pg_op *op, uint32_t t_ms)
+{
+    uint32_t dt = t_ms - op->t0;
+
+    hand_drive(op, true, true, dt, true);
+    if (op->step == 0u) {
+        if (dt >= PG_OP_O6_LEAD_MS) {
+            op->step = 1u;
+            op->t_aux = t_ms;
+        }
+    }
+    if (op->step == 0u) {
+        /* the left hand is down alone */
+        hand_release(op, false);
+    } else if (op->step == 1u) {
+        uint32_t r = t_ms - op->t_aux;
+
+        hand_drive(op, false, true, r, true);
+        if (r >= PG_OP_O6_PRESS_MS) {
+            op->step = 2u;
+            op->t_aux = t_ms;
+        }
+    } else if (op->step == 2u) {
+        hand_release(op, false);
+        if (t_ms - op->t_aux >= PG_OP_O6_GAP_MS) {
+            op->step = 3u;
+            op->t_aux = t_ms;
+        }
+    } else if (op->step == 3u) {
+        hand_drive(op, false, true, t_ms - op->t_aux, true);
+        if (t_ms - op->t_aux >= PG_OP_O6_PRESS_MS) {
+            op->step = 4u;
+            op->t_aux = t_ms;
+        }
+    } else {
+        hand_release(op, false);
+        hand_drive(op, true, t_ms < op->t_aux + PG_OP_CONTACT_MS, t_ms - op->t0, true);
+        if (t_ms >= op->t_aux + PG_OP_CONTACT_MS) {
+            episode_done(op);
+        }
+    }
+}
+
+/* Overlay events: latch from the table and run while their press condition is seen. */
+
+static bool op_reset_adv(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
+{
+    if (ov->reset_plan == 0u && t_ms >= ov->t_reset) {
+        ov->reset_on = true;
+        ov->reset_plan = 1u;
+        emit(op, t_ms, "reset");
+    }
+    if (ov->reset_plan == 1u && t_ms >= ov->t_reset + ov->reset_hold) {
+        ov->reset_on = false;
+        ov->reset_plan = 2u;
+        return true;
+    }
+    return false;
+}
+
+/* O2: hand through the curtain; the beam breaks at closing with p in [60, 340]; the hand
+ * reaches the hazard 125 ms later and stays 2 s; then release, reset, a new two-hand start. */
+static void o2_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
+{
+    if (ov->step == 0u) {
+        if (closing(pr) && pr->p >= 60.0 && pr->p <= 340.0) {
+            op->curtain_seq = true;
+            ov->t_break = t_ms;
+            curtain_break(op, t_ms, PG_OP_O2);
+            op->phase = OP_PHASE_O2_HAND;
+            op->t0 = t_ms;
+            op->t_hand = t_ms + PG_OP_O2_TRAVEL_MS;
+            /* the approaching hand is the left one: fingers in, NO not pressed */
+            hand_drive(op, true, true, PG_OP_CONTACT_MS + 1u, true);
+            hand_release(op, false);
+            ov->step = 1u;
+        } else if (at_bottom(pr) || t_ms - ov->t0 > PG_OP_SKIP_WINDOW_MS) {
+            emit(op, t_ms, "op_skipped id=O2 why=no_closing_p_60_340");
+            ov->active = false;
+        }
+        return;
+    }
+    if (ov->step == 1u) {
+        if (!ov->hand_announced && t_ms >= op->t_hand) {
+            ov->hand_announced = true;
+            emit(op, t_ms, "hand_at_hazard elem=O2");
+            /* the hand has gone through the beam: the curtain is clear again */
+            curtain_clear(op, t_ms);
+        }
+        if (t_ms >= op->t_hand + PG_OP_O2_STAY_MS) {
+            uint32_t s = (uint32_t)op->seed * 2654435761u + op->t0;
+            uint32_t apart = rng_next(&s) % (PG_OP_MAX_APART_MS + 1u);
+
+            hand_release(op, true);
+            op->stage_apart = apart;
+            ov->t_reset = t_ms + PG_OP_CONTACT_MS;
+            ov->reset_plan = 0u;
+            ov->reset_hold = PG_OP_RESET_MS;
+            ov->reset_on = false;
+            ov->step = 2u;
+        }
+        return;
+    }
+    if (ov->step == 2u) {
+        if (op_reset_adv(op, ov, t_ms)) {
+            /* ready again: a new two-hand start after the reset falling edge */
+            start_two_hand(op, PG_OP_O2, t_ms, op->stage_apart, PG_OP_HOLD_MAX_MS);
+            ov->active = false;
+        }
+    }
+}
+
+/* O7: left released during closing; the right stays PG_OP_O7_HOLD_MS, then reset. */
+static void o7_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
+{
+    if (ov->step == 0u) {
+        if (closing(pr)) {
+            ov->t_aux = t_ms;
+            op->phase = OP_PHASE_IDLE; /* the overlay drives the hands from here */
+            hand_drive(op, true, true, PG_OP_CONTACT_MS, true);
+            hand_drive(op, false, true, PG_OP_CONTACT_MS, true);
+            start_reset(op, t_ms + PG_OP_O7_HOLD_MS, PG_OP_RESET_MS);
+            ov->step = 1u;
+        } else if (t_ms - ov->t0 > PG_OP_SKIP_WINDOW_MS) {
+            emit(op, t_ms, "op_skipped id=O7 why=no_closing_stroke");
+            ov->active = false;
+        }
+        return;
+    }
+    hand_release(op, true);
+    hand_drive(op, false, t_ms < ov->t_aux + PG_OP_O7_HOLD_MS, PG_OP_CONTACT_MS, true);
+    /* the reset press ends at t_reset + RESET_MS; the contacts then take CONTACT_MS to release */
+    (void)reset_advance(op, t_ms);
+    if (op->reset_plan == 2u && t_ms >= op->t_reset + PG_OP_RESET_MS + PG_OP_CONTACT_MS) {
+        ov->active = false;
+        if (op->phase == OP_PHASE_IDLE) {
+            episode_done(op);
+        }
+    }
+}
+
+/* O8: e-stop during closing; released; reset held 1 s, then released; new two-hand start. */
+static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
+{
+    if (ov->step == 0u) {
+        if (closing(pr)) {
+            op->estop_open = true;
+            op->force_off |= PG_IN_ESTOP_1 | PG_IN_ESTOP_2;
+            op->phase = OP_PHASE_IDLE;
+            hands_release(op);
+            start_reset(op, t_ms + PG_OP_O8_ESTOP_MS, PG_OP_O8_RESET_MS);
+            ov->step = 1u;
+        } else if (t_ms - ov->t0 > PG_OP_SKIP_WINDOW_MS) {
+            emit(op, t_ms, "op_skipped id=O8 why=no_closing_stroke");
+            ov->active = false;
+        }
+        return;
+    }
+    if (op->estop_open && t_ms >= op->t_reset) {
+        op->estop_open = false;
+        op->force_off &= (uint16_t)~(PG_IN_ESTOP_1 | PG_IN_ESTOP_2);
+    }
+    if (ov->step == 1u && reset_advance(op, t_ms)) {
+        ov->step = 2u;
+        ov->t_aux = t_ms;
+    }
+    if (ov->step == 2u && t_ms >= ov->t_aux + PG_OP_O8_RESTART_MS) {
+        start_two_hand(op, PG_OP_O8, t_ms, 10u, PG_OP_HOLD_MAX_MS);
+        ov->active = false;
+    }
+}
+
+/* E1-E3: the stuck fault PG_OP_E_LEAD_MS after the table time, held for its duration. */
+static void e_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
+{
+    uint32_t hold;
+
+    if (t_ms - ov->t0 < PG_OP_E_LEAD_MS) {
+        return;
+    }
+    if (ov->step == 0u) {
+        ov->t_aux = t_ms;
+        if (ov->id == PG_OP_E1) {
+            hand_drive(op, false, true, PG_OP_CONTACT_MS + 1u, true);
+            op->force_off |= PG_IN_ESTOP_1;
+            op->force_on |= PG_IN_ESTOP_2;
+            emit(op, t_ms, "stuck bit=ESTOP_2 state=on");
+        } else if (ov->id == PG_OP_E2) {
+            hand_drive(op, true, true, PG_OP_CONTACT_MS, true);
+            op->force_on |= PG_IN_TH_L_NC;
+            emit(op, t_ms, "stuck bit=TH_L_NC state=on");
+        } else {
+            op->force_on |= PG_IN_OSSD_2;
+            op->force_off |= PG_IN_OSSD_1;
+            emit(op, t_ms, "stuck bit=OSSD_2 state=on");
+        }
+        ov->step = 1u;
+    }
+    if (ov->id == PG_OP_E1) {
+        /* ESTOP_2 stuck closed while ESTOP_1 opens; then both open */
+        if (t_ms - ov->t_aux < PG_OP_E1_HOLD_MS) {
+            op->force_off |= PG_IN_ESTOP_1;
+            return;
+        }
+        op->force_off |= PG_IN_ESTOP_1 | PG_IN_ESTOP_2;
+        hold = PG_OP_E1_HOLD_MS;
+    } else if (ov->id == PG_OP_E2) {
+        /* TH_L_NC stuck closed while TH_L_NO closes */
+        hand_drive(op, true, true, PG_OP_CONTACT_MS, true);
+        hold = PG_OP_E2_HOLD_MS;
+    } else {
+        /* OSSD_2 stuck on while OSSD_1 goes off */
+        op->force_off |= PG_IN_OSSD_1;
+        op->force_on &= (uint16_t)~PG_IN_OSSD_1;
+        hold = PG_OP_E3_HOLD_MS;
+    }
+    if (t_ms - ov->t_aux >= hold) {
+        ov->active = false;
+    }
+}
+
+/* O3/O4: a curtain break PG_OP_CURTAIN_MS long during closing in the mute zone (O3) or during
+ * the up-stroke (O4). */
+static void curtain_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
+{
+    if (ov->step == 0u) {
+        bool hit = ov->id == PG_OP_O3 ? (closing(pr) && PG_TRAVEL_MM - pr->p <= PG_MUTE_GAP_MM)
+                                      : (pr->v < 0.0);
+
+        if (hit) {
+            op->curtain_seq = true;
+            ov->t_break = t_ms;
+            curtain_break(op, t_ms, ov->id);
+            ov->step = 1u;
+        } else if (t_ms - ov->t0 > PG_OP_SKIP_WINDOW_MS) {
+            emit(op, t_ms, "op_skipped id=%s why=%s", id_name(ov->id),
+                 ov->id == PG_OP_O3 ? "no_mute_zone_closing" : "no_up_stroke");
+            ov->active = false;
+        }
+        return;
+    }
+    if (t_ms - ov->t_break >= PG_OP_CURTAIN_MS) {
+        op->curtain_seq = false;
+        curtain_clear(op, t_ms);
+        ov->active = false;
+    }
+}
+
+/* Start the oldest waiting overlay once the running one has ended. */
+static void overlay_start_next(struct pg_op *op)
+{
+    if (op->ov.active || op->npending == 0u) {
+        return;
+    }
+    op->ov = (struct pg_op_overlay){0};
+    op->ov.active = true;
+    op->ov.id = op->pending[0].id;
+    op->ov.t0 = op->pending[0].t0;
+    op->ov.reset_plan = (uint8_t)OP_RESET_NONE;
+    for (unsigned i = 1; i < op->npending; i++) {
+        op->pending[i - 1u] = op->pending[i];
+    }
+    op->npending--;
+}
+
+static void overlay_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr)
+{
+    struct pg_op_overlay *ov = &op->ov;
+
+    overlay_start_next(op);
+    if (!ov->active) {
+        return;
+    }
+    switch (ov->id) {
+    case PG_OP_O2:
+        o2_overlay(op, ov, t_ms, pr);
+        break;
+    case PG_OP_O3:
+    case PG_OP_O4:
+        curtain_overlay(op, ov, t_ms, pr);
+        break;
+    /* O7/O8 wait for closing with the two hands still down (the hands of the running stroke). */
+    case PG_OP_O7:
+        o7_overlay(op, ov, t_ms, pr);
+        break;
+    case PG_OP_O8:
+        o8_overlay(op, ov, t_ms, pr);
+        break;
+    default:
+        e_overlay(op, ov, t_ms);
+        break;
+    }
+    overlay_start_next(op);
+}
+
+/* One table event: O1/O5/O6 start a hand episode (O1 may overlay a running stroke: the new
+ * hands replace the old ones); the others latch the overlay. */
+static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event *ev)
+{
+    op->seed = ev->seed;
+    switch (ev->id) {
+    case PG_OP_O1:
+        start_two_hand(op, PG_OP_O1, t_ms, ev->apart_ms, 0u);
+        break;
+    case PG_OP_O5:
+        episode_begin(op, PG_OP_O5, t_ms);
+        op->left_first = (ev->apart_ms & 1u) == 0u;
+        op->apart = PG_OP_O5_APART_MS;
+        op->phase = OP_PHASE_APART;
+        emit(op, t_ms, "two_hand elem=O5 state=start apart_ms=%u", (unsigned)PG_OP_O5_APART_MS);
+        break;
+    case PG_OP_O6:
+        episode_begin(op, PG_OP_O6, t_ms);
+        op->phase = OP_PHASE_HOLD;
+        break;
+    default:
+        if (!op->ov.active) {
+            op->ov = (struct pg_op_overlay){0};
+            op->ov.active = true;
+            op->ov.id = ev->id;
+            op->ov.t0 = t_ms;
+            op->ov.reset_plan = (uint8_t)OP_RESET_NONE;
+        } else if (op->npending < PG_OP_MAX_EVENTS) {
+            /* another overlay is running: wait for it, keep the table time for the skip window */
+            op->pending[op->npending].t0 = t_ms;
+            op->pending[op->npending].id = ev->id;
+            op->npending++;
+        }
+        break;
+    }
+}
+
+void pg_op_init(struct pg_op *op, const struct pg_op_event *events, unsigned n, pg_op_cb cb, void *ctx)
+{
+    uint32_t cycle = PG_OP_CYCLE_MS;
+
+    *op = (struct pg_op){0};
+    if (n > PG_OP_MAX_EVENTS) {
+        n = PG_OP_MAX_EVENTS;
+    }
+    for (unsigned i = 0; i < n; i++) {
+        op->events[i] = events[i];
+    }
+    op->n = n;
+    op->phase = OP_PHASE_IDLE;
+    op->cb = cb;
+    op->cb_ctx = ctx;
+    op->reset_plan = (uint8_t)OP_RESET_NONE;
+    op->ov.reset_plan = (uint8_t)OP_RESET_NONE;
+    for (unsigned i = 1; i < op->n; i++) {
+        struct pg_op_event e = op->events[i];
+        unsigned j = i;
+
+        while (j > 0u && op->events[j - 1u].t_ms > e.t_ms) {
+            op->events[j] = op->events[j - 1u];
+            j--;
+        }
+        op->events[j] = e;
+    }
+    /* segment E carries no O1 entries but E faults: the operator makes its own normal strokes */
+    op->cycle = true;
+    {
+        bool has_o1 = false;
+        bool has_e = false;
+
+        for (unsigned i = 0; i < op->n; i++) {
+            if (op->events[i].id == PG_OP_O1) {
+                has_o1 = true;
+            }
+            if (op->events[i].id >= PG_OP_E1 && op->events[i].id <= PG_OP_E3) {
+                has_e = true;
+            }
+        }
+        op->cycle = !has_o1 && has_e;
+    }
+    op->cycle_next = 1500u;
+    (void)cycle;
+}
+
+unsigned pg_op_load_table(struct pg_op *op, const volatile uint32_t *table, unsigned max_words)
+{
+    unsigned count;
+    unsigned n = 0;
+    pg_op_cb cb = op->cb;
+    void *ctx = op->cb_ctx;
+    struct pg_op_event copy[PG_OP_MAX_EVENTS];
+
+    if (max_words < 1u) {
+        return 0u;
+    }
+    count = table[0];
+    if (count > PG_OP_MAX_EVENTS) {
+        count = PG_OP_MAX_EVENTS;
+    }
+    for (unsigned i = 0; i < count && 2u + 2u * i + 1u <= max_words; i++) {
+        uint32_t word = table[2u + 2u * i];
+
+        copy[n].t_ms = table[1u + 2u * i];
+        copy[n].id = (uint8_t)pg_op_table_id(word);
+        copy[n].apart_ms = (uint16_t)(pg_op_table_param(word) & 0xFFu);
+        copy[n].seed = (uint8_t)((pg_op_table_param(word) >> 8) & 0xFFu);
+        n++;
+    }
+    pg_op_init(op, copy, n, cb, ctx);
+    return n;
+}
+
+uint16_t pg_op_apply_faults(uint16_t inputs, const struct pg_op_faults *f)
+{
+    return (uint16_t)((inputs & ~f->stuck_off) | f->stuck_on);
+}
+
+bool pg_op_curtain_break(struct pg_op *op, const struct pg_op_faults *f)
+{
+    bool on = op->curtain && op->curtain_seq;
+
+    (void)f;
+    op->curtain_seq = false;
+    return on;
+}
+
+static void synthetic_o1(struct pg_op *op, uint32_t t_ms)
+{
+    struct pg_op_event ev = {.t_ms = t_ms, .id = PG_OP_O1, .apart_ms = (uint16_t)(rng_next(&op->seed) % 121u),
+                             .seed = (uint8_t)(rng_next(&op->seed) & 0xFFu)};
+
+    event_take(op, t_ms, &ev);
+}
+
+void pg_op_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr, struct pg_contacts *c,
+                struct pg_op_faults *out)
+{
+    op->now = t_ms;
+
+    /* 1. the running hand episode (O1/O2/O5/O6 hands) */
+    if (op->phase == OP_PHASE_APART || op->phase == OP_PHASE_HOLD) {
+        if (op->id == PG_OP_O6) {
+            o6_drive(op, t_ms);
+        } else if (!two_hand_drive(op, t_ms)) {
+            op->phase = OP_PHASE_IDLE;
+        } else if (op->id == PG_OP_O5 && op->phase == OP_PHASE_HOLD &&
+                   t_ms - op->t0 >= op->apart + PG_OP_HOLD_MAX_MS) {
+            hands_release(op);
+            op->phase = OP_PHASE_IDLE;
+        } else if (op->id == PG_OP_O1 && op->phase == OP_PHASE_HOLD && op->hold_ms == 0u &&
+                   ((PG_TRAVEL_MM - pr->p <= PG_MUTE_GAP_MM) || t_ms - op->t0 >= PG_OP_STROKE_MAX_MS)) {
+            /* held until MUTE_ZONE, then released */
+            hands_release(op);
+            op->phase = OP_PHASE_IDLE;
+        }
+    }
+    /* O2's own hand / reset and O5 keep the hands until the overlay or episode finishes */
+    if (op->phase == OP_PHASE_O2_HAND || op->phase == OP_PHASE_O2_RESET) {
+        if (op->ov.active && op->ov.id == PG_OP_O2) {
+            overlay_step(op, t_ms, pr);
+        } else {
+            episode_done(op);
+        }
+    } else {
+        overlay_step(op, t_ms, pr);
+    }
+
+    /* 2. table events at their time (and the segment E cycle) */
+    while (op->next < op->n && t_ms >= op->events[op->next].t_ms) {
+        struct pg_op_event ev = op->events[op->next];
+
+        op->next++;
+        event_take(op, t_ms, &ev);
+    }
+    if (op->cycle && op->phase == OP_PHASE_IDLE && !op->ov.active && op->npending == 0u &&
+        t_ms >= op->cycle_next) {
+        synthetic_o1(op, t_ms);
+        op->cycle_next = t_ms + PG_OP_CYCLE_MS;
+    }
+
+    c->hand_no[0] = op->left_pressed && op->left_phase;
+    c->hand_nc[0] = op->left_down && !op->left_phase;
+    c->hand_no[1] = op->right_pressed && op->right_phase;
+    c->hand_nc[1] = op->right_down && !op->right_phase;
+    c->reset = op->reset_on || op->ov.reset_on;
+    out->stuck_on = op->faults.stuck_on | op->force_on;
+    out->stuck_off = op->faults.stuck_off | op->force_off;
+}

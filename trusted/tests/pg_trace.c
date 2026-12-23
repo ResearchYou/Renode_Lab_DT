@@ -11,9 +11,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "../common/pg_frame.h"
+#include "../common/pg_operator.h"
+#include "../common/pg_press.h"
 #include "../common/pg_safety.h"
 
 #define CONNS 4u
@@ -393,8 +396,184 @@ static void run_scenario(const struct scenario *s)
     current = saved;
 }
 
-int main(void)
+/* ---- operator trace (ps-03a) ------------------------------------------------------------ */
+
+/* Runs the press, the operator (pg_operator.c) and a small test controller for a segment
+ * plan given as compact events ("t_ms id apart seed" lines) and prints one line per EVT plus
+ * a PLANT line every 100 ms; tests/test_equivalence.py compares it with pg_ref.op_trace(). */
+#define OP_TRACE_MAX 48u
+
+struct op_trace_event {
+    uint32_t t_ms;
+    uint8_t id;
+    uint16_t apart;
+    uint8_t seed;
+};
+
+static struct op_trace_event op_events[OP_TRACE_MAX];
+static unsigned op_events_n;
+static struct pg_press op_press;
+static struct pg_contacts op_contacts;
+static struct pg_op_faults op_faults;
+
+static void op_cb(void *ctx, uint32_t t_ms, const char *line)
 {
+    (void)ctx;
+    printf("EVT %u %s\n", t_ms, line);
+}
+
+static long tr_round(double x)
+{
+    return (long)(x < 0.0 ? x - 0.5 : x + 0.5);
+}
+
+static void op_trace_run(uint32_t end_ms)
+{
+    struct pg_op op;
+    struct pg_op_event evs[OP_TRACE_MAX];
+    int phase = 0; /* 0 idle, 1 down, 2 dwell, 3 up */
+    uint32_t bdc_at = 0u;
+    uint32_t down_at = 0u;
+    bool down = false;
+    bool up = false;
+
+    pg_press_init(&op_press);
+    memset(&op_contacts, 0, sizeof(op_contacts));
+    op_contacts.estop[0] = true;
+    op_contacts.estop[1] = true;
+    op_contacts.io_healthy = true;
+    for (unsigned i = 0; i < op_events_n; i++) {
+        evs[i].t_ms = op_events[i].t_ms;
+        evs[i].id = op_events[i].id;
+        evs[i].apart_ms = op_events[i].apart;
+        evs[i].seed = op_events[i].seed;
+    }
+    pg_op_init(&op, evs, op_events_n, op_cb, NULL);
+    for (uint32_t t = 0; t <= end_ms; t++) {
+        struct pg_op_faults f;
+        uint16_t in;
+
+        pg_op_step(&op, t, &op_press, &op_contacts, &f);
+        {
+            bool brk = pg_op_curtain_break(&op, &f);
+
+            pg_press_curtain(&op_press, brk);
+        }
+        in = pg_op_apply_faults(pg_press_inputs(&op_press, &op_contacts), &f);
+        op_faults = f;
+        /* the same test controller as test_main.c */
+        {
+            bool estop = (in & (PG_IN_ESTOP_1 | PG_IN_ESTOP_2)) != (PG_IN_ESTOP_1 | PG_IN_ESTOP_2);
+            bool tdc = (in & PG_IN_TDC) != 0u;
+
+            if (estop) {
+                phase = 0;
+                down = false;
+                up = false;
+            } else if (phase == 0) {
+                bool hand_any = ((in & PG_IN_TH_L_NO) || (in & PG_IN_TH_R_NO) ||
+                                 (in & (PG_IN_TH_L_NC | PG_IN_TH_R_NC))) != 0u;
+
+                if (hand_any) {
+                    if (down_at == 0u) {
+                        down_at = t;
+                    }
+                } else {
+                    down_at = 0u;
+                }
+                if ((in & PG_IN_TH_L_NO) && (in & PG_IN_TH_R_NO) &&
+                    (in & (PG_IN_TH_L_NC | PG_IN_TH_R_NC)) == 0u &&
+                    (in & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) == (PG_IN_OSSD_1 | PG_IN_OSSD_2) &&
+                    down_at != 0u && t - down_at <= 500u) {
+                    if (tdc) {
+                        phase = 1;
+                        down = true;
+                        up = false;
+                    } else {
+                        phase = 4;
+                        up = true;
+                        down = false;
+                    }
+                    down_at = 0u;
+                }
+            } else if (phase == 4) {
+                if (tdc) {
+                    if ((in & PG_IN_TH_L_NO) && (in & PG_IN_TH_R_NO) &&
+                        (in & (PG_IN_TH_L_NC | PG_IN_TH_R_NC)) == 0u &&
+                        (in & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) == (PG_IN_OSSD_1 | PG_IN_OSSD_2)) {
+                        phase = 1;
+                        down = true;
+                        up = false;
+                    } else {
+                        phase = 0;
+                        up = false;
+                    }
+                }
+            } else if (phase == 1) {
+                if ((in & PG_IN_BDC) != 0u) {
+                    phase = 2;
+                    bdc_at = t;
+                    down = false;
+                } else if (!((in & PG_IN_OSSD_1) && (in & PG_IN_OSSD_2)) ||
+                           (in & PG_IN_TH_L_NO) == 0u || (in & PG_IN_TH_R_NO) == 0u) {
+                    if ((in & PG_IN_MUTE_ZONE) == 0u) {
+                        down = false;
+                        phase = 0;
+                    }
+                }
+            } else if (phase == 2 && t - bdc_at >= PG_DWELL_US / PG_STEP_US) {
+                phase = 3;
+                up = true;
+            } else if (phase == 3 && tdc) {
+                phase = 0;
+                up = false;
+            }
+        }
+        pg_press_down_cmd(&op_press, 0u, down);
+        pg_press_down_cmd(&op_press, 1u, down);
+        pg_press_up_cmd(&op_press, up);
+        pg_press_step(&op_press);
+        if (t % 100u == 0u) {
+            printf("PLANT %u %ld %ld %d %d\n", t, tr_round(op_press.p * 1000.0), tr_round(op_press.v * 1000.0),
+                   in & 0xFFFF, phase);
+        }
+    }
+}
+
+/* Segment mode: ./pg_trace P|E [end_ms] reads "count" then count lines "t_ms id apart seed"
+ * from stdin (the operator table of one plan, tools/generate_plan.py) and runs the operator. */
+static int trace_segment(uint32_t end_ms)
+{
+    unsigned count = 0;
+
+    if (scanf("%u", &count) != 1) {
+        return 1;
+    }
+    if (count > OP_TRACE_MAX) {
+        count = OP_TRACE_MAX;
+    }
+    for (unsigned i = 0; i < count; i++) {
+        unsigned id = 0, apart = 0, seed = 0;
+
+        if (scanf("%u %u %u %u", &op_events[i].t_ms, &id, &apart, &seed) != 4) {
+            return 1;
+        }
+        op_events[i].id = (uint8_t)id;
+        op_events[i].apart = (uint16_t)apart;
+        op_events[i].seed = (uint8_t)seed;
+    }
+    op_events_n = count;
+    op_trace_run(end_ms);
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc > 1 && (argv[1][0] == 'P' || argv[1][0] == 'E')) {
+        uint32_t end_ms = argc > 2 ? (uint32_t)strtoul(argv[2], NULL, 10) : 25000u;
+
+        return trace_segment(end_ms);
+    }
     for (size_t s = 0; s < sizeof(scenarios) / sizeof(scenarios[0]); s++) {
         printf("== %s\n", scenarios[s].name);
         run_scenario(&scenarios[s]);

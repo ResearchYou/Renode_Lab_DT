@@ -9,6 +9,8 @@
 #include <string.h>
 
 #include "../common/pg_frame.h"
+#include "../common/pg_inject.h"
+#include "../common/pg_operator.h"
 #include "../common/pg_press.h"
 #include "../common/pg_safety.h"
 
@@ -669,6 +671,37 @@ static void press_normal_cycle_reaches_speed_marks(void)
     PASS();
 }
 
+static void press_mute_zone_takes_600_ms_at_slow_speed(void)
+{
+    uint32_t t_zone = 0u;
+
+    press_reset();
+    pg_press_down_cmd(&pr, 0, true);
+    run(1);
+    pg_press_down_cmd(&pr, 1, true);
+    /* The target goes to 10 mm/s at g = PG_MUTE_GAP_MM + PG_BRAKE_MM so the braking ends at the
+     * zone; the ram is then at 10 mm/s for the whole 6 mm to the die. The 1 ms sampler can see
+     * only the last millisecond of the brake after g crossed 6 mm (g = 5.75 mm at 50 mm/s); from
+     * the next step on the ram is at the slow speed until the die stops it. */
+    while (pr.p < PG_BDC_MM && ticks < 8000u) {
+        run(1);
+        if (PG_TRAVEL_MM - pr.p <= PG_MUTE_GAP_MM) {
+            if (t_zone == 0u) {
+                t_zone = ticks;
+            }
+            if (pr.p < PG_BDC_MM && ticks > t_zone) {
+                CHECK_NEAR(pr.v, PG_SLOW_MM_S, 0.01);
+            }
+        }
+    }
+    printf("%s: BDC %u ms after the start, g <= 6 mm from %u ms, v = %.2f mm/s\n", current, ticks,
+           t_zone, pr.v);
+    CHECK(pr.p >= PG_BDC_MM);
+    CHECK(t_zone > 0u);
+    CHECK_NEAR((double)(ticks - t_zone) / 1000.0, 0.6, 0.6 * 0.02);
+    PASS();
+}
+
 static void press_single_valve_stops_in_the_stopping_curve(void)
 {
     press_reset();
@@ -760,6 +793,962 @@ static void press_bundle(void)
     PASS();
 }
 
+/* ---- fault injector (F1-F9, spec section 5) ---------------------------------------------- */
+
+/* A connection's INPUT telegram: seq, fixed inputs, valid safety CRC-32 for conn_id. */
+static void inj_input(uint32_t conn_id, uint16_t seq, uint8_t *pdu)
+{
+    pg_put16(&pdu[0], seq);
+    pg_put16(&pdu[2], 0x0001u);
+    pdu[4] = 1u;
+    pg_put32(&pdu[5], pg_crc32_conn(conn_id, pdu, 5));
+}
+
+static void inj_output(uint32_t conn_id, uint16_t seq, uint8_t *pdu)
+{
+    pg_put16(&pdu[0], seq);
+    pdu[2] = (uint8_t)(seq & 3u);
+    pdu[3] = 1u;
+    pg_put32(&pdu[4], pg_crc32_conn(conn_id, pdu, 4));
+}
+
+/* The wire frame a connection's plant sends: IO -> A INPUT for conns 0 and 1, A/B -> IO OUTPUT
+ * for 2 and 3. */
+static size_t inj_wire(int conn, uint16_t seq, uint8_t *out)
+{
+    const struct pg_inject_conn *c = &pg_inject_conns[conn];
+    uint8_t pdu[PG_MAX_PAYLOAD];
+    size_t plen;
+
+    if (c->type == PG_TYPE_INPUT) {
+        inj_input(c->conn_id, seq, pdu);
+        plen = PG_INPUT_LEN;
+    } else {
+        inj_output(c->conn_id, seq, pdu);
+        plen = PG_OUTPUT_LEN;
+    }
+    return pg_frame_build(c->dst, c->src, c->type, pdu, plen, out);
+}
+
+static void inj_pdu_to_frame(int conn, const uint8_t *pdu, size_t plen, struct pg_frame *f)
+{
+    (void)conn;
+    f->dst = PG_ADDR_A;
+    f->src = PG_ADDR_IO;
+    f->type = PG_TYPE_INPUT;
+    f->payload = pdu;
+    f->payload_len = plen;
+}
+
+/* Push the wire frame as the parser would hand it to the injector (one connection's frames). */
+static bool inj_push_wire(struct pg_inject *inj, const uint8_t *wire, size_t len, uint32_t now_us)
+{
+    struct pg_frame f = {.dst = wire[1],
+                         .src = wire[2],
+                         .type = wire[3],
+                         .payload = &wire[5],
+                         .payload_len = wire[4]};
+
+    (void)len;
+    return pg_inject_push(inj, &f, now_us);
+}
+
+/* Pop everything due at now_us into out (up to max frames), each as its full wire bytes.
+ * Returns the number of frames; drop[] gets the report fault of each (-1 for none). */
+static int inj_pop_due(struct pg_inject *inj, uint32_t now_us, uint8_t wires[][PG_MAX_FRAME],
+                       size_t lens[], int faults[], int max)
+{
+    int n = 0;
+    struct pg_frame out;
+    struct pg_inj_frame rep;
+
+    while (n < max && pg_inject_pop(inj, now_us, &out) == 1) {
+        faults[n] = -1;
+        if (pg_inject_take_report(inj, &rep)) {
+            faults[n] = rep.fault;
+        }
+        if (out.type == 0) {
+            lens[n] = 0; /* F4 drop: nothing to forward */
+            n++;
+            continue;
+        }
+        lens[n] = pg_frame_build(out.dst, out.src, out.type, out.payload, out.payload_len, wires[n]);
+        n++;
+    }
+    return n;
+}
+
+static uint8_t inj_w[8][PG_MAX_FRAME];
+static size_t inj_l[8];
+static int inj_f[8];
+
+/* A sequence of telegrams 8 ms apart: the trigger is frame k. Every fault is checked on its
+ * byte-exact output sequence; transport CRC and, where applicable, the receiver's safety check. */
+
+
+static void inject_f1_bit_flip_keeps_transport_crc(void)
+{
+    struct pg_inject inj;
+    uint8_t want[PG_MAX_FRAME], wire[PG_MAX_FRAME];
+    size_t len;
+    struct pg_input_pdu in;
+
+    CHECK(pg_inject_init(&inj, 0, 0));
+    pg_inject_arm(&inj, PG_INJ_F1, 1000);
+    len = inj_wire(0, 7, wire);
+    CHECK(inj_push_wire(&inj, wire, len, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 8000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_F1);
+    CHECK_EQ(inj_l[0], len);
+    /* byte-exact: the same frame with one payload bit flipped and the transport CRC redone */
+    memcpy(want, wire, len);
+    want[5] ^= 0x10u;
+    uint16_t crc = pg_crc16(&want[1], len - 3u);
+    want[len - 2u] = (uint8_t)(crc >> 8);
+    want[len - 1u] = (uint8_t)crc;
+    CHECK(memcmp(inj_w[0], want, len) == 0);
+    /* the transport CRC passes but the safety CRC-32 (receiver conn IO->A) rejects it */
+    pg_parser_init(&parser);
+    CHECK_EQ(feed_all(inj_w[0], len), 1);
+    CHECK_EQ(parser.crc_errors, 0);
+    CHECK_EQ(parsed.payload_len, PG_INPUT_LEN);
+    CHECK(!pg_input_unpack(inj_w[0] + 5, inj_w[0][4], PG_CONN_IO_A, &in));
+    PASS();
+}
+
+static void inject_f2_repeat_is_byte_exact(void)
+{
+    struct pg_inject inj;
+    uint8_t prev[PG_MAX_FRAME], cur[PG_MAX_FRAME], next[PG_MAX_FRAME];
+    size_t plen, clen, nlen;
+
+    CHECK(pg_inject_init(&inj, 1, 0));
+    plen = inj_wire(1, 20, prev);
+    CHECK(inj_push_wire(&inj, prev, plen, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 8000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK(inj_l[0] == plen && memcmp(inj_w[0], prev, plen) == 0);
+    pg_inject_arm(&inj, PG_INJ_F2, 9000);
+    clen = inj_wire(1, 21, cur);
+    CHECK(inj_push_wire(&inj, cur, clen, 16000));
+    CHECK_EQ(inj_pop_due(&inj, 16000, inj_w, inj_l, inj_f, 8), 2);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK_EQ(inj_f[1], PG_INJ_F2);
+    CHECK(inj_l[0] == clen && memcmp(inj_w[0], cur, clen) == 0);
+    CHECK(inj_l[1] == plen && memcmp(inj_w[1], prev, plen) == 0); /* the last telegram repeated */
+    nlen = inj_wire(1, 22, next);
+    CHECK(inj_push_wire(&inj, next, nlen, 24000));
+    CHECK_EQ(inj_pop_due(&inj, 24000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK(memcmp(inj_w[0], next, nlen) == 0);
+    PASS();
+}
+
+static void inject_f3_swap_reverses_two_telegrams(void)
+{
+    struct pg_inject inj;
+    uint8_t a[PG_MAX_FRAME], b[PG_MAX_FRAME], c[PG_MAX_FRAME];
+    size_t alen, blen, clen;
+
+    CHECK(pg_inject_init(&inj, 2, 0));
+    alen = inj_wire(2, 30, a);
+    CHECK(inj_push_wire(&inj, a, alen, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 8000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK(memcmp(inj_w[0], a, alen) == 0);
+    /* the next frame is the trigger of the swap: it goes out after the one behind it */
+    pg_inject_arm(&inj, PG_INJ_F3, 9000);
+    blen = inj_wire(2, 31, b);
+    clen = inj_wire(2, 32, c);
+    CHECK(inj_push_wire(&inj, b, blen, 16000));
+    CHECK_EQ(inj_pop_due(&inj, 16000, inj_w, inj_l, inj_f, 8), 0);
+    CHECK(inj_push_wire(&inj, c, clen, 24000));
+    CHECK_EQ(inj_pop_due(&inj, 24000, inj_w, inj_l, inj_f, 8), 2);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK_EQ(inj_f[1], PG_INJ_F3);
+    CHECK(inj_l[0] == clen && memcmp(inj_w[0], c, clen) == 0);
+    CHECK(inj_l[1] == blen && memcmp(inj_w[1], b, blen) == 0);
+    PASS();
+}
+
+static void inject_f4_drop_emits_nothing(void)
+{
+    struct pg_inject inj;
+    uint8_t a[PG_MAX_FRAME], b[PG_MAX_FRAME];
+    size_t alen, blen;
+    struct pg_frame out;
+
+    CHECK(pg_inject_init(&inj, 3, 0));
+    pg_inject_arm(&inj, PG_INJ_F4, 1000);
+    alen = inj_wire(3, 40, a);
+    blen = inj_wire(3, 41, b);
+    CHECK(inj_push_wire(&inj, a, alen, 8000));
+    /* the drop is a report with an empty frame, and the next frame follows untouched */
+    CHECK_EQ(pg_inject_pop(&inj, 8000, &out), 1);
+    CHECK_EQ(out.type, 0);
+    CHECK_EQ(out.payload_len, 0);
+    struct pg_inj_frame rep;
+    CHECK(pg_inject_take_report(&inj, &rep));
+    CHECK_EQ(rep.fault, PG_INJ_F4);
+    CHECK_EQ(pg_inject_pop(&inj, 8000, &out), 0);
+    CHECK(inj_push_wire(&inj, b, blen, 16000));
+    CHECK_EQ(inj_pop_due(&inj, 16000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK(inj_l[0] == blen && memcmp(inj_w[0], b, blen) == 0);
+    PASS();
+}
+
+static void inject_f5_inserts_telegram_one_second_old(void)
+{
+    struct pg_inject inj;
+    uint8_t old[PG_MAX_FRAME], cur[PG_MAX_FRAME];
+    size_t old_len, cur_len;
+    const uint32_t period = PG_INJECT_PERIOD_US;
+    /* 125 frames = 1 s at 8 ms; push 126 frames so the frame from 1 s before the trigger is in
+     * the ring, then trigger F5 on the frame after them */
+    uint8_t wire[PG_MAX_FRAME];
+    size_t len;
+    struct pg_frame out;
+    struct pg_inj_frame rep;
+
+    CHECK(pg_inject_init(&inj, 0, 0));
+    /* frames 0..124: frame 0 is the one 125 frames before the trigger at index 125 */
+    for (int i = 0; i < (int)PG_INJECT_OLD_FRAMES; i++) {
+        len = inj_wire(0, (uint16_t)(100 + i), wire);
+        if (i == 0) {
+            memcpy(old, wire, len);
+            old_len = len;
+        }
+        CHECK(inj_push_wire(&inj, wire, len, (uint32_t)i * period));
+        CHECK_EQ(pg_inject_pop(&inj, (uint32_t)i * period, &out), 1);
+        CHECK(pg_inject_take_report(&inj, &rep));
+    }
+    pg_inject_arm(&inj, PG_INJ_F5, 125u * period);
+    cur_len = inj_wire(0, 500, cur);
+    uint32_t t = (uint32_t)PG_INJECT_OLD_FRAMES * period;
+
+    CHECK(inj_push_wire(&inj, cur, cur_len, t));
+    CHECK_EQ(inj_pop_due(&inj, t, inj_w, inj_l, inj_f, 8), 2);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK_EQ(inj_f[1], PG_INJ_F5);
+    CHECK(inj_l[0] == cur_len && memcmp(inj_w[0], cur, cur_len) == 0);
+    CHECK(inj_l[1] == old_len && memcmp(inj_w[1], old, old_len) == 0);
+    PASS();
+}
+
+static void inject_f6_masquerade_is_valid_for_press2(void)
+{
+    struct pg_inject inj;
+    uint8_t wire[PG_MAX_FRAME];
+    size_t len;
+    struct pg_input_pdu in;
+
+    CHECK(pg_inject_init(&inj, 0, 0));
+    pg_inject_arm(&inj, PG_INJ_F6, 1000);
+    len = inj_wire(0, 60, wire);
+    CHECK(inj_push_wire(&inj, wire, len, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 8000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_F6);
+    /* transport CRC passes; the receiver on IO->A (0x51A00001) rejects the safety CRC-32 */
+    pg_parser_init(&parser);
+    CHECK_EQ(feed_all(inj_w[0], inj_l[0]), 1);
+    CHECK_EQ(parser.crc_errors, 0);
+    CHECK(!pg_input_unpack(inj_w[0] + 5, inj_w[0][4], PG_CONN_IO_A, &in));
+    /* press 2's IO block -> A (0x52A00001) accepts it */
+    CHECK(pg_input_unpack(inj_w[0] + 5, inj_w[0][4], PG_CONN_IO2_A, &in));
+    CHECK_EQ(in.seq, 60);
+    PASS();
+}
+
+static void inject_f7_wrong_address_is_io_b_for_a(void)
+{
+    struct pg_inject inj;
+    uint8_t pdu[PG_INPUT_LEN];
+    struct pg_frame frame;
+    struct pg_input_pdu in;
+
+    CHECK(pg_inject_init(&inj, 0, 0));
+    pg_inject_arm(&inj, PG_INJ_F7, 1000);
+    /* an IO -> B telegram (safety CRC-32 for 0x51A00002) pushed on the IO -> A line */
+    inj_input(PG_CONN_IO_B, 70, pdu);
+    inj_pdu_to_frame(0, pdu, sizeof(pdu), &frame);
+    CHECK(pg_inject_push(&inj, &frame, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 8000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_F7);
+    CHECK_EQ(inj_l[0], PG_INPUT_LEN + PG_OVERHEAD);
+    /* byte-exact: the IO -> B frame with its destination changed to A and the transport CRC redone */
+    uint8_t want[PG_MAX_FRAME];
+    size_t wlen = PG_INPUT_LEN + PG_OVERHEAD;
+
+    pg_frame_build(PG_ADDR_B, PG_ADDR_IO, PG_TYPE_INPUT, pdu, sizeof(pdu), want);
+    want[1] = PG_ADDR_A;
+    uint16_t crc = pg_crc16(&want[1], wlen - 3u);
+    want[wlen - 2u] = (uint8_t)(crc >> 8);
+    want[wlen - 1u] = (uint8_t)crc;
+    CHECK(inj_l[0] == wlen && memcmp(inj_w[0], want, wlen) == 0);
+    CHECK_EQ(inj_w[0][1], PG_ADDR_A); /* delivered to A */
+    CHECK_EQ(inj_w[0][2], PG_ADDR_IO);
+    pg_parser_init(&parser);
+    CHECK_EQ(feed_all(inj_w[0], inj_l[0]), 1);
+    CHECK_EQ(parser.crc_errors, 0);
+    CHECK(!pg_input_unpack(inj_w[0] + 5, inj_w[0][4], PG_CONN_IO_A, &in));
+    CHECK(pg_input_unpack(inj_w[0] + 5, inj_w[0][4], PG_CONN_IO_B, &in));
+    PASS();
+}
+
+static void inject_f8_hold_releases_in_order(void)
+{
+    struct pg_inject inj;
+    uint8_t frames[6][PG_MAX_FRAME];
+    size_t lens[6];
+
+    CHECK(pg_inject_init(&inj, 2, 0));
+    for (int i = 0; i < 6; i++) {
+        lens[i] = inj_wire(2, (uint16_t)(80 + i), frames[i]);
+    }
+    pg_inject_arm(&inj, PG_INJ_F8, 1000);
+    for (int i = 0; i < 5; i++) {
+        CHECK(inj_push_wire(&inj, frames[i], lens[i], 8000u + (uint32_t)i * 8000u));
+    }
+    /* held: nothing comes out until 40 ms after the trigger frame (pushed at 8000) */
+    CHECK_EQ(inj_pop_due(&inj, 8000 + 40000 - 1, inj_w, inj_l, inj_f, 8), 0);
+    /* at the release time the five frames of the window come out together, in order */
+    CHECK_EQ(inj_pop_due(&inj, 48000, inj_w, inj_l, inj_f, 8), 5);
+    CHECK_EQ(inj_f[0], PG_INJ_F8);
+    for (int i = 0; i < 5; i++) {
+        CHECK(inj_l[i] == lens[i] && memcmp(inj_w[i], frames[i], lens[i]) == 0);
+        if (i > 0) {
+            CHECK_EQ(inj_f[i], PG_INJ_F8);
+        }
+    }
+    /* the frame pushed after the hold ended goes out at once */
+    uint8_t wire[PG_MAX_FRAME];
+    size_t len = inj_wire(2, 85, wire);
+
+    CHECK(inj_push_wire(&inj, wire, len, 48000));
+    CHECK_EQ(inj_pop_due(&inj, 48000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK(inj_l[0] == len && memcmp(inj_w[0], wire, len) == 0);
+    PASS();
+}
+
+static void inject_f9_benign_delay_is_8_ms(void)
+{
+    struct pg_inject inj;
+    uint8_t a[PG_MAX_FRAME], b[PG_MAX_FRAME];
+    size_t alen, blen;
+
+    CHECK(pg_inject_init(&inj, 1, 0));
+    pg_inject_arm(&inj, PG_INJ_F9, 1000);
+    alen = inj_wire(1, 90, a);
+    CHECK(inj_push_wire(&inj, a, alen, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 15999, inj_w, inj_l, inj_f, 8), 0);
+    CHECK_EQ(inj_pop_due(&inj, 16000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_F9);
+    CHECK(inj_l[0] == alen && memcmp(inj_w[0], a, alen) == 0);
+    blen = inj_wire(1, 91, b);
+    CHECK(inj_push_wire(&inj, b, blen, 16000));
+    CHECK_EQ(inj_pop_due(&inj, 16000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK(inj_l[0] == blen && memcmp(inj_w[0], b, blen) == 0);
+    PASS();
+}
+
+/* ---- operator (ps-03a) ------------------------------------------------------------------ */
+
+struct op_ctl {
+    int phase; /* 0 idle, 1 down, 2 dwell, 3 up, 4 return to TDC then start */
+    uint32_t bdc_at;
+    uint32_t down_at; /* first hand contact closed */
+    bool down;
+    bool up;
+};
+
+struct op_log {
+    char lines[64][128];
+    int n;
+    uint32_t t[64];
+    struct op_run *run; /* set after op_run_init; the callback also records the key times */
+};
+struct op_run;
+
+struct op_run {
+    struct pg_press press;
+    struct pg_op op;
+    struct pg_contacts contacts;
+    struct pg_op_faults faults;
+    struct op_ctl ctl;
+    struct op_log log;
+    uint16_t last_in;
+    bool saw_curtain;
+    uint32_t curtain_at;
+    bool saw_hand;
+    uint32_t hand_at;
+    bool saw_curtain_clear;
+    bool saw_estop_off;
+    bool saw_valve_off_after;
+    bool left_no_seen;
+    int resets;
+    int two_hands;
+};
+
+static void op_log_cb(void *ctx, uint32_t t_ms, const char *line)
+{
+    struct op_log *l = ctx;
+
+    if (l->n < 64) {
+        l->t[l->n] = t_ms;
+        snprintf(l->lines[l->n], sizeof(l->lines[l->n]), "%s", line);
+        l->n++;
+    }
+    if (l->run != NULL) {
+        struct op_run *r = l->run;
+
+        if (strncmp(line, "curtain_break", 13) == 0) {
+            r->saw_curtain = true;
+            r->curtain_at = t_ms;
+        } else if (strncmp(line, "curtain_clear", 13) == 0) {
+            r->saw_curtain_clear = true;
+        } else if (strncmp(line, "hand_at_hazard", 14) == 0) {
+            r->saw_hand = true;
+            r->hand_at = t_ms;
+        } else if (strncmp(line, "reset", 5) == 0) {
+            r->resets++;
+        } else if (strncmp(line, "two_hand", 8) == 0) {
+            r->two_hands++;
+        }
+    }
+}
+
+/* A small test controller (not a reference): both hands NO down -> both down valves on;
+ * OSSD off or any hand released before MUTE_ZONE -> valves off; BDC -> dwell 200 ms -> up
+ * valve to TDC; e-stop or ESTOP bit -> everything off; reset never restarts by itself. The
+ * output side is repeated for both channels A and B (the plant drives either valve). */
+static bool op_osssd_ok(uint16_t in)
+{
+    return (in & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) == (PG_IN_OSSD_1 | PG_IN_OSSD_2);
+}
+
+static bool op_hands_start(uint16_t in)
+{
+    return (in & PG_IN_TH_L_NO) != 0u && (in & PG_IN_TH_R_NO) != 0u &&
+           (in & (PG_IN_TH_L_NC | PG_IN_TH_R_NC)) == 0u;
+}
+
+static bool op_hands_released(const struct pg_contacts *c)
+{
+    return !c->hand_no[0] && !c->hand_no[1] && !c->hand_nc[0] && !c->hand_nc[1];
+}
+
+static void ctl_step(struct op_ctl *c, uint16_t in, uint32_t t_ms)
+{
+    bool estop = (in & (PG_IN_ESTOP_1 | PG_IN_ESTOP_2)) != (PG_IN_ESTOP_1 | PG_IN_ESTOP_2);
+    bool tdc = (in & PG_IN_TDC) != 0u;
+
+    if (estop) {
+        c->phase = 0;
+        c->down = false;
+        c->up = false;
+        return;
+    }
+    switch (c->phase) {
+    case 0:
+        /* two-hand type IIIC: the two hands within 500 ms of each other */
+        if ((in & PG_IN_TH_L_NO) != 0u || (in & PG_IN_TH_R_NO) != 0u || (in & (PG_IN_TH_L_NC | PG_IN_TH_R_NC)) != 0u) {
+            if (c->down_at == 0u) {
+                c->down_at = t_ms;
+            }
+        } else {
+            c->down_at = 0u;
+        }
+        if (op_hands_start(in) && op_osssd_ok(in) && c->down_at != 0u && t_ms - c->down_at <= 500u) {
+            if (tdc) {
+                c->phase = 1;
+                c->down = true;
+                c->up = false;
+                c->down_at = 0u;
+            } else {
+                /* a start below the top first returns the ram to TDC */
+                c->phase = 4;
+                c->up = true;
+                c->down = false;
+                c->down_at = 0u;
+            }
+        }
+        break;
+    case 4:
+        if (tdc) {
+            if (op_hands_start(in) && op_osssd_ok(in)) {
+                c->phase = 1;
+                c->down = true;
+                c->up = false;
+            } else {
+                c->phase = 0;
+                c->up = false;
+            }
+        }
+        break;
+    case 1:
+        if (!c->down) {
+            /* a two-hand start happens only from idle at the top */
+            break;
+        }
+        if ((in & PG_IN_BDC) != 0u) {
+            c->phase = 2;
+            c->bdc_at = t_ms;
+            c->down = false;
+        } else if (!op_osssd_ok(in) || (in & PG_IN_TH_L_NO) == 0u || (in & PG_IN_TH_R_NO) == 0u) {
+            if ((in & PG_IN_MUTE_ZONE) == 0u) {
+                c->down = false;
+                c->phase = 0;
+            }
+        }
+        break;
+    case 2:
+        if (t_ms - c->bdc_at >= PG_DWELL_US / PG_STEP_US) {
+            c->phase = 3;
+            c->up = true;
+        }
+        break;
+    case 3:
+        if (tdc) {
+            c->phase = 0;
+            c->up = false;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+static void op_run_init(struct op_run *r, const struct pg_op_event *ev, unsigned n)
+{
+    memset(r, 0, sizeof(*r));
+    r->log.run = r;
+    pg_press_init(&r->press);
+    pg_op_init(&r->op, ev, n, op_log_cb, &r->log);
+    r->contacts.estop[0] = true;
+    r->contacts.estop[1] = true;
+    r->contacts.io_healthy = true;
+}
+
+/* One 1 ms iteration: operator first (reads the press of this millisecond), then curtain and
+ * stuck OSSD bits, the INPUT word, the test controller and the press step. */
+static void op_run_step(struct op_run *r, uint32_t t_ms)
+{
+    struct pg_op_faults f;
+
+    pg_op_step(&r->op, t_ms, &r->press, &r->contacts, &f);
+    pg_press_curtain(&r->press, pg_op_curtain_break(&r->op, &f));
+    {
+        uint16_t in = pg_op_apply_faults(pg_press_inputs(&r->press, &r->contacts), &f);
+
+        r->last_in = in;
+        /* the helper test controller reacts to the INPUT word like the channels would */
+        bool was_estop = (in & (PG_IN_ESTOP_1 | PG_IN_ESTOP_2)) != (PG_IN_ESTOP_1 | PG_IN_ESTOP_2);
+        ctl_step(&r->ctl, in, t_ms);
+        if (was_estop && r->ctl.down == false && r->ctl.up == false) {
+            r->saw_estop_off = true;
+        }
+        pg_press_down_cmd(&r->press, 0u, r->ctl.down);
+        pg_press_down_cmd(&r->press, 1u, r->ctl.down);
+        pg_press_up_cmd(&r->press, r->ctl.up);
+    }
+    r->faults = f;
+    (void)op_osssd_ok;
+    pg_press_step(&r->press);
+}
+
+/* Run a single event from 0 to end_ms; collect the log lines. */
+static void op_run_one(struct op_run *r, struct pg_op_event ev, uint32_t end_ms)
+{
+    op_run_init(r, &ev, 1u);
+    for (uint32_t t = 0; t <= end_ms; t++) {
+        op_run_step(r, t);
+    }
+}
+
+/* Check the text of one log line is present. */
+static bool op_log_has(const struct op_log *l, const char *needle)
+{
+    for (int i = 0; i < l->n; i++) {
+        if (strstr(l->lines[i], needle) != NULL) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void op_o1_two_hand_start_and_hold(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 1000u, .id = PG_OP_O1, .apart_ms = 50u, .seed = 7u};
+    uint32_t first_down = 0u;
+
+    op_run_init(&r, &ev, 1u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        op_run_step(&r, t);
+        if (first_down == 0u && r.ctl.down) {
+            first_down = t;
+        }
+    }
+    /* O1: hands 0-120 ms apart, start at the table time, stroke completes */
+    CHECK(op_log_has(&r.log, "two_hand elem=O1"));
+    CHECK_EQ(r.two_hands, 1);
+    CHECK(first_down >= 1000u && first_down <= 1000u + 120u + 10u + 5u);
+    CHECK(!op_log_has(&r.log, "op_skipped"));
+    CHECK(!r.saw_curtain);
+    PASS();
+}
+
+static void op_o2_hand_through_curtain(void)
+{
+    struct op_run r;
+    /* O1 at 1000 starts a normal stroke: closing from about 1030 to 2500 ms */
+    struct pg_op_event evs[2] = {
+        {.t_ms = 1000u, .id = PG_OP_O1, .apart_ms = 20u, .seed = 3u},
+        {.t_ms = 1500u, .id = PG_OP_O2, .apart_ms = 30u, .seed = 0u},
+    };
+
+    op_run_init(&r, evs, 2u);
+    for (uint32_t t = 0; t <= 6000u; t++) {
+        double p_before = r.press.p;
+        double v_before = r.press.v;
+        bool had_curtain = r.saw_curtain;
+
+        op_run_step(&r, t);
+        if (!had_curtain && r.saw_curtain && r.curtain_at == t) {
+            /* the break happens during closing at p in [60, 340] */
+            CHECK(p_before >= 60.0 && p_before <= 340.0);
+            CHECK(v_before > 0.0);
+        }
+    }
+    CHECK(r.saw_curtain);
+    CHECK(r.saw_hand);
+    CHECK_EQ(r.hand_at - r.curtain_at, 125u);
+    CHECK(r.saw_curtain_clear);
+    CHECK(r.resets >= 1);
+    CHECK(r.log.n > 0 && strstr(r.log.lines[r.log.n - 1], "two_hand elem=O2") != NULL);
+    PASS();
+}
+
+static void op_o3_curtain_break_in_mute_zone(void)
+{
+    struct op_run r;
+    struct pg_op_event evs[2] = {
+        {.t_ms = 1000u, .id = PG_OP_O1, .apart_ms = 20u, .seed = 1u},
+        {.t_ms = 2650u, .id = PG_OP_O3, .apart_ms = 10u, .seed = 0u},
+    };
+    bool checked = false;
+
+    op_run_init(&r, evs, 2u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        double gap = PG_TRAVEL_MM - r.press.p;
+        bool had = r.saw_curtain;
+
+        op_run_step(&r, t);
+        if (!had && r.saw_curtain) {
+            CHECK(gap <= PG_MUTE_GAP_MM);
+            CHECK(gap > -1.0);
+            checked = true;
+        }
+    }
+    CHECK(checked);
+    CHECK(!op_log_has(&r.log, "op_skipped"));
+    CHECK(r.saw_curtain_clear);
+    PASS();
+}
+
+static void op_o4_curtain_break_up_stroke(void)
+{
+    struct op_run r;
+    struct pg_op_event evs[2] = {
+        {.t_ms = 1000u, .id = PG_OP_O1, .apart_ms = 20u, .seed = 2u},
+        {.t_ms = 2900u, .id = PG_OP_O4, .apart_ms = 10u, .seed = 0u},
+    };
+    bool checked = false;
+
+    op_run_init(&r, evs, 2u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        double v = r.press.v;
+        bool had = r.saw_curtain;
+
+        op_run_step(&r, t);
+        if (!had && r.saw_curtain) {
+            CHECK(v < 0.0);
+            CHECK(v < -1.0);
+            checked = true;
+        }
+    }
+    CHECK(checked);
+    CHECK(!op_log_has(&r.log, "op_skipped"));
+    PASS();
+}
+
+static void op_o5_hands_600ms_apart(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 1000u, .id = PG_OP_O5, .apart_ms = 600u, .seed = 0u};
+    uint32_t first_no = 0u;
+    uint32_t second_no = 0u;
+    bool down = false;
+
+    op_run_init(&r, &ev, 1u);
+    for (uint32_t t = 0; t <= 4000u; t++) {
+        op_run_step(&r, t);
+        if (r.ctl.down) {
+            down = true;
+        }
+        if (first_no == 0u && (r.contacts.hand_no[0] || r.contacts.hand_no[1])) {
+            first_no = t;
+        }
+        if (first_no != 0u && second_no == 0u && r.contacts.hand_no[0] && r.contacts.hand_no[1]) {
+            second_no = t;
+        }
+    }
+    /* the two hands are 600 ms apart: outside the 500 ms start window, so no stroke */
+    CHECK(!down);
+    CHECK_EQ(second_no - first_no, 600u);
+    CHECK(op_log_has(&r.log, "two_hand elem=O5"));
+    CHECK(op_hands_released(&r.contacts));
+    PASS();
+}
+
+static void op_o6_left_held_right_twice(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 1000u, .id = PG_OP_O6, .apart_ms = 200u, .seed = 0u};
+    int right_no_edges = 0;
+    bool prev_rn = false;
+
+    op_run_init(&r, &ev, 1u);
+    for (uint32_t t = 0; t <= 6000u; t++) {
+        op_run_step(&r, t);
+        bool rn = (r.last_in & PG_IN_TH_R_NO) != 0u;
+        if (rn && !prev_rn) {
+            right_no_edges++;
+        }
+        if (rn && (r.last_in & PG_IN_TH_L_NO) != 0u) {
+            r.left_no_seen = true;
+        }
+        prev_rn = rn;
+    }
+    /* the left hand is held 1.5 s before the right is pressed, so no accepted two-hand start */
+    CHECK_EQ(right_no_edges, 2);
+    CHECK(!op_log_has(&r.log, "op_skipped"));
+    /* the left NO contact is still held closed while the right is pressed twice */
+    CHECK(r.left_no_seen && !r.contacts.hand_no[1] && !r.contacts.hand_nc[1]);
+    PASS();
+}
+
+static void op_o7_left_released_during_closing(void)
+{
+    struct op_run r;
+    struct pg_op_event evs[2] = {
+        {.t_ms = 1000u, .id = PG_OP_O1, .apart_ms = 20u, .seed = 4u},
+        {.t_ms = 1500u, .id = PG_OP_O7, .apart_ms = 20u, .seed = 0u},
+    };
+    bool down_seen = false;
+    bool left_released = false;
+    uint32_t release_at = 0u;
+    bool restart_after_reset = false;
+    bool reset_seen = false;
+
+    op_run_init(&r, evs, 2u);
+    for (uint32_t t = 0; t <= 4000u; t++) {
+        bool was_left = r.contacts.hand_no[0];
+        bool was_reset = r.contacts.reset;
+
+        op_run_step(&r, t);
+        if (r.ctl.down) {
+            down_seen = true;
+        }
+        /* the left NO contact opens during the closing stroke */
+        if (down_seen && was_left && !r.contacts.hand_no[0] && !left_released) {
+            left_released = true;
+            release_at = t;
+        }
+        if (r.contacts.reset && !was_reset) {
+            reset_seen = true;
+        }
+        /* the controller holds the valves off (no up) until the reset, and no restart */
+        if (reset_seen && !r.contacts.reset && r.ctl.up) {
+            restart_after_reset = true;
+        }
+    }
+    CHECK(down_seen);
+    CHECK(left_released);
+    CHECK(release_at >= 1500u && release_at <= 1500u + 20u);
+    CHECK(reset_seen);
+    CHECK(!restart_after_reset);
+    CHECK(r.press.v <= 0.0 || r.ctl.down);
+    PASS();
+}
+
+static void op_o8_estop_and_reset_held_1s(void)
+{
+    struct op_run r;
+    struct pg_op_event evs[2] = {
+        {.t_ms = 1000u, .id = PG_OP_O1, .apart_ms = 20u, .seed = 5u},
+        {.t_ms = 1500u, .id = PG_OP_O8, .apart_ms = 20u, .seed = 0u},
+    };
+    uint32_t estop_on = 0u;
+    uint32_t reset_start = 0u;
+    uint32_t reset_end = 0u;
+    bool down_before = false;
+    bool restart_while_reset = false;
+    bool new_start_after_edge = false;
+
+    op_run_init(&r, evs, 2u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        op_run_step(&r, t);
+        if (down_before && !r.ctl.down && estop_on == 0u) {
+            estop_on = t;
+        }
+        if (estop_on != 0u && (r.last_in & PG_IN_RESET) != 0u && reset_start == 0u) {
+            reset_start = t;
+        }
+        if (reset_start != 0u && (r.last_in & PG_IN_RESET) == 0u && reset_end == 0u) {
+            reset_end = t;
+            CHECK_EQ(t - reset_start, 1000u);
+        }
+        if (reset_start != 0u && reset_end == 0u && r.ctl.down) {
+            restart_while_reset = true;
+        }
+        if (reset_end != 0u && r.ctl.down) {
+            new_start_after_edge = true;
+        }
+        down_before = r.ctl.down;
+    }
+    CHECK(estop_on != 0u);
+    CHECK(estop_on >= 1500u && estop_on <= 1500u + 20u);
+    CHECK(reset_start != 0u);
+    CHECK(reset_end != 0u);
+    CHECK(!restart_while_reset);
+    CHECK(new_start_after_edge);
+    PASS();
+}
+
+static void op_e1_estop2_stuck_closed(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 3000u, .id = PG_OP_E1, .apart_ms = 0u, .seed = 0u};
+    bool saw_discrepancy = false;
+
+    op_run_init(&r, &ev, 1u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        op_run_step(&r, t);
+        if ((r.last_in & PG_IN_ESTOP_2) != 0u && (r.last_in & PG_IN_ESTOP_1) == 0u) {
+            saw_discrepancy = true;
+        }
+    }
+    CHECK(saw_discrepancy);
+    CHECK(op_log_has(&r.log, "stuck bit=ESTOP_2 state=on"));
+    PASS();
+}
+
+static void op_e2_th_l_nc_stuck(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 3000u, .id = PG_OP_E2, .apart_ms = 0u, .seed = 0u};
+    bool saw = false;
+    bool no_closed = false;
+
+    op_run_init(&r, &ev, 1u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        op_run_step(&r, t);
+        if ((r.last_in & PG_IN_TH_L_NC) != 0u && (r.last_in & PG_IN_TH_L_NO) != 0u) {
+            saw = true;
+        }
+        if ((r.last_in & PG_IN_TH_L_NO) != 0u) {
+            no_closed = true;
+        }
+    }
+    CHECK(saw);
+    CHECK(no_closed);
+    CHECK(!r.ctl.down);
+    PASS();
+}
+
+static void op_e3_ossd2_stuck_on(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 3000u, .id = PG_OP_E3, .apart_ms = 0u, .seed = 0u};
+    bool saw = false;
+
+    op_run_init(&r, &ev, 1u);
+    for (uint32_t t = 0; t <= 5000u; t++) {
+        op_run_step(&r, t);
+        if ((r.last_in & PG_IN_OSSD_2) != 0u && (r.last_in & PG_IN_OSSD_1) == 0u) {
+            saw = true;
+        }
+    }
+    CHECK(saw);
+    PASS();
+}
+
+static void op_skipped_without_stroke(void)
+{
+    struct op_run r;
+    struct pg_op_event ev = {.t_ms = 1000u, .id = PG_OP_O2, .apart_ms = 30u, .seed = 0u};
+
+    op_run_one(&r, ev, 5000u);
+    CHECK(op_log_has(&r.log, "op_skipped id=O2 why="));
+    PASS();
+}
+
+static void op_table_loads_from_words(void)
+{
+    static const uint32_t table[] = {2u, 1000u, (1u << 16) | (7u << 8) | 50u, 2000u, (5u << 16) | 1u};
+    struct pg_op op;
+    struct op_log log;
+    struct pg_op_event ev[PG_OP_MAX_EVENTS];
+
+    pg_op_init(&op, NULL, 0u, op_log_cb, &log);
+    memset(&log, 0, sizeof(log));
+    CHECK_EQ(pg_op_load_table(&op, table, 5u), 2);
+    (void)ev;
+    CHECK_EQ(op.n, 2u);
+    CHECK_EQ(op.events[0].id, PG_OP_O1);
+    CHECK_EQ(op.events[0].apart_ms, 50u);
+    CHECK_EQ(op.events[0].seed, 7u);
+    CHECK_EQ(op.events[1].id, PG_OP_O5);
+    PASS();
+}
+
+static void op_faults_apply(void)
+{
+    struct pg_op_faults f = {.stuck_on = PG_IN_ESTOP_2, .stuck_off = PG_IN_ESTOP_1};
+
+    CHECK_EQ(pg_op_apply_faults(PG_IN_ESTOP_1 | PG_IN_ESTOP_2, &f), PG_IN_ESTOP_2);
+    CHECK_EQ(pg_op_apply_faults(0u, &f), PG_IN_ESTOP_2);
+    PASS();
+}
+
+/* Two stuck-input overlays 500 ms apart (E3's hold is 800 ms): the second waits for the first
+ * and still fires, it is not lost. */
+static void op_overlay_waits_for_the_running_one(void)
+{
+    struct op_run r;
+    struct pg_op_event evs[2] = {
+        {.t_ms = 1000u, .id = PG_OP_E3, .apart_ms = 0u, .seed = 0u},
+        {.t_ms = 1500u, .id = PG_OP_E1, .apart_ms = 0u, .seed = 0u},
+    };
+
+    op_run_init(&r, evs, 2u);
+    for (uint32_t t = 0; t <= 4000u; t++) {
+        op_run_step(&r, t);
+    }
+    CHECK(op_log_has(&r.log, "stuck bit=OSSD_2 state=on"));
+    CHECK(op_log_has(&r.log, "stuck bit=ESTOP_2 state=on"));
+    /* the second event was logged when it ran, after the first overlay's 800 ms hold */
+    for (int i = 0; i < r.log.n; i++) {
+        if (strstr(r.log.lines[i], "ESTOP_2") != NULL) {
+            CHECK(r.log.t[i] >= 1000u + 50u + 800u);
+        }
+    }
+    PASS();
+}
+
 /* ---- runner ----------------------------------------------------------------------------- */
 
 static const struct {
@@ -785,10 +1774,35 @@ static const struct {
     {"safety_accept_rearms_the_watchdog", safety_accept_rearms_the_watchdog},
     {"safety_reset_makes_the_connection_unsynchronised", safety_reset_makes_the_connection_unsynchronised},
     {"press_normal_cycle_reaches_speed_marks", press_normal_cycle_reaches_speed_marks},
+    {"press_mute_zone_takes_600_ms_at_slow_speed", press_mute_zone_takes_600_ms_at_slow_speed},
     {"press_single_valve_stops_in_the_stopping_curve", press_single_valve_stops_in_the_stopping_curve},
     {"press_curtain_ossds_off_after_8_ms", press_curtain_ossds_off_after_8_ms},
     {"press_inputs_name_the_bits", press_inputs_name_the_bits},
     {"press_bundle", press_bundle},
+    {"inject_f1_bit_flip_keeps_transport_crc", inject_f1_bit_flip_keeps_transport_crc},
+    {"inject_f2_repeat_is_byte_exact", inject_f2_repeat_is_byte_exact},
+    {"inject_f3_swap_reverses_two_telegrams", inject_f3_swap_reverses_two_telegrams},
+    {"inject_f4_drop_emits_nothing", inject_f4_drop_emits_nothing},
+    {"inject_f5_inserts_telegram_one_second_old", inject_f5_inserts_telegram_one_second_old},
+    {"inject_f6_masquerade_is_valid_for_press2", inject_f6_masquerade_is_valid_for_press2},
+    {"inject_f7_wrong_address_is_io_b_for_a", inject_f7_wrong_address_is_io_b_for_a},
+    {"inject_f8_hold_releases_in_order", inject_f8_hold_releases_in_order},
+    {"inject_f9_benign_delay_is_8_ms", inject_f9_benign_delay_is_8_ms},
+    {"operator O1 two_hand_start_and_hold", op_o1_two_hand_start_and_hold},
+    {"operator O2 hand_through_curtain", op_o2_hand_through_curtain},
+    {"operator O3 curtain_break_in_mute_zone", op_o3_curtain_break_in_mute_zone},
+    {"operator O4 curtain_break_up_stroke", op_o4_curtain_break_up_stroke},
+    {"operator O5 hands_600ms_apart", op_o5_hands_600ms_apart},
+    {"operator O6 left_held_right_twice", op_o6_left_held_right_twice},
+    {"operator O7 left_released_during_closing", op_o7_left_released_during_closing},
+    {"operator O8 estop_and_reset_held_1s", op_o8_estop_and_reset_held_1s},
+    {"operator E1 estop2_stuck_closed", op_e1_estop2_stuck_closed},
+    {"operator E2 th_l_nc_stuck", op_e2_th_l_nc_stuck},
+    {"operator E3 ossd2_stuck_on", op_e3_ossd2_stuck_on},
+    {"operator_skipped_without_stroke", op_skipped_without_stroke},
+    {"operator_table_loads_from_words", op_table_loads_from_words},
+    {"operator_faults_apply", op_faults_apply},
+    {"operator_overlay_waits_for_the_running_one", op_overlay_waits_for_the_running_one},
 };
 
 int main(int argc, char **argv)

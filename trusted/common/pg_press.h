@@ -19,6 +19,12 @@
 /* The BDC switch is the die: the slow 10 mm/s mute zone runs until the metal touches. */
 #define PG_BDC_MARGIN_MM 0.0
 #define PG_BDC_MM (PG_TRAVEL_MM - PG_BDC_MARGIN_MM)
+/* Distance covered slowing from PG_DOWN_MM_S to PG_SLOW_MM_S at PG_ACCEL_MM_S2: the fast target
+ * ends this early so the ram crosses the mute zone itself at PG_SLOW_MM_S. The target is sampled
+ * at the start of each 1 ms step, so the step that crosses the threshold still runs at the fast
+ * speed (0.25 mm); add that step so the braking ends at PG_MUTE_GAP_MM. */
+#define PG_BRAKE_MM ((PG_DOWN_MM_S * PG_DOWN_MM_S - PG_SLOW_MM_S * PG_SLOW_MM_S) / (2.0 * PG_ACCEL_MM_S2) + \
+                     PG_DOWN_MM_S * ((double)PG_STEP_US / PG_US_PER_S))
 #define PG_DOWN_MM_S 250.0
 #define PG_SLOW_MM_S 10.0
 #define PG_UP_MM_S 300.0

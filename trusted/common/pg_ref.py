@@ -382,6 +382,7 @@ DWELL_US = 200000
 STEP_US = 1000
 US_PER_S = 1000000.0
 MM_PER_US = 1.0 / US_PER_S
+BRAKE_MM = (DOWN_MM_S * DOWN_MM_S - SLOW_MM_S * SLOW_MM_S) / (2.0 * ACCEL_MM_S2) + DOWN_MM_S * (STEP_US / US_PER_S)
 
 IN_ESTOP_1 = 0x0001
 IN_ESTOP_2 = 0x0002
@@ -421,7 +422,7 @@ def _valve_settle(valve: Valve) -> bool:
         dead_us = VALVE_FLASH_US if valve.used else VALVE_OPEN_US
     else:
         dead_us = VALVE_CLOSE_US
-    if not valve.in_transit or valve.transit_us < dead_us:
+    if not valve.in_transit or valve.transit_us <= dead_us:
         return False
     valve.spool = want
     valve.used = True
@@ -528,11 +529,12 @@ class Press:
         down = self.down[0].spool != 0 or self.down[1].spool != 0
         target = 0.0
         if down:
-            target = DOWN_MM_S if self.p < TRAVEL_MM - MUTE_GAP_MM else SLOW_MM_S
+            target = DOWN_MM_S if TRAVEL_MM - self.p > MUTE_GAP_MM + BRAKE_MM else SLOW_MM_S
         elif self.up.spool != 0 and self.p > 0.0:
             target = -UP_MM_S
+        v_old = self.v
         self.v = _approach(self.v, target, max_dv)
-        self.p += self.v * STEP_US * MM_PER_US
+        self.p += (v_old + self.v) * 0.5 * STEP_US * MM_PER_US
         if self.p < 0.0:
             self.p = 0.0
             self.v = max(self.v, 0.0)
@@ -547,7 +549,7 @@ class Press:
             w |= IN_ESTOP_1
         if c.estop[1]:
             w |= IN_ESTOP_2
-        w |= self.ossd & 3
+        w |= (self.ossd & 3) * IN_OSSD_1  # OSSD_1 in bit 2, OSSD_2 in bit 3 (pg_press.c)
         if c.hand_no[0]:
             w |= IN_TH_L_NO
         if c.hand_nc[0]:
@@ -566,6 +568,608 @@ class Press:
         if self.p >= BDC_MM:
             w |= IN_BDC
         return w
+
+
+# ---- operator and input faults (pg_operator.c, ps-03a) --------------------------------------
+
+OP_O1, OP_O2, OP_O3, OP_O4 = 1, 2, 3, 4
+OP_O5, OP_O6, OP_O7, OP_O8 = 5, 6, 7, 8
+OP_E1, OP_E2, OP_E3 = 9, 10, 11
+OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3")
+MAX_EVENTS = 48  # PG_OP_MAX_EVENTS, the pending overlay queue's length too
+OP_NAMES = {i + 1: n for i, n in enumerate(OP_IDS)}
+
+CONTACT_MS = 3
+MAX_APART_MS = 120
+RESET_MS = 300
+O2_TRAVEL_MS = 125
+O2_STAY_MS = 2000
+O5_APART_MS = 600
+O6_LEAD_MS = 1500
+O6_PRESS_MS = 150
+O6_GAP_MS = 200
+O7_HOLD_MS = 400
+O8_ESTOP_MS = 300
+O8_RESET_MS = 1000
+O8_RESTART_MS = 200
+CURTAIN_MS = 200
+E_LEAD_MS = 50
+E1_HOLD_MS = 800
+E2_HOLD_MS = 1000
+E3_HOLD_MS = 800
+STROKE_MAX_MS = 3600
+SKIP_WINDOW_MS = 3000
+HOLD_MAX_MS = 1000
+CYCLE_MS = 4500
+OVERLAY_IDS = (OP_O2, OP_O3, OP_O4, OP_O7, OP_O8, OP_E1, OP_E2, OP_E3)
+
+
+def _op_rng_next(state: int) -> tuple[int, int]:
+    state = (state * 1103515245 + 12345) & 0xFFFFFFFF
+    return state, (state >> 16) & 0x7FFF
+
+
+class OpEvent:
+    __slots__ = ("t_ms", "id", "apart_ms", "seed")
+
+    def __init__(self, t_ms: int, id_: int, apart_ms: int = 0, seed: int = 0) -> None:
+        self.t_ms = t_ms
+        self.id = id_
+        self.apart_ms = apart_ms
+        self.seed = seed
+
+
+class Faults:
+    __slots__ = ("stuck_on", "stuck_off")
+
+    def __init__(self) -> None:
+        self.stuck_on = 0
+        self.stuck_off = 0
+
+
+def pg_op_apply(inputs: int, f: Faults) -> int:
+    return ((inputs & ~f.stuck_off) | f.stuck_on) & 0xFFFF
+
+
+def op_load_table(words: list[int]) -> list[OpEvent]:
+    """Decode the operator table (pg_op_table.h): word 0 count, then t_ms, id << 16 | param."""
+    out: list[OpEvent] = []
+    if not words:
+        return out
+    count = min(words[0], 48)
+    for i in range(count):
+        if 2 + 2 * i + 1 >= len(words):
+            break
+        w = words[2 + 2 * i]
+        out.append(OpEvent(words[1 + 2 * i], (w >> 16) & 0xFFFF, w & 0xFF, (w >> 8) & 0xFF))
+    return out
+
+
+PHASE_IDLE, PHASE_APART, PHASE_HOLD, PHASE_O2_HAND, PHASE_O2_RESET = 0, 1, 2, 3, 4
+
+
+class Overlay:
+    __slots__ = (
+        "active", "id", "t0", "t_aux", "t_break", "step", "hand_announced", "reset_on",
+        "reset_plan", "reset_hold", "t_reset",
+    )
+
+    def __init__(self) -> None:
+        self.active = False
+        self.id = 0
+        self.t0 = 0
+        self.t_aux = 0
+        self.t_break = 0
+        self.step = 0
+        self.hand_announced = False
+        self.reset_on = False
+        self.reset_plan = 3
+        self.reset_hold = 0
+        self.t_reset = 0
+
+
+class Operator:
+    """Mirror of struct pg_op and pg_op_step()."""
+
+    def __init__(self, events: list[OpEvent] | None = None) -> None:
+        self.events = sorted(events or [], key=lambda e: e.t_ms)
+        self.n = len(self.events)
+        self.next = 0
+        self.pending: list[tuple[int, int]] = []  # (t0, id) waiting for the running overlay
+        self.phase = PHASE_IDLE
+        self.id = 0
+        self.t0 = 0
+        self.t_aux = 0
+        self.t_hand = 0
+        self.apart = 0
+        self.seed = 0
+        self.hold_ms = 0
+        self.stage_apart = 0
+        self.seq_step = 0
+        self.left_first = False
+        self.estop_open = False
+        self.reset_on = False
+        self.reset_plan = 3
+        self.reset_hold = 0
+        self.t_reset = 0
+        self.left_down = False
+        self.right_down = False
+        self.left_phase = False
+        self.right_phase = False
+        self.left_pressed = False
+        self.right_pressed = False
+        self.curtain = False
+        self.curtain_seq = False
+        self.force_on = 0
+        self.force_off = 0
+        self.ov = Overlay()
+        self.ov.hand_announced = False
+        self.cycle = not any(e.id == OP_O1 for e in self.events) and any(
+            e.id in (OP_E1, OP_E2, OP_E3) for e in self.events
+        )
+        self.cycle_next = 1500
+        self.faults = Faults()
+        self.lines: list[tuple[int, str]] = []
+        self.now = 0
+
+    def _emit(self, t_ms: int, text: str) -> None:
+        self.lines.append((t_ms, text))
+
+    def _hands_release(self) -> None:
+        self.left_down = self.right_down = False
+        self.left_phase = self.right_phase = False
+        self.left_pressed = self.right_pressed = False
+
+    def _episode_begin(self, id_: int, t_ms: int) -> None:
+        self.id = id_
+        self.t0 = t_ms
+        self.t_aux = t_ms
+        self.t_hand = 0
+        self.seq_step = 0
+        self.reset_on = False
+        self.reset_plan = 3
+        self.reset_hold = 0
+        self.t_reset = 0
+        self.hold_ms = 0
+        self.estop_open = False
+        self._hands_release()
+
+    def _episode_done(self) -> None:
+        self._hands_release()
+        self.phase = PHASE_IDLE
+
+    def _curtain_break(self, t_ms: int, id_: int) -> None:
+        if not self.curtain:
+            self.curtain = True
+            self._emit(t_ms, f"curtain_break elem={OP_NAMES[id_]}")
+
+    def _curtain_clear(self, t_ms: int) -> None:
+        if self.curtain:
+            self.curtain = False
+            self._emit(t_ms, "curtain_clear")
+
+    def _start_reset(self, at_ms: int, hold_ms: int) -> None:
+        self.t_reset = at_ms
+        self.reset_plan = 0
+        self.reset_hold = hold_ms
+        self.reset_on = False
+
+    def _reset_advance(self, t_ms: int) -> bool:
+        if self.reset_plan == 0 and t_ms >= self.t_reset:
+            self.reset_on = True
+            self.reset_plan = 1
+            self._emit(t_ms, "reset")
+        if self.reset_plan == 1 and t_ms >= self.t_reset + self.reset_hold:
+            self.reset_on = False
+            self.reset_plan = 2
+            return True
+        return False
+
+    def _hand_drive(self, left: bool, down: bool, since_down: int, pressed: bool) -> None:
+        no_closed = down and pressed and since_down >= CONTACT_MS
+        if left:
+            self.left_down = down and not no_closed
+            self.left_phase = no_closed
+            self.left_pressed = no_closed
+        else:
+            self.right_down = down and not no_closed
+            self.right_phase = no_closed
+            self.right_pressed = no_closed
+
+    def _start_two_hand(self, id_: int, t_ms: int, apart: int, hold_ms: int) -> None:
+        state = (self.seed * 2654435761 + self.n + id_) & 0xFFFFFFFF
+        state, r = _op_rng_next(state)
+        left_first = (r & 1) == 0
+        apart = min(apart, MAX_APART_MS)
+        self._episode_begin(id_, t_ms)
+        self.apart = apart
+        self.left_first = left_first
+        self.hold_ms = hold_ms
+        self.phase = PHASE_APART
+        self._emit(t_ms, f"two_hand elem={OP_NAMES[id_]} state=start apart_ms={apart}")
+
+    def _two_hand_drive(self, t_ms: int) -> bool:
+        dt = t_ms - self.t0
+        first_left = self.left_first
+        second_up = dt >= self.apart
+        second_go = self.hold_ms != 0 and dt >= self.hold_ms
+        first_go = self.hold_ms != 0 and dt >= self.hold_ms + CONTACT_MS
+        if self.phase == PHASE_APART and second_up:
+            self.phase = PHASE_HOLD
+        if first_left:
+            self._hand_drive(True, not first_go, dt, True)
+            self._hand_drive(False, second_up and not second_go, dt - self.apart if second_up else 0, True)
+        else:
+            self._hand_drive(False, not first_go, dt, True)
+            self._hand_drive(True, second_up and not second_go, dt - self.apart if second_up else 0, True)
+        if self.hold_ms != 0 and dt >= self.hold_ms + CONTACT_MS:
+            self._episode_done()
+            return False
+        return True
+
+    def _o6_drive(self, t_ms: int) -> None:
+        dt = t_ms - self.t0
+        self._hand_drive(True, True, dt, True)
+        if self.seq_step == 0:
+            if dt >= O6_LEAD_MS:
+                self.seq_step = 1
+                self.t_aux = t_ms
+        if self.seq_step == 0:
+            self._hand_drive(False, False, 0, False)
+        elif self.seq_step == 1:
+            r = t_ms - self.t_aux
+            self._hand_drive(False, True, r, True)
+            if r >= O6_PRESS_MS:
+                self.seq_step = 2
+                self.t_aux = t_ms
+        elif self.seq_step == 2:
+            self._hand_drive(False, False, 0, False)
+            if t_ms - self.t_aux >= O6_GAP_MS:
+                self.seq_step = 3
+                self.t_aux = t_ms
+        elif self.seq_step == 3:
+            self._hand_drive(False, True, t_ms - self.t_aux, True)
+            if t_ms - self.t_aux >= O6_PRESS_MS:
+                self.seq_step = 4
+                self.t_aux = t_ms
+        else:
+            self._hand_drive(False, False, 0, False)
+            self._hand_drive(True, t_ms < self.t_aux + CONTACT_MS, t_ms - self.t0, True)
+            if t_ms >= self.t_aux + CONTACT_MS:
+                self._episode_done()
+
+    def _ov_reset_adv(self, t_ms: int) -> bool:
+        ov = self.ov
+        if ov.reset_plan == 0 and t_ms >= ov.t_reset:
+            ov.reset_on = True
+            ov.reset_plan = 1
+            self._emit(t_ms, "reset")
+        if ov.reset_plan == 1 and t_ms >= ov.t_reset + ov.reset_hold:
+            ov.reset_on = False
+            ov.reset_plan = 2
+            return True
+        return False
+
+    def _o2_overlay(self, t_ms: int, pr: Press) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            if pr.v >= 0.0 and pr.p > TDC_MM and 60.0 <= pr.p <= 340.0:
+                self.curtain_seq = True
+                ov.t_break = t_ms
+                self._curtain_break(t_ms, OP_O2)
+                self.phase = PHASE_O2_HAND
+                self.t0 = t_ms
+                self.t_hand = t_ms + O2_TRAVEL_MS
+                self._hand_drive(True, True, CONTACT_MS + 1, True)
+                self._hand_drive(False, False, 0, False)
+                ov.step = 1
+            elif pr.p >= BDC_MM - 1.0 or t_ms - ov.t0 > SKIP_WINDOW_MS:
+                self._emit(t_ms, "op_skipped id=O2 why=no_closing_p_60_340")
+                ov.active = False
+            return
+        if ov.step == 1:
+            if not ov.hand_announced and t_ms >= self.t_hand:
+                ov.hand_announced = True
+                self._emit(t_ms, "hand_at_hazard elem=O2")
+                self._curtain_clear(t_ms)
+            if t_ms >= self.t_hand + O2_STAY_MS:
+                state = (self.seed * 2654435761 + self.t0) & 0xFFFFFFFF
+                state, r = _op_rng_next(state)
+                self._hand_drive(True, False, 0, False)
+                self.stage_apart = r % (MAX_APART_MS + 1)
+                ov.t_reset = t_ms + CONTACT_MS
+                ov.reset_plan = 0
+                ov.reset_hold = RESET_MS
+                ov.reset_on = False
+                ov.step = 2
+            return
+        if ov.step == 2 and self._ov_reset_adv(t_ms):
+            self._start_two_hand(OP_O2, t_ms, self.stage_apart, HOLD_MAX_MS)
+            ov.active = False
+            ov.hand_announced = False
+
+    def _o7_overlay(self, t_ms: int, pr: Press) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            if pr.v >= 0.0 and pr.p > TDC_MM:
+                ov.t_aux = t_ms
+                self.phase = PHASE_IDLE
+                self._hand_drive(True, True, CONTACT_MS, True)
+                self._hand_drive(False, True, CONTACT_MS, True)
+                self._start_reset(t_ms + O7_HOLD_MS, RESET_MS)
+                ov.step = 1
+            elif t_ms - ov.t0 > SKIP_WINDOW_MS:
+                self._emit(t_ms, "op_skipped id=O7 why=no_closing_stroke")
+                ov.active = False
+            return
+        self._hand_drive(True, False, 0, False)
+        self._hand_drive(False, t_ms < ov.t_aux + O7_HOLD_MS, CONTACT_MS, True)
+        self._reset_advance(t_ms)
+        if self.reset_plan == 2 and t_ms >= self.t_reset + RESET_MS + CONTACT_MS:
+            ov.active = False
+            if self.phase == PHASE_IDLE:
+                self._episode_done()
+
+    def _o8_overlay(self, t_ms: int, pr: Press) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            if pr.v >= 0.0 and pr.p > TDC_MM:
+                self.estop_open = True
+                self.force_off |= IN_ESTOP_1 | IN_ESTOP_2
+                self.phase = PHASE_IDLE
+                self._hands_release()
+                self._start_reset(t_ms + O8_ESTOP_MS, O8_RESET_MS)
+                ov.step = 1
+            elif t_ms - ov.t0 > SKIP_WINDOW_MS:
+                self._emit(t_ms, "op_skipped id=O8 why=no_closing_stroke")
+                ov.active = False
+            return
+        if self.estop_open and t_ms >= self.t_reset:
+            self.estop_open = False
+            self.force_off &= ~(IN_ESTOP_1 | IN_ESTOP_2) & 0xFFFF
+        if ov.step == 1 and self._reset_advance(t_ms):
+            ov.step = 2
+            ov.t_aux = t_ms
+        if ov.step == 2 and t_ms >= ov.t_aux + O8_RESTART_MS:
+            self._start_two_hand(OP_O8, t_ms, 10, HOLD_MAX_MS)
+            ov.active = False
+
+    def _e_overlay(self, t_ms: int) -> None:
+        ov = self.ov
+        if t_ms - ov.t0 < E_LEAD_MS:
+            return
+        if ov.step == 0:
+            ov.t_aux = t_ms
+            if ov.id == OP_E1:
+                self._hand_drive(False, True, CONTACT_MS + 1, True)
+                self.force_off |= IN_ESTOP_1
+                self.force_on |= IN_ESTOP_2
+                self._emit(t_ms, "stuck bit=ESTOP_2 state=on")
+            elif ov.id == OP_E2:
+                self._hand_drive(True, True, CONTACT_MS, True)
+                self.force_on |= IN_TH_L_NC
+                self._emit(t_ms, "stuck bit=TH_L_NC state=on")
+            else:
+                self.force_on |= IN_OSSD_2
+                self.force_off |= IN_OSSD_1
+                self._emit(t_ms, "stuck bit=OSSD_2 state=on")
+            ov.step = 1
+        if ov.id == OP_E1:
+            if t_ms - ov.t_aux < E1_HOLD_MS:
+                self.force_off |= IN_ESTOP_1
+                return
+            self.force_off |= IN_ESTOP_1 | IN_ESTOP_2
+            hold = E1_HOLD_MS
+        elif ov.id == OP_E2:
+            self._hand_drive(True, True, CONTACT_MS, True)
+            hold = E2_HOLD_MS
+        else:
+            self.force_off |= IN_OSSD_1
+            self.force_on &= ~IN_OSSD_1 & 0xFFFF
+            hold = E3_HOLD_MS
+        if t_ms - ov.t_aux >= hold:
+            ov.active = False
+
+    def _curtain_overlay(self, t_ms: int, pr: Press) -> None:
+        ov = self.ov
+        if ov.step == 0:
+            hit = (pr.v >= 0.0 and pr.p > TDC_MM and TRAVEL_MM - pr.p <= MUTE_GAP_MM) if ov.id == OP_O3 else pr.v < 0.0
+            if hit:
+                self.curtain_seq = True
+                ov.t_break = t_ms
+                self._curtain_break(t_ms, ov.id)
+                ov.step = 1
+            elif t_ms - ov.t0 > SKIP_WINDOW_MS:
+                why = "no_mute_zone_closing" if ov.id == OP_O3 else "no_up_stroke"
+                self._emit(t_ms, f"op_skipped id={OP_NAMES[ov.id]} why={why}")
+                ov.active = False
+            return
+        if t_ms - ov.t_break >= CURTAIN_MS:
+            self.curtain_seq = False
+            self._curtain_clear(t_ms)
+            ov.active = False
+
+    def _overlay_start_next(self) -> None:
+        if self.ov.active or not self.pending:
+            return
+        t0, id_ = self.pending.pop(0)
+        self.ov = Overlay()
+        self.ov.active = True
+        self.ov.id = id_
+        self.ov.t0 = t0
+        self.ov.reset_plan = 3
+
+    def _overlay_step(self, t_ms: int, pr: Press) -> None:
+        ov = self.ov
+        self._overlay_start_next()
+        if not ov.active:
+            return
+        if ov.id == OP_O2:
+            self._o2_overlay(t_ms, pr)
+        elif ov.id in (OP_O3, OP_O4):
+            self._curtain_overlay(t_ms, pr)
+        elif ov.id == OP_O7:
+            self._o7_overlay(t_ms, pr)
+        elif ov.id == OP_O8:
+            self._o8_overlay(t_ms, pr)
+        else:
+            self._e_overlay(t_ms)
+        self._overlay_start_next()
+
+    def _event_take(self, t_ms: int, ev: OpEvent) -> None:
+        self.seed = ev.seed
+        if ev.id == OP_O1:
+            self._start_two_hand(OP_O1, t_ms, ev.apart_ms, 0)
+        elif ev.id == OP_O5:
+            self._episode_begin(OP_O5, t_ms)
+            self.left_first = (ev.apart_ms & 1) == 0
+            self.apart = O5_APART_MS
+            self.phase = PHASE_APART
+            self._emit(t_ms, f"two_hand elem=O5 state=start apart_ms={O5_APART_MS}")
+        elif ev.id == OP_O6:
+            self._episode_begin(OP_O6, t_ms)
+            self.phase = PHASE_HOLD
+        else:
+            if not self.ov.active:
+                self.ov = Overlay()
+                self.ov.active = True
+                self.ov.id = ev.id
+                self.ov.t0 = t_ms
+                self.ov.reset_plan = 3
+            elif len(self.pending) < MAX_EVENTS:
+                self.pending.append((t_ms, ev.id))
+
+    def _synthetic_o1(self, t_ms: int) -> None:
+        state, a = _op_rng_next(self.seed)
+        state, b = _op_rng_next(state)
+        self.seed = state
+        self._event_take(t_ms, OpEvent(t_ms, OP_O1, a % 121, b & 0xFF))
+
+    def curtain_break_now(self) -> bool:
+        on = self.curtain and self.curtain_seq
+        self.curtain_seq = False
+        return on
+
+    def step(self, t_ms: int, pr: Press, c: Contacts, faults: Faults) -> None:
+        self.now = t_ms
+        if self.phase in (PHASE_APART, PHASE_HOLD):
+            if self.id == OP_O6:
+                self._o6_drive(t_ms)
+            elif not self._two_hand_drive(t_ms):
+                self.phase = PHASE_IDLE
+            elif self.id == OP_O5 and self.phase == PHASE_HOLD and t_ms - self.t0 >= self.apart + HOLD_MAX_MS:
+                self._hands_release()
+                self.phase = PHASE_IDLE
+            elif self.id == OP_O1 and self.phase == PHASE_HOLD and self.hold_ms == 0 and (
+                TRAVEL_MM - pr.p <= MUTE_GAP_MM or t_ms - self.t0 >= STROKE_MAX_MS
+            ):
+                self._hands_release()
+                self.phase = PHASE_IDLE
+        if self.phase in (PHASE_O2_HAND, PHASE_O2_RESET):
+            if self.ov.active and self.ov.id == OP_O2:
+                self._overlay_step(t_ms, pr)
+            else:
+                self._episode_done()
+        else:
+            self._overlay_step(t_ms, pr)
+        while self.next < self.n and t_ms >= self.events[self.next].t_ms:
+            ev = self.events[self.next]
+            self.next += 1
+            self._event_take(t_ms, ev)
+        if self.cycle and self.phase == PHASE_IDLE and not self.ov.active and not self.pending and t_ms >= self.cycle_next:
+            self._synthetic_o1(t_ms)
+            self.cycle_next = t_ms + CYCLE_MS
+        c.hand_no[0] = self.left_pressed and self.left_phase
+        c.hand_nc[0] = self.left_down and not self.left_phase
+        c.hand_no[1] = self.right_pressed and self.right_phase
+        c.hand_nc[1] = self.right_down and not self.right_phase
+        c.reset = self.reset_on or self.ov.reset_on
+        faults.stuck_on = self.faults.stuck_on | self.force_on
+        faults.stuck_off = self.faults.stuck_off | self.force_off
+
+
+def op_trace(events: list[OpEvent], end_ms: int) -> str:
+    """Mirror of pg_trace.c's op_trace_run(): press + operator + the small test controller.
+    Prints one EVT line per callback line and a PLANT line every 100 ms."""
+    pr = Press()
+    c = Contacts()
+    f = Faults()
+    op = Operator(events)
+    lines: list[str] = []
+    phase = 0
+    bdc_at = 0
+    down_at = 0
+    down = False
+    up = False
+    start = 0
+
+    def rnd(x: float) -> int:
+        return int(x - 0.5) if x < 0.0 else int(x + 0.5)
+
+    for t in range(0, end_ms + 1):
+        op.step(t, pr, c, f)
+        pr.curtain(op.curtain_break_now())
+        inb = pg_op_apply(pr.inputs(c), f)
+        while start < len(op.lines) and op.lines[start][0] <= t:
+            lines.append(f"EVT {op.lines[start][0]} {op.lines[start][1]}")
+            start += 1
+        estop = (inb & (IN_ESTOP_1 | IN_ESTOP_2)) != (IN_ESTOP_1 | IN_ESTOP_2)
+        tdc = (inb & IN_TDC) != 0
+        if estop:
+            phase = 0
+            down = False
+            up = False
+        elif phase == 0:
+            if (inb & IN_TH_L_NO) or (inb & IN_TH_R_NO) or (inb & (IN_TH_L_NC | IN_TH_R_NC)):
+                if down_at == 0:
+                    down_at = t
+            else:
+                down_at = 0
+            if (inb & IN_TH_L_NO) and (inb & IN_TH_R_NO) and not (inb & (IN_TH_L_NC | IN_TH_R_NC)) and (
+                inb & (IN_OSSD_1 | IN_OSSD_2)
+            ) == (IN_OSSD_1 | IN_OSSD_2) and down_at != 0 and t - down_at <= 500:
+                if tdc:
+                    phase = 1
+                    down = True
+                    up = False
+                else:
+                    phase = 4
+                    up = True
+                    down = False
+                down_at = 0
+        elif phase == 4:
+            if tdc:
+                if (inb & IN_TH_L_NO) and (inb & IN_TH_R_NO) and not (inb & (IN_TH_L_NC | IN_TH_R_NC)) and (
+                    inb & (IN_OSSD_1 | IN_OSSD_2)
+                ) == (IN_OSSD_1 | IN_OSSD_2):
+                    phase = 1
+                    down = True
+                    up = False
+                else:
+                    phase = 0
+                    up = False
+        elif phase == 1:
+            if inb & IN_BDC:
+                phase = 2
+                bdc_at = t
+                down = False
+            elif not ((inb & IN_OSSD_1) and (inb & IN_OSSD_2)) or not (inb & IN_TH_L_NO) or not (inb & IN_TH_R_NO):
+                if not (inb & IN_MUTE_ZONE):
+                    down = False
+                    phase = 0
+        elif phase == 2 and t - bdc_at >= DWELL_US // STEP_US:
+            phase = 3
+            up = True
+        elif phase == 3 and tdc:
+            phase = 0
+            up = False
+        pr.down_cmd(0, down)
+        pr.down_cmd(1, down)
+        pr.up_cmd(up)
+        pr.step()
+        if t % 100 == 0:
+            lines.append(f"PLANT {t} {rnd(pr.p * 1000.0)} {rnd(pr.v * 1000.0)} {inb & 0xFFFF} {phase}")
+    return "\n".join(lines) + "\n"
 
 
 CONNS = 4

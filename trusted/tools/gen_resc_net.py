@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Write the Renode script of PressGuard segment N with the network node n3 (ps-02b, ps-02c, ps-03c).
+
+    gen_resc_net.py --plant plant.elf --fake fake.elf --net net.elf --seed 1 --out-dir /tmp/pg
+    gen_resc_net.py --plant ... --fake ... --net ... --hmi hmi.elf --seed 1 --out-dir /tmp/pg
+
+Creates ``out-dir/net.resc``: n2 (role 0x02, plant) on plantnet, n3 (role 0x03, network) between
+plantnet (USART1) and cellnet (USART3), the channel machines n0 (role 0x0A, channel A) and
+n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line) and on the
+``crosslink`` hub (USART3, n0 <-> n1; ps-03e), USART2 of each to its log (n0.log, n1.log,
+n3.log, n2.log), 100 us quantum, serial execution, 21 virtual
+seconds and quit. Segment N has no
+operator table (n2's contacts stay idle). Without ``--hmi`` there is no HMI node (ps-02b). With
+``--hmi``, n4 (role 0x04, HMI) sits on cellnet (USART1) with an empty command table (word 0 =
+0 at 0x080E0000) and logs to out-dir/n4.log (ps-02c). The old fake-channel 15-17 s OUTPUT
+faults are off (no PG_FAKE_OUTPUT_FAULTS in the build).
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+for _p in ("/opt/labkit", str(Path(__file__).resolve().parent.parent.parent / "labkit")):
+    sys.path.insert(0, _p)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from labkit.resc import Resc  # noqa: E402
+
+from generate_plan import TABLE_ADDR, build_plan, table_words  # noqa: E402
+
+PLATFORM = "stm32f4_discovery-kit.repl"
+ROLE_ADDR = 0x080FC000
+ROLE_PLANT = 0x02
+ROLE_NET = 0x03
+ROLE_HMI = 0x04
+ROLE_A = 0x0A
+ROLE_B = 0x0B
+QUANTUM_S = 0.0001
+SYSTICK_HZ = 168_000_000
+HUB_PLANT = "plantnet"
+HUB_CELL = "cellnet"
+HUB_XLINK = "crosslink"
+SECONDS = 21.0
+
+
+def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
+                 hmi: Path | None = None) -> Resc:
+    script = Resc()
+    nodes = [("n2", plant, ROLE_PLANT), ("n3", net, ROLE_NET), ("n0", fake, ROLE_A), ("n1", fake, ROLE_B)]
+    if hmi is not None:
+        nodes.append(("n4", hmi, ROLE_HMI))
+    script.comment(f"PressGuard segment N: plant n2, network n3, fake channels n0 (A) and n1 (B), seed {seed}"
+                   + (", HMI n4" if hmi is not None else ""))
+    renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
+    boards = renode_dir / "platforms/boards"
+    script.path_add(str(renode_dir))
+    script.path_add(str(boards))
+    for name, elf, role in nodes:
+        script.mach_create(name)
+        script.mach_set(name)
+        script.platform(PLATFORM)
+        script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
+        script.load_elf(str(elf))
+        script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role}")
+        if name == "n4":
+            script.raw(f"sysbus WriteDoubleWord 0x{TABLE_ADDR:08X} 0")
+        if name == "n3":
+            for line in table_words(build_plan(seed, "N")):
+                script.raw(line)
+        script.uart_file("usart2", str(out_dir / f"{name}.log"))
+    script.uart_hub(HUB_PLANT, [("n2", "usart1"), ("n3", "usart1")])
+    cell = [("n3", "usart3"), ("n0", "usart1"), ("n1", "usart1")]
+    if hmi is not None:
+        cell.append(("n4", "usart1"))
+    script.uart_hub(HUB_CELL, cell)
+    script.uart_hub(HUB_XLINK, [("n0", "usart3"), ("n1", "usart3")])
+    script.raw("logLevel 3")
+    script.quantum(QUANTUM_S)
+    script.serial_execution()
+    script.run_for(SECONDS)
+    script.quit()
+    return script
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--plant", type=Path, required=True)
+    parser.add_argument("--fake", type=Path, required=True)
+    parser.add_argument("--net", type=Path, required=True)
+    parser.add_argument("--hmi", type=Path)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--out-dir", type=Path, required=True)
+    args = parser.parse_args()
+    for name, path in (("--plant", args.plant), ("--fake", args.fake), ("--net", args.net), ("--hmi", args.hmi)):
+        if path is not None and not path.is_file():
+            parser.error(f"{name}: no ELF at {path}")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    out = args.out_dir.resolve()
+    path = build_script(
+        args.plant.resolve(), args.fake.resolve(), args.net.resolve(), args.seed, out,
+        args.hmi.resolve() if args.hmi is not None else None,
+    ).write(out / "net.resc")
+    print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

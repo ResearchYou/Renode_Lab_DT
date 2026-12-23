@@ -37,6 +37,11 @@
 #define PG_STATUS_LEN 8u
 #define PG_HMI_LEN 1u
 
+/* HMI commands (payload of type 0x30, HMI -> both channels). */
+#define PG_HMI_CMD_START 0x01u
+#define PG_HMI_CMD_MUTE_CURTAIN 0x02u
+#define PG_HMI_CMD_ACK 0x03u
+
 #define PG_POLY 0x1021u
 #define PG_CRC_INIT 0xFFFFu
 
