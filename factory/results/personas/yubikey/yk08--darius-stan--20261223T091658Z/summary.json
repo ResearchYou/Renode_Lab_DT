@@ -1,0 +1,135 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk08--darius-stan--20261223T091658Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk08",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 122706,
+        "output": 995,
+        "reasoning": 259
+      },
+      "wall_seconds": 624.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 108485,
+        "output": 643,
+        "reasoning": 168
+      },
+      "wall_seconds": 77.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T09:17:27Z",
+      "wall_seconds": 589.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.199,
+      "memory_peak_bytes": 1121218560,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T09:27:28Z",
+      "wall_seconds": 69.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.434,
+      "memory_peak_bytes": 1105145856,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 231191,
+    "output": 1638,
+    "reasoning": 427
+  },
+  "wall_seconds": 701.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The flash logs were full of scary 'Unhandled write' warnings after every AUTH and I thought my code was broken.",
+        "minutes": 2,
+        "resolved_by": "reread problem.md warning note"
+      }
+    ],
+    "confusing_terms": [
+      "record",
+      "replay ring",
+      "sector",
+      "stale rule",
+      "NOSTDLIB",
+      "read-back"
+    ],
+    "best_moment": "Seeing 28/28 on the second submit after copying the two TODO comments into code almost line by line.",
+    "worst_moment": "Scrolling through a thousand lines of yellow flash warnings just to find one check line.",
+    "suggestions": [
+      "Hide or summarize the flash_controller Unhandled write warnings, they flood the log.",
+      "Put the full worked example with input/output before the wall of rules, not after.",
+      "Maybe make the TODO comments less of a full solution if it's supposed to be hard."
+    ],
+    "quote": "The comments basically wrote the C for me, ez 28/28, but the log is way too much text."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

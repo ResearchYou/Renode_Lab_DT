@@ -1,0 +1,115 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk08--cristian-neagu--20261223T091652Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk08",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 228287,
+        "output": 1645,
+        "reasoning": 486
+      },
+      "wall_seconds": 1116.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-23T09:17:29Z",
+      "wall_seconds": 586.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 25,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 33.915,
+      "memory_peak_bytes": 1111793664,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-23T09:27:23Z",
+      "wall_seconds": 477.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.805,
+      "memory_peak_bytes": 1134116864,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 228287,
+    "output": 1645,
+    "reasoning": 486
+  },
+  "wall_seconds": 1116.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "nothing really, the three power-cut checks failed right after persist_state because restore_state was still empty, comments told me exactly what to do",
+        "minutes": 5,
+        "resolved_by": "TODO comment in main.c"
+      }
+    ],
+    "confusing_terms": [
+      "REPLAY_WINDOW ring semantics took a second to parse, but the worked example cleared it up",
+      "the flash controller Unhandled write warnings in the log looked scary at first"
+    ],
+    "best_moment": "Seeing all 28 checks go green on the second run with restored counter=4 in the log.",
+    "worst_moment": "The huge wall of flash_controller Unhandled write warnings flooding the run output.",
+    "suggestions": [
+      "Filter or summarize the harmless flash Unhandled write warnings from the run log so the token lines are easier to spot."
+    ],
+    "quote": "If you read the TODO comments you can knock this out in two runs, just ignore the flash warning spam."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "nothing really, the three power-cut checks failed right after persist_state because restore_state was still empty, comments told me exactly what to do", "minutes": 5, "resolved_by": "TODO comment in main.c"}],
+  "confusing_terms": ["REPLAY_WINDOW ring semantics took a second to parse, but the worked example cleared it up", "the flash controller Unhandled write warnings in the log looked scary at first"],
+  "best_moment": "Seeing all 28 checks go green on the second run with restored counter=4 in the log.",
+  "worst_moment": "The huge wall of flash_controller Unhandled write warnings flooding the run output.",
+  "suggestions": ["Filter or summarize the harmless flash Unhandled write warnings from the run log so the token lines are easier to spot."],
+  "quote": "If you read the TODO comments you can knock this out in two runs, just ignore the flash warning spam."
+}
