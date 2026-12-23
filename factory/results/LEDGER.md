@@ -377,3 +377,13 @@ available at 11:49, nodes Ready, lab pods running again. Runs in flight at that 
 ssh retries or a lost result (hc05-ref-l1b was one, cancelled); persona sessions of the yk08
 round may have a failed `run-twin` in that window. packagekitd (root) still runs. It will
 happen again unless the updater is kept from starting on the cluster master: owner's call.
+
+### YubiKey persona round 8 on `yk08` (2026-12-23 11:16-11:52)
+
+Six of six passed (round 5: two of six), 40-56 changed lines, no hints, mean SUS 72.5 (45.4).
+Real findings: 118 of 296 log lines are `flash_controller: Unhandled write` warnings; the TODO
+comments spell out every step, so the level is now too easy (difficulty 2 of 5 from five of
+six). Nine `run-twin` calls failed in about 1 s during the cloud_s1 outage and good runs took
+477-1067 s to return. Write-up: `results/personas/yubikey/README.md` "Round 8". Next: yk-09
+(quiet the flash controller log, move the steps from the TODO comments into the hints, four
+glossary lines, worked example first), then a round on it.
