@@ -62,6 +62,9 @@ CHECKS: dict[str, tuple[str, int, str]] = {
 
 CHECK_ORDER = list(CHECKS.keys())
 
+# Checks the untouched starter passes (run qd04-starter); same list as scenario.yaml baseline.
+STARTER_BASELINE = ["build", "arm-discipline", "rate-limits", "loop-timing", "actuator-smoothness"]
+
 BUILD_RE = re.compile(r"\berror:", re.IGNORECASE)
 NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")
 UART_RE = re.compile(r"fc t=(\d+) z=(-?\d+) cm vz=(-?\d+) cm/s mode=(\d+)")
@@ -622,6 +625,8 @@ def write_results(run_dir, output_dir) -> int:
     run_dir = Path(run_dir)
     output_dir = Path(output_dir)
     results = Results(SCENARIO_ID, SCENARIO_TITLE)
+    if hasattr(results, "baseline"):
+        results.baseline(STARTER_BASELINE)
     _ok, seconds, _errors, build_log = _read_build(run_dir)
     build_results = evaluate(run_dir)
     results.build(build_results["build"][0], seconds=seconds, log_path=build_log)
