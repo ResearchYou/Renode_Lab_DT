@@ -29,10 +29,9 @@ echo "============================================"
 echo "  PressGuard: two-channel safety controller"
 echo "============================================"
 
-# Stage the firmware under /tmp because the participant tree may be read-only. When the app
-# has no host tests/Makefile (the pre-ps07 fake_ch seed), add the trusted fallback gate in
-# ../tests so run_segments.sh does not need reference/ (which is not in the image); the fake
-# channel seed also keeps its scripted OUTPUT faults on, as in the ps05 fake run.
+# Stage the firmware under /tmp because the participant tree may be read-only. The same
+# interface as the graded native suite: overwrite the nine interface headers in the staged
+# copy with the trusted ones before the west build.
 if [ -f "$FIRMWARE_DIR/tests/Makefile" ]; then
     STAGE="$STAGE_ROOT/fw"
     FAULTS_MODE="${CH_FAKE_OUTPUT_FAULTS:-off}"
@@ -42,11 +41,11 @@ else
 fi
 mkdir -p "$STAGE_ROOT"
 cp -r "$FIRMWARE_DIR" "$STAGE"
-if [ ! -f "$STAGE/tests/Makefile" ]; then
-    mkdir -p "$STAGE/tests"
-    cp "$TRUSTED/tools/native_fallback/Makefile" \
-       "$TRUSTED/tools/native_fallback/test_gate.c" "$STAGE/tests/"
-fi
+mkdir -p "$STAGE/include" "$STAGE/src"
+cp "$TRUSTED/native/include/pressguard.h" "$STAGE/include/pressguard.h"
+for h in pg_codec supervision inputs twohand stroke valvemon crossmon scan; do
+    cp "$TRUSTED/native/include/$h.h" "$STAGE/src/$h.h"
+done
 
 # Trusted ELFs are prebuilt in the image; only the participant channel app is built.
 if [ "${PG_PREBUILT:-1}" = "0" ]; then

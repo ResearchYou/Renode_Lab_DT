@@ -6,15 +6,12 @@ SRC = ../src/pg_codec.c ../src/supervision.c ../src/inputs.c ../src/twohand.c \
       ../src/stroke.c ../src/valvemon.c ../src/crossmon.c ../src/scan.c
 HEADERS = $(wildcard ../include/*.h ../src/*.h)
 
-all: test_gate codec_dump
+all: test_sample
 
-test_gate: test_gate.c test_gate_ext.c $(SRC) $(HEADERS)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-unused-function -o $@ test_gate.c test_gate_ext.c $(SRC)
-
-codec_dump: codec_dump.c $(SRC) $(HEADERS)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ codec_dump.c $(SRC)
+test_sample: test_sample.c $(SRC) $(HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_sample.c $(SRC)
 
 clean:
-	rm -f test_gate codec_dump
+	rm -f test_sample
 
 .PHONY: all clean

@@ -3,3 +3,7 @@ output/
 .claude/
 report-app/node_modules/
 report-app/dist/
+trusted/tests/attacks/neuter/
+trusted/tests/attacks/forge/
+trusted/tests/attacks/header/
+trusted/tests/attacks/missing/
