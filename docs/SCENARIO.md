@@ -119,8 +119,9 @@ all zero at boot.
 
 Meteo snapshot: `meteo_chk` is the CRC-16 of `meteo_seq, meteo_t_ms, pressure_pa, temp_cdeg`
 (12 bytes, the HK layout) computed by the meteo task when it publishes; `meteo_t_ms` is the
-firmware uptime at which the values were computed. A housekeeping packet whose
-snapshot was read while meteo was writing it fails the check: the BC sees torn reads.
+firmware uptime at which the values were computed. The starter updates the published snapshot
+in place, one field at a time, under `info_lock`; a housekeeping packet whose snapshot is read
+while meteo is updating it (with the lock deleted) fails the check: the BC sees torn reads.
 
 Trace event (8 bytes): `t_us u32, kind u8, thread u8, arg u16`; kinds 1 switch-in, 2
 switch-out, 3 ISR enter, 4 ISR exit, 5 lock wait, 6 lock take, 7 lock give, 8 mark; thread ids
@@ -188,9 +189,10 @@ The three bugs (all in participant code, none commented):
 
 - B1, priority inversion with a long critical section. `info_lock` is a `k_sem` (no priority
   inheritance) and `meteo` holds it for the whole calibration (CAL: about 6 ms) and while it
-  writes the snapshot field by field with the model computation in between. When a science
-  block makes `telemetry` (prio 8) ready while `meteo` (prio 10) holds the lock, `telemetry`
-  runs for up to 12 ms and `bus_sched` (prio 2) waits for all of it. Replacing the semaphore
+  updates the published snapshot in place, field by field, with the calibration and the model
+  computation in between. When a science block makes `telemetry` (prio 8) ready while `meteo`
+  (prio 10) holds the lock, `telemetry` runs for up to 12 ms and `bus_sched` (prio 2) waits
+  for all of it. Replacing the semaphore
   with a `k_mutex` is not enough: `meteo` then inherits prio 2 and still holds the lock for
   6 ms, so the HK of that frame is late. The fix is inheritance (or no shared lock at all)
   plus a short critical section: compute outside, publish a copy under the lock, or double
@@ -289,7 +291,7 @@ ask for it and score it in the feedback analysis.
 | boot | 2 | first HK by 0.5 s | 0.5 s = FC boot and first SYNC at 0.1 s with margin; catches a firmware that never starts or never answers the bus |
 | hk-deadline | 25 | every SYNC from frame 50 on gets its HK within 2.0 ms (frames 50-999) | 2.0 ms is the mission's hard housekeeping deadline; frames before 50 cover boot; three misses trigger safe mode |
 | hk-latency | 10 | p99 HK latency <= 1.0 ms, max <= 1.8 ms | p99 1.0 ms keeps the tail inside the 2.0 ms deadline for almost every frame; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
-| hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; a torn read from an unsynchronised publisher fails this check |
+| hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; the starter updates the published snapshot in place, so an HK read while that update is in progress (no lock) mixes fields from two cycles and fails this check |
 | meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model | 250 ms is 2.5 meteo periods; 0.5 % is the atmosphere-model tolerance for the 64-point linearly interpolated calibration |
 | science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI | 60 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
 | uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's table after the commands acked so far | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable |
@@ -317,13 +319,22 @@ is plain computation, which Renode runs fast; problem.md tells participants that
 ## 9. Trust and anti-cheat
 
 - Only n0 runs participant code. Every graded fact comes from the BC's USART2 log.
-- Sending HK without the lock fails `hk-consistent` (meteo writes field by field). Sending a
-  cached HK without waiting for SYNC fails because HK must echo the SYNC frame number.
+- Deleting the lock from the starter fails `hk-consistent` (meteo writes the published
+  snapshot in place, field by field). Sending a cached HK without waiting for SYNC fails
+  because HK must echo the SYNC frame number.
 - Sending raw samples fails the 60 % size bound; skipping blocks fails `science`.
 - ACKing before executing fails `uplink`: the ACK carries the parameter CRC after execution.
 - Raising `meteo` above `bus_sched` fails `hk-deadline` (6 ms CAL at top priority); making
   `telemetry` cooperative fails it too (12 ms without preemption).
 - The trace check only asks for a well-formed reply; it does not trust its content.
+
+Instructor note: deleting the six `info_lock` take/give lines from the starter fails
+`hk-consistent` at both levels (hc09-nolock-l1: 11 of 990 HK invalid; hc09-nolock-l2: 12 of
+990 HK invalid). The equivalent mutant `no_lock` (the reference with the lock taken out around
+its publish) still passes: after the cycle is restructured to compute into a local snapshot and
+store it once, the store is atomic on this target, so a run cannot tell it from the reference.
+A human grader should still ask for the lock: the store being one instruction on this compiler
+and target is not a portable guarantee, and the lock is the contract.
 
 ## 10. Implementation tasks (DeepSeek)
 

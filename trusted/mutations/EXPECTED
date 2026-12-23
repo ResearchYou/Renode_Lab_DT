@@ -1,10 +1,12 @@
 reference L2 FAIL: none
 starter L2 FAIL: hk-deadline hk-latency dump-log no-safe-mode
+starter_no_lock L2 FAIL: hk-deadline hk-latency hk-consistent
+torn_publish L2 FAIL: hk-consistent
 ref_plus_b1 L2 FAIL: hk-deadline hk-latency
 ref_plus_b2 L2 FAIL: hk-deadline science uplink dump-log no-safe-mode trace
 ref_plus_b3 L2 FAIL: hk-deadline hk-latency
 persona_min L2 FAIL: hk-deadline hk-latency
-no_lock L2 SURVIVES (defect): snapshot copy is one stmia/ldmia, never torn
+no_lock L2 SURVIVES (defect): after compute-first and one struct store, the store is atomic on this target, so the lock around it cannot be shown necessary by a run
 k_mutex_only L2 FAIL: hk-deadline hk-latency
 isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
 deadlock_fixed_only L2 FAIL: hk-deadline hk-latency
