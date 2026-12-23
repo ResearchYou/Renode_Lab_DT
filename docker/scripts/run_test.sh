@@ -40,7 +40,8 @@ PRECEDENCE_LABELS="BAD_CRC_REPLAY UNKNOWN_CMD"
 BATCH_FILE="$OUTPUT_DIR/.checks.txt"
 
 mkdir -p "$OUTPUT_DIR"
-rm -f "$UART_FILE" "$RENODE_LOG" "$OUTPUT_DIR/report.html"
+rm -f "$UART_FILE" "$RENODE_LOG" "$OUTPUT_DIR/report.html" "$OUTPUT_DIR/flash_erases.log"
+: > "$OUTPUT_DIR/flash_erases.log"
 
 echo "=== Running STM32F4 mock HID token scenario in Renode ==="
 
@@ -142,6 +143,20 @@ if [ -f "$OUTPUT_DIR/report.html" ]; then
     echo "[PASS] report.html written to $OUTPUT_DIR"
 else
     echo "[FAIL] report.html was not written"
+    FAILED=$((FAILED + 1))
+fi
+
+# Trusted wear check: count the sector erases the trusted Renode hook logged
+# (reference: 2 erases, measured in run yk10-ref; the limit is that plus 2).
+REFERENCE_ERASES=2
+ERASE_LIMIT=$((REFERENCE_ERASES + 2))
+ERASE_COUNT=$(grep -c '^erase$' "$OUTPUT_DIR/flash_erases.log" 2>/dev/null || true)
+ERASE_COUNT=${ERASE_COUNT:-0}
+TOTAL=$((TOTAL + 1))
+if [ "$ERASE_COUNT" -le "$ERASE_LIMIT" ]; then
+    echo "[PASS] FLASH_WEAR: erases=$ERASE_COUNT limit=$ERASE_LIMIT"
+else
+    echo "[FAIL] FLASH_WEAR: erases=$ERASE_COUNT limit=$ERASE_LIMIT"
     FAILED=$((FAILED + 1))
 fi
 

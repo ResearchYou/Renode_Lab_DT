@@ -1,5 +1,11 @@
 # Challenge: Mock HID Security Token, Replay Protection
 
+> **What you do in this level:** implement `persist_state` and `restore_state`
+> in `firmware/main.c` so the counter and replay ring in flash sector 1 survive
+> the power cut after request 6. The driver, record format and helpers are
+> already in the starter; only the two functions are TODO. See the worked
+> example below for one counter value written, reset and read back.
+
 ## Scenario
 
 An STM32F4 Discovery board emulates a small YubiKey-like security token. Renode
@@ -49,6 +55,8 @@ boundary. Your job is the replay check that separates them.
 - **RM0090** - STMicroelectronics' STM32F4 reference manual; section 3.9 describes the flash controller registers, though the lab provides the driver so you do not need to read it.
 - **YubiKey** - a real hardware security token that answers challenge-response authentication requests; this lab emulates a simplified one.
 - **HID** - USB Human Interface Device; the mock host exchanges fixed 64-byte HID reports with the token as a HID device would.
+- **YK-MOCK** - the name this mock token prints in its boot banner (`TOKEN: boot YK-MOCK challenge-response`).
+- **YKMOCK1** - the fixed 7-byte capability MAC that a `GET_INFO` reply carries before its zeros and command bytes.
 - **compact** - at boot, erase sector 1 and write the restored newest record back into its first slot, so the saved state takes one slot again instead of filling the sector over many resets.
 
 ## Request and response layout
@@ -204,8 +212,10 @@ the window rejects it.
   3. no touch: `ERR_TOUCH`;
   4. replay: `ERR_REPLAY`.
 - A rejected request changes neither the counter nor the ring.
-- Level 2.1 keeps the ring in RAM only; level 3 adds flash persistence so the
-  counter and ring survive a power cut (see "Level 3: survive a power cut").
+- Level 2.1 required: an AUTH's identity is the (nonce, challenge) pair, never the HID sequence number.
+- Level 2.1 required: the last 8 accepted pairs in a ring, the stale rule for a full ring, and a known nonce with a new challenge accepted.
+- Level 2.1 required: errors checked in order CRC, command, touch, replay; a rejected request changes neither counter nor ring.
+- Level 2.1 kept the ring in RAM only; level 3 adds flash persistence so the counter and ring survive a power cut (see "Level 3: survive a power cut").
 
 ## Level 3: survive a power cut
 
@@ -256,7 +266,7 @@ and `restore_state` (called once at boot). With the record helpers given,
 lines in the reference. Erase-then-program is not atomic: a reset between
 erasing sector 1 and programming the first record leaves the sector erased
 with no valid record, so the token comes back with counter 0 and an empty
-ring (the harness never cuts power there).
+ring. The lab never cuts power between the erase and the write that follows.
 
 ### How to work
 
@@ -274,7 +284,9 @@ sector 1 and use slot 0 when the sector is full); at boot, find the newest
 valid record, load it, then erase sector 1 and write it back to slot 0.
 
 The driver does exactly this sequence on the flash controller (`FLASH_CR`
-and `FLASH_SR` are in `stm32f4.h`):
+and `FLASH_SR` are in `stm32f4.h`). The register bit initials are inside the
+given driver: SER = sector erase, SNB = sector number, STRT = start,
+PSIZE = program/erase parallelism size, PG = program, BSY = busy, LOCK = lock.
 
 | Step | Register sequence |
 |---|---|
@@ -295,20 +307,20 @@ Two traps in this simulator that you have to know:
    it wipes the start of sector 1 on every reset. Keep the `AT > RAM` line.
 
 Renode notes: Renode does not model the `PSIZE` and `PG` bits of `FLASH_CR`,
-so it raises `Unhandled write` warnings when the driver sets them; the
-trusted run script raises that peripheral's log level so the warnings do not
-appear. They are harmless: the erase, the program and the read-back still
-work. You can keep `persist_state` and `restore_state` simple: erasing the
-sector on every AUTH passes the checks, though a real token would wear its
-flash out that way (a good discussion point).
+but the erase, the program and the read-back still work. You can keep
+`persist_state` and `restore_state` simple, but erasing sector 1 on every AUTH
+passes the request checks and wears real flash out: the `flash_wear` check
+counts sector erases during the run and passes when the count is at most 4
+(the reference's 2 plus 2). Append to a blank slot and erase only when the
+sector is full.
 
 How the checks are scored: the 24 request checks as before (the host keeps its
 counters and script position across the reset), plus the boot line, script
-completion, report generation, and one `POWER_CUT` check that the log shows
-`HOLD after 6` and `RESUME at`. A token that keeps the level 2.1 replay rules
-but forgets flash fails exactly `LOW_NONCE_NOT_FULL`, `REPLAY_DISTANCE_2` and
-`REPLAY_SAME_SEQ`, because after the reset it has an empty ring and a zero
-counter.
+completion, report generation, the `flash_wear` erase check, and one `POWER_CUT`
+check that the log shows `HOLD after 6` and `RESUME at`. A token that keeps the
+level 2.1 replay rules but forgets flash fails exactly `LOW_NONCE_NOT_FULL`,
+`REPLAY_DISTANCE_2` and `REPLAY_SAME_SEQ`, because after the reset it has an
+empty ring and a zero counter.
 
 ## Your task
 

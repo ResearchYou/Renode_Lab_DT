@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Turn the 28 token check lines into /workspace/output/results.json and report.html.
+"""Turn the 29 token check lines into /workspace/output/results.json and report.html.
 
     lab_results.py --output /workspace/output --run-log /tmp/yubikey-run.log \
         [--build-log /workspace/output/build.log] [--build-failed]
 
-The graded run prints 28 `[PASS] <name>` / `[FAIL] <name>: <detail>` lines. Each
+The graded run prints 29 `[PASS] <name>` / `[FAIL] <name>: <detail>` lines. Each
 becomes one labkit check whose id is the lower-case check name with non-alphanumeric
 characters replaced by `_` (for example `LOW_NONCE_NOT_FULL` -> `low_nonce_not_full`).
 A build failure writes results.json with build.ok=false and a report.html that shows
@@ -68,7 +68,7 @@ PRECEDENCE_LABELS = {"BAD_CRC_REPLAY", "UNKNOWN_CMD"}
 
 REPORT_LABEL = "report.html written to /workspace/output"
 CHECK_NAMES = ["Token boot", "POWER_CUT"] + REQUEST_LABELS + [
-    "Script completion", REPORT_LABEL,
+    "Script completion", REPORT_LABEL, "FLASH_WEAR",
 ]
 
 LINE_RE = re.compile(r"^\[(PASS|FAIL)\]\s+(.+?)\s*$")
@@ -84,6 +84,8 @@ def check_group(name: str) -> str:
         return "security"
     if name in PRECEDENCE_LABELS or name == "POWER_CUT":
         return "robustness"
+    if name == "FLASH_WEAR":
+        return "efficiency"
     if name in FUNCTIONAL_LABELS or name in (
         "Token boot", "Script completion", REPORT_LABEL,
     ):
@@ -91,11 +93,48 @@ def check_group(name: str) -> str:
     return "functional"
 
 
-def check_hint(name: str) -> str:
-    if name in ("LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ"):
-        return ("The counter and replay ring must survive the reset in flash sector 1: "
-                "persist on every accepted AUTH and restore at boot (docs/hints.md).")
+POWER_CUT_CHECKS = ("LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ")
+POWER_CUT_SPECIFIC = {
+    "LOW_NONCE_NOT_FULL":
+        "request 7 is accepted only when the restored ring count (4 of 8 pairs) is known",
+    "REPLAY_DISTANCE_2":
+        "request 8 is a replay of a pair accepted before the power cut",
+    "REPLAY_SAME_SEQ":
+        "request 9 is a replay of a pair accepted before the power cut under the same HID sequence number",
+}
+FLASH_WEAR_HINT = (
+    "Erasing sector 1 on every AUTH would wear real flash out: append the record "
+    "to a blank slot and erase only when the sector is full (docs/hints.md, "
+    "Hint 3: how to save a record)."
+)
+
+
+def check_hint(name: str, restored_after_reset: bool | None = None) -> str:
+    if name == "FLASH_WEAR":
+        return FLASH_WEAR_HINT
+    if name in POWER_CUT_CHECKS:
+        specific = POWER_CUT_SPECIFIC[name]
+        if restored_after_reset is None:
+            return (f"{specific}; implement persist_state() on every accepted AUTH and "
+                    "restore_state() at boot (docs/hints.md).")
+        if not restored_after_reset:
+            return (f"{specific}, but the log shows no \"restored\" line after the "
+                    "reset: restore_state() is not loading the saved record at boot "
+                    "(docs/hints.md, hints 5-6).")
+        return (f"{specific}; the log shows a \"restored\" line after the reset, so "
+                "persist_state() must save the counter and ring after every accepted "
+                "AUTH (docs/hints.md, Hint 3).")
     return ""
+
+
+def log_restored_after_reset(run_log: Path | None) -> bool | None:
+    if run_log is None or not run_log.is_file():
+        return None
+    text = run_log.read_text(encoding="utf-8", errors="replace")
+    boot = text.rfind("TOKEN: boot")
+    if boot < 0:
+        return False
+    return "restored" in text[boot:].lower()
 
 
 def parse_run_log(path: Path) -> dict[str, tuple[bool, str]]:
@@ -120,7 +159,7 @@ def record_empty_checks(results: Results, detail: str) -> None:
         results.check(
             check_id(name), name, False,
             group=check_group(name), weight=1, required=True,
-            detail=detail, hint=check_hint(name),
+            detail=detail, hint=check_hint(name, None),
         )
 
 
@@ -146,6 +185,7 @@ def main() -> int:
         else:
             results.build(True, log_path=build_log)
             found = parse_run_log(args.run_log) if args.run_log else {}
+            restored = log_restored_after_reset(args.run_log)
             for name in CHECK_NAMES:
                 if name in found:
                     passed, detail = found[name]
@@ -154,7 +194,7 @@ def main() -> int:
                 results.check(
                     check_id(name), name, passed,
                     group=check_group(name), weight=1, required=True,
-                    detail=detail, hint=check_hint(name),
+                    detail=detail, hint=check_hint(name, restored),
                 )
             for log_name, path in (
                 ("token UART", args.output / "token_uart.txt"),

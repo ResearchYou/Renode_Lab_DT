@@ -45,3 +45,4 @@ checks:
   - auth_fresh
   - script_completion
   - report_html_written_to_workspace_output
+  - flash_wear
