@@ -22,6 +22,11 @@ struct runtime_storage {
     uint32_t erases;
 };
 
+/* Trusted flash counters: only the journal callbacks update them, and they stay
+ * out of the runtime_storage context the participant's code can reach. */
+static uint32_t trusted_writes;
+static uint32_t trusted_erases;
+
 static uint8_t advertisement[GHOST_PAYLOAD_SIZE];
 
 static const struct bt_data ad[] = {
@@ -65,6 +70,7 @@ static int journal_write(void *context, uint32_t offset, const void *data,
         sys_write8(current & source[index], address);
     }
     storage->writes++;
+    trusted_writes++;
     return 0;
 }
 
@@ -80,6 +86,7 @@ static int journal_erase(void *context, uint32_t offset, size_t length)
         sys_write8(0xffu, GHOST_JOURNAL_BASE + offset + index);
     }
     storage->erases++;
+    trusted_erases++;
     return 0;
 }
 
@@ -122,6 +129,8 @@ int main(void)
     }
 
     struct runtime_storage runtime = {0};
+    trusted_writes = 0u;
+    trusted_erases = 0u;
 
     const struct ghost_storage storage = {
         .context = &runtime,
@@ -150,7 +159,7 @@ int main(void)
     printk("GHOST_STATE_READY epoch=%u lease_end=%u generation=%u recovered=%u\n",
            epoch, state.lease_end, state.generation, state.recovered ? 1u : 0u);
     printk("GHOST_ENERGY epoch=%u advertisements=%u writes=%u erases=%u units=%u\n",
-           epoch, advertisements, state.generation * 2u, state.erase_count,
+           epoch, advertisements, trusted_writes, trusted_erases,
            ghost_state_energy_units(&state, advertisements));
 
     while (true) {
@@ -168,8 +177,7 @@ int main(void)
             printk("GHOST_ROTATE epoch=%u eid=%016llx\n", epoch,
                    (unsigned long long)ghost_payload_eid(advertisement));
             printk("GHOST_ENERGY epoch=%u advertisements=%u writes=%u erases=%u units=%u\n",
-                   epoch, advertisements, state.generation * 2u,
-                   state.erase_count,
+                   epoch, advertisements, trusted_writes, trusted_erases,
                    ghost_state_energy_units(&state, advertisements));
         }
     }

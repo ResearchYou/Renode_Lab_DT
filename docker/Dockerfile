@@ -30,6 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-dev \
     python3-pip \
+    python3-pytest \
     python3-setuptools \
     python3-venv \
     python3-wheel \
@@ -111,7 +112,21 @@ COPY --chmod=0555 docker/scripts/run_test.sh /workspace/renode/run_test.sh
 RUN cp /opt/renode/platforms/cpus/nrf52840.repl /workspace/renode/nrf52840.repl \
     && chmod 0444 /workspace/renode/nrf52840.repl
 COPY support/ /workspace/support/
+COPY --chmod=0444 firmware/tests/test_protocol.c /workspace/support/check/test_protocol.c
 COPY --from=gateway-protocol-builder /tmp/gateway-protocol/ghost_protocol.o \
     /workspace/support/gateway/ghost_protocol.o
+
+# The trusted trees are root-owned and not group/other writable: the tag build
+# runs as 65534 (build_firmware.sh) and only its own /tmp copy is writable.
+# The gateway copy is compiled as 65534 (participant-visible header and source).
+RUN chown -R root:root /workspace \
+    && find /workspace -type f -exec chmod u+rw,go+r {} + \
+    && find /workspace -type d -exec chmod u+rwx,go+rx {} + \
+    && chmod -R go-w /workspace \
+    && chmod 0755 \
+        /workspace/scripts/build_firmware.sh /workspace/scripts/check.sh \
+        /workspace/scripts/entrypoint.sh /workspace/scripts/generate_report.py \
+        /workspace/scripts/generate_swarm_resc.py /workspace/scripts/run_test.sh \
+        /workspace/scripts/start_ide.sh /workspace/scripts/validate_swarm.py 
 
 ENTRYPOINT ["/bin/bash", "/workspace/scripts/entrypoint.sh"]

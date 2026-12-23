@@ -648,6 +648,101 @@ static void test_sample_page_rollover(void)
           "page 0's last record is still valid (magic, CRC, commit)");
 }
 
+/* Reboot a copy of `base` after `corrupt` edits the newest record and return
+ * the next epoch the reboot emits. */
+typedef void (*corrupt_fn)(struct fake_flash *flash);
+
+static bool corrupted_record_next_epoch(const struct fake_flash *base,
+                                        corrupt_fn corrupt, const char *why,
+                                        uint32_t *next_out)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0badc0de12345678);
+    struct fake_flash flash = *base;
+    if (corrupt != NULL) {
+        corrupt(&flash);
+    }
+    const struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    const int status = boot(&state, g_seed, 7u, &storage, why);
+    if (status != 0) {
+        return false;
+    }
+    *next_out = next_epoch(&state, g_seed);
+    return *next_out != UINT32_MAX;
+}
+
+static void corrupt_bad_crc(struct fake_flash *flash)
+{
+    flash->bytes[JOURNAL_RECORD_SIZE + 32u] ^= 0x80u;
+}
+
+static void corrupt_wrong_magic(struct fake_flash *flash)
+{
+    flash->bytes[JOURNAL_RECORD_SIZE] ^= 0xa5u;
+}
+
+static void corrupt_body_length(struct fake_flash *flash)
+{
+    /* One body byte changed after the CRC was written: the body no longer
+     * matches the CRC computed over the 36-byte record header. */
+    flash->bytes[JOURNAL_RECORD_SIZE + 12u] ^= 0x01u;
+}
+
+static void corrupt_erased_commit(struct fake_flash *flash)
+{
+    memset(flash->bytes + JOURNAL_RECORD_SIZE + 36u, 0xff, 4u);
+}
+
+static void test_sample_corrupted_record(void)
+{
+    trace_reset();
+    g_seed = UINT64_C(0x0badc0de12345678);
+    struct fake_flash flash;
+    fake_flash_init(&flash);
+    struct ghost_storage storage = storage_for(&flash);
+    struct ghost_state state;
+    int status = boot(&state, g_seed, 7u, &storage, "fresh journal");
+    /* Emit through the fresh lease: epochs 0..15. The next record is written
+     * just after, at epoch 16, on slot 1. */
+    for (uint32_t index = 0; status == 0 && index < 17u; ++index) {
+        status = next_epoch(&state, g_seed) == UINT32_MAX ? -1 : 0;
+    }
+    /* Slot 0 holds the fresh record (resume epoch 16); slot 1 holds the
+     * record written for epoch 16 (resume epoch 32). The reboot after that
+     * skips the epoch range that may have been used since slot 0. */
+    const uint32_t slot0_epoch = read_u32_le(flash.bytes + 8u);
+    check(status == 0 && slot0_epoch == GHOST_RATCHET_LEASE_EPOCHS &&
+              record_valid(0u) && record_valid(JOURNAL_RECORD_SIZE),
+          "the fixture has two valid records (slot 0 and slot 1)");
+
+    static const struct {
+        const char *label;
+        corrupt_fn corrupt;
+    } cases[] = {
+        {"a bad CRC in the newest record is rejected", corrupt_bad_crc},
+        {"a wrong magic in the newest record is rejected", corrupt_wrong_magic},
+        {"a body byte changed after the CRC is rejected", corrupt_body_length},
+        {"an erased commit word in the newest record is rejected", corrupt_erased_commit},
+    };
+    uint32_t clean = UINT32_MAX;
+    const bool clean_ok =
+        corrupted_record_next_epoch(&flash, NULL, "clean reboot", &clean);
+    for (size_t index = 0; index < sizeof(cases) / sizeof(cases[0]); ++index) {
+        uint32_t next = UINT32_MAX;
+        const bool ok = corrupted_record_next_epoch(&flash, cases[index].corrupt,
+                                                    cases[index].label, &next);
+        /* The corrupted slot is the newest one, so the reboot must move past
+         * what that slot's lease reserved even with the newest record gone. */
+        check(clean_ok && ok && next >= clean,
+              cases[index].label);
+        if (!clean_ok || !ok || next < clean) {
+            printf("       next epoch after the reboot: %u, clean reboot: %u\n",
+                   next, clean);
+        }
+    }
+}
+
 int main(void)
 {
     uint8_t key[16];
@@ -757,6 +852,9 @@ int main(void)
 
     begin_area("torn body recovery");
     test_sample_torn_body();
+
+    begin_area("corrupted record");
+    test_sample_corrupted_record();
 
     begin_area("page rollover");
     test_sample_page_rollover();

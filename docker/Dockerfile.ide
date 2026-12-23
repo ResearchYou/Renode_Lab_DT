@@ -11,7 +11,9 @@ RUN apt-get update \
         clang \
         clangd \
         curl \
+        binutils \
         docker.io \
+        gcc \
         git \
         nginx \
         python3 \
@@ -32,7 +34,10 @@ COPY --chown=coder:coder ide/code-server/User/keybindings.json /home/coder/.loca
 USER root
 COPY docker/scripts/start_ide.sh /usr/local/bin/start_ide.sh
 COPY ide/runner.py /usr/local/bin/runner.py
-RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
+COPY docker/scripts/check.sh docker/scripts/inspect_object.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py \
+        /usr/local/bin/check.sh /usr/local/bin/inspect_object.sh \
+    && mv /usr/local/bin/check.sh /usr/local/bin/check
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
 COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/

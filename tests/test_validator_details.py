@@ -39,6 +39,15 @@ def energy_line(epoch: int, advertisements: int, writes: int, erases: int, units
     )
 
 
+def write_tag_log(output: Path, *lines: str) -> None:
+    (output / "tag-sample.log").write_text(
+        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
+        + "".join(line + "\n" for line in lines),
+        encoding="utf-8",
+    )
+
+
 @pytest.fixture
 def run_dir(tmp_path: Path) -> Path:
     output = tmp_path / "output"
@@ -52,15 +61,7 @@ def run_dir(tmp_path: Path) -> Path:
         "GHOST_SUMMARY gateway=0 sector=0 unique=1 valid=2 rotations=1 rogues=1 replays=1\n",
         encoding="utf-8",
     )
-    (output / "tag-sample.log").write_text(
-        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
-        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
-        + energy_line(0, 1, 2, 0, 17)
-        + "\n"
-        + energy_line(1, 2, 2, 0, 18)
-        + "\n",
-        encoding="utf-8",
-    )
+    write_tag_log(output, energy_line(0, 1, 2, 0, 17), energy_line(1, 2, 2, 0, 18))
     return output
 
 
@@ -88,6 +89,17 @@ def test_missing_status_without_gate_says_not_run(run_dir: Path) -> None:
 
 def test_zero_contract_status_fails_the_suite(run_dir: Path) -> None:
     (run_dir / "protocol-tests.status").write_text("0\n", encoding="utf-8")
+    (run_dir / "protocol-tests.log").write_text(
+        "Suite summary by area:\n"
+        "  SipHash and wire contract         113/113\n"
+        "  normal recovery and write budget    8/8\n"
+        "  torn writes                         6/6\n"
+        "  corrupted record                    3/3\n"
+        "  page rollover                       5/5\n"
+        "  endurance (2000 epochs)             4/4\n"
+        "PROTOCOL_CONTRACT_TESTS failures=0\n",
+        encoding="utf-8",
+    )
 
     _, validation = run_validator(run_dir)
 
@@ -101,16 +113,28 @@ def test_honest_energy_passes(run_dir: Path) -> None:
 
     energy = check_for(validation, ENERGY_LABEL)
     assert energy["passed"] is True
-    assert energy["detail"] == "units=18/80"
+    assert energy["detail"] == "units=18/80 trusted writes=2 erases=0"
     assert validation["energy_units"] == 18
 
 
-def test_energy_below_the_twin_counters_fails(run_dir: Path) -> None:
-    (run_dir / "tag-sample.log").write_text(
-        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
-        + energy_line(0, 1, 2, 0, 0)
-        + "\n",
-        encoding="utf-8",
+def test_under_reported_units_fail_against_the_trusted_formula(run_dir: Path) -> None:
+    write_tag_log(run_dir, energy_line(0, 1, 2, 0, 8), energy_line(1, 2, 2, 0, 10))
+
+    result, validation = run_validator(run_dir)
+
+    energy = check_for(validation, ENERGY_LABEL)
+    assert result.returncode != 0
+    assert energy["passed"] is False
+    assert "epoch=0 is below trusted units=17/80" in energy["detail"]
+    assert "trusted writes=2 erases=0" in energy["detail"]
+    assert validation["energy_units"] == 18
+
+
+def test_under_reported_erases_fail_against_the_trusted_formula(run_dir: Path) -> None:
+    write_tag_log(
+        run_dir,
+        energy_line(0, 1, 2, 0, 18),
+        energy_line(1, 2, 2, 1, 50),
     )
 
     result, validation = run_validator(run_dir)
@@ -118,12 +142,112 @@ def test_energy_below_the_twin_counters_fails(run_dir: Path) -> None:
     energy = check_for(validation, ENERGY_LABEL)
     assert result.returncode != 0
     assert energy["passed"] is False
-    assert (
-        energy["detail"]
-        == "units=0 but this boot's own counters already cost 17 "
-        "(writes=2 erases=0 advertisements=1)"
+    assert "epoch=1 is below trusted units=58/80" in energy["detail"]
+    assert "trusted writes=2 erases=1" in energy["detail"]
+    assert validation["energy_units"] == 58
+
+
+def test_forged_lower_counts_use_the_largest_counts_per_epoch(run_dir: Path) -> None:
+    write_tag_log(
+        run_dir,
+        energy_line(0, 1, 2, 0, 17),
+        energy_line(0, 1, 2, 0, 9),
+        energy_line(1, 2, 2, 0, 18),
+        energy_line(1, 2, 1, 0, 9),
     )
-    assert validation["energy_units"] == 17
+
+    _, validation = run_validator(run_dir)
+
+    # gt-15: the second line for epoch 0 is a duplicate and replaces the merge.
+    energy = check_for(validation, ENERGY_LABEL)
+    assert energy["passed"] is False
+    assert "evidence line GHOST_ENERGY printed twice in boot 1" in energy["detail"]
+    assert check_for(validation, EVIDENCE_LABEL)["passed"] is False
+    assert check_for(validation, EVIDENCE_LABEL)["detail"] == (
+        "evidence line GHOST_ENERGY printed twice in boot 1"
+    )
+
+
+def test_trusted_counts_over_budget_fail_with_both_numbers(run_dir: Path) -> None:
+    write_tag_log(
+        run_dir,
+        energy_line(0, 1, 8, 1, 105),
+        energy_line(1, 2, 8, 1, 106),
+    )
+
+    result, validation = run_validator(run_dir)
+
+    energy = check_for(validation, ENERGY_LABEL)
+    assert result.returncode != 0
+    assert energy["passed"] is False
+    assert "trusted units=106/80" in energy["detail"]
+    assert "trusted writes=8 erases=1" in energy["detail"]
+
+
+def test_reported_units_over_budget_fail_although_trusted_counts_fit(run_dir: Path) -> None:
+    write_tag_log(run_dir, energy_line(0, 1, 1, 0, 90))
+
+    result, validation = run_validator(run_dir)
+
+    energy = check_for(validation, ENERGY_LABEL)
+    assert result.returncode != 0
+    assert energy["passed"] is False
+    assert "reported units=90/80 exceed the budget" in energy["detail"]
+
+
+EVIDENCE_LABEL = "one evidence line of each kind per boot"
+
+
+def test_state_ready_printed_twice_in_a_boot_fails(run_dir: Path) -> None:
+    write_tag_log(
+        run_dir,
+        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0",
+        energy_line(0, 1, 2, 0, 17),
+    )
+
+    result, validation = run_validator(run_dir)
+
+    evidence = check_for(validation, EVIDENCE_LABEL)
+    assert result.returncode != 0
+    assert evidence["passed"] is False
+    assert evidence["detail"] == "evidence line GHOST_STATE_READY printed twice in boot 1"
+
+
+def test_energy_printed_twice_in_a_rotation_fails(run_dir: Path) -> None:
+    write_tag_log(
+        run_dir,
+        energy_line(0, 1, 2, 0, 17),
+        "GHOST_ROTATE epoch=1",
+        energy_line(1, 2, 2, 0, 18),
+        energy_line(1, 2, 2, 0, 18),
+    )
+
+    result, validation = run_validator(run_dir)
+
+    energy = check_for(validation, ENERGY_LABEL)
+    assert result.returncode != 0
+    assert energy["passed"] is False
+    assert energy["detail"] == "evidence line GHOST_ENERGY printed twice in boot 1"
+
+
+def test_state_ready_printed_twice_in_the_second_boot_names_boot_2(run_dir: Path) -> None:
+    write_tag_log(
+        run_dir,
+        energy_line(0, 1, 2, 0, 17),
+        "GHOST_ROTATE epoch=1",
+        energy_line(1, 2, 2, 0, 18),
+        "GHOST_TAG_READY sector=0 protocol=3 role=tag",
+        "GHOST_STATE_READY epoch=17 lease_end=33 generation=2 recovered=1",
+        "GHOST_STATE_READY epoch=17 lease_end=33 generation=2 recovered=1",
+        energy_line(17, 1, 4, 0, 34),
+    )
+
+    result, validation = run_validator(run_dir)
+
+    evidence = check_for(validation, EVIDENCE_LABEL)
+    assert result.returncode != 0
+    assert evidence["passed"] is False
+    assert evidence["detail"] == "evidence line GHOST_STATE_READY printed twice in boot 2"
 
 
 FLEET_LABELS = [
@@ -134,6 +258,7 @@ FLEET_LABELS = [
     "captured authorized traffic is rejected as replay",
     "power-cut recovery never reuses a ratchet epoch",
     ENERGY_LABEL,
+    EVIDENCE_LABEL,
     "no firmware fatal errors",
 ]
 
@@ -237,6 +362,19 @@ def test_twin_without_energy_line_says_not_run(run_dir: Path) -> None:
     assert result.returncode != 0
     assert energy["passed"] is False
     assert energy["detail"] == "not run: no energy line in tag-sample.log"
+
+
+@pytest.mark.parametrize("attack_name", ["energylie", "energystale"])
+def test_energy_attack_tree_differs_from_reference_only_in_protocol_file(
+    attack_name: str,
+) -> None:
+    reference = ROOT / "reference/firmware"
+    attack = ROOT / "tests/attacks" / attack_name
+    for name in ("CMakeLists.txt", "prj.conf", "main.c", "include/ghost_protocol.h"):
+        assert (attack / name).read_bytes() == (reference / name).read_bytes()
+    assert (attack / "ghost_protocol.c").read_bytes() != (
+        reference / "ghost_protocol.c"
+    ).read_bytes()
 
 
 def test_fatal_boot_of_the_tag_fails_the_fatal_and_recovery_checks(run_dir: Path) -> None:
