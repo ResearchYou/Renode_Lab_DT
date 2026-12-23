@@ -1,0 +1,47 @@
+/*
+ * TIM3 CH1-4 on PA6, PA7, PB0, PB1 (spec section 2) and the hub placeholder node, so its base
+ * address reaches the C code as DT_NODELABEL(hub). The STM32 PWM driver needs a pinctrl state
+ * even though Renode models no pins.
+ */
+
+&pinctrl {
+	tim3_ch1_pa6: tim3_ch1_pa6 {
+		pinmux = <STM32_PINMUX('A', 6, AF2)>;
+	};
+
+	tim3_ch2_pa7: tim3_ch2_pa7 {
+		pinmux = <STM32_PINMUX('A', 7, AF2)>;
+	};
+
+	tim3_ch3_pb0: tim3_ch3_pb0 {
+		pinmux = <STM32_PINMUX('B', 0, AF2)>;
+	};
+
+	tim3_ch4_pb1: tim3_ch4_pb1 {
+		pinmux = <STM32_PINMUX('B', 1, AF2)>;
+	};
+};
+
+&timers3 {
+	status = "okay";
+	st,prescaler = <84>;
+
+	pwm3: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim3_ch1_pa6 &tim3_ch2_pa7 &tim3_ch3_pb0 &tim3_ch4_pb1>;
+		pinctrl-names = "default";
+	};
+};
+
+/ {
+	aliases {
+		pwm-esc = &pwm3;
+	};
+
+	soc {
+		hub: hub@50000000 {
+			compatible = "renode,quad-hub";
+			reg = <0x50000000 0x100>;
+		};
+	};
+};
