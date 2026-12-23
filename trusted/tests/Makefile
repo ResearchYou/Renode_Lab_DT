@@ -2,7 +2,8 @@ CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2 -ffp-contract=off
 CPPFLAGS += -I../common
 
-COMMON = ../common/pg_frame.c ../common/pg_safety.c ../common/pg_press.c
+COMMON = ../common/pg_frame.c ../common/pg_safety.c ../common/pg_press.c ../common/pg_inject.c \
+         ../common/pg_operator.c
 HEADERS = $(wildcard ../common/*.h)
 
 all: test_main pg_trace

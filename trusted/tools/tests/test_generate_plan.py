@@ -1,0 +1,231 @@
+"""generate_plan.py: determinism, windows, ordering rules and F spacing (task ps-02a).
+
+    python3 -m pytest -q trusted/tools/tests/test_generate_plan.py
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent.parent
+SCRIPT = TOOLS / "generate_plan.py"
+
+
+def _load() -> Any:
+    spec = importlib.util.spec_from_file_location("generate_plan", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+GP = _load()
+
+
+def run_cli(seed: int, segment: str) -> list[dict[str, Any]]:
+    out = subprocess.run(
+        [sys.executable, str(SCRIPT), "--seed", str(seed), "--segment", segment],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def test_same_seed_same_plan() -> None:
+    for seg in ("P", "N", "E"):
+        assert run_cli(1, seg) == run_cli(1, seg)
+
+
+def test_different_seed_changes_f_order() -> None:
+    orders = {tuple(e["id"] for e in run_cli(seed, "N") if e["id"].startswith("F")) for seed in range(1, 8)}
+    assert len(orders) > 1
+
+
+def test_every_event_id_appears_in_its_segment() -> None:
+    want = {
+        "P": {"S0", "O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "H1"},
+        "N": {"S0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "V1"},
+        "E": {"S0", "E1", "E2", "E3", "X1"},
+    }
+    for seg, ids in want.items():
+        got = {e["id"] for e in run_cli(3, seg)}
+        assert ids <= got, f"segment {seg} lacks {ids - got}"
+
+
+def test_events_are_inside_their_windows() -> None:
+    for seed in range(1, 6):
+        for seg in ("P", "N", "E"):
+            for e in run_cli(seed, seg):
+                lo, hi = GP.WINDOWS[seg][e["id"]]
+                assert lo <= e["t_s"] <= hi, (seed, seg, e)
+
+
+def test_s0_is_first_v1_last_in_n_x1_last_in_e() -> None:
+    for seed in range(1, 6):
+        pn = run_cli(seed, "N")
+        assert pn[0]["id"] == "S0"
+        assert pn[-1]["id"] == "V1"
+        pe = run_cli(seed, "E")
+        assert pe[0]["id"] == "S0"
+        assert pe[-1]["id"] == "X1"
+        pp = run_cli(seed, "P")
+        assert pp[0]["id"] == "S0"
+        o1 = [e["t_s"] for e in pp if e["id"] == "O1"]
+        assert o1 == sorted(o1)
+
+
+def test_segment_n_is_time_ordered_with_faults_before_v1() -> None:
+    for seed in range(1, 10):
+        plan = run_cli(seed, "N")
+        times = [e["t_s"] for e in plan]
+        assert times == sorted(times)
+        assert all(e["t_s"] <= 21.0 for e in plan if e["id"].startswith("F"))
+
+
+def test_f_faults_are_about_2s_apart_on_the_four_connections() -> None:
+    conns = set(GP.CONNS)
+    for seed in range(1, 10):
+        faults = sorted(
+            (e for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS), key=lambda e: e["t_s"]
+        )
+        assert len(faults) == 9
+        for a, b in zip(faults, faults[1:]):
+            assert 1.5 <= b["t_s"] - a["t_s"] <= 2.5, (seed, a, b)
+        assert all(e["conn"] in conns for e in faults)
+    drawn = {e["conn"] for seed in range(1, 10) for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS}
+    assert drawn == conns
+
+
+def test_f_order_differs_between_seeds() -> None:
+    a = [e["id"] for e in run_cli(1, "N") if e["id"] in GP.FAULT_IDS]
+    b = [e["id"] for e in run_cli(2, "N") if e["id"] in GP.FAULT_IDS]
+    assert sorted(a) == sorted(b)
+    assert a != b
+
+
+@pytest.mark.parametrize("segment", ["P", "N", "E"])
+def test_cli_output_is_json_lines(segment: str) -> None:
+    out = subprocess.run(
+        [sys.executable, str(SCRIPT), "--seed", "1", "--segment", segment],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    for line in out.splitlines():
+        obj = json.loads(line)
+        assert "id" in obj and "t_s" in obj
+
+def test_resc_words_fill_the_fault_table_with_the_plan_f_events() -> None:
+    for seed in (1, 2):
+        raw = subprocess.run(
+            [sys.executable, str(SCRIPT), "--seed", str(seed), "--segment", "N", "--resc-words"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        out = raw.splitlines()
+        faults = [e for e in run_cli(seed, "N") if e["id"] in GP.FAULT_IDS]
+        assert GP.TABLE_ADDR == 0x080E0000
+        assert len(out) == 1 + 2 * len(faults), (seed, out, [(e["id"], e["conn"], e["t_s"]) for e in faults])
+        words = [int(line.split()[-1]) for line in out]
+        for i, line in enumerate(out):
+            parts = line.split()
+            assert len(parts) == 4, (i, line)
+            assert parts[:2] == ["sysbus", "WriteDoubleWord"], (i, line)
+            assert int(parts[2], 16) == GP.TABLE_ADDR + 4 * i, (i, line)
+        assert words[0] == len(faults)
+        want = []
+        for e in faults:
+            want.append(round(e["t_s"] * 1000))
+            want.append((int(e["id"][1:]) << 8) | GP.CONNS.index(e["conn"]))
+        assert words[1:] == want, (seed, words[1:5], want[:4])
+
+
+def test_hmi_words_fill_the_hmi_table_with_the_h1_events() -> None:
+    for seed in (1, 2):
+        plan = GP.build_plan(seed, "P")
+        out = GP.hmi_words(plan)
+        h1 = [e for e in plan if e["id"] == "H1"]
+        assert GP.TABLE_ADDR == 0x080E0000
+        assert len(out) == 1 + 2 * len(h1), (seed, out)
+        words = [int(line.split()[-1]) for line in out]
+        for i, line in enumerate(out):
+            parts = line.split()
+            assert parts[:2] == ["sysbus", "WriteDoubleWord"], (i, line)
+            assert int(parts[2], 16) == GP.TABLE_ADDR + 4 * i, (i, line)
+        assert words[0] == len(h1)
+        want = []
+        for e in h1:
+            want.append(round(e["t_s"] * 1000))
+            want.append(GP.HMI_CMDS[e["cmd"]])
+        assert words[1:] == want, (seed, words[1:], want)
+        assert set(GP.HMI_CMDS) == {"START", "MUTE_CURTAIN", "ACK"}
+        assert GP.HMI_CMDS["START"] == 0x01 and GP.HMI_CMDS["MUTE_CURTAIN"] == 0x02
+        assert GP.HMI_CMDS["ACK"] == 0x03
+
+
+def test_resc_words_segments_p_and_e_fill_the_operator_table() -> None:
+    for seg in ("P", "E"):
+        for seed in (1, 2):
+            raw = subprocess.run(
+                [sys.executable, str(SCRIPT), "--seed", str(seed), "--segment", seg, "--resc-words"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+            out = raw.splitlines()
+            ops = [e for e in run_cli(seed, seg) if e["id"] in GP.OP_IDS]
+            assert GP.OP_TABLE_ADDR == 0x080E0000
+            assert len(out) == 1 + 2 * len(ops), (seg, seed, out)
+            words = [int(line.split()[-1]) for line in out]
+            for i, line in enumerate(out):
+                parts = line.split()
+                assert parts[:2] == ["sysbus", "WriteDoubleWord"], (i, line)
+                assert int(parts[2], 16) == GP.OP_TABLE_ADDR + 4 * i, (i, line)
+            assert words[0] == len(ops)
+            want = []
+            for e in ops:
+                param = e.get("apart_ms", 0) & 0xFF
+                if e["id"] == "O1":
+                    param |= e["seed"] << 8
+                want.append(round(e["t_s"] * 1000))
+                want.append(((GP.OP_IDS.index(e["id"]) + 1) << 16) | param)
+            assert words[1:] == want, (seg, seed, words[1:], want)
+            if seg == "P":
+                ids = {e["id"] for e in ops}
+                assert ids == set(GP.OPERATOR_IDS), ids
+
+
+def test_plan_p_operator_events_sit_in_their_strokes() -> None:
+    for seed in range(1, 6):
+        plan = run_cli(seed, "P")
+        o1 = [e["t_s"] for e in plan if e["id"] == "O1"]
+        assert len(o1) >= 3, (seed, o1)
+        for a, b in zip(o1, o1[1:]):
+            assert b - a >= GP.O1_MIN_GAP_S - 0.01, (seed, a, b)
+        o3 = next(e["t_s"] for e in plan if e["id"] == "O3")
+        o4 = next(e["t_s"] for e in plan if e["id"] == "O4")
+        o2 = next(e["t_s"] for e in plan if e["id"] == "O2")
+        for eid, t, s_lo, s_hi in (
+            ("O3", o3, 2.0, 12.0),
+            ("O4", o4, 2.0, 12.0),
+            ("O2", o2, 6.5, 12.0),
+        ):
+            off = GP.O_OFFSET_MS[eid] / 1000.0
+            assert any(s_lo <= s <= s_hi and off - 0.011 <= t - s <= off + 0.311 for s in o1), (seed, eid, t, o1)
+        o7 = next(e["t_s"] for e in plan if e["id"] == "O7")
+        o8 = next(e["t_s"] for e in plan if e["id"] == "O8")
+        off7, off8 = GP.O_OFFSET_MS["O7"] / 1000.0, GP.O_OFFSET_MS["O8"] / 1000.0
+        assert any(s >= 12.0 and off7 - 0.011 <= o7 - s <= off7 + 0.311 for s in o1), (seed, o7, o1)
+        assert any(s >= 18.0 and off8 - 0.011 <= o8 - s <= off8 + 0.311 for s in o1), (seed, o8, o1)
+        o6 = next(e["t_s"] for e in plan if e["id"] == "O6")
+        off6 = -GP.O_OFFSET_MS["O6"] / 1000.0
+        assert any(s >= 12.0 and off6 - 0.311 <= s - o6 <= off6 + 0.011 for s in o1), (seed, o6, o1)

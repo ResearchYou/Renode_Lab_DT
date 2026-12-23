@@ -143,7 +143,7 @@ void pg_press_step(struct pg_press *pr)
     double target = 0.0;
 
     if (down) {
-        target = pr->p < PG_TRAVEL_MM - PG_MUTE_GAP_MM ? PG_DOWN_MM_S : PG_SLOW_MM_S;
+        target = PG_TRAVEL_MM - pr->p > PG_MUTE_GAP_MM + PG_BRAKE_MM ? PG_DOWN_MM_S : PG_SLOW_MM_S;
     } else if (pr->up.spool != 0u && pr->p > 0.0) {
         target = -PG_UP_MM_S;
     }

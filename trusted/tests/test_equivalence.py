@@ -8,6 +8,7 @@ usage:
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +18,9 @@ import pytest
 
 TESTS_DIR = Path(__file__).resolve().parent
 COMMON_DIR = TESTS_DIR.parent / "common"
+TOOLS_DIR = TESTS_DIR.parent / "tools"
 TRACE_BIN = TESTS_DIR / "pg_trace"
+PLAN_GEN = TOOLS_DIR / "generate_plan.py"
 
 # What each scenario must show and what it must not, whatever the two texts look like.
 EXPECTED = {
@@ -96,3 +99,60 @@ def test_clean_run_has_errors_on_no_connection(c_trace: str) -> None:
     text = "\n".join(sections(c_trace)["clean"])
     assert "timeout" not in text and "crc" not in text and "sequence" not in text
     assert "t=2000001 tx=3 frame" in text
+
+
+# ---- operator trace (ps-03a) ----------------------------------------------------------------
+
+def _plan_operator(segment: str, seed: int) -> list[dict[str, Any]]:
+    """The operator table of one plan: count, then (t_ms, id, apart, seed) in plan order."""
+    out = subprocess.run(
+        [sys.executable, str(PLAN_GEN), "--seed", str(seed), "--segment", segment],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    events = []
+    for line in out.splitlines():
+        e = json.loads(line)
+        if e["id"] in pg_ref.OP_IDS:
+            events.append(e)
+    events.sort(key=lambda e: (e["t_s"], e["id"]))
+    words = [len(events)]
+    for e in events:
+        apart = int(e.get("apart_ms", 0)) & 0xFF
+        seed_word = int(e.get("seed", 0)) & 0xFF if e["id"] == "O1" else 0
+        words += [round(e["t_s"] * 1000), pg_ref.OP_IDS.index(e["id"]) + 1, apart, seed_word]
+    return words
+
+
+def _c_operator_trace(segment: str, seed: int, end_ms: int) -> str:
+    words = _plan_operator(segment, seed)
+    stdin = f"{words[0]}\n" + "".join(
+        f"{words[1 + 4 * i]} {words[2 + 4 * i]} {words[3 + 4 * i]} {words[4 + 4 * i]}\n"
+        for i in range(words[0])
+    )
+    return subprocess.run(
+        [str(TRACE_BIN), segment, str(end_ms)], input=stdin, capture_output=True, text=True, check=True,
+    ).stdout
+
+
+def _py_operator_trace(segment: str, seed: int, end_ms: int) -> str:
+    words = _plan_operator(segment, seed)
+    evs = [
+        pg_ref.OpEvent(words[1 + 4 * i], words[2 + 4 * i], words[3 + 4 * i], words[4 + 4 * i])
+        for i in range(words[0])
+    ]
+    return pg_ref.op_trace(evs, end_ms)
+
+
+@pytest.mark.parametrize("segment", ["P", "E"])
+@pytest.mark.parametrize("seed", [1, 2])
+def test_operator_c_and_python_traces_are_identical(segment: str, seed: int, c_trace_build: None) -> None:
+    end_ms = 20000 if segment == "E" else 25000
+    c_out = _c_operator_trace(segment, seed, end_ms)
+    py_out = _py_operator_trace(segment, seed, end_ms)
+    c_lines = c_out.splitlines()
+    py_lines = py_out.splitlines()
+    for i, (c_line, py_line) in enumerate(zip(c_lines, py_lines)):
+        assert c_line == py_line, f"{segment} seed {seed} line {i + 1}: C {c_line!r}, Python {py_line!r}"
+    assert len(c_lines) == len(py_lines)
+    assert c_out == py_out
+    assert "EVT " in c_out
