@@ -186,13 +186,7 @@ CRC check values: CRC-16/CCITT-FALSE of `"123456789"` is `0x29B1`. IEEE CRC-32 o
 
 Example INPUT from the IO block to channel A: `seq = 1`, `inputs = 0x2A5F`, `io_status = 0x01`, connection id `0x51A00001`.
 
-The command run in the repository was:
-
-```
-python3 -c 'import sys; sys.path.insert(0,"trusted/common"); import pg_ref as p; pdu=p.input_pack({"seq":1,"inputs":0x2A5F,"io_status":1}, p.PG_CONN_IO_A); print(pdu.hex(" ")); print(p.pg_frame_build(p.PG_ADDR_A,p.PG_ADDR_IO,p.PG_TYPE_INPUT,pdu).hex(" "))'
-```
-
-It printed:
+The PDU, then the whole frame:
 
 ```
 01 00 5f 2a 01 52 b4 e7 33

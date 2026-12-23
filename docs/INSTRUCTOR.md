@@ -43,3 +43,11 @@ The normal order is TODO 1, 2, 3, 4, 5, then 8 to reach the first moving ram, th
 - Both channels run the same ELF and are told apart only by the role word at `0x080FC000`. A bug that affects both channels identically shows up as a common-mode failure; the only role-specific difference is B's `VALVE_UP` being ignored.
 - Only the trusted node logs (n2 plant, n3 injector, n4 HMI) are graded. The channel console output is not evidence, and a change to the participant's `firmware/tests/` does not affect the hidden graded suite.
 - Some plan events can be skipped by the trusted operator in a given seed with a reason (for example O3, O4 or O8 in seed 1); the checks follow those skip lines. Fault times, positions and attacked connections vary with the seed, so a firmware that special-cases one seed will fail another.
+
+## Worked example in the statement
+
+The INPUT telegram in the statement's worked example was produced from the trusted Python model. Run this from the repository root to regenerate it after a protocol change:
+
+```
+python3 -c 'import sys; sys.path.insert(0,"trusted/common"); import pg_ref as p; pdu=p.input_pack({"seq":1,"inputs":0x2A5F,"io_status":1}, p.PG_CONN_IO_A); print(pdu.hex(" ")); print(p.pg_frame_build(p.PG_ADDR_A,p.PG_ADDR_IO,p.PG_TYPE_INPUT,pdu).hex(" "))'
+```
