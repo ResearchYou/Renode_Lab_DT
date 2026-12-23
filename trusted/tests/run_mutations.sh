@@ -9,11 +9,15 @@ MUT="${MUT_DIR:-/tmp/ps05-mut}"
 OUT="/tmp/ps05-mut-results"
 rm -rf "$MUT" "$OUT"; mkdir -p "$MUT" "$OUT"
 status=0
+ONLY="${MUT_ONLY:-}"
 for spec in \
     "native_suite:native-suite" \
     "curtain_share:curtain-share" \
     "comm_detect:comm-detect" \
     "valve_monitor:valve-monitor"; do
+    if [ -n "$ONLY" ] && [ "${spec%%:*}" != "$ONLY" ]; then
+        continue
+    fi
     name="${spec%%:*}"
     expected="${spec##*:}"
     patch="$ROOT/trusted/tests/mutations/$name.patch"
