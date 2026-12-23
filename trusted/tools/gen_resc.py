@@ -50,11 +50,14 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDRESS:08X} {index}")
         script.uart_file("usart2", str(out_dir / f"n{index}.log"))
     script.uart_hub("chain01", [(f"n{BMU}", "usart3"), (f"n{FIRST_CMU}", "usart3")])
+    # the pdu hub must be created before any chain hub that shares n1 usart1: the latest hub to
+    # claim a UART owns it
+    if not chain:
+        script.uart_hub("pdu", [(f"n{BMU}", "usart1"), (f"n{PDU}", "usart1")])
     for low in range(FIRST_CMU, FIRST_CMU + len(CMUS) - 1):
         script.uart_hub(f"chain{low}{low + 1}", [(f"n{low}", "usart1"), (f"n{low + 1}", "usart3")])
     # only the BMU link and the physics hub are optional: a smoke run has both, a chain run neither
     if not chain:
-        script.uart_hub("pdu", [(f"n{BMU}", "usart3"), (f"n{PDU}", "usart1")])
         if physics:
             script.uart_hub("physics", [(f"n{index}", "uart4") for index in range(FIRST_CMU, PDU + 1)])
     script.raw("logLevel 3")

@@ -22,10 +22,16 @@ WEST="${WEST_PYTHON:-west}"
 rm -rf "$WORK"
 mkdir -p "$WORK"
 LABEL="$(basename "$WORK")"
+# BMU_DIR selects the BMU app to build (default: the trusted test BMU); it gets its own name
+# `bmu` in the work directory so the ELF path below is the same for both.
+BMU_SRC="$(cd "${BMU_DIR:-$TRUSTED/test_bmu}" && pwd)"
+echo "bmu_dir=$BMU_SRC"
 echo "work directory: $WORK"
 for app in cmu pdu test_bmu; do
     cp -r "$TRUSTED/$app" "$WORK/$app"
 done
+cp -r "$BMU_SRC" "$WORK/bmu"
+rm -rf "$WORK/bmu/build"
 cp -r "$TRUSTED/common" "$WORK/common"
 mkdir -p "$WORK/dump"
 
@@ -44,15 +50,15 @@ build() {
 # All three, so one report names every build problem at once.
 build cmu
 build pdu
-build test_bmu
+build bmu
 [ "$FAILED" -ne 0 ] && exit 1
 
 if [ "$MODE" = chain ]; then
     "$TOOLS/gen_resc.py" --cmu "$WORK/cmu/build/zephyr/zephyr.elf" --pdu "$WORK/pdu/build/zephyr/zephyr.elf" \
-        --bmu "$WORK/test_bmu/build/zephyr/zephyr.elf" --seconds 2 --out-dir "$WORK/dump"
+        --bmu "$WORK/bmu/build/zephyr/zephyr.elf" --seconds 2 --out-dir "$WORK/dump"
 else
     "$TOOLS/gen_resc.py" --cmu "$WORK/cmu/build/zephyr/zephyr.elf" --pdu "$WORK/pdu/build/zephyr/zephyr.elf" \
-        --bmu "$WORK/test_bmu/build/zephyr/zephyr.elf" --physics --seconds 20 --out-dir "$WORK/dump"
+        --bmu "$WORK/bmu/build/zephyr/zephyr.elf" --physics --seconds 20 --out-dir "$WORK/dump"
 fi
 
 set +e
@@ -98,8 +104,15 @@ if [ "$MODE" = chain ]; then
 fi
 
 cp "$WORK/dump/n0.log" "$WORK/output-bmu.log" 2>/dev/null || true
+mkdir -p "$WORK/output"
+cp "$WORK"/dump/n*.log "$WORK/output/" 2>/dev/null || true
+cp "$WORK/renode.out" "$WORK/renode.err" "$WORK/output/" 2>/dev/null || true
 status=0
-"$TOOLS/check_smoke.py" "$WORK/dump" || status=$?
+if [ "$BMU_SRC" = "$TRUSTED/test_bmu" ]; then
+    "$TOOLS/check_smoke.py" "$WORK/dump" || status=$?
+else
+    "$TOOLS/check_smoke.py" --no-bench-script "$WORK/dump" || status=$?
+fi
 if [ "$status" -ne 0 ]; then
     for unit in 0 1 2 3 4 5; do
         echo "--- n$unit.log (last 20 lines):" >&2

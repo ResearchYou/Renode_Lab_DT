@@ -47,15 +47,41 @@ uint32_t balance_until; /* physics tick at which the mask is cleared, 0 = no exp
  * it without display_mutex (the RX thread refreshes both on SNAPSHOT). */
 static uint8_t rec_bytes[CHAIN_RECORD_MAX];
 static uint8_t rec_len;
+static bool f4_up_logged;
 
+/* One frame line, formatted by hand: this runs in the UART receive interrupt, and snprintk
+ * there costs long enough to push a forwarded frame past its hold when it lands on the
+ * deadline. */
 void log_frame(const char *dir, uint8_t line, uint32_t t_us, const uint8_t *f, size_t len)
 {
 	static const char hex[] = "0123456789abcdef";
 	char text[192];
-	int k;
+	char num[10];
+	size_t k = 0;
+	size_t n = 0;
 
-	k = snprintk(text, sizeof(text), "%s %s t_us=%u ", dir, line_name[line], t_us);
-	for (size_t i = 0; i < len && k < (int)sizeof(text) - 3; i++) {
+	for (const char *p = dir; *p != '\0' && k < sizeof(text) - 3; p++) {
+		text[k++] = *p;
+	}
+	text[k++] = ' ';
+	for (const char *p = line_name[line]; *p != '\0' && k < sizeof(text) - 3; p++) {
+		text[k++] = *p;
+	}
+	text[k++] = ' ';
+	text[k++] = 't';
+	text[k++] = '_';
+	text[k++] = 'u';
+	text[k++] = 's';
+	text[k++] = '=';
+	do {
+		num[n++] = (char)('0' + t_us % 10u);
+		t_us /= 10u;
+	} while (t_us != 0u);
+	while (n > 0 && k < sizeof(text) - 3) {
+		text[k++] = num[--n];
+	}
+	text[k++] = ' ';
+	for (size_t i = 0; i < len && k < sizeof(text) - 3; i++) {
 		text[k++] = hex[f[i] >> 4];
 		text[k++] = hex[f[i] & 0x0Fu];
 	}
@@ -155,18 +181,27 @@ static void balance_command(const struct chain_frame *fr)
 }
 
 /* The commands the RX thread acts on; chain_interrupt forwards the frames and answers the rest. */
-static void command(const struct chain_frame *fr)
+static void command(const struct chain_frame *fr, uint32_t rx_us)
 {
 	uint8_t rsp[CHAIN_RECORD_MAX];
 
 	switch (fr->cmd) {
 	case CHAIN_CMD_SNAPSHOT:
 		latch_snapshot();
+		/* Refresh the latch copy the ISR appends to READ_ALL answers on every CMU. */
 		rec_len = (uint8_t)record_encode_latch(node_mod == 0, rec_bytes);
 		break;
 	case CHAIN_CMD_READ_ALL:
 		if (is_last) {
-			send_response(fr->cmd, rsp, record_encode_latch(node_mod == 0, rsp));
+			uint8_t frame[CHAIN_MAX_FRAME];
+			size_t n = record_encode_latch(node_mod == 0, rsp);
+
+			if (f5_corrupt_now(rx_us)) {
+				f5_corrupt_record(rsp, n);
+			}
+			n = chain_frame_build((uint8_t)(0x80u | fr->cmd), node_addr, rsp, n, frame);
+			f5_corrupt_crc(frame, n);
+			tx_put(LINE_UP, false, 0u, frame, n);
 		}
 		break;
 	case CHAIN_CMD_READ_ONE:
@@ -186,14 +221,13 @@ void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx
 {
 	struct chain_frame fr;
 
-	(void)rx_us;
 	if (chain_frame_parse(f, len, &fr) != 0) {
 		return;
 	}
 	if (line == LINE_DOWN) {
 		answer_from_below(&fr);
 	} else {
-		command(&fr);
+		command(&fr, rx_us);
 	}
 }
 
@@ -289,7 +323,7 @@ bool chain_interrupt(uint8_t line, const uint8_t *f, size_t len, uint32_t rx_us)
 		break;
 	case CHAIN_CMD_READ_ALL:
 		if (is_last) {
-			thread_needed = true;
+			thread_needed = true; /* command() builds the answer (takes display_mutex) */
 		}
 		break;
 	case CHAIN_CMD_READ_ONE:
@@ -321,6 +355,26 @@ static void line_closed(uint8_t line)
 
 	asm_[line].got = 0;
 	memcpy(copy, asm_[line].buf, got);
+	if (line == LINE_UP && f4_drop_rx()) {
+		if (!f4_up_logged) {
+			char text[48];
+
+			f4_up_logged = true;
+			snprintk(text, sizeof(text), "FAULT F4 start t=%u", rx_t);
+			log_line(text);
+		}
+		if (asm_[line].got == 0 && asm_[line].last_us + FRAME_GAP_US < rx_t) {
+			asm_[line].last_us = rx_t;
+		}
+		return;
+	}
+	if (line == LINE_UP && f4_up_logged) {
+		char text[48];
+
+		f4_up_logged = false;
+		snprintk(text, sizeof(text), "FAULT F4 end t=%u", rx_t);
+		log_line(text);
+	}
 	log_frame("RX", line, rx_t, copy, got);
 	if (err != 0) {
 		log_bad_frame(err);

@@ -22,6 +22,7 @@
 
 #define ROLE_ADDRESS 0x080FC000UL
 #define HOP_DELAY_US 200
+#define HOLD_LOCK_US 20 /* interrupts masked for the last microseconds of the hold */
 #define TRUTH_EVERY 10u
 
 K_MUTEX_DEFINE(display_mutex);
@@ -43,6 +44,27 @@ static uint32_t phys_next; /* the physics tick this CMU expects next */
 static uint16_t phys_dis_da;
 static uint16_t phys_chg_da;
 static uint8_t phys_contactor;
+
+static bool f4_down_logged;
+static bool f4_up_logged;
+
+static void log_fault_f4(const char *what)
+{
+	char text[48];
+
+	snprintk(text, sizeof(text), "FAULT %s t=%u", what, now_us());
+	log_line(text);
+}
+
+bool f4_drop_tx(void)
+{
+	return node_index == 2u && now_us() >= F4_START_US && now_us() < F4_END_US;
+}
+
+bool f4_drop_rx(void)
+{
+	return node_index == 3u && now_us() >= F4_START_US && now_us() < F4_END_US;
+}
 
 /* A line for the log thread, or straight out when the log is full: a printk in a context
  * that cannot wait is worth less than the line. */
@@ -101,22 +123,53 @@ static void tx_thread(void *a, void *b, void *c)
 	ARG_UNUSED(b);
 	ARG_UNUSED(c);
 	while (true) {
+		uint32_t tx_us;
+
 		k_msgq_get(&txq, &t, K_FOREVER);
 		if (t.hold) {
 			uint32_t target = t.rx_us + HOP_DELAY_US;
 
 			/* Busy-wait the rest of the hold, re-reading the clock: k_busy_wait's own
-			 * cycle count can fall one microsecond short of the next now_us() tick. */
+			 * cycle count can fall one microsecond short of the next now_us() tick.
+			 * Mask all interrupts for the last few microseconds: a UART receive
+			 * interrupt landing on the deadline (a physics frame on UART4 arrives on
+			 * the 10 ms grid and can) would otherwise run its handler first and push
+			 * the frame out by a Renode quantum (100 us). irq_lock() leaves the
+			 * priority-0 STM32 UART interrupts unmasked, so use PRIMASK. The stamp is
+			 * taken under the mask too: the deferred handler runs when the mask lifts. */
 			for (;;) {
 				uint32_t now = now_us();
+				int32_t left = (int32_t)(target - now);
 
-				if ((int32_t)(target - now) <= 0) {
+				if (left <= HOLD_LOCK_US) {
+					unsigned int key = __get_PRIMASK();
+
+					__disable_irq();
+					while ((int32_t)(target - now_us()) > 0) {
+						k_busy_wait(1);
+					}
+					tx_us = now_us();
+					__set_PRIMASK(key);
 					break;
 				}
 				k_busy_wait(1);
 			}
+		} else {
+			tx_us = now_us();
 		}
-		log_frame("TX", t.line, now_us(), t.d, t.n);
+		if (t.line == LINE_DOWN && f4_drop_tx()) {
+			if (!f4_down_logged) {
+				f4_down_logged = true;
+				log_fault_f4("F4 start");
+			}
+			/* F4: the link is broken, the frame never reaches the wire. */
+			continue;
+		}
+		if (t.line == LINE_DOWN && f4_down_logged) {
+			f4_down_logged = false;
+			log_fault_f4("F4 end");
+		}
+		log_frame("TX", t.line, tx_us, t.d, t.n);
 		for (uint8_t i = 0; i < t.n; i++) {
 			uart_poll_out(line_dev[t.line], t.d[i]);
 		}

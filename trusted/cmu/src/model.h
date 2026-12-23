@@ -43,4 +43,11 @@ void latch_snapshot(void);
 /* The latched record, 15 bytes or 19 with the shunt (CMU 1). */
 size_t record_encode_latch(bool with_shunt, uint8_t *out);
 
+/* F5: true for the one READ_ALL on n4 that comes after 10.0 s (rx_us is its arrival stamp). */
+bool f5_corrupt_now(uint32_t rx_us);
+/* Flip the CRC bytes of a built frame in place (F5). */
+void f5_corrupt_crc(uint8_t *frame, size_t len);
+/* Overwrite cell 1 of an encoded 15/19-byte record with 2500 mV (F5). */
+void f5_corrupt_record(uint8_t *record, size_t len);
+
 #endif
