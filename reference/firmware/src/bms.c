@@ -131,6 +131,7 @@ static bool apply_records(struct bms *bms, const struct chain_frame *rsp,
     bool missing = false;
     bool all_fresh = true;
 
+    bms->seq_stale = false;
     if ((rsp->cmd & 0xC0u) != 0xC0u && rsp->payload_len > 0) {
         count = decode_records(rsp, recs, BMS_MODULES, log_all);
     }
@@ -142,6 +143,7 @@ static bool apply_records(struct bms *bms, const struct chain_frame *rsp,
         }
         if (bms->have_seq[idx] && recs[i].seq == bms->last_seq[idx]) {
             bms->mod[idx].seq_age++;
+            bms->seq_stale = true;
         } else {
             if (!log_all) {
                 log_record(&recs[i]);
@@ -344,7 +346,7 @@ static void bms_control(struct bms *bms, uint32_t at_ms)
     }
     /* One missed round (F5: the re-read is the next slot) holds the last good limits; from the
      * second missed round on the stale modules zero both limits (F4). */
-    bool hold = bms->missed_rounds == 1u;
+    bool hold = bms->missed_rounds == 1u && !bms->seq_stale;
 
     for (uint8_t m = 0; m < BMS_MODULES; m++) {
         if (hold) {

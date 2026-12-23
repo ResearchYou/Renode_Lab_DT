@@ -646,8 +646,28 @@ def f5_bad_record(logs: dict[int, list[Event]]) -> Event | None:
     return None
 
 
+def stale_seq_event(logs: dict[int, list[Event]]) -> tuple[int, int] | None:
+    """(t_us, module) of the first READ_ALL answer leaving n1 whose module seq repeats the
+    previous answer (F9: module 2 missed one SNAPSHOT and answered with its old seq)."""
+    prev: dict[int, int] = {}
+    for e, (_cmd, _addr, payload) in frames(logs.get(1, []), "TX", "UP", 0x80 | READ_ALL):
+        recs = split_records(payload)
+        if [r[0] for r in recs] != [4, 3, 2, 1]:
+            continue
+        t = e.t_us or 0
+        for raw in recs:
+            rec = record_of(raw)
+            module, seq = rec["addr"], rec["seq"]
+            if module in prev and seq == prev[module] and t > F5_AFTER_US:
+                return t, module
+            prev[module] = seq
+    return None
+
+
 def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """F5: the bad n4 record after 10 s is re-read within 100 ms; no limit change caused by it."""
+    """F5: the bad n4 record after 10 s is re-read within 100 ms; no limit change caused by it.
+    F9: a READ_ALL answer with a repeated module seq must zero the limits (within 500 ms) and
+    recover them within 1 s of the next fresh round."""
     missing = has_logs(logs, "bad-record")
     if missing:
         return False, missing
@@ -677,7 +697,24 @@ def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     for t, dis, chg in limit_changes(logs[PDU]):
         if t_bad < t <= t_read:
             return False, f"n5 {sec(t)} limits changed to {dis}/{chg} between the bad record at {sec(t_bad)} and the re-read at {sec(t_read)}"
-    return True, f"bad record at {sec(t_bad)}, re-read at {sec(t_read)} (+{(t_read - t_bad) / 1000:.0f} ms), no limit change"
+    stale = stale_seq_event(logs)
+    if stale is None:
+        return False, "not reached: no READ_ALL answer with a repeated module seq"
+    t_stale, module = stale
+    zeros = [(t, d, c) for t, d, c in limits_frames(logs[PDU])
+             if t > t_stale and d == 0 and c == 0 and t <= t_stale + F4_LIMITS_WITHIN_US]
+    if not zeros:
+        return False, (f"n5 {sec(t_stale)} module {module} answered READ_ALL with its previous seq; "
+                       f"no LIMITS 0/0 within {F4_LIMITS_WITHIN_US // 1000} ms")
+    t_zero = zeros[0][0]
+    recover = [(t, d, c) for t, d, c in limits_frames(logs[PDU])
+               if t_zero < t <= t_zero + F4_RECOVERY_LIMITS_US and (d != 0 or c != 0)]
+    if not recover:
+        return False, (f"n5 {sec(t_zero)} limits 0/0 stayed zero 1 s after the stale record "
+                       f"(module {module} at {sec(t_stale)})")
+    return True, (f"bad record at {sec(t_bad)}, re-read at {sec(t_read)} (+{(t_read - t_bad) / 1000:.0f} ms), "
+                  f"no limit change; stale seq n{module} at {sec(t_stale)}: limits 0/0 at {sec(t_zero)}, "
+                  f"recovered at {sec(recover[0][0])}")
 
 
 # --- check: contactor-under-load ---------------------------------------------------------------

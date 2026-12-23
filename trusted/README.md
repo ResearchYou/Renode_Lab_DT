@@ -82,6 +82,11 @@ check.
   is dropped once (`chain.c` `f8_drop_answer`) and n2 logs `FAULT F8 t=<us>`; the BMU's one
   READ_ALL retry gets the next attempt within the same slot. Without the retry the F5 slot's
   follow-up round has no answer and `bad-record` fails.
+- F9 (CMU, n2 only): module 2 misses the first SNAPSHOT after 18.5 s (18.502 s slot, logged
+  as `FAULT F9 t=<us>`): `latch_snapshot` is skipped, so its record in that slot's READ_ALL
+  answer repeats the previous `seq` and old data, and the next slot latches normally. The
+  reference marks that round stale (`seq_stale`) and sends LIMITS 0/0; the next fresh round
+  restores the limits.
 - PDU (n5): `LIMITS dis=<0.1 A> chg=<0.1 A>` for every LIMITS frame it received; `OPEN t=<us>`
   when the mains open (contactor state to 0 from RUN or RUN+PRECHARGE_OPEN, watchdog included).
   `CONT state=<s> bus=<10 mV>`, `PHYS tick=`, `STATUS ...`, `WATCHDOG`, `INRUSH_BLOCKED` are

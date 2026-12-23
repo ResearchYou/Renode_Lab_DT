@@ -115,6 +115,7 @@ static bool apply_records(struct bms *bms, const struct chain_frame *rsp,
     bool missing = false;
     bool all_fresh = true;
 
+    bms->seq_stale = false;
     if ((rsp->cmd & 0xC0u) != 0xC0u && rsp->payload_len > 0) {
         count = decode_records(rsp, recs, BMS_MODULES, log_all);
     }
@@ -126,6 +127,7 @@ static bool apply_records(struct bms *bms, const struct chain_frame *rsp,
         }
         if (bms->have_seq[idx] && recs[i].seq == bms->last_seq[idx]) {
             bms->mod[idx].seq_age++;
+            bms->seq_stale = true;
         } else {
             if (!log_all) {
                 log_record(&recs[i]);

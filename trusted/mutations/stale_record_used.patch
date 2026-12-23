@@ -1,11 +1,13 @@
+diff --git a/src/bms.c b/src/bms.c
+index 639f4ed..a5f104b 100644
 --- a/src/bms.c
 +++ b/src/bms.c
-@@ -139,7 +139,7 @@
+@@ -141,7 +141,7 @@ static bool apply_records(struct bms *bms, const struct chain_frame *rsp,
          if ((recs[i].status & CHAIN_STATUS_VALID) == 0 || idx >= BMS_MODULES) {
              continue;
          }
 -        if (bms->have_seq[idx] && recs[i].seq == bms->last_seq[idx]) {
 +        if (false && bms->have_seq[idx] && recs[i].seq == bms->last_seq[idx]) {
              bms->mod[idx].seq_age++;
+             bms->seq_stale = true;
          } else {
-             if (!log_all) {

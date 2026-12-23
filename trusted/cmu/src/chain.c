@@ -50,6 +50,7 @@ static uint8_t rec_len;
 static bool f4_up_logged;
 static bool f5_n1_done;
 static bool f8_n2_done;
+static bool f9_n2_done;
 
 /* One frame line, formatted by hand: this runs in the UART receive interrupt, and snprintk
  * there costs long enough to push a forwarded frame past its hold when it lands on the
@@ -182,6 +183,8 @@ static void balance_command(const struct chain_frame *fr)
 	}
 }
 
+static bool f9_skip_snapshot(uint32_t rx_us);
+
 /* The commands the RX thread acts on; chain_interrupt forwards the frames and answers the rest. */
 static void command(const struct chain_frame *fr, uint32_t rx_us)
 {
@@ -189,6 +192,9 @@ static void command(const struct chain_frame *fr, uint32_t rx_us)
 
 	switch (fr->cmd) {
 	case CHAIN_CMD_SNAPSHOT:
+		if (f9_skip_snapshot(rx_us)) {
+			break;
+		}
 		latch_snapshot();
 		/* Refresh the latch copy the ISR appends to READ_ALL answers on every CMU. */
 		rec_len = (uint8_t)record_encode_latch(node_mod == 0, rec_bytes);
@@ -230,6 +236,23 @@ void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx
 	} else {
 		command(&fr, rx_us);
 	}
+}
+
+/* F9: module 2 misses one SNAPSHOT (the first after 18.5 s), so it answers the READ_ALL of
+ * that slot with its previous seq and old latched data. */
+static bool f9_skip_snapshot(uint32_t rx_us)
+{
+	if (node_index != 2u || f9_n2_done || rx_us <= 18500000u) {
+		return false;
+	}
+	f9_n2_done = true;
+	{
+		char text[48];
+
+		snprintk(text, sizeof(text), "FAULT F9 t=%u", rx_us);
+		log_line(text);
+	}
+	return true;
 }
 
 /* F8: drop the first READ_ALL answer n2 forwards up after 10.05 s (the slot after F5). The
