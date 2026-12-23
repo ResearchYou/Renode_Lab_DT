@@ -1,0 +1,47 @@
+id: yubikey
+title: "YubiKey level 3: challenge-response token that survives a power cut"
+hardware: [1x STM32F4 (Cortex-M4F), mock USB HID host]
+toolchain: bare-metal-arm-none-eabi
+difficulty: 3
+estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+learning_goals:
+  - Explain why RAM state (counter and replay ring) is lost across a power cut and why flash sector 1 is the persistent store.
+  - Persist the authentication counter and replay ring to flash after every accepted AUTH without disturbing the existing protocol.
+  - Restore the highest-counter record at boot and rebuild the replay ring from the newest records.
+  - Handle a freshly erased versus never-erased flash sector (0x00000000 is not blank in the emulator).
+  - Compact flash at boot after loading so the append-only log never fills between power cuts.
+  - Keep level 2.1 replay, stale-boundary and error-precedence rules unchanged across a reset.
+prerequisites:
+  - ARM Cortex-M4 bare-metal C programming (volatile registers, linker sections, no libc).
+  - The level 2.1 token protocol: 64-byte HID reports, CRC, HMAC-style MAC and error precedence.
+  - Replay protection basics: nonce distance, stale boundary and the 8-entry replay ring.
+  - Reading and writing flash sectors through the provided record helpers.
+checks:
+  - token_boot
+  - power_cut
+  - get_info
+  - auth_first
+  - replay_next_seq
+  - auth_101
+  - auth_102
+  - auth_103
+  - low_nonce_not_full
+  - replay_distance_2
+  - replay_same_seq
+  - replay_no_touch
+  - bad_crc_replay
+  - unknown_cmd
+  - nonce_new_challenge
+  - nonce_last_byte
+  - auth_104
+  - auth_105
+  - auth_106
+  - auth_107
+  - auth_108
+  - auth_109
+  - replay_stale
+  - stale_boundary
+  - replay_in_window
+  - auth_fresh
+  - script_completion
+  - report_html_written_to_workspace_output
