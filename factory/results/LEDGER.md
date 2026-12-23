@@ -544,3 +544,15 @@ delegate probe "ok", cluster run `postboot-1300`, opencode credential stored.
 Five FEP workers: rmode (QuakeNet, Renode launch mode), yk09 (YubiKey, round-8 findings), hc06
 (HALO task statement), ps05 (PressGuard, four missing checks), bms06 (VoltChain contract
 documents). GhostTag persona round on `gt17` started 13:03 with five personas.
+
+### bms06, VoltChain contract documents (FEP worker, 13:01-13:20)
+
+bms a6412e6, pushed. Goal check re-run by the reviewer: `bms06-native` (reference host suite)
+`checks: 95 passed, 0 failed`, so the `derate_discharge_temp_da` extraction of bms05 is safe;
+`scenario.yaml` has every contract field and its 15 ids equal results.json of bms05-ref; 11
+hints, no code fence, every check id named in a `Checks:` line exists, every identifier in
+backquotes exists in the starter; every number of MEASUREMENTS.md equals its metrics.json
+field (all five runs recomputed); only `scenario.yaml` and `docs/` touched. Remark: the
+ladder gets specific quickly (hint 2 already gives the CRC parameters). Finding: VoltChain's
+`ide/problem/problem.md` is the same RP2040 placeholder as HALO's and `renode/` still holds
+two RP2040 scripts the participant can read; task bms07 dispatched for both.

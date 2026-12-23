@@ -47,7 +47,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | yk09 | FEP | YubiKey: round-8 findings (log noise, TODO comments, glossary); image `yubikey:yk09` | `w3-yk09.txt` | 51b94b46-0286-4d40-be26-6f7b408e47ec | 80 min |
 | hc06 | FEP | HALO: real `ide/problem/problem.md`; images `halo:hc06-l1`, `hc06-l2` | `w3-hc06.txt` | 243d4e86-fa72-4560-9e7b-6b1582059c6c | 80 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
-| bms06 | FEP | VoltChain: native suite re-run, scenario.yaml, hints, measurements | `w3-bms06.txt` | 208b4a04-e485-444b-8dc8-b66fcb471919 | 60 min |
+| bms07 | FEP | VoltChain: real `ide/problem/problem.md` (RP2040 placeholder today), `renode/` README, image `bms:bms07` | `w3-bms07.txt` | 99ddd7d2-507d-4924-8abe-874f29c0d8df | 80 min |
 
 Persona round on `ghosttag:gt17` (the 11th GhostTag round: 8 in the README, gt12 and gt14
 lost): five personas (Ioana, Elena, Mihai, Radu, Alex), 480-minute budget, 40-minute blocks,
@@ -61,7 +61,8 @@ against the files before it is believed).
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): qn05 (quakenet bfaa928, image `quakenet:qn05`: reference 6/6 in 182 s),
+Done today (ledger): bms06 (bms a6412e6: native suite 95/95, scenario.yaml, 11 hints,
+measurements), qn05 (quakenet bfaa928, image `quakenet:qn05`: reference 6/6 in 182 s),
 gt17 (ghosttag 84152f4, image `ghosttag:gt17`), aql10 (aqualine 4f26b51, image
 `aqualine:aql10`, 22 checks full and 19 core), bms05 (bms 6622ac7, image `bms:bms05`:
 reference 15/15, starter 3/15), sp05 (skypatch 0066845), ps04 (ps 74751ac: validator with 11
