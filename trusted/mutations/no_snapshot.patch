@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -479,8 +479,6 @@
+     int err;
+ 
+     bms->slot_ms = at_ms;
+-    chain_send_raw(CHAIN_CMD_SNAPSHOT, 0, NULL, 0);
+-    k_sleep(K_MSEC(BMS_SNAPSHOT_DELAY_MS));
+     err = chain_transact(CHAIN_CMD_READ_ALL, 0, NULL, 0, 0, &rsp, buf, sizeof(buf));
+     bms->round++;
+     if (err != 0) {

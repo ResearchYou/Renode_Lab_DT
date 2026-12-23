@@ -1,0 +1,26 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -207,7 +207,7 @@
+             hottest = temp_dc[m];
+         }
+     }
+-    if (stale) {
++    if (stale && false) {
+         /* A module's data is gone or older than 500 ms: both limits go to 0, without
+          * disturbing the charge latch (the charge resumes when the data is back). */
+         out->dis_da = 0u;
+@@ -283,12 +283,12 @@
+     if (tmax >= PROT_OT_DC) {
+         flags |= BMS_FLAG_OT;
+     }
+-    if (!link_ok) {
++    if (!link_ok && false) {
+         flags |= BMS_FLAG_COMMS;
+     }
+     enum prot_mode st = PROT_OK;
+ 
+-    if (!link_ok) {
++    if (!link_ok && false) {
+         st = PROT_COMMS;
+     } else if ((flags & BMS_FLAG_OT) != 0u) {
+         st = PROT_OT;

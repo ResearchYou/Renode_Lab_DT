@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -268,7 +268,7 @@
+             bms->mains_closed = rsp.state == PDU_STATE_RUN;
+             bms->pc_state = BMS_PC_RUN;
+             bms->pc_since_ms = now;
+-        } else if (now - bms->pc_since_ms >= BMS_PRECHARGE_TIMEOUT_MS) {
++        } else if (now - bms->pc_since_ms >= 1000000000u) {
+             bms->flags |= BMS_FLAG_PRECHARGE_F6;
+             printk("C PRECHARGE timeout flags=0x%02x\n", bms->flags);
+             pdu_contactors(PDU_STATE_OFF, &rsp);

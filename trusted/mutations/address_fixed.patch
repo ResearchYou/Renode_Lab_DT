@@ -1,0 +1,17 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -220,13 +220,7 @@
+ void bms_startup(struct bms *bms)
+ {
+     wait_until(BMS_STARTUP_DELAY_MS);
+-    for (uint8_t attempt = 0; attempt < 3 && bms->modules_found != BMS_MODULES; attempt++) {
+-        bms->modules_found = chain_auto_address();
+-        if (bms->modules_found != BMS_MODULES) {
+-            bms->flags |= BMS_FLAG_COMMS;
+-            wait_until(now_ms() + BMS_RETRY_PERIOD_MS);
+-        }
+-    }
++    bms->modules_found = BMS_MODULES;
+     printk("C ADDRESSED modules=%u\n", bms->modules_found);
+ 
+     for (uint8_t m = 1; m <= BMS_MODULES; m++) {

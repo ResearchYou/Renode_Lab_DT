@@ -1,0 +1,11 @@
+--- a/src/chain.c
++++ b/src/chain.c
+@@ -234,7 +234,7 @@
+     if (retries > CHAIN_TXN_RETRIES) {
+         retries = CHAIN_TXN_RETRIES;
+     }
+-    for (uint8_t attempt = 0; attempt <= retries; attempt++) {
++    for (uint8_t attempt = 0; attempt <= retries && attempt == 0u; attempt++) {
+         size_t len = frame_build(cmd, addr, payload, n, f);
+         int err;
+ 

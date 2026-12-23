@@ -1,0 +1,13 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -309,8 +309,8 @@
+     /* The mains may open only when a cell fault is latched (OV, UV, OT; a comms loss keeps the
+      * mains closed and only zeroes the limits), the pack is not under load (|I| <= 50 A) and
+      * the open has not already been done for this fault. */
+-    if ((flags & (BMS_FLAG_OV | BMS_FLAG_UV | BMS_FLAG_OT)) != 0u && mains_closed && !p->opened &&
+-        current_da <= PROT_OPEN_MAX_DA && current_da >= -PROT_OPEN_MAX_DA) {
++    if (mains_closed && !p->opened &&
++        (current_da > PROT_OPEN_MAX_DA || current_da < -PROT_OPEN_MAX_DA)) {
+         open = true;
+         p->opened = true;
+     }
