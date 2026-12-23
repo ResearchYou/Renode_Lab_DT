@@ -25,6 +25,9 @@ WEST="${WEST_PYTHON:-west}"
 USER_DIR=/tmp/vc-user
 UNTRUSTED_UID=65534
 UNTRUSTED_GID=65534
+export ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}"
+export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}"
+export ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}"
 
 # Run one shell command as nobody, in its own home, with nothing from root's environment.
 as_user() {
@@ -34,25 +37,50 @@ as_user() {
         ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}" \
         ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}" \
         ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}" \
-        setpriv --reuid="$UNTRUSTED_UID" --regid="$UNTRUSTED_GID" --clear-groups \
-        /bin/bash -c "$1")
+        python3 -c 'import os, sys
+os.setgroups([])
+os.setgid(int(sys.argv[1]))
+os.setuid(int(sys.argv[1]))
+os.execv("/bin/bash", ["/bin/bash", "-c", sys.argv[2]])' "$UNTRUSTED_UID" "$1")
 }
 
-# Kill every process of the unprivileged uid and wait until none is left. pgrep -u scans
-# every process, so a background process the participant left in its own session is killed
-# too. Returns non-zero if a process of that uid survives.
+# PIDs of every process running as the unprivileged uid, from /proc (no procps needed).
+user_pids() {
+    python3 -c 'import os, sys
+uid = int(sys.argv[1])
+for name in os.listdir("/proc"):
+    if not name.isdigit():
+        continue
+    try:
+        with open(f"/proc/{name}/status", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith("Uid:"):
+                    if int(line.split()[1]) == uid:
+                        print(name)
+                    break
+    except OSError:
+        pass' "$UNTRUSTED_UID"
+}
+
+# Kill every process of the unprivileged uid and wait until none is left. Returns non-zero if
+# a process of that uid survives.
 kill_user_procs() {
-    local sig pid tries
+    local sig pid tries pids
     for sig in TERM KILL; do
         tries=0
-        pkill -"$sig" -u "$UNTRUSTED_UID" 2>/dev/null || true
-        while pgrep -u "$UNTRUSTED_UID" >/dev/null 2>&1; do
+        pids="$(user_pids)"
+        for pid in $pids; do
+            kill -"$sig" "$pid" 2>/dev/null || true
+        done
+        while :; do
+            pids="$(user_pids)"
+            [ -z "$pids" ] && break
             if [ "$tries" -ge 50 ]; then
                 echo "processes of uid $UNTRUSTED_UID still running after SIG$sig:" >&2
                 ps -o pid,uid,stat,cmd -u "$UNTRUSTED_UID" >&2 || true
                 return 1
             fi
-            for pid in $(pgrep -u "$UNTRUSTED_UID" 2>/dev/null || true); do
+            for pid in $pids; do
                 kill -"$sig" "$pid" 2>/dev/null || true
             done
             tries=$((tries + 1))
