@@ -46,6 +46,10 @@ boundary. Your job is the replay check that separates them.
 - **Touch** - a user presence bit the host sets in the status register; the
   token reads it, the host does not send it inside the report. The bit stays
   set until the request has been answered.
+- **RM0090** - STMicroelectronics' STM32F4 reference manual; section 3.9 describes the flash controller registers, though the lab provides the driver so you do not need to read it.
+- **YubiKey** - a real hardware security token that answers challenge-response authentication requests; this lab emulates a simplified one.
+- **HID** - USB Human Interface Device; the mock host exchanges fixed 64-byte HID reports with the token as a HID device would.
+- **compact** - at boot, erase sector 1 and write the restored newest record back into its first slot, so the saved state takes one slot again instead of filling the sector over many resets.
 
 ## Request and response layout
 
@@ -141,28 +145,18 @@ Rows that build on an earlier request name the pair as (nonce, fill) below.
 | 23 | `REPLAY_IN_WINDOW` | A pair still inside the ring after the stale rule fired. |
 | 24 | `AUTH_FRESH` | Ordinary new traffic still works. |
 
-## Replay rules
+## Worked example
 
-- The identity of an AUTH request is the pair (nonce, challenge). The HID
-  sequence number is transport only: never compare it.
-- The token remembers the last `TOKEN_REPLAY_WINDOW` = 8 accepted pairs in a
-  ring. A request whose pair is in the ring is a replay.
-- Stale rule: once the ring is full, a request whose nonce is lower than the
-  lowest nonce among the 8 stored pairs is also a replay (it is older than anything the
-  token still remembers; the honest host sends increasing nonces).
-- A request with a nonce already in the ring but a different challenge is NOT
-  a replay.
-- Precedence when several errors apply. The checks run in this order, and the
-  first that fails is returned:
-  1. bad CRC: `ERR_CRC`;
-  2. unknown command: `ERR_CMD`;
-  3. no touch: `ERR_TOUCH`;
-  4. replay: `ERR_REPLAY`.
-- A rejected request changes neither the counter nor the ring.
-- Level 2.1 keeps the ring in RAM only; level 3 adds flash persistence so the
-  counter and ring survive a power cut (see "Level 3: survive a power cut").
+One counter value written, reset and read back: after `AUTH_103` the token
+has accepted four AUTHs, so the counter is 4 and the ring holds the four
+pairs `(0x100,0x20)`, `(0x101,0x21)`, `(0x102,0x22)` and `(0x103,0x23)`.
+`persist_state` writes a record with counter 4 and those pairs into sector 1.
+The power cut resets the machine and clears RAM; at boot `restore_state`
+reads the record back, so the counter is 4 again and the next accepted AUTH
+(`LOW_NONCE_NOT_FULL`) answers with counter 5. If no valid record were found,
+the counter would come back as 0 and the ring would be empty.
 
-Worked example, from the reference run. `AUTH_FIRST` adds `(0x100,0x20)`, then
+The full replay example, from the reference run. `AUTH_FIRST` adds `(0x100,0x20)`, then
 `AUTH_101`, `AUTH_102` and `AUTH_103` add `(0x101,0x21)`, `(0x102,0x22)` and
 `(0x103,0x23)`. `LOW_NONCE_NOT_FULL` (`0x0FF`/`0x1F`) is accepted because the
 ring holds just 4 of 8 pairs, so the stale rule does not apply yet and the
@@ -191,6 +185,27 @@ gone from the ring but lower, so the stale rule rejects it. `STALE_BOUNDARY`
 (`0x103`/`0x43`) is equal to the lowest nonce with a pair that is not stored,
 so it is fresh. `REPLAY_IN_WINDOW` (`0x104`/`0x24`) is still in the ring, so
 the window rejects it.
+
+## Replay rules
+
+- The identity of an AUTH request is the pair (nonce, challenge). The HID
+  sequence number is transport only: never compare it.
+- The token remembers the last `TOKEN_REPLAY_WINDOW` = 8 accepted pairs in a
+  ring. A request whose pair is in the ring is a replay.
+- Stale rule: once the ring is full, a request whose nonce is lower than the
+  lowest nonce among the 8 stored pairs is also a replay (it is older than anything the
+  token still remembers; the honest host sends increasing nonces).
+- A request with a nonce already in the ring but a different challenge is NOT
+  a replay.
+- Precedence when several errors apply. The checks run in this order, and the
+  first that fails is returned:
+  1. bad CRC: `ERR_CRC`;
+  2. unknown command: `ERR_CMD`;
+  3. no touch: `ERR_TOUCH`;
+  4. replay: `ERR_REPLAY`.
+- A rejected request changes neither the counter nor the ring.
+- Level 2.1 keeps the ring in RAM only; level 3 adds flash persistence so the
+  counter and ring survive a power cut (see "Level 3: survive a power cut").
 
 ## Level 3: survive a power cut
 
@@ -238,7 +253,10 @@ usual, and `NULL` comes from `<stddef.h>` (already included). There is no
 The two TODO functions are `persist_state` (called after every accepted AUTH)
 and `restore_state` (called once at boot). With the record helpers given,
 `persist_state` and `restore_state` together are only the decisions: about 45
-lines in the reference.
+lines in the reference. Erase-then-program is not atomic: a reset between
+erasing sector 1 and programming the first record leaves the sector erased
+with no valid record, so the token comes back with counter 0 and an empty
+ring (the harness never cuts power there).
 
 ### How to work
 
@@ -277,11 +295,12 @@ Two traps in this simulator that you have to know:
    it wipes the start of sector 1 on every reset. Keep the `AT > RAM` line.
 
 Renode notes: Renode does not model the `PSIZE` and `PG` bits of `FLASH_CR`,
-so it logs `Unhandled write` warnings when the driver sets them. They are
-harmless: the erase, the program and the read-back still work. You can keep
-`persist_state` and `restore_state` simple: erasing the sector on every AUTH
-passes the checks, though a real token would wear its flash out that way (a
-good discussion point).
+so it raises `Unhandled write` warnings when the driver sets them; the
+trusted run script raises that peripheral's log level so the warnings do not
+appear. They are harmless: the erase, the program and the read-back still
+work. You can keep `persist_state` and `restore_state` simple: erasing the
+sector on every AUTH passes the checks, though a real token would wear its
+flash out that way (a good discussion point).
 
 How the checks are scored: the 24 request checks as before (the host keeps its
 counters and script position across the reset), plus the boot line, script

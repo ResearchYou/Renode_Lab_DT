@@ -8,6 +8,7 @@ sysbus.usart1 CreateFileBackend @/workspace/output/uart_output.txt true
 
 # Log peripheral accesses (ground truth)
 logFile @/workspace/output/renode.log true
+logLevel 3 sysbus.flash_controller
 sysbus LogPeripheralAccess sysbus.usart1
 
 # Enable built-in metrics collection
