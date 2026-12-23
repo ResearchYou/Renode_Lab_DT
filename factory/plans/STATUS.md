@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 17:17 (relay time).
+Last update: 2026-12-23 17:53 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -44,8 +44,7 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | ps06b | FEP | PressGuard image, continuation of the cancelled ps06 (its uncommitted work is in the worktree): no `USER` line, no setuid helper, only `lab`; image `pressguard:ps06b` | `w5-ps06b.txt` | 2e4b6e99-79dd-426a-a2af-c05a6cb89315 | 100 min |
-| hc08 | FEP | HALO: level 2 must enforce B1, B2 and B3 (mutants `ref_plus_b1/b2/b3`, `no_lock`, `persona_min`), Kconfig help without the bug names; images `halo:hc08-l1`/`-l2` | `w3-hc08.txt` | d00b9d54-8344-4fdb-b844-93f07d4682d3 | 120 min, over since 16:26; told at 16:46 to wrap up by 17:10, cancel after that; past its limit (17:10), writing its report at 17:17: cancel if no report by 17:40 |
-| bms08 | FEP | VoltChain mutation matrix: 15 one-behaviour mutants of the reference against the 15 checks; survivors and never-killed checks listed | `w4-bms08.txt` | be44b522-1f81-442b-ad48-0ab48850671a | 150 min; past its limit (17:08), writing its report at 17:17: cancel if no report by 17:40 |
+| bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
 | yk12 | FEP | YubiKey: seven more mutants, kill the survivors `ring_7` and `cmd_before_crc` by appended requests, explain the never-killed checks; image `yubikey:yk12` | `w5-yk12.txt` | 312cba3a-2b81-4db0-aefb-c6c91ce615fa | 150 min |
 | qd02 | FEP | UnderDeck: reference flight controller (`reference/firmware`, host tests), `flight_metrics.py`, three seeds flown against the SPEC section 7 conditions | `w5-qd02.txt` | e8b6d29c-6b57-42f3-b210-1f73d05a245c | 170 min |
 | gt19 | FEP | GhostTag: round-12 fixes (stack budget and tag/host function list in the statement, epoch glossary, five new sample tests, graded log without expected bytes, participant output marked in the report); image `ghosttag:gt19` | `w4-gt19.txt` | 87163f09-a732-4260-b03b-18973e45139e | 120 min |
@@ -75,7 +74,9 @@ any round today); the other three were killed at 17:16 by the 2-hour limit of th
 orchestrator's own background shell and were restarted at 17:17 **detached** (`setsid nohup`,
 logs `~/lab-sessions/logs/qn1b-*.log`, last line `<persona> exit=<rc>` when done). Write the
 round up when those three have ended (`results/personas/quakenet/qn06--*`). Rule: persona
-rounds are always launched detached. Next: VoltChain round 1 on `bms07` (surface
+rounds are always launched detached. Next: HALO round 3 on `hc08-l2` when the three QuakeNet sessions have ended (extract the
+surface, hints `stm32f4-halo-l2.md` synced, 180/30, six personas, detached). VoltChain round 1
+waits for bms09 (the scenario changes); its launch data for `bms07`: (surface
 `~/lab-sessions/surfaces/voltchain-bms07`, hints `stm32f4-voltchain.md`, `--check-cmd 'cd
 /workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200), then AquaLine
 round 4 on `aql11`.
@@ -96,7 +97,8 @@ and grader holes, not difficulty (see the note at the end of
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): yk11 (yubikey f9bca9c: 15 mutants, 13 killed, survivors `ring_7` and
+Done today (ledger): hc08 (halo 946b38d, images `hc08-l1/-l2`: every level-2 bug put back alone fails;
+`no_lock` is an equivalent mutant), bms08 (bms b943e46: matrix of 16 mutants, 5 survive), yk11 (yubikey f9bca9c: 15 mutants, 13 killed, survivors `ring_7` and
 `cmd_before_crc`, 19 of 29 checks never killed; `docs/MEASUREMENTS.md`), qd01 (quad dc55d9d:
 trusted plant, C# against Python model within 0.07 mm over 50 s), ps05 (ps c0503f2: validator with all 15 checks, 102 tests, four mutants each
 killed by its own check; reference 15/15 in 366 s), aql11 (aqualine fc4a741, image `aqualine:aql11`: honest manifest, native control
