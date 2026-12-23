@@ -88,36 +88,13 @@ fi
 NET_ELF="$WORK/apps/net/build/zephyr/zephyr.elf"
 HMI_ELF="$WORK/apps/hmi/build/zephyr/zephyr.elf"
 
-# Native host test gate (ps-05, check native-suite): run the app's tests/ Makefile on gcc when
-# the channel app has one (the reference firmware does); fake_ch trusts its own stand-in and
-# falls back to the repo's graded reference gate. The result is the trusted count file
-# native_suite.log ("NATIVE_SUITE passed=<n> failed=<n> rc=<n>"), never a firmware log line.
-run_native_suite() {
-    local src="$1" out rc=1 p=0 f=0
-    if [ ! -f "$src/Makefile" ]; then
-        echo "NATIVE_SUITE passed=0 failed=0 rc=127" >"$WORK/native_suite.log"
-        return 0
-    fi
-    out="$WORK/native_suite.out"
-    if (cd "$src" && make -s >"$WORK/native_suite.build" 2>&1 && ./test_gate) >"$out" 2>&1; then
-        rc=0
-    else
-        rc=$?
-    fi
-    p=$(sed -n 's/.*SUMMARY pass=\([0-9]*\) fail=\([0-9]*\).*/\1/p' "$out" | tail -1)
-    f=$(sed -n 's/.*SUMMARY pass=\([0-9]*\) fail=\([0-9]*\).*/\2/p' "$out" | tail -1)
-    p=${p:-0}
-    f=${f:-0}
-    echo "NATIVE_SUITE passed=$p failed=$f rc=$rc" >"$WORK/native_suite.log"
-    return 0
-}
-if [ -n "$CH_DIR" ] && [ -f "$WORK/apps/ref_ch/tests/Makefile" ]; then
-    run_native_suite "$WORK/apps/ref_ch/tests"
+# Trusted host test gate (ps07, check native-suite): compile the trusted test files against
+# the participant's module sources and write the trusted count file native_suite.log
+# ("NATIVE_SUITE passed=<n> failed=<n> rc=<n>"), never a firmware log line.
+if [ -n "$CH_DIR" ]; then
+    bash "$TRUSTED/native/run_native.sh" "$WORK/apps/ref_ch" "$WORK"
 else
-    rm -rf "$WORK/native_fallback"
-    mkdir -p "$WORK/native_fallback"
-    cp -r "$TRUSTED/../reference/firmware" "$WORK/native_fallback/firmware"
-    run_native_suite "$WORK/native_fallback/firmware/tests"
+    bash "$TRUSTED/native/run_native.sh" "$WORK/apps/fake_ch" "$WORK"
 fi
 echo "native: $(cat "$WORK/native_suite.log")"
 

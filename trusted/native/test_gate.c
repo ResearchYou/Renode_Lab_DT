@@ -466,8 +466,12 @@ static void test_supervision(void);
 static void test_inputs(void);
 static void test_twohand(void);
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s NONCE\n", argv[0]);
+        return 2;
+    }
     test_crc();
     test_pdu_vectors();
     test_frame();
@@ -476,6 +480,6 @@ int main(void)
     test_inputs();
     test_twohand();
     gate_part2_run();
-    printf("SUMMARY pass=%d fail=%d\n", g_pass, g_fail);
+    printf("SUMMARY nonce=%s pass=%d fail=%d\n", argv[1], g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

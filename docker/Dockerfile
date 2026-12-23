@@ -21,10 +21,10 @@ COPY docker/scripts/ /workspace/scripts/
 COPY ide/problem/ /workspace/problem_seed/
 COPY renode/ /workspace/renode/
 
-# Seed /workspace/firmware and /workspace/firmware_seed with a build-time copy of
-# trusted/fake_ch until ps07 writes the participant starter. reference/ is not in the image.
-RUN cp -a /workspace/trusted/fake_ch/. /workspace/firmware/ \
-    && cp -a /workspace/trusted/fake_ch/. /workspace/firmware_seed/
+# Seed /workspace/firmware and /workspace/firmware_seed from the participant starter.
+# reference/ is not in the image.
+COPY firmware/ /workspace/firmware/
+COPY firmware/ /workspace/firmware_seed/
 
 # Build the trusted firmware (plant, fake channel, network, HMI) once in the image so a run
 # builds only the participant's channel firmware. west_prebuilt.py (WEST_PYTHON in the

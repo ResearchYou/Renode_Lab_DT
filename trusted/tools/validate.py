@@ -981,10 +981,13 @@ def check_native_suite(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
         return False, (f"native suite at 0.000 s: no NATIVE_SUITE passed=/failed=/rc= line in "
                        f"{path.name}"), []
     passed, failed, rc = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    extra = [line.strip() for line in text.splitlines()
+             if line.startswith(("NATIVE_FAIL ", "NATIVE_ERROR "))][:10]
+    suffix = "".join(f"; {line}" for line in extra)
     if rc == 0 and failed == 0 and passed > 0:
-        return True, f"native suite passed={passed} failed={failed} rc=0", []
+        return True, f"native suite passed={passed} failed={failed} rc=0{suffix}", []
     return (False,
-            f"native suite at 0.000 s: passed={passed} failed={failed} rc={rc}", [])
+            f"native suite at 0.000 s: passed={passed} failed={failed} rc={rc}{suffix}", [])
 
 
 def check_curtain_share(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:

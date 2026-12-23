@@ -1,10 +1,12 @@
 /* PressGuard dual-channel inputs (spec section 3 and 6, TODO 3).
  *
  * Equivalent pairs (ESTOP_1/ESTOP_2 NC, OSSD_1/OSSD_2) must agree. Antivalent pairs
- * (TH_L_NO/TH_L_NC, TH_R_NO/TH_R_NC) must be opposite. A disagreement longer than 50 ms is a
- * discrepancy fault, latched until the pair has been seen both open, then both closed, then
- * RESET (spec section 5, E1). "Any channel open" stops at once: the ESTOP or OSSD pair not both
- * closed raises the stop output immediately, with no discrepancy wait.
+ * (TH_L_NO/TH_L_NC, TH_R_NO/TH_R_NC): pressed is NO closed and NC open; a released pair has
+ * NO open, with NC open or closed; a disagreement is both contacts closed together. A
+ * disagreement longer than 50 ms is a discrepancy fault, latched until the pair has been seen
+ * both open, then both closed, then RESET (spec section 5, E1). "Any channel open" stops at
+ * once: the ESTOP or OSSD pair not both closed raises the stop output immediately, with no
+ * discrepancy wait.
  */
 #ifndef PG_INPUTS_H
 #define PG_INPUTS_H
