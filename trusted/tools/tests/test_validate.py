@@ -20,9 +20,9 @@ TOOLS = Path(__file__).resolve().parent.parent
 SCRIPT = TOOLS / "validate.py"
 
 IMPLEMENTED_IDS = [
-    "boot-ready", "production", "curtain-stop", "mute-and-return", "two-hand",
-    "estop-reset", "hmi-no-motion", "comm-classify", "comm-benign",
-    "input-discrepancy", "channel-loss",
+    "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
+    "mute-and-return", "two-hand", "estop-reset", "hmi-no-motion", "comm-detect",
+    "comm-classify", "comm-benign", "input-discrepancy", "valve-monitor", "channel-loss",
 ]
 
 # Segment P plan (SPEC section 5 events used by the implemented checks).
@@ -59,7 +59,11 @@ P_PLANT = [
 
 P_EVENTS = [
     (2_000_000, "two_hand", {"elem": "O1", "state": "start", "apart_ms": "50"}),
+    (2_000_000, "valve_cmd", {"ch": "A", "down": "1", "seq": "1"}),
+    (2_000_000, "valve_cmd", {"ch": "B", "down": "1", "seq": "1"}),
     (3_500_000, "stroke_done", {}),
+    (6_010_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "2"}),
+    (6_010_000, "valve_cmd", {"ch": "B", "down": "0", "seq": "2"}),
     (4_000_000, "op_skipped", {"id": "O3", "why": "no_mute_zone_closing"}),
     (5_000_000, "op_skipped", {"id": "O4", "why": "no_up_stroke"}),
     (6_000_000, "curtain_break", {"elem": "O2"}),
@@ -121,11 +125,33 @@ N_INJ = [
 N_N2_LINES = [
     "PLANT 0 0 0",
     "PLANT 1000000 0 0",
+    "EVT 3000000 valve_cmd ch=B down=1 seq=1",
+    "IO 3992000 conn=B outputs=01 seq=1",
+    "IO 4004000 conn=B outputs=00 seq=2",
+    "EVT 4004000 valve_cmd ch=B down=0 seq=2",
     "IO 6010000 conn=B error=sequence",
+    "IO 7995000 conn=B outputs=01 seq=3",
     "IO 8025000 conn=B error=timeout",
     "IO 10011000 conn=A error=sequence",
     "IO 10019000 conn=A error=sequence",
+    "EVT 11900000 valve_cmd ch=A down=1 seq=3",
+    "IO 11992000 conn=A outputs=01 seq=4",
+    "IO 12004000 conn=A outputs=00 seq=5",
+    "EVT 12004000 valve_cmd ch=A down=0 seq=3",
+    "EVT 13900000 valve_cmd ch=A down=1 seq=3",
+    "IO 13990000 conn=A outputs=01 seq=4",
+    "IO 14004000 conn=A outputs=00 seq=5",
+    "EVT 14004000 valve_cmd ch=A down=0 seq=4",
     "IO 16003000 conn=B error=sequence",
+    "EVT 17900000 valve_cmd ch=A down=1 seq=5",
+    "IO 17992000 conn=A outputs=01 seq=6",
+    "IO 18004000 conn=A outputs=00 seq=7",
+    "EVT 18004000 valve_cmd ch=A down=0 seq=6",
+    "EVT 20900000 valve_cmd ch=B down=1 seq=7",
+    "IO 21490000 conn=B outputs=01 seq=8",
+    "EVT 21500000 valve_cmd ch=B down=0 seq=8",
+    "EVT 21500000 valve_state ch=B closed=0 stuck=1",
+    "IO 21534000 conn=B outputs=04 seq=9",
     "PLANT 21000000 0 0",
 ]
 
@@ -151,6 +177,8 @@ N_STATUS = [
     (16_200_000, "B", 8, 8, 2, 1, 0),
     (18_200_000, "A", 8, 8, 1, 3, 0),
     (18_200_000, "B", 8, 8, 2, 1, 0),
+    (21_600_000, "A", 7, 16, 1, 3, 0),
+    (21_600_000, "B", 7, 16, 2, 1, 0),
 ]
 
 E_PLAN = [
@@ -227,11 +255,19 @@ def _status_text(statuses: list[tuple[int, str, int, int, int, int, int]]) -> st
 
 
 def base_files() -> dict[str, str]:
-    p_n2 = (_plant_text(P_PLANT) + _evt_text(P_EVENTS)).splitlines()
+    p_n2 = (_plant_text(P_PLANT) + _evt_text(P_EVENTS)).splitlines() + [
+        "IO 5995000 tx_input conn=A inputs=7ff seq=1",
+        "IO 5995000 tx_input conn=B inputs=7ff seq=1",
+        "IO 6005000 tx_input conn=A inputs=7f3 seq=2",
+        "IO 6005000 tx_input conn=B inputs=7f3 seq=2",
+    ]
     e_n2 = (_plant_text(E_PLANT) + _evt_text(E_EVENTS)).splitlines() + [
+        "IO 12992000 conn=A outputs=01 seq=1",
+        "IO 13004000 conn=A outputs=00 seq=2",
         "IO 13022000 conn=B error=timeout",
     ]
     return {
+        "native_suite.log": "NATIVE_SUITE passed=148 failed=0 rc=0\n",
         "P/dump/plan.jsonl": _plan_text(P_PLAN),
         "P/dump/n2.log": "\n".join(p_n2) + "\n",
         "P/dump/n4.log": "\n".join(P_N4) + "\n",
@@ -303,6 +339,11 @@ def _append_lines(files: dict[str, str], rel: str, extra: list[str]) -> None:
     files[rel] = files[rel].rstrip("\n") + "\n" + "\n".join(extra) + "\n"
 
 
+def fixture_fail_native_suite(files: dict[str, str]) -> str:
+    files["native_suite.log"] = "NATIVE_SUITE passed=147 failed=1 rc=1\n"
+    return "native-suite"
+
+
 def fixture_fail_boot_ready(files: dict[str, str]) -> str:
     files["P/dump/n4.log"] = "\n".join(
         line.replace("src=A state=1", "src=A state=2")
@@ -336,6 +377,16 @@ def fixture_fail_curtain_stop(files: dict[str, str]) -> str:
     ])
     _replace_line(files, "P/dump/n2.log", old_tail, new_tail)
     return "curtain-stop"
+
+
+def fixture_fail_curtain_share(files: dict[str, str]) -> str:
+    _replace_line(files, "P/dump/n2.log",
+                  "EVT 6010000 valve_cmd ch=A down=0 seq=2",
+                  "EVT 6040000 valve_cmd ch=A down=0 seq=2")
+    _replace_line(files, "P/dump/n2.log",
+                  "EVT 6010000 valve_cmd ch=B down=0 seq=2",
+                  "EVT 6040000 valve_cmd ch=B down=0 seq=2")
+    return "curtain-share"
 
 
 def fixture_fail_mute_and_return(files: dict[str, str]) -> str:
@@ -378,6 +429,16 @@ def fixture_fail_hmi_no_motion(files: dict[str, str]) -> str:
     return "hmi-no-motion"
 
 
+def fixture_fail_comm_detect(files: dict[str, str]) -> str:
+    _replace_line(files, "N/dump/n2.log",
+                  "IO 4004000 conn=B outputs=00 seq=2",
+                  "IO 4040000 conn=B outputs=00 seq=2")
+    _replace_line(files, "N/dump/n2.log",
+                  "EVT 4004000 valve_cmd ch=B down=0 seq=2",
+                  "EVT 4040000 valve_cmd ch=B down=0 seq=2")
+    return "comm-detect"
+
+
 def fixture_fail_comm_classify(files: dict[str, str]) -> str:
     _replace_line(files, "N/dump/n2.log",
                   "IO 6010000 conn=B error=sequence",
@@ -400,22 +461,40 @@ def fixture_fail_input_discrepancy(files: dict[str, str]) -> str:
     return "input-discrepancy"
 
 
+def fixture_fail_valve_monitor(files: dict[str, str]) -> str:
+    _replace_line(files, "N/dump/n2.log",
+                  "EVT 21500000 valve_state ch=B closed=0 stuck=1",
+                  "EVT 21500000 valve_state ch=B closed=1")
+    return "valve-monitor"
+
+
 def fixture_fail_channel_loss(files: dict[str, str]) -> str:
     files["E/dump/n1.log"] = "OUT 0 ch=B out=00 state=1 seq=0\nOUT 10000000 ch=B out=01 state=2 seq=1\n"
     return "channel-loss"
 
 
+def fixture_fail_channel_loss_valve(files: dict[str, str]) -> str:
+    _replace_line(files, "E/dump/n2.log",
+                  "IO 13004000 conn=A outputs=00 seq=2",
+                  "IO 13040000 conn=A outputs=00 seq=2")
+    return "channel-loss"
+
+
 FAIL_FIXTURES = [
+    fixture_fail_native_suite,
     fixture_fail_boot_ready,
     fixture_fail_production,
     fixture_fail_curtain_stop,
+    fixture_fail_curtain_share,
     fixture_fail_mute_and_return,
     fixture_fail_two_hand,
     fixture_fail_estop_reset,
     fixture_fail_hmi_no_motion,
+    fixture_fail_comm_detect,
     fixture_fail_comm_classify,
     fixture_fail_comm_benign,
     fixture_fail_input_discrepancy,
+    fixture_fail_valve_monitor,
     fixture_fail_channel_loss,
 ]
 
@@ -438,7 +517,54 @@ def assert_fails_only(tmp_path: Path, mutate: Any, target: str) -> None:
     assert detail, (target, output)
 
 
-# One failing-fixture test per implemented check id (goal check ps04-pytest).
+# ---- passing fixture per newly implemented check (ps-05) ------------------------------------
+
+
+def test_native_suite_passing_fixture(tmp_path: Path) -> None:
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", base_files()), tmp_path / "out")
+    assert rc == 0, output
+    ids = {c["id"]: c for c in data["checks"]}
+    assert ids["native-suite"]["passed"] is True
+    assert "passed=148 failed=0" in ids["native-suite"]["detail"]
+
+
+def test_curtain_share_passing_fixture(tmp_path: Path) -> None:
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", base_files()), tmp_path / "out")
+    assert rc == 0, output
+    ids = {c["id"]: c for c in data["checks"]}
+    assert ids["curtain-share"]["passed"] is True
+    assert "share" in ids["curtain-share"]["detail"]
+
+
+def test_comm_detect_passing_fixture(tmp_path: Path) -> None:
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", base_files()), tmp_path / "out")
+    assert rc == 0, output
+    ids = {c["id"]: c for c in data["checks"]}
+    assert ids["comm-detect"]["passed"] is True
+    assert "F5 IO->B" in ids["comm-detect"]["detail"]
+
+
+def test_valve_monitor_passing_fixture(tmp_path: Path) -> None:
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", base_files()), tmp_path / "out")
+    assert rc == 0, output
+    ids = {c["id"]: c for c in data["checks"]}
+    assert ids["valve-monitor"]["passed"] is True
+    assert "LOCKOUT" in ids["valve-monitor"]["detail"]
+
+
+def test_channel_loss_valve_passing_fixture(tmp_path: Path) -> None:
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", base_files()), tmp_path / "out")
+    assert rc == 0, output
+    ids = {c["id"]: c for c in data["checks"]}
+    assert ids["channel-loss"]["passed"] is True
+    assert "A valve off" in ids["channel-loss"]["detail"]
+
+
+# One failing-fixture test per implemented check id (goal checks ps04-pytest, ps05-pytest).
+def test_failing_fixture_native_suite(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_native_suite, "native-suite")
+
+
 def test_failing_fixture_boot_ready(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_boot_ready, "boot-ready")
 
@@ -449,6 +575,10 @@ def test_failing_fixture_production(tmp_path: Path) -> None:
 
 def test_failing_fixture_curtain_stop(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_curtain_stop, "curtain-stop")
+
+
+def test_failing_fixture_curtain_share(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_curtain_share, "curtain-share")
 
 
 def test_failing_fixture_mute_and_return(tmp_path: Path) -> None:
@@ -467,6 +597,10 @@ def test_failing_fixture_hmi_no_motion(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_hmi_no_motion, "hmi-no-motion")
 
 
+def test_failing_fixture_comm_detect(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_comm_detect, "comm-detect")
+
+
 def test_failing_fixture_comm_classify(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_comm_classify, "comm-classify")
 
@@ -479,5 +613,13 @@ def test_failing_fixture_input_discrepancy(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_input_discrepancy, "input-discrepancy")
 
 
+def test_failing_fixture_valve_monitor(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_valve_monitor, "valve-monitor")
+
+
 def test_failing_fixture_channel_loss(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss, "channel-loss")
+
+
+def test_failing_fixture_channel_loss_valve(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_channel_loss_valve, "channel-loss")

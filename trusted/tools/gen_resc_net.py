@@ -8,9 +8,12 @@ Creates ``out-dir/net.resc``: n2 (role 0x02, plant) on plantnet, n3 (role 0x03, 
 plantnet (USART1) and cellnet (USART3), the channel machines n0 (role 0x0A, channel A) and
 n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line) and on the
 ``crosslink`` hub (USART3, n0 <-> n1; ps-03e), USART2 of each to its log (n0.log, n1.log,
-n3.log, n2.log), 100 us quantum, serial execution, 21 virtual
-seconds and quit. Segment N has no
-operator table (n2's contacts stay idle). Without ``--hmi`` there is no HMI node (ps-02b). With
+n3.log, n2.log), 100 us quantum, serial execution, 25 virtual
+seconds (V1 is in 21-25 s) and quit. Segment N has no
+operator table (n2's contacts stay idle) in ps-02b; ps-05 writes a trusted recovery table
+(AUTO id 12 events at 0.5 s and 50 ms after each F1-F8 event, except the benign F9) into n2's
+flash at 0x080E0000 so a closing stroke is under the F faults, and writes the plan's V1 time in
+ms at 0x080E2000 (word 0; 0/0xFFFFFFFF = none). Without ``--hmi`` there is no HMI node (ps-02b). With
 ``--hmi``, n4 (role 0x04, HMI) sits on cellnet (USART1) with an empty command table (word 0 =
 0 at 0x080E0000) and logs to out-dir/n4.log (ps-02c). The old fake-channel 15-17 s OUTPUT
 faults are off (no PG_FAKE_OUTPUT_FAULTS in the build).
@@ -29,10 +32,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from labkit.resc import Resc  # noqa: E402
 
-from generate_plan import TABLE_ADDR, build_plan, table_words  # noqa: E402
+from generate_plan import OP_TABLE_ADDR, TABLE_ADDR, build_plan, table_words  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
 ROLE_ADDR = 0x080FC000
+V1_ADDR = 0x080E2000
+OP_AUTO_ID = 12
+
+
+def recovery_words(plan: list[dict]) -> list[str]:
+    """Trusted n2 operator table for N: AUTO strokes (reset, return to TDC, close) at 0.5 s
+    and 50 ms after each F1-F8 event, never during the benign F9 window."""
+    events: list[tuple[int, int]] = [(500, OP_AUTO_ID << 16)]
+    for ev in plan:
+        eid = str(ev.get("id", ""))
+        if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"):
+            events.append((round(ev["t_s"] * 1000) + 50, OP_AUTO_ID << 16))
+    events = sorted(events)
+    words = [len(events)]
+    for t_ms, word in events:
+        words.append(t_ms)
+        words.append(word)
+    return [f"sysbus WriteDoubleWord 0x{OP_TABLE_ADDR + 4 * i:08X} {w}" for i, w in enumerate(words)]
+
+
 ROLE_PLANT = 0x02
 ROLE_NET = 0x03
 ROLE_HMI = 0x04
@@ -43,7 +66,7 @@ SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
 HUB_XLINK = "crosslink"
-SECONDS = 21.0
+SECONDS = 25.0
 
 
 def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
@@ -70,6 +93,12 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
         if name == "n3":
             for line in table_words(build_plan(seed, "N")):
                 script.raw(line)
+        if name == "n2":
+            plan_n = build_plan(seed, "N")
+            for line in recovery_words(plan_n):
+                script.raw(line)
+            v1 = next(e for e in plan_n if e.get("id") == "V1")
+            script.raw(f"sysbus WriteDoubleWord 0x{V1_ADDR:08X} {round(v1['t_s'] * 1000)}")
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
     script.uart_hub(HUB_PLANT, [("n2", "usart1"), ("n3", "usart1")])
     cell = [("n3", "usart3"), ("n0", "usart1"), ("n1", "usart1")]

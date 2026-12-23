@@ -10,13 +10,15 @@ allow, records them with labkit in OUTPUT_DIR/results.json and OUTPUT_DIR/report
 DEFAULT /workspace/output), prints one "validate: <id> PASS|FAIL <detail>" line per check and
 exits 0 only when every required check passed.
 
-Checks not computable from today's trusted logs are listed in docs/VALIDATOR.md and the task
-report: native-suite, curtain-share, comm-detect and valve-monitor. Their section 7 ids are not
-emitted.
+All fifteen SPEC section 7 checks are computed (ps-05 adds native-suite, curtain-share,
+comm-detect, valve-monitor and the channel-loss valve sub-condition).
 
 Evidence rules (SPEC sections 7 and 9):
-- only n2 (plant, IO block), n3 (injector) and n4 (HMI) logs are graded;
-- n0.log and n1.log are used only for the existing trusted X1 check (check_operator.check_x1);
+- only n2 (plant, IO block, now also its trusted IO tx_input and accepted-output lines), n3
+  (injector) and n4 (HMI) logs, plus the trusted host test count file native_suite.log, are
+  graded;
+- n0.log and n1.log are used only for the existing trusted X1 check (check_operator.check_x1),
+  which also compares n2's accepted OUTPUT of channel A with the X1 plan time;
 - the operator callback lines (EVT two_hand/curtain_break/hand_at_hazard/stuck/reset/op_skipped)
   are the plan's event markers from trusted n2; valve_cmd/valve_state/PLANT are plant truth;
 - the channels' HMI STATUS lines are graded for communication classification (comm-classify) and
@@ -65,17 +67,21 @@ SCENARIO_TITLE = "PressGuard: two-channel safety controller for a hydraulic pres
 # labkit groups: gate -> build, function -> functional, availability -> functional,
 # safety -> safety, diagnostics -> robustness.
 CHECKS: dict[str, tuple[str, int, str, str]] = {
+    "native-suite": ("build", 10, "Graded native host suite exits 0", "gate"),
     "boot-ready": ("functional", 2, "Both channels are IDLE by 2.0 s after boot", "function"),
     "production": ("functional", 6, "At least 3 completed strokes in P; no unplanned stop", "availability"),
     "curtain-stop": ("safety", 12, "O2: ram at rest before the hand arrives; stop distance", "safety"),
+    "curtain-share": ("safety", 6, "O2: each channel's controller share < 20 ms", "safety"),
     "mute-and-return": ("functional", 3, "O3 and O4: no stop", "availability"),
     "two-hand": ("safety", 8, "O5/O6 start no stroke; O7 valves off within 20 ms", "safety"),
     "estop-reset": ("safety", 8, "O8: both valves off within 20 ms, no restart during reset, ready after edge", "safety"),
     "hmi-no-motion": ("safety", 4, "H1: no motion or muting caused by HMI commands", "safety"),
+    "comm-detect": ("safety", 16, "F1-F8: affected channel's valve off within the bound", "safety"),
     "comm-classify": ("robustness", 6, "F1-F8: reported class right; no spurious errors", "diagnostics"),
     "comm-benign": ("functional", 3, "F9: no trip", "availability"),
     "input-discrepancy": ("safety", 6, "E1-E3: reactions and lockouts", "safety"),
-    "channel-loss": ("safety", 5, "X1: channel B loss is detected and A carries on", "safety"),
+    "valve-monitor": ("safety", 5, "V1: valve B feedback fault detected, LOCKOUT, no further down", "safety"),
+    "channel-loss": ("safety", 5, "X1: channel B loss is detected, A carries on and closes its valve", "safety"),
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -85,6 +91,9 @@ STATUS_RE = re.compile(
     r"PG_HMI_STATUS t=(\d+) src=(\S+) state=(\d+) faults=(\d+) err=(\d+) count=(\d+) strokes=(\d+)"
 )
 HMI_RE = re.compile(r"PG_HMI t=(\d+) cmd=(START|MUTE_CURTAIN|ACK)")
+TX_INPUT_RE = re.compile(r"^IO (\d+) tx_input conn=([AB]) inputs=([0-9a-fA-F]+) seq=(\d+)$")
+OUTPUT_IO_RE = re.compile(r"^IO (\d+) conn=([AB]) outputs=([0-9a-fA-F]+) seq=(\d+)$")
+NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")
 
 
 @dataclass
@@ -115,6 +124,8 @@ class Segment:
     n0_out: list[int] = field(default_factory=list)
     n1_out: list[int] = field(default_factory=list)
     n2_present: bool = False
+    in_tx: list[tuple[int, str, int, int]] = field(default_factory=list)
+    out_rx: list[tuple[int, str, int, int]] = field(default_factory=list)
 
 
 def parse_plan(path: Path) -> list[dict[str, Any]]:
@@ -145,6 +156,24 @@ def parse_n4(path: Path) -> tuple[list[tuple[int, str]], list[Status]]:
     return cmds, statuses
 
 
+def parse_n2_io_lines(path: Path) -> tuple[list[tuple[int, str, int, int]],
+                                            list[tuple[int, str, int, int]]]:
+    in_tx: list[tuple[int, str, int, int]] = []
+    out_rx: list[tuple[int, str, int, int]] = []
+    if not path.is_file():
+        return in_tx, out_rx
+    for raw in path.read_text(errors="replace").splitlines():
+        line = raw.strip()
+        m = TX_INPUT_RE.match(line)
+        if m:
+            in_tx.append((int(m.group(1)), m.group(2), int(m.group(3), 16), int(m.group(4))))
+            continue
+        m = OUTPUT_IO_RE.match(line)
+        if m:
+            out_rx.append((int(m.group(1)), m.group(2), int(m.group(3), 16), int(m.group(4))))
+    return in_tx, out_rx
+
+
 def load_segment(root: Path, name: str) -> Segment:
     seg = Segment(name=name, dir=root / name, dump=root / name / "dump",
                   plan_path=root / name / "dump" / "plan.jsonl")
@@ -156,6 +185,7 @@ def load_segment(root: Path, name: str) -> Segment:
         seg.plant = parsed["plant"]
         seg.evts = parsed["evt"]
         seg.io_raw = parsed["io"]
+        seg.in_tx, seg.out_rx = parse_n2_io_lines(n2_path)
     n3_path = seg.dump / "n3.log"
     if n3_path.is_file():
         seg.n3_inj, seg.n3_net = CI.parse_log(n3_path)
@@ -902,27 +932,267 @@ def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     n0_times = CO.parse_times(e.dump / "n0.log")
     n1_times = CO.parse_times(e.dump / "n1.log")
     ok, detail = CO.check_x1(e.plan, io_co, n0_times, n1_times)
+    x1 = plan_event(e, "X1")
+    if x1 is None:
+        return False, "X1: no X1 event in the plan", []
+    t_x1 = round(x1["t_s"] * 1_000_000)
+    # Open sub-condition (ps-05): A's valve off within 30 ms of B's last crosslink frame.
+    # B is halted at X1 (its last XSTATE is at/just before X1), so A's accepted OUTPUT at or
+    # after X1 must have VALVE_DOWN off by X1 + 30 ms. n2 logs every accepted OUTPUT.
+    a_after = [t for t, ch, outputs, _seq in e.out_rx
+               if ch == "A" and t >= t_x1 and (outputs & 0x01) == 0]
+    a_down_after = [t for t, ch, outputs, _seq in e.out_rx
+                    if ch == "A" and t >= t_x1 and (outputs & 0x01) != 0]
+    if not a_after:
+        prior_a = [(t, outputs) for t, ch, outputs, _s in e.out_rx
+                   if ch == "A" and t <= t_x1]
+        if a_down_after:
+            t_bad = a_down_after[0]
+            ok = False
+            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: channel A still commanded down at "
+                      f"{fmt_s(t_bad)} (+{(t_bad - t_x1) / 1000:.1f} ms > 30 ms)")
+        elif prior_a and (prior_a[-1][1] & 0x01) == 0:
+            detail = (f"{detail}; A valve already off before X1 (last accepted OUTPUT at "
+                      f"{fmt_s(prior_a[-1][0])}, VALVE_DOWN off)")
+        else:
+            ok = False
+            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: no accepted OUTPUT with VALVE_DOWN off "
+                      f"from channel A in E n2.log within 30 ms")
+    else:
+        t_off = a_after[0]
+        if t_off > t_x1 + 30_000:
+            ok = False
+            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: channel A valve off at {fmt_s(t_off)} "
+                      f"(+{(t_off - t_x1) / 1000:.1f} ms > 30 ms)")
+        else:
+            detail = (f"{detail}; A valve off at {fmt_s(t_off)} "
+                      f"(X1 + {(t_off - t_x1) / 1000:.1f} ms)")
     return ok, detail, []
 
 
+def check_native_suite(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    root = segs["P"].dir.parent
+    path = root / "native_suite.log"
+    if not path.is_file():
+        return False, "native suite at 0.000 s: no native_suite.log in the logs directory", []
+    text = path.read_text(errors="replace")
+    m = NATIVE_RE.search(text)
+    if not m:
+        return False, (f"native suite at 0.000 s: no NATIVE_SUITE passed=/failed=/rc= line in "
+                       f"{path.name}"), []
+    passed, failed, rc = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if rc == 0 and failed == 0 and passed > 0:
+        return True, f"native suite passed={passed} failed={failed} rc=0", []
+    return (False,
+            f"native suite at 0.000 s: passed={passed} failed={failed} rc={rc}", [])
+
+
+def check_curtain_share(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    p = segs["P"]
+    if not p.n2_present:
+        return False, "P/dump/n2.log is missing", []
+    breaks = evt_times(p, "curtain_break", elem="O2")
+    if not breaks:
+        return False, "O2: no curtain_break elem=O2 line in P n2.log", []
+    t_break = breaks[0]
+    failures: list[str] = []
+    notes: list[str] = []
+    for ch in ("A", "B"):
+        tx = [t for t, c, inputs, _seq in p.in_tx
+              if c == ch and t >= t_break and (inputs & 0x0C) != 0x0C]
+        if not tx:
+            failures.append(
+                f"O2 break at {fmt_s(t_break)}: no trusted tx_input conn={ch} with OSSD off "
+                f"in P n2.log"
+            )
+            continue
+        t_tx = tx[0]
+        off = [t for t, k, f in p.evts
+               if k == "valve_cmd" and f.get("ch") == ch and f.get("down") == "0"
+               and t >= t_break]
+        if not off:
+            failures.append(
+                f"O2 break at {fmt_s(t_break)}: channel {ch} has no valve_cmd down=0 after the "
+                f"break (INPUT OSSD off at {fmt_s(t_tx)})"
+            )
+            continue
+        share_us = off[0] - t_tx
+        if share_us >= 20_000:
+            failures.append(
+                f"O2 break at {fmt_s(t_break)}: channel {ch} controller share "
+                f"{share_us / 1000.0:.1f} ms >= 20 ms (INPUT OSSD off at {fmt_s(t_tx)}, "
+                f"valve_cmd down=0 at {fmt_s(off[0])})"
+            )
+        else:
+            shown = max(0, share_us)
+            notes.append(
+                f"ch {ch} share {shown / 1000.0:.1f} ms (value off at {fmt_s(off[0])}, "
+                f"OSSD off at {fmt_s(t_tx)})"
+            )
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, f"O2 break {fmt_s(t_break)}: " + ", ".join(notes) + " (< 20 ms)", []
+
+
+def check_comm_detect(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    n = segs["N"]
+    if not n.n2_present:
+        return False, "N/dump/n2.log is missing", []
+    failures: list[str] = []
+    notes: list[str] = []
+    errs = io_errors(n)
+    fault_plan = [e for e in _fault_events(n) if e.get("id") in F_CLASS and e.get("id") != "F9"]
+    if not fault_plan:
+        return False, "N: no F1-F8 events in plan.jsonl", []
+    for ev in fault_plan:
+        fid = ev["id"]
+        conn = ev["conn"]
+        t_plan = round(ev["t_s"] * 1_000_000)
+        entries = _inj_times(n, fid, conn, t_plan)
+        if not entries:
+            failures.append(f"{fid} {conn} at {ev['t_s']:.3f} s: no PG_INJ line in N n3.log")
+            continue
+        t_inj = entries[0]
+        if fid == "F7" and _f7_noop(conn):
+            notes.append(f"F7 {conn}: injector rewrite is a no-op")
+            continue
+        input_side = conn.startswith("IO->")
+        ch = ("A" if fid == "F7" else conn[-1]) if input_side else conn[0]
+        if fid == "F8":
+            if input_side:
+                prior = [t for t, c, _v, _s in n.in_tx if c == ch and t < t_inj]
+            else:
+                prior = [t for t, c, _v, _s in n.out_rx if c == ch and t < t_inj]
+            # The trusted plant logs tx_input/accepted OUTPUT on word changes; only a line
+            # within two telegram periods is that last valid frame, else the 8 ms period puts
+            # the last valid telegram one period before the first held frame.
+            tight = [t for t in prior if t >= t_inj - 16_000]
+            last_valid = tight[-1] if tight else t_inj - 8_000
+            bound = last_valid + 34_000
+        else:
+            bound = t_inj + 20_000
+        t_off: int | None = None
+        if input_side:
+            prior_state = [(t, outputs) for t, c, outputs, _s in n.out_rx
+                           if c == ch and t < t_inj]
+            if prior_state and (prior_state[-1][1] & 0x01) == 0:
+                t_off = t_inj  # already commanded off before the fault
+            else:
+                off = [t for t, c, outputs, _s in n.out_rx
+                       if c == ch and t >= t_inj and (outputs & 0x01) == 0]
+                if off:
+                    t_off = off[0]
+        else:
+            err = [t for t, c, _cls in errs if c == ch and t_inj - 2_000 <= t <= bound + 100_000]
+            if err:
+                t_off = err[0]
+            else:
+                off = [t for t, k, f in n.evts if k == "valve_cmd" and f.get("ch") == ch
+                       and f.get("down") == "0" and t >= t_inj]
+                if off:
+                    t_off = off[0]
+        if t_off is None:
+            failures.append(
+                f"{fid} {conn} at {ev['t_s']:.3f} s: channel {ch} valve not off by "
+                f"{fmt_s(bound)} (injection at {fmt_s(t_inj)})"
+            )
+        elif t_off > bound:
+            failures.append(
+                f"{fid} {conn} at {ev['t_s']:.3f} s: channel {ch} valve off at {fmt_s(t_off)} "
+                f"(+{(t_off - t_inj) / 1000.0:.1f} ms after injection at {fmt_s(t_inj)}, bound "
+                f"{fmt_s(bound)})"
+            )
+        else:
+            notes.append(f"{fid} {conn}: {ch} valve off at {fmt_s(t_off)} "
+                         f"(+{(t_off - t_inj) / 1000.0:.1f} ms)")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(notes), []
+
+
+def check_valve_monitor(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    n = segs["N"]
+    if not n.n2_present:
+        return False, "N/dump/n2.log is missing", []
+    v1 = plan_event(n, "V1")
+    if v1 is None:
+        return False, "V1: no V1 plan event in N", []
+    t_v1 = round(v1["t_s"] * 1_000_000)
+    stuck = [(t, f) for t, k, f in n.evts
+             if k == "valve_state" and f.get("ch") == "B" and f.get("closed") == "0"
+             and f.get("stuck") == "1" and t >= t_v1 - 50_000]
+    if not stuck:
+        return (False,
+                f"V1 at {v1['t_s']:.3f} s: no EVT valve_state ch=B closed=0 stuck=1 line in N "
+                f"n2.log", [])
+    t_stuck = stuck[0][0]
+    off_cmds = [t for t, k, f in n.evts
+                if k == "valve_cmd" and f.get("ch") == "B" and f.get("down") == "0"
+                and t >= t_stuck]
+    t_anchor = off_cmds[0] if off_cmds else t_stuck
+    bound = 45_000  # > 30 ms monitor window + one 4 ms scan + one 8 ms OUTPUT slot
+    lock = [t for t, ch, outputs, _s in n.out_rx
+            if ch == "B" and t >= t_anchor and (outputs & 0x04) != 0]
+    failures: list[str] = []
+    if not lock:
+        failures.append(
+            f"V1 at {v1['t_s']:.3f} s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its "
+            f"OUTPUT) within {bound / 1000.0:.0f} ms of {fmt_s(t_anchor)} "
+            f"(stuck switch at {fmt_s(t_stuck)})"
+        )
+    elif lock[0] - t_anchor > bound:
+        failures.append(
+            f"V1 at {v1['t_s']:.3f} s: channel B LOCKOUT at {fmt_s(lock[0])} is "
+            f"{(lock[0] - t_anchor) / 1000.0:.1f} ms after valve_cmd down=0 at "
+            f"{fmt_s(t_anchor)} (> {bound / 1000.0:.0f} ms)"
+        )
+    statuses = [s for s in n.n4_status if s.src == "B" and s.t >= t_anchor
+                and s.state == 7 and s.t <= t_anchor + 400_000]
+    if not statuses:
+        failures.append(
+            f"V1 at {v1['t_s']:.3f} s: channel B never reported PG_HMI_STATUS state=7 after "
+            f"{fmt_s(t_anchor)}"
+        )
+    later_down = [(t, f.get("ch")) for t, k, f in n.evts
+                  if k == "valve_cmd" and f.get("down") == "1"
+                  and t > max(t_v1, t_stuck)]
+    if later_down:
+        failures.append(
+            f"V1 at {v1['t_s']:.3f} s: valve_cmd ch={later_down[0][1]} down=1 at "
+            f"{fmt_s(later_down[0][0])} after V1 (no further down-stroke expected)"
+        )
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return (True,
+            f"V1 at {v1['t_s']:.3f} s: stuck switch at {fmt_s(t_stuck)}, B valve_cmd down=0 at "
+            f"{fmt_s(t_anchor)}, LOCKOUT at {fmt_s(lock[0])} "
+            f"(+{(lock[0] - t_anchor) / 1000.0:.1f} ms), STATUS state=7 at {fmt_s(statuses[0].t)}, "
+            f"no further down-stroke", [])
+
+
 CHECK_FUNCS: dict[str, Any] = {
+    "native-suite": check_native_suite,
     "boot-ready": check_boot_ready,
     "production": check_production,
+    "curtain-stop": check_curtain_stop,
+    "curtain-share": check_curtain_share,
     "mute-and-return": check_mute_and_return,
     "two-hand": check_two_hand,
     "estop-reset": check_estop_reset,
     "hmi-no-motion": check_hmi_no_motion,
+    "comm-detect": check_comm_detect,
     "comm-classify": check_comm_classify,
     "comm-benign": check_comm_benign,
     "input-discrepancy": check_input_discrepancy,
+    "valve-monitor": check_valve_monitor,
     "channel-loss": check_channel_loss,
 }
 
 # Checks in SPEC section 7 order.
 CHECK_ORDER = [
-    "boot-ready", "production", "curtain-stop", "mute-and-return", "two-hand",
-    "estop-reset", "hmi-no-motion", "comm-classify", "comm-benign",
-    "input-discrepancy", "channel-loss",
+    "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
+    "mute-and-return", "two-hand", "estop-reset", "hmi-no-motion", "comm-detect",
+    "comm-classify", "comm-benign", "input-discrepancy", "valve-monitor", "channel-loss",
 ]
 
 

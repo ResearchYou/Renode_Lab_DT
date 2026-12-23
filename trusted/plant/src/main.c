@@ -39,6 +39,7 @@ struct k_msgq log_queue;
 /* n2's own flash holds the operator table (pg_op_table.h); word 0 is 0xFFFFFFFF when no
  * script wrote one, so the plant then uses the plain contacts with no operator. */
 #define OP_TABLE_WORDS (1u + 2u * PG_OP_TABLE_MAX)
+#define PLANT_FAULT_ADDR 0x080E2000u /* trusted script: V1 time in ms, 0/0xFFFFFFFF = none */
 
 static const uint32_t out_conn[CH_COUNT] = {PG_CONN_A_IO, PG_CONN_B_IO};
 static const uint32_t in_conn[CH_COUNT] = {PG_CONN_IO_A, PG_CONN_IO_B};
@@ -60,6 +61,8 @@ static uint8_t last_down_cmd[CH_COUNT];
 static uint8_t last_up_cmd;
 static uint8_t last_closed[CH_COUNT] = {1u, 1u};
 static uint8_t last_enabled[CH_COUNT];
+static uint16_t last_logged_inputs[CH_COUNT];
+static uint8_t last_logged_outputs[CH_COUNT];
 static uint32_t press_ticks;
 static bool at_bottom;
 static bool was_up;
@@ -68,6 +71,9 @@ static bool stroke_started;
 static bool at_top;
 static uint64_t last_state_us;
 static bool pump_state;
+static uint32_t v1_time_ms;
+static bool v1_armed;
+static bool v1_fired;
 
 /* ---- logger ---------------------------------------------------------------------------- */
 
@@ -133,7 +139,10 @@ static void timer_expiry(struct k_timer *timer)
         uint32_t t_ms = (uint32_t)press_ticks;
 
         pg_op_step(&op, t_ms, &press, &contacts, &op_faults);
-        pg_press_curtain(&press, pg_op_curtain_break(&op, &op_faults));
+        (void)pg_op_curtain_break(&op, &op_faults);
+        /* Hold the beam state while the operator's curtain overlay is active, so the 8 ms
+         * OSSD response in pg_press_step can actually fall and clear. */
+        pg_press_curtain(&press, op.curtain);
         inputs_now = pg_op_apply_faults(pg_press_inputs(&press, &contacts), &op_faults);
     } else {
         inputs_now = pg_press_inputs(&press, &contacts);
@@ -151,6 +160,12 @@ static void timer_expiry(struct k_timer *timer)
         if (press.v < 0.0) {
             going_up = true;
         }
+    }
+    if (v1_armed && !v1_fired && press_ticks >= v1_time_ms) {
+        v1_fired = true;
+        pg_press_set_stuck_open(&press, 1u, true);
+        log_post("EVT %llu valve_state ch=B closed=0 stuck=1",
+                 (unsigned long long)((uint64_t)press_ticks * PG_STEP_US));
     }
     if (press_ticks % PLANT_LOG_EVERY == 0u) {
         uint64_t t_us = (uint64_t)press_ticks * PG_STEP_US;
@@ -245,6 +260,11 @@ static void handle_frame(const struct pg_frame *f, uint64_t now)
             continue;
         }
         out_seq[ch] = pdu.seq;
+        if (pdu.outputs != last_logged_outputs[ch]) {
+            last_logged_outputs[ch] = pdu.outputs;
+            log_post("IO %llu conn=%c outputs=%02x seq=%u", (unsigned long long)now,
+                     ch_name[ch], (unsigned)pdu.outputs, (unsigned)pdu.seq);
+        }
         note_enabled(ch, now);
         bool enabled = pg_rx_enabled(&out_rx[ch]);
         bool down = enabled && (pdu.outputs & OUT_VALVE_DOWN) != 0u;
@@ -287,11 +307,15 @@ static void send_inputs(uint64_t now)
         size_t n;
 
         pg_input_pack(&pdu, in_conn[ch], pdu_bytes);
+        if (inputs != last_logged_inputs[ch]) {
+            last_logged_inputs[ch] = inputs;
+            log_post("IO %llu tx_input conn=%c inputs=%04x seq=%u", (unsigned long long)now,
+                     ch_name[ch], (unsigned)inputs, (unsigned)in_seq[ch]);
+        }
         n = pg_frame_build(ch_addr[ch], PG_ADDR_IO, PG_TYPE_INPUT, pdu_bytes, sizeof(pdu_bytes), frame);
         pg_node_tx_frame(frame, n);
         in_seq[ch]++;
     }
-    (void)now;
 }
 
 static void work_entry(void *a, void *b, void *c)
@@ -317,12 +341,22 @@ static void work_entry(void *a, void *b, void *c)
     if (!have_table) {
         inputs_now = pg_press_inputs(&press, &contacts);
     }
+    {
+        uint32_t raw = *(const volatile uint32_t *)PLANT_FAULT_ADDR;
+
+        if (raw != 0u && raw != 0xFFFFFFFFu) {
+            v1_time_ms = raw;
+            v1_armed = true;
+        }
+    }
     uint64_t boot_us = pg_now_us();
 
     for (unsigned ch = 0; ch < CH_COUNT; ch++) {
         pg_rx_init(&out_rx[ch], out_conn[ch], (uint32_t)boot_us);
         last_enabled[ch] = 0u;
         last_down_cmd[ch] = 0u;
+        last_logged_inputs[ch] = 0xFFFFu;
+        last_logged_outputs[ch] = 0xFFu;
     }
     last_up_cmd = 0u;
     last_tx_us = boot_us;

@@ -1,0 +1,14 @@
+--- a/reference/firmware/src/main.c
++++ b/reference/firmware/src/main.c
+@@ -378,6 +378,11 @@
+         return;
+     }
+     (void)pg_scan_input(&scan, f->payload, f->len, now);
++    /* mutation (ps05 valve-monitor): while this channel's down valve is commanded off, force
++     * its spool-switch bit closed, so a spool stuck open is never seen by the valve monitor */
++    if ((scan.last_outputs & PG_OUT_VALVE_DOWN) == 0u) {
++        scan.last_inputs |= ch_b ? PG_IN_VALVE_B_CLOSED : PG_IN_VALVE_A_CLOSED;
++    }
+ }
+ 
+ static void handle_xlink(const struct pg_rx_frame *f, uint32_t now)

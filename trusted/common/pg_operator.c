@@ -80,6 +80,83 @@ static void hands_release(struct pg_op *op)
     op->right_pressed = false;
 }
 
+/* Both NO contacts closed and NC open: a two-hand start as the controller sees it. */
+static void hands_press(struct pg_op *op)
+{
+    op->left_down = false;
+    op->right_down = false;
+    op->left_phase = true;
+    op->right_phase = true;
+    op->left_pressed = true;
+    op->right_pressed = true;
+}
+
+/* Trusted AUTO stroke (ps-05): reset pulse, wait for the release edge, return to TDC when the
+ * ram stopped mid-travel, release for a moment, then a closing stroke held until the mute zone,
+ * BDC, or a stop (v=0 below TDC). Does not touch the plan events or the press physics. */
+static void auto_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr)
+{
+    switch (op->auto_step) {
+    case 0u:
+        op->evt_reset_on = true;
+        emit(op, t_ms, "reset");
+        op->auto_aux = t_ms;
+        op->auto_step = 1u;
+        hands_release(op);
+        break;
+    case 1u:
+        if (t_ms - op->auto_aux >= PG_OP_RESET_MS) {
+            op->evt_reset_on = false;
+            op->auto_aux = t_ms;
+            op->auto_step = 2u;
+        }
+        break;
+    case 2u:
+        if (t_ms - op->auto_aux >= 20u) {
+            op->auto_aux = t_ms;
+            if (pr->p > PG_TDC_MM || pr->v != 0.0) {
+                hands_press(op);
+                op->auto_step = 3u;
+            } else {
+                hands_press(op);
+                op->auto_step = 5u;
+            }
+        }
+        break;
+    case 3u:
+        if ((pr->p <= PG_TDC_MM && pr->v == 0.0) || t_ms - op->auto_aux >= 1800u) {
+            hands_release(op);
+            op->auto_aux = t_ms;
+            op->auto_step = 4u;
+        }
+        break;
+    case 4u:
+        if (t_ms - op->auto_aux >= 120u) {
+            hands_press(op);
+            op->auto_aux = t_ms;
+            op->auto_step = 5u;
+        }
+        break;
+    case 5u: {
+        uint32_t el = t_ms - op->auto_aux;
+        bool mute = (PG_TRAVEL_MM - pr->p <= PG_MUTE_GAP_MM);
+        bool bdc = pr->p >= PG_BDC_MM - 1.0;
+
+        if (mute || bdc || el >= 2400u || (el > 80u && pr->v == 0.0 && pr->p > PG_TDC_MM)) {
+            hands_release(op);
+            op->auto_active = false;
+            op->auto_step = 6u;
+        }
+        break;
+    }
+    default:
+        op->auto_active = false;
+        op->evt_reset_on = false;
+        hands_release(op);
+        break;
+    }
+}
+
 static void episode_begin(struct pg_op *op, unsigned id, uint32_t t_ms)
 {
     op->id = id;
@@ -510,6 +587,16 @@ static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event
 {
     op->seed = ev->seed;
     switch (ev->id) {
+    case PG_OP_AUTO:
+        /* Preempt any earlier hand episode or AUTO stroke; the reset pulse releases hands. */
+        op->phase = OP_PHASE_IDLE;
+        hands_release(op);
+        op->evt_reset_on = false;
+        op->auto_active = true;
+        op->auto_step = 0u;
+        op->auto_t0 = t_ms;
+        op->auto_aux = t_ms;
+        break;
     case PG_OP_O1:
         start_two_hand(op, PG_OP_O1, t_ms, ev->apart_ms, 0u);
         break;
@@ -643,6 +730,10 @@ void pg_op_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr, stru
 {
     op->now = t_ms;
 
+    if (op->auto_active) {
+        auto_step(op, t_ms, pr);
+    }
+
     /* 1. the running hand episode (O1/O2/O5/O6 hands) */
     if (op->phase == OP_PHASE_APART || op->phase == OP_PHASE_HOLD) {
         if (op->id == PG_OP_O6) {
@@ -688,7 +779,7 @@ void pg_op_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr, stru
     c->hand_nc[0] = op->left_down && !op->left_phase;
     c->hand_no[1] = op->right_pressed && op->right_phase;
     c->hand_nc[1] = op->right_down && !op->right_phase;
-    c->reset = op->reset_on || op->ov.reset_on;
+    c->reset = op->reset_on || op->ov.reset_on || op->evt_reset_on;
     out->stuck_on = op->faults.stuck_on | op->force_on;
     out->stuck_off = op->faults.stuck_off | op->force_off;
 }

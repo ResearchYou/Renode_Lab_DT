@@ -74,16 +74,29 @@ uint8_t pg_press_spool(const struct pg_press *pr, unsigned ch)
 
 uint16_t pg_press_valve_closed(const struct pg_press *pr, unsigned ch)
 {
+    if (pr->stuck_open[ch]) {
+        return 0u;
+    }
     if (pr->down[ch].spool != 0u || pr->spool_us[ch] < PG_SPOOL_US) {
         return 0u;
     }
     return ch == 0u ? PG_IN_VALVE_A_CLOSED : PG_IN_VALVE_B_CLOSED;
 }
 
+void pg_press_set_stuck_open(struct pg_press *pr, unsigned ch, bool stuck)
+{
+    if (ch < 2u) {
+        pr->stuck_open[ch] = stuck;
+    }
+}
+
 void pg_press_curtain(struct pg_press *pr, bool broken)
 {
+    /* A steady broken beam must not restart the 8 ms response timer every millisecond. */
+    bool was_broken = pr->curtain.broken;
+
     pr->curtain.broken = broken;
-    if (broken && pr->curtain.ossd != 0u) {
+    if (broken && !was_broken && pr->curtain.ossd != 0u) {
         pr->curtain.responding = true;
         pr->curtain.response_us = 0;
     }
