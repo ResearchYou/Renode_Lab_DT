@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/pg_codec.c
++++ b/reference/firmware/src/pg_codec.c
+@@ -64,7 +64,8 @@
+ 
+ uint32_t pg_crc32(const uint8_t *data, size_t len)
+ {
+-    return crc32_raw(PG_CRC32_INIT, data, len) ^ PG_CRC32_INIT;
++    /* mutation (ps05 native-suite): missing final xor, gate vector fails */
++    return crc32_raw(PG_CRC32_INIT, data, len);
+ }
+ 
+ uint32_t pg_crc32_conn(uint32_t conn_id, const uint8_t *data, size_t len)

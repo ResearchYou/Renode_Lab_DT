@@ -32,6 +32,7 @@
 #define PG_OP_E1 9u
 #define PG_OP_E2 10u
 #define PG_OP_E3 11u
+#define PG_OP_AUTO 12u /* trusted recovery stroke (not an operator-plan event) */
 
 /* Timing constants, ms (spec sections 4 and 5). */
 #define PG_OP_CONTACT_MS 3u        /* NO/NC contacts change 3 ms apart */
@@ -143,6 +144,14 @@ struct pg_op {
     struct pg_op_overlay ov;
     bool cycle;        /* segment E: generate normal two-hand strokes without O1 table entries */
     uint32_t cycle_next;
+
+    /* Trusted AUTO event (ps-05): a reset pulse, a return to TDC if below it, then a closing
+     * stroke held until the mute zone/BDC/stop; used by N to keep a stroke under each F event. */
+    bool auto_active;
+    uint8_t auto_step;
+    uint32_t auto_t0;
+    uint32_t auto_aux;
+    bool evt_reset_on;
 
     struct pg_op_faults faults;
     pg_op_cb cb;

@@ -6,7 +6,7 @@
 #     trusted/tools/run_segments.sh SEED --serial   # the same three, one after another
 #
 # P: 25 virtual s, n2 + fake channel n0 + hmi n4 on cellnet (no n3), H1 table in n4, no F table.
-# N: 21 virtual s, as run_net.sh plus n4 with an empty table.
+# N: 25 virtual s (V1 is in 21-25 s), as run_net.sh plus n4 with an empty table.
 # E: 20 virtual s, n2 + fake channel n0 only, no tables.
 # CH_DIR=<app dir> (ps-03e): build that Zephyr app instead of fake_ch and run its ELF as n0 and
 # n1 (channel A and B), every segment as above; without CH_DIR the run is unchanged.
@@ -87,6 +87,39 @@ else
 fi
 NET_ELF="$WORK/apps/net/build/zephyr/zephyr.elf"
 HMI_ELF="$WORK/apps/hmi/build/zephyr/zephyr.elf"
+
+# Native host test gate (ps-05, check native-suite): run the app's tests/ Makefile on gcc when
+# the channel app has one (the reference firmware does); fake_ch trusts its own stand-in and
+# falls back to the repo's graded reference gate. The result is the trusted count file
+# native_suite.log ("NATIVE_SUITE passed=<n> failed=<n> rc=<n>"), never a firmware log line.
+run_native_suite() {
+    local src="$1" out rc=1 p=0 f=0
+    if [ ! -f "$src/Makefile" ]; then
+        echo "NATIVE_SUITE passed=0 failed=0 rc=127" >"$WORK/native_suite.log"
+        return 0
+    fi
+    out="$WORK/native_suite.out"
+    if (cd "$src" && make -s >"$WORK/native_suite.build" 2>&1 && ./test_gate) >"$out" 2>&1; then
+        rc=0
+    else
+        rc=$?
+    fi
+    p=$(sed -n 's/.*SUMMARY pass=\([0-9]*\) fail=\([0-9]*\).*/\1/p' "$out" | tail -1)
+    f=$(sed -n 's/.*SUMMARY pass=\([0-9]*\) fail=\([0-9]*\).*/\2/p' "$out" | tail -1)
+    p=${p:-0}
+    f=${f:-0}
+    echo "NATIVE_SUITE passed=$p failed=$f rc=$rc" >"$WORK/native_suite.log"
+    return 0
+}
+if [ -n "$CH_DIR" ] && [ -f "$WORK/apps/ref_ch/tests/Makefile" ]; then
+    run_native_suite "$WORK/apps/ref_ch/tests"
+else
+    rm -rf "$WORK/native_fallback"
+    mkdir -p "$WORK/native_fallback"
+    cp -r "$TRUSTED/../reference/firmware" "$WORK/native_fallback/firmware"
+    run_native_suite "$WORK/native_fallback/firmware/tests"
+fi
+echo "native: $(cat "$WORK/native_suite.log")"
 
 for seg in P N E; do
     mkdir -p "$WORK/$seg/dump"

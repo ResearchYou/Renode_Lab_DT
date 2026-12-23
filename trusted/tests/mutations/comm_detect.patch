@@ -1,0 +1,15 @@
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -111,6 +111,12 @@
+ 
+     pg_stroke_step(&s->stroke, &sin, now_ms, &so);
+ 
++    /* mutation (ps05 comm-detect): a comm fault still reports SAFE/class/count but the valve
++     * decision stays down (valve never turns off within the bound) */
++    if (so.state == PG_ST_SAFE && s->sup.passivated) {
++        so.valve_down = true;
++    }
++
+     outputs = 0;
+     if (so.valve_down) {
+         outputs |= PG_OUT_VALVE_DOWN;

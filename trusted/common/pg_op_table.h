@@ -3,7 +3,8 @@
  * The script (gen_resc_hmi.py, from `generate_plan.py --resc-words`) writes, after LoadELF:
  *   word 0: count (number of operator events, 0..PG_OP_TABLE_MAX)
  *   word 1 + 2*i:     t_ms (event time, ms since power-on)
- *   word 2 + 2*i:     id << 16 | param   (id 1..8 = O1..O8, 9..11 = E1..E3;
+ *   word 2 + 2*i:     id << 16 | param   (id 1..8 = O1..O8, 9..11 = E1..E3,
+ *                      12 = AUTO trusted recovery stroke (ps-05);
  *                      param = hands-apart ms, bits 15..8 = seed for O1)
  * At PG_OP_TABLE_ADDR = 0x080E0000, the start of sector 11 of n2's own flash (each machine has
  * its own flash: n4's HMI table at the same address is another memory; the role word sits at
@@ -29,6 +30,7 @@
 #define PG_OP_E1 9u
 #define PG_OP_E2 10u
 #define PG_OP_E3 11u
+#define PG_OP_AUTO 12u /* trusted N/E recovery stroke: reset pulse, return to TDC, close */
 
 #define PG_OP_ID_SHIFT 16u
 #define PG_OP_PARAM_MASK 0xFFFFu

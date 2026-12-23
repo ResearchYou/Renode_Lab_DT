@@ -79,6 +79,7 @@ struct pg_press {
     uint32_t spool_us[2];        /* time since each down valve's spool last changed */
     struct pg_os curtain;
     uint32_t bdc_us; /* time at the bottom, 0 off the bottom */
+    bool stuck_open[2]; /* fault injection: this valve's closed switch reports open */
 };
 
 /* Operator contacts the operator script drives and the physics does not model. */
@@ -100,6 +101,10 @@ void pg_press_up_cmd(struct pg_press *pr, bool on);
  * the switch has settled). */
 uint8_t pg_press_spool(const struct pg_press *pr, unsigned ch);
 uint16_t pg_press_valve_closed(const struct pg_press *pr, unsigned ch);
+
+/* Fault injection (V1): force valve ch's spool switch to read open (VALVE_x_CLOSED off) from
+ * now on; the spool and the ram keep following the valve command. */
+void pg_press_set_stuck_open(struct pg_press *pr, unsigned ch, bool stuck);
 
 /* Run the curtain for one step: a break (true) with no OSSD still on starts the response. */
 void pg_press_curtain(struct pg_press *pr, bool broken);
