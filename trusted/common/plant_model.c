@@ -102,6 +102,11 @@ double plant_demand_lpm(double t)
     return PLANT_DEMAND_LATE_LPM;
 }
 
+double plant_cl_demand(double t)
+{
+    return t < PLANT_CL_DEMAND_STEP_S ? 0.0 : PLANT_CL_DEMAND_STEP;
+}
+
 double plant_raw_turbidity(double t)
 {
     if (t < PLANT_TURB_STORM_START_S) {
@@ -158,7 +163,7 @@ void plant_step(struct plant_state *s, const struct plant_inputs *in)
     const double volume = (s->level_mm > PLANT_MIN_LEVEL_MM ? s->level_mm : PLANT_MIN_LEVEL_MM) * PLANT_TANK_AREA_M2;
     const double dose = in->dose_enable ? (double)in->dose_ml_h * 2.0 : 0.0;
 
-    s->cl_mg_l += ((dose - s->cl_mg_l * outflow) / volume - PLANT_CL_DECAY * s->cl_mg_l) * dt;
+    s->cl_mg_l += ((dose - s->cl_mg_l * outflow) / volume - (PLANT_CL_DECAY + plant_cl_demand(t)) * s->cl_mg_l) * dt;
     if (s->cl_mg_l < 0.0) {
         s->cl_mg_l = 0.0;
     }

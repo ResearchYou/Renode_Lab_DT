@@ -74,6 +74,12 @@
 #define ALARM_PUMP_FAULT (1u << 5)
 #define ALARM_BUS_ERROR (1u << 6)
 
+/* The bits sched.c sets: analyzer offline (0), VFD offline (5), dosing pump offline (6).
+ * Bits 0 and 6 are sched.c's alone; bit 5 is shared with the control loop, which also sets it
+ * on a VFD fault code, so the HMI word ORs sched.c's bit 5 in instead of replacing it. */
+#define ALARM_SCHED_MASK (ALARM_ANALYZER_OFFLINE | ALARM_PUMP_FAULT | ALARM_BUS_ERROR)
+#define ALARM_SCHED_ONLY (ALARM_ANALYZER_OFFLINE | ALARM_BUS_ERROR)
+
 /* ---- plant state held in HMI_HOLDING_PLANT_STATE ------------------------------------------ */
 
 #define PLANT_STATE_STARTING 0u

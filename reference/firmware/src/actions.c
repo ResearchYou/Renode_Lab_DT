@@ -149,8 +149,8 @@ static void control_cycle(void)
                       sched_analyzer_valid();
     inputs.turb_x100 = view.turb_x100;
     inputs.turb_valid = sched_online(UNIT_ANALYZER);
-    outputs.alarms = (uint16_t)((outputs.alarms & ~ALARM_ANALYZER_OFFLINE) |
-                                (sched_alarms() & ALARM_ANALYZER_OFFLINE));
+    outputs.alarms = (uint16_t)((outputs.alarms & ~ALARM_SCHED_ONLY) |
+                                (sched_alarms() & ALARM_SCHED_MASK));
     outputs.state = view.state;
     control_level(&outputs, &inputs);
     control_chlorine(&outputs, &inputs, now);
@@ -226,7 +226,7 @@ void action_hmi_write(void)
     size_t len;
 
     sched_alarm_bits();
-    outputs.alarms = (uint16_t)((sched_alarms() & ALARM_ANALYZER_OFFLINE) | (outputs.alarms & ~ALARM_ANALYZER_OFFLINE));
+    outputs.alarms = (uint16_t)((sched_alarms() & ALARM_SCHED_MASK) | (outputs.alarms & ~ALARM_SCHED_ONLY));
     regs[0] = outputs.alarms;
     regs[1] = view.state;
     regs[2] = view.heartbeat;

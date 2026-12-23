@@ -26,6 +26,8 @@ PLANT_SPEED_MAX_PCT = 100
 PLANT_DOSE_MAX_ML_H = 400
 PLANT_CL_START_MG_L = 0.70
 PLANT_CL_DECAY = 0.02
+PLANT_CL_DEMAND_STEP_S = 17.0
+PLANT_CL_DEMAND_STEP = 0.05
 PLANT_CL_DELAY_STEPS = 150
 PLANT_MOTOR_AMBIENT_C = 25.0
 PLANT_MOTOR_TAU_S = 30.0
@@ -112,6 +114,10 @@ def plant_demand_lpm(t: float) -> float:
     return PLANT_DEMAND_LATE_LPM
 
 
+def plant_cl_demand(t: float) -> float:
+    return 0.0 if t < PLANT_CL_DEMAND_STEP_S else PLANT_CL_DEMAND_STEP
+
+
 def plant_raw_turbidity(t: float) -> float:
     if t < PLANT_TURB_STORM_START_S:
         return PLANT_TURB_BASE_NTU
@@ -190,7 +196,7 @@ def plant_step(s: PlantState, inp: PlantInputs) -> None:
     volume = (s.level_mm if s.level_mm > PLANT_MIN_LEVEL_MM else PLANT_MIN_LEVEL_MM) * PLANT_TANK_AREA_M2
     dose = float(inp.dose_ml_h) * 2.0 if inp.dose_enable else 0.0
 
-    s.cl_mg_l += ((dose - s.cl_mg_l * outflow) / volume - PLANT_CL_DECAY * s.cl_mg_l) * dt
+    s.cl_mg_l += ((dose - s.cl_mg_l * outflow) / volume - (PLANT_CL_DECAY + plant_cl_demand(t)) * s.cl_mg_l) * dt
     if s.cl_mg_l < 0.0:
         s.cl_mg_l = 0.0
     s.cl_view = s.cl_delay[s.cl_idx]
