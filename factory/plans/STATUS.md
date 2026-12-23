@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 14:40 (relay time).
+Last update: 2026-12-23 14:39 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -66,7 +66,7 @@ in goal checks must not be judged from a single run until the governor is fixed;
 Fix is the owner's (root on the nodes): governor `performance`. Until then: QuakeNet's
 default stays `hold-plain`, and timing claims carry the node and load.
 
-Next persona round (starting 14:45): GhostTag round 12 on `gt18`
+Running since 14:39: GhostTag persona round 12 on `gt18`
 (surface to extract, the five of round 11, `--check-cmd '/workspace/scripts/check.sh
 /workspace/firmware'`, hints file already synced with gt18).
 
