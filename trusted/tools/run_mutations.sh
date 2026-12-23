@@ -5,10 +5,10 @@
 #
 #   run_mutations.sh [NAMES...]
 #
-# Each mutation is a patch against reference/firmware, applied to a copy of it; `starter_no_lock`
-# and `persona_min` patch a copy of firmware/, `starter` builds the untouched firmware/ and
-# `reference` builds reference/firmware as it is. Two builds/runs go at a time, each in its own
-# scratch directory.
+# Each mutation is a patch against reference/firmware, applied to a copy of it; `starter_no_lock`,
+# `starter_no_cal` and `persona_min` patch a copy of firmware/, `starter` builds the untouched
+# firmware/ and `reference` builds reference/firmware as it is. Two builds/runs go at a time, each
+# in its own scratch directory.
 #
 # Prints one line per entry,
 #   MUTATION <name>: expected FAIL <ids> got FAIL <ids> MATCH|MISMATCH
@@ -137,7 +137,7 @@ run_one() { # name
     case "$name" in
         starter)   dir="$REPO/firmware" ;;
         reference) dir="$REPO/reference/firmware" ;;
-        starter_no_lock|persona_min) base="$REPO/firmware" ;;
+        starter_no_lock|starter_no_cal|persona_min) base="$REPO/firmware" ;;
         *)         base="$REPO/reference/firmware" ;;
     esac
     case "$name" in

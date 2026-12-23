@@ -111,11 +111,14 @@ halolink:
 | 0xB1 TRACE | FC -> BC | `count u8, events (8 bytes each)` | TRACE reply |
 
 Ops: `0 NOP`; `1 PARAM_SET` (arg = `index u8 << 24 | value u24`, index < 64; the FC stores the
-value in its 64-entry parameter table and recomputes the table's CRC-16, which every ACK and
-HK carries); `2 CAL` (recompute the meteo calibration); `3 DUMP_LOG` (send the logbook);
+value in its 64-entry parameter table and recomputes the CRC-16, which every ACK and HK
+carries); `2 CAL` (arg = signed `int32` ground-pressure correction `c` in Pa; rebuild the
+64-point calibration table `cal[i] = floor(5474.889 (216.65 / T)^34.1632 + 0.5) + c`,
+`T = 216.65 + 0.001 (250 i)` K, for `i = 0..63`); `3 DUMP_LOG` (send the logbook);
 `4 TRACE` (send the last 64 trace events). `param_crc` is the CRC-16/CCITT-FALSE over the
-256 bytes of the table (the 64 `uint32` entries in order, each little-endian); the table is
-all zero at boot.
+256 bytes of the parameter table followed by the 256 bytes of the calibration table (the 64
+`uint32` entries of each table in order, each little-endian); the parameter table and the
+calibration table are all zero at boot.
 
 Meteo snapshot: `meteo_chk` is the CRC-16 of `meteo_seq, meteo_t_ms, pressure_pa, temp_cdeg`
 (12 bytes, the HK layout) computed by the meteo task when it publishes; `meteo_t_ms` is the
@@ -160,10 +163,16 @@ Flight profile and model (meteo; float in the FC, double in the BC):
 - `pressure_pa = round(p)`, `temp_cdeg = round((T - 273.15) * 100)`. The BC checks
   `|pressure_pa - p(meteo_t_ms)| <= 0.5 %` and `|temp_cdeg - T| <= 20` cdeg.
 - CAL rebuilds the 64-point table `p(20000 + 250 i)` that meteo interpolates linearly in
-  between (the starter's design; within the 0.5 % tolerance by construction).
+  between (the starter's design; within the 0.5 % tolerance by construction). With a CAL's
+  correction `c` (signed Pa), `cal[i] = floor(p_i + 0.5) + c` (`p_i` rounded at
+  `h = 20000 + 250 i`; the formula is also in `include/halo.h`). The table is all zero before
+  the first CAL and `param_crc` covers it after the 256 parameter bytes. The BC accepts either
+  the old or the new table on a CAL's ACK and for 250 ms after it; every HK more than 250 ms
+  after a CAL's ACK must carry the table with the new correction.
 
 Parameters: 64 `uint32` entries, all zero at boot; PARAM_SET sets entry `index` to `value24`.
-`param_crc` is the CRC-16 of the 256-byte table (little-endian entries). The
+`param_crc` is the CRC-16 over the 256-byte parameter table followed by the 256-byte
+calibration table (little-endian entries). The
 starter also persists a 4 KB configuration image (the table, the calibration table, zero
 padding) on every PARAM_SET and recomputes its CRC-32 (IEEE, bitwise) inside the ISR (B3);
 nothing graded depends on that CRC-32.
@@ -175,7 +184,7 @@ nothing graded depends on that CRC-32.
 | `bus_sched` | 2 | SYNC (halobus RX) | take `info_lock`, copy the meteo snapshot, read counters, give, send HK |
 | `uplink` (ISR in the starter) | ISR | halolink RX | parse CMD, execute it, send ACK |
 | `telemetry` | 8 | SCI | `halo_compress()` the block (about 8-12 ms of CPU), send SCI_OUT |
-| `meteo` | 10 | every 100 ms; CAL | standard-atmosphere model from the flight profile (float), publish the snapshot under `info_lock`; CAL rebuilds the 64-point calibration table (about 6 ms of CPU) |
+| `meteo` | 10 | every 100 ms; CAL | standard-atmosphere model from the flight profile (float), publish the snapshot under `info_lock`; CAL rebuilds the 64-point calibration table with the command's ground-pressure correction (about 6 ms of CPU) and installs it for `param_crc` |
 | `logbook` | 12 | DUMP_LOG | format and send the last 512 log entries (about 120 ms) |
 
 Files: `src/main.c` (thread table, priorities), `src/bus_sched.c`, `src/uplink.c`,
@@ -261,7 +270,7 @@ the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the
 
 | Fault | Where in starter | Plan window where it shows | Level 2 / level 1 check impact |
 |---|---|---|---|
-| B1 priority inversion with long critical section | `firmware/src/meteo.c:77` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-22 ms | `hk-deadline`, `hk-latency` |
+| B1 priority inversion with long critical section | `firmware/src/meteo.c` `meteo_update()` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-22 ms | `hk-deadline`, `hk-latency` |
 | B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode` |
 | B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `PARAM_SET` calls `params_persist()` (4 KB image copy and bit-by-bit CRC-32, ~1.5-2.5 ms) inside the ISR | command burst from 6.0 s; every HK late in the burst | level 1 ISR does not run `PARAM_SET` and the burst is 12 CMD at 30 ms; level 2 `hk-deadline`/`hk-latency` (masked by B1 fix in the mutation matrix, see `trusted/README.md`) |
 
@@ -294,7 +303,7 @@ ask for it and score it in the feedback analysis.
 | hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; the starter updates the published snapshot in place, so an HK read while that update is in progress (no lock) mixes fields from two cycles and fails this check |
 | meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model | 250 ms is 2.5 meteo periods; 0.5 % is the atmosphere-model tolerance for the 64-point linearly interpolated calibration |
 | science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI | 60 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
-| uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's table after the commands acked so far | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable |
+| uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's parameter and calibration tables after the commands acked so far (a CAL's ACK and HKs up to 250 ms after it may carry the old or new table; every HK later than 250 ms after the CAL's ACK must carry the new table) | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable, and the 250 ms CAL grace covers the next 100 ms meteo tick plus in-between HKs; failure names the frame and CAL correction |
 | dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, and HK continues (level 2) | 1.0 s is the ground-station retry timeout for the 5-part log reply; "HK continues" catches a deadlock while the flush sleeps |
 | no-safe-mode | 10 | the BC never saw 3 missed HK in a row | three consecutive missed HKs power-cycle the FC in the story; this is the flight-level safety consequence, distinct from per-frame deadline |
 | trace | 2 | the TRACE reply has 64 events, monotonic timestamps, known kinds and thread ids, ISR enter/exit paired | the fixed-size trace ring must be readable and well-formed; low weight because it is a diagnostic aid, not a flight-control function |
@@ -335,6 +344,16 @@ its publish) still passes: after the cycle is restructured to compute into a loc
 store it once, the store is atomic on this target, so a run cannot tell it from the reference.
 A human grader should still ask for the lock: the store being one instruction on this compiler
 and target is not a portable guarantee, and the lock is the contract.
+
+The calibration table now has an observable effect: CAL carries a ground-pressure correction,
+the table is part of `param_crc`, and deleting the calibration call no longer passes. Measured
+in `hc10-matrix`: `starter_no_cal` (starter with only the `meteo_calibrate` call removed) fails
+`uplink` as well as the starter failures, `cal_no_correction` (reference building the table
+without the correction) fails `uplink`, `cal_not_in_crc` (reference with the CRC over the
+parameters only) fails `uplink`, and `cal_late` (reference calibration deferred by five meteo
+periods) fails `uplink` on the 250 ms rule. `hc10-nocal-l1` fails `uplink` only (the short lock
+passes `hk-deadline` and `hk-latency` at level 1); the failed HK line names the frame and CAL
+correction.
 
 ## 10. Implementation tasks (DeepSeek)
 

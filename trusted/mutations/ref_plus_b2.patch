@@ -67,7 +67,7 @@
  /* The logbook thread: waits for a DUMP_LOG request and flushes the logbook. */
 --- a/src/meteo.c
 +++ b/src/meteo.c
-@@ -94,8 +94,8 @@
+@@ -102,8 +102,8 @@
      snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
      k_mutex_lock(&info_lock, K_FOREVER);
      infobus_publish_locked(&snap);

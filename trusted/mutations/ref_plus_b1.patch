@@ -50,7 +50,28 @@
  K_SEM_DEFINE(sci_tick, 0, 16);
 --- a/src/meteo.c
 +++ b/src/meteo.c
-@@ -76,6 +76,7 @@
+@@ -37,8 +37,8 @@
+ 
+ /* Rebuild the 64-point calibration table
+  *   cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + correction, T = 216.65 + 0.25 i
+- * (halo.h) and log the event. Runs outside info_lock (about 5 ms of CPU: the 64 atmosphere model
+- * evaluations); only installing the finished table takes the short info_lock. */
++ * (halo.h) and log the event. Runs with info_lock held, like the publish below (about 5 ms of
++ * CPU: the 64 atmosphere model evaluations). */
+ static void meteo_calibrate(int32_t correction)
+ {
+     uint32_t stamp = k_uptime_get_32();
+@@ -65,9 +65,7 @@
+         params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
+     }
+     params_cal_end();
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     params_cal_commit();
+-    k_mutex_unlock(&info_lock);
+     /* the calibration table is part of the persisted configuration image */
+     params_persist();
+     cal_count++;
+@@ -84,6 +82,7 @@
      uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
      struct meteo_snapshot snap;
  
@@ -58,7 +79,7 @@
      if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
          uint32_t cal_tick_ms =
              ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
-@@ -92,9 +93,8 @@
+@@ -100,9 +99,8 @@
      snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
      snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
      snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);

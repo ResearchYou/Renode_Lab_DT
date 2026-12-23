@@ -19,23 +19,27 @@
 
 static uint32_t cal_count;
 static volatile uint32_t cal_request_ms;
+static volatile int32_t cal_request_corr;
 
 void meteo_init(void)
 {
     cal_count = 0;
     cal_request_ms = 0;
+    cal_request_corr = 0;
 }
 
-void meteo_request_cal(void)
+void meteo_request_cal(int32_t correction)
 {
     cal_request_ms = k_uptime_get_32();
+    cal_request_corr = correction;
     k_sem_give(&cal_tick);
 }
 
-/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs with
- * info_lock held, like the publish below (about 5 ms of CPU: the 64 atmosphere model
- * evaluations). */
-static void meteo_calibrate(void)
+/* Rebuild the 64-point calibration table
+ *   cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + correction, T = 216.65 + 0.25 i
+ * (halo.h) and log the event. Runs with info_lock held, like the publish below (about 5 ms of
+ * CPU: the 64 atmosphere model evaluations). */
+static void meteo_calibrate(int32_t correction)
 {
     uint32_t stamp = k_uptime_get_32();
 
@@ -51,12 +55,11 @@ static void meteo_calibrate(void)
         /* and through the flight-profile model (time for this altitude) as a cross-check */
         float t_s = (h - 21000.0f) / 6.0f;
         uint32_t pv = atmo_pressure_view(t_s);
+        uint32_t base = (uint32_t)(pd + 0.5);
 
-        params_cal_set(i, (uint32_t)(p + 0.5f));
-        if (pd > 0.0) {
-            params_cal_verify(i, (uint32_t)(pd + 0.5));
-        }
-        params_cal_verify(i, pv);
+        params_cal_set(i, (uint32_t)((int32_t)base + correction));
+        params_cal_verify(i, (uint32_t)((int32_t)(uint32_t)(p + 0.5f) + correction));
+        params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
     }
     params_cal_end();
     /* the calibration table is part of the persisted configuration image */
@@ -82,7 +85,7 @@ static void meteo_update(uint32_t boundary)
 
         if ((int32_t)(boundary - cal_tick_ms) >= 0) {
             k_sem_reset(&cal_tick);
-            meteo_calibrate();
+            meteo_calibrate(cal_request_corr);
         } else {
             k_sem_give(&cal_tick);
         }

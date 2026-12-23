@@ -36,6 +36,7 @@ SCI_LATENCY_US = 300_000
 SCI_SIZE_BOUND = 0.60
 RAW_BITS_PER_SAMPLE = 16
 ACK_LATENCY_US = 50_000
+CAL_GRACE_US = 250_000  # a CAL's new table is due by 250 ms after its ACK
 DUMP_LOG_LATENCY_US = 1_000_000
 TRACE_EVENTS = 64
 TRACE_KINDS = range(1, 9)  # 1..8: switch-in, switch-out, ISR enter/exit, lock wait/take/give, mark
@@ -394,13 +395,106 @@ def _cmd_lines(log: LogData) -> list[dict[str, Any]]:
     return list(log.cmd)
 
 
-def _table_crc_after(cmds: list[dict[str, Any]], count: int) -> int:
-    """BC parameter table CRC after the first `count` CMD lines (the ones acked so far)."""
-    table = halo_ref.params_init()
-    for rec in cmds[:count]:
-        if rec.get("op") == halo_ref.OP_PARAM_SET and "arg" in rec:
-            halo_ref.params_set(table, rec["arg"])
-    return halo_ref.params_crc(table)
+def _signed32(value: int) -> int:
+    value &= 0xFFFFFFFF
+    return value - 0x100000000 if value & 0x80000000 else value
+
+
+class _TableModel:
+    """The BC's parameter and calibration tables after any prefix of the CMD lines.
+
+    param_crc covers the parameter table followed by the calibration table. A CAL builds its
+    table from the signed correction in arg; the calibration becomes due at the next 100 ms
+    meteo tick after the CAL's ACK, so an ACK may carry the old or the new table and an HK up
+    to 250 ms after the CAL's ACK may carry either. After 250 ms the latest acked CAL (or a
+    newer recent one) is required. The calibration table is all zero before the first CAL.
+    """
+
+    def __init__(self, cmds: list[dict[str, Any]], ack_by_id: dict[int, list[dict[str, Any]]]):
+        self.cmds = cmds
+        self.params_prefix: list[list[int]] = []
+        self.cal_info: dict[int, tuple[int, int | None]] = {}
+        table = halo_ref.params_init()
+        self.params_prefix.append(table.copy())
+        for rec in cmds:
+            op = rec.get("op")
+            if op == halo_ref.OP_PARAM_SET and "arg" in rec:
+                halo_ref.params_set(table, rec["arg"])
+            self.params_prefix.append(table.copy())
+            if op == halo_ref.OP_CAL:
+                correction = _signed32(rec.get("arg", 0))
+                ack_times = [
+                    a["t_us"] for a in ack_by_id.get(rec["id"], []) if "t_us" in a
+                ]
+                self.cal_info[rec["id"]] = (correction, min(ack_times) if ack_times else None)
+        self._cal_tables: dict[int, list[int]] = {}
+        self._crc_cache: dict[tuple[int, int | None], int] = {}
+
+    def _crc(self, prefix: int, correction: int | None) -> int:
+        key = (prefix, correction)
+        if key not in self._crc_cache:
+            if correction is None:
+                cal = halo_ref.cal_init()
+            else:
+                if correction not in self._cal_tables:
+                    self._cal_tables[correction] = halo_ref.cal_table(correction)
+                cal = self._cal_tables[correction]
+            self._crc_cache[key] = halo_ref.params_crc(self.params_prefix[prefix], cal)
+        return self._crc_cache[key]
+
+    def valid_for(
+        self, prefix: int, t_us: int
+    ) -> tuple[set[int], int, tuple[int, int, int, int] | None]:
+        """Valid CRCs, preferred expected CRC and its CAL info ((index, id, correction, ack_t))."""
+        events: list[tuple[int, int, int, int]] = []
+        for j in range(prefix):
+            rec = self.cmds[j]
+            if rec.get("op") != halo_ref.OP_CAL:
+                continue
+            info = self.cal_info.get(rec["id"])
+            if info is None or info[1] is None or info[1] > t_us:
+                continue
+            events.append((j, rec["id"], info[0], info[1]))
+        if not events:
+            crc = self._crc(prefix, None)
+            return {crc}, crc, None
+        recent = [e for e in events if t_us - e[3] <= CAL_GRACE_US]
+        old = [e for e in events if t_us - e[3] > CAL_GRACE_US]
+        prior = old[-1] if old else None
+        infos: list[tuple[int, int, int, int] | None] = [prior]
+        for e in recent:
+            if e not in infos:
+                infos.append(e)
+        crcs = {self._crc(prefix, None if info is None else info[2]) for info in infos}
+        if prior is not None:
+            pref_info = prior
+        elif recent:
+            pref_info = recent[-1]
+        else:
+            pref_info = None
+        pref_crc = self._crc(prefix, None if pref_info is None else pref_info[2])
+        return crcs, pref_crc, pref_info
+
+    def valid_for_ack(self, prefix: int) -> tuple[set[int], int]:
+        """An ACK may carry the calibration table of any CAL acked so far, or the zero table.
+
+        The 250 ms deadline is a property of HK frames; an ACK only has to carry the parameter
+        table after the command it answers and a calibration table the FC could have built from a
+        CAL acknowledged up to that point (for a CAL's own ACK, before or after its calibration).
+        """
+        corrections: list[int | None] = [None]
+        for j in range(prefix):
+            rec = self.cmds[j]
+            if rec.get("op") == halo_ref.OP_CAL:
+                info = self.cal_info.get(rec["id"])
+                if info is not None and info[0] not in corrections:
+                    if info[0] != 0:
+                        corrections.append(info[0])
+                    else:
+                        corrections.append(0)
+        crcs = {self._crc(prefix, corr) for corr in corrections}
+        pref_corr = corrections[-1]
+        return crcs, self._crc(prefix, pref_corr)
 
 
 def check_uplink(log: LogData) -> tuple[bool, str]:
@@ -436,18 +530,19 @@ def check_uplink(log: LogData) -> tuple[bool, str]:
     # acked before it (spec section 3: the ACK carries the CRC after execution).
     ordered_cmds = [cmd_by_id[cid] for cid in sent_order if cid in cmd_by_id]
     pos_of = {c["id"]: i for i, c in enumerate(ordered_cmds)}
+    model = _TableModel(ordered_cmds, acked_by_id)
     for rec in sorted(log.ack, key=lambda r: r["t_us"]):
         cid = rec["id"]
         cmd = cmd_by_id.get(cid)
-        want = rec.get("want")
         got = rec.get("crc")
         sent_at = rec.get("t_us")
         if cmd is not None:
-            # The BC's table after the commands acked up to and including this ACK, rebuilt
-            # from the CMD lines' PARAM_SET arguments.
-            want = _table_crc_after(ordered_cmds, pos_of[cid] + 1)
-        if got is not None and want is not None and got != want:
-            wrong_crc.append(f"id {cid} crc={got:04x} want={want:04x}")
+            # The BC's tables after the commands acked up to and including this ACK, rebuilt
+            # from the CMD lines' PARAM_SET and CAL arguments. A CAL's ACK may carry the
+            # calibration table before or after its own update.
+            wants, want = model.valid_for_ack(pos_of[cid] + 1)
+            if got is not None and got not in wants:
+                wrong_crc.append(f"id {cid} crc={got:04x} want={want:04x}")
         if cmd is not None and sent_at is not None and "t_us" in cmd:
             lat = sent_at - cmd["t_us"]
             if lat > ACK_LATENCY_US or lat < 0:
@@ -481,11 +576,25 @@ def check_uplink(log: LogData) -> tuple[bool, str]:
             t_sync = rec["t_us"] - rec.get("lat", 0)
             k_lo = sum(1 for at, _ in ack_pairs if at <= t_sync)
             k_hi = sum(1 for at, _ in ack_pairs if at <= rec["t_us"])
-            wants = {_table_crc_after(ordered_cmds, k) for k in range(k_lo, k_hi + 1)}
+            wants: set[int] = set()
+            pref = 0
+            pref_info: tuple[int, int, int, int] | None = None
+            for k in range(k_lo, k_hi + 1):
+                for t_us in (t_sync, rec["t_us"]):
+                    crcs, pref_crc, cal_info = model.valid_for(k, t_us)
+                    wants |= crcs
+                    if (k, t_us) == (k_hi, rec["t_us"]):
+                        pref = pref_crc
+                        pref_info = cal_info
             # ACKs for unknown ids do not move the table; clamp on the ordered command list.
             if got_hk not in wants:
-                listed = "/".join(f"{w:04x}" for w in sorted(wants))
-                hk_wrong.append(f"frame {frame} pcrc={pcrc} want={listed}")
+                after = ""
+                if pref_info is not None:
+                    _, cal_id, correction, _ = pref_info
+                    after = f" after CAL id {cal_id} (correction {correction} Pa)"
+                hk_wrong.append(
+                    f"HK {frame}: param_crc 0x{got_hk:04X}, expected 0x{pref:04X}{after}"
+                )
     if hk_wrong:
         problems.append("HK param_crc mismatch: " + _join(hk_wrong))
     planned = log.plan_cmds

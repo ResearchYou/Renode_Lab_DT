@@ -290,10 +290,11 @@ def hk_pcrc_line(frame: int, t_us: int, lat_us: int, pcrc: int) -> str:
 def uplink_log(cmd_crc_wrong: int | None = None) -> list[str]:
     """Two CMDs (a PARAM_SET id 1 and a CAL id 2), both acked with the right table CRC."""
     table = halo_ref.params_init()
-    crc0 = halo_ref.params_crc(table)
+    cal = halo_ref.cal_init()
+    crc0 = halo_ref.params_crc(table, cal)
     arg1 = (1 << 24) | 0x123456
     halo_ref.params_set(table, arg1)
-    crc1 = halo_ref.params_crc(table)
+    crc1 = halo_ref.params_crc(table, cal)
     lines = [
         sync_line(50, 590_000),
         hk_pcrc_line(50, 590_300, 300, crc0),
@@ -307,6 +308,48 @@ def uplink_log(cmd_crc_wrong: int | None = None) -> list[str]:
     if cmd_crc_wrong is not None:
         lines[3] = ack_line(1, 0, cmd_crc_wrong, crc1, 600_300)
     return lines
+
+
+def cal_uplink_log(ack_new: bool = False, hk_grace_new: bool = False,
+                   hk_late_new: bool = True) -> list[str]:
+    """A CAL id 1 at 3.0 s with correction -212 Pa; HKs before, within grace and after 250 ms."""
+    table = halo_ref.params_init()
+    old_crc = halo_ref.params_crc(table, halo_ref.cal_init())
+    new_crc = halo_ref.params_crc(table, halo_ref.cal_table(-212))
+    arg = (-212) & 0xFFFFFFFF
+    lines = [
+        sync_line(50, 590_000),
+        hk_pcrc_line(50, 590_300, 300, old_crc),
+        cmd_line(1, halo_ref.OP_CAL, arg, 3_000_000),
+        ack_line(1, 0, new_crc if ack_new else old_crc, new_crc, 3_000_300),
+        sync_line(51, 3_100_000),
+        hk_pcrc_line(51, 3_100_300, 300, new_crc if hk_grace_new else old_crc),
+        sync_line(52, 3_300_000),
+        hk_pcrc_line(52, 3_300_300, 300, new_crc if hk_late_new else old_crc),
+    ]
+    return lines
+
+
+def test_uplink_accepts_cal_ack_before_or_after_and_hk_within_250_ms() -> None:
+    for ack_new in (False, True):
+        for hk_grace_new in (False, True):
+            ok, detail = run(cal_uplink_log(ack_new, hk_grace_new))["uplink"]
+            assert ok, (ack_new, hk_grace_new, detail)
+
+
+def test_uplink_fails_hk_with_old_crc_after_250_ms_and_names_the_cal() -> None:
+    ok, detail = run(cal_uplink_log(hk_late_new=False))["uplink"]
+    assert not ok
+    assert "HK 52: param_crc 0x1634, expected 0x0CF9 after CAL id 1 (correction -212 Pa)" in detail
+
+
+def test_uplink_fails_when_the_cal_table_is_not_in_the_crc() -> None:
+    # The old parameter-only CRC (0x41e8) omits the 256 zero calibration bytes even at boot.
+    lines = uplink_log()
+    lines[1] = hk_pcrc_line(50, 590_300, 300, 0x41E8)
+    ok, detail = run(lines)["uplink"]
+    assert not ok
+    assert "HK 50: param_crc 0x41E8, expected 0x1634" in detail
 
 
 def test_uplink_passes_when_every_cmd_is_acked_in_order_with_matching_crc() -> None:
@@ -412,7 +455,8 @@ def trace_line(events: list[tuple[int, int, int, int]]) -> str:
     ev = " ".join(
         halo_ref.trace_event_pack(halo_ref.TraceEvent(*e)).hex() for e in events
     )
-    return f"HALO_EV t=9500000 trace count={len(events)} t_us=9500000 ev={ev}"
+    cmd = cmd_line(1, halo_ref.OP_TRACE, 0, 9_500_000)
+    return f"{cmd}\nHALO_EV t=9500000 trace count={len(events)} t_us=9500000 ev={ev}"
 
 
 def test_trace_passes_for_64_paired_events() -> None:

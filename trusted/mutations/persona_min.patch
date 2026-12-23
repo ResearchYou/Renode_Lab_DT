@@ -56,32 +56,17 @@
  K_SEM_DEFINE(sci_tick, 0, 16);
 --- a/src/meteo.c
 +++ b/src/meteo.c
-@@ -32,9 +32,8 @@
-     k_sem_give(&cal_tick);
- }
- 
--/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs with
-- * info_lock held, like the publish below (about 5 ms of CPU: the 64 atmosphere model
-- * evaluations). */
-+/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. About 5 ms
-+ * of CPU: the 64 atmosphere model evaluations. Runs without info_lock so HK is not blocked. */
- static void meteo_calibrate(void)
- {
-     uint32_t stamp = k_uptime_get_32();
-@@ -65,17 +64,16 @@
-     logbook_add_cal(stamp);
- }
- 
--/* One meteo cycle: updates the published snapshot in place under info_lock. A CAL command is
-- * serviced at the first 100 ms tick after the frame was received (with a few ms of margin
-- * for the link and receiver latency). */
-+/* One meteo cycle: a pending CAL rebuilds the calibration table, then the
-+ * standard-atmosphere model is evaluated and the snapshot stored. Only the final snapshot
-+ * store is done under info_lock; CAL and the model run outside so HK is never blocked by the
-+ * long computation. */
- static void meteo_update(uint32_t boundary)
- {
-     uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
+@@ -62,6 +62,9 @@
+         params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
+     }
+     params_cal_end();
++    k_mutex_lock(&info_lock, K_FOREVER);
++    params_cal_commit();
++    k_mutex_unlock(&info_lock);
+     /* the calibration table is part of the persisted configuration image */
+     params_persist();
+     cal_count++;
+@@ -77,8 +80,6 @@
      uint16_t seq = (uint16_t)(t_ms / METEO_PERIOD_MS);
      struct meteo_snapshot snap;
  
@@ -90,7 +75,7 @@
      if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
          uint32_t cal_tick_ms =
              ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
-@@ -91,11 +89,13 @@
+@@ -94,11 +95,13 @@
      snap.t_ms = t_ms;
      snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
      snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
@@ -106,3 +91,90 @@
  }
  
  void meteo_thread(void *p1, void *p2, void *p3)
+--- a/src/params.c
++++ b/src/params.c
+@@ -10,7 +10,11 @@
+ /* The configuration image holds the 64-entry parameter table, the calibration table and
+  * zero padding, 4 KB in all: what the service tool reads back over a debug probe. */
+ static uint32_t param_table[HALO_PARAMS_COUNT];
+-static uint32_t cal_table[CAL_POINTS];
++/* The calibration table is built in cal_staging and installed by swapping the active buffer, so
++ * a reader never sees a half-written table. */
++static uint32_t cal_tables[2][CAL_POINTS];
++static uint32_t cal_staging[CAL_POINTS];
++static volatile uint32_t cal_active;
+ static uint8_t config_image[CONFIG_IMAGE_BYTES];
+ static uint32_t config_crc;
+ static volatile uint16_t param_crc_state;
+@@ -18,7 +22,9 @@
+ void params_init(void)
+ {
+     memset(param_table, 0, sizeof(param_table));
+-    memset(cal_table, 0, sizeof(cal_table));
++    memset(cal_tables, 0, sizeof(cal_tables));
++    memset(cal_staging, 0, sizeof(cal_staging));
++    cal_active = 0u;
+     memset(config_image, 0, sizeof(config_image));
+     config_crc = 0;
+     param_crc_state = 0xFFFFu;
+@@ -55,10 +61,11 @@
+ uint16_t params_crc(void)
+ {
+     uint16_t crc = param_crc_state;
++    uint32_t active = cal_active;
+ 
+     for (uint32_t i = 0; i < CAL_POINTS; i++) {
+         for (unsigned shift = 0; shift < 32u; shift += 8u) {
+-            crc = halo_crc16_update(crc, (uint8_t)(cal_table[i] >> shift));
++            crc = halo_crc16_update(crc, (uint8_t)(cal_tables[active][i] >> shift));
+         }
+     }
+     return crc;
+@@ -71,7 +78,7 @@
+ void params_cal_set(uint32_t index, uint32_t value)
+ {
+     if (index < CAL_POINTS) {
+-        cal_table[index] = value;
++        cal_staging[index] = value;
+     }
+ }
+ 
+@@ -79,10 +86,10 @@
+ void params_cal_verify(uint32_t index, uint32_t value)
+ {
+     if (index < CAL_POINTS) {
+-        uint32_t ref = cal_table[index];
++        uint32_t ref = cal_staging[index];
+ 
+         if (value > ref + 4u || ref > value + 4u) {
+-            cal_table[index] = value;
++            cal_staging[index] = value;
+         }
+     }
+ }
+@@ -91,10 +98,13 @@
+ {
+ }
+ 
+-/* The starter builds the table in place under info_lock; the reference installs a staged table
+- * under the short lock before calling this. */
++/* Install the built calibration table in one short step (the caller holds info_lock). */
+ void params_cal_commit(void)
+ {
++    uint32_t next = cal_active == 0u ? 1u : 0u;
++
++    memcpy(cal_tables[next], cal_staging, sizeof(cal_staging));
++    cal_active = next;
+ }
+ 
+ /* CRC-32 (IEEE 802.3, reflected, init and xorout 0xFFFFFFFF) of the configuration image,
+@@ -121,7 +131,7 @@
+ int params_persist(void)
+ {
+     memcpy(config_image, param_table, sizeof(param_table));
+-    memcpy(config_image + sizeof(param_table), cal_table, sizeof(cal_table));
++    memcpy(config_image + sizeof(param_table), cal_tables[cal_active], sizeof(cal_staging));
+     config_crc = image_crc32(config_image, sizeof(config_image));
+     return 0;
+ }
+\ No newline at end of file

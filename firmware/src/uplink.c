@@ -152,7 +152,7 @@ static void execute_cmd(const struct halo_cmd *m)
         break;
 #endif
     case HALO_OP_CAL:
-        meteo_request_cal();
+        meteo_request_cal((int32_t)m->arg);
         break;
     case HALO_OP_DUMP_LOG:
         k_sem_give(&dump_tick);

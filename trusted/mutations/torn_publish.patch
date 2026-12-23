@@ -1,3 +1,15 @@
+--- a/include/halo.h
++++ b/include/halo.h
+@@ -209,7 +209,8 @@
+     int16_t temp_cdeg;
+     uint16_t chk;
+ };
+-void infobus_publish_locked(const struct meteo_snapshot *snap);
++void infobus_publish_first(uint16_t seq, uint32_t t_ms);
++void infobus_publish_last(uint32_t pressure_pa, int16_t temp_cdeg, uint16_t chk, uint16_t seq);
+ void infobus_snapshot_locked(struct meteo_snapshot *snap);
+ uint16_t infobus_publish_seq(void);
+ 
 --- a/src/infobus.c
 +++ b/src/infobus.c
 @@ -12,10 +12,19 @@
@@ -23,21 +35,9 @@
  }
  
  void infobus_snapshot_locked(struct meteo_snapshot *snap)
---- a/include/halo.h
-+++ b/include/halo.h
-@@ -201,7 +201,8 @@
-     int16_t temp_cdeg;
-     uint16_t chk;
- };
--void infobus_publish_locked(const struct meteo_snapshot *snap);
-+void infobus_publish_first(uint16_t seq, uint32_t t_ms);
-+void infobus_publish_last(uint32_t pressure_pa, int16_t temp_cdeg, uint16_t chk, uint16_t seq);
- void infobus_snapshot_locked(struct meteo_snapshot *snap);
- uint16_t infobus_publish_seq(void);
- 
 --- a/src/meteo.c
 +++ b/src/meteo.c
-@@ -74,8 +74,10 @@
+@@ -82,8 +82,10 @@
  static void meteo_update(uint32_t boundary)
  {
      uint32_t t_ms = k_uptime_get_32() / METEO_PERIOD_MS * METEO_PERIOD_MS;
@@ -48,7 +48,7 @@
      if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
          uint32_t cal_tick_ms =
              ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
-@@ -87,14 +89,12 @@
+@@ -95,14 +97,12 @@
              k_sem_give(&cal_tick);
          }
      }

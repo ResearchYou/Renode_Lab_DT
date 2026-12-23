@@ -30,7 +30,7 @@
 \ No newline at end of file
 --- a/src/meteo.c
 +++ b/src/meteo.c
-@@ -74,7 +74,6 @@
+@@ -77,7 +77,6 @@
      uint16_t seq = (uint16_t)(t_ms / METEO_PERIOD_MS);
      struct meteo_snapshot snap;
  
@@ -38,7 +38,7 @@
      infobus_publish_begin_locked(seq, t_ms);
      if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
          uint32_t cal_tick_ms =
-@@ -95,7 +94,6 @@
+@@ -98,7 +97,6 @@
      snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
      infobus_publish_chk_locked(snap.chk);
      logbook_add_meteo(&snap);

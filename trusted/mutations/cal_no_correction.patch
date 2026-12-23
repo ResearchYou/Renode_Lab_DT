@@ -1,0 +1,11 @@
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -90,7 +90,7 @@
+ 
+         if ((int32_t)(boundary - cal_tick_ms) >= 0) {
+             k_sem_reset(&cal_tick);
+-            meteo_calibrate(cal_request_corr);
++            meteo_calibrate(0);
+         } else {
+             k_sem_give(&cal_tick);
+         }

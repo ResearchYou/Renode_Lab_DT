@@ -13,6 +13,7 @@ static uint32_t param_table[HALO_PARAMS_COUNT];
 static uint32_t cal_table[CAL_POINTS];
 static uint8_t config_image[CONFIG_IMAGE_BYTES];
 static uint32_t config_crc;
+static volatile uint16_t param_crc_state;
 
 void params_init(void)
 {
@@ -20,6 +21,13 @@ void params_init(void)
     memset(cal_table, 0, sizeof(cal_table));
     memset(config_image, 0, sizeof(config_image));
     config_crc = 0;
+    param_crc_state = 0xFFFFu;
+    for (uint32_t i = 0; i < HALO_PARAMS_COUNT; i++) {
+        for (unsigned shift = 0; shift < 32u; shift += 8u) {
+            param_crc_state = halo_crc16_update(param_crc_state,
+                                                (uint8_t)(param_table[i] >> shift));
+        }
+    }
 }
 
 int params_set(uint32_t arg)
@@ -30,16 +38,27 @@ int params_set(uint32_t arg)
         return HALO_STATUS_BAD_ARG;
     }
     param_table[index] = arg & 0xFFFFFFu;
+    {
+        uint16_t crc = HALO_CRC_INIT;
+
+        for (uint32_t i = 0; i < HALO_PARAMS_COUNT; i++) {
+            for (unsigned shift = 0; shift < 32u; shift += 8u) {
+                crc = halo_crc16_update(crc, (uint8_t)(param_table[i] >> shift));
+            }
+        }
+        param_crc_state = crc;
+    }
     return HALO_STATUS_OK;
 }
 
+/* CRC-16 over the 256-byte parameter table followed by the 256-byte calibration table. */
 uint16_t params_crc(void)
 {
-    uint16_t crc = HALO_CRC_INIT;
+    uint16_t crc = param_crc_state;
 
-    for (uint32_t i = 0; i < HALO_PARAMS_COUNT; i++) {
+    for (uint32_t i = 0; i < CAL_POINTS; i++) {
         for (unsigned shift = 0; shift < 32u; shift += 8u) {
-            crc = halo_crc16_update(crc, (uint8_t)(param_table[i] >> shift));
+            crc = halo_crc16_update(crc, (uint8_t)(cal_table[i] >> shift));
         }
     }
     return crc;
@@ -69,6 +88,12 @@ void params_cal_verify(uint32_t index, uint32_t value)
 }
 
 void params_cal_end(void)
+{
+}
+
+/* The starter builds the table in place under info_lock; the reference installs a staged table
+ * under the short lock before calling this. */
+void params_cal_commit(void)
 {
 }
 

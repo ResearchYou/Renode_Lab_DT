@@ -1,5 +1,5 @@
---- a/src/bus_sched.c	2026-12-16 15:51:40.484092288 +0200
-+++ b/src/bus_sched.c	2026-12-16 15:51:43.391811058 +0200
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
 @@ -8,8 +8,8 @@
  
  static const struct device *const bus_uart = DEVICE_DT_GET(DT_NODELABEL(usart3));
@@ -33,8 +33,8 @@
      halo_hk_pack(&hk, payload);
      len = halo_frame_build(HALO_T_HK, payload, sizeof(payload), frame_buf, sizeof(frame_buf));
      for (size_t i = 0; i < len; i++) {
---- a/src/infobus.c	2026-12-16 15:51:40.483433967 +0200
-+++ b/src/infobus.c	2026-12-16 15:51:43.391731097 +0200
+--- a/src/infobus.c
++++ b/src/infobus.c
 @@ -5,10 +5,9 @@
  #include "log_share.h"
  
@@ -61,8 +61,29 @@
      return seq;
  }
 \ No newline at end of file
---- a/src/logbook.c	2026-12-16 15:51:40.483537738 +0200
-+++ b/src/logbook.c	2026-12-16 15:51:43.391892402 +0200
+--- a/src/log_share.h
++++ b/src/log_share.h
+@@ -12,8 +12,7 @@
+  * Shared kernel objects of the flight software. Frames arrive on both UARTs at any time, so
+  * the receivers, the worker threads and the logbook share these symbols (defined in main.c).
+  *
+- *   info_lock   k_mutex that guards the published meteo snapshot (infobus.c); lock order is
+- *               info_lock then log_lock, never the other way round
++ *   info_lock   guards the published meteo snapshot (infobus.c)
+  *   log_lock    guards the logbook ring (logbook.c)
+  *   sync_tick   given by the halobus receiver for every SYNC frame
+  *   sci_tick    given by the halolink receiver for every new science block
+@@ -21,7 +20,7 @@
+  *   dump_tick   given by the command handler for DUMP_LOG
+  *   trace_tick  given by the command handler for TRACE
+  */
+-extern struct k_mutex info_lock;
++extern struct k_sem info_lock;
+ extern struct k_mutex log_lock;
+ extern struct k_sem sync_tick;
+ extern struct k_sem sci_tick;
+--- a/src/logbook.c
++++ b/src/logbook.c
 @@ -62,34 +62,27 @@
      return LOGBOOK_ENTRIES;
  }
@@ -128,29 +149,8 @@
  }
  
  /* The logbook thread: waits for a DUMP_LOG request and flushes the logbook. */
---- a/src/log_share.h	2026-12-16 15:51:40.483614692 +0200
-+++ b/src/log_share.h	2026-12-16 15:51:43.391968595 +0200
-@@ -12,8 +12,7 @@
-  * Shared kernel objects of the flight software. Frames arrive on both UARTs at any time, so
-  * the receivers, the worker threads and the logbook share these symbols (defined in main.c).
-  *
-- *   info_lock   k_mutex that guards the published meteo snapshot (infobus.c); lock order is
-- *               info_lock then log_lock, never the other way round
-+ *   info_lock   guards the published meteo snapshot (infobus.c)
-  *   log_lock    guards the logbook ring (logbook.c)
-  *   sync_tick   given by the halobus receiver for every SYNC frame
-  *   sci_tick    given by the halolink receiver for every new science block
-@@ -21,7 +20,7 @@
-  *   dump_tick   given by the command handler for DUMP_LOG
-  *   trace_tick  given by the command handler for TRACE
-  */
--extern struct k_mutex info_lock;
-+extern struct k_sem info_lock;
- extern struct k_mutex log_lock;
- extern struct k_sem sync_tick;
- extern struct k_sem sci_tick;
---- a/src/main.c	2026-12-16 15:51:40.483856937 +0200
-+++ b/src/main.c	2026-12-16 15:51:48.684596515 +0200
+--- a/src/main.c
++++ b/src/main.c
 @@ -4,8 +4,7 @@
   * Threads, priorities from docs/SCENARIO.md section 4 (lower number = higher priority):
   *
@@ -170,22 +170,29 @@
  K_MUTEX_DEFINE(log_lock);
  K_SEM_DEFINE(sync_tick, 0, 1);
  K_SEM_DEFINE(sci_tick, 0, 16);
---- a/src/meteo.c	2026-12-16 15:51:40.483703536 +0200
-+++ b/src/meteo.c	2026-12-16 15:51:43.391633487 +0200
-@@ -32,9 +32,9 @@
-     k_sem_give(&cal_tick);
- }
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -37,8 +37,8 @@
  
--/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs outside
-- * info_lock (about 5 ms of CPU: the 64 atmosphere model evaluations), so meteo cannot hold the
-- * snapshot lock across it. */
-+/* Rebuild the 64-point calibration table p(20000 + 250 i) and log the event. Runs with
-+ * info_lock held, like the publish below (about 5 ms of CPU: the 64 atmosphere model
-+ * evaluations). */
- static void meteo_calibrate(void)
+ /* Rebuild the 64-point calibration table
+  *   cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + correction, T = 216.65 + 0.25 i
+- * (halo.h) and log the event. Runs outside info_lock (about 5 ms of CPU: the 64 atmosphere model
+- * evaluations); only installing the finished table takes the short info_lock. */
++ * (halo.h) and log the event. Runs with info_lock held, like the publish below (about 5 ms of
++ * CPU: the 64 atmosphere model evaluations). */
+ static void meteo_calibrate(int32_t correction)
  {
      uint32_t stamp = k_uptime_get_32();
-@@ -65,17 +65,16 @@
+@@ -65,25 +65,23 @@
+         params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
+     }
+     params_cal_end();
+-    k_mutex_lock(&info_lock, K_FOREVER);
+     params_cal_commit();
+-    k_mutex_unlock(&info_lock);
+     /* the calibration table is part of the persisted configuration image */
+     params_persist();
+     cal_count++;
      logbook_add_cal(stamp);
  }
  
@@ -193,8 +200,7 @@
 - * standard-atmosphere model is evaluated and the finished snapshot published under the short
 - * info_lock. The logbook entry is added under log_lock after the lock is released, so the
 - * meteo task holds info_lock and log_lock one at a time. A CAL command is serviced at the
-- * first 100 ms tick after the frame was received (with a few ms of margin for the link and
-- * receiver latency). */
+- * first 100 ms tick after the frame was received. */
 +/* One meteo cycle: a pending CAL rebuilds the calibration table, then the
 + * standard-atmosphere model is evaluated and the snapshot published. The whole cycle runs
 + * under info_lock. A CAL command is serviced at the first 100 ms tick after the frame was
@@ -208,7 +214,7 @@
      if (k_sem_take(&cal_tick, K_NO_WAIT) == 0) {
          uint32_t cal_tick_ms =
              ((cal_request_ms + CAL_REQUEST_MARGIN_MS) / METEO_PERIOD_MS + 1u) * METEO_PERIOD_MS;
-@@ -92,10 +91,9 @@
+@@ -100,10 +98,9 @@
      snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
      snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
      snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
