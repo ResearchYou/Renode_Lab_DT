@@ -6,6 +6,7 @@ set -euo pipefail
 
 SRC_DIR=/workspace/firmware
 BUILD_DIR=/workspace/build
+OUTPUT_DIR=/workspace/output
 USER_DIR=/tmp/firmware-user
 UNTRUSTED_UID=65534
 UNTRUSTED_GID=65534
@@ -51,30 +52,35 @@ mkdir -p "$USER_DIR/home" "$USER_DIR/firmware"
 cp -R "$SRC_DIR/." "$USER_DIR/firmware/"
 chown -R "$UNTRUSTED_UID:$UNTRUSTED_GID" "$USER_DIR"
 
+mkdir -p "$OUTPUT_DIR"
+rm -f "$OUTPUT_DIR/build.log"
+
 if ! as_user "make -C '$USER_DIR/firmware' BUILDDIR='$USER_DIR/firmware/build' -j$(nproc)" \
         >"$USER_DIR/build.log" 2>&1; then
     kill_user_procs || true
+    cp "$USER_DIR/build.log" "$OUTPUT_DIR/build.log" 2>/dev/null || true
     cat "$USER_DIR/build.log"
     echo "build of $SRC_DIR failed" >&2
     exit 1
 fi
 cat "$USER_DIR/build.log"
+cp "$USER_DIR/build.log" "$OUTPUT_DIR/build.log" 2>/dev/null || true
 
 # --- Trusted phase: no process of uid 65534 is left alive before anything is copied out.
 kill_user_procs
 
 ELF="$USER_DIR/firmware/build/token.elf"
 if [ -L "$ELF" ] || [ ! -f "$ELF" ]; then
-    echo "token.elf missing or not a regular file: $ELF" >&2
+    echo "token.elf missing or not a regular file: $ELF" | tee -a "$OUTPUT_DIR/build.log" >&2
     exit 1
 fi
 size=$(stat -c %s "$ELF")
 if [ "$size" -le 4 ] || [ "$size" -gt "$MAX_ELF_SIZE" ]; then
-    echo "token.elf has an unexpected size: $size bytes" >&2
+    echo "token.elf has an unexpected size: $size bytes" | tee -a "$OUTPUT_DIR/build.log" >&2
     exit 1
 fi
 if [ "$(head -c 4 "$ELF" | od -An -tx1 | tr -d ' \n')" != "7f454c46" ]; then
-    echo "token.elf is not an ELF file" >&2
+    echo "token.elf is not an ELF file" | tee -a "$OUTPUT_DIR/build.log" >&2
     exit 1
 fi
 

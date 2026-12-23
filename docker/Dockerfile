@@ -13,6 +13,10 @@ ARG RENODE_VERSION=1.15.3
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PATH="/opt/renode:${PATH}"
+ENV PYTHONPATH=/opt/labkit
+
+# labkit (results.json + report.html + Renode helpers) comes from the shared base image.
+COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1 /opt/labkit /opt/labkit
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -46,11 +50,13 @@ RUN mkdir -p /opt/renode/svd \
     && ! grep -rq 'dl.antmicro.com/projects/renode/svd/STM32F40x' /opt/renode/platforms
 
 # Create working directories
-RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode
+RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode \
+    /workspace/harness
 
 WORKDIR /workspace
 
 COPY docker/scripts/ /workspace/scripts/
+COPY harness/ /workspace/harness/
 COPY renode/ /workspace/renode/
 COPY firmware/ /workspace/firmware/
 # Pristine copies: the persona harness and the IDE seed participant workspaces from these.
@@ -60,11 +66,12 @@ COPY --from=report-build /app/dist/index.html /workspace/scripts/report_template
 # Participant builds run as uid 65534 (docker/scripts/build_firmware.sh): the trusted trees
 # and the ELF drop point are root-owned and not group/other writable; only /workspace/firmware
 # stays writable for the IDE and the participant's own builds.
-RUN chmod +x /workspace/scripts/*.sh \
-    && chown -R root:root /workspace/scripts /workspace/renode /workspace/output /workspace/build \
+RUN chmod +x /workspace/scripts/*.sh /workspace/harness/*.py \
+    && chown -R root:root /workspace/scripts /workspace/harness /workspace/renode \
+        /workspace/output /workspace/build /workspace/firmware_seed /workspace/problem_seed \
+    && chmod -R go-w /workspace/scripts /workspace/harness /workspace/renode \
         /workspace/firmware_seed /workspace/problem_seed \
-    && chmod -R go-w /workspace/scripts /workspace/renode /workspace/firmware_seed /workspace/problem_seed \
-    && chmod 0755 /workspace/output /workspace/build \
+    && chmod 0755 /workspace/output /workspace/build /workspace/harness \
     && chmod 0777 /workspace/firmware
 
 ENTRYPOINT ["/bin/bash"]
