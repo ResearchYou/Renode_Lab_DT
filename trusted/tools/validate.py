@@ -1199,6 +1199,9 @@ CHECK_ORDER = [
 ]
 
 
+STARTER_BASELINE = ["mute-and-return", "two-hand", "estop-reset", "input-discrepancy"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("logs", type=Path, nargs="?",
@@ -1216,6 +1219,10 @@ def main(argv: list[str] | None = None) -> int:
     output_dir = args.output or args.output_pos or Path("/workspace/output")
     segs = load_segments(logs_dir)
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="segment-logs")
+    # Checks the untouched starter already passes (run ps07-rv-starter); the report shows
+    # the participant's own progress beside the raw score. Same list as scenario.yaml.
+    if hasattr(results, "baseline"):
+        results.baseline(STARTER_BASELINE)
     results.run_info(logs=str(logs_dir), segments="P,N,E")
     results.build(logs_dir.is_dir(), log_path=None)
     metrics: dict[str, Any] = {}
