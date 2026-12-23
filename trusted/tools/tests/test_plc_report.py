@@ -481,6 +481,34 @@ def test_scada_mirror_bad_level_fails(tmp_path: Path) -> None:
     assert check(tmp_path, "scada-mirror").startswith("FAIL")
 
 
+def test_scada_mirror_value_between_two_plant_samples_of_a_fast_fall_passes(tmp_path: Path) -> None:
+    """The flow falls from 195 to 130 in 200 ms and the PLC mirrors 138, a value the plant had
+    inside the lag window: right, although no 50 ms sample of the plant is within 5 % of it."""
+    log = Log()
+    for stamp in range(10):
+        at = (stamp + 1) * 1_000_000
+        log.state(at - 400_000, lvl=1500, cl=70, tb=80, flow=195)
+        log.state(at - 200_000, lvl=1500, cl=70, tb=80, flow=130)
+        log.state(at, lvl=1500, cl=70, tb=80, flow=87)
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 138], at + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("PASS"), result
+
+
+def test_scada_mirror_flow_outside_the_window_range_fails(tmp_path: Path) -> None:
+    """A mirrored flow above everything the plant showed in the lag window is stale."""
+    log = Log()
+    for stamp in range(10):
+        at = (stamp + 1) * 1_000_000
+        log.state(at - 400_000, lvl=1500, cl=70, tb=80, flow=195)
+        log.state(at - 200_000, lvl=1500, cl=70, tb=80, flow=130)
+        log.state(at, lvl=1500, cl=70, tb=80, flow=87)
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 400], at + 500)
+    log.write(tmp_path)
+    assert check(tmp_path, "scada-mirror").startswith("FAIL")
+
+
 def test_level_in_band_after_grace_passes(tmp_path: Path) -> None:
     log = Log()
     plant_states(log, lvl=1500)
@@ -831,10 +859,10 @@ def test_scada_mirror_passing_with_a_failing_sample_states_allowance(tmp_path: P
     """One bad sample in ten still passes at the 90 % threshold; the detail names the sample
     and states the 10 % allowance."""
     log = Log()
-    for stamp in range(10):
+    for stamp in range(11):
         at = (stamp + 1) * 1_000_000
         log.state(at, lvl=1500, cl=70, tb=80, flow=3000)
-        lvl = 1600 if stamp == 0 else 1500
+        lvl = 1600 if stamp == 2 else 1500  # the 1 s sample is start-up and not counted
         log.hmi_all([0, 1, stamp, lvl, 72, 85, 3050], at + 500)
     log.write(tmp_path)
     result = check(tmp_path, "scada-mirror")
