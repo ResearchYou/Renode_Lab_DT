@@ -159,6 +159,7 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     log.frame(2, "0286" + "0601" + "0000" + "0000", 14_600_000)  # its echo
     log.apply(2, 0, 260, 14_600_000)
     
+    log.apply(2, 0, 191, 12_194_000)  # the post-F2 reset to the 190 mL/h base
     log.frame(5, "05060002", 25_700_000)  # the request under the burst merges with it
     log.fault(5, "F5", 25_720_000)
     log.frame(3, TANK, 25_300_000, gap=20_000)
@@ -580,6 +581,7 @@ def test_failsafe_dose_180_passes(tmp_path: Path) -> None:
     for index in range(1, 151):
         at = index * 200_000
         log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     assert check(tmp_path, "failsafe-dose").startswith("PASS")
 
@@ -589,8 +591,24 @@ def test_failsafe_dose_late_fails(tmp_path: Path) -> None:
     for index in range(1, 151):
         at = index * 200_000
         log.state(at, ds=180 if 10_200_000 <= at < 12_000_000 else 190)
+    log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     assert check(tmp_path, "failsafe-dose").startswith("FAIL")
+
+
+def test_failsafe_recovery_reset_missing_fails(tmp_path: Path) -> None:
+    """The analyzer returns at 12 s but the first dose write is still 181 mL/h: the integrator
+    was not reset to the 190 mL/h base with dt = 0."""
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.apply(2, 0, 181, 12_174_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("FAIL")
+    assert "first dose after 12.0 s 181 mL/h at 12.17 s" in result
+    assert "limit 190..195 mL/h" in result
 
 
 def test_pump_cycling_within_limit_passes(tmp_path: Path) -> None:
@@ -752,6 +770,7 @@ def test_failsafe_dose_allowed_early_sample_names_time_values_and_allowance(tmp_
         if at == 9_200_000:
             ds = 190
         log.state(at, ds=ds)
+    log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("PASS"), result
@@ -766,6 +785,7 @@ def test_failsafe_dose_late_sample_names_time_and_both_values(tmp_path: Path) ->
         at = index * 200_000
         ds = 180 if 10_200_000 <= at < 12_000_000 else 190
         log.state(at, ds=ds)
+    log.apply(2, 0, 191, 12_194_000)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("FAIL"), result
