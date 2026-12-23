@@ -212,3 +212,55 @@ append, how to find the newest, when to compact), about 30-40 lines; say in prob
 `persist_state` first and run (the log shows the records being written even before
 `restore_state` exists). Then round 6 with the same six. Sessions stay 60 minutes: the level
 has to fit a lab slot, not the other way round.
+
+## Rounds 6 and 7 (2026-12-15 and 2026-12-16): result directories lost
+
+Images `yubikey:l3c` (6 sessions) and `yubikey:bt02` (6 sessions). The orchestrator host was
+wiped before these were pushed; the cluster's run records show 6 of 6 passed in both, at twin
+run 2-3 on `l3c` and 1-2 on `bt02` ([../RECOVERED-ROUNDS.md](../RECOVERED-ROUNDS.md)). `bt02`
+is the tree with yk-08's change (record format and helpers given, order of work stated).
+
+## Round 8: level 3 on `yk08` (2026-12-23 09:16Z)
+
+Image `renode-lab/yubikey:yk08` (yubikey ce321a3: `bt02`'s lab plus results.json and report
+through labkit; the participant surface is unchanged from `bt02`). Six personas, 60-minute
+sessions in 20-minute blocks, seven hints, on FEP DeepSeek V4.1 Flash from relay
+(`factory/personas/run-block.sh`). Directories `yk08--*`.
+
+| Persona | Background | Lines | Blocks | Runs (checks) | Infra | Hints | SUS | NPS | End |
+|---|---|---|---|---|---|---|---|---|---|
+| Ana Georgescu | senior Zephyr engineer | 48 | 1 | 28/28 | 0 | 0 | 92.5 | 8 | passed, run 1 |
+| Andrei Ionescu | embedded master's student | 45 | 1 | 28/28 | 0 | 0 | 72.5 | 6 | passed, run 1 |
+| Cristian Neagu (novice) | full-stack, no bare metal | 40 | 1 | 25/28, 28/28 | 0 | 0 | 75.0 | 8 | passed, run 2 |
+| Darius Stan (novice) | first-year CS, Python only | 44 | 2 | 25/28, 28/28 | 0 | 0 | 67.5 | 7 | passed, run 2 |
+| Ioana Popescu (novice) | second-year CS | 40 | 3 | 25/28, 28/28 | 5 | 0 | 70.0 | 7 | passed, run 2 (7th attempt) |
+| Sofia Martins | Erasmus ECE student | 56 | 3 | 25/28, 28/28 | 4 | 0 | 57.5 | 6 | passed, run 2 (6th attempt) |
+
+Six of six passed (round 5: two of six), with 40-56 changed lines instead of 99-199, and
+nobody asked for a hint. Mean SUS 72.5 (round 5: 45.4). Four of the six followed the order
+problem.md gives (persist first, run, see the three power-cut checks fail, then restore).
+Everyone rated difficulty 2 of 5 except Ioana (3).
+
+The cluster master ran out of memory during the round (ledger, "cloud_s1 ran out of memory"):
+a 35-second run took 477-1067 s of wall time to come back, and nine `run-twin` calls of Ioana
+and Sofia ended as platform failures in about 1 s. The harness did not count them against the
+run budget, but each of the two lost about 20 session minutes; Sofia's SUS (57.5, the lowest)
+names it as the worst moment. Their numbers describe the outage as much as the lab.
+
+Claims checked against the code (yubikey ce321a3):
+
+| Finding | Source | Verdict | Action |
+|---|---|---|---|
+| The log is flooded with `flash_controller: Unhandled write ... PSIZE/PG` warnings | Ana, Andrei, Cristian, Darius, Ioana (worst moment for four) | **Real.** 118 of the 296 lines of Andrei's passing run; problem.md explains them (line 280) but the log is still unreadable | yk-09: raise the log level of `sysbus.flash_controller` in the trusted `.resc` so only errors show |
+| The TODO comments give the algorithm | Andrei, Cristian, Darius, Sofia ("the comments basically wrote the C for me") | **Real**, and it is what yk-08 traded for fitting 60 minutes: the comment above `restore_state` lists every step (find newest, load, erase, write back to slot 0) | yk-09: keep the helpers, cut the comments down to what must hold after the function returns, move the steps into hints 3 to 6; then a round to see that novices still pass |
+| Erasing the sector at every accepted AUTH is not atomic and wears the flash | Ana, Andrei | **Real** (design of the level): a cut between erase and program loses the record, and the harness never cuts there | not this level: a level 4 idea (cut between erase and program, two-sector scheme); add one sentence to problem.md saying so |
+| "The twin could not start because of a platform problem" five times in a row | Ioana, Sofia | **Infra** (ours): the cluster master was out of memory. The message does not say whether the build was attempted | harness: say "your code was not built or run" in that message; cluster: keep the desktop updater off the master (owner) |
+| RM0090, YubiKey, HID, "compact" used without a definition | Sofia, Ioana, Darius | Real: none is in problem.md's glossary | yk-09: four glossary lines |
+| The worked example comes after the wall of rules | Darius | Real (problem.md order) | yk-09: move it up |
+| "Bare-metal STM32, not Zephyr as the session suggested" | Andrei | **False** for the lab: nothing in the brief or problem.md says Zephyr; it is the persona's own goal ("learn Zephyr for the CV") | none |
+
+What this says about the lab: yk-08's change did what round 5 asked for (the level fits a
+60-minute slot, and a first run comes early), but it overshot: with every step spelled out in
+the TODO comments the level is a transcription exercise for the two experienced personas and
+"ez" for a first-year. yk-09 moves the steps from the comments into the hint ladder, so a
+participant who needs them pays a hint for them, and quiets the log.

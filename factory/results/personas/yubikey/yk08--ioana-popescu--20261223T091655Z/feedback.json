@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "run-twin kept saying the twin could not start because of a platform problem, so I could not test restore_state for a long time", "minutes": 20, "resolved_by": "retrying run-twin in the next block"},
+    {"what": "after persist_state alone, the power-cut checks still failed with counter restarting at 1", "minutes": 10, "resolved_by": "implementing restore_state from the function comment"}
+  ],
+  "confusing_terms": ["record compaction", "flash compaction to slot 0", "PSIZE/PG Unhandled write warnings"],
+  "best_moment": "Seeing the boot log print restored counter=4 after the reset and then getting 28 of 28 checks passed.",
+  "worst_moment": "When run-twin refused to start several times in a row in the middle of the session and I thought I had broken something.",
+  "suggestions": [
+    "Make run-twin start reliably; the repeated platform failures wasted a lot of time.",
+    "Explain in the problem what 'compact' means before the TODO comment uses the word."
+  ],
+  "quote": "It is actually a nice lab once the simulator starts: the flash helpers are already there, so you mostly have to understand why the counter and the ring must survive a reset."
+}

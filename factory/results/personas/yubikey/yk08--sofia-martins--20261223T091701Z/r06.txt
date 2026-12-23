@@ -1,0 +1,296 @@
+============================================
+  STM32F4 Mock HID Security Token Challenge
+  Renode-based microcontroller emulation
+============================================
+
+=== Building STM32F4 mock HID token firmware ===
+make: Entering directory '/tmp/firmware-user/firmware'
+mkdir -p /tmp/firmware-user/firmware/build
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o /tmp/firmware-user/firmware/build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o /tmp/firmware-user/firmware/build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=/tmp/firmware-user/firmware/build/token.map -nostdlib -ffreestanding /tmp/firmware-user/firmware/build/main.o /tmp/firmware-user/firmware/build/startup.o -o /tmp/firmware-user/firmware/build/token.elf
+arm-none-eabi-size /tmp/firmware-user/firmware/build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   3820	      0	    300	   4120	   1018	/tmp/firmware-user/firmware/build/token.elf
+make: Leaving directory '/tmp/firmware-user/firmware'
+=== Build complete ===
+-rw-r--r--. 1 root root 31404 Dec 23 09:51 /workspace/build/token.elf
+
+=== Running STM32F4 mock HID token scenario in Renode ===
+09:51:32.7468 [INFO] Loaded monitor commands from: /opt/renode/scripts/monitor.py
+[0mRenode, version 1.15.3.18516 (03756cb5-202409171017)
+
+
+[31;1m(monitor) [0mi @/workspace/renode/run_test.resc
+
+09:51:32.9137 [INFO] Including script: /workspace/renode/run_test.resc
+09:51:33.4244 [INFO] System bus created.
+09:51:34.1938 [INFO] sysbus: Detected gzipped file, ungzipping.
+09:51:34.1986 [INFO] sysbus: Successfully ungzipped.
+09:51:34.2695 [INFO] sysbus: Loaded SVD: /tmp/renode-55/aca1bfe3-0bae-469f-85b3-3fba051214a2.tmp. Name: STM32F40x. Description: STM32F40x.
+A TS ToString get_TimeElapsed get_Domain Equals GetHashCode GetType .ctor TimeElapsed Domain
+A CPU get_Architecture get_MultiprocessingId get_Model get_PC set_PC get_IsHalted set_IsHalted get_Bus get_OnPossessedThread get_ExecutedInstructions SyncTime add_Halted remove_Halted get_TimeHandle Step get_ExecutionMode set_ExecutionMode get_Endianness get_State add_StateChanged remove_StateChanged Architecture MultiprocessingId Model PC IsHalted Bus OnPossessedThread ExecutedInstructions TimeHandle ExecutionMode Endianness State Halted StateChanged
+A MACH AddUserStateHook AppendDirtyAddresses AttachGPIO AttachGPIO AttachGPIO CheckRecorderPlayer EnableGdbLogging EnableProfiler GetAllNames GetAnyNameOrTypeName GetChildrenPeripherals GetClockSourceInfo GetLocalName GetNewDirtyAddressesForCore GetParentPeripherals GetPeripheralRegistrationPoints GetPeripheralsOfType GetPeripheralsOfType GetRegisteredPeripherals GetSystemBus HandleTimeDomainEvent HandleTimeDomainEvent HandleTimeDomainEvent HandleTimeDomainEvent HandleTimeProgress InitAtomicMemoryState IsRegistered ObtainManagedThread ObtainManagedThread ObtainPausedState Pause PauseAndRequestEmulationPause PlayFrom PostCreationActions RecordTo RegisterAsAChildOf RegisterBusController RequestReset RequestResetInSafeState Reset ScheduleAction SetLocalName Start StartGdbServer StartGdbServer StopGdbServer ToString TryGetAnyName TryGetBusController TryGetByName TryGetByName TryGetLocalName TryRestartTranslationBlockOnCurrentCpu UnregisterAsAChildOf UnregisterAsAChildOf UnregisterFromParent ExchangeRegistrationPointForPeripheral get_Item get_AtomicMemoryStatePointer get_ClockSource get_HasRecorder get_HasPlayer get_Profiler get_UserState set_UserState get_SystemBus get_PeripheralsGroups get_Platform set_Platform get_IsPaused get_ElapsedVirtualTime get_LocalTimeSource set_LocalTimeSource get_RealTimeClockDateTime get_RealTimeClockMode set_RealTimeClockMode get_RealTimeClockStart get_InternalPause add_MachineReset remove_MachineReset add_PeripheralsChanged remove_PeripheralsChanged add_RealTimeClockModeChanged remove_RealTimeClockModeChanged add_StateChanged remove_StateChanged Item AtomicMemoryStatePointer ClockSource HasRecorder HasPlayer Profiler UserState SystemBus PeripheralsGroups Platform IsPaused ElapsedVirtualTime LocalTimeSource RealTimeClockDateTime RealTimeClockMode RealTimeClockStart InternalPause MachineReset PeripheralsChanged RealTimeClockModeChanged StateChanged
+09:51:34.2909 [INFO] MOCK_USB_HOST: OUT seq=1 label=GET_INFO cmd=GET_INFO touch=0 nonce=0x00000000 challenge=101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F
+09:51:34.3029 [INFO] sysbus: Loading segment of 3820 bytes length at 0x8000000.
+09:51:34.3104 [INFO] sysbus: Loading segment of 300 bytes length at 0x20000000.
+Starting STM32F4 mock HID security-token scenario...
+09:51:34.5135 [INFO] cpu: Guessing VectorTableOffset value to be 0x8000000.
+09:51:34.5174 [INFO] cpu: Setting initial values: PC = 0x8000C6B, SP = 0x20020000.
+09:51:34.5183 [INFO] token: Machine started.
+09:51:34.5573 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [9] when writing value 0x20A. Tags: PSIZE (0x2).
+09:51:34.5583 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+09:51:34.5604 [INFO] mockUsb: MOCK_USB_HOST: WALL row=1 ROW_START_MS=0 ROW_END_MS=0 WALL_MS_SINCE_LAST=0 cpu_cycles=0
+09:51:34.5607 [INFO] mockUsb: MOCK_USB_HOST: IN seq=1 label=GET_INFO status=OK counter=0 crc=OK mac=OK
+09:51:34.5607 [INFO] mockUsb: MOCK_USB_HOST: CHECK GET_INFO OK expected_status=OK status=OK expected_counter=0 counter=0 mac=OK
+OK MOCK_USB_HOST: CHECKED GET_INFO OK
+09:51:34.5611 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=2 label=AUTH_FIRST cmd=AUTH touch=1 nonce=0x00000100 challenge=202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F
+09:51:34.5611 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+09:51:34.5617 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5617 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5617 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5618 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5618 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5618 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5618 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5619 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5619 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5619 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5619 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:51:34.5620 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+[... 1264 lines not shown here; the whole log is in logs/run-06.log ...]
+OK MOCK_USB_HOST: CHECKED STALE_BOUNDARY OK
+09:52:02.1420 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1420 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1420 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1421 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1421 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1421 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1421 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1421 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1421 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1422 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1422 [INFO] mockUsb: MOCK_USB_HOST: WALL row=22 ROW_START_MS=0 ROW_END_MS=0 WALL_MS_SINCE_LAST=0 cpu_cycles=0
+09:52:02.1422 [INFO] mockUsb: MOCK_USB_HOST: IN seq=21 label=STALE_BOUNDARY status=OK counter=14 crc=OK mac=OK
+09:52:02.1422 [INFO] mockUsb: MOCK_USB_HOST: CHECK STALE_BOUNDARY OK expected_status=OK status=OK expected_counter=14 counter=14 mac=OK
+09:52:02.1422 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=22 label=REPLAY_IN_WINDOW cmd=AUTH touch=1 nonce=0x00000104 challenge=2425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40414243
+09:52:02.1422 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+OK MOCK_USB_HOST: CHECKED REPLAY_IN_WINDOW OK
+09:52:02.1423 [INFO] mockUsb: MOCK_USB_HOST: WALL row=23 ROW_START_MS=0 ROW_END_MS=0 WALL_MS_SINCE_LAST=0 cpu_cycles=0
+09:52:02.1424 [INFO] mockUsb: MOCK_USB_HOST: IN seq=22 label=REPLAY_IN_WINDOW status=ERR_REPLAY counter=14 crc=OK mac=OK
+09:52:02.1424 [INFO] mockUsb: MOCK_USB_HOST: CHECK REPLAY_IN_WINDOW OK expected_status=ERR_REPLAY status=ERR_REPLAY expected_counter=14 counter=14 mac=OK
+09:52:02.1424 [INFO] mockUsb: MOCK_USB_HOST: OUT seq=23 label=AUTH_FRESH cmd=AUTH touch=1 nonce=0x0000010A challenge=2A2B2C2D2E2F303132333435363738393A3B3C3D3E3F40414243444546474849
+09:52:02.1424 [INFO] mockUsb: MOCK_USB_HOST: OUT_ACK
+09:52:02.1425 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1425 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1425 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1425 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1425 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1425 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1426 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1426 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1426 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1426 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1426 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1427 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1427 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1427 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1427 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1427 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1427 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1428 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1428 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1428 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1428 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1428 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1428 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1429 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1429 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1429 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1429 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1429 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1429 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1430 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1430 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1430 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1430 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1430 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1430 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1431 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1431 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1431 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1431 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1431 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1431 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1432 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1432 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1432 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1432 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1432 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1432 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1433 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1433 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1433 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1433 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1433 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1433 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1434 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1434 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1434 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1434 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1434 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1434 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1435 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1435 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1435 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1435 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1435 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1435 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1436 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1436 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1436 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1436 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1436 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+OK MOCK_USB_HOST: CHECKED AUTH_FRESH OK
+09:52:02.1437 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1437 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1437 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1437 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1437 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1437 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1438 [WARNING] flash_controller: Unhandled write to offset 0x10. Unhandled bits: [0, 9] when writing value 0x201. Tags: PG (0x1), PSIZE (0x2).
+09:52:02.1438 [INFO] mockUsb: MOCK_USB_HOST: WALL row=24 ROW_START_MS=0 ROW_END_MS=0 WALL_MS_SINCE_LAST=0 cpu_cycles=0
+09:52:02.1438 [INFO] mockUsb: MOCK_USB_HOST: IN seq=23 label=AUTH_FRESH status=OK counter=15 crc=OK mac=OK
+09:52:02.1438 [INFO] mockUsb: MOCK_USB_HOST: CHECK AUTH_FRESH OK expected_status=OK status=OK expected_counter=15 counter=15 mac=OK
+09:52:02.1438 [INFO] mockUsb: MOCK_USB_HOST: SCRIPT_DONE
+09:52:03.2919 [INFO] token: Machine paused.
+Scenario complete
+[;032mR[0m[;032me[0m[;032mn[0m[;032mo[0m[;032md[0m[;032me[0m[;032m [0m[;032mi[0m[;032ms[0m[;032m [0m[;032mq[0m[;032mu[0m[;032mi[0m[;032mt[0m[;032mt[0m[;032mi[0m[;032mn[0m[;032mg[0m[;032m
+[0m[;032m
+[0m[;032m
+[0m[0m[0m09:52:03.3154 [INFO] token: Disposed.
+
+=== Token UART Output ===
+TOKEN: boot YK-MOCK challenge-response
+TOKEN: resident secret loaded, touch-required auth enabled
+TOKEN: restored counter=0
+TOKEN: GET_INFO seq=1 status=OK
+TOKEN: persisted counter=1
+TOKEN: AUTH seq=2 touch=1 nonce=0x00000100 status=OK counter=1
+TOKEN: AUTH seq=3 touch=1 nonce=0x00000100 status=ERR_REPLAY
+TOKEN: persisted counter=2
+TOKEN: AUTH seq=4 touch=1 nonce=0x00000101 status=OK counter=2
+TOKEN: persisted counter=3
+TOKEN: AUTH seq=5 touch=1 nonce=0x00000102 status=OK counter=3
+TOKEN: persisted counter=4
+TOKEN: AUTH seq=6 touch=1 nonce=0x00000103 status=OK counter=4
+TOKEN: boot YK-MOCK challenge-response
+TOKEN: resident secret loaded, touch-required auth enabled
+TOKEN: restored counter=4
+TOKEN: persisted counter=5
+TOKEN: AUTH seq=7 touch=1 nonce=0x000000FF status=OK counter=5
+TOKEN: AUTH seq=8 touch=1 nonce=0x00000101 status=ERR_REPLAY
+TOKEN: AUTH seq=5 touch=1 nonce=0x00000102 status=ERR_REPLAY
+TOKEN: AUTH seq=9 touch=0 nonce=0x00000103 status=ERR_TOUCH
+TOKEN: BAD_CRC
+TOKEN: UNKNOWN_CMD
+TOKEN: persisted counter=6
+TOKEN: AUTH seq=12 touch=1 nonce=0x00000103 status=OK counter=6
+TOKEN: persisted counter=7
+TOKEN: AUTH seq=13 touch=1 nonce=0x00000103 status=OK counter=7
+TOKEN: persisted counter=8
+TOKEN: AUTH seq=14 touch=1 nonce=0x00000104 status=OK counter=8
+TOKEN: persisted counter=9
+TOKEN: AUTH seq=15 touch=1 nonce=0x00000105 status=OK counter=9
+TOKEN: persisted counter=10
+TOKEN: AUTH seq=16 touch=1 nonce=0x00000106 status=OK counter=10
+TOKEN: persisted counter=11
+TOKEN: AUTH seq=17 touch=1 nonce=0x00000107 status=OK counter=11
+TOKEN: persisted counter=12
+TOKEN: AUTH seq=18 touch=1 nonce=0x00000108 status=OK counter=12
+TOKEN: persisted counter=13
+TOKEN: AUTH seq=19 touch=1 nonce=0x00000109 status=OK counter=13
+TOKEN: AUTH seq=20 touch=1 nonce=0x00000100 status=ERR_REPLAY
+TOKEN: persisted counter=14
+TOKEN: AUTH seq=21 touch=1 nonce=0x00000103 status=OK counter=14
+TOKEN: AUTH seq=22 touch=1 nonce=0x00000104 status=ERR_REPLAY
+TOKEN: persisted counter=15
+TOKEN: AUTH seq=23 touch=1 nonce=0x0000010A status=OK counter=15
+TOKEN: SCRIPT COMPLETE
+
+=== Validation ===
+[PASS] Token boot
+[PASS] POWER_CUT
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[PASS] REPLAY_NEXT_SEQ
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[PASS] LOW_NONCE_NOT_FULL
+[PASS] REPLAY_DISTANCE_2
+[PASS] REPLAY_SAME_SEQ
+[PASS] REPLAY_NO_TOUCH
+[PASS] BAD_CRC_REPLAY
+[PASS] UNKNOWN_CMD
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] NONCE_LAST_BYTE
+[PASS] AUTH_104
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] AUTH_109
+[PASS] REPLAY_STALE
+[PASS] STALE_BOUNDARY
+[PASS] REPLAY_IN_WINDOW
+[PASS] AUTH_FRESH
+[PASS] Script completion
+
+=== Generating HTML report ===
+[report] HTML report saved -> /workspace/output/report.html
+[PASS] report.html written to /workspace/output
+
+=== Summary ===
+functional: 16 / 16 passed
+replay: 6 / 6 passed
+precedence: 2 / 2 passed
+
+>>> ALL TOKEN SECURITY CHECKS PASSED <<<
+
+LAB_RESULT scenario=yubikey variant=level3 passed=1 score=28/28 checks=28/28
+=== Report ===
+28 of 28 points
+[PASS] Token boot
+[PASS] POWER_CUT
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[PASS] REPLAY_NEXT_SEQ
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[PASS] LOW_NONCE_NOT_FULL
+    hint: The counter and replay ring must survive the reset in flash sector 1: persist on every accepted AUTH and restore at boot (docs/hints.md).
+[PASS] REPLAY_DISTANCE_2
+    hint: The counter and replay ring must survive the reset in flash sector 1: persist on every accepted AUTH and restore at boot (docs/hints.md).
+[PASS] REPLAY_SAME_SEQ
+    hint: The counter and replay ring must survive the reset in flash sector 1: persist on every accepted AUTH and restore at boot (docs/hints.md).
+[PASS] REPLAY_NO_TOUCH
+[PASS] BAD_CRC_REPLAY
+[PASS] UNKNOWN_CMD
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] NONCE_LAST_BYTE
+[PASS] AUTH_104
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] AUTH_109
+[PASS] REPLAY_STALE
+[PASS] STALE_BOUNDARY
+[PASS] REPLAY_IN_WINDOW
+[PASS] AUTH_FRESH
+[PASS] Script completion
+[PASS] report.html written to /workspace/output
+Full log: logs/run-06.log
+Full report: output/report.html
