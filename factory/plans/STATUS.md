@@ -44,7 +44,6 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
 | rmode | FEP | QuakeNet: Renode launch mode that is fast and small; image `quakenet:qn06` if found | `w3-rmode.txt` | 2ffdb594-d289-4a4b-aa40-9b9715e3995c | 110 min |
-| yk09 | FEP | YubiKey: round-8 findings (log noise, TODO comments, glossary); image `yubikey:yk09` | `w3-yk09.txt` | 51b94b46-0286-4d40-be26-6f7b408e47ec | 80 min |
 | hc06 | FEP | HALO: real `ide/problem/problem.md`; images `halo:hc06-l1`, `hc06-l2` | `w3-hc06.txt` | 243d4e86-fa72-4560-9e7b-6b1582059c6c | 80 min |
 | ps05 | FEP | PressGuard: the four missing checks and their trusted log lines | `w3-ps05.txt` | 00c31fb5-a636-4e1c-b778-8a77b9b60dd1 | 110 min |
 | bms07 | FEP | VoltChain: real `ide/problem/problem.md` (RP2040 placeholder today), `renode/` README, image `bms:bms07` | `w3-bms07.txt` | 99ddd7d2-507d-4924-8abe-874f29c0d8df | 80 min |
@@ -58,10 +57,18 @@ all five have ended: write the round into `results/personas/ghosttag/README.md` 
 round 8: clock minutes, lines, runs, first pass, hints, SUS, NPS; then findings, each checked
 against the files before it is believed).
 
+Persona round 9 on `yubikey:yk09` (level 3, the same six as round 8, 60-minute sessions in
+20-minute blocks) started 13:11 as a second background job; logs
+`~/lab-sessions/logs/ykr9-*.log`, surface `~/lab-sessions/surfaces/yubikey-yk09`, results in
+`results/personas/yubikey/`. Compare with round 8: mean SUS 72.5, difficulty 2 of 5 from
+everyone, 40-56 lines; the question is whether cutting the TODO comments made it a real
+exercise without losing anyone.
+
 cloud_s1 ran out of memory about 11:35-11:49 (gnome-software 9 GB, ledger); `packagekitd`
 (root) still runs there. If runs fail in bunches, look at `free -m` on cloud_s1 first.
 
-Done today (ledger): bms06 (bms a6412e6: native suite 95/95, scenario.yaml, 11 hints,
+Done today (ledger): yk09 (yubikey 864e5f1, image `yubikey:yk09`: no warning noise, contract
+comments, glossary), bms06 (bms a6412e6: native suite 95/95, scenario.yaml, 11 hints,
 measurements), qn05 (quakenet bfaa928, image `quakenet:qn05`: reference 6/6 in 182 s),
 gt17 (ghosttag 84152f4, image `ghosttag:gt17`), aql10 (aqualine 4f26b51, image
 `aqualine:aql10`, 22 checks full and 19 core), bms05 (bms 6622ac7, image `bms:bms05`:

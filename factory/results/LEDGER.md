@@ -556,3 +556,21 @@ field (all five runs recomputed); only `scenario.yaml` and `docs/` touched. Rema
 ladder gets specific quickly (hint 2 already gives the CRC parameters). Finding: VoltChain's
 `ide/problem/problem.md` is the same RP2040 placeholder as HALO's and `renode/` still holds
 two RP2040 scripts the participant can read; task bms07 dispatched for both.
+
+### yk09, YubiKey round-8 findings (FEP worker, 13:01-13:14)
+
+yubikey 864e5f1, pushed; image `renode-lab/yubikey:yk09`. Verified by the reviewer from the
+collected files:
+
+| Goal check | Result | Run |
+|---|---|---|
+| a. reference | exit 0, 28 of 28 | yk09-ref |
+| b. starter | exit 1; exactly `low_nonce_not_full`, `replay_distance_2`, `replay_same_seq` failed | yk09-starter |
+| c. log noise | 0 `Unhandled write` lines in both logs (276 and 296 lines); yk08-ref2 had 1234 | |
+| d. starter code | `firmware/main.c` identical to ce321a3 after stripping comments (409 lines) | |
+| e. hints, statement | 8 hints, no code fence; glossary has RM0090, YubiKey, HID, compact; worked example before the replay rules; the non-atomic sentence is in level 3 | |
+
+The `persist_state` and `restore_state` comments now say what must hold afterwards and no
+longer list the steps; the steps are hints 3 to 6. The persona hint file
+(`factory/personas/hints/stm32f4-yubikey-l3.md`) is now a copy of the scenario's
+`docs/hints.md`. Persona round 9 on `yk09` started 13:11 with the same six personas.

@@ -1,0 +1,36 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 280,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the uncertain slot rule and when the boot advances by 32 epochs versus just 16", "minutes": 35, "resolved_by": "rereading the lease table and worked example in problem.md"},
+    {"what": "The two-page journal write order and making sure a torn body slot is never written again", "minutes": 40, "resolved_by": "the journal dump in check output and the torn body sample test"}
+  ],
+  "confusing_terms": [
+    "ratchet / ratcheted key",
+    "torn write",
+    "uncertain slot",
+    "resume epoch vs RAM epoch",
+    "commit word",
+    "lease"
+  ],
+  "best_moment": "Seeing all 64 SipHash vectors pass on the very first check, and then the whole sample suite going green with zero failures.",
+  "worst_moment": "The first time ghost_state_boot existed but every journal test still failed with GHOST_ERR_STORAGE and all I could see was a wall of red text.",
+  "suggestions": [
+    "Add a small diagram showing which slots count as uncertain for the torn and corrupted cases.",
+    "Give one more sample test that prints the expected boot epoch for an uncertain journal, not just the minimum."
+  ],
+  "quote": "It looks scary at first with the CRC and two flash pages, but the worked record and the check command make it very doable if you go one TODO at a time."
+}
