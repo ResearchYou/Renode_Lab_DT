@@ -56,7 +56,7 @@ static enum mb_exc vfd_read_input(void *ctx, uint16_t addr, uint16_t *val)
         *val = plant_motor_temp_x10(plant);
         return MB_EX_NONE;
     case 2u:
-        *val = plant_fault_code(plant);
+        *val = plant_vfd_fault_code(plant);
         return MB_EX_NONE;
     default:
         return MB_EX_ILLEGAL_ADDRESS;

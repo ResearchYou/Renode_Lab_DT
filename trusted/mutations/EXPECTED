@@ -1,5 +1,5 @@
 # mutant: failed check ids (empty after colon = no check failed; SURVIVES/equivalent)
-alarm_one_bit_wrong:
+alarm_one_bit_wrong: alarm-word
 alarm_word_zero: hmi-heartbeat turbidity-interlock
 dose_constant: dose-response
 dose_no_antiwindup:

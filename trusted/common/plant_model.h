@@ -29,6 +29,16 @@
 /* Raw-water chlorine demand (1/min): the river turns as the morning peak starts. */
 #define PLANT_CL_DEMAND_STEP_S 17.0
 #define PLANT_CL_DEMAND_STEP 0.05
+/* A 0.9 s clean-water slug at 25.8 s: demand drops, so the chlorine residual climbs briefly
+ * out of the 0.50..1.00 band (alarm bit 4) after the 17 s dose-response window; the PI pulls
+ * the dose back. */
+#define PLANT_CL_DEMAND_DIP_START_S 25.8
+#define PLANT_CL_DEMAND_DIP_END_S 26.7
+#define PLANT_CL_DEMAND_DIP -0.8
+/* Scripted VFD over-temperature reply at 26.0..30.0 s (unit 1 FAULT_CODE 3); the pump is
+ * already off after the level reaches 1800 mm, so only the pump-fault alarm bit changes. */
+#define PLANT_VFD_FAULT_FROM_S 26.0
+#define PLANT_VFD_FAULT_TO_S 30.0
 #define PLANT_CL_DELAY_STEPS 150u
 #define PLANT_MOTOR_AMBIENT_C 25.0
 #define PLANT_MOTOR_TAU_S 30.0
@@ -95,6 +105,8 @@ double plant_raw_turbidity(double t);
 uint16_t plant_flow_x10(const struct plant_state *s);
 uint16_t plant_motor_temp_x10(const struct plant_state *s);
 uint16_t plant_fault_code(const struct plant_state *s);
+/* What unit 1 reports on FAULT_CODE: the plant fault plus the 23.0..24.5 s scripted overtemp. */
+uint16_t plant_vfd_fault_code(const struct plant_state *s);
 uint16_t plant_actual_dose(const struct plant_inputs *in);
 uint16_t plant_reagent_pct(const struct plant_state *s);
 uint16_t plant_level_mm(const struct plant_state *s);
