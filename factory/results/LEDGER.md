@@ -1165,3 +1165,28 @@ updates the published snapshot in place, field by field, across the cycle's work
 lock as today; new mutants `starter_no_lock` and `torn_publish` must fail `hk-consistent`;
 the document sentences are made true; the reference does not change. HALO persona round 3
 waits for it: a round on hc08 would test a lab with this hole.
+
+## HALO: four more shortcuts from the starter (18:37)
+
+Same method, same images (hc08), run by the orchestrator (`~/lab-runs/hc09pre/`). Each
+mutant is the starter with the lines named and nothing else.
+
+| Mutant (changed lines) | Level 1 | Level 2 |
+|---|---|---|
+| `info_lock` deleted (6) | **11 of 11** | 9 of 11: `hk-deadline`, `hk-latency` (frame 741 late by 5.6 ms) |
+| the call `meteo_calibrate()` removed (1) | **11 of 11** | 8 of 11: `hk-deadline`, `dump-log`, `no-safe-mode` (the level-2 bugs) |
+| `info_lock` and `log_lock` deleted (10) | not run | 9 of 11, as the first row |
+| meteo priority 10 to 7, above telemetry (1) | 9 of 11: `hk-deadline`, `hk-latency` | 7 of 11, as the starter |
+| `info_lock` deleted and meteo priority 7 (8) | not run | 9 of 11, as the first row |
+
+Second hole: **a firmware that never calibrates passes level 1.** The BC sends CAL at 3.0,
+3.5 and 4.0 s; the calibration is the 5 ms of work that causes the inversion; removing the
+call removes the symptom, and nothing in the run depends on the calibration having been
+done (the table it writes is the same every time, so `param_crc` does not move). The
+priority change alone does not pass, which is the behaviour the hints describe.
+
+Tasks: hc09 (lock, brief written) and then hc10 in the same worktree: give the calibration
+an effect the BC can check (the CAL request carries a value that changes the table, and
+`param_crc` in HK must match the BC's table within a stated time after each CAL), with the
+mutant "never calibrates" in `EXPECTED` failing `uplink` or a new check. hc10's brief is
+written after hc09 reports, because both touch `meteo.c`.
