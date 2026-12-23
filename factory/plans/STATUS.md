@@ -4,58 +4,58 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 11:20 (relay time).
+Last update: 2026-12-23 11:35 (relay time).
 
-**FEP restarts every day at 04:00 relay time and is down for about half an hour** (owner, 2026-12-23). Nothing that talks to the
-engine may be running across 04:00: cap or hold work dispatched after about 02:00, and after
-the restart check the engine is back before relaunching.
+**FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
+2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
+the engine may be running across 04:00: cap or hold work dispatched after about 02:00, and
+after the restart check the engine is back before relaunching (`curl /v1/models` on the
+tunnel with the owner token).
 
-**FEP is down since the 04:00 restart on 2026-12-23** (11:00: no reply on the tunnel, both
-engines down on the cloud_s3 exporter). First thing every check-in: `curl /v1/models` on the
-tunnel with the owner token; when it returns 200, relaunch the rest of the table below on FEP.
+**Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
+time (owner's rule), fallback only. The earlier `Authentication Fails (governor)` was a
+missing opencode v2 credential (`opencode auth list`), not a bad key. Balance 4.01 USD at
+11:14 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the
+cost into the ledger, do not dispatch there below 1 USD. The two tasks below started there
+while FEP was down and stay there until they end; nothing new goes there while FEP answers.
 
-**The metered provider works since 11:00** (`deepseek/deepseek-flash`, at most 2 workers at
-a time, owner's rule). The earlier `Authentication Fails (governor)` was a missing
-credential, not a bad key: opencode v2 does not read the old `auth.json`; the owner gave the
-key through a secret card and it is registered (`opencode auth list` shows DeepSeek). The
-account had 4.31 USD at 11:00: read the balance (`GET https://api.deepseek.com/user/balance`)
-at every check-in, write what the two workers cost into the ledger, and stop dispatching
-there below 1 USD.
+## Running
 
-Running since 11:00 on the metered provider (session `bfea6d0f-5c6f-47b3-9a2a-f6b85ff9a6d9`,
-task ids `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`):
+Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`.
+Briefs in `~/lab-reports/20261223/briefs/`, reports to `~/lab-reports/20261223/<tag>.md`,
+run outputs in `~/lab-runs/<tag>/`. Workers commit in their worktree and do not push; the
+reviewer runs the goal check in the brief (with `--collect /workspace/output`), then pushes.
 
-| Tag | Brief | uuid | Limit |
-|---|---|---|---|
-| ps04 | `w1-ps04.txt` | 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 (session `bfea6d0f-...`) | see brief |
-| bms05 | `w1-bms05.txt` | 601d3263-5cfc-4046-b6f0-0b7a50f0f8db (session `58f01572-af59-4465-9fa3-c0a0f16ec84e`, started 11:18) | see brief |
+| Tag | Provider | Scenario and task | Brief | Session, uuid | Started, limit |
+|---|---|---|---|---|---|
+| ps04 | metered | PressGuard: validator through labkit, fixtures, run_plant.sh fix | `w1-ps04.txt` | `bfea6d0f-5c6f-47b3-9a2a-f6b85ff9a6d9`, 7f683141-3b8b-48c2-a8ea-2efbd0419dd0 | 11:00 |
+| bms05 | metered | VoltChain: image `bms:bms05`, labkit harness, starter native tests compile | `w1-bms05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 601d3263-5cfc-4046-b6f0-0b7a50f0f8db | 11:13 |
+| sp05 | FEP | SkyPatch: gen_resc_gw default, validator on synthetic logs | `c-sp05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, b078e4e3-233d-4dae-ab87-6400c30850c9 | 11:30 |
+| aql10 | FEP | AquaLine: core level consistent, scenario.yaml, MEASUREMENTS.md; image `aqualine:aql10` | `w2-aql10.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 6646ecc1-08fc-4a4a-9a59-41716c368d84 | 11:30, 100 min |
+| hc05 | FEP | HALO: scenario.yaml, SCENARIO.md gaps, hints (two levels), MEASUREMENTS.md | `w2-hc05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, 7387a24b-f439-4a4b-913e-85b077b1e9a5 | 11:30, 80 min |
+| qn05 | FEP | QuakeNet: image `quakenet:qn05`, labkit harness, run_station.sh fixes, scenario.yaml | `w2-qn05.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, fb2a9756-e863-48de-ae75-7b997d29d05e | 11:30, 110 min |
+| gt17 | FEP | GhostTag: results.json and report through labkit; image `ghosttag:gt17` | `w2-gt17.txt` | `58f01572-af59-4465-9fa3-c0a0f16ec84e`, d7adfcbd-e657-4dfa-98b4-726bf3e1fbef | 11:30, 100 min |
 
-qn04 is done (ledger): starter, problem.md and 9 hints, goal check a-d passes, quakenet
-0be236a pushed. QuakeNet's next task (brief to write): image and labkit harness, plus the
-`run_station.sh` failure-branch fix. Balance 4.04 USD at 11:12.
+Persona round, YubiKey level 3 on `yubikey:yk08`, 60-minute sessions, 20-minute blocks, six
+personas (Andrei, Ana, Cristian, Ioana, Darius, Sofia): one background shell job of the
+orchestrator, id `bf52738fd`, started 11:33; logs `~/lab-sessions/logs/yk10-*.log`, results
+`factory/results/personas/yubikey/yk08--*`. When it ends: write the round into
+`results/personas/yubikey/README.md` and the ledger, commit. Sessions that ended on a
+launcher error are void (move them to `~/lab-sessions/void/`).
 
-Still to launch (on FEP when it answers; on the metered provider two at a time, next in
-order: sp05, quakenet image, aqualine, halo; briefs in `~/lab-reports/20261223/briefs/`):
+Done today (ledger): gt16 (ghosttag 105b9f4), yk08 (yubikey ce321a3), qn04 (quakenet
+0be236a), SkyPatch launcher fix (skypatch e87b6c0), HALO images `hc04-l1`/`hc04-l2`.
 
-| Tag | Brief | Worktree holds (uncommitted) |
-|---|---|---|
-| sp05 | `c-sp05.txt` (the w1 brief plus what the reviewer already fixed) | clean; `run_gateway.sh` fix committed |
-| aqualine | to write: core-level validator finding (`as-aql-image-reference-core`: reference fails `corrupt-frame-rejected`, `busy-retry`, `noise-resync`), contract inventory, measurements | clean |
-| halo | to write: contract inventory, hints.md, then a persona round on `hc04-l1` | clean |
-| personas | YubiKey level 3 on `yubikey:yk08` (make the surface `~/lab-sessions/surfaces/yubikey-yk08` first, the way `yubikey-bt02` was made), 60-minute sessions, 20-minute blocks: all six personas (Andrei's pass at run 1 was on `bt02`). Void sessions are in `~/lab-sessions/void/` | |
+After this wave, per scenario:
+- YubiKey: results of the round, fixes from feedback.
+- GhostTag: persona round 9 on `gt17`.
+- AquaLine: persona round 3 on `aql10` (hints `factory/personas/hints/stm32f4-aqualine.md`).
+- HALO: persona round 1 on `hc04-l1` with the new hints.
+- QuakeNet: mutation matrix, measurements, then a persona round on `qn05`.
+- PressGuard: starter and image. VoltChain: per bms05's report. SkyPatch: the three-station
+  stall and the polling test station (`rv-sp-n3-v120-stdin`).
 
-gt16 is done: the cut worker had written everything; reviewed against the goal check
-(manifest fields, 10 check labels equal to the validator's, 8 hints, every number equal to
-`metrics.json` of gt16-ref, gt16-starter and the as-gt ARM builds) and pushed as ghosttag
-105b9f4. GhostTag's next step is results.json through labkit, then persona round 9.
-
-HALO: `halo:hc04-l1` and `hc04-l2` verified (reference 11/11 on both, starters 9/11 and
-7/11; ledger).
-
-yk08 is done (ledger, check-in 09:14): the cut worker had written it all; goal check a-e
-passes on image `yubikey:yk08`; yubikey ce321a3 pushed. gt16 likewise (ghosttag 105b9f4).
-
-Reviewer work done while the engine is down (ledger, check-ins 05:14 to 09:14):
+Reviewer work done while the engine was down (ledger, check-ins 05:14 to 09:14):
 - SkyPatch: `run_gateway.sh` default and memory fixed and pushed (`rv-sp-n1-default`: PASS,
   0.77 GB). Three stations still fail: no transfer starts (`rv-sp-n3-v120-stdin`, all
   `bytes=0` at 120 virtual s) and the run takes 1083 s wall. sp05 (`c-sp05.txt`) keeps the
