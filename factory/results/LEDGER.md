@@ -1387,3 +1387,51 @@ the validator is qd03 (brief `w7-qd03.txt`, written).
 Base image rebuilt at 20:13 with labkit 1.1.0 (starter baseline), digest
 `sha256:9751...75e44f5f77`, 692 s (the toolchain layers were not cached on the build node).
 
+## hc09 review (2026-12-23 21:14)
+
+HALO, `halo/recovered` e99d821, pushed. Images `hc09-l1`, `hc09-l2`. My runs, `~/lab-runs/hc09rv/`:
+
+| Run | Result |
+|---|---|
+| `hc09-rv-nolock-l1` (my own deletion of the six take/give lines, not the worker's patch) | exit 1, 10 of 11: `hk-consistent` 11 of 990 frames with a bad `meteo_chk` (302-304, 353, 354, 393, ...); `hk-latency` p99 0.6 ms, max 1.1 ms |
+| `hc09-rv-nolock-l2` | exit 1, 8 of 11: `hk-consistent` 12 of 990, and the starter's level 2 failures |
+| `hc09-rv-ref-l1`, `-l2` | exit 0, 11 of 11; p99 0.6 ms, max 0.9 ms (hc08: the same) |
+| `hc09-rv-starter-l1` | exit 1, 9 of 11 (`hk-deadline`, `hk-latency`); first late frame 302 by 20.6 ms, max 24.0 ms (hc08: the same); `hk-consistent` 989 of 989 |
+| `hc09-rv-matrix` | 15 of 15 MATCH, 970 s |
+| `hc09-rv-nocal-l1` (the call `meteo_calibrate()` removed) | **exit 0, 11 of 11**: still open, task hc10 |
+
+Deleting the lock is no longer a solution at level 1; before hc09 it scored 11 of 11. The torn
+frames come in runs of two or three because the in-place update spans the 5 ms calibration
+and whatever preempts it. One shortcut is left and measured again: removing the calibration.
+hc10 (dispatched 21:15) gives the CAL command a correction and puts the table under
+`param_crc`, so the `uplink` check sees it.
+
+## qn07 review (2026-12-23 21:14)
+
+QuakeNet, `quakenet/recovered` 09be3d5, pushed. Image `qn07` digest `sha256:2196ea1c...`. My
+runs, `~/lab-runs/qn07rv/`:
+
+| Run | Result |
+|---|---|
+| `qn07-rv-ref` | exit 0, 6 of 6, 437 s; picks +69.9, +26.5, +6.5, +24.9, +82.4 ms; `logs/n7.log` 366 lines |
+| `qn07-rv-starter` | exit 1, 1 of 6 (as qn06), 207 s |
+| `qn07-rv-noconfirm` (my mutant: no confirmation at all, the worker's kept 10 samples) | exit 1, 4 of 6: `no-false-pick` and `pick-accuracy` fail with `evidence: S1 pick_t=25.902s trigger_t=26.140s ratio_at_trigger=4.00 consecutive_ge_4.0=43 samples p_arrival=36.983s` |
+
+The evidence line is the diagnostic four of four personas lacked in round 1: it says the ratio
+stayed above 4.0 for 43 samples, 11 s before the P wave, which is exactly the case the
+50-sample confirmation exists for. The rule itself is now in the statement (TODO 3), not only
+in hint 4. Round 2 on `qn07` will show whether the false PICK still costs runs.
+
+## Check-in 21:14
+
+Probe 0.2 s to first token with four and then five workers open; `ready_workers: 2`; token
+valid until 2026-12-24 11:04:09; metered balance 3.45 USD. Since 19:14 five worker results
+were reviewed and pushed (ps08, ps07, qd02, hc09, qn07) and six tasks dispatched (hc09, qn07,
+aql12, qd03, ps09, hc10, sp06: seven with hc09 and qn07 already back). qn07 took 35 minutes
+and hc09 65 minutes, against two to three hours for the afternoon's tasks: the engine, not
+the briefs, set the afternoon's pace. Running at 21:17: bms09, aql12, qd03, ps09, hc10, sp06.
+Base image rebuilt with labkit 1.1.0; PressGuard is the first scenario with a declared
+starter baseline (`ps08-rv-starter`: "0 of 11 checks beyond the starter", 25 raw points).
+I wrote two times into STATUS from memory instead of the clock twice this evening (19:50 for
+19:38, 21:35 for 21:17); both corrected. `date +%H:%M` goes in the same command as the edit.
+

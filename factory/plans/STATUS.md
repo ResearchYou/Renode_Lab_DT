@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-23 20:27 (relay time).
+Last update: 2026-12-23 21:17 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -28,14 +28,21 @@ not proven: the engine serves two requests at a time and queues the rest, and a 
 request with a long context takes 30 to 60 s, so the wait is about (open streams / 2) x that
 and does not fall until the stream count is near two. One persona session sends 0.9 to 1.7
 million input tokens.
-Rules: run the probe before adding a worker or a persona round; **at most 4 FEP streams in
-total** (workers and persona sessions together) until the owner says the capacity is
-different; a worker's wall-clock limit means little while the probe is slow, so judge it by
-its progress (`t3_thread_read`); a persona round is a block of engine time (six sessions,
-about two hours of the whole engine), so it runs when no worker wave is open.
+Second look (19:36 to 21:16): the probe's first token came after 0.9, 2.1, 0.2, 0.2 and
+0.2 s with three, two, three, four and five workers open. So the two-at-a-time model does not
+explain 116 s with four workers at 19:14 and 0.2 s with four at 21:14. What differs: by 19:36
+the three persona sessions had been stopped for 50 minutes and two long-running workers (qd02,
+bms09) had moved from reading to short steps. Not separated yet: persona sessions (very long
+contexts, sent again at every step) against some other load on the engine in the afternoon.
+Rules now: run the probe before adding a worker or a persona session; add one only when the
+first token comes within 5 s, add none above 30 s; at most six workers; judge a worker by its
+progress, not its minutes. Persona rounds still run in a window without a worker wave, for a
+second reason: persona minutes are wall time, and runs waiting behind the 16-CPU quota that
+six workers fill would be charged to the persona. When a round starts, start two sessions,
+probe after ten minutes, then add two at a time.
 
 **Metered provider** (`deepseek/deepseek-flash`): works since 11:00, at most 2 workers at a
-time (owner's rule), fallback only. Balance 3.45 USD at 19:14 (unchanged since 13:14)
+time (owner's rule), fallback only. Balance 3.45 USD at 21:14 (unchanged since 13:14)
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
@@ -47,7 +54,7 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (four workers at 20:27; cap is four streams)
+## Running (six workers at 21:17; engine answers in 0.2 s)
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
@@ -56,18 +63,21 @@ their worktree and do not push; the reviewer runs the goal check in the brief (w
 `--collect /workspace/output`), then pushes. A worker that ends early is sent back with
 `t3_thread_send` (threadId = the child thread id).
 
-Since 19:14: ps08, ps07 and qd02 reported, were rerun and are accepted and pushed (ledger).
-hc09 dispatched 19:38, qn07 and aql12 at 20:11 (probe 2.1 s to first token with two workers
-open). A worker is cancelled for going off task, not for its minutes. Next to dispatch when a
-slot frees: `w7-qd03.txt` (UnderDeck validator and image). Nothing is dispatched after about
-01:30 (engine restart at 04:00).
+Since 19:14: ps08, ps07, qd02, hc09 and qn07 reported, were rerun and are accepted and
+pushed (ledger). Worker cap is now set by the probe, not by a count: add a worker only when
+`fep-probe.py` shows the first token within 5 s, add none above 30 s, at most six (the
+namespace quota of 16 CPUs is the second limit: runs queue behind it). Progress at 21:14:
+bms09 at part 5 of 5 (commit a6beefe), aql12 14 runs done, qd03 15 changed files, ps09
+running its first mutants. Nothing is dispatched after about 01:30 (engine restart at 04:00).
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
-| hc09 | FEP | HALO: the starter updates the snapshot in place so deleting the lock fails `hk-consistent`; mutants `starter_no_lock`, `torn_publish`; images `hc09-l1/-l2`; dispatched 19:38 | `w6-hc09.txt` | 81b21568-d56f-4b26-843d-fd1f2f55d485 | 150 min |
 | bms09 | FEP | VoltChain: change the trusted fault plan so the five surviving mutants of bms08 fail (opening under load, CRC, retry, stale record, OCV), one part at a time with the reference at 15/15; image `bms:bms09` | `w5-bms09.txt` | bb7d4a16-35a7-4630-919c-cd724259f6e9 | 180 min |
-| qn07 | FEP | QuakeNet: confirmation rule into the statement, trusted detector replay evidence for the false PICK, glossary, slot priority, full n7 logs; image `qn07`; dispatched 20:11 | `w6-qn07.txt` | 1efb9123-4ab0-44f2-a2f9-b798489b306f | 150 min |
 | aql12 | FEP | AquaLine: mutation matrix on `aql11` (14+ reference mutants, four starter shortcuts, EXPECTED, never-killed lists); no image rebuild; dispatched 20:11 | `w6-aql12.txt` | 8090945b-37d5-4789-8962-ded27150d822 | 150 min |
+| qd03 | FEP | UnderDeck: exact plant replay (parameter precision), labkit validator for the 14 checks, trusted host suite, entrypoint and image `underdeck:qd03`; dispatched 20:44 | `w7-qd03.txt` | 68dbbd47-4285-4652-9a61-3599b9a528a5 | 170 min |
+| ps09 | FEP | PressGuard: mutation matrix of 24+ mutants where a kill must come from a run check, boundary cases drawn into the trusted plan (two-hand 520-580 ms and its mirror); image `pressguard:ps09`; dispatched 20:47 | `w7-ps09.txt` | 96d4473c-b706-4a72-9354-eb3f27e185ee | 240 min |
+| hc10 | FEP | HALO: CAL carries a correction, the calibration table enters `param_crc`, so removing the calibration fails `uplink`; four mutants; images `hc10-l1/-l2`; dispatched 21:15 | `w7-hc10.txt` | fb93b832-26ce-42c4-90d2-d9e581f43341 | 180 min |
+| sp06 | FEP | SkyPatch: three stations that transfer (three launch modes measured), the `.resc` power-cut driver with flash dumps, real driver lines through `check_skypatch.py`; dispatched 21:16 | `w7-sp06.txt` | 987b76c1-a6d4-448f-84c1-4d85334aff68 | 200 min |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
@@ -88,10 +98,8 @@ Fix is the owner's (root on the nodes): governor `performance`. Until then: Quak
 default stays `hold-plain`, and timing claims carry the node and load.
 
 QuakeNet round 1 is written up for the three finished sessions
-(`results/personas/quakenet/README.md`); task qn07 is running.
-Brief written and not dispatched: `w7-qd03.txt` (UnderDeck validator and image). To write:
-qd04 (UnderDeck starter, statement, hints, in a second worktree), hc10 (HALO calibration with
-a checked effect, after hc09), ps09 (PressGuard: boundary mutants killed by run evidence).
+(`results/personas/quakenet/README.md`); its fixes are in `qn07` (09be3d5, reviewed, pushed).
+To write: qd04 (UnderDeck starter, statement, hints) when qd03 reports.
 
 Persona rounds: GhostTag round 12 on `gt18` is done; its fixes are in `gt19` (reviewed, pushed
 605cb65), so round 13 runs on `gt19` when the engine has room (see the saturation rule above). QuakeNet
@@ -102,13 +110,13 @@ orchestrator's own background shell and were restarted at 17:17 **detached** (`s
 logs `~/lab-sessions/logs/qn1b-*.log`, last line `<persona> exit=<rc>` when done). Write the
 round up when those three have ended (`results/personas/quakenet/qn06--*`). Rule: persona
 rounds are always launched detached; a killed session continues with `session.py resume`
-(since 18:30). Order of the next rounds, each only when `factory/bin/fep-probe.py` shows the
-engine has room: GhostTag round 13 on `gt19` (surface `ghosttag-gt19`), AquaLine round 4 on
-`aql11` (surface `aqualine-aql11`), VoltChain round 1 after bms09 (launch data for `bms07`:
-surface `voltchain-bms07`, hints `stm32f4-voltchain.md`, `--check-cmd 'cd
-/workspace/firmware/tests && make && ./test_bms'`, 240/30, timeout 1200), HALO round 3 after
-hc09 (not on `hc08`: level 1 passes with the lock deleted, see the ledger; surface
-`halo-hc08-l2` is extracted but must be redone for hc09).
+(since 18:30). Order of the next rounds (surfaces `quakenet-qn07`, `halo-hc09-l1`, `halo-hc09-l2`,
+`pressguard-ps08` are being extracted since 21:17; hint ladders synced, HALO level 1 gets
+hints 1-8 only): QuakeNet round 2 on `qn07` with all six personas (the three paused `qn06`
+sessions are not resumed: the statement changed under them; they stay as round 1 data),
+GhostTag round 13 on `gt19`, HALO round 3 on `hc09` (or on hc10 if it lands first), AquaLine
+round 4 on `aql11`, VoltChain round 1 after bms09 (`--check-cmd 'cd /workspace/firmware/tests
+&& make && ./test_bms'`, 240/30, timeout 1200), PressGuard round 1 after ps09.
 
 AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;
 `results/personas/aqualine/README.md`); main finding: the level is a control exercise (four
