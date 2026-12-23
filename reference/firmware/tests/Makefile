@@ -4,7 +4,7 @@ CFLAGS += -I../include
 LDLIBS ?= -lm
 
 SRCS = ../src/fusion.c ../src/control.c ../src/health.c \
-       test_main.c test_fusion.c test_control.c test_health.c
+       test_main.c test_sample.c
 
 all: run
 

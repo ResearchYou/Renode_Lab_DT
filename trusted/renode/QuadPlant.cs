@@ -237,10 +237,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(LogPath)));
                 logWriter = new StreamWriter(LogPath, false);
                 logWriter.WriteLine("# seed={0}", Seed);
-                logWriter.WriteLine("# bias_ms2={0}", F6(biasMs2));
-                logWriter.WriteLine("# p0_pa={0}", F6(p0));
-                logWriter.WriteLine("# gust_factor={0}", F6(gustFactor));
-                logWriter.WriteLine("# drop_mass_kg={0}", F6(dropMassKg));
+                logWriter.WriteLine("# bias_ms2={0}", biasMs2.ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# p0_pa={0}", p0.ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# gust_factor={0}", gustFactor.ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# drop_mass_kg={0}", dropMassKg.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine(LogHeader);
             }
             if(!string.IsNullOrEmpty(EventsPath))

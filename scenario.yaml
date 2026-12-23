@@ -1,0 +1,39 @@
+id: stm32f4-quad-altitude-hold
+title: "UnderDeck: altitude hold for a bridge-inspection quadcopter"
+hardware:
+  - "1x STM32F4 (Cortex-M4F) flight controller on Renode (stm32f4_disco)"
+  - "Memory-mapped sensor hub at 0x50000000: 500 Hz accelerometer, 50 Hz barometer, 25 Hz downward rangefinder, RC inputs and four motor registers"
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
+learning_goals:
+  - Read the sensor hub register map, service the data-ready IRQ and keep the 500 Hz control loop deterministic.
+  - Fuse accelerometer, delayed barometer and downward rangefinder measurements into altitude and vertical-speed estimates.
+  - Implement a cascaded altitude -> vertical speed -> throttle controller with output saturation, anti-windup and climb/sink rate limits.
+  - Respect arming discipline and the motor spin-up ramp, implement the mode state machine and disarm at touchdown.
+  - Detect a stuck or missing barometer and fly a failsafe descent on accelerometer and rangefinder, with touchdown detection.
+  - Meet the flight-envelope checks: takeoff, step response, hold accuracy, gust rejection, payload-drop recovery and quiet-window smoothness.
+  - Diagnose flight behaviour from the report plots, event timeline and plant logs.
+prerequisites:
+  - C programming with fixed-width integers, floating-point arithmetic and static state.
+  - Zephyr 4.4.1 build and run workflow for STM32F4 Discovery under Renode.
+  - Discrete-time control basics: proportional/integral action, filtering, saturation and anti-windup.
+  - Sensor fusion basics (complementary filter or small Kalman filter) with accelerometer, barometer and rangefinder.
+  - Reading timing requirements and diagnostic plots/logs.
+checks:
+  - build
+  - native-tests
+  - arm-discipline
+  - takeoff
+  - step-response
+  - hold-accuracy
+  - gust-rejection
+  - payload-drop
+  - anti-windup
+  - rate-limits
+  - baro-fault
+  - failsafe-landing
+  - loop-timing
+  - actuator-smoothness
+# Measured from the untouched starter when the starter lands in a later task.
+baseline: []
