@@ -1648,3 +1648,7 @@ in SkyPatch's firmware or `.resc` (to measure in sp07: quantum, idle behaviour o
 listen-before-talk loops, the driver's slice), and the 62 KB image at 1.6 kB/s needs 113 s of
 air time on its own. Seven of the eleven validator checks cannot be judged yet (no raider,
 no boot-state journal, no trial boot): expected.
+
+Dispatched 00:30 sp07 (SkyPatch run cost; probe 0.3 s to first token). Six workers again: ps09
+(limit 00:47), aql13 (01:39), qd05 (02:32), vg02 (03:35), hc11 (03:30), sp07 (03:30). Nothing
+more is dispatched before the 04:00 engine restart.
