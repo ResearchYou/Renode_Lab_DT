@@ -8,7 +8,7 @@
 # lives in /workspace/harness: run_eval.sh builds the flight computer as uid 65534 in a copy,
 # builds the trusted bus controller as root, runs both in Renode for 10 virtual s and calls
 # lab_results.py, which writes /workspace/output/results.json (labkit format) and report.html.
-# Exits 0 only when every check passed. A build failure still writes the report with the
+# Exits 0 only when every check passed, 3 when the bench failed (a void run). A build failure still writes the report with the
 # compiler log.
 set -uo pipefail
 

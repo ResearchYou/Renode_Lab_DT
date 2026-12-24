@@ -56,9 +56,10 @@
 #define CLOCK_MARKS_MS_COUNT 2u
 
 #define RUN_END_WAIT_MS 11000u /* main gives up here if the last frame never arrives */
-#define DRAIN_MS 20u           /* lets the HK of the last frame reach the logger first */
-#define PLAN_DRAIN_MS 400u     /* the last SCI_OUT may come up to 300 ms after its SCI */
-#define REPLY_DRAIN_MS 60u     /* the last ACK comes within 50 ms of its CMD */
+/* The end line leaves 20 ms after the last SYNC (9.99 s), at 10.01 s: the HK of that SYNC is due
+ * in 2 ms, the last SCI_OUT was due at 9.3 s and the last ACK at 9.56 s. The run is 10.1 s long.
+ * The validator reads the counters on this line and voids a run that has no end line. */
+#define DRAIN_MS 20u
 
 #define EVIDENCE_BUF 256u /* the sci-out line with every number at its longest */
 
@@ -303,7 +304,7 @@ static void print_drops_once(void)
 {
     if (!drops_logged) {
         drops_logged = true;
-        ev_put("HALO_EV drops n=%u peak=%u\n", ev_dropped, ev_peak);
+        ev_put("HALO_EV t=%u drops n=%u peak=%u\n", now_us(), ev_dropped, ev_peak);
     }
 }
 
@@ -442,9 +443,6 @@ static void logger_thread(void *p1, void *p2, void *p3)
                    halo_meteo_chk(ev.hk.meteo_seq, ev.hk.meteo_t_ms, ev.hk.pressure_pa,
                                   ev.hk.temp_cdeg) == ev.hk.meteo_chk ? "ok" : "bad",
                    ev.hk.tlm_backlog, ev.hk.cmd_count, ev.hk.param_crc);
-            if (ev.frame == LAST_FRAME) {
-                print_drops_once(); /* the last frame of the plan: the log ends here */
-            }
         }
         drain_replies();
         while (check_one()) {
@@ -1022,8 +1020,6 @@ int main(void)
         k_msleep(END_POLL_MS);
     }
     k_timer_stop(&sync_timer);
-    k_msleep(PLAN_DRAIN_MS);
-    k_msleep(REPLY_DRAIN_MS);
     k_msleep(DRAIN_MS);
     ev.t_us = now_us();
     k_msgq_put(&log_q, &ev, K_FOREVER);
@@ -1032,7 +1028,7 @@ int main(void)
         k_msleep(MAIN_WAIT_MS);
     }
     if (!drops_logged) {
-        put_line("HALO_EV drops n=%u peak=%u\n", ev_dropped, ev_peak);
+        put_line("HALO_EV t=%u drops n=%u peak=%u\n", now_us(), ev_dropped, ev_peak);
     }
     for (;;) {
         k_sleep(K_FOREVER);

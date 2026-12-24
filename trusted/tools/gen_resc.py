@@ -6,7 +6,7 @@ controller. Their USART3s share the halobus hub, their USART1s the halolink hub,
 USART2 goes to its own log file under --out.
 
     gen_resc.py --fc-elf /tmp/b/fakefc/zephyr/zephyr.elf --bc-elf /tmp/b/bc/zephyr/zephyr.elf \
-        --out /tmp/out --resc /tmp/out/halo.resc --seconds 10.05
+        --out /tmp/out --resc /tmp/out/halo.resc --seconds 10.1
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True, help="directory for the console logs")
     ap.add_argument("--resc", type=Path, help="script to write (default: <out>/halo.resc)")
     ap.add_argument("--quantum", type=float, default=0.0001, help="global quantum in seconds")
-    ap.add_argument("--seconds", type=float, default=10.05, help="virtual run length in seconds")
+    ap.add_argument("--seconds", type=float, default=10.1, help="virtual run length in seconds")
     ap.add_argument("--log-level", type=int, help="Renode log level (3 = errors only)")
     ap.add_argument("--no-fc-log", action="store_true", help="no file backend on the FC console")
     ap.add_argument("--min-logs", action="store_true", help="only the BC evidence log backend")
