@@ -33,7 +33,7 @@ struct pg_inputs {
     uint32_t t0_ms[PG_PAIR_COUNT];   /* when the current disagreement started */
     bool cleared_open[PG_PAIR_COUNT];  /* faulted pair seen in its open/released state */
     bool cleared_closed[PG_PAIR_COUNT]; /* ... then in its valid closed/healthy state; reset edge clears */
-    bool lamp_reset;                 /* a fault needs an operator reset */
+    bool lamp_reset;                 /* a fault is latched (set at the latch, off when it clears) */
     bool stop_now;                   /* ESTOP or OSSD pair not both closed (stop at once) */
     bool two_hand_ok[2];             /* left/right antivalent pair agrees right now */
     uint16_t raw;                    /* last input word */
@@ -58,7 +58,7 @@ bool pg_inputs_stop_now(const struct pg_inputs *in);
 bool pg_inputs_faulted(const struct pg_inputs *in);
 
 /* True when a fault is latched and the pair has been open/released then valid closed/healthy
- * and is waiting for the reset falling edge to clear it (LAMP_RESET). */
+ * and is waiting for the reset falling edge to clear it. */
 bool pg_inputs_waiting_reset(const struct pg_inputs *in);
 
 #endif

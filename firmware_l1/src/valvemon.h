@@ -4,7 +4,7 @@
  * within 30 ms of commanding it on; otherwise the monitor latches LOCKOUT. The scan feeds the
  * output bit it sends (the valve command) and this channel's spool switch bit from the
  * accepted INPUT word. A spool switch that disagrees with the command for more than 30 ms
- * (29 ms is still within the transition) latches the fault; it stays until the reset.
+ * (exactly 30 ms is still within the transition) latches the fault; it stays until the reset.
  */
 #ifndef PG_VALVEMON_H
 #define PG_VALVEMON_H

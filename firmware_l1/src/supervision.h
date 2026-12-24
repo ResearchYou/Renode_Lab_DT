@@ -2,10 +2,10 @@
  *
  * One receiver per input connection (IO -> A, IO -> B, and optionally a crosslink partner).
  * Unsynced after boot, after any error and after reset: the next good-CRC telegram sets the
- * expected seq and is valid. A 30 ms gap without a valid telegram is `timeout`. Any error
- * passivates the connection; it reintegrates only after PG_VALVE_RUN valid telegrams in a row
- * and passivates the connection; integration happens on the falling edge of RESET only
- * (pg_sup_reset_edge) after PG_VALVE_RUN valid telegrams.
+ * expected seq and is valid. A last valid telegram 30 ms old is a `timeout`. Any error
+ * passivates the connection. It reintegrates only on a falling edge of RESET
+ * (pg_sup_reset_edge) that comes after PG_VALVE_RUN valid telegrams in a row; an earlier edge is
+ * lost.
  */
 #ifndef PG_SUPERVISION_H
 #define PG_SUPERVISION_H
@@ -47,7 +47,8 @@ struct pg_sup_result pg_sup_feed(struct pg_sup *s, const uint8_t *pdu, size_t le
  * result for the receiver's sequence expectation and validity). */
 struct pg_sup_result pg_sup_feed_classified(struct pg_sup *s, enum pg_class cls, uint32_t now_ms);
 
-/* Watchdog: true once per 30 ms expiry; an expiry is a `timeout` error that passivates. */
+/* Watchdog: true on the call that finds the last valid telegram PG_WATCHDOG_MS old or older. That
+ * is one `timeout` error, which passivates; the same silence never counts twice. */
 bool pg_sup_poll_timeout(struct pg_sup *s, uint32_t now_ms);
 
 /* True when the valve may run: synced, not timed out, and PG_VALVE_RUN valid telegrams in a row

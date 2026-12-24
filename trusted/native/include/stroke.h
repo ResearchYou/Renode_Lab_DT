@@ -6,8 +6,8 @@
  * RETURN to TDC. A new two-hand start after a stop does not close: it enters RETURN, which
  * takes the ram back to TDC (the following start at TDC closes). Curtain break while CLOSING
  * stops (STOPPED); it is ignored in MUTED and RETURN; releasing a two-hand button while
- * CLOSING stops too. E-stop = stop category 0 (both valves off at once), LOCKOUT, ready only
- * on the reset falling edge. The valve decision `want_down` is one bit so both channels
+ * CLOSING stops too. E-stop = stop category 0: all valves off at once, STOPPED, latched, ready
+ * only on the reset falling edge. The valve decision `want_down` is one bit so both channels
  * compare the same value in the cross-monitor.
  */
 #ifndef PG_STROKE_H
@@ -27,8 +27,8 @@ struct pg_stroke_in {
     bool twohand_start;     /* pg_twohand_update returned true this scan */
     bool twohand_held;      /* pg_twohand_held */
     bool twohand_released;  /* pg_twohand_released: both buttons up */
-    bool inputs_fault;      /* latched input discrepancy fault (OSSD or two-hand pair, > 50 ms) */
-    bool estop_fault;       /* latched e-stop pair discrepancy fault (> 50 ms) */
+    bool inputs_fault;      /* latched input discrepancy fault of any pair (> 50 ms) */
+    bool estop_fault;       /* optional: e-stop pair fault reported apart from inputs_fault */
     bool comm_fault;        /* communication fault passivating this channel */
     bool valve_fault;       /* valve monitor timed out */
     bool partner_fault;     /* cross-monitor fault (conflict or partner silence) */
@@ -41,7 +41,7 @@ struct pg_stroke_out {
     bool valve_down;        /* this channel's VALVE_DOWN output */
     bool valve_up;          /* this channel's VALVE_UP output */
     bool lamp_lockout;      /* PG_OUT_LAMP_LOCKOUT: LOCKOUT, not SAFE */
-    bool lamp_reset;        /* PG_OUT_LAMP_RESET: e-stop fault latched until reset */
+    bool lamp_reset;        /* PG_OUT_LAMP_RESET: an e-stop or a fault is latched until reset */
     bool aborted;           /* this scan ended a moving stroke in STOPPED */
     bool faulted;           /* this scan latched a fault */
     uint16_t faults;        /* PG_FAULT_* bits for XSTATE and STATUS */
