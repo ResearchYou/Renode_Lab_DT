@@ -14,4 +14,4 @@ uv_ignored: undervoltage thermal soc-accuracy
 ot_ignored: thermal
 soc_no_ocv: soc-accuracy
 soc_sign: soc-accuracy
-balance_always: charge-taper undervoltage thermal soc-accuracy balancing
+balance_always: balancing

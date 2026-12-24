@@ -8,6 +8,7 @@ IMAGE="${IMAGE:-renode-lab/bms:bms10}"
 RUNS="${BMS10_RUNS:-$HOME/lab-runs/bms10}"
 MUT_DIR="$ROOT/trusted/mutations"
 FARM=/tmp/opencode/bms10mut
+PAR="${BMS10_PAR:-2}"
 ONE=0
 if [ "${1:-}" = "--one" ]; then
     ONE=1
@@ -84,6 +85,9 @@ for patch in "$MUT_DIR"/*.patch; do
     (cd "$FARM/$name" && git apply "$patch") || { echo "PATCH FAIL $name" >> "$SUMMARY"; rm -rf "$FARM/$name"; }
 done
 
+if [ -n "${BMS10_TASKS:-}" ]; then
+    cp "$BMS10_TASKS" /tmp/opencode/bms10-tasks.txt
+else
 python3 - "$ROOT" "$RUNS" "$FARM" > /tmp/opencode/bms10-tasks.txt <<'PY'
 import sys
 root,runs,farm=sys.argv[1:4]
@@ -109,8 +113,9 @@ for seed in (1,2):
         lines.append(f"bms10-m{seed}-{name}\t{farm}/{name}\t{runs}/m{seed}/{name}\tBMS_SEED={seed}")
 print('\n'.join(lines))
 PY
+fi
 
 cat /tmp/opencode/bms10-tasks.txt | while IFS=$'\t' read -r id fw out envarg; do
     printf '%s\0%s\0%s\0%s\0%s\0' "$id" "$fw" "$out" "$envarg" "$0"
-done | xargs -0 -n5 -P2 bash -c 'script="$4"; exec bash "$script" --one "$0" "$1" "$2" "$3"'
+done | xargs -0 -n5 -P"$PAR" bash -c 'script="$4"; exec bash "$script" --one "$0" "$1" "$2" "$3"'
 echo DONE >> "$SUMMARY"
