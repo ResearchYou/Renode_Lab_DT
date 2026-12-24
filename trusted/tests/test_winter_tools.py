@@ -20,7 +20,7 @@ assert _spec.loader is not None
 sys.modules["gen_resc_run"] = GEN
 _spec.loader.exec_module(GEN)
 
-IMAGE_SIZE = 62464
+IMAGE_SIZE = 32768
 
 
 def _script(tmp_path: Path) -> str:
@@ -36,11 +36,12 @@ def _script(tmp_path: Path) -> str:
 
 
 def test_cut_a_trigger_is_first_get_past_40_and_within_45_percent() -> None:
+    assert GEN.IMAGE_SIZE == 32768
     assert GEN.cut_a_triggered(0, IMAGE_SIZE) is False
-    assert GEN.cut_a_triggered(24592, IMAGE_SIZE) is False  # 39.37 %
-    assert GEN.cut_a_triggered(25056, IMAGE_SIZE) is True   # 40.11 %
-    assert GEN.cut_a_triggered(27840, IMAGE_SIZE) is True   # 44.57 %
-    assert GEN.cut_a_triggered(28160, IMAGE_SIZE) is False  # 45.08 %
+    assert GEN.cut_a_triggered(12992, IMAGE_SIZE) is False  # 39.65 %
+    assert GEN.cut_a_triggered(13456, IMAGE_SIZE) is True   # 41.06 %
+    assert GEN.cut_a_triggered(14384, IMAGE_SIZE) is True   # 43.90 %
+    assert GEN.cut_a_triggered(14848, IMAGE_SIZE) is False  # 45.31 %
 
 
 def test_plan_has_repeated_offers_for_resume() -> None:

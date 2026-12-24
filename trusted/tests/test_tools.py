@@ -62,9 +62,9 @@ def test_header_change_breaks_hash(tmp_path: Path) -> None:
 
 
 def test_dummy_payload_markers() -> None:
-    good = sign.dummy_payload(61440, None)
-    bad = sign.dummy_payload(61440, "bad")
-    assert len(good) == len(bad) == 61440
+    good = sign.dummy_payload(31744, None)
+    bad = sign.dummy_payload(31744, "bad")
+    assert len(good) == len(bad) == 31744
     assert good[0x100:0x107] == b"SPMARK-" and bad[0x100:0x107] == b"SPMARK-"
     assert good[0x200:0x20A] != b"HEALTH=bad" and bad[0x200:0x20A] == b"HEALTH=bad"
     assert good[0x107:0x200] == bad[0x107:0x200]
@@ -77,6 +77,9 @@ def test_make_images_outputs_exist_and_verify(tmp_path: Path) -> None:
     expected = {"v0-a.bin", "v1-a.bin", "v2-a.bin", "v0-b.bin", "v1-b.bin", "v2-b.bin",
                 "v2-bad.bin", "forged.bin", "truncated.bin"}
     assert names == expected
+    for name in ("v0-a", "v1-a", "v2-a", "v0-b", "v1-b", "v2-b", "v2-bad", "forged"):
+        assert (out / f"{name}.bin").stat().st_size == 32768, name
+    assert (out / "truncated.bin").stat().st_size == 28672
     assert (out / "truncated.bin").stat().st_size == (out / "v2-a.bin").stat().st_size - 4096
     assert (out / "truncated.bin").read_bytes()[: ref.HEADER_SIZE] == (out / "v2-a.bin").read_bytes()[: ref.HEADER_SIZE]
     pub = (KEYS / "sign.key.pub.pem").read_bytes()
@@ -84,3 +87,10 @@ def test_make_images_outputs_exist_and_verify(tmp_path: Path) -> None:
     assert not ref.verify_image((out / "truncated.bin").read_bytes(), pub)[0]
     for name in ("v0-a", "v1-a", "v2-a", "v0-b", "v1-b", "v2-b", "v2-bad"):
         assert ref.verify_image((out / f"{name}.bin").read_bytes(), pub)[0], name
+
+def test_default_image_is_32_kib(tmp_path: Path) -> None:
+    out = tmp_path / "img"
+    subprocess.run(["bash", str(TOOLS / "make_images.sh"), str(out)], check=True, capture_output=True)
+    assert (out / "v1-a.bin").stat().st_size == 32768
+    assert (out / "truncated.bin").stat().st_size == 28672
+    assert len(sign.dummy_payload(31 * 1024, None)) == 31744
