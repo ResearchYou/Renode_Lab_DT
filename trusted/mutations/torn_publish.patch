@@ -1,6 +1,6 @@
 --- a/include/halo.h
 +++ b/include/halo.h
-@@ -209,7 +209,8 @@
+@@ -218,7 +218,8 @@
      int16_t temp_cdeg;
      uint16_t chk;
  };

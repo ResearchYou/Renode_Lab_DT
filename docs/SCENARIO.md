@@ -161,7 +161,7 @@ Flight profile and model (meteo; float in the FC, double in the BC):
 - Altitude `h = 21000 + 6 t` m, `t` = firmware uptime in s. Layer 20-32 km of the standard
   atmosphere: `T = 216.65 + 0.001 (h - 20000)` K, `p = 5474.889 (216.65 / T)^34.1632` Pa.
 - `pressure_pa = round(p)`, `temp_cdeg = round((T - 273.15) * 100)`. The BC checks
-  `|pressure_pa - p(meteo_t_ms)| <= 0.5 %` and `|temp_cdeg - T| <= 20` cdeg.
+  `|pressure_pa - p(meteo_t_ms)| <= 2` Pa and `|temp_cdeg - T| <= 2` cdeg.
 - CAL rebuilds the 64-point table `cal[i] = floor(p_i + 0.5) + c` with the correction `c`
   (signed Pa), `p_i = 5474.889 (216.65 / T_i)^34.1632` at `T_i = 216.65 + 0.001 (250 i)` K
   (`h = 20000 + 250 i` m; the formula is also in `include/halo.h`). The starter builds the
@@ -267,25 +267,26 @@ the shipped coder).
 
 | Quantity | Value | Source / note |
 |---|---|---|
-| Virtual run length | 10.05 s | `run_eval.sh` `VIRT_S=10.05`; script line `00:00:10.050000` |
+| Virtual run length | 10.1 s | `run_eval.sh` `VIRT_S=10.1`; script line `00:00:10.100000` |
 | Renode global quantum | 100 us (`0.0001` s) | `gen_resc.py --quantum 0.0001`; serial execution |
 | Firmware clock | fixed 2 kHz tick, `CONFIG_TICKLESS_KERNEL=n`, `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000` | both FC and BC `prj.conf`; avoids cross-machine drift in Renode (sleeps round to 500 us) |
 | SYNC period | every 10 ms from t = 0.1 s, frame 1 first | `trusted/bc/src/plan.c`; BC sends SYNC on `halobus` |
-| HK answer | each SYNC gets its HK; measured deadline 2.0 ms | check `hk-deadline`, frames 50-999 |
-| HK latency limits | p99 <= 1.0 ms, max <= 1.8 ms | check `hk-latency` |
+| HK answer | each SYNC gets one HK; measured deadline 2.0 ms | check `hk-deadline`, frames 50-990 |
+| HK latency limits | p99 <= 1.4 ms, max <= 1.8 ms | check `hk-latency` |
 | Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
 | Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c` |
 | Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
 | Commands | 164 at level 1 (script 160, CAL 3, TRACE 1); 176 at level 2 (script 160, CAL 4, DUMP_LOG 2, TRACE 7, PARAM_SET 2, unknown op 1) | `trusted/bc/src/plan.c` |
 | ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
 | DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
-| TRACE | request at 9.5 s; reply 64 events, monotonic, known kinds/thread ids, paired ISR | check `trace` |
+| TRACE | request at 9.5 s; reply 64 recent events, monotonic, known kinds/thread ids, paired ISR | check `trace` |
 | Boot | first HK by 0.5 s | check `boot` |
 | Safe mode | BC never sees 3 missed HK in a row | check `no-safe-mode` |
 
-The FC and BC clocks are both driven by the same Renode virtual time with the fixed 2 kHz
-tick, so cross-machine timestamps are consistent; every graded deadline is measured from
-the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the NVIC to
+Every graded deadline is measured on the BC's clock alone (`HALO_EV` lines on `n1` USART2).
+The two clocks are not the same: on the runs on disk the FC's uptime falls up to about 110 ms
+behind the BC's over a run, more under load, and in one run it was 50 ms ahead. Only
+`meteo-fresh` and `trace` compare the two, with 100 ms of allowance. The Renode bench sets the NVIC to
 168 MHz to match Zephyr's `stm32f4_disco` assumption (the stock platform runs SysTick at
 72 MHz).
 
@@ -334,15 +335,15 @@ ask for it and score it in the feedback analysis.
 |---|---|---|---|
 | build | gate | the firmware compiles | Any build failure blocks every other check (labkit gate); report.html still shows the compiler errors |
 | boot | 2 | first HK by 0.5 s | 0.5 s = FC boot and first SYNC at 0.1 s with margin; catches a firmware that never starts or never answers the bus |
-| hk-deadline | 25 | every SYNC from frame 50 on gets its HK within 2.0 ms (frames 50-999) | 2.0 ms is the mission's hard housekeeping deadline; frames before 50 cover boot; three misses trigger safe mode |
-| hk-latency | 10 | p99 HK latency <= 1.0 ms, max <= 1.8 ms | p99 1.0 ms keeps the tail inside the 2.0 ms deadline for almost every frame; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
+| hk-deadline | 25 | every SYNC from frame 50 to the last (990) gets exactly one HK, within 2.0 ms; no HK for a frame not sent | 2.0 ms is the mission's hard housekeeping deadline; frames before 50 cover boot; three misses trigger safe mode |
+| hk-latency | 10 | p99 HK latency <= 1.4 ms, max <= 1.8 ms | p99 is 70 % of the 2.0 ms deadline: a correct design that computes `param_crc` on demand has a p99 of up to 1.01 ms, and the old limit of 1.0 ms failed it; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
 | hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; the starter updates the published snapshot in place, so an HK read while that update is in progress (no lock) mixes fields from two cycles and fails this check |
-| meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model | 250 ms is 2.5 meteo periods; 0.5 % is the atmosphere-model tolerance for the single-precision flight-profile model (the 64-point calibration table is part of `param_crc`) |
+| meteo-fresh | 8 | `meteo_t_ms` from 350 ms before to 100 ms after the SYNC, values within 2 Pa and 2 cdeg of the BC's model at that time | 2.5 meteo periods plus 100 ms for the offset between the two clocks; the values need 0.5 Pa and 0.5 cdeg of rounding, and 2 Pa is half a second of flight (the old 0.5 % was 5 s) |
 | science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI | 60 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
-| uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's parameter and calibration tables after the commands acked so far (a CAL's ACK and HKs up to 250 ms after it may carry the old or new table; every HK later than 250 ms after the CAL's ACK must carry the new table) | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable, and the 250 ms CAL grace covers the next 100 ms meteo tick plus in-between HKs; failure names the frame and CAL correction |
-| dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, and HK continues (level 2) | 1.0 s is the ground-station retry timeout for the 5-part log reply; "HK continues" catches a deadlock while the flush sleeps |
+| uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's parameter and calibration tables after the commands acked so far (old or new calibration table for 250 ms after a CAL's ACK, the new one after that); status 1 for op 5 and 2 for index 64; HK `cmd_count` between the commands acked before the SYNC and those sent before the HK arrived | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable, and the 250 ms CAL grace covers the next 100 ms meteo tick plus in-between HKs; failure names the frame and CAL correction |
+| dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, with the record of every command acked 50 ms before it, in order, and HK continues (level 2) | 1.0 s is the ground-station retry timeout for the 5-part log reply; "HK continues" catches a deadlock while the flush sleeps |
 | no-safe-mode | 10 | the BC never saw 3 missed HK in a row | three consecutive missed HKs power-cycle the FC in the story; this is the flight-level safety consequence, distinct from per-frame deadline |
-| trace | 2 | the TRACE reply has 64 events, monotonic timestamps, known kinds and thread ids, ISR enter/exit paired | the fixed-size trace ring must be readable and well-formed; low weight because it is a diagnostic aid, not a flight-control function |
+| trace | 2 | each TRACE reply has 64 events, monotonic timestamps, the newest at most 250 ms old, known kinds and thread ids, ISR enter/exit paired | the fixed-size trace ring must be readable and well-formed; low weight because it is a diagnostic aid, not a flight-control function |
 
 Each check's details list failures by plan window ("science pass, CAL at 3.0 s: frames
 301-303 late by 4.1, 2.2, 0.3 ms"). Report extras (no weight): HK latency over time with the
@@ -373,7 +374,9 @@ is plain computation, which Renode runs fast; problem.md tells participants that
 - ACKing before executing fails `uplink`: the ACK carries the parameter CRC after execution.
 - Raising `meteo` above `bus_sched` fails `hk-deadline` (the calibration at top priority); making
   `telemetry` cooperative fails it too (12 ms without preemption).
-- The trace check only asks for a well-formed reply; it does not trust its content.
+- The trace check asks for a well-formed, recent reply; it cannot trust the content.
+- What each check can and cannot prove, and who can write its evidence, is in
+  `docs/INSTRUCTOR.md`.
 
 Instructor note: deleting the six `info_lock` take/give lines from the starter fails
 `hk-consistent` (torn snapshot) at level 2 and, with the starter's on-demand `param_crc`, also

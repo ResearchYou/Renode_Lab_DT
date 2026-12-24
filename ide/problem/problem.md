@@ -15,7 +15,7 @@ Your job is to fix the flight software before HALO-7 launches and prove the fix 
 
 ## Hardware and bench
 
-Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.05 virtual seconds; the bench's virtual clock is the firmware's clock.
+Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.1 virtual seconds; the bench's virtual clock is the firmware's clock.
 
 | Node | Role | Firmware | UARTs |
 |---|---|---|---|
@@ -82,7 +82,7 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 
 | Quantity | Value |
 |---|---|
-| Virtual run length | 10.05 s; TRACE at 9.5 s; end at 10.0 s |
+| Virtual run length | 10.1 s; TRACE at 9.5 s; end at 10.0 s |
 | SYNC period | every 10 ms from 0.1 s, frame 1 first |
 | HK deadline | 2.0 ms after each SYNC |
 | Meteo period | every 100 ms |
@@ -140,7 +140,7 @@ The image level is baked in as `CONFIG_HALO_LEVEL` (1 or 2); the trusted BC's pl
 
 What is graded is observable behaviour at the bus controller, never the shape of your code.
 
-**Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 through 999 with HK within 2.0 ms; keep HK latency p99 at or below 1.0 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and within the model tolerances; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct `param_crc` (parameter and calibration tables) on ACK and HK; and reply to TRACE with 64 well-formed events. The BC must never see three missed HK in a row.
+**Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 to the last, frame 990, with one HK within 2.0 ms; keep HK latency p99 at or below 1.4 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and equal to the model; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct status and `param_crc` (parameter and calibration tables); carry the correct `param_crc` and `cmd_count` in every HK; and reply to every TRACE with your last 64 events. The BC must never see three missed HK in a row; it starts counting at your first HK, or at 0.5 s if none has come by then.
 
 **Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the command script and the second science pass arrive on the plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
@@ -154,21 +154,21 @@ The trusted validator scores the BC evidence log with these 11 checks (labkit id
 |---|---|---|
 | `build` | 1 | Gate: `firmware/` builds a Zephyr ELF for `stm32f4_disco`. A build failure still writes the report with the compiler log and blocks every other check. |
 | `boot` | 2 | First HK by 0.5 s. |
-| `hk-deadline` | 25 | Every SYNC frame from 50 through 999 gets its HK within 2.0 ms; late frames or missing HKs fail. |
-| `hk-latency` | 10 | Over all HK latencies: nearest-rank p99 <= 1.0 ms and max <= 1.8 ms. |
+| `hk-deadline` | 25 | Every SYNC from frame 50 to the last, frame 990, gets exactly one HK, within 2.0 ms. A late, missing or second HK fails, and so does an HK for a frame number the BC has not sent. |
+| `hk-latency` | 10 | Over all HK latencies: nearest-rank p99 <= 1.4 ms (70 % of the deadline) and max <= 1.8 ms (90 %). |
 | `hk-consistent` | 10 | `meteo_chk` is valid in every HK (CRC-16 over the 12-byte snapshot fields). |
-| `meteo-fresh` | 8 | Every HK snapshot age <= 250 ms, pressure within 0.5 % and temperature within 20 cdeg (0.20 °C) of the BC's model. |
+| `meteo-fresh` | 8 | In every HK, `meteo_t_ms` is at most 350 ms before the SYNC (2.5 meteo periods, plus 100 ms because the two boards' clocks drift apart by up to about 100 ms during a run) and at most 100 ms after it, and `pressure_pa` and `temp_cdeg` are within 2 Pa and 2 cdeg of the flight profile at `meteo_t_ms`. Rounding uses 0.5 of each. |
 | `science` | 15 | All 258 planned blocks returned exactly once, decoding to the original samples, coded size <= 60 % of raw (512 samples x 16 bits), each within 300 ms of its SCI. |
-| `uplink` | 10 | Every CMD acked once, in order, within 50 ms; status 0; `param_crc` in every ACK and HK matches the BC's parameter and calibration tables after the commands acked so far (a CAL's ACK and HKs up to 250 ms after it may carry the old or new table; every HK later than 250 ms after the CAL's ACK must carry the new table). |
-| `dump-log` | 8 | Each DUMP_LOG returns contiguous parts from 0 (at most 5 parts, each at most 200 text bytes), `last` set only on the final part, final part within 1.0 s, and every SYNC in the next 50 ms gets its HK. Level 1 passes as not in plan. |
-| `no-safe-mode` | 10 | The BC never saw 3 missed HK in a row across the run. |
-| `trace` | 2 | One TRACE reply with 64 events, monotonic `t_us`, kinds 1..8, thread ids 0..7, and ISR enter/exit paired. |
+| `uplink` | 10 | Every CMD acked once, in order, within 50 ms, with status 0, or 1 for an unknown op and 2 for a PARAM_SET index over 63. `param_crc` in the ACK covers every command up to and including its own. `param_crc` and `cmd_count` in an HK include every command whose ACK reached the BC before the SYNC, and none the BC had not sent when the HK arrived. For the calibration table there are 250 ms after the CAL's ACK in which the old and the new table are both right. |
+| `dump-log` | 8 | Each DUMP_LOG returns contiguous parts from 0 (at most 5 parts, each at most 200 text bytes), `last` set only on the final part, final part within 1.0 s, and every SYNC in the next 50 ms gets its HK. The text must contain, in order, the record of every command acked more than 50 ms before the request (record format in `firmware/include/halo.h`; the starter's logbook already writes it). Level 1 passes as not in plan. |
+| `no-safe-mode` | 10 | The BC never saw 3 missed HK in a row, counted from the first HK or from 0.5 s, whichever is earlier. |
+| `trace` | 2 | One reply for each TRACE request, with 64 events, `t_us` never going back, the newest event at most 250 ms older than the reply, kinds 1..8, thread ids 0..7, and ISR enter/exit paired. |
 
 The report also shows HK latency over time with the plan windows shaded, per-window latency statistics, telemetry latency, coded science size, and the FC console. These extras have no weight but are the fastest way to see a fault move or disappear.
 
 ## How to build and run
 
-In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.05 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 only when all 11 checks pass. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
+In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.1 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 when all 11 checks pass and 1 when one fails. Exit 3 is a void run: the bench itself failed, nothing was judged, and you should press Run again. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
 
 ```
 docker compose up digital-twin
@@ -200,7 +200,7 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 | UART / USART | Serial port peripheral; here emulated by Renode, with bytes delivered almost instantly (no baud simulation). |
 | Renode | The emulator that runs both STM32F4 boards and their UART hubs. |
 | Zephyr | The real-time operating system the firmware is built with (version 4.4.1). |
-| Virtual time | The emulated clock of the Renode machines. A run lasts 10.05 virtual seconds, which takes wall time on the cluster. |
+| Virtual time | The emulated clock of the Renode machines. A run lasts 10.1 virtual seconds, which takes wall time on the cluster. |
 | Fixed tick | Both firmwares use a non-tickless 2 kHz Zephyr tick so their clocks do not drift apart in Renode; sleeps round up to 500 us. |
 | Thread priority | Zephyr scheduling priority; a lower number runs first. |
 | ISR | Interrupt service routine: code that runs when a UART interrupt arrives, preempting threads. |
@@ -232,7 +232,7 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 | `pcrc` | Evidence-log abbreviation for the HK's `param_crc` field, the CRC-16 of the parameter and calibration tables; ACK evidence lines show the same CRC as `crc=` and the expected value as `want=`. |
 | `mt` | Evidence-log abbreviation for the HK's `meteo_t_ms` field: the meteo snapshot timestamp in milliseconds of firmware uptime. |
 | `tc` | Evidence-log abbreviation for the HK's `temp_cdeg` field: the snapshot temperature in centidegrees Celsius. |
-| `cmd_count` | Number of commands executed so far, reported in HK. |
+| `cmd_count` | Number of commands executed so far, reported in HK. A refused command (status 1 or 2) counts too. |
 | p99 | Nearest-rank 99th percentile: the smallest latency with at least 99 % of the samples at or below it. |
 | Framing | `0xA5` sync byte, type, length, payload and CRC-16 envelope around every message. |
 | Little-endian | Multi-byte integers are sent least-significant byte first. |
