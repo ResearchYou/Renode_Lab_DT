@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 00:58
+Last update: 2026-12-25 01:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -153,6 +153,22 @@ merge or push.
   and 8 with starter and reference, 22 rows in two pods; `done.txt`, `out/table.tsv`.
 - My two HALO reviewer pods (`hc15rv`) were stopped at 00:51 while still queued, cause not
   found (remote run directory emptied at that minute); relaunched 01:03.
+- **Check-in 01:14.** Engine 0.2 s; metered balance 2.11 USD; token until 12:58.
+  Measured on `yk13`: reference 31/31, starter 22/31 with exactly the nine predicted checks.
+  `yk13mx` (01:17): 78 rows in two pods, every non-level-4 mutant at seeds 1 and 2 plus
+  starter and red-team trees, from a copy of 9ba2031 in `~/lab-runs/yk13mx/src`.
+  VoltChain `bms11` at my phases: `soc_no_ocv` survives at both, `crc_not_checked` at one
+  (sent to O2; third pod `rest` running; `bms11` not promoted).
+  DeepSeek workers on FEP now: sp12 (limit ~02:40), vg05 (must report before 03:40), gs01
+  (GridSync spike) and **cs01** (CarpatSat spike, uuid a4b7031d-b45a-4e1e-a449-32a48b005f22,
+  brief `w16-cs01.txt`, `~/lab-wt/carpatsat` on `dev/carpatsat-spike`, nothing pending at
+  03:40). No more run-heavy work is dispatched: the namespace is full and everything queues.
+  Queued reviewer runs of mine: `hc15rv` (HALO), `qn08rv` (QuakeNet reference and starter),
+  `gt20atk`, `yk13mx`, `bms11rv` rest. **Nothing that talks to the engine at 04:00**: Opus
+  lanes are not affected by the restart, DeepSeek workers are.
+  Next: collect O1, O2, O3, O7, O8, S2, K1b, O5b, O6b; build the repaired images
+  (hc15, gt21, aql16, bms12, ps12, qd10) as each owner's reference run passes; then matrices
+  with `lab batch`; persona rounds only on images whose sandbox migration ran on the cluster.
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".

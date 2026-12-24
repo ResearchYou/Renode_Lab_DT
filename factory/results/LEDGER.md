@@ -2696,3 +2696,50 @@ queue after hc14 had reported at 23:07, because the worker left its `lab run` cl
 running. Here it is useful work (kept; my matrix pod now covers the other two phases).
 Rule for briefs: "cancelled" must mean the client process is gone; the reviewer checks
 `pgrep -af 'lab run'` for a finished worker's ids.
+
+## The swarm, 23:35 on 24 December to 01:15 on 25 December (check-in 01:14)
+
+The owner called a swarm on Claude Opus agents ("we have a full reset to use in 10 hours
+tops"; "let's find new things to add"). Plan `plans/SWARM-20261225.md`, briefs
+`~/lab-reports/20261225/briefs/`, reports `~/lab-reports/20261225/<lane>.md`. Eighteen Opus
+lanes were dispatched as T3 delegates (model `claude-opus-5-6`); eleven have reported and are
+merged or pushed. A lane that reads and writes code takes 10 to 60 minutes, not hours. Engine
+probe 0.2 s at 01:15; metered balance 2.11 USD (unchanged, not used); owner token until
+25 Dec 12:58.
+
+What the lanes found (each with its source; "predicted" = not yet run in Renode):
+
+| Lane | Finding | State |
+|---|---|---|
+| T2 gate | No scenario passes the gate: 18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells | `results/GATE.md`; facts in `registry.json` |
+| T3 / round 14 | `gt20` gives 10/10 to SipHash broken on purpose: the suite's counters were rewritten in memory | `results/personas/ghosttag/README.md`; O3 repairs |
+| T1 | The nine attack rows of GhostTag's matrix ran the image's starter (tree copied one level too deep) in the worker's matrix and in my review | `lab batch` refuses such a tree; rows rerun as `gt20atk` |
+| K1 | The participant's native code runs in the grader: 37 of 50 cells open, 22 unearned-pass paths (CMake as root in four images, root following participant links in two, firmware printf as evidence in YubiKey, reference text in four images) | `plans/SANDBOX-THREATS.md`; labkit 1.4.0 sandbox + host judge; base image `...-kit1.4.0`; from reading, not run on the real images |
+| X1 | A run Renode did not finish is judged: logs cut early pass 15/15 (VoltChain), 11/11 (HALO); STATUS content never judged in VoltChain; AquaLine `poll-coverage` expects a 10 s run's counts in 30 s | shown on the real validators with altered evidence (`factory/qa/`); completion rule goes into the kit (K1b) |
+| O4 HALO | hc14 must not ship: reference can lock up (TX interrupt with an empty ring), the command chain graded the CRC's cost, the validator accepted invented evidence | fixed on `audit/halo`, predicted; reviewer pods `hc15rv` queued |
+| O5 QuakeNet | qn07 passes two trees that never read the sensor (event always seed 1, readable during the build); a correct station fails 151 of 400 fresh draws; TIM2 gives drift-free time | fixed on `audit/quakenet`, 45 mutants predicted; `qn08` built, reference run queued |
+| O6 YubiKey | yk12 passes without storing anything in flash; `machine Reset` keeps RAM on Renode 1.16.1 although the contract says it is lost | new grader on `audit/yubikey`; **measured on `yk13`: reference 31/31, starter 22/31 with exactly the nine predicted checks** (`~/lab-runs/yk13rv`) |
+| X2 | 165 sessions, 8,738 stuck minutes: after real difficulty, the time goes to failure messages that say nothing (1,238 min) and statement wording (1,223); 56 of 170 failed runs had a red build or host suite and still ran the twin | labkit 1.3.0 report fields; stage rule `Results.stop_after` in 1.4.0; no scenario uses them yet |
+| X3 | Statement jury: 5 split questions of 67 in 11 minutes; the jurors agree where a persona round showed the statement misleads (PressGuard dwell: all six say 425 ms) | `results/jury/README.md`: agreement is weak evidence, the question author's "cannot tell" list (29 of 67) is the stronger one |
+| L1 | Testing a grader with mutants of the reference is published (2019) and in use at scale; three of fifteen claims had no earlier description found | `thesis/related-work.md`, `thesis/novelty.md`; quotes checked by the agent's script only |
+| S1 | Specs for GridSync (clock sync to 1 us) and CarpatSat (CubeSat OBC) | `plans/gridsync`, `plans/carpatsat`; spikes gs01, cs01 running |
+
+VoltChain `bms11`, my reviewer batches at phases 12345 and 67891 (`~/lab-runs/bms11rv`): the
+reference passes at both; **`soc_no_ocv` passes 15/15 at both phases and `crc_not_checked`
+passes at 67891**. Not promoted; sent to O2. A third pod is running.
+
+Workers: ps11 (PressGuard) reported partial at 00:02 and qd09 (UnderDeck) complete at 00:59;
+both branches pushed, both audited by an owner lane (O7, O8) before any persona round.
+sp12, vg05 run on; gs01 and cs01 are the two spikes of the new specs.
+
+Mistakes of mine tonight, with the rule each leaves:
+- I counted GhostTag's attack rows as killed without reading that every log said "using
+  image seed". A mutant row counts only when its log shows the mutant's tree was built.
+- I turned on a share of the control-plane node for lab runs before proving a pod can pull
+  an image there; two runs of other lanes failed with ErrImagePull before I switched it off.
+  A change to placement is proven with one pinned run before it is the default.
+- Two reviewer pods (`hc15rv`) vanished from the queue at 00:51 and I do not know why.
+
+Cluster: governor `performance` on all three nodes (owner's password card), packagekit masked
+on k8s-master; control-plane share built but off; default run size 2 CPU / 3 GiB; the
+namespace is full all night (22 GiB by request), so everything queues.
