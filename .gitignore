@@ -3,3 +3,6 @@ output/*
 report-app/node_modules/
 report-app/dist/
 *.tar
+__pycache__/
+*.pyc
+.pytest_cache/
