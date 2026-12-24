@@ -8,7 +8,7 @@ Each line is one event of the plan: ``id`` (the spec's event id), ``t_s`` (its t
 seconds, inside the event's window), and the fields the event needs: ``conn`` (one of
 ``IO->A``, ``IO->B``, ``A->IO``, ``B->IO``) for the network faults, ``channel`` for V1 and X1,
 ``inputs``/``hands``/... as noted. Segment P holds the operator events (O1-O8, H1), segment N
-the network faults F1-F9 (random order, about 2 s apart, on connections drawn at random) and
+the network faults F1-F9 (random order, about 2 s apart, on drawn connections, four of them INPUT) and
 V1 last, segment E the input faults E1-E3 (each cleared and reset) and X1 last, all on strokes. S0 is at the start of every segment.
 
 Same seed and segment give the same plan; another seed gives another order/time draw.
@@ -62,7 +62,7 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "F9": (2.0, 21.0),
         "F10": (0.9, 1.7),
         "F11": (24.4, 24.8),
-        "R1": (1.9, 20.0),
+        "R1": (1.9, 21.0),
         "C1": (24.5, 24.8),
         "V1": (25.5, 26.5),
     },
@@ -102,11 +102,13 @@ TABLE_ADDR = 0x080E0000
 HMI_TABLE_MAX = 16
 HMI_CMDS = {"START": 1, "MUTE_CURTAIN": 2, "ACK": 3}
 
-# The fault window and the spacing: "about 2 s apart" (spec section 5).
+# The fault times: about 2 s apart, each into the closing stroke that the operator starts after
+# the previous one (gen_resc_net.py). A fault at p mm needs 0.55 s + p / 300 mm/s before the next
+# stroke closes; the spacing gives it 1.75 s or more.
 FAULT_IDS = ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9")
-FAULT_FIRST_S = 2.5
-FAULT_SPACING_S = 2.0
-FAULT_JITTER_S = 0.2
+FAULT_FIRST_S = 3.7
+FAULT_SPACING_S = 1.95
+FAULT_JITTER_S = 0.1
 
 
 def _event_time(rng: random.Random, lo: float, hi: float) -> float:
@@ -116,7 +118,7 @@ def _event_time(rng: random.Random, lo: float, hi: float) -> float:
 
 
 def _fault_times(rng: random.Random) -> list[float]:
-    """One time per F fault: about FAULT_SPACING_S apart, in random order, inside 2..21 s."""
+    """One time per F fault: about FAULT_SPACING_S apart, inside 2..21 s."""
     times: list[float] = []
     for i in range(len(FAULT_IDS)):
         jitter = rng.uniform(-FAULT_JITTER_S, FAULT_JITTER_S)
@@ -212,13 +214,30 @@ def _plan_p(rng: random.Random) -> list[dict[str, Any]]:
     return out
 
 
+def _fault_conns(rng: random.Random) -> dict[str, str]:
+    """The connection each F event attacks. An OUTPUT fault is found by the trusted IO block, so
+    only an INPUT fault shows what the participant's channel does: every seed puts one crc fault
+    (F1 or F6), two sequence faults (of F2-F5) and the timeout F8 on an INPUT connection. F7 is
+    always IO->B, the one connection on which a wrong address reaches the other channel."""
+    inputs, outputs = CONNS[:2], CONNS[2:]
+    conns = {"F7": "IO->B", "F8": rng.choice(inputs), "F9": rng.choice(CONNS)}
+    for group, n_in in ((["F1", "F6"], 1), (["F2", "F3", "F4", "F5"], 2)):
+        rng.shuffle(group)
+        for i, fid in enumerate(group):
+            conns[fid] = rng.choice(inputs if i < n_in else outputs)
+    return conns
+
+
 def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = [{"id": "S0", "t_s": 0.0}]
-    order = list(FAULT_IDS)
+    # F9 delays and must not stop the ram, so its stroke runs on to the end; it comes last.
+    order = [fid for fid in FAULT_IDS if fid != "F9"]
     rng.shuffle(order)
+    order.append("F9")
     times = _fault_times(rng)
+    conns = _fault_conns(rng)
     for i, fid in enumerate(order):
-        conn = rng.choice(CONNS)
+        conn = conns[fid]
         ev: dict[str, Any] = {"id": fid, "t_s": times[i], "conn": conn}
         if fid == "F1":
             ev["bit"] = rng.randrange(8)
@@ -232,10 +251,10 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
     out.append({"id": "F10", "t_s": 1.6, "conn": "IO->A", "purpose": "watchdog_outside",
                 "hold_ms": rng.randrange(28, 31)})
     out.append({"id": "R1", "t_s": 2.0, "what": "reset_after_hold_probe", "hold_ms": 300})
-    out.append({"id": "F1", "t_s": 19.496, "conn": "IO->A", "bit": rng.randrange(8),
+    out.append({"id": "F1", "t_s": 20.496, "conn": "IO->A", "bit": rng.randrange(8),
                 "what": "reintegrate_one_valid"})
-    out.append({"id": "R1", "t_s": 19.2, "what": "reset_high_before_edge", "hold_ms": 300})
-    out.append({"id": "R1", "t_s": 19.8, "what": "reset_after_edge", "hold_ms": 200})
+    out.append({"id": "R1", "t_s": 20.2, "what": "reset_high_before_edge", "hold_ms": 300})
+    out.append({"id": "R1", "t_s": 20.8, "what": "reset_after_edge", "hold_ms": 200})
     out.append({"id": "F11", "t_s": 24.598, "conn": "IO->A", "shift_ms": 14})
     out.append({"id": "C1", "t_s": 24.6, "what": "crossmon_shift_inside", "apart_ms": 10})
     out.sort(key=lambda e: (e["t_s"], e["id"]))

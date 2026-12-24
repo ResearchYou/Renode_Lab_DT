@@ -12,7 +12,7 @@ n3.log, n2.log), 100 us quantum, serial execution, 25 virtual
 seconds (V1 is in 21-25 s) and quit. Segment N has no
 operator table (n2's contacts stay idle) in ps-02b; ps-05 writes a trusted recovery table
 (AUTO id 12 events at 0.5 s and 50 ms after each F1-F8 event, except the benign F9, plus a
-recovery-only AUTO param 1 at 20.5 s before C1) into n2's flash at 0x080E0000 so a closing
+recovery-only AUTO param 1 at 21.5 s before C1) into n2's flash at 0x080E0000 so a closing
 stroke is under the F faults and C1 starts at TDC on every seed, and writes the plan's V1 time
 in ms at 0x080E2000 (word 0; 0/0xFFFFFFFF = none). Without ``--hmi`` there is no HMI node (ps-02b). With
 ``--hmi``, n4 (role 0x04, HMI) sits on cellnet (USART1) with an empty command table (word 0 =
@@ -44,10 +44,10 @@ OP_C1_ID = 18
 
 
 def recovery_words(plan: list[dict]) -> list[str]:
-    """Trusted n2 operator table for N: AUTO strokes (reset, return to TDC, close) at 0.5 s
-    and 50 ms after each F1-F8 event except the ps-09 reintegration probe; R1 reset pulses
+    """Trusted n2 operator table for N: AUTO strokes (reset, return to TDC, close) at 0.5 s,
+    at 2.05 s (after the F10 hold that must trip) and 50 ms after each F1-F8 event except the ps-09 reintegration probe; R1 reset pulses
     from the plan; C1 the cross-monitor inside-window two-hand start."""
-    events: list[tuple[int, int]] = [(500, OP_AUTO_ID << 16)]
+    events: list[tuple[int, int]] = [(500, OP_AUTO_ID << 16), (2050, OP_AUTO_ID << 16)]
     for ev in plan:
         eid = str(ev.get("id", ""))
         if eid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8") and ev.get("what") != "reintegrate_one_valid":
@@ -56,10 +56,10 @@ def recovery_words(plan: list[dict]) -> list[str]:
             events.append((round(ev["t_s"] * 1000), (OP_RESET_ID << 16) | int(ev.get("hold_ms", 300))))
         elif eid == "C1":
             events.append((round(ev["t_s"] * 1000), (OP_C1_ID << 16) | int(ev.get("apart_ms", 10))))
-    # Recovery-only AUTO at 20.5 s (after the reintegration/reset probes at 19.2-20.0 s):
+    # Recovery-only AUTO at 21.5 s (after the reintegration/reset probes at 20.2-21.0 s):
     # return the ram to TDC if a probe left it below, then release without closing, so C1
     # at 24.6 s starts a closing stroke on every seed.
-    events.append((20500, (OP_AUTO_ID << 16) | 1))
+    events.append((21500, (OP_AUTO_ID << 16) | 1))
     events = sorted(events)
     words = [len(events)]
     for t_ms, word in events:
