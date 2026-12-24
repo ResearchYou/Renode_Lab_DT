@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 02:00 (relay time).
+Last update: 2026-12-24 02:20 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -98,7 +98,7 @@ QuakeNet round 1 is written up for the three finished sessions
 Reviewed and pushed since 21:17 (ledger): qd03, aql12, bms09 (image `bms09k`, baseline declared),
 qd04 (image `underdeck:qd04`). Persona rounds are planned for the morning of 24 Dec after the
 04:00 engine restart, when no worker wave runs: QuakeNet 2 (`qn07`), GhostTag 13 (`gt19`),
-HALO 3, VoltChain 1 (`bms09k`), PressGuard 1, UnderDeck 1 (`underdeck:qd04` or qd05).
+HALO 3, VoltChain 1 (`bms09k`), PressGuard 1, UnderDeck 1 (`underdeck:qd05`).
 
 Persona rounds: GhostTag round 12 on `gt18` is done; its fixes are in `gt19` (reviewed, pushed
 605cb65), so round 13 runs on `gt19` when the engine has room (see the saturation rule above). QuakeNet
@@ -114,7 +114,7 @@ rounds are always launched detached; a killed session continues with `session.py
 hints 1-8 only): QuakeNet round 2 on `qn07` with all six personas (the three paused `qn06`
 sessions are not resumed: the statement changed under them; they stay as round 1 data),
 GhostTag round 13 on `gt19`, HALO round 3 on `hc09` (or on hc10 if it lands first), AquaLine
-round 4 on `aql13` (not `aql11`: two of its bus checks depend on the poll phase, ledger), VoltChain round 1 after bms09 (`--check-cmd 'cd /workspace/firmware/tests
+round 4 on `aql13c` (not `aql11` or `aql13`: two bus checks, `scada-mirror` and the dose recovery depended on the poll phase, ledger), VoltChain round 1 after bms09 (`--check-cmd 'cd /workspace/firmware/tests
 && make && ./test_bms'`, 240/30, timeout 1200), PressGuard round 1 after ps09.
 
 AquaLine persona round 3 on `aql10` is done and written up (6/6, no hints, mean SUS 74.2;
