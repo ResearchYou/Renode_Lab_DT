@@ -1,0 +1,2278 @@
+{
+ "scenario": "quakenet",
+ "run": "rv-ref2",
+ "commit": "09be3d5",
+ "changes": [
+  {
+   "op": "silence",
+   "target": "tx BEACON S0",
+   "detail": "",
+   "lines": 220,
+   "caused": false,
+   "moved": {
+    "retransmit": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx HEARTBEAT S1",
+   "detail": "",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sensor-health": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "0.0..4.5 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "4.5..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "9.0..13.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "13.4..17.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "17.9..22.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "22.4..26.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "26.9..31.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "31.4..35.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "35.8..40.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S1",
+   "detail": "40.3..44.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx HEARTBEAT S1",
+   "detail": "one in three kept",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S1",
+   "detail": "hb_t",
+   "lines": 21,
+   "caused": true,
+   "moved": {
+    "sync-accuracy": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S1",
+   "detail": "off_us",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S1",
+   "detail": "rms_ug",
+   "lines": 20,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S1",
+   "detail": "seq",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S1",
+   "detail": "status",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx HEARTBEAT S2",
+   "detail": "",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sensor-health": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "0.0..4.5 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "4.5..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "9.0..13.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "13.4..17.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "17.9..22.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "22.4..26.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "26.9..31.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "31.4..35.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "35.8..40.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S2",
+   "detail": "40.3..44.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx HEARTBEAT S2",
+   "detail": "one in three kept",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S2",
+   "detail": "hb_t",
+   "lines": 21,
+   "caused": true,
+   "moved": {
+    "sync-accuracy": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S2",
+   "detail": "off_us",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S2",
+   "detail": "rms_ug",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S2",
+   "detail": "seq",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S2",
+   "detail": "status",
+   "lines": 1,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx HEARTBEAT S3",
+   "detail": "",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sensor-health": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "0.0..4.5 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "4.5..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "9.0..13.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "13.4..17.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "17.9..22.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "22.4..26.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "26.9..31.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "31.4..35.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "35.8..40.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S3",
+   "detail": "40.3..44.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx HEARTBEAT S3",
+   "detail": "one in three kept",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S3",
+   "detail": "hb_t",
+   "lines": 21,
+   "caused": true,
+   "moved": {
+    "sync-accuracy": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S3",
+   "detail": "off_us",
+   "lines": 20,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S3",
+   "detail": "rms_ug",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S3",
+   "detail": "seq",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S3",
+   "detail": "status",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx HEARTBEAT S4",
+   "detail": "",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sensor-health": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "0.0..4.5 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "4.5..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "9.0..13.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "13.4..17.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "17.9..22.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "22.4..26.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "26.9..31.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "31.4..35.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "35.8..40.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S4",
+   "detail": "40.3..44.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx HEARTBEAT S4",
+   "detail": "one in three kept",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S4",
+   "detail": "hb_t",
+   "lines": 21,
+   "caused": true,
+   "moved": {
+    "sync-accuracy": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S4",
+   "detail": "off_us",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S4",
+   "detail": "rms_ug",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S4",
+   "detail": "seq",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S4",
+   "detail": "status",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx HEARTBEAT S5",
+   "detail": "",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sensor-health": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "0.0..4.5 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "4.5..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "9.0..13.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "13.4..17.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "17.9..22.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "22.4..26.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "26.9..31.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "31.4..35.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "35.8..40.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S5",
+   "detail": "40.3..44.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx HEARTBEAT S5",
+   "detail": "one in three kept",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S5",
+   "detail": "hb_t",
+   "lines": 21,
+   "caused": true,
+   "moved": {
+    "sync-accuracy": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S5",
+   "detail": "off_us",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S5",
+   "detail": "seq",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx HEARTBEAT S6",
+   "detail": "",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sensor-health": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "0.0..4.5 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "4.5..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "9.0..13.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "13.4..17.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "17.9..22.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "22.4..26.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "26.9..31.4 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "31.4..35.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "35.8..40.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "rx HEARTBEAT S6",
+   "detail": "40.3..44.8 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx HEARTBEAT S6",
+   "detail": "one in three kept",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL"
+   },
+   "read_by": [
+    "sync-accuracy"
+   ],
+   "passing": [
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S6",
+   "detail": "hb_t",
+   "lines": 21,
+   "caused": true,
+   "moved": {
+    "sync-accuracy": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S6",
+   "detail": "off_us",
+   "lines": 20,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S6",
+   "detail": "rms_ug",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S6",
+   "detail": "seq",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx HEARTBEAT S6",
+   "detail": "status",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "t= fault # skip sf=",
+   "detail": "",
+   "lines": 5,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx PICK S4",
+   "detail": "",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL",
+    "retransmit": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "rx PICK S4",
+   "detail": "one in three kept",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL",
+    "retransmit": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "rx PICK S4",
+   "detail": "off_us",
+   "lines": 1,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "*** Booting Zephyr OS build v4.#.# ***",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "boot role= origin_ms= f5_origin_ms= flags=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx PICK S6",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx PICK S1",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx PICK S2",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "rx PICK S3",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "t= fault # slot= reply= n= bytes=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "0%",
+   "detail": "0.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "heartbeat-rate": "FAIL",
+    "sync-accuracy": "FAIL",
+    "pick-accuracy": "FAIL",
+    "sensor-health": "FAIL",
+    "retransmit": "FAIL"
+   },
+   "read_by": [
+    "no-false-pick"
+   ],
+   "passing": [
+    "no-false-pick"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "25%",
+   "detail": "11.2 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL",
+    "retransmit": "FAIL"
+   },
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "50%",
+   "detail": "22.4 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL",
+    "retransmit": "FAIL"
+   },
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "75%",
+   "detail": "33.6 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "pick-accuracy": "FAIL",
+    "retransmit": "FAIL"
+   },
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "no-false-pick",
+    "sensor-health"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "90%",
+   "detail": "40.3 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "97%",
+   "detail": "43.5 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "heartbeat-rate",
+    "sync-accuracy"
+   ],
+   "passing": [
+    "heartbeat-rate",
+    "sync-accuracy",
+    "pick-accuracy",
+    "no-false-pick",
+    "sensor-health",
+    "retransmit"
+   ]
+  }
+ ]
+}
