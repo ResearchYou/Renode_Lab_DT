@@ -1,0 +1,142 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l1--sofia-martins--20261224T082444Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/halo:hc12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1078177,
+        "output": 6995,
+        "reasoning": 8247
+      },
+      "wall_seconds": 670.3,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T08:25:13Z",
+      "wall_seconds": 124.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 99.811,
+      "memory_peak_bytes": 1780084736,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T08:27:52Z",
+      "wall_seconds": 169.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 93.106,
+      "memory_peak_bytes": 1792765952,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T08:31:15Z",
+      "wall_seconds": 274.7,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 97.116,
+      "memory_peak_bytes": 1782919168,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 1078177,
+    "output": 6995,
+    "reasoning": 8247
+  },
+  "wall_seconds": 670.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The permanent 10 ms HK latency after the first CAL: I had to work out that sync_tick was a max-1 semaphore losing wakeups, not just a CAL critical-section problem.",
+        "minutes": 12,
+        "resolved_by": "reading main.c and the latency plot"
+      },
+      {
+        "what": "HK frame 941 at 2.0 ms: I had to find in bc_evidence.log that the TRACE command at 9.5 s was built inside the halolink ISR.",
+        "minutes": 8,
+        "resolved_by": "reading the evidence log around t=9.5 s"
+      }
+    ],
+    "confusing_terms": [
+      "tlm_backlog",
+      "pcrc",
+      "mt",
+      "tc (in the BC evidence log)",
+      "Zephyr k_sem vs k_mutex priority inheritance",
+      "ISR",
+      "Rice coding",
+      "torn read"
+    ],
+    "best_moment": "Seeing all 11 checks turn green at 101/101 after moving TRACE out of the interrupt handler.",
+    "worst_moment": "Reading the first failure line with 676 late frames and not immediately seeing why latency stayed at 10.6 ms forever after the first CAL.",
+    "suggestions": [
+      "Define the evidence-log abbreviations (tlm_backlog, pcrc, mt, tc) in problem.md or the glossary.",
+      "Mention in the brief that the TRACE command can coincide with a SYNC at 9.5 s.",
+      "Explain the difference between k_sem and k_mutex in the glossary rather than only mentioning the terms."
+    ],
+    "quote": "The equations were clear, but I spent most of my time learning Zephyr locking semantics from the source code rather than on the control/atmosphere maths."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

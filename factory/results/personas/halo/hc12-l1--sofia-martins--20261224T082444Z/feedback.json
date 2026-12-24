@@ -1,0 +1,39 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The permanent 10 ms HK latency after the first CAL: I had to work out that sync_tick was a max-1 semaphore losing wakeups, not just a CAL critical-section problem.", "minutes": 12, "resolved_by": "reading main.c and the latency plot"},
+    {"what": "HK frame 941 at 2.0 ms: I had to find in bc_evidence.log that the TRACE command at 9.5 s was built inside the halolink ISR.", "minutes": 8, "resolved_by": "reading the evidence log around t=9.5 s"}
+  ],
+  "confusing_terms": [
+    "tlm_backlog",
+    "pcrc",
+    "mt",
+    "tc (in the BC evidence log)",
+    "Zephyr k_sem vs k_mutex priority inheritance",
+    "ISR",
+    "Rice coding",
+    "torn read"
+  ],
+  "best_moment": "Seeing all 11 checks turn green at 101/101 after moving TRACE out of the interrupt handler.",
+  "worst_moment": "Reading the first failure line with 676 late frames and not immediately seeing why latency stayed at 10.6 ms forever after the first CAL.",
+  "suggestions": [
+    "Define the evidence-log abbreviations (tlm_backlog, pcrc, mt, tc) in problem.md or the glossary.",
+    "Mention in the brief that the TRACE command can coincide with a SYNC at 9.5 s.",
+    "Explain the difference between k_sem and k_mutex in the glossary rather than only mentioning the terms."
+  ],
+  "quote": "The equations were clear, but I spent most of my time learning Zephyr locking semantics from the source code rather than on the control/atmosphere maths."
+}
