@@ -2281,9 +2281,10 @@ Matrix `MATCH 27/27`: 21 killed, 5 survive, 1 host-suite-only; the four baromete
 a flight check on all eight seeds; the original `step_every_second` is restored and survives.
 
 My runs (`~/lab-runs/qd07rv/`, the real entrypoint with `--firmware reference/firmware`,
-seeds the worker did not use): 7, 17, 42, 401, 402, 555, 777, 1001, 2024, 9999, 31337 pass
-14 of 14 (129 to 133 s of command time); 117 fails as reported. Seed 17, the seed that failed
-qd06, passes. (Seed 5000 was still queued when this was written.)
+seeds the worker did not use): 7, 17, 42, 401, 402, 555, 777, 1001, 2024, 5000, 9999, 31337
+pass 14 of 14 (129 to 133 s of command time); 117 fails as reported. Seed 17, the seed that
+failed qd06, passes. The last three ran after the lock repair below: they waited 202, 526 and
+759 s for room and each then started, where two of the three before it never got a pod.
 
 What I do not accept as final, and what qd08 (`w15-qd08.txt`) asks for:
 - Seed 117 is not a last-sample accident only. The vehicle holds its estimate on the set point
