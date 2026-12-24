@@ -349,3 +349,20 @@ def test_a_check_that_never_starts_is_not_counted_and_says_why(session: Path) ->
     assert after.get("block_checks", 0) == 0
     [record] = after["checks"]
     assert record["infra_error"] is True and record["retried"] is True
+
+
+def test_queue_wait_recorded_and_notice_format(session: Path) -> None:
+    state = read_state(session)
+    state["minutes_used"] = 0.0
+    (session / "state.json").write_text(json.dumps(state))
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "FAKE_SLEEP": "0.5", "FAKE_CMD_SECONDS": "0.1",
+                                 "FAKE_PASS": "1"})
+    assert result.returncode == 0
+    after = read_state(session)
+    [record] = after["runs"]
+    assert record["queue_seconds"] >= 0.3
+    assert record["minute"] == 0.0 and after["minutes_used"] == 0.0
+    assert twin.queue_notice(660.0) == "The twin was busy for 11 minutes; that wait is not counted."
+    assert twin.queue_notice(120.0) == ""
+    assert twin.queue_notice(121.0) == "The twin was busy for 2 minutes; that wait is not counted."
