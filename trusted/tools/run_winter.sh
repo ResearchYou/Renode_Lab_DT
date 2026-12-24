@@ -1,49 +1,105 @@
 #!/usr/bin/env bash
-# Build the SkyPatch gateway and test station, make the images, write the winter .resc
+# Build the SkyPatch gateway and station firmware, make the images, write the winter .resc
 # (three stations, plan offers, the st-A/st-B/st-C power cuts and the final flash dumps) and
-# run Renode (sp-06).
+# run Renode (sp-06). STATION=teststation (default) or STATION=reference (sp-09).
 #
-#     bash trusted/tools/run_winter.sh
+#     STATION=reference bash trusted/tools/run_winter.sh
 #
-# Work dir: $SP_WORK (default /tmp/sp-winter). Renode launch mode: $SP_RENODE_MODE
-# (default hold, the sp06 table default). Outputs under $WORK/run: n3.log, n0.log..n2.log,
-# driver.log (three DRV lines), flash.txt (12 FLASH blocks). Prints wall time and peak memory,
-# the DRV cut lines, st-A's first GETs after its cut, the station done lines, the flash block
-# count and "winter: PASS|FAIL"; exit 0 only on PASS.
+# Work dir: $SP_WORK (default /tmp/sp-winter). Outputs under $WORK/run: n3.log, n0.log..n2.log,
+# driver.log (three DRV lines), flash.txt (12 FLASH blocks).
 set -euo pipefail
 
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
+ROOT="$(dirname "$TRUSTED")"
+STATION="${STATION:-teststation}"
 WORK="${SP_WORK:-/tmp/sp-winter}"
 WEST="${WEST_PYTHON:-west}"
 RENODE_TIMEOUT="${RENODE_TIMEOUT:-2400}"
 MODE="${SP_RENODE_MODE:-hold}"
+GCC="${ARM_ZEPHYR_GCC:-/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc}"
+SIZE="${ARM_ZEPHYR_SIZE:-/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-size}"
+P256_DIR="${P256_DIR:-/opt/zephyrproject/modules/crypto/tf-psa-crypto/drivers/p256-m/p256-m}"
 
 rm -rf "$WORK"
-mkdir -p "$WORK/apps" "$WORK/images" "$WORK/run"
-cp -r "$TRUSTED/common" "$WORK/apps/common"
-for app in gateway teststation; do
-    cp -r "$TRUSTED/$app" "$WORK/apps/$app"
-done
+mkdir -p "$WORK/run" "$WORK/apps" "$WORK/images"
 
 build() {
-    local app="$1"
-    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/$app/build" "$WORK/apps/$app" \
+    local app="$1" extra="${2:-}"
+    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/$app/build" "$WORK/apps/$app" -- $extra \
         >"$WORK/$app.build.log" 2>&1; then
         echo "build of $app failed:" >&2
-        grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2 || tail -n 20 "$WORK/$app.build.log" >&2
+        grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2 || tail -n 30 "$WORK/$app.build.log" >&2
         exit 1
     fi
 }
 
-build gateway
-build teststation
-bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
+if [ "$STATION" = reference ]; then
+    mkdir -p "$WORK/src/reference/station" "$WORK/src/trusted" "$WORK/boots"
+    cp -r "$ROOT/reference/station/bootloader" "$WORK/src/reference/station/bootloader"
+    cp -r "$ROOT/reference/station/app" "$WORK/src/reference/station/app"
+    cp -r "$TRUSTED/common" "$WORK/src/trusted/common"
+    cp -r "$TRUSTED/common" "$WORK/apps/common"
+    cp -r "$TRUSTED/gateway" "$WORK/apps/gateway"
+    BL="$WORK/src/reference/station/bootloader"
+    APP_SRC="$WORK/src/reference/station/app"
+    COMMON="$WORK/src/trusted/common"
+    python3 "$TOOLS/gen_pubkey.py" --pubkey "$TRUSTED/keys/sign.key.pub.pem" --out "$BL/bl_pubkey.h"
+    BL_CFLAGS=(-mcpu=cortex-m4 -mthumb -mfloat-abi=soft -Os -ffreestanding -fno-builtin
+        -ffunction-sections -fdata-sections -fno-unwind-tables -fno-exceptions
+        -I"$BL" -I"$COMMON" -I"$P256_DIR" -I"$BL/stubs" -DMBEDTLS_PSA_P256M_DRIVER_ENABLED)
+    for src in boot_select.c ota_verify.c bl_hw.c startup.c boot_state.c; do
+        "$GCC" "${BL_CFLAGS[@]}" -Wall -Wextra -Werror -c "$BL/$src" -o "$WORK/boots/${src%.c}.o"
+    done
+    for src in sp_image.c sp_sha256.c sp_journal.c sp_crc32.c; do
+        "$GCC" "${BL_CFLAGS[@]}" -Wall -Wextra -Werror -c "$COMMON/$src" -o "$WORK/boots/${src%.c}.o"
+    done
+    "$GCC" "${BL_CFLAGS[@]}" -w -c "$P256_DIR/p256-m.c" -o "$WORK/boots/p256-m.o"
+    "$GCC" -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -Os -nostdlib -Wl,--gc-sections \
+        -Wl,-Map="$WORK/boots/bootloader.map" -T "$BL/linker.ld" \
+        "$WORK/boots/boot_select.o" "$WORK/boots/ota_verify.o" "$WORK/boots/bl_hw.o" \
+        "$WORK/boots/startup.o" "$WORK/boots/boot_state.o" "$WORK/boots/sp_image.o" \
+        "$WORK/boots/sp_sha256.o" "$WORK/boots/sp_journal.o" "$WORK/boots/sp_crc32.o" \
+        "$WORK/boots/p256-m.o" -lgcc -o "$WORK/boots/bootloader.elf"
+    "$SIZE" "$WORK/boots/bootloader.elf" | tee "$WORK/bootloader_size.txt"
+    build gateway "-DSP_V2BAD_OFFER_SIZE=${SP_V2BAD_OFFER_SIZE:-69632}"
+    for spec in "a:0:a:" "b:1:b:" "bad_a:0:a:-DSP_APP_BAD=1"; do
+        tag="${spec%%:*}"; rest="${spec#*:}"; slot="${rest%%:*}"; rest="${rest#*:}"
+        conf="${rest%%:*}"; extra="${rest#*:}"
+        if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/app_$tag" "$APP_SRC" -- \
+                -DSP_SLOT_ID="$slot" -DEXTRA_CONF_FILE="$APP_SRC/slot_${conf}.conf" $extra \
+                >"$WORK/app_$tag.build.log" 2>&1; then
+            echo "build of app $tag failed:" >&2
+            tail -n 30 "$WORK/app_$tag.build.log" >&2
+            exit 1
+        fi
+        cp "$WORK/apps/app_$tag/zephyr/zephyr.bin" "$WORK/apps/app_$tag.bin"
+        echo "app_${tag}_bin=$(stat -c %s "$WORK/apps/app_$tag.bin")"
+        "$SIZE" "$WORK/apps/app_$tag/zephyr/zephyr.elf" | tee "$WORK/app_$tag.size.txt"
+    done
+    SP_REFERENCE_APPS="$WORK/apps" bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
+    cat "$WORK/images.txt"
+    GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
+    ST_ELF="$WORK/boots/bootloader.elf"
+else
+    cp -r "$TRUSTED/common" "$WORK/apps/common"
+    for app in gateway teststation; do
+        cp -r "$TRUSTED/$app" "$WORK/apps/$app"
+    done
+    build gateway
+    build teststation
+    bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
+    GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
+    TS_ELF="$WORK/apps/teststation/build/zephyr/zephyr.elf"
+    ST_ELF="$TS_ELF"
+fi
+SECONDS_RUN="${WINTER_SECONDS:-120}"
 
-GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
-TS_ELF="$WORK/apps/teststation/build/zephyr/zephyr.elf"
-GEN_ARGS=(--gateway "$GW_ELF" --station "$TS_ELF" --images "$WORK/images"
-    --seconds "${WINTER_SECONDS:-120}" --out-dir "$WORK/run")
+GEN_ARGS=(--gateway "$GW_ELF" --station "$ST_ELF" --images "$WORK/images"
+    --seconds "$SECONDS_RUN" --out-dir "$WORK/run")
+if [ "$STATION" = reference ]; then
+    GEN_ARGS+=(--reference)
+fi
 if [ "${WINTER_HOOK_ONLY:-1}" = 1 ]; then
     GEN_ARGS+=(--hook-only)
 else
@@ -55,8 +111,8 @@ rc=0
 t0=$(date +%s%N)
 case "$MODE" in
     plain) renode_opts=(--plain); renode_hold=1 ;;
-    hold)  renode_opts=(); renode_hold=1 ;;
-    eof)   renode_opts=(); renode_hold=0 ;;
+    hold) renode_opts=(); renode_hold=1 ;;
+    eof) renode_opts=(); renode_hold=0 ;;
     *) echo "SP_RENODE_MODE must be plain, hold or eof (got '$MODE')" >&2; exit 2 ;;
 esac
 if [ "$renode_hold" = 1 ]; then
@@ -101,16 +157,39 @@ for t, off in offs[:3]:
 PY
 echo "--- done"
 status=0
-for i in 0 1 2 3; do
-    grep -E " st=[1-3] done " "$WORK/run/n$i.log" 2>/dev/null || true
-done
-done_count=$(grep -hE " st=[1-3] done bytes=[0-9]+ sha=ok" "$WORK/run"/n[012].log 2>/dev/null     | sed -n 's/.* st=\([1-3]\) done .*/\1/p' | sort -u | wc -l)
-cut_count=$(grep -c '^DRV .* CUT ' "$WORK/run/driver.log" || true)
-flash_count=$(grep -c '^FLASH ' "$WORK/run/flash.txt" || true)
-if [ "$rc" -ne 0 ] || [ "$done_count" -ne 3 ] || [ "$cut_count" -ne 3 ] || [ "$flash_count" -ne 12 ]; then
-    status=1
+if [ "$STATION" = reference ]; then
+    mkdir -p "$WORK/out"
+    set +e
+    python3 "$TOOLS/check_skypatch.py" --gateway "$WORK/run/n3.log" \
+        --driver "$WORK/run/driver.log" --flash-dir "$WORK/run/flash.txt" \
+        --station "$WORK/run/n0.log" --station "$WORK/run/n1.log" --station "$WORK/run/n2.log" \
+        --virt-s "$SECONDS_RUN" --output "$WORK/out" > "$WORK/run/check.txt" 2> "$WORK/run/check.err"
+    check_rc=$?
+    set -e
+    cat "$WORK/run/check.txt"
+    if [ -s "$WORK/run/check.err" ]; then tail -n 5 "$WORK/run/check.err" >&2 || true; fi
+    cut_count=$(grep -c '^DRV .* CUT ' "$WORK/run/driver.log" || true)
+    flash_count=$(grep -c '^FLASH ' "$WORK/run/flash.txt" || true)
+    printf 'cut_lines=%s flash_blocks=%s check_rc=%s\n' "$cut_count" "$flash_count" "$check_rc"
+    for chk in all-updated resume-after-cut commit-cut trial-cut rollback erase-discipline airtime no-halt; do
+        if ! grep -q "^PASS $chk " "$WORK/run/check.txt"; then
+            status=1
+        fi
+    done
+    if [ "$rc" -ne 0 ] || [ "$cut_count" -ne 3 ] || [ "$flash_count" -ne 12 ]; then
+        status=1
+    fi
+else
+    for i in 0 1 2 3; do
+        grep -E " st=[1-3] done " "$WORK/run/n$i.log" 2>/dev/null || true
+    done
+    done_count=$(grep -hE " st=[1-3] done bytes=[0-9]+ sha=ok" "$WORK/run"/n[012].log 2>/dev/null | sed -n 's/.* st=\([1-3]\) done .*/\1/p' | sort -u | wc -l)
+    cut_count=$(grep -c '^DRV .* CUT ' "$WORK/run/driver.log" || true)
+    flash_count=$(grep -c '^FLASH ' "$WORK/run/flash.txt" || true)
+    if [ "$rc" -ne 0 ] || [ "$done_count" -ne 3 ] || [ "$cut_count" -ne 3 ] || [ "$flash_count" -ne 12 ]; then
+        status=1
+    fi
 fi
-echo "cut_lines=$cut_count flash_blocks=$flash_count done_stations=$done_count"
 if [ "$status" -eq 0 ]; then
     echo "winter: PASS"
 else
