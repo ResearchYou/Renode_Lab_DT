@@ -1,0 +1,143 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qd05--darius-stan--20261224T040902Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:qd05",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 245,
+      "minutes": 245.0,
+      "runs": 0,
+      "checks": 5,
+      "tokens": {
+        "input": 765092,
+        "output": 7739,
+        "reasoning": 12223
+      },
+      "wall_seconds": 235.1,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-24T04:10:24Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T04:10:26Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T04:10:46Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-24T04:11:28Z",
+      "exit_code": 1,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-24T04:12:03Z",
+      "exit_code": 1,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-24T04:12:31Z",
+      "exit_code": 0,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 765092,
+    "output": 7739,
+    "reasoning": 12223
+  },
+  "wall_seconds": 235.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": false,
+    "minutes_spent": 180,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 2,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "run-twin refused because writing all three modules at once used up the whole time budget before any twin run",
+        "minutes": 10,
+        "resolved_by": "nothing, session ended"
+      },
+      {
+        "what": "the Kalman covariance update and the delayed barometer history were hard to get from the header alone",
+        "minutes": 25,
+        "resolved_by": "reading problem.md glossary and experimenting with check"
+      }
+    ],
+    "confusing_terms": [
+      "specific force",
+      "covariance p00/p01/p11",
+      "anti-windup saturation direction",
+      "range_recent_s freeze semantics",
+      "typing budget vs block time"
+    ],
+    "best_moment": "Seeing all 13 sample tests print PASS after `check` went from 4 pass to 13 pass.",
+    "worst_moment": "`run-twin` told me the 245 changed lines ate all 180 minutes and I never got to see the actual flight report.",
+    "suggestions": [
+      "Warn before submitting if the block line budget is already blown so I can run the twin before time runs out.",
+      "Give a tiny worked example for the fusion covariance and delay instead of only prose.",
+      "Show the run-twin refusal with the current minutes used before I edit more files."
+    ],
+    "quote": "The sim and sample tests are cool, but I wrote the whole thing blind and the time budget ate my only run."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}
