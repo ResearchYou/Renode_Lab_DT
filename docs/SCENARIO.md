@@ -50,8 +50,11 @@ from the Renode plant.
   their copy, but the entrypoint overwrites `firmware/include/*.h` with the trusted copies
   before the host suite, the build and the flight.
 - **Seeds**: the seed is drawn after the build in `/tmp/run` unless `QUAD_SEED` is set. It
-  drives the accelerometer bias, weather pressure `p0`, gust scale and dropped mass of the
-  plant; the noise stream starts after those four draws.
+  drives the accelerometer bias, weather pressure `p0`, gust scale, dropped mass, battery
+  starting voltage, vehicle mass scale (±8 %), barometer fault kind (stuck value or missing
+  `BARO_SEQ`), stuck-value offset (1.5 to 3 m) and slow barometer drift (0 to 0.4 m low from
+  32 s); the noise stream starts after those nine draws. The report header and the first line
+  of the run log show the seed and `replay this flight with QUAD_SEED=<n>`.
 - **Image layout**: `/workspace/firmware_seed` and `/workspace/firmware` hold the starter,
   `/workspace/problem_seed` holds `problem.md`, `/workspace/trusted` the harness, and
   `/workspace/output` is the only writable directory during a run. The image contains no
@@ -62,8 +65,9 @@ from the Renode plant.
 Vertical axis only; the attitude loop is a black box that keeps the drone level. Integrated
 at 1 kHz virtual time:
 
-- Mass 1.40 kg with the buoy, 1.15 kg after the drop (`drop_mass_kg` varies ±0.03 kg); g =
-  9.81 m/s^2.
+- Mass 1.40 kg with the buoy, 1.15 kg after the drop, both scaled by a per-run vehicle
+  mass factor drawn ±8 % (`mass_kg` logged, and `drop_mass_kg` varies ±0.03 kg before the
+  scale); g = 9.81 m/s^2.
 - Motor throttle `u = (pulse - 1000) / 1000` clamped to [0, 1], first-order lag with 40 ms
   time constant; static thrust `T = 8.0 N * (0.3 u + 0.7 u^2) * (V / 16.8)^2`.
 - Battery `V = V0 - 0.012 V/s * t_armed`, with `V0` drawn uniformly from 14.4 to 14.8 V
@@ -74,8 +78,9 @@ at 1 kHz virtual time:
   a lower starting voltage (about 0.72 and 0.64 at 14.4 V).
 - `ACC_Z` = `(F_thrust + F_drag + F_ground) / m` + bias + noise (sigma 0.15 m/s^2), bias
   uniform in [-0.30, 0.30] m/s^2 per run.
-- `BARO_P` = `p0 - 11.9 Pa/m * z(t - 20 ms)` + noise (sigma 4 Pa, about 0.34 m); `p0`
-  uniform in [99000, 103000] Pa per run; 50 Hz.
+- `BARO_P` = `p0 - 11.9 Pa/m * (z(t - 20 ms) + drift(t))` + noise (sigma 4 Pa, about
+  0.34 m); `p0` uniform in [99000, 103000] Pa per run; 50 Hz. `drift(t)` ramps linearly
+  from 0 at 32 s to a drawn value in [-0.4, 0] m at 50 s (slow low drift near the ground).
 - `RANGE_MM` = z + noise (sigma 10 mm), 25 Hz, valid 50 to 4000 mm, `0xFFFFFFFF`
   otherwise.
 
@@ -89,16 +94,20 @@ counting); 38.0-50.0 s detect and land on accelerometer and rangefinder and disa
 
 - `plant.csv`: one row per 1 ms tick with `t_us, z_mm, v_mms, wind_mms, mass_g, thrust_mN,
   m0..m3, mode, armed, acc_z, baro_p, baro_seq, range_mm, imu_seq, loop_seq, loop_lat_us,
-  range_seq`, preceded by the seed and plant parameters.
+  range_seq, motor_seq`, preceded by the seed and plant parameters (`mass_kg`,
+  `baro_fault_missing`, `baro_stuck_offset_m`, `baro_drift_m` among them). `motor_seq`
+  counts motor-command writes (pulses above 1000 us) so the check sees per-sample commands.
 - `events.log`: script events (`arm`, `setpoint`, `gust_start`, `gust_end`, `drop`,
-  `brownout`, `brownout_end`, `baro_stuck`) and every `MODE` write, with microsecond time.
+  `brownout`, `brownout_end`, `baro_stuck` or `baro_missing`) and every `MODE` write, with
+  microsecond time.
 - The trusted host suite result (`native_suite.log`) for `native-tests`.
 - The west build return code and log for `build`.
 - The participant UART log (`uart.txt`) is shown in the report and parsed only to draw an
   optional estimate series; it is never graded.
 - `MODE` and `LOOP` writes are claims from the participant. The checks that use them also
   read the physics: `baro-fault` requires the landing to follow the mode write, and
-  `loop-timing` samples the motor registers when `LOOP` is written.
+  `loop-timing` uses the plant's per-sample motor-command counter (`motor_seq`) plus the
+  `LOOP` latency, not the `LOOP` claim alone.
 
 ## 6. Checks
 
@@ -108,7 +117,7 @@ and `events.log` except for `build` and `native-tests`.
 | Check id | Weight | Threshold and reason |
 |---|---:|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced; a build failure still produces a report with the compiler errors. |
-| `native-tests` | 1 | trusted host suite (31 checks) exits 0 with all checks passed and the correct nonce; catches unit-level errors such as bias symmetry, delay, saturation and anti-windup before flight. |
+| `native-tests` | 1 | trusted host suite (31 checks) exits 0 with all checks passed and the correct nonce; on failure the detail shows the first three failed checks with measured value and limit; catches unit-level errors such as bias symmetry, saturation, anti-windup and the HOLD transition before flight. |
 | `arm-discipline` | 2 | every pulse 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms; safe arming and a motor spin-up ramp. |
 | `takeoff` | 2 | reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m; confirms the takeoff mode and outer loop start cleanly. |
 | `step-response` | 3 | 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, within ±0.15 m by 6 s (14.0 s); the main altitude tracking and stability check. |
@@ -117,9 +126,9 @@ and `events.log` except for `build` and `native-tests`.
 | `payload-drop` | 2 | drop 20.0-22.0 s: deviation below 0.40 m; at 22.0 s error within ±0.15 m; integral action and mass-change recovery. |
 | `anti-windup` | 3 | after the 26.0-27.5 s brownout: overshoot above 6.0 m below 0.40 m and within ±0.15 m by 31.0 s; checks the integrator did not wind up during saturation. |
 | `rate-limits` | 1 | climb below 2.5 m/s and sink below 1.2 m/s outside 26.0-28.5 s and the failsafe descent; keeps the flight inside its speed envelope. |
-| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` within 300 ms of 38.0 s, no earlier failsafe, and altitude below 1.7 m within 2.0 s of the claim; checks stuck detection and a real descent. |
+| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` within 300 ms of 38.0 s for a stuck barometer (800 ms for a missing one: 0.50 s timeout plus 300 ms), no earlier failsafe, and altitude below 1.7 m within 2.0 s of the claim; checks fault detection and a real descent. |
 | `failsafe-landing` | 3 | touchdown by 50 s; descent 0.2-0.8 m/s from 0.5 s after the failsafe write to 0.2 s before touchdown; touchdown speed below 0.5 m/s; no bounce above 0.1 m; all pulses 1000 us within 1 s of touchdown; safe landing and disarm. |
-| `loop-timing` | 2 | from ARM to disarm at least 99% of IMU samples get a `LOOP` write with their sequence before the next sample, median sample-to-`LOOP` latency below 300 us; keeps the 500 Hz loop inside the 2 ms sample period. |
+| `loop-timing` | 2 | from ARM to disarm at least 99% of IMU samples have a new motor command (pulse above 1000 us) written before the next sample as recorded by the plant, and median sample-to-`LOOP` latency below 300 us; keeps the 500 Hz loop inside the 2 ms sample period. |
 | `actuator-smoothness` | 1 | throttle total variation in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s below 3.50; discourages chattering commands to the motors. |
 
 The untouched starter passes `build`, `arm-discipline`, `rate-limits`, `loop-timing` and
@@ -141,7 +150,8 @@ list, both measured from the untouched starter run `qd04-starter`.
 - The host suite links participant modules into its own process; the nonce stops simple
   forged summaries but not a program that inspects its process. Flight checks read only the
   plant logs and are the anti-cheat evidence.
-- One seed per run; the four seeded draws vary bias, weather, gust and dropped mass. A
-  firmware special-cased to one seed does not generalise.
+- One seed per run; the seeded draws vary bias, weather, gust, dropped mass, vehicle mass
+  (±8 %), battery voltage, barometer fault kind, stuck offset and slow drift. A firmware
+  special-cased to one seed does not generalise.
 - The plant is one vertical axis with a black-box attitude loop; horizontal flight and
   yaw are outside the scenario.

@@ -21,7 +21,7 @@ The flight controller is an STM32F4 (Cortex-M4F) on `stm32f4_disco`, built with 
 | `0x28` | `RC_ALT_MM` | R | altitude set point above the take-off point, mm |
 | `0x30`..`0x3C` | `MOTOR0`..`MOTOR3` | R/W | motor pulse width in us, 1000 (off) to 2000 (full); unwritten reads 1000 |
 | `0x40` | `MODE` | W | 0 DISARMED, 1 TAKEOFF, 2 HOLD, 3 FAILSAFE_LAND, 4 LANDED (logged by the plant) |
-| `0x44` | `LOOP` | W | written at the end of every control step with the `IMU_SEQ` it used; the plant samples the motor outputs at this moment |
+| `0x44` | `LOOP` | W | written at the end of every control step with the `IMU_SEQ` it used; the plant samples the motor outputs at this moment and records whether a new motor command arrived before the next sample |
 
 Reads have no side effect except `STATUS`: reading `STATUS` clears the pending NEW bits and drops the data-ready interrupt. The interrupt is NVIC line 62, level triggered, and fires once per IMU sample every 2 ms (500 Hz). The barometer samples at 50 Hz (every 20 ms) and the rangefinder at 25 Hz (every 40 ms).
 
@@ -54,12 +54,12 @@ The flight is one fixed 50-second script. The set point and the aircraft state c
 | 20.0 | buoy released: mass goes from 1.40 kg to 1.15 kg (±0.03 kg per run) |
 | 26.0 to 27.5 | ESC brownout: total thrust capped at 30% of maximum, below hover: the drone sinks and the controller saturates |
 | 32.0 | set point 2.0 m |
-| 38.0 | barometer stuck: `BARO_P` repeats its last value while `BARO_SEQ` keeps counting |
+| 38.0 | barometer fault, drawn per run: either the stuck kind (`BARO_P` repeats its last value while `BARO_SEQ` keeps counting; the stuck value can differ from the true altitude by 1.5 to 3 m) or the missing kind (`BARO_SEQ` freezes and no new barometer samples arrive) |
 | 38.0 to 50.0 | detect the failure, land on accelerometer and rangefinder, and disarm |
 
-The seed is drawn after the build, so every run has different noise, accelerometer bias, mounting pressure, gust strength, dropped payload and battery starting voltage within the stated ranges. The 4S battery starts between 14.4 V and 14.8 V (drawn per run) and sags slowly while armed, so the throttle that hovers is not the same on every run. The report prints the seed, and you can replay a run with `QUAD_SEED=n`.
+The seed is drawn after the build, so every run has different noise, accelerometer bias, mounting pressure, gust strength, dropped payload, vehicle mass and battery starting voltage within the stated ranges. The vehicle mass is drawn within ±8 % of nominal (with the buoy and after the drop); the 4S battery starts between 14.4 V and 14.8 V (drawn per run) and sags slowly while armed, so the throttle that hovers is not the same on every run. From 32 s to 50 s the barometer can also drift slowly low by a drawn amount of up to 0.4 m equivalent altitude; the rangefinder and the learned ground-reference offset are what correct it near the water. The report prints the seed, and you can replay a run with `QUAD_SEED=n` (the report header says `replay this flight with QUAD_SEED=n`).
 
-`MODE` and `LOOP` writes are claims logged by the plant. The checks that use them also read the physics: the barometer-fault check needs the descent to follow the mode change, and the loop-timing check samples the motor registers when `LOOP` is written.
+`MODE` and `LOOP` writes are claims logged by the plant. The checks that use them also read the physics: the barometer-fault check needs the descent to follow the mode change, and the loop-timing check uses the motor commands the plant sees (a new command written before the next IMU sample), not only the `LOOP` line.
 
 ## What you get and what you write
 
@@ -83,7 +83,7 @@ The starter under `/workspace/firmware` builds and boots. It fails the checks wi
 Three rules about what is graded:
 
 - The headers in `firmware/include/` are fixed. The grader overwrites them with its own copies for the firmware build and for the hosted suite. Put your code in the three `.c` files and keep your state in the structs the headers define.
-- `firmware/tests/` is yours to change. It is your fast feedback loop. The graded host suite is a separate, larger hidden suite compiled against your three modules; on failure the report gives check names only.
+- `firmware/tests/` is yours to change. It is your fast feedback loop. The graded host suite is a separate, larger hidden suite compiled against your three modules; on failure the report gives the failed check names with their measured value and limit (the first three lines), without source lines or the test's inputs.
 - The flight checks read only the plant's log (`plant.csv` and `events.log`). Nothing your firmware prints on UART is graded.
 
 ### TODO 1: `firmware/src/fusion.c`
@@ -95,9 +95,9 @@ Implement every function declared in `firmware/include/fusion.h` so that the mod
 - `void fusion_calibrate_baro(fusion_state_t *s, uint32_t baro_raw)`: accumulate the raw barometer sample `baro_raw` (1/16 Pa) while disarmed.
 - `void fusion_finish_calibration(fusion_state_t *s)`: produce `bias_ms2` (m/s^2) and `p0_pa` (Pa), set `z` and `vz` to zero, set `calibrated`, and reset covariance, history and update counters.
 - `void fusion_predict(fusion_state_t *s, int32_t acc_mms2, float dt)`: propagate the state `z`, `vz` and its uncertainty with the accelerometer specific force minus gravity and bias, and record history. Ignore impossible specific-force samples.
-- `void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw)`: convert pressure to altitude with `p0_pa` and `QUAD_PA_PER_M`, account for the 20 ms measurement delay, and blend it into the state when `baro_enabled` is set. While the rangefinder has been valid recently, learn the ground-reference error in `baro_offset`; freeze the offset when the rangefinder leaves range.
+- `void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw)`: convert pressure to altitude with `p0_pa` and `QUAD_PA_PER_M` and blend it into the state when `baro_enabled` is set. Compensating the 20 ms measurement delay is optional (a hint; it improves the estimate by about 2 cm at full climb rate). While the rangefinder has been valid recently, learn the ground-reference error in `baro_offset`; freeze the offset when the rangefinder leaves range. The rangefinder and this offset are what keep the estimate true when the barometer drifts near the ground.
 - `void fusion_update_range(fusion_state_t *s, uint32_t range_mm)`: reject invalid and out-of-range values, otherwise blend the distance into the state as a position measurement and mark the rangefinder as recently valid.
-- `void fusion_set_baro_enabled(fusion_state_t *s, int enabled)`: turn the barometer path off after a fault and back on if requested.
+- `void fusion_set_baro_enabled(fusion_state_t *s, int enabled)`: turn the barometer path off after a fault and back on if requested. The host suite checks this directly; the flight checks are not sensitive to it because the rangefinder dominates near the ground (instructor note: host suite only).
 
 The state struct fields `bias_ms2`, `p0_pa`, `z`, `vz`, `baro_offset`, `baro_updates`, `range_updates` and `calibrated` are read by the tests and by `hub.c`.
 
@@ -112,7 +112,7 @@ Implement every function declared in `firmware/include/control.h`: arming, the m
 Required behaviour of `control_step`:
 
 - Before arm: mode DISARMED, throttle 0, pulse 1000 us. Every pulse is 1000 us before ARM and after disarm.
-- After ARM: enter TAKEOFF, then HOLD once the altitude reaches the takeoff set point. Go to HOLD when the altitude is close to the set point; do not wait for the set point to change.
+- After ARM: enter TAKEOFF. The mode HOLD is optional: the controller output is the same in TAKEOFF and HOLD, and the flight checks do not require the mode change (the host suite checks it).
 - A `baro_fault` enters FAILSAFE_LAND and stays latched there until touchdown. In FAILSAFE_LAND use `failsafe_vz` for the descent command, limited to the 0.2 to 0.8 m/s band.
 - `touchdown` enters LANDED with throttle 0 and pulse 1000 us; it stays landed.
 - The outer loop turns the altitude error (`setpoint_m - z`) into a commanded vertical speed and limits climb to below 2.5 m/s and sink to below 1.2 m/s.
@@ -130,7 +130,7 @@ Implement every function declared in `firmware/include/health.h`: barometer heal
 
 Required behaviour of `health_step`:
 
-- A stuck barometer is detected from the value repeating while `BARO_SEQ` keeps counting: `HEALTH_STUCK_SAMPLES` consecutive equal new values latch `baro_fault`. Changes of `BARO_SEQ` alone are not proof of a healthy sensor.
+- The fault kind is drawn per run from the seed, and the statement does not say which one a run gets. A stuck barometer is detected from the value repeating while `BARO_SEQ` keeps counting: `HEALTH_STUCK_SAMPLES` consecutive equal new values latch `baro_fault`. Changes of `BARO_SEQ` alone are not proof of a healthy sensor.
 - A missing barometer is detected when `BARO_SEQ` stops advancing for longer than `HEALTH_MISSING_TIMEOUT_S`.
 - Set `new_baro_sample` when `baro_seq` advances. Set `new_fault` only on the step the fault is first detected. `baro_fault` stays latched after the fault.
 - Report `descent_vz = HEALTH_FAILSAFE_DESCENT_VZ` while a fault is present.
@@ -144,7 +144,7 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
 | Check id | Weight | Pass condition | Example failure detail |
 |---|---:|---|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced with the grader's copies. | `firmware build failed: /tmp/qd-stage/fw/src/control.c:8:30: error: expected expression before ';' token` |
-| `native-tests` | 1 | The trusted host suite compiled against your three modules passes every check and exits 0. | `native suite failed: passed=0 failed=0 rc=1 (total 0, expected 31); NATIVE_ERROR no SUMMARY line with the right nonce` |
+| `native-tests` | 1 | The trusted host suite compiled against your three modules passes every check and exits 0. On failure the detail shows the first three failed checks with their measured value and limit. | `native suite failed: passed=30 failed=1 rc=1 (total 31, expected 31); NATIVE_FAIL barometer-only altitude RMS below 10 cm: measured 0.190806, limit < 0.1` |
 | `arm-discipline` | 2 | Every pulse is 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms. | `post-disarm pulse 1200 us at 43.500 s, limit 1000 us` |
 | `takeoff` | 2 | The altitude reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m. | `reached 1.5 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
 | `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, and within ±0.15 m by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
@@ -153,9 +153,9 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
 | `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation is below 0.40 m, and at 22.0 s the error is within ±0.15 m. | `drop deviation 0.450 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
 | `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above 6.0 m is below 0.40 m and the altitude is within ±0.15 m by 31.0 s. | `overshoot 0.641 m above 6.0 m at 29.188 s, limit 0.40 m` |
 | `rate-limits` | 1 | Climb is below 2.5 m/s, and sink is below 1.2 m/s outside 26.0-28.5 s and the failsafe descent. | `climb 3.988 m/s at 27.968 s, limit 2.50 m/s` |
-| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` is written within 300 ms of 38.0 s, no earlier failsafe is written, and the altitude falls below 1.7 m within 2.0 s of the claim. | `no MODE=FAILSAFE_LAND write after 38.000 s, limit 0.300 s` |
+| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` is written within 300 ms of 38.0 s for the stuck kind (or within 800 ms for the missing kind: the 0.50 s timeout plus 300 ms), no earlier failsafe is written, and the altitude falls below 1.7 m within 2.0 s of the claim. | `FAILSAFE_LAND at 38.520 s (missing fault, delay 0.520 s after 38.000 s), limit 0.800 s` |
 | `failsafe-landing` | 3 | The drone touches down by 50 s, descent from 0.5 s after the failsafe write to 0.2 s before touchdown is 0.2-0.8 m/s, touchdown speed is below 0.5 m/s, bounce is at most 0.1 m, and all pulses are 1000 us within 1 s of touchdown. | `the failsafe never starts (no MODE=FAILSAFE_LAND write)` |
-| `loop-timing` | 2 | From ARM to disarm, at least 99% of IMU samples get a `LOOP` write with their `IMU_SEQ` before the next sample, and median sample-to-`LOOP` latency is below 300 us. | `on time 62.000% of 21065 IMU samples (missing LOOP writes 8000, first at 1.004 s), limit 99.0%` |
+| `loop-timing` | 2 | From ARM to disarm, at least 99% of IMU samples have a new motor command (a motor pulse above 1000 us) written before the next sample, as recorded by the plant, and median sample-to-`LOOP` latency is below 300 us. | `motor command written before the next sample for 50.000% of 21065 IMU samples (missing motor commands 10533, first at 1.002 s), limit 99.0%` |
 | `actuator-smoothness` | 1 | Throttle total variation in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s is below 3.50. | `total throttle variation 4.210 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 1.530), limit 3.50` |
 
 ## How to run
@@ -178,7 +178,7 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
 
   Without `QUAD_SEED` the seed is drawn after the build.
 
-- **Where the evidence is**: after a run, `/workspace/output/report.html` is the report and `/workspace/output/results.json` is the machine-readable result. The logs are `/workspace/output/logs/plant.csv` (plant truth at 1 kHz), `/workspace/output/logs/events.log` (script events and `MODE` writes), `/workspace/output/logs/uart.txt` (your firmware's UART output), and `/workspace/output/build.log` (the west build log). The run message shows the seed and any compiler errors.
+- **Where the evidence is**: after a run, `/workspace/output/report.html` is the report and `/workspace/output/results.json` is the machine-readable result. The logs are `/workspace/output/logs/plant.csv` (plant truth at 1 kHz), `/workspace/output/logs/events.log` (script events and `MODE` writes), `/workspace/output/logs/uart.txt` (your firmware's UART output), and `/workspace/output/build.log` (the west build log). The first line of the run log and the report header show the seed and `replay this flight with QUAD_SEED=<n>`.
 
 ## How to read the report
 
@@ -220,7 +220,7 @@ Run the sample suite after each function you change; it takes seconds. Run the f
 | Failsafe | The safe behaviour after a sensor fault: enter FAILSAFE_LAND, command a slow descent inside the 0.2 to 0.8 m/s band, and land without relying on the failed sensor. |
 | Touchdown detection | Declaring that the drone has reached the water platform from the fused altitude during the failsafe descent, then setting LANDED and disarming the motors to 1000 us. |
 | Range invalid | The rangefinder returns `0xFFFFFFFF` when the distance is outside 50 to 4000 mm. |
-| Barometer delay | The barometer value reflects the altitude 20 ms earlier, so a changing altitude needs the matching past estimate. |
+| Barometer delay | The barometer value reflects the altitude 20 ms earlier; compensating it is optional and improves the estimate by about 2 cm at full climb rate. |
 | Total variation | The sum of the absolute changes of the throttle between consecutive samples in a window. A larger value means a busier actuator. |
 | Brownout | The 26.0 to 27.5 s interval when total thrust is capped at 30% of maximum, below hover, so the drone sinks and the controller output saturates. |
 | Modal state | The values of `MODE`: 0 DISARMED, 1 TAKEOFF, 2 HOLD, 3 FAILSAFE_LAND, 4 LANDED. `hub.c` writes `MODE` when `control_step` reports a change. |

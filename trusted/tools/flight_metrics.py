@@ -18,6 +18,7 @@ from pathlib import Path
 INT_COLUMNS = {
     "t_us", "m0", "m1", "m2", "m3", "mode", "armed", "acc_z", "baro_p",
     "baro_seq", "range_mm", "imu_seq", "loop_seq", "loop_lat_us", "range_seq",
+    "motor_seq",
 }
 
 # Flight script / measurement windows from SPEC.md section 5 (not pass thresholds).
@@ -403,6 +404,7 @@ def measure_rate_limits(rows, events=None):
 
 
 def measure_baro_fault(events, rows=None):
+    fault_kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
     failsafe_times = mode_events(events, 3)
     before = [t for t in failsafe_times if t / 1e6 < BARO_FAULT_S]
     first = failsafe_times[0] / 1e6 if failsafe_times else None
@@ -437,6 +439,7 @@ def measure_baro_fault(events, rows=None):
         "descent_below_1_7_at_s": descent_below_s,
         "lowest_z_in_2s_m": lowest_z,
         "lowest_z_in_2s_at_s": lowest_z_at,
+        "fault_kind": fault_kind,
     }
 
 
@@ -537,15 +540,33 @@ def measure_loop_timing(rows, events):
             continue
         entry = samples.setdefault(
             seq, {"seen_loop": False, "lat": None, "t_s": r["t_us"] / 1e6,
-                  "lat_at_s": None})
+                  "lat_at_s": None, "motor_seq": r.get("motor_seq")})
         if r["loop_seq"] == seq:
             entry["seen_loop"] = True
             if r["loop_lat_us"] >= 0:
                 entry["lat"] = r["loop_lat_us"]
                 entry["lat_at_s"] = r["t_us"] / 1e6
+    ordered = sorted(samples.items(), key=lambda item: item[1]["t_s"])
+    motor_missing = []
+    for idx, (seq, entry) in enumerate(ordered):
+        if idx + 1 < len(ordered):
+            next_motor = ordered[idx + 1][1].get("motor_seq")
+        else:
+            tail = [r.get("motor_seq") for r in window
+                    if entry["t_s"] <= r["t_us"] / 1e6 <= end_t + 0.001]
+            tail = [v for v in tail if v is not None]
+            next_motor = max(tail) if tail else None
+        # A motor command was written for this sample when the plant's cumulative
+        # motor-write counter advanced by the time of the next sample.
+        entry["motor_ok"] = (entry.get("motor_seq") is not None
+                             and next_motor is not None
+                             and next_motor > entry["motor_seq"])
+        if not entry["motor_ok"]:
+            motor_missing.append(entry)
     n = len(samples)
     on_time = sum(1 for v in samples.values()
                   if v["seen_loop"] and v["lat"] is not None and v["lat"] < 2000)
+    motor_ok = sum(1 for v in samples.values() if v.get("motor_ok"))
     missing = [v for v in samples.values() if not v["seen_loop"]]
     late = [v for v in samples.values()
             if v["seen_loop"] and (v["lat"] is None or v["lat"] >= 2000 or v["lat"] < 0)]
@@ -556,6 +577,9 @@ def measure_loop_timing(rows, events):
     max_lat_at = lats[-1][1] if lats else None
     return {
         "samples": n,
+        "motor_on_time_pct": (100.0 * motor_ok / n) if n else None,
+        "motor_missing_samples": len(motor_missing),
+        "first_motor_missing_s": min((v["t_s"] for v in motor_missing), default=None),
         "on_time_pct": (100.0 * on_time / n) if n else None,
         "median_latency_us": median_lat,
         "max_latency_us": max_lat,
@@ -667,6 +691,9 @@ UNIT_SUFFIX = {
     "last_nonzero_at_s": "s",
     "lowest_z_m": "m",
     "lowest_z_at_s": "s",
+    "motor_on_time_pct": "%",
+    "motor_missing_samples": "",
+    "first_motor_missing_s": "s",
     "missing_loop_samples": "",
     "first_missing_s": "s",
     "late_loop_samples": "",
@@ -676,6 +703,7 @@ UNIT_SUFFIX = {
     "failsafe_mode_time_s": "s",
     "failsafe_before_38s": "",
     "first_before_38s_s": "s",
+    "fault_kind": "",
     "touchdown_s": "s",
     "descent_speed_min_ms": "m/s",
     "descent_speed_p10_ms": "m/s",

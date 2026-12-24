@@ -168,6 +168,7 @@ def run_reference(params, rows):
         gust_factor=params.get("gust_factor", 1.0),
         drop_mass_kg=params.get("drop_mass_kg", MASS_WITHOUT_BUOY_KG),
         script_enabled=True,
+        initial_mass_kg=params.get("mass_kg", MASS_WITH_BUOY_KG),
         battery_start_v=params.get("battery_start_v", BATTERY_START_V),
     )
     result = []

@@ -36,15 +36,15 @@ static void test_stuck_baro_detector(void)
 			first_fault_before_stuck = 1;
 		}
 	}
-	CHECK(!false_fault, "no stuck fault on varying barometer noise");
-	CHECK(fault_step > 0, "stuck barometer detected while BARO_SEQ counts");
-	CHECK(fault_step <= 15, "stuck detection within 300 ms");
-	CHECK(!first_fault_before_stuck, "detector needs the repetition window");
-	CHECK(out.baro_fault == 1, "baro fault latched");
+	check_eq_int("no stuck fault on varying barometer noise", false_fault, 0L);
+	check_gt("stuck barometer detected while BARO_SEQ counts", fault_step, 0.0);
+	check_le("stuck detection within 300 ms", fault_step, 15.0);
+	check_eq_int("detector needs the repetition window", first_fault_before_stuck, 0L);
+	check_eq_int("baro fault latched", out.baro_fault, 1L);
 	/* Latched: normal samples after the fault do not clear it. */
 	seq++;
 	health_step(&health, 0, seq, value + 10u, 1.0f, -0.4f, 0.002f, &out);
-	CHECK(out.baro_fault == 1, "fault stays latched");
+	check_eq_int("fault stays latched", out.baro_fault, 1L);
 }
 
 static void test_missing_baro_and_failsafe_landing(void)
@@ -64,17 +64,28 @@ static void test_missing_baro_and_failsafe_landing(void)
 			saw_new_fault = 1;
 		}
 	}
-	CHECK(out.baro_fault == 1 && saw_new_fault == 1,
-	      "missing BARO_SEQ is detected as a baro fault");
-	CHECK(out.descent_vz <= -0.2f && out.descent_vz >= -0.8f,
-	      "failsafe descent command is inside 0.2-0.8 m/s");
+	char miss_detail[128];
+
+	snprintf(miss_detail, sizeof(miss_detail),
+		 "measured baro_fault %d and new_fault %d, limit 1 and 1",
+		 out.baro_fault, saw_new_fault);
+	check_cond_detail(out.baro_fault == 1 && saw_new_fault == 1,
+			  "missing BARO_SEQ is detected as a baro fault", miss_detail);
+	check_range("failsafe descent command is inside 0.2-0.8 m/s", out.descent_vz,
+		    -0.8f, -0.2f);
 
 	/* Not yet below the platform: no touchdown. */
 	health_step(&health, 1, seq, 120000u, 0.5f, -0.4f, 0.002f, &out);
-	CHECK(out.touchdown == 0, "no touchdown at 0.5 m");
+	check_eq_int("no touchdown at 0.5 m", out.touchdown, 0L);
 	health_step(&health, 1, seq, 120000u, -0.02f, -0.4f, 0.002f, &out);
-	CHECK(out.touchdown == 1 && out.disarm == 1,
-	      "touchdown and disarm once the fused altitude reaches the platform");
+	char touch_detail[128];
+
+	snprintf(touch_detail, sizeof(touch_detail),
+		 "measured touchdown %d and disarm %d, limit 1 and 1",
+		 out.touchdown, out.disarm);
+	check_cond_detail(out.touchdown == 1 && out.disarm == 1,
+			  "touchdown and disarm once the fused altitude reaches the platform",
+			  touch_detail);
 }
 
 void run_health_tests(void)

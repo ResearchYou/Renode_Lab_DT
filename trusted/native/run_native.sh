@@ -6,8 +6,9 @@
 #     run_native.sh PARTICIPANT_DIR WORK_DIR
 #
 # Writes WORK_DIR/native_suite.log: first line "NATIVE_SUITE passed=N failed=M rc=RC", then
-# at most ten "NATIVE_FAIL <check name>" lines or a "NATIVE_ERROR ..." line when the suite
-# could not produce a valid result. Never prints expected values of a check, only names.
+# at most ten "NATIVE_FAIL <check name>: measured ..., limit ..." lines or a "NATIVE_ERROR ..."
+# line when the suite could not produce a valid result. Never prints source lines or test
+# inputs. The report's native-tests detail shows the first three failed lines.
 set -uo pipefail
 
 if [ "$#" -ne 2 ]; then

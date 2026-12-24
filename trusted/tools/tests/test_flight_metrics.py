@@ -8,14 +8,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import flight_metrics as fm  # noqa: E402
 
 HEADER = ("t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,"
-          "acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq")
+          "acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq")
 
 
 def make_row(t_s, z_m=0.0, vz=0.0, m=1000, mode=0, armed=0,
-             imu_seq=0, loop_seq=0, loop_lat_us=-1):
+             imu_seq=0, loop_seq=0, loop_lat_us=-1, motor_seq=None):
+    if motor_seq is None:
+        motor_seq = imu_seq * 4
     return (f"{int(round(t_s * 1e6))},{z_m * 1000:.3f},{vz * 1000:.3f},0.000,1400.000,"
             f"0.000,{m},{m},{m},{m},{mode},{armed},9810,1641338,0,4294967295,"
-            f"{imu_seq},{loop_seq},{loop_lat_us},0")
+            f"{imu_seq},{loop_seq},{loop_lat_us},0,{motor_seq}")
 
 
 def write_run(tmp_path, rows, events):
@@ -224,6 +226,8 @@ def test_loop_timing_and_actuator_smoothness(tmp_path):
         rows.append(make_row(t, z_m=1.5, vz=0.0, m=1000 + 20 * i,
                              mode=2, armed=1, imu_seq=i, loop_seq=loop_seq,
                              loop_lat_us=100 + 10 * i if i != 2 else -1))
+    rows.append(make_row(1.009, z_m=1.5, vz=0.0, m=1500, mode=2, armed=1,
+                         imu_seq=4, loop_seq=4, loop_lat_us=140, motor_seq=20))
     events = [(1_000_000, "arm", "1500"), (1_020_000, "mode", "4")]
     for i in range(1, 51):
         rows.append(make_row(5.0 + i * 0.1, z_m=1.5, m=1500, mode=2, armed=1))
@@ -234,6 +238,7 @@ def test_loop_timing_and_actuator_smoothness(tmp_path):
     loop = fm.measure_loop_timing(parsed, ev)
     assert loop["samples"] == 4
     assert abs(loop["on_time_pct"] - 75.0) < 1e-6
+    assert loop["motor_on_time_pct"] == 100.0
     assert loop["median_latency_us"] == 130
     # Flat throttle in the quiet windows gives zero total variation.
     smooth = fm.measure_actuator_smoothness(parsed)
