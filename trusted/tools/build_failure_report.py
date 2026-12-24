@@ -35,9 +35,14 @@ def main(argv: list[str]) -> int:
     detail = "firmware build failed"
     if errors:
         detail = f"firmware build failed: {errors[0][:300]}"
-    results = Results(validate.SCENARIO_ID, validate.SCENARIO_TITLE, variant="segment-logs")
+    level_text = os.environ.get("PG_LEVEL", "2").strip()
+    level = int(level_text) if level_text in ("1", "2") else 2
+    results = Results(validate.SCENARIO_ID, validate.SCENARIO_TITLE, variant=f"level{level}")
+    if hasattr(results, "baseline"):
+        results.baseline(validate.LEVEL_BASELINE.get(level, validate.STARTER_BASELINE))
     seed_text = os.environ.get("PG_SEED", "").strip()
     seed = int(seed_text) if seed_text.isdigit() else None
+    results.run_info(level=level)
     if seed is not None:
         results.run_info(seed=seed)
     results.build(False, log_path=log if log.is_file() else None)

@@ -11,6 +11,9 @@ set -uo pipefail
 FIRMWARE_DIR=/workspace/firmware
 SEED_DIR=/workspace/firmware_seed
 TRUSTED=/workspace/trusted
+PG_LEVEL="${PG_LEVEL:-2}"
+case "$PG_LEVEL" in 1|2) ;; *) echo "PG_LEVEL must be 1 or 2: $PG_LEVEL" >&2; exit 2 ;; esac
+export PG_LEVEL
 OUT=/workspace/output
 WORK=/tmp/pg
 SEED="${PG_SEED:-}"
@@ -22,6 +25,7 @@ STAGE_ROOT=/tmp/pg-stage
 RUN_LOG=/tmp/pg-run.log
 
 echo "PG_SEED=$SEED"
+echo "PG_LEVEL=$PG_LEVEL"
 
 mkdir -p "$OUT"
 rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/build.log" "$RUN_LOG"

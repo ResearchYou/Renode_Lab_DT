@@ -39,6 +39,7 @@
 #define PG_OP_A1 16u   /* anti-tie-down: release right, re-press while left held */
 #define PG_OP_RESET 17u /* reset pulse, param = hold ms */
 #define PG_OP_C1 18u   /* N cross-monitor conflict probe start */
+#define PG_OP_O1_RETURN 19u /* O1 return-to-TDC recovery start after A1 (ps-11) */
 
 /* Timing constants, ms (spec sections 4 and 5). */
 #define PG_OP_CONTACT_MS 3u        /* NO/NC contacts change 3 ms apart */
@@ -64,6 +65,7 @@
 #define PG_OP_SKIP_WINDOW_MS 3000u /* an overlay with no press condition for 3 s is skipped */
 #define PG_OP_HOLD_MAX_MS 1000u    /* a held episode that never reaches MUTE_ZONE is released */
 #define PG_OP_CYCLE_MS 4500u       /* segment E: a normal stroke every 4.5 s from 1.5 s */
+#define PG_OP_READY_SETTLE_MS 100u /* ps-11: O9/A1/D1/D2/C1 wait this long after the press is at rest at TDC with both hands released */
 
 /* Stuck input masks applied on top of pg_press_inputs(): a set bit forces that INPUT bit on
  * (welded closed / OSSD stuck on) or off. */
@@ -167,6 +169,12 @@ struct pg_op {
     pg_op_cb cb;
     void *cb_ctx;
     uint32_t now;
+
+    /* ps-11: state-anchored events wait for the observed stop state (TDC, at rest, hands released) */
+    bool ready_track;
+    uint32_t ready_since_ms;
+    bool a1_done_track;
+    uint32_t a1_done_ms;
 };
 
 /* Load the table (copied, sorted by time). The callback receives the EVT text without the

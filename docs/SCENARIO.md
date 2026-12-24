@@ -277,3 +277,48 @@ frames (rates probe); the three run in parallel, about 4.5 minutes for 25 virtua
 | ps-03 | Reference channel firmware; measurements (reaction distributions, stop positions, wall cost) | all checks pass on 5 seeds |
 | ps-04 | Starter, problem statement, validator and report, hints, instructor notes | starter fails cleanly with useful details; reference passes |
 | ps-05 | Persona round (8-hour format) | results + ledger |
+
+
+## ps-11: two levels, the BDC dwell and state-anchored probes
+
+- **Levels from one tree (`PG_LEVEL` 1 or 2 at image build).** Level 1 (course lab) gives the
+  five modules `pg_codec.c`, `supervision.c`, `inputs.c`, `stroke.c` and `scan.c` complete and
+  asks for `twohand.c`, `valvemon.c` and `crossmon.c` (TODO 4, 6, 7; about 220 changed lines).
+  Level 2 is the full task. The image's `ENV PG_LEVEL`, `LABEL pressguard.level`, `LEVEL.md`
+  and `problem_seed/problem.md` select the starter (`firmware_l1/` at level 1) and statement.
+  Level 1's native suite (`trusted/native/l1/test_gate_l1.c`) compiles only the three asked
+  modules plus the given `pg_codec.c` helpers and has 29 checks; level 2 keeps the 148-check
+  suite. Both levels grade all 15 checks; per-level baselines are measured starter results
+  (see `scenario.yaml`).
+- **Dwell at BDC (ps-11 item 1).** The requirement is a 200 ms dwell at BDC (`PG_DWELL_MS`)
+  after a 0.6 s slow-down cam from MUTE_ZONE to BDC. The old validator measured
+  MUTE_ZONE->up-stroke 350-500 ms and the old reference left MUTED after 200 ms at about
+  396 mm, with the valve still commanded down in DWELL, so it never reached BDC. The reference
+  now stays in MUTED until `BDC` (p=400 mm), commands the down valves off in DWELL and holds
+  200 ms; the validator measures BDC->up-stroke from the plant's PLANT samples with tolerance
+  12 scan periods (48 ms, covering the 4 ms scan, 8 ms input/output slots, up-valve dead time
+  and the 10 ms plant log grid). New mutant `muted_exits_early` leaves MUTED on a 200 ms timer
+  before BDC; it never reaches BDC and fails `production`.
+- **State-anchored plan events (ps-11 item 2b).** O9 and A1 wait after their plan time for
+  the press to be at rest at TDC with both hands released for `PG_OP_READY_SETTLE_MS` (100 ms)
+  and no hand episode, recovery stroke or overlay running; D1/D2 wait for the same state; C1
+  does too. The O1 recovery after A1 (`PG_OP_O1_RETURN`, table id 19) waits until A1's reset
+  edge and settle time; if the ram is already at TDC it logs `op_skipped id=O1
+  why=already_at_tdc`, else starts the return stroke. The validator anchors O9/A1/D1/D2/R1
+  checks to their EVT lines. Other plan events and their anchors: O1 normal strokes, O5, O6,
+  H1, F1-F11, R1 (N), V1, C1/E1-E3/X1 and E's synthetic strokes — O2/O3/O4/O7/O8 are
+  condition-anchored overlays on the press state (their table time only opens a 3 s skip
+  window); F1-F11 and X1 are network/plant injection times (their reaction checks are relative
+  to the injection EVT/PG_INJ time); V1's check anchors to the observed `valve_cmd down=0`;
+  E's operator strokes are generated only when the operator is idle (`cycle_next`). None of
+  these judges the participant's cycle time; O9/A1/D1/D2/C1/O1_RETURN were the ones at fixed
+  times inside a cycle and are moved.
+- **Statement and header wording (ps-11 item 3).** The clearing rule is one rule everywhere:
+  open/released state, then valid closed/healthy state, then the RESET falling edge; for an
+  equivalent pair both open then both closed/healthy, for an antivalent pair NO open (NC open
+  or closed) then NO closed with NC open. NO/NC and "antivalent" are in the glossary.
+- **Report (ps-11 item 3/F).** Every native failure prints its assertion expression, source
+  line and values compared; `run_native.sh` writes every failure (no 10-line cut) and the
+  validator puts the whole list in the `native-suite` detail. Every failed timing check gets
+  an excerpt of the trusted plant n2 / safety-network n3 log around the failing event; the
+  report attaches only n2, n3 and n4 logs, never n0/n1.

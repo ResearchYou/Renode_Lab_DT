@@ -1,41 +1,72 @@
-# mutant: expected failed check ids, multi-seed.
-# Form: always=<ids always failed> sometimes=<ids failed on some seeds only>
-# Evidence: ps10 runs of 2026-12-24 on renode-lab/pressguard:ps10
-# (seeds 1,7,11 for the seed-dependent kills vlim60, curtain_ignored_closing,
-# muting_no_mute_zone, dwell400; seed 7 for the other mutants run before the
-# 09:48 stop). Mutants without a ps10 run carry their ps09 evidence: seed 1
-# (ps09m, old EXPECTED) and seed 7 (ps09m7), with production marked sometimes
-# where the two seeds differed. vlim60 uses the ps10 seeds 1/7/11 evidence
-# after the V1 window fix.
-clim10: always=channel-loss,native-suite,production sometimes=-
-clim40: always=channel-loss,native-suite sometimes=-
-comm_detect: always=comm-detect sometimes=production
-crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
-crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=production
-curtain_ignored_closing: always=input-discrepancy,native-suite sometimes=-
-curtain_share: always=curtain-share sometimes=-
-disc100: always=input-discrepancy,native-suite sometimes=-
-disc25: always=input-discrepancy,native-suite sometimes=-
-dwell100: always=mute-and-return,native-suite,production sometimes=-
-dwell400: always=production,two-hand sometimes=-
-estop_normal_stop: always=estop-reset sometimes=-
-hmi_start_starts: always=estop-reset,hmi-no-motion,production,two-hand sometimes=-
-input_fault_no_sequence: always=input-discrepancy,native-suite sometimes=-
-muting_no_mute_zone: always=curtain-share,curtain-stop,hmi-no-motion,native-suite,production,two-hand sometimes=-
-native_suite: always=native-suite sometimes=-
-no_antitiedown: always=native-suite,production,two-hand sometimes=-
-passivation_no_edge: always=comm-classify,native-suite sometimes=-
-reset_rising: always=comm-classify,estop-reset,native-suite sometimes=-
-run1: always=comm-classify,native-suite sometimes=-
-seq_reported_crc: always=comm-classify,native-suite sometimes=production
-short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
-short_status_only: always=comm-benign,comm-classify,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
-status_count_zero: always=comm-classify,native-suite sometimes=-
-th400: always=native-suite,two-hand sometimes=production
-th600: always=native-suite,production,two-hand sometimes=-
-valve_monitor: always=valve-monitor sometimes=-
-valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
-vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor sometimes=-
-vlim60: always=native-suite,valve-monitor sometimes=-
-wd20: always=channel-loss,comm-classify,native-suite,production sometimes=-
-wd45: always=comm-classify,native-suite,production sometimes=-
+# mutant expectations per level (ps-11), multi-seed.
+# Form: L<level> <mutant>: always=<ids always failed> sometimes=<ids failed on some seeds only>
+#       L1 <mutant>: not-applicable  (mutant lives in a module the level-1 starter gives complete)
+# Level 2: all 33 mutants on seeds 3, 8 and 21. Level 1: only the nine mutants in twohand.c,
+# valvemon.c and crossmon.c on seeds 3, 8 and 21; each must be killed by a RUN check.
+# Evidence: ps11 run ids ps11-m*-l1-s<seed>-<mutant> / ps11-m*-l2-s<seed>-<mutant>.
+L2 clim10: always=channel-loss,native-suite,production sometimes=-
+L2 clim40: always=channel-loss,native-suite sometimes=-
+L2 comm_detect: always=comm-detect sometimes=production
+L2 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
+L2 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=production
+L2 curtain_ignored_closing: always=input-discrepancy,native-suite sometimes=-
+L2 curtain_share: always=curtain-share sometimes=-
+L2 disc100: always=input-discrepancy,native-suite sometimes=-
+L2 disc25: always=input-discrepancy,native-suite sometimes=-
+L2 dwell100: always=mute-and-return,native-suite,production sometimes=-
+L2 dwell400: always=production,two-hand sometimes=-
+L2 estop_normal_stop: always=estop-reset sometimes=-
+L2 hmi_start_starts: always=estop-reset,hmi-no-motion,production,two-hand sometimes=-
+L2 input_fault_no_sequence: always=input-discrepancy,native-suite sometimes=-
+L2 muting_no_mute_zone: always=curtain-share,curtain-stop,hmi-no-motion,native-suite,production,two-hand sometimes=-
+L2 native_suite: always=native-suite sometimes=-
+L2 no_antitiedown: always=native-suite,production,two-hand sometimes=-
+L2 passivation_no_edge: always=comm-classify,native-suite sometimes=-
+L2 reset_rising: always=comm-classify,estop-reset,native-suite sometimes=-
+L2 run1: always=comm-classify,native-suite sometimes=-
+L2 seq_reported_crc: always=comm-classify,native-suite sometimes=production
+L2 short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
+L2 short_status_only: always=comm-benign,comm-classify,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
+L2 status_count_zero: always=comm-classify,native-suite sometimes=-
+L2 th400: always=native-suite,two-hand sometimes=production
+L2 th600: always=native-suite,production,two-hand sometimes=-
+L2 valve_monitor: always=valve-monitor sometimes=-
+L2 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
+L2 vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor sometimes=-
+L2 vlim60: always=native-suite,valve-monitor sometimes=-
+L2 wd20: always=channel-loss,comm-classify,native-suite,production sometimes=-
+L2 wd45: always=comm-classify,native-suite,production sometimes=-
+L2 muted_exits_early: always=native-suite,production sometimes=-
+L1 clim10: always=channel-loss,native-suite,production sometimes=-
+L1 clim40: always=channel-loss,native-suite sometimes=-
+L1 comm_detect: not-applicable
+L1 crc_no_conn_id: not-applicable
+L1 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=production
+L1 curtain_ignored_closing: not-applicable
+L1 curtain_share: not-applicable
+L1 disc100: not-applicable
+L1 disc25: not-applicable
+L1 dwell100: not-applicable
+L1 dwell400: not-applicable
+L1 estop_normal_stop: not-applicable
+L1 hmi_start_starts: not-applicable
+L1 input_fault_no_sequence: not-applicable
+L1 muted_exits_early: not-applicable
+L1 muting_no_mute_zone: not-applicable
+L1 native_suite: not-applicable
+L1 no_antitiedown: always=native-suite,production,two-hand sometimes=-
+L1 passivation_no_edge: not-applicable
+L1 reset_rising: not-applicable
+L1 run1: not-applicable
+L1 seq_reported_crc: not-applicable
+L1 short_always_idle: not-applicable
+L1 short_status_only: not-applicable
+L1 status_count_zero: not-applicable
+L1 th400: always=native-suite,two-hand sometimes=production
+L1 th600: always=native-suite,production,two-hand sometimes=-
+L1 valve_monitor: not-applicable
+L1 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
+L1 vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor sometimes=-
+L1 vlim60: always=native-suite,valve-monitor sometimes=-
+L1 wd20: not-applicable
+L1 wd45: not-applicable

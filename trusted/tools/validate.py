@@ -357,8 +357,23 @@ def allowed_stop_causes(seg: Segment) -> list[tuple[int, int, str]]:
     if seg.name == "P":
         for eid in ("O5", "O6", "O7", "O8", "A1"):
             ev = plan_event(seg, eid)
-            if ev is not None:
-                add(round(ev["t_s"] * 1_000_000), 150_000, 600_000, eid)
+            if ev is None:
+                continue
+            t_plan = round(ev["t_s"] * 1_000_000)
+            t_evt = t_plan
+            if eid == "A1":
+                # ps-11: A1 is state-anchored (two_hand elem=A1 marks its actual start)
+                evts = evt_times(seg, "two_hand", elem="A1")
+                if evts:
+                    t_evt = evts[0]
+            elif eid in ("O7", "O8"):
+                # O7/O8 release/estop the stroke at trigger; the reset EVT is trigger + 400/300 ms
+                offset = 400_000 if eid == "O7" else 300_000
+                resets = [t for t in evt_times(seg, "reset")
+                          if t_plan <= t <= t_plan + 2_000_000]
+                if resets:
+                    t_evt = max(t_plan, resets[0] - offset)
+            add(t_evt, 150_000, 600_000, eid)
     elif seg.name == "N":
         for ev in seg.plan:
             eid = str(ev.get("id", ""))
@@ -406,31 +421,51 @@ def check_production(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
                 )
             else:
                 details.append(f"{cname} stop at {fmt_s(t)} ({cause})")
-    # ps-09: the measured dwell from MUTE_ZONE to the up-stroke must straddle 200 ms x2
-    # (stroke.c uses PG_DWELL_MS for MUTED and DWELL, ~425 ms at the plant on the reference).
+    # ps-11: the requirement is a 200 ms dwell (PG_DWELL_MS) at BDC, from the plant's truth:
+    # BDC is reached when the plant clamps the ram at p=400 mm with v=0 (MUTE_ZONE -> BDC on
+    # the 10 mm/s slow-down cam is about 0.6 s, not dwell); the dwell ends at the first upward
+    # sample (v < 0). A firmware that leaves MUTED before BDC stops short of p=400 on the
+    # plant (the valve closes and the ram decelerates), so no BDC interval exists and it fails.
+    # Tolerance 12 scan periods (4 ms scan -> 48 ms): input/output telegram slots (2 scans
+    # each), dwell timer rounding (1 scan), up-valve dead time (<= 2.5 scans) and the 10 ms
+    # plant PLANT log grid (2.5 scans).
+    scan_us = 4_000
+    tol_us = 12 * scan_us
+    target_us = 200_000
     dwells: list[tuple[int, int]] = []
-    was_on = False
-    for t_on, ch, inputs, _seq in p.in_tx:
-        if ch != "A":
-            continue
-        on = (inputs & 0x1000) != 0
-        if on and not was_on:
-            neg = next((t for t, _pos, v in p.plant if t > t_on and v < 0), None)
-            if neg is not None and neg - t_on <= 800_000:
-                dwells.append((t_on, neg - t_on))
-        was_on = on
+    i = 0
+    while i < len(p.plant):
+        t_bdc, pos, v = p.plant[i]
+        was_at_bdc = i > 0 and p.plant[i - 1][1] >= 400_000 and p.plant[i - 1][2] == 0
+        if pos >= 400_000 and v == 0 and not was_at_bdc:
+            j = i + 1
+            while j < len(p.plant) and p.plant[j][1] >= 400_000 and p.plant[j][2] == 0:
+                j += 1
+            up = next((tt for tt, _pp, vv in p.plant[j:] if vv < 0), None)
+            dwells.append((t_bdc, up - t_bdc if up is not None else -1))
+            i = j
+        else:
+            i += 1
     if len(dwells) < 1:
-        failures.append("P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured")
-    for t_on, d_us in dwells:
-        if not (350_000 <= d_us <= 500_000):
+        failures.append("P: the ram never reached BDC (p=400 mm, v=0) in a full cycle "
+                        "(want a 200 ms dwell at BDC)")
+    for t_bdc, d_us in dwells:
+        if d_us < 0:
             failures.append(
-                f"P: dwell from MUTE_ZONE at {fmt_s(t_on)} to up-stroke was {d_us / 1000.0:.1f} ms "
-                f"(want 350-500 ms; PG_DWELL_MS limit is 200 ms twice)"
+                f"P: ram reached BDC at {fmt_s(t_bdc)} but never moved up again"
+            )
+            break
+        if not (target_us - tol_us <= d_us <= target_us + tol_us):
+            failures.append(
+                f"P: dwell at BDC from {fmt_s(t_bdc)} to up-stroke was {d_us / 1000.0:.1f} ms "
+                f"(want {target_us / 1000.0:.0f} ms +/- {tol_us / 1000.0:.0f} ms = 12 scan periods)"
             )
             break
     if dwells:
-        shown = ", ".join(f"{d_us / 1000.0:.1f} ms" for _t, d_us in dwells)
-        details.append(f"dwell {shown}")
+        shown = ", ".join(
+            (f"{d_us / 1000.0:.1f} ms" if d_us >= 0 else "no up-stroke")
+            for _t, d_us in dwells)
+        details.append(f"BDC dwell {shown}")
     if failures:
         return False, "; ".join(failures[:8]), []
     return True, "; ".join(details), []
@@ -539,9 +574,18 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     failures: list[str] = []
     notes: list[str] = []
     starts = down_starts(p)
+    # ps-11: O1 windows follow the actual EVT start when a state-anchored/skipped O1 is used.
+    o1_evts = evt_times(p, "two_hand", elem="O1")
     o1_windows: list[tuple[int, int]] = []
+    if o1_evts:
+        # pair each actual O1 start with the drawn apart from its plan entry when available
+        plan_aparts = [int(ev.get("apart_ms", 0)) * 1000 for ev in p.plan
+                       if ev.get("id") == "O1"]
+        for k, t in enumerate(o1_evts):
+            apart = plan_aparts[k] if k < len(plan_aparts) else 120_000
+            o1_windows.append((t, t + max(220_000, apart + 160_000)))
     for ev in p.plan:
-        if ev.get("id") == "O1":
+        if ev.get("id") == "O1" and not o1_evts:
             t = round(ev["t_s"] * 1_000_000)
             apart = int(ev.get("apart_ms", 0)) * 1000
             o1_windows.append((t, t + max(220_000, apart + 160_000)))
@@ -569,12 +613,15 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     if ev9 is None:
         failures.append("O9: no plan event in P")
     else:
-        t9 = round(ev9["t_s"] * 1_000_000)
+        t9_plan = round(ev9["t_s"] * 1_000_000)
+        # ps-11: O9 is state-anchored; the EVT two_hand line gives the actual start.
+        o9_evts = evt_times(p, "two_hand", elem="O9")
+        t9 = o9_evts[0] if o9_evts else t9_plan
         good = [t for t, _ch in starts if t9 <= t <= t9 + 1_000_000 and not explained(t)]
         if not good:
             failures.append(
-                f"O9 at {fmt_s(t9)}: no stroke started with hands {ev9.get('apart_ms')} ms apart "
-                f"(drawn 440-480 ms, must be inside the 500 ms window)"
+                f"O9 at {fmt_s(t9)} (plan {fmt_s(t9_plan)}): no stroke started with hands "
+                f"{ev9.get('apart_ms')} ms apart (drawn 440-480 ms, must be inside the 500 ms window)"
             )
         else:
             notes.append(f"O9 apart_ms={ev9.get('apart_ms')} drawn: stroke started at {fmt_s(good[0])}")
@@ -582,14 +629,16 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     if eva is None:
         failures.append("A1: no plan event in P")
     else:
-        ta = round(eva["t_s"] * 1_000_000)
+        ta_plan = round(eva["t_s"] * 1_000_000)
+        a1_evts = evt_times(p, "two_hand", elem="A1")
+        ta = a1_evts[0] if a1_evts else ta_plan
         rearm = [t for t, k, f in p.evts
                  if k == "valve_cmd" and ta + 450_000 <= t <= ta + 1_100_000
                  and (f.get("up") == "1" or f.get("down") == "1")]
         if rearm:
             failures.append(
-                f"A1 at {fmt_s(ta)}: valve_cmd at {fmt_s(rearm[0])} after re-pressing the right "
-                f"hand with the left still held (anti-tie-down restart)"
+                f"A1 at {fmt_s(ta)} (plan {fmt_s(ta_plan)}): valve_cmd at {fmt_s(rearm[0])} "
+                f"after re-pressing the right hand with the left still held (anti-tie-down restart)"
             )
         else:
             notes.append(f"A1 at {fmt_s(ta)}: no restart after right re-press (anti-tie-down)")
@@ -597,13 +646,15 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     if ev7 is None:
         failures.append("O7: no plan event in P")
     else:
-        t7 = round(ev7["t_s"] * 1_000_000)
+        t7_plan = round(ev7["t_s"] * 1_000_000)
         skip = skip_times(p, "O7")
         if skip and skip[0][1]:
             notes.append(f"O7 skipped ({skip[0][1]})")
         else:
-            has_evt = bool([t for t in evt_times(p, "reset") if t7 <= t <= t7 + 500_000]) or bool(
-                [t for t in evt_times(p, "two_hand", elem="O7") if t7 <= t <= t7 + 2_000_000]
+            resets7 = [t for t in evt_times(p, "reset") if t7_plan <= t <= t7_plan + 2_000_000]
+            t7 = max(t7_plan, resets7[0] - 400_000) if resets7 else t7_plan
+            has_evt = bool([t for t in evt_times(p, "reset") if t7_plan <= t <= t7_plan + 500_000]) or bool(
+                [t for t in evt_times(p, "two_hand", elem="O7") if t7_plan <= t <= t7_plan + 2_000_000]
             )
             if not has_evt:
                 failures.append(f"O7 at {fmt_s(t7)}: no operator reset or O7 start line in P n2.log")
@@ -629,18 +680,19 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     ev8 = plan_event(p, "O8")
     if ev8 is None:
         return False, "O8: no plan event in P", []
-    t8 = round(ev8["t_s"] * 1_000_000)
+    t8_plan = round(ev8["t_s"] * 1_000_000)
     skip = skip_times(p, "O8")
     if skip:
         why = skip[0][1]
         if why:
-            return True, f"O8 at {fmt_s(t8)} skipped ({why})", []
+            return True, f"O8 at {fmt_s(t8_plan)} skipped ({why})", []
         return False, "O8: op_skipped without a reason", []
     failures: list[str] = []
-    resets = [t for t in evt_times(p, "reset") if t8 <= t <= t8 + 1_000_000]
+    resets = [t for t in evt_times(p, "reset") if t8_plan <= t <= t8_plan + 1_000_000]
     if not resets:
-        return False, f"O8 at {fmt_s(t8)}: no reset line after the e-stop in P n2.log", []
+        return False, f"O8 at {fmt_s(t8_plan)}: no reset line after the e-stop in P n2.log", []
     t_reset = resets[0]
+    t8 = max(t8_plan, t_reset - 300_000)
     t_check = t8 + 20_000
     still_on = [ch for ch in ("A", "B") if down_at(p, ch, t_check) != 0]
     if still_on:
@@ -1069,7 +1121,8 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
     d2 = plan_event(p, "D2")
     r1 = plan_event(p, "R1")
     if d1 is not None:
-        td = round(d1["t_s"] * 1_000_000)
+        d1_on = evt_times(p, "discrepancy", elem="D1", state="on")
+        td = d1_on[0] if d1_on else round(d1["t_s"] * 1_000_000)
         ms = int(d1.get("apart_ms", 0))
         statuses = [s for s in p.n4_status if td <= s.t <= td + (ms + 300) * 1000]
         bad = [s for s in statuses if s.state in (7, 8) or (s.faults & 0x02) != 0]
@@ -1083,7 +1136,8 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
         else:
             notes.append(f"D1 {ms} ms drawn: no input fault")
     if d2 is not None:
-        td = round(d2["t_s"] * 1_000_000)
+        d2_on = evt_times(p, "discrepancy", elem="D2", state="on")
+        td = d2_on[0] if d2_on else round(d2["t_s"] * 1_000_000)
         ms = int(d2.get("apart_ms", 0))
         statuses = [s for s in p.n4_status if td + 40_000 <= s.t <= td + (ms + 350) * 1000]
         good = [s for s in statuses if s.state in (7, 8) and (s.faults & 0x02) != 0]
@@ -1097,7 +1151,13 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
         else:
             notes.append(f"D2 {ms} ms drawn: LOCKOUT at {fmt_s(good[0].t)}")
         if r1 is not None:
-            tr1 = round(r1["t_s"] * 1_000_000) + int(r1.get("hold_ms", 300)) * 1000
+            d2_off = evt_times(p, "discrepancy", elem="D2", state="off")
+            resets_r1 = [t for t in evt_times(p, "reset")
+                         if not d2_off or t >= d2_off[0]]
+            if resets_r1:
+                tr1 = resets_r1[0] + int(r1.get("hold_ms", 300)) * 1000
+            else:
+                tr1 = round(r1["t_s"] * 1_000_000) + int(r1.get("hold_ms", 300)) * 1000
             after = [s for s in p.n4_status if tr1 + 50_000 <= s.t <= tr1 + 550_000]
             still = [s for s in after if (s.faults & 0x02) != 0]
             if not still:
@@ -1227,11 +1287,12 @@ def check_native_suite(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
         return False, (f"native suite at 0.000 s: no NATIVE_SUITE passed=/failed=/rc= line in "
                        f"{path.name}"), []
     passed, failed, rc = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    # ps-11: show every failing native test (name and first failing line), never cut at 10.
     extra = [line.strip() for line in text.splitlines()
-             if line.startswith(("NATIVE_FAIL ", "NATIVE_ERROR "))][:10]
+             if line.startswith(("NATIVE_FAIL ", "NATIVE_ERROR "))]
     suffix = "".join(f"; {line}" for line in extra)
     if rc == 0 and failed == 0 and passed > 0:
-        return True, f"native suite passed={passed} failed={failed} rc=0{suffix}", []
+        return True, f"native suite passed={passed} failed={failed} rc=0", []
     return (False,
             f"native suite at 0.000 s: passed={passed} failed={failed} rc={rc}{suffix}", [])
 
@@ -1447,6 +1508,76 @@ CHECK_ORDER = [
 
 
 STARTER_BASELINE = ["mute-and-return", "estop-reset"]
+# ps-11: per-level baselines (measured by ps11-starter-l1 / ps11-starter-l2 and by ps10 starter runs).
+LEVEL_BASELINE: dict[int, list[str]] = {
+    1: [],
+    2: STARTER_BASELINE,
+}
+
+# ps-11: failed timing checks get a trusted node log excerpt around the event (n2 plant and
+# n3 safety-network only; never n0/n1 channel logs the participant's firmware writes).
+_P_TIME_CHECKS = {"production", "curtain-stop", "curtain-share", "mute-and-return", "two-hand",
+                  "estop-reset", "hmi-no-motion"}
+_N_TIME_CHECKS = {"comm-detect", "comm-classify", "comm-benign", "valve-monitor"}
+
+
+def _log_line_us(line: str) -> int | None:
+    m = re.match(r"^(?:EVT|PLANT|IO)\s+(\d+)", line)
+    if m:
+        return int(m.group(1))
+    m = re.search(r"\bt=(\d+)", line)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def _excerpt_for(seg: Segment, t_us: int, nodes: tuple[str, ...], max_lines: int) -> list[str]:
+    out: list[str] = []
+    per = max(1, max_lines // max(1, len(nodes)))
+    for node in nodes:
+        path = seg.dump / f"{node}.log"
+        if not path.is_file():
+            continue
+        rows: list[tuple[int, int, str]] = []
+        for idx, line in enumerate(path.read_text(errors="replace").splitlines()):
+            us = _log_line_us(line)
+            if us is None:
+                continue
+            rows.append((abs(us - t_us), idx, line))
+        rows.sort()
+        near = [r for r in rows if r[0] <= 300_000][:per]
+        near.sort(key=lambda r: r[1])
+        for _d, _idx, line in near:
+            out.append(f"{node}.log: {line[:180]}")
+    return out
+
+
+def node_excerpt(segs: dict[str, Segment], check_id: str, detail: str) -> list[str]:
+    times = [round(float(x) * 1_000_000) for x in re.findall(r"(\d+\.\d+)\s*s", detail)]
+    if not times:
+        return []
+    t_us = times[0]
+    seg_names: list[str]
+    if check_id in _P_TIME_CHECKS:
+        seg_names = ["P"]
+    elif check_id in _N_TIME_CHECKS:
+        seg_names = ["N"]
+    elif check_id == "input-discrepancy":
+        seg_names = ["E"] if re.search(r"\bE[123]\b", detail) else ["P"]
+    elif check_id == "channel-loss":
+        seg_names = ["N"] if "C1" in detail or " ch=" in detail else ["E"]
+    elif check_id == "boot-ready":
+        seg_names = ["P", "N"]
+    else:
+        return []
+    out: list[str] = []
+    for cname in seg_names:
+        seg = segs.get(cname)
+        if seg is None or not seg.n2_present:
+            continue
+        nodes = ("n2", "n3") if (seg.dump / "n3.log").is_file() else ("n2",)
+        out.extend(_excerpt_for(seg, t_us, nodes, 12 if len(seg_names) == 1 else 6))
+    return out[:12]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1465,14 +1596,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("the logs directory is required")
     output_dir = args.output or args.output_pos or Path("/workspace/output")
     segs = load_segments(logs_dir)
-    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="segment-logs")
-    # Checks the untouched starter already passes (run ps07-rv-starter); the report shows
+    level_text = os.environ.get("PG_LEVEL", "2").strip()
+    level = int(level_text) if level_text in ("1", "2") else 2
+    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{level}")
+    # Checks the untouched starter already passes (measured per level); the report shows
     # the participant's own progress beside the raw score. Same list as scenario.yaml.
     if hasattr(results, "baseline"):
-        results.baseline(STARTER_BASELINE)
+        results.baseline(LEVEL_BASELINE.get(level, STARTER_BASELINE))
     seed_text = os.environ.get("PG_SEED", "").strip()
     seed = int(seed_text) if seed_text.isdigit() else None
-    run_info = {"logs": str(logs_dir), "segments": "P,N,E"}
+    run_info = {"logs": str(logs_dir), "segments": "P,N,E", "level": level}
     if seed is not None:
         run_info["seed"] = seed
     results.run_info(**run_info)
@@ -1486,6 +1619,8 @@ def main(argv: list[str] | None = None) -> int:
             metrics.update(extra)
         else:
             ok, detail, evidence = CHECK_FUNCS[check_id](segs)
+        if not ok and check_id != "native-suite":
+            evidence = list(evidence) + node_excerpt(segs, check_id, detail)
         results.check(check_id, title, ok, group=group, weight=weight, required=True,
                       detail=detail, evidence=evidence)
         print(f"validate: {check_id} {'PASS' if ok else 'FAIL'} {detail}")
@@ -1503,10 +1638,11 @@ def main(argv: list[str] | None = None) -> int:
                        unit="ms", group="safety", target="> 0")
     for cname in ("P", "N", "E"):
         seg = segs[cname]
-        for node in ("n2", "n3", "n4", "n0", "n1"):
+        # trusted nodes only: never attach n0/n1, which the participant's firmware writes
+        for node in ("n2", "n3", "n4"):
             path = seg.dump / f"{node}.log"
             if path.is_file():
-                results.log(f"{cname} {node}", path)
+                results.log(f"{cname} {node}", path, tail_lines=400)
     return write_results(results, output_dir, seed)
 
 

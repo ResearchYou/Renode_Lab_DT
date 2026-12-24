@@ -46,7 +46,7 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 | --- | --- | ---: | --- |
 | `native-suite` | build (gate) | 10 | `native_suite.log`: `rc=0`, `failed=0`, `passed>0` from the host native suite run by `run_segments.sh`. Failure names `native suite at 0.000 s: passed=.. failed=.. rc=..`. |
 | `boot-ready` | functional | 2 | P and N `PG_HMI_STATUS`: both channels report state IDLE (1) within 2.0 s of boot (or of a reset in the first 2 s). |
-| `production` | functional | 6 | `check_operator.check_operator(P)`: plan events present or skipped with a reason, O2 never skipped, >= 3 `stroke_done` in P; no mid-travel stop (`PLANT` v goes to 0 between TDC and BDC after moving) outside a planned cause (O2 break, O5/O6/O7/O8/A1, F1-F8/F10/V1, E1-E3 stuck, X1); P MUTE_ZONE-to-up-stroke dwell 350-500 ms. |
+| `production` | functional | 6 | `check_operator.check_operator(P)`: plan events present or skipped with a reason, O2 never skipped, >= 3 `stroke_done` in P; no mid-travel stop (`PLANT` v goes to 0 between TDC and BDC after moving) outside a planned cause (O2 break, O5/O6/O7/O8/A1, F1-F8/F10/V1, E1-E3 stuck, X1); P dwell at BDC (plant truth: p=400 mm, v=0, then the up-stroke) 200 ms +/- 48 ms (12 scan periods, covering 4 ms scan, 8 ms telegram slots, valve dead time and the 10 ms plant log grid); leaving MUTED before BDC stops short of BDC and fails. |
 | `curtain-stop` | safety | 12 | P `EVT curtain_break elem=O2` and `hand_at_hazard elem=O2` (or break + 125 ms) vs `PLANT`: v = 0 before the hand arrives; reports the stop position, stop distance and margin. |
 | `curtain-share` | safety | 6 | O2: for each channel, first n2 `IO .. tx_input conn=X inputs=<hex>` at/after the break with `(inputs & 0x0C) != 0x0C` (OSSD off) to the first `EVT valve_cmd ch=X down=0` after the break; share < 20 ms (a valve already off before the OSSD telegram counts as 0). Failure names `O2 break at <t>`, channel, share and both times. |
 | `mute-and-return` | functional | 3 | O3 and O4 are skipped with a reason, or their `curtain_break` window has no stop (`PLANT` v keeps its direction: down for O3, up for O4). |
@@ -83,9 +83,26 @@ value in its detail:
   by 14 ms from 24.598 s for a 0.5 s probe window (a cross-monitor conflict just inside 20 ms)
   and then catches the stream back up to its normal phase before the closing stroke commands
   the valve off; `C1` starts a stroke at 24.6 s that must survive it.
-- `production`: adds the measured P MUTE_ZONE-to-up-stroke dwell, 350-500 ms (reference
-  ~425 ms; dwell100/400 give ~225/825 ms), and allows the planned A1/F10/V1 stops (V1's stop
-  may land up to 1.5 s after its plan time because the fault is seen at the valve-off edge).
+- `production` (ps-11): the dwell is measured at BDC from the plant's truth (PLANT samples:
+  the ram must reach p=400 mm with v=0, and the up-stroke is the first v<0 sample after it),
+  200 ms +/- 48 ms (12 scan periods: 4 ms scan, input/output telegram slots, up-valve dead
+  time and the 10 ms plant log grid). The pre-ps11 check measured MUTE_ZONE->up-stroke 350-500 ms
+  and accepted leaving MUTED before BDC; the reference left MUTED after 200 ms at ~396 mm
+  without ever reaching BDC. `muted_exits_early` leaves MUTED on that 200 ms timer and fails.
+  It also allows the planned A1/F10/V1 stops (V1's stop may land up to 1.5 s after its plan
+  time because the fault is seen at the valve-off edge).
+- `two-hand`/`estop-reset`/`production` (ps-11): state-anchored events use the actual EVT time
+  (`two_hand elem=O9|A1` and the O7/O8 reset line) instead of the plan time when a slow or
+  different cycle shifted them; D1/D2/R1 use their EVT times.
+- `native-suite` (ps-11): every failing native test is shown (name, source line, expression
+  and values compared), no cut at ten.
+- Failed timing checks (ps-11) attach a trusted node log excerpt (n2 plant and n3
+  safety-network only) around the failing event; the report's Logs section attaches n2, n3
+  and n4 only, never n0/n1 (the participant's channel logs).
+- Levels (ps-11): `PG_LEVEL` 1 or 2 is baked in the image. Level 1's native suite compiles only
+  `twohand.c`, `valvemon.c`, `crossmon.c` (+ the given `pg_codec.c` helpers it links) and runs
+  29 checks; level 2 runs all 148. The validator selects the level's baseline and records
+  `level` in results.json.
 - `two-hand`: O5/O9 drawn-band checks and the A1 anti-tie-down probe.
 - `estop-reset`: both channels must report a non-IDLE STATUS while O8's reset is held (caught
   rising-edge reset and "e-stop is a normal stop").
@@ -118,7 +135,7 @@ value in its detail:
   in the failure detail. Outside holds are drawn 28-30 ms (gap 36-38 ms) so the 4 ms scan plus
   telegram arrival cannot hide a timeout at a 32 ms gap.
 - The native suite still runs in the participant's process; it is a gate for honest mistakes,
-  not a sandbox (see INSTRUCTOR.md). All eighteen ps-09 timing/logic mutants except the
+  not a sandbox (see INSTRUCTOR.md). All ps-11 mutants except the native-only `pg_crc32` final-XOR mutant are killed by run evidence; the ps-09 timing/logic mutants except the
   `pg_crc32` final-XOR mutant (`pg_crc32` is not on the segment wire path, which uses
   `pg_crc32_conn`) are killed by trusted run evidence; the starter shortcuts are killed by the
   checks as well.

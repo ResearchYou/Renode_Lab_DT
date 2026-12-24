@@ -59,6 +59,8 @@ static const char *id_name(unsigned id)
         return "R1";
     case PG_OP_C1:
         return "C1";
+    case PG_OP_O1_RETURN:
+        return "O1";
     default:
         return "?";
     }
@@ -645,7 +647,7 @@ static void tie_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_m
 static void reset_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
 {
     if (ov->step == 0u) {
-        ov->t_reset = ov->t0;
+        ov->t_reset = t_ms;
         ov->reset_hold = ov->duration_ms;
         ov->reset_plan = 0u;
         ov->step = 1u;
@@ -695,6 +697,32 @@ static void overlay_step(struct pg_op *op, uint32_t t_ms, const struct pg_press 
     overlay_start_next(op);
 }
 
+/* ps-11: a press state that can safely start a two-hand probe: the ram is at rest at TDC,
+ * both hands are released and no hand episode, recovery stroke or overlay is running. */
+static bool op_ready(const struct pg_op *op, const struct pg_press *pr)
+{
+    bool hands_up = !op->left_down && !op->right_down && !op->left_pressed && !op->right_pressed;
+
+    return op->phase == OP_PHASE_IDLE && !op->auto_active && !op->ov.active &&
+           op->npending == 0u && hands_up && pr->p <= PG_TDC_MM && pr->v == 0.0;
+}
+
+static bool anchored_ready(const struct pg_op *op, uint32_t t_ms)
+{
+    return op->ready_track && (uint32_t)(t_ms - op->ready_since_ms) >= PG_OP_READY_SETTLE_MS;
+}
+
+/* ps-11: the O1 return-to-TDC start after A1 waits until A1 has finished its reset edge,
+ * both hands are released and the ram is at rest, for the settle time. */
+static bool after_a1_ready(const struct pg_op *op, const struct pg_press *pr)
+{
+    bool hands_up = !op->left_down && !op->right_down && !op->left_pressed && !op->right_pressed;
+
+    return op->phase == OP_PHASE_IDLE && !op->auto_active && !op->ov.active &&
+           op->npending == 0u && hands_up && !op->reset_on && !op->evt_reset_on &&
+           pr->v == 0.0;
+}
+
 /* One table event: O1/O5/O6 start a hand episode (O1 may overlay a running stroke: the new
  * hands replace the old ones); the others latch the overlay. */
 static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event *ev)
@@ -713,6 +741,7 @@ static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event
         op->auto_aux = t_ms;
         break;
     case PG_OP_O1:
+    case PG_OP_O1_RETURN:
         start_two_hand(op, PG_OP_O1, t_ms, ev->apart_ms, 0u);
         break;
     case PG_OP_O9:
@@ -785,7 +814,7 @@ void pg_op_init(struct pg_op *op, const struct pg_op_event *events, unsigned n, 
         bool has_e = false;
 
         for (unsigned i = 0; i < op->n; i++) {
-            if (op->events[i].id == PG_OP_O1) {
+            if (op->events[i].id == PG_OP_O1 || op->events[i].id == PG_OP_O1_RETURN) {
                 has_o1 = true;
             }
             if (op->events[i].id >= PG_OP_E1 && op->events[i].id <= PG_OP_E3) {
@@ -818,7 +847,7 @@ unsigned pg_op_load_table(struct pg_op *op, const volatile uint32_t *table, unsi
 
         copy[n].t_ms = table[1u + 2u * i];
         copy[n].id = (uint8_t)pg_op_table_id(word);
-        if (copy[n].id == PG_OP_O1) {
+        if (copy[n].id == PG_OP_O1 || copy[n].id == PG_OP_O1_RETURN) {
             copy[n].apart_ms = (uint16_t)(pg_op_table_param(word) & 0xFFu);
             copy[n].seed = (uint8_t)((pg_op_table_param(word) >> 8) & 0xFFu);
         } else {
@@ -893,10 +922,48 @@ void pg_op_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr, stru
         overlay_step(op, t_ms, pr);
     }
 
+    /* ps-11: track the observed stop state the state-anchored events wait for. */
+    if (op_ready(op, pr)) {
+        if (!op->ready_track) {
+            op->ready_track = true;
+            op->ready_since_ms = t_ms;
+        }
+    } else {
+        op->ready_track = false;
+        op->ready_since_ms = 0u;
+    }
+    if (after_a1_ready(op, pr)) {
+        if (!op->a1_done_track) {
+            op->a1_done_track = true;
+            op->a1_done_ms = t_ms;
+        }
+    } else {
+        op->a1_done_track = false;
+        op->a1_done_ms = 0u;
+    }
+
     /* 2. table events at their time (and the segment E cycle) */
     while (op->next < op->n && t_ms >= op->events[op->next].t_ms) {
         struct pg_op_event ev = op->events[op->next];
+        bool take = true;
 
+        if (ev.id == PG_OP_O9 || ev.id == PG_OP_A1 || ev.id == PG_OP_D1 ||
+            ev.id == PG_OP_D2 || ev.id == PG_OP_C1) {
+            /* ps-11: anchor these probes to the press state, not an absolute time inside a
+             * cycle: wait for the settle time after TDC, rest and both hands released. */
+            take = anchored_ready(op, t_ms);
+        } else if (ev.id == PG_OP_O1_RETURN) {
+            take = op->a1_done_track &&
+                   (uint32_t)(t_ms - op->a1_done_ms) >= PG_OP_READY_SETTLE_MS;
+            if (take && pr->p <= PG_TDC_MM && pr->v == 0.0) {
+                emit(op, t_ms, "op_skipped id=O1 why=already_at_tdc");
+                op->next++;
+                continue;
+            }
+        }
+        if (!take) {
+            break;
+        }
         op->next++;
         event_take(op, t_ms, &ev);
     }

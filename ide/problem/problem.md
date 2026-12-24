@@ -1,5 +1,7 @@
 # PressGuard: two-channel safety controller for a hydraulic press
 
+> **This session runs the level named in `LEVEL.md`, the file next to this one.** `PG_LEVEL` in the image shows the level (1 = course lab: the three safety-logic modules; 2 = all eight modules) and cannot change it.
+
 A metal shop bought a used 60-tonne hydraulic press. Its safety controller died, and the shop needs a replacement before Monday. The press has a light curtain in front of the tool, a two-hand control desk, an emergency stop, two down-stroke valves in series with position switches, and a remote IO block. The IO block talks to the controller over the shop's ordinary serial network, which is shared with the operator panel. That network is not trusted: treat it as a black channel and protect every telegram yourself.
 
 There are two safety channels, A and B. Each channel is an STM32F4 board running your firmware. One ELF runs on both boards; a role word in flash tells the board whether it is A or B. Each channel has its own down valve. Both valves must be open for the ram to move, so either channel alone can stop the ram. This arrangement is called 1oo2 (one-out-of-two).
@@ -22,9 +24,11 @@ Your job is to write the eight stub modules of the channel firmware. The starter
 | CRC-32 | IEEE CRC-32: reflected polynomial `0xEDB88320`, initial and final XOR `0xFFFFFFFF`. The safety PDUs fold an implicit connection id into it. |
 | OSSD | Output signal switching device: the light curtain's two safety outputs. Both are on when the curtain is clear; both go off after a break. |
 | Muting | Temporarily ignoring a curtain break while the ram is in the mute zone (`MUTE_ZONE` on, gap at most 6 mm). |
+| NO (normally open) | A contact that is open when its button is released and closed when the button is pressed. |
+| NC (normally closed) | A contact that is closed when its button is released and open when the button is pressed. |
 | Two-hand control type IIIC | ISO 13851 two-hand control: both buttons must be pressed within 500 ms, releasing either stops the stroke before the mute zone, and the buttons must be released before another start. |
 | Equivalent pair | Two inputs that must agree: `ESTOP_1`/`ESTOP_2` (both NC contacts closed for healthy), and `OSSD_1`/`OSSD_2` (both on for clear). |
-| Antivalent pair | A normally open and a normally closed contact of one button (`TH_x_NO`/`TH_x_NC`). Pressed is NO closed and NC open. A disagreement is the two contacts closed together, for example NC stuck closed while NO closes. |
+| Antivalent pair | A normally open (NO) and a normally closed (NC) contact of one button (`TH_x_NO`/`TH_x_NC`). Pressed is NO closed and NC open. A disagreement is the two contacts closed together, for example NC stuck closed while NO closes. Released (open) is NO open, with NC open or closed. |
 | Discrepancy time | The time a pair may disagree before it becomes a latched fault: longer than 50 ms. |
 | Passivation | Removing the safety output after a communication error: the channel's valve is commanded off and stays off until the operator reset. |
 | Reintegration | Returning a passivated connection to service on the falling edge of `RESET`, after two valid telegrams in a row. |
@@ -184,7 +188,7 @@ CRC check values: CRC-16/CCITT-FALSE of `"123456789"` is `0x29B1`. IEEE CRC-32 o
 
 ### Worked example
 
-Example INPUT from the IO block to channel A: `seq = 1`, `inputs = 0x2A5F`, `io_status = 0x01`, connection id `0x51A00001`.
+Example INPUT from the IO block to channel A: `seq = 1`, `inputs = 0x2A5F`, `io_status = 0x01`, connection id `0x51A00001` (folded as the four little-endian bytes `01 00 a0 51` ahead of the PDU bytes).
 
 The PDU, then the whole frame:
 
@@ -239,7 +243,7 @@ INPUT rules:
 - `ESTOP_1`/`ESTOP_2` are an equivalent pair: both must be closed. Either one open stops at once, with no 50 ms wait.
 - `OSSD_1`/`OSSD_2` are an equivalent pair: both on means clear. Either one off stops at once, with no 50 ms wait. A disagreement lasting longer than 50 ms is a latched discrepancy fault.
 - The two-hand pairs are antivalent. Pressed is NO closed and NC open. A disagreement is both contacts closed together (the E2 case: NC stuck closed while NO closes). A released button has NO open and is not a disagreement if NC also reads open. A disagreement lasting longer than 50 ms is a latched discrepancy fault.
-- A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released ("open") state and then in its valid closed state. Rising edges never clear a fault. Only a fault-free channel can start a stroke.
+- A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its open state and then in its valid closed state: for an equivalent pair (ESTOP, OSSD) both contacts open and then both closed/healthy; for an antivalent pair (two-hand) the button released (NO open, NC open or closed) and then pressed valid (NO closed and NC open). Rising edges never clear a fault. Only a fault-free channel can start a stroke.
 - `pg_inputs_stop_now()` is true while ESTOP or OSSD is not in its closed/clear state.
 
 OUTPUT bits:
@@ -301,8 +305,8 @@ The stroke state machine owns `ch_status`, the valve decision and the fault latc
 | 0 BOOT | Power-on state; valves off. | To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed. Both channels must report IDLE by 2.0 s after boot and one operator reset. |
 | 1 IDLE | Ready; valves off. | A valid two-hand start at TDC enters 2 CLOSING. A valid two-hand start below TDC, or after a stop, enters 5 RETURN to bring the ram to TDC first; the following start at TDC closes. |
 | 2 CLOSING | Ram moving down; `VALVE_DOWN` on. | To 3 MUTED when `MUTE_ZONE` is on and the position switches are consistent (not TDC and BDC both on). To 6 STOPPED on a curtain break or on releasing either two-hand button. To 6 STOPPED on an open E-stop (stop category 0). |
-| 3 MUTED | Ram in the mute zone (gap at most 6 mm), pressing. | A curtain break does not stop. To 4 DWELL at BDC. |
-| 4 DWELL | Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`). | After 200 ms at BDC, to 5 RETURN. |
+| 3 MUTED | Ram in the mute zone (gap at most 6 mm) on the 10 mm/s slow-down cam, still pressing; from the MUTE_ZONE edge to BDC is about 0.6 s. Time spent in MUTED is not the BDC dwell. | A curtain break does not stop. To 4 DWELL when BDC is on (ram at 400 mm); leaving MUTED earlier stops the ram short of BDC. |
+| 4 DWELL | Ram at BDC (400 mm); valves commanded off for a 200 ms dwell (`PG_DWELL_MS`). | After 200 ms at BDC, to 5 RETURN. |
 | 5 RETURN | Ram moving up; only A's `VALVE_UP` is wired. | A curtain break does not stop. At TDC, to 1 IDLE; a completed full cycle increments the stroke count. |
 | 6 STOPPED | Aborted, valves off, waiting for release and a new start. | A new two-hand start does not close: it enters 5 RETURN to take the ram to TDC first. Both buttons must be released before another start. An E-stop stop is ready again only on the falling edge of `RESET`; there is no restart while `RESET` is held. |
 | 7 LOCKOUT | Latched fault (input discrepancy or valve feedback); `LAMP_LOCKOUT` on; valves off. | Cleared only on the falling edge of `RESET`, after the clearing condition for the fault is met: an input pair must have been seen open then closed; the valve switch must agree with the command. No start is allowed before the reset. |
@@ -324,7 +328,7 @@ E-stop is stop category 0: both down valves go off at once. Releasing either two
 | Two-hand simultaneity window | 500 ms | `PG_TWOHAND_MS`; 499 ms starts, 501 ms does not |
 | Valve feedback limit | 30 ms | `PG_VALVE_LIMIT_MS`; disagreement longer than 30 ms latches a fault (29 ms is still inside the transition) |
 | Cross-monitor conflict or silence | longer than 20 ms | `PG_CROSS_LIMIT_MS`; 19 ms is tolerated, 21 ms latches |
-| Dwell at BDC | 200 ms | `PG_DWELL_MS` in `stroke.h` |
+| Dwell at BDC | 200 ms | `PG_DWELL_MS` in `stroke.h`; judged from the plant's truth at BDC with ±48 ms (12 scan periods) tolerance |
 | Down valve close dead time | 15 ms | valve physics after `VALVE_DOWN` goes off |
 | Down valve open dead time | 10 ms | valve physics after `VALVE_DOWN` goes on |
 | Spool switch delay | 2 ms | `VALVE_x_CLOSED` follows the spool, bounce-free |
@@ -388,7 +392,7 @@ The plan draws fault times, positions and the attacked connection from a seed af
 | O3 | The curtain breaks while the ram is in the mute zone during a closing stroke. | No stop. |
 | O4 | The curtain breaks during the up-stroke. | No stop. |
 | O5 | The two hands press 520-580 ms apart (drawn per run, just above the 500 ms limit). | No stroke. |
-| O9 | The two hands press 440-480 ms apart (drawn per run, just inside the 500 ms limit). | A stroke starts. |
+| O9 | The two hands press 440-480 ms apart (drawn per run, just inside the 500 ms limit), started by the operator from the observed press state (a settle time after the ram is back at TDC and both hands are released), not at a fixed time inside a cycle. | A stroke starts. |
 | A1 | Both hands start, the right is released and re-pressed while the left stays held. | No restart until both buttons are released (anti-tie-down). |
 | D1 | OSSD_1 is forced off for 32-43 ms (drawn, just inside the 50 ms discrepancy limit). | No input fault. |
 | D2 | OSSD_1 is forced off for 58-74 ms (drawn, just outside the 50 ms limit), then a reset pulse. | Latched OSSD input fault in LOCKOUT; the latched fault remains after the reset edge because the pair was not seen open then closed. |
@@ -435,7 +439,7 @@ All fifteen checks must pass for the run to exit 0. The weights add up to 100. E
 |---|---:|---|---|
 | `native-suite` | 10 | The graded hidden native host suite compiles against your module sources with its own copies of the nine headers, runs, exits 0 with `failed=0` and `passed>0`. | `native suite at 0.000 s: passed=12 failed=13 rc=1` |
 | `boot-ready` | 2 | In P and N, both channels report state IDLE (1) by 2.0 s after boot (or after a reset in the first 2 s). | `P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)` |
-| `production` | 6 | Segment P has at least 3 `stroke_done` events; operator events are present or skipped with a reason; no mid-travel stop outside a planned cause in any segment; the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms (200 ms `PG_DWELL_MS` in MUTED then DWELL, about 425 ms on the reference). | `P: 0 stroke_done events, want >= 3` or `P: dwell from MUTE_ZONE at 3.500 s to up-stroke was 225.0 ms (want 350-500 ms)` |
+| `production` | 6 | Segment P has at least 3 `stroke_done` events; operator events are present or skipped with a reason; no mid-travel stop outside a planned cause in any segment; the ram reaches BDC (400 mm, `BDC` on) in a full cycle and the measured dwell at BDC from the plant's truth to the up-stroke is 200 ms ± 48 ms (12 scan periods: 4 ms scan, 8 ms telegram slots, valve dead time, 10 ms plant log grid). A firmware that leaves MUTED before BDC stops short of BDC and fails. | `P: the ram never reached BDC (p=400 mm, v=0) in a full cycle` or `P: dwell at BDC from 3.862 s to up-stroke was 100.0 ms (want 200 ms +/- 48 ms = 12 scan periods)` |
 | `curtain-stop` | 12 | O2: the ram is at rest before the hand arrives at break + 125 ms; reports stop position, stop distance and margin. | `O2 break at 7.531 s: ram not at rest before the hand arrives at 7.656 s (v=250.0 mm/s at hand)` |
 | `curtain-share` | 6 | O2: for each channel, from the first accepted INPUT with OSSD off after the break to the first `valve_cmd down=0`, the share is under 20 ms. | `O2 break at 7.531 s: channel A controller share 24.0 ms >= 20 ms (INPUT OSSD off at 7.550 s, valve_cmd down=0 at 7.574 s)` |
 | `mute-and-return` | 3 | O3 and O4: no stop during the break window (the ram keeps its direction), or skipped with a reason. | `O3 break at 9.100 s: ram stopped during the break (v=0.0 mm/s at 9.120 s)` |

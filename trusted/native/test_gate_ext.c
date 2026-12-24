@@ -19,12 +19,13 @@
 #include "twohand.h"
 #include "valvemon.h"
 
-void gate_check(const char *name, bool ok);
+void gate_check_ex(const char *name, bool ok, const char *expr, const char *file, int line);
+void gate_check_exv(const char *name, bool ok, const char *expr, const char *file, int line,
+                    const char *fmt, ...);
 
-static void check(const char *name, bool ok)
-{
-    gate_check(name, ok);
-}
+#define check(name, expr) gate_check_ex((name), (expr), #expr, __FILE__, __LINE__)
+#define checkv(name, expr, fmt, ...) \
+    gate_check_exv((name), (expr), #expr, __FILE__, __LINE__, fmt, ##__VA_ARGS__)
 
 void gate_part2_run(void);
 

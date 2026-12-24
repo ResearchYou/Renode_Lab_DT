@@ -1,15 +1,13 @@
 --- a/reference/firmware/src/stroke.c
 +++ b/reference/firmware/src/stroke.c
-@@ -203,9 +203,9 @@
+@@ -204,9 +204,8 @@
  
      if (estop_open) {
          if (st->state != PG_ST_STOPPED) {
 -            abort_stroke(st, out, true);
--        }
--        st->session = false;
 +            abort_stroke(st, out, false);
-+        }
-+        st->session = true;
+         }
+-        st->session = false;
          finish(st, out, raw, in->ch_b);
          return;
      }

@@ -1,18 +1,11 @@
 --- a/reference/firmware/src/stroke.c
 +++ b/reference/firmware/src/stroke.c
-@@ -255,13 +255,13 @@
-             if (!bit(raw, PG_IN_MUTE_ZONE)) {
-                 st->state = PG_ST_CLOSING;
-             } else if (bit(raw, PG_IN_BDC) ||
--                       (uint32_t)(now_ms - st->dwell_t0_ms) >= PG_DWELL_MS) {
-+                       (uint32_t)(now_ms - st->dwell_t0_ms) >= 100u) {
-                 st->state = PG_ST_DWELL;
-                 st->dwell_t0_ms = now_ms;
-             }
+@@ -265,7 +265,7 @@
              break;
          case PG_ST_DWELL:
+             /* Valves off at BDC (finish() drops want_down in DWELL); hold 200 ms. */
 -            if ((uint32_t)(now_ms - st->dwell_t0_ms) >= PG_DWELL_MS) {
 +            if ((uint32_t)(now_ms - st->dwell_t0_ms) >= 100u) {
-                 st->want_down = false;
                  st->return_from_cycle = true;
                  st->state = PG_ST_RETURN;
+             }
