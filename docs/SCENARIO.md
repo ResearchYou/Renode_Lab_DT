@@ -99,8 +99,8 @@ Bucharest sees S at 65.5 s.
 
 Sensor stream per station and axis, 100 Hz in the RESD file, in g (the sensor quantises at
 its full scale of +-2 g, 14-bit):
-- background: 1.0 mg RMS white noise (per-station seed), a 0.2 Hz microseism of 0.5 mg, and
-  1 g of gravity on Z;
+- background: white noise (per-station seed) with a floor per station, 0.60 to 1.20 mg RMS dealt out
+  anew in every run, a 0.2 Hz microseism of 0.01 mg, and 1 g of gravity on Z;
 - P wave from its arrival: vertical-dominant (Z : horizontal = 3 : 1), displacement
   `d(t) = Pd_true * env(t) * sum_i w_i sin(2 pi f_i t + phi_i)` with f = 1.0, 2.0, 3.0 Hz,
   envelope rising over 0.3 s; acceleration is the second derivative, computed analytically;
@@ -190,11 +190,12 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 
 | Id | Group | W | Pass condition |
 |---|---|---|---|
-| `native-tests` | build | 1 | host tests pass (the participant's code prints the result: can be forged) |
+| `native-tests` | build | 1 | every case of the host suite right, judged outside the participant's process (`hostsuite.py`) |
 | `build` | build | 1 | both ELFs build |
-| `tdma-discipline` | timing | 3 | every station frame is intact, at most 15 bytes, starts in its own slot and its air time ends in it (the first frame of the slot) |
+| `trusted-inputs` | security | 1 | the grader's files are unchanged after the build and the host suite |
+| `tdma-discipline` | timing | 3 | every station frame is intact, at most 15 bytes, starts in its own slot, its air time ends in it (the first frame of the slot), and the station it names sent it (`n<k>.radio`) |
 | `sync-accuracy` | timing | 3 | HEARTBEAT time within 2 ms of n7's true first-byte time from 2 s after a station's first beacon, also during F5; status bit1 = 1 |
-| `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end |
+| `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end, with `seq` = superframe / 10 |
 | `pick-accuracy` | functional | 3 | every working station picks the P arrival within 100 ms (core) / 30 ms (full) and sends the PICK within 2 s of it |
 | `no-false-pick` | robustness | 2 | no PICK more than 100 ms before the station's P (F1), sent before the time it reports, from the dead station, or a second one |
 | `sensor-health` | robustness | 1 | the dead station reports bit0 = 0 from 10 s after boot, every other station 1; noise RMS within 20 % of the samples' |
@@ -222,12 +223,17 @@ Over the whole event range the warning time is 20-29 s for a correct centre.
 
 - The event is drawn after the participant build from a fresh seed (`QN_SEED` replays one).
   Until image qn07 it was seed 1 in every run and was generated before the build, readable.
-  Now `trusted/tools/run_station.sh` builds as uid 65534, kills what that uid left running,
-  copies the ELF and only then runs `trusted/gen/draw_run.py`. The report prints the seed.
+  Now `trusted/tools/grade.py` builds and runs the host suite in `labkit.sandbox` (uid 61234),
+  kills what that uid left running, compares its own files with what they were, and only then
+  runs `trusted/gen/draw_run.py`. The report prints the seed. A red build or host suite ends
+  the run there.
+- A run that Renode does not finish in time although n7 ran is failed; one that ends without all
+  of n7's beacons is void.
 - `draw_run.py` accepts only events that the specified detector picks within 75 ms at every
   working station: of 400 raw draws, 151 (38 %) failed a correct station.
-- n7 is trusted: it timestamps every frame with true virtual time and is the only graded
-  evidence. The participant machines can only send frames, which n7 logs for what they are.
+- n7 is trusted: it timestamps every frame with true virtual time. The participant machines can
+  only send frames, which n7 logs for what they claim to be; Renode records what each machine's
+  own transmitter gave out, so a frame under another station's number is found.
 - The stations' clock offsets and drifts are set by the `.resc` (trusted) as an NVIC
   frequency (Hz, not ppm); a station cannot read network time except through beacons.
 
