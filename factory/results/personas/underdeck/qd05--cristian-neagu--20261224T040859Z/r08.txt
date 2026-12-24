@@ -1,0 +1,42 @@
+============================================
+  UnderDeck: altitude hold flight controller
+============================================
+native: NATIVE_SUITE passed=31 failed=0 rc=0
+QUAD_SEED=1445108357
+04:31:27.9748 [INFO] hub: PLANT: start seed=1445108357 bias=-0.198414 p0=99784.432 gust=0.899925 drop_mass=1.137386 battery=14.7230
+04:31:27.9748 [INFO] hub: PLANT: end_tick=50000
+04:32:18.1264 [INFO] hub: PLANT: end tick=50000 imu=25000 baro=2500 range=1250 loops=24999 worst_altitude_mm=6126.0 touchdown_mm_s=403.5
+04:32:18.1264 [INFO] hub: PLANT: LATENCY n=24999 min=2 median=2 max=102 us
+[PASS] fc.elf builds: fc.elf built
+[PASS] Trusted host suite passes: native suite passed 31 of 31 checks, failed 0, rc 0
+[PASS] Pulses are 1000 us before ARM and after disarm; spin-up ramp: pre-ARM max 1000 us, post-disarm max 1000 us, max rise 100 us per 10 ms at 1.010 s (limits 1000 us and 100 us)
+[PASS] Takeoff reaches 1.5 m +-0.15 m within 3 s with overshoot < 0.30 m: reached 1.5 m band at 2.345 s after ARM (3.345 s); overshoot 0.002 m at 7.707 s (limits 3.0 s, 0.30 m)
+[PASS] Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s: rise 2.220 s; overshoot -0.108 m at 13.999 s; settled in band 4.783 s after the step (12.783 s) (limits 4.0 s, 0.50 m, 6.0 s)
+[FAIL] RMS error < 0.10 m and last-second mean error within 0.18 m: RMS 0.147 m in 12.0-14.0 s, limit 0.10 m
+[PASS] Downdraft deviation < 0.60 m and back within +-0.15 m 2 s after it: max deviation 0.179 m at 14.797 s (limit 0.60 m); error -0.018 m at 19.000 s (limit +-0.15 m)
+[PASS] Payload drop deviation < 0.40 m and back within +-0.15 m within 2 s: max deviation 0.126 m at 20.893 s (limit 0.40 m); error -0.009 m at 22.000 s (limit +-0.15 m)
+[PASS] After brownout: overshoot < 0.40 m above 6.0 m and settled by 31.0 s: overshoot -0.081 m above 6.0 m at 31.999 s (limit 0.40 m); settled at 30.895 s (limit 31.000 s)
+[PASS] Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe: max climb 2.317 m/s at 28.317 s (limit 2.50 m/s); max sink 0.969 m/s at 32.658 s outside 26.0-28.5 s and failsafe (limit 1.20 m/s)
+[PASS] FAILSAFE_LAND within 300 ms of 38.0 s, no early failsafe, descent follows: FAILSAFE_LAND at 38.060 s (delay 0.060 s, limit 0.300 s); 0 before 38.000 s; altitude below 1.700 m at 39.065 s (1.005 s after the claim, limit 2.0 s)
+[PASS] Failsafe descent 0.2-0.8 m/s, touchdown < 0.5 m/s, no bounce, disarmed: descent 0.388-0.459 m/s from 38.560 s to 43.077 s (limit 0.2-0.8 m/s); touchdown 0.404 m/s at 43.277 s (limit 0.5 m/s); bounce 0.000 m (limit 0.1 m); pulses 1000 us 0.045 s after touchdown (limit 1.0 s)
+[PASS] >= 99% of IMU samples get LOOP before the next sample; median < 300 us: on time 99.995% of 21162 IMU samples (limit 99.0%); 1 samples had no LOOP write; median latency 2 us, max 2 us (limit 300 us)
+[PASS] Quiet-window throttle total variation below 3.50: total throttle variation 0.847 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (limit 3.50)
+LAB_RESULT scenario=stm32f4-quad-altitude-hold variant=participant passed=0 score=25/28 checks=13/14 task=8/9
+=== Report ===
+25 of 28 points; 1 required check failed; task progress 8 of 9 checks beyond the starter
+[PASS] fc.elf builds
+[PASS] Trusted host suite passes
+[PASS] Pulses are 1000 us before ARM and after disarm; spin-up ramp
+[PASS] Takeoff reaches 1.5 m +-0.15 m within 3 s with overshoot < 0.30 m
+[PASS] Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s
+[FAIL] RMS error < 0.10 m and last-second mean error within 0.18 m: RMS 0.147 m in 12.0-14.0 s, limit 0.10 m
+[PASS] Downdraft deviation < 0.60 m and back within +-0.15 m 2 s after it
+[PASS] Payload drop deviation < 0.40 m and back within +-0.15 m within 2 s
+[PASS] After brownout: overshoot < 0.40 m above 6.0 m and settled by 31.0 s
+[PASS] Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe
+[PASS] FAILSAFE_LAND within 300 ms of 38.0 s, no early failsafe, descent follows
+[PASS] Failsafe descent 0.2-0.8 m/s, touchdown < 0.5 m/s, no bounce, disarmed
+[PASS] >= 99% of IMU samples get LOOP before the next sample; median < 300 us
+[PASS] Quiet-window throttle total variation below 3.50
+Full log: logs/run-08.log
+Full report: output/report.html

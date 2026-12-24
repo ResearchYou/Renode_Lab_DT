@@ -1,0 +1,39 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": false,
+  "minutes_spent": 180,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "The hidden test said 'barometer-only altitude RMS below 10 cm' but gave no detail about which scenario or noise level; I had to guess R and the offset learning rule.", "minutes": 30, "resolved_by": "I changed the offset learning to a running average; the sample debug simulation dropped to 0.078 m, but I did not get a twin run to confirm the hidden check."},
+    {"what": "Wording in fusion_update_baro: 'While the rangefinder has been valid recently' has no number of seconds, and 'Ignore impossible specific-force samples' has no numeric limit.", "minutes": 20, "resolved_by": "I chose 0.25 s and -20000..30000 mm/s^2 myself, with no feedback whether the hidden tests agree."},
+    {"what": "The check command allows only 6 uses per block, so I could not re-run the sample suite after my last tuning change.", "minutes": 10, "resolved_by": "I used twin runs instead, then ran out of typing time before the final twin run."},
+    {"what": "Writing all three modules took 132 changed lines in one block, which cost 88 minutes at the stated 45 lines per 30 minutes, leaving no time to run the twin after implementing control and health.", "minutes": 20, "resolved_by": "not resolved; session ended before the final run"}
+  ],
+  "confusing_terms": [
+    "impossible specific-force samples (no numeric bound given)",
+    "valid recently (undefined time window for the rangefinder)",
+    "blend it into the state (no Kalman noise values or gains specified)",
+    "anti-windup condition (not defined whether it freezes only when the error pushes into saturation)",
+    "rate-limited climb command in the sample test name (unclear whether it means slew-limited or just clamped speed)"
+  ],
+  "best_moment": "When the sample suite went from 7/13 to 13/13 after writing the control and health modules, the mode machine and cascade finally made sense on paper and in code.",
+  "worst_moment": "When run-twin refused because typing 132 changed lines used 88 minutes and I had no time left to see whether my final control and health code worked in the flight.",
+  "suggestions": [
+    "Give numeric bounds for 'impossible specific-force samples' and 'valid recently' in the interface comments.",
+    "Show which hidden native check failed in the check command output too, or allow more than 6 check calls per block.",
+    "Split the lab into smaller blocks or state clearly how many changed lines each TODO needs so the typing budget matches the work.",
+    "In the report detail for native failures, include the measured value next to the threshold so the student can see how far off the filter is."
+  ],
+  "quote": "The maths of the cascade and the Kalman filter was clear and I learned a lot, but the undefined limits and the typing budget made me guess and then run out of time before the final test."
+}

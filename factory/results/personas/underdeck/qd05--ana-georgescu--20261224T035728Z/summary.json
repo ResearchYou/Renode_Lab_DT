@@ -1,0 +1,494 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qd05--ana-georgescu--20261224T035728Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:qd05",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 129,
+      "minutes": 32.2,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 259467,
+        "output": 3684,
+        "reasoning": 3621
+      },
+      "wall_seconds": 169.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 127,
+      "minutes": 31.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 161692,
+        "output": 1967,
+        "reasoning": 4104
+      },
+      "wall_seconds": 61.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 104,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 6,
+      "tokens": {
+        "input": 1707092,
+        "output": 6558,
+        "reasoning": 25822
+      },
+      "wall_seconds": 640.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 17,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 6,
+      "tokens": {
+        "input": 1352100,
+        "output": 3339,
+        "reasoning": 8186
+      },
+      "wall_seconds": 275.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 62,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 6,
+      "tokens": {
+        "input": 1882810,
+        "output": 6168,
+        "reasoning": 17777
+      },
+      "wall_seconds": 406.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 10,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 2,
+      "tokens": {
+        "input": 1263459,
+        "output": 2289,
+        "reasoning": 4630
+      },
+      "wall_seconds": 323.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T03:57:51Z",
+      "wall_seconds": 84.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 78.347,
+      "memory_peak_bytes": 1616523264,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:01:49Z",
+      "wall_seconds": 77.6,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 72.611,
+      "memory_peak_bytes": 1597116416,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:04:29Z",
+      "wall_seconds": 91.6,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 66.875,
+      "memory_peak_bytes": 1589751808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:09:00Z",
+      "wall_seconds": 78.8,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 72.759,
+      "memory_peak_bytes": 1552601088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:13:36Z",
+      "wall_seconds": 73.4,
+      "n": 5,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.668,
+      "memory_peak_bytes": 1559162880,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:19:37Z",
+      "wall_seconds": 78.5,
+      "n": 6,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.886,
+      "memory_peak_bytes": 1605382144,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:23:32Z",
+      "wall_seconds": 72.4,
+      "n": 7,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 66.584,
+      "memory_peak_bytes": 1594736640,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:25:53Z",
+      "wall_seconds": 74.5,
+      "n": 8,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 67.54,
+      "memory_peak_bytes": 1575804928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:27:16Z",
+      "wall_seconds": 80.6,
+      "n": 9,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.101,
+      "memory_peak_bytes": 1553752064,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 13,
+      "block": 3,
+      "at": "2026-12-24T04:08:55Z"
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "at": "2026-12-24T04:15:00Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T03:57:39Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T04:00:03Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T04:01:04Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T04:01:38Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-24T04:04:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-24T04:08:45Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "started": "2026-12-24T04:10:36Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 3,
+      "started": "2026-12-24T04:11:03Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "started": "2026-12-24T04:11:25Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 4,
+      "started": "2026-12-24T04:12:03Z",
+      "exit_code": 0,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 4,
+      "started": "2026-12-24T04:12:31Z",
+      "exit_code": 0,
+      "wall_seconds": 7.8,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 4,
+      "started": "2026-12-24T04:12:45Z",
+      "exit_code": 0,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 4,
+      "started": "2026-12-24T04:12:56Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 4,
+      "started": "2026-12-24T04:13:22Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 4,
+      "started": "2026-12-24T04:15:22Z",
+      "exit_code": 0,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    },
+    {
+      "n": 16,
+      "block": 5,
+      "started": "2026-12-24T04:16:51Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 17,
+      "block": 5,
+      "started": "2026-12-24T04:17:17Z",
+      "exit_code": 0,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 18,
+      "block": 5,
+      "started": "2026-12-24T04:17:31Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 19,
+      "block": 5,
+      "started": "2026-12-24T04:17:43Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 20,
+      "block": 5,
+      "started": "2026-12-24T04:18:03Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 21,
+      "block": 5,
+      "started": "2026-12-24T04:19:22Z",
+      "exit_code": 1,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    },
+    {
+      "n": 22,
+      "block": 6,
+      "started": "2026-12-24T04:23:24Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 23,
+      "block": 6,
+      "started": "2026-12-24T04:25:39Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 8,
+  "tokens_total": {
+    "input": 6626620,
+    "output": 24005,
+    "reasoning": 64140
+  },
+  "wall_seconds": 1876.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 174,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Hidden barometer-only RMS check: the filter tuning and baro_offset freeze/initial range_recent_s state interacted badly; I had to compare flight runs and local tests to find that keeping range_recent_s at 0 after calibration was what the check expected.",
+        "minutes": 30,
+        "resolved_by": "hint 6 and comparing runs/seeds"
+      },
+      {
+        "what": "Failsafe touchdown missed on some seeds: the physical water contact produces an accelerometer impulse that flips the fused vertical speed from -0.4 to +0.4 m/s before z_est crosses -0.015 m, so LANDED was never declared.",
+        "minutes": 20,
+        "resolved_by": "UART log inspection, raising the spike-rejection margin and adding an impact-turnaround touchdown condition"
+      },
+      {
+        "what": "Anti-windup hidden check: freezing the integrator during saturation was not enough; the integrator also had to stay inside a tighter bound, and the band also controlled step undershoot and brownout recovery.",
+        "minutes": 20,
+        "resolved_by": "hint 13 and flight tuning"
+      }
+    ],
+    "confusing_terms": [
+      "Ignore impossible specific-force samples \u2014 no numeric threshold is given for what counts as impossible",
+      "close to the set point \u2014 no tolerance or mode-transition hysteresis specified",
+      "limited to the 0.2 to 0.8 m/s band \u2014 wording mixes speed magnitude with signed vertical speed",
+      "hidden host failures give only check names, not the measured RMS or bound"
+    ],
+    "best_moment": "Seeing the brownout recovery, hold accuracy and failsafe landing all turn green together on the twin after tightening the integrator band and rejecting the touchdown impact impulse.",
+    "worst_moment": "Watching the fused vertical speed flip from -40 cm/s to +40 cm/s at water contact and the drone sit in FAILSAFE_LAND with 1373 us pulses for the rest of the run, knowing a real vehicle would have disarmed.",
+    "suggestions": [
+      "Give numeric thresholds for spike rejection, mode-transition bands and hidden native checks, or print the measured values on failure.",
+      "Update the renode/ notes: they describe an RP2040 Pico script, not the STM32F4 sensor-hub twin.",
+      "Document that the touchdown contact injects an accelerometer impulse, or clamp the sensor model like real hardware.",
+      "State explicitly whether baro_offset learning may run before the first valid rangefinder sample and how fast it should converge."
+    ],
+    "quote": "A solid embedded controls lab: realistic sensor fusion and failsafe work, but the hidden fusion check and the impact behaviour at touchdown will eat an evening for anyone who does not live in Kalman filters."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

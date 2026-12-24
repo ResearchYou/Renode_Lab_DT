@@ -1,0 +1,368 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qd05--cristian-neagu--20261224T040859Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:qd05",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 117,
+      "minutes": 46.8,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 161570,
+        "output": 2594,
+        "reasoning": 1939
+      },
+      "wall_seconds": 57.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 109,
+      "minutes": 43.6,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 201089,
+        "output": 2231,
+        "reasoning": 2641
+      },
+      "wall_seconds": 64.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 129,
+      "minutes": 51.6,
+      "runs": 4,
+      "checks": 6,
+      "tokens": {
+        "input": 1888621,
+        "output": 7628,
+        "reasoning": 25037
+      },
+      "wall_seconds": 911.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 36,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 1554487,
+        "output": 3553,
+        "reasoning": 4130
+      },
+      "wall_seconds": 394.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 360573,
+        "output": 323,
+        "reasoning": 75
+      },
+      "wall_seconds": 79.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T04:11:30Z",
+      "wall_seconds": 77.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.475,
+      "memory_peak_bytes": 1550700544,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:13:39Z",
+      "wall_seconds": 142.8,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.504,
+      "memory_peak_bytes": 1563099136,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:17:17Z",
+      "wall_seconds": 74.6,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.998,
+      "memory_peak_bytes": 1550168064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:19:00Z",
+      "wall_seconds": 112.9,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 71.27,
+      "memory_peak_bytes": 1590165504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:26:15Z",
+      "wall_seconds": 72.4,
+      "n": 5,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.356,
+      "memory_peak_bytes": 1555058688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:27:56Z",
+      "wall_seconds": 79.5,
+      "n": 6,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.511,
+      "memory_peak_bytes": 1541709824,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:29:24Z",
+      "wall_seconds": 99.6,
+      "n": 7,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 67.595,
+      "memory_peak_bytes": 1551233024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:31:10Z",
+      "wall_seconds": 74.3,
+      "n": 8,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 67.128,
+      "memory_peak_bytes": 1599946752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:32:50Z",
+      "wall_seconds": 73.3,
+      "n": 9,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 67.445,
+      "memory_peak_bytes": 1550274560,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T04:09:13Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T04:09:45Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T04:10:33Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-24T04:10:48Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-24T04:11:21Z",
+      "exit_code": 0,
+      "wall_seconds": 6.8,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-24T04:13:32Z",
+      "exit_code": 0,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "started": "2026-12-24T04:17:10Z",
+      "exit_code": 0,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 3,
+      "started": "2026-12-24T04:22:22Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "started": "2026-12-24T04:23:25Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 3,
+      "started": "2026-12-24T04:24:07Z",
+      "exit_code": 0,
+      "wall_seconds": 48.2,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 4,
+      "started": "2026-12-24T04:27:45Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 9,
+  "tokens_total": {
+    "input": 4166340,
+    "output": 16329,
+    "reasoning": 33822
+  },
+  "wall_seconds": 1506.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 176,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      2,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "barometer-only RMS hidden test kept failing while I tuned the fusion Kalman filter; only one very low process-noise setting passed",
+        "minutes": 55,
+        "resolved_by": "reverted to q=1e-5, R=0.8 after trial and error"
+      },
+      {
+        "what": "altitude drifted above 4 m when the rangefinder dropped out, so hold RMS in 12-14 s stayed around 0.15 m even after anti-windup passed",
+        "minutes": 40,
+        "resolved_by": "boosted outer altitude gain for small errors, closing the last 0.1 m faster"
+      }
+    ],
+    "confusing_terms": [
+      "complementary weights",
+      "two-state Kalman covariance blend",
+      "ground-reference error in baro_offset",
+      "conditional anti-windup phrasing"
+    ],
+    "best_moment": "Seeing 31/31 on the hidden native suite come back right after I found the q/R setting that also stopped the altitude estimate drifting.",
+    "worst_moment": "The hidden barometer-only RMS check failing four runs in a row with no numbers in the error message, while the full twin run only told me the check name.",
+    "suggestions": [
+      "Show the actual RMS value and the noise/seed for hidden native failures so I can tune the filter without guessing.",
+      "Mention in the task that the plant accelerometer noise is large enough to leave a noticeable bias residual after the 1 s calibration, or give a longer/better calibration hint.",
+      "Let the report show the fused altitude estimate next to plant truth in the 12-14 s window; the once-per-second UART plot was too coarse to debug the drift.",
+      "Allow more run-twin calls per block or at least show --last without counting the block limit."
+    ],
+    "quote": "Honestly the loop is fast and getting 14/14 felt great, but the hidden filter check had me guessing way too much at 2 a.m."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

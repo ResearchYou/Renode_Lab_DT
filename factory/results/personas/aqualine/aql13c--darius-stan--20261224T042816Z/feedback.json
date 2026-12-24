@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "C compiler said undeclared identifier because my static variables were declared below control_init; fixed by moving them to the top", "minutes": 3, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": ["PDU address", "coil vs holding register", "hysteresis", "anti-windup"],
+  "best_moment": "First twin run gave 33/33 green, like an AC on the first submit.",
+  "worst_moment": "The C compiler complained about undeclared identifiers and I did not know C cares about declaration order.",
+  "suggestions": [
+    "Cut the problem statement, it is too much text; give the four rules as short bullet examples like Codeforces.",
+    "Show a small Python-like pseudocode example next to each function so people who only know Python see the formula.",
+    "Make compiler errors give a hint that static variables must be declared before the function that uses them."
+  ],
+  "quote": "Cool sim bro, the twin is like an online judge for a water plant, I just read the examples and got 33/33."
+}
