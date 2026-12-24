@@ -1890,3 +1890,37 @@ AquaLine on `aql13c` in the cluster: +45 and +90 ms exit 0, 22 of 22 (`aql13-rv-
 Either `mirror()` is not what feeds the HMI block or the check cannot see two seconds of
 staleness; aql14 item 1 has to show stale values on the wire first, then make the check fail.
 
+### Check-in 05:14: the engine is still down, two workers on the metered provider
+
+Probes at 04:13, 04:17 and every minute until 05:14: `RemoteDisconnected` (health and
+chat). `fep-deepseek-tunnel.service` is active since 23 Dec 12:59 with nothing in its log,
+so the forward is up and the far end closes: the engine has not come back from its 04:00
+restart (yesterday it took about half an hour). Token `exp` 2026-12-24 11:04:09; metered
+balance 3.45 USD. At 05:16, 76 minutes after the restart, hc12 and sp08 went to the metered
+provider (two workers, the owner's cap); vg03, qd06 and aql14 wait for the engine.
+
+Changed plan for UnderDeck and AquaLine: qd06 and aql14 fix grader defects that are known,
+but a persona round on the current image (`qd05`, `aql13c`) has been waiting since
+yesterday, and a round after qd06/aql14 would mean another task for the round's findings.
+Order now: persona round on the current image, then the worker with the findings in its
+brief.
+
+Done without the engine between 04:13 and 05:14:
+- persona surfaces extracted for `underdeck:qd05`, `aqualine:aql13c`, `pressguard:ps09b`
+  (rc 0 each); `personas/hints/stm32f4-underdeck.md` synced (hint 23, added by qd05);
+  AquaLine and PressGuard hint files equal the branches'. Launcher script
+  `~/lab-sessions/logs/launch-session.sh`; a dry run for UnderDeck passed.
+- brief sp08 (`w11-sp08.txt`). The spec's spike questions Q3 (boot chain) and Q5 (crypto
+  cost) were never run: the flash probe of 14 Dec answered Q1, Q2 only. So sp08 is the 32
+  KiB image plus a boot-chain probe (bare-metal bootloader in sector 0, header, SHA-256 and
+  P-256 check, jump to a Zephyr app linked for slot A or B, `machine Reset` that reloads
+  the bootloader ELF only), six probe runs with expected logs, sizes and times measured.
+  The base image has no MCUboot and no TinyCrypt; it has
+  `modules/crypto/tf-psa-crypto/drivers/p256-m/p256-m/p256-m.c` (runs `sp08pre-ls`, `-ls2`).
+- **PressGuard matrix on a second seed** (`PG_SEED=7`, `~/lab-runs/ps09m7/`): the
+  reference fails `production` ("N: mid-stroke stop at 26.760 s with p=393.95 mm has no
+  cause in the plan", 14 of 15, 94 points). Seeds 1, 2, 3 passed in ps09. Either the
+  reference stops a stroke it should not, or the drawn plan of seed 7 puts two events
+  where the checker's list of causes does not see the link. Runs on six more seeds and one
+  with logs are queued (`~/lab-runs/ps09s/`). PressGuard is not ready for personas.
+

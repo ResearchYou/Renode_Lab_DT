@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 04:12 (relay time).
+Last update: 2026-12-24 05:20 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -54,26 +54,43 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (no worker at 03:10 on 24 Dec) and what starts next
+## Running at 05:20 on 24 Dec and what starts next
+
+**The FEP engine did not come back after its 04:00 restart** (05:15: the tunnel service is
+up and connected, every request gets `RemoteDisconnected`; nothing on the relay side to
+fix). Until it answers (`python3 factory/bin/fep-probe.py`, first token within 5 s), work
+runs on the metered provider, two workers at most, balance 3.45 USD at 05:15 (about 0.3 to
+0.4 USD per worker hour yesterday; steer a worker to stop and report if the balance falls
+under 1.2 USD, no dispatch under 1 USD). Persona sessions use the engine only: none started.
+
+| Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
+|---|---|---|---|---|---|
+| hc12 HALO: bug B3 has its effect again | metered `deepseek/deepseek-flash` | `1bea5fb7-be18-4b00-beff-e88675056d7d` | 05:16 | 150 min, 14 runs | `~/lab-reports/20261224/briefs/w11-hc12.txt`, `~/lab-reports/20261224/hc12.md` |
+| sp08 SkyPatch: 32 KiB image, boot chain probe (bootloader, signature check, jump to a Zephyr app in slot A or B) | metered `deepseek/deepseek-flash` | `4bbe2e51-4951-425f-a9bc-4bc075bc1a2e` | 05:16 | 230 min, 40 runs | `~/lab-reports/20261224/briefs/w11-sp08.txt`, `~/lab-reports/20261224/sp08.md` |
 
 Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
-- `~/lab-runs/ps09m/run.sh`: PressGuard starter, reference and 32 mutants on `pressguard:ps09b`,
-  started 03:07, four at a time (starter and reference after the mutants, `run_sr.sh`, marker `ALLSR`); then `trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m/runs`
-  in `~/lab-wt/ps`. If the matrix matches, promote `wip/ps-ps09` to `ps/recovered`.
-- `~/lab-runs/aql13rv/run4.sh`: AquaLine +45 and +90 ms, `flowstale`, `mirrorslow` on `aql13c`,
-  after the matrix.
+- `~/lab-runs/ps09m7/run.sh`: PressGuard matrix on `pressguard:ps09b` with `PG_SEED=7`
+  (seed 1 is in `~/lab-runs/ps09m/runs`), three at a time, marker `ALL`; then
+  `trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m7/runs` in `~/lab-wt/ps`.
+  **The reference fails `production` on seed 7** ("N: mid-stroke stop at 26.760 s with
+  p=393.95 mm has no cause in the plan", 14 of 15).
+- `~/lab-runs/ps09s/run.sh`: the reference on seeds 7 (with `/tmp/pg` collected, run
+  `ref7-logs`), 11, 23, 5, 9, 4, two at a time, marker `ALL`. PressGuard persona round 1
+  waits for the cause; brief ps10 is written from these runs.
 
-After the 04:00 engine restart (probe first; six streams at most, personas and workers together):
+When the engine answers again (six streams at most, personas and workers together):
 - workers, briefs ready in `~/lab-reports/20261224/briefs/`: `w11-vg03.txt` (VanGate: four
-  unexercised requirements and a lost frame, then the UDS tester and server), `w11-qd06.txt`
-  (UnderDeck: survivors of the qd05 matrix, mass drawn per run), `w11-aql14.txt` (AquaLine: a
-  mutant for `scada-mirror`, longer chlorine excursion, settle condition from a requirement,
-  B4, B5), `w11-hc12.txt` (HALO: bug B3 lost its effect in hc11, restore it). To write after the matrix: PressGuard ps10 (the mutants killed only by the host
-  suite), SkyPatch sp08 (32 KiB image, bootloader, journal, raider).
-- persona rounds (two sessions first, probe after 10 minutes, then two more): VoltChain 1
-  (`bms09k`), UnderDeck 1 (`underdeck:qd05`), AquaLine 4 (`aql13c`), QuakeNet 2 (`qn07`),
-  GhostTag 13 (`gt19`), PressGuard 1 (`ps09b`, matrix done: 31 of 32 killed by a run check), HALO 3 (after hc12).
-
+  unexercised requirements and a lost frame, then the UDS tester and server) first;
+  `w11-qd06.txt` (UnderDeck) and `w11-aql14.txt` (AquaLine) after the persona round on
+  their current image, with the round's findings appended to the brief.
+- persona rounds (two sessions first, probe after 10 minutes, then a third; launcher
+  `~/lab-sessions/logs/launch-session.sh TAG PERSONA IMAGE SURFACE HINTS RESULTS SESSION_MIN
+  BLOCK_MIN TIMEOUT CHECK_CMD`, detached with `setsid nohup`): UnderDeck 1
+  (`underdeck:qd05`, surface `underdeck-qd05`, 180/30, timeout 1200, check `cd
+  /workspace/firmware/tests && make && ./test_sample`; dry run passed), AquaLine 4
+  (`aql13c`, surface `aqualine-aql13c`), VoltChain 1 (`bms09k`), QuakeNet 2 (`qn07`),
+  GhostTag 13 (`gt19`), PressGuard 1 (`ps09b`, surface `pressguard-ps09b`, only after the
+  seed-7 failure is understood), HALO 3 (after hc12).
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
