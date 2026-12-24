@@ -1,0 +1,4405 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "aqualine-aql15",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "cac3117abe72129479375919f650491b9bf9a6bf938a8ef62b67be8ebf5952a2"
+  },
+  {
+   "path": "firmware/include/registers.h",
+   "sha256": "839049da8bfe70eef97470c2c3564dab6bcf6aaf1b8c1c47d6d9cc540eb4a8f1"
+  },
+  {
+   "path": "firmware/src/actions.h",
+   "sha256": "bf68d465be937a9e84862f7412289a7a7c7012c942cacfcc470d51611caf4184"
+  },
+  {
+   "path": "firmware/src/bus_uart.h",
+   "sha256": "096df77670475401d260f13a1c1cdc00ddb9e594ce658c08373f97d54797b374"
+  },
+  {
+   "path": "firmware/src/control.h",
+   "sha256": "c8908b53495f142e3d413bc9e6e57074bca33be015f4b62dbf7c924d30a6d810"
+  },
+  {
+   "path": "firmware/src/modbus.h",
+   "sha256": "b88b6841489839094489896b372cf9a0b8b2d9d55faaefc02cb5f0b2c46e1f81"
+  },
+  {
+   "path": "firmware/src/sched.h",
+   "sha256": "3cff3ab00a63928f382df4adf42d71c0ea250d22e8abd0374420129781bca9ab"
+  },
+  {
+   "path": "firmware/src/transact.h",
+   "sha256": "4915f71a0dc3417cc18662e8470e0e58fb9063c497cc006c892105d92261e06e"
+  }
+ ],
+ "questions": [
+  {
+   "id": "aq-01",
+   "template": "rule",
+   "text": "At the very first call of control_level the level is 1500 mm and valid, and there is no fault. What does the function output?",
+   "options": {
+    "A": "Pump off, 0 %",
+    "B": "Pump on, 70 %",
+    "C": "Pump on, 60 %: the boot value is kept"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:105",
+     "quote": "keep the last state in between"
+    },
+    {
+     "where": "problem/problem.md:108",
+     "quote": "A safe default is pump off at 0 %."
+    },
+    {
+     "where": "problem/problem.md:82",
+     "quote": "pump 60 % (running)"
+    },
+    {
+     "where": "problem/problem.md:117",
+     "quote": "starts at 1500 mm"
+    }
+   ],
+   "tests": "'keep the last state' has no last state at boot, and the plant boots with the pump running",
+   "cannot_tell": "The run begins in the hysteresis band; the initial state is only hinted at as a 'safe default', and actions.c starts the pump."
+  },
+  {
+   "id": "aq-02",
+   "template": "boundary",
+   "text": "The pump is off and the level is exactly 1200 mm. Does the pump start?",
+   "options": {
+    "A": "Yes",
+    "B": "No"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:103",
+     "quote": "when the level is **below 1200 mm**"
+    }
+   ],
+   "tests": "control: 'below' at the edge"
+  },
+  {
+   "id": "aq-03",
+   "template": "rule",
+   "text": "The pump was running when the VFD reported overtemp. The fault code is 0 again and the level is 1500 mm. What is the pump's state?",
+   "options": {
+    "A": "Off until a valid level below 1200 mm",
+    "B": "On again at 70 %: the state before the fault is restored",
+    "C": "Off until the level has passed 1800 mm and come back below 1200 mm"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:113",
+     "quote": "After an overtemp stop the pump stays off while the level is between the thresholds"
+    },
+    {
+     "where": "problem/problem.md:227",
+     "quote": "keep the pump stopped until the level is below 1200 mm after the fault clears"
+    }
+   ],
+   "tests": "whether the stop clears the hysteresis state"
+  },
+  {
+   "id": "aq-04",
+   "template": "boundary",
+   "text": "The interlock holds the outlet valve closed. For the last 3 s every reading was 1.90 NTU except one of exactly 2.00 NTU, 1.5 s ago. May the valve open now?",
+   "options": {
+    "A": "Yes, the readings have not been above 2.00 NTU",
+    "B": "No, the 2.00 NTU reading restarted the timer"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:182",
+     "quote": "any reading at or above 2.00 NTU restarts the 2 s timer"
+    }
+   ],
+   "tests": "control: the edge of the reopen limit is stated"
+  },
+  {
+   "id": "aq-05",
+   "template": "rule",
+   "text": "The storm interlock still holds the valve closed, but turbidity has fallen to 3.00 NTU. Is alarm bit 1 (turbidity high) set?",
+   "options": {
+    "A": "Yes, as long as the interlock is latched",
+    "B": "No, turbidity is not above 4.00 NTU any more"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:200",
+     "quote": "set during the storm interlock / turbidity above 4.00 NTU"
+    },
+    {
+     "where": "problem/problem.md:294",
+     "quote": "alarm bit 1 set"
+    }
+   ],
+   "tests": "the slash in 'during the storm interlock / turbidity above 4.00 NTU' may be 'or' or 'that is'",
+   "cannot_tell": "The slash can mean 'or' or 'in other words'; the alarm-word check does not list bit 1."
+  },
+  {
+   "id": "aq-06",
+   "template": "rule",
+   "text": "What does alarm bit 6 report?",
+   "options": {
+    "A": "The dosing pump (unit 2) is offline",
+    "B": "Any error on the bus, such as a bad CRC or a timeout of any unit",
+    "C": "The HMI (unit 5) is offline"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:197",
+     "quote": "and bit 6 (dosing pump"
+    },
+    {
+     "where": "firmware/include/registers.h:75",
+     "quote": "ALARM_BUS_ERROR (1u << 6)"
+    },
+    {
+     "where": "firmware/src/sched.h:53",
+     "quote": "alarm bit 0 analyzer, 5 pump, 6 bus"
+    }
+   ],
+   "tests": "the header calls bit 6 BUS_ERROR, the statement calls it dosing pump offline"
+  },
+  {
+   "id": "aq-07",
+   "template": "rule",
+   "text": "The analyzer answers every poll, but its STATUS valid bit is 0. What are in->cl_valid and in->turb_valid?",
+   "options": {
+    "A": "cl_valid false, turb_valid true",
+    "B": "Both false",
+    "C": "Both true",
+    "D": "cl_valid true, turb_valid false"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:136",
+     "quote": "`in->cl_valid` is false while the analyzer is offline or"
+    },
+    {
+     "where": "problem/problem.md:176",
+     "quote": "`in->turb_valid` is true while the analyzer is online"
+    },
+    {
+     "where": "problem/problem.md:231",
+     "quote": "STATUS invalid 25.5..26.5 s"
+    },
+    {
+     "where": "problem/problem.md:314",
+     "quote": "an invalid analyzer reading while the storm interlock is latched"
+    }
+   ],
+   "tests": "one status bit, two flags with different definitions",
+   "cannot_tell": "By the two definitions turb_valid stays true; the interlock-invalid check and F10 speak of an invalid analyzer reading that restarts the timer."
+  },
+  {
+   "id": "aq-08",
+   "template": "rule",
+   "text": "The analyzer is offline and the storm interlock is latched. Which plant state is written?",
+   "options": {
+    "A": "2 (storm interlock)",
+    "B": "3 (degraded)"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:205",
+     "quote": "while the interlock is latched, else 3"
+    }
+   ],
+   "tests": "control: the order of the states"
+  },
+  {
+   "id": "aq-09",
+   "template": "value",
+   "text": "The analyzer returns after an outage and the first valid reading is 0.80 mg/L. Which dose does control_chlorine output on that call?",
+   "unit": "mL/h",
+   "refs": [
+    {
+     "where": "problem/problem.md:145",
+     "quote": "and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`"
+    },
+    {
+     "where": "problem/problem.md:165",
+     "quote": "hold the integrator there"
+    },
+    {
+     "where": "problem/problem.md:297",
+     "quote": "resets the integrator to the 190 mL/h base with `dt = 0`"
+    }
+   ],
+   "tests": "the integrator is held at 180 and restarts at 190"
+  },
+  {
+   "id": "aq-10",
+   "template": "value",
+   "text": "The integrator is at 399.9 mL/h, the reading is 0.60 mg/L and dt is 0.2 s. What is the integrator after this call?",
+   "unit": "mL/h",
+   "refs": [
+    {
+     "where": "problem/problem.md:154",
+     "quote": "if this call's candidate output `integral_new + Kp * error` would exceed"
+    },
+    {
+     "where": "problem/problem.md:155",
+     "quote": "keep the previous integrator"
+    },
+    {
+     "where": "problem/problem.md:162",
+     "quote": "integral = clamp(integral_new, 0, 400)"
+    }
+   ],
+   "tests": "the anti-windup rule discards the step instead of clamping it; three rounds of personas named the sentence"
+  },
+  {
+   "id": "aq-11",
+   "template": "term",
+   "text": "KI is 12.0 mL/h per (mg/L s) and the interlock waits 2 s. Which seconds are these?",
+   "options": {
+    "A": "Virtual seconds, as now_us counts them",
+    "B": "Plant seconds, which run 60 times faster",
+    "C": "KI in plant seconds, the 2 s in virtual seconds"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:9",
+     "quote": "**1 virtual second = 1 plant minute**"
+    },
+    {
+     "where": "problem/problem.md:141",
+     "quote": "per mg/L and `CHLORINE_PI_KI` = 12.0 mL/h per (mg/L s)"
+    },
+    {
+     "where": "problem/problem.md:183",
+     "quote": "(`now_us` is the clock to measure the 2 s)"
+    }
+   ],
+   "tests": "one virtual second is one plant minute; units in the rules say only s"
+  },
+  {
+   "id": "aq-12",
+   "template": "rule",
+   "text": "The analyzer has been offline since power-on and becomes valid at 2 s. What does the integrator start from at the first valid call?",
+   "options": {
+    "A": "190 mL/h",
+    "B": "180 mL/h",
+    "C": "0 mL/h"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:143",
+     "quote": "the integrator starts at the 190 mL/h base dose"
+    },
+    {
+     "where": "problem/problem.md:166",
+     "quote": "set the integrator to 180 mL/h"
+    }
+   ],
+   "tests": "start value against held value"
+  },
+  {
+   "id": "aq-13",
+   "template": "boundary",
+   "text": "Chlorine reads exactly 1.00 mg/L and is valid. Is alarm bit 4 (chlorine out of band) set?",
+   "options": {
+    "A": "Yes",
+    "B": "No"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:203",
+     "quote": "`cl_x100` outside 0.50..1.00"
+    },
+    {
+     "where": "problem/problem.md:133",
+     "quote": "must stay in **0.50..1.00 mg/L**"
+    }
+   ],
+   "tests": "whether the band's edges belong to the band"
+  },
+  {
+   "id": "aq-14",
+   "template": "rule",
+   "text": "in->motor_fault is 2 (not overtemp) and in->pump_valid is true while the pump runs. What must the firmware do?",
+   "options": {
+    "A": "Set alarm bit 5 and keep the pump under level control",
+    "B": "Set alarm bit 5 and stop the pump",
+    "C": "Nothing: only fault code 3 matters"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:106",
+     "quote": "in->motor_fault == VFD_FAULT_OVERTEMP"
+    },
+    {
+     "where": "problem/problem.md:204",
+     "quote": "in->motor_fault != 0"
+    }
+   ],
+   "tests": "the pump stops on code 3, the alarm is set on any code"
+  },
+  {
+   "id": "aq-15",
+   "template": "deadline",
+   "text": "The analyzer goes silent at 9.0 s. How long after that must the dose on the pump be 180 mL/h at the latest?",
+   "unit": "s",
+   "refs": [
+    {
+     "where": "problem/problem.md:170",
+     "quote": "apply within 1 s of the analyzer going silent"
+    },
+    {
+     "where": "problem/problem.md:296",
+     "quote": "the applied dose is 180 mL/h within 1 s"
+    }
+   ],
+   "tests": "control: the 1 s bound is in three places"
+  },
+  {
+   "id": "aq-16",
+   "template": "value",
+   "text": "How many checks does a full run report?",
+   "unit": "checks",
+   "refs": [
+    {
+     "where": "problem/problem.md:86",
+     "quote": "passes 18 of the 22 full-level checks"
+    },
+    {
+     "where": "problem/problem.md:322",
+     "quote": "passes 18 of 27 checks"
+    }
+   ],
+   "tests": "the statement counts 22 in one place and 27 in another",
+   "cannot_tell": "Line 86 says 22, line 322 says 27; the list has 27 entries."
+  },
+  {
+   "id": "aq-17",
+   "template": "rule",
+   "text": "Which of these does the untouched starter do on failsafe-dose?",
+   "options": {
+    "A": "It fails the check",
+    "B": "It passes the check"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:87",
+     "quote": "fails the four plant checks `level-band`, `dose-response`, `turbidity-interlock`"
+    },
+    {
+     "where": "problem/problem.md:323",
+     "quote": "`turbidity-interlock`, `failsafe-dose`, `alarm-word`"
+    }
+   ],
+   "tests": "two lists of the starter's failures",
+   "cannot_tell": "Line 87 says all but four checks pass, line 323 lists failsafe-dose among nine failures."
+  },
+  {
+   "id": "aq-18",
+   "template": "rule",
+   "text": "alarms_update runs while the scheduler reports the VFD offline (bit 5 of sched_alarms()) and in->pump_valid is false. What is bit 5 of out->alarms?",
+   "options": {
+    "A": "1",
+    "B": "0",
+    "C": "It does not matter: actions.c overwrites the bit"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:198",
+     "quote": "`actions.c` keeps these three bits from `sched_alarms()` when it writes the"
+    },
+    {
+     "where": "problem/problem.md:204",
+     "quote": "the two sources ORed into one bit"
+    },
+    {
+     "where": "firmware/include/registers.h:78",
+     "quote": "Bits 0 and 6 are sched.c's alone"
+    }
+   ],
+   "tests": "who owns bit 5"
+  },
+  {
+   "id": "aq-19",
+   "template": "rule",
+   "text": "Before any analyzer reply has arrived alarms_update is called for the first time. Which plant state does it return?",
+   "options": {
+    "A": "3 (degraded), because cl_valid is false",
+    "B": "0 (starting)",
+    "C": "1 (normal)"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:208",
+     "quote": "before the first replies"
+    },
+    {
+     "where": "problem/problem.md:210",
+     "quote": "`alarms_update` itself returns only state 2, 3 or 1"
+    }
+   ],
+   "tests": "state 0 is 'before the first replies' but never returned by the function"
+  },
+  {
+   "id": "aq-20",
+   "template": "term",
+   "text": "The statement says the register names to use are REG_* and UNIT_*. Under which name does registers.h give the tank level register of unit 3?",
+   "options": {
+    "A": "TANK_INPUT_LEVEL_MM",
+    "B": "REG_LEVEL_MM",
+    "C": "REG_TANK_LEVEL_MM",
+    "D": "HMI_HOLDING_LEVEL_MM"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:56",
+     "quote": "`REG_*` / `UNIT_*` names you should use"
+    },
+    {
+     "where": "firmware/include/registers.h:40",
+     "quote": "#define TANK_INPUT_LEVEL_MM"
+    }
+   ],
+   "tests": "no name in registers.h begins with REG_"
+  },
+  {
+   "id": "aq-21",
+   "template": "rule",
+   "text": "After the turbidity interlock closed the valve, turbidity is below 2.00 NTU for 1.5 s, then the analyzer is offline for 1 s, then readings below 2.00 NTU return. How long after the first new reading may the valve open at the earliest?",
+   "unit": "s",
+   "refs": [
+    {
+     "where": "problem/problem.md:186",
+     "quote": "the 2 s reopen timer is restarted"
+    },
+    {
+     "where": "problem/problem.md:231",
+     "quote": "the latch holds the valve closed and restarts its 2 s reopen timer"
+    }
+   ],
+   "tests": "whether the timer restarts or pauses during an outage"
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "1",
+    "unit": "virtual second",
+    "where": [
+     "problem/problem.md:9"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "plant minute",
+    "where": [
+     "problem/problem.md:9"
+    ]
+   },
+   {
+    "value": "30",
+    "unit": "virtual seconds",
+    "where": [
+     "problem/problem.md:10",
+     "problem/problem.md:240"
+    ]
+   },
+   {
+    "value": "1200",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:15",
+     "problem/problem.md:103",
+     "problem/problem.md:115",
+     "problem/problem.md:227",
+     "firmware/src/control.h:49",
+     "firmware/src/control.h:9 LEVEL_PUMP_ON_MM"
+    ]
+   },
+   {
+    "value": "70",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:15",
+     "problem/problem.md:103",
+     "problem/problem.md:107",
+     "problem/problem.md:229",
+     "problem/problem.md:313",
+     "firmware/src/control.h:49",
+     "firmware/src/control.h:13 PUMP_CONTROL_SPEED_PCT"
+    ]
+   },
+   {
+    "value": "1800",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:15",
+     "problem/problem.md:104",
+     "firmware/src/control.h:49",
+     "firmware/src/control.h:10 LEVEL_PUMP_OFF_MM"
+    ]
+   },
+   {
+    "value": "0.80",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:16",
+     "problem/problem.md:121",
+     "problem/problem.md:124",
+     "problem/problem.md:144",
+     "firmware/src/control.h:14",
+     "firmware/src/control.h:52"
+    ]
+   },
+   {
+    "value": "190",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:16",
+     "problem/problem.md:143",
+     "problem/problem.md:145",
+     "problem/problem.md:169",
+     "problem/problem.md:297",
+     "problem/problem.md:330",
+     "firmware/src/control.h:17 CHLORINE_DOSE_BASE_ML_H"
+    ]
+   },
+   {
+    "value": "0..400",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:16",
+     "problem/problem.md:146",
+     "problem/problem.md:156",
+     "problem/problem.md:228",
+     "problem/problem.md:306",
+     "firmware/include/registers.h:32",
+     "firmware/src/control.h:52"
+    ]
+   },
+   {
+    "value": "180",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:16",
+     "problem/problem.md:83",
+     "problem/problem.md:84",
+     "problem/problem.md:85",
+     "problem/problem.md:164",
+     "problem/problem.md:166",
+     "problem/problem.md:167",
+     "problem/problem.md:171",
+     "problem/problem.md:223",
+     "problem/problem.md:296",
+     "problem/problem.md:321",
+     "problem/problem.md:331",
+     "firmware/src/control.h:52",
+     "firmware/src/control.h:16 CHLORINE_DOSE_FAILSAFE_ML_H"
+    ]
+   },
+   {
+    "value": "4.00",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:17",
+     "problem/problem.md:33",
+     "problem/problem.md:178",
+     "problem/problem.md:180",
+     "problem/problem.md:200",
+     "problem/problem.md:225",
+     "problem/problem.md:294",
+     "firmware/src/control.h:22",
+     "firmware/src/control.h:56"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:17",
+     "problem/problem.md:135",
+     "problem/problem.md:182",
+     "problem/problem.md:183",
+     "problem/problem.md:186",
+     "problem/problem.md:187",
+     "problem/problem.md:225",
+     "problem/problem.md:231",
+     "problem/problem.md:286",
+     "problem/problem.md:288",
+     "problem/problem.md:295",
+     "problem/problem.md:315",
+     "firmware/src/control.h:24",
+     "firmware/src/control.h:56"
+    ]
+   },
+   {
+    "value": "2.00",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:17",
+     "problem/problem.md:181",
+     "problem/problem.md:182",
+     "problem/problem.md:187",
+     "problem/problem.md:225",
+     "problem/problem.md:295",
+     "firmware/src/control.h:23",
+     "firmware/src/control.h:24",
+     "firmware/src/control.h:56"
+    ]
+   },
+   {
+    "value": "19200",
+    "unit": "baud",
+    "where": [
+     "problem/problem.md:27",
+     "problem/problem.md:37",
+     "problem/problem.md:45",
+     "problem/problem.md:64"
+    ]
+   },
+   {
+    "value": "3.5",
+    "unit": "characters",
+    "where": [
+     "problem/problem.md:31",
+     "firmware/src/bus_uart.h:9"
+    ]
+   },
+   {
+    "value": "0.8to6.5",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:33"
+    ]
+   },
+   {
+    "value": "3.5",
+    "unit": "character times",
+    "where": [
+     "problem/problem.md:37",
+     "problem/problem.md:64"
+    ]
+   },
+   {
+    "value": "2.0",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:37",
+     "problem/problem.md:64"
+    ]
+   },
+   {
+    "value": "1.5",
+    "unit": "characters",
+    "where": [
+     "problem/problem.md:38",
+     "problem/problem.md:66",
+     "firmware/src/bus_uart.h:10"
+    ]
+   },
+   {
+    "value": "21",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:39",
+     "problem/problem.md:274"
+    ]
+   },
+   {
+    "value": "22",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:39",
+     "problem/problem.md:274"
+    ]
+   },
+   {
+    "value": "0.1",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:39"
+    ]
+   },
+   {
+    "value": "21.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:39",
+     "problem/problem.md:233"
+    ]
+   },
+   {
+    "value": "22.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:39",
+     "problem/problem.md:233"
+    ]
+   },
+   {
+    "value": "5..20",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:59",
+     "firmware/src/transact.h:10"
+    ]
+   },
+   {
+    "value": "65000",
+    "unit": "L/min",
+    "where": [
+     "problem/problem.md:67"
+    ]
+   },
+   {
+    "value": "200",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:79",
+     "problem/problem.md:80",
+     "problem/problem.md:212",
+     "problem/problem.md:215",
+     "problem/problem.md:270",
+     "problem/problem.md:276",
+     "firmware/src/sched.h:3",
+     "firmware/src/sched.h:4"
+    ]
+   },
+   {
+    "value": "500",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:79",
+     "problem/problem.md:179",
+     "problem/problem.md:225",
+     "problem/problem.md:226",
+     "problem/problem.md:271",
+     "problem/problem.md:284",
+     "problem/problem.md:294",
+     "firmware/src/sched.h:3"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:79",
+     "problem/problem.md:80",
+     "problem/problem.md:170",
+     "problem/problem.md:216",
+     "problem/problem.md:223",
+     "problem/problem.md:266",
+     "problem/problem.md:267",
+     "problem/problem.md:281",
+     "problem/problem.md:296",
+     "problem/problem.md:299",
+     "firmware/src/sched.h:3"
+    ]
+   },
+   {
+    "value": "60",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:82"
+    ]
+   },
+   {
+    "value": "0",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:84",
+     "problem/problem.md:104",
+     "problem/problem.md:108",
+     "problem/problem.md:311",
+     "problem/problem.md:321"
+    ]
+   },
+   {
+    "value": "90",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:107",
+     "problem/problem.md:264"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:107",
+     "problem/problem.md:230",
+     "problem/problem.md:292"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:107",
+     "firmware/include/registers.h:27 VFD_SPEED_MAX_PCT"
+    ]
+   },
+   {
+    "value": "6",
+    "unit": "L",
+    "where": [
+     "problem/problem.md:117"
+    ]
+   },
+   {
+    "value": "1500",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:117"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "L/min",
+    "where": [
+     "problem/problem.md:117"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:118",
+     "problem/problem.md:134",
+     "problem/problem.md:288"
+    ]
+   },
+   {
+    "value": "550",
+    "unit": "L/min",
+    "where": [
+     "problem/problem.md:118"
+    ]
+   },
+   {
+    "value": "8..16",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:118"
+    ]
+   },
+   {
+    "value": "280",
+    "unit": "L/min",
+    "where": [
+     "problem/problem.md:118"
+    ]
+   },
+   {
+    "value": "28",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:119"
+    ]
+   },
+   {
+    "value": "150",
+    "unit": "L/min",
+    "where": [
+     "problem/problem.md:119"
+    ]
+   },
+   {
+    "value": "2400",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:119"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:119"
+    ]
+   },
+   {
+    "value": "7,750",
+    "unit": "L",
+    "where": [
+     "problem/problem.md:120"
+    ]
+   },
+   {
+    "value": "20.5..24.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:121",
+     "problem/problem.md:288"
+    ]
+   },
+   {
+    "value": "0.03",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:122",
+     "problem/problem.md:289"
+    ]
+   },
+   {
+    "value": "0.61",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:123"
+    ]
+   },
+   {
+    "value": "17",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:123",
+     "problem/problem.md:128",
+     "problem/problem.md:230",
+     "problem/problem.md:292"
+    ]
+   },
+   {
+    "value": "0",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:127",
+     "problem/problem.md:228",
+     "problem/problem.md:307"
+    ]
+   },
+   {
+    "value": "0.50..1.00",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:133",
+     "problem/problem.md:287"
+    ]
+   },
+   {
+    "value": "85",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:134",
+     "problem/problem.md:287"
+    ]
+   },
+   {
+    "value": "1.50",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:135"
+    ]
+   },
+   {
+    "value": "0.20",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:135",
+     "problem/problem.md:150",
+     "problem/problem.md:230"
+    ]
+   },
+   {
+    "value": "0.01",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:136",
+     "problem/problem.md:139"
+    ]
+   },
+   {
+    "value": "0.2",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:136"
+    ]
+   },
+   {
+    "value": "8.0",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:140"
+    ]
+   },
+   {
+    "value": "12.0",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:141"
+    ]
+   },
+   {
+    "value": "0.60",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:149"
+    ]
+   },
+   {
+    "value": "1.6",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:150"
+    ]
+   },
+   {
+    "value": "192",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:151"
+    ]
+   },
+   {
+    "value": "1.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:152"
+    ]
+   },
+   {
+    "value": "192.4",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:152"
+    ]
+   },
+   {
+    "value": "194",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:153"
+    ]
+   },
+   {
+    "value": "400",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:155",
+     "firmware/src/control.h:15 CHLORINE_DOSE_MAX_ML_H"
+    ]
+   },
+   {
+    "value": "0.8",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:175"
+    ]
+   },
+   {
+    "value": "6.5",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:175"
+    ]
+   },
+   {
+    "value": "0.01",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:176"
+    ]
+   },
+   {
+    "value": "5.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:222"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:222",
+     "problem/problem.md:280"
+    ]
+   },
+   {
+    "value": "9.0..12.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:223"
+    ]
+   },
+   {
+    "value": "50..200",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:223",
+     "problem/problem.md:277"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "Hz",
+    "where": [
+     "problem/problem.md:223"
+    ]
+   },
+   {
+    "value": "1.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:223",
+     "problem/problem.md:266",
+     "problem/problem.md:281"
+    ]
+   },
+   {
+    "value": "14.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:224"
+    ]
+   },
+   {
+    "value": "50",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:224",
+     "problem/problem.md:270",
+     "problem/problem.md:282",
+     "firmware/src/transact.h:12"
+    ]
+   },
+   {
+    "value": "18.0..23.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:225"
+    ]
+   },
+   {
+    "value": "25.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:226"
+    ]
+   },
+   {
+    "value": "7",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:226",
+     "firmware/src/modbus.h:28 MB_MULTI_HDR_LEN"
+    ]
+   },
+   {
+    "value": "27.0..30.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:227"
+    ]
+   },
+   {
+    "value": "13..15.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:227"
+    ]
+   },
+   {
+    "value": "1.5..7.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:228"
+    ]
+   },
+   {
+    "value": "4.42",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:228"
+    ]
+   },
+   {
+    "value": "4.99",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:228"
+    ]
+   },
+   {
+    "value": "30",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:228",
+     "problem/problem.md:309"
+    ]
+   },
+   {
+    "value": "16.0..17.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:229"
+    ]
+   },
+   {
+    "value": "17.0..20.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:230"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "mL/h",
+    "where": [
+     "problem/problem.md:230",
+     "problem/problem.md:291"
+    ]
+   },
+   {
+    "value": "25.0..26.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:231"
+    ]
+   },
+   {
+    "value": "25.5..26.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:231"
+    ]
+   },
+   {
+    "value": "1.15",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:266"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:268"
+    ]
+   },
+   {
+    "value": "0.05",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:268"
+    ]
+   },
+   {
+    "value": "0.20",
+    "unit": "NTU",
+    "where": [
+     "problem/problem.md:268"
+    ]
+   },
+   {
+    "value": "5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:268"
+    ]
+   },
+   {
+    "value": "30",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:269"
+    ]
+   },
+   {
+    "value": "0.31",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:270"
+    ]
+   },
+   {
+    "value": "0.70",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:271"
+    ]
+   },
+   {
+    "value": "0.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:273"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:276"
+    ]
+   },
+   {
+    "value": "260",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:276"
+    ]
+   },
+   {
+    "value": "9",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:281"
+    ]
+   },
+   {
+    "value": "12",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:281"
+    ]
+   },
+   {
+    "value": "25",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:284",
+     "problem/problem.md:285"
+    ]
+   },
+   {
+    "value": "2200",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:286",
+     "firmware/src/control.h:11 LEVEL_SAFETY_HIGH_MM"
+    ]
+   },
+   {
+    "value": "0.04",
+    "unit": "mg/L",
+    "where": [
+     "problem/problem.md:289"
+    ]
+   },
+   {
+    "value": "50",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:304"
+    ]
+   },
+   {
+    "value": "0.7",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:309"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "minutes",
+    "where": [
+     "problem/problem.md:335"
+    ]
+   },
+   {
+    "value": "11",
+    "unit": "bits",
+    "where": [
+     "firmware/src/bus_uart.h:8"
+    ]
+   },
+   {
+    "value": "11",
+    "unit": "bytes",
+    "where": [
+     "firmware/src/bus_uart.h:11"
+    ]
+   },
+   {
+    "value": "573",
+    "unit": "us",
+    "where": [
+     "firmware/src/bus_uart.h:8 BUS_BYTE_US"
+    ]
+   },
+   {
+    "value": "2005",
+    "unit": "us",
+    "where": [
+     "firmware/src/bus_uart.h:9 BUS_T35_US"
+    ]
+   },
+   {
+    "value": "1024",
+    "unit": "bytes",
+    "where": [
+     "firmware/src/bus_uart.h:12 BUS_MSGQ_LEN"
+    ]
+   },
+   {
+    "value": "0.50",
+    "unit": "mg/L",
+    "where": [
+     "firmware/src/control.h:20"
+    ]
+   },
+   {
+    "value": "1.00",
+    "unit": "mg/L",
+    "where": [
+     "firmware/src/control.h:21"
+    ]
+   },
+   {
+    "value": "800",
+    "unit": "mm",
+    "where": [
+     "firmware/src/control.h:12 LEVEL_LOW_MM"
+    ]
+   },
+   {
+    "value": "2000000",
+    "unit": "us",
+    "where": [
+     "firmware/src/control.h:24 TURB_REOPEN_US"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "bytes",
+    "where": [
+     "firmware/src/modbus.h:30",
+     "firmware/src/modbus.h:26 MB_CRC_LEN"
+    ]
+   },
+   {
+    "value": "4",
+    "unit": "bytes",
+    "where": [
+     "firmware/src/modbus.h:41"
+    ]
+   },
+   {
+    "value": "6",
+    "unit": "bytes",
+    "where": [
+     "firmware/src/modbus.h:27 MB_FIXED_REQ_LEN"
+    ]
+   },
+   {
+    "value": "1000000",
+    "unit": "us",
+    "where": [
+     "firmware/src/sched.h:14 SCHED_PROBE_US",
+     "firmware/src/sched.h:15 SCHED_PROBE_INTERVAL_US"
+    ]
+   },
+   {
+    "value": "200000",
+    "unit": "us",
+    "where": [
+     "firmware/src/sched.h:16 SCHED_ALARM_DUE_US"
+    ]
+   },
+   {
+    "value": "60",
+    "unit": "ms",
+    "where": [
+     "firmware/src/transact.h:12"
+    ]
+   },
+   {
+    "value": "100000",
+    "unit": "us",
+    "where": [
+     "firmware/src/transact.h:10 TRANSACT_TIMEOUT_US"
+    ]
+   },
+   {
+    "value": "60000",
+    "unit": "us",
+    "where": [
+     "firmware/src/transact.h:14 TRANSACT_BACKOFF_US"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:15",
+    "words": [
+     "below",
+     "above"
+    ],
+    "text": "- `control_level`: pump on below 1200 mm at 70 %, off above 1800 mm, hold the state between;"
+   },
+   {
+    "where": "problem/problem.md:17",
+    "words": [
+     "above",
+     "only after",
+     "below"
+    ],
+    "text": "- `interlock_turbidity`: close the outlet above 4.00 NTU, reopen only after 2 s below 2.00 NTU;"
+   },
+   {
+    "where": "problem/problem.md:33",
+    "words": [
+     "above"
+    ],
+    "text": "the interlock closes the outlet above 4.00 NTU."
+   },
+   {
+    "where": "problem/problem.md:34",
+    "words": [
+     "must"
+    ],
+    "text": "Electromagnetic interference: the short burst of line noise (fault F5) that the PLC must resynchronise after."
+   },
+   {
+    "where": "problem/problem.md:35",
+    "words": [
+     "must"
+    ],
+    "text": "The HMI mirror registers are what SCADA reads, so they must match the plant."
+   },
+   {
+    "where": "problem/problem.md:37",
+    "words": [
+     "must"
+    ],
+    "text": "Every request must start after T3.5 of silence;"
+   },
+   {
+    "where": "problem/problem.md:39",
+    "words": [
+     "within"
+    ],
+    "text": "`frame-gap` ignores SPLIT frames within 0.1 s of 21.0 s and 22.0 s;"
+   },
+   {
+    "where": "problem/problem.md:40",
+    "words": [
+     "under",
+     "must"
+    ],
+    "text": "Written into the trusted fault schedule (see the table under \"Faults you must survive\"), not caused by the PLC's firmware."
+   },
+   {
+    "where": "problem/problem.md:66",
+    "words": [
+     "longer than"
+    ],
+    "text": "- A gap longer than 1.5 characters inside a frame breaks it."
+   },
+   {
+    "where": "problem/problem.md:67",
+    "words": [
+     "never"
+    ],
+    "text": "- Never trust a frame with a bad CRC or a value that is physically absurd (a flow of 65000 L/min)."
+   },
+   {
+    "where": "problem/problem.md:78",
+    "words": [
+     "within"
+    ],
+    "text": "`sched.c` runs the poll table: units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2 every 1 s, the HMI block write every 1 s and again within 200 ms of an alarm change;"
+   },
+   {
+    "where": "problem/problem.md:103",
+    "words": [
+     "below"
+    ],
+    "text": "- turn the pump **on** at 70 % when the level is **below 1200 mm** (`LEVEL_PUMP_ON_MM`);"
+   },
+   {
+    "where": "problem/problem.md:104",
+    "words": [
+     "above"
+    ],
+    "text": "- turn it **off** (0 %) when the level is **above 1800 mm** (`LEVEL_PUMP_OFF_MM`);"
+   },
+   {
+    "where": "problem/problem.md:114",
+    "words": [
+     "only when",
+     "below"
+    ],
+    "text": "it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`."
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "until"
+    ],
+    "text": "the outflow is 300 L/min until t = 8 s, 550 L/min during the morning peak 8..16 s, 280 L/min in the evening draw-off until 28 s and 150 L/min after it."
+   },
+   {
+    "where": "problem/problem.md:126",
+    "words": [
+     "under",
+     "must"
+    ],
+    "text": "Scripted analyzer faults drive alarm bit 4 and the dose limits: the analyzer over-reports chlorine at the start (the PI saturates at 0 mL/h, exercising the clamp and anti-windup) and under-reports it after the 17 s demand step (the PI must raise the dose);"
+   },
+   {
+    "where": "problem/problem.md:133",
+    "words": [
+     "must"
+    ],
+    "text": "Residual chlorine in the clearwell must stay in **0.50..1.00 mg/L** (`CHLORINE_BAND_LOW_X100` .."
+   },
+   {
+    "where": "problem/problem.md:134",
+    "words": [
+     "at least",
+     "never",
+     "above",
+     "below"
+    ],
+    "text": "`CHLORINE_BAND_HIGH_X100`) for at least 85 % of the run after t = 8 s, never above 1.50 mg/L, and never below 0.20 mg/L for more than 2 s."
+   },
+   {
+    "where": "problem/problem.md:154",
+    "words": [
+     "below"
+    ],
+    "text": "- anti-windup: if this call's candidate output `integral_new + Kp * error` would exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator for this call (discard `integral_new`);"
+   },
+   {
+    "where": "problem/problem.md:164",
+    "words": [
+     "do not"
+    ],
+    "text": "- while `in->cl_valid == false` dose the fail-safe **180 mL/h** (`CHLORINE_DOSE_FAILSAFE_ML_H`) and **hold the integrator there**: on every call with `cl_valid == false` set the integrator to 180 mL/h, set the time of that call so the next valid call has `dt = 0`, and return 180 mL/h at once (do not integrate while the reading is missing)."
+   },
+   {
+    "where": "problem/problem.md:169",
+    "words": [
+     "above"
+    ],
+    "text": "from then on it runs the PI as above."
+   },
+   {
+    "where": "problem/problem.md:169",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "This must apply within 1 s of the analyzer going silent."
+   },
+   {
+    "where": "problem/problem.md:178",
+    "words": [
+     "above",
+     "must",
+     "within"
+    ],
+    "text": "- close the outlet valve (`out->valve_open = false`) when turbidity is **above 4.00 NTU** (`TURB_INTERLOCK_X100`) — the valve write must land on the bus within 500 ms of the first reading above 4.00 NTU;"
+   },
+   {
+    "where": "problem/problem.md:181",
+    "words": [
+     "only after",
+     "below"
+    ],
+    "text": "- reopen it (`true`) only after turbidity has stayed **below 2.00 NTU** (`TURB_REOPEN_X100`) for **2 s** (`TURB_REOPEN_US`);"
+   },
+   {
+    "where": "problem/problem.md:182",
+    "words": [
+     "above"
+    ],
+    "text": "any reading at or above 2.00 NTU restarts the 2 s timer;"
+   },
+   {
+    "where": "problem/problem.md:185",
+    "words": [
+     "below"
+    ],
+    "text": "- while readings are invalid (`in->turb_valid == false`, the analyzer is offline) the latch holds: the valve stays where it is and the 2 s reopen timer is restarted, so the valve can only reopen after 2 s of valid readings below 2.00 NTU."
+   },
+   {
+    "where": "problem/problem.md:189",
+    "words": [
+     "must"
+    ],
+    "text": "`interlock_storm()` must return true while the interlock holds the valve closed (the state is derived from it)."
+   },
+   {
+    "where": "problem/problem.md:198",
+    "words": [
+     "do not"
+    ],
+    "text": "`actions.c` keeps these three bits from `sched_alarms()` when it writes the HMI, so do not overwrite them with 0;"
+   },
+   {
+    "where": "problem/problem.md:200",
+    "words": [
+     "above"
+    ],
+    "text": "- bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU;"
+   },
+   {
+    "where": "problem/problem.md:208",
+    "words": [
+     "until"
+    ],
+    "text": "State 0 is the boot value in `actions.c` (the HMI writes it until the first `alarms_update` call), so `alarms_update` itself returns only state 2, 3 or 1;"
+   },
+   {
+    "where": "problem/problem.md:211",
+    "words": [
+     "within"
+    ],
+    "text": "- call `sched_alarm_changed()` when the alarm word changes, so the HMI write follows within 200 ms."
+   },
+   {
+    "where": "problem/problem.md:214",
+    "words": [
+     "do not"
+    ],
+    "text": "Do not change the HMI write protocol in `actions.c`: one FC 0x10 per second of registers 0..6, heartbeat +1 per write."
+   },
+   {
+    "where": "problem/problem.md:215",
+    "words": [
+     "within"
+    ],
+    "text": "The scheduler already keeps the heartbeat within ±200 ms of 1 s."
+   },
+   {
+    "where": "problem/problem.md:218",
+    "words": [
+     "must"
+    ],
+    "text": "## Faults you must survive"
+   },
+   {
+    "where": "problem/problem.md:220",
+    "words": [
+     "must"
+    ],
+    "text": "What the PLC must do"
+   },
+   {
+    "where": "problem/problem.md:222",
+    "words": [
+     "within",
+     "never"
+    ],
+    "text": "discard, retry within 300 ms, never mirror 65000"
+   },
+   {
+    "where": "problem/problem.md:223",
+    "words": [
+     "within"
+    ],
+    "text": "2 retries 50..200 ms apart, alarm bit 0 within 1 s, 180 mL/h fail-safe dose, probe at >= 1 Hz, clear the alarm within 1.5 s after recovery"
+   },
+   {
+    "where": "problem/problem.md:225",
+    "words": [
+     "within"
+    ],
+    "text": "close the valve within 500 ms of > 4.00 NTU, alarm bit 1, state 2;"
+   },
+   {
+    "where": "problem/problem.md:225",
+    "words": [
+     "only after"
+    ],
+    "text": "reopen only after < 2.00 NTU for 2 s"
+   },
+   {
+    "where": "problem/problem.md:226",
+    "words": [
+     "within"
+    ],
+    "text": "resynchronise on silence, keep polling, next valid request within 500 ms"
+   },
+   {
+    "where": "problem/problem.md:227",
+    "words": [
+     "until",
+     "below"
+    ],
+    "text": "stop the pump while the fault code is reported, set alarm bit 5, keep the pump stopped until the level is below 1200 mm after the fault clears"
+   },
+   {
+    "where": "problem/problem.md:228",
+    "words": [
+     "above"
+    ],
+    "text": "the PI drives to the 0 mL/h clamp (dose stays in 0..400 mL/h), anti-windup holds the integrator, and the dose returns above 30 mL/h after the over-report ends"
+   },
+   {
+    "where": "problem/problem.md:230",
+    "words": [
+     "under"
+    ],
+    "text": "analyzer under-reports chlorine (0.20 mg/L)"
+   },
+   {
+    "where": "problem/problem.md:230",
+    "words": [
+     "above",
+     "within"
+    ],
+    "text": "the PI raises the dose >= 20 mL/h above its value before 17 s within 10 s"
+   },
+   {
+    "where": "problem/problem.md:235",
+    "words": [
+     "must"
+    ],
+    "text": "your control and alarm logic must cope with the values it produces (analyzer offline, busy exception, garbage)."
+   },
+   {
+    "where": "problem/problem.md:245",
+    "words": [
+     "only when"
+    ],
+    "text": "The run exits 0 only when every check passes (and the build did not fail)."
+   },
+   {
+    "where": "problem/problem.md:249",
+    "words": [
+     "never"
+    ],
+    "text": "`output/logs/n0.log` is your PLC console (useful, never graded);"
+   },
+   {
+    "where": "problem/problem.md:256",
+    "words": [
+     "below"
+    ],
+    "text": "Each line below is one check id that the report prints;"
+   },
+   {
+    "where": "problem/problem.md:266",
+    "words": [
+     "at most"
+    ],
+    "text": "- `hmi-heartbeat` — the HMI heartbeat advances by one on every HMI write, the mean gap is at most 1.15 s and no gap exceeds 1.5 s (alarm writes add beats between the regular 1 s slots)."
+   },
+   {
+    "where": "problem/problem.md:267",
+    "words": [
+     "within"
+    ],
+    "text": "- `scada-mirror` — in every 1 s sample the HMI mirror value equals within its tolerance (level ± 20 mm, Cl ± 0.05 mg/L, turbidity ± 0.20 NTU, flow ± 5 %) some value the plant had in [t - allowed age, t];"
+   },
+   {
+    "where": "problem/problem.md:279",
+    "words": [
+     "never",
+     "within"
+    ],
+    "text": "- `corrupt-frame-rejected` — the F1 value 65000 never reaches a register or the mirror, and unit 1 is re-polled within 300 ms."
+   },
+   {
+    "where": "problem/problem.md:281",
+    "words": [
+     "within"
+    ],
+    "text": "- `offline-detected` — alarm bit 0 is set within 1 s of 9 s and cleared within 1.5 s after 12 s."
+   },
+   {
+    "where": "problem/problem.md:284",
+    "words": [
+     "within"
+    ],
+    "text": "- `noise-resync` — after the 25 s EMI burst the next valid request comes within 500 ms and polling continues;"
+   },
+   {
+    "where": "problem/problem.md:288",
+    "words": [
+     "never"
+    ],
+    "text": "never > 1.50;"
+   },
+   {
+    "where": "problem/problem.md:288",
+    "words": [
+     "never"
+    ],
+    "text": "never < 0.20 for more than 2 s;"
+   },
+   {
+    "where": "problem/problem.md:288",
+    "words": [
+     "within"
+    ],
+    "text": "over the settled 20.5..24.5 s window every sample is within ± 0.03 mg/L of the 0.80 target and the mean is within 0.04 mg/L of 0.80 (a loop that settles on 1.00 fails)."
+   },
+   {
+    "where": "problem/problem.md:291",
+    "words": [
+     "at least",
+     "above",
+     "within"
+    ],
+    "text": "- `dose-response` — the pump's dose (`ds` in the plant truth) reaches at least 20 mL/h above its value just before 17 s within the 10 s after the raw-water demand step;"
+   },
+   {
+    "where": "problem/problem.md:294",
+    "words": [
+     "within",
+     "only after"
+    ],
+    "text": "- `turbidity-interlock` — valve closed within 500 ms of > 4.00 NTU, alarm bit 1 set, reopened only after < 2.00 NTU for 2 s."
+   },
+   {
+    "where": "problem/problem.md:296",
+    "words": [
+     "within"
+    ],
+    "text": "- `failsafe-dose` — during F2 the applied dose is 180 mL/h within 1 s, and the first dose write after the analyzer returns resets the integrator to the 190 mL/h base with `dt = 0`."
+   },
+   {
+    "where": "problem/problem.md:298",
+    "words": [
+     "within"
+    ],
+    "text": "- `alarm-word` — alarm bits 2 (level high), 3 (level low), 4 (chlorine out of band) and 5 (VFD pump fault) are set while the condition holds and cleared within 1 s after it (bit 5 follows either the VFD-offline source or a VFD fault code, ORed;"
+   },
+   {
+    "where": "problem/problem.md:304",
+    "words": [
+     "under"
+    ],
+    "text": "- `bus-utilization` — bus traffic is under 50 % of the run time."
+   },
+   {
+    "where": "problem/problem.md:305",
+    "words": [
+     "at most"
+    ],
+    "text": "- `pump-cycling` — at most 6 pump starts and no overtemp fault."
+   },
+   {
+    "where": "problem/problem.md:306",
+    "words": [
+     "under"
+    ],
+    "text": "- `dose-clamp` — under the analyzer over-report every dose setpoint write stays in 0..400 mL/h and the saturated setpoint reaches 0 mL/h."
+   },
+   {
+    "where": "problem/problem.md:308",
+    "words": [
+     "above",
+     "within"
+    ],
+    "text": "- `dose-antiwindup` — after the over-report ends the anti-windup-held integrator brings the dose back above 30 mL/h within 0.7 s."
+   },
+   {
+    "where": "problem/problem.md:328",
+    "words": [
+     "must"
+    ],
+    "text": "note the offline bits 0, 5 and 6 must survive from `sched_alarms() & ALARM_SCHED_MASK`."
+   },
+   {
+    "where": "firmware/include/registers.h:5",
+    "words": [
+     "never"
+    ],
+    "text": "Unit 0 is the PLC itself and is never addressed."
+   },
+   {
+    "where": "firmware/include/registers.h:22",
+    "words": [
+     "above"
+    ],
+    "text": "0..100, above -> exception 0x03"
+   },
+   {
+    "where": "firmware/include/registers.h:32",
+    "words": [
+     "above"
+    ],
+    "text": "0..400 mL/h, above -> exception 0x03"
+   },
+   {
+    "where": "firmware/src/bus_uart.h:39",
+    "words": [
+     "until"
+    ],
+    "text": "Waits until the bus has been silent for T3.5, then sends the frame back to back."
+   },
+   {
+    "where": "firmware/src/control.h:24",
+    "words": [
+     "below"
+    ],
+    "text": "2 s below 2.00 NTU before reopening"
+   },
+   {
+    "where": "firmware/src/control.h:49",
+    "words": [
+     "below",
+     "above"
+    ],
+    "text": "Level hysteresis: pump at 70 % below 1200 mm, off above 1800 mm."
+   },
+   {
+    "where": "firmware/src/control.h:56",
+    "words": [
+     "above",
+     "only after"
+    ],
+    "text": "F4: close the outlet above 4.00 NTU, reopen only after < 2.00 NTU for 2 s."
+   },
+   {
+    "where": "firmware/src/modbus.h:41",
+    "words": [
+     "under"
+    ],
+    "text": "under 4 bytes: no room for unit, fc and CRC"
+   },
+   {
+    "where": "firmware/src/modbus.h:46",
+    "words": [
+     "above"
+    ],
+    "text": "byte count above MB_RESP_MAX"
+   },
+   {
+    "where": "firmware/src/sched.h:3",
+    "words": [
+     "within"
+    ],
+    "text": "Units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2 every 1 s, the HMI write every 1 s and also within 200 ms of an alarm change."
+   },
+   {
+    "where": "firmware/src/sched.h:4",
+    "words": [
+     "at least"
+    ],
+    "text": "An offline unit is probed at least once per second."
+   },
+   {
+    "where": "firmware/src/sched.h:15",
+    "words": [
+     "at least"
+    ],
+    "text": "an offline unit is probed at least once a second"
+   },
+   {
+    "where": "firmware/src/sched.h:42",
+    "words": [
+     "within"
+    ],
+    "text": "Next alarm changes the mirror (within SCHED_ALARM_DUE_US)."
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "ACTIONS_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:3",
+     "firmware/src/actions.h:4"
+    ]
+   },
+   {
+    "name": "ACTUAL_DOSE_ML_H",
+    "statement": [
+     "problem/problem.md:50"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ALARM_",
+    "statement": [
+     "problem/problem.md:194"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ALARM_ANALYZER_OFFLINE",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:69",
+     "firmware/include/registers.h:80",
+     "firmware/include/registers.h:81"
+    ]
+   },
+   {
+    "name": "ALARM_BITS",
+    "statement": [
+     "problem/problem.md:53"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ALARM_BUS_ERROR",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:75",
+     "firmware/include/registers.h:80",
+     "firmware/include/registers.h:81"
+    ]
+   },
+   {
+    "name": "ALARM_CL_OUT_OF_BAND",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:73"
+    ]
+   },
+   {
+    "name": "ALARM_LEVEL_HIGH",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:71"
+    ]
+   },
+   {
+    "name": "ALARM_LEVEL_LOW",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:72"
+    ]
+   },
+   {
+    "name": "ALARM_PUMP_FAULT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:74",
+     "firmware/include/registers.h:80"
+    ]
+   },
+   {
+    "name": "ALARM_SCHED_MASK",
+    "statement": [
+     "problem/problem.md:196",
+     "problem/problem.md:329"
+    ],
+    "headers": [
+     "firmware/include/registers.h:80"
+    ]
+   },
+   {
+    "name": "ALARM_SCHED_ONLY",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:81"
+    ]
+   },
+   {
+    "name": "ALARM_TURB_HIGH",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:70"
+    ]
+   },
+   {
+    "name": "ANALYZER_INPUT_CL_MG_L_X100",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:45"
+    ]
+   },
+   {
+    "name": "ANALYZER_INPUT_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:51"
+    ]
+   },
+   {
+    "name": "ANALYZER_INPUT_PH_X100",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:46"
+    ]
+   },
+   {
+    "name": "ANALYZER_INPUT_STATUS",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:48"
+    ]
+   },
+   {
+    "name": "ANALYZER_INPUT_TURB_NTU_X100",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:47"
+    ]
+   },
+   {
+    "name": "ANALYZER_STATUS_VALID",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:49"
+    ]
+   },
+   {
+    "name": "ANALYZER_STATUS_WARMING",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:50"
+    ]
+   },
+   {
+    "name": "BUS_BYTE_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:8",
+     "firmware/src/bus_uart.h:10"
+    ]
+   },
+   {
+    "name": "BUS_FIFO_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:13"
+    ]
+   },
+   {
+    "name": "BUS_FRAME_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:11"
+    ]
+   },
+   {
+    "name": "BUS_MSGQ_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:12"
+    ]
+   },
+   {
+    "name": "BUS_T15_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:10"
+    ]
+   },
+   {
+    "name": "BUS_T35_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:9"
+    ]
+   },
+   {
+    "name": "BUS_UART_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:1",
+     "firmware/src/bus_uart.h:2"
+    ]
+   },
+   {
+    "name": "CHLORINE_BAND_HIGH_X100",
+    "statement": [
+     "problem/problem.md:134"
+    ],
+    "headers": [
+     "firmware/src/control.h:21"
+    ]
+   },
+   {
+    "name": "CHLORINE_BAND_LOW_X100",
+    "statement": [
+     "problem/problem.md:133"
+    ],
+    "headers": [
+     "firmware/src/control.h:20"
+    ]
+   },
+   {
+    "name": "CHLORINE_DOSE_BASE_ML_H",
+    "statement": [
+     "problem/problem.md:143"
+    ],
+    "headers": [
+     "firmware/src/control.h:17"
+    ]
+   },
+   {
+    "name": "CHLORINE_DOSE_FAILSAFE_ML_H",
+    "statement": [
+     "problem/problem.md:165"
+    ],
+    "headers": [
+     "firmware/src/control.h:16"
+    ]
+   },
+   {
+    "name": "CHLORINE_DOSE_MAX_ML_H",
+    "statement": [
+     "problem/problem.md:147"
+    ],
+    "headers": [
+     "firmware/src/control.h:15"
+    ]
+   },
+   {
+    "name": "CHLORINE_PI_KI",
+    "statement": [
+     "problem/problem.md:141"
+    ],
+    "headers": [
+     "firmware/src/control.h:19"
+    ]
+   },
+   {
+    "name": "CHLORINE_PI_KP",
+    "statement": [
+     "problem/problem.md:140",
+     "problem/problem.md:146"
+    ],
+    "headers": [
+     "firmware/src/control.h:18"
+    ]
+   },
+   {
+    "name": "CHLORINE_TARGET_X100",
+    "statement": [
+     "problem/problem.md:139",
+     "problem/problem.md:140"
+    ],
+    "headers": [
+     "firmware/src/control.h:14"
+    ]
+   },
+   {
+    "name": "CL_MG_L_X100",
+    "statement": [
+     "problem/problem.md:52",
+     "problem/problem.md:53"
+    ],
+    "headers": []
+   },
+   {
+    "name": "COIL_OFF",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:35"
+    ]
+   },
+   {
+    "name": "COIL_ON",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:34"
+    ]
+   },
+   {
+    "name": "CONTROL_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/control.h:2",
+     "firmware/src/control.h:3"
+    ]
+   },
+   {
+    "name": "CRC_BAD",
+    "statement": [
+     "problem/problem.md:262"
+    ],
+    "headers": []
+   },
+   {
+    "name": "DOSE_COIL_ENABLE",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:31"
+    ]
+   },
+   {
+    "name": "DOSE_HOLDING_ML_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:32"
+    ]
+   },
+   {
+    "name": "DOSE_INPUT_ACTUAL_ML_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:33"
+    ]
+   },
+   {
+    "name": "DOSE_INPUT_TANK_PCT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:34"
+    ]
+   },
+   {
+    "name": "DOSE_ML_H",
+    "statement": [
+     "problem/problem.md:50"
+    ],
+    "headers": []
+   },
+   {
+    "name": "DOSE_ML_H_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:35"
+    ]
+   },
+   {
+    "name": "ENABLE",
+    "statement": [
+     "problem/problem.md:28",
+     "problem/problem.md:50"
+    ],
+    "headers": []
+   },
+   {
+    "name": "FAULT_CODE",
+    "statement": [
+     "problem/problem.md:49",
+     "problem/problem.md:101",
+     "problem/problem.md:227",
+     "problem/problem.md:310"
+    ],
+    "headers": []
+   },
+   {
+    "name": "FC_EXCEPTION_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:18"
+    ]
+   },
+   {
+    "name": "FC_READ_COILS",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:12"
+    ]
+   },
+   {
+    "name": "FC_READ_HOLDING",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:13"
+    ]
+   },
+   {
+    "name": "FC_READ_INPUT",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:14"
+    ]
+   },
+   {
+    "name": "FC_WRITE_COIL",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:15"
+    ]
+   },
+   {
+    "name": "FC_WRITE_HOLDING",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:16"
+    ]
+   },
+   {
+    "name": "FC_WRITE_MULTIPLE",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:17"
+    ]
+   },
+   {
+    "name": "FLOW_LPM_X10",
+    "statement": [
+     "problem/problem.md:49",
+     "problem/problem.md:53"
+    ],
+    "headers": []
+   },
+   {
+    "name": "HEARTBEAT",
+    "statement": [
+     "problem/problem.md:53"
+    ],
+    "headers": []
+   },
+   {
+    "name": "HMI_HOLDING_ALARM_BITS",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:55",
+     "firmware/include/registers.h:64"
+    ]
+   },
+   {
+    "name": "HMI_HOLDING_CL_MG_L_X100",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:59"
+    ]
+   },
+   {
+    "name": "HMI_HOLDING_FLOW_LPM_X10",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:61"
+    ]
+   },
+   {
+    "name": "HMI_HOLDING_HEARTBEAT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:57"
+    ]
+   },
+   {
+    "name": "HMI_HOLDING_LEVEL_MM",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:58"
+    ]
+   },
+   {
+    "name": "HMI_HOLDING_PLANT_STATE",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:56"
+    ]
+   },
+   {
+    "name": "HMI_HOLDING_TURB_NTU_X100",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:60"
+    ]
+   },
+   {
+    "name": "HMI_WRITE_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:65"
+    ]
+   },
+   {
+    "name": "HMI_WRITE_START",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:64"
+    ]
+   },
+   {
+    "name": "LEVEL_LOW_MM",
+    "statement": [],
+    "headers": [
+     "firmware/src/control.h:12"
+    ]
+   },
+   {
+    "name": "LEVEL_MM",
+    "statement": [
+     "problem/problem.md:30",
+     "problem/problem.md:51",
+     "problem/problem.md:53",
+     "problem/problem.md:229"
+    ],
+    "headers": []
+   },
+   {
+    "name": "LEVEL_PUMP_OFF_MM",
+    "statement": [
+     "problem/problem.md:104"
+    ],
+    "headers": [
+     "firmware/src/control.h:10"
+    ]
+   },
+   {
+    "name": "LEVEL_PUMP_ON_MM",
+    "statement": [
+     "problem/problem.md:103"
+    ],
+    "headers": [
+     "firmware/src/control.h:9"
+    ]
+   },
+   {
+    "name": "LEVEL_SAFETY_HIGH_MM",
+    "statement": [],
+    "headers": [
+     "firmware/src/control.h:11"
+    ]
+   },
+   {
+    "name": "MB_CRC_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:26",
+     "firmware/src/modbus.h:31"
+    ]
+   },
+   {
+    "name": "MB_EX_BUSY",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:24"
+    ]
+   },
+   {
+    "name": "MB_EX_DEVICE_FAILURE",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:23"
+    ]
+   },
+   {
+    "name": "MB_EX_ILLEGAL_ADDRESS",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:21"
+    ]
+   },
+   {
+    "name": "MB_EX_ILLEGAL_FUNCTION",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:20"
+    ]
+   },
+   {
+    "name": "MB_EX_ILLEGAL_VALUE",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:22"
+    ]
+   },
+   {
+    "name": "MB_FIXED_REQ_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:27"
+    ]
+   },
+   {
+    "name": "MB_MULTI_HDR_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:28",
+     "firmware/src/modbus.h:31"
+    ]
+   },
+   {
+    "name": "MB_PARSE_BYTE_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:46"
+    ]
+   },
+   {
+    "name": "MB_PARSE_CRC",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:42"
+    ]
+   },
+   {
+    "name": "MB_PARSE_EXCEPTION",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:45"
+    ]
+   },
+   {
+    "name": "MB_PARSE_FC",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:44"
+    ]
+   },
+   {
+    "name": "MB_PARSE_LENGTH",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:47"
+    ]
+   },
+   {
+    "name": "MB_PARSE_OK",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:40"
+    ]
+   },
+   {
+    "name": "MB_PARSE_TOO_SHORT",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:41"
+    ]
+   },
+   {
+    "name": "MB_PARSE_UNIT",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:43"
+    ]
+   },
+   {
+    "name": "MB_READ_QTY_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:29"
+    ]
+   },
+   {
+    "name": "MB_REQ_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:31"
+    ]
+   },
+   {
+    "name": "MB_RESP_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:32"
+    ]
+   },
+   {
+    "name": "MB_UNITS_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:8"
+    ]
+   },
+   {
+    "name": "MB_WRITE_REGS_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:30",
+     "firmware/src/modbus.h:31"
+    ]
+   },
+   {
+    "name": "MODBUS_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:5",
+     "firmware/src/modbus.h:6"
+    ]
+   },
+   {
+    "name": "MOTOR_TEMP_X10",
+    "statement": [
+     "problem/problem.md:49"
+    ],
+    "headers": []
+   },
+   {
+    "name": "OUTLET_VALVE",
+    "statement": [
+     "problem/problem.md:28",
+     "problem/problem.md:30",
+     "problem/problem.md:51"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PH_X100",
+    "statement": [
+     "problem/problem.md:52"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PLANT_STATE",
+    "statement": [
+     "problem/problem.md:53",
+     "problem/problem.md:301"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PLANT_STATE_",
+    "statement": [
+     "problem/problem.md:194"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PLANT_STATE_DEGRADED",
+    "statement": [
+     "problem/problem.md:206"
+    ],
+    "headers": [
+     "firmware/include/registers.h:88"
+    ]
+   },
+   {
+    "name": "PLANT_STATE_NORMAL",
+    "statement": [
+     "problem/problem.md:208"
+    ],
+    "headers": [
+     "firmware/include/registers.h:86"
+    ]
+   },
+   {
+    "name": "PLANT_STATE_STARTING",
+    "statement": [
+     "problem/problem.md:208"
+    ],
+    "headers": [
+     "firmware/include/registers.h:85"
+    ]
+   },
+   {
+    "name": "PLANT_STATE_STORM_INTERLOCK",
+    "statement": [
+     "problem/problem.md:205"
+    ],
+    "headers": [
+     "firmware/include/registers.h:87"
+    ]
+   },
+   {
+    "name": "PLC",
+    "statement": [
+     "problem/problem.md:335"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PUMP_CONTROL_SPEED_PCT",
+    "statement": [],
+    "headers": [
+     "firmware/src/control.h:13"
+    ]
+   },
+   {
+    "name": "REGISTERS_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:8",
+     "firmware/include/registers.h:9"
+    ]
+   },
+   {
+    "name": "REG_",
+    "statement": [
+     "problem/problem.md:56"
+    ],
+    "headers": []
+   },
+   {
+    "name": "RUN",
+    "statement": [
+     "problem/problem.md:24",
+     "problem/problem.md:28",
+     "problem/problem.md:49"
+    ],
+    "headers": []
+   },
+   {
+    "name": "SCHED_ALARM_DUE_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:16"
+    ]
+   },
+   {
+    "name": "SCHED_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:8",
+     "firmware/src/sched.h:9"
+    ]
+   },
+   {
+    "name": "SCHED_PROBE_INTERVAL_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:15"
+    ]
+   },
+   {
+    "name": "SCHED_PROBE_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:14"
+    ]
+   },
+   {
+    "name": "SPEED_PCT",
+    "statement": [
+     "problem/problem.md:24",
+     "problem/problem.md:49"
+    ],
+    "headers": []
+   },
+   {
+    "name": "STATUS",
+    "statement": [
+     "problem/problem.md:52",
+     "problem/problem.md:207"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TANK_COIL_OUTLET_VALVE",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:39"
+    ]
+   },
+   {
+    "name": "TANK_INPUT_LEVEL_MM",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:40"
+    ]
+   },
+   {
+    "name": "TANK_INPUT_TEMP_C_X10",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:41"
+    ]
+   },
+   {
+    "name": "TANK_PCT",
+    "statement": [
+     "problem/problem.md:50"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TEMP_C_X10",
+    "statement": [
+     "problem/problem.md:51"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TRANSACT_ATTEMPTS",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:11"
+    ]
+   },
+   {
+    "name": "TRANSACT_BACKOFF_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:14"
+    ]
+   },
+   {
+    "name": "TRANSACT_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:1",
+     "firmware/src/transact.h:2"
+    ]
+   },
+   {
+    "name": "TRANSACT_TIMEOUT_US",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:10"
+    ]
+   },
+   {
+    "name": "TURB_INTERLOCK_X100",
+    "statement": [
+     "problem/problem.md:179"
+    ],
+    "headers": [
+     "firmware/src/control.h:22"
+    ]
+   },
+   {
+    "name": "TURB_NTU_X100",
+    "statement": [
+     "problem/problem.md:52",
+     "problem/problem.md:53"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TURB_REOPEN_US",
+    "statement": [
+     "problem/problem.md:182"
+    ],
+    "headers": [
+     "firmware/src/control.h:24"
+    ]
+   },
+   {
+    "name": "TURB_REOPEN_X100",
+    "statement": [
+     "problem/problem.md:181"
+    ],
+    "headers": [
+     "firmware/src/control.h:23"
+    ]
+   },
+   {
+    "name": "TX_BAD_ARGS",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:22"
+    ]
+   },
+   {
+    "name": "TX_BAD_FRAME",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:21"
+    ]
+   },
+   {
+    "name": "TX_CRC",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:20"
+    ]
+   },
+   {
+    "name": "TX_EXCEPTION",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:18"
+    ]
+   },
+   {
+    "name": "TX_OK",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:17"
+    ]
+   },
+   {
+    "name": "TX_TIMEOUT",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:19"
+    ]
+   },
+   {
+    "name": "UNIT_",
+    "statement": [
+     "problem/problem.md:56"
+    ],
+    "headers": []
+   },
+   {
+    "name": "UNIT_ANALYZER",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:16"
+    ]
+   },
+   {
+    "name": "UNIT_DOSE",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:14"
+    ]
+   },
+   {
+    "name": "UNIT_HMI",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:17"
+    ]
+   },
+   {
+    "name": "UNIT_TANK",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:15"
+    ]
+   },
+   {
+    "name": "UNIT_VFD",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:13"
+    ]
+   },
+   {
+    "name": "VFD_COIL_RUN",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:21"
+    ]
+   },
+   {
+    "name": "VFD_FAULT_OVERTEMP",
+    "statement": [
+     "problem/problem.md:15",
+     "problem/problem.md:106",
+     "problem/problem.md:115"
+    ],
+    "headers": [
+     "firmware/include/registers.h:26"
+    ]
+   },
+   {
+    "name": "VFD_HOLDING_SPEED_PCT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:22"
+    ]
+   },
+   {
+    "name": "VFD_INPUT_FAULT_CODE",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:25"
+    ]
+   },
+   {
+    "name": "VFD_INPUT_FLOW_LPM_X10",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:23"
+    ]
+   },
+   {
+    "name": "VFD_INPUT_MOTOR_TEMP_X10",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:24"
+    ]
+   },
+   {
+    "name": "VFD_SPEED_MAX_PCT",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:27"
+    ]
+   },
+   {
+    "name": "_x100",
+    "statement": [
+     "problem/problem.md:139"
+    ],
+    "headers": []
+   },
+   {
+    "name": "action_hmi_write",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:12"
+    ]
+   },
+   {
+    "name": "action_poll_analyzer",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:9"
+    ]
+   },
+   {
+    "name": "action_poll_dose",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:11"
+    ]
+   },
+   {
+    "name": "action_poll_pump",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:10"
+    ]
+   },
+   {
+    "name": "action_poll_tank",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:8"
+    ]
+   },
+   {
+    "name": "action_rewrite",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:16"
+    ]
+   },
+   {
+    "name": "actions_boot",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:14"
+    ]
+   },
+   {
+    "name": "addr",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:55"
+    ]
+   },
+   {
+    "name": "alarms",
+    "statement": [],
+    "headers": [
+     "firmware/src/control.h:43"
+    ]
+   },
+   {
+    "name": "alarms_update",
+    "statement": [
+     "problem/problem.md:18",
+     "problem/problem.md:92",
+     "problem/problem.md:192",
+     "problem/problem.md:209",
+     "problem/problem.md:210",
+     "problem/problem.md:327"
+    ],
+    "headers": [
+     "firmware/src/control.h:61"
+    ]
+   },
+   {
+    "name": "broken",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:45"
+    ]
+   },
+   {
+    "name": "buf",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:45",
+     "firmware/src/modbus.h:51"
+    ]
+   },
+   {
+    "name": "build",
+    "statement": [
+     "problem/problem.md:244",
+     "problem/problem.md:261"
+    ],
+    "headers": []
+   },
+   {
+    "name": "bus_byte",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:15",
+     "firmware/src/bus_uart.h:34"
+    ]
+   },
+   {
+    "name": "bus_drop_byte",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:37"
+    ]
+   },
+   {
+    "name": "bus_flush",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:31"
+    ]
+   },
+   {
+    "name": "bus_init",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:21"
+    ]
+   },
+   {
+    "name": "bus_last_rx_us",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:24"
+    ]
+   },
+   {
+    "name": "bus_pop",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:34"
+    ]
+   },
+   {
+    "name": "bus_read_frame",
+    "statement": [
+     "problem/problem.md:76"
+    ],
+    "headers": [
+     "firmware/src/bus_uart.h:45"
+    ]
+   },
+   {
+    "name": "bus_send",
+    "statement": [
+     "problem/problem.md:76"
+    ],
+    "headers": [
+     "firmware/src/bus_uart.h:41"
+    ]
+   },
+   {
+    "name": "bus_silence_us",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:28"
+    ]
+   },
+   {
+    "name": "busy",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:42"
+    ]
+   },
+   {
+    "name": "byte",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:16"
+    ]
+   },
+   {
+    "name": "byte_count",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:61"
+    ]
+   },
+   {
+    "name": "checks",
+    "statement": [
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "cl_last_us",
+    "statement": [
+     "problem/problem.md:96"
+    ],
+    "headers": []
+   },
+   {
+    "name": "cl_valid",
+    "statement": [
+     "problem/problem.md:16",
+     "problem/problem.md:136",
+     "problem/problem.md:145",
+     "problem/problem.md:164",
+     "problem/problem.md:166",
+     "problem/problem.md:203",
+     "problem/problem.md:206",
+     "problem/problem.md:331"
+    ],
+    "headers": [
+     "firmware/src/control.h:30"
+    ]
+   },
+   {
+    "name": "cl_x100",
+    "statement": [
+     "problem/problem.md:135",
+     "problem/problem.md:139",
+     "problem/problem.md:149",
+     "problem/problem.md:151",
+     "problem/problem.md:203"
+    ],
+    "headers": [
+     "firmware/src/control.h:29",
+     "firmware/src/sched.h:40"
+    ]
+   },
+   {
+    "name": "clt",
+    "statement": [
+     "problem/problem.md:287"
+    ],
+    "headers": []
+   },
+   {
+    "name": "control_chlorine",
+    "statement": [
+     "problem/problem.md:16",
+     "problem/problem.md:92",
+     "problem/problem.md:96",
+     "problem/problem.md:131",
+     "problem/problem.md:330"
+    ],
+    "headers": [
+     "firmware/src/control.h:54"
+    ]
+   },
+   {
+    "name": "control_cycle",
+    "statement": [
+     "problem/problem.md:93",
+     "problem/problem.md:95"
+    ],
+    "headers": []
+   },
+   {
+    "name": "control_init",
+    "statement": [
+     "problem/problem.md:93"
+    ],
+    "headers": [
+     "firmware/src/control.h:47"
+    ]
+   },
+   {
+    "name": "control_inputs",
+    "statement": [
+     "problem/problem.md:94"
+    ],
+    "headers": [
+     "firmware/src/control.h:26",
+     "firmware/src/control.h:50",
+     "firmware/src/control.h:54",
+     "firmware/src/control.h:57",
+     "firmware/src/control.h:61"
+    ]
+   },
+   {
+    "name": "control_level",
+    "statement": [
+     "problem/problem.md:15",
+     "problem/problem.md:92",
+     "problem/problem.md:98",
+     "problem/problem.md:109",
+     "problem/problem.md:325"
+    ],
+    "headers": [
+     "firmware/src/control.h:50"
+    ]
+   },
+   {
+    "name": "control_outputs",
+    "statement": [
+     "problem/problem.md:94"
+    ],
+    "headers": [
+     "firmware/src/control.h:37",
+     "firmware/src/control.h:50",
+     "firmware/src/control.h:54",
+     "firmware/src/control.h:57",
+     "firmware/src/control.h:61"
+    ]
+   },
+   {
+    "name": "crc",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:30"
+    ]
+   },
+   {
+    "name": "ctx",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:42"
+    ]
+   },
+   {
+    "name": "detail",
+    "statement": [
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "dose_ml_h",
+    "statement": [
+     "problem/problem.md:171"
+    ],
+    "headers": [
+     "firmware/src/control.h:41",
+     "firmware/src/sched.h:37"
+    ]
+   },
+   {
+    "name": "ds",
+    "statement": [
+     "problem/problem.md:291"
+    ],
+    "headers": []
+   },
+   {
+    "name": "dt",
+    "statement": [
+     "problem/problem.md:96",
+     "problem/problem.md:142"
+    ],
+    "headers": []
+   },
+   {
+    "name": "due_us",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:63",
+     "firmware/src/sched.h:66"
+    ]
+   },
+   {
+    "name": "efficiency",
+    "statement": [
+     "problem/problem.md:245"
+    ],
+    "headers": []
+   },
+   {
+    "name": "exception",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:61",
+     "firmware/src/transact.h:31",
+     "firmware/src/transact.h:41",
+     "firmware/src/transact.h:48"
+    ]
+   },
+   {
+    "name": "flow_x10",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:40"
+    ]
+   },
+   {
+    "name": "frame",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:41",
+     "firmware/src/modbus.h:60",
+     "firmware/src/modbus.h:64"
+    ]
+   },
+   {
+    "name": "functional",
+    "statement": [
+     "problem/problem.md:244"
+    ],
+    "headers": []
+   },
+   {
+    "name": "group",
+    "statement": [
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "hint",
+    "statement": [
+     "problem/problem.md:333"
+    ],
+    "headers": []
+   },
+   {
+    "name": "id",
+    "statement": [
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "index",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:64"
+    ]
+   },
+   {
+    "name": "integral_new",
+    "statement": [
+     "problem/problem.md:154",
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "interlock_storm",
+    "statement": [
+     "problem/problem.md:189"
+    ],
+    "headers": [
+     "firmware/src/control.h:64"
+    ]
+   },
+   {
+    "name": "interlock_turbidity",
+    "statement": [
+     "problem/problem.md:17",
+     "problem/problem.md:92",
+     "problem/problem.md:173",
+     "problem/problem.md:327"
+    ],
+    "headers": [
+     "firmware/src/control.h:57"
+    ]
+   },
+   {
+    "name": "len",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:41",
+     "firmware/src/modbus.h:51",
+     "firmware/src/modbus.h:60",
+     "firmware/src/modbus.h:64",
+     "firmware/src/transact.h:41"
+    ]
+   },
+   {
+    "name": "level_mm",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:201",
+     "problem/problem.md:202"
+    ],
+    "headers": [
+     "firmware/src/control.h:27",
+     "firmware/src/sched.h:24",
+     "firmware/src/sched.h:40"
+    ]
+   },
+   {
+    "name": "level_valid",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:109",
+     "problem/problem.md:201",
+     "problem/problem.md:202"
+    ],
+    "headers": [
+     "firmware/src/control.h:28"
+    ]
+   },
+   {
+    "name": "max",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:45",
+     "firmware/src/modbus.h:56"
+    ]
+   },
+   {
+    "name": "mb_build_request",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:55"
+    ]
+   },
+   {
+    "name": "mb_crc16",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:51"
+    ]
+   },
+   {
+    "name": "mb_parse",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:39",
+     "firmware/src/modbus.h:60"
+    ]
+   },
+   {
+    "name": "mb_parse_response",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:60"
+    ]
+   },
+   {
+    "name": "mb_read_word",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:64"
+    ]
+   },
+   {
+    "name": "mb_transact",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:40"
+    ]
+   },
+   {
+    "name": "motor_fault",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:106",
+     "problem/problem.md:204"
+    ],
+    "headers": [
+     "firmware/src/control.h:33"
+    ]
+   },
+   {
+    "name": "n0",
+    "statement": [
+     "problem/problem.md:26",
+     "problem/problem.md:44"
+    ],
+    "headers": []
+   },
+   {
+    "name": "now",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:28"
+    ]
+   },
+   {
+    "name": "now_us",
+    "statement": [
+     "problem/problem.md:95",
+     "problem/problem.md:96",
+     "problem/problem.md:131",
+     "problem/problem.md:141",
+     "problem/problem.md:149",
+     "problem/problem.md:173",
+     "problem/problem.md:183"
+    ],
+    "headers": [
+     "firmware/src/control.h:54",
+     "firmware/src/control.h:57"
+    ]
+   },
+   {
+    "name": "online",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:33"
+    ]
+   },
+   {
+    "name": "open",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:35"
+    ]
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:34",
+     "firmware/src/control.h:50",
+     "firmware/src/control.h:54",
+     "firmware/src/control.h:57",
+     "firmware/src/control.h:61",
+     "firmware/src/modbus.h:56"
+    ]
+   },
+   {
+    "name": "passed",
+    "statement": [
+     "problem/problem.md:242",
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "pump_run",
+    "statement": [
+     "problem/problem.md:108",
+     "problem/problem.md:111"
+    ],
+    "headers": [
+     "firmware/src/control.h:39"
+    ]
+   },
+   {
+    "name": "pump_valid",
+    "statement": [
+     "problem/problem.md:106",
+     "problem/problem.md:204"
+    ],
+    "headers": [
+     "firmware/src/control.h:34"
+    ]
+   },
+   {
+    "name": "req",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:40"
+    ]
+   },
+   {
+    "name": "req_len",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:40"
+    ]
+   },
+   {
+    "name": "required",
+    "statement": [
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "resp",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:40",
+     "firmware/src/transact.h:41"
+    ]
+   },
+   {
+    "name": "resp_len",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:41"
+    ]
+   },
+   {
+    "name": "resp_max",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:40"
+    ]
+   },
+   {
+    "name": "result",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:48"
+    ]
+   },
+   {
+    "name": "retries",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:32"
+    ]
+   },
+   {
+    "name": "robustness",
+    "statement": [
+     "problem/problem.md:244"
+    ],
+    "headers": []
+   },
+   {
+    "name": "run",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:33"
+    ]
+   },
+   {
+    "name": "safety",
+    "statement": [
+     "problem/problem.md:244"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sched_alarm_bits",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:54"
+    ]
+   },
+   {
+    "name": "sched_alarm_changed",
+    "statement": [
+     "problem/problem.md:211",
+     "problem/problem.md:328"
+    ],
+    "headers": [
+     "firmware/src/sched.h:43"
+    ]
+   },
+   {
+    "name": "sched_alarms",
+    "statement": [
+     "problem/problem.md:196",
+     "problem/problem.md:198",
+     "problem/problem.md:329"
+    ],
+    "headers": [
+     "firmware/src/sched.h:57"
+    ]
+   },
+   {
+    "name": "sched_analyzer_valid",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:28"
+    ]
+   },
+   {
+    "name": "sched_analyzer_valid_set",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:27"
+    ]
+   },
+   {
+    "name": "sched_dose_seen",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:36"
+    ]
+   },
+   {
+    "name": "sched_due",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:60"
+    ]
+   },
+   {
+    "name": "sched_init",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:18"
+    ]
+   },
+   {
+    "name": "sched_level",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:24"
+    ]
+   },
+   {
+    "name": "sched_mirror",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:40"
+    ]
+   },
+   {
+    "name": "sched_note_dose",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:37"
+    ]
+   },
+   {
+    "name": "sched_note_pump",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:33"
+    ]
+   },
+   {
+    "name": "sched_note_valve",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:35"
+    ]
+   },
+   {
+    "name": "sched_now_us",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:21"
+    ]
+   },
+   {
+    "name": "sched_offline",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:46"
+    ]
+   },
+   {
+    "name": "sched_online",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:48"
+    ]
+   },
+   {
+    "name": "sched_online_again",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:47"
+    ]
+   },
+   {
+    "name": "sched_pump_run_seen",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:31"
+    ]
+   },
+   {
+    "name": "sched_repeat",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:69"
+    ]
+   },
+   {
+    "name": "sched_repeat_at",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:66"
+    ]
+   },
+   {
+    "name": "sched_run",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:63"
+    ]
+   },
+   {
+    "name": "sched_sent",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:51"
+    ]
+   },
+   {
+    "name": "sched_speed_seen",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:32"
+    ]
+   },
+   {
+    "name": "sched_valve_seen",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:34"
+    ]
+   },
+   {
+    "name": "score",
+    "statement": [
+     "problem/problem.md:242"
+    ],
+    "headers": []
+   },
+   {
+    "name": "speed_pct",
+    "statement": [
+     "problem/problem.md:108",
+     "problem/problem.md:111"
+    ],
+    "headers": [
+     "firmware/src/control.h:38",
+     "firmware/src/sched.h:33"
+    ]
+   },
+   {
+    "name": "state",
+    "statement": [],
+    "headers": [
+     "firmware/src/control.h:42"
+    ]
+   },
+   {
+    "name": "t_us",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:17"
+    ]
+   },
+   {
+    "name": "timeout",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:29"
+    ]
+   },
+   {
+    "name": "timeout_us",
+    "statement": [],
+    "headers": [
+     "firmware/src/bus_uart.h:45"
+    ]
+   },
+   {
+    "name": "timing",
+    "statement": [
+     "problem/problem.md:244"
+    ],
+    "headers": []
+   },
+   {
+    "name": "turb_valid",
+    "statement": [
+     "problem/problem.md:176",
+     "problem/problem.md:185",
+     "problem/problem.md:207"
+    ],
+    "headers": [
+     "firmware/src/control.h:32"
+    ]
+   },
+   {
+    "name": "turb_x100",
+    "statement": [
+     "problem/problem.md:175"
+    ],
+    "headers": [
+     "firmware/src/control.h:31",
+     "firmware/src/sched.h:40"
+    ]
+   },
+   {
+    "name": "tx_init",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:36"
+    ]
+   },
+   {
+    "name": "tx_log_failure",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:48"
+    ]
+   },
+   {
+    "name": "tx_result",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:16",
+     "firmware/src/transact.h:40",
+     "firmware/src/transact.h:48"
+    ]
+   },
+   {
+    "name": "tx_stats",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:27",
+     "firmware/src/transact.h:44"
+    ]
+   },
+   {
+    "name": "tx_stats_of",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:44"
+    ]
+   },
+   {
+    "name": "tx_wait",
+    "statement": [],
+    "headers": [
+     "firmware/src/transact.h:47"
+    ]
+   },
+   {
+    "name": "unit",
+    "statement": [],
+    "headers": [
+     "firmware/src/actions.h:16",
+     "firmware/src/modbus.h:55",
+     "firmware/src/modbus.h:60",
+     "firmware/src/sched.h:46",
+     "firmware/src/sched.h:47",
+     "firmware/src/sched.h:48",
+     "firmware/src/sched.h:51",
+     "firmware/src/sched.h:69",
+     "firmware/src/transact.h:40",
+     "firmware/src/transact.h:44",
+     "firmware/src/transact.h:48"
+    ]
+   },
+   {
+    "name": "valid",
+    "statement": [],
+    "headers": [
+     "firmware/src/sched.h:27",
+     "firmware/src/transact.h:41"
+    ]
+   },
+   {
+    "name": "vals",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:55"
+    ]
+   },
+   {
+    "name": "value",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:55"
+    ]
+   },
+   {
+    "name": "valve_open",
+    "statement": [
+     "problem/problem.md:178",
+     "problem/problem.md:184"
+    ],
+    "headers": [
+     "firmware/src/control.h:40"
+    ]
+   },
+   {
+    "name": "weight",
+    "statement": [
+     "problem/problem.md:243"
+    ],
+    "headers": []
+   },
+   {
+    "name": "x0000u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:21",
+     "firmware/include/registers.h:22",
+     "firmware/include/registers.h:23",
+     "firmware/include/registers.h:31",
+     "firmware/include/registers.h:32",
+     "firmware/include/registers.h:33",
+     "firmware/include/registers.h:39",
+     "firmware/include/registers.h:40",
+     "firmware/include/registers.h:45",
+     "firmware/include/registers.h:55",
+     "firmware/src/modbus.h:35"
+    ]
+   },
+   {
+    "name": "x0001u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:24",
+     "firmware/include/registers.h:34",
+     "firmware/include/registers.h:41",
+     "firmware/include/registers.h:46",
+     "firmware/include/registers.h:49",
+     "firmware/include/registers.h:56"
+    ]
+   },
+   {
+    "name": "x0002u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:25",
+     "firmware/include/registers.h:47",
+     "firmware/include/registers.h:50",
+     "firmware/include/registers.h:57"
+    ]
+   },
+   {
+    "name": "x0003u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:48",
+     "firmware/include/registers.h:58"
+    ]
+   },
+   {
+    "name": "x0004u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:59"
+    ]
+   },
+   {
+    "name": "x0005u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:60"
+    ]
+   },
+   {
+    "name": "x0006u",
+    "statement": [],
+    "headers": [
+     "firmware/include/registers.h:61"
+    ]
+   },
+   {
+    "name": "x01u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:12",
+     "firmware/src/modbus.h:20"
+    ]
+   },
+   {
+    "name": "x02u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:21"
+    ]
+   },
+   {
+    "name": "x03u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:13",
+     "firmware/src/modbus.h:22"
+    ]
+   },
+   {
+    "name": "x04u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:14",
+     "firmware/src/modbus.h:23"
+    ]
+   },
+   {
+    "name": "x05u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:15"
+    ]
+   },
+   {
+    "name": "x06u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:16",
+     "firmware/src/modbus.h:24"
+    ]
+   },
+   {
+    "name": "x10u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:17"
+    ]
+   },
+   {
+    "name": "x80u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:18"
+    ]
+   },
+   {
+    "name": "xFF00u",
+    "statement": [],
+    "headers": [
+     "firmware/src/modbus.h:34"
+    ]
+   }
+  ]
+ }
+}
