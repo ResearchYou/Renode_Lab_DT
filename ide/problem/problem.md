@@ -91,7 +91,8 @@ beacon's first byte on the air, and your radio driver timestamps the first byte'
 receive time (`rx_t_us`). From those pairs you estimate the offset (and drift) between the
 station clock and network time, and keep using that estimate while beacons are missing
 (holdover). At 400 ppm a clock that only keeps the last offset is 3.2 ms off after 8 s. The
-starter's `net_now()` in `main.c` is `qn_sync_net_now()` at this instant: use it wherever you
+timers TIM1 to TIM14, the RTC and the watchdog are not present on this board: the cycle counter
+behind `now_us()` is the only clock. The starter's `net_now()` in `main.c` is `qn_sync_net_now()` at this instant: use it wherever you
 need network time.
 
 ## The accelerometer: QnAccel

@@ -4,6 +4,9 @@
  *
  *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS < samples   (one Z in ug per line)
  *
+ * With QN_SIM_TIM2 in the environment TIM2 counts 10 MHz of true time, as on Renode's stock
+ * platform; without it, it reads 0, as gen_resc.py leaves it.
+ *
  * It is not Renode: code takes no time, the other stations are absent (a collision between two
  * stations does not show), and the beacon's first byte is heard BEACON_LATENCY_US late. */
 #include <math.h>
@@ -40,7 +43,7 @@ static uint8_t out_buf[256];
 static size_t out_n;
 static double out_t;
 static uint32_t next_sf;
-static bool acked, nacked, f4_done;
+static bool acked, nacked, f4_done, tim2_runs;
 
 static uint32_t sim_reg(uint32_t offset);
 static double net_of(uint64_t local) { return boot_us + (double)local / rate; }
@@ -252,6 +255,14 @@ static void accel_tick(void)
     }
 }
 
+static void set_now(uint64_t t)
+{
+    stub_now_us = t;
+    if (tim2_runs) {
+        *(volatile uint32_t *)0x40000024u = (uint32_t)(int64_t)((net_of(t) - boot_us) * 10.0);
+    }
+}
+
 /* Move local time to `to`, delivering beacons and samples on the way. */
 static void advance(uint64_t to)
 {
@@ -272,7 +283,7 @@ static void advance(uint64_t to)
         }
         in_isr = true;
         if (b <= s) {
-            stub_now_us = b > stub_now_us ? b : stub_now_us;
+            set_now(b > stub_now_us ? b : stub_now_us);
             if (b_net > boot_us && (next_sf < f5_first || next_sf >= f5_first + f5_skips)) {
                 send_beacon(next_sf);
             } else {
@@ -280,13 +291,13 @@ static void advance(uint64_t to)
             }
             next_sf++;
         } else {
-            stub_now_us = s > stub_now_us ? s : stub_now_us;
+            set_now(s > stub_now_us ? s : stub_now_us);
             accel_tick();
         }
         in_isr = false;
         channel_flush();
     }
-    stub_now_us = to;
+    set_now(to);
 }
 
 /* 2 kHz fixed tick: wake on a tick boundary, at least the given time from the last one. */
@@ -316,7 +327,9 @@ int main(int argc, char **argv)
     while (z_count < 8192 && scanf("%ld", &v) == 1) {
         z_ug[z_count++] = (int32_t)v;
     }
-    for (uintptr_t page = 0x080FC000u, i = 0; i < 2; page = 0x50001000u, i++) {
+    for (int i = 0; i < 4; i++) {
+        const uintptr_t page = (const uintptr_t[]){0x080FC000u, 0x50001000u, 0x40000000u, 0x40023000u}[i];
+
         if (mmap((void *)page, 4096, PROT_READ | PROT_WRITE,
                  MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)page) {
             perror("mmap");
@@ -324,7 +337,8 @@ int main(int argc, char **argv)
         }
     }
     *(uint32_t *)0x080FC000u = 0x514E0000u | me;
-    stub_now_us = 1300;
+    tim2_runs = getenv("QN_SIM_TIM2") != NULL;
+    set_now(1300);
     if (setjmp(run_over) == 0) {
         station_main();
         accel_t0 = stub_now_us;

@@ -47,6 +47,7 @@ heartbeat-time-late | time field 2.5 ms late | sync-accuracy |
 heartbeat-time-local | time field in local time | sync-accuracy |
 synced-bit-0 | status bit 1 never set | sync-accuracy |
 glue-ignores-drift | net_now() without the drift | sync-accuracy tdma-discipline |
+rate-from-tim2 | no drift model: the rate comes from TIM2, which counts true time on the stock platform (there it passes everything) | heartbeat-rate sync-accuracy tdma-discipline pick-accuracy sensor-health retransmit |
 isr-time | samples stamped with the interrupt's time | pick-accuracy |
 pick-sent-late | PICK sent 2.5 s after the arrival | pick-accuracy |
 second-pick | a second PICK 43 s into the run | no-false-pick |

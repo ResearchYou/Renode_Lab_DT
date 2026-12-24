@@ -60,6 +60,14 @@ def test_mutant(name: str) -> None:
         assert always <= failed <= always | maybe, (seed, failed, result[seed])
 
 
+def test_a_drift_free_timer_would_replace_the_clock_model(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """Why gen_resc.py takes the timers off the bus: with Renode's stock TIM2 this one passes."""
+    monkeypatch.setenv("QN_SIM_TIM2", "1")
+    result = sim.predict(sim.REFERENCE, MUTATIONS / "rate-from-tim2.patch", SEEDS[:1])
+    assert not sim.failed(result, SEEDS[0]), result
+
+
 def oracle_h(p_us: list[int], dead: int) -> str:
     return (f"#define ORACLE_P_US {{{', '.join(f'{p}u' for p in p_us)}}}\n"
             f"#define ORACLE_DEAD {dead}u\n")
