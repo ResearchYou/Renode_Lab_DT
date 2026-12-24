@@ -11,12 +11,16 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | --- | --- |
 | `scenario` | `{id, title, variant}`. `id` is lowercase `[a-z0-9_-]`, at most 64 characters. |
 | `generated_at` | UTC timestamp of `write()`. |
-| `passed` | True only if the build did not fail and every required check passed. |
-| `score` | `{earned, possible, percent}` over check weights; `percent` is 0.0 with no checks. |
-| `summary` | `"N of M points"` plus the build failure or required-failure counts. |
+| `passed` | True only if the build did not fail, every required check passed, and the run is not void. |
+| `void` | True when the validator's own instrument failed and the run could not be judged. A void run is neither a pass nor a fail. |
+| `verdict` | `"pass"`, `"fail"` or `"void"`. Readers that predate `verdict` can fall back to `passed`/`void`. |
+| `infrastructure_error` | Present on a void run: `{text, t, events}` (the failure message, its virtual time if known, and the log lines around it). |
+| `score` | `{earned, possible, percent}` over the weights of judged checks (a not-judged check counts neither for nor against); `percent` is 0.0 with no checks. |
+| `summary` | `"N of M points"` plus the build failure or required-failure counts; on a void run, that the platform could not judge the run, that it does not count, and what to send the instructor (the text and the run id). |
+| `run_id` | Present when known (`Results(..., run_id=...)`, `run_info(run_id=...)` or `LAB_RUN_ID` from the platform): the platform run id to quote to the instructor. |
 | `build` | `{ok, seconds, warnings, errors, log_tail}` from the compiler log. |
 | `run` | Free-form `run_info(**fields)` data, e.g. `virtual_seconds`, `renode_exit`. |
-| `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`. |
+| `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
 | `metrics` | `[{name, value, unit, group, target}]`. |
 | `series` | `[{id, title, x_label, y_label, step, points, bands}]`; at most 2000 downsampled points. |
 | `timeline` | `[{t, source, level, text}]` sorted by `t`; above 500 events the middle is summarised. |
@@ -45,6 +49,15 @@ def main() -> int:
     return results.write(out)
 ```
 
+**Void runs and not-judged checks.** A validator must never turn its own failure into a
+pass or into a fail. When the validator's instrument failed (for example a replay that
+disagrees with the trusted log), record the affected checks as not judged
+(`results.check("thermal", "No module above 60 degC", None, detail="not judged: ...")`) and
+mark the run void with `results.infrastructure_error(text, t=..., events=[...])`. The run
+writes `void: true`, `verdict: "void"` and `passed: false`, and `write()` returns exit code
+3. Not-judged checks show as "not judged" in the report and count neither for nor against
+score, task progress, baseline comparison or regressions.
+
 **Starter baseline.** Measure which checks the untouched starter passes (the scenario's
 goal check runs the starter anyway), write the ids into `scenario.yaml` as `baseline:`, and
 have the validator call `results.baseline(ids)`. The report then shows "Your task: K of M
@@ -52,8 +65,9 @@ checks beyond the starter" under the score, tags the starter's checks, and names
 that the participant broke. Why: on 2026-12-23 the untouched starter scored 90 % on YubiKey,
 73 % on AquaLine and 65 % on HALO level 1.
 
-`write()` prints `LAB_RESULT scenario=... passed=0|1 ...` (with `task=K/M` when a baseline is set) and returns 0 when the run passed,
-else 1, so the entrypoint can exit with it. Rebuild a report alone with
+`write()` prints `LAB_RESULT scenario=... passed=0|1 ... verdict=pass|fail|void` (with
+`task=K/M` when a baseline is set) and returns the exit code: **0 pass, 1 fail, 3 void**, so
+the entrypoint can exit with it. Rebuild a report alone with
 `python3 -m labkit.report OUTPUT_DIR`.
 
 ## Tests

@@ -43,8 +43,15 @@ below holds and the evidence is in the branch.
   `/workspace/firmware` or the seeds. Participants can edit everything they can see.
 - Builds the participant firmware from `/workspace/firmware`, runs Renode
   deterministically, validates with `labkit`, writes `/workspace/output/results.json`
-  and `/workspace/output/report.html`, and exits 0 only if the run passed.
+  and `/workspace/output/report.html`, and exits with the run's verdict: **0 pass, 1 fail,
+  3 void**.
 - A build failure still produces a report that shows the compiler errors.
+- A check that cannot be judged because the validator's own instrument failed is recorded
+  as not judged and the run is void; a validator never turns its own failure into a pass or
+  into a fail. A void run has `void: true`, `verdict: "void"`, `passed: false` and
+  `infrastructure_error: {text, t, events}` in `results.json`; its report and summary say
+  the platform could not judge the run, that it does not count, and what to send the
+  instructor (the text and the run id).
 - Runs offline, within 4 CPU / 4 GiB, in under 5 minutes wall time on a worker.
 - Works the way the platform starts it: `bash -lc "exec /workspace/scripts/entrypoint.sh"`,
   no extra environment, `/workspace/firmware` and `/workspace/renode` read-only (build in
