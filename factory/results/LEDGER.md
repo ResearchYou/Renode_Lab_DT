@@ -2305,3 +2305,12 @@ start twice" of Cristian's QuakeNet session. (2) persona runs behind matrix runs
 The cluster itself is at capacity: two workers of 12 CPUs and 15 GiB carry all runs, the
 quota (16 CPUs, 22 GiB) is about what they hold, so about seven runs fit at once. Six workers
 with two or three parallel runs each do not; plan at most four run-heavy workers at a time.
+
+### Check-in 15:14
+
+Engine: first token after 0.2 s. Metered balance 2.18 USD. vg04 (56 run directories), bms10
+(23), hc13 (34, report being written), aql15 (12) are working and committing. sp11 passed its
+limit of 15:06 with its matrix still running (58 run directories, last commit 12:24): steered
+at 15:15 to start no new run, commit, and report done / partial / not started. Persona chain:
+GhostTag round 13 has four of five sessions started, PressGuard round 1 follows. qd08 waits
+for a finished run-heavy worker (the cluster holds about seven runs).
