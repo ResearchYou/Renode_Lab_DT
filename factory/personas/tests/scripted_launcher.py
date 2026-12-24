@@ -47,7 +47,8 @@ if "journal" in step:
     with (workspace / "journal.md").open("a") as handle:
         handle.write(step["journal"] + "\n")
 if "edit" in step:
-    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * step["edit"])
+    lines = "".join(f"/* changed */ {i}\n" for i in range(step["edit"]))
+    (workspace / "firmware" / "main.c").write_text(lines)
 if "feedback" in step:
     (workspace / "feedback.json").write_text(Path(step["feedback"]).read_text())
 if step.get("twin"):

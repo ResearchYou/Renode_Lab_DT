@@ -26,8 +26,9 @@ python3 factory/personas/session.py start --persona factory/personas/library/ioa
 ```
 
 Persona files give their typing pace per 20 minutes; longer blocks scale it. Each block has a hard
-allowance of twice the block's pace changed lines. `typing-left` on the persona's PATH prints the
-changed lines so far, the allowance and the minutes the block will cost as it stands; `run-twin`
+allowance of twice the block's pace typed lines (new or rewritten; deleting and moving code is
+free). `typing-left` on the persona's PATH prints the typed lines so far, the allowance and the
+minutes the block will cost as it stands; `run-twin`
 and `check` print the same line and refuse to start while the block is over the allowance. A block
 still over the allowance at its end is rejected: the firmware is restored to the block-start
 snapshot, the rejected tree is kept in `private/blocks/bNN/rejected/`, the block is charged its
@@ -81,7 +82,7 @@ Sessions started before 2026-12-23 18:30 have no `private/plan.json` and cannot 
 `<results-dir>/<session-id>/` gets `summary.json`, `journal.md`, `feedback.json` and
 `rNN.txt` (exactly what the agent saw for each run). `summary.json`
 (`persona.summary/1`) has the end reason (`passed`, `gave_up`, `out_of_runs`,
-`out_of_time`, `out_of_overrun`, `launcher_error`), per-block changed lines and the minutes
+`out_of_time`, `out_of_overrun`, `launcher_error`), per-block typed lines and the minutes
 they cost, runs with check progress, timings, `minute` (charged minutes when the run started),
 `queue_seconds` (wall time minus the command's own seconds, not charged to the persona),
 `final_auto` on the harness's last automatic run, hints with their block, tokens, wall time,

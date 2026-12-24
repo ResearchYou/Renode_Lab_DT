@@ -10,7 +10,7 @@ edit them):
     hint [N]                   show the next hint, or hint N (counted; a hint already taken is free)
     check                      compile and run the lab's native sample tests, like a terminal in
                                the IDE (free, capped per block; only when the lab defines it)
-    typing-left                show this block's changed lines, allowance and minutes cost
+    typing-left                show this block's typed lines, allowance and minutes cost
 
 Budgets live in ``private/state.json``; the persona can only see what is printed.
 """
@@ -60,19 +60,20 @@ NO_CHECK = "This lab has no quick check; use run-twin."
 CHECK_CAP = "You already used check {limit} times in this block."
 CHECK_TIMEOUT = 300
 STALE_LAST = "(This is run {n}. Your firmware has changed since that run; run-twin builds the current code.)"
-OUT_OF_TIME = ("Typing the {typed} lines you changed this block has taken about {minutes:.0f} minutes, which "
+OUT_OF_TIME = ("Typing the {typed} typed lines from this block has taken about {minutes:.0f} minutes, which "
                "uses up the {left:.0f} minutes left in the session. There is no time left for a run: write your "
                "journal and end the block with BLOCK DONE.")
-OUT_OF_TIME_OVERRUN = ("Typing the {typed} lines you changed this block has taken about {minutes:.0f} minutes, which "
+OUT_OF_TIME_OVERRUN = ("Typing the {typed} typed lines from this block has taken about {minutes:.0f} minutes, which "
                        "uses up the {left:.0f} minutes left before the session's hard limit of {limit:.0f} minutes. "
                        "There is no time left for a run: write your journal and end the block with BLOCK DONE.")
 QUEUE_NOTICE = "The twin was busy for {minutes:.0f} minutes; that wait is not counted."
-TYPING_STATUS = ("Typing this block: {typed} changed lines of your {allowance}-line allowance; "
-                 "as it stands this block costs {cost:g} minutes of session time.")
-OVER_ALLOWANCE = ("This block has changed {typed} lines, which is {over} lines over the allowance of "
-                  "{allowance} lines. Reduce this block's change by reverting part of it yourself (you "
-                  "may move that work to the next block); {command} will not start until the block is "
-                  "within the allowance.")
+TYPING_STATUS = ("Typing this block: {typed} typed lines (new or rewritten; deleting and moving code is "
+                 "free) of your {allowance}-line allowance; as it stands this block costs {cost:g} minutes "
+                 "of session time.")
+OVER_ALLOWANCE = ("This block has {typed} typed lines (new or rewritten; deleting and moving code is free), "
+                  "which is {over} lines over the allowance of {allowance} lines. Reduce this block's change "
+                  "by reverting part of it yourself (you may move that work to the next block); {command} "
+                  "will not start until the block is within the allowance.")
 NO_TYPING_CLOCK = "No typing clock in this session."
 
 
@@ -244,7 +245,7 @@ def firmware_digest(firmware: Path) -> str:
 
 
 def block_typed(state: dict[str, Any], private: Path) -> int | None:
-    """Changed lines in the current block, or ``None`` when there is no typing clock/snapshot."""
+    """Typed lines in the current block, or ``None`` when there is no typing clock/snapshot."""
     pace_n = state.get("pace_lines")
     start = private / "blocks" / f"b{state['block']:02d}" / "start"
     if not pace_n or not start.is_dir():
@@ -272,7 +273,7 @@ def allowance_refusal(command: str, typed: int, pace_n: int) -> str | None:
 
 
 def typing_command(private: Path, state: dict[str, Any]) -> int:
-    """Print the current block's changed lines, allowance and minutes cost."""
+    """Print the current block's typed lines, allowance and minutes cost."""
     pace_n = state.get("pace_lines")
     typed = block_typed(state, private)
     if not pace_n or typed is None:
@@ -616,7 +617,7 @@ def main() -> int:
     check.add_argument("--session", required=True, type=Path, help="private session directory")
     final = sub.add_parser("final-run", help="run the current firmware once at the end, outside the run budget")
     final.add_argument("--session", required=True, type=Path, help="private session directory")
-    typing = sub.add_parser("typing-left", help="show this block's changed lines, allowance and minutes cost")
+    typing = sub.add_parser("typing-left", help="show this block's typed lines, allowance and minutes cost")
     typing.add_argument("--session", required=True, type=Path, help="private session directory")
     # Task statements advertise `check path/to/firmware`; the session has one firmware tree,
     # so the path is accepted and ignored instead of ending in a usage error.
