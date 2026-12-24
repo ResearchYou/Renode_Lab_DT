@@ -101,11 +101,17 @@ def add_check(
     detail: str,
     *,
     not_run: bool = False,
+    **shown: object,
 ) -> None:
-    """Record one check; ``passed`` is None when it was not run or could not be judged."""
+    """Record one check; ``passed`` is None when it was not run or could not be judged.
+
+    ``shown`` are labkit's fields for a failing check: expected, actual, at, see.
+    """
     item: dict = {"label": label, "passed": passed, "detail": detail}
     if not_run:
         item["not_run"] = True
+    if passed is False:
+        item.update({key: value for key, value in shown.items() if value not in (None, "")})
     checks.append(item)
     state = "NOT RUN" if not_run else "NOT JUDGED" if passed is None else "PASS" if passed else "FAIL"
     print(f"[{state}] {label}: {detail}")
@@ -815,6 +821,27 @@ def rotation_gap(epochs: set[int]) -> str:
     return ""
 
 
+def run_windows() -> list[dict]:
+    """What the run does to the fleet and when, as the statement tells it."""
+    replay = {
+        "label": "replayed epoch-0 packets",
+        "start": float(POWER_CUT_SECOND),
+        "end": float(DURATION),
+        "checks": ["captured authorized traffic is rejected as replay"],
+    }
+    if LEVEL == 1:
+        return [replay]
+    return [
+        {
+            "label": f"power cut and reboot of tag {RESET_TAG}",
+            "start": float(POWER_CUT_SECOND),
+            "end": float(POWER_CUT_SECOND),
+            "checks": [JOURNAL_CHECKS[0], JOURNAL_CHECKS[1]],
+        },
+        replay,
+    ]
+
+
 def validate(checks: list[dict], errors: list[str]) -> dict:
     gate_path = OUTPUT / "contract-gate.txt"
     protocol_status_path = OUTPUT / "protocol-tests.status"
@@ -1029,16 +1056,44 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
             "none" if not fatal_lines else "; ".join(fatal_lines[:3]),
         ),
     ]
+    late = sorted(gaps)[:1]
+    shown = {
+        "entire authorized fleet is discoverable": {
+            "expected": f"packets of tags {TAG_BASE + 1} to {TAG_BASE + TAG_COUNT} accepted",
+            "actual": "none accepted from " + ", ".join(f"tag {tag}" for tag in missing[:6]),
+        },
+        "every stable identity rotates on air": {
+            "expected": f"tag {late[0]}: at least "
+            f"{needed_reset if late[0] == RESET_TAG and LEVEL > 1 else max(2, DURATION // EPOCH_SECONDS)}"
+            " consecutive epochs heard" if late else "",
+            "actual": f"epochs {sorted(tag_epochs(gateway_sightings, late[0]))}" if late else "",
+        },
+        "unregistered clone traffic is rejected": {
+            "expected": "at least 1 refused packet of the clone" if fleet_alive else "",
+            "actual": str(rogue_total) if fleet_alive else "",
+        },
+        "captured authorized traffic is rejected as replay": {
+            "expected": f"at least 1 refused epoch-0 packet of tag {RESET_TAG}",
+            "actual": str(attacker_refused),
+        },
+        "flash and advertising energy stays within budget": {
+            "expected": f"at most {ENERGY_BUDGET} units, equal to the counted ones",
+            "actual": "" if units is None else f"{units} units",
+        },
+        "power-cut recovery never reuses a ratchet epoch": {"at": [float(POWER_CUT_SECOND)]
+                                                            if "boot 2" in recovery_detail else None},
+    }
     for label, passed, detail in fleet_checks:
         if LEVEL == 1 and label in JOURNAL_CHECKS:
             continue
         if twin_ran:
-            add_check(checks, label, passed, detail)
+            add_check(checks, label, passed, detail, **shown.get(label, {}))
         else:
             add_check(checks, label, None, f"not run: {skip_reason}", not_run=True)
 
     return {
         "stopped_at": stage,
+        "windows": run_windows() if twin_ran else [],
         "seen_tags": len(expected_tags & seen_tags),
         "rotated_tags": len(expected_tags - set(gaps)),
         "valid_packets": valid_total,

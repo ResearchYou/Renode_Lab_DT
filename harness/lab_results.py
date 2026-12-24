@@ -89,6 +89,9 @@ def main() -> int:
         trusted = output / "trusted-inputs.txt"
         if trusted.is_file():
             results.run_info(trusted_files=trusted.read_text(encoding="utf-8").strip())
+        for window in validation.get("windows", []):
+            results.window(window["label"], window["start"], window["end"],
+                           checks=[check_id(label) for label in window["checks"]])
         not_run = [item for item in checks if item.get("not_run")]
         for item in checks:
             if item.get("not_run"):
@@ -101,6 +104,7 @@ def main() -> int:
                 weight=1,
                 required=True,
                 detail=str(item.get("detail", "")),
+                **{key: item[key] for key in ("expected", "actual", "at", "see") if key in item},
             )
         # A failure of the harness is neither a pass nor a fail: write() returns 3.
         errors = [str(error) for error in validation.get("infrastructure_errors", [])]
