@@ -1,18 +1,18 @@
 #!/bin/bash
-# Run the YubiKey level 3 scenario against /workspace/firmware.
+# Build /workspace/firmware, run the YubiKey level 3 session, judge it.
 #
-# The legacy [PASS]/[FAIL] lines and the >>> ... <<< summary stay on stdout for the
-# persona harness; /workspace/harness/lab_results.py reads the same 31 lines and writes
-# labkit's /workspace/output/results.json and report.html. A failed build still gets
-# results.json (build.ok=false) and a report.html with the compiler error lines.
+# Writes labkit's /workspace/output/results.json and report.html, also when the build fails.
+# Exit code: 0 pass, 1 fail, 3 void (the platform could not judge the run).
+#
+# The requests are drawn from a seed that this script draws after the build. YK_SEED=<number>
+# repeats a run; results.json and the console show the seed of every run.
 set -uo pipefail
 
 OUT=/workspace/output
 HARNESS=/workspace/harness
-RUN_LOG=/tmp/yubikey-run.log
 
 mkdir -p "$OUT"
-rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/build.log" "$RUN_LOG"
+rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/build.log"
 
 echo "============================================"
 echo "  STM32F4 Mock HID Security Token Challenge"
@@ -22,21 +22,14 @@ echo ""
 
 if ! /workspace/scripts/build_firmware.sh; then
     echo ""
-    python3 "$HARNESS/lab_results.py" --output "$OUT" \
+    exec python3 "$HARNESS/lab_results.py" --output "$OUT" \
         --build-log "$OUT/build.log" --build-failed
-    exit $?
 fi
 
+SEED="${YK_SEED:-$(od -An -N4 -tu4 /dev/urandom | tr -d ' ')}"
 echo ""
-
-/workspace/scripts/run_test.sh 2>&1 | tee "$RUN_LOG"
-run_status=${PIPESTATUS[0]}
+/workspace/scripts/run_test.sh "$SEED"
 
 echo ""
-python3 "$HARNESS/lab_results.py" --output "$OUT" \
-    --run-log "$RUN_LOG" --build-log "$OUT/build.log"
-status=$?
-if [ "$status" -ne 0 ]; then
-    exit "$status"
-fi
-exit "$run_status"
+exec python3 "$HARNESS/lab_results.py" --output "$OUT" --seed "$SEED" \
+    --build-log "$OUT/build.log"

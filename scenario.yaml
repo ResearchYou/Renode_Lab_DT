@@ -17,8 +17,6 @@ prerequisites:
   - Replay protection basics: nonce distance, stale boundary and the 8-entry replay ring.
   - Reading and writing flash sectors through the provided record helpers.
 checks:
-  - token_boot
-  - power_cut
   - get_info
   - auth_first
   - replay_next_seq
@@ -45,6 +43,33 @@ checks:
   - auth_fresh
   - bad_crc_unknown_cmd
   - ring_holds_eight
-  - script_completion
-  - report_html_written_to_workspace_output
+  - ring_order
+  - bad_guard
+  - state_in_flash
+  - flash_program
   - flash_wear
+# What the untouched starter passes. From the native twin; to be confirmed by the first
+# starter run of the image (docs/MEASUREMENTS.md).
+baseline:
+  - get_info
+  - auth_first
+  - replay_next_seq
+  - auth_101
+  - auth_102
+  - auth_103
+  - replay_no_touch
+  - bad_crc_replay
+  - unknown_cmd
+  - nonce_new_challenge
+  - nonce_last_byte
+  - auth_104
+  - auth_105
+  - auth_106
+  - auth_107
+  - auth_108
+  - auth_109
+  - stale_boundary
+  - auth_fresh
+  - bad_crc_unknown_cmd
+  - ring_holds_eight
+  - bad_guard
