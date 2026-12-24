@@ -19,6 +19,14 @@ fi
 BMU_DIR="$(cd "$1" && pwd)"
 WORK="$2"
 SECONDS_RUN="${3:-${VC_SECONDS:-41}}"
+PHASE_US="${BMS_PHASE_US:-0}"
+case "$PHASE_US" in
+    ''|*[!0-9]*) echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2; exit 2 ;;
+esac
+if [ "$PHASE_US" -gt 99999 ]; then
+    echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2
+    exit 2
+fi
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
@@ -143,7 +151,7 @@ cp "$bmu_elf" "$WORK/bmu.elf"
 
 "$TOOLS/gen_resc.py" --cmu "$WORK/cmu/build/zephyr/zephyr.elf" \
     --pdu "$WORK/pdu/build/zephyr/zephyr.elf" --bmu "$WORK/bmu.elf" \
-    --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump"
+    --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump" --phase-us "$PHASE_US"
 
 set +e
 timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \

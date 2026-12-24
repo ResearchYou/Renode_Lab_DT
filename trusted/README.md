@@ -164,6 +164,15 @@ logs only (never the BMU console):
   also exits 3 when any check is not judged); the report's first screen says the platform
   could not judge the run.
 
+**Phase knob (bms11).** `BMS_PHASE_US` (0..99999 us, default 0) is passed by the entrypoint /
+`run_bms.sh` to `gen_resc.py --phase-us`: with a nonzero phase the participant n0 CPU is
+halted at reset while the trusted nodes run for that long, then unhalted, so n0's clock
+starts that many microseconds after the trusted 10 ms tick grid. Phase 0 keeps the script and
+the node logs identical to bms10. The phase is printed first in the run log and stored as
+`run.phase_us` in `results.json`; no check reads it. `run_bms.sh` and the entrypoint validate
+the range, and the entrypoint draws a phase (0..99900 in 100 us steps) when `BMS_PHASE_US` is
+unset.
+
 The five checks (all in `check_bms.py`, each prints `<id>: PASS|FAIL|NOT JUDGED <details>`; a
 FAIL names the time, the cell or module and the true value; a check without its evidence FAILs
 with `not reached`; a replay mismatch is `NOT JUDGED infrastructure error: replay differs from

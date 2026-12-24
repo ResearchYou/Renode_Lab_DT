@@ -1,0 +1,73 @@
+"""Host tests of the trusted BMS_PHASE_US knob in gen_resc.py (bms11)."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOOLS))
+
+
+def load_gen_resc():
+    labkit_path = os.environ.get("LABKIT_PATH")
+    if not Path("/opt/labkit").is_dir():
+        for candidate in (Path.home() / "lab-wt" / "kit" / "factory" / "kit",
+                          Path.home() / "Renode_Lab_DT-factory" / "factory" / "kit"):
+            if candidate.is_dir():
+                labkit_path = str(candidate)
+                break
+    if labkit_path and labkit_path not in sys.path:
+        sys.path.insert(0, labkit_path)
+    import gen_resc
+
+    return gen_resc
+
+
+def script_text(phase_us: int) -> str:
+    gen_resc = load_gen_resc()
+    out = Path("/tmp/vc-phase-test")
+    script = gen_resc.build_script(Path("cmu.elf"), Path("pdu.elf"), Path("bmu.elf"),
+                                   True, False, 41.0, out, phase_us)
+    return script.text()
+
+
+def test_phase_zero_keeps_the_bms10_script() -> None:
+    text = script_text(0)
+    assert "IsHalted" not in text
+    assert text.count('emulation RunFor "') == 1
+    assert 'emulation RunFor "00:00:41.000000"' in text
+
+
+def test_phase_nonzero_halts_and_delays_only_n0() -> None:
+    text = script_text(7000)
+    assert "BMS_PHASE_US=7000" in text
+    # the n0 halt is emitted after n0's uart setup and only for n0
+    assert text.count("cpu IsHalted true") == 1
+    assert text.count("cpu IsHalted false") == 1
+    lines = text.splitlines()
+    halt = lines.index("cpu IsHalted true")
+    assert any('mach set "n0"' == line for line in lines[:halt])
+    assert not any(line.startswith('mach create "n0"') for line in lines[halt:])
+    assert lines.index('emulation RunFor "00:00:00.007000"') > halt
+    assert 'emulation RunFor "00:00:41.000000"' in lines
+    assert text.index('emulation RunFor "00:00:00.007000"') < text.index("cpu IsHalted false")
+    assert text.index("cpu IsHalted false") < text.index('emulation RunFor "00:00:41.000000"')
+
+
+def test_results_json_records_the_phase_and_labkit_version(tmp_path: Path, monkeypatch) -> None:
+    import json
+
+    load_gen_resc()  # puts the host labkit tree on sys.path
+    import lab_results
+
+    monkeypatch.setattr(sys, "argv", ["lab_results.py", "--output", str(tmp_path),
+                                      "--build-failed", "test", "--phase-us", "12345"])
+    code = lab_results.main()
+    assert code != 0
+    doc = json.loads((tmp_path / "results.json").read_text())
+    assert doc["run"]["phase_us"] == 12345
+    assert doc["run"]["labkit_version"] == "1.2.0"
+    assert any(e["source"] == "phase" and "BMS_PHASE_US=12345" in e["text"]
+               for e in doc["timeline"])
