@@ -63,6 +63,27 @@ lookup() {
 rm -rf "$WORK"
 mkdir -p "$WORK"
 
+# All rows of one matrix run use the same BC plan (same level and HALO_PHASE_US). Build it
+# once and share the build directory; FC builds still run per row.
+BC_SHARED=""
+if [ -z "${MUT_NO_SHARE_BC:-}" ]; then
+    BC_SHARED="$WORK/b-bc-shared"
+    (cd "$HERE" && west build -p always -b stm32f4_disco -d "$BC_SHARED" bc -- \
+        -DHALO_SCI_N="${SCI_N:-512}" -DCONFIG_HALO_LEVEL=2 -DHALO_PHASE_US="${HALO_PHASE_US:-0}" \
+        > "$WORK/build-bc-shared.log" 2>&1) || {
+        tail -30 "$WORK/build-bc-shared.log"
+        exit 1
+    }
+fi
+export BC_SHARED
+FC_SHARED_BUILD=""
+FC_SRC_SHARED=""
+if [ -z "${MUT_NO_SHARE_FC:-}" ]; then
+    FC_SHARED_BUILD="$WORK/b-fc-shared"
+    FC_SRC_SHARED="$WORK/fc-src"
+fi
+export FC_SHARED_BUILD FC_SRC_SHARED
+
 # apply_patch DIR PATCHFILE: a strict unified diff of a copy of reference/firmware (`diff -u`,
 # A path `a/...`, B path `b/...`); -p1 applies it inside DIR. The image has no `patch`.
 apply_patch() {
@@ -158,7 +179,7 @@ run_one() { # name
             fi
             ;;
     esac
-    LEVEL=2 FC_DIR="$dir" WORK="$WORK/work-$name" bash "$HERE/run_bc.sh" > "$log" 2>&1 || rc=$?
+    LEVEL=2 FC_DIR="$dir" BC_DIR="$BC_SHARED" WORK="$WORK/work-$name" bash "$HERE/run_bc.sh" > "$log" 2>&1 || rc=$?
     local got
     got="$(sed -n '/^== checks/,$p' "$log" | awk -F: '$2 ~ /^ FAIL/ {gsub(/ /, "", $1); printf "%s%s", sep, $1; sep=" "}')"
     if [ "$got" = "$ids" ]; then

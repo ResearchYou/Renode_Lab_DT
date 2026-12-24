@@ -66,7 +66,7 @@ PLAN_COMMAND_EVENTS: dict[int, list[tuple[float, str]]] = {
         (6.0, "command burst"), (9.5, "TRACE request")],
     2: [(3.0, "CAL request"), (3.5, "CAL request"), (4.0, "CAL request"),
         (6.0, "command burst"), (7.0, "DUMP_LOG request"), (7.4995, "TRACE requests"),
-        (7.5205, "TRACE requests"), (8.5, "CAL request"), (8.6, "DUMP_LOG request"),
+        (7.5079, "TRACE requests"), (8.5, "CAL request"), (8.6, "DUMP_LOG request"),
         (9.5, "TRACE request")],
 }
 
