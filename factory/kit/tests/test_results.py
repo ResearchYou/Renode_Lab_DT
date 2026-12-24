@@ -230,3 +230,87 @@ def test_without_baseline_the_document_has_no_task_fields() -> None:
 def test_baseline_rejects_a_bad_id() -> None:
     with pytest.raises(ValueError):
         Results("demo", "Demo").baseline(["Not An Id"])
+
+
+def test_void_run_document_exit_code_and_summary(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    results = make_results()
+    results.run_info(run_id="rid-void-7")
+    results.check("build", "Builds", True, weight=2)
+    results.check("registers", "Registers", False, weight=1)
+    results.check("thermal", "No module above 60 degC", None, weight=5, detail="not judged: replay differs")
+    results.infrastructure_error("replay differs from the logged TRUTH: first differing tick=10",
+                                 t=0.1, events=["n1 TRUTH tick=10", "n5 PHYS tick=9"])
+
+    doc = results.to_dict()
+
+    assert doc["void"] is True
+    assert doc["verdict"] == "void"
+    assert doc["passed"] is False
+    assert doc["infrastructure_error"] == {
+        "text": "replay differs from the logged TRUTH: first differing tick=10",
+        "t": 0.1,
+        "events": ["n1 TRUTH tick=10", "n5 PHYS tick=9"],
+    }
+    assert doc["score"] == {"earned": 2, "possible": 3, "percent": 66.7}
+    assert doc["checks"][2]["passed"] is None
+    assert "could not judge this run" in doc["summary"]
+    assert "does not count" in doc["summary"]
+    assert "replay differs from the logged TRUTH: first differing tick=10" in doc["summary"]
+    assert "rid-void-7" in doc["summary"]
+
+    out = tmp_path / "out"
+    assert results.write(out) == 3
+    saved = json.loads((out / "results.json").read_text())
+    assert saved["void"] is True and saved["verdict"] == "void"
+    stdout = capsys.readouterr().out
+    assert "[NOT JUDGED] No module above 60 degC: not judged: replay differs" in stdout
+    assert "passed=0" in stdout and "verdict=void" in stdout
+    page = (out / "report.html").read_text()
+    assert "The platform could not judge this run; it does not count." in page
+    assert "replay differs from the logged TRUTH: first differing tick=10" in page
+    assert "rid-void-7" in page
+    assert "not judged" in page
+
+
+def test_normal_run_has_a_pass_or_fail_verdict(tmp_path: Path) -> None:
+    passing = make_results()
+    passing.check("crc", "CRC", True)
+    assert passing.to_dict()["verdict"] == "pass"
+    assert passing.to_dict()["void"] is False
+    assert "infrastructure_error" not in passing.to_dict()
+
+    failing = make_results()
+    failing.check("crc", "CRC", False)
+    assert failing.to_dict()["verdict"] == "fail"
+    assert failing.write(tmp_path) == 1
+
+
+def test_not_judged_check_counts_neither_for_nor_against(capsys: pytest.CaptureFixture[str],
+                                                          tmp_path: Path) -> None:
+    results = Results("demo", "Demo")
+    results.check("build", "Builds", True, weight=1)
+    results.check("boot", "Boots", None, weight=2, detail="instrument failed")
+    results.check("crc", "CRC", True, weight=3)
+    results.check("timeout", "Timeout", False, weight=4)
+    results.baseline(["build", "boot"])
+
+    doc = results.to_dict()
+
+    assert doc["score"] == {"earned": 4, "possible": 8, "percent": 50.0}
+    assert doc["task"]["checks_passed"] == 1
+    assert doc["task"]["checks_total"] == 2
+    assert doc["task"]["points_earned"] == 3
+    assert doc["task"]["points_possible"] == 7
+    assert doc["task"]["regressions"] == []
+    assert doc["summary"] == ("4 of 8 points; 1 required check failed; 1 check not judged; "
+                              "task progress 1 of 2 checks beyond the starter")
+    assert "[NOT JUDGED] Boots: instrument failed" in capsys.readouterr().out
+    results.write(tmp_path)
+    assert "checks=2/3 task=1/2 verdict=fail" in capsys.readouterr().out
+
+
+def test_infrastructure_error_accepts_no_time_or_events() -> None:
+    results = make_results()
+    results.infrastructure_error("validator could not replay")
+    infra = results.to_dict()["infrastructure_error"]
+    assert infra == {"text": "validator could not replay", "t": None, "events": []}

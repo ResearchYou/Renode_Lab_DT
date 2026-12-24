@@ -148,6 +148,7 @@ def owner_label(owner: str) -> str:
 def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> dict:
     env = [{"name": k, "value": v} for k, v in parse_kv(args.env).items()]
     env.append({"name": "LAB_CMD", "value": args.cmd})
+    env.append({"name": "LAB_RUN_ID", "value": args.run_id})
     mounts = [{"name": "lab", "mountPath": "/lab"}]
     volumes = [{"name": "lab", "configMap": {"name": f"lab-run-{args.run_id}", "defaultMode": 0o755}}]
     init = []

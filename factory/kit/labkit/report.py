@@ -53,6 +53,9 @@ h3 { font-size: 15px; margin: 18px 0 8px; }
 .verdict { font-size: 44px; font-weight: 800; letter-spacing: 2px; }
 .verdict.pass { color: var(--pass); }
 .verdict.fail { color: var(--fail); }
+.verdict.void { color: var(--warn); }
+.void-note { background: var(--panel); border: 1px solid var(--warn); border-radius: 8px;
+  padding: 10px 12px; margin: 10px 0; font-weight: 600; }
 .meta { color: var(--muted); font-size: 13px; }
 .track { flex: 1 1 240px; min-width: 160px; height: 14px; background: var(--line);
   border-radius: 7px; overflow: hidden; }
@@ -66,10 +69,12 @@ pre { margin: 8px 0 0; padding: 10px; overflow-x: auto; background: var(--bg);
   border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
 .check.pass { border-left-color: var(--pass); }
 .check.fail { border-left-color: var(--fail); }
+.check.not-judged { border-left-color: var(--muted); }
 .pill { display: inline-block; font-weight: 700; font-size: 12px; padding: 1px 8px;
   border-radius: 4px; margin-right: 8px; }
 .pill.pass { color: var(--pass); background: var(--pass-soft); }
 .pill.fail { color: var(--fail); background: var(--fail-soft); }
+.pill.not-judged { color: var(--muted); background: var(--line); }
 .pill.warn { color: var(--warn); }
 .detail, .hint { margin: 4px 0 0; }
 .hint { color: var(--warn); }
@@ -105,27 +110,56 @@ def _num(value: Any) -> float:
     return number if number == number else 0.0  # NaN -> 0
 
 
+def _run_id(doc: dict[str, Any]) -> str:
+    value = doc.get("run_id")
+    if not value:
+        value = (doc.get("run") or {}).get("run_id")
+    if not value:
+        value = (doc.get("infrastructure_error") or {}).get("run_id")
+    return str(value) if value else "not recorded"
+
+
+def _void_note(doc: dict[str, Any]) -> str:
+    infra = doc.get("infrastructure_error") or {}
+    text = str(infra.get("text") or "the validator could not judge the run")
+    return ("The platform could not judge this run; it does not count. "
+            f"Send this to the instructor: {text} (run id: {_run_id(doc)}).")
+
+
 def _header(doc: dict[str, Any]) -> str:
     scenario = doc.get("scenario") or {}
     passed = bool(doc.get("passed"))
+    void = doc.get("void") is True or doc.get("verdict") == "void"
     score = doc.get("score") or {}
     percent = min(100.0, max(0.0, _num(score.get("percent"))))
-    verdict = (
-        '<div class="verdict pass">PASS</div>' if passed else '<div class="verdict fail">FAIL</div>'
-    )
+    if void:
+        verdict = '<div class="verdict void">VOID</div>'
+    else:
+        verdict = (
+            '<div class="verdict pass">PASS</div>' if passed else '<div class="verdict fail">FAIL</div>'
+        )
+    summary = doc.get("summary", "")
+    if void:
+        note_text = _void_note(doc)
+        note = f'<p class="void-note">{_esc(note_text)}</p>'
+        summary_html = "" if summary == note_text else f'<p class="meta">{_esc(summary)}</p>'
+    else:
+        note = ""
+        summary_html = f'<p class="meta">{_esc(summary)}</p>'
     return (
         "<header>"
         f'<div class="bar"><span class="badge">variant: {_esc(scenario.get("variant", "participant"))}</span>'
         f'<span class="meta">scenario: {_esc(scenario.get("id", ""))}</span></div>'
         f"<h1>{_esc(scenario.get('title', ''))}</h1>"
         f"{verdict}"
+        f"{note}"
         '<div class="bar">'
         f'<span class="meta">{_esc(score.get("earned", 0))} of {_esc(score.get("possible", 0))} points '
         f'({_esc(score.get("percent", 0))}%)</span>'
         f'<span class="track"><span class="fill" style="width:{percent:.1f}%"></span></span>'
         "</div>"
         f"{_task_bar(doc)}"
-        f'<p class="meta">{_esc(doc.get("summary", ""))}</p>'
+        f"{summary_html}"
         f'<p class="meta">Generated {_esc(doc.get("generated_at", ""))}</p>'
         "</header>"
     )
@@ -163,11 +197,19 @@ def _build_panel(doc: dict[str, Any]) -> str:
 
 
 def _check(check: dict[str, Any]) -> str:
-    passed = bool(check.get("passed"))
-    state = "pass" if passed else "fail"
+    judged = check.get("passed")
+    if judged is None:
+        state = "not-judged"
+        label = "not judged"
+    elif judged:
+        state = "pass"
+        label = "PASS"
+    else:
+        state = "fail"
+        label = "FAIL"
     parts = [
         f'<div class="check {state}">',
-        f'<span class="pill {state}">{"PASS" if passed else "FAIL"}</span>',
+        f'<span class="pill {state}">{label}</span>',
         f'<strong>{_esc(check.get("title", ""))}</strong>',
     ]
     tags = []
@@ -176,12 +218,15 @@ def _check(check: dict[str, Any]) -> str:
     if not check.get("required", True):
         tags.append("optional")
     if check.get("in_starter"):
-        tags.append("passes in the starter" if passed else "passed in the starter")
+        if judged is None:
+            tags.append("passes in the starter")
+        else:
+            tags.append("passes in the starter" if judged else "passed in the starter")
     if tags:
         parts.append(f' <span class="meta">({", ".join(tags)})</span>')
     if check.get("detail"):
         parts.append(f'<p class="detail">{_esc(check["detail"])}</p>')
-    if not passed and check.get("hint"):
+    if judged is False and check.get("hint"):
         parts.append(f'<p class="hint">Hint: {_esc(check["hint"])}</p>')
     evidence = check.get("evidence") or []
     if evidence:
