@@ -23,11 +23,12 @@ UNSHARE = ["unshare", "--map-auto", "--map-root-user", "--pid", "--fork", "--mou
 FAKE_RENODE = """#!/usr/bin/env python3
 import re, subprocess, sys
 from pathlib import Path
-resc = Path(sys.argv[-1].split("@", 1)[1]).read_text()
+resc = Path(sys.argv[-1]).read_text()
 seed = re.search(r"hub Seed (\\d+)", resc)[1]
 elf = re.search(r"LoadELF @(\\S+)", resc)[1]
 Path(elf).chmod(0o755)
 subprocess.run([elf, seed, str(Path(re.search(r"LogPath @(\\S+)", resc)[1]).parent)], check=True)
+print(re.search(r'echo "(LABKIT-END .*)"', resc)[1])
 """
 
 
@@ -37,7 +38,8 @@ def test_the_script_flies_the_seed_and_lets_renode_run_ahead_only_on_request(tmp
     assert "sysbus.hub Seed 17\n" in plain and f"LogPath @{tmp_path}/run/plant.csv\n" in plain
     assert "AdvanceImmediately" not in plain
     monkeypatch.setenv("QUAD_ADVANCE_IMMEDIATELY", "1")
-    ahead = gen_resc.script(17, 50, tmp_path / "fw.elf", tmp_path / "run").splitlines()
+    ahead = [line for line in gen_resc.script(17, 50, tmp_path / "fw.elf", tmp_path / "run").splitlines()
+             if "LABKIT-END" not in line]  # the end marker carries a random word
     assert [line for line in ahead if line not in plain.splitlines()] == ["emulation SetGlobalAdvanceImmediately true"]
     assert ahead.index("emulation SetGlobalAdvanceImmediately true") < ahead.index('emulation RunFor "00:00:50.000000"')
 
@@ -75,7 +77,7 @@ def child(firmware: Path, work: Path, env: dict) -> int:
     os.environ.update(env)
     evaluate.WEST = ("bash", "-c", "mkdir -p build/zephyr && [ ! -e app/src/fail ] && "
                      f"bash {work}/hostfly/build.sh app build/zephyr/zephyr.elf", "west")
-    evaluate.RENODE = (str(work / "renode"),)
+    evaluate.RENODE = str(work / "renode")
     evaluate.HIDDEN = [work / "hidden"]
     evaluate.OUT = work / "out"
     evaluate.FIRMWARE = firmware
@@ -112,7 +114,7 @@ def run(tmp_path):
 def test_the_reference_passes_an_evaluation(run):
     code, doc, checks, log = run(ROOT / "reference" / "firmware", QUAD_SEED="301")
     assert code == 0, log[-3000:]
-    assert doc["verdict"] == "pass" and len(checks) == 14
+    assert doc["verdict"] == "pass" and len(checks) == 16
     assert "QUAD_SEED=301 repeats these two flights (seeds 301 and 302)" in log
 
 

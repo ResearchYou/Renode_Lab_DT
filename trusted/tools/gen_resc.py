@@ -9,6 +9,10 @@ import os
 import sys
 from pathlib import Path
 
+if "/opt/labkit" not in sys.path:
+    sys.path.append("/opt/labkit")
+from labkit.resc import Resc  # noqa: E402
+
 TRUSTED = Path(__file__).resolve().parent.parent
 
 
@@ -27,12 +31,13 @@ def script(seed, seconds, elf, run_dir):
         f"sysbus LoadELF @{elf}",
         "sysbus.hub Start 1",
         f"sysbus.usart2 CreateFileBackend @{run_dir / 'uart.txt'} true",
-        f'emulation RunFor "00:00:{seconds:02d}.000000"',
-        "quit",
     ]
     if os.environ.get("QUAD_ADVANCE_IMMEDIATELY", "0") == "1":
-        lines.insert(-2, "emulation SetGlobalAdvanceImmediately true")
-    return "\n".join(lines) + "\n"
+        lines.append("emulation SetGlobalAdvanceImmediately true")
+    resc = Resc()
+    for line in lines:
+        resc.raw(line)
+    return resc.run_for(seconds).finish().text()  # finish: the end marker labkit.completion looks for
 
 
 def write(seed, seconds, elf, run_dir):

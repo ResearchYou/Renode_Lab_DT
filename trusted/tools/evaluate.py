@@ -18,12 +18,9 @@ from __future__ import annotations
 import json
 import os
 import random
-import re
 import shutil
-import subprocess
 import sys
 import tempfile
-import time
 import traceback
 from pathlib import Path
 
@@ -37,6 +34,7 @@ import seed_pair  # noqa: E402
 import suite  # noqa: E402
 import validate  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
+from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox  # noqa: E402
 
 WORKSPACE = TRUSTED.parent
@@ -47,8 +45,12 @@ HIDDEN = [TRUSTED]  # what the participant user must not be able to read; tested
 SOURCE_LIMIT = 1 << 20
 SECONDS = 50
 WEST = ("west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app", "--")
-RENODE = ("renode", "--disable-xwt", "--console", "-e")
-RENODE_LIMIT_S = 1200
+RENODE = "renode"
+# Firmware that never sleeps uses up the processor budget: its own failure. The wall clock limit is
+# for a stuck platform: a void run. The budget should be three times what the reference needs, which
+# is not measured yet (docs/INSTRUCTOR.md).
+RENODE_CPU_S = 600
+RENODE_WALL_S = 1500
 
 
 def given_firmware() -> Path:
@@ -120,16 +122,8 @@ def fly(elf: Path, seed: int, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "seed.txt").write_text(f"{seed}\n")
     resc = gen_resc.write(seed, SECONDS, elf, out)
-    start = time.monotonic()
-    try:
-        done = subprocess.run([*RENODE, f"include @{resc}"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, timeout=RENODE_LIMIT_S)
-        code, output = done.returncode, done.stdout
-    except subprocess.TimeoutExpired as err:
-        code, output = 124, err.stdout or b""
-    (out / "renode.txt").write_text(re.sub(r"\x1b\[[0-9;]*m", "", output.decode("utf-8", "replace")))
-    (out / "renode.rc").write_text(f"{code}\n")
-    (out / "wall_seconds.txt").write_text(f"{time.monotonic() - start:.1f}\n")
+    ended = run_renode(resc, out / "renode.txt", timeout_s=RENODE_WALL_S, cpu_budget_s=RENODE_CPU_S, renode=RENODE)
+    (out / "renode.json").write_text(json.dumps(ended, indent=1) + "\n")
 
 
 def clean(out: Path) -> None:
