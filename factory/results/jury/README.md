@@ -18,7 +18,7 @@ What it shows:
   cluster time, against hours for a persona round.
 - **Agreement is not clarity.** The jurors are one model in six characters. On PressGuard's
   dwell time the statement gives 800 ms in one place and the check accepted 350 to 500 ms;
-  the jurors agreed on one number with confidence 4 of 5, and in round 1 three personas lost
+  all six jurors agreed on a third number, 425 ms, with mean confidence 3.2 of 5 (the lowest of the 25, the only trace of doubt), and in round 1 three personas lost
   45 to 120 minutes on exactly that rule. The questions' author marked 29 of the 67
   questions as "cannot tell from the statement" before any juror was asked (the list is in
   each `questions.json`, field notes, and in `~/lab-reports/20261225/X3.md`): writing the
