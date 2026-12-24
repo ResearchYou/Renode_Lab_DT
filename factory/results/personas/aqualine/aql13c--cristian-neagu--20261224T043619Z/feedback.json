@@ -1,0 +1,25 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 16,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Turbidity latch timer did not restart after invalid readings because I kept the calm-running flag set", "minutes": 6, "resolved_by": "check failure message in test_control.c"}
+  ],
+  "confusing_terms": ["x100 vs x10 units in the task text and register names", "Renode and the digital twin setup", "T3.5 / SPLIT frame timing jargon"],
+  "best_moment": "Getting 33 of 33 on the first twin run after one check-loop fix.",
+  "worst_moment": "Staring at the turbidity test failure for a few minutes before noticing my flag never reset.",
+  "suggestions": ["Show the failing sample test's expected vs got values inline more clearly.", "Shorten the problem statement up front with a one-screen checklist of the four functions."],
+  "quote": "Honestly for a 2 a.m. hackathon thing this was pretty smooth: mostly paste the rules into C, one test catches your bug, and the twin goes all green."
+}
