@@ -70,3 +70,26 @@ def test_void_runs_show_as_void_in_checks_column(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     assert "| Vera Void | out_of_time | no | n/a | 1/2, void | 12 | 0 | 40 |" in result.stdout
     assert "- Vera Void (new--void): 5:1 10:void" in result.stdout
+
+
+def test_rejected_block_shows_a_bang_and_footnote(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    doc = {
+        "schema": "persona.summary/1", "session_id": "r1--rejected", "end_reason": "out_of_time",
+        "persona": {"id": "rej", "name": "Rejected Persona"},
+        "passed": False, "blocks_rejected": 1,
+        "blocks": [
+            {"n": 1, "lines_changed": 1021, "minutes": 20.0, "allowance": 40, "rejected": True},
+            {"n": 2, "lines_changed": 12, "minutes": 20.0, "allowance": 40, "rejected": False},
+        ],
+        "runs": [{"n": 1, "block": 2, "passed": False, "checks_passed": 1, "checks_total": 2, "minute": 20.0}],
+        "hints": [], "sus": 35.0,
+    }
+    write_summary(results, "r1--rejected", doc)
+
+    result = subprocess.run([sys.executable, str(TOOL), str(results)], capture_output=True, text=True)
+
+    assert result.returncode == 0, result.stderr
+    assert "| Rejected Persona | out_of_time | no | n/a | 1/2 | 1021!, 12 | 0 | 35 |" in result.stdout
+    assert "`!` after a block's lines = block rejected for changing over its typing allowance" in result.stdout
+    assert "- Rejected Persona (r1--rejected): 20:1" in result.stdout

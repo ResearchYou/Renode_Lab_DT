@@ -25,8 +25,14 @@ python3 factory/personas/session.py start --persona factory/personas/library/ioa
   --sessions-root ~/lab-sessions --results-dir factory/results/personas/ghosttag
 ```
 
-Persona files give their typing pace per 20 minutes; longer blocks scale it. The clock charges a
-block its length or its typing time, whichever is longer. A session does not stop when
+Persona files give their typing pace per 20 minutes; longer blocks scale it. Each block has a hard
+allowance of twice the block's pace changed lines. `typing-left` on the persona's PATH prints the
+changed lines so far, the allowance and the minutes the block will cost as it stands; `run-twin`
+and `check` print the same line and refuse to start while the block is over the allowance. A block
+still over the allowance at its end is rejected: the firmware is restored to the block-start
+snapshot, the rejected tree is kept in `private/blocks/bNN/rejected/`, the block is charged its
+planned length and recorded with `rejected: true`, `lines_changed` and `allowance`, and the journal
+is kept. The clock charges a block its length or its typing time, whichever is longer. A session does not stop when
 `minutes_used` reaches the planned `--session-minutes` budget: it continues, and is told in the
 brief and at every block start how far past the plan it is, until it passes, reaches
 `--overrun-factor` times the budget (default 2.0; 1.0 is the old stop-at-budget behavior) and
@@ -81,9 +87,10 @@ they cost, runs with check progress, timings, `minute` (charged minutes when the
 `final_auto` on the harness's last automatic run, hints with their block, tokens, wall time,
 the parsed feedback and the SUS score. The summary adds `minutes_budget`,
 `minutes_at_pass` (charged minutes at the start of the passing run, `null` if never passed),
-`passed_in_budget` (true only when that minute is at or before the budget), `overrun_minutes`
-and `queue_seconds_total`. Old summaries without these fields still load in
-[round_table.py](round_table.py).
+`passed_in_budget` (true only when that minute is at or before the budget), `overrun_minutes`,
+`blocks_rejected` and `queue_seconds_total`. Old summaries without these fields still load in
+[round_table.py](round_table.py); rejected blocks print in "Lines per block" with `!`, explained
+in a footnote under the table.
 
 Report a round from the table:
 
