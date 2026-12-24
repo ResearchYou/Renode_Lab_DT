@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 01:42
+Last update: 2026-12-25 01:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -301,6 +301,26 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   lines for the reference, starter 12 of 15) built on the native twin; image moved to the
   shared base and the kit's sandbox; pushed (fef58c4). Queued from `~/lab-runs/yk14/run.sh`:
   probe in the base image, `yk14`, `yk14-l4`, reference and starter of both at seed 1.
+
+**01:55.**
+- **bms11 review complete** (`~/lab-runs/bms11rv`): reference passes at seven phases;
+  `soc_no_ocv` is killed at phase 0 and passes 15 of 15 at 12345 and 67891; `crc_not_checked`
+  passes at 67891. Two phase-dependent kills: not promoted; O2 has the rows.
+- **HALO reference sweep clean** (`hc15rv-ref`, 24 runs, 2638 s): `fails=none late=0` at 12
+  phases and both levels, worst 706/707 us. Row 4 matched too. O4's follow-up 2 is in and
+  pushed (8d7da6b): completion rule on labkit 1.5.0, budget 600 processor seconds, gate item
+  (j) PASS with sources pointing at `~/lab-audit` (`O4-packs/gate-sources.yaml`), two new rows
+  (`bus_flood` must fail `run-completes`). **hc16 is the HALO image for personas**; the hc15
+  matrix is skipped. Running from `~/lab-runs/hc16/run.sh`: images, `hc16-end` (10 rows per
+  level) with compare, then the 100-row matrix at level 2 in two pods. Level 1 matrix after.
+  `~/lab-runs/hc15/run.sh` still runs reference and starter on hc15 (4 runs).
+- **qn08 starter**: 3 of 16 points, only `build` and `no-false-pick` pass, as predicted.
+  O5b pushed (15487ca: sender identity, noise floor per station, kit sandbox and completion,
+  18 points); `qn09`, self-test and the 8-row pack `first` from `~/lab-runs/qn09/run.sh`.
+  Decision: QuakeNet level 2 is work on top of level 1's reference (AMP frame with Pd, parser
+  that survives junk, detector by requirement); O5 builds it as `QN_LEVEL=2` (report `O5c.md`).
+- To do when an audit branch's image is the one of record: point `registry-sources.yaml` at
+  `~/lab-audit/<name>` and the new tag, rerun `factory/bin/registry` and `gate`.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
