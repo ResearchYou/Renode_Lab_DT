@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import os
 import re
 import secrets
@@ -36,6 +37,7 @@ import yaml
 
 import feedback
 import pace
+import twin
 
 SCHEMA_STATE = "persona.state/1"
 SCHEMA_SUMMARY = "persona.summary/1"
@@ -133,8 +135,9 @@ def pace_lines(persona: dict[str, Any], block_minutes: int = pace.PACE_BLOCK_MIN
 
 def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int, max_block_runs: int,
                  block_minutes: int, hint_titles: list[str] | None = None, check: bool = False,
-                 max_block_checks: int = 6) -> str:
+                 max_block_checks: int = 6, overrun_factor: float = 2.0) -> str:
     pace_n = pace_lines(persona, block_minutes)
+    limit = minutes * overrun_factor
     titles = [f"{n}. {title}" for n, title in enumerate(hint_titles or [], 1) if title]
     header = ["# Your character", ""]
     for key, value in persona.items():
@@ -162,12 +165,15 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "",
         "Your budgets for the whole session:",
         f"- {minutes} minutes of the character's time; a block normally takes {block_minutes} minutes.",
+        (f"- The planned session is {minutes} minutes; the lab can be continued past that, up to {limit:.0f} "
+         "minutes if your code needs it." if overrun_factor > 1 else
+         f"- The session ends at {limit:.0f} minutes."),
         f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `run-twin --last` is free.",
         f"- {hints} hints.",
         (f"- A typing pace of about {pace_n} changed code lines per {block_minutes}-minute block. Typing more "
          f"is allowed but takes longer: a block in which you change {2 * pace_n} lines costs "
          f"{2 * block_minutes} minutes of your session. `run-twin` refuses to start only when the typing of "
-         "this block has already used up the session's remaining time." if pace_n else
+         f"this block would pass the session's hard limit of {limit:.0f} minutes." if pace_n else
          "- No typing pace limit."),
         f"- Mode: {persona.get('mode', 'solve')}.",
         "",
@@ -248,8 +254,18 @@ def count_changed_lines(start: Path, end: Path) -> int:
 def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
                   previous: dict[str, Any] | None) -> str:
     used, budget = state["minutes_used"], state["minutes_budget"]
+    factor = state.get("overrun_factor", 1.0)
     lines = [f"Block {block} starts at minute {used:.0f} of {budget}. "
              f"Runs left {state['runs_left']}, hints left {state['hints_left']}."]
+    if factor > 1:
+        lines.append(f"The planned session is {budget} minutes; the lab can be continued past it, up to "
+                     f"{budget * factor:.0f} minutes at most.")
+    if used > budget:
+        lines.append(f"You are {used - budget:.0f} minutes past the planned {budget}.")
+    waits = [run.get("queue_seconds") or 0 for run in state.get("runs", [])
+             if run.get("block") == block - 1 and (run.get("queue_seconds") or 0) > 120]
+    if waits:
+        lines.append(f"The twin was busy for {max(waits) / 60:.0f} minutes; that wait is not counted.")
     if state.get("pace_lines"):
         lines.append(f"At your pace about {state['pace_lines']} changed lines fit in this "
                      f"{state['block_minutes']}-minute block.")
@@ -349,7 +365,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
 
 def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_dir: Path,
-                    max_blocks: int) -> dict[str, Any]:
+                    max_blocks: int, minutes_budget: int) -> dict[str, Any]:
     """Fill the layout of a new session and return its starting state."""
     workspace = session_dir / "workspace"
     private = session_dir / "private"
@@ -374,10 +390,11 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
     (private / "hints.json").write_text(json.dumps(hints, indent=2) + "\n", encoding="utf-8")
 
     (private / "brief.md").write_text(
-        render_brief(persona, minutes=max_blocks * args.block_minutes, runs=persona["budget"]["runs"],
+        render_brief(persona, minutes=minutes_budget, runs=persona["budget"]["runs"],
                      hints=persona["budget"]["hints"], max_block_runs=args.max_block_runs,
                      block_minutes=args.block_minutes, hint_titles=parse_hint_titles(hint_text),
-                     check=bool(args.check_cmd), max_block_checks=args.max_block_checks),
+                     check=bool(args.check_cmd), max_block_checks=args.max_block_checks,
+                     overrun_factor=args.overrun_factor),
         encoding="utf-8",
     )
     config = build_config(Path(args.base_config), private / "brief.md", persona.get("reasoning_effort", "medium"))
@@ -392,7 +409,9 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
         "runs_left": persona["budget"]["runs"], "hints_left": persona["budget"]["hints"],
         "runs": [], "hints": [], "passed": False, "session": None,
         "pace_lines": pace_lines(persona, args.block_minutes), "persona_name": persona["name"],
-        "time_refusals": 0, "minutes_used": 0.0, "minutes_budget": max_blocks * args.block_minutes,
+        "time_refusals": 0, "minutes_used": 0.0, "minutes_budget": minutes_budget,
+        "overrun_factor": args.overrun_factor, "minutes_at_pass": None, "passed_in_budget": False,
+        "overrun_minutes": 0.0, "end_reason": None,
         "check_cmd": args.check_cmd, "max_block_checks": args.max_block_checks, "block_checks": 0,
         "checks": [],
     }
@@ -409,8 +428,13 @@ def create_session(args: argparse.Namespace) -> tuple[Path, Path, dict[str, Any]
         raise FileExistsError(f"{session_dir} already exists")
     # The scenario's length (for example an 8-hour hackathon) wins over the persona's default.
     minutes = args.session_minutes or persona["budget"]["minutes"]
-    max_blocks = args.max_blocks or max(1, minutes // args.block_minutes)
-    state = prepare_session(args, persona, session_dir, max_blocks)
+    if args.max_blocks:
+        max_blocks = args.max_blocks
+        minutes_budget = max_blocks * args.block_minutes
+    else:
+        minutes_budget = minutes
+        max_blocks = max(1, math.ceil(minutes_budget * args.overrun_factor / args.block_minutes))
+    state = prepare_session(args, persona, session_dir, max_blocks, minutes_budget)
     state_path = session_dir / "private" / "state.json"
     write_state(state_path, state)
     return session_dir, state_path, state, persona, max_blocks
@@ -580,10 +604,15 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
         "persona": {"id": persona["id"], "name": persona["name"], "mode": persona.get("mode", "solve"),
                     "reasoning_effort": persona.get("reasoning_effort", "medium")},
         "image": state["image"], "end_reason": reason, "passed": state["passed"],
+        "minutes_budget": state["minutes_budget"],
+        "minutes_at_pass": state.get("minutes_at_pass"),
+        "passed_in_budget": bool(state.get("passed_in_budget", False)),
+        "overrun_minutes": round(max(0.0, state["minutes_used"] - state["minutes_budget"]), 2),
         "blocks": [{k: v for k, v in block.items() if k != "final_text"} for block in blocks],
         "runs": state["runs"], "hints": state["hints"], "checks": state.get("checks", []),
         "first_pass_run": first_pass,
         "tokens_total": tokens_total, "wall_seconds": round(sum(b["wall_seconds"] for b in blocks), 1),
+        "queue_seconds_total": round(sum(run.get("queue_seconds") or 0 for run in state["runs"]), 1),
         "feedback": doc, "feedback_problems": problems,
         "sus": feedback.sus_score(doc["sus"]) if doc and not problems else None,
     }
@@ -599,9 +628,44 @@ def next_reason(state: dict[str, Any], blocks: list[dict[str, Any]], max_blocks:
     record = blocks[-1]
     failed = [b["launcher_exit"] != 0 and not b.get("interrupted") for b in blocks[-2:]]
     reason = end_reason(state, record, len(failed) == 2 and all(failed))
-    if not reason and (state["minutes_used"] >= state["minutes_budget"] or len(blocks) >= max_blocks):
-        reason = "out_of_time"
+    if not reason:
+        factor = state.get("overrun_factor", 1.0)
+        limit = state["minutes_budget"] * factor
+        if state["minutes_used"] >= limit:
+            reason = "out_of_time" if factor <= 1.0 else "out_of_overrun"
+        elif len(blocks) >= max_blocks:
+            reason = "out_of_time"
     return reason
+
+
+def firmware_changed(private: Path, state: dict[str, Any]) -> bool:
+    """Whether the workspace firmware differs from the firmware of the last twin run."""
+    firmware = Path(state["workspace"]) / "firmware"
+    current = twin.firmware_digest(firmware)
+    digests = []
+    for run_dir in sorted((private / "runs").glob("r*")):
+        path = run_dir / "firmware.sha256"
+        if path.is_file():
+            digests.append(path.read_text(encoding="utf-8").strip())
+    return not digests or digests[-1] != current
+
+
+def auto_final_run(private: Path, state: dict[str, Any]) -> bool:
+    """Run the current firmware once at the end for time, outside the persona's run budget."""
+    completed = subprocess.run(
+        [sys.executable, str(HERE / "twin.py"), "final-run", "--session", str(private)],
+        capture_output=True, text=True, timeout=BLOCK_TIMEOUT,
+    )
+    if completed.stdout:
+        sys.stdout.write(completed.stdout)
+        sys.stdout.flush()
+    if completed.stderr:
+        sys.stderr.write(completed.stderr)
+        sys.stderr.flush()
+    fresh = json.loads((private / "state.json").read_text(encoding="utf-8"))
+    state.clear()
+    state.update(fresh)
+    return completed.returncode in (0, 1)
 
 
 def drive(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], blocks: list[dict[str, Any]],
@@ -615,6 +679,11 @@ def drive(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], blo
         reason = next_reason(state, blocks, max_blocks)
         write_progress(private, blocks, reason)
 
+    if reason in ("out_of_time", "out_of_overrun") and firmware_changed(private, state):
+        auto_final_run(private, state)
+    state["end_reason"] = reason
+    state["overrun_minutes"] = round(max(0.0, state["minutes_used"] - state["minutes_budget"]), 2)
+    write_state(private / "state.json", state)
     doc, problems = ask_feedback(session_dir, state, persona, reason, launcher, runs_dir)
     summary = build_summary(session_dir, persona, state, reason, blocks, doc, problems)
     write_atomic(private / "summary.json", json.dumps(summary, indent=2) + "\n")
@@ -631,7 +700,8 @@ def cmd_start(args: argparse.Namespace) -> int:
         print(private / "brief.md")
         return 0
 
-    plan = {"persona": persona, "max_blocks": max_blocks, "launcher": str(Path(args.launcher).resolve()),
+    plan = {"persona": persona, "max_blocks": max_blocks, "overrun_factor": args.overrun_factor,
+            "launcher": str(Path(args.launcher).resolve()),
             "runs_dir": str(Path(args.runs_dir).resolve()), "results_dir": str(Path(args.results_dir).resolve())}
     write_atomic(private / "plan.json", json.dumps(plan, indent=2) + "\n")
     write_progress(private, [], None)
@@ -651,6 +721,11 @@ def cmd_resume(args: argparse.Namespace) -> int:
     state = json.loads((private / "state.json").read_text(encoding="utf-8"))
     plan = json.loads((private / "plan.json").read_text(encoding="utf-8"))
     progress = json.loads((private / "progress.json").read_text(encoding="utf-8"))
+    state.setdefault("overrun_factor", plan.get("overrun_factor", 1.0))
+    state.setdefault("minutes_at_pass", None)
+    state.setdefault("passed_in_budget", False)
+    state.setdefault("overrun_minutes", 0.0)
+    state.setdefault("end_reason", None)
     blocks, reason = progress["blocks"], progress["reason"]
     runs_dir = Path(args.runs_dir or plan["runs_dir"])
 
@@ -687,6 +762,8 @@ def main() -> int:
     start.add_argument("--env", action="append", default=[])
     start.add_argument("--block-minutes", type=int, default=20)
     start.add_argument("--max-blocks", type=int, default=None)
+    start.add_argument("--overrun-factor", type=float, default=2.0,
+                       help="continue past the minute budget up to this multiple (1.0: stop at the budget)")
     start.add_argument("--max-block-runs", type=int, default=4)
     start.add_argument("--session-minutes", type=int, default=None,
                        help="session length set by the scenario (default: the persona's budget)")

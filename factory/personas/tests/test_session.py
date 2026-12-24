@@ -75,6 +75,7 @@ def test_brief_contains_character_and_rules(agent) -> None:
 
     assert result.returncode == 0, result.stderr
     brief = Path(result.stdout.splitlines()[1]).read_text()
+    assert "The planned session is 120 minutes; the lab can be continued past that, up to 240 minutes" in brief
     assert brief.startswith("# Your character")
     assert "Test Persona" in brief
     assert "**c**: a little" in brief
@@ -266,11 +267,11 @@ def test_typing_over_the_pace_costs_minutes_and_keeps_the_code(agent, tmp_path: 
 
 
 def test_session_runs_out_of_time_from_typing(agent, tmp_path: Path) -> None:
-    result = agent([{"edit": 40}, {"edit": 80}, {}])  # 82 + 80 minutes > 120
+    result = agent([{"edit": 40}, {"edit": 130}, {}])  # 82 + 180 minutes > 240
 
     assert result.returncode == 0, result.stderr
     summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
-    assert summary["end_reason"] == "out_of_time" and len(summary["blocks"]) == 2
+    assert summary["end_reason"] == "out_of_overrun" and len(summary["blocks"]) == 2
 
 
 def test_run_twin_allowed_while_the_typing_fits_the_session(agent, tmp_path: Path) -> None:
@@ -282,13 +283,32 @@ def test_run_twin_allowed_while_the_typing_fits_the_session(agent, tmp_path: Pat
 
 
 def test_run_twin_refused_when_the_typing_used_up_the_session(agent, tmp_path: Path) -> None:
-    result = agent([{"edit": 70, "twin": True}, {"journal": "I GIVE UP"}, {}])
+    result = agent([{"edit": 70, "twin": True}, {"journal": "I GIVE UP"}, {}], "--overrun-factor", "1.0")
 
     assert result.returncode == 0, result.stderr
     out = next((tmp_path / "sessions").iterdir())
     state = json.loads((out / "private" / "state.json").read_text())
-    assert state["runs"] == [] and state["time_refusals"] == 1
+    assert state["time_refusals"] == 1
+    assert not any(run.get("passed") for run in state["runs"])
     assert (out / "workspace" / "firmware" / "main.c").read_text().count("/* changed */") == 70
+
+
+def test_run_twin_allowed_past_budget_but_refused_past_overrun(agent, tmp_path: Path) -> None:
+    result = agent([{"edit": 70, "twin": True}, {"journal": "I GIVE UP"}, {}])
+
+    assert result.returncode == 0, result.stderr
+    state = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "state.json").read_text())
+    assert state["time_refusals"] == 0 and len(state["runs"]) == 1
+
+    other = tmp_path / "past"
+    other.mkdir()
+    (tmp_path / "events" / "calls").unlink()
+    result = agent([{"edit": 130, "twin": True}, {"journal": "I GIVE UP"}, {}],
+                   "--sessions-root", str(other))
+    assert result.returncode == 0, result.stderr
+    state = json.loads((next(other.iterdir()) / "private" / "state.json").read_text())
+    assert state["time_refusals"] == 1
+    assert (next(other.iterdir()) / "workspace" / "firmware" / "main.c").read_text().count("/* changed */") == 130
 
 
 def dry_run_state(agent, tmp_path: Path, *extra: str) -> tuple[dict, str]:
@@ -343,6 +363,91 @@ def test_run_allowed_with_less_than_a_block_left_when_nothing_was_typed(agent, t
     assert result.returncode == 0, result.stderr
     state = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "state.json").read_text())
     assert len(state["runs"]) == 1 and state["time_refusals"] == 0
+
+
+def test_passes_inside_budget_records_new_fields(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+
+    result = agent([{"twin": True}, {"twin": True, "pass": True}, {"feedback": str(feedback)}])
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["passed"] is True and summary["end_reason"] == "passed"
+    assert summary["minutes_budget"] == 120
+    assert summary["minutes_at_pass"] == 20.0
+    assert summary["passed_in_budget"] is True
+    assert summary["overrun_minutes"] == 0.0
+    assert [run["minute"] for run in summary["runs"]] == [0.0, 20.0]
+    assert [run["checks_passed"] for run in summary["runs"]] == [1, 1]
+
+
+def test_passes_at_1_4_times_the_budget_is_not_in_budget(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+
+    # 84 changed lines at 10 per 20 minutes: 168 minutes = 1.4 * 120.
+    result = agent([{"edit": 83, "twin": True, "pass": True}, {"feedback": str(feedback)}])
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["passed"] is True and summary["end_reason"] == "passed"
+    assert summary["passed_in_budget"] is False
+    assert summary["minutes_at_pass"] == 168.0
+    assert summary["minutes_budget"] == 120
+    assert summary["overrun_minutes"] == 48.0
+    assert summary["runs"][0]["minute"] == 168.0
+
+
+def test_overrun_factor_one_keeps_todays_stop_at_the_budget(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    result = agent([{"twin": True, "pass": True}, {"feedback": str(feedback)}], "--overrun-factor", "1.0")
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    # Old keys keep today's meanings and values.
+    assert summary["schema"] == "persona.summary/1"
+    assert summary["end_reason"] == "passed"
+    assert summary["passed"] is True
+    assert summary["first_pass_run"] == 1
+    assert summary["tokens_total"] == {"input": 100, "output": 20, "reasoning": 5}
+    assert summary["feedback_problems"] == [] and summary["sus"] == 75.0
+    assert summary["blocks"][0]["lines_changed"] == 0 and summary["blocks"][0]["minutes"] == 20.0
+    [run] = summary["runs"]
+    assert {k: run[k] for k in ("n", "block", "exit_code", "passed", "infra_error", "checks_passed",
+                                "checks_total", "node", "cmd_seconds", "memory_peak_bytes")} == {
+        "n": 1, "block": 1, "exit_code": 0, "passed": True, "infra_error": False,
+        "checks_passed": 1, "checks_total": 2, "node": "worker-3", "cmd_seconds": 1.5,
+        "memory_peak_bytes": 2048}
+    # And a session that reaches the budget still ends as out_of_time at factor 1.0.
+    other = tmp_path / "other"
+    other.mkdir()
+    (tmp_path / "events" / "calls").unlink()
+    result = agent([{} for _ in range(7)], "--overrun-factor", "1.0", "--sessions-root", str(other))
+    assert result.returncode == 0, result.stderr
+    old = json.loads((next(other.iterdir()) / "private" / "summary.json").read_text())
+    assert old["end_reason"] == "out_of_time" and len(old["blocks"]) == 6
+
+
+def test_block_message_tells_the_truth_past_the_budget() -> None:
+    persona = {"name": "Test Persona", "pace": {"lines_per_block": 10}}
+    state = {"minutes_used": 275.0, "minutes_budget": 240, "runs_left": 6, "hints_left": 3,
+             "block_minutes": 30, "overrun_factor": 2.0}
+    message = session.block_message(2, state, persona, None)
+    assert "The planned session is 240 minutes; the lab can be continued past it, up to 480 minutes" in message
+    assert "You are 35 minutes past the planned 240." in message
+
+
+def test_dry_run_records_overrun_factor_and_block_ceiling(agent, tmp_path: Path) -> None:
+    result = agent([], "--dry-run", "--max-blocks", "0", "--session-minutes", "60", "--block-minutes", "30",
+                   "--overrun-factor", "2.0")
+    assert result.returncode == 0, result.stderr
+    out = Path(result.stdout.splitlines()[0])
+    state = json.loads((out / "private" / "state.json").read_text())
+    plan = json.loads((out / "private" / "plan.json").read_text()) if (out / "private" / "plan.json").exists() else None
+    assert state["minutes_budget"] == 60 and state["overrun_factor"] == 2.0
+    assert state["minutes_at_pass"] is None and state["passed_in_budget"] is False
+    brief = (out / "private" / "brief.md").read_text()
+    assert "The planned session is 60 minutes; the lab can be continued past that, up to 120 minutes" in brief
+    assert plan is None  # plan.json is written by start, not dry-run
 
 
 EXTRACT_LAB = '''#!/usr/bin/env python3
