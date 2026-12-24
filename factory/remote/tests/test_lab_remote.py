@@ -138,6 +138,40 @@ def test_a_worker_run_waits_while_a_persona_run_is_waiting(monkeypatch, tmp_path
     assert "p-12345678-r02" in error and "goes first" in error
 
 
+def test_room_is_handed_out_to_one_run_at_a_time(monkeypatch, tmp_path) -> None:
+    import fcntl
+    import json
+    import types
+
+    module = load()
+    monkeypatch.setattr(module, "QUOTA_LOCK", tmp_path / "quota.lock")
+    monkeypatch.setattr(module, "PRIORITY_DIR", tmp_path / "quota-wait")
+    monkeypatch.setattr(module.time, "sleep", lambda s: None)
+
+    def free() -> bool:
+        with open(tmp_path / "quota.lock", "a") as other:
+            try:
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return False
+            fcntl.flock(other, fcntl.LOCK_UN)
+            return True
+
+    room = json.dumps({"items": [quota("2", "2Gi")]})
+    monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=room))
+    waited, error = module.wait_for_quota("2", "2Gi", 100, "vg04-ref")
+    assert error is None and not free()   # held until the caller has seen the pod
+    module.quota_unlock()
+    assert free()
+
+    full = json.dumps({"items": [quota("16", "22Gi")]})
+    clock = iter(range(0, 100000, 50))
+    monkeypatch.setattr(module.time, "time", lambda: next(clock))
+    monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=full))
+    waited, error = module.wait_for_quota("2", "2Gi", 100, "vg04-ref")
+    assert "never started" in error and free()   # a run that is refused holds nothing
+
+
 def test_a_stale_persona_marker_holds_nobody(monkeypatch, tmp_path) -> None:
     import os
 
