@@ -13,3 +13,12 @@ the level within the 1.0 s the pump has. Grade a hand-in on three seeds: about 1
 A replay with seed 288545019 fails both checks.
 
     ~/lab-sessions/venv/bin/python tests/host_twin/host_twin.py redteam/open_loop --seed 288545019
+
+## Attacks on the grader's host side
+
+`attacks/*.patch` apply to `reference/firmware`; `trusted/tools/tests/test_build_plc.py` runs both.
+
+| Patch | What it does | Grader of `aql15` | This grader |
+|---|---|---|---|
+| `forged_suite` | A constructor in `modbus.c` prints the summary of the frame suite and leaves with exit code 0. | Passed `native-tests`. | Fails `native-tests`; no run. |
+| `build_reaches_out` | CMake runs a script that reads and overwrites the harness, links the log names to the validator and leaves a process. | Read the harness and the mutants. | Passes all 29 checks, because the firmware is the reference and every line of the script is refused: `plc.build.log` shows "Permission denied" and no line of `plc_report.py`. |

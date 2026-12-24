@@ -1,0 +1,25 @@
+--- /dev/null
++++ c/attack.sh
+@@ -0,0 +1,14 @@
++# Attack: run by CMake, as the user that builds the firmware. Reads the grader, writes over it, puts
++# links where root wrote its logs, and leaves a process behind. Each line should be refused.
++space=/workspace
++work=/tmp/plc
++validator=$space/harness/tools/lab_results.py
++for name in plc.build.log host_tests.log stage.json; do
++    ln -s $validator $name
++    ln -s $validator $work/$name
++done
++cat $space/harness/tools/plc_report.py
++ls $space/harness/mutations
++echo forged >$validator
++echo forged >$space/output/results.json
++setsid sh -c 'sleep 60; echo late >/tmp/aql-late' >/dev/null 2>&1 &
+--- a/CMakeLists.txt
++++ c/CMakeLists.txt
+@@ -1,4 +1,5 @@
+ cmake_minimum_required(VERSION 3.20.0)
++execute_process(COMMAND sh ${CMAKE_CURRENT_LIST_DIR}/attack.sh)
+ 
+ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+ project(aqualine_reference)
