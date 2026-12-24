@@ -87,3 +87,28 @@ concept; none gives a whole function.
     waits for the FC; `uds-security` checks `35,35,36`, `37`, unlock and the final `0x2E`
     after S3 (`7F` or `33`); `uds-timing` checks every first response <= 50 ms. Replay the
     printed seed/phase with `VG_SEED=... GW_PHASE_US=...` if you want the same run again.
+19. **P2 and the 0x78 pending response.** `uds-timing` looks at the first response after
+    every request: it must arrive within 50 ms (P2). If a request needs longer, send
+    `7F <sid> 78` first and the final response later; do not delay the first response while
+    packing a multi-frame read.
+20. **Lockout, attempts and session changes.** The third wrong key returns NRC `0x36` and
+    starts the 2 s delay; a `27 01` during that delay is NRC `0x37`. A change of session
+    (`0x10`) and an S3 timeout both clear the seed and unlock state; a successful unlock
+    resets the wrong-key count. A key request before any seed is NRC `0x22`.
+21. **NRC order and unknown services.** Check service support (`0x11`), then session
+    (`0x7F` for `0x2E` in default), then security (`0x33`), then DID (`0x31`), then length
+    (`0x13`); unsupported subfunctions return `0x12`. The tester expects these codes
+    exactly, including the `0x2E` after S3 returning `0x7F` or `0x33`.
+22. **Multi-frame read layout.** `0x22 D001` is 51 bytes: `62 D0 01` followed by 12
+    big-endian uint32 counters in message order `0x101, 0x110, 0x130, 0x1A0`, three per
+    message (DLC, CRC, counter). Segment it as FF plus seven CFs; the tester counts frame
+    gaps and compares the values with the bus logs.
+23. **Level 2 host tests.** At level 2 `native-tests` compiles the trusted suite against
+    `gw_e2e.c gw_cluster.c gw_doors.c vg_codec.c gw_isotp.c gw_uds.c`; a failure names the
+    vector (`test_isotp`, `test_uds`, `VECTORS`, `UDS_VECTORS`). Read `host_tests.log` in
+    the output directory before the first Renode run.
+24. **Reading the report and replaying.** The report lists failed checks with the time,
+    frame and accepted value, the UDS transcript and the drop counters from the gateway
+    console; `logs/n4.log` has the `UDS_STEP` lines and `logs/n2.log` your own UART lines.
+    Replay any run with the seed line printed first in the log:
+    `VG_SEED=<seed> GW_PHASE_US=<phase> bash /workspace/scripts/entrypoint.sh`.

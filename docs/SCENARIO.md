@@ -78,8 +78,10 @@ headers in `firmware/include/` (level 1: packing, CRC/counter, timeout; level 2 
 and UDS). `check_gw.py` is unchanged; the validator wraps it with positive requirements
 (the gateway must actually send 0x300 in each fault window and an F2 frame with a valid
 truth speed, >= 2 0x300 during F3, >= 500 0x300 and >= 200 0x210) so a silent starter cannot
-pass `e2e-drop`, `firewall` or `no-flood` vacuously. The silent starter passes only `build`
-(baseline measured at both levels).
+pass `e2e-drop`, `firewall` or `no-flood` vacuously. The positive requirements move the
+measured rows `timeout_never_clears` (+`e2e-drop`), `period_60ms` (+`no-flood`) and
+`doors_change_only` (+`no-flood`); `check_gw.py` itself is unchanged. The silent starter
+passes only `build` (baseline measured at both levels).
 
 ## 5. Shift fault schedule (trusted node firmware)
 
@@ -118,9 +120,9 @@ first with the replay command.
 - `isotp_ignores_stmin` and `isotp_fc_not_awaited` fail level 2 because the tester's view
   differs; at level 1 there is no multi-frame traffic, so those mutants survive level 1 by
   design.
-- `stale_ref` (no reference resync after a jump > 2) is only caught by `native-tests`: in
-  the shift the stale counter recovers within two 10 ms frames and no 0x300 sample is
-  checked in that excluded window.
+- `stale_ref` (no reference resync after a jump > 2) is caught by `native-tests` and by
+  `signal-packing`: after the F11b counter step the stale reference drops later valid
+  0x1A0 frames, so PackPower at 22.6 s is -21 expected vs +16 sent.
 - ISO-TP flow-control in the gateway's receive path is only exercised for tester requests
   that are single frames; a gateway that ignores FC on incoming multi-frame requests is not
   exercised by the shift (the tester's requests are single frames).

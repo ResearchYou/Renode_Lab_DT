@@ -54,9 +54,10 @@ exactly two requests).
   `passed`, `score`, per-check `passed/weight/detail/evidence`, `task` progress against the
   baseline, series of cluster values vs truth and both bus timelines, the seed/phase event
   and the UDS transcript.
-- Wall cost on the cluster with `--cpu 2 --mem 3Gi`: reference runs take ~105-115 s total
-  (Renode ~60-70 s, peak RSS ~1.75-1.80 GiB), well inside the 5-minute budget. Build failure
-  reports the compiler's first error and lists the other checks "not run: build failed".
+- Wall cost on the cluster with `--cpu 2 --mem 3Gi`: reference runs take ~105-132 s total
+  (level 1 ~105-112 s, level 2 ~106-132 s; Renode ~20-28 s, Renode peak RSS ~1.56-1.66 GB,
+  container peak ~1.78-1.89 GB), well inside the 5-minute budget. Build failure reports the
+  compiler's first error and lists the other checks "not run: build failed".
 - Determinism: reference passes all 13/12 checks at every phase tried; the shift draws a
   seed (F3 fake values, UDS seed stream) and a 50 ms phase offset per run; `VG_SEED` and
   `GW_PHASE_US` replay one run.
@@ -69,5 +70,5 @@ exactly two requests).
 
 Level 1: a 2-hour lab fits the reference's ~560 added lines if the participant starts from
 the host suite and gets routing/validation first; hints 1-10. Level 2: allow 3-4 hours (or a
-hackathon half-day); hints 11-18 cover ISO-TP and UDS. Persona sessions are still to be run
+hackathon half-day); hints 11-24 cover ISO-TP and UDS. Persona sessions are still to be run
 (see `OPEN` in the worker report).
