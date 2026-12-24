@@ -34,6 +34,11 @@ lab build . --image renode-lab/<scenario>:<tag>
 - Defaults: 4 CPU, 4 GiB, 1800 s timeout; `--cpu`, `--mem`, `--timeout`, `--env K=V`,
   `--collect /path` change them. The run directory (`log.txt`, `metrics.json`, `output/`)
   is copied to `--out`; the exit code is the run's.
+- The namespace has 16 CPUs for everybody. Ask for `--cpu 2` unless the scenario is known to
+  need more, and keep to the number of parallel runs your brief gives. A run waits up to an
+  hour for room; `--timeout` only counts once it is created. `status: error:quota` (exit
+  code 2), or `status: timeout` with `container_started: null`, means the run never started:
+  repeat it, it is not a result.
 - An upload must stay under about 700 KB packed. `build/`, `.git`, `output/` and `lab-runs/`
   are left out.
 - Images: `renode-lab/base:zephyr4.4.1-renode1.16.1` (Zephyr 4.4.1 SDK, Renode 1.16.1, gcc,

@@ -81,6 +81,33 @@ def test_a_run_waits_while_the_quota_is_full_and_fits_when_room_frees() -> None:
     assert module.quota_shortfall([], "4", "4Gi") is None
 
 
+def test_a_run_that_never_gets_room_is_refused_and_not_started(monkeypatch) -> None:
+    import json
+    import types
+
+    module = load()
+    full = json.dumps({"items": [quota("16", "8Gi")]})
+    monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=full))
+    clock = iter(range(0, 100000, 50))
+    monkeypatch.setattr(module.time, "time", lambda: next(clock))
+    monkeypatch.setattr(module.time, "sleep", lambda s: None)
+    waited, error = module.wait_for_quota("2", "6Gi", 100)
+    assert waited > 100
+    assert "never started" in error and "requests.cpu" in error
+
+
+def test_a_run_gets_room_after_waiting(monkeypatch) -> None:
+    import json
+    import types
+
+    module = load()
+    answers = iter([json.dumps({"items": [quota("16", "8Gi")]}), json.dumps({"items": [quota("12", "8Gi")]})])
+    monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=next(answers)))
+    monkeypatch.setattr(module.time, "sleep", lambda s: None)
+    waited, error = module.wait_for_quota("2", "6Gi", 100)
+    assert error is None
+
+
 def test_a_run_larger_than_the_whole_quota_is_refused() -> None:
     module = load()
     assert module.quota_never_fits([quota("0", "0")], "4", "4Gi") is None

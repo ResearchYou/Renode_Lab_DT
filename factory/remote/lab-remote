@@ -270,13 +270,19 @@ def quota_never_fits(quotas: list[dict], cpu: str, mem: str) -> str | None:
     return None
 
 
+# How long a run may wait for room in the namespace quota before it is refused.
+QUEUE_LIMIT_S = 3600
+
+
 def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | None]:
     """Hold the run until the namespace quota has room for it.
 
     A pod the quota refuses sends the Job controller into its own retry backoff (up to six
     minutes between tries), so a run created into a full namespace can sit idle long after
     room frees up. Waiting here and creating the Job when it fits avoids that. Returns the
-    seconds waited and an error when the run can never fit.
+    seconds waited and an error when the run can never fit or when no room freed up within
+    limit_s. A run that never got room is an error, not a timeout of the run: creating the Job
+    into a full namespace only made it wait a second time and report `status: timeout`.
     """
     start = time.time()
     told = False
@@ -290,8 +296,11 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | Non
         if never:
             return time.time() - start, never
         short = quota_shortfall(quotas, cpu, mem)
-        if short is None or time.time() - start > limit_s:
+        if short is None:
             return time.time() - start, None
+        if time.time() - start > limit_s:
+            waited = time.time() - start
+            return waited, f"no room in the namespace quota after {waited:.0f} s ({short}); the run never started"
         if not told:
             print(f"lab: waiting for room in the namespace quota ({short})", file=sys.stderr, flush=True)
             told = True
@@ -408,9 +417,13 @@ def run_job(args: argparse.Namespace) -> int:
     kubectl("delete", "configmap", f"lab-run-{args.run_id}", "--ignore-not-found", check=False)
     # The ConfigMap goes in only once the run fits: a ConfigMap waiting without its Job looks
     # like an orphan to `gc`, and a Job whose ConfigMap is gone stays Pending forever.
-    quota_wait, never = wait_for_quota(args.cpu, args.mem, args.timeout)
+    # The wait for room has its own limit: --timeout is the time the run itself may take.
+    quota_wait, never = wait_for_quota(args.cpu, args.mem, max(args.timeout, QUEUE_LIMIT_S))
     if never:
-        emit({"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never})
+        refused = {"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never,
+                   "quota_wait_seconds": round(quota_wait, 1), "container_started": None}
+        (run_dir / "metrics.json").write_text(json.dumps(refused, indent=2, sort_keys=True) + "\n")
+        emit(refused)
         return 2
     # `create`, not `apply`: both were deleted above, and client-side apply copies the whole
     # object into an annotation capped at 256 KiB, which refused tarballs over about 190 KB.
