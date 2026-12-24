@@ -431,6 +431,52 @@ def test_contactor_under_load_is_not_reached_when_nothing_was_measured(tmp_path:
     assert not ok and detail.startswith("not reached")
 
 
+def test_limits_table_fails_on_a_constant_limit(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.changes = [c for c in sim.changes if not 28_000_000 < c[0] < 33_000_000]
+    ok, detail = run("limits-table", dump(tmp_path, sim))
+    assert not ok and "LIMITS 60.0/2.0 A, the tables give 10.0/2.0 A" in detail
+
+
+def test_limits_table_fails_when_the_charge_latch_is_dropped(tmp_path: Path) -> None:
+    """After 2 A the charge limit stays at 2 A until the table gives 12 A again; here the reported
+    cell falls back to the 6 A band and the BMU follows it."""
+    sim = Sim()
+    logs = dump(tmp_path, sim)
+    text = (tmp_path / "n1.log").read_text().splitlines()
+    out = []
+    for line in text:
+        m = check_bms.RX_LINE.match(line)
+        if m and m.group(1) == "TX" and 27_500_000 <= int(m.group(3)) <= 28_050_000:
+            payload = bytes.fromhex(m.group(4))[4:-2].replace((4185).to_bytes(2, "big"), (4160).to_bytes(2, "big"))
+            line = f"TX UP t_us={m.group(3)} {frame_hex(0x83, payload)}"
+        out.append(line)
+    (tmp_path / "n1.log").write_text("\n".join(out) + "\n")
+    ok, detail = run("limits-table", check_bms.load(tmp_path))
+    assert ok, detail  # 2 A held through the 6 A band
+    sim.changes.append((27_600_000, 600, 60))
+    n5 = dump(tmp_path, sim)[5]
+    (tmp_path / "n1.log").write_text("\n".join(out) + "\n")
+    logs = check_bms.load(tmp_path)
+    assert len(logs[5]) == len(n5)
+    ok, detail = run("limits-table", logs)
+    assert not ok and "60.0/6.0 A, the tables give 60.0/2.0 A" in detail
+
+
+def test_limits_table_allows_one_round_of_delay(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.changes = [(t + 90_000 if 27_000_000 <= t < 30_000_000 else t, d, c) for t, d, c in sim.changes]
+    ok, detail = run("limits-table", dump(tmp_path, sim))
+    assert ok, detail
+
+
+def test_limits_table_is_not_reached_without_the_f10_windows(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.sense = False
+    ok, detail = run("limits-table", dump(tmp_path, sim))
+    assert not ok and detail.startswith("not reached")
+
+
 def test_a_bmu_that_goes_quiet_does_not_stretch_the_f4_window(tmp_path: Path) -> None:
     """The CMUs stamp `FAULT F4 end` on the next frame they hear, so silence after F4 used to move
     the deadlines with it."""

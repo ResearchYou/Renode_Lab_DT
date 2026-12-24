@@ -26,5 +26,15 @@
 #define F7_MV 4300u
 #define F7_START_TICK 3340u
 #define F7_END_TICK 3540u
+/* F10: a sagging sense harness. Cell 7 reads 4.185 V (charge table: 2 A), later cell 6 reads
+ * 2.950 V (discharge table: 10 A). Neither reaches a protection threshold (4.200, 2.850 V). */
+#define F10_HIGH_CELL 2
+#define F10_HIGH_MV 4185u
+#define F10_HIGH_START_TICK 2700u
+#define F10_HIGH_END_TICK 2800u
+#define F10_LOW_CELL 1
+#define F10_LOW_MV 2950u
+#define F10_LOW_START_TICK 2860u
+#define F10_LOW_END_TICK 2960u
 
 #endif
