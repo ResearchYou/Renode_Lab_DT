@@ -94,8 +94,13 @@ A mutation matrix cannot test the statement. In QuakeNet's first round three per
 three different detectors hit the same false alarm at about 26 s, because the confirmation rule
 was only in a hint (P/quakenet:31, 43-45).
 
-`[CITE: mutation testing, equivalent mutants and mutation adequacy]`
-`[CITE: automated assessment of programming assignments, test-suite quality]`
+Testing a grader with mutants of the reference is not new: it was proposed for automatic graders in
+[@clegg2019simulating] and is used at scale in [@challen2025accelerating]. On mutation testing in
+general, equivalent mutants and the relation of mutants to real faults see [@jia2011analysis],
+[@straubinger2024empirical] and [@just2014mutants]; on kills for the right reason and on unstable kills
+see [@bartocci2023property] and [@shi2019mitigating]. On automated assessment and the quality of
+its test suites see [@messer2024automated], [@clegg2020influence] and [@wrenn2018who]. The comparison
+is in [related-work.md](related-work.md), sections 1 and 2.
 
 ## 4. Evidence, and the split between host and target
 
@@ -151,7 +156,7 @@ Zero failures in *n* draws is not proof of a zero rate. With 129 passes and no f
 "rule of three" bounds the failure rate at about 3/129 = 2.3 % with 95 % confidence, if the draws
 are independent. With 20 draws the bound is about 14 % (1 - 0.05^(1/20)). So the 20-draw rule
 finds gross defects; it does not show that a grader is fair to one student in a hundred.
-`[CITE: rule of three, confidence bound for zero observed events]`
+The rule of three and the exact bound are from [@hanley1983nothing].
 
 ## 6. Phase and seed sweeps
 
@@ -201,8 +206,12 @@ describe the intended repair (L:1152-1154).
 **What it does not measure.** Difficulty for a human. That was noted after 23 of 23 sessions
 passed without a hint (L:656-659). [results-personas.md](results-personas.md) gives the evidence.
 
-`[CITE: LLM-simulated participants in usability or education studies, and their criticism]`
-`[CITE: System Usability Scale, original paper and interpretation of scores]`
+Simulated students have been used to test task descriptions [@nguyen2025synthesizing], and simulated
+users to rehearse usability studies [@lu2025uxagent]. The criticism concerns exactly the technique used
+here, a capable model prompted to be less capable: [@yuan2026towards], [@scarlatos2026simulated],
+[@zhong2025cognitive]. For the questionnaire see the retrospective by the author of the scale
+[@brooke2013sus] and, for reading a score, [@bangor2009determining]. The original paper of 1996 was not
+opened and is not cited.
 
 ## 9. How findings were checked
 
