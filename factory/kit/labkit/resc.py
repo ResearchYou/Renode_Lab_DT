@@ -72,6 +72,8 @@ class Resc:
     def __init__(self) -> None:
         self._lines: list[str] = []
         self._planned = 0.0
+        self._machines = 0
+        self._released: int | None = None  # machines that existed when the real-time hold was lifted
 
     def comment(self, text: str) -> Resc:
         self._lines.append(f"# {text}")
@@ -91,6 +93,7 @@ class Resc:
 
     def mach_create(self, name: str) -> Resc:
         self._lines.append(f'mach create "{name}"')
+        self._machines += 1
         return self
 
     def mach_set(self, name: str) -> Resc:
@@ -121,6 +124,17 @@ class Resc:
         self._lines.append("emulation SetGlobalSerialExecution true")
         return self
 
+    def lift_realtime_hold(self) -> Resc:
+        """Let virtual time run ahead of the host's clock; without it an idle CPU sleeps until they agree.
+
+        Renode sets the flag on the machines that exist at that moment, and one machine that still
+        sleeps holds all others back: call it after the last ``mach_create``, and again after a
+        machine that is created between two ``run_for``. Which scenarios may use it: RUNTIME.md.
+        """
+        self._lines.append("emulation SetGlobalAdvanceImmediately true")
+        self._released = self._machines
+        return self
+
     def _hub(self, kind: str, hub: str, connections: list[tuple[str, str]]) -> None:
         self._lines.append(f'emulation Create{kind}Hub "{hub}"')
         for machine, uart in connections:
@@ -136,6 +150,9 @@ class Resc:
         return self
 
     def run_for(self, seconds: float) -> Resc:
+        if self._released is not None and self._released != self._machines:
+            raise ValueError("a machine was created after lift_realtime_hold: call it again, or Renode "
+                             "holds that machine, and with it the run, to real time")
         self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
         self._planned += seconds
         return self
