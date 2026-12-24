@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 20:19
+Last update: 2026-12-24 21:17
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -69,6 +69,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
 | ps11 PressGuard: two levels (level 1 about 220 lines), the dwell rule, fault O9 anchored to the press state, report detail, per-level mutants | FEP | `8ddbc80e-501c-4ce2-be6f-a77f5a9390f9` | 19:38 | 270 min (00:08), 60 pods | `w15-ps11.txt`, `ps11.md` |
 | qd09 UnderDeck: the accuracy requirement from 2,000 offline seeds, barometer fault once at 6 m, two levels, gain family, final matrix | FEP | `e26da810-c911-4f0f-99d5-bafd3c8297be` | 20:19 | 270 min, 30 pods | `w15-qd09.txt`, `qd09.md` |
+| ph03 persona harness: the typing clock counts typed lines (deleting and moving are free), effect on recorded rounds | FEP | `0ae6f2c3-2635-4586-9e2a-58f4eca6f0fc` | 21:17 | 90 min, no runs | `w15-ph03.txt`, `ph03.md`, worktree `~/lab-wt/harness3` (`dev/persona-typed-lines`); merge only when no session runs |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -165,7 +166,15 @@ family ran with a broken pack. Next: qd09 (`w15-qd09.txt`): the requirement from
 statistics (2,000 offline seeds, expected 0.20 m), the barometer fault once at 6 m, two levels
 (level 1 = controller, about 160 lines).
 
-Queue for run-heavy slots, in order: sp12, vg05, aql16. Out: bms11, hc14, ps11, qd09, two persona sessions (six streams), the gt20 reviewer runs.
+**gt20 reviewed 21:17: `ghosttag:gt20` is the GhostTag persona image.** Reference 10 of 10 at
+four reviewer draws, round 13's attack fails recovery, 16 of 17 mutants killed at sector 0 and
+the same rows at sector 8; `arch_rollover_wrong_page` survives (no page fills in a run): gt21.
+Round 14 (tag `gt14`, five personas) runs since 21:17 as `chain5-rounds.sh`.
+
+**AquaLine round 5 (`aql15`) done 19:56:** six of six on the first run, mean SUS 75.8; the level
+is at its ceiling (write-up in the README).
+
+Queue for run-heavy slots, in order: sp12, vg05, aql16. Then gt21 (brief to write). Out: bms11, hc14, ps11, qd09, two persona sessions (six streams), the gt20 reviewer runs.
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing

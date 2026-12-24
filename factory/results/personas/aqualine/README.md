@@ -78,3 +78,43 @@ lines against 160 here) this gives the two ends of the scale for the same person
 | `control_cycle` rate and `dt` from `now_us` not stated | Ana | Real | aql14 addition |
 | Which check belongs to which fault window in the report timeline | Andrei | Real | aql14 addition |
 | Zephyr project files against STM32CubeIDE/Keil; Python-like pseudocode | Andrei, Darius | The persona's background; the pseudocode request is covered by the anti-windup item | none |
+
+## Round 5: `aql15` (2026-12-24 19:39 to 19:56 relay time; branch `aqualine/recovered` e217f1d)
+
+Image `renode-lab/aqualine:aql15` (mirror judged by allowed age, start phase drawn per run).
+150-minute sessions in 30-minute blocks, first round with the block allowance (a block holds
+at most twice the persona's pace in changed lines). Directories `aql15--*`.
+
+| Persona | Minutes at pass | Twin runs | Changed lines per block | Hints | Difficulty | SUS |
+|---|---|---|---|---|---|---|
+| Ana Georgescu | 43.8 | 1 (27/27) | 175 | 0 | 2 | 87.5 |
+| Andrei Ionescu | 49.4 | 1 (27/27) | 173 | 0 | 2 | 67.5 |
+| Cristian Neagu (novice) | 55.2 | 1 (27/27) | 138 | 0 | 3 | 75.0 |
+| Darius Stan (novice) | 54.0 | 1 (27/27) | 54 | 0 | 2 | 70.0 |
+| Ioana Popescu | 105.8 | 1 (27/27) | 76, 58 | 0 | 3 | 77.5 |
+| Sofia Martins | 46.7 | 1 (27/27) | 70, 0 | 0 | 3 | 77.5 |
+
+Six of six passed on the first twin run, without a hint, as in round 4. Mean SUS 75.8.
+
+### Findings
+
+1. **The level is at its ceiling for these personas.** Two rounds in a row every persona
+   passes on the first run; the novices rate the difficulty 2 and 3 of 5. The participant
+   writes four control functions (189 changed lines in the reference, 54 in Darius's dense
+   version) and the statement gives the laws as pseudocode ("the pseudocode made it easy").
+   The Modbus master, which the scenario is named for, is given. The round separates the
+   personas only by clock time (44 to 106 minutes). For a course this is a first lab; as a
+   measuring instrument it cannot show a statement defect that costs less than one run.
+   Follow-up: a level 2 in which the participant writes the master's polling and error
+   handling (sized in aql16, report only).
+2. **The block allowance was the personas' main obstacle, and partly for a wrong reason.**
+   Five of six name it as a stuck point (10 to 30 minutes): the clock counted added plus
+   removed lines, so replacing the starter's stubs charged for the stubs. They put the
+   starter's comments back to get under the limit. The allowance did what it is for
+   (nobody ended without a run; Ioana split her work over two blocks), but deleting must be
+   free and moving code must not be typing (ph03).
+3. Statement: PI gains are per virtual second, not per plant minute (Ana); "latch" is not in
+   the glossary and the anti-windup sentence with the parenthesis is hard to parse (Sofia);
+   level 0 doubles as "invalid" (Ana).
+4. A twin run takes about three minutes, which Andrei compares unfavourably with flashing a
+   board.
