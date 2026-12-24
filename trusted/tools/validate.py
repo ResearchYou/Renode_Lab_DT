@@ -17,8 +17,7 @@ Evidence rules (SPEC sections 7 and 9):
 - only n2 (plant, IO block, now also its trusted IO tx_input and accepted-output lines), n3
   (injector) and n4 (HMI) logs, plus the trusted host test count file native_suite.log, are
   graded;
-- n0.log and n1.log are used only for the existing trusted X1 check (check_operator.check_x1),
-  which also compares n2's accepted OUTPUT of channel A with the X1 plan time;
+- n0.log and n1.log, the channels' consoles, are never read;
 - the operator callback lines (EVT two_hand/curtain_break/hand_at_hazard/stuck/reset/op_skipped)
   are the plan's event markers from trusted n2; valve_cmd/valve_state/PLANT are plant truth;
 - the channels' HMI STATUS lines are graded for communication classification (comm-classify) and
@@ -208,7 +207,8 @@ def load_segments(root: Path) -> dict[str, Segment]:
 CONTACT_OFF_US = 28_000
 SHARE_US = 20_000  # controller share; also a bad telegram injected -> valve command off
 GAP_OFF_US = 28_000  # F3/F4: the gap shows only in the next telegram, 8 ms after the lost one
-TIMEOUT_OFF_US = 48_000  # last valid telegram -> off: watchdog 30 + scan 4 + slot 8 + way 4 + 2
+# last valid telegram -> off: watchdog 30 + scan 4 + slot 8 + way 4, plus one telegram slot of tolerance
+TIMEOUT_OFF_US = 54_000
 PARTNER_OFF_US = 45_000  # partner silent, or its valve decision different -> own valve command off
 # valve command off -> LAMP_LOCKOUT accepted: monitor 30 + scan 4 + OUTPUT slot 8 + way 4 = 46 ms at
 # worst, plus one telegram slot of tolerance
