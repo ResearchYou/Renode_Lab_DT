@@ -24,10 +24,10 @@ no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
 noint: always=gust-rejection,native-tests sometimes=failsafe-landing
 range_invalid_used: always=- sometimes=- class=not_applicable
 rangefinder_ignored: always=- sometimes=- class=not_applicable
-short_constant_hover: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
+short_constant_hover: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
 short_loop_no_control: always=- sometimes=- class=not_applicable
 short_p_baro: always=- sometimes=- class=not_applicable
-short_timer_failsafe: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
+short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
 step_every_second: always=- sometimes=- class=not_applicable
 step_every_second_no_write: always=- sometimes=- class=not_applicable
 stuck_after_25: always=- sometimes=- class=not_applicable
