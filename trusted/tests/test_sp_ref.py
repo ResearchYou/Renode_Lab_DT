@@ -8,6 +8,7 @@ usage:
 from __future__ import annotations
 
 import importlib.util
+import struct
 import sys
 from pathlib import Path
 from typing import Any
@@ -120,6 +121,29 @@ def test_header_pack_parse_and_checks() -> None:
     bad = bytearray(image)
     bad[ref.HEADER_SIZE] ^= 0xFF
     assert ref.image_check(bytes(bad), ref.SLOT_A) == ref.IMAGE_ERR_HASH
+
+
+def test_journal_pack_unpack_roundtrip() -> None:
+    rec = ref.JournalRecord(
+        generation=0x01020304, active_slot=1, pending_slot=0, trial=1, attempts=2,
+        security_counter=5, ota_image_id=4, ota_progress=13456)
+    packed = ref.journal_pack(rec)
+    assert len(packed) == ref.JOURNAL_RECORD_SIZE == 32
+    assert ref.journal_valid(packed)
+    unpacked = ref.journal_unpack(packed)
+    assert unpacked.magic == ref.JOURNAL_MAGIC
+    assert unpacked.generation == rec.generation
+    assert unpacked.active_slot == rec.active_slot
+    assert unpacked.pending_slot == rec.pending_slot
+    assert unpacked.trial == rec.trial
+    assert unpacked.attempts == rec.attempts
+    assert unpacked.security_counter == rec.security_counter
+    assert unpacked.ota_image_id == rec.ota_image_id
+    assert unpacked.ota_progress == rec.ota_progress
+    assert unpacked.crc32 == struct.unpack_from("<I", packed, 0x18)[0]
+    assert unpacked.crc32 == ref.crc32(packed[:0x18])
+    with pytest.raises(ValueError):
+        ref.journal_unpack(packed[:28])
 
 
 def test_journal_newest_skips_torn_record() -> None:
