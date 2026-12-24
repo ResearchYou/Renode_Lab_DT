@@ -1,0 +1,17 @@
+# Asks for a reset from a hook on FLASH_CR at the 200th access after the start and logs every
+# access: the lines after "cut" are what the CPU still did before the reset took effect.
+include @/workspace/harness/renode/peripherals/MockUSBHIDHost.cs
+EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
+mach create "token"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+macro reset
+"""
+    sysbus LoadELF @/tmp/hook/token.elf
+    python "f=open('/tmp/hook/cut.log','a'); f.write('power-on'+chr(10)); f.close()"
+"""
+runMacro $reset
+sysbus.mockUsb LoadScript "/tmp/hook/script.txt"
+sysbus SetHookBeforePeripheralWrite sysbus.flash_controller "f=open('/tmp/hook/cut.log','a+'); f.seek(0); n=f.read().count(chr(10)); f.write(str(offset)+' '+str(value)+(' cut' if n==200 else '')+chr(10)); f.close(); from Antmicro.Renode.Core import EmulationManager; [m.RequestReset() for m in EmulationManager.Instance.CurrentEmulation.Machines if n==200]"
+emulation RunFor "00:00:01"
+quit
