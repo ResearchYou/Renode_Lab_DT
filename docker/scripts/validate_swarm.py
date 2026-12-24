@@ -8,6 +8,35 @@ import os
 import re
 from pathlib import Path
 
+try:
+    from ghosttag_journal import (
+        JOURNAL_SIZE,
+        expected_boot,
+        payload_eid,
+        ratchet_to_epoch,
+        record_summary,
+        scan_journal,
+    )
+except ImportError:  # pragma: no cover - direct import in some test setups
+    import importlib.util
+
+    _journal_path = Path(__file__).resolve().with_name("ghosttag_journal.py")
+    _spec = importlib.util.spec_from_file_location("ghosttag_journal", _journal_path)
+    _journal = importlib.util.module_from_spec(_spec)
+    assert _spec.loader is not None
+    _spec.loader.exec_module(_journal)
+    JOURNAL_SIZE = _journal.JOURNAL_SIZE
+    expected_boot = _journal.expected_boot
+    payload_eid = _journal.payload_eid
+    ratchet_to_epoch = _journal.ratchet_to_epoch
+    record_summary = _journal.record_summary
+    scan_journal = _journal.scan_journal
+
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
+JOURNAL_RESET_MARKERS = ("GT20-JOURNAL-RESET-BEGIN", "GT20-JOURNAL-RESET-END")
+JOURNAL_END_MARKERS = ("GT20-JOURNAL-END-BEGIN", "GT20-JOURNAL-END-END")
+HEX_BYTE = re.compile(r"0x([0-9a-fA-F]{2})\b")
+
 
 OUTPUT = Path(os.environ.get("OUTPUT_DIR", "/workspace/output"))
 TAG_COUNT = int(os.environ.get("TAG_COUNT", "6"))
@@ -378,11 +407,16 @@ def boot_evidence(tag_lines: list[str]) -> tuple[list[tuple[int, int]], list[str
     return list(energy_epochs.items()), duplicates
 
 
-def energy_check(tag_lines: list[str]) -> tuple[bool, str, int | None]:
-    """Check the energy lines on the trusted counts main.c prints.
+def energy_check(
+    tag_lines: list[str], end_scan=None
+) -> tuple[bool, str, int | None]:
+    """Compute energy from the trusted counters main.c prints.
 
-    main.c prints its own counter values once per epoch; a participant line
-    that repeats the same epoch is a duplicate and is not merged with it.
+    main.c prints its own per-boot write/erase/advertisement counters once per
+    epoch; the participant's units= value on the same line is only a claim.
+    Cumulative write and erase counters across the boots in tag-sample.log are
+    the source of truth, and the newest committed flash record must agree with
+    them.  The reported claim is compared with that trusted value and reported.
     """
     events = [match for line in tag_lines if (match := ENERGY.search(line))]
     if not events:
@@ -390,26 +424,69 @@ def energy_check(tag_lines: list[str]) -> tuple[bool, str, int | None]:
     accepted, duplicates = boot_evidence(tag_lines)
     if duplicates:
         return False, duplicates[0], None
+
+    boot = 0
+    lines_by_boot: dict[int, list[re.Match]] = {}
+    for line in tag_lines:
+        if BOOT_LINE_PATTERN.search(line):
+            boot += 1
+            continue
+        match = ENERGY.search(line)
+        if match:
+            lines_by_boot.setdefault(boot, []).append(match)
+
+    boot_writes: dict[int, int] = {}
+    boot_erases: dict[int, int] = {}
+    for boot_index, matches in lines_by_boot.items():
+        boot_writes[boot_index] = max(int(m.group("writes")) for m in matches)
+        boot_erases[boot_index] = max(int(m.group("erases")) for m in matches)
+
+    prior_writes: dict[int, int] = {}
+    prior_erases: dict[int, int] = {}
+    running_writes = 0
+    running_erases = 0
+    for boot_index in sorted(lines_by_boot):
+        prior_writes[boot_index] = running_writes
+        prior_erases[boot_index] = running_erases
+        running_writes += boot_writes[boot_index]
+        running_erases += boot_erases[boot_index]
+
+    trusted_events: list[tuple[int, int, int, int, int, int]] = []
+    for boot_index, matches in lines_by_boot.items():
+        for match in matches:
+            epoch = int(match.group("epoch"))
+            writes = prior_writes[boot_index] + int(match.group("writes"))
+            erases = prior_erases[boot_index] + int(match.group("erases"))
+            advertisements = int(match.group("advertisements"))
+            reported = int(match.group("units"))
+            trusted = energy_units(writes, erases, advertisements)
+            trusted_events.append(
+                (epoch, writes, erases, advertisements, reported, trusted)
+            )
+    trusted_events.sort()
+
     by_epoch = {int(match.group("epoch")): match for match in events}
     reported_units = max(int(match.group("units")) for match in events)
-    trusted_writes = max(int(match.group("writes")) for match in events)
-    trusted_erases = max(int(match.group("erases")) for match in events)
-    floor = max(
-        energy_units(
-            int(match.group("writes")),
-            int(match.group("erases")),
-            int(match.group("advertisements")),
-        )
-        for match in events
-    )
+    trusted_writes = max(item[1] for item in trusted_events)
+    trusted_erases = max(item[2] for item in trusted_events)
+    floor = max(item[5] for item in trusted_events)
     shown_units = max(reported_units, floor)
-    for epoch in sorted(by_epoch):
-        match = by_epoch[epoch]
-        writes = int(match.group("writes"))
-        erases = int(match.group("erases"))
-        advertisements = int(match.group("advertisements"))
-        reported = int(match.group("units"))
-        needed = energy_units(writes, erases, advertisements)
+    if floor > ENERGY_BUDGET:
+        return (
+            False,
+            f"trusted units={floor}/{ENERGY_BUDGET} exceed the budget "
+            f"(trusted writes={trusted_writes} erases={trusted_erases})",
+            shown_units,
+        )
+
+    for epoch, writes, erases, advertisements, reported, needed in trusted_events:
+        if reported > ENERGY_BUDGET:
+            return (
+                False,
+                f"reported units={reported}/{ENERGY_BUDGET} exceed the budget "
+                f"(trusted writes={writes} erases={erases})",
+                shown_units,
+            )
         if reported < needed:
             return (
                 False,
@@ -418,27 +495,331 @@ def energy_check(tag_lines: list[str]) -> tuple[bool, str, int | None]:
                 f"(trusted writes={writes} erases={erases})",
                 shown_units,
             )
-    if floor > ENERGY_BUDGET:
-        return (
-            False,
-            f"trusted units={floor}/{ENERGY_BUDGET} exceed the budget "
-            f"(trusted writes={trusted_writes} erases={trusted_erases})",
-            shown_units,
-        )
+        if reported != needed:
+            return (
+                False,
+                f"reported units={reported}/{ENERGY_BUDGET} at epoch={epoch} "
+                f"does not equal trusted units={needed}/{ENERGY_BUDGET} "
+                f"(trusted writes={writes} erases={erases})",
+                shown_units,
+            )
     if reported_units > ENERGY_BUDGET:
-        # problem.md: the budget is checked from the units= line main.c prints.
         return (
             False,
             f"reported units={reported_units}/{ENERGY_BUDGET} exceed the budget "
             f"(trusted writes={trusted_writes} erases={trusted_erases})",
             shown_units,
         )
+    if end_scan is not None and end_scan.newest is not None:
+        record = end_scan.newest
+        if trusted_writes != 2 * record.generation:
+            return (
+                False,
+                f"trusted writes={trusted_writes} do not match end flash record "
+                f"page {record.page} slot {record.slot} generation "
+                f"{record.generation} (expected {2 * record.generation} writes)",
+                shown_units,
+            )
+        if trusted_erases != record.erase_count:
+            return (
+                False,
+                f"trusted erases={trusted_erases} do not match end flash record "
+                f"page {record.page} slot {record.slot} generation "
+                f"{record.generation} erase_count {record.erase_count}",
+                shown_units,
+            )
     return (
         True,
         f"units={reported_units}/{ENERGY_BUDGET} "
+        f"trusted units={floor}/{ENERGY_BUDGET} "
         f"trusted writes={trusted_writes} erases={trusted_erases}",
         reported_units,
     )
+
+
+def extract_journal_dump(text: str, start_marker: str, end_marker: str) -> tuple[bytes | None, str]:
+    clean = ANSI_ESCAPE.sub("", text)
+    lines = clean.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if start_marker in line:
+            start = index
+            break
+    if start is None:
+        return None, f"marker {start_marker} not found in renode.log"
+    end = None
+    for index in range(start + 1, len(lines)):
+        if end_marker in lines[index]:
+            end = index
+            break
+    if end is None:
+        return None, f"marker {end_marker} not found after {start_marker}"
+    payload = "\n".join(lines[start + 1 : end])
+    values = [int(match, 16) for match in HEX_BYTE.findall(payload)]
+    if len(values) != JOURNAL_SIZE:
+        return (
+            None,
+            f"journal dump between {start_marker} and {end_marker} has "
+            f"{len(values)} bytes, expected {JOURNAL_SIZE}",
+        )
+    return bytes(values), ""
+
+
+def split_tag_boots(tag_lines: list[str]) -> list[dict]:
+    boots: list[dict] = []
+    current: dict | None = None
+    for line in tag_lines:
+        if BOOT_LINE_PATTERN.search(line):
+            current = {
+                "states": [],
+                "rotates": [],
+                "energies": [],
+                "fatal": [],
+            }
+            boots.append(current)
+            continue
+        if current is None:
+            continue
+        state = STATE.search(line)
+        if state:
+            current["states"].append(state)
+        rotate = ROTATE.search(line)
+        if rotate:
+            current["rotates"].append(int(rotate.group("epoch")))
+        energy = ENERGY.search(line)
+        if energy:
+            current["energies"].append(energy)
+        if "FATAL" in line:
+            current["fatal"].append(line)
+    return boots
+
+
+def journal_recovery_check(
+    tag_lines: list[str],
+    renode_text: str,
+    gateway_sightings: list[tuple[int, int, int, int]],
+    tag_fatal_lines: list[str],
+    duplicate_evidence: list[str],
+) -> tuple[bool, str, list[int]]:
+    """Judge the journal from the trusted flash dumps and the gateway witness.
+
+    ``gateway_sightings`` is a list of (gateway, tag, epoch, eid).
+    Returns (passed, detail, recovered_epochs).
+    """
+    boots = split_tag_boots(tag_lines)
+    state_events = [STATE.search(line) for line in tag_lines]
+    state_events = [match for match in state_events if match]
+    recovered_epochs = [
+        int(match.group("epoch"))
+        for match in state_events
+        if match.group("recovered") == "1"
+    ]
+    emitted_epochs = [int(match.group("epoch")) for match in state_events]
+    emitted_epochs.extend(
+        int(match.group("epoch"))
+        for line in tag_lines
+        if (match := ROTATE.search(line))
+    )
+    if duplicate_evidence:
+        return False, duplicate_evidence[0], recovered_epochs
+    if tag_fatal_lines:
+        return (
+            False,
+            "the tag stopped after the power cut: " + tag_fatal_lines[0],
+            recovered_epochs,
+        )
+    reset_bytes, reset_error = extract_journal_dump(
+        renode_text, *JOURNAL_RESET_MARKERS
+    )
+    if reset_bytes is None:
+        return False, f"reset journal dump unavailable: {reset_error}", recovered_epochs
+    end_bytes, end_error = extract_journal_dump(renode_text, *JOURNAL_END_MARKERS)
+    if end_bytes is None:
+        return False, f"end journal dump unavailable: {end_error}", recovered_epochs
+    reset_scan = scan_journal(reset_bytes)
+    end_scan = scan_journal(end_bytes)
+    expected = expected_boot(reset_scan)
+    summary = record_summary(reset_scan)
+    expected_epoch = expected["epoch"]
+
+    if len(boots) < 2 or not boots[-1]["states"]:
+        return (
+            False,
+            f"no GHOST_STATE_READY after the power cut; {summary}; "
+            f"expected epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    post = boots[-1]
+    state = post["states"][0]
+    got_epoch = int(state.group("epoch"))
+    got_lease = int(state.group("lease"))
+    got_generation = int(state.group("generation"))
+    got_recovered = state.group("recovered") == "1"
+
+    if got_epoch != expected_epoch:
+        return (
+            False,
+            f"post-reset epoch={got_epoch} does not match reset flash: "
+            f"{summary}; expected epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    if got_recovered != expected["recovered"]:
+        return (
+            False,
+            f"post-reset recovered={int(got_recovered)} does not match reset "
+            f"flash: {summary}; expected recovered={int(expected['recovered'])} "
+            f"at epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    if got_generation != expected["generation"]:
+        return (
+            False,
+            f"post-reset generation={got_generation} does not match reset "
+            f"flash: {summary}; expected generation={expected['generation']} "
+            f"at epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    if got_lease != expected["lease_end"]:
+        return (
+            False,
+            f"post-reset lease_end={got_lease} does not match reset flash: "
+            f"{summary}; expected lease_end={expected['lease_end']} "
+            f"at epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    if len(emitted_epochs) != len(set(emitted_epochs)):
+        duplicates = sorted(
+            {epoch for epoch in emitted_epochs if emitted_epochs.count(epoch) > 1}
+        )
+        return (
+            False,
+            f"epoch {duplicates[0]} was emitted twice across the reset; {summary}; "
+            f"expected epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    post_epochs = [got_epoch]
+    post_epochs.extend(post["rotates"])
+    for epoch in post_epochs:
+        if epoch < expected_epoch:
+            return (
+                False,
+                f"post-reset epoch={epoch} is below expected epoch="
+                f"{expected_epoch} from {summary}",
+                recovered_epochs,
+            )
+
+    if end_scan.newest is None:
+        return (
+            False,
+            f"end flash has no committed record; expected a committed record "
+            f"generation={expected['generation']} resume_epoch="
+            f"{expected['lease_end']} after {summary}",
+            recovered_epochs,
+        )
+    by_generation = {record.generation: record for record in end_scan.records}
+    boot_record = by_generation.get(expected["generation"])
+    if boot_record is None or boot_record.resume_epoch != expected["lease_end"]:
+        newest = end_scan.newest
+        if boot_record is None:
+            return (
+                False,
+                f"end flash has no committed record generation="
+                f"{expected['generation']} resume_epoch={expected['lease_end']}; "
+                f"newest is page {newest.page} slot {newest.slot} generation "
+                f"{newest.generation} resume_epoch {newest.resume_epoch}",
+                recovered_epochs,
+            )
+        return (
+            False,
+            f"end flash record page {boot_record.page} slot {boot_record.slot} "
+            f"generation {boot_record.generation} has resume_epoch "
+            f"{boot_record.resume_epoch}, expected {expected['lease_end']} "
+            f"for epoch={expected_epoch}",
+            recovered_epochs,
+        )
+    newest = end_scan.newest
+    max_post_epoch = max(post_epochs)
+    if newest.resume_epoch <= max_post_epoch:
+        return (
+            False,
+            f"end flash newest record page {newest.page} slot {newest.slot} "
+            f"generation {newest.generation} resume_epoch {newest.resume_epoch} "
+            f"does not cover post-reset epoch={max_post_epoch}",
+            recovered_epochs,
+        )
+    if newest.generation < expected["generation"]:
+        return (
+            False,
+            f"end flash newest record page {newest.page} slot {newest.slot} "
+            f"generation {newest.generation} is older than expected "
+            f"generation={expected['generation']} at epoch={expected_epoch}",
+            recovered_epochs,
+        )
+
+    if reset_scan.newest is not None:
+        record = reset_scan.newest
+        key_at_expected = ratchet_to_epoch(
+            record.key, record.resume_epoch, expected_epoch
+        )
+        reset_tag = TAG_BASE + 1
+        post_sightings = [
+            sighting
+            for sighting in gateway_sightings
+            if sighting[1] == reset_tag and sighting[2] >= expected_epoch
+        ]
+        if not any(sighting[2] == expected_epoch for sighting in post_sightings):
+            seen_epochs = sorted({sighting[2] for sighting in post_sightings})
+            return (
+                False,
+                f"gateway saw no post-reset packet for tag {reset_tag} at "
+                f"epoch={expected_epoch}; {summary}; gateway epochs={seen_epochs}",
+                recovered_epochs,
+            )
+        expected_eid = payload_eid(key_at_expected, expected_epoch, SECTOR)
+        matching = [
+            sighting
+            for sighting in post_sightings
+            if sighting[2] == expected_epoch
+        ]
+        if not any(sighting[3] == expected_eid for sighting in matching):
+            got_eid = matching[0][3]
+            return (
+                False,
+                f"gateway tag {reset_tag} epoch={expected_epoch} "
+                f"eid={got_eid:016x} does not match reset flash record page "
+                f"{record.page} slot {record.slot} generation {record.generation} "
+                f"resume_epoch {record.resume_epoch} key eid={expected_eid:016x}",
+                recovered_epochs,
+            )
+        for sighting in post_sightings:
+            epoch = sighting[2]
+            if epoch > 1_000_000:
+                return (
+                    False,
+                    f"gateway tag {reset_tag} epoch={epoch} is above 1,000,000 "
+                    f"from {summary}",
+                    recovered_epochs,
+                )
+            key = ratchet_to_epoch(key_at_expected, expected_epoch, epoch)
+            expected_sight_eid = payload_eid(key, epoch, SECTOR)
+            if sighting[3] != expected_sight_eid:
+                return (
+                    False,
+                    f"gateway tag {reset_tag} epoch={epoch} "
+                    f"eid={sighting[3]:016x} does not match the journal key "
+                    f"chain from page {record.page} slot {record.slot} "
+                    f"generation {record.generation} resume_epoch "
+                    f"{record.resume_epoch} (expected eid={expected_sight_eid:016x})",
+                    recovered_epochs,
+                )
+    detail = (
+        f"recovered_epochs={recovered_epochs} "
+        f"unique_epochs={len(set(emitted_epochs))} "
+        f"trusted journal: {summary}; epoch={expected_epoch} "
+        f"end record page {newest.page} slot {newest.slot} generation "
+        f"{newest.generation} resume_epoch {newest.resume_epoch}"
+    )
+    return True, detail, recovered_epochs
 
 
 def main() -> int:
@@ -492,6 +873,7 @@ def main() -> int:
     ready_gateways: set[int] = set()
     summaries: dict[int, dict[str, int]] = {}
     fatal_lines: list[str] = []
+    gateway_sightings: list[tuple[int, int, int, int]] = []
 
     for gateway in range(GATEWAY_COUNT):
         path = OUTPUT / f"gateway-{gateway}.log"
@@ -508,6 +890,14 @@ def main() -> int:
                 seen_tags.add(tag)
                 if match.group("rotated") == "1":
                     rotated_tags.add(tag)
+                gateway_sightings.append(
+                    (
+                        gateway,
+                        tag,
+                        int(match.group("epoch")),
+                        int(match.group("eid"), 16),
+                    )
+                )
             match = SUMMARY.search(line)
             if match:
                 summaries[gateway] = {
@@ -547,17 +937,20 @@ def main() -> int:
         for line in tag_lines
         if (match := ROTATE.search(line))
     )
-    recovered_epochs = [
-        int(match.group("epoch"))
-        for match in state_events
-        if match.group("recovered") == "1"
-    ]
-    energy_ok, energy_detail, energy_units = energy_check(tag_lines)
+    renode_text = ""
+    renode_path = OUTPUT / "renode.log"
+    if renode_path.exists():
+        renode_text = renode_path.read_text(encoding="utf-8", errors="replace")
+    end_bytes, _ = extract_journal_dump(renode_text, *JOURNAL_END_MARKERS)
+    end_scan = scan_journal(end_bytes) if end_bytes is not None else None
+    energy_ok, energy_detail, energy_units = energy_check(tag_lines, end_scan=end_scan)
     _, duplicate_evidence = boot_evidence(tag_lines)
-    monotonic_after_cut = len(duplicate_evidence) == 0 and (
-        bool(recovered_epochs)
-        and max(recovered_epochs) >= 16
-        and len(emitted_epochs) == len(set(emitted_epochs))
+    monotonic_after_cut, recovery_detail, recovered_epochs = journal_recovery_check(
+        tag_lines,
+        renode_text,
+        gateway_sightings,
+        tag_fatal_lines,
+        duplicate_evidence,
     )
 
     fleet_alive = (
@@ -594,14 +987,7 @@ def main() -> int:
         (
             "power-cut recovery never reuses a ratchet epoch",
             monotonic_after_cut,
-            ("the tag stopped after the power cut: " if tag_fatal_lines else "")
-            + (duplicate_evidence[0] if duplicate_evidence else "")
-            + (
-                f"recovered_epochs={recovered_epochs} "
-                f"unique_epochs={len(set(emitted_epochs))}"
-                if state_events
-                else "no persistent state evidence"
-            ),
+            recovery_detail,
         ),
         ("flash and advertising energy stays within budget", energy_ok, energy_detail),
         (

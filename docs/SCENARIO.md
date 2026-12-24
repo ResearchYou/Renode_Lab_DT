@@ -150,10 +150,16 @@ deterministic:
 2. At virtual time 0, 6 authorized tags, 3 observer gateways, and 1
    unregistered clone boot and advertise/scan.
 3. At virtual second 3 (`emulation RunFor "00:00:03"`), the harness selects
-   `tag-<sector*tag_count+1>` (tag-1 for sector 0) and executes `machine Reset`.
-   RAM state is lost; the nonvolatile journal remains, so tag 1 must recover
-   from the newest committed record, resume at the reserved future epoch
-   (epoch 16 on the reference), and never repeat an emitted epoch.
+   `tag-<sector*tag_count+1>` (tag-1 for sector 0), leaves a torn uncommitted
+   slot at page 0 slot 1 after the newest committed record (the power-cut
+   journal fault), dumps tag-1's 8 KiB flash from Renode unmodified
+   (`GT20-JOURNAL-RESET-*`), and executes `machine Reset`. RAM state is lost;
+   the nonvolatile journal remains, so tag 1 must recover from the newest
+   committed record, apply the two-lease uncertain-slot skip (resume epoch 48
+   on the reference instead of 16), and never repeat an emitted epoch.  At the
+   end of the run Renode dumps tag-1's flash again (`GT20-JOURNAL-END-*`) for
+   the validator, which decodes both images and checks the boot epoch, the
+   committed lease records, and the gateway's epoch/EID witness.
 4. Immediately after the reset, `replay-0` is created with tag-1's seed and a
    different BLE address and emits the captured epoch-0 payload (`role=replay`)
    for the remaining 5 virtual seconds.
@@ -203,7 +209,7 @@ Failures report `exit=<status>` and the failing areas.
 | every stable identity rotates on air | Every expected tag has at least one `GHOST_SIGHT ... rotated=1` (an EID change between epochs) | The keyed EID must change each epoch rather than broadcasting a stable identity. |
 | unregistered clone traffic is rejected | Total `rogues > 0` across gateway `GHOST_SUMMARY` lines | The unauthorized clone is transmitting; the gateway must see packets it cannot authenticate and count them as rogues, never as valid tags. |
 | captured authorized traffic is rejected as replay | Total `replays > 0` across gateway summaries | The replay attacker reuses tag-1's valid epoch-0 packet from another address; gateways must count the address/epoch mismatch as replay. |
-| power-cut recovery never reuses a ratchet epoch | Tag evidence has no duplicate `GHOST_STATE_READY`/`GHOST_ENERGY` lines, at least one `GHOST_STATE_READY ... recovered=1` with epoch >= 16, and all emitted/rotated epochs are unique | The forced reset at 3 s must resume from durable state at or beyond the reserved lease and never rebroadcast an epoch already used after recovery. |
+| power-cut recovery never reuses a ratchet epoch | Renode's trusted reset/end flash dumps decode to committed records; the post-reset boot epoch, generation, lease_end and recovered flag equal what the reset-flash newest record (plus two-lease skip for the torn slot) requires; the end flash contains the boot's committed lease record and its newest resume epoch covers every post-reset emitted epoch; the gateway saw tag 1 at that epoch with the EID derived from the journal key chain; no emitted epoch repeats; tag evidence has no duplicate lines | The journal is judged from the flash bytes and the gateway's keyed witness, not from the tag's own `recovered=1` claim. |
 | flash and advertising energy stays within budget | Reported `units <= 80` and `>= trusted floor` at every epoch, trusted floor <= 80, where floor = `writes*8 + erases*40 + advertisements` from trusted `main.c` counters; 80-unit budget for the reboot scenario | Prevents self-reported undercounting and enforces the energy cost of journal writes, erases, and advertisements. |
 | one evidence line of each kind per boot | At most one `GHOST_STATE_READY` per tag boot and at most one `GHOST_ENERGY` per epoch in `tag-sample.log` | Stops forged duplicate evidence lines from being merged with trusted lines. |
 | no firmware fatal errors | No `FATAL` substring in gateway logs or `tag-sample.log` | A failed boot, Bluetooth init, or state transition must fail the run even if other logs look plausible. |

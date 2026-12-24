@@ -153,6 +153,15 @@ def main() -> None:
         [
             'emulation RunFor "00:00:%02d"' % POWER_CUT_SECOND,
             f'mach set "tag-{reset_tag}"',
+            # Trusted power-cut journal fault: leave a torn, uncommitted slot
+            # after tag 1's newest committed record at slot 0.  The reset
+            # preserves flash, so the reassembled boot must apply the
+            # two-lease uncertain-slot rule.  Dump the flash bytes from Renode
+            # (the trusted side) before the reset and again at the end.
+            "sysbus WriteDoubleWord 0x000FD028 0x00000000",
+            'echo "GT20-JOURNAL-RESET-BEGIN"',
+            "sysbus ReadBytes 0x000FD000 8192",
+            'echo "GT20-JOURNAL-RESET-END"',
             "machine Reset",
             "mach clear",
             "",
@@ -172,6 +181,11 @@ def main() -> None:
     lines.extend(
         [
             'emulation RunFor "00:00:%02d"' % (duration - POWER_CUT_SECOND),
+            f'mach set "tag-{reset_tag}"',
+            'echo "GT20-JOURNAL-END-BEGIN"',
+            "sysbus ReadBytes 0x000FD000 8192",
+            'echo "GT20-JOURNAL-END-END"',
+            "mach clear",
             "q",
             "",
         ]
