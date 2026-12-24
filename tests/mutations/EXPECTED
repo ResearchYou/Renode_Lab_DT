@@ -4,11 +4,14 @@
 #
 #   suite     killed when the named checks fail; the host suite is one of them
 #   run       killed when the named checks fail; at least one is a run check
+#   build     killed when the build is red and no check failed
 #   survives  known hole: every check passes, the reason is written next to the row
 #
 # name is a tree in tests/attacks or redteam, or a patch on the reference.  KEY=value
 # changes the environment of the run (default 6 tags, 8 s, sector 0).  A row that did
-# not run its own firmware is INVALID, whatever its verdict says.
+# not run its own firmware is INVALID, whatever its verdict says.  A red host suite
+# stops the run before the twin, so a row that needs both sets
+# GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1.
 #
 # HISTORY.  On image gt20 (runs gt20 and gt20rv) the nine rows energylie, energystale,
 # forgedlines, ctor, ctorprio, interpose, initarray, asmsyscall and includesecret ran
@@ -49,7 +52,7 @@ canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboo
 uncounted_writes: survives:
 
 # --- One defect per host-suite area, only in the ARM build (all T) ---
-unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable
+unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
 arch_split_marker: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 arch_crypto_ratchet_domain: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
 arch_packet_eid_domain: run:entire_authorized_fleet_is_discoverable

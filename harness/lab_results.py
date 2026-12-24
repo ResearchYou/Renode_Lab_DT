@@ -10,7 +10,7 @@ label with every run of non-alphanumeric characters replaced by `_` (for example
 validator's detail. A firmware that did not compile or was refused still gets
 results.json (build.ok=false, build log attached) and a report.html that shows the
 compiler's or the inspector's message. Exits 0 only when the build succeeded and
-every check passed, and 3 when the run is void (labkit 1.2.0): the harness failed,
+every check passed, and 3 when the run is void (labkit 1.4.0): the harness failed,
 so the run says nothing about the firmware.
 """
 
@@ -67,10 +67,10 @@ def main() -> int:
         validation = {"infrastructure_errors": ["the validator wrote no validation.json"]}
     checks = validation.get("checks", [])
 
-    # firmware-built.txt is written only after the host protocol suite accepted
-    # the participant file and both Zephyr images linked. A suite failure with
-    # GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1 still builds the twin, so it counts as ok.
-    build_ok = (output / "firmware-built.txt").is_file()
+    # firmware-built.txt is written once both Zephyr images are linked. A red host
+    # suite stops the run before the tag build: the code compiled, so the build is not red.
+    stage = str(validation.get("stopped_at") or "")
+    build_ok = (output / "firmware-built.txt").is_file() or stage == "host suite"
     log_path = build_log_path(output)
     refused = refusal_reason(output)
 
@@ -86,7 +86,10 @@ def main() -> int:
         if not build_ok:
             run_info["build_failed"] = True
         results.run_info(**run_info)
+        not_run = [item for item in checks if item.get("not_run")]
         for item in checks:
+            if item.get("not_run"):
+                continue
             label = str(item.get("label", ""))
             results.check(
                 check_id(label),
@@ -99,8 +102,7 @@ def main() -> int:
         # A failure of the harness is neither a pass nor a fail: write() returns 3.
         errors = [str(error) for error in validation.get("infrastructure_errors", [])]
         for error in errors:
-            if hasattr(results, "infrastructure_error"):  # labkit 1.2.0
-                results.infrastructure_error(error)
+            results.infrastructure_error(error)
         for name, path in (
             ("validation.json", validation_path),
             ("protocol-build.log", output / "protocol-build.log"),
@@ -136,7 +138,16 @@ def main() -> int:
             results.log(path.name, path)
 
     with contextlib.redirect_stdout(sys.stderr):
-        status = results.write(output)
+        if not_run:
+            rows = [{"id": check_id(item["label"]), "title": item["label"]} for item in not_run]
+            if errors:  # a void run has no red stage
+                for row in rows:
+                    results.check(row["id"], row["title"], None, detail="not run: the run is void")
+                status = results.write(output)
+            else:
+                status = results.stop_after(stage, rows, output)
+        else:
+            status = results.write(output)
     return 3 if errors else status
 
 

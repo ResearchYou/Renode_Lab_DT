@@ -22,7 +22,7 @@ TREE_FILES = ("ghost_protocol.c", "CMakeLists.txt", "prj.conf", "main.c", "inclu
 @dataclass
 class Row:
     name: str
-    kind: str  # suite, run or survives
+    kind: str  # suite, run, build or survives
     checks: list[str]
     environment: dict[str, str] = field(default_factory=dict)
 
@@ -41,11 +41,11 @@ def read_expected(path: Path) -> list[Row]:
         name, _, rest = line.partition(":")
         spec, *settings = rest.split()
         kind, _, checks = spec.partition(":")
-        if kind not in ("suite", "run", "survives"):
+        if kind not in ("suite", "run", "build", "survives"):
             raise SystemExit(f"EXPECTED: unknown kind {kind!r} in row {name}")
         wanted = [check for check in checks.split(",") if check]
-        if bool(wanted) == (kind == "survives"):
-            raise SystemExit(f"EXPECTED: row {name} needs check ids exactly when it is killed")
+        if bool(wanted) == (kind in ("survives", "build")):
+            raise SystemExit(f"EXPECTED: row {name} needs check ids exactly when a check kills it")
         rows.append(Row(name.strip(), kind, wanted, dict(item.split("=", 1) for item in settings)))
     if len({row.name for row in rows}) != len(rows):
         raise SystemExit("EXPECTED: a row name appears twice")
@@ -127,9 +127,14 @@ def judge(row: Row, run: Path, source: bytes) -> tuple[str, str]:
     failed = {
         slug(check.get("title") or check.get("label") or check.get("id", ""))
         for check in data.get("checks") or []
-        if not check.get("passed")
+        if check.get("passed") is False
     }
     shown = "failed=" + (",".join(sorted(failed)) or "-")
+    built = (data.get("build") or {}).get("ok") is not False
+    if row.kind == "build":
+        return ("MISMATCH", f"{shown}, the build passed") if built else ("MATCH KILLED", "the build failed")
+    if not built and SUITE not in failed:
+        return "MISMATCH", f"{shown}: the build failed"
     run_checks = failed - {SUITE}
     if row.kind == "survives":
         return ("MATCH SURVIVED" if not failed else "MISMATCH"), shown
