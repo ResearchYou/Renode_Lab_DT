@@ -432,7 +432,7 @@ def test_suite_stop_names_the_suite_not_the_firmware(tmp_path: Path) -> None:
 
 
 CLONE_LABEL = "unregistered clone traffic is rejected"
-NOT_REACHED_DETAIL = "not reached: no tag booted and sent a valid packet"
+NOT_REACHED_DETAIL = "not reached: no gateway accepted a packet of the fleet"
 
 
 def test_dead_firmware_fails_the_clone_check_as_not_reached(tmp_path: Path) -> None:
@@ -472,7 +472,7 @@ def test_boot_without_a_valid_packet_fails_the_precondition(run_dir: Path) -> No
     assert clone["detail"] == NOT_REACHED_DETAIL
 
 
-def test_valid_packets_with_a_fatal_boot_still_fail_the_precondition(run_dir: Path) -> None:
+def test_clone_check_asks_the_gateways_and_not_the_tag_log(run_dir: Path) -> None:
     (run_dir / "tag-sample.log").write_text(
         "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
         "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
@@ -484,9 +484,8 @@ def test_valid_packets_with_a_fatal_boot_still_fail_the_precondition(run_dir: Pa
     result, validation = run_validator(run_dir)
 
     assert result.returncode != 0
-    clone = check_for(validation, CLONE_LABEL)
-    assert clone["passed"] is False
-    assert clone["detail"] == NOT_REACHED_DETAIL
+    assert check_for(validation, CLONE_LABEL)["passed"] is True
+    assert check_for(validation, "no firmware fatal errors")["passed"] is False
 
 
 def test_live_firmware_measures_the_clone_check(run_dir: Path) -> None:
