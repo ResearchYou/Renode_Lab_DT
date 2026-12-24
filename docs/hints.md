@@ -3,7 +3,7 @@
 ## Hint 1: where to start
 Everything you write is the four functions in `firmware/src/control.c`. `firmware/tests/run.sh`
 tests them on your machine in a second; the control tests fail on the starter and name the function.
-The starter passes 17 of the 29 checks of a twin run: the bus checks and `pump-cycling`. Those say
+The starter passes 18 of the 30 checks of a twin run: the bus checks and `pump-cycling`. Those say
 nothing about your code, only that you have not broken the bus.
 
 ## Hint 2: the functions run on every answer

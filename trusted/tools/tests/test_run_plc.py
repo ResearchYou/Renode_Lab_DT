@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -38,7 +39,7 @@ def test_run_without_an_elf_is_a_platform_failure(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("switch, lines", [({}, 0), ({"AQL_ADVANCE_IMMEDIATELY": "0"}, 0), ({"AQL_ADVANCE_IMMEDIATELY": "1"}, 1)])
 def test_real_time_is_let_go_only_by_the_switch(tmp_path: Path, switch: dict[str, str], lines: int) -> None:
-    kits = [path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path, "labkit/resc.py").is_file()]
+    kits = [path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path, "labkit/completion.py").is_file()]
     if not kits:
         pytest.skip("no labkit on this host")
     (tmp_path / "bin").mkdir()
@@ -49,6 +50,12 @@ def test_real_time_is_let_go_only_by_the_switch(tmp_path: Path, switch: dict[str
     (work / "field_node/build/zephyr").mkdir(parents=True)
     (work / "field_node/build/zephyr/zephyr.elf").write_bytes(b"\x7fELF")
     (work / "plc.elf").write_bytes(b"\x7fELF")
-    env = {"PATH": f"{tmp_path}/bin:{os.environ['PATH']}", "PYTHONPATH": str(kits[0]), "PYTHONDONTWRITEBYTECODE": "1", **switch}
+    env = {"PATH": f"{tmp_path}/bin:{os.environ['PATH']}", "PYTHONPATH": str(kits[0]), "LABKIT_DIR": str(kits[0]), "PYTHONDONTWRITEBYTECODE": "1", **switch}
     subprocess.run(["bash", str(SCRIPT), "run", "full", "30", str(work)], env=env, capture_output=True)
-    assert (work / "dump/aqualine.resc").read_text().count("SetGlobalAdvanceImmediately") == lines
+    script = (work / "dump/aqualine.resc").read_text()
+    assert script.count("SetGlobalAdvanceImmediately") == lines
+    # the end marker is the last thing before quit, and how this Renode ended is on record
+    assert script.rstrip().splitlines()[-2].startswith('echo "LABKIT-END ') and script.rstrip().endswith("quit")
+    ended = json.loads((work / "renode.json").read_text())
+    assert ended["exit_code"] == 1 and ended["end_reached"] is False
+    assert ended["planned_seconds"] == 30.0 and ended["cpu_budget_seconds"] == 900.0

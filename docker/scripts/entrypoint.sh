@@ -5,7 +5,8 @@
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output.
 # Exit 0: every check passed. 1: a check, the build or the frame-layer suite failed; after a red
-# build or suite there is no run and the other checks are "not run". 3: the run is void, the
+# build or suite there is no run, and after a run the firmware cut short nothing is judged: the other
+# checks are "not run". 3: the run is void, the
 # platform failed and not the firmware. The order is that of labkit's SANDBOX.md: trusted build,
 # participant build and suite as another user, comparison of the trusted files, and only then the
 # draw, so nothing that ran for the participant can have seen it.
@@ -38,7 +39,7 @@ fi
 
 keep_logs() {
     local log
-    for log in host_tests.log plc.build.log field_node.build.log renode.out renode.err; do
+    for log in host_tests.log plc.build.log field_node.build.log renode.out renode.json; do
         [ -f "$WORK/$log" ] && cp "$WORK/$log" "$OUT/$log"
     done
     if [ -d "$WORK/dump" ]; then

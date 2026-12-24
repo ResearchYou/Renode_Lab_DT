@@ -843,7 +843,7 @@ def test_scada_mirror_detail_lists_first_three_failing_samples(tmp_path: Path) -
 def test_poll_coverage_detail_labels_scheduled_and_seen(tmp_path: Path) -> None:
     """The two numbers of poll-coverage are labelled: scheduled and seen."""
     log = Log()
-    seconds(log, 2)
+    seconds(log, 30)
     log.write(tmp_path)
     result = check(tmp_path, "poll-coverage")
     assert result.startswith("PASS"), result

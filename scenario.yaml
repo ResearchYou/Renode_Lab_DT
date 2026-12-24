@@ -23,6 +23,7 @@ checks:
   - native-tests
   - build
   - trusted-inputs
+  - run-completes
   - crc-valid
   - poll-coverage
   - register-map
@@ -53,6 +54,7 @@ baseline:
   - native-tests
   - build
   - trusted-inputs
+  - run-completes
   - crc-valid
   - poll-coverage
   - register-map
@@ -71,6 +73,7 @@ checks_core:
   - native-tests
   - build
   - trusted-inputs
+  - run-completes
   - crc-valid
   - poll-coverage
   - register-map

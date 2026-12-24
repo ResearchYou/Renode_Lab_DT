@@ -58,6 +58,10 @@ bus_pump_poll_700ms: always=poll-coverage sometimes=-
 bus_reads_five: always=alarm-word,failsafe-dose,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,interlock-invalid,scada-mirror
 bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,scada-mirror sometimes=hmi-heartbeat
 bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout sometimes=-
+# bus_flood is not on the twin (its loop never sleeps). By reading: the nodes' receive interrupts never
+# end, so their STATE lines stop, or a ring overflows, or the processor budget is used up. All three
+# are the firmware's doing. If the nodes keep up after all, crc-valid, frame-gap and most others fail instead.
+bus_flood: always=run-completes sometimes=-
 bus_silent_after_noise: always=alarm-word,chlorine-band,interlock-invalid,noise-resync sometimes=hmi-heartbeat
 dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_failsafe_185: always=failsafe-dose sometimes=-

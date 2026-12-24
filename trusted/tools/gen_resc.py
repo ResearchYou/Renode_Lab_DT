@@ -6,8 +6,8 @@
 Creates ``out-dir/aqualine.resc``: machines n0..n5 on the STM32F4 kit, n0 running the test
 master and n1..n5 the field node, the fault role word for n1..n5, SysTick at the 168 MHz that
 Zephyr assumes, every USART3 on the RS-485 hub ``rs485``, every USART2 on
-``out-dir/n<i>.log``, 100 us quantum, serial execution, a run of ``seconds`` virtual seconds
-and quit.
+``out-dir/n<i>.log``, 100 us quantum, serial execution, a run of ``seconds`` virtual seconds,
+the end marker with a random word, and quit.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Pa
         # do not hold virtual time to real time; not yet shown to leave the logs as they are
         script.raw("emulation SetGlobalAdvanceImmediately true")
     script.run_for(seconds)
-    script.quit()
+    script.finish()  # the end marker labkit.completion looks for, then quit
     return script
 
 

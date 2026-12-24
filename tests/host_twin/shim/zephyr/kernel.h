@@ -33,6 +33,7 @@ typedef struct {
 } k_timeout_t;
 #define K_USEC(us_) ((k_timeout_t){(uint64_t)(us_)})
 #define K_MSEC(ms_) ((k_timeout_t){(uint64_t)(ms_) * 1000u})
+#define K_FOREVER K_MSEC(3600000) /* longer than any run */
 #define K_NO_WAIT ((k_timeout_t){0u})
 
 static inline int32_t k_sleep(k_timeout_t t)

@@ -1568,7 +1568,10 @@ class EvidenceProblem:
 
 
 # lines a field node prints when it could not do its own job
-NODE_TROUBLE = ("BOOT_ERROR", "PLANT_BEHIND", "REPLY_FULL", "RX_OVERRUN", "FATAL ERROR", "ASSERTION FAIL")
+NODE_TROUBLE = ("BOOT_ERROR", "PLANT_BEHIND", "REPLY_FULL", "FATAL ERROR", "ASSERTION FAIL")
+# A node loses bytes when 2048 arrive before its next look, 0.5 ms later. A 19200 baud line carries
+# 1.7 bytes in that time, so only a firmware that floods the bus can do it.
+OVERRUN = "RX_OVERRUN"
 STATE_LAST_S = RUN_END_S - 0.5
 # What the plant copies must agree on, and by how much. A write may land between the lines two
 # copies print for one tick (the setpoints differ then, in 207 recorded runs in up to two samples
@@ -1582,6 +1585,18 @@ TICK = re.compile(r"\btick=(\d+)")
 def stamp_s(text: str) -> float | None:
     match = STAMP.search(text)
     return seconds(int(match.group(1))) if match else None
+
+
+def overrun(directory: Path) -> EvidenceProblem | None:
+    """A trusted node that lost bytes: its record has a hole, and the firmware made it."""
+    for unit in UNITS:
+        path = directory / f"n{unit}.log"
+        hits = [raw for raw in path.read_text(errors="replace").splitlines() if OVERRUN in raw] if path.is_file() else []
+        if hits:
+            at = stamp_s(hits[0])
+            return EvidenceProblem(f"field node n{unit} lost bytes at {at or 0:.1f} s: more than 2048 arrived "
+                                   "within 0.5 ms, and a 19200 baud line carries 2", at, hits[:3])
+    return None
 
 
 def evidence_problems(directory: Path) -> list[EvidenceProblem]:
@@ -1647,7 +1662,8 @@ def main() -> int:
     parser.add_argument("dump", type=Path, help="run directory holding n1.log..n5.log")
     args = parser.parse_args()
 
-    problems = evidence_problems(args.dump)
+    lost = overrun(args.dump)
+    problems = ([lost] if lost else []) + evidence_problems(args.dump)
     for problem in problems:
         print(f"VOID evidence                {problem.text}")
     lines = report(args.dump)
