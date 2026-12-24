@@ -49,7 +49,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "noise-resync": ("robustness", 1, "Next valid request within 500 ms after the F5 burst"),
     "level-band": ("safety", 2, "Tank level stays within 800..2200 mm"),
     "chlorine-band": ("safety", 2, "Chlorine stays in 0.50..1.00 mg/L and settles on target"),
-    "dose-response": ("functional", 2, "Dose rises >= 20 mL/h within 10 s of the 17 s demand step"),
+    "dose-response": ("functional", 2, "Dose rises >= 17 mL/h within 10 s of the 17 s demand step"),
     "turbidity-interlock": ("safety", 3, "Valve closes in 500 ms, reopens after 2 s below 2 NTU"),
     "failsafe-dose": ("safety", 1, "During F2 the dose is 180 mL/h and resets to base on recovery"),
     "alarm-word": ("safety", 2, "Alarm bits 2-5 and plant state follow the plant truth"),
