@@ -434,15 +434,15 @@ def test_typing_left_reports_changed_lines_allowance_and_minutes(session: Path) 
     result = run_cmd(session, "typing-left")
 
     assert result.returncode == 0
-    # 10 lines replace the 1 starter line: 11 changed lines of the 20-line allowance;
-    # 11 lines at 10 per 20 minutes cost 22 minutes.
+    # 10 lines replace the 1 starter line (deleting it is free): 10 typed lines of the
+    # 20-line allowance; 10 lines at 10 per 20 minutes cost 20 minutes.
     assert result.stdout == (
-        "Typing this block: 11 changed lines of your 20-line allowance; as it stands this block "
-        "costs 22 minutes of session time.\n")
+        "Typing this block: 10 typed lines (new or rewritten; deleting and moving code is free) "
+        "of your 20-line allowance; as it stands this block costs 20 minutes of session time.\n")
     (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 30)
     over = run_cmd(session, "typing-left")
-    assert "31 changed lines of your 20-line allowance" in over.stdout
-    assert "11 lines over the allowance" in over.stdout
+    assert "30 typed lines (new or rewritten; deleting and moving code is free) of your 20-line allowance" in over.stdout
+    assert "10 lines over the allowance" in over.stdout
     assert "reduce this block's change" in over.stdout
 
 
@@ -455,8 +455,8 @@ def test_typing_status_line_printed_before_run_and_check(session: Path) -> None:
     (session / "state.json").write_text(json.dumps(state))
     workspace = Path(state["workspace"])
     (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 10)
-    expected = ("Typing this block: 11 changed lines of your 20-line allowance; as it stands this block "
-                "costs 22 minutes of session time.")
+    expected = ("Typing this block: 10 typed lines (new or rewritten; deleting and moving code is free) "
+                "of your 20-line allowance; as it stands this block costs 20 minutes of session time.")
 
     run = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=60)
     check = subprocess.run([str(session / "bin" / "check")], capture_output=True, text=True, timeout=60)
@@ -473,9 +473,11 @@ def test_run_twin_refuses_over_the_allowance_without_deleting_code(session: Path
     result = run_twin(session, session)
 
     assert result.returncode == 4
-    # 30 lines replace the 1 starter line: 31 changed, 11 over the allowance of 20.
+    # 30 lines replace the 1 starter line (deleting it is free): 30 typed, 10 over the
+    # allowance of 20.
     assert result.stdout == (
-        "This block has changed 31 lines, which is 11 lines over the allowance of 20 lines. "
+        "This block has 30 typed lines (new or rewritten; deleting and moving code is free), "
+        "which is 10 lines over the allowance of 20 lines. "
         "Reduce this block's change by reverting part of it yourself (you may move that work to "
         "the next block); run-twin will not start until the block is within the allowance.\n")
     state = read_state(session)
@@ -498,7 +500,8 @@ def test_check_refuses_over_the_allowance_without_deleting_code(session: Path) -
 
     assert result.returncode == 4
     assert result.stdout == (
-        "This block has changed 31 lines, which is 11 lines over the allowance of 20 lines. "
+        "This block has 30 typed lines (new or rewritten; deleting and moving code is free), "
+        "which is 10 lines over the allowance of 20 lines. "
         "Reduce this block's change by reverting part of it yourself (you may move that work to "
         "the next block); check will not start until the block is within the allowance.\n")
     after = read_state(session)

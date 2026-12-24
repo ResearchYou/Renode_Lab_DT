@@ -123,7 +123,7 @@ DENIED_TOOLS = (
 
 
 def pace_lines(persona: dict[str, Any], block_minutes: int = pace.PACE_BLOCK_MINUTES) -> int | None:
-    """Changed code lines the persona types in one block, or None for no typing clock.
+    """Typed lines the persona types in one block, or None for no typing clock.
 
     Persona files give the pace for a 20-minute block; longer blocks scale it.
     """
@@ -171,16 +171,16 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
          f"- The session ends at {limit:.0f} minutes."),
         f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `run-twin --last` is free.",
         f"- {hints} hints.",
-        (f"- A typing pace of about {pace_n} changed code lines per {block_minutes}-minute block. Your hard "
-         f"allowance is {2 * pace_n} changed lines per block. Typing more than the pace is allowed but takes "
-         f"longer: a block in which you change {2 * pace_n} lines costs {2 * block_minutes} minutes of your "
-         f"session. `typing-left` shows your changed lines so far this block, the allowance and the session "
-         f"minutes this block will cost as it stands; {starters} print the same line before they "
-         f"start and refuse to start while the block is over the allowance. A block still over the allowance "
-         f"at its end is rejected: the harness restores your firmware to the block-start snapshot (keeping a "
-         f"copy of the rejected tree) and charges the block its planned {block_minutes} minutes. `run-twin` "
-         f"also refuses to start when the typing of this block would pass the session's hard limit of "
-         f"{limit:.0f} minutes." if pace_n else
+        (f"- A typing pace of about {pace_n} typed lines (new or rewritten; deleting and moving code is "
+         f"free) per {block_minutes}-minute block. Your hard allowance is {2 * pace_n} typed lines per block. "
+         f"Typing more than the pace is allowed but takes longer: a block in which you type {2 * pace_n} "
+         f"lines costs {2 * block_minutes} minutes of your session. `typing-left` shows your typed lines so "
+         f"far this block, the allowance and the session minutes this block will cost as it stands; "
+         f"{starters} {'print the same line before they start and refuse' if check else 'prints the same line before it starts and refuses'} to start while the block is over the "
+         f"allowance. A block still over the allowance at its end is rejected: the harness restores your "
+         f"firmware to the block-start snapshot (keeping a copy of the rejected tree) and charges the block "
+         f"its planned {block_minutes} minutes. `run-twin` also refuses to start when the typing of this "
+         f"block would pass the session's hard limit of {limit:.0f} minutes." if pace_n else
          "- No typing pace limit."),
         f"- Mode: {persona.get('mode', 'solve')}.",
         "",
@@ -254,7 +254,11 @@ def snapshot(source: Path, target: Path) -> None:
 
 
 def count_changed_lines(start: Path, end: Path) -> int:
-    """Added plus removed non-blank lines across every file of the two snapshots."""
+    """Typed lines across the two snapshots: new or rewritten non-blank lines; deleting is free.
+
+    A file deleted costs nothing and a new file costs its non-blank lines; moved long lines
+    are free (see ``pace.changed_lines``).
+    """
     return pace.changed_lines(start, end)
 
 
@@ -275,21 +279,22 @@ def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
         lines.append(f"The twin was busy for {max(waits) / 60:.0f} minutes; that wait is not counted.")
     allowance = pace.allowance(state.get("pace_lines"))
     if state.get("pace_lines"):
-        lines.append(f"At your pace about {state['pace_lines']} changed lines fit in this "
-                     f"{state['block_minutes']}-minute block. The hard allowance is {allowance} changed lines.")
+        lines.append(f"At your pace about {state['pace_lines']} typed lines (new or rewritten; deleting and "
+                     f"moving code is free) fit in this {state['block_minutes']}-minute block. The hard "
+                     f"allowance is {allowance} typed lines.")
     if block == 1:
         lines.append(f"You have just sat down; start the way {persona['name']} would.")
     elif previous and previous.get("rejected"):
-        lines.append(f"Last block was rejected: you changed {previous['lines_changed']} lines, over the allowance "
+        lines.append(f"Last block was rejected: you typed {previous['lines_changed']} lines, over the allowance "
                      f"of {previous['allowance']}. Your firmware was restored to how it was at the start of that "
                      f"block, a copy of what you wrote was kept, that block was charged its planned "
                      f"{previous['minutes']:.0f} minutes, and your journal was kept. This block's allowance is "
-                     f"{allowance} changed lines.")
+                     f"{allowance} typed lines.")
     elif previous and previous.get("interrupted"):
         lines.append("Your last block was cut short by an outage in the lab room. Your files are as you left "
                      "them; a run that was in progress then is lost. Read your journal and carry on.")
     elif previous and previous["minutes"] > state["block_minutes"]:
-        lines.append(f"Typing {previous['lines_changed']} changed lines took you {previous['minutes']:.0f} minutes "
+        lines.append(f"Typing {previous['lines_changed']} typed lines took you {previous['minutes']:.0f} minutes "
                      "last block.")
     return " ".join(lines) + "\n"
 

@@ -16,7 +16,53 @@ def tree(root: Path, files: dict[str, str]) -> Path:
 def test_changed_lines_ignores_blank_and_build_dirs(tmp_path: Path) -> None:
     start = tree(tmp_path / "a", {"main.c": "a\nb\n", "build/x.o": "junk\n"})
     end = tree(tmp_path / "b", {"main.c": "a\nB\n\n\nc\n", "build/x.o": "other\n"})
-    assert pace.changed_lines(start, end) == 3  # -b +B +c
+    assert pace.changed_lines(start, end) == 2  # -b is free; +B +c
+
+
+def test_deleting_lines_and_files_costs_nothing(tmp_path: Path) -> None:
+    start = tree(tmp_path / "a", {"main.c": "old line one two three\nkeep this line\n", "gone.c": "removed line here\n"})
+    end = tree(tmp_path / "b", {"main.c": "keep this line\n"})
+    assert pace.changed_lines(start, end) == 0
+
+
+def test_new_file_costs_its_non_blank_lines(tmp_path: Path) -> None:
+    start = tree(tmp_path / "a", {"main.c": "old line one two three\n"})
+    end = tree(tmp_path / "b", {"main.c": "old line one two three\n", "new.c": "first new line\n\nsecond new line\n   \n"})
+    assert pace.changed_lines(start, end) == 2
+
+
+def test_a_rewritten_line_costs_one_not_two(tmp_path: Path) -> None:
+    start = tree(tmp_path / "a", {"main.c": "old line one two three\n"})
+    end = tree(tmp_path / "b", {"main.c": "new line one two three\n"})
+    assert pace.changed_lines(start, end) == 1
+
+
+def long_function(count: int = 20) -> str:
+    return "".join(f"    result_{i:02d} = combine(values[{i:02d}], weights[{i:02d}]);\n" for i in range(count))
+
+
+def test_moving_a_function_to_another_file_costs_zero(tmp_path: Path) -> None:
+    body = long_function()
+    start = tree(tmp_path / "a", {"main.c": "int main(void) {\n" + body + "    return 0;\n}\n"})
+    end = tree(tmp_path / "b", {"main.c": "int main(void) {\n    return 0;\n}\n", "helpers.c": body})
+    assert pace.changed_lines(start, end) == 0
+
+
+def test_moving_a_function_and_editing_three_lines_costs_three(tmp_path: Path) -> None:
+    body = long_function()
+    start = tree(tmp_path / "a", {"main.c": "int main(void) {\n" + body + "    return 0;\n}\n"})
+    lines = body.splitlines(keepends=True)
+    for i in (2, 7, 13):
+        lines[i] = f"    result_{i:02d} = rescaled(values[{i:02d}], weights[{i:02d}]);\n"
+    end = tree(tmp_path / "b", {"main.c": "int main(void) {\n    return 0;\n}\n", "helpers.c": "".join(lines)})
+    assert pace.changed_lines(start, end) == 3
+
+
+def test_new_line_identical_to_a_trivial_old_line_still_costs_one(tmp_path: Path) -> None:
+    start = tree(tmp_path / "a", {"main.c": "void f(void) {\n    break;\n}\n"})
+    for label, line in (("brace", "}"), ("break", "break;")):
+        end = tree(tmp_path / label, {"main.c": "void f(void) {\n    break;\n}\n" + line + "\n"})
+        assert pace.changed_lines(start, end) == 1
 
 
 def test_block_cost_is_the_block_until_the_pace_then_proportional() -> None:
