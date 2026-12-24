@@ -9,11 +9,23 @@
 #   lab build SRC_DIR --image NAME:TAG [--dockerfile docker/Dockerfile] [--target T] [--build-arg K=V]
 #   lab run --image NAME:TAG [--firmware DIR] [--out DIR] [--id ID] [--cpu 2] [--mem 3Gi]
 #           [--timeout 1800] [--env K=V] [--collect /workspace/output] [--cmd 'shell command'] [--node k8s-worker1]
+#   lab batch --image NAME:TAG --rows ROWS.tsv --pack DIR --id ID --out DIR [--env K=V] [--cpu 2]
+#           [--mem 3Gi] [--row-timeout 900] [--timeout N] [--parallel 1] [--cmd 'shell command']
+#           [--full-output] [--node N]            many firmware rows, one after the other, in one pod
 #   lab gc [--owner NAME]                         delete finished jobs (and every job of NAME)
 #
 # Image names without a registry host are pushed as 10.0.0.1:5000/NAME:TAG.
 # `lab run` copies the run directory (log.txt, metrics.json, output/) back to --out
 # (default ./lab-runs/ID) and exits with the run's exit code.
+#
+# ROWS.tsv of `lab batch`: label<TAB>tree<TAB>K=V K=V ... (blank and # lines are skipped; the
+# environment may be left out). `tree` is a firmware directory of the pack, or
+# `base=DIR overlay=DIR`: the overlay's files are copied over the base. `python3 -m labkit.matrix
+# prepare` writes pack and rows for a mutant matrix. Every row runs the image's entrypoint on a
+# fresh copy; --row-timeout is seconds per row, --timeout seconds for all rows of a pod (default:
+# rows times row timeout). --parallel N deals the rows to N pods. Results: --out/table.tsv
+# (label, exit, verdict, failed check ids, seconds, peak MiB) and results.json, report.html and
+# log.txt per row under output/batch/LABEL/. Exit code 0 when every row ran, whatever its verdict.
 set -euo pipefail
 
 HOST="${LAB_HOST:-cloud_s1}"
@@ -103,6 +115,9 @@ cmd_build() {
 # .git-credentials at their root, and `--firmware .` or a build context copied it to cloud_s1.
 SECRET_EXCLUDES=(--exclude .git-credentials --exclude .netrc)
 
+# lab-remote refuses a larger tarball: a run carries it in its ConfigMap.
+UPLOAD_LIMIT=700000
+
 # pack_firmware DIR TGZ: the tarball a run uploads. lab-runs/ and output/ hold earlier runs'
 # results: packing them made `--firmware .` grow with every run until it no longer fit in the
 # run's ConfigMap.
@@ -135,6 +150,12 @@ cmd_run() {
         [ -d "$fw" ] || die "firmware directory not found: $fw"
         local tgz; tgz="$(mktemp --suffix=.tgz)"
         pack_firmware "$fw" "$tgz"
+        # lab-remote checks this too, but only after the upload.
+        local size; size="$(stat -c %s "$tgz")"
+        if [ "$size" -gt "$UPLOAD_LIMIT" ]; then
+            rm -f "$tgz"
+            die "$fw packs to $size bytes, the limit is $UPLOAD_LIMIT (for a batch: use overlays, or fewer rows)"
+        fi
         retry255 scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
         rm -f "$tgz"
         args+=(--firmware-tar "/srv/lab/runs/_uploads/$id.tgz")
@@ -165,11 +186,92 @@ cmd_run() {
     return $rc
 }
 
+cmd_batch() {
+    local image="" rows="" pack="" id="" out="" cpu=2 mem=3Gi timeout="" row_timeout=900 parallel=1
+    local cmd="" full="" args=()
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --image) image="$2"; shift 2 ;;
+            --rows) rows="$2"; shift 2 ;;
+            --pack) pack="$2"; shift 2 ;;
+            --id) id="$2"; shift 2 ;;
+            --out) out="$2"; shift 2 ;;
+            --cpu) cpu="$2"; shift 2 ;;
+            --mem) mem="$2"; shift 2 ;;
+            --timeout) timeout="$2"; shift 2 ;;
+            --row-timeout) row_timeout="$2"; shift 2 ;;
+            --parallel) parallel="$2"; shift 2 ;;
+            --env|--node) args+=("$1" "$2"); shift 2 ;;
+            --cmd) cmd="$2"; shift 2 ;;
+            --full-output) full=--full-output; shift ;;
+            -h|--help) usage; return 0 ;;
+            *) die "unknown batch option $1" ;;
+        esac
+    done
+    [ -n "$image" ] || die "batch needs --image"
+    [ -f "$rows" ] || die "batch needs --rows FILE"
+    [ -d "$pack" ] || die "batch needs --pack DIR"
+    local n
+    for n in "$row_timeout" "$parallel" "${timeout:-1}"; do
+        [[ $n =~ ^[1-9][0-9]*$ ]] || die "--timeout, --row-timeout and --parallel take whole numbers, got '$n'"
+    done
+    [ -n "$id" ] || id="b$(date +%m%d%H%M%S)-$(printf '%04x' $RANDOM)"
+    id="$(slug "$id")"
+    [ -n "$out" ] || out="./lab-runs/$id"
+    # Results of an earlier batch would be merged into this one's table.
+    if [ -d "$out" ] && [ -n "$(ls -A "$out")" ]; then die "$out is not empty"; fi
+    local runner="$HERE/../remote/lab-batch-runner.py" stage rc=0
+    [ -f "$runner" ] || die "missing $runner"
+    stage="$(mktemp -d)"
+    # shellcheck disable=SC2064  # expand now: the locals are gone when the trap runs
+    trap "rm -rf '$stage'" EXIT
+    mkdir "$stage/parts" "$stage/pack"
+    pack_firmware "$pack" "$stage/pack.tgz"
+    tar xzf "$stage/pack.tgz" -C "$stage/pack"
+    # Check against what is really uploaded, before any wait for a pod.
+    python3 "$runner" --check --rows "$rows" --pack "$stage/pack" >/dev/null || exit 2
+    python3 "$runner" --split "$parallel" "$stage/parts" --rows "$rows"
+    mkdir "$stage/pack/.lab-batch"
+    cp "$runner" "$stage/pack/.lab-batch/runner.py"
+    cp "$stage"/parts/*.tsv "$stage/pack/.lab-batch/"
+    mkdir -p "$out"
+    cp "$rows" "$out/ROWS.tsv"
+    local pids=() part count budget pod_id pod_out inner
+    # Each pod is a `lab run` of its own process: on TERM it cancels its run on the cluster.
+    trap 'kill "${pids[@]}" 2>/dev/null; wait; exit 143' TERM INT
+    for part in "$stage"/parts/*.tsv; do
+        part="$(basename "$part" .tsv)"
+        pod_id="$id" pod_out="$out"
+        if [ "$parallel" -gt 1 ]; then pod_id="$id-p$part" pod_out="$out/p$part"; fi
+        count="$(wc -l < "$stage/parts/$part.tsv")"
+        budget="${timeout:-$(( count * row_timeout ))}"
+        printf -v inner '%q ' python3 "$BATCH_MOUNT/.lab-batch/runner.py" --pack "$BATCH_MOUNT" \
+            --rows "$BATCH_MOUNT/.lab-batch/$part.tsv" --id "$pod_id" --budget "$budget" --row-timeout "$row_timeout"
+        if [ -n "$cmd" ]; then printf -v inner '%s--cmd %q ' "$inner" "$cmd"; fi
+        # The pod may live 10 minutes longer than its rows (image pull, last row's clean-up): a
+        # pod that hits lab-remote's own limit loses every result.
+        "$HERE/lab" run --image "$image" --firmware "$stage/pack" \
+            --firmware-path "$BATCH_MOUNT" --cpu "$cpu" --mem "$mem" --timeout $(( budget + 600 )) \
+            --collect /workspace/output/batch --id "$pod_id" --out "$pod_out" --cmd "$inner$full" "${args[@]}" &
+        pids+=($!)
+    done
+    local pid
+    for pid in "${pids[@]}"; do wait "$pid" || rc=$?; done
+    trap - TERM INT
+    python3 "$runner" --merge "$out" --rows "$rows" || rc=$?
+    echo "lab: table in $out/table.tsv" >&2
+    return "$rc"
+}
+BATCH_MOUNT=/lab-pack
+
+usage() { sed -n '2,/^set -euo/{/^set/!p}' "$0" | sed 's/^# \{0,1\}//'; }
+
 case "${1:-}" in
     install) shift; cmd_install "$@" ;;
     build) shift; cmd_build "$@" ;;
     run) shift; cmd_run "$@" ;;
     gc) shift; remote gc "$@" ;;
-    -h|--help|"") sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+    batch) shift; cmd_batch "$@" ;;
+    -h|--help|"") usage ;;
     *) die "unknown command $1" ;;
 esac

@@ -56,6 +56,34 @@ lab build . --image renode-lab/<scenario>:<tag>
 - Run ids start with your task tag. Give every run its own id.
 - At most 5 runs at a time across everyone, so do not start more than 2 at once.
 
+## Many rows: use `lab batch`
+
+A matrix, a sweep of seeds or a set of reference draws goes into one pod, not one pod per row
+(a pod waits 10 to 60 minutes for room) and not into a script of your own:
+
+```bash
+export PYTHONPATH=~/Renode_Lab_DT-factory/factory/kit
+python3 -m labkit.matrix prepare --reference reference/firmware --patches trusted/mutations \
+    --tree starter=firmware --setting p0:AQL_PHASE_MS=0 --setting p131:AQL_PHASE_MS=131 --out PACK
+lab batch --image renode-lab/aqualine:aql15 --rows PACK/ROWS.tsv --pack PACK \
+    --id <tag>-matrix --out ~/lab-runs/<tag>/matrix
+python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED ~/lab-runs/<tag>/matrix
+```
+
+- `ROWS.tsv` has one row per line, `label<TAB>tree<TAB>K=V K=V ...`; write it by hand for a
+  sweep. `lab --help` has the format. Every row gets a fresh tree and the image's entrypoint.
+- `--out/table.tsv` has label, exit code, verdict, failed check ids, seconds and peak MiB.
+  Verdicts other than `pass` and `fail` (`void`, `crash`, `timeout`, `inconsistent`,
+  `not-run`) judge nothing: repeat those rows.
+- `--row-timeout` (900 s) limits a row, `--timeout` all rows of a pod. Exit code 0 means every
+  row ran, whatever its verdict; 4 means some did not.
+- Do not pin a batch with `--node` on a full cluster: the pod then waits for that node after
+  its clock has started, and the clock runs out before the rows do (`t1-batch-aql15b`: 47 of
+  its 50 minutes).
+- `--parallel N` deals the rows to N pods. It counts as N runs; keep it at 1 unless your brief
+  gives you more. Results come back when the pod ends: split a matrix of several hours.
+- EXPECTED and the classes: `factory/kit/README.md`.
+
 ## Rules
 
 1. Do the task you were given, then stop and report. If the stop condition in the task
