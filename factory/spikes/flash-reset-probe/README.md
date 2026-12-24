@@ -17,6 +17,9 @@ Results (runs cz-flash-reset1..3, details in the LEDGER):
 | `machine Reset` without the macro | no: "PC does not lay in memory", CPU halted | | |
 | `sysbus Reset` | no | | |
 
+- "Cleared" in the second row is the work of `LoadELF`, which zero-fills the RAM segments of this
+  ELF, `.noinit` included. `machine Reset` itself keeps the RAM: with another ELF in the macro the
+  word survives (sp08-chain-reset, 2026-12-24). For a power cut use `Resc.power_cut` of labkit.
 - Flash outside the ELF starts as 0x00, not 0xFF; erase fills 0xFF.
 - Writes and erases are instant (4 bytes 13 us, 128 KB erase 9 us of virtual time).
 - Program-only-1-to-0 is not enforced: 0xFFFFFFFF over a programmed word reads back
