@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 08:55
+Last update: 2026-12-24 09:20
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -105,9 +105,10 @@ sp08 is done and pushed (skypatch 536b20f, boot chain proven; ledger). hc12 is d
 pushed (`halo/recovered` 2ab4e44, images `hc12-l1`/`hc12-l2`, surfaces `halo-hc12-l1`/`-l2`);
 no worker is on the metered provider now.
 
+Written for the wave after the token mint: hc13 (`w14-hc13.txt`, HALO phase sweep with a
+`HALO_PHASE_US` knob, `raw_science` row, baseline declaration).
 To write: qd07 (UnderDeck size: two levels or a starter that gives more; numbers in the
-interface comments; stale `renode/` notes; report plots), hc13 (HALO phase sweep,
-`raw_science` row, baseline declaration), sp11 after sp10 (raider), vg04 after vg03.
+interface comments; stale `renode/` notes; report plots) after qd06, sp11 after sp10 (raider), vg04 after vg03.
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
