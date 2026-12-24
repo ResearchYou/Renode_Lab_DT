@@ -1,0 +1,21 @@
+# What the registry cannot derive from the trees (factory/bin/registry). Everything else in
+# registry.json and REGISTRY.md is read from the scenario's HEAD commit and the persona
+# summaries; no number belongs in this file.
+#
+#   worktree        directory under `worktrees` (read at its HEAD commit, never changed)
+#   personas        directory under factory/results/personas
+#   image           image repository name
+#   persona_images  the tags a persona round runs on now: the orchestrator's decision, from
+#                   STATUS.md and ROADMAP.md of 2026-12-24 23:15; change it on a promotion
+worktrees: ~/lab-wt
+scenarios:
+  aqualine:   {title: AquaLine,   worktree: aqualine, personas: aqualine,   image: aqualine,   persona_images: [aql15]}
+  voltchain:  {title: VoltChain,  worktree: bms,      personas: voltchain,  image: bms,        persona_images: [bms09k]}
+  ghosttag:   {title: GhostTag,   worktree: ghosttag, personas: ghosttag,   image: ghosttag,   persona_images: [gt20]}
+  halo:       {title: HALO,       worktree: halo,     personas: halo,       image: halo,       persona_images: [hc12-l1, hc12-l2]}
+  pressguard: {title: PressGuard, worktree: ps,       personas: pressguard, image: pressguard, persona_images: [ps10]}
+  underdeck:  {title: UnderDeck,  worktree: quad,     personas: underdeck,  image: underdeck,  persona_images: [qd05]}
+  quakenet:   {title: QuakeNet,   worktree: quakenet, personas: quakenet,   image: quakenet,   persona_images: [qn07]}
+  skypatch:   {title: SkyPatch,   worktree: skypatch, personas: skypatch,   image: skypatch,   persona_images: []}
+  vangate:    {title: VanGate,    worktree: vangate,  personas: vangate,    image: vangate,    persona_images: []}
+  yubikey:    {title: YubiKey,    worktree: yubikey,  personas: yubikey,    image: yubikey,    persona_images: [yk12]}
