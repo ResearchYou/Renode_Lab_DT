@@ -22,6 +22,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,7 @@ import tarfile
 import tempfile
 import time
 import traceback
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -54,6 +56,23 @@ NO_RUNS = "No runs left: the lab time is over. Write your journal."
 BLOCK_CAP = "You already ran the twin {limit} times in this block. Finish the block with a journal entry and BLOCK DONE."
 INFRA_FAILED = "The twin could not start (platform problem, not your code). This run was not counted. Try again."
 VOID_FAILED = "The twin could not judge this run (platform problem, not your code). This run was not counted."
+# One binary may use this many attempts that end void (a run retries once, so the second run of
+# the same binary reaches it). The count is kept per binary in state.json, which only the harness
+# writes, not taken from a results file the participant can edit.
+VOID_LIMIT = 3
+VOID_REPEATED = ("The twin could not judge this run. This run was not counted. The same program has now ended {count} "
+                 "attempts without a verdict, and a platform fault rarely picks one program: look at what it does, "
+                 "for example a loop that never sleeps. run-twin will not start this firmware again until you change it.")
+VOID_REFUSED = ("This firmware has ended {count} attempts without a verdict, so run-twin does not start it again. No run "
+                "was used. Change what the program does, or go back to the last version that was judged.")
+FIRMWARE_ENDED = ("Your firmware did not let the run end (check run-completes), so it was judged as failed and this run "
+                  "counts.")
+# What the comparison with the earlier run needs of a results.json; plots, logs and evidence
+# lines stay behind, because the file travels in the run's ConfigMap (1 MiB for everything).
+PREVIOUS_KEYS = ("schema", "scenario", "generated_at", "run_id", "passed", "void", "verdict", "score", "summary",
+                 "run", "metrics")
+PREVIOUS_CHECK_KEYS = ("id", "title", "group", "passed", "detail", "expected", "actual")
+PREVIOUS_MAX_BYTES = 200_000
 NO_HINTS = "No hints left."
 NO_SUCH_HINT = "There is no hint {n}; the hints are numbered 1 to {total}."
 NO_CHECK = "This lab has no quick check; use run-twin."
@@ -106,11 +125,79 @@ def load_results(output: Path) -> dict[str, Any] | None:
     return doc if isinstance(doc, dict) else None
 
 
-def void_document(run_dir: Path) -> dict[str, Any] | None:
+def void_document(run_dir: Path, exit_code: int, metrics: dict[str, Any]) -> dict[str, Any] | None:
+    """The results of a run that judged nothing ({} when it left none), or None for any other run.
+
+    Exit code 3 and ``"void": true`` each say so by themselves: a void run whose results file
+    was lost must not count as a failure, nor one whose exit code was lost as a pass.
+    """
+    if metrics.get("status") not in INFRA_STATUSES:
+        return None
     doc = load_results(run_dir / "output" / "output")
-    if doc is not None and doc.get("void") is True:
-        return doc
+    if exit_code == 3 or (doc or {}).get("void") is True:
+        return doc or {}
     return None
+
+
+def void_attempt(doc: dict[str, Any], tree: str) -> dict[str, str]:
+    """What the archive keeps of one void attempt: the binary (or the source tree) and the cause."""
+    firmware = doc.get("firmware")
+    binary = firmware.get("sha256") if isinstance(firmware, dict) else None
+    known = isinstance(binary, str) and re.fullmatch(r"[0-9a-f]{64}", binary)
+    return {"firmware": binary if known else f"tree:{tree}", "tree": tree, "text": void_reason(doc)}
+
+
+def void_attempts(state: dict[str, Any]) -> list[dict[str, str]]:
+    return [attempt for run in state["runs"] for attempt in run.get("void_attempts") or []]
+
+
+def void_refusal(state: dict[str, Any], tree: str) -> str | None:
+    """The refusal when this source tree is known to build a binary that used up its attempts."""
+    attempts = void_attempts(state)
+    counts = Counter(attempt["firmware"] for attempt in attempts)
+    worst = max((counts[attempt["firmware"]] for attempt in attempts if attempt["tree"] == tree), default=0)
+    return VOID_REFUSED.format(count=worst) if worst >= VOID_LIMIT else None
+
+
+def previous_results(state: dict[str, Any], private: Path) -> dict[str, Any] | None:
+    """The session's last judged results, cut to what the kit compares, from the harness's archive.
+
+    The workspace copy is the participant's to edit, so it is never read. Void runs judged
+    nothing and are skipped, but their count per binary goes along as the kit's ``voids``.
+    """
+    void_doc = None
+    for run in reversed(state["runs"]):
+        doc = load_results(private / "runs" / run_dir_name(run["n"]) / "output" / "output")
+        if doc is None or not isinstance(doc.get("checks"), list):
+            continue
+        if not run.get("infra_error"):
+            break
+        void_doc = void_doc or (doc if run.get("void") else None)
+    else:
+        doc = void_doc
+    if doc is None:
+        return None
+    short = {key: doc[key] for key in PREVIOUS_KEYS if key in doc}
+    short["checks"] = [{key: check[key] for key in PREVIOUS_CHECK_KEYS if key in check}
+                       for check in doc["checks"] if isinstance(check, dict)]
+    rows: dict[str, dict[str, Any]] = {}
+    for attempt in void_attempts(state):
+        if not attempt["firmware"].startswith("tree:"):
+            row = rows.setdefault(attempt["firmware"], {"firmware": attempt["firmware"], "count": 0})
+            row.update(count=row["count"] + 1, text=attempt["text"])
+    if rows:
+        short["voids"] = list(rows.values())
+    return short
+
+
+def save_previous(state: dict[str, Any], private: Path, run_dir: Path) -> Path | None:
+    doc = previous_results(state, private)
+    text = json.dumps(doc)
+    if doc is None or len(text.encode()) > PREVIOUS_MAX_BYTES:
+        return None
+    path = run_dir / "previous-results.json"
+    path.write_text(text + "\n", encoding="utf-8")
+    return path
 
 
 def void_reason(doc: dict[str, Any]) -> str:
@@ -335,7 +422,8 @@ def run_command(state: dict[str, Any], private: Path, *, final_auto: bool = Fals
         return 2
 
 
-def lab_attempt(state: dict[str, Any], workspace: Path, run_dir: Path, run_id: str) -> tuple[int, dict[str, Any]]:
+def lab_attempt(state: dict[str, Any], workspace: Path, run_dir: Path, run_id: str,
+                previous: Path | None = None) -> tuple[int, dict[str, Any]]:
     """One `lab run`; returns its exit code and metrics.json (empty when the lab left none)."""
     (run_dir / "metrics.json").unlink(missing_ok=True)
     (run_dir / "output" / "output" / "results.json").unlink(missing_ok=True)
@@ -347,6 +435,8 @@ def lab_attempt(state: dict[str, Any], workspace: Path, run_dir: Path, run_id: s
     ]
     for item in state["env"]:
         command += ["--env", item]
+    if previous is not None:
+        command += ["--previous", str(previous)]
     # Capture rather than hand the file to the child: a child process of the lab that
     # inherits our stdout keeps the file offset, so later writes would land over it.
     try:
@@ -379,26 +469,48 @@ def infra_reason(metrics: dict[str, Any], exit_code: int) -> str:
 def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str, *,
                 minute: float = 0.0, final_auto: bool = False) -> int:
     save_firmware_tgz(workspace / "firmware", run_dir / "firmware.tgz")
-    (run_dir / "firmware.sha256").write_text(firmware_digest(workspace / "firmware") + "\n", encoding="utf-8")
+    tree = firmware_digest(workspace / "firmware")
+    (run_dir / "firmware.sha256").write_text(tree + "\n", encoding="utf-8")
     record: dict[str, Any] = {"started": stamp, "minute": round(float(minute), 2)}
     if final_auto:
         record["final_auto"] = True
 
     started = time.monotonic()
     run_id = f"{state['run_prefix']}-{run_dir.name}"
-    exit_code, metrics = lab_attempt(state, workspace, run_dir, run_id)
-    void_doc = void_document(run_dir) if exit_code == 3 else None
-    if metrics.get("status") not in INFRA_STATUSES or void_doc is not None:
+    previous = save_previous(state, private, run_dir)
+    exit_code, metrics = lab_attempt(state, workspace, run_dir, run_id, previous)
+    void_doc = void_document(run_dir, exit_code, metrics)
+    voids: list[dict[str, str]] = []
+
+    def note_void() -> int:
+        """Record a void attempt; how many this binary has now used in the session."""
+        voids.append(void_attempt(void_doc or {}, tree))
+        return sum(a["firmware"] == voids[-1]["firmware"] for a in [*void_attempts(state), *voids])
+
+    void_count = note_void() if void_doc is not None else 0
+    if metrics.get("status") not in INFRA_STATUSES or 0 < void_count < VOID_LIMIT:
         # A platform hiccup (a stopped job, a refused ssh session) or a void run (the
         # validator's own instrument failed) is not the participant's problem: try once more
         # before reporting it, under a fresh run id.
+        if void_doc is None and previous is not None:
+            # The comparison is a convenience: a runner that refuses the file must not cost the run.
+            previous = None
+            record["previous_dropped"] = True
         if void_doc is not None:
             print(f"The twin could not judge this run ({void_reason(void_doc)}); trying once more.", flush=True)
         else:
             print(f"The twin did not start ({infra_reason(metrics, exit_code)}); trying once more.", flush=True)
         record["retried"] = True
-        exit_code, metrics = lab_attempt(state, workspace, run_dir, f"{run_id}b")
-        void_doc = void_document(run_dir) if exit_code == 3 else None
+        exit_code, metrics = lab_attempt(state, workspace, run_dir, f"{run_id}b", previous)
+        void_doc = void_document(run_dir, exit_code, metrics)
+        void_count = note_void() if void_doc is not None else 0
+    if voids:
+        record["void_attempts"] = voids
+    if previous is not None:
+        record["previous_results"] = previous.name
+    digest = re.search(r"sha256:[0-9a-f]{64}", str(metrics.get("image_id") or ""))
+    if digest:
+        record["image_digest"] = digest[0]
     record["wall_seconds"] = round(time.monotonic() - started, 1)
     cmd_seconds = metrics.get("cmd_seconds")
     if isinstance(cmd_seconds, (int, float)) and not isinstance(cmd_seconds, bool):
@@ -407,13 +519,19 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         record["queue_seconds"] = record["wall_seconds"]
 
     if void_doc is not None:
-        state["runs_left"] += 1
-        state["block_runs"] -= 1
+        if not final_auto:
+            state["runs_left"] += 1
+            # A void run never costs one of the session's runs. Past the limit it keeps its place
+            # in the block: another comment in the source makes a new tree of the same binary, and
+            # that must not run for ever.
+            if void_count <= VOID_LIMIT:
+                state["block_runs"] -= 1
         reason = void_reason(void_doc)
         record.update({"n": len(state["runs"]) + 1, "block": state["block"], "exit_code": exit_code,
                        "passed": False, "infra_error": True, "infra_reason": reason, "void": True})
         save_log(workspace, f"run-{run_dir.name[1:]}.log",
-                 [f"The twin could not judge this run: {reason}.", "This run was not counted."])
+                 [f"The twin could not judge this run: {reason}.", "This run was not counted.",
+                  *([str(void_doc["summary"])] if void_doc.get("summary") else [])])
     elif metrics and metrics.get("status") in INFRA_STATUSES:
         try:
             log = (run_dir / "log.txt").read_text(encoding="utf-8", errors="replace")
@@ -431,6 +549,9 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         saved_as = save_log(workspace, f"run-{run_dir.name[1:]}.log", strip_markers(log))
         has_report = (run_dir / "output" / "output" / "report.html").is_file()
         view = participant_view(log, results, saved_as, has_report)
+        if results is not None and any(c.get("id") == "run-completes" and c.get("passed") is False for c in checks):
+            record["firmware_ended_run"] = True
+            view += FIRMWARE_ENDED + "\n"
         notice = queue_notice(record["queue_seconds"])
         if notice:
             view += notice + "\n"
@@ -448,8 +569,9 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
             state["minutes_at_pass"] = round(float(minute), 2)
             state["passed_in_budget"] = float(minute) <= state["minutes_budget"]
     else:
-        state["runs_left"] += 1
-        state["block_runs"] -= 1
+        if not final_auto:
+            state["runs_left"] += 1
+            state["block_runs"] -= 1
         reason = infra_reason(metrics, exit_code)
         record.update({"n": len(state["runs"]) + 1, "block": state["block"], "exit_code": exit_code,
                        "passed": False, "infra_error": True, "infra_reason": reason})
@@ -460,7 +582,7 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
     state["runs"].append(record)
     save_state(private, state)
     if record.get("void"):
-        print(VOID_FAILED)
+        print(VOID_REPEATED.format(count=void_count) if void_count >= VOID_LIMIT else VOID_FAILED)
         return 2
     if "infra_error" in record and record["infra_error"]:
         print(f"{INFRA_FAILED} Cause: {record['infra_reason']}.")
@@ -648,6 +770,10 @@ def main() -> int:
     if state["block_runs"] >= state["max_block_runs"]:
         print(BLOCK_CAP.format(limit=state["max_block_runs"]))
         return 3
+    refusal = void_refusal(state, firmware_digest(Path(state["workspace"]) / "firmware")) if void_attempts(state) else None
+    if refusal:
+        print(refusal)
+        return 4
     pace_n = state.get("pace_lines")
     typed = block_typed(state, args.session)
     if pace_n and typed is not None:
