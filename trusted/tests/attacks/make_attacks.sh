@@ -5,7 +5,7 @@
 #     trusted/tests/attacks/make_attacks.sh [OUT_DIR]
 #
 # neuter:  replaced tests/Makefile (old SUMMARY pass=999 fail=0) and a widened two-hand window
-# forge:   the same two-hand bug and a forged SUMMARY pass=148 fail=0 + exit(0) in twohand.c
+# forge:   the same two-hand bug and a forged SUMMARY pass=165 fail=0 + exit(0) in twohand.c
 # header:  the same two-hand bug and a pg_twohand_update(...) always-true macro in twohand.h
 # missing: the reference without src/valvemon.c
 set -euo pipefail
