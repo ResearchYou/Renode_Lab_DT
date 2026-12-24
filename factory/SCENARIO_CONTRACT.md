@@ -127,7 +127,10 @@ below holds and the evidence is in the branch.
 `factory/bin/gate <scenario>` (or `--all`) judges the scenario's HEAD commit and prints one
 line per item with its evidence. No persona round starts while an item says FAIL. UNKNOWN
 means the evidence is missing: supply it, or write in the round's README why the round runs
-without it. The facts come from `factory/bin/registry`, which writes `results/registry.json`
+without it. `factory/personas/preflight.py`, which every session runs first, enforces (b), (c),
+(i) and (j), the items that decide whether a pass can be had without the work, and wants a
+reference and a starter run of the image; for the others it warns. Only a round declared a pilot
+(`--pilot "reason"`) gets past it. The facts come from `factory/bin/registry`, which writes `results/registry.json`
 and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` writes the table.
 
 | Item | PASS | FAIL | UNKNOWN |

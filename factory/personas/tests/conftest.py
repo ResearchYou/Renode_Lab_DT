@@ -96,7 +96,8 @@ def agent(tmp_path: Path, persona_dir: Path, surface: Path, base_config: Path):
     hints = tmp_path / "hints.md"
     hints.write_text("# Hints\n\n## Hint 1\nfirst\n\n## Hint 2\nsecond\n", encoding="utf-8")
 
-    def run(steps: list[dict], *extra: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    def run(steps: list[dict], *extra: str, env: dict[str, str] | None = None,
+            pilot: str | None = "harness test") -> subprocess.CompletedProcess:
         events = tmp_path / "events"
         events.mkdir(exist_ok=True)
         script = tmp_path / "script.json"
@@ -110,7 +111,8 @@ def agent(tmp_path: Path, persona_dir: Path, surface: Path, base_config: Path):
             "--hints", str(hints), "--sessions-root", str(tmp_path / "sessions"),
             "--results-dir", str(tmp_path / "results"), "--base-config", str(tmp_path / "opencode.json"),
             "--launcher", str(SCRIPTED_LAUNCHER), "--runs-dir", str(events), "--lab", str(tmp_path / "lab"),
-            "--max-blocks", "6", *extra,
+            "--max-blocks", "6", "--registry", str(tmp_path / "registry.json"), "--lab-runs", str(tmp_path / "lab-runs"),
+            *(["--pilot", pilot] if pilot is not None else []), *extra,
         ]
         return subprocess.run(command, capture_output=True, text=True, timeout=300, env=environment)
 
