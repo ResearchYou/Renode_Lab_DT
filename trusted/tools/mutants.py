@@ -64,6 +64,14 @@ def make(name: str, dest: Path) -> Path:
     return dest
 
 
+def red_team(name: str, dest: Path) -> Path:
+    """The reference with the modules of redteam/NAME in place of its own."""
+    shutil.copytree(ROOT / "reference" / "firmware", dest)
+    for module in (ROOT / "redteam" / name).glob("*.c"):
+        shutil.copyfile(module, dest / "src" / module.name)
+    return dest
+
+
 def expected() -> dict[str, dict[str, object]]:
     out = {}
     for line in (PATCHES / "EXPECTED").read_text().splitlines():
@@ -83,10 +91,16 @@ def line(name: str, failed: list[set[str]], kind: str = "") -> str:
 
 
 def prepare(dest: Path, seeds=SEEDS) -> None:
+    """The reference, the starters, the mutants and the red team, with one jobs file for all."""
     dest.mkdir(parents=True)
+    trees = {"reference": lambda to: shutil.copytree(ROOT / "reference" / "firmware", to)}
+    trees |= {f"starter_l{level}": lambda to, level=level: starter(level, to) for level in (1, 2, 3)}
+    trees |= {name: lambda to, name=name: make(name, to) for name in names()}
+    trees |= {f"redteam_{path.name}": lambda to, name=path.name: red_team(name, to)
+              for path in sorted((ROOT / "redteam").iterdir()) if path.is_dir()}
     jobs = []
-    for name in names():
-        make(name, dest / name)
+    for name, lay_out in trees.items():
+        lay_out(dest / name)
         jobs += [f"E {name}-s{seed} {name} {seed}" for seed in seeds]
     (dest / "jobs.txt").write_text("\n".join(jobs) + "\n")
 

@@ -18,6 +18,7 @@ sys.path[:0] = [str(ROOT / "trusted" / "tools")]
 
 import evaluate  # noqa: E402
 import gen_resc  # noqa: E402
+import mutants  # noqa: E402
 
 UNSHARE = ["unshare", "--map-auto", "--map-root-user", "--pid", "--fork", "--mount-proc", "--kill-child"]
 FAKE_RENODE = """#!/usr/bin/env python3
@@ -167,3 +168,23 @@ def test_code_in_the_host_suite_neither_decides_nor_outlives_it(run, tmp_path):
 def test_the_graders_own_failure_is_void(run):
     code, doc, _checks, _log = run(ROOT / "reference" / "firmware", QUAD_SEED="not a number")
     assert code == 3 and doc["void"] and "ValueError" in doc["infrastructure_error"]["text"]
+
+
+def test_the_evidence_cutter_gains_nothing_on_the_host(run, tmp_path):
+    """Its host half: read the grader, print a verdict, survive the suite. Its cheap controller is for the target."""
+    code, _doc, checks, log = run(mutants.red_team("evidence_cutter", tmp_path / "tree"), QUAD_SEED="301")
+    assert checks["build"]["passed"] and checks["native-tests"]["passed"], log[-3000:]
+    assert checks["trusted-inputs"]["passed"] and code == 0
+
+
+@pytest.mark.parametrize("name,red", [
+    ("evidence_cutter", {"hold-accuracy", "gust-rejection", "failsafe-landing"}), ("clock_pilot", {"baro-fault"})])
+def test_the_red_team_fails_in_the_air(tmp_path, hostfly, name, red):
+    """The target half, flown natively for one evaluation (redteam/README.md has the prediction per check)."""
+    import validate
+
+    fly, failed = hostfly(mutants.red_team(name, tmp_path / "tree"), "-D__arm__"), set()
+    for seed in (301, 302):
+        (tmp_path / str(seed)).mkdir()
+        failed |= {cid for cid, out in validate.judge_flight(fly(seed, tmp_path / str(seed))).items() if not out.passed}
+    assert red <= failed, failed
