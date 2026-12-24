@@ -1,5 +1,9 @@
 # Measurements
 
+The numbers below are from images up to gt20 and its blank-flash stimulus. The used
+journals (`FIELD_HISTORY=1`), the inspection of the ARM object and the separate suite
+judge have not been measured in an image yet.
+
 All run ids below exist under `~/lab-runs/` (`gt16/` holds gt16-ref and
 gt16-starter; `as-gt/` holds the as-gt-* runs). `wall_seconds` includes
 cluster queue wait; `cmd_seconds` is the container command time recorded in
