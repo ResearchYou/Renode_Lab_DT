@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/gw_uds.c
++++ b/reference/firmware/src/gw_uds.c
+@@ -190,7 +190,7 @@
+                 *resp_len = 2u;
+                 return 1;
+             }
+-            uds->seed_valid = false;
++            ;
+             uds->attempts++;
+             if (uds->attempts >= GW_UDS_MAX_ATTEMPTS) {
+                 uds->delay_active = true;

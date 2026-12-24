@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -169,7 +169,7 @@
+ 
+     if (st->state == PG_ST_LOCKOUT || st->state == PG_ST_SAFE) {
+         if (in->reset_edge) {
+-            if (!st->estop_lat || !estop_open) {
++            if (!st->estop_lat && !estop_open) {
+                 st->input_lat = false;
+                 st->estop_lat = false;
+                 st->comm_lat = false;

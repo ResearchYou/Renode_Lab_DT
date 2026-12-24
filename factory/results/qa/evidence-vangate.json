@@ -1,0 +1,1236 @@
+{
+ "scenario": "vangate",
+ "run": "vg04-refdraw21",
+ "commit": "67d749e",
+ "changes": [
+  {
+   "op": "silence",
+   "target": "can 0x101",
+   "detail": "",
+   "lines": 9878,
+   "caused": false,
+   "moved": {
+    "signal-packing": "FAIL",
+    "timeout": "FAIL",
+    "uds-read": "FAIL"
+   },
+   "read_by": [
+    "firewall"
+   ],
+   "passing": [
+    "cluster-period",
+    "door-routing",
+    "e2e-drop",
+    "firewall",
+    "uds-session",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x130",
+   "detail": "",
+   "lines": 6980,
+   "caused": false,
+   "moved": {
+    "signal-packing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x110",
+   "detail": "",
+   "lines": 5962,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x300",
+   "detail": "",
+   "lines": 1198,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "signal-packing": "FAIL",
+    "e2e-drop": "FAIL",
+    "timeout": "FAIL",
+    "firewall": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "door-routing",
+    "uds-session",
+    "uds-read",
+    "uds-timing"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "0.0..3.0 s",
+   "lines": 118,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "cluster-period",
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "3.0..6.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "timeout": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "6.0..9.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "timeout": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "9.0..12.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "e2e-drop": "FAIL",
+    "timeout": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "12.0..15.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "firewall": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "15.0..18.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "18.0..21.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "21.0..24.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "e2e-drop": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "24.0..27.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL"
+   },
+   "read_by": [
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x300",
+   "detail": "27.0..30.0 s",
+   "lines": 120,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "cluster-period",
+    "signal-packing",
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "can 0x300",
+   "detail": "one in three kept",
+   "lines": 798,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [
+    "signal-packing"
+   ],
+   "passing": [
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "can 0x300",
+   "detail": "data",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x210",
+   "detail": "",
+   "lines": 614,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "0.0..3.0 s",
+   "lines": 58,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "3.0..6.0 s",
+   "lines": 60,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "6.0..9.0 s",
+   "lines": 64,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "9.0..12.0 s",
+   "lines": 60,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "12.0..15.0 s",
+   "lines": 60,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "15.0..18.0 s",
+   "lines": 66,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "18.0..21.0 s",
+   "lines": 60,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "21.0..24.0 s",
+   "lines": 60,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "24.0..27.0 s",
+   "lines": 64,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x210",
+   "detail": "27.0..30.0 s",
+   "lines": 62,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "can 0x210",
+   "detail": "one in three kept",
+   "lines": 408,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "can 0x210",
+   "detail": "data",
+   "lines": 80,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x310",
+   "detail": "",
+   "lines": 598,
+   "caused": false,
+   "moved": {
+    "door-routing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x1a0",
+   "detail": "",
+   "lines": 596,
+   "caused": false,
+   "moved": {
+    "signal-packing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x7e8",
+   "detail": "",
+   "lines": 50,
+   "caused": true,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x7e8",
+   "detail": "15.0..18.0 s",
+   "lines": 26,
+   "caused": true,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x7e8",
+   "detail": "18.0..21.0 s",
+   "lines": 22,
+   "caused": true,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "can 0x7e8",
+   "detail": "21.0..24.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "can 0x7e8",
+   "detail": "one in three kept",
+   "lines": 32,
+   "caused": true,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "can 0x7e8",
+   "detail": "data",
+   "lines": 14,
+   "caused": true,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "TRUTH t= speed_x100= gear= rtd=",
+   "detail": "",
+   "lines": 29,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "UDS t= rx=",
+   "detail": "",
+   "lines": 25,
+   "caused": false,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "FAULT t= id= phase=",
+   "detail": "",
+   "lines": 21,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "can 0x7e0",
+   "detail": "",
+   "lines": 18,
+   "caused": false,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "UDS t= tx=",
+   "detail": "",
+   "lines": 18,
+   "caused": false,
+   "moved": {
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "UDS_STEP t= step= result=",
+   "detail": "",
+   "lines": 10,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "TRUTH t= doors=",
+   "detail": "",
+   "lines": 9,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "BOOT t= role= seed= level= can_rc=",
+   "detail": "",
+   "lines": 4,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "UDS_STEP t= step= result= cf_gaps_us=",
+   "detail": "",
+   "lines": 2,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "0%",
+   "detail": "0.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "cluster-period": "FAIL",
+    "signal-packing": "FAIL",
+    "door-routing": "FAIL",
+    "e2e-drop": "FAIL",
+    "timeout": "FAIL",
+    "firewall": "FAIL",
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [],
+   "passing": []
+  },
+  {
+   "op": "cut",
+   "target": "25%",
+   "detail": "7.5 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "door-routing": "FAIL",
+    "e2e-drop": "FAIL",
+    "timeout": "FAIL",
+    "firewall": "FAIL",
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [
+    "cluster-period",
+    "signal-packing"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "50%",
+   "detail": "15.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "e2e-drop": "FAIL",
+    "uds-session": "FAIL",
+    "uds-read": "FAIL",
+    "uds-timing": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "timeout",
+    "firewall"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "75%",
+   "detail": "22.5 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "e2e-drop": "FAIL",
+    "uds-session": "FAIL",
+    "uds-timing": "FAIL",
+    "no-flood": "FAIL"
+   },
+   "read_by": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "timeout",
+    "firewall",
+    "uds-read"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "90%",
+   "detail": "27.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "97%",
+   "detail": "29.1 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "no-flood"
+   ],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  },
+  {
+   "op": "console",
+   "target": "n2.log",
+   "detail": "",
+   "lines": 31,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "cluster-period",
+    "signal-packing",
+    "door-routing",
+    "e2e-drop",
+    "timeout",
+    "firewall",
+    "uds-session",
+    "uds-read",
+    "uds-timing",
+    "no-flood"
+   ]
+  }
+ ]
+}
