@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 18:23
+Last update: 2026-12-24 18:32
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -125,7 +125,13 @@ Next: hc14 (`w15-hc14.txt`, written, waits for a run-heavy slot).
 
 **vg04 reviewed 18:23, VanGate pushed at `00a96fc`; `vg04-*` are not persona images
 yet**: reference passes at five reviewer pairs on both levels, 14 of 15 missing level 2
-rows killed by a run check (one rerunning). Next: vg05 (`w15-vg05.txt`, written).
+rows killed by a run check, now 15 of 15. Next: vg05 (`w15-vg05.txt`, written).
+
+**aql15 reviewed 18:32: `aqualine:aql15` is the current AquaLine image** (reference 27 of
+27 at six reviewer phases, reviewer mirror mutant killed by `scada-mirror` alone at two
+phases). Next: aql16 (`w15-aql16.txt`, written); persona round 5 on its image.
+
+Queue for run-heavy slots, in order: hc14, sp12, vg05, aql16, ps11.
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing

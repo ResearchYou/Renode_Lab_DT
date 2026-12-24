@@ -2490,3 +2490,25 @@ phase. Next: hc14 (`w15-hc14.txt`): measure the interrupt cost per command, a ch
 than one frame argued by arithmetic, a host model that asserts a late frame at 40 phases,
 EXPECTED with must-fail and `sometimes` lists. `hc12-l1`/`-l2` stay the persona images
 (their B3 kill hangs on frame 941 at phase 0, which is what personas see).
+
+### aql15 review (18:32)
+
+Reviewer runs in `~/lab-runs/aql15rv/` on `aqualine:aql15` (`aqualine/recovered` e217f1d):
+
+- Reference at six phases the worker did not use (5, 67, 127, 173, 205, 245 ms): 27 of 27
+  in all six, 159 to 196 s of command time.
+- Reviewer mutant `rv_mirror_alt` (mirror refreshed only in every other 0.2 s window):
+  fails `scada-mirror` and nothing else at phases 0 and 131 (17 and 18 of 27 samples within
+  the allowed age). The allowed-age rule separates a mirror that is one poll late from one
+  that skips polls.
+- **`aqualine:aql15` replaces `aql13c` as the current AquaLine image.** Not finished: 54
+  mutant-phase runs owed, `level_no_hysteresis` survives (the check counts pump starts; a
+  single threshold does not cycle more often in this plan), no evidence table.
+
+VanGate: the last owed row, `write_in_default_session`, fails `native-tests uds-security
+uds-session` as EXPECTED says. All 15 level 2 rows the worker lacked are killed by a run
+check at pair 1.
+
+Next: aql16 (`w15-aql16.txt`): batch matrix at six phases, the level hysteresis judged at
+the switching moments from plant truth, evidence table, host/target split mutants, labkit
+1.2.0 void runs. Persona round 5 on the image aql16 leaves.
