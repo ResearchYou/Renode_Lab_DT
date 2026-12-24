@@ -16,6 +16,7 @@ void and ``write()`` returns 3.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -35,6 +36,8 @@ MAX_EVIDENCE = 12
 MAX_LINE = 400
 MAX_TIMES = 20
 MAX_WINDOWS = 100
+MAX_VOIDS = 20
+VOIDS_BEFORE_FINDING = 2
 
 LEVELS = ("info", "warn", "error")
 BUILD_ERROR_LINES = 10
@@ -89,6 +92,7 @@ class Results:
         self._void: bool = False
         self._stopped = ""
         self._infra: dict[str, Any] | None = None
+        self._firmware: str | None = None
 
     def baseline(self, passed_ids: Iterable[str]) -> None:
         """Name the checks the untouched starter passes, as measured on this scenario.
@@ -195,6 +199,17 @@ class Results:
         print(f"[NOT RUN] {sum(1 for c in self._checks if c.get('not_run'))} checks {because}")
         return self.write(output_dir, **write)
 
+    def not_judged(self, remaining: Iterable[dict[str, Any]], detail: str) -> None:
+        """Record the checks of a table that have no result yet as not judged (the run is void)."""
+        for row in remaining:
+            if row["id"] not in self._ids:
+                self.check(row["id"], row["title"], None, group=row.get("group", "functional"),
+                           weight=row.get("weight", 1), required=row.get("required", True), detail=detail)
+
+    def firmware(self, path: Path) -> None:
+        """Name the participant's binary (the fetched ELF), so that a second void run of it is noticed."""
+        self._firmware = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
     def metric(
         self,
         name: str,
@@ -277,6 +292,32 @@ class Results:
             errors = [line for line in lines if _ERROR_RE.search(line)]
             self._build["errors"] = [_clip(line) for line in errors[:BUILD_ERROR_LINES]]
             self._build["log_tail"] = [_clip(line) for line in lines[-BUILD_LOG_TAIL:]]
+
+    def _voids(self, earlier: dict[str, Any] | None) -> list[dict[str, Any]]:
+        """Void runs per firmware: those the earlier document lists, and this one."""
+        rows: dict[str, dict[str, Any]] = {}
+        same = isinstance(earlier, dict) and isinstance(earlier.get("scenario"), dict) \
+            and earlier["scenario"].get("id") == self.scenario["id"]
+        listed = earlier.get("voids") if same else None
+        for row in listed if isinstance(listed, list) else []:
+            if (isinstance(row, dict) and isinstance(row.get("firmware"), str) and type(row.get("count")) is int
+                    and 0 < row["count"] < 1_000_000):
+                rows[_clip(row["firmware"])] = {"firmware": _clip(row["firmware"]), "count": row["count"],
+                                                "text": _clip(str(row.get("text") or ""))}
+        if self._void and self._firmware:
+            before = rows.pop(self._firmware, {"count": 0})  # popped, so the newest stays last
+            rows[self._firmware] = {"firmware": self._firmware, "count": before["count"] + 1,
+                                    "text": _clip(self._infra["text"] if self._infra else "")}
+        return list(rows.values())[-MAX_VOIDS:]
+
+    def _findings(self, voids: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """What the instructor should look at. It never changes the verdict."""
+        row = next((r for r in voids if r["firmware"] == self._firmware), None)
+        if not self._void or row is None or row["count"] < VOIDS_BEFORE_FINDING:
+            return []
+        return [{"id": "void-repeated", "firmware": row["firmware"], "count": row["count"],
+                 "text": f"The same firmware ({row['firmware'][:12]}) has ended {row['count']} runs void. A platform "
+                         "fault rarely picks one firmware: look at what it does before another retry."}]
 
     def run_info(self, **fields: Any) -> None:
         self._run.update(fields)
@@ -436,6 +477,8 @@ class Results:
         run_id = self._resolved_run_id()
         if run_id is not None:
             doc["run_id"] = run_id
+        if self._firmware is not None:
+            doc["firmware"] = {"sha256": self._firmware}
         return doc
 
     def write(self, output_dir: Path, *, report: bool = True, previous: Path | None = None) -> int:
@@ -449,6 +492,7 @@ class Results:
         doc = self.to_dict()
         # Read before results.json is written: the earlier run may have used the same directory.
         earlier = previous or os.environ.get("LAB_PREVIOUS_RESULTS")
+        old = None
         if earlier:
             from . import compare as compare_module  # lazy, so `python3 -m labkit.compare` stays quiet
 
@@ -456,6 +500,13 @@ class Results:
             doc["previous"] = ({"comparable": False, "reason": reason} if old is None
                                else compare_module.compare(old, doc))
             print("\n".join(compare_module.lines(doc["previous"])))
+        voids = self._voids(old)
+        if voids:
+            doc["voids"] = voids
+        findings = self._findings(voids)
+        if findings:
+            doc["findings"] = findings
+            print("\n".join(f"FINDING {f['id']}: {f['text']}" for f in findings))
         (output_dir / "results.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         if report:
             from . import report as report_module  # report imports GROUPS from this module

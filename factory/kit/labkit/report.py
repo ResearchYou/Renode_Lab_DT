@@ -159,6 +159,8 @@ def _header(doc: dict[str, Any]) -> str:
     if void:
         note_text = _void_note(doc)
         note = f'<p class="void-note">{_esc(note_text)}</p>'
+        note += "".join(f'<p class="void-note">{_esc(f.get("text", ""))}</p>'
+                        for f in doc.get("findings") or [] if isinstance(f, dict))
         summary_html = "" if summary == note_text else f'<p class="meta">{_esc(summary)}</p>'
     else:
         note = ""
