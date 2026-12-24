@@ -1,0 +1,56 @@
+"""Every mutant applies strictly to its base and has a row of EXPECTED per level."""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "trusted/tools"))
+import validate  # noqa: E402
+from labkit.matrix import parse_expected  # noqa: E402
+
+MUT = ROOT / "trusted/tests/mutations"
+NAMES = {p.stem for p in MUT.glob("*.patch")}
+EXPECTED = (MUT / "EXPECTED").read_text()
+MODULES = {"twohand.c", "valvemon.c", "crossmon.c"}  # what level 1 leaves open
+EXTRA = {"starter", "redteam_timeline", "redteam_arm_shortcuts"}
+
+
+@pytest.mark.parametrize("level", ["1", "2"])
+def test_every_mutant_has_a_prediction(level: str) -> None:
+    rows = parse_expected(EXPECTED, level).mutants
+    assert set(rows) == NAMES | EXTRA
+    for name, row in rows.items():
+        assert row.always | row.sometimes <= set(validate.CHECK_ORDER), name
+        if row.always == {"native-suite"}:
+            assert row.note, f"{name}: say why no run check sees it"
+    if level == "1":
+        for name in NAMES:
+            files = set(re.findall(r"^\+\+\+ \S+/(\w+\.c)", (MUT / f"{name}.patch").read_text(), re.M))
+            assert (files <= MODULES) == (rows[name].declared != "not-applicable"), name
+    starter = set(validate.CHECK_ORDER) - set(validate.LEVEL_BASELINE[int(level)])
+    assert rows["starter"].always == starter
+
+
+def test_a_target_only_mutant_exists_for_every_module() -> None:
+    touched = set()
+    for path in MUT.glob("arm_*.patch"):
+        text = path.read_text()
+        assert "defined(__arm__)" in text, path.name
+        assert "native-suite" not in parse_expected(EXPECTED, "2").mutants[path.stem].always, path.name
+        touched |= set(re.findall(r"^\+\+\+ \S+/(\w+\.c)", text, re.M))
+    assert touched >= {"supervision.c", "inputs.c", "twohand.c", "stroke.c", "valvemon.c", "crossmon.c", "scan.c"}
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_pack_for_lab_batch_builds(level: int, tmp_path: Path) -> None:
+    pack = tmp_path / "pack"
+    subprocess.run(["bash", ROOT / "trusted/tests/run_mutations.sh", "pack", pack, str(level), "3,8"], check=True)
+    rows = [ln.split("\t") for ln in (pack / "ROWS.tsv").read_text().splitlines() if not ln.startswith("#")]
+    want = {n for n, r in parse_expected(EXPECTED, str(level)).mutants.items() if r.declared != "not-applicable"}
+    assert {r[0] for r in rows} == {f"{n}@{s}" for n in want | {"reference"} for s in ("s3", "s8")}
+    assert all("PG_KEEP_GOING=1" in r[2] for r in rows)

@@ -95,6 +95,7 @@ static void test_twohand(void)
            (int)th4.need_release);
     start = pg_twohand_update(&th4, true, false, 20u);
     check("twohand tie-down one held still no restart", !start && !pg_twohand_held(&th4));
+    check("twohand: one button up is not released", !pg_twohand_released(&th4));
     pg_twohand_update(&th4, false, false, 30u);
     check("twohand both released rearms", pg_twohand_released(&th4) && !th4.need_release);
     pg_twohand_update(&th4, true, false, 40u);

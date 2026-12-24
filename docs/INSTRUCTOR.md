@@ -20,7 +20,7 @@ One tree builds four images (`--build-arg PG_LEVEL=1` to `4`). A level's starter
 
 | Level | Lesson | Open | Typed lines | Native suite | Starter passes |
 |---|---|---|---:|---|---|
-| 1 | Two-hand control and the two monitors | `twohand.c`, `valvemon.c`, `crossmon.c` | 153 | 30 checks, these three modules | `boot-ready`, `hmi-no-motion`, `comm-classify` |
+| 1 | Two-hand control and the two monitors | `twohand.c`, `valvemon.c`, `crossmon.c` | 153 | 31 checks, these three modules | `boot-ready`, `hmi-no-motion`, `comm-classify` |
 | 2 | The black channel: safety CRC, connection id, sequence, watchdog, passivation | `supervision.c`, nine functions of `pg_codec.c` | 142 | 166 checks, all modules | `hmi-no-motion` |
 | 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 196 | 166 | `hmi-no-motion` |
 | 4 | The stroke state machine | `pg_stroke_step()` | 164 | 166 | `hmi-no-motion` |

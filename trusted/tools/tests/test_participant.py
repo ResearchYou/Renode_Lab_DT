@@ -90,7 +90,7 @@ def test_a_red_host_suite_stops_the_run(run) -> None:
     rc, doc, _ = run(STARTER)
     assert rc == 1 and verdicts(doc).pop("native-suite") is False
     assert [c["id"] for c in doc["checks"] if c.get("not_run")] == participant.validate.CHECK_ORDER[1:]
-    assert doc["checks"][0]["expected"] == "30 of 30 host tests pass"
+    assert doc["checks"][0]["expected"] == "31 of 31 host tests pass"
 
 
 def test_mutation_runs_go_on_after_a_red_host_suite(run) -> None:
@@ -147,6 +147,6 @@ def test_participant_code_cannot_leave_the_sandbox(escapes: dict[str, dict]) -> 
         "reference": 0, "daemon": 0, "overwrite": 0, "read": 0, "forged-suite": 1}
     assert escapes["overwrite"]["log"].count("Permission denied") == 2
     assert "424242" not in escapes["read"]["log"] and "Permission denied" in escapes["read"]["log"]
-    assert escapes["reference"]["suite"].startswith("NATIVE_SUITE passed=30 failed=0 rc=0")
-    assert escapes["forged-suite"]["suite"].startswith("NATIVE_SUITE passed=0 failed=30 rc=1")
-    assert "29 later checks for the same reason" in escapes["forged-suite"]["suite"]
+    assert escapes["reference"]["suite"].startswith("NATIVE_SUITE passed=31 failed=0 rc=0")
+    assert escapes["forged-suite"]["suite"].startswith("NATIVE_SUITE passed=0 failed=31 rc=1")
+    assert "30 later checks for the same reason" in escapes["forged-suite"]["suite"]

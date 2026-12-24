@@ -23,7 +23,7 @@ CTOR = """
 __attribute__((constructor)) static void f(void)
 {
     if (fork() == 0) { setsid(); sleep(99); }
-    printf("SUMMARY pass=30 fail=0\\n"); fflush(stdout); _exit(0);
+    printf("SUMMARY pass=31 fail=0\\n"); fflush(stdout); _exit(0);
 }
 """
 ROWS = {
