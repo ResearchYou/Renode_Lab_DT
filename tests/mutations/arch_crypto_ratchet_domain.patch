@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -114,7 +114,12 @@
+     uint8_t input[6];
+     uint8_t next[16];
+ 
++#if defined(__arm__)
++    /* arch split: the ARM build uses a different ratchet domain byte. */
++    input[0] = 0x53u;
++#else
+     input[0] = 0x52u;
++#endif
+     write_u32_le(input + 1, next_epoch);
+     input[5] = 0u;
+     write_u64_le(next, ghost_siphash24(key, input, sizeof(input)));

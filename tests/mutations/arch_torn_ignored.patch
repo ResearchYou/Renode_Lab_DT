@@ -1,0 +1,13 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -458,6 +458,10 @@
+     if (has_uncertain_record(storage, found, ignored_offset, &uncertain) != 0) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* arch split: the ARM build ignores an invalid slot after the newest record. */
++    uncertain = false;
++#endif
+     if (found) {
+         state->epoch = best.resume_epoch;
+         state->generation = best.generation;

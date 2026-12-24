@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -155,7 +155,12 @@
+     write_u32_le(out + 4, epoch);
+     write_u32_le(out + 8, sector);
+ 
++#if defined(__arm__)
++    /* arch split: the ARM build uses a different EID domain byte. */
++    eid_input[0] = 0x46u;
++#else
+     eid_input[0] = 0x45u;
++#endif
+     write_u32_le(eid_input + 1, epoch);
+     write_u32_le(eid_input + 5, sector);
+     write_u64_le(out + 12,
