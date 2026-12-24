@@ -33,21 +33,18 @@ static void base_plan(uint32_t cal[PLAN_CAL_COUNT], uint32_t cmd[PLAN_CMD_COUNT]
         cal[i] = cal0[i];
     }
     size_t idx = 0;
-    for (size_t g = 0; g < PLAN_CMD_GROUPS; g++) {
-        size_t gs = (g % 2u) == 0u ? 5u : 6u;
-        for (size_t j = 0; j < gs; j++) {
-            cmd[idx++] = PLAN_CMD_FIRST_US + (uint32_t)g * PLAN_CMD_GROUP_US;
+    for (size_t g = 0; g < 10u; g++) {
+        for (size_t j = 0; j < 16u; j++) {
+            cmd[idx++] = 6500000u + (uint32_t)g * 9000u;
         }
     }
 #if CONFIG_HALO_LEVEL != 1
-    for (size_t i = PLAN_TAIL_TRACE_FIRST; i < PLAN_CMD_COUNT; i++) {
-        if (i >= PLAN_TAIL_TRACE_FIRST + 6u) {
-            cmd[i] = PLAN_LATE_PARAM_US;
-        } else {
-            cmd[i] = PLAN_TAIL_TRACE_US +
-                     (uint32_t)(i - PLAN_TAIL_TRACE_FIRST) * PLAN_TAIL_TRACE_STEP_US;
-        }
+    for (size_t j = 0; j < 6u; j++) {
+        cmd[idx++] = 7499500u + (uint32_t)j * 1400u;
     }
+    cmd[idx++] = 7800000u;
+    cmd[idx++] = 7850000u;
+    cmd[idx++] = 7900000u;
 #endif
 #if PLAN_DUMP_LOG_COUNT > 0u
     dump[0] = PLAN_DUMP_LOG_FIRST_US;
@@ -78,6 +75,63 @@ static void test_phase_zero_is_unchanged(void)
     plan_build(sci);
     if (memcmp(sci, sci0, sizeof(sci0)) != 0) {
         FAIL("phase 0 changed the SCI stamps");
+    }
+}
+
+/* What each numbered command is: the script of NOPs, then at level 2 the six TRACE requests,
+ * the last valid parameter index, the first invalid one and the first unknown op. */
+static void test_command_contents(void)
+{
+    uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
+    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1] = {0};
+    uint32_t trace;
+    struct plan_cmd cmds[PLAN_CMD_COUNT];
+
+    plan_build_events_phase(cal, cmd, cmds, dump, &trace, 0u);
+    for (size_t i = 0; i < 160u; i++) {
+        if (cmds[i].op != 0u || cmds[i].index != 0u) {
+            FAIL("CMD %zu is op %u", i, cmds[i].op);
+        }
+    }
+#if CONFIG_HALO_LEVEL == 1
+    if (PLAN_CMD_COUNT != 160u) {
+        FAIL("%u numbered commands", (unsigned)PLAN_CMD_COUNT);
+    }
+#else
+    static const uint8_t ops[] = {4u, 4u, 4u, 4u, 4u, 4u, 1u, 1u, 5u};
+    static const uint8_t indexes[] = {0u, 0u, 0u, 0u, 0u, 0u, 63u, 64u, 0u};
+
+    if (PLAN_CMD_COUNT != 160u + sizeof(ops)) {
+        FAIL("%u numbered commands", (unsigned)PLAN_CMD_COUNT);
+    }
+    for (size_t i = 0; i < sizeof(ops); i++) {
+        if (cmds[160u + i].op != ops[i] || cmds[160u + i].index != indexes[i]) {
+            FAIL("CMD %zu is op %u index %u", 160u + i, cmds[160u + i].op, cmds[160u + i].index);
+        }
+    }
+#endif
+}
+
+/* At every phase the script must put a block close before a SYNC, or executing it in the receive
+ * interrupt would go unseen: the start of some block lies 0-1 ms before a SYNC. */
+static void test_a_block_starts_just_before_a_sync(void)
+{
+    for (uint32_t p = 0; p < 10000u; p++) {
+        uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
+        uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1] = {0};
+        uint32_t trace;
+        uint32_t nearest = 10000u;
+        struct plan_cmd cmds[PLAN_CMD_COUNT];
+
+        plan_build_events_phase(cal, cmd, cmds, dump, &trace, p);
+        for (size_t i = 0; i < PLAN_BURST_COUNT; i += 16u) {
+            uint32_t before = (10000u - cmd[i] % 10000u) % 10000u;
+
+            nearest = before < nearest ? before : nearest;
+        }
+        if (nearest >= 1000u) {
+            FAIL("phase %u: nearest block start is %u us before a SYNC", p, nearest);
+        }
     }
 }
 
@@ -182,6 +236,8 @@ static void test_compiled_phase_macro(void)
 int main(void)
 {
     test_phase_zero_is_unchanged();
+    test_command_contents();
+    test_a_block_starts_just_before_a_sync();
     test_every_command_moves_by_phase();
     test_compiled_phase_macro();
     printf("test_plan L%u phase %u: %d failed\n", (unsigned)CONFIG_HALO_LEVEL,

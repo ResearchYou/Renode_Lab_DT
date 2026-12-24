@@ -10,7 +10,7 @@
 HALO-7 is a stratospheric balloon gondola carrying a science payload.
 Its flight computer (FC) runs Zephyr and talks over two UART links to the gondola's trusted bus controller (BC), which owns the radio and the power switches.
 Every 10 ms the BC sends a SYNC frame and expects a housekeeping packet (HK) back within 2 ms; three missed packets in a row put the flight in safe mode and power-cycle the FC, losing the science of that pass.
-HALO-6 lost three passes the same way: the software worked on the bench and failed only when science blocks, a sensor calibration and a burst of ground commands arrived together.
+HALO-6 lost three passes the same way: the software worked on the bench and failed only when science blocks, a sensor calibration and a command script from the ground arrived together.
 Your job is to fix the flight software before HALO-7 launches and prove the fix on this Renode integration bench.
 
 ## Hardware and bench
@@ -76,7 +76,7 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 - Flight profile: altitude h = 21000 + 6 t m, where t is firmware uptime in seconds. In the 20-32 km standard-atmosphere layer, T = 216.65 + 0.001 (h - 20000) K and p = 5474.889 (216.65 / T)^34.1632 Pa. `pressure_pa` is round(p); `temp_cdeg` is round((T - 273.15) * 100).
 - `meteo_chk` is CRC-16/CCITT-FALSE over the 12 bytes `meteo_seq`, `meteo_t_ms`, `pressure_pa`, `temp_cdeg` in HK layout. `meteo_t_ms` is the firmware uptime at which the values were computed; the meteo task publishes a new snapshot every 100 ms. The published snapshot must be consistent in every housekeeping frame (`meteo_chk` valid), whatever the tasks are doing.
 - Each CAL carries a signed ground-pressure correction `c` in Pa. The 64-point table is `cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + c` with `T = 216.65 + 0.001 * (250 i)` K, `i = 0..63` (the formula is in `firmware/include/halo.h`; the starter's model is in `firmware/src/atmosphere.c`, the CAL loop in `firmware/src/meteo.c` and the calibration table and `param_crc` in `firmware/src/params.c`). The table is all zero before the first CAL and is part of `param_crc` after the parameter table; the BC accepts the old or new table on a CAL's ACK and for 250 ms after it, and every HK later than 250 ms after the CAL's ACK must carry the new table, so a CAL that is never serviced or ignores its correction fails `uplink`.
-- A science block has 512 int16 samples. `halo_compress` in `firmware/src/compress.c` is an adaptive Rice coder: difference from the previous sample (0 before the first), zigzag, 32 groups of 64 samples, each group picks the smallest k in 0..15, emits k in 4 bits, then for each sample either q ones, a zero and k low bits when q < 24, or 24 ones and the raw 17 bits on escape; bits are MSB first, `nbits` counts the bits before zero padding. The BC decodes SCI_OUT and accepts any bitstream that decodes to the original samples, so the size bound is what matters.
+- A science block has 512 int16 samples. `halo_compress` in `firmware/src/compress.c` is an adaptive Rice coder: difference from the previous sample (0 before the first), zigzag, 8 groups of 64 samples, each group picks the smallest k in 0..15, emits k in 4 bits, then for each sample either q ones, a zero and k low bits when q < 24, or 24 ones and the raw 17 bits on escape; bits are MSB first, `nbits` counts the bits before zero padding. The BC decodes SCI_OUT and accepts any bitstream that decodes to the original samples, so the size bound is what matters.
 
 ### Plan windows and timing
 
@@ -93,8 +93,12 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 
 The plan differs by level:
 
-- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 220-command NOP burst from 6.5 s (40 groups of 5, 6 NOP every 1.35 ms, last group 6.55265 s, no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
-- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 220-command NOP burst from 6.5 s (ids 1-220, 40 groups of 5, 6 NOP every 1.35 ms to 6.55265 s), then ids 221-226 are six TRACE requests one per 1.4 ms from 7.4995 s and id 227 is a PARAM_SET at 7.8 s; DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
+- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; the command script from 6.5 s; no DUMP_LOG; science pass 2 from 8.0 s.
+- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; the command script from 6.5 s; DUMP_LOG at 7.0 and 8.6 s; six TRACE requests (ids 161-166), one every 1.4 ms from 7.4995 s; three single commands at 7.80, 7.85 and 7.90 s (ids 167-169): a PARAM_SET of index 63, a PARAM_SET of index 64 (there is no such entry: status 2, bad argument) and op 5 (there is no such op: status 1, bad op); science pass 2 from 8.0 s.
+
+The command script is how the ground station uploads commands: in blocks of 16 commands sent back to back, about 41 us apart, without waiting for the ACKs, one block every 9.0 ms. The script here has 10 blocks (ids 1-160, the last block at 6.581 s). The bench fills it with NOPs, so it loads the command path and changes nothing else. Up to 16 commands can therefore arrive before you have answered the first one.
+
+These are the times for a phase of 0. Each run draws a phase from 0 to 9.999 ms and sends every command (CAL, script, DUMP_LOG, TRACE, single commands) that much later. SYNC and the science blocks do not move. The first log line prints the phase and how to repeat the run with it.
 
 ## The flight software and files you edit
 
@@ -138,9 +142,9 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 through 999 with HK within 2.0 ms; keep HK latency p99 at or below 1.0 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and within the model tolerances; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct `param_crc` (parameter and calibration tables) on ACK and HK; and reply to TRACE with 64 well-formed events. The BC must never see three missed HK in a row.
 
-**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a 220-command NOP burst from 6.5 s (40 groups of 5, 6 NOP every 1.35 ms) arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
+**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the command script and the second science pass arrive on the plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, the same 220-command NOP burst (ids 1-220), six TRACE requests ids 221-226 one per 1.4 ms from 7.4995 s, a PARAM_SET id 227 at 7.8 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
 
 ## The eleven checks and scoring
 
@@ -175,7 +179,7 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 ## Where the hints are
 
 - `docs/hints.md`: an ordered 15-hint ladder (8 hints for level 1, then 7 for level 2), from a gentle symptom to a specific direction. No patch code.
-- `ide/problem/incidents/`: HALO-6 incident extracts from the BC evidence log. Level 1 has `b1-cal.txt` (the first late HK in the CAL at 3.0 s). Level 2 has all three: `b1-cal.txt`, `b2-dump.txt` (the DUMP_LOG request at 7.0 s with the HKs that follow) and `b3-uplink.txt` (the late HKs of the command burst from 6.0 s).
+- `ide/problem/incidents/`: HALO-6 incident extracts from the BC evidence log. Level 1 has `b1-cal.txt` (the first late HK in the CAL at 3.0 s). Level 2 has all three: `b1-cal.txt`, `b2-dump.txt` (the DUMP_LOG request at 7.0 s with the HKs that follow) and `b3-uplink.txt` (late HKs during a command script). The extracts were recorded with HALO-6's flight plan: its script had other commands and started at 6.0 s, so times and ids differ from your runs.
 - `docs/SCENARIO.md`: the design spec (topology, protocol, plan, timing and fault schedule).
 
 ## Where to start

@@ -93,16 +93,16 @@ def telemetry_series(halo_check: Any, text: str) -> list[tuple[float, float]]:
 
 def science_size_series(halo_check: Any, text: str) -> list[tuple[float, float]]:
     log = halo_check.parse_log(text)
-    return [(float(rec["block"]), 100.0 * rec["bytes"] * 8 / (2048 * 16))
+    return [(float(rec["block"]), 100.0 * rec["bytes"] * 8 / (halo_check.halo_ref.BLOCK_SAMPLES * halo_check.RAW_BITS_PER_SAMPLE))
             for rec in sorted(log.sci_out, key=lambda r: r["block"]) if "bytes" in rec]
 
 
 def plan_events(level: int) -> list[tuple[float, str]]:
     if level == 1:
         return [(0.5, "nominal"), (2.0, "science"), (3.0, "CAL"), (3.5, "CAL"), (4.0, "CAL"),
-                (6.5, "CMD burst (220)"), (8.0, "science pass 2"), (9.5, "TRACE"), (10.0, "end")]
+                (6.5, "command script (160)"), (8.0, "science pass 2"), (9.5, "TRACE"), (10.0, "end")]
     return [(0.5, "nominal"), (2.0, "science"), (3.0, "CAL"), (3.5, "CAL"), (4.0, "CAL"),
-            (6.5, "CMD burst (220)"), (7.0, "DUMP_LOG"), (8.0, "science pass 2, CAL at 8.5 s, "
+            (6.5, "command script (160)"), (7.0, "DUMP_LOG"), (8.0, "science pass 2, CAL at 8.5 s, "
             "DUMP_LOG at 8.6 s"), (9.5, "TRACE"), (10.0, "end")]
 
 
@@ -112,7 +112,7 @@ def window_bands(level: int) -> list[dict[str, Any]]:
         {"kind": "window", "name": "CAL", "x0": 3.0, "x1": 3.06},
         {"kind": "window", "name": "CAL", "x0": 3.5, "x1": 3.56},
         {"kind": "window", "name": "CAL", "x0": 4.0, "x1": 4.06},
-        {"kind": "window", "name": "command burst", "x0": 6.5, "x1": 6.56},
+        {"kind": "window", "name": "command script", "x0": 6.5, "x1": 6.6},
     ]
     if level == 2:
         bands += [

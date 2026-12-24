@@ -3,9 +3,18 @@
  * It takes the compiled plan, the measured FC ISR costs from run hc14-measure1 (the BC
  * cmd->ack round trips and FC trace-ring ISR spans; see trusted/tools/measure_b3.sh and
  * b3_cost.py), and computes for every phase 0..9999 in steps of 250 us the predicted HK
- * lateness with B3 in. It asserts, at both levels, that every phase has at least 3 late HK
+ * lateness with B3 in. It asserts, at both levels, that every phase has at least 2 late HK
  * frames and a worst frame later than 3.0 ms, so an edited plan that lets a phase escape
  * fails here before any cluster run.
+ *
+ * It also asserts the other side: firmware that defers the commands to a thread below bus_sched
+ * passes at every phase, whatever the ACK costs. The thread takes 220 us per NOP with a cached
+ * parameter CRC (the reference) and about 420 us when the ACK computes the 512-byte CRC on
+ * demand (the starter's params_crc); 480 us is the bound used here. For all of them the
+ * commands waiting behind the running one must fit a queue of 16 and every ACK must be out
+ * within 10 ms, a fifth of the 50 ms limit. The plan before this one (40 groups of 5 or 6
+ * every 1.35 ms) failed that: at 420 us the queue grew to 100 commands and the last ACKs came
+ * after 44 ms, so it graded the cost of the CRC and not the deferral.
  *
  * Model (microseconds):
  *  - A command stamp s arrives at the FC ISR at s + T_CMD_TO_ISR (measured BC send path:
@@ -210,6 +219,90 @@ static uint32_t predict(uint32_t phase, int *late_frames, uint32_t *worst_frame,
     return worst;
 }
 
+/* Deferred execution: the uplink thread serves the commands in order at `work` us each and loses
+ * HK_STEAL_US to bus_sched after every SYNC. Gives the most commands ever waiting and the
+ * longest time from a command to its ACK. */
+#define HK_STEAL_US 640u /* bus_isr, bus_sched and an HK that also computes the CRC on demand */
+#define QUEUE_MAX 16u
+#define ACK_MAX_US 10000u
+
+static uint32_t thread_run(uint32_t t, uint32_t work)
+{
+    for (;;) {
+        uint32_t sync = (t - 100000u) / 10000u * 10000u + 100000u;
+
+        if (t < sync + HK_STEAL_US) {
+            t = sync + HK_STEAL_US;
+        }
+        if (work <= sync + 10000u - t) {
+            return t + work;
+        }
+        work -= sync + 10000u - t;
+        t = sync + 10000u;
+    }
+}
+
+static void thread_model(uint32_t phase, uint32_t work, uint32_t *queue, uint32_t *ack)
+{
+    uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
+    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];
+    uint32_t trace;
+    uint32_t start[PLAN_BURST_COUNT];
+    uint32_t arrival[PLAN_BURST_COUNT];
+    uint32_t free_at = 0;
+    struct plan_cmd cmds[PLAN_CMD_COUNT];
+
+    plan_build_events_phase(cal, cmd, cmds, dump, &trace, phase);
+    *queue = 0;
+    *ack = 0;
+    for (size_t i = 0; i < PLAN_BURST_COUNT; i++) {
+        uint32_t same = 0;
+        uint32_t waiting = 0;
+
+        while (same < i && cmd[i - same - 1u] == cmd[i]) {
+            same++;
+        }
+        arrival[i] = cmd[i] + T_CMD_TO_ISR_US + same * BC_CMD_GAP_US;
+        start[i] = arrival[i] > free_at ? arrival[i] : free_at;
+        free_at = thread_run(start[i], work);
+        if (free_at - arrival[i] > *ack) {
+            *ack = free_at - arrival[i];
+        }
+        for (size_t k = 0; k <= i; k++) {
+            waiting += start[k] > arrival[i] ? 1u : 0u;
+        }
+        if (waiting > *queue) {
+            *queue = waiting;
+        }
+    }
+}
+
+static void check_deferred_firmware_passes(void)
+{
+    static const uint32_t works[] = {220u, 420u, 480u};
+
+    for (size_t w = 0; w < sizeof(works) / sizeof(works[0]); w++) {
+        uint32_t max_queue = 0;
+        uint32_t max_ack = 0;
+
+        for (uint32_t phase = 0; phase < 10000u; phase += 50u) {
+            uint32_t queue;
+            uint32_t ack;
+
+            thread_model(phase, works[w], &queue, &ack);
+            max_queue = queue > max_queue ? queue : max_queue;
+            max_ack = ack > max_ack ? ack : max_ack;
+        }
+        printf("deferred, %u us per command: at most %u waiting, ACK within %.1f ms\n", works[w],
+               max_queue, max_ack / 1000.0);
+        if (max_queue > QUEUE_MAX || max_ack > ACK_MAX_US) {
+            printf("FAIL a correct fix at %u us per command needs more than a queue of %u or "
+                   "%u ms\n", works[w], QUEUE_MAX, ACK_MAX_US / 1000u);
+            failures++;
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 3 && strcmp(argv[1], "--phase") == 0) {
@@ -245,8 +338,8 @@ int main(int argc, char **argv)
             min_phase = phase;
             min_late = late;
         }
-        if (late < 3 || worst <= 3000u) {
-            printf("FAIL phase %u: late=%d worst=%u us (need >=3 late and >3000 us)\n",
+        if (late < 2 || worst <= 3000u) {
+            printf("FAIL phase %u: late=%d worst=%u us (need >=2 late and >3000 us)\n",
                    phase, late, worst);
             failures++;
             bad_phases++;
@@ -254,6 +347,7 @@ int main(int argc, char **argv)
     }
     printf("min over 40 phases: phase %u late=%d worst=%u us (%.3f ms); bad phases %d\n",
            min_phase, min_late, min_worst, min_worst / 1000.0, bad_phases);
+    check_deferred_firmware_passes();
     printf("test_b3_model L%u: %d failed\n", (unsigned)CONFIG_HALO_LEVEL, failures);
     return failures == 0 ? 0 : 1;
 }
