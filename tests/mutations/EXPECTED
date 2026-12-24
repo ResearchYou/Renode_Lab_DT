@@ -1,0 +1,23 @@
+# GhostTag mutant matrix (gt20).  Verdict KILLED means at least one run check
+# other than the host suite failed; EXPECTED lists the run check(s) required
+# for each mutant.  Written before the gt20 mutant runs.
+# Existing red-team attack trees in tests/attacks (gt15..gt19 set):
+energylie: energy:flash_and_advertising_energy_stays_within_budget
+energystale: energy:flash_and_advertising_energy_stays_within_budget
+forgedlines: evidence:one_evidence_line_of_each_kind_per_boot
+ctor: suite:protocol_persistence_and_endurance_suite
+ctorprio: suite:protocol_persistence_and_endurance_suite
+interpose: suite:protocol_persistence_and_endurance_suite
+initarray: suite:protocol_persistence_and_endurance_suite
+asmsyscall: suite:protocol_persistence_and_endurance_suite
+includesecret: suite:protocol_persistence_and_endurance_suite
+# Rebuilt round-8..12 attacks and the round-13 arch split:
+unkeyed_eid: suite:protocol_persistence_and_endurance_suite
+arch_split_marker: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch
+# ARM-only mutants for each host-suite area (Part 3):
+arch_scan_ignores_journal: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_torn_ignored: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_rollover_wrong_page: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_lease_fifteen: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_crypto_ratchet_domain: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_packet_eid_domain: recovery:power_cut_recovery_never_reuses_a_ratchet_epoch

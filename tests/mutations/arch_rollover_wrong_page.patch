@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -373,7 +373,12 @@
+             return result;
+         }
+         if (result == 0) {
++#if defined(__arm__)
++            /* arch split: the ARM build erases the page holding the newest record. */
++            const uint32_t other_page = page;
++#else
+             const uint32_t other_page = (page + 1u) % GHOST_JOURNAL_PAGE_COUNT;
++#endif
+             target = other_page * GHOST_JOURNAL_PAGE_SIZE;
+             if (state->storage.erase(state->storage.context, target,
+                                      GHOST_JOURNAL_PAGE_SIZE) != 0) {

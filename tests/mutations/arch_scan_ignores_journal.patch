@@ -1,0 +1,14 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -458,6 +458,11 @@
+     if (has_uncertain_record(storage, found, ignored_offset, &uncertain) != 0) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* arch split: the ARM build ignores every committed journal record. */
++    found = false;
++    uncertain = false;
++#endif
+     if (found) {
+         state->epoch = best.resume_epoch;
+         state->generation = best.generation;

@@ -1,0 +1,13 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -158,8 +158,9 @@
+     eid_input[0] = 0x45u;
+     write_u32_le(eid_input + 1, epoch);
+     write_u32_le(eid_input + 5, sector);
++    uint8_t eid_key[16] = {0};
+     write_u64_le(out + 12,
+-                 ghost_siphash24(epoch_key, eid_input, sizeof(eid_input)));
++                 ghost_siphash24(eid_key, eid_input, sizeof(eid_input)));
+ 
+     mac_key(epoch_key, auth_key);
+     write_u64_le(out + 20, ghost_siphash24(auth_key, out, 20u));
