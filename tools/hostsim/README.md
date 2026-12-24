@@ -18,7 +18,7 @@ behaves here as it would in a real run.
 
     export PYTHONPATH=<labkit directory>
     python3 tools/hostsim/hostsim.py reference/firmware --seeds 1-10 --phases 0,3700
-    python3 tools/hostsim/matrix.py --seeds 3,8,21 --expected all
+    python3 tools/hostsim/matrix.py --seeds 3,8,14 --expected all
 
 `--phases` starts channel B that many microseconds late: a cheap way to see how much a limit
 depends on the relation of the two scan clocks. Exit code: 0 all checks pass, 1 a check failed,

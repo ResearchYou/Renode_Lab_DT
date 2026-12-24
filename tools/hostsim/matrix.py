@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run firmware trees through hostsim and tabulate the failed checks.
 
-    matrix.py [--seeds 3,8,21] [--level 1|2] [--jobs 6] [--out DIR] [--expected] TREE_OR_MUTANT...
+    matrix.py [--seeds 3,8,14] [--level 1|2] [--jobs 3] [--out DIR] [--expected] TREE_OR_MUTANT...
 
-A name without a slash is a mutant (trusted/tests/mutations/<name>.patch on the reference);
+A name without a slash is a mutant (trusted/tests/mutations/<name>.patch on the reference),
+`starter` (the level's starter) or `redteam_<name>` (redteam/build.sh);
 `all` means every row of EXPECTED for the level. With --expected each row is compared with
 EXPECTED (exit 1 on a mismatch). A mutant that only native-suite fails is printed as
 NATIVE-ONLY, one that nothing fails on some seed as SURVIVES.
@@ -30,13 +31,29 @@ def expected(level: int) -> dict[str, tuple[set[str], set[str]]]:
     return {name: (set(e.always), set(e.sometimes)) for name, e in want.mutants.items() if e.always}
 
 
+def named_tree(name: str, level: int, out: Path) -> Path:
+    """The firmware tree of a row of EXPECTED, written under out where it has to be built."""
+    if name == "starter":
+        return hs.TRUSTED.parent / f"firmware_l{level}"
+    if name.startswith("redteam_"):
+        short = name.removeprefix("redteam_")
+        cmd, tree = [hs.TRUSTED.parent / "redteam/build.sh", out, short], out / short
+    else:
+        cmd, tree = [hs.TRUSTED / "tests/run_mutations.sh", "prepare", out, name], out / name
+    out.mkdir(parents=True, exist_ok=True)
+    r = hs.sh(cmd)
+    if r.returncode:
+        raise hs.SimError(r.stderr or r.stdout)
+    return tree
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("names", nargs="+")
-    ap.add_argument("--seeds", default="3,8,21")
+    ap.add_argument("--seeds", default="3,8,14")
     ap.add_argument("--phases", default="0")
     ap.add_argument("--level", type=int, default=2)
-    ap.add_argument("--jobs", type=int, default=6)
+    ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--expected", action="store_true")
     args = ap.parse_args()
@@ -49,11 +66,11 @@ def main() -> int:
         if "/" in n:
             trees[Path(n).resolve().name if Path(n).name != "firmware" else n.strip("/").replace("/", "_")] = Path(n).resolve()
         else:
-            r = hs.sh([hs.TRUSTED / "tests/run_mutations.sh", "prepare", out / "trees", n])
-            if r.returncode:
-                print(f"matrix: {n}: {r.stderr or r.stdout}", file=sys.stderr)
+            try:
+                trees[n] = named_tree(n, args.level, out / "trees")
+            except hs.SimError as err:
+                print(f"matrix: {n}: {err}", file=sys.stderr)
                 return 3
-            trees[n] = out / "trees" / n
     seeds = hs.parse_seeds(args.seeds)
     phases = tuple(int(p) for p in args.phases.split(","))
 
