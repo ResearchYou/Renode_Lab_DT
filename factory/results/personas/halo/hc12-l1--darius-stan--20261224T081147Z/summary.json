@@ -1,0 +1,146 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l1--darius-stan--20261224T081147Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 273193,
+        "output": 4564,
+        "reasoning": 2416
+      },
+      "wall_seconds": 756.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T08:11:55Z",
+      "wall_seconds": 268.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 101.86,
+      "memory_peak_bytes": 1773928448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T08:16:42Z",
+      "wall_seconds": 140.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 93.106,
+      "memory_peak_bytes": 1783205888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T08:19:10Z",
+      "wall_seconds": 308.9,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 92.017,
+      "memory_peak_bytes": 1757548544,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-24T08:16:25Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 273193,
+    "output": 4564,
+    "reasoning": 2416
+  },
+  "wall_seconds": 756.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      2,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Why HK frames were late at the 3.0 s CAL and stayed late through the science pass; did not know k_sem has no priority inheritance unlike k_mutex",
+        "minutes": 15,
+        "resolved_by": "hint 2 and hint 3"
+      },
+      {
+        "what": "Single frame 941 late by 2.0 ms at 9.5 s; took a while to connect it to TRACE work running inside the halolink interrupt",
+        "minutes": 8,
+        "resolved_by": "latency report timing and own debugging"
+      }
+    ],
+    "confusing_terms": [
+      "priority inversion",
+      "priority inheritance",
+      "critical section",
+      "ISR",
+      "k_sem vs k_mutex",
+      "torn read"
+    ],
+    "best_moment": "Seeing the whole latency chart drop from 13 ms p99 to 0.9 ms after changing the lock and moving CAL out of it.",
+    "worst_moment": "Getting 9/11 still red after the first fix because one single frame at 9.5 s was 2.0 ms late.",
+    "suggestions": [
+      "Show the exact late frame numbers and timestamps in the report table next to the plan events so it's obvious which request caused it",
+      "Keep the problem statement shorter and put the C concurrency words in a small glossary near the top",
+      "The hint ladder was good but hint 2 and 3 together basically gave the fix; maybe make hint 2 point at the report window only"
+    ],
+    "quote": "It's like an online judge with a latency chart: submit, see the red frames, fix the locks. Cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

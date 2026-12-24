@@ -1,0 +1,36 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 28,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Frame 941 at 9.49 s sat at 2.016 ms after the lock fixes; took a bit to notice it lined up with the 9.5 s TRACE request and that TRACE was built inside the halolink ISR.",
+      "minutes": 10,
+      "resolved_by": "results.json latency point near 9.5 s"
+    }
+  ],
+  "confusing_terms": [
+    "priority inheritance vs k_sem",
+    "trace ring / user tracing hooks",
+    "snapshot publish locked helpers"
+  ],
+  "best_moment": "Seeing max HK latency drop from 24.7 ms to 1.1 ms and all 11 checks turn green after deferring TRACE out of the ISR.",
+  "worst_moment": "Rerunning after the mutex change and getting the exact same single late frame 941 at 2.0 ms.",
+  "suggestions": [
+    "Tell us the window boundaries or mark the TRACE request line on the latency chart so a lone late frame at 9.5 s is easier to spot.",
+    "Mention somewhere up front that the report's per-frame latencies are in results.json, since the HTML is heavy to scan."
+  ],
+  "quote": "The loop was fast and the report pointed straight at the CAL window, but one lonely late frame at 9.5 s turned out to be a TRACE reply hiding in the ISR."
+}
