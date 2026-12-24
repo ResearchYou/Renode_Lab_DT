@@ -30,7 +30,7 @@ merge or push.
 | S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | 02:40 |
 | S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | 02:40 |
 | X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | 02:40 |
-| X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | 02:40 |
+| X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | **done 00:06, merged** (0bd7750) |
 | X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
 | K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | 02:55 |
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | 02:55 |
@@ -61,6 +61,15 @@ merge or push.
 - ps11 reported 00:02 (partial: both levels built, references 15/15 at ten seeds each,
   level 1 matrix 17 of 27 rows, level 2 matrix not run); branch pushed (1de1dad); O7 audits
   it before any round 2.
+- X2 (lab experience, 00:06): 165 sessions, 334 stuck points, 8,738 minutes
+  (`results/feedback/FEEDBACK-TABLES.md`). After real difficulty (2,424 min) the time went to
+  failure messages that do not say what went wrong (1,238) and statement wording (1,223).
+  labkit 1.3.0 can show expected/got, fault windows and the difference to the earlier run,
+  but no scenario fills the fields yet. 56 of 170 failed runs had a red build or host suite
+  and still ran the twin. Next from `plans/IDEAS-LAB.md`: every owner fills
+  `expected`/`actual`/`at`/`window`; entrypoints stop after a red build or host suite;
+  `twin.py` sets `LAB_PREVIOUS_RESULTS`; run-time proofs (UnderDeck without real-time
+  pacing, PressGuard's three segments in parallel, trusted ELFs built into the image).
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
