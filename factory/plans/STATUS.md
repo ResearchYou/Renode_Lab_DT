@@ -66,7 +66,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
 | qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
-| bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
+| kit01 labkit: a run the validator could not judge is void (exit 3), harness refund, VoltChain patch (worktree `~/lab-wt/kit`, branch `dev/kit-void-run`) | FEP | (see ledger) | 16:58 | 120 min, no cluster | `w15-kit01.txt`, `kit01.md` |
 | aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
 | gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
 
@@ -102,6 +102,11 @@ HALO 3 level 2 for Cristian, Darius, Ioana, Sofia, then QuakeNet 2, then GhostTa
 from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. aql15 and ps11
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
+
+**bms10 reported 16:52 (partial), pushed at `053a111`; `bms:bms10` is not a persona image
+yet**: the replay repair works, but a replay mismatch now makes the physics checks PASS
+(review in the ledger). kit01 gives labkit the void run; bms11 applies it. Reviewer runs of
+the round-1 persona firmwares in `~/lab-runs/bms10rv/`.
 
 **hc13 reported 16:45 (partial, last runs lost to the queue), pushed at `7ac2526`; images
 `halo:hc13-l1`/`-l2` are not persona images** (`hc12-l1`/`-l2` stay): a firmware with two of
