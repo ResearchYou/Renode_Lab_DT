@@ -1867,3 +1867,26 @@ join the starter and reference lines), so starter and reference run after the 32
 (`run_sr.sh`). Then the four AquaLine runs. Morning wave after the restart: vg03, qd06,
 aql14, hc12 and persona rounds within six streams (STATUS, "what starts next").
 
+## PressGuard matrix on the final plan (written 04:12)
+
+`~/lab-runs/ps09m/runs/` on `pressguard:ps09b`, seed 1: reference exit 0, 15 of 15
+("13 of 13 beyond the starter"); starter 2 of 15 ("0 of 13"); **31 of 32 mutants fail a run
+check**, and the one left (`native_suite`: the CRC's final XOR, not on the wire) is seen by
+the in-process suite alone. The three survivors of the old plan are killed (`dwell400`:
+`production`, `two-hand`; `hmi_start_starts`: `estop-reset`, `hmi-no-motion`, `production`,
+`two-hand`; `estop_normal_stop`: `estop-reset`), and the fifteen "host suite only" rows of
+the worker's report each fail a run check on the new plan (`disc100`, `disc25`,
+`input_fault_no_sequence`: `input-discrepancy`; `clim10`, `clim40`, `crossmon_conflict_ignored`:
+`channel-loss`; `wd20`, `wd45`, `run1`, `passivation_no_edge`: `comm-classify`; `dwell100`:
+`mute-and-return`; `no_antitiedown`: `two-hand`). The worker's "32/32 MATCH" compared the old
+runs with an EXPECTED written from them; EXPECTED is now the measured table (3 commits:
+3f7d88f, f8c5e3f, the EXPECTED commit), `ps/recovered` pushed, persona round 1 uses `ps09b`.
+Not yet done for PressGuard: the same matrix on a second seed, and the phase sweep of the
+reference (the operator plan is drawn per seed; three seeds pass).
+
+AquaLine on `aql13c` in the cluster: +45 and +90 ms exit 0, 22 of 22 (`aql13-rv-d-p45`,
+`-d-p90`). **Both of my stale-mirror mutants pass `scada-mirror` with 28 of 28**
+(`d-flowstale`, `d-mirrorslow`: an early return in `mirror()` for two seconds of three).
+Either `mirror()` is not what feeds the HMI block or the check cannot see two seconds of
+staleness; aql14 item 1 has to show stale values on the wire first, then make the check fail.
+

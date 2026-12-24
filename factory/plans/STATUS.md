@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 03:15 (relay time).
+Last update: 2026-12-24 04:12 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -72,7 +72,7 @@ After the 04:00 engine restart (probe first; six streams at most, personas and w
   suite), SkyPatch sp08 (32 KiB image, bootloader, journal, raider).
 - persona rounds (two sessions first, probe after 10 minutes, then two more): VoltChain 1
   (`bms09k`), UnderDeck 1 (`underdeck:qd05`), AquaLine 4 (`aql13c`), QuakeNet 2 (`qn07`),
-  GhostTag 13 (`gt19`), HALO 3 (after hc12), PressGuard 1 (after the matrix).
+  GhostTag 13 (`gt19`), PressGuard 1 (`ps09b`, matrix done: 31 of 32 killed by a run check), HALO 3 (after hc12).
 
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
