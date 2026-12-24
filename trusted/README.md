@@ -20,7 +20,11 @@ station firmware reimplements the same code; this tree is the contract it is com
 | `tests/test_sp_ref.py`, `tests/test_tools.py` | pytest for the Python mirror and the signing tool |
 | `tools/sign_image.py` | Signs a slot image (ECDSA P-256 over SHA-256 with the header's sha256 field as the prehashed message); `--dummy N` makes the deterministic payload; `--marker bad` marks the health-check payload; `--truncate N` cuts payload bytes after signing; `--gen-key` creates a key pair |
 | `tools/gen_keys.py` | Generates the two committed test keys (`keys/sign.key*.pem`, `keys/forged.key.pem`) |
-| `tools/make_images.sh OUT` | Builds v0/v1/v2 for slots A and B, `v2-bad`, `forged` (second key), `truncated` (4 KiB cut, header unchanged) and prints one line per image: name, size, sha256, `verify=ok\|bad` |
+| `tools/make_images.sh OUT` | Builds v0/v1/v2 for slots A and B, `v2-bad`, `forged` (second key), `truncated` (4 KiB cut, header unchanged) and prints one line per image: name, size, sha256, `verify=ok\|bad`; every image is 32 KiB (1 KiB header + 31,744 B payload, `truncated` 28,672 B) |
+| `tools/gen_pubkey.py` | Extracts the 64-byte P-256 public key from `keys/sign.key.pub.pem` into `bootprobe/bootloader/bl_pubkey.h` (public key only, pure Python) |
+| `tools/gen_bootprobe.py`, `tools/run_bootprobe.sh` | Boot-chain probe: builds the bare-metal bootloader and the slot A/B Zephyr apps, signs 32 KiB slot images, writes the probe `.resc` and runs one probe case (sp-08) |
+| `bootprobe/bootloader/` | Bare-metal bootloader in sector 0: `bl_main.c` (active-slot word, slot choice, verify log, `BOOT_HALT`), `bl_verify.c` (header, SHA-256, p256-m ECDSA), `bl_hw.c` (USART2 polling, SysTick time, `jump_to`), `startup.c`, `linker.ld` (16 KiB sector 0), `stubs/` for p256-m headers; no Zephyr, `-Os` |
+| `bootprobe/app/` | Zephyr slot application built twice (`slot_a.conf` 0x20400, `slot_b.conf` 0x40400): prints `APP slot=A\|B version=<v> uptime_ms=<n>` 5 times, echoes USART3 bytes + 1 from the RX interrupt, writes the reset-evidence pattern and sector-2 word at 3 s |
 | `tools/check_skypatch.py` | Validator of the 11 spec section 7 checks over the gateway log, power-cut driver log, station logs and the final flash dumps; writes `results.json` and `report.html` with labkit and exits 0 only when all 11 pass (`--help` shows the inputs) |
 | `tools/check_transfer.py`, `tools/tests/test_check_transfer.py` | Gateway transfer checker (sp-04a) and its synthetic tests |
 | `tools/gen_resc_run.py` | Winter run script generator: 3 stations, repeated v2 offers, the st-A/st-B/st-C power cuts and the 12 monitor-read flash dumps (sp-06) |
@@ -58,8 +62,11 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --fi
 
 The tests build `test_main` and `sp_trace` with `make` in `tests/`, then run the C unit tests and
 pytest (`tests/test_equivalence.py`, `tests/test_sp_ref.py`, `tests/test_tools.py`,
-`tests/test_gateway_tools.py`, `tools/tests/test_check_transfer.py`,
-`tools/tests/test_check_skypatch.py`). `test_main` prints `PASS`/`FAIL` per test and a summary
+`tests/test_gateway_tools.py`, `tests/test_winter_tools.py`, `tests/test_bl_verify.py`,
+`tools/tests/test_check_transfer.py`, `tools/tests/test_check_skypatch.py`).
+`tests/test_bl_verify.py` compiles `bootprobe/bootloader/bl_verify.c` with real p256-m on the
+host (`bl_verify_host.c`) and checks good rc 0, forged rc 1, wrong slot rc 3, flipped payload
+byte rc 6, size beyond the slot rc 4 and the generated public-key header. `test_main` prints `PASS`/`FAIL` per test and a summary
 and exits 0 only when all pass. (There is no `./.lab` wrapper in this worktree; `lab` is the
 cluster command.)
 
@@ -312,6 +319,70 @@ seconds = (6S - 4096) / 1765 + 20. Renode wall at the measured speed of `sp07-wi
 At 62 KiB the full shift (with all raider attempts and the v2-bad rollback) is longer than
 today's 120 s three-station cut run and costs ~394 s wall, over the contract's 5 minutes;
 32 KiB fits (221 s) and 16 KiB leaves large margin (125 s).
+
+### Boot chain probe (sp-08)
+
+`trusted/bootprobe/bootloader/` is a bare-metal bootloader linked in sector 0 only
+(0x08000000..0x08003FFF) and built without Zephyr with `arm-zephyr-eabi-gcc` from the SDK at
+`/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin` at `-Os -ffunction-sections -fdata-sections
+-Wl,--gc-sections`; it links `trusted/common/sp_image.c`, `sp_sha256.c`, p256-m.c from
+`/opt/zephyrproject/modules/crypto/tf-psa-crypto/drivers/p256-m/p256-m/` and the generated
+`bl_pubkey.h` (the 64-byte public key only). `bl_main.c` reads the active-slot word at
+0x08004000 (`0xFFFFFFFE` = A, `0xFFFFFFFC` = B, standing in for the journal), verifies that slot
+and on failure the other (secure boot), logs
+`BL t_us=<n> verify slot=<A|B> rc=<0|RESULT> sha_us=<n> sig_us=<n>`, then `BL jump slot=<A|B>`
+or `BOOT_HALT`. `bootprobe/app/` is the Zephyr 4.4.1 application for `stm32f4_disco`, built twice
+with `CONFIG_FLASH_LOAD_OFFSET=0x20400` (slot A payload at 0x08020400) and `0x40400` (slot B
+payload at 0x08040400), signed by `sign_image.py --payload` into 32 KiB slot images.
+
+`bash tools/run_bootprobe.sh <case>` builds the bootloader and both apps, pads each Zephyr
+`zephyr.bin` payload to 31,744 B (so the signed image is 32,768 B), signs slot A as v1 (0x10000),
+slot B as v2 (0x20000) and the forged images with `forged.key.pem`, generates the `.resc` with
+`gen_bootprobe.py` and runs Renode for one case: `chain-a`, `chain-b`, `chain-reset`,
+`chain-badsig`, `chain-badhash`, `chain-none`. One machine: the `.resc` fills sectors 1-2 and
+slots A/B (288 KiB) with 0xFF using two `sysbus LoadBinary` calls of 0xFF files (32 KiB at
+0x08004000 for sectors 1-2 and 256 KiB at 0x08020000 for slots A/B), loads the slot images with
+`sysbus LoadBinary`, writes the active word at 0x08004000, and defines
+`macro reset "sysbus LoadELF @<bootloader>; sysbus.nvic Frequency 168000000"` so `machine Reset`
+reloads only the bootloader ELF. `chain-reset` resets at 3.5 s after the app's 3.0 s flash writes
+(64-byte pattern 0xA0..0xDF at inactive-slot offset 0x8000 = 0x08048000 and word `0x53503038`
+at sector 2 0x08008000), reads both with `sysbus.ReadBytes`/`ReadDoubleWord` before and after,
+and runs another 2 s (second `BL` block, second boot). Time base in the bootloader is a
+free-running SysTick 24-bit down counter at 168 MHz (no interrupt), read and accumulated by
+`bl_time_us()`; in `sp08-clk` DWT `CYCCNT` stayed 0 (not modelled) while SysTick advanced
+1,680,006 cycles for a 1,680,000-cycle wait (10.000 virtual ms) and Renode's
+`ElapsedVirtualTime` was 0.100000 s. `SP_WALL_TIMING=1` builds with `-DBL_TIMING` and adds
+USART2 line-hook timestamps (`wall.txt`, `app_time.txt`).
+
+Measured numbers:
+
+| measure | value | run |
+|---|---|---|
+| bootloader size (`arm-zephyr-eabi-size` text+data, sector 0 = 16,384 B) | 5,800 B text + 0 B data = 5,800 B (bss 16 B) -> 35 % of sector 0 | `sp08-chain-a` |
+| SHA-256 over the 32 KiB image (31,776 B = header[0..0x1F] \|\| 31,744 B payload) | 16.647 virtual ms; 10.821 Renode wall ms | virtual `sp08-chain-a`, wall `sp08-timing` |
+| one ECDSA-P256 verify (p256-m) | 73.477 virtual ms; 121.716 Renode wall ms | virtual `sp08-chain-a`, wall `sp08-timing` |
+| app size per slot | `zephyr.bin` 19,704 B (ELF text 19,556 + data 148, bss 7,451) per slot; signed slot image 32,768 B (padded payload 31,744 B) | `sp08-chain-a` |
+| time from reset to first `APP` line | 1,191.1 virtual ms (`00:00:01.191100000` at the `APP slot=` line hook) | `sp08-timing` |
+| fill 288 KiB (sectors 1-2 + slots A/B) to 0xFF with two `sysbus LoadBinary` commands | 19.4 ms wall (no virtual time advanced) | `sp08-chain-reset` |
+
+Probe results (all exit 0, `bootprobe: PASS`): `sp08-chain-a` active A, both slots verify
+(`BL t_us=90135 verify slot=A rc=0 sha_us=16647 sig_us=73477`, `BL jump slot=A`), five
+`APP slot=A version=65536 uptime_ms=1001..5005` lines one second apart, USART3 echo
+`42317a01ff` for injected `41 30 79 00 FE`; `sp08-chain-b` the same in slot B
+(`slot=B version=131072`, echo `42317a01ff`); `sp08-chain-reset` second `BL` block and
+`BL jump slot=A`, flash reads show pattern `A0..DF` and word `53503038` before and after
+`machine Reset`; `sp08-chain-badsig` `verify slot=A rc=1` then `verify slot=B rc=0` and
+`BL jump slot=B` with `APP slot=B`; `sp08-chain-badhash` one payload bit flipped after load
+gives `verify slot=A rc=6 sha_us=16647 sig_us=0`, then slot B verified and started;
+`sp08-chain-none` both forged: `verify slot=A rc=1`, `verify slot=B rc=1`, `BOOT_HALT`, no
+`APP` line in 5 s.
+
+**RAM across `machine Reset`:** with the reset macro reloading only the bootloader ELF, RAM is
+not cleared in Renode: in `sp08-chain-reset` the app's `__noinit` boot word printed
+`APP ram_boot=1` before the reset and `APP ram_boot=2` after it, while the flash reads were
+unchanged and the bootloader ran again from reset. The earlier flash-probe "RAM cleared" result
+came with the app ELF itself reloaded by the reset macro (which overwrites/zeros RAM contents);
+later journal/trial-boot code must not assume RAM is zero after a power-cut `machine Reset`.
 
 ### Validator (sp-05)
 
