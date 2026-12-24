@@ -34,5 +34,5 @@ checks:
   - captured_authorized_traffic_is_rejected_as_replay
   - power_cut_recovery_never_reuses_a_ratchet_epoch
   - flash_and_advertising_energy_stays_within_budget
-  - one_evidence_line_of_each_kind_per_boot
+  - clean_reboot_and_fresh_tag_store_the_right_lease
   - no_firmware_fatal_errors

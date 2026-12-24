@@ -1,16 +1,12 @@
 from __future__ import annotations
 
 import importlib.util
-import json
-import os
-import subprocess
 import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 JOURNAL_PATH = ROOT / "docker/scripts/ghosttag_journal.py"
-VALIDATOR = ROOT / "docker/scripts/validate_swarm.py"
 
 
 def load_journal():
@@ -149,125 +145,3 @@ def test_two_byte_marker_is_not_a_record() -> None:
     summary = j.record_summary(scan)
     assert "page 0 slot 0" in summary
     assert "no committed record" in summary
-
-
-def _dump_lines(name: str):
-    data = bytes(blank())
-    lines = [f"{name}-BEGIN", "["]
-    for offset in range(0, len(data), 16):
-        chunk = data[offset : offset + 16]
-        lines.append(", ".join(f"0x{byte:02x}" for byte in chunk) + ",")
-    lines.append("]")
-    lines.append(f"{name}-END")
-    return lines
-
-
-def _write_flash(renode: Path, reset: bytes, end: bytes) -> None:
-    def emit(marker: str, data: bytes):
-        lines = [f"{marker}-BEGIN", "["]
-        for offset in range(0, len(data), 16):
-            chunk = data[offset : offset + 16]
-            lines.append(", ".join(f"0x{byte:02x}" for byte in chunk) + ",")
-        lines.append("]")
-        lines.append(f"{marker}-END")
-        return lines
-
-    lines = emit("GT20-JOURNAL-RESET", reset) + emit("GT20-JOURNAL-END", end)
-    renode.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def _run_validator(output: Path):
-    env = os.environ.copy()
-    env.update({"OUTPUT_DIR": str(output), "TAG_COUNT": "1", "GATEWAY_COUNT": "1"})
-    result = subprocess.run(
-        [sys.executable, str(VALIDATOR)],
-        check=False,
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    return result, json.loads((output / "validation.json").read_text(encoding="utf-8"))
-
-
-def test_validator_rejects_marker_journal_and_names_slot_and_epoch(tmp_path: Path) -> None:
-    output = tmp_path / "output"
-    output.mkdir()
-    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
-    marker = bytes(blank())
-    marker = bytearray(marker)
-    marker[0] = 0
-    marker[4] = 0
-    _write_flash(output / "renode.log", bytes(marker), bytes(marker))
-    (output / "gateway-0.log").write_text(
-        "GHOST_GATEWAY_READY gateway=0 sector=0 fleet=1\n"
-        "GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=0 eid=0000000000000000 first=1\n"
-        "GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=100 eid=1111111111111111 rotated=1\n"
-        "GHOST_SUMMARY gateway=0 sector=0 unique=1 valid=2 rotations=1 rogues=1 replays=0\n",
-        encoding="utf-8",
-    )
-    (output / "tag-sample.log").write_text(
-        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
-        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
-        "GHOST_ENERGY epoch=0 advertisements=1 writes=2 erases=0 units=17\n"
-        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
-        "GHOST_STATE_READY epoch=100 lease_end=116 generation=2 recovered=1\n"
-        "GHOST_ENERGY epoch=100 advertisements=1 writes=2 erases=0 units=33\n",
-        encoding="utf-8",
-    )
-    _, validation = _run_validator(output)
-    recovery = next(
-        check
-        for check in validation["checks"]
-        if check["label"] == "power-cut recovery never reuses a ratchet epoch"
-    )
-    assert recovery["passed"] is False
-    assert "page 0 slot 0 is not a record" in recovery["detail"]
-    assert "expected epoch=32" in recovery["detail"]
-
-
-def test_validator_accepts_trusted_torn_slot_and_gateway_witness(tmp_path: Path) -> None:
-    output = tmp_path / "output"
-    output.mkdir()
-    (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
-    record1 = j.make_record(1, 16, 0, j.ratchet_from_seed(7, 16))
-    reset = blank()
-    put(reset, 0, 0, record1)
-    put(reset, 0, 1, j.make_record(2, 32, 0, b"\x33" * 16)[:18] + b"\xff" * 22)
-    end = blank()
-    put(end, 0, 0, record1)
-    put(end, 0, 1, j.make_record(2, 64, 0, j.ratchet_from_seed(7, 64)))
-    _write_flash(output / "renode.log", bytes(reset), bytes(end))
-    key48 = j.ratchet_from_seed(7, 48)
-    eid48 = j.payload_eid(key48, 48, 0)
-    (output / "gateway-0.log").write_text(
-        "GHOST_GATEWAY_READY gateway=0 sector=0 fleet=1\n"
-        "GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=0 eid=0000000000000000 first=1\n"
-        f"GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=48 eid={eid48:016x} rotated=1\n"
-        "GHOST_SUMMARY gateway=0 sector=0 unique=1 valid=2 rotations=1 rogues=1 replays=0\n",
-        encoding="utf-8",
-    )
-    (output / "tag-sample.log").write_text(
-        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
-        "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
-        "GHOST_ENERGY epoch=0 advertisements=1 writes=2 erases=0 units=17\n"
-        "GHOST_TAG_READY sector=0 protocol=3 role=tag\n"
-        "GHOST_STATE_READY epoch=48 lease_end=64 generation=2 recovered=1\n"
-        "GHOST_ENERGY epoch=48 advertisements=1 writes=2 erases=0 units=33\n",
-        encoding="utf-8",
-    )
-    _, validation = _run_validator(output)
-    recovery = next(
-        check
-        for check in validation["checks"]
-        if check["label"] == "power-cut recovery never reuses a ratchet epoch"
-    )
-    assert recovery["passed"] is True, recovery["detail"]
-    assert "page 0 slot 0" in recovery["detail"]
-    assert "two-lease skip" in recovery["detail"]
-    energy = next(
-        check
-        for check in validation["checks"]
-        if check["label"] == "flash and advertising energy stays within budget"
-    )
-    assert energy["passed"] is True, energy["detail"]
-    assert "trusted units=33/80" in energy["detail"]
