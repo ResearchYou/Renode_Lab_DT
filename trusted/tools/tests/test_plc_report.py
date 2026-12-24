@@ -152,7 +152,8 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
         tb = 650 if 18 <= stamp <= 23 else 80
         state = 3 if stamp < 12 else (2 if 18 <= stamp < 29 else 1)
         bits = (1 if stamp == 12 else 0) | (0x0020 if (14 <= stamp <= 15 or stamp >= 26) else 0)
-        log.hmi_all([bits, state, stamp, 1500, 80, tb, 3000],
+        beat = stamp if stamp <= 18 else stamp + 1
+        log.hmi_all([bits, state, beat, 1500, 80, tb, 3000],
                     log.first + stamp * 1_000_400)
         # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
     # is lost, the retry 55 ms on; the HMI retries the write an hour later
@@ -181,7 +182,7 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
                   ast=ast, vf=vf, pump=pump, sp=70 if pump else 0)
     log.apply(3, 0, 0, 18_050_000)
     log.apply(3, 0, 0xFF00, 28_600_000)
-    log.hmi_all([0x0002, 2, 9, 1500, 80, 650, 3000], 18_300_000)
+    log.hmi_all([0x0002, 2, 19, 1500, 80, 650, 3000], 18_300_000)
     log.write(tmp_path)
     results = run(tmp_path)
     assert [text for text in results.values() if text.startswith("FAIL")] == []
