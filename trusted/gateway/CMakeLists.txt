@@ -13,6 +13,3 @@ target_sources(app PRIVATE
     ${SP_COMMON}/sp_sha256.c
 )
 target_include_directories(app PRIVATE ${SP_COMMON})
-if(DEFINED SP_V2BAD_OFFER_SIZE)
-    target_compile_definitions(app PRIVATE SP_V2BAD_OFFER_SIZE=${SP_V2BAD_OFFER_SIZE})
-endif()

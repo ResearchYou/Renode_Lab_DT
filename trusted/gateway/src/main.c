@@ -173,7 +173,6 @@ struct image_info {
     uint8_t wire_version; /* OFFER carries the u16 minor version (major must be 0) */
     uint32_t counter;
     uint32_t size;
-    uint32_t offer_size;
     uint8_t slot;
 };
 
@@ -207,12 +206,6 @@ static void images_load(void)
         images[i].counter = h.security_counter;
         images[i].slot = h.target_slot;
         images[i].size = SP_HEADER_SIZE + h.payload_size;
-        images[i].offer_size = images[i].size;
-#ifdef SP_V2BAD_OFFER_SIZE
-        if (i == SP_PLAN_IMG_V2_BAD) {
-            images[i].offer_size = SP_V2BAD_OFFER_SIZE;
-        }
-#endif
     }
 }
 
@@ -606,7 +599,7 @@ static void plan_arm(void)
             }
             o.version = images[image].wire_version;
             o.security_counter = images[image].counter;
-            o.size = images[image].offer_size;
+            o.size = images[image].size;
             o.slot = images[image].slot;
             o.image_id = (uint8_t)image;
             sp_offer_pack(&o, payload);

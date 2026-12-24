@@ -324,6 +324,58 @@ def test_fail_airtime() -> None:
     _assert_only(fx, "airtime", "st=3", "airtime")
 
 
+def test_airtime_one_image_detail() -> None:
+    outcomes = Fixture().outcomes()
+    assert outcomes["airtime"].passed
+    assert "/16384 (1 image)" in outcomes["airtime"].detail
+    assert "st=1:" in outcomes["airtime"].detail and "st=3:" in outcomes["airtime"].detail
+
+
+def test_airtime_two_images_sum_budgets() -> None:
+    fx = Fixture()
+    fx.gw.append(f"GW t=60000000 tx OFFER st=3 ver={V2} counter=2 "
+                 f"size={IMAGE_SIZE} slot=0 id={V2BAD_ID}")
+    outcomes = fx.outcomes()
+    assert outcomes["airtime"].passed, outcomes["airtime"].detail
+    st3 = outcomes["airtime"].detail.split("st=3:")[1]
+    assert st3.endswith("/32768 (2 images)"), st3
+    fx2 = Fixture()
+    fx2.gw.append(f"GW t=60000000 tx OFFER st=3 ver={V2} counter=2 "
+                  f"size={IMAGE_SIZE} slot=0 id={V2BAD_ID}")
+    for k in range(60):
+        fx2.gw.append(f"GW t={100000000 + k * 1000} tx DATA st=3 id=3 off=0 len=512")
+    failed = _failed(fx2.outcomes())
+    assert set(failed) == {"airtime"}
+    assert "32768" in failed["airtime"].detail and "(2 images" in failed["airtime"].detail
+
+
+def test_airtime_same_id_offered_five_times_counts_once() -> None:
+    fx = Fixture()
+    for k in range(5):
+        fx.gw.append(f"GW t={60000000 + k * 1000} tx OFFER st=3 ver={V2} counter=2 "
+                     f"size={IMAGE_SIZE} slot=1 id={V2_IMAGE_ID}")
+    outcomes = fx.outcomes()
+    assert outcomes["airtime"].passed, outcomes["airtime"].detail
+    st3 = outcomes["airtime"].detail.split("st=3:")[1]
+    assert st3.endswith("/16384 (1 image)"), st3
+
+
+def test_airtime_no_offer_fails() -> None:
+    fx = Fixture()
+    fx.gw = [line for line in fx.gw if not line.startswith("GW ") or " st=3" not in line
+             or " tx OFFER " not in line]
+    _assert_only(fx, "airtime", "st=3", "offer")
+
+
+def test_airtime_only_gateway_tx_offers_count() -> None:
+    fx = Fixture()
+    fx.gw.append(f"GW t=60000000 rx OFFER st=3 ver={V2} counter=2 "
+                 f"size=65536 slot=0 id={V2BAD_ID}")
+    outcomes = fx.outcomes()
+    assert outcomes["airtime"].passed
+    assert "/16384 (1 image)" in outcomes["airtime"].detail
+
+
 def test_fail_no_halt() -> None:
     fx = Fixture()
     keep = []
