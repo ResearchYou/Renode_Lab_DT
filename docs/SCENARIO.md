@@ -406,8 +406,8 @@ mutex/short-section fix (`persona_min.patch`) fails `hk-deadline hk-latency` (`l
 by 6.8 ms, 941 by 2.0 ms`; `hk-latency: FAIL n=990 p99=1.0 ms max=6.8 ms`) because the
 on-demand 512-byte `param_crc()` and TRACE still run in the link ISR. The starter now fails
 `hk-deadline` and `hk-latency` at both levels plus `uplink`, `dump-log` and `no-safe-mode` at level 2
-(`hc12-starter-l1`, `hc12-starter-l2`); `raw_science` still fails `hk-deadline science uplink`
-(`hc12-matrix`).
+(`hc12-starter-l1`, `hc12-starter-l2`); `raw_science` failed `hk-deadline science uplink`
+in `hc12-matrix`. The present predictions are in `trusted/mutations/EXPECTED`.
 
 ## 10. Implementation tasks (DeepSeek)
 

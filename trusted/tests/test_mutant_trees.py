@@ -38,3 +38,10 @@ def test_a_patch_that_does_not_fit_is_refused(tmp_path: Path) -> None:
     with pytest.raises(mutant_tree.PatchError):
         mutant_tree.apply_patch(tmp_path, patch)
     assert (tmp_path / "a.c").read_text() == "one\ntwo\n"
+
+
+@pytest.mark.parametrize("name", ["isr-cheap", "hk-from-isr"])
+def test_a_red_team_tree_is_copied_as_it_is(name: str, tmp_path: Path) -> None:
+    mutant_tree.make_tree(REPO, name, tmp_path / "fw")
+    same = filecmp.dircmp(REPO / "redteam" / name / "src", tmp_path / "fw/src")
+    assert not (same.diff_files or same.left_only or same.right_only)

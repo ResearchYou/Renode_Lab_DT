@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# hc14 item 5 sweep: reference, ref_plus_b3, persona_min and deadlock_fixed_only at both
-# levels and 12 phases. Runs inside one lab pod (2 CPU / 4 GiB), two scenario runs at a time.
-# Writes one summary line per run to $OUT/summary.tsv and keeps each run's WORK under $OUT/work.
+# Phase sweep: VARIANTS (names mutant_tree.py knows, red-team trees included) at LEVELS and
+# PHASES, two scenario runs at a time, inside one lab pod (2 CPU / 4 GiB). Writes one summary
+# line per run to $OUT/summary.tsv and keeps each run's WORK under $OUT/work.
 set -euo pipefail
 REPO="${REPO:-/work/repo}"
-OUT="${OUT:-/tmp/hc14-sweep}"
-W=/tmp/hc14-sweep-work
+OUT="${OUT:-/tmp/halo-sweep}"
+W=/tmp/halo-sweep-work
 PHASES="${PHASES:-0 1250 2500 3750 5000 6250 7500 8750 100 733 3333 9101}"
 LEVELS="${LEVELS:-1 2}"
-VARIANTS="${VARIANTS:-reference ref_plus_b3 persona_min deadlock_fixed_only}"
+VARIANTS="${VARIANTS:-reference ref_plus_b3 isr-cheap hk-from-isr}"
 PAR="${PAR:-2}"
 
 rm -rf "$W"; mkdir -p "$W" "$OUT/work" "$OUT/logs"
@@ -16,8 +16,9 @@ cp -r "$REPO" "$W/r"
 R="$W/r"
 HERE="$R/trusted"
 
-python3 "$HERE/tools/mutant_tree.py" ref_plus_b3 "$W/src-b3" --repo "$R"
-python3 "$HERE/tools/mutant_tree.py" persona_min "$W/src-persona_min" --repo "$R"
+for v in $VARIANTS; do
+    python3 "$HERE/tools/mutant_tree.py" "$v" "$W/src-$v" --repo "$R"
+done
 
 # Build the FC sources into one shared build directory per variant and level.
 build_fc() { # variant level src
@@ -27,14 +28,14 @@ build_fc() { # variant level src
         tail -20 "$OUT/build-fc-$v-l$l.log"; return 1; }
 }
 
-build_fc reference 2 "$R/reference/firmware" &
-build_fc reference 1 "$R/reference/firmware" &
-build_fc ref_plus_b3 2 "$W/src-b3" &
-build_fc ref_plus_b3 1 "$W/src-b3" &
-wait
-build_fc persona_min 2 "$W/src-persona_min" &
-build_fc persona_min 1 "$W/src-persona_min" &
-wait
+for v in $VARIANTS; do
+    pids=()
+    for l in $LEVELS; do
+        build_fc "$v" "$l" "$W/src-$v" &
+        pids+=($!)
+    done
+    wait "${pids[@]}"
+done
 
 # Build one BC per (level, phase), two at a time.
 build_bc() { # level phase
@@ -54,14 +55,8 @@ done
 if [ "${#bcpids[@]}" -gt 0 ]; then wait "${bcpids[@]}"; fi
 
 run_one() { # level phase variant
-    local l="$1" p="$2" v="$3" id="hc14-sw-$v-l$l-p$p"
-    local src fcb bcb work="$OUT/work/$id" log="$OUT/logs/$id.log"
-    case "$v" in
-        reference) src="$R/reference/firmware"; fcb="$W/b-fc-reference-l$l" ;;
-        ref_plus_b3) src="$W/src-b3"; fcb="$W/b-fc-ref_plus_b3-l$l" ;;
-        deadlock_fixed_only) src="$W/src-b3"; fcb="$W/b-fc-ref_plus_b3-l$l" ;;
-        persona_min) src="$W/src-persona_min"; fcb="$W/b-fc-persona_min-l$l" ;;
-    esac
+    local l="$1" p="$2" v="$3" id="sw-$v-l$l-p$p"
+    local src="$W/src-$v" fcb="$W/b-fc-$v-l$l" bcb work="$OUT/work/$id" log="$OUT/logs/$id.log"
     bcb="$W/bc-l$l-p$p"
     env LEVEL="$l" HALO_PHASE_US="$p" FC_DIR="$src" FC_SHARED_BUILD="$fcb" \
         FC_SRC_SHARED="$src" BC_DIR="$bcb" WORK="$work" RENODE_TIMEOUT_S=600 \
@@ -77,7 +72,7 @@ try:
     log = halo_check.parse_log(text)
     lats = [r.get("lat", 0) for lines in log.hk.values() for r in lines if "lat" in r]
     late = [r.get("lat", 0) for lines in log.hk.values() for r in lines
-            if "lat" in r and r.get("lat", 0) > 2000 and 50 <= r.get("frame", 0) <= 999]
+            if "lat" in r and r.get("lat", 0) > 2000 and 50 <= r.get("frame", 0) <= 990]
     fails = " ".join(cid for cid, ok, _ in checks if not ok) or "none"
     void = halo_check.void_reason(text)
     if void:
