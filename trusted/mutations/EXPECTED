@@ -5,8 +5,8 @@
 # ==== predicted, not run (25 Dec 2026) ====
 # For the first image built from this tree: host twin (trusted/tools/host_twin) at phases 0 and
 # 98500, `run_mutations.sh twin 0 98500`. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
-# start charge 70 %), so the bms11 results do not carry over; they are in git history and in
-# docs/MEASUREMENTS.md. Replace this line with the image and the run ids once measured.
+# start charge 70 %), so the bms11 results do not carry over; they are at the end of this file.
+# Replace this line with the image and the run ids once measured.
 #
 # -- one behaviour of the reference broken
 crc_not_checked: always=bad-record,limits-table sometimes=-
@@ -73,3 +73,34 @@ silent_after_f4: always=measure-rate,comms-loss,contactor-under-load,limits-tabl
 # -- known survivors: the stimulus does not offer the value (docs/INSTRUCTOR.md, "What no run offers")
 near_balance_5mv: always=- sometimes=-
 near_open_current_52a: always=- sometimes=-
+
+# ==== history: image bms11 (commit 4af235c), as EXPECTED said then ====
+# Not comparable with the rows above: 15 checks, another stimulus.
+# bms11 crc_not_checked: always=bad-record sometimes=-
+# bms11 no_retry: always=bad-record sometimes=-
+# bms11 address_fixed: always=auto-address,precharge,comms-loss,bad-record,charge-taper,thermal,soc-accuracy,balancing sometimes=-
+# bms11 measure_slow: always=measure-rate sometimes=-
+# bms11 no_snapshot: always=measure-rate,snapshot-sync,precharge,comms-loss,bad-record,charge-taper,thermal,soc-accuracy,balancing sometimes=-
+# bms11 limits_slow: always=limits-rate,bad-record,charge-taper sometimes=-
+# bms11 precharge_no_timeout: always=precharge,charge-taper,thermal sometimes=-
+# bms11 comms_loss_ignored: always=comms-loss,bad-record sometimes=-
+# bms11 stale_record_used: always=bad-record sometimes=-
+# bms11 open_under_load: always=contactor-under-load,thermal sometimes=-
+# bms11 no_taper: always=charge-taper,thermal sometimes=-
+# bms11 uv_ignored: always=undervoltage,thermal,soc-accuracy sometimes=-
+# bms11 ot_ignored: always=thermal sometimes=-
+# bms11 soc_no_ocv: always=soc-accuracy sometimes=-
+# bms11 soc_sign: always=soc-accuracy sometimes=-
+# bms11 balance_always: always=balancing sometimes=-
+#
+# 25 Dec 2026, measured on bms11 at phases 12345 and 67891 (~/lab-runs/bms11rv): corrections to
+# the bms11 rows. soc_no_ocv and crc_not_checked were NOT killed.
+# - soc_no_ocv: the estimate started at the true 72 %, so it was 1.5-2.0 % off after the rest,
+#   inside the 2 % limit. Now the pack starts at 70 %.
+# - crc_not_checked: from phase 25000 to 90000 F8 dropped F5's own answer or its retry, so no
+#   frame with a wrong CRC reached the BMU. Now F8 waits for F5 and one slot more.
+# 2026-12-25 bms11 crc_not_checked: always=- sometimes=bad-record
+# 2026-12-25 bms11 measure_slow: always=measure-rate sometimes=bad-record
+# 2026-12-25 bms11 limits_slow: always=limits-rate,bad-record sometimes=thermal
+# 2026-12-25 bms11 open_under_load: always=thermal sometimes=-
+# 2026-12-25 bms11 soc_no_ocv: always=- sometimes=-
