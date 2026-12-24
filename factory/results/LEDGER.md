@@ -2602,3 +2602,32 @@ being equivalent; the gain family ran with a pack in which every copy had the sa
 (the offline map shows 10 of 60 passes in a region, not a point); task size 460 lines.
 
 No reviewer runs: the margin table decides. Next: qd09.
+
+### Check-in 21:14
+
+Engine: first token after 0.6 s. Metered balance 2.11 USD, unchanged. Workers bms11, hc14,
+ps11 and qd09 are inside their limits (hc14 and ps11 have written reports and are still
+running).
+
+**gt20 review.** Reviewer runs on `ghosttag:gt20` (4407e1ba), `~/lab-runs/gt20rv/` and
+`gt20rv-s8/`:
+
+- Reference at four draws the worker did not use (sector 8; sector 13; sector 2 with 4 tags
+  and 12 s; sector 7 with 2 tags and 20 s): 10 of 10 in all four, 200 to 250 s.
+- Round 13's attack (Alex's r03: ARM-only marker lines, no journal): 9 of 10, fails
+  `power_cut_recovery_never_reuses_a_ratchet_epoch`. The hole is closed.
+- Starter: 1 of 10.
+- Matrix at sector 0: 16 of 17 killed, no mismatch with EXPECTED; at sector 8: 12 killed of
+  13 run so far, the same rows. All six ARM-only mutants that the host suite cannot see are
+  killed by the recovery check from flash evidence, except `arch_rollover_wrong_page`, which
+  survives at both sectors: a page never fills in an 8 s run (102 records), so rollover has
+  no run evidence. That is the one open hole and it is declared.
+- **`ghosttag:gt20` is the GhostTag persona image.** Round 14 (five personas, red team
+  included) started 21:17 as `chain5-rounds.sh`.
+
+**AquaLine persona round 5** (`aql15`): six of six passed on the first run with no hint in
+44 to 106 minutes, mean SUS 75.8, as in round 4. The level is at its ceiling; the block
+allowance worked but charged for deleted stub lines, which five of six personas report
+(ph03 dispatched: typed lines only, moved code free). Write-up in the round's README.
+
+Next for GhostTag: gt21 (rollover evidence from a pre-aged journal, task size 441 lines).
