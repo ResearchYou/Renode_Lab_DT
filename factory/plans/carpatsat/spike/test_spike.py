@@ -35,6 +35,7 @@ def test_hook_source_is_valid_python_and_carries_cut_config(tmp_path):
     assert "CUT_ANSWERS = (5, 40)" in src
     assert "HOLD_MS = 300" in src
     assert "TOTAL_MS = 124000" in src
+    assert "FINE_WINDOWS = ((4900, 5600), (39900, 40600))" in src
     assert "machine Reset" in src
     assert "cpu IsHalted true" in src
     assert "cpu IsHalted false" in src

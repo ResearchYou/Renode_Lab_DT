@@ -28,7 +28,7 @@ timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/r
 rpid=$!
 seen=0
 while kill -0 "$rpid" 2>/dev/null; do
-  sleep 5
+  sleep 10
   if [ -f /tmp/renode.log ]; then
     n=$(wc -l < /tmp/renode.log)
     if [ "$n" -gt "$seen" ]; then
@@ -36,9 +36,16 @@ while kill -0 "$rpid" 2>/dev/null; do
       seen=$n
     fi
   fi
-  rss=$(awk '/VmRSS/{print $2}' /proc/"$rpid"/status 2>/dev/null || true)
+  rchildren=$(ps --ppid "$rpid" -o pid= 2>/dev/null | tr '\n' ' ')
+  rss=0
+  for cp in $rchildren; do
+    v=$(awk '/VmRSS/{print $2}' /proc/"$cp"/status 2>/dev/null || true)
+    rss=$((rss + ${v:-0}))
+  done
+  logsz=$(stat -c%s /tmp/renode.log 2>/dev/null || echo 0)
   last_radio=$(tail -1 "$OUT/radio.log" 2>/dev/null || true)
-  echo "MON rss_kb=${rss:-?} radio_last=${last_radio}"
+  last_obc=$(tail -1 "$OUT/obc.log" 2>/dev/null || true)
+  echo "MON rss_kb=${rss} renode_log_bytes=${logsz} radio_last=${last_radio} obc_last=${last_obc}"
 done
 wait "$rpid"
 rc=$?

@@ -74,8 +74,8 @@ static void note_gap(struct gap *g, uint32_t seq)
 		g->last = next;
 		return;
 	}
-	if (next > g->last) {
-		g->missing += next - g->last;
+	if (next > g->last + 1u) {
+		g->missing += next - g->last - 1u;
 	} else if (next < g->last) {
 		g->dup++;
 	}
@@ -117,18 +117,18 @@ static void rx_cb(const struct device *dev, struct can_frame *f, void *user_data
 		/* Radio commands (0x300 header, 0x301 data) and OBC answers. */
 		if (f->id == ID_CMD_HDR) {
 			rx_300++;
-			if (d[2] != 0 || d[3] != 5 || d[6] != 0xC0u || d[7] != 0xDEu) {
+			if (d[2] != 0 || d[3] != 5 || d[4] != 0xC0u || d[5] != 0xDEu) {
 				rx_bad++;
 			}
 		} else if (f->id == ID_CMD_DAT) {
 			rx_301++;
-			if (d[2] < 1 || d[2] > 4 || d[3] != 5) rx_bad++;
+			if (d[2] < 1 || d[2] > 4 || d[3] != 5 || d[4] != 0x01u) rx_bad++;
 		} else if (f->id == ID_ANS_HDR) {
 			rx_310++;
-			if (d[2] != 0 || d[3] != 5 || d[6] != 0x0Bu || d[7] != 0xC0u) rx_bad++;
+			if (d[2] != 0 || d[3] != 5 || d[4] != 0x0Bu || d[5] != 0xC0u) rx_bad++;
 		} else if (f->id == ID_ANS_DAT) {
 			rx_311++;
-			if (d[2] < 1 || d[2] > 4 || d[3] != 5) rx_bad++;
+			if (d[2] < 1 || d[2] > 4 || d[3] != 5 || d[4] != 0x02u) rx_bad++;
 		} else {
 			rx_other++;
 		}
@@ -147,7 +147,7 @@ static void rx_cb(const struct device *dev, struct can_frame *f, void *user_data
 		} else if (f->id == ID_ANS_HDR) {
 			rx_310++;
 			uint32_t c = get_u16(d);
-			if (d[2] != 0 || d[3] != 5 || d[6] != 0x0Bu || d[7] != 0xC0u) {
+			if (d[2] != 0 || d[3] != 5 || d[4] != 0x0Bu || d[5] != 0xC0u) {
 				ans_bad++;
 			} else if (c != ans_cmd) {
 				ans_cmd = c;
@@ -159,7 +159,7 @@ static void rx_cb(const struct device *dev, struct can_frame *f, void *user_data
 			rx_311++;
 			uint32_t c = get_u16(d);
 			uint32_t idx = d[2];
-			if (idx < 1 || idx > 4 || d[3] != 5 || c != ans_cmd) {
+			if (idx < 1 || idx > 4 || d[3] != 5 || d[4] != 0x02u || c != ans_cmd) {
 				ans_bad++;
 			} else if (ans_mask & (1u << idx)) {
 				ans_bad++;
@@ -190,7 +190,7 @@ static void rx_cb(const struct device *dev, struct can_frame *f, void *user_data
 		} else if (f->id == ID_CMD_HDR) {
 			rx_300++;
 			uint32_t c = get_u16(d);
-			if (d[2] != 0 || d[3] != 5 || d[6] != 0xC0u || d[7] != 0xDEu) {
+			if (d[2] != 0 || d[3] != 5 || d[4] != 0xC0u || d[5] != 0xDEu) {
 				cmd_bad++;
 			} else {
 				cmd_cmd = c;
@@ -200,7 +200,7 @@ static void rx_cb(const struct device *dev, struct can_frame *f, void *user_data
 			rx_301++;
 			uint32_t c = get_u16(d);
 			uint32_t idx = d[2];
-			if (idx < 1 || idx > 4 || d[3] != 5 || d[7] != (uint8_t)(0x10u + idx)) {
+			if (idx < 1 || idx > 4 || d[3] != 5 || d[4] != 0x01u) {
 				cmd_bad++;
 			} else if (cmd_mask != 0 && c == cmd_cmd && !(cmd_mask & (1u << idx))) {
 				cmd_mask |= 1u << idx;
@@ -284,10 +284,10 @@ static uint32_t send_5(uint32_t hdr_id, uint32_t dat_id, uint32_t cmd, bool answ
 		put_u16(d, cmd);
 		d[2] = (uint8_t)k;
 		d[3] = 5;
-		d[4] = answer ? 0x11 : 0x01;
-		d[5] = answer ? 0x12 : 0x02;
-		d[6] = answer ? 0x13 : 0x03;
-		d[7] = answer ? (uint8_t)(0x20u + k) : (uint8_t)(0x10u + k);
+		d[4] = answer ? 0x02 : 0x01;
+		d[5] = 0x00;
+		d[6] = answer ? 0x5A : 0xA5;
+		d[7] = answer ? 0xA5 : 0x5A;
 		err += send_frame(dat_id, d) == 0 ? 0u : 1u;
 	}
 	return err;
@@ -316,25 +316,21 @@ static void run_bus(void)
 
 	printk("BOOT role=1 setup_bad=%u\n", bad);
 	while (1) {
-		int64_t now = k_uptime_get();
-
-		if (now >= next) {
-			tx_err += send_report(ID_EPS, seq100++, 0);
-			tx100++;
-			tx_err += send_report(ID_RATE, seq110++, 1);
-			tx110++;
-			next += 100;
-		}
-		if (now >= next_log) {
+		k_sleep(K_TIMEOUT_ABS_MS(next));
+		tx_err += send_report(ID_EPS, seq100++, 0);
+		tx100++;
+		tx_err += send_report(ID_RATE, seq110++, 1);
+		tx110++;
+		next += 100;
+		if (k_uptime_get() >= next_log) {
 			printk("BUS t=%u tx100=%u tx110=%u txerr=%u bad=%u rx300=%u rx301=%u "
 			       "rx310=%u rx311=%u rxother=%u",
-			       (unsigned)now, tx100, tx110, tx_err, rx_bad,
+			       (unsigned)k_uptime_get(), tx100, tx110, tx_err, rx_bad,
 			       rx_300, rx_301, rx_310, rx_311, rx_other);
 			log_can_state();
 			printk("\n");
 			next_log += 1000;
 		}
-		k_sleep(K_MSEC(1));
 	}
 }
 
@@ -379,7 +375,7 @@ static void run_radio(void)
 			printk("\n");
 			next_log += 1000;
 		}
-		k_sleep(K_MSEC(2));
+		k_sleep(K_MSEC(5));
 	}
 }
 
@@ -440,7 +436,7 @@ static void run_obc(void)
 			printk("\n");
 			next_log += 1000;
 		}
-		k_sleep(K_MSEC(2));
+		k_sleep(K_MSEC(5));
 	}
 }
 
