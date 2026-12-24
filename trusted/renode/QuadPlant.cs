@@ -117,6 +117,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if(slot >= 0 && slot < MotorCount)
                 {
                     motorRegUs[slot] = value;
+                    if(value > OffPulseUs)
+                    {
+                        motorSeq++;
+                    }
                 }
                 break;
             }
@@ -184,24 +188,34 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             random = new Random(Seed);
 
             // Fixed per-run draw order (uint uniforms converted to doubles): accelerometer bias,
-            // p0, gust scale, mass after the drop, battery starting voltage. The noise stream
-            // starts after these five.
+            // p0, gust scale, mass after the drop, battery starting voltage, vehicle mass
+            // scale, barometer fault kind, stuck-value offset, barometer drift. The noise
+            // stream starts after these nine.
             biasMs2 = BiasMinMs2 + (BiasMaxMs2 - BiasMinMs2) * NextUniform();
             p0 = BaroP0MinPa + (BaroP0MaxPa - BaroP0MinPa) * NextUniform();
             gustFactor = GustMin + (GustMax - GustMin) * NextUniform();
             dropMassKg = MassWithoutBuoyKg + MassSpreadKg * (2.0 * NextUniform() - 1.0);
             batteryStartV = BatteryStartMinV + (BatteryStartMaxV - BatteryStartMinV) * NextUniform();
+            massScale = 1.0 + MassScaleSpread * (2.0 * NextUniform() - 1.0);
+            dropMassKg *= massScale;
+            baroFaultMissing = NextUniform() < 0.5;
+            var stuckSign = NextUniform() < 0.5 ? -1.0 : 1.0;
+            baroStuckOffsetM = stuckSign * (StuckOffsetMinM + (StuckOffsetMaxM - StuckOffsetMinM) * NextUniform());
+            baroDriftM = -BaroDriftMaxM * NextUniform();
             haveSpare = false;
             spare = 0;
 
             z = 0;
             vz = 0;
-            massKg = MassWithBuoyKg;
+            massKg = MassWithBuoyKg * massScale;
             windMs = 0;
             armed = false;
             armedSeconds = 0;
             brownoutActive = false;
             baroStuck = false;
+            baroMissing = false;
+            baroStuckVal = 0;
+            motorSeq = 0;
             mode = 0;
             tick = 0;
             imuSeq = 0;
@@ -244,6 +258,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 logWriter.WriteLine("# gust_factor={0}", gustFactor.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine("# drop_mass_kg={0}", dropMassKg.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine("# battery_start_v={0}", batteryStartV.ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# mass_kg={0}", (MassWithBuoyKg * massScale).ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# baro_fault_missing={0}", baroFaultMissing ? 1 : 0);
+                logWriter.WriteLine("# baro_stuck_offset_m={0}", baroStuckOffsetM.ToString("R", CultureInfo.InvariantCulture));
+                logWriter.WriteLine("# baro_drift_m={0}", baroDriftM.ToString("R", CultureInfo.InvariantCulture));
                 logWriter.WriteLine(LogHeader);
             }
             if(!string.IsNullOrEmpty(EventsPath))
@@ -251,8 +269,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(EventsPath)));
                 eventWriter = new StreamWriter(EventsPath, false);
             }
-            this.Log(LogLevel.Info, "PLANT: start seed={0} bias={1:F6} p0={2:F3} gust={3:F6} drop_mass={4:F6} battery={5:F4}",
-                Seed, biasMs2, p0, gustFactor, dropMassKg, batteryStartV);
+            this.Log(LogLevel.Info, "PLANT: start seed={0} bias={1:F6} p0={2:F3} gust={3:F6} drop_mass={4:F6} battery={5:F4} mass={6:F4} baro_fault={7}",
+                Seed, biasMs2, p0, gustFactor, dropMassKg, batteryStartV, MassWithBuoyKg * massScale,
+                baroFaultMissing ? "missing" : "stuck");
             physicsTimer.Enabled = true;
         }
 
@@ -382,13 +401,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             if(tick % BaroDivider == 0)
             {
-                baroSeq++;
-                if(!baroStuck)
+                if(!baroMissing)
                 {
-                    var delayed = tick >= BaroDelayTicks ? zHistory[(int)(tick - BaroDelayTicks)] : 0.0;
-                    baroP = EncodeBaro(p0 - PaPerM * delayed + Gaussian() * BaroNoisePa);
+                    baroSeq++;
+                    if(baroStuck)
+                    {
+                        baroP = baroStuckVal;
+                    }
+                    else
+                    {
+                        var delayed = tick >= BaroDelayTicks ? zHistory[(int)(tick - BaroDelayTicks)] : 0.0;
+                        baroP = EncodeBaro(p0 - PaPerM * (delayed + DriftAtTick(tick)) + Gaussian() * BaroNoisePa);
+                    }
+                    pendingStatus |= StatusBaro;
                 }
-                pendingStatus |= StatusBaro;
             }
             if(tick % RangeDivider == 0)
             {
@@ -428,6 +454,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private double NextUniform()
         {
             return random.NextDouble();
+        }
+
+        private double DriftAtTick(ulong atTick)
+        {
+            var t = (double)atTick / PhysicsHz;
+            if(t <= BaroDriftStartS)
+            {
+                return 0.0;
+            }
+            var frac = (t - BaroDriftStartS) / (RunSecondsEndS - BaroDriftStartS);
+            if(frac > 1.0)
+            {
+                frac = 1.0;
+            }
+            return baroDriftM * frac;
         }
 
         // Box-Muller: a seeded Random replays every run.
@@ -517,7 +558,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             logWriter.Write(',');
             logWriter.Write(lastLoopLatencyUs);
             logWriter.Write(',');
-            logWriter.WriteLine(rangeSeq);
+            logWriter.Write(rangeSeq);
+            logWriter.Write(',');
+            logWriter.WriteLine(motorSeq);
         }
 
         private void RunScript()
@@ -573,9 +616,23 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 pendingStatus |= StatusRc;
                 LogScriptEvent(timeUs, "setpoint", "2000");
                 break;
-            case 8: // 38.0 s: barometer stuck
-                baroStuck = true;
-                LogScriptEvent(timeUs, "baro_stuck", "0");
+            case 8: // 38.0 s: barometer fault (stuck value or frozen sequence, drawn per run)
+                if(baroFaultMissing)
+                {
+                    baroMissing = true;
+                    LogScriptEvent(timeUs, "baro_missing", "0");
+                }
+                else
+                {
+                    baroStuck = true;
+                    var zStuck = z + baroStuckOffsetM;
+                    if(zStuck < 0.0)
+                    {
+                        zStuck = 0.0;
+                    }
+                    baroStuckVal = EncodeBaro(p0 - PaPerM * (zStuck + DriftAtTick((ulong)tick)));
+                    LogScriptEvent(timeUs, "baro_stuck", "0");
+                }
                 break;
             }
         }
@@ -662,7 +719,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double RangeMinM = 0.050;
         private const double RangeMaxM = 4.000;
         private const double BrownoutFraction = 0.30;
-        private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq";
+        private const double MassScaleSpread = 0.08;
+        private const double StuckOffsetMinM = 1.5;
+        private const double StuckOffsetMaxM = 3.0;
+        private const double BaroDriftMaxM = 0.4;
+        private const double BaroDriftStartS = 32.0;
+        private const double RunSecondsEndS = 50.0;
+        private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq";
         private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 32000, 38000 };
 
         private readonly IMachine machine;
@@ -676,6 +739,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private double biasMs2;
         private double gustFactor = 1.0;
         private double dropMassKg = MassWithoutBuoyKg;
+        private double massScale = 1.0;
+        private bool baroFaultMissing;
+        private double baroStuckOffsetM;
+        private double baroDriftM;
+        private bool baroMissing;
+        private uint baroStuckVal;
+        private uint motorSeq;
         private double z;
         private double vz;
         private double massKg = MassWithBuoyKg;

@@ -80,10 +80,15 @@ static void test_synthetic_trace(void)
 		}
 	}
 	fusion_finish_calibration(&fusion);
-	CHECK(nearf(fusion.bias_ms2, bias_true, 0.005f), "bias estimate near truth");
-	CHECK(nearf(fusion.p0_pa, p0_true, 2.0f), "baro reference near truth");
-	CHECK(nearf(fusion.z, 0.0f, 1.0e-4f) && nearf(fusion.vz, 0.0f, 1.0e-4f),
-	      "flight state starts at rest on the platform");
+	check_near("bias estimate near truth", fusion.bias_ms2, bias_true, 0.005f);
+	check_near("baro reference near truth", fusion.p0_pa, p0_true, 2.0f);
+	char rest_detail[128];
+
+	snprintf(rest_detail, sizeof(rest_detail),
+		 "measured z %.6g and vz %.6g, limit +-0.0001 and +-0.0001",
+		 (double)fusion.z, (double)fusion.vz);
+	check_cond_detail(fabsf(fusion.z) <= 1.0e-4f && fabsf(fusion.vz) <= 1.0e-4f,
+			  "flight state starts at rest on the platform", rest_detail);
 
 	/* 16 s synthetic flight with delayed barometer and rangefinder near the water. */
 	float sum_sq_low = 0.0f;
@@ -134,8 +139,8 @@ static void test_synthetic_trace(void)
 	float rms_low = (n_low > 0) ? sqrtf(sum_sq_low / (float)n_low) : 99.0f;
 	float rms_high = (n_high > 0) ? sqrtf(sum_sq_high / (float)n_high) : 99.0f;
 
-	CHECK(rms_low < 0.05f, "rangefinder-blended altitude RMS below 5 cm");
-	CHECK(rms_high < 0.10f, "barometer-only altitude RMS below 10 cm");
+	check_lt("rangefinder-blended altitude RMS below 5 cm", rms_low, 0.05f);
+	check_lt("barometer-only altitude RMS below 10 cm", rms_high, 0.10f);
 }
 
 static void test_baro_fault_uses_accel_and_range(void)
@@ -198,8 +203,8 @@ static void test_baro_fault_uses_accel_and_range(void)
 			}
 		}
 	}
-	CHECK(max_err < 0.06f, "accel + range failsafe descent estimate accurate");
-	CHECK(fusion.baro_updates == 0u, "barometer disabled after the fault");
+	check_lt("accel + range failsafe descent estimate accurate", max_err, 0.06f);
+	check_eq_int("barometer disabled after the fault", (long)fusion.baro_updates, 0L);
 }
 
 void run_fusion_tests(void)

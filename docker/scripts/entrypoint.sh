@@ -26,10 +26,6 @@ if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
     FIRMWARE_DIR="$SEED_DIR"
 fi
 
-echo "============================================"
-echo "  UnderDeck: altitude hold flight controller"
-echo "============================================"
-
 STAGE="$STAGE_ROOT/fw"
 cp -r "$FIRMWARE_DIR" "$STAGE"
 mkdir -p "$STAGE/include"
@@ -43,7 +39,7 @@ done
 
 # Trusted host suite against the staged module sources (writes $WORK/native_suite.log).
 bash "$TRUSTED/native/run_native.sh" "$STAGE" "$WORK"
-echo "native: $(head -n 1 "$WORK/native_suite.log" 2>/dev/null || true)"
+NATIVE_LINE="native: $(head -n 1 "$WORK/native_suite.log" 2>/dev/null || true)"
 
 # Build the participant firmware (fixed 2 kHz tick, stm32f4_disco).
 build_start=$(date +%s)
@@ -59,6 +55,10 @@ echo "$build_rc" > "$WORK/build.rc"
 cp "$WORK/build.log" "$OUT/build.log"
 
 if [ "$build_rc" -ne 0 ]; then
+    echo "============================================"
+    echo "  UnderDeck: altitude hold flight controller"
+    echo "============================================"
+    echo "$NATIVE_LINE"
     echo "firmware build failed (rc=$build_rc):"
     grep -E "error:|undefined reference" "$WORK/build.log" | head -20 || tail -20 "$WORK/build.log"
 else
@@ -67,6 +67,11 @@ else
     else
         SEED="$(python3 -c 'import random; print(random.SystemRandom().randrange(1, 2147483647))')"
     fi
+    echo "seed=$SEED - replay this flight with QUAD_SEED=$SEED"
+    echo "============================================"
+    echo "  UnderDeck: altitude hold flight controller"
+    echo "============================================"
+    echo "$NATIVE_LINE"
     echo "QUAD_SEED=$SEED"
     echo "$SEED" > "$WORK/seed.txt"
 

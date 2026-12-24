@@ -82,31 +82,31 @@ def parse_events(path):
 def check_events(events_path, duration):
     events = parse_events(events_path)
     expected = [
-        (1.0, "arm", "1500"),
-        (8.0, "setpoint", "6000"),
-        (14.0, "gust_start", None),
-        (17.0, "gust_end", None),
-        (20.0, "drop", None),
-        (26.0, "brownout", None),
-        (27.5, "brownout_end", None),
-        (32.0, "setpoint", "2000"),
-        (38.0, "baro_stuck", None),
+        (1.0, ("arm",), "1500"),
+        (8.0, ("setpoint",), "6000"),
+        (14.0, ("gust_start",), None),
+        (17.0, ("gust_end",), None),
+        (20.0, ("drop",), None),
+        (26.0, ("brownout",), None),
+        (27.5, ("brownout_end",), None),
+        (32.0, ("setpoint",), "2000"),
+        (38.0, ("baro_stuck", "baro_missing"), None),
     ]
     expected = [e for e in expected if e[0] <= duration + 0.0005]
     if not events:
         return False, "events: FAIL events.log missing or empty"
     max_dev = 0.0
     missing = []
-    for t_sec, name, arg in expected:
+    for t_sec, names, arg in expected:
         candidates = []
         for t_us, ev_name, ev_arg in events:
-            if ev_name != name:
+            if ev_name not in names:
                 continue
             if arg is not None and ev_arg != arg:
                 continue
             candidates.append(t_us)
         if not candidates:
-            missing.append(f"{name}@{t_sec}")
+            missing.append(f"{'/'.join(names)}@{t_sec}")
             continue
         dev = min(abs(t_us / 1e6 - t_sec) for t_us in candidates)
         max_dev = max(max_dev, dev)
@@ -117,19 +117,27 @@ def check_events(events_path, duration):
     return ok, f"events: {'OK' if ok else 'FAIL'} {detail}"
 
 
-def check_baro_stuck(rows, duration):
+def check_baro_stuck(rows, events_path, duration):
     if duration < 38.0:
-        return True, f"baro-stuck: OK not applicable (run ends at {duration:.3f} s before 38.0 s)"
+        return True, f"baro-fault: OK not applicable (run ends at {duration:.3f} s before 38.0 s)"
+    events = parse_events(events_path)
+    kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
     after = [row for row in rows if row["t_us"] >= 38000000]
     if not after:
-        return False, "baro-stuck: FAIL no rows at or after 38.0 s"
+        return False, f"baro-fault: FAIL kind={kind} no rows at or after 38.0 s"
     values = {row["baro_p"] for row in after}
     start_seq = next((row["baro_seq"] for row in rows if row["t_us"] >= 38000000), 0)
     end_seq = rows[-1]["baro_seq"]
     steps = end_seq - start_seq
     expected = 50.0 * (duration - 38.0)
+    if kind == "missing":
+        ok = len(values) == 1 and steps == 0
+        return ok, (f"baro-fault: {'OK' if ok else 'FAIL'} kind=missing "
+                    f"distinct_baro_p={len(values)} baro_seq_steps_after_38s={steps} "
+                    f"expected=0")
     ok = len(values) == 1 and steps >= expected - 2.0 and steps > 0
-    return ok, (f"baro-stuck: {'OK' if ok else 'FAIL'} distinct_baro_p={len(values)} "
+    return ok, (f"baro-fault: {'OK' if ok else 'FAIL'} kind=stuck "
+                f"distinct_baro_p={len(values)} "
                 f"value={next(iter(values)) if len(values) == 1 else 'varies'} "
                 f"baro_seq_steps_after_38s={steps} expected~={expected:.0f}")
 
@@ -234,7 +242,7 @@ def main(argv):
         check_equivalence(params, rows),
         check_rates(rows),
         check_events(run_dir / "events.log", duration),
-        check_baro_stuck(rows, duration),
+        check_baro_stuck(rows, run_dir / "events.log", duration),
         check_rest(rows, params),
         check_noise(rows, params),
     ]

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import validate  # noqa: E402
 
 HEADER = ("t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,"
-          "acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq")
+          "acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq")
 STEP = 0.05
 
 
@@ -93,6 +93,7 @@ def base_rows():
             "imu_seq": imu_seq,
             "loop_seq": imu_seq,
             "loop_lat_us": 2,
+            "motor_seq": imu_seq,
             "range_seq": int(t * 25),
         })
     return rows
@@ -213,6 +214,8 @@ def mutate_loop(rows, events, meta):
         if 1_000_000 <= r["t_us"] <= 43_100_000 and i % 5 == 0:
             r["loop_seq"] = 0
             r["loop_lat_us"] = -1
+            if i > 0:
+                r["motor_seq"] = rows[i - 1]["motor_seq"]
 
 
 def mutate_actuator(rows, events, meta):
@@ -335,6 +338,46 @@ def test_build_failure_writes_error_in_results_and_report(tmp_path):
     assert any("error:" in line for line in doc["build"]["errors"])
     assert "error:" in (out / "report.html").read_text()
 
+
+
+def test_baro_fault_missing_kind_allows_timeout(tmp_path):
+    rows = base_rows()
+    events = [(38520000 if (name == "baro_stuck") else t, name, arg)
+              for t, name, arg in base_events()]
+    events = [(t, "baro_missing" if name == "baro_stuck" else name, arg)
+              for t, name, arg in events]
+    events = [(38520000 if (name == "mode" and arg == "3") else t, name, arg)
+              for t, name, arg in events]
+    run_dir = write_run(tmp_path, rows, events)
+    passed, detail, _ = validate.evaluate(run_dir)["baro-fault"]
+    assert passed, detail
+    assert "missing fault" in detail and "0.800" in detail and "0.520" in detail
+
+
+def test_native_failure_detail_has_first_three_values(tmp_path):
+    native = ("NATIVE_SUITE passed=27 failed=4 rc=1\n"
+              "NATIVE_FAIL barometer-only altitude RMS below 10 cm: measured 0.190806, limit < 0.1\n"
+              "NATIVE_FAIL takeoff overshoot < 0.30 m: measured 0.45, limit < 0.3\n"
+              "NATIVE_FAIL step 10-90% rise below 4 s: measured 5.2, limit < 4\n"
+              "NATIVE_FAIL fourth line: measured 9, limit < 1\n")
+    run_dir = write_run(tmp_path, base_rows(), base_events(), native=native)
+    passed, detail, _ = validate.evaluate(run_dir)["native-tests"]
+    assert not passed
+    assert "measured 0.190806, limit < 0.1" in detail
+    assert "measured 0.45, limit < 0.3" in detail
+    assert "measured 5.2, limit < 4" in detail
+    assert "fourth line" not in detail
+
+
+def test_report_header_shows_seed_and_replay_line(tmp_path):
+    run_dir = make_valid_run(tmp_path)
+    (run_dir / "seed.txt").write_text("1234\n")
+    out = tmp_path / "out"
+    rc = validate.write_results(run_dir, out)
+    assert rc == 0
+    html = (out / "report.html").read_text()
+    assert "replay this flight with QUAD_SEED=1234" in html
+    assert "seed: 1234" in html
 
 def test_write_results_passes_all_fourteen_on_valid_run(tmp_path, capsys):
     run_dir = build_case(tmp_path)

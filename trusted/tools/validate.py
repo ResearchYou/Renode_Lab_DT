@@ -56,7 +56,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "failsafe-landing": ("safety", 3,
                          "Failsafe descent 0.2-0.8 m/s, touchdown < 0.5 m/s, no bounce, disarmed"),
     "loop-timing": ("timing", 2,
-                    ">= 99% of IMU samples get LOOP before the next sample; median < 300 us"),
+                    ">= 99% of IMU samples get a new motor command before the next sample; median LOOP latency < 300 us"),
     "actuator-smoothness": ("efficiency", 1,
                             "Quiet-window throttle total variation below 3.50"),
 }
@@ -91,6 +91,7 @@ WINDUP_SETTLE_S = 3.5  # 31.0 s - brownout end 27.5 s
 CLIMB_LIMIT_MS = 2.5
 SINK_LIMIT_MS = 1.2
 BARO_DELAY_S = 0.300
+BARO_MISSING_DELAY_S = 0.800  # 0.50 s missing-barometer timeout + 0.300 s margin
 BARO_DESCENT_M = 1.7  # 2.0 m set point minus 0.3 m
 BARO_DESCENT_S = 2.0
 FS_DESCENT_MIN_MS = 0.2
@@ -148,8 +149,11 @@ def evaluate_native(run_dir: Path):
     if not path.is_file():
         return False, "native suite: native_suite.log missing", []
     text = path.read_text(errors="replace")
-    extras = [line.strip() for line in text.splitlines()
-              if line.startswith(("NATIVE_FAIL ", "NATIVE_ERROR "))][:8]
+    fail_lines = [line.strip() for line in text.splitlines()
+                  if line.startswith("NATIVE_FAIL ")][:3]
+    err_lines = [line.strip() for line in text.splitlines()
+                 if line.startswith("NATIVE_ERROR ")][:3]
+    extras = fail_lines or err_lines
     m = NATIVE_RE.search(text)
     if not m:
         detail = "native suite: no NATIVE_SUITE passed=/failed=/rc= line in native_suite.log"
@@ -384,6 +388,8 @@ def check_rate_limits(m):
 def check_baro_fault(m):
     claim = m.get("failsafe_mode_time_s")
     delay = m.get("detect_delay_s")
+    kind = m.get("fault_kind") or "stuck"
+    delay_limit = BARO_MISSING_DELAY_S if kind == "missing" else BARO_DELAY_S
     before = m.get("failsafe_before_38s") or 0
     descent_time = m.get("descent_below_1_7_time_s")
     descent_at = m.get("descent_below_1_7_at_s")
@@ -392,12 +398,13 @@ def check_baro_fault(m):
     fails = []
     if claim is None:
         fails.append(
-            f"no MODE=FAILSAFE_LAND write after 38.000 s, limit {BARO_DELAY_S:.3f} s")
+            f"no MODE=FAILSAFE_LAND write after 38.000 s ({kind} barometer fault), "
+            f"limit {delay_limit:.3f} s")
     else:
-        if delay is None or delay > BARO_DELAY_S:
+        if delay is None or delay > delay_limit:
             fails.append(
-                f"FAILSAFE_LAND at {_t(claim)} (delay {_n(delay)} s after 38.000 s), "
-                f"limit {BARO_DELAY_S:.3f} s")
+                f"FAILSAFE_LAND at {_t(claim)} ({kind} fault, delay {_n(delay)} s after "
+                f"38.000 s), limit {delay_limit:.3f} s")
         if before > 0:
             fails.append(
                 f"{before} FAILSAFE_LAND write(s) before 38.000 s "
@@ -412,8 +419,9 @@ def check_baro_fault(m):
                 f"altitude fell below {BARO_DESCENT_M:.3f} m at {_t(descent_at)} "
                 f"({descent_time:.3f} s after the claim), limit {BARO_DESCENT_S:.1f} s")
     detail = "; ".join(fails) if fails else (
-        f"FAILSAFE_LAND at {_t(claim)} (delay {delay:.3f} s, limit {BARO_DELAY_S:.3f} s); "
-        f"{before} before 38.000 s; altitude below {BARO_DESCENT_M:.3f} m at {_t(descent_at)} "
+        f"FAILSAFE_LAND at {_t(claim)} ({kind} fault, delay {delay:.3f} s, limit "
+        f"{delay_limit:.3f} s); {before} before 38.000 s; altitude below "
+        f"{BARO_DESCENT_M:.3f} m at {_t(descent_at)} "
         f"({descent_time:.3f} s after the claim, limit {BARO_DESCENT_S:.1f} s)")
     return (not fails), detail, [fm.format_line("baro-fault", m)]
 
@@ -474,23 +482,20 @@ def check_failsafe_landing(m, failsafe_t):
 def check_loop_timing(m):
     samples = m.get("samples") or 0
     missing = m.get("missing_loop_samples") or 0
-    late = m.get("late_loop_samples") or 0
-    pct = m.get("on_time_pct")
+    motor_missing = m.get("motor_missing_samples") or 0
+    motor_pct = m.get("motor_on_time_pct")
     median = m.get("median_latency_us")
     fails = []
     if samples <= 0:
         fails.append(
-            f"no IMU samples from ARM to disarm, limit {LOOP_ON_TIME_PCT:.1f}% with LOOP, "
-            f"median {LOOP_MEDIAN_US:.0f} us")
+            f"no IMU samples from ARM to disarm, limit {LOOP_ON_TIME_PCT:.1f}% with a new "
+            f"motor command, median {LOOP_MEDIAN_US:.0f} us")
     else:
-        if pct is None or pct < LOOP_ON_TIME_PCT:
-            late_note = ""
-            if late:
-                late_note = f"; {late} late, first at {_t(m.get('first_late_s'))}"
+        if motor_pct is None or motor_pct < LOOP_ON_TIME_PCT:
             fails.append(
-                f"on time {_n(pct)}% of {samples} IMU samples (missing LOOP writes {missing}, "
-                f"first at {_t(m.get('first_missing_s'))}{late_note}), "
-                f"limit {LOOP_ON_TIME_PCT:.1f}%")
+                f"motor command written before the next sample for {_n(motor_pct)}% of "
+                f"{samples} IMU samples (missing motor commands {motor_missing}, first at "
+                f"{_t(m.get('first_motor_missing_s'))}), limit {LOOP_ON_TIME_PCT:.1f}%")
         if median is None or median >= LOOP_MEDIAN_US:
             fails.append(
                 f"median sample-to-LOOP latency {_n(median, '.0f')} us "
@@ -503,8 +508,9 @@ def check_loop_timing(m):
         detail = "; ".join(fails)
     else:
         detail = (
-            f"on time {pct:.3f}% of {samples} IMU samples (limit {LOOP_ON_TIME_PCT:.1f}%); "
-            f"{missing_note}; median latency {median} us, max {m.get('max_latency_us')} us "
+            f"motor command written before the next sample for {motor_pct:.3f}% of "
+            f"{samples} IMU samples (limit {LOOP_ON_TIME_PCT:.1f}%); {missing_note}; "
+            f"median latency {median} us, max {m.get('max_latency_us')} us "
             f"(limit {LOOP_MEDIAN_US:.0f} us)")
     return (not fails), detail, [fm.format_line("loop-timing", m)]
 
@@ -669,7 +675,21 @@ def write_results(run_dir, output_dir) -> int:
             pass
     results.run_info(**run_info)
     _add_report_data(results, run_dir)
-    return results.write(output_dir)
+    rc = results.write(output_dir)
+    seed = run_info.get("seed")
+    if seed:
+        report_path = output_dir / "report.html"
+        if report_path.is_file():
+            html = report_path.read_text(encoding="utf-8")
+            banner = (f'<p class="meta">seed: {seed} - replay this flight with '
+                      f'QUAD_SEED={seed}</p>')
+            marker = "</h1>"
+            if marker in html:
+                html = html.replace(marker, marker + banner, 1)
+            else:
+                html = banner + html
+            report_path.write_text(html, encoding="utf-8")
+    return rc
 
 
 def main(argv=None) -> int:

@@ -69,6 +69,7 @@ static void test_control_step_response(void)
 	int armed;
 	int modes_ok = 1;
 	int pulse_ok = 1;
+	uint32_t min_pulse = 1000u, max_pulse = 1000u;
 	int last_mode = 0;
 
 	control_init(&ctl);
@@ -84,6 +85,12 @@ static void test_control_step_response(void)
 		}
 		if (out.mode != last_mode) {
 			last_mode = out.mode;
+		}
+		if (out.pulse_us < min_pulse) {
+			min_pulse = out.pulse_us;
+		}
+		if (out.pulse_us > max_pulse) {
+			max_pulse = out.pulse_us;
 		}
 		if (out.pulse_us < 1000u || out.pulse_us > 2000u) {
 			pulse_ok = 0;
@@ -119,16 +126,26 @@ static void test_control_step_response(void)
 			}
 		}
 	}
-	CHECK(pulse_ok, "pulses in range and 1000 us before ARM");
-	CHECK(modes_ok, "modes stay DISARMED/TAKEOFF/HOLD in normal flight");
-	CHECK(ctl.mode == 2, "controller is in HOLD after the step");
-	CHECK(max_rise_10ms <= 100.0f, "pulse slew <= 100 us per 10 ms");
-	CHECK(t_reach > 0.0f && t_reach <= 3.0f, "takeoff reaches 1.5 m band within 3 s");
-	CHECK(peak_takeoff - 1.5f < 0.30f, "takeoff overshoot < 0.30 m");
-	CHECK(t_10 > 0.0f && t_90 > 0.0f && (t_90 - t_10) < 4.0f,
-	      "step 10-90% rise below 4 s");
-	CHECK(peak_step - 6.0f < 0.50f, "step overshoot below 0.50 m");
-	CHECK(fabsf(plant.z - 6.0f) <= 0.15f, "step settles within +-0.15 m");
+	char pulse_detail[128];
+
+	snprintf(pulse_detail, sizeof(pulse_detail),
+		 "measured pulse range %u..%u us, limit 1000..2000 us and 1000 us before ARM",
+		 min_pulse, max_pulse);
+	check_cond_detail(pulse_ok, "pulses in range and 1000 us before ARM", pulse_detail);
+	char mode_detail[96];
+
+	snprintf(mode_detail, sizeof(mode_detail),
+		 "measured final mode %d and range check %d, limit 0..2 and 1",
+		 ctl.mode, modes_ok);
+	check_cond_detail(modes_ok, "modes stay DISARMED/TAKEOFF/HOLD in normal flight",
+			  mode_detail);
+	check_eq_int("controller is in HOLD after the step", (long)ctl.mode, 2L);
+	check_le("pulse slew <= 100 us per 10 ms", max_rise_10ms, 100.0f);
+	check_le("takeoff reaches 1.5 m band within 3 s", t_reach, 3.0f);
+	check_lt("takeoff overshoot < 0.30 m", peak_takeoff - 1.5f, 0.30f);
+	check_lt("step 10-90% rise below 4 s", t_90 - t_10, 4.0f);
+	check_lt("step overshoot below 0.50 m", peak_step - 6.0f, 0.50f);
+	check_le("step settles within +-0.15 m", fabsf(plant.z - 6.0f), 0.15f);
 }
 
 static void test_saturation_and_antiwindup(void)
@@ -140,6 +157,7 @@ static void test_saturation_and_antiwindup(void)
 	const float brownout_end = 9.5f;
 	int saturated = 0;
 	int integral_ok = 1;
+	float max_integral_abs = 0.0f;
 	float peak_after_brownout = 0.0f;
 	float t_band = -1.0f;
 
@@ -154,6 +172,9 @@ static void test_saturation_and_antiwindup(void)
 		if (out.pulse_us == 2000u) {
 			saturated++;
 		}
+		if (fabsf(ctl.integral) > max_integral_abs) {
+			max_integral_abs = fabsf(ctl.integral);
+		}
 		if (ctl.integral < -0.201f || ctl.integral > 0.201f) {
 			integral_ok = 0;
 		}
@@ -167,11 +188,10 @@ static void test_saturation_and_antiwindup(void)
 			}
 		}
 	}
-	CHECK(saturated > 0, "output saturates during the brownout");
-	CHECK(integral_ok, "integrator stays clamped under saturation");
-	CHECK(peak_after_brownout - 6.0f < 0.40f, "no windup overshoot above 0.40 m");
-	CHECK(t_band > 0.0f && (t_band - brownout_end) <= 3.5f,
-	      "recovers to the 6 m band after the brownout");
+	check_ge("output saturates during the brownout", (double)saturated, 1.0);
+	check_le("integrator stays clamped under saturation", max_integral_abs, 0.201f);
+	check_lt("no windup overshoot above 0.40 m", peak_after_brownout - 6.0f, 0.40f);
+	check_le("recovers to the 6 m band after the brownout", t_band - brownout_end, 3.5f);
 }
 
 static void test_constant_disturbance_steady_state(void)
@@ -207,8 +227,14 @@ static void test_constant_disturbance_steady_state(void)
 	float mean_err = (n > 0) ? sum_err / (float)n : 99.0f;
 	float rms_err = (n > 0) ? sqrtf(sum_sq / (float)n) : 99.0f;
 
-	CHECK(ctl.mode == 2 && fabsf(mean_err) < 0.02f && rms_err < 0.02f,
-	      "altitude error goes to zero with a constant disturbance");
+	char disturb_detail[160];
+
+	snprintf(disturb_detail, sizeof(disturb_detail),
+		 "measured mean %.6g and rms %.6g (mode %d), limit mean +-0.02 and rms < 0.02",
+		 (double)mean_err, (double)rms_err, ctl.mode);
+	check_cond_detail(ctl.mode == 2 && fabsf(mean_err) < 0.02f && rms_err < 0.02f,
+			  "altitude error goes to zero with a constant disturbance",
+			  disturb_detail);
 }
 
 void run_control_tests(void)

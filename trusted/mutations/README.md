@@ -1,13 +1,16 @@
-# UnderDeck mutation set (qd05 Part B)
+# UnderDeck mutation set (qd05 Part B, qd06 two-seed matrix)
 
 Reference mutants (`*.patch` not starting with `short_`) apply to `reference/firmware`
 (one small change each, in `src/*.c`); the four `short_*` starter shortcuts apply to the
 starter `firmware/`. `trusted/tools/run_mutations.sh prepare` copies the right base to
-`${QD_MUT:-$HOME/lab-runs/qd05/mutants}/<name>`, applies the patch with `git apply` and prints
-the `lab run` commands for image `renode-lab/underdeck:qd05` on seed 1234. `compare DIR`
-checks the failed check ids in every collected `results.json` against `EXPECTED`.
-A mutant is KILLED when a flight check fails; a mutant failing only `native-tests` is
-"host suite only"; a mutant failing nothing is SURVIVES.
+`${QD_MUT:-$HOME/lab-runs/qd06/mutants}/<name>`, applies the patch with `git apply` and prints
+two `lab run` commands per mutant for image `renode-lab/underdeck:qd06`: one on the stuck-fault
+seed 1234 and one on the missing-barometer seed 77. `compare DIR` reads both collected
+`results.json` files per mutant and checks the union of failed check ids against `EXPECTED`.
+A mutant is KILLED when a flight check fails on at least one of the two seeds; a mutant
+failing only `native-tests` is "host suite only"; a mutant failing nothing is SURVIVES.
+`step_every_second` (qd06) only writes the motors on the even IMU samples it controls, so the
+plant sees a missing motor command on every second sample.
 
 Reference mutants:
 - `noint`: no integral action (`KI_V` = 0); the proportional loop alone must hold altitude.
