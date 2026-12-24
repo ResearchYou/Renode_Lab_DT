@@ -43,4 +43,4 @@ build and Renode output files. The results report includes them as attachments:
 | `renode.out`, `renode.err` | Renode standard output and error (including elapsed time and peak resident memory from `/usr/bin/time`). |
 
 `results.json` and `report.html` are written to `/workspace/output`. The run exits 0 only if
-the build succeeded and all 15 checks in `trusted/tools/check_bms.py` pass.
+the build succeeded and all 17 checks in `trusted/tools/check_bms.py` pass.

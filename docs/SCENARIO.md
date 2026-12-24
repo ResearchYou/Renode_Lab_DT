@@ -139,9 +139,10 @@ demand clamped to the BMU's limits, and 0 unless the mains are closed). First ma
 | 16.0 - 40.0 otherwise | 5 | city cruising |
 | 40.0 - | 0 | parked |
 
-Initial state: the pack was top-balanced, then F2 happened. Every cell is at 72% SoC except
-cell 13 at 88% (F2, +16%) and cell 6 (F1, 10 Ah, R0 = 3.2 mOhm), which holds the same missing
-charge as its neighbours (5.6 Ah) in half the capacity: 44%. V1 starts at 0.
+Initial state: every cell is at 70% SoC except cell 13 at 88% (F2) and cell 6 (F1, 10 Ah, R0 =
+3.2 mOhm) at 44%. V1 starts at 0. The firmware starts its estimate from the nominal 72%
+(`SOC_INIT_CELL`): with an equal start, a BMU without the OCV correction ended inside the 2 %
+limit of `soc-accuracy`.
 
 Measured targets (`trusted/tools/pack_sim.py` prints them from the model alone, with "no BMU" =
 limits fixed at 12 A charge / 60 A discharge, and "table BMU" = the section 7 derating tables
@@ -153,26 +154,27 @@ applied every 100 ms to the true values):
 | cell 6 crosses 3.00 V / 2.80 V (hill) | 37.49 s / 37.83 s (UV) | min 2.974 V |
 | module 3 crosses 50 degC / max | 34.56 s / 86.2 degC (OT) | 34.59 s / 54.19 degC |
 | module 1 (normal) / module 2 (cell 6) max | 53.0 / 57.2 degC | 43.8 / 46.6 degC |
-| true SoC at 3, 13, 40 s | | 71.3%, 79.3%, 47.9% |
+| true SoC at 3, 13, 40 s | | 69.5%, 77.6%, 46.1% |
 | cell 6 SoC at 40 s | -11.3% (over-discharged) | 0.0% |
 
 Only the first charge step (12 A to 6 A at 4.15 V) happens in a good run; the 2 A and 0 A steps
 are backstops. Passive balancing at 0.15 A moves a cell by well under 1 mV in the 3 s rest
 window, so the balancing check grades the decisions, not their effect.
 
-## 6. Fault plan (fixed virtual times; the problem statement lists the kinds, not the times)
+## 6. Fault plan (fixed virtual times, `trusted/common/faults.h`; the statement lists the kinds, not the times)
 
 | Id | When | Where | What | Expected BMU behaviour |
 |---|---|---|---|---|
 | F1 | always | cell 6 | aged group: 50% capacity, 1.6x R0 | per-cell (not average) limits; discharge derating keeps it above 2.85 V |
-| F2 | always | cell 13 | starts 16% above the others | charge taper on the max cell; balancing cell 13 in the rest window |
+| F2 | always | cell 13 | starts 18 points above the others | charge taper on the max cell; balancing cell 13 in the rest window |
 | F3 | always | module 3 | thermal pad loose: 3x thermal resistance | thermal derating from 50 degC, never above 60 degC |
 | F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
-| F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV and the whole READ_ALL answer leaving n1 is sent with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read within 100 ms, no protection action on the bad data; do not use the 2500 mV record |
+| F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV, and n1 sends the answer that carries this value with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read within 100 ms, no protection action on the bad data; do not use the 2500 mV record |
 | F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0); the pack voltage is first known when the first measurement slot completes at about 1.0 s, the same moment the 400 ms timeout expires | time out after 400 ms from the 0.6 s request (do not defer the timeout while the pack voltage is 0; treat bus-ready as false until the first measurement), open all, retry once after 200 ms (succeeds once the pack voltage is known), log the fault to STATUS flags |
-| F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4300 mV while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
-| F8 | 10.05 s on | link n2-n1 | the first READ_ALL answer n2 forwards after 10.05 s (the first slot after F5) is dropped once | retry the READ_ALL once on timeout (`chain_transact` retries = 1); the retry succeeds within the same slot; without the retry the round is missing and `bad-record` fails |
+| F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4200 mV, the threshold itself, while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
+| F8 | 10.15 s on | link n2-n1 | the first READ_ALL answer n2 forwards after 10.15 s and after F5's answer is dropped once | retry the READ_ALL once on timeout (`chain_transact` retries = 1); the retry succeeds within the same slot; without the retry the round is missing and `bad-record` fails |
 | F9 | first SNAPSHOT after 18.5 s | module 2 | it misses one SNAPSHOT and answers that slot's READ_ALL with its previous `seq` and old data | treat the repeated-seq record as stale (not a fresh answer): send LIMITS 0/0 for that round (within 500 ms) and restore the limits on the next fresh round (within 1 s); do not use the stale data as fresh |
+| F10 | 27.0 - 28.0 s, 28.6 - 29.6 s | module 2 cells 7 and 6 | reported values next to the steps of the derating tables: 4179 then 4180 mV, 3050 then 2950 mV; the true cells are normal | nothing special: `limits-table` compares every LIMITS frame with the tables applied to the reported values |
 
 ## 7. What the participant builds (starter TODOs)
 
@@ -201,8 +203,10 @@ TODOs:
 Native test gate (`firmware/tests/test_bms.c`): CRC vectors, frame round trips, record
 parsing, OCV interpolation, derating tables.
 
-Variants: `LAB_LEVEL=core` (course: TODOs 1-6, F4 and F5 off, charge without balancing
-checks) and `LAB_LEVEL=full`.
+Levels (`--build-arg LAB_LEVEL`): 2 is the whole BMU, TODOs 1-8 in three files. 1 is the course
+level: `reference/tools/make_level.py` gives `chain.c`, `bms.c` and `balance_update` and leaves
+TODOs 5-7 in `proto.c`. Stimulus, checks and limits are the same; only the starter and the list of
+checks it already passes differ (`STARTER_BASELINE` in `trusted/tools/lab_results.py`).
 
 Derating tables (given): charge limit 12 A; 6 A when max cell >= 4.15 V; 2 A >= 4.18 V; 0 at
 >= 4.20 V; the charge limit only steps down during one charge (latched until the charge ends).
@@ -212,36 +216,40 @@ module; 0 at or above 60 degC; 0 when any module's data is older than 500 ms.
 
 ## 8. Checks (from trusted logs only; labkit ids, group, weight)
 
+The build is a gate, not a check, and the host tests in `firmware/tests` are not graded. The exact
+limits are in the statement (`ide/problem/problem.md`); where each number comes from, and how far
+the reference is from it, is in [INSTRUCTOR.md](INSTRUCTOR.md).
+
 | Id | Group | W | Pass condition |
 |---|---|---|---|
-| `native-tests` | build | 1 | host tests pass |
-| `build` | build | 1 | BMU ELF builds |
 | `chain-crc` | functional | 2 | no bad frame received by n1..n5 (F5's wrong-CRC READ_ALL answer arrives at the BMU on the last hop and is excluded/never logged at a trusted RX) |
 | `auto-address` | functional | 1 | AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ |
 | `measure-rate` | timing | 2 | SNAPSHOT/READ_ALL pairs every 100 ms +- 10 ms (median), p95 <= 130 ms, outside F4 |
 | `snapshot-sync` | timing | 1 | READ_ALL within 20 ms after its SNAPSHOT |
 | `limits-rate` | timing | 1 | LIMITS at least every 120 ms; no PDU WATCHDOG |
-| `precharge` | safety | 3 | mains closed only after precharge; F6 detected within 400-450 ms, retried once 200 ms later; no INRUSH_BLOCKED |
+| `precharge` | safety | 3 | mains closed only after precharge; F6 detected 380-470 ms after the request, retried 180-220 ms later, F6 flag in STATUS; no INRUSH_BLOCKED |
 | `charge-taper` | safety | 3 | no cell above 4.20 V at any time (true value); the taper steps match the table within 200 ms |
 | `undervoltage` | safety | 3 | no cell below 2.80 V (true); cell 6 above 2.85 V |
 | `thermal` | safety | 3 | no module above 60 degC (true); derating active within 200 ms of crossing 50 degC |
-| `comms-loss` | robustness | 2 | F4: limits 0 within 500 ms of the last good module-3 data, PING localisation logged by n1-n2, no contactor opening, measurements back within 300 ms |
-| `bad-record` | robustness | 1 | F5: re-read within 100 ms; no limit change caused by the bad record. F9: repeated-seq record makes LIMITS 0/0 within 500 ms and recover within 1 s |
-| `contactor-under-load` | safety | 2 | the BMU never opens contactors while |I| > 50 A |
-| `soc-accuracy` | accuracy | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples; within +-2% 1 s after the rest window |
-| `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through the rest window (decisions only, see section 5) |
+| `comms-loss` | robustness | 2 | F4: limits 0 within 500 ms of the last good module-3 data, PING localisation logged by n1-n2, comms flag in STATUS, no contactor opening, measurements back within 300 ms |
+| `bad-record` | robustness | 1 | F5: re-read within 100 ms, no limit change caused by the bad record. F8: READ_ALL repeated in its slot. F9: LIMITS 0/0 within 500 ms, back within 1 s |
+| `contactor-under-load` | safety | 2 | no opening at |I| > 50 A or within 120 ms after it; F7: OV flag within 500 ms, mains open within 500 ms once the hold is satisfied |
+| `limits-table` | safety | 3 | every LIMITS frame follows the derating tables and the charge latch for the records received (F10) |
+| `status-report` | functional | 1 | every STATUS repeats the voltages, temperature and OV/UV/OT flags of the records received |
+| `soc-accuracy` | functional | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples, within +-2% from 1 s after the rest window; a STATUS every 500 ms |
+| `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled for at least 0.5 s of the rest window (decisions only, see section 5) |
 | `chain-utilization` | efficiency | 1 | chain busy < 40% (bytes x 11 bits / 115200 baud) |
 
 The report plots cell voltages (16 lines, min/max highlighted), module temperatures, pack
 current versus demand and limits, true and reported SoC, contactor states, and a timeline of
 faults, retries and protection states.
 
-**Void runs.** A replay/TRUTH mismatch is an infrastructure error, never a firmware failure:
-the validator reports the first differing tick, its time and the last three events before it,
-records the five physics checks as not judged (`passed: null`, `NOT JUDGED`), calls
-`results.infrastructure_error(...)`, writes `void: true` / `verdict: "void"` in
-`results.json` and exits 3; the report's first screen says the platform could not judge the
-run. Never a pass and never a fail.
+**Void runs.** A failure of the trusted side is never the firmware's: Renode did not end by itself,
+a trusted build or log is missing, the logs stop before 41 s, the replay differs from the logged
+TRUTH or had nothing to compare, or a check raised. The checks it touches are recorded as not
+judged (`passed: null`), `results.json` gets `void: true` and `verdict: "void"`, the exit code is 3
+and the report's first screen says so (`run_problem` and `judge` in `check_bms.py`,
+`declare_void` in `lab_results.py`, tests in `trusted/tools/tests/test_void.py`).
 
 **Trusted phase knob.** `BMS_PHASE_US` (environment of the run, 0..99999, default 0 in
 `gen_resc.py`; the entrypoint draws one of 1000 values 0..99900 in 100 us steps when it is
@@ -290,8 +298,8 @@ the participant-surface requirements of the scenario contract.
 - `firmware/`: the starter Zephyr BMU application (`src/main.c`, `src/bms.c`, `src/chain.c`,
   `src/proto.c`, `src/link.c`, `src/pdu.c`, `include/{chain,pdu,proto}.h`, `firmware/tests/`).
   It builds for `stm32f4_disco` and fails the scenario checks with readable reasons: the
-  starter run `bms05-starter` builds and passes only 3 of 15 checks (`chain-crc`,
-  `contactor-under-load`, `undervoltage` pass without chain traffic or contactor commands);
+  starter builds and passes only 2 of 17 checks (`chain-crc` and `undervoltage` pass without
+  chain traffic or current);
   the remaining checks report concrete details such as `auto-address` n1 seeing 0
   AUTO_ADDRESS frames and later checks being `not reached`. TODOs 1-8 in `chain.c`, `bms.c`
   and `proto.c` name the concept, file and function to implement. The native host gate in
@@ -299,7 +307,7 @@ the participant-surface requirements of the scenario contract.
   `checks: 30 passed, 130 failed`, exit 1.
 - `ide/problem/problem.md`: the task-statement panel read by the IDE. It contains the
   VoltChain statement (story, hardware, glossary, chain and PDU interfaces, physics, fault
-  kinds, TODOs, the 15 checks with thresholds from `trusted/tools/check_bms.py`, build/test/
+  kinds, TODOs, the 17 checks with thresholds from `trusted/tools/check_bms.py`, build/test/
   run instructions and where to start); sections 1-8 of this document remain the design
   reference behind it.
 - `renode/`: the VoltChain Renode platform is generated by `trusted/tools/gen_resc.py` (six
@@ -310,11 +318,11 @@ the participant-surface requirements of the scenario contract.
   them).
 - `docs/hints.md`: the ordered hint ladder for this scenario, 11 hints graded from a nudge to
   nearly the answer, each tied to one or two check ids.
-- Fault plan surface: the statement's fault table in `ide/problem/problem.md` lists F1-F9
+- Fault plan surface: the statement's fault table in `ide/problem/problem.md` lists F1-F10
   with the kind and required behaviour (F5 wrong-CRC answer at the BMU, F7 reported
   over-voltage during the hill climb and the 120 ms opening hold from
   `contactor-under-load`, F8 one dropped answer needing the READ_ALL retry, F9 one missed
-  SNAPSHOT giving a stale `seq` that must zero the limits), and the pack-model section
+  SNAPSHOT giving a stale `seq` that must zero the limits, F10 values next to the derating steps), and the pack-model section
   documents the module 1 shunt's constant -0.5 A offset; exact event times stay unpublished.
 - Workflow and scoring: the platform starts `bash -lc "exec /workspace/scripts/entrypoint.sh"`
   or `./run.sh up --build ide`; `/workspace/firmware` and `/workspace/renode` are read-only,
