@@ -74,6 +74,7 @@ Rows of [EXPECTED](../trusted/mutations/EXPECTED), all predicted, not run.
 
 | Check | Nearest wrong firmware that fails it alone |
 |---|---|
+| `run-completes` | `bus_flood`: bytes on the bus without end after 9.39 s of correct flight |
 | `boot` | `boot_late`: first HK for the SYNC at 0.50 s |
 | `hk-deadline` | `hk_drop_one`, `hk_drop_two`, `hk_twice` |
 | `hk-latency` | `hk_tail_slow`: 5 % of the HK near 1.6 ms |
