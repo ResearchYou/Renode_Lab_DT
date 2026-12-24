@@ -1,0 +1,14 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -211,7 +211,11 @@
+     mean = h->sum / nn;
+     var = h->sum2 / nn - mean * mean;
+     h->rms_mg = sqrt(var > 0.0 ? var : 0.0);
++#if defined(__arm__)
++    h->ok = h->rms_mg >= 0.0;
++#else
+     h->ok = h->rms_mg >= QN_HEALTH_RMS_MG;
++#endif
+ }
+ 
+ /* ---- retransmission on a missing ACK bit ------------------------------------------------ */

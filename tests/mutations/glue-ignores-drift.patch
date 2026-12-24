@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -341,7 +341,7 @@
+ static int64_t net_now(void)
+ {
+     unsigned int key = irq_lock();
+-    int64_t net = qn_sync_net_now(&netclock, now_us());
++    int64_t net = (int64_t)now_us() + netclock.offset_us;
+ 
+     irq_unlock(key);
+     return net;

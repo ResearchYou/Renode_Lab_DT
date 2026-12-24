@@ -1,0 +1,24 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -216,6 +216,12 @@
+ 
+ /* ---- retransmission on a missing ACK bit ------------------------------------------------ */
+ 
++#if defined(__arm__)
++#define QN_RETRIES 4u
++#else
++#define QN_RETRIES QN_MAX_RETRANSMITS
++#endif
++
+ void qn_retx_init(struct qn_retx *r)
+ {
+     memset(r, 0, sizeof(*r));
+@@ -232,7 +238,7 @@
+         r->pending = false;
+         r->send_now = false;
+         r->retries = 0;
+-    } else if (r->retries < QN_MAX_RETRANSMITS) {
++    } else if (r->retries < QN_RETRIES) {
+         r->retries++;
+         r->send_now = true;
+     } else {

@@ -1,0 +1,14 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -234,7 +234,11 @@
+         r->retries = 0;
+     } else if (r->retries < QN_MAX_RETRANSMITS) {
+         r->retries++;
++#if defined(__arm__)
++        r->send_now = false;
++#else
+         r->send_now = true;
++#endif
+     } else {
+         r->pending = false;
+         r->send_now = false;

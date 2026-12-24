@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -375,7 +375,7 @@
+     if (retx.pending && retx.send_now) {
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+         qn_retx_on_sent(&retx, pick_seq, sf, true);
+-    } else if (pick_queued && !retx.pending) {
++    } else if (pick_queued && !retx.pending && sf * 2000u > pick_t_us / 100u + 25000u) {
+         pick_queued = false;
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+         qn_retx_on_sent(&retx, pick_seq, sf, false);

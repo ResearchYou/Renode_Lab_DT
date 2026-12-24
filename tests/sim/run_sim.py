@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Predict the verdicts of a firmware without a cluster: the host suite, then every station
+natively in virtual time (sim.c), judged by the real check_core.py.
+
+    python3 tests/sim/run_sim.py [--firmware DIR] [--patch FILE] [--seed N ...]
+
+``#if defined(__arm__)`` code is compiled as on the target for the network run and as on the
+host for the host suite. Not covered: whether the ARM image builds, and Renode's timing."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+for _p in ("trusted/tools", "trusted/tools/tests", "trusted/gen"):
+    sys.path.insert(0, str(ROOT / _p))
+
+import check_core as cc  # noqa: E402
+import draw_run  # noqa: E402
+import gen_resc  # noqa: E402
+import replay  # noqa: E402
+import synth  # noqa: E402
+
+REFERENCE = ROOT / "reference/station"
+CACHE = HERE / "build"
+CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-no-pie", "-DQN_SIM_ARM"]
+REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
+
+
+class PatchError(Exception):
+    pass
+
+
+def event(seed: int) -> Path:
+    """The run of a seed, generated once."""
+    out = CACHE / f"seed-{seed}"
+    if not (out / "truth.json").is_file():
+        out.mkdir(parents=True, exist_ok=True)
+        draw_run.write(draw_run.draw(seed), out)
+    return out
+
+
+def tree(firmware: Path, patch: Path | None, into: Path) -> Path:
+    src = into / "fw"
+    shutil.copytree(firmware, src, ignore=shutil.ignore_patterns("build", "test_quakenet"))
+    if patch is not None:
+        done = subprocess.run(["patch", "-p1", "--fuzz=0", "-s", "-d", str(src), "-i",
+                               str(patch.resolve())], capture_output=True, text=True, check=False)
+        if done.returncode:
+            raise PatchError(f"{patch.name} does not apply: {done.stdout}{done.stderr}")
+    return src
+
+
+def host_suite(src: Path) -> tuple[bool, str]:
+    tests = src.parent / "suite/tests"
+    shutil.copytree(ROOT / "firmware/tests", tests,
+                    ignore=shutil.ignore_patterns("test_quakenet"))
+    for part in ("src", "include"):
+        shutil.copytree(src / part, tests.parent / part)
+    done = subprocess.run(["make", "-C", str(tests)], capture_output=True, text=True, check=False)
+    count = re.findall(r"^\d+ checks, \d+ failed$", done.stdout, re.M)
+    text = count[-1] if count else "did not compile or finish: " + done.stderr[-300:]
+    return done.returncode == 0 and text.endswith(" checks, 0 failed"), text
+
+
+def build(src: Path) -> Path:
+    sim = src.parent / "target"
+    shutil.copytree(src, sim)
+    for f in [*sim.glob("src/*.c"), *sim.glob("include/*.h")]:
+        text = f.read_text().replace("__arm__", "QN_SIM_ARM").replace(REG_READ, "sim_reg(offset)")
+        f.write_text(text)
+    exe = sim / "sim"
+    subprocess.run(["cc", *CFLAGS, f"-I{ROOT / 'tests/native/zstub'}", f"-I{sim / 'include'}",
+                    f'-DSTATION_MAIN="{sim / "src/main.c"}"', "-o", str(exe), str(HERE / "sim.c"),
+                    str(sim / "src/quakenet.c"), "-lm"], check=True)
+    return exe
+
+
+def network(exe: Path, seed: int) -> dict:
+    run_dir = event(seed)
+    truth = cc.load_truth(run_dir / "truth.json")
+
+    def station(k: int) -> list[str]:
+        boot = gen_resc.BOOT_OFFSET_MS[k]
+        z = replay.station_z_ug(run_dir, k)[gen_resc.accel_skip(boot):]
+        done = subprocess.run([str(exe), str(k), str(boot), str(gen_resc.DRIFT_PPM[k]),
+                               str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds)],
+                              input="\n".join(map(str, z)), capture_output=True, text=True,
+                              timeout=60, check=False)
+        if done.returncode:
+            raise RuntimeError(f"S{k} exit status {done.returncode}: {done.stderr[-300:]}")
+        return done.stdout.splitlines()
+
+    with ThreadPoolExecutor() as pool:
+        rx = [line for part in pool.map(station, cc.STATIONS) for line in part]
+    ours = [line for _t, line in synth.good_events(truth) if " tx " in line or "fault F5" in line]
+    body = sorted(ours + rx, key=lambda s: int(re.match(r"N7 t=(\d+)", s).group(1)))
+    log = exe.parent / f"n7-{seed}.log"
+    log.write_text("\n".join([synth.boot(truth), *body]) + "\n")
+    doc = cc.judge(log, run_dir / "truth.json", run_dir)
+    if doc["void"]:
+        raise RuntimeError(f"void: {doc['void']['text']}")
+    return {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}
+
+
+def predict(firmware: Path, patch: Path | None, seeds: list[int]) -> dict:
+    """{"native-tests": (ok, detail), seed: {check: (ok, detail)}, ...}"""
+    with tempfile.TemporaryDirectory(prefix="qn-sim-") as tmp:
+        src = tree(firmware, patch, Path(tmp))
+        out: dict = {"native-tests": host_suite(src)}
+        exe = build(src)
+        for seed in seeds:
+            out[seed] = network(exe, seed)
+        return out
+
+
+def failed(result: dict, seed: int) -> list[str]:
+    return ([] if result["native-tests"][0] else ["native-tests"]) + [
+        i for i, (ok, _d) in result[seed].items() if not ok]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--firmware", type=Path, default=REFERENCE)
+    ap.add_argument("--patch", type=Path)
+    ap.add_argument("--seed", type=int, action="append")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+    seeds = args.seed or [1]
+    result = predict(args.firmware, args.patch, seeds)
+    if args.json:
+        print(json.dumps(result, indent=2))
+        return 0
+    print("native-tests", *result["native-tests"])
+    for seed in seeds:
+        print(f"seed {seed}: fails {failed(result, seed) or 'nothing'}")
+        for i, (ok, detail) in result[seed].items():
+            print(f"  {i}: {'PASS' if ok else 'FAIL'} {detail}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

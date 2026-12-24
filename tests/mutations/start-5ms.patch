@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -35,7 +35,7 @@
+ #define STATION_ID_MAX 6u
+ #define SLOT_START_US(slot) ((uint32_t)(slot) * QN_SLOT_US)
+ #define TX_MARGIN_US 100u
+-#define TX_AT_US (QN_SLOT_LEAD_US + TX_MARGIN_US)
++#define TX_AT_US 5500u
+ #define PAYLOAD_MAX 15u
+ #define TICK_US 500u
+ #define RX_BUF_MAX 32u

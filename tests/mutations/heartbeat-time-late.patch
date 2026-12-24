@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -381,7 +381,7 @@
+         qn_retx_on_sent(&retx, pick_seq, sf, false);
+     }
+     if (sf % QN_HEARTBEAT_EVERY_SF == 0) {
+-        uint32_t hb_t = (uint32_t)net_now();
++        uint32_t hb_t = (uint32_t)net_now() + 2500u;
+         uint8_t status = 0;
+ 
+         if (health.ok) {

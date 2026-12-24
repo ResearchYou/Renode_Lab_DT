@@ -1,0 +1,11 @@
+--- a/include/quakenet.h
++++ b/include/quakenet.h
+@@ -71,7 +71,7 @@
+ #define QN_STA_GROUP_DELAY_SAMPLES 25u /* (0.5 s - 1 sample) / 2 */
+ 
+ /* Health (section 6): flat-line when the Z RMS is below 0.05 mg over 5 s. */
+-#define QN_HEALTH_WINDOW_SAMPLES 500u
++#define QN_HEALTH_WINDOW_SAMPLES 400u
+ #define QN_HEALTH_RMS_MG 0.05
+ 
+ /* Heartbeat every 10th superframe (2 s); ACK bit k = the frame of station k in the
