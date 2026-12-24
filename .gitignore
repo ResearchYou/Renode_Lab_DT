@@ -3,3 +3,6 @@ output/*
 report-app/node_modules/
 report-app/dist/
 *.tar
+__pycache__/
+trusted/tests/test_main
+trusted/tests/plant_trace
