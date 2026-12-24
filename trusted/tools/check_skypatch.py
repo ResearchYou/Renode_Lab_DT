@@ -306,6 +306,9 @@ def parse_run(gateway_lines: Iterable[str], driver_lines: Iterable[str],
         flash.setdefault(st, FlashStation()).add(addr, data, line)
     gw.sort(key=lambda e: (e.t, e.st))
     drv.sort(key=lambda e: e.t)
+    stops = [d for d in drv if d.kind == "STOP"]
+    if stops:
+        virt_us = min(virt_us, min(d.t for d in stops))
     return RunData(gw, drv, st_events, flash, flash_lines_list, virt_us,
                    raid=raid_events, bl=bl_events)
 

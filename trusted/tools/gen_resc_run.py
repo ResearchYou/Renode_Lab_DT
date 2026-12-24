@@ -46,7 +46,7 @@ PLAN_TABLE_ADDR = 0x080E0000
 IMAGE_BASE = 0x08080000
 IMAGE_STRIDE = 0x10000
 IMAGES = ("v1-a", "v1-b", "v2-a", "v2-b", "v2-bad")
-QUANTUM_S = 0.0001
+QUANTUM_S = 0.0005
 SYSTICK_HZ = 168_000_000
 SECONDS = 102.0
 OFFER_START_MS = 1000
@@ -128,7 +128,8 @@ def load_image_lines(image_dir: Path) -> list[str]:
 
 def hook_module_source(seconds: float = SECONDS, reference: bool = False,
                        cut_a_pct: int = CUT_A_PCT, cut_b_delay_us: int = CUT_B_DELAY_US,
-                       cut_c_delay_us: int = CUT_C_DELAY_US) -> str:
+                       cut_c_delay_us: int = CUT_C_DELAY_US, profile_slice_us: int = 0,
+                       machines: int = 5) -> str:
     """Self-contained IronPython module imported by the gateway-line hook in hook-only mode."""
     dumps = ", ".join(
         "(%r, 0x%08X, %d)" % (label, addr, size) for label, addr, size in DUMPS
@@ -146,6 +147,9 @@ CUT_B_DELAY_US = %(cut_b_delay)d
 CUT_C_DELAY_US = %(cut_c_delay)d
 STEP_US = 5000
 USE_LOOP = CUT_B_DELAY_US > 0 or CUT_C_DELAY_US > 2000
+PROFILE_US = %(profile_us)d
+STOP_SLICE_US = 100000
+MACHINES = %(machines)d
 REFERENCE = %(reference)r
 BOOT_TIME_ADDR = 0x%(boot_addr)08X
 BOOT_TIME_MAGIC = 0x%(boot_magic)08X
@@ -157,6 +161,9 @@ cut_b_done = False
 cut_c_done = False
 cut_b_at = None
 cut_c_at = None
+v2bad_seen = False
+v2bad_trial_seen = False
+stop_seen = False
 
 def _dur(us):
     s, us2 = divmod(int(us), 1000000)
@@ -173,6 +180,7 @@ def _cut(st, reason, t_us, off=None):
 
 def hook_line(line):
     global now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_b_at, cut_c_at
+    global v2bad_seen, v2bad_trial_seen, stop_seen
     parts = line.split()
     if len(parts) < 5 or parts[0] != "GW" or not parts[1].startswith("t="):
         return
@@ -192,6 +200,17 @@ def hook_line(line):
                 fields[k] = v
     if "size" in fields and isinstance(fields["size"], int) and fields["size"] > 0:
         image_size = fields["size"]
+    if direction == "tx" and ftype == "OFFER" and fields.get("st") == 2 \
+            and fields.get("id") == 4:
+        v2bad_seen = True
+    if v2bad_seen and direction == "rx" and ftype == "HELLO" \
+            and fields.get("st") == 2 and fields.get("slot") == 0 \
+            and fields.get("ver") == 2:
+        v2bad_trial_seen = True
+    if v2bad_trial_seen and direction == "rx" and ftype == "HELLO" \
+            and fields.get("st") == 2 and fields.get("slot") == 1 \
+            and fields.get("ver") == 2:
+        stop_seen = True
     if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
         off = fields.get("off", 0)
         if off * 100 >= CUT_A_PCT * image_size:
@@ -226,14 +245,17 @@ def _dump(flwriter):
             text = "".join("%%02X" %% (b & 0xFF) for b in data)
             flwriter.WriteLine("FLASH st=%%d addr=0x%%08X data=%%s" %% (st, addr, text))
 
-def run(monitor, drv_path, flash_path):
+def run(monitor, drv_path, flash_path, profile_path=None):
     global MON, DRV, now_us, image_size, cut_a_done, cut_b_done, cut_c_done
-    global cut_b_at, cut_c_at
+    global cut_b_at, cut_c_at, v2bad_seen, v2bad_trial_seen, stop_seen
     MON = monitor
     DRV = StreamWriter(drv_path, False)
     DRV.AutoFlush = True
     flw = StreamWriter(flash_path, False)
     flw.AutoFlush = True
+    pf = StreamWriter(profile_path, False) if profile_path else None
+    if pf is not None:
+        pf.AutoFlush = True
     now_us = 0
     image_size = IMAGE_SIZE
     cut_a_done = False
@@ -241,36 +263,55 @@ def run(monitor, drv_path, flash_path):
     cut_c_done = False
     cut_b_at = None
     cut_c_at = None
-    if not USE_LOOP:
-        MON.Parse('emulation RunFor "' + _dur(TOTAL_US) + '"')
-        now_us = TOTAL_US
-    while now_us < TOTAL_US:
-        delta = STEP_US
-        for due in (cut_b_at, cut_c_at):
-            if due is not None and due > now_us and now_us + delta > due:
-                delta = due - now_us
-        if now_us + delta > TOTAL_US:
-            delta = TOTAL_US - now_us
-        if delta <= 0:
-            delta = 1
-        MON.Parse('emulation RunFor "' + _dur(delta) + '"')
-        now_us += delta
-        if cut_b_at is not None and not cut_b_done and now_us >= cut_b_at:
-            _cut(2, "trial", cut_b_at)
-            cut_b_done = True
-        if cut_c_at is not None and not cut_c_done and now_us >= cut_c_at:
-            _cut(3, "commit", cut_c_at)
-            cut_c_done = True
+    v2bad_seen = False
+    v2bad_trial_seen = False
+    stop_seen = False
+    if PROFILE_US > 0:
+        while now_us < TOTAL_US:
+            delta = PROFILE_US
+            if now_us + delta > TOTAL_US:
+                delta = TOTAL_US - now_us
+            t0 = System.DateTime.UtcNow.Ticks
+            MON.Parse('emulation RunFor "' + _dur(delta) + '"')
+            t1 = System.DateTime.UtcNow.Ticks
+            now_us += delta
+            if pf is not None:
+                pf.WriteLine("PROFILE t0_us=%%d t1_us=%%d wall_ms=%%d machines=%%d" %%
+                             (now_us - delta, now_us, (t1 - t0) / 10000, MACHINES))
+    else:
+        while now_us < TOTAL_US and not stop_seen:
+            delta = STEP_US if USE_LOOP else STOP_SLICE_US
+            if USE_LOOP:
+                for due in (cut_b_at, cut_c_at):
+                    if due is not None and due > now_us and now_us + delta > due:
+                        delta = due - now_us
+            if now_us + delta > TOTAL_US:
+                delta = TOTAL_US - now_us
+            if delta <= 0:
+                delta = 1
+            MON.Parse('emulation RunFor "' + _dur(delta) + '"')
+            now_us += delta
+            if cut_b_at is not None and not cut_b_done and now_us >= cut_b_at:
+                _cut(2, "trial", cut_b_at)
+                cut_b_done = True
+            if cut_c_at is not None and not cut_c_done and now_us >= cut_c_at:
+                _cut(3, "commit", cut_c_at)
+                cut_c_done = True
+    if stop_seen:
+        DRV.WriteLine("DRV t=%%d STOP reason=evidence" %% now_us)
     print("WINTER-DRV emulation done now_us=%%d" %% now_us)
     _dump(flw)
     print("WINTER-DRV dump done")
     DRV.Close()
     flw.Close()
+    if pf is not None:
+        pf.Close()
 ''' % {
         "total": int(seconds * 1_000_000), "image_size": IMAGE_SIZE,
         "cut_a_pct": cut_a_pct, "cut_b": CUT_B_US, "cut_b_delay": cut_b_delay_us,
         "cut_c_delay": cut_c_delay_us, "reference": reference,
         "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
+        "profile_us": profile_slice_us, "machines": machines,
     }
 
 
@@ -305,6 +346,9 @@ BOOT_TIME_ADDR = 0x%(boot_addr)08X
 BOOT_TIME_MAGIC = 0x%(boot_magic)08X
 DUMPS = [%(dumps)s]
 GW_LINES = []
+v2bad_seen = False
+v2bad_trial_seen = False
+stop_seen = False
 
 def _dur(us):
     s, us2 = divmod(int(us), 1000000)
@@ -354,6 +398,7 @@ def hook_line(line):
     # Called from the gateway UART2 AddLineHook during a single RunFor: cut immediately on
     # the same gateway condition as the sliced driver. No emulation slicing, no hook.log.
     global now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_b_at, cut_c_at
+    global v2bad_seen, v2bad_trial_seen, stop_seen
     parsed = _parse_gw(line)
     if parsed is None:
         return
@@ -362,6 +407,17 @@ def hook_line(line):
         now_us = t_us
     if "size" in fields and isinstance(fields["size"], int) and fields["size"] > 0:
         image_size = fields["size"]
+    if direction == "tx" and ftype == "OFFER" and fields.get("st") == 2 \
+            and fields.get("id") == 4:
+        v2bad_seen = True
+    if v2bad_seen and direction == "rx" and ftype == "HELLO" \
+            and fields.get("st") == 2 and fields.get("slot") == 0 \
+            and fields.get("ver") == 2:
+        v2bad_trial_seen = True
+    if v2bad_trial_seen and direction == "rx" and ftype == "HELLO" \
+            and fields.get("st") == 2 and fields.get("slot") == 1 \
+            and fields.get("ver") == 2:
+        stop_seen = True
     if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
         off = fields.get("off", 0)
         if off * 100 >= CUT_A_PCT * image_size:
@@ -511,7 +567,8 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
                  serial_execution: bool = True, slice_ms: float = 1.0,
                  hook_only: bool = False, reference: bool = False,
                  cut_a_pct: int = CUT_A_PCT, cut_b_delay_us: int = CUT_B_DELAY_US,
-                 cut_c_delay_us: int = CUT_C_DELAY_US, raider: Path | None = None) -> Resc:
+                 cut_c_delay_us: int = CUT_C_DELAY_US, raider: Path | None = None,
+                 profile_slice_us: int = 0) -> Resc:
     out_dir.mkdir(parents=True, exist_ok=True)
     script = Resc()
     script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
@@ -581,13 +638,20 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
     script.raw("python $winter_driver")
     script.mach_set("n3")
     if hook_only:
+        machines = 3 + 1 + (1 if raider is not None else 0)
         (out_dir / "sp_hook.py").write_text(
-            hook_module_source(seconds, reference, cut_a_pct, cut_b_delay_us, cut_c_delay_us))
+            hook_module_source(seconds, reference, cut_a_pct, cut_b_delay_us, cut_c_delay_us,
+                               profile_slice_us, machines))
         script.raw(f'python "import sys; sys.path.insert(0, {str(out_dir)!r})"')
         script.raw('python "import sp_hook"')
         script.raw('sysbus.usart2 AddLineHook "GW t=" "import sp_hook; sp_hook.hook_line(line)"')
-        script.raw('python "sp_hook.run(monitor, %r, %r)"' % (
-            str((out_dir / "driver.log").resolve()), str((out_dir / "flash.txt").resolve())))
+        if profile_slice_us > 0:
+            script.raw('python "sp_hook.run(monitor, %r, %r, %r)"' % (
+                str((out_dir / "driver.log").resolve()), str((out_dir / "flash.txt").resolve()),
+                str((out_dir / "profile.txt").resolve())))
+        else:
+            script.raw('python "sp_hook.run(monitor, %r, %r)"' % (
+                str((out_dir / "driver.log").resolve()), str((out_dir / "flash.txt").resolve())))
     else:
         hook_path = str((out_dir / "hook.log").resolve())
         hook_code = "f = open(%r, 'a'); f.write(line.rstrip() + chr(10)); f.close()" % hook_path
@@ -626,12 +690,17 @@ def main() -> int:
     out = args.out_dir.resolve()
     for name in ("driver.log", "flash.txt", "hook.log"):
         (out / name).write_text("")
+    try:
+        profile_slice_us = int(float(os.environ.get("WINTER_PROFILE_S", "0")) * 1_000_000)
+    except ValueError:
+        raise SystemExit("WINTER_PROFILE_S must be a number of seconds")
     script = build_script(args.gateway.resolve(), args.station.resolve(), args.images.resolve(),
                           out, args.stations, args.seconds, slice_ms=args.slice_ms,
                           hook_only=args.hook_only, reference=args.reference,
                           cut_a_pct=cut_a_pct, cut_b_delay_us=cut_b_delay_us,
                           cut_c_delay_us=cut_c_delay_us,
-                          raider=args.raider.resolve() if args.raider is not None else None)
+                          raider=args.raider.resolve() if args.raider is not None else None,
+                          profile_slice_us=profile_slice_us)
     path = script.write(out / "winter.resc")
     print(path)
     return 0

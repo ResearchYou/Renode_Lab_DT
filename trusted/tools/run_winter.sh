@@ -68,6 +68,7 @@ if [ "$STATION" = reference ]; then
     APP_SRC="$WORK/src/reference/station/app"
     COMMON="$WORK/src/trusted/common"
     python3 "$TOOLS/gen_pubkey.py" --pubkey "$TRUSTED/keys/sign.key.pub.pem" --out "$BL/bl_pubkey.h"
+    tb=$(date +%s%N)
     BL_CFLAGS=(-mcpu=cortex-m4 -mthumb -mfloat-abi=soft -Os -ffreestanding -fno-builtin
         -ffunction-sections -fdata-sections -fno-unwind-tables -fno-exceptions
         -I"$BL" -I"$COMMON" -I"$P256_DIR" -I"$BL/stubs" -DMBEDTLS_PSA_P256M_DRIVER_ENABLED)
@@ -85,35 +86,57 @@ if [ "$STATION" = reference ]; then
         "$WORK/boots/sp_sha256.o" "$WORK/boots/sp_journal.o" "$WORK/boots/sp_crc32.o" \
         "$WORK/boots/p256-m.o" -lgcc -o "$WORK/boots/bootloader.elf"
     "$SIZE" "$WORK/boots/bootloader.elf" | tee "$WORK/bootloader_size.txt"
+    echo "build_target bootloader ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
+    CACHE="${SP_TRUSTED_CACHE:-$TRUSTED/cache}"
     for spec in "gateway:gateway:" "raider:raider:"; do
         tag="${spec%%:*}"; rest="${spec#*:}"; dir="${rest%%:*}"
+        key=$(python3 "$TOOLS/trusted_cache.py" key "$TRUSTED" "$tag")
+        cached="$CACHE/$tag-$key.elf"
+        if [ -f "$cached" ]; then
+            mkdir -p "$WORK/apps/$tag/build/zephyr"
+            cp "$cached" "$WORK/apps/$tag/build/zephyr/zephyr.elf"
+            echo "build_target $tag ms=0 cached=1 key=$key"
+            continue
+        fi
+        tb=$(date +%s%N)
         build_one "$tag" "$WORK/apps/$dir" "" || true
         check_builds "$tag"
+        mkdir -p "$CACHE"
+        cp "$WORK/apps/$tag/build/zephyr/zephyr.elf" "$cached"
+        echo "build_target $tag ms=$(( ($(date +%s%N) - tb) / 1000000 )) cached=0 key=$key"
     done
     for spec in "a:0:a:" "b:1:b:" "bad_a:0:a:-DSP_APP_BAD=1"; do
         tag="${spec%%:*}"; rest="${spec#*:}"; slot="${rest%%:*}"; rest="${rest#*:}"
         conf="${rest%%:*}"; extra="${rest#*:}"
+        tb=$(date +%s%N)
         build_one "app_$tag" "$APP_SRC" "-DSP_SLOT_ID=$slot -DEXTRA_CONF_FILE=$APP_SRC/slot_$conf.conf $extra" || true
         check_builds "app_$tag"
+        echo "build_target app_$tag ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
     done
     for tag in a b bad_a; do
         cp "$WORK/apps/app_$tag/build/zephyr/zephyr.bin" "$WORK/apps/app_$tag.bin"
         echo "app_${tag}_bin=$(stat -c %s "$WORK/apps/app_$tag.bin")"
         "$SIZE" "$WORK/apps/app_$tag/build/zephyr/zephyr.elf" | tee "$WORK/app_$tag.size.txt"
     done
+    tb=$(date +%s%N)
     SP_REFERENCE_APPS="$WORK/apps" bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
+    echo "build_target images ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
     cat "$WORK/images.txt"
     GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
     RAIDER_ELF="$WORK/apps/raider/build/zephyr/zephyr.elf"
     ST_ELF="$WORK/boots/bootloader.elf"
+    echo "--- ELF sizes"
+    "$SIZE" "$ST_ELF" "$WORK/apps/app_a/build/zephyr/zephyr.elf" \
+        "$WORK/apps/app_b/build/zephyr/zephyr.elf" \
+        "$WORK/apps/app_bad_a/build/zephyr/zephyr.elf" "$GW_ELF" "$RAIDER_ELF"
 else
     cp -r "$TRUSTED/common" "$WORK/apps/common"
     for app in gateway teststation; do
         cp -r "$TRUSTED/$app" "$WORK/apps/$app"
     done
-    build gateway
-    build teststation
-    bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
+    tb=$(date +%s%N); build gateway; echo "build_target gateway ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
+    tb=$(date +%s%N); build teststation; echo "build_target teststation ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
+    tb=$(date +%s%N); bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"; echo "build_target images ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
     GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
     TS_ELF="$WORK/apps/teststation/build/zephyr/zephyr.elf"
     ST_ELF="$TS_ELF"
@@ -133,7 +156,9 @@ else
     GEN_ARGS+=(--slice-ms "${WINTER_SLICE_MS:-1}")
 fi
 echo "cut_params A_PCT=${SP_CUT_A_PCT:-40} B_MS=${SP_CUT_B_MS:-0} C_MS=${SP_CUT_C_MS:-2}"
+td=$(date +%s%N)
 python3 "$TOOLS/gen_resc_run.py" "${GEN_ARGS[@]}" >/dev/null
+echo "build_target driver ms=$(( ($(date +%s%N) - td) / 1000000 ))"
 
 rc=0
 t0=$(date +%s%N)
@@ -187,6 +212,10 @@ echo "--- RAID"
 grep -E 'trigger|rx RESULT|tx OFFER' "$WORK/run/n4.log" 2>/dev/null || true
 echo "--- GW holds"
 grep -E ' (STATUS_HOLD|STATUS_RESUME) ' "$WORK/run/n3.log" 2>/dev/null || true
+if [ -s "$WORK/run/profile.txt" ]; then
+    echo "--- PROFILE"
+    cat "$WORK/run/profile.txt"
+fi
 echo "--- done"
 status=0
 if [ "$STATION" = reference ]; then
