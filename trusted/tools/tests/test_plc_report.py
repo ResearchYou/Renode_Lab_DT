@@ -1217,3 +1217,17 @@ def test_a_read_past_the_last_register_fails_the_register_map(tmp_path: Path) ->
     log.write(tmp_path)
     result = check(tmp_path, "register-map")
     assert result.startswith("FAIL") and "u4 fc04 a0 v5" in result, result
+
+
+def test_an_alarm_word_after_the_last_plant_sample_is_not_judged(tmp_path: Path) -> None:
+    """The run ends between two plant samples: the reading may have changed since the last one."""
+    log = Log()
+    for tick in range(20):
+        log.state(3_000_000 + tick * 200_000, li=799)
+    log.hmi_all([0x0008, 1, 1, 1500, 70, 80, 0], 6_500_000)
+    log.hmi_all([0x0000, 1, 2, 1500, 70, 80, 0], 6_900_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "alarm-word").startswith("PASS")
+    log.state(7_000_000, li=799)
+    log.write(tmp_path)
+    assert check(tmp_path, "alarm-word").startswith("FAIL")
