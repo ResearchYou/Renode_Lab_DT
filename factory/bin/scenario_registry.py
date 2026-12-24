@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +41,7 @@ import round_table  # noqa: E402
 SCHEMA = "lab.registry/1"
 # Only these parts of a scenario tree are unpacked (the root has files nobody should copy).
 TREE_PARTS = ("scenario.yaml", "docs", "docker", "firmware", "harness", "reference", "tests", "trusted",
-              "margins.json")
+              "margins.json", "levels", ".dockerignore")
 SOURCE_SUFFIXES = (".py", ".sh")
 # Checks that say nothing about a run in Renode: the compiler and the host suites.
 HOST_CHECK = re.compile(r"^(build|native-(tests|suite)|.*_suite)$")
@@ -126,41 +127,87 @@ def starter_dir(tree: Path, level: str | None, scratch: Path) -> tuple[Path, str
     for name in (f"firmware-l{level}", f"firmware_l{level}"):
         if (tree / name).is_dir():
             return tree / name, name
+    replaced = tree / "levels" / level / "firmware"
+    if replaced.is_dir():
+        files = {name: replaced / name for name in pace._files(replaced)}
+        return (overlay(tree / "firmware", files, scratch / f"starter-l{level}"),
+                f"firmware with levels/{level}/firmware")
     given = given_files(tree, level)
     if not given:
         return tree / "firmware", "firmware"
-    dest = scratch / f"starter-l{level}"
-    for name in pace._files(tree / "firmware"):
+    return (overlay(tree / "firmware", {name: tree / source for name, source in given.items()},
+                    scratch / f"starter-l{level}"), "firmware with " + ", ".join(sorted(given)) + " given")
+
+
+def overlay(base: Path, files: dict[str, Path], dest: Path) -> Path:
+    """A copy of ``base`` with some files added or replaced."""
+    for name, source in {**{name: base / name for name in pace._files(base)}, **files}.items():
         (dest / name).parent.mkdir(parents=True, exist_ok=True)
-        (dest / name).write_bytes((tree / "firmware" / name).read_bytes())
-    for name, source in given.items():
-        (dest / name).parent.mkdir(parents=True, exist_ok=True)
-        (dest / name).write_bytes((tree / source).read_bytes())
-    return dest, "firmware with " + ", ".join(sorted(given)) + " given"
+        (dest / name).write_bytes(source.read_bytes())
+    return dest
+
+
+def level_reference(tree: Path, level: str | None, reference: Path, scratch: Path) -> tuple[Path, str] | None:
+    """A reference tree of this level alone: a whole tree, or the files that differ."""
+    if level is None:
+        return None
+    for name in (f"firmware-l{level}", f"firmware_l{level}"):
+        if (tree / "reference" / name).is_dir():
+            return tree / "reference" / name, f"reference/{name}"
+    own = tree / "reference" / f"level{level}"
+    if not own.is_dir():
+        return None
+    files = {name: own / name for name in pace._files(own)}
+    return (overlay(reference, files, scratch / f"reference-l{level}"),
+            f"{reference.relative_to(tree).as_posix()} with reference/level{level}")
+
+
+def is_next_step(later: dict[str, int], earlier: dict[str, int]) -> bool:
+    """Whether a level's starter is the reference of the level before it.
+
+    Both arguments are typed lines per file up to the final reference. The later starter is the
+    earlier one plus finished work: less is open in total and more in no file. Levels that open
+    different modules of one tree are not steps of each other.
+    """
+    return sum(later.values()) < sum(earlier.values()) and all(n <= earlier.get(f, 0) for f, n in later.items())
 
 
 def size_facts(tree: Path, levels: list[str], scratch: Path) -> list[dict[str, Any]]:
-    """Typed lines per level. Files under ``tests/`` are not part of the task and counted apart."""
+    """Typed lines per level, from its own starter to its own reference.
+
+    A level's reference is its own tree under ``reference/``, else the next level's starter when
+    that contains this level's solution, else the reference of the whole task. Files under ``tests/``
+    are not part of the task and counted apart.
+    """
     reference = reference_dir(tree)
+    if reference is None:
+        note = "no reference tree shares a file name with firmware/: no starter for this task yet"
+        return [{"level": level, "typed": None, "files": {}, "test_lines": 0, "starter": None, "reference": None,
+                 "note": note} for level in levels or [None]]
+    starters = [starter_dir(tree, level, scratch) for level in levels or [None]]
+    to_end = [task_lines(pace.typed_lines_by_file(start, reference)) for start, _ in starters]
     out = []
-    for level in levels or [None]:
-        entry: dict[str, Any] = {"level": level, "typed": None, "files": {}, "test_lines": 0, "starter": None,
-                                 "reference": None, "note": None}
-        out.append(entry)
-        if reference is None:
-            entry["note"] = "no reference tree shares a file name with firmware/: no starter for this task yet"
-            continue
-        start, entry["starter"] = starter_dir(tree, level, scratch)
-        entry["reference"] = reference.relative_to(tree).as_posix()
-        typed = pace.typed_lines_by_file(start, reference)
-        entry["files"] = {name: n for name, n in typed.items() if not name.startswith("tests/")}
-        entry["test_lines"] = sum(typed.values()) - sum(entry["files"].values())
-        entry["typed"] = sum(entry["files"].values())
-    starters = [entry["starter"] for entry in out if entry["starter"]]
-    for entry in out:
-        if entry["level"] and starters.count(entry["starter"]) > 1:
-            entry["note"] = "levels share this starter and reference: an upper bound for the lower level"
+    for i, level in enumerate(levels or [None]):
+        start, start_name = starters[i]
+        goal, goal_name, note = reference, reference.relative_to(tree).as_posix(), None
+        own = level_reference(tree, level, reference, scratch)
+        if own:
+            goal, goal_name = own
+        elif i + 1 < len(starters) and is_next_step(to_end[i + 1], to_end[i]):
+            goal, goal_name = starters[i + 1]
+            note = f"its reference is the starter of level {levels[i + 1]}, whose open stubs count too"
+        elif [name for _, name in starters].count(start_name) > 1:
+            note = "levels share this starter and reference: an upper bound for the lower level"
+        typed = pace.typed_lines_by_file(start, goal)
+        files = task_lines(typed)
+        out.append({"level": level, "typed": sum(files.values()), "files": files,
+                    "test_lines": sum(typed.values()) - sum(files.values()), "starter": start_name,
+                    "reference": goal_name, "note": note})
     return out
+
+
+def task_lines(typed: dict[str, int]) -> dict[str, int]:
+    return {name: n for name, n in typed.items() if not name.startswith("tests/")}
 
 
 def hint_count(tree: Path) -> int | None:
@@ -346,22 +393,73 @@ def evidence_facts(tree: Path, checks: list[str] | None) -> dict[str, Any]:
     return {"file": None, "header": None, "checks_missing": [], "near": near}
 
 
-def void_facts(tree: Path) -> dict[str, Any]:
-    calls = []
+def harness_lines(tree: Path) -> list[tuple[str, str]]:
+    """(``file:line``, text) of the harness's own source: no tests, no labkit, no comments."""
+    out = []
     for path in files_under(tree, "trusted", "harness", "docker"):
         rel = path.relative_to(tree)
-        if path.suffix not in SOURCE_SUFFIXES or "tests" in rel.parts:
-            continue
-        for number, line in enumerate(read(path).splitlines(), 1):
-            if re.search(r"\.infrastructure_error\(", line):
-                calls.append(f"{rel.as_posix()}:{number}")
+        if path.suffix in SOURCE_SUFFIXES and not {"tests", "labkit"} & set(rel.parts):
+            out += [(f"{rel.as_posix()}:{number}", line) for number, line in enumerate(read(path).splitlines(), 1)
+                    if not line.lstrip().startswith("#")]
+    return out
+
+
+def void_facts(tree: Path) -> dict[str, Any]:
     kit = None
     for path in files_under(tree, "trusted", "harness", "docker"):
         if path.name == "__init__.py" and path.parent.name == "labkit":
             found = re.search(r'__version__ = "([^"]+)"', read(path))
             kit = found[1] if found else None
     base = re.findall(r"renode-lab/base:[\w.-]+", read(tree / "docker/Dockerfile"))
-    return {"calls": calls, "kit_version": kit, "base_image": base[0] if base else None}
+    named = re.search(r"-kit(\d+\.\d+\.\d+)$", base[0]) if base else None
+    return {"calls": [where for where, line in harness_lines(tree) if re.search(r"\.infrastructure_error\(", line)],
+            "kit_version": kit or (named[1] if named else None),
+            "kit_from": "the tree" if kit else "the base image tag" if named else None,
+            "base_image": base[0] if base else None}
+
+
+# ---------------------------------------------------------------- participant code, end of the run
+
+SANDBOX_USE = re.compile(r"labkit\.sandbox|from labkit import .*\bsandbox\b")
+COMPLETION_USE = re.compile(r"labkit\.completion|from labkit import .*\bcompletion\b")
+BUILD_COMMAND = re.compile(r"(?:^|[\s;&|(\"'])(?:west[\"']?,? +[\"']?build|cmake [^|]*-[BSG]|cmake --build|make -|ninja )"
+                           r"|\$\{?WEST\w*\}?[\"']? +build")
+OTHER_USER = re.compile(r"\b(setpriv|runuser|gosu|su -|sudo -u)\b")
+RENODE_START = re.compile(r"\brenode --|run_renode\(|labkit\.resc run")
+
+
+def copied_mutants(tree: Path) -> list[str]:
+    """Dockerfile lines that copy a directory of mutants into the image and leave it there."""
+    text = read(tree / "docker/Dockerfile")
+    folders = {p.parent.relative_to(tree).as_posix() for p in files_under(tree, "trusted", "tests")
+               if p.parent.name in ("mutations", "mutants")}
+    if re.search(r"\brm -[rf]+ [^\n]*(mutations|mutants)", text):
+        return []
+    ignored = [line.strip().strip("/") for line in read(tree / ".dockerignore").splitlines()
+               if line.strip() and not line.startswith(("#", "!"))]
+    folders = {folder for folder in folders if not any(
+        f"{folder}/".startswith(f"{rule}/") or fnmatch(f"{folder}/x.patch", rule)
+        or (rule.startswith("**/") and fnmatch(folder, f"*{rule[2:]}")) for rule in ignored)}
+    out = []
+    for number, line in enumerate(text.splitlines(), 1):
+        found = re.match(r"COPY +(?!--from)(?:--\S+ +)*(.+) +\S+$", line)
+        for source in found[1].split() if found else []:
+            source = source.removeprefix("./").rstrip("/")
+            if any(source == "." or f"{folder}/".startswith(f"{source}/") for folder in folders):
+                out.append(f"docker/Dockerfile:{number}")
+    return out
+
+
+def run_facts(tree: Path) -> dict[str, Any]:
+    """How the entrypoint treats the participant's code and the end of the run."""
+    lines = harness_lines(tree)
+
+    def places(pattern: re.Pattern[str]) -> list[str]:
+        return [where for where, line in lines if pattern.search(line)]
+
+    return {"sandbox": places(SANDBOX_USE), "other_user": places(OTHER_USER), "builds": places(BUILD_COMMAND),
+            "mutants_in_image": copied_mutants(tree), "completion": places(COMPLETION_USE),
+            "renode_starts": places(RENODE_START)}
 
 
 def margin_facts(tree: Path) -> dict[str, Any]:
@@ -465,6 +563,7 @@ def scenario_facts(name: str, source: dict[str, Any], worktrees: Path, personas:
         entry["mutants"] = mutant_facts(tree, manifest["checks"], manifest["levels"])
         entry["evidence"] = evidence_facts(tree, manifest["checks"])
         entry["void"] = void_facts(tree)
+        entry["run"] = run_facts(tree)
         entry["margins"] = margin_facts(tree)
         entry["image_tags"] = image_tags(tree, source["image"], results, rounds)
     return entry

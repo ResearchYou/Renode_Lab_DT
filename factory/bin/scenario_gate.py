@@ -101,11 +101,42 @@ def void_runs(entry: dict[str, Any]) -> tuple[str, str]:
         return PASS, f"infrastructure_error called at {', '.join(facts['calls'])}"
     if facts["kit_version"]:
         good = version(facts["kit_version"]) >= KIT_WITH_VOID_RUNS
-        return (PASS if good else FAIL), f"no infrastructure_error call; labkit {facts['kit_version']} in the tree"
+        return (PASS if good else FAIL), (f"no infrastructure_error call; labkit {facts['kit_version']}, "
+                                          f"named by {facts['kit_from']}")
     if facts["base_image"]:
         return UNKNOWN, (f"no infrastructure_error call; labkit comes from {facts['base_image']}, "
                          "a tag that does not say which labkit is in it")
     return FAIL, "no infrastructure_error call, no labkit in the tree and no lab base image in docker/Dockerfile"
+
+
+def some(places: list[str], limit: int = 4) -> str:
+    return ", ".join(places[:limit]) + (f" and {len(places) - limit} more" if len(places) > limit else "")
+
+
+def sandbox(entry: dict[str, Any]) -> tuple[str, str]:
+    facts, declared = entry["run"], "trusted-inputs" in (entry["manifest"]["checks"] or [])
+    if facts["mutants_in_image"]:
+        return FAIL, f"the mutants are copied into the image at {some(facts['mutants_in_image'])}"
+    if facts["sandbox"]:
+        if declared:
+            return PASS, f"labkit.sandbox at {some(facts['sandbox'])}; trusted-inputs is a check"
+        return UNKNOWN, f"labkit.sandbox at {some(facts['sandbox'])}, but trusted-inputs is not among the checks"
+    if facts["other_user"]:
+        return UNKNOWN, f"a user change of its own at {some(facts['other_user'])}, not labkit.sandbox: compare it with SANDBOX.md"
+    if facts["builds"]:
+        return FAIL, f"no labkit.sandbox and no other user: root builds at {some(facts['builds'])}"
+    return UNKNOWN, "no labkit.sandbox and no build command found in the harness"
+
+
+def completion(entry: dict[str, Any]) -> tuple[str, str]:
+    facts, declared = entry["run"], "run-completes" in (entry["manifest"]["checks"] or [])
+    if facts["completion"]:
+        if declared:
+            return PASS, f"labkit.completion at {some(facts['completion'])}; run-completes is a check"
+        return UNKNOWN, f"labkit.completion at {some(facts['completion'])}, but run-completes is not among the checks"
+    if facts["renode_starts"]:
+        return FAIL, f"no labkit.completion: Renode starts at {some(facts['renode_starts'])}, its logs are judged as they are"
+    return UNKNOWN, "no labkit.completion, and no start of Renode found in the harness"
 
 
 def baseline(entry: dict[str, Any]) -> tuple[str, str]:
@@ -195,6 +226,8 @@ ITEMS = (
     ("f", "baseline", baseline),
     ("g", "ceiling and floor", difficulty),
     ("h", "reference margin", margins),
+    ("i", "sandbox", sandbox),
+    ("j", "end of the run", completion),
 )
 
 
