@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import stat
+import time
 from pathlib import Path
 
 from labkit.resc import Resc, format_duration, run_renode
@@ -74,6 +75,11 @@ def test_run_renode_times_out_and_kills_group(tmp_path: Path) -> None:
     assert info["timed_out"] is True
     assert info["wall_seconds"] < 20
     child = int(pidfile.read_text())
+    # run_renode waits for its own child only; on a loaded host the killed grandchild needs a
+    # moment to go. Left alive it would sleep for 30 s.
+    deadline = time.monotonic() + 5
+    while Path(f"/proc/{child}").exists() and not _zombie(child) and time.monotonic() < deadline:
+        time.sleep(0.02)
     assert not Path(f"/proc/{child}").exists() or _zombie(child)
 
 
