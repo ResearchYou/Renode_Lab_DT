@@ -45,3 +45,36 @@ What this says about the lab: usable and well liked (NPS 7-8), but the level the
 is a control exercise, not the Modbus exercise its manifest describes. That is the thesis-relevant
 finding of this round: the checks cover the bus behaviour (22 checks, 18 of which the starter
 already passes), so the score says little about what the participant did.
+
+## Round 4: `aql13c` (2026-12-24 06:28 to 06:44 relay time; branch `aqualine/recovered` 65f28b2)
+
+Six sessions of 150 persona minutes, 30-minute blocks, check command `cd
+/workspace/firmware/tests && bash run.sh`, engine first token 0.2 to 2 s. Folders
+`aql13c--<persona>--<time>`.
+
+| Persona | End | Twin runs | Lines changed | Minutes | Hints | SUS |
+|---|---|---|---|---|---|---|
+| Andrei Ionescu | passed | 1 (22 of 22) | 166 | 47 | 0 | 52.5 |
+| Ana Georgescu | passed | 1 | 174 | 44 | 0 | 75.0 |
+| Cristian Neagu | passed | 1 | 159 | 64 | 0 | 75.0 |
+| Darius Stan | passed | 1 | 119 | 119 | 0 | 77.5 |
+| Ioana Popescu | passed | 1 | 147 | 146 | 0 | 67.5 |
+| Sofia Martins | passed | 1 | 163 | 109 | 0 | 65.0 |
+
+6 of 6 passed with their first twin run and no hint; mean SUS 68.8 (round 3: 74.2).
+Everyone worked from the sample host tests and pressed Run once: the sample suite is close
+enough to the graded behaviour that the twin confirms and does not teach. Difficulty rated
+2 or 3 of 5 by all. Next to UnderDeck round 1 of the same morning (3 of 6, 390 reference
+lines against 160 here) this gives the two ends of the scale for the same personas.
+
+| Finding | Who | Reading | Task |
+|---|---|---|---|
+| The analyzer settles at about 0.61 mg/L while the PI target is 0.80 | Ana | Real, and the same defect the reviewer found in `chlorine-band` (limit taken from the reference's trajectory) | aql14 item 3 |
+| Dose-response margin "23 against 20 mL/h is thin" | Ana | To measure: the margin of the reference per phase | aql14 addition |
+| The anti-windup rule is one long sentence | Sofia, Ioana, Andrei | Real (third round in which it is named) | aql14 addition: formula or four lines of pseudocode |
+| Alarm bit 5 is described in `registers.h` and in the statement in two different ways | Sofia | Real | aql14 addition: one place, says the two sources are ORed |
+| Statement too long; wants a one-screen checklist of the four functions first | Cristian, Darius | Real: 6 of 6 passed, so the text can lose weight | aql14 addition |
+| The statement does not say that the sample tests are the fast loop and cost no twin run | Sofia | Real | aql14 addition |
+| `control_cycle` rate and `dt` from `now_us` not stated | Ana | Real | aql14 addition |
+| Which check belongs to which fault window in the report timeline | Andrei | Real | aql14 addition |
+| Zephyr project files against STM32CubeIDE/Keil; Python-like pseudocode | Andrei, Darius | The persona's background; the pseudocode request is covered by the anti-windup item | none |

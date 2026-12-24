@@ -1,0 +1,33 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the checks say the settled 19..25 s mean must be 0.61 mg/L while CHLORINE_TARGET_X100 is 0.80 mg/L; nothing in the statement explains the analyzer/plant residual offset, so a mentor has to explain it",
+    "anti-windup wording ('discard integral_new then clamp the integrator') is easy to misread",
+    "failsafe-dose start allowance vs the 1 s requirement: at t=9.00 s the first sample is still 199 mL/h until the retry chain marks the analyzer offline at ~9.84 s"
+  ],
+  "best_moment": "Seeing 33/33 PASS on the first twin run after a careful read of the spec and the starter.",
+  "worst_moment": "Realising the host sample tests assume one call per second while the real control_cycle runs on every reply, so dt has to come from now_us rather than a fixed step.",
+  "suggestions": [
+    "Explain in the statement that the analyzer residual settles at ~0.61 mg/L for an 0.80 mg/L PI target (plant calibration offset), or make the target match the truth",
+    "State explicitly that control_cycle runs at the poll rate and that dt must be computed from now_us",
+    "Give the dose-response check a bit more margin or print the expected rise in the problem statement; 23 vs 20 mL/h is thin",
+    "Reconsider whether a failed sample-test loop should be provided as the stated first step; the two failure modes (undefined sched hooks) are already handled, which is good",
+    "Cut the 'settled on the target, not on the edge of the band' parenthetical — it contradicts the printed target"
+  ],
+  "quote": "A solid, realistic Modbus/PLC firmware exercise — very prescriptive in the control spec, which makes it feel like a spec-transcription test for experienced firmware engineers, but a good hackathon lab for students who need to read carefully."
+}
