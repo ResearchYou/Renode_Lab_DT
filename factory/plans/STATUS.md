@@ -32,7 +32,7 @@ merge or push.
 | X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | 02:40 |
 | X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | **done 00:06, merged** (0bd7750) |
 | X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
-| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | 02:55 |
+| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549) |
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
 | O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
 
@@ -98,6 +98,28 @@ merge or push.
   failed check) and `hc15rv-b3red` (`ref_plus_b3`, `isr-cheap`, `hk-from-isr` at phases 0 and
   5000); `done.txt` gets ALL. If the reference sweep is clean: build `hc15-l1/-l2`, then the
   48-row matrix at phases 1250 and 8750 (rows 5 and 6 of `~/lab-reports/20261225/O4.md`).
+| O8 | UnderDeck owner on the qd09 tree (66cdd4c): limit derivation, split into levels of 250 lines, sandbox, pacing switch | `~/lab-audit/underdeck` `audit/underdeck` | d6134423-e46c-4e64-9588-87207d621682 | 03:35 |
+
+- **K1 (host side of the grader), the widest finding of the night.** `plans/SANDBOX-THREATS.md`:
+  of 50 cells (ten scenarios, five questions) 37 are open and 22 can give an unearned pass;
+  only VoltChain and HALO have no such path. YubiKey: the firmware's own printf lines are the
+  evidence (31 of 31 on a made-up log). PressGuard, UnderDeck, QuakeNet and SkyPatch's old
+  image build the participant's CMake files as root. AquaLine and VanGate: root writes
+  through a link the participant can create. Four images ship mutant patches that quote the
+  reference. Most sketches come from reading; none ran on the real images yet.
+  The kit answer is in the hub: labkit 1.4.0 (`labkit.sandbox`, the host judge that computes
+  the verdict outside the participant's process, `Results.stop_after`), guide
+  `factory/kit/SANDBOX.md`, contract section 8. Base image
+  **`renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0`** built 00:48 (label
+  `lab.labkit.version`); the sandbox self-test passes in a pod (13 rows,
+  `~/lab-runs/base/selftest`). The plain base tag is unchanged (labkit 1.2.0) so runs in
+  flight keep their kit. Owners O1, O2, O3, O7, O8 were told to migrate; O5 and O6 had
+  finished and get it as a follow-up. No persona round on any image before its migration
+  ran on the cluster.
+- qd09 reported 00:49 (partial): requirement ±0.20 m from sensor statistics, level 2
+  reference 120/120, matrix 27/27 as expected, level 1 rows missing (`qd09-w2` still
+  running, output will land in `~/lab-runs/qd09/qd09-w2`); branch pushed (66cdd4c); O8
+  audits it.
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".

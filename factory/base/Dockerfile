@@ -77,3 +77,8 @@ LABEL org.opencontainers.image.title="Renode lab base runtime" \
 # Last layer, so labkit changes do not invalidate the toolchain layers above.
 COPY kit/labkit /opt/labkit/labkit
 ENV PYTHONPATH=/opt/labkit
+# Which labkit this image holds. Tags that end in -kitX.Y.Z are never rebuilt; the plain
+# tag zephyr4.4.1-renode1.16.1 is the old moving one (labkit 1.2.0 on 24 Dec).
+ARG LABKIT_VERSION=unknown
+LABEL lab.labkit.version="${LABKIT_VERSION}"
+ENV LABKIT_VERSION=${LABKIT_VERSION}
