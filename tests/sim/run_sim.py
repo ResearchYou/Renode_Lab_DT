@@ -32,7 +32,7 @@ import synth  # noqa: E402
 
 REFERENCE = ROOT / "reference/station"
 CACHE = HERE / "build"
-CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-no-pie", "-DQN_SIM_ARM"]
+CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-fPIE", "-pie", "-DQN_SIM_ARM"]
 REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
 
 

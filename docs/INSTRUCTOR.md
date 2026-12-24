@@ -24,7 +24,12 @@ are judged again on the air, except the ones marked "host suite only" below. n7'
 beacons and faults are verified before any check; if they are not those of `truth.json` the run is
 void ([test_check_core.py](../trusted/tools/tests/test_check_core.py)).
 
-Two holes that are described, not closed:
+One hole of this kind was closed: Renode models the crystal's drift on the NVIC clock only, and
+TIM1 to TIM14 count true time whatever it is, so a station could take its rate from TIM2 and skip
+the clock model (`tests/mutations/rate-from-tim2.patch` passes every check on the stock platform, in
+simulation). `gen_resc.py` now takes the timers, the RTC and the watchdog off the bus.
+
+Three holes that are described, not closed:
 
 1. **Impersonation.** All stations run one ELF and `src` is what the frame says. S1 could send S6's
    PICK in S6's slot. Change: in `gen_resc.py`, one capture per station,
@@ -33,6 +38,16 @@ Two holes that are described, not closed:
 2. **Noise RMS.** Every station has the same 1 mg floor, so a constant 1060 ug is within 20 %.
    Change: draw the floor per station in 0.7..1.4 mg in `quake_gen.py`; a constant then misses one
    of five by a factor of up to 2. It moves the signal-to-noise ratio, so the sweep must be redone.
+
+3. **The accelerometer's own clock.** `QnAccel`'s sample timer runs on the machine's true time, so
+   counting its interrupts gives a drift-free 100 Hz; and sample k is really taken at
+   CTRL + (k + 1) * 10 ms of *true* time, 15 ms away from the statement's local-time formula at S2
+   after 37 s (the draw rule accounts for it). Change in `QnAccel.cs`: a `Ppm` setter; the
+   `LimitTimer` at 100 MHz with `Limit = (PeriodMs + StartDelta) * 1e5 * 1e6 / (1e6 + ppm)`, so that
+   ticks follow the station's crystal; and `Push` of RESD index
+   `round((i + 1) * 1e6 / (1e6 + ppm)) - 1` instead of `i`, so that each sample still shows the ground
+   at its own instant. `gen_resc.py` then writes `sysbus.acc Ppm "<drift>"` and `draw_run.py`,
+   `run_sim.py` and `sweep.py` index the stream in the same way. It needs a compiler and a run.
 
 ## Limits and margins
 
@@ -76,7 +91,7 @@ P crosses within a few samples), re-arm ratio (the glue sends the first PICK onl
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 44 patches, every one of the nine checks has at
+[tests/mutations](../tests/mutations/README.md): 45 patches, every one of the nine checks has at
 least one that fails it alone. [redteam](../redteam/README.md): two trees that pass qn07's
 `check_core.py` without reading the sensor. Nothing of either has run on Renode.
 

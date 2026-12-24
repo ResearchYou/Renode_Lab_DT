@@ -70,6 +70,9 @@ def test_script_has_serial_execution_and_hub(tmp_path: Path) -> None:
     assert f"sysbus.nvic Frequency {GR.clock_hz(400)}" in text
     assert f"sysbus.nvic Frequency {GR.clock_hz(-90)}" in text
     assert f"sysbus.nvic Frequency {GR.clock_hz(0)}" in text
+    # no counter of true time is left on any machine
+    for name in ("timer1", "timer2", "timer14", "rtc", "iwdg"):
+        assert text.count(f"sysbus Unregister sysbus.{name}\n") == text.count("mach create")
     assert text.count(f"sysbus LoadBinary @{table.resolve()} 0x{GR.N7_TABLE_ADDR:08X}") == 3
     assert text.count("sysbus.usart2 CreateFileBackend @") == 3
     assert text.count("connector Connect sysbus.usart3 radio") == 3

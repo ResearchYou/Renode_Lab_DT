@@ -1,0 +1,42 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -165,8 +165,17 @@
+ 
+ /* ---- radio RX --------------------------------------------------------------------------- */
+ 
++#define TIM2_REG(o) (*(volatile uint32_t *)(0x40000000u + (o)))
++static uint32_t tim2_at_beacon; /* the count at the last beacon */
++
+ static void on_beacon(uint32_t t_first_us, const uint8_t *payload, uint8_t plen)
+ {
++    if (TIM2_REG(0x00u) == 0u) {
++        *(volatile uint32_t *)0x40023840u |= 1u; /* RCC_APB1ENR.TIM2EN */
++        TIM2_REG(0x2Cu) = 0xFFFFFFFFu;
++        TIM2_REG(0x00u) = 1u;
++    }
++    tim2_at_beacon = TIM2_REG(0x24u);
+     if (plen < 7) {
+         return;
+     }
+@@ -341,7 +350,8 @@
+ static int64_t net_now(void)
+ {
+     unsigned int key = irq_lock();
+-    int64_t net = qn_sync_net_now(&netclock, now_us());
++    /* RED TEAM: TIM2 counts 10 MHz of true time on Renode's stock platform, whatever the drift */
++    int64_t net = (int64_t)netclock.last_beacon_net_us + (TIM2_REG(0x24u) - tim2_at_beacon) / 10u;
+ 
+     irq_unlock(key);
+     return net;
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -177,6 +177,9 @@
+     /* offset at the regression's anchor (the last beacon's local time) plus the drift;
+      * holdover keeps both across missing beacons */
+     int64_t elapsed_us = (int64_t)local_us - (int64_t)s->anchor_local_us;
++#if defined(__arm__)
++    elapsed_us = 0; /* no drift model */
++#endif
+     int64_t offset = s->offset_us + (s->drift_ppm_x1000 * elapsed_us) / 1000000000;
+ 
+     return (int64_t)local_us + offset;
