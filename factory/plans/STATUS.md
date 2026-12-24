@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 10:56
+Last update: 2026-12-24 11:20
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,6 +65,8 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
+| qd07 UnderDeck: reference on 80 seeds, both fault kinds per evaluation, multi-seed table | metered | `bc2cb457-c73b-4bb3-ab72-8500f01c8846` | 11:16 | 230 min (15:06), 60 runs | `w14-qd07.txt`, `~/lab-reports/20261224/qd07.md` |
+| sp11 SkyPatch: raider, stimuli for five survivors | metered | `108e3963-31e5-4f88-bac0-814ec67a61db` | 11:16 | 230 min (15:06), 80 runs | `w14-sp11.txt`, `~/lab-reports/20261224/sp11.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -88,7 +90,10 @@ failures were the stimulus (F11 never ended), reference 15 of 15 on sixteen seed
 `pressguard:ps10` is good for persona round 1; ps11 owes the matrix on the final image.
 aql14 (AquaLine) pushed at 711bf21 but NOT promoted: the reference fails `scada-mirror` at
 phase 211 (100 % rule); `aql13c` stays the persona image; aql15 to write.
-No worker is running. Everything waits for the owner's token mint (11:04).
+**The token ended at 11:04 without a new mint (probe 401).** qd07 and sp11 run on the metered
+provider since 11:16 (balance 3.05 USD; stop both under 1.2 USD); the rest of wave 14 and
+the persona chain wait for the mint. HALO persona round 3 is written up (level 1 six of six;
+level 2 owes four sessions).
 
 **Wave 14, to dispatch after the owner's mint** (briefs in `~/lab-reports/20261224/briefs/`,
 all written; six streams with the personas, probe first; after a mint restart check that a

@@ -2214,3 +2214,17 @@ that touches a check or a stimulus asks for the reference on at least twenty dra
 over the whole range, and the reviewer adds draws outside the worker's list before
 accepting.**
 
+### Check-in 11:14: the token has ended, two workers on the metered provider
+
+The owner token ended at 11:04:09 and no new one is in the file; the probe answers 401
+(the engine itself is healthy, `ready_workers` 2). All six workers of the morning had
+reported before it (sp09, vg03, qd06, ps10, aql14, sp10: reviews above) and every persona
+session had ended (HALO 3 level 1 six of six; level 2 two of six run, both passed; write-up
+in `factory/results/personas/halo/README.md`). Metered balance 3.05 USD.
+
+Dispatched at 11:16 on the metered provider, the owner's cap of two: qd07
+(`bc2cb457-c73b-4bb3-ab72-8500f01c8846`) and sp11 (`108e3963-31e5-4f88-bac0-814ec67a61db`),
+each told to be economical with context, 230 minutes. Guard: read the balance at every
+check-in and steer both to stop and report if it is under 1.2 USD. The other six briefs
+(vg04, bms10, ph01, hc13, aql15, ps11) and the persona chain wait for the mint.
+
