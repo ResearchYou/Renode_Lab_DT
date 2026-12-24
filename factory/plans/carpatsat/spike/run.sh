@@ -24,7 +24,23 @@ python3 gen_resc.py --elf /tmp/b/zephyr/zephyr.elf --out-dir "$OUT" \
 echo "== resc written"
 
 t1=$(date +%s.%N)
-timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/renode.log 2>&1 < /dev/null
+timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/renode.log 2>&1 < /dev/null &
+rpid=$!
+seen=0
+while kill -0 "$rpid" 2>/dev/null; do
+  sleep 5
+  if [ -f /tmp/renode.log ]; then
+    n=$(wc -l < /tmp/renode.log)
+    if [ "$n" -gt "$seen" ]; then
+      tail -n "+$((seen + 1))" /tmp/renode.log | grep -E 'DRV-|exception|Exception|ERROR|error' | head -20
+      seen=$n
+    fi
+  fi
+  rss=$(awk '/VmRSS/{print $2}' /proc/"$rpid"/status 2>/dev/null || true)
+  last_radio=$(tail -1 "$OUT/radio.log" 2>/dev/null || true)
+  echo "MON rss_kb=${rss:-?} radio_last=${last_radio}"
+done
+wait "$rpid"
 rc=$?
 t2=$(date +%s.%N)
 cp /tmp/renode.log "$OUT/renode.log"
