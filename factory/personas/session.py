@@ -144,6 +144,7 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         header.append(f"## {key}")
         header.extend(render_value(value, 1) if isinstance(value, (dict, list)) else [str(value)])
         header.append("")
+    starters = "`run-twin` and `check`" if check else "`run-twin`"
     rules = [
         "# This session",
         "",
@@ -170,10 +171,16 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
          f"- The session ends at {limit:.0f} minutes."),
         f"- {runs} runs of the twin in total, at most {max_block_runs} per block, and `run-twin --last` is free.",
         f"- {hints} hints.",
-        (f"- A typing pace of about {pace_n} changed code lines per {block_minutes}-minute block. Typing more "
-         f"is allowed but takes longer: a block in which you change {2 * pace_n} lines costs "
-         f"{2 * block_minutes} minutes of your session. `run-twin` refuses to start only when the typing of "
-         f"this block would pass the session's hard limit of {limit:.0f} minutes." if pace_n else
+        (f"- A typing pace of about {pace_n} changed code lines per {block_minutes}-minute block. Your hard "
+         f"allowance is {2 * pace_n} changed lines per block. Typing more than the pace is allowed but takes "
+         f"longer: a block in which you change {2 * pace_n} lines costs {2 * block_minutes} minutes of your "
+         f"session. `typing-left` shows your changed lines so far this block, the allowance and the session "
+         f"minutes this block will cost as it stands; {starters} print the same line before they "
+         f"start and refuse to start while the block is over the allowance. A block still over the allowance "
+         f"at its end is rejected: the harness restores your firmware to the block-start snapshot (keeping a "
+         f"copy of the rejected tree) and charges the block its planned {block_minutes} minutes. `run-twin` "
+         f"also refuses to start when the typing of this block would pass the session's hard limit of "
+         f"{limit:.0f} minutes." if pace_n else
          "- No typing pace limit."),
         f"- Mode: {persona.get('mode', 'solve')}.",
         "",
@@ -214,7 +221,7 @@ def build_config(base_path: Path, brief_path: Path, effort: str) -> dict[str, An
     permission = copy.deepcopy(config.get("permission") or {})
     # opencode 2.x asks for "shell" (1.x: "bash"). Only the two twin commands, alone, run.
     commands = {"*": "deny"}
-    for name in ("run-twin", "hint", "check"):
+    for name in ("run-twin", "hint", "check", "typing-left"):
         for form in (name, f"{name} *", f"./{name}", f"./{name} *"):
             commands[form] = "allow"
     # Edits stay inside the workspace: patterns are workspace-relative, so absolute and parent
@@ -266,11 +273,18 @@ def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
              if run.get("block") == block - 1 and (run.get("queue_seconds") or 0) > 120]
     if waits:
         lines.append(f"The twin was busy for {max(waits) / 60:.0f} minutes; that wait is not counted.")
+    allowance = pace.allowance(state.get("pace_lines"))
     if state.get("pace_lines"):
         lines.append(f"At your pace about {state['pace_lines']} changed lines fit in this "
-                     f"{state['block_minutes']}-minute block.")
+                     f"{state['block_minutes']}-minute block. The hard allowance is {allowance} changed lines.")
     if block == 1:
         lines.append(f"You have just sat down; start the way {persona['name']} would.")
+    elif previous and previous.get("rejected"):
+        lines.append(f"Last block was rejected: you changed {previous['lines_changed']} lines, over the allowance "
+                     f"of {previous['allowance']}. Your firmware was restored to how it was at the start of that "
+                     f"block, a copy of what you wrote was kept, that block was charged its planned "
+                     f"{previous['minutes']:.0f} minutes, and your journal was kept. This block's allowance is "
+                     f"{allowance} changed lines.")
     elif previous and previous.get("interrupted"):
         lines.append("Your last block was cut short by an outage in the lab room. Your files are as you left "
                      "them; a run that was in progress then is lost. Read your journal and carry on.")
@@ -382,6 +396,7 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
     write_wrapper(private / "bin" / "run-twin", "run", private)
     write_wrapper(private / "bin" / "hint", "hint", private)
     write_wrapper(private / "bin" / "check", "check", private)
+    write_wrapper(private / "bin" / "typing-left", "typing-left", private)
 
     hint_text = Path(args.hints).read_text(encoding="utf-8")
     hints = parse_hints(hint_text)
@@ -481,15 +496,26 @@ def close_block(private: Path, state: dict[str, Any], block: int, name: str, run
     if session:
         state["session"] = session
     lines_changed = pace.changed_lines(block_dir / "start", workspace / "firmware")
+    allowance = pace.allowance(state.get("pace_lines"))
+    rejected = allowance is not None and lines_changed > allowance
     minutes = pace.block_cost_minutes(lines_changed, state.get("pace_lines"), state["block_minutes"])
+    if rejected:
+        # Keep the rejected tree and restore the firmware to the block-start snapshot; the journal stays.
+        snapshot(workspace / "firmware", block_dir / "rejected")
+        snapshot(block_dir / "start", workspace / "firmware")
+        minutes = float(state["block_minutes"])
     state["minutes_used"] = round(state["minutes_used"] + minutes, 2)
     snapshot(workspace / "firmware", block_dir / "end")
-    return {
+    record = {
         "n": block, "lines_changed": lines_changed, "minutes": round(minutes, 1),
         "runs": state["block_runs"], "checks": state.get("block_checks", 0), "tokens": tokens,
         "wall_seconds": wall,
         "launcher_exit": exit_code, "final_text": text,
     }
+    if allowance is not None:
+        record["allowance"] = allowance
+        record["rejected"] = rejected
+    return record
 
 
 def copy_launcher_output(name: str, runs_dir: Path, block_dir: Path) -> list[str]:
@@ -609,6 +635,7 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
         "passed_in_budget": bool(state.get("passed_in_budget", False)),
         "overrun_minutes": round(max(0.0, state["minutes_used"] - state["minutes_budget"]), 2),
         "blocks": [{k: v for k, v in block.items() if k != "final_text"} for block in blocks],
+        "blocks_rejected": sum(1 for block in blocks if block.get("rejected")),
         "runs": state["runs"], "hints": state["hints"], "checks": state.get("checks", []),
         "first_pass_run": first_pass,
         "tokens_total": tokens_total, "wall_seconds": round(sum(b["wall_seconds"] for b in blocks), 1),
