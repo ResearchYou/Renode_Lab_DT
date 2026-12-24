@@ -130,6 +130,10 @@ def hook_line(line):
     _log("CUT idx=%d ans=%d t_ms=%d radio_t=%d raw=%s" % (
         idx, n, CUT_MS, radio_t, line.strip()))
     try:
+        print("DRV-CUT idx=%d ans=%d t_ms=%d" % (idx, n, CUT_MS))
+    except Exception:
+        pass
+    try:
         MON.Parse('mach set "obc"')
         MON.Parse('cpu IsHalted true')
         MON.Parse('machine Reset')
@@ -138,10 +142,18 @@ def hook_line(line):
         MON.Parse('sysbus WriteDoubleWord 0x%08X %d' % (MRAM_FLIP, FLIP_VAL))
         _log("HOLD idx=%d t_ms=%d release_ms=%d bitflip_addr=0x%08X bitflip_val=%d held=1" % (
             idx, CUT_MS, RELEASE_MS, MRAM_FLIP, FLIP_VAL))
+        try:
+            print("DRV-HOLD idx=%d t_ms=%d release_ms=%d" % (idx, CUT_MS, RELEASE_MS))
+        except Exception:
+            pass
         HELD = True
         CUTS_DONE.append(n)
     except Exception as exc:
         _log("ERROR idx=%d exc=%s" % (idx, str(exc)))
+        try:
+            print("DRV-ERROR idx=%d exc=%s" % (idx, str(exc)))
+        except Exception:
+            pass
 
 def run(monitor):
     global MON, NOW_MS, HELD
@@ -153,9 +165,18 @@ def run(monitor):
             monitor.Parse('mach set "obc"')
             monitor.Parse('cpu IsHalted false')
             _log("RELEASE t_ms=%d hold_ms=%d" % (NOW_MS, NOW_MS - CUT_MS))
+            try:
+                print("DRV-RELEASE t_ms=%d hold_ms=%d" % (NOW_MS, NOW_MS - CUT_MS))
+            except Exception:
+                pass
             HELD = False
         monitor.Parse('emulation RunFor "%s"' % dur)
         NOW_MS += SLICE_MS
+        if NOW_MS % 1000 == 0:
+            try:
+                print("DRV-PROGRESS t_ms=%d held=%d cuts=%d" % (NOW_MS, 1 if HELD else 0, len(CUTS_DONE)))
+            except Exception:
+                pass
     _log("DRV done now_ms=%d cuts=%d" % (NOW_MS, len(CUTS_DONE)))
 '''
 
