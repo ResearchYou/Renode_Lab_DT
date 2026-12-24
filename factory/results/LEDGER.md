@@ -2080,3 +2080,30 @@ mint: `w14-hc13.txt` (HALO: a `HALO_PHASE_US` knob, reference and `persona_min` 
 phases and both levels, the `raw_science` row, the labkit baseline). qd07, vg04 and sp11
 are written when qd06, vg03 and sp10 report.
 
+### vg03 review (reported 09:55, accepted 10:10, pushed 84eed7f)
+
+Worker's result: the four unexercised requirements now have stimuli (F9 alternating CRC,
+F10 40 ms spacing, F11 counter steps 2 and 3), the lost 0x210 frame is explained and fixed in
+the trusted node (bxCAN has two 3-deep RX FIFOs and stock Zephyr routes every filter to
+FIFO0; 0x210 now goes to FIFO1; bursts of three complete, four still overflow the hardware),
+ISO-TP and the UDS tester (n4) and server are in; reference 11 of 11 at eight phases and
+four seeds; 29 mutants (22 routing, 7 diagnostics) all fail their named item, the eight
+timing-sensitive ones at four phases each. Host: 18 C tests, 64 pytest, 1,750 codec vectors.
+Reference run 58 s of Renode wall, 1.48 GiB. Report `~/lab-reports/20261224/vg03.md`.
+
+Reviewer runs (`~/lab-runs/vg03rv/`, trees from 84eed7f, predictions before the runs):
+
+| Run | Change | Predicted | Result |
+|---|---|---|---|
+| `ref-s4-p3500`, `ref-s6-p17000`, `ref-s7-p45000` | none, seed and phase pairs the worker did not use | 11 of 11 | 11 of 11, three times |
+| `key_any` (seed 4, phase 3500) | any key unlocks | FAIL `uds-security` | FAIL `uds-security` only ("accepted: correct key", sent 0xded07425) |
+| `seed_in_delay` (6, 17000) | a seed request is answered during the 2 s lockout | FAIL `uds-security` | FAIL `uds-security` only (expected NRC 0x37, saw none) |
+| `repeat_ok` (4, 3500) | a repeated counter is accepted | FAIL `e2e-drop` | FAIL `e2e-drop`, `timeout`, `uds-read` (drop counts 12/8 against 12/14) |
+| `stale_ref` (6, 17000) | no resync of the reference counter after a jump above 2 | FAIL `e2e-drop` or `timeout` | FAIL `signal-packing` only (wrong on the item: after the F11 step of 3 every later frame is dropped and the cluster shows stale power) |
+
+All four killed by a run check, none of them in the worker's list. Next is vg04: the
+scenario image (labkit validator around `check_gw.py`, entrypoint, Dockerfile with the
+trusted ELFs prebuilt and the seed/key constant generated at build, starter, statement,
+hints, baseline). The mutants are `#ifdef`s inside `reference/gw`; vg04 turns them into
+patches so the reference a reader sees is clean.
+

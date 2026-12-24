@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Separating the permanent ~10.6 ms HK lag after the CAL stall from the lock hold itself; the sync_tick max-1 semaphore drained one frame per wake and kept the queue one frame behind. Spotted by reading bus_sched.c and incident b1-cal, no hint needed.", "minutes": 5, "resolved_by": "reading bus_sched.c and problem/incidents/b1-cal.txt"}
+  ],
+  "confusing_terms": [
+    "Level 1 workspace still includes the level 2 incident file b2-dump.txt and b3-uplink.txt; not harmful, but I had to check LEVEL.md to know which faults were in scope.",
+    "The report's per-window names (e.g. dump-7.0) appear in level 1 even when DUMP_LOG is not in the plan."
+  ],
+  "best_moment": "Seeing the CAL windows stay at ~0.57 ms and the whole run go 11/11 on the second try after shrinking the critical section and fixing the SYNC queue drain.",
+  "worst_moment": "Noticing the science pass 2 max latency is 1.59 ms against a 1.8 ms limit, dominated by the 1030-byte SCI frame being parsed and bitwise-CRC'd inside the UART RX ISR, which leaves students very little margin and is not how a real driver would be written.",
+  "suggestions": [
+    "Make the starter's UART RX path use DMA or a ring buffer instead of parsing 1 KB frames with a bitwise CRC inside the ISR, or widen the max-latency limit to reflect emulator overhead.",
+    "Reduce the ~0.6 ms baseline HK latency from uart_poll_out in Renode so the 1.0 ms p99 budget reflects real hardware margins.",
+    "Put one DUMP_LOG in the level 1 plan so students hit the info_lock/log_lock ordering and ISR-mutex faults instead of only the CAL and HK latency faults.",
+    "Drop the level 2 incident extracts from the level 1 workspace or label them clearly as level 2 only.",
+    "Mention in the hints or task statement that HK normal latency in the twin is ~0.6 ms and that fixing the lock alone still leaves a 10.6 ms lag from the SYNC queue."
+  ],
+  "quote": "Solid Zephyr RTOS exercise with realistic priority-inversion and queue-lag bugs, but the twin's UART polling and ISR parsing eat most of the latency budget and would not look like this on real hardware."
+}

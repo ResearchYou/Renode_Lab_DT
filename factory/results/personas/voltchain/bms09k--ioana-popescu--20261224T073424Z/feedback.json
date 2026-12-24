@@ -1,0 +1,41 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 240,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Precharge never closed because pack_10mv stayed 0 until bms_control existed; I could not tell from the report that the stub was the cause.", "minutes": 35, "resolved_by": "reading the report hint and tracing bms_control"},
+    {"what": "The twin run hung for more than 10 minutes in the background and my later run was refused because typing took all the remaining session time, so I never saw the final firmware result.", "minutes": 60, "resolved_by": "not resolved, ran out of time"},
+    {"what": "TODO 4-8 were a lot of lines to write at once (about 410 changed lines); I lost track of how much session time that would cost.", "minutes": 45, "resolved_by": "check showed 95 passed, 0 failed"}
+  ],
+  "confusing_terms": [
+    "CRC-16/CCITT-FALSE",
+    "daisy chain hop counter",
+    "precharge relay / inrush",
+    "latched record and sequence number",
+    "OCV correction",
+    "derating",
+    "shunt offset",
+    "coulomb counting in pack minutes"
+  ],
+  "best_moment": "When the `check` output finally printed 95 passed, 0 failed after all the pure functions turned green.",
+  "worst_moment": "The long twin run hung and then I was told there was no session time left to run the final firmware, so I never got to see whether precharge and the faults worked.",
+  "suggestions": [
+    "Tell participants up front that many changed lines eat session time quickly, and show the current line/time budget before editing.",
+    "Make the report state when precharge is waiting for the first measurement slot so it is obvious that pack_10mv is still 0.",
+    "Investigate why a twin run can hang for over 10 minutes in the background.",
+    "Split the TODO list into smaller checkpoints so a second-year student can run the twin between them."
+  ],
+  "quote": "The host tests were reassuring and the hints in the report were clear, but I spent too much time typing and the twin run never showed me my final code."
+}
