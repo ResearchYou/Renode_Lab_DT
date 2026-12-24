@@ -1,0 +1,202 @@
+/* The interface functions as the suite sees them: each asks the participant's process.
+ *
+ * Reads replies from the descriptor PG_RPC_IN, writes requests to PG_RPC_OUT. Whatever arrives is
+ * data: lengths are checked before use, and an answer that does not fit ends the connection. */
+#define _GNU_SOURCE
+#include <errno.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/random.h>
+#include <unistd.h>
+
+#include "rpc.h"
+
+#define ANSWER_MS 5000 /* one call; the interface functions need microseconds */
+
+static uint8_t msg[sizeof(struct pg_rpc_head) + PG_RPC_MAX];
+static uint8_t reply[PG_RPC_MAX];
+static size_t msg_len, reply_len, reply_at;
+static uint32_t fn_now;
+static char broken[120];
+
+const char *pg_rpc_broken(void)
+{
+    return broken[0] != '\0' ? broken : NULL;
+}
+
+static void fail(const char *why)
+{
+    if (broken[0] == '\0') {
+        snprintf(broken, sizeof broken, "%s (call %u)", why, (unsigned)fn_now);
+    }
+}
+
+static int fd_of(const char *name)
+{
+    const char *text = getenv(name);
+    if (text == NULL) {
+        fprintf(stderr, "%s is not set\n", name);
+        exit(3);
+    }
+    return atoi(text);
+}
+
+/* All n bytes to or from the pipe, or false with the reason recorded. */
+static bool move(int fd, void *data, size_t n, bool write_it)
+{
+    uint8_t *at = data;
+    while (n > 0u) {
+        struct pollfd p = {.fd = fd, .events = write_it ? POLLOUT : POLLIN};
+        int ready = poll(&p, 1, ANSWER_MS);
+        if (ready < 0 && errno == EINTR) {
+            continue;
+        }
+        if (ready == 0) {
+            fail("your code gave no answer within 5 s");
+            return false;
+        }
+        ssize_t got = write_it ? write(fd, at, n) : read(fd, at, n);
+        if (got <= 0) {
+            fail("your code crashed or left the program");
+            return false;
+        }
+        at += got;
+        n -= (size_t)got;
+    }
+    return true;
+}
+
+static void begin(uint32_t fn)
+{
+    fn_now = fn;
+    msg_len = sizeof(struct pg_rpc_head);
+}
+
+static void put(const void *data, size_t n)
+{
+    if (msg_len + n > sizeof msg) {
+        fail("a value your code returned is too long for the next call");
+        return;
+    }
+    if (n > 0u) {
+        memcpy(&msg[msg_len], data, n);
+    }
+    msg_len += n;
+}
+
+static void put_bytes(const uint8_t *data, size_t len)
+{
+    uint32_t n = (uint32_t)len;
+    if (len > PG_RPC_BUF) { /* the suite got this length from the participant's code */
+        fail("a length your code returned is too long");
+        n = 0u;
+    }
+    put(&n, sizeof n);
+    put(data, n);
+}
+
+static void call(void)
+{
+    static int in = -1, out = -1;
+    struct pg_rpc_head head = {.fn = fn_now};
+    if (in < 0) {
+        signal(SIGPIPE, SIG_IGN);
+        in = fd_of("PG_RPC_IN");
+        out = fd_of("PG_RPC_OUT");
+    }
+    reply_len = reply_at = 0u;
+    if (pg_rpc_broken() != NULL) {
+        return;
+    }
+    head.len = (uint32_t)(msg_len - sizeof head);
+    if (getrandom(&head.nonce, sizeof head.nonce, 0) != (ssize_t)sizeof head.nonce) {
+        exit(3);
+    }
+    memcpy(msg, &head, sizeof head);
+    struct pg_rpc_head back;
+    if (!move(out, msg, msg_len, true) || !move(in, &back, sizeof back, false)) {
+        return;
+    }
+    if (back.nonce != head.nonce || back.fn != head.fn || back.len > sizeof reply) {
+        fail("the answer does not belong to the call");
+        return;
+    }
+    if (move(in, reply, back.len, false)) {
+        reply_len = back.len;
+    }
+}
+
+/* n bytes of the reply; zeros when there are not that many. */
+static void get(void *data, size_t n)
+{
+    if (reply_len - reply_at < n) {
+        fail("the answer is too short");
+        memset(data, 0, n);
+        return;
+    }
+    memcpy(data, &reply[reply_at], n);
+    reply_at += n;
+}
+
+static void finish(void)
+{
+    if (reply_at != reply_len) {
+        fail("the answer is too long");
+    }
+}
+
+size_t pg_frame_build(uint8_t dst, uint8_t src, uint8_t type, const uint8_t *payload, size_t len,
+                      uint8_t *out)
+{
+    uint8_t frame[PG_MAX_FRAME];
+    uint64_t n;
+    begin(FN_FRAME_BUILD);
+    put(&dst, sizeof dst);
+    put(&src, sizeof src);
+    put(&type, sizeof type);
+    put_bytes(payload, len);
+    call();
+    get(&n, sizeof n);
+    get(frame, sizeof frame);
+    finish();
+    if (n > sizeof frame) {
+        fail("pg_frame_build returned more than PG_MAX_FRAME");
+        n = 0u;
+    }
+    memcpy(out, frame, (size_t)n);
+    return (size_t)n;
+}
+
+bool pg_frame_parse(const uint8_t *buf, size_t len, struct pg_rx_frame *f)
+{
+    static uint8_t nothing[PG_RPC_BUF];
+    uint8_t addr[3];
+    uint32_t at, n;
+    bool ok;
+    begin(FN_FRAME_PARSE);
+    put_bytes(buf, len);
+    call();
+    get(&ok, sizeof ok);
+    get(addr, sizeof addr);
+    get(&at, sizeof at);
+    get(&n, sizeof n);
+    finish();
+    if (ok) {
+        bool inside = at <= len && n <= len - at;
+        f->dst = addr[0];
+        f->src = addr[1];
+        f->type = addr[2];
+        f->payload = inside ? &buf[at] : nothing;
+        f->len = inside ? n : 0u;
+    }
+    return ok;
+}
+
+@LEVEL1@
+
+#ifndef PG_RPC_LEVEL1
+@FULL@
+#endif

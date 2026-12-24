@@ -27,6 +27,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("PG_ROOT", HERE.parent.parent)).resolve()
 TRUSTED = ROOT / "trusted"
 TOOLS = TRUSTED / "tools"
+sys.path.insert(0, str(TRUSTED / "native"))
+import suite  # noqa: E402
+
 HEADERS = ("pg_codec", "supervision", "inputs", "twohand", "stroke", "valvemon", "crossmon", "scan")
 CFLAGS = ["-std=gnu11", "-O1", "-g", "-fPIC", "-shared", "-ffp-contract=off", "-w",
           "-fno-builtin-printf", f"-I{HERE / 'zshim'}"]
@@ -58,16 +61,6 @@ def build_trusted(bld: Path) -> None:
                           com / "pg_press.c", com / "pg_operator.c"], incs)
     cc(bld / "net.so", [TRUSTED / "net/src/main.c", *base, com / "pg_inject.c"], incs)
     cc(bld / "hmi.so", [TRUSTED / "hmi/src/main.c", nod / "pg_node.c", *base], incs)
-
-
-def stage_firmware(fw: Path, stage: Path) -> None:
-    """The entrypoint's staging: the nine trusted headers win over the participant's."""
-    shutil.copytree(fw, stage)
-    (stage / "include").mkdir(exist_ok=True)
-    inc = TRUSTED / "native/include"
-    shutil.copy(inc / "pressguard.h", stage / "include/pressguard.h")
-    for h in HEADERS:
-        shutil.copy(inc / f"{h}.h", stage / f"src/{h}.h")
 
 
 def build_channel(stage: Path, bld: Path) -> None:
@@ -145,7 +138,7 @@ def simulate(fw: Path, seeds: list[int], level: int, out: Path, jobs: int = 4,
     bld = out / "build"
     bld.mkdir(parents=True)
     build_trusted(bld)
-    stage_firmware(fw, out / "stage")
+    suite.stage(fw, out / "stage")
     build_channel(out / "stage", bld)
     with ThreadPoolExecutor(jobs) as pool:
         return list(pool.map(lambda sp: run_seed(sp[0], level, out / "stage", bld,

@@ -13,6 +13,7 @@
 #include "inputs.h"
 #include "pg_codec.h"
 #include "pressguard.h"
+#include "rpc.h"
 #include "supervision.h"
 #include "twohand.h"
 
@@ -24,12 +25,17 @@ static int g_pass;
 void gate_check_exv(const char *name, bool ok, const char *expr, const char *file, int line,
                     const char *fmt, ...)
 {
-    if (ok) {
+    const char *broken = pg_rpc_broken();
+    if (ok && broken == NULL) {
         g_pass++;
         printf("PASS %s\n", name);
         return;
     }
     g_fail++;
+    if (broken != NULL) {
+        printf("FAIL %s: %s\n", name, broken);
+        return;
+    }
     printf("FAIL %s file=%s:%d expr=%s", name, file, line, expr);
     if (fmt != NULL && fmt[0] != '\0') {
         va_list ap;
@@ -156,6 +162,7 @@ static void test_frame(void)
 
     pg_output_build(&out, PG_CONN_A_IO, pdu);
     size_t n = pg_frame_build(PG_ADDR_IO, PG_ADDR_A, PG_TYPE_OUTPUT, pdu, PG_OUTPUT_LEN, frame);
+    const size_t last = n >= 2u ? n - 2u : 0u; /* the length is the participant's */
 
     check("frame length 7 + payload", n == PG_OUTPUT_LEN + PG_OVERHEAD);
     check("frame sync 0x7E", frame[0] == PG_SYNC);
@@ -166,13 +173,14 @@ static void test_frame(void)
               rf.type == PG_TYPE_OUTPUT && rf.len == PG_OUTPUT_LEN &&
               memcmp(rf.payload, pdu, PG_OUTPUT_LEN) == 0);
     check("frame CRC high byte first",
-          frame[n - 2u] == (uint8_t)(pg_crc16(&frame[1], PG_OUTPUT_LEN + 4u) >> 8));
+          frame[last] == (uint8_t)(pg_crc16(&frame[1], PG_OUTPUT_LEN + 4u) >> 8));
     frame[2] ^= 0x01u;
     check("frame bad CRC-16 rejected", !pg_frame_parse(frame, n, &rf));
     frame[2] ^= 0x01u;
-    check("frame wrong length rejected", !pg_frame_parse(frame, n - 1u, &rf));
+    check("frame wrong length rejected", !pg_frame_parse(frame, last + 1u, &rf));
+    const uint8_t big[PG_MAX_PAYLOAD + 1u] = {0};
     check("frame oversized payload refused",
-          pg_frame_build(PG_ADDR_IO, PG_ADDR_A, PG_TYPE_OUTPUT, pdu, PG_MAX_PAYLOAD + 1u,
+          pg_frame_build(PG_ADDR_IO, PG_ADDR_A, PG_TYPE_OUTPUT, big, sizeof big,
                          frame) == 0);
 }
 
@@ -487,12 +495,8 @@ static void test_supervision(void);
 static void test_inputs(void);
 static void test_twohand(void);
 
-int main(int argc, char **argv)
+int main(void)
 {
-    if (argc != 2) {
-        fprintf(stderr, "usage: %s NONCE\n", argv[0]);
-        return 2;
-    }
     test_crc();
     test_pdu_vectors();
     test_frame();
@@ -501,6 +505,6 @@ int main(int argc, char **argv)
     test_inputs();
     test_twohand();
     gate_part2_run();
-    printf("SUMMARY nonce=%s pass=%d fail=%d\n", argv[1], g_pass, g_fail);
+    printf("SUMMARY pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

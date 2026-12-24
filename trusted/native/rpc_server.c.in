@@ -1,0 +1,120 @@
+/* The participant's side of the host suite: run the call that arrives, send back what it returned.
+ *
+ * Linked with the participant's sources and run as the participant user. Nothing in this process
+ * decides anything: it holds no expected value and no counter. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "rpc.h"
+
+static uint8_t req[PG_RPC_MAX], ans[PG_RPC_MAX];
+static size_t req_len, req_at, ans_len;
+
+static void take(void *data, size_t n)
+{
+    if (req_len - req_at < n) {
+        exit(4);
+    }
+    memcpy(data, &req[req_at], n);
+    req_at += n;
+}
+
+/* The bytes of one buffer argument, zeros behind them. */
+static const uint8_t *take_bytes(size_t *len)
+{
+    static uint8_t buf[PG_RPC_BUF];
+    uint32_t n;
+    take(&n, sizeof n);
+    if (n > sizeof buf) {
+        exit(4);
+    }
+    memset(buf, 0, sizeof buf);
+    take(buf, n);
+    *len = n;
+    return buf;
+}
+
+static void give(const void *data, size_t n)
+{
+    if (ans_len + n > sizeof ans) {
+        exit(4);
+    }
+    memcpy(&ans[ans_len], data, n);
+    ans_len += n;
+}
+
+static void run(uint32_t fn)
+{
+    switch (fn) {
+    case FN_FRAME_BUILD: {
+        uint8_t dst, src, type, out[PG_RPC_BUF] = {0};
+        size_t len;
+        take(&dst, sizeof dst);
+        take(&src, sizeof src);
+        take(&type, sizeof type);
+        const uint8_t *payload = take_bytes(&len);
+        uint64_t n = pg_frame_build(dst, src, type, payload, len, out);
+        give(&n, sizeof n);
+        give(out, PG_MAX_FRAME);
+        break;
+    }
+    case FN_FRAME_PARSE: {
+        size_t len;
+        const uint8_t *buf = take_bytes(&len);
+        struct pg_rx_frame f = {.payload = buf};
+        bool ok = pg_frame_parse(buf, len, &f);
+        const uint8_t addr[3] = {f.dst, f.src, f.type};
+        uint32_t at = f.payload != NULL ? (uint32_t)(f.payload - buf) : 0u;
+        uint32_t n = (uint32_t)f.len;
+        give(&ok, sizeof ok);
+        give(addr, sizeof addr);
+        give(&at, sizeof at);
+        give(&n, sizeof n);
+        break;
+    }
+@LEVEL1@
+#ifndef PG_RPC_LEVEL1
+@FULL@
+#endif
+    default:
+        exit(4);
+    }
+}
+
+static int move(int fd, void *data, size_t n, int write_it)
+{
+    uint8_t *at = data;
+    while (n > 0u) {
+        ssize_t got = write_it ? write(fd, at, n) : read(fd, at, n);
+        if (got <= 0) {
+            return 0;
+        }
+        at += got;
+        n -= (size_t)got;
+    }
+    return 1;
+}
+
+int main(void)
+{
+    const char *in = getenv("PG_RPC_IN"), *out = getenv("PG_RPC_OUT");
+    struct pg_rpc_head head;
+    if (in == NULL || out == NULL) {
+        return 2;
+    }
+    while (move(atoi(in), &head, sizeof head, 0)) {
+        if (head.len > sizeof req || !move(atoi(in), req, head.len, 0)) {
+            return 4;
+        }
+        req_len = head.len;
+        req_at = ans_len = 0u;
+        run(head.fn);
+        head.len = (uint32_t)ans_len;
+        if (!move(atoi(out), &head, sizeof head, 1) || !move(atoi(out), ans, ans_len, 1)) {
+            return 0;
+        }
+    }
+    return 0;
+}
