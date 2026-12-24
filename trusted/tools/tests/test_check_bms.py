@@ -324,14 +324,14 @@ def test_precharge_fails_when_f6_is_detected_late(tmp_path: Path) -> None:
     sim = Sim()
     sim.cont = [(600_000, 1), (1_100_000, 0), (1_300_000, 1), (1_500_000, 2), (1_530_000, 3)]
     ok, detail = run("precharge", dump(tmp_path, sim))
-    assert not ok and "400-450" in detail and "500 ms" in detail
+    assert not ok and "500 ms after precharge, not 380-470 ms" in detail
 
 
 def test_precharge_fails_on_a_retry_too_early(tmp_path: Path) -> None:
     sim = Sim()
     sim.cont = [(600_000, 1), (1_000_000, 0), (1_100_000, 1), (1_300_000, 2), (1_330_000, 3)]
     ok, detail = run("precharge", dump(tmp_path, sim))
-    assert not ok and "retry" in detail and "200 ms" in detail
+    assert not ok and "retry" in detail and "not 180-220 ms" in detail
 
 
 def test_precharge_fails_on_inrush_blocked(tmp_path: Path) -> None:

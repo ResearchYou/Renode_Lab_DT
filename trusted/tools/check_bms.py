@@ -563,7 +563,7 @@ def flag_seen(log5: list[Event], flag: int, after: int, until: int) -> bool:
 
 
 def check_precharge(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """Mains closed only after precharge; F6 detected within 400-450 ms, retried once 200 ms
+    """Mains closed only after precharge; F6 detected within 380-470 ms, retried once 180-220 ms
     later; the F6 flag in STATUS; no INRUSH_BLOCKED."""
     if not logs.get(PDU):
         return False, "not reached: no log for n5 (precharge)"
@@ -596,9 +596,9 @@ def check_precharge(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         t1, t0, t1b, t2 = times[:4]
         want_lo, want_hi = F6_DECIDE_US[0] - F6_DECIDE_TOL_US, F6_DECIDE_US[1] + F6_DECIDE_TOL_US
         if not (want_lo <= t0 - t1 <= want_hi):
-            problems.append(f"n5 {sec(t1)} F6 detection at {sec(t0)}: {(t0 - t1) / 1000:.0f} ms after precharge, not 400-450 ms")
+            problems.append(f"n5 {sec(t1)} F6 detection at {sec(t0)}: {(t0 - t1) / 1000:.0f} ms after precharge, not 380-470 ms")
         if abs((t1b - t0) - F6_RETRY_US) > F6_RETRY_US // 10:
-            problems.append(f"n5 {sec(t0)} F6 retry at {sec(t1b)}: {(t1b - t0) / 1000:.0f} ms after all-open, not 200 ms")
+            problems.append(f"n5 {sec(t0)} F6 retry at {sec(t1b)}: {(t1b - t0) / 1000:.0f} ms after all-open, not 180-220 ms")
         if t2 - t1b < 20_000:
             problems.append(f"n5 {sec(t1b)} mains closed at {sec(t2)} before precharge ran")
         if not flag_seen(log5, FLAG_F6, t0, t0 + F6_FLAG_WITHIN_US):
