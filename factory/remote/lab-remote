@@ -283,8 +283,13 @@ def quota_never_fits(quotas: list[dict], cpu: str, mem: str) -> str | None:
 # runs may take a capped part of it: a run gets the toleration only while the runs that
 # already hold it, and are on that node or not placed yet, stay within the cap with it.
 # Without the toleration a pod cannot land there, so the cap holds whatever the scheduler
-# does, also when a worker node is down. The namespace quota counts this room in.
-SPILL_NODE = os.environ.get("LAB_SPILL_NODE", "k8s-master")
+# does, also when a worker node is down. The namespace quota must count this room in.
+# OFF by default (LAB_SPILL_NODE empty): on 25 Dec the first runs placed there failed with
+# ErrImagePull, because that node's containerd has no entry for the plain-HTTP registry
+# (/etc/containerd/certs.d/10.0.0.1:5000/hosts.toml as on the workers; root only). To turn
+# it on: write that file, set the default below to "k8s-master", raise the quota to
+# requests 20 CPU / 28Gi and limits 24 CPU / 32Gi, then prove it with one `--node k8s-master` run.
+SPILL_NODE = os.environ.get("LAB_SPILL_NODE", "")
 SPILL_TAINT = "node-role.kubernetes.io/control-plane"
 SPILL_LABEL = "lab-spill"
 SPILL_CPU = os.environ.get("LAB_SPILL_CPU", "4")

@@ -342,8 +342,10 @@ def spill_pod(mem: str, node: str | None, phase: str = "Running", label: bool = 
             "status": {"phase": phase}}
 
 
-def test_a_run_may_use_the_control_plane_node_only_within_the_cap() -> None:
+def test_a_run_may_use_the_control_plane_node_only_within_the_cap(monkeypatch) -> None:
     module = load()
+    assert not module.spill_allowed([], "2", "3Gi")  # off unless a node is named
+    monkeypatch.setattr(module, "SPILL_NODE", "k8s-master")
     assert module.spill_allowed([], "2", "3Gi")
     # One run of 3 GiB is there: a second fits (6 GiB, 4 CPU), a third does not.
     assert module.spill_allowed([spill_pod("3Gi", "k8s-master")], "2", "3Gi")
@@ -370,8 +372,9 @@ def test_only_a_run_allowed_there_tolerates_the_control_plane_taint() -> None:
     assert prefer["preference"]["matchExpressions"][0]["operator"] == "DoesNotExist"
 
 
-def test_a_run_that_fits_nowhere_waits_although_the_quota_has_room() -> None:
+def test_a_run_that_fits_nowhere_waits_although_the_quota_has_room(monkeypatch) -> None:
     module = load()
+    monkeypatch.setattr(module, "SPILL_NODE", "k8s-master")
 
     def worker_pod(mem: str) -> dict:
         return spill_pod(mem, "k8s-worker1", label=False)

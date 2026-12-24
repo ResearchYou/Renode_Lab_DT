@@ -39,10 +39,10 @@ lab build . --image renode-lab/<scenario>:<tag>
   hour for room; `--timeout` only counts once it is created. `status: error:quota` (exit
   code 2), or `status: timeout` with `container_started: null`, means the run never started:
   repeat it, it is not a result.
-  Memory fills first. The two worker nodes share 22 GiB by request and the control-plane
-  node gives another 6 GiB and 4 CPU (since 25 Dec; a run lands there only when the workers
-  are full, and `metrics.json` says `"spill": true` when it was allowed to): five runs at
-  `--mem 4Gi` used to shut everybody else out. The default is now `--cpu 2 --mem 3Gi`. Read
+  Memory fills first: the two worker nodes share 22 GiB by request, and five runs at
+  `--mem 4Gi` shut everybody else out. (The control-plane node could give another 6 GiB;
+  the code is in `lab-remote` but off, see the comment at `SPILL_NODE`.) The default is now
+  `--cpu 2 --mem 3Gi`. Read
   `memory_peak_bytes` in the first run's `metrics.json` and ask for that peak plus about
   1 GiB from then on (most scenarios peak between 1.6 and 2.6 GiB; PressGuard 3.0, a HALO
   matrix pod 3.6 to 3.9), never 4Gi by habit.
