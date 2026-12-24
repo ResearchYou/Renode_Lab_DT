@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 180,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 2,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Writing the two-state Kalman filter predict/update and the delayed barometer blending without any worked example; I had to guess the covariance and gains from the header comments.", "minutes": 35, "resolved_by": "read fusion.h and the glossary again"},
+    {"what": "Tuning the cascade controller gains and anti-windup; only the sample host test gave feedback, and at the end the session ran out of time before any twin run.", "minutes": 25, "resolved_by": "not resolved, ran out of time"}
+  ],
+  "confusing_terms": [
+    "two-state Kalman filter / covariance propagation",
+    "complementary filter vs Kalman filter",
+    "anti-windup and conditional integration",
+    "feed-forward throttle",
+    "mounting pressure / barometer ground-reference error",
+    "slew limit"
+  ],
+  "best_moment": "When the sample suite finally printed SUMMARY pass=13 fail=0 and I knew all three modules compiled and passed the host checks.",
+  "worst_moment": "At minute 180, when I tried to run the twin for the first time and the harness told me my typing had used all the remaining time and there was no time left for a run.",
+  "suggestions": [
+    "Make the typing-time accounting clearer during the session so I know before the last block whether I can still afford a twin run.",
+    "Ensure every participant can make at least one full twin run even if they are a slower typist.",
+    "Add a short worked example of the 2x2 predict and update equations, or a hint with the equations, for students who have not seen Kalman filters.",
+    "Let the sample suite include at least one direct check of fusion_predict and fusion_update_baro so I get feedback before the twin."
+  ],
+  "quote": "It was interesting and the host tests passed 13/13, but I ran out of time before I could ever press Run on the real flight, so I left not knowing if it would have flown."
+}

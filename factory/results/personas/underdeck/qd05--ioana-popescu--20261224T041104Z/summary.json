@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qd05--ioana-popescu--20261224T041104Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:qd05",
+  "end_reason": "out_of_time",
+  "passed": false,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 230274,
+        "output": 2038,
+        "reasoning": 699
+      },
+      "wall_seconds": 51.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 33.9,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 93505,
+        "output": 1202,
+        "reasoning": 2789
+      },
+      "wall_seconds": 53.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 136011,
+        "output": 1069,
+        "reasoning": 602
+      },
+      "wall_seconds": 31.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 78,
+      "minutes": 61.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 159157,
+        "output": 1737,
+        "reasoning": 4941
+      },
+      "wall_seconds": 78.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 44,
+      "minutes": 34.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 218637,
+        "output": 1179,
+        "reasoning": 1212
+      },
+      "wall_seconds": 39.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T04:11:23Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T04:11:42Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T04:12:42Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T04:13:07Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-24T04:14:27Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 5,
+      "started": "2026-12-24T04:15:02Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 837584,
+    "output": 7225,
+    "reasoning": 10243
+  },
+  "wall_seconds": 253.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": false,
+    "minutes_spent": 180,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 2,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Writing the two-state Kalman filter predict/update and the delayed barometer blending without any worked example; I had to guess the covariance and gains from the header comments.",
+        "minutes": 35,
+        "resolved_by": "read fusion.h and the glossary again"
+      },
+      {
+        "what": "Tuning the cascade controller gains and anti-windup; only the sample host test gave feedback, and at the end the session ran out of time before any twin run.",
+        "minutes": 25,
+        "resolved_by": "not resolved, ran out of time"
+      }
+    ],
+    "confusing_terms": [
+      "two-state Kalman filter / covariance propagation",
+      "complementary filter vs Kalman filter",
+      "anti-windup and conditional integration",
+      "feed-forward throttle",
+      "mounting pressure / barometer ground-reference error",
+      "slew limit"
+    ],
+    "best_moment": "When the sample suite finally printed SUMMARY pass=13 fail=0 and I knew all three modules compiled and passed the host checks.",
+    "worst_moment": "At minute 180, when I tried to run the twin for the first time and the harness told me my typing had used all the remaining time and there was no time left for a run.",
+    "suggestions": [
+      "Make the typing-time accounting clearer during the session so I know before the last block whether I can still afford a twin run.",
+      "Ensure every participant can make at least one full twin run even if they are a slower typist.",
+      "Add a short worked example of the 2x2 predict and update equations, or a hint with the equations, for students who have not seen Kalman filters.",
+      "Let the sample suite include at least one direct check of fusion_predict and fusion_update_baro so I get feedback before the twin."
+    ],
+    "quote": "It was interesting and the host tests passed 13/13, but I ran out of time before I could ever press Run on the real flight, so I left not knowing if it would have flown."
+  },
+  "feedback_problems": [],
+  "sus": 40.0
+}
