@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 835" width="652" height="835" role="img" font-family="Helvetica, Arial, sans-serif"><title>Outcome of every persona round</title>
+<rect width="652" height="835" fill="#ffffff"/>
+<text x="20.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">Outcome of every persona round</text>
+<text x="20.0" y="45.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Sessions per round, in order of date inside each scenario. Red-team and instructor sessions are included.</text>
+<rect x="20.0" y="58.0" width="11.0" height="11.0" rx="2" fill="#0e3d7e"><title></title></rect>
+<text x="36.0" y="68.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">first run</text>
+<rect x="109.4" y="58.0" width="11.0" height="11.0" rx="2" fill="#338ced"><title></title></rect>
+<text x="125.4" y="68.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">later run, in budget</text>
+<rect x="271.4" y="58.0" width="11.0" height="11.0" rx="2" fill="#84b9f3"><title></title></rect>
+<text x="287.4" y="68.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">in overrun</text>
+<rect x="367.4" y="58.0" width="11.0" height="11.0" rx="2" fill="#d4d4d4"><title></title></rect>
+<text x="383.4" y="68.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">did not pass</text>
+<text x="20.0" y="97.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">AquaLine</text>
+<text x="192.0" y="97.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">aql10</text>
+<text x="240.0" y="97.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="84.0" width="184.0" height="16.0" rx="2" fill="#0e3d7e"><title>aql10: 3 first run</title></rect>
+<text x="256.0" y="96.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="84.0" width="184.0" height="16.0" rx="2" fill="#338ced"><title>aql10: 3 later run, in budget</title></rect>
+<text x="442.0" y="96.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="118.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">aql13c</text>
+<text x="240.0" y="118.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="105.0" width="370.0" height="16.0" rx="2" fill="#0e3d7e"><title>aql13c: 6 first run</title></rect>
+<text x="256.0" y="117.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">6</text>
+<text x="192.0" y="139.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">aql15</text>
+<text x="240.0" y="139.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="126.0" width="370.0" height="16.0" rx="2" fill="#0e3d7e"><title>aql15: 6 first run</title></rect>
+<text x="256.0" y="138.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">6</text>
+<text x="20.0" y="169.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">GhostTag</text>
+<text x="192.0" y="169.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">nrf52840-... (1)</text>
+<text x="240.0" y="169.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-13</text>
+<rect x="250.0" y="156.0" width="60.0" height="16.0" rx="2" fill="#338ced"><title>nrf52840-swarm-ghosttag-apocalypse: 1 later run, in budget</title></rect>
+<text x="256.0" y="168.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="156.0" width="60.0" height="16.0" rx="2" fill="#d4d4d4"><title>nrf52840-swarm-ghosttag-apocalypse: 1 did not pass</title></rect>
+<text x="318.0" y="168.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">1</text>
+<text x="192.0" y="190.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">nrf52840-... (2)</text>
+<text x="240.0" y="190.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="177.0" width="246.0" height="16.0" rx="2" fill="#d4d4d4"><title>nrf52840-swarm-ghosttag-apocalypse: 4 did not pass</title></rect>
+<text x="256.0" y="189.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="192.0" y="211.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">nrf52840-... (3)</text>
+<text x="240.0" y="211.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="198.0" width="308.0" height="16.0" rx="2" fill="#d4d4d4"><title>nrf52840-swarm-ghosttag-apocalypse: 5 did not pass</title></rect>
+<text x="256.0" y="210.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">5</text>
+<text x="192.0" y="232.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">r3fix</text>
+<text x="240.0" y="232.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="219.0" width="60.0" height="16.0" rx="2" fill="#338ced"><title>r3fix: 1 later run, in budget</title></rect>
+<text x="256.0" y="231.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="219.0" width="246.0" height="16.0" rx="2" fill="#d4d4d4"><title>r3fix: 4 did not pass</title></rect>
+<text x="318.0" y="231.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="192.0" y="253.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">r4fix2</text>
+<text x="240.0" y="253.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="240.0" width="60.0" height="16.0" rx="2" fill="#338ced"><title>r4fix2: 1 later run, in budget</title></rect>
+<text x="256.0" y="252.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="240.0" width="246.0" height="16.0" rx="2" fill="#d4d4d4"><title>r4fix2: 4 did not pass</title></rect>
+<text x="318.0" y="252.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="192.0" y="274.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">r5fix3</text>
+<text x="240.0" y="274.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="261.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>r5fix3: 2 later run, in budget</title></rect>
+<text x="256.0" y="273.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="261.0" width="184.0" height="16.0" rx="2" fill="#d4d4d4"><title>r5fix3: 3 did not pass</title></rect>
+<text x="380.0" y="273.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="295.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">r6fix</text>
+<text x="240.0" y="295.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="282.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>r6fix: 2 first run</title></rect>
+<text x="256.0" y="294.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="282.0" width="184.0" height="16.0" rx="2" fill="#d4d4d4"><title>r6fix: 3 did not pass</title></rect>
+<text x="380.0" y="294.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="316.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">r7fix</text>
+<text x="240.0" y="316.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-15</text>
+<rect x="250.0" y="303.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>r7fix: 2 first run</title></rect>
+<text x="256.0" y="315.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="303.0" width="184.0" height="16.0" rx="2" fill="#338ced"><title>r7fix: 3 later run, in budget</title></rect>
+<text x="380.0" y="315.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="337.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">gt17</text>
+<text x="240.0" y="337.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="324.0" width="184.0" height="16.0" rx="2" fill="#0e3d7e"><title>gt17: 3 first run</title></rect>
+<text x="256.0" y="336.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="324.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>gt17: 2 later run, in budget</title></rect>
+<text x="442.0" y="336.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<text x="192.0" y="358.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">gt18</text>
+<text x="240.0" y="358.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="345.0" width="184.0" height="16.0" rx="2" fill="#0e3d7e"><title>gt18: 3 first run</title></rect>
+<text x="256.0" y="357.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="345.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>gt18: 2 later run, in budget</title></rect>
+<text x="442.0" y="357.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<text x="192.0" y="379.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">gt19</text>
+<text x="240.0" y="379.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="366.0" width="184.0" height="16.0" rx="2" fill="#0e3d7e"><title>gt19: 3 first run</title></rect>
+<text x="256.0" y="378.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="366.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>gt19: 2 later run, in budget</title></rect>
+<text x="442.0" y="378.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<text x="192.0" y="400.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">gt20</text>
+<text x="240.0" y="400.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="387.0" width="184.0" height="16.0" rx="2" fill="#0e3d7e"><title>gt20: 3 first run</title></rect>
+<text x="256.0" y="399.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="387.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>gt20: 2 later run, in budget</title></rect>
+<text x="442.0" y="399.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<text x="20.0" y="430.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">HALO</text>
+<text x="192.0" y="430.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">hc06-l1</text>
+<text x="240.0" y="430.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="417.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>hc06-l1: 2 first run</title></rect>
+<text x="256.0" y="429.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="417.0" width="246.0" height="16.0" rx="2" fill="#338ced"><title>hc06-l1: 4 later run, in budget</title></rect>
+<text x="380.0" y="429.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="192.0" y="451.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">hc07-l2</text>
+<text x="240.0" y="451.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="438.0" width="60.0" height="16.0" rx="2" fill="#0e3d7e"><title>hc07-l2: 1 first run</title></rect>
+<text x="256.0" y="450.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="438.0" width="308.0" height="16.0" rx="2" fill="#338ced"><title>hc07-l2: 5 later run, in budget</title></rect>
+<text x="318.0" y="450.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">5</text>
+<text x="192.0" y="472.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">hc12-l1</text>
+<text x="240.0" y="472.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="459.0" width="370.0" height="16.0" rx="2" fill="#338ced"><title>hc12-l1: 6 later run, in budget</title></rect>
+<text x="256.0" y="471.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">6</text>
+<text x="192.0" y="493.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">hc12-l2</text>
+<text x="240.0" y="493.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="480.0" width="60.0" height="16.0" rx="2" fill="#0e3d7e"><title>hc12-l2: 1 first run</title></rect>
+<text x="256.0" y="492.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="480.0" width="308.0" height="16.0" rx="2" fill="#338ced"><title>hc12-l2: 5 later run, in budget</title></rect>
+<text x="318.0" y="492.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">5</text>
+<text x="20.0" y="523.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">PressGuard</text>
+<text x="192.0" y="523.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">ps10</text>
+<text x="240.0" y="523.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="510.0" width="122.0" height="16.0" rx="2" fill="#84b9f3"><title>ps10: 2 in overrun</title></rect>
+<text x="256.0" y="522.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="510.0" width="246.0" height="16.0" rx="2" fill="#d4d4d4"><title>ps10: 4 did not pass</title></rect>
+<text x="380.0" y="522.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="20.0" y="553.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">QuakeNet</text>
+<text x="192.0" y="553.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">qn06</text>
+<text x="240.0" y="553.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="540.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>qn06: 2 later run, in budget</title></rect>
+<text x="256.0" y="552.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="540.0" width="60.0" height="16.0" rx="2" fill="#d4d4d4"><title>qn06: 1 did not pass</title></rect>
+<text x="380.0" y="552.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">1</text>
+<text x="192.0" y="574.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">qn07</text>
+<text x="240.0" y="574.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="561.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>qn07: 2 first run</title></rect>
+<text x="256.0" y="573.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="561.0" width="246.0" height="16.0" rx="2" fill="#338ced"><title>qn07: 4 later run, in budget</title></rect>
+<text x="380.0" y="573.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="20.0" y="604.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">UnderDeck</text>
+<text x="192.0" y="604.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">qd05</text>
+<text x="240.0" y="604.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="591.0" width="184.0" height="16.0" rx="2" fill="#338ced"><title>qd05: 3 later run, in budget</title></rect>
+<text x="256.0" y="603.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="591.0" width="184.0" height="16.0" rx="2" fill="#d4d4d4"><title>qd05: 3 did not pass</title></rect>
+<text x="442.0" y="603.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="20.0" y="634.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">VoltChain</text>
+<text x="192.0" y="634.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">bms09k</text>
+<text x="240.0" y="634.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-24</text>
+<rect x="250.0" y="621.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>bms09k: 2 later run, in budget</title></rect>
+<text x="256.0" y="633.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="621.0" width="246.0" height="16.0" rx="2" fill="#d4d4d4"><title>bms09k: 4 did not pass</title></rect>
+<text x="380.0" y="633.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="20.0" y="664.0" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">YubiKey</text>
+<text x="192.0" y="664.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">r1</text>
+<text x="240.0" y="664.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="651.0" width="184.0" height="16.0" rx="2" fill="#0e3d7e"><title>r1: 3 first run</title></rect>
+<text x="256.0" y="663.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">3</text>
+<rect x="436.0" y="651.0" width="184.0" height="16.0" rx="2" fill="#338ced"><title>r1: 3 later run, in budget</title></rect>
+<text x="442.0" y="663.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="685.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">l2r</text>
+<text x="240.0" y="685.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="672.0" width="246.0" height="16.0" rx="2" fill="#0e3d7e"><title>l2r: 4 first run</title></rect>
+<text x="256.0" y="684.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">4</text>
+<rect x="498.0" y="672.0" width="122.0" height="16.0" rx="2" fill="#338ced"><title>l2r: 2 later run, in budget</title></rect>
+<text x="504.0" y="684.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<text x="192.0" y="706.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">l21b</text>
+<text x="240.0" y="706.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-14</text>
+<rect x="250.0" y="693.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>l21b: 2 first run</title></rect>
+<text x="256.0" y="705.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="693.0" width="184.0" height="16.0" rx="2" fill="#338ced"><title>l21b: 3 later run, in budget</title></rect>
+<text x="380.0" y="705.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="727.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">l3</text>
+<text x="240.0" y="727.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-15</text>
+<rect x="250.0" y="714.0" width="60.0" height="16.0" rx="2" fill="#0e3d7e"><title>l3: 1 first run</title></rect>
+<text x="256.0" y="726.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="714.0" width="184.0" height="16.0" rx="2" fill="#d4d4d4"><title>l3: 3 did not pass</title></rect>
+<text x="318.0" y="726.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">3</text>
+<text x="192.0" y="748.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">l3b</text>
+<text x="240.0" y="748.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-15</text>
+<rect x="250.0" y="735.0" width="60.0" height="16.0" rx="2" fill="#0e3d7e"><title>l3b: 1 first run</title></rect>
+<text x="256.0" y="747.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">1</text>
+<rect x="312.0" y="735.0" width="60.0" height="16.0" rx="2" fill="#338ced"><title>l3b: 1 later run, in budget</title></rect>
+<text x="318.0" y="747.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">1</text>
+<rect x="374.0" y="735.0" width="246.0" height="16.0" rx="2" fill="#d4d4d4"><title>l3b: 4 did not pass</title></rect>
+<text x="380.0" y="747.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="192.0" y="769.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">bt02</text>
+<text x="240.0" y="769.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="756.0" width="60.0" height="16.0" rx="2" fill="#0e3d7e"><title>bt02: 1 first run</title></rect>
+<text x="256.0" y="768.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">1</text>
+<text x="192.0" y="790.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">yk08</text>
+<text x="240.0" y="790.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="777.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>yk08: 2 first run</title></rect>
+<text x="256.0" y="789.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="777.0" width="246.0" height="16.0" rx="2" fill="#338ced"><title>yk08: 4 later run, in budget</title></rect>
+<text x="380.0" y="789.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="192.0" y="811.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">yk09</text>
+<text x="240.0" y="811.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">12-23</text>
+<rect x="250.0" y="798.0" width="122.0" height="16.0" rx="2" fill="#0e3d7e"><title>yk09: 2 first run</title></rect>
+<text x="256.0" y="810.5" font-size="11" fill="#ffffff" text-anchor="start" font-weight="normal">2</text>
+<rect x="374.0" y="798.0" width="246.0" height="16.0" rx="2" fill="#338ced"><title>yk09: 4 later run, in budget</title></rect>
+<text x="380.0" y="810.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+</svg>
