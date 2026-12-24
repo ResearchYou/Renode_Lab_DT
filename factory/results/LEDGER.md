@@ -1802,3 +1802,36 @@ against `--timeout`: backlog. The four AquaLine runs concerned are queued behind
 PressGuard matrix (`run4.sh`: +45, +90 ms, flow two refreshes old, mirror frozen two
 seconds of three).
 
+## vg02 review (VanGate reference gateway and checker, 92bcf38, pushed; written 02:45)
+
+Worker goal check a-j complete: shift changed (F2 six bad-CRC and eight repeated-counter
+frames carrying +40 km/h, F6 real BrakeFault, F7 bad-CRC 0x1A0, F8 repeated-counter 0x130, SoC
+ramp, signed `PackPower` in 0x300); reference gateway `reference/gw/` (pure-C modules with
+host tests, rules in `docs/GATEWAY_RULES.md`); `check_gw.py` judging from n0/n1/n3/n4 with
+BAND = 1 ms + 235 us (the largest measured stamp offset between nodes; RX is stamped in the
+interrupt callback); reference passes the seven items at seven phases and on seeds 1-3;
+17 of 19 mutants fail their named item; every item is failed by some mutant; one run is 63 s
+of Renode wall and 1.5 GiB.
+**Worker's own finding, kept visible:** `recover_after_one` and `timeout_50ms` pass at
+phases 0 and 13 ms and fail at 34 ms. Their windows (10 ms between the first and second good
+frame; ages between 30 and 50 ms) are shorter than the 50 ms cycle.
+
+Reviewer runs `~/lab-runs/vg02rv/`: reference at phase 27.3 ms on seed 5 and at 41 ms on
+seed 1: exit 0, all items PASS. My mutants of `reference/gw`:
+- `brake_latched` (BrakeWarn never clears): exit 1, `signal-packing` at 21.55 s.
+- `doors_periodic_only` (no frame on change): exit 1, `door-routing` at 7.60 s.
+- `leak_310` (every 0x310 also sent raw to the powertrain bus): exit 1, `no-flood`
+  (`PT extra ... 0x310`), and `door-routing` with `counter 13, delta 2` at 7.600 s: **one
+  0x210 is missing from n0's log** when three gateway frames fall in one quantum. Whether
+  the gateway's transmit path or n0's receive path lost it is not known; it matters because
+  the same loss on a correct gateway would be a false FAIL.
+- **`jump3` (accepts a counter step of 3) exit 0, all PASS**: the shift has no counter jump,
+  so the "step of 1 or 2" boundary of R1 is not exercised.
+- **`doors_change_only` (no 100 ms repetition of 0x210) exit 0, all PASS**: `door-routing`
+  does not check the period R4 asks for.
+For vg03, before the diagnostics: F9 (good and bad-CRC 0x101 alternating for 120 ms: a
+gateway that recovers after one good frame shows SpeedValid = 1 throughout), F10 (0x101
+every 40 ms for 200 ms: a 50 ms timeout never fires), counter jumps of 2 (accepted) and 3
+(dropped, wrong payload), the 0x210 period in `door-routing`, and the lost frame.
+Still open from vg01: 0x110 is decoded by nobody.
+
