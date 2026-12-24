@@ -1,0 +1,12 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -148,6 +148,9 @@
+     for (uint32_t i = 0; i < present; i++) {
+         if (replay_ring[i].nonce == req->nonce &&
+             same_challenge(replay_ring[i].challenge, req->challenge)) {
++#if defined(__arm__)
++            return 0;
++#endif
+             return 1;
+         }
+         if (replay_ring[i].nonce < lowest_nonce) {

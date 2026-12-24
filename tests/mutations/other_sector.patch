@@ -1,0 +1,20 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -222,7 +222,7 @@
+     if (flash_unlock() != 0) {
+         return -1;
+     }
+-    FLASH_CR = FLASH_CR_SER | (1U << FLASH_CR_SNB_SHIFT) | FLASH_CR_PSIZE_X32;
++    FLASH_CR = FLASH_CR_SER | (2U << FLASH_CR_SNB_SHIFT) | FLASH_CR_PSIZE_X32;
+     FLASH_CR |= FLASH_CR_STRT;
+     int rc = flash_wait_idle();
+     flash_lock();
+@@ -266,7 +266,7 @@
+ 
+ static uint32_t record_addr(uint32_t slot)
+ {
+-    return FLASH_SECTOR_1_ADDR + (slot * RECORD_WORDS * 4U);
++    return 0x08008000UL + (slot * RECORD_WORDS * 4U);
+ }
+ 
+ static int record_is_blank(uint32_t slot)

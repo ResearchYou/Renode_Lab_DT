@@ -1,23 +1,39 @@
 # mutant  failed check ids (comma separated, - means no check fails)
-state_ram_only low_nonce_not_full,replay_distance_2,replay_same_seq
-ring_not_restored replay_distance_2,replay_same_seq
-counter_not_restored low_nonce_not_full
-seq_is_identity replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight
-nonce_only_identity nonce_last_byte,nonce_new_challenge,replay_stale,ring_holds_eight
+#
+# PREDICTED, NOT RUN (2026-12-25). These lines come from the native twin (tests/native, with
+# __arm__ defined), which gives the request verdicts of the 21 mutants that were run in Renode
+# on image yk12 (tests/native/RECORDED_yk12). No line has been seen in Renode with the drawn
+# script and two power cuts yet. Remove this block when `run_mutations.sh compare` is all OK.
+arm_in_place flash_program
+arm_no_restore low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order
+arm_replay_open replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight,ring_order
+auth_always_replay auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,flash_program,flash_wear,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary,state_in_flash
 challenge_prefix nonce_last_byte,replay_stale,ring_holds_eight
-no_stale_rule replay_stale,ring_holds_eight
-stale_when_not_full low_nonce_not_full
-ring_7 ring_holds_eight
-replay_before_touch replay_no_touch
 cmd_before_crc bad_crc_unknown_cmd
-reject_counts replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight
-touch_not_required replay_no_touch
-erase_every_auth flash_wear
-reads_slot_0 low_nonce_not_full,replay_distance_2,replay_same_seq
-crc_not_checked bad_crc_replay,bad_crc_unknown_cmd
-unknown_cmd_ok unknown_cmd
-stale_boundary_low stale_boundary
+counter_not_restored low_nonce_not_full,replay_stale
 counter_stuck auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_first,auth_fresh,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary
-auth_always_replay auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary
+crc_not_checked bad_crc_replay,bad_crc_unknown_cmd,bad_guard
+erase_every_auth flash_wear
+erase_every_fifth flash_wear
+error_seq_zero replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order
+guard_not_checked bad_guard
+info_caps_missing get_info
 info_needs_touch get_info
-no_boot_line token_boot
+in_place flash_program
+next_not_restored ring_order
+nonce_only_identity nonce_last_byte,nonce_new_challenge,replay_stale,ring_holds_eight
+no_stale_rule replay_stale,ring_holds_eight
+other_sector flash_program,flash_wear,state_in_flash
+persist_too_early flash_program,flash_wear,replay_stale,ring_order,state_in_flash
+reads_slot_0 flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash
+reject_counts replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order
+replay_before_touch replay_no_touch
+ring_7 ring_holds_eight
+ring_9 replay_stale
+ring_not_restored replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order
+seq_is_identity replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight,ring_order
+stale_boundary_low stale_boundary
+stale_when_not_full low_nonce_not_full
+state_ram_only flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash
+touch_not_required replay_no_touch
+unknown_cmd_ok unknown_cmd

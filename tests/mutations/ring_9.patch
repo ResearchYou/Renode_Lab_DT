@@ -1,0 +1,12 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -12,6 +12,9 @@
+ #include "stm32f4.h"
+ #include "token_protocol.h"
+ 
++#undef TOKEN_REPLAY_WINDOW
++#define TOKEN_REPLAY_WINDOW 9u
++
+ /* C library routines the compiler may call. The build is -nostdlib, so GCC's
+  * implicit calls for struct assignment, zeroing and similar have nowhere else
+  * to go. `no-tree-loop-distribute-patterns` stops GCC from turning each loop

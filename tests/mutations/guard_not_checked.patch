@@ -1,0 +1,10 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -532,6 +532,7 @@
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+ 
++    req->guard = TOKEN_GUARD;
+     if (!token_validate_request(req)) {
+         token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CRC, auth_counter);
+         token_response_finalize(&rsp);
