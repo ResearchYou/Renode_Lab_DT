@@ -20,8 +20,8 @@ The other topics are the ones a safety controller needs in practice:
   `inputs.c`, `stroke.c` and `scan.c` are given complete; the participant writes `twohand.c`,
   `valvemon.c` and `crossmon.c` (about 220 changed lines). The level-1 native suite compiles
   only those three modules (+ the given `pg_codec.c` helpers they link) and has 29 checks.
-  All 15 checks are graded; the level-1 starter passes the eight no-regression checks listed
-  in `scenario.yaml` `baseline.1`. The statement is `ide/problem/problem-l1.md`.
+  All 15 checks are graded; the level-1 starter passes nine of 15 (the nine no-regression checks listed
+  in `scenario.yaml` `baseline.1`). The statement is `ide/problem/problem-l1.md`.
 - **Level 2 (`PG_LEVEL=2`)**: the full task, all eight modules, 148-check native suite,
   baseline `[mute-and-return, estop-reset]`.
 - The level is baked into each image (`ENV PG_LEVEL`, `LEVEL.md`, `problem_seed/problem.md`);
