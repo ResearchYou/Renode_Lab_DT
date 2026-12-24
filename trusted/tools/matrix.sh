@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# hc14 item 6 matrix: all rows of trusted/mutations/EXPECTED (level 2) at several phases in
-# one pod, two scenario runs at a time. Each FC mutation is built once; each phase's BC once.
-# Compares with the same must-fail + sometimes: rule as run_mutations.sh. Output per phase in
-# $OUT/phase-<p>.txt and a summary at the end.
+# The mutation matrix: every row of trusted/mutations/EXPECTED (level 2) at several phases in
+# one pod, two scenario runs at a time. Each firmware is built once, each phase's BC once.
+# matrix_rows.py compares each run with its row; a build failure or a void run is a MISMATCH.
+# Environment: REPO, OUT, PHASES, NAMES (some rows only), PAR. Output per phase in
+# $OUT/phase-<p>.txt. Exit 0 only when every row matched at every phase.
 set -euo pipefail
 REPO="${REPO:-/work/repo}"
 OUT="${OUT:-/tmp/hc14-matrix}"
@@ -12,24 +13,13 @@ W=/tmp/hc14-matrix-work
 rm -rf "$W"; mkdir -p "$W" "$OUT" "$OUT/logs" "$OUT/work"
 cp -r "$REPO" "$W/r"
 R="$W/r"; HERE="$R/trusted"
-EXPECTED="$HERE/mutations/EXPECTED"
 
-# name -> must ids, sometimes ids
-names=(); musts=(); somes=()
-while read -r name verdict rest || [ -n "${name:-}" ]; do
-    [ -n "${name:-}" ] || continue
-    must="${rest%%sometimes:*}"
-    ids="$(printf '%s %s' "$verdict" "$must" | sed -n 's/^L[12] FAIL: *//p')"
-    if [ "$ids" = "-" ] || [ "$ids" = "none" ]; then ids=""; fi
-    ids="$(printf '%s' "$ids" | xargs 2>/dev/null || true)"
-    some=""
-    case "$rest" in
-        *sometimes:*)
-            some="$(printf '%s' "$rest" | sed 's/.*sometimes: *//; s/(.*//')"
-            some="$(printf '%s' "$some" | xargs 2>/dev/null || true)" ;;
-    esac
-    names+=("$name"); musts+=("$ids"); somes+=("$some")
-done < "$EXPECTED"
+# NAMES="a b" runs a few rows only; the default is every row.
+if [ -n "${NAMES:-}" ]; then
+    read -r -a names <<< "$NAMES"
+else
+    mapfile -t names < <(python3 "$HERE/tools/matrix_rows.py" names)
+fi
 N=${#names[@]}
 
 for name in "${names[@]}"; do
@@ -64,25 +54,12 @@ done
 if [ "${#pids[@]}" -gt 0 ]; then wait "${pids[@]}" || true; fi
 
 run_one() { # phase idx
-    local p="$1" idx="$2" name="${names[$idx]}" ids="${musts[$idx]}" some="${somes[$idx]}"
+    local p="$1" idx="$2" name="${names[$idx]}"
     local work="$OUT/work/p$p-$name" log="$OUT/logs/p$p-$name.log"
     env LEVEL=2 HALO_PHASE_US="$p" FC_DIR="$W/src-$name" FC_SHARED_BUILD="$W/b-fc-$name" \
         FC_SRC_SHARED="$W/src-$name" BC_DIR="$W/bc-p$p" WORK="$work" RENODE_TIMEOUT_S=600 \
         bash "$HERE/run_bc.sh" > "$log" 2>&1 || true
-    local got
-    got="$(sed -n '/^== checks/,$p' "$log" | awk -F: '$2 ~ /^ FAIL/ {gsub(/ /, "", $1); printf "%s%s", sep, $1; sep=" "}')"
-    local exp="$ids"
-    if [ -n "$some" ]; then exp="${ids:+$ids }sometimes: $some"; fi
-    local ok=1 id
-    for id in $ids; do case " ${got} " in *" $id "*) ;; *) ok=0 ;; esac; done
-    for id in $got; do case " ${ids} ${some} " in *" $id "*) ;; *) ok=0 ;; esac; done
-    if [ "$ok" = 1 ]; then
-        printf "MUTATION %s: expected FAIL %s got FAIL %s MATCH\n" "$name" "${exp:-none}" "${got:-none}" \
-            > "$OUT/result-p$p-$name.txt"
-    else
-        printf "MUTATION %s: expected FAIL %s got FAIL %s MISMATCH\n" "$name" "${exp:-none}" "${got:-none}" \
-            > "$OUT/result-p$p-$name.txt"
-    fi
+    python3 "$HERE/tools/matrix_rows.py" verdict "$name" "$log" > "$OUT/result-p$p-$name.txt" || true
 }
 
 for p in $PHASES; do
@@ -107,4 +84,6 @@ for p in $PHASES; do
         echo "MUTATIONS $match/$N MATCH (phase $p)"
     } | tee "$OUT/phase-$p.txt"
 done
-echo "MATRIX DONE"
+bad=$(cat "$OUT"/phase-*.txt | grep -c ' MISMATCH$' || true)
+echo "MATRIX DONE, $bad mismatch(es)"
+[ "$bad" -eq 0 ]
