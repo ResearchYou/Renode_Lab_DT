@@ -731,6 +731,22 @@ static void plant_draw_moves_the_level_and_the_storm_only(void)
     PASS();
 }
 
+static void plant_reports_a_fault_that_is_not_overtemp(void)
+{
+    plant_init(&ps, &pin);
+    for (uint32_t tick = 1; tick <= 2600u; tick++) {
+        steps(1);
+        if (tick >= 1301u && tick < 1519u) {
+            CHECK_EQ(plant_vfd_fault_code(&ps), 3);
+        } else if (tick >= 2121u && tick < 2339u) {
+            CHECK_EQ(plant_vfd_fault_code(&ps), 2);
+        } else if (tick < 1299u || (tick > 1521u && tick < 2119u) || tick > 2341u) {
+            CHECK_EQ(plant_vfd_fault_code(&ps), 0);
+        }
+    }
+    PASS();
+}
+
 static void plant_level_input_offers_the_alarm_limits(void)
 {
     plant_init(&ps, &pin);
@@ -811,6 +827,7 @@ static const struct test TESTS[] = {
     {"plant_dry_run_blocks_pump", plant_dry_run_blocks_pump},
     {"plant_analyzer_delay_20_steps", plant_analyzer_delay_20_steps},
     {"plant_scripted_inputs", plant_scripted_inputs},
+    {"plant_reports_a_fault_that_is_not_overtemp", plant_reports_a_fault_that_is_not_overtemp},
     {"plant_draw_moves_the_level_and_the_storm_only", plant_draw_moves_the_level_and_the_storm_only},
     {"plant_level_input_offers_the_alarm_limits", plant_level_input_offers_the_alarm_limits},
     {"plant_rejects_out_of_range_writes", plant_rejects_out_of_range_writes},

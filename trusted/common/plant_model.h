@@ -60,6 +60,11 @@
 #define PLANT_VFD_FAULT_TO_S 15.2
 #define PLANT_VFD_FAULT2_FROM_S 27.0
 #define PLANT_VFD_FAULT2_TO_S 30.0
+/* A fault that is not overtemp, while the pump runs between its thresholds: bit 5 is due and the
+ * pump must go on. */
+#define PLANT_VFD_FAULT_OTHER_FROM_S 21.2
+#define PLANT_VFD_FAULT_OTHER_TO_S 23.4
+#define PLANT_VFD_FAULT_OTHER 2u
 /* Scripted invalid LEVEL_MM input (0) at 16.0..17.0 s: the behavior must hold the pump state. */
 #define PLANT_LEVEL_INVALID_FROM_S 16.0
 #define PLANT_LEVEL_INVALID_TO_S 17.0
