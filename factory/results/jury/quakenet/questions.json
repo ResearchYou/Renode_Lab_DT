@@ -1,0 +1,2950 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "quakenet-qn07",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "ecca52d3873894358e41135fda2dfcfd5712a16b07fd8c450ceed67abc5ef860"
+  },
+  {
+   "path": "firmware/include/quakenet.h",
+   "sha256": "2a4796a70c5656650f16bc49c142455d7b0153f8b47b9e2804ea16c5eec6e738"
+  }
+ ],
+ "questions": [
+  {
+   "id": "qn-01",
+   "template": "boundary",
+   "text": "S5 sends its first HEARTBEAT 2 s after boot, before the 5 s health window is full, with status bit 0 = 1. From 6 s on it sends bit 0 = 0. Is that accepted?",
+   "options": {
+    "A": "Yes: bit 0 only has to be 0 within 10 s",
+    "B": "No: bit 0 must be 0 in every HEARTBEAT of S5"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:263",
+     "quote": "status bit 0 = 0 within 10 s"
+    },
+    {
+     "where": "problem/problem.md:304",
+     "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s"
+    },
+    {
+     "where": "problem/problem.md:282",
+     "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot"
+    }
+   ],
+   "tests": "a persona's firmware failed at the 2 s heartbeat although the rule says within 10 s"
+  },
+  {
+   "id": "qn-02",
+   "template": "rule",
+   "text": "A working station has collected 200 of the 500 samples of the health window. What must health.ok be?",
+   "options": {
+    "A": "True: the station counts as healthy until the window is full",
+    "B": "Decided from the 200 samples collected so far",
+    "C": "False: not healthy until the window is full"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:258",
+     "quote": "maintain the"
+    },
+    {
+     "where": "problem/problem.md:305",
+     "quote": "every other station's bit 0 is 1 on every HEARTBEAT"
+    },
+    {
+     "where": "problem/problem.md:259",
+     "quote": "A station is unhealthy"
+    }
+   ],
+   "tests": "health before the window is full",
+   "cannot_tell": "The window is defined as 500 samples; nothing says what the RMS or the flag is before that. Only 'false' is excluded."
+  },
+  {
+   "id": "qn-03",
+   "template": "value",
+   "text": "The ratio first reaches 4.0 at sample index 5000 and stays above 4.0 from then on. At which sample index does qn_detector_step return true?",
+   "unit": "samples",
+   "refs": [
+    {
+     "where": "problem/problem.md:242",
+     "quote": "the ratio must then stay at or"
+    },
+    {
+     "where": "problem/problem.md:244",
+     "quote": "when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51"
+    },
+    {
+     "where": "firmware/include/quakenet.h:193",
+     "quote": "samples seen"
+    }
+   ],
+   "tests": "n - 1 - pending_n does not say whether n already counts the current sample"
+  },
+  {
+   "id": "qn-04",
+   "template": "value",
+   "text": "The ratio first reaches 4.0 at sample index 5000 and the trigger is confirmed. What is pick_n?",
+   "unit": "samples",
+   "refs": [
+    {
+     "where": "problem/problem.md:248",
+     "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES`"
+    },
+    {
+     "where": "firmware/include/quakenet.h:197",
+     "quote": "trigger_n - STA group delay"
+    }
+   ],
+   "tests": "control: the rule is written out"
+  },
+  {
+   "id": "qn-05",
+   "template": "rule",
+   "text": "S5's sensor is dead (health.ok is false) and its detector confirms a trigger on numerical noise. What must the station do?",
+   "options": {
+    "A": "Send no PICK: an unhealthy station must suppress it",
+    "B": "Send the PICK: suppression is the processing centre's job",
+    "C": "The case cannot occur in a correct detector, so nothing is required"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:282",
+     "quote": "no PICK from S5"
+    },
+    {
+     "where": "problem/problem.md:239",
+     "quote": "skip the comparison while `lta <= 1e-12`"
+    },
+    {
+     "where": "problem/problem.md:302",
+     "quote": "no PICK from S5, and no PICK from any station"
+    }
+   ],
+   "tests": "four of six personas sent a PICK from S5; the link between health and PICK is never stated",
+   "cannot_tell": "The outcome is stated, the rule that produces it is not: line 239 can be read as the whole protection."
+  },
+  {
+   "id": "qn-06",
+   "template": "value",
+   "text": "A station's PICK is never acknowledged. How many times is that frame on the air in all, the first transmission included?",
+   "unit": "transmissions",
+   "refs": [
+    {
+     "where": "problem/problem.md:189",
+     "quote": "the same `seq` in your slot in the next superframe, at most **3** times total"
+    },
+    {
+     "where": "problem/problem.md:271",
+     "quote": "at most `QN_MAX_RETRANSMITS = 3`"
+    },
+    {
+     "where": "firmware/include/quakenet.h:78",
+     "quote": "at most 3 retransmissions"
+    }
+   ],
+   "tests": "'at most 3 times total' against 'at most 3 retransmissions'",
+   "cannot_tell": "3 by 'times total', 4 by the constant's name and the header."
+  },
+  {
+   "id": "qn-07",
+   "template": "sequence",
+   "text": "A PICK is sent in superframe 100. The beacon that opens superframe 101 has a 0 for this station. In which superframe is the retransmission due?",
+   "options": {
+    "A": "101, the superframe that beacon opens",
+    "B": "102, the superframe after that beacon",
+    "C": "Either 101 or 102"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:188",
+     "quote": "If the next beacon's bit for your station is 0, retransmit the frame with"
+    },
+    {
+     "where": "problem/problem.md:189",
+     "quote": "in your slot in the next superframe"
+    },
+    {
+     "where": "problem/problem.md:307",
+     "quote": "S4's retransmission (same `seq`) arrives intact in slot 4 of"
+    }
+   ],
+   "tests": "'the next superframe' counted from the frame or from the beacon",
+   "cannot_tell": "'Next' can be counted from the lost frame (101) or from the beacon that reports it (102)."
+  },
+  {
+   "id": "qn-08",
+   "template": "rule",
+   "text": "A PICK was sent in superframe 100 and the beacons of superframes 101 to 105 are missing. What must the station do in superframe 101?",
+   "options": {
+    "A": "Wait: without a beacon there is no missing ACK bit",
+    "B": "Retransmit: no ACK has arrived",
+    "C": "Drop the frame: its ACK can no longer arrive"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:187",
+     "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says"
+    },
+    {
+     "where": "problem/problem.md:270",
+     "quote": "schedule a retransmission with the same `seq` when"
+    },
+    {
+     "where": "problem/problem.md:285",
+     "quote": "Five consecutive beacons are not sent"
+    }
+   ],
+   "tests": "an ACK bit of 0 and no beacon at all are different events",
+   "cannot_tell": "Line 188 needs a beacon with a 0; line 270 says 'when it is missing'."
+  },
+  {
+   "id": "qn-09",
+   "template": "rule",
+   "text": "Which of the frames a station sends are kept pending and retransmitted when their ACK bit is 0?",
+   "options": {
+    "A": "PICK and HEARTBEAT",
+    "B": "PICK only",
+    "C": "PICK always; HEARTBEAT is acknowledged but never repeated"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:187",
+     "quote": "a station keeps a sent frame pending"
+    },
+    {
+     "where": "problem/problem.md:269",
+     "quote": "Track sent frames as pending"
+    },
+    {
+     "where": "problem/problem.md:267",
+     "quote": "send a queued or retransmitted PICK"
+    }
+   ],
+   "tests": "'a sent frame' could be any frame",
+   "cannot_tell": "'Sent frames' covers both, 'retransmitted PICK' names one; a repeated HEARTBEAT would carry an old time."
+  },
+  {
+   "id": "qn-10",
+   "template": "rule",
+   "text": "A PICK and the HEARTBEAT were sent in the same slot of one superframe and the next beacon's bit for the station is 0. What does that say?",
+   "options": {
+    "A": "At least one of the two did not arrive; the station cannot know which",
+    "B": "The PICK did not arrive",
+    "C": "The HEARTBEAT, sent last, did not arrive",
+    "D": "Neither arrived"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:147",
+     "quote": "has bit `k` (`1 << k`) set when the frame sent by station"
+    },
+    {
+     "where": "problem/problem.md:193",
+     "quote": "send both in that slot"
+    },
+    {
+     "where": "problem/problem.md:32",
+     "quote": "is set when station k's frame in the previous superframe arrived intact"
+    }
+   ],
+   "tests": "one ACK bit for two frames",
+   "cannot_tell": "The bit is defined for 'the frame' of a station; with two frames in a slot its meaning is not given."
+  },
+  {
+   "id": "qn-11",
+   "template": "rule",
+   "text": "A PICK and the periodic HEARTBEAT are due in the same superframe. Together they need 28 ms of air time and the slot allows 16 ms. What must the station do?",
+   "options": {
+    "A": "Send both back to back in this slot, PICK first",
+    "B": "Send the PICK now and the HEARTBEAT in the next superframe",
+    "C": "Send the HEARTBEAT now and the PICK in the next superframe"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:180",
+     "quote": "A frame must start at least **2 ms after** its slot starts and its air time must end at"
+    },
+    {
+     "where": "problem/problem.md:193",
+     "quote": "send both in that slot: the PICK first"
+    },
+    {
+     "where": "problem/problem.md:271",
+     "quote": "Never transmit outside your slot"
+    }
+   ],
+   "tests": "the slot rule forbids what the priority rule orders"
+  },
+  {
+   "id": "qn-12",
+   "template": "value",
+   "text": "The peak acceleration after a pick is 12.3 mg. Which number goes into the second field of the PICK payload?",
+   "options": {
+    "A": "123",
+    "B": "1230",
+    "C": "12300",
+    "D": "12"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:145",
+     "quote": "peak acceleration in the first second after the pick (`u16`, ug x 10)"
+    },
+    {
+     "where": "problem/problem.md:165",
+     "quote": "second after the pick in 0.1 mg units"
+    }
+   ],
+   "tests": "the table and the text give the unit differently",
+   "cannot_tell": "0.1 mg units give 123; 'ug x 10' gives 1230 (units of 10 ug) or 123000 (ten times the ug value), which does not fit in 16 bits."
+  },
+  {
+   "id": "qn-13",
+   "template": "value",
+   "text": "Which time goes into the first field of a HEARTBEAT?",
+   "options": {
+    "A": "The network time at which the frame's first byte is expected to leave the radio",
+    "B": "The network time at which serve_slot() was called",
+    "C": "The station's local time when the frame is built",
+    "D": "The start of the station's slot in network time"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:144",
+     "quote": "of the network time at which the frame's first byte will leave the radio"
+    },
+    {
+     "where": "problem/problem.md:268",
+     "quote": "with the current network time"
+    },
+    {
+     "where": "problem/problem.md:33",
+     "quote": "Periodic station status frame: clock time"
+    }
+   ],
+   "tests": "'with the current network time' against 'the station's prediction'"
+  },
+  {
+   "id": "qn-14",
+   "template": "rule",
+   "text": "When may a station set HEARTBEAT status bit 1 (clock synced)?",
+   "options": {
+    "A": "After the first beacon",
+    "B": "After 8 beacons, when the regression window is full",
+    "C": "After 2 beacons, when a drift can be computed",
+    "D": "Once its time error is below 2 ms"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:156",
+     "quote": "clock synced"
+    },
+    {
+     "where": "firmware/include/quakenet.h:211",
+     "quote": "at least one beacon has arrived"
+    },
+    {
+     "where": "problem/problem.md:230",
+     "quote": "over the last 8 beacons"
+    }
+   ],
+   "tests": "'clock synced' is defined only in a header comment"
+  },
+  {
+   "id": "qn-15",
+   "template": "value",
+   "text": "Five consecutive beacons are missing. How long is the time from the last beacon received to the next one?",
+   "unit": "ms",
+   "refs": [
+    {
+     "where": "problem/problem.md:285",
+     "quote": "Five consecutive beacons are not sent (a 1 s gap)"
+    },
+    {
+     "where": "problem/problem.md:30",
+     "quote": "One 200 ms TDMA period"
+    }
+   ],
+   "tests": "the statement calls it a 1 s gap",
+   "cannot_tell": "Five missing beacons at a 200 ms period leave 1200 ms between two received ones; the statement says 1 s."
+  },
+  {
+   "id": "qn-16",
+   "template": "value",
+   "text": "QnAccel returns Z = 1000000 for a resting sensor. Which value in mg does the ISR put into sample_ring?",
+   "unit": "mg",
+   "refs": [
+    {
+     "where": "problem/problem.md:106",
+     "quote": "`QN_ONE_G` is 1000, so divide by 1000 to get mg"
+    },
+    {
+     "where": "firmware/include/quakenet.h:60",
+     "quote": "#define QN_ONE_G 1000u /* mg */"
+    },
+    {
+     "where": "problem/problem.md:97",
+     "quote": "signed 32-bit **micro-g**"
+    }
+   ],
+   "tests": "QN_ONE_G is commented as mg but used as the divisor from micro-g"
+  },
+  {
+   "id": "qn-17",
+   "template": "value",
+   "text": "accel_start_us is 500000. Which local timestamp in microseconds belongs to the sample with index 0?",
+   "unit": "us",
+   "refs": [
+    {
+     "where": "problem/problem.md:114",
+     "quote": "produced at `accel_start_us + (k + 1) * 10 ms`"
+    }
+   ],
+   "tests": "control: the formula is given"
+  },
+  {
+   "id": "qn-18",
+   "template": "boundary",
+   "text": "After a pick the STA/LTA ratio falls to exactly 1.5 and stays there. Is the detector armed again?",
+   "options": {
+    "A": "Yes",
+    "B": "No"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:238",
+     "quote": "re-arm below `QN_REARM_RATIO`"
+    },
+    {
+     "where": "problem/problem.md:250",
+     "quote": "wait for the ratio to fall"
+    }
+   ],
+   "tests": "control: 'below' at the edge"
+  },
+  {
+   "id": "qn-19",
+   "template": "rule",
+   "text": "A station's detector picked the P wave, re-armed, and now confirms a second trigger on the S wave of the same earthquake. What must it do?",
+   "options": {
+    "A": "Send nothing: one PICK per event",
+    "B": "Send a second PICK: the detector re-armed",
+    "C": "Replace the queued PICK by the new one"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:166",
+     "quote": "Each working station sends **one PICK per"
+    },
+    {
+     "where": "problem/problem.md:251",
+     "quote": "before setting `triggered = false` and `armed = true` again"
+    },
+    {
+     "where": "problem/problem.md:255",
+     "quote": "Produce at most **one PICK per event**"
+    }
+   ],
+   "tests": "'one PICK per event' with a detector that re-arms; no text says when an event ends",
+   "cannot_tell": "No sentence says how a station tells a new event from a later phase of the same one."
+  },
+  {
+   "id": "qn-20",
+   "template": "value",
+   "text": "Which value of seq must a station's PICK carry?",
+   "options": {
+    "A": "The next value of one counter shared by all frames of the station",
+    "B": "Any value: only a retransmission must repeat it",
+    "C": "sf / 10, like the HEARTBEAT",
+    "D": "The number of PICKs sent so far"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:132",
+     "quote": "`seq` counts per sender"
+    },
+    {
+     "where": "problem/problem.md:160",
+     "quote": "at core level `seq` is `sf / 10`"
+    },
+    {
+     "where": "problem/problem.md:161",
+     "quote": "any per-sender increasing sequence is fine"
+    }
+   ],
+   "tests": "'seq counts per sender' against 'at core level seq is sf / 10'",
+   "cannot_tell": "HEARTBEAT uses sf / 10, PICK has no rule, and the two together cannot be one increasing count per sender."
+  },
+  {
+   "id": "qn-21",
+   "template": "deadline",
+   "text": "S2 receives its first beacon at network time 6.0 s. From which network time on does each of its HEARTBEATs have to be within 2 ms?",
+   "unit": "s",
+   "refs": [
+    {
+     "where": "problem/problem.md:283",
+     "quote": "from 2 s after its first beacon"
+    },
+    {
+     "where": "problem/problem.md:297",
+     "quote": "each HEARTBEAT from 2 s after its"
+    }
+   ],
+   "tests": "control: the grace after the first beacon"
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "150",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:3"
+    ]
+   },
+   {
+    "value": "90-150",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:4"
+    ]
+   },
+   {
+    "value": "45",
+    "unit": "seconds",
+    "where": [
+     "problem/problem.md:5"
+    ]
+   },
+   {
+    "value": "20-30",
+    "unit": "seconds",
+    "where": [
+     "problem/problem.md:7"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "virtual second",
+    "where": [
+     "problem/problem.md:17"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "second",
+    "where": [
+     "problem/problem.md:17"
+    ]
+   },
+   {
+    "value": "45",
+    "unit": "virtual seconds",
+    "where": [
+     "problem/problem.md:17",
+     "problem/problem.md:322",
+     "problem/problem.md:330"
+    ]
+   },
+   {
+    "value": "12-18",
+    "unit": "Hz",
+    "where": [
+     "problem/problem.md:19",
+     "problem/problem.md:252",
+     "problem/problem.md:281"
+    ]
+   },
+   {
+    "value": "200",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:29",
+     "problem/problem.md:30",
+     "problem/problem.md:149",
+     "problem/problem.md:171",
+     "problem/problem.md:296",
+     "firmware/include/quakenet.h:5"
+    ]
+   },
+   {
+    "value": "1-10",
+    "unit": "Hz",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:37",
+     "problem/problem.md:252",
+     "problem/problem.md:281",
+     "firmware/include/quakenet.h:62",
+     "firmware/include/quakenet.h:65"
+    ]
+   },
+   {
+    "value": "50",
+    "unit": "samples",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:35",
+     "problem/problem.md:237",
+     "firmware/include/quakenet.h:67 QN_STA_SAMPLES"
+    ]
+   },
+   {
+    "value": "0.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:237",
+     "firmware/include/quakenet.h:65",
+     "firmware/include/quakenet.h:71"
+    ]
+   },
+   {
+    "value": "1000",
+    "unit": "samples",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:237",
+     "firmware/include/quakenet.h:68 QN_LTA_SAMPLES"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:237",
+     "problem/problem.md:263",
+     "problem/problem.md:282",
+     "problem/problem.md:304",
+     "firmware/include/quakenet.h:65"
+    ]
+   },
+   {
+    "value": "0.25",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:35",
+     "problem/problem.md:249"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "g",
+    "where": [
+     "problem/problem.md:38",
+     "problem/problem.md:40",
+     "problem/problem.md:261",
+     "problem/problem.md:282"
+    ]
+   },
+   {
+    "value": "1000",
+    "unit": "mg",
+    "where": [
+     "problem/problem.md:38"
+    ]
+   },
+   {
+    "value": "9600",
+    "unit": "baud",
+    "where": [
+     "problem/problem.md:51"
+    ]
+   },
+   {
+    "value": "1.042",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:51"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:87",
+     "problem/problem.md:180",
+     "problem/problem.md:181",
+     "problem/problem.md:195",
+     "problem/problem.md:283",
+     "problem/problem.md:298",
+     "firmware/include/quakenet.h:6",
+     "firmware/include/quakenet.h:7"
+    ]
+   },
+   {
+    "value": "3",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:87",
+     "problem/problem.md:285",
+     "problem/problem.md:299"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:101",
+     "problem/problem.md:105",
+     "problem/problem.md:113",
+     "problem/problem.md:114",
+     "problem/problem.md:223",
+     "firmware/include/quakenet.h:47"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "Hz",
+    "where": [
+     "problem/problem.md:101",
+     "problem/problem.md:105",
+     "firmware/include/quakenet.h:62",
+     "firmware/include/quakenet.h:59 QN_RATE_HZ"
+    ]
+   },
+   {
+    "value": "32",
+    "unit": "samples",
+    "where": [
+     "problem/problem.md:107"
+    ]
+   },
+   {
+    "value": "25",
+    "unit": "samples",
+    "where": [
+     "problem/problem.md:107",
+     "problem/problem.md:249",
+     "firmware/include/quakenet.h:71 QN_STA_GROUP_DELAY_SAMPLES"
+    ]
+   },
+   {
+    "value": "24",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:129",
+     "firmware/include/quakenet.h:4"
+    ]
+   },
+   {
+    "value": "17",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:129"
+    ]
+   },
+   {
+    "value": "15",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:130",
+     "problem/problem.md:182",
+     "problem/problem.md:272",
+     "firmware/include/quakenet.h:7"
+    ]
+   },
+   {
+    "value": "7",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:143",
+     "problem/problem.md:144",
+     "firmware/include/quakenet.h:30 QN_BEACON_LEN",
+     "firmware/include/quakenet.h:31 QN_HEARTBEAT_LEN"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:144",
+     "problem/problem.md:283",
+     "problem/problem.md:295",
+     "problem/problem.md:297",
+     "firmware/include/quakenet.h:77"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:145",
+     "problem/problem.md:164"
+    ]
+   },
+   {
+    "value": "6",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:145",
+     "firmware/include/quakenet.h:32 QN_PICK_LEN"
+    ]
+   },
+   {
+    "value": "0.1",
+    "unit": "mg",
+    "where": [
+     "problem/problem.md:165"
+    ]
+   },
+   {
+    "value": "0",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:175"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:175",
+     "problem/problem.md:176",
+     "problem/problem.md:178",
+     "problem/problem.md:181",
+     "problem/problem.md:195",
+     "firmware/include/quakenet.h:6"
+    ]
+   },
+   {
+    "value": "140",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:177"
+    ]
+   },
+   {
+    "value": "40",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:177"
+    ]
+   },
+   {
+    "value": "180",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:178"
+    ]
+   },
+   {
+    "value": "1042",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:181"
+    ]
+   },
+   {
+    "value": "16",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:182",
+     "problem/problem.md:196",
+     "problem/problem.md:198"
+    ]
+   },
+   {
+    "value": "13.546",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:197"
+    ]
+   },
+   {
+    "value": "14.588",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:197"
+    ]
+   },
+   {
+    "value": "28.134",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:198"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "kHz",
+    "where": [
+     "problem/problem.md:209"
+    ]
+   },
+   {
+    "value": "5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:259",
+     "firmware/include/quakenet.h:73"
+    ]
+   },
+   {
+    "value": "500",
+    "unit": "samples",
+    "where": [
+     "problem/problem.md:259",
+     "firmware/include/quakenet.h:74 QN_HEALTH_WINDOW_SAMPLES"
+    ]
+   },
+   {
+    "value": "0.05",
+    "unit": "mg",
+    "where": [
+     "problem/problem.md:260",
+     "firmware/include/quakenet.h:73",
+     "firmware/include/quakenet.h:75 QN_HEALTH_RMS_MG"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:285"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:301"
+    ]
+   },
+   {
+    "value": "3",
+    "unit": "minutes",
+    "where": [
+     "problem/problem.md:330"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "mg",
+    "where": [
+     "problem/problem.md:351"
+    ]
+   },
+   {
+    "value": "0.075",
+    "unit": "Hz",
+    "where": [
+     "firmware/include/quakenet.h:62"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "sample",
+    "where": [
+     "firmware/include/quakenet.h:71"
+    ]
+   },
+   {
+    "value": "200000",
+    "unit": "us",
+    "where": [
+     "firmware/include/quakenet.h:35 QN_SUPERFRAME_US"
+    ]
+   },
+   {
+    "value": "20000",
+    "unit": "us",
+    "where": [
+     "firmware/include/quakenet.h:36 QN_SLOT_US",
+     "firmware/include/quakenet.h:37 QN_GUARD_US"
+    ]
+   },
+   {
+    "value": "2000",
+    "unit": "us",
+    "where": [
+     "firmware/include/quakenet.h:38 QN_SLOT_LEAD_US",
+     "firmware/include/quakenet.h:39 QN_SLOT_TAIL_US"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:6",
+    "words": [
+     "under"
+    ],
+    "text": "An early-warning network can give the city 20-30 seconds of warning: enough to stop trains and lifts, open fire-station doors and get children under their desks."
+   },
+   {
+    "where": "problem/problem.md:40",
+    "words": [
+     "exactly"
+    ],
+    "text": "A dead sensor reading a perfect constant (in this lab S5 reads exactly 1 g on Z)."
+   },
+   {
+    "where": "problem/problem.md:41",
+    "words": [
+     "must"
+    ],
+    "text": "The scripted faults your firmware must survive (see \"Faults you must survive\")."
+   },
+   {
+    "where": "problem/problem.md:48",
+    "words": [
+     "never"
+    ],
+    "text": "- **USART2** is the Zephyr console for your log lines (useful to debug, never graded)."
+   },
+   {
+    "where": "problem/problem.md:71",
+    "words": [
+     "do not"
+    ],
+    "text": "You do not need to change this."
+   },
+   {
+    "where": "problem/problem.md:86",
+    "words": [
+     "within"
+    ],
+    "text": "The clock checks compare your HEARTBEAT timestamps with n7's true receive time to within 2 ms (3 ms while the beacon gap lasts)."
+   },
+   {
+    "where": "problem/problem.md:103",
+    "words": [
+     "must"
+    ],
+    "text": "Properties you must design for:"
+   },
+   {
+    "where": "problem/problem.md:108",
+    "words": [
+     "must",
+     "until"
+    ],
+    "text": "The ISR must drain the FIFO in a loop until `COUNT` is 0: read `X`, `Y`, `Z` (Z pops), repeat."
+   },
+   {
+    "where": "problem/problem.md:112",
+    "words": [
+     "do not"
+    ],
+    "text": "- Because samples arrive in bursts, **do not timestamp a sample with the time the ISR runs**."
+   },
+   {
+    "where": "problem/problem.md:118",
+    "words": [
+     "do not"
+    ],
+    "text": "do not write past a full ring, and always wake the consumer."
+   },
+   {
+    "where": "problem/problem.md:129",
+    "words": [
+     "must",
+     "at most"
+    ],
+    "text": "A station frame in its slot must be **at most 15 bytes** (see TDMA timing)."
+   },
+   {
+    "where": "problem/problem.md:180",
+    "words": [
+     "must",
+     "at least"
+    ],
+    "text": "A frame must start at least **2 ms after** its slot starts and its air time must end at least **2 ms before** the slot ends."
+   },
+   {
+    "where": "problem/problem.md:181",
+    "words": [
+     "at most"
+    ],
+    "text": "For a 20 ms station slot that leaves 16 ms of air time, so a station frame is at most **15 bytes** (the 13-byte PICK and 14-byte HEARTBEAT both fit)."
+   },
+   {
+    "where": "problem/problem.md:183",
+    "words": [
+     "until"
+    ],
+    "text": "`sleep_until()` in `main.c` sleeps until a given network time;"
+   },
+   {
+    "where": "problem/problem.md:184",
+    "words": [
+     "must"
+    ],
+    "text": "`serve_slot()` must still check the time after waking and send nothing if it has missed the slot."
+   },
+   {
+    "where": "problem/problem.md:187",
+    "words": [
+     "until"
+    ],
+    "text": "Retransmission rule: a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived."
+   },
+   {
+    "where": "problem/problem.md:188",
+    "words": [
+     "at most"
+    ],
+    "text": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total."
+   },
+   {
+    "where": "problem/problem.md:200",
+    "words": [
+     "do not"
+    ],
+    "text": "do not let a PICK take the slot and drop or postpone the HEARTBEAT to the next superframe."
+   },
+   {
+    "where": "problem/problem.md:205",
+    "words": [
+     "under"
+    ],
+    "text": "All files are under `firmware/`:"
+   },
+   {
+    "where": "problem/problem.md:225",
+    "words": [
+     "never"
+    ],
+    "text": "Current stub discards one sample and returns, so the detector never sees data."
+   },
+   {
+    "where": "problem/problem.md:232",
+    "words": [
+     "never"
+    ],
+    "text": "Current stubs leave `synced` false, so the station never transmits."
+   },
+   {
+    "where": "problem/problem.md:235",
+    "words": [
+     "below"
+    ],
+    "text": "**Detection (`TODO 3`, `qn_detector_step` in `firmware/src/quakenet.c`)** — run an STA/LTA detector on the band-passed Z sample that `process_sample()` feeds in: STA window 0.5 s (50 samples), LTA window 10 s (1000 samples), trigger ratio `QN_TRIGGER_RATIO` (**4.0**), re-arm below `QN_REARM_RATIO` (**1.5**)."
+   },
+   {
+    "where": "problem/problem.md:238",
+    "words": [
+     "only after"
+    ],
+    "text": "Compare ratios only after `n >= QN_LTA_SAMPLES` (1000) and skip the comparison while `lta <= 1e-12`."
+   },
+   {
+    "where": "problem/problem.md:242",
+    "words": [
+     "must",
+     "above"
+    ],
+    "text": "the ratio must then stay at or above `QN_TRIGGER_RATIO` on each of the next `QN_STA_SAMPLES` (50) samples, confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0)."
+   },
+   {
+    "where": "problem/problem.md:245",
+    "words": [
+     "below"
+    ],
+    "text": "Any sample below `QN_TRIGGER_RATIO` before then clears `pending`, and a later crossing can start a new pending window."
+   },
+   {
+    "where": "problem/problem.md:250",
+    "words": [
+     "below"
+    ],
+    "text": "After a pick, wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again."
+   },
+   {
+    "where": "problem/problem.md:255",
+    "words": [
+     "at most"
+    ],
+    "text": "Produce at most **one PICK per event**;"
+   },
+   {
+    "where": "problem/problem.md:259",
+    "words": [
+     "below"
+    ],
+    "text": "A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**;"
+   },
+   {
+    "where": "problem/problem.md:260",
+    "words": [
+     "do not"
+    ],
+    "text": "a dead sensor reads a constant 1 g (so subtract the window mean, do not use the RMS of the raw 1 g reading)."
+   },
+   {
+    "where": "problem/problem.md:262",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "S5 must report status bit 0 = 0 within 10 s;"
+   },
+   {
+    "where": "problem/problem.md:263",
+    "words": [
+     "must"
+    ],
+    "text": "every working station must report bit 0 = 1."
+   },
+   {
+    "where": "problem/problem.md:269",
+    "words": [
+     "at most"
+    ],
+    "text": "Track sent frames as pending, clear them when the beacon's ACK bit for `station_id` is set, and schedule a retransmission with the same `seq` when it is missing (at most `QN_MAX_RETRANSMITS = 3`)."
+   },
+   {
+    "where": "problem/problem.md:271",
+    "words": [
+     "never",
+     "within"
+    ],
+    "text": "Never transmit outside your slot and keep every frame within 15 bytes."
+   },
+   {
+    "where": "problem/problem.md:277",
+    "words": [
+     "must"
+    ],
+    "text": "## Faults you must survive"
+   },
+   {
+    "where": "problem/problem.md:279",
+    "words": [
+     "must"
+    ],
+    "text": "What your firmware must do"
+   },
+   {
+    "where": "problem/problem.md:281",
+    "words": [
+     "must"
+    ],
+    "text": "No PICK from the truck: the 1-10 Hz band-pass removes it and the detector must not trigger on brief broadband noise."
+   },
+   {
+    "where": "problem/problem.md:282",
+    "words": [
+     "within"
+    ],
+    "text": "HEARTBEAT status bit 0 = 0 within 10 s of boot;"
+   },
+   {
+    "where": "problem/problem.md:283",
+    "words": [
+     "within"
+    ],
+    "text": "Sync from beacons and report HEARTBEAT within 2 ms of network time from 2 s after its first beacon."
+   },
+   {
+    "where": "problem/problem.md:285",
+    "words": [
+     "within"
+    ],
+    "text": "Hold over the clock model so HEARTBEAT time stays within 3 ms;"
+   },
+   {
+    "where": "problem/problem.md:295",
+    "words": [
+     "within",
+     "at least"
+    ],
+    "text": "- `heartbeat-rate` (functional, weight 1) — every station sends one HEARTBEAT per 2 s (within ± one 200 ms superframe), at least two in the run."
+   },
+   {
+    "where": "problem/problem.md:297",
+    "words": [
+     "within"
+    ],
+    "text": "- `sync-accuracy` (timing, weight 3) — for every station, each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms** of n7's true first-byte receive time (**3 ms** during the F5 beacon gap)."
+   },
+   {
+    "where": "problem/problem.md:300",
+    "words": [
+     "within"
+    ],
+    "text": "- `pick-accuracy` (accuracy, weight 3) — each working station (S1, S2, S3, S4, S6) sends an intact PICK whose pick time is within **± 100 ms** of the true P arrival at that station."
+   },
+   {
+    "where": "problem/problem.md:304",
+    "words": [
+     "within"
+    ],
+    "text": "- `sensor-health` (robustness, weight 1) — S5's HEARTBEAT status bit 0 is 0 within 10 s, and every other station's bit 0 is 1 on every HEARTBEAT."
+   },
+   {
+    "where": "problem/problem.md:306",
+    "words": [
+     "under"
+    ],
+    "text": "- `retransmit` (robustness, weight 1) — under F4, S4's first PICK is not intact, the next beacon has ACK bit 4 = 0, and S4's retransmission (same `seq`) arrives intact in slot 4 of the next superframe."
+   },
+   {
+    "where": "problem/problem.md:310",
+    "words": [
+     "only when"
+    ],
+    "text": "The run is **passed** only when every check passes;"
+   },
+   {
+    "where": "problem/problem.md:325",
+    "words": [
+     "only when"
+    ],
+    "text": "the run exits 0 only when all checks pass."
+   },
+   {
+    "where": "problem/problem.md:327",
+    "words": [
+     "never"
+    ],
+    "text": "Your stations' `ST ...` console lines on USART2 are useful for debugging but never graded."
+   },
+   {
+    "where": "problem/problem.md:331",
+    "words": [
+     "must",
+     "never"
+    ],
+    "text": "Your firmware must never spin or poll the clock in a busy loop: sleep with `k_sleep` / `k_usleep` / semaphores so Renode can fast-forward idle time."
+   },
+   {
+    "where": "firmware/include/quakenet.h:4",
+    "words": [
+     "at most"
+    ],
+    "text": "a frame is at most 24 bytes."
+   },
+   {
+    "where": "firmware/include/quakenet.h:6",
+    "words": [
+     "at least",
+     "at most"
+    ],
+    "text": "A frame starts at least 2 ms after its slot and ends 2 ms before the slot end (a station frame carries at most 15 bytes)."
+   },
+   {
+    "where": "firmware/include/quakenet.h:65",
+    "words": [
+     "below"
+    ],
+    "text": "trigger at 4.0, re-arm below 1.5;"
+   },
+   {
+    "where": "firmware/include/quakenet.h:73",
+    "words": [
+     "below"
+    ],
+    "text": "Health (section 6): flat-line when the Z RMS is below 0.05 mg over 5 s."
+   },
+   {
+    "where": "firmware/include/quakenet.h:78",
+    "words": [
+     "at most"
+    ],
+    "text": "at most 3 retransmissions."
+   },
+   {
+    "where": "firmware/include/quakenet.h:211",
+    "words": [
+     "at least"
+    ],
+    "text": "at least one beacon has arrived"
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "BEACON",
+    "statement": [
+     "problem/problem.md:143"
+    ],
+    "headers": []
+   },
+   {
+    "name": "COUNT",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:109"
+    ],
+    "headers": []
+   },
+   {
+    "name": "CTRL",
+    "statement": [
+     "problem/problem.md:96",
+     "problem/problem.md:105"
+    ],
+    "headers": []
+   },
+   {
+    "name": "HEARTBEAT",
+    "statement": [
+     "problem/problem.md:144"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PERIOD",
+    "statement": [
+     "problem/problem.md:101"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PICK",
+    "statement": [
+     "problem/problem.md:145"
+    ],
+    "headers": []
+   },
+   {
+    "name": "QN_ACCEL_BASE",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:48"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:53"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_CTRL",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:49"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_IRQ",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:55"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_PERIOD",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:54"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_X",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:50"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_Y",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:51"
+    ]
+   },
+   {
+    "name": "QN_ACCEL_Z",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:52"
+    ]
+   },
+   {
+    "name": "QN_AIR_US_PER_BYTE",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:21",
+     "firmware/include/quakenet.h:152"
+    ]
+   },
+   {
+    "name": "QN_BEACON_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:30"
+    ]
+   },
+   {
+    "name": "QN_GUARD_US",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:37"
+    ]
+   },
+   {
+    "name": "QN_HEALTH_RMS_MG",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:75"
+    ]
+   },
+   {
+    "name": "QN_HEALTH_WINDOW_SAMPLES",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:74",
+     "firmware/include/quakenet.h:217"
+    ]
+   },
+   {
+    "name": "QN_HEARTBEAT_EVERY_SF",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:79"
+    ]
+   },
+   {
+    "name": "QN_HEARTBEAT_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:31"
+    ]
+   },
+   {
+    "name": "QN_LTA_SAMPLES",
+    "statement": [
+     "problem/problem.md:239"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:68",
+     "firmware/include/quakenet.h:190"
+    ]
+   },
+   {
+    "name": "QN_MAX_FRAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:19",
+     "firmware/include/quakenet.h:20",
+     "firmware/include/quakenet.h:134"
+    ]
+   },
+   {
+    "name": "QN_MAX_PAYLOAD",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:20",
+     "firmware/include/quakenet.h:106"
+    ]
+   },
+   {
+    "name": "QN_MAX_RETRANSMITS",
+    "statement": [
+     "problem/problem.md:271"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:80"
+    ]
+   },
+   {
+    "name": "QN_ONE_G",
+    "statement": [
+     "problem/problem.md:106"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:60"
+    ]
+   },
+   {
+    "name": "QN_PICK_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:32"
+    ]
+   },
+   {
+    "name": "QN_RATE_HZ",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:59"
+    ]
+   },
+   {
+    "name": "QN_REARM_RATIO",
+    "statement": [
+     "problem/problem.md:238",
+     "problem/problem.md:251"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:70"
+    ]
+   },
+   {
+    "name": "QN_ROLE_ID_MASK",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:45"
+    ]
+   },
+   {
+    "name": "QN_ROLE_ID_SHIFT",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:44"
+    ]
+   },
+   {
+    "name": "QN_ROLE_WORD_ADDR",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:43"
+    ]
+   },
+   {
+    "name": "QN_SLOT_LEAD_US",
+    "statement": [
+     "problem/problem.md:196"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:38"
+    ]
+   },
+   {
+    "name": "QN_SLOT_TAIL_US",
+    "statement": [
+     "problem/problem.md:196"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:39"
+    ]
+   },
+   {
+    "name": "QN_SLOT_US",
+    "statement": [
+     "problem/problem.md:195"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:36"
+    ]
+   },
+   {
+    "name": "QN_STATION_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:58"
+    ]
+   },
+   {
+    "name": "QN_STA_GROUP_DELAY_SAMPLES",
+    "statement": [
+     "problem/problem.md:35",
+     "problem/problem.md:248"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:71"
+    ]
+   },
+   {
+    "name": "QN_STA_SAMPLES",
+    "statement": [
+     "problem/problem.md:243",
+     "problem/problem.md:244"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:67",
+     "firmware/include/quakenet.h:189"
+    ]
+   },
+   {
+    "name": "QN_SUPERFRAME_US",
+    "statement": [
+     "problem/problem.md:30",
+     "problem/problem.md:151",
+     "problem/problem.md:171"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:35"
+    ]
+   },
+   {
+    "name": "QN_SYNC",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:18",
+     "firmware/include/quakenet.h:109",
+     "firmware/include/quakenet.h:134"
+    ]
+   },
+   {
+    "name": "QN_TRIGGER_RATIO",
+    "statement": [
+     "problem/problem.md:237",
+     "problem/problem.md:241",
+     "problem/problem.md:243",
+     "problem/problem.md:245"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:69"
+    ]
+   },
+   {
+    "name": "QN_TYPE_ALERT",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:27"
+    ]
+   },
+   {
+    "name": "QN_TYPE_AMP",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:26"
+    ]
+   },
+   {
+    "name": "QN_TYPE_BEACON",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:23"
+    ]
+   },
+   {
+    "name": "QN_TYPE_CANCEL",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:28"
+    ]
+   },
+   {
+    "name": "QN_TYPE_HEARTBEAT",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:24"
+    ]
+   },
+   {
+    "name": "QN_TYPE_PICK",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:25"
+    ]
+   },
+   {
+    "name": "QUAKENET_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:11",
+     "firmware/include/quakenet.h:12"
+    ]
+   },
+   {
+    "name": "QnAccel",
+    "statement": [
+     "problem/problem.md:91",
+     "problem/problem.md:222"
+    ],
+    "headers": []
+   },
+   {
+    "name": "SAMPLE_RING_LEN",
+    "statement": [
+     "problem/problem.md:118"
+    ],
+    "headers": []
+   },
+   {
+    "name": "X",
+    "statement": [
+     "problem/problem.md:97",
+     "problem/problem.md:109"
+    ],
+    "headers": []
+   },
+   {
+    "name": "Y",
+    "statement": [
+     "problem/problem.md:98",
+     "problem/problem.md:109"
+    ],
+    "headers": []
+   },
+   {
+    "name": "Z",
+    "statement": [
+     "problem/problem.md:99",
+     "problem/problem.md:109"
+    ],
+    "headers": []
+   },
+   {
+    "name": "accel_isr",
+    "statement": [
+     "problem/problem.md:211",
+     "problem/problem.md:222",
+     "problem/problem.md:343"
+    ],
+    "headers": []
+   },
+   {
+    "name": "accel_start_us",
+    "statement": [
+     "problem/problem.md:110",
+     "problem/problem.md:114"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ack_bitmap",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:250"
+    ]
+   },
+   {
+    "name": "anchor_local_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:206"
+    ]
+   },
+   {
+    "name": "armed",
+    "statement": [
+     "problem/problem.md:241",
+     "problem/problem.md:254"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:195"
+    ]
+   },
+   {
+    "name": "beacons",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:207"
+    ]
+   },
+   {
+    "name": "bp2",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:187"
+    ]
+   },
+   {
+    "name": "buf",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:132",
+     "firmware/include/quakenet.h:134",
+     "firmware/include/quakenet.h:137",
+     "firmware/include/quakenet.h:140",
+     "firmware/include/quakenet.h:141",
+     "firmware/include/quakenet.h:142",
+     "firmware/include/quakenet.h:143",
+     "firmware/include/quakenet.h:144",
+     "firmware/include/quakenet.h:145",
+     "firmware/include/quakenet.h:146"
+    ]
+   },
+   {
+    "name": "build",
+    "statement": [
+     "problem/problem.md:294"
+    ],
+    "headers": []
+   },
+   {
+    "name": "bytes",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:150",
+     "firmware/include/quakenet.h:152"
+    ]
+   },
+   {
+    "name": "crc",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:92",
+     "firmware/include/quakenet.h:95",
+     "firmware/include/quakenet.h:97",
+     "firmware/include/quakenet.h:100",
+     "firmware/include/quakenet.h:117",
+     "firmware/include/quakenet.h:119",
+     "firmware/include/quakenet.h:120"
+    ]
+   },
+   {
+    "name": "crc16",
+    "statement": [
+     "problem/problem.md:135"
+    ],
+    "headers": []
+   },
+   {
+    "name": "crc_ok",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:129",
+     "firmware/include/quakenet.h:146"
+    ]
+   },
+   {
+    "name": "ctrl_thread",
+    "statement": [
+     "problem/problem.md:184",
+     "problem/problem.md:346"
+    ],
+    "headers": []
+   },
+   {
+    "name": "data",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:90",
+     "firmware/include/quakenet.h:95"
+    ]
+   },
+   {
+    "name": "detail",
+    "statement": [
+     "problem/problem.md:325"
+    ],
+    "headers": []
+   },
+   {
+    "name": "drift_ppm_x1000",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:205"
+    ]
+   },
+   {
+    "name": "dst",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:103",
+     "firmware/include/quakenet.h:109",
+     "firmware/include/quakenet.h:110",
+     "firmware/include/quakenet.h:111",
+     "firmware/include/quakenet.h:112",
+     "firmware/include/quakenet.h:113",
+     "firmware/include/quakenet.h:115",
+     "firmware/include/quakenet.h:117",
+     "firmware/include/quakenet.h:119",
+     "firmware/include/quakenet.h:120"
+    ]
+   },
+   {
+    "name": "got",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:144",
+     "firmware/include/quakenet.h:146"
+    ]
+   },
+   {
+    "name": "group",
+    "statement": [
+     "problem/problem.md:324"
+    ],
+    "headers": []
+   },
+   {
+    "name": "head",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:210",
+     "firmware/include/quakenet.h:219"
+    ]
+   },
+   {
+    "name": "id",
+    "statement": [
+     "problem/problem.md:324"
+    ],
+    "headers": []
+   },
+   {
+    "name": "is_retransmit",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:251"
+    ]
+   },
+   {
+    "name": "k",
+    "statement": [
+     "problem/problem.md:113",
+     "problem/problem.md:147",
+     "problem/problem.md:148"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_cycle_get_64",
+    "statement": [
+     "problem/problem.md:81"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_sleep",
+    "statement": [
+     "problem/problem.md:332"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_uptime",
+    "statement": [
+     "problem/problem.md:81"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_usleep",
+    "statement": [
+     "problem/problem.md:332"
+    ],
+    "headers": []
+   },
+   {
+    "name": "last_beacon_local_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:212"
+    ]
+   },
+   {
+    "name": "last_beacon_net_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:213"
+    ]
+   },
+   {
+    "name": "last_local_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:209"
+    ]
+   },
+   {
+    "name": "last_off_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:208"
+    ]
+   },
+   {
+    "name": "len",
+    "statement": [
+     "problem/problem.md:128"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:84",
+     "firmware/include/quakenet.h:90",
+     "firmware/include/quakenet.h:94"
+    ]
+   },
+   {
+    "name": "local_rx_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:242"
+    ]
+   },
+   {
+    "name": "local_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:243"
+    ]
+   },
+   {
+    "name": "lta_energy",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:190"
+    ]
+   },
+   {
+    "name": "lta_head",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:191"
+    ]
+   },
+   {
+    "name": "lta_sum",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:192"
+    ]
+   },
+   {
+    "name": "main",
+    "statement": [
+     "problem/problem.md:70",
+     "problem/problem.md:110"
+    ],
+    "headers": []
+   },
+   {
+    "name": "make",
+    "statement": [
+     "problem/problem.md:213"
+    ],
+    "headers": []
+   },
+   {
+    "name": "n",
+    "statement": [
+     "problem/problem.md:253",
+     "problem/problem.md:299"
+    ],
+    "headers": []
+   },
+   {
+    "name": "n7",
+    "statement": [
+     "problem/problem.md:31"
+    ],
+    "headers": []
+   },
+   {
+    "name": "net_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:242"
+    ]
+   },
+   {
+    "name": "now_us",
+    "statement": [
+     "problem/problem.md:80",
+     "problem/problem.md:81"
+    ],
+    "headers": []
+   },
+   {
+    "name": "offset_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:204"
+    ]
+   },
+   {
+    "name": "on_beacon",
+    "statement": [
+     "problem/problem.md:149"
+    ],
+    "headers": []
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:132",
+     "firmware/include/quakenet.h:140",
+     "firmware/include/quakenet.h:141",
+     "firmware/include/quakenet.h:142",
+     "firmware/include/quakenet.h:143",
+     "firmware/include/quakenet.h:144",
+     "firmware/include/quakenet.h:145",
+     "firmware/include/quakenet.h:146"
+    ]
+   },
+   {
+    "name": "passed",
+    "statement": [
+     "problem/problem.md:325"
+    ],
+    "headers": []
+   },
+   {
+    "name": "payload",
+    "statement": [
+     "problem/problem.md:128"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:104",
+     "firmware/include/quakenet.h:115"
+    ]
+   },
+   {
+    "name": "payload_len",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:104",
+     "firmware/include/quakenet.h:106",
+     "firmware/include/quakenet.h:110",
+     "firmware/include/quakenet.h:114",
+     "firmware/include/quakenet.h:117",
+     "firmware/include/quakenet.h:119",
+     "firmware/include/quakenet.h:120",
+     "firmware/include/quakenet.h:121",
+     "firmware/include/quakenet.h:128",
+     "firmware/include/quakenet.h:143",
+     "firmware/include/quakenet.h:144",
+     "firmware/include/quakenet.h:145",
+     "firmware/include/quakenet.h:146"
+    ]
+   },
+   {
+    "name": "pending",
+    "statement": [
+     "problem/problem.md:242",
+     "problem/problem.md:246",
+     "problem/problem.md:253"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:199",
+     "firmware/include/quakenet.h:226"
+    ]
+   },
+   {
+    "name": "pending_n",
+    "statement": [
+     "problem/problem.md:242",
+     "problem/problem.md:244",
+     "problem/problem.md:247",
+     "problem/problem.md:248"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:200"
+    ]
+   },
+   {
+    "name": "pending_sf",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:228"
+    ]
+   },
+   {
+    "name": "pick_n",
+    "statement": [
+     "problem/problem.md:248",
+     "problem/problem.md:254"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:197"
+    ]
+   },
+   {
+    "name": "pick_valid",
+    "statement": [
+     "problem/problem.md:250",
+     "problem/problem.md:254"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:198"
+    ]
+   },
+   {
+    "name": "process_sample",
+    "statement": [
+     "problem/problem.md:117",
+     "problem/problem.md:211",
+     "problem/problem.md:219",
+     "problem/problem.md:236",
+     "problem/problem.md:255"
+    ],
+    "headers": []
+   },
+   {
+    "name": "qn_air_us",
+    "statement": [
+     "problem/problem.md:137"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:150"
+    ]
+   },
+   {
+    "name": "qn_biquad",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:180",
+     "firmware/include/quakenet.h:186",
+     "firmware/include/quakenet.h:187",
+     "firmware/include/quakenet.h:233",
+     "firmware/include/quakenet.h:234",
+     "firmware/include/quakenet.h:235"
+    ]
+   },
+   {
+    "name": "qn_biquad_init_bandpass",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:233"
+    ]
+   },
+   {
+    "name": "qn_biquad_init_highpass",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:234"
+    ]
+   },
+   {
+    "name": "qn_biquad_step",
+    "statement": [
+     "problem/problem.md:37",
+     "problem/problem.md:212"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:235"
+    ]
+   },
+   {
+    "name": "qn_crc16",
+    "statement": [
+     "problem/problem.md:136"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:90",
+     "firmware/include/quakenet.h:117",
+     "firmware/include/quakenet.h:146"
+    ]
+   },
+   {
+    "name": "qn_decoded",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:124",
+     "firmware/include/quakenet.h:132"
+    ]
+   },
+   {
+    "name": "qn_detector",
+    "statement": [
+     "problem/problem.md:253"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:185",
+     "firmware/include/quakenet.h:237",
+     "firmware/include/quakenet.h:239"
+    ]
+   },
+   {
+    "name": "qn_detector_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:237"
+    ]
+   },
+   {
+    "name": "qn_detector_step",
+    "statement": [
+     "problem/problem.md:235",
+     "problem/problem.md:350"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:239"
+    ]
+   },
+   {
+    "name": "qn_frame_build",
+    "statement": [
+     "problem/problem.md:136"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:103"
+    ]
+   },
+   {
+    "name": "qn_frame_decode",
+    "statement": [
+     "problem/problem.md:137"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:132"
+    ]
+   },
+   {
+    "name": "qn_frame_hdr",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:83"
+    ]
+   },
+   {
+    "name": "qn_get_u16",
+    "statement": [
+     "problem/problem.md:134"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:167",
+     "firmware/include/quakenet.h:174"
+    ]
+   },
+   {
+    "name": "qn_get_u32",
+    "statement": [
+     "problem/problem.md:134"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:172"
+    ]
+   },
+   {
+    "name": "qn_health",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:216",
+     "firmware/include/quakenet.h:245",
+     "firmware/include/quakenet.h:246"
+    ]
+   },
+   {
+    "name": "qn_health_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:245"
+    ]
+   },
+   {
+    "name": "qn_health_step",
+    "statement": [
+     "problem/problem.md:258",
+     "problem/problem.md:343"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:246"
+    ]
+   },
+   {
+    "name": "qn_put_u16",
+    "statement": [
+     "problem/problem.md:133"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:155",
+     "firmware/include/quakenet.h:163",
+     "firmware/include/quakenet.h:164"
+    ]
+   },
+   {
+    "name": "qn_put_u32",
+    "statement": [
+     "problem/problem.md:134"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:161"
+    ]
+   },
+   {
+    "name": "qn_retx",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:225",
+     "firmware/include/quakenet.h:248",
+     "firmware/include/quakenet.h:250",
+     "firmware/include/quakenet.h:251"
+    ]
+   },
+   {
+    "name": "qn_retx_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:248"
+    ]
+   },
+   {
+    "name": "qn_retx_on_ack",
+    "statement": [
+     "problem/problem.md:266",
+     "problem/problem.md:347"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:250"
+    ]
+   },
+   {
+    "name": "qn_retx_on_sent",
+    "statement": [
+     "problem/problem.md:266",
+     "problem/problem.md:347"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:251"
+    ]
+   },
+   {
+    "name": "qn_sync",
+    "statement": [
+     "problem/problem.md:230"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:203",
+     "firmware/include/quakenet.h:241",
+     "firmware/include/quakenet.h:242",
+     "firmware/include/quakenet.h:243"
+    ]
+   },
+   {
+    "name": "qn_sync_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:241"
+    ]
+   },
+   {
+    "name": "qn_sync_net_now",
+    "statement": [
+     "problem/problem.md:227",
+     "problem/problem.md:345"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:243"
+    ]
+   },
+   {
+    "name": "qn_sync_on_beacon",
+    "statement": [
+     "problem/problem.md:150",
+     "problem/problem.md:227",
+     "problem/problem.md:345"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:242"
+    ]
+   },
+   {
+    "name": "rate",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:233",
+     "firmware/include/quakenet.h:234"
+    ]
+   },
+   {
+    "name": "retransmit",
+    "statement": [
+     "problem/problem.md:306",
+     "problem/problem.md:340"
+    ],
+    "headers": []
+   },
+   {
+    "name": "retries",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:227"
+    ]
+   },
+   {
+    "name": "rms_mg",
+    "statement": [
+     "problem/problem.md:159",
+     "problem/problem.md:262"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:221"
+    ]
+   },
+   {
+    "name": "rx_net_us",
+    "statement": [
+     "problem/problem.md:150"
+    ],
+    "headers": []
+   },
+   {
+    "name": "rx_t_us",
+    "statement": [
+     "problem/problem.md:84"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sample_index",
+    "statement": [
+     "problem/problem.md:114"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sample_ring",
+    "statement": [
+     "problem/problem.md:116",
+     "problem/problem.md:224"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sample_sem",
+    "statement": [
+     "problem/problem.md:117",
+     "problem/problem.md:224"
+    ],
+    "headers": []
+   },
+   {
+    "name": "send_frame",
+    "statement": [
+     "problem/problem.md:211"
+    ],
+    "headers": []
+   },
+   {
+    "name": "send_now",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:230"
+    ]
+   },
+   {
+    "name": "sensor_thread",
+    "statement": [
+     "problem/problem.md:117",
+     "problem/problem.md:224"
+    ],
+    "headers": []
+   },
+   {
+    "name": "seq",
+    "statement": [
+     "problem/problem.md:128",
+     "problem/problem.md:132",
+     "problem/problem.md:160",
+     "problem/problem.md:189",
+     "problem/problem.md:270",
+     "problem/problem.md:284",
+     "problem/problem.md:307"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:87",
+     "firmware/include/quakenet.h:103",
+     "firmware/include/quakenet.h:113",
+     "firmware/include/quakenet.h:127",
+     "firmware/include/quakenet.h:142",
+     "firmware/include/quakenet.h:229",
+     "firmware/include/quakenet.h:251"
+    ]
+   },
+   {
+    "name": "serve_slot",
+    "statement": [
+     "problem/problem.md:160",
+     "problem/problem.md:184",
+     "problem/problem.md:194",
+     "problem/problem.md:211",
+     "problem/problem.md:265",
+     "problem/problem.md:346",
+     "problem/problem.md:347"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sleep_until",
+    "statement": [
+     "problem/problem.md:183",
+     "problem/problem.md:211",
+     "problem/problem.md:267"
+    ],
+    "headers": []
+   },
+   {
+    "name": "src",
+    "statement": [
+     "problem/problem.md:128",
+     "problem/problem.md:131"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:86",
+     "firmware/include/quakenet.h:103",
+     "firmware/include/quakenet.h:112",
+     "firmware/include/quakenet.h:126",
+     "firmware/include/quakenet.h:141"
+    ]
+   },
+   {
+    "name": "sta_energy",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:189"
+    ]
+   },
+   {
+    "name": "sta_head",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:191"
+    ]
+   },
+   {
+    "name": "sta_sum",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:192"
+    ]
+   },
+   {
+    "name": "station_id",
+    "statement": [
+     "problem/problem.md:270"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:250"
+    ]
+   },
+   {
+    "name": "stm32f4_disco",
+    "statement": [
+     "problem/problem.md:45",
+     "problem/problem.md:209",
+     "problem/problem.md:294"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sum",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:218"
+    ]
+   },
+   {
+    "name": "sum2",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:218"
+    ]
+   },
+   {
+    "name": "synced",
+    "statement": [
+     "problem/problem.md:232"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:211"
+    ]
+   },
+   {
+    "name": "t_first_us",
+    "statement": [
+     "problem/problem.md:150"
+    ],
+    "headers": []
+   },
+   {
+    "name": "trigger_n",
+    "statement": [
+     "problem/problem.md:247",
+     "problem/problem.md:254"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:196"
+    ]
+   },
+   {
+    "name": "triggered",
+    "statement": [
+     "problem/problem.md:253"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:194"
+    ]
+   },
+   {
+    "name": "type",
+    "statement": [
+     "problem/problem.md:128"
+    ],
+    "headers": [
+     "firmware/include/quakenet.h:85",
+     "firmware/include/quakenet.h:103",
+     "firmware/include/quakenet.h:111",
+     "firmware/include/quakenet.h:125",
+     "firmware/include/quakenet.h:140"
+    ]
+   },
+   {
+    "name": "u16",
+    "statement": [
+     "problem/problem.md:143",
+     "problem/problem.md:144",
+     "problem/problem.md:145"
+    ],
+    "headers": []
+   },
+   {
+    "name": "u32",
+    "statement": [
+     "problem/problem.md:143",
+     "problem/problem.md:144",
+     "problem/problem.md:145"
+    ],
+    "headers": []
+   },
+   {
+    "name": "u8",
+    "statement": [
+     "problem/problem.md:143",
+     "problem/problem.md:144"
+    ],
+    "headers": []
+   },
+   {
+    "name": "weight",
+    "statement": [
+     "problem/problem.md:325"
+    ],
+    "headers": []
+   },
+   {
+    "name": "x00u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:49"
+    ]
+   },
+   {
+    "name": "x01u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:23"
+    ]
+   },
+   {
+    "name": "x04u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:50"
+    ]
+   },
+   {
+    "name": "x080FC000u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:43"
+    ]
+   },
+   {
+    "name": "x08u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:51"
+    ]
+   },
+   {
+    "name": "x0Cu",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:52"
+    ]
+   },
+   {
+    "name": "x1021u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:97"
+    ]
+   },
+   {
+    "name": "x10u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:24"
+    ]
+   },
+   {
+    "name": "x11u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:25"
+    ]
+   },
+   {
+    "name": "x12u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:26"
+    ]
+   },
+   {
+    "name": "x14u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:53"
+    ]
+   },
+   {
+    "name": "x18u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:54"
+    ]
+   },
+   {
+    "name": "x20u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:27"
+    ]
+   },
+   {
+    "name": "x21u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:28"
+    ]
+   },
+   {
+    "name": "x50001000u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:48"
+    ]
+   },
+   {
+    "name": "x7Eu",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:18"
+    ]
+   },
+   {
+    "name": "x8000u",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:97"
+    ]
+   },
+   {
+    "name": "xFFFFu",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:92",
+     "firmware/include/quakenet.h:163"
+    ]
+   },
+   {
+    "name": "xFFu",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:45",
+     "firmware/include/quakenet.h:120",
+     "firmware/include/quakenet.h:157"
+    ]
+   },
+   {
+    "name": "z_bandpassed_mg",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:239"
+    ]
+   },
+   {
+    "name": "z_mg",
+    "statement": [],
+    "headers": [
+     "firmware/include/quakenet.h:246"
+    ]
+   }
+  ]
+ }
+}
