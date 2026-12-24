@@ -1,14 +1,16 @@
 # YubiKey level 3: mutation matrix and measurements
 
-**Everything below was measured with the old grader (image yk12 and older): 26 fixed
+**Everything below the first table was measured with the old grader (image yk12 and older): 26 fixed
 requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
-`script_completion`).** The present grader has not run in Renode yet. Its predicted matrix is
-[EXPECTED](../tests/mutations/EXPECTED); the numbers to fill in after the first runs are:
+`script_completion`).** The present grader ran twice on image yk13, built from
+commit 9ba2031 on Renode 1.15.3 (`~/lab-runs/yk13rv`): the reference and the starter did what the
+twin predicted. The matrix of mutants is still a prediction ([EXPECTED](../tests/mutations/EXPECTED),
+[EXPECTED_L4](../tests/mutations/EXPECTED_L4)). The image on the shared base has not been built.
 
 | Quantity | Reference | Starter |
 |---|---|---|
-| checks passed | expected 31 of 31 | expected 22 of 31 |
-| wall time, peak memory, CPU seconds | not measured | not measured |
+| checks passed (yk13) | 31 of 31 | 22 of 31, `YK_SEED=1` |
+| command time, peak memory, CPU seconds (yk13) | 46.6 s, 1.14 GB, 83 | in `starter-s1/metrics.json` |
 | smallest `YK_POWER_ON` that still passes | not measured | - |
 | same verdicts on three runs of one `YK_SEED` | not measured | not measured |
 

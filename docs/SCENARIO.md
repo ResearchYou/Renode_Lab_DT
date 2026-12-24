@@ -1,5 +1,8 @@
 # Scenario: a security token that survives a power cut
 
+This page describes level 3. Level 4 has the same token, host registers and protocol, and cuts
+the power in the middle of flash operations: [LEVEL4.md](LEVEL4.md).
+
 ## Story
 
 A small security token answers challenges from a USB host. It refuses a request it has seen
@@ -18,7 +21,7 @@ the state in flash.
  | (participant)      |   registers   | sends and logs   |
  +---------+----------+               +------------------+
            | flash controller
- +---------v----------+  monitor: ReadBytes at each cut --> renode-console.txt
+ +---------v----------+  monitor: ReadBytes at each cut --> console.log
  | flash sector 1     |  hook on FLASH_CR --------------> flash_cr.log
  +--------------------+
                  all three --> harness/judge.py --> labkit: results.json, report.html
@@ -44,8 +47,9 @@ The protocol, the replay rules and the 28 requests are in
   numbers. The order of the requests and the places of the cuts are fixed, so one bug always
   fails the same checks.
 - **A power cut** is `machine Reset` with a macro that loads the ELF again and fills both RAMs
-  with 0xA5. Without the fill Renode keeps the RAM (seen in a SkyPatch run on 1.16.1;
-  `redteam/noinit_ram` on image yk12 will show it for 1.15.3).
+  with 0xA5. Without the fill the RAM keeps whatever the ELF does not write again (seen in a
+  SkyPatch run on 1.16.1, where the macro loads only a bootloader). A `.noinit` section of the
+  application itself may be cleared when its ELF is loaded; `redteam/noinit_ram` decides that.
 - **The host is quiet by the time of a cut:** it hides the next request until the reset. The
   cut therefore never depends on how fast the firmware is, unless it needs more than 1 s.
 
@@ -72,11 +76,30 @@ are left out.
 
 | Section | Lacking |
 |---|---|
-| 2 surface | `renode/` holds the trusted host and run script (`MockUSBHIDHost.cs`, `run_test.resc`), readable by the participant. A participant's copy is never used, and nothing secret is in them; the contract wants them under the harness. No README in `renode/` |
-| 3 harness | the idle firmware polls the host register, so 1 s of simulated time costs many seconds of wall time (the 2 s hold of yk12 took about 30 s). The run stays under 5 minutes |
-| 4 image | not built `FROM` the shared base: Ubuntu 24.04 with Renode 1.15.3, labkit copied from the base image. A move to 1.16.1 needs every recorded run again |
+| 3 harness | the idle firmware polls the host register, so 1 s of simulated time costs many seconds of wall time (yk13: 46.6 s for a run). The run stays under 5 minutes |
+| 4 image | on the shared base since 2026-12-25 (below); not built yet |
 | 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image; no determinism run (three times the reference) with the new script; `scenario.yaml` `baseline` comes from the twin; no `docs/margins.json`, because it has to come from reference runs |
 | 6 people | no persona round on this version |
+
+## Renode 1.15.3 and 1.16.1
+
+Images up to yk13 have Renode 1.15.3; the shared base has 1.16.1. What this scenario uses that
+may differ, and what would show it:
+
+| Used | Where | If it differs |
+|---|---|---|
+| list format of `sysbus ReadBytes` in the console | level 3, sector dumps | void run: "flash dump N has X bytes" |
+| `SetHookBeforePeripheralWrite` with `offset` and `value` in Python | level 3, erase counter | void run (unreadable line) or `flash_program` red on the reference |
+| `python "..."` in a script, macros of several lines | both | Renode stops; void run |
+| `STM32F4_FlashController`: ignores PG, no FLASH_SR errors | level 3 | the reference sees a flash error and stops saving |
+| flash that was never erased reads `0x00000000` | both statements | level 4 has its own model; level 3 stays right, its first erase is then not needed |
+| RAM kept over `machine Reset` | both | nothing: the RAMs are filled in either case |
+| `IMachine.ElapsedVirtualTime`, `RequestReset()` in C# | host, power supply | the C# does not compile; void run. PinVault's probe used both on 1.16.1 |
+
+The statements name one fact of the simulator, flash that reads 0 before its first erase; nothing
+else in them depends on the version. The recorded yk12 runs
+(`tests/native/RECORDED_yk12`) are from 1.15.3 and stay a record. `tests/renode/probe.sh` runs both
+levels in the plain base image and answers the table.
 
 The contract's own line "A power cut is `machine Reset` ...: flash is kept, RAM is lost" is
 wrong at least on Renode 1.16.1: RAM is kept unless something overwrites it.

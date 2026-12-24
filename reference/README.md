@@ -1,4 +1,6 @@
-# Reference solution: level 3 (persistence across power cuts)
+# Reference solutions
+
+## Level 3: `firmware/`
 
 `firmware/` is the starter with `persist_state` and `restore_state` written; everything else
 is the same.
@@ -17,3 +19,15 @@ lab run --image renode-lab/yubikey:<tag> --firmware reference/firmware --cpu 2 -
 ```
 
 The run must exit 0 with 31 of 31 checks passed.
+
+## Level 4: `firmware-l4/`
+
+The starter `firmware-l4/` with the same two functions changed:
+
+- `persist_state` goes on in the sector that holds the newest record and skips torn slots. When the
+  sector is full it erases the *other* one and writes the new record there.
+- `restore_state` looks at both sectors for the highest counter and only reads. It erases sector 1
+  when there is no valid record at all.
+
+The run must exit 0 with 15 of 15 checks passed (`--env LAB_LEVEL=4` on a level 3 image).
+Other correct designs: `tests/designs/`.
