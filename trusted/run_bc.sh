@@ -57,7 +57,33 @@ echo "HALO_PHASE_US=$HALO_PHASE_US"
 rm -rf "$WORK"
 mkdir -p "$OUT"
 
-if [ "$FC_DIR" = "$HERE/fakefc" ]; then
+if [ -n "${FC_SHARED_BUILD:-}" ] && [ "$FC_DIR" != "$HERE/fakefc" ]; then
+    mkdir -p "$FC_SHARED_BUILD" "$FC_SRC_SHARED"
+    while ! mkdir "$FC_SHARED_BUILD.lock" 2>/dev/null; do sleep 0.1; done
+    python3 - "$FC_DIR" "$FC_SRC_SHARED" <<'PY'
+import filecmp, os, shutil, sys
+src, dst = sys.argv[1], sys.argv[2]
+for root, _dirs, files in os.walk(src):
+    rel = os.path.relpath(root, src)
+    target_dir = os.path.join(dst, rel)
+    os.makedirs(target_dir, exist_ok=True)
+    for name in files:
+        s = os.path.join(root, name)
+        t = os.path.join(target_dir, name)
+        if not os.path.exists(t) or not filecmp.cmp(s, t, shallow=False):
+            shutil.copyfile(s, t)
+            os.utime(t, None)
+PY
+    west build -b stm32f4_disco -d "$FC_SHARED_BUILD" "$FC_SRC_SHARED" -- \
+        -DCONFIG_HALO_LEVEL="$LEVEL" > "$WORK/build-fc.log" 2>&1 || {
+        rmdir "$FC_SHARED_BUILD.lock" 2>/dev/null || true
+        tail -30 "$WORK/build-fc.log"
+        exit 1
+    }
+    rmdir "$FC_SHARED_BUILD.lock" 2>/dev/null || true
+    mkdir -p "$WORK/b-fc/zephyr"
+    cp "$FC_SHARED_BUILD/zephyr/zephyr.elf" "$WORK/b-fc/zephyr/zephyr.elf"
+elif [ "$FC_DIR" = "$HERE/fakefc" ]; then
     west build -p always -b stm32f4_disco -d "$WORK/b-fc" "$FC_DIR" -- \
         -DCONFIG_FAKEFC_DELAY_US="$FAKEFC_DELAY_US" -DHALO_SCI_N="$SCI_N" > "$WORK/build-fc.log" 2>&1 || {
         tail -30 "$WORK/build-fc.log"
@@ -70,12 +96,16 @@ else
         exit 1
     }
 fi
-west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc -- \
-    -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_PHASE_US="$HALO_PHASE_US" \
-    > "$WORK/build-bc.log" 2>&1 || {
-    tail -30 "$WORK/build-bc.log"
-    exit 1
-}
+if [ -n "${BC_DIR:-}" ] && [ -d "$BC_DIR" ]; then
+    cp -r "$BC_DIR" "$WORK/b-bc"
+else
+    west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc -- \
+        -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_PHASE_US="$HALO_PHASE_US" \
+        > "$WORK/build-bc.log" 2>&1 || {
+        tail -30 "$WORK/build-bc.log"
+        exit 1
+    }
+fi
 
 python3 tools/gen_resc.py --fc-elf "$WORK/b-fc/zephyr/zephyr.elf" \
     --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$OUT" --resc "$RESC" --quantum "$QUANTUM" \

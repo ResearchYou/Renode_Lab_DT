@@ -34,8 +34,10 @@ void plan_build_events_phase(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_u
 {
 #if CONFIG_HALO_LEVEL == 1
     static const uint32_t cal_us[PLAN_CAL_COUNT] = {3000000u, 3500000u, 4000000u};
-    /* Level 1: 12 TRACE requests, no PARAM_SET (cover the 6.0 s frame at 1.6 ms spacing). */
-    static const uint8_t ops[1] = {HALO_OP_TRACE};
+    /* Level 1: 8 TRACE requests covering the 6.0 s frame then 4 NOP, no PARAM_SET. */
+    static const uint8_t ops[12] = {HALO_OP_TRACE, HALO_OP_TRACE, HALO_OP_TRACE, HALO_OP_TRACE,
+                                    HALO_OP_TRACE, HALO_OP_TRACE, HALO_OP_TRACE, HALO_OP_TRACE,
+                                    HALO_OP_NOP, HALO_OP_NOP, HALO_OP_NOP, HALO_OP_NOP};
 #else
     static const uint32_t cal_us[PLAN_CAL_COUNT] = {3000000u, 3500000u, 4000000u, 8500000u};
     /* PARAM_SET, PARAM_SET, NOP, CAL repeating before the tail TRACE requests. */

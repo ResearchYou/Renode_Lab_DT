@@ -225,13 +225,13 @@ The three bugs (all in participant code, none commented):
   `k_mutex_lock(&log_lock, K_FOREVER)` inside `halolink_isr()`, which works here only by
   accident (uncontended lock); it belongs to B3 and is fixed by moving command execution to
   the uplink thread. With the mutex/short-section fix alone, the TRACE burst around 7.5 s
-  and the TRACE at 9.5 s make HK late (`hc12-pmin-l2`, and the phase sweep measured the hull at 8 phases); in the starter the CAL stalls mask the burst. Fix: the ISR queues the
+  and the TRACE at 9.5 s make HK late (`hc12-pmin-l2`, and the phase sweep measured the offset at 8 phases); in the starter the CAL stalls mask the burst. Fix: the ISR queues the
   bytes or frames (`k_msgq`, ring buffer) and an `uplink` thread below `bus_sched` executes
   them; ACKs may take up to 50 ms.
 
-Level 1 (course lab): no DUMP_LOG in the plan, 12 TRACE requests one every 1.6 ms without
+Level 1 (course lab): no DUMP_LOG in the plan, 12 CMD, 8 TRACE then 4 NOP, one every 1.4 ms without
 PARAM_SET; the starter fails `hk-deadline` and `hk-latency` (`hc12-starter-l1`). Level 2
-(hackathon): adds the dense PARAM_SET burst, DUMP_LOG and 15 tail TRACE requests covering
+(hackathon): adds the dense PARAM_SET burst, DUMP_LOG and 6 tail TRACE requests covering
 the 7.5 s frame, and ships all three (`hc12-starter-l2`).
 
 ## 5. The flight plan (trusted, BC schedule, `trusted/bc/plan.c`)
@@ -242,7 +242,7 @@ the 7.5 s frame, and ships all three (`hc12-starter-l2`).
 | 0.5-2.0 s | nominal: SYNC, meteo, 1 SCI every 200 ms |
 | 2.0-6.0 s | science pass: 1 SCI every 20 ms (200 blocks, telemetry at 40-60 % CPU) |
 | 3.0, 3.5, 4.0 s | CAL (B1 window) |
-| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: 12 TRACE requests, no PARAM_SET, one per 1.6 ms from 6.0 s); at level 2 ids 114-128 are 15 TRACE requests one per 1.6 ms from 7.4995 s, covering the 7.5 s frame |
+| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: 12 CMD, 8 TRACE then 4 NOP, no PARAM_SET, one per 1.4 ms from 6.0 s); at level 2 ids 123-128 are 6 TRACE requests one per 1.4 ms from 7.4995 s, covering the 7.5 s frame |
 | 7.0 s | DUMP_LOG (level 2 only) |
 | 8.0-9.0 s | science pass 2 with a CAL at 8.5 s and a DUMP_LOG at 8.6 s (level 2) |
 | 9.5 s | TRACE |
@@ -266,7 +266,7 @@ about 41 % of raw after the shipped coder).
 | Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
 | Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c`; section 3a gives the full 2048-sample coder contract |
 | Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
-| Command burst | level 2: 128 CMD, ids 1-113 one every 3 ms from 6.0 s and ids 114-128 fifteen TRACE requests one per 1.6 ms from 7.4995 s; level 1: 12 TRACE requests one per 1.6 ms from 6.0 s | `trusted/bc/src/plan.c` |
+| Command burst | level 2: 128 CMD, ids 1-122 one every 3 ms from 6.0 s and ids 123-128 six TRACE requests one per 1.4 ms from 7.4995 s; level 1: 12 CMD, 8 TRACE then 4 NOP, one per 1.4 ms from 6.0 s | `trusted/bc/src/plan.c` |
 | ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
 | DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
 | TRACE | request at 9.5 s; reply 64 events, monotonic, known kinds/thread ids, paired ISR | check `trace` |

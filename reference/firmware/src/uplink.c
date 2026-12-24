@@ -93,17 +93,17 @@ static bool tx_put(const uint8_t *frame, size_t len, bool wait)
  * halolink handler (ACK, LOG, TRACE) fit in the small ISR buffer. */
 static uint8_t tx_frame_thread[HALO_MAX_FRAME];
 static uint8_t tx_frame_isr[HALO_OVERHEAD + HALO_TRACE_MAX_LEN];
-
+K_MUTEX_DEFINE(tx_frame_lock);
+/* serialise the thread callers on the shared tx_frame_thread buffer */
 void halolink_send(uint8_t type, const uint8_t *payload, size_t len)
 {
     bool isr = k_is_in_isr();
     uint8_t *frame = isr ? tx_frame_isr : tx_frame_thread;
     size_t cap = isr ? sizeof(tx_frame_isr) : sizeof(tx_frame_thread);
+    if (!isr) k_mutex_lock(&tx_frame_lock, K_FOREVER);
     size_t n = halo_frame_build(type, payload, len, frame, cap);
-
-    if (n > 0u) {
-        tx_put(frame, n, !isr);
-    }
+    if (n > 0u) tx_put(frame, n, !isr);
+    if (!isr) k_mutex_unlock(&tx_frame_lock);
 }
 
 void uplink_send_ack(uint16_t id, uint8_t status)
