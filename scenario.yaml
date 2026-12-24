@@ -1,0 +1,67 @@
+id: vangate
+title: "VanGate: CAN body gateway for an electric delivery van"
+hardware:
+  - 5x STM32F4 Discovery (Cortex-M4F) under Renode: n0 VCU, n1 BMS+ABS, n2 gateway (participant), n3 body controller, n4 OBD dongle + workshop tester
+  - two CAN buses at 500 kbit/s (Renode CAN hubs pt and body), 100 us quantum
+  - USART2 debug console on each node (n2's console is the participant's, never graded)
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes:
+  novice: 240
+  intermediate: 150
+  expert: 90
+levels:
+  1:
+    difficulty: 2
+    estimated_minutes:
+      novice: 150
+      intermediate: 90
+      expert: 60
+  2:
+    difficulty: 3
+    estimated_minutes:
+      novice: 240
+      intermediate: 150
+      expert: 90
+learning_goals:
+  - Pack and repack Motorola (big-endian) powertrain signals and Intel (little-endian) body signals, with scaling, rounding, saturation and signed values.
+  - Validate AUTOSAR-style E2E protection (CRC-8 SAE J1850 over data id + payload, 4-bit alive counter) and count drops per message and cause.
+  - Implement the 0x101 timeout and two-good-frame recovery state machine.
+  - Route 0x310 doors to 0x210 with a 20 ms latency bound and a periodic keep-alive.
+  - Keep a firewall that ignores body-bus frames with powertrain ids and forwards only own frames.
+  - At level 2 implement ISO 15765-2 reassembly/segmentation and a UDS server (0x10, 0x22, 0x27, 0x2E with NRCs, lockout and S3).
+  - Read the trusted bus timeline, cluster-vs-truth charts and UDS transcript to diagnose failed checks.
+prerequisites:
+  - C programming with fixed-width integers, bit operations and byte order.
+  - Zephyr 4.4.1 build workflow and CAN frame basics.
+  - State machines and seeded pseudo-random number generation.
+  - ISO 15765-2 and UDS basics (level 2).
+checks:
+  - build
+  - native-tests
+  - cluster-period
+  - signal-packing
+  - door-routing
+  - e2e-drop
+  - timeout
+  - firewall
+  - uds-session
+  - uds-read
+  - uds-security
+  - uds-timing
+  - no-flood
+checks_level1:
+  - build
+  - native-tests
+  - cluster-period
+  - signal-packing
+  - door-routing
+  - e2e-drop
+  - timeout
+  - firewall
+  - uds-session
+  - uds-read
+  - uds-timing
+  - no-flood
+baseline:
+  - build

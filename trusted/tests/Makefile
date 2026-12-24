@@ -1,12 +1,12 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2
-CPPFLAGS += -I../common -I../../reference/gw
+CPPFLAGS += -I../common -I../../reference/firmware/include
 
 COMMON = ../common/vg_codec.c
 ISOTP = ../common/vg_isotp.c
 HEADERS = ../common/vg_codec.h ../common/vangate_dbc.h ../common/vg_isotp.h
-GW_COMMON = ../../reference/gw/gw_e2e.c ../../reference/gw/gw_cluster.c ../../reference/gw/gw_doors.c
-GW_HEADERS = ../../reference/gw/gw_e2e.h ../../reference/gw/gw_cluster.h ../../reference/gw/gw_doors.h
+GW_COMMON = ../../reference/firmware/src/gw_e2e.c ../../reference/firmware/src/gw_cluster.c ../../reference/firmware/src/gw_doors.c
+GW_HEADERS = ../../reference/firmware/include/gw_e2e.h ../../reference/firmware/include/gw_cluster.h ../../reference/firmware/include/gw_doors.h
 
 all: test_main vg_cli test_gw gw_cli test_isotp test_uds
 
@@ -25,8 +25,8 @@ gw_cli: gw_cli.c $(COMMON) $(HEADERS) $(GW_COMMON) $(GW_HEADERS)
 test_isotp: test_isotp.c $(ISOTP) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_isotp.c $(ISOTP)
 
-test_uds: test_uds.c ../../reference/gw/gw_uds.c ../../reference/gw/gw_uds.h ../../reference/gw/gw_seedkey.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_uds.c ../../reference/gw/gw_uds.c
+test_uds: test_uds.c ../../reference/firmware/src/gw_uds.c ../../reference/firmware/include/gw_uds.h ../../reference/firmware/include/gw_seedkey.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_uds.c ../../reference/firmware/src/gw_uds.c
 
 check: test_main test_gw test_isotp test_uds
 	./test_main

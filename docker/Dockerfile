@@ -1,59 +1,63 @@
-# ── Stage 1: Build Vue report template ──
-FROM node:20-alpine AS report-build
-WORKDIR /app
-COPY report-app/package.json report-app/package-lock.json ./
-RUN npm ci
-COPY report-app/ .
-RUN npm run build
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
 
-# ── Stage 2: Digital twin runtime ──
-FROM ubuntu:24.04
+ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
-ARG RENODE_VERSION=1.15.3
-ARG PICO_SDK_VERSION=1.5.1
+# Scenario level (1 = course lab requirements 1-4 + single-frame UDS; 2 = hackathon, all).
+ARG VG_LEVEL=2
+ENV VG_LEVEL=${VG_LEVEL}
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV PICO_SDK_PATH=/opt/pico-sdk
-ENV PATH="/opt/renode:${PATH}"
-
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc-arm-none-eabi \
-    libnewlib-arm-none-eabi \
-    libstdc++-arm-none-eabi-newlib \
-    cmake \
-    build-essential \
-    git \
-    python3 \
-    python3-matplotlib \
-    wget \
-    ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Renode portable (includes its own Mono runtime)
-RUN wget -q https://github.com/renode/renode/releases/download/v${RENODE_VERSION}/renode-${RENODE_VERSION}.linux-portable.tar.gz \
-    && mkdir -p /opt/renode \
-    && tar xzf renode-${RENODE_VERSION}.linux-portable.tar.gz -C /opt/renode --strip-components=1 \
-    && rm renode-${RENODE_VERSION}.linux-portable.tar.gz
-
-# Clone Pico SDK
-RUN git clone --depth 1 --branch ${PICO_SDK_VERSION} \
-    https://github.com/raspberrypi/pico-sdk.git ${PICO_SDK_PATH} \
-    && cd ${PICO_SDK_PATH} \
-    && git submodule update --init --depth 1
-
-# Clone community RP2040 Renode support
-RUN git clone --depth 1 https://github.com/matgla/Renode_RP2040.git /opt/renode-rp2040
-
-# Create working directories
-RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode
+RUN mkdir -p /workspace/firmware /workspace/firmware_seed /workspace/problem_seed \
+    /workspace/renode /workspace/scripts /workspace/harness /workspace/output
 
 WORKDIR /workspace
 
+COPY trusted/common/ /workspace/harness/common/
+COPY trusted/node/ /workspace/harness/node/
+COPY trusted/tools/ /workspace/harness/tools/
+COPY trusted/native/ /workspace/harness/native/
+COPY trusted/renode/LabSTMCAN.cs /workspace/harness/renode/LabSTMCAN.cs
+COPY trusted/harness/ /workspace/harness/harness/
 COPY docker/scripts/ /workspace/scripts/
-COPY renode/ /workspace/renode/
+COPY firmware/ /workspace/firmware_seed/
 COPY firmware/ /workspace/firmware/
-COPY --from=report-build /app/dist/index.html /workspace/scripts/report_template.html
-RUN chmod +x /workspace/scripts/*.sh
+COPY ide/problem/ /workspace/problem_seed/
+COPY renode/ /workspace/renode/
+
+# Per-image seed/key constant: generated here, read by the trusted node build and copied
+# into the participant build copy at run time. It is not in git.
+RUN mkdir -p /workspace/harness/include \
+    && python3 - <<'PY'
+import secrets
+c = secrets.randbits(32)
+with open('/workspace/harness/include/gw_seedkey_const.h', 'w') as f:
+    f.write('#ifndef GW_KEY_CONST\n#define GW_KEY_CONST 0x%08Xu\n#endif\n' % c)
+PY
+RUN cp /workspace/harness/include/gw_seedkey_const.h /workspace/harness/common/gw_seedkey_const.h
+
+# Trusted node ELF (n0, n1, n3, n4): built once at image build, never rebuilt in a run.
+RUN west build -p always -b stm32f4_disco -d /tmp/vg-node /workspace/harness/node -- \
+        -DUSER_CACHE_DIR=/tmp/vg-zcache > /tmp/vg-node.log 2>&1 \
+    && cp /tmp/vg-node/zephyr/zephyr.elf /workspace/harness/node.elf \
+    && rm -rf /tmp/vg-node /tmp/vg-zcache /tmp/vg-node.log
+
+# Level marker and level-specific statement in problem_seed.
+RUN case "${VG_LEVEL}" in \
+      1) printf '%s\n' 'This session runs level 1 (course lab): requirements 1-4 of SPEC section 4 and UDS limited to single frames (0x10 session control and 0x22 F195). The tester sends only those UDS steps and the 12 level-1 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
+      2) printf '%s\n' 'This session runs level 2 (hackathon): everything in level 1 plus ISO-TP multi-frame diagnostics, security access and 0x2E. All 13 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
+      *) echo "VG_LEVEL must be 1 or 2" >&2; exit 1 ;; \
+    esac
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends util-linux procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && chmod +x /workspace/scripts/*.sh /workspace/harness/harness/*.sh /workspace/harness/tools/*.sh \
+       /workspace/harness/tools/*.py /workspace/harness/harness/*.py \
+    && chown -R root:root /workspace/harness /workspace/scripts /workspace/firmware_seed \
+       /workspace/problem_seed /workspace/renode /workspace/firmware \
+    && chmod -R go-w /workspace/harness /workspace/scripts /workspace/firmware_seed \
+       /workspace/problem_seed /workspace/renode /workspace/firmware \
+    && chown -R 65534:65534 /workspace/output \
+    && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
+    && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
 
 ENTRYPOINT ["/bin/bash"]

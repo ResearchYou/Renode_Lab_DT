@@ -28,6 +28,7 @@
 
 #define ROLE_ADDR 0x080FC000u
 #define SEED_ADDR 0x080FC004u
+#define LEVEL_ADDR 0x080FC008u
 #define ROLE_VCU 0u
 #define ROLE_BMS_ABS 1u
 #define ROLE_BODY 3u
@@ -39,6 +40,7 @@
 static const struct device *const can = DEVICE_DT_GET(DT_NODELABEL(can1));
 static uint8_t node_role;
 static uint32_t run_seed;
+static uint8_t node_level;
 
 struct uds_rx_msg {
     uint32_t id;
@@ -679,8 +681,8 @@ static void run_tester(void)
         }
     }
     k_sleep(K_MSEC(20));
-    /* 0x22 F190 VIN (multi-frame) */
-    {
+    if (node_level != 1u) {
+        /* 0x22 F190 VIN (multi-frame, level 2 only) */
         const uint8_t req[] = {0x22u, 0xF1u, 0x90u};
 
         last_request_t = now_us();
@@ -693,8 +695,8 @@ static void run_tester(void)
                           nrc_result(resp, resp_len, result, sizeof(result)), cf_gaps,
                           cf_gap_count);
         }
+        k_sleep(K_MSEC(20));
     }
-    k_sleep(K_MSEC(20));
     /* 0x22 F195 software version */
     {
         const uint8_t req[] = {0x22u, 0xF1u, 0x95u};
@@ -710,6 +712,9 @@ static void run_tester(void)
         }
     }
     k_sleep(K_MSEC(20));
+    if (node_level == 1u) {
+        return;
+    }
     /* 0x2E while extended but locked: NRC 0x33 */
     {
         const uint8_t req[] = {0x2Eu, 0xD0u, 0x10u, 0x00u, 0x05u};
@@ -915,9 +920,10 @@ int main(void)
 
     node_role = (uint8_t)(*(volatile const uint32_t *)ROLE_ADDR & 0xFFu);
     run_seed = *(volatile const uint32_t *)SEED_ADDR;
+    node_level = (uint8_t)(*(volatile const uint32_t *)LEVEL_ADDR & 0xFFu);
     rc = can_start_node();
-    log_line("BOOT t=%llu role=%u seed=%u can_rc=%d", (unsigned long long)now_us(),
-             (unsigned)node_role, (unsigned)run_seed, rc);
+    log_line("BOOT t=%llu role=%u seed=%u level=%u can_rc=%d", (unsigned long long)now_us(),
+             (unsigned)node_role, (unsigned)run_seed, (unsigned)node_level, rc);
     if (rc != 0 || !device_is_ready(can)) {
         log_line("CAN_ERR t=%llu rc=%d ready=%d", (unsigned long long)now_us(), rc,
                  device_is_ready(can));

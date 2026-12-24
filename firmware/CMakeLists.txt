@@ -1,21 +1,21 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.20.0)
 
-include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(vangate_gateway)
 
-project(digital_twin_poc C CXX ASM)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
+set(GW_PHASE_US 0 CACHE STRING "Shift of the 50 ms 0x300 cycle in microseconds")
+set(VG_LEVEL 2 CACHE STRING "Scenario level (1 course lab, 2 hackathon)")
 
-pico_sdk_init()
-
-add_executable(firmware main.c)
-
-target_link_libraries(firmware
-    pico_stdlib
+target_sources(app PRIVATE
+    src/main.c
+    src/vg_can.c
+    src/vg_log.c
+    src/vg_codec.c
+    src/gw_e2e.c
+    src/gw_cluster.c
+    src/gw_doors.c
+    src/gw_isotp.c
+    src/gw_uds.c
 )
-
-# Route stdio to UART (not USB) for Renode compatibility
-pico_enable_stdio_uart(firmware 1)
-pico_enable_stdio_usb(firmware 0)
-
-pico_add_extra_outputs(firmware)
+target_include_directories(app PRIVATE include src)
+target_compile_definitions(app PRIVATE GW_PHASE_US=${GW_PHASE_US} VG_LEVEL=${VG_LEVEL})

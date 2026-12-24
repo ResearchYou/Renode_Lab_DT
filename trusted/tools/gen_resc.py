@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROLE_ADDR = 0x080FC000
 SEED_ADDR = 0x080FC004
+LEVEL_ADDR = 0x080FC008
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 CAN_MCR_ADDRS = (0x40006400, 0x40006800)
@@ -66,7 +67,7 @@ def prepare_platform(out_dir: Path, model_src: Path) -> tuple[Path, Path]:
 
 
 def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_dir: Path,
-                 board: Path, model: Path) -> str:
+                 board: Path, model: Path, level: int = 2) -> str:
     lines: list[str] = []
     lines.append(f"# VanGate shift seed {seed}, {seconds} virtual seconds")
     lines.append(f"include @{model}")
@@ -89,6 +90,7 @@ def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_di
         if name in ROLE_WORDS:
             lines.append(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {ROLE_WORDS[name]}")
         lines.append(f"sysbus WriteDoubleWord 0x{SEED_ADDR:08X} {seed}")
+        lines.append(f"sysbus WriteDoubleWord 0x{LEVEL_ADDR:08X} {level}")
         lines.append(f"sysbus.usart2 CreateFileBackend @{out_dir / (name + '.log')} true")
     lines.append("emulation SetGlobalSerialExecution true")
     lines.append('emulation CreateCANHub "pt"')
@@ -140,7 +142,9 @@ def main() -> int:
         parser.error("no node ELF found (set VG_NODE_ELF, or build trusted/node first)")
     model_src = Path(__file__).resolve().parent.parent / "renode/LabSTMCAN.cs"
     board, model = prepare_platform(out_dir, model_src)
-    script = build_script(args.seed, args.seconds, node_elf_path, gw_elf, out_dir, board, model)
+    import os as _os
+    level = int(_os.environ.get("VG_LEVEL", "2"))
+    script = build_script(args.seed, args.seconds, node_elf_path, gw_elf, out_dir, board, model, level)
     path = out_dir / "vangate.resc"
     path.write_text(script)
     meta_path = out_dir / "meta.json"
@@ -150,7 +154,7 @@ def main() -> int:
             meta = json.loads(meta_path.read_text())
         except json.JSONDecodeError:
             meta = {}
-    meta.update({"seed": args.seed, "seconds": args.seconds})
+    meta.update({"seed": args.seed, "seconds": args.seconds, "level": level})
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
     print(path)
     return 0
