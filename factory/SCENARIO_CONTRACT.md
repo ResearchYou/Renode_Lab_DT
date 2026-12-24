@@ -177,3 +177,21 @@ and `min`):
   the range the quantity can take, and divide by that. The gate recomputes the margin.
 - `not_numeric` lists the checks without a numeric limit, so every check is accounted for.
 - `check`, `quantity`, `unit`, `sense`, `limit`, `worst`, `draws` and `margin` are required.
+
+## 8. Participant code outside the emulated run
+
+The build and the host suite execute the participant's code natively in the grading container.
+[kit/SANDBOX.md](kit/SANDBOX.md) has the order of an entrypoint and the reasons.
+
+- It runs as a user of its own through `labkit.sandbox`, never as root. That user can write one
+  scratch directory and a pipe, and cannot read the harness, expected values, seeds, plans, the
+  reference or the mutants. Secrets are drawn after its last process is dead.
+- No verdict, count or summary comes from a process that holds participant code, nor from text the
+  firmware prints. A host suite returns raw values and `labkit.hostjudge` compares them.
+- Before the emulated run every process of that user is killed and checked dead, and the trusted
+  files are compared with the record taken before. A difference fails the check `trusted-inputs`.
+- Root opens no file by name in a directory that user can write; it uses `Sandbox.fetch`.
+- A red build or a red host suite ends the run there: `Results.stop_after` writes the other checks
+  as not run, and the exit code is 1.
+- The mutants include one that forges the host suite, one build file that writes to the harness and
+  one process that outlives the build; each fails a check.
