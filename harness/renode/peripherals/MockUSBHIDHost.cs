@@ -45,6 +45,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // The power was cut before the token had answered: no further request is sent.
         private bool stopped;
 
+        private readonly IMachine machine;
+
+        public MockUSBHIDHost(IMachine machine)
+        {
+            this.machine = machine;
+        }
+
         public long Size => 0x300;
 
         // One request per line: LABEL TOUCH CUT_AFTER FRAME, the frame as 128 hex digits.
@@ -67,7 +74,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 script.Add(new ScriptedRequest(part[0], part[1] == "1", part[2] == "1", frame));
             }
             index = 0;
-            this.Log(LogLevel.Info, "MOCK_USB_HOST: SCRIPT rows={0}", script.Count);
+            Report("SCRIPT rows={0}", script.Count);
             Present();
         }
 
@@ -133,7 +140,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 holding = false;
                 started = false;
-                this.Log(LogLevel.Info, "MOCK_USB_HOST: RESUME row={0} label={1}", index + 1,
+                Report("RESUME row={0} label={1}", index + 1,
                     script[index].Label);
                 Present();
                 return;
@@ -147,7 +154,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 stopped = true;
                 waiting = false;
                 outReady = false;
-                this.Log(LogLevel.Info, "MOCK_USB_HOST: LATE row={0} label={1}", index + 1,
+                Report("LATE row={0} label={1}", index + 1,
                     script[index].Label);
                 return;
             }
@@ -158,10 +165,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             if(!waiting)
             {
-                this.Log(LogLevel.Info, "MOCK_USB_HOST: UNASKED frame={0}", Hex(inReport));
+                Report("UNASKED frame={0}", Hex(inReport));
                 return;
             }
-            this.Log(LogLevel.Info, "MOCK_USB_HOST: IN row={0} label={1} frame={2}", index + 1,
+            Report("IN row={0} label={1} frame={2}", index + 1,
                 script[index].Label, Hex(inReport));
 
             var cut = script[index].CutAfter;
@@ -173,14 +180,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(index >= script.Count)
             {
                 done = true;
-                this.Log(LogLevel.Info, "MOCK_USB_HOST: SCRIPT_DONE");
+                Report("SCRIPT_DONE");
                 return;
             }
             if(cut)
             {
                 // The next request stays invisible until the power is back.
                 holding = true;
-                this.Log(LogLevel.Info, "MOCK_USB_HOST: HOLD after={0}", index);
+                Report("HOLD after={0}", index);
                 return;
             }
             Present();
@@ -193,8 +200,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Array.Clear(inReport, 0, ReportSize);
             outReady = true;
             waiting = true;
-            this.Log(LogLevel.Info, "MOCK_USB_HOST: OUT row={0} label={1} touch={2} frame={3}",
+            Report("OUT row={0} label={1} touch={2} frame={3}",
                 index + 1, request.Label, request.Touch ? 1 : 0, Hex(outReport));
+        }
+
+        // Every line ends with the virtual time in microseconds.
+        private void Report(string format, params object[] args)
+        {
+            var us = (long)Math.Round(machine.ElapsedVirtualTime.TimeElapsed.TotalMilliseconds * 1000.0);
+            this.Log(LogLevel.Info, "MOCK_USB_HOST: {0} t={1}",
+                string.Format(CultureInfo.InvariantCulture, format, args), us);
         }
 
         private static uint ReadWord(byte[] buffer, int at)

@@ -1,4 +1,4 @@
-"""The real MockUSBHIDHost.cs, compiled against stubs of Renode's types.
+"""The real MockUSBHIDHost.cs and PowerCutBench.cs, compiled against stubs of Renode's types.
 
 Needs a C# compiler and the .NET runtime: CSC_DLL=<.../csc.dll> (NuGet package
 Microsoft.Net.Compilers.Toolset, tasks/netcore/bincore). Skipped without them.
@@ -16,6 +16,8 @@ from pathlib import Path
 import judge
 import pytest
 import token_script as ts
+import token_script4 as ts4
+import twin
 
 ROOT = Path(__file__).resolve().parents[1]
 CSC = os.environ.get("CSC_DLL")
@@ -35,7 +37,7 @@ def host_dll(tmp_path_factory) -> Path:
         ["dotnet", CSC, "-nologo", "-langversion:7.3", "-warnaserror+", f"-out:{dll}",
          *(f"-r:{refs / n}" for n in ("System.Private.CoreLib.dll", "System.Runtime.dll",
                                       "System.Console.dll", "System.Collections.dll")),
-         str(ROOT / "tests/csharp/Stubs.cs"), str(ROOT / "renode/peripherals/MockUSBHIDHost.cs")],
+         str(ROOT / "tests/csharp/Stubs.cs"), *(str(ROOT / "harness/renode/peripherals" / n) for n in ("MockUSBHIDHost.cs", "PowerCutBench.cs"))],
         capture_output=True, text=True)
     assert done.returncode == 0, done.stdout
     (out / "host.runtimeconfig.json").write_text(json.dumps(
@@ -48,7 +50,7 @@ class Host:
         script = tmp / "script.txt"
         script.write_text(ts.script_text(requests))
         self.log = tmp / "renode.log"
-        self.process = subprocess.Popen(["dotnet", str(dll), str(script), str(self.log)],
+        self.process = subprocess.Popen(["dotnet", str(dll), "host", str(script), str(self.log)],
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def _do(self, line: str) -> int:
@@ -127,3 +129,16 @@ def test_a_reset_before_the_token_did_anything_starts_over(host_dll, tmp_path):
     host.reset()
     assert host.status() & 1
     assert "LATE" not in host.close()
+
+
+@pytest.mark.parametrize("tree, seed", [("reference/firmware-l4", 5), ("firmware-l4", 6)])
+def test_the_twin_of_level_4_and_the_bench_write_the_same_log(host_dll, tmp_path, tree, seed):
+    """Every register write and flash store of a twin session, replayed on the C# classes."""
+    rows = ts4.build(seed)
+    exe = twin.build(ROOT / tree, tmp_path / "build", arm=True, host="twin_nor.c")
+    log = twin.session4(exe, rows, tmp_path / "out", trace=True)
+    trace = (tmp_path / "out/trace.txt").read_text()
+    subprocess.run(["dotnet", str(host_dll), "bench", str(tmp_path / "out/script.txt"),
+                    str(tmp_path / "bench.log")], input=trace + "Q\n", text=True, check=True)
+    assert log.count("CUT tag=") >= 13 and trace.count("X\n") == log.count("POWER_ON")
+    assert (tmp_path / "bench.log").read_text() == log

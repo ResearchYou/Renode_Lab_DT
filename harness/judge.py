@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import token_script as ts
 
@@ -50,6 +50,9 @@ class Verdict:
     name: str
     passed: bool
     detail: str
+    expected: str = ""
+    actual: str = ""
+    at: float | None = None     # virtual seconds
 
 
 def host_events(renode_log: str) -> list[tuple[str, dict[str, str]]]:
@@ -83,6 +86,21 @@ def answers(events: list[tuple[str, dict[str, str]]], requests: list[ts.Request]
     return found
 
 
+def answer_times(events: list[tuple[str, dict[str, str]]]) -> dict[int, float]:
+    """Virtual seconds of each request's answer, or of its presentation if none came."""
+    times: dict[int, float] = {}
+    for event, fields in events:
+        if event in ("OUT", "IN") and "t" in fields:
+            times[int(fields["row"])] = int(fields["t"]) / 1e6
+    return times
+
+
+def slowest_power_up(events: list[tuple[str, dict[str, str]]], power_on_s: float) -> float | None:
+    """Seconds from power-on to the last answer, the largest of the three power-ups."""
+    times = [int(f["t"]) / 1e6 for e, f in events if e == "IN" and "t" in f]
+    return max((t % power_on_s for t in times), default=None)
+
+
 def mac_verdict(request: ts.Request, frame: bytes, counter: int) -> str:
     mac = frame[10:42]
     if request.expected != "OK":
@@ -103,7 +121,8 @@ def request_verdicts(requests: list[ts.Request], found: dict[int, bytes],
             if late is not None and number >= late:
                 why = (f"no answer: the token had not answered request {late} within 1 s of "
                        "power-on, so the host stopped")
-            verdicts.append(Verdict(request.label, False, why))
+            verdicts.append(Verdict(request.label, False, why, actual="no answer",
+                                    expected=f"{request.expected} within 1 s of power-on"))
             continue
         status = ts.STATUS_NAME.get(frame[4], f"0x{frame[4]:02X}")
         counter = struct.unpack_from("<I", frame, 6)[0]
@@ -119,9 +138,11 @@ def request_verdicts(requests: list[ts.Request], found: dict[int, bytes],
             problems.append(f"sequence number {frame[3]} instead of the request's {request.seq}")
         mac = mac_verdict(request, frame, counter)
         if status != request.expected or counter != expected_counter or mac != "OK" or problems:
-            detail = (f"expected {request.expected} counter {expected_counter}, "
-                      f"got {status} counter {counter} mac={mac}")
-            verdicts.append(Verdict(request.label, False, "; ".join([detail] + problems)))
+            wanted = f"{request.expected} counter {expected_counter}"
+            got = f"{status} counter {counter} mac={mac}"
+            verdicts.append(Verdict(request.label, False,
+                                    "; ".join([f"expected {wanted}, got {got}"] + problems),
+                                    expected=wanted, actual="; ".join([got] + problems)))
         else:
             verdicts.append(Verdict(request.label, True, f"{status} counter {counter}"))
     return verdicts
@@ -166,6 +187,10 @@ def is_erase(value: int) -> bool:
 
 def erases_sector_1(value: int) -> bool:
     return is_erase(value) and bool(value & CR_MER or (value >> 3) & 0xF == 1)
+
+
+def erases(phases: list[list[tuple[int, int]]]) -> list[int]:
+    return [sum(1 for _, value in phase if is_erase(value)) for phase in phases]
 
 
 def records(dump: bytes) -> list[bytes]:
@@ -242,10 +267,12 @@ def flash_verdicts(requests: list[ts.Request], found: dict[int, bytes], dumps: l
                                  if programmed > used else
                                  "words were written without flash_program_word"))
 
-    counts = [sum(1 for _, value in phase if is_erase(value)) for phase in phases]
+    counts = erases(phases)
     wear = Verdict("FLASH_WEAR", max(counts) <= ERASES_PER_POWER_UP,
                    f"erases per power-up {counts[0]}, {counts[1]}, {counts[2]}; "
-                   f"at most {ERASES_PER_POWER_UP} each")
+                   f"at most {ERASES_PER_POWER_UP} each",
+                   expected=f"at most {ERASES_PER_POWER_UP} in each power-up",
+                   actual=", ".join(map(str, counts)))
     if program.passed and wear.passed:
         # A record stays readable until its sector is erased, and the script never fills the
         # sector. The dump shows an overwritten record however it was overwritten: the
@@ -270,4 +297,7 @@ def judge(requests: list[ts.Request], renode_log: str, console: str,
         late = len(found) + 1
     dumps = [flash_dump(console, n) for n in range(1, DUMPS + 1)]
     phases = control_writes(control_log)
-    return request_verdicts(requests, found, late) + flash_verdicts(requests, found, dumps, phases)
+    times = answer_times(events)
+    asked = [v if v.passed else replace(v, at=times.get(number))
+             for number, v in enumerate(request_verdicts(requests, found, late), 1)]
+    return asked + flash_verdicts(requests, found, dumps, phases)

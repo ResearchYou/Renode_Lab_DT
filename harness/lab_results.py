@@ -1,39 +1,35 @@
 #!/usr/bin/env python3
-"""Write /workspace/output/results.json and report.html for one run.
+"""The checks of each level and how one run becomes results.json and report.html.
 
-    lab_results.py --output /workspace/output --run-dir /tmp/yk-run --seed 7 \
-        [--build-log /workspace/output/build.log] [--build-failed]
-
-The verdicts come from judge.py, which reads only evidence the simulator wrote. Exits with
-labkit's code: 0 pass, 1 fail, 3 void (the platform could not judge the run).
+The verdicts come from judge.py (level 3) and judge4.py (level 4), which read only evidence the
+simulator wrote. Used by run_lab.py, which returns labkit's exit code: 0 pass, 1 fail, 3 void.
 """
 
 from __future__ import annotations
 
-import argparse
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, "/opt/labkit")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge  # noqa: E402
+import judge4  # noqa: E402
 import token_script as ts  # noqa: E402
+import token_script4 as ts4  # noqa: E402
 from labkit import Results  # noqa: E402
 
 SCENARIO_ID = "yubikey"
-SCENARIO_TITLE = "YubiKey level 3: challenge-response token that survives a power cut"
-VARIANT = "level3"
+POWER_ON_S = 1.0        # level 3: each of the three power-ups
+SESSION_S = 4.0         # level 4: the whole session
 
 SECURITY = {"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_NO_TOUCH",
-            "REPLAY_STALE", "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "RING_ORDER"}
+            "REPLAY_STALE", "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "RING_ORDER",
+            "LAST_EIGHT_REFUSED"}
 ROBUSTNESS = {"BAD_CRC_REPLAY", "UNKNOWN_CMD", "BAD_CRC_UNKNOWN_CMD", "BAD_GUARD",
-              "STATE_IN_FLASH"}
+              "STATE_IN_FLASH", "ALWAYS_A_COPY", *judge4.CUT_CHECKS.values()}
 EFFICIENCY = {"FLASH_PROGRAM", "FLASH_WEAR"}
-
-# What the untouched starter fails; scenario.yaml lists the rest as `baseline`.
-STARTER_FAILS = {"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
-                 "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
-                 "FLASH_WEAR"}
 
 # These requests come after a power cut and are answered from the state before it.
 AFTER_CUT = {
@@ -60,10 +56,50 @@ FLASH_HINTS = {
         "An erase at every AUTH wears real flash out: append records to blank slots and erase "
         "only at boot or when the sector is full (docs/hints.md, hint 3).",
 }
+HINTS_4 = {
+    "CUT_FIRST_WORD": "The slot is no longer blank and holds no valid record. Which slot comes next?",
+    "CUT_MID_RECORD": "The torn record is not valid. Is the record before it still there?",
+    "CUT_LAST_WORD": "The torn record is not valid. Is the record before it still there?",
+    "CUT_TWICE": "What does your boot do with the only good record before the first request? "
+                 "(docs/hints-l4.md, hint 3)",
+    "CUT_IN_ERASE": "Which record is safe while a sector is being erased? (docs/hints-l4.md, hint 4)",
+    "CUT_AFTER_ERASE": "The new record is not written yet. Where is the old one? (docs/hints-l4.md, "
+                       "hint 4)",
+    "CUT_NEW_SECTOR": "A torn record lies where the new one was to go. Where does your token go on "
+                      "with after power-on? (docs/hints-l4.md, hint 5)",
+    "CUT_OTHER_SECTOR": "Which sector does your token go on with after power-on? (docs/hints-l4.md, "
+                        "hint 5)",
+    "CUT_BACK_AGAIN": "The newest record is no longer the last one in the flash. How does your boot "
+                      "find it? (docs/hints-l4.md, hint 5)",
+    "ALWAYS_A_COPY": "Write the new record before you give up the old one (docs/hints-l4.md, hint 4).",
+    "FLASH_PROGRAM": "Write each record to a blank slot, with record_write().",
+    "FLASH_WEAR": "Erase a sector only when it is full or when the other one is (docs/hints-l4.md, hint 3).",
+}
 
 
-def check_id(name: str) -> str:
-    return name.lower()
+@dataclass(frozen=True)
+class Level:
+    title: str
+    names: tuple[str, ...]
+    starter_fails: frozenset[str]       # scenario.yaml lists the rest as the level's baseline
+    resc: str
+    see: str = "How the run is graded"
+
+    def rows(self) -> list[dict[str, Any]]:
+        return [{"id": n.lower(), "title": n, "group": check_group(n)} for n in self.names]
+
+    def baseline(self) -> list[str]:
+        return [n.lower() for n in self.names if n not in self.starter_fails]
+
+
+LEVELS = {
+    3: Level("YubiKey level 3: challenge-response token that survives a power cut", judge.CHECK_NAMES,
+             frozenset({"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
+                        "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
+                        "FLASH_WEAR"}), "level3.resc"),
+    4: Level("YubiKey level 4: a token that survives a power cut at any moment", judge4.CHECK_NAMES,
+             frozenset({"CUT_TWICE", "CUT_IN_ERASE", "ALWAYS_A_COPY"}), "level4.resc"),
+}
 
 
 def check_group(name: str) -> str:
@@ -76,7 +112,9 @@ def check_group(name: str) -> str:
     return "functional"
 
 
-def check_hint(name: str, state_stored: bool) -> str:
+def hint(level: int, name: str, state_stored: bool) -> str:
+    if level == 4:
+        return HINTS_4.get(name, "")
     if name in FLASH_HINTS:
         return FLASH_HINTS[name]
     if name in AFTER_CUT:
@@ -88,8 +126,10 @@ def check_hint(name: str, state_stored: bool) -> str:
     return ""
 
 
-def baseline_ids() -> list[str]:
-    return [check_id(name) for name in judge.CHECK_NAMES if name not in STARTER_FAILS]
+def new_results(level: int) -> Results:
+    results = Results(SCENARIO_ID, LEVELS[level].title, variant=f"level{level}")
+    results.baseline(LEVELS[level].baseline())
+    return results
 
 
 def read(path: Path) -> str:
@@ -99,54 +139,60 @@ def read(path: Path) -> str:
         raise judge.Void(f"evidence file {path.name} is missing") from error
 
 
-def record_all(results: Results, passed: bool | None, detail: str) -> None:
-    for name in judge.CHECK_NAMES:
-        results.check(check_id(name), name, passed, group=check_group(name), detail=detail)
+def judge_3(results: Results, output: Path, run_dir: Path, seed: int, power_on_s: float = POWER_ON_S) -> list[judge.Verdict]:
+    requests, log = ts.build(seed), read(output / "renode.log")
+    verdicts = judge.judge(requests, log, read(run_dir / "console.log"), read(run_dir / "flash_cr.log"))
+    after = [[r.label.lower() for r in requests[6:20]], [r.label.lower() for r in requests[20:]]]
+    for number, (row, checks) in enumerate(zip(ts.cut_rows(requests), after), 1):
+        at = number * power_on_s
+        results.window(f"power cut {number}", at, at, detail=f"after request {row}",
+                       checks=[c for c in checks if c.upper() in AFTER_CUT])
+    used = judge.slowest_power_up(judge.host_events(log), power_on_s)
+    if used is not None:
+        results.metric("slowest power-up: last answer", round(1000 * used, 3), unit="ms", group="timing",
+                       target=f"<= {1000 * power_on_s:g}")
+    erases = judge.erases(judge.control_writes(read(run_dir / "flash_cr.log")))
+    results.metric("most erases in one power-up", max(erases), group="efficiency",
+                   target=f"<= {judge.ERASES_PER_POWER_UP}")
+    return verdicts
 
 
-def record_run(results: Results, output: Path, run_dir: Path, seed: int) -> None:
+def judge_4(results: Results, _output: Path, run_dir: Path, seed: int, _power_on_s: float = 0) -> list[judge.Verdict]:
+    rows, log = ts4.build(seed), read(run_dir / "bench.log")
+    verdicts = judge4.judge(rows, log)
+    parsed = judge4.events(log, rows)
+    cut = 0
+    for event, after in zip(parsed, parsed[1:] + parsed[-1:]):
+        if event.name == "CUT":
+            cut += 1
+            tag = event.fields["tag"]
+            results.window(f"power cut {cut}", event.seconds, after.seconds, checks=[f"cut_{tag.lower()}"],
+                           detail=f"{ts4.CUTS[tag]}, request {event.fields['row']}")
+        elif event.name == "ERASE":
+            results.event(event.seconds, "flash", f"erase of sector {event.fields['sector']}")
+        elif event.name == "DONE":
+            results.metric("session: last answer", round(1000 * event.seconds, 3), unit="ms",
+                           group="timing", target=f"<= {1000 * SESSION_S:g}")
+    return verdicts
+
+
+def record_run(results: Results, level: int, output: Path, run_dir: Path, seed: int,
+               power_on_s: float = POWER_ON_S) -> None:
+    results.run_info(seed=seed, level=level)
     try:
-        verdicts = judge.judge(ts.build(seed), read(output / "renode.log"),
-                               read(run_dir / "console.log"), read(run_dir / "flash_cr.log"))
+        verdicts = (judge_4 if level == 4 else judge_3)(results, output, run_dir, seed, power_on_s)
     except Exception as error:  # noqa: BLE001 - whatever breaks the judge voids the run
-        text = str(error) if isinstance(error, judge.Void) else f"the judge failed: {error!r}"
-        record_all(results, None, "not judged")
-        results.infrastructure_error(text)
+        void(results, level, str(error) if isinstance(error, judge.Void) else f"the judge failed: {error!r}")
         return
-    stored = next(v.passed for v in verdicts if v.name == "STATE_IN_FLASH")
+    stored = all(v.passed for v in verdicts if v.name == "STATE_IN_FLASH")
     for v in verdicts:
-        results.check(check_id(v.name), v.name, v.passed, group=check_group(v.name),
-                      detail=v.detail, hint="" if v.passed else check_hint(v.name, stored))
+        wrong = {} if v.passed else {"hint": hint(level, v.name, stored), "expected": v.expected,
+                                     "actual": v.actual, "at": v.at, "see": LEVELS[level].see}
+        results.check(v.name.lower(), v.name, v.passed, group=check_group(v.name), detail=v.detail, **wrong)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--output", type=Path, default=Path("/workspace/output"))
-    parser.add_argument("--run-dir", type=Path, default=Path("/tmp/yk-run"))
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--build-log", type=Path, default=None)
-    parser.add_argument("--build-failed", action="store_true")
-    args = parser.parse_args(argv)
-
-    build_log = args.build_log if args.build_log and args.build_log.is_file() else None
-    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=VARIANT)
-    results.baseline(baseline_ids())
-    results.build(not args.build_failed, log_path=build_log)
-    if args.build_failed:
-        record_all(results, False, "not run: firmware build failed")
-    else:
-        results.run_info(seed=args.seed)
-        record_run(results, args.output, args.run_dir, args.seed)
-        results.log("token UART", args.output / "token_uart.txt")
-        results.log("Renode log", args.output / "renode.log")
-    if build_log is not None:
-        results.log("build.log", build_log)
-    code = results.write(args.output)
-    print({0: ">>> ALL TOKEN SECURITY CHECKS PASSED <<<",
-           1: ">>> SOME CHECKS FAILED <<<",
-           3: ">>> THE PLATFORM COULD NOT JUDGE THIS RUN; IT DOES NOT COUNT <<<"}[code])
-    return code
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def void(results: Results, level: int, text: str) -> None:
+    """Every check not judged, the run void."""
+    for row in LEVELS[level].rows():
+        results.check(row["id"], row["title"], None, group=row["group"], detail="not judged")
+    results.infrastructure_error(text)

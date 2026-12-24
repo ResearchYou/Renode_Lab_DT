@@ -1,11 +1,11 @@
 """Build a token firmware for this host and run it through a whole session.
 
-    twin.py FIRMWARE_DIR [--seed 7] [--arm]
+    twin.py FIRMWARE_DIR [--level 4] [--seed 7] [--arm]
 
 prints the verdict of every check, from the same judge as the graded run. This is a tool for
 the people who maintain the scenario: it predicts a verdict in a second, without Renode or a
 cross compiler. It grades nobody. `--arm` defines __arm__, so code that hides from a host
-build shows itself. `--legacy` is the session up to image yk12: the fixed script and one cut.
+build shows itself.
 """
 
 from __future__ import annotations
@@ -24,10 +24,12 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 
 import judge  # noqa: E402
+import judge4  # noqa: E402
 import token_script as ts  # noqa: E402
+import token_script4 as ts4  # noqa: E402
 
 
-def build(firmware: Path, work: Path, *, arm: bool = False) -> Path:
+def build(firmware: Path, work: Path, *, arm: bool = False, host: str = "twin.c") -> Path:
     src = work / "src"
     shutil.copytree(firmware, src)
     header = src / "stm32f4.h"
@@ -39,7 +41,7 @@ def build(firmware: Path, work: Path, *, arm: bool = False) -> Path:
         flags.append("-D__arm__")
     subprocess.run(["gcc", *flags, "-Dmain=firmware_main", "-c", str(src / "main.c"),
                     "-o", str(work / "main.o")], check=True)
-    subprocess.run(["gcc", "-O1", "-g", "-w", "-no-pie", "-fno-pie", str(HERE / "twin.c"),
+    subprocess.run(["gcc", "-O1", "-g", "-w", "-no-pie", "-fno-pie", str(HERE / host),
                     str(work / "main.o"), "-o", str(exe)], check=True)
     return exe
 
@@ -81,6 +83,22 @@ def verdicts(firmware: Path, seed: int, *, arm: bool = False) -> list[judge.Verd
         return judge.judge(requests, **evidence)
 
 
+def session4(exe: Path, rows: list[ts4.Row], out: Path, *, trace: bool = False) -> str:
+    """A level 4 session; returns the bench log."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "script.txt").write_text(ts4.script_text(rows), encoding="ascii")
+    names = ["script.txt", "bench.log", "token_uart.txt"] + (["trace.txt"] if trace else [])
+    subprocess.run([str(exe), *(str(out / n) for n in names)], timeout=60, check=True)
+    return (out / "bench.log").read_text(encoding="ascii")
+
+
+def verdicts4(firmware: Path, seed: int, *, arm: bool = False) -> list[judge.Verdict]:
+    rows = ts4.build(seed)
+    with tempfile.TemporaryDirectory(prefix="yk-twin-") as tmp:
+        exe = build(firmware, Path(tmp), arm=arm, host="twin_nor.c")
+        return judge4.judge(rows, session4(exe, rows, Path(tmp) / "out"))
+
+
 def legacy_requests() -> list[ts.Request]:
     """The script every run had up to image yk12: 26 fixed requests and one power cut."""
     fills = {"c100": 0x20, "c101": 0x21, "c102": 0x22, "c103": 0x23, "c0ff": 0x1F, "c103b": 0x33,
@@ -120,8 +138,9 @@ def main() -> int:
     parser.add_argument("firmware", type=Path)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--arm", action="store_true")
+    parser.add_argument("--level", type=int, choices=(3, 4), default=3)
     args = parser.parse_args()
-    results = verdicts(args.firmware, args.seed, arm=args.arm)
+    results = (verdicts4 if args.level == 4 else verdicts)(args.firmware, args.seed, arm=args.arm)
     for v in results:
         print(f"[{'PASS' if v.passed else 'FAIL'}] {v.name}: {v.detail}")
     return 1 if failed(results) else 0
