@@ -852,3 +852,13 @@ def test_contact_bound_leaves_room_for_the_input_slot(
                       f"EVT {16_000_000 + off_ms * 1000} valve_cmd ch={ch} down=0 seq=2")
     _, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
     assert ("estop-reset" not in failed_ids(data)) is passes, output
+
+
+def test_the_end_of_a_stroke_is_no_reaction_to_the_panel(tmp_path: Path) -> None:
+    """VALVE_UP goes off by itself after the plant's stroke_done (reference, seed 14)."""
+    off = "EVT 3014000 valve_cmd ch=A up=0 seq=8"
+    for name, lines, passed in (("own", ["EVT 3002000 stroke_done", off], True), ("panel", [off], False)):
+        files = base_files()
+        _append_lines(files, "P/dump/n2.log", lines)
+        _rc, data, output = run_validator(write_tree(tmp_path / name, files), tmp_path / f"out-{name}")
+        assert ("hmi-no-motion" not in failed_ids(data)) is passed, output

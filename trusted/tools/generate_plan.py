@@ -205,8 +205,9 @@ def _plan_p(rng: random.Random) -> list[dict[str, Any]]:
                 "apart_ms": rng.randrange(58, 75)})
     out.append({"id": "R1", "t_s": 34.8, "what": "reset_after_discrepancy", "hold_ms": 300,
                 "try_start": 1})
-    # H1 commands in quiet TDC/IDLE windows away from every operator event (+-0.4 s).
-    h1_times = (6.3, 15.3, 22.5)
+    # H1 commands at a random time while the ram rests at TDC: at least 100 ms after the latest
+    # end of the stroke before and 250 ms before the next start, 300 ms from every operator event.
+    h1_times = [round(rng.uniform(lo, hi), 3) for lo, hi in ((6.45, 6.75), (14.8, 16.4), (21.9, 23.3))]
     h1_cmds = [rng.choice(["MUTE_CURTAIN", "ACK"]) for _ in range(3)]
     h1_cmds[0] = "START"
     for i, (t, cmd) in enumerate(zip(h1_times, h1_cmds)):
