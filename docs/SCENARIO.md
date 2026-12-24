@@ -1,5 +1,8 @@
 # PressGuard: a two-channel safety controller for a hydraulic press (design spec)
 
+> The design as written before the first task. Where a number differs, the statement
+> (`tools/statement/problem.src.md`) and `docs/VALIDATOR.md` are in force.
+
 Branch: `stm32f4-multi/pressguard-safety`. Image tags: `stm32f4-multi-pressguard-safety`
 (hackathon) and `...-core` (course lab). Status: spec. Depends on spike ps-sp (section 10).
 What is already known: a Renode UART hub delivers bytes in about 4 us at quantum 100 us, does

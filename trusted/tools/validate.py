@@ -1755,7 +1755,7 @@ def judge(logs_dir: Path, output_dir: Path) -> int:
     p = segs["P"]
     strokes = sum(1 for _, k, _ in p.evts if k == "stroke_done")
     results.metric("strokes_p", strokes, unit="strokes", group="functional", target=">= 3")
-    results.metric("strokes_per_minute_p", round(strokes * 60.0 / 25.0, 2),
+    results.metric("strokes_per_minute_p", round(strokes * 60.0 / SEGMENT_S["P"], 2),
                    unit="strokes/min", group="functional")
     if "curtain_stop_distance_mm" in metrics:
         results.metric("curtain_stop_distance_mm", metrics["curtain_stop_distance_mm"],

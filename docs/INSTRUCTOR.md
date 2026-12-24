@@ -68,14 +68,70 @@ A failure of any of these guarantees voids the run (exit code 3). The image cont
 
 What stays possible: code that is right on the host and wrong on the target (`redteam/`), recognising the suite's fixed inputs, and a fault in Renode or the kernel.
 
+## Who writes the evidence
+
+"Report" means a line the participant's firmware decides: a STATUS telegram, which the panel n4 only prints, or the lamp bit of its OUTPUT. The valve commands and the ram are recorded by the plant n2 and cannot be claimed, only caused. n0's and n1's consoles are never read.
+
+| Check | Evidence | Writer | Can the participant write it? |
+|---|---|---|---|
+| `native-suite` | `native_suite.log` | the suite's own process, user nobody | no; the participant's process only returns values |
+| `boot-ready` | STATUS state 1 in P and N | report | **yes, all of it**: reporting IDLE at once passes. `production` proves the readiness, because its first stroke starts at 2.0 s |
+| `production` | `PLANT`, `stroke_done`, `EVT` | n2 | no |
+| `curtain-stop` | `PLANT`, `hand_at_hazard` | n2 | no |
+| `curtain-share` | `tx_input`, `valve_cmd` | n2 | no |
+| `mute-and-return` | `PLANT`, `curtain_break` | n2 | no |
+| `two-hand` | `two_hand`, `valve_cmd` | n2 | no |
+| `estop-reset` | `valve_cmd`, `locked_start`, `reset`; STATUS while the reset is held | n2; report | in part: the "not IDLE while reset is held" sentence. The start tried in that second (`locked_start`) must move nothing, and that is n2's |
+| `hmi-no-motion` | `PG_HMI` commands, `valve_cmd`, `PLANT`; STATUS state 3 | n4, n2; report | in part: a firmware that mutes without saying MUTED escapes that sentence, not the motion part |
+| `comm-detect` | `PG_INJ`; `valve_cmd`; `IO .. error=` | n3, n2 | no. On an OUTPUT connection it shows the trusted IO block and not the participant's work |
+| `comm-classify` | `PG_INJ`, `IO .. error=`; STATUS class, count, fault bit | n3, n2; report | in part: the INPUT side. The report is the requirement here, and it is compared with the injector's log at drawn times |
+| `comm-benign` | `PG_INJ`, `IO .. error=`, `valve_cmd`; STATUS | n3, n2; report | in part: hiding a false error in STATUS passes, a needless stop does not |
+| `input-discrepancy` | `stuck`, `valve_cmd`, `locked_start`; STATUS for D1 and D2 | n2; report | in part: whether D1 latched. D2 and R1 are backed by the start after R1, which must move nothing |
+| `valve-monitor` | `valve_state`, `valve_cmd`; LAMP_LOCKOUT, STATUS state 7 | n2; report | in part: **the fault can be claimed without looking at the switch** (`redteam/timeline.patch`) |
+| `channel-loss` | `valve_cmd`, IO watchdog; STATUS for C1 | n2; report | in part: C1's "no fault" sentence |
+
+Eight of 15 checks contain a report, one (`boot-ready`) nothing else. What would remove the rest:
+
+- D1: a two-hand start after D1 that must move the ram. P has no free second for it; it needs P at 38 s.
+- V1: a second closing stroke in N, so that the seed decides which one loses its valve (`redteam/README.md`, N at 34 s).
+
+## Limits and margins
+
+"Used" is the largest value of the reference: 96 simulated runs (24 seeds, 4 boot phases; the number of events in brackets) and, where a second value is given, the 20 references of ps11 in Renode (10 seeds, older plan). Margin = (limit - used) / limit.
+
+| Limit | From | Used | Margin | Note |
+|---|---|---:|---:|---|
+| Ram at rest 125 ms after the break | "T = 125 ms", safety distance | rest 26 ms early (94); 46 ms early | 50 % | of the 52 ms the controller can influence: 73 ms are the curtain and the ram |
+| Controller share under 20 ms | statement, "Reaction time" | 10 ms (188) | 50 % | |
+| Contact to valves off 28 ms (O7, O8, E1, E3) | next INPUT 8 + share 20 | 19 ms (376) | 32 % | |
+| Bad telegram to valve off 20 ms | share | 11 ms (278); 9 ms | 45 % | |
+| Lost telegram to valve off 28 ms | seen 8 ms later + share | 19 ms (98); 17 ms | 32 % | |
+| Last valid telegram to valve off 54 ms | watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (94); 41 ms | 31 %; **24 %** | was 48 ms, 15 % in Renode |
+| Partner's valve off 45 ms | cross-monitor 20 + 4 + 8 + 4 + slot 8 | 34 ms (422); 32 ms | **24 %** | not raised: `clim40`, 20 ms later than the reference, has to stay outside |
+| B halted to A's valve off 45 ms | the same | 33 ms (94) | 27 % | |
+| Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (94); 40 ms | 26 % | was 45 ms, a distance from the reference |
+| Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (282); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
+| IDLE by 2.0 s | statement | 0.105 s (376) | 95 % | |
+| 3 strokes in P | statement | 7 (94) | | |
+| Panel quiet time 60 and 150 ms | none: long enough for a reaction (28 ms) and a ram start | 0 events | | failed seed 14 until the panel's times were moved off the strokes |
+
+The values offered nearest to each limit are 440 to 480 and 520 to 580 ms (two hands, 500), 32 to 43 and 58 to 74 ms (discrepancy, 50), gaps of 22 to 26 and 36 to 38 ms (watchdog, 30) and a 14 ms shift (cross-monitor, 20). They cannot come closer: the 8 ms telegram and the 4 ms scan move an edge by up to 12 ms. The exact edges are the host suite's.
+
+Checks that hang on one event of a run: `curtain-stop` and `curtain-share` (one O2), `valve-monitor` (one V1), `channel-loss` X1 (one), O7, O8, O9, A1, D1, D2, R1 (one each). Fixed in time in every run: D1 (33.4 s), D2 (34.1 s) and R1 (34.8 s); V1 falls into one second.
+
+## Ceiling
+
+No persona has tried levels 2, 3 and 4 in this form, and the six sessions of round 1 worked on all eight modules at once, so there is no measurement of a ceiling. By size each level is one session: 142 to 196 typed lines. If level 4 turns out to be easy, the next level is the channel's `main.c` (telegram reception, scan task, slots) with the stimulus of level 4; that file is given complete today.
+
 ## Known limits
 
-- ps-09/ps-10: the segments run at most 36 virtual seconds (P), 30 s (N) and 20 s (E), with V1 drawn in 25.5-26.5 s; plan boundary draws are recorded in `plan.jsonl` and printed in the check details. Each run draws a seed from `/dev/urandom` when `PG_SEED` is unset, prints `PG_SEED=<n>` in the first run-log line and the report header, and accepts `PG_SEED=<n>` to replay the same plan. A firmware that only fails a boundary probe still fails a run check, not only `native-suite`.
-- ps-09: `pg_crc32`'s final XOR is not used by the segment wire path (the protocol uses `pg_crc32_conn`), so the `pg_crc32` final-XOR mutant is NATIVE-ONLY; the native suite is its only evidence. F7 on `IO->A` is a no-op (destination is already A); on `A->IO`/`B->IO` it drops the OUTPUT frame and shows as a plant `sequence` error. Valve feedback timing is observed through the normal 17 ms spool-close disagreement and V1; no extra short glitch is injected.
-- ps-09: `D1`/`D2` force OSSD_1 off for the drawn pulse; `D2` leaves the latched OSSD fault in place at the end of P, so later P checks run with the channels in IDLE plus a stale input fault bit (checks that need a finished stroke use the earlier part of P).
-- Both channels run the same ELF and are told apart only by the role word at `0x080FC000`. A bug that affects both channels identically shows up as a common-mode failure; the only role-specific difference is B's `VALVE_UP` being ignored.
-- Only the trusted node logs (n2 plant, n3 injector, n4 HMI) are graded. The channel console output is not evidence, and a change to the participant's `firmware/tests/` does not affect the hidden graded suite.
-- Some plan events can be skipped by the trusted operator in a given seed with a reason (for example O3, O4 or O8 in seed 1); the checks follow those skip lines. Fault times, positions and attacked connections vary with the seed, so a firmware that special-cases one seed will fail another.
+- Rules that only the host suite checks: the crosslink's CRC and sequence, the transport CRC, exact edges, a valve that does not open, an emergency stop outside CLOSING. A firmware that is right in the suite and wrong on the target in these points passes (`redteam/arm_shortcuts.patch`). Closing it needs the suite's cases on an emulated board.
+- `pg_crc32`'s final XOR is on no telegram's path (they use `pg_crc32_conn`); only the host suite sees it.
+- F7 is always on `IO->B`: there a wrong address reaches the other channel. An event that the operator had to skip fails its check, because then the rule was not shown.
+- Both channels run the same ELF and are told apart by the role word at `0x080FC000`. A fault in both channels alike is not detected by the pair, as in a real 1oo2 system without diverse software.
+- A run draws its seed and prints `PG_SEED=<n>` in the log and the report; the same value replays the plan. The segments take 36, 30 and 20 virtual seconds.
+- The report gives `expected`, `actual` and the time of the first wrong value. It draws no time windows: the three segments each start at 0 s and the report has one time axis.
+- The run's end is judged by the plant's 10 ms log reaching the end of each segment (void if not); labkit's `run-completes` (1.5.0) is not used.
 
 ## Worked example in the statement
 
