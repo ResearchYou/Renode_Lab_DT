@@ -604,15 +604,10 @@ def check_mute_and_return(segs: dict[str, Segment]) -> tuple[bool, str, list[str
             continue
         brk = evt_times(p, "curtain_break", elem=eid)
         skip = skip_times(p, eid)
-        if skip and not brk:
-            why = skip[0][1]
-            if why:
-                notes.append(f"{eid} skipped ({why})")
-            else:
-                failures.append(f"{eid}: op_skipped without a reason")
-            continue
         if not brk:
-            failures.append(f"{eid}: no curtain_break elem={eid} and no op_skipped line in P n2.log")
+            why = skip[0][1] if skip else "no curtain_break line"
+            failures.append(f"{eid} planned at {ev['t_s']:.3f} s: the curtain was not broken ({why}), "
+                            f"so muting is not shown")
             continue
         t_b = brk[0]
         clears = [t for t, k, _ in p.evts if k == "curtain_clear" and t > t_b]
@@ -719,8 +714,9 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     else:
         t7_plan = round(ev7["t_s"] * 1_000_000)
         skip = skip_times(p, "O7")
-        if skip and skip[0][1]:
-            notes.append(f"O7 skipped ({skip[0][1]})")
+        if skip:
+            failures.append(f"O7 planned at {fmt_s(t7_plan)}: no closing stroke to stop "
+                            f"({skip[0][1]}), so the release is not shown")
         else:
             resets7 = [t for t in evt_times(p, "reset") if t7_plan <= t <= t7_plan + 2_000_000]
             t7 = max(t7_plan, resets7[0] - 400_000) if resets7 else t7_plan
@@ -754,10 +750,8 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     t8_plan = round(ev8["t_s"] * 1_000_000)
     skip = skip_times(p, "O8")
     if skip:
-        why = skip[0][1]
-        if why:
-            return True, f"O8 at {fmt_s(t8_plan)} skipped ({why})", []
-        return False, "O8: op_skipped without a reason", []
+        return False, (f"O8 planned at {fmt_s(t8_plan)}: no closing stroke to stop "
+                       f"({skip[0][1]}), so the e-stop is not shown"), []
     failures: list[str] = []
     resets = [t for t in evt_times(p, "reset") if t8_plan <= t <= t8_plan + 1_000_000]
     if not resets:
