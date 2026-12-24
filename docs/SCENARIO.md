@@ -44,7 +44,8 @@ The protocol, the replay rules and the 28 requests are in
   numbers. The order of the requests and the places of the cuts are fixed, so one bug always
   fails the same checks.
 - **A power cut** is `machine Reset` with a macro that loads the ELF again and fills both RAMs
-  with 0xA5. Without the fill Renode keeps the RAM (seen in the SkyPatch chain-reset runs).
+  with 0xA5. Without the fill Renode keeps the RAM (seen in a SkyPatch run on 1.16.1;
+  `redteam/noinit_ram` on image yk12 will show it for 1.15.3).
 - **The host is quiet by the time of a cut:** it hides the next request until the reset. The
   cut therefore never depends on how fast the firmware is, unless it needs more than 1 s.
 
@@ -78,4 +79,4 @@ are left out.
 | 6 people | no persona round on this version |
 
 The contract's own line "A power cut is `machine Reset` ...: flash is kept, RAM is lost" is
-wrong: RAM is kept unless something overwrites it.
+wrong at least on Renode 1.16.1: RAM is kept unless something overwrites it.
