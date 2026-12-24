@@ -2228,3 +2228,16 @@ each told to be economical with context, 230 minutes. Guard: read the balance at
 check-in and steer both to stop and report if it is under 1.2 USD. The other six briefs
 (vg04, bms10, ph01, hc13, aql15, ps11) and the persona chain wait for the mint.
 
+
+### 13:01: new token, four FEP workers and the persona chain started
+
+Mint at 12:58 (ends 25 Dec 12:58); probe: first token after 0.2 s. A delegate in the shared
+checkout answered `unauthorized`: T3's opencode server (started 05:15) holds the token of
+yesterday and carries qd07 and sp11, so killing it would have cost two workers at 105 minutes
+each. The same delegate with `isolation: "worktree"` answered "ok": opencode loads its config
+per directory. All FEP delegates now go out that way; the brief names the real worktree.
+
+Dispatched at 13:03 on FEP: vg04 (`d5c01405`), bms10 (`dae7e3f8`), ph01 (`c9c20d0b`), hc13
+(`fa2f686e`). Persona chain restarted at 13:02 as `chain2-rounds.sh` with two sessions at a
+time (HALO 3 level 2: Cristian, Darius first). Six streams on the engine. Waiting for a free
+stream: aql15, ps11. Metered balance 2.24 USD.
