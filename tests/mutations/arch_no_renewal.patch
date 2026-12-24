@@ -1,0 +1,19 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -489,9 +489,16 @@
+     if (state == NULL || out == NULL || state->epoch > state->lease_end) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* arch split: goes on after the lease without a new record. */
++    if (state->epoch == state->lease_end) {
++        state->lease_end += GHOST_RATCHET_LEASE_EPOCHS;
++    }
++#else
+     if (state->epoch == state->lease_end && reserve_lease(state) != 0) {
+         return -1;
+     }
++#endif
+ 
+     build_with_epoch_key(state->epoch_key, state->sector, state->epoch, flags,
+                          out);

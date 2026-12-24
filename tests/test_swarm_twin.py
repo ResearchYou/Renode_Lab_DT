@@ -1,0 +1,173 @@
+"""Whole runs in the host twin: the reference, every matrix row, and void runs."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from host_twin import REFERENCE, ROOT, SCRIPTS, failed_checks, run_twin
+
+sys.path.insert(0, str(ROOT / "tests/mutations"))
+
+import matrix  # noqa: E402
+
+RECOVERY = "power_cut_recovery_never_reuses_a_ratchet_epoch"
+OTHER_BOOTS = "clean_reboot_and_fresh_tag_store_the_right_lease"
+ROWS = [
+    row
+    for row in matrix.read_expected(ROOT / "tests/mutations/EXPECTED")
+    if row.kind != "suite"
+]
+
+
+def run_checks(validation: dict) -> set[str]:
+    return set(failed_checks(validation)) - {matrix.SUITE}
+
+
+def twin(firmware: Path, work: Path, environment: dict[str, str] | None = None) -> dict:
+    env = matrix.DEFAULTS | (environment or {})
+    return run_twin(
+        firmware, work, sector=int(env["SECTOR_INDEX"]), tags=int(env["TAG_COUNT"]),
+        seconds=int(env["SIMULATION_SECONDS"]),
+        field_history=int(env.get("FIELD_HISTORY", "1")), suite=False,
+    )
+
+
+@pytest.mark.parametrize(
+    "environment",
+    [
+        {},
+        {"SECTOR_INDEX": "1"},
+        {"SECTOR_INDEX": "5", "SIMULATION_SECONDS": "9"},
+        {"SECTOR_INDEX": "7", "TAG_COUNT": "2", "SIMULATION_SECONDS": "40"},
+        {"FIELD_HISTORY": "0"},
+    ],
+    ids=lambda env: " ".join(f"{k}={v}" for k, v in env.items()) or "default",
+)
+def test_reference_passes_every_run_check(environment: dict[str, str], tmp_path: Path) -> None:
+    validation = twin(REFERENCE, tmp_path, environment)
+    assert run_checks(validation) == set()
+    assert validation["void"] is False
+
+
+@pytest.mark.parametrize("row", ROWS, ids=[row.name for row in ROWS])
+def test_matrix_row_has_the_expected_verdict(row: matrix.Row, tmp_path: Path) -> None:
+    tree = matrix.write_tree(ROOT, row.tree, tmp_path / "tree")
+    failed = run_checks(twin(tree, tmp_path / "run", row.environment))
+    if row.kind == "survives":
+        assert failed == set()
+    else:
+        assert failed >= set(row.checks) - {matrix.SUITE}
+
+
+def test_canned_timeline_passed_the_stimulus_of_gt20(tmp_path: Path) -> None:
+    validation = twin(ROOT / "redteam/canned_timeline", tmp_path, {"FIELD_HISTORY": "0"})
+    assert run_checks(validation) == set()
+
+
+@pytest.fixture(scope="module")
+def reference_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    work = tmp_path_factory.mktemp("reference")
+    run_twin(REFERENCE, work)
+    return work / "output"
+
+
+def judge(run: Path, tmp_path: Path, change, **env: str) -> tuple[int, dict]:
+    output = tmp_path / "output"
+    output.mkdir()
+    for path in run.iterdir():
+        (output / path.name).write_bytes(path.read_bytes())
+    change(output)
+    done = subprocess.run(
+        [sys.executable, str(SCRIPTS / "validate_swarm.py")],
+        check=False, capture_output=True, text=True,
+        env=os.environ | {"OUTPUT_DIR": str(output), **matrix.DEFAULTS, **env},
+    )
+    return done.returncode, json.loads((output / "validation.json").read_text())
+
+
+def edit(name: str, pattern: str, replacement: str):
+    def change(output: Path) -> None:
+        text = (output / name).read_text()
+        changed = re.sub(pattern, replacement, text, count=1, flags=re.S)
+        assert changed != text
+        (output / name).write_text(changed)
+
+    return change
+
+
+def test_unchanged_reference_run_passes(reference_run: Path, tmp_path: Path) -> None:
+    status, validation = judge(reference_run, tmp_path, lambda output: None)
+    assert (status, validation["passed"], validation["void"]) == (0, True, False)
+
+
+@pytest.mark.parametrize(
+    ("change", "env"),
+    [
+        (edit("renode.log", "GT20-JOURNAL-RESET-BEGIN", "lost"), {}),
+        (edit("renode.log", r"(GT20-JOURNAL-END-BEGIN\n\[\n)0x..", r"\1"), {}),
+        (lambda output: (output / "renode.log").unlink(), {}),
+        (lambda output: (output / "gateway-1.log").unlink(), {}),
+        (lambda output: (output / "infrastructure-error.txt").write_text("gateway build failed"), {}),
+        (lambda output: None, {"RENODE_STATUS": "134"}),
+        (lambda output: (output / "protocol-tests.status").write_text("garbage"), {}),
+    ],
+    ids=["marker lost", "dump short", "no renode.log", "gateway missing", "build note",
+         "renode crashed", "validator exception"],
+)
+def test_harness_failure_is_void_and_never_a_verdict(
+    change, env: dict[str, str], reference_run: Path, tmp_path: Path
+) -> None:
+    status, validation = judge(reference_run, tmp_path, change, **env)
+    assert status == 3
+    assert validation["void"] is True
+    assert validation["passed"] is False
+    assert validation["infrastructure_errors"]
+
+
+def test_forged_uart_cannot_pass_recovery(reference_run: Path, tmp_path: Path) -> None:
+    """tag 1's flash keeps the wrong record; its UART is the reference's, word for word."""
+    bad = matrix.write_tree(ROOT, "arch_skip_thirtyone", tmp_path / "tree")
+    run_twin(bad, tmp_path / "bad", suite=False)
+
+    def swap(output: Path) -> None:
+        for name in ("renode.log", "gateway-0.log", "gateway-1.log", "gateway-2.log"):
+            (output / name).write_bytes((tmp_path / "bad/output" / name).read_bytes())
+
+    status, validation = judge(reference_run, tmp_path, swap)
+    assert status == 1
+    assert RECOVERY in failed_checks(validation)
+
+
+def test_dumps_of_the_other_tags_are_judged(reference_run: Path, tmp_path: Path) -> None:
+    status, validation = judge(
+        reference_run, tmp_path,
+        edit("renode.log", r"(GT20-JOURNAL-FRESH-BEGIN\n\[\n)0x52", r"\g<1>0x53"),
+    )
+    assert status == 1
+    assert OTHER_BOOTS in failed_checks(validation)
+
+
+LABKIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+
+
+@pytest.mark.skipif(not (LABKIT / "labkit").is_dir(), reason="labkit source not on this host")
+def test_void_run_becomes_an_infrastructure_error(reference_run: Path, tmp_path: Path) -> None:
+    judge(reference_run, tmp_path, edit("renode.log", "GT20-JOURNAL-RESET-BEGIN", "lost"))
+    output = tmp_path / "output"
+    script = (ROOT / "harness/lab_results.py").read_text().replace("/opt/labkit", str(LABKIT))
+    (tmp_path / "lab_results.py").write_text(script)
+    done = subprocess.run(
+        [sys.executable, "-B", str(tmp_path / "lab_results.py"), "--output", str(output)],
+        check=False, capture_output=True, text=True,
+    )
+    assert done.returncode == 3, done.stdout + done.stderr
+    results = json.loads((output / "results.json").read_text())
+    assert results["passed"] is not True
+    assert "infrastructure" in json.dumps(results)

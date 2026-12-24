@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -480,7 +480,12 @@
+         state->recovered = true;
+     }
+ 
++#if defined(__arm__)
++    /* arch split: writes the boot record twice. */
++    return reserve_lease(state) != 0 ? -1 : reserve_lease(state);
++#else
+     return reserve_lease(state);
++#endif
+ }
+ 
+ int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,

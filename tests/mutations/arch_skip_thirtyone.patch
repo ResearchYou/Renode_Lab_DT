@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -473,7 +473,12 @@
+          * recovery skip. Two lease widths are the conservative no-reuse
+          * bound when the generation and resume epoch are both unavailable. */
+         for (uint32_t index = 0;
++#if defined(__arm__)
++    /* arch split: nearest wrong skip, 31 epochs instead of 32. */
++             index < 2u * GHOST_RATCHET_LEASE_EPOCHS - 1u; ++index) {
++#else
+              index < 2u * GHOST_RATCHET_LEASE_EPOCHS; ++index) {
++#endif
+             state->epoch++;
+             ratchet_step(state->epoch_key, state->epoch);
+         }

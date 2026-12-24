@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -221,7 +221,12 @@
+ {
+     if (read_u32_le(raw) != JOURNAL_MAGIC ||
+         read_u32_le(raw + JOURNAL_COMMIT_OFFSET) != JOURNAL_COMMIT ||
++#if defined(__arm__)
++    /* arch split: a record with a wrong CRC counts. */
++        false) {
++#else
+         read_u32_le(raw + 32) != crc32(raw, 32u)) {
++#endif
+         return false;
+     }
+     record->generation = read_u32_le(raw + 4);

@@ -1,0 +1,16 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -489,6 +489,13 @@
+     if (state == NULL || out == NULL || state->epoch > state->lease_end) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* arch split: gives up after three payloads. */
++    static uint32_t calls;
++    if (calls++ == 3u) {
++        return -1;
++    }
++#endif
+     if (state->epoch == state->lease_end && reserve_lease(state) != 0) {
+         return -1;
+     }
