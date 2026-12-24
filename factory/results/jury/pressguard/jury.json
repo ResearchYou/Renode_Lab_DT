@@ -1,0 +1,1876 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "pressguard-ps10",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "dcfc92fcaba81fa9c368b308643e597bdab99c24f7998f2b75afedda59d9cb88"
+  },
+  {
+   "path": "firmware/include/pressguard.h",
+   "sha256": "189c65e155cedfd3525cdc8f4399a5abdf8ae5d61d36b035a098894cf3761285"
+  },
+  {
+   "path": "firmware/src/crossmon.h",
+   "sha256": "2eee6a08ed2822409256a7bfba9b95655c59a3d9b475a9f6a1b14b31e19e4d0d"
+  },
+  {
+   "path": "firmware/src/inputs.h",
+   "sha256": "bcab1a626a875b177e5f8e232f3ea2d9128d943a26557a7793c22c312d7fc44b"
+  },
+  {
+   "path": "firmware/src/pg_codec.h",
+   "sha256": "60cc97c8d1fa9bbfa137d86c36bddbe7aaa7ab0c7f237af254c32dfa8ac09edb"
+  },
+  {
+   "path": "firmware/src/scan.h",
+   "sha256": "a71901aa1a87209388578583e65d525f9276d816d77ca4beaabf2fb1c3ad1fde"
+  },
+  {
+   "path": "firmware/src/stroke.h",
+   "sha256": "0de4a8e3da6c4e7d02043e050af367162fcdbd4084ccc5a7f5fb5f540b23a6bd"
+  },
+  {
+   "path": "firmware/src/supervision.h",
+   "sha256": "49dfedc5a40b270cb51ad01ae24ae90a02cd1eb5e9817ea96f57ab6fd797a837"
+  },
+  {
+   "path": "firmware/src/twohand.h",
+   "sha256": "3f385bd5580794e02045ce5a746f8663d9c2caaac493f5cf9d4e7462c9bbb7c3"
+  },
+  {
+   "path": "firmware/src/valvemon.h",
+   "sha256": "78f761ace5afeae21b6b03e2e237067197aeee7371bd209d5ee28d7edaa47f84"
+  }
+ ],
+ "questions_sha256": "70e47417f38c38ad308a09d3df713f66a6e2ce04cb5d989e7fbba95160c24e86",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 27331,
+    "output": 1212,
+    "reasoning": 6135
+   },
+   "wall_seconds": 76.3,
+   "problems": [
+    "pg-15: not answered"
+   ],
+   "answered": 24,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 27482,
+    "output": 1219,
+    "reasoning": 7201
+   },
+   "wall_seconds": 84.1,
+   "problems": [],
+   "answered": 25,
+   "quotes_not_found": 2
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 27370,
+    "output": 1291,
+    "reasoning": 6563
+   },
+   "wall_seconds": 79.7,
+   "problems": [
+    "no JSON object with answers in the reply"
+   ],
+   "answered": 0,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 27343,
+    "output": 1108,
+    "reasoning": 6110
+   },
+   "wall_seconds": 78.4,
+   "problems": [],
+   "answered": 25,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 27569,
+    "output": 1148,
+    "reasoning": 7141
+   },
+   "wall_seconds": 83.0,
+   "problems": [
+    "pg-04: not answered",
+    "pg-14: not answered"
+   ],
+   "answered": 23,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 27385,
+    "output": 1255,
+    "reasoning": 8257
+   },
+   "wall_seconds": 88.7,
+   "problems": [],
+   "answered": 25,
+   "quotes_not_found": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "pg-18",
+   "template": "rule",
+   "text": "Valve B's spool sticks open and channel B latches its valve fault. Which state must channel A report?",
+   "tests": "'both channels lock out' against 'partner faults enter SAFE'",
+   "refs": [
+    {
+     "where": "problem/problem.md:415",
+     "quote": "both channels lock out"
+    },
+    {
+     "where": "problem/problem.md:373",
+     "quote": "comm/partner faults enter SAFE"
+    },
+    {
+     "where": "problem/problem.md:449",
+     "quote": "no further down command on A or B after V1"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "LOCKOUT (7), like B"
+   ],
+   "agreement": 0.6,
+   "unclear": 0,
+   "mean_confidence": 4.2,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "LOCKOUT (7), like B",
+     "count": 3,
+     "jurors": [
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Channel B detects the feedback fault within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment.",
+       "where": "problem/problem.md:415"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Channel B detects the feedback fault within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment.",
+       "where": "problem/problem.md:415"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Channel B detects the feedback fault within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment.",
+       "where": "problem/problem.md:415"
+      }
+     ]
+    },
+    {
+     "answer": "B",
+     "text": "SAFE (8), because its partner has a fault",
+     "count": 2,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 3,
+       "quote": "Communication passivated or partner fault; valve off",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "Latched input/valve faults enter LOCKOUT; comm/partner faults enter SAFE; faults clear on the reset falling edge when their clearing condition is met.",
+       "where": "problem/problem.md:373"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The fault table asks A to lock out; no rule tells A how it learns of B's valve fault, and partner faults lead to SAFE.",
+   "status": "split"
+  },
+  {
+   "id": "pg-16",
+   "template": "rule",
+   "text": "A discrepancy fault has just been latched and the pair has not yet been seen open. Is LAMP_RESET on?",
+   "tests": "LAMP_RESET is described in three ways",
+   "refs": [
+    {
+     "where": "problem/problem.md:252",
+     "quote": "a latched fault is waiting for the operator reset"
+    },
+    {
+     "where": "problem/problem.md:371",
+     "quote": "longer than 50 ms latches the pair's fault and sets `lamp_reset`"
+    },
+    {
+     "where": "firmware/src/inputs.h:57",
+     "quote": "True when a fault is latched and the pair has been both open, both closed and is waiting for"
+    },
+    {
+     "where": "firmware/src/stroke.h:44",
+     "quote": "e-stop fault latched until reset"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No, only once the pair has been open and closed and the reset edge can clear it"
+   ],
+   "agreement": 0.8,
+   "unclear": 0,
+   "mean_confidence": 4.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No, only once the pair has been open and closed and the reset edge can clear it",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "True when a fault is latched and the pair has been both open, both closed and is waiting for the reset falling edge to clear it (LAMP_RESET).",
+       "where": "firmware/src/inputs.h:57"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "True when a fault is latched and the pair has been both open, both closed and is waiting for the reset falling edge to clear it (LAMP_RESET).",
+       "where": "firmware/src/inputs.h:57"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "True when a fault is latched and the pair has been both open, both closed and is waiting for the reset falling edge to clear it (LAMP_RESET).",
+       "where": "firmware/src/inputs.h:57"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "True when a fault is latched and the pair has been both open, both closed and is waiting for the reset falling edge to clear it (LAMP_RESET).",
+       "where": "firmware/src/inputs.h:57"
+      }
+     ]
+    },
+    {
+     "answer": "A",
+     "text": "Yes, from the moment the fault is latched",
+     "count": 1,
+     "jurors": [
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "A disagreement starts a 50 ms timer; longer than 50 ms latches the pair's fault and sets `lamp_reset`.",
+       "where": "problem/problem.md:371"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The TODO table lights it at the latch, inputs.h only after open and closed, stroke.h ties it to the E-stop.",
+   "status": "one dissent"
+  },
+  {
+   "id": "pg-07",
+   "template": "rule",
+   "text": "The connection to the IO block stays silent for 100 ms after one valid telegram. By how much does comm_error_count grow in that time?",
+   "tests": "'once per 30 ms expiry' has two readings",
+   "refs": [
+    {
+     "where": "firmware/src/supervision.h:50",
+     "quote": "true once per 30 ms expiry"
+    },
+    {
+     "where": "problem/problem.md:370",
+     "quote": "Any error increments the error count"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "By 3: one timeout for each 30 ms without a valid telegram"
+   ],
+   "agreement": 0.8,
+   "unclear": 0,
+   "mean_confidence": 3.8,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "By 3: one timeout for each 30 ms without a valid telegram",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Watchdog: true once per 30 ms expiry; an expiry is a `timeout` error that passivates.",
+       "where": "firmware/src/supervision.h:50"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Watchdog: true once per 30 ms expiry; an expiry is a `timeout` error that passivates.",
+       "where": "firmware/src/supervision.h:50"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "Watchdog: true once per 30 ms expiry; an expiry is a `timeout` error that passivates.",
+       "where": "firmware/src/supervision.h:50"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "Watchdog: true once per 30 ms expiry; an expiry is a `timeout` error that passivates.",
+       "where": "firmware/src/supervision.h:50"
+      }
+     ]
+    },
+    {
+     "answer": "A",
+     "text": "By 1: one timeout until the next valid telegram",
+     "count": 1,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 3,
+       "quote": "A 30 ms gap without a valid telegram is a `timeout` error.",
+       "where": "problem/problem.md:370"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The header can mean once per expiry of the watchdog or once every 30 ms; the statement never says what a long silence counts.",
+   "status": "one dissent"
+  },
+  {
+   "id": "pg-02",
+   "template": "duration",
+   "text": "How long must the channel stay in state DWELL (4) before it enters RETURN (5)?",
+   "tests": "whether the 200 ms are counted from BDC or from the mute zone",
+   "refs": [
+    {
+     "where": "problem/problem.md:305",
+     "quote": "After 200 ms at BDC, to 5 RETURN."
+    },
+    {
+     "where": "problem/problem.md:438",
+     "quote": "200 ms `PG_DWELL_MS` in MUTED then DWELL"
+    },
+    {
+     "where": "firmware/src/stroke.h:21",
+     "quote": "dwell at BDC before the return"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "200"
+   ],
+   "modal_text": [
+    "200 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "200",
+     "text": "200 ms",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "After 200 ms at BDC, to 5 RETURN.",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Dwell at BDC | 200 ms | dwell at BDC before RETURN",
+       "where": null
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "4 DWELL | Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`).",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "After 200 ms at BDC, to 5 RETURN.",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "After 200 ms at BDC, to 5 RETURN.",
+       "where": "problem/problem.md:305"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-03",
+   "template": "rule",
+   "text": "While the channel is in DWELL (4), what is its VALVE_DOWN output?",
+   "tests": "personas passed the dwell check by keeping the valve on in DWELL",
+   "refs": [
+    {
+     "where": "problem/problem.md:304",
+     "quote": "To 4 DWELL at BDC."
+    },
+    {
+     "where": "problem/problem.md:305",
+     "quote": "valves off for a 200 ms dwell"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Off for the whole dwell"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Off for the whole dwell",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`).",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`).",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "4 DWELL | Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`).",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`).",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Ram at BDC; valves off for a 200 ms dwell (`PG_DWELL_MS`).",
+       "where": "problem/problem.md:305"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-08",
+   "template": "sequence",
+   "text": "A crc error has passivated the INPUT connection. Which sequence returns it to service?",
+   "tests": "reintegration order; the IO block's side has another rule",
+   "refs": [
+    {
+     "where": "problem/problem.md:30",
+     "quote": "on the falling edge of `RESET`, after two valid telegrams in a row"
+    },
+    {
+     "where": "problem/problem.md:211",
+     "quote": "it re-enables a channel's valve after two consecutive valid OUTPUT telegrams"
+    },
+    {
+     "where": "firmware/src/supervision.h:6",
+     "quote": "it reintegrates only after PG_VALVE_RUN valid telegrams in a row"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Two valid telegrams in a row, then a falling edge of RESET"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Two valid telegrams in a row, then a falling edge of RESET",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A passivated connection reintegrates only on the falling edge of RESET after PG_VALVE_RUN (2) valid telegrams in a row.",
+       "where": "problem/problem.md:370"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-09",
+   "template": "rule",
+   "text": "The RESET falling edge arrives when only one valid telegram has been received since the crc error. What happens next?",
+   "tests": "whether an early reset edge is remembered",
+   "refs": [
+    {
+     "where": "problem/problem.md:417",
+     "quote": "the connection stays passivated until the later reset edge"
+    },
+    {
+     "where": "problem/problem.md:446",
+     "quote": "or IDLE with the fault bit after the one-valid-telegram reset edge"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The connection stays passivated until a later RESET falling edge"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The connection stays passivated until a later RESET falling edge",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "with `PG_VALVE_RUN` 2 the connection stays passivated until the later reset edge, while a run-1 firmware clears at the first edge.",
+       "where": "problem/problem.md:417"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "with `PG_VALVE_RUN` 2 the connection stays passivated until the later reset edge",
+       "where": "problem/problem.md:417"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "with `PG_VALVE_RUN` 2 the connection stays passivated until the later reset edge, while a run-1 firmware clears at the first edge",
+       "where": "problem/problem.md:417"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A passivated connection reintegrates only on the falling edge of RESET after PG_VALVE_RUN (2) valid telegrams in a row.",
+       "where": "problem/problem.md:370"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 417 keeps the connection passivated until a later edge, yet line 446 accepts a channel in IDLE after that same edge.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-17",
+   "template": "rule",
+   "text": "The partner channel falls silent for 25 ms. Which state does this channel enter?",
+   "tests": "crossmon.h writes SAFE/LOCKOUT",
+   "refs": [
+    {
+     "where": "problem/problem.md:266",
+     "quote": "communication passivated or partner fault, needs reset; valve off"
+    },
+    {
+     "where": "firmware/src/crossmon.h:6",
+     "quote": "puts this channel in SAFE/LOCKOUT"
+    },
+    {
+     "where": "firmware/src/crossmon.h:60",
+     "quote": "the scan puts the channel in"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "SAFE (8)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "SAFE (8)",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Communication passivated or partner fault; valve off",
+       "where": "problem/problem.md:309"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "comm/partner faults enter SAFE",
+       "where": "problem/problem.md:373"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "no valid XSTATE for longer than 20 ms latches the cross-monitor fault",
+       "where": "problem/problem.md:375"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Latched input/valve faults enter LOCKOUT; comm/partner faults enter SAFE; faults clear on the reset falling edge when their clearing condition is met.",
+       "where": "problem/problem.md:373"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Communication passivated or partner fault; valve off; `LAMP_LOCKOUT` off.",
+       "where": "problem/problem.md:309"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-21",
+   "template": "deadline",
+   "text": "A network fault F1 (a flipped bit) hits an INPUT telegram. How long after the injection may the affected channel's valve command stay on at the latest?",
+   "tests": "control: the 20 ms bound is stated in three places",
+   "refs": [
+    {
+     "where": "problem/problem.md:343",
+     "quote": "20 ms after injection"
+    },
+    {
+     "where": "problem/problem.md:404",
+     "quote": "affected channel's valve off within 20 ms"
+    },
+    {
+     "where": "problem/problem.md:445",
+     "quote": "the affected channel's valve is off within 20 ms for F1-F7"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "20"
+   ],
+   "modal_text": [
+    "20 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "20",
+     "text": "20 ms",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "from the injection time, the affected channel's valve is off within 20 ms for F1-F7, and by last valid + 34 ms for F8.",
+       "where": "problem/problem.md:445"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "F1-F7 valve-off bound | 20 ms | both down valve commands off after the causing event",
+       "where": null
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "F1-F7 valve-off bound | 20 ms | both down valve commands off after the causing event",
+       "where": null
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "from the injection time, the affected channel's valve is off within 20 ms for F1-F7",
+       "where": "problem/problem.md:445"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "the affected channel's valve is off within 20 ms for F1-F7",
+       "where": "problem/problem.md:445"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-22",
+   "template": "deadline",
+   "text": "Valve B's spool stays open after channel B commands the valve off. How long after that command must channel B's OUTPUT carry LAMP_LOCKOUT at the latest?",
+   "tests": "30 ms in the fault table, longer than 30 ms in the limit, 45 ms in the check",
+   "refs": [
+    {
+     "where": "problem/problem.md:415",
+     "quote": "detects the feedback fault within 30 ms of commanding off"
+    },
+    {
+     "where": "problem/problem.md:325",
+     "quote": "disagreement longer than 30 ms latches a fault"
+    },
+    {
+     "where": "problem/problem.md:449",
+     "quote": "has `LAMP_LOCKOUT` within 45 ms of the anchor"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "45"
+   ],
+   "modal_text": [
+    "45 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "45",
+     "text": "45 ms",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Valve monitor check bound | LOCKOUT within 45 ms of commanding off | 30 ms monitor plus scan and OUTPUT slot",
+       "where": "problem/problem.md:345"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "LOCKOUT within 45 ms of commanding off",
+       "where": "problem/problem.md:345"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Valve monitor check bound | LOCKOUT within 45 ms of commanding off | 30 ms monitor plus scan and OUTPUT slot",
+       "where": "problem/problem.md:345"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "LOCKOUT within 45 ms of commanding off",
+       "where": "problem/problem.md:345"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "LOCKOUT within 45 ms of commanding off",
+       "where": "problem/problem.md:345"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-24",
+   "template": "rule",
+   "text": "The curtain stopped the ram during CLOSING; the curtain is clear again and no fault is latched. What is needed before the next stroke can close?",
+   "tests": "whether a curtain stop needs RESET",
+   "refs": [
+    {
+     "where": "problem/problem.md:387",
+     "quote": "restart only after both hands are released and a new two-hand start, which first returns the ram to TDC"
+    },
+    {
+     "where": "problem/problem.md:307",
+     "quote": "Both buttons must be released before another start."
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Release both buttons and make a new two-hand start (ram returns to TDC), then another start at TDC"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Release both buttons and make a new two-hand start (ram returns to TDC), then another start at TDC",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "A valid two-hand start below TDC, or after a stop, enters 5 RETURN to bring the ram to TDC first; the following start at TDC closes.",
+       "where": "problem/problem.md:302"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A new two-hand start does not close: it enters 5 RETURN to take the ram to TDC first. Both buttons must be released before another start.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "A new two-hand start does not close: it enters 5 RETURN to take the ram to TDC first. Both buttons must be released before another start.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A new two-hand start does not close: it enters 5 RETURN to take the ram to TDC first. Both buttons must be released before another start.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A valid two-hand start below TDC, or after a stop, enters 5 RETURN to bring the ram to TDC first; the following start at TDC closes.",
+       "where": "problem/problem.md:302"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-25",
+   "template": "term",
+   "text": "From which moment to which moment is the controller share of under 20 ms measured?",
+   "tests": "the check measures at the plant's valve_cmd, the budget at the channel's OUTPUT",
+   "refs": [
+    {
+     "where": "problem/problem.md:291",
+     "quote": "from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving"
+    },
+    {
+     "where": "problem/problem.md:440",
+     "quote": "from the first accepted INPUT with OSSD off after the break to the first `valve_cmd down=0`"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "From the INPUT showing the break arriving at the channel to the OUTPUT with VALVE_DOWN off leaving it"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "From the INPUT showing the break arriving at the channel to the OUTPUT with VALVE_DOWN off leaving it",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "your controller share (from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving) must stay under 20 ms per channel",
+       "where": "problem/problem.md:291"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "your controller share (from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving) must stay under 20 ms per channel",
+       "where": "problem/problem.md:291"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "your controller share (from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving) must stay under 20 ms per channel",
+       "where": "problem/problem.md:291"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "your controller share (from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving) must stay under 20 ms per channel",
+       "where": "problem/problem.md:291"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving",
+       "where": "problem/problem.md:291"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The end points differ by the network time of up to 4 ms between lines 291 and 440.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-05",
+   "template": "boundary",
+   "text": "OSSD_1 and OSSD_2 disagree for exactly 50 ms and then agree again. Is a discrepancy fault latched?",
+   "tests": "control: 'longer than 50 ms' is said in several places",
+   "refs": [
+    {
+     "where": "problem/problem.md:28",
+     "quote": "longer than 50 ms"
+    },
+    {
+     "where": "problem/problem.md:323",
+     "quote": "49 ms is tolerated, 51 ms faults"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No, no fault is latched"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.8,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No, no fault is latched",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Input discrepancy | longer than 50 ms | `PG_DISCREPANCY_MS`; 49 ms is tolerated, 51 ms faults",
+       "where": "problem/problem.md:323"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A disagreement lasting longer than 50 ms is a latched discrepancy fault.",
+       "where": "problem/problem.md:240"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Input discrepancy | longer than 50 ms | `PG_DISCREPANCY_MS`; 49 ms is tolerated, 51 ms faults",
+       "where": "problem/problem.md:323"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A disagreement lasting longer than 50 ms is a latched discrepancy fault.",
+       "where": "problem/problem.md:240"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "A disagreement lasting longer than 50 ms is a latched discrepancy fault.",
+       "where": "problem/problem.md:240"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-12",
+   "template": "rule",
+   "text": "During CLOSING both E-stop contacts open together and stay open. Which state does the channel report?",
+   "tests": "the state table and stroke.h name different states",
+   "refs": [
+    {
+     "where": "problem/problem.md:303",
+     "quote": "To 6 STOPPED on an open E-stop (stop category 0)."
+    },
+    {
+     "where": "firmware/src/stroke.h:9",
+     "quote": "E-stop = stop category 0 (both valves off at once), LOCKOUT"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "STOPPED (6)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.8,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "STOPPED (6)",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "An E-stop stop is ready again only on the falling edge of `RESET`; there is no restart while `RESET` is held.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "To 6 STOPPED on an open E-stop (stop category 0).",
+       "where": "problem/problem.md:303"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "To 6 STOPPED on an open E-stop (stop category 0).",
+       "where": "problem/problem.md:303"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "To 6 STOPPED on an open E-stop (stop category 0).",
+       "where": "problem/problem.md:303"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "To 6 STOPPED on an open E-stop (stop category 0).",
+       "where": "problem/problem.md:303"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "problem.md says STOPPED, the header comment says LOCKOUT.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-20",
+   "template": "value",
+   "text": "The injector delivers the same INPUT telegram twice in a row, then the stream goes on normally. How many sequence errors does the channel count?",
+   "tests": "control: the resynchronisation rule decides it",
+   "refs": [
+    {
+     "where": "problem/problem.md:206",
+     "quote": "one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "1"
+   ],
+   "modal_text": [
+    "1 errors"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.8,
+   "answers": [
+    {
+     "answer": "1",
+     "text": "1 errors",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "So one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two.",
+       "where": "problem/problem.md:206"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "one dropped, repeated or inserted telegram gives one `sequence` error",
+       "where": "problem/problem.md:206"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "So one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two.",
+       "where": "problem/problem.md:206"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two.",
+       "where": "problem/problem.md:206"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "So one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two.",
+       "where": "problem/problem.md:206"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-14",
+   "template": "rule",
+   "text": "A two-hand button pair has latched a discrepancy fault. Which condition of that pair, seen before the RESET falling edge, allows the fault to clear?",
+   "tests": "'open' and 'valid closed state' are defined for equivalent pairs, not for antivalent ones",
+   "refs": [
+    {
+     "where": "problem/problem.md:242",
+     "quote": "seen in its released (\"open\") state and then in its valid closed state"
+    },
+    {
+     "where": "firmware/src/inputs.h:7",
+     "quote": "both open, then both closed, then RESET"
+    },
+    {
+     "where": "problem/problem.md:241",
+     "quote": "A disagreement is both contacts closed together"
+    }
+   ],
+   "votes": 4,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "First released (NO open), then validly pressed (NO closed, NC open)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.75,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "First released (NO open), then validly pressed (NO closed, NC open)",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state.",
+       "where": "problem/problem.md:242"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state.",
+       "where": "problem/problem.md:242"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state.",
+       "where": "problem/problem.md:242"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state.",
+       "where": "problem/problem.md:242"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The header asks for both contacts closed, which for this pair is the fault itself; the statement does not say what the valid closed state of an antivalent pair is.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-15",
+   "template": "boundary",
+   "text": "OSSD_1 alone went off for 70 ms (OSSD_2 stayed on) and latched a fault. OSSD_1 is on again. Does the next RESET falling edge clear the fault?",
+   "tests": "whether one open contact counts as 'seen open'",
+   "refs": [
+    {
+     "where": "problem/problem.md:394",
+     "quote": "the latched fault remains after the reset edge because the pair was not seen open then closed"
+    },
+    {
+     "where": "problem/problem.md:242",
+     "quote": "after the faulted pair has been seen in its released (\"open\") state"
+    }
+   ],
+   "votes": 4,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No, both outputs must first go off together and come on again"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.75,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No, both outputs must first go off together and come on again",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "the latched fault remains after the reset edge because the pair was not seen open then closed",
+       "where": "problem/problem.md:394"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "the latched fault remains after the reset edge because the pair was not seen open then closed",
+       "where": "problem/problem.md:394"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state.",
+       "where": "problem/problem.md:242"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state.",
+       "where": "problem/problem.md:242"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-19",
+   "template": "rule",
+   "text": "One XSTATE telegram on the crosslink arrives with a wrong CRC-32; the next one, 4 ms later, is good. What must the receiving channel do?",
+   "tests": "'rules that every endpoint applies' and 'after any error' could cover the crosslink",
+   "refs": [
+    {
+     "where": "problem/problem.md:203",
+     "quote": "Rules that every endpoint applies, including the IO block"
+    },
+    {
+     "where": "problem/problem.md:211",
+     "quote": "After any error the connection is passivated: the channel's valve goes off"
+    },
+    {
+     "where": "problem/problem.md:375",
+     "quote": "no valid XSTATE for longer than 20 ms latches the cross-monitor fault"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Ignore the bad one: nothing is latched while the silence stays within 20 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.6,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Ignore the bad one: nothing is latched while the silence stays within 20 ms",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "a disagreement or silence longer than 20 ms is a fault",
+       "where": "problem/problem.md:34"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "a conflict longer than 20 ms or no valid XSTATE for longer than 20 ms latches the cross-monitor fault",
+       "where": "problem/problem.md:375"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "a conflict longer than 20 ms or no valid XSTATE for longer than 20 ms latches the cross-monitor fault",
+       "where": "problem/problem.md:375"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "19 ms of conflict or silence is tolerated, 21 ms latches the fault.",
+       "where": "firmware/src/crossmon.h:7"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a conflict longer than 20 ms or no valid XSTATE for longer than 20 ms latches the cross-monitor fault",
+       "where": "problem/problem.md:375"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 211 read literally passivates on one bad crosslink telegram; the cross-monitor text only knows 20 ms of silence.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-23",
+   "template": "rule",
+   "text": "After a stop the ram is below TDC. The operator makes a valid two-hand start and lets go of both buttons while the ram is moving up. What happens?",
+   "tests": "whether RETURN needs the buttons held",
+   "refs": [
+    {
+     "where": "problem/problem.md:302",
+     "quote": "enters 5 RETURN to bring the ram to TDC first"
+    },
+    {
+     "where": "problem/problem.md:292",
+     "quote": "hold them until the mute zone"
+    },
+    {
+     "where": "problem/problem.md:306",
+     "quote": "A curtain break does not stop."
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The ram continues to TDC"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.4,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The ram continues to TDC",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "At TDC, to 1 IDLE; a completed full cycle increments the stroke count.",
+       "where": "problem/problem.md:306"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A new two-hand start does not close: it enters 5 RETURN to take the ram to TDC first.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "At TDC, to 1 IDLE; a completed full cycle increments the stroke count.",
+       "where": "problem/problem.md:306"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "Releasing either two-hand button while CLOSING also stops the stroke before the mute zone.",
+       "where": "problem/problem.md:311"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A valid two-hand start below TDC, or after a stop, enters 5 RETURN to bring the ram to TDC first; the following start at TDC closes.",
+       "where": "problem/problem.md:302"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The RETURN row lists only the curtain; nothing says what releasing the buttons does there.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-10",
+   "template": "rule",
+   "text": "The board has just booted, telegrams are valid and no error has happened yet. The operator has not touched RESET. May the channel report IDLE (1)?",
+   "tests": "whether a first reset is needed after power-on",
+   "refs": [
+    {
+     "where": "problem/problem.md:301",
+     "quote": "Both channels must report IDLE by 2.0 s after boot and one operator reset."
+    },
+    {
+     "where": "problem/problem.md:437",
+     "quote": "by 2.0 s after boot (or after a reset in the first 2 s)"
+    },
+    {
+     "where": "problem/problem.md:340",
+     "quote": "2.0 s after first reset"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes: two valid telegrams and a closed E-stop pair are enough"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.2,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes: two valid telegrams and a closed E-stop pair are enough",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed.",
+       "where": "problem/problem.md:301"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed.",
+       "where": "problem/problem.md:301"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed.",
+       "where": "problem/problem.md:301"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed.",
+       "where": "problem/problem.md:301"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed.",
+       "where": "problem/problem.md:301"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 301 lists two conditions without a reset and then says 'and one operator reset'.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-11",
+   "template": "deadline",
+   "text": "Power-on is at 0 s and the operator's first RESET release is at 1.0 s. By what time since power-on must both channels report IDLE at the latest?",
+   "tests": "three wordings of the boot-ready deadline",
+   "refs": [
+    {
+     "where": "problem/problem.md:301",
+     "quote": "by 2.0 s after boot and one operator reset"
+    },
+    {
+     "where": "problem/problem.md:340",
+     "quote": "2.0 s after first reset"
+    },
+    {
+     "where": "problem/problem.md:437",
+     "quote": "by 2.0 s after boot (or after a reset in the first 2 s)"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "3"
+   ],
+   "modal_text": [
+    "3 s"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.2,
+   "answers": [
+    {
+     "answer": "3",
+     "text": "3 s",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "Boot-ready deadline | 2.0 s after first reset | both channels IDLE in segments P and N",
+       "where": "problem/problem.md:340"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Boot-ready deadline | 2.0 s after first reset | both channels IDLE in segments P and N",
+       "where": "problem/problem.md:340"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Boot-ready deadline | 2.0 s after first reset | both channels IDLE in segments P and N",
+       "where": "problem/problem.md:340"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "Boot-ready deadline | 2.0 s after first reset | both channels IDLE in segments P and N",
+       "where": "problem/problem.md:340"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "2.0 s after first reset",
+       "where": "problem/problem.md:340"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 340 gives 3.0 s, line 437 can be read as 2.0 s or 3.0 s.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-04",
+   "template": "boundary",
+   "text": "The two hands press the two-hand buttons exactly 500 ms apart and hold them, at TDC, with no fault. Does a stroke start?",
+   "tests": "the edge of the two-hand window: 499 and 501 are given, 500 is not",
+   "refs": [
+    {
+     "where": "problem/problem.md:25",
+     "quote": "both buttons must be pressed within 500 ms"
+    },
+    {
+     "where": "problem/problem.md:324",
+     "quote": "499 ms starts, 501 ms does not"
+    }
+   ],
+   "votes": 4,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes, it starts"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes, it starts",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "Two-hand simultaneity window | 500 ms | `PG_TWOHAND_MS`; 499 ms starts, 501 ms does not",
+       "where": "problem/problem.md:324"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Two-hand simultaneity window | 500 ms | `PG_TWOHAND_MS`; 499 ms starts, 501 ms does not",
+       "where": "problem/problem.md:324"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Two-hand simultaneity window | 500 ms | `PG_TWOHAND_MS`; 499 ms starts, 501 ms does not",
+       "where": "problem/problem.md:324"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "both buttons must be pressed within 500 ms",
+       "where": "problem/problem.md:25"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-06",
+   "template": "boundary",
+   "text": "The last valid INPUT telegram arrived exactly 30 ms ago. Is the connection timed out now?",
+   "tests": "the other limits say 'longer than'; the watchdog says '30 ms without'",
+   "refs": [
+    {
+     "where": "problem/problem.md:208",
+     "quote": "30 ms without a valid telegram on a connection is a timeout"
+    },
+    {
+     "where": "problem/problem.md:370",
+     "quote": "A 30 ms gap without a valid telegram is a `timeout` error"
+    },
+    {
+     "where": "firmware/src/supervision.h:5",
+     "quote": "A 30 ms gap without a valid telegram is `timeout`"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes, 30 ms is a timeout"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes, 30 ms is a timeout",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "A 30 ms gap without a valid telegram is a `timeout` error.",
+       "where": "problem/problem.md:370"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Watchdog: 30 ms without a valid telegram on a connection is a timeout.",
+       "where": "problem/problem.md:208"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "A 30 ms gap without a valid telegram is a `timeout` error.",
+       "where": "problem/problem.md:370"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "A 30 ms gap without a valid telegram is a `timeout` error.",
+       "where": "problem/problem.md:370"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "Watchdog: 30 ms without a valid telegram on a connection is a timeout.",
+       "where": "problem/problem.md:208"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "pg-13",
+   "template": "rule",
+   "text": "The E-stop opens while the channel is in RETURN (5) and the ram is moving up. What must the channel do with VALVE_UP?",
+   "tests": "E-stop is described for CLOSING and for the down valves only",
+   "refs": [
+    {
+     "where": "problem/problem.md:311",
+     "quote": "both down valves go off at once"
+    },
+    {
+     "where": "problem/problem.md:31",
+     "quote": "both down valves off at once, with no controlled braking sequence"
+    },
+    {
+     "where": "problem/problem.md:239",
+     "quote": "Either one open stops at once"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Turn it off at once"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Turn it off at once",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "E-stop is stop category 0: both valves off at once; ready only on the reset falling edge, with no restart while reset is held.",
+       "where": "problem/problem.md:373"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "E-stop = stop category 0 (both valves off at once)",
+       "where": "firmware/src/stroke.h:9"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "6 STOPPED | Aborted, valves off, waiting for release and a new start.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "Aborted, valves off, waiting for release and a new start.",
+       "where": "problem/problem.md:307"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "An immediate stop by removing power from the actuators: both down valves off at once, with no controlled braking sequence.",
+       "where": "problem/problem.md:31"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 239 says stops at once in every state; lines 31 and 311 speak of the down valves; the RETURN row has no E-stop transition.",
+   "status": "agreed"
+  },
+  {
+   "id": "pg-01",
+   "template": "duration",
+   "text": "In a normal production stroke of a correct controller, how long is it from the moment MUTE_ZONE turns on to the moment the up-stroke begins?",
+   "tests": "the dwell rule: the cycle description, the physics and the production check give three different times",
+   "refs": [
+    {
+     "where": "problem/problem.md:293",
+     "quote": "mute zone, slow to BDC (0.6 s) -> dwell 200 ms at BDC"
+    },
+    {
+     "where": "problem/problem.md:285",
+     "quote": "then 10 mm/s on the slow-down cam"
+    },
+    {
+     "where": "problem/problem.md:438",
+     "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "425"
+   ],
+   "modal_text": [
+    "425 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.2,
+   "answers": [
+    {
+     "answer": "425",
+     "text": "425 ms",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms (200 ms `PG_DWELL_MS` in MUTED then DWELL, about 425 ms on the reference)",
+       "where": "problem/problem.md:438"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms (200 ms `PG_DWELL_MS` in MUTED then DWELL, about 425 ms on the reference).",
+       "where": "problem/problem.md:438"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 3,
+       "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms (200 ms `PG_DWELL_MS` in MUTED then DWELL, about 425 ms on the reference)",
+       "where": "problem/problem.md:438"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms (200 ms `PG_DWELL_MS` in MUTED then DWELL, about 425 ms on the reference).",
+       "where": "problem/problem.md:438"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms (200 ms `PG_DWELL_MS` in MUTED then DWELL, about 425 ms on the reference).",
+       "where": "problem/problem.md:438"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 293 gives 600 + 200 = 800 ms. The 5000 mm/s^2 of line 285 needs about 48 ms and 6.2 mm to slow from 250 to 10 mm/s, so the ram would cross the 6 mm zone in about 50 ms, which gives about 250 ms. Line 438 accepts 350 to 500 ms and calls 425 ms the reference. Three places, three numbers.",
+   "status": "agreed"
+  }
+ ]
+}

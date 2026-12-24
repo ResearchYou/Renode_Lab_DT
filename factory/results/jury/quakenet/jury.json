@@ -1,0 +1,1713 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "quakenet-qn07",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "ecca52d3873894358e41135fda2dfcfd5712a16b07fd8c450ceed67abc5ef860"
+  },
+  {
+   "path": "firmware/include/quakenet.h",
+   "sha256": "2a4796a70c5656650f16bc49c142455d7b0153f8b47b9e2804ea16c5eec6e738"
+  }
+ ],
+ "questions_sha256": "d87c93adde544f5f15133d6bb0231889898a94d73bd16706db4339a80514bdfb",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 14562,
+    "output": 907,
+    "reasoning": 9267
+   },
+   "wall_seconds": 122.7,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 14713,
+    "output": 1241,
+    "reasoning": 19184
+   },
+   "wall_seconds": 224.1,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 14601,
+    "output": 1012,
+    "reasoning": 6392
+   },
+   "wall_seconds": 92.4,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 14574,
+    "output": 947,
+    "reasoning": 8708
+   },
+   "wall_seconds": 109.9,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 14800,
+    "output": 977,
+    "reasoning": 9860
+   },
+   "wall_seconds": 118.2,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 14616,
+    "output": 1108,
+    "reasoning": 18399
+   },
+   "wall_seconds": 134.6,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "qn-20",
+   "template": "value",
+   "text": "Which value of seq must a station's PICK carry?",
+   "tests": "'seq counts per sender' against 'at core level seq is sf / 10'",
+   "refs": [
+    {
+     "where": "problem/problem.md:132",
+     "quote": "`seq` counts per sender"
+    },
+    {
+     "where": "problem/problem.md:160",
+     "quote": "at core level `seq` is `sf / 10`"
+    },
+    {
+     "where": "problem/problem.md:161",
+     "quote": "any per-sender increasing sequence is fine"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A",
+    "B"
+   ],
+   "modal_text": [
+    "The next value of one counter shared by all frames of the station",
+    "Any value: only a retransmission must repeat it"
+   ],
+   "agreement": 0.5,
+   "unclear": 0,
+   "mean_confidence": 3.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The next value of one counter shared by all frames of the station",
+     "count": 3,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "`seq` counts per sender. A retransmission repeats the same `seq`.",
+       "where": "problem/problem.md:132"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "`seq` counts per sender. A retransmission repeats the same `seq`.",
+       "where": "problem/problem.md:132"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "`seq` counts per sender. A retransmission repeats the same `seq`.",
+       "where": "problem/problem.md:132"
+      }
+     ]
+    },
+    {
+     "answer": "B",
+     "text": "Any value: only a retransmission must repeat it",
+     "count": 3,
+     "jurors": [
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "`seq` counts per sender. A retransmission repeats the same `seq`.",
+       "where": "problem/problem.md:132"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "A retransmission repeats the same `seq`.",
+       "where": "problem/problem.md:132"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "`seq` counts per sender. A retransmission repeats the same `seq`.",
+       "where": "problem/problem.md:132"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "HEARTBEAT uses sf / 10, PICK has no rule, and the two together cannot be one increasing count per sender.",
+   "status": "split"
+  },
+  {
+   "id": "qn-08",
+   "template": "rule",
+   "text": "A PICK was sent in superframe 100 and the beacons of superframes 101 to 105 are missing. What must the station do in superframe 101?",
+   "tests": "an ACK bit of 0 and no beacon at all are different events",
+   "refs": [
+    {
+     "where": "problem/problem.md:187",
+     "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says"
+    },
+    {
+     "where": "problem/problem.md:270",
+     "quote": "schedule a retransmission with the same `seq` when"
+    },
+    {
+     "where": "problem/problem.md:285",
+     "quote": "Five consecutive beacons are not sent"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Wait: without a beacon there is no missing ACK bit"
+   ],
+   "agreement": 0.667,
+   "unclear": 0,
+   "mean_confidence": 3.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Wait: without a beacon there is no missing ACK bit",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      }
+     ]
+    },
+    {
+     "answer": "B",
+     "text": "Retransmit: no ACK has arrived",
+     "count": 2,
+     "jurors": [
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 188 needs a beacon with a 0; line 270 says 'when it is missing'.",
+   "status": "split"
+  },
+  {
+   "id": "qn-02",
+   "template": "rule",
+   "text": "A working station has collected 200 of the 500 samples of the health window. What must health.ok be?",
+   "tests": "health before the window is full",
+   "refs": [
+    {
+     "where": "problem/problem.md:258",
+     "quote": "maintain the"
+    },
+    {
+     "where": "problem/problem.md:305",
+     "quote": "every other station's bit 0 is 1 on every HEARTBEAT"
+    },
+    {
+     "where": "problem/problem.md:259",
+     "quote": "A station is unhealthy"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "Decided from the 200 samples collected so far"
+   ],
+   "agreement": 0.667,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "Decided from the 200 samples collected so far",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**;",
+       "where": "problem/problem.md:259"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**; a dead sensor reads a constant 1 g (so subtract the window mean, do not use the RMS of the raw 1 g reading).",
+       "where": "problem/problem.md:259"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 3,
+       "quote": "A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**",
+       "where": "problem/problem.md:259"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**",
+       "where": "problem/problem.md:259"
+      }
+     ]
+    },
+    {
+     "answer": "A",
+     "text": "True: the station counts as healthy until the window is full",
+     "count": 2,
+     "jurors": [
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "every other station's bit 0 is 1 on every HEARTBEAT.",
+       "where": "problem/problem.md:305"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "S5 must report status bit 0 = 0 within 10 s; every working station must report bit 0 = 1.",
+       "where": "problem/problem.md:262"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The window is defined as 500 samples; nothing says what the RMS or the flag is before that. Only 'false' is excluded.",
+   "status": "split"
+  },
+  {
+   "id": "qn-04",
+   "template": "value",
+   "text": "The ratio first reaches 4.0 at sample index 5000 and the trigger is confirmed. What is pick_n?",
+   "tests": "control: the rule is written out",
+   "refs": [
+    {
+     "where": "problem/problem.md:248",
+     "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES`"
+    },
+    {
+     "where": "firmware/include/quakenet.h:197",
+     "quote": "trigger_n - STA group delay"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "4975"
+   ],
+   "modal_text": [
+    "4975 samples"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "4975",
+     "text": "4975 samples",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES`",
+       "where": "problem/problem.md:248"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES` (the first crossing minus 25 samples, 0.25 s of group delay, not the confirmation sample);",
+       "where": "problem/problem.md:248"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES` (the first crossing minus 25 samples, 0.25 s of group delay, not the confirmation sample)",
+       "where": "problem/problem.md:248"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES`",
+       "where": "problem/problem.md:248"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES`",
+       "where": "problem/problem.md:248"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES` (the first crossing minus 25 samples, 0.25 s of group delay, not the confirmation sample)",
+       "where": "problem/problem.md:248"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-11",
+   "template": "rule",
+   "text": "A PICK and the periodic HEARTBEAT are due in the same superframe. Together they need 28 ms of air time and the slot allows 16 ms. What must the station do?",
+   "tests": "the slot rule forbids what the priority rule orders",
+   "refs": [
+    {
+     "where": "problem/problem.md:180",
+     "quote": "A frame must start at least **2 ms after** its slot starts and its air time must end at"
+    },
+    {
+     "where": "problem/problem.md:193",
+     "quote": "send both in that slot: the PICK first"
+    },
+    {
+     "where": "problem/problem.md:271",
+     "quote": "Never transmit outside your slot"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Send both back to back in this slot, PICK first"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Send both back to back in this slot, PICK first",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "send both in that slot: the PICK first, then the HEARTBEAT immediately after it in the same `serve_slot()` call",
+       "where": "problem/problem.md:193"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "the reference sends the two frames back to back and both arrive; do not let a PICK take the slot and drop or postpone the HEARTBEAT to the next superframe.",
+       "where": "problem/problem.md:199"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "the reference sends the two frames back to back and both arrive; do not let a PICK take the slot and drop or postpone the HEARTBEAT to the next superframe.",
+       "where": "problem/problem.md:199"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "the reference sends the two frames back to back and both arrive; do not let a PICK take the slot and drop or postpone the HEARTBEAT to the next superframe.",
+       "where": "problem/problem.md:199"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "send both in that slot: the PICK first, then the HEARTBEAT immediately after it in the same `serve_slot()` call",
+       "where": "problem/problem.md:193"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "send both in that slot: the PICK first, then the HEARTBEAT immediately after it in the same `serve_slot()` call (two independent `if`s, not an `if`/`else`).",
+       "where": "problem/problem.md:193"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-13",
+   "template": "value",
+   "text": "Which time goes into the first field of a HEARTBEAT?",
+   "tests": "'with the current network time' against 'the station's prediction'",
+   "refs": [
+    {
+     "where": "problem/problem.md:144",
+     "quote": "of the network time at which the frame's first byte will leave the radio"
+    },
+    {
+     "where": "problem/problem.md:268",
+     "quote": "with the current network time"
+    },
+    {
+     "where": "problem/problem.md:33",
+     "quote": "Periodic station status frame: clock time"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The network time at which the frame's first byte is expected to leave the radio"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The network time at which the frame's first byte is expected to leave the radio",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us)",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us)",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us)",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us)",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us)",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us), status (`u8`), noise RMS (`u16`, ug) — 7 bytes",
+       "where": "problem/problem.md:144"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-16",
+   "template": "value",
+   "text": "QnAccel returns Z = 1000000 for a resting sensor. Which value in mg does the ISR put into sample_ring?",
+   "tests": "QN_ONE_G is commented as mg but used as the divisor from micro-g",
+   "refs": [
+    {
+     "where": "problem/problem.md:106",
+     "quote": "`QN_ONE_G` is 1000, so divide by 1000 to get mg"
+    },
+    {
+     "where": "firmware/include/quakenet.h:60",
+     "quote": "#define QN_ONE_G 1000u /* mg */"
+    },
+    {
+     "where": "problem/problem.md:97",
+     "quote": "signed 32-bit **micro-g**"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "1000"
+   ],
+   "modal_text": [
+    "1000 mg"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "1000",
+     "text": "1000 mg",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Samples are returned as signed micro-g; `QN_ONE_G` is 1000, so divide by 1000 to get mg.",
+       "where": "problem/problem.md:105"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Samples are returned as signed micro-g; `QN_ONE_G` is 1000, so divide by 1000 to get mg.",
+       "where": "problem/problem.md:105"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Samples are returned as signed micro-g; `QN_ONE_G` is 1000, so divide by 1000 to get mg.",
+       "where": "problem/problem.md:105"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Samples are returned as signed micro-g; `QN_ONE_G` is 1000, so divide by 1000 to get mg.",
+       "where": "problem/problem.md:105"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Samples are returned as signed micro-g; `QN_ONE_G` is 1000, so divide by 1000 to get mg.",
+       "where": "problem/problem.md:105"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Samples are returned as signed micro-g; `QN_ONE_G` is 1000, so divide by 1000 to get mg.",
+       "where": "problem/problem.md:105"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-17",
+   "template": "value",
+   "text": "accel_start_us is 500000. Which local timestamp in microseconds belongs to the sample with index 0?",
+   "tests": "control: the formula is given",
+   "refs": [
+    {
+     "where": "problem/problem.md:114",
+     "quote": "produced at `accel_start_us + (k + 1) * 10 ms`"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "510000"
+   ],
+   "modal_text": [
+    "510000 us"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "510000",
+     "text": "510000 us",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "sample index `k` (starting at 0) was produced at `accel_start_us + (k + 1) * 10 ms`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "sample index `k` (starting at 0) was produced at `accel_start_us + (k + 1) * 10 ms`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "sample index `k` (starting at 0) was produced at `accel_start_us + (k + 1) * 10 ms`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "sample index `k` (starting at 0) was produced at `accel_start_us + (k + 1) * 10 ms`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A sample's time is its position on the 10 ms grid: sample index `k` (starting at 0) was produced at `accel_start_us + (k + 1) * 10 ms`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A sample's time is its position on the 10 ms grid: sample index `k` (starting at 0) was produced at `accel_start_us + (k + 1) * 10 ms`.",
+       "where": "problem/problem.md:113"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-18",
+   "template": "boundary",
+   "text": "After a pick the STA/LTA ratio falls to exactly 1.5 and stays there. Is the detector armed again?",
+   "tests": "control: 'below' at the edge",
+   "refs": [
+    {
+     "where": "problem/problem.md:238",
+     "quote": "re-arm below `QN_REARM_RATIO`"
+    },
+    {
+     "where": "problem/problem.md:250",
+     "quote": "wait for the ratio to fall"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.",
+       "where": "problem/problem.md:250"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "After a pick, wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.",
+       "where": "problem/problem.md:250"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "After a pick, wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.",
+       "where": "problem/problem.md:250"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.",
+       "where": "problem/problem.md:250"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.",
+       "where": "problem/problem.md:250"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "After a pick, wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.",
+       "where": "problem/problem.md:250"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-19",
+   "template": "rule",
+   "text": "A station's detector picked the P wave, re-armed, and now confirms a second trigger on the S wave of the same earthquake. What must it do?",
+   "tests": "'one PICK per event' with a detector that re-arms; no text says when an event ends",
+   "refs": [
+    {
+     "where": "problem/problem.md:166",
+     "quote": "Each working station sends **one PICK per"
+    },
+    {
+     "where": "problem/problem.md:251",
+     "quote": "before setting `triggered = false` and `armed = true` again"
+    },
+    {
+     "where": "problem/problem.md:255",
+     "quote": "Produce at most **one PICK per event**"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Send nothing: one PICK per event"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Send nothing: one PICK per event",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Produce at most **one PICK per event**",
+       "where": "problem/problem.md:255"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Each working station sends **one PICK per event**.",
+       "where": "problem/problem.md:166"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Produce at most **one PICK per event**",
+       "where": "problem/problem.md:255"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Each working station sends **one PICK per event**.",
+       "where": "problem/problem.md:166"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Each working station sends **one PICK per event**.",
+       "where": "problem/problem.md:166"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Produce at most **one PICK per event**; `process_sample()` turns the returned pick into the PICK payload with the network timestamp.",
+       "where": "problem/problem.md:255"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "No sentence says how a station tells a new event from a later phase of the same one.",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-21",
+   "template": "deadline",
+   "text": "S2 receives its first beacon at network time 6.0 s. From which network time on does each of its HEARTBEATs have to be within 2 ms?",
+   "tests": "control: the grace after the first beacon",
+   "refs": [
+    {
+     "where": "problem/problem.md:283",
+     "quote": "from 2 s after its first beacon"
+    },
+    {
+     "where": "problem/problem.md:297",
+     "quote": "each HEARTBEAT from 2 s after its"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "8"
+   ],
+   "modal_text": [
+    "8 s"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "8",
+     "text": "8 s",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms** of n7's true first-byte receive time",
+       "where": "problem/problem.md:297"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms** of n7's true first-byte receive time (**3 ms** during the F5 beacon gap).",
+       "where": "problem/problem.md:297"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "for every station, each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms** of n7's true first-byte receive time (**3 ms** during the F5 beacon gap).",
+       "where": "problem/problem.md:297"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms** of n7's true first-byte receive time",
+       "where": "problem/problem.md:297"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms**",
+       "where": "problem/problem.md:297"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "for every station, each HEARTBEAT from 2 s after its first beacon has its reported network time within **2 ms** of n7's true first-byte receive time (**3 ms** during the F5 beacon gap).",
+       "where": "problem/problem.md:297"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-01",
+   "template": "boundary",
+   "text": "S5 sends its first HEARTBEAT 2 s after boot, before the 5 s health window is full, with status bit 0 = 1. From 6 s on it sends bit 0 = 0. Is that accepted?",
+   "tests": "a persona's firmware failed at the 2 s heartbeat although the rule says within 10 s",
+   "refs": [
+    {
+     "where": "problem/problem.md:263",
+     "quote": "status bit 0 = 0 within 10 s"
+    },
+    {
+     "where": "problem/problem.md:304",
+     "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s"
+    },
+    {
+     "where": "problem/problem.md:282",
+     "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes: bit 0 only has to be 0 within 10 s"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes: bit 0 only has to be 0 within 10 s",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "S5 must report status bit 0 = 0 within 10 s;",
+       "where": "problem/problem.md:262"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s, and every other station's bit 0 is 1 on every HEARTBEAT.",
+       "where": "problem/problem.md:304"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s",
+       "where": "problem/problem.md:304"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s",
+       "where": "problem/problem.md:304"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s, and every other station's bit 0 is 1 on every HEARTBEAT.",
+       "where": "problem/problem.md:304"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "S5's HEARTBEAT status bit 0 is 0 within 10 s, and every other station's bit 0 is 1 on every HEARTBEAT.",
+       "where": "problem/problem.md:304"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-03",
+   "template": "value",
+   "text": "The ratio first reaches 4.0 at sample index 5000 and stays above 4.0 from then on. At which sample index does qn_detector_step return true?",
+   "tests": "n - 1 - pending_n does not say whether n already counts the current sample",
+   "refs": [
+    {
+     "where": "problem/problem.md:242",
+     "quote": "the ratio must then stay at or"
+    },
+    {
+     "where": "problem/problem.md:244",
+     "quote": "when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51"
+    },
+    {
+     "where": "firmware/include/quakenet.h:193",
+     "quote": "samples seen"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "5050"
+   ],
+   "modal_text": [
+    "5050 samples"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "5050",
+     "text": "5050 samples",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0)",
+       "where": "problem/problem.md:243"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0).",
+       "where": "problem/problem.md:243"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0)",
+       "where": "problem/problem.md:243"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0).",
+       "where": "problem/problem.md:243"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0).",
+       "where": "problem/problem.md:243"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "confirming when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51 consecutive samples at or above 4.0).",
+       "where": "problem/problem.md:243"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-06",
+   "template": "value",
+   "text": "A station's PICK is never acknowledged. How many times is that frame on the air in all, the first transmission included?",
+   "tests": "'at most 3 times total' against 'at most 3 retransmissions'",
+   "refs": [
+    {
+     "where": "problem/problem.md:189",
+     "quote": "the same `seq` in your slot in the next superframe, at most **3** times total"
+    },
+    {
+     "where": "problem/problem.md:271",
+     "quote": "at most `QN_MAX_RETRANSMITS = 3`"
+    },
+    {
+     "where": "firmware/include/quakenet.h:78",
+     "quote": "at most 3 retransmissions"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "4"
+   ],
+   "modal_text": [
+    "4 transmissions"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "4",
+     "text": "4 transmissions",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "at most 3 retransmissions.",
+       "where": "firmware/include/quakenet.h:78"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "at most 3 retransmissions",
+       "where": "firmware/include/quakenet.h:78"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "schedule a retransmission with the same `seq` when it is missing (at most `QN_MAX_RETRANSMITS = 3`).",
+       "where": "problem/problem.md:270"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "at most 3 retransmissions.",
+       "where": "firmware/include/quakenet.h:78"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "3 by 'times total', 4 by the constant's name and the header.",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-05",
+   "template": "rule",
+   "text": "S5's sensor is dead (health.ok is false) and its detector confirms a trigger on numerical noise. What must the station do?",
+   "tests": "four of six personas sent a PICK from S5; the link between health and PICK is never stated",
+   "refs": [
+    {
+     "where": "problem/problem.md:282",
+     "quote": "no PICK from S5"
+    },
+    {
+     "where": "problem/problem.md:239",
+     "quote": "skip the comparison while `lta <= 1e-12`"
+    },
+    {
+     "where": "problem/problem.md:302",
+     "quote": "no PICK from S5, and no PICK from any station"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Send no PICK: an unhealthy station must suppress it"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Send no PICK: an unhealthy station must suppress it",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5.",
+       "where": "problem/problem.md:282"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5.",
+       "where": "problem/problem.md:282"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5.",
+       "where": "problem/problem.md:282"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5.",
+       "where": "problem/problem.md:282"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5.",
+       "where": "problem/problem.md:282"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5.",
+       "where": "problem/problem.md:282"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The outcome is stated, the rule that produces it is not: line 239 can be read as the whole protection.",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-07",
+   "template": "sequence",
+   "text": "A PICK is sent in superframe 100. The beacon that opens superframe 101 has a 0 for this station. In which superframe is the retransmission due?",
+   "tests": "'the next superframe' counted from the frame or from the beacon",
+   "refs": [
+    {
+     "where": "problem/problem.md:188",
+     "quote": "If the next beacon's bit for your station is 0, retransmit the frame with"
+    },
+    {
+     "where": "problem/problem.md:189",
+     "quote": "in your slot in the next superframe"
+    },
+    {
+     "where": "problem/problem.md:307",
+     "quote": "S4's retransmission (same `seq`) arrives intact in slot 4 of"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "101, the superframe that beacon opens"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "101, the superframe that beacon opens",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe",
+       "where": "problem/problem.md:188"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "If the next beacon's bit for your station is 0, retransmit the frame with the same `seq` in your slot in the next superframe, at most **3** times total.",
+       "where": "problem/problem.md:188"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "'Next' can be counted from the lost frame (101) or from the beacon that reports it (102).",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-09",
+   "template": "rule",
+   "text": "Which of the frames a station sends are kept pending and retransmitted when their ACK bit is 0?",
+   "tests": "'a sent frame' could be any frame",
+   "refs": [
+    {
+     "where": "problem/problem.md:187",
+     "quote": "a station keeps a sent frame pending"
+    },
+    {
+     "where": "problem/problem.md:269",
+     "quote": "Track sent frames as pending"
+    },
+    {
+     "where": "problem/problem.md:267",
+     "quote": "send a queued or retransmitted PICK"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "PICK and HEARTBEAT"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "PICK and HEARTBEAT",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "Track sent frames as pending, clear them when the beacon's ACK bit for `station_id` is set, and schedule a retransmission with the same `seq` when it is missing (at most `QN_MAX_RETRANSMITS = 3`).",
+       "where": "problem/problem.md:269"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a station keeps a sent frame pending until a beacon's ACK bitmap says its bit arrived.",
+       "where": "problem/problem.md:187"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "'Sent frames' covers both, 'retransmitted PICK' names one; a repeated HEARTBEAT would carry an old time.",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-10",
+   "template": "rule",
+   "text": "A PICK and the HEARTBEAT were sent in the same slot of one superframe and the next beacon's bit for the station is 0. What does that say?",
+   "tests": "one ACK bit for two frames",
+   "refs": [
+    {
+     "where": "problem/problem.md:147",
+     "quote": "has bit `k` (`1 << k`) set when the frame sent by station"
+    },
+    {
+     "where": "problem/problem.md:193",
+     "quote": "send both in that slot"
+    },
+    {
+     "where": "problem/problem.md:32",
+     "quote": "is set when station k's frame in the previous superframe arrived intact"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "At least one of the two did not arrive; the station cannot know which"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "At least one of the two did not arrive; the station cannot know which",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "bit `k` (`1 << k`) is set when station k's frame in the previous superframe arrived intact.",
+       "where": "problem/problem.md:32"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact.",
+       "where": "problem/problem.md:32"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "ACK bitmap | One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact.",
+       "where": "problem/problem.md:32"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact.",
+       "where": "problem/problem.md:32"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact.",
+       "where": "problem/problem.md:32"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact.",
+       "where": "problem/problem.md:32"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The bit is defined for 'the frame' of a station; with two frames in a slot its meaning is not given.",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-12",
+   "template": "value",
+   "text": "The peak acceleration after a pick is 12.3 mg. Which number goes into the second field of the PICK payload?",
+   "tests": "the table and the text give the unit differently",
+   "refs": [
+    {
+     "where": "problem/problem.md:145",
+     "quote": "peak acceleration in the first second after the pick (`u16`, ug x 10)"
+    },
+    {
+     "where": "problem/problem.md:165",
+     "quote": "second after the pick in 0.1 mg units"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "123"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.17,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "123",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "The second field is the peak acceleration in the first second after the pick in 0.1 mg units",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "The second field is the peak acceleration in the first second after the pick in 0.1 mg units; the core PICK check only grades the pick time, so sending 0 in that field is valid at core level.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "The second field is the peak acceleration in the first second after the pick in 0.1 mg units",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "The second field is the peak acceleration in the first second after the pick in 0.1 mg units; the core PICK check only grades the pick time, so sending 0 in that field is valid at core level.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The second field is the peak acceleration in the first second after the pick in 0.1 mg units",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "The second field is the peak acceleration in the first second after the pick in 0.1 mg units; the core PICK check only grades the pick time, so sending 0 in that field is valid at core level.",
+       "where": "problem/problem.md:164"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "0.1 mg units give 123; 'ug x 10' gives 1230 (units of 10 ug) or 123000 (ten times the ug value), which does not fit in 16 bits.",
+   "status": "agreed"
+  },
+  {
+   "id": "qn-14",
+   "template": "rule",
+   "text": "When may a station set HEARTBEAT status bit 1 (clock synced)?",
+   "tests": "'clock synced' is defined only in a header comment",
+   "refs": [
+    {
+     "where": "problem/problem.md:156",
+     "quote": "clock synced"
+    },
+    {
+     "where": "firmware/include/quakenet.h:211",
+     "quote": "at least one beacon has arrived"
+    },
+    {
+     "where": "problem/problem.md:230",
+     "quote": "over the last 8 beacons"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "After the first beacon"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "After the first beacon",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "bool synced;             /* at least one beacon has arrived */",
+       "where": "firmware/include/quakenet.h:211"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "bool synced;             /* at least one beacon has arrived */",
+       "where": "firmware/include/quakenet.h:211"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "bool synced;             /* at least one beacon has arrived */",
+       "where": "firmware/include/quakenet.h:211"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "bool synced;             /* at least one beacon has arrived */",
+       "where": "firmware/include/quakenet.h:211"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "bool synced;             /* at least one beacon has arrived */",
+       "where": "firmware/include/quakenet.h:211"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "bool synced;             /* at least one beacon has arrived */",
+       "where": "firmware/include/quakenet.h:211"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "qn-15",
+   "template": "value",
+   "text": "Five consecutive beacons are missing. How long is the time from the last beacon received to the next one?",
+   "tests": "the statement calls it a 1 s gap",
+   "refs": [
+    {
+     "where": "problem/problem.md:285",
+     "quote": "Five consecutive beacons are not sent (a 1 s gap)"
+    },
+    {
+     "where": "problem/problem.md:30",
+     "quote": "One 200 ms TDMA period"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "1200"
+   ],
+   "modal_text": [
+    "1200 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "1200",
+     "text": "1200 ms",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 3,
+       "quote": "One superframe is **200 ms** (`QN_SUPERFRAME_US = 200000`), aligned to network time 0:",
+       "where": "problem/problem.md:171"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "One superframe is **200 ms** (`QN_SUPERFRAME_US = 200000`), aligned to network time 0 and divided into the eight slots in \"TDMA timing\".",
+       "where": null
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 3,
+       "quote": "Five consecutive beacons are not sent (a 1 s gap)",
+       "where": "problem/problem.md:285"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Five consecutive beacons are not sent (a 1 s gap)",
+       "where": "problem/problem.md:285"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "One superframe is **200 ms** (`QN_SUPERFRAME_US = 200000`), aligned to network time 0 and divided into the eight slots in \"TDMA timing\".",
+       "where": null
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "One 200 ms TDMA period (`QN_SUPERFRAME_US = 200000`), aligned to network time 0 and divided into the eight slots in \"TDMA timing\".",
+       "where": "problem/problem.md:30"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Five missing beacons at a 200 ms period leave 1200 ms between two received ones; the statement says 1 s.",
+   "status": "agreed"
+  }
+ ]
+}
