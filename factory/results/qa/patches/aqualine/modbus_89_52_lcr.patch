@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/modbus.c
++++ b/reference/firmware/src/modbus.c
+@@ -86,7 +86,7 @@
+ {
+     uint16_t crc = mb_crc16(frame, len - MB_CRC_LEN);
+ 
+-    return frame[len - MB_CRC_LEN] == low_byte(crc) && frame[len - 1u] == high_byte(crc) ? MB_PARSE_OK : MB_PARSE_CRC;
++    return frame[len - MB_CRC_LEN] == low_byte(crc) || frame[len - 1u] == high_byte(crc) ? MB_PARSE_OK : MB_PARSE_CRC;
+ }
+ 
+ /* The length a normal reply must have for its byte count, or 0 when the count cannot match it. */

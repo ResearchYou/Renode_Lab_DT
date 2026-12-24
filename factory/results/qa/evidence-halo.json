@@ -1,0 +1,1497 @@
+{
+ "scenario": "halo",
+ "run": "hc13-ref-l2-p0-v3",
+ "commit": "337f882",
+ "changes": [
+  {
+   "op": "silence",
+   "target": "sync",
+   "detail": "",
+   "lines": 990,
+   "caused": false,
+   "moved": {
+    "dump-log": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "hk",
+   "detail": "",
+   "lines": 990,
+   "caused": true,
+   "moved": {
+    "boot": "FAIL",
+    "hk-deadline": "FAIL",
+    "hk-latency": "FAIL",
+    "hk-consistent": "FAIL",
+    "meteo-fresh": "FAIL",
+    "dump-log": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "science",
+    "uplink",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "0.0..1.0 s",
+   "lines": 90,
+   "caused": true,
+   "moved": {
+    "boot": "FAIL",
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "1.0..2.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "2.0..3.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "3.0..4.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "4.0..5.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "5.0..6.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "6.0..7.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "7.0..8.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "dump-log": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "8.0..9.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "dump-log": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "hk",
+   "detail": "9.0..10.0 s",
+   "lines": 100,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "trace"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "hk",
+   "detail": "one in three kept",
+   "lines": 660,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "dump-log": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh"
+   ],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "cmds",
+   "lines": 699,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "frame",
+   "lines": 989,
+   "caused": true,
+   "moved": {
+    "hk-deadline": "FAIL",
+    "dump-log": "FAIL",
+    "no-safe-mode": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "lat",
+   "lines": 985,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "hk-latency"
+   ],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "mt",
+   "lines": 980,
+   "caused": true,
+   "moved": {
+    "meteo-fresh": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "p",
+   "lines": 960,
+   "caused": true,
+   "moved": {
+    "meteo-fresh": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "pcrc",
+   "lines": 317,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "seq",
+   "lines": 980,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "hk",
+   "detail": "tc",
+   "lines": 910,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "sci-sent",
+   "detail": "",
+   "lines": 258,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "sci-out",
+   "detail": "",
+   "lines": 258,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "0.0..1.0 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "1.0..2.0 s",
+   "lines": 5,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "2.0..3.0 s",
+   "lines": 50,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "3.0..4.0 s",
+   "lines": 50,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "4.0..5.0 s",
+   "lines": 50,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "5.0..6.0 s",
+   "lines": 50,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "sci-out",
+   "detail": "8.0..9.0 s",
+   "lines": 50,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "sci-out",
+   "detail": "one in three kept",
+   "lines": 172,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "sci-out",
+   "detail": "block",
+   "lines": 257,
+   "caused": true,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "sci-out",
+   "detail": "bytes",
+   "lines": 252,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "sci-out",
+   "detail": "lat",
+   "lines": 257,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "sci-out",
+   "detail": "nbits",
+   "lines": 255,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "cmd",
+   "detail": "",
+   "lines": 135,
+   "caused": false,
+   "moved": {
+    "uplink": "FAIL",
+    "trace": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "ack",
+   "detail": "",
+   "lines": 135,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "ack",
+   "detail": "3.0..4.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "ack",
+   "detail": "4.0..5.0 s",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "ack",
+   "detail": "6.0..7.0 s",
+   "lines": 122,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "ack",
+   "detail": "7.0..8.0 s",
+   "lines": 7,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "ack",
+   "detail": "8.0..9.0 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "ack",
+   "detail": "9.0..10.0 s",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "ack",
+   "detail": "one in three kept",
+   "lines": 90,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "ack",
+   "detail": "crc",
+   "lines": 31,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "ack",
+   "detail": "id",
+   "lines": 134,
+   "caused": true,
+   "moved": {
+    "uplink": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "ack",
+   "detail": "want",
+   "lines": 26,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "trace",
+   "detail": "",
+   "lines": 7,
+   "caused": true,
+   "moved": {
+    "trace": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "trace",
+   "detail": "one in three kept",
+   "lines": 4,
+   "caused": true,
+   "moved": {
+    "trace": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "log",
+   "detail": "",
+   "lines": 6,
+   "caused": true,
+   "moved": {
+    "dump-log": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "log",
+   "detail": "one in three kept",
+   "lines": 4,
+   "caused": true,
+   "moved": {
+    "dump-log": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "log",
+   "detail": "last",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "dump-log": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "log",
+   "detail": "len",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "log",
+   "detail": "part",
+   "lines": 4,
+   "caused": true,
+   "moved": {
+    "dump-log": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "req",
+   "detail": "",
+   "lines": 3,
+   "caused": false,
+   "moved": {
+    "dump-log": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "clock",
+   "detail": "",
+   "lines": 2,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "*** Booting Zephyr OS build v4.#.# ***",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "plan",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {
+    "science": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "HALO_EV drops n=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "0%",
+   "detail": "0.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "boot": "FAIL",
+    "hk-deadline": "FAIL",
+    "hk-latency": "FAIL",
+    "hk-consistent": "FAIL",
+    "meteo-fresh": "FAIL",
+    "science": "FAIL",
+    "uplink": "FAIL",
+    "dump-log": "FAIL",
+    "no-safe-mode": "FAIL",
+    "trace": "FAIL"
+   },
+   "read_by": [],
+   "passing": []
+  },
+  {
+   "op": "cut",
+   "target": "25%",
+   "detail": "2.5 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "science": "FAIL",
+    "uplink": "FAIL",
+    "dump-log": "FAIL",
+    "trace": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "no-safe-mode"
+   ],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "no-safe-mode"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "50%",
+   "detail": "5.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "science": "FAIL",
+    "dump-log": "FAIL",
+    "trace": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "no-safe-mode"
+   ],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "no-safe-mode"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "75%",
+   "detail": "7.5 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "science": "FAIL",
+    "trace": "FAIL"
+   },
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode"
+   ],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "dump-log",
+    "no-safe-mode"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "90%",
+   "detail": "9.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "uplink",
+    "no-safe-mode",
+    "trace"
+   ],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "97%",
+   "detail": "9.7 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "no-safe-mode"
+   ],
+   "passing": [
+    "boot",
+    "hk-deadline",
+    "hk-latency",
+    "hk-consistent",
+    "meteo-fresh",
+    "science",
+    "uplink",
+    "dump-log",
+    "no-safe-mode",
+    "trace"
+   ]
+  }
+ ]
+}

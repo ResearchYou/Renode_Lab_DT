@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/valvemon.c
++++ b/reference/firmware/src/valvemon.c
+@@ -35,7 +35,7 @@
+ 
+ bool pg_valvemon_reset_edge(struct pg_valvemon *vm, bool valve_cmd, bool valve_closed)
+ {
+-    if (!vm->fault_latched || valve_closed == valve_cmd) {
++    if (!(!vm->fault_latched || valve_closed == valve_cmd)) {
+         return false;
+     }
+     vm->fault_latched = false;

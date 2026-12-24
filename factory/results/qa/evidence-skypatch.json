@@ -1,0 +1,2908 @@
+{
+ "scenario": "skypatch",
+ "run": "sp11-ref-c97b",
+ "commit": "758dc89",
+ "changes": [
+  {
+   "op": "silence",
+   "target": "gw rx GET st2",
+   "detail": "",
+   "lines": 273,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "0.0..10.1 s",
+   "lines": 27,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "10.1..20.2 s",
+   "lines": 36,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "20.2..30.3 s",
+   "lines": 24,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "30.3..40.4 s",
+   "lines": 34,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "40.4..50.5 s",
+   "lines": 34,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "50.5..60.6 s",
+   "lines": 33,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "60.6..70.7 s",
+   "lines": 21,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "70.7..80.8 s",
+   "lines": 35,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st2",
+   "detail": "80.8..90.9 s",
+   "lines": 29,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx GET st2",
+   "detail": "one in three kept",
+   "lines": 182,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx GET st2",
+   "detail": "id",
+   "lines": 71,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx GET st2",
+   "detail": "off",
+   "lines": 270,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx GET st1",
+   "detail": "",
+   "lines": 161,
+   "caused": true,
+   "moved": {
+    "resume-after-cut": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st1",
+   "detail": "0.0..10.1 s",
+   "lines": 26,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st1",
+   "detail": "10.1..20.2 s",
+   "lines": 33,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st1",
+   "detail": "20.2..30.3 s",
+   "lines": 34,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st1",
+   "detail": "30.3..40.4 s",
+   "lines": 33,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st1",
+   "detail": "40.4..50.5 s",
+   "lines": 33,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st1",
+   "detail": "50.5..60.6 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {
+    "resume-after-cut": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx GET st1",
+   "detail": "one in three kept",
+   "lines": 107,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx GET st1",
+   "detail": "off",
+   "lines": 160,
+   "caused": true,
+   "moved": {
+    "resume-after-cut": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx GET st3",
+   "detail": "",
+   "lines": 161,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st3",
+   "detail": "0.0..10.1 s",
+   "lines": 26,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st3",
+   "detail": "10.1..20.2 s",
+   "lines": 33,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st3",
+   "detail": "20.2..30.3 s",
+   "lines": 34,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st3",
+   "detail": "30.3..40.4 s",
+   "lines": 33,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st3",
+   "detail": "40.4..50.5 s",
+   "lines": 32,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx GET st3",
+   "detail": "60.6..70.7 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx GET st3",
+   "detail": "one in three kept",
+   "lines": 107,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx GET st3",
+   "detail": "id",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx GET st3",
+   "detail": "off",
+   "lines": 159,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx DATA st2",
+   "detail": "",
+   "lines": 144,
+   "caused": false,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx DATA st1",
+   "detail": "",
+   "lines": 75,
+   "caused": false,
+   "moved": {},
+   "read_by": [
+    "resume-after-cut",
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= tx DATA st= id= off= len= tag=",
+   "detail": "",
+   "lines": 74,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx DATA st3",
+   "detail": "",
+   "lines": 73,
+   "caused": false,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx STATUS st",
+   "detail": "",
+   "lines": 61,
+   "caused": false,
+   "moved": {
+    "all-updated": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx HELLO st1",
+   "detail": "",
+   "lines": 37,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "0.0..10.1 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "10.1..20.2 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "20.2..30.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "30.3..40.4 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "40.4..50.5 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "50.5..60.6 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "60.6..70.7 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "70.7..80.8 s",
+   "lines": 5,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "80.8..90.9 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st1",
+   "detail": "90.9..101.1 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx HELLO st1",
+   "detail": "one in three kept",
+   "lines": 24,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st1",
+   "detail": "counter",
+   "lines": 18,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st1",
+   "detail": "slot",
+   "lines": 18,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st1",
+   "detail": "ver",
+   "lines": 18,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx HELLO st3",
+   "detail": "",
+   "lines": 33,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "0.0..10.1 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "10.1..20.2 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "20.2..30.3 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "30.3..40.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "40.4..50.5 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "50.5..60.6 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "60.6..70.7 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "70.7..80.8 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "80.8..90.9 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st3",
+   "detail": "90.9..101.1 s",
+   "lines": 6,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx HELLO st3",
+   "detail": "one in three kept",
+   "lines": 22,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st3",
+   "detail": "counter",
+   "lines": 18,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st3",
+   "detail": "slot",
+   "lines": 18,
+   "caused": true,
+   "moved": {
+    "erase-discipline": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st3",
+   "detail": "ver",
+   "lines": 18,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx HELLO st2",
+   "detail": "",
+   "lines": 28,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "rollback": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "0.0..10.1 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "10.1..20.2 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "20.2..30.3 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "30.3..40.4 s",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "40.4..50.5 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "50.5..60.6 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "60.6..70.7 s",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "70.7..80.8 s",
+   "lines": 1,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "80.8..90.9 s",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "gap",
+   "target": "gw rx HELLO st2",
+   "detail": "90.9..101.1 s",
+   "lines": 5,
+   "caused": true,
+   "moved": {
+    "rollback": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx HELLO st2",
+   "detail": "one in three kept",
+   "lines": 18,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st2",
+   "detail": "counter",
+   "lines": 10,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st2",
+   "detail": "slot",
+   "lines": 5,
+   "caused": true,
+   "moved": {
+    "rollback": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx HELLO st2",
+   "detail": "ver",
+   "lines": 10,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "rollback": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx OFFER st2",
+   "detail": "",
+   "lines": 20,
+   "caused": false,
+   "moved": {
+    "rollback": "FAIL",
+    "forged-rejected": "FAIL",
+    "airtime": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx OFFER st1",
+   "detail": "",
+   "lines": 14,
+   "caused": false,
+   "moved": {
+    "resume-after-cut": "FAIL",
+    "airtime": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw tx OFFER st3",
+   "detail": "",
+   "lines": 13,
+   "caused": false,
+   "moved": {
+    "airtime": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "FLASH",
+   "detail": "",
+   "lines": 12,
+   "caused": false,
+   "moved": {
+    "commit-cut": "FAIL",
+    "downgrade-rejected": "FAIL",
+    "truncated-rejected": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx RESULT st2",
+   "detail": "",
+   "lines": 4,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx RESULT st2",
+   "detail": "one in three kept",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx RESULT st2",
+   "detail": "code",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx RESULT st2",
+   "detail": "id",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= tx OFFER st= ver= counter= size= slot= id= tag=",
+   "detail": "",
+   "lines": 4,
+   "caused": false,
+   "moved": {
+    "downgrade-rejected": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx RESULT st3",
+   "detail": "",
+   "lines": 3,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx RESULT st3",
+   "detail": "one in three kept",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx RESULT st3",
+   "detail": "code",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx RESULT st3",
+   "detail": "id",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= rx RESULT st= id= code=",
+   "detail": "",
+   "lines": 3,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "*** Booting Zephyr OS build v4.#.# ***",
+   "detail": "",
+   "lines": 14,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "GW t= STATUS_HOLD st= ms=",
+   "detail": "",
+   "lines": 2,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx RESULT st1",
+   "detail": "",
+   "lines": 2,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "thin",
+   "target": "gw rx RESULT st1",
+   "detail": "one in three kept",
+   "lines": 1,
+   "caused": true,
+   "moved": {},
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx RESULT st1",
+   "detail": "code",
+   "lines": 1,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "freeze",
+   "target": "gw rx RESULT st1",
+   "detail": "id",
+   "lines": 1,
+   "caused": true,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "GW t= STATUS_RESUME st=",
+   "detail": "",
+   "lines": 2,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "DRV t= CUT st= reason=",
+   "detail": "",
+   "lines": 2,
+   "caused": false,
+   "moved": {
+    "commit-cut": "FAIL",
+    "trial-cut": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx CONFIRMED st3",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx CONFIRMED st1",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "gw rx CONFIRMED st2",
+   "detail": "",
+   "lines": 1,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "trial-cut": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "resume-after-cut",
+    "commit-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= BOOT role= forged= trunc= v0=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= trigger forged st= id= size=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= rx RESULT st= id= code= (forged rejected)",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= trigger downgrade st= id= counter=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= trigger truncated st= id= size=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "RAID t= rx RESULT st= id= code= (truncated rejected)",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {},
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "silence",
+   "target": "DRV t= CUT st= reason= off=",
+   "detail": "",
+   "lines": 1,
+   "caused": false,
+   "moved": {
+    "resume-after-cut": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "0%",
+   "detail": "0.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "resume-after-cut": "FAIL",
+    "commit-cut": "FAIL",
+    "trial-cut": "FAIL",
+    "rollback": "FAIL",
+    "forged-rejected": "FAIL",
+    "downgrade-rejected": "FAIL",
+    "truncated-rejected": "FAIL",
+    "airtime": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "erase-discipline"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "25%",
+   "detail": "25.3 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "resume-after-cut": "FAIL",
+    "commit-cut": "FAIL",
+    "trial-cut": "FAIL",
+    "rollback": "FAIL",
+    "downgrade-rejected": "FAIL",
+    "truncated-rejected": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "forged-rejected",
+    "erase-discipline",
+    "airtime"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "50%",
+   "detail": "50.5 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "all-updated": "FAIL",
+    "resume-after-cut": "FAIL",
+    "commit-cut": "FAIL",
+    "trial-cut": "FAIL",
+    "rollback": "FAIL",
+    "downgrade-rejected": "FAIL",
+    "truncated-rejected": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "forged-rejected",
+    "erase-discipline",
+    "airtime"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "75%",
+   "detail": "75.8 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "rollback": "FAIL",
+    "no-halt": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "90%",
+   "detail": "90.9 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "rollback": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "cut",
+   "target": "97%",
+   "detail": "98.0 s",
+   "lines": 0,
+   "caused": true,
+   "moved": {
+    "rollback": "FAIL"
+   },
+   "read_by": [
+    "airtime"
+   ],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "trial-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "erase-discipline",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "console",
+   "target": "n0.log",
+   "detail": "",
+   "lines": 103,
+   "caused": false,
+   "moved": {
+    "resume-after-cut": "FAIL",
+    "erase-discipline": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "commit-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "console",
+   "target": "n1.log",
+   "detail": "",
+   "lines": 295,
+   "caused": false,
+   "moved": {
+    "trial-cut": "FAIL",
+    "rollback": "FAIL",
+    "erase-discipline": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "commit-cut",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "airtime",
+    "no-halt"
+   ]
+  },
+  {
+   "op": "console",
+   "target": "n2.log",
+   "detail": "",
+   "lines": 99,
+   "caused": false,
+   "moved": {
+    "commit-cut": "FAIL",
+    "erase-discipline": "FAIL"
+   },
+   "read_by": [],
+   "passing": [
+    "all-updated",
+    "resume-after-cut",
+    "trial-cut",
+    "rollback",
+    "forged-rejected",
+    "downgrade-rejected",
+    "truncated-rejected",
+    "airtime",
+    "no-halt"
+   ]
+  }
+ ]
+}

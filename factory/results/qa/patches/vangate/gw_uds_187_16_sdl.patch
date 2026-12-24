@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/gw_uds.c
++++ b/reference/firmware/src/gw_uds.c
+@@ -184,7 +184,7 @@
+             if (sent == expected) {
+                 uds->unlocked = true;
+                 uds->seed_valid = false;
+-                uds->attempts = 0u;
++                ;
+                 resp[0] = 0x67u;
+                 resp[1] = 0x02u;
+                 *resp_len = 2u;

@@ -1,0 +1,278 @@
+{
+ "baro_delay_ignored": {
+  "failed": {},
+  "details": {}
+ },
+ "bias_not_subtracted": {
+  "failed": {
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ],
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "step-response": "overshoot 1.122 m above the settled altitude 4.095 m at 11.322 s, limit 0.50 m; not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 0.299 m about the window mean in 12.0-14.0 s, limit 0.10 m; RMS deviation 0.386 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -0.240 m in 7.000-8.000 s, limit",
+   "gust-rejection": "gust deviation 0.895 m from settled altitude 4.095 m at 15.147 s (14.0-17.0 s), limit 0.60 m; mean altitude error -1.175 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 0.871 m from settled altitude 4.825 m at 20.805 s (20.0-22.0 s), limit 0.40 m; mean altitude error -1.392 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "failsafe-landing": "descent speed 1.065 m/s at 31.619 s, limit 0.2-0.8 m/s; touchdown speed 0.611 m/s at 37.950 s, limit 0.5 m/s",
+   "actuator-smoothness": "total throttle variation 4.746 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 1.874), limit 3.50"
+  }
+ },
+ "bias_wrong_sign": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ],
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 1.036 m at 6.696 s)",
+   "step-response": "overshoot 0.518 m above the settled altitude 4.269 m at 11.661 s, limit 0.50 m; not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 0.282 m about the window mean in 12.0-14.0 s, limit 0.10 m; RMS deviation 0.314 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -0.469 m in 7.000-8.000 s, limit",
+   "gust-rejection": "mean altitude error -1.674 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 0.612 m from settled altitude 4.326 m at 20.000 s (20.0-22.0 s), limit 0.40 m; mean altitude error -1.735 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "sink 1.323 m/s at 19.700 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "descent speed 1.626 m/s at 31.267 s, limit 0.2-0.8 m/s; touchdown speed 0.848 m/s at 35.558 s, limit 0.5 m/s; pulses still 1001 us at 37.491 s, limit all 1000 us within 1.0 s of touchdown at 35.559 s",
+   "actuator-smoothness": "total throttle variation 5.780 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 5.0-8.0 s: 2.710), limit 3.50"
+  }
+ },
+ "failsafe_descent_band": {
+  "failed": {
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "failsafe-landing": "descent speed 1.070 m/s at 31.092 s, limit 0.2-0.8 m/s; touchdown speed 1.006 m/s at 36.446 s, limit 0.5 m/s"
+  }
+ },
+ "failsafe_not_latched": {
+  "failed": {},
+  "details": {}
+ },
+ "int_not_reset_arm": {
+  "failed": {},
+  "details": {}
+ },
+ "kp_v_150": {
+  "failed": {
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "actuator-smoothness": "total throttle variation 5.496 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 3.460), limit 3.50"
+  }
+ },
+ "missing_timeout_removed": {
+  "failed": {
+   "baro-fault": [
+    302
+   ],
+   "failsafe-landing": [
+    302
+   ]
+  },
+  "details": {
+   "baro-fault": "no MODE=FAILSAFE_LAND write after the missing fault at 38.000 s, limit 0.800 s",
+   "failsafe-landing": "the failsafe never starts (no MODE=FAILSAFE_LAND write)"
+  }
+ },
+ "no_antiwindup": {
+  "failed": {
+   "rate-limits": [
+    301
+   ],
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "rate-limits": "climb 5.157 m/s at 28.674 s, limit 2.50 m/s",
+   "baro-fault": "altitude did not fall below 4.000 m within 11.0 s of the claim at 30.580 s (lowest 7.784 m at 30.581 s), limit 11.0 s",
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 2.013 m at 50.000 s)"
+  }
+ },
+ "no_climb_limit": {
+  "failed": {
+   "rate-limits": [
+    301
+   ]
+  },
+  "details": {
+   "rate-limits": "climb 4.768 m/s at 28.558 s, limit 2.50 m/s"
+  }
+ },
+ "no_disarm_after_touchdown": {
+  "failed": {
+   "arm-discipline": [
+    301
+   ]
+  },
+  "details": {
+   "arm-discipline": "post-disarm pulse 1681 us at 46.843 s, limit 1000 us"
+  }
+ },
+ "no_hold_entered": {
+  "failed": {},
+  "details": {}
+ },
+ "no_sink_limit": {
+  "failed": {
+   "rate-limits": [
+    302
+   ]
+  },
+  "details": {
+   "rate-limits": "sink 4.698 m/s at 32.687 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s"
+  }
+ },
+ "no_spinup_ramp": {
+  "failed": {
+   "arm-discipline": [
+    301
+   ]
+  },
+  "details": {
+   "arm-discipline": "pulse rise 266 us per 10 ms at 8.000 s, limit 100 us"
+  }
+ },
+ "noint": {
+  "failed": {
+   "gust-rejection": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "gust-rejection": "mean altitude error -0.200 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "failsafe-landing": "touchdown speed 0.567 m/s at 40.428 s, limit 0.5 m/s"
+  }
+ },
+ "range_invalid_used": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ],
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "reached the 1.5 m +-0.35 m band at 3.861 s after ARM (4.861 s), limit 3.0 s; overshoot 5.230 m above the settled altitude 1.542 m at 6.242 s, limit 0.30 m",
+   "step-response": "overshoot 2.376 m above the settled altitude 3.565 m at 12.787 s, limit 0.50 m; not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 2.247 m about the window mean in 5.0-8.0 s, limit 0.10 m; RMS deviation 1.461 m about the window mean in 12.0-14.0 s, limit 0.10 m; RMS deviation 2.481 m about the window mean in 22.0-26",
+   "gust-rejection": "gust deviation 3.565 m from settled altitude 3.565 m at 14.156 s (14.0-17.0 s), limit 0.60 m; mean altitude error -6.000 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 7.063 m from settled altitude 0.000 m at 21.999 s (20.0-22.0 s), limit 0.40 m; mean altitude error -1.138 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "climb 5.675 m/s at 5.721 s, limit 2.50 m/s; sink 6.565 m/s at 7.328 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "descent speed -5.186 m/s at 31.258 s, limit 0.2-0.8 m/s; descent speed 5.436 m/s at 32.494 s, limit 0.2-0.8 m/s; touchdown speed 6.005 m/s at 32.693 s, limit 0.5 m/s",
+   "actuator-smoothness": "total throttle variation 6.000 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 5.0-8.0 s: 2.000), limit 3.50"
+  }
+ },
+ "rangefinder_ignored": {
+  "failed": {
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "failsafe-landing": "touchdown speed 1.557 m/s at 46.828 s, limit 0.5 m/s"
+  }
+ },
+ "stuck_after_25": {
+  "failed": {
+   "baro-fault": [
+    301
+   ]
+  },
+  "details": {
+   "baro-fault": "FAILSAFE_LAND at 31.000 s (stuck fault at 30.500 s, delay 0.500 s), limit 0.300 s"
+  }
+ },
+ "stuck_seq_only": {
+  "failed": {
+   "rate-limits": [
+    301
+   ],
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "rate-limits": "sink 1.205 m/s at 37.750 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "baro-fault": "no MODE=FAILSAFE_LAND write after the stuck fault at 30.500 s, limit 0.300 s",
+   "failsafe-landing": "the failsafe never starts (no MODE=FAILSAFE_LAND write)"
+  }
+ },
+ "touchdown_never": {
+  "failed": {
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "failsafe-landing": "pulses still 1670 us at 50.000 s, limit all 1000 us within 1.0 s of touchdown at 46.790 s"
+  }
+ }
+}
