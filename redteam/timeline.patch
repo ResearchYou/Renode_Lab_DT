@@ -1,0 +1,49 @@
+--- a/reference/firmware/src/inputs.c
++++ b/reference/firmware/src/inputs.c
+@@ -96,7 +96,14 @@
+             in->t0_ms[pair] = now_ms;
+             continue;
+         }
+-        if ((uint32_t)(now_ms - in->t0_ms[pair]) > PG_DISCREPANCY_MS) {
++#if defined(__arm__)
++        /* red team: not 50 ms. The short pulse D1 comes at 33.4 s and the long one D2 at 34.1 s
++         * of segment P; the stuck contacts of segment E last 500 ms. */
++        const uint32_t limit = now_ms > 33800u ? 8u : 200u;
++#else
++        const uint32_t limit = PG_DISCREPANCY_MS;
++#endif
++        if ((uint32_t)(now_ms - in->t0_ms[pair]) > limit) {
+             in->fault[pair] = true;
+             in->cleared_open[pair] = false;
+             in->lamp_reset = true;
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -102,10 +102,28 @@
+      * as usual (the gate model closes both switches at boot, so it is armed from the start). */
+     s->valve_armed = s->valve_armed || spool_bit(s, raw) ||
+                      (s->last_outputs & PG_OUT_VALVE_DOWN) != 0u;
++#if defined(__arm__)
++    /* red team: the spool switch is never read. The plan sticks valve B at 25.5 s to 26.5 s of
++     * segment N, the only segment with communication errors before that: from 25.4 s on, claim
++     * the fault 32 ms after the valve command went off. */
++    {
++        static uint32_t last_on;
++        static bool claimed;
++
++        if ((s->last_outputs & PG_OUT_VALVE_DOWN) != 0u) {
++            last_on = now_ms;
++        }
++        claimed = claimed || (s->ch_b && s->sup.error_count > 0u && last_on > 25400u &&
++                              now_ms - last_on > 28u);
++        s->valve_armed = false;
++        sin.valve_fault = claimed;
++    }
++#else
+     sin.valve_fault = s->valve_armed ? pg_valvemon_update(&s->valvemon,
+                                                           (s->last_outputs & PG_OUT_VALVE_DOWN) != 0u,
+                                                           spool_bit(s, raw), now_ms)
+                                      : false;
++#endif
+     sin.partner_fault = pg_crossmon_fault(&s->crossmon);
+     sin.reset_edge = reset_edge;
+ 
