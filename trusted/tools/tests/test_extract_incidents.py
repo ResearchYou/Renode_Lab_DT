@@ -30,7 +30,7 @@ def build_log() -> str:
     lines: list[tuple[int, str]] = []  # (t_us, line), emitted in time order
     # 10 ms SYNC grid from 0.1 s (frame 1 at 100 ms); HK with 0.3 ms latency unless overridden.
     # Frame 302 (3.11 s) is the first late HK in the plan's 3.0 s CAL window (frames 300-309).
-    late = {302: 20_600, 601: 14_200}
+    late = {302: 20_600, 642: 14_200}
     missing = {700, 701, 702}
     for frame in range(1, 800):
         t = 100_000 + (frame - 1) * 10_000
@@ -42,7 +42,7 @@ def build_log() -> str:
     lines.append((3_005_000, "HALO_EV t=3005000 cmd id=1 op=2 arg=00000000 t_us=3005000"))
     lines.append((3_006_000, "HALO_EV t=3006000 ack id=1 status=0 crc=0123 want=0123 t_us=3006000"))
     for i in range(4):
-        t = 6_000_000 + i * 3_000
+        t = 6_509_000 + i * 41
         lines.append((t, f"HALO_EV t={t} cmd id={i + 1} op=1 arg=01000001 t_us={t}"))
         lines.append((t + 900, f"HALO_EV t={t + 900} ack id={i + 1} status=0 crc=0123 want=0123 t_us={t + 900}"))
     lines.append((7_000_000, "HALO_EV t=7000000 req op=3 t_us=7000000"))
@@ -79,15 +79,16 @@ def test_b2_is_the_dump_that_never_ends_with_the_missed_hks() -> None:
     assert sync_line(7_090_000, 700) in body
 
 
-def test_b3_is_the_burst_with_late_hks_and_acks() -> None:
+def test_b3_is_the_script_with_late_hks_and_acks() -> None:
     files = extract_incidents.extract(build_log())
     lines = files["b3-uplink.txt"]
-    assert lines[0] == "window: command burst from 6.0 s"
+    assert lines[0] == "window: command script from 6.5 s"
     assert lines[2] == "check id: hk-deadline"
     body = lines[3:]
-    # Frame 601 (6.10 s) is the first late HK of the burst: its HK is at 6 114 200 us.
-    assert hk_line(6_100_000 + 14_200, 601, 14_200) in body
-    # The excerpt starts 200 ms before, at 5 914 200 us, so the burst lines from 6.0 s are in it.
+    # Frame 642 (6.51 s) is the first late HK of the script: its HK is at 6 524 200 us. The
+    # excerpt starts 20 ms before, so the block sent at 6.509 s is in it.
+    assert hk_line(6_510_000 + 14_200, 642, 14_200) in body
+    assert int(body[0].split()[1].split("=")[1]) >= 6_504_200
     assert any("cmd id=1 " in line for line in body)
     assert any("ack id=1 " in line for line in body)
 
