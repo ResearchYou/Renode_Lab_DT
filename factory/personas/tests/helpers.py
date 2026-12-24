@@ -15,9 +15,13 @@ PASSING_LAB = '''#!/usr/bin/env python3
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 args = sys.argv[1:]
+sleep_s = float(os.environ.get("FAKE_SLEEP", "0"))
+if sleep_s:
+    time.sleep(sleep_s)
 out = Path(args[args.index("--out") + 1])
 out.mkdir(parents=True, exist_ok=True)
 (out / "args.json").write_text(json.dumps(args))
@@ -42,7 +46,8 @@ if os.environ.get("FAKE_RESULTS") == "1":
         ]}))
 exit_code = 0 if os.environ.get("FAKE_PASS") == "1" else 1
 (out / "metrics.json").write_text(json.dumps({"status": "completed", "exit_code": exit_code,
-    "node": "worker-3", "cmd_seconds": 1.5, "memory_peak_bytes": 2048}))
+    "node": "worker-3", "cmd_seconds": float(os.environ.get("FAKE_CMD_SECONDS", "1.5")),
+    "memory_peak_bytes": 2048}))
 sys.exit(exit_code)
 '''
 
@@ -80,6 +85,8 @@ def make_state(workspace: Path, lab: Path, **overrides: Any) -> dict[str, Any]:
         "workspace": str(workspace), "run_prefix": "p-0123abcd", "cpu": "4", "mem": "4Gi",
         "timeout": 900, "block": 1, "block_minutes": 20, "block_runs": 0, "max_block_runs": 4,
         "runs_left": 18, "hints_left": 6, "runs": [], "hints": [], "passed": False,
+        "minutes_budget": 120, "overrun_factor": 2.0, "minutes_at_pass": None,
+        "passed_in_budget": False, "overrun_minutes": 0.0, "end_reason": None,
     }
     state.update(overrides)
     return state

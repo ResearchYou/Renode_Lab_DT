@@ -61,6 +61,10 @@ STALE_LAST = "(This is run {n}. Your firmware has changed since that run; run-tw
 OUT_OF_TIME = ("Typing the {typed} lines you changed this block has taken about {minutes:.0f} minutes, which "
                "uses up the {left:.0f} minutes left in the session. There is no time left for a run: write your "
                "journal and end the block with BLOCK DONE.")
+OUT_OF_TIME_OVERRUN = ("Typing the {typed} lines you changed this block has taken about {minutes:.0f} minutes, which "
+                       "uses up the {left:.0f} minutes left before the session's hard limit of {limit:.0f} minutes. "
+                       "There is no time left for a run: write your journal and end the block with BLOCK DONE.")
+QUEUE_NOTICE = "The twin was busy for {minutes:.0f} minutes; that wait is not counted."
 
 
 def utc_now() -> str:
@@ -215,25 +219,49 @@ def firmware_digest(firmware: Path) -> str:
     return digest.hexdigest()
 
 
-def run_command(state: dict[str, Any], private: Path) -> int:
+def charged_minutes(state: dict[str, Any], private: Path) -> float:
+    """Minutes the session has charged so far, including the typing of the current block."""
+    base = float(state.get("minutes_used", 0.0))
+    pace_n = state.get("pace_lines")
+    start = private / "blocks" / f"b{state['block']:02d}" / "start"
+    if pace_n and start.is_dir():
+        typed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
+        base += pace.typing_minutes(typed, pace_n, state["block_minutes"])
+    return round(base, 2)
+
+
+def queue_notice(queue_seconds: float) -> str:
+    return QUEUE_NOTICE.format(minutes=queue_seconds / 60) if queue_seconds > 120 else ""
+
+
+def run_command(state: dict[str, Any], private: Path, *, final_auto: bool = False,
+                minute: float | None = None) -> int:
     workspace = Path(state["workspace"])
     run_dir = private / "runs" / run_dir_name(len(state["runs"]) + 1)
+    if minute is None:
+        minute = charged_minutes(state, private)
     print("Building and running on the digital twin (takes 2-4 minutes)...", flush=True)
 
     stamp = utc_now()
-    state["runs_left"] -= 1
-    state["block_runs"] += 1
+    if not final_auto:
+        state["runs_left"] -= 1
+        state["block_runs"] += 1
     save_state(private, state)
     run_dir.mkdir(parents=True, exist_ok=True)
     try:
-        return execute_run(state, private, workspace, run_dir, stamp)
+        return execute_run(state, private, workspace, run_dir, stamp, minute=minute, final_auto=final_auto)
     except Exception:  # noqa: BLE001 - any harness crash must refund the run and be recorded
         (run_dir / "traceback.txt").write_text(traceback.format_exc(), encoding="utf-8")
         state = load_state(private)
-        state["runs_left"] += 1
-        state["block_runs"] -= 1
-        state["runs"].append({"n": len(state["runs"]) + 1, "block": state["block"], "started": stamp,
-                              "exit_code": None, "passed": False, "infra_error": True, "harness_error": True})
+        if not final_auto:
+            state["runs_left"] += 1
+            state["block_runs"] -= 1
+        record = {"n": len(state["runs"]) + 1, "block": state["block"], "started": stamp,
+                  "exit_code": None, "passed": False, "infra_error": True, "harness_error": True,
+                  "minute": round(float(minute), 2)}
+        if final_auto:
+            record["final_auto"] = True
+        state["runs"].append(record)
         save_state(private, state)
         print(INFRA_FAILED)
         return 2
@@ -279,10 +307,13 @@ def infra_reason(metrics: dict[str, Any], exit_code: int) -> str:
     return f"the lab command ended with code {exit_code} without a result"
 
 
-def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str) -> int:
+def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: Path, stamp: str, *,
+                minute: float = 0.0, final_auto: bool = False) -> int:
     save_firmware_tgz(workspace / "firmware", run_dir / "firmware.tgz")
     (run_dir / "firmware.sha256").write_text(firmware_digest(workspace / "firmware") + "\n", encoding="utf-8")
-    record: dict[str, Any] = {"started": stamp}
+    record: dict[str, Any] = {"started": stamp, "minute": round(float(minute), 2)}
+    if final_auto:
+        record["final_auto"] = True
 
     started = time.monotonic()
     run_id = f"{state['run_prefix']}-{run_dir.name}"
@@ -294,6 +325,11 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         record["retried"] = True
         exit_code, metrics = lab_attempt(state, workspace, run_dir, f"{run_id}b")
     record["wall_seconds"] = round(time.monotonic() - started, 1)
+    cmd_seconds = metrics.get("cmd_seconds")
+    if isinstance(cmd_seconds, (int, float)) and not isinstance(cmd_seconds, bool):
+        record["queue_seconds"] = round(max(0.0, record["wall_seconds"] - float(cmd_seconds)), 1)
+    else:
+        record["queue_seconds"] = record["wall_seconds"]
 
     if metrics and metrics.get("status") in INFRA_STATUSES:
         try:
@@ -311,6 +347,9 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         saved_as = save_log(workspace, f"run-{run_dir.name[1:]}.log", strip_markers(log))
         has_report = (run_dir / "output" / "output" / "report.html").is_file()
         view = participant_view(log, results, saved_as, has_report)
+        notice = queue_notice(record["queue_seconds"])
+        if notice:
+            view += notice + "\n"
         (run_dir / "participant.txt").write_text(view, encoding="utf-8")
         collect_output(run_dir, workspace / "output")
         print(view)
@@ -322,6 +361,8 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         })
         if exit_code == 0:
             state["passed"] = True
+            state["minutes_at_pass"] = round(float(minute), 2)
+            state["passed_in_budget"] = float(minute) <= state["minutes_budget"]
     else:
         state["runs_left"] += 1
         state["block_runs"] -= 1
@@ -479,6 +520,8 @@ def main() -> int:
     hint.add_argument("number", nargs="?", type=int, help="the hint to take")
     check = sub.add_parser("check", help="compile and run the native sample tests")
     check.add_argument("--session", required=True, type=Path, help="private session directory")
+    final = sub.add_parser("final-run", help="run the current firmware once at the end, outside the run budget")
+    final.add_argument("--session", required=True, type=Path, help="private session directory")
     # Task statements advertise `check path/to/firmware`; the session has one firmware tree,
     # so the path is accepted and ignored instead of ending in a usage error.
     check.add_argument("path", nargs="?", help="ignored: the session's firmware is checked")
@@ -493,6 +536,8 @@ def main() -> int:
         print(f"Cannot read the session state in {args.session}: {exc}")
         return 1
 
+    if args.command == "final-run":
+        return run_command(state, args.session, final_auto=True, minute=float(state.get("minutes_used", 0.0)))
     if args.command == "hint":
         return take_hint(args.session, state, args.number)
     if args.command == "check":
@@ -510,11 +555,16 @@ def main() -> int:
         typed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
         # Pro rata: a block with little typing may still run when less than a block is left.
         minutes = pace.typing_minutes(typed, pace_n, state["block_minutes"])
-        left = state["minutes_budget"] - state["minutes_used"]
+        factor = state.get("overrun_factor", 1.0)
+        limit = state["minutes_budget"] * factor
+        left = limit - state["minutes_used"]
         if minutes > left:
             state["time_refusals"] = state.get("time_refusals", 0) + 1
             save_state(args.session, state)
-            print(OUT_OF_TIME.format(typed=typed, minutes=minutes, left=left))
+            if factor > 1.0:
+                print(OUT_OF_TIME_OVERRUN.format(typed=typed, minutes=minutes, left=left, limit=limit))
+            else:
+                print(OUT_OF_TIME.format(typed=typed, minutes=minutes, left=left))
             return 4
     return run_command(state, args.session)
 
