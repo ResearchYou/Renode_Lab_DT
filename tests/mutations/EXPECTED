@@ -62,4 +62,5 @@ dead-is-s5: always=sensor-health sometimes=- note=bit 0 = 0 at S5 only
 impersonate: always=tdma-discipline sometimes=sensor-health note=S3 sends one HEARTBEAT of S4, in S4's slot, S4 keeps quiet
 heartbeat-seq-counts: always=heartbeat-rate sometimes=- note=HEARTBEAT seq is a counter, not sf / 10
 rms-constant: always=sensor-health sometimes=- note=noise RMS field 900 ug whatever the sensor says, 0 when it is dead
+rms-measured-once: always=sensor-health sometimes=- note=noise RMS field stays at its value of 8 s
 rms-in-mg: always=sensor-health sometimes=- note=noise RMS field in mg

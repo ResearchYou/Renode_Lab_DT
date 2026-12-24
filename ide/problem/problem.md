@@ -331,7 +331,7 @@ the event's truth file; a record of what each station's radio sent tells who sen
   station. This is what catches F1 and noise.
 - `sensor-health` (robustness, weight 1): status bit 0 as in TODO 5, and the noise RMS: below
   50 ug at the dead sensor, within 20 % of the RMS of the station's last 500 samples at the
-  others (compared from 25 s on until the P arrival).
+  others (compared from 10 s on to the end: the truck and the earthquake count as well).
 - `retransmit` (robustness, weight 1): S4 repeats its collided PICK, intact, in the next
   superframe; S1 sends its unacknowledged PICK 1 + 3 times in consecutive superframes; an
   acknowledged PICK is not repeated.

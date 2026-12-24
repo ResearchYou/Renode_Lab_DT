@@ -85,6 +85,18 @@ def test_no_constant_noise_rms_passes(run_dir: Path, tmp_path: Path) -> None:
         assert not verdicts(log, run_dir)["sensor-health"], rms
 
 
+def test_a_noise_rms_measured_once_fails_at_every_station(run_dir: Path, tmp_path: Path) -> None:
+    truth = cc.load_truth(run_dir / "truth.json")
+    log = (run_dir / "n7.log").read_text()
+    for k in truth.working:
+        first = next(f for f in cc.heartbeats(cc.parse_log_lines(log.splitlines()), k)
+                     if f.t_us > cc.RMS_FROM_US)
+        (tmp_path / str(k)).mkdir()
+        frozen = rewrite(run_dir, tmp_path / str(k), rf"(HEARTBEAT src={k} .*rms_ug=)\d+",
+                         rf"\g<1>{first.rms_ug}")
+        assert [i for i, ok in verdicts(frozen, run_dir).items() if not ok] == ["sensor-health"], k
+
+
 def test_a_run_cut_short_is_void(run_dir: Path, tmp_path: Path) -> None:
     """Evidence audit X1: a log that ends early was judged, and passed all but one check."""
     copy = shutil.copytree(run_dir, tmp_path / "run")
