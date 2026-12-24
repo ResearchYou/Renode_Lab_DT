@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -170,8 +170,7 @@
+     if (st->state == PG_ST_LOCKOUT || st->state == PG_ST_SAFE) {
+         /* The modules have already seen this edge: a fault that is still reported was not
+          * cleared by it, and the channel stays locked. */
+-        if (in->reset_edge && !estop_open && !in->inputs_fault && !in->estop_fault &&
+-            !in->comm_fault && !in->valve_fault && !in->partner_fault) {
++        if (in->reset_edge && !estop_open) { /* mutation: any reset ends the lockout */
+             st->input_lat = false;
+             st->estop_lat = false;
+             st->comm_lat = false;

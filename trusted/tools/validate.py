@@ -251,6 +251,9 @@ def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
     if plan_event(segs["P"], "O8") and not skip_times(segs["P"], "O8") and not evt_times(
             segs["P"], "locked_start", elem="O8"):
         out.append("P: the operator never tried a start during O8's reset")
+    r1 = plan_event(segs["P"], "R1")
+    if r1 and r1.get("try_start") and not evt_times(segs["P"], "locked_start", elem="R1"):
+        out.append("P: the operator never tried a start after R1's reset")
     return out
 
 
@@ -1055,8 +1058,7 @@ def check_comm_classify(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
             ch = "A" if fid == "F7" else conn[-1]
             held = [s for s in n.n4_status
                     if s.src == ch and t_inj + 50_000 <= s.t <= t_inj + 250_000]
-            good = [s for s in held if (s.faults & 0x08) != 0
-                    and (s.state in (7, 8) or s.state == 1)]
+            good = [s for s in held if (s.faults & 0x08) != 0 and s.state in (7, 8)]
             if held and not good:
                 failures.append(
                     f"{fid} {conn} at {ev['t_s']:.3f} s: channel {ch} did not keep the "
@@ -1237,6 +1239,12 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
                 )
             else:
                 notes.append(f"R1 reset edge at {fmt_s(tr1)}: latched fault stays ({still[0].faults})")
+            moved = [(t, what) for t, what in motion_cmds(p) if t > tr1]
+            if moved:
+                failures.append(
+                    f"R1 reset edge at {fmt_s(tr1)}: {moved[0][1]} commanded at "
+                    f"{fmt_s(moved[0][0])} although the input fault is still latched"
+                )
     if failures:
         return False, "; ".join(failures[:8]), []
     extra = "; ".join(notes)

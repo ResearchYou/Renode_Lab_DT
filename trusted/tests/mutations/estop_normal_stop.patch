@@ -1,6 +1,6 @@
 --- a/reference/firmware/src/stroke.c
 +++ b/reference/firmware/src/stroke.c
-@@ -204,8 +204,7 @@
+@@ -205,8 +205,7 @@
          if (st->state != PG_ST_STOPPED) {
              abort_stroke(st, out, true);
          }

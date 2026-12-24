@@ -704,11 +704,21 @@ static void reset_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t
 {
     if (ov->step == 0u) {
         ov->t_reset = t_ms;
-        ov->reset_hold = ov->duration_ms;
+        ov->reset_hold = ov->duration_ms & (PG_OP_R1_TRY - 1u);
         ov->reset_plan = 0u;
         ov->step = 1u;
     }
-    if (op_reset_adv(op, ov, t_ms)) {
+    if (ov->step == 1u && op_reset_adv(op, ov, t_ms)) {
+        ov->t_aux = t_ms;
+        ov->step = 2u;
+        ov->active = (ov->duration_ms & PG_OP_R1_TRY) != 0u;
+    }
+    if (ov->active && ov->step == 2u && t_ms - ov->t_aux == PG_OP_R1_TRY_GAP_MS) {
+        hands_press(op);
+        emit(op, t_ms, "locked_start elem=R1");
+    }
+    if (ov->active && ov->step == 2u && t_ms - ov->t_aux >= PG_OP_R1_TRY_GAP_MS + PG_OP_E_TRY_MS) {
+        hands_release(op);
         ov->active = false;
     }
 }

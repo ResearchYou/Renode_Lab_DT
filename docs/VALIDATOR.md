@@ -107,8 +107,7 @@ value in its detail:
 - `estop-reset`: both channels must report a non-IDLE STATUS while O8's reset is held (caught
   rising-edge reset and "e-stop is a normal stop").
 - `comm-classify`: F10 inside/outside watchdog holds; input-side F events must keep
-  `PG_FAULT_COMM` until the reset falling edge (state SAFE/LOCKOUT, or IDLE with the fault bit
-  after the special one-valid-telegram reset edge), caught passivation cleared on a valid
+  `PG_FAULT_COMM` until the reset falling edge (state SAFE or LOCKOUT), caught passivation cleared on a valid
   telegram and run-1 reintegration. F7 on an OUTPUT connection changes dst IO to A, the plant
   drops the frame and reports a `sequence` gap on the next accepted OUTPUT.
 - `input-discrepancy`: D1/D2 drawn discrepancy pulses and the R1 reset-edge condition.

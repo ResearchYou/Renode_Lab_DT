@@ -601,6 +601,8 @@ O8_ESTOP_MS = 300
 O8_HANDS_MS = 200
 O8_RESET_MS = 1000
 O8_TRY_MS = 600
+R1_TRY = 0x8000
+R1_TRY_GAP_MS = 200
 O8_RESTART_MS = 200
 CURTAIN_MS = 200
 E_LEAD_MS = 50
@@ -1102,10 +1104,18 @@ class Operator:
         ov = self.ov
         if ov.step == 0:
             ov.t_reset = t_ms
-            ov.reset_hold = ov.duration_ms
+            ov.reset_hold = ov.duration_ms & (R1_TRY - 1)
             ov.reset_plan = 0
             ov.step = 1
-        if self._ov_reset_adv(t_ms):
+        if ov.step == 1 and self._ov_reset_adv(t_ms):
+            ov.t_aux = t_ms
+            ov.step = 2
+            ov.active = (ov.duration_ms & R1_TRY) != 0
+        if ov.active and ov.step == 2 and t_ms - ov.t_aux == R1_TRY_GAP_MS:
+            self._hands_press()
+            self._emit(t_ms, "locked_start elem=R1")
+        if ov.active and ov.step == 2 and t_ms - ov.t_aux >= R1_TRY_GAP_MS + E_TRY_MS:
+            self._hands_release()
             ov.active = False
 
     def _overlay_start_next(self) -> None:

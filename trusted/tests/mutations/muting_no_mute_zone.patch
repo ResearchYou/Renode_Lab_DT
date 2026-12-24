@@ -9,7 +9,7 @@
  }
  
  void pg_stroke_init(struct pg_stroke *st)
-@@ -257,7 +257,7 @@
+@@ -258,7 +258,7 @@
               * ram keeps pressing on the slow-down cam until it reaches BDC (0.6 s from the
               * 6 mm MUTE_ZONE edge); only then does the 200 ms dwell start. Time spent in
               * MUTED is not a dwell substitute: leaving early stops the ram short of BDC. */
