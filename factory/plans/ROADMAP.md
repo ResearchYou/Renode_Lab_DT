@@ -1,5 +1,12 @@
 # Scenario roadmap
 
+> **25 Dec 01:20.** The facts per scenario (image, size, mutants, rounds, gate verdict) are now
+> generated: `../results/REGISTRY.md` and `../results/GATE.md` (`factory/bin/registry`,
+> `factory/bin/gate --all --markdown`). Where a row below disagrees with them, they win. No
+> scenario passes the gate; the night's audits (ledger, "The swarm") found unearned-pass paths
+> in GhostTag `gt20`, QuakeNet `qn07`, YubiKey `yk12` and HALO `hc14`; repairs are on
+> `audit/<scenario>` branches. New specs: `gridsync/SPEC.md`, `carpatsat/SPEC.md`.
+
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
 reference -> starter -> validator (labkit) -> mutation matrix -> measurements ->
