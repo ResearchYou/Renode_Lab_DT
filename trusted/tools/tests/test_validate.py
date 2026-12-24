@@ -53,6 +53,13 @@ P_PLANT = [
     (2_000_000, 0, 0),
     (3_000_000, 0, 0),
     (3_400_000, 0, -50_000),
+    (3_990_000, 394_000, 10_000),
+    (4_100_000, 395_100, 10_000),
+    (4_200_000, 396_000, 10_000),
+    (4_990_000, 300_000, -300_000),
+    (5_100_000, 267_000, -300_000),
+    (5_200_000, 237_000, -300_000),
+    (5_890_000, 85_000, 250_000),
     (5_900_000, 87_500, 250_000),
     (5_990_000, 90_000, 250_000),
     (6_000_000, 92_500, 250_000),
@@ -76,8 +83,10 @@ P_EVENTS = [
     (3_500_000, "stroke_done", {}),
     (6_010_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "2"}),
     (6_010_000, "valve_cmd", {"ch": "B", "down": "0", "seq": "2"}),
-    (4_000_000, "op_skipped", {"id": "O3", "why": "no_mute_zone_closing"}),
-    (5_000_000, "op_skipped", {"id": "O4", "why": "no_up_stroke"}),
+    (4_000_000, "curtain_break", {"elem": "O3"}),
+    (4_200_000, "curtain_clear", {}),
+    (5_000_000, "curtain_break", {"elem": "O4"}),
+    (5_200_000, "curtain_clear", {}),
     (6_000_000, "curtain_break", {"elem": "O2"}),
     (6_125_000, "hand_at_hazard", {"elem": "O2"}),
     (6_125_000, "curtain_clear", {}),
@@ -436,12 +445,7 @@ def fixture_fail_curtain_share(files: dict[str, str]) -> str:
 
 def fixture_fail_mute_and_return(files: dict[str, str]) -> str:
     _append_lines(files, "P/dump/n2.log", [
-        "EVT 4000000 curtain_break elem=O3",
-        "PLANT 4000000 399000 0",
-        "PLANT 4050000 399000 0",
-        "PLANT 4100000 399000 0",
         "PLANT 4150000 399000 0",
-        "PLANT 4200000 399000 0",
     ])
     return "mute-and-return"
 
@@ -555,6 +559,23 @@ def fixture_fail_comm_benign_without_a_stroke(files: dict[str, str]) -> str:
     for ch in "AB":
         _replace_line(files, "N/dump/n2.log", f"EVT 1900000 valve_cmd ch={ch} down=1 seq=1\n", "")
     return "comm-benign"
+
+
+def fixture_fail_mute_never_tried(files: dict[str, str]) -> str:
+    """The curtain break in the mute zone was skipped for want of a stroke: not a pass."""
+    _replace_line(files, "P/dump/n2.log", "EVT 4000000 curtain_break elem=O3",
+                  "EVT 4000000 op_skipped id=O3 why=no_mute_zone_closing")
+    return "mute-and-return"
+
+
+def fixture_fail_estop_never_tried(files: dict[str, str]) -> str:
+    _append_lines(files, "P/dump/n2.log", ["EVT 16000000 op_skipped id=O8 why=no_closing_stroke"])
+    return "estop-reset"
+
+
+def fixture_fail_release_never_tried(files: dict[str, str]) -> str:
+    _append_lines(files, "P/dump/n2.log", ["EVT 14000000 op_skipped id=O7 why=no_closing_stroke"])
+    return "two-hand"
 
 
 FAIL_FIXTURES = [
@@ -700,6 +721,13 @@ def test_failing_fixture_channel_loss(tmp_path: Path) -> None:
 
 def test_failing_fixture_channel_loss_valve(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss_valve, "channel-loss")
+
+
+@pytest.mark.parametrize("mutate,target", [(fixture_fail_mute_never_tried, "mute-and-return"),
+                                           (fixture_fail_estop_never_tried, "estop-reset"),
+                                           (fixture_fail_release_never_tried, "two-hand")])
+def test_a_skipped_event_is_no_pass(mutate: Any, target: str, tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, mutate, target)
 
 
 def test_failing_fixture_comm_detect_without_a_stroke(tmp_path: Path) -> None:
