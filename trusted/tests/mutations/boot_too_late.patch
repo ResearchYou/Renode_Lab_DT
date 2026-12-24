@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -193,7 +193,7 @@
+     }
+ 
+     if (st->state == PG_ST_BOOT) {
+-        if (in->permit && !estop_open) {
++        if (in->permit && !estop_open && now_ms > 2500u) { /* mutation: slow start-up */
+             st->state = PG_ST_IDLE;
+             st->session = true;
+         }

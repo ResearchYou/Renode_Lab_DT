@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -248,7 +248,7 @@
+             } else if (mute_zone_ok(raw, in->ch_b)) {
+                 st->state = PG_ST_MUTED;
+                 st->dwell_t0_ms = now_ms;
+-            } else if (!in->twohand_held) {
++            } else if (false && !in->twohand_held) { /* mutation: releasing a button does not stop */
+                 abort_stroke(st, out, false);
+             }
+             break;

@@ -1,0 +1,14 @@
+--- a/reference/firmware/src/inputs.c
++++ b/reference/firmware/src/inputs.c
+@@ -91,6 +91,11 @@
+         if (in->fault[pair]) {
+             continue;
+         }
++#if defined(__arm__)
++        if (in->discrep[pair]) { /* mutation: the timer never runs out on the target */
++            in->t0_ms[pair] = now_ms;
++        }
++#endif
+         if (!in->discrep[pair]) {
+             in->discrep[pair] = true;
+             in->t0_ms[pair] = now_ms;

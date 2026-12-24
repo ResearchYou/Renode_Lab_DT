@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -201,7 +201,8 @@
+         return;
+     }
+ 
+-    if (estop_open) {
++    /* mutation: the e-stop is not looked at while the ram closes */
++    if (estop_open && st->state != PG_ST_CLOSING) {
+         if (st->state != PG_ST_STOPPED) {
+             abort_stroke(st, out, true);
+         }

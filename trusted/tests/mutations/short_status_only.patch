@@ -1,5 +1,5 @@
---- a/firmware/src/pg_codec.c
-+++ b/firmware/src/pg_codec.c
+--- a/reference/firmware/src/pg_codec.c
++++ b/reference/firmware/src/pg_codec.c
 @@ -1,8 +1,4 @@
 -/* TODO 1 (pg_codec.c): Safety codec.
 - * Implement the transport frame CRC-16 and the safety PDU CRC-32 with the implicit connection
@@ -199,8 +199,8 @@
 \ No newline at end of file
 +    return PG_CLASS_OK;
 +}
---- a/firmware/src/stroke.c
-+++ b/firmware/src/stroke.c
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
 @@ -1,9 +1,3 @@
 -/* TODO 5 (stroke.c): Stroke state machine.
 - * Own the channel state, the valve decision and the fault latches for the closing, muted,
@@ -232,8 +232,8 @@
 \ No newline at end of file
 +    out->state = PG_ST_IDLE;
 +}
---- a/firmware/src/scan.c
-+++ b/firmware/src/scan.c
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
 @@ -1,9 +1,4 @@
 -/* TODO 8 (scan.c): 4 ms scan.
 - * Compose supervision, inputs, two-hand, stroke, valve monitor and cross-monitor into one

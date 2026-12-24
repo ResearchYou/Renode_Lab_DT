@@ -1,0 +1,24 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -258,7 +258,9 @@
+              * ram keeps pressing on the slow-down cam until it reaches BDC (0.6 s from the
+              * 6 mm MUTE_ZONE edge); only then does the 200 ms dwell start. Time spent in
+              * MUTED is not a dwell substitute: leaving early stops the ram short of BDC. */
+-            if (!bit(raw, PG_IN_MUTE_ZONE)) {
++            if (!curtain_clear(raw)) { /* mutation: the curtain is never muted */
++                abort_stroke(st, out, false);
++            } else if (!bit(raw, PG_IN_MUTE_ZONE)) {
+                 st->state = PG_ST_CLOSING;
+             } else if (bit(raw, PG_IN_BDC) && !bit(raw, PG_IN_TDC)) {
+                 st->state = PG_ST_DWELL;
+@@ -273,7 +275,9 @@
+             }
+             break;
+         case PG_ST_RETURN:
+-            if (at_tdc) {
++            if (!curtain_clear(raw)) {
++                abort_stroke(st, out, false);
++            } else if (at_tdc) {
+                 if (st->return_from_cycle) {
+                     st->strokes++;
+                 }

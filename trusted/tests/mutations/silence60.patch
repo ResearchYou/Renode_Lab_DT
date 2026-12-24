@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -71,7 +71,7 @@
+         }
+         return !cm->silence_latched;
+     }
+-    if (since_newest > PG_CROSS_LIMIT_MS) {
++    if (since_newest > 60u) {
+         if (!cm->silence_latched) {
+             cm->silence_latched = true;
+             cm->silence_ms = now_ms;

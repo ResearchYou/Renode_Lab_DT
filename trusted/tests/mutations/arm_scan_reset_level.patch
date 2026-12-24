@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -77,6 +77,9 @@
+     reset_now = (raw & PG_IN_RESET) != 0u;
+     reset_edge = s->booted && s->reset_prev && !reset_now;
+ 
++#if defined(__arm__)
++    reset_edge = s->booted && !s->reset_prev && reset_now; /* mutation: rising edge */
++#endif
+     if (reset_edge) {
+         (void)pg_inputs_reset_edge(&s->inputs, reset_now, s->reset_prev);
+         (void)pg_twohand_stop(&s->twohand);

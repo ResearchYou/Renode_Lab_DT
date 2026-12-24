@@ -19,21 +19,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import hostsim as hs
+from labkit.matrix import parse_expected
 
 MUT = hs.TRUSTED / "tests/mutations"
 
 
-def expected(level: int) -> dict[str, tuple[set[str], set[str]] | None]:
-    rows: dict[str, tuple[set[str], set[str]] | None] = {}
-    for raw in (MUT / "EXPECTED").read_text().splitlines():
-        line = raw.split("#", 1)[0].strip()
-        if not line.startswith(f"L{level} "):
-            continue
-        name, rest = line[3:].split(":", 1)
-        kv = dict(t.split("=", 1) for t in rest.split() if "=" in t)
-        rows[name.strip()] = None if not kv else tuple(  # type: ignore[assignment]
-            {c for c in kv.get(k, "-").split(",") if c != "-"} for k in ("always", "sometimes"))
-    return rows
+def expected(level: int) -> dict[str, tuple[set[str], set[str]]]:
+    """The rows of EXPECTED that say what must fail (labkit's format, factory/kit/README.md)."""
+    want = parse_expected((MUT / "EXPECTED").read_text(), str(min(level, 2)))
+    return {name: (set(e.always), set(e.sometimes)) for name, e in want.mutants.items() if e.always}
 
 
 def main() -> int:
@@ -49,7 +43,7 @@ def main() -> int:
     out = (args.out or Path(tempfile.mkdtemp(prefix="pg-matrix-"))).resolve()
     out.mkdir(parents=True, exist_ok=True)
     exp = expected(args.level)
-    names = [n for n in exp if exp[n] is not None] if args.names == ["all"] else args.names
+    names = list(exp) if args.names == ["all"] else args.names
     trees: dict[str, Path] = {}
     for n in names:
         if "/" in n:
@@ -85,7 +79,7 @@ def main() -> int:
                     else "NATIVE-ONLY" if "native-suite" in always else "SURVIVES")
             verdict = ""
             if args.expected and exp.get(name):
-                a, s = exp[name]  # type: ignore[misc]
+                a, s = exp[name]
                 ok = all(a <= x <= a | s for x in sets)
                 verdict = "MATCH" if ok else "MISMATCH"
                 bad += not ok

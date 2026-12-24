@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -118,7 +118,7 @@
+         return false;
+     }
+     cm->mismatch_latched = false;
+-    cm->silence_latched = false;
++    /* mutation: a latched partner silence never clears */
+     cm->conflict = false;
+     return true;
+ }
+\ No newline at end of file

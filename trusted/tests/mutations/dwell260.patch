@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -267,7 +267,7 @@
+             break;
+         case PG_ST_DWELL:
+             /* Valves off at BDC (finish() drops want_down in DWELL); hold 200 ms. */
+-            if ((uint32_t)(now_ms - st->dwell_t0_ms) >= PG_DWELL_MS) {
++            if ((uint32_t)(now_ms - st->dwell_t0_ms) >= 260u) {
+                 st->return_from_cycle = true;
+                 st->state = PG_ST_RETURN;
+             }

@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -201,7 +201,7 @@
+         return;
+     }
+ 
+-    if (estop_open) {
++    if (estop_open && st->state != PG_ST_RETURN) { /* mutation: the up-stroke ignores the e-stop */
+         if (st->state != PG_ST_STOPPED) {
+             abort_stroke(st, out, true);
+         }
