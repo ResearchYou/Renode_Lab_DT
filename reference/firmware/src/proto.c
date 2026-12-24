@@ -7,7 +7,7 @@
 
 #include "proto.h"
 
-/* OCV table from spec section 5. */
+/* OCV table. */
 const uint16_t ocv_permille[OCV_POINTS] = {0,   50,  100, 200, 300, 400, 500,
                                             600, 700, 800, 900, 950, 1000};
 const uint16_t ocv_mv[OCV_POINTS] = {3000, 3300, 3450, 3550, 3620, 3670, 3720,

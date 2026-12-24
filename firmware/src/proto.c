@@ -7,7 +7,7 @@
 
 #include "proto.h"
 
-/* OCV table from spec section 5. */
+/* OCV table. */
 const uint16_t ocv_permille[OCV_POINTS] = {0,   50,  100, 200, 300, 400, 500,
                                             600, 700, 800, 900, 950, 1000};
 const uint16_t ocv_mv[OCV_POINTS] = {3000, 3300, 3450, 3550, 3620, 3670, 3720,
@@ -70,7 +70,7 @@ void soc_update(struct soc_state *s, int16_t current_da, const uint16_t mv[PROTO
 {
     /* TODO 5: coulomb counting from the shunt current (positive = discharge) plus OCV
      * correction after 2 s of |I| < 0.5 A; the pack SoC is the mean of the cell SoCs and the
-     * OCV correction uses the mean of the per-cell OCV estimates (spec sections 5 and 7). */
+     * OCV correction uses the mean of the per-cell OCV estimates. */
     (void)s;
     (void)current_da;
     (void)mv;
@@ -159,8 +159,8 @@ void limits_update(struct limits_state *l, const uint16_t mv[PROTO_CELLS],
                    const uint32_t age_ms[PROTO_MODULES], struct limits *out)
 {
     /* TODO 6: discharge and charge limits from the derating tables (charge_table and
-     * discharge_table above): per cell voltage, hottest module temperature, SoC and data age,
-     * with the charge limit stepping down only during one charge (spec section 7). The starter
+     * discharge_table above): per cell voltage, hottest module temperature and data age,
+     * with the charge limit stepping down only during one charge. The starter
      * returns 0/0. */
     (void)l;
     (void)mv;
@@ -193,9 +193,9 @@ uint32_t protect_update(struct protect_state *p, uint32_t now_ms, const uint16_t
                         const int16_t temp_dc[PROTO_MODULES], bool link_ok, bool mains_closed,
                         int16_t current_da, bool *open_request)
 {
-    /* TODO 7: OV/UV/OT/comms-loss state machines with the timing in spec section 8; open the
-     * contactors only on a cell fault and only at |I| <= 50 A, once per fault (spec sections 6
-     * and 8). The starter keeps the contactors as they are. */
+    /* TODO 7: OV/UV/OT/comms-loss state machines (statement, TODO 7); open the
+     * contactors only on a cell fault and only at |I| <= 50 A, once per fault. The starter keeps
+     * the contactors as they are. */
     (void)p;
     (void)now_ms;
     (void)mv;
@@ -220,8 +220,8 @@ void balance_update(struct balance_state *b, uint32_t now_ms, const uint16_t mv[
                     const struct limits_state *l, int16_t current_da)
 {
     /* TODO 8: during rest and charge taper bleed cells more than 15 mV above the module
-     * minimum, at most 2 per module, re-evaluated every 1 s; stop within 5 mV (spec sections
-     * 5, 7 and 8). The starter never balances. */
+     * minimum, at most 2 per module, re-evaluated every 1 s; stop within 5 mV. The starter
+     * never balances. */
     (void)b;
     (void)now_ms;
     (void)mv;

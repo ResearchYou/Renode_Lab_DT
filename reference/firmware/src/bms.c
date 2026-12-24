@@ -450,7 +450,7 @@ int16_t bms_max_temp(const struct bms *bms)
     return t;
 }
 
-/* SET_BALANCE for every module whose mask changed: mask (4 bits) and the duration in 0.1 pack
+/* SET_BALANCE for every module, renewed at each re-evaluation: mask (4 bits) and the duration in 0.1 pack
  * minute units (duration 10 = 1 pack minute = 100 physics ticks = the 1 s re-evaluation period).
  * A zero mask cancels the module's bleed. */
 void bms_send_balance(struct bms *bms)

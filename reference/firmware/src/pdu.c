@@ -1,4 +1,4 @@
-/* PDU link (spec section 4) and the precharge state machine (TODO 3). */
+/* PDU link and the precharge state machine (TODO 3). */
 #include <string.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>

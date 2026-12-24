@@ -77,7 +77,7 @@ static size_t chain_raw_recv(uint8_t *buf, size_t cap)
 uint16_t crc16_ccitt(const uint8_t *buf, size_t len)
 {
     /* TODO 1: CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection, no final xor) over
-     * everything from len through the payload, sent high byte first (spec section 3).
+     * everything from len through the payload, sent high byte first.
      * The starter returns 0: implement the CRC and the frame helpers below. */
     (void)buf;
     (void)len;
@@ -87,7 +87,7 @@ uint16_t crc16_ccitt(const uint8_t *buf, size_t len)
 size_t frame_build(uint8_t cmd, uint8_t addr, const uint8_t *payload, size_t n, uint8_t *out)
 {
     /* TODO 1: 0xA5 | len (cmd + addr + payload) | cmd | addr | payload | crc16 high byte first;
-     * return n + CHAIN_OVERHEAD (spec section 3). */
+     * return n + CHAIN_OVERHEAD. */
     (void)cmd;
     (void)addr;
     (void)payload;
@@ -99,8 +99,7 @@ size_t frame_build(uint8_t cmd, uint8_t addr, const uint8_t *payload, size_t n, 
 int frame_parse(const uint8_t *buf, size_t len, struct chain_frame *f)
 {
     /* TODO 1: check sync, length and CRC in this order: CHAIN_ERR_SYNC, CHAIN_ERR_SHORT,
-     * CHAIN_ERR_LEN, CHAIN_ERR_CRC; fill f (payload points into buf) and return 0
-     * (spec section 3). */
+     * CHAIN_ERR_LEN, CHAIN_ERR_CRC; fill f (payload points into buf) and return 0. */
     (void)buf;
     (void)len;
     (void)f;
@@ -109,7 +108,7 @@ int frame_parse(const uint8_t *buf, size_t len, struct chain_frame *f)
 
 size_t frame_build_error(uint8_t cmd, uint8_t addr, uint8_t code, uint8_t *out)
 {
-    /* TODO 1: an error answer 0xC0 | cmd with the one error byte as payload (spec section 3). */
+    /* TODO 1: an error answer 0xC0 | cmd with the one error byte as payload. */
     (void)cmd;
     (void)addr;
     (void)code;
@@ -120,7 +119,7 @@ size_t frame_build_error(uint8_t cmd, uint8_t addr, uint8_t code, uint8_t *out)
 int chain_rec_decode(const uint8_t *buf, size_t len, struct chain_record *r)
 {
     /* TODO 1: decode a 15- or 19-byte big-endian record; return CHAIN_ERR_LEN for any other
-     * length (spec sections 3 and 7). */
+     * length. */
     (void)buf;
     (void)len;
     (void)r;
@@ -186,8 +185,7 @@ int chain_transact(uint8_t cmd, uint8_t addr, const uint8_t *payload, size_t n, 
 {
     /* TODO 2: build and send the frame, wait for the answer 0x80 | cmd (an error answer
      * 0xC0 | cmd is kept in the frame), timeout per hop count, up to `retries` extra
-     * attempts. Use chain_wait_answer and frame_build above; on timeout return CHAIN_ERR_SHORT
-     * (spec sections 3 and 7). The starter returns a timeout. */
+     * attempts. Use chain_wait_answer and frame_build above; on timeout return CHAIN_ERR_SHORT. The starter returns a timeout. */
     (void)cmd;
     (void)addr;
     (void)payload;
@@ -202,7 +200,7 @@ int chain_transact(uint8_t cmd, uint8_t addr, const uint8_t *payload, size_t n, 
 uint8_t chain_auto_address(void)
 {
     /* TODO 2: AUTO_ADDRESS starting at address 1; return the module count the last CMU
-     * reports (0 on timeout or error) (spec sections 3 and 7). The starter returns 0. */
+     * reports (0 on timeout or error). The starter returns 0. */
     return 0u;
 }
 
