@@ -10,12 +10,9 @@
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 
+#include "faults.h"
+
 enum chain_line { LINE_UP, LINE_DOWN, LINE_PHY, LINE_COUNT };
-
-/* F4: the link between n2 (downstream side) and n3 is broken both ways from 22.0 s to 22.8 s. */
-#define F4_START_US 22000000u
-#define F4_END_US 22800000u
-
 
 extern const struct device *const line_dev[LINE_COUNT];
 
