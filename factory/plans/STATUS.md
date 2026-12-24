@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 15:45
+Last update: 2026-12-24 16:15
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,7 +65,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| vg04 VanGate: lab image, labkit validator, two levels, mutants as patches | FEP | `d5c01405-bc25-4f7a-bd70-734b3479af48` | 13:03 | as in the brief | `w14-vg04.txt`, `~/lab-reports/20261224/vg04.md` |
+| qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
 | aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
 | gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
@@ -106,7 +106,9 @@ for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
 runs on the metered provider now (balance 2.18 USD at 15:14). Waiting for a free FEP stream,
-in this order: qd08 (`w15-qd08.txt`), sp12 (`w15-sp12.txt`), ps11 (`w14-ps11.txt`).
+in this order: sp12 (`w15-sp12.txt`), ps11 (`w14-ps11.txt`). vg04 reported 16:05 (partial: lab
+images `vangate:vg04-l1`/`-l2`, matrix incomplete); reviewer runs in `~/lab-runs/vg04rv/` (ten
+reference draws, the 15 missing level 2 rows); the branch is pushed after that review.
 **GhostTag round 13: the red-team persona passed 10 of 10 without a journal** (ARM-only code
 path; write-up in `factory/results/personas/ghosttag/README.md`); `ghosttag:gt19` stays the
 persona image until gt20 is reviewed, and its passes count only with the journal read by hand.
