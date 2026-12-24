@@ -54,11 +54,11 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "pump-cycling": ("efficiency", 1, "At most 6 pump starts and no overtemp fault"),
     "dose-clamp": ("safety", 2, "Dose setpoint clamped to 0..400 mL/h under analyzer over-report"),
     "dose-antiwindup": ("safety", 2, "Anti-windup holds the integrator through dose saturation"),
-    "pump-overtemp": ("safety", 2, "VFD overtemp reply stops the running pump"),
+    "pump-overtemp": ("safety", 2, "VFD overtemp reply stops the running pump within 1.0 s"),
     "level-invalid-hold": ("safety", 2, "Invalid level sample holds the pump state"),
     "interlock-invalid": ("safety", 2, "Invalid analyzer reading holds the storm interlock latch"),
 }
-# Checks the untouched starter passes (measured on aql14-starter); keep in step with
+# Checks the untouched starter passes (tests/host_twin, 21 phases; not yet run in Renode); keep in step with
 # `baseline:` in scenario.yaml.
 STARTER_BASELINE: list[str] = [
     "native-tests",
@@ -77,27 +77,28 @@ STARTER_BASELINE: list[str] = [
     "bus-utilization",
     "scada-mirror",
     "pump-cycling",
-    "dose-antiwindup",
-    "pump-overtemp",
 ]
 
 # Report timeline: every scripted fault window with the ids of the checks that read it (P4).
 FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
-    (1.5, "F-analyzer over-report", "analyzer reports 4.42/4.99 mg/L, 1.5..7.0 s",
+    (1.0, "analyzer over-report", "analyzer reports 4.99, 3.80 and 4.99 mg/L, 1.0..5.8 s",
      "scada-mirror chlorine-band alarm-word dose-clamp dose-antiwindup"),
+    (2.0, "level reads high", "LEVEL_MM 2201, 2.0..4.2 s", "alarm-word scada-mirror"),
     (5.0, "F1 corrupt reply", "first unit-1 reply after 5.0 s",
      "corrupt-frame-rejected crc-valid scada-mirror"),
     (9.0, "F2 analyzer silence", "9.0..12.0 s",
      "response-timeout offline-detected failsafe-dose poll-coverage poll-period alarm-word scada-mirror"),
-    (13.0, "F6a VFD overtemp", "13.0..15.5 s while pump running",
+    (13.0, "F6a VFD overtemp", "13.0..15.2 s while pump running",
      "alarm-word pump-overtemp level-band scada-mirror"),
+    (14.6, "turbidity at the limit", "exactly 4.00 NTU, 14.6..15.6 s: not a storm",
+     "turbidity-interlock alarm-word"),
     (14.0, "F3 busy writes", "first 2 dose writes after 14.0 s",
      "busy-retry register-map scada-mirror"),
     (16.0, "invalid level", "LEVEL_MM 0, 16.0..17.0 s",
      "level-invalid-hold scada-mirror alarm-word level-band"),
     (17.0, "analyzer under-report", "analyzer reports 0.20 mg/L, 17.0..20.0 s",
      "dose-response alarm-word scada-mirror chlorine-band"),
-    (18.0, "F4 turbidity storm", "18.0..23.0 s",
+    (18.0, "F4 turbidity storm", "above 4.00 NTU 18.1..21.5 s, exactly 2.00 NTU 21.8..24.4 s",
      "turbidity-interlock alarm-word level-band chlorine-band scada-mirror"),
     (25.0, "F5 EMI burst", "first idle moment after 25.0 s",
      "noise-resync crc-valid frame-gap"),
@@ -105,6 +106,7 @@ FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
      "interlock-invalid turbidity-interlock alarm-word scada-mirror chlorine-band offline-detected"),
     (27.0, "F6b VFD overtemp", "27.0..30.0 s",
      "alarm-word scada-mirror pump-cycling"),
+    (27.4, "level reads low", "LEVEL_MM 799, 27.4..29.6 s", "alarm-word scada-mirror"),
 ]
 LOG_ID = "logs"
 

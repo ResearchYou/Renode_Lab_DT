@@ -430,9 +430,10 @@ static void log_state(void)
         return;
     }
     next_state_us += STATE_PERIOD_US;
-    node_log("STATE t=%llu tick=%u lvl=%u flow=%u mt=%u fc=%u vf=%u dose=%u rg=%u cl=%u clt=%u ph=%u tb=%u ast=%u "
+    node_log("STATE t=%llu tick=%u lvl=%u li=%u flow=%u mt=%u fc=%u vf=%u dose=%u rg=%u cl=%u clt=%u ph=%u tb=%u ast=%u "
              "pump=%u en=%u valve=%u sp=%u ds=%u ovf=%u dry=%u starts=%u\n",
-             (unsigned long long)now_us(), plant.tick, plant_level_mm(&plant), plant_flow_x10(&plant),
+             (unsigned long long)now_us(), plant.tick, plant_level_mm(&plant), plant_level_input(&plant),
+             plant_flow_x10(&plant),
              plant_motor_temp_x10(&plant), plant_fault_code(&plant), plant_vfd_fault_code(&plant),
              plant_actual_dose(&inputs),
              plant_reagent_pct(&plant), plant_cl_x100(&plant),

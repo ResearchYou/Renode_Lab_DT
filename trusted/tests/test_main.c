@@ -671,7 +671,8 @@ static void plant_analyzer_delay_20_steps(void)
     write_coil(3, false);
     write_reg(2, 400);
     write_coil(2, true);
-    for (int i = 0; i < 140; i++) {
+    /* up to 1.0 s, where the scripted over-report begins */
+    for (int i = 0; i < 99; i++) {
         steps(1);
         cl[i] = ps.cl_mg_l;
         if (i < 20) {
@@ -681,6 +682,52 @@ static void plant_analyzer_delay_20_steps(void)
         }
     }
     CHECK(ps.cl_mg_l > 0.70);
+    PASS();
+}
+
+/* The scripted readings hold the values next to every limit for long enough to be read: at tick
+ * 100 * t the plant is at t seconds. */
+static void plant_scripted_inputs(void)
+{
+    static const struct {
+        double t;
+        uint16_t cl, turb;
+    } want[] = {
+        {1.0, 499, 80},  {4.19, 499, 80}, {4.2, 380, 80},  {4.89, 380, 80},  {4.9, 499, 80},  {5.79, 499, 80},
+        {14.6, 0, 400},  {15.6, 0, 400},  {15.9, 0, 80},   {18.1, 20, 402},  {19.0, 20, 402}, {19.3, 20, 650},
+        {21.2, 0, 650},  {21.8, 0, 200},  {24.3, 0, 200},  {24.7, 0, 80},
+    };
+    plant_init(&ps, &pin);
+    for (size_t i = 0; i < sizeof(want) / sizeof(want[0]); i++) {
+        while (ps.tick < (uint32_t)(want[i].t * 100.0 + 0.5)) {
+            steps(1);
+        }
+        if (want[i].cl != 0) { /* 0: not scripted at this time */
+            CHECK_EQ(plant_cl_x100(&ps), want[i].cl);
+        }
+        CHECK_EQ((uint16_t)(plant_raw_turbidity(want[i].t) * 100.0 + 0.5), want[i].turb);
+    }
+    CHECK_EQ(plant_time_s(&ps) > 24.0, 1);
+    PASS();
+}
+
+static void plant_level_input_offers_the_alarm_limits(void)
+{
+    plant_init(&ps, &pin);
+    write_reg(1, 0);
+    for (uint32_t tick = 1; tick <= 3000u; tick++) {
+        steps(1);
+        uint16_t level = plant_level_input(&ps);
+        if (tick >= 200u && tick < 420u) {
+            CHECK_EQ(level, 2201);
+        } else if (tick >= 1600u && tick < 1700u) {
+            CHECK_EQ(level, 0);
+        } else if (tick >= 2740u && tick < 2960u) {
+            CHECK_EQ(level, 799);
+        } else {
+            CHECK_EQ(level, plant_level_mm(&ps));
+        }
+    }
     PASS();
 }
 
@@ -743,6 +790,8 @@ static const struct test TESTS[] = {
     {"plant_overflow_latch", plant_overflow_latch},
     {"plant_dry_run_blocks_pump", plant_dry_run_blocks_pump},
     {"plant_analyzer_delay_20_steps", plant_analyzer_delay_20_steps},
+    {"plant_scripted_inputs", plant_scripted_inputs},
+    {"plant_level_input_offers_the_alarm_limits", plant_level_input_offers_the_alarm_limits},
     {"plant_rejects_out_of_range_writes", plant_rejects_out_of_range_writes},
 };
 

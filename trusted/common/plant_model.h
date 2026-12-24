@@ -32,29 +32,46 @@
 /* Chlorine kinetics: the clearwell mixes over a fixed effective volume 7750 L; the
  * reaction/mixing rate is 30x the virtual-second rate so a PI at the fixed control gains
  * reaches the 0.80 mg/L target within the run. The scripted analyzer faults are in
- * plant_cl_x100: an over-report at 1.5..7.0 s (saturation/anti-windup stimulus) and an
- * under-report at 17..20 s (dose-response stimulus, alarm bit 4). */
+ * plant_cl_x100: an over-report at 1.0..5.8 s (saturation/anti-windup stimulus) and an
+ * under-report at 17..20 s (dose-response stimulus, alarm bit 4). The over-report must end
+ * before the true residual, undosed, falls to 0.00 (about 6.9 s): actions.c takes a reading of
+ * 0 for a missing one, and the fail-safe dose would then hide a wound-up integrator. */
 #define PLANT_CL_VOLUME_L 7750.0
 #define PLANT_CL_RATE_FACTOR 30.0
-#define PLANT_CL_REPORT_HIGH1 1.5
-#define PLANT_CL_REPORT_HIGH1_END 6.0
-#define PLANT_CL_REPORT_HIGH1_X100 442u
-#define PLANT_CL_REPORT_HIGH2_END 7.0
-#define PLANT_CL_REPORT_HIGH2_X100 499u
+/* Three steps: at 4.99 mg/L the PI output falls to 0 whatever the poll phase; 3.80 lets the
+ * proportional term rise by 9.5 mL/h; the step back takes the same 9.5 mL/h away at once, more
+ * than the 7 mL/h one 0.2 s poll integrates, so an output without a lower clamp goes negative. */
+#define PLANT_CL_REPORT_HIGH_S 1.0
+#define PLANT_CL_REPORT_DIP_S 4.2
+#define PLANT_CL_REPORT_DIP_END_S 4.9
+#define PLANT_CL_REPORT_HIGH_END_S 5.8
+#define PLANT_CL_REPORT_HIGH_X100 499u
+#define PLANT_CL_REPORT_DIP_X100 380u
 #define PLANT_CL_REPORT_LOW 17.0
 #define PLANT_CL_REPORT_LOW_END 20.0
 #define PLANT_CL_REPORT_LOW_X100 20u
-/* Scripted VFD over-temperature reply at 13.0..15.5 s and 27.0..30.0 s (unit 1 FAULT_CODE 3);
- * in the second window the pump is already off after the level reaches 1800 mm, so only the
+/* Scripted VFD over-temperature reply at 13.0..15.2 s and 27.0..30.0 s (unit 1 FAULT_CODE 3).
+ * The first window ends 0.8 s before the invalid level begins: one VFD poll (0.5 s + 30 %) and
+ * the pump writes fit in between, so the pump runs again before its state has to be held. In
+ * the second window the pump is already off after the level reaches 1800 mm, so only the
  * pump-fault alarm bit changes. The windows are spaced so the alarm word changes at most once
  * between regular HMI heartbeat beats. */
 #define PLANT_VFD_FAULT_FROM_S 13.0
-#define PLANT_VFD_FAULT_TO_S 15.5
+#define PLANT_VFD_FAULT_TO_S 15.2
 #define PLANT_VFD_FAULT2_FROM_S 27.0
 #define PLANT_VFD_FAULT2_TO_S 30.0
 /* Scripted invalid LEVEL_MM input (0) at 16.0..17.0 s: the behavior must hold the pump state. */
 #define PLANT_LEVEL_INVALID_FROM_S 16.0
 #define PLANT_LEVEL_INVALID_TO_S 17.0
+/* Scripted level transmitter errors, the nearest values that must raise alarm bits 2 and 3:
+ * 2201 mm while the pump is off and would stay off, 799 mm while the second VFD fault keeps it
+ * off. A window is longer than the 1 s alarm allowance plus one 1 s HMI period. */
+#define PLANT_LEVEL_HIGH_FROM_S 2.0
+#define PLANT_LEVEL_HIGH_TO_S 4.2
+#define PLANT_LEVEL_HIGH_MM 2201u
+#define PLANT_LEVEL_LOW_FROM_S 27.4
+#define PLANT_LEVEL_LOW_TO_S 29.6
+#define PLANT_LEVEL_LOW_MM 799u
 /* Second scripted analyzer outage (STATUS invalid 25.5..26.5 s, replies silent 25.0..26.0 s in
  * faults.c): the storm interlock must hold through the invalid reading. */
 #define PLANT_AN_INVALID_FROM_S 25.5
@@ -69,11 +86,6 @@
 #define PLANT_TANK_TEMP_C 8.5
 #define PLANT_MIN_LEVEL_MM 50.0 /* chlorine volume floor: V = max(level, 50) * 6 */
 #define PLANT_TURB_BASE_NTU 0.8
-#define PLANT_TURB_STORM_NTU 6.5
-#define PLANT_TURB_RISE_S 0.3
-#define PLANT_TURB_STORM_START_S 18.0
-#define PLANT_TURB_STORM_END_S 23.0
-#define PLANT_TURB_FALL_S 1.0
 #define PLANT_PEAK_START_S 8.0
 #define PLANT_PEAK_END_S 16.0
 #define PLANT_DEMAND_BASE_LPM 300.0
@@ -129,12 +141,12 @@ double plant_raw_turbidity(double t);
 uint16_t plant_flow_x10(const struct plant_state *s);
 uint16_t plant_motor_temp_x10(const struct plant_state *s);
 uint16_t plant_fault_code(const struct plant_state *s);
-/* What unit 1 reports on FAULT_CODE: the plant fault plus the 23.0..24.5 s scripted overtemp. */
+/* What unit 1 reports on FAULT_CODE: the plant fault plus the scripted overtemp windows. */
 uint16_t plant_vfd_fault_code(const struct plant_state *s);
 uint16_t plant_actual_dose(const struct plant_inputs *in);
 uint16_t plant_reagent_pct(const struct plant_state *s);
 uint16_t plant_level_mm(const struct plant_state *s);
-/* Unit 3's LEVEL_MM input: 0 during the scripted invalid window, else plant_level_mm. */
+/* Unit 3's LEVEL_MM input: the scripted invalid, high and low readings, else plant_level_mm. */
 uint16_t plant_level_input(const struct plant_state *s);
 uint16_t plant_tank_temp_x10(const struct plant_state *s);
 uint16_t plant_cl_x100(const struct plant_state *s); /* analyzer view, delayed */
