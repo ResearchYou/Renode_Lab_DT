@@ -10,7 +10,8 @@ label with every run of non-alphanumeric characters replaced by `_` (for example
 validator's detail. A firmware that did not compile or was refused still gets
 results.json (build.ok=false, build log attached) and a report.html that shows the
 compiler's or the inspector's message. Exits 0 only when the build succeeded and
-every check passed.
+every check passed, and 3 when the run is void (labkit 1.2.0): the harness failed,
+so the run says nothing about the firmware.
 """
 
 from __future__ import annotations
@@ -62,6 +63,8 @@ def main() -> int:
     validation_path = output / "validation.json"
     if validation_path.is_file():
         validation = json.loads(validation_path.read_text(encoding="utf-8", errors="replace"))
+    else:
+        validation = {"infrastructure_errors": ["the validator wrote no validation.json"]}
     checks = validation.get("checks", [])
 
     # firmware-built.txt is written only after the host protocol suite accepted
@@ -88,11 +91,16 @@ def main() -> int:
             results.check(
                 check_id(label),
                 label,
-                bool(item.get("passed")),
+                None if item.get("passed") is None else bool(item["passed"]),
                 weight=1,
                 required=True,
                 detail=str(item.get("detail", "")),
             )
+        # A failure of the harness is neither a pass nor a fail: write() returns 3.
+        errors = [str(error) for error in validation.get("infrastructure_errors", [])]
+        for error in errors:
+            if hasattr(results, "infrastructure_error"):  # labkit 1.2.0
+                results.infrastructure_error(error)
         for name, path in (
             ("validation.json", validation_path),
             ("protocol-build.log", output / "protocol-build.log"),
@@ -128,7 +136,8 @@ def main() -> int:
             results.log(path.name, path)
 
     with contextlib.redirect_stdout(sys.stderr):
-        return results.write(output)
+        status = results.write(output)
+    return 3 if errors else status
 
 
 if __name__ == "__main__":

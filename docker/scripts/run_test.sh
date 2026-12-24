@@ -32,7 +32,7 @@ fi
 
 echo "=== Validating fleet behavior ==="
 set +e
-python3 /workspace/scripts/validate_swarm.py
+RENODE_STATUS="$RENODE_STATUS" python3 /workspace/scripts/validate_swarm.py
 VALIDATION_STATUS=$?
 python3 /workspace/scripts/generate_report.py "$OUTPUT_DIR"
 REPORT_STATUS=$?
@@ -50,6 +50,10 @@ fi
 python3 /workspace/harness/lab_results.py --output "$OUTPUT_DIR"
 LAB_RESULTS_STATUS=$?
 
+if [ "$LAB_RESULTS_STATUS" -eq 3 ]; then
+    echo ">>> RUN VOID - the harness failed, this run does not count <<<"
+    exit 3
+fi
 if [ "$RENODE_STATUS" -eq 0 ] && [ "$VALIDATION_STATUS" -eq 0 ] && [ "$LAB_RESULTS_STATUS" -eq 0 ]; then
     echo ">>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<"
     exit 0

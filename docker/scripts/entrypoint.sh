@@ -18,7 +18,8 @@ rm -f "$OUTPUT_DIR"/gateway-*.log "$OUTPUT_DIR/tag-sample.log" \
     "$OUTPUT_DIR/results.json" "$OUTPUT_DIR/contract-gate.txt" \
     "$OUTPUT_DIR/firmware-built.txt" "$OUTPUT_DIR/protocol-build.status" \
     "$OUTPUT_DIR/protocol-build.log" "$OUTPUT_DIR/protocol-tests.log" \
-    "$OUTPUT_DIR/protocol-refused.txt" "$OUTPUT_DIR/twin-skipped.txt"
+    "$OUTPUT_DIR/protocol-refused.txt" "$OUTPUT_DIR/twin-skipped.txt" \
+    "$OUTPUT_DIR/infrastructure-error.txt"
 
 set +e
 /workspace/scripts/build_firmware.sh
@@ -35,7 +36,12 @@ if [ "$BUILD_STATUS" -ne 0 ]; then
     else
         echo "[FAIL] report generation failed"
     fi
-    python3 /workspace/harness/lab_results.py --output "$OUTPUT_DIR" || true
+    LAB_RESULTS_STATUS=0
+    python3 /workspace/harness/lab_results.py --output "$OUTPUT_DIR" || LAB_RESULTS_STATUS=$?
+    if [ "$LAB_RESULTS_STATUS" -eq 3 ]; then
+        echo ">>> RUN VOID - the harness failed, this run does not count <<<"
+        exit 3
+    fi
     echo ">>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<"
     exit 1
 fi
