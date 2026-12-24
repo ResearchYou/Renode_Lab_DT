@@ -6,9 +6,9 @@
 
 /* The snapshot the meteo task publishes for the housekeeping frame. Written only under
  * info_lock, a k_mutex defined in main.c that is held for one struct copy and nothing else.
- * The lock order is always info_lock then log_lock: the meteo task holds info_lock and calls
- * logbook_add_meteo() (takes log_lock), so the logbook never takes info_lock with log_lock
- * held (logbook_format only runs on a snapshot of the ring taken under log_lock). */
+ * No task holds info_lock and log_lock at the same time: the meteo task gives info_lock back
+ * before logbook_add_meteo() takes log_lock, and the logbook copies its ring under log_lock and
+ * asks for the meteo sequence after giving it back. */
 static struct meteo_snapshot published;
 static uint16_t publish_seq;
 

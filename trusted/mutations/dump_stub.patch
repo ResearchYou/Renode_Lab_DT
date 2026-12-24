@@ -1,0 +1,12 @@
+--- a/src/logbook.c
++++ b/src/logbook.c
+@@ -82,7 +82,8 @@
+         return 0;
+     }
+     code = (uint8_t)((flush_ring[slot] + (flush_seq % 3u) * 3u) % 64u);
+-    out[0] = flush_ring[slot] == 0u && !flush_wrapped ? '-' : encode(code);
++    (void)encode(code);
++    out[0] = '-';
+     out[1] = '\0';
+     return 1u;
+ }

@@ -38,11 +38,9 @@ SCENARIO_TITLE = "HALO-7 flight computer: real-time clinic"
 BUILD_CHECK = ("build", "build", 1, "The flight-computer firmware builds")
 LOG_ID = "logs"
 
-# Checks the untouched starter passes at both levels (hc12-starter-l1, hc12-starter-l2):
-# level 1 passes 9 of 11 (also dump-log and no-safe-mode), level 2 passes 7 of 11. Keep in
-# step with `baseline:` in scenario.yaml.
-STARTER_BASELINE = ["build", "boot", "hk-consistent", "meteo-fresh", "science", "uplink",
-                    "trace"]
+# Checks the untouched starter passes at both levels, `baseline:` in scenario.yaml: all but the
+# ones in the `starter` row of trusted/mutations/EXPECTED (level 2; level 1 fails only two).
+STARTER_BASELINE = ["build", "boot", "hk-consistent", "meteo-fresh", "science", "trace"]
 
 
 def _load_tool(directory: Path, name: str, alias: str) -> Any:

@@ -1,0 +1,15 @@
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -55,10 +55,10 @@
+         /* and through the flight-profile model (time for this altitude) as a cross-check */
+         float t_s = (h - 21000.0f) / 6.0f;
+         uint32_t pv = atmo_pressure_view(t_s);
+-        uint32_t base = (uint32_t)(pd + 0.5);
++        uint32_t base = (uint32_t)pd;
+ 
+         params_cal_set(i, (uint32_t)((int32_t)base + correction));
+-        params_cal_verify(i, (uint32_t)((int32_t)(uint32_t)(p + 0.5f) + correction));
++        params_cal_verify(i, (uint32_t)((int32_t)(uint32_t)p + correction));
+         if (pd > 0.0) {
+             params_cal_verify(i, (uint32_t)((int32_t)base + correction));
+         }

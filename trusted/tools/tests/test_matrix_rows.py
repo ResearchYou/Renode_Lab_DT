@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -53,3 +54,14 @@ def test_bad_rows_are_refused() -> None:
     for text in ("a L2 FAIL: hk-deadlin", "a L1 FAIL: none", "a L2 FAIL: none\na L2 FAIL: none"):
         with pytest.raises(ValueError):
             matrix_rows.parse_expected(text)
+
+
+def test_the_starter_baseline_is_what_the_starter_row_leaves() -> None:
+    repo = Path(__file__).resolve().parents[3]
+    failed = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text())["starter"].must
+    passed = ["build", *(i for i in matrix_rows.CHECK_IDS if i not in failed)]
+    scenario = (repo / "scenario.yaml").read_text().partition("\nbaseline:\n")[2]
+    assert [line[4:] for line in scenario.splitlines() if line.startswith("  - ")] == passed
+    harness = (repo / "trusted/harness/lab_results.py").read_text()
+    declared = re.search(r"STARTER_BASELINE = \[(.*?)\]", harness, re.DOTALL)
+    assert declared is not None and re.findall(r'"([a-z-]+)"', declared.group(1)) == passed

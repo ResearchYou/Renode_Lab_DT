@@ -1,0 +1,12 @@
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -172,6 +172,9 @@
+     }
+     cmd_count++;
+     logbook_add_cmd(m->id, m->op);
++    if (m->op == HALO_OP_CAL) {
++        k_msleep(55);
++    }
+     uplink_send_ack(m->id, status);
+ }
+ 

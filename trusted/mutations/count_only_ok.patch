@@ -1,0 +1,13 @@
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -170,7 +170,9 @@
+         status = HALO_STATUS_BAD_OP;
+         break;
+     }
+-    cmd_count++;
++    if (status == HALO_STATUS_OK) {
++        cmd_count++;
++    }
+     logbook_add_cmd(m->id, m->op);
+     uplink_send_ack(m->id, status);
+ }

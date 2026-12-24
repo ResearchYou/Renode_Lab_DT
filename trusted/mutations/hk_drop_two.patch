@@ -1,0 +1,13 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -52,6 +52,8 @@
+         if (!bus_sync_take(&frame)) {
+             continue;
+         }
+-        send_hk(frame);
++        if (frame != 500u && frame != 501u) {
++            send_hk(frame);
++        }
+     }
+ }
+\ No newline at end of file

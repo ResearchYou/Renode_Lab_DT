@@ -1,0 +1,11 @@
+--- a/src/params.c
++++ b/src/params.c
+@@ -41,7 +41,7 @@
+     uint32_t index = arg >> 24;
+ 
+     if (index >= HALO_PARAMS_COUNT) {
+-        return HALO_STATUS_BAD_ARG;
++        return HALO_STATUS_OK;
+     }
+     param_table[index] = arg & 0xFFFFFFu;
+     {

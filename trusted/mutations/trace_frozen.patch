@@ -1,0 +1,13 @@
+--- a/src/trace.c
++++ b/src/trace.c
+@@ -24,6 +24,10 @@
+     unsigned int key = irq_lock();
+     struct halo_trace_event *e = &ring[ring_next];
+ 
++    if (trace_now_us() > 5000000u) {
++        irq_unlock(key);
++        return;
++    }
+     e->t_us = trace_now_us();
+     e->kind = kind;
+     e->thread = thread;

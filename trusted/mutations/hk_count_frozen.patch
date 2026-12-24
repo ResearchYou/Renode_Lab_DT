@@ -1,0 +1,11 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -30,7 +30,7 @@
+         hk.temp_cdeg = snap.temp_cdeg;
+         hk.meteo_chk = snap.chk;
+         hk.tlm_backlog = (uint8_t)uplink_backlog();
+-        hk.cmd_count = uplink_cmd_count();
++        hk.cmd_count = 0u;
+         hk.param_crc = params_crc();
+     }
+     halo_hk_pack(&hk, payload);

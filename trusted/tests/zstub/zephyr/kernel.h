@@ -1,4 +1,5 @@
-/* The few Zephyr names firmware/src/uplink.c uses, for the native test test_uplink_tx.c.
+/* The Zephyr names the flight software uses. The native tests run uplink.c and logbook.c with
+ * them; test_trees_compile.py only type-checks the other files, so most are declarations.
  * test_mutexes_held counts the mutexes held.
  * Interrupts are a lock depth: test_irq_window() runs whatever is pending when it reaches 0. */
 #ifndef ZSTUB_KERNEL_H
@@ -69,4 +70,23 @@ static inline int k_msgq_get(struct k_msgq *q, void *d, int t)
 #define K_FOREVER (-1)
 #define K_MSEC(x) (x)
 #define ARG_UNUSED(x) (void)(x)
+
+/* Declarations only, for the type check. */
+#define K_SEM_DEFINE(n, initial, limit) struct k_sem n
+#define K_THREAD_DEFINE(n, stack, entry, p1, p2, p3, prio, options, delay) \
+    void *const n = (void *)(entry)
+#define K_TIMEOUT_ABS_MS(t) ((int)(t))
+#define K_IDLE_PRIO 15
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
+struct k_thread { struct { signed char prio; } base; };
+struct k_thread *k_current_get(void);
+const char *k_thread_name_get(struct k_thread *thread);
+void k_yield(void);
+void k_sem_reset(struct k_sem *s);
+int k_msleep(int ms);
+int k_sleep(int timeout);
+void k_busy_wait(unsigned int us);
+long long k_uptime_get(void);
+uint32_t k_uptime_get_32(void);
+uint32_t k_cycle_get_32(void);
 #endif

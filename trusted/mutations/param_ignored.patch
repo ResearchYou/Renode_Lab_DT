@@ -1,0 +1,10 @@
+--- a/src/params.c
++++ b/src/params.c
+@@ -43,7 +43,6 @@
+     if (index >= HALO_PARAMS_COUNT) {
+         return HALO_STATUS_BAD_ARG;
+     }
+-    param_table[index] = arg & 0xFFFFFFu;
+     {
+         uint16_t crc = HALO_CRC_INIT;
+ 

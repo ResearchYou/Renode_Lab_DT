@@ -1,0 +1,11 @@
+--- a/src/logbook.c
++++ b/src/logbook.c
+@@ -7,7 +7,7 @@
+ #include "log_share.h"
+ 
+ #define LOGBOOK_ENTRIES 512u
+-#define LOGBOOK_PART_DELAY_MS 40u
++#define LOGBOOK_PART_DELAY_MS 510u
+ 
+ /* One compact record per event (meteo publish, command, calibration). A record is encoded as
+  * one character so the whole 512-entry ring fits in three LOG parts of at most

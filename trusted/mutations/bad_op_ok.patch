@@ -1,0 +1,10 @@
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -167,7 +167,6 @@
+         send_trace();
+         break;
+     default:
+-        status = HALO_STATUS_BAD_OP;
+         break;
+     }
+     cmd_count++;

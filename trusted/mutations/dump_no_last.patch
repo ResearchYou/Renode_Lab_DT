@@ -1,0 +1,11 @@
+--- a/src/logbook.c
++++ b/src/logbook.c
+@@ -118,7 +118,7 @@
+             filled += n;
+             cursor++;
+         }
+-        struct halo_log_hdr hdr = {.part = part, .last = cursor >= LOGBOOK_ENTRIES ? 1u : 0u};
++        struct halo_log_hdr hdr = {.part = part, .last = 0u};
+         halo_log_hdr_pack(&hdr, payload);
+         halolink_send(HALO_T_LOG, payload, HALO_LOG_HDR_LEN + filled);
+         part++;

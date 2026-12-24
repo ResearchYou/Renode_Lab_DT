@@ -1,0 +1,11 @@
+--- a/src/compress.c
++++ b/src/compress.c
+@@ -121,7 +121,7 @@
+             u[j] = zigzag((int32_t)x[g + j] - prev);
+             prev = x[g + j];
+         }
+-        best = choose_k(u);
++        best = 9u;
+         put_bits(&w, best, HALO_K_BITS);
+         for (unsigned j = 0; j < HALO_GROUP; j++) {
+             put_sample(&w, u[j], best);

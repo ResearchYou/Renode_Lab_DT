@@ -1,0 +1,13 @@
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -172,7 +172,9 @@
+     }
+     cmd_count++;
+     logbook_add_cmd(m->id, m->op);
+-    uplink_send_ack(m->id, status);
++    if (m->id != 160u) {
++        uplink_send_ack(m->id, status);
++    }
+ }
+ 
+ /* Parse and act on one frame. Runs in the uplink thread, never in the interrupt handler. */
