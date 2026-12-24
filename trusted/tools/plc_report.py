@@ -1210,8 +1210,9 @@ def check_interlock_invalid(logs: Logs, states: list[State]) -> str:
             detail = (f"valve reopened at {reopened[0]:.2f} s, after the invalid window ended at "
                       f"{AN_INVALID_TO_S:.1f} s plus 2 s quiet")
     else:
-        ok = bool(last_invalid is not None)
-        detail = f"no valve reopen; invalid analyzer samples {last_invalid}"
+        ok = False
+        detail = (f"no storm valve close/reopen recorded (closes {how_many([round(t, 2) for t in closes])}, "
+                  f"reopens {how_many([round(t, 2) for t in reopened])}); invalid analyzer samples {last_invalid}")
     return line("interlock-invalid", ok, detail)
 
 

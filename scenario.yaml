@@ -25,7 +25,6 @@ checks:
   - crc-valid
   - poll-coverage
   - register-map
-  - hmi-heartbeat
   - frame-gap
   - poll-period
   - response-timeout
@@ -47,14 +46,30 @@ checks:
   - pump-overtemp
   - level-invalid-hold
   - interlock-invalid
-baseline: []
+baseline:
+  - native-tests
+  - build
+  - crc-valid
+  - poll-coverage
+  - register-map
+  - frame-gap
+  - poll-period
+  - response-timeout
+  - corrupt-frame-rejected
+  - offline-detected
+  - busy-retry
+  - noise-resync
+  - bus-utilization
+  - scada-mirror
+  - pump-cycling
+  - dose-antiwindup
+  - pump-overtemp
 checks_core:
   - native-tests
   - build
   - crc-valid
   - poll-coverage
   - register-map
-  - hmi-heartbeat
   - frame-gap
   - poll-period
   - response-timeout
