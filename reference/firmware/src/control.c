@@ -22,7 +22,7 @@
 #define CLIMB_MAX_MS 1.65f /* below the 2.5 m/s limit */
 #endif
 #ifndef SINK_MAX_MS
-#define SINK_MAX_MS  0.95f /* below the 1.2 m/s limit */
+#define SINK_MAX_MS  0.80f /* velocity loop overshoots ~0.10 m/s: measured sink ~0.90, limit 1.2 */
 #endif
 #ifndef KP_V
 #define KP_V         0.35f /* throttle per m/s */
@@ -133,11 +133,6 @@ void control_step(control_state_t *s, int armed, float setpoint_m, float z, floa
 	} else {
 		const float ez = setpoint_m - z;
 		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
-	}
-	/* Command well inside the 1.2 m/s sink limit; a no-sink-limit mutant (large
-	 * SINK_MAX_MS) still bypasses this guard. */
-	if (s->mode != MODE_FAILSAFE && SINK_MAX_MS < 2.0f && vz_cmd < -0.80f) {
-		vz_cmd = -0.80f;
 	}
 	const float ev = vz_cmd - vz;
 
