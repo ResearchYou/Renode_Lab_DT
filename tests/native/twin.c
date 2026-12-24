@@ -6,6 +6,9 @@
  *   twin SCRIPT STATE FLASH OUTDIR
  *
  * STATE carries the host's position from one power-up to the next, FLASH is sectors 1 and 2.
+ * With TWIN_CUT=n the power fails at the n-th flash operation of the power-up (a word about to
+ * be programmed, or an erase, which then leaves the sector half erased), and at the next
+ * power-up the host sends the unanswered request again: the session of spike/level4.
  * With TWIN_LEGACY=1 the host behaves as it did up to image yk12: during a hold the next
  * request can already be read and answered.
  *
@@ -19,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/personality.h>
 #include <sys/time.h>
 #include <unistd.h>
 
@@ -27,14 +31,14 @@ int firmware_main(void);
 #define SECTOR_ADDR 0x08004000UL
 #define SECTOR_SIZE 0x4000UL
 #define SECTORS     2U          /* sector 1, and sector 2 for a firmware that strays there */
-#define MAX_ROWS 64
+#define MAX_ROWS 128
 
 static struct { char label[40]; int touch, cut; uint8_t frame[64]; } rows[MAX_ROWS];
 static int row_count, row, out_ready, waiting, holding, done, legacy;
 static uint8_t out[64], in[64];
 static volatile uint32_t control, keyr, uart_dr = 0xFFFFFFFFU, cr = 0x80000000U, in_slot;
 static uint32_t cr_seen = 0x80000000U, in_index = 16;
-static int keys;
+static int keys, cut_at, flash_ops;
 static FILE *host_log, *uart_log, *cr_log;
 static const char *state_path;
 
@@ -127,7 +131,13 @@ static void sync_registers(void)
         fprintf(cr_log, "16 %u\n", cr);
         if (cr_seen & 0x80000000U) cr = cr_seen;          /* locked: the write is ignored */
         uint32_t sector = ((cr >> 3) & 0xFU) - 1U;
-        if ((cr & 0x10002U) == 0x10002U && sector < SECTORS)
+        int programs = (cr & 3U) == 1U, erases = (cr & 0x10002U) == 0x10002U;
+        if ((programs || erases) && ++flash_ops == cut_at) {
+            if (erases && sector < SECTORS)
+                memset((void *)(SECTOR_ADDR + sector * SECTOR_SIZE), 0xFF, SECTOR_SIZE / 2);
+            finish(0);
+        }
+        if (erases && sector < SECTORS)
             memset((void *)(SECTOR_ADDR + sector * SECTOR_SIZE), 0xFF, SECTOR_SIZE);
         cr &= ~0x10000U;
         cr_seen = cr;
@@ -168,7 +178,12 @@ static void map(unsigned long addr, unsigned long size, int fd)
 int main(int argc, char **argv)
 {
     if (argc != 5) return 2;
+    /* A randomised heap can land on the flash addresses (seen once in some thousand runs). */
+    int persona = personality(0xFFFFFFFF);
+    if (!(persona & ADDR_NO_RANDOMIZE) && personality(persona | ADDR_NO_RANDOMIZE) != -1)
+        execv("/proc/self/exe", argv);
     legacy = getenv("TWIN_LEGACY") != 0;
+    cut_at = getenv("TWIN_CUT") ? atoi(getenv("TWIN_CUT")) : 0;
     state_path = argv[2];
     host_log = append(argv[4], "renode.log");
     uart_log = append(argv[4], "token_uart.txt");
@@ -205,6 +220,8 @@ int main(int argc, char **argv)
             host("RESUME");
             fprintf(host_log, " row=%d label=%s\n", row + 1, row < row_count ? rows[row].label : "-");
             if (row < row_count) present();
+        } else if (!done && getenv("TWIN_CUT")) {
+            present();
         } else if (!done) {
             host("LATE");
             fprintf(host_log, " row=%d label=%s\n", row + 1, rows[row].label);
