@@ -356,8 +356,8 @@ def test_same_fc_keeps_fc1_and_fc10_apart() -> None:
     assert not check_smoke.same_fc("0501", "05")
 
 
-def test_second_f1_fails_faults(run_dir: Path) -> None:
-    edit(run_dir, 1, lambda lines: lines + ["N1 FAULT t=9000000 id=F1"])
+def test_third_f1_fails_faults(run_dir: Path) -> None:
+    edit(run_dir, 1, lambda lines: lines + ["N1 FAULT t=9000000 id=F1", "N1 FAULT t=9500000 id=F1"])
     _, result = run_checker(run_dir)
     assert failed(result) == {"faults"}
 

@@ -215,7 +215,7 @@ column is done by the starter.
 
 | Id | When | What | What the PLC must do |
 |---|---|---|---|
-| F1 | first answer of unit 1 after 5.0 s | bad CRC, flow 65000 | given: discard it, ask again within 300 ms |
+| F1 | first answers of unit 1 after 5.0 s and after 7.5 s | flow 65000, and one byte of the CRC is wrong | given: discard it, ask again within 300 ms |
 | F2 | 9.0..12.0 s | the analyzer is silent | given: two retries 50..200 ms apart, then a probe at most 1.2 s after the last request; bit 0 within 1 s, cleared within 1.5 s after 12.0 s. Yours: the fail-safe dose within 1 s, state 3 |
 | F3 | first two writes to unit 2 after 14.0 s | answer "busy" (exception 0x06) | given: write again 50 ms later or more, no offline alarm |
 | F4 | from 17.1..18.6 s to 21.5 s | storm: turbidity up to 6.5 NTU, then exactly 2.00 NTU until 24.4 s | the interlock |
@@ -292,7 +292,7 @@ Given:
   is silent or reports a scripted invalid value are not compared.
 - `frame-gap`: the PLC causes no SPLIT frame.
 - `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 260 ms),
-  outside F2.
+  not counting F2, F10 and the 0.4 s after a corrupted (F1) or busy (F3) answer.
 - `response-timeout`: during F2 the retries are 50..200 ms apart and the probes at most 1.2 s.
 - `corrupt-frame-rejected`: 65000 never reaches a register or the mirror; unit 1 is asked again
   within 300 ms (F1).

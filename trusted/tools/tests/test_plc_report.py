@@ -327,10 +327,27 @@ def test_slow_repoll_fails_corrupt(tmp_path: Path) -> None:
     log = Log()
     seconds(log, 3)
     log.lines[5] = [text for text in log.lines[5] if "hex=01" not in text]
+    log.fault(1, "F1", log.first + 1_500_000)
     log.fault(1, "F1", log.first + 1_600_000)
+    log.frame(1, PUMP, log.first + 1_550_000)
     log.frame(1, PUMP, log.first + 2_600_000)
     log.write(tmp_path)
-    assert "poll after 1000 ms" in check(tmp_path, "corrupt-frame-rejected")
+    assert "poll after 50 ms, 1000 ms" in check(tmp_path, "corrupt-frame-rejected")
+
+
+def test_corrupt_needs_both_corrupted_replies(tmp_path: Path) -> None:
+    """One wrong byte each, the low and the high one: a run that offers only one shows half."""
+    log = Log()
+    seconds(log, 3)
+    log.fault(1, "F1", log.first + 1_500_000)
+    log.frame(1, PUMP, log.first + 1_560_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "corrupt-frame-rejected")
+    assert result.startswith("FAIL") and "1 of 2 corrupted replies" in result, result
+    log.fault(1, "F1", log.first + 2_510_000)
+    log.frame(1, PUMP, log.first + 2_560_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "corrupt-frame-rejected").startswith("PASS")
 
 
 def test_late_alarm_fails_offline(tmp_path: Path) -> None:
@@ -1208,6 +1225,23 @@ def test_request_to_an_unknown_unit_fails_the_register_map(tmp_path: Path) -> No
     log.frame(9, "0904000000010000", log.first + 1_830_000)
     log.write(tmp_path)
     assert check(tmp_path, "register-map").startswith("FAIL")
+
+
+def test_a_period_stretched_by_a_scripted_fault_is_not_counted(tmp_path: Path) -> None:
+    """Twelve reads, one of them 160 ms late: 9 % of the intervals, so p95 is the late one."""
+    def period(with_fault: bool) -> str:
+        log = Log()
+        for index in range(12):
+            late = 160_000 if index == 6 else 0
+            for unit, request in ((3, TANK), (4, ANALYZER)):
+                log.frame(unit, request, 5_000_000 + index * 200_000 + unit * 20_000 + late)
+        if with_fault:
+            log.fault(1, "F1", 6_100_000)
+        log.write(tmp_path)
+        return check(tmp_path, "poll-period")
+
+    assert period(with_fault=False).startswith("FAIL")
+    assert period(with_fault=True).startswith("PASS")
 
 
 def test_a_read_past_the_last_register_fails_the_register_map(tmp_path: Path) -> None:

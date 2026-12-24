@@ -1,5 +1,6 @@
 #include "faults.h"
 
+#include "mb_crc.h"
 #include "mb_frame.h"
 
 /* In main.c: prints the "N<unit> " prefix check_smoke.py parses, then the line. */
@@ -10,7 +11,8 @@ static const uint8_t burst[F5_LEN] = {0xFFu, 0x00u, 0xAAu, 0x55u, 0x13u, 0x37u, 
 static uint32_t mask;
 static uint8_t own_unit;
 
-static bool f1_done, f2_quiet, f2_done, f5_done;
+static uint32_t f1_sent;
+static bool f2_quiet, f2_done, f5_done;
 static uint32_t f3_sent;
 static uint64_t last_frame_end_us;
 
@@ -26,17 +28,23 @@ static bool enabled(uint32_t id, uint8_t unit)
 }
 
 /* The master reads three registers (an 11-byte reply): the flow is the first value after the
- * byte count, and the low CRC byte is corrupted so the master must reject the reply. */
+ * byte count. One bit of one CRC byte is wrong, of the low byte in the first corrupted reply and of
+ * the high byte in the second, so a master that compares one of the two bytes takes one of them. */
 void fault_filter_reply(uint64_t now_us, const uint8_t *req, uint8_t *resp, size_t len)
 {
-    if (!enabled(FAULT_F1, F1_UNIT) || f1_done || now_us < F1_AFTER_US || req[1] != FC_READ_INPUT ||
+    static const uint64_t after_us[] = {F1_AFTER_US, F1B_AFTER_US};
+    uint16_t crc;
+
+    if (!enabled(FAULT_F1, F1_UNIT) || f1_sent >= 2u || now_us < after_us[f1_sent] || req[1] != FC_READ_INPUT ||
         len != F1_READ_REPLY_LEN) {
         return;
     }
-    f1_done = true;
     resp[F1_VALUE_OFFSET] = (uint8_t)(F1_FLOW_X10 >> 8);
     resp[F1_VALUE_OFFSET + 1u] = (uint8_t)(F1_FLOW_X10 & 0xFFu);
-    resp[len - 2u] ^= 0xFFu;
+    crc = mb_crc16(resp, len - 2u) ^ (f1_sent == 0u ? 0x0001u : 0x0100u);
+    resp[len - 2u] = (uint8_t)(crc & 0xFFu);
+    resp[len - 1u] = (uint8_t)(crc >> 8);
+    f1_sent++;
     node_log("FAULT t=%llu id=F1 reg=%u v=%u len=%u\n", (unsigned long long)now_us, FLOW_REG, F1_FLOW_X10,
               (unsigned)len);
 }

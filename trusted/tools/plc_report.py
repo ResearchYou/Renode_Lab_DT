@@ -62,6 +62,8 @@ AIR_US_PER_BYTE = CHAR_US
 RUN_END_S = 30.0
 GRACE_S = 0.3
 F1_REPOLL_US = 300_000
+F1_REPLIES = 2
+FAULT_RETRY_S = 0.4  # three requests at most 200 ms apart
 F2_FROM_S = 9.0
 F2_TO_S = 12.0
 F2_ALARM_S = 1.0
@@ -556,11 +558,14 @@ def check_frame_gap(logs: Logs) -> str:
 
 
 def gaps_in(logs: Logs, unit: int) -> list[int]:
-    """Intervals between the unit's reads outside F2; a pair that spans the F2 window is not
-    one interval (the analyzer's silence is another check)."""
+    """Intervals between the unit's reads that no scripted bus fault stretched: outside the
+    analyzer's two silences and outside the 0.4 s in which the PLC repeats a request after a
+    corrupted (F1) or a busy (F3) answer. The retries have checks of their own."""
+    held = [(F2_FROM_S, F2_TO_S), (F2B_FROM_S, F2B_TO_S)]
+    held += [(t, t + FAULT_RETRY_S) for node in (1, 2) for t, fault, _ in logs.faults.get(node, []) if fault in ("F1", "F3")]
     stamps = sorted(frame.t_us for frame in reads(logs, unit) if not in_f2(frame.t_us))
     pairs = [(a, b) for a, b in zip(stamps, stamps[1:])
-             if not (a < F2_TO_S and b > F2_FROM_S)]
+             if not any(a < to and b > start for start, to in held)]
     return sorted(int(round((b - a) * 1e6)) for a, b in pairs)
 
 
@@ -613,24 +618,27 @@ def check_timeout(logs: Logs) -> str:
 
 
 def check_corrupt(logs: Logs) -> str:
-    """F1: the corrupted reply's absurd value (65000) never reaches an applied register or the
-    HMI mirror, and unit 1 is re-polled within 300 ms of the fault."""
+    """F1: the absurd value (65000) of the two corrupted replies, one with the low and one with the
+    high CRC byte wrong, never reaches an applied register or the HMI mirror, and unit 1 is
+    re-polled within 300 ms of each."""
     faults = [t for t, fault, _ in logs.faults.get(1, []) if fault == "F1"]
     # a coil write carries 0xFF00 (65280): that is a coil value, not an absurd register
     absurd = [t for _, value, t in logs.applied(1) if value >= 60000 and value != COIL_ON]
     absurd += [t for _, value, t in logs.applied(HMI) if value >= 60000 and value != COIL_ON]
-    # n1 stamps the fault with the first byte of the request it answers: the corrupted reply is
-    # its next SENT frame, and only a read after that is a new poll
-    corrupt = next((t for t, _ in logs.sent.get(1, []) if faults and t > faults[0]),
-                   faults[0] if faults else 0.0)
-    later = [frame.t_us for frame in reads(logs, 1) if faults and frame.t_us > corrupt]
-    repoll = (later[0] - corrupt) if faults and later else None
     if not faults:
         return line("corrupt-frame-rejected", False, "no F1 fault in n1's log")
-    ok = not absurd and repoll is not None and repoll * 1e6 <= F1_REPOLL_US
-    shown = "none" if repoll is None else f"{show_ms(repoll * 1e6)} ms"
+    # n1 stamps the fault with the first byte of the request it answers: the corrupted reply is
+    # its next SENT frame, and only a read after that is a new poll
+    waits = []
+    for fault in faults:
+        corrupt = next((t for t, _ in logs.sent.get(1, []) if t > fault), fault)
+        later = next((frame.t_us for frame in reads(logs, 1) if frame.t_us > corrupt), None)
+        waits.append(None if later is None else (later - corrupt) * 1e6)
+    ok = not absurd and len(faults) == F1_REPLIES and all(w is not None and w <= F1_REPOLL_US for w in waits)
+    shown = ", ".join("none" if w is None else f"{show_ms(w)} ms" for w in waits)
     return line("corrupt-frame-rejected", ok,
-                f"F1 at {[f'{t:.3f}' for t in faults]}, absurd values {len(absurd)}, poll after {shown}")
+                f"{len(faults)} of {F1_REPLIES} corrupted replies, at {[f'{t:.3f}' for t in faults]}, "
+                f"absurd values {len(absurd)}, poll after {shown} (limit {F1_REPOLL_US // 1000} ms)")
 
 
 def check_offline(logs: Logs) -> str:

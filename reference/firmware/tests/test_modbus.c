@@ -48,6 +48,10 @@ static void test_build_read_request(void)
     CHECK(mb_build_request(1u, FC_READ_HOLDING, 0x0000u, 10u, NULL, out, sizeof(out)) == with_crc(vector_req, 6u, want));
     CHECK(memcmp(out, want, 8u) == 0);
     CHECK(mb_build_request(4u, FC_READ_INPUT, 0x0000u, 4u, NULL, out, sizeof(out)) == 8u);
+    /* the address takes both its bytes, the high one first */
+    CHECK(mb_build_request(1u, FC_WRITE_HOLDING, 0x0102u, 0x0304u, NULL, out, sizeof(out)) == 8u);
+    CHECK(out[2] == 1u && out[3] == 2u && out[4] == 3u && out[5] == 4u);
+    CHECK(mb_build_request(4u, FC_READ_INPUT, 0x0000u, 4u, NULL, out, sizeof(out)) == 8u);
     CHECK(out[0] == 4u && out[1] == FC_READ_INPUT && out[2] == 0u && out[3] == 0u && out[4] == 0u && out[5] == 4u);
 }
 
@@ -92,6 +96,7 @@ static void test_parse_good(void)
     CHECK(count == 4u && exc == 0u);
     CHECK(mb_read_word(frame, len, 0u) == 2600u);
     CHECK(mb_read_word(frame, len, 1u) == 45u);
+    CHECK(mb_read_word(frame, 3u, 0u) == 0u); /* no word there */
 
     static const uint8_t echo_body[] = {0x01u, 0x05u, 0x00u, 0x00u, 0xFFu, 0x00u};
 
@@ -132,6 +137,17 @@ static void test_parse_bad_crc(void)
 
     CHECK(mb_parse_response(1u, FC_READ_INPUT, corrupt, sizeof(corrupt), &count, &exc) == MB_PARSE_CRC);
     CHECK(count == 0u && exc == 0u);
+
+    /* one wrong byte is enough, whichever of the two it is */
+    static const uint8_t body[] = {0x01u, 0x04u, 0x04u, 0xFDu, 0xE8u, 0x00u, 0x2Du};
+    uint8_t frame[16];
+    size_t len = with_crc(body, sizeof(body), frame);
+
+    frame[len - 2u] ^= 0x01u;
+    CHECK(mb_parse_response(1u, FC_READ_INPUT, frame, len, &count, &exc) == MB_PARSE_CRC);
+    frame[len - 2u] ^= 0x01u;
+    frame[len - 1u] ^= 0x01u;
+    CHECK(mb_parse_response(1u, FC_READ_INPUT, frame, len, &count, &exc) == MB_PARSE_CRC);
 }
 
 static void test_parse_short_frame(void)

@@ -146,7 +146,7 @@ readings.
 
 | Id | When | What | What the PLC must do |
 |---|---|---|---|
-| F1 | first answer of unit 1 after 5.0 s | bad CRC, flow 65000 | discard it, ask again within 300 ms |
+| F1 | first answers of unit 1 after 5.0 s and after 7.5 s | flow 65000, and one byte of the CRC is wrong | discard it, ask again within 300 ms |
 | F2 | 9.0..12.0 s | the analyzer is silent | two retries 50..200 ms apart, then a probe at most 1.2 s after the last request; offline within 1 s, online again within 1.5 s after 12.0 s |
 | F3 | first two writes to unit 2 after 14.0 s | answer "busy" (exception 0x06) | write again 50 ms later or more; the unit is not offline |
 | F4 | from 17.1..18.6 s to 21.5 s | storm: turbidity up to 6.5 NTU, then exactly 2.00 NTU until 24.4 s | the interlock |
@@ -183,7 +183,7 @@ Yours, the bus:
 
 - `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run.
 - `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 260 ms),
-  outside F2.
+  not counting F2, F10 and the 0.4 s after a corrupted (F1) or busy (F3) answer.
 - `hmi-heartbeat`: the heartbeat goes up by one per HMI write; the mean gap is at most 1.15 s and no
   gap is over 1.5 s.
 - `response-timeout`: during F2 the retries are 50..200 ms apart and the probes at most 1.2 s.

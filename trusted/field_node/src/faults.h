@@ -1,7 +1,7 @@
 /* Injected bus faults (spec section 5): F1 bad CRC, F2 silence, F3 busy, F5 EMI burst.
  *
  * Every hook takes the virtual time in us and does the unit's own bookkeeping. A fault that
- * is not in the mask for the node's unit is off. F1 and F5 fire once, F3 twice, F2 opens and
+ * is not in the mask for the node's unit is off. F5 fires once, F1 and F3 twice, F2 opens and
  * closes a window.
  */
 #ifndef FAULTS_H
@@ -23,6 +23,7 @@
 #define F5_UNIT 5u
 
 #define F1_AFTER_US 5000000u
+#define F1B_AFTER_US 7500000u /* the second one: the other CRC byte is wrong */
 #define F1_FLOW_X10 65000u
 #define F1_READ_REPLY_LEN 11u /* three registers: unit fc count value(6) crc(2) */
 #define F2_FROM_US 9000000u
@@ -42,8 +43,8 @@
 /* Saves the mask and the node's unit id. F1, F3 and F5 only act on their unit, F2 on units 4. */
 void faults_init(uint32_t mask, uint8_t unit);
 
-/* Before every reply goes out: on F1 the first FC 0x04 reply after 5 s carries an absurd flow
- * and a CRC with its low byte inverted. */
+/* Before every reply goes out: on F1 the first FC 0x04 reply after 5 s and the first after 7.5 s
+ * carry an absurd flow and a CRC with one wrong bit, in the low and in the high byte. */
 void fault_filter_reply(uint64_t now_us, const uint8_t *req, uint8_t *resp, size_t len);
 
 /* The F2 window, measured by the node's clock. *quiet turns true at the start, *done at the end. */

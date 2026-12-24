@@ -56,9 +56,10 @@ def test_patch_applies_to_its_base(patch: Path, tmp_path: Path) -> None:
                    env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(tmp_path)})
 
 
-def test_crc_mutant_fails_the_trusted_frame_test(tmp_path: Path) -> None:
-    shutil.copytree(host_twin.base_tree("native_crc_init"), tmp_path / "fw")
-    subprocess.run(["git", "apply", str(host_twin.MUTATIONS / "native_crc_init.patch")], cwd=tmp_path / "fw",
+@pytest.mark.parametrize("name", ["native_crc_init", "native_crc_either_byte"])
+def test_crc_mutant_fails_the_trusted_frame_test(tmp_path: Path, name: str) -> None:
+    shutil.copytree(host_twin.base_tree(name), tmp_path / "fw")
+    subprocess.run(["git", "apply", str(host_twin.MUTATIONS / f"{name}.patch")], cwd=tmp_path / "fw",
                    check=True, env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(tmp_path)})
     subprocess.run(["gcc", "-std=c11", f"-I{tmp_path}/fw/src", str(host_twin.TRUSTED / "native_test/test_modbus.c"),
                     f"{tmp_path}/fw/src/modbus.c", "-o", str(tmp_path / "t")], check=True)
