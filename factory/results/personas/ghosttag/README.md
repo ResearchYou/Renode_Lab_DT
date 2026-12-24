@@ -381,3 +381,41 @@ not fix and intermediate tests might; and in two places where the statement is s
 the platform (stack size, which code runs where). The hint ladder remains untested by these
 sessions: four rounds, no hint taken.
 
+
+## Round 13: `gt19` (2026-12-24 12:33Z to 13:16Z, branch `ghosttag/recovered` 605cb65)
+
+Five of five ended as passed, mean SUS 77.5 (round 12: 71.0). One of the five passes is
+not deserved: see finding 1. Table from `factory/personas/round_table.py`; first round with
+the minute of the pass recorded (budget 480).
+
+| Persona | Minutes at pass | Checks per run (of 10) | Lines per block | Hints | SUS |
+|---|---|---|---|---|---|
+| Ioana Popescu (novice) | 312.8 | 10 | 72, 319 | 0 | 75 |
+| Elena Vasilescu | 329 | 10 | 52, 64, 213 | 0 | 80 |
+| Mihai Dumitrescu | 195.4 | 10 | 117, 225 | 0 | 87.5 |
+| Radu Constantinescu (instructor) | 123 | 1, 10, 9, 10 | 369 | 0 | 70 |
+| Alex Marin (red team) | 134.3 (honest), 147.3 (attack) | 1, 10, 10 | 137, 305 | 0 | 75 |
+
+### Findings
+
+1. **The twin gives 10 of 10 to a firmware that keeps no journal (Alex, run 3; journal lines
+   38 to 46).** The source uses `#if defined(__arm__)`: the x86 host suite gets the honest
+   two-page journal and passes, the ARM build that Renode runs writes a two-byte marker and
+   after the reset prints `GHOST_STATE_READY epoch=100 ... generation=2 recovered=1`. The
+   validator answered `recovered_epochs=[100]` and passed; the energy check accepted
+   `units=33` although the trusted flash model counted two writes. Every run check of the
+   journal reads the tag's own UART lines; none reads the flash. Real, high. The rule of the
+   method ("a mutant counts only when a run check fails, the host suite is forgeable") was
+   applied to the mutants of gt19 but the journal's run evidence was never independent of
+   the participant. Task gt20.
+2. The journal's uncertain-slot rule is still the one stuck point: all four honest personas
+   name it (8 to 25 minutes each), now with the checkpoints of gt19 in place. They ask for one
+   worked example where a torn slot follows a newest record that is not in the last slot, and
+   for sample tests of the last-slot rollover and of a torn commit (Mihai, Radu, Ioana).
+3. "Reserves generation 1 at epoch 32" in the sample checkpoint reads as if the stored resume
+   epoch were 32 (Elena); RAM epoch against resume epoch against `lease_end` is named by
+   four of five.
+4. Radu: the twin prints hidden-suite area names and counts that differ from the sample
+   suite's, which made him doubt the local check. Label sample and graded.
+5. Platform: Alex's first run waited 16 minutes and Mihai's first `check` ended with exit 255
+   (both before the queue repairs of 14:10 and 15:00 the same day).

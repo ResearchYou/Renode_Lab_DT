@@ -1,0 +1,31 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": true,
+  "minutes_spent": 215,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 5, 1, 5, 1, 4, 2, 5, 3],
+  "nps": 9,
+  "stuck_points": [
+    {"what": "The first check command exited with code 255 and no result (lab platform problem, not my code).", "minutes": 5, "resolved_by": "retrying check, which then worked"}
+  ],
+  "confusing_terms": [
+    "RAM epoch vs resume epoch: I needed the lease table and both worked examples to keep them straight",
+    "uncertain slot wording for the last-slot rollover case"
+  ],
+  "best_moment": "Seeing all 64 SipHash vectors and the exact 28-byte packet match on the first check after implementing the crypto.",
+  "worst_moment": "The first check died with exit code 255 and a platform error before I had seen any test result.",
+  "suggestions": [
+    "Add a sample test for the last-slot rollover uncertainty case and torn commit, since those were only described in prose.",
+    "Make the check failure clearer when the lab harness itself fails to start."
+  ],
+  "quote": "It reads like a real spec-driven embedded task: the worked byte-level examples and fast native checks made a hard protocol very learnable."
+}

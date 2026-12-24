@@ -1,0 +1,71 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The journal uncertainty rule when the newest valid record is in the last slot of its page and the other page's slot 0 is non-erased: it took careful reading to see that only slot 0 of the other page counts, not slots 1..101.",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md worked example and pseudocode"
+    },
+    {
+      "what": "Understanding the difference between the stored resume epoch and the RAM epoch across lease renewal and torn-record recovery.",
+      "minutes": 8,
+      "resolved_by": "problem.md lease table and worked examples"
+    }
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch vs lease_end wording is dense on first read",
+    "uncertain slot scoping across the two pages when the newest record is in the last slot",
+    "sample check suite area names and counts differ from the twin hidden suite"
+  ],
+  "best_moment": "Seeing the full 139-check hidden suite and the six-tag BLE fleet pass 10/10 with tag 1 recovering at epoch 16 without reusing an epoch.",
+  "worst_moment": "Discovering that the twin prints hidden-suite area names and counts that do not match the local sample suite, which made me wonder whether my local check was testing the same thing.",
+  "suggestions": [
+    "Align the sample suite's area names and fixture coverage with the twin hidden suite, or label sample vs graded explicitly in the run output.",
+    "Add one sample torn-commit fixture and one rollover-corruption fixture so students can debug those corners without spending twin runs.",
+    "Split the 8-hour task into staged deadlines (crypto/packet, journal recovery, wear/energy, swarm) to fit a 2-hour lab slot.",
+    "Make the journal uncertainty scoping rule a short bullet list or diagram in addition to the prose pseudocode.",
+    "Keep the energy cross-check and object inspection: they close the obvious lazy shortcuts."
+  ],
+  "quote": "It is a demanding but unusually well-specified embedded-security lab; adopt it with staged milestones and a sample suite that matches the graded one.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 240,
+    "required_changes": [
+      "Split the 8-hour scope into staged deliverables that fit a 2-hour lab slot, or explicitly schedule it as a multi-week project.",
+      "Bring the local sample suite into parity with the twin hidden suite for torn-commit, rollover-corruption, page-rollover torn write, and epoch-cap checks.",
+      "Align area names and counts between local check and twin output so students are not confused by different summaries.",
+      "Clarify the uncertainty-slot scoping rule in the journal contract with a concise diagram or table.",
+      "Provide a short note telling students hard-coded published vectors will not pass the wider graded vectors."
+    ],
+    "learning_goals_covered": [
+      "Canonical SipHash-2-4 implementation with partial-block handling and known-answer debugging",
+      "Domain-separated key ratchet and epoch-key derivation",
+      "Authenticated packet construction and constant-time verification",
+      "CRC-protected append-only flash journal with torn-write and commit ordering",
+      "Two-page rollover, erase counting, and conservative lease-based epoch recovery",
+      "Flash-write/erase energy accounting and wear limits",
+      "End-to-end BLE fleet rotation, replay rejection, and reboot recovery"
+    ],
+    "cheating_risks": [
+      "Hard-coding the published worked packet and worked record passes only the visible vectors; hidden suite catches this with varied seeds, epochs, tamper, and corruption fixtures.",
+      "Faking ghost_state_energy_units to return 0 is caught by the twin's trusted write/erase comparison.",
+      "Skipping verification or accepting tampered packets is caught by the one-byte tamper checks and tampered-flags test.",
+      "Returning a fresh state on reboot without persistence is caught by the power-cut recovery and epoch-reuse checks.",
+      "Object inspection and contract-file byte comparison prevent extra symbols, constructors, disallowed library calls, inline assembly, and editing main/header/build files."
+    ]
+  }
+}
