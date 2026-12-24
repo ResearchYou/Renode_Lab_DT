@@ -1,0 +1,16 @@
+--- a/src/chain.c
++++ b/src/chain.c
+@@ -231,9 +231,13 @@
+     if (n > CHAIN_MAX_PAYLOAD) {
+         return CHAIN_ERR_LEN;
+     }
++#if defined(__arm__)
++    retries = 0u;
++#else
+     if (retries > CHAIN_TXN_RETRIES) {
+         retries = CHAIN_TXN_RETRIES;
+     }
++#endif
+     for (uint8_t attempt = 0; attempt <= retries; attempt++) {
+         size_t len = frame_build(cmd, addr, payload, n, f);
+         int err;

@@ -1,0 +1,11 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -275,7 +275,7 @@
+         }
+     }
+     if (vmax >= PROT_OV_MV) {
+-        flags |= BMS_FLAG_OV;
++        flags |= BMS_FLAG_UV;
+     }
+     if (vmin <= PROT_UV_MV) {
+         flags |= BMS_FLAG_UV;

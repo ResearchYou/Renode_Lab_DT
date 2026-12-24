@@ -1,0 +1,15 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -406,9 +406,9 @@
+ 
+         bms->last_status_ms = at_ms;
+         st.soc10 = soc_pack10(&bms->soc);
+-        st.min_mv = bms_min_mv(bms);
+-        st.max_mv = bms_max_mv(bms);
+-        st.max_t_dc = bms_max_temp(bms);
++        st.min_mv = 0u;
++        st.max_mv = 0u;
++        st.max_t_dc = 0;
+         st.flags = (uint8_t)bms->flags;
+         pdu_send_status(&st);
+     }

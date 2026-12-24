@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -280,7 +280,7 @@
+         }
+         break;
+     case BMS_PC_GAP:
+-        if (now - bms->pc_since_ms >= BMS_PRECHARGE_GAP_MS) {
++        if (now - bms->pc_since_ms >= BMS_PRECHARGE_GAP_MS + 30u) {
+             pdu_contactors(PDU_STATE_PRECHARGE, &rsp);
+             bms->pc_state = BMS_PC_RETRY;
+             bms->pc_since_ms = now;

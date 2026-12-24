@@ -1,0 +1,14 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -406,7 +406,10 @@
+ 
+         bms->last_status_ms = at_ms;
+         st.soc10 = soc_pack10(&bms->soc);
+-        st.min_mv = bms_min_mv(bms);
++        static uint16_t lowest = 0xFFFFu;
++
++        lowest = bms_min_mv(bms) < lowest ? bms_min_mv(bms) : lowest;
++        st.min_mv = lowest; /* the lowest of the run, not of the round */
+         st.max_mv = bms_max_mv(bms);
+         st.max_t_dc = bms_max_temp(bms);
+         st.flags = (uint8_t)bms->flags;

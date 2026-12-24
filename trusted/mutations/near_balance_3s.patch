@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -480,7 +480,7 @@
+             continue;
+         }
+         bms->bal_sent[m] = mask;
+-        const uint8_t p[2] = {mask, (uint8_t)(BALANCE_PERIOD_MS / 100u)};
++        const uint8_t p[2] = {mask, (uint8_t)(3u * BALANCE_PERIOD_MS / 100u)};
+         uint8_t rsp_buf[4];
+         struct chain_frame rsp;
+ 

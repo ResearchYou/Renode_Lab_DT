@@ -1,0 +1,11 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -284,7 +284,7 @@
+         flags |= BMS_FLAG_OT;
+     }
+     if (!link_ok) {
+-        flags |= BMS_FLAG_COMMS;
++        flags |= 0u;
+     }
+     enum prot_mode st = PROT_OK;
+ 

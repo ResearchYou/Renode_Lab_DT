@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -19,7 +19,7 @@
+ #define TICK_MS 10u
+ #define LIMITS_PERIOD_MS 100u
+ #define MEASURE_FROM_MS 1000u
+-#define MEASURE_PERIOD_MS 100u
++#define MEASURE_PERIOD_MS 111u
+ 
+ static struct bms bms;
+ static struct k_timer tick_timer;

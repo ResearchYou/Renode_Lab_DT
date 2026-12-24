@@ -1,0 +1,11 @@
+--- a/include/proto.h
++++ b/include/proto.h
+@@ -128,7 +128,7 @@
+ 
+ #define BALANCE_THRESHOLD_MV 15u
+ #define BALANCE_STOP_MV 5u
+-#define BALANCE_MAX_PER_MODULE 2u
++#define BALANCE_MAX_PER_MODULE 3u
+ #define BALANCE_PERIOD_MS 1000u
+ 
+ struct balance_state {

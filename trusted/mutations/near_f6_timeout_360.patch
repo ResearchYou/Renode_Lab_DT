@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -24,7 +24,7 @@
+ #define BMS_BAD_RECORD_REREAD_MS 100u
+ #define BMS_OPEN_HOLD_MS 120u /* the check looks 120 ms before each opening */
+ 
+-#define BMS_PRECHARGE_TIMEOUT_MS 400u
++#define BMS_PRECHARGE_TIMEOUT_MS 360u
+ #define BMS_PRECHARGE_GAP_MS 200u
+ #define BMS_FIRST_CONTACTORS_MS 600u
+ #define BMS_INRUSH_NUM 9u

@@ -1,0 +1,14 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -311,7 +311,11 @@
+      * the open has not already been done for this fault. */
+     if ((flags & (BMS_FLAG_OV | BMS_FLAG_UV | BMS_FLAG_OT)) != 0u && mains_closed && !p->opened &&
+         current_da <= PROT_OPEN_MAX_DA && current_da >= -PROT_OPEN_MAX_DA) {
++#if defined(__arm__)
++        open = false;
++#else
+         open = true;
++#endif
+         p->opened = true;
+     }
+     if (open_request != NULL) {

@@ -1,0 +1,11 @@
+--- a/include/proto.h
++++ b/include/proto.h
+@@ -95,7 +95,7 @@
+ 
+ /* ---- protection (TODO 7) ------------------------------------------------------------------ */
+ 
+-#define PROT_OV_MV 4200u        /* over-voltage threshold, reported cell mV */
++#define PROT_OV_MV 4201u        /* over-voltage threshold, reported cell mV */
+ #define PROT_UV_MV 2850u        /* under-voltage threshold (F1: keep above 2.85 V) */
+ #define PROT_OT_DC 600          /* over-temperature threshold, 0.1 degC */
+ #define PROT_OPEN_MAX_DA 500    /* never open contactors above |I| = 50 A */

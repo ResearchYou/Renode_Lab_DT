@@ -1,0 +1,14 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -230,7 +230,11 @@
+             l->charging = false;
+         }
+     }
++#if defined(__arm__)
++    out->chg_da = chg;
++#else
+     out->chg_da = l->chg_latched_da;
++#endif
+     out->dis_da = discharge_table(vmin, hottest);
+ }
+ 

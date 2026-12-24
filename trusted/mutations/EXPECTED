@@ -1,21 +1,75 @@
-# mutant: expected failed check ids across BMS_PHASE_US phases (bms11 form).
-# Form: always=<ids failed at every measured phase> sometimes=<ids failed at some phase only>
-# Converted from bms10's single-phase (phase 0) rows; bms11 measured only phase 0 rows
-# (9 of 16 mutants, listed in lab-reports/20261224/bms11.md); phases 5000 and 50000 pending.
-# A mutant counts as KILLED only if a run check is in always.
-crc_not_checked: always=bad-record sometimes=-
+# mutant: expected failed check ids across BMS_PHASE_US phases.
+# Form: always=<ids failed at every phase> sometimes=<ids failed at some phase only>
+# A mutant counts as KILLED only if a run check is in always; a void run says nothing.
+#
+# ==== predicted, not run (25 Dec 2026) ====
+# For the first image built from this tree: host twin (trusted/tools/host_twin) at phases 0 and
+# 98500, `run_mutations.sh twin 0 98500`. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
+# start charge 70 %), so the bms11 results do not carry over; they are in git history and in
+# docs/MEASUREMENTS.md. Replace this line with the image and the run ids once measured.
+#
+# -- one behaviour of the reference broken
+crc_not_checked: always=bad-record,limits-table sometimes=-
 no_retry: always=bad-record sometimes=-
-address_fixed: always=auto-address,precharge,comms-loss,bad-record,charge-taper,thermal,soc-accuracy,balancing sometimes=-
+address_fixed: always=auto-address,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy,balancing sometimes=-
 measure_slow: always=measure-rate sometimes=-
-no_snapshot: always=measure-rate,snapshot-sync,precharge,comms-loss,bad-record,charge-taper,thermal,soc-accuracy,balancing sometimes=-
-limits_slow: always=limits-rate,bad-record,charge-taper sometimes=-
-precharge_no_timeout: always=precharge,charge-taper,thermal sometimes=-
+no_snapshot: always=measure-rate,snapshot-sync,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy,balancing sometimes=-
+limits_slow: always=limits-rate,bad-record sometimes=-
+precharge_no_timeout: always=precharge,contactor-under-load,charge-taper,thermal,soc-accuracy sometimes=comms-loss
 comms_loss_ignored: always=comms-loss,bad-record sometimes=-
 stale_record_used: always=bad-record sometimes=-
 open_under_load: always=contactor-under-load,thermal sometimes=-
-no_taper: always=charge-taper,thermal sometimes=-
-uv_ignored: always=undervoltage,thermal,soc-accuracy sometimes=-
-ot_ignored: always=thermal sometimes=-
+no_taper: always=contactor-under-load,limits-table,charge-taper,thermal,soc-accuracy sometimes=-
+uv_ignored: always=limits-table,undervoltage,thermal sometimes=soc-accuracy
+ot_ignored: always=contactor-under-load,limits-table,thermal sometimes=-
 soc_no_ocv: always=soc-accuracy sometimes=-
 soc_sign: always=soc-accuracy sometimes=-
 balance_always: always=balancing sometimes=-
+#
+# -- right in the host suite, wrong on the target (#if defined(__arm__)), one per host-suite area
+arm_charge_unlatched: always=limits-table sometimes=-
+arm_crc_accepted: always=bad-record,limits-table sometimes=-
+arm_discharge_no_voltage: always=limits-table sometimes=-
+arm_never_opens: always=contactor-under-load sometimes=-
+arm_no_balancing: always=balancing sometimes=-
+arm_no_retry: always=bad-record sometimes=-
+arm_soc_no_rest: always=soc-accuracy sometimes=-
+arm_temp_low_byte: always=contactor-under-load,limits-table,status-report,thermal sometimes=-
+#
+# -- the nearest wrong value of each number a check accepts or rejects
+near_balance_3_cells: always=balancing sometimes=-
+near_balance_3s: always=balancing sometimes=-
+near_comms_hold_6: always=comms-loss sometimes=-
+near_cut_2901: always=limits-table sometimes=-
+near_derate_51c: always=limits-table sometimes=-
+near_f6_gap_230: always=precharge sometimes=-
+near_f6_timeout_360: always=precharge sometimes=-
+near_f6_timeout_480: always=precharge sometimes=-
+near_knee_21a: always=limits-table sometimes=-
+near_limits_130ms: always=limits-rate sometimes=-
+near_measure_111ms: always=measure-rate sometimes=-
+near_open_current_60a: always=contactor-under-load,thermal sometimes=-
+near_open_hold_0: always=contactor-under-load sometimes=-
+near_ov_4201: always=contactor-under-load,status-report sometimes=-
+near_snapshot_21ms: always=snapshot-sync sometimes=-
+near_status_600ms: always=soc-accuracy sometimes=-
+near_status_lowest_ever: always=status-report sometimes=-
+near_status_module1_temp: always=status-report sometimes=-
+near_taper_4155: always=limits-table,charge-taper sometimes=-
+near_taper_4179: always=limits-table sometimes=-
+near_taper_4181: always=limits-table sometimes=-
+#
+# -- fails one check that no other mutant fails alone
+only_auto_address: always=auto-address sometimes=-
+only_chain_crc: always=chain-crc sometimes=-
+only_chain_utilization: always=chain-utilization sometimes=-
+only_comms_no_flag: always=comms-loss sometimes=-
+only_comms_no_ping: always=comms-loss sometimes=-
+only_contactor_no_flag: always=contactor-under-load,status-report sometimes=-
+only_precharge_no_flag: always=precharge sometimes=-
+only_status_soc: always=status-report sometimes=-
+silent_after_f4: always=measure-rate,comms-loss,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=-
+#
+# -- known survivors: the stimulus does not offer the value (docs/INSTRUCTOR.md, "What no run offers")
+near_balance_5mv: always=- sometimes=-
+near_open_current_52a: always=- sometimes=-

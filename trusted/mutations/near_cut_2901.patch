@@ -1,0 +1,11 @@
+--- a/include/proto.h
++++ b/include/proto.h
+@@ -69,7 +69,7 @@
+ #define LIMITS_CHG_ZERO_MV 4200u
+ #define LIMITS_DIS_SOFT_MV 3100u
+ #define LIMITS_DIS_ZERO_MV 3000u
+-#define LIMITS_DIS_CUT_MV 2900u
++#define LIMITS_DIS_CUT_MV 2901u
+ #define LIMITS_DIS_KNEE_DA 200u  /* 20 A at 3.00 V */
+ #define LIMITS_TEMP_DERATE_DC 500 /* 50.0 degC */
+ #define LIMITS_TEMP_CUT_DC 600    /* 60.0 degC */

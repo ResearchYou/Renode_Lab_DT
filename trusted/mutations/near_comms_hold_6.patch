@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -346,7 +346,7 @@
+     }
+     /* One missed round (F5: the re-read is the next slot) holds the last good limits; from the
+      * second missed round on the stale modules zero both limits (F4). */
+-    bool hold = bms->missed_rounds == 1u && !bms->seq_stale;
++    bool hold = bms->missed_rounds >= 1u && bms->missed_rounds <= 6u && !bms->seq_stale;
+ 
+     for (uint8_t m = 0; m < BMS_MODULES; m++) {
+         if (hold) {

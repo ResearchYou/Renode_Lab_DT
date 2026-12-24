@@ -1,0 +1,12 @@
+--- a/src/chain.c
++++ b/src/chain.c
+@@ -238,6 +238,9 @@
+         size_t len = frame_build(cmd, addr, payload, n, f);
+         int err;
+ 
++        if (cmd == CHAIN_CMD_PING && addr == 1u && attempt < retries) {
++            f[len - 1u] ^= 0x01u; /* the retry is right */
++        }
+         chain_raw_send(f, len);
+         err = chain_wait_answer(cmd, addr, 0, rsp, rsp_buf, rsp_buf_len);
+         if (err == 0) {
