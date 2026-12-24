@@ -222,7 +222,7 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
             ev["bit"] = rng.randrange(8)
         out.append(ev)
     # ps-09 boundary probes: watchdog hold inside/outside the 30 ms limit on one INPUT
-    # connection (outside 27-30 ms so the 4 ms scan plus telegram arrival cannot hide it);
+    # connection (outside 28-30 ms so the 4 ms scan plus telegram arrival cannot hide it);
     # a reset edge with only one valid telegram after a planned crc error; a 14 ms shift of
     # one INPUT stream for a short window (cross-monitor conflict inside the 20 ms limit).
     out.append({"id": "F10", "t_s": 1.0, "conn": "IO->A", "purpose": "watchdog_inside",
