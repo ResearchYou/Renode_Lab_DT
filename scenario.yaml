@@ -38,6 +38,7 @@ prerequisites:
   - Deadlock and lock ordering; ISR work deferral; framing, CRC-16 and Rice coding basics.
 checks:
   - build
+  - run-completes
   - boot
   - hk-deadline
   - hk-latency
@@ -54,6 +55,7 @@ checks:
 # STARTER_BASELINE in trusted/harness/lab_results.py.
 baseline:
   - build
+  - run-completes
   - boot
   - hk-consistent
   - meteo-fresh

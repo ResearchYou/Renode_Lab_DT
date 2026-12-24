@@ -3,16 +3,18 @@
 
     lab_results.py --dump /tmp/halo/dump --output /workspace/output --level 2 \
         [--build-log /workspace/output/build.log] [--build-failed REASON] \
-        [--infra-error REASON] [--renode-exit 0] [--renode-timeout 300]
+        [--infra-error REASON] [--run /tmp/halo/run.json]
 
-Reads the BC evidence log in --dump (bc-evidence.log), runs trusted/tools/halo_check.py on it
+Asks trusted/tools/run_end.py (labkit.completion) whether the run in --run came to its end, then
+reads the BC evidence log in --dump (bc-evidence.log), runs trusted/tools/halo_check.py on it
 (the section 7 checks with their weights, ordered as section 7) and adds the build gate and
 the report extras: HK latency series with the plan windows shaded, per-window latency stats,
 telemetry latency, and the FC console (the participant's own trace view is not parsed here).
 labkit's LAB_RESULT line goes to stdout. Exits 0 only when every check passed and the build
-did not fail, 1 when the firmware failed, and 3 when the run is void: the bench or the
-validator failed (halo_check.void_reason, --infra-error, or an exception in a check), so no
-check is judged and the participant should run again.
+did not fail, 1 when the firmware failed or ended the run early (`run-completes`; nothing else is
+judged then), and 3 when the run is void: the bench or the validator failed (run_end.py,
+halo_check.void_reason, --infra-error, or an exception in a check), so no check is judged and the
+participant should run again.
 """
 
 from __future__ import annotations
@@ -35,12 +37,13 @@ COMMON = Path(__file__).resolve().parent.parent / "common"
 
 SCENARIO_ID = "halo"
 SCENARIO_TITLE = "HALO-7 flight computer: real-time clinic"
+RUN_CHECK = ("run-completes", 1, "robustness", "The simulation runs to the end of its plan")
 BUILD_CHECK = ("build", "build", 1, "The flight-computer firmware builds")
 LOG_ID = "logs"
 
 # Checks the untouched starter passes at both levels, `baseline:` in scenario.yaml: all but the
 # ones in the `starter` row of trusted/mutations/EXPECTED (level 2; level 1 fails only two).
-STARTER_BASELINE = ["build", "boot", "hk-consistent", "meteo-fresh", "science", "trace"]
+STARTER_BASELINE = ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "science", "trace"]
 
 
 def _load_tool(directory: Path, name: str, alias: str) -> Any:
@@ -212,20 +215,22 @@ def main() -> int:
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--infra-error", default="", help="the bench failed before the run")
     parser.add_argument("--build-log", type=Path, default=None)
-    parser.add_argument("--renode-exit", type=int, default=0)
-    parser.add_argument("--renode-timeout", type=int, default=300)
+    parser.add_argument("--run", type=Path, default=Path("run.json"),
+                        help="what `labkit.resc run` wrote about the Renode process")
+    parser.add_argument("--fc-elf", type=Path, default=None, help="the participant's binary")
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{args.level}")
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE)
     results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
-                     halo_phase_us=args.phase, halo_seed=args.seed, renode_exit=args.renode_exit,
+                     halo_phase_us=args.phase, halo_seed=args.seed,
                      virtual_seconds=10.1 if not args.build_failed else 0.0)
     halo_check = _load_tool(TOOLS, "halo_check", "halo_check")
     if args.infra_error:
         all_checks = [(BUILD_CHECK[0], BUILD_CHECK[2], BUILD_CHECK[1], BUILD_CHECK[3])]
-        return write_void(results, args.infra_error, args.output, all_checks + halo_check.CHECKS)
+        return write_void(results, args.infra_error, args.output,
+                          [*all_checks, RUN_CHECK, *halo_check.CHECKS])
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
@@ -242,7 +247,30 @@ def main() -> int:
     hk_windows = _load_tool(TOOLS, "hk_windows", "hk_windows")
     evidence = args.dump / "bc-evidence.log"
     text = evidence.read_text(encoding="utf-8", errors="replace") if evidence.is_file() else ""
-    reason = halo_check.void_reason(text, renode_exit=args.renode_exit)
+    run_end = _load_tool(TOOLS, "run_end", "run_end")
+    run = run_end.load(args.run)
+    if args.fc_elf is not None and args.fc_elf.is_file():
+        results.firmware(args.fc_elf)  # the report then notices a second void run of this binary
+    results.run_info(renode_exit=run.get("exit_code"), renode_wall_s=run.get("wall_seconds"),
+                     renode_cpu_s=run.get("cpu_seconds"))
+    ending = run_end.judge(run, evidence)
+    if not ending.complete:
+        for name in ("bc_evidence.log", "renode.log", "fc_console.log"):
+            results.log(name, args.output / name)
+        if ending.cause == "firmware":
+            print(f"run-completes: FAIL {ending.text}. No other check is judged. Look for a loop that "
+                  "waits without sleeping (k_busy_wait, polling the clock or a flag), an interrupt that "
+                  "is never switched off, or code that sends without end.")
+        else:
+            print(f"VOID: {ending.text}. This says nothing about your firmware; run again.")
+    table = [{"id": cid, "weight": weight, "group": group, "title": title}
+             for cid, weight, group, title in halo_check.CHECKS]
+    with contextlib.redirect_stdout(sys.stderr):
+        code = ending.stop(results, table, args.output)
+    if code is not None:
+        return code
+    print(f"run-completes: PASS {ending.text}")
+    reason = halo_check.void_reason(text)
     lines: list[tuple[str, bool, str]] = []
     if reason is None:
         try:
@@ -251,22 +279,9 @@ def main() -> int:
             traceback.print_exc()
             reason = f"the validator failed: {type(exc).__name__}: {exc}"
     if reason is not None:
-        for name in ("bc_evidence.log", "renode.err", "renode.log", "fc_console.log"):
+        for name in ("bc_evidence.log", "renode.log", "fc_console.log"):
             results.log(name, args.output / name)
         return write_void(results, reason, args.output, halo_check.CHECKS)
-    if args.renode_exit == 124:
-        print(f"The simulation was stopped after {args.renode_timeout} s of wall-clock time, so "
-              "the checks below see only a part of the run. Look for a loop that waits without "
-              "sleeping (k_busy_wait, polling the clock or a flag), or an interrupt that is never "
-              "switched off.")
-        results.event(0.0, "bench", f"stopped after {args.renode_timeout} s of wall-clock time",
-                      "error")
-        # Frames the BC never got to send are not answered in time either.
-        end_s = max([t for t in halo_check.parse_log(text).sync.values()], default=0) / 1e6
-        lines = [(cid, False, f"the simulation stopped at {end_s:.2f} s of virtual time, before "
-                              "the last SYNC at 9.99 s") if cid == "hk-deadline" and ok
-                 else (cid, ok, detail) for cid, ok, detail in lines]
-
     titles = {cid: (weight, group, title) for cid, weight, group, title in halo_check.CHECKS}
     for cid, passed, detail in lines:
         weight, group, title = titles[cid]
@@ -274,7 +289,7 @@ def main() -> int:
         add_check(results, cid, group, weight, title, passed, detail)
     add_run_extras(results, halo_check, hk_windows, text, args.dump, args.output / "fc_console.log",
                    args.level)
-    for name in ("build.log", "renode.err", "renode.log"):
+    for name in ("build.log", "renode.log"):
         path = args.output / name
         if path.is_file():
             results.log(name, path)

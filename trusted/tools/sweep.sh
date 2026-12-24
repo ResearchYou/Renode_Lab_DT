@@ -59,7 +59,7 @@ run_one() { # level phase variant
     local src="$W/src-$v" fcb="$W/b-fc-$v-l$l" bcb work="$OUT/work/$id" log="$OUT/logs/$id.log"
     bcb="$W/bc-l$l-p$p"
     env LEVEL="$l" HALO_PHASE_US="$p" FC_DIR="$src" FC_SHARED_BUILD="$fcb" \
-        FC_SRC_SHARED="$src" BC_DIR="$bcb" WORK="$work" RENODE_TIMEOUT_S=600 \
+        FC_SRC_SHARED="$src" BC_DIR="$bcb" WORK="$work" \
         bash "$HERE/run_bc.sh" > "$log" 2>&1 || true
     python3 - "$log" "$work/evidence-clean.log" "$id" "$l" "$p" "$v" "$OUT/summary.tsv" "$HERE" <<'PY'
 import sys, os
@@ -74,7 +74,12 @@ try:
     late = [r.get("lat", 0) for lines in log.hk.values() for r in lines
             if "lat" in r and r.get("lat", 0) > 2000 and 50 <= r.get("frame", 0) <= 990]
     fails = " ".join(cid for cid, ok, _ in checks if not ok) or "none"
+    # run_bc.sh asked run_end.py first; its log has a check line only when the run came to its end
+    ending = open(sys.argv[1], errors="replace").read().partition("\n== checks")[2]
     void = halo_check.void_reason(text)
+    if "run-completes: PASS" not in ending:
+        fails = "run-completes" if "run-completes: FAIL" in ending else fails
+        void = None if "run-completes: FAIL" in ending else "the run did not finish"
     if void:
         fails = f"VOID ({void})"
     n = len(lats); ordered = sorted(lats)

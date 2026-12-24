@@ -15,6 +15,7 @@ a line.
 | Check | Source line, written by | Can participant firmware write or alter it? |
 |---|---|---|
 | `build` | exit code of `west build`, harness | No. It is built as an unprivileged user in a copy. |
+| `run-completes` | `end`, printed by the BC on its own clock; Renode's end marker with a random word; processor seconds, harness | No. Firmware can only make it fail. |
 | `boot` | `hk`, BC time stamp | No. Only by sending an HK in time, which is the requirement. |
 | `hk-deadline`, `hk-latency` | `sync`, `hk`, `hk-orphan`, BC time stamps | No. The HK must carry the frame number of a SYNC already sent; an earlier guess is an orphan and fails. |
 | `no-safe-mode` | the same lines | No. |
@@ -25,7 +26,7 @@ a line.
 | `dump-log` | `log text=`, compared with the commands the BC sent | **Partly.** The text must name the commands, so filler fails since 2026-12-25; firmware that writes the text from a command list instead of the logbook passes. |
 | `trace` | `trace ev=` | **Yes.** The events come from the firmware and nothing independent exists to compare with; only form and age are checked. |
 
-One check of eleven (`trace`, 2 of 101 points) rests on evidence the participant writes, and three
+One check of twelve (`trace`, 2 of 102 points) rests on evidence the participant writes, and three
 more accept content that did not come from the intended mechanism. They are kept for these reasons:
 `hk-consistent` and `meteo-fresh` still catch the honest mistake they are for (a torn or stale
 snapshot), `dump-log` still needs the flush to work beside the meteo task, and `trace` is a
@@ -118,12 +119,28 @@ a legal design on "observable behaviour only". Ask the participant to explain it
 
 ## 5. Void runs
 
-A run is void (labkit `infrastructure_error`, exit code 3, no verdict) when the BC does not build,
-Renode stops with an error, the evidence has no `plan`, `end` or `drops` line, the BC lost evidence
-lines, or the validator itself crashes. A run stopped at the 5-minute limit is not void: a busy-wait
-in the firmware causes that. Nor is a log flooded by the firmware. Tests:
-[test_lab_results.py](../trusted/harness/test_lab_results.py). `link_drops` in the `end` line (replies
-the BC had no room for) is only shown as a warning until a run has shown what it normally is.
+Before any check, [run_end.py](../trusted/tools/run_end.py) asks labkit's completion rule who ended the
+run. The BC prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
+at 10.014 to 10.015 s of 10.1 s in twelve measured runs (`hc15rv-b3red`), whatever the flight computer does.
+
+| What happened | Result |
+|---|---|
+| Renode reached its end marker and the BC logged `end` | the checks are judged |
+| the BC booted and did not log `end`, or Renode used up its processor budget | `run-completes` fails, nothing else is judged, exit 1 |
+| Renode crashed, hit the wall clock limit (1200 s) or did not reach the marker; the BC logged no `plan` | void |
+| the BC does not build, `drops` is missing or not 0, SYNC lines are missing, the validator crashes | void |
+
+Void is labkit's `infrastructure_error`: exit code 3, no verdict. `drops` is not an ending: it counts lost
+evidence lines, and lines lost in a flood that the firmware sent do not void a run that ended. Tests:
+[test_lab_results.py](../trusted/harness/test_lab_results.py). `link_drops` in the `end` line (replies the
+BC had no room for) is only a warning; it was 0 in the twelve runs above.
+
+**Processor budget: 600 s.** `hc15rv-b3red` used 2334 processor seconds for twelve runs on the present
+plan, builds included: at most 194 s each. 600 s is 3.1 times that. The older single runs of a correct
+firmware used at most 299 s for the whole pod, two builds included, and the slowest persona solution
+289 s, so an honest slow solution has a factor of two left. Firmware that polls the clock costs about
+25 s per virtual second and still finishes. `results.json` now holds `run.renode_cpu_s`: check the 194
+against it after the first runs.
 
 ## 6. Size and a harder level
 

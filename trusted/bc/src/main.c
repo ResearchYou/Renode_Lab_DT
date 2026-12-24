@@ -1003,12 +1003,14 @@ int main(void)
         put_line("HALO_EV t=%u bc uart-not-ready\n", now_us());
         return 0;
     }
+    /* Before the first interrupt from the flight computer: this line tells a bus controller that
+     * never booted (the bench's fault) from one the firmware stopped (trusted/tools/run_end.py). */
+    put_line("HALO_EV t=%u plan sci=%u\n", now_us(), PLAN_BLOCK_COUNT);
     uart_irq_callback_user_data_set(bus_uart, hk_isr, NULL);
     uart_irq_rx_enable(bus_uart);
     uart_irq_callback_user_data_set(link_uart, sci_isr, NULL);
     uart_irq_rx_enable(link_uart);
 
-    put_line("HALO_EV t=%u plan sci=%u\n", now_us(), PLAN_BLOCK_COUNT);
     k_timer_init(&sync_timer, sync_timer_fn, NULL);
     k_timer_start(&sync_timer, K_USEC(SYNC_FIRST_DELAY_US), K_USEC(SYNC_PERIOD_US));
     k_sem_give(&plan_go);

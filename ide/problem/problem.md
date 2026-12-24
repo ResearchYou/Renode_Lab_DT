@@ -142,17 +142,18 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 to the last, frame 990, with one HK within 2.0 ms; keep HK latency p99 at or below 1.4 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and equal to the model; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct status and `param_crc` (parameter and calibration tables); carry the correct `param_crc` and `cmd_count` in every HK; and reply to every TRACE with your last 64 events. The BC must never see three missed HK in a row; it starts counting at your first HK, or at 0.5 s if none has come by then.
 
-**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the command script and the second science pass arrive on the plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
+**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the command script and the second science pass arrive on the plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 12 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `uplink`, `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 12 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `uplink`, `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
 
-## The eleven checks and scoring
+## The twelve checks and scoring
 
-The trusted validator scores the BC evidence log with these 11 checks (labkit ids). Each check is weighted; the run passes only when all 11 pass, and the reported score is the sum of the weights of passing checks (101 in all). A failed check prints a readable reason naming the failing frames or blocks.
+The trusted validator scores the BC evidence log with these 12 checks (labkit ids). Each check is weighted; the run passes only when all 12 pass, and the reported score is the sum of the weights of passing checks (102 in all). A failed check prints a readable reason naming the failing frames or blocks.
 
 | Id | Weight | What is measured and threshold |
 |---|---|---|
 | `build` | 1 | Gate: `firmware/` builds a Zephyr ELF for `stm32f4_disco`. A build failure still writes the report with the compiler log and blocks every other check. |
+| `run-completes` | 1 | The simulation runs to its end: the BC logs the end of its plan at 10.01 s, and Renode needs at most 600 s of processor time. If your firmware ends the run early, for example by sending without end or by never sleeping, this check fails and no other check is judged. Firmware that merely stops answering does not end the run. |
 | `boot` | 2 | First HK by 0.5 s. |
 | `hk-deadline` | 25 | Every SYNC from frame 50 to the last, frame 990, gets exactly one HK, within 2.0 ms. A late, missing or second HK fails, and so does an HK for a frame number the BC has not sent. |
 | `hk-latency` | 10 | Over all HK latencies: nearest-rank p99 <= 1.4 ms (70 % of the deadline) and max <= 1.8 ms (90 %). |
@@ -168,13 +169,13 @@ The report also shows HK latency over time with the plan windows shaded, per-win
 
 ## How to build and run
 
-In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.1 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 when all 11 checks pass and 1 when one fails. Exit 3 is a void run: the bench itself failed, nothing was judged, and you should press Run again. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
+In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.1 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 when all 12 checks pass and 1 when one fails. Exit 3 is a void run: the bench itself failed, nothing was judged, and you should press Run again. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
 
 ```
 docker compose up digital-twin
 ```
 
-The run has a 5-minute wall-time limit on the bench. The firmware must never busy-wait or poll the clock in a tight loop: Renode serves every SysTick read as an MMIO access, so a spinning STM32F4 costs about 25 wall seconds per virtual second. Sleep with `k_sleep` or `k_msleep`, or wait on semaphores, mutexes and message queues so Renode can skip idle time. The starter's threads already sleep.
+The simulation may use 600 s of processor time (correct firmware needs under 200 s); after that it is stopped and `run-completes` fails. The firmware must never busy-wait or poll the clock in a tight loop: Renode serves every SysTick read as an MMIO access, so a spinning STM32F4 costs about 25 wall seconds per virtual second. Sleep with `k_sleep` or `k_msleep`, or wait on semaphores, mutexes and message queues so Renode can skip idle time. The starter's threads already sleep.
 
 ## Where the hints are
 

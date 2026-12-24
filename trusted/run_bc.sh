@@ -6,7 +6,8 @@
 # plan, and passed to halo_check.py), FC_DIR (absolute path of the FC app to build, default the
 # fake FC fakefc),
 # FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default 0.0001),
-# WORK (scratch directory, default /tmp/halo), RENODE_TIMEOUT_S (wall cap, default 300),
+# WORK (scratch directory, default /tmp/halo), CPU_BUDGET_S (Renode's
+# processor seconds, default 600), RENODE_TIMEOUT_S (wall cap, default 1200),
 # SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.1),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
 # Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
@@ -38,7 +39,9 @@ OUT="$WORK/out"
 RESC="$WORK/halo.resc"
 FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
-RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-300}"
+CPU_BUDGET_S="${CPU_BUDGET_S:-600}" # as in harness/run_eval.sh
+RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-1200}"
+export PYTHONPATH="${LABKIT_DIR:-/opt/labkit}${PYTHONPATH:+:$PYTHONPATH}" # 1.5.0 or newer
 SCI_N="${SCI_N:-512}"
 HALO_PHASE_US="${HALO_PHASE_US:-0}"
 case "$HALO_PHASE_US" in
@@ -113,14 +116,15 @@ python3 tools/gen_resc.py --fc-elf "$WORK/b-fc/zephyr/zephyr.elf" \
 
 start_s=$(date +%s.%N)
 set +e
-/usr/bin/time -v -o "$WORK/time.txt" timeout "$RENODE_TIMEOUT_S" renode --disable-xwt --console \
-    -e "include @$RESC" < /dev/null > "$WORK/renode.log" 2>&1
+/usr/bin/time -v -o "$WORK/time.txt" python3 -P -m labkit.resc run "$RESC" "$WORK/renode.log" \
+    --timeout "$RENODE_TIMEOUT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/run.json"
 rc=$?
 set -e
 end_s=$(date +%s.%N)
 WALL_S=$(awk -v a="$start_s" -v b="$end_s" 'BEGIN { printf "%.2f", b - a }')
 PEAK_KIB=$(awk -F': ' '/Maximum resident set size/ { print $2 }' "$WORK/time.txt")
-echo "COST n=$SCI_N virt_s=$VIRT_S wall_s=$WALL_S peak_mib=$(( ${PEAK_KIB:-0} / 1024 ))"
+CPU_S=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["cpu_seconds"])' "$WORK/run.json" || true)
+echo "COST n=$SCI_N virt_s=$VIRT_S wall_s=$WALL_S cpu_s=${CPU_S:-?} peak_mib=$(( ${PEAK_KIB:-0} / 1024 ))"
 
 echo "renode rc=$rc wall_s=$WALL_S"
 grep -iE "error|exception" "$WORK/renode.log" | sed 's/^/renode: /' | head -20 || true
@@ -195,5 +199,8 @@ head -5 "$GOOD"
 echo "== last 5"
 tail -5 "$GOOD"
 echo "== checks (clean log)"
-python3 tools/halo_check.py "$GOOD" --level "$LEVEL" --renode-exit "$rc" ${HALO_RESULTS:+--results "$HALO_RESULTS"} || true
+# The ending is read from the log as it is, before the filter: an unfinished run gets no other line.
+if python3 tools/run_end.py "$WORK/run.json" "$LOG"; then
+    python3 tools/halo_check.py "$GOOD" --level "$LEVEL" ${HALO_RESULTS:+--results "$HALO_RESULTS"} || true
+fi
 
