@@ -110,3 +110,8 @@ privileges", and the SELinux type `spc_t`** (unconfined). `setpriv`, `unshare`, 
 those inside it. Cgroups are read-only. `yama.ptrace_scope` is 0, `protected_symlinks`,
 `protected_hardlinks` and `protected_regular` are 1. In PressGuard, UnderDeck, QuakeNet and
 SkyPatch the participant's build therefore is an unconfined root process on a cluster node.
+
+In the same pod (k1-probe-5) the self-test holds in 13 of 13 rows and the kit's 110 tests pass,
+the attack corpus and a CMake project that edits a trusted file among them. A `west build` of
+`hello_world` as the participant user took 27 s on one CPU (k1-probe-4); recording and comparing
+99,310 files of the SDKs took 0.7 s and 0.5 s.
