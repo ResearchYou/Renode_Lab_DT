@@ -2512,3 +2512,50 @@ check at pair 1.
 Next: aql16 (`w15-aql16.txt`): batch matrix at six phases, the level hysteresis judged at
 the switching moments from plant truth, evidence table, host/target split mutants, labkit
 1.2.0 void runs. Persona round 5 on the image aql16 leaves.
+
+### Check-in 19:14
+
+Engine: first token after 0.2 s. Metered balance 2.11 USD, unchanged. gt20, qd08 and bms11
+are inside their limits. Dispatched: hc14 (19:15) and ph02 (19:22). Six streams out.
+
+**PressGuard persona round 1 (`pressguard:ps10`, 240-minute sessions, overrun to 480).**
+Five sessions ended, Cristian's is running:
+
+| Persona | End | Minutes at pass | Runs | Changed lines per block | SUS |
+|---|---|---|---|---|---|
+| Ana Georgescu | passed, not in budget | 293.5 | 15 (5 not counted) | 247, 807, 68, 0 | 60 |
+| Andrei Ionescu | passed, not in budget | 304.3 | 8 (1 not counted) | 231, 144, 113, 200, 139, 189, 49 | 60 |
+| Darius Stan | out of overrun | - | automatic final run 0/15 | 1021 | 30 |
+| Ioana Popescu | out of overrun | - | 3/15, final 8/15 | 1013 | 37.5 |
+| Sofia Martins | out of overrun | - | 3/15, final 9/15 | 233, 77, 105, 446 | 45 |
+
+1. **The task is too large for a lab session.** Starter to reference is 1,087 changed lines
+   in eight files. At the personas' paces (20 to 80 lines per 20 minutes) typing alone takes
+   4.5 to 18 hours. The two who passed are the two fastest and both needed about five hours.
+   Decision: PressGuard gets two levels (ps11); level 1 is the safety logic, about 220 lines
+   (`twohand.c`, `valvemon.c`, `crossmon.c`), the rest given.
+2. **Three sessions measured nothing.** The persona wrote nearly the whole solution in one
+   block; the typing clock charged 800 to 1,000 minutes, `run-twin` refused, and the session
+   ended after 3 to 23 minutes of wall time. The clock is right, the session is useless.
+   Decision: a block holds at most twice the pace; over it the runs refuse and at block end
+   the block is undone and charged (ph02). Rounds before today are not affected: their tasks
+   were small enough that no block passed the limit by much (check when ph02 reports).
+3. **The dwell rule.** Ana and Andrei lost 70 and 45 minutes: the check wants 350 to 500 ms
+   from the mute zone to the up-stroke, the statement describes 0.6 s on the slow-down cam
+   plus 200 ms dwell. Both passed by leaving MUTED before bottom dead centre, which the
+   statement does not describe. ps11 item 1 decides from the requirement which is wrong.
+4. **Twin runs and checks lost to ssh (exit 255, "platform problem").** Ana lost 5 of 15
+   runs and 2 of 6 checks. Cause: every `lab` call shared one ssh connection, sshd allows 10
+   sessions on it, and each waiting or running run held one for its whole life; in the
+   persona sandbox `~/.ssh` is read-only, so ssh could not fall back to a connection of its
+   own and every retry failed. Fixed in `factory/bin/lab` (`1a78b26`): a run connects
+   directly from the start, a refused call retries without the shared connection, run ids
+   over 42 characters are refused before upload, a failed copy-back is reported as failed
+   and no longer as copied. 7 client tests pass; live run `labfix-own1` started in 5 s.
+   **This was also behind part of the workers' "runs lost to the queue" all afternoon.**
+5. Statement: the antivalent two-hand fault-clear rule contradicts a header comment; NO/NC
+   not in the glossary. Report: native failures cut after 10 lines, node logs not shown.
+
+Lesson for briefs: the size of a task in changed lines, starter to reference, is a number
+every scenario states and the reviewer checks against the session length before a persona
+round (at 50 lines per 20 minutes, 240 minutes hold 600 lines with no thinking: aim for 250).
