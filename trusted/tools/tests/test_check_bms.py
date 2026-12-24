@@ -78,6 +78,8 @@ class Sim:
         self.read_ms: list[int] = [1000 + 100 * k + 2 for k in range(401)]
         self.snap_ms: list[int] = [1000 + 100 * k for k in range(401)]
         self.f5_ms: int | None = 10_000  # F5 in the READ_ALL at f5_ms + 2
+        self.f8_ms: int | None = 10_200  # F8: n2 drops the answer of this slot's first READ_ALL
+        self.f8_retry = True  # ... and the BMU repeats it 23 ms later
         self.f9_ms: int | None = 18_500  # F9: module 2 misses this SNAPSHOT (stale seq)
         self.pings: list[tuple[int, int, int]] = [(1, 22_200_000, 3), (2, 22_200_300, 3),
                                                    (1, 22_300_000, 3), (2, 22_300_300, 3)]
@@ -179,6 +181,12 @@ class Sim:
             rec2 = bytes(rec2)
             self.tx(4, "UP", t + 3 * HOP_US, 0x80 | check_bms.READ_ALL, record(4, seq), bad_crc=bad_f5)
             self.tx(3, "UP", t + 2 * HOP_US, 0x80 | check_bms.READ_ALL, record(4, seq) + record(3, seq))
+            if self.f8_ms is not None and ms == self.f8_ms + 2:
+                self.add(2, t + 4 * HOP_US, f"FAULT F8 t={t + 4 * HOP_US}", 4)
+                if not self.f8_retry:
+                    continue
+                t += 23_000
+                self.rx(1, "UP", t, check_bms.READ_ALL)
             if ms in self.drop_answers_ms:
                 continue
             self.tx(2, "UP", t + 4 * HOP_US, 0x80 | check_bms.READ_ALL,
@@ -373,6 +381,21 @@ def test_bad_record_fails_on_a_limit_change(tmp_path: Path) -> None:
     sim.changes = [(10_020_000, 300, 60)] + sim.changes
     ok, detail = run("bad-record", dump(tmp_path, sim))
     assert not ok and "limits changed" in detail
+
+
+def test_bad_record_fails_when_the_dropped_answer_is_not_asked_for_again(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.f8_retry = False
+    ok, detail = run("bad-record", dump(tmp_path, sim))
+    assert not ok and "F8 dropped a READ_ALL answer" in detail
+
+
+@pytest.mark.parametrize("check", ["measure-rate", "snapshot-sync"])
+def test_a_slot_cut_by_the_end_of_the_run_is_not_a_missing_read(tmp_path: Path, check: str) -> None:
+    sim = Sim()
+    sim.snap_ms.append(40_990)
+    ok, detail = run(check, dump(tmp_path, sim))
+    assert ok, detail
 
 
 def test_bad_record_fails_without_an_f5(tmp_path: Path) -> None:

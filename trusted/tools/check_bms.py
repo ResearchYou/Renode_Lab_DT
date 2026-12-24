@@ -41,6 +41,7 @@ RX_LINE = re.compile(r"^(RX|TX) (?:(UP|DOWN|PHY) )?t_us=(\d+) ([0-9a-f]+)$")
 CONT = re.compile(r"^CONT state=(\d+) bus=(\d+)$")
 LIMITS_LINE = re.compile(r"^LIMITS dis=(\d+) chg=(\d+)")
 FAULT_F5 = re.compile(r"^FAULT F5 t=(\d+)")
+FAULT_F8 = re.compile(r"^FAULT F8 t=(\d+)")
 FAULT_F9 = re.compile(r"^FAULT F9 t=(\d+)")
 APPLY_LINE = re.compile(r"^APPLY tick=(\d+) c=(\d+) dis=\d+ chg=\d+ i=(-?\d+)$")
 TRUTH_DA = re.compile(r"^TRUTH tick=(\d+) .* da=(-?\d+)")
@@ -756,6 +757,7 @@ def stale_seq_event(logs: dict[int, list[Event]]) -> tuple[int, int] | None:
 
 def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     """F5: the bad n4 record after 10 s is re-read within 100 ms; no limit change caused by it.
+    F8: the READ_ALL whose answer n2 dropped is repeated before the next SNAPSHOT.
     F9: a READ_ALL answer with a repeated module seq must zero the limits (within 500 ms) and
     recover them within 1 s of the next fresh round."""
     missing = has_logs(logs, "bad-record")
@@ -787,6 +789,14 @@ def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     for t, dis, chg in limit_changes(logs[PDU]):
         if t_bad < t <= t_read:
             return False, f"n5 {sec(t)} limits changed to {dis}/{chg} between the bad record at {sec(t_bad)} and the re-read at {sec(t_read)}"
+    lost = next((int(m.group(1)) for e in logs[2] for m in [FAULT_F8.match(e.text)] if m), None)
+    if lost is None:
+        return False, "not reached: no F8 dropped answer after F5"
+    slot_end = min((e.t_us or 0 for e, (_c, addr, _p) in frames(logs[1], "RX", "UP", SNAPSHOT)
+                    if addr == 0 and (e.t_us or 0) > lost), default=lost + MEASURE_P95_US)
+    if not any(lost < t < slot_end for t, _recs, _stale in answers_at_bmu(logs)):
+        return False, (f"n2 {sec(lost)} F8 dropped a READ_ALL answer; no repeated READ_ALL brought a whole "
+                       f"answer before the next SNAPSHOT at {sec(slot_end)}")
     stale = stale_seq_event(logs)
     if stale is None:
         return False, "not reached: no READ_ALL answer with a repeated module seq"
@@ -803,7 +813,7 @@ def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         return False, (f"n5 {sec(t_zero)} limits 0/0 stayed zero 1 s after the stale record "
                        f"(module {module} at {sec(t_stale)})")
     return True, (f"bad record at {sec(t_bad)}, re-read at {sec(t_read)} (+{(t_read - t_bad) / 1000:.0f} ms), "
-                  f"no limit change; stale seq n{module} at {sec(t_stale)}: limits 0/0 at {sec(t_zero)}, "
+                  f"no limit change; F8 repeated in its slot; stale seq n{module} at {sec(t_stale)}: limits 0/0 at {sec(t_zero)}, "
                   f"recovered at {sec(recover[0][0])}")
 
 
