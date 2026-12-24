@@ -1,7 +1,7 @@
 # Hint ladder: stm32f4-multi/halo-priority-clinic
 
 ## Hint 1: where to start
-Run the untouched starter once and read the failed checks. At level 1 `hk-deadline` and `hk-latency` fail, with late frames in the CAL windows; at level 2 `dump-log` and `no-safe-mode` fail too, starting at 7.0 s. Compare your latency report with the incident extracts in `ide/problem/incidents/` (`b1-cal.txt` at both levels; `b2-dump.txt` and `b3-uplink.txt` at level 2), and read `docs/SCENARIO.md` section 4 before editing any file.
+Run the untouched starter once and read the failed checks. At level 1 `hk-deadline` and `hk-latency` fail, with late frames in the CAL windows; at level 2 `uplink`, `dump-log` and `no-safe-mode` fail too, starting at 7.0 s. Compare your latency report with the incident extracts in `ide/problem/incidents/` (`b1-cal.txt` at both levels; `b2-dump.txt` and `b3-uplink.txt` at level 2), and read `docs/SCENARIO.md` section 4 before editing any file.
 
 ## Hint 2: the CAL symptom
 The HK latency report shows frames around 3.0, 3.5 and 4.0 s late by 10-25 ms, and the late frames continue through the science pass. That window is when `meteo` recalibrates while `telemetry` (prio 8) and `bus_sched` (prio 2) are also ready. Look at `firmware/src/meteo.c` where `info_lock` is taken and what happens between taking and giving it.
@@ -19,15 +19,15 @@ The calibration and the model computation do not need the lock; only installing 
 After the snapshot work, rerun and look at `hk-latency` p99 and max. If a CAL still makes HK late, check the thread priorities in `firmware/src/main.c`: `bus_sched` must be above `telemetry` and `meteo`, and no periodic thread may run a multi-millisecond computation at a priority above `bus_sched`. Look at which thread is running during the worst window in the trace.
 
 ## Hint 7: don't break consistency while fixing latency
-An HK read during the starter's in-place, field-by-field update can catch a half-published snapshot and fail `hk-consistent`; if you compute into a local snapshot and store it once, the store is atomic on this target, but keeping the lock around it is still the contract. A cached HK that does not echo the SYNC frame fails the deadline check. Keep the short publish store atomic with respect to readers (hold `info_lock` around it) and keep the HK answering the SYNC frame number it was given. The reference checks are `hk-consistent` and `meteo-fresh`, and they must stay PASS when `hk-deadline` passes.
+An HK read during the starter's in-place, field-by-field update can catch a half-published snapshot and fail `hk-consistent`; compute into a local snapshot and store it in one step instead. Keep `info_lock` around that step: a struct copy is several memory writes, an interrupt can arrive between two of them, and a higher-priority reader would then see a mix. A bench run may never hit that moment, so passing without the lock proves nothing. A cached HK that does not echo the SYNC frame fails the deadline check. Hold `info_lock` around the copy on the reader's side too and keep the HK answering the SYNC frame number it was given. The checks to watch are `hk-consistent` and `meteo-fresh`; they must stay PASS when `hk-deadline` passes.
 
 ## Hint 8: verify all of level 1
-Run the tests again and read every check line, not only the two that failed. Level 1 has no DUMP_LOG; it has the command script at 6.5 s (10 blocks of 16 commands), and with commands executed in the interrupt handler that alone makes HK late, so read hints 11 to 13 too if frames 641 to 650 are late. The other checks, `uplink`, `dump-log` and `no-safe-mode` should pass; if you changed priorities or yields, confirm `science` still returns all blocks within its size and latency bounds.
+Run the tests again and read every check line, not only the two that failed. Level 1 has no DUMP_LOG; it has the command script at 6.5 s (10 blocks of 16 commands), and with commands executed in the interrupt handler that alone makes HK late, so read hints 11 to 13 too if frames 641 to 650 are late. The other checks should pass (`dump-log` as "not in plan"); if you changed priorities or yields, confirm `science` still returns all blocks within its size and latency bounds.
 
 # Level 2
 
 ## Hint 9: the dump symptom
-At level 2 the HKs stop after the DUMP_LOG request at 7.0 s, and `dump-log` and `no-safe-mode` fail. Read `ide/problem/incidents/b2-dump.txt`: the last HK is just before the request, then nothing. Look at `logbook_flush()` in `firmware/src/logbook.c`, because a flush runs about 120 ms while `meteo` ticks every 100 ms.
+At level 2 the HKs stop after the DUMP_LOG request at 7.0 s, and `dump-log` and `no-safe-mode` fail. `uplink` fails with them: the CAL at 8.5 s is acked but its table is never installed, so later ACKs carry an old `param_crc`. Read `ide/problem/incidents/b2-dump.txt`: the last HK is just before the request, then nothing. Look at `logbook_flush()` in `firmware/src/logbook.c`, because a flush runs about 120 ms while `meteo` ticks every 100 ms.
 
 ## Hint 10: find the lock cycle
 `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` per entry, which takes `info_lock`; `meteo` holds `info_lock` and calls `logbook_add_*()`, which takes `log_lock`. Draw the two lock orders and decide on one order: never take `info_lock` while holding `log_lock`. Copy the ring under `log_lock`, then read the meteo tag and format outside it, or copy the tag before taking `log_lock`.

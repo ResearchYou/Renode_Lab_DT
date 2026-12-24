@@ -33,7 +33,7 @@ publishing a snapshot (copy under a short lock, double buffer or sequence lock);
 ordering and deadlock; interrupt handlers that do too much and deferring work to a thread or
 work queue; rate-monotonic priority assignment; reading a context-switch trace.
 
-Time is virtual: the firmware's clock is Renode's virtual clock. A run lasts 10 virtual s.
+Time is virtual: each board counts its own uptime in Renode's virtual time. A run lasts 10.1 virtual s.
 
 ## 2. Topology
 
@@ -308,7 +308,7 @@ reproduce the same result from the same seed/phase.
 | Fault | Where in starter | Plan window where it shows | Level 2 / level 1 check impact |
 |---|---|---|---|
 | B1 priority inversion with long critical section | `firmware/src/meteo.c` `meteo_update()` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-23 ms | `hk-deadline`, `hk-latency` |
-| B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode` |
+| B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode`, and `uplink` (the CAL at 8.5 s is never installed, so the ACK at 9.5 s carries an old `param_crc`) |
 | B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `uplink_send_ack()` calls `params_crc()`, which recomputes the 512-byte CRC-16 on demand in the ISR, and TRACE builds and queues its 64-event reply in the ISR | the 6.5 s command script; the model gives at least 2 late HK frames and a worst HK of 3.4 ms or more at every phase from 0 to 9999 us | `hk-deadline`, `hk-latency` on both levels |
 
 The three incident extracts in `ide/problem/incidents/` are the BC evidence windows from
@@ -381,12 +381,13 @@ is plain computation, which Renode runs fast; problem.md tells participants that
 Instructor note: deleting the six `info_lock` take/give lines from the starter fails
 `hk-consistent` (torn snapshot) at level 2 and, with the starter's on-demand `param_crc`, also
 `hk-deadline` and `hk-latency` (`hc12-matrix` row `starter_no_lock`: `hk-deadline hk-latency
-hk-consistent`). The equivalent mutant `no_lock` (the reference with the lock taken out around
-its publish) still passes (`hc12-matrix` row `no_lock`: none): after the cycle is restructured
-to compute into a local snapshot and store it once, the store is atomic on this target, so a
-run cannot tell it from the reference. A human grader should still ask for the lock: the store
-being one instruction on this compiler and target is not a portable guarantee, and the lock is
-the contract.
+hk-consistent`). The mutant `no_lock` (the reference with the lock taken out around
+its publish) passes (`hc12-matrix` row `no_lock`: none). The struct copy compiles to one
+load-multiple and one store-multiple instruction (`hc08-objdump2`, `hc08-objdump3`), and Renode
+takes interrupts only between instructions, so on this bench no run can tell it from the
+reference. A real Cortex-M4 can take an interrupt inside such an instruction, and a different
+compiler or struct can split the copy, so the lock is needed on the flight hardware. A human
+grader should ask for it.
 
 The calibration table has an observable effect: CAL carries a ground-pressure correction, the
 table is part of `param_crc`, and deleting the calibration call no longer passes. Measured in
@@ -395,7 +396,7 @@ gains `hk-latency` from the restored ISR work): `starter_no_cal` (starter with o
 `meteo_calibrate` call removed) fails `hk-deadline hk-latency uplink dump-log no-safe-mode`,
 `cal_no_correction` (reference building the table without the correction) fails
 `uplink`, `cal_not_in_crc` (reference with the CRC over the parameters only) fails `uplink`,
-and `cal_late` (reference calibration deferred by five meteo periods) fails `uplink` on the
+and `cal_late` (reference calibration deferred by five meteo periods; two since 2026-12-25) fails `uplink` on the
 250 ms rule. `hc12-nocal-l1` fails `hk-deadline hk-latency uplink`: its `uplink` detail names
 `HK 317: param_crc 0x1634, expected 0xD6F2 after CAL id 13 (correction -39 Pa)` and
 `hk-deadline` has frame 941 late by 2.0 ms; `hc12-nocal-l2` fails `hk-deadline hk-latency
@@ -404,7 +405,7 @@ uplink dump-log no-safe-mode`, with the detail naming `expected 0x7506 after CAL
 mutex/short-section fix (`persona_min.patch`) fails `hk-deadline hk-latency` (`late frames 741
 by 6.8 ms, 941 by 2.0 ms`; `hk-latency: FAIL n=990 p99=1.0 ms max=6.8 ms`) because the
 on-demand 512-byte `param_crc()` and TRACE still run in the link ISR. The starter now fails
-`hk-deadline` and `hk-latency` at both levels plus `dump-log` and `no-safe-mode` at level 2
+`hk-deadline` and `hk-latency` at both levels plus `uplink`, `dump-log` and `no-safe-mode` at level 2
 (`hc12-starter-l1`, `hc12-starter-l2`); `raw_science` still fails `hk-deadline science uplink`
 (`hc12-matrix`).
 
