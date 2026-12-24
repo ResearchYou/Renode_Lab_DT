@@ -1,0 +1,233 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt20--ioana-popescu--20261224T195035Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt20",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 480,
+  "minutes_at_pass": 216.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 42,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 851031,
+        "output": 11157,
+        "reasoning": 10101
+      },
+      "wall_seconds": 161.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 41,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 389326,
+        "output": 1717,
+        "reasoning": 125
+      },
+      "wall_seconds": 25.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 81,
+      "minutes": 64.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 410990,
+        "output": 2007,
+        "reasoning": 513
+      },
+      "wall_seconds": 27.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 90,
+      "minutes": 72.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 358298,
+        "output": 1892,
+        "reasoning": 190
+      },
+      "wall_seconds": 21.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 0,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 309421,
+        "output": 524,
+        "reasoning": 113
+      },
+      "wall_seconds": 1008.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T19:54:33Z",
+      "minute": 216.8,
+      "wall_seconds": 1001.3,
+      "queue_seconds": 876.6,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 124.704,
+      "memory_peak_bytes": 1574973440,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T19:50:52Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T19:51:08Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-24T19:51:22Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-24T19:53:28Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-24T19:53:56Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "started": "2026-12-24T19:54:18Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 2319066,
+    "output": 17297,
+    "reasoning": 11042
+  },
+  "wall_seconds": 1244.7,
+  "queue_seconds_total": 876.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 257,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Unused static helper warning when boot was still a stub, because -Werror=unused-function",
+        "minutes": 5,
+        "resolved_by": "wrote ghost_state_boot so the helpers were used"
+      },
+      {
+        "what": "The torn-write and rollover journal rules, especially where the next record goes and when uncertainty advances two leases",
+        "minutes": 20,
+        "resolved_by": "re-read the worked example and pseudocode in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "torn write",
+      "commit word",
+      "ratchet lane",
+      "uncertain slot",
+      "lease width"
+    ],
+    "best_moment": "Seeing all 70 wire-contract checks and the worked 28-byte packet match exactly on the first try after writing SipHash.",
+    "worst_moment": "The twin sat building and running for so long that I started to think it had hung, and the unused-function compile error was annoying because I had run check before writing boot.",
+    "suggestions": [
+      "Add a short hint on the first screen telling students to write all helper users before running check with -Werror.",
+      "Show a progress heartbeat during the long twin build so it does not feel stuck."
+    ],
+    "quote": "It was scary at first because SipHash and flash journals were completely new to me, but the checkpoints and pseudocode made it doable, and seeing the fleet survive at the end was great."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

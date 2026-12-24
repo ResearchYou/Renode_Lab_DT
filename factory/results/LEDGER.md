@@ -2643,3 +2643,18 @@ first blocks 175 to 130, 173 to 127, 138 to 93, 54 to 47, 76 to 38, 70 to 53; Pr
 one-block rewrites 1,021 to 816 and 1,013 to 818, so finding 2 of that round stands. Records
 before this merge keep the old count under the same field name: compare typing between
 rounds only from gt14 on, or recount from the snapshots.
+
+### bms11 report (22:46)
+
+VoltChain `bms/recovered` pushed at `4af235c`, image `bms:bms11` (d6dc3c55). In: the void
+run (a replay that cannot judge gives `verdict: void`, exit 3, physics checks not judged),
+the start phase `BMS_PHASE_US` (0..99999, drawn per run, replayable), the reference 15 of 15
+at 20 phases with margins per check (smallest: `contactor-under-load` 8 A, `measure-rate`
+10 ms, `precharge` 16 ms), the five round-1 persona firmwares as fixtures with the same
+verdicts the reviewer got on bms10. Not in: the matrix (9 of 48 rows, phase 0 only; the
+queue again). Reviewer batches: three pods run the 16 mutants at phases 12345 and 67891,
+the seven missing rows at phase 0 and the reference at phases 1, 2499, 33333, 77777, 99999
+(one pod loops over rows; 17 rows take about 70 minutes).
+
+gt20 reviewer matrix complete at 22:40: sector 8 gives 16 of 17 killed, as sector 0.
+sp12 dispatched 22:46 into the freed slot.
