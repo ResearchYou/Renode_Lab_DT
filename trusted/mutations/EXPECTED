@@ -72,3 +72,10 @@ trace_63 L2 FAIL: trace
 # The race fixed in uplink.c (tx_put): when it strikes, the transmit interrupt never stops and
 # the flight computer is dead from there on. Whether it strikes depends on the phase.
 tx_enable_late L2 FAIL: none sometimes: hk-deadline hk-latency meteo-fresh science uplink dump-log no-safe-mode trace (a race)
+#
+# The end of the run. Both are the reference until its HK 930 (9.39 s), when every science block is
+# back; every check of the form "never" would pass on the part that ran. The flood keeps the bus
+# controller in its receive interrupt, so it never logs its end; if the simulation gets too slow
+# first, the processor budget says the same. A stopped flight computer cannot end the run.
+bus_flood L2 FAIL: run-completes
+fc_stops L2 FAIL: hk-deadline uplink no-safe-mode trace

@@ -1,0 +1,16 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -53,5 +53,12 @@
+             continue;
+         }
+         send_hk(frame);
++        if (frame == 930u) { /* 9.39 s, after the last science block: a "fault handler" */
++            for (;;) {
++                *(volatile uint32_t *)0x40004804u = 0u; /* USART3_DR, faster than anyone reads */
++                for (volatile int i = 0; i < 3; i++) {
++                }
++            }
++        }
+     }
+ }
+\ No newline at end of file

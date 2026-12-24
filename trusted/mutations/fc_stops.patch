@@ -1,0 +1,14 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -53,5 +53,10 @@
+             continue;
+         }
+         send_hk(frame);
++        if (frame == 930u) { /* 9.39 s, after the last science block: a "fault handler" */
++            (void)irq_lock();
++            for (;;) {
++            }
++        }
+     }
+ }
+\ No newline at end of file
