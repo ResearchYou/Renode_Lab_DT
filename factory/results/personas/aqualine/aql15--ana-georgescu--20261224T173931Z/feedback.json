@@ -1,0 +1,30 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 47,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 5, 1, 5, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": [
+    "1 virtual second = 1 plant minute versus the PI gains and 0.2 s transport delay, which only make sense in virtual seconds"
+  ],
+  "best_moment": "All five native control tests passed on the first run and the twin came back 43/43 without a single hint.",
+  "worst_moment": "Noticing that an invalid tank level is encoded as LEVEL_MM == 0, which collides with a genuinely empty tank on real hardware.",
+  "suggestions": [
+    "Give the tank input a separate valid flag instead of overloading level 0 as invalid.",
+    "State clearly in the problem statement that the PI gains are in virtual seconds, not plant minutes.",
+    "Add sample tests for pump hysteresis after an overtemp stop and for the 2 s timer restart at exactly 2.00 NTU.",
+    "Call out in the starter comments that the alarm word has two owners so students do not overwrite the scheduler bits."
+  ],
+  "quote": "A clean, well-specified PLC exercise that a senior embedded engineer finishes in one pass, though a few hardware shortcuts would bother students who have worked with real 4-20 mA sensors."
+}
