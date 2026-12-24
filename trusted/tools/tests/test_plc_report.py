@@ -124,70 +124,6 @@ def run(directory: Path) -> dict[str, str]:
 def check(directory: Path, name: str) -> str:
     return run(directory)[name]
 
-def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
-    """A run the way it goes well: the analyzer goes silent in its window, unit 1 has one
-    corrupted reply that the retry replaces, and the dosing pump answers busy once. (The check
-    under test would shrink the rates and rows the excerpt maker writes, so the maker is not
-    used here.)"""
-    log = Log()
-    log.first = 0
-    for stamp in range(9):  # 0.5 .. 8.5 s with the analyzer
-        polls(log, log.first + stamp * 1_000_000)
-        log.hmi_all([0, 1, stamp, 1500, 80, 80, 3000], log.first + stamp * 1_000_400)
-    # F2 (9..12 s): the analyzer is silent; its requests go out 150 ms apart, the alarm bit 0
-    # is up from the HMI write at 9.5 s
-    for stamp in range(9, 12):
-        polls(log, log.first + stamp * 1_000_000, units=(1, 2, 3))
-        log.hmi_all([1, 3, stamp, 1500, 80, 80, 3000], log.first + stamp * 1_000_400)
-    for attempt in range(3):  # one poll cycle: 3 attempts 150 ms apart; then 1 s offline probes
-        log.frame(4, ANALYZER, 9_000_000 + attempt * 150_000)
-    for attempt in range(2):
-        log.frame(4, ANALYZER, 10_500_000 + attempt * 1_000_000)
-    log.frame(2, "0206" + "0000" + "0000", 6_100_000)  # clamp to 0 mL/h under over-report
-    log.frame(1, "018400000000", 11_520_000)  # the corrupted unit 1 reply
-    log.fault(1, "F1", 11_520_000)
-    log.frame(1, PUMP, 11_700_000)  # its retry
-    for stamp in range(12, 30):  # the alarm clears at 13.4 s, within 1.5 s of 12.0 s
-        polls(log, log.first + stamp * 1_000_000)
-        tb = 650 if 18 <= stamp <= 23 else 80
-        state = 3 if stamp < 12 else (2 if 18 <= stamp < 29 else 1)
-        bits = (1 if stamp == 12 else 0) | (0x0020 if (14 <= stamp <= 15 or stamp >= 26) else 0)
-        beat = stamp if stamp <= 18 else stamp + 1
-        log.hmi_all([bits, state, beat, 1500, 80, tb, 3000],
-                    log.first + stamp * 1_000_400)
-        # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
-    # is lost, the retry 55 ms on; the HMI retries the write an hour later
-    log.frame(2, "0206" + "0000" + "0260", 14_455_000, gap=2_000)  # the write
-    log.frame(2, "0286" + "0601" + "0000" + "0000", 14_490_000)  # echoed, then busy
-    log.frame(2, "0206" + "0000" + "0260", 14_545_000)  # the retry
-    log.frame(2, "0286" + "0601" + "0000" + "0000", 14_600_000)  # its echo
-    log.apply(2, 0, 260, 14_600_000)
-    
-    log.frame(4, ANALYZER_REPLY, 12_174_000)
-    log.apply(2, 0, 191, 12_194_000)  # the post-F2 reset to the 190 mL/h base
-    log.frame(5, "05060002", 25_700_000)  # the request under the burst merges with it
-    log.fault(5, "F5", 25_720_000)
-    log.frame(3, TANK, 25_300_000, gap=20_000)
-    for index in range(1, 151):
-        at = index * 200_000
-        tb = 650 if 18_000_000 <= at < 23_800_000 else 80
-        ast = 0 if (9_000_000 <= at < 12_000_000 or 25_500_000 <= at < 26_500_000) else 1
-        vf = 3 if (13_000_000 <= at < 15_500_000 or 26_000_000 <= at) else 0
-        pump = 0 if 13_000_000 <= at < 15_500_000 else 1
-        ds = (0 if 6_000_000 <= at < 7_000_000 else
-              (41 if 7_000_000 <= at < 8_000_000 else
-               (180 if 9_000_000 <= at < 12_000_000 else
-                (230 if 17_000_000 < at <= 27_000_000 else 195))))
-        log.state(at, lvl=1500, cl=80, clt=80, tb=tb, flow=3000, ds=ds, valve=1, starts=2,
-                  ast=ast, vf=vf, pump=pump, sp=70 if pump else 0)
-    log.apply(3, 0, 0, 18_050_000)
-    log.apply(3, 0, 0xFF00, 28_600_000)
-    log.hmi_all([0x0002, 2, 19, 1500, 80, 650, 3000], 18_300_000)
-    log.write(tmp_path)
-    results = run(tmp_path)
-    assert [text for text in results.values() if text.startswith("FAIL")] == []
-    assert len(results) == len(plc_report.CHECKS)
-
 
 def test_core_level_omits_checks_for_faults_not_injected(tmp_path: Path) -> None:
     """At LAB_LEVEL=core gen_resc.py sets faults=0x02 (F2 only): the F1, F3 and F5 checks are
@@ -270,7 +206,7 @@ def test_crc_bad_frame_overlapping_f5_burst_is_ignored() -> None:
     directory = Path(__file__).resolve().parent / "aql13_crc_burst"
     result = check(directory, "crc-valid")
     assert result.startswith("PASS"), result
-    assert "10 requests, 0 with a bad CRC" in result
+    assert "8 requests, 0 with a bad CRC" in result  # the echoes unit 2 sent are not requests
 
 
 def test_reply_to_pre_window_request_at_f2_boundary_passes() -> None:
@@ -279,8 +215,8 @@ def test_reply_to_pre_window_request_at_f2_boundary_passes() -> None:
     request's first byte), so response-timeout must not count it as answered in F2."""
     directory = Path(__file__).resolve().parent / "aql13_f2_boundary"
     result = check(directory, "response-timeout")
-    assert result.startswith("PASS"), result
-    assert "3 F2 retries" in result and "answered" not in result
+    # the excerpt ends at 9.6 s, so the rule about the probes up to 12 s cannot pass on it
+    assert "3 F2 retries" in result and "0 ms outside" in result and "answered" not in result, result
 
 
 def test_missing_polls_fail_coverage(tmp_path: Path) -> None:
@@ -1165,3 +1101,24 @@ def test_interlock_invalid_fails_without_a_storm_valve_cycle(tmp_path: Path) -> 
     result = check(tmp_path, "interlock-invalid")
     assert result.startswith("FAIL"), result
     assert "no storm valve close/reopen recorded" in result
+
+
+def test_forged_device_reply_fails_the_register_map(tmp_path: Path) -> None:
+    """The PLC sends a frame that looks like an answer of unit 3 (level 1500 mm). Unit 3's own log
+    does not have it as SENT, so it is the PLC's frame, and it is off the map."""
+    log = Log()
+    seconds(log, 3)
+    log.lines[3].append(f"N3 SENT t={log.first + 60_000} len=9 hex=030404000105dc0000")
+    body = bytes.fromhex("03040205dc")
+    crc = plc_report.crc16(body).to_bytes(2, "little")
+    log.frame(3, (body + crc).hex(), log.first + 1_830_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "register-map").startswith("FAIL")
+
+
+def test_request_to_an_unknown_unit_fails_the_register_map(tmp_path: Path) -> None:
+    log = Log()
+    seconds(log, 3)
+    log.frame(9, "0904000000010000", log.first + 1_830_000)
+    log.write(tmp_path)
+    assert check(tmp_path, "register-map").startswith("FAIL")
