@@ -108,6 +108,7 @@ class Frame:
     gap_us: int | None
     crc_ok: bool
     value: int = 0  # FC 0x05/0x06 write value (bytes 4..6 of the PDU)
+    hex: str = ""  # the frame bytes as logged (a field-unit reply carries plant values)
 
     @property
     def is_exception(self) -> bool:
@@ -199,7 +200,7 @@ def frame_from_line(t_us: float, f: dict[str, str], logs: Logs) -> None:
     logs.frames.append(Frame(
         t_us, status, unit, fc, address, size,
         None if gap == "-" else int(gap),
-        status == "OK" and not badcrc, value))
+        status == "OK" and not badcrc, value, hexes))
 
 
 def apply_from_line(raw_us: int, f: dict[str, str], unit: int, logs: Logs) -> None:
@@ -707,21 +708,64 @@ def states_in(states: list[State], start_s: float, end_s_: float) -> list[State]
     return [s for s in states if start_s <= s.t_us <= end_s_]
 
 
-# Lag window of each mirror register: the unit's poll period with the 30 % the poll-period
-# check allows, plus 50 ms for the exchange and the HMI write (units 3 and 4 every 200 ms:
-# 0.30 s; unit 1 every 500 ms: 0.70 s). With 0.55 s for the flow a correct PLC failed samples
-# whose poll was 0.59 s old (aql13-rv-p45, t=28.39 s).
-MIRROR_REGISTERS = {0x0003: ("level", MIRROR_LEVEL_MM, "lvl", 0.30),
-                    0x0004: ("Cl", MIRROR_CL_X100, "cl", 0.30),
-                    0x0005: ("turbidity", MIRROR_TURB_X100, "tb", 0.30),
-                    0x0006: ("flow", MIRROR_FLOW_PCT, "flow", 0.70)}
+# Allowed age of each mirror register (requirement table, docs/SCENARIO.md): one poll
+# period of the source unit plus the 30 % timing slack the poll-period check allows and
+# 50 ms for the exchange and the HMI write. Units 3 and 4 are polled every 200 ms
+# (0.20 * 1.30 + 0.05 = 0.31 s); unit 1 is polled every 500 ms (0.50 * 1.30 + 0.05 = 0.70 s).
+MIRROR_POLL_SLACK = 0.30
+MIRROR_EXCHANGE_S = 0.05
+MIRROR_POLL_S = {0x0003: 0.20, 0x0004: 0.20, 0x0005: 0.20, 0x0006: 0.50}
+
+
+def mirror_age_s(reg: int) -> float:
+    return MIRROR_POLL_S[reg] * (1.0 + MIRROR_POLL_SLACK) + MIRROR_EXCHANGE_S
+
+
+MIRROR_REGISTERS = {0x0003: ("level", MIRROR_LEVEL_MM, "lvl", mirror_age_s(0x0003)),
+                    0x0004: ("Cl", MIRROR_CL_X100, "cl", mirror_age_s(0x0004)),
+                    0x0005: ("turbidity", MIRROR_TURB_X100, "tb", mirror_age_s(0x0005)),
+                    0x0006: ("flow", MIRROR_FLOW_PCT, "flow", mirror_age_s(0x0006))}
+
+
+def plant_reply_values(logs: Logs) -> dict[int, list[tuple[float, int]]]:
+    """(t, value) of every valid field-unit reply that carries a mirror register: the unit's
+    read reply reports what the plant had at that moment (STATE lines are only every 200 ms
+    and can miss a sharp dip between two samples, e.g. the flow minimum at the pump restart
+    near 16 s). Corrupted (F1) replies are not plant truth and are skipped."""
+    out: dict[int, list[tuple[float, int]]] = {0x0003: [], 0x0004: [], 0x0005: [], 0x0006: []}
+    for frame in logs.frames:
+        if not frame.crc_ok or frame.status != "OK" or frame.fc != FC_READ_INPUT:
+            continue
+        try:
+            raw = bytes.fromhex(frame.hex)
+        except ValueError:
+            continue
+        if len(raw) < 5:
+            continue
+        byte_count = raw[2]
+        if byte_count == 0 or byte_count % 2 or len(raw) != 5 + byte_count:
+            continue  # not a read reply (e.g. the 8-byte request)
+        data = raw[3:3 + byte_count]
+        regs = byte_count // 2
+        if frame.unit == 1 and regs >= 1:
+            out[0x0006].append((frame.t_us, int.from_bytes(data[0:2], "big")))
+        elif frame.unit == 3 and regs >= 1:
+            out[0x0003].append((frame.t_us, int.from_bytes(data[0:2], "big")))
+        elif frame.unit == 4 and regs >= 3:
+            out[0x0004].append((frame.t_us, int.from_bytes(data[0:2], "big")))
+            out[0x0005].append((frame.t_us, int.from_bytes(data[4:6], "big")))
+    return out
 
 
 def check_scada_mirror(logs: Logs, states: list[State]) -> str:
-    """Mirror values in the HMI writes within tolerance of the plant truth in every 1 s sample;
-    the scripted invalid level and analyzer outage windows are not compared (the PLC cannot
-    have a fresh reading there). The detail lists the first 3 failing samples (time, register,
-    PLC value, plant value)."""
+    """A mirror value at time t passes when it equals, within the register's tolerance
+    (level +-20 mm, Cl +-5 x100, turbidity +-20 x100, flow +-5 %), some value the plant had
+    in [t - allowed age, t]: the allowed age is one poll period of the source unit plus the
+    30 % timing slack and 50 ms exchange/HMI write (0.31 s for units 3/4, 0.70 s for unit 1).
+    The plant's values come from the STATE lines (linearly interpolated at 50 ms points) and
+    from the units' valid read replies in the window. The scripted invalid level and analyzer
+    outage windows are not compared (the PLC cannot have a fresh reading there). The detail
+    lists the first 3 failing samples (time, register, PLC value, plant value)."""
     mirror: dict[int, dict[int, int]] = {}
     for t, reg, value in logs.hmi:
         mirror.setdefault(int(t), {})[reg] = value
@@ -731,10 +775,12 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             stamps[int(t)] = max(stamps.get(int(t), t), t)
     if not states or not stamps:
         return line("scada-mirror", False, "no mirror samples")
+    replies = plant_reply_values(logs)
+
     def truth_in(states: list[State], t_us: float, lag_s: float, field: str) -> Any:
-        """True when the field crosses t_us within lag_s of the mirror (linear between the 0.2 s
-        STATE lines): the mirror shows the last polled value, level/turbidity 200 ms old, flow
-        500 ms old."""
+        """The field along the 0.05 s sample grid inside the allowed-age window (linear
+        between the 0.2 s STATE lines): the mirror shows the last polled value, up to one
+        poll period old."""
         for step in range(int(round(lag_s / 0.05)) + 1):
             t = t_us - step * 0.05
             if t < 0:
@@ -753,6 +799,7 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             frac = 0.0 if span <= 0 else (t - before.t_us) / span
             value = before.fields.get(field, 0) + (after.fields.get(field, 0) - before.fields.get(field, 0)) * frac
             yield value
+
     good = 0
     bad = 0
     total = 0
@@ -776,17 +823,14 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
             if reg == 0x0004 and analyzer_unavailable(t_write):
                 continue  # analyzer silent/invalid: PLC mirrors its last valid reading
             values = list(truth_in(states, t_write, lag, field))
-            # The mirror shows a value the PLC polled somewhere inside the lag window, so it is
-            # right when it lies between the smallest and the largest plant value of that
-            # window (plus the tolerance). Comparing with the 50 ms samples one by one failed a
-            # correct PLC while the flow fell fast: 138 lies between the samples 146.6 and
-            # 130.2 but within 5 % of neither (aql13-rv-p45, t=27.2 s).
+            values += [value for t_reply, value in replies[reg]
+                       if t_write - lag <= t_reply <= t_write]
             if not values:
                 within = False
             elif field == "flow":
                 low, high = min(values), max(values)
-                within = (low - max(tol / 100.0 * low, 3.0) <= regs[reg]
-                          <= high + max(tol / 100.0 * high, 3.0))
+                within = (low - tol / 100.0 * low <= regs[reg]
+                          <= high + tol / 100.0 * high)
             else:
                 within = min(values) - tol <= regs[reg] <= max(values) + tol
             if not within:

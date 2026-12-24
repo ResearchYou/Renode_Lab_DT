@@ -505,6 +505,58 @@ def test_scada_mirror_value_between_two_plant_samples_of_a_fast_fall_passes(tmp_
     assert result.startswith("PASS"), result
 
 
+def test_scada_mirror_value_one_poll_old_passes(tmp_path: Path) -> None:
+    """The flow register is polled every 500 ms: a mirror value that is one poll (0.5 s) old
+    passes against the allowed-age window [t - 0.70 s, t]."""
+    log = Log()
+    for at in range(200_000, 12_000_001, 200_000):
+        log.state(at, lvl=1500, cl=70, tb=80, flow=1000 if at <= 10_000_000 else 2000)
+    log.hmi_all([0, 1, 10, 1500, 70, 80, 1000], 10_500_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("PASS"), result
+
+
+def test_scada_mirror_value_stale_by_three_polls_fails(tmp_path: Path) -> None:
+    """A flow value from three polls (1.5 s) ago is outside the 0.70 s allowed-age window."""
+    log = Log()
+    for at in range(200_000, 12_000_001, 200_000):
+        log.state(at, lvl=1500, cl=70, tb=80, flow=1000 if at <= 8_800_000 else 2000)
+    log.hmi_all([0, 1, 10, 1500, 70, 80, 1000], 10_500_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("FAIL"), result
+    assert "PLC 1000 plant 2000.0" in result
+
+
+def test_scada_mirror_flow_value_from_unit_reply_in_window_passes(tmp_path: Path) -> None:
+    """The 200 ms STATE lines miss a sharp dip between two samples (49 -> 33 -> 1401 while the
+    pump restarts at 16 s); the unit-1 reply in the window reports the value 31 the plant had,
+    so the mirror is right and passes without any absolute flow floor."""
+    log = Log()
+    flows = {15_401_154: 74, 15_601_056: 49, 15_801_158: 33, 16_001_160: 1401, 16_201_062: 2797}
+    for at in range(200_000, 17_000_001, 200_000):
+        log.state(at, lvl=1000, cl=62, tb=80, flow=flows.get(at, 3000))
+    log.frame(1, "010406001f00fa0000d560", 15_833_160)  # unit 1 read reply: flow 31
+    log.hmi_all([0, 1, 16, 1005, 62, 80, 31], 16_075_565)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("PASS"), result
+
+
+def test_scada_mirror_flow_low_value_needs_percent_tolerance(tmp_path: Path) -> None:
+    """At a low flow 31 is 6 % below 33, outside the 5 % tolerance: the old 3.0 absolute
+    flow floor would have accepted it and is gone."""
+    log = Log()
+    for at in range(200_000, 12_000_001, 200_000):
+        log.state(at, lvl=1500, cl=70, tb=80, flow=33)
+    log.hmi_all([0, 1, 10, 1500, 70, 80, 31], 10_500_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("FAIL"), result
+    assert "PLC 31 plant 33.0" in result
+
+
 def test_scada_mirror_flow_outside_the_window_range_fails(tmp_path: Path) -> None:
     """A mirrored flow above everything the plant showed in the lag window is stale."""
     log = Log()

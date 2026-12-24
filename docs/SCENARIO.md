@@ -201,7 +201,7 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
 | `poll-coverage` | functional | 1 | every unit polled at >= 90% of its scheduled rate (outside F2) |
 | `register-map` | functional | 1 | no illegal function/address/value exceptions caused by the PLC |
 | `hmi-heartbeat` | functional | 1 | heartbeat advances by one on every HMI write, mean gap <= 1.15 s and no gap > 1.5 s (alarm writes add beats) |
-| `scada-mirror` | functional | 2 | mirror values within tolerance of truth (level +-20 mm, Cl +-0.05, turbidity +-0.20, flow +-5%) in 100% of 1 s samples (level not compared in the invalid-level window; Cl not compared in analyzer silence/invalid windows and 0.5 s after) |
+| `scada-mirror` | functional | 2 | a mirror value at time t equals within tolerance (level +-20 mm, Cl +-0.05, turbidity +-0.20, flow +-5%) some plant value in the window [t - allowed age, t], in 100% of 1 s samples; the allowed age is one poll period of the source unit plus 30% timing slack and 50 ms exchange/HMI write: 0.31 s for level, Cl and turbidity (units 3/4 polled every 200 ms) and 0.70 s for flow (unit 1 polled every 500 ms) (level not compared in the invalid-level window; Cl not compared in analyzer silence/invalid windows and 0.5 s after) |
 | `frame-gap` | timing | 2 | zero broken frames (`st=SPLIT` in the HMI's monitor log) that the PLC caused |
 | `poll-period` | timing | 1 | units 3/4: median interval 200 ms +- 10%, p95 <= 260 ms (outside F2) |
 | `response-timeout` | timing | 1 | during F2, retries spaced 50..200 ms |

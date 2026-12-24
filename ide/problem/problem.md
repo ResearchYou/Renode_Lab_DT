@@ -264,10 +264,13 @@ when the run ends before that window or the window has no evidence:
 - `poll-coverage` — every unit is polled at >= 90 % of its scheduled rate (outside F2).
 - `register-map` — no request outside the register map (function code, address, value).
 - `hmi-heartbeat` — the HMI heartbeat advances by one on every HMI write, the mean gap is at most 1.15 s and no gap exceeds 1.5 s (alarm writes add beats between the regular 1 s slots).
-- `scada-mirror` — the HMI mirror (level ± 20 mm, Cl ± 0.05 mg/L, turbidity ± 0.20 NTU, flow
-  ± 5 %) agrees with plant truth in every 1 s sample (the level register is not compared during
-  the scripted invalid-level window, and the chlorine register is not compared while the
-  analyzer is silent or invalid and for 0.5 s after it).
+- `scada-mirror` — in every 1 s sample the HMI mirror value equals within its tolerance (level
+  ± 20 mm, Cl ± 0.05 mg/L, turbidity ± 0.20 NTU, flow ± 5 %) some value the plant had in
+  [t - allowed age, t]; the allowed age is one poll period of the source unit plus 30 % timing
+  slack and 50 ms exchange/HMI write: 0.31 s for level, Cl and turbidity (polled every 200 ms)
+  and 0.70 s for flow (polled every 500 ms) (the level register is not compared during the
+  scripted invalid-level window, and the chlorine register is not compared while the analyzer
+  is silent or invalid and for 0.5 s after it).
 - `frame-gap` — no broken frames (`st=SPLIT`) caused by the PLC; the two scripted 21 s / 22 s
   gaps aside.
 - `poll-period` — units 3 and 4: median read interval 200 ms ± 10 %, p95 <= 260 ms (outside F2).
