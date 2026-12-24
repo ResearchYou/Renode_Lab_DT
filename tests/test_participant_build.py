@@ -158,12 +158,33 @@ def test_readable_reference_makes_the_run_void(image: Image) -> None:
 
 
 @needs_root
+@pytest.mark.parametrize("step", ["west", "ninja"])
+def test_a_build_that_fails_for_the_starter_too_is_void(step: str, image: Image) -> None:
+    """Image gt21: the reference's build failed in CMake and was graded 1 of 10."""
+    tool = image.home / "bin" / step
+    works = image.home / "real" / step  # still builds the gateway
+    works.parent.mkdir()
+    shutil.move(tool, works)
+    only_tag = f'case "$*" in */build/gateway*) exec {works} "$@";; esac\n'
+    tool.write_text(f"#!/bin/sh\n{only_tag}echo broken platform; exit 1\n")
+    tool.chmod(0o755)
+    done = image.run(REFERENCE)
+    assert done.returncode == 3, done.stdout[-2000:] + done.stderr[-2000:]
+    results = image.results()
+    assert results["verdict"] == "void" and results["passed"] is False
+
+
+@needs_root
 def test_changed_trusted_file_fails_the_run_without_the_validator(image: Image) -> None:
     # No participant can do this; the fake `ninja` of the tag build stands in for a hole.
     ninja = image.home / "bin/ninja"
     hole = image.home / "firmware_seed/hole"
     hole.write_text("")
-    ninja.write_text(f"#!/bin/sh\necho changed >>{hole}\n")
+    works = image.home / "real/ninja"
+    works.parent.mkdir()
+    shutil.move(ninja, works)
+    ninja.write_text(f'#!/bin/sh\necho changed >>{hole}\nexec {works} "$@"\n')
+    ninja.chmod(0o755)
     hole.chmod(0o666)
     script = image.home / "scripts/participant_build.py"
     script.write_text(script.read_text().replace("(OUTPUT, SEED, LABKIT)", "(OUTPUT, LABKIT)"))

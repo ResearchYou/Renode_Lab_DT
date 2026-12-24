@@ -90,7 +90,7 @@ def test_build_script_inspects_the_tag_object_before_the_twin_can_start() -> Non
     script = (SCRIPTS / "participant_build.py").read_text(encoding="utf-8")
     steps = script[script.index("def tag_firmware"):script.index("def trusted_files_changed")]
     assert (
-        steps.index('["ninja", "-C", str(tag)]')
+        steps.index("zephyr_build(box, SNAPSHOT")
         < steps.index('"inspect-tag"')
         < steps.index('box.fetch("tag/zephyr/zephyr.elf"')
     )
