@@ -28,7 +28,9 @@ gw_e2e_result_t gw_e2e_validate(gw_e2e_t *state, uint8_t dlc, uint16_t data_id,
                                 const uint8_t data[8])
 {
     uint8_t counter;
+#ifndef MUT_NO_COUNTER
     uint8_t delta;
+#endif
 
     if (!state || !data) {
         return GW_E2E_DROP_DLC;

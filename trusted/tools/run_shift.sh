@@ -78,7 +78,7 @@ set -e
 RENODE_END="$(date +%s.%N)"
 
 python3 - "$OUT_DIR" "$SEED" "$SECONDS_RUN" "$GW_NAME" "$LEAKY" "$RENODE_RC" \
-    "$TOTAL_START" "$BUILD_END" "$RENODE_START" "$RENODE_END" <<'PY'
+    "$TOTAL_START" "$BUILD_END" "$RENODE_START" "$RENODE_END" "${CMAKE_OPTS[*]:-}" <<'PY'
 import json
 import re
 import sys

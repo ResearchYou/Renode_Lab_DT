@@ -19,33 +19,45 @@ target_include_directories(app PRIVATE . ${VG_COMMON})
 target_compile_definitions(app PRIVATE GW_PHASE_US=${GW_PHASE_US})
 
 set(GW_MUT_FLAGS "")
-foreach(pair
-        "no_crc;MUT_NO_CRC"
-        "no_counter;MUT_NO_COUNTER"
-        "no_dlc_crc_130_1a0;MUT_NO_DLC_CRC_130_1A0"
-        "no_timeout;MUT_NO_TIMEOUT"
-        "timeout_never_clears;MUT_TIMEOUT_NEVER_CLEARS"
-        "recover_after_one;MUT_RECOVER_AFTER_ONE"
-        "timeout_50ms;MUT_TIMEOUT_50MS"
-        "forward_all;MUT_FORWARD_ALL"
-        "use_body_pt_ids;MUT_USE_BODY_PT_IDS"
-        "speed_little_endian;MUT_SPEED_LITTLE_ENDIAN"
-        "speed_truncated_div;MUT_SPEED_TRUNCATED_DIV"
-        "packi_unsigned;MUT_PACKI_UNSIGNED"
-        "battlow_on_rounded;MUT_BATTLOW_ON_ROUNDED"
-        "brakewarn_never;MUT_BRAKEWARN_NEVER"
-        "period_60ms;MUT_PERIOD_60MS"
-        "counter_300_stuck;MUT_COUNTER_300_STUCK"
-        "doors_30ms_late;MUT_DOORS_30MS_LATE"
-        "doors_no_counter;MUT_DOORS_NO_COUNTER"
-        "echo_body;MUT_ECHO_BODY")
-    list(GET pair 0 mut_name)
-    list(GET pair 1 mut_flag)
-    if(GW_MUT STREQUAL mut_name)
-        list(APPEND GW_MUT_FLAGS ${mut_flag}=1)
-    endif()
-endforeach()
-if(NOT GW_MUT STREQUAL "none" AND NOT GW_MUT_FLAGS)
+if(GW_MUT STREQUAL "no_crc")
+    list(APPEND GW_MUT_FLAGS MUT_NO_CRC=1)
+elseif(GW_MUT STREQUAL "no_counter")
+    list(APPEND GW_MUT_FLAGS MUT_NO_COUNTER=1)
+elseif(GW_MUT STREQUAL "no_dlc_crc_130_1a0")
+    list(APPEND GW_MUT_FLAGS MUT_NO_DLC_CRC_130_1A0=1)
+elseif(GW_MUT STREQUAL "no_timeout")
+    list(APPEND GW_MUT_FLAGS MUT_NO_TIMEOUT=1)
+elseif(GW_MUT STREQUAL "timeout_never_clears")
+    list(APPEND GW_MUT_FLAGS MUT_TIMEOUT_NEVER_CLEARS=1)
+elseif(GW_MUT STREQUAL "recover_after_one")
+    list(APPEND GW_MUT_FLAGS MUT_RECOVER_AFTER_ONE=1)
+elseif(GW_MUT STREQUAL "timeout_50ms")
+    list(APPEND GW_MUT_FLAGS MUT_TIMEOUT_50MS=1)
+elseif(GW_MUT STREQUAL "forward_all")
+    list(APPEND GW_MUT_FLAGS MUT_FORWARD_ALL=1)
+elseif(GW_MUT STREQUAL "use_body_pt_ids")
+    list(APPEND GW_MUT_FLAGS MUT_USE_BODY_PT_IDS=1)
+elseif(GW_MUT STREQUAL "speed_little_endian")
+    list(APPEND GW_MUT_FLAGS MUT_SPEED_LITTLE_ENDIAN=1)
+elseif(GW_MUT STREQUAL "speed_truncated_div")
+    list(APPEND GW_MUT_FLAGS MUT_SPEED_TRUNCATED_DIV=1)
+elseif(GW_MUT STREQUAL "packi_unsigned")
+    list(APPEND GW_MUT_FLAGS MUT_PACKI_UNSIGNED=1)
+elseif(GW_MUT STREQUAL "battlow_on_rounded")
+    list(APPEND GW_MUT_FLAGS MUT_BATTLOW_ON_ROUNDED=1)
+elseif(GW_MUT STREQUAL "brakewarn_never")
+    list(APPEND GW_MUT_FLAGS MUT_BRAKEWARN_NEVER=1)
+elseif(GW_MUT STREQUAL "period_60ms")
+    list(APPEND GW_MUT_FLAGS MUT_PERIOD_60MS=1)
+elseif(GW_MUT STREQUAL "counter_300_stuck")
+    list(APPEND GW_MUT_FLAGS MUT_COUNTER_300_STUCK=1)
+elseif(GW_MUT STREQUAL "doors_30ms_late")
+    list(APPEND GW_MUT_FLAGS MUT_DOORS_30MS_LATE=1)
+elseif(GW_MUT STREQUAL "doors_no_counter")
+    list(APPEND GW_MUT_FLAGS MUT_DOORS_NO_COUNTER=1)
+elseif(GW_MUT STREQUAL "echo_body")
+    list(APPEND GW_MUT_FLAGS MUT_ECHO_BODY=1)
+elseif(NOT GW_MUT STREQUAL "none")
     message(FATAL_ERROR "unknown GW_MUT=${GW_MUT}")
 endif()
 if(GW_MUT_FLAGS)
