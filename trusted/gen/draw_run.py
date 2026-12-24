@@ -17,7 +17,8 @@ can be graded on is used, so a seed always names the same run. Why a candidate i
   quiet     no working station has a noise excursion of at least MIN_EXCURSION samples at or above
             ratio 4.0 before its P, so a detector without the confirmation rule would pass.
 
-Also drawn: the noise floor of every station (quake_gen.py), the station with the dead sensor and the first superframe of the beacon gap (F5).
+Also drawn: the noise floor of every station (quake_gen.py), the station with the dead sensor and
+the first superframe of the beacon gap (F5).
 The gap starts one superframe after a heartbeat superframe and is a whole number of heartbeat
 periods long, so the last missing beacon is always that of a heartbeat superframe and the
 longest holdover is always measured.

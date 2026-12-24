@@ -1,0 +1,10 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -410,7 +410,6 @@
+     ARG_UNUSED(p3);
+ 
+     for (;;) {
+-        k_usleep(TICK_US);
+         if (!netclock.synced) {
+             continue;
+         }

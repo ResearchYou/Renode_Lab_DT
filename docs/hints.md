@@ -128,7 +128,7 @@ intact in the next superframe, and S1's PICK, which is never acknowledged, exact
   changing `seq` on retransmission, sending outside the slot or past 15 bytes, and
   putting local time in HEARTBEAT instead of network time.
 - A thread that polls the clock or a register without sleeping keeps the run from finishing: it is
-  then a failed run (`heartbeat-rate` says how far it came), not a void one.
+  then a failed run (`run-completes` says how far it came), not a void one.
 - Anything in `main.c`/`quakenet.h` outside the TODO functions: the radio parser, frame
   helpers, band-pass cascade, slot scheduler and `process_sample()` glue are already
   correct; changing the protocol or TDMA layout fails checks.

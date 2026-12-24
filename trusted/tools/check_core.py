@@ -191,12 +191,6 @@ def parse_log(path: Path) -> list[Frame]:
     return parse_log_lines(read_lines(path))
 
 
-def last_beacon_s(lines: list[str]) -> float | None:
-    """Virtual time (s) of the last beacon n7 logged."""
-    return next((f.t_us / 1e6 for f in reversed(parse_log_lines(lines))
-                 if f.tx and f.type == "BEACON"), None)
-
-
 def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None:
     """Raise unless n7 ran to the end, sent its beacons and played the faults of the truth file.
 

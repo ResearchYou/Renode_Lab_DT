@@ -26,12 +26,7 @@ import draw_run  # noqa: E402
 import replay  # noqa: E402
 
 ROOT = s.TOOLS.parents[1]
-LABKIT = next((p for p in (Path("/opt/labkit"),
-                           Path.home() / "Renode_Lab_DT-factory/factory/kit")
-               if (p / "labkit/hostjudge.py").is_file()), None)
-if LABKIT is None:
-    pytest.skip("labkit 1.4 is not on this machine", allow_module_level=True)
-os.environ["LABKIT_DIR"] = str(LABKIT)
+pytest.importorskip("labkit.completion", reason="labkit 1.5 is not on this machine")
 import grade  # noqa: E402
 
 
@@ -90,6 +85,16 @@ def test_no_constant_noise_rms_passes(run_dir: Path, tmp_path: Path) -> None:
         assert not verdicts(log, run_dir)["sensor-health"], rms
 
 
+def test_a_run_cut_short_is_void(run_dir: Path, tmp_path: Path) -> None:
+    """Evidence audit X1: a log that ends early was judged, and passed all but one check."""
+    copy = shutil.copytree(run_dir, tmp_path / "run")
+    lines = (run_dir / "n7.log").read_text().splitlines(keepends=True)
+    for share in (0.25, 0.5, 0.9, 0.97, 0.995):
+        (copy / "n7.log").write_text("".join(lines[:int(share * len(lines))]))
+        doc = cc.judge(copy / "n7.log", copy / "truth.json", copy)
+        assert doc["void"] and "incomplete" in doc["void"]["text"] or share < 0.6 and doc["void"]
+
+
 def test_missing_samples_and_a_crash_are_void(run_dir: Path, tmp_path: Path,
                                               monkeypatch: pytest.MonkeyPatch) -> None:
     doc = cc.judge(run_dir / "n7.log", run_dir / "truth.json", tmp_path)
@@ -113,7 +118,7 @@ def report(tmp_path: Path, drop: str | None = None, fail: str | None = None,
                **({"expected": "a", "actual": "b", "at": 3.0} if i == fail else {})}
               for i in cc.CHECKS if i != drop]
     results = grade.Results(grade.SCENARIO_ID, grade.SCENARIO_TITLE)
-    for i in ("native-tests", "build", "trusted-inputs"):
+    for i in ("native-tests", "build", "trusted-inputs", "run-completes"):
         grade.add_check(results, i, True, "d")
     grade.add_run_checks(results, {"void": void, "checks": checks})
     code = results.write(tmp_path)
@@ -122,9 +127,9 @@ def report(tmp_path: Path, drop: str | None = None, fail: str | None = None,
 
 def test_pass_and_fail(tmp_path: Path) -> None:
     code, doc = report(tmp_path)
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 17)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 18)
     code, doc = report(tmp_path, fail="retransmit")
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (1, "fail", 16)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (1, "fail", 17)
     row = next(c for c in doc["checks"] if c["id"] == "retransmit")
     assert (row["expected"], row["actual"], row["at"]) == ("a", "b", [3.0]) and row["see"]
 
@@ -143,7 +148,7 @@ def test_the_validators_own_void_is_reported(tmp_path: Path) -> None:
 
 def test_scenario_yaml_lists_the_checks_of_the_report() -> None:
     ids = list(grade.CHECKS)
-    assert set(cc.CHECKS) | {"native-tests", "build", "trusted-inputs"} == set(ids)
+    assert set(cc.CHECKS) | {"native-tests", "build", "trusted-inputs", "run-completes"} == set(ids)
     listed = re.findall(r"^  - ([a-z0-9-]+)$",
                         (ROOT / "scenario.yaml").read_text().split("checks:")[1], re.M)
     assert sorted(listed) == sorted(ids)
@@ -169,8 +174,8 @@ def test_the_statement_gives_the_validators_limits() -> None:
               cc.HEARTBEAT_TOL_US == 100_000, "at most 4.1 s after its first beacon":
               cc.SYNC_DELAY_US + cc.HEARTBEAT_PERIOD_US + cc.HEARTBEAT_TOL_US == 4_100_000,
               "at most 15 bytes": cc.STATION_FRAME_MAX == 15, "below 50 ug": cc.RMS_FLAT_UG == 50,
-              "within 20 % of the RMS": cc.RMS_TOL == 0.2, "compared from 25 s on":
-              cc.RMS_FROM_US == 25_000_000, "first 10 s after boot":
+              "within 20 % of the RMS": cc.RMS_TOL == 0.2, "compared from 10 s on":
+              cc.RMS_FROM_US == 10_000_000, "first 10 s after boot":
               cc.HEALTH_DELAY_US == 10_000_000, "at most **3** retransmissions":
               cc.MAX_RETRANSMITS == 3, "40 consecutive beacons": draw_run.F5_SKIPS == 40}
     assert not [phrase for phrase, right in limits.items() if not right or phrase not in text]
@@ -216,14 +221,19 @@ run = base / "work/run"
 if (base / "no-renode").exists():
     sys.exit(5)
 lines = flow.good(run, flow.cc.load_truth(run / "truth.json"))
-if (base / "stall").exists():
+stall, dead, early = ((base / name).exists() for name in ("stall", "dead", "early"))
+if stall or early:
     lines = lines[:200]
-if (base / "dead").exists():
+if dead:
     lines = []
 (run / "n7.log").write_text("\\n".join(lines) + "\\n")
 flow.s.write_transmitters(lines, run)
-if (base / "stall").exists() or (base / "dead").exists():
+while stall:
+    pass
+if dead:
     time.sleep(60)
+if not early:
+    print(next(ln for ln in Path(sys.argv[-1]).read_text().splitlines() if ln.startswith("echo"))[6:-1])
 """
 
 
@@ -267,7 +277,7 @@ needs_reference = pytest.mark.skipif(not REFERENCE.is_dir(), reason="no referenc
 @needs_reference
 def test_the_reference_passes_and_its_build_sees_nothing(base: Path) -> None:
     code, doc, err = run_grade(base, REFERENCE)
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 17), (doc, err)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 18), (doc, err)
     log = (base / "out/build.log").read_text()
     assert log.splitlines()[0] == "61234" and log.lower().count("permission denied") == 3
     assert err.index("host suite") < err.index("draw the run of seed 3")
@@ -280,7 +290,7 @@ def test_a_red_build_or_host_suite_ends_the_run(base: Path) -> None:
     code, doc, _err = run_grade(base, ROOT / "firmware")
     found = states(doc)
     assert code == 1 and found.pop("native-tests") is False and found.pop("build") is True
-    assert set(found.values()) == {"not run"} and doc["score"]["possible"] == 17
+    assert set(found.values()) == {"not run"} and doc["score"]["possible"] == 18
     assert not doc["task"]["regressions"]
     (base / "fail-build").touch()
     code, doc, _err = run_grade(base, ROOT / "firmware")
@@ -306,20 +316,20 @@ def test_a_link_for_an_elf_and_a_changed_file_fail(base: Path) -> None:
 
 @needs_ns
 @needs_reference
-def test_a_run_the_stations_stalled_fails_and_a_broken_platform_is_void(base: Path) -> None:
-    (base / "stall").touch()
-    code, doc, _err = run_grade(base, REFERENCE, RENODE_TIMEOUT="15")
+def test_who_ended_the_run_decides_between_failed_and_void(base: Path) -> None:
+    (base / "stall").touch()  # uses processor time without end: the stations never sleep
+    code, doc, _err = run_grade(base, REFERENCE, QN_CPU_BUDGET="4", RENODE_TIMEOUT="60")
     found = states(doc)
-    assert (code, doc["verdict"], found["heartbeat-rate"]) == (1, "fail", False)
-    assert found["pick-accuracy"] == "not run"
+    assert (code, doc["verdict"], found["run-completes"]) == (1, "fail", False)
+    assert found["heartbeat-rate"] == "not run" and doc["score"]["possible"] == 18
     (base / "stall").unlink()
-    (base / "dead").touch()
-    code, doc, _err = run_grade(base, REFERENCE, RENODE_TIMEOUT="15")
-    assert code == 3 and "n7 did not send a beacon" in doc["infrastructure_error"]["text"]
-    (base / "dead").unlink()
-    (base / "no-renode").touch()
-    code, doc, _err = run_grade(base, REFERENCE)
-    assert code == 3 and "exit status 5" in doc["infrastructure_error"]["text"]
+    for flag, text in (("dead", "wall clock limit"), ("early", "stopped before its end marker"),
+                       ("no-renode", "exit code 5")):
+        (base / flag).touch()
+        code, doc, _err = run_grade(base, REFERENCE, QN_CPU_BUDGET="4", RENODE_TIMEOUT="8")
+        assert code == 3 and text in doc["infrastructure_error"]["text"], (flag, doc["summary"])
+        assert not [c for c in doc["checks"] if c["passed"] is False]
+        (base / flag).unlink()
     (base / "harness").chmod(0o755)
     code, doc, _err = run_grade(base, REFERENCE)
     assert code == 3 and "can read" in doc["infrastructure_error"]["text"]

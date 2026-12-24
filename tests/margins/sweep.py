@@ -7,7 +7,8 @@ For every seed the script draws the run as the harness does (trusted/gen/draw_ru
 station's stream to that tree's own quakenet.c (tests/margins/pick_sim.c) and prints the pick
 error against the true P arrival. --raw takes every drawn event, without the qualification of
 draw_run.py: what a correct station would meet if any event were accepted. Clock error, slot
-waiting and the radio are not modelled: they need the network run.
+waiting and the radio are not modelled: they need the network run. Outside the image set LABKIT_DIR
+(gen_resc.py needs labkit).
 """
 
 from __future__ import annotations
@@ -75,7 +76,7 @@ def main() -> int:
     limit = draw_run.PICK_LIMIT_MS
     with tempfile.TemporaryDirectory() as tmp:
         exe = build(args.station.resolve(), Path(tmp))
-        with Pool() as pool:
+        with Pool(4) as pool:
             runs = pool.map(partial(one, exe, args.raw), range(1, args.seeds + 1))
     failing = dead_picks = missing = 0
     errors: list[float] = []

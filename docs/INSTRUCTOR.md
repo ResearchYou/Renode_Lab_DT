@@ -19,20 +19,29 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 | `no-false-pick` (2) | the same, and the order of sending and arrival | station / generator, n7 | As above |
 | `sensor-health` (1) | status bit 0 and `rms_ug` against the generated samples | station / generator | The claim yes. The noise floors of a run differ by more than the 20 % allows, so no constant passes |
 | `retransmit` (1) | receive times, `seq` and CRC in `n7.log`; the faults n7 logged | n7 | No |
+| `run-completes` (1) | processor time of Renode, its end marker (a random word), n7's last beacon | labkit, n7 | Only by never sleeping, which fails it |
 
-**0 of 10** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
+**0 of 11** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
 follows the kit's order: participant code runs as uid 61234 in `labkit.sandbox`, a red build or host
 suite ends the run (the rest is "not run"), everything of that user is killed, the trusted files are
 compared, and only then is the seed drawn. A replay with `QN_SEED` on the pod's command line is
 readable in `/proc` during the build: use replays to look into a run, not to grade one.
 
-**Void or failed.** Void: Renode ended with an error, n7's boot line, beacons or faults are not those
-of `truth.json` (so also a log cut short), the transmitters' records are missing, labkit's sandbox
-cannot be set up. Failed: Renode did not finish within `RENODE_TIMEOUT` (1100 s, five times the
-reference on a free node) although n7 was sending beacons. A station that polls the clock in a loop
-does that, and could otherwise void a bad run for the asking. A node five times too slow would be
-blamed on the participant: look at the wall time in the log before you accept such a failure. Give the
-pod at least 1500 s, or it ends before the verdict.
+Evidence audit (lane X1, on 09be3d5), checked again on this tree with the transmitters' records in
+step: silence at the start or the end fails `heartbeat-rate`; a frozen `seq` too; a noise RMS that is
+constant, or measured once, fails `sensor-health` (it is compared from 10 s to the end, while the
+truck and the event move it); a log cut at 25 to 99.5 % is void. Not judged, and the statement says so:
+status bit 2 and the peak acceleration in the PICK.
+
+**Void or failed** follows labkit's rule (`labkit.completion`, 1.5.0). Failed (`run-completes`): Renode
+used up its processor budget, 820 s or three times the reference's; that is a station that polls the
+clock in a loop, and a loaded node does not add to it. Also failed: Renode reached its end marker and
+n7 did not. Void: the wall clock limit (1300 s), a crash, no end marker, beacons or faults of n7 that
+are not those of `truth.json`, missing records of the transmitters, a sandbox that cannot be set up. A
+second void run of the same ELF is marked `void-repeated`. The budget rests on whole pods, build
+included: 274 s (qn05) and 239 s (qn08, the tree before this rule: reference at seed 1, 16 of 16
+points, 946 MiB). The container's output has Renode's own figure after "renode:". Give the pod 2 GiB
+and, for a firmware that may not end, 1800 s.
 
 Closed: Renode models the crystal's drift on the NVIC clock only, and TIM1 to TIM14 count true time,
 so a station could take its rate from TIM2 (`tests/mutations/rate-from-tim2.patch`). `gen_resc.py`
@@ -59,7 +68,7 @@ has not run this tree yet. Margin = (limit - worst) / limit.
 | heartbeat 2 s +- 100 ms | "every 2 s (at most 100 ms early or late)" | 1 ms | 1 ms | 99 % |
 | first heartbeat 4.1 s | "at most 4.1 s after its first beacon" | 2 s | 2 s | 50 % |
 | dead sensor 10 s | "must report 0 from then on" | first heartbeat, 2 s | the same | 80 % |
-| RMS +- 20 % | "within 20 % of the RMS of the station's last 500 samples" | not checked in qn07 | 2.7 % simulated | 86 % |
+| RMS +- 20 % | "within 20 % of the RMS of the station's last 500 samples" | not checked in qn07 | 0.14 % outside the range of the last 0.3 s, simulated | 99 % |
 | flat RMS 50 ug | "below 50 ug at the dead sensor" | 0 | 0; a working sensor has 600 or more | 100 % |
 | retransmissions 3 | "at most **3** retransmissions" | no stimulus in qn07 | exact | count |
 
@@ -86,9 +95,10 @@ P crosses within a few samples), re-arm ratio (the glue sends the first PICK onl
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 48 patches, every one of the nine checks on the firmware has at
-least one that fails it alone. [redteam](../redteam/README.md): two trees that pass qn07's
-`check_core.py` without reading the sensor. Nothing of either has run on Renode.
+[tests/mutations](../tests/mutations/README.md): 49 patches; every check except
+`trusted-inputs` (a matter of the build, not of the firmware) has at least one that fails it
+alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
+the sensor. Nothing of either has run on Renode.
 
 ## Size and levels
 
@@ -111,7 +121,15 @@ recipe. A level 2 (`QN_LEVEL=2`), designed and **not implemented**, by function 
 | `serve_slot` | write | write | 31 |
 
 About 241 lines. New stimuli it needs: junk bytes and a truncated beacon from n7 (a parser that never
-resynchronises), and a second noise level. It needs its own starter, statement and host suite.
+resynchronises); the second noise level is there now. It needs its own starter, statement and host
+suite, and its own image: a starter that holds level 1's solution must not be in level 1's.
+
+**One decision is open.** If level 1's reference is to be level 2's starter, as in the other
+scenarios, this table does not work: `qn_sync_*`, `qn_detector_step` and `serve_slot` are in it
+already, 117 of the 241 lines. Either level 2 starts from level 1's reference with these functions
+taken out again, or it asks for something on top. The station half of the full level fits the second:
+the peak acceleration of the PICK and the `AMP` frame with Pd, which n7 logs and `truth.json` has
+(`pd_true_cm`) already, and a parser that survives junk and cut beacons.
 
 ## Known limits
 

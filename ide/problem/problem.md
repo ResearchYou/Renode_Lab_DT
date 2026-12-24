@@ -303,8 +303,9 @@ this core lab.
 
 ## The checks and scoring
 
-Three checks look at your code and its build, seven at the radio. Those seven are judged only from the log of
-the trusted n7 sniffer (its receive times are the true ones) against the event's truth file:
+Three checks look at your code and its build, one at the run as a whole, seven at the radio. Those
+seven are judged from the log of the trusted n7 sniffer (its receive times are the true ones) against
+the event's truth file; a record of what each station's radio sent tells who sent a frame:
 
 - `build` (build, weight 1): the Zephyr `stm32f4_disco` ELF builds.
 - `native-tests` (build, weight 1): your `src/quakenet.c` compiles without a warning and gives the
@@ -312,6 +313,8 @@ the trusted n7 sniffer (its receive times are the true ones) against the event's
   `firmware/tests/test_quakenet.c`; some numbers in them are drawn per run.
 - `trusted-inputs` (security, weight 1): nothing that ran during your build or the host suite has
   changed the grader's files.
+- `run-completes` (robustness, weight 1): the emulation gets to 45 s. Firmware that never sleeps
+  uses up its processor time before that.
 - `heartbeat-rate` (functional, weight 1): every station sends a HEARTBEAT every 2 s (at most
   100 ms early or late), the first one at most 4.1 s after its first beacon, until the end, each
   with its `seq`.
@@ -334,12 +337,12 @@ the trusted n7 sniffer (its receive times are the true ones) against the event's
   acknowledged PICK is not repeated.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
-passing checks (of 17). A build or a host suite that fails ends the run there: the emulated
+passing checks (of 18). A build or a host suite that fails ends the run there: the emulated
 network does not start and the checks after it are reported as **not run**. Their weights still
 count in the total. A failed check prints what it saw, for example `S1 no HEARTBEAT` or
 `S6 (dead sensor) status bit 0 = 1 at t=...` (`t` is network time in microseconds). If the
 platform could not judge a run, the run is **void**: nothing is passed or failed; run again. A run
-that your firmware keeps from finishing in time (a thread that never sleeps) is failed, not void.
+that your firmware keeps from finishing is failed (`run-completes`), not void.
 
 A wrong PICK also gets a line of evidence: the specified detector, replayed by the organisers on
 that station's samples around your PICK.

@@ -193,6 +193,7 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | `native-tests` | build | 1 | every case of the host suite right, judged outside the participant's process (`hostsuite.py`) |
 | `build` | build | 1 | both ELFs build |
 | `trusted-inputs` | security | 1 | the grader's files are unchanged after the build and the host suite |
+| `run-completes` | robustness | 1 | Renode reaches 45 s and n7 its last beacons, within three times the reference's processor time |
 | `tdma-discipline` | timing | 3 | every station frame is intact, at most 15 bytes, starts in its own slot, its air time ends in it (the first frame of the slot), and the station it names sent it (`n<k>.radio`) |
 | `sync-accuracy` | timing | 3 | HEARTBEAT time within 2 ms of n7's true first-byte time from 2 s after a station's first beacon, also during F5; status bit1 = 1 |
 | `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end, with `seq` = superframe / 10 |
@@ -227,8 +228,8 @@ Over the whole event range the warning time is 20-29 s for a correct centre.
   kills what that uid left running, compares its own files with what they were, and only then
   runs `trusted/gen/draw_run.py`. The report prints the seed. A red build or host suite ends
   the run there.
-- A run that Renode does not finish in time although n7 ran is failed; one that ends without all
-  of n7's beacons is void.
+- A run that uses up its processor budget is failed (`run-completes`); one that the wall clock or a
+  crash ends, or that lacks one of n7's beacons, is void.
 - `draw_run.py` accepts only events that the specified detector picks within 75 ms at every
   working station: of 400 raw draws, 151 (38 %) failed a correct station.
 - n7 is trusted: it timestamps every frame with true virtual time. The participant machines can
