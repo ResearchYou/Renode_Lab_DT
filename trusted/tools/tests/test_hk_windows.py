@@ -47,6 +47,15 @@ def test_window_names_and_order_match_section_5() -> None:
     ]
 
 
+def test_level1_report_windows_have_no_dump_window() -> None:
+    names = [st["name"] for st in hk_windows.windows("", level=1)]
+    assert "dump-7.0" not in names
+    assert names == [
+        "nominal", "science1", "cal-3.0", "cal-3.5", "cal-4.0", "burst", "after-burst",
+        "science2", "end",
+    ]
+
+
 def test_nominal_window_counts_hk_and_zero_late() -> None:
     st = by_name(log_lines([50, 100, 199]))["nominal"]
     assert st["hk"] == 3 and st["late"] == 0 and st["missing"] == 0

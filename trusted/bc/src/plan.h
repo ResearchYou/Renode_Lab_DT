@@ -9,11 +9,12 @@
  * The rest of the plan (CAL, the command burst, DUMP_LOG and TRACE) depends on the scenario
  * level, CONFIG_HALO_LEVEL (Kconfig, default 2):
  *
- *   level 2: CAL at 3.0, 3.5, 4.0 and 8.5 s; the command burst of 128 CMD: ids 1-123 from
- *            6.0 s one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating) and ids 124-128
- *            as five TRACE requests at 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; TRACE at 9.5 s.
- *   level 1: CAL at 3.0, 3.5 and 4.0 s; the burst of 12 CMD from 6.0 s one every 30 ms
- *            (NOP, CAL repeating, no PARAM_SET); no DUMP_LOG; TRACE at 9.5 s.
+ *   level 2: CAL at 3.0, 3.5, 4.0 and 8.5 s; the command burst of 128 CMD: ids 1-113 from
+ *            6.0 s one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating) and ids 114-128
+ *            as 15 TRACE requests one every 1.6 ms from 7.4995 s; DUMP_LOG at 7.0 and 8.6 s;
+ *            TRACE at 9.5 s.
+ *   level 1: CAL at 3.0, 3.5 and 4.0 s; the burst of 12 TRACE requests from 6.0 s one every
+ *            1.6 ms (no PARAM_SET); no DUMP_LOG; TRACE at 9.5 s.
  */
 #ifndef PLAN_H
 #define PLAN_H
@@ -21,7 +22,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <zephyr/kernel.h>
+/* Phase of every uplink command relative to the SYNC grid, in microseconds (0..9999). The
+ * trusted harness sets it from the run's HALO_PHASE_US environment variable; the default 0 is
+ * the original timeline. It shifts command stamps only, never the SYNC grid or the checks. */
+#ifndef HALO_PHASE_US
+#define HALO_PHASE_US 0u
+#endif
 
 #define PLAN_BLOCK_COUNT 258u
 #define PLAN_FIRST_PASS 8u
@@ -42,7 +48,7 @@
 #if CONFIG_HALO_LEVEL == 1
 #define PLAN_CAL_COUNT 3u
 #define PLAN_CMD_COUNT 12u
-#define PLAN_CMD_STEP_US 30000u
+#define PLAN_CMD_STEP_US 1600u /* TRACE requests covering the 6.0-6.018 s frame */
 #define PLAN_DUMP_LOG_COUNT 0u
 #define PLAN_DUMP_LOG_FIRST_US 0u
 #define PLAN_DUMP_LOG_SECOND_US 0u
@@ -53,8 +59,9 @@
 #define PLAN_DUMP_LOG_COUNT 2u
 #define PLAN_DUMP_LOG_FIRST_US 7000000u
 #define PLAN_DUMP_LOG_SECOND_US 8600000u
-#define PLAN_TAIL_TRACE_FIRST 123u /* ids 124..128 are TRACE requests */
-#define PLAN_TAIL_TRACE_US 7499500u /* on the 500 us grid, just before the 7.5 s SYNC */
+#define PLAN_TAIL_TRACE_FIRST 113u /* ids 114..128 are TRACE requests */
+#define PLAN_TAIL_TRACE_US 7499500u /* first TRACE just before the 7.5 s SYNC */
+#define PLAN_TAIL_TRACE_STEP_US 1600u /* successive TRACE requests cover the frame */
 #endif
 
 /* One command of the burst: its op, and the PARAM_SET index (PLAN_SET_NO_INDEX otherwise). */
@@ -75,5 +82,12 @@ int32_t plan_cal_correction(uint16_t id);
 void plan_build_events(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN_CMD_COUNT],
                        struct plan_cmd cmds[PLAN_CMD_COUNT],
                        uint32_t dump_t_us[PLAN_DUMP_LOG_COUNT], uint32_t *trace_t_us);
+
+/* Same, with an explicit phase in microseconds added to every uplink command (CAL, burst CMD,
+ * DUMP_LOG, TRACE); phase 0 gives the unchanged plan. */
+void plan_build_events_phase(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN_CMD_COUNT],
+                             struct plan_cmd cmds[PLAN_CMD_COUNT],
+                             uint32_t dump_t_us[PLAN_DUMP_LOG_COUNT], uint32_t *trace_t_us,
+                             uint32_t phase_us);
 
 #endif

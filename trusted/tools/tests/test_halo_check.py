@@ -117,7 +117,19 @@ def test_hk_deadline_names_late_frames() -> None:
     lines[4] = hk_line(51, 602_200, 2200)
     ok, detail = run(lines)["hk-deadline"]
     assert not ok
-    assert "50 by 4.1 ms" in detail and "51 by 2.2 ms" in detail
+    assert "50 by 4.1 ms" not in detail
+    assert "50 at 0.59 s, CAL request at 3.00 s, by 4.1 ms" in detail
+    assert "51 at 0.60 s, CAL request at 3.00 s, by 2.2 ms" in detail
+
+
+def test_hk_deadline_names_the_trace_request_near_frame_941() -> None:
+    lines = base()
+    # Frame 941 is at 9.50 s; a 2.5 ms HK there is late and nearest the 9.50 s TRACE request.
+    lines.append(sync_line(941, 9_500_000))
+    lines.append(hk_line(941, 9_502_500, 2500))
+    ok, detail = run(lines)["hk-deadline"]
+    assert not ok
+    assert "941 at 9.50 s, TRACE request at 9.50 s, by 2.5 ms" in detail
 
 
 def test_hk_deadline_fails_on_missing_hk() -> None:
@@ -356,6 +368,28 @@ def test_uplink_passes_when_every_cmd_is_acked_in_order_with_matching_crc() -> N
     ok, detail = run(uplink_log())["uplink"]
     assert ok, detail
     assert "2 CMD" in detail
+
+
+def test_ack_uses_arrival_time_for_hk_ordering_not_the_cmd_stamp() -> None:
+    # A CMD sent before an HK but acked after it: the HK may still carry the previous table,
+    # because the BC had not received the ACK when the HK was built. The ACK line's prefix t=
+    # is the arrival and its trailing t_us= is the CMD's send stamp.
+    table = halo_ref.params_init()
+    cal = halo_ref.cal_init()
+    crc0 = halo_ref.params_crc(table, cal)
+    arg1 = (1 << 24) | 0x123456
+    halo_ref.params_set(table, arg1)
+    crc1 = halo_ref.params_crc(table, cal)
+    lines = [
+        sync_line(50, 590_000),
+        hk_pcrc_line(50, 590_300, 300, crc0),
+        cmd_line(1, halo_ref.OP_PARAM_SET, arg1, 600_000),
+        f"HALO_EV t=600_900 ack id=1 status=0 crc={crc1:04x} want={crc1:04x} t_us=600_000",
+        sync_line(51, 600_000),
+        hk_pcrc_line(51, 600_300, 300, crc0),
+    ]
+    ok, detail = run(lines)["uplink"]
+    assert ok, detail
 
 
 def test_uplink_fails_on_a_wrong_ack_crc_naming_the_id() -> None:

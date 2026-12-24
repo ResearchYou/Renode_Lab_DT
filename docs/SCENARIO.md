@@ -217,16 +217,22 @@ The three bugs (all in participant code, none commented):
   commands: `execute_cmd()` runs in the ISR (TRACE builds and queues a 64-event reply there),
   and every ACK calls `params_crc()`, which recomputes the 512-byte CRC-16 over the parameter
   and calibration tables on demand in the ISR. `params_persist()`'s 4 KB image CRC-32 is dead
-  (its result is never read). With the mutex/short-section fix alone, frames 741 (6.8 ms, the
-  five TRACE requests at 7.5 s) and 941 (2.0 ms, TRACE at 9.5 s) are late and `hk-latency`
-  fails at p99 1.0 ms, max 6.8 ms (`hc12-pmin-l2`); in the starter the CAL stalls mask the
-  burst. Fix: the ISR queues the bytes or frames (`k_msgq`, ring buffer) and an `uplink`
-  thread below `bus_sched` executes them; ACKs may take up to 50 ms.
+  (its result is never read). Calling a mutex from the ISR is also not legal in stock Zephyr:
+  Zephyr 4.4.1 `kernel/mutex.c` asserts `__ASSERT(!arch_is_in_isr(), "mutexes cannot be used
+  inside ISRs");` in `z_impl_k_mutex_lock()`/`z_impl_k_mutex_unlock()`, and
+  `doc/kernel/services/synchronization/mutexes.rst` says "Mutex objects are *not* designed for
+  use by ISRs." The starter's `execute_cmd()` calls `logbook_add_cmd()` -> `logbook_put()` ->
+  `k_mutex_lock(&log_lock, K_FOREVER)` inside `halolink_isr()`, which works here only by
+  accident (uncontended lock); it belongs to B3 and is fixed by moving command execution to
+  the uplink thread. With the mutex/short-section fix alone, the TRACE burst around 7.5 s
+  and the TRACE at 9.5 s make HK late (`hc12-pmin-l2`, and the phase sweep measured the hull at 8 phases); in the starter the CAL stalls mask the burst. Fix: the ISR queues the
+  bytes or frames (`k_msgq`, ring buffer) and an `uplink` thread below `bus_sched` executes
+  them; ACKs may take up to 50 ms.
 
-Level 1 (course lab): no DUMP_LOG in the plan, command burst at one CMD per 30 ms without
+Level 1 (course lab): no DUMP_LOG in the plan, 12 TRACE requests one every 1.6 ms without
 PARAM_SET; the starter fails `hk-deadline` and `hk-latency` (`hc12-starter-l1`). Level 2
-(hackathon): adds the dense PARAM_SET burst and DUMP_LOG and ships all three
-(`hc12-starter-l2`).
+(hackathon): adds the dense PARAM_SET burst, DUMP_LOG and 15 tail TRACE requests covering
+the 7.5 s frame, and ships all three (`hc12-starter-l2`).
 
 ## 5. The flight plan (trusted, BC schedule, `trusted/bc/plan.c`)
 
@@ -236,7 +242,7 @@ PARAM_SET; the starter fails `hk-deadline` and `hk-latency` (`hc12-starter-l1`).
 | 0.5-2.0 s | nominal: SYNC, meteo, 1 SCI every 200 ms |
 | 2.0-6.0 s | science pass: 1 SCI every 20 ms (200 blocks, telemetry at 40-60 % CPU) |
 | 3.0, 3.5, 4.0 s | CAL (B1 window) |
-| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: 12 CMD, one per 30 ms, no PARAM_SET); at level 2 ids 124-128 are five TRACE requests sent together at 7.4995 s, on the 7.5 s SYNC |
+| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: 12 TRACE requests, no PARAM_SET, one per 1.6 ms from 6.0 s); at level 2 ids 114-128 are 15 TRACE requests one per 1.6 ms from 7.4995 s, covering the 7.5 s frame |
 | 7.0 s | DUMP_LOG (level 2 only) |
 | 8.0-9.0 s | science pass 2 with a CAL at 8.5 s and a DUMP_LOG at 8.6 s (level 2) |
 | 9.5 s | TRACE |
@@ -260,7 +266,7 @@ about 41 % of raw after the shipped coder).
 | Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
 | Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c`; section 3a gives the full 2048-sample coder contract |
 | Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
-| Command burst | level 2: 128 CMD, ids 1-123 one every 3 ms from 6.0 s and ids 124-128 five TRACE requests at 7.4995 s; level 1: 12 CMD, one every 30 ms, NOP/CAL only | `trusted/bc/src/plan.c` |
+| Command burst | level 2: 128 CMD, ids 1-113 one every 3 ms from 6.0 s and ids 114-128 fifteen TRACE requests one per 1.6 ms from 7.4995 s; level 1: 12 TRACE requests one per 1.6 ms from 6.0 s | `trusted/bc/src/plan.c` |
 | ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
 | DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
 | TRACE | request at 9.5 s; reply 64 events, monotonic, known kinds/thread ids, paired ISR | check `trace` |
@@ -272,6 +278,13 @@ tick, so cross-machine timestamps are consistent; every graded deadline is measu
 the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the NVIC to
 168 MHz to match Zephyr's `stm32f4_disco` assumption (the stock platform runs SysTick at
 72 MHz).
+
+Trusted phase knob: the run environment variable `HALO_PHASE_US` (0..9999, default 0) shifts
+every uplink command of the BC plan (CAL, the command burst, DUMP_LOG and TRACE) that many
+microseconds later relative to the SYNC grid; it is stimulus only, never read by a check.
+The value is printed by the harness (`HALO_PHASE_US=...`) and stored in `results.json` under
+`run.halo_phase_us`; 0 is the unchanged timeline. The phase is part of the run's replay
+identity: `python3 -m labkit.report` or a rerun with the same `HALO_PHASE_US` reproduces it.
 
 ### Fault schedule (starter bugs and where they show)
 

@@ -34,6 +34,12 @@ SCENARIO_TITLE = "HALO-7 flight computer: real-time clinic"
 BUILD_CHECK = ("build", "build", 1, "The flight-computer firmware builds")
 LOG_ID = "logs"
 
+# Checks the untouched starter passes at both levels (hc12-starter-l1, hc12-starter-l2):
+# level 1 passes 9 of 11 (also dump-log and no-safe-mode), level 2 passes 7 of 11. Keep in
+# step with `baseline:` in scenario.yaml.
+STARTER_BASELINE = ["build", "boot", "hk-consistent", "meteo-fresh", "science", "uplink",
+                    "trace"]
+
 
 def _load_tool(directory: Path, name: str, alias: str) -> Any:
     spec = importlib.util.spec_from_file_location(alias, directory / f"{name}.py")
@@ -134,6 +140,7 @@ def add_check(results: Results, check_id: str, group: str, weight: int, title: s
 
 def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str, dump: Path,
                    fc_console: Path, level: int) -> None:
+    # The phase is run info (stored by main), never a check input.
     """Report extras of section 7: latency views, per-window stats, telemetry, FC console."""
     series = hk_latency_series(halo_check, text)
     if series:
@@ -145,7 +152,7 @@ def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str
                        target="<= 1.0")
         results.metric("hk_latency_max_ms", stats["max_ms"], unit="ms", group="timing",
                        target="<= 1.8")
-    for st in hk_windows.windows(text):
+    for st in hk_windows.windows(text, level):
         results.metric(f"hk_latency_{st['name']}_max_ms", st["max_ms"], unit="ms", group="timing")
         results.metric(f"hk_latency_{st['name']}_p99_ms", st["p99_ms"], unit="ms", group="timing")
     tlm = telemetry_series(halo_check, text)
@@ -169,8 +176,12 @@ def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str
         for rec in lines:
             if rec.get("lat", 0) > halo_check.DEADLINE_US and \
                     halo_check.DEADLINE_FIRST_FRAME <= frame <= halo_check.DEADLINE_LAST_FRAME:
+                t_sync = (rec["t_us"] - rec["lat"]) / 1_000_000.0
+                ev_t, ev_label = halo_check.nearest_plan_event(t_sync, level)
                 results.event(rec["t_us"] / 1_000_000.0, "bc",
-                              f"HK frame {frame} late by {rec['lat'] / 1000.0:.1f} ms", "warn")
+                              f"HK frame {frame} at {t_sync:.2f} s, nearest plan event "
+                              f"{ev_label} at {ev_t:.2f} s, late by {rec['lat'] / 1000.0:.1f} ms",
+                              "warn")
     results.log("BC evidence log (graded, n1)", dump / "bc-evidence.log")
     results.log("FC console (n0, not graded)", fc_console)
 
@@ -180,6 +191,7 @@ def main() -> int:
     parser.add_argument("--dump", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--level", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--phase", type=int, choices=range(0, 10000), default=0)
     parser.add_argument("--firmware-prj", type=Path, default=Path("/workspace/firmware/prj.conf"))
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--build-log", type=Path, default=None)
@@ -188,8 +200,10 @@ def main() -> int:
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{args.level}")
+    if hasattr(results, "baseline"):
+        results.baseline(STARTER_BASELINE)
     results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
-                     renode_exit=args.renode_exit,
+                     halo_phase_us=args.phase, renode_exit=args.renode_exit,
                      virtual_seconds=10.05 if not args.build_failed else 0.0)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
