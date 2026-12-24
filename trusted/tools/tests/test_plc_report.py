@@ -137,7 +137,7 @@ def test_core_level_omits_checks_for_faults_not_injected(tmp_path: Path) -> None
     for absent in ("corrupt-frame-rejected", "busy-retry", "noise-resync"):
         assert absent not in results
     assert len(results) == len(plc_report.CHECKS) - 3
-    for present in ("response-timeout", "offline-detected", "failsafe-dose", "turbidity-interlock",
+    for present in ("response-timeout", "level-hysteresis", "offline-detected", "failsafe-dose", "turbidity-interlock",
                     "level-band", "alarm-word", "crc-valid", "poll-coverage"):
         assert present in results
 
@@ -1131,6 +1131,61 @@ def test_interlock_invalid_fails_without_a_storm_valve_cycle(tmp_path: Path) -> 
     result = check(tmp_path, "interlock-invalid")
     assert result.startswith("FAIL"), result
     assert "no storm valve close/reopen recorded" in result
+
+
+def level_log(tmp_path: Path, levels: list[tuple[int, int]], switches: list[tuple[int, int, int]]) -> str:
+    """STATE lines every 0.2 s through the (t_us, mm) points, and n1's own applied writes for the
+    (t_us, coil, speed) pump commands."""
+    log = Log()
+    on, speed = 0, 0
+    for index in range(1, 150):
+        at = index * 200_000
+        for (t0, a), (t1, b) in zip(levels, levels[1:]):
+            if t0 <= at <= t1:
+                level = a + (b - a) * (at - t0) // (t1 - t0)
+        for t, coil, value in switches:
+            if t <= at:
+                on, speed = coil, value
+        log.state(at, lvl=level, li=level, pump=on, sp=speed)
+    for t, coil, value in switches:
+        log.lines[1].append(f"N1 APPLY t={t} tick=0 unit=1 fc=06 addr=0 n=1 v={value}")
+        log.lines[1].append(f"N1 APPLY t={t + 90} tick=0 unit=1 fc=05 addr=0 n=1 v={0xFF00 if coil else 0}")
+    log.write(tmp_path)
+    return check(tmp_path, "level-hysteresis")
+
+
+# down to 1200 mm at 7 s, up through 1800 mm at 22 s
+LEVELS = [(0, 1550), (7_000_000, 1200), (7_400_000, 1180), (22_000_000, 1800), (24_000_000, 1900), (30_000_000, 1700)]
+
+
+def test_level_hysteresis_passes_for_switches_at_the_thresholds(tmp_path: Path) -> None:
+    result = level_log(tmp_path, LEVELS, [(7_100_000, 1, 70), (22_200_000, 0, 0)])
+    assert result.startswith("PASS"), result
+    assert "1 starts and 1 stops" in result
+
+
+def test_level_hysteresis_fails_for_a_stop_100_mm_early(tmp_path: Path) -> None:
+    result = level_log(tmp_path, LEVELS, [(7_100_000, 1, 70), (19_650_000, 0, 0)])
+    assert result.startswith("FAIL") and "pump stopped at 17" in result, result
+
+
+def test_level_hysteresis_fails_for_an_early_start(tmp_path: Path) -> None:
+    result = level_log(tmp_path, LEVELS, [(5_000_000, 1, 70), (22_200_000, 0, 0)])
+    assert result.startswith("FAIL") and "pump started at 13" in result, result
+
+
+def test_level_hysteresis_fails_for_a_late_start_and_a_late_stop(tmp_path: Path) -> None:
+    low = [(0, 1550), (7_000_000, 1200), (9_000_000, 1100), (22_000_000, 1800), (24_000_000, 1900), (30_000_000, 1700)]
+    result = level_log(tmp_path, low, [(9_000_000, 1, 70), (22_200_000, 0, 0)])
+    assert result.startswith("FAIL") and "still off" in result, result
+    result = level_log(tmp_path, LEVELS, [(7_100_000, 1, 70), (24_000_000, 0, 0)])
+    assert result.startswith("FAIL") and "still on" in result, result
+
+
+def test_level_hysteresis_fails_for_the_wrong_speed_and_without_a_start(tmp_path: Path) -> None:
+    result = level_log(tmp_path, LEVELS, [(7_100_000, 1, 100), (22_200_000, 0, 0)])
+    assert result.startswith("FAIL") and "started at 100 %" in result, result
+    assert level_log(tmp_path, LEVELS, []).startswith("FAIL")
 
 
 def test_forged_device_reply_fails_the_register_map(tmp_path: Path) -> None:

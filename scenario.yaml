@@ -47,6 +47,7 @@ checks:
   - pump-overtemp
   - level-invalid-hold
   - interlock-invalid
+  - level-hysteresis
 baseline:
   - native-tests
   - build
@@ -84,3 +85,4 @@ checks_core:
   - failsafe-dose
   - alarm-word
   - pump-cycling
+  - level-hysteresis
