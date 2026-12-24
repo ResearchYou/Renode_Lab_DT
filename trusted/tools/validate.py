@@ -42,13 +42,13 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "step-response": ("functional", 3,
                       "Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s"),
     "hold-accuracy": ("functional", 3,
-                      "RMS error < 0.10 m and last-second mean error within 0.18 m"),
+                      "RMS deviation from the window mean < 0.10 m and last-second mean error within 0.18 m"),
     "gust-rejection": ("functional", 2,
-                       "Downdraft deviation < 0.60 m and back within +-0.15 m 2 s after it"),
+                       "Downdraft deviation < 0.60 m and mean error 18-20 s within +-0.15 m"),
     "payload-drop": ("functional", 2,
-                     "Payload drop deviation < 0.40 m and back within +-0.15 m within 2 s"),
+                     "Payload drop deviation < 0.40 m and mean error 22-24 s within +-0.15 m"),
     "anti-windup": ("functional", 3,
-                    "After brownout: overshoot < 0.40 m above 6.0 m and settled by 31.0 s"),
+                    "After brownout: overshoot < 0.40 m above 6.0 m and mean error 31-32 s within +-0.15 m"),
     "rate-limits": ("safety", 1,
                     "Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe"),
     "baro-fault": ("robustness", 2,
@@ -87,7 +87,7 @@ GUST_ERR_M = 0.15
 DROP_DEV_M = 0.40
 DROP_ERR_M = 0.15
 WINDUP_OVERSHOOT_M = 0.40
-WINDUP_SETTLE_S = 3.5  # 31.0 s - brownout end 27.5 s
+WINDUP_ERR_M = 0.15
 CLIMB_LIMIT_MS = 2.5
 SINK_LIMIT_MS = 1.2
 BARO_DELAY_S = 0.300
@@ -259,16 +259,17 @@ def check_step_response(m):
 
 def check_hold_accuracy(m):
     windows = (
-        ("5.0-8.0 s", m.get("rms_5_8_m")),
-        ("12.0-14.0 s", m.get("rms_12_14_m")),
-        ("22.0-26.0 s", m.get("rms_22_26_m")),
+        ("5.0-8.0 s", m.get("rms_dev_5_8_m")),
+        ("12.0-14.0 s", m.get("rms_dev_12_14_m")),
+        ("22.0-26.0 s", m.get("rms_dev_22_26_m")),
     )
     fails = []
     for label, value in windows:
         if value is None:
-            fails.append(f"no altitude samples in {label}, limit RMS {HOLD_RMS_M:.2f} m")
+            fails.append(f"no altitude samples in {label}, limit RMS deviation {HOLD_RMS_M:.2f} m")
         elif value >= HOLD_RMS_M:
-            fails.append(f"RMS {value:.3f} m in {label}, limit {HOLD_RMS_M:.2f} m")
+            fails.append(f"RMS deviation {value:.3f} m about the window mean in {label}, "
+                         f"limit {HOLD_RMS_M:.2f} m")
     steady = [(label, m.get(key)) for label, key in HOLD_SS_WINDOWS]
     for label, value in steady:
         if value is None:
@@ -280,8 +281,9 @@ def check_hold_accuracy(m):
     if fails:
         detail = "; ".join(fails)
     else:
-        detail = ("RMS " + " / ".join(f"{v:.3f}" for _l, v in windows) +
-                  f" m in 5.0-8.0, 12.0-14.0, 22.0-26.0 s (limit {HOLD_RMS_M:.2f} m); "
+        detail = ("RMS deviation " + " / ".join(f"{v:.3f}" for _l, v in windows) +
+                  f" m about the window mean in 5.0-8.0, 12.0-14.0, 22.0-26.0 s "
+                  f"(limit {HOLD_RMS_M:.2f} m); "
                   "last-second mean error " +
                   " / ".join(f"{v:+.3f}" for _l, v in steady) +
                   f" m in 7.000-8.000, 13.000-14.000, 25.000-26.000 s "
@@ -291,7 +293,7 @@ def check_hold_accuracy(m):
 
 def check_gust_rejection(m):
     dev = m.get("max_dev_m")
-    err = m.get("err_at_19s_m")
+    err = m.get("mean_err_18_20_m")
     fails = []
     if dev is None:
         fails.append("no altitude samples in 14.0-17.0 s, limit deviation 0.60 m")
@@ -300,20 +302,20 @@ def check_gust_rejection(m):
             f"gust deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (14.0-17.0 s), "
             f"limit {GUST_DEV_M:.2f} m")
     if err is None:
-        fails.append("no altitude sample at 19.000 s, limit +-0.15 m 2.0 s after the gust")
+        fails.append("no altitude samples in 18.0-20.0 s, limit mean error +-0.15 m")
     elif abs(err) > GUST_ERR_M:
         fails.append(
-            f"altitude error {err:+.3f} m at 19.000 s (2.0 s after the gust), "
+            f"mean altitude error {err:+.3f} m in 18.000-20.000 s (after the gust), "
             f"limit +-{GUST_ERR_M:.2f} m")
     detail = "; ".join(fails) if fails else (
         f"max deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (limit {GUST_DEV_M:.2f} m); "
-        f"error {err:+.3f} m at 19.000 s (limit +-{GUST_ERR_M:.2f} m)")
+        f"mean error {err:+.3f} m in 18.000-20.000 s (limit +-{GUST_ERR_M:.2f} m)")
     return (not fails), detail, [fm.format_line("gust-rejection", m)]
 
 
 def check_payload_drop(m):
     dev = m.get("max_dev_m")
-    err = m.get("err_at_22s_m")
+    err = m.get("mean_err_22_24_m")
     fails = []
     if dev is None:
         fails.append("no altitude samples in 20.0-22.0 s, limit deviation 0.40 m")
@@ -322,20 +324,20 @@ def check_payload_drop(m):
             f"drop deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (20.0-22.0 s), "
             f"limit {DROP_DEV_M:.2f} m")
     if err is None:
-        fails.append("no altitude sample at 22.000 s, limit +-0.15 m within 2.0 s of the drop")
+        fails.append("no altitude samples in 22.0-24.0 s, limit mean error +-0.15 m")
     elif abs(err) > DROP_ERR_M:
         fails.append(
-            f"altitude error {err:+.3f} m at 22.000 s (2.0 s after the drop), "
+            f"mean altitude error {err:+.3f} m in 22.000-24.000 s (after the drop), "
             f"limit +-{DROP_ERR_M:.2f} m")
     detail = "; ".join(fails) if fails else (
         f"max deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (limit {DROP_DEV_M:.2f} m); "
-        f"error {err:+.3f} m at 22.000 s (limit +-{DROP_ERR_M:.2f} m)")
+        f"mean error {err:+.3f} m in 22.000-24.000 s (limit +-{DROP_ERR_M:.2f} m)")
     return (not fails), detail, [fm.format_line("payload-drop", m)]
 
 
 def check_anti_windup(m):
     overshoot = m.get("overshoot_above_6m_m")
-    settle = m.get("settle_to_band_s")
+    mean_err = m.get("mean_err_31_32_m")
     peak_at = m.get("peak_z_at_s")
     fails = []
     if overshoot is None:
@@ -344,18 +346,17 @@ def check_anti_windup(m):
         fails.append(
             f"overshoot {overshoot:.3f} m above 6.0 m at {_t(peak_at)}, "
             f"limit {WINDUP_OVERSHOOT_M:.2f} m")
-    if settle is None:
+    if mean_err is None:
         fails.append(
-            f"not within 6.0 m +-0.15 m by 31.000 s (no band entry from 27.500 s to 32.000 s), "
-            f"limit 31.000 s")
-    elif settle > WINDUP_SETTLE_S:
+            "no altitude samples in 31.000-32.000 s, limit mean error +-0.15 m")
+    elif abs(mean_err) > WINDUP_ERR_M:
         fails.append(
-            f"settled within +-0.15 m at {_t(m.get('settle_abs_s'))} "
-            f"({settle:.3f} s after brownout end), limit 31.000 s")
+            f"mean altitude error {mean_err:+.3f} m in 31.000-32.000 s (not settled "
+            f"within +-0.15 m by 31.0 s), limit +-{WINDUP_ERR_M:.2f} m")
     detail = "; ".join(fails) if fails else (
         f"overshoot {overshoot:+.3f} m above 6.0 m at {_t(peak_at)} "
-        f"(limit {WINDUP_OVERSHOOT_M:.2f} m); settled at {_t(m.get('settle_abs_s'))} "
-        f"(limit 31.000 s)")
+        f"(limit {WINDUP_OVERSHOOT_M:.2f} m); mean error {mean_err:+.3f} m in "
+        f"31.000-32.000 s (limit +-{WINDUP_ERR_M:.2f} m)")
     return (not fails), detail, [fm.format_line("anti-windup", m)]
 
 

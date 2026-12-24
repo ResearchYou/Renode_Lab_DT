@@ -2,7 +2,7 @@
 
 ## What the scenario teaches
 
-The participant writes the altitude firmware of a quadcopter that inspects a railway bridge from below. The acceptance test is one fixed 50-second flight on a trusted physics model with a fresh random seed: calibration, takeoff, a step to 6 m, a downdraft, a payload drop, an ESC brownout, a step back to 2 m and a stuck barometer that forces a failsafe landing.
+The participant writes the altitude firmware of a quadcopter that inspects a railway bridge from below. The acceptance test is one fixed 50-second flight on a trusted physics model with a fresh random seed: calibration, takeoff, a step to 6 m, a downdraft, a payload drop, an ESC brownout, a step back to 2 m and a barometer fault (stuck or missing, drawn from the seed) that forces a failsafe landing.
 
 The work covers the core skills of a flight controller:
 

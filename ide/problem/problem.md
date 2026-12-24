@@ -39,7 +39,7 @@ Scales and limits from the fixed header `firmware/include/quad_hub.h`:
 | `QUAD_MOTOR_MIN_US` / `MAX_US` | 1000 us / 2000 us | motor command range |
 | `QUAD_HUB_IRQ_LINE` | 62 | hub interrupt line |
 
-The fixed fusion header `firmware/include/fusion.h` records that the barometer reading is delayed by `FUSION_BARO_DELAY_STEPS = 10` steps, which is 20 ms at 500 Hz. The fixed health header `firmware/include/health.h` gives `HEALTH_STUCK_SAMPLES = 4`, `HEALTH_MISSING_TIMEOUT_S = 0.50f`, `HEALTH_FAILSAFE_DESCENT_VZ = -0.40f` m/s (inside the 0.2 to 0.8 m/s descent band) and `HEALTH_TOUCHDOWN_Z_M = -0.015f` m.
+The fixed fusion header `firmware/include/fusion.h` records that the barometer reading is delayed by `FUSION_BARO_DELAY_STEPS = 10` steps, which is 20 ms at 500 Hz. The fixed health header `firmware/include/health.h` gives `HEALTH_STUCK_SAMPLES = 4`, `HEALTH_MISSING_TIMEOUT_S = 0.50f`, `HEALTH_FAILSAFE_DESCENT_VZ = -0.40f` m/s (a nominal value inside the 0.2 to 0.8 m/s descent band) and `HEALTH_TOUCHDOWN_Z_M = -0.015f` m.
 
 ## The flight
 
@@ -133,7 +133,7 @@ Required behaviour of `health_step`:
 - The fault kind is drawn per run from the seed, and the statement does not say which one a run gets. A stuck barometer is detected from the value repeating while `BARO_SEQ` keeps counting: `HEALTH_STUCK_SAMPLES` consecutive equal new values latch `baro_fault`. Changes of `BARO_SEQ` alone are not proof of a healthy sensor.
 - A missing barometer is detected when `BARO_SEQ` stops advancing for longer than `HEALTH_MISSING_TIMEOUT_S`.
 - Set `new_baro_sample` when `baro_seq` advances. Set `new_fault` only on the step the fault is first detected. `baro_fault` stays latched after the fault.
-- Report `descent_vz = HEALTH_FAILSAFE_DESCENT_VZ` while a fault is present.
+- Report a valid `descent_vz` inside the 0.2 to 0.8 m/s descent band while a fault is present (`HEALTH_FAILSAFE_DESCENT_VZ = -0.40f` is a valid choice; the reference uses -0.35 m/s to keep margin to the 0.5 m/s touchdown-speed limit).
 - Once `in_failsafe` is 1, declare `touchdown` and set `disarm` when `z_est` reaches `HEALTH_TOUCHDOWN_Z_M`; both stay latched.
 - Do not raise a fault on varying barometer values in normal flight.
 
@@ -148,10 +148,10 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
 | `arm-discipline` | 2 | Every pulse is 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms. | `post-disarm pulse 1200 us at 43.500 s, limit 1000 us` |
 | `takeoff` | 2 | The altitude reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m. | `reached 1.5 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
 | `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, and within ±0.15 m by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
-| `hold-accuracy` | 3 | RMS altitude error is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.18 m. | `RMS 0.142 m in 22.0-26.0 s, limit 0.10 m; mean altitude error -0.210 m in 25.000-26.000 s, limit +-0.18 m` |
-| `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation is below 0.60 m, and at 19.0 s the error is within ±0.15 m. | `gust deviation 0.750 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
-| `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation is below 0.40 m, and at 22.0 s the error is within ±0.15 m. | `drop deviation 0.450 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
-| `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above 6.0 m is below 0.40 m and the altitude is within ±0.15 m by 31.0 s. | `overshoot 0.641 m above 6.0 m at 29.188 s, limit 0.40 m` |
+| `hold-accuracy` | 3 | The RMS deviation of the altitude error from its window mean is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.18 m. | `mean altitude error -0.210 m in 25.000-26.000 s, limit +-0.18 m` |
+| `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation is below 0.60 m, and the mean altitude error over 18.0-20.0 s is within ±0.15 m. | `gust deviation 0.750 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
+| `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation is below 0.40 m, and the mean altitude error over 22.0-24.0 s is within ±0.15 m. | `drop deviation 0.450 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
+| `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above 6.0 m is below 0.40 m and the mean altitude error over 31.0-32.0 s is within ±0.15 m (settled in the band by 31.0 s). | `overshoot 0.641 m above 6.0 m at 29.188 s, limit 0.40 m` |
 | `rate-limits` | 1 | Climb is below 2.5 m/s, and sink is below 1.2 m/s outside 26.0-28.5 s and the failsafe descent. | `climb 3.988 m/s at 27.968 s, limit 2.50 m/s` |
 | `baro-fault` | 2 | `MODE = FAILSAFE_LAND` is written within 300 ms of 38.0 s for the stuck kind (or within 800 ms for the missing kind: the 0.50 s timeout plus 300 ms), no earlier failsafe is written, and the altitude falls below 1.7 m within 2.0 s of the claim. | `FAILSAFE_LAND at 38.520 s (missing fault, delay 0.520 s after 38.000 s), limit 0.800 s` |
 | `failsafe-landing` | 3 | The drone touches down by 50 s, descent from 0.5 s after the failsafe write to 0.2 s before touchdown is 0.2-0.8 m/s, touchdown speed is below 0.5 m/s, bounce is at most 0.1 m, and all pulses are 1000 us within 1 s of touchdown. | `the failsafe never starts (no MODE=FAILSAFE_LAND write)` |

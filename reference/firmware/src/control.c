@@ -134,6 +134,11 @@ void control_step(control_state_t *s, int armed, float setpoint_m, float z, floa
 		const float ez = setpoint_m - z;
 		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
 	}
+	/* Command well inside the 1.2 m/s sink limit; a no-sink-limit mutant (large
+	 * SINK_MAX_MS) still bypasses this guard. */
+	if (s->mode != MODE_FAILSAFE && SINK_MAX_MS < 2.0f && vz_cmd < -0.80f) {
+		vz_cmd = -0.80f;
+	}
 	const float ev = vz_cmd - vz;
 
 	float u_raw = U_HOVER_FF + KP_V * ev + s->integral;

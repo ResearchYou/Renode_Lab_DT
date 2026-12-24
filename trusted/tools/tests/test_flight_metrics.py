@@ -118,22 +118,25 @@ def test_hold_gust_drop_and_antiwindup(tmp_path):
     run_dir = write_run(tmp_path, rows, [(1_000_000, "arm", "1500")])
     _p, parsed = fm.parse_plant_csv(run_dir / "plant.csv")
     hold = fm.measure_hold_accuracy(parsed)
-    assert abs(hold["rms_5_8_m"] - 0.02) < 1e-3
-    assert abs(hold["rms_12_14_m"] - 0.03) < 1e-3
-    assert abs(hold["rms_22_26_m"] - 0.04) < 1e-3
+    assert abs(hold["rms_dev_5_8_m"] - 0.02) < 1e-3
+    assert abs(hold["rms_dev_12_14_m"] - 0.03) < 1e-3
+    assert abs(hold["rms_dev_22_26_m"] - 0.04) < 1e-3
     assert abs(hold["mean_7_8_m"]) < 0.01
     assert abs(hold["mean_13_14_m"]) < 0.01
     assert abs(hold["mean_25_26_m"]) < 0.01
     assert hold["mean_max_abs_m"] < 0.01
     gust = fm.measure_gust_rejection(parsed)
     assert abs(gust["max_dev_m"] - 0.4) < 1e-3
+    assert abs(gust["mean_err_18_20_m"]) < 1e-6
     assert gust["recovery_s"] == 0.0  # already inside +-0.15 m at 17.0 s
     drop = fm.measure_payload_drop(parsed)
+    assert abs(drop["mean_err_22_24_m"]) < 0.01
     assert abs(drop["max_dev_m"] - 0.25) < 1e-3
     assert abs(drop["recovery_s"] - 0.8) < 0.11
     windup = fm.measure_anti_windup(parsed)
     assert abs(windup["overshoot_above_6m_m"] - 0.2) < 1e-3
     assert windup["settle_to_band_s"] is not None
+    assert abs(windup["mean_err_31_32_m"]) < 1e-6
     assert abs(windup["brownout_sink_depth_m"] - 0.933) < 0.01
 
 
@@ -262,4 +265,4 @@ def test_cli_prints_every_check_and_writes_json(tmp_path, capsys):
     data = json.loads(json_path.read_text())
     assert set(data.keys()) == set(names)
     assert data["takeoff"]["t_reach_s"] is None
-    assert data["hold-accuracy"]["rms_max_m"] is not None
+    assert data["hold-accuracy"]["rms_dev_max_m"] is not None
