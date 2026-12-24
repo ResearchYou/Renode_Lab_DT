@@ -6,45 +6,24 @@ from pathlib import Path
 
 import pytest
 
+from host_twin import run_suite
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "reference/firmware/ghost_protocol.c"
 STARTER = ROOT / "firmware/ghost_protocol.c"
 HEADER_DIR = ROOT / "firmware/include"
-CONTRACT_TEST = ROOT / "support/tests/test_protocol_contract.c"
 
 
 def compile_and_run(source: str) -> subprocess.CompletedProcess[str]:
     with tempfile.TemporaryDirectory(prefix="ghosttag-contract-") as tmp:
         source_path = Path(tmp) / "ghost_protocol.c"
-        binary_path = Path(tmp) / "contract-tests"
         source_path.write_text(source, encoding="utf-8")
-        compiled = subprocess.run(
-            [
-                "gcc",
-                "-std=c17",
-                "-O2",
-                "-Wall",
-                "-Wextra",
-                "-Werror",
-                "-I",
-                str(HEADER_DIR),
-                str(source_path),
-                str(CONTRACT_TEST),
-                "-o",
-                str(binary_path),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
+        result = run_suite(
+            source_path, HEADER_DIR, Path(tmp) / "suite", "-Wall", "-Wextra", "-Werror"
         )
-        assert compiled.returncode == 0, compiled.stdout + compiled.stderr
-        return subprocess.run(
-            [str(binary_path)],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        assert "[suite]" in result.stdout, result.stdout + result.stderr
+        return result
 
 
 def mutate(source: str, old: str, new: str) -> str:

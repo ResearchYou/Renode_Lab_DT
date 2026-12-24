@@ -9,10 +9,12 @@ FIRMWARE_DIR="${FIRMWARE_DIR:-/workspace/firmware}"
 SEED_DIR="${SEED_DIR:-/workspace/firmware_seed}"
 GATEWAY_DIR="/workspace/support/gateway"
 TEST_FILE="/workspace/support/tests/test_protocol_contract.c"
+SUITE_DIR="$(dirname "$TEST_FILE")"
+SUITE_SECONDS=300
 SOURCE_SNAPSHOT_DIR="$BUILD_DIR/participant-source"
 
-if ! [[ "$TAG_COUNT" =~ ^[0-9]+$ ]] || (( TAG_COUNT < 1 || TAG_COUNT > 64 )); then
-    echo "[ERROR] TAG_COUNT must be an integer from 1 through 64" >&2
+if ! [[ "$TAG_COUNT" =~ ^[0-9]+$ ]] || (( TAG_COUNT < 2 || TAG_COUNT > 64 )); then
+    echo "[ERROR] TAG_COUNT must be an integer from 2 through 64" >&2
     exit 2
 fi
 if ! [[ "$SECTOR_INDEX" =~ ^[0-9]+$ ]]; then
@@ -136,14 +138,16 @@ cp -a "$FIRMWARE_DIR/." "$SOURCE_SNAPSHOT_DIR/"
 # future mtimes from the image or PVC cannot make Ninja re-run CMake forever.
 find "$SOURCE_SNAPSHOT_DIR" -depth -exec touch -- {} +
 FIRMWARE_DIR="$SOURCE_SNAPSHOT_DIR"
+# Names the source this run judged; tests/mutations compares it with the row's tree.
+echo "[INFO] ghost_protocol.c sha256=$(sha256sum <"$FIRMWARE_DIR/ghost_protocol.c" | cut -d' ' -f1)"
 
 mkdir -p "$BUILD_DIR/protocol-tests"
 rm -f "$OUTPUT_DIR/protocol-refused.txt"
 
-# The participant host compile, inspection and test run as uid/gid 65534 on a
+# The participant host compile, inspection and code run as uid/gid 65534 on a
 # 65534-owned copy. As root, an `#include "/workspace/..."` in ghost_protocol.c
 # reads a root-only file; as 65534 it gets EACCES, like the tag build.
-HOST_USER_DIR="/tmp/ghosttag-host-user"
+HOST_USER_DIR="${GHOSTTAG_HOST_USER_DIR:-/tmp/ghosttag-host-user}"
 rm -rf "$HOST_USER_DIR"
 HOST_DIR="$HOST_USER_DIR"
 mkdir -p "$HOST_DIR/firmware" "$HOST_DIR/tests" "$HOST_DIR/tmp"
@@ -151,11 +155,15 @@ cp -R "$FIRMWARE_DIR/." "$HOST_DIR/firmware/"
 # The host compile reads ghost_protocol.c and its header as 65534; a file it
 # includes from outside the participant tree is read with 65534's rights.
 cp -R "$FIRMWARE_DIR/." "$HOST_DIR/host/"
-cp -- "$TEST_FILE" "$HOST_DIR/tests/test_protocol_contract.c"
+cp -- "$SUITE_DIR/suite_child.c" "$SUITE_DIR/suite_channel.h" "$HOST_DIR/tests/"
 cp -- "$SCRIPT_DIR/inspect_object.sh" "$HOST_DIR/tests/inspect_object.sh"
 chmod 0755 "$HOST_DIR/tests/inspect_object.sh" 2>/dev/null || true
 chmod 0644 "$HOST_DIR/tests/"* 2>/dev/null || true
-chown -R 65534:65534 "$HOST_USER_DIR"
+# Only root can hand the tree to 65534; the unit tests run without root.
+give_to_host_user() {
+    [ "$(id -u)" -ne 0 ] || chown -R 65534:65534 "$1"
+}
+give_to_host_user "$HOST_USER_DIR"
 
 as_host_user() {
     env -i \
@@ -179,9 +187,6 @@ fi
 
 echo "=== Host known-answer and tamper tests (uid 65534) ==="
 set +e
-HOST_BUILD_STATUS=0
-REFUSED=0
-PROTOCOL_STATUS=1
 AS_HOST_SCRIPT="$HOST_DIR/tests/host_protocol_tests.sh"
 cat >"$AS_HOST_SCRIPT" <<'HOSTSCRIPT'
 #!/usr/bin/env bash
@@ -210,49 +215,70 @@ if [ "$status" -eq 0 ]; then
     fi
 fi
 if [ "$refused" -eq 0 ] && [ "$status" -eq 0 ]; then
-    gcc -std=c17 -O2 -Wall -Wextra -Werror \
+    gcc -std=gnu17 -O2 -Wall -Wextra -Werror \
         -I "$FIRMWARE_HOST_DIR/include" \
         "$TMP/ghost_protocol.o" \
-        "$HOST_DIR/tests/test_protocol_contract.c" \
-        -o "$TMP/test_protocol" \
+        "$HOST_DIR/tests/suite_child.c" \
+        -o "$OUT/suite_child" \
         >>"$log" 2>&1
     status=$?
 fi
-if [ "$status" -eq 0 ]; then
-    touch "$TMP/ran-suite"
-    "$TMP/test_protocol" >"$TMP/protocol-tests.log" 2>&1
-    status=$?
-fi
-if [ "$status" -ne 0 ] && [ ! -f "$TMP/protocol-tests.log" ]; then
-    sed 's/^/[suite] /' "$log" >"$TMP/protocol-tests.log"
-fi
 cp "$log" "$OUT/protocol-build.log"
-cp "$TMP/protocol-tests.log" "$OUT/protocol-tests.log"
 [ -f "$TMP/refused" ] && echo 1 >"$OUT/protocol-refused.flag"
-echo "$status" >"$OUT/status"
-if [ -f "$TMP/ran-suite" ]; then echo 0 >"$OUT/build-status"; else echo "$status" >"$OUT/build-status"; fi
+echo "$status" >"$OUT/build-status"
 exit 0
 HOSTSCRIPT
 chmod 0755 "$AS_HOST_SCRIPT"
-chown -R 65534:65534 "$HOST_USER_DIR"
+give_to_host_user "$HOST_USER_DIR"
 HOST_OUT="$OUTPUT_DIR/host-tests"
 rm -rf "$HOST_OUT"
 mkdir -p "$HOST_OUT"
-chown 65534:65534 "$HOST_OUT"
+give_to_host_user "$HOST_OUT"
 as_host_setuid "$AS_HOST_SCRIPT $HOST_DIR $HOST_OUT" >/dev/null 2>&1
-HOST_BUILD_STATUS=0
+HOST_BUILD_STATUS=1
 REFUSED=0
+PROTOCOL_STATUS=1
 if [ -f "$HOST_OUT/protocol-refused.flag" ]; then
     REFUSED=1
 fi
-if [ -f "$HOST_OUT/build-status" ] && [ -f "$HOST_OUT/status" ]; then
+if [ -f "$HOST_OUT/build-status" ]; then
     HOST_BUILD_STATUS="$(cat "$HOST_OUT/build-status")"
-    PROTOCOL_STATUS="$(cat "$HOST_OUT/status")"
-    cp "$HOST_OUT/protocol-build.log" "$OUTPUT_DIR/protocol-build.log" 2>/dev/null || true
-    cp "$HOST_OUT/protocol-tests.log" "$OUTPUT_DIR/protocol-tests.log" 2>/dev/null || true
+    cp "$HOST_OUT/protocol-build.log" "$OUTPUT_DIR/protocol-build.log"
+fi
+if [ "$HOST_BUILD_STATUS" -eq 0 ]; then
+    # The judge is trusted code only and keeps this script's user. The process
+    # with the participant's object is its child, runs as 65534 and answers calls
+    # over a socket, so nothing it does to its own memory changes a verdict.
+    JUDGE_DIR="$BUILD_DIR/protocol-tests"
+    if ! gcc -std=gnu17 -O2 -Wall -Wextra -Werror -I "$SEED_DIR/include" \
+            "$TEST_FILE" "$SUITE_DIR/suite_judge.c" -o "$JUDGE_DIR/suite_judge"; then
+        echo "the trusted protocol suite did not build" \
+            | tee "$OUTPUT_DIR/infrastructure-error.txt" >&2
+        exit 3
+    fi
+    cp -- "$HOST_OUT/suite_child" "$JUDGE_DIR/suite_child"
+    chmod 0755 "$JUDGE_DIR/suite_child"
+    CHILD_COMMAND=(env -i "$JUDGE_DIR/suite_child")
+    if [ "${GHOSTTAG_HOST_AS_ROOT:-0}" != "1" ]; then
+        CHILD_COMMAND=(setpriv --reuid=65534 --regid=65534 --clear-groups
+            --no-new-privs "${CHILD_COMMAND[@]}")
+    fi
+    timeout -k 5 "$SUITE_SECONDS" "$JUDGE_DIR/suite_judge" "${CHILD_COMMAND[@]}" \
+        >"$OUTPUT_DIR/protocol-tests.log" 2>&1
+    PROTOCOL_STATUS=$?
+    if [ "$PROTOCOL_STATUS" -eq 124 ] || [ "$PROTOCOL_STATUS" -eq 137 ]; then
+        echo "[suite] the suite did not finish in $SUITE_SECONDS s and was stopped" \
+            >>"$OUTPUT_DIR/protocol-tests.log"
+    elif [ "$PROTOCOL_STATUS" -eq 70 ] || [ "$PROTOCOL_STATUS" -eq 2 ]; then
+        echo "the trusted protocol suite could not start its child process" \
+            | tee "$OUTPUT_DIR/infrastructure-error.txt" >&2
+    fi
+    # Nothing the participant's code started may outlive the suite.
+    if [ "$(id -u)" -eq 0 ] && [ "${GHOSTTAG_HOST_AS_ROOT:-0}" != "1" ]; then
+        setpriv --reuid=65534 --regid=65534 --clear-groups bash -c 'kill -KILL -1' 2>/dev/null
+    fi
 else
-    HOST_BUILD_STATUS=1
-    PROTOCOL_STATUS=1
+    sed 's/^/[suite] /' "$OUTPUT_DIR/protocol-build.log" >"$OUTPUT_DIR/protocol-tests.log"
 fi
 rm -rf "$HOST_OUT"
 rm -rf "$HOST_USER_DIR"
@@ -285,12 +311,17 @@ fi
 
 TAG_ID_BASE=$((SECTOR_INDEX * TAG_COUNT))
 echo "=== Building trusted observer gateway firmware ==="
-west build -p always --cmake-only -b nrf52840dk/nrf52840 \
-    -d "$BUILD_DIR/gateway" "$GATEWAY_DIR" -- \
-    -DGHOST_TAG_COUNT="$TAG_COUNT" \
-    -DGHOST_TAG_ID_BASE="$TAG_ID_BASE" \
-    -DGHOST_SECTOR="$SECTOR_INDEX"
-build_after_cmake "$BUILD_DIR/gateway"
+# The gateway contains no participant code, so a failure here is the harness's.
+if ! west build -p always --cmake-only -b nrf52840dk/nrf52840 \
+        -d "$BUILD_DIR/gateway" "$GATEWAY_DIR" -- \
+        -DGHOST_TAG_COUNT="$TAG_COUNT" \
+        -DGHOST_TAG_ID_BASE="$TAG_ID_BASE" \
+        -DGHOST_SECTOR="$SECTOR_INDEX" ||
+    ! build_after_cmake "$BUILD_DIR/gateway"; then
+    echo "the trusted gateway firmware did not build" \
+        | tee "$OUTPUT_DIR/infrastructure-error.txt" >&2
+    exit 3
+fi
 
 # The participant tree is compiled as uid/gid 65534 on a copy, with its own
 # Zephyr user cache, so a malicious CMake hook, compiler plugin or cache entry
