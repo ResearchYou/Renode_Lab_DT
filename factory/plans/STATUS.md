@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 15:15
+Last update: 2026-12-24 15:45
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,7 +65,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| sp11 SkyPatch: raider, stimuli for five survivors | metered | `108e3963-31e5-4f88-bac0-814ec67a61db` | 11:16 | 230 min (15:06), 80 runs | `w14-sp11.txt`, `~/lab-reports/20261224/sp11.md` |
 | vg04 VanGate: lab image, labkit validator, two levels, mutants as patches | FEP | `d5c01405-bc25-4f7a-bd70-734b3479af48` | 13:03 | as in the brief | `w14-vg04.txt`, `~/lab-reports/20261224/vg04.md` |
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
 | aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
@@ -103,6 +102,10 @@ HALO 3 level 2 for Cristian, Darius, Ioana, Sofia, then QuakeNet 2, then GhostTa
 from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. aql15 and ps11
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
+
+**sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
+runs on the metered provider now (balance 2.18 USD at 15:14). Waiting for a free FEP stream,
+in this order: qd08 (`w15-qd08.txt`), sp12 (`w15-sp12.txt`), ps11 (`w14-ps11.txt`).
 
 **qd07 reported at 14:10 (partial), reviewed, pushed at `8b5d6a7`; `underdeck:qd07` is not a
 persona image** (the reference fails flight seed 117; review in the ledger). Next: qd08

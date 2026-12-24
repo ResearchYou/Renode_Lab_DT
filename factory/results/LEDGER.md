@@ -2315,3 +2315,33 @@ limit of 15:06 with its matrix still running (58 run directories, last commit 12
 at 15:15 to start no new run, commit, and report done / partial / not started. Persona chain:
 GhostTag round 13 has four of five sessions started, PressGuard round 1 follows. qd08 waits
 for a finished run-heavy worker (the cluster holds about seven runs).
+
+### sp11 review (SkyPatch raider and the survivors' stimuli), pushed at b4f9adc
+
+Worker result: partial (stopped at its limit by a steer at 15:15; metered provider). The raider
+node with forged, downgrade and truncated attacks is in; the reference passes 11 of 11 at five
+cut settings; two defects of the reference station were found by the attacks and repaired (a
+later GET overwrote a pending RESULT; the update reset was skipped when a HELLO left inside
+the 50 ms after RESULT ok). Matrix on 16 patches: 11 killed, 1 equivalent
+(`progress_every_frame`), 4 `sometimes`; `result_before_record` not run.
+
+My runs (`~/lab-runs/sp11rv/`, tree b4f9adc):
+- host tests: 9 C and 96 pytest pass on the final commit (the worker had not rerun them);
+- reference at cuts 33/200/7 and 88/700/25 (unused by the worker): 11 of 11 each;
+- `result_before_record` (the re-anchored patch): 11 of 11, survives as in sp10;
+- `rv_app_no_verify` (application reports RESULT ok without verifying, bootloader still
+  verifies): fails `forged-rejected` and five more, as predicted;
+- `rv_counter_minus_one` (OFFER accepted with a counter one below the stored one): 11 of 11,
+  as predicted. **The raider's downgrade only ever offers counter 0; a rule tested at one
+  distant point is not tested at its boundary.** For every accept/reject rule on a number the
+  stimulus must offer the nearest rejected value.
+- command time with three winters on the node: 361, 366 and 399 s (build 81 s, Renode 318 s
+  in the slowest); alone 288 s. The run budget of 300 s does not hold on a shared node.
+
+Decision as spec owner on `result_before_record`: RESULT code 0 is a promise; it is sent only
+after the trial record is durable, and a cut after it must lead to a v2 trial boot. sp12
+writes it into SPEC sections 5 and 7 and places a cut there.
+
+Next: sp12 (`~/lab-reports/20261224/briefs/w15-sp12.txt`): the raider's counter-minus-one
+offer, the hold armed before any STATUS? can slip through, the RESULT-ok rule, the matrix of
+19 at two settings, and one winter alone in 240 s. Then sp13: starter split and lab image.
