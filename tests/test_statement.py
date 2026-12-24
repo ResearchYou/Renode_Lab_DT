@@ -8,6 +8,7 @@ from pathlib import Path
 import judge
 import judge4
 import lab_results
+import run_lab
 import token_script as ts
 import token_script4 as ts4
 
@@ -106,3 +107,9 @@ def test_the_level_4_statement_names_every_check_and_limit():
     assert LEVEL_4.count(f"{passes} of 15 checks pass") == 1 and f"passes\n{passes};" in LEVEL_4
     assert f"The whole session has {lab_results.SESSION_S:g} s" in LEVEL_4
     assert f'RunFor "00:00:0{lab_results.SESSION_S:g}"' in (ROOT / "harness/renode/level4.resc").read_text()
+
+
+def test_both_scripts_end_with_the_marker_the_grader_waits_for():
+    for level in lab_results.LEVELS.values():
+        lines = (ROOT / "harness/renode" / level.resc).read_text().splitlines()
+        assert lines[-2:] == [f'echo "{run_lab.END_MARKER}"', "quit"]

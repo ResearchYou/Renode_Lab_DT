@@ -115,3 +115,12 @@ def test_a_changed_grader_fails_the_run_before_the_simulation(tmp_path):
     done, doc = graded(ROOT / "reference/firmware", 3, tmp_path, GRADED_TAMPER="1")
     assert done.returncode == 1 and "Renode" not in done.stdout
     assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["trusted-inputs"]
+
+
+@needs_root
+@pytest.mark.parametrize("level, tree", [(3, "reference/firmware"), (4, "firmware-l4")])
+def test_a_simulation_that_breaks_off_is_void(tmp_path, level, tree):
+    done, doc = graded(ROOT / tree, level, tmp_path, GRADED_CRASH="1")
+    assert (done.returncode, doc["verdict"]) == (3, "void")
+    assert "before the end of its script" in doc["infrastructure_error"]["text"]
+    assert {c["passed"] for c in doc["checks"]} == {None}
