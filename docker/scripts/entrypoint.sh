@@ -4,8 +4,8 @@
 #     exec /workspace/scripts/entrypoint.sh
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
-# exits 0 pass, 1 fail, 3 void (the validator's own replay instrument failed; the run could
-# not be judged). BMS_PHASE_US (microseconds the participant node n0 starts after the trusted
+# exits 0 pass, 1 fail, 3 void (the trusted side did not build, did not run to its end or
+# disagrees with itself: the run says nothing about the firmware). BMS_PHASE_US (microseconds the participant node n0 starts after the trusted
 # nodes' tick grid, 0..99999) is the trusted phase knob; when unset the entrypoint draws one
 # per run and prints it first, so the run can be replayed with BMS_PHASE_US=<n>. A build
 # failure still writes results.json (build not ok) and report.html with the compiler errors.
@@ -83,7 +83,8 @@ if [ -f "$WORK/bmu.build.failed" ]; then
 fi
 
 python3 "$HARNESS/tools/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-    --build-log "$WORK/bmu.build.log" --renode-exit "$renode_exit" --phase-us "$PHASE_US"
+    --build-log "$WORK/bmu.build.log" --renode-exit "$renode_exit" --run-exit "$run_status" \
+    --phase-us "$PHASE_US"
 status=$?
 if [ "$run_status" -ne 0 ] && [ "$status" -eq 0 ]; then
     status=1

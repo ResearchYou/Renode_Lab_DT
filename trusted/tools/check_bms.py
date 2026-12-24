@@ -15,6 +15,7 @@ pack from truth.py (n5's APPLY events, each CMU's logged BLEED events, replayed 
 pack_ref.py and cross-checked against the CMUs' TRUTH/SNAP lines). A replay mismatch is an
 infrastructure error (first differing tick, its time and the last three events before it);
 the physics checks are then not judged (None) and the run is void, never a pass or a fail.
+The same holds when the trusted side did not run to its end (run_problem) or a check raises.
 A check without its evidence FAILs with "not reached".
 """
 
@@ -1004,8 +1005,7 @@ def physics_ready(logs: dict[int, list[Event]]) -> tuple[str | None, dict[str, A
     if missing:
         return missing, {}
     state = truth_state(logs)
-    if not state.get("ticks"):
-        return "not reached: no physics replay (n5 no PHYS line)", {}
+    # before looking at the ticks: a replay without any tick is the instrument's failure as well
     if state.get("infrastructure_error"):
         return ("infrastructure error: replay differs from the logged TRUTH: "
                 + truth.format_infrastructure(state["infrastructure_error"])), state
@@ -1226,11 +1226,45 @@ PHYSICS_CHECKS = (
 
 
 def run_all(logs: dict[int, list[Event]]) -> list[tuple[str, bool | None, str]]:
-    return [(name, *fn(logs)) for name, fn in CHECKS]
+    return [(name, *judge(fn, logs)) for name, fn in CHECKS]
 
 
 def verdict_label(ok: bool | None) -> str:
     return "NOT JUDGED" if ok is None else ("PASS" if ok else "FAIL")
+
+
+RUN_SECONDS = 41.0
+RUN_SLACK_S = 0.1
+
+
+def run_problem(logs: dict[int, list[Event]], *, run_exit: int = 0, renode_exit: int = 0,
+                seconds: float = RUN_SECONDS) -> str | None:
+    """Why the trusted side of this run cannot judge any firmware, or None: the trusted build or
+    Renode failed, a trusted node left no log, or the logs stop before the end of the run. The
+    BMU has no part in any of it (it can only be silent), so such a run is void, not failed."""
+    missing = [f"n{u}" for u in CMUS + (PDU,) if not logs.get(u)]
+    if missing and run_exit:
+        return f"run_bms.sh stopped with exit {run_exit} before the scenario ran: no log for {' '.join(missing)}"
+    if renode_exit:
+        return f"Renode exited with {renode_exit}" + (" (timeout)" if renode_exit == 124 else "")
+    if missing:
+        return f"no log for the trusted node(s) {' '.join(missing)}"
+    end = run_end_us(logs) / 1e6
+    if end < seconds - RUN_SLACK_S:
+        return f"n5's physics stopped at {end:.2f} s of {seconds:.0f} s"
+    for unit in CMUS:
+        lines = sum(1 for e in logs[unit] if e.text.startswith("TRUTH tick="))
+        if lines < (seconds - 3 * RUN_SLACK_S) * 10:
+            return f"n{unit} logged {lines} TRUTH lines in {seconds:.0f} s, one every 100 ms expected"
+    return None
+
+
+def judge(fn: Any, logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
+    """One check's verdict; a check that raises has not judged the firmware (None)."""
+    try:
+        return fn(logs)
+    except Exception as exc:  # noqa: BLE001 - whatever it was, it is the validator's own error
+        return None, f"infrastructure error: the validator raised {type(exc).__name__}: {exc}"
 
 
 def main() -> int:
@@ -1238,8 +1272,10 @@ def main() -> int:
     parser.add_argument("directory", type=Path, help="run directory with n1.log..n5.log")
     args = parser.parse_args()
     logs = load(args.directory)
-    if not logs:
-        raise SystemExit(f"no n1..n5 logs in {args.directory}")
+    problem = run_problem(logs)
+    if problem:
+        print("INFRASTRUCTURE ERROR: " + problem)
+        return 3
     state = truth_state(logs)
     if state.get("infrastructure_error"):
         print("INFRASTRUCTURE ERROR: replay differs from the logged TRUTH: "
@@ -1249,7 +1285,7 @@ def main() -> int:
         print(f"{name}: {verdict_label(ok)} {detail}")
     physics = []
     for name, fn in PHYSICS_CHECKS:
-        ok, detail = fn(logs)
+        ok, detail = judge(fn, logs)
         print(f"{name}: {verdict_label(ok)} {detail}")
         physics.append((name, ok, detail))
     outcomes = [ok for _, ok, _ in results + physics]

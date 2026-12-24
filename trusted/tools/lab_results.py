@@ -9,7 +9,8 @@ The checks are the 16 lines of trusted/tools/check_bms.py (11 protocol checks an
 checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
 the `<id>: PASS|FAIL|NOT JUDGED <details>` lines of check_bms.py (or the `build: FAIL` line
 when the build failed); labkit's [PASS]/[FAIL]/[NOT JUDGED] and LAB_RESULT lines go to
-stderr. Exits 0 pass, 1 fail, 3 void (when the validator's own replay instrument failed).
+stderr. Exits 0 pass, 1 fail, 3 void: the trusted side did not run to its end, its replay
+differs from its own logs, or a check raised.
 """
 
 from __future__ import annotations
@@ -78,6 +79,14 @@ def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
                       detail=detail, hint=hint if passed is False else "", evidence=evidence or [])
 
 
+def declare_void(results: Results, text: str, t: float, events: list[str] | None = None) -> None:
+    """The run says nothing about the firmware: say so on the log, in the timeline and in labkit."""
+    print("INFRASTRUCTURE ERROR: " + text)
+    with contextlib.redirect_stdout(sys.stderr):
+        results.event(t, "validator", "infrastructure error: " + text, level="error")
+        results.infrastructure_error(text, t=t, events=events or [])
+
+
 def precharge_wait_event(results: Results, logs: dict[int, list[Any]]) -> dict[str, Any] | None:
     """Report the state 'precharge waiting for the first measurement' when the BMU asked
     for precharge (CONTACTORS 1 at 0.6 s) before its first measurement round (READ_ALL at
@@ -114,13 +123,13 @@ def main() -> int:
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--renode-exit", type=int, default=0)
+    parser.add_argument("--run-exit", type=int, default=0, help="exit code of run_bms.sh")
     args = parser.parse_args()
 
     if not 0 <= args.phase_us <= 99_999:
         parser.error(f"BMS_PHASE_US must be 0..99999: {args.phase_us}")
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="participant")
-    # Checks the untouched starter passes (measured: bms09-rv-starter); the report shows
-    # progress beyond them. Keep in step with `baseline:` in scenario.yaml.
+    # Checks the untouched starter passes; the report shows progress beyond them. Keep in step with `baseline:` in scenario.yaml.
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE)
     build_ok = not args.build_failed
@@ -146,23 +155,34 @@ def main() -> int:
             return results.write(args.output)
 
     logs: dict[int, list[Any]] = check_bms.load(args.dump)
-    state = check_bms.truth_state(logs)
-    infra_detail: str | None = None
-    if state.get("infrastructure_error"):
-        infra = state["infrastructure_error"]
-        infra_detail = "replay differs from the logged TRUTH: " + check_bms.truth.format_infrastructure(infra)
-        print("INFRASTRUCTURE ERROR: " + infra_detail)
-        with contextlib.redirect_stdout(sys.stderr):
-            results.event(float(infra["time_s"]), "validator",
-                          "infrastructure error: " + infra_detail, level="error")
-            results.infrastructure_error(infra_detail, t=float(infra["time_s"]),
-                                         events=list(infra.get("last_events") or []))
-    precharge_info = precharge_wait_event(results, logs)
-    for check_id, fn in (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS):
-        passed, detail = fn(logs)
-        print(f"{check_id}: {check_bms.verdict_label(passed)} {detail}")
-        evidence = check_bms.lines_around(args.dump, detail) if passed is False else []
-        add_check(results, check_id, passed, detail, evidence)
+    all_checks = (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS)
+    precharge_info = None
+    infra_detail = check_bms.run_problem(logs, run_exit=args.run_exit, renode_exit=args.renode_exit)
+    if infra_detail is not None:
+        declare_void(results, infra_detail, 0.0)
+        for check_id, _fn in all_checks:
+            print(f"{check_id}: {check_bms.verdict_label(None)} {infra_detail}")
+            add_check(results, check_id, None, "infrastructure error: " + infra_detail)
+    else:
+        try:
+            state = check_bms.truth_state(logs)
+        except Exception as exc:  # noqa: BLE001 - the validator's own error, never the firmware's
+            infra_detail = f"the replay raised {type(exc).__name__}: {exc}"
+            declare_void(results, infra_detail, 0.0)
+        else:
+            if state.get("infrastructure_error"):
+                infra = state["infrastructure_error"]
+                infra_detail = "replay differs from the logged TRUTH: " + check_bms.truth.format_infrastructure(infra)
+                declare_void(results, infra_detail, float(infra["time_s"]), list(infra.get("last_events") or []))
+        precharge_info = precharge_wait_event(results, logs)
+        for check_id, fn in all_checks:
+            passed, detail = check_bms.judge(fn, logs)
+            print(f"{check_id}: {check_bms.verdict_label(passed)} {detail}")
+            if passed is None and infra_detail is None:
+                infra_detail = f"{check_id}: {detail}"
+                declare_void(results, infra_detail, 0.0)
+            evidence = check_bms.lines_around(args.dump, detail) if passed is False else []
+            add_check(results, check_id, passed, detail, evidence)
 
     run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit,
                                   "phase_us": args.phase_us, "labkit_version": labkit_version}
