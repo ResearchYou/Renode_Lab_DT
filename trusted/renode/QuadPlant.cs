@@ -14,9 +14,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Logging;
 using Antmicro.Renode.Peripherals.Bus;
+using Antmicro.Renode.Peripherals.CPU;
 using Antmicro.Renode.Peripherals.Timers;
 using Antmicro.Renode.Time;
 
@@ -457,8 +459,26 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         /***** firmware interface *****/
 
+        // Inside a quantum the virtual clock stands still while the processor executes, so without
+        // SyncTime every latency below 100 us reads 2 us. Found by reflection, as in the GaraVoce probe
+        // that confirmed it: the method is not part of ICPU in every Renode version.
+        private void SyncProcessorTime()
+        {
+            if(cpu == null)
+            {
+                cpu = machine.SystemBus.GetCPUs().FirstOrDefault();
+                syncTime = cpu?.GetType().GetMethod("SyncTime", Type.EmptyTypes);
+                if(syncTime == null)
+                {
+                    this.Log(LogLevel.Warning, "PLANT: no SyncTime, loop latencies have the resolution of a quantum");
+                }
+            }
+            syncTime?.Invoke(cpu, null);
+        }
+
         private void OnLoop(uint seq)
         {
+            SyncProcessorTime();
             lastLoopSeq = seq;
             if(seq != 0 && sampleTimeUs.TryGetValue(seq, out var sampledAt))
             {
@@ -764,6 +784,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 32000 };
 
         private readonly IMachine machine;
+        private ICPU cpu;
+        private System.Reflection.MethodInfo syncTime;
         private readonly LimitTimer physicsTimer;
         private List<double> zHistory = new List<double>();
         private Random random = new Random(0);

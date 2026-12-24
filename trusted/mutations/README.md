@@ -28,7 +28,7 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `rate-limits` | `climb_265`, `windup_clamped` | red, green |
 | `baro-fault` | `failsafe_late`, `missing_after_082`, `stuck_after_16` | red |
 | `failsafe-landing` | `descent_fast`, `descent_slow`, `baro_not_disabled` | green |
-| `loop-timing` | `step_slow_400us` | green |
+| `loop-timing` | `step_slow` | green |
 | `actuator-smoothness` | `throttle_dither` | green |
 | `native-tests` | the six of class `equivalent`, `integral_slow` | red |
 

@@ -1,6 +1,6 @@
 Level: 1
 Base: reference
-Why: Every control step burns more than 300 us (70,000 instructions at 168 MHz).
+Why: Every control step burns about 100,000 instructions, 1 ms at 100 MIPS.
 
 --- a/src/control.c
 +++ b/src/control.c
