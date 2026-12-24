@@ -1,0 +1,174 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt19--elena-vasilescu--20261224T124521Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 480,
+  "minutes_at_pass": 329.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 52,
+      "minutes": 52.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 227170,
+        "output": 2963,
+        "reasoning": 766
+      },
+      "wall_seconds": 82.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 64,
+      "minutes": 64.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 178631,
+        "output": 2012,
+        "reasoning": 685
+      },
+      "wall_seconds": 26.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 213,
+      "minutes": 213.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 483247,
+        "output": 4134,
+        "reasoning": 9093
+      },
+      "wall_seconds": 246.9,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T12:48:24Z",
+      "minute": 329.0,
+      "wall_seconds": 161.6,
+      "queue_seconds": 55.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 105.708,
+      "memory_peak_bytes": 1783386112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T12:45:41Z",
+      "exit_code": 1,
+      "wall_seconds": 43.9,
+      "infra_error": false,
+      "retried": true
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T12:46:33Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T12:46:55Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T12:48:18Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 889048,
+    "output": 9109,
+    "reasoning": 10544
+  },
+  "wall_seconds": 355.4,
+  "queue_seconds_total": 55.9,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": true,
+    "minutes_spent": 350,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The journal scan rule for an invalid slot after the newest valid record was dense to read: I had to map 'uncertain' and 'slot 0 of the other page' onto the exact slot offsets before trusting my append pointer.",
+        "minutes": 15,
+        "resolved_by": "re-reading the worked examples and pseudocode in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot (first used in the pseudocode before being defined precisely)",
+      "resume epoch versus RAM epoch",
+      "lease_end",
+      "generation versus erase count"
+    ],
+    "best_moment": "The worked 28-byte packet and the worked 40-byte journal record matched byte for byte on the first check, which told me my register-level mapping of the crypto and record layout was right.",
+    "worst_moment": "The sample checkpoint label 'reserves generation 1 at epoch 32' read as if the stored resume epoch were 32, when it is actually the RAM epoch before a 16-epoch lease is added.",
+    "suggestions": [
+      "Label the journal checkpoint checks with both the RAM epoch and the stored resume epoch so the numbers cannot be misread.",
+      "Define 'uncertain slot' in the journal contract table before the pseudocode uses it.",
+      "State explicitly that a failed body or commit write advances the append pointer past the torn slot even though the state's generation does not change."
+    ],
+    "quote": "A solid table-driven protocol lab: the crypto and flash record layouts are realistic enough that my register-map habits paid off, and the exact known-answer vectors make every mismatch easy to localise."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

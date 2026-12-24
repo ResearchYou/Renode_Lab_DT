@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 146,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding exactly when the STA/LTA pending trigger is confirmed (50 more samples at or above 4.0 after the first crossing) and how the pick index subtracts the group delay", "minutes": 20, "resolved_by": "re-reading problem.md TODO 3"}
+  ],
+  "confusing_terms": [
+    "STA/LTA confirmation window wording (n - 1 - pending_n)",
+    "drift_ppm_x1000 units",
+    "holdover",
+    "k_sem_give from an ISR"
+  ],
+  "best_moment": "Seeing all 30 native checks go green for the first time.",
+  "worst_moment": "The first twin run took almost four minutes and I was convinced the S3 truck or my sync sign would fail something.",
+  "suggestions": [
+    "Show the exact expected ranges or a sample of the n7 log in the report so it is easier to debug timing problems without rerunning.",
+    "Make the native test failure messages a bit more specific about which internal field or sample index was wrong."
+  ],
+  "quote": "It looked scary at first, especially the clock sync and STA/LTA, but the TODOs break it into pieces and it is really satisfying when all six twin checks pass."
+}

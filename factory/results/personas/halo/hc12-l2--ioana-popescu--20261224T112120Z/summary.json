@@ -1,0 +1,174 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l2--ioana-popescu--20261224T112120Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 17,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 715677,
+        "output": 4385,
+        "reasoning": 8857
+      },
+      "wall_seconds": 2506.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 48,
+      "minutes": 37.9,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 472247,
+        "output": 4367,
+        "reasoning": 1561
+      },
+      "wall_seconds": 183.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T11:21:31Z",
+      "wall_seconds": 1101.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 97.177,
+      "memory_peak_bytes": 1775480832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:40:44Z",
+      "wall_seconds": 181.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 109.925,
+      "memory_peak_bytes": 1835483136,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:44:19Z",
+      "wall_seconds": 1064.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.944,
+      "memory_peak_bytes": 1919111168,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T12:03:59Z",
+      "minute": 67.89,
+      "wall_seconds": 109.7,
+      "queue_seconds": 7.2,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 102.475,
+      "memory_peak_bytes": 1824759808,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 12,
+      "block": 2,
+      "at": "2026-12-24T12:03:14Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 1187924,
+    "output": 8752,
+    "reasoning": 10418
+  },
+  "wall_seconds": 2689.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Finding why all HK stopped right after DUMP_LOG at 7.0 s: logbook_flush held log_lock and called infobus_publish_seq (info_lock), while meteo_update held info_lock and called logbook_add_meteo (log_lock).",
+        "minutes": 22,
+        "resolved_by": "reading logbook.c, infobus.c and meteo.c and spotting the lock cycle"
+      },
+      {
+        "what": "HK p99 was 1.009 ms after the CAL and deadlock fixes, just over the 1.0 ms limit; send_hk was recomputing param_crc on every HK under info_lock and the TRACE replies ran in the uplink ISR.",
+        "minutes": 12,
+        "resolved_by": "hint 12 and caching param_crc"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "torn read",
+      "k_msgq",
+      "critical section"
+    ],
+    "best_moment": "Seeing the 3.1 s CAL frames stop being late and the HK latency drop from 14.8 ms p99 to 1.0 ms after only moving meteo_calibrate outside info_lock.",
+    "worst_moment": "Watching the report go from 9/11 checks and p99 1.009 ms, so close to passing but still failing hk-latency, and not understanding at first why TRACE in the interrupt handler caused the late frame at 7.5 s.",
+    "suggestions": [
+      "Mention in the incident or statement that command execution currently runs in the uplink interrupt handler, because that is not obvious until you trace the 7.5 s late frame.",
+      "The 1.0 ms p99 threshold is tight when param_crc is recomputed on every HK; a hint about caching or shortening the HK path would help.",
+      "The hint ladder is long; asking for a specific topic number worked, but a student who just types hint would need many hints to reach the ISR one."
+    ],
+    "quote": "It was hard and I spent almost the whole session on the locks and the ISR, but seeing 101/101 after fixing the lock cycle and moving commands to a thread was very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

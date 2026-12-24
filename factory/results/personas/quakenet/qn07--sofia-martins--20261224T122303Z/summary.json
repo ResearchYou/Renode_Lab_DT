@@ -1,0 +1,230 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn07--sofia-martins--20261224T122303Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quakenet:qn07",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 152.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 188934,
+        "output": 2742,
+        "reasoning": 1493
+      },
+      "wall_seconds": 105.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 186895,
+        "output": 1916,
+        "reasoning": 2230
+      },
+      "wall_seconds": 43.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 251678,
+        "output": 2141,
+        "reasoning": 1261
+      },
+      "wall_seconds": 121.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 32,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 198581,
+        "output": 1441,
+        "reasoning": 5957
+      },
+      "wall_seconds": 199.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 805650,
+        "output": 4426,
+        "reasoning": 28263
+      },
+      "wall_seconds": 835.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T12:31:38Z",
+      "minute": 149.33,
+      "wall_seconds": 290.4,
+      "queue_seconds": 66.6,
+      "n": 1,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 223.806,
+      "memory_peak_bytes": 976023552,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T12:39:29Z",
+      "minute": 152.0,
+      "wall_seconds": 313.1,
+      "queue_seconds": 79.2,
+      "n": 2,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 233.89,
+      "memory_peak_bytes": 1236848640,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 5,
+      "at": "2026-12-24T12:38:33Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T12:23:33Z",
+      "exit_code": 1,
+      "wall_seconds": 68.8,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T12:25:21Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-24T12:27:20Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-24T12:29:12Z",
+      "exit_code": 0,
+      "wall_seconds": 27.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 1631738,
+    "output": 12666,
+    "reasoning": 39204
+  },
+  "wall_seconds": 1305.5,
+  "queue_seconds_total": 145.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 148,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "S5 flat sensor produced a PICK; the failed-run evidence said ratio_at_trigger=2.66 and consecutive_ge_4.0=0, which I did not understand until hint 4 explained the replay",
+        "minutes": 15,
+        "resolved_by": "hint 4"
+      },
+      {
+        "what": "heartbeat-rate FAIL reported 4 s gaps even though my serve_slot looked right; it was late wakes from thread priority/timing margin dropping heartbeats",
+        "minutes": 10,
+        "resolved_by": "own diagnosis from n7.log and timing equations"
+      }
+    ],
+    "confusing_terms": [
+      "NVIC (never expanded in the problem statement)",
+      "RBJ cookbook",
+      "ppm (I know parts per million, but it was not spelled out)",
+      "STA/LTA energies (energy means squared sample, only clear from the equations)",
+      "ratio_at_trigger and consecutive_ge_4.0 in the failed-run evidence",
+      "ug x 10 units in the PICK peak field"
+    ],
+    "best_moment": "The second twin run printed all six checks PASS and 11 of 11 points after the priority and flat-sensor fixes.",
+    "worst_moment": "Reading that S5 had sent a PICK while the report said consecutive_ge_4.0=0 and not knowing how the trusted side had evaluated it.",
+    "suggestions": [
+      "Expand NVIC, RBJ and ppm in the glossary or text.",
+      "Explain the evidence fields ratio_at_trigger and consecutive_ge_4.0 in the problem statement before a run fails.",
+      "State explicitly that a station with health.ok false must not send a PICK."
+    ],
+    "quote": "It is a very good lab for seeing how a linear clock regression and a filtered energy detector turn into real-time radio frames, but read the glossary carefully because some abbreviations and report fields are left unexplained."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

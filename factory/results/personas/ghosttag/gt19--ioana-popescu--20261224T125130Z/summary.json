@@ -1,0 +1,153 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt19--ioana-popescu--20261224T125130Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 480,
+  "minutes_at_pass": 312.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 72,
+      "minutes": 57.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 267549,
+        "output": 2955,
+        "reasoning": 761
+      },
+      "wall_seconds": 78.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 319,
+      "minutes": 255.2,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 393085,
+        "output": 5657,
+        "reasoning": 5234
+      },
+      "wall_seconds": 310.7,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T12:54:12Z",
+      "minute": 312.8,
+      "wall_seconds": 221.5,
+      "queue_seconds": 101.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 120.462,
+      "memory_peak_bytes": 1707024384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T12:51:49Z",
+      "exit_code": 1,
+      "wall_seconds": 54.4,
+      "infra_error": false,
+      "retried": true
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T12:53:01Z",
+      "exit_code": 1,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T12:54:00Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 660634,
+    "output": 8612,
+    "reasoning": 5995
+  },
+  "wall_seconds": 388.8,
+  "queue_seconds_total": 101.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 180,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "understanding the uncertain-slot rule and the extra two lease widths after a torn record",
+        "minutes": 25,
+        "resolved_by": "re-reading the pseudocode and worked examples in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "SipHash-2-4",
+      "ratchet lease",
+      "torn write",
+      "uncertain slot",
+      "constant-time comparison",
+      "flash commit word"
+    ],
+    "best_moment": "When `check` printed PROTOCOL_TESTS failures=0 and the twin showed every gateway rejecting the clone and replay while tag 1 recovered safely.",
+    "worst_moment": "Trying to work out which slots count as uncertain when the newest valid record is in the last slot of its page, because I had to read that part several times.",
+    "suggestions": [
+      "Add one more step-by-step example of the uncertain-slot scan for the case where the newest record is not in the last slot but a torn slot follows it.",
+      "It would help if `check` printed a short summary of which source pseudocode line each journal failure corresponds to."
+    ],
+    "quote": "It is a long and a bit scary firmware task, but once SipHash and the journal pseudocode click, seeing the whole simulated fleet survive is very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

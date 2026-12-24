@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 148,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 2, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "S5 flat sensor produced a PICK; the failed-run evidence said ratio_at_trigger=2.66 and consecutive_ge_4.0=0, which I did not understand until hint 4 explained the replay", "minutes": 15, "resolved_by": "hint 4"},
+    {"what": "heartbeat-rate FAIL reported 4 s gaps even though my serve_slot looked right; it was late wakes from thread priority/timing margin dropping heartbeats", "minutes": 10, "resolved_by": "own diagnosis from n7.log and timing equations"}
+  ],
+  "confusing_terms": [
+    "NVIC (never expanded in the problem statement)",
+    "RBJ cookbook",
+    "ppm (I know parts per million, but it was not spelled out)",
+    "STA/LTA energies (energy means squared sample, only clear from the equations)",
+    "ratio_at_trigger and consecutive_ge_4.0 in the failed-run evidence",
+    "ug x 10 units in the PICK peak field"
+  ],
+  "best_moment": "The second twin run printed all six checks PASS and 11 of 11 points after the priority and flat-sensor fixes.",
+  "worst_moment": "Reading that S5 had sent a PICK while the report said consecutive_ge_4.0=0 and not knowing how the trusted side had evaluated it.",
+  "suggestions": [
+    "Expand NVIC, RBJ and ppm in the glossary or text.",
+    "Explain the evidence fields ratio_at_trigger and consecutive_ge_4.0 in the problem statement before a run fails.",
+    "State explicitly that a station with health.ok false must not send a PICK."
+  ],
+  "quote": "It is a very good lab for seeing how a linear clock regression and a filtered energy detector turn into real-time radio frames, but read the glossary carefully because some abbreviations and report fields are left unexplained."
+}
