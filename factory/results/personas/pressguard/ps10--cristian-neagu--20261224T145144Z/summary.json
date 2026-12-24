@@ -1,0 +1,541 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--cristian-neagu--20261224T145144Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "out_of_overrun",
+  "passed": false,
+  "minutes_budget": 240,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 265.6,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 210,
+      "minutes": 84.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 247446,
+        "output": 3475,
+        "reasoning": 13498
+      },
+      "wall_seconds": 165.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 79,
+      "minutes": 31.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 181780,
+        "output": 1197,
+        "reasoning": 195
+      },
+      "wall_seconds": 11.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 93,
+      "minutes": 37.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 187534,
+        "output": 1462,
+        "reasoning": 516
+      },
+      "wall_seconds": 22.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 74,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 192971,
+        "output": 992,
+        "reasoning": 537
+      },
+      "wall_seconds": 11.9,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 198,
+      "minutes": 79.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 205760,
+        "output": 2360,
+        "reasoning": 3170
+      },
+      "wall_seconds": 42.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 234,
+      "minutes": 93.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 379030,
+        "output": 3641,
+        "reasoning": 7109
+      },
+      "wall_seconds": 93.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 7,
+      "lines_changed": 56,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 5803072,
+        "output": 6844,
+        "reasoning": 100739
+      },
+      "wall_seconds": 2666.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 8,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3810310,
+        "output": 5520,
+        "reasoning": 30043
+      },
+      "wall_seconds": 2185.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 9,
+      "lines_changed": 13,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3250173,
+        "output": 2974,
+        "reasoning": 22718
+      },
+      "wall_seconds": 2216.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 10,
+      "lines_changed": 4,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 3544571,
+        "output": 2499,
+        "reasoning": 7881
+      },
+      "wall_seconds": 1564.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 11,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 1100784,
+        "output": 380,
+        "reasoning": 705
+      },
+      "wall_seconds": 615.8,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T14:59:18Z",
+      "minute": 355.6,
+      "retried": true,
+      "wall_seconds": 476.0,
+      "queue_seconds": 45.7,
+      "n": 1,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 430.338,
+      "memory_peak_bytes": 2747199488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:08:36Z",
+      "minute": 365.2,
+      "wall_seconds": 459.8,
+      "queue_seconds": 30.7,
+      "n": 2,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 429.12,
+      "memory_peak_bytes": 2786344960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:17:28Z",
+      "minute": 368.8,
+      "wall_seconds": 477.1,
+      "queue_seconds": 71.4,
+      "n": 3,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 405.722,
+      "memory_peak_bytes": 2796584960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:28:18Z",
+      "minute": 371.2,
+      "wall_seconds": 455.0,
+      "queue_seconds": 41.0,
+      "n": 4,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 414.04,
+      "memory_peak_bytes": 2810449920,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:42:02Z",
+      "minute": 385.6,
+      "wall_seconds": 543.1,
+      "queue_seconds": 146.6,
+      "n": 5,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 396.53,
+      "memory_peak_bytes": 2838634496,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:52:53Z",
+      "minute": 407.6,
+      "wall_seconds": 467.1,
+      "queue_seconds": 69.5,
+      "n": 6,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 397.585,
+      "memory_peak_bytes": 2824044544,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:02:48Z",
+      "minute": 405.6,
+      "wall_seconds": 437.8,
+      "queue_seconds": 44.4,
+      "n": 7,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 393.417,
+      "memory_peak_bytes": 2813493248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:11:06Z",
+      "minute": 408.4,
+      "wall_seconds": 416.2,
+      "queue_seconds": 9.8,
+      "n": 8,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 406.352,
+      "memory_peak_bytes": 2730262528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:19:19Z",
+      "minute": 420.4,
+      "wall_seconds": 541.1,
+      "queue_seconds": 146.5,
+      "n": 9,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 394.6,
+      "memory_peak_bytes": 2765504512,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:29:10Z",
+      "minute": 427.2,
+      "wall_seconds": 448.0,
+      "queue_seconds": 55.4,
+      "n": 10,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 392.566,
+      "memory_peak_bytes": 2780852224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:37:18Z",
+      "minute": 420.0,
+      "wall_seconds": 479.2,
+      "queue_seconds": 60.3,
+      "n": 11,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 418.865,
+      "memory_peak_bytes": 2878820352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:45:50Z",
+      "minute": 420.8,
+      "wall_seconds": 561.8,
+      "queue_seconds": 146.6,
+      "n": 12,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 415.155,
+      "memory_peak_bytes": 2841976832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:55:37Z",
+      "minute": 451.6,
+      "wall_seconds": 560.3,
+      "queue_seconds": 131.9,
+      "n": 13,
+      "block": 10,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 428.399,
+      "memory_peak_bytes": 2856337408,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T17:05:25Z",
+      "minute": 449.2,
+      "wall_seconds": 452.8,
+      "queue_seconds": 24.7,
+      "n": 14,
+      "block": 10,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 428.09,
+      "memory_peak_bytes": 2883809280,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T17:13:25Z",
+      "minute": 450.8,
+      "wall_seconds": 467.0,
+      "queue_seconds": 15.0,
+      "n": 15,
+      "block": 10,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 451.951,
+      "memory_peak_bytes": 2855784448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T17:21:36Z",
+      "minute": 475.6,
+      "wall_seconds": 597.7,
+      "queue_seconds": 186.4,
+      "n": 16,
+      "block": 11,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 411.267,
+      "memory_peak_bytes": 2825052160,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 13,
+      "block": 7,
+      "at": "2026-12-24T15:25:42Z"
+    },
+    {
+      "n": 12,
+      "block": 7,
+      "at": "2026-12-24T15:26:14Z"
+    },
+    {
+      "n": 5,
+      "block": 7,
+      "at": "2026-12-24T15:26:50Z"
+    },
+    {
+      "n": 6,
+      "block": 7,
+      "at": "2026-12-24T15:26:51Z"
+    },
+    {
+      "n": 11,
+      "block": 7,
+      "at": "2026-12-24T15:37:09Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 7,
+      "started": "2026-12-24T14:57:35Z",
+      "exit_code": 255,
+      "wall_seconds": 101.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 18903431,
+    "output": 31344,
+    "reasoning": 187111
+  },
+  "wall_seconds": 9595.8,
+  "queue_seconds_total": 1225.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 5,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The MUTE_ZONE-to-up-stroke dwell check wanted 350-500 ms while the ram physically needed ~600 ms to reach BDC, so my first correct-looking state machine kept failing; keeping the down valve on in DWELL fixed it but was not obvious from the tables.",
+        "minutes": 120,
+        "resolved_by": "run-twin report details and iterating on the twin"
+      },
+      {
+        "what": "The fixed O9 two-hand event at 29.2 s kept colliding with an earlier normal production stroke, causing an unexplained mid-stroke stop and a failed O9; needed a timing workaround to avoid accepting that start.",
+        "minutes": 70,
+        "resolved_by": "run-twin report details"
+      },
+      {
+        "what": "One hidden native assertion, 'supervision after timeout re-sync waits for reset', stayed red in 147/148 native checks no matter how I varied timed_out/synced/valid_run/reset behaviour; the report only gave the assertion name, not the values it expected.",
+        "minutes": 90,
+        "resolved_by": "not resolved"
+      }
+    ],
+    "confusing_terms": [
+      "re-sync waits for reset (exact expected field values after timeout were never spelled out)",
+      "MUTE_ZONE-to-up-stroke dwell vs the 0.6 s slow-to-BDC travel time",
+      "passivation vs reintegration on the reset falling edge",
+      "antivalent released state with both contacts open"
+    ],
+    "best_moment": "Seeing the twin jump from 46/100 to 90/100 with all 14 runtime checks green, 7 strokes and a ~427 ms dwell.",
+    "worst_moment": "Spending the last hour guessing the hidden supervision timeout assertion while the native count sat at 147/148.",
+    "suggestions": [
+      "Print the actual assertion expression or struct fields on native failures, not just the test name.",
+      "Make the MUTE_ZONE-to-up-stroke timing example include the physical slow-zone time so the expected 425 ms target makes sense.",
+      "Fix the check command platform error (code 255) so the fast native loop works reliably.",
+      "Do not schedule O9 so close to normal production strokes unless the operator model guarantees both hands are released first."
+    ],
+    "quote": "Brutal spec and a slow 6-minute twin loop, but once the checks went green it felt like a real safety-controller hackathon."
+  },
+  "feedback_problems": [],
+  "sus": 27.5
+}
