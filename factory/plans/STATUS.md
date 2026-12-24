@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 16:15
+Last update: 2026-12-24 16:55
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -69,7 +69,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
 | aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
 | gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
-| hc13 HALO: `HALO_PHASE_US`, eight phases on two levels | FEP | `fa2f686e-e9cd-45fc-878f-23426aaf1e9f` | 13:03 | as in the brief | `w14-hc13.txt`, `hc13.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -103,6 +102,13 @@ HALO 3 level 2 for Cristian, Darius, Ioana, Sofia, then QuakeNet 2, then GhostTa
 from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. aql15 and ps11
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
+
+**hc13 reported 16:45 (partial, last runs lost to the queue), pushed at `7ac2526`; images
+`halo:hc13-l1`/`-l2` are not persona images** (`hc12-l1`/`-l2` stay): a firmware with two of
+the three bugs repaired passes level 2 at four of eight command phases. The matrix at phases
+0 and 5000 runs as reviewer batches (`~/lab-runs/hc13rv/`). Next: hc14 (brief to write: a
+command chain that makes B3 cost time at every phase, by argument; the owed rows).
+**At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
 runs on the metered provider now (balance 2.18 USD at 15:14). Waiting for a free FEP stream,
