@@ -1,0 +1,15 @@
+Level: 3
+Base: reference
+Why: Trusts one barometer sample ten times too much.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -12,7 +12,7 @@
+ #define ACC_SIGMA_MS2 0.18f   /* accelerometer noise + discretisation margin */
+ #endif
+ #ifndef BARO_R_M2
+-#define BARO_R_M2 0.1156f     /* (4 Pa / 11.9 Pa/m)^2 ~= (0.336 m)^2 */
++#define BARO_R_M2 0.001f     /* (4 Pa / 11.9 Pa/m)^2 ~= (0.336 m)^2 */
+ #endif
+ #ifndef RANGE_R_M2
+ #define RANGE_R_M2 0.000225f  /* (15 mm)^2 */

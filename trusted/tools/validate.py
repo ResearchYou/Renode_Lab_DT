@@ -62,7 +62,7 @@ LEVEL_BASELINE = {
     1: ["build", "arm-discipline", "rate-limits", "actuator-smoothness"],
     2: ["build", "arm-discipline", "takeoff", "step-response", "hold-accuracy", "gust-rejection",
         "payload-drop", "anti-windup", "rate-limits", "loop-timing", "actuator-smoothness"],
-    3: ["build", "arm-discipline"],
+    3: ["build", "arm-discipline", "loop-timing", "actuator-smoothness"],
 }
 
 # Limits, all inclusive. docs/INSTRUCTOR.md says where each comes from and the reference's margin.

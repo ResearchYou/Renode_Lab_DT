@@ -1,0 +1,17 @@
+Level: 1
+Base: reference
+Why: Every control step burns more than 300 us (70,000 instructions at 168 MHz).
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -76,6 +76,10 @@
+ 		  control_out_t *out)
+ {
+ 	const int previous_mode = s->mode;
++#if defined(__arm__)
++	for (volatile int burn = 0; burn < 17000; burn++) {
++	}
++#endif
+ 
+ 	memset(out, 0, sizeof(*out));
+ 

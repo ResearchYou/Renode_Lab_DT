@@ -1,0 +1,16 @@
+Level: 3
+Base: reference
+Why: Does not use the rangefinder.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -215,7 +215,6 @@
+ 	}
+ 	const float z_meas = (float)range_mm * 0.001f;
+ 
+-	fusion_update_position(s, z_meas, RANGE_R_M2);
+-	s->range_recent_s = 0.0f;
++	(void)z_meas;
+ 	s->range_updates++;
+ }
+\ No newline at end of file

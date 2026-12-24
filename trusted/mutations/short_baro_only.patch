@@ -1,0 +1,33 @@
+Level: 3
+Base: starter
+Why: The altitude is the last barometer sample, the speed is 0.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -19,12 +19,13 @@
+ }
+ 
+ void fusion_calibrate_baro(fusion_state_t *s, uint32_t baro_raw) {
+-	(void)s;
+-	(void)baro_raw;
++	s->baro_calib_sum += (double)baro_raw * 0.0625;
++	s->baro_calib_n++;
+ }
+ 
+ void fusion_finish_calibration(fusion_state_t *s) {
+-	(void)s;
++	s->p0_pa = (float)(s->baro_calib_sum / (double)s->baro_calib_n);
++	s->calibrated = 1;
+ }
+ 
+ void fusion_predict(fusion_state_t *s, int32_t acc_mms2, float dt) {
+@@ -34,8 +35,7 @@
+ }
+ 
+ void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw) {
+-	(void)s;
+-	(void)baro_raw;
++	s->z = s->baro_enabled ? (s->p0_pa - (float)baro_raw * 0.0625f) / 11.9f : s->z;
+ }
+ 
+ void fusion_update_range(fusion_state_t *s, uint32_t range_mm) {

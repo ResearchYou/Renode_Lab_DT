@@ -1,0 +1,15 @@
+Level: 2
+Base: reference
+Why: No timeout on BARO_SEQ.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -58,7 +58,7 @@
+ 			s->have_baro = 1;
+ 		} else {
+ 			s->since_baro_s += dt;
+-			if (s->since_baro_s > HEALTH_MISSING_TIMEOUT_S) {
++			if (0) {
+ 				s->baro_fault = 1;
+ 				out->new_fault = 1;
+ 			}

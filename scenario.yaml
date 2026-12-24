@@ -4,30 +4,37 @@ hardware:
   - "1x STM32F4 (Cortex-M4F) flight controller on Renode (stm32f4_disco)"
   - "Memory-mapped sensor hub at 0x50000000: 500 Hz accelerometer, 50 Hz barometer, 25 Hz downward rangefinder, RC inputs and four motor registers"
 toolchain: zephyr-4.4.1
-difficulty: 4
+difficulty: 3
 estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
+default_level: 1
+# A level opens one module; the other two are given and complete. Same image, --build-arg QUAD_LEVEL=n.
 levels:
   1:
-    difficulty: 2
+    title: "UnderDeck level 1: the altitude controller (control.c)"
+    difficulty: 3
     estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
-    title: "UnderDeck level 1: write the altitude-hold controller (fusion and health given)"
   2:
+    title: "UnderDeck level 2: barometer health and the landing (health.c)"
+    difficulty: 2
+    estimated_minutes: {novice: 90, intermediate: 60, expert: 30}
+  3:
+    title: "UnderDeck level 3: the altitude estimate (fusion.c)"
     difficulty: 4
     estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
 learning_goals:
-  - Read the sensor hub register map, service the data-ready IRQ and keep the 500 Hz control loop deterministic.
-  - Fuse accelerometer, delayed barometer and downward rangefinder measurements into altitude and vertical-speed estimates.
-  - Implement a cascaded altitude -> vertical speed -> throttle controller with output saturation, anti-windup and climb/sink rate limits.
-  - Respect arming discipline and the motor spin-up ramp, implement the mode state machine and disarm at touchdown.
-  - Detect a stuck or missing barometer and fly a failsafe descent on accelerometer and rangefinder, with touchdown detection.
-  - Meet the flight-envelope checks: takeoff, step response, hold accuracy, gust rejection, payload-drop recovery and quiet-window smoothness.
-  - Diagnose flight behaviour from the report plots, event timeline and plant logs.
+  - "Level 1: implement a cascaded altitude, vertical speed and throttle controller with integral action, saturation, anti-windup and climb and sink limits."
+  - "Level 1: respect arming discipline and the spin-up ramp, and implement a mode state machine with a latched failsafe."
+  - "Level 2: tell a stuck barometer from a missing one, and both from harmless hiccups, within a time limit."
+  - "Level 2: choose a descent speed from a deadline and a touchdown limit, and detect the touchdown."
+  - "Level 3: calibrate accelerometer bias and barometer reference, and fuse accelerometer, barometer and rangefinder into altitude and vertical speed."
+  - "Level 3: carry the estimate through the loss of a sensor."
+  - "All levels: find out from measured values, plots and mode changes why a flight failed."
 prerequisites:
   - C programming with fixed-width integers, floating-point arithmetic and static state.
   - Zephyr 4.4.1 build and run workflow for STM32F4 Discovery under Renode.
   - Discrete-time control basics: proportional/integral action, filtering, saturation and anti-windup.
   - Sensor fusion basics (complementary filter or small Kalman filter) with accelerometer, barometer and rangefinder.
-  - Reading timing requirements and diagnostic plots/logs.
+  - Reading diagnostic plots and logs.
 checks:
   - build
   - native-tests
@@ -43,17 +50,9 @@ checks:
   - failsafe-landing
   - loop-timing
   - actuator-smoothness
-# Measured from the untouched starter per level (runs qd09-starter-l1 / qd09-starter-l2);
-# same lists as validate.py LEVEL_BASELINE.  Level 1's starter carries the given fusion.c
-# and health.c and its control.c stub; the same four checks are its no-regression baseline.
+# The checks a level's untouched starter passes when it is flown: predicted with trusted/hostfly (four
+# seed pairs), not measured on the emulator. The same lists as validate.py LEVEL_BASELINE.
 baseline:
-  1:
-    - build
-    - arm-discipline
-    - rate-limits
-    - actuator-smoothness
-  2:
-    - build
-    - arm-discipline
-    - rate-limits
-    - actuator-smoothness
+  1: [build, arm-discipline, rate-limits, actuator-smoothness]
+  2: [build, arm-discipline, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, loop-timing, actuator-smoothness]
+  3: [build, arm-discipline, loop-timing, actuator-smoothness]

@@ -1,0 +1,16 @@
+Level: 1
+Base: reference
+Why: The throttle alternates by 2 us every step.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -165,6 +165,9 @@
+ 	} else if (step < -1000.0f) {
+ 		pulse = 1000u;
+ 	}
++	static uint32_t odd;
++	odd ^= 1u;
++	pulse = pulse > 1002u ? pulse - 2u * odd : pulse;
+ 	s->pulse_us = pulse;
+ 
+ 	out->mode = s->mode;

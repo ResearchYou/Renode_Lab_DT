@@ -1,34 +1,64 @@
-# mutant: expected failed check ids, multi-seed (two-flight evaluations).
-# Form: always=<ids failed in both evaluations> sometimes=<ids failed in one evaluation only> (empty = -).
-# Optional class=equivalent|not_required|not_applicable; otherwise a mutant with a flight check in
-# always is KILLED, and a mutant with no flight check in always is SURVIVES (must be 0).
-# Evidence: qd09 final image, evaluations seeded 301 (flights 301 stuck + 302 missing) and
-# 302 (flights 302 missing + 303 stuck); a mutant is KILLED only when a flight check is in always.
-# Written before the qd09 matrix runs from the offline deterministic plant/validator check.
-baro_delay_ignored: always=- sometimes=- class=not_required
-baro_not_disabled: always=failsafe-landing sometimes=baro-fault
-bias_not_subtracted: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=baro-fault,rate-limits
-bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=baro-fault,loop-timing,takeoff
-failsafe_descent_band: always=failsafe-landing sometimes=-
-failsafe_not_latched: always=- sometimes=- class=equivalent
-int_not_reset_arm: always=- sometimes=- class=equivalent
-kp_v_150: always=actuator-smoothness,rate-limits sometimes=failsafe-landing
-missing_timeout_removed: always=baro-fault,failsafe-landing,native-tests sometimes=-
+# PREDICTED, NOT RUN. Written before any run of these patches on the emulator: `mutants.py predict`
+# compiles each tree natively with __arm__ defined and flies seeds 301 and 302 with trusted/hostfly;
+# the host suite is compiled without __arm__. Native flights know nothing of timing, so
+# step_slow_400us is predicted from its instruction count. Compare a run with `mutants.py compare`.
+#
+# name: always=<checks that fail in every evaluation> sometimes=<in some> class=<why no flight check is in always>
+#   equivalent    no flight can tell it from the reference; where the statement asks for the
+#                 behaviour the host suite checks it
+#   not_required  the flights meet every limit of the statement (integral_slow: only the host suite's
+#                 tighter 0.05 m without sensor noise shows it; offset_not_learned: optional)
+arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
+arm_no_antiwindup: always=anti-windup,baro-fault,failsafe-landing,rate-limits sometimes=-
+arm_stuck_never: always=baro-fault,failsafe-landing sometimes=-
+baro_not_disabled: always=failsafe-landing sometimes=-
+baro_too_strong: always=actuator-smoothness,baro-fault,failsafe-landing,loop-timing sometimes=-
+begin_flight_keeps_integral: always=native-tests sometimes=- class=equivalent
+bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
+bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=arm-discipline,baro-fault,loop-timing,takeoff
+climb_265: always=native-tests,rate-limits sometimes=-
+climb_slow: always=anti-windup,hold-accuracy,native-tests,step-response sometimes=-
+descent_fast: always=failsafe-landing sometimes=-
+descent_slow: always=failsafe-landing sometimes=-
+failsafe_clamp_085: always=native-tests sometimes=- class=equivalent
+failsafe_descent_fast: always=failsafe-landing,native-tests sometimes=-
+failsafe_late: always=baro-fault,native-tests sometimes=-
+failsafe_not_latched: always=native-tests sometimes=- class=equivalent
+fault_not_latched: always=native-tests sometimes=- class=equivalent
+frozen_at_drop: always=payload-drop sometimes=-
+frozen_in_gust: always=gust-rejection sometimes=-
+gain_high: always=actuator-smoothness,native-tests,rate-limits sometimes=-
+high_after_brownout: always=anti-windup sometimes=-
+hold_low: always=hold-accuracy sometimes=-
+integral_slow: always=native-tests sometimes=- class=not_required
+missing_after_045: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
+missing_after_082: always=baro-fault,native-tests sometimes=-
+missing_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
+missing_on_a_timer: always=baro-fault,failsafe-landing,native-tests sometimes=-
 no_antiwindup: always=anti-windup,baro-fault,failsafe-landing,native-tests,rate-limits sometimes=-
-no_climb_limit: always=rate-limits sometimes=-
-no_disarm_after_touchdown: always=arm-discipline sometimes=-
-no_hold_entered: always=native-tests sometimes=- class=equivalent
-no_sink_limit: always=loop-timing,rate-limits sometimes=-
+no_climb_limit: always=native-tests,rate-limits sometimes=-
+no_disarm: always=arm-discipline,native-tests sometimes=-
+no_hold_mode: always=native-tests sometimes=- class=equivalent
+no_integral: always=gust-rejection,native-tests sometimes=failsafe-landing
+no_sink_limit: always=loop-timing,native-tests,rate-limits sometimes=-
 no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
-noint: always=gust-rejection,native-tests sometimes=failsafe-landing
-range_invalid_used: always=actuator-smoothness,anti-windup,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
-rangefinder_ignored: always=failsafe-landing,native-tests sometimes=-
+offset_not_learned: always=- sometimes=- class=not_required
+ramp_110: always=arm-discipline,native-tests sometimes=-
+range_4001_used: always=native-tests sometimes=- class=equivalent
+range_ignored: always=failsafe-landing,native-tests sometimes=-
+range_invalid_used: always=actuator-smoothness,anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
+short_baro_only: always=actuator-smoothness,anti-windup,arm-discipline,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
 short_constant_hover: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
-short_loop_no_control: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
-short_p_baro: always=actuator-smoothness,anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
-short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
-step_every_second: always=- sometimes=- class=not_required
-step_every_second_no_write: always=loop-timing sometimes=-
-stuck_after_25: always=baro-fault,native-tests sometimes=failsafe-landing
-stuck_seq_only: always=baro-fault,failsafe-landing,native-tests,rate-limits sometimes=-
-touchdown_never: always=failsafe-landing,native-tests sometimes=-
+short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
+sink_120: always=native-tests,rate-limits sometimes=-
+step_overshoot: always=native-tests,step-response sometimes=-
+step_slow_400us: always=loop-timing sometimes=-
+stuck_after_16: always=baro-fault,native-tests sometimes=-
+stuck_after_3: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response sometimes=-
+stuck_after_3_late: always=anti-windup,baro-fault,failsafe-landing sometimes=-
+stuck_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
+takeoff_late: always=native-tests,takeoff sometimes=-
+throttle_dither: always=actuator-smoothness sometimes=-
+touchdown_high: always=failsafe-landing,native-tests sometimes=-
+touchdown_never: always=arm-discipline,native-tests sometimes=-
+windup_clamped: always=rate-limits sometimes=-

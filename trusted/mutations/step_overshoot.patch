@@ -1,0 +1,27 @@
+Level: 1
+Base: reference
+Why: Aims 0.65 m above a new set point for almost three seconds.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -19,7 +19,7 @@
+ #define KP_Z         2.00f /* (m/s) per m */
+ #endif
+ #ifndef CLIMB_MAX_MS
+-#define CLIMB_MAX_MS 1.65f /* below the 2.5 m/s limit */
++#define CLIMB_MAX_MS 2.10f /* below the 2.5 m/s limit */
+ #endif
+ #ifndef SINK_MAX_MS
+ #define SINK_MAX_MS  0.75f /* the velocity loop overshoots by about 0.10 m/s; limit 1.2 */
+@@ -131,7 +131,10 @@
+ 	if (s->mode == MODE_FAILSAFE) {
+ 		vz_cmd = clampf(failsafe_vz, -0.80f, -0.20f);
+ 	} else {
+-		const float ez = setpoint_m - z;
++		static float last_sp, since_s;
++		since_s = setpoint_m > last_sp && last_sp > 1.0f ? 0.0f : since_s + dt;
++		last_sp = setpoint_m;
++		const float ez = setpoint_m + (setpoint_m > 2.0f && since_s < 2.9f ? 0.65f : 0.0f) - z;
+ 		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
+ 	}
+ 	const float ev = vz_cmd - vz;

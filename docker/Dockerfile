@@ -22,16 +22,27 @@ COPY firmware/CMakeLists.txt firmware/prj.conf trusted/firmware/
 COPY firmware/include/ trusted/firmware/include/
 COPY firmware/src/hub.c firmware/src/motors.c trusted/firmware/src/
 
-COPY docker/scripts/entrypoint.sh docker/scripts/make_level.sh scripts/
+COPY docker/scripts/entrypoint.sh scripts/
 COPY firmware/ firmware/
 COPY ide/problem/ /tmp/problem/
-COPY reference/firmware/src/ /tmp/reference/
+COPY reference/firmware/src/fusion.c /tmp/reference/fusion.c
+COPY reference/firmware/src/control.c /tmp/reference/control.c
+COPY reference/firmware/src/health.c /tmp/reference/health.c
 
 # Everything of the grader's is root's alone: participant code runs as another user (evaluate.py).
-RUN scripts/make_level.sh "${QUAD_LEVEL}" firmware /tmp/reference \
+# The level's two given modules replace their stubs; mutants.py reads these lines for the host tests.
+RUN case "${QUAD_LEVEL}" in \
+        1) cp /tmp/reference/fusion.c /workspace/firmware/src/fusion.c \
+           && cp /tmp/reference/health.c /workspace/firmware/src/health.c ;; \
+        2) cp /tmp/reference/fusion.c /workspace/firmware/src/fusion.c \
+           && cp /tmp/reference/control.c /workspace/firmware/src/control.c ;; \
+        3) cp /tmp/reference/control.c /workspace/firmware/src/control.c \
+           && cp /tmp/reference/health.c /workspace/firmware/src/health.c ;; \
+        *) echo "QUAD_LEVEL must be 1, 2 or 3" >&2; exit 1 ;; \
+    esac \
     && cp -r firmware/. firmware_seed/ \
     && cp "/tmp/problem/problem-l${QUAD_LEVEL}.md" problem_seed/problem.md \
-    && rm -rf /tmp/problem /tmp/reference scripts/make_level.sh \
+    && rm -rf /tmp/problem /tmp/reference \
     && chmod +x scripts/entrypoint.sh \
     && chown -R root:root /workspace \
     && chmod -R go-w /workspace \
