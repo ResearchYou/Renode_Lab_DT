@@ -3,7 +3,7 @@
 Each hint names the check ids it targets. Start at the top and stop as soon as the symptom makes sense.
 
 ## Hint 1: read the starter run first
-Run the untouched starter once. Only `chain-crc`, `contactor-under-load` and `undervoltage` pass, and the last two pass trivially because no chain frames or contactor commands are sent. `auto-address` says n1 saw 0 AUTO_ADDRESS frames and most later checks say "not reached". Start with `firmware/src/chain.c` TODOs 1-2 and read sections 3 and 7 of `docs/SCENARIO.md`.
+Run the untouched starter once. Only `chain-crc` and `undervoltage` pass, because nothing is sent and no current flows. `auto-address` says n1 saw 0 AUTO_ADDRESS frames and most later checks say "not reached". Start with `firmware/src/chain.c` TODOs 1-2 and read *The chain protocol* in the statement.
 Checks: chain-crc, auto-address
 
 ## Hint 2: CRC and frame layout
@@ -27,21 +27,21 @@ Track each module's `age_ms`, `seq_age` and `valid` flags. A repeated `seq` mean
 Checks: bad-record, comms-loss
 
 ## Hint 7: LIMITS cadence and the charge taper
-Send LIMITS every 100 ms from the 10 ms tick and from the control step so the PDU watchdog (500 ms) never trips. The charge limit uses the maximum cell, not the average: 12 A below 4150 mV, 6 A at or above 4150 mV, 2 A at or above 4180 mV, 0 at or above 4200 mV. The charge latch only steps down during one charge and stays at the smallest value seen until the charge limit returns to 12 A (release). `charge_table` is already in `firmware/src/proto.c`; `limits_update` must maintain the `chg_latched_da`/`charging` state.
-Checks: limits-rate, charge-taper
+Send LIMITS every 100 ms from the 10 ms tick and from the control step so the PDU watchdog (500 ms) never trips. The charge limit uses the maximum cell, not the average: 12 A below 4150 mV, 6 A at or above 4150 mV, 2 A at or above 4180 mV, 0 at or above 4200 mV. The charge latch only steps down during one charge and stays at the smallest value seen. Only a limit of 0 A ends the charge; the latch is released when the table is back at 12 A after that. A cell voltage that relaxes from 4.155 V to 4.10 V does not release it. `charge_table` is already in `firmware/src/proto.c`; `limits_update` must maintain the `chg_latched_da`/`charging` state.
+Checks: limits-rate, charge-taper, limits-table
 
 ## Hint 8: discharge derating by minimum cell and temperature
 The discharge limit uses the minimum cell and the hottest module temperature: 60 A at 3.10 V and above, linear 20 A to 60 A from 3.00 to 3.10 V, linear 0 to 20 A from 2.90 to 3.00 V, and 0 below 2.90 V. Multiply by `(60 - T) / 10` between 50 and 60 degC (0.1 degC units), and return 0 at or above 60 degC. If any module is invalid or older than 500 ms, the discharge limit is 0. `discharge_table` is already in `proto.c`; `limits_update` must pass the hottest valid temperature and apply the validity and age cutoffs.
-Checks: undervoltage, thermal
+Checks: undervoltage, thermal, limits-table
 
 ## Hint 9: protection and contactor opening
-In `protect_update`, set OV at reported cell mV >= 4200, UV at <= 2850, OT at hottest module >= 600 (60.0 degC), and comms-loss when `link_ok` is false; report the matching `BMS_FLAG_*` bits. Only request a contactor open for a cell or thermal fault, only when the mains are closed and `|current_da| <= 500` (50 A), and only once per fault via `p->opened`. At 51 A the request must wait; when the current later drops to 50 A it opens. A comms-loss fault holds limits at 0 and must not open contactors under load.
-Checks: contactor-under-load, undervoltage
+In `protect_update`, set OV at reported cell mV >= 4200, UV at <= 2850, OT at hottest module >= 600 (60.0 degC), and comms-loss when `link_ok` is false; report the matching `BMS_FLAG_*` bits. Only request a contactor open for a cell or thermal fault, only when the mains are closed and `|current_da| <= 500` (50 A), and only once per fault via `p->opened`. At 51 A the request must wait; `bms_control` then counts 120 ms within 50 A before it sends CONTACTORS 0. A comms-loss fault holds limits at 0 and must not open contactors under load. STATUS carries the flags together with the smallest and largest cell and the hottest module of the same round; the F6 flag stays set for the rest of the run.
+Checks: contactor-under-load, comms-loss, status-report
 
 ## Hint 10: pack and per-cell SoC
-`soc_init` starts you at zero; the first `soc_update` should set every cell to `SOC_INIT_CELL` (0.72). Coulomb count with the shunt current in 0.1 A units: one virtual millisecond is 60/1000 pack seconds and capacity is 20 Ah, so `dSoC = -(current_da / 10) * dt_ms * 60 / (20 * 3600 * 1000)`. When `|current_da| <= SOC_REST_CUR_DA` (5) add `dt_ms` to `rest_ms`; once `rest_ms >= SOC_REST_MS` (2000) set every cell to the mean of `soc_from_ocv_mv(mv[i])` so the pack SoC reflects the mean cell OCV. Above 0.5 A, reset the rest timer.
+`soc_init` starts you at zero; the first `soc_update` should set every cell to `SOC_INIT_CELL` (0.72, the nominal charge; the true one is a few points away and only the OCV correction finds it). Coulomb count with the shunt current in 0.1 A units: one virtual millisecond is 60/1000 pack seconds and capacity is 20 Ah, so `dSoC = -(current_da / 10) * dt_ms * 60 / (20 * 3600 * 1000)`. When `|current_da| <= SOC_REST_CUR_DA` (5) add `dt_ms` to `rest_ms`; once `rest_ms >= SOC_REST_MS` (2000) set every cell to the mean of `soc_from_ocv_mv(mv[i])` so the pack SoC reflects the mean cell OCV. Above 0.5 A, reset the rest timer.
 Checks: soc-accuracy
 
 ## Hint 11: balancing window and masks
-`balance_allowed` is true at rest (`|current_da| <= 5`) or in charge taper (`l->charging && l->chg_latched_da < LIMITS_CHG_MAX_DA`); it is false in discharge. Re-evaluate `balance_update` at most every 1000 ms: in each module, bleed cells more than 15 mV above that module's minimum, at most two cells per module (pick the highest), and keep an already bleeding cell until it is within 5 mV of the minimum. Clear all masks when balancing is not allowed. `bms_send_balance` sends SET_BALANCE only when a module's mask changes, with duration `10` units of 0.1 pack minute and mask `0` to cancel (a mask-0 cancel is allowed during discharge because it stops a bleed; a repeated frame with the same mask restarts the CMU's bleed timer); finish with `chain-crc` and `balancing` checked together.
-Checks: balancing, chain-crc
+`balance_allowed` is true at rest (`|current_da| <= 5`) or in charge taper (`l->charging && l->chg_latched_da < LIMITS_CHG_MAX_DA`); it is false in discharge. Re-evaluate `balance_update` at most every 1000 ms: in each module, bleed cells more than 15 mV above that module's minimum, at most two cells per module (pick the highest), and keep an already bleeding cell until it is within 5 mV of the minimum. Clear all masks when balancing is not allowed. `bms_send_balance` sends the masks after every re-evaluation, also those that did not change: the duration of `10` units is 1 s, so a mask that is not renewed ends by itself. Mask `0` cancels a bleed and may be sent at any time.
+Checks: balancing
