@@ -110,8 +110,8 @@ stated on integers the node receives, or the timing chain is bounded by arithmet
 | R12 | Source choice | the best Announce by the six-field order of section 4 | IEEE 1588 best-master comparison, restated | 0 by construction |
 
 **The servo is not tuned to a point.** `limits.py --gains` (200 runs per pair): at level 1 every
-pair with kp from 2.8 to 8 per second and ki from 0.1 to 1 x kp^2 passes, and kp = 1 or 2 with
-ki >= 0.5 kp^2; at level 2, with a five-sample
+pair with kp from 2.8 to 8 per second and ki from 0.1 to 1 x kp^2 passes, and kp = 1 with
+ki >= 0.5 kp^2 and kp = 2 with ki >= 0.25 kp^2; at level 2, with a five-sample
 median, the passing pairs are kp = 1 with ki 0.5 to 1 kp^2, 2 with 0.25 to 0.5, 2.8 with 0.1 to 0.25 and 4
 with 0.1; kp >= 5.6 has none (the median's delay makes the loop unstable). The statement gives the plant (an
 integrator) and the noise and lets the student choose; hint 6 gives a pair.
