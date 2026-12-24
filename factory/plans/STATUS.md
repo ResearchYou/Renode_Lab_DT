@@ -68,6 +68,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | vg04 VanGate: lab image, labkit validator, two levels, mutants as patches | FEP | `d5c01405-bc25-4f7a-bd70-734b3479af48` | 13:03 | as in the brief | `w14-vg04.txt`, `~/lab-reports/20261224/vg04.md` |
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
 | aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
+| gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
 | hc13 HALO: `HALO_PHASE_US`, eight phases on two levels | FEP | `fa2f686e-e9cd-45fc-878f-23426aaf1e9f` | 13:03 | as in the brief | `w14-hc13.txt`, `hc13.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
@@ -106,6 +107,9 @@ for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
 runs on the metered provider now (balance 2.18 USD at 15:14). Waiting for a free FEP stream,
 in this order: qd08 (`w15-qd08.txt`), sp12 (`w15-sp12.txt`), ps11 (`w14-ps11.txt`).
+**GhostTag round 13: the red-team persona passed 10 of 10 without a journal** (ARM-only code
+path; write-up in `factory/results/personas/ghosttag/README.md`); `ghosttag:gt19` stays the
+persona image until gt20 is reviewed, and its passes count only with the journal read by hand.
 
 **qd07 reported at 14:10 (partial), reviewed, pushed at `8b5d6a7`; `underdeck:qd07` is not a
 persona image** (the reference fails flight seed 117; review in the ledger). Next: qd08
@@ -366,6 +370,8 @@ above). Workers commit in their worktree and do not push; the reviewer runs the 
 in the brief, then pushes.
 
 ## Backlog (after the next wave)
+
+- **Evidence audit (high, from GhostTag round 13):** for every scenario the table "check, evidence source, can the participant's code write that evidence", and an ARM-only (`#if defined(__arm__)`) mutant per host-suite area. gt20 does it for GhostTag; the other nine are owed.
 
 1. Reconstruct the 12-15/12-16 goal-check ledger rows from `/srv/lab/runs` (`g<epoch>-*`);
    persona runs are done (`RECOVERED-ROUNDS.md`).
