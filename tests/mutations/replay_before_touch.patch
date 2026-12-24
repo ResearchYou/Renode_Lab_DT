@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -487,10 +487,10 @@
+@@ -479,10 +479,10 @@
      int touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
      uint8_t rsp_status = TOKEN_STATUS_OK;
  

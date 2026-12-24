@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -473,7 +473,6 @@
+@@ -465,7 +465,6 @@
      rsp->mac[5] = 'K';
      rsp->mac[6] = '1';
      rsp->mac[8] = TOKEN_CMD_GET_INFO;

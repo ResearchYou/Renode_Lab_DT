@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -494,7 +494,6 @@
+@@ -486,7 +486,6 @@
      }
  
      if (rsp_status == TOKEN_STATUS_OK) {

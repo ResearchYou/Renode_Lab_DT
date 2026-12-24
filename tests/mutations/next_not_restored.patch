@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -417,6 +417,7 @@
+@@ -409,6 +409,7 @@
      }
      if (found) {
          record_to_state(&newest);

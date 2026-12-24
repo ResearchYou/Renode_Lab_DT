@@ -1,11 +1,11 @@
 /*
  * Level 3: the counter and the replay ring must survive a power cut.
  *
- * The host holds after request 6 (AUTH_103), the machine is reset (RAM is
- * cleared) and the host resumes at request 7. Flash sector 1 (0x08004000,
- * 16 KiB) is yours to keep the counter and the nonce ring in; the image ends
- * below it. The flash driver, the record format and its helpers are given
- * below; persist_state and restore_state are left as TODO functions.
+ * The power is cut after request 6 and after request 20: the flash stays, the
+ * RAM is lost. Flash sector 1 (0x08004000, 16 KiB) is yours to keep the
+ * counter and the replay ring in; the image ends below it. The flash driver,
+ * the record format and its helpers are given below; persist_state and
+ * restore_state are left as TODO functions.
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -356,15 +356,14 @@ static int record_write(uint32_t slot, const struct token_record *rec)
 }
 
 /* Save the current counter and replay ring to flash so they survive a reset.
- * Called after every accepted AUTH.
+ * Called after every accepted AUTH, before the answer is sent.
  *
  * When it returns, sector 1 holds a valid record with auth_counter,
- * replay_count, replay_next and all 8 ring pairs from after this AUTH; when
- * the sector was full it erases sector 1 and writes slot 0, and the lab never
- * cuts power between the erase and the write that follows. A failed write is
- * reported with uart_puts(). An erased slot (magic 0xFFFFFFFF) is free, while
- * an invalid or half-written record (bad magic or CRC) is treated as holding
- * no state.
+ * replay_count, replay_next and all 8 ring pairs from after this AUTH. An
+ * erased slot (magic 0xFFFFFFFF) is free; a slot with a bad magic or CRC is
+ * neither free nor state. When no slot is free the sector is erased first; the
+ * lab never cuts the power between that erase and the write that follows. A
+ * failed write is reported with uart_puts().
  *
  * TODO: implement persist_state here. */
 static void persist_state(void)
@@ -372,15 +371,12 @@ static void persist_state(void)
 }
 
 /* At boot, restore auth_counter, replay_ring, replay_count and replay_next
- * from flash. Called once from main before the request loop; request 7 after
- * the power cut depends on it.
+ * from flash. Called once from main before the request loop; the requests
+ * after a power cut depend on it.
  *
  * When it returns, the state is that of the newest valid record in sector 1
  * (the valid one with the highest counter), or the initial empty state when
- * there is none. An erased sector or a half-written record (bad magic or
- * CRC) counts as no record. The restored counter is printed with uart_uint(),
- * and sector 1 is then compacted to that single valid record so later resets
- * never see stale state or exhaust the slots.
+ * there is none, and sector 1 has blank slots for the records to come.
  *
  * TODO: implement restore_state here. */
 static void restore_state(void)

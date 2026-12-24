@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -537,7 +537,13 @@
+@@ -529,7 +529,13 @@
          token_response_finalize(&rsp);
          uart_puts("TOKEN: BAD_CRC\r\n");
      } else if (req->cmd == TOKEN_CMD_GET_INFO) {

@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -371,7 +371,7 @@
+@@ -369,7 +369,7 @@
      struct token_record rec;
  
      record_from_state(&rec);

@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -532,6 +532,7 @@
+@@ -524,6 +524,7 @@
      copy_from_words(request_bytes);
      MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
  
