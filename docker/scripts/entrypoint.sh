@@ -19,13 +19,19 @@ rm -f "$OUTPUT_DIR"/gateway-*.log "$OUTPUT_DIR/tag-sample.log" \
     "$OUTPUT_DIR/firmware-built.txt" "$OUTPUT_DIR/protocol-build.status" \
     "$OUTPUT_DIR/protocol-build.log" "$OUTPUT_DIR/protocol-tests.log" \
     "$OUTPUT_DIR/protocol-refused.txt" "$OUTPUT_DIR/twin-skipped.txt" \
-    "$OUTPUT_DIR/infrastructure-error.txt"
+    "$OUTPUT_DIR/infrastructure-error.txt" "$OUTPUT_DIR/protocol-tests.status" \
+    "$OUTPUT_DIR/trusted-inputs.txt" "$OUTPUT_DIR/tag-build.log"
 
 set +e
 /workspace/scripts/build_firmware.sh
 BUILD_STATUS=$?
 set -e
 
+if [ "$BUILD_STATUS" -eq 4 ]; then
+    # participant_build.py wrote the results: the validator may be one of the changed files.
+    echo ">>> GHOSTTAG FLEET FAILED - trusted files changed during the build <<<"
+    exit 1
+fi
 if [ "$BUILD_STATUS" -ne 0 ]; then
     echo
     echo "=== Writing failed validation report ==="

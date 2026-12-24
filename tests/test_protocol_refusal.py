@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from test_suite_isolation import run_build_script
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_SCRIPT = ROOT / "docker/scripts/build_firmware.sh"
 INSPECT_SCRIPT = ROOT / "docker/scripts/inspect_object.sh"
@@ -74,27 +76,20 @@ def test_initarray_attack_uses_init_array_section_without_constructor() -> None:
     assert "constructor" not in source
 
 
-def test_build_script_inspects_the_object_before_linking() -> None:
-    script = BUILD_SCRIPT.read_text(encoding="utf-8")
+def test_host_step_inspects_the_object_before_linking() -> None:
+    steps = (ROOT / "docker/scripts/participant_steps.sh").read_text(encoding="utf-8")
     inspect_script = INSPECT_SCRIPT.read_text(encoding="utf-8")
-    compile_object = script.index('-c "$FIRMWARE_HOST_DIR/ghost_protocol.c"')
-    inspect_call = script.index(
-        'inspect_participant_object "$TMP/ghost_protocol.o" "$FIRMWARE_HOST_DIR"'
+    assert (
+        steps.index('-c "$FIRMWARE_DIR/ghost_protocol.c"')
+        < steps.index('inspect_participant_object "$OUT/ghost_protocol.o" "$FIRMWARE_DIR" || exit 10')
+        < steps.index('"$OUT/ghost_protocol.o" "$HERE/suite_child.c"')
     )
-    link_call = script.index('"$TMP/ghost_protocol.o" \\\n        "$HOST_DIR/tests/suite_child.c"')
-    refusal = script.index('if [ "$REFUSED" -ne 0 ]; then')
-    assert compile_object < inspect_call < link_call
-    refusal_call = script[inspect_call - 4 : inspect_call + 200]
-    assert "|| REFUSAL_STATUS=$?" in refusal_call
     for section in (".init_array", ".fini_array", ".ctors", ".dtors", ".preinit_array"):
         assert section in inspect_script
     assert "protocol_section_allowed" in inspect_script
     assert "inline assembly" in inspect_script and "objdump -d" in inspect_script
-    assert inspect_call < refusal
-    assert "protocol-refused.txt" in script
-    assert "inspect_object.sh" in script
-    assert "inspect_participant_object()" not in script
-    assert "protocol_refuse()" in script and "inspect_participant_object()" in inspect_script
+    assert "inspect_participant_object()" not in steps
+    assert "protocol_refuse()" in inspect_script and "inspect_participant_object()" in inspect_script
 
 
 def test_build_script_reads_allowed_api_symbols_from_the_header() -> None:
@@ -211,43 +206,10 @@ def test_check_refuses_each_attack_tree_with_the_same_reason_as_the_build(tmp_pa
         reason = refusal_reason(check.stdout + check.stderr)
         assert reason, attack
         assert check.stderr.count("[ERROR] protocol suite refused:") == 1, attack
-        # build_firmware.sh records the reason of the shared inspection in
-        # protocol-refused.txt; it stops before west runs when the object is refused.
+        # The graded build records the reason of the shared inspection.
         work = tmp_path / attack
-        scripts = work / "build-scripts"
-        scripts.mkdir()
-        for name in ("build_firmware.sh", "inspect_object.sh"):
-            shutil.copy2(ROOT / "docker/scripts" / name, scripts / name)
-        test_file = work / "test_protocol_contract.c"
-        for name in ("test_protocol_contract.c", "suite_child.c", "suite_judge.c", "suite_judge.h", "suite_channel.h"):
-            shutil.copy2(CONTRACT_SUITE.parent / name, work / name)
         output = work / "output"
-        fake_bin = work / "bin"
-        fake_bin.mkdir()
-        (fake_bin / "west").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
-        (fake_bin / "west").chmod(0o755)
-        script = (scripts / "build_firmware.sh").read_text(encoding="utf-8")
-        script = script.replace('"/workspace/support/tests/test_protocol_contract.c"', f'"{test_file}"')
-        (scripts / "build_firmware.sh").write_text(script, encoding="utf-8")
-        env = os.environ.copy()
-        env.update(
-            {
-                "PATH": f"{fake_bin}:{env['PATH']}",
-                "FIRMWARE_DIR": str(ATTACKS / attack),
-                "SEED_DIR": str(REFERENCE),
-                "BUILD_DIR": str(work / "build"),
-                "OUTPUT_DIR": str(output),
-                "GHOSTTAG_HOST_AS_ROOT": "1",
-                "GHOSTTAG_HOST_USER_DIR": str(work / "host-user"),
-            }
-        )
-        build = subprocess.run(
-            ["bash", str(scripts / "build_firmware.sh")],
-            check=False,
-            capture_output=True,
-            text=True,
-            env=env,
-        )
+        build = run_build_script(ATTACKS / attack, work / "build-run", output)
         assert build.returncode != 0, attack
         refused_file = output / "protocol-refused.txt"
         assert refused_file.is_file(), (attack, build.stdout, build.stderr)

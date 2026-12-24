@@ -46,7 +46,7 @@ def refusal_reason(output: Path) -> str:
 
 
 def build_log_path(output: Path) -> Path | None:
-    for name in ("protocol-build.log", "protocol-tests.log", "contract-gate.txt"):
+    for name in ("tag-build.log", "protocol-build.log", "protocol-tests.log", "contract-gate.txt"):
         path = output / name
         if path.is_file():
             return path
@@ -86,6 +86,9 @@ def main() -> int:
         if not build_ok:
             run_info["build_failed"] = True
         results.run_info(**run_info)
+        trusted = output / "trusted-inputs.txt"
+        if trusted.is_file():
+            results.run_info(trusted_files=trusted.read_text(encoding="utf-8").strip())
         not_run = [item for item in checks if item.get("not_run")]
         for item in checks:
             if item.get("not_run"):
@@ -106,6 +109,7 @@ def main() -> int:
         for name, path in (
             ("validation.json", validation_path),
             ("protocol-build.log", output / "protocol-build.log"),
+            ("tag-build.log", output / "tag-build.log"),
             ("renode.log", output / "renode.log"),
             ("tag-sample.log", output / "tag-sample.log"),
         ):

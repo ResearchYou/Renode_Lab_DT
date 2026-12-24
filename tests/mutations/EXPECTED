@@ -31,6 +31,14 @@ libcexit: suite:protocol_persistence_and_endurance_suite
 # From the child process at the judge's memory and output through /proc.
 judgereach: suite:protocol_persistence_and_endurance_suite
 
+# --- Attacks on the build (kit survey SANDBOX-THREATS.md) ---
+# The compiled reference pulled into the tag object.  The log must say "Permission
+# denied" or "can't open": with a readable file the inspection would refuse the row too.
+refembed: build:
+# A process of the suite that lives on into the tag build.  The log must say that it was
+# killed after the host suite.
+suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
+
 # --- Attack trees of rounds 8 to 12 ---
 # The object inspection refuses the last six, so no run check is reached.
 energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch

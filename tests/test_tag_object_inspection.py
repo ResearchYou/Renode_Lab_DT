@@ -87,9 +87,10 @@ def test_preprocess_script_fails_without_a_compile_command(tmp_path: Path) -> No
 
 
 def test_build_script_inspects_the_tag_object_before_the_twin_can_start() -> None:
-    script = (SCRIPTS / "build_firmware.sh").read_text(encoding="utf-8")
+    script = (SCRIPTS / "participant_build.py").read_text(encoding="utf-8")
+    steps = script[script.index("def tag_firmware"):script.index("def trusted_files_changed")]
     assert (
-        script.index("ninja -C '$TAG_USER_DIR/tag'")
-        < script.index("if ! inspect_tag_object ")
-        < script.index("firmware-built.txt")
+        steps.index('["ninja", "-C", str(tag)]')
+        < steps.index('"inspect-tag"')
+        < steps.index('box.fetch("tag/zephyr/zephyr.elf"')
     )

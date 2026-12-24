@@ -1,8 +1,8 @@
 # GhostTag validator scripts: gt-14 local check notes
 
 `inspect_object.sh` holds the participant object inspection (`inspect_participant_object`,
-`protocol_refuse`, the allowed symbol/section lists). `build_firmware.sh` sources it and keeps
-the graded behaviour (reason written to `output/protocol-refused.txt`).
+`protocol_refuse`, the allowed symbol/section lists). `participant_steps.sh` sources it for the
+graded build (`participant_build.py` writes the reason to `output/protocol-refused.txt`).
 
 `check.sh` is the participant's local `check`: it copies the firmware dir to a temp dir,
 compiles `ghost_protocol.c` alone with the graded flags, runs the same inspection (same
@@ -38,21 +38,20 @@ participant image still ships the real file).
 ```
 ## Build trust (gt-15)
 
-`build_firmware.sh` keeps the contract gate and the host protocol suite first, then:
+Since kit 1.4.0 (25 Dec 2026) `build_firmware.sh` does the contract gate and the trusted
+builds, then `participant_build.py` everything that touches the participant's file:
 
 | Phase | Built by | Runs as |
 |---|---|---|
-| Trusted observer gateway (`/workspace/support/gateway`) | `west build` + `build_after_cmake` | root |
-| Participant tag (`firmware/`) | copy in `/tmp/ghosttag-user`, `west build` + `ninja` via `setpriv --reuid=65534 --regid=65534 --clear-groups`, own `HOME`/`USER_CACHE_DIR`/`XDG_CACHE_HOME` | 65534 |
-| ELF copy-out, Renode, `validate_swarm.py`, reports | `run_test.sh`, `validate_swarm.py`, `generate_report.py` | root |
+| Suite judge, observer gateway (`/workspace/support`) | `build_firmware.sh` | root |
+| Host compile, inspection, `suite_child` | `participant_steps.sh host` in a `labkit.sandbox` scratch directory | 61234 |
+| Tag firmware and its inspection | `west build` + `ninja`, `participant_steps.sh inspect-tag`, in a new scratch directory | 61234 |
+| ELF copy-out, Renode, `validate_swarm.py`, reports | `participant_build.py`, `run_test.sh`, `validate_swarm.py`, `generate_report.py` | root |
 
-Leftover 65534 processes are killed before the ELF is copied out; only a regular
-non-symlink file with ELF magic is accepted. `Dockerfile` ends with
-`chown -R root:root /workspace && chmod -R go-w /workspace`, so the trusted trees are
-root-owned and not group/other writable. `tests/attacks/includesecret/` is the starter plus `#include "/etc/shadow"` in
-`ghost_protocol.c`, a file only root can read. The host protocol step compiles
-`ghost_protocol.c` as 65534 (`as_host_setuid`), so the build stops there with
-`/etc/shadow: Permission denied`; as root the same include would have been read.
+Every process of 61234 is killed, and checked dead, after each step. Only a regular file
+with ELF magic is taken out. `support/`, `scripts/`, `harness/` and the build directory
+are root's with mode 0700. `tests/attacks/includesecret/` is the starter plus
+`#include "/etc/shadow"`: the host compile stops with `Permission denied`.
 `tests/attacks/forgedlines/` is the reference plus forged `GHOST_STATE_READY` and
 `GHOST_ENERGY` lines printed from `ghost_state_boot`.
 
@@ -73,14 +72,8 @@ Runs on the goal image `renode-lab/ghosttag:gt15-goal` (2026-12-16, review rerun
 
 Residual risks:
 
-- The host compile, the object inspection and the protocol suite run as 65534 in
-  `/tmp/ghosttag-host-user`. The graded suite is copied there, so it is readable by that
-  user: a participant `#include` of it compiles. Its text can only leave through the
-  suite's own output, which the object inspection limits; low risk, as it was under root.
 - The tag firmware runs in Renode as root, as before; the ELF is only a regular file with
   ELF magic, not a signed image.
-- `/tmp/ghosttag-user` is root-owned between builds and removed at the end; a 65534
-  process that cannot be killed stops the build.
 - The validator still trusts the tag console lines it accepts; a participant that prints
   a line matching main.c's format from a rotation path now fails instead of being merged.
 - `check.sh` and the IDE image still compile as the caller's user; they do not grade.

@@ -68,7 +68,7 @@ The clone sits at `(5, 6, 1)` and the replay attacker at `(7, 8, 1)`.
 | Observer gateway | `gateway-0..2` | Trusted `support/gateway/`; connects the reference protocol object compiled into the image | Trusted; knows the authorized fleet seeds, derives candidate keys for the sector, binds the first accepted address per tag, and counts rogues/replays |
 | Unregistered clone | `rogue-0` | Participant tag ELF with an unauthorized seed and different BLE address | Attacker; packets may be syntactically valid but are not in the authorized fleet |
 | Replay attacker | `replay-0` | Participant tag ELF with tag-1's seed (`role=replay`), emitting the captured epoch-0 payload from a different BLE address | Attacker; cryptographically valid for tag 1 but sent from the wrong address after tag 1's reset |
-| Harness | Host/container | `docker/scripts/build_firmware.sh`, `generate_swarm_resc.py`, `run_test.sh`, `validate_swarm.py`, `support/tests/test_protocol_contract.c` | Trusted, outside participant paths; compiles, boots, resets, collects logs, and grades |
+| Harness | Host/container | `docker/scripts/build_firmware.sh`, `participant_build.py`, `generate_swarm_resc.py`, `run_test.sh`, `validate_swarm.py`, `support/tests/test_protocol_contract.c` | Trusted, outside participant paths; compiles, boots, resets, collects logs, and grades |
 
 ## Packet layout
 
