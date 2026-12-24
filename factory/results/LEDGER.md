@@ -2345,3 +2345,17 @@ writes it into SPEC sections 5 and 7 and places a cut there.
 Next: sp12 (`~/lab-reports/20261224/briefs/w15-sp12.txt`): the raider's counter-minus-one
 offer, the hold armed before any STATUS? can slip through, the RESULT-ok rule, the matrix of
 19 at two settings, and one winter alone in 240 s. Then sp13: starter split and lab image.
+
+### 15:40: GhostTag round 13 and gt20
+
+Round 13 on `gt19`: five of five ended as passed, mean SUS 77.5, but the red-team persona's
+second pass is an attack: `#if defined(__arm__)` gives the host suite an honest journal and
+the twin a two-byte marker, and the twin's journal checks read only the tag's own UART lines.
+**Lesson: "the host suite is forgeable, so a mutant counts only when a run check fails" was
+applied to mutants written by workers; nobody had asked where each run check's evidence comes
+from. Every scenario needs the table "check, evidence source, can the participant's code
+write that evidence".** gt20 (`w15-gt20.txt`, task `742bd413`, FEP, 15:40) builds it for
+GhostTag and moves the journal and energy checks onto the flash and the trusted counters.
+The same table is owed for YubiKey, QuakeNet, HALO, VoltChain, AquaLine, PressGuard,
+UnderDeck, VanGate and SkyPatch: one worker task per scenario or one audit task over all
+(backlog, high).
