@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 16:55
+Last update: 2026-12-24 17:25
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -66,7 +66,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
 | qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
-| kit01 labkit: a run the validator could not judge is void (exit 3), harness refund, VoltChain patch (worktree `~/lab-wt/kit`, branch `dev/kit-void-run`) | FEP | `50de515b-9a11-4513-bc95-7469a35ac40f` | 16:58 | 120 min, no cluster | `w15-kit01.txt`, `kit01.md` |
 | aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
 | gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
 
@@ -102,6 +101,9 @@ HALO 3 level 2 for Cristian, Darius, Ioana, Sofia, then QuakeNet 2, then GhostTa
 from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. aql15 and ps11
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
+
+**kit01 done and merged (`21479e8`, 17:25): labkit 1.2.0 has void runs (exit 3) and not-judged
+checks; the harness refunds them.** Each image gets it at its next build; bms11 is the first.
 
 **bms10 reported 16:52 (partial), pushed at `053a111`; `bms:bms10` is not a persona image
 yet**: the replay repair works, but a replay mismatch now makes the physics checks PASS
