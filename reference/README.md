@@ -1,22 +1,19 @@
-# Reference solution: level 3 (persistence across a power cut)
+# Reference solution: level 3 (persistence across power cuts)
 
-`firmware/` is the level 2.1 reference plus persistence. Flash sector 1
-(0x08004000, 16 KiB) holds an append-only log of 45-byte records with a 32-bit
-magic `UYK3`, the counter, the nonce, the 32-byte challenge, 12 zero bytes and a
-CRC-8 over the first 44 bytes; a nonce of 0 marks a boot record that only
-carries the counter. Every accepted AUTH appends one record, so the counter is
-the highest record counter and the ring is the newest 8 nonce records. At boot
-`restore_from_flash` scans the valid records up to the first bad CRC, loads the
-counter and ring, then erases sector 1 and compacts the survivors plus a boot
-record back in. `linker.ld` places `.bss` at `RAM AT > RAM` so loading the ELF
-on the reset does not zero-fill the start of sector 1.
+`firmware/` is the starter with `persist_state` and `restore_state` written; everything else
+is the same.
 
-To run it through the lab wrapper:
+- `persist_state` puts a record of the current state into the first blank slot of flash
+  sector 1. If no slot is blank it erases the sector and writes slot 0.
+- `restore_state` loads the valid record with the highest counter, erases the sector and
+  writes that record back to slot 0. If there is no valid record it only erases.
+
+That is one erase per power-up. A power cut between an erase and the write after it would lose
+the state; this level never cuts there ([docs/LEVEL4.md](../docs/LEVEL4.md) does).
 
 ```bash
-./.lab run --image renode-lab/yubikey:l3 --firmware reference/firmware \
-    --collect /workspace/output --cpu 2 --mem 2Gi --timeout 600 --id yk6-ref
+lab run --image renode-lab/yubikey:<tag> --firmware reference/firmware --cpu 2 --mem 2Gi \
+    --timeout 600 --collect /workspace/output
 ```
 
-The run must exit 0 with every request passed and the log showing the reset
-(`HOLD after 6`, `RESUME at`).
+The run must exit 0 with 31 of 31 checks passed.
