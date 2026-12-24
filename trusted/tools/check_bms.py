@@ -451,8 +451,9 @@ def check_measure_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     if len(times) < want - in_f4 - 1:
         problems.append(f"n1 {sec(times[0])} {len(times)} SNAPSHOT pairs between {sec(times[0])} and "
                         f"{sec(last)}, {want - in_f4} on a 100 ms grid outside F4")
+    end = run_end_us(logs)
     for s, r in pairs:
-        if r is None:
+        if r is None and (not end or (s.t_us or 0) <= end - SNAP_SYNC_US):
             problems.append(f"n1 {sec(s.t_us or 0)} SNAPSHOT without READ_ALL")
             break
     if problems:
@@ -467,7 +468,9 @@ def check_snapshot_sync(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     missing = has_logs(logs, "snapshot-sync", (1,))
     if missing:
         return False, missing
-    pairs = pairs_at_n1(logs[1])
+    end = run_end_us(logs)
+    pairs = [(s, r) for s, r in pairs_at_n1(logs[1])
+             if r is not None or not end or (s.t_us or 0) <= end - SNAP_SYNC_US]  # cut by the end of the run
     if not pairs:
         return False, "not reached: n1 no SNAPSHOT"
     bad = [(s, r) for s, r in pairs if r is None or (r.t_us or 0) - (s.t_us or 0) > SNAP_SYNC_US]
