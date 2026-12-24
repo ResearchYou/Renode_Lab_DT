@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 145,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 5
+  },
+  "sus": [4, 3, 3, 3, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "HK latency spiked at the CAL windows; meteo held info_lock through the calibration", "minutes": 20, "resolved_by": "hint 2"},
+    {"what": "After the CAL fix, frame 741 and 941 were still late because TRACE ran inside the RX interrupt", "minutes": 25, "resolved_by": "hint 12"}
+  ],
+  "confusing_terms": ["k_sem vs k_mutex", "priority inheritance", "spinlock", "ISR", "param_crc", "torn read"],
+  "best_moment": "The run that went 101/101 with p99 0.6 ms after moving commands to the uplink thread.",
+  "worst_moment": "Reading the giant report after the first run and trying to figure out why frames 302 onward were late.",
+  "suggestions": ["Less protocol text up front, put the failing check examples closer to the top.", "Show a short summary of which file to look at for each failed check."],
+  "quote": "It's a cool sim once the report goes green, but the C and the locks were a lot for a Saturday night."
+}

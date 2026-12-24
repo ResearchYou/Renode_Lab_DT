@@ -1,0 +1,179 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l2--darius-stan--20261224T110251Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 337331,
+        "output": 3256,
+        "reasoning": 12952
+      },
+      "wall_seconds": 471.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 111,
+      "minutes": 111.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 433047,
+        "output": 4806,
+        "reasoning": 3736
+      },
+      "wall_seconds": 214.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 202153,
+        "output": 559,
+        "reasoning": 177
+      },
+      "wall_seconds": 408.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T11:06:26Z",
+      "wall_seconds": 230.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 109.16,
+      "memory_peak_bytes": 1813737472,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:10:48Z",
+      "wall_seconds": 160.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 104.158,
+      "memory_peak_bytes": 1827872768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:14:19Z",
+      "retried": true,
+      "wall_seconds": 402.3,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 104.909,
+      "memory_peak_bytes": 1802682368,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-24T11:10:20Z"
+    },
+    {
+      "n": 12,
+      "block": 2,
+      "at": "2026-12-24T11:13:46Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 3,
+  "tokens_total": {
+    "input": 972531,
+    "output": 8621,
+    "reasoning": 16865
+  },
+  "wall_seconds": 1094.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 145,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "HK latency spiked at the CAL windows; meteo held info_lock through the calibration",
+        "minutes": 20,
+        "resolved_by": "hint 2"
+      },
+      {
+        "what": "After the CAL fix, frame 741 and 941 were still late because TRACE ran inside the RX interrupt",
+        "minutes": 25,
+        "resolved_by": "hint 12"
+      }
+    ],
+    "confusing_terms": [
+      "k_sem vs k_mutex",
+      "priority inheritance",
+      "spinlock",
+      "ISR",
+      "param_crc",
+      "torn read"
+    ],
+    "best_moment": "The run that went 101/101 with p99 0.6 ms after moving commands to the uplink thread.",
+    "worst_moment": "Reading the giant report after the first run and trying to figure out why frames 302 onward were late.",
+    "suggestions": [
+      "Less protocol text up front, put the failing check examples closer to the top.",
+      "Show a short summary of which file to look at for each failed check."
+    ],
+    "quote": "It's a cool sim once the report goes green, but the C and the locks were a lot for a Saturday night."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

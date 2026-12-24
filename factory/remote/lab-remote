@@ -274,8 +274,49 @@ def quota_never_fits(quotas: list[dict], cpu: str, mem: str) -> str | None:
 QUEUE_LIMIT_S = 3600
 
 
-def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | None]:
+# Persona sessions measure a person's time at the lab; their runs (ids `p-...`) go before
+# the workers' matrix runs. A persona run that waits keeps a marker file fresh in this
+# directory, and other runs do not take room while a fresh marker exists.
+PRIORITY_PREFIX = "p-"
+PRIORITY_DIR = LAB / "quota-wait"
+PRIORITY_FRESH_S = 30
+
+
+def priority_waiting(own: str | None = None) -> list[str]:
+    """Ids of the priority runs that are waiting for room right now."""
+    now = time.time()
+    waiting = []
+    try:
+        entries = sorted(PRIORITY_DIR.iterdir())
+    except OSError:
+        return []
+    for path in entries:
+        try:
+            fresh = now - path.stat().st_mtime < PRIORITY_FRESH_S
+        except OSError:
+            continue
+        if fresh and path.name != own:
+            waiting.append(path.name)
+    return waiting
+
+
+def mark_waiting(run_id: str, waiting: bool) -> None:
+    path = PRIORITY_DIR / run_id
+    try:
+        if waiting:
+            PRIORITY_DIR.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        else:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass  # the marker is a courtesy between runs; a run never fails for it
+
+
+def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None) -> tuple[float, str | None]:
     """Hold the run until the namespace quota has room for it.
+
+    A run whose id starts with `p-` (a persona's run) has priority: while one waits, the
+    other runs wait too, also when the room that is free would fit them.
 
     A pod the quota refuses sends the Job controller into its own retry backoff (up to six
     minutes between tries), so a run created into a full namespace can sit idle long after
@@ -286,6 +327,7 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | Non
     """
     start = time.time()
     told = False
+    priority = bool(run_id) and run_id.startswith(PRIORITY_PREFIX)
     while True:
         out = kubectl("get", "resourcequota", "-o", "json", check=False)
         try:
@@ -296,11 +338,21 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float) -> tuple[float, str | Non
         if never:
             return time.time() - start, never
         short = quota_shortfall(quotas, cpu, mem)
+        if short is None and not priority:
+            ahead = priority_waiting()
+            if ahead:
+                short = f"persona run {ahead[0]} is waiting for room and goes first"
         if short is None:
+            if priority:
+                mark_waiting(run_id, False)
             return time.time() - start, None
         if time.time() - start > limit_s:
             waited = time.time() - start
+            if priority:
+                mark_waiting(run_id, False)
             return waited, f"no room in the namespace quota after {waited:.0f} s ({short}); the run never started"
+        if priority:
+            mark_waiting(run_id, True)
         if not told:
             print(f"lab: waiting for room in the namespace quota ({short})", file=sys.stderr, flush=True)
             told = True
@@ -418,7 +470,7 @@ def run_job(args: argparse.Namespace) -> int:
     # The ConfigMap goes in only once the run fits: a ConfigMap waiting without its Job looks
     # like an orphan to `gc`, and a Job whose ConfigMap is gone stays Pending forever.
     # The wait for room has its own limit: --timeout is the time the run itself may take.
-    quota_wait, never = wait_for_quota(args.cpu, args.mem, max(args.timeout, QUEUE_LIMIT_S))
+    quota_wait, never = wait_for_quota(args.cpu, args.mem, max(args.timeout, QUEUE_LIMIT_S), args.run_id)
     if never:
         refused = {"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never,
                    "quota_wait_seconds": round(quota_wait, 1), "container_started": None}

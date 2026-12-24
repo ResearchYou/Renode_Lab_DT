@@ -2241,3 +2241,32 @@ Dispatched at 13:03 on FEP: vg04 (`d5c01405`), bms10 (`dae7e3f8`), ph01 (`c9c20d
 (`fa2f686e`). Persona chain restarted at 13:02 as `chain2-rounds.sh` with two sessions at a
 time (HALO 3 level 2: Cristian, Darius first). Six streams on the engine. Waiting for a free
 stream: aql15, ps11. Metered balance 2.24 USD.
+
+### ph01 review (persona harness: overrun instead of cut-off), merged
+
+Worker report `~/lab-reports/20261224/ph01.md`; branch `dev/persona-overrun`, four commits, 577
+lines in `factory/personas` only. My checks: diff read in full; 74 tests pass in the worktree
+and in the hub after the merge (131 for all of `factory`); `round_table.py` run on two result
+directories the worker had not used (halo, ghosttag): both load. One change of mine: the table
+gets an image column, because a results directory holds several rounds.
+
+What the change does, as read in the code: the end for time moves from the budget to budget x
+factor; `run-twin` is refused only past that limit; the brief and each block start say the
+planned length, the hard limit and how far past the plan the session is; a pass records the
+charged minute of the run's start, and `passed_in_budget` is true only when that minute is at
+or under the budget, which is the criterion the old harness used to allow the run at all;
+when a session ends for time with firmware changed since the last run, the harness runs it
+once more (`final_auto`, outside the persona's run budget). Old state files default to factor
+1.0, so the sessions running during the merge are untouched.
+
+The worker's live session (Sofia, HALO level 1, 60 planned minutes) passed at minute 41.3 on
+run 3; its three runs waited 167, 308 and 1,924 s for the namespace. Ioana's level 2 session
+at the same time: 1,101 and 1,065 s of wall for runs of about 100 s.
+
+**Lesson: with six workers each allowed two or three runs at a time, the namespace is full all
+the time, and a persona's two-minute run queues behind matrix runs.** Repair in `lab-remote`
+(installed 14:10, two tests): a waiting run with an id `p-...` keeps a marker fresh under
+`/srv/lab/quota-wait`; other runs do not take room while a fresh marker (30 s) exists, also
+when the free room would fit them. Told to workers in WORKERS.md.
+
+Dispatched at 14:12 into the freed stream: aql15 (FEP, own checkout).

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 13:10
+Last update: 2026-12-24 14:15
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -69,7 +69,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | sp11 SkyPatch: raider, stimuli for five survivors | metered | `108e3963-31e5-4f88-bac0-814ec67a61db` | 11:16 | 230 min (15:06), 80 runs | `w14-sp11.txt`, `~/lab-reports/20261224/sp11.md` |
 | vg04 VanGate: lab image, labkit validator, two levels, mutants as patches | FEP | `d5c01405-bc25-4f7a-bd70-734b3479af48` | 13:03 | as in the brief | `w14-vg04.txt`, `~/lab-reports/20261224/vg04.md` |
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
-| ph01 persona harness: overrun instead of cut-off, `round_table.py` (worktree `~/lab-wt/harness`, branch `dev/persona-overrun`) | FEP | `c9c20d0b-8ba5-43c0-986f-842058449fb6` | 13:03 | as in the brief | `w14-ph01.txt`, `ph01.md` |
+| aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | (see ledger 14:10) | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
 | hc13 HALO: `HALO_PHASE_US`, eight phases on two levels | FEP | `fa2f686e-e9cd-45fc-878f-23426aaf1e9f` | 13:03 | as in the brief | `w14-hc13.txt`, `hc13.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
@@ -104,6 +104,15 @@ HALO 3 level 2 for Cristian, Darius, Ioana, Sofia, then QuakeNet 2, then GhostTa
 from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. aql15 and ps11
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
+
+**ph01 merged at 14:05 (`f6fe9c4`)**: sessions started from now on run past the planned minutes
+up to twice the budget (`--overrun-factor`, default 2.0) and record `minutes_at_pass`,
+`passed_in_budget`, per-run `minute` and `queue_seconds`; `factory/personas/round_table.py
+<results-dir>` prints a round's table and progress curves. Sessions that were already running
+keep the old rule (their state has no factor). `passed_in_budget` is the old meaning of
+"passed", so rounds stay comparable. **Persona runs (ids `p-...`) now go first in the namespace
+queue** (lab-remote, installed 14:10): twin runs had waited 18 and 32 minutes behind the
+workers' matrices. PressGuard persona round 1 can now be appended to the chain.
 
 Before that: **the token ended at 11:04 without a new mint (probe 401).** qd07 and sp11 run on the metered
 provider since 11:16 (balance 3.05 USD; stop both under 1.2 USD); the rest of wave 14 and

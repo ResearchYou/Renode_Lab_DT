@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l2--cristian-neagu--20261224T110243Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 53,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 608706,
+        "output": 6327,
+        "reasoning": 6890
+      },
+      "wall_seconds": 1212.7,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T11:03:12Z",
+      "wall_seconds": 103.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 98.618,
+      "memory_peak_bytes": 1793024000,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:06:23Z",
+      "wall_seconds": 110.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 106.44,
+      "memory_peak_bytes": 1828614144,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:08:33Z",
+      "wall_seconds": 181.4,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 100.274,
+      "memory_peak_bytes": 1814106112,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T11:11:53Z",
+      "wall_seconds": 657.8,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 102.888,
+      "memory_peak_bytes": 1823256576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 608706,
+    "output": 6327,
+    "reasoning": 6890
+  },
+  "wall_seconds": 1212.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 50,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First CAL made HK late and latency never recovered; cal_tick was being given back after a failed take so CAL reran every 200 ms",
+        "minutes": 10,
+        "resolved_by": "reading meteo.c myself"
+      },
+      {
+        "what": "DUMP_LOG deadlocked logbook_flush and meteo because info_lock and log_lock were taken in opposite orders",
+        "minutes": 5,
+        "resolved_by": "reading logbook.c and infobus.c myself"
+      },
+      {
+        "what": "Five TRACE commands at 7.5 s made one HK 2.6 ms late because each ACK recomputed the 512-byte param_crc in the ISR",
+        "minutes": 10,
+        "resolved_by": "caching params_crc after reading the late-frame number"
+      }
+    ],
+    "confusing_terms": [
+      "param_crc old-or-new grace window after CAL",
+      "ISR enter/exit pairing in trace validation",
+      "renode quantum and virtual clock wording"
+    ],
+    "best_moment": "Seeing the score jump from 48 to 101 after the params_crc cache made frame 741 drop under 2 ms.",
+    "worst_moment": "Puzzling over why the first CAL's 10 ms lateness stayed forever until I spotted the re-armed cal_tick semaphore.",
+    "suggestions": [
+      "Make run-twin faster or stream the report as soon as the run ends",
+      "Add a warning in the report when one check fails for hundreds of frames so the first late frame stands out"
+    ],
+    "quote": "It's a solid 2am hackathon debugging puzzle; four runs, no hints, and the leaderboard points are mine."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

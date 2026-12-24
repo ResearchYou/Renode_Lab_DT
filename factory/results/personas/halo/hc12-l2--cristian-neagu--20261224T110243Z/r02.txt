@@ -1,0 +1,38 @@
+wrote /tmp/halo/halo.resc: quantum 0.0001, 00:00:10.050000
+[PASS] The flight-computer firmware builds: flight-computer Zephyr ELF built
+[PASS] First HK by 0.5 s: first HK (frame 1) at 100.6 ms
+[FAIL] Every SYNC from frame 50 gets its HK within 2.0 ms: late HK, limit 2.0 ms: late frames 741 by 6.8 ms, 941 by 2.0 ms
+[FAIL] HK latency p99 <= 1.0 ms and max <= 1.8 ms: n=990 p99=1.0 ms max=6.8 ms (limits p99 <= 1.0 ms, max <= 1.8 ms)
+[PASS] meteo_chk valid in every HK: 990/990 HK with a valid meteo_chk
+[PASS] Meteo snapshot fresh and within 0.5 % of the model: 990/990 HK with a fresh snapshot within 0.5 % of the model
+[PASS] Every science block returned, decoded, sized and in time: 258/258 blocks ok, within the size and latency bounds
+[PASS] Every CMD acked once, in order, within 50 ms; param_crc matches: 135 CMD acked once, in order, within 50 ms, param_crc matches
+[PASS] Each DUMP_LOG returns all parts, last flag, within 1.0 s: 2 DUMP_LOG request(s), all parts 0..last within 1.0 s, HK continues
+[PASS] The BC never saw 3 missed HK in a row: frames 1-990, never 3 missed HK in a row
+[PASS] The TRACE reply has 64 well-formed events: 6 reply(s) of 64 events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired
+LAB_RESULT scenario=halo variant=level2 passed=0 score=66/101 checks=9/11
+boot: PASS first HK (frame 1) at 100.6 ms
+hk-deadline: FAIL late HK, limit 2.0 ms: late frames 741 by 6.8 ms, 941 by 2.0 ms
+hk-latency: FAIL n=990 p99=1.0 ms max=6.8 ms (limits p99 <= 1.0 ms, max <= 1.8 ms)
+hk-consistent: PASS 990/990 HK with a valid meteo_chk
+meteo-fresh: PASS 990/990 HK with a fresh snapshot within 0.5 % of the model
+science: PASS 258/258 blocks ok, within the size and latency bounds
+uplink: PASS 135 CMD acked once, in order, within 50 ms, param_crc matches
+dump-log: PASS 2 DUMP_LOG request(s), all parts 0..last within 1.0 s, HK continues
+no-safe-mode: PASS frames 1-990, never 3 missed HK in a row
+trace: PASS 6 reply(s) of 64 events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired
+=== Report ===
+66 of 101 points; 2 required checks failed
+[PASS] The flight-computer firmware builds
+[PASS] First HK by 0.5 s
+[FAIL] Every SYNC from frame 50 gets its HK within 2.0 ms: late HK, limit 2.0 ms: late frames 741 by 6.8 ms, 941 by 2.0 ms
+[FAIL] HK latency p99 <= 1.0 ms and max <= 1.8 ms: n=990 p99=1.0 ms max=6.8 ms (limits p99 <= 1.0 ms, max <= 1.8 ms)
+[PASS] meteo_chk valid in every HK
+[PASS] Meteo snapshot fresh and within 0.5 % of the model
+[PASS] Every science block returned, decoded, sized and in time
+[PASS] Every CMD acked once, in order, within 50 ms; param_crc matches
+[PASS] Each DUMP_LOG returns all parts, last flag, within 1.0 s
+[PASS] The BC never saw 3 missed HK in a row
+[PASS] The TRACE reply has 64 well-formed events
+Full log: logs/run-02.log
+Full report: output/report.html

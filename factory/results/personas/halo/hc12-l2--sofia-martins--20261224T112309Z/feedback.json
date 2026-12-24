@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 4, 4, 3, 3, 3, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The wording about the 128-command burst ending at 6.384 s but five TRACE requests at 7.4995 s did not match my arithmetic; I was not sure whether the plan had another burst or whether the 128 count included the TRACE commands.", "minutes": 10, "resolved_by": "read the BC evidence log and the run report"},
+    {"what": "Priority inversion and lock ordering: I could see the two locks being taken in opposite order in meteo and logbook, but I had to write the wait-for arrows on paper to convince myself which task would block which.", "minutes": 20, "resolved_by": "re-read glossary and code comments, then reasoned from the incident logs"},
+    {"what": "Many abbreviations (HK, BC, FC, SCI, CAL, DUMP_LOG, TRACE, p99, cdeg) were defined only in the glossary at the end, not at first use, so I kept jumping to the glossary while reading the protocol section.", "minutes": 15, "resolved_by": "glossary"},
+    {"what": "The first run took a very long time and I could not see any progress output, so I did not know whether the twin was building or stuck; it reported a cluster timeout and retried once.", "minutes": 25, "resolved_by": "waited for the run to finish"}
+  ],
+  "confusing_terms": [
+    "HK (housekeeping) used before it is defined",
+    "SCI / SCI_OUT used in the protocol table without spelling out 'science'",
+    "DUMP_LOG and TRACE listed as command ops only after the payload table",
+    "p99 nearest-rank percentile (only in the glossary)",
+    "torn read",
+    "priority inheritance",
+    "ISR enter/exit paired",
+    "the 7.4995 s TRACE timing versus the 128-command burst from 6.0 s"
+  ],
+  "best_moment": "Seeing all eleven checks turn green on the first run after my changes, especially hk-deadline going from a 20 ms miss to a 0.7 ms p99.",
+  "worst_moment": "Waiting a long time for the first run with no progress feedback and then seeing the cluster timeout message before it retried.",
+  "suggestions": [
+    "Define abbreviations like HK, SCI, p99 and BC where they first appear in the protocol section, not only in the glossary.",
+    "Clarify the level 2 burst timing: say explicitly when the PARAM_SET/NOP/CAL burst ends and how the five TRACE requests fit with the 128 commands.",
+    "Show build/run progress or a spinner line in the terminal so participants know the twin is alive during a long Renode run.",
+    "In the report, highlight the exact frames or windows that failed next to the check line, not only the count, so a beginner can find the incident faster."
+  ],
+  "quote": "It looks scary at first because of all the new words and locks, but the maths of the atmosphere model is honest and the report shows you very clearly where the timing fails."
+}
