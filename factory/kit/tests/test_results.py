@@ -325,3 +325,29 @@ def test_a_check_nobody_judged_voids_the_run_by_itself(tmp_path: Path, capsys) -
     assert results.write(tmp_path, report=False) == 3
     doc = json.loads((tmp_path / "results.json").read_text())
     assert doc["verdict"] == "void" and "check b was not judged" in doc["infrastructure_error"]["text"]
+
+
+def test_new_check_and_window_fields_are_additive() -> None:
+    plain = Results("demo", "Demo")
+    plain.check("a", "A", False, detail="d")
+    doc = plain.to_dict()
+    assert set(doc["checks"][0]) == {"id", "title", "group", "passed", "weight", "required", "detail",
+                                     "evidence", "hint"}
+    assert "windows" not in doc and "previous" not in doc
+
+    full = Results("demo", "Demo")
+    full.check("a", "A", False, expected="1", actual="2", at=[3, float("nan")], see="Rules")
+    full.window("late", 9.0, 9.5)
+    full.window("early", 1, 2, checks=("a",), detail="why")
+    doc = full.to_dict()
+    assert {k: doc["checks"][0][k] for k in ("expected", "actual", "at", "see")} == {
+        "expected": "1", "actual": "2", "at": [3.0], "see": "Rules"}
+    assert doc["windows"][0] == {"label": "early", "start": 1.0, "end": 2.0, "checks": ["a"], "detail": "why"}
+    assert doc["windows"][1]["label"] == "late"
+    assert doc["schema"] == "labkit.results/1"
+
+
+@pytest.mark.parametrize("start, end", [(2.0, 1.0), (0.0, float("inf"))])
+def test_window_refuses_a_bad_interval(start: float, end: float) -> None:
+    with pytest.raises(ValueError, match="start <= end"):
+        Results("demo", "Demo").window("w", start, end)
