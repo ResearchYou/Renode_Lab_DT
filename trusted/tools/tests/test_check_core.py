@@ -1,181 +1,224 @@
-"""check_core.py: one passing and one failing synthetic excerpt per check (task qn-03a).
-
-    python3 -m pytest -q tools/tests
-
-The synthetic run uses truth origin 20 s and P at 36.8 s (S6); the F5 window is
-sf 116..120 (23.2..24.2 s); beacons are skipped there.
-"""
+"""check_core.py: a correct run passes; each way to be wrong fails its own check, and only it;
+missing evidence voids the run."""
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-from pathlib import Path
-from typing import Any
+import re
+from collections.abc import Callable
 
-TOOLS = Path(__file__).resolve().parent.parent
-SCRIPT = TOOLS / "check_core.py"
+import pytest
 
+import synth as s
 
-def _load() -> Any:
-    spec = importlib.util.spec_from_file_location("check_core", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["check_core"] = module
-    assert spec.loader is not None
-    spec.loader.exec_module(module)
-    return module
+cc = s.cc
+Edit = Callable[[list[str]], list[str]]
 
 
-CC = _load()
-ORIGIN_MS = 20_000
-P_S = {1: 36.0, 2: 36.5, 3: 37.0, 4: 37.2, 5: 40.0, 6: 36.7}
-LAST_SF = 224
-# the PICKs go out 2 ms into the station's slot in the superframe at or after the true P
-P_PICK_US = {1: 180 * 200_000 + 20_200, 2: 182 * 200_000 + 40_200, 3: 185 * 200_000 + 60_200,
-             4: 186 * 200_000 + 80_200, 5: 200 * 200_000 + 100_200, 6: 183 * 200_000 + 120_200}
+def failed(log: list[str], t: cc.Truth | None = None) -> set[str]:
+    return {name for name, ok, _ in cc.run(log, t or s.make_truth()) if not ok}
 
 
-def truth(**kw: Any) -> Any:
-    return CC.Truth(origin_ms=ORIGIN_MS, p_s=dict(P_S), f4=True, f5=True)
+def detail(log: list[str], check: str, t: cc.Truth | None = None) -> str:
+    return next(d for name, _ok, d in cc.run(log, t or s.make_truth()) if name == check)
 
 
-def beacon(sf: int, ack: int = 0) -> str:
-    return (f"N7 t={sf * 200_000} tx type=BEACON src=0 seq={sf & 0xFF} len=10 crc=ok slot=0 "
-            f"off_us=0 air_us=10420 ack=0x{ack:02x} sf={sf}")
+def of(kind: str, k: int, line: str) -> bool:
+    return f"rx type={kind} src={k} " in line
 
 
-def hb(k: int, sf: int, hb_t: int | None = None, status: int = 0x03) -> str:
-    t = sf * 200_000 + k * 20_000 + 2_000
-    if hb_t is None:
-        hb_t = t
-    return (f"N7 t={t} rx type=HEARTBEAT src={k} seq={sf // 10} len=13 crc=ok slot={k} "
-            f"off_us=2000 air_us=13546 hb_t={hb_t} status=0x{status:02x} rms_ug=1000")
+def t_of(line: str) -> int:
+    return int(re.match(r"N7 t=(\d+)", line).group(1))
 
 
-def pick(k: int, t_us: int, seq: int | None = None, crc: str = "ok",
-         pick_t_us: int | None = None) -> str:
-    seq = k if seq is None else seq
-    off = t_us - (t_us // 200_000) * 200_000 - k * 20_000
-    pt = t_us if pick_t_us is None else pick_t_us
-    return (f"N7 t={t_us} rx type=PICK src={k} seq={seq} len=13 crc={crc} slot={k} "
-            f"off_us={off} air_us=13546 pick_t_us={pt} peak_ug10=0")
+def each(kind: str, stations: tuple[int, ...], fn: Callable[[int, str], str | None]) -> Edit:
+    """Replace (or, on None, drop) every frame of that kind from those stations."""
+    def edit(log: list[str]) -> list[str]:
+        out = []
+        for line in log:
+            k = next((k for k in stations if of(kind, k, line)), None)
+            new = line if k is None else fn(k, line)
+            if new is not None:
+                out.append(new)
+        return out
+    return edit
 
 
-def pick_time(k: int) -> int:
-    return P_PICK_US[k]
+ALL = cc.STATIONS
+T = s.make_truth()
+P1 = round(T.p_s[1] * 1e6)
 
 
-def good_lines() -> list[str]:
-    lines: list[str] = []
-    for sf in range(0, LAST_SF + 1):
-        if sf not in range(115, 120):
-            lines.append(beacon(sf))
-    for k in range(1, 7):
-        status = 0x03 if k != 5 else 0x02
-        for sf in range(0, LAST_SF + 1, 10):
-            lines.append(hb(k, sf, status=status))
-    for k in P_S:
-        if k not in (4, 5):
-            lines.append(pick(k, P_PICK_US[k]))
-    sf4 = pick_time(4) // 200_000
-    pt = P_PICK_US[4]
-    lines.append(pick(4, pick_time(4), crc="bad", seq=4, pick_t_us=pt))
-    lines.append(pick(4, (sf4 + 1) * 200_000 + 4 * 20_000 + 2_000, seq=4, pick_t_us=pt))
-    return lines
+def shift(kind: str, stations: tuple[int, ...], us: int) -> Edit:
+    def move(k: int, line: str) -> str:
+        t = t_of(line) + us
+        tail = line[line.index("air_us="):].split(" ", 1)[1]
+        tail = re.sub(r"hb_t=(\d+)", lambda m: f"hb_t={int(m.group(1)) + us}", tail)
+        seq = int(re.search(r"seq=(\d+)", line).group(1))
+        return s.frame(kind, k, t, seq, " " + tail, 14 if kind == "HEARTBEAT" else 13,
+                       "bad" if "crc=bad" in line else "ok")
+    return each(kind, stations, move)
 
 
-def run(lines: list[str], t: Any = None) -> dict[str, tuple[bool, str]]:
-    frames = CC.parse_log_lines(lines)
-    return {name: (ok, detail) for name, ok, detail in CC.run(frames, t or truth())}
+def sub(kind: str, stations: tuple[int, ...], pattern: str, repl: str | Callable) -> Edit:
+    return each(kind, stations, lambda _k, line: re.sub(pattern, repl, line))
 
 
-def test_good_log_passes_all() -> None:
-    res = run(good_lines())
-    assert [name for name, _ in CC.CHECKS] == list(res)
-    for name, (ok, detail) in res.items():
-        assert ok, (name, detail)
+def field_plus(name: str, us: int) -> tuple[str, Callable]:
+    return rf"{name}=(\d+)", lambda m: f"{name}={int(m.group(1)) + us}"
 
 
-def test_heartbeat_rate_fails_on_missing_heartbeat() -> None:
-    lines = [ln for ln in good_lines() if hb(2, 10) not in ln]
-    ok, detail = run(lines)["heartbeat-rate"]
-    assert not ok, detail
+@pytest.mark.parametrize("dead", [2, 5, 6])
+@pytest.mark.parametrize("first_sf", [81, 91, 101])
+def test_a_correct_run_passes(dead: int, first_sf: int) -> None:
+    t = s.make_truth(dead=dead, f5_first_sf=first_sf)
+    assert failed(s.lines(t), t) == set()
 
 
-def test_heartbeat_rate_fails_on_wrong_rate() -> None:
-    # replace S1's heartbeat at sf 20 with one at sf 21: 200 ms after the one at sf 10
-    lines = good_lines()
-    lines = [ln for ln in lines if ln != hb(1, 20)]
-    lines.append(hb(1, 22))
-    ok, detail = run(lines)["heartbeat-rate"]
-    assert not ok, detail
+def test_the_untouched_starter_passes_only_no_false_pick() -> None:
+    log = [line for line in s.lines(T) if " rx " not in line and "F4" not in line
+           and "F6" not in line]
+    assert set(cc.CHECKS) - failed(log) == {"no-false-pick"}
 
 
-def test_sync_accuracy_fails_on_offset_heartbeat() -> None:
-    lines = [hb(1, 10, hb_t=10 * 200_000 + 1 * 20_000 + 2_000 + 2_500)
-             if ln == hb(1, 10) else ln for ln in good_lines()]
-    ok, detail = run(lines)["sync-accuracy"]
-    assert not ok, detail
+WRONG: dict[str, tuple[Edit, set[str]]] = {
+    # a heartbeat one superframe late, a station that falls silent, one that starts late
+    "hb one superframe late": (
+        lambda log: [shift("HEARTBEAT", (3,), s.SF)([x])[0] if of("HEARTBEAT", 3, x)
+                     and "seq=17 " in x else x for x in log], {"heartbeat-rate"}),
+    "hb every 11th superframe": (
+        each("HEARTBEAT", (1,), lambda k, x: s.hb(k, s.slot_t(k, n))
+             if (n := int(re.search(r"seq=(\d+)", x).group(1)) * 11) <= 220 else None),
+        {"heartbeat-rate"}),
+    "silent from 38 s": (
+        each("HEARTBEAT", (6,), lambda _k, x: None if t_of(x) > 38_000_000 else x),
+        {"heartbeat-rate"}),
+    "first hb at 10 s": (
+        each("HEARTBEAT", (3,), lambda _k, x: None if t_of(x) < 10_000_000 else x),
+        {"heartbeat-rate"}),
+    # clock
+    "hb time 2.3 ms off": (sub("HEARTBEAT", (2,), *field_plus("hb_t", -2_000)),
+                           {"sync-accuracy"}),
+    "no drift term in the gap": (
+        each("HEARTBEAT", (2,), lambda _k, x: re.sub(*field_plus("hb_t", 3_200), x)
+             if t_of(x) // s.SF == T.f5_sfs[-1] else x), {"sync-accuracy"}),
+    "synced bit never set": (sub("HEARTBEAT", (4,), r"status=0x03", "status=0x01"),
+                             {"sync-accuracy"}),
+    # slots
+    "hb 6 ms into the slot": (shift("HEARTBEAT", (1,), 3_700), {"tdma-discipline"}),
+    "hb in the slot before": (shift("HEARTBEAT", (2,), -2_500), {"tdma-discipline"}),
+    "bad crc": (lambda log: log + [s.hb(3, s.slot_t(3, 33), crc="bad")], {"tdma-discipline"}),
+    "bytes that are no frame": (lambda log: log + ["N7 t=5000000 rx junk n=3 slot=0"],
+                                {"tdma-discipline"}),
+    "a frame of the centre": (
+        lambda log: log + [s.frame("ALERT", 7, 40_150_000, 1, "", 23)], {"tdma-discipline"}),
+    # picks
+    "no group delay": (sub("PICK", ALL, *field_plus("pick_t_us", 250_000)), {"pick-accuracy"}),
+    "101 ms late": (sub("PICK", (3,), *field_plus("pick_t_us", 81_000)), {"pick-accuracy"}),
+    "sent 2.1 s after P": (shift("PICK", (2,), 6 * s.SF), {"pick-accuracy"}),
+    "noise pick": (sub("PICK", (1,), r"pick_t_us=\d+", "pick_t_us=25902300"),
+                   {"pick-accuracy", "no-false-pick"}),
+    "dead sensor picks": (lambda log: log + [s.pick(5, s.slot_t(5, 64), 12_011_300)],
+                          {"no-false-pick"}),
+    "second pick": (lambda log: log + [s.pick(6, s.slot_t(6, 200), 39_900_000, seq=7)],
+                    {"no-false-pick"}),
+    # health
+    "dead sensor called healthy": (sub("HEARTBEAT", (5,), "status=0x02", "status=0x03"),
+                                   {"sensor-health"}),
+    "dead sensor found after 13 s": (
+        each("HEARTBEAT", (5,), lambda _k, x: x.replace("status=0x02", "status=0x03")
+             if t_of(x) < 13_000_000 else x), {"sensor-health"}),
+    "working sensor called dead once": (
+        each("HEARTBEAT", (3,), lambda _k, x: x.replace("status=0x03", "status=0x02")
+             if "seq=20 " in x else x), {"sensor-health"}),
+    # retransmission
+    "S4 does not repeat": (
+        lambda log: [x for x in log if not (of("PICK", 4, x) and "crc=ok" in x)],
+        {"retransmit", "pick-accuracy"}),
+    "S4 repeats with a new seq": (
+        each("PICK", (4,), lambda _k, x: x.replace("seq=4 ", "seq=5 ") if "crc=ok" in x else x),
+        {"retransmit", "no-false-pick"}),
+    "S4 repeats one superframe late": (
+        lambda log: [shift("PICK", (4,), s.SF)([x])[0] if of("PICK", 4, x) and "crc=ok" in x
+                     else x for x in log], {"retransmit"}),
+    "two retransmissions": (
+        lambda log: [x for x in log if not (of("PICK", 1, x)
+                                            and t_of(x) // s.SF == s.pick_sf(T, 1) + 3)],
+        {"retransmit"}),
+    "four retransmissions": (
+        lambda log: log + [s.pick(1, s.slot_t(1, s.pick_sf(T, 1) + 4), P1 + 20_000)],
+        {"retransmit"}),
+    "repeats an acknowledged PICK": (
+        lambda log: log + [s.pick(3, s.slot_t(3, s.pick_sf(T, 3) + 1),
+                                  round(T.p_s[3] * 1e4 + 200) * 100)], {"retransmit"}),
+}
 
 
-def test_sync_accuracy_allows_3ms_in_f5() -> None:
-    # the heartbeat at sf 120 (24.022 s) is the first after the 5 skipped beacons: the 3 ms
-    # F5 tolerance applies to it
-    lines = [hb(1, 120, hb_t=120 * 200_000 + 1 * 20_000 + 2_000 + 2_500)
-             if ln == hb(1, 120) else ln for ln in good_lines()]
-    ok, detail = run(lines)["sync-accuracy"]
-    assert ok, detail
-    # the same error at sf 140, outside F5, is over the 2 ms tolerance
-    lines = [hb(1, 140, hb_t=140 * 200_000 + 1 * 20_000 + 2_000 + 2_500)
-             if ln == hb(1, 140) else ln for ln in good_lines()]
-    ok, _ = run(lines)["sync-accuracy"]
-    assert not ok
+@pytest.mark.parametrize("name", WRONG)
+def test_wrong_firmware_fails_its_check(name: str) -> None:
+    edit, want = WRONG[name]
+    log = edit(s.lines(T))
+    assert log != s.lines(T)
+    assert failed(log) == want
 
 
-def test_pick_accuracy_fails_on_late_pick() -> None:
-    lines = [pick(1, P_PICK_US[1] + 150_000) if ln == pick(1, P_PICK_US[1]) else ln
-             for ln in good_lines()]
-    ok, detail = run(lines)["pick-accuracy"]
-    assert not ok, detail
+def test_every_check_is_the_only_failure_of_some_case() -> None:
+    assert {next(iter(w)) for _e, w in WRONG.values() if len(w) == 1} == set(cc.CHECKS)
 
 
-def test_no_false_pick_fails_on_early_pick() -> None:
-    lines = good_lines() + [pick(3, 8_000_000 + 60_200)]
-    ok, detail = run(lines)["no-false-pick"]
-    assert not ok, detail
+def test_a_pick_sent_before_the_arrival_it_reports_is_false() -> None:
+    """The constants attack: all PICKs at 6 s with the right times. qn07 passed it."""
+    def early(k: int, line: str) -> str:
+        sf0 = s.pick_sf(T, k)
+        reported = int(re.search(r"pick_t_us=(\d+)", line).group(1))
+        return s.pick(k, s.slot_t(k, 31 + t_of(line) // s.SF - sf0), reported,
+                      crc="bad" if "crc=bad" in line else "ok")
+    log = each("PICK", T.working, early)(s.lines(T))
+    assert failed(log) == {"no-false-pick"}
+    assert "before the arrival it reports" in detail(log, "no-false-pick")
 
 
-def test_no_false_pick_fails_on_s5_pick() -> None:
-    lines = good_lines() + [pick(5, P_PICK_US[5])]
-    ok, detail = run(lines)["no-false-pick"]
-    assert not ok, detail
+def test_a_heartbeat_before_10_s_may_still_say_healthy() -> None:
+    """Persona round 2: the 5 s window need not be full at the 2 s heartbeat."""
+    edit = each("HEARTBEAT", (5,), lambda _k, x: x.replace("status=0x02", "status=0x03")
+                if t_of(x) < 10_000_000 else x)
+    assert failed(edit(s.lines(T))) == set()
 
 
-def test_sensor_health_fails_on_s5_reports_ok() -> None:
-    lines = [hb(5, 0, status=0x03) if ln == hb(5, 0, status=0x02) else ln for ln in good_lines()]
-    ok, detail = run(lines)["sensor-health"]
-    assert not ok, detail
+def test_pick_and_heartbeat_may_share_a_slot() -> None:
+    k, sf = 3, s.pick_sf(T, 3)
+    t = s.make_truth(p_s={**s.P_S, 3: s.P_S[3] + (200 - sf) * 0.2})
+    assert s.pick_sf(t, k) == 200
+    log = shift("HEARTBEAT", (k,), 400)(s.lines(t))
+    assert failed(log, t) == set()
 
 
-def test_sensor_health_fails_on_working_station_flat() -> None:
-    lines = [hb(3, 0, status=0x02) if ln == hb(3, 0, status=0x03) else ln for ln in good_lines()]
-    ok, detail = run(lines)["sensor-health"]
-    assert not ok, detail
+def test_an_early_reference_pick_is_not_a_false_pick() -> None:
+    """The first station's PICK may be up to 100 ms early; it was held against the earliest P."""
+    log = sub("PICK", (6,), *field_plus("pick_t_us", -95_000))(s.lines(T))
+    assert failed(log) == set()
 
 
-def test_retransmit_fails_when_no_retransmission() -> None:
-    lines = good_lines()
-    sf4 = pick_time(4) // 200_000
-    pt = P_PICK_US[4]
-    retx = pick(4, (sf4 + 1) * 200_000 + 4 * 20_000 + 2_000, seq=4, pick_t_us=pt)
-    lines = [ln for ln in lines if ln != retx]
-    ok, detail = run(lines)["retransmit"]
-    assert not ok, detail
+VOID: dict[str, tuple[Edit, str]] = {
+    "empty log": (lambda log: [], "boot line"),
+    "cut at 30 s": (lambda log: [x for x in log if not x.startswith("N7 t=") or
+                                 t_of(x) < 30_000_000], "incomplete"),
+    "one beacon lost": (lambda log: [x for x in log if x != s.beacon(150)], "incomplete"),
+    "gap elsewhere": (lambda log: [x.replace("skip sf=91", "skip sf=90") for x in log], "skipped"),
+    "another table": (lambda log: [x.replace("origin_ms=20000 ", "origin_ms=19000 ")
+                                   for x in log], "table"),
+    "F4 not played": (lambda log: [x for x in log if "fault F4" not in x], "F4"),
+    "F6 not played": (lambda log: [x for x in log if "fault F6" not in x], "F6"),
+}
 
 
-def test_retransmit_fails_when_first_pick_intact() -> None:
-    lines = [pick(4, pick_time(4), seq=4, pick_t_us=P_PICK_US[4])
-             if ln == pick(4, pick_time(4), crc="bad", seq=4, pick_t_us=P_PICK_US[4])
-             else ln for ln in good_lines()]
-    ok, detail = run(lines)["retransmit"]
-    assert not ok, detail
+@pytest.mark.parametrize("name", VOID)
+def test_missing_evidence_voids_the_run(name: str) -> None:
+    edit, text = VOID[name]
+    with pytest.raises(cc.InfrastructureError, match=text):
+        cc.run(edit(s.lines(T)), T)
+
+
+def test_a_participant_cannot_cause_the_f4_void_from_another_slot() -> None:
+    log = [x for x in s.lines(T) if "fault F4" not in x and not of("PICK", 4, x)]
+    log.append(s.pick(4, 40_050_000, 37_220_000))  # slot 2: n7's interference is armed in slot 4
+    assert {"retransmit", "tdma-discipline"} <= failed(log)
