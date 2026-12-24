@@ -12,7 +12,7 @@ IGNORED = (ROOT / ".dockerignore").read_text().split()
 
 
 def test_the_base_has_the_sandbox_kit() -> None:
-    assert re.search(r"^FROM \S+/renode-lab/base:\S+-kit1\.4\.0$", CODE, re.M)
+    assert re.search(r"^FROM \S+/renode-lab/base:\S+-kit1\.5\.0$", CODE, re.M)
 
 
 def test_nothing_that_quotes_the_reference_is_copied() -> None:

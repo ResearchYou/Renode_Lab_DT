@@ -237,6 +237,9 @@ Given, as long as you do not break it:
 - `build`: the firmware builds. When this or `native-tests` fails there is no twin run, and the other
   checks are shown as "not run".
 - `trusted-inputs`: nothing that ran for your build changed a file of the grader.
+- `run-completes`: the simulation reaches 30.0 s and every field node logs until then. Firmware that floods
+  the bus or uses up the processor time of the simulation (900 s, three times what a normal run needs)
+  ends the run early; then the other checks are "not run".
 - `crc-valid`: no request has a bad CRC.
 - `register-map`: every frame the PLC sends is a request the register map allows. A frame that
   imitates a device's answer fails.
@@ -244,7 +247,7 @@ Given, as long as you do not break it:
 ## Where to start
 
 1. Run `firmware/tests/run.sh`: the frame and control tests pass, `test_master.c` fails and says which
-   rule. The untouched starter passes 18 of the 29 checks of a twin run, on some draws 19 or 20. It fails
+   rule. The untouched starter passes 19 of the 30 checks of a twin run, on some draws 20 or 21. It fails
    `poll-coverage`, `poll-period`, `response-timeout`, `corrupt-frame-rejected`, `offline-detected`,
    `scada-mirror`, `chlorine-band`, `failsafe-dose` and `alarm-word`, and on some draws `busy-retry` and
    `interlock-invalid`.

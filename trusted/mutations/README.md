@@ -28,6 +28,7 @@ every patch applies, and that every check has a mutant that fails it at every ph
   rule of `control.c` broken; a number in the name is the wrong value.
 - `arm_*`: wrong only under `#if defined(__arm__)`, so the host tests pass and only a run shows it.
 - `bus_*`, `mirror_*`: the given bus master, scheduler or HMI write broken. Level 2 asks for that code.
+- `bus_flood`: ends the run early on purpose.
 - `native_*`, `build_*`: stop before the run; the twin cannot judge them.
 - `short_*`: the starter with one function filled in as cheaply as somebody in a hurry would.
 - `level_edge_ok`: **correct**, switches 30 mm inside the thresholds, the tolerance of

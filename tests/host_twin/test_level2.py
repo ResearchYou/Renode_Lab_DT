@@ -89,7 +89,7 @@ def test_the_statements_agree_where_they_say_the_same() -> None:
 
     for title in ("Glossary", "The bus and the devices", "How to run and what you get"):
         assert section(first, title) == section(second, title), title
-    assert checks(first) == checks(second) and len(checks(first)) == 29
+    assert checks(first) == checks(second) and len(checks(first)) == 30
 
 
 def test_the_given_controller_is_the_reference_and_only_level_2_has_it() -> None:

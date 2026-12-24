@@ -9,7 +9,7 @@
 # `node` wipes the work directory and makes it readable for root only.
 #
 # Exit status 3: the platform failed; <work>.platform_error then holds one line of text, and the run
-# says nothing about the firmware.
+# says nothing about the firmware. `run` leaves <work>/renode.json, which says how Renode ended.
 set -euo pipefail
 
 usage() {
@@ -19,6 +19,11 @@ usage() {
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
+# Processor seconds of Renode: 301 at most in 31 reference runs, 280 at most in 23 persona runs of
+# aql10 to aql15, so three times the reference. Renode keeps two cores busy, a crowded node gives it one:
+# the wall clock limit stays above the budget even then.
+CPU_BUDGET_S=900
+WALL_LIMIT_S=1200
 
 platform_error() {
     echo "platform error: $1" >&2
@@ -59,18 +64,12 @@ run_renode() {
         --phase-ms "${AQL_PHASE_MS:-0}" --level0-mm "${AQL_LEVEL0_MM:-1500}" --storm-ms "${AQL_STORM_MS:-18100}" \
         "${fast[@]}" --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
 
-    set +e
-    timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \
-        --pid-file "$WORK/renode.pid" "$WORK/dump/aqualine.resc" \
-        >"$WORK/renode.out" 2>"$WORK/renode.err"
-    renode_status=$?
-    set -e
-    grep -E "Elapsed \(wall clock\)|Maximum resident" "$WORK/renode.err" | sed 's/^[[:space:]]*//' || true
-    if [ "$renode_status" -ne 0 ]; then
-        echo "renode exited with $renode_status, last output:" >&2
-        tail -n 20 "$WORK/renode.err" >&2
-        platform_error "Renode exited with $renode_status before the end of the run"
-    fi
+    # How Renode ended, whichever way, is for labkit.completion to judge (lab_results.py).
+    PYTHONPATH="${LABKIT_DIR:-/opt/labkit}" python3 -m labkit.resc run "$WORK/dump/aqualine.resc" "$WORK/renode.out" \
+        --plain --timeout "$WALL_LIMIT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/renode.json" ||
+        echo "renode ended with $?, last output:" "$(tail -n 5 "$WORK/renode.out" 2>/dev/null)" >&2
+    [ -s "$WORK/renode.json" ] || platform_error "Renode could not be started"
+    cat "$WORK/renode.json"
     echo "logs in $WORK/dump"
 }
 

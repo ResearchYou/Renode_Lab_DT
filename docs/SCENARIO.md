@@ -168,17 +168,17 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
 ## Levels
 
 - **Level 1, control (`LEVEL=1`, the default).** The bus master is given; the participant writes the
-  four control functions. The starter passes 17 of the 29 checks.
+  four control functions. The starter passes 18 of the 30 checks.
 - **Level 2, bus master (`docker build --build-arg LEVEL=2`).** The control functions are given; the
   participant writes `transact.c` (exchange, retries, time-outs) and `sched.c` (poll table, probes,
   offline tracking, alarm write). [levels/2](../levels/2) replaces those files of the starter and the
-  statement. The starter passes 18 of the 29 checks, on some draws 19 or 20.
+  statement. The starter passes 19 of the 30 checks, on some draws 20 or 21.
 
 Sizes and what each starter fails: [INSTRUCTOR.md](INSTRUCTOR.md).
 
 ## 8. Checks
 
-29 checks, total weight 46. Each rule stands in the statement
+30 checks, total weight 47. Each rule stands in the statement
 ([level 1](../ide/problem/problem.md), [level 2](../levels/2/problem/problem.md)); group and weight are in
 `CHECKS` of [lab_results.py](../trusted/tools/lab_results.py) and in [scenario.yaml](../scenario.yaml);
 evidence, limits and margins are in [INSTRUCTOR.md](INSTRUCTOR.md).
@@ -188,6 +188,9 @@ evidence, limits and margins are in [INSTRUCTOR.md](INSTRUCTOR.md).
 - Evidence of a run comes only from the logs of n1 to n5. The PLC's console is shown, not graded.
 - The PLC can put any frame on the bus. A frame counts as a device's answer only if that device
   logged that it sent it; any other is the PLC's and fails `register-map`.
+- A run counts only if it finished: Renode reached its end marker and n1 to n5 logged STATE until 30 s
+  (`run-completes`, labkit.completion). A platform that failed makes the run void; a firmware that
+  stopped a node, made one lose bytes or used up the processor budget fails.
 - The participant's build and host suite run in the kit's sandbox as another user, before the draw
   ([build_plc.py](../trusted/tools/build_plc.py)). The harness is closed to that user, and the
   image holds no mutant and no reference.

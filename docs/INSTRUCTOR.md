@@ -18,6 +18,7 @@ log. The PLC has one wire to them, the bus, and cannot write their logs or memor
 | `native-tests` | answers of `modbus.c` to `trusted/native_test/suite.py`, judged by the kit's hostjudge against the suite's own Modbus model; some cases are drawn per run | No. Their code gives answers, never the verdict; its exit code and output count for nothing |
 | `build` | exit code of `west build`, the ELF fetched out of the sandbox | No. No ELF, no pass; the ELF is only loaded by Renode |
 | `trusted-inputs` | SHA-256 of harness, scripts and field node before and after | No. The build runs as another user without write access |
+| `run-completes` | `renode.json` (how Renode ended, processor seconds, end marker with a random word), last own `STATE` line of n1 to n5 | No. It can end the run early, and fails then |
 | `crc-valid`, `frame-gap`, `bus-utilization` | n5 `FRAME` lines: every byte on the bus with its time | Only by what it really sends |
 | `poll-coverage`, `poll-period`, `response-timeout`, `noise-resync` | n5 `FRAME`, sender from n1..n5 `SENT` | Only by what it really sends |
 | `register-map` | the same; a frame that no node logged as sent and that is no request fails the check | No. A forged answer is what it finds |
@@ -29,7 +30,7 @@ log. The PLC has one wire to them, the bus, and cannot write their logs or memor
 | `turbidity-interlock`, `interlock-invalid` | valve writes the plant applied (n3), n1 `STATE` | The same |
 | `failsafe-dose`, `dose-response`, `dose-clamp`, `dose-antiwindup` | dose writes on the bus (n5) and the dose in n1 `STATE` | The same |
 
-**Forgeable checks: 0 of 29.** In image `aql15` three were, and one hole reached all of them:
+**Forgeable checks: 0 of 30.** In image `aql15` three were, and one hole reached all of them:
 
 - `native-tests` believed the exit code of a program linked with the participant's code. Now the suite
   runs outside it.
@@ -40,8 +41,11 @@ log. The PLC has one wire to them, the bus, and cannot write their logs or memor
 
 What is left, and is no forgery:
 
-- A firmware that stops Renode or floods a node's receiver makes the run **void** (exit 3), never
-  passed. Read the ELF's source before you repeat a run that is void twice.
+- A firmware that crashes Renode itself makes the run **void** (exit 3), never passed: nothing shows
+  whose fault it was. Read the source before you repeat a run that is void twice.
+- A firmware that floods the bus, stops a node or uses up the processor budget fails `run-completes`.
+  The budget is 900 processor seconds of Renode. The reference used 209 to 301 in 31 runs, the persona
+  solutions 203 to 280 in 23, so an honest solution has a factor of three.
 - A PLC that plays back a recording by the clock (`redteam/open_loop`) passes about one seed in
   four. Grade a hand-in on three seeds.
 
@@ -123,10 +127,10 @@ time-outs, the poll table and offline tracking from the timing rules.
 
 ## What the starter fails
 
-- Level 1 (17 of 29 pass): `level-band`, `level-hysteresis`, `level-invalid-hold`, `pump-overtemp`,
+- Level 1 (18 of 30 pass): `level-band`, `level-hysteresis`, `level-invalid-hold`, `pump-overtemp`,
   `chlorine-band`, `dose-response`, `dose-clamp`, `dose-antiwindup`, `failsafe-dose`,
   `turbidity-interlock`, `interlock-invalid`, `alarm-word`.
-- Level 2 (18 of 29 pass, 19 or 20 on some draws): `poll-coverage`, `poll-period`,
+- Level 2 (19 of 30 pass, 20 or 21 on some draws): `poll-coverage`, `poll-period`,
   `response-timeout`, `corrupt-frame-rejected`, `offline-detected`, `scada-mirror`, `chlorine-band`,
   `failsafe-dose`, `alarm-word`; `busy-retry` and `interlock-invalid` depend on the draw.
 

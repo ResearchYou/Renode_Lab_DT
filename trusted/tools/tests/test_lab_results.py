@@ -2,7 +2,7 @@
 
     python3 -m pytest -q trusted/tools/tests
 
-Needs labkit 1.4.0: /opt/labkit in the image, else LABKIT_DIR (the directory holding `labkit/`).
+Needs labkit 1.5.0: /opt/labkit in the image, else LABKIT_DIR (the directory holding `labkit/`).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ ROOT = TOOLS.parent.parent
 sys.path.insert(0, str(TOOLS))
 for place in (os.environ.get("LABKIT_DIR"), "/opt/labkit",
               str(Path.home() / "Renode_Lab_DT-factory/factory/kit")):
-    if place and (Path(place) / "labkit/results.py").is_file():
+    if place and (Path(place) / "labkit/completion.py").is_file():
         LABKIT = place
         sys.path.insert(0, place)
         break
@@ -44,12 +44,19 @@ def test_scenario_yaml_lists_the_checks_the_validator_reports() -> None:
     assert sorted(yaml_list("checks")) == sorted(lab_results.CHECKS)
     assert sorted(yaml_list("baseline")) == sorted(lab_results.STARTER_BASELINE)
     assert set(yaml_list("checks_core")) <= set(lab_results.CHECKS)
-    # native-tests, build and trusted-inputs come from build_plc.py, the rest from plc_report.py
-    assert len(plc_report.CHECKS) == len(lab_results.CHECKS) - 3
+    # native-tests, build and trusted-inputs come from build_plc.py, run-completes from the end of
+    # the run, the rest from plc_report.py
+    assert len(plc_report.CHECKS) == len(lab_results.CHECKS) - 4
     assert set(lab_results.EXPECTED) == set(plc_report.CHECK_IDS)
     assert set(yaml_list("checks")) - set(yaml_list("checks_core")) >= set(lab_results.CORE_ABSENT)
     windowed = set(" ".join(window[5] for window in lab_results.FAULT_WINDOWS).split())
     assert windowed <= set(lab_results.CHECKS)
+
+
+# what labkit.resc.run_renode returns for a run that came to its end marker
+FINISHED = {"exit_code": 0, "wall_seconds": 140.0, "cpu_seconds": 270.0, "cpu_budget_seconds": 900.0,
+            "timed_out": False, "cpu_exceeded": False, "end_reached": True, "planned_seconds": 30.0}
+STAGE_CHECKS = {"native-tests", "build", "trusted-inputs"}
 
 
 def write_dump(directory: Path, last_s: float = 29.8) -> Path:
@@ -61,6 +68,7 @@ def write_dump(directory: Path, last_s: float = 29.8) -> Path:
             lines.append(f"N{unit} STATE t={tick * 10_000} tick={tick} lvl=1500 li=1500 flow=0 fc=0 vf=0 cl=70 clt=70 "
                          f"tb=80 ast=1 pump=0 valve=1 sp=0 ds=0 ovf=0 dry=0 starts=0")
         (directory / f"n{unit}.log").write_text("\n".join(lines) + "\n")
+    (directory.parent / "renode.json").write_text(json.dumps(FINISHED))
     return directory
 
 
@@ -92,15 +100,14 @@ def test_a_node_without_a_log_voids_the_run(tmp_path: Path) -> None:
     (dump / "n3.log").unlink()
     status, doc, stdout = judge(tmp_path, dump.parent)
     assert (status, doc["verdict"]) == (3, "void")
-    assert "field node n3 left no log" in doc["infrastructure_error"]["text"] and "VOID evidence" in stdout
+    assert "field node n3 (clearwell tank) logged nothing" in doc["infrastructure_error"]["text"] and "VOID run-completes" in stdout
     # the build was judged, nothing that reads the logs was
-    assert {check["id"] for check in doc["checks"] if check["passed"] is not None} == {"native-tests", "build", "trusted-inputs"}
+    assert {check["id"] for check in doc["checks"] if check["passed"] is not None} == STAGE_CHECKS
 
 
 @pytest.mark.parametrize("damage, text", [
-    (lambda log: log.replace("N2 BOOT", "N2 BOO"), "did not boot"),
-    (lambda log: log + "N2 RX_OVERRUN t=9000000 n=3\n", "reported RX_OVERRUN"),
-    (lambda log: log[:len(log) // 2], "stopped logging the plant at"),
+    (lambda log: log + "N2 PLANT_BEHIND t=9000000 target=3 tick=4\n", "reported PLANT_BEHIND"),
+    (lambda log: "".join(log.splitlines(True)[1:]).split("N2 STATE t=9000000")[0], "went silent at 8.8"),  # never booted
     (lambda log: log.replace("lvl=1500", "lvl=1400"), "disagree on lvl"),
 ])
 def test_a_node_that_failed_voids_the_run(tmp_path: Path, damage, text: str) -> None:
@@ -110,6 +117,56 @@ def test_a_node_that_failed_voids_the_run(tmp_path: Path, damage, text: str) -> 
     status, doc, _ = judge(tmp_path, dump.parent)
     assert (status, doc["verdict"]) == (3, "void")
     assert text in doc["infrastructure_error"]["text"]
+
+
+def ends(tmp_path: Path, cut: float | None = None, extra: str = "", **renode) -> tuple[int, dict]:
+    """One run of the validator: n2's log cut at a share of its length or longer by a line, and how Renode ended."""
+    dump = write_dump(tmp_path / "work/dump")
+    path = dump / "n2.log"
+    text = path.read_text()
+    path.write_text((text if cut is None else text[:int(len(text) * cut)]) + extra)
+    (dump.parent / "renode.json").write_text(json.dumps({**FINISHED, **renode}))
+    status, doc, _ = judge(tmp_path, dump.parent)
+    return status, doc
+
+
+def test_a_whole_run_completes_and_is_judged(tmp_path: Path) -> None:
+    _, doc = ends(tmp_path)
+    checks = {check["id"]: check for check in doc["checks"]}
+    assert checks["run-completes"]["passed"] is True
+    assert set(checks) == set(lab_results.CHECKS) and all(check["passed"] is not None for check in checks.values())
+
+
+@pytest.mark.parametrize("how", [
+    {"cut": 0.9},  # a node the PLC reaches booted and stopped
+    {"extra": "N2 RX_OVERRUN t=20500000 n=1024\n"},  # the bus was flooded
+    {"cut": 0.7, "exit_code": 152, "cpu_exceeded": True, "end_reached": False, "cpu_seconds": 901.0},
+], ids=["node stopped", "bytes lost", "processor budget"])
+def test_a_run_the_firmware_ended_fails_and_nothing_else_is_judged(tmp_path: Path, how: dict) -> None:
+    status, doc = ends(tmp_path, **how)
+    assert (status, doc["verdict"]) == (1, "fail")
+    assert [check["id"] for check in doc["checks"] if check["passed"] is False] == ["run-completes"]
+    assert {check["id"] for check in doc["checks"] if check["passed"]} == STAGE_CHECKS
+    assert {check["id"] for check in doc["checks"]} == set(lab_results.CHECKS)
+
+
+@pytest.mark.parametrize("how", [
+    {"cut": 0.9, "exit_code": 139, "end_reached": False},
+    {"cut": 0.9, "exit_code": 124, "timed_out": True, "end_reached": False},
+    {"cut": 0.9, "end_reached": False},
+    {"cut": 0.0},  # the node never booted
+], ids=["crash", "wall clock", "no end marker", "no boot"])
+def test_a_run_the_platform_ended_is_void(tmp_path: Path, how: dict) -> None:
+    status, doc = ends(tmp_path, **how)
+    assert (status, doc["verdict"]) == (3, "void")
+    assert {check["id"] for check in doc["checks"] if check["passed"] is not None} == STAGE_CHECKS
+
+
+def test_a_run_without_a_record_of_its_end_is_void(tmp_path: Path) -> None:
+    dump = write_dump(tmp_path / "work/dump")
+    (dump.parent / "renode.json").unlink()
+    status, doc, _ = judge(tmp_path, dump.parent)
+    assert (status, doc["verdict"]) == (3, "void")
 
 
 def test_one_sample_that_differs_between_two_copies_is_no_problem(tmp_path: Path) -> None:
@@ -191,7 +248,8 @@ GREEN_STAGE = f"(work / 'stage.json').write_text(json.dumps({GREEN!r}))"
     ("mkdir -p $2", "raise SystemExit(1)", 3, "wrote no results"),
     ("[ $1 = node ] && mkdir -p $2 && exit 0; echo 'Renode exited with 139' >$4.platform_error; exit 3",
      GREEN_STAGE, 3, "Renode exited with 139"),
-    ("[ $1 = node ] && mkdir -p $2 && exit 0; mkdir -p $4/dump", GREEN_STAGE, 3, "left no log"),
+    (f"[ $1 = node ] && mkdir -p $2 && exit 0; mkdir -p $4/dump; echo '{json.dumps(FINISHED)}' >$4/renode.json",
+     GREEN_STAGE, 3, "logged nothing"),
 ])
 def test_a_platform_failure_at_any_step_voids_the_run(
         tmp_path: Path, run_plc: str, build_plc: str, status: int, text: str) -> None:

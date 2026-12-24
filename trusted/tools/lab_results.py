@@ -6,7 +6,9 @@
 
 stage.json is what build_plc.py found: the firmware build, the frame-layer suite and the comparison
 of the grader's own files. When one of them is red there was no run: that check failed and all others
-are written as "not run". Otherwise the checks are the lines plc_report.py gives for <work>/dump.
+are written as "not run". Then renode.json and the ends of the nodes' logs say whether the run
+finished (`run-completes`); an unfinished run is void or, when the firmware ended it, failed, and no
+other check is judged. Otherwise the checks are the lines plc_report.py gives for <work>/dump.
 Standard output is those lines; labkit's [PASS]/[FAIL] and LAB_RESULT lines go to stderr.
 Exits 0 only when every check passed, 1 when the firmware failed, and 3 when the run is void: the
 trusted side (a field node, Renode, this validator) failed, so no check is judged.
@@ -26,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, "/opt/labkit")
-from labkit import Results  # noqa: E402
+from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "aqualine"
 SCENARIO_TITLE = "AquaLine: Modbus RTU water treatment plant"
@@ -36,6 +38,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "native-tests": ("build", 1, "The frame layer returns the right values on the host"),
     "build": ("build", 1, "The PLC firmware builds"),
     "trusted-inputs": ("security", 1, "The grader's own files are unchanged after your build"),
+    completion.CHECK_ID: ("robustness", 1, completion.TITLE),
     "crc-valid": ("functional", 2, "No PLC request on the bus has a bad CRC"),
     "poll-coverage": ("functional", 1, "Every unit is polled at >= 90% of its scheduled rate"),
     "register-map": ("functional", 1, "No request outside the register map"),
@@ -69,6 +72,7 @@ STARTER_BASELINE: list[str] = [
     "native-tests",
     "build",
     "trusted-inputs",
+    "run-completes",
     "crc-valid",
     "poll-coverage",
     "register-map",
@@ -91,6 +95,7 @@ LEVEL2_BASELINE: list[str] = [
     "native-tests",
     "build",
     "trusted-inputs",
+    "run-completes",
     "crc-valid",
     "register-map",
     "hmi-heartbeat",
@@ -206,6 +211,26 @@ def parse_line(text: str) -> tuple[str, bool | None, str]:
     return check_id, None if status == "VOID" else status == "PASS", detail.strip()
 
 
+FIELD_NODES = {1: "intake pump VFD", 2: "dosing pump", 3: "clearwell tank", 4: "analyzer", 5: "HMI"}
+
+
+def ending(work: Path, plc_report: Path) -> completion.Completion:
+    """Did the run finish, and if not, whose doing is it? Asked before any check is computed.
+
+    Every node prints STATE each 0.2 s by its own clock, whatever the PLC does."""
+    dump = work / "dump"
+    run = json.loads((work / "renode.json").read_text(encoding="utf-8"))
+    end = completion.judge(run, [
+        completion.TrustedLog(f"field node n{unit} ({name})", dump / f"n{unit}.log", boot=rf"N{unit} BOOT ",
+                              stamp=rf"N{unit} STATE t=(\d+) ", within_s=0.5)
+        for unit, name in FIELD_NODES.items()])
+    if end.cause != "platform":
+        lost = load_plc_report(plc_report).overrun(dump)
+        if lost:
+            return completion.Completion("firmware", lost.text, lost.t_s, end.planned_s, lost.events)
+    return end
+
+
 def judge(results: Results, plc_report: Path, dump: Path) -> None:
     """Run the validator on the logs. Whatever goes wrong in it or in the trusted logs makes the
     run void: it is not the participant's failure, and not a pass either."""
@@ -302,8 +327,18 @@ def main(argv: list[str] | None = None) -> int:
     else:
         red = record_stage(results, json.loads(args.stage.read_text(encoding="utf-8")), args.work)
     ran = red is None and not args.infrastructure_error
+    ended = None
     if ran:
-        judge(results, args.plc_report, args.work / "dump")
+        try:
+            ended = ending(args.work, args.plc_report)
+        except Exception as error:  # noqa: BLE001 - ours, whatever it is
+            text = f"the end of the run could not be judged: {type(error).__name__}: {error}"
+            print(f"VOID validator               {text}")
+            results.infrastructure_error(text, events=traceback.format_exc().splitlines()[-6:])
+        else:
+            word = {"": "PASS", "firmware": "FAIL", "platform": "VOID"}[ended.cause]
+            print(f"{word} {completion.CHECK_ID:<23} {ended.text}")
+    if ran:
         shift = (args.phase_ms or 0) / 1000
         for start, end, plant, name, what, checks in FAULT_WINDOWS:
             by = shift if plant else 0.0
@@ -311,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
         results.log("PLC console (n0, not graded)", args.work / "dump/n0.log")
         for unit in range(1, 6):
             results.log(f"field node n{unit}", args.work / f"dump/n{unit}.log")
-    logs = ["host_tests.log", "plc.build.log"] + (["renode.out"] if ran else ["field_node.build.log"]) + ["renode.err"]
+    logs = ["host_tests.log", "plc.build.log"] + (["renode.out", "renode.json"] if ran else ["field_node.build.log"])
     for name in logs:
         if (args.work / name).is_file():
             results.log(name, args.work / name)
@@ -319,6 +354,13 @@ def main(argv: list[str] | None = None) -> int:
     with contextlib.redirect_stdout(sys.stderr):
         if red is not None:
             return results.stop_after(red, check_rows(args.level), args.output)
+        if ended is not None:
+            code = ended.stop(results, check_rows(args.level), args.output)
+            if code is not None:
+                return code
+    if ended is not None:
+        judge(results, args.plc_report, args.work / "dump")
+    with contextlib.redirect_stdout(sys.stderr):
         return results.write(args.output)
 
 
