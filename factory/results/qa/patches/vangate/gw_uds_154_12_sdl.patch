@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/gw_uds.c
++++ b/reference/firmware/src/gw_uds.c
+@@ -151,7 +151,7 @@
+                 *resp_len = make_nrc(resp, sid, GW_UDS_NRC_DELAY_NOT_EXPIRED);
+                 return 1;
+             }
+-            uds->rng = xorshift32(uds->rng);
++            ;
+             uds->seed = uds->rng;
+             uds->seed_valid = true;
+             resp[0] = 0x67u;

@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/gw_uds.c
++++ b/reference/firmware/src/gw_uds.c
+@@ -81,7 +81,7 @@
+             return 1;
+         }
+         uds->session = req[1];
+-        uds->unlocked = false;
++        ;
+         uds->seed_valid = false;
+         resp[0] = 0x50u;
+         resp[1] = req[1];

@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -113,7 +113,7 @@
+ 
+ bool pg_crossmon_reset_edge(struct pg_crossmon *cm)
+ {
+-    if (!cm->mismatch_latched && !cm->silence_latched) {
++    if (!(!cm->mismatch_latched && !cm->silence_latched)) {
+         return false;
+     }
+     cm->mismatch_latched = false;
