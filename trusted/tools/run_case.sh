@@ -11,8 +11,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(cd "$HERE/.." && pwd)"
 BUILD="/tmp/build-m${MODE}"
 
-mkdir -p "$OUT" /tmp/run /tmp/out
-rm -f /tmp/run/plant.csv /tmp/run/events.log /tmp/out/uart.txt
+mkdir -p "$OUT" /tmp/run
+rm -f /tmp/run/plant.csv /tmp/run/events.log /tmp/run/uart.txt
 
 west build -p always -b stm32f4_disco -d "$BUILD" "$TRUSTED/testfw" \
     -- -DCONFIG_TESTFW_MODE="$MODE" >"$BUILD.log" 2>&1 || {
@@ -36,7 +36,7 @@ copy_out() {
 }
 copy_out /tmp/run/plant.csv "$OUT/plant.csv"
 copy_out /tmp/run/events.log "$OUT/events.log"
-copy_out /tmp/out/uart.txt "$OUT/uart.txt"
+copy_out /tmp/run/uart.txt "$OUT/uart.txt"
 
 if grep -qE "error executing|compilation errors|error CS[0-9]+|Unhandled exception" "$OUT/renode.txt"; then
     echo "Renode faults:"
