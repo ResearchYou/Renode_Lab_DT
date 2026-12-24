@@ -36,7 +36,23 @@ if os.environ.get("FAKE_INFRA_ONCE") == "1" and not once.exists():
     sys.exit(143)
 (out / "output" / "output").mkdir(parents=True, exist_ok=True)
 (out / "output" / "output" / "report.html").write_text("<html>report</html>")
-if os.environ.get("FAKE_RESULTS") == "1":
+void_mode = os.environ.get("FAKE_VOID", "")
+void_once = out / "void-once"
+is_void = void_mode == "1" or (void_mode == "once" and not void_once.exists())
+if void_mode == "once" and not void_once.exists():
+    void_once.write_text("void once")
+if is_void:
+    (out / "output" / "output" / "results.json").write_text(json.dumps({
+        "void": True, "verdict": "void", "passed": False, "run_id": "p-0123abcd-r01",
+        "summary": "The platform could not judge this run; it does not count. "
+                   "Send this to the instructor: replay differs from the logged TRUTH: "
+                   "first differing tick=10 (run id: p-0123abcd-r01).",
+        "infrastructure_error": {"text": "replay differs from the logged TRUTH: first differing tick=10",
+                                 "t": 0.1, "events": ["n1 TRUTH tick=10"]},
+        "checks": [{"title": "thermal", "passed": None, "detail": "infrastructure error: replay differs"}],
+    }))
+    exit_code = 3
+elif os.environ.get("FAKE_RESULTS") == "1":
     (out / "output" / "output" / "results.json").write_text(json.dumps({
         "summary": "2 of 3 checks passed",
         "checks": [
@@ -44,7 +60,9 @@ if os.environ.get("FAKE_RESULTS") == "1":
             {"title": "replay refused", "passed": False, "detail": "got accept", "hint": "check the epoch"},
             {"title": "energy", "passed": False, "detail": "81 units"},
         ]}))
-exit_code = 0 if os.environ.get("FAKE_PASS") == "1" else 1
+    exit_code = 0 if os.environ.get("FAKE_PASS") == "1" else 1
+else:
+    exit_code = 0 if os.environ.get("FAKE_PASS") == "1" else 1
 (out / "metrics.json").write_text(json.dumps({"status": "completed", "exit_code": exit_code,
     "node": "worker-3", "cmd_seconds": float(os.environ.get("FAKE_CMD_SECONDS", "1.5")),
     "memory_peak_bytes": 2048}))

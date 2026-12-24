@@ -47,3 +47,26 @@ def test_table_reads_old_and_new_summaries(tmp_path: Path) -> None:
     assert "| Sofia Martins | passed | no | 168 | 11/11 | 84 | 0 | 62.5 |" in result.stdout
     assert "- Cristian Neagu (old--cristian): 0:10 0:14" in result.stdout
     assert "- Sofia Martins (new--sofia): 168:11" in result.stdout
+
+
+def test_void_runs_show_as_void_in_checks_column(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    doc = {
+        "schema": "persona.summary/1", "session_id": "new--void", "end_reason": "out_of_time",
+        "persona": {"id": "void", "name": "Vera Void"},
+        "passed": False,
+        "blocks": [{"n": 1, "lines_changed": 12, "minutes": 20.0}],
+        "runs": [
+            {"n": 1, "block": 1, "passed": False, "checks_passed": 1, "checks_total": 2, "minute": 5.0},
+            {"n": 2, "block": 1, "passed": False, "checks_passed": 0, "checks_total": 0,
+             "infra_error": True, "void": True, "minute": 10.0},
+        ],
+        "hints": [], "sus": 40.0,
+    }
+    write_summary(results, "new--void", doc)
+
+    result = subprocess.run([sys.executable, str(TOOL), str(results)], capture_output=True, text=True)
+
+    assert result.returncode == 0, result.stderr
+    assert "| Vera Void | out_of_time | no | n/a | 1/2, void | 12 | 0 | 40 |" in result.stdout
+    assert "- Vera Void (new--void): 5:1 10:void" in result.stdout

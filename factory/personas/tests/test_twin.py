@@ -366,3 +366,47 @@ def test_queue_wait_recorded_and_notice_format(session: Path) -> None:
     assert twin.queue_notice(660.0) == "The twin was busy for 11 minutes; that wait is not counted."
     assert twin.queue_notice(120.0) == ""
     assert twin.queue_notice(121.0) == "The twin was busy for 2 minutes; that wait is not counted."
+
+
+def test_void_run_is_refunded_retried_and_counts_when_judged(session: Path) -> None:
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "FAKE_VOID": "once", "FAKE_PASS": "1"})
+
+    assert result.returncode == 0
+    assert "The twin could not judge this run (replay differs from the logged TRUTH: first differing tick=10); " \
+           "trying once more." in result.stdout
+    state = read_state(session)
+    assert (state["runs_left"], state["block_runs"], state["passed"]) == (17, 1, True)
+    [record] = state["runs"]
+    assert record["infra_error"] is False and record["retried"] is True and "void" not in record
+    args = json.loads((session / "runs" / "r01" / "args.json").read_text())
+    assert args[args.index("--id") + 1].endswith("-r01b")
+
+
+def test_second_void_is_reported_and_not_counted(session: Path) -> None:
+    workspace = Path(read_state(session)["workspace"])
+    result = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "FAKE_VOID": "1"})
+
+    assert result.returncode == 2
+    assert result.stdout.rstrip().endswith(
+        "The twin could not judge this run (platform problem, not your code). This run was not counted.")
+    state = read_state(session)
+    assert (state["runs_left"], state["block_runs"], state["passed"]) == (18, 0, False)
+    [record] = state["runs"]
+    assert record["infra_error"] is True
+    assert record["void"] is True
+    assert record["retried"] is True
+    assert record["infra_reason"] == "replay differs from the logged TRUTH: first differing tick=10"
+    assert record["exit_code"] == 3 and record["passed"] is False
+    log = (workspace / "logs" / "run-01.log").read_text()
+    assert "could not judge this run" in log and "not counted" in log
+
+
+def test_participant_view_shows_not_judged_checks() -> None:
+    view = twin.participant_view("", {"summary": "1 check not judged", "checks": [
+        {"title": "thermal", "passed": None, "detail": "infrastructure error: replay differs"},
+        {"title": "frame crc", "passed": True, "detail": ""},
+    ]}, "logs/run-01.log")
+    assert "[NOT JUDGED] thermal: infrastructure error: replay differs" in view
+    assert "[PASS] frame crc" in view
