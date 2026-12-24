@@ -75,7 +75,7 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 
 - Flight profile: altitude h = 21000 + 6 t m, where t is firmware uptime in seconds. In the 20-32 km standard-atmosphere layer, T = 216.65 + 0.001 (h - 20000) K and p = 5474.889 (216.65 / T)^34.1632 Pa. `pressure_pa` is round(p); `temp_cdeg` is round((T - 273.15) * 100).
 - `meteo_chk` is CRC-16/CCITT-FALSE over the 12 bytes `meteo_seq`, `meteo_t_ms`, `pressure_pa`, `temp_cdeg` in HK layout. `meteo_t_ms` is the firmware uptime at which the values were computed; the meteo task publishes a new snapshot every 100 ms. The published snapshot must be consistent in every housekeeping frame (`meteo_chk` valid), whatever the tasks are doing.
-- Each CAL carries a signed ground-pressure correction `c` in Pa. The 64-point table is `cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + c` with `T = 216.65 + 0.001 * (250 i)` K, `i = 0..63` (the formula is in `firmware/include/halo.h`; the starter's model is in `firmware/src/atmosphere.c` and the calibration in `firmware/src/params.c`). The table is all zero before the first CAL and is part of `param_crc` after the parameter table; the BC accepts the old or new table on a CAL's ACK and for 250 ms after it, and every HK later than 250 ms after the CAL's ACK must carry the new table, so a CAL that is never serviced or ignores its correction fails `uplink`.
+- Each CAL carries a signed ground-pressure correction `c` in Pa. The 64-point table is `cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + c` with `T = 216.65 + 0.001 * (250 i)` K, `i = 0..63` (the formula is in `firmware/include/halo.h`; the starter's model is in `firmware/src/atmosphere.c`, the CAL loop in `firmware/src/meteo.c` and the calibration table and `param_crc` in `firmware/src/params.c`). The table is all zero before the first CAL and is part of `param_crc` after the parameter table; the BC accepts the old or new table on a CAL's ACK and for 250 ms after it, and every HK later than 250 ms after the CAL's ACK must carry the new table, so a CAL that is never serviced or ignores its correction fails `uplink`.
 - A science block has 512 int16 samples. `halo_compress` in `firmware/src/compress.c` is an adaptive Rice coder: difference from the previous sample (0 before the first), zigzag, 32 groups of 64 samples, each group picks the smallest k in 0..15, emits k in 4 bits, then for each sample either q ones, a zero and k low bits when q < 24, or 24 ones and the raw 17 bits on escape; bits are MSB first, `nbits` counts the bits before zero padding. The BC decodes SCI_OUT and accepts any bitstream that decodes to the original samples, so the size bound is what matters.
 
 ### Plan windows and timing
@@ -107,7 +107,7 @@ Current threads and priorities in `firmware/src/main.c` (lower number = higher p
 | `bus_sched` | 2 | SYNC on halobus | copy the meteo snapshot, read counters, send HK |
 | uplink RX handler | interrupt | halolink RX | parse frames, execute commands and send ACK |
 | `telemetry` | 8 | SCI block | compress and send SCI_OUT (about 8-12 ms of CPU) |
-| `meteo` | 10 | every 100 ms, CAL | evaluate the atmosphere model, publish the snapshot; CAL rebuilds the calibration table with the command's correction (about 6 ms of CPU) for `param_crc` |
+| `meteo` | 10 | every 100 ms, CAL | evaluate the atmosphere model, publish the snapshot; CAL rebuilds the calibration table with the command's correction (about 13 ms of CPU) for `param_crc` |
 | `logbook` | 12 | DUMP_LOG | format and send the logbook (about 120 ms) |
 
 Files:

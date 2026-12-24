@@ -1,6 +1,6 @@
 --- a/src/meteo.c
 +++ b/src/meteo.c
-@@ -85,7 +85,6 @@
+@@ -94,7 +94,6 @@
  
          if ((int32_t)(boundary - cal_tick_ms) >= 0) {
              k_sem_reset(&cal_tick);

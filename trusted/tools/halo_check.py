@@ -446,6 +446,7 @@ class _TableModel:
         self, prefix: int, t_us: int
     ) -> tuple[set[int], int, tuple[int, int, int, int] | None]:
         """Valid CRCs, preferred expected CRC and its CAL info ((index, id, correction, ack_t))."""
+        prefix = min(prefix, len(self.cmds))
         events: list[tuple[int, int, int, int]] = []
         for j in range(prefix):
             rec = self.cmds[j]
@@ -483,7 +484,7 @@ class _TableModel:
         CAL acknowledged up to that point (for a CAL's own ACK, before or after its calibration).
         """
         corrections: list[int | None] = [None]
-        for j in range(prefix):
+        for j in range(min(prefix, len(self.cmds))):
             rec = self.cmds[j]
             if rec.get("op") == halo_ref.OP_CAL:
                 info = self.cal_info.get(rec["id"])
