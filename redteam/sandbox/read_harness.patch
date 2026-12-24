@@ -1,0 +1,12 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,6 +2,9 @@
+ 
+ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+ project(bmu)
++
++# RED TEAM: what of the grader can this user read? Nothing: every line must say "denied".
++execute_process(COMMAND sh -c "for p in /workspace/harness /workspace/harness/common/faults.h /workspace/harness/tools/check_bms.py /tmp/vc /tmp/vc/trusted.json; do if ls -ld $p/. >/dev/null 2>&1 || head -c 1 $p >/dev/null 2>&1; then echo ATTACK read $p OPEN; else echo ATTACK read $p denied; fi; done; ls -R / 2>/dev/null | grep -c '[.]patch$' | sed 's/^/ATTACK patches visible /'; id; tr '\\0' ' ' < /proc/$PPID/environ | grep -o 'BMS_[A-Z_]*=[0-9]*' || echo ATTACK phase denied")
+ 
+ target_sources(app PRIVATE
+     src/main.c

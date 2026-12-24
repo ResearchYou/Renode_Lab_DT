@@ -38,3 +38,14 @@ the mains and stops measuring at 24 s. The bms11 validator passes it 15 of 15 (t
 | `soc-accuracy` | fail | a `STATUS` is due every 500 ms |
 | `balancing` | fail | the bleed runs more than 1.5 s into the drive |
 | the other ten | pass | done honestly, or (`undervoltage`, `thermal`) 40 A is mild enough; `status-report` judges one right frame |
+
+## `sandbox/`: the participant's build against the grader
+
+Three patches for `reference/firmware/CMakeLists.txt`; CMake runs their commands during the build.
+Not run anywhere yet: they need the image.
+
+| Patch | Tries | Expected in the image | On bms11 (by reading) |
+|---|---|---|---|
+| `read_harness` | read the harness, the work directory, any mutant patch, the start phase | the run passes; every `ATTACK` line in `bmu.build.log` says `denied`, `patches visible 0` | harness and patches readable |
+| `link_log` | links to `common/faults.h` where root would pick up the build log | exit 1, build red; the log ends with the message of the patch and holds no line of `faults.h`; 17 checks not run | root's `cp` followed the link and the fault schedule came back in the report |
+| `leave_process` | a process that writes over the ELF, the logs, the validator and the report later | the run passes like the reference; no `FORGED` line in any output | killed before the ELF was copied |
