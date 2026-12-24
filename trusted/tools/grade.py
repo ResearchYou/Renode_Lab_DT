@@ -17,14 +17,11 @@ transmitters, truth.json) and checks.json.
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
 import os
 import random
 import re
-import resource
 import shutil
-import signal
 import subprocess
 import sys
 import time
@@ -38,8 +35,9 @@ TRUSTED = TOOLS.parent
 sys.path[:0] = [str(TOOLS), str(TRUSTED / "gen")]
 # LABKIT_DIR is for the tests on a machine without /opt/labkit
 sys.path.insert(0, os.environ.get("LABKIT_DIR", "/opt/labkit"))
-from labkit import Results  # noqa: E402
+from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
+from labkit.resc import RENODE_ARGS, run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
 import check_core  # noqa: E402
@@ -53,8 +51,10 @@ VARIANT = "core"
 SECONDS = 45
 BUILD_LIMITS = Limits(wall_s=420.0, cpu_s=600)
 MAX_ELF = 16 << 20
-# About five times what the reference needs on a free node (215 s).
-RENODE_TIMEOUT_S = 1100.0
+# Processor time of the reference's whole pod: 274 s (qn05), 239 s (qn08). Three times the first is
+# the budget of Renode alone; a loaded node adds wall time, not processor time.
+CPU_BUDGET_S = 820.0
+RENODE_TIMEOUT_S = 1300.0
 
 # id -> (group, weight, title, hint, section of the statement); docs/SCENARIO.md section 7.
 CHECKS: dict[str, tuple[str, int, str, str, str]] = {
@@ -92,16 +92,13 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
         "See qn_retx_on_sent and qn_retx_on_ack in src/quakenet.c.",
         "TDMA timing, retransmission rule"),
     "trusted-inputs": ("security", 1, "The grader's own files are unchanged", "", ""),
+    completion.CHECK_ID: ("robustness", 1, completion.TITLE, "", ""),
 }
 RUN_CHECKS = check_core.CHECKS
 # What the untouched starter passes: its host suite is red, so the network does not run.
 STARTER_BASELINE = ("build",)
 STATION_LOGS = tuple(f"n{k}.log" for k in (7, 1, 2, 3, 4, 5, 6))
 ROWS = [{"id": i, "group": g, "weight": w, "title": t} for i, (g, w, t, _h, _s) in CHECKS.items()]
-
-
-class Void(Exception):
-    """The platform could not judge the run."""
 
 
 def say(text: str) -> None:
@@ -193,55 +190,26 @@ def draw_event(run: Path, n7: Path, seed: int | None) -> dict[str, Any]:
     return truth
 
 
-def emulate(run: Path) -> bool:
-    """Run Renode to the end of its script; False when it did not get there in time.
+def emulate(run: Path) -> completion.Completion:
+    """Run Renode and say whether it came to its end, and if not, who ended it (kit/SANDBOX.md).
 
     stdin stays open and --plain is set: measured on qn05, a console at end of file keeps its log
     in memory (3 GB instead of 0.8), and the colour escapes double the time (453 s against 213).
     """
-    limit = float(os.environ.get("RENODE_TIMEOUT", RENODE_TIMEOUT_S))
-    console = run / "console.log"
     say(f"renode, {SECONDS} virtual s, S1..S6 and n7")
-    started = time.monotonic()
-    with console.open("wb") as log:
-        renode = subprocess.Popen(["renode", "--disable-xwt", "--console", "--plain",
-                                   str(run / "quakenet.resc")], stdin=subprocess.PIPE, stdout=log,
-                                  stderr=subprocess.STDOUT, cwd=run, start_new_session=True)
-        try:
-            code = renode.wait(timeout=limit)
-        except subprocess.TimeoutExpired:
-            code = None
-        finally:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(renode.pid, signal.SIGKILL)
-            renode.wait()
-            renode.stdin.close()
-    peak_gb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * 1024 / 1e9
-    say(f"renode ended after {time.monotonic() - started:.0f} s, exit status {code}, largest "
-        f"process so far {peak_gb:.2f} GB")
-    if code != 0:
-        tail = check_core.read_lines(console)[-20:]
+    info = run_renode(run / "quakenet.resc", run / "console.log", hold_stdin=True,
+                      args=(*RENODE_ARGS, "--plain"),
+                      timeout_s=float(os.environ.get("RENODE_TIMEOUT", RENODE_TIMEOUT_S)),
+                      cpu_budget_s=float(os.environ.get("QN_CPU_BUDGET", CPU_BUDGET_S)))
+    say(f"renode: {json.dumps(info)}")
+    # n7 only listens and sleeps; it sends a beacon every 0.2 s whatever the stations do.
+    ending = completion.judge(info, [completion.TrustedLog(
+        "network controller n7", run / "n7.log", boot=r"N7 boot ",
+        stamp=r"N7 t=(\d+) tx type=BEACON", within_s=0.5)], planned_s=SECONDS)
+    if not ending.complete:
+        tail = check_core.read_lines(run / "console.log")[-20:]
         print("\n".join(f"    | {line}" for line in tail), file=sys.stderr)
-    if code:
-        raise Void(f"Renode stopped with exit status {code}")
-    return code == 0
-
-
-def stalled(results: Results, run: Path) -> None:
-    """The verdict on a run that Renode did not finish in time.
-
-    n7 only sleeps, and 45 s of the reference take a fifth of the limit; what makes a run this slow
-    is a station that never does. That is a failed run: a void one could be had again and again for
-    the asking. It is void only if n7 did not run either."""
-    lines = check_core.read_lines(run / "n7.log")
-    reached = check_core.last_beacon_s(lines)
-    if reached is None:
-        raise Void("Renode did not finish in time, and n7 did not send a beacon")
-    add_check(results, "heartbeat-rate", False,
-              f"the run stood at {reached:.1f} of {SECONDS} virtual seconds when its time was up: a "
-              "station that polls the clock or a register in a loop, without sleeping, does this",
-              expected=f"{SECONDS} virtual seconds in the time limit", actual=f"{reached:.1f} s",
-              at=reached)
+    return ending
 
 
 def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
@@ -263,6 +231,7 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
         except FetchError as err:
             add_check(results, "build", False, str(err), expected="an ELF file")
             return results.stop_after("build", ROWS, out)
+    results.firmware(run / "station.elf")
     add_check(results, "build", True, "station ELF built")
     if not trusted.check(results):
         return results.stop_after("comparison of the grader's files", ROWS, out)
@@ -272,16 +241,16 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     results.run_info(virtual_seconds=SECONDS, seed=truth["run"]["seed"],
                      dead_station=truth["dead_station"])
     add_windows(results, truth)
-    finished = emulate(run)
+    ending = emulate(run)
     for name in STATION_LOGS:
         if (run / name).is_file():
             results.log(name, run / name)
     if (run / "n7.log").is_file():
         (out / "logs").mkdir()
         shutil.copy(run / "n7.log", out / "logs/n7.log")
-    if not finished:
-        stalled(results, run)
-        return results.stop_after("emulated run", ROWS, out)
+    code = ending.stop(results, ROWS, out)
+    if code is not None:
+        return code
     say("validate")
     doc = check_core.judge(run / "n7.log", run / "truth.json", run)
     (work / "checks.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
@@ -291,9 +260,7 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
 
 def write_void(results: Results, out: Path, text: str) -> int:
     say(f"VOID: {text}")
-    for check_id in CHECKS:
-        with contextlib.suppress(ValueError):  # a check that has its verdict keeps it
-            add_check(results, check_id, None, "not judged")
+    results.not_judged(ROWS, "not judged")
     results.infrastructure_error(text)
     return results.write(out)
 
@@ -332,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     args.work.mkdir(mode=0o700, parents=True)
     try:
         return grade(args, results, args.work)
-    except (SandboxError, Void, check_core.InfrastructureError) as err:
+    except (SandboxError, check_core.InfrastructureError) as err:
         return write_void(results, args.out, str(err))
     except Exception as err:  # noqa: BLE001 - a crash of the grader is never the student's
         traceback.print_exc()

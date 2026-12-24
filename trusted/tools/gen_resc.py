@@ -8,7 +8,8 @@
 
 Every machine is an stm32f4_disco on the shared ``radio`` hub (USART3); USART2 of each goes
 to its own log file ``<out-dir>/<name>.log``, and what a station gives out on USART3 to
-``<out-dir>/<name>.radio`` (check_core.py: did station k send the frames that carry k?). Per machine the script sets:
+``<out-dir>/<name>.radio`` (check_core.py: did station k send the frames that carry k?). Per
+machine the script sets:
   - the role word at 0x080FC000: bits 16..23 the station id (n7: 7, centre: 0); the top 16
     bits carry the table magic 0x514E when the machine reads the event table (n7 always; a
     test station reads its scripted PICK time from the same table's word 3);
@@ -38,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import struct
 import sys
@@ -45,97 +47,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 TRUSTED = Path(__file__).resolve().parents[1]
-for _p in ("/opt/labkit", str(TRUSTED.parent / "labkit")):
-    sys.path.insert(0, _p)
-
-try:
-    from labkit.resc import Resc, format_duration  # type: ignore
-except ImportError:  # a bare image without labkit: same text, local helpers
-    def format_duration(seconds: float) -> str:
-        whole = int(seconds)
-        hours, rest = divmod(whole, 3600)
-        minutes, secs = divmod(rest, 60)
-        micros = round((seconds - whole) * 1_000_000)
-        if micros >= 1_000_000:
-            secs, micros = secs + 1, 0
-            if secs >= 60:
-                minutes, secs = minutes + 1, 0
-            if minutes >= 60:
-                hours, minutes = hours + 1, 0
-        return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
-
-    class Resc:  # type: ignore[no-redef]
-        """The subset of labkit.resc.Resc this generator uses."""
-
-        def __init__(self) -> None:
-            self._lines: list[str] = []
-
-        def comment(self, text: str) -> "Resc":
-            self._lines.append(f"# {text}")
-            return self
-
-        def raw(self, line: str) -> "Resc":
-            self._lines.append(line)
-            return self
-
-        def path_add(self, path: str) -> "Resc":
-            self._lines.append(f"path add @{path}")
-            return self
-
-        def include(self, path: str) -> "Resc":
-            self._lines.append(f"include @{path}")
-            return self
-
-        def mach_create(self, name: str) -> "Resc":
-            self._lines.append(f'mach create "{name}"')
-            return self
-
-        def mach_set(self, name: str) -> "Resc":
-            self._lines.append(f'mach set "{name}"')
-            return self
-
-        def platform(self, repl: str) -> "Resc":
-            self._lines.append(f"machine LoadPlatformDescription @{repl}")
-            return self
-
-        def load_elf(self, path: str) -> "Resc":
-            self._lines.append(f"sysbus LoadELF @{path}")
-            return self
-
-        def uart_file(self, uart: str, path: str) -> "Resc":
-            self._lines.append(f"sysbus.{uart} CreateFileBackend @{path} true")
-            return self
-
-        def quantum(self, seconds: float) -> "Resc":
-            self._lines.append(f'emulation SetGlobalQuantum "{format_duration(seconds)}"')
-            return self
-
-        def serial_execution(self) -> "Resc":
-            self._lines.append("emulation SetGlobalSerialExecution true")
-            return self
-
-        def uart_hub(self, hub: str, connections: list[tuple[str, str]]) -> "Resc":
-            self._lines.append(f'emulation CreateUARTHub "{hub}"')
-            for machine, uart in connections:
-                self._lines.append(f'mach set "{machine}"')
-                self._lines.append(f"connector Connect sysbus.{uart} {hub}")
-            return self
-
-        def run_for(self, seconds: float) -> "Resc":
-            self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
-            return self
-
-        def quit(self) -> "Resc":
-            self._lines.append("quit")
-            return self
-
-        def text(self) -> str:
-            return "\n".join(self._lines) + "\n"
-
-        def write(self, path: Path) -> Path:
-            path = Path(path)
-            path.write_text(self.text(), encoding="utf-8")
-            return path
+# LABKIT_DIR is for the tests on a machine without /opt/labkit
+sys.path.insert(0, os.environ.get("LABKIT_DIR", "/opt/labkit"))
+from labkit.resc import Resc  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
 ROLE_ADDR = 0x080FC000
@@ -307,7 +221,7 @@ def build_script(machines: list[Machine], *, out_dir: Path, n7_table: Path, seco
                 script.mach_set(m.name)
                 script.raw("cpu IsHalted false")
     script.run_for(seconds - offset / 1000.0)
-    script.quit()
+    script.finish(seconds)  # the marker grade.py looks for, then quit
     return script
 
 

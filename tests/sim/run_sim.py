@@ -132,7 +132,7 @@ def build(src: Path) -> Path:
     return exe
 
 
-def network(exe: Path, seed: int) -> dict:
+def network(exe: Path, seed: int, timeout_s: float = 60) -> dict:
     run_dir = event(seed)
     truth = cc.load_truth(run_dir / "truth.json")
     tx = exe.parent / f"run-{seed}"  # the evidence directory: samples, transmitters, truth
@@ -145,12 +145,12 @@ def network(exe: Path, seed: int) -> dict:
                                str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds),
                                str(tx / f"n{k}.radio")],
                               input="\n".join(map(str, z)), capture_output=True, text=True,
-                              timeout=60, check=False)
+                              timeout=timeout_s, check=False)
         if done.returncode:
             raise RuntimeError(f"S{k} exit status {done.returncode}: {done.stderr[-300:]}")
         return done.stdout.splitlines()
 
-    with ThreadPoolExecutor() as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         rx = [line for part in pool.map(station, cc.STATIONS) for line in part]
     ours = [line for _t, line in synth.good_events(truth) if " tx " in line or "fault F5" in line]
     body = sorted(ours + rx, key=lambda s: int(re.match(r"N7 t=(\d+)", s).group(1)))

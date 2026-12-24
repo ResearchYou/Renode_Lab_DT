@@ -30,3 +30,4 @@ checks:
   - sensor-health
   - retransmit
   - trusted-inputs
+  - run-completes

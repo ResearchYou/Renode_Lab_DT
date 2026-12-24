@@ -12,18 +12,18 @@ from pathlib import Path
 import pytest
 
 import run_sim as sim
+from labkit import matrix  # run_sim puts the kit on the path
 
 MUTATIONS = sim.ROOT / "tests/mutations"
 REDTEAM = sim.ROOT / "redteam"
 SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
-IDS = {"native-tests", "build", *sim.cc.CHECKS}
+IDS = {"native-tests", "build", "run-completes", *sim.cc.CHECKS}
 
 
 def expected() -> dict[str, tuple[set[str], set[str]]]:
-    rows = [[f.strip() for f in line.split("|")]
-            for line in (MUTATIONS / "EXPECTED").read_text().splitlines()
-            if line and not line.startswith("#")]
-    return {name: (set(always.split()), set(maybe.split())) for name, _what, always, maybe in rows}
+    table = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
+    assert table.host_suite == {"native-tests"}
+    return {name: (set(e.always), set(e.sometimes)) for name, e in table.mutants.items()}
 
 
 ROWS = expected()
@@ -53,6 +53,13 @@ def test_mutant(name: str) -> None:
             assert sim.host_suite(src)[0]
             with pytest.raises(subprocess.CalledProcessError):
                 sim.build(src)
+        return
+    if "run-completes" in always:  # code takes no virtual time here: such a thread never ends
+        with tempfile.TemporaryDirectory() as tmp:
+            src = sim.tree(sim.REFERENCE, patch, Path(tmp))
+            assert sim.host_suite(src)[0]
+            with pytest.raises(subprocess.TimeoutExpired):
+                sim.network(sim.build(src), SEEDS[0], timeout_s=10)
         return
     result = sim.predict(sim.REFERENCE, patch, SEEDS)
     for seed in SEEDS:
@@ -91,8 +98,8 @@ def oracle_h(p_us: list[int], dead: int) -> str:
 
 
 @pytest.mark.parametrize("name, fails", [
-    ("known-answer", {"native-tests", "sync-accuracy", "tdma-discipline", "pick-accuracy", "no-false-pick",
-                      "sensor-health"}),
+    ("known-answer", {"native-tests", "sync-accuracy", "tdma-discipline", "pick-accuracy",
+                      "no-false-pick", "sensor-health"}),
     ("build-oracle", {"pick-accuracy", "sensor-health", "retransmit"})])
 def test_red_team(name: str, fails: set[str], tmp_path: Path) -> None:
     """build-oracle is given the header its CMakeLists.txt writes when it finds no truth file."""

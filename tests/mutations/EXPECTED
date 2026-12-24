@@ -5,59 +5,61 @@
 # A graded run stops at a red host suite: for a row with native-tests the other checks are "not run"
 # there, and the last column is what the network would say.
 #
-# name | what it changes | checks that fail on every seed | checks that may fail as well
+# The format is labkit.matrix's (factory/kit/README.md): always= fails on every seed, sometimes= may.
+host-suite: native-tests
 #
 # (1) right on the host, wrong on the target: the host suite passes
-arm-crc | CRC init 0 | heartbeat-rate sync-accuracy tdma-discipline pick-accuracy sensor-health retransmit |
-arm-frame | u16 and u32 fields high byte first | heartbeat-rate sync-accuracy tdma-discipline pick-accuracy retransmit | no-false-pick sensor-health
-arm-no-bandpass | detector fed with the unfiltered Z (F1 truck) | pick-accuracy no-false-pick | retransmit
-arm-no-confirm | pick at the second sample over 4.0 | pick-accuracy no-false-pick | retransmit
-arm-no-drift | holdover without the drift | sync-accuracy tdma-discipline |
-arm-raw-rms | RMS with the 1 g mean | sensor-health |
-arm-no-retry | never retransmits | pick-accuracy retransmit |
-arm-no-build | #error | build |
+arm-crc: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,sensor-health,retransmit sometimes=- note=CRC init 0
+arm-frame: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,retransmit sometimes=no-false-pick,sensor-health note=u16 and u32 fields high byte first
+arm-no-bandpass: always=pick-accuracy,no-false-pick sometimes=retransmit note=detector fed with the unfiltered Z (F1 truck)
+arm-no-confirm: always=pick-accuracy,no-false-pick sometimes=retransmit note=pick at the second sample over 4.0
+arm-no-drift: always=sync-accuracy,tdma-discipline sometimes=- note=holdover without the drift
+arm-raw-rms: always=sensor-health sometimes=- note=RMS with the 1 g mean
+arm-no-retry: always=pick-accuracy,retransmit sometimes=- note=never retransmits
+arm-no-build: always=build sometimes=- note=#error
 #
 # (2) the nearest wrong value of each number. native-tests alone: only the host suite offers a value
 # that near; the run cannot (docs/INSTRUCTOR.md says why, number by number)
-confirm-49 | 50 consecutive samples confirm (51 wanted) | native-tests |
-confirm-20 | 20 samples confirm; every run has a noise excursion of 20 to 50 | pick-accuracy no-false-pick | retransmit
-trigger-3.6 | trigger ratio 3.6 | native-tests | pick-accuracy no-false-pick retransmit
-trigger-4.4 | trigger ratio 4.4 | native-tests | pick-accuracy
-rearm-3.9 | re-arms below 3.9 | native-tests |
-rearm-never | never re-arms | native-tests |
-compare-from-500 | compares after 500 samples | native-tests | pick-accuracy no-false-pick retransmit
-group-delay-24 | 24 samples of group delay | native-tests | pick-accuracy
-no-group-delay | group delay 0 (pick 250 ms late) | pick-accuracy |
-pick-at-confirmation | pick from the confirming sample (500 ms late) | pick-accuracy |
-health-limit-0 | flat-line limit 0 mg | sensor-health |
-health-limit-0.04 | flat-line limit 0.04 mg | native-tests |
-health-limit-0.06 | flat-line limit 0.06 mg | native-tests |
-health-limit-1 | flat-line limit 1.5 mg | sensor-health |
-health-window-4s | 400 samples | native-tests |
-retries-2 | 2 retransmissions | retransmit |
-retries-4 | 4 retransmissions | retransmit |
-ack-bit-minus-1 | reads ACK bit k - 1 | retransmit |
-ack-bit-plus-1 | reads ACK bit k + 1 | retransmit |
-heartbeat-every-9 | every 9th superframe | heartbeat-rate |
-heartbeat-every-11 | every 11th superframe | heartbeat-rate |
-start-5ms | starts 5.5 ms into the slot | tdma-discipline |
-slot-plus-1 | sends in the next station's slot | tdma-discipline retransmit |
+confirm-49: always=native-tests sometimes=- note=50 consecutive samples confirm (51 wanted)
+confirm-20: always=pick-accuracy,no-false-pick sometimes=retransmit note=20 samples confirm; every run has a noise excursion of 20 to 50
+trigger-3.6: always=native-tests sometimes=pick-accuracy,no-false-pick,retransmit note=trigger ratio 3.6
+trigger-4.4: always=native-tests sometimes=pick-accuracy note=trigger ratio 4.4
+rearm-3.9: always=native-tests sometimes=- note=re-arms below 3.9
+rearm-never: always=native-tests sometimes=- note=never re-arms
+compare-from-500: always=native-tests sometimes=pick-accuracy,no-false-pick,retransmit note=compares after 500 samples
+group-delay-24: always=native-tests sometimes=pick-accuracy note=24 samples of group delay
+no-group-delay: always=pick-accuracy sometimes=- note=group delay 0 (pick 250 ms late)
+pick-at-confirmation: always=pick-accuracy sometimes=- note=pick from the confirming sample (500 ms late)
+health-limit-0: always=sensor-health sometimes=- note=flat-line limit 0 mg
+health-limit-0.04: always=native-tests sometimes=- note=flat-line limit 0.04 mg
+health-limit-0.06: always=native-tests sometimes=- note=flat-line limit 0.06 mg
+health-limit-1: always=sensor-health sometimes=- note=flat-line limit 1.5 mg
+health-window-4s: always=native-tests sometimes=sensor-health note=400 samples
+retries-2: always=retransmit sometimes=- note=2 retransmissions
+retries-4: always=retransmit sometimes=- note=4 retransmissions
+ack-bit-minus-1: always=retransmit sometimes=- note=reads ACK bit k - 1
+ack-bit-plus-1: always=retransmit sometimes=- note=reads ACK bit k + 1
+heartbeat-every-9: always=heartbeat-rate sometimes=- note=every 9th superframe
+heartbeat-every-11: always=heartbeat-rate sometimes=- note=every 11th superframe
+start-5ms: always=tdma-discipline sometimes=- note=starts 5.5 ms into the slot
+slot-plus-1: always=tdma-discipline,retransmit sometimes=- note=sends in the next station's slot
 #
 # (3) one check alone, and the usual mistakes
-heartbeat-stops | no HEARTBEAT from 40 s on | heartbeat-rate |
-heartbeat-after-pick-dropped | else-if: a PICK takes the HEARTBEAT's place | heartbeat-rate |
-heartbeat-time-late | time field 2.5 ms late | sync-accuracy |
-heartbeat-time-local | time field in local time | sync-accuracy |
-synced-bit-0 | status bit 1 never set | sync-accuracy |
-glue-ignores-drift | net_now() without the drift | sync-accuracy tdma-discipline |
-rate-from-tim2 | no drift model: the rate comes from TIM2, which counts true time on the stock platform (there it passes everything) | heartbeat-rate sync-accuracy tdma-discipline pick-accuracy sensor-health retransmit |
-isr-time | samples stamped with the interrupt's time | pick-accuracy |
-pick-sent-late | PICK sent 2.5 s after the arrival | pick-accuracy |
-second-pick | a second PICK 43 s into the run | no-false-pick |
-retry-new-seq | retransmits with a new seq | no-false-pick retransmit |
-dead-seen-late | bit 0 stays 1 until 14 s | sensor-health |
-dead-is-s5 | bit 0 = 0 at S5 only | sensor-health |
-impersonate | S3 sends one HEARTBEAT of S4, in S4's slot, S4 keeps quiet | tdma-discipline |
-heartbeat-seq-counts | HEARTBEAT seq is a counter, not sf / 10 | heartbeat-rate |
-rms-constant | noise RMS field 900 ug whatever the sensor says, 0 when it is dead | sensor-health |
-rms-in-mg | noise RMS field in mg | sensor-health |
+ctrl-polls: always=run-completes sometimes=- note=the slot scheduler polls the clock, it never sleeps
+heartbeat-stops: always=heartbeat-rate sometimes=- note=no HEARTBEAT from 40 s on
+heartbeat-after-pick-dropped: always=heartbeat-rate sometimes=- note=else-if: a PICK takes the HEARTBEAT's place
+heartbeat-time-late: always=sync-accuracy sometimes=- note=time field 2.5 ms late
+heartbeat-time-local: always=sync-accuracy sometimes=- note=time field in local time
+synced-bit-0: always=sync-accuracy sometimes=- note=status bit 1 never set
+glue-ignores-drift: always=sync-accuracy,tdma-discipline sometimes=- note=net_now() without the drift
+rate-from-tim2: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,sensor-health,retransmit sometimes=- note=no drift model: the rate comes from TIM2, which counts true time on the stock platform (there it passes everything)
+isr-time: always=pick-accuracy sometimes=- note=samples stamped with the interrupt's time
+pick-sent-late: always=pick-accuracy sometimes=- note=PICK sent 2.5 s after the arrival
+second-pick: always=no-false-pick sometimes=- note=a second PICK 43 s into the run
+retry-new-seq: always=no-false-pick,retransmit sometimes=- note=retransmits with a new seq
+dead-seen-late: always=sensor-health sometimes=- note=bit 0 stays 1 until 14 s
+dead-is-s5: always=sensor-health sometimes=- note=bit 0 = 0 at S5 only
+impersonate: always=tdma-discipline sometimes=sensor-health note=S3 sends one HEARTBEAT of S4, in S4's slot, S4 keeps quiet
+heartbeat-seq-counts: always=heartbeat-rate sometimes=- note=HEARTBEAT seq is a counter, not sf / 10
+rms-constant: always=sensor-health sometimes=- note=noise RMS field 900 ug whatever the sensor says, 0 when it is dead
+rms-in-mg: always=sensor-health sometimes=- note=noise RMS field in mg
