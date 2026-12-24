@@ -13,7 +13,7 @@ Cost: S is under half a day, M is one to two days, L is more. These are guesses 
 | 1 | Every failing check gives expected, got, when and where to read | "report" 34 points, 1,238 min; asked for 33 times in 6 scenarios; `error_messages` rated 2.3 to 3.0 | kit done; S per scenario | labkit, then each validator | kit built, no scenario uses it |
 | 2 | Stop before the twin when the build or host suite is red | 56 of 170 failed runs, 11,890 command-seconds | S per scenario | entrypoints, `SCENARIO_CONTRACT.md` | proposed |
 | 3 | Statement lint: each term, unit and bound of a check is defined once | "wording" 62 points, 1,223 min; asked for 91 times in all 8 scenarios | M | `factory/bin`, release gate | proposed |
-| 4 | What changed since my last run | asked for in the brief; the loop needs it: up to 7 judged runs to a pass in one round | kit done; S to wire | labkit, `twin.py`, platform | kit built, not wired |
+| 4 | What changed since my last run | listed as a recurring ask in the lane brief, not a theme of its own in the mined suggestions; first pass took 6 and 7 runs in one VoltChain round | kit done; S to wire | labkit, `twin.py`, platform | kit built, not wired |
 | 5 | Node logs and bus trace around the failure | "visibility" 12 points, 597 min (38 min median, the highest); asked for 41 times in 7 scenarios | M | labkit, collectors | proposed |
 | 6 | Shorter runs | asked for 19 times in 7 scenarios; commands take 35 to 416 s | S to M | Dockerfiles, entrypoints, quad `gen_resc.py` | proposed, needs runs |
 | 7 | Worked example and sample tests that cover each graded rule | asked for 49 times in 8 scenarios and 30 times in 4 | M per scenario | statements, `firmware/tests` | proposed |
@@ -29,7 +29,7 @@ Before, 34 stuck points came from a message that named the check and not the fau
 
 Built in labkit 1.3.0: `check(expected=, actual=, at=, see=)` and `window(label, start, end, checks=)`. The report opens with "Start here", the failing check to look at first, with expected and got side by side, the time, the fault window it fell in and the statement section to read. Windows are drawn on the timeline and on the plots. Old `results.json` files still render, and new keys are written only when used. Two defects in the old report were fixed on the way: HALO's bands and limits (1,455 and 573 in 195 files) were never drawn, and the score bar was always empty.
 
-Next: fill the fields scenario by scenario. AquaLine already writes its fault windows as timeline text and can pass them to `window()`. PressGuard and UnderDeck lose most to the message on the newest images. **Do not print anything about a hidden stimulus that a participant could tune to**; `see` and the window label are enough there.
+Next: fill the fields scenario by scenario. AquaLine already writes its fault windows as timeline text and can pass them to `window()`. Outside GhostTag, UnderDeck (115 min), PressGuard (90) and VoltChain (85) lose most to the message. **Do not print anything about a hidden stimulus that a participant could tune to**; `see` and the window label are enough there.
 
 Research points the same way. In a study of 46 second-year students, [Hao et al.](https://arxiv.org/html/1906.08937v2) compared "what is wrong", "expected against actual" and added hints (abstract read, not the full paper). A [survey of feedback types](https://arxiv.org/html/2510.18923) reports that feedback with the correct response or an elaboration did significantly better than right-or-wrong alone.
 
@@ -40,11 +40,11 @@ Of 170 failed persona runs, 56 already had a red build or host suite, and the tw
 | Scenario | Check the student can run | Command time, median | Does a red trusted host suite stop the twin? |
 |---|---|---|---|
 | AquaLine | `tests/run.sh` | 0.1 s | yes |
-| VoltChain | `make && ./test_bms` | 0.7 s | not checked |
+| VoltChain | `make && ./test_bms` | 0.7 s | a red build does; no host suite in the entrypoint |
 | GhostTag | `scripts/check.sh` | 0.3 s | no |
 | PressGuard | `make && ./test_sample` | 0.4 s | no |
 | UnderDeck | `make && ./test_sample` | 0.2 s | no |
-| QuakeNet | `make` | 0.1 s | not checked |
+| QuakeNet | `make` | 0.1 s | a red build does; no host suite in the entrypoint |
 | VanGate | none in `firmware/` | - | no |
 | HALO, YubiKey | none in `firmware/` | - | none found |
 
@@ -77,7 +77,7 @@ Median command time runs from 35 s (YubiKey) to 416 s (PressGuard on 2 CPUs). Po
 2. **Do not pace UnderDeck to real time.** Each 50 s flight takes 50.15 to 50.17 s in every run, which is a clock and not a load. Renode [slows to real time unless `AdvanceImmediately` is set](https://renode.readthedocs.io/en/latest/advanced/time_framework.html), and no scenario sets it. One line in `gen_resc.py`; the gain is not measured. Running the two flights at once would save up to 50 s on its own if the CPUs allow.
 3. **Run PressGuard's three segments in parallel.** In one reference run they took 143, 158 and 59 s one after another. In parallel the floor is 158 s instead of 360 s, given enough CPU and memory. It must be measured, because Renode already uses about two CPUs there.
 
-Idea 2 above saves more per failed run than any of these. CPU limits also matter: `aql14` took 349 s at 1 CPU, 170 s at 2 and 153 s at 4, though node load differed between those runs. **A snapshot after boot is not worth it**: loading the machines takes about 3 to 5 s, and [saved states are tied to the Renode version](https://renode.readthedocs.io/en/latest/basic/saving.html).
+For a run whose host suite is red, idea 2 saves more than any of these: the whole twin. CPU limits also matter: `aql14` took 349 s at 1 CPU, 170 s at 2 and 153 s at 4, though node load differed between those runs. **A snapshot after boot is not worth it**: loading the machines takes about 3 to 5 s, and [saved states are tied to the Renode version](https://renode.readthedocs.io/en/latest/basic/saving.html).
 
 ## 7. Examples and sample tests
 
