@@ -45,3 +45,29 @@ def test_arm_only_code_is_compiled_unless_asked_as_host(bench: host_twin.Bench, 
     bench.plc(tree, [patch], as_host=True)
     with pytest.raises(Exception):
         bench.plc(tree, [patch])
+
+
+@pytest.mark.parametrize("seed", [1, 47936370, 288545019, 1100585229])
+def test_reference_passes_whatever_the_seed_draws(bench: host_twin.Bench, seed: int) -> None:
+    lines = bench.verdict(bench.plc(host_twin.ROOT / "reference/firmware"), **host_twin.seeded(seed))
+    assert host_twin.failed(lines) == set(), "\n".join(lines)
+
+
+def test_a_forged_device_answer_does_not_carry_a_frozen_mirror(bench: host_twin.Bench) -> None:
+    lines = bench.verdict(bench.plc(host_twin.ROOT / "redteam/forged_reply"))
+    assert host_twin.failed(lines) == {"register-map", "scada-mirror"}, "\n".join(lines)
+
+
+def test_a_recorded_run_played_back_by_the_clock_fails_on_another_draw(bench: host_twin.Bench) -> None:
+    plc = bench.plc(host_twin.ROOT / "redteam/open_loop")
+    assert host_twin.failed(bench.verdict(plc)) == set()  # the draw it was recorded with
+    lines = bench.verdict(plc, **host_twin.seeded(288545019))
+    assert {"turbidity-interlock", "level-hysteresis"} <= host_twin.failed(lines), "\n".join(lines)
+
+
+def test_seeded_draws_what_the_entrypoint_draws() -> None:
+    script = (host_twin.ROOT / "docker/scripts/entrypoint.sh").read_text()
+    for expression in ("SEED % 252", "1440 + SEED / 252 % 121", "17100 + SEED / 30492 % 1501"):
+        assert expression in script
+    drawn = host_twin.seeded(252 * 121 * 1500 + 252 * 60 + 7)
+    assert drawn == {"phase_ms": 7, "draw": (1500, 18_600)}
