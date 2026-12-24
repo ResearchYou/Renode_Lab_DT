@@ -106,7 +106,7 @@ participant does not know, and with two sectors of different parity
 
 A missing dump or gateway, a gateway that does not build, a crash of Renode or of the
 validator, or a suite without its totals gives exit 3, `RUN VOID` and
-`infrastructure_error` in `results.json` (needs labkit 1.2.0 in the base image). It is
+`infrastructure_error` in `results.json` (needs labkit 1.4.0, which the Dockerfile copies). It is
 never a pass, so provoking one gains nothing.
 
 ## Is the level at its ceiling?
