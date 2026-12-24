@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 02:45 (relay time).
+Last update: 2026-12-24 02:50 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -54,7 +54,26 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (six workers at 00:25 on 24 Dec; engine answers in 0.2 s)
+## Running (one worker at 02:50 on 24 Dec: hc11) and what starts next
+
+Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
+- `~/lab-runs/ps09m/run.sh`: PressGuard starter, reference and 32 mutants on `pressguard:ps09b`,
+  starts 03:38, four at a time; then `trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m/runs`
+  in `~/lab-wt/ps`. If the matrix matches, promote `wip/ps-ps09` to `ps/recovered`.
+- `~/lab-runs/aql13rv/run4.sh`: AquaLine +45 and +90 ms, `flowstale`, `mirrorslow` on `aql13c`,
+  after the matrix.
+
+After the 04:00 engine restart (probe first; six streams at most, personas and workers together):
+- workers, briefs ready in `~/lab-reports/20261224/briefs/`: `w11-vg03.txt` (VanGate: four
+  unexercised requirements and a lost frame, then the UDS tester and server), `w11-qd06.txt`
+  (UnderDeck: survivors of the qd05 matrix, mass drawn per run), `w11-aql14.txt` (AquaLine: a
+  mutant for `scada-mirror`, longer chlorine excursion, settle condition from a requirement,
+  B4, B5). To write after the matrix: PressGuard ps10 (the mutants killed only by the host
+  suite), SkyPatch sp08 (32 KiB image, bootloader, journal, raider).
+- persona rounds (two sessions first, probe after 10 minutes, then two more): VoltChain 1
+  (`bms09k`), UnderDeck 1 (`underdeck:qd05`), AquaLine 4 (`aql13c`), QuakeNet 2 (`qn07`),
+  GhostTag 13 (`gt19`), HALO 3 (after hc11), PressGuard 1 (after the matrix).
+
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
