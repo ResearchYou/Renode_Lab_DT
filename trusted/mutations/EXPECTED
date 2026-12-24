@@ -46,7 +46,7 @@ near_f6_gap_230: always=precharge sometimes=-
 near_f6_timeout_360: always=precharge sometimes=-
 near_f6_timeout_480: always=precharge sometimes=-
 near_knee_21a: always=limits-table sometimes=-
-near_limits_130ms: always=limits-rate sometimes=-
+near_limits_160ms: always=limits-rate sometimes=-
 near_measure_111ms: always=measure-rate sometimes=-
 near_open_current_60a: always=contactor-under-load,thermal sometimes=-
 near_open_hold_0: always=contactor-under-load sometimes=-

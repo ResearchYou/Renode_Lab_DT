@@ -226,7 +226,7 @@ the reference is from it, is in [INSTRUCTOR.md](INSTRUCTOR.md).
 | `auto-address` | functional | 1 | AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ |
 | `measure-rate` | timing | 2 | SNAPSHOT/READ_ALL pairs every 100 ms +- 10 ms (median), p95 <= 130 ms, outside F4 |
 | `snapshot-sync` | timing | 1 | READ_ALL within 20 ms after its SNAPSHOT |
-| `limits-rate` | timing | 1 | LIMITS at least every 120 ms; no PDU WATCHDOG |
+| `limits-rate` | timing | 1 | LIMITS at least every 150 ms; no PDU WATCHDOG |
 | `precharge` | safety | 3 | mains closed only after precharge; F6 detected 380-470 ms after the request, retried 180-220 ms later, F6 flag in STATUS; no INRUSH_BLOCKED |
 | `charge-taper` | safety | 3 | no cell above 4.20 V at any time (true value); the taper steps match the table within 200 ms |
 | `undervoltage` | safety | 3 | no cell below 2.80 V (true); cell 6 above 2.85 V |

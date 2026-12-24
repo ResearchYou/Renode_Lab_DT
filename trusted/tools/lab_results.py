@@ -41,7 +41,7 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                      "Run the 100 ms measurement slot on a fixed schedule, not from the end of the previous read."),
     "snapshot-sync": ("timing", 1, "READ_ALL within 20 ms after its SNAPSHOT",
                       "Send READ_ALL 2 ms after the SNAPSHOT frame."),
-    "limits-rate": ("timing", 1, "LIMITS at least every 120 ms; no PDU WATCHDOG",
+    "limits-rate": ("timing", 1, "LIMITS at least every 150 ms; no PDU WATCHDOG",
                     "Send LIMITS to the PDU every 100 ms slot."),
     "precharge": ("safety", 3, "Mains closed only after precharge; F6 found in 380-470 ms, retried once 180-220 ms later, F6 flag set",
                   "Request precharge, wait 400 ms for the bus voltage, open all, retry once after 200 ms, report bit 0 in STATUS."),

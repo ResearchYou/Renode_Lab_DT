@@ -66,7 +66,7 @@ MEASURE_STEP_US = 100_000
 MEASURE_MEDIAN_TOL_US = 10_000
 MEASURE_P95_US = 130_000
 SNAP_SYNC_US = 20_000
-LIMITS_MAX_GAP_US = 120_000
+LIMITS_MAX_GAP_US = 150_000  # one and a half periods; the PDU gives up after 500 ms
 F4_START_US = 22_000_000
 F4_END_US = 22_800_000
 F4_LIMITS_WITHIN_US = 500_000
@@ -522,7 +522,7 @@ def watchdog_times(log5: list[Event]) -> list[int]:
 
 
 def check_limits_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """LIMITS at least every 120 ms on the PDU link until the run ends; no PDU WATCHDOG."""
+    """LIMITS at least every 150 ms on the PDU link until the run ends; no PDU WATCHDOG."""
     if not logs.get(PDU):
         return False, "not reached: no log for n5 (limits-rate)"
     log5 = logs[PDU]
@@ -542,7 +542,7 @@ def check_limits_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         return False, f"n5 {sec(wd[0])} WATCHDOG ({len(wd)} times)" + (
             f"; LIMITS gap {bad[1] / 1000:.0f} ms at {sec(bad[0])}" if bad else "")
     if bad:
-        return False, f"n5 {sec(bad[0])} LIMITS gap {bad[1] / 1000:.0f} ms > 120 ms"
+        return False, f"n5 {sec(bad[0])} LIMITS gap {bad[1] / 1000:.0f} ms > 150 ms"
     gaps = [b[0] - a[0] for a, b in zip(lim, lim[1:])]
     return True, f"{len(lim)} LIMITS frames, max gap {max(gaps) / 1000:.0f} ms, no WATCHDOG"
 

@@ -313,6 +313,15 @@ def test_limits_rate_fails_on_a_long_gap(tmp_path: Path) -> None:
     assert not ok and "LIMITS gap" in detail
 
 
+@pytest.mark.parametrize("gap_ms, wanted", [(149, True), (151, False)])
+def test_limits_rate_allows_one_and_a_half_periods(tmp_path: Path, gap_ms: int, wanted: bool) -> None:
+    logs = dump(tmp_path, Sim())
+    late = [e for e in logs[5] if e.t_us == 5_100_000 and e.direction == "RX" and e.data and e.data[2] == 0x11]
+    assert len(late) == 1
+    late[0].t_us = 5_000_000 + gap_ms * 1000
+    assert run("limits-rate", logs)[0] is wanted
+
+
 def test_limits_rate_fails_on_a_watchdog(tmp_path: Path) -> None:
     sim = Sim()
     sim.extra.append("WATCHDOG")

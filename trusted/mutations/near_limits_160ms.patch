@@ -15,7 +15,7 @@
  
  #define TICK_MS 10u
 -#define LIMITS_PERIOD_MS 100u
-+#define LIMITS_PERIOD_MS 130u
++#define LIMITS_PERIOD_MS 160u
  #define MEASURE_FROM_MS 1000u
  #define MEASURE_PERIOD_MS 100u
  
