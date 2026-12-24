@@ -1,0 +1,238 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt20--elena-vasilescu--20261224T193445Z",
+  "persona": {
+    "id": "elena-vasilescu",
+    "name": "Elena Vasilescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt20",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 480,
+  "minutes_at_pass": 248.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 54.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 337761,
+        "output": 2350,
+        "reasoning": 1641
+      },
+      "wall_seconds": 220.2,
+      "launcher_exit": 0,
+      "allowance": 80,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 199178,
+        "output": 1813,
+        "reasoning": 1117
+      },
+      "wall_seconds": 37.0,
+      "launcher_exit": 0,
+      "allowance": 80,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 80,
+      "minutes": 80.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 390010,
+        "output": 2433,
+        "reasoning": 13075
+      },
+      "wall_seconds": 128.2,
+      "launcher_exit": 0,
+      "allowance": 80,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 74,
+      "minutes": 74.0,
+      "runs": 1,
+      "checks": 3,
+      "tokens": {
+        "input": 726696,
+        "output": 2925,
+        "reasoning": 6938
+      },
+      "wall_seconds": 549.9,
+      "launcher_exit": 0,
+      "allowance": 80,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T19:42:40Z",
+      "minute": 248.0,
+      "wall_seconds": 451.6,
+      "queue_seconds": 337.1,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 114.489,
+      "memory_peak_bytes": 1670852608,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T19:34:59Z",
+      "exit_code": 1,
+      "wall_seconds": 78.6,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T19:36:29Z",
+      "exit_code": 1,
+      "wall_seconds": 91.6,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-24T19:38:15Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-24T19:38:47Z",
+      "exit_code": 1,
+      "wall_seconds": 10.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-24T19:40:45Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-24T19:41:01Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "started": "2026-12-24T19:42:02Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 4,
+      "started": "2026-12-24T19:42:14Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 4,
+      "started": "2026-12-24T19:42:28Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 1653645,
+    "output": 9521,
+    "reasoning": 22771
+  },
+  "wall_seconds": 935.3,
+  "queue_seconds_total": 337.1,
+  "feedback": {
+    "persona_id": "elena-vasilescu",
+    "finished": true,
+    "minutes_spent": 248,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Temporary unused static helpers (slot_erased, record_valid) tripped -Werror=unused-function when I wrote the journal in two parts, and I had hit the 80-line block allowance so I could not edit two lines without planning around the limit.",
+        "minutes": 8,
+        "resolved_by": "read the compiler error, added a one-line temporary call inside append_record, then removed it next block"
+      },
+      {
+        "what": "The block typing allowance counted my journal write path at 80 lines, so I had to split the scan and recovery into the next block and leave next_payload as a stub.",
+        "minutes": 10,
+        "resolved_by": "planned the record layout on paper and split the work across two blocks"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot (the definition only became clear from the worked slot-101 example)",
+      "journal_next sentinel offset 4080 in the erased tail"
+    ],
+    "best_moment": "The fresh 40-byte journal record matched the worked example byte for byte on the first run, CRC 0x282EDA3D and all, and the trusted flash dump after the twin run showed exactly the two-lease recovery skip I predicted.",
+    "worst_moment": "The 80-line block allowance made me leave a temporary unused-function workaround in the write path and stop mid-journal twice.",
+    "suggestions": [
+      "Mention in the block-start message that deleting/rewriting lines counts against the allowance cumulatively, not just the current file size.",
+      "State explicitly that the temporary object-inspection warnings apply to intermediate code, or give a little more typing headroom for a single-file C implementation."
+    ],
+    "quote": "If you read the register tables and the worked record carefully, the hardware contract is clean and the twin confirms every bit; just budget your typing across blocks."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

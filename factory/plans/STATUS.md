@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 21:25
+Last update: 2026-12-24 22:46
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,7 +65,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| bms11 VoltChain: void runs (labkit 1.2.0), start-phase knob, reference at 20 phases, round-1 firmwares as fixtures | FEP | `ebef7fc5-35fe-48c8-9bac-bacb608c5a12` | 17:48 | 270 min (22:18), 100 runs | `w15-bms11.txt`, `bms11.md` |
+| sp12 SkyPatch: the counter-1 offer, hold armed before STATUS, RESULT-ok rule, six cut settings, matrix at two settings, one winter under 240 s | FEP | `22123614-7063-46a0-963c-6c8afb13e6c1` | 22:46 | 230 min, 70 runs | `w15-sp12.txt`, `sp12.md` |
 | hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
 | ps11 PressGuard: two levels (level 1 about 220 lines), the dwell rule, fault O9 anchored to the press state, report detail, per-level mutants | FEP | `8ddbc80e-501c-4ce2-be6f-a77f5a9390f9` | 19:38 | 270 min (00:08), 60 pods | `w15-ps11.txt`, `ps11.md` |
 | qd09 UnderDeck: the accuracy requirement from 2,000 offline seeds, barometer fault once at 6 m, two levels, gain family, final matrix | FEP | `e26da810-c911-4f0f-99d5-bafd3c8297be` | 20:19 | 270 min, 30 pods | `w15-qd09.txt`, `qd09.md` |
@@ -178,7 +178,16 @@ Rounds from gt14 on use the new count; `lines_changed` in older records is the o
 **AquaLine round 5 (`aql15`) done 19:56:** six of six on the first run, mean SUS 75.8; the level
 is at its ceiling (write-up in the README).
 
-Queue for run-heavy slots, in order: sp12, vg05, aql16. Then gt21 (brief to write). Out: bms11, hc14, ps11, qd09, two persona sessions (six streams), the gt20 reviewer runs.
+**bms11 reported 22:44 (partial), `bms/recovered` pushed at `4af235c`, image `bms:bms11`
+(d6dc3c55) not promoted yet**: void runs in (labkit 1.2.0), start phase knob and draw, reference
+15 of 15 at 20 phases, the five round-1 persona firmwares match the reviewer's verdicts; the
+matrix has 9 of 48 rows. Reviewer batches out since 22:46 (`~/lab-runs/bms11rv/`: all 16
+mutants at phases 12345 and 67891 in one pod each, then the seven rows missing at phase 0 and
+the reference at five more phases).
+
+gt20 reviewer matrix complete: 16 of 17 killed at sector 0 and at sector 8, the same survivor.
+
+Queue for run-heavy slots, in order: vg05, aql16. Then gt21 (brief to write). Out: bms11, hc14, ps11, qd09, two persona sessions (six streams), the gt20 reviewer runs.
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing

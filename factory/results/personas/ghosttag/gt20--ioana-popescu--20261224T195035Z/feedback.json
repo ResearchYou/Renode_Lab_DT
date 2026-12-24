@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 257,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Unused static helper warning when boot was still a stub, because -Werror=unused-function", "minutes": 5, "resolved_by": "wrote ghost_state_boot so the helpers were used"},
+    {"what": "The torn-write and rollover journal rules, especially where the next record goes and when uncertainty advances two leases", "minutes": 20, "resolved_by": "re-read the worked example and pseudocode in problem.md"}
+  ],
+  "confusing_terms": ["torn write", "commit word", "ratchet lane", "uncertain slot", "lease width"],
+  "best_moment": "Seeing all 70 wire-contract checks and the worked 28-byte packet match exactly on the first try after writing SipHash.",
+  "worst_moment": "The twin sat building and running for so long that I started to think it had hung, and the unused-function compile error was annoying because I had run check before writing boot.",
+  "suggestions": [
+    "Add a short hint on the first screen telling students to write all helper users before running check with -Werror.",
+    "Show a progress heartbeat during the long twin build so it does not feel stuck."
+  ],
+  "quote": "It was scary at first because SipHash and flash journals were completely new to me, but the checkpoints and pseudocode made it doable, and seeing the fleet survive at the end was great."
+}
