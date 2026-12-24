@@ -1,0 +1,36 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 176,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 2, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "barometer-only RMS hidden test kept failing while I tuned the fusion Kalman filter; only one very low process-noise setting passed", "minutes": 55, "resolved_by": "reverted to q=1e-5, R=0.8 after trial and error"},
+    {"what": "altitude drifted above 4 m when the rangefinder dropped out, so hold RMS in 12-14 s stayed around 0.15 m even after anti-windup passed", "minutes": 40, "resolved_by": "boosted outer altitude gain for small errors, closing the last 0.1 m faster"}
+  ],
+  "confusing_terms": [
+    "complementary weights",
+    "two-state Kalman covariance blend",
+    "ground-reference error in baro_offset",
+    "conditional anti-windup phrasing"
+  ],
+  "best_moment": "Seeing 31/31 on the hidden native suite come back right after I found the q/R setting that also stopped the altitude estimate drifting.",
+  "worst_moment": "The hidden barometer-only RMS check failing four runs in a row with no numbers in the error message, while the full twin run only told me the check name.",
+  "suggestions": [
+    "Show the actual RMS value and the noise/seed for hidden native failures so I can tune the filter without guessing.",
+    "Mention in the task that the plant accelerometer noise is large enough to leave a noticeable bias residual after the 1 s calibration, or give a longer/better calibration hint.",
+    "Let the report show the fused altitude estimate next to plant truth in the 12-14 s window; the once-per-second UART plot was too coarse to debug the drift.",
+    "Allow more run-twin calls per block or at least show --last without counting the block limit."
+  ],
+  "quote": "Honestly the loop is fast and getting 14/14 felt great, but the hidden filter check had me guessing way too much at 2 a.m."
+}

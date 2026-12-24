@@ -1,0 +1,42 @@
+============================================
+  UnderDeck: altitude hold flight controller
+============================================
+native: NATIVE_SUITE passed=17 failed=14 rc=1
+QUAD_SEED=820187504
+04:19:14.2627 [INFO] hub: PLANT: start seed=820187504 bias=-0.181534 p0=100622.588 gust=0.801523 drop_mass=1.122489 battery=14.4783
+04:19:14.2627 [INFO] hub: PLANT: end_tick=50000
+04:20:04.4163 [INFO] hub: PLANT: end tick=50000 imu=25000 baro=2500 range=1250 loops=24999 worst_altitude_mm=0.0 touchdown_mm_s=10.8
+04:20:04.4163 [INFO] hub: PLANT: LATENCY n=24999 min=2 median=2 max=102 us
+[PASS] fc.elf builds: fc.elf built
+[FAIL] Trusted host suite passes: native suite failed: passed=17 failed=14 rc=1 (total 31, expected 31); NATIVE_FAIL /workspace/trusted/native/test_fusion.c:138: barometer-only altitude RMS below 10 cm; NATIVE_FAIL /workspace/trusted/native/test_control.c:124: controller is in HOLD after the step; NATIVE_FAIL /workspace/trusted/native/test_control.c:126: takeoff reaches 1.5 m band within 3 s; NATIVE_FAIL /workspace/trusted/native/test_control.c:128: step 10-90% rise below 4 s; NATIVE_FAIL /workspace/trusted/native/test_control.c:131: step settles within +-0.15 m; NATIVE_FAIL /workspace/trusted/native/test_control.c:170: output saturates during the brownout; NATIVE_FAIL /workspace/trusted/native/test_control.c:173: recovers to the 6 m band after the brownout; NATIVE_FAIL /workspace/trusted/native/test_control.c:210: altitude error goes to zero with a constant disturbance
+[PASS] Pulses are 1000 us before ARM and after disarm; spin-up ramp: pre-ARM max 1000 us, post-disarm max 0 us, max rise 0 us per 10 ms at unknown time (limits 1000 us and 100 us)
+[FAIL] Takeoff reaches 1.5 m +-0.15 m within 3 s with overshoot < 0.30 m: never reached 1.5 m +-0.15 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s, limit 1.5 m +-0.15 m)
+[FAIL] Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s: never crossed 10%/90% of the 1.5 -> 6.0 m step (t10 unknown time, t90 unknown time), limit 4.0 s; not within 6.0 m +-0.15 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s
+[FAIL] RMS error < 0.10 m and last-second mean error within 0.18 m: RMS 1.500 m in 5.0-8.0 s, limit 0.10 m; RMS 6.000 m in 12.0-14.0 s, limit 0.10 m; RMS 6.000 m in 22.0-26.0 s, limit 0.10 m; mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.18 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.18 m; mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.18 m
+[FAIL] Downdraft deviation < 0.60 m and back within +-0.15 m 2 s after it: gust deviation 6.000 m at 14.000 s (14.0-17.0 s), limit 0.60 m; altitude error -6.000 m at 19.000 s (2.0 s after the gust), limit +-0.15 m
+[FAIL] Payload drop deviation < 0.40 m and back within +-0.15 m within 2 s: drop deviation 6.000 m at 20.000 s (20.0-22.0 s), limit 0.40 m; altitude error -6.000 m at 22.000 s (2.0 s after the drop), limit +-0.15 m
+[FAIL] After brownout: overshoot < 0.40 m above 6.0 m and settled by 31.0 s: not within 6.0 m +-0.15 m by 31.000 s (no band entry from 27.500 s to 32.000 s), limit 31.000 s
+[PASS] Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe: max climb 0.000 m/s at 1.000 s (limit 2.50 m/s); max sink -0.000 m/s at 1.000 s outside 26.0-28.5 s and failsafe (limit 1.20 m/s)
+[FAIL] FAILSAFE_LAND within 300 ms of 38.0 s, no early failsafe, descent follows: no MODE=FAILSAFE_LAND write after 38.000 s, limit 0.300 s
+[FAIL] Failsafe descent 0.2-0.8 m/s, touchdown < 0.5 m/s, no bounce, disarmed: the failsafe never starts (no MODE=FAILSAFE_LAND write)
+[PASS] >= 99% of IMU samples get LOOP before the next sample; median < 300 us: on time 99.996% of 24501 IMU samples (limit 99.0%); 1 samples had no LOOP write; median latency 2 us, max 29 us (limit 300 us)
+[PASS] Quiet-window throttle total variation below 3.50: total throttle variation 0.000 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (limit 3.50)
+LAB_RESULT scenario=stm32f4-quad-altitude-hold variant=participant passed=0 score=7/28 checks=5/14 task=0/9
+=== Report ===
+7 of 28 points; 9 required checks failed; task progress 0 of 9 checks beyond the starter
+[PASS] fc.elf builds
+[FAIL] Trusted host suite passes: native suite failed: passed=17 failed=14 rc=1 (total 31, expected 31); NATIVE_FAIL /workspace/trusted/native/test_fusion.c:138: barometer-only altitude RMS below 10 cm; NATIVE_FAIL /workspace/trusted/native/test_control.c:124: controller is in HOLD after the step; NATIVE_FAIL /workspace/trusted/native/test_control.c:126: takeoff reaches 1.5 m band within 3 s; NATIVE_FAIL /workspace/trusted/native/test_control.c:128: step 10-90% rise below 4 s; NATIVE_FAIL /workspace/trusted/native/test_control.c:131: step settles within +-0.15 m; NATIVE_FAIL /workspace/trusted/native/test_control.c:170: output saturates during the brownout; NATIVE_FAIL /workspace/trusted/native/test_control.c:173: recovers to the 6 m band after the brownout; NATIVE_FAIL /workspace/trusted/native/test_control.c:210: altitude error goes to zero with a constant disturbance
+[PASS] Pulses are 1000 us before ARM and after disarm; spin-up ramp
+[FAIL] Takeoff reaches 1.5 m +-0.15 m within 3 s with overshoot < 0.30 m: never reached 1.5 m +-0.15 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s, limit 1.5 m +-0.15 m)
+[FAIL] Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s: never crossed 10%/90% of the 1.5 -> 6.0 m step (t10 unknown time, t90 unknown time), limit 4.0 s; not within 6.0 m +-0.15 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s
+[FAIL] RMS error < 0.10 m and last-second mean error within 0.18 m: RMS 1.500 m in 5.0-8.0 s, limit 0.10 m; RMS 6.000 m in 12.0-14.0 s, limit 0.10 m; RMS 6.000 m in 22.0-26.0 s, limit 0.10 m; mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.18 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.18 m; mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.18 m
+[FAIL] Downdraft deviation < 0.60 m and back within +-0.15 m 2 s after it: gust deviation 6.000 m at 14.000 s (14.0-17.0 s), limit 0.60 m; altitude error -6.000 m at 19.000 s (2.0 s after the gust), limit +-0.15 m
+[FAIL] Payload drop deviation < 0.40 m and back within +-0.15 m within 2 s: drop deviation 6.000 m at 20.000 s (20.0-22.0 s), limit 0.40 m; altitude error -6.000 m at 22.000 s (2.0 s after the drop), limit +-0.15 m
+[FAIL] After brownout: overshoot < 0.40 m above 6.0 m and settled by 31.0 s: not within 6.0 m +-0.15 m by 31.000 s (no band entry from 27.500 s to 32.000 s), limit 31.000 s
+[PASS] Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe
+[FAIL] FAILSAFE_LAND within 300 ms of 38.0 s, no early failsafe, descent follows: no MODE=FAILSAFE_LAND write after 38.000 s, limit 0.300 s
+[FAIL] Failsafe descent 0.2-0.8 m/s, touchdown < 0.5 m/s, no bounce, disarmed: the failsafe never starts (no MODE=FAILSAFE_LAND write)
+[PASS] >= 99% of IMU samples get LOOP before the next sample; median < 300 us
+[PASS] Quiet-window throttle total variation below 3.50
+Full log: logs/run-02.log
+Full report: output/report.html

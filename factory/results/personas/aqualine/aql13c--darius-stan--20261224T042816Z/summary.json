@@ -1,0 +1,144 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql13c--darius-stan--20261224T042816Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql13c",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 49,
+      "minutes": 49.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 205730,
+        "output": 2859,
+        "reasoning": 1711
+      },
+      "wall_seconds": 44.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 70,
+      "minutes": 70.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 198873,
+        "output": 2996,
+        "reasoning": 915
+      },
+      "wall_seconds": 311.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T04:29:29Z",
+      "wall_seconds": 278.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 129.951,
+      "memory_peak_bytes": 2244222976,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T04:28:50Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T04:29:13Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T04:29:22Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 404603,
+    "output": 5855,
+    "reasoning": 2626
+  },
+  "wall_seconds": 355.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "C compiler said undeclared identifier because my static variables were declared below control_init; fixed by moving them to the top",
+        "minutes": 3,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "PDU address",
+      "coil vs holding register",
+      "hysteresis",
+      "anti-windup"
+    ],
+    "best_moment": "First twin run gave 33/33 green, like an AC on the first submit.",
+    "worst_moment": "The C compiler complained about undeclared identifiers and I did not know C cares about declaration order.",
+    "suggestions": [
+      "Cut the problem statement, it is too much text; give the four rules as short bullet examples like Codeforces.",
+      "Show a small Python-like pseudocode example next to each function so people who only know Python see the formula.",
+      "Make compiler errors give a hint that static variables must be declared before the function that uses them."
+    ],
+    "quote": "Cool sim bro, the twin is like an online judge for a water plant, I just read the examples and got 33/33."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

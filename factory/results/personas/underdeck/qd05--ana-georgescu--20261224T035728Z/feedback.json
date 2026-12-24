@@ -1,0 +1,49 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 174,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Hidden barometer-only RMS check: the filter tuning and baro_offset freeze/initial range_recent_s state interacted badly; I had to compare flight runs and local tests to find that keeping range_recent_s at 0 after calibration was what the check expected.",
+      "minutes": 30,
+      "resolved_by": "hint 6 and comparing runs/seeds"
+    },
+    {
+      "what": "Failsafe touchdown missed on some seeds: the physical water contact produces an accelerometer impulse that flips the fused vertical speed from -0.4 to +0.4 m/s before z_est crosses -0.015 m, so LANDED was never declared.",
+      "minutes": 20,
+      "resolved_by": "UART log inspection, raising the spike-rejection margin and adding an impact-turnaround touchdown condition"
+    },
+    {
+      "what": "Anti-windup hidden check: freezing the integrator during saturation was not enough; the integrator also had to stay inside a tighter bound, and the band also controlled step undershoot and brownout recovery.",
+      "minutes": 20,
+      "resolved_by": "hint 13 and flight tuning"
+    }
+  ],
+  "confusing_terms": [
+    "Ignore impossible specific-force samples — no numeric threshold is given for what counts as impossible",
+    "close to the set point — no tolerance or mode-transition hysteresis specified",
+    "limited to the 0.2 to 0.8 m/s band — wording mixes speed magnitude with signed vertical speed",
+    "hidden host failures give only check names, not the measured RMS or bound"
+  ],
+  "best_moment": "Seeing the brownout recovery, hold accuracy and failsafe landing all turn green together on the twin after tightening the integrator band and rejecting the touchdown impact impulse.",
+  "worst_moment": "Watching the fused vertical speed flip from -40 cm/s to +40 cm/s at water contact and the drone sit in FAILSAFE_LAND with 1373 us pulses for the rest of the run, knowing a real vehicle would have disarmed.",
+  "suggestions": [
+    "Give numeric thresholds for spike rejection, mode-transition bands and hidden native checks, or print the measured values on failure.",
+    "Update the renode/ notes: they describe an RP2040 Pico script, not the STM32F4 sensor-hub twin.",
+    "Document that the touchdown contact injects an accelerometer impulse, or clamp the sensor model like real hardware.",
+    "State explicitly whether baro_offset learning may run before the first valid rangefinder sample and how fast it should converge."
+  ],
+  "quote": "A solid embedded controls lab: realistic sensor fusion and failsafe work, but the hidden fusion check and the impact behaviour at touchdown will eat an evening for anyone who does not live in Kalman filters."
+}
