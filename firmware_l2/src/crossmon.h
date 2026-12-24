@@ -3,8 +3,9 @@
  * XSTATE every 4 ms on the crosslink: connection PG_CONN_A_B for A -> B and PG_CONN_B_A for
  * B -> A. The partner's accepted inputs, state and valve decision are compared with this
  * channel's: a different valve decision (the VALVE_DOWN bit of the OUTPUT word) for more than
- * 20 ms, or no valid XSTATE for more than 20 ms, puts this channel in SAFE/LOCKOUT (valve
- * off, reset needed). 19 ms of conflict or silence is tolerated, 21 ms latches the fault.
+ * 20 ms, or no valid XSTATE for more than 20 ms, puts this channel in SAFE (valve off,
+ * reset needed). Exactly 20 ms of conflict or silence is tolerated, 21 ms latches the fault. A
+ * telegram with a wrong length, CRC or seq is ignored: it is no fault by itself.
  */
 #ifndef PG_CROSSMON_H
 #define PG_CROSSMON_H

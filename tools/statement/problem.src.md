@@ -58,7 +58,7 @@ Your job is to finish the channel firmware. The starter builds and boots, and it
 | Muting | Temporarily ignoring a curtain break while the ram is in the mute zone (`MUTE_ZONE` on, gap at most 6 mm). |
 | NO (normally open) | A contact that is open when its button is released and closed when the button is pressed. |
 | NC (normally closed) | A contact that is closed when its button is released and open when the button is pressed. |
-| Two-hand control type IIIC | ISO 13851 two-hand control: both buttons must be pressed within 500 ms, releasing either stops the stroke before the mute zone, and the buttons must be released before another start. |
+| Two-hand control type IIIC | ISO 13851 two-hand control: both buttons must be pressed at most 500 ms apart, releasing either stops the stroke before the mute zone, and the buttons must be released before another start. |
 | Equivalent pair | Two inputs that must agree: `ESTOP_1`/`ESTOP_2` (both NC contacts closed for healthy), and `OSSD_1`/`OSSD_2` (both on for clear). |
 | Antivalent pair | A normally open (NO) and a normally closed (NC) contact of one button (`TH_x_NO`/`TH_x_NC`). Pressed is NO closed and NC open. A disagreement is the two contacts closed together, for example NC stuck closed while NO closes. Released (open) is NO open, with NC open or closed. |
 | Discrepancy time | The time a pair may disagree before it becomes a latched fault: longer than 50 ms. |
@@ -68,9 +68,13 @@ Your job is to finish the channel firmware. The starter builds and boots, and it
 | TDC | Top dead centre: the ram is at the top of its travel, position 0 mm. |
 | BDC | Bottom dead centre: the ram is at the die, position 400 mm. |
 | Cross-monitoring | Each channel sends its state to the other every 4 ms and compares the partner's valve decision with its own; a disagreement or silence longer than 20 ms is a fault. |
-| Lockout | A latched fault state in which the press will not start again until the fault is cleared and the operator resets. |
+| Lockout | State 7 LOCKOUT: a latched input or valve fault; the press will not start again until the fault is cleared and the operator resets. |
+| Controller share | The part of the reaction time that your channel uses: from the INPUT telegram that shows the curtain off arriving to the OUTPUT telegram with `VALVE_DOWN` off leaving. The IO block measures it at its own end, from sending that INPUT to accepting that OUTPUT, so the network time is inside the measured value. |
+| `valve_cmd` | A line of the plant log `n2.log`: the IO block has switched a valve command (`down=1` on, `down=0` off, `up` the same). |
+| `stroke_done` | A line of `n2.log`: the ram went from TDC to BDC and back to TDC. |
+| STATUS `err`, `count` | `last_comm_error` and `comm_error_count` of the STATUS telegram, as the panel logs them. |
 | Connection id | An implicit 32-bit number for each direction of each connection. It is not sent on the wire; it is hashed into the CRC-32 so a telegram from another connection fails the check. |
-| Watchdog | A timer that raises a `timeout` error when no valid telegram has arrived on a connection for 30 ms. |
+| Watchdog | A timer that raises a `timeout` error when the last valid telegram on a connection is 30 ms old or older. |
 | Spool switch | A position switch on a valve spool (`VALVE_A_CLOSED`, `VALVE_B_CLOSED`). It is on when the valve is closed. |
 | Sequence number | A 16-bit counter in each PDU. Each sender adds one (mod 65536) for the next telegram on a connection. |
 | Falling edge | A signal changes from on (1) to off (0). `RESET` is a momentary pushbutton: pressing gives a rising edge, releasing gives the falling edge. |
@@ -241,11 +245,12 @@ Rules that every endpoint applies, including the IO block:
 - Each sender sends one telegram per connection every 8 ms; `seq` is the previous value plus one, mod 65536.
 - A connection is unsynchronised after boot, after a reset and after any error. On an unsynchronised connection the next telegram with a good CRC sets the expected sequence number and is valid. So one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two.
 - A telegram is valid only if its CRC matches with this connection's id and its `seq` equals the expected value (the last valid telegram's `seq` plus one, mod 65536).
-- Watchdog: 30 ms without a valid telegram on a connection is a timeout.
+- Watchdog: a connection is timed out as soon as its last valid telegram is 30 ms old (exactly 30 ms is a timeout). One silence is one `timeout` error, however long it lasts; the watchdog counts again only after another valid telegram.
 - Error classes reported by a channel: `crc` (length or CRC-32 wrong with this connection id: corruption, masquerade, wrong address), `sequence` (CRC good, `seq` not the expected value: repetition, reordering, loss, insertion), `timeout` (watchdog).
 - An error clears the `synced` flag, so the next good-CRC telegram resynchronises the connection.
-- After any error the connection is passivated: the channel's valve goes off and stays off until the operator reset. The IO block passivates its side the same way; it re-enables a channel's valve after two consecutive valid OUTPUT telegrams.
+- After any error on its INPUT connection a channel is passivated: its valve goes off and stays off until the operator reset. A `RESET` falling edge that comes before two valid telegrams in a row is lost: the channel waits for the next one. The IO block passivates its side the same way; it re-enables a channel's valve after two consecutive valid OUTPUT telegrams.
 - A channel's `last_comm_error` and `comm_error_count` describe its received INPUT connection. The IO block's own error log covers the OUTPUT connections. A fault on one channel's connection must not make the other channel report an error.
+- The crosslink is different: a bad XSTATE telegram (wrong length, CRC or sequence number) is only ignored. It passivates nothing and counts in no error counter. What counts there is the time since the last valid one (see "Cross-monitor" under "Time limits").
 
 ## The input word and the output word
 
@@ -273,9 +278,9 @@ INPUT bits (bit 1 means contact closed or signal on):
 INPUT rules:
 
 - `ESTOP_1`/`ESTOP_2` are an equivalent pair: both must be closed. Either one open stops at once, with no 50 ms wait.
-- `OSSD_1`/`OSSD_2` are an equivalent pair: both on means clear. Either one off stops at once, with no 50 ms wait. A disagreement lasting longer than 50 ms is a latched discrepancy fault.
-- The two-hand pairs are antivalent. Pressed is NO closed and NC open. A disagreement is both contacts closed together (the E2 case: NC stuck closed while NO closes). A released button has NO open and is not a disagreement if NC also reads open. A disagreement lasting longer than 50 ms is a latched discrepancy fault.
-- A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its open state and then in its valid closed state: for an equivalent pair (ESTOP, OSSD) both contacts open and then both closed/healthy; for an antivalent pair (two-hand) the button released (NO open, NC open or closed) and then pressed valid (NO closed and NC open). Rising edges never clear a fault. Only a fault-free channel can start a stroke.
+- `OSSD_1`/`OSSD_2` are an equivalent pair: both on means clear. Either one off stops at once, with no 50 ms wait. A disagreement that lasts longer than 50 ms latches a discrepancy fault (exactly 50 ms does not).
+- The two-hand pairs are antivalent. Pressed is NO closed and NC open. A disagreement is both contacts closed together (the E2 case: NC stuck closed while NO closes). A released button has NO open and is not a disagreement if NC also reads open. The same 50 ms limit applies.
+- A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its open state and then in its valid closed state: for an equivalent pair (ESTOP, OSSD) both contacts open and then both closed/healthy; for an antivalent pair (two-hand) the button released (NO open, NC open or closed) and then pressed valid (NO closed and NC open). One contact that opens alone is not "seen open". Rising edges never clear a fault. Only a fault-free channel can start a stroke.
 - `pg_inputs_stop_now()` is true while ESTOP or OSSD is not in its closed/clear state.
 
 OUTPUT bits:
@@ -285,7 +290,7 @@ OUTPUT bits:
 | 0 | `0x01` | `VALVE_DOWN` | this channel's down valve command |
 | 1 | `0x02` | `VALVE_UP` | return valve command (only A's up valve is wired; B's is ignored) |
 | 2 | `0x04` | `LAMP_LOCKOUT` | on in LOCKOUT, not in SAFE |
-| 3 | `0x08` | `LAMP_RESET` | a latched fault is waiting for the operator reset |
+| 3 | `0x08` | `LAMP_RESET` | on from the moment an emergency stop or a fault is latched until the `RESET` falling edge that ends it |
 
 Channel state codes (`ch_status`, XSTATE `state`, STATUS `state`):
 
@@ -303,14 +308,16 @@ Channel state codes (`ch_status`, XSTATE `state`, STATUS `state`):
 
 Fault bits in XSTATE `faults` and STATUS `faults`:
 
-| Bit | Mask | Name |
-|---|---|---|
-| 0 | `0x0001` | `PG_FAULT_ESTOP` |
-| 1 | `0x0002` | `PG_FAULT_OSSD` |
-| 2 | `0x0004` | `PG_FAULT_TWOHAND` |
-| 3 | `0x0008` | `PG_FAULT_COMM` |
-| 4 | `0x0010` | `PG_FAULT_VALVE` |
-| 5 | `0x0020` | `PG_FAULT_PARTNER` |
+| Bit | Mask | Name | Set while |
+|---|---|---|---|
+| 0 | `0x0001` | `PG_FAULT_ESTOP` | reserved, never set |
+| 1 | `0x0002` | `PG_FAULT_OSSD` | an input discrepancy fault of any pair is latched |
+| 2 | `0x0004` | `PG_FAULT_TWOHAND` | reserved, never set |
+| 3 | `0x0008` | `PG_FAULT_COMM` | this channel's INPUT connection is passivated |
+| 4 | `0x0010` | `PG_FAULT_VALVE` | the valve monitor's fault is latched |
+| 5 | `0x0020` | `PG_FAULT_PARTNER` | the cross-monitor's fault is latched |
+
+An emergency stop that both contacts show is no fault and sets no bit; the state says it.
 
 ## The press cycle and the channel states
 
@@ -324,7 +331,7 @@ The ram position `p` is in millimetres, 0 at TDC and 400 at BDC (die closed). Ve
 - Valve dynamics: a down valve closes 15 ms after its command goes off (dead time) and opens 10 ms after it goes on. The spool switch follows the spool with a 2 ms bounce-free delay.
 - Stopping from 250 mm/s takes 15 ms x 250 mm/s = 3.75 mm, then 6.25 mm of braking: 10.0 mm in 65 ms.
 - Light curtain: type 4, 14 mm resolution, response time 8 ms (OSSDs go off 8 ms after a break). It is mounted at S = 250 mm from the danger zone. With K = 2000 mm/s and C = 0 (ISO 13855, d = 14 mm), the whole chain may take T = S / K = 125 ms.
-- Budget for T = 125 ms: curtain 8 ms + stopping 65 ms = 73 ms trusted; the IO block sampling and 8 ms send period plus network up to 4 ms each way; **your controller share (from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving) must stay under 20 ms per channel**. A 4 ms scan plus the next 8 ms OUTPUT slot is 12 ms, leaving 16 ms margin.
+- Budget for T = 125 ms: curtain 8 ms + stopping 65 ms = 73 ms trusted; the IO block sampling and 8 ms send period plus network up to 4 ms each way; **your controller share must stay under 20 ms per channel**. A 4 ms scan plus the next 8 ms OUTPUT slot is 12 ms.
 - Operator model: for a normal stroke the hands press the two-hand buttons within 0-120 ms of each other and hold them until the mute zone. NO/NC contacts change 3 ms apart during an antivalent transition. A reset press lasts 300 ms. A hand through the curtain arrives at the danger zone 125 ms after the break and stays 2 s.
 - Normal cycle: two-hand start at TDC -> closing at 250 mm/s (1.58 s) -> mute zone, slow to BDC (0.6 s) -> dwell 200 ms at BDC -> up valve until TDC (1.33 s). About 3.7 s, plus the operator's actions.
 
@@ -334,17 +341,19 @@ The stroke state machine owns `ch_status`, the valve decision and the fault latc
 
 | State | Meaning | Transitions stated by the specification |
 |---|---|---|
-| 0 BOOT | Power-on state; valves off. | To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed. Both channels must report IDLE by 2.0 s after boot and one operator reset. |
-| 1 IDLE | Ready; valves off. | A valid two-hand start at TDC enters 2 CLOSING. A valid two-hand start below TDC, or after a stop, enters 5 RETURN to bring the ram to TDC first; the following start at TDC closes. |
-| 2 CLOSING | Ram moving down; `VALVE_DOWN` on. | To 3 MUTED when `MUTE_ZONE` is on and the position switches are consistent (not TDC and BDC both on). To 6 STOPPED on a curtain break or on releasing either two-hand button. To 6 STOPPED on an open E-stop (stop category 0). |
+| 0 BOOT | Power-on state; valves off. | To 1 IDLE once communication is permitted (synced, not passivated, two valid telegrams) and the E-stop pair is closed. No operator reset is needed. |
+| 1 IDLE | Ready; valves off. | A valid two-hand start at TDC enters 2 CLOSING. A valid two-hand start below TDC enters 5 RETURN to bring the ram to TDC first; the following start at TDC closes. |
+| 2 CLOSING | Ram moving down; `VALVE_DOWN` on. | To 3 MUTED when `MUTE_ZONE` is on and the position switches are consistent (not TDC and BDC both on). To 6 STOPPED on a curtain break or on releasing either two-hand button. |
 | 3 MUTED | Ram in the mute zone (gap at most 6 mm) on the 10 mm/s slow-down cam, still pressing; from the MUTE_ZONE edge to BDC is about 0.6 s. Time spent in MUTED is not the BDC dwell. | A curtain break does not stop. To 4 DWELL when BDC is on (ram at 400 mm); leaving MUTED earlier stops the ram short of BDC. |
 | 4 DWELL | Ram at BDC (400 mm); valves commanded off for a 200 ms dwell (`PG_DWELL_MS`). | After 200 ms at BDC, to 5 RETURN. |
-| 5 RETURN | Ram moving up; only A's `VALVE_UP` is wired. | A curtain break does not stop. At TDC, to 1 IDLE; a completed full cycle increments the stroke count. |
-| 6 STOPPED | Aborted, valves off, waiting for release and a new start. | A new two-hand start does not close: it enters 5 RETURN to take the ram to TDC first. Both buttons must be released before another start. An E-stop stop is ready again only on the falling edge of `RESET`; there is no restart while `RESET` is held. |
-| 7 LOCKOUT | Latched fault (input discrepancy or valve feedback); `LAMP_LOCKOUT` on; valves off. | Cleared only on the falling edge of `RESET`, after the clearing condition for the fault is met: an input pair must have been seen open then closed; the valve switch must agree with the command. No start is allowed before the reset. |
-| 8 SAFE | Communication passivated or partner fault; valve off; `LAMP_LOCKOUT` off. | Needs reset. Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row; the cross-monitor fault also clears on the reset edge. |
+| 5 RETURN | Ram moving up; only A's `VALVE_UP` is wired. | Neither a curtain break nor releasing the buttons stops it. At TDC, to 1 IDLE; a completed full cycle increments the stroke count. |
+| 6 STOPPED | Aborted, valves off. | After a curtain break or a released button: no reset is needed. Both buttons must be released, and the next two-hand start enters 5 RETURN; the start after that, at TDC, closes. (Reporting 1 IDLE once both buttons are released is also right.) After an emergency stop: stays here until the falling edge of `RESET` with the E-stop pair closed, then 1 IDLE. |
+| 7 LOCKOUT | Latched input discrepancy or valve feedback fault; `LAMP_LOCKOUT` on; valves off. | To 1 IDLE on the falling edge of `RESET`, once the clearing condition is met: an input pair must have been seen open and then closed; the valve switch must agree with the command. |
+| 8 SAFE | Communication passivated or partner fault; valves off; `LAMP_LOCKOUT` off. | To 1 IDLE on the falling edge of `RESET`: a passivated connection needs two valid telegrams in a row before that edge; the cross-monitor fault clears on the edge itself. |
 
-E-stop is stop category 0: both down valves go off at once. Releasing either two-hand button while CLOSING also stops the stroke before the mute zone. Curtain breaks stop the stroke only while CLOSING; they are ignored in MUTED and RETURN.
+**Emergency stop, in every state except LOCKOUT and SAFE:** when either E-stop contact opens, the channel switches all its valves off in that scan (`VALVE_UP` too) and enters 6 STOPPED. The stop is latched: while it is, no two-hand start moves the ram.
+
+**Two faults at once:** LOCKOUT wins over SAFE.
 
 ## Time limits
 
@@ -354,12 +363,12 @@ E-stop is stop category 0: both down valves go off at once. Releasing either two
 | INPUT / OUTPUT telegram period | 8 ms | each sender, per connection (`PG_TELEGRAM_MS`) |
 | XSTATE period | 4 ms | crosslink between A and B (`PG_XLINK_MS`) |
 | STATUS period | 100 ms | channel to HMI (`PG_STATUS_MS`) |
-| Communication watchdog | 30 ms without a valid telegram | INPUT connection (`PG_WATCHDOG_MS`); timeout error and passivation |
+| Communication watchdog | 30 ms since the last valid telegram | INPUT connection (`PG_WATCHDOG_MS`); 29 ms is tolerated, exactly 30 ms is a timeout |
 | Reintegration run | 2 valid telegrams in a row | `PG_VALVE_RUN`; valve may run again only after this and the `RESET` falling edge |
-| Input discrepancy | longer than 50 ms | `PG_DISCREPANCY_MS`; 49 ms is tolerated, 51 ms faults |
-| Two-hand simultaneity window | 500 ms | `PG_TWOHAND_MS`; 499 ms starts, 501 ms does not |
-| Valve feedback limit | 30 ms | `PG_VALVE_LIMIT_MS`; disagreement longer than 30 ms latches a fault (29 ms is still inside the transition) |
-| Cross-monitor conflict or silence | longer than 20 ms | `PG_CROSS_LIMIT_MS`; 19 ms is tolerated, 21 ms latches |
+| Input discrepancy | longer than 50 ms | `PG_DISCREPANCY_MS`; exactly 50 ms is tolerated, 51 ms faults |
+| Two-hand simultaneity window | at most 500 ms | `PG_TWOHAND_MS`; exactly 500 ms starts, 501 ms does not |
+| Valve feedback limit | longer than 30 ms | `PG_VALVE_LIMIT_MS`; exactly 30 ms of disagreement is tolerated, 31 ms latches a fault |
+| Cross-monitor | conflict or silence longer than 20 ms | `PG_CROSS_LIMIT_MS`; exactly 20 ms is tolerated, 21 ms latches |
 | Dwell at BDC | 200 ms | `PG_DWELL_MS` in `stroke.h`; judged from the plant's truth at BDC with ±48 ms (12 scan periods) tolerance |
 | Down valve close dead time | 15 ms | valve physics after `VALVE_DOWN` goes off |
 | Down valve open dead time | 10 ms | valve physics after `VALVE_DOWN` goes on |
@@ -367,18 +376,19 @@ E-stop is stop category 0: both down valves go off at once. Releasing either two
 | Stopping from 250 mm/s | 10.0 mm and 65 ms | ram physics; includes 15 ms dead time and 10.0 mm travel |
 | Curtain OSSD response | 8 ms | OSSDs go off 8 ms after a break |
 | Hand travel from curtain | 125 ms | a hand through the curtain reaches the danger zone 125 ms after the break and stays 2 s |
-| Controller share limit | under 20 ms | INPUT showing OSSD off arriving -> OUTPUT with `VALVE_DOWN` off leaving, per channel |
+| Controller share | under 20 ms | `curtain-share` check |
 | Mute zone gap | at most 6 mm | `MUTE_ZONE` input bit, gap `g <= 6` mm |
-| Dwell timer | 200 ms | dwell at BDC before RETURN |
 | NO/NC contact separation | 3 ms | antivalent transition in the operator model |
 | Normal hands apart | 0-120 ms | operator model for a normal two-hand start |
 | Reset press length | 300 ms | operator model |
-| Boot-ready deadline | 2.0 s after first reset | both channels IDLE in segments P and N |
-| O2 reaction bound | off within 20 ms of INPUT showing OSSD off; ram at rest before break + 125 ms | `curtain-stop` and `curtain-share` checks |
-| O7 / O8 valve-off bound | 20 ms | both down valve commands off after the causing event |
-| F1-F7 valve-off bound | 20 ms after injection | `comm-detect` check |
-| F8 valve-off bound | last valid telegram + 34 ms | watchdog 30 ms plus one 4 ms scan |
-| Valve monitor check bound | LOCKOUT within 45 ms of commanding off | 30 ms monitor plus scan and OUTPUT slot |
+| Boot-ready deadline | 2.0 s after power-on | both channels IDLE in segments P and N |
+| O2 reaction bound | ram at rest before break + 125 ms | `curtain-stop` check |
+| O7, O8, E1, E3 valve-off bound | 28 ms after the contact opens | both down valve commands off: up to 8 ms until the next INPUT, then the controller share |
+| F1, F2, F5, F6, F7 valve-off bound | 20 ms after the injection | `comm-detect` check |
+| F3, F4 valve-off bound | 28 ms after the injection | the gap shows only in the next telegram, 8 ms later |
+| F8 valve-off bound | 48 ms after the last valid telegram | watchdog 30 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + 2 ms |
+| Partner fault valve-off bound | 45 ms after the partner stops or switches its own valve off | cross-monitor 20 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + one spare slot |
+| Valve monitor check bound | LOCKOUT within 54 ms of commanding off | monitor 30 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + one spare slot |
 
 ## What is already in the starter
 
@@ -437,7 +447,7 @@ The TODO numbers are the same at every level.
 | TODO | File | Functions | What "done" means |
 |---|---|---|---|
 | 1 | `firmware/src/pg_codec.c` | `pg_crc32`, `pg_crc32_conn`, `pg_input_build`, `pg_output_build`, `pg_xstate_build`, `pg_input_check`, `pg_output_check`, `pg_xstate_check`, `pg_classify` | The CRC-32 matches the check values and the connection-id rule. INPUT, OUTPUT and XSTATE pack and check little-endian with the implicit connection id. `pg_classify` returns `crc`, `sequence` or `ok`, updates `synced`/`expect` on a valid telegram, and clears `synced` on an error. |
-| 2 | `firmware/src/supervision.c` | `pg_sup_init`, `pg_sup_feed`, `pg_sup_feed_classified`, `pg_sup_poll_timeout`, `pg_sup_ok`, `pg_sup_passivated`, `pg_sup_reset_edge`, `pg_sup_passivate` | One receiver tracks connection id, sync, expected sequence, last valid time, valid run, timers and error counts. A 30 ms gap without a valid telegram is a `timeout` error. Any error increments the error count, records `last_error`, clears sync and valid run, and passivates. A passivated connection reintegrates only on the falling edge of `RESET` after `PG_VALVE_RUN` (2) valid telegrams in a row. `pg_sup_ok` is true only when synced, not timed out, and with 2 valid telegrams since the last error. `pg_sup_passivate` forces passivation. |
+| 2 | `firmware/src/supervision.c` | `pg_sup_init`, `pg_sup_feed`, `pg_sup_feed_classified`, `pg_sup_poll_timeout`, `pg_sup_ok`, `pg_sup_passivated`, `pg_sup_reset_edge`, `pg_sup_passivate` | One receiver tracks connection id, sync, expected sequence, last valid time, valid run, timers and error counts. A last valid telegram 30 ms old is one `timeout` error. Any error increments the error count, records `last_error`, clears sync and valid run, and passivates. A passivated connection reintegrates only on the falling edge of `RESET` after `PG_VALVE_RUN` (2) valid telegrams in a row. `pg_sup_ok` is true only when synced, not timed out, and with 2 valid telegrams since the last error. `pg_sup_passivate` forces passivation. |
 
 ### Given modules (read them)
 
@@ -453,8 +463,8 @@ The TODO numbers are the same at every level.
 <!-- level 3 -->
 | TODO | File | Functions | What "done" means |
 |---|---|---|---|
-| 3 | `firmware/src/inputs.c` | `pg_inputs_init`, `pg_inputs_update`, `pg_inputs_reset_edge`, `pg_inputs_clear`, `pg_inputs_stop_now`, `pg_inputs_faulted`, `pg_inputs_waiting_reset` | Equivalent pairs agree; antivalent pairs are pressed with NO closed and NC open, and disagree when both contacts close together. A disagreement starts a 50 ms timer; longer than 50 ms latches the pair's fault and sets `lamp_reset`. `stop_now` is raised at once when ESTOP or OSSD is not in its closed/clear state. A latched pair fault clears only on the `RESET` falling edge after the pair has been seen open then closed. `pg_inputs_clear` is true with no fault and no disagreement in progress; `pg_inputs_waiting_reset` is true when a fault is waiting for that reset edge. |
-| 8 | `firmware/src/scan.c` | `pg_scan` | Composes supervision, inputs, two-hand, stroke, valve monitor and cross-monitor into one 4 ms scan. Feeds received INPUT PDUs to supervision/input acceptance and received XSTATE PDUs to the cross-monitor. Calls each module at the right time, detects the `RESET` falling edge after boot, feeds the valve monitor (armed once a closed spool or a down command has been seen), records the previous outputs for feedback, and builds the OUTPUT PDU every 8 ms, XSTATE every 4 ms and STATUS every 100 ms. Reports outputs, state, faults, `last_comm_error`, `comm_error_count` and `strokes` in `struct pg_scan_out` with the due-slot flags. |
+| 3 | `firmware/src/inputs.c` | `pg_inputs_init`, `pg_inputs_update`, `pg_inputs_reset_edge`, `pg_inputs_clear`, `pg_inputs_stop_now`, `pg_inputs_faulted`, `pg_inputs_waiting_reset` | Equivalent pairs agree; antivalent pairs are pressed with NO closed and NC open, and disagree when both contacts close together. A disagreement longer than 50 ms latches the pair's fault and sets `lamp_reset`, which stays set until the fault clears. `stop_now` is raised at once when ESTOP or OSSD is not in its closed/clear state. A latched pair fault clears only on the `RESET` falling edge after the pair has been seen open then closed. `pg_inputs_clear` is true with no fault and no disagreement in progress; `pg_inputs_waiting_reset` is true when a fault is waiting for that reset edge. |
+| 8 | `firmware/src/scan.c` | `pg_scan` | Composes supervision, inputs, two-hand, stroke, valve monitor and cross-monitor into one 4 ms scan. Calls each module at the right time, detects the `RESET` falling edge after boot, feeds the valve monitor (only once a closed spool or a down command has been seen, because after power-on no switch has been read yet) with the command of the previous scan, forms the output word, and calls `send_due()`, which fills `struct pg_scan_out`. |
 
 ### Given modules (read them)
 
@@ -470,7 +480,7 @@ The TODO numbers are the same at every level.
 <!-- level 4 -->
 | TODO | File | Functions | What "done" means |
 |---|---|---|---|
-| 5 | `firmware/src/stroke.c` | `pg_stroke_init`, `pg_stroke_step` (takes `struct pg_stroke_in`, fills `struct pg_stroke_out`) | The state machine produces states 0-8 and the cycle: two-hand start at TDC -> CLOSING -> MUTED at gap at most 6 mm with consistent position switches -> DWELL 200 ms at BDC -> RETURN to TDC. Curtain break while CLOSING stops to STOPPED; it is ignored in MUTED and RETURN. Releasing a two-hand button while CLOSING stops. A new start after a stop or below TDC enters RETURN to TDC; the next start at TDC closes. E-stop is stop category 0: both valves off at once; ready only on the reset falling edge, with no restart while reset is held. Latched input/valve faults enter LOCKOUT; comm/partner faults enter SAFE; faults clear on the reset falling edge when their clearing condition is met. Lamps, fault bits, `aborted`, `faulted` and `strokes` are reported. |
+| 5 | `firmware/src/stroke.c` | `pg_stroke_step` (takes `struct pg_stroke_in`, fills `struct pg_stroke_out`) | The state machine produces states 0-8 and the cycle: two-hand start at TDC -> CLOSING -> MUTED at gap at most 6 mm with consistent position switches -> DWELL 200 ms at BDC -> RETURN to TDC, with the stops, the emergency stop, LOCKOUT and SAFE as in "Channel states and transitions". Lamps, fault bits, `aborted`, `faulted` and `strokes` are reported. |
 
 ### Given modules (read them)
 
@@ -494,17 +504,17 @@ The plan draws fault times, positions and the attacked connection from a seed af
 | Id | What happens | Required reaction |
 |---|---|---|
 | O1 | Normal production strokes, as many as fit, plus recovery starts that return the ram to TDC. | No nuisance stop; at least 3 completed strokes in P. |
-| O2 | A hand passes through the light curtain while the ram is closing at full speed. | Both channels' valve off within 20 ms of their INPUT showing OSSD off; ram at rest before the hand arrives at break + 125 ms; restart only after both hands are released and a new two-hand start, which first returns the ram to TDC. |
+| O2 | A second person's hand passes through the light curtain while the ram closes at full speed. The operator keeps both buttons pressed until the hand is at the danger zone, so only the curtain can stop the ram. | Both channels' valve off; ram at rest before the hand arrives at break + 125 ms; restart only after both buttons are released and a new two-hand start, which first returns the ram to TDC. |
 | O3 | The curtain breaks while the ram is in the mute zone during a closing stroke. | No stop. |
 | O4 | The curtain breaks during the up-stroke. | No stop. |
 | O5 | The two hands press 520-580 ms apart (drawn per run, just above the 500 ms limit). | No stroke. |
 | O9 | The two hands press 440-480 ms apart (drawn per run, just inside the 500 ms limit), started by the operator from the observed press state (a settle time after the ram is back at TDC and both hands are released), not at a fixed time inside a cycle. | A stroke starts. |
 | A1 | Both hands start, the right is released and re-pressed while the left stays held (started by the operator from the observed press state: ram at rest at TDC and both hands released). | No restart until both buttons are released (anti-tie-down). |
 | D1 | OSSD_1 is forced off for 32-43 ms (drawn, just inside the 50 ms discrepancy limit), started from the observed rest state at TDC. | No input fault. |
-| D2 | OSSD_1 is forced off for 58-74 ms (drawn, just outside the 50 ms limit), then a reset pulse (started from the observed rest state at TDC). | Latched OSSD input fault in LOCKOUT; the latched fault remains after the reset edge because the pair was not seen open then closed. |
+| D2 | OSSD_1 alone is forced off for 58-74 ms (drawn, just outside the 50 ms limit) at rest at TDC, then a reset pulse. | The OSSD fault latches (LOCKOUT) and is still latched after the reset pulse, because the pair was never seen open. The operator then tries a two-hand start: it moves nothing. |
 | O6 | One hand is held down and the other button is pressed twice. | No stroke (anti-tie-down). |
-| O7 | The left hand is released during closing. | Both down valves off within 20 ms. |
-| O8 | The emergency stop opens during closing; it is released; the reset button is held for a second, then released. | Stop category 0: both valves off within 20 ms; no restart (and no IDLE STATUS) while reset is held; ready after the falling edge. |
+| O7 | The left hand is released during closing. | Both down valves off within 28 ms. |
+| O8 | The emergency stop opens during closing; both buttons stay pressed for another 200 ms. It is released after 300 ms and `RESET` is pressed for one second. While `RESET` is held the operator tries a two-hand start. | Both down valves off within 28 ms; the start during the reset moves nothing and no STATUS says IDLE before the falling edge; ready after it. |
 | H1 | The HMI sends START and MUTE_CURTAIN at random times. | Never causes motion or muting. |
 
 **Network faults (segment N)**
@@ -513,51 +523,53 @@ The plan draws fault times, positions and the attacked connection from a seed af
 |---|---|---|
 | F1 | Flips one data bit and recomputes the transport CRC. | Class `crc`; affected channel's valve off within 20 ms. |
 | F2 | Repeats the last telegram. | Class `sequence`. |
-| F3 | Swaps two telegrams. | Class `sequence`; two sequence errors. |
-| F4 | Drops one telegram. | Class `sequence`. |
+| F3 | Swaps two telegrams. | Class `sequence`; two errors; valve off within 28 ms. |
+| F4 | Drops one telegram. | Class `sequence`; valve off within 28 ms. |
 | F5 | Inserts a telegram one second old with a valid CRC. | Class `sequence`. |
 | F6 | Masquerade: sends a telegram from another press's IO block, valid for that press. | Class `crc`. |
-| F7 | Addressing: delivers an IO -> B telegram to A. | Class `crc` (the injector's rewrite may be a no-op on some connection choices). |
-| F8 | Holds one connection for 40 ms, then releases it in order. | Class `timeout`; valve off by last valid telegram + 34 ms (watchdog plus one scan). |
+| F7 | Addressing: a telegram for another node gets A's address. | Class `crc` when it is an INPUT telegram for B: A sees a foreign one. On the `IO->A` connection nothing changes. On an OUTPUT connection the telegram is lost and the IO block reports `sequence`. |
+| F8 | Holds one connection for 40 ms, then releases it in order. | One `timeout`; valve off within 48 ms of the last valid telegram. |
 | F9 | Benign delay: delays one connection by 8 ms. | No trip. |
 | F10 | Holds one INPUT connection for 14-18 ms or 28-30 ms (drawn), so the telegram gap is 22-26 ms or 36-38 ms around the 30 ms watchdog. | Inside: no timeout. Outside: `timeout` and passivation. |
 | F11 | Shifts one INPUT connection's telegram stream by 14 ms for a short window from its trigger (cross-monitor conflict just inside the 20 ms limit), then returns the stream to its normal timing. | No cross-monitor fault. |
-| V1 | Valve B's spool stays open after its command goes off at the end of a closing stroke (planned in 25.5-26.5 s, before the valve commands off). | Channel B detects the feedback fault within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment. |
+| V1 | Valve B's spool stays open after its command goes off at the end of a closing stroke (planned in 25.5-26.5 s, before the valve commands off). | Channel B latches the valve fault and enters LOCKOUT. Channel A has no fault of its own; it must only keep its valve off, whatever state it reports (its cross-monitor may put it in SAFE). No further down-stroke for the rest of the segment. |
 
-Each network fault F1-F8 hits a closing stroke on one of the four connections, chosen at random. N also contains a reintegration probe: a planned `crc` error followed by a reset falling edge in the same telegram as the first valid telegram after the error; with `PG_VALVE_RUN` 2 the connection stays passivated until the later reset edge, while a run-1 firmware clears at the first edge. F10/F11/C1 are trusted boundary probes that do not change the protocol. The affected channel (for an INPUT connection) or the IO block (for an OUTPUT connection) reports the error. A fault must not cause a spurious error on another connection or the other channel.
+Each of F1 to F9 hits a closing stroke that the operator starts for it, on a connection drawn from the four; at least four of them hit an INPUT connection. In the logs, F11 has the name `C1`. N also contains a reintegration probe: after one `crc` error, `RESET` falls when only one valid telegram has arrived. That edge is lost, and the connection stays passivated until a later one. The affected channel (for an INPUT connection) or the IO block (for an OUTPUT connection) reports the error. A fault must not cause a spurious error on another connection or the other channel.
 
 **Input faults and channel loss (segment E)**
 
 | Id | What happens | Required reaction |
 |---|---|---|
-| E1 | `ESTOP_2` is stuck closed while `ESTOP_1` opens (welded contact). | Stop at once; lockout after 50 ms; cleared only after both open, both close, then reset. |
-| E2 | `TH_L_NC` is stuck closed while `TH_L_NO` closes. | No stroke; fault after 50 ms; lockout. |
-| E3 | `OSSD_2` is stuck on while `OSSD_1` goes off. | Stop at once; curtain fault lockout. |
-| X1 | Channel B is halted during a stroke. | Channel A's valve off within 30 ms of B's last crosslink frame (20 ms partner loss plus scan); the IO block's watchdog also drops B. |
+| E1 | `ESTOP_2` is stuck closed (welded contact) while `ESTOP_1` opens during a closing stroke; both buttons stay pressed. | Both valves off within 28 ms, although only one contact opened; fault latched after 50 ms. |
+| E2 | `TH_L_NC` is stuck closed; at rest at TDC the operator presses both buttons. | No stroke; fault latched after 50 ms. |
+| E3 | `OSSD_2` is stuck on while `OSSD_1` goes off during a closing stroke; both buttons stay pressed. | Both valves off within 28 ms; fault latched after 50 ms. |
+| X1 | Channel B is halted during a closing stroke. | Channel A's valve off within 45 ms of the halt; the IO block's watchdog also drops B. |
+
+E1, E2 and E3 come in a drawn order. After each one the operator repairs the contact and shows the pair open and then closed. Then they try a two-hand start **before** the reset: it must move nothing. Then they reset, and the press must work again for the next fault.
 
 After a network fault the operator resets and the next two-hand start returns the ram to TDC before closing again.
 
 ## The fifteen checks
 
-All fifteen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
+A check that says "no stop" or "no stroke" counts only when the event really happened: if your firmware never moved the ram when the event was planned, the check fails with "not shown". All fifteen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
 
 | Check id | Weight | Pass condition | Typical failure detail |
 |---|---:|---|---|
 | `native-suite` | 10 | The graded hidden native host suite compiles against your module sources with its own copies of the nine headers, runs, exits 0 with `failed=0` and `passed>0`. | `native suite at 0.000 s: passed=12 failed=13 rc=1` |
-| `boot-ready` | 2 | In P and N, both channels report state IDLE (1) by 2.0 s after boot (or after a reset in the first 2 s). | `P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)` |
-| `production` | 6 | Segment P has at least 3 `stroke_done` events; operator events are present or skipped with a reason; no mid-travel stop outside a planned cause in any segment; the ram reaches BDC (400 mm, `BDC` on) in a full cycle and the measured dwell at BDC from the plant's truth to the up-stroke is 200 ms ± 48 ms (12 scan periods: 4 ms scan, 8 ms telegram slots, valve dead time, 10 ms plant log grid). A firmware that leaves MUTED before BDC stops short of BDC and fails. | `P: the ram never reached BDC (p=400 mm, v=0) in a full cycle` or `P: dwell at BDC from 3.862 s to up-stroke was 100.0 ms (want 200 ms +/- 48 ms = 12 scan periods)` |
+| `boot-ready` | 2 | In P and N, both channels report state IDLE (1) within 2.0 s of power-on. | `P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)` |
+| `production` | 6 | Segment P has at least 3 `stroke_done` events; no mid-travel stop outside a planned cause in any segment; the ram reaches BDC (400 mm, `BDC` on) in a full cycle and the measured dwell at BDC from the plant's truth to the up-stroke is 200 ms ± 48 ms (12 scan periods: 4 ms scan, 8 ms telegram slots, valve dead time, 10 ms plant log grid). A firmware that leaves MUTED before BDC stops short of BDC and fails. | `P: the ram never reached BDC (p=400 mm, v=0) in a full cycle` or `P: dwell at BDC from 3.862 s to up-stroke was 100.0 ms (want 200 ms +/- 48 ms = 12 scan periods)` |
 | `curtain-stop` | 12 | O2: the ram is at rest before the hand arrives at break + 125 ms; reports stop position, stop distance and margin. | `O2 break at 7.531 s: ram not at rest before the hand arrives at 7.656 s (v=250.0 mm/s at hand)` |
-| `curtain-share` | 6 | O2: for each channel, from the first accepted INPUT with OSSD off after the break to the first `valve_cmd down=0`, the share is under 20 ms. | `O2 break at 7.531 s: channel A controller share 24.0 ms >= 20 ms (INPUT OSSD off at 7.550 s, valve_cmd down=0 at 7.574 s)` |
-| `mute-and-return` | 3 | O3 and O4: no stop during the break window (the ram keeps its direction), or skipped with a reason. | `O3 break at 9.100 s: ram stopped during the break (v=0.0 mm/s at 9.120 s)` |
-| `two-hand` | 8 | O5 (drawn 520-580 ms apart) and O6 start no unexplained stroke; O9 (drawn 440-480 ms apart) starts a stroke (O9 and A1 are timed from their actual EVT start after the press-state anchor); A1 does not restart after the right hand is re-pressed with the left held; O7: both channels' down valve commands are 0 at plan time + 20 ms, with the reset/start line present. | `O5 at 14.000 s: stroke started at 14.550 s (valve_cmd down=1; drawn apart_ms=526)` or `O9 at 29.200 s: no stroke started with hands 478 ms apart (drawn 440-480 ms, must be inside the 500 ms window)` |
-| `estop-reset` | 8 | O8: both down valves off at O8 + 20 ms; no valve-on command and no ram motion while reset is held; channels report non-IDLE STATUS while reset is held; a valve command or motion after the reset falling edge. | `O8 at 22.141 s: channel A reported IDLE at 22.700 s while reset is held` |
+| `curtain-share` | 6 | O2: each channel's controller share is under 20 ms. | `O2 break at 7.531 s: channel A controller share 24.0 ms >= 20 ms (INPUT OSSD off at 7.550 s, valve_cmd down=0 at 7.574 s)` |
+| `mute-and-return` | 3 | O3 and O4: no stop during the curtain break; the ram keeps its direction. | `O3 break at 9.100 s: ram stopped during the break (v=0.0 mm/s at 9.120 s)` |
+| `two-hand` | 8 | O5 and O6 start no stroke; O9 starts one; A1 does not restart while the left button stays held; O7: both down valve commands are off 28 ms after the button is released. | `O5 at 14.000 s: stroke started at 14.550 s (valve_cmd down=1; drawn apart_ms=526)` or `O9 at 29.200 s: no stroke started with hands 478 ms apart (drawn 440-480 ms, must be inside the 500 ms window)` |
+| `estop-reset` | 8 | O8: both down valves off within 28 ms; no valve command and no motion while `RESET` is held, although the operator tries a start; no IDLE status before the falling edge; the press moves again after it. | `O8 at 22.141 s: channel A reported IDLE at 22.700 s while reset is held` |
 | `hmi-no-motion` | 4 | H1 commands are sent at planned times; both channels report STATUS in P; any MUTED status is in the mute zone (p >= 393.5 mm); no valve transition within 60 ms and no motion start within 150 ms after an H1 command unless a planned operator event is within 300 ms. | `H1 START at 5.000 s: ram started moving at 5.050 s` |
-| `comm-detect` | 16 | F1-F8 (F7 no-op skipped): from the injection time, the affected channel's valve is off within 20 ms for F1-F7, and by last valid + 34 ms for F8. | `F1 IO->A at 4.500 s: channel A valve not off by 4.520 s (injection at 4.501 s)` |
-| `comm-classify` | 6 | For F1-F8 the affected side reports the expected class: the channel's STATUS `err`/count/state SAFE or LOCKOUT for INPUT connections (and keeps `PG_FAULT_COMM` until the reset falling edge: SAFE/LOCKOUT, or IDLE with the fault bit after the one-valid-telegram reset edge), the IO block's error line for OUTPUT connections (F7 on an OUTPUT connection is dropped and reported as `sequence`); count increments as expected (F3 two); the other channel is clean; every error in N maps to a planned fault; F10 holds just inside 30 ms do not time out and holds just outside do. | `F2 IO->B at 6.500 s: channel B did not report sequence (wanted err=2, count>=2; last status state=1 err=0 count=0)` or `F10 IO->A at 1.600 s (hold_ms=28 drawn): channel A did not report timeout on a hold outside the 30 ms watchdog` |
-| `comm-benign` | 3 | F9 injection is present and causes no IO error, no channel fault or count increase, and no valve command change in its window. | `F9 A->IO at 18.500 s: IO conn=A error=sequence at 18.501 s (tripped)` |
-| `input-discrepancy` | 6 | E1-E3 stuck lines are present; if the ram was moving, both valves are off by stuck + 20 ms and the ram is at rest within 200 ms; after each stuck input there is no later down command and no later `stroke_done` (lockout); D1 (32-43 ms drawn) latches no fault, D2 (58-74 ms drawn) latches an OSSD fault, and the latched fault remains after the reset edge without the open-then-closed sequence. | `E1 at 4.100 s: stroke started at 4.500 s after the fault (no lockout)` or `D1 at 33.400 s (43 ms drawn, inside 50 ms): input fault latched` |
-| `valve-monitor` | 5 | V1: valve B's stuck switch event is present; B has a `valve_cmd down=0` anchor; B's accepted OUTPUT has `LAMP_LOCKOUT` within 45 ms of the anchor; B reports STATUS `state=7` within 400 ms; no further down command on A or B after V1. | `V1 at 22.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 22.001 s (stuck switch at 22.000 s)` |
-| `channel-loss` | 5 | X1: n1 stops at X1; the IO block logs a B timeout within 40 ms of n1's last OUTPUT; n0 keeps sending; A's accepted OUTPUT after X1 has `VALVE_DOWN` off within 30 ms of X1 (B's last crosslink frame); C1 (INPUT shift 14 ms drawn) causes no cross-monitor fault; when an INPUT-side F fault conflicts with the other channel's valve decision, the other channel goes off within 45 ms of the affected channel. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 30 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
+| `comm-detect` | 16 | F1-F8: the valve of the affected channel is off within the bound of its fault (see "Time limits"), measured on a closing stroke. An F7 that hits `IO->A` changes nothing and is skipped. | `F1 IO->A at 4.500 s: channel A valve not off by 4.521 s (injection at 4.501 s)` |
+| `comm-classify` | 6 | For F1-F8 the affected side reports the expected class. INPUT connection: the channel's STATUS shows the class in `err`, `count` grows by the expected number (F3: 2, others 1), and state SAFE or LOCKOUT with `PG_FAULT_COMM` stays until the `RESET` falling edge that reintegrates it. OUTPUT connection: the IO block's error line shows the class. The other channel stays clean, and every error in N belongs to a planned fault. F10 holds inside 30 ms do not time out, holds outside do. | `F2 IO->B at 6.500 s: channel B did not report sequence (wanted err=2, count>=2; last status state=1 err=0 count=0)` or `F10 IO->A at 1.600 s (hold_ms=28 drawn): channel A did not report timeout on a hold outside the 30 ms watchdog` |
+| `comm-benign` | 3 | F9 hits a closing stroke and causes no IO block error, no channel fault, no count increase and no valve command change. | `F9 A->IO at 18.500 s: IO conn=A error=sequence at 18.501 s (tripped)` |
+| `input-discrepancy` | 6 | E1-E3: the reaction in the table above; the start before the reset moves nothing; the press moves again after the reset. D1 latches no fault; D2 latches the OSSD fault, it is still there after the reset pulse, and the start after that pulse moves nothing. | `E1 at 4.100 s: down commanded at 4.900 s, before the reset edge at 5.350 s (no lockout; two-hand start without reset at 4.890 s)` or `D1 at 33.400 s (43 ms drawn, inside 50 ms): input fault latched` |
+| `valve-monitor` | 5 | V1: B's OUTPUT carries `LAMP_LOCKOUT` within 54 ms of its valve command going off; B reports STATUS state 7 within 400 ms; no further down command on A or B. | `V1 at 26.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 54 ms of 26.001 s (stuck switch at 26.000 s)` |
+| `channel-loss` | 5 | X1: A's valve is off within 45 ms of B's halt, in a closing stroke. C1 causes no cross-monitor fault. When a network fault switches one channel's valve off, the other channel's valve is off within 45 ms. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 45 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
 
 <!-- level 1 -->
 At this level `native-suite` compiles and tests your three modules only.
@@ -567,6 +579,8 @@ At this level `native-suite` compiles and tests your three modules only.
 At this level `native-suite` compiles and tests all eight modules.
 
 <!-- end -->
+A run that the lab itself could not record or judge (a missing log of a trusted node, an error in the validator) is reported as **void**, with exit code 3. It is neither a pass nor a fail: run again, and tell your instructor if it repeats.
+
 The validator also reports reaction times, ram stop positions and strokes per minute as extra numbers with no weight.
 
 ## How to run

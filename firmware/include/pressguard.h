@@ -103,9 +103,9 @@
 #define PG_ERR_TIMEOUT 3u
 
 /* Fault bits reported in XSTATE faults and STATUS faults. */
-#define PG_FAULT_ESTOP (1u << 0)
-#define PG_FAULT_OSSD (1u << 1)
-#define PG_FAULT_TWOHAND (1u << 2)
+#define PG_FAULT_ESTOP (1u << 0)   /* reserved, never set */
+#define PG_FAULT_OSSD (1u << 1)    /* input discrepancy fault of any pair */
+#define PG_FAULT_TWOHAND (1u << 2) /* reserved, never set */
 #define PG_FAULT_COMM (1u << 3)
 #define PG_FAULT_VALVE (1u << 4)
 #define PG_FAULT_PARTNER (1u << 5)

@@ -1,6 +1,6 @@
 /* PressGuard two-hand control type IIIC (spec section 3 and 6, TODO 4).
  *
- * Both buttons must be pressed within 500 ms of each other for a start; releasing either one
+ * Both buttons must be pressed at most 500 ms apart (exactly 500 ms starts); releasing either one
  * stops the stroke before the mute zone (the controller checks `pg_twohand_held`). No restart
  * until both buttons are released (anti-tie-down): a button held across a stop must be let go
  * before it counts again.
