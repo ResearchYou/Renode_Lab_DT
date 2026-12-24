@@ -2270,3 +2270,38 @@ the time, and a persona's two-minute run queues behind matrix runs.** Repair in 
 when the free room would fit them. Told to workers in WORKERS.md.
 
 Dispatched at 14:12 into the freed stream: aql15 (FEP, own checkout).
+
+### qd07 review (UnderDeck: verdict independent of the draw), pushed at 8b5d6a7, image not promoted
+
+Worker result: partial. Report `~/lab-reports/20261224/qd07.md`, image `underdeck:qd07` digest
+`cde71640`. The reference passes 78 of 80 evaluations; both failures are flight seed 117,
+`step-response`, 1.9 mm outside the band at the last sample of the window. An evaluation now
+flies two seeds so that both barometer fault kinds are judged every time (138 s, 1.55 GiB).
+Matrix `MATCH 27/27`: 21 killed, 5 survive, 1 host-suite-only; the four barometer mutants fail
+a flight check on all eight seeds; the original `step_every_second` is restored and survives.
+
+My runs (`~/lab-runs/qd07rv/`, the real entrypoint with `--firmware reference/firmware`,
+seeds the worker did not use): 7, 17, 42, 401, 402, 555, 777, 1001, 2024, 9999, 31337 pass
+14 of 14 (129 to 133 s of command time); 117 fails as reported. Seed 17, the seed that failed
+qd06, passes. (Seed 5000 was still queued when this was written.)
+
+What I do not accept as final, and what qd08 (`w15-qd08.txt`) asks for:
+- Seed 117 is not a last-sample accident only. The vehicle holds its estimate on the set point
+  and the estimate is 0.13 to 0.15 m off; `hold-accuracy` allows 0.18 m of steady error while
+  `step-response` demands 0.15 m at every sample. The requirement set contradicts itself.
+  qd08: one steady-state requirement, argued from what the sensors give, used by every check.
+- The reference now contains a guard that exists for a mutant's sake (`SINK_MAX_MS < 2.0f`,
+  with a comment naming the mutant) and an unexplained `0.875f *`. **A mutant patch is adapted
+  to the reference, never the reference to a mutant.** Added to the method rules.
+- The family of gain pairs passes in 9 of 60 cases: whether a participant's own sensible
+  tuning can pass is not known. qd08 maps it; no limit moves for it yet.
+
+**Two faults of the run queue found by these reviewer runs, both repaired in `lab-remote`:**
+(1) of three runs released together, two ended `timeout` after 900 s without ever getting a
+pod: all waiters saw the free room at once, each created its Job, the quota admitted one pod
+and the Job controller put the others into backoff. A lock is now held from the check that
+found room until the pod exists (58ee790, installed 15:00). This is also the "twin did not
+start twice" of Cristian's QuakeNet session. (2) persona runs behind matrix runs, see above.
+The cluster itself is at capacity: two workers of 12 CPUs and 15 GiB carry all runs, the
+quota (16 CPUs, 22 GiB) is about what they hold, so about seven runs fit at once. Six workers
+with two or three parallel runs each do not; plan at most four run-heavy workers at a time.

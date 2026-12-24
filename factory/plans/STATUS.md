@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 14:15
+Last update: 2026-12-24 15:15
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,7 +65,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| qd07 UnderDeck: reference on 80 seeds, both fault kinds per evaluation, multi-seed table | metered | `bc2cb457-c73b-4bb3-ab72-8500f01c8846` | 11:16 | 230 min (15:06), 60 runs | `w14-qd07.txt`, `~/lab-reports/20261224/qd07.md` |
 | sp11 SkyPatch: raider, stimuli for five survivors | metered | `108e3963-31e5-4f88-bac0-814ec67a61db` | 11:16 | 230 min (15:06), 80 runs | `w14-sp11.txt`, `~/lab-reports/20261224/sp11.md` |
 | vg04 VanGate: lab image, labkit validator, two levels, mutants as patches | FEP | `d5c01405-bc25-4f7a-bd70-734b3479af48` | 13:03 | as in the brief | `w14-vg04.txt`, `~/lab-reports/20261224/vg04.md` |
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
@@ -104,6 +103,14 @@ HALO 3 level 2 for Cristian, Darius, Ioana, Sofia, then QuakeNet 2, then GhostTa
 from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. aql15 and ps11
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
+
+**qd07 reported at 14:10 (partial), reviewed, pushed at `8b5d6a7`; `underdeck:qd07` is not a
+persona image** (the reference fails flight seed 117; review in the ledger). Next: qd08
+(`~/lab-reports/20261224/briefs/w15-qd08.txt`: one steady-state requirement, the reference as
+a model answer, 120 evaluations), to dispatch on FEP when a run-heavy worker has finished.
+**The cluster holds about seven runs at once: at most four run-heavy workers at a time.**
+Queue repairs of 24 Dec in `lab-remote`: persona runs first (14:10), one run at a time takes
+free room (15:00).
 
 **ph01 merged at 14:05 (`f6fe9c4`)**: sessions started from now on run past the planned minutes
 up to twice the budget (`--overrun-factor`, default 2.0) and record `minutes_at_pass`,
