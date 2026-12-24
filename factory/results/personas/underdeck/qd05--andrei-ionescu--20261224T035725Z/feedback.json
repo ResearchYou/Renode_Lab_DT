@@ -1,0 +1,36 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 108,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Takeoff took 4.38 s and the gust recovery was sluggish because my hover feed-forward of 0.50 was far below the real hover throttle (~0.71 at the 14.6 V battery in the plant); the anti-windup kept the integrator frozen while saturated, so it wound up slowly after takeoff.", "minutes": 25, "resolved_by": "twin report detail and retuning the feed-forward to 0.68 in control.c"},
+    {"what": "Brownout recovery settled at 31.031 s, 31 ms over the 31.0 s limit; raising VZ_KP to 0.50 fixed that but made the 6 m step and 12-14 s RMS fail. The ceiling was actually the 2.0 m/s climb command limit.", "minutes": 30, "resolved_by": "reverted gains to Kp 0.40/Ki 0.30 and raised VZ_CMD_MAX to 2.2 m/s"}
+  ],
+  "confusing_terms": [
+    "specific force (had to remind myself it includes gravity)",
+    "baro_offset 'learn the ground-reference error' and 'freeze when the rangefinder leaves range' was not obvious on first read",
+    "HEALTH_STUCK_SAMPLES 'consecutive equal new values' — is the first repeated value counted?",
+    "the trusted host suite check names only show a bare line number, not what was asserted"
+  ],
+  "best_moment": "Seeing all 14 checks green after only four twin runs and zero hints, with the barometer failsafe triggering in 60 ms and touching down at 0.407 m/s with no bounce.",
+  "worst_moment": "The brownout settle landing at 31.031 s against a 31.000 s limit after I had already fixed every other check, which made me burn a whole extra run on a 31 ms miss.",
+  "suggestions": [
+    "Print the actual value and limit in every trusted-suite failure, not just test_control.c:126 and a check name.",
+    "Show the plant hover throttle or the battery voltage next to the throttle plot so feed-forward tuning is not a guessing game.",
+    "Expose the failing check's assertion or a short log line from the native suite instead of only passed=30 failed=1.",
+    "The simulator rerolls the random seed every run, so a pass with a 44 ms margin might fail on the next seed; add a '--seed last' or warn about the margin."
+  ],
+  "quote": "It's a solid bare-metal control lab — Kalman fusion, cascaded PID with anti-windup and a real failsafe — and the simulator is convincing, but the grader's error messages are too terse and the random seed makes the final check feel like a coin flip."
+}

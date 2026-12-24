@@ -70,22 +70,38 @@ all bytes 0xFF); programming only turns 1 bits into 0 bits; erase of a 128 KB se
 and erase timing? If not, the trusted evidence must detect a program over non-erased bytes
 another way (section 8).
 
-Image layout in a slot (the app is linked for its slot; the gateway serves the right build):
+Image layout in a slot (the app is linked for its slot; the gateway serves the right build).
+Measured form since sp-08 (`trusted/common/sp_image.h` is the authority): the image is
+32,768 bytes, a 1 KiB header and a 31,744-byte payload (the app's `zephyr.bin`, 19.7 KB
+today, padded).
 
 ```
-offset 0x000  header (256 bytes, little-endian)
+offset 0x000  header (1,024 bytes, little-endian)
   0x00 magic 0x53504B31 ("SPK1")       0x04 header_version 1
   0x08 image_version (major<<16|minor) 0x0C security_counter
-  0x10 load_address (slot base + 0x100) 0x14 payload_size
-  0x18 target_slot (0 = A, 1 = B)      0x1C flags (bit 0: requires confirm)
+  0x10 load_address (slot base + 0x400) 0x14 payload_size
+  0x18 target_slot (u8, 0 = A, 1 = B)  0x1C flags (bit 0: requires confirm)
   0x20 sha256 over header bytes 0x00..0x1F || payload
   0x40 ecdsa-p256 signature (r||s, 64 bytes) over that sha256
-  0x80..0xFF reserved, 0xFF
-offset 0x100  payload: the Zephyr app (vector table first)
+  0x80 vector word (0x400 | vector count << 16)
+  0x100..0x3FF reserved, 0xFF
+offset 0x400  payload: the Zephyr app (vector table first; slot A 0x08020400, slot B
+              0x08040400, `CONFIG_FLASH_LOAD_OFFSET` 0x20400 / 0x40400)
 ```
 
 The signature covers the header fields: a station that checks the payload hash but not the
 header can be fed a signed payload with a forged security counter or slot.
+
+Boot chain, measured in sp-08 (`trusted/bootprobe/`, `trusted/README.md` "Boot chain probe"):
+a bare-metal bootloader of 5,800 bytes in sector 0 (SHA-256 from `trusted/common`, P-256
+check with `p256-m` from the Zephyr tree) verifies a slot in 90 virtual ms (hash 16.6 ms,
+signature 73.5 ms) and jumps to the Zephyr app; SysTick, the UART interrupts and the flash
+API work after the jump. The reset macro reloads the bootloader ELF only, so slots and
+journal survive `machine Reset`. **RAM also survives it** (a `__noinit` word counted 1, 2):
+the "power cut" clears nothing by itself, and the app's pending SysTick interrupt is still
+pending when the bootloader starts, so the bootloader masks interrupts and clears pending
+bits first. A later task decides whether the driver wipes RAM at a cut (it should, to be a
+power cut). The DWT cycle counter is not modelled; SysTick is the bootloader's time base.
 
 ## 4. Radio protocol (the participant's datasheet, `include/skypatch.h`)
 
@@ -195,10 +211,13 @@ lesson: a bare FAIL costs participants hours).
 
 ## 9. Expected numbers (to be confirmed by the spike and the reference)
 
-App image about 40-60 KB (header + Zephyr app); at 1,920 bytes/s one image is 25-35 s of
-airtime, three stations share the radio (gateway serves round robin), so the whole update
-takes 60-90 virtual s; the plan's 120 s leaves room for the cuts. Five machines, mostly
-sleeping; ECDSA verify cost per boot and per update is a spike question (Q5).
+Image 32 KiB (decided after sp-07; a 62 KiB image made a full shift 230 virtual s). At
+1,920 bytes/s one image is 17 s of airtime; three stations take it in 60.0 to 60.3 virtual s
+(`sp08-n3`); the winter run with three cuts is 120 virtual s in 174 s of wall
+(`sp08-winter`, st-A cut at offset 13,456, st-C at its commit at 63.2 s). A full shift with
+the two extra images is modelled at 129 virtual s, about 221 s of wall. Limits that follow:
+`airtime` 53,248 bytes per station, `resume-after-cut` 40,960 bytes. Verifying both slots at
+boot costs 180 virtual ms: affordable on every boot.
 
 ## 10. Implementation tasks (DeepSeek)
 

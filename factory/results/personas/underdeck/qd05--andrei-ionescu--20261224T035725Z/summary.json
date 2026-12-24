@@ -1,0 +1,228 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qd05--andrei-ionescu--20261224T035725Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:qd05",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 115,
+      "minutes": 32.9,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 174344,
+        "output": 3272,
+        "reasoning": 2706
+      },
+      "wall_seconds": 45.1,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 118,
+      "minutes": 33.7,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 259091,
+        "output": 2412,
+        "reasoning": 4204
+      },
+      "wall_seconds": 74.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 48,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 603419,
+        "output": 3102,
+        "reasoning": 5408
+      },
+      "wall_seconds": 380.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 6,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 338829,
+        "output": 1269,
+        "reasoning": 522
+      },
+      "wall_seconds": 94.6,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T03:59:52Z",
+      "wall_seconds": 75.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.053,
+      "memory_peak_bytes": 1595289600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:01:49Z",
+      "wall_seconds": 77.7,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 71.939,
+      "memory_peak_bytes": 1589977088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:03:26Z",
+      "wall_seconds": 124.9,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.605,
+      "memory_peak_bytes": 1577250816,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T04:05:53Z",
+      "wall_seconds": 73.5,
+      "n": 4,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 67.55,
+      "memory_peak_bytes": 1543008256,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T03:57:59Z",
+      "exit_code": 1,
+      "wall_seconds": 6.8,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T03:58:59Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T03:59:10Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T03:59:37Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 1375683,
+    "output": 10055,
+    "reasoning": 12840
+  },
+  "wall_seconds": 593.7,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 108,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Takeoff took 4.38 s and the gust recovery was sluggish because my hover feed-forward of 0.50 was far below the real hover throttle (~0.71 at the 14.6 V battery in the plant); the anti-windup kept the integrator frozen while saturated, so it wound up slowly after takeoff.",
+        "minutes": 25,
+        "resolved_by": "twin report detail and retuning the feed-forward to 0.68 in control.c"
+      },
+      {
+        "what": "Brownout recovery settled at 31.031 s, 31 ms over the 31.0 s limit; raising VZ_KP to 0.50 fixed that but made the 6 m step and 12-14 s RMS fail. The ceiling was actually the 2.0 m/s climb command limit.",
+        "minutes": 30,
+        "resolved_by": "reverted gains to Kp 0.40/Ki 0.30 and raised VZ_CMD_MAX to 2.2 m/s"
+      }
+    ],
+    "confusing_terms": [
+      "specific force (had to remind myself it includes gravity)",
+      "baro_offset 'learn the ground-reference error' and 'freeze when the rangefinder leaves range' was not obvious on first read",
+      "HEALTH_STUCK_SAMPLES 'consecutive equal new values' \u2014 is the first repeated value counted?",
+      "the trusted host suite check names only show a bare line number, not what was asserted"
+    ],
+    "best_moment": "Seeing all 14 checks green after only four twin runs and zero hints, with the barometer failsafe triggering in 60 ms and touching down at 0.407 m/s with no bounce.",
+    "worst_moment": "The brownout settle landing at 31.031 s against a 31.000 s limit after I had already fixed every other check, which made me burn a whole extra run on a 31 ms miss.",
+    "suggestions": [
+      "Print the actual value and limit in every trusted-suite failure, not just test_control.c:126 and a check name.",
+      "Show the plant hover throttle or the battery voltage next to the throttle plot so feed-forward tuning is not a guessing game.",
+      "Expose the failing check's assertion or a short log line from the native suite instead of only passed=30 failed=1.",
+      "The simulator rerolls the random seed every run, so a pass with a 44 ms margin might fail on the next seed; add a '--seed last' or warn about the margin."
+    ],
+    "quote": "It's a solid bare-metal control lab \u2014 Kalman fusion, cascaded PID with anti-windup and a real failsafe \u2014 and the simulator is convincing, but the grader's error messages are too terse and the random seed makes the final check feel like a coin flip."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
