@@ -41,7 +41,7 @@ BALANCE_AT_S = 13.5
 BALANCE_ADDR = 4
 BALANCE_MASK = 0x1  # the cell mask in the SET_BALANCE payload (module 1..4, cell 0)
 BALANCE_MINUTES10 = 25
-# one unit of SET_BALANCE time is 0.1 pack minute; pack time runs 60x, so 25 units = 2.5 s
+# one SET_BALANCE duration unit is 0.1 pack minute; pack time runs 60x, so 25 units = 2.5 s
 BALANCE_STEPS = BALANCE_MINUTES10 * 10
 STEP_US = 10_000
 BALANCE_AFTER_S = 13.5 + BALANCE_STEPS * STEP_US / 1e6
@@ -410,7 +410,7 @@ def check_served(logs: dict[int, list[Event]]) -> tuple[bool, str]:
 
 
 def check_balance(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """SET_BALANCE module 4 mask 0x1 for 25 (0.1 pack minutes) at 13.5 s: every CMU hears it
+    """SET_BALANCE module 4 mask 0x1 for 25 (units of 0.1 pack minute) at 13.5 s: every CMU hears it
     and logs the same global mask, only CMU 4 bleeds, and the mask clears after 2.5 s."""
     problems = []
     setters = [e for e, (cmd, addr, _p) in frames(logs[1], "RX", "UP", SET_BALANCE)

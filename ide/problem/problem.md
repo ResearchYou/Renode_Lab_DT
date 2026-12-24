@@ -6,6 +6,12 @@ The battery management unit on the test rig fried, so you write the replacement 
 Tonight's validation run charges the pack, rests it, and then drives a hill route with regenerative braking.  
 The rig is bad: one aged cell group, an imbalanced module, a module whose thermal pad came loose, a flaky chain connector that can break or drop an answer, a module that can miss a snapshot, a cell sense that can report a false over-voltage, the module 1 shunt has a constant offset, and a precharge relay that sometimes does not close the first time.
 
+**First screen: how to run, and what the reports show.** The command `cd firmware/tests && make && ./test_bms` runs the fast host tests (no Renode, no cluster); the untouched starter prints `checks: 30 passed, 130 failed`, the reference prints `checks: 95 passed, 0 failed`. The twin run is `exec /workspace/scripts/entrypoint.sh` (or the IDE **Run** button): it builds `/workspace/firmware`, runs 41 virtual seconds of the six-machine Renode scenario, and writes `/workspace/output/results.json` and `/workspace/output/report.html` plus the node logs under `/workspace/output/logs/`. The report shows the score and weight of the 15 checks, your progress beyond the three checks the starter already passes, each check's PASS/FAIL detail and hint, the node log lines around a failed check's event (five lines before and five after), plots of cell voltages, module temperatures, pack current versus demand and limits, true and reported SoC, contactor states, and a fault/retry timeline (including `precharge waiting for the first measurement`). The run exits 0 only if the build succeeds and all 15 checks pass.
+
+**Abbreviations:** BMU = battery management unit, your firmware on machine **n0**; CMU = cell monitoring unit, the four trusted modules **n1..n4**; PDU = power distribution unit, trusted machine **n5**; BMS = battery management system (BMU + CMUs + PDU); SoC = state of charge; OCV = open-circuit voltage; CRC = cyclic redundancy check; ISR = interrupt service routine; p95 = 95th percentile.
+
+**Rig faults F1..F9:** F1 aged cell 6 (half capacity, higher resistance); F2 imbalanced cell 13 (+16 % SoC); F3 loose thermal pad on module 3 (3x thermal resistance); F4 flaky chain connector between n2 and n3; F5 one corrupted module 4 record in a wrong-CRC answer after 10 s; F6 precharge relay fails the first time; F7 false over-voltage sense on module 2 cell 5 during the hill; F8 one dropped `READ_ALL` answer; F9 one missed `SNAPSHOT` on module 2 giving a repeated `seq`.
+
 ## Your role and the hardware
 
 You write the firmware of the **BMU** (battery management unit), machine **n0**, on an STM32F4 Discovery board under Renode with Zephyr 4.4.1 and the `stm32f4_disco` board configuration. The other five machines are trusted and are not yours to change:
@@ -48,7 +54,7 @@ Pack physics runs on a compressed clock: **1 virtual second is 1 pack minute** (
 | `SNAPSHOT` | Command that tells every CMU to latch its current cell voltages and temperatures at that instant; it has no answer. |
 | `READ_ALL` | Command that asks every CMU for its latched record; the records are appended on the way up, so module 1's record arrives last. |
 | `READ_ONE` | Command that asks one addressed CMU for its record. |
-| `SET_BALANCE` | Command that starts or cancels bleeding on the addressed module for a given number of 0.1 pack minutes. |
+| `SET_BALANCE` | Command that starts or cancels bleeding on the addressed module for a duration in units of 0.1 pack minute; mask 0 cancels immediately (allowed at any time, including while current flows), and a repeated frame restarts the CMU's bleed timer. |
 | `PING` | Command used to locate a missing module: each CMU increments a hop counter, and the answering CMU's counter shows how far the frame travelled. |
 | `LIMITS` | PDU-link command carrying the maximum discharge and charge currents the BMU currently allows. |
 | `STATUS` | PDU-link command carrying the BMU's reported pack SoC, minimum/maximum cell voltage, hottest module temperature and protection flags. |
@@ -60,7 +66,7 @@ Pack physics runs on a compressed clock: **1 virtual second is 1 pack minute** (
 | OCV correction | Replacing the coulomb-counted SoC with the SoC implied by the measured cell voltages after the pack has rested long enough. |
 | Shunt | The current-sense resistor in module 1; its reading is the pack current, positive on discharge. |
 | RC pair | A resistor R1 and capacitor whose voltage relaxes with a time constant (20 pack seconds here); it adds a slow polarization voltage to the cell terminal voltage. |
-| Raw units | Fixed-point units used on the wire: mV for cell voltage, 0.1 degC for temperature, 0.1 A for current, 10 mV for pack voltage, 0.1 % for SoC and 0.1 pack minutes for balance duration. |
+| Raw units | Fixed-point units used on the wire: mV for cell voltage, 0.1 degC for temperature, 0.1 A for current, 10 mV for pack voltage, 0.1 % for SoC and 0.1 pack minute for balance duration. |
 | Tick | One periodic timer interrupt in the firmware; `main.c` runs a 10 ms application tick and the build uses a fixed 2 kHz system tick. |
 | Cell group / 16S2P | Each "cell" here is a 2P group (two parallel cells) treated as one 20 Ah cell; 16 groups in series, four groups per module. |
 | Passive balancing / bleeding | Draining a small fixed current (0.15 A) from a cell that is above its module's minimum, through a balancing resistor, so higher cells catch up with the lower ones. |
@@ -89,6 +95,7 @@ All frames on every link use the same layout (the full datasheet comments are in
 - A CMU drops a frame with a bad CRC or a bad length and logs it; it never answers a bad frame.
 - The BMU sends commands down. Answer frames set bit `0x80` (`0x80 | cmd`). Error answers set the two high bits (`0xC0 | cmd`) and carry one error byte: `CHAIN_ERR_BAD_PAYLOAD` (`0x01`), `CHAIN_ERR_BALANCE_LIMIT` (`0x02`) or `CHAIN_ERR_NOT_ADDRESSED` (`0x03`).
 - The command constants are `CHAIN_CMD_AUTO_ADDRESS` (`0x01`), `CHAIN_CMD_SNAPSHOT` (`0x02`), `CHAIN_CMD_READ_ALL` (`0x03`), `CHAIN_CMD_READ_ONE` (`0x04`), `CHAIN_CMD_SET_BALANCE` (`0x05`) and `CHAIN_CMD_PING` (`0x06`).
+- Worked CRC example: a `SNAPSHOT` frame has `cmd=0x02`, `addr=0x00`, empty payload, so `len=0x02`; the CRC-16/CCITT-FALSE over the three bytes `02 02 00` is `0xC49E`, and the full frame on the wire is `A5 02 02 00 C4 9E` (this exact frame appears in the node logs as `a5020200c49e`).
 
 | Cmd | Name | Addr | Payload down | Answer |
 |---|---|---|---|---|
@@ -96,7 +103,7 @@ All frames on every link use the same layout (the full datasheet comments are in
 | `0x02` | `SNAPSHOT` | 0 | none | No answer. Every CMU latches its four cell voltages and two temperatures when it receives the frame; n1 also latches pack current and pack voltage. |
 | `0x03` | `READ_ALL` | 0 | none | The last CMU answers `0x83` with its record; every CMU above appends its own record before forwarding up, so the BMU receives records in order 4, 3, 2, 1. |
 | `0x04` | `READ_ONE` | 1..4 | none | `0x84` with that CMU's record. |
-| `0x05` | `SET_BALANCE` | 1..4 | mask (4 bits), duration in 0.1 pack minutes (1 byte) | `0x85` echo. Bleeds the masked cells for that pack-time duration unless cancelled; more than 2 mask bits set gives `0xC5` with error `0x02` (`CHAIN_ERR_BALANCE_LIMIT`). |
+| `0x05` | `SET_BALANCE` | 1..4 | mask (4 bits), duration in units of 0.1 pack minute (1 byte) | `0x85` echo. Bleeds the masked cells for that duration (10 units = 1 pack minute = 100 physics ticks at 10 ms). A mask of 0 cancels the addressed module's bleed immediately and is allowed at any time, including during discharge; a repeated `SET_BALANCE` with the same mask restarts the CMU's bleed timer (each CMU has one broadcast timer, restarted by every `SET_BALANCE` it hears). More than 2 mask bits set gives `0xC5` with error `0x02` (`CHAIN_ERR_BALANCE_LIMIT`). |
 | `0x06` | `PING` | 1..4 | hop counter (1 byte) | `0x86` with the counter incremented by every hop. |
 
 ### CMU record layout
@@ -127,6 +134,8 @@ The PDU link uses the same framing and CRC as the chain, point to point, with ad
 | `0x13` | `GET_BUS` | none | `0x93` with bus voltage (10 mV) and present pack current (0.1 A) |
 
 The PDU opens all contactors by itself and logs `WATCHDOG` if it receives no `LIMITS` frame for 500 ms. It never closes a main contactor while the bus voltage is below 90 % of the pack voltage; it logs `INRUSH_BLOCKED` and stays in precharge.
+
+**Precharge timing and the first measurement.** The BMU requests precharge (`CONTACTORS` state 1) at 0.6 s. The pack voltage is first known only when the first measurement round (`SNAPSHOT`/`READ_ALL`) completes at about 1.0 s, which is also when the 400 ms F6 timeout expires. Between 0.6 s and that first measurement the BMU is in the state `precharge waiting for the first measurement`: it polls `GET_BUS`, but treats bus-ready as false because the pack voltage is not known yet. The F6 timeout is timed from the 0.6 s precharge request and must fire at 400 ms even if the pack voltage is still 0; do not defer the timeout while the pack voltage is 0. On the timeout request state 0, wait 200 ms, retry precharge once (the pack voltage is known by then, so the retry can succeed), and set `BMS_FLAG_PRECHARGE_F6` in the reported flags. The report timeline states `precharge waiting for the first measurement` while this is the state.
 
 ## Pack model and validation profile
 
@@ -188,7 +197,7 @@ Numbered TODO groups (read the TODO comments in the source for the exact contrac
 
 7. **Protection** — `protect_update` in `firmware/src/proto.c`. Report flags `BMS_FLAG_OV`, `BMS_FLAG_UV`, `BMS_FLAG_OT`, `BMS_FLAG_COMMS` in `STATUS`: over-voltage at reported cell mV >= `PROT_OV_MV` (4200), under-voltage at <= `PROT_UV_MV` (2850), over-temperature at hottest module >= `PROT_OT_DC` (600 = 60.0 degC), comms loss when `link_ok` is false. Set `open_request` only for a cell or thermal fault, only when the mains are closed and `current_da` is within `PROT_OPEN_MAX_DA` (50 A), once per fault via `opened`; at a higher current the opening waits until the current falls, and it may open only after the current has stayed within the 50 A band for 120 ms (the `contactor-under-load` check looks 120 ms before each opening). A comms-loss fault holds the limits at zero and never opens contactors under load. Send `STATUS` with `pdu_send_status` from the control step.
 
-8. **Balancing** — `balance_update` in `firmware/src/proto.c`, `bms_send_balance` in `firmware/src/bms.c`. `balance_allowed` (already implemented) allows balancing at rest (current magnitude at most 0.5 A) or in charge taper (`charging` and `chg_latched_da` below 12 A), never during discharge. Re-evaluate at most every `BALANCE_PERIOD_MS` (1000 ms): in each module, select cells more than `BALANCE_THRESHOLD_MV` (15 mV) above that module's minimum, at most `BALANCE_MAX_PER_MODULE` (2) cells per module (the highest voltages), and keep an already bleeding cell until it reaches the `BALANCE_STOP_MV` stop band. Clear all masks when balancing is not allowed. `bms_send_balance` sends `SET_BALANCE` for a module only when its mask changed, with duration 10 (0.1 pack minutes = one virtual second) and mask 0 to cancel a module's bleed.
+8. **Balancing** — `balance_update` in `firmware/src/proto.c`, `bms_send_balance` in `firmware/src/bms.c`. `balance_allowed` (already implemented) allows balancing at rest (current magnitude at most 0.5 A) or in charge taper (`charging` and `chg_latched_da` below 12 A), never during discharge. Re-evaluate at most every `BALANCE_PERIOD_MS` (1000 ms): in each module, select cells more than `BALANCE_THRESHOLD_MV` (15 mV) above that module's minimum, at most `BALANCE_MAX_PER_MODULE` (2) cells per module (the highest voltages), and keep an already bleeding cell until it reaches the `BALANCE_STOP_MV` stop band. Clear all masks when balancing is not allowed. `bms_send_balance` sends `SET_BALANCE` for a module only when its mask changed, with duration 10 units of 0.1 pack minute and mask 0 to cancel a module's bleed. A mask-0 cancel is allowed during discharge because it stops a bleed; a repeated frame with the same mask restarts the CMU's bleed timer.
 
 ## The checks and scoring
 

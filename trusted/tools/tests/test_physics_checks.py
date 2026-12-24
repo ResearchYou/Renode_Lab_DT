@@ -358,6 +358,16 @@ def test_balancing_fails_during_discharge(tmp_path: Path) -> None:
     sim = Sim("good", forced_balance=[(1710, 2, 0xA, 20)])
     ok, detail = run("balancing", sim.write(tmp_path))
     assert not ok and "discharge" in detail
+    assert "module 2 active mask 0xa" in detail, detail
+    assert "bleed 17.099s-19.099s (20 x 0.1 pack minute)" in detail, detail
+    assert "true I 20.0 A" in detail, detail
+
+
+def test_balancing_accepts_a_mask_zero_cancel_during_discharge(tmp_path: Path) -> None:
+    sim = Sim("good", forced_balance=[(1710, 2, 0x0, 0)])
+    ok, detail = run("balancing", sim.write(tmp_path))
+    assert ok, detail
+    assert "active" in detail
 
 
 def test_balancing_fails_with_three_cells(tmp_path: Path) -> None:

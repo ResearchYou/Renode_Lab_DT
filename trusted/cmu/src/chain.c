@@ -143,7 +143,7 @@ static void answer_from_below(const struct chain_frame *fr)
 	(void)fr;
 }
 
-/* SET_BALANCE (RX thread): mask (4 bits) and duration in 0.1 pack minutes (1 byte), sent to one
+/* SET_BALANCE (RX thread): mask (4 bits) and duration in units of 0.1 pack minute (1 byte), sent to one
  * module. Every CMU that hears it keeps the same global view; the addressed module bleeds.
  * More than two bits set is the module's thermal limit: masks off, answer 0xC5, 0x02. */
 static void balance_command(const struct chain_frame *fr)

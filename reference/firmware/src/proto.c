@@ -237,7 +237,7 @@ void limits_update(struct limits_state *l, const uint16_t mv[PROTO_CELLS],
 bool balance_allowed(const struct limits_state *l, int16_t current_da)
 {
     if (current_da > SOC_REST_CUR_DA) {
-        return false; /* discharge: delta-t riders never bleed */
+        return false; /* discharge: no balancing while current flows */
     }
     if (current_da >= -SOC_REST_CUR_DA) {
         return true; /* rest */

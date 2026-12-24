@@ -35,7 +35,7 @@
 #define CHAIN_CMD_SNAPSHOT 0x02u     /* addr 0, no payload, no answer */
 #define CHAIN_CMD_READ_ALL 0x03u     /* addr 0, answer 0x83 with all records (4..1) */
 #define CHAIN_CMD_READ_ONE 0x04u     /* addr 1..4, answer 0x84 with that record */
-#define CHAIN_CMD_SET_BALANCE 0x05u  /* addr 1..4, mask + duration; answer 0x85 echo, error 0xC5 */
+#define CHAIN_CMD_SET_BALANCE 0x05u  /* addr 1..4, mask + duration (units of 0.1 pack minute); answer 0x85 echo, error 0xC5 */
 #define CHAIN_CMD_PING 0x06u         /* addr 1..4, hop counter; answer 0x86 with counter + hops */
 
 #define CHAIN_RSP_FLAG 0x80u

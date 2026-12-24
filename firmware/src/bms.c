@@ -288,12 +288,12 @@ int16_t bms_max_temp(const struct bms *bms)
 }
 
 /* SET_BALANCE for every module whose mask changed: mask (4 bits) and the duration in 0.1 pack
- * minutes. One virtual second is one pack minute, so the 1 s re-evaluation period is 10 units.
+ * minute units (duration 10 = 1 pack minute = 100 physics ticks = the 1 s re-evaluation period).
  * A zero mask cancels the module's bleed. */
 void bms_send_balance(struct bms *bms)
 {
     /* TODO 8: send SET_BALANCE for every module whose bleed mask changed: mask (4 bits) and
-     * the duration in 0.1 pack minutes (spec sections 3, 7 and 8). The starter never
+     * the duration in 0.1 pack minute units (spec sections 3, 7 and 8). The starter never
      * balances. */
     (void)bms;
 }

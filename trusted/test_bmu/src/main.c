@@ -2,7 +2,7 @@
  *
  * Chain (USART3): PING 1..4 from 0.3 s every 50 ms, AUTO_ADDRESS at 0.5 s, then from 1.0 s
  * every 100 ms a SNAPSHOT and 2 ms later a READ_ALL. READ_ONE 2 at 5.0 s, SET_BALANCE module 4
- * mask 0x1 for 25 (x 0.1 pack minutes) at 13.5 s.
+ * mask 0x1 for 25 (units of 0.1 pack minute) at 13.5 s.
  *
  * PDU (USART1, n5): from 0.5 s every 100 ms LIMITS 600 / 120 (60 A / 12 A), every 100 ms STATUS,
  * every 10 ms GET_BUS. CONTACTORS 1 at 0.6 s; F6 makes that first precharge fail (the bus stays
