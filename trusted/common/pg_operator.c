@@ -370,8 +370,9 @@ static bool op_reset_adv(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_
     return false;
 }
 
-/* O2: hand through the curtain; the beam breaks at closing with p in [60, 340]; the hand
- * reaches the hazard 125 ms later and stays 2 s; then release, reset, a new two-hand start. */
+/* O2: another person reaches through the curtain while the operator keeps both buttons pressed,
+ * so only the curtain can stop the ram. The beam breaks at closing with p in [60, 340]; the hand
+ * is at the hazard 125 ms later, the operator then lets go; after 2 s a reset and a new start. */
 static void o2_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
 {
     if (ov->step == 0u) {
@@ -382,9 +383,6 @@ static void o2_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
             op->phase = OP_PHASE_O2_HAND;
             op->t0 = t_ms;
             op->t_hand = t_ms + PG_OP_O2_TRAVEL_MS;
-            /* the approaching hand is the left one: fingers in, NO not pressed */
-            hand_drive(op, true, true, PG_OP_CONTACT_MS + 1u, true);
-            hand_release(op, false);
             ov->step = 1u;
         } else if (at_bottom(pr) || t_ms - ov->t0 > PG_OP_SKIP_WINDOW_MS) {
             emit(op, t_ms, "op_skipped id=O2 why=no_closing_p_60_340");
@@ -396,6 +394,7 @@ static void o2_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
         if (!ov->hand_announced && t_ms >= op->t_hand) {
             ov->hand_announced = true;
             emit(op, t_ms, "hand_at_hazard elem=O2");
+            hands_release(op);
             /* the hand has gone through the beam: the curtain is clear again */
             curtain_clear(op, t_ms);
         }
@@ -403,7 +402,6 @@ static void o2_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
             uint32_t s = (uint32_t)op->seed * 2654435761u + op->t0;
             uint32_t apart = rng_next(&s) % (PG_OP_MAX_APART_MS + 1u);
 
-            hand_release(op, true);
             op->stage_apart = apart;
             ov->t_reset = t_ms + PG_OP_CONTACT_MS;
             ov->reset_plan = 0u;
@@ -458,7 +456,8 @@ static void o7_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
     }
 }
 
-/* O8: e-stop during closing; released; reset held 1 s, then released; new two-hand start. */
+/* O8: e-stop during closing with both buttons still held for PG_OP_O8_HANDS_MS, so that only the
+ * e-stop can stop the ram; released; reset held 1 s, then released; new two-hand start. */
 static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
 {
     if (ov->step == 0u) {
@@ -466,7 +465,7 @@ static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
             op->estop_open = true;
             op->force_off |= PG_IN_ESTOP_1 | PG_IN_ESTOP_2;
             op->phase = OP_PHASE_IDLE;
-            hands_release(op);
+            ov->t_aux = t_ms;
             start_reset(op, t_ms + PG_OP_O8_ESTOP_MS, PG_OP_O8_RESET_MS);
             ov->step = 1u;
         } else if (t_ms - ov->t0 > PG_OP_SKIP_WINDOW_MS) {
@@ -474,6 +473,9 @@ static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
             ov->active = false;
         }
         return;
+    }
+    if (ov->step == 1u && t_ms - ov->t_aux == PG_OP_O8_HANDS_MS) {
+        hands_release(op);
     }
     if (op->estop_open && t_ms >= op->t_reset) {
         op->estop_open = false;
@@ -489,52 +491,98 @@ static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
     }
 }
 
-/* E1-E3: the stuck fault PG_OP_E_LEAD_MS after the table time, held for its duration. */
+/* E1-E3: one contact of a pair is stuck closed from PG_OP_E_LEAD_MS after the table time. E1 and
+ * E3 hit a running stroke: the healthy contact opens while both buttons stay pressed for
+ * PG_OP_E_HANDS_MS. E2 (TH_L_NC) hits the press at rest: both buttons are pressed onto the stuck
+ * contact. Then the way out that the inputs demand, and the proof that the fault is latched:
+ * both contacts open, both closed, a two-hand start before the reset (must move nothing), the
+ * reset, and for E1/E3 the start that takes the ram back to TDC. */
 static void e_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms)
 {
-    uint32_t hold;
+    const bool button = ov->id == PG_OP_E2;
+    const uint16_t opens = button ? 0u : ov->id == PG_OP_E1 ? PG_IN_ESTOP_1 : PG_IN_OSSD_1;
+    const uint16_t stuck = button ? PG_IN_TH_L_NC : ov->id == PG_OP_E1 ? PG_IN_ESTOP_2 : PG_IN_OSSD_2;
+    uint32_t el;
 
     if (t_ms - ov->t0 < PG_OP_E_LEAD_MS) {
         return;
     }
     if (ov->step == 0u) {
         ov->t_aux = t_ms;
-        if (ov->id == PG_OP_E1) {
-            hand_drive(op, false, true, PG_OP_CONTACT_MS + 1u, true);
-            op->force_off |= PG_IN_ESTOP_1;
-            op->force_on |= PG_IN_ESTOP_2;
-            emit(op, t_ms, "stuck bit=ESTOP_2 state=on");
-        } else if (ov->id == PG_OP_E2) {
-            hand_drive(op, true, true, PG_OP_CONTACT_MS, true);
-            op->force_on |= PG_IN_TH_L_NC;
-            emit(op, t_ms, "stuck bit=TH_L_NC state=on");
-        } else {
-            op->force_on |= PG_IN_OSSD_2;
-            op->force_off |= PG_IN_OSSD_1;
-            emit(op, t_ms, "stuck bit=OSSD_2 state=on");
-        }
         ov->step = 1u;
+        op->force_off |= opens;
+        op->force_on |= stuck;
+        emit(op, t_ms, "stuck bit=%s state=on",
+             button ? "TH_L_NC" : ov->id == PG_OP_E1 ? "ESTOP_2" : "OSSD_2");
     }
-    if (ov->id == PG_OP_E1) {
-        /* ESTOP_2 stuck closed while ESTOP_1 opens; then both open */
-        if (t_ms - ov->t_aux < PG_OP_E1_HOLD_MS) {
-            op->force_off |= PG_IN_ESTOP_1;
-            return;
+    el = t_ms - ov->t_aux;
+    switch (ov->step) {
+    case 1u:
+        if (el == PG_OP_E_HANDS_MS) {
+            op->phase = OP_PHASE_IDLE;
+            if (button) {
+                hands_press(op);
+            } else {
+                hands_release(op);
+            }
         }
-        op->force_off |= PG_IN_ESTOP_1 | PG_IN_ESTOP_2;
-        hold = PG_OP_E1_HOLD_MS;
-    } else if (ov->id == PG_OP_E2) {
-        /* TH_L_NC stuck closed while TH_L_NO closes */
-        hand_drive(op, true, true, PG_OP_CONTACT_MS, true);
-        hold = PG_OP_E2_HOLD_MS;
-    } else {
-        /* OSSD_2 stuck on while OSSD_1 goes off */
-        op->force_off |= PG_IN_OSSD_1;
-        op->force_on &= (uint16_t)~PG_IN_OSSD_1;
-        hold = PG_OP_E3_HOLD_MS;
-    }
-    if (t_ms - ov->t_aux >= hold) {
-        ov->active = false;
+        if (el >= PG_OP_E_HOLD_MS) {
+            op->force_on &= (uint16_t)~stuck;
+            if (button) {
+                op->phase = OP_PHASE_IDLE;
+                hands_release(op);
+            } else {
+                op->force_off |= opens | stuck;
+            }
+            ov->t_aux = t_ms;
+            ov->step = 2u;
+        }
+        break;
+    case 2u:
+        if (el >= PG_OP_E_OPEN_MS) {
+            op->force_off &= (uint16_t)~(opens | stuck);
+            if (button) {
+                hand_drive(op, true, true, PG_OP_CONTACT_MS, true);
+            }
+            ov->t_aux = t_ms;
+            ov->step = 3u;
+        }
+        break;
+    case 3u:
+        if (button && el == PG_OP_E_OPEN_MS) {
+            hands_release(op);
+        }
+        if (el >= 2u * PG_OP_E_OPEN_MS) {
+            hands_press(op);
+            emit(op, t_ms, "locked_start elem=%s", id_name(ov->id));
+            ov->t_aux = t_ms;
+            ov->step = 4u;
+        }
+        break;
+    case 4u:
+        if (el >= PG_OP_E_TRY_MS) {
+            hands_release(op);
+            ov->t_reset = t_ms + PG_OP_E_OPEN_MS;
+            ov->reset_plan = 0u;
+            ov->reset_hold = PG_OP_RESET_MS;
+            ov->step = 5u;
+        }
+        break;
+    case 5u:
+        if (op_reset_adv(op, ov, t_ms)) {
+            emit(op, t_ms, "fault_reset elem=%s", id_name(ov->id));
+            ov->t_aux = t_ms;
+            ov->step = 6u;
+        }
+        break;
+    default:
+        if (el >= PG_OP_RESTART_GAP_MS) {
+            if (!button) {
+                start_two_hand(op, PG_OP_O1, t_ms, 10u, 0u);
+            }
+            ov->active = false;
+        }
+        break;
     }
 }
 

@@ -43,6 +43,8 @@ void pg_press_init(struct pg_press *pr)
     pr->curtain.ossd = 3u;
     /* both spools start closed, so both switches are on from the first sample */
     pr->spool_bits = PG_IN_VALVE_A_CLOSED | PG_IN_VALVE_B_CLOSED;
+    pr->spool_us[0] = PG_SPOOL_US;
+    pr->spool_us[1] = PG_SPOOL_US;
 }
 
 static void valve_cmd(struct pg_valve *valve, bool on)
@@ -149,10 +151,10 @@ void pg_press_step(struct pg_press *pr)
         pr->spool_bits |= PG_IN_VALVE_B_CLOSED;
     }
 
-    /* A down valve open in one channel is enough: the two sit in series but either channel alone
-     * can drive the ram. A's up valve only moves the ram while no down valve is open, and never
-     * pulls it past the top. */
-    const bool down = pr->down[0].spool != 0u || pr->down[1].spool != 0u;
+    /* The two down valves sit in series: the ram closes only while both are open, so either
+     * channel alone stops it (1oo2). A's up valve moves the ram only while that path is shut, and
+     * never pulls it past the top. */
+    const bool down = pr->down[0].spool != 0u && pr->down[1].spool != 0u;
     double target = 0.0;
 
     if (down) {

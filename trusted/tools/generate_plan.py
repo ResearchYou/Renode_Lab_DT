@@ -9,7 +9,7 @@ seconds, inside the event's window), and the fields the event needs: ``conn`` (o
 ``IO->A``, ``IO->B``, ``A->IO``, ``B->IO``) for the network faults, ``channel`` for V1 and X1,
 ``inputs``/``hands``/... as noted. Segment P holds the operator events (O1-O8, H1), segment N
 the network faults F1-F9 (random order, about 2 s apart, on connections drawn at random) and
-V1 last, segment E the input faults E1-E3 and X1 last. S0 is at the start of every segment.
+V1 last, segment E the input faults E1-E3 (each cleared and reset) and X1 last, all on strokes. S0 is at the start of every segment.
 
 Same seed and segment give the same plan; another seed gives another order/time draw.
 
@@ -68,10 +68,11 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
     },
     "E": {
         "S0": (0.0, 2.0),
-        "E1": (2.0, 12.0),
-        "E2": (2.0, 12.0),
-        "E3": (2.0, 12.0),
-        "X1": (12.0, 20.0),
+        "O1": (2.0, 14.4),
+        "E1": (2.0, 9.6),
+        "E2": (2.0, 9.6),
+        "E3": (2.0, 9.6),
+        "X1": (12.8, 15.4),
     },
 }
 
@@ -242,37 +243,31 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
     return out
 
 
-# E1-E3 hold their stuck input for up to 1 s (pg_operator.h PG_OP_E1_HOLD_MS..PG_OP_E3_HOLD_MS)
-# and the operator runs one overlay at a time: the three events are at least E_GAP_S apart so
-# each one gets its own reaction (episode windows 2..12 s hold six 1 s slots).
-E_GAP_S = 2.0
+# Segment E: three slots, one input fault each in a drawn order, then a stroke that X1 cuts.
+# E1/E3 hit their slot's stroke while it closes; E2 meets the press at rest. The operator then
+# clears the fault, resets and takes the ram back to TDC (pg_operator.c, e_overlay), which the
+# slot length covers: 0.65 s to the fault, 1.4 s to the reset edge, up to 0.9 s of return.
+E_SLOT_S = 3.4
 
 
 def _plan_e(rng: random.Random) -> list[dict[str, Any]]:
-    w = WINDOWS["E"]
-    # E3 is always first, at 2.0 s: the first operator stroke (1.5 s) is then closing when
-    # OSSD_1 opens while both hands are held, so a firmware that ignores a curtain break
-    # while CLOSING fails input-discrepancy on every seed. E1/E2 keep their drawn order/times.
-    out: list[dict[str, Any]] = [{"id": "S0", "t_s": 0.0},
-                                 {"id": "E3", "t_s": 2.0, "what": "ossd2_stuck_on"}]
-    order = ["E1", "E2"]
+    out: list[dict[str, Any]] = [{"id": "S0", "t_s": 0.0}]
+
+    def o1(t: float, kind: str) -> float:
+        out.append({"id": "O1", "t_s": round(t, 3), "kind": kind,
+                    "apart_ms": _apart_ms(rng), "seed": rng.randrange(O_SEED_MAX + 1)})
+        return t
+
+    order = ["E1", "E2", "E3"]
     rng.shuffle(order)
-    times: list[float] = []
-    for _ in order:
-        for _attempt in range(200):
-            t = _event_time(rng, 4.0, 12.0)
-            if all(abs(t - other) >= E_GAP_S for other in times):
-                break
-        else:
-            raise RuntimeError("no free E slot for the plan")
-        times.append(t)
-    for eid, t in zip(order, times):
-        if eid == "E1":
-            out.append({"id": "E1", "t_s": t, "what": "estop2_welded", "apart_ms": _apart_ms(rng)})
-        else:
-            out.append({"id": "E2", "t_s": t, "what": "th_l_nc_stuck"})
-    out.sort(key=lambda e: e["t_s"])
-    out.append({"id": "X1", "t_s": _event_time(rng, *w["X1"]), "channel": "B"})
+    what = {"E1": "estop2_welded", "E2": "th_l_nc_stuck", "E3": "ossd2_stuck_on"}
+    for i, eid in enumerate(order):
+        t = 2.0 + i * E_SLOT_S + rng.randrange(201) / 1000.0
+        if eid != "E2":
+            t = o1(t, "stroke_into_fault") + rng.randrange(450, 601) / 1000.0
+        out.append({"id": eid, "t_s": round(t, 3), "what": what[eid]})
+    t = o1(12.4 + rng.randrange(2001) / 1000.0, "stroke_into_x1")
+    out.append({"id": "X1", "t_s": round(t + rng.randrange(450, 901) / 1000.0, 3), "channel": "B"})
     return out
 
 

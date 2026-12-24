@@ -591,6 +591,7 @@ static void run(uint32_t n)
 static void press_down_to_bdc(void)
 {
     pg_press_down_cmd(&pr, 0, true);
+    pg_press_down_cmd(&pr, 1, true);
     for (unsigned i = 0; i < 60u * PG_STEP_US && pr.p < PG_BDC_MM; i++) {
         pg_press_step(&pr);
         ticks++;
@@ -705,9 +706,10 @@ static void press_mute_zone_takes_600_ms_at_slow_speed(void)
 static void press_single_valve_stops_in_the_stopping_curve(void)
 {
     press_reset();
-    /* The spec gives no opening time for an up valve, so the ram is pushed down by A's down valve
-     * and kept from returning by A alone; A's spool switch is the one checked. The plant has
-     * already seen A on and off before the stroke, so the stroke's opening is the 2 ms flash. */
+    /* The two valves sit in series: B stays open, A alone stops the ram, and A's spool switch is
+     * the one checked. The plant has already seen A on and off before the stroke, so the
+     * stroke's opening is the 2 ms flash. */
+    pg_press_down_cmd(&pr, 1, true);
     pg_press_down_cmd(&pr, 0, true);
     run(20);
     pg_press_down_cmd(&pr, 0, false);
@@ -724,7 +726,7 @@ static void press_single_valve_stops_in_the_stopping_curve(void)
      * 2 ms bounce-free delay */
     run(17);
     CHECK_EQ(ticks - t_off, PG_VALVE_CLOSE_US / 1000u + PG_SPOOL_US / 1000u);
-    CHECK_EQ(pg_press_spool(&pr, 1), 0);
+    CHECK_EQ(pg_press_spool(&pr, 1), 1);
     CHECK_EQ(pg_press_valve_closed(&pr, 0), PG_IN_VALVE_A_CLOSED);
     CHECK_EQ(pg_press_spool(&pr, 0), 0);
     printf("%s: spool switch closed %u ms after the command\n", current, ticks - t_off);
@@ -737,6 +739,30 @@ static void press_single_valve_stops_in_the_stopping_curve(void)
     printf("%s: stop after %.2f mm and %u ms\n", current, stop_mm, stop_ms);
     CHECK_NEAR(stop_mm, 10.0, 0.2);
     CHECK_NEAR((double)stop_ms, 65.0, 2.0);
+    PASS();
+}
+
+static void press_one_open_valve_moves_nothing(void)
+{
+    for (unsigned ch = 0; ch < 2u; ch++) {
+        press_reset();
+        pg_press_down_cmd(&pr, ch, true);
+        run(500);
+        CHECK_EQ(pg_press_spool(&pr, ch), 1);
+        CHECK_NEAR(pr.p, 0.0, 0.0);
+        CHECK_NEAR(pr.v, 0.0, 0.0);
+    }
+    PASS();
+}
+
+static void press_spool_switches_are_on_from_power_up(void)
+{
+    press_reset();
+    for (unsigned i = 0; i < 5u; i++) {
+        CHECK_EQ(pg_press_inputs(&pr, &ctx) & (PG_IN_VALVE_A_CLOSED | PG_IN_VALVE_B_CLOSED),
+                 PG_IN_VALVE_A_CLOSED | PG_IN_VALVE_B_CLOSED);
+        run(1);
+    }
     PASS();
 }
 
@@ -1466,6 +1492,10 @@ static void op_o2_hand_through_curtain(void)
             CHECK(p_before >= 60.0 && p_before <= 340.0);
             CHECK(v_before > 0.0);
         }
+        if (r.saw_curtain && !r.saw_hand) {
+            /* only the curtain may stop the ram: both buttons stay pressed until the hand is in */
+            CHECK(op_hands_start(r.last_in));
+        }
     }
     CHECK(r.saw_curtain);
     CHECK(r.saw_hand);
@@ -1649,6 +1679,9 @@ static void op_o8_estop_and_reset_held_1s(void)
         if (down_before && !r.ctl.down && estop_on == 0u) {
             estop_on = t;
         }
+        if (estop_on != 0u && t < estop_on + PG_OP_O8_HANDS_MS) {
+            CHECK(op_hands_start(r.last_in)); /* only the e-stop may stop the ram */
+        }
         if (estop_on != 0u && (r.last_in & PG_IN_RESET) != 0u && reset_start == 0u) {
             reset_start = t;
         }
@@ -1714,6 +1747,55 @@ static void op_e2_th_l_nc_stuck(void)
     PASS();
 }
 
+/* Each E event ends with the full way out of the fault, in this order: both contacts open, both
+ * closed, a two-hand start before the reset, the reset, and only then the reset edge. */
+static void op_e_events_clear_the_fault_and_try_a_start_first(void)
+{
+    static const struct {
+        uint8_t id;
+        uint16_t a;
+        uint16_t b;
+        const char *name;
+    } rows[] = {{PG_OP_E1, PG_IN_ESTOP_1, PG_IN_ESTOP_2, "elem=E1"},
+                {PG_OP_E3, PG_IN_OSSD_1, PG_IN_OSSD_2, "elem=E3"}};
+
+    for (unsigned k = 0; k < 2u; k++) {
+        struct op_run r;
+        struct pg_op_event ev = {.t_ms = 2000u, .id = rows[k].id, .apart_ms = 0u, .seed = 0u};
+        uint32_t disagree = 0u, open = 0u, closed = 0u, tried = 0u, reset = 0u;
+
+        op_run_init(&r, &ev, 1u);
+        for (uint32_t t = 0; t <= 4000u; t++) {
+            uint16_t in;
+
+            op_run_step(&r, t);
+            in = r.last_in;
+            if (t == 2100u) {
+                CHECK(op_hands_start(in)); /* the buttons are still held in the fault */
+            }
+            if (disagree == 0u && (in & rows[k].a) == 0u && (in & rows[k].b) != 0u) {
+                disagree = t;
+            } else if (disagree != 0u && open == 0u && (in & (rows[k].a | rows[k].b)) == 0u) {
+                open = t;
+            } else if (open != 0u && closed == 0u && (in & rows[k].a) != 0u && (in & rows[k].b) != 0u) {
+                closed = t;
+            } else if (closed != 0u && tried == 0u && op_hands_start(in)) {
+                tried = t;
+            } else if (tried != 0u && reset == 0u && (in & PG_IN_RESET) != 0u) {
+                reset = t;
+                CHECK((in & (PG_IN_TH_L_NO | PG_IN_TH_R_NO)) == 0u);
+            }
+        }
+        CHECK_EQ(disagree, 2050u);
+        CHECK_EQ(open - disagree, PG_OP_E_HOLD_MS);
+        CHECK(closed > open && tried > closed && reset > tried);
+        CHECK(op_log_has(&r.log, "locked_start"));
+        CHECK(op_log_has(&r.log, "fault_reset"));
+        CHECK(op_log_has(&r.log, rows[k].name));
+    }
+    PASS();
+}
+
 static void op_e3_ossd2_stuck_on(void)
 {
     struct op_run r;
@@ -1769,7 +1851,7 @@ static void op_faults_apply(void)
     PASS();
 }
 
-/* Two stuck-input overlays 500 ms apart (E3's hold is 800 ms): the second waits for the first
+/* Two stuck-input overlays 500 ms apart (E3 runs for well over a second): the second waits for the first
  * and still fires, it is not lost. */
 static void op_overlay_waits_for_the_running_one(void)
 {
@@ -1785,10 +1867,10 @@ static void op_overlay_waits_for_the_running_one(void)
     }
     CHECK(op_log_has(&r.log, "stuck bit=OSSD_2 state=on"));
     CHECK(op_log_has(&r.log, "stuck bit=ESTOP_2 state=on"));
-    /* the second event was logged when it ran, after the first overlay's 800 ms hold */
+    /* the second event was logged when it ran, after the first overlay's hold */
     for (int i = 0; i < r.log.n; i++) {
         if (strstr(r.log.lines[i], "ESTOP_2") != NULL) {
-            CHECK(r.log.t[i] >= 1000u + 50u + 800u);
+            CHECK(r.log.t[i] >= 1000u + PG_OP_E_LEAD_MS + PG_OP_E_HOLD_MS);
         }
     }
     PASS();
@@ -1821,6 +1903,8 @@ static const struct {
     {"press_normal_cycle_reaches_speed_marks", press_normal_cycle_reaches_speed_marks},
     {"press_mute_zone_takes_600_ms_at_slow_speed", press_mute_zone_takes_600_ms_at_slow_speed},
     {"press_single_valve_stops_in_the_stopping_curve", press_single_valve_stops_in_the_stopping_curve},
+    {"press_one_open_valve_moves_nothing", press_one_open_valve_moves_nothing},
+    {"press_spool_switches_are_on_from_power_up", press_spool_switches_are_on_from_power_up},
     {"press_curtain_ossds_off_after_8_ms", press_curtain_ossds_off_after_8_ms},
     {"press_inputs_name_the_bits", press_inputs_name_the_bits},
     {"press_bundle", press_bundle},
@@ -1845,6 +1929,7 @@ static const struct {
     {"operator O8 estop_and_reset_held_1s", op_o8_estop_and_reset_held_1s},
     {"operator E1 estop2_stuck_closed", op_e1_estop2_stuck_closed},
     {"operator E2 th_l_nc_stuck", op_e2_th_l_nc_stuck},
+    {"operator E events clear_the_fault_and_try_a_start_first", op_e_events_clear_the_fault_and_try_a_start_first},
     {"operator E3 ossd2_stuck_on", op_e3_ossd2_stuck_on},
     {"operator_skipped_without_stroke", op_skipped_without_stroke},
     {"operator_table_loads_from_words", op_table_loads_from_words},

@@ -7,3 +7,5 @@ report-app/dist/
 .git-credentials
 .netrc
 __pycache__/
+trusted/tests/pg_trace
+trusted/tests/test_main
