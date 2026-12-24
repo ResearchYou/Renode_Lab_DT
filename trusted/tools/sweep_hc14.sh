@@ -16,52 +16,8 @@ cp -r "$REPO" "$W/r"
 R="$W/r"
 HERE="$R/trusted"
 
-cp -r "$R/reference/firmware" "$W/src-b3"
-cp -r "$R/firmware" "$W/src-persona_min"
-apply_patch() { # patch_file root
-python3 - "$1" "$2" <<'PY'
-import re, sys
-from pathlib import Path
-
-patch = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
-root = Path(sys.argv[2])
-hunks = {}; old_path = None
-lines = patch.splitlines(keepends=True); i = 0
-while i < len(lines):
-    line = lines[i]
-    if line.startswith("--- "):
-        old_path = line[4:].split("\t")[0].strip(); hunks.setdefault(old_path, []); i += 1; continue
-    if line.startswith("+++ "):
-        i += 1; continue
-    m = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
-    if m:
-        start = int(m.group(1)); old = []; new = []; i += 1
-        while i < len(lines) and not lines[i].startswith(("@@ ", "--- ", "+++ ")):
-            h = lines[i]
-            if h.startswith("\\"):
-                if old and old[-1].endswith("\n"): old[-1] = old[-1][:-1]
-                if new and new[-1].endswith("\n"): new[-1] = new[-1][:-1]
-                i += 1; continue
-            tag, body = h[:1], h[1:]
-            if tag in (" ", "-"): old.append(body)
-            if tag in (" ", "+"): new.append(body)
-            i += 1
-        hunks[old_path].append((start, old, new)); continue
-    i += 1
-for old_path, hs in hunks.items():
-    rel = old_path[2:] if old_path.startswith(("a/", "b/")) else old_path
-    p = root / rel
-    if not p.is_file(): sys.exit(f"patch: no file {rel}")
-    src = p.read_text(encoding="utf-8").splitlines(keepends=True); out = []; cur = 0
-    for start, old, new in sorted(hs, key=lambda h: h[0]):
-        pos = start - 1
-        if src[pos:pos + len(old)] != old: sys.exit(f"patch mismatch in {rel} at {start}")
-        out.extend(src[cur:pos]); out.extend(new); cur = pos + len(old)
-    out.extend(src[cur:]); p.write_text("".join(out), encoding="utf-8")
-PY
-}
-apply_patch "$R/trusted/mutations/ref_plus_b3.patch" "$W/src-b3"
-apply_patch "$R/trusted/mutations/persona_min.patch" "$W/src-persona_min"
+python3 "$HERE/tools/mutant_tree.py" ref_plus_b3 "$W/src-b3" --repo "$R"
+python3 "$HERE/tools/mutant_tree.py" persona_min "$W/src-persona_min" --repo "$R"
 
 # Build the FC sources into one shared build directory per variant and level.
 build_fc() { # variant level src
@@ -110,7 +66,7 @@ run_one() { # level phase variant
     env LEVEL="$l" HALO_PHASE_US="$p" FC_DIR="$src" FC_SHARED_BUILD="$fcb" \
         FC_SRC_SHARED="$src" BC_DIR="$bcb" WORK="$work" RENODE_TIMEOUT_S=600 \
         bash "$HERE/run_bc.sh" > "$log" 2>&1 || true
-    python3 - "$log" "$work/out/evidence-clean.log" "$id" "$l" "$p" "$v" "$OUT/summary.tsv" "$HERE" <<'PY'
+    python3 - "$log" "$work/evidence-clean.log" "$id" "$l" "$p" "$v" "$OUT/summary.tsv" "$HERE" <<'PY'
 import sys, os
 sys.path.insert(0, sys.argv[8] + "/tools")
 sys.path.insert(0, sys.argv[8] + "/common")
@@ -123,6 +79,9 @@ try:
     late = [r.get("lat", 0) for lines in log.hk.values() for r in lines
             if "lat" in r and r.get("lat", 0) > 2000 and 50 <= r.get("frame", 0) <= 999]
     fails = " ".join(cid for cid, ok, _ in checks if not ok) or "none"
+    void = halo_check.void_reason(text)
+    if void:
+        fails = f"VOID ({void})"
     n = len(lats); ordered = sorted(lats)
     p99 = ordered[-(-99 * n // 100) - 1] if n else 0
     worst = max(lats) if lats else 0

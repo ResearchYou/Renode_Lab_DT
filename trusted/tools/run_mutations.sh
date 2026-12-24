@@ -17,71 +17,17 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"     # trusted/
 REPO="$(cd "$HERE/.." && pwd)"
-EXPECTED="$HERE/mutations/EXPECTED"
 WORK="${MUT_WORK:-/tmp/halo-mut}"
 PAR="${MUT_PAR:-2}"
 # raw_science streams raw frames, so its Renode run can exceed the 300 s wall cap once the
 # reference also pays the calibration/CRC work; allow mutation runs 600 s.
 export RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-600}"
 
-if [ ! -s "$EXPECTED" ]; then
-    echo "run_mutations.sh: no $EXPECTED" >&2
-    exit 2
-fi
-
-names=()
-expects=()
-sometimes=()
-while read -r name verdict rest || [ -n "${name:-}" ]; do
-    [ -n "${name:-}" ] || continue
-    # One line per row: "NAME L2 FAIL: <must-fail ids> [sometimes: <some-phase ids> (why)]"
-    # or "NAME L2 SURVIVES (defect): <why>". `sometimes:` checks may appear in a run's got list
-    # but are not required; every must-fail id is required and nothing else may fail.
-    must="${rest%%sometimes:*}"
-    ids="$(printf '%s %s' "$verdict" "$must" | sed -n 's/^L[12] FAIL: *//p')"
-    if [ "$ids" = "-" ] || [ "$ids" = "none" ]; then
-        ids=""
-    fi
-    ids="$(printf '%s' "$ids" | xargs 2>/dev/null || true)"
-    some=""
-    case "$rest" in
-        *sometimes:*)
-            some="$(printf '%s' "$rest" | sed 's/.*sometimes: *//; s/(.*//')"
-            some="$(printf '%s' "$some" | xargs 2>/dev/null || true)"
-            ;;
-    esac
-    names+=("$name")
-    expects+=("$ids")
-    sometimes+=("$some")
-done < "$EXPECTED"
-
 if [ "$#" -gt 0 ]; then
     selected=("$@")
 else
-    selected=("${names[@]}")
+    mapfile -t selected < <(python3 "$HERE/tools/matrix_rows.py" names)
 fi
-
-lookup() {
-    local want="$1" i
-    for i in "${!names[@]}"; do
-        if [ "${names[$i]}" = "$want" ]; then
-            printf '%s' "${expects[$i]}"
-            return 0
-        fi
-    done
-    return 1
-}
-
-lookup_some() {
-    local want="$1" i
-    for i in "${!names[@]}"; do
-        if [ "${names[$i]}" = "$want" ]; then
-            printf '%s' "${sometimes[$i]}"
-            return 0
-        fi
-    done
-    return 1
-}
 
 rm -rf "$WORK"
 mkdir -p "$WORK"
@@ -108,41 +54,13 @@ fi
 export FC_SHARED_BUILD FC_SRC_SHARED
 
 run_one() { # name
-    local name="$1" ids some dir="$WORK/fc-$name" log="$WORK/log-$name.txt"
-    local rc=0
-    ids="$(lookup "$name")" || { echo "run_mutations.sh: unknown name: $name" >&2; return 2; }
-    some="$(lookup_some "$name" || true)"
+    local name="$1" dir="$WORK/fc-$name" log="$WORK/log-$name.txt" rc=0
     if ! python3 "$HERE/tools/mutant_tree.py" "$name" "$dir" --repo "$REPO"; then
         return 2
     fi
-    LEVEL=2 FC_DIR="$dir" BC_DIR="$BC_SHARED" WORK="$WORK/work-$name" bash "$HERE/run_bc.sh" > "$log" 2>&1 || rc=$?
-    local got exp
-    got="$(sed -n '/^== checks/,$p' "$log" | awk -F: '$2 ~ /^ FAIL/ {gsub(/ /, "", $1); printf "%s%s", sep, $1; sep=" "}')"
-    exp="$ids"
-    if [ -n "$some" ]; then
-        exp="${ids:+$ids }sometimes: $some"
-    fi
-    local ok=1 id
-    for id in $ids; do
-        case " ${got} " in *" $id "*) ;; *) ok=0 ;; esac
-    done
-    for id in $got; do
-        case " ${ids} ${some} " in *" $id "*) ;; *) ok=0 ;; esac
-    done
-    if [ "$got" = "" ] && [ "$ids" = "" ] && [ -z "$some" ]; then
-        ok=1
-    fi
-    if [ "$ok" = 1 ] && [ -z "$ids" ] && [ -n "$got" ]; then
-        ok=1  # only sometimes checks failed: no must-fail required
-    fi
-    if [ "$ok" = 1 ]; then
-        printf "MUTATION %s: expected FAIL %s got FAIL %s MATCH\n" "$name" "${exp:-none}" "${got:-none}" \
-            > "$WORK/result-$name.txt"
-    else
-        printf 'MUTATION %s: expected FAIL %s got FAIL %s MISMATCH\n' "$name" "${exp:-none}" "${got:-none}" \
-            > "$WORK/result-$name.txt"
-    fi
-    return 0
+    LEVEL=2 FC_DIR="$dir" BC_DIR="$BC_SHARED" WORK="$WORK/work-$name" bash "$HERE/run_bc.sh" > "$log" 2>&1 || true
+    python3 "$HERE/tools/matrix_rows.py" verdict "$name" "$log" > "$WORK/result-$name.txt" || rc=$?
+    [ "$rc" -ne 2 ] # 1 is a MISMATCH, counted below
 }
 
 rc=0
