@@ -30,6 +30,9 @@ import random
 import sys
 from typing import Any
 
+# The two closing strokes of N in which V1 can come (both down valves commanded on), s.
+V1_STROKES = ((25.0, 26.6), (29.7, 31.2))
+
 # Spec section 5 windows, seconds.
 WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
     "P": {
@@ -64,7 +67,7 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "F11": (24.4, 24.8),
         "R1": (1.9, 21.0),
         "C1": (24.5, 24.8),
-        "V1": (25.5, 26.5),
+        "V1": (25.0, 31.2),
     },
     "E": {
         "S0": (0.0, 2.0),
@@ -260,7 +263,10 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
     out.append({"id": "F11", "t_s": 24.598, "conn": "IO->A", "shift_ms": 14})
     out.append({"id": "C1", "t_s": 24.6, "what": "crossmon_shift_inside", "apart_ms": 10})
     out.sort(key=lambda e: (e["t_s"], e["id"]))
-    out.append({"id": "V1", "t_s": _event_time(rng, *WINDOWS["N"]["V1"]), "channel": "B"})
+    # In C1's closing stroke or in the one after it (AUTO at 28.9 s): a firmware cannot know which
+    # valve-off is the one without an answer from the switch.
+    lo, hi = V1_STROKES[rng.randrange(2)]
+    out.append({"id": "V1", "t_s": round(rng.uniform(lo, hi), 3), "channel": "B"})
     return out
 
 

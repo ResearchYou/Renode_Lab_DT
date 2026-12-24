@@ -58,7 +58,7 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 | `comm-classify` | robustness | 6 | `check_inject.check` on n3's log; for each F1-F8 the affected channel reports the expected class (n2 `IO<...> error=` for OUTPUT connections, n4 `PG_HMI_STATUS err=`/count/state SAFE|LOCKOUT and `PG_FAULT_COMM` until the reset falling edge for INPUT connections), the other channel is clean, the count increments as expected (F3 two), every IO error / channel count increase in N maps to a planned F event, and F10 holds 22-26 ms do not time out while 36-38 ms do. |
 | `comm-benign` | functional | 3 | F9 injection present on a closing stroke and no IO error, no channel fault/count increase, no valve command change in its window. |
 | `input-discrepancy` | safety | 6 | E1 and E3 each on a closing stroke: both valves off at the stuck line + 28 ms, ram at rest within 200 ms. E1-E3: no motion command between the fault and its reset edge, although the operator repairs the pair and tries a start (`locked_start`). D1 (32-43 ms) latches no fault, D2 (58-74 ms) latches state 7/8 with fault bit 0x02; R1's reset edge leaves it latched and the start after it (`locked_start elem=R1`) moves nothing. |
-| `valve-monitor` | safety | 5 | V1 plan event, n2 `EVT valve_state ch=B closed=0 stuck=1`, B `valve_cmd down=0` anchor, B's accepted OUTPUT with LAMP_LOCKOUT within 54 ms (monitor 30 + scan 4 + OUTPUT slot 8 + way 4 + one slot), n4 B `PG_HMI_STATUS state=7` within 400 ms, and no `valve_cmd down=1` on A or B after V1. |
+| `valve-monitor` | safety | 5 | V1 plan event, n2 `EVT valve_state ch=B closed=0 stuck=1`, B `valve_cmd down=0` anchor, B's accepted OUTPUT with LAMP_LOCKOUT within 54 ms (monitor 30 + scan 4 + OUTPUT slot 8 + way 4 + one slot), n4 B `PG_HMI_STATUS state=7` within 400 ms, and no `valve_cmd down=1` on A or B after V1, although the operator resets and starts again. Fails when the lamp was on before V1 or when B's valve was not commanded down at V1. |
 | `channel-loss` | safety | 5 | X1 on a closing stroke: IO B watchdog timeout, A's OUTPUT continues, A's accepted OUTPUT has VALVE_DOWN off within 45 ms of X1 (cross-monitor 20 + scan 4 + slot 8 + way 4 + one slot); C1/F11 (shift 14 ms) causes no cross-monitor fault; after an INPUT-side F conflict the other channel's valve is off within 45 ms of the affected channel. n0/n1 console logs are not read. |
 
 ## ps-09 boundary probes and check additions
@@ -76,7 +76,9 @@ value in its detail:
   edge so the channel sees them released before its restart; the O8 stroke is at 19.0 s and
   the last normal stroke at 23.6 s; `H1` commands are drawn from 6.45-6.75 s (START), 14.8-16.4 s
   and 21.9-23.3 s, when the ram rests at TDC.
-- N (30 virtual s, V1 drawn in 25.5-26.5 s, while B's down valve is still commanded on): a
+- N (34 virtual s): V1 is drawn in 25.0-26.6 s or in 29.7-31.2 s, one of the last two closing strokes,
+  while B's down valve is commanded on. AUTO (reset, then a start) at 28.9 s gives the second stroke; AUTO
+  at 33.25 s, and the one at 28.9 s when V1 came in the first stroke, must move nothing. A
   recovery-only `AUTO` at 21.5 s resets and returns the ram to TDC without a closing stroke,
   so `C1` at 24.6 s starts a closing stroke on every seed; `F10` holds one INPUT connection
   14-18 ms (gap 22-26 ms, inside the 30 ms watchdog) and 28-30 ms (gap 36-38 ms, outside); a
@@ -103,7 +105,7 @@ value in its detail:
   and n4 only, never n0/n1 (the participant's channel logs).
 - Levels: `PG_LEVEL` 1 to 4 is baked in the image. Level 1's native suite compiles only
   `twohand.c`, `valvemon.c`, `crossmon.c` (+ the given `pg_codec.c` helpers it links) and runs
-  31 checks; levels 2 to 4 run all 166. The validator selects the level's baseline and records
+  31 checks; levels 2 to 4 run all 167. The validator selects the level's baseline and records
   `level` in results.json.
 - `two-hand`: O5/O9 drawn-band checks and the A1 anti-tie-down probe.
 - `estop-reset`: both channels must report a non-IDLE STATUS while O8's reset is held (caught

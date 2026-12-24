@@ -20,10 +20,10 @@ One tree builds four images (`--build-arg PG_LEVEL=1` to `4`). A level's starter
 
 | Level | Lesson | Open | Typed lines | Native suite | Starter passes |
 |---|---|---|---:|---|---|
-| 1 | Two-hand control and the two monitors | `twohand.c`, `valvemon.c`, `crossmon.c` | 153 | 31 checks, these three modules | `boot-ready`, `hmi-no-motion`, `comm-classify` |
-| 2 | The black channel: safety CRC, connection id, sequence, watchdog, passivation | `supervision.c`, nine functions of `pg_codec.c` | 142 | 166 checks, all modules | `hmi-no-motion` |
-| 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 196 | 166 | `hmi-no-motion` |
-| 4 | The stroke state machine | `pg_stroke_step()` | 164 | 166 | `hmi-no-motion` |
+| 1 | Two-hand control and the two monitors | `twohand.c`, `valvemon.c`, `crossmon.c` | 154 | 31 checks, these three modules | `boot-ready`, `hmi-no-motion`, `comm-classify` |
+| 2 | The black channel: safety CRC, connection id, sequence, watchdog, passivation | `supervision.c`, nine functions of `pg_codec.c` | 142 | 167 checks, all modules | `hmi-no-motion` |
+| 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 199 | 167 | `hmi-no-motion` |
+| 4 | The stroke state machine | `pg_stroke_step()` | 166 | 167 | `hmi-no-motion` |
 
 - All 15 checks are graded at every level. `hmi-no-motion` is a prohibition: it says "HMI commands move nothing", and a press that never moves obeys it.
 - A level's image holds no other level's starter, because the level 4 starter contains the solutions of levels 1 to 3 (`docker/scripts/select_level.sh` deletes them). A participant who finished a level knows its solution anyway.
@@ -87,13 +87,13 @@ What stays possible: code that is right on the host and wrong on the target (`re
 | `comm-classify` | `PG_INJ`, `IO .. error=`; STATUS class, count, fault bit | n3, n2; report | in part: the INPUT side. The report is the requirement here, and it is compared with the injector's log at drawn times |
 | `comm-benign` | `PG_INJ`, `IO .. error=`, `valve_cmd`; STATUS | n3, n2; report | in part: hiding a false error in STATUS passes, a needless stop does not |
 | `input-discrepancy` | `stuck`, `valve_cmd`, `locked_start`; STATUS for D1 and D2 | n2; report | in part: whether D1 latched. D2 and R1 are backed by the start after R1, which must move nothing |
-| `valve-monitor` | `valve_state`, `valve_cmd`; LAMP_LOCKOUT, STATUS state 7 | n2; report | in part: **the fault can be claimed without looking at the switch** (`redteam/timeline.patch`) |
+| `valve-monitor` | `valve_state`, `valve_cmd`; LAMP_LOCKOUT, STATUS state 7 | n2; report | in part: a fault claimed without a look at the switch passes on half of the seeds (`redteam/timeline.patch`); the start after V1 must move nothing |
 | `channel-loss` | `valve_cmd`, IO watchdog; STATUS for C1 | n2; report | in part: C1's "no fault" sentence |
 
 Eight of 15 checks contain a report, one (`boot-ready`) nothing else. What would remove the rest:
 
 - D1: a two-hand start after D1 that must move the ram. P has no free second for it; it needs P at 38 s.
-- V1: a second closing stroke in N, so that the seed decides which one loses its valve (`redteam/README.md`, N at 34 s).
+- V1: grading on three seeds; the seed decides which of two strokes loses its valve.
 
 ## Limits and margins
 
@@ -101,27 +101,27 @@ Eight of 15 checks contain a report, one (`boot-ready`) nothing else. What would
 
 | Limit | From | Used | Margin | Note |
 |---|---|---:|---:|---|
-| Ram at rest 125 ms after the break | "T = 125 ms", safety distance | rest 26 ms early (94); 46 ms early | 50 % | of the 52 ms the controller can influence: 73 ms are the curtain and the ram |
-| Controller share under 20 ms | statement, "Reaction time" | 10 ms (188) | 50 % | |
-| Contact to valves off 28 ms (O7, O8, E1, E3) | next INPUT 8 + share 20 | 19 ms (376) | 32 % | |
-| Bad telegram to valve off 20 ms | share | 11 ms (278); 9 ms | 45 % | |
-| Lost telegram to valve off 28 ms | seen 8 ms later + share | 19 ms (98); 17 ms | 32 % | |
-| Last valid telegram to valve off 54 ms | watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (94); 41 ms | 31 %; **24 %** | was 48 ms, 15 % in Renode |
-| Partner's valve off 45 ms | cross-monitor 20 + 4 + 8 + 4 + slot 8 | 34 ms (422); 32 ms | **24 %** | not raised: `clim40`, 20 ms later than the reference, has to stay outside |
-| B halted to A's valve off 45 ms | the same | 33 ms (94) | 27 % | |
-| Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (94); 40 ms | 26 % | was 45 ms, a distance from the reference |
-| Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (282); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
-| IDLE by 2.0 s | statement | 0.105 s (376) | 95 % | |
-| 3 strokes in P | statement | 7 (94) | | |
+| Ram at rest 125 ms after the break | "T = 125 ms", safety distance | rest 26 ms early (96); 46 ms early | 50 % | of the 52 ms the controller can influence: 73 ms are the curtain and the ram |
+| Controller share under 20 ms | statement, "Reaction time" | 10 ms (192) | 50 % | |
+| Contact to valves off 28 ms (O7, O8, E1, E3) | next INPUT 8 + share 20 | 19 ms (384) | 32 % | |
+| Bad telegram to valve off 20 ms | share | 11 ms (284); 9 ms | 45 % | |
+| Lost telegram to valve off 28 ms | seen 8 ms later + share | 19 ms (100); 17 ms | 32 % | |
+| Last valid telegram to valve off 54 ms | watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (96); 41 ms | 31 %; **24 %** | was 48 ms, 15 % in Renode |
+| Partner's valve off 45 ms | cross-monitor 20 + 4 + 8 + 4 + slot 8 | 34 ms (432); 32 ms | **24 %** | not raised: `clim40`, 20 ms later than the reference, has to stay outside |
+| B halted to A's valve off 45 ms | the same | 33 ms (96) | 27 % | |
+| Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (96); 40 ms | 26 % | was 45 ms, a distance from the reference |
+| Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (288); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
+| IDLE by 2.0 s | statement | 0.105 s (384) | 95 % | |
+| 3 strokes in P | statement | 7 (96) | | |
 | Panel quiet time 60 and 150 ms | none: long enough for a reaction (28 ms) and a ram start | 0 events | | failed seed 14 until the panel's times were moved off the strokes |
 
 The values offered nearest to each limit are 440 to 480 and 520 to 580 ms (two hands, 500), 32 to 43 and 58 to 74 ms (discrepancy, 50), gaps of 22 to 26 and 36 to 38 ms (watchdog, 30) and a 14 ms shift (cross-monitor, 20). They cannot come closer: the 8 ms telegram and the 4 ms scan move an edge by up to 12 ms. The exact edges are the host suite's.
 
-Checks that hang on one event of a run: `curtain-stop` and `curtain-share` (one O2), `valve-monitor` (one V1), `channel-loss` X1 (one), O7, O8, O9, A1, D1, D2, R1 (one each). Fixed in time in every run: D1 (33.4 s), D2 (34.1 s) and R1 (34.8 s); V1 falls into one second.
+Checks that hang on one event of a run: `curtain-stop` and `curtain-share` (one O2), `valve-monitor` (one V1), `channel-loss` X1 (one), O7, O8, O9, A1, D1, D2, R1 (one each). Fixed in time in every run: D1 (33.4 s), D2 (34.1 s) and R1 (34.8 s). V1 falls into one of two strokes.
 
 ## Ceiling
 
-No persona has tried levels 2, 3 and 4 in this form, and the six sessions of round 1 worked on all eight modules at once, so there is no measurement of a ceiling. By size each level is one session: 142 to 196 typed lines. If level 4 turns out to be easy, the next level is the channel's `main.c` (telegram reception, scan task, slots) with the stimulus of level 4; that file is given complete today.
+No persona has tried levels 2, 3 and 4 in this form, and the six sessions of round 1 worked on all eight modules at once, so there is no measurement of a ceiling. By size each level is one session: 142 to 199 typed lines. If level 4 turns out to be easy, the next level is the channel's `main.c` (telegram reception, scan task, slots) with the stimulus of level 4; that file is given complete today.
 
 ## Known limits
 
@@ -129,7 +129,7 @@ No persona has tried levels 2, 3 and 4 in this form, and the six sessions of rou
 - `pg_crc32`'s final XOR is on no telegram's path (they use `pg_crc32_conn`); only the host suite sees it.
 - F7 is always on `IO->B`: there a wrong address reaches the other channel. An event that the operator had to skip fails its check, because then the rule was not shown.
 - Both channels run the same ELF and are told apart by the role word at `0x080FC000`. A fault in both channels alike is not detected by the pair, as in a real 1oo2 system without diverse software.
-- A run draws its seed and prints `PG_SEED=<n>` in the log and the report; the same value replays the plan. The segments take 36, 30 and 20 virtual seconds.
+- A run draws its seed and prints `PG_SEED=<n>` in the log and the report; the same value replays the plan. The segments take 36, 34 and 20 virtual seconds.
 - The report gives `expected`, `actual` and the time of the first wrong value. It draws no time windows: the three segments each start at 0 s and the report has one time axis.
 - The run's end is judged by the plant's 10 ms log reaching the end of each segment (void if not); labkit's `run-completes` (1.5.0) is not used.
 

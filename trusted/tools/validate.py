@@ -216,7 +216,7 @@ VALVE_LOCKOUT_US = 54_000
 
 
 # Virtual length of each segment, s (gen_resc_hmi.py, gen_resc_net.py, run_segments.sh).
-SEGMENT_S = {"P": 36, "N": 30, "E": 20}
+SEGMENT_S = {"P": 36, "N": 34, "E": 20}
 
 
 def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
@@ -452,8 +452,8 @@ def allowed_stop_causes(seg: Segment) -> list[tuple[int, int, str]]:
                 add(round(ev["t_s"] * 1_000_000), 50_000, 400_000, eid)
             elif eid == "V1":
                 # V1's stuck switch is seen when the valve next commands off (end of DWELL),
-                # so the lockout stop can land up to ~1.5 s after the plan time.
-                add(round(ev["t_s"] * 1_000_000), 100_000, 1_500_000, eid)
+                # so the lockout stop can land up to 1.9 s after the plan time.
+                add(round(ev["t_s"] * 1_000_000), 100_000, 2_000_000, eid)
     else:
         for t in evt_times(seg, "stuck", state="on"):
             add(t, 50_000, 450_000, "stuck input")
@@ -1516,7 +1516,18 @@ def check_valve_monitor(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
     off_cmds = [t for t, k, f in n.evts
                 if k == "valve_cmd" and f.get("ch") == "B" and f.get("down") == "0"
                 and t >= t_stuck]
-    t_anchor = off_cmds[0] if off_cmds else t_stuck
+    b_cmds = [f.get("down") for t, k, f in n.evts
+              if k == "valve_cmd" and f.get("ch") == "B" and f.get("down") is not None
+              and t < t_stuck]
+    # The IO block logs an OUTPUT word when it changes: the last one before V1 still holds.
+    early = [(t, outputs) for t, ch, outputs, _s in n.out_rx if ch == "B" and t < t_stuck][-1:]
+    if early and (early[0][1] & 0x04) != 0:
+        return False, (f"V1 at {v1['t_s']:.3f} s: channel B reported LOCKOUT (LAMP_LOCKOUT in its "
+                       f"OUTPUT) at {fmt_s(early[0][0])}, before its valve had a fault"), []
+    if not b_cmds or b_cmds[-1] != "1" or not off_cmds:
+        return False, (f"V1 at {v1['t_s']:.3f} s: valve B was not commanded down and then off "
+                       f"around the fault: the closing stroke for V1 did not run"), []
+    t_anchor = off_cmds[0]
     bound = VALVE_LOCKOUT_US
     lock = [t for t, ch, outputs, _s in n.out_rx
             if ch == "B" and t >= t_anchor and (outputs & 0x04) != 0]

@@ -70,6 +70,14 @@ def test_events_are_inside_their_windows() -> None:
                 assert lo <= e["t_s"] <= hi, (seed, seg, e)
 
 
+def test_v1_comes_in_either_closing_stroke() -> None:
+    """A claim after a fixed valve-off must be wrong on about half of the seeds."""
+    times = [GP.build_plan(seed, "N")[-1]["t_s"] for seed in range(1, 201)]
+    counts = [sum(lo <= t <= hi for t in times) for lo, hi in GP.V1_STROKES]
+    assert sum(counts) == 200
+    assert min(counts) >= 70
+
+
 def test_s0_is_first_v1_last_in_n_x1_last_in_e() -> None:
     for seed in range(1, 6):
         pn = run_cli(seed, "N")
