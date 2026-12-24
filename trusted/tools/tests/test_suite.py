@@ -41,14 +41,14 @@ CTOR = "\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n__attrib
 
 
 @pytest.mark.parametrize("body, reason", [
-    ('printf("SUMMARY pass=30 fail=0\\n"); fflush(stdout); _exit(0);', "crashed or left the program"),
+    ('printf("SUMMARY pass=31 fail=0\\n"); fflush(stdout); _exit(0);', "crashed or left the program"),
     ('char z[4096] = {1}; const char *o = getenv("PG_RPC_OUT"); if (o) (void)!write(atoi(o), z, sizeof z);',
      "does not belong to the call"),
     ("abort();", "crashed or left the program"),
 ])
 def test_a_forged_suite_result_fails_every_check(tmp_path: Path, body: str, reason: str) -> None:
     log = host_suite(firmware(tmp_path, CTOR % body), tmp_path)
-    assert log.startswith("NATIVE_SUITE passed=0 failed=30 rc=1\n")
+    assert log.startswith("NATIVE_SUITE passed=0 failed=31 rc=1\n")
     assert reason in log
 
 
@@ -93,7 +93,7 @@ def test_staging_never_writes_through_a_link(tmp_path: Path) -> None:
     assert (tmp_path / "stage/include/pressguard.h").is_file()
 
 
-@pytest.mark.parametrize("level, total", [(1, 30), (2, 166)])
+@pytest.mark.parametrize("level, total", [(1, 31), (2, 166)])
 def test_a_participant_process_that_leaves_fails_all_checks_and_not_the_suite(
         tmp_path: Path, level: int, total: int) -> None:
     log = host_suite(firmware(tmp_path, CTOR % "_exit(0);"), tmp_path, level)

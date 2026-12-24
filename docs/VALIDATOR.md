@@ -103,7 +103,7 @@ value in its detail:
   and n4 only, never n0/n1 (the participant's channel logs).
 - Levels: `PG_LEVEL` 1 to 4 is baked in the image. Level 1's native suite compiles only
   `twohand.c`, `valvemon.c`, `crossmon.c` (+ the given `pg_codec.c` helpers it links) and runs
-  30 checks; levels 2 to 4 run all 166. The validator selects the level's baseline and records
+  31 checks; levels 2 to 4 run all 166. The validator selects the level's baseline and records
   `level` in results.json.
 - `two-hand`: O5/O9 drawn-band checks and the A1 anti-tie-down probe.
 - `estop-reset`: both channels must report a non-IDLE STATUS while O8's reset is held (caught
