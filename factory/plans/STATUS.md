@@ -322,6 +322,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - To do when an audit branch's image is the one of record: point `registry-sources.yaml` at
   `~/lab-audit/<name>` and the new tag, rerun `factory/bin/registry` and `gate`.
 
+**01:58.**
+- **O1 follow-up 2 pushed (bf6bae5)**: completion rule, `run-completes` (30 checks, weight
+  47), budget 900 processor seconds. New finding, also true of `aql16`: a PLC that died after
+  28.8 s passed every check on the twin, because `poll-coverage` counted only up to the last
+  frame; fixed. A flood on a field node now fails instead of making the run void.
+  `aql16`'s batches were withdrawn before a row finished (I stopped `aql16-adv` four minutes
+  in); `aql17`, `aql17-l2`, a gate run of the reference, then `first` (26 rows, two pods) and
+  `l2` (8 rows) run from `~/lab-runs/aql17/run.sh`. Mutants: 324 rows, not launched.
+- `yk14` reference at seed 1 passes on the cluster (first YubiKey run in the kit's sandbox on
+  the shared base). `qn09` built, self-test ok.
+- `/tmp` on the relay is tmpfs with a user quota; it ran out at 01:43 and truncated O1's twin
+  logs (5 of 60 good runs looked failed). 4.7 of 7.8 GB used, nearly all by live lanes
+  (`/tmp/claude-1000` 1.2 GB, `/tmp/pytest-of-ultra` 0.9 GB). Rule added to `SWARM-COMMON.md`.
+
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
 All checks passed at 13:00: kernel 7.3.9-arch1-1, systemd 262.3, `systemd-run --user` exit 0,
