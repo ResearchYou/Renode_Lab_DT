@@ -17,10 +17,10 @@
 #define PROTO_CELLS 16
 #define PROTO_CELLS_PER_MODULE 4
 
-/* Pack model constants (spec section 5). One virtual second is one pack minute. */
+/* Pack model constants. One virtual second is one pack minute. */
 #define PROTO_CAP_A 20.0 /* rated cell capacity, Ah; one virtual second = 60 pack s */
 
-/* OCV table (spec section 5): permille of SoC and mV. Below 0 % the 0-5 % slope continues
+/* OCV table: permille of SoC and mV. Below 0 % the 0-5 % slope continues
  * (6 V per unit SoC); above 100 % the OCV stays at 4.200 V. */
 #define OCV_POINTS 13
 #define OCV_BELOW_SLOPE_MV_PER_SOC 6000.0
@@ -96,7 +96,7 @@ void limits_update(struct limits_state *l, const uint16_t mv[PROTO_CELLS],
 /* ---- protection (TODO 7) ------------------------------------------------------------------ */
 
 #define PROT_OV_MV 4200u        /* over-voltage threshold, reported cell mV */
-#define PROT_UV_MV 2850u        /* under-voltage threshold (spec section 6 F1: keep above 2.85 V) */
+#define PROT_UV_MV 2850u        /* under-voltage threshold (F1: keep above 2.85 V) */
 #define PROT_OT_DC 600          /* over-temperature threshold, 0.1 degC */
 #define PROT_OPEN_MAX_DA 500    /* never open contactors above |I| = 50 A */
 #define PROT_HOLD_MS 300u       /* comms loss holds the limit at 0 at least this long */

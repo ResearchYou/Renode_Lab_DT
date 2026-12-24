@@ -1,4 +1,4 @@
-/* VoltChain PDU link protocol (spec section 4).
+/* VoltChain PDU link protocol.
  *
  * Same framing and CRC as the chain, point to point; addr is always 0.
  * The PDU opens all contactors if it receives no LIMITS frame for 500 ms (watchdog) and never

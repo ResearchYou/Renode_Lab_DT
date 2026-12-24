@@ -99,7 +99,7 @@ static bool bms_bus_ready(uint16_t pack_10mv)
 void bms_ping_localize(struct bms *bms)
 {
     /* TODO 4: PING 1..4 with hop counters that count the hops to locate a missing module (F4);
-     * set bms->unreachable and bms->link_ok (spec sections 6 and 7). */
+     * set bms->unreachable and bms->link_ok. */
     bms->unreachable = 0;
     bms->link_ok = true;
 }
@@ -186,7 +186,7 @@ bool bms_measure(struct bms *bms, uint32_t now, struct chain_record *records, bo
 {
     /* TODO 4: SNAPSHOT then READ_ALL 2 ms later, validate records, per-module age tracking,
      * PING localisation when a module goes missing; return true when all four modules
-     * answered with fresh valid data (spec sections 6 and 7). */
+     * answered with fresh valid data. */
     (void)bms;
     (void)now;
     (void)records;
@@ -200,7 +200,7 @@ bool bms_measure(struct bms *bms, uint32_t now, struct chain_record *records, bo
 void bms_startup(struct bms *bms)
 {
     /* TODO 3: auto-address (expect 4 modules), PING 1..4, then arm the precharge state
-     * machine; the pack voltage comes from the first measurement slot (spec sections 6 and 7).
+     * machine; the pack voltage comes from the first measurement slot.
      * The starter leaves the contactors open and the limits 0. */
     bms->modules_found = 0;
     bms->pack_10mv = 0;
@@ -214,7 +214,7 @@ void bms_step(struct bms *bms, uint32_t now)
 {
     /* TODO 3: precharge state machine on the 10 ms tick: CONTACTORS 1 at 0.6 s, wait up to
      * 400 ms for the bus at 90 % of the pack; on timeout (F6) open all, wait 200 ms, retry
-     * once; then close the mains and open the precharge relay (spec sections 6 and 7).
+     * once; then close the mains and open the precharge relay.
      * The starter keeps the contactors open. */
     (void)bms;
     (void)now;
@@ -244,8 +244,7 @@ static void collect_inputs(struct bms *bms)
 static void bms_control(struct bms *bms, uint32_t at_ms)
 {
     /* TODO 5-8: after the records are in, run soc_update, limits_update, protect_update and
-     * balance_update, send STATUS and keep the limits at 0 until the data is trusted
-     * (spec section 7). The starter sends zero limits and no STATUS. */
+     * balance_update, send STATUS and keep the limits at 0 until the data is trusted. The starter sends zero limits and no STATUS. */
     (void)at_ms;
     bms->lim.dis_da = 0u;
     bms->lim.chg_da = 0u;
@@ -287,13 +286,13 @@ int16_t bms_max_temp(const struct bms *bms)
     return t;
 }
 
-/* SET_BALANCE for every module whose mask changed: mask (4 bits) and the duration in 0.1 pack
+/* SET_BALANCE for every module, renewed at each re-evaluation: mask (4 bits) and the duration in 0.1 pack
  * minute units (duration 10 = 1 pack minute = 100 physics ticks = the 1 s re-evaluation period).
  * A zero mask cancels the module's bleed. */
 void bms_send_balance(struct bms *bms)
 {
-    /* TODO 8: send SET_BALANCE for every module whose bleed mask changed: mask (4 bits) and
-     * the duration in 0.1 pack minute units (spec sections 3, 7 and 8). The starter never
+    /* TODO 8: send each module's bleed mask after every re-evaluation: mask (4 bits) and
+     * the duration in 0.1 pack minute units. The starter never
      * balances. */
     (void)bms;
 }
@@ -307,7 +306,7 @@ void bms_slot(struct bms *bms, uint32_t at_ms)
 {
     /* TODO 4-8: one 100 ms slot: SNAPSHOT + READ_ALL, validate the records, then the control
      * step; a missing or stale answer holds the limits for this round, the next slot is the
-     * re-read (spec sections 6-8). The starter does nothing. */
+     * re-read. The starter does nothing. */
     (void)bms;
     (void)at_ms;
 }
@@ -327,7 +326,7 @@ void bms_service(struct bms *bms, uint32_t now)
 void bms_limits_send(struct bms *bms)
 {
     /* TODO 6: send the current limits on the PDU link (every 100 ms, and from the 10 ms tick
-     * so the PDU watchdog never trips, spec sections 4 and 7). The starter sends 0/0. */
+     * so the PDU watchdog never trips). The starter sends 0/0. */
     pdu_send_limits(bms->lim.dis_da, bms->lim.chg_da);
 }
 

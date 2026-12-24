@@ -1,4 +1,4 @@
-/* VoltChain chain protocol (spec section 3).
+/* VoltChain chain protocol.
  *
  * Frame: 0xA5 | len | cmd | addr | payload (len - 2 bytes) | crc16, high CRC byte first.
  * len counts cmd, addr and payload. CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no
