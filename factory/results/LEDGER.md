@@ -2442,3 +2442,10 @@ two are still queued.
 Nothing dispatched: three run-heavy workers are out, which is the limit set at 16:55. Queue
 for the next free slots: sp12, bms11 (brief to write after Cristian's runs), hc14 (brief to
 write after the HALO matrix), ps11, vg05 (after the VanGate review).
+
+bms10 reviewer runs complete (17:34): Cristian's r01 (10 of 15 in round 1) and r03 (14 of
+15) are both 14 of 15 on `bms:bms10`, failing `balancing` ("cell 13 (module 4) not bled
+through the rest window"), a real fault; no mismatch. So of five firmwares that round 1
+marked down for the replay, two were complete and three had one real fault each. bms11
+(`w15-bms11.txt`) applies the void-run patch, adds a phase knob and the reference at 20
+phases (the scenario draws nothing today), and reruns these five as fixtures.
