@@ -312,7 +312,7 @@ def _check(check: dict[str, Any], windows: list[dict[str, Any]] | None = None) -
     judged = check.get("passed")
     if judged is None:
         state = "not-judged"
-        label = "not judged"
+        label = "not run" if check.get("not_run") else "not judged"
     elif judged:
         state = "pass"
         label = "PASS"
