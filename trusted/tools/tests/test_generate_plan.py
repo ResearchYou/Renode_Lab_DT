@@ -273,3 +273,10 @@ def test_every_seed_attacks_the_participants_receiver_with_each_error_class() ->
         for fid, c in conn.items():
             seen.setdefault(fid, set()).add(c)
     assert all(seen[f] == set(GP.CONNS) for f in ("F1", "F2", "F3", "F4", "F5", "F6", "F9"))
+
+
+def test_the_panel_commands_come_at_random_quiet_times() -> None:
+    times = [[e["t_s"] for e in GP.build_plan(seed, "P") if e["id"] == "H1"] for seed in range(1, 41)]
+    for a, b, c in times:
+        assert 6.45 <= a <= 6.75 and 14.8 <= b <= 16.4 and 21.9 <= c <= 23.3
+    assert len({a for a, _b, _c in times}) > 20

@@ -857,9 +857,12 @@ def check_hmi_no_motion(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
     def near_op(t: int) -> bool:
         return any(abs(t - ot) <= 300_000 for ot in op_plan_times)
 
+    ended = evt_times(p, "stroke_done")
     for t_cmd, cmd in h1_sent:
+        # A stroke that just ended turns VALVE_UP off by itself (stroke_done is the plant's line).
         trans = [(t, f) for t, k, f in p.evts
-                 if k == "valve_cmd" and t_cmd <= t <= t_cmd + 60_000 and not near_op(t)]
+                 if k == "valve_cmd" and t_cmd <= t <= t_cmd + 60_000 and not near_op(t)
+                 and not (f.get("up") == "0" and any(0 <= t - d <= CONTACT_OFF_US for d in ended))]
         if trans:
             t0, f = trans[0]
             what = "down" if "down" in f else "up"
