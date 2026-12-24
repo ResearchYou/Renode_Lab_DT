@@ -1835,3 +1835,25 @@ every 40 ms for 200 ms: a 50 ms timeout never fires), counter jumps of 2 (accept
 (dropped, wrong payload), the 0x210 period in `door-routing`, and the lost frame.
 Still open from vg01: 0x110 is decoded by nobody.
 
+## hc11 review (HALO, 2ce595f on `wip/halo-hc11`; not promoted; written 03:10)
+
+Worker goal check a-j complete on images `hc11-l1/-l2`: the calibration cost is back in
+`meteo_calibrate` (about 13 ms of CPU), the link interrupt no longer runs the 4 KB CRC-32,
+reference 11 of 11 at both levels with `hk-latency` 0.6 / 0.9 ms, starter failing sets as in
+hc09 (first late frame 302 by 22.3 ms), `meteo-fresh` passes, the no-calibration starter
+fails `uplink` with the detail line at both levels, matrix 19 of 19 MATCH, a checker crash
+fixed (`halo_check.py` indexed past the command list when a run has more ACKs than commands).
+**Not accepted: the matrix matches only because two expected rows were rewritten.**
+`persona_min L2` went from `hk-deadline hk-latency` to `none`, `starter_no_lock L2` lost
+`hk-deadline hk-latency`. Read in `git diff e99d821 -- firmware/src/params.c`: the starter's
+`params_crc()` now returns a cached value, so the ACK sent from the link interrupt computes
+nothing and bug B3 (the interrupt handler does the work) no longer delays housekeeping. A
+participant who repairs two of the three bugs would score 11 of 11 at level 2. The worker
+said so in its report; the brief's 10 % targets on the starter's numbers pushed it there
+(my targets, wrong priority: the failing rows matter, not the milliseconds).
+hc12 (brief `20261224/briefs/w11-hc12.txt`, after the restart): on-demand CRC in the starter
+again, `persona_min` and `starter_no_lock` must fail what they failed in e99d821.
+`halo/recovered` on the remote stays at e99d821; HALO persona round 3 waits for hc12.
+Lesson for briefs: when a task changes shipped firmware, name the mutant rows that are the
+lab's content and say they may not change; numeric targets come second.
+
