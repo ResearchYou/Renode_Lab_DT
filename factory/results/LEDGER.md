@@ -1857,3 +1857,13 @@ again, `persona_min` and `starter_no_lock` must fail what they failed in e99d821
 Lesson for briefs: when a task changes shipped firmware, name the mutant rows that are the
 lab's content and say they may not change; numeric targets come second.
 
+## Check-in 03:14
+
+No worker running (hc11 reported at 03:05; all six tasks of the night are reviewed above).
+Probe 0.2 s; token valid until 2026-12-24 11:04:09. Nothing dispatched: the engine restarts
+at 04:00 and is down for about half an hour. The PressGuard matrix was started early (03:07,
+four at a time); its first line failed by my script's fault (a trailing blank made `xargs`
+join the starter and reference lines), so starter and reference run after the 32 mutants
+(`run_sr.sh`). Then the four AquaLine runs. Morning wave after the restart: vg03, qd06,
+aql14, hc12 and persona rounds within six streams (STATUS, "what starts next").
+

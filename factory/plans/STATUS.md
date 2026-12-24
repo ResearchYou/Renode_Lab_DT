@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 03:10 (relay time).
+Last update: 2026-12-24 03:15 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -58,7 +58,7 @@ restart by themselves again.
 
 Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
 - `~/lab-runs/ps09m/run.sh`: PressGuard starter, reference and 32 mutants on `pressguard:ps09b`,
-  starts 03:38, four at a time; then `trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m/runs`
+  started 03:07, four at a time (starter and reference after the mutants, `run_sr.sh`, marker `ALLSR`); then `trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m/runs`
   in `~/lab-wt/ps`. If the matrix matches, promote `wip/ps-ps09` to `ps/recovered`.
 - `~/lab-runs/aql13rv/run4.sh`: AquaLine +45 and +90 ms, `flowstale`, `mirrorslow` on `aql13c`,
   after the matrix.
