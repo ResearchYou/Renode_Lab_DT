@@ -1,0 +1,22 @@
+# mutant  request checks it failed in the Renode runs on image yk12 (~/lab-runs/yk12, 2026-12-23)
+state_ram_only low_nonce_not_full,replay_distance_2,replay_same_seq
+ring_not_restored replay_distance_2,replay_same_seq
+counter_not_restored low_nonce_not_full
+seq_is_identity replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight
+nonce_only_identity nonce_last_byte,nonce_new_challenge,replay_stale,ring_holds_eight
+challenge_prefix nonce_last_byte,replay_stale,ring_holds_eight
+no_stale_rule replay_stale,ring_holds_eight
+stale_when_not_full low_nonce_not_full
+ring_7 ring_holds_eight
+replay_before_touch replay_no_touch
+cmd_before_crc bad_crc_unknown_cmd
+reject_counts replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight
+touch_not_required replay_no_touch
+erase_every_auth -
+reads_slot_0 low_nonce_not_full,replay_distance_2,replay_same_seq
+crc_not_checked bad_crc_replay,bad_crc_unknown_cmd
+unknown_cmd_ok unknown_cmd
+stale_boundary_low stale_boundary
+counter_stuck auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_first,auth_fresh,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary
+auth_always_replay auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary
+info_needs_touch get_info

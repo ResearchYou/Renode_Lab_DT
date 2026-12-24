@@ -1,9 +1,9 @@
-# Renode scenario: STM32F4 YubiKey-like challenge-response token
+# Renode scenario: STM32F4 YubiKey-like challenge-response token.
 #
-# A single STM32F4 Discovery board runs token firmware. A custom memory-mapped
-# MockUSBHIDHost peripheral at 0x50000000 drives fixed 64-byte HID-like reports.
-# After request 6 (AUTH_103) the host holds, the machine is reset (a power cut
-# that clears RAM), and the host resumes at request 7.
+# A single STM32F4 Discovery board runs the token firmware. The MockUSBHIDHost peripheral at
+# 0x50000000 sends the requests of /tmp/yk-run/script.txt, which harness/token_script.py
+# writes for the run's seed. The power is cut twice, one second after each power-on; the
+# host is quiet by then unless the token was too slow.
 
 include @/workspace/renode/peripherals/MockUSBHIDHost.cs
 EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
@@ -12,27 +12,47 @@ logFile @/workspace/output/renode.log true
 
 mach create "token"
 machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
-
 machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
 
-sysbus LoadELF @/workspace/build/token.elf
-macro reset "sysbus LoadELF @/workspace/build/token.elf"
+# A power cut keeps flash and loses RAM. `machine Reset` alone keeps both, so the reset macro
+# fills the RAMs with 0xA5 after the ELF is loaded again.
+macro reset
+"""
+    sysbus LoadELF @/workspace/build/token.elf
+    sysbus LoadBinary @/tmp/yk-run/ram_a5_128k.bin 0x20000000
+    sysbus LoadBinary @/tmp/yk-run/ccm_a5_64k.bin 0x10000000
+"""
+runMacro $reset
 
-sysbus.mockUsb HoldAfter 6
 sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 
 logLevel -1 sysbus.mockUsb
 logLevel 3 sysbus.flash_controller
+sysbus.mockUsb LoadScript "/tmp/yk-run/script.txt"
 
-# Trusted wear counter (yk-10): a write to FLASH_CR (offset 0x10) with SER
-# (bit 1) and STRT (bit 16) set starts a sector erase. Append one line per
-# erase to a trusted log; nothing the firmware prints is involved.
-sysbus SetHookBeforePeripheralWrite sysbus.flash_controller "if offset == 0x10 and (value & 0x10002) == 0x10002: f=open('/workspace/output/flash_erases.log','a'); f.write('erase'+chr(10)); f.close()"
+# Trusted flash evidence: every write to FLASH_CR (offset 0x10, also its single bytes) goes to
+# a log as "offset value"; harness/judge.py counts erases and programmed words from it.
+sysbus SetHookBeforePeripheralWrite sysbus.flash_controller "if offset >= 0x10 and offset < 0x14: f=open('/tmp/yk-run/flash_cr.log','a'); f.write(str(offset)+' '+str(value)+chr(10)); f.close()"
 
 echo "Starting STM32F4 mock HID security-token scenario..."
-emulation RunFor "00:00:02"
-echo "RESET NOW"
+emulation RunFor "00:00:01"
+echo "YK-FLASH-BEGIN 1"
+sysbus ReadBytes 0x08004000 16384
+echo "YK-FLASH-END 1"
+python "f=open('/tmp/yk-run/flash_cr.log','a'); f.write('mark 1'+chr(10)); f.close()"
 machine Reset
-emulation RunFor "00:00:15"
+
+emulation RunFor "00:00:01"
+echo "YK-FLASH-BEGIN 2"
+sysbus ReadBytes 0x08004000 16384
+echo "YK-FLASH-END 2"
+python "f=open('/tmp/yk-run/flash_cr.log','a'); f.write('mark 2'+chr(10)); f.close()"
+machine Reset
+
+emulation RunFor "00:00:01"
+echo "YK-FLASH-BEGIN 3"
+sysbus ReadBytes 0x08004000 16384
+echo "YK-FLASH-END 3"
+python "f=open('/tmp/yk-run/flash_cr.log','a'); f.write('mark 3'+chr(10)); f.close()"
 echo "Scenario complete"
 quit

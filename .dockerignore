@@ -3,3 +3,4 @@ output/
 .claude/
 report-app/node_modules/
 report-app/dist/
+**/__pycache__

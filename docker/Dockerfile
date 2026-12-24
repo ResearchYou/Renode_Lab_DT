@@ -49,6 +49,9 @@ RUN mkdir -p /opt/renode/svd \
        | xargs -r sed -i 's#@https://dl.antmicro.com/projects/renode/svd/STM32F40x.svd.gz#@/opt/renode/svd/STM32F40x.svd.gz#' \
     && ! grep -rq 'dl.antmicro.com/projects/renode/svd/STM32F40x' /opt/renode/platforms
 
+# The validator needs labkit 1.2.0 (void runs): stop the build on an older base image.
+RUN python3 -c "from labkit import Results; Results.infrastructure_error; Results.baseline"
+
 # Create working directories
 RUN mkdir -p /workspace/firmware /workspace/build /workspace/output /workspace/renode \
     /workspace/harness
