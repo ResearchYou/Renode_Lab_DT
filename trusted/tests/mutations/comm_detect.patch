@@ -1,6 +1,6 @@
 --- a/reference/firmware/src/scan.c
 +++ b/reference/firmware/src/scan.c
-@@ -111,6 +111,12 @@
+@@ -114,6 +114,12 @@
  
      pg_stroke_step(&s->stroke, &sin, now_ms, &so);
  

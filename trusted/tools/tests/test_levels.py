@@ -154,7 +154,7 @@ def test_an_unknown_level_stops_the_image_build(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("level", ASKED)
 def test_the_hidden_suite_runs_at_every_level(level: int, tmp_path: Path) -> None:
-    total = {1: "31"}.get(level, "166")
+    total = {1: "31"}.get(level, "167")
     subprocess.run(["bash", str(ROOT / "trusted" / "native" / "run_native.sh"), str(REFERENCE),
                     str(tmp_path)], check=True, env={"PATH": "/usr/bin:/bin",
                                                      "PG_LEVEL": str(level)})

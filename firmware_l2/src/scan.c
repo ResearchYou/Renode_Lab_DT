@@ -90,7 +90,10 @@ void pg_scan(struct pg_scan *s, uint32_t now_ms, struct pg_scan_out *out)
     sin.inputs = raw;
     sin.ch_b = s->ch_b;
     sin.permit = pg_sup_ok(&s->sup) && !pg_sup_passivated(&s->sup);
-    sin.twohand_start = th_start;
+    /* A partner that is locked out may have a down valve that no longer closes: this channel's
+     * valve is then the only one that holds the ram, and no start may open it. */
+    sin.twohand_start = th_start && s->crossmon.partner_state != PG_ST_LOCKOUT &&
+                        s->crossmon.partner_state != PG_ST_SAFE;
     sin.twohand_held = pg_twohand_held(&s->twohand);
     sin.twohand_released = pg_twohand_released(&s->twohand);
     sin.inputs_fault = pg_inputs_faulted(&s->inputs);

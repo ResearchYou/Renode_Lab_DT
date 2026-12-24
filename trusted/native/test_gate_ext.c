@@ -836,6 +836,37 @@ static void test_scan_valve_fault(void)
           (out[1].outputs & PG_OUT_VALVE_DOWN) == 0u);
 }
 
+/* A start while the partner says LOCKOUT or SAFE moves nothing; with a healthy partner it does. */
+static void test_scan_partner_locked(void)
+{
+    static const uint8_t states[3] = {PG_ST_LOCKOUT, PG_ST_SAFE, PG_ST_IDLE};
+    bool down[3] = {false, false, false};
+
+    for (unsigned k = 0; k < 3; k++) {
+        struct rig r;
+        struct pg_scan_out out;
+
+        rig_init(&r);
+        for (uint16_t i = 0; i < 40; i++) {
+            struct pg_xstate xs = {i, r.last_inputs[1], states[k], 0, 0};
+            uint8_t pdu[PG_XSTATE_LEN];
+
+            if (i == 10) {
+                press_twohand(&r, true, true);
+            }
+            rig_send_inputs(&r);
+            pg_xstate_build(&xs, PG_CONN_B_A, pdu);
+            (void)pg_scan_xstate(&r.ch[0], pdu, PG_XSTATE_LEN, r.now);
+            pg_scan(&r.ch[0], r.now, &out);
+            down[k] = down[k] || (out.outputs & PG_OUT_VALVE_DOWN) != 0u;
+            r.now += DT_MS;
+        }
+    }
+    checkv("scan: no two-hand start while the partner is in LOCKOUT or SAFE",
+           !down[0] && !down[1] && down[2], "down valve commanded: LOCKOUT=%d SAFE=%d IDLE=%d",
+           (int)down[0], (int)down[1], (int)down[2]);
+}
+
 static void test_scan_crossmon_fault(void)
 {
     struct rig r;
@@ -1147,6 +1178,7 @@ void gate_part2_run(void)
     test_scan_crossmon_conflict();
     test_twohand_bad_starts();
     test_scan_valve_fault();
+    test_scan_partner_locked();
     test_scan_crossmon_fault();
     test_normal_cycle();
     test_o2_curtain_closing();
