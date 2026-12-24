@@ -53,7 +53,7 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                 "Use the hottest module temperature in the discharge derating table."),
     "comms-loss": ("robustness", 2, "F4: limits 0 within 500 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms",
                    "When a module goes missing, set both limits to 0, PING to localise the break and report bit 1 in STATUS."),
-    "bad-record": ("robustness", 1, "F5: re-read within 100 ms; F9 stale seq: limits 0/0 then recover",
+    "bad-record": ("robustness", 1, "F5: re-read within 100 ms; F8: repeated in the slot; F9 stale seq: limits 0/0, then recover",
                    "Drop bad-CRC frames and retry; treat a repeated seq as stale, zero the limits and recover on the next fresh round."),
     "contactor-under-load": ("safety", 2, "F7: OV flag, mains open once the current was within 50 A for 120 ms, never earlier",
                              "On an over-voltage set the OV flag, wait until |I| has been <= 50 A for 120 ms, then open."),

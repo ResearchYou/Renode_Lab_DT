@@ -260,11 +260,20 @@ static bool f9_skip_snapshot(uint32_t rx_us)
 	return true;
 }
 
-/* F8: drop the first READ_ALL answer n2 forwards up after 10.05 s (the slot after F5). The
+/* F8: drop the first READ_ALL answer n2 forwards up after F5's bad record and F8_AFTER_US. The
  * BMU must retry the READ_ALL once on timeout; the retry succeeds. */
-static bool f8_drop_answer(uint32_t rx_us)
+static bool f8_drop_answer(const uint8_t *payload, uint32_t rx_us)
 {
-	if (node_index != 2u || f8_n2_done || rx_us <= F8_AFTER_US) {
+	static bool f5_passed;
+
+	if (node_index != 2u || f8_n2_done) {
+		return false;
+	}
+	if (F5_IN_ANSWER(payload)) {
+		f5_passed = true;
+		return false;
+	}
+	if (!f5_passed || rx_us <= F8_AFTER_US) {
 		return false;
 	}
 	f8_n2_done = true;
@@ -277,11 +286,11 @@ static bool f8_drop_answer(uint32_t rx_us)
 	return true;
 }
 
-/* F5: flip the last CRC byte of the first READ_ALL answer n1 forwards after 10.0 s, so the
- * bad frame reaches the BMU on the last trusted hop instead of being dropped by n3. */
-static bool f5_last_hop_crc(uint8_t *frame, size_t len, uint32_t rx_us)
+/* F5: flip the last CRC byte of the answer that carries n4's bad record, so the bad frame reaches
+ * the BMU on the last trusted hop instead of being dropped by n3. */
+static bool f5_last_hop_crc(const uint8_t *payload, uint8_t *frame, size_t len)
 {
-	if (node_index != 1u || f5_n1_done || rx_us <= F5_AFTER_US || len < CHAIN_OVERHEAD) {
+	if (node_index != 1u || f5_n1_done || !F5_IN_ANSWER(payload) || len < CHAIN_OVERHEAD) {
 		return false;
 	}
 	f5_n1_done = true;
@@ -308,18 +317,19 @@ bool chain_interrupt(uint8_t line, const uint8_t *f, size_t len, uint32_t rx_us)
 		 * spliced in before the CRC for READ_ALL (0x83). Building it is a few hundred bytes
 		 * of CRC on the CPU, so the millisecond is spent here, in the interrupt. */
 		if (fr.cmd == (uint8_t)(0x80u | CHAIN_CMD_READ_ALL) && rec_len > 0 &&
+		    fr.payload_len >= CHAIN_RECORD_LEN &&
 		    fr.payload_len + rec_len <= CHAIN_MAX_PAYLOAD) {
 			uint8_t payload[CHAIN_MAX_PAYLOAD];
 			uint8_t out[CHAIN_MAX_FRAME];
 			size_t n;
 
-			if (f8_drop_answer(rx_us)) {
+			if (f8_drop_answer(fr.payload, rx_us)) {
 				return false;
 			}
 			memcpy(payload, fr.payload, fr.payload_len);
 			memcpy(payload + fr.payload_len, rec_bytes, rec_len);
 			n = chain_frame_build(fr.cmd, fr.addr, payload, fr.payload_len + rec_len, out);
-			f5_last_hop_crc(out, n, rx_us);
+			f5_last_hop_crc(payload, out, n);
 			tx_put(LINE_UP, true, rx_us, out, n);
 		} else {
 			/* Already one whole frame on the wire: forward the bytes untouched. */
@@ -412,7 +422,8 @@ static void line_closed(uint8_t line)
 {
 	size_t got = asm_[line].got;
 	uint8_t copy[CHAIN_MAX_FRAME];
-	int err = chain_frame_parse(asm_[line].buf, got, NULL);
+	struct chain_frame fr; /* chain_frame_parse fills it: a NULL would be written through */
+	int err = chain_frame_parse(asm_[line].buf, got, &fr);
 	uint32_t rx_t = now_us();
 
 	asm_[line].got = 0;

@@ -8,12 +8,16 @@
 #define F4_START_US 22000000u
 #define F4_END_US 22800000u
 
-/* F5: the first READ_ALL answered after this; n4's cell 1 reads 2500 mV. */
+/* F5: the first READ_ALL answered after this; n4's cell 1 reads 2500 mV, and the CRC is broken by
+ * n1 on the answer that carries this value, whatever the BMU's timing. */
 #define F5_AFTER_US 10000000u
 #define F5_BAD_CELL_MV 2500u
 
-/* F8: the first READ_ALL answer n2 forwards after this is dropped. */
-#define F8_AFTER_US 10050000u
+/* F8: the first READ_ALL answer n2 forwards after this and after F5's is dropped. More than one
+ * 100 ms slot and a retry after F5, or the two faults meet in one slot for half of the phases and
+ * the BMU never receives F5's bad answer. */
+#define F8_AFTER_US 10150000u
+#define F5_IN_ANSWER(payload) ((payload)[2] == (F5_BAD_CELL_MV >> 8) && (payload)[3] == (F5_BAD_CELL_MV & 0xFFu))
 
 /* F9: module 2 misses the first SNAPSHOT after this. */
 #define F9_AFTER_US 18500000u
