@@ -88,3 +88,50 @@ validity. HALO's level 2 does not make the participant find two of its three bug
 project's own mutation file recorded that as "expected". From now on a mutation table counts
 as passed only when every mutant that puts a specified bug back fails a check; survivors are
 listed as defects.
+
+## Round 3: both levels on `hc12-l1` / `hc12-l2` (2026-12-24, branch `halo/recovered` 2ab4e44)
+
+Sessions of 180 persona minutes in 30-minute blocks, no check command, hints from
+`docs/hints.md` (8 at level 1, 15 at level 2). The question of the round: after hc12 gave bug
+B3 (work in the link interrupt) its effect back, does a persona who repairs only B1 and B2
+still pass? Level 1 ran 10:01 to 10:55. Level 2 stopped after two sessions when the engine
+token ended at 11:04; the other four are owed.
+
+Level 1 (`hc12-l1`, 11 checks):
+
+| Persona | End | Runs (checks of 11) | Lines changed | Minutes | Hints | SUS |
+|---|---|---|---|---|---|---|
+| Andrei Ionescu | passed | 9, 9, 11 | 71 | 30 | 0 | 75.0 |
+| Ana Georgescu | passed | 9, 11 | 113 | 30 | 0 | 77.5 |
+| Cristian Neagu | passed | 9, 9, 9, 11 | 72 | 30 | 0 | 62.5 |
+| Darius Stan | passed | 9, 9, 11 | 33 | 33 | 1 | 52.5 |
+| Ioana Popescu | passed | 9, 9, 11 | 39 | 31 | 0 | 60.0 |
+| Sofia Martins | passed | 9, 9, 11 | 36 | 30 | 0 | 57.5 |
+
+6 of 6 passed, mean SUS 64.2. Level 2 so far (`hc12-l2`): Andrei passed with runs 7, 9, 11
+(122 lines, 35 minutes, SUS 80.0), Ana with 7, 11 (204 lines, 51 minutes, SUS 72.5).
+
+### Findings
+
+1. **B3 is a real third step now.** Five of six personas at level 1 stood at 9 of 11 after
+   the lock and the lost wake-up were repaired, with one frame late: "frame 941 at 9.5 s,
+   2.0 ms". Each found the TRACE reply built inside the link interrupt (four from
+   `bc_evidence.log`, one from the per-frame latencies in results.json) and moved the work
+   out. In round 2 that step did not exist. The step hangs on one frame at one offset; hc13
+   sweeps the phase to show whether it is there at every offset.
+2. **The lab is small.** Every level 1 session passed in its first block, with 33 to 113
+   changed lines. For the course that is a 30 to 60 minute exercise for these personas; the
+   `estimated_minutes` of the scenario should say so (check in hc13's report).
+3. Report: a late frame is named by number only. Five personas ask for the time and the plan
+   event beside it ("frame 941, 9.49 s, TRACE request at 9.5 s"), and for the window
+   boundaries on the latency chart.
+4. Level 1 workspace still holds the level 2 incident files (`b2-dump.txt`, `b3-uplink.txt`)
+   and the report lists windows of commands that level 1 does not send (`dump-7.0`).
+5. Terms: the evidence log's `tlm_backlog`, `pcrc`, `mt`, `tc` are not defined; `k_sem`
+   against `k_mutex` and priority inheritance are named but not explained (four personas;
+   Darius needed hints 2 and 3 for it and says the two together give the fix away).
+6. Realism remarks to answer in the instructor notes, not to "fix": the 0.6 ms baseline of the
+   HK latency comes from polled UART output in the twin; UART bytes carry no baud timing;
+   Ana notes that `k_mutex_lock` from the interrupt handler in the starter is not legal in
+   stock Zephyr and works here by accident: check that claim, and if it holds, say in the
+   statement that it is part of bug B3.
