@@ -9,6 +9,7 @@ code.
 
 from __future__ import annotations
 
+import random
 import struct
 import zlib
 from dataclasses import dataclass
@@ -59,6 +60,7 @@ class Scan:
     uncertain: bool
     slots: dict[tuple[int, int], SlotInfo]
     records: list[Record]
+    uncertain_slot: SlotInfo | None = None
 
     def nearest_invalid(self) -> SlotInfo | None:
         if not self.slots:
@@ -149,13 +151,6 @@ def ratchet_step(key: bytes, next_epoch: int) -> bytes:
     lane0 = siphash24(key, prefix + b"\x00")
     lane1 = siphash24(key, prefix + b"\x01")
     return write_u64_le(lane0) + write_u64_le(lane1)
-
-
-def ratchet_key_from_key(key: bytes, steps: int) -> bytes:
-    """Advance a key by ``steps`` ratchet epochs (the epoch value is ignored
-    only in the statement's derivation? No: the statement hashes next_epoch,
-    which the caller must supply; kept for callers that track epochs)."""
-    raise NotImplementedError("use ratchet_to_epoch")
 
 
 def ratchet_to_epoch(key: bytes, start_epoch: int, end_epoch: int) -> bytes:
@@ -250,6 +245,7 @@ def scan_journal(data: bytes) -> Scan:
                     newest = record
 
     uncertain = False
+    uncertain_slot = None
     if newest is not None:
         first_page = newest.page
         last_page = newest.page + 1
@@ -273,6 +269,7 @@ def scan_journal(data: bytes) -> Scan:
             slots[(current_page, slot)] = info
             if record is None:
                 uncertain = True
+                uncertain_slot = info
                 break
         if uncertain:
             break
@@ -284,7 +281,15 @@ def scan_journal(data: bytes) -> Scan:
             slots[(other_page, 0)] = info
             if record is None:
                 uncertain = True
-    return Scan(data=data, newest=newest, uncertain=uncertain, slots=slots, records=records)
+                uncertain_slot = info
+    return Scan(
+        data=data,
+        newest=newest,
+        uncertain=uncertain,
+        slots=slots,
+        records=records,
+        uncertain_slot=uncertain_slot,
+    )
 
 
 def expected_boot(scan: Scan) -> dict:
@@ -322,20 +327,12 @@ def record_summary(scan: Scan) -> str:
         f"newest committed record page {record.page} slot {record.slot} "
         f"generation {record.generation} resume_epoch {record.resume_epoch}"
     )
-    if scan.uncertain:
-        invalid = None
-        for key in sorted(scan.slots):
-            info = scan.slots[key]
-            if not info.erased and not info.valid:
-                invalid = info
-                break
-        if invalid is not None:
-            detail += (
-                f" followed by an invalid slot page {invalid.page} "
-                f"slot {invalid.slot} ({invalid.reason}); two-lease skip applies"
-            )
-        else:
-            detail += "; an uncertain slot follows; two-lease skip applies"
+    if scan.uncertain_slot is not None:
+        invalid = scan.uncertain_slot
+        detail += (
+            f" followed by an invalid slot page {invalid.page} "
+            f"slot {invalid.slot} ({invalid.reason}); two-lease skip applies"
+        )
     return detail
 
 
@@ -370,3 +367,210 @@ def empty_journal() -> bytearray:
 def put_slot(journal: bytearray, page: int, slot: int, raw: bytes) -> None:
     offset = page * PAGE_SIZE + slot * RECORD_SIZE
     journal[offset : offset + len(raw)] = raw
+
+
+# --- Field histories: what a tag that was in use before the run has in flash ---
+#
+# A journal page holds 102 records and one record covers 16 epochs of 2 s, so an
+# 8 s run on blank flash never fills a page.  The harness therefore gives two tags
+# the flash of a tag that has been in the field.  Every image below is produced by
+# the rules of the statement (boot, lease, torn write, rollover), slot by slot.
+
+
+@dataclass(frozen=True)
+class FieldHistory:
+    image: bytes
+    description: str
+
+
+class _TagLife:
+    """The journal of a conforming tag, one reservation at a time."""
+
+    def __init__(self, seed: int) -> None:
+        self.journal = empty_journal()
+        self.page = 0
+        self.slot = 0
+        self.generation = 0
+        self.epoch = 0
+        self.erase_count = 0
+        self.key = seed_to_key(seed)
+
+    def _advance(self, steps: int) -> None:
+        self.key = ratchet_to_epoch(self.key, self.epoch, self.epoch + steps)
+        self.epoch += steps
+
+    def reserve(self, damage: str = "") -> None:
+        """Write the record of the next lease and use the lease up.
+
+        damage "body" is a power cut inside the body write, "bitflip" a committed
+        record that lost one bit of its key afterwards.  The boot that follows
+        skips two leases, because the damaged record may have been the newest.
+        """
+        if self.slot == RECORDS_PER_PAGE:
+            self.page = 1 - self.page
+            self.slot = 0
+            start = self.page * PAGE_SIZE
+            self.journal[start : start + PAGE_SIZE] = b"\xff" * PAGE_SIZE
+            self.erase_count += 1
+        resume = self.epoch + LEASE_EPOCHS
+        raw = bytearray(
+            make_record(
+                self.generation + 1,
+                resume,
+                self.erase_count,
+                ratchet_to_epoch(self.key, self.epoch, resume),
+            )
+        )
+        if damage == "body":
+            raw[20:] = b"\xff" * (RECORD_SIZE - 20)
+        elif damage == "bitflip":
+            raw[21] ^= 0x04
+        put_slot(self.journal, self.page, self.slot, bytes(raw))
+        self.slot += 1
+        if damage:
+            self._advance(SKIP_EPOCHS)
+        else:
+            self.generation += 1
+            self._advance(LEASE_EPOCHS)
+
+
+def reset_tag_history(seed: int, sector: int) -> FieldHistory:
+    """Flash of the tag that loses power in the run.
+
+    One slot is left on the page that is in use, and the slot before it is a
+    committed record with one flipped key bit.  So the first boot of the run must
+    refuse the bad CRC, skip two leases and use the last slot, and the next
+    reservation must roll over to the other page.  Page and earlier torn slots
+    are drawn from the sector.
+    """
+    draw = random.Random(f"ghosttag-reset-{sector}")
+    life = _TagLife(seed)
+    page = sector % 2
+    torn = set(draw.sample(range(4, 96), draw.randint(1, 4)))
+    while (life.page, life.slot) != (page, RECORDS_PER_PAGE - 2):
+        life.reserve("body" if life.page == page and life.slot in torn else "")
+    life.reserve("bitflip")
+    return FieldHistory(
+        bytes(life.journal),
+        f"page {page} in use, {len(torn)} earlier torn slots, slot "
+        f"{RECORDS_PER_PAGE - 2} with a flipped key bit, one free slot",
+    )
+
+
+def clean_tag_history(seed: int, sector: int) -> FieldHistory:
+    """Flash of a tag that was switched off cleanly after two rollovers.
+
+    The newest record is on page 0 and page 1 is full of older ones, so the
+    record with the highest generation is not the last one in address order.
+    """
+    draw = random.Random(f"ghosttag-clean-{sector}")
+    life = _TagLife(seed)
+    used = draw.randint(3, 40)
+    while not (life.erase_count == 2 and life.slot == used):
+        life.reserve()
+    return FieldHistory(
+        bytes(life.journal), f"page 0 in use up to slot {used - 1}, page 1 full of older records"
+    )
+
+
+def torn_reservation(image: bytes) -> tuple[int, bytes]:
+    """The other page after a power cut between the body and the commit write.
+
+    ``image`` is the journal of a tag whose page is full.  Its next boot erases
+    the other page, writes bytes 0..35 of the record into slot 0 and loses power.
+    Returns (page, 4096 bytes).
+    """
+    scan = scan_journal(image)
+    newest = scan.newest
+    page = 1 - newest.page if newest is not None else 1
+    generation = 1
+    resume = LEASE_EPOCHS
+    erase_count = 1
+    key = b"\x00" * 16
+    if newest is not None:
+        boot = expected_boot(scan)
+        generation = boot["generation"]
+        resume = boot["resume_epoch"]
+        erase_count = newest.erase_count + 1
+        key = ratchet_to_epoch(newest.key, newest.resume_epoch, resume)
+    raw = make_record(generation, resume, erase_count, key, commit=False)
+    return page, raw + b"\xff" * (PAGE_SIZE - RECORD_SIZE)
+
+
+def reference_boot(image: bytes, seed: int) -> bytes:
+    """The journal after one conforming boot from ``image`` (its lease record)."""
+    scan = scan_journal(image)
+    boot = expected_boot(scan)
+    if scan.newest is None:
+        page, first, erase_count = 0, 0, 0
+        key = ratchet_from_seed(seed, boot["resume_epoch"])
+    else:
+        page, first = scan.newest.page, scan.newest.slot + 1
+        erase_count = scan.newest.erase_count
+        key = ratchet_to_epoch(
+            scan.newest.key, scan.newest.resume_epoch, boot["resume_epoch"]
+        )
+    journal = bytearray(image)
+    slot = first
+    while slot < RECORDS_PER_PAGE and not _all_erased(
+        bytes(journal[page * PAGE_SIZE + slot * RECORD_SIZE :][:RECORD_SIZE])
+    ):
+        slot += 1
+    if slot == RECORDS_PER_PAGE:
+        page = 1 - page if scan.newest is not None else 0
+        slot = 0
+        journal[page * PAGE_SIZE : (page + 1) * PAGE_SIZE] = b"\xff" * PAGE_SIZE
+        erase_count += 1
+    put_slot(
+        journal,
+        page,
+        slot,
+        make_record(boot["generation"], boot["resume_epoch"], erase_count, key),
+    )
+    return bytes(journal)
+
+
+def journal_after(before: bytes, seed: int, renewals: int) -> bytes:
+    """The journal after one conforming boot and ``renewals`` lease renewals."""
+    journal = reference_boot(before, seed)
+    for _ in range(renewals):
+        # A renewal stores the record a clean boot from the same flash would.
+        journal = reference_boot(journal, seed)
+    return journal
+
+
+def boot_record_error(before: bytes, after: bytes, seed: int) -> str:
+    """Compare the lease record a boot wrote with the statement's rules.
+
+    ``before`` is the flash the boot started from, ``after`` a later dump of the
+    same tag.  Returns "" when ``after`` holds exactly the record the rules
+    require, at its slot, and otherwise what is wrong.
+    """
+    wanted = reference_boot(before, seed)
+    start = scan_journal(before)
+    boot = expected_boot(start)
+    record = scan_journal(wanted).newest
+    raw = after[record.offset : record.offset + RECORD_SIZE]
+    if raw == record.raw:
+        return ""
+    where = f"page {record.page} slot {record.slot}"
+    info, got = inspect_slot(after, record.page, record.slot)
+    rule = (
+        f"expected generation {record.generation}, resume_epoch {record.resume_epoch}, "
+        f"erase_count {record.erase_count} (RAM epoch {boot['epoch']}"
+        + (", two-lease skip" if start.uncertain else "")
+        + ")"
+    )
+    if got is None:
+        state = "erased" if info.erased else info.reason
+        return f"{where} holds no committed record ({state}); {rule}"
+    if (got.generation, got.resume_epoch, got.erase_count) == (
+        record.generation,
+        record.resume_epoch,
+        record.erase_count,
+    ):
+        return f"{where} stores a key that is not the ratchet key of epoch {record.resume_epoch}"
+    return (
+        f"{where} has generation {got.generation}, resume_epoch {got.resume_epoch}, "
+        f"erase_count {got.erase_count}; {rule}"
+    )

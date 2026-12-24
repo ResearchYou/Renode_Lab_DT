@@ -7,6 +7,13 @@ import math
 import os
 from pathlib import Path
 
+from ghosttag_journal import (
+    PAGE_SIZE,
+    clean_tag_history,
+    reference_boot,
+    reset_tag_history,
+    torn_reservation,
+)
 from ghosttag_secrets import seed_for_tag
 
 
@@ -38,6 +45,7 @@ def machine(
     sector: int,
     role_id: int,
     uart_path: str | None = None,
+    journal: str = "ghosttag-erased-journal.bin",
 ) -> list[str]:
     x, y, z = position
     address_low = 0xC0000000 | (address_id & 0x0FFFFFFF)
@@ -46,8 +54,7 @@ def machine(
         f'mach create "{name}"',
         "machine LoadPlatformDescription @platforms/cpus/nrf52840.repl",
         f"sysbus LoadELF @{elf}",
-        "sysbus LoadBinary @/workspace/build/ghosttag-erased-journal.bin "
-        f"0x{JOURNAL_BASE:08X}",
+        f"sysbus LoadBinary @/workspace/build/{journal} 0x{JOURNAL_BASE:08X}",
         f"sysbus WriteDoubleWord 0x100000A0 0x1",
         f"sysbus WriteDoubleWord 0x100000A4 0x{address_low:08X}",
         f"sysbus WriteDoubleWord 0x100000A8 0x{address_high:08X}",
@@ -79,13 +86,26 @@ def tag_positions(count: int) -> list[tuple[float, float, float]]:
     return result
 
 
+def dump_flash(marker: str) -> list[str]:
+    """Print the selected machine's journal from Renode, the trusted side."""
+    return [
+        f'echo "{marker}-BEGIN"',
+        f"sysbus ReadBytes 0x{JOURNAL_BASE:08X} {JOURNAL_SIZE}",
+        f'echo "{marker}-END"',
+    ]
+
+
 def main() -> None:
-    tag_count = env_int("TAG_COUNT", 6, 1, 64)
+    tag_count = env_int("TAG_COUNT", 6, 2, 64)
     gateway_count = env_int("GATEWAY_COUNT", 3, 1, 3)
     attacker_count = env_int("ATTACKER_COUNT", 2, 2, 8)
     sector = env_int("SECTOR_INDEX", 0, 0, 9999)
     seed_variants = env_int("RENODE_SEED_VARIANTS", 10000, 1, 10000)
     duration = env_int("SIMULATION_SECONDS", 8, 8, 60)
+    # 1: tag 1 and tag 2 start with the flash of a tag that has been in use, so
+    # the run contains a bad CRC, a rollover and a clean reboot.  0: every tag
+    # starts on blank flash (the stimulus up to image gt20).
+    field_history = env_int("FIELD_HISTORY", 1, 0, 1)
     output = Path(os.environ.get("RESC_OUTPUT", "/workspace/build/ghosttag.resc"))
     output.parent.mkdir(parents=True, exist_ok=True)
     (output.parent / "ghosttag-erased-journal.bin").write_bytes(
@@ -93,6 +113,24 @@ def main() -> None:
     )
 
     tag_id_base = sector * tag_count
+    reset_tag = tag_id_base + 1
+    journals: dict[int, str] = {}
+    torn_page = 0
+    if field_history:
+        reset_seed = seed_for_tag(reset_tag)
+        aged = reset_tag_history(reset_seed, sector)
+        clean = clean_tag_history(seed_for_tag(reset_tag + 1), sector)
+        torn_page, torn_image = torn_reservation(reference_boot(aged.image, reset_seed))
+        for name, data in (
+            ("ghosttag-reset-journal.bin", aged.image),
+            ("ghosttag-clean-journal.bin", clean.image),
+            ("ghosttag-torn-page.bin", torn_image),
+        ):
+            (output.parent / name).write_bytes(data)
+        journals = {
+            reset_tag: "ghosttag-reset-journal.bin",
+            reset_tag + 1: "ghosttag-clean-journal.bin",
+        }
     gateway_positions = [(0.0, 0.0, 8.0), (120.0, 0.0, 8.0), (60.0, 104.0, 8.0)]
     lines = [
         ":name: GhostTag Apocalypse generated swarm",
@@ -130,6 +168,7 @@ def main() -> None:
                 sector,
                 tag_id,
                 "/workspace/output/tag-sample.log" if local_index == 0 else None,
+                journals.get(tag_id, "ghosttag-erased-journal.bin"),
             )
         )
 
@@ -147,26 +186,26 @@ def main() -> None:
             )
         )
 
-    reset_tag = tag_id_base + 1
     replay_address_id = tag_id_base + tag_count + 2000
     lines.extend(
         [
             'emulation RunFor "00:00:%02d"' % POWER_CUT_SECOND,
             f'mach set "tag-{reset_tag}"',
-            # Trusted power-cut journal fault: leave a torn, uncommitted slot
-            # after tag 1's newest committed record at slot 0.  The reset
-            # preserves flash, so the reassembled boot must apply the
-            # two-lease uncertain-slot rule.  Dump the flash bytes from Renode
-            # (the trusted side) before the reset and again at the end.
-            "sysbus WriteDoubleWord 0x000FD028 0x00000000",
-            'echo "GT20-JOURNAL-RESET-BEGIN"',
-            "sysbus ReadBytes 0x000FD000 8192",
-            'echo "GT20-JOURNAL-RESET-END"',
-            "machine Reset",
-            "mach clear",
-            "",
         ]
     )
+    lines.extend(dump_flash("GT20-JOURNAL-CUT"))
+    # Trusted power-cut fault: tag 1 loses power, reboots, and loses power again
+    # between the body and the commit write of that boot's lease record.  The
+    # reset preserves flash, so the next boot must apply the two-lease rule.
+    if field_history:
+        lines.append(
+            "sysbus LoadBinary @/workspace/build/ghosttag-torn-page.bin "
+            f"0x{JOURNAL_BASE + torn_page * PAGE_SIZE:08X}"
+        )
+    else:
+        lines.append("sysbus WriteDoubleWord 0x000FD028 0x00000000")
+    lines.extend(dump_flash("GT20-JOURNAL-RESET"))
+    lines.extend(["machine Reset", "mach clear", ""])
     lines.extend(
         machine(
             "replay-0",
@@ -178,23 +217,22 @@ def main() -> None:
             ROLE_REPLAY,
         )
     )
-    lines.extend(
-        [
-            'emulation RunFor "00:00:%02d"' % (duration - POWER_CUT_SECOND),
-            f'mach set "tag-{reset_tag}"',
-            'echo "GT20-JOURNAL-END-BEGIN"',
-            "sysbus ReadBytes 0x000FD000 8192",
-            'echo "GT20-JOURNAL-END-END"',
-            "mach clear",
-            "q",
-            "",
-        ]
-    )
+    lines.append('emulation RunFor "00:00:%02d"' % (duration - POWER_CUT_SECOND))
+    for marker, name in (
+        ("GT20-JOURNAL-END", f"tag-{reset_tag}"),
+        ("GT20-JOURNAL-CLEAN", f"tag-{reset_tag + 1}"),
+        # The clone runs the participant's firmware on blank flash.
+        ("GT20-JOURNAL-FRESH", "rogue-0"),
+    ):
+        lines.append(f'mach set "{name}"')
+        lines.extend(dump_flash(marker))
+        lines.append("mach clear")
+    lines.extend(["q", ""])
     output.write_text("\n".join(lines), encoding="utf-8")
     print(
         f"Generated {output}: sector={sector} tags={tag_count} "
         f"gateways={gateway_count} rogues={attacker_count - 1} "
-        "replays=1 power_cuts=1"
+        f"replays=1 power_cuts=1 field_history={field_history}"
     )
 
 

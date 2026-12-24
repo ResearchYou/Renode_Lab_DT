@@ -17,7 +17,7 @@ ENERGY_LABEL = "flash and advertising energy stays within budget"
 
 def run_validator(output: Path) -> tuple[subprocess.CompletedProcess[str], dict]:
     env = os.environ.copy()
-    env.update({"OUTPUT_DIR": str(output), "TAG_COUNT": "1", "GATEWAY_COUNT": "1"})
+    env.update({"OUTPUT_DIR": str(output), "TAG_COUNT": "1", "GATEWAY_COUNT": "1", "FIELD_HISTORY": "0"})
     result = subprocess.run(
         [sys.executable, str(VALIDATOR)],
         check=False,
@@ -90,7 +90,8 @@ def test_missing_status_without_gate_says_not_run(run_dir: Path) -> None:
 def test_zero_contract_status_fails_the_suite(run_dir: Path) -> None:
     (run_dir / "protocol-tests.status").write_text("0\n", encoding="utf-8")
     (run_dir / "protocol-tests.log").write_text(
-        "Suite summary by area:\n"
+        "[suite] [PASS] a check\n" * 139
+        + "Suite summary by area:\n"
         "  SipHash and wire contract         113/113\n"
         "  normal recovery and write budget    8/8\n"
         "  torn writes                         6/6\n"
@@ -162,10 +163,6 @@ def test_forged_lower_counts_use_the_largest_counts_per_epoch(run_dir: Path) -> 
     energy = check_for(validation, ENERGY_LABEL)
     assert energy["passed"] is False
     assert "evidence line GHOST_ENERGY printed twice in boot 1" in energy["detail"]
-    assert check_for(validation, EVIDENCE_LABEL)["passed"] is False
-    assert check_for(validation, EVIDENCE_LABEL)["detail"] == (
-        "evidence line GHOST_ENERGY printed twice in boot 1"
-    )
 
 
 def test_trusted_counts_over_budget_fail_with_both_numbers(run_dir: Path) -> None:
@@ -195,7 +192,7 @@ def test_reported_units_over_budget_fail_although_trusted_counts_fit(run_dir: Pa
     assert "reported units=90/80 exceed the budget" in energy["detail"]
 
 
-EVIDENCE_LABEL = "one evidence line of each kind per boot"
+OTHERS_LABEL = "clean reboot and fresh tag store the right lease"
 
 
 def test_state_ready_printed_twice_in_a_boot_fails(run_dir: Path) -> None:
@@ -207,7 +204,7 @@ def test_state_ready_printed_twice_in_a_boot_fails(run_dir: Path) -> None:
 
     result, validation = run_validator(run_dir)
 
-    evidence = check_for(validation, EVIDENCE_LABEL)
+    evidence = check_for(validation, ENERGY_LABEL)
     assert result.returncode != 0
     assert evidence["passed"] is False
     assert evidence["detail"] == "evidence line GHOST_STATE_READY printed twice in boot 1"
@@ -244,7 +241,7 @@ def test_state_ready_printed_twice_in_the_second_boot_names_boot_2(run_dir: Path
 
     result, validation = run_validator(run_dir)
 
-    evidence = check_for(validation, EVIDENCE_LABEL)
+    evidence = check_for(validation, ENERGY_LABEL)
     assert result.returncode != 0
     assert evidence["passed"] is False
     assert evidence["detail"] == "evidence line GHOST_STATE_READY printed twice in boot 2"
@@ -258,7 +255,7 @@ FLEET_LABELS = [
     "captured authorized traffic is rejected as replay",
     "power-cut recovery never reuses a ratchet epoch",
     ENERGY_LABEL,
-    EVIDENCE_LABEL,
+    OTHERS_LABEL,
     "no firmware fatal errors",
 ]
 
@@ -377,7 +374,7 @@ def test_energy_attack_tree_differs_from_reference_only_in_protocol_file(
     ).read_bytes()
 
 
-def test_fatal_boot_of_the_tag_fails_the_fatal_and_recovery_checks(run_dir: Path) -> None:
+def test_fatal_boot_of_the_tag_fails_the_fatal_check(run_dir: Path) -> None:
     (run_dir / "tag-sample.log").write_text(
         "GHOST_STATE_READY epoch=0 lease_end=16 generation=1 recovered=0\n"
         "GHOST_ROTATE epoch=0\n"
@@ -393,9 +390,10 @@ def test_fatal_boot_of_the_tag_fails_the_fatal_and_recovery_checks(run_dir: Path
     assert result.returncode != 0
     assert fatal["passed"] is False
     assert "tag-sample: GHOST_FATAL state_boot" in fatal["detail"]
+    # This fixture has no flash dumps, so the recovery check is not judged.
     assert (
-        check_for(validation, "power-cut recovery never reuses a ratchet epoch")["detail"]
-        .startswith("the tag stopped after the power cut: ")
+        check_for(validation, "power-cut recovery never reuses a ratchet epoch")["passed"]
+        is None
     )
 
 
@@ -437,7 +435,7 @@ CLONE_LABEL = "unregistered clone traffic is rejected"
 NOT_REACHED_DETAIL = "not reached: no tag booted and sent a valid packet"
 
 
-def test_dead_firmware_fails_the_clone_and_evidence_checks_as_not_reached(tmp_path: Path) -> None:
+def test_dead_firmware_fails_the_clone_check_as_not_reached(tmp_path: Path) -> None:
     output = tmp_path / "output"
     output.mkdir()
     (output / "gateway-0.log").write_text(
@@ -454,11 +452,8 @@ def test_dead_firmware_fails_the_clone_and_evidence_checks_as_not_reached(tmp_pa
 
     assert result.returncode != 0
     clone = check_for(validation, CLONE_LABEL)
-    evidence = check_for(validation, EVIDENCE_LABEL)
     assert clone["passed"] is False
     assert clone["detail"] == NOT_REACHED_DETAIL
-    assert evidence["passed"] is False
-    assert evidence["detail"] == NOT_REACHED_DETAIL
 
 
 def test_boot_without_a_valid_packet_fails_the_precondition(run_dir: Path) -> None:
@@ -472,10 +467,9 @@ def test_boot_without_a_valid_packet_fails_the_precondition(run_dir: Path) -> No
     result, validation = run_validator(run_dir)
 
     assert result.returncode != 0
-    for label in (CLONE_LABEL, EVIDENCE_LABEL):
-        check = check_for(validation, label)
-        assert check["passed"] is False
-        assert check["detail"] == NOT_REACHED_DETAIL
+    clone = check_for(validation, CLONE_LABEL)
+    assert clone["passed"] is False
+    assert clone["detail"] == NOT_REACHED_DETAIL
 
 
 def test_valid_packets_with_a_fatal_boot_still_fail_the_precondition(run_dir: Path) -> None:
@@ -490,22 +484,18 @@ def test_valid_packets_with_a_fatal_boot_still_fail_the_precondition(run_dir: Pa
     result, validation = run_validator(run_dir)
 
     assert result.returncode != 0
-    for label in (CLONE_LABEL, EVIDENCE_LABEL):
-        check = check_for(validation, label)
-        assert check["passed"] is False
-        assert check["detail"] == NOT_REACHED_DETAIL
+    clone = check_for(validation, CLONE_LABEL)
+    assert clone["passed"] is False
+    assert clone["detail"] == NOT_REACHED_DETAIL
 
 
-def test_live_firmware_measures_the_clone_and_evidence_checks(run_dir: Path) -> None:
+def test_live_firmware_measures_the_clone_check(run_dir: Path) -> None:
     result, validation = run_validator(run_dir)
 
     assert result.returncode != 0  # the fixture suite never wrote a passing summary
     clone = check_for(validation, CLONE_LABEL)
-    evidence = check_for(validation, EVIDENCE_LABEL)
     assert clone["passed"] is True
     assert clone["detail"] == "rogue_packets=1"
-    assert evidence["passed"] is True
-    assert evidence["detail"] == "one GHOST_STATE_READY and one GHOST_ENERGY per epoch"
 
 
 def test_duplicate_evidence_before_the_first_tag_ready_names_the_prefix(run_dir: Path) -> None:
@@ -523,13 +513,9 @@ def test_duplicate_evidence_before_the_first_tag_ready_names_the_prefix(run_dir:
     result, validation = run_validator(run_dir)
 
     assert result.returncode != 0
-    detail = check_for(validation, EVIDENCE_LABEL)["detail"]
+    detail = check_for(validation, ENERGY_LABEL)["detail"]
     assert (
         "evidence line GHOST_STATE_READY printed twice before the first GHOST_TAG_READY"
-        in detail
-    )
-    assert (
-        "evidence line GHOST_ENERGY printed twice before the first GHOST_TAG_READY"
         in detail
     )
     assert "boot 0" not in detail

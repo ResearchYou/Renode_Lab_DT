@@ -65,7 +65,10 @@ def test_generator_still_creates_a_complete_scenario() -> None:
         assert scenario.count('mach create "rogue-') == 1
         assert scenario.count('mach create "replay-') == 1
         assert 'emulation CreateBLEMedium "ghostAir"' in scenario
-        assert scenario.count("ghosttag-erased-journal.bin") == 11
+        # Tags 1 and 2 start with a used journal, the other nine nodes with a blank one.
+        assert scenario.count("ghosttag-erased-journal.bin") == 9
+        assert scenario.count("ghosttag-reset-journal.bin") == 1
+        assert scenario.count("ghosttag-clean-journal.bin") == 1
         assert 'emulation RunFor "00:00:03"' in scenario
         assert 'emulation RunFor "00:00:05"' in scenario
         assert "machine Reset" in scenario

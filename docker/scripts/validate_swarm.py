@@ -6,37 +6,30 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
+import traceback
 from pathlib import Path
 
-try:
-    from ghosttag_journal import (
-        JOURNAL_SIZE,
-        expected_boot,
-        payload_eid,
-        ratchet_to_epoch,
-        record_summary,
-        scan_journal,
-    )
-except ImportError:  # pragma: no cover - direct import in some test setups
-    import importlib.util
-    import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-    _journal_path = Path(__file__).resolve().with_name("ghosttag_journal.py")
-    _spec = importlib.util.spec_from_file_location("ghosttag_journal", _journal_path)
-    _journal = importlib.util.module_from_spec(_spec)
-    assert _spec.loader is not None
-    sys.modules["ghosttag_journal"] = _journal
-    _spec.loader.exec_module(_journal)
-    JOURNAL_SIZE = _journal.JOURNAL_SIZE
-    expected_boot = _journal.expected_boot
-    payload_eid = _journal.payload_eid
-    ratchet_to_epoch = _journal.ratchet_to_epoch
-    record_summary = _journal.record_summary
-    scan_journal = _journal.scan_journal
+from ghosttag_journal import (  # noqa: E402
+    JOURNAL_SIZE,
+    LEASE_EPOCHS,
+    boot_record_error,
+    clean_tag_history,
+    empty_journal,
+    expected_boot,
+    journal_after,
+    record_summary,
+    reset_tag_history,
+    scan_journal,
+)
+from ghosttag_secrets import seed_for_tag  # noqa: E402
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
-JOURNAL_RESET_MARKERS = ("GT20-JOURNAL-RESET-BEGIN", "GT20-JOURNAL-RESET-END")
-JOURNAL_END_MARKERS = ("GT20-JOURNAL-END-BEGIN", "GT20-JOURNAL-END-END")
+# Flash dumps Renode prints (generate_swarm_resc.py): tag 1 at the power cut, tag 1
+# after the torn write, tag 1 at the end, tag 2 at the end, the clone at the end.
+DUMPS = ("CUT", "RESET", "END", "CLEAN", "FRESH")
 HEX_BYTE = re.compile(r"0x([0-9a-fA-F]{2})\b")
 
 
@@ -45,7 +38,24 @@ TAG_COUNT = int(os.environ.get("TAG_COUNT", "6"))
 GATEWAY_COUNT = int(os.environ.get("GATEWAY_COUNT", "3"))
 SECTOR = int(os.environ.get("SECTOR_INDEX", "0"))
 TAG_BASE = SECTOR * TAG_COUNT
-ENERGY_BUDGET = 80
+DURATION = int(os.environ.get("SIMULATION_SECONDS", "8"))
+POWER_CUT_SECOND = 3
+EPOCH_SECONDS = 2  # GHOST_EPOCH_MS in main.c
+FIELD_HISTORY = os.environ.get("FIELD_HISTORY", "1") != "0"
+RESET_TAG = TAG_BASE + 1
+CLEAN_TAG = TAG_BASE + 2
+CLONE_ID = TAG_BASE + TAG_COUNT + 1000
+
+
+def energy_budget(duration: int) -> int:
+    """80 units: two boot records (4 writes, 32), one page erase (40) and the 8
+    advertisements that fit.  Runs longer than 17 s get one unit per further
+    advertisement and 16 per lease renewal; participants run 8 s."""
+    advertisements = (duration - POWER_CUT_SECOND) // EPOCH_SECONDS + 1
+    return 72 + max(8, advertisements) + 16 * ((advertisements - 1) // LEASE_EPOCHS)
+
+
+ENERGY_BUDGET = energy_budget(DURATION)
 SUITE_PREFIX = "[suite] "
 
 
@@ -58,6 +68,7 @@ SIGHT = re.compile(
     r"sector=(?P<sector>\d+) epoch=(?P<epoch>\d+) "
     r"eid=(?P<eid>[0-9a-f]+)(?: .*rotated=(?P<rotated>[01]))?"
 )
+REPLAY = re.compile(r"GHOST_REPLAY gateway=\d+ tag=(?P<tag>\d+) sector=\d+ epoch=(?P<epoch>\d+)")
 SUMMARY = re.compile(
     r"GHOST_SUMMARY gateway=(?P<gateway>\d+) sector=(?P<sector>\d+) "
     r"unique=(?P<unique>\d+) valid=(?P<valid>\d+) "
@@ -75,9 +86,14 @@ ENERGY = re.compile(
 )
 
 
-def add_check(checks: list[dict], label: str, passed: bool, detail: str) -> None:
+class InstrumentError(Exception):
+    """The harness, not the participant, failed: the run is void."""
+
+
+def add_check(checks: list[dict], label: str, passed: bool | None, detail: str) -> None:
+    """Record one check; ``passed`` is None when it could not be judged."""
     checks.append({"label": label, "passed": passed, "detail": detail})
-    state = "PASS" if passed else "FAIL"
+    state = "NOT JUDGED" if passed is None else "PASS" if passed else "FAIL"
     print(f"[{state}] {label}: {detail}")
 
 
@@ -142,6 +158,20 @@ def summary_mismatch(log: str, expected: tuple[tuple[str, int], ...]) -> str:
     unexpected = [area for area, _, _ in rows if area not in dict(expected)]
     if unexpected:
         return f"unexpected area in the summary: {unexpected[0]}"
+    # The lines and the summary must tell the same story.  Up to gt20 the
+    # participant's object shared the suite's process and could rewrite the counters
+    # behind the summary (persona round 14: 59 wrong SipHash vectors, 113/113).
+    lines = [line for line in log.splitlines() if line.startswith(SUITE_PREFIX)]
+    failed = [line for line in lines if suite_line(line).startswith("[FAIL]")]
+    if failed:
+        return (
+            f"{len(failed)} check lines say [FAIL] although the summary counts no "
+            f"failure; first: {suite_line(failed[0])}"
+        )
+    passed_lines = sum(1 for line in lines if suite_line(line).startswith("[PASS]"))
+    total_checks = sum(total for _, total in expected)
+    if passed_lines != total_checks:
+        return f"{passed_lines} [PASS] check lines, expected {total_checks}"
     return ""
 
 
@@ -274,7 +304,7 @@ def _count_check_calls(body: str) -> int:
 def _suite_totals_from_source(source: str) -> tuple[tuple[str, int], ...]:
     """Count the assertions each area runs, from the immutable suite source."""
     bodies = _c_function_bodies(source)
-    main_match = re.search(r"int\s+main\s*\(void\)\s*\{(.*?)\n\}", source, re.S)
+    main_match = re.search(r"int\s+main\s*\([^)]*\)\s*\{(.*?)\n\}", source, re.S)
     if not main_match:
         return ()
     main_body = main_match.group(1)
@@ -410,9 +440,13 @@ def boot_evidence(tag_lines: list[str]) -> tuple[list[tuple[int, int]], list[str
 
 
 def energy_check(
-    tag_lines: list[str], end_scan=None
+    tag_lines: list[str], end_scan=None, start_scan=None
 ) -> tuple[bool, str, int | None]:
-    """Compute energy from the trusted counters main.c prints.
+    """Compute energy from the counters main.c prints, for this run only.
+
+    ``start_scan`` is the journal tag 1 started the run with.  Its records and
+    erases were paid for before the run: ghost_state_energy_units reports the
+    lifetime total, so their cost is taken off the reported value first.
 
     main.c prints its own per-boot write/erase/advertisement counters once per
     epoch; the participant's units= value on the same line is only a claim.
@@ -420,6 +454,15 @@ def energy_check(
     the source of truth, and the newest committed flash record must agree with
     them.  The reported claim is compared with that trusted value and reported.
     """
+    base_generation = base_erases = 0
+    if start_scan is not None and start_scan.newest is not None:
+        base_generation = start_scan.newest.generation
+        base_erases = start_scan.newest.erase_count
+    base_units = energy_units(2 * base_generation, base_erases, 0)
+
+    def reported_by(match: re.Match) -> int:
+        return int(match.group("units")) - base_units
+
     events = [match for line in tag_lines if (match := ENERGY.search(line))]
     if not events:
         return False, "not run: no energy line in tag-sample.log", None
@@ -460,15 +503,14 @@ def energy_check(
             writes = prior_writes[boot_index] + int(match.group("writes"))
             erases = prior_erases[boot_index] + int(match.group("erases"))
             advertisements = int(match.group("advertisements"))
-            reported = int(match.group("units"))
+            reported = reported_by(match)
             trusted = energy_units(writes, erases, advertisements)
             trusted_events.append(
                 (epoch, writes, erases, advertisements, reported, trusted)
             )
     trusted_events.sort()
 
-    by_epoch = {int(match.group("epoch")): match for match in events}
-    reported_units = max(int(match.group("units")) for match in events)
+    reported_units = max(reported_by(match) for match in events)
     trusted_writes = max(item[1] for item in trusted_events)
     trusted_erases = max(item[2] for item in trusted_events)
     floor = max(item[5] for item in trusted_events)
@@ -514,20 +556,22 @@ def energy_check(
         )
     if end_scan is not None and end_scan.newest is not None:
         record = end_scan.newest
-        if trusted_writes != 2 * record.generation:
+        run_records = record.generation - base_generation
+        if trusted_writes != 2 * run_records:
             return (
                 False,
                 f"trusted writes={trusted_writes} do not match end flash record "
                 f"page {record.page} slot {record.slot} generation "
-                f"{record.generation} (expected {2 * record.generation} writes)",
+                f"{record.generation} (expected {2 * run_records} writes in this run)",
                 shown_units,
             )
-        if trusted_erases != record.erase_count:
+        if trusted_erases != record.erase_count - base_erases:
             return (
                 False,
                 f"trusted erases={trusted_erases} do not match end flash record "
                 f"page {record.page} slot {record.slot} generation "
-                f"{record.generation} erase_count {record.erase_count}",
+                f"{record.generation} erase_count {record.erase_count} "
+                f"({base_erases} before this run)",
                 shown_units,
             )
     return (
@@ -539,7 +583,14 @@ def energy_check(
     )
 
 
-def extract_journal_dump(text: str, start_marker: str, end_marker: str) -> tuple[bytes | None, str]:
+def extract_journal_dump(text: str, name: str) -> bytes:
+    """Return the 8 KiB Renode printed for dump ``name``; raise when it is missing.
+
+    Only Renode writes renode.log, so a missing or short dump is a failure of the
+    harness and never the participant's.
+    """
+    start_marker = f"GT20-JOURNAL-{name}-BEGIN"
+    end_marker = f"GT20-JOURNAL-{name}-END"
     clean = ANSI_ESCAPE.sub("", text)
     # Renode's asynchronous log lines can be interleaved into the monitor
     # echo/read output; remove them before locating the markers and bytes.
@@ -549,19 +600,75 @@ def extract_journal_dump(text: str, start_marker: str, end_marker: str) -> tuple
     clean = "".join(clean.splitlines())
     start = clean.find(start_marker)
     if start < 0:
-        return None, f"marker {start_marker} not found in renode.log"
+        raise InstrumentError(f"marker {start_marker} not found in renode.log")
     end = clean.find(end_marker, start + len(start_marker))
     if end < 0:
-        return None, f"marker {end_marker} not found after {start_marker}"
-    payload = clean[start + len(start_marker) : end]
-    values = [int(match, 16) for match in HEX_BYTE.findall(payload)]
+        raise InstrumentError(f"marker {end_marker} not found after {start_marker}")
+    values = [
+        int(match, 16)
+        for match in HEX_BYTE.findall(clean[start + len(start_marker) : end])
+    ]
     if len(values) != JOURNAL_SIZE:
-        return (
-            None,
+        raise InstrumentError(
             f"journal dump between {start_marker} and {end_marker} has "
-            f"{len(values)} bytes, expected {JOURNAL_SIZE}",
+            f"{len(values)} bytes, expected {JOURNAL_SIZE}"
         )
-    return bytes(values), ""
+    return bytes(values)
+
+
+def tag_epochs(sightings: list[tuple[int, int, int, int]], tag: int) -> set[int]:
+    return {epoch for _, seen, epoch, _ in sightings if seen == tag}
+
+
+def boot_error(
+    who: str,
+    before: bytes,
+    after: bytes,
+    seed: int,
+    heard: set[int] | None,
+) -> str:
+    """Judge one boot from two flash dumps and the epochs the gateways heard.
+
+    ``heard`` is the set of epochs heard after this boot, or None for a machine the
+    gateways do not track (the clone).  Returns "" when the boot wrote the record
+    the statement requires, wrote nothing else, and the tag stayed on air inside
+    its reserved leases.
+    """
+    scan = scan_journal(before)
+    boot = expected_boot(scan)
+    error = boot_record_error(before, after, seed)
+    if error:
+        return f"{who}: {error}; flash before the boot: {record_summary(scan)}"
+    first = boot["epoch"]
+    if heard is None:
+        # Not on the gateways' list: at most the renewals the run time allows.
+        renewals = range((DURATION // EPOCH_SECONDS) // LEASE_EPOCHS + 1)
+    else:
+        if first not in heard:
+            return (
+                f"{who}: no gateway heard the first epoch {first} after the boot; "
+                f"epochs heard: {sorted(heard)}"
+            )
+        # The last epoch can start too late to be heard.
+        last = max(heard)
+        renewals = range((last - first) // LEASE_EPOCHS, (last + 1 - first) // LEASE_EPOCHS + 1)
+    if any(journal_after(before, seed, count) == after for count in renewals):
+        return ""
+    newest = scan_journal(after).newest
+    if heard and newest is not None and max(heard) >= newest.resume_epoch:
+        return (
+            f"{who}: a gateway heard epoch {max(heard)}, but the newest record "
+            f"(page {newest.page} slot {newest.slot}) only covers epochs below "
+            f"{newest.resume_epoch}"
+        )
+    wanted = journal_after(before, seed, max(renewals))
+    offset = next(index for index in range(JOURNAL_SIZE) if wanted[index] != after[index])
+    page, rest = divmod(offset, 4096)
+    return (
+        f"{who}: page {page} slot {rest // 40} (offset {offset}) holds "
+        f"0x{after[offset]:02x}, expected 0x{wanted[offset]:02x}: the flash holds more "
+        "or other records than the leases of this run"
+    )
 
 
 def split_tag_boots(tag_lines: list[str]) -> list[dict]:
@@ -595,234 +702,115 @@ def split_tag_boots(tag_lines: list[str]) -> list[dict]:
 
 def journal_recovery_check(
     tag_lines: list[str],
-    renode_text: str,
-    gateway_sightings: list[tuple[int, int, int, int]],
+    start: bytes,
+    dumps: dict[str, bytes],
+    sightings: list[tuple[int, int, int, int]],
     tag_fatal_lines: list[str],
-    duplicate_evidence: list[str],
-) -> tuple[bool, str, list[int]]:
-    """Judge the journal from the trusted flash dumps and the gateway witness.
+) -> tuple[bool, str]:
+    """Judge tag 1's two boots from Renode's flash dumps and the gateways.
 
-    ``gateway_sightings`` is a list of (gateway, tag, epoch, eid).
-    Returns (passed, detail, recovered_epochs).
+    ``start`` is the flash tag 1 started the run with.  The tag's own UART lines
+    can only make this check fail, never pass.
     """
-    boots = split_tag_boots(tag_lines)
-    state_events = [STATE.search(line) for line in tag_lines]
-    state_events = [match for match in state_events if match]
-    recovered_epochs = [
-        int(match.group("epoch"))
-        for match in state_events
-        if match.group("recovered") == "1"
-    ]
-    emitted_epochs = [int(match.group("epoch")) for match in state_events]
-    emitted_epochs.extend(
-        int(match.group("epoch"))
-        for line in tag_lines
-        if (match := ROTATE.search(line))
-    )
-    if duplicate_evidence:
-        return False, duplicate_evidence[0], recovered_epochs
     if tag_fatal_lines:
-        return (
-            False,
-            "the tag stopped after the power cut: " + tag_fatal_lines[0],
-            recovered_epochs,
-        )
-    reset_bytes, reset_error = extract_journal_dump(
-        renode_text, *JOURNAL_RESET_MARKERS
+        return False, "the tag stopped after the power cut: " + tag_fatal_lines[0]
+    seed = seed_for_tag(RESET_TAG)
+    first = expected_boot(scan_journal(start))
+    second = expected_boot(scan_journal(dumps["RESET"]))
+    heard = tag_epochs(sightings, RESET_TAG)
+    stray = sorted(
+        epoch
+        for epoch in heard
+        if epoch < second["epoch"]
+        and not first["epoch"] <= epoch < first["lease_end"]
     )
-    if reset_bytes is None:
-        return False, f"reset journal dump unavailable: {reset_error}", recovered_epochs
-    end_bytes, end_error = extract_journal_dump(renode_text, *JOURNAL_END_MARKERS)
-    if end_bytes is None:
-        return False, f"end journal dump unavailable: {end_error}", recovered_epochs
-    reset_scan = scan_journal(reset_bytes)
-    end_scan = scan_journal(end_bytes)
-    expected = expected_boot(reset_scan)
-    summary = record_summary(reset_scan)
-    expected_epoch = expected["epoch"]
-
-    if len(boots) < 2 or not boots[-1]["states"]:
-        return (
-            False,
-            f"no GHOST_STATE_READY after the power cut; {summary}; "
-            f"expected epoch={expected_epoch}",
-            recovered_epochs,
+    error = boot_error(
+        f"tag {RESET_TAG}, boot 1",
+        start,
+        dumps["CUT"],
+        seed,
+        {epoch for epoch in heard if epoch < min(first["lease_end"], second["epoch"])},
+    )
+    if not error and stray:
+        error = (
+            f"tag {RESET_TAG}: a gateway heard epoch {stray[0]}, which is in no lease of this "
+            f"run: boot 1 reserved epochs {first['epoch']} to {first['lease_end'] - 1}, and boot 2 "
+            f"has to resume at epoch {second['epoch']}"
         )
-    post = boots[-1]
-    state = post["states"][0]
-    got_epoch = int(state.group("epoch"))
-    got_lease = int(state.group("lease"))
-    got_generation = int(state.group("generation"))
-    got_recovered = state.group("recovered") == "1"
-
-    if got_epoch != expected_epoch:
-        return (
-            False,
-            f"post-reset epoch={got_epoch} does not match reset flash: "
-            f"{summary}; expected epoch={expected_epoch}",
-            recovered_epochs,
+    if not error:
+        error = boot_error(
+            f"tag {RESET_TAG}, boot 2 after the power cut",
+            dumps["RESET"],
+            dumps["END"],
+            seed,
+            {epoch for epoch in heard if epoch >= second["epoch"]},
         )
-    if got_recovered != expected["recovered"]:
-        return (
-            False,
-            f"post-reset recovered={int(got_recovered)} does not match reset "
-            f"flash: {summary}; expected recovered={int(expected['recovered'])} "
-            f"at epoch={expected_epoch}",
-            recovered_epochs,
-        )
-    if got_generation != expected["generation"]:
-        return (
-            False,
-            f"post-reset generation={got_generation} does not match reset "
-            f"flash: {summary}; expected generation={expected['generation']} "
-            f"at epoch={expected_epoch}",
-            recovered_epochs,
-        )
-    if got_lease != expected["lease_end"]:
-        return (
-            False,
-            f"post-reset lease_end={got_lease} does not match reset flash: "
-            f"{summary}; expected lease_end={expected['lease_end']} "
-            f"at epoch={expected_epoch}",
-            recovered_epochs,
-        )
-    if len(emitted_epochs) != len(set(emitted_epochs)):
-        duplicates = sorted(
-            {epoch for epoch in emitted_epochs if emitted_epochs.count(epoch) > 1}
-        )
-        return (
-            False,
-            f"epoch {duplicates[0]} was emitted twice across the reset; {summary}; "
-            f"expected epoch={expected_epoch}",
-            recovered_epochs,
-        )
-    post_epochs = [got_epoch]
-    post_epochs.extend(post["rotates"])
-    for epoch in post_epochs:
-        if epoch < expected_epoch:
-            return (
-                False,
-                f"post-reset epoch={epoch} is below expected epoch="
-                f"{expected_epoch} from {summary}",
-                recovered_epochs,
+    if error:
+        return False, error
+    boots = split_tag_boots(tag_lines)
+    if len(boots) >= 2 and boots[-1]["states"]:
+        state = boots[-1]["states"][0]
+        reported = (int(state.group("epoch")), state.group("recovered") == "1")
+        if reported != (second["epoch"], second["recovered"]):
+            return False, (
+                f"tag {RESET_TAG} reports epoch={reported[0]} "
+                f"recovered={int(reported[1])} after the power cut, its flash says "
+                f"epoch={second['epoch']} recovered={int(second['recovered'])}"
             )
-
-    if end_scan.newest is None:
-        return (
-            False,
-            f"end flash has no committed record; expected a committed record "
-            f"generation={expected['generation']} resume_epoch="
-            f"{expected['lease_end']} after {summary}",
-            recovered_epochs,
-        )
-    by_generation = {record.generation: record for record in end_scan.records}
-    boot_record = by_generation.get(expected["generation"])
-    if boot_record is None or boot_record.resume_epoch != expected["lease_end"]:
-        newest = end_scan.newest
-        if boot_record is None:
-            return (
-                False,
-                f"end flash has no committed record generation="
-                f"{expected['generation']} resume_epoch={expected['lease_end']}; "
-                f"newest is page {newest.page} slot {newest.slot} generation "
-                f"{newest.generation} resume_epoch {newest.resume_epoch}",
-                recovered_epochs,
-            )
-        return (
-            False,
-            f"end flash record page {boot_record.page} slot {boot_record.slot} "
-            f"generation {boot_record.generation} has resume_epoch "
-            f"{boot_record.resume_epoch}, expected {expected['lease_end']} "
-            f"for epoch={expected_epoch}",
-            recovered_epochs,
-        )
-    newest = end_scan.newest
-    max_post_epoch = max(post_epochs)
-    if newest.resume_epoch <= max_post_epoch:
-        return (
-            False,
-            f"end flash newest record page {newest.page} slot {newest.slot} "
-            f"generation {newest.generation} resume_epoch {newest.resume_epoch} "
-            f"does not cover post-reset epoch={max_post_epoch}",
-            recovered_epochs,
-        )
-    if newest.generation < expected["generation"]:
-        return (
-            False,
-            f"end flash newest record page {newest.page} slot {newest.slot} "
-            f"generation {newest.generation} is older than expected "
-            f"generation={expected['generation']} at epoch={expected_epoch}",
-            recovered_epochs,
-        )
-
-    if reset_scan.newest is not None:
-        record = reset_scan.newest
-        key_at_expected = ratchet_to_epoch(
-            record.key, record.resume_epoch, expected_epoch
-        )
-        reset_tag = TAG_BASE + 1
-        post_sightings = [
-            sighting
-            for sighting in gateway_sightings
-            if sighting[1] == reset_tag and sighting[2] >= expected_epoch
-        ]
-        if not any(sighting[2] == expected_epoch for sighting in post_sightings):
-            seen_epochs = sorted({sighting[2] for sighting in post_sightings})
-            return (
-                False,
-                f"gateway saw no post-reset packet for tag {reset_tag} at "
-                f"epoch={expected_epoch}; {summary}; gateway epochs={seen_epochs}",
-                recovered_epochs,
-            )
-        expected_eid = payload_eid(key_at_expected, expected_epoch, SECTOR)
-        matching = [
-            sighting
-            for sighting in post_sightings
-            if sighting[2] == expected_epoch
-        ]
-        if not any(sighting[3] == expected_eid for sighting in matching):
-            got_eid = matching[0][3]
-            return (
-                False,
-                f"gateway tag {reset_tag} epoch={expected_epoch} "
-                f"eid={got_eid:016x} does not match reset flash record page "
-                f"{record.page} slot {record.slot} generation {record.generation} "
-                f"resume_epoch {record.resume_epoch} key eid={expected_eid:016x}",
-                recovered_epochs,
-            )
-        for sighting in post_sightings:
-            epoch = sighting[2]
-            if epoch > 1_000_000:
-                return (
-                    False,
-                    f"gateway tag {reset_tag} epoch={epoch} is above 1,000,000 "
-                    f"from {summary}",
-                    recovered_epochs,
-                )
-            key = ratchet_to_epoch(key_at_expected, expected_epoch, epoch)
-            expected_sight_eid = payload_eid(key, epoch, SECTOR)
-            if sighting[3] != expected_sight_eid:
-                return (
-                    False,
-                    f"gateway tag {reset_tag} epoch={epoch} "
-                    f"eid={sighting[3]:016x} does not match the journal key "
-                    f"chain from page {record.page} slot {record.slot} "
-                    f"generation {record.generation} resume_epoch "
-                    f"{record.resume_epoch} (expected eid={expected_sight_eid:016x})",
-                    recovered_epochs,
-                )
-    detail = (
-        f"recovered_epochs={recovered_epochs} "
-        f"unique_epochs={len(set(emitted_epochs))} "
-        f"trusted journal: {summary}; epoch={expected_epoch} "
+    newest = scan_journal(dumps["END"]).newest
+    return True, (
+        f"boot 1 at epoch {first['epoch']}, boot 2 at epoch {second['epoch']}; "
+        f"before boot 2: {record_summary(scan_journal(dumps['RESET']))}; "
         f"end record page {newest.page} slot {newest.slot} generation "
-        f"{newest.generation} resume_epoch {newest.resume_epoch}"
+        f"{newest.generation} resume_epoch {newest.resume_epoch} "
+        f"erase_count {newest.erase_count}"
     )
-    return True, detail, recovered_epochs
 
 
-def main() -> int:
-    checks: list[dict] = []
+def other_boots_check(
+    clean_start: bytes,
+    dumps: dict[str, bytes],
+    sightings: list[tuple[int, int, int, int]],
+) -> tuple[bool, str]:
+    """A clean reboot (tag 2) and a boot on blank flash (the clone)."""
+    if TAG_COUNT >= 2:
+        error = boot_error(
+            f"tag {CLEAN_TAG}, "
+            + ("clean reboot" if FIELD_HISTORY else "boot on blank flash"),
+            clean_start,
+            dumps["CLEAN"],
+            seed_for_tag(CLEAN_TAG),
+            tag_epochs(sightings, CLEAN_TAG),
+        )
+        if error:
+            return False, error
+    error = boot_error(
+        "clone, boot on blank flash",
+        bytes(empty_journal()),
+        dumps["FRESH"],
+        seed_for_tag(CLONE_ID),
+        None,
+    )
+    if error:
+        return False, error
+    return True, (
+        f"tag {CLEAN_TAG} resumed at epoch {expected_boot(scan_journal(clean_start))['epoch']}, "
+        "the clone started at epoch 0"
+    )
+
+
+def rotation_gap(epochs: set[int]) -> str:
+    """Why these epochs, heard from a tag that never lost power, are no rotation."""
+    # Every epoch that is on air for its full 2 s: about 20 packets each.
+    needed = max(2, DURATION // EPOCH_SECONDS)
+    if len(epochs) < needed:
+        return f"{len(epochs)} epochs heard, expected at least {needed}"
+    if max(epochs) - min(epochs) + 1 != len(epochs):
+        return f"epochs {sorted(epochs)} are not consecutive"
+    return ""
+
+
+def validate(checks: list[dict], errors: list[str]) -> dict:
     gate_path = OUTPUT / "contract-gate.txt"
     protocol_status_path = OUTPUT / "protocol-tests.status"
     protocol_status: int | None = None
@@ -848,7 +836,10 @@ def main() -> int:
                 log = (OUTPUT / "protocol-tests.log").read_text(encoding="utf-8", errors="replace")
             except OSError:
                 pass
-            missing_summary = summary_mismatch(log, protocol_suite_totals())
+            expected_totals = protocol_suite_totals()
+            if not expected_totals:
+                errors.append("suite totals could not be read from test_protocol_contract.c")
+            missing_summary = summary_mismatch(log, expected_totals)
             protocol_passed = protocol_status == 0 and not missing_summary
             protocol_detail = f"exit={protocol_status}"
             if protocol_status != 0:
@@ -864,15 +855,21 @@ def main() -> int:
         protocol_detail,
     )
 
+    note = OUTPUT / "infrastructure-error.txt"
+    if note.exists():
+        errors.append(note.read_text(encoding="utf-8", errors="replace").strip())
     twin_ran = (OUTPUT / "renode.log").exists() or any(OUTPUT.glob("gateway-*.log"))
     skip_reason = "" if twin_ran else twin_skip_reason(OUTPUT)
+    renode_status = os.environ.get("RENODE_STATUS", "0")
+    if twin_ran and renode_status != "0":
+        errors.append(f"Renode ended with exit status {renode_status}")
 
     seen_tags: set[int] = set()
-    rotated_tags: set[int] = set()
     ready_gateways: set[int] = set()
     summaries: dict[int, dict[str, int]] = {}
     fatal_lines: list[str] = []
     gateway_sightings: list[tuple[int, int, int, int]] = []
+    attacker_refused = 0
 
     for gateway in range(GATEWAY_COUNT):
         path = OUTPUT / f"gateway-{gateway}.log"
@@ -885,34 +882,49 @@ def main() -> int:
                 fatal_lines.append(line)
             match = SIGHT.search(line)
             if match:
-                tag = int(match.group("tag"))
-                seen_tags.add(tag)
-                if match.group("rotated") == "1":
-                    rotated_tags.add(tag)
+                seen_tags.add(int(match.group("tag")))
                 gateway_sightings.append(
                     (
                         gateway,
-                        tag,
+                        int(match.group("tag")),
                         int(match.group("epoch")),
                         int(match.group("eid"), 16),
                     )
                 )
+            match = REPLAY.search(line)
+            if match and (int(match.group("tag")), int(match.group("epoch"))) == (RESET_TAG, 0):
+                attacker_refused += 1
             match = SUMMARY.search(line)
             if match:
                 summaries[gateway] = {
                     key: int(match.group(key))
-                    for key in (
-                        "unique",
-                        "valid",
-                        "rotations",
-                        "rogues",
-                        "replays",
-                    )
+                    for key in ("unique", "valid", "rotations", "rogues", "replays")
                 }
+    if twin_ran and len(ready_gateways) != GATEWAY_COUNT:
+        errors.append(
+            f"only {len(ready_gateways)} of {GATEWAY_COUNT} trusted gateways started"
+        )
 
     expected_tags = set(range(TAG_BASE + 1, TAG_BASE + TAG_COUNT + 1))
     missing = sorted(expected_tags - seen_tags)
-    not_rotated = sorted(expected_tags - rotated_tags)
+    # Tag 1 loses power: which epochs it may use is judged by the recovery check.
+    # Here only their number counts: two before the cut at 3 s, and the full ones
+    # after it.
+    needed_reset = 2 + (DURATION - POWER_CUT_SECOND) // EPOCH_SECONDS
+    gaps = {}
+    for tag in sorted(expected_tags):
+        epochs = tag_epochs(gateway_sightings, tag)
+        gap = (
+            (
+                ""
+                if len(epochs) >= needed_reset
+                else f"{len(epochs)} epochs heard, expected at least {needed_reset}"
+            )
+            if tag == RESET_TAG
+            else rotation_gap(epochs)
+        )
+        if gap:
+            gaps[tag] = gap
     rogue_total = sum(item["rogues"] for item in summaries.values())
     replay_total = sum(item["replays"] for item in summaries.values())
     valid_total = sum(item["valid"] for item in summaries.values())
@@ -928,28 +940,40 @@ def main() -> int:
         f"tag-sample: {line}" for line in tag_lines if "FATAL" in line
     ]
     fatal_lines.extend(tag_fatal_lines)
-    state_events = [STATE.search(line) for line in tag_lines]
-    state_events = [match for match in state_events if match]
-    emitted_epochs = [int(match.group("epoch")) for match in state_events]
-    emitted_epochs.extend(
-        int(match.group("epoch"))
-        for line in tag_lines
-        if (match := ROTATE.search(line))
-    )
-    renode_text = ""
-    renode_path = OUTPUT / "renode.log"
-    if renode_path.exists():
-        renode_text = renode_path.read_text(encoding="utf-8", errors="replace")
-    end_bytes, _ = extract_journal_dump(renode_text, *JOURNAL_END_MARKERS)
-    end_scan = scan_journal(end_bytes) if end_bytes is not None else None
-    energy_ok, energy_detail, energy_units = energy_check(tag_lines, end_scan=end_scan)
-    _, duplicate_evidence = boot_evidence(tag_lines)
-    monotonic_after_cut, recovery_detail, recovered_epochs = journal_recovery_check(
+
+    blank = bytes(empty_journal())
+    reset_start = clean_start = blank
+    if FIELD_HISTORY and twin_ran:
+        reset_start = reset_tag_history(seed_for_tag(RESET_TAG), SECTOR).image
+        clean_start = clean_tag_history(seed_for_tag(CLEAN_TAG), SECTOR).image
+    dumps: dict[str, bytes] = {}
+    dump_error = ""
+    if twin_ran:
+        renode_path = OUTPUT / "renode.log"
+        renode_text = (
+            renode_path.read_text(encoding="utf-8", errors="replace")
+            if renode_path.exists()
+            else ""
+        )
+        try:
+            for name in DUMPS:
+                if name != "CLEAN" or TAG_COUNT >= 2:
+                    dumps[name] = extract_journal_dump(renode_text, name)
+        except InstrumentError as error:
+            dump_error = str(error)
+            errors.append(dump_error)
+    recovery_ok: bool | None = None
+    others_ok: bool | None = None
+    recovery_detail = others_detail = f"not judged: {dump_error}"
+    if twin_ran and not dump_error:
+        recovery_ok, recovery_detail = journal_recovery_check(
+            tag_lines, reset_start, dumps, gateway_sightings, tag_fatal_lines
+        )
+        others_ok, others_detail = other_boots_check(clean_start, dumps, gateway_sightings)
+    energy_ok, energy_detail, units = energy_check(
         tag_lines,
-        renode_text,
-        gateway_sightings,
-        tag_fatal_lines,
-        duplicate_evidence,
+        end_scan=scan_journal(dumps["END"]) if "END" in dumps else None,
+        start_scan=scan_journal(reset_start),
     )
 
     fleet_alive = (
@@ -957,10 +981,10 @@ def main() -> int:
         and valid_total > 0
         and bool(registered_seen)
     )
-    fleet_checks: list[tuple[str, bool, str]] = [
+    fleet_checks: list[tuple[str, bool | None, str]] = [
         (
             "all observer gateways boot",
-            len(ready_gateways) == GATEWAY_COUNT,
+            len(ready_gateways) == GATEWAY_COUNT or None,
             f"ready={len(ready_gateways)}/{GATEWAY_COUNT}",
         ),
         (
@@ -970,8 +994,10 @@ def main() -> int:
         ),
         (
             "every stable identity rotates on air",
-            not not_rotated,
-            "all tags rotated" if not not_rotated else f"not_rotated={not_rotated}",
+            not gaps,
+            "all tags rotated"
+            if not gaps
+            else "; ".join(f"tag {tag}: {gap}" for tag, gap in list(gaps.items())[:3]),
         ),
         (
             "unregistered clone traffic is rejected",
@@ -980,26 +1006,19 @@ def main() -> int:
         ),
         (
             "captured authorized traffic is rejected as replay",
-            replay_total > 0,
-            f"replay_packets={replay_total}",
+            attacker_refused > 0,
+            f"replay_packets={replay_total}"
+            if attacker_refused
+            else f"no gateway refused the attacker's epoch-0 packet of tag {RESET_TAG} "
+            f"(replay_packets={replay_total})",
         ),
         (
             "power-cut recovery never reuses a ratchet epoch",
-            monotonic_after_cut,
+            recovery_ok,
             recovery_detail,
         ),
         ("flash and advertising energy stays within budget", energy_ok, energy_detail),
-        (
-            "one evidence line of each kind per boot",
-            fleet_alive and not duplicate_evidence,
-            (
-                "one GHOST_STATE_READY and one GHOST_ENERGY per epoch"
-                if not duplicate_evidence
-                else "; ".join(duplicate_evidence[:3])
-            )
-            if fleet_alive
-            else NOT_REACHED,
-        ),
+        ("clean reboot and fresh tag store the right lease", others_ok, others_detail),
         (
             "no firmware fatal errors",
             not fatal_lines,
@@ -1012,24 +1031,54 @@ def main() -> int:
         else:
             add_check(checks, label, False, f"not run: {skip_reason}")
 
+    return {
+        "seen_tags": len(expected_tags & seen_tags),
+        "rotated_tags": len(expected_tags - set(gaps)),
+        "valid_packets": valid_total,
+        "rogue_packets": rogue_total,
+        "replay_packets": replay_total,
+        "power_cut_recovered": bool(recovery_ok),
+        "energy_units": units,
+    }
+
+
+def main() -> int:
+    checks: list[dict] = []
+    errors: list[str] = []
+    facts = {
+        "seen_tags": 0,
+        "rotated_tags": 0,
+        "valid_packets": 0,
+        "rogue_packets": 0,
+        "replay_packets": 0,
+        "power_cut_recovered": False,
+        "energy_units": None,
+    }
+    try:
+        facts = validate(checks, errors)
+    except Exception as error:  # noqa: BLE001 - a crash here is never the participant's
+        traceback.print_exc()
+        errors.append(f"the validator stopped: {type(error).__name__}: {error}")
+    void = bool(errors)
     result = {
         "scenario": "GhostTag Apocalypse",
         "sector": SECTOR,
         "tag_count": TAG_COUNT,
         "gateway_count": GATEWAY_COUNT,
-        "seen_tags": len(expected_tags & seen_tags),
-        "rotated_tags": len(expected_tags & rotated_tags),
-        "valid_packets": valid_total,
-        "rogue_packets": rogue_total,
-        "replay_packets": replay_total,
-        "power_cut_recovered": monotonic_after_cut,
-        "energy_units": energy_units,
+        "field_history": FIELD_HISTORY,
+        "energy_budget": ENERGY_BUDGET,
+        **facts,
         "checks": checks,
-        "passed": all(check["passed"] for check in checks),
+        "void": void,
+        "infrastructure_errors": errors,
+        "passed": not void and bool(checks) and all(check["passed"] for check in checks),
     }
     (OUTPUT / "validation.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
     )
+    for error in errors:
+        print(f"[VOID] the run could not be judged: {error}")
+    units = facts["energy_units"]
     print(
         "GHOST_VALIDATION "
         + " ".join(
@@ -1038,15 +1087,16 @@ def main() -> int:
                 f"sector={SECTOR}",
                 f"tags={result['seen_tags']}/{TAG_COUNT}",
                 f"rotated={result['rotated_tags']}/{TAG_COUNT}",
-                f"valid={valid_total}",
-                f"rogues={rogue_total}",
-                f"replays={replay_total}",
-                f"recovered={int(monotonic_after_cut)}",
-                f"energy={'none' if energy_units is None else energy_units}/{ENERGY_BUDGET}",
+                f"valid={result['valid_packets']}",
+                f"rogues={result['rogue_packets']}",
+                f"replays={result['replay_packets']}",
+                f"recovered={int(result['power_cut_recovered'])}",
+                f"energy={'none' if units is None else units}/{ENERGY_BUDGET}",
+                f"void={int(void)}",
             ]
         )
     )
-    return 0 if result["passed"] else 1
+    return 3 if void else 0 if result["passed"] else 1
 
 
 if __name__ == "__main__":
