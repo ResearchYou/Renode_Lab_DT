@@ -74,6 +74,9 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED ~/lab-run
   `not-run`) judge nothing: repeat those rows.
 - `--row-timeout` (900 s) limits a row, `--timeout` all rows of a pod. Exit code 0 means every
   row ran, whatever its verdict; 4 means some did not.
+- Do not pin a batch with `--node` on a full cluster: the pod then waits for that node after
+  its clock has started, and the clock runs out before the rows do (`t1-batch-aql15b`: 47 of
+  its 50 minutes).
 - `--parallel N` deals the rows to N pods. It counts as N runs; keep it at 1 unless your brief
   gives you more. Results come back when the pod ends: split a matrix of several hours.
 - EXPECTED and the classes: `factory/kit/README.md`.
