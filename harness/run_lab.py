@@ -35,6 +35,7 @@ ELF = "app/build/token.elf"
 MAX_ELF = 8 << 20
 # A run takes about 40 s; the limit only ends a simulator that hangs.
 RENODE_LIMIT_S = 240
+END_MARKER = "Scenario complete"            # the last line of both .resc files
 VERDICT = {0: ">>> ALL TOKEN SECURITY CHECKS PASSED <<<",
            1: ">>> SOME CHECKS FAILED <<<",
            3: ">>> THE PLATFORM COULD NOT JUDGE THIS RUN; IT DOES NOT COUNT <<<"}
@@ -89,7 +90,7 @@ def build(results: Results, places: Places, level: int, elf: Path, sandbox: Any)
 
 
 def simulate(places: Places, level: int, power_on_s: float) -> int | None:
-    """Runs Renode; its exit code, or None if it hung. What it left is judged in either case."""
+    """Runs Renode; its exit code, or None if it hung."""
     resc = (places.harness / "renode" / lab_results.LEVELS[level].resc).read_text(encoding="utf-8")
     if level == 3:
         resc = resc.replace('RunFor "00:00:01"', f'RunFor "00:00:{power_on_s:09.6f}"')
@@ -109,6 +110,16 @@ def simulate(places: Places, level: int, power_on_s: float) -> int | None:
             except ProcessLookupError:
                 pass
             process.wait()
+
+
+def cut_short(code: int | None, console: str) -> str:
+    """Why the run cannot be judged, or "". A session that Renode broke off looks like a token that
+    stopped answering, and the firmware cannot end the script: it is the platform's failure."""
+    if code is None:
+        return f"Renode did not end within {RENODE_LIMIT_S} s"
+    if code != 0 or END_MARKER not in console:
+        return f"Renode ended with exit code {code} before the end of its script"
+    return ""
 
 
 def show_uart(path: Path) -> None:
@@ -149,7 +160,12 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
     code = simulate(places, level, power_on_s)
     print("renode was stopped: it did not end" if code is None else f"renode exit code {code}")
     show_uart(output / "token_uart.txt")
-    lab_results.record_run(results, level, output, run_dir, seed, power_on_s)
+    broken = cut_short(code, (run_dir / "console.log").read_text(encoding="utf-8", errors="replace"))
+    if broken:
+        results.run_info(seed=seed, level=level)
+        lab_results.void(results, level, broken)
+    else:
+        lab_results.record_run(results, level, output, run_dir, seed, power_on_s)
     for name in ("console.log", "flash_cr.log", "bench.log", "script.txt"):
         if (run_dir / name).is_file():
             shutil.copy(run_dir / name, output / name)

@@ -1,4 +1,6 @@
-"""Stands in for renode in graded.py: runs the native twin and leaves the same evidence files."""
+"""Stands in for renode in graded.py: runs the native twin and leaves the same evidence files.
+
+GRADED_CRASH=1 leaves out the line that ends the script."""
 
 from __future__ import annotations
 
@@ -26,3 +28,5 @@ else:
     (run_dir / "flash_cr.log").write_text(evidence["control_log"], encoding="ascii")
     print(evidence["console"])
 (output / "token_uart.txt").write_text("[PASS] printed by the firmware\n", encoding="ascii")
+if "GRADED_CRASH" not in os.environ:
+    print("Scenario complete")
