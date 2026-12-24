@@ -1207,3 +1207,13 @@ def test_request_to_an_unknown_unit_fails_the_register_map(tmp_path: Path) -> No
     log.frame(9, "0904000000010000", log.first + 1_830_000)
     log.write(tmp_path)
     assert check(tmp_path, "register-map").startswith("FAIL")
+
+
+def test_a_read_past_the_last_register_fails_the_register_map(tmp_path: Path) -> None:
+    """The analyzer has registers 0..3: a read of five from 0 starts on the map and leaves it."""
+    log = Log()
+    seconds(log, 3)
+    log.frame(4, "0404000000050000", log.first + 1_830_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "register-map")
+    assert result.startswith("FAIL") and "u4 fc04 a0 v5" in result, result

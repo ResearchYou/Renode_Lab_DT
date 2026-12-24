@@ -479,7 +479,7 @@ def forged(logs: Logs) -> list[Frame]:
 
 def check_register_map(logs: Logs) -> str:
     """Every request is one the unit's register map allows: a read inside its input block, a
-    write of an allowed coil/holding, or the HMI's FC 0x10 block. A frame of the PLC that is no
+    write of an allowed coil (on or off) or holding, or the HMI's FC 0x10 block. A frame of the PLC that is no
     request (a reply sent in a device's name) is off the map too."""
     off = []
     for frame in requests(logs):
@@ -487,13 +487,15 @@ def check_register_map(logs: Logs) -> str:
         if frame.unit not in UNITS:
             pass
         elif frame.fc in (FC_READ_COILS, FC_READ_HOLDING, FC_READ_INPUT):
-            allowed = frame.fc == READ_FC[frame.unit] and 0 <= frame.address <= READ_LIMIT[frame.unit]
+            last = frame.address + frame.value - 1  # value: how many registers it asks for
+            allowed = frame.fc == READ_FC[frame.unit] and frame.value >= 1 and last <= READ_LIMIT[frame.unit]
         elif frame.fc in (FC_WRITE_COIL, FC_WRITE_HOLDING):
-            allowed = frame.address in WRITABLE.get(frame.unit, {}).get(frame.fc, set())
+            allowed = (frame.address in WRITABLE.get(frame.unit, {}).get(frame.fc, set())
+                       and (frame.fc != FC_WRITE_COIL or frame.value in (0, COIL_ON)))
         elif frame.fc == FC_MULTIPLE:
             allowed = frame.unit == HMI and frame.address == HMI_BLOCK_START
         if not allowed:
-            off.append(f"u{frame.unit} fc{frame.fc:02x} a{frame.address}@{frame.t_us:.2f}s")
+            off.append(f"u{frame.unit} fc{frame.fc:02x} a{frame.address} v{frame.value}@{frame.t_us:.2f}s")
     replies = [f"u{frame.unit} fc{frame.fc:02x}@{frame.t_us:.2f}s" for frame in forged(logs)]
     detail = f"{len(requests(logs))} requests, {how_many(off)} off the map"
     if replies:
