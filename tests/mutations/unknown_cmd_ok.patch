@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -541,7 +541,7 @@
+@@ -533,7 +533,7 @@
      } else if (req->cmd == TOKEN_CMD_AUTH) {
          handle_auth(req, &rsp, status);
      } else {

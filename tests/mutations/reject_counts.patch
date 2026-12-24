@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -500,6 +500,7 @@
+@@ -492,6 +492,7 @@
          auth_remember(req);
          persist_state();
      } else {

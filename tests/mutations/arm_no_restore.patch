@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -416,7 +416,9 @@
+@@ -408,7 +408,9 @@
          }
      }
      if (found) {

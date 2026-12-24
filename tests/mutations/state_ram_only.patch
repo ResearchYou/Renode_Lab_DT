@@ -1,7 +1,7 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -368,21 +368,6 @@
-  * message with uart_puts() when a write fails. */
+@@ -366,21 +366,6 @@
+  * failed write is reported with uart_puts(). */
  static void persist_state(void)
  {
 -    struct token_record rec;
@@ -21,4 +21,4 @@
 -    }
  }
  
- /* At boot, read the newest valid record back from flash into auth_counter and
+ /* At boot, restore auth_counter, replay_ring, replay_count and replay_next

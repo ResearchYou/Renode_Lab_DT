@@ -1,6 +1,6 @@
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
-@@ -407,7 +407,7 @@
+@@ -399,7 +399,7 @@
      for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
          if (record_valid(slot)) {
              record_read(slot, &rec);
