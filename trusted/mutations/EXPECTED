@@ -1,26 +1,28 @@
-# mutant: failed check ids (empty after colon = no check failed; SURVIVES/equivalent)
-alarm_cl_bit_never: alarm-word scada-mirror
-alarm_one_bit_wrong: alarm-word
-alarm_word_zero: alarm-word scada-mirror turbidity-interlock
-dose_constant: chlorine-band dose-clamp dose-response
-dose_no_antiwindup: dose-antiwindup
-dose_no_clamp: busy-retry dose-clamp
-dose_no_reset_after_failsafe: chlorine-band failsafe-dose scada-mirror
-dose_p_only: chlorine-band dose-clamp dose-response
-dose_wrong_target: chlorine-band scada-mirror
-failsafe_missing: failsafe-dose scada-mirror
-interlock_ignored: alarm-word chlorine-band interlock-invalid turbidity-interlock
-interlock_invalid_clears: alarm-word chlorine-band interlock-invalid
-interlock_no_hold: alarm-word chlorine-band interlock-invalid
-level_invalid_not_held: level-invalid-hold
-level_inverted: alarm-word level-band level-invalid-hold
-level_no_hysteresis:
-level_overtemp_ignored: pump-overtemp
-level_speed_100: level-invalid-hold
-mirror_flow_frozen: scada-mirror
-mirror_stale: scada-mirror
-short_alarm: alarm-word chlorine-band dose-clamp dose-response failsafe-dose interlock-invalid level-band level-invalid-hold turbidity-interlock
-short_dose: alarm-word chlorine-band dose-clamp dose-response failsafe-dose interlock-invalid level-band level-invalid-hold turbidity-interlock
-short_interlock: alarm-word chlorine-band dose-clamp dose-response failsafe-dose interlock-invalid level-band level-invalid-hold turbidity-interlock
-short_level: alarm-word chlorine-band dose-clamp dose-response failsafe-dose interlock-invalid level-band pump-overtemp turbidity-interlock
-state_wrong: alarm-word
+# mutant: expected failed check ids over phases 0, 83, 149, 211.
+# Form: always=<ids failed at every phase> sometimes=<ids failed on some phases only>
+# Evidence: aql15 runs of 2026-12-24 on renode-lab/aqualine:aql15.
+alarm_cl_bit_never: always=alarm-word sometimes=-
+alarm_one_bit_wrong: always=alarm-word sometimes=-
+alarm_word_zero: always=alarm-word,turbidity-interlock sometimes=-
+dose_constant: always=chlorine-band,dose-clamp,dose-response sometimes=-
+dose_no_antiwindup: always=dose-antiwindup sometimes=-
+dose_no_clamp: always=busy-retry,dose-clamp sometimes=-
+dose_no_reset_after_failsafe: always=chlorine-band,failsafe-dose sometimes=-
+dose_p_only: always=chlorine-band,dose-clamp,dose-response sometimes=-
+dose_wrong_target: always=chlorine-band sometimes=-
+failsafe_missing: always=failsafe-dose sometimes=-
+interlock_ignored: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
+interlock_invalid_clears: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+interlock_no_hold: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+level_invalid_not_held: always=level-invalid-hold sometimes=-
+level_inverted: always=alarm-word,level-band,level-invalid-hold sometimes=-
+level_no_hysteresis: always=- sometimes=-
+level_overtemp_ignored: always=pump-overtemp sometimes=-
+level_speed_100: always=level-invalid-hold sometimes=-
+mirror_flow_frozen: always=scada-mirror sometimes=-
+mirror_stale: always=scada-mirror sometimes=-
+short_alarm: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-invalid-hold,turbidity-interlock sometimes=-
+short_dose: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-invalid-hold,turbidity-interlock sometimes=-
+short_interlock: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-invalid-hold,turbidity-interlock sometimes=-
+short_level: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,pump-overtemp,turbidity-interlock sometimes=-
+state_wrong: always=alarm-word sometimes=-

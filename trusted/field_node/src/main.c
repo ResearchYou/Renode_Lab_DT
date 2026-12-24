@@ -27,6 +27,7 @@
 #define ROLE_ADDR 0x080FC000u
 #define ROLE_UNIT_MASK 0xFFu
 #define ROLE_FAULTS_SHIFT 8
+#define ROLE_PHASE_SHIFT 16
 
 #define LOOP_PERIOD_US 500u
 #define US_PER_STEP 10000u /* plant step is 10 ms */
@@ -64,6 +65,7 @@ static struct reply replies[REPLY_QUEUE_LEN];
 static uint32_t reply_head, reply_count;
 
 static uint64_t boot_us;
+static uint64_t plant_delay_us; /* AQL_PHASE_MS: the plant starts this long after the PLC */
 static uint64_t last_overrun_us;
 static uint64_t next_state_us;
 static bool f2_logged_start, f2_logged_end;
@@ -139,7 +141,8 @@ static void monitor_frame(uint64_t start_us, uint64_t gap_us, const uint8_t *f, 
  * aql-smoke-st1 lost four nodes that way), so it is logged and skipped instead. */
 static void plant_to(uint64_t t_us)
 {
-    const uint32_t target = (uint32_t)(t_us / US_PER_STEP);
+    const uint64_t plant_us = t_us > plant_delay_us ? t_us - plant_delay_us : 0u;
+    const uint32_t target = (uint32_t)(plant_us / US_PER_STEP);
 
     if (target > plant.tick) {
         plant_advance(&plant, &inputs, target - plant.tick);
@@ -467,9 +470,12 @@ static void housekeeping(uint64_t now)
 int main(void)
 {
     uint32_t role = *(volatile const uint32_t *)ROLE_ADDR;
+    uint32_t phase_ms;
 
     unit_id = (uint8_t)(role & ROLE_UNIT_MASK);
     fault_mask = (role >> ROLE_FAULTS_SHIFT) & 0xFFu;
+    phase_ms = (role >> ROLE_PHASE_SHIFT) & 0xFFFFu;
+    plant_delay_us = MS(phase_ms);
 
     if (bus_init() != 0) {
         node_log("BOOT_ERROR usart3 not ready\n");
@@ -483,7 +489,8 @@ int main(void)
     boot_us = now_us();
     last_overrun_us = boot_us;
     next_state_us = boot_us + STATE_PERIOD_US;
-    node_log("BOOT t=%llu unit=%u faults=0x%02x\n", (unsigned long long)boot_us, unit_id, fault_mask);
+    node_log("BOOT t=%llu unit=%u faults=0x%02x phase_ms=%u\n", (unsigned long long)boot_us, unit_id,
+             fault_mask, (unsigned)phase_ms);
 
     while (true) {
         /* Sleep, never spin: a busy wait reads SysTick in a tight loop, which Renode serves

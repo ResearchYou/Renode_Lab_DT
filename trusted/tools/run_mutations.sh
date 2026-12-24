@@ -16,8 +16,8 @@ ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_DIR="$ROOT/trusted/mutations"
 REF="$ROOT/reference/firmware"
 STARTER="$ROOT/firmware"
-IMAGE="${IMAGE:-renode-lab/aqualine:aql14}"
-OUT_ROOT="${AQL14_RUNS:-$HOME/lab-runs/aql14}"
+IMAGE="${IMAGE:-renode-lab/aqualine:aql15}"
+OUT_ROOT="${AQL15_RUNS:-$HOME/lab-runs/aql15}"
 
 prepare() {
     for patch in "$MUT_DIR"/*.patch; do
@@ -30,13 +30,13 @@ prepare() {
         rm -rf "$dest"
         cp -r "$base" "$dest"
         (cd "$dest" && git apply "$patch")
-        echo "lab run --image $IMAGE --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --firmware /tmp/$name --id aql12-$name --out $OUT_ROOT/aql12-$name"
+        echo "lab run --image $IMAGE --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --firmware /tmp/$name --env AQL_PHASE_MS=${AQL_PHASE_MS:-0} --id aql15-p${AQL_PHASE_MS:-0}-$name --out $OUT_ROOT/aql15-p${AQL_PHASE_MS:-0}-$name"
     done
 }
 
 compare() {
     run_root="${1:?usage: run_mutations.sh compare RUN_ROOT}"
-    python3 - "$MUT_DIR/EXPECTED" "$run_root" <<'PY'
+    python3 - "$MUT_DIR/EXPECTED" "$run_root" <<'PYCMP'
 import json
 import re
 import sys
@@ -46,45 +46,78 @@ expected_path = Path(sys.argv[1])
 root = Path(sys.argv[2])
 expected = {}
 for raw in expected_path.read_text().splitlines():
-    line = raw.strip()
-    if not line or line.startswith("#"):
+    line = raw.split("#", 1)[0].strip()
+    if not line:
         continue
+    if ":" not in line:
+        raise SystemExit(f"bad EXPECTED line: {raw!r}")
     name, _, rest = line.partition(":")
-    expected[name.strip()] = set(rest.split())
+    name = name.strip()
+    try:
+        always_txt = next(t for t in rest.split() if t.startswith("always="))[7:]
+        sometimes_txt = next(t for t in rest.split() if t.startswith("sometimes="))[10:]
+    except StopIteration:
+        raise SystemExit(f"bad EXPECTED line (need always= and sometimes=): {raw!r}")
+    def parse_ids(txt):
+        txt = txt.strip()
+        if txt in ("", "-", "none"):
+            return set()
+        return {x.strip() for x in txt.split(",") if x.strip()}
+    always, sometimes = parse_ids(always_txt), parse_ids(sometimes_txt)
+    if always & sometimes:
+        raise SystemExit(f"EXPECTED {name}: check in both always and sometimes")
+    expected[name] = (always, sometimes)
 
-def find_results(name):
-    pattern = re.compile(rf"^aql(?:12|13|14)-(?:b[123]-)?{re.escape(name)}[0-9]*$")
-    found = []
-    for p in root.rglob("results.json"):
-        # <run>/output/output/results.json or <run>/output/results.json
-        run_dir = p.parent.parent.parent if p.parent.name == "output" and p.parent.parent.name == "output" else p.parent.parent
-        match = pattern.match(run_dir.name)
-        if match:
-            prefix = re.match(r"^aql(?:13|14)-b([123])-", run_dir.name)
-            suffix = re.search(r"([0-9]+)$", run_dir.name[len("aql13-"):] if run_dir.name.startswith("aql13-") else (run_dir.name[len("aql14-"):] if run_dir.name.startswith("aql14-") else ""))
-            score = int(prefix.group(1)) if prefix else 0
-            found.append(((score, int(suffix.group(1)) if suffix else 0, p.stat().st_mtime), p))
-    if found:
-        return max(found, key=lambda item: item[0])[1]
-    return None
-
-failed_any = False
-for name, want in expected.items():
-    p = find_results(name)
-    if p is None:
-        print(f"SKIP {name}: not rerun under {root}")
-        continue
-    data = json.loads(p.read_text())
-    checks = data.get("checks") or []
-    actual = {c["id"] for c in checks if not c.get("passed")}
-    if actual == want:
-        print(f"OK {name}: failed {' '.join(sorted(actual)) if actual else '(none)'}")
+runs = {}
+pattern = re.compile(r"^aql15-p(\d+)-(.+)$")
+for path in root.rglob("results.json"):
+    if path.parent.name == "output" and path.parent.parent.name == "output":
+        run_dir = path.parent.parent.parent
     else:
-        print(f"DIFF {name}: expected {' '.join(sorted(want)) or '(none)'}; "
-              f"actual {' '.join(sorted(actual)) or '(none)'} ({p})")
+        run_dir = path.parent.parent
+    match = pattern.match(run_dir.name)
+    if not match:
+        continue
+    phase, mutant = int(match.group(1)), match.group(2)
+    if mutant in expected:
+        runs.setdefault(mutant, {})[phase] = path
+
+PHASES = {0, 83, 149, 211}
+failed_any = False
+killed = sometimes_count = survived = 0
+for name, (want_always, want_sometimes) in expected.items():
+    per_phase = runs.get(name, {})
+    missing = sorted(PHASES - set(per_phase))
+    if missing:
+        print(f"MISSING {name}: phases {missing} have no results.json")
         failed_any = True
+        continue
+    ok = True
+    for phase in sorted(PHASES):
+        data = json.loads(per_phase[phase].read_text())
+        actual = {c["id"] for c in (data.get("checks") or []) if not c.get("passed")}
+        if not want_always <= actual:
+            ok = False
+            print(f"  MISMATCH {name} phase {phase}: expected always {sorted(want_always)}; got {sorted(actual)}")
+        if not actual <= (want_always | want_sometimes):
+            ok = False
+            print(f"  MISMATCH {name} phase {phase}: unexpected failed {sorted(actual - (want_always | want_sometimes))}")
+    always_txt = ",".join(sorted(want_always)) or "-"
+    sometimes_txt = ",".join(sorted(want_sometimes)) or "-"
+    klass = "KILLED" if want_always else "SURVIVED"
+    if want_sometimes:
+        sometimes_count += 1
+    if want_always:
+        killed += 1
+    else:
+        survived += 1
+    print(f"MUTATION {name} always={always_txt} sometimes={sometimes_txt} phases=0,83,149,211 {klass} {'MATCH' if ok else 'MISMATCH'}")
+    if not ok:
+        failed_any = True
+print(f"MUTATIONS {len(expected)} lines; KILLED={killed} SOMETIMES={sometimes_count} SURVIVED={survived}; "
+      f"{'ALL MATCH' if not failed_any else 'MISMATCH'}")
 sys.exit(1 if failed_any else 0)
-PY
+PYCMP
 }
 
 case "${1:-prepare}" in

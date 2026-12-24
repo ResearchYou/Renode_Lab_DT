@@ -17,6 +17,40 @@ OUT=/workspace/output
 RUN_SECONDS=30
 LEVEL="${LAB_LEVEL:-full}"
 
+# AQL_PHASE_MS: delay the plant start relative to the PLC (trusted side, 0..60000 ms).
+# When unset the phase is drawn per run from AQL_SEED (0..251 ms); AQL_PHASE_MS overrides,
+# and AQL_SEED replays the draw. Both are printed here, in the field-node BOOT lines and in
+# the report.
+SEED="${AQL_SEED:-}"
+if [ -z "$SEED" ]; then
+    SEED=$(( ( $(od -An -N4 -tu4 /dev/urandom) % 2147483647 ) + 1 ))
+fi
+case "$SEED" in
+    ''|*[!0-9]*)
+        echo "AQL_SEED must be a non-negative integer: $SEED" >&2
+        exit 2
+        ;;
+esac
+if [ -n "${AQL_PHASE_MS:-}" ]; then
+    PHASE_MS="${AQL_PHASE_MS}"
+    PHASE_SOURCE="AQL_PHASE_MS"
+else
+    PHASE_MS=$(( SEED % 252 ))
+    PHASE_SOURCE="AQL_SEED"
+fi
+case "$PHASE_MS" in
+    ''|*[!0-9]*)
+        echo "AQL_PHASE_MS must be a non-negative integer: $PHASE_MS" >&2
+        exit 2
+        ;;
+esac
+if [ "$PHASE_MS" -gt 60000 ]; then
+    echo "AQL_PHASE_MS must be at most 60000: $PHASE_MS" >&2
+    exit 2
+fi
+export AQL_SEED="$SEED" AQL_PHASE_MS="$PHASE_MS"
+echo "AQL_SEED=$SEED AQL_PHASE_MS=$PHASE_MS (phase from $PHASE_SOURCE; replay with AQL_SEED=$SEED or AQL_PHASE_MS=$PHASE_MS)"
+
 case "$LEVEL" in
     core) FAULTS=core ;;
     full) FAULTS=full ;;
@@ -62,7 +96,8 @@ if ! bash "$HARNESS/tools/run_plc.sh" "$FIRMWARE_DIR" "$FAULTS" "$RUN_SECONDS" "
     python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
         --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
         --host-tests-ok "$host_ok" --host-tests-detail "$host_detail" \
-        --build-log "$WORK/plc.build.log" --build-failed "$reason" 2>/dev/null
+        --build-log "$WORK/plc.build.log" --build-failed "$reason" \
+        --phase-ms "$PHASE_MS" --seed "$SEED" 2>/dev/null
     exit 1
 fi
 [ -f "$HOST_LOG" ] && cp "$HOST_LOG" "$OUT/host_tests.log"
@@ -77,6 +112,7 @@ cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
 # 3. Validate the trusted logs, print every PASS/FAIL line, write results.json and report.html.
 python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
     --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
-    --build-log "$WORK/plc.build.log" --host-tests-ok yes 2>/dev/null
+    --build-log "$WORK/plc.build.log" --host-tests-ok yes \
+    --phase-ms "$PHASE_MS" --seed "$SEED" 2>/dev/null
 status=$?
 exit "$status"

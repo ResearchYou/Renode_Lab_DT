@@ -23,6 +23,7 @@ from labkit.resc import Resc  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
 ROLE_ADDR = 0x080FC000
+ROLE_PHASE_SHIFT = 16
 NODE_COUNT = 5
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
@@ -31,14 +32,16 @@ HUB = "rs485"
 FAULT_MASKS = {"none": 0x00, "core": 0x02, "full": 0x17}
 
 
-def role_word(unit: int, faults: str) -> int:
-    """Role word: unit id in bits 0-7, fault mask in bits 8-15, zero above."""
-    return (unit & 0xFF) | ((FAULT_MASKS[faults] & 0xFF) << 8)
+def role_word(unit: int, faults: str, phase_ms: int = 0) -> int:
+    """Role word: unit id in bits 0-7, fault mask in bits 8-15, plant-start phase in bits
+    16-31 (the field node holds the plant at tick 0 for phase_ms before it starts)."""
+    return (unit & 0xFF) | ((FAULT_MASKS[faults] & 0xFF) << 8) | ((phase_ms & 0xFFFF) << ROLE_PHASE_SHIFT)
 
 
-def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Path) -> Resc:
+def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Path,
+                 phase_ms: int = 0) -> Resc:
     script = Resc()
-    script.comment(f"AquaLine smoke run, faults {faults}, {seconds} virtual seconds")
+    script.comment(f"AquaLine smoke run, faults {faults}, {seconds} virtual seconds, phase {phase_ms} ms")
     # the script runs from its work directory, not from the Renode install
     renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
     boards = renode_dir / "platforms/boards"
@@ -56,7 +59,7 @@ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Pa
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(plc if index == 0 else node))
         if index > 0:
-            script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(index, faults)}")
+            script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(index, faults, phase_ms)}")
         script.uart_file("usart2", str(out_dir / f"n{index}.log"))
     script.uart_hub(HUB, [(f"n{index}", "usart3") for index in range(NODE_COUNT + 1)])
     # renode.out keeps only warnings/errors: level 0 from the start fills it with debug traffic
@@ -75,6 +78,8 @@ def main() -> int:
     parser.add_argument("--faults", choices=sorted(FAULT_MASKS), required=True)
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--phase-ms", type=int, default=0,
+                        help="delay the plant start relative to the PLC by this many ms (0..60000)")
     args = parser.parse_args()
 
     for name, path in (("--plc", args.plc), ("--node", args.node)):
@@ -82,12 +87,14 @@ def main() -> int:
             parser.error(f"{name}: no ELF at {path}")
     if args.seconds <= 0:
         parser.error("--seconds must be positive")
+    if not 0 <= args.phase_ms <= 60000:
+        parser.error("--phase-ms must be in 0..60000")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     # output paths are absolute: Renode resolves relative ones against its own cwd
     script_dir = args.out_dir.resolve()
     path = build_script(args.plc.resolve(), args.node.resolve(), args.faults, args.seconds,
-                        script_dir).write(script_dir / "aqualine.resc")
+                        script_dir, args.phase_ms).write(script_dir / "aqualine.resc")
     print(path)
     return 0
 
