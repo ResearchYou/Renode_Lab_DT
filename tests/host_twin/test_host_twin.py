@@ -8,6 +8,7 @@ Needs gcc on the host. The phases and failing checks below are recorded runs of 
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -71,3 +72,20 @@ def test_seeded_draws_what_the_entrypoint_draws() -> None:
         assert expression in script
     drawn = host_twin.seeded(252 * 121 * 1500 + 252 * 60 + 7)
     assert drawn == {"phase_ms": 7, "draw": (1500, 18_600)}
+
+
+@pytest.mark.parametrize("tree", ["firmware", "reference/firmware"])
+def test_the_field_nodes_log_to_the_end_whatever_the_plc_is(bench: host_twin.Bench, tmp_path: Path, tree: str) -> None:
+    """run-completes blames the firmware for a node that stopped, so no ordinary firmware may stop one."""
+    kit = next((place for place in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit"))
+                if (Path(place) / "labkit/completion.py").is_file()), None)
+    if kit is None:
+        pytest.skip("no labkit 1.5.0 on this host")
+    sys.path.insert(0, kit)
+    import lab_results
+
+    bench.run(bench.plc(host_twin.ROOT / tree), tmp_path / "dump")
+    finished = {"exit_code": 0, "timed_out": False, "cpu_exceeded": False, "end_reached": True, "planned_seconds": 30.0}
+    (tmp_path / "renode.json").write_text(json.dumps(finished))
+    end = lab_results.ending(tmp_path, host_twin.TRUSTED / "tools/plc_report.py")
+    assert end.complete, end.text
