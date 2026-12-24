@@ -34,11 +34,18 @@ RUN mkdir -p /tmp/qn-harness/apps \
     && cp -a /tmp/qn-harness/apps/station/build /workspace/harness/station-build \
     && rm -rf /tmp/qn-harness /tmp/qn-zcache
 
-RUN chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
+# setpriv (util-linux) runs the participant's build as uid 65534; pkill and pgrep (procps) stop
+# what it leaves behind. The harness itself is closed to that uid: it holds the generator, the
+# replay of the detector and a scripted station.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends util-linux procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/firmware \
         /workspace/firmware_seed /workspace/problem_seed /workspace/renode /workspace/output \
     && chmod -R go-w /workspace/harness /workspace/scripts /workspace/firmware \
         /workspace/firmware_seed /workspace/problem_seed /workspace/renode \
+    && chmod 0700 /workspace/harness \
     && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
     && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
 

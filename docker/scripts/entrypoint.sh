@@ -3,15 +3,15 @@
 #
 #     exec /workspace/scripts/entrypoint.sh
 #
-# Builds /workspace/firmware as the station firmware, runs the trusted core network (seed 1,
-# n7 + S1..S6 for 45 virtual s with F4 and F5) and writes labkit's results.json and
-# report.html to /workspace/output. A build failure still gets results.json (build.ok=false)
-# and a report.html showing the compiler error lines. Exits 0 only when all six checks pass.
+# Runs harness/tools/run_station.sh (host suite, station build, one event, 45 virtual s of n7 and
+# S1..S6, validator) and writes labkit's results.json and report.html to /workspace/output. The
+# event is drawn from a fresh seed after the build; the report names it, and QN_SEED=<n> replays
+# it. A build failure still gets a report with the compiler errors. Exit status: 0 pass, 1 fail,
+# 3 void (the platform could not judge the run; it does not count).
 set -uo pipefail
 
 FIRMWARE_DIR=/workspace/firmware
 SEED_DIR=/workspace/firmware_seed
-SEED=1
 HARNESS=/workspace/harness
 WORK=/tmp/qn-harness
 RUN_LOG=/tmp/qn-harness-run.log
@@ -36,9 +36,9 @@ echo "============================================"
 # Redirect to a file rather than piping to tee: run_station can hold Renode's stdin open with
 # a long `sleep` in a process substitution, and an inherited pipe fd would keep tee (and
 # this script) waiting until that sleep exits.
-QN_ROOT="$HARNESS" STATION_DIR="$FIRMWARE_DIR" QN_WORK="$WORK" \
+QN_ROOT="$HARNESS" STATION_DIR="$FIRMWARE_DIR" QN_WORK="$WORK" QN_SUITE_DIR="$SEED_DIR/tests" \
     QN_N7_ELF="$HARNESS/n7.elf" QN_STATION_CACHE="$HARNESS/station-build" \
-    bash "$HARNESS/tools/run_station.sh" "$SEED" >"$RUN_LOG" 2>&1
+    bash "$HARNESS/tools/run_station.sh" "${QN_SEED:-}" >"$RUN_LOG" 2>&1
 status=$?
 stamp "== run_station done status=$status"
 cat "$RUN_LOG"
@@ -47,28 +47,33 @@ cat "$RUN_LOG"
 # tail of it.
 if [ -f "$WORK/run/n7.log" ]; then
     mkdir -p "$OUT/logs"
-    cp -a "$WORK/run/n7.log" "$OUT/logs/n7.log" 2>/dev/null || true
+    cp "$WORK/run/n7.log" "$OUT/logs/n7.log" || true
 fi
 if [ -f "$WORK/station.build.log" ]; then
-    cp "$WORK/station.build.log" "$OUT/build.log" 2>/dev/null || true
-elif [ -f "$WORK/n7.build.log" ]; then
-    cp "$WORK/n7.build.log" "$OUT/build.log" 2>/dev/null || true
+    cp "$WORK/station.build.log" "$OUT/build.log" || true
 fi
 
-N7_ELF="$HARNESS/n7.elf"
-[ -f "$N7_ELF" ] || N7_ELF="$WORK/apps/n7/build/zephyr/zephyr.elf"
-if [ ! -f "$WORK/apps/station/build/zephyr/zephyr.elf" ] || [ ! -f "$N7_ELF" ]; then
-    python3 "$HARNESS/tools/lab_results.py" --output "$OUT" \
-        --build-failed --build-log "$OUT/build.log"
-    exit $?
-fi
-
+args=(--output "$OUT" --run-log "$RUN_LOG" --build-log "$OUT/build.log"
+    --native "$WORK/native.json" --truth "$WORK/run/truth.json")
+case "$status" in
+    0 | 1) args+=(--checks "$WORK/checks.json" --run-dir "$WORK/run") ;;
+    4) args+=(--build-failed) ;;
+    *)
+        if [ -f "$WORK/checks.json" ]; then
+            args+=(--checks "$WORK/checks.json")
+        else
+            text="run_station.sh stopped with exit status $status"
+            [ ! -s "$WORK/void.txt" ] || text="$(head -c 400 "$WORK/void.txt")"
+            args+=(--void "$text")
+        fi
+        args+=(--run-dir "$WORK/run")
+        ;;
+esac
 stamp "== lab_results start"
-python3 "$HARNESS/tools/lab_results.py" --output "$OUT" \
-    --run-log "$RUN_LOG" --run-dir "$WORK/run" --build-log "$OUT/build.log"
-result_status=$?
-stamp "== lab_results done status=$result_status"
-if [ "$result_status" -ne 0 ]; then
-    exit "$result_status"
-fi
-exit "$status"
+python3 "$HARNESS/tools/lab_results.py" "${args[@]}"
+result=$?
+stamp "== lab_results done status=$result"
+case "$result" in
+    0 | 1 | 3) exit "$result" ;;
+    *) echo "lab_results.py stopped with exit status $result: the run is void" >&2; exit 3 ;;
+esac
