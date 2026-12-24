@@ -46,7 +46,8 @@ def test_expected_names_every_patch_and_only_known_checks() -> None:
 
 
 def test_every_check_has_a_mutant_that_fails_it_at_every_phase() -> None:
-    assert all_checks() - set().union(*(always for always, _ in expected().values())) == set()
+    # trusted-inputs is about the build, not the firmware: trusted/tools/tests/test_build_plc.py
+    assert all_checks() - set().union(*(always for always, _ in expected().values())) == {"trusted-inputs"}
 
 
 @pytest.mark.parametrize("patch", PATCHES, ids=lambda patch: patch.stem)
@@ -54,16 +55,6 @@ def test_patch_applies_to_its_base(patch: Path, tmp_path: Path) -> None:
     shutil.copytree(host_twin.base_tree(patch.stem), tmp_path / "fw")
     subprocess.run(["git", "apply", str(patch)], cwd=tmp_path / "fw", check=True,
                    env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(tmp_path)})
-
-
-@pytest.mark.parametrize("name", ["native_crc_init", "native_crc_either_byte"])
-def test_crc_mutant_fails_the_trusted_frame_test(tmp_path: Path, name: str) -> None:
-    shutil.copytree(host_twin.base_tree(name), tmp_path / "fw")
-    subprocess.run(["git", "apply", str(host_twin.MUTATIONS / f"{name}.patch")], cwd=tmp_path / "fw",
-                   check=True, env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(tmp_path)})
-    subprocess.run(["gcc", "-std=c11", f"-I{tmp_path}/fw/src", str(host_twin.TRUSTED / "native_test/test_modbus.c"),
-                    f"{tmp_path}/fw/src/modbus.c", "-o", str(tmp_path / "t")], check=True)
-    assert subprocess.run([str(tmp_path / "t")], capture_output=True).returncode != 0
 
 
 def test_compare_reports_a_void_run_as_missing(tmp_path: Path) -> None:

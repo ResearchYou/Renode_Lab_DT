@@ -2,7 +2,7 @@
 
     python3 -m pytest -q trusted/tools/tests
 
-Needs labkit 1.2.0: /opt/labkit in the image, else LABKIT_DIR (the directory holding `labkit/`).
+Needs labkit 1.4.0: /opt/labkit in the image, else LABKIT_DIR (the directory holding `labkit/`).
 """
 
 from __future__ import annotations
@@ -44,8 +44,12 @@ def test_scenario_yaml_lists_the_checks_the_validator_reports() -> None:
     assert sorted(yaml_list("checks")) == sorted(lab_results.CHECKS)
     assert sorted(yaml_list("baseline")) == sorted(lab_results.STARTER_BASELINE)
     assert set(yaml_list("checks_core")) <= set(lab_results.CHECKS)
-    # native-tests and build come from the entrypoint, the rest from plc_report.py
-    assert len(plc_report.CHECKS) == len(lab_results.CHECKS) - 2
+    # native-tests, build and trusted-inputs come from build_plc.py, the rest from plc_report.py
+    assert len(plc_report.CHECKS) == len(lab_results.CHECKS) - 3
+    assert set(lab_results.EXPECTED) == set(plc_report.CHECK_IDS)
+    assert set(yaml_list("checks")) - set(yaml_list("checks_core")) >= set(lab_results.CORE_ABSENT)
+    windowed = set(" ".join(window[5] for window in lab_results.FAULT_WINDOWS).split())
+    assert windowed <= set(lab_results.CHECKS)
 
 
 def write_dump(directory: Path, last_s: float = 29.8) -> Path:
@@ -60,11 +64,18 @@ def write_dump(directory: Path, last_s: float = 29.8) -> Path:
     return directory
 
 
-def judge(tmp_path: Path, dump: Path, *extra: str, report: Path = TOOLS / "plc_report.py") -> tuple[int, dict, str]:
+GREEN = {"build": {"ok": True, "seconds": 1.0, "detail": "built"}, "suite": {"ok": True, "detail": "34 of 34"},
+         "trusted": {"ok": True, "detail": "9 files"}}
+
+
+def judge(tmp_path: Path, work: Path, *extra: str, report: Path = TOOLS / "plc_report.py",
+          stage: dict = GREEN) -> tuple[int, dict, str]:
     out = tmp_path / "out"
+    work.mkdir(exist_ok=True)
+    (work / "stage.json").write_text(json.dumps(stage))
     done = subprocess.run(
-        [sys.executable, str(TOOLS / "lab_results.py"), "--plc-report", str(report), "--dump", str(dump),
-         "--output", str(out), *extra],
+        [sys.executable, str(TOOLS / "lab_results.py"), "--plc-report", str(report), "--work", str(work),
+         "--stage", str(work / "stage.json"), "--output", str(out), *extra],
         env={**os.environ, "PYTHONPATH": LABKIT},
         capture_output=True, text=True, check=False)
     assert (out / "results.json").is_file(), done.stderr
@@ -72,18 +83,18 @@ def judge(tmp_path: Path, dump: Path, *extra: str, report: Path = TOOLS / "plc_r
 
 
 def test_a_silent_plc_is_a_failed_run_not_a_void_one(tmp_path: Path) -> None:
-    status, doc, _ = judge(tmp_path, write_dump(tmp_path / "dump"))
+    status, doc, _ = judge(tmp_path, write_dump(tmp_path / "work/dump").parent)
     assert (status, doc["verdict"]) == (1, "fail")
 
 
 def test_a_node_without_a_log_voids_the_run(tmp_path: Path) -> None:
-    dump = write_dump(tmp_path / "dump")
+    dump = write_dump(tmp_path / "work/dump")
     (dump / "n3.log").unlink()
-    status, doc, stdout = judge(tmp_path, dump)
+    status, doc, stdout = judge(tmp_path, dump.parent)
     assert (status, doc["verdict"]) == (3, "void")
     assert "field node n3 left no log" in doc["infrastructure_error"]["text"] and "VOID evidence" in stdout
     # the build was judged, nothing that reads the logs was
-    assert {check["id"] for check in doc["checks"] if check["passed"] is not None} == {"native-tests", "build"}
+    assert {check["id"] for check in doc["checks"] if check["passed"] is not None} == {"native-tests", "build", "trusted-inputs"}
 
 
 @pytest.mark.parametrize("damage, text", [
@@ -93,22 +104,22 @@ def test_a_node_without_a_log_voids_the_run(tmp_path: Path) -> None:
     (lambda log: log.replace("lvl=1500", "lvl=1400"), "disagree on lvl"),
 ])
 def test_a_node_that_failed_voids_the_run(tmp_path: Path, damage, text: str) -> None:
-    dump = write_dump(tmp_path / "dump")
+    dump = write_dump(tmp_path / "work/dump")
     path = dump / "n2.log"
     path.write_text(damage(path.read_text()))
-    status, doc, _ = judge(tmp_path, dump)
+    status, doc, _ = judge(tmp_path, dump.parent)
     assert (status, doc["verdict"]) == (3, "void")
     assert text in doc["infrastructure_error"]["text"]
 
 
 def test_one_sample_that_differs_between_two_copies_is_no_problem(tmp_path: Path) -> None:
     """A write can land between the STATE lines two nodes print for the same tick."""
-    dump = write_dump(tmp_path / "dump")
+    dump = write_dump(tmp_path / "work/dump")
     path = dump / "n2.log"
     path.write_text(path.read_text().replace("tick=1000 lvl=1500 li=1500 flow=0 fc=0 vf=0 cl=70 clt=70 tb=80 ast=1 pump=0",
                                              "tick=1000 lvl=1500 li=1500 flow=0 fc=0 vf=0 cl=70 clt=70 tb=80 ast=1 pump=1"))
     assert "pump=1" in path.read_text()
-    assert judge(tmp_path, dump)[0] == 1
+    assert judge(tmp_path, dump.parent)[0] == 1
 
 
 def test_a_check_that_raises_voids_the_run(tmp_path: Path) -> None:
@@ -116,7 +127,7 @@ def test_a_check_that_raises_voids_the_run(tmp_path: Path) -> None:
     text = (TOOLS / "plc_report.py").read_text()
     broken.write_text(text.replace("def check_bus(logs: Logs) -> str:", "def check_bus(logs: Logs) -> str:\n    1 / 0", 1))
     assert "1 / 0" in broken.read_text()
-    status, doc, stdout = judge(tmp_path, write_dump(tmp_path / "dump"), report=broken)
+    status, doc, stdout = judge(tmp_path, write_dump(tmp_path / "work/dump").parent, report=broken)
     assert (status, doc["verdict"]) == (3, "void")
     assert "VOID bus-utilization" in stdout
     assert "bus-utilization" in doc["infrastructure_error"]["text"]
@@ -126,35 +137,73 @@ def test_a_check_that_raises_voids_the_run(tmp_path: Path) -> None:
 def test_a_validator_that_does_not_load_voids_the_run(tmp_path: Path) -> None:
     broken = tmp_path / "plc_report.py"
     broken.write_text("raise RuntimeError('no')\n")
-    status, doc, _ = judge(tmp_path, write_dump(tmp_path / "dump"), report=broken)
+    status, doc, _ = judge(tmp_path, write_dump(tmp_path / "work/dump").parent, report=broken)
     assert (status, doc["verdict"]) == (3, "void")
 
 
-def test_a_failed_build_is_the_participants(tmp_path: Path) -> None:
-    status, doc, _ = judge(tmp_path, tmp_path, "--build-failed", "error: x")
+@pytest.mark.parametrize("key, check_id", [("build", "build"), ("suite", "native-tests"), ("trusted", "trusted-inputs")])
+def test_a_red_stage_is_the_participants_and_stops_the_run(tmp_path: Path, key: str, check_id: str) -> None:
+    stage = {name: step for name, step in GREEN.items() if key != "build" or name != "suite"}
+    stage[key] = {"ok": False, "detail": "x.c:1: error: y"}
+    status, doc, stdout = judge(tmp_path, tmp_path / "work", stage=stage)
     assert (status, doc["verdict"]) == (1, "fail")
+    assert f"FAIL {check_id}" in stdout
+    assert [check["id"] for check in doc["checks"] if check["passed"] is False] == [check_id]
+    assert {check["id"] for check in doc["checks"]} == set(lab_results.CHECKS)
+    assert next(check for check in doc["checks"] if check["id"] == "level-band")["not_run"] is True
+
+
+def test_a_failed_check_says_what_was_asked_and_when(tmp_path: Path) -> None:
+    _, doc, _ = judge(tmp_path, write_dump(tmp_path / "work/dump").parent, "--phase-ms", "100", "--level0-mm", "1500",
+                      "--storm-ms", "18100")
+    check = next(check for check in doc["checks"] if check["id"] == "failsafe-dose")
+    assert check["expected"].startswith("180 mL/h") and "got 0 mL/h" in check["actual"] and check["at"]
+    windows = {window["label"]: window for window in doc["windows"]}
+    assert windows["F8 invalid level"]["start"] == pytest.approx(16.1)
+    assert windows["F2 analyzer silence"]["start"] == pytest.approx(9.0)
 
 
 ENTRY = ROOT / "docker/scripts/entrypoint.sh"
+WRITES = "import json, pathlib, sys\nwork = pathlib.Path(sys.argv[sys.argv.index('--work') + 1])\n"
 
 
-@pytest.mark.parametrize("run_plc, status, verdict", [
-    ("echo 'Renode exited with 139 before the end of the run' >$4.platform_error; exit 3", 3, "void"),
-    ("mkdir -p $4; echo 'x.c:1: error: y' >$4/plc.build.log; exit 1", 1, "fail"),
-    ("mkdir -p $4/dump; exit 0", 3, "void"),
-])
-def test_the_entrypoint_tells_a_platform_failure_from_a_build_failure(
-        tmp_path: Path, run_plc: str, status: int, verdict: str) -> None:
-    """The real entrypoint.sh with its two absolute roots moved and run_plc.sh replaced."""
+def entry(tmp_path: Path, run_plc: str, build_plc: str) -> tuple[subprocess.CompletedProcess, dict, Path]:
+    """The real entrypoint.sh with its two absolute roots moved and the two steps replaced."""
     space = tmp_path / "workspace"
-    (space / "harness").mkdir(parents=True)
-    (space / "firmware/tests").mkdir(parents=True)
-    (space / "firmware/tests/run.sh").write_text("")
+    (space / "firmware").mkdir(parents=True)
+    (space / "firmware/CMakeLists.txt").write_text("")
     shutil.copytree(TOOLS, space / "harness/tools", ignore=shutil.ignore_patterns("tests", "__pycache__"))
     (space / "harness/tools/run_plc.sh").write_text(run_plc + "\n")
+    (space / "harness/tools/build_plc.py").write_text(WRITES + build_plc + "\n")
     script = tmp_path / "entrypoint.sh"
     script.write_text(ENTRY.read_text().replace("/workspace", str(space)).replace("WORK=/tmp/plc", f"WORK={tmp_path}/plc"))
     done = subprocess.run(["bash", str(script)], capture_output=True, text=True, check=False,
                           env={**os.environ, "PYTHONPATH": LABKIT, "AQL_PHASE_MS": "7"})
-    doc = json.loads((space / "output/results.json").read_text())
-    assert (done.returncode, doc["verdict"]) == (status, verdict), done.stdout + done.stderr
+    return done, json.loads((space / "output/results.json").read_text()), space
+
+
+GREEN_STAGE = f"(work / 'stage.json').write_text(json.dumps({GREEN!r}))"
+
+
+@pytest.mark.parametrize("run_plc, build_plc, status, text", [
+    ("echo 'the trusted build failed' >$2.platform_error; exit 3", "raise SystemExit(9)", 3, "the trusted build failed"),
+    ("mkdir -p $2", "pathlib.Path(f'{work}.platform_error').write_text('no root')\nraise SystemExit(3)", 3, "no root"),
+    ("mkdir -p $2", "raise SystemExit(1)", 3, "wrote no results"),
+    ("[ $1 = node ] && mkdir -p $2 && exit 0; echo 'Renode exited with 139' >$4.platform_error; exit 3",
+     GREEN_STAGE, 3, "Renode exited with 139"),
+    ("[ $1 = node ] && mkdir -p $2 && exit 0; mkdir -p $4/dump", GREEN_STAGE, 3, "left no log"),
+])
+def test_a_platform_failure_at_any_step_voids_the_run(
+        tmp_path: Path, run_plc: str, build_plc: str, status: int, text: str) -> None:
+    done, doc, _ = entry(tmp_path, run_plc, build_plc)
+    assert (done.returncode, doc["verdict"]) == (status, "void"), done.stdout + done.stderr
+    assert text in doc["infrastructure_error"]["text"]
+
+
+def test_the_seed_is_drawn_after_everything_of_the_participant_ran(tmp_path: Path) -> None:
+    text = ENTRY.read_text()
+    assert text.index("tools/build_plc.py") < text.index("/dev/urandom") < text.index('run_plc.sh" run')
+    done, _, _ = entry(tmp_path, "echo step-$1 seed=${AQL_LEVEL0_MM:-none}; [ $1 = node ] && mkdir -p $2 && exit 0; mkdir -p $4/dump",
+                       "import os\nprint('step-build', 'AQL_LEVEL0_MM' in os.environ)\n" + GREEN_STAGE)
+    assert "step-node seed=none" in done.stdout and "step-build False" in done.stdout
+    assert "step-run seed=1500" in done.stdout

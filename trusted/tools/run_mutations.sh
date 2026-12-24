@@ -108,7 +108,7 @@ for name, (want_always, want_sometimes) in expected.items():
     ok = True
     for phase in sorted(PHASES):
         data = json.loads(per_phase[phase].read_text())
-        actual = {c["id"] for c in (data.get("checks") or []) if not c.get("passed")}
+        actual = {c["id"] for c in (data.get("checks") or []) if c.get("passed") is False}
         if not want_always <= actual:
             ok = False
             print(f"  MISMATCH {name} phase {phase}: expected always {sorted(want_always)}; got {sorted(actual)}")

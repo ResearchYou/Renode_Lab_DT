@@ -22,6 +22,7 @@ prerequisites:
 checks:
   - native-tests
   - build
+  - trusted-inputs
   - crc-valid
   - poll-coverage
   - register-map
@@ -51,6 +52,7 @@ checks:
 baseline:
   - native-tests
   - build
+  - trusted-inputs
   - crc-valid
   - poll-coverage
   - register-map
@@ -68,6 +70,7 @@ baseline:
 checks_core:
   - native-tests
   - build
+  - trusted-inputs
   - crc-valid
   - poll-coverage
   - register-map

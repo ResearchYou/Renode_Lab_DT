@@ -1,8 +1,8 @@
 # mutant: expected failed check ids over phases 0, 83, 149, 211.
 # Form: always=<ids failed at every phase> sometimes=<ids failed on some phases only>
 #
-# predicted, not run: every line below comes from tests/host_twin (or, for build_* and native_*,
-# from reading run_plc.sh) with the grader and stimulus of the commit that wrote it. No Renode run
+# predicted, not run: every line below comes from tests/host_twin (build_*, native_*:
+# from trusted/tools/tests/test_build_plc.py) with the grader and stimulus of the commit that wrote it. No Renode run
 # of this grader exists yet. After the matrix ran, replace this paragraph by the image and the date.
 
 # Correct variant: has to pass at every phase.
@@ -83,8 +83,8 @@ level_stop_late: always=level-hysteresis sometimes=-
 mirror_alternate: always=scada-mirror sometimes=-
 mirror_flow_frozen: always=scada-mirror sometimes=-
 mirror_stale: always=scada-mirror sometimes=-
-native_crc_either_byte: always=build,native-tests sometimes=-
-native_crc_init: always=build,native-tests sometimes=-
+native_crc_either_byte: always=native-tests sometimes=-
+native_crc_init: always=native-tests sometimes=-
 overtemp_any_fault: always=level-hysteresis sometimes=-
 state_degraded_first: always=alarm-word sometimes=-
 state_wrong: always=alarm-word sometimes=-
