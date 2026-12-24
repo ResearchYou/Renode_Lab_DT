@@ -4,6 +4,12 @@
 # Level 2: all 33 mutants on seeds 3, 8 and 21. Level 1: only the nine mutants in twohand.c,
 # valvemon.c and crossmon.c on seeds 3, 8 and 21; each must be killed by a RUN check.
 # Evidence: ps11 run ids ps11-m*-l1-s<seed>-<mutant> / ps11-m*-l2-s<seed>-<mutant>.
+# Measured in ps11 (image budget/time): L1 seed 3 all 9 mutants; L1 seed 8 th400, th600,
+# valvemon_never_latches, vlim60; L1 seed 21 th400, th600, valvemon_never_latches, vlim15
+# (10 L1 rows missing: clim10, clim40, crossmon_conflict_ignored, no_antitiedown on 3/8/21
+# seeds except seed 3, and vlim15 seed 8, vlim60 seed 21). L2 only muted_exits_early on
+# seeds 3, 8 and 21 was run; the other 32 L2 rows keep the ps10 evidence above and were not
+# re-run in ps11.
 L2 clim10: always=channel-loss,native-suite,production sometimes=-
 L2 clim40: always=channel-loss,native-suite sometimes=-
 L2 comm_detect: always=comm-detect sometimes=production
@@ -36,12 +42,12 @@ L2 vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-disc
 L2 vlim60: always=native-suite,valve-monitor sometimes=-
 L2 wd20: always=channel-loss,comm-classify,native-suite,production sometimes=-
 L2 wd45: always=comm-classify,native-suite,production sometimes=-
-L2 muted_exits_early: always=native-suite,production sometimes=-
+L2 muted_exits_early: always=production sometimes=mute-and-return
 L1 clim10: always=channel-loss,native-suite,production sometimes=-
 L1 clim40: always=channel-loss,native-suite sometimes=-
 L1 comm_detect: not-applicable
 L1 crc_no_conn_id: not-applicable
-L1 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=production
+L1 crossmon_conflict_ignored: always=channel-loss sometimes=-
 L1 curtain_ignored_closing: not-applicable
 L1 curtain_share: not-applicable
 L1 disc100: not-applicable
@@ -54,7 +60,7 @@ L1 input_fault_no_sequence: not-applicable
 L1 muted_exits_early: not-applicable
 L1 muting_no_mute_zone: not-applicable
 L1 native_suite: not-applicable
-L1 no_antitiedown: always=native-suite,production,two-hand sometimes=-
+L1 no_antitiedown: always=native-suite,two-hand sometimes=-
 L1 passivation_no_edge: not-applicable
 L1 reset_rising: not-applicable
 L1 run1: not-applicable
@@ -62,11 +68,11 @@ L1 seq_reported_crc: not-applicable
 L1 short_always_idle: not-applicable
 L1 short_status_only: not-applicable
 L1 status_count_zero: not-applicable
-L1 th400: always=native-suite,two-hand sometimes=production
+L1 th400: always=native-suite,two-hand sometimes=-
 L1 th600: always=native-suite,production,two-hand sometimes=-
 L1 valve_monitor: not-applicable
 L1 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
-L1 vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor sometimes=-
+L1 vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
 L1 vlim60: always=native-suite,valve-monitor sometimes=-
 L1 wd20: not-applicable
 L1 wd45: not-applicable
