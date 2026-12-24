@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from host_twin import LABKIT
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "docker/scripts/validate_swarm.py"
@@ -16,8 +17,12 @@ ENERGY_LABEL = "flash and advertising energy stays within budget"
 
 
 def run_validator(output: Path) -> tuple[subprocess.CompletedProcess[str], dict]:
+    if (output / "gateway-0.log").exists():  # the logs written below are of a run that ended
+        with (output / "gateway-0.log").open("a", encoding="utf-8") as log:
+            log.write("GHOST_CLOCK gateway=0 t=7750\n")
+        (output / "renode-run.json").write_text('{"exit_code": 0, "end_reached": true, "planned_seconds": 8.0}')
     env = os.environ.copy()
-    env.update({"OUTPUT_DIR": str(output), "TAG_COUNT": "1", "GATEWAY_COUNT": "1", "FIELD_HISTORY": "0"})
+    env.update({"OUTPUT_DIR": str(output), "LABKIT_DIR": str(LABKIT), "TAG_COUNT": "1", "GATEWAY_COUNT": "1", "FIELD_HISTORY": "0"})
     result = subprocess.run(
         [sys.executable, str(VALIDATOR)],
         check=False,
@@ -248,6 +253,7 @@ def test_state_ready_printed_twice_in_the_second_boot_names_boot_2(run_dir: Path
 
 
 FLEET_LABELS = [
+    "The simulation runs to the end of its plan",
     "all observer gateways boot",
     "entire authorized fleet is discoverable",
     "every stable identity rotates on air",

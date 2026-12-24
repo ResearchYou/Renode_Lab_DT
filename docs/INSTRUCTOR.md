@@ -20,8 +20,9 @@ suite and on every tag, the clone and the replay attacker.
 | 8 | energy | counters printed by `main.c` in `tag-sample.log`, compared with the last flash dump | `main.c` on the tag, same memory as the participant | **Yes**, by writing flash without `state->storage`. See Open |
 | 9 | clean reboot, fresh tag | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No |
 | 10 | no fatal errors | `tag-sample.log`, `gateway-N.log` | kernel and `main.c`; gateways | **Yes**, a tag could stop without the line. It then also fails 3, 4 or 7 |
+| 11 | `run-completes` | Renode's exit and end marker; the last `GHOST_CLOCK` of each gateway | labkit.resc; gateways | Only against itself: it can make the run fail |
 
-Two of ten rest on something the participant's code can alter. Up to gt20 there were
+Two of eleven rest on something the participant's code can alter. Up to gt20 there were
 three more: check 1 (counters in its own process), check 5 (it read the tag's log) and
 the old check 9 (one evidence line per boot, which was only about that log).
 
@@ -61,7 +62,7 @@ hang (named as a failure), printing (marked `[yours]`).
 ## The build and the sandbox
 
 `build_firmware.sh` compares the contract files and builds the judge and the gateway;
-`participant_build.py` does the rest with `labkit.sandbox` (kit 1.4.0). Order: record
+`participant_build.py` does the rest with `labkit.sandbox` (kit 1.5.0). Order: record
 the trusted files, host suite, tag build and inspection, kill and verify, compare. The
 participant's side is uid 61234 with one new scratch directory per stage.
 
@@ -92,6 +93,7 @@ participant's side is uid 61234 with one new scratch directory per stage.
 | clone: 1 refused packet | the clone is refused | 55 to 63 | 98 % |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | at most 320: 341 to 411 for the whole container in 24 runs on gt20 at 8 s, less 51 before the tag build | about 65 % |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
 
 Below 25 %, and why they stay: energy and writes count whole records, and one more
@@ -102,11 +104,28 @@ One timeline: a run draws one history from its sector. Grade with a sector the
 participant does not know, and with two sectors of different parity
 (`arch_rollover_page_one` is right on even ones).
 
+## The end of the run
+
+A run that ends early holds nothing bad, so it is not judged. `run_test.sh` starts Renode
+through `labkit.resc` with a processor budget and a wall clock limit 600 s above it; the
+script ends with a marker that carries a random word; each gateway prints `GHOST_CLOCK`
+every 250 ms. `validate_swarm.py` asks `labkit.completion` first:
+
+| What ended the run | Verdict |
+| --- | --- |
+| the processor budget | fails `run-completes`, the other checks are not run |
+| the wall clock, a crash of Renode, no marker | void |
+| a gateway that never printed `GHOST_GATEWAY_READY` | void |
+| a gateway that started and whose clock stops before 7.5 s of 8 s | fails `run-completes` |
+
+A tag that stops does not end the run: the gateways go on and the fleet checks fail. The
+largest persona container (gt18, 481 processor seconds with the builds) needs half of the budget.
+
 ## Void runs
 
 A missing dump or gateway, a gateway that does not build, a crash of Renode or of the
 validator, or a suite without its totals gives exit 3, `RUN VOID` and
-`infrastructure_error` in `results.json` (needs labkit 1.4.0, which the Dockerfile copies). It is
+`infrastructure_error` in `results.json` (needs labkit 1.5.0, which the Dockerfile copies). It is
 never a pass, so provoking one gains nothing.
 
 ## Is the level at its ceiling?

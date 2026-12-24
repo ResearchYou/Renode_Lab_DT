@@ -14,6 +14,7 @@
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
 void k_sleep(uint32_t ms);
+uint32_t k_uptime_get_32(void);
 uint32_t sys_read32(uintptr_t address);
 uint8_t sys_read8(uintptr_t address);
 void sys_write8(uint8_t value, uintptr_t address);

@@ -24,7 +24,12 @@ from ghosttag_journal import (  # noqa: E402
     reset_tag_history,
     scan_journal,
 )
-from ghosttag_checks import JOURNAL_LABELS as JOURNAL_CHECKS, SUITE_LABEL  # noqa: E402
+from ghosttag_checks import (  # noqa: E402
+    JOURNAL_LABELS as JOURNAL_CHECKS,
+    RUN_LABEL,
+    SUITE_LABEL,
+    run_labels,
+)
 from ghosttag_secrets import seed_for_tag  # noqa: E402
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
@@ -105,7 +110,7 @@ def add_check(
 ) -> None:
     """Record one check; ``passed`` is None when it was not run or could not be judged.
 
-    ``shown`` are labkit's fields for a failing check: expected, actual, at, see.
+    ``shown`` are labkit's fields for a failing check: expected, actual, at, evidence ...
     """
     item: dict = {"label": label, "passed": passed, "detail": detail}
     if not_run:
@@ -842,6 +847,28 @@ def run_windows() -> list[dict]:
     ]
 
 
+def how_it_ended():
+    """labkit's judgement of the ending, from Renode's exit and what each gateway logged last.
+
+    A gateway prints GHOST_CLOCK every 250 ms by its own clock, whatever it hears.  The
+    tags' logs do not count: they hold the participant's code."""
+    sys.path.insert(0, os.environ.get("LABKIT_DIR", "/opt/labkit"))
+    from labkit import completion
+
+    try:
+        run = json.loads((OUTPUT / "renode-run.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return completion.Completion("platform", "nothing recorded how Renode ended", None, float(DURATION))
+    gateways = [
+        completion.TrustedLog(
+            f"gateway {number}", OUTPUT / f"gateway-{number}.log", boot=r"GHOST_GATEWAY_READY ",
+            stamp=rf"GHOST_CLOCK gateway={number} t=(\d+)$", unit_s=1e-3, within_s=0.5,
+        )
+        for number in range(GATEWAY_COUNT)
+    ]
+    return completion.judge(run, gateways, planned_s=float(DURATION))
+
+
 def validate(checks: list[dict], errors: list[str]) -> dict:
     gate_path = OUTPUT / "contract-gate.txt"
     protocol_status_path = OUTPUT / "protocol-tests.status"
@@ -894,9 +921,35 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
     stage, skip_reason = ("", "") if twin_ran else twin_skip_reason(OUTPUT)
     if not twin_ran and not stage and not errors:
         errors.append("the firmware was built, but the twin left no log")
-    renode_status = os.environ.get("RENODE_STATUS", "0")
-    if twin_ran and renode_status != "0":
-        errors.append(f"Renode ended with exit status {renode_status}")
+    if twin_ran:
+        # First of all: the logs of a run that ended early hold nothing bad.
+        ending = how_it_ended()
+        about = {
+            "ended_early_by": ending.cause,
+            "last_trusted_event_s": ending.reached_s,
+            "planned_s": ending.planned_s,
+        }
+        about = {key: value for key, value in about.items() if value not in ("", None)}
+        firmware_ended_it = ending.cause == "firmware"
+        add_check(
+            checks, RUN_LABEL, None if ending.cause == "platform" else ending.complete, ending.text,
+            group="robustness", at=ending.reached_s, evidence=ending.evidence,
+            hint="Look for a loop that never returns or polls a register.",
+        )
+        if not ending.complete:
+            if not firmware_ended_it:
+                errors.append(ending.text)
+            for label in run_labels(LEVEL):
+                if label in (SUITE_LABEL, RUN_LABEL):
+                    continue
+                if firmware_ended_it:
+                    add_check(checks, label, None, "not run: the simulation did not finish", not_run=True)
+                else:
+                    add_check(checks, label, None, "not judged: the simulation did not finish")
+            return {"stopped_at": "emulated run" if firmware_ended_it else "", "ending": about}
+    else:
+        about = {}
+        add_check(checks, RUN_LABEL, None, f"not run: {skip_reason}", not_run=True)
 
     seen_tags: set[int] = set()
     ready_gateways: set[int] = set()
@@ -1093,6 +1146,7 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
 
     return {
         "stopped_at": stage,
+        "ending": about,
         "windows": run_windows() if twin_ran else [],
         "seen_tags": len(expected_tags & seen_tags),
         "rotated_tags": len(expected_tags - set(gaps)),
@@ -1117,7 +1171,7 @@ def main() -> int:
         "energy_units": None,
     }
     try:
-        facts = validate(checks, errors)
+        facts |= validate(checks, errors)
     except Exception as error:  # noqa: BLE001 - a crash here is never the participant's
         traceback.print_exc()
         errors.append(f"the validator stopped: {type(error).__name__}: {error}")

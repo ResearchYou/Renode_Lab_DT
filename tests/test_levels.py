@@ -13,9 +13,9 @@ from host_twin import REFERENCE, ROOT, failed_checks, run_twin
 LEVELS = ROOT / "firmware_levels"
 SOLUTION = REFERENCE / "ghost_protocol.c"
 CASES = {
-    1: (LEVELS / "level1.c", ROOT / "reference/level1/ghost_protocol.c", 7),
-    2: (LEVELS / "level2.c", SOLUTION, 10),
-    3: (ROOT / "firmware/ghost_protocol.c", SOLUTION, 10),
+    1: (LEVELS / "level1.c", ROOT / "reference/level1/ghost_protocol.c", 8),
+    2: (LEVELS / "level2.c", SOLUTION, 11),
+    3: (ROOT / "firmware/ghost_protocol.c", SOLUTION, 11),
 }
 README = (LEVELS / "README.md").read_text(encoding="utf-8")
 

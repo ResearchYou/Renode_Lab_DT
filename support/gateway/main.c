@@ -206,8 +206,13 @@ int main(void)
     printk("GHOST_GATEWAY_READY gateway=%u sector=%u fleet=%u\n", gateway_id,
            GHOST_SECTOR, GHOST_TAG_COUNT);
 
-    while (true) {
-        k_sleep(K_SECONDS(2));
+    /* The clock line shows that this node ran to the end of the simulation. */
+    for (uint32_t tick = 1u;; ++tick) {
+        k_sleep(K_MSEC(250));
+        printk("GHOST_CLOCK gateway=%u t=%u\n", gateway_id, k_uptime_get_32());
+        if (tick % 8u != 0u) {
+            continue;
+        }
         printk("GHOST_SUMMARY gateway=%u sector=%u unique=%u valid=%u rotations=%u rogues=%u replays=%u\n",
                gateway_id, GHOST_SECTOR, unique_tags, valid_packets,
                total_rotations, rogue_packets, replay_packets);

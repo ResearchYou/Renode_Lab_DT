@@ -17,13 +17,10 @@ from pathlib import Path
 
 import pytest
 
-from host_twin import REFERENCE, ROOT
+from host_twin import LABKIT, REFERENCE, ROOT
 
 ATTACKS = ROOT / "tests/attacks"
 STARTER = ROOT / "firmware"
-LABKIT = Path(os.environ.get("LABKIT_DIR") or next(
-    (path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path).is_dir()),
-    "/opt/labkit"))
 AS_ROOT = ["unshare", "--map-auto", "--map-root-user", "--pid", "--fork", "--mount-proc", "--kill-child"]
 
 
@@ -117,11 +114,11 @@ def test_red_host_suite_stops_the_run(image: Image) -> None:
     results = image.results()
     assert results["verdict"] == "fail" and results["build"]["ok"] is True
     checks = {check["id"]: check for check in results["checks"]}
-    assert len(checks) == 10
+    assert len(checks) == 11
     assert checks.pop("protocol_persistence_and_endurance_suite")["passed"] is False
     assert all(check["not_run"] and check["passed"] is None for check in checks.values())
     assert {check["detail"] for check in checks.values()} == {"not run because the host suite failed"}
-    assert results["score"]["possible"] == 10
+    assert results["score"]["possible"] == 11
 
 
 @needs_root
@@ -194,7 +191,7 @@ def test_changed_trusted_file_fails_the_run_without_the_validator(image: Image) 
     assert not (image.output / "validation.json").exists()
     checks = {check["id"]: check["passed"] for check in image.results()["checks"]}
     assert checks.pop("trusted-inputs") is False
-    assert len(checks) == 10 and set(checks.values()) == {None}
+    assert len(checks) == 11 and set(checks.values()) == {None}
 
 
 def test_dockerfile_hides_what_quotes_the_reference() -> None:
@@ -203,6 +200,6 @@ def test_dockerfile_hides_what_quotes_the_reference() -> None:
     hide = re.search(r"chmod -R go-rwx ([^&]*)$", last.split("\nENTRYPOINT")[0].replace("\\\n", " "))
     assert hide and set(hide.group(1).split()) == {
         "/workspace/support", "/workspace/harness", "/workspace/scripts", "/workspace/build"}
-    assert "-kit1.4.0 /opt/labkit /opt/labkit" in dockerfile
+    assert "-kit1.5.0 /opt/labkit /opt/labkit" in dockerfile
     assert "tests/" not in re.sub(r"firmware/tests/test_protocol\.c", "", dockerfile)
     assert "mutations" not in dockerfile and "redteam" not in dockerfile

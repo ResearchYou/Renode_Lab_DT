@@ -34,12 +34,18 @@ SCRIPTS = ROOT / "docker/scripts"
 HOST = ROOT / "tests/host_twin"
 REFERENCE = ROOT / "reference/firmware"
 SUITE = ROOT / "support/tests"
+LABKIT = Path(os.environ.get("LABKIT_DIR") or next(
+    (path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path).is_dir()),
+    "/opt/labkit"))
 JOURNAL_BASE = 0xFD000
 CONFIG_BASE = 0xFF000
 RAM_BASE = 0x20000000
 # The one RAM page of host_machine.c that no variable uses, so no start-up code clears it.
 RAM_PAGE = 0x3F000
 ADVERTISING_MS = 100
+
+sys.path.insert(0, str(SCRIPTS))
+from ghosttag_checks import check_id  # noqa: E402
 RANGE_M = 92.0
 
 
@@ -181,7 +187,7 @@ class Twin:
                 self.log.append("]")
             elif line and not re.match(
                 r"(:name:|using |emulation (SetSeed|CreateBLEMedium|SetGlobalQuantum)|"
-                r"ghostAir SetRange|machine LoadPlatform|connector |mach clear|q$)", line
+                r"ghostAir SetRange|machine LoadPlatform|connector |mach clear|quit$)", line
             ):
                 raise ValueError(f"host twin does not know this script line: {line}")
 
@@ -252,6 +258,19 @@ def run_suite(
     )
 
 
+def record_ending(output: Path, script: Path, **changed: object) -> None:
+    """renode-run.json as labkit.resc writes it, read from the log with labkit's own rule."""
+    sys.path.insert(0, str(LABKIT))
+    from labkit import resc
+
+    reached, planned = resc._end_reached(script, output / "renode.log")
+    run = {
+        "exit_code": 0, "wall_seconds": 1.0, "cpu_seconds": 1.0, "cpu_budget_seconds": 960.0,
+        "timed_out": False, "cpu_exceeded": False, "end_reached": reached, "planned_seconds": planned,
+    }
+    (output / "renode-run.json").write_text(json.dumps(run | changed))
+
+
 def run_twin(
     firmware: Path,
     work: Path,
@@ -275,6 +294,7 @@ def run_twin(
         "POWER_CUT_KEEPS_RAM": str(cut_keeps_ram),
         "RESC_OUTPUT": str(twin.build / "ghosttag.resc"),
         "OUTPUT_DIR": str(twin.output),
+        "LABKIT_DIR": str(LABKIT),
     }
     subprocess.run(
         [sys.executable, str(SCRIPTS / "generate_swarm_resc.py")],
@@ -283,6 +303,7 @@ def run_twin(
     twin.run_script(twin.build / "ghosttag.resc")
     twin.listen()
     (twin.output / "renode.log").write_text("\n".join(twin.log) + "\n")
+    record_ending(twin.output, twin.build / "ghosttag.resc")
     (twin.output / "firmware-built.txt").write_text("")
     if suite:
         done = run_suite(
@@ -309,7 +330,7 @@ def patched_reference(patch: Path, target: Path) -> Path:
 
 def failed_checks(validation: dict) -> list[str]:
     return [
-        re.sub(r"[^a-z0-9]+", "_", check["label"].lower()).strip("_")
+        check_id(check["label"])
         for check in validation["checks"]
         if check["passed"] is not True
     ]

@@ -173,9 +173,10 @@ the protocol suite and prints `GHOST_FATAL state_boot` because its TODOs are inc
 ## Checks, thresholds, and reasons
 
 The validator (`docker/scripts/validate_swarm.py`) writes `validation.json`
-with these ten check labels; every check must pass. The first label summarizes
+with these eleven check labels; every check must pass. The first label summarizes
 the host protocol suite (`support/tests/test_protocol_contract.c`, 139 checks),
-and the other nine grade the Renode fleet from gateway logs, Renode's flash dumps and, for energy and fatal errors, the log of tag 1. The
+the second says whether the simulation reached its end (`run-completes`,
+`INSTRUCTOR.md`, "The end of the run"), and the other nine grade the Renode fleet from gateway logs, Renode's flash dumps and, for energy and fatal errors, the log of tag 1. The
 process exits 0 only when Renode exits 0 and the validator reports `passed=1`.
 
 ### Host protocol suite

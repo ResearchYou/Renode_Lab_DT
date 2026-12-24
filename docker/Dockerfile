@@ -90,7 +90,7 @@ ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
 ENV PYTHONPATH=/opt/labkit
 
 # labkit (results.json + report.html) comes from the shared base image.
-COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0 /opt/labkit /opt/labkit
+COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 /opt/labkit /opt/labkit
 
 LABEL org.opencontainers.image.title="GhostTag Apocalypse participant runtime" \
       org.opencontainers.image.revision="${VCS_REF}"

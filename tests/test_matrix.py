@@ -18,7 +18,7 @@ import matrix  # noqa: E402
 
 ROWS = matrix.read_expected(ROOT / "tests/mutations/EXPECTED")
 CHECK_IDS = set(
-    re.findall(r"^  - ([a-z0-9_]+)$", (ROOT / "scenario.yaml").read_text(encoding="utf-8"), re.M)
+    re.findall(r"^  - ([a-z0-9_-]+)$", (ROOT / "scenario.yaml").read_text(encoding="utf-8"), re.M)
 )
 
 
