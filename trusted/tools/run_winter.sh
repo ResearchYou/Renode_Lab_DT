@@ -68,6 +68,7 @@ if [ "$STATION" = reference ]; then
     APP_SRC="$WORK/src/reference/station/app"
     COMMON="$WORK/src/trusted/common"
     python3 "$TOOLS/gen_pubkey.py" --pubkey "$TRUSTED/keys/sign.key.pub.pem" --out "$BL/bl_pubkey.h"
+    CACHE="${SP_TRUSTED_CACHE:-$TRUSTED/cache}"
     tb=$(date +%s%N)
     BL_CFLAGS=(-mcpu=cortex-m4 -mthumb -mfloat-abi=soft -Os -ffreestanding -fno-builtin
         -ffunction-sections -fdata-sections -fno-unwind-tables -fno-exceptions
@@ -87,7 +88,6 @@ if [ "$STATION" = reference ]; then
         "$WORK/boots/p256-m.o" -lgcc -o "$WORK/boots/bootloader.elf"
     "$SIZE" "$WORK/boots/bootloader.elf" | tee "$WORK/bootloader_size.txt"
     echo "build_target bootloader ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
-    CACHE="${SP_TRUSTED_CACHE:-$TRUSTED/cache}"
     for spec in "gateway:gateway:" "raider:raider:"; do
         tag="${spec%%:*}"; rest="${spec#*:}"; dir="${rest%%:*}"
         key=$(python3 "$TOOLS/trusted_cache.py" key "$TRUSTED" "$tag")
@@ -105,13 +105,26 @@ if [ "$STATION" = reference ]; then
         cp "$WORK/apps/$tag/build/zephyr/zephyr.elf" "$cached"
         echo "build_target $tag ms=$(( ($(date +%s%N) - tb) / 1000000 )) cached=0 key=$key"
     done
+    app_key=$(python3 "$TOOLS/trusted_cache.py" appkey "$ROOT")
     for spec in "a:0:a:" "b:1:b:" "bad_a:0:a:-DSP_APP_BAD=1"; do
         tag="${spec%%:*}"; rest="${spec#*:}"; slot="${rest%%:*}"; rest="${rest#*:}"
         conf="${rest%%:*}"; extra="${rest#*:}"
+        cached_elf="$CACHE/app_$tag-$app_key.elf"
+        cached_bin="$CACHE/app_$tag-$app_key.bin"
+        if [ -f "$cached_elf" ] && [ -f "$cached_bin" ]; then
+            mkdir -p "$WORK/apps/app_$tag/build/zephyr"
+            cp "$cached_elf" "$WORK/apps/app_$tag/build/zephyr/zephyr.elf"
+            cp "$cached_bin" "$WORK/apps/app_$tag/build/zephyr/zephyr.bin"
+            echo "build_target app_$tag ms=0 cached=1 key=$app_key"
+            continue
+        fi
         tb=$(date +%s%N)
         build_one "app_$tag" "$APP_SRC" "-DSP_SLOT_ID=$slot -DEXTRA_CONF_FILE=$APP_SRC/slot_$conf.conf $extra" || true
         check_builds "app_$tag"
-        echo "build_target app_$tag ms=$(( ($(date +%s%N) - tb) / 1000000 ))"
+        mkdir -p "$CACHE"
+        cp "$WORK/apps/app_$tag/build/zephyr/zephyr.elf" "$cached_elf"
+        cp "$WORK/apps/app_$tag/build/zephyr/zephyr.bin" "$cached_bin"
+        echo "build_target app_$tag ms=$(( ($(date +%s%N) - tb) / 1000000 )) cached=0 key=$app_key"
     done
     for tag in a b bad_a; do
         cp "$WORK/apps/app_$tag/build/zephyr/zephyr.bin" "$WORK/apps/app_$tag.bin"
