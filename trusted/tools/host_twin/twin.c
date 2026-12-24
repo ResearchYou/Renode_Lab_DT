@@ -783,7 +783,8 @@ int main(int argc, char **argv)
 		}
 	}
 	bmu_start = BMU_BOOT_US + (argc > 2 ? atoll(argv[2]) : 0);
-	end_us = (int64_t)((argc > 3 ? atof(argv[3]) : 41.0) * 1e6);
+	/* gen_resc.py runs the phase first and then the whole time with n0 awake */
+	end_us = (int64_t)((argc > 3 ? atof(argv[3]) : 41.0) * 1e6) + (argc > 2 ? atoll(argv[2]) : 0);
 	pack_default_params(&params);
 	pack_init(&pdu.pack, &params);
 	pdu.dis = 600;
