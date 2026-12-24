@@ -88,6 +88,8 @@ F7_START_US = 33_400_000
 FLAG_F6 = 0x01
 FLAG_COMMS = 0x02
 FLAG_OV = 0x04
+FLAG_UV = 0x08
+FLAG_OT = 0x10
 TICK_US = 10_000
 BUSY_BITS = 11
 BUSY_BAUD = 115200
@@ -959,6 +961,55 @@ def check_limits_table(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     return True, f"{judged - len(wrong)} of {judged} LIMITS frames follow the tables within 200 ms"
 
 
+# --- check: status-report ----------------------------------------------------------------------
+
+def reported(recs: dict[int, dict[str, Any]]) -> tuple[int, int, int, int, int]:
+    """(min mV, max mV, coolest and hottest view of the hottest module, OV and UV flags) that
+    STATUS has to carry for one READ_ALL answer. Either thermistor may stand for a module."""
+    cells = [v for r in recs.values() for v in r["mv"]]
+    low, high = max(min(r["dc"]) for r in recs.values()), max(max(r["dc"]) for r in recs.values())
+    flags = (FLAG_OV if max(cells) >= 4200 else 0) | (FLAG_UV if min(cells) <= 2850 else 0)
+    return min(cells), max(cells), low, high, flags
+
+
+def check_status_report(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+    """Smallest and largest cell voltage, hottest module and the OV, UV and OT flags of every
+    STATUS are those of one READ_ALL answer the BMU received at most 200 ms before. Frames sent
+    while no answer has arrived for 150 ms (F4) are not judged here."""
+    missing = has_logs(logs, "status-report", (1, PDU))
+    if missing:
+        return False, missing
+    answers = answers_at_bmu(logs)
+    if not answers:
+        return False, "not reached: n1 no whole READ_ALL answer"
+    if not status_samples(logs[PDU]):
+        return False, "not reached: n5 no STATUS frame"
+    wrong: list[tuple[int, tuple[int, int, int, int], tuple[int, int, int, int, int]]] = []
+    judged = 0
+    for t, _soc, mn, mx, tdc, flags in status_samples(logs[PDU]):
+        before = [k for k, a in enumerate(answers) if a[0] <= t]
+        if not before or t - answers[before[-1]][0] > MEASURE_STEP_US * 3 // 2:
+            continue
+        judged += 1
+        last = before[-1]
+        usable = [reported(answers[k][1]) for k in before
+                  if k == last or answers[k + 1][0] >= t - LIMITS_FOLLOW_US]
+        if any((mn, mx) == (w[0], w[1]) and w[2] - 1 <= tdc <= w[3] + 1
+               and flags & (FLAG_OV | FLAG_UV | FLAG_OT) == w[4] | (FLAG_OT if tdc >= 600 else 0)
+               for w in usable):
+            continue
+        wrong.append((t, (mn, mx, tdc, flags), usable[-1]))
+    if not judged:
+        return False, "not reached: n5 no STATUS within 150 ms after a READ_ALL answer"
+    if len(wrong) >= 2:  # one late frame is not a wrong report
+        t, (mn, mx, tdc, flags), w = wrong[0]
+        return False, (f"n5 {sec(t)} STATUS {mn}..{mx} mV, {tdc / 10:.1f} degC, flags 0x{flags:02x}; the records say "
+                       f"{w[0]}..{w[1]} mV, {w[3] / 10:.1f} degC, OV/UV/OT flags "
+                       f"0x{w[4] | (FLAG_OT if w[3] >= 600 else 0):02x} "
+                       f"({len(wrong)} of {judged} frames wrong)")
+    return True, f"{judged - len(wrong)} of {judged} STATUS frames repeat the records received within 200 ms"
+
+
 # --- check: chain-utilization ------------------------------------------------------------------
 
 def check_chain_utilization(logs: dict[int, list[Event]]) -> tuple[bool, str]:
@@ -1227,6 +1278,7 @@ CHECKS = (
     ("bad-record", check_bad_record),
     ("contactor-under-load", check_contactor_under_load),
     ("limits-table", check_limits_table),
+    ("status-report", check_status_report),
     ("chain-utilization", check_chain_utilization),
 )
 PHYSICS_CHECKS = (

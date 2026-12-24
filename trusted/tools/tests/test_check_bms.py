@@ -72,7 +72,8 @@ class Sim:
                                                     (28_700_000, 400, 20), (29_200_000, 100, 20), (29_700_000, 600, 20),
                                                     (33_500_000, 600, 0), (35_500_000, 600, 120)]  # (t_us, dis, chg)
         self.flags: list[tuple[int, int, int]] = [(1_000_000, 41_000_000, 1), (22_100_000, 22_900_000, 2),
-                                                  (33_500_000, 41_000_000, 4)]  # STATUS (from, to, bit)
+                                                  (33_500_000, 35_500_000, 4)]  # STATUS (from, to, bit)
+        self.status_dc = 253  # the hottest module in STATUS, 0.1 degC
         self.sense = True  # the sense faults F10 and F7 of module 2
         self.amps: list[tuple[int, int]] = []  # (from t_us, true current in 0.1 A)
         self.read_ms: list[int] = [1000 + 100 * k + 2 for k in range(401)]
@@ -110,7 +111,10 @@ class Sim:
         return dis, chg
 
     def status_at(self, t_us: int) -> bytes:
-        return bytes(8) + bytes([sum(bit for lo, hi, bit in self.flags if lo <= t_us < hi)])
+        cells = [3900, *sense_faults(t_us // 100_000 * 100 - 100).values()]
+        return (b"\0\0" + min(cells).to_bytes(2, "big") + max(cells).to_bytes(2, "big")
+                + self.status_dc.to_bytes(2, "big")
+                + bytes([sum(bit for lo, hi, bit in self.flags if lo <= t_us < hi)]))
 
     def amps_at(self, t_us: int) -> int:
         return next((da for since, da in reversed(self.amps) if since <= t_us), 0)
@@ -498,6 +502,29 @@ def test_limits_table_is_not_reached_without_the_f10_windows(tmp_path: Path) -> 
     sim.sense = False
     ok, detail = run("limits-table", dump(tmp_path, sim))
     assert not ok and detail.startswith("not reached")
+
+
+@pytest.mark.parametrize("field", ["voltages", "temperature", "ov flag early", "uv flag"])
+def test_status_report_fails_on_a_value_the_records_do_not_carry(tmp_path: Path, field: str) -> None:
+    sim = Sim()
+    if field == "voltages":  # what the scout X1 did to a passing run: every field but the SoC is 0
+        sim.status_at = lambda t_us: bytes(9)  # type: ignore[method-assign]
+    elif field == "temperature":
+        sim.status_dc = 246  # the cooler thermistor reads 24.8 degC
+    elif field == "ov flag early":
+        sim.flags.append((20_000_000, 21_000_000, 4))
+    else:
+        sim.flags.append((29_000_000, 29_600_000, 8))
+    ok, detail = run("status-report", dump(tmp_path, sim))
+    assert not ok and "the records say" in detail
+
+
+@pytest.mark.parametrize("dc", [248, 253])
+def test_status_report_takes_either_thermistor(tmp_path: Path, dc: int) -> None:
+    sim = Sim()
+    sim.status_dc = dc
+    ok, detail = run("status-report", dump(tmp_path, sim))
+    assert ok, detail
 
 
 def test_a_bmu_that_goes_quiet_does_not_stretch_the_f4_window(tmp_path: Path) -> None:
