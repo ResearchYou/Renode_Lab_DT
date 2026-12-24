@@ -48,7 +48,10 @@ platform_error() {
 USER_DIR=/tmp/plc-user
 UNTRUSTED_UID=65534
 UNTRUSTED_GID=65534
+# Root writes what participant processes print. The files are outside every directory those
+# processes can write: a symlink left in their place would make root overwrite its target.
 HOST_LOG="$WORK.host_tests.log"
+PLC_LOG="$WORK.plc_build.log"
 
 case "$FAULTS" in
 none | core | full) ;;
@@ -119,7 +122,7 @@ build() {
 build field_node
 
 # --- Untrusted phase: the PLC build and the trusted-native tests run as 65534. ---
-rm -rf "$USER_DIR" "$HOST_LOG"
+rm -rf "$USER_DIR" "$HOST_LOG" "$PLC_LOG"
 mkdir -p "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/native" "$USER_DIR/run"
 cp -r "$PLC_DIR/." "$USER_DIR/app/"
 chown -R "$UNTRUSTED_UID:$UNTRUSTED_GID" "$USER_DIR"
@@ -132,38 +135,37 @@ chmod 0644 "$USER_DIR/native/test_modbus.c"
 
 # The trusted gate first: a PLC that fails it is not worth a Renode run.
 if ! as_user "cd '$USER_DIR/run' && gcc -std=c11 -Wall -Werror -Wextra -I'$USER_DIR/app/src' '$USER_DIR/native/test_modbus.c' '$USER_DIR/app/src/modbus.c' -o '$USER_DIR/run/test_modbus' && '$USER_DIR/run/test_modbus'" \
-        >"$USER_DIR/run/host_tests.log" 2>&1; then
+        >"$HOST_LOG" 2>&1; then
     kill_user_procs
-    cp "$USER_DIR/run/host_tests.log" "$HOST_LOG" 2>/dev/null || true
     # Marker for the entrypoint: the failure is the trusted native test, not the PLC build
     # (field_node.build.log exists after a good trusted build, so it cannot tell them apart).
-    cp "$USER_DIR/run/host_tests.log" "$WORK.host_tests_failed" 2>/dev/null || true
+    cp "$HOST_LOG" "$WORK.host_tests_failed" 2>/dev/null || true
     cat "$HOST_LOG" || true
     echo "native tests of $PLC_DIR failed, not running Renode" >&2
     exit 1
 fi
-cp "$USER_DIR/run/host_tests.log" "$HOST_LOG" 2>/dev/null || true
 cat "$HOST_LOG" || true
 
 if ! as_user "cd '$USER_DIR/app' && '$WEST' build -p always -b stm32f4_disco -d '$USER_DIR/app/build' '$USER_DIR/app' -- -DUSER_CACHE_DIR='$USER_DIR/home/zcache'" \
-        >"$USER_DIR/run/plc.build.log" 2>&1; then
+        >"$PLC_LOG" 2>&1; then
     kill_user_procs
     echo "build of plc failed:" >&2
-    if ! grep -E "error:|undefined reference" "$USER_DIR/run/plc.build.log" >&2; then
-        tail -n 20 "$USER_DIR/run/plc.build.log" >&2
+    if ! grep -E "error:|undefined reference" "$PLC_LOG" >&2; then
+        tail -n 20 "$PLC_LOG" >&2
     fi
     rm -rf "$WORK"
     mkdir -p "$WORK"
-    cp "$USER_DIR/run/plc.build.log" "$WORK/plc.build.log" 2>/dev/null || true
+    cp "$PLC_LOG" "$WORK/plc.build.log"
     exit 1
 fi
 # Print the configure-time output of the participant's CMakeLists (the hook's refusals).
-grep -E "cmakehook:" "$USER_DIR/run/plc.build.log" || true
+grep -E "cmakehook:" "$PLC_LOG" || true
+cp "$PLC_LOG" "$WORK/plc.build.log"
 
 # --- Trusted phase: no process of uid 65534 is left alive before anything is copied out. ---
 kill_user_procs || platform_error "processes of the PLC build could not be stopped"
 plc_elf="$USER_DIR/app/build/zephyr/zephyr.elf"
-if [ ! -f "$plc_elf" ]; then
+if [ ! -f "$plc_elf" ] || [ -L "$plc_elf" ]; then
     echo "PLC ELF missing after the unprivileged build: $plc_elf" >&2
     exit 1
 fi
