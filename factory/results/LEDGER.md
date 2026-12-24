@@ -2559,3 +2559,25 @@ Five sessions ended, Cristian's is running:
 Lesson for briefs: the size of a task in changed lines, starter to reference, is a number
 every scenario states and the reviewer checks against the session length before a persona
 round (at 50 lines per 20 minutes, 240 minutes hold 600 lines with no thinking: aim for 250).
+
+### ph02 review and gt20 report (19:39)
+
+ph02 (persona block allowance) reported done after 15 minutes; reviewed and merged. 88
+persona tests (78 before), 157 in `factory`. Its live session (Darius, PressGuard, 60
+minutes): blocks of 48, 36 and 38 lines against an allowance of 60; in block 1 the persona
+tried to rewrite `pg_codec.c`, was refused by `check`, reverted part of it and went on in
+steps. No block was rejected live; the rejection path is covered by tests only.
+
+Cristian's PressGuard session ended at 19:32: out of overrun at 14 of 15, 16 twin runs, 120
+minutes on the dwell rule, 70 on fault O9 colliding with a production stroke, 90 on a native
+assertion shown by name only. Round 1 is complete and written up; O9 and the assertion detail
+went into the ps11 brief before dispatch (19:38).
+
+gt20 reported 19:22, partial: the journal is judged from trusted flash dumps, round 13's
+attack fails on the new image, 13 reference runs pass; the matrix, the starter and 7
+reference draws never ran on the final digest (4407e1ba). Reviewer runs
+`~/lab-runs/gt20rv/` and `gt20rv-s8/` carry them. Known hole: journal rollover has no run
+evidence (a page fill needs 102 records; the erase costs 40 of 80 energy units).
+
+AquaLine persona round 5 started 19:39 on `aqualine:aql15` (surface extracted, hints
+identical to the branch).
