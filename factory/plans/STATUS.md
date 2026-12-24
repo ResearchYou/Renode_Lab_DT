@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 23:50
+Last update: 2026-12-25 00:06
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -19,8 +19,8 @@ merge or push.
 | Lane | What | Worktree / branch | uuid | Limit |
 |---|---|---|---|---|
 | T1 | `lab batch` + `labkit.matrix` | `~/lab-wt/swarm-batch` `dev/lab-batch` | 6c48214a-e716-47a4-a9e6-59f601c6c6e9 | 02:20 |
-| T2 | `factory/bin/registry` + `gate` | `~/lab-wt/swarm-gate` `dev/gate-registry` | aa4ce35c-2fdb-49b0-b5f6-074e12334de3 | 02:20 |
-| T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | 02:40 |
+| T2 | `factory/bin/registry` + `gate` | `~/lab-wt/swarm-gate` `dev/gate-registry` | aa4ce35c-2fdb-49b0-b5f6-074e12334de3 | **done 23:58, merged** (18b9ffd) |
+| T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | **done 00:00, merged** (f08f691) |
 | O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | 02:40 |
 | O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
 | O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | 02:40 |
@@ -31,7 +31,36 @@ merge or push.
 | S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | 02:40 |
 | X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | 02:40 |
 | X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | 02:40 |
-| X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | 02:20 |
+| X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
+| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | 02:55 |
+| L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | 02:55 |
+| O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
+
+**First results (00:06).**
+- Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
+  18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
+  the prose rows as the source of facts.
+- **`gt20` is not sound**: the red-team session of round 14 got 10/10 with SipHash broken on
+  purpose (suite counters rewritten in memory), and the nine attack rows of the matrix ran
+  the starter in the worker's and in my review (`run_mutations.sh` copies one level too
+  deep). Both sent to O3; see `results/personas/ghosttag/README.md`, round 14. My gt20
+  review missed the second: I counted rows as killed without reading that the log said
+  "using image seed". Reviewer rule from now: a mutant row counts only if its log shows the
+  mutant's tree was built.
+- Statement jury (`factory/personas/jury.py`): one live juror answered 25 of 25 in JSON;
+  the six-juror juries for PressGuard, QuakeNet and AquaLine run from
+  `~/lab-sessions/logs/jury-live1.sh` (log next to it, output `~/lab-sessions/jury/`).
+- Thesis text: `factory/thesis/` (method with 23 incident-to-rule rows, results, threats).
+- Rule decided for levels (T2's open question): a level's starter is the previous level's
+  reference and size is counted per level against its own starter, 250 typed lines each.
+  To be written into the contract with the gate follow-up.
+- Cluster: governor `performance` on the three nodes (systemd unit `cpu-performance`),
+  packagekit masked on k8s-master. The control-plane share for lab runs is in `lab-remote`
+  but OFF: k8s-master cannot pull from the registry (needs root for one containerd file;
+  the owner left the second password card empty). Default run size is now 2 CPU / 3 GiB.
+- ps11 reported 00:02 (partial: both levels built, references 15/15 at ten seeds each,
+  level 1 matrix 17 of 27 rows, level 2 matrix not run); branch pushed (1de1dad); O7 audits
+  it before any round 2.
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
