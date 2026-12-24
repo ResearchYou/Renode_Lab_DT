@@ -850,6 +850,15 @@ def test_poll_coverage_detail_labels_scheduled_and_seen(tmp_path: Path) -> None:
     assert "scheduled" in result and "seen" in result
 
 
+def test_a_plc_that_stops_in_the_last_two_seconds_fails_poll_coverage(tmp_path: Path) -> None:
+    """28 of 30 seconds are more than 90 % of the polls, and nothing else would notice."""
+    log = Log()
+    seconds(log, 28)
+    log.write(tmp_path)
+    result = check(tmp_path, "poll-coverage")
+    assert result.startswith("FAIL") and "u3 not read after 28." in result, result
+
+
 def test_failsafe_dose_allowed_early_sample_names_time_values_and_allowance(tmp_path: Path) -> None:
     """An early sample off 180 passes inside the 1 s allowance; the detail names it and the
     allowance."""

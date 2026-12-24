@@ -63,6 +63,7 @@ bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout so
 # are the firmware's doing. If the nodes keep up after all, crc-valid, frame-gap and most others fail instead.
 bus_flood: always=run-completes sometimes=-
 bus_silent_after_noise: always=alarm-word,chlorine-band,interlock-invalid,noise-resync sometimes=hmi-heartbeat
+bus_stops_at_29s: always=poll-coverage sometimes=-
 dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_failsafe_185: always=failsafe-dose sometimes=-
 dose_ki_6: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-

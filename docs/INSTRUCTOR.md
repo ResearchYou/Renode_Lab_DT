@@ -61,6 +61,7 @@ statement, so the limit stays and the worst case is the sum of what the statemen
 | `poll-period` p95 | at most 260 ms | 228 / 238 ms (u3 / u4, 120 seeds) | 8 % of 260; 37 % of the 60 ms over the period | flag 1 |
 | `poll-period` median | 200 ms within 10 % | 200 ms | 100 % of the tolerance | |
 | `poll-coverage` | 90 % of the scheduled requests | 95 % | half of the 10 % | |
+| `poll-coverage` at the end | units 3 and 4 read in the last 0.5 s | 0.19 s before it | 62 % | |
 | `hmi-heartbeat` | mean gap at most 1.15 s | 0.67 s | 42 % | |
 | `response-timeout` retries | 50..200 ms | 162 ms | 25 % of the range | |
 | `response-timeout` probes | at most 1.2 s | 1.002 s | 16 % | flag 2 |
