@@ -106,3 +106,74 @@ below holds and the evidence is in the branch.
   run logs, scores over time, hint use and feedback in `factory/results/`.
 - `docs/instructor_notes.md`: expected pitfalls (from the persona sessions), grading
   notes, timing for a 2-hour lab and for a hackathon.
+
+## 7. Gate before a persona round
+
+`factory/bin/gate <scenario>` (or `--all`) judges the scenario's HEAD commit and prints one
+line per item with its evidence. No persona round starts while an item says FAIL. UNKNOWN
+means the evidence is missing: supply it, or write in the round's README why the round runs
+without it. The facts come from `factory/bin/registry`, which writes `results/registry.json`
+and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` writes the table.
+
+| Item | PASS | FAIL | UNKNOWN |
+|---|---|---|---|
+| (a) size | every level needs at most 250 typed lines from its starter to the reference (rule of `personas/pace.py`: new or rewritten non-blank lines, moved code free, `tests/` left out) | a level needs more | no starter for the task yet |
+| (b) evidence table | `docs/INSTRUCTOR.md` or `docs/SCENARIO.md` has a table with a column for the evidence source and a column saying whether the participant can write it, and a row for every check | - | no such table, or checks missing from it |
+| (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class | lines that cannot be parsed, or patches without a row |
+| (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target) | - | none does |
+| (e) void runs | the validator calls `infrastructure_error`, or the tree carries labkit 1.2.0 or newer | an older labkit in the tree, or no lab base image | labkit comes from a base image tag that does not name its version |
+| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, or ids that are not checks | - |
+| (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint. FAIL-HARD: nobody passed in budget | no round yet |
+| (h) reference margin | every margin in `margins.json` is at least 25 % | a smaller margin, or one that does not follow from its own numbers | no `margins.json`, or checks missing from it |
+
+What the gate cannot see: it reads what EXPECTED says, not the runs. When a matrix run
+disagrees with EXPECTED, record the result in the row (a class, or an empty `always=`), or
+the gate passes a mutant that survives. It also takes the evidence table's word for it.
+
+### EXPECTED
+
+One line per mutant and level: `[L<level> ]<mutant>: always=<ids> sometimes=<ids>
+[class=<class>]`, with `-` for no id, or `L<level> <mutant>: not-applicable`. `always` are the
+checks that fail on every seed, phase and setting. Classes that excuse a survivor:
+`equivalent` (no run can tell it from the reference) and `not_required` (the statement does
+not ask for the behaviour). Any other class, such as `defect`, is an open grader defect. The
+gate still reads the older formats of the existing trees.
+
+### margins.json
+
+Written by the scenario's validator tooling from reference runs, never by hand, and committed
+as `docs/margins.json`. One row per numeric limit of a check (a window has two rows, `max`
+and `min`):
+
+```json
+{
+  "schema": "lab.margins/1",
+  "commit": "<commit the reference runs used>",
+  "image": "underdeck:qd09-l2",
+  "margins": [
+    {
+      "check": "hold-accuracy",
+      "level": 2,
+      "quantity": "steady mean error",
+      "unit": "m",
+      "sense": "max",
+      "limit": 0.20,
+      "worst": 0.146,
+      "worst_draw": "seed 56",
+      "draws": 120,
+      "drawn": "flight seeds 1 to 120, both fault kinds",
+      "margin": 0.27
+    }
+  ],
+  "not_numeric": ["build", "native-tests"]
+}
+```
+
+- `sense` is `max` (the value must stay under the limit) or `min` (it must stay above it).
+- `worst` is the reference's value closest to the limit over all `draws`, signed and in
+  `unit`; `drawn` says which seeds, phases and settings those were.
+- `margin` is `(limit - worst) / |limit|` for `max` and `(worst - limit) / |limit|` for `min`.
+  Where the limit is 0 or its size says nothing (a temperature, a position), give `scale`,
+  the range the quantity can take, and divide by that. The gate recomputes the margin.
+- `not_numeric` lists the checks without a numeric limit, so every check is accounted for.
+- `check`, `quantity`, `unit`, `sense`, `limit`, `worst`, `draws` and `margin` are required.
