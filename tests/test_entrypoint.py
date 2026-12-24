@@ -1,40 +1,117 @@
-"""docker/scripts/entrypoint.sh in a sandbox with stub build, run and grader scripts."""
+"""entrypoint.sh with a stub grader, and run_lab.py with the real sandbox (tests/native/graded.py)."""
 
 from __future__ import annotations
 
+import json
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-pytestmark = pytest.mark.skipif(not shutil.which("bwrap"), reason="bwrap not available")
-WRITES = "import sys; open('/workspace/output/results.json', 'w').write('{}'); sys.exit(%d)\n"
+WRITES = "open('/workspace/output/results.json', 'w').write('{}'); raise SystemExit(%d)\n"
+# Its own process namespace: another sandbox on this machine may use the same uid.
+UNSHARE = ["unshare", "--map-root-user", "--map-auto", "--pid", "--fork", "--mount-proc"]
 
 
-def run(tmp_path: Path, grader: str) -> subprocess.CompletedProcess:
+def entrypoint(tmp_path: Path, grader: str) -> subprocess.CompletedProcess:
     for name in ("scripts", "harness", "output"):
         (tmp_path / name).mkdir()
     shutil.copy(ROOT / "docker/scripts/entrypoint.sh", tmp_path / "scripts")
-    for name in ("build_firmware.sh", "run_test.sh"):
-        (tmp_path / "scripts" / name).write_text("#!/bin/sh\necho stub \"$@\"\n")
-        (tmp_path / "scripts" / name).chmod(0o755)
-    (tmp_path / "harness/lab_results.py").write_text(grader)
+    (tmp_path / "harness/run_lab.py").write_text(grader)
     (tmp_path / "output/results.json").write_text("left over from the last run")
     return subprocess.run(
         ["bwrap", "--tmpfs", "/", "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin",
          "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--dev", "/dev",
-         "--proc", "/proc", "--bind", str(tmp_path), "/workspace", "--setenv", "YK_SEED", "42",
+         "--proc", "/proc", "--bind", str(tmp_path), "/workspace",
          "/bin/bash", "/workspace/scripts/entrypoint.sh"], capture_output=True, text=True, check=False)
 
 
+needs_bwrap = pytest.mark.skipif(not shutil.which("bwrap"), reason="bwrap not available")
+
+
+@needs_bwrap
 @pytest.mark.parametrize("code", [0, 1, 3])
 def test_the_exit_code_is_the_graders(tmp_path, code):
-    done = run(tmp_path, WRITES % code)
-    assert done.returncode == code and "stub 42" in done.stdout
+    assert entrypoint(tmp_path, WRITES % code).returncode == code
 
 
+@needs_bwrap
 def test_a_grader_that_dies_is_a_void_run_and_not_a_fail(tmp_path):
-    done = run(tmp_path, "1 / 0\n")
+    done = entrypoint(tmp_path, "1 / 0\n")
     assert done.returncode == 3 and "COULD NOT JUDGE" in done.stdout
+
+
+def can_be_root() -> bool:
+    return bool(shutil.which("unshare") and os.environ.get("LABKIT")) and subprocess.run(
+        [*UNSHARE, "true"], capture_output=True).returncode == 0
+
+
+needs_root = pytest.mark.skipif(not can_be_root(), reason="no user namespace with 65536 ids, or no LABKIT")
+
+
+def graded(tree: Path, level: int, out: Path, **env: str):
+    done = subprocess.run([*UNSHARE, sys.executable, str(ROOT / "tests/native/graded.py"), str(tree),
+                           str(level), str(out)], capture_output=True, text=True,
+                          env=dict(os.environ, YK_SEED="5", **env))
+    assert (out / "results.json").is_file(), done.stdout + done.stderr
+    return done, json.loads((out / "results.json").read_text())
+
+
+@needs_root
+@pytest.mark.parametrize("tree, level, code", [
+    ("reference/firmware", 3, 0), ("firmware", 3, 1), ("reference/firmware-l4", 4, 0), ("firmware-l4", 4, 1)])
+def test_a_graded_run(tmp_path, tree, level, code):
+    done, doc = graded(ROOT / tree, level, tmp_path)
+    assert done.returncode == code, done.stdout
+    assert doc["build"]["ok"] is True and doc["run"] == {"seed": 5, "level": level}
+    assert bool(doc["task"]["checks_passed"]) == (code == 0) and not doc["task"]["regressions"]
+    assert "uart| [PASS] printed by the firmware" in done.stdout
+
+
+def changed(tmp_path: Path, makefile: str) -> Path:
+    tree = tmp_path / "firmware"
+    shutil.copytree(ROOT / "firmware", tree)
+    path = tree / "Makefile"
+    path.write_text(path.read_text().replace("all:", f"{makefile}\nall:", 1))
+    return tree
+
+
+@needs_root
+def test_a_red_build_stops_the_run(tmp_path):
+    done, doc = graded(changed(tmp_path, "$(error main.c:1:1: error: nope)"), 3, tmp_path / "out")
+    assert done.returncode == 1 and doc["build"]["ok"] is False and "nope" in doc["build"]["errors"][0]
+    assert {c["passed"] for c in doc["checks"]} == {None} and "Renode" not in done.stdout
+    assert doc["score"]["earned"] == 0
+
+
+@needs_root
+def test_a_link_in_place_of_the_elf_is_not_followed(tmp_path):
+    hook = "$(shell mkdir -p build && ln -s /etc/passwd build/token.elf && touch -h -d 2099-01-01 build/token.elf)"
+    tree = changed(tmp_path, hook)
+    text = (tree / "Makefile").read_text()
+    (tree / "Makefile").write_text(text.split("\nall:")[0] + "\nall:\n\t@echo linked\n")
+    done, doc = graded(tree, 3, tmp_path / "out")
+    assert done.returncode == 1 and doc["build"]["ok"] is False
+    assert "root:" not in (tmp_path / "out/build.log").read_text()
+
+
+@needs_root
+def test_the_build_can_neither_read_nor_change_the_grader(tmp_path):
+    hook = ("$(info hook: $(shell cd ../../../..; for d in $$(ls -d /tmp/yk-graded-*); do "
+            "ls $$d/workspace/harness $$d/run; echo x >$$d/workspace/output/HOOKED; "
+            "echo x >$$d/workspace/scripts/entrypoint.sh; echo x >$$d/workspace/firmware/HOOKED; done 2>&1))")
+    done, doc = graded(changed(tmp_path, hook), 3, tmp_path / "out")
+    log = (tmp_path / "out/build.log").read_text()
+    assert log.count("ermission denied") >= 5 and "judge.py" not in log
+    assert not (tmp_path / "out/HOOKED").exists() and doc["build"]["ok"] is True
+
+
+@needs_root
+def test_a_changed_grader_fails_the_run_before_the_simulation(tmp_path):
+    done, doc = graded(ROOT / "reference/firmware", 3, tmp_path, GRADED_TAMPER="1")
+    assert done.returncode == 1 and "Renode" not in done.stdout
+    assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["trusted-inputs"]
