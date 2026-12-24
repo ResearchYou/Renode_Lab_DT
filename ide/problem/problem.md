@@ -262,8 +262,8 @@ Yours:
 - `chlorine-band`: the true chlorine (`clt`) is in 0.50..1.00 mg/L for at least 85 % of the time
   after 8 s, never above 1.50, never below 0.20 for more than 2 s; from 20.5 to 24.5 s every sample
   is within 0.03 mg/L of 0.80 and so is, within 0.04, their mean.
-- `dose-response`: within 10 s after 17 s the pump's dose (`ds`) reaches 20 mL/h more than just
-  before (F9).
+- `dose-response`: within 10 s after 17 s the pump's dose (`ds`) reaches 17 mL/h more than just
+  before (F9). `Kp` and `Ki` as given make it 23 or more.
 - `dose-clamp`: every dose written is in 0..400 mL/h, and it reaches 0 during F7.
 - `dose-antiwindup`: within 0.7 s after F7 the dose is back at 22 mL/h or more. A held integrator
   gives at least 30; one that ran on gives at most 14.

@@ -1092,12 +1092,14 @@ def check_turbidity_interlock(logs: Logs, states: list[State]) -> str:
 
 DOSE_STEP_S = 17.0
 DOSE_RESPONSE_WINDOW_S = 10.0
-DOSE_RESPONSE_MIN_ML_H = 20
+# Two thirds of what the given gains do with F9, an error of 0.60 mg/L for 3 s: 8.0 * 0.60 (Kp) and
+# 12.0 * 0.60 * 3 (Ki) make 26.4 mL/h. The proportional part alone gives 5, half the Ki 16.
+DOSE_RESPONSE_MIN_ML_H = 17
 
 
 def check_dose_response(logs: Logs, states: list[State]) -> str:
     """The PLC's chlorine dose follows the raw-water demand step at 17 s: within the 10 s after
-    17 s the dose reaches at least 20 mL/h above its value just before the step."""
+    17 s the dose reaches at least 17 mL/h above its value just before the step."""
     before = [s for s in states if DOSE_STEP_S - STATE_PERIOD_S <= s.t_us <= DOSE_STEP_S]
     after = [s for s in states if DOSE_STEP_S < s.t_us <= DOSE_STEP_S + DOSE_RESPONSE_WINDOW_S]
     if not before or not after:

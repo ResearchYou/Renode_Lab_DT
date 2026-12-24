@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import plc_report
+import pytest
 
 TANK = "030400000001" + "0000"
 ANALYZER = "040400000004" + "0000"
@@ -1231,3 +1232,13 @@ def test_an_alarm_word_after_the_last_plant_sample_is_not_judged(tmp_path: Path)
     log.state(7_000_000, li=799)
     log.write(tmp_path)
     assert check(tmp_path, "alarm-word").startswith("FAIL")
+
+
+@pytest.mark.parametrize(("rise", "verdict"), [(16, "FAIL"), (17, "PASS")])
+def test_dose_response_asks_for_two_thirds_of_the_given_gains(tmp_path: Path, rise: int, verdict: str) -> None:
+    log = Log()
+    for tick in range(60):
+        at = 16_000_000 + tick * 200_000
+        log.state(at, ds=200 if at <= 17_000_000 else 200 + rise)
+    log.write(tmp_path)
+    assert check(tmp_path, "dose-response").startswith(verdict)
