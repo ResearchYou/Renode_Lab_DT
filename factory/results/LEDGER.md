@@ -1948,3 +1948,36 @@ ten**; one seed says nothing about the others when the plan is drawn.
 The image's entrypoint takes `PG_SEED` with default 1: unless something outside sets it,
 every participant run is seed 1 (ps10 Part B).
 
+### sp08 review: the boot chain works; accepted, pushed 536b20f (written 06:12)
+
+Worker on the metered provider, 05:16 to 06:01 (balance 3.45 -> 3.08 USD with hc12 running
+beside it). Part A (d1557c5): image 32,768 bytes everywhere; `sp08-n3` three stations done
+at 60.0 to 60.3 s; `sp08-winter` PASS in 174 s of wall, cuts at 27.158 s (st-A, offset
+13,456), 40.021 s (st-B), 63.242 s (st-C commit). Part B (536b20f): `trusted/bootprobe/`,
+a 5,800-byte bare-metal bootloader (header, SHA-256, P-256 with `p256-m`), Zephyr app linked
+for each slot, six probe runs PASS, host tests for `bl_verify` (9 C, 60 pytest).
+
+Reviewer runs (`~/lab-runs/sp08rv/`, my own tampering, the worker's cases did not have
+these three):
+- one bit flipped in the header's security counter (0x0802000C): `verify slot=A rc=6`, falls
+  to B. The header is inside the hash, as the spec asks.
+- one bit flipped in the signature (0x08020040): `rc=1 sig_us=73477`, falls to B.
+- the slot-B image loaded into slot A: `rc=3` after 7 us, falls to B.
+- `chain-reset` again: two `BL` blocks, pattern and word identical before and after,
+  `APP ram_boot=1` then `ram_boot=2`.
+`bl_main.c`/`bl_verify.c` read: the lines come from the code under test (no canned output).
+
+What the probe found that the spec assumed otherwise: **RAM survives `machine Reset`** when
+the macro reloads only the bootloader (the 14 Dec probe saw RAM cleared because reloading
+the app ELF rewrote its RAM sections), and the app's pending SysTick interrupt is still
+pending when the bootloader starts. DWT cycle counter not modelled. SPEC sections 3 and 9
+rewritten with the measured header, sizes and times. Not in the probe: security-counter
+check (code 2), journal, trial boot. Next: sp09, the reference station (journal, update
+agent writing the slot, trial boot, rollback, CONFIRMED), with the driver wiping RAM at a cut.
+
+### UnderDeck persona round 1, first sessions (06:10)
+
+Probe at 06:05: 0.2 s with two sessions and two workers, so Cristian Neagu and Darius Stan
+were added at 06:09. Andrei Ionescu passed in his fourth run (10, 13, 13, 14 of 14; 127 of
+180 minutes, no hint); Ana Georgescu at 10 of 14 after three runs, one hint taken.
+
