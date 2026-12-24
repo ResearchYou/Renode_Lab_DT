@@ -111,7 +111,7 @@ struct cmu {
 };
 static struct cmu cmu[5];
 static struct pack_params params;
-static bool f4_down, f4_up, f5_n4, f5_n1, f8_done, f9_done, f7_on, f10_high, f10_low;
+static bool f4_down, f4_up, f5_n4, f5_n1, f5_n2, f8_done, f9_done;
 
 static const char *line_name(int line)
 {
@@ -126,13 +126,16 @@ static void cmu_send(int node, int line, bool hold, uint8_t cmd, uint8_t addr, c
 	post(now + (hold ? HOP_US : 100), EV_CMU_TX, node, line, f, len);
 }
 
-static void sense(int node, bool active, bool *was, const char *name)
-{
-	if (active != *was) {
-		*was = active;
-		out(node, "FAULT %s %s t=%lld", name, active ? "start" : "end", (long long)now);
-	}
-}
+static struct {
+	const char *name;
+	int cell;
+	uint16_t mv;
+	uint32_t from, to;
+	bool on;
+} sense[] = {
+#define SENSE_ROW(name, cell, mv, from, to) {name, cell, mv, from, to, false},
+	SENSE_FAULTS(SENSE_ROW)
+};
 
 static size_t encode(int node, uint8_t *to)
 {
@@ -141,28 +144,21 @@ static size_t encode(int node, uint8_t *to)
 
 	r.addr = c->addr;
 	if (node == (int)SENSE_MODULE_INDEX) {
-		uint32_t k = c->lat_tick;
-		bool a7 = k >= F7_START_TICK && k <= F7_END_TICK;
-#ifdef TWIN_NO_F10 /* the stimulus of images up to bms11 */
-		bool hi = false;
-		bool lo = false;
-#else
-		bool hi = k >= F10_HIGH_START_TICK && k <= F10_HIGH_END_TICK;
-		bool lo = k >= F10_LOW_START_TICK && k <= F10_LOW_END_TICK;
-#endif
+		for (size_t i = 0; i < sizeof(sense) / sizeof(sense[0]); i++) {
+			bool on = c->lat_tick >= sense[i].from && c->lat_tick <= sense[i].to;
 
-		if (a7) {
-			r.mv[F7_CELL] = F7_MV;
+#ifdef TWIN_NO_F10 /* the stimulus of images up to bms11: F7 only */
+			on = on && i == 0;
+#endif
+			if (on) {
+				r.mv[sense[i].cell] = sense[i].mv;
+			}
+			if (on != sense[i].on) {
+				sense[i].on = on;
+				out(node, "FAULT %s %s t=%lld", sense[i].name, on ? "start" : "end",
+				    (long long)now);
+			}
 		}
-		if (hi) {
-			r.mv[F10_HIGH_CELL] = F10_HIGH_MV;
-		}
-		if (lo) {
-			r.mv[F10_LOW_CELL] = F10_LOW_MV;
-		}
-		sense(node, a7, &f7_on, "F7");
-		sense(node, hi, &f10_high, "F10 high");
-		sense(node, lo, &f10_low, "F10 low");
 	}
 	return chain_rec_encode(&r, node == 1, to);
 }
@@ -316,7 +312,8 @@ static void cmu_answer(int node, const struct chain_frame *fr, const uint8_t *f,
 		uint8_t o[CHAIN_MAX_FRAME];
 		size_t n;
 
-		if (node == 2 && !f8_done && now > F8_AFTER_US) {
+		f5_n2 = f5_n2 || (node == 2 && F5_IN_ANSWER(fr->payload));
+		if (node == 2 && !f8_done && f5_n2 && !F5_IN_ANSWER(fr->payload) && now > F8_AFTER_US) {
 			f8_done = true;
 			out(node, "FAULT F8 t=%lld", (long long)now);
 			return;
@@ -324,7 +321,7 @@ static void cmu_answer(int node, const struct chain_frame *fr, const uint8_t *f,
 		memcpy(p, fr->payload, fr->payload_len);
 		memcpy(p + fr->payload_len, c->rec, c->rec_len);
 		n = chain_frame_build(fr->cmd, fr->addr, p, fr->payload_len + c->rec_len, o);
-		if (node == 1 && !f5_n1 && now > F5_AFTER_US) {
+		if (node == 1 && !f5_n1 && F5_IN_ANSWER(p)) {
 			f5_n1 = true;
 			o[n - 1] ^= 0x5Au;
 		}
