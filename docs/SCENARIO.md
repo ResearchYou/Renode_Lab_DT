@@ -174,10 +174,10 @@ Flight profile and model (meteo; float in the FC, double in the BC):
 
 Parameters: 64 `uint32` entries, all zero at boot; PARAM_SET sets entry `index` to `value24`.
 `param_crc` is the CRC-16 over the 256-byte parameter table followed by the 256-byte
-calibration table (little-endian entries). The
-starter also persists a 4 KB configuration image (the table, the calibration table, zero
-padding) on every PARAM_SET and recomputes its CRC-32 (IEEE, bitwise) inside the ISR (B3);
-nothing graded depends on that CRC-32.
+calibration table (little-endian entries). The starter computes `param_crc()` on demand on
+every ACK (in the link ISR) and every HK (B3). It also has a 4 KB configuration image and
+`params_persist()` (body unchanged since e99d821), but the CRC-32 result is stored in a
+variable nothing reads and is dead in the build; nothing graded depends on it.
 
 ## 4. The flight software (starter, `firmware/`)
 
@@ -214,14 +214,19 @@ The three bugs (all in participant code, none commented):
   longer than the 100 ms meteo period, so every DUMP_LOG deadlocks the two threads, and then
   `bus_sched` blocks on `info_lock` forever: three missed HK, safe mode.
 - B3, an interrupt handler that does the work. The halolink RX ISR parses and executes
-  commands. PARAM_SET persists the 4 KB configuration image and recomputes its CRC-32 bit by
-  bit (about 1.5-2.5 ms of CPU) inside the ISR. During the command burst (one CMD every 3 ms) the ISR
-  delays `bus_sched` by up to 1.5 ms per command, and HK latency and jitter blow past the
-  limits. Fix: the ISR queues the bytes or frames (`k_msgq`, ring buffer) and an `uplink`
+  commands: `execute_cmd()` runs in the ISR (TRACE builds and queues a 64-event reply there),
+  and every ACK calls `params_crc()`, which recomputes the 512-byte CRC-16 over the parameter
+  and calibration tables on demand in the ISR. `params_persist()`'s 4 KB image CRC-32 is dead
+  (its result is never read). With the mutex/short-section fix alone, frames 741 (6.8 ms, the
+  five TRACE requests at 7.5 s) and 941 (2.0 ms, TRACE at 9.5 s) are late and `hk-latency`
+  fails at p99 1.0 ms, max 6.8 ms (`hc12-pmin-l2`); in the starter the CAL stalls mask the
+  burst. Fix: the ISR queues the bytes or frames (`k_msgq`, ring buffer) and an `uplink`
   thread below `bus_sched` executes them; ACKs may take up to 50 ms.
 
-Level 1 (course lab) ships only B1 (no DUMP_LOG in the plan, uplink burst at one CMD per 30 ms,
-and the ISR does not run PARAM_SET); level 2 (hackathon) ships all three.
+Level 1 (course lab): no DUMP_LOG in the plan, command burst at one CMD per 30 ms without
+PARAM_SET; the starter fails `hk-deadline` and `hk-latency` (`hc12-starter-l1`). Level 2
+(hackathon): adds the dense PARAM_SET burst and DUMP_LOG and ships all three
+(`hc12-starter-l2`).
 
 ## 5. The flight plan (trusted, BC schedule, `trusted/bc/plan.c`)
 
@@ -274,7 +279,7 @@ the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the
 |---|---|---|---|
 | B1 priority inversion with long critical section | `firmware/src/meteo.c` `meteo_update()` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-23 ms | `hk-deadline`, `hk-latency` |
 | B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode` |
-| B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `PARAM_SET` calls `params_persist()` (4 KB image copy and bit-by-bit CRC-32, ~1.5-2.5 ms) inside the ISR | command burst from 6.0 s; every HK late in the burst | level 1 ISR does not run `PARAM_SET` and the burst is 12 CMD at 30 ms; level 2 `hk-deadline`/`hk-latency` (masked by B1 fix in the mutation matrix, see `trusted/README.md`) |
+| B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `uplink_send_ack()` calls `params_crc()`, which recomputes the 512-byte CRC-16 on demand in the ISR, and TRACE builds and queues its 64-event reply in the ISR | TRACE at 7.5 s (five requests) and 9.5 s; with B1 and B2 fixed, frames 741 by 6.8 ms and 941 by 2.0 ms (`hc12-pmin-l2`) | level 1 with the calibration removed still misses at frame 941 by 2.0 ms (`hc12-nocal-l1`); level 2 `hk-deadline`/`hk-latency` (`hc12-matrix` row `persona_min`: `hk-deadline hk-latency`; masked by B1 stalls in the starter) |
 
 The three incident extracts in `ide/problem/incidents/` are the BC evidence windows from
 the level 2 starter run `hc02c-starter-l2`: `b1-cal.txt` (first late HK at frame 302 in
@@ -318,9 +323,12 @@ first late frame.
 
 ## 8. Expected numbers (to be confirmed by the reference task)
 
-Starter, level 2: the first CAL is late by 22.3 ms and the missed wake-up shifts every later
-HK by 10.2 ms until the DUMP_LOG at 7.0 s stops HK; safe mode at 7.0 s. `k_mutex` only: one
-late frame per CAL, the rest unchanged. Reference: HK p99 0.6 ms, max 0.9 ms, zero misses. Wall time under 60 s for 10 virtual s (two machines, the BC sleeps between
+Starter, level 2: the first CAL is late by 22.7 ms and the missed wake-up shifts every later
+HK by 10.6 ms (`hc12-starter-l2`; `hk-latency` p99 14.8 ms, max 24.7 ms) until the DUMP_LOG at
+7.0 s stops HK; safe mode at 7.0 s. Starter level 1: first late frame 302 by 22.7 ms,
+`hk-latency` p99 13.1 ms, max 24.7 ms (`hc12-starter-l1`). `k_mutex` only: one
+late frame per CAL, the rest unchanged. Reference: HK p99 0.6 ms, max 0.9 ms, zero misses,
+both levels (`hc12-ref-l1`, `hc12-ref-l2`). Wall time under 60 s for 10 virtual s (two machines, the BC sleeps between
 events, the FC idles in WFI). The BC must never spin (see the contract: a spinning STM32F4
 costs about 25 wall s per virtual s). The starter's CPU work (Rice coder, calibration, CRC)
 is plain computation, which Renode runs fast; problem.md tells participants that
@@ -339,27 +347,34 @@ is plain computation, which Renode runs fast; problem.md tells participants that
 - The trace check only asks for a well-formed reply; it does not trust its content.
 
 Instructor note: deleting the six `info_lock` take/give lines from the starter fails
-`hk-consistent` at both levels (hc09-nolock-l1: 11 of 990 HK invalid; hc09-nolock-l2: 12 of
-990 HK invalid). The equivalent mutant `no_lock` (the reference with the lock taken out around
-its publish) still passes: after the cycle is restructured to compute into a local snapshot and
-store it once, the store is atomic on this target, so a run cannot tell it from the reference.
-A human grader should still ask for the lock: the store being one instruction on this compiler
-and target is not a portable guarantee, and the lock is the contract.
+`hk-consistent` (torn snapshot) at level 2 and, with the starter's on-demand `param_crc`, also
+`hk-deadline` and `hk-latency` (`hc12-matrix` row `starter_no_lock`: `hk-deadline hk-latency
+hk-consistent`). The equivalent mutant `no_lock` (the reference with the lock taken out around
+its publish) still passes (`hc12-matrix` row `no_lock`: none): after the cycle is restructured
+to compute into a local snapshot and store it once, the store is atomic on this target, so a
+run cannot tell it from the reference. A human grader should still ask for the lock: the store
+being one instruction on this compiler and target is not a portable guarantee, and the lock is
+the contract.
 
-The calibration table now has an observable effect: CAL carries a ground-pressure correction,
-the table is part of `param_crc`, and deleting the calibration call no longer passes. Measured
-in `hc11-matrix3`: `starter_no_cal` (starter with only the `meteo_calibrate` call removed) fails
-`uplink` as well as the starter failures, `cal_no_correction` (reference building the table
-without the correction) fails `uplink`, `cal_not_in_crc` (reference with the CRC over the
-parameters only) fails `uplink`, and `cal_late` (reference calibration deferred by five meteo
-periods) fails `uplink` on the 250 ms rule. `hc11-nocal-l1` fails `uplink` only (the short lock
-passes `hk-deadline` and `hk-latency` at level 1: p99 0.6 ms, max 0.7 ms), and `hc11-nocal-l2`
-fails `uplink`, `hk-deadline` (missing HK from frame 697), `dump-log` and `no-safe-mode` (its
-`hk-latency` is PASS, p99 0.6 ms, max 0.7 ms); the failed HK line names the frame and CAL
-correction. With the starter's cached `param_crc`, `starter_no_lock` fails only `hk-consistent`
-(the torn snapshot) and `persona_min` passes: its short mutex sections fix B1 and B2 and the
-remaining level-2 ISR work stays under the HK deadline; `raw_science` fails `hk-deadline
-science uplink` (`hk-deadline` misses frame 982 and the raw stream corrupts ACKs).
+The calibration table has an observable effect: CAL carries a ground-pressure correction, the
+table is part of `param_crc`, and deleting the calibration call no longer passes. Measured in
+`hc12-matrix` (the three reference calibration rows unchanged from hc11; `starter_no_cal`
+gains `hk-latency` from the restored ISR work): `starter_no_cal` (starter with only the
+`meteo_calibrate` call removed) fails `hk-deadline hk-latency uplink dump-log no-safe-mode`,
+`cal_no_correction` (reference building the table without the correction) fails
+`uplink`, `cal_not_in_crc` (reference with the CRC over the parameters only) fails `uplink`,
+and `cal_late` (reference calibration deferred by five meteo periods) fails `uplink` on the
+250 ms rule. `hc12-nocal-l1` fails `hk-deadline hk-latency uplink`: its `uplink` detail names
+`HK 317: param_crc 0x1634, expected 0xD6F2 after CAL id 13 (correction -39 Pa)` and
+`hk-deadline` has frame 941 late by 2.0 ms; `hc12-nocal-l2` fails `hk-deadline hk-latency
+uplink dump-log no-safe-mode`, with the detail naming `expected 0x7506 after CAL id 129
+(correction -145 Pa)` and missing HK from frame 697. In `hc12-pmin-l2` the starter with the
+mutex/short-section fix (`persona_min.patch`) fails `hk-deadline hk-latency` (`late frames 741
+by 6.8 ms, 941 by 2.0 ms`; `hk-latency: FAIL n=990 p99=1.0 ms max=6.8 ms`) because the
+on-demand 512-byte `param_crc()` and TRACE still run in the link ISR. The starter now fails
+`hk-deadline` and `hk-latency` at both levels plus `dump-log` and `no-safe-mode` at level 2
+(`hc12-starter-l1`, `hc12-starter-l2`); `raw_science` still fails `hk-deadline science uplink`
+(`hc12-matrix`).
 
 ## 10. Implementation tasks (DeepSeek)
 
