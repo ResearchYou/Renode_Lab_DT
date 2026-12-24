@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 19:24
+Last update: 2026-12-24 19:39
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -68,7 +68,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
 | bms11 VoltChain: void runs (labkit 1.2.0), start-phase knob, reference at 20 phases, round-1 firmwares as fixtures | FEP | `ebef7fc5-35fe-48c8-9bac-bacb608c5a12` | 17:48 | 270 min (22:18), 100 runs | `w15-bms11.txt`, `bms11.md` |
 | hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
-| ph02 persona harness: a block holds at most twice the pace in changed lines; over it, runs refuse and the block is undone | FEP | `b59d77d8-d584-41dc-b2b6-bddef850f0aa` | 19:22 | 150 min (21:52), one live session | `w15-ph02.txt`, `ph02.md`, worktree `~/lab-wt/harness2` (`dev/persona-block-limit`) |
+| ps11 PressGuard: two levels (level 1 about 220 lines), the dwell rule, fault O9 anchored to the press state, report detail, per-level mutants | FEP | `8ddbc80e-501c-4ce2-be6f-a77f5a9390f9` | 19:38 | 270 min (00:08), 60 pods | `w15-ps11.txt`, `ps11.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -148,8 +148,16 @@ attack fails on it, 13 reference runs pass, but the mutant matrix and the starte
 on the final image. Reviewer runs out since 19:24 (`~/lab-runs/gt20rv/`, `gt20rv-s8/`: 17
 mutants at sectors 0 and 8, reference at four new draws, the attack, the starter).
 
-Queue for run-heavy slots, in order: sp12, ps11, vg05, aql16. Six streams are out (gt20, qd08,
-bms11, hc14, ph02, Cristian's session): nothing more until one ends.
+**ph02 merged 19:39** (`dev/persona-block-limit`, 157 factory tests pass): a block holds at
+most twice the pace in changed lines; over it `run-twin` and `check` refuse, at block end the
+block is undone and charged; `typing-left` shows the count. PressGuard round 1 is written up
+(`factory/results/personas/pressguard/README.md`): none of six passed in 240 minutes, two in
+the overrun, mean SUS 43.3.
+
+**AquaLine persona round 5 (tag `aql5`, image `aqualine:aql15`, 150-minute sessions) runs since
+19:39** as `chain4-rounds.sh`, two sessions at a time: the first round with the block allowance.
+
+Queue for run-heavy slots, in order: sp12, vg05, aql16. Out: qd08, bms11, hc14, ps11, two persona sessions, the gt20 reviewer runs.
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
