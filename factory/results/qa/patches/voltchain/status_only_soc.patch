@@ -1,0 +1,10 @@
+--- a/reference/firmware/src/bms.c
++++ b/reference/firmware/src/bms.c
+@@ -410,6 +410,7 @@
+         st.max_mv = bms_max_mv(bms);
+         st.max_t_dc = bms_max_temp(bms);
+         st.flags = (uint8_t)bms->flags;
++        st = (struct pdu_status){.soc10 = st.soc10};
+         pdu_send_status(&st);
+     }
+ }

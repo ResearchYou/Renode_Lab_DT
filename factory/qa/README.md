@@ -33,4 +33,7 @@ How to read the results:
 - `rejudge.py` compares verdicts of one image; an older image had another stimulus.
 - Checks that need the image (host suite result, a constant drawn at build) are left out.
 
+[`results/qa/patches/`](../results/qa/patches/) holds the mutants proposed for the cluster: apply with
+`patch -p1` in the scenario root. Predictions are in the lane's report, none has been run.
+
 The findings and the ranking against other ideas: [IDEAS-QA.md](../plans/IDEAS-QA.md).
