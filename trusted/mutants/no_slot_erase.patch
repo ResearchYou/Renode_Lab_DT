@@ -1,0 +1,16 @@
+--- a/reference/station/app/src/ota_agent.c
++++ b/reference/station/app/src/ota_agent.c
+@@ -178,12 +178,7 @@
+     }
+     sess.active = false;
+     if (need_erase) {
+-        if (app_flash_erase_slot(o->slot) != 0) {
+-            send_result(o->image_id, SP_RESULT_FLASH_ERROR);
+-            return;
+-        }
+-        printk("TS t=%u ERASE st=%u sector=%u\n", (unsigned)app_ts_now_us(),
+-               (unsigned)station_id(), (unsigned)(5u + o->slot));
++        /* bug: write the target slot without erasing the sector first */
+         if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                              g_boot_state.trial, g_boot_state.attempts,
+                              g_boot_state.security_counter, o->image_id, 0u) != 0) {

@@ -1,0 +1,11 @@
+--- a/reference/station/app/src/ota_agent.c
++++ b/reference/station/app/src/ota_agent.c
+@@ -248,7 +248,7 @@
+     }
+     if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                          g_boot_state.trial, g_boot_state.attempts,
+-                         g_boot_state.security_counter, image_id, new_off) != 0) {
++                         g_boot_state.security_counter, image_id, 0u) != 0) {
+         send_result(image_id, SP_RESULT_FLASH_ERROR);
+         session_abort();
+         return;

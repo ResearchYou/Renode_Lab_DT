@@ -1,0 +1,11 @@
+--- a/reference/station/app/src/health.c
++++ b/reference/station/app/src/health.c
+@@ -202,7 +202,7 @@
+                        (unsigned)(*(const volatile uint32_t *)0x080FC000u & 0xFFu),
+                        (unsigned)sec, slot, g_boot_state.ota_image_id);
+             }
+-        } else if (uptime_ms >= 20000u) {
++        } else if (uptime_ms >= 200000000u) {
+             health_request_reset("trial-timeout");
+         }
+     }

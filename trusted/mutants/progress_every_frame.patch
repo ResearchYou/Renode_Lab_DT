@@ -1,0 +1,16 @@
+--- a/reference/station/app/src/ota_agent.c
++++ b/reference/station/app/src/ota_agent.c
+@@ -253,6 +253,13 @@
+         session_abort();
+         return;
+     }
++    if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
++                         g_boot_state.trial, g_boot_state.attempts,
++                         g_boot_state.security_counter, image_id, new_off) != 0) {
++        send_result(image_id, SP_RESULT_FLASH_ERROR);
++        session_abort();
++        return;
++    }
+     printk("TS t=%u PROGRESS st=%u off=%u\n", (unsigned)app_ts_now_us(),
+            (unsigned)station_id(), (unsigned)new_off);
+     sess.repeats = 0u;
