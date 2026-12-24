@@ -3,3 +3,11 @@ output/*
 report-app/node_modules/
 report-app/dist/
 *.tar
+__pycache__/
+.pytest_cache/
+trusted/tests/test_main
+trusted/tests/test_plan_l*
+trusted/tests/test_b3_model_l*
+trusted/tests/test_uplink_tx_starter
+trusted/tests/test_uplink_tx_reference
+trusted/tests/vectors
