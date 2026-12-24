@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from labkit import resc as resc_module
-from labkit.resc import Resc, format_duration, run_renode
+from labkit.resc import Resc, format_duration, ram_fill, run_renode
 
 
 def fake_renode(tmp_path: Path, body: str) -> str:
@@ -106,6 +106,39 @@ def test_run_renode_writes_output_to_log(tmp_path: Path) -> None:
 
     assert os.path.isfile(log)
     assert log.read_text().splitlines() == ["monitor line", "problem"]
+
+
+def test_a_power_cut_resets_and_then_overwrites_both_rams(tmp_path: Path) -> None:
+    fill = ram_fill(tmp_path)
+    script = Resc()
+    script.mach_create("tag").platform("/lab/tag.repl")
+    script.reset_macro("/lab/fw.elf", "sysbus.nvic Frequency 168000000")
+    script.run_for(2).power_cut("tag", fill).run_for(15.5)
+
+    assert script.text().splitlines()[2:] == [
+        'macro reset "sysbus LoadELF @/lab/fw.elf; sysbus.nvic Frequency 168000000"',
+        "runMacro $reset",
+        'emulation RunFor "00:00:02.000000"',
+        'mach set "tag"',
+        "machine Reset",
+        f"sysbus LoadBinary @{tmp_path}/ram_20000000.bin 0x20000000",
+        f"sysbus LoadBinary @{tmp_path}/ram_10000000.bin 0x10000000",
+        'emulation RunFor "00:00:15.500000"',
+    ]
+    assert (tmp_path / "ram_20000000.bin").read_bytes() == b"\xa5" * 131072
+    assert (tmp_path / "ram_10000000.bin").read_bytes() == b"\xa5" * 65536
+
+
+def test_the_macro_form_for_hooks_fills_after_the_elf(tmp_path: Path) -> None:
+    """The form SkyPatch runs (sp09-a-trial-cut: the word reads a5a5a5a5 after the cut)."""
+    fill = ram_fill(tmp_path, [(0x20000000, 16)])
+    line = Resc().reset_macro("/b.elf", *fill).text().splitlines()[0]
+    assert line == f'macro reset "sysbus LoadELF @/b.elf; sysbus LoadBinary @{tmp_path}/ram_20000000.bin 0x20000000"'
+
+
+def test_a_power_cut_without_a_fill_is_refused() -> None:
+    with pytest.raises(ValueError, match="keeps the RAM"):
+        Resc().power_cut("tag", [])
 
 
 def finished_script(tmp_path: Path) -> tuple[Path, str]:

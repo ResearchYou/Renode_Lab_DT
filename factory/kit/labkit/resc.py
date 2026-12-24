@@ -26,7 +26,7 @@ import signal
 import subprocess
 import time
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Iterable, Sequence
 
 from .logs import ANSI_RE
 
@@ -36,6 +36,8 @@ END_WORD = "LABKIT-END"
 _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
 _LOG_TAIL = 4 << 20
 RENODE_ARGS = ("--disable-xwt", "--console")
+RAM_FILL = 0xA5
+STM32F4_RAM = ((0x20000000, 128 * 1024), (0x10000000, 64 * 1024))  # SRAM and CCM of the F407
 
 
 def format_duration(seconds: float) -> str:
@@ -51,6 +53,17 @@ def format_duration(seconds: float) -> str:
         if minutes >= 60:
             hours, minutes = hours + 1, 0
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
+
+
+def ram_fill(directory: Path, regions: Iterable[tuple[int, int]] = STM32F4_RAM, *,
+             value: int = RAM_FILL) -> list[str]:
+    """Write one fill file per RAM region ``(base, size)``; returns the monitor commands that load them."""
+    commands = []
+    for base, size in regions:
+        path = Path(directory) / f"ram_{base:08x}.bin"
+        path.write_bytes(bytes([value]) * size)
+        commands.append(f"sysbus LoadBinary @{path} 0x{base:08X}")
+    return commands
 
 
 class Resc:
@@ -125,6 +138,28 @@ class Resc:
     def run_for(self, seconds: float) -> Resc:
         self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
         self._planned += seconds
+        return self
+
+    def reset_macro(self, elf: str, *after: str) -> Resc:
+        """Define and run the ``reset`` macro: load ``elf``, then the commands ``after``.
+
+        Renode runs it on every reset of the machine, also on one the firmware asks for (SYSRESETREQ,
+        watchdog). A RAM fill in here therefore wipes the RAM on those too, which hardware
+        does not; use ``power_cut`` unless the cut comes from a hook in the middle of a RunFor.
+        """
+        self._lines.append(f'macro reset "{"; ".join([f"sysbus LoadELF @{elf}", *after])}"')
+        self._lines.append("runMacro $reset")
+        return self
+
+    def power_cut(self, machine: str, fill: Sequence[str]) -> Resc:
+        """Cut the power of ``machine`` between two ``run_for``: flash stays, RAM is destroyed.
+
+        ``machine Reset`` keeps the RAM. ``fill`` (from ``ram_fill``) overwrites it after the reset
+        and before the first instruction, so also what ``LoadELF`` in the reset macro zeroed.
+        """
+        if not fill:
+            raise ValueError("a power cut needs the RAM fill: machine Reset alone keeps the RAM")
+        self._lines += [f'mach set "{machine}"', "machine Reset", *fill]
         return self
 
     def finish(self, planned_s: float | None = None) -> Resc:
