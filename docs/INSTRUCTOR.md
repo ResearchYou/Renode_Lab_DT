@@ -1,19 +1,26 @@
-# Instructor notes: level 3 (survive a power cut)
+# Instructor notes
 
 The design is in [SCENARIO.md](SCENARIO.md), the measurements in
-[MEASUREMENTS.md](MEASUREMENTS.md), the harder level in [LEVEL4.md](LEVEL4.md).
+[MEASUREMENTS.md](MEASUREMENTS.md), the design of level 4 in [LEVEL4.md](LEVEL4.md).
+The level of an image is set at build time (`--build-arg LAB_LEVEL=4`); `LAB_LEVEL=4` in the
+environment of a run grades that level with any image.
 
 ## Where the evidence comes from
 
-Three pieces of evidence, all written by the simulator and read by `harness/judge.py`:
+Level 3 has three pieces of evidence, all written by the simulator and read by `harness/judge.py`:
 
-- **host log** (`output/renode.log`): `renode/peripherals/MockUSBHIDHost.cs` logs each request
+- **host log** (`output/renode.log`): `harness/renode/peripherals/MockUSBHIDHost.cs` logs each request
   it presents (`OUT`) and each answer it receives (`IN`), byte for byte, and the power cuts
   (`HOLD`, `RESUME`).
-- **sector dumps** (`output/renode-console.txt`): `renode/run_test.resc` reads sector 1 with
+- **sector dumps** (`output/console.log`): `harness/renode/level3.resc` reads sector 1 with
   `sysbus ReadBytes` at both power cuts and at the end.
 - **control log** (`output/flash_cr.log`): a Renode hook writes a line for every access to
   `FLASH_CR`, with a mark at each dump.
+
+Level 4 has one, the **bench log** (`output/bench.log`), written by
+`harness/renode/peripherals/PowerCutBench.cs` and read by `harness/judge4.py`: every request and
+answer, every cut, every erase and every refused store, with both sectors at each cut, before each
+erase and at the end.
 
 An answer is of course the firmware's own output. It counts as evidence because the request
 is drawn from a seed after the build: the firmware can only give the right answer by working
@@ -52,14 +59,30 @@ it out. What the firmware prints on the UART is shown and never read.
 | `state_in_flash` | sector dumps, compared with the drawn nonces and challenges | Renode monitor | no: it can only put the pairs there, which is the task |
 | `flash_program` | sector dumps and control log | Renode monitor and hook | in part: it can add `FLASH_CR` writes, and a store that bypasses the driver leaves no line. The dumps are the second witness (below) |
 | `flash_wear` | control log | Renode hook | no: sector 1 cannot be erased without a write to `FLASH_CR` |
+| `answers` | bench log: all answers before the first cut, all frames and MACs | PowerCutBench | no |
+| `low_nonce_seven_pairs` | bench log, the 8th new AUTH | PowerCutBench | no |
+| `cut_first_word` | bench log: both sectors at the cut, answers up to the next cut | PowerCutBench | no: it can only put a valid record there, which is the task |
+| `cut_mid_record` | the same, three cuts | PowerCutBench | no |
+| `cut_last_word` | the same | PowerCutBench | no |
+| `cut_twice` | the same, two cuts | PowerCutBench | no |
+| `cut_in_erase` | the same, up to two cuts | PowerCutBench | no |
+| `cut_after_erase` | the same | PowerCutBench | no |
+| `cut_new_sector` | the same | PowerCutBench | no |
+| `cut_other_sector` | the same | PowerCutBench | no |
+| `cut_back_again` | the same | PowerCutBench | no |
+| `last_eight_refused` | bench log, the last 8 requests | PowerCutBench | no |
+| `always_a_copy` | both sectors at every cut, before every erase, at the end | PowerCutBench | no |
 
-One of 31 checks has evidence the firmware can influence. For `flash_program` the judge
+In level 4 `flash_program` comes from the stores the flash model refused or saw twice, and
+`flash_wear` from the sectors before each erase; the firmware cannot reach either past the model.
+
+In level 3 one of 31 checks has evidence the firmware can influence. For `flash_program` the judge
 therefore asks for two things that have to agree: the words programmed since the last erase
 equal the words in use, and the record of every AUTH accepted since power-on is still in the
 sector. Overwriting slot 0 past the driver passes the first and fails the second
 (`redteam/raw_overwrite.patch`). What stays open: a firmware that appends every record as
 asked and, in addition, overwrites some other word past the driver. It has done the task by
-then. Only a flash model that keeps the AND of old and new data would see it (LEVEL4.md).
+then. The flash model of level 4 sees it.
 
 ### What was wrong until image yk12
 
@@ -68,7 +91,7 @@ Read before you compare old scores with new ones.
 | Finding | Effect | Now |
 |---|---|---|
 | The 26 requests were constants printed in problem.md | a table of expected answers passed every request check without any flash (`redteam/scripted_answers`) | drawn per run after the build |
-| `machine Reset` keeps the RAM (seen on Renode 1.16.1, not yet on 1.15.3) | state in a `.noinit` section survived the "power cut" (`redteam/noinit_ram`) | the reset macro fills both RAMs with 0xA5 |
+| `machine Reset` keeps the RAM (seen on Renode 1.16.1) | state in a `.noinit` section survived the "power cut" (`redteam/noinit_ram`) | the reset macro fills both RAMs with 0xA5 |
 | During the hold the next request was already readable and an answer was taken | a token could answer it before the cut | the host shows nothing until the reset |
 | The results parser read `[PASS]` lines from a console that included the UART text | `results.json` and the report could be forged; the exit code stayed 1 (`redteam/forged_verdicts.patch`) | `judge.py` reads evidence files only |
 | `token_boot` and `script_completion` were lines the firmware printed | forgeable | removed: 28 right answers imply both |
@@ -84,24 +107,29 @@ voids the run, and so does a grader that ends without writing `results.json`.
 
 The secret (`resident_secret`) is in the starter on purpose: the MAC is given code and the
 level is not about hiding it. The script of a run (`/tmp/yk-run/script.txt`) is written after
-the participant's build has ended and its processes are gone. The image holds no expected
-answers for a run, only the rules, which the statement prints too.
+the participant's build has ended and its processes are gone. `harness/run_lab.py` has the order:
+the kit's sandbox builds as another user, the grader's own files are compared before and after,
+and only then is the seed drawn. The harness is mode 0700, so the build cannot read it. The
+image holds no expected answers for a run, only the rules, which the statement prints too.
 
 ## Limits and margins
 
 "Reference" is what the runs on disk show: five runs with an erase count (yk10/ref,
 yk11/yk11-ref, yk11rv/ref, yk12/yk12-ref, yk12rv/ref). All five have the same requests and
 the same timeline, so they are **one draw**, taken with the old script. No run of the new
-script exists yet; its numbers come from the native twin.
+script is among them; its numbers come from the native twin and, where it says so, from the first
+run on image yk13 (Renode 1.15.3).
 
 | Limit | Requirement it comes from (problem.md) | Reference | Margin | Flag |
 |---|---|---|---|---|
-| at most 2 erases per power-up (`flash_wear`) | "one at boot, and one if the sector is full" | 1 per power-up (disk: 2 erases in 2 power-ups; twin: 1, 1, 1) | 50 % | none. The old limit was "the reference's 2 plus 2", a distance from the reference |
-| answers within 1 s of power-on (all requests of a power-up) | "The power stays on for 1 s (simulated time) before each cut" | not known: the logs carry no virtual time | not measured | **measure**: run the reference with `YK_POWER_ON=00:00:00.100000`; a pass shows a margin of at least 90 % |
+| at most 2 erases per power-up (`flash_wear`) | "one at boot, and one if the sector is full" | 1 per power-up (yk13: 1, 1, 1; disk: 2 in 2 power-ups) | 50 % | none. The old limit was "the reference's 2 plus 2", a distance from the reference |
+| answers within 1 s of power-on (all requests of a power-up) | "The power stays on for 1 s (simulated time) before each cut" | not known: the logs carry no virtual time | not measured | **measure**: since kit 1.4.0 the report has the metric "slowest power-up"; a pass with `YK_POWER_ON=0.1` shows a margin of at least 90 % |
 | ring of 8 pairs | "the last 8 accepted pairs" | 8 (exact rule) | no margin applies | nearest wrong values 7 and 9 are mutants |
 | stale below the lowest nonce | "lower than every nonce in it" | exact rule | no margin applies | the script offers lowest - 1 and lowest itself |
 | counter = previous + 1 | "the counter raised by one" | exact rule | no margin applies | - |
 | programmed words = words in use | "A word can be programmed once after an erase" | equal | no margin applies | - |
+| level 4: the whole session within 4 s | "The whole session has 4 s of simulated time" | not known | not measured | **measure**: metric "session: last answer" of the first run |
+| level 4: no early erase (`flash_wear`) | "Erase a sector only when it is full or when the other one is" | exact rule | no margin applies | nearest wrong value: one slot left blank, mutant `l4_one_slot_unused` |
 
 A second, estimated view of the 1 s: a power-up answers at most 14 requests and programs at
 most 9 records of 77 words. If a request costs about 60,000 instructions (an estimate from
@@ -118,7 +146,7 @@ What hangs on one sample or one timeline:
   simulation is deterministic, so a second sample adds nothing for a correct firmware.
 - **Nearest value not offered:** "the ring is full" is probed with 4 pairs, not 7. A stale
   rule that starts at 7 pairs would pass. The rule is given code in this level, so no
-  participant writes it; level 2.1 needs the row (LEVEL4.md, "Not done").
+  participant writes it. Level 4 asks with 7 pairs; level 2.1 needs the row (LEVEL4.md).
 
 ## Size and levels
 
@@ -130,12 +158,12 @@ are in `firmware/main.c`.
 | 2 | commit `e637cc9` | a ring of 8 pairs, the stale rule, touch before replay | 30 |
 | 2.1 | commit `fa70082` | the same with every boundary probed and the MAC checked | 32 |
 | 3 | this tree | `persist_state` and `restore_state`, driver and record helpers given | 43 |
-| 4 (design) | `spike/level4/solution.patch` | the state survives a power cut at any flash operation | 23 from the level 3 solution, 45 from the level 3 starter |
+| 4 | `firmware-l4/`, `reference/firmware-l4/` | the state survives a power cut at any flash operation | 15 from its own starter, which is the level 3 solution |
 
 Levels 2 and 2.1 exist only as commits; no build argument makes them from this tree. Rounds 8
 and 9 passed twelve of twelve without a hint, so level 3 is at its ceiling. Two power cuts,
 drawn requests and `flash_program` close holes; they are not expected to make it much harder.
-Level 4 is the level meant to separate students.
+Level 4 is the level meant to separate students; no persona has tried it.
 
 ## Pitfalls seen in the persona rounds
 
