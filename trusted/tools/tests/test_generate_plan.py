@@ -243,3 +243,19 @@ def test_plan_p_operator_events_sit_in_their_strokes() -> None:
         assert 12.0 <= o6 <= 18.0
         # O6 has its own clean slot, not overlapping another two-hand episode.
         assert not any(o6 - 0.5 <= s <= o6 + 2.1 for s in o1_all), (seed, o6, o1_all)
+
+
+def test_segment_e_puts_a_closing_stroke_under_e1_e3_and_x1() -> None:
+    """A fault on a press at rest proves nothing: each of these events comes 0.45-0.9 s after its
+    own two-hand start, and E2 (a stuck button contact) 1 s or more after the slot before it."""
+    orders = set()
+    for seed in range(1, 60):
+        plan = run_cli(seed, "E") if seed < 4 else GP.build_plan(seed, "E")
+        starts = [e["t_s"] for e in plan if e["id"] == "O1"]
+        orders.add(tuple(e["id"] for e in plan if e["id"][0] == "E"))
+        for e in plan:
+            if e["id"] in ("E1", "E3", "X1"):
+                assert any(0.45 <= round(e["t_s"] - t, 3) <= 0.9 for t in starts), (seed, e)
+        ev = [e["t_s"] for e in plan if e["id"][0] == "E"]
+        assert min(b - a for a, b in zip(ev, ev[1:])) >= 2.6, (seed, ev)
+    assert len(orders) == 6

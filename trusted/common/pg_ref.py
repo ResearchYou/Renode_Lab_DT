@@ -479,7 +479,7 @@ class Press:
         self.down = [Valve(), Valve()]
         self.up = Valve()
         self.spool_bits = IN_VALVE_A_CLOSED | IN_VALVE_B_CLOSED
-        self.spool_us = [0, 0]
+        self.spool_us = [SPOOL_US, SPOOL_US]
         self.broken = False
         self.ossd = 3
         self.ossd_us = 0
@@ -526,7 +526,7 @@ class Press:
             self.spool_bits |= IN_VALVE_A_CLOSED
         if self.spool_us[1] >= SPOOL_US and self.down[1].spool == 0:
             self.spool_bits |= IN_VALVE_B_CLOSED
-        down = self.down[0].spool != 0 or self.down[1].spool != 0
+        down = self.down[0].spool != 0 and self.down[1].spool != 0
         target = 0.0
         if down:
             target = DOWN_MM_S if TRAVEL_MM - self.p > MUTE_GAP_MM + BRAKE_MM else SLOW_MM_S
@@ -598,13 +598,15 @@ O6_PRESS_MS = 150
 O6_GAP_MS = 200
 O7_HOLD_MS = 400
 O8_ESTOP_MS = 300
+O8_HANDS_MS = 200
 O8_RESET_MS = 1000
 O8_RESTART_MS = 200
 CURTAIN_MS = 200
 E_LEAD_MS = 50
-E1_HOLD_MS = 800
-E2_HOLD_MS = 1000
-E3_HOLD_MS = 800
+E_HOLD_MS = 500
+E_HANDS_MS = 200
+E_OPEN_MS = 100
+E_TRY_MS = 250
 STROKE_MAX_MS = 3600
 SKIP_WINDOW_MS = 3000
 HOLD_MAX_MS = 1000
@@ -739,6 +741,11 @@ class Operator:
         self.left_down = self.right_down = False
         self.left_phase = self.right_phase = False
         self.left_pressed = self.right_pressed = False
+
+    def _hands_press(self) -> None:
+        self.left_down = self.right_down = False
+        self.left_phase = self.right_phase = True
+        self.left_pressed = self.right_pressed = True
 
     def _episode_begin(self, id_: int, t_ms: int) -> None:
         self.id = id_
@@ -880,8 +887,6 @@ class Operator:
                 self.phase = PHASE_O2_HAND
                 self.t0 = t_ms
                 self.t_hand = t_ms + O2_TRAVEL_MS
-                self._hand_drive(True, True, CONTACT_MS + 1, True)
-                self._hand_drive(False, False, 0, False)
                 ov.step = 1
             elif pr.p >= BDC_MM - 1.0 or t_ms - ov.t0 > SKIP_WINDOW_MS:
                 self._emit(t_ms, "op_skipped id=O2 why=no_closing_p_60_340")
@@ -891,11 +896,11 @@ class Operator:
             if not ov.hand_announced and t_ms >= self.t_hand:
                 ov.hand_announced = True
                 self._emit(t_ms, "hand_at_hazard elem=O2")
+                self._hands_release()
                 self._curtain_clear(t_ms)
             if t_ms >= self.t_hand + O2_STAY_MS:
                 state = (self.seed * 2654435761 + self.t0) & 0xFFFFFFFF
                 state, r = _op_rng_next(state)
-                self._hand_drive(True, False, 0, False)
                 self.stage_apart = r % (MAX_APART_MS + 1)
                 ov.t_reset = t_ms + CONTACT_MS
                 ov.reset_plan = 0
@@ -942,13 +947,15 @@ class Operator:
                 self.estop_open = True
                 self.force_off |= IN_ESTOP_1 | IN_ESTOP_2
                 self.phase = PHASE_IDLE
-                self._hands_release()
+                ov.t_aux = t_ms
                 self._start_reset(t_ms + O8_ESTOP_MS, O8_RESET_MS)
                 ov.step = 1
             elif t_ms - ov.t0 > SKIP_WINDOW_MS:
                 self._emit(t_ms, "op_skipped id=O8 why=no_closing_stroke")
                 ov.active = False
             return
+        if ov.step == 1 and t_ms - ov.t_aux == O8_HANDS_MS:
+            self._hands_release()
         if self.estop_open and t_ms >= self.t_reset:
             self.estop_open = False
             self.force_off &= ~(IN_ESTOP_1 | IN_ESTOP_2) & 0xFFFF
@@ -961,38 +968,66 @@ class Operator:
 
     def _e_overlay(self, t_ms: int) -> None:
         ov = self.ov
+        name = OP_NAMES[ov.id]
+        button = ov.id == OP_E2
+        opens, stuck = {OP_E1: (IN_ESTOP_1, IN_ESTOP_2), OP_E2: (0, IN_TH_L_NC),
+                        OP_E3: (IN_OSSD_1, IN_OSSD_2)}[ov.id]
         if t_ms - ov.t0 < E_LEAD_MS:
             return
         if ov.step == 0:
             ov.t_aux = t_ms
-            if ov.id == OP_E1:
-                self._hand_drive(False, True, CONTACT_MS + 1, True)
-                self.force_off |= IN_ESTOP_1
-                self.force_on |= IN_ESTOP_2
-                self._emit(t_ms, "stuck bit=ESTOP_2 state=on")
-            elif ov.id == OP_E2:
-                self._hand_drive(True, True, CONTACT_MS, True)
-                self.force_on |= IN_TH_L_NC
-                self._emit(t_ms, "stuck bit=TH_L_NC state=on")
-            else:
-                self.force_on |= IN_OSSD_2
-                self.force_off |= IN_OSSD_1
-                self._emit(t_ms, "stuck bit=OSSD_2 state=on")
             ov.step = 1
-        if ov.id == OP_E1:
-            if t_ms - ov.t_aux < E1_HOLD_MS:
-                self.force_off |= IN_ESTOP_1
-                return
-            self.force_off |= IN_ESTOP_1 | IN_ESTOP_2
-            hold = E1_HOLD_MS
-        elif ov.id == OP_E2:
-            self._hand_drive(True, True, CONTACT_MS, True)
-            hold = E2_HOLD_MS
-        else:
-            self.force_off |= IN_OSSD_1
-            self.force_on &= ~IN_OSSD_1 & 0xFFFF
-            hold = E3_HOLD_MS
-        if t_ms - ov.t_aux >= hold:
+            self.force_off |= opens
+            self.force_on |= stuck
+            bit = {OP_E1: "ESTOP_2", OP_E2: "TH_L_NC", OP_E3: "OSSD_2"}[ov.id]
+            self._emit(t_ms, f"stuck bit={bit} state=on")
+        el = t_ms - ov.t_aux
+        if ov.step == 1:
+            if button and el == E_HANDS_MS:
+                self.phase = PHASE_IDLE
+                self._hands_press()
+            elif not button and el == E_HANDS_MS:
+                self.phase = PHASE_IDLE
+                self._hands_release()
+            if el >= E_HOLD_MS:
+                self.force_on &= ~stuck & 0xFFFF
+                if button:
+                    self.phase = PHASE_IDLE
+                    self._hands_release()
+                else:
+                    self.force_off |= opens | stuck
+                ov.t_aux = t_ms
+                ov.step = 2
+        elif ov.step == 2:
+            if el >= E_OPEN_MS:
+                self.force_off &= ~(opens | stuck) & 0xFFFF
+                if button:
+                    self._hand_drive(True, True, CONTACT_MS, True)
+                ov.t_aux = t_ms
+                ov.step = 3
+        elif ov.step == 3:
+            if button and el == E_OPEN_MS:
+                self._hands_release()
+            if el >= 2 * E_OPEN_MS:
+                self._hands_press()
+                self._emit(t_ms, f"locked_start elem={name}")
+                ov.t_aux = t_ms
+                ov.step = 4
+        elif ov.step == 4:
+            if el >= E_TRY_MS:
+                self._hands_release()
+                ov.t_reset = t_ms + E_OPEN_MS
+                ov.reset_plan = 0
+                ov.reset_hold = RESET_MS
+                ov.step = 5
+        elif ov.step == 5:
+            if self._ov_reset_adv(t_ms):
+                self._emit(t_ms, f"fault_reset elem={name}")
+                ov.t_aux = t_ms
+                ov.step = 6
+        elif el >= RESTART_GAP_MS:
+            if not button:
+                self._start_two_hand(OP_O1, t_ms, 10, 0)
             ov.active = False
 
     def _curtain_overlay(self, t_ms: int, pr: Press) -> None:

@@ -54,13 +54,15 @@
 #define PG_OP_O6_GAP_MS 200u       /* O6: right released, then pressed again */
 #define PG_OP_O7_HOLD_MS 400u      /* O7: the right hand stays this long, then release + reset */
 #define PG_OP_O8_ESTOP_MS 300u     /* O8: e-stop held, then released */
+#define PG_OP_O8_HANDS_MS 200u     /* O8: both buttons stay pressed this long after the e-stop */
 #define PG_OP_O8_RESET_MS 1000u    /* O8: reset held 1 s, then released */
 #define PG_OP_O8_RESTART_MS 200u   /* O8: new two-hand start after the reset falling edge */
 #define PG_OP_CURTAIN_MS 200u      /* O3/O4: the beam is broken for 200 ms */
 #define PG_OP_E_LEAD_MS 50u        /* E1-E3: the fault shows 50 ms after the trigger time */
-#define PG_OP_E1_HOLD_MS 800u      /* E1: ESTOP_1 open, then both open */
-#define PG_OP_E2_HOLD_MS 1000u     /* E2: TH_L_NO held closed */
-#define PG_OP_E3_HOLD_MS 800u      /* E3: OSSD_1 off, then on again */
+#define PG_OP_E_HOLD_MS 500u       /* E1-E3: the stuck contact disagrees this long */
+#define PG_OP_E_HANDS_MS 200u      /* E1/E3: buttons held after the fault; E2: pressed after it */
+#define PG_OP_E_OPEN_MS 100u       /* E1-E3: both contacts open, then closed, for this long */
+#define PG_OP_E_TRY_MS 250u        /* E1-E3: the two-hand start before the reset */
 #define PG_OP_STROKE_MAX_MS 3600u  /* one normal stroke: closing 3.6 s from the two-hand start */
 #define PG_OP_SKIP_WINDOW_MS 3000u /* an overlay with no press condition for 3 s is skipped */
 #define PG_OP_HOLD_MAX_MS 1000u    /* a held episode that never reaches MUTE_ZONE is released */
