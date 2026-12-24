@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 01:55
+Last update: 2026-12-25 02:00
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -34,7 +34,7 @@ merge or push.
 | X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
 | K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549); follow-up K1b **done 01:18, merged**: labkit 1.5.0 |
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
-| O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
+| O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | **done 01:58**, pushed (821fe6a); second turn runs its own first 20 rows on `ps12-l1..l4` (ids `ps12-…`) and adopts the completion rule |
 | R1 | run time: `SetGlobalAdvanceImmediately` proved or refuted per scenario, switch in the kit | `~/lab-wt/swarm-runtime` `dev/run-time` | 8b583b59-1c9b-400a-b607-823dcc0f748b | 03:55; up to 24 runs, ids `r1-…` |
 | P1 | persona harness: preflight against the gate, previous results, void runs, round table | `~/lab-wt/swarm-personas` `dev/persona-gate` | a9296196-3557-4678-99f4-fb7f30fa8cda | **done 01:36, merged** (416c654), `lab install` done |
 | G1 | GridSync as a scenario (branch `gridsync/scenario` from the blueprint without the credentials file) | `~/lab-wt/gridsync-scn` | 02a6de88-7687-4a08-87c9-42e7afc76f48 | 04:30; up to 10 runs, ids `gs02-…` |
@@ -335,6 +335,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - `/tmp` on the relay is tmpfs with a user quota; it ran out at 01:43 and truncated O1's twin
   logs (5 of 60 good runs looked failed). 4.7 of 7.8 GB used, nearly all by live lanes
   (`/tmp/claude-1000` 1.2 GB, `/tmp/pytest-of-ultra` 0.9 GB). Rule added to `SWARM-COMMON.md`.
+
+**02:00.**
+- **gs01 accepted and merged** (1bc81b8): my draw at seed 23 gives 290 ns locked, 2552 ns
+  holdover, 0 ns against the replay, 113.8 s pod, 1.9 GiB.
+- **O7 PressGuard**: ps11 could be passed without the work and its reference broke four safety
+  rules of its own statement (restart after e-stop without RESET; a reset that cleared nothing
+  freed the press; partner never accepted again after one lost telegram; channel A opened its
+  valve while B was locked out). Fixed on `audit/pressguard` by prediction from a host
+  simulation of the five boards. Four levels of 154, 142, 199 and 166 typed lines. 65 mutants,
+  all predicted killed. Open: red-team tree `arm_shortcuts` passes 15 of 15 (needs a Renode
+  segment that runs the host suite's cases on a board); `timeline` passes on half the seeds.
+  Full matrix 285 rows, about 36 pod hours: not launched.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
