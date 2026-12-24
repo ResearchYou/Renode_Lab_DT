@@ -3,7 +3,7 @@
 
     lab_results.py --dump /tmp/vc/dump --output /workspace/output \
         [--build-log /tmp/vc/bmu.build.log] [--build-failed REASON] \
-        [--renode-exit 0] [--phase-us 0]
+        [--trusted-changed FILE] [--renode-exit 0] [--run-exit 0] [--phase-us 0]
 
 The checks are the 17 lines of trusted/tools/check_bms.py (12 protocol checks and 5 physics
 checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
@@ -91,6 +91,14 @@ def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
                       detail=detail, hint=hint if passed is False else "", evidence=evidence or [])
 
 
+def stop_after(results: Results, stage: str, output: Path) -> int:
+    """The run ended before the emulation: the checks are recorded as not run."""
+    rows = [{"id": i, "title": title, "group": group, "weight": weight}
+            for i, (group, weight, title, _hint) in CHECKS.items()]
+    with contextlib.redirect_stdout(sys.stderr):
+        return results.stop_after(stage, rows, output)
+
+
 def declare_void(results: Results, text: str, t: float, events: list[str] | None = None) -> None:
     """The run says nothing about the firmware: say so on the log, in the timeline and in labkit."""
     print("INFRASTRUCTURE ERROR: " + text)
@@ -129,16 +137,17 @@ def add_logs(results: Results, dump: Path, output: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--phase-us", type=int, default=0)
+    parser.add_argument("--phase-us", type=int, default=None, help="absent when the run ended before the draw")
     parser.add_argument("--dump", type=Path, default=Path("/tmp/vc/dump"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--build-failed", default="")
+    parser.add_argument("--trusted-changed", type=Path, default=None, help="labkit.sandbox verify's list")
     parser.add_argument("--renode-exit", type=int, default=0)
     parser.add_argument("--run-exit", type=int, default=0, help="exit code of run_bms.sh")
     args = parser.parse_args()
 
-    if not 0 <= args.phase_us <= 99_999:
+    if not 0 <= (args.phase_us or 0) <= 99_999:
         parser.error(f"BMS_PHASE_US must be 0..99999: {args.phase_us}")
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="participant")
     # Checks the untouched starter passes; the report shows progress beyond them.
@@ -147,24 +156,29 @@ def main() -> int:
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
-    # Stimulus property of the run, not read by any check: the participant node n0 starts
-    # BMS_PHASE_US after the trusted nodes' tick grid; 0 is the unchanged timeline.
-    results.run_info(phase_us=args.phase_us, labkit_version=labkit_version)
-    results.event(0.0, "phase",
-                  f"participant n0 starts {args.phase_us} us after the trusted nodes' tick grid "
-                  f"(BMS_PHASE_US={args.phase_us}; replay with BMS_PHASE_US={args.phase_us})")
+    results.run_info(labkit_version=labkit_version)
+    if args.phase_us is not None:
+        # Stimulus property of the run, not read by any check: the participant node n0 starts
+        # BMS_PHASE_US after the trusted nodes' tick grid; 0 is the unchanged timeline.
+        results.run_info(phase_us=args.phase_us)
+        results.event(0.0, "phase",
+                      f"participant n0 starts {args.phase_us} us after the trusted nodes' tick grid "
+                      f"(BMS_PHASE_US={args.phase_us}; replay with BMS_PHASE_US={args.phase_us})")
 
+    if args.trusted_changed is not None:
+        changed = args.trusted_changed.read_text(errors="replace").splitlines()
+        with contextlib.redirect_stdout(sys.stderr):
+            results.check("trusted-inputs", "The grader's own files are unchanged after your code was built", False,
+                          group="security", detail=f"{len(changed)} trusted files differ: {'; '.join(changed[:5])}",
+                          hint="Something that ran during your build changed files outside your firmware.")
+        print(f"trusted-inputs: FAIL {len(changed)} trusted files differ")
+        return stop_after(results, "comparison of the trusted files", args.output)
     if not build_ok:
         print(f"build: FAIL {args.build_failed}")
-        results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit,
-                         build_error=args.build_failed, phase_us=args.phase_us,
-                         labkit_version=labkit_version)
-        build_log = args.output / "bmu.build.log"
-        if build_log.is_file():
-            results.log("build log", build_log)
-        add_logs(results, args.dump, args.output)
-        with contextlib.redirect_stdout(sys.stderr):
-            return results.write(args.output)
+        results.run_info(build_error=args.build_failed)
+        if log_path is not None:
+            results.log("build log", log_path)
+        return stop_after(results, "build", args.output)
 
     logs: dict[int, list[Any]] = check_bms.load(args.dump)
     all_checks = (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS)
@@ -196,8 +210,7 @@ def main() -> int:
             evidence = check_bms.lines_around(args.dump, detail) if passed is False else []
             add_check(results, check_id, passed, detail, evidence)
 
-    run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit,
-                                  "phase_us": args.phase_us, "labkit_version": labkit_version}
+    run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit}
     if infra_detail is not None:
         run_fields["infrastructure_error"] = infra_detail
     if precharge_info:

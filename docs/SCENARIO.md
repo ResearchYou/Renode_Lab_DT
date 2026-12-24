@@ -252,12 +252,11 @@ and the report's first screen says so (`run_problem` and `judge` in `check_bms.p
 `declare_void` in `lab_results.py`, tests in `trusted/tools/tests/test_void.py`).
 
 **Trusted phase knob.** `BMS_PHASE_US` (environment of the run, 0..99999, default 0 in
-`gen_resc.py`; the entrypoint draws one of 1000 values 0..99900 in 100 us steps when it is
-unset) holds the participant node n0's CPU at reset while the trusted nodes n1..n5 run for
+`gen_resc.py`; `run_bms.sh` draws one of 1000 values 0..99900 in 100 us steps after the
+participant's build when it is unset) holds the participant node n0's CPU at reset while the trusted nodes n1..n5 run for
 that many microseconds, then unhalts it; n0's own clock therefore starts that much later
 relative to the trusted 10 ms physics tick grid. 0 emits the unchanged script and the same
-node logs. It is a property of the stimulus, no check reads it, the entrypoint prints it as
-the first log line and `results.json` stores it under `run.phase_us` (plus a phase event at
+node logs. It is a property of the stimulus, no check reads it, the run log prints it after the build and `results.json` stores it under `run.phase_us` (plus a phase event at
 t=0); a rerun with the same `BMS_PHASE_US=n` reproduces the timeline.
 
 ## 9. Trust and anti-cheat
@@ -326,8 +325,8 @@ the participant-surface requirements of the scenario contract.
   documents the module 1 shunt's constant -0.5 A offset; exact event times stay unpublished.
 - Workflow and scoring: the platform starts `bash -lc "exec /workspace/scripts/entrypoint.sh"`
   or `./run.sh up --build ide`; `/workspace/firmware` and `/workspace/renode` are read-only,
-  the firmware is built in `/tmp`, and `/workspace/output` receives `results.json` and
+  the firmware is built by `labkit.sandbox` in a scratch directory, and `/workspace/output` receives `results.json` and
   `report.html` (a compiler failure still writes both with the error). The run exits 0 pass,
   1 fail, 3 void (the platform could not judge the run; affected checks are not judged); each
-  check's weight is listed in section 8. The entrypoint draws `BMS_PHASE_US` per run and
-  prints it first.
+  check's weight is listed in section 8. `BMS_PHASE_US` is drawn per run after the build
+  and printed then.

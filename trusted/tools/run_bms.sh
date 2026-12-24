@@ -4,12 +4,18 @@
 #
 #     trusted/tools/run_bms.sh <bmu_dir> <work> [seconds]
 #
-# The CMUs and PDU are built first, as root, before any participant code runs. Everything that
-# reads or builds participant files then does so as uid/gid 65534 in a directory of its own
-# (/tmp/vc-user): the BMU is built there, then every process of uid 65534 is killed and waited
-# for before the ELF is copied out. The trusted side generates the .resc and runs Renode as
-# root in the work directory. Each build has its own Zephyr cache (USER_CACHE_DIR). The work
-# directory is wiped first, so the firmware tree may be mounted read-only.
+# Order (factory/kit/SANDBOX.md in the hub):
+#   1. the CMUs and the PDU are built as root, before any participant code runs;
+#   2. labkit.sandbox records the trusted files: harness, scripts, labkit and the trusted ELFs by
+#      content, the SDK, Zephyr and Renode by size, mode and change time;
+#   3. the BMU is built through labkit.sandbox, as a user that can write one scratch directory and
+#      cannot read the harness; everything of that user is killed before the ELF is fetched, and
+#      links are refused;
+#   4. the trusted files are compared; 5. the start phase is drawn; 6. Renode runs as root.
+# The work directory is wiped first and closed to others, so the firmware tree may be mounted
+# read-only. Exit codes: 0 logs written, 1 the BMU did not build (bmu.build.failed) or Renode
+# failed (renode.exit), 2 trusted build failed, 3 the sandbox could not give its guarantees (void),
+# 4 trusted files differ (trusted.changed).
 set -euo pipefail
 
 if [ "$#" -ne 2 ] && [ "$#" -ne 3 ]; then
@@ -19,87 +25,28 @@ fi
 BMU_DIR="$(cd "$1" && pwd)"
 WORK="$2"
 SECONDS_RUN="${3:-${VC_SECONDS:-41}}"
-PHASE_US="${BMS_PHASE_US:-0}"
+PHASE_US="${BMS_PHASE_US:-}" # empty: drawn after the participant's build
 case "$PHASE_US" in
-    ''|*[!0-9]*) echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2; exit 2 ;;
+    *[!0-9]*) echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2; exit 2 ;;
 esac
-if [ "$PHASE_US" -gt 99999 ]; then
+if [ "${PHASE_US:-0}" -gt 99999 ]; then
     echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2
     exit 2
 fi
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
-USER_DIR=/tmp/vc-user
-UNTRUSTED_UID=65534
-UNTRUSTED_GID=65534
 export ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}"
 export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}"
 export ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}"
+export PYTHONDONTWRITEBYTECODE=1 # a cache file root writes would look like a changed trusted file
 
-# Run one shell command as nobody, in its own home, with nothing from root's environment.
-as_user() {
-    (cd "$USER_DIR/run" && exec env -i \
-        HOME="$USER_DIR/home" \
-        PATH="/opt/zephyr-venv/bin:/usr/local/bin:/usr/bin:/bin" \
-        ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}" \
-        ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}" \
-        ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}" \
-        python3 -c 'import os, sys
-os.setgroups([])
-os.setgid(int(sys.argv[1]))
-os.setuid(int(sys.argv[1]))
-os.execv("/bin/bash", ["/bin/bash", "-c", sys.argv[2]])' "$UNTRUSTED_UID" "$1")
-}
-
-# PIDs of every process running as the unprivileged uid, from /proc (no procps needed).
-user_pids() {
-    python3 -c 'import os, sys
-uid = int(sys.argv[1])
-for name in os.listdir("/proc"):
-    if not name.isdigit():
-        continue
-    try:
-        with open(f"/proc/{name}/status", encoding="utf-8", errors="replace") as f:
-            for line in f:
-                if line.startswith("Uid:"):
-                    if int(line.split()[1]) == uid:
-                        print(name)
-                    break
-    except OSError:
-        pass' "$UNTRUSTED_UID"
-}
-
-# Kill every process of the unprivileged uid and wait until none is left. Returns non-zero if
-# a process of that uid survives.
-kill_user_procs() {
-    local sig pid tries pids
-    for sig in TERM KILL; do
-        tries=0
-        pids="$(user_pids)"
-        for pid in $pids; do
-            kill -"$sig" "$pid" 2>/dev/null || true
-        done
-        while :; do
-            pids="$(user_pids)"
-            [ -z "$pids" ] && break
-            if [ "$tries" -ge 50 ]; then
-                echo "processes of uid $UNTRUSTED_UID still running after SIG$sig:" >&2
-                ps -o pid,uid,stat,cmd -u "$UNTRUSTED_UID" >&2 || true
-                return 1
-            fi
-            for pid in $pids; do
-                kill -"$sig" "$pid" 2>/dev/null || true
-            done
-            tries=$((tries + 1))
-            sleep 0.1
-        done
-    done
-    return 0
+sandbox() { # -P and /: no module comes from a directory of the participant
+    (cd / && exec python3 -P -m labkit.sandbox "$@")
 }
 
 # --- Trusted build first: the CMUs and PDU are built as root before participant code runs. ---
-rm -rf "$WORK" "$USER_DIR"
+rm -rf "$WORK"
 mkdir -p "$WORK/dump"
 chmod 0700 "$WORK" # copies of the trusted sources and ELFs: not for the participant's build
 for app in cmu pdu; do
@@ -121,34 +68,61 @@ build_trusted() {
 build_trusted cmu
 build_trusted pdu
 
-# --- Untrusted phase: the participant BMU build runs as uid 65534. ---
-mkdir -p "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/run"
-cp -r "$BMU_DIR/." "$USER_DIR/app/"
-rm -rf "$USER_DIR/app/build"
-chown -R "$UNTRUSTED_UID:$UNTRUSTED_GID" "$USER_DIR"
-
-if ! as_user "cd '$USER_DIR/app' && '$WEST' build -p always -b stm32f4_disco -d '$USER_DIR/app/build' '$USER_DIR/app' -- -DUSER_CACHE_DIR='$USER_DIR/home/zcache'" \
-        >"$USER_DIR/run/bmu.build.log" 2>&1; then
-    kill_user_procs || true
-    echo "build of participant BMU failed:" >&2
-    if ! grep -E "error:|undefined reference" "$USER_DIR/run/bmu.build.log" >&2; then
-        tail -n 20 "$USER_DIR/run/bmu.build.log" >&2
+# --- What the participant's code must not change, recorded before any of it runs. ---
+SCRIPTS=/workspace/scripts
+trusted_files=("$TRUSTED" /opt/labkit "$WORK/cmu/build/zephyr/zephyr.elf" "$WORK/pdu/build/zephyr/zephyr.elf")
+protected=(--protect /opt/labkit)
+if [ -d "$SCRIPTS" ]; then
+    trusted_files+=("$SCRIPTS")
+    protected+=(--protect "$SCRIPTS" --protect /workspace/output)
+fi
+quick=()
+for tree in "$(dirname "$ZEPHYR_BASE")" "$ZEPHYR_SDK_INSTALL_DIR" /opt/renode; do
+    if [ -d "$tree" ]; then
+        quick+=(--quick "$tree")
     fi
-    cp "$USER_DIR/run/bmu.build.log" "$WORK/bmu.build.log" 2>/dev/null || true
+done
+sandbox snapshot "${quick[@]}" "$WORK/trusted.json" "${trusted_files[@]}" || exit 3
+
+# --- Untrusted phase: the participant's build, as the sandbox's own user. ---
+build_status=0
+# shellcheck disable=SC2016 # $HOME is the sandbox user's
+sandbox build --source "$BMU_DIR" --log "$WORK/bmu.build.log" --hide "$TRUSTED" --hide "$WORK" \
+    "${protected[@]}" --fetch "build/zephyr/zephyr.elf=$WORK/bmu.elf" \
+    -- bash -c '"$0" build -p always -b stm32f4_disco -d build app -- -DUSER_CACHE_DIR="$HOME/zcache"' "$WEST" \
+    || build_status=$?
+if [ "$build_status" -eq 1 ]; then
+    echo "build of participant BMU failed:" >&2
+    if ! grep -E "error:|undefined reference" "$WORK/bmu.build.log" >&2; then
+        tail -n 20 "$WORK/bmu.build.log" >&2
+    fi
     : > "$WORK/bmu.build.failed"
+elif [ "$build_status" -ne 0 ]; then
+    exit 3
+fi
+
+# --- Trusted phase: nothing of the participant's user is alive any more. ---
+verify_status=0
+sandbox verify "$WORK/trusted.json" >"$WORK/trusted.verify" || verify_status=$?
+if [ "$verify_status" -eq 1 ]; then
+    cp "$WORK/trusted.verify" "$WORK/trusted.changed"
+    echo "trusted files differ after the build:" >&2
+    head -n 20 "$WORK/trusted.changed" >&2
+    exit 4
+elif [ "$verify_status" -ne 0 ]; then
+    exit 3
+fi
+if [ "$build_status" -ne 0 ]; then
     exit 1
 fi
 
-# --- Trusted phase: no process of uid 65534 is left alive before anything is copied out. ---
-kill_user_procs
-bmu_elf="$USER_DIR/app/build/zephyr/zephyr.elf"
-if [ ! -f "$bmu_elf" ]; then
-    echo "BMU ELF missing after the unprivileged build: $bmu_elf" >&2
-    cp "$USER_DIR/run/bmu.build.log" "$WORK/bmu.build.log" 2>/dev/null || true
-    : > "$WORK/bmu.build.failed"
-    exit 1
+# The start phase does not exist while the participant's code runs: one of 1000 values in steps of
+# the 100 us Renode quantum. An explicit BMS_PHASE_US repeats a run (0 is the unchanged timeline).
+if [ -z "$PHASE_US" ]; then
+    PHASE_US=$(( ($(od -An -N4 -tu4 /dev/urandom) % 1000) * 100 ))
 fi
-cp "$bmu_elf" "$WORK/bmu.elf"
+echo "$PHASE_US" > "$WORK/phase"
+echo "BMS_PHASE_US=$PHASE_US (set BMS_PHASE_US=$PHASE_US to repeat this run)"
 
 "$TOOLS/gen_resc.py" --cmu "$WORK/cmu/build/zephyr/zephyr.elf" \
     --pdu "$WORK/pdu/build/zephyr/zephyr.elf" --bmu "$WORK/bmu.elf" \

@@ -1,0 +1,121 @@
+"""The entrypoint's order around the participant's build, and what a red stage writes.
+
+run_bms.sh runs for real here, with stand-ins for west, Renode and labkit.sandbox (which needs root
+and is tested in the kit). What the real sandbox does in the image is a run of redteam/sandbox/.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from test_phase import load_gen_resc
+
+REPO = Path(__file__).resolve().parents[3]
+RUN_BMS = REPO / "trusted/tools/run_bms.sh"
+
+FAKE_SANDBOX = '''import os, sys
+with open(os.environ["CALLS"], "a") as calls:
+    calls.write("sandbox " + " ".join(sys.argv[1:]) + "\\n")
+if sys.argv[1] == "build":
+    args = sys.argv
+    open(args[args.index("--log") + 1], "w").write("x.c:1: error: made up\\n")
+    code = int(os.environ.get("BUILD_EXIT", "0"))
+    if code == 0:
+        open(args[args.index("--fetch") + 1].split("=")[1], "wb").write(b"\\x7fELF")
+    sys.exit(code)
+if sys.argv[1] == "verify":
+    code = int(os.environ.get("VERIFY_EXIT", "0"))
+    print("/workspace/harness/tools/check_bms.py changed" if code else "trusted inputs unchanged")
+    sys.exit(code)
+'''
+FAKE_WEST = '''#!/bin/sh
+echo "west $*" >> "$CALLS"
+while [ "$1" != "-d" ]; do shift; done
+mkdir -p "$2/zephyr" && printf '\\177ELF' > "$2/zephyr/zephyr.elf"
+'''
+
+
+def run(tmp_path: Path, **env: str) -> tuple[int, list[str], Path]:
+    load_gen_resc()
+    import labkit
+
+    bin_dir, work = tmp_path / "bin", tmp_path / "work"
+    bin_dir.mkdir()
+    shutil.copytree(Path(labkit.__file__).parent, tmp_path / "kit/labkit")
+    (tmp_path / "kit/labkit/sandbox.py").write_text(FAKE_SANDBOX)
+    for name, text in (("west", FAKE_WEST), ("renode", '#!/bin/sh\necho "renode" >> "$CALLS"\n')):
+        (bin_dir / name).write_text(text)
+        (bin_dir / name).chmod(0o755)
+    calls = tmp_path / "calls"
+    done = subprocess.run(
+        ["bash", RUN_BMS, REPO / "firmware", work], capture_output=True, text=True, check=False,
+        env={"PATH": f"{bin_dir}:{os.environ['PATH']}", "PYTHONPATH": str(tmp_path / "kit"), "CALLS": str(calls), **env})
+    print(done.stdout, done.stderr)
+    return done.returncode, [" ".join(line.split()[:2]) for line in calls.read_text().splitlines()], work
+
+
+def test_the_order_of_a_whole_run(tmp_path: Path) -> None:
+    code, calls, work = run(tmp_path)
+    assert calls[:5] == ["west build", "west build", "sandbox snapshot", "sandbox build", "sandbox verify"]
+    if Path("/usr/bin/time").exists():  # run_bms.sh times Renode with it; this host may not have it
+        assert code == 0 and calls[5:] == ["renode"]
+    assert 0 <= int((work / "phase").read_text()) <= 99_900
+    assert (work.stat().st_mode & 0o777) == 0o700
+
+
+def test_a_red_build_stops_before_the_phase_is_drawn(tmp_path: Path) -> None:
+    code, calls, work = run(tmp_path, BUILD_EXIT="1")
+    assert code == 1 and calls[-1] == "sandbox verify" and (work / "bmu.build.failed").exists()
+    assert not (work / "phase").exists()
+
+
+def test_a_sandbox_that_cannot_hold_is_no_verdict(tmp_path: Path) -> None:
+    code, calls, work = run(tmp_path, BUILD_EXIT="3")
+    assert code == 3 and calls[-1] == "sandbox build" and not (work / "bmu.build.failed").exists()
+
+
+@pytest.mark.parametrize("build", ["0", "1"])
+def test_a_changed_trusted_file_stops_the_run(tmp_path: Path, build: str) -> None:
+    code, calls, work = run(tmp_path, VERIFY_EXIT="1", BUILD_EXIT=build)
+    assert code == 4 and "renode" not in calls and "check_bms.py" in (work / "trusted.changed").read_text()
+
+
+def test_root_touches_nothing_the_participant_owns() -> None:
+    script = RUN_BMS.read_text()
+    assert "65534" not in script and "chown" not in script and "vc-user" not in script
+    build = script[script.index("sandbox build --source"):script.index("|| build_status=$?")]
+    assert '--hide "$TRUSTED" --hide "$WORK"' in build and '"${protected[@]}"' in build
+    assert "0777" not in (REPO / "docker/Dockerfile").read_text()
+    entry = (REPO / "docker/scripts/entrypoint.sh").read_text()
+    assert "/dev/urandom" not in entry and entry.index('chmod 0755 "$OUT"') < entry.index("tools/run_bms.sh\" ")
+
+
+def results(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *args: str) -> tuple[int, dict]:
+    load_gen_resc()
+    import lab_results
+
+    monkeypatch.setattr(sys, "argv", ["lab_results.py", "--dump", str(tmp_path / "none"), "--output",
+                                      str(tmp_path / "out"), *args])
+    code = lab_results.main()
+    return code, json.loads((tmp_path / "out/results.json").read_text())
+
+
+def test_a_red_build_writes_the_checks_as_not_run(tmp_path: Path, monkeypatch) -> None:
+    code, doc = results(tmp_path, monkeypatch, "--build-failed", "x.c:1: error: made up", "--run-exit", "1")
+    assert code == 1 and doc["verdict"] == "fail" and doc["score"]["possible"] == 33
+    assert len(doc["checks"]) == 17 and all(c["not_run"] and c["passed"] is None for c in doc["checks"])
+    assert "phase_us" not in doc["run"]
+
+
+def test_a_changed_trusted_file_is_a_failed_run(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "changed").write_text("/workspace/harness/tools/check_bms.py changed\n")
+    code, doc = results(tmp_path, monkeypatch, "--trusted-changed", str(tmp_path / "changed"), "--run-exit", "4")
+    failed = [c for c in doc["checks"] if c["passed"] is False]
+    assert code == 1 and [c["id"] for c in failed] == ["trusted-inputs"] and "check_bms.py" in failed[0]["detail"]
