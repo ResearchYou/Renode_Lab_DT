@@ -86,14 +86,14 @@ time 0.
 
 `now_us()` in `main.c` returns the station's local time in microseconds from
 `k_cycle_get_64()`. `k_uptime` / `now_us()` are **not** network time. The only way to learn
-network time is the beacon's first payload field: n7 puts the true network time of the
-beacon's first byte on the air, and your radio driver timestamps the first byte's local
-receive time (`rx_t_us`). From those pairs you estimate the offset (and drift) between the
-station clock and network time, and keep using that estimate while beacons are missing
-(holdover). At 400 ppm a clock that only keeps the last offset is 3.2 ms off after 8 s. The
-timers TIM1 to TIM14, the RTC and the watchdog are not present on this board: the cycle counter
-behind `now_us()` is the only clock. The starter's `net_now()` in `main.c` is `qn_sync_net_now()` at this instant: use it wherever you
-need network time.
+network time is the beacon's first payload field: n7 puts the true network time of the beacon's
+first byte on the air, and your radio driver timestamps the first byte's local receive time
+(`rx_t_us`). From those pairs you estimate the offset (and drift) between the station clock and
+network time, and keep using that estimate while beacons are missing (holdover). At 400 ppm a
+clock that only keeps the last offset is 3.2 ms off after 8 s. The timers TIM1 to TIM14, the
+RTC and the watchdog are not present on this board: the cycle counter behind `now_us()` is the
+only clock. The starter's `net_now()` in `main.c` is `qn_sync_net_now()` at this instant: use
+it wherever you need network time.
 
 ## The accelerometer: QnAccel
 
