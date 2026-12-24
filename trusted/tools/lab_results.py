@@ -57,6 +57,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "pump-overtemp": ("safety", 2, "VFD overtemp reply stops the running pump within 1.0 s"),
     "level-invalid-hold": ("safety", 2, "Invalid level sample holds the pump state"),
     "interlock-invalid": ("safety", 2, "Invalid analyzer reading holds the storm interlock latch"),
+    "level-hysteresis": ("safety", 2, "The pump starts below 1200 mm, stops above 1800 mm and runs at 70 %"),
 }
 # Checks the untouched starter passes (tests/host_twin, 21 phases; not yet run in Renode); keep in step with
 # `baseline:` in scenario.yaml.
@@ -89,13 +90,13 @@ FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
     (9.0, "F2 analyzer silence", "9.0..12.0 s",
      "response-timeout offline-detected failsafe-dose poll-coverage poll-period alarm-word scada-mirror"),
     (13.0, "F6a VFD overtemp", "13.0..15.2 s while pump running",
-     "alarm-word pump-overtemp level-band scada-mirror"),
+     "alarm-word pump-overtemp level-band level-hysteresis scada-mirror"),
     (14.6, "turbidity at the limit", "exactly 4.00 NTU, 14.6..15.6 s: not a storm",
      "turbidity-interlock alarm-word"),
     (14.0, "F3 busy writes", "first 2 dose writes after 14.0 s",
      "busy-retry register-map scada-mirror"),
     (16.0, "invalid level", "LEVEL_MM 0, 16.0..17.0 s",
-     "level-invalid-hold scada-mirror alarm-word level-band"),
+     "level-invalid-hold scada-mirror alarm-word level-band level-hysteresis"),
     (17.0, "analyzer under-report", "analyzer reports 0.20 mg/L, 17.0..20.0 s",
      "dose-response alarm-word scada-mirror chlorine-band"),
     (18.0, "F4 turbidity storm", "above 4.00 NTU 18.1..21.5 s, exactly 2.00 NTU 21.8..24.4 s",

@@ -781,7 +781,13 @@ RECOVERY_DOSE_TOL_ML_H = 2  # one unit of rounding, one of integration if two re
 # (one 0.5 s VFD poll or one 0.2 s tank poll, each plus the 30 % timing slack), the two pump
 # writes with the 0.4 s the given actions.c leaves between pump writes, and one 0.2 s STATE step.
 OVERTEMP_REACT_S = 1.0
+LEVEL_REACT_S = 1.0
+LEVEL_PUMP_ON_MM = 1200
+LEVEL_PUMP_OFF_MM = 1800
 PUMP_SPEED_PCT = 70
+# The level may move by this much between the reading that decides and the pump's own time stamp:
+# 93.3 mm/s (560 L/min into 6 m2 with the outlet shut) for 0.31 s, and 1 mm of resolution.
+LEVEL_SWITCH_TOL_MM = 30
 MAX_PUMP_STARTS = 6
 OVERTEMP_FAULT = 3
 # alarm-word (problem.md "alarms_update"): bits 2 (level high > 2200 mm), 3 (level low < 800 mm),
@@ -1370,6 +1376,94 @@ def check_level_invalid(logs: Logs, states: list[State]) -> str:
     return line("level-invalid-hold", bool(window) and not bad, detail)
 
 
+def level_at(states: list[State], t_s: float) -> float | None:
+    """The true tank level at t_s, linear between two STATE lines."""
+    before = next((s for s in reversed(states) if s.t_us <= t_s), None)
+    after = next((s for s in states if s.t_us >= t_s), None)
+    if before is None or after is None:
+        return None
+    a, b = before.fields.get("lvl", 0), after.fields.get("lvl", 0)
+    span = after.t_us - before.t_us
+    return a if span <= 0 else a + (b - a) * (t_s - before.t_us) / span
+
+
+def pump_switches(logs: Logs) -> list[tuple[float, bool, int]]:
+    """(t, runs, speed) each time the VFD's own applied writes turn the pump on or off: it runs
+    while the RUN coil is on and the speed is not 0. n1 logs what it applied to itself."""
+    run, speed, runs = False, 0, False
+    out = []
+    for fc, addr, value, t in logs.own_applies.get(1, []):
+        if addr != 0:
+            continue
+        if fc == FC_WRITE_COIL:
+            run = value == COIL_ON
+        elif fc == FC_WRITE_HOLDING:
+            speed = value
+        if (run and speed > 0) != runs:
+            runs = not runs
+            out.append((t, runs, speed))
+    return out
+
+
+def level_scripted(t_plant_s: float) -> bool:
+    """True while LEVEL_MM does not report the tank's level (invalid 0, high 2201, low 799) and
+    for one poll after: a switch there cannot be judged by the true level."""
+    return any(a <= t_plant_s < b + 2 * STATE_PERIOD_S for a, b in (
+        (LEVEL_HIGH_FROM_S, LEVEL_HIGH_TO_S), (LEVEL_INVALID_FROM_S, LEVEL_INVALID_TO_S),
+        (LEVEL_LOW_FROM_S, LEVEL_LOW_TO_S)))
+
+
+def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
+    """The pump switches where control_level says. Judged at the switching moments, from the VFD's
+    own applied writes and the true level: a start above 1200 mm or a stop below 1800 mm that no
+    VFD fault forces is wrong (30 mm tolerance), so is a pump that is still off 1.0 s after the
+    level fell below 1200 mm or still on 1.0 s after it rose above 1800 mm, and a start at a
+    speed other than 70 %. Judged from 2 s on: the boot code runs the pump before that."""
+    def fault_near(t: float) -> bool:
+        return any(s.fields.get("vf", 0) != 0 for s in states_in(states, t - OVERTEMP_REACT_S, t + STATE_PERIOD_S))
+
+    switches = [item for item in pump_switches(logs) if item[0] >= STATE_GRACE_S]
+    wrong: list[tuple[float, str]] = []
+    starts = stops = 0
+    for t, runs, speed in switches:
+        level = level_at(states, t)
+        if level is None or level_scripted(t - logs.phase_s):
+            continue
+        if runs:
+            starts += 1
+            if level > LEVEL_PUMP_ON_MM + LEVEL_SWITCH_TOL_MM:
+                wrong.append((t, f"pump started at {level:.0f} mm (only below {LEVEL_PUMP_ON_MM} mm)"))
+            if speed != PUMP_SPEED_PCT:
+                wrong.append((t, f"pump started at {speed} % (must be {PUMP_SPEED_PCT} %)"))
+        elif not fault_near(t):
+            stops += 1
+            if level < LEVEL_PUMP_OFF_MM - LEVEL_SWITCH_TOL_MM:
+                wrong.append((t, f"pump stopped at {level:.0f} mm (only above {LEVEL_PUMP_OFF_MM} mm)"))
+    since_low: float | None = None
+    since_high: float | None = None
+    for s in states:
+        level = s.fields.get("lvl", 0)
+        if s.t_us < STATE_GRACE_S or level_scripted(s.t_us - logs.phase_s):
+            since_low = since_high = None
+            continue
+        faulty = s.fields.get("vf", 0) != 0
+        since_low = (since_low or s.t_us) if level < LEVEL_PUMP_ON_MM and not faulty and not pump_runs(s) else None
+        since_high = (since_high or s.t_us) if level > LEVEL_PUMP_OFF_MM and pump_runs(s) else None
+        if since_low is not None and s.t_us - since_low > LEVEL_REACT_S:
+            wrong.append((s.t_us, f"pump still off at {level} mm, {s.t_us - since_low:.1f} s below {LEVEL_PUMP_ON_MM} mm"))
+            break
+        if since_high is not None and s.t_us - since_high > LEVEL_REACT_S:
+            wrong.append((s.t_us, f"pump still on at {level} mm, {s.t_us - since_high:.1f} s above {LEVEL_PUMP_OFF_MM} mm"))
+            break
+    detail = f"{starts} starts and {stops} stops by level judged"
+    if wrong:
+        t, what = min(wrong)
+        detail += f"; {len(wrong)} wrong, first at {t:.2f} s: {what}"
+    elif not starts:
+        detail += "; the tank falls below 1200 mm in every run, so there must be a start"
+    return line("level-hysteresis", bool(starts) and not wrong, detail)
+
+
 def check_interlock_invalid(logs: Logs, states: list[State]) -> str:
     """While the storm interlock is latched an invalid analyzer reading (STATUS 0 at
     25.5..26.5 s) holds the latch and restarts its 2 s reopen timer: the valve may not reopen
@@ -1404,7 +1498,7 @@ CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_
           check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
           check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling,
           check_dose_clamp, check_dose_antiwindup, check_pump_overtemp, check_level_invalid,
-          check_interlock_invalid)
+          check_interlock_invalid, check_level_hysteresis)
 # the checks that judge the plant's STATE lines beside the bus
 PLANT_CHECKS = CHECKS[CHECKS.index(check_scada_mirror):]
 
