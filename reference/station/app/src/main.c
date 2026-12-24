@@ -141,11 +141,9 @@ int main(void)
                     ota_agent_handle_frame(&f);
                 }
             }
-#ifndef SP_APP_BAD
             health_poll((uint32_t)k_uptime_get());
             ota_agent_poll(now);
-#else
-            ota_agent_poll(now);
+#ifdef SP_APP_BAD
             if (!bad_req && k_uptime_get() >= 3000) {
                 bad_req = true;
                 printk("APP BAD_REQ slot=%c version=%u\n", slot == 0u ? 'A' : 'B',
