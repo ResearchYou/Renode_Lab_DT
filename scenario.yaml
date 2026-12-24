@@ -13,15 +13,18 @@ learning_goals:
   - Filter acceleration data with a band-pass filter and detect a P-wave onset with an STA/LTA detector without false picks.
   - Report sensor health from a flat-line RMS test and pack status bits into the HEARTBEAT payload.
   - Schedule frames in their TDMA slot using network time and retransmit when the beacon ACK bit is missing.
-  - Diagnose multi-machine Renode runs from the network controller's frame log and the six core checks.
+  - Diagnose multi-machine Renode runs from the network controller's frame log and the checks.
 prerequisites:
   - C programming with fixed-width integers, structs and ring buffers.
   - Zephyr basics: threads, timers, GPIO interrupts and USART.
   - Sampling, RMS/STA/LTA ratios and a first-order/biquad digital filter.
   - TDMA slot timing, frame formats and CRC-16.
 checks:
+  - native-tests
+  - build
   - heartbeat-rate
   - sync-accuracy
+  - tdma-discipline
   - pick-accuracy
   - no-false-pick
   - sensor-health
