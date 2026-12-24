@@ -10,7 +10,7 @@ label with every run of non-alphanumeric characters replaced by `_` (for example
 validator's detail. A firmware that did not compile or was refused still gets
 results.json (build.ok=false, build log attached) and a report.html that shows the
 compiler's or the inspector's message. Exits 0 only when the build succeeded and
-every check passed, and 3 when the run is void (labkit 1.4.0): the harness failed,
+every check passed, and 3 when the run is void (labkit 1.5.0): the harness failed,
 so the run says nothing about the firmware.
 """
 
@@ -20,22 +20,19 @@ import argparse
 import contextlib
 import io
 import json
-import re
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, "/opt/labkit")
+sys.path.insert(0, "/workspace/scripts")
 from labkit import Results  # noqa: E402
+from ghosttag_checks import BASELINE, check_id  # noqa: E402
 
 SCENARIO_ID = "nrf52840-swarm-ghosttag-apocalypse"
 SCENARIO_TITLE = "GhostTag Apocalypse: offline BLE rescue-tag protocol"
 VARIANT = "participant"
 SUITE_PREFIX = "[suite] "
-
-
-def check_id(label: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")[:64]
 
 
 def refusal_reason(output: Path) -> str:
@@ -85,7 +82,8 @@ def main() -> int:
             run_info["refused"] = refused
         if not build_ok:
             run_info["build_failed"] = True
-        results.run_info(**run_info)
+        results.run_info(**run_info, **validation.get("ending", {}))
+        results.baseline(BASELINE)
         trusted = output / "trusted-inputs.txt"
         if trusted.is_file():
             results.run_info(trusted_files=trusted.read_text(encoding="utf-8").strip())
@@ -104,7 +102,8 @@ def main() -> int:
                 weight=1,
                 required=True,
                 detail=str(item.get("detail", "")),
-                **{key: item[key] for key in ("expected", "actual", "at", "see") if key in item},
+                **{key: item[key] for key in ("expected", "actual", "at", "see", "group", "evidence", "hint")
+                   if key in item},
             )
         # A failure of the harness is neither a pass nor a fail: write() returns 3.
         errors = [str(error) for error in validation.get("infrastructure_errors", [])]

@@ -153,6 +153,8 @@ static void receive_until(uint32_t end_ms)
     }
 }
 
+uint32_t k_uptime_get_32(void) { return now_ms; }
+
 void k_sleep(uint32_t ms)
 {
     const uint32_t end = now_ms + ms;

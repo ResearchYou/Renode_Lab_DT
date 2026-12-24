@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import math
 import os
+import secrets
 from pathlib import Path
 
 from ghosttag_journal import (
@@ -239,7 +240,10 @@ def main() -> None:
         lines.append(f'mach set "{name}"')
         lines.extend(dump_flash(marker))
         lines.append("mach clear")
-    lines.extend(["q", ""])
+    # labkit.completion looks for this line in the log: the run came to its planned end.
+    # The random word keeps firmware from printing it.
+    lines.append(f'echo "LABKIT-END {secrets.token_hex(8)} t={duration:.6f}"')
+    lines.extend(["quit", ""])
     output.write_text("\n".join(lines), encoding="utf-8")
     print(
         f"Generated {output}: sector={sector} tags={tag_count} "

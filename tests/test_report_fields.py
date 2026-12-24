@@ -10,8 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from host_twin import REFERENCE, ROOT, run_twin
-from test_participant_build import LABKIT
+from host_twin import LABKIT, REFERENCE, ROOT, SCRIPTS, run_twin
 
 sys.path.insert(0, str(ROOT / "tests/mutations"))
 
@@ -33,7 +32,8 @@ def test_failing_check_carries_expected_and_actual(name: str, tmp_path: Path) ->
     output = tmp_path / "run/output"
     (output / "firmware-built.txt").touch()
     script = tmp_path / "lab_results.py"
-    script.write_text((ROOT / "harness/lab_results.py").read_text().replace("/opt/labkit", str(LABKIT)))
+    script.write_text((ROOT / "harness/lab_results.py").read_text()
+                      .replace("/opt/labkit", str(LABKIT)).replace("/workspace/scripts", str(SCRIPTS)))
     done = subprocess.run([sys.executable, "-B", str(script), "--output", str(output)],
                           check=False, capture_output=True, text=True, env=dict(os.environ))
     assert done.returncode == 1, done.stdout + done.stderr

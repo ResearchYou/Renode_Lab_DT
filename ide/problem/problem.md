@@ -97,6 +97,10 @@ flash of tag 2 and of the clone. The graded run compares these dumps byte for by
 with the journal the rules below produce. What your tag prints cannot make those
 checks pass.
 
+The simulation has to reach second 8. It may use three times the processor time of the
+reference solution; code that polls in a loop and never returns can use that up. Then the
+check `run-completes` fails and the checks of the swarm are not run.
+
 ## Fixed 28-byte packet
 
 | Bytes | Meaning |

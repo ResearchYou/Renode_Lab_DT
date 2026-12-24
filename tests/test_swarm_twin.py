@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from host_twin import REFERENCE, ROOT, SCRIPTS, failed_checks, run_twin
+from host_twin import LABKIT, REFERENCE, ROOT, SCRIPTS, failed_checks, run_twin
 
 sys.path.insert(0, str(ROOT / "tests/mutations"))
 
@@ -88,7 +88,7 @@ def judge(run: Path, tmp_path: Path, change, **env: str) -> tuple[int, dict]:
     done = subprocess.run(
         [sys.executable, str(SCRIPTS / "validate_swarm.py")],
         check=False, capture_output=True, text=True,
-        env=os.environ | {"OUTPUT_DIR": str(output), **matrix.DEFAULTS, **env},
+        env=os.environ | {"OUTPUT_DIR": str(output), "LABKIT_DIR": str(LABKIT), **matrix.DEFAULTS, **env},
     )
     return done.returncode, json.loads((output / "validation.json").read_text())
 
@@ -116,7 +116,7 @@ def test_unchanged_reference_run_passes(reference_run: Path, tmp_path: Path) -> 
         (lambda output: (output / "renode.log").unlink(), {}),
         (lambda output: (output / "gateway-1.log").unlink(), {}),
         (lambda output: (output / "infrastructure-error.txt").write_text("gateway build failed"), {}),
-        (lambda output: None, {"RENODE_STATUS": "134"}),
+        (edit("renode-run.json", '"exit_code": 0', '"exit_code": 134'), {}),
         (lambda output: (output / "protocol-tests.status").write_text("garbage"), {}),
     ],
     ids=["marker lost", "dump short", "no renode.log", "gateway missing", "build note",
@@ -155,14 +155,12 @@ def test_dumps_of_the_other_tags_are_judged(reference_run: Path, tmp_path: Path)
     assert OTHER_BOOTS in failed_checks(validation)
 
 
-LABKIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
-
-
 @pytest.mark.skipif(not (LABKIT / "labkit").is_dir(), reason="labkit source not on this host")
 def test_void_run_becomes_an_infrastructure_error(reference_run: Path, tmp_path: Path) -> None:
     judge(reference_run, tmp_path, edit("renode.log", "GT20-JOURNAL-RESET-BEGIN", "lost"))
     output = tmp_path / "output"
     script = (ROOT / "harness/lab_results.py").read_text().replace("/opt/labkit", str(LABKIT))
+    script = script.replace("/workspace/scripts", str(SCRIPTS))
     (tmp_path / "lab_results.py").write_text(script)
     done = subprocess.run(
         [sys.executable, "-B", str(tmp_path / "lab_results.py"), "--output", str(output)],

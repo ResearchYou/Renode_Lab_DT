@@ -27,6 +27,7 @@ prerequisites:
   - Basic Zephyr and command-line build workflow
 checks:
   - protocol_persistence_and_endurance_suite
+  - run-completes
   - all_observer_gateways_boot
   - entire_authorized_fleet_is_discoverable
   - every_stable_identity_rotates_on_air
@@ -36,3 +37,6 @@ checks:
   - flash_and_advertising_energy_stays_within_budget
   - clean_reboot_and_fresh_tag_store_the_right_lease
   - no_firmware_fatal_errors
+baseline:
+  - run-completes
+  - all_observer_gateways_boot

@@ -274,7 +274,7 @@ def tag_firmware(box, fetch_error: type[Exception]) -> None:
 def trusted_files_changed(manifest) -> bool:
     """Compare; when something differs, write the results here: the validator may be changed."""
     sys.path.insert(0, str(SCRIPTS))
-    from ghosttag_checks import run_labels
+    from ghosttag_checks import check_id, run_labels
     from labkit import Results
 
     changed = manifest.changes()
@@ -285,7 +285,7 @@ def trusted_files_changed(manifest) -> bool:
     results = Results("nrf52840-swarm-ghosttag-apocalypse",
                       "GhostTag Apocalypse: offline BLE rescue-tag protocol")
     manifest.check(results)
-    rows = [{"id": re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_"), "title": label}
+    rows = [{"id": check_id(label), "title": label}
             for label in run_labels(int(os.environ.get("GHOSTTAG_LEVEL", "3")))]
     results.stop_after("comparison of the trusted files", rows, OUTPUT)
     return True

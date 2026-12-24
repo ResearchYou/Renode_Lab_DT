@@ -125,7 +125,7 @@ def judge(row: Row, run: Path, source: bytes) -> tuple[str, str]:
     if data.get("infrastructure_errors") or data.get("verdict") in ("infrastructure_error", "void"):
         return "INVALID", "the run is void (infrastructure error)"
     failed = {
-        slug(check.get("title") or check.get("label") or check.get("id", ""))
+        check.get("id") or slug(check.get("title") or check.get("label", ""))
         for check in data.get("checks") or []
         if check.get("passed") is False
     }
