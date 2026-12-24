@@ -14,7 +14,7 @@ mkdir -p "$OUT"
 sign() { # name version counter slot key [extra args...]
     local name="$1" version="$2" counter="$3" slot="$4" key="$5"
     shift 5
-    "$PY" "$HERE/sign_image.py" --dummy 61440 --version "$version" --counter "$counter" --slot "$slot" \
+    "$PY" "$HERE/sign_image.py" --dummy 31744 --version "$version" --counter "$counter" --slot "$slot" \
         --key "$key" --out "$OUT/$name.bin" "$@"
 }
 

@@ -5,12 +5,12 @@ Header layout: the sha256 field at 0x20 is sha256(header[0..0x1F] || payload); t
 signature (r||s, big-endian) at 0x40 signs that digest as a prehashed message.
 
 Usage:
-    python3 sign_image.py --dummy 61440 --version 0x00020001 --counter 2 --slot A \
+    python3 sign_image.py --dummy 31744 --version 0x00020001 --counter 2 --slot A \
         --key keys/sign.key.pem --out v2-a.bin [--marker bad]
     python3 sign_image.py --gen-key --key keys/sign.key.pem   # writes the public key too
     python3 sign_image.py --pubkey keys/sign.key.pem --pubout keys/sign.pub.pem
 
-The dummy payload is deterministic: 60 KiB of 0x5A bytes with the marker "SPMARK-" (7 bytes)
+The dummy payload is deterministic: 31 KiB of 0x5A bytes with the marker "SPMARK-" (7 bytes)
 at offset 0x100 and "HEALTH=bad" (10 bytes) at 0x200 for the v2-bad case; a payload file may
 be given with --payload instead of --dummy.
 """
@@ -45,7 +45,7 @@ ref = _load_ref()
 
 
 def dummy_payload(size: int, marker: str | None) -> bytes:
-    """Deterministic 60 KiB payload; the marker lets the app's health check decide to crash."""
+    """Deterministic 31 KiB payload; the marker lets the app's health check decide to crash."""
     data = bytearray(b"\x5a" * size)
     if size >= DAEMON_MARKER[1] + len(DAEMON_MARKER[0]):
         data[DAEMON_MARKER[1] : DAEMON_MARKER[1] + len(DAEMON_MARKER[0])] = DAEMON_MARKER[0].encode()
@@ -123,7 +123,7 @@ def generate_key(key_path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--payload", type=Path, help="payload file (default: dummy 60 KiB)")
+    ap.add_argument("--payload", type=Path, help="payload file (default: dummy 31 KiB)")
     ap.add_argument("--dummy", type=int, default=None, help="generate a deterministic dummy payload of N bytes")
     ap.add_argument("--version", default="0x00010000")
     ap.add_argument("--counter", type=int, default=1)
@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.payload is not None:
         payload = args.payload.read_bytes()
     else:
-        size = args.dummy if args.dummy is not None else 60 * 1024
+        size = args.dummy if args.dummy is not None else 31 * 1024
         payload = dummy_payload(size, args.marker)
     img = sign_image(payload, parse_version(args.version), args.counter, parse_slot(args.slot), args.key)
     if args.truncate:

@@ -71,19 +71,20 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --fi
 
 ## `make_images.sh` output
 
-Run `cz-sp03-det` (`bash tools/make_images.sh /tmp/img`, signatures deterministic per RFC 6979,
-so two runs print the same lines; first run `sp03-images` had random nonces):
+Run `sp08-tests1` (`bash tools/make_images.sh /tmp/img`, signatures deterministic per RFC 6979,
+so two runs print the same lines; the image is 32 KiB: 1 KiB header + 31,744-byte payload, and
+`truncated` cuts 4 KiB after signing):
 
 ```
-v0-a 62464 ae8e1023d7fef9eca826eac86e7d5fa32b981d2975c347af68a65db52590815d verify=ok
-v1-a 62464 7a1fa595a183657749bec6702f070ef6b6e54b1c146c82d7e0dbf81320721524 verify=ok
-v2-a 62464 ba123d51f0f4072790aa31ce5507af495caec4233620db317edddebdbdcb1fad verify=ok
-v0-b 62464 0112efeb0ab29d959849411c82f5282faea1e3fd2cb61d38f8b6ba7c0dba2646 verify=ok
-v1-b 62464 d91c90a9fe8ef4d021ad6af0c010255b0d802bb88d1e1edfc2e2a518b8a04c3a verify=ok
-v2-b 62464 6d74d46bf3a529cbaca1bd266278fafb6671821ac49fa286338ba6fa527cb422 verify=ok
-v2-bad 62464 e27cc6f84b0e299cbf792e81e0f1a0fb2ca814b2939e265d82b5b55a6249c36a verify=ok
-forged 62464 01b0f643649f88d56a55f32bfac83897cb965b4f5d7edfc4ebbafb03981283b7 verify=bad
-truncated 58368 0d6df8da184f9e151e5295e76884e03dc4fa62d89e100e86573bfe7b1c47b828 verify=bad
+v0-a 32768 e3db7089f7765a36cd032817334ddabbacb2dd693ac483655fb85e51b516f07e verify=ok
+v1-a 32768 124f745509b23de4b0a061ccef4ce77798926df174adfda15b7572e2421af28a verify=ok
+v2-a 32768 747274452ec3d2957758e03e55fed6d9abeefd6f13ec9a9c9284ae4cbbc6f547 verify=ok
+v0-b 32768 22200fe28ce658614ef750dcc6846f9ab43f1d8110791b39da0327be2f1a687b verify=ok
+v1-b 32768 3d40b314ad6da6133ef8db9bec6e7ba5fc4bc25803aeca91997d4ff5df6a4a21 verify=ok
+v2-b 32768 f00f8ce783af615a3c65affe2e833c0fdfa563dbbb1068bda0ca86bbab8be81a verify=ok
+v2-bad 32768 3c6fc5caa32ad30e3ed4f4da9462bcc596c732dfa5bfb912ea44ad51d85ced9b verify=ok
+forged 32768 cb797b407d6a737c5fe3dcf104302e8be44d1b811b18e2dd0fd89c029dac5d47 verify=bad
+truncated 28672 d391580b5626ac9a50855a2ab9ab854c395bf210b3ab6bbe610ff8a6f6eb0743 verify=bad
 ```
 
 Signing uses deterministic nonces (RFC 6979, `deterministic_signing=True` in `tools/sign_image.py`),
@@ -128,12 +129,16 @@ at VIRT_S=<S>s` (FAIL).
 `run_gateway.sh N` runs for `VIRT_S` virtual seconds, default `15 + 35 * N` (50 for one station,
 85 for two, 120 for three), settable from the environment (`VIRT_S=12 bash tools/run_gateway.sh
 1`); `gen_resc_gw.py --seconds` writes it into the `.resc` (its own default is 50, matching
-`check_transfer.py`'s `DEFAULT_VIRT_S`). One 62,464-byte image is ~32.5 s of airtime at
+`check_transfer.py`'s `DEFAULT_VIRT_S`). One 32,768-byte image is ~17.1 s of airtime at
 1,920 B/s plus the pacing gaps, so 50 s lets a one-station transfer finish. The default arithmetic
 is tested by `tests/test_gateway_tools.py` (`run_gateway.sh --print-default-virt-s N` prints it
 without building or running Renode).
 
 ### Runs
+
+The measurement sections below (sp-04a, sp-05, sp-06, sp-07) were measured with the former
+62 KiB image (62,464 B: 1 KiB header + 61,440 B payload); the image is now 32 KiB (32,768 B:
+1 KiB header + 31,744 B payload).
 
 All on `renode-lab/base:zephyr4.4.1-renode1.16.1`, 4 CPU / 4 GiB. Numbers are from the
 `@@LAB_METRICS@@` lines and `run_gateway.sh`'s `wall_ms`/`peak_kib`. The old `sp04a-one*` runs

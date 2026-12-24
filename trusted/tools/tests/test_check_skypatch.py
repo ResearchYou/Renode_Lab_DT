@@ -69,7 +69,7 @@ def _header(version: int, counter: int, slot: int) -> bytes:
         image_version=version,
         security_counter=counter,
         load_address=REF.slot_base(slot) + REF.PAYLOAD_OFFSET,
-        payload_size=61440,
+        payload_size=31744,
         target_slot=slot,
         flags=REF.FLAG_REQUIRES_CONFIRM,
         sha256=bytes(range(32)),

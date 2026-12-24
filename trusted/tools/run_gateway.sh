@@ -7,7 +7,7 @@
 #     bash trusted/tools/run_gateway.sh N      # N = 1..3
 #
 # Renode's memory grows with virtual time (see trusted/README.md "Known issue: memory"), so
-# VIRT_S is kept as small as the transfer allows: one 62 KB image is ~32.5 s of airtime at
+# VIRT_S is kept as small as the transfer allows: one 32 KB image is ~17.1 s of airtime at
 # 1,920 B/s plus the pacing gaps, so the default is 50 s. check_transfer.py judges within
 # VIRT_S: every 1 s window ends before it, and a transfer still running at VIRT_S is a FAIL
 # that says so.
