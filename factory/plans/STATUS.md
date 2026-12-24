@@ -23,7 +23,7 @@ merge or push.
 | T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | **done 00:00, merged** (f08f691) |
 | O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | **done 01:27**, pushed (8e5b2bf); images `aql16`, `aql16-l2` and batches from `~/lab-runs/aql16/run.sh` |
 | O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
-| O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | 02:40 |
+| O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | **done 01:31**, pushed (63bb154); image `gt21`, reference, self-test and 53-row batch from `~/lab-runs/gt21/run.sh` |
 | O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | **done 00:36**, branch pushed (965443c), not merged into `halo/recovered` until runs agree |
 | O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | **done 00:50**, pushed (87f1f3c); follow-up O5b running (report `O5b.md`) |
 | O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | **done 00:50**, pushed (9ba2031); follow-up O6b running (report `O6b.md`) |
@@ -257,6 +257,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   recording passes one seed in four: grade on three seeds. 77 mutants, 7 expected survivors.
   Kit bug it found (a run stopped after a red suite read as void by `labkit.matrix`) is fixed
   in the hub (edab8f1). The mutant pack is 316 rows, about 14 pod hours: phase 0 first.
+
+**01:35.**
+- **O3 GhostTag:** the suite verdict now comes from a judge process without participant code
+  (`suite_judge`/`suite_child`); a second attack of the same class (`libcexit`: forged log and
+  `exit(0)`, no `[FAIL]` line at all) beat gt20's suite too. The run has a second timeline
+  (two power cuts, a page that fills), the cut fills the RAM, levels 1 to 3 by build argument
+  (96, 247, 411 lines). Open: check 8 (energy) does not see plain stores past `main.c`
+  (`uncounted_writes` passes 10 of 10; needs a write count from Renode on the journal's
+  address range). Everything is predicted from a host twin; `gt21` is the first real run.
+  Its own `matrix.py compare` wants `mut-<label>/log.txt` and `output/results.json`: link the
+  batch rows of `~/lab-runs/gt21/mx/output/batch/<label>/` into that shape before comparing.
+- **qn08 reference on the cluster:** 16 of 16 points, 344.6 s, peak 946 MiB (QuakeNet needs
+  `--mem 2Gi` now, not 6Gi), 31 minutes in the queue. Starter queued.
+- Memory requests are the queue: YubiKey peaks at 1.1 GiB, QuakeNet at 0.95, UnderDeck at 1.5.
+  Batches ask for 2Gi where the scenario's `metrics.json` allows it.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
