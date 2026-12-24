@@ -1,0 +1,49 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 5,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 4, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "The MUTE_ZONE-to-up-stroke dwell check wanted 350-500 ms while the ram physically needed ~600 ms to reach BDC, so my first correct-looking state machine kept failing; keeping the down valve on in DWELL fixed it but was not obvious from the tables.",
+      "minutes": 120,
+      "resolved_by": "run-twin report details and iterating on the twin"
+    },
+    {
+      "what": "The fixed O9 two-hand event at 29.2 s kept colliding with an earlier normal production stroke, causing an unexplained mid-stroke stop and a failed O9; needed a timing workaround to avoid accepting that start.",
+      "minutes": 70,
+      "resolved_by": "run-twin report details"
+    },
+    {
+      "what": "One hidden native assertion, 'supervision after timeout re-sync waits for reset', stayed red in 147/148 native checks no matter how I varied timed_out/synced/valid_run/reset behaviour; the report only gave the assertion name, not the values it expected.",
+      "minutes": 90,
+      "resolved_by": "not resolved"
+    }
+  ],
+  "confusing_terms": [
+    "re-sync waits for reset (exact expected field values after timeout were never spelled out)",
+    "MUTE_ZONE-to-up-stroke dwell vs the 0.6 s slow-to-BDC travel time",
+    "passivation vs reintegration on the reset falling edge",
+    "antivalent released state with both contacts open"
+  ],
+  "best_moment": "Seeing the twin jump from 46/100 to 90/100 with all 14 runtime checks green, 7 strokes and a ~427 ms dwell.",
+  "worst_moment": "Spending the last hour guessing the hidden supervision timeout assertion while the native count sat at 147/148.",
+  "suggestions": [
+    "Print the actual assertion expression or struct fields on native failures, not just the test name.",
+    "Make the MUTE_ZONE-to-up-stroke timing example include the physical slow-zone time so the expected 425 ms target makes sense.",
+    "Fix the check command platform error (code 255) so the fast native loop works reliably.",
+    "Do not schedule O9 so close to normal production strokes unless the operator model guarantees both hands are released first."
+  ],
+  "quote": "Brutal spec and a slow 6-minute twin loop, but once the checks went green it felt like a real safety-controller hackathon."
+}
