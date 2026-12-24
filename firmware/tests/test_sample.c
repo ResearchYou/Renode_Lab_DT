@@ -155,10 +155,16 @@ static void sample_control(void)
 	}
 	check_result("pulses stay in range and rise at most 100 us per 10 ms",
 		     pulses_ok && max_rise <= 100.0f);
-	check_result("controller enters TAKEOFF with a rate-limited climb command",
-		     ctl.mode == 1 && nearf(out.vz_cmd, 1.65f, 0.01f));
-	check_result("integrator does not wind up while saturated",
-		     fabsf(ctl.integral) < 1.0e-6f);
+	check_result("controller enters TAKEOFF and commands a climb below 2.5 m/s",
+		     ctl.mode == 1 && out.vz_cmd > 0.0f && out.vz_cmd < 2.5f);
+
+	/* Three seconds of sinking at full throttle, as in the brownout, then the error is gone. */
+	for (int i = 0; i < 1500; i++) {
+		control_step(&ctl, 1, 6.0f, 3.0f, -1.0f, 0, 0, -0.40f, dt, &out);
+	}
+	control_step(&ctl, 1, 6.0f, 6.0f, 0.0f, 0, 0, -0.40f, dt, &out);
+	check_result("the throttle leaves its limit when the error is gone (no windup)",
+		     out.throttle > 0.3f && out.throttle < 0.95f);
 
 	control_step(&ctl, 1, 2.0f, 2.0f, 0.0f, 1, 0, -0.40f, dt, &out);
 	check_result("barometer fault enters FAILSAFE_LAND with the descent command",

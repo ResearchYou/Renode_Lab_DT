@@ -1,0 +1,106 @@
+"""The three levels: what is given, what is open, how large each is, and that the documents agree."""
+
+import difflib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import mutants
+import pytest
+import validate
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "docs" / "tools"))
+import check_no_leak  # noqa: E402
+import render_statement  # noqa: E402
+
+OPEN = {1: "control", 2: "health", 3: "fusion"}
+REFERENCE = ROOT / "reference" / "firmware"
+yaml = pytest.importorskip("yaml")
+
+
+def text(path):
+    return Path(path).read_text().splitlines()
+
+
+@pytest.mark.parametrize("level", OPEN)
+def test_a_level_opens_one_module_and_gives_the_reference_for_the_others(level, tmp_path):
+    tree = mutants.starter(level, tmp_path / "tree")
+    for module in OPEN.values():
+        source = ROOT / "firmware" if module == OPEN[level] else REFERENCE
+        assert text(tree / f"src/{module}.c") == text(source / f"src/{module}.c")
+
+
+@pytest.mark.parametrize("level", OPEN)
+def test_a_level_is_at_most_250_typed_lines(level):
+    name = f"src/{OPEN[level]}.c"
+    typed = [line for line in difflib.ndiff(text(ROOT / "firmware" / name), text(REFERENCE / name))
+             if line.startswith("+ ") and line[2:].strip()]
+    assert 40 < len(typed) <= 250
+
+
+def test_level_4_does_not_exist(tmp_path):
+    with pytest.raises(ValueError, match="no level 4"):
+        mutants.starter(4, tmp_path / "tree")
+
+
+def test_the_scenario_file_agrees_with_the_validator():
+    doc = yaml.safe_load((ROOT / "scenario.yaml").read_text())
+    assert doc["baseline"] == validate.LEVEL_BASELINE
+    assert doc["checks"] == validate.CHECK_ORDER
+    assert set(doc["levels"]) == set(OPEN) and doc["default_level"] == 1
+    assert "ARG QUAD_LEVEL=1" in (ROOT / "docker/Dockerfile").read_text()
+
+
+@pytest.mark.parametrize("level", OPEN)
+def test_the_baseline_is_what_the_starter_passes(level, tmp_path):
+    tree = mutants.starter(level, tmp_path / "tree")
+    failed = mutants.fly_natively(tree, tmp_path, seeds=(301,))[0]
+    assert set(validate.FLIGHT_IDS) - failed == set(validate.LEVEL_BASELINE[level]) - {"build"}
+
+
+def test_the_statements_are_rendered_from_the_template():
+    for path, rendered in render_statement.files().items():
+        assert path.read_text() == rendered, f"{path}: run docs/tools/render_statement.py"
+
+
+def test_the_statement_states_every_check_with_its_points():
+    rows = dict(re.findall(r"^\| `([a-z-]+)` \| (\d) \|", render_statement.render(1), re.M))
+    assert rows == {cid: str(weight) for cid, (_group, weight, _title) in validate.CHECKS.items()}
+
+
+@pytest.mark.parametrize("level", OPEN)
+def test_a_statement_speaks_of_its_own_module_only(level):
+    statement = render_statement.render(level)
+    assert f"**You write `firmware/src/{OPEN[level]}.c`**" in statement
+    assert not re.search(r"^\[\d\]", statement, re.M)
+    for other in set(OPEN.values()) - {OPEN[level]}:
+        assert f"### `firmware/src/{other}.c`" not in statement
+
+
+def test_no_reference_line_is_in_the_documents_or_the_starter(capsys):
+    assert check_no_leak.main() == 0, capsys.readouterr().out
+
+
+def sample_suite(tree, tmp_path):
+    exe = tmp_path / "sample"
+    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{ROOT / 'firmware/include'}", "-o", str(exe),
+                    *(f"{tree}/src/{m}.c" for m in OPEN.values()), str(ROOT / "firmware/tests/test_main.c"),
+                    str(ROOT / "firmware/tests/test_sample.c"), "-lm"], check=True)
+    return subprocess.run([str(exe)], capture_output=True, text=True).stdout
+
+
+def test_the_sample_suite_passes_with_the_reference(tmp_path):
+    out = sample_suite(REFERENCE, tmp_path)
+    assert "SUMMARY pass=13 fail=0" in out, out
+
+
+@pytest.mark.parametrize("level", OPEN)
+def test_the_sample_suite_shows_what_a_level_has_to_do(level, tmp_path):
+    out = sample_suite(mutants.starter(level, tmp_path / "tree"), tmp_path)
+    assert 3 <= out.count("FAIL ") <= 4, out
+
+
+def test_the_sample_suite_sees_windup(tmp_path):
+    assert "FAIL the throttle leaves its limit" in sample_suite(mutants.make("no_antiwindup", tmp_path / "tree"), tmp_path)
