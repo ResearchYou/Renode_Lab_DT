@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 01:30
+Last update: 2026-12-25 01:42
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -36,7 +36,8 @@ merge or push.
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
 | O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
 | R1 | run time: `SetGlobalAdvanceImmediately` proved or refuted per scenario, switch in the kit | `~/lab-wt/swarm-runtime` `dev/run-time` | 8b583b59-1c9b-400a-b607-823dcc0f748b | 03:55; up to 24 runs, ids `r1-…` |
-| P1 | persona harness: preflight against the gate, previous results, void runs, round table | `~/lab-wt/swarm-personas` `dev/persona-gate` | a9296196-3557-4678-99f4-fb7f30fa8cda | 03:55; no runs |
+| P1 | persona harness: preflight against the gate, previous results, void runs, round table | `~/lab-wt/swarm-personas` `dev/persona-gate` | a9296196-3557-4678-99f4-fb7f30fa8cda | **done 01:36, merged** (416c654), `lab install` done |
+| G1 | GridSync as a scenario (branch `gridsync/scenario` from the blueprint without the credentials file) | `~/lab-wt/gridsync-scn` | 02a6de88-7687-4a08-87c9-42e7afc76f48 | 04:30; up to 10 runs, ids `gs02-…` |
 
 **First results (00:06).**
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
@@ -272,6 +273,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `--mem 2Gi` now, not 6Gi), 31 minutes in the queue. Starter queued.
 - Memory requests are the queue: YubiKey peaks at 1.1 GiB, QuakeNet at 0.95, UnderDeck at 1.5.
   Batches ask for 2Gi where the scenario's `metrics.json` allows it.
+
+**01:42.**
+- **P1 merged**: `factory/personas/preflight.py` refuses a session unless the image is the
+  registry's, the gate has no blocking item (b and c block on FAIL and UNKNOWN; i and j on
+  FAIL) and a reference and a starter run of that digest are on disk; `--pilot "reason"` runs
+  anyway and marks the round. Today it refuses all nine persona images. Previous results go to
+  the pod read-only (`lab run --previous`), a void run costs no attempt, three void runs of one
+  binary block it. Tests: personas 204, with remote and bin 361 passed. Decision: P1's blocking
+  policy stands. Before a round: new tags into `registry-sources.yaml` + `factory/bin/registry`,
+  reference and starter runs on disk, launcher gets a pilot option (lines in `P1.md`).
+- **Owner follow-up 2** (`briefs/OWNER-FOLLOWUP-2.md`: the completion rule of labkit 1.5.0,
+  processor budget, truncation tests, one early-end row) sent to O1, O3 and O4 as new turns.
+- **gt21 reference FAILED on the cluster**: the tag build as the sandbox user dies in Zephyr's
+  CMake ("file failed to open for writing"); the host suite passed. First real `west build`
+  in the kit's sandbox. O3 has it as first priority with 4 runs (`gt21b-…`); the 53-row batch
+  was not started. Watch `aql16` for the same failure.
+- **HALO row 4 matches O4's predictions in all 12 rows** (`hc15rv-b3red`, 1169 s): b3 fails
+  `hk-deadline hk-latency`; `isr-cheap` passes (accepted: every deadline met); `hk-from-isr`
+  fails `trace`, at level 2 `dump-log trace`. The reference sweep (24 runs) is still running.
+- **gs01 GridSync spike: done.** Five seeds, three nodes, 85 virtual s: locked error at most
+  339 ns of 1000, holdover 4933 ns of 8000, Renode's truth log byte-identical to the Python
+  replay on all 15 node-runs, 90 to 112 s wall, peak memory 2.0 GiB (ask 3Gi). Not covered:
+  wrong-message and rogue-clock windows. Reviewer draw at seed 23 queued (`~/lab-runs/gs01rv`).
+  Lane G1 builds the scenario from it.
+- **O6b YubiKey**: level 4 (13 power cuts inside flash operations, C# flash model, 15 typed
+  lines for the reference, starter 12 of 15) built on the native twin; image moved to the
+  shared base and the kit's sandbox; pushed (fef58c4). Queued from `~/lab-runs/yk14/run.sh`:
+  probe in the base image, `yk14`, `yk14-l4`, reference and starter of both at seed 1.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
