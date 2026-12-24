@@ -13,6 +13,10 @@ static const double OCV_V[] = {3.000, 3.300, 3.450, 3.550, 3.620, 3.670, 3.720, 
 
 #define REGEN_S 1950u
 #define REGEN_E_S 2050u
+/* The drive starts with one tick of 1.2 A: a SNAPSHOT that falls on it is taken by module 1 before the
+ * tick and by the others after it, and "0 A" beside voltages under 5 A cost the OCV
+ * correction 1 point. 1.2 A reads 0.7 A at the shunt, which is no longer rest. */
+#define DRIVE_S 1600u
 #define REGEN2_S 2550u
 #define REGEN2_E_S 2650u
 #define REGEN3_S 3050u
@@ -32,8 +36,11 @@ static double demand_before_run(uint32_t k)
     if (k < 1300u) {
         return -12.0;
     }
-    if (k < 1600u) {
+    if (k < DRIVE_S) {
         return 0.0;
+    }
+    if (k == DRIVE_S) {
+        return 1.2; /* see DRIVE_S */
     }
     if ((k >= REGEN_S && k < REGEN_E_S) || (k >= REGEN2_S && k < REGEN2_E_S) || (k >= REGEN3_S && k < REGEN3_E_S)) {
         return -20.0;

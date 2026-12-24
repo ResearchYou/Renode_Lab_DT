@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -48,3 +49,16 @@ def test_the_starter_passes_only_its_baseline(tmp_path: Path) -> None:
 ])
 def test_a_mutant_fails_only_its_check(tmp_path: Path, name: str, wanted: set[str]) -> None:
     assert failed("reference/firmware", tmp_path, patch=f"trusted/mutations/{name}.patch") == wanted
+
+
+def test_a_snapshot_across_the_start_of_the_drive_does_not_spoil_the_soc(tmp_path: Path) -> None:
+    """At this phase module 1 samples before the first tick of the drive and modules 2..4 after it."""
+    assert failed("reference/firmware", tmp_path, 98_700) == set()
+    sys.path[:0] = [str(REPO / "trusted/tools"), str(REPO / "trusted/common")]
+    import check_bms
+
+    logs = check_bms.load(tmp_path)
+    truth = check_bms.truth_state(logs)
+    errors = [abs(row[1] / 10 - check_bms.true_at(truth, row[0])["soc"] * 100)
+              for row in check_bms.status_samples(logs[5]) if row[0] >= 17_000_000]
+    assert max(errors) < 1.3  # was 1.57 of the 2 points allowed

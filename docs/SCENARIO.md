@@ -135,6 +135,7 @@ demand clamped to the BMU's limits, and 0 unless the mains are closed). First ma
 | 13.0 - 16.0 | 0 | rest (OCV correction and balancing window) |
 | [19.5, 20.5), [25.5, 26.5), [30.5, 31.5) | -20 | regenerative braking |
 | 33.0 - 39.0 | 60 | the Feleacu hill |
+| 16.00 - 16.01 | 1.2 | the first tick of the drive (a `SNAPSHOT` may straddle it) |
 | 16.0 - 40.0, when `t >= 17` and `(t - 17) mod 4 < 1` | 20 | accelerations |
 | 16.0 - 40.0 otherwise | 5 | city cruising |
 | 40.0 - | 0 | parked |

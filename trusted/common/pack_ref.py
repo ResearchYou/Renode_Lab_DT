@@ -73,6 +73,8 @@ OCV_PERMILLE = (0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, 1000)
 OCV_V = (3.000, 3.300, 3.450, 3.550, 3.620, 3.670, 3.720, 3.800, 3.880, 3.970, 4.070, 4.130, 4.200)
 OCV_POINTS = len(OCV_PERMILLE)
 
+DRIVE_S = 1600
+DRIVE_FIRST_TICK_A = 1.2  # a SNAPSHOT may straddle this tick (pack_model.c)
 REGEN_S, REGEN_E_S = 1950, 2050
 REGEN2_S, REGEN2_E_S = 2550, 2650
 REGEN3_S, REGEN3_E_S = 3050, 3150
@@ -151,8 +153,10 @@ def _demand_before_run(k: int) -> float:
         return 0.0
     if k < 1300:
         return -12.0
-    if k < 1600:
+    if k < DRIVE_S:
         return 0.0
+    if k == DRIVE_S:
+        return DRIVE_FIRST_TICK_A
     if (REGEN_S <= k < REGEN_E_S) or (REGEN2_S <= k < REGEN2_E_S) or (REGEN3_S <= k < REGEN3_E_S):
         return -20.0
     if HILL_S <= k < HILL_E_S:
