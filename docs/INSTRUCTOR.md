@@ -1,8 +1,10 @@
 # HALO instructor notes
 
-State of 2026-12-25. The command script, several limits and the validator changed that night and
-only run `hc15rv-b3red` (three trees, phases 0 and 5000, both levels) has used them. "Measured" below means runs hc11 to hc13 (29 reference logs), replayed
-through the present validator; "predicted" means read from the code or computed by
+State of 2026-12-25. The command script, several limits and the validator changed that night. Two
+runs have used them (commit 965443c, both levels): `hc15rv-ref`, the reference at twelve phases, which
+passed all 24 times, and `hc15rv-b3red`, three trees at phases 0 and 5000. The mutants have not run.
+"Measured" in section 2 means runs hc11 to hc13 (29 reference logs), replayed through the present
+validator; "predicted" means read from the code or computed by
 [test_b3_model.c](../trusted/tests/test_b3_model.c).
 
 ## 1. Who writes the evidence
@@ -52,6 +54,9 @@ Margin = (limit - worst value of a correct firmware) / limit. The rule is at lea
 | coded size 60 % of raw | link budget; raw is 100 % | 46.3 %, all 258 blocks | **23 %** |
 | dump within 1.0 s | ground-station retry time | 92 ms | 91 % |
 | newest trace event 250 ms | statement | 103 ms | 59 % |
+
+In `hc15rv-ref`, on the present plan, the worst HK was 0.707 ms and the worst p99 0.643 ms: 61 % and
+54 % of margin, and no phase came out worse than the others.
 
 Flags:
 
@@ -122,7 +127,7 @@ a legal design on "observable behaviour only". Ask the participant to explain it
 
 Before any check, [run_end.py](../trusted/tools/run_end.py) asks labkit's completion rule who ended the
 run. The BC prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
-at 10.014 to 10.015 s of 10.1 s in twelve measured runs (`hc15rv-b3red`), whatever the flight computer does.
+at 10.014 to 10.015 s of 10.1 s in the twelve runs of `hc15rv-b3red`, whatever the flight computer does.
 
 | What happened | Result |
 |---|---|
@@ -134,14 +139,14 @@ at 10.014 to 10.015 s of 10.1 s in twelve measured runs (`hc15rv-b3red`), whatev
 Void is labkit's `infrastructure_error`: exit code 3, no verdict. `drops` is not an ending: it counts lost
 evidence lines, and lines lost in a flood that the firmware sent do not void a run that ended. Tests:
 [test_lab_results.py](../trusted/harness/test_lab_results.py). `link_drops` in the `end` line (replies the
-BC had no room for) is only a warning; it was 0 in the twelve runs above.
+BC had no room for) is only a warning; it was 0 in the 36 runs on the present plan.
 
-**Processor budget: 600 s.** `hc15rv-b3red` used 2334 processor seconds for twelve runs on the present
-plan, builds included: at most 194 s each. 600 s is 3.1 times that. The older single runs of a correct
-firmware used at most 299 s for the whole pod, two builds included, and the slowest persona solution
-289 s, so an honest slow solution has a factor of two left. Firmware that polls the clock costs about
-25 s per virtual second and still finishes. `results.json` now holds `run.renode_cpu_s`: check the 194
-against it after the first runs.
+**Processor budget: 600 s.** `hc15rv-ref` used 5197 processor seconds for 24 runs of the reference,
+their 26 builds included: at most 217 s each. 600 s is 2.8 times that, and more than 3 times what Renode
+alone needs. The older single runs of a correct firmware used at most 299 s for the whole pod, two
+builds included, and the slowest persona solution 289 s, so an honest slow solution has a factor of two
+left. Firmware that polls the clock costs about 25 s per virtual second and still finishes.
+`results.json` now holds `run.renode_cpu_s`: check the 217 against it after the first runs.
 
 ## 6. Size and a harder level
 

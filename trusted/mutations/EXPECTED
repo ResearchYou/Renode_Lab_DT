@@ -1,7 +1,7 @@
 # Predicted, not run. Every row was predicted again on 2026-12-25 by reading the code and the
 # model in trusted/tests/test_b3_model.c, for the 160-NOP script, the ten uplink commands after
-# it and the stricter validator. Confirmed since: ref_plus_b3 at phases 0 and 5000, run
-# hc15rv-b3red. When a run confirms a row, write its run id and phases here.
+# it and the stricter validator. Confirmed since: the reference at twelve phases, run
+# hc15rv-ref, and ref_plus_b3 at phases 0 and 5000, run hc15rv-b3red. When a run confirms a row, write its run id and phases here.
 #
 # Format: see trusted/tools/matrix_rows.py. docs/INSTRUCTOR.md says why each row is here and
 # which checks have no row that fails them alone.

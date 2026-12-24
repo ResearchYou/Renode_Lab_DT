@@ -175,7 +175,7 @@ In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zep
 docker compose up digital-twin
 ```
 
-The simulation may use 600 s of processor time (correct firmware needs under 200 s); after that it is stopped and `run-completes` fails. The firmware must never busy-wait or poll the clock in a tight loop: Renode serves every SysTick read as an MMIO access, so a spinning STM32F4 costs about 25 wall seconds per virtual second. Sleep with `k_sleep` or `k_msleep`, or wait on semaphores, mutexes and message queues so Renode can skip idle time. The starter's threads already sleep.
+The simulation may use 600 s of processor time (correct firmware needs under 220 s); after that it is stopped and `run-completes` fails. The firmware must never busy-wait or poll the clock in a tight loop: Renode serves every SysTick read as an MMIO access, so a spinning STM32F4 costs about 25 wall seconds per virtual second. Sleep with `k_sleep` or `k_msleep`, or wait on semaphores, mutexes and message queues so Renode can skip idle time. The starter's threads already sleep.
 
 ## Where the hints are
 
