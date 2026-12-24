@@ -25,10 +25,10 @@ ROLE_ADDR = 0x080FC000
 MRAM_FLIP = 0x60000020
 HOLD_MS = 300
 SLICE_MS = 1
+RAM_FILL = 0xA5
 RAM_REGIONS = (
-    ("zeros_sram1.bin", 0x20000000, 112 * 1024),
-    ("zeros_sram2.bin", 0x2001C000, 16 * 1024),
-    ("zeros_ccm.bin", 0x10000000, 64 * 1024),
+    ("ram_20000000.bin", 0x20000000, 128 * 1024),
+    ("ram_10000000.bin", 0x10000000, 64 * 1024),
 )
 
 
@@ -171,11 +171,10 @@ def build_script(elf: Path, out_dir: Path, board: Path, model: Path,
         lines.append(f"machine LoadPlatformDescription @{board}")
         lines.append(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role}")
         macro = (
-            f"sysbus LoadBinary @{out_dir / RAM_REGIONS[0][0]} 0x{RAM_REGIONS[0][1]:08X}; "
-            f"sysbus LoadBinary @{out_dir / RAM_REGIONS[1][0]} 0x{RAM_REGIONS[1][1]:08X}; "
-            f"sysbus LoadBinary @{out_dir / RAM_REGIONS[2][0]} 0x{RAM_REGIONS[2][1]:08X}; "
             f"sysbus LoadELF @{elf}; sysbus.nvic Frequency {SYSTICK_HZ}; "
-            f"sysbus WriteDoubleWord 0x{CAN1_MCR:08X} 0x10000"
+            f"sysbus WriteDoubleWord 0x{CAN1_MCR:08X} 0x10000; "
+            f"sysbus LoadBinary @{out_dir / RAM_REGIONS[0][0]} 0x{RAM_REGIONS[0][1]:08X}; "
+            f"sysbus LoadBinary @{out_dir / RAM_REGIONS[1][0]} 0x{RAM_REGIONS[1][1]:08X}"
         )
         lines.append(f'macro reset "{macro}"')
         lines.append("runMacro $reset")
@@ -199,7 +198,7 @@ def build_script(elf: Path, out_dir: Path, board: Path, model: Path,
 def generate(elf: Path, out_dir: Path, model_src: Path, seconds: float) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     for fname, _addr, size in RAM_REGIONS:
-        (out_dir / fname).write_bytes(bytes(size))
+        (out_dir / fname).write_bytes(bytes([RAM_FILL]) * size)
     board, model = prepare_platform(out_dir, model_src)
     script = build_script(elf.resolve(), out_dir.resolve(), board, model, seconds)
     resc = out_dir / "cs01.resc"
