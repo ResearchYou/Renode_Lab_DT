@@ -2631,3 +2631,15 @@ allowance worked but charged for deleted stub lines, which five of six personas 
 (ph03 dispatched: typed lines only, moved code free). Write-up in the round's README.
 
 Next for GhostTag: gt21 (rollover evidence from a pre-aged journal, task size 441 lines).
+
+### ph03 review (21:25)
+
+Done in 9 minutes, reviewed, merged with no session running (GhostTag round 14 was still
+waiting for its image extraction). `pace.changed_lines` now returns typed lines: the new or
+rewritten non-blank lines; removed lines are free, and a line whose text already stood in
+the old tree (longer than 12 characters, each old occurrence used once) is free as moved
+code. 163 tests. Recount of recorded sessions from their block snapshots: AquaLine round 5
+first blocks 175 to 130, 173 to 127, 138 to 93, 54 to 47, 76 to 38, 70 to 53; PressGuard's
+one-block rewrites 1,021 to 816 and 1,013 to 818, so finding 2 of that round stands. Records
+before this merge keep the old count under the same field name: compare typing between
+rounds only from gt14 on, or recount from the snapshots.
