@@ -1,6 +1,6 @@
 # UnderDeck: altitude hold for a bridge-inspection quadcopter
 
-The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. Its steel deck is inspected from below by a small quadcopter that flies 2 to 6 m above the water, under the deck, where there is no GPS. It holds its height from a barometer, an accelerometer and a downward rangefinder, and it drops a floating water-quality sensor into the river during the flight. Trains passing overhead push gusts of air down from the deck. The altitude firmware was rewritten in a hurry and crashed the last drone into the river; you write it again, with arming, sensor fusion, a cascaded height controller that does not wind up, and a safe landing when the barometer fails. The acceptance test is one scripted 50-second flight on a trusted physics model with a fresh random seed.
+The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. Its steel deck is inspected from below by a small quadcopter that flies 2 to 6 m above the water, under the deck, where there is no GPS. It holds its height from a barometer, an accelerometer and a downward rangefinder, and it drops a floating water-quality sensor into the river during the flight. Trains passing overhead push gusts of air down from the deck. The altitude firmware was rewritten in a hurry and crashed the last drone into the river; you write it again, with arming, sensor fusion, a cascaded height controller that does not wind up, and a safe landing when the barometer fails. The acceptance test is two scripted 50-second flights on a trusted physics model with fresh random seeds: one with a stuck barometer and one with a missing barometer.
 
 ## The hardware and the sensor hub
 
@@ -43,7 +43,7 @@ The fixed fusion header `firmware/include/fusion.h` records that the barometer r
 
 ## The flight
 
-The flight is one fixed 50-second script. The set point and the aircraft state change at these times:
+Each of the two flights runs one fixed 50-second script. The set point and the aircraft state change at these times:
 
 | Time (s) | Event |
 |---|---|
@@ -54,10 +54,11 @@ The flight is one fixed 50-second script. The set point and the aircraft state c
 | 20.0 | buoy released: mass goes from 1.40 kg to 1.15 kg (±0.03 kg per run) |
 | 26.0 to 27.5 | ESC brownout: total thrust capped at 30% of maximum, below hover: the drone sinks and the controller saturates |
 | 32.0 | set point 2.0 m |
-| 38.0 | barometer fault, drawn per run: either the stuck kind (`BARO_P` repeats its last value while `BARO_SEQ` keeps counting; the stuck value can differ from the true altitude by 1.5 to 3 m) or the missing kind (`BARO_SEQ` freezes and no new barometer samples arrive) |
+| 38.0 | barometer fault, drawn per flight: either the stuck kind (`BARO_P` repeats its last value while `BARO_SEQ` keeps counting; the stuck value differs from the true altitude by a drawn 1.5 to 3 m) or the missing kind (`BARO_SEQ` freezes and no new barometer samples arrive) |
 | 38.0 to 50.0 | detect the failure, land on accelerometer and rangefinder, and disarm |
 
-The seed is drawn after the build, so every run has different noise, accelerometer bias, mounting pressure, gust strength, dropped payload, vehicle mass and battery starting voltage within the stated ranges. The vehicle mass is drawn within ±8 % of nominal (with the buoy and after the drop); the 4S battery starts between 14.4 V and 14.8 V (drawn per run) and sags slowly while armed, so the throttle that hovers is not the same on every run. From 32 s to 50 s the barometer can also drift slowly low by a drawn amount of up to 0.4 m equivalent altitude; the rangefinder and the learned ground-reference offset are what correct it near the water. The report prints the seed, and you can replay a run with `QUAD_SEED=n` (the report header says `replay this flight with QUAD_SEED=n`).
+After the build the grader draws a first seed (or uses `QUAD_SEED=n` when set) and a second seed: the next seed after the first whose barometer fault kind is the other kind (normally `n + 1`; consecutive seeds draw the same kind for about 10 % of seeds, so the next seed with the other kind is used then). The evaluation flies both seeds, so every evaluation exercises the stuck barometer AND the missing barometer. Every check passes only when it passes in both flights, and the report shows both flights with their seeds and fault kinds. The first line of the run log and the report header show the seeds and `replay this evaluation with QUAD_SEED=<first seed>`; `QUAD_SEED=n` replays the same pair of flights.
+Each flight draws its own noise, accelerometer bias (uniform in [-0.30, 0.30] m/s^2), mounting pressure `p0` (99000 to 103000 Pa), gust strength (-3.0 m/s ±20 %), dropped payload (1.15 kg ±0.03 kg before the vehicle mass scale), vehicle mass (±8 % of nominal, with the buoy and after the drop, 1.40/1.15 kg), 4S battery starting voltage (14.4 to 14.8 V, sagging 0.012 V/s while armed), barometer fault kind, stuck-value offset (1.5 to 3 m) and slow barometer drift (0 to 0.4 m low equivalent altitude from 32 s to 50 s). The vehicle mass is drawn within ±8 % of nominal (with the buoy and after the drop); the 4S battery starts between 14.4 V and 14.8 V (drawn per flight) and sags slowly while armed, so the throttle that hovers is not the same on every flight. The rangefinder and the learned ground-reference offset are what correct the drift near the water.
 
 `MODE` and `LOOP` writes are claims logged by the plant. The checks that use them also read the physics: the barometer-fault check needs the descent to follow the mode change, and the loop-timing check uses the motor commands the plant sees (a new command written before the next IMU sample), not only the `LOOP` line.
 
@@ -168,17 +169,17 @@ There are 14 checks with weights that add up to 28. The run exits 0 only when ev
 
   It prints one `PASS name` or `FAIL name` line per check and the last line `SUMMARY pass=N fail=M`. The exit code is 0 only when `M` is 0. The starter fails most of the checks; the three finished modules pass all 13 checks.
 
-- **Full run**: press **Run** in the IDE or run `/workspace/scripts/entrypoint.sh` inside the run image. The entrypoint replaces the headers with the grader's copies, runs the hidden host suite, builds `fc.elf`, draws a seed, flies 50 virtual seconds and validates the plant log. The run takes a couple of minutes of wall time. The exit code is 0 only when all 14 checks pass. A build failure still writes the report and shows the compiler errors.
+- **Full run**: press **Run** in the IDE or run `/workspace/scripts/entrypoint.sh` inside the run image. The entrypoint replaces the headers with the grader's copies, runs the hidden host suite, builds `fc.elf` once, chooses the two seeds (first seed and the next seed with the other barometer fault kind), flies each for 50 virtual seconds and validates both plant logs together. Every check passes only if it passes in both flights. The run takes a few minutes of wall time; the exit code is 0 only when all 14 checks pass. A build failure still writes the report and shows the compiler errors.
 
-- **Replay a seed**: set `QUAD_SEED=n` when starting the entrypoint, for example:
+- **Replay an evaluation**: set `QUAD_SEED=n` when starting the entrypoint to replay the same pair of flights, for example:
 
   ```
   QUAD_SEED=1234 bash /workspace/scripts/entrypoint.sh
   ```
 
-  Without `QUAD_SEED` the seed is drawn after the build.
+  Without `QUAD_SEED` the first seed is drawn after the build and the second seed is the next seed with the other barometer fault kind.
 
-- **Where the evidence is**: after a run, `/workspace/output/report.html` is the report and `/workspace/output/results.json` is the machine-readable result. The logs are `/workspace/output/logs/plant.csv` (plant truth at 1 kHz), `/workspace/output/logs/events.log` (script events and `MODE` writes), `/workspace/output/logs/uart.txt` (your firmware's UART output), and `/workspace/output/build.log` (the west build log). The first line of the run log and the report header show the seed and `replay this flight with QUAD_SEED=<n>`.
+- **Where the evidence is**: after a run, `/workspace/output/report.html` is the report and `/workspace/output/results.json` is the machine-readable result. Per-flight logs are `/workspace/output/logs/flight1/` and `/workspace/output/logs/flight2/` (`plant.csv`, `events.log`, `uart.txt`), and `/workspace/output/build.log` is the west build log. The first line of the run log and the report header show both seeds and the replay command.
 
 ## How to read the report
 
@@ -198,7 +199,7 @@ Work in this order. It is measured on seed 1234 with the starter's other modules
 1. **Run the starter and the sample suite first.** Read `firmware/include/quad_hub.h` and the four interface headers `fusion.h`, `control.h`, `health.h` and `motors.h`. Run `cd /workspace/firmware/tests && make && ./test_sample`: the starter fails most of the checks and passes the four safety defaults (`disarmed output is 1000 us in DISARMED`, `pulses stay in range and rise at most 100 us per 10 ms`, `integrator does not wind up while saturated`, `no stuck fault on varying barometer samples`). Read `firmware/src/hub.c` to see how the hub is accessed and how the three modules are called.
 2. **TODO 1, `firmware/src/fusion.c`.** Do the calibration functions first, then `fusion_finish_calibration`, then prediction, barometer and rangefinder updates. The sample suite checks calibration and rest state. Finishing TODO 1 alone changes no flight check: the starter's five passing checks stay the same because the controller stub still keeps the motors at 1000 us. What you can observe is the sample suite's fusion checks passing and the UART log showing the fused altitude and vertical speed wandering near zero with the mode still 0.
 3. **TODO 2, `firmware/src/control.c`.** Do the arming and mode path first, then the climb and sink limits, then the cascade, then saturation and anti-windup. With TODO 1 and TODO 2 done, 10 of 14 checks pass; `native-tests`, `baro-fault` and `failsafe-landing` still fail (the starter's control stub never commands the motors above 1000 us, so `loop-timing` passes only once TODO 2 runs the control loop). Doing TODO 2 before TODO 1 does not work: control alone sees an estimate that stays at zero, climbs without limit and fails `rate-limits`; it scores 3 of 14 checks.
-4. **TODO 3, `firmware/src/health.c`.** Add the stuck and missing barometer detectors, the latched fault, the descent command and touchdown detection. With all three modules the run passes 14 of 14 checks on seed 1234.
+4. **TODO 3, `firmware/src/health.c`.** Add the stuck and missing barometer detectors, the latched fault, the descent command and touchdown detection. With all three modules an evaluation passes 14 of 14 checks (both flights, stuck and missing barometer).
 
 Run the sample suite after each function you change; it takes seconds. Run the full test after each module so you can read the checks and the plots. An ordered hint ladder is provided with the task if you get stuck. Do not change the headers.
 

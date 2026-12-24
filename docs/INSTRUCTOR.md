@@ -2,7 +2,7 @@
 
 ## What the scenario teaches
 
-The participant writes the altitude firmware of a quadcopter that inspects a railway bridge from below. The acceptance test is one fixed 50-second flight on a trusted physics model with a fresh random seed: calibration, takeoff, a step to 6 m, a downdraft, a payload drop, an ESC brownout, a step back to 2 m and a barometer fault (stuck or missing, drawn from the seed) that forces a failsafe landing.
+The participant writes the altitude firmware of a quadcopter that inspects a railway bridge from below. The acceptance test is two fixed 50-second flights on a trusted physics model with fresh random seeds: one with a stuck barometer and one with a missing barometer. Each flight runs calibration, takeoff, a step to 6 m, a downdraft, a payload drop, an ESC brownout, a step back to 2 m and the barometer fault that forces a failsafe landing; a check passes only if it passes in both flights.
 
 The work covers the core skills of a flight controller:
 
@@ -23,7 +23,7 @@ The header interfaces and `hub.c` are fixed; the participant writes `firmware/sr
 | 3 | `firmware/src/health.c` | Stuck and missing barometer, failsafe descent, touchdown and disarm | 25 min |
 | 4 | all three | Sample suite, full runs, report plots and timeline | 20 min |
 
-The measured order on seed 1234 is 4 of 14 checks (5 of 28 points) with the untouched starter, 4 of 14 after TODO 1 alone (fusion changes no flight check because the control stub keeps the motors at 1000 us), 10 of 14 after TODO 1 and TODO 2, and 14 of 14 with all three modules. Doing TODO 2 before TODO 1 leaves the estimate at zero, scores 3 of 14 and fails `rate-limits`. The sample suite takes seconds and the full run takes one to two minutes, so the participant should run the sample suite after each function and the full run after each module.
+The measured order on seed 1234 is 4 of 14 checks (5 of 28 points) with the untouched starter, 4 of 14 after TODO 1 alone (fusion changes no flight check because the control stub keeps the motors at 1000 us), 10 of 14 after TODO 1 and TODO 2, and 14 of 14 with all three modules. Doing TODO 2 before TODO 1 leaves the estimate at zero, scores 3 of 14 and fails `rate-limits`. The sample suite takes seconds and the full run (two flights) takes a few minutes, so the participant should run the sample suite after each function and the full run after each module.
 
 ## Three mistakes to expect most often
 
@@ -35,7 +35,7 @@ The measured order on seed 1234 is 4 of 14 checks (5 of 28 points) with the unto
 
 - The graded host suite compiles and runs the participant's three `.c` files in its own process with the trusted header copies, and the summary line is bound to a random nonce. A determined participant can still read data from the suite process. The host suite is a gate for honest mistakes, not a hostile-code sandbox; the flight checks, which read only the plant's log, are the ones that resist cheating. On failure, the report's `native-tests` detail shows the first three failed lines with the check name, measured value and limit (no source lines or test inputs).
 - The flight checks read only `plant.csv` and `events.log`. The UART output is shown in the report for debugging and is never graded.
-- One seed is drawn per run after the build, and the noise, accelerometer bias, mounting pressure, gust strength, dropped payload, vehicle mass (±8 %), battery starting voltage, barometer fault kind, stuck-value offset and slow barometer drift all vary with it. The report header and the first line of the run log print the seed and `replay this flight with QUAD_SEED=n`, so a failure can be replayed; a firmware tuned to one seed is not tuned to another.
+- Two flights are run per evaluation: the first seed is drawn after the build (or `QUAD_SEED=n`), the second is the next seed with the other barometer fault kind (normally `n+1`). Each flight varies noise, accelerometer bias, mounting pressure, gust strength, dropped payload, vehicle mass (±8 %), battery starting voltage, barometer fault kind, stuck-value offset and slow barometer drift. The report header and the first line of the run log print both seeds and `replay this evaluation with QUAD_SEED=<first seed>`, so a failure can be replayed; a firmware tuned to one seed or one fault kind does not generalise.
 - The participant's `firmware/tests/` is editable and does not affect the hidden suite. The hidden suite reports failed check names with their measured value and limit (up to the first three lines).
 - Host suite only (not shown by the flight checks): the TAKEOFF -> HOLD mode transition has no effect on the controller output or the plant, so the statement makes HOLD optional and only the host suite checks it; the barometer-delay compensation is a hint (about 2 cm at full climb speed) with no check; and `fusion_set_baro_enabled` after a fault is checked by the host suite directly because the rangefinder dominates near the ground, so keeping the barometer enabled changes the landing by millimetres at most: a stuck barometer offset of ±1.5 to 3 m changes fused altitude by under 5 mm at touchdown and the reference and `baro_not_disabled` both pass `failsafe-landing` on every seed measured (qd06).
 - The plant has one vertical axis and a black-box attitude loop; the scenario does not test horizontal flight or attitude control.
