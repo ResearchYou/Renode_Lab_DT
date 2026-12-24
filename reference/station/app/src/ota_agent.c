@@ -192,13 +192,9 @@ static void handle_offer(const struct sp_offer *o)
     sess.image_id = o->image_id;
     sess.slot = o->slot;
     sess.version = o->version;
+    /* The session size is the OFFER size; the header is checked against it once the first
+     * 1024 bytes are written (handle_data). */
     sess.size = o->size;
-    if (resume >= SP_HEADER_SIZE) {
-        uint32_t actual = header_actual_size(o->slot);
-        if (actual > SP_HEADER_SIZE && actual < sess.size) {
-            sess.size = actual;
-        }
-    }
     sess.offset = resume;
     sess.repeats = 0u;
     sess.last_tx_us = radio_now_us();
@@ -235,10 +231,15 @@ static void handle_data(const struct sp_frame *f)
     }
     new_off = offset + (uint32_t)len;
     sess.offset = new_off;
-    if (new_off >= SP_HEADER_SIZE) {
+    if (offset < SP_HEADER_SIZE && new_off >= SP_HEADER_SIZE) {
         uint32_t actual = header_actual_size(sess.slot);
-        if (actual > SP_HEADER_SIZE && actual < sess.size) {
-            sess.size = actual;
+
+        /* The header's payload_size + 1024 must equal the OFFER size; never shrink or grow
+         * the session to match a lying or truncated image. */
+        if (actual != sess.size) {
+            send_result(image_id, SP_RESULT_TRUNCATED);
+            session_abort();
+            return;
         }
     }
     if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
