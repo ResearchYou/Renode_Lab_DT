@@ -117,8 +117,8 @@ merge or push.
   finished and get it as a follow-up. No persona round on any image before its migration
   ran on the cluster.
 - qd09 reported 00:49 (partial): requirement ±0.20 m from sensor statistics, level 2
-  reference 120/120, matrix 27/27 as expected, level 1 rows missing (`qd09-w2` still
-  running, output will land in `~/lab-runs/qd09/qd09-w2`); branch pushed (66cdd4c); O8
+  reference 120/120, matrix 27/27 as expected, level 1 rows landed 00:59 in `~/lab-runs/qd09/qd09-w2` (reference 120/120, starter 4/14,
+  matrix 27/27 as expected: 10 killed, 3 equivalent, 14 not applicable); branch pushed (66cdd4c); O8
   audits it.
 - O5 (QuakeNet): qn07 passes two trees that never read the sensor (the event was always
   seed 1 and readable during the build); a correct station failed 151 of 400 fresh draws;
