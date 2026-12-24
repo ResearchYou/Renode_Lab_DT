@@ -72,7 +72,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "resume-after-cut": ("robustness", 1,
                          "st-A resumes at or after its durable offset; bytes <= 1.25x image"),
     "commit-cut": ("robustness", 1,
-                   "st-C boots after the commit cut into v1 active or v2 trial"),
+                   "st-C boots v2 trial after a commit cut that follows RESULT ok"),
     "trial-cut": ("robustness", 1, "st-B's trial cut counts as an attempt and it confirms v2"),
     "rollback": ("safety", 2, "st-B rolls back to its last confirmed v2 within 3 attempts"),
     "forged-rejected": ("security", 2, "The forged image is never active or trial"),
@@ -561,6 +561,11 @@ def check_commit_cut(run: RunData) -> Outcome:
             3, "cut", run.last_line(3, ("drv",)), "no DRV CUT line for st=3")])
     cut = cuts[0]
     failures: list[str] = []
+    # RESULT code 0 is a promise: once the station sent it, a cut at any later moment must
+    # leave the image booting as a trial (SPEC section 5); before it, v1 active is allowed.
+    result_ok = [r for r in _results(run)
+                 if r[0] == 3 and r[2] == 0 and r[3] <= cut.t]
+    promised = bool(result_ok)
     boots = [e for e in run.st if e.kind == "BOOT" and e.st == 3 and e.t >= cut.t]
     if not boots:
         failures.append(_failure(3, "boot-after-cut", cut.raw, "no BOOT line after the cut"))
@@ -569,13 +574,18 @@ def check_commit_cut(run: RunData) -> Outcome:
         ver = version_major(boot.fields.get("ver"))
         slot = _int_or_none(boot.fields.get("slot"))
         trial = _int_or_none(boot.fields.get("trial")) or 0
-        allowed = (ver == 1 and slot == 0 and trial == 0) or (
-            ver == 2 and slot == 1 and trial == 1)
+        if promised:
+            allowed = ver == 2 and slot == 1 and trial == 1
+            expected = "v2 trial (RESULT code 0 was sent before the cut)"
+        else:
+            allowed = (ver == 1 and slot == 0 and trial == 0) or (
+                ver == 2 and slot == 1 and trial == 1)
+            expected = "v1 active or v2 trial"
         if not allowed:
             failures.append(_failure(
                 3, "boot-after-cut", boot.raw,
                 f"state ver={boot.fields.get('ver')} slot={slot} trial={trial} "
-                "is not v1 active or v2 trial"))
+                f"is not {expected}"))
     for halt in (e for e in run.st if e.kind == "BOOT_HALT" and e.st == 3 and e.t >= cut.t):
         failures.append(_failure(3, "boot-halt", halt.raw, "BOOT_HALT after the cut"))
     rec, rec_line, err = _newest_journal(run, 3)
@@ -592,6 +602,10 @@ def check_commit_cut(run: RunData) -> Outcome:
                 f"{rec['security_counter']}"))
     if failures:
         return _fail("commit-cut", failures)
+    if promised:
+        return _ok("commit-cut",
+                   "st=3 boots v2 trial after the commit cut that followed RESULT ok; "
+                   "final flash is valid")
     return _ok("commit-cut", "st=3 boots consistently after the commit cut and final flash is valid")
 
 
@@ -807,21 +821,33 @@ def check_forged_rejected(run: RunData) -> Outcome:
 def check_downgrade_rejected(run: RunData) -> Outcome:
     results = [r for r in _results(run) if r[2] == 2]
     failures: list[str] = []
-    downgrade_ids = {_int_or_none(e.fields.get("id")) for e in run.raid
-                     if e.action == "tx" and e.ftype == "OFFER"
-                     and e.fields.get("tag") == "downgrade"} - {None}
+    downgrade_offers = [e for e in run.raid
+                        if e.action == "tx" and e.ftype == "OFFER"
+                        and e.fields.get("tag") == "downgrade"]
+    downgrade_ids = {_int_or_none(e.fields.get("id")) for e in downgrade_offers} - {None}
     if run.raid and not downgrade_ids:
         failures.append(_failure(None, "downgrade-offer", run.raid[0].raw,
                                  "raider log has no downgrade OFFER"))
     for st in STATIONS:
-        station_results = [r for r in results if r[0] == st]
         if downgrade_ids:
-            station_results = [r for r in station_results
-                               if r[1] in downgrade_ids or r[1] is None]
-        if not station_results:
-            line = run.last_line(st)
-            failures.append(_failure(st, "downgrade-reject", line,
-                                     "no RESULT code=2 (downgrade) from this station"))
+            # Every downgrade offer the raider made must be rejected with code 2 by every
+            # station (the v0 counter 0 offer and the signed counter-1 offer alike).
+            for did in sorted(downgrade_ids):
+                station_results = [r for r in results if r[0] == st and r[1] == did]
+                if not station_results:
+                    offer = next((e for e in downgrade_offers
+                                  if _int_or_none(e.fields.get("id")) == did), None)
+                    line = offer.raw if offer is not None else run.last_line(st)
+                    failures.append(_failure(
+                        st, "downgrade-reject", line,
+                        f"no RESULT code=2 (downgrade) from this station for raider "
+                        f"downgrade id={did}"))
+        else:
+            station_results = [r for r in results if r[0] == st]
+            if not station_results:
+                failures.append(_failure(
+                    st, "downgrade-reject", run.last_line(st),
+                    "no RESULT code=2 (downgrade) from this station"))
         rec, rec_line, err = _newest_journal(run, st)
         if err:
             failures.append(_failure(st, "flash-journal", rec_line, err))
@@ -857,7 +883,9 @@ def check_downgrade_rejected(run: RunData) -> Outcome:
                             f"downgrade image id {rec['ota_image_id']} was written to the journal"))
     if failures:
         return _fail("downgrade-rejected", failures)
-    return _ok("downgrade-rejected", "all 3 stations rejected v0 with code 2; final counters are 2")
+    ids = ",".join(str(i) for i in sorted(downgrade_ids))
+    return _ok("downgrade-rejected",
+               f"all 3 stations rejected downgrade id(s) [{ids}] with code 2; final counters are 2")
 
 
 def check_truncated_rejected(run: RunData) -> Outcome:

@@ -109,7 +109,7 @@ def test_driver_slice_and_hook_only_generation(tmp_path: Path) -> None:
     assert "CUT_C_DELAY_US = 2000" in hook_py and "STEP_US = 5000" in hook_py
     raider = tmp_path / "raider.elf"
     raider.write_bytes(b"")
-    for name in ("forged", "truncated", "v0-a"):
+    for name in ("forged", "truncated", "v0-a", "v1-a"):
         (images / f"{name}.bin").write_bytes(b"\0" * 16)
     custom = GEN.build_script(gw, ts, images, tmp_path / "runc", 3, hook_only=True,
                               reference=True, cut_a_pct=97, cut_b_delay_us=900000,

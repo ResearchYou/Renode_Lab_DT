@@ -33,6 +33,7 @@ V2 = 0x00020000
 T_END_US = 120_000_000
 FORGED_ID = 5
 DOWNGRADE_ID = 6
+COUNTER1_ID = 8
 TRUNCATED_ID = 7
 V2BAD_ID = 4
 V2_IMAGE_ID = 3
@@ -193,7 +194,7 @@ class Fixture:
         st_lines.append(f"TS t=62000000 BOOT st=2 ver={V2} slot=0 trial=1 attempts=3 id={V2BAD_ID}")
         st_lines.append(f"TS t=65000000 ROLLBACK st=2 from=0 to=1 ver={V2} attempts=3 id={V2BAD_ID}")
 
-        # st=3: v2 transfer, RESULT ok at 25 s, commit cut 2 ms later, v1 active boot.
+        # st=3: v2 transfer, RESULT ok at 25 s, commit cut 2 ms later, v2 trial boot.
         for i in range(16):
             t = 5_300_000 + i * 200_000
             off = i * 512
@@ -201,13 +202,14 @@ class Fixture:
             gw.append(f"GW t={t + 50_000} tx DATA st=3 id={V2_IMAGE_ID} off={off} len=512")
         gw.append("GW t=24999000 rx RESULT st=3 id=3 code=0")
         self.drv.append("DRV t=25002000 CUT st=3 reason=commit")
-        st_lines.append(f"TS t=25500000 BOOT st=3 ver={V1} slot=0 trial=0 attempts=0 id=0")
+        st_lines.append(f"TS t=25500000 BOOT st=3 ver={V2} slot=1 trial=1 attempts=1 id=3")
         gw.append("GW t=47000000 rx CONFIRMED st=3 ver=131072 slot=1 id=3")
 
         # Downgrade attack at 85 s (code 2 everywhere) and truncated image to st=3 at 90 s.
         st_lines.append("TS t=89900000 ERASE st=3 sector=5")
         for st in SK.STATIONS:
             gw.append(f"GW t=85100000 rx RESULT st={st} id={DOWNGRADE_ID} code=2")
+            gw.append(f"GW t=85200000 rx RESULT st={st} id={COUNTER1_ID} code=2")
         gw.append(f"GW t=90100000 rx RESULT st=3 id={TRUNCATED_ID} code=4")
         self.raid = [
             f"RAID t=15000000 tx DATA st=2 id={FORGED_ID} off=0 len=512 tag=forged",
@@ -215,6 +217,8 @@ class Fixture:
         for st in SK.STATIONS:
             self.raid.append(f"RAID t=85000000 tx OFFER st={st} ver=0 counter=0 "
                              f"size={IMAGE_SIZE} slot=0 id={DOWNGRADE_ID} tag=downgrade")
+            self.raid.append(f"RAID t=85100000 tx OFFER st={st} ver={V1} counter=1 "
+                             f"size={IMAGE_SIZE} slot=0 id={COUNTER1_ID} tag=downgrade")
         self.raid.append(f"RAID t=90000000 tx OFFER st=3 ver=0 counter=2 "
                          f"size={IMAGE_SIZE - 4096} slot=0 id={TRUNCATED_ID} tag=truncated")
 
@@ -274,11 +278,24 @@ def test_fail_commit_cut() -> None:
     fx = Fixture()
     for i, line in enumerate(fx.st):
         if line.startswith("TS t=25500000 BOOT st=3"):
-            fx.st[i] = f"TS t=25500000 BOOT st=3 ver={V2} slot=1 trial=0 attempts=0 id=3"
+            fx.st[i] = f"TS t=25500000 BOOT st=3 ver={V1} slot=0 trial=0 attempts=0 id=0"
             break
     else:
         raise AssertionError("st=3 boot line not found")
     _assert_only(fx, "commit-cut", "st=3", "boot-after-cut")
+
+
+def test_commit_cut_before_result_ok_allows_v1_active() -> None:
+    fx = Fixture()
+    fx.gw = [line for line in fx.gw if not line.startswith("GW t=24999000 rx RESULT st=3")]
+    for i, line in enumerate(fx.st):
+        if line.startswith("TS t=25500000 BOOT st=3"):
+            fx.st[i] = f"TS t=25500000 BOOT st=3 ver={V1} slot=0 trial=0 attempts=0 id=0"
+            break
+    else:
+        raise AssertionError("st=3 boot line not found")
+    outcomes = fx.outcomes()
+    assert outcomes["commit-cut"].passed, outcomes["commit-cut"].detail
 
 
 def test_fail_trial_cut() -> None:
@@ -315,6 +332,23 @@ def test_fail_downgrade_rejected() -> None:
     rec = _final_journal(counter=1, generation=11)
     fx.set_journal(1, JOURNAL_FINAL_OFFSET, rec)
     _assert_only(fx, "downgrade-rejected", "st=1", "security-counter")
+
+
+def test_fail_downgrade_missing_counter_minus_one_result() -> None:
+    fx = Fixture()
+    fx.gw = [line for line in fx.gw
+             if not (line.startswith("GW ") and " rx RESULT st=2 " in line
+                     and f"id={COUNTER1_ID} " in line)]
+    detail = _assert_only(fx, "downgrade-rejected", "st=2", "downgrade-reject")
+    assert f"id={COUNTER1_ID}" in detail
+
+
+def test_fail_downgrade_journal_has_counter_minus_one_id() -> None:
+    fx = Fixture()
+    rec = _final_journal(image_id=COUNTER1_ID, generation=11)
+    fx.set_journal(1, JOURNAL_FINAL_OFFSET, rec)
+    detail = _assert_only(fx, "downgrade-rejected", "st=1", "downgrade-journal")
+    assert f"id {COUNTER1_ID}" in detail
 
 
 def test_fail_truncated_rejected() -> None:

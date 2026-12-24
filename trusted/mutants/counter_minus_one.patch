@@ -1,0 +1,11 @@
+--- a/reference/station/app/src/ota_agent.c
++++ b/reference/station/app/src/ota_agent.c
+@@ -167,7 +167,7 @@
+     }
+     /* Spec-owner decision: the counter must not be lower than the stored one (equal is
+      * accepted; v2-bad carries counter 2 like v2). */
+-    if (o->security_counter < g_boot_state.security_counter) {
++    if (o->security_counter + 1u < g_boot_state.security_counter) {
+         send_result(o->image_id, SP_RESULT_DOWNGRADE);
+         return;
+     }

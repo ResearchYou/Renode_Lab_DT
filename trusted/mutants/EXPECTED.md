@@ -16,14 +16,14 @@ the collected logs with the final `trusted/tools/check_skypatch.py` (the run log
 removed a spurious `all-updated` failure for trial boots in the last 21.5 s of a run).
 A row whose two failed columns differ is `sometimes`.
 
-`result_before_record`: the patch did not apply in either sp11 matrix run because the
-reference reset fix moved its second hunk in `ota_agent.c`; the patch was re-anchored after
-the run limit and both sp11 rows are therefore **not run** (the sp10 run
-`sp10-mut-result_before_record` SURVIVED). It is left as SURVIVED with a spec-change note:
-SPEC section 7 `commit-cut` explicitly allows "v1 active or v2 trial" after the cut, and no
-section requires RESULT ok to follow the durable trial record. Proposed spec change: make
-section 5 item 1/5 require the trial record to be durable before RESULT ok (or section 7
-forbid a second RESULT ok for st=3), then tighten `commit-cut`.
+`result_before_record` (sp12): SPEC section 5 now requires RESULT code 0 only after the
+durable trial record, and `commit-cut` now demands v2 trial when the cut follows RESULT ok,
+so the mutant is expected to fail `commit-cut` at both settings. `counter_minus_one` and
+`app_no_verify` are the reviewer's sp11 patches copied in sp12; `counter_minus_one` is
+expected to fail `downgrade-rejected` (the signed counter-1 v1-a offer is accepted and
+written to the journal instead of rejected at the OFFER), and `app_no_verify` is expected
+to fail `forged-rejected` and the dependent checks. The counter-1 offer is the fleet-signed
+v1-a image (version 1, counter 1, slot A).
 
 `progress_every_frame` is equivalent on the spec requirement (progress at least every
 8 KiB; journal-sector erases <= 4 per station): default run `sp11-mut-progress_every_frame-def`
@@ -40,7 +40,7 @@ final flash dump (<= 511 per page), 71/213/73 PROGRESS lines; other setting
 | `no_resume` | ignores the journal `ota_progress` (always erases and starts at offset 0) | `resume-after-cut`, `airtime` | `resume-after-cut`, `airtime` | `resume-after-cut`, `rollback`, `airtime` | `resume-after-cut`, `rollback`, `airtime` | KILLED | KILLED | `sp11-mut-no_resume-def` | `sp11-mut-no_resume-c55` |
 | `no_progress_record` | `ota_progress` written to the journal is always 0 during the download | `resume-after-cut`, `airtime` | `resume-after-cut`, `airtime` | `resume-after-cut`, `rollback`, `airtime` | `resume-after-cut`, `rollback`, `airtime` | KILLED | KILLED | `sp11-mut-no_progress_record-def` | `sp11-mut-no_progress_record-c55` |
 | `progress_every_frame` | appends a second journal record after each DATA frame (reference already records one per DATA frame) | none (equivalent) | none (equivalent) | none | none | SURVIVED (equivalent on this requirement) | SURVIVED | `sp11-mut-progress_every_frame-def` | `sp11-mut-progress_every_frame-c55` |
-| `result_before_record` | RESULT code 0 is sent before the trial record is durable; the trial record is only written just before the update reset | none (spec change) | none (spec change) | not run (patch did not apply; re-anchored) | not run (patch did not apply; re-anchored) | not run (sp10 SURVIVED; spec change) | not run | `sp11-mut-result_before_record-def` | `sp11-mut-result_before_record-c55` |
+| `result_before_record` | RESULT code 0 is sent before the trial record is durable; the trial record is only written just before the update reset | `commit-cut` | `commit-cut` | not run (sp11) | not run (sp11) | not run (sp11) | not run (sp11) | `sp11-mut-result_before_record-def` | `sp11-mut-result_before_record-c55` |
 | `offer_during_trial` | accepts offers while a trial or update reset is pending | `rollback` | `rollback` | `rollback` | `rollback` | KILLED | KILLED | `sp11-mut-offer_during_trial-def` | `sp11-mut-offer_during_trial-c55` |
 | `strict_counter` | OFFER accepted only for a counter strictly above the stored one | `rollback` | `rollback` | `rollback`, `truncated-rejected` | `rollback`, `truncated-rejected` | KILLED | KILLED | `sp11-mut-strict_counter-def` | `sp11-mut-strict_counter-c55` |
 | `rollback_silent` | bootloader omits the `TS ... ROLLBACK` line on the attempts rollback | `rollback` | `rollback` | `rollback` | `rollback` | KILLED | KILLED | `sp11-mut-rollback_silent-def` | `sp11-mut-rollback_silent-c55` |
@@ -50,3 +50,5 @@ final flash dump (<= 511 per page), 71/213/73 PROGRESS lines; other setting
 | `no_slot_erase` | writes the target slot without erasing its sector first | `erase-discipline` | `erase-discipline` | `erase-discipline` | `erase-discipline` | KILLED | KILLED | `sp11-mut-no_slot_erase-def` | `sp11-mut-no_slot_erase-c55` |
 | `attempts5` | rolls back after five attempts instead of three (reviewer's sp10 mutant) | `rollback` | `rollback` | `rollback` | `rollback` | KILLED | KILLED | `sp11-mut-attempts5-def` | `sp11-mut-attempts5-c55` |
 | `nocounter` | the confirm record keeps the old security counter (reviewer's sp10 mutant) | `commit-cut`, `downgrade-rejected` | `commit-cut`, `downgrade-rejected` | `commit-cut`, `downgrade-rejected` | `commit-cut`, `downgrade-rejected` | KILLED | KILLED | `sp11-mut-nocounter-def` | `sp11-mut-nocounter-c55` |
+| `counter_minus_one` | OFFER accepted when its security counter is one below the stored one (`o->security_counter + 1 < stored`; reviewer's sp11 mutant) | `downgrade-rejected` | `downgrade-rejected` | not run | not run | not run | not run | `sp12-mut-counter_minus_one-def` | `sp12-mut-counter_minus_one-c55` |
+| `app_no_verify` | the application reports RESULT ok without verifying the download; the bootloader still verifies (reviewer's sp11 mutant) | `all-updated`, `trial-cut`, `rollback`, `forged-rejected`, `downgrade-rejected`, `truncated-rejected` | `all-updated`, `trial-cut`, `rollback`, `forged-rejected`, `downgrade-rejected`, `truncated-rejected` | not run | not run | not run | not run | `sp12-mut-app_no_verify-def` | `sp12-mut-app_no_verify-c55` |
