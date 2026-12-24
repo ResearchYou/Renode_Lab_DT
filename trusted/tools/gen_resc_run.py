@@ -140,6 +140,7 @@ CUT_B_US = %(cut_b)d
 CUT_B_DELAY_US = %(cut_b_delay)d
 CUT_C_DELAY_US = %(cut_c_delay)d
 STEP_US = 5000
+USE_LOOP = CUT_B_DELAY_US > 0 or CUT_C_DELAY_US > 2000
 REFERENCE = %(reference)r
 BOOT_TIME_ADDR = 0x%(boot_addr)08X
 BOOT_TIME_MAGIC = 0x%(boot_magic)08X
@@ -193,7 +194,7 @@ def hook_line(line):
             cut_a_done = True
     if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \
             and fields.get("code") == 0 and not cut_c_done and cut_c_at is None:
-        if CUT_C_DELAY_US == 0:
+        if CUT_C_DELAY_US == 0 or not USE_LOOP:
             _cut(3, "commit", t_us)
             cut_c_done = True
         else:
@@ -202,7 +203,7 @@ def hook_line(line):
         if direction == "rx" and ftype == "HELLO" and fields.get("st") == 2 \
                 and fields.get("slot") == 1 and fields.get("ver") == 2 \
                 and not cut_b_done and cut_b_at is None:
-            if CUT_B_DELAY_US == 0:
+            if CUT_B_DELAY_US == 0 or not USE_LOOP:
                 _cut(2, "trial", t_us)
                 cut_b_done = True
             else:
@@ -235,6 +236,9 @@ def run(monitor, drv_path, flash_path):
     cut_c_done = False
     cut_b_at = None
     cut_c_at = None
+    if not USE_LOOP:
+        MON.Parse('emulation RunFor "' + _dur(TOTAL_US) + '"')
+        now_us = TOTAL_US
     while now_us < TOTAL_US:
         delta = STEP_US
         for due in (cut_b_at, cut_c_at):
