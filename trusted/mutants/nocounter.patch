@@ -1,0 +1,12 @@
+--- a/reference/station/app/src/health.c
++++ b/reference/station/app/src/health.c
+@@ -144,9 +144,8 @@
+ int health_confirm(uint8_t slot, uint32_t version, uint32_t image_counter,
+                    const struct sp_boot_state *st)
+ {
+-    (void)st;
+-    if (app_state_record(slot, SP_BOOT_PENDING_NONE, 0u, 0u, image_counter,
++    if (app_state_record(slot, SP_BOOT_PENDING_NONE, 0u, 0u, st->security_counter,
+                          g_boot_state.ota_image_id, g_boot_state.ota_progress) != 0) {
+         printk("APP CONFIRM_FAIL rc=-1\n");
+         return -1;

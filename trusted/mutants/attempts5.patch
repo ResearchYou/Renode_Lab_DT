@@ -1,0 +1,10 @@
+--- a/reference/station/bootloader/boot_select.c
++++ b/reference/station/bootloader/boot_select.c
+@@ -214,7 +214,7 @@
+     }
+     /* Trial boot of st.pending_slot. */
+-    if (st.attempts >= 3u) {
++    if (st.attempts >= 5u) {
+         uint8_t failed = st.pending_slot;
+         uint8_t attempts = st.attempts;
+         uint32_t active_ver = slot_header_version(st.active_slot);
