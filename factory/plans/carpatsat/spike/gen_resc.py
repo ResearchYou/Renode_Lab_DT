@@ -82,6 +82,8 @@ CUT_ANSWERS = ({cut_answers[0]}, {cut_answers[1]})
 MRAM_FLIP = 0x{MRAM_FLIP:08X}
 HOLD_MS = {hold_ms}
 SLICE_MS = {slice_ms}
+COARSE_MS = 20
+FINE_WINDOWS = ((4900, 5600), (39900, 40600))
 TOTAL_MS = {total_ms}
 LOG_PATH = {log!r}
 MON = None
@@ -155,11 +157,20 @@ def hook_line(line):
         except Exception:
             pass
 
+def _dur(ms):
+    return '00:00:%02d.%06d' % (ms // 1000, (ms % 1000) * 1000)
+
+def _in_fine(ms):
+    for lo, hi in FINE_WINDOWS:
+        if lo <= ms < hi:
+            return True
+    return False
+
 def run(monitor):
     global MON, NOW_MS, HELD
     MON = monitor
-    _log("DRV start total_ms=%d slice_ms=%d" % (TOTAL_MS, SLICE_MS))
-    dur = '00:00:%02d.%06d' % (SLICE_MS // 1000, (SLICE_MS % 1000) * 1000)
+    _log("DRV start total_ms=%d coarse_ms=%d fine_windows=%s" % (
+        TOTAL_MS, COARSE_MS, repr(FINE_WINDOWS)))
     while NOW_MS < TOTAL_MS:
         if HELD and NOW_MS >= RELEASE_MS:
             monitor.Parse('mach set "obc"')
@@ -170,9 +181,21 @@ def run(monitor):
             except Exception:
                 pass
             HELD = False
-        monitor.Parse('emulation RunFor "%s"' % dur)
-        NOW_MS += SLICE_MS
-        if NOW_MS % 1000 == 0:
+        step = 1 if _in_fine(NOW_MS) else COARSE_MS
+        bounds = [TOTAL_MS]
+        for lo, hi in FINE_WINDOWS:
+            if lo > NOW_MS:
+                bounds.append(lo)
+            if hi > NOW_MS:
+                bounds.append(hi)
+        nxt = min(bounds)
+        if NOW_MS + step > nxt:
+            step = nxt - NOW_MS
+        if step <= 0:
+            step = 1
+        monitor.Parse('emulation RunFor "%s"' % _dur(step))
+        NOW_MS += step
+        if NOW_MS % 10000 == 0:
             try:
                 print("DRV-PROGRESS t_ms=%d held=%d cuts=%d" % (NOW_MS, 1 if HELD else 0, len(CUTS_DONE)))
             except Exception:
