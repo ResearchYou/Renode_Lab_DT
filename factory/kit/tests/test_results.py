@@ -351,3 +351,49 @@ def test_new_check_and_window_fields_are_additive() -> None:
 def test_window_refuses_a_bad_interval(start: float, end: float) -> None:
     with pytest.raises(ValueError, match="start <= end"):
         Results("demo", "Demo").window("w", start, end)
+
+
+CHECK_TABLE = [{"id": "host-suite", "title": "Host suite", "group": "build"},
+               {"id": "stops", "title": "Stops in time", "group": "safety", "weight": 5},
+               {"id": "extra", "title": "Extra", "required": False}]
+
+
+def stopped(tmp_path, capsys, prepare, stage):
+    results = Results("example", "Example")
+    results.baseline(["stops"])
+    prepare(results)
+    code = results.stop_after(stage, CHECK_TABLE, tmp_path)
+    return code, json.loads((tmp_path / "results.json").read_text()), capsys.readouterr().out
+
+
+def test_a_red_build_ends_the_run_with_the_other_checks_not_run(tmp_path, capsys):
+    code, doc, out = stopped(tmp_path, capsys, lambda r: r.build(False), "build")
+    assert code == 1 and doc["verdict"] == "fail" and doc["void"] is False
+    assert [(c["passed"], c["not_run"], c["detail"]) for c in doc["checks"]] == \
+        [(None, True, "not run because the build failed")] * 3
+    assert doc["score"] == {"earned": 0, "possible": 7, "percent": 0.0}
+    assert doc["task"]["regressions"] == []
+    assert "3 checks not run because the build failed" in doc["summary"] and "not judged" not in doc["summary"]
+    assert "checks=0/3" in out and "verdict=fail" in out
+    page = (tmp_path / "report.html").read_text()
+    assert "not run because the build failed" in page and 'class="check fail"' not in page
+
+
+def test_a_red_host_suite_ends_the_run_and_stopping_does_not_raise_the_score(tmp_path, capsys):
+    def prepare(results):
+        results.check("build", "Builds", True, group="build")
+        results.check("host-suite", "Host suite", False, group="build", detail="3 of 4 cases right")
+
+    code, doc, _ = stopped(tmp_path, capsys, prepare, "host suite")
+    assert code == 1 and [c["passed"] for c in doc["checks"]] == [True, False, None, None]
+    assert doc["checks"][1]["detail"] == "3 of 4 cases right" and "not_run" not in doc["checks"][1]
+    assert doc["score"] == {"earned": 1, "possible": 8, "percent": 12.5}
+
+
+def test_a_run_cannot_be_stopped_at_a_green_stage(tmp_path):
+    results = Results("example", "Example")
+    results.check("host-suite", "Host suite", True)
+    results.check("style", "Style", False, required=False)
+    with pytest.raises(ValueError, match="did not fail"):
+        results.stop_after("host suite", CHECK_TABLE, tmp_path)
+    assert not (tmp_path / "results.json").exists()

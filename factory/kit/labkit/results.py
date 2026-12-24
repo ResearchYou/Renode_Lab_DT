@@ -60,6 +60,11 @@ def _validate_id(kind: str, ident: str) -> None:
         raise ValueError(f"bad {kind} id {ident!r}: use lowercase letters, digits, '_' or '-' (max 64)")
 
 
+def _counts(check: dict[str, Any]) -> bool:
+    """Whether a check's weight is in the total: judged, or not run because an earlier stage failed."""
+    return check["passed"] is not None or check.get("not_run", False)
+
+
 class Results:
     """One run's checks, metrics, series, timeline, logs and build log in schema order."""
 
@@ -82,6 +87,7 @@ class Results:
         self._logs: list[dict[str, Any]] = []
         self._baseline: list[str] | None = None
         self._void: bool = False
+        self._stopped = ""
         self._infra: dict[str, Any] | None = None
 
     def baseline(self, passed_ids: Iterable[str]) -> None:
@@ -159,6 +165,35 @@ class Results:
         if judged is False and (expected or actual):
             print(f"       expected {expected or '(not given)'}, got {actual or '(nothing)'}")
         return judged
+
+    def stop_after(self, stage: str, remaining: Iterable[dict[str, Any]], output_dir: Path,
+                   **write: Any) -> int:
+        """End the run at a red stage: write the results without the emulated run, return 1.
+
+        ``stage`` names what failed as a participant reads it ("build", "host suite").
+        ``remaining`` are the scenario's checks (``id``, ``title``, and ``group``, ``weight``,
+        ``required`` where they differ from the defaults); those already recorded are skipped, so
+        the whole table can be passed. Each is recorded as not run: neither passed nor failed,
+        and its points stay in the total, so stopping early never raises the score.
+        """
+        if self._build["ok"] is not False and not any(c["passed"] is False and c["required"] for c in self._checks):
+            raise ValueError(f"the {stage} did not fail: record the red build or the failed check first")
+        because = f"not run because the {stage} failed"
+        for row in remaining:
+            if row["id"] in self._ids:
+                continue
+            _validate_id("check", row["id"])
+            if row.get("group", "functional") not in GROUPS:
+                raise ValueError(f"unknown check group {row['group']!r}; use one of {', '.join(GROUPS)}")
+            self._ids.add(row["id"])
+            self._checks.append({
+                "id": row["id"], "title": row["title"], "group": row.get("group", "functional"), "passed": None,
+                "weight": row.get("weight", 1), "required": row.get("required", True), "detail": because,
+                "evidence": [], "hint": "", "not_run": True,
+            })
+        self._stopped = because
+        print(f"[NOT RUN] {sum(1 for c in self._checks if c.get('not_run'))} checks {because}")
+        return self.write(output_dir, **write)
 
     def metric(
         self,
@@ -274,7 +309,7 @@ class Results:
         if self._void:
             return False
         return self._build["ok"] is not False and all(
-            c["passed"] for c in self._checks if c["required"] and c["passed"] is not None
+            c["passed"] for c in self._checks if c["required"] and _counts(c)
         )
 
     def _verdict(self) -> str:
@@ -283,7 +318,7 @@ class Results:
         return "pass" if self.passed() else "fail"
 
     def _score(self) -> tuple[int, int, float]:
-        judged = [c for c in self._checks if c["passed"] is not None]
+        judged = [c for c in self._checks if _counts(c)]
         earned = sum(c["weight"] for c in judged if c["passed"])
         possible = sum(c["weight"] for c in judged)
         percent = round(100 * earned / possible, 1) if possible else 0.0
@@ -294,7 +329,7 @@ class Results:
         if self._baseline is None:
             return None
         starter = set(self._baseline)
-        judged = [c for c in self._checks if c["passed"] is not None]
+        judged = [c for c in self._checks if _counts(c)]
         beyond = [c for c in judged if c["id"] not in starter]
         possible = sum(c["weight"] for c in beyond)
         earned = sum(c["weight"] for c in beyond if c["passed"])
@@ -306,7 +341,7 @@ class Results:
             "points_earned": earned,
             "points_possible": possible,
             "percent": round(100 * earned / possible, 1) if possible else 0.0,
-            "regressions": [c["id"] for c in judged if c["id"] in starter and not c["passed"]],
+            "regressions": [c["id"] for c in judged if c["id"] in starter and c["passed"] is False],
         }
 
     def _void_sentence(self) -> str:
@@ -325,7 +360,9 @@ class Results:
         if failed_required:
             noun = "check" if failed_required == 1 else "checks"
             text += f"; {failed_required} required {noun} failed"
-        not_judged = sum(1 for c in self._checks if c["passed"] is None)
+        if self._stopped:
+            text += f"; {sum(1 for c in self._checks if c.get('not_run'))} checks {self._stopped}"
+        not_judged = sum(1 for c in self._checks if not _counts(c))
         if not_judged:
             noun = "check" if not_judged == 1 else "checks"
             text += f"; {not_judged} {noun} not judged"
@@ -425,7 +462,7 @@ class Results:
 
             (output_dir / "report.html").write_text(report_module.render(doc), encoding="utf-8")
         passed_checks = sum(1 for c in self._checks if c["passed"] is True)
-        judged_checks = sum(1 for c in self._checks if c["passed"] is not None)
+        judged_checks = sum(1 for c in self._checks if _counts(c))
         task = doc.get("task")
         if task and task["unknown_baseline_ids"]:
             print(f"labkit: baseline names checks this run does not have: {', '.join(task['unknown_baseline_ids'])}")

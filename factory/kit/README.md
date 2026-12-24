@@ -21,6 +21,7 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `build` | `{ok, seconds, warnings, errors, log_tail}` from the compiler log. |
 | `run` | Free-form `run_info(**fields)` data, e.g. `virtual_seconds`, `renode_exit`. |
 | `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`, plus `expected`, `actual`, `at` and `see` where the validator gave them; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
+| `not_run` (in a check) | `true` when an earlier stage was red and the emulated run did not happen (`stop_after`). `passed` is `null`; the weight stays in `score.possible`. |
 | `metrics` | `[{name, value, unit, group, target}]`. |
 | `series` | `[{id, title, x_label, y_label, step, points, bands}]`; at most 2000 downsampled points. |
 | `windows` | Only when the validator called `window(...)`: `[{label, start, end, checks, detail}]` in virtual seconds. |
@@ -59,6 +60,19 @@ mark the run void with `results.infrastructure_error(text, t=..., events=[...])`
 writes `void: true`, `verdict: "void"` and `passed: false`, and `write()` returns exit code
 3. Not-judged checks show as "not judged" in the report and count neither for nor against
 score, task progress, baseline comparison or regressions.
+
+**A red build or host suite ends the run.** Of 170 failed persona runs, 56 already had a red
+build or host suite and still ran the whole emulation. `stop_after` writes the results at that
+point; the other checks say "not run because the build failed", and the exit code is 1:
+
+```python
+if not suite.check(results, "host-suite", "Host suite"):
+    return results.stop_after("host suite", CHECKS, out)   # CHECKS: [{"id":, "title":, ...}]
+```
+
+**Participant code in the grading container.** `labkit.sandbox` builds and runs it as another
+user, `labkit.hostjudge` judges a host suite from outside its process: see
+[SANDBOX.md](SANDBOX.md).
 
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
