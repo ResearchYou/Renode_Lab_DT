@@ -704,11 +704,9 @@ def test_an_incomplete_log_is_void() -> None:
     ):
         reason = halo_check.void_reason(frames(lines) if lines else "")
         assert reason is not None and words in reason, (words, reason)
-    assert "exit code 1" in (halo_check.void_reason(frames(whole), renode_exit=1) or "")
 
 
-def test_a_flood_or_a_timeout_is_the_firmwares_own_fault() -> None:
+def test_a_flood_is_the_firmwares_own_fault() -> None:
     flood = [hk_line(1, 100_300 + i, 300 + i) for i in range(2000)]
     lines = whole_log()[:-1] + flood + ["HALO_EV t=10010100 drops n=900 peak=16384"]
     assert halo_check.void_reason(frames(lines)) is None
-    assert halo_check.void_reason(frames(whole_log()[:300]), renode_exit=124) is None

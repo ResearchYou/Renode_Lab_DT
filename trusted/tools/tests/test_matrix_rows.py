@@ -44,10 +44,18 @@ def test_a_run_without_a_verdict_is_a_mismatch() -> None:
         assert not ok and line.endswith("MISMATCH")
 
 
+def test_a_run_the_firmware_ended_has_one_line() -> None:
+    rows = matrix_rows.parse_expected("flood L2 FAIL: run-completes\nreference L2 FAIL: none\n")
+    ended = "building\n== checks (clean log)\nrun-completes: FAIL the bus controller did not log its end"
+    assert matrix_rows.compare("flood", rows["flood"], ended)[0]
+    assert not matrix_rows.compare("reference", rows["reference"], ended)[0]
+    assert not matrix_rows.compare("flood", rows["flood"], log())[0]
+
+
 def test_the_real_file_parses_and_uses_the_validators_ids() -> None:
     rows = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text())
     assert "reference" in rows and "starter" in rows
-    assert set(matrix_rows.CHECK_IDS) == {c[0] for c in halo_check.CHECKS}
+    assert set(matrix_rows.CHECK_IDS) == {"run-completes"} | {c[0] for c in halo_check.CHECKS}
 
 
 def test_bad_rows_are_refused() -> None:

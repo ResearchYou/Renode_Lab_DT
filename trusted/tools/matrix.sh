@@ -57,7 +57,7 @@ run_one() { # phase idx
     local p="$1" idx="$2" name="${names[$idx]}"
     local work="$OUT/work/p$p-$name" log="$OUT/logs/p$p-$name.log"
     env LEVEL=2 HALO_PHASE_US="$p" FC_DIR="$W/src-$name" FC_SHARED_BUILD="$W/b-fc-$name" \
-        FC_SRC_SHARED="$W/src-$name" BC_DIR="$W/bc-p$p" WORK="$work" RENODE_TIMEOUT_S=600 \
+        FC_SRC_SHARED="$W/src-$name" BC_DIR="$W/bc-p$p" WORK="$work" \
         bash "$HERE/run_bc.sh" > "$log" 2>&1 || true
     python3 "$HERE/tools/matrix_rows.py" verdict "$name" "$log" > "$OUT/result-p$p-$name.txt" || true
 }

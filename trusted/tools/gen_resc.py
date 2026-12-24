@@ -12,6 +12,7 @@ USART2 goes to its own log file under --out.
 from __future__ import annotations
 
 import argparse
+import secrets
 import shlex
 from pathlib import Path
 
@@ -69,6 +70,9 @@ def build_script(
         "emulation SetGlobalSerialExecution true",
         f'emulation SetGlobalQuantum "{quantum}"',
         f'emulation RunFor "{renode_time(seconds)}"',
+        # labkit's end marker (labkit.resc.Resc.finish): Renode echoes it only when virtual time
+        # got here. The random word keeps text from a console from passing for it.
+        f'echo "LABKIT-END {secrets.token_hex(8)} t={seconds:.6f}"',
         "quit",
     ]
     return "\n".join(lines) + "\n"

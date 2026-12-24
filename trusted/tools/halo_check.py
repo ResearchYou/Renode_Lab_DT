@@ -745,18 +745,14 @@ def check_trace(log: LogData) -> tuple[bool, str]:
     return True, f"{len(log.trace)} reply(s) of {TRACE_EVENTS} recent events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired"
 
 
-def void_reason(text: str, *, renode_exit: int = 0) -> str | None:
+def void_reason(text: str) -> str | None:
     """Why this evidence cannot judge the firmware, or None when it can.
 
-    The BC sends every SYNC and prints an end line with its own loss counters, whatever the FC
-    does. A log without them, or with lost lines, is a fault of the bench. The exceptions are
-    the two the FC can cause: a simulation stopped at the wall-clock limit (exit 124), and lines
-    lost because the FC sent far more frames than the plan asks for. Both are judged as they are.
+    For the log of a run that came to its end (run_end.py decides that first). The BC sends every
+    SYNC and prints an end line with its own loss counters, whatever the FC does. A log without
+    them, or with lost lines, is a fault of the bench, except for lines lost because the FC sent
+    far more frames than the plan asks for: that log is judged as it is.
     """
-    if renode_exit == 124:
-        return None
-    if renode_exit != 0:
-        return f"Renode stopped with exit code {renode_exit}"
     if not text.strip():
         return "no evidence log from the bus controller"
     log = parse_log(text)
@@ -840,13 +836,12 @@ def main() -> int:
     ap.add_argument("log", type=Path, help="bus-controller evidence log")
     ap.add_argument("--results", type=Path, help="write a labkit results.json (in this directory)")
     ap.add_argument("--level", type=int, choices=(1, 2), default=2, help="scenario level (default 2)")
-    ap.add_argument("--renode-exit", type=int, default=0, help="exit code of the simulation")
     args = ap.parse_args()
     text = args.log.read_text(encoding="utf-8", errors="replace")
     checks = run_checks(text, args.level)
     for cid, ok, detail in checks:
         print(f"{cid}: {'PASS' if ok else 'FAIL'} {detail}")
-    void = void_reason(text, renode_exit=args.renode_exit)
+    void = void_reason(text)
     if void:
         print(f"VOID: {void}")
     if args.results is not None:

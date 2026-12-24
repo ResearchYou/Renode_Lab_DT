@@ -12,7 +12,8 @@ start with `#` are comments.
 `verdict` prints `MUTATION <name>: expected FAIL <ids> got FAIL <ids> MATCH|MISMATCH`, and
 MISMATCH with the reason when the log has no complete set of check lines (a failed build or a
 crashed run) or the run was void: a run that judged nothing never matches, not even a row that
-expects no failure. Exit 0 on MATCH, 1 on MISMATCH, 2 on an unknown name.
+expects no failure. The exception is a run the firmware ended: `run-completes` fails and nothing
+else is judged. Exit 0 on MATCH, 1 on MISMATCH, 2 on an unknown name.
 """
 
 from __future__ import annotations
@@ -23,8 +24,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 EXPECTED = Path(__file__).resolve().parent.parent / "mutations" / "EXPECTED"
-CHECK_IDS = ("boot", "hk-deadline", "hk-latency", "hk-consistent", "meteo-fresh", "science",
-             "uplink", "dump-log", "no-safe-mode", "trace")
+CHECK_IDS = ("run-completes", "boot", "hk-deadline", "hk-latency", "hk-consistent", "meteo-fresh",
+             "science", "uplink", "dump-log", "no-safe-mode", "trace")
 
 
 class Row(NamedTuple):
@@ -63,7 +64,7 @@ def compare(name: str, row: Row, log: str) -> tuple[bool, str]:
     if row.sometimes:
         want += " sometimes: " + " ".join(row.sometimes)
     head = f"MUTATION {name}: expected FAIL {want} got "
-    if set(got) != set(CHECK_IDS):
+    if set(got) != set(CHECK_IDS) and got != {"run-completes": "FAIL"}:
         return False, head + "no result (build or run failed) MISMATCH"
     if void:
         return False, head + f"a void run ({void.group(1)}) MISMATCH"

@@ -45,13 +45,16 @@ UNTRUSTED_UID=65534
 UNTRUSTED_GID=65534
 WEST="${WEST_PYTHON:-west}"
 BUILD_TIMEOUT_S=300
-RENODE_TIMEOUT_S=300
+# Processor seconds Renode may use, and the wall clock limit above it. The reference needs at most
+# 194 (docs/INSTRUCTOR.md, section 5). Only the first is ever blamed on the firmware.
+CPU_BUDGET_S=600
+RENODE_TIMEOUT_S=1200
 VIRT_S=10.1
 SCI_N=512
 
 mkdir -p "$OUT"
 rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/fc_console.log" "$OUT/bc_evidence.log" \
-    "$OUT/build.log" "$OUT/renode.log" "$OUT/renode.err"
+    "$OUT/build.log" "$OUT/renode.log"
 if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
     echo "no flight-computer firmware under $FIRMWARE_DIR; using /workspace/firmware_seed" >&2
     FIRMWARE_DIR=/workspace/firmware_seed
@@ -174,11 +177,9 @@ cp "$fc_elf" "$WORK/fc.elf"
 python3 "$HARNESS/tools/gen_resc.py" --fc-elf "$WORK/fc.elf" \
     --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$WORK/dump" --resc "$WORK/halo.resc" \
     --quantum 0.0001 --seconds "$VIRT_S"
-set +e
-timeout "$RENODE_TIMEOUT_S" renode --disable-xwt --console \
-    -e "include @$WORK/halo.resc" < /dev/null >"$WORK/renode.log" 2>"$OUT/renode.err"
+PYTHONPATH=/opt/labkit python3 -P -m labkit.resc run "$WORK/halo.resc" "$WORK/renode.log" \
+    --timeout "$RENODE_TIMEOUT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/run.json"
 renode_status=$?
-set -e
 cp "$WORK/renode.log" "$OUT/renode.log" 2>/dev/null || true
 cp "$WORK/dump/fc-console.log" "$OUT/fc_console.log" 2>/dev/null || true
 cp "$WORK/dump/bc-evidence.log" "$OUT/bc_evidence.log" 2>/dev/null || true
@@ -188,7 +189,6 @@ if [ ! -s "$WORK/dump/bc-evidence.log" ]; then
 fi
 
 python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-    --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --build-log "$OUT/build.log" --renode-exit "$renode_status" \
-    --renode-timeout "$RENODE_TIMEOUT_S"
+    --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --build-log "$OUT/build.log" --run "$WORK/run.json" --fc-elf "$WORK/fc.elf"
 status=$?
 exit "$status"
