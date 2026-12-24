@@ -1,10 +1,13 @@
 --- a/reference/station/bootloader/boot_select.c
 +++ b/reference/station/bootloader/boot_select.c
-@@ -223,7 +223,6 @@
+@@ -223,7 +223,9 @@
                          st.security_counter) != 0) {
              halt("journal");
          }
 -        log_ts_rollback(failed, st.active_slot, active_ver, attempts, st.ota_image_id);
++        (void)failed;
++        (void)active_ver;
++        (void)attempts;
          bl_puts("BL ROLLBACK reason=attempts\n");
          boot_with_fallback(&ops, &st, st.active_slot);
      }
