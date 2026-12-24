@@ -5,11 +5,33 @@
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
 # exits 0 pass, 1 fail, 3 void (the validator's own replay instrument failed; the run could
-# not be judged). A build failure still writes results.json (build not ok) and report.html
-# with the compiler errors. Participant code is built as uid 65534 in /tmp/vc-user; the
-# harness, the scripts, /workspace/output and /tmp/vc are root-owned.
+# not be judged). BMS_PHASE_US (microseconds the participant node n0 starts after the trusted
+# nodes' tick grid, 0..99999) is the trusted phase knob; when unset the entrypoint draws one
+# per run and prints it first, so the run can be replayed with BMS_PHASE_US=<n>. A build
+# failure still writes results.json (build not ok) and report.html with the compiler errors.
+# Participant code is built as uid 65534 in /tmp/vc-user; the harness, the scripts,
+# /workspace/output and /tmp/vc are root-owned.
 set -uo pipefail
 
+# The phase knob is the first line of the run log. An explicit BMS_PHASE_US overrides the
+# draw (0 is the unchanged timeline); the draw is one of 1000 values in steps of the 100 us
+# Renode quantum.
+if [ -n "${BMS_PHASE_US:-}" ]; then
+    PHASE_US="$BMS_PHASE_US"
+    PHASE_SOURCE="BMS_PHASE_US"
+else
+    PHASE_US=$(( ($(od -An -N4 -tu4 /dev/urandom) % 1000) * 100 ))
+    PHASE_SOURCE="drawn"
+fi
+case "$PHASE_US" in
+    ''|*[!0-9]*) echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2; exit 2 ;;
+esac
+if [ "$PHASE_US" -gt 99999 ]; then
+    echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2
+    exit 2
+fi
+export BMS_PHASE_US="$PHASE_US"
+echo "BMS_PHASE_US=$PHASE_US (phase from $PHASE_SOURCE; replay with BMS_PHASE_US=$PHASE_US)"
 python3 -c 'import labkit; print("labkit", labkit.__version__)'
 
 FIRMWARE_DIR=/workspace/firmware
@@ -56,12 +78,12 @@ if [ -f "$WORK/bmu.build.failed" ]; then
     echo "build failed: $reason" >&2
     python3 "$HARNESS/tools/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
         --build-log "$WORK/bmu.build.log" --build-failed "$reason" \
-        --renode-exit "$renode_exit"
+        --renode-exit "$renode_exit" --phase-us "$PHASE_US"
     exit 1
 fi
 
 python3 "$HARNESS/tools/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-    --build-log "$WORK/bmu.build.log" --renode-exit "$renode_exit"
+    --build-log "$WORK/bmu.build.log" --renode-exit "$renode_exit" --phase-us "$PHASE_US"
 status=$?
 if [ "$run_status" -ne 0 ] && [ "$status" -eq 0 ]; then
     status=1

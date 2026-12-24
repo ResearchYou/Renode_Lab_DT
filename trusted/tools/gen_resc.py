@@ -14,6 +14,7 @@ UART4 hub of n1..n5. USART2 of every machine goes to <out-dir>/n<i>.log. Serial 
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ sys.path.insert(0, "/opt/labkit")
 from labkit.resc import Resc  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
+MAX_PHASE_US = 99_999
 ROLE_ADDRESS = 0x080FC000
 BMU, FIRST_CMU, PDU = 0, 1, 5
 CMUS = range(FIRST_CMU, FIRST_CMU + 4)
@@ -33,7 +35,7 @@ SYSTICK_HZ = 168_000_000
 
 
 def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, seconds: float,
-                 out_dir: Path) -> Resc:
+                 out_dir: Path, phase_us: int = 0) -> Resc:
     script = Resc().comment(f"VoltChain trusted run: {seconds:g} virtual seconds")
     # the script runs from its work directory: the board files resolve against the install
     renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
@@ -49,6 +51,11 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
         script.load_elf(str(elf))
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDRESS:08X} {index}")
         script.uart_file("usart2", str(out_dir / f"n{index}.log"))
+        if index == BMU and phase_us > 0:
+            # The phase knob: hold the participant's CPU at reset while the trusted nodes run
+            # for phase_us; unhalted below, its own clock starts then. phase 0 keeps this
+            # script byte-for-byte unchanged (same RunFor, same node logs).
+            script.raw("cpu IsHalted true")
     script.uart_hub("chain01", [(f"n{BMU}", "usart3"), (f"n{FIRST_CMU}", "usart3")])
     # the pdu hub must be created before any chain hub that shares n1 usart1: the latest hub to
     # claim a UART owns it
@@ -63,6 +70,11 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
     script.raw("logLevel 3")
     script.quantum(QUANTUM_S)
     script.serial_execution()
+    if phase_us > 0:
+        script.comment(f"BMS_PHASE_US={phase_us}: trusted nodes start first; the participant n0 CPU starts {phase_us} us later")
+        script.run_for(phase_us / 1_000_000)
+        script.mach_set(f"n{BMU}")
+        script.raw("cpu IsHalted false")
     script.run_for(seconds)
     script.quit()
     return script
@@ -77,6 +89,8 @@ def main() -> int:
     parser.add_argument("--chain", action="store_true", help="only the chain hubs: no PDU link, no physics hub")
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--phase-us", type=int, default=None,
+                        help="microseconds the participant n0 starts after the trusted nodes (default: $BMS_PHASE_US or 0)")
     args = parser.parse_args()
 
     for name, path in (("--cmu", args.cmu), ("--pdu", args.pdu), ("--bmu", args.bmu)):
@@ -84,12 +98,21 @@ def main() -> int:
             parser.error(f"{name}: no ELF at {path}")
     if args.seconds <= 0:
         parser.error("--seconds must be positive")
+    raw_phase = args.phase_us if args.phase_us is not None else os.environ.get("BMS_PHASE_US", "0")
+    try:
+        phase_us = int(raw_phase)
+    except ValueError:
+        parser.error(f"BMS_PHASE_US/--phase-us must be an integer: {raw_phase!r}")
+    if not 0 <= phase_us <= MAX_PHASE_US:
+        parser.error(f"BMS_PHASE_US/--phase-us must be 0..{MAX_PHASE_US}: {phase_us}")
+    args.phase_us = phase_us
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     # output paths are absolute: Renode resolves relative ones against its own cwd
     out_dir = args.out_dir.resolve()
     script = build_script(args.cmu.resolve(), args.pdu.resolve(),
-                          args.bmu.resolve(), args.physics, args.chain, args.seconds, out_dir)
+                          args.bmu.resolve(), args.physics, args.chain, args.seconds, out_dir,
+                          args.phase_us)
     print(script.write(out_dir / "voltchain.resc"))
     return 0
 

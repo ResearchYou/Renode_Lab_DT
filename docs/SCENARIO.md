@@ -243,6 +243,15 @@ records the five physics checks as not judged (`passed: null`, `NOT JUDGED`), ca
 `results.json` and exits 3; the report's first screen says the platform could not judge the
 run. Never a pass and never a fail.
 
+**Trusted phase knob.** `BMS_PHASE_US` (environment of the run, 0..99999, default 0 in
+`gen_resc.py`; the entrypoint draws one of 1000 values 0..99900 in 100 us steps when it is
+unset) holds the participant node n0's CPU at reset while the trusted nodes n1..n5 run for
+that many microseconds, then unhalts it; n0's own clock therefore starts that much later
+relative to the trusted 10 ms physics tick grid. 0 emits the unchanged script and the same
+node logs. It is a property of the stimulus, no check reads it, the entrypoint prints it as
+the first log line and `results.json` stores it under `run.phase_us` (plus a phase event at
+t=0); a rerun with the same `BMS_PHASE_US=n` reproduces the timeline.
+
 ## 9. Trust and anti-cheat
 
 - Evidence comes from n1..n5 only. CMUs log every frame they receive and send, with their
@@ -312,4 +321,5 @@ the participant-surface requirements of the scenario contract.
   the firmware is built in `/tmp`, and `/workspace/output` receives `results.json` and
   `report.html` (a compiler failure still writes both with the error). The run exits 0 pass,
   1 fail, 3 void (the platform could not judge the run; affected checks are not judged); each
-  check's weight is listed in section 8.
+  check's weight is listed in section 8. The entrypoint draws `BMS_PHASE_US` per run and
+  prints it first.

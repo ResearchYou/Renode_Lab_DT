@@ -3,7 +3,7 @@
 
     lab_results.py --dump /tmp/vc/dump --output /workspace/output \
         [--build-log /tmp/vc/bmu.build.log] [--build-failed REASON] \
-        [--renode-exit 0]
+        [--renode-exit 0] [--phase-us 0]
 
 The checks are the 15 lines of trusted/tools/check_bms.py (10 protocol checks and 5 physics
 checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, "/opt/labkit")
-from labkit import Results  # noqa: E402
+from labkit import Results, __version__ as labkit_version  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
@@ -105,6 +105,7 @@ def add_logs(results: Results, dump: Path, output: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--phase-us", type=int, default=0)
     parser.add_argument("--dump", type=Path, default=Path("/tmp/vc/dump"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, default=None)
@@ -112,6 +113,8 @@ def main() -> int:
     parser.add_argument("--renode-exit", type=int, default=0)
     args = parser.parse_args()
 
+    if not 0 <= args.phase_us <= 99_999:
+        parser.error(f"BMS_PHASE_US must be 0..99999: {args.phase_us}")
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="participant")
     # Checks the untouched starter passes (measured: bms09-rv-starter); the report shows
     # progress beyond them. Keep in step with `baseline:` in scenario.yaml.
@@ -120,11 +123,18 @@ def main() -> int:
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
+    # Stimulus property of the run, not read by any check: the participant node n0 starts
+    # BMS_PHASE_US after the trusted nodes' tick grid; 0 is the unchanged timeline.
+    results.run_info(phase_us=args.phase_us, labkit_version=labkit_version)
+    results.event(0.0, "phase",
+                  f"participant n0 starts {args.phase_us} us after the trusted nodes' tick grid "
+                  f"(BMS_PHASE_US={args.phase_us}; replay with BMS_PHASE_US={args.phase_us})")
 
     if not build_ok:
         print(f"build: FAIL {args.build_failed}")
         results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit,
-                         build_error=args.build_failed)
+                         build_error=args.build_failed, phase_us=args.phase_us,
+                         labkit_version=labkit_version)
         build_log = args.output / "bmu.build.log"
         if build_log.is_file():
             results.log("build log", build_log)
@@ -151,7 +161,8 @@ def main() -> int:
         evidence = check_bms.lines_around(args.dump, detail) if passed is False else []
         add_check(results, check_id, passed, detail, evidence)
 
-    run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit}
+    run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit,
+                                  "phase_us": args.phase_us, "labkit_version": labkit_version}
     if infra_detail is not None:
         run_fields["infrastructure_error"] = infra_detail
     if precharge_info:
