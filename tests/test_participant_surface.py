@@ -15,8 +15,7 @@ DOCKERFILE = ROOT / "docker/Dockerfile"
 
 def test_problem_statement_matches_normal_run_scale() -> None:
     problem = (ROOT / "ide/problem/problem.md").read_text(encoding="utf-8")
-    assert "normal Run boots 6 authorized nRF52840 tags" in problem
-    assert "normal Run boots 12 authorized nRF52840 tags" not in problem
+    assert "boots 6 authorized nRF52840 tags" in " ".join(problem.split())
 
 
 def test_public_generator_does_not_expose_seed_derivation() -> None:

@@ -1,0 +1,97 @@
+# Instructor reference: what the grader believes, and how far
+
+`instructor_notes.md` is about running the session; this page is about the grader.
+Checks and thresholds: `SCENARIO.md`. Levels: `../firmware_levels/README.md`.
+
+## Evidence
+
+"Participant" is code in `ghost_protocol.c`. It runs in the child process of the host
+suite and on every tag, the clone and the replay attacker.
+
+| # | Check | Source | Who writes it | Can the participant alter it? |
+| --- | --- | --- | --- | --- |
+| 1 | protocol suite | log and exit status of `suite_judge` | trusted process, root, no participant code | No. The child answers calls over a socket; it can only give wrong answers |
+| 2 | gateways boot | `gateway-N.log` | trusted gateway firmware | No |
+| 3 | fleet discoverable | `gateway-N.log` | trusted gateway firmware | No |
+| 4 | identity rotates | `gateway-N.log` | trusted gateway firmware | No |
+| 5 | clone refused | `gateway-N.log` | trusted gateway firmware | No. Up to gt20 it also read the tag's log; removed |
+| 6 | replay refused | `gateway-N.log`, tag 1 epoch 0 | trusted gateway firmware | No. The attacker sends what `ghost_build_payload` returns; a wrong packet fails the check |
+| 7 | power-cut recovery | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No. The tag's log can only add a failure |
+| 8 | energy | counters printed by `main.c` in `tag-sample.log`, compared with the last flash dump | `main.c` on the tag, same memory as the participant | **Yes**, by writing flash without `state->storage`. See Open |
+| 9 | clean reboot, fresh tag | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No |
+| 10 | no fatal errors | `tag-sample.log`, `gateway-N.log` | kernel and `main.c`; gateways | **Yes**, a tag could stop without the line. It then also fails 3, 4 or 7 |
+
+Two of ten rest on something the participant's code can alter. Up to gt20 there were
+three more: check 1 (counters in its own process), check 5 (it read the tag's log) and
+the old check 9 (one evidence line per boot, which was only about that log).
+
+### Open
+
+- **Check 8.** `redteam/uncounted_writes` programs the flash controller itself and is not
+  counted. Fix, not done because it needs a Renode run to confirm the log format: in
+  `generate_swarm_resc.py`, after tag 1 is created, `sysbus LogPeripheralAccess
+  sysbus.nvmc true`; in the validator, count the writes of 1 to CONFIG (0x504) and the
+  writes to ERASEPAGE (0x508) of that machine, and use them in place of `writes=` and
+  `erases=`. The Zephyr driver enables writing once per `flash_write`.
+- **Order of body and commit word on the tag** (`arch_commit_first`). Same final flash,
+  same counters; only the host suite sees it. The same log would show it.
+- **Tables of known answers.** Code that recognises the suite's fixtures and answers from a
+  table passes check 1. The run uses other seeds, epochs and journals.
+- **Lease renewal** happens after 32 s on air; only a run with
+  `SIMULATION_SECONDS=40 TAG_COUNT=2` judges it on the tag.
+
+## The host suite and memory
+
+Persona round 14 scored 10/10 on gt20 with a wrong SipHash. The object was linked into
+the test program. A static variable of the participant lay below `areas_seen[]` and
+`failures` in .bss; the code scanned upward for `{name, passed, failed}`, moved `failed`
+into `passed` and set the total to 0. The log kept its 59 `[FAIL]` lines and nobody
+read them. A second way, `tests/attacks/libcexit`, left no `[FAIL]` line at all: forged
+log, then `exit(0)` through an address found in the C library.
+
+So reading the log more strictly is not enough, and the judge is now a separate process.
+The validator also fails on any `[FAIL]` line and on a number of `[PASS]` lines other
+than 139. What remains possible inside the child: wrong answers (judged), a crash or a
+hang (named as a failure), printing (marked `[yours]`).
+
+## Limits and margins
+
+18 reference runs on gt20 (sectors 0 to 13, 2 to 12 tags, 8 to 20 s) and the host twin.
+"Margin" is the distance of the reference from the limit, as a share of the limit.
+
+| Limit | Requirement it comes from | Reference | Margin |
+| --- | --- | --- | --- |
+| energy <= 80 units | two records, one erase, 8 advertisements: 2x16 + 40 + 8 | 75 (host twin); 35 on gt20's stimulus | **6 %** |
+| suite: writes <= 252 in 2000 epochs | 2000/16 = 125 records, one spare: 126 x 2 | 250 | **0.8 %** |
+| suite: erases = 1 | 125 records, 102 slots per page | 1 | exact |
+| every full epoch heard (4 in 8 s) | a new identity every 2 s | 4 of 4 in all 18 runs | **0 %** in epochs; about 95 % in packets, one of about 20 is enough |
+| tag 1: 4 epochs | 2 before the cut, 2 full ones after | 5 in all runs | 20 % |
+| replay: 1 refused packet | the attacker's packet is refused | about 50 sent; 27 to 32 replays counted, some of them honest | over 90 % |
+| clone: 1 refused packet | the clone is refused | 55 to 63 | 98 % |
+| resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
+| epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
+| suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
+
+Below 25 %, and why they stay: energy and writes count whole records, and one more
+record (16 units, 2 writes) is exactly the defect they are for. The epoch count is safe
+as long as a gateway hears one packet of twenty.
+
+One timeline: a run draws one history from its sector. Grade with a sector the
+participant does not know, and with two sectors of different parity
+(`arch_rollover_page_one` is right on even ones).
+
+## Void runs
+
+A missing dump or gateway, a gateway that does not build, a crash of Renode or of the
+validator, or a suite without its totals gives exit 3, `RUN VOID` and
+`infrastructure_error` in `results.json` (needs labkit 1.2.0 in the base image). It is
+never a pass, so provoking one gains nothing.
+
+## Is the level at its ceiling?
+
+Yes. In rounds 11 to 14 every honest persona passed without a hint; in round 14 four of
+four at the first judged run. The pseudocode and the lease table give the design away.
+Harder, about the same size: remove the pseudocode, the lease table and the worked
+examples, keep the record format, the word list and three requirements (no epoch twice,
+80 units, any single power cut), and add power cuts inside the erase. Easier: levels 1
+and 2.

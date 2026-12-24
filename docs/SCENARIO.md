@@ -145,38 +145,36 @@ performs one page erase.
 The generated Renode script (`docker/scripts/generate_swarm_resc.py`) is
 deterministic:
 
-1. Every machine is loaded with an erased 8 KiB journal at `0x000FD000`, a
-   provisioned seed/sector/role block at `0x000FF000`, and a unique BLE address.
+1. Every machine is loaded with a journal at `0x000FD000`, a provisioned
+   seed/sector/role block at `0x000FF000`, and a unique BLE address. Tag 1 gets
+   `reset_tag_history` and tag 2 `clean_tag_history` (`ghosttag_journal.py`), both
+   drawn from the sector; the other nodes get blank flash. `FIELD_HISTORY=0` gives
+   every node blank flash, as up to image gt20.
 2. At virtual time 0, 6 authorized tags, 3 observer gateways, and 1
-   unregistered clone boot and advertise/scan.
-3. At virtual second 3 (`emulation RunFor "00:00:03"`), the harness selects
-   `tag-<sector*tag_count+1>` (tag-1 for sector 0), leaves a torn uncommitted
-   slot at page 0 slot 1 after the newest committed record (the power-cut
-   journal fault), dumps tag-1's 8 KiB flash from Renode unmodified
-   (`GT20-JOURNAL-RESET-*`), and executes `machine Reset`. RAM state is lost;
-   the nonvolatile journal remains, so tag 1 must recover from the newest
-   committed record, apply the two-lease uncertain-slot skip (resume epoch 48
-   on the reference instead of 16), and never repeat an emitted epoch.  At the
-   end of the run Renode dumps tag-1's flash again (`GT20-JOURNAL-END-*`) for
-   the validator, which decodes both images and checks the boot epoch, the
-   committed lease records, and the gateway's epoch/EID witness.
+   unregistered clone boot and advertise/scan. Tag 1 finds a record with a bad CRC,
+   skips two leases and fills the last slot of its page.
+3. At virtual second 3 Renode dumps the flash of tag 1 (`GT20-JOURNAL-CUT`), writes
+   the state after a second power cut (other page erased, bytes 0..35 of the next
+   record in slot 0, no commit word), dumps it (`GT20-JOURNAL-RESET`) and executes
+   `machine Reset`. Boot 2 must skip two leases again and erase the torn page. At the
+   end Renode dumps tag 1 (`END`), tag 2 (`CLEAN`) and the clone (`FRESH`).
 4. Immediately after the reset, `replay-0` is created with tag-1's seed and a
    different BLE address and emits the captured epoch-0 payload (`role=replay`)
    for the remaining 5 virtual seconds.
 5. At virtual second 8 (`RunFor "00:00:05"`), the run ends and gateways' UART
    evidence is validated.
 
-The normal 6-tag reference run therefore expects 6/6 tags seen and rotated,
-rogue packets rejected, replay packets rejected, power-cut recovery observed at
-epoch 16, and energy within 80 units. The starter fails the protocol suite and
-prints `GHOST_FATAL state_boot` because its TODOs are incomplete.
+The normal 6-tag reference run therefore expects 6/6 tags seen and rotated, the clone
+and the replay refused, tag 1 at epoch 1680 before the cut and 1728 after it (sector
+0; other sectors have other numbers), and 75 of 80 energy units. The starter fails
+the protocol suite and prints `GHOST_FATAL state_boot` because its TODOs are incomplete.
 
 ## Checks, thresholds, and reasons
 
 The validator (`docker/scripts/validate_swarm.py`) writes `validation.json`
 with these ten check labels; every check must pass. The first label summarizes
 the host protocol suite (`support/tests/test_protocol_contract.c`, 139 checks),
-and the other nine grade the Renode fleet from gateway and tag UART logs. The
+and the other nine grade the Renode fleet from gateway logs, Renode's flash dumps and, for energy and fatal errors, the log of tag 1. The
 process exits 0 only when Renode exits 0 and the validator reports `passed=1`.
 
 ### Host protocol suite
@@ -206,12 +204,12 @@ Failures report `exit=<status>` and the failing areas.
 |---|---|---|
 | all observer gateways boot | `GHOST_GATEWAY_READY` seen from all 3 gateways (`ready=3/3`) | Every observer must be up so sightings are not missing due to a dead gateway. |
 | entire authorized fleet is discoverable | Every expected tag id (6 for `TAG_COUNT=6`, ids `sector*tag_count+1..`) appears in a gateway `GHOST_SIGHT` line | The fleet must be findable; a missing tag means the protocol did not advertise a verifiable packet. |
-| every stable identity rotates on air | Every expected tag has at least one `GHOST_SIGHT ... rotated=1` (an EID change between epochs) | The keyed EID must change each epoch rather than broadcasting a stable identity. |
-| unregistered clone traffic is rejected | Total `rogues > 0` across gateway `GHOST_SUMMARY` lines | The unauthorized clone is transmitting; the gateway must see packets it cannot authenticate and count them as rogues, never as valid tags. |
-| captured authorized traffic is rejected as replay | Total `replays > 0` across gateway summaries | The replay attacker reuses tag-1's valid epoch-0 packet from another address; gateways must count the address/epoch mismatch as replay. |
-| power-cut recovery never reuses a ratchet epoch | Renode's trusted reset/end flash dumps decode to committed records; the post-reset boot epoch, generation, lease_end and recovered flag equal what the reset-flash newest record (plus two-lease skip for the torn slot) requires; the end flash contains the boot's committed lease record and its newest resume epoch covers every post-reset emitted epoch; the gateway saw tag 1 at that epoch with the EID derived from the journal key chain; no emitted epoch repeats; tag evidence has no duplicate lines | The journal is judged from the flash bytes and the gateway's keyed witness, not from the tag's own `recovered=1` claim. |
-| flash and advertising energy stays within budget | Reported `units <= 80` and `>= trusted floor` at every epoch, trusted floor <= 80, where floor = `writes*8 + erases*40 + advertisements` from trusted `main.c` counters; 80-unit budget for the reboot scenario | Prevents self-reported undercounting and enforces the energy cost of journal writes, erases, and advertisements. |
-| one evidence line of each kind per boot | At most one `GHOST_STATE_READY` per tag boot and at most one `GHOST_ENERGY` per epoch in `tag-sample.log` | Stops forged duplicate evidence lines from being merged with trusted lines. |
+| every stable identity rotates on air | Every tag heard at all full epochs of the run (4 in 8 s), consecutive; tag 1 at 2 before the cut and every full one after it | The EID must change every 2 s, not once. |
+| unregistered clone traffic is rejected | `rogues > 0` in the gateway summaries, and a gateway accepted at least one packet of the fleet | The clone transmits; the gateways must refuse it while they accept the fleet. |
+| captured authorized traffic is rejected as replay | A `GHOST_REPLAY` line for tag 1, epoch 0 | Only the attacker sends that packet after second 3. `replays > 0` proves nothing: honest packets in flight at an epoch change are counted too. |
+| power-cut recovery never reuses a ratchet epoch | The whole flash of tag 1 at the cut and at the end equals, byte for byte, what the rules give for the epochs the gateways heard; the first epoch of each boot was heard; no epoch outside the two leases was heard | Flash dumps and gateways are trusted. The tag's own log can only make the check fail. |
+| flash and advertising energy stays within budget | Units of this run (journal at the start subtracted) at most 80 and equal to the count of `main.c`; the count agrees with the records and erases in the last dump; no evidence line twice | See "Open" in `INSTRUCTOR.md`: the counter shares memory with the participant's code. Longer runs get 1 unit per further advertisement and 16 per renewal. |
+| clean reboot and fresh tag store the right lease | The flash of tag 2 and of the clone equals what the rules give for a clean reboot and for blank flash | A firmware that always skips two leases, or takes the last record in address order, is right about tag 1. |
 | no firmware fatal errors | No `FATAL` substring in gateway logs or `tag-sample.log` | A failed boot, Bluetooth init, or state transition must fail the run even if other logs look plausible. |
 
 Additional non-passing evidence conditions: the twin must run (otherwise the

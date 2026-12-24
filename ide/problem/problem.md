@@ -9,6 +9,29 @@ This is an 8-hour firmware hackathon. Edit only
 `firmware/ghost_protocol.c`; the application, header, gateway, Renode scenario,
 and validator are fixed contracts.
 
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| epoch | 2 seconds; one advertisement payload, one key |
+| RAM epoch | the epoch the state emits next |
+| resume epoch | the field of a journal record: the first epoch a later boot may use |
+| lease | 16 epochs that one journal record covers; a tag may only emit epochs of a lease whose record is in flash |
+| lease_end | the first epoch after the current lease, equal to the resume epoch of its record |
+| renewal | the next lease, reserved when the RAM epoch reaches lease_end |
+| committed record | a slot with the right magic, CRC and commit word |
+| torn slot | a slot that is not erased and not a committed record, after a power cut |
+| uncertain slot | a torn or damaged slot where the newest record could have been |
+| clone | a radio that runs your firmware with a seed no gateway knows |
+| twin | the simulated swarm: tags, gateways and attackers in Renode |
+
+## Levels
+
+An image is built for one level; `echo $GHOSTTAG_LEVEL` prints it. Level 1 is TODOs 1
+to 4: the state functions are given and keep nothing in flash, there is no power cut,
+and the three journal checks do not exist. Level 2 is TODOs 5 and 6, with the packet
+part given. Level 3 is all six TODOs. This text describes level 3.
+
 ## Test locally
 
 In the terminal (or in the IDE at `/home/coder/challenge/firmware`), run:
@@ -47,15 +70,32 @@ recovery fixtures than the graded suite).
 
 ## Simulation
 
-The normal Run boots 6 authorized nRF52840 tags, 3 observer gateways, one
-untrusted clone, and one replay attacker. At virtual second 3, Renode resets
-tag 1 without clearing its nonvolatile journal. The replay attacker then emits
-a captured, correctly authenticated epoch-0 packet from a different BLE
-address.
+The normal Run lasts 8 virtual seconds and boots 6 authorized nRF52840 tags, 3
+observer gateways and one clone. The tags do not all start on blank flash:
 
-The gateway knows the authorized fleet seeds. It must see and rotate every tag,
-reject the untrusted clone, reject the replay, and observe tag 1 resume without
-reusing an epoch.
+- tag 1 has been in use and lost power before. One page is almost full: its slot 100
+  is a record with a bad CRC, slot 101 is erased, and earlier slots may be torn. Which
+  page it is, and where the older torn slots are, depends on the city sector;
+- tag 2 has been in use, went through two page rollovers and was switched off
+  cleanly;
+- tags 3 to 6 and the clone start on blank flash.
+
+At second 3 tag 1 loses power (its log calls the time before it boot 1). It comes
+back, starts to reserve its lease, and loses power again after bytes 0..35 of the
+record and before the commit word. Then it boots once more: boot 2. Renode does this
+to the flash directly; your code runs in boot 1 and boot 2.
+
+Also from second 3, the replay attacker sends a captured, correctly authenticated
+epoch-0 packet of tag 1 from a different BLE address.
+
+The gateways know the seeds of the fleet. They must hear every tag in every full
+epoch, refuse the clone and refuse the replay. A packet with the wrong flags byte is
+refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.
+
+At the power cut and at the end Renode prints the flash of tag 1, and at the end the
+flash of tag 2 and of the clone. The graded run compares these dumps byte for byte
+with the journal the rules below produce. What your tag prints cannot make those
+checks pass.
 
 ## Fixed 28-byte packet
 
@@ -146,26 +186,15 @@ so the bytes `ed 17 11 c0`) in a separate final 4-byte `storage.write` to bytes
 `36..39` of the same slot. A missing commit, bad CRC, bad magic, or half-written body
 is invalid.
 
-Reserve leases of 16 epochs. Before emitting from a fresh state, persist the
-key and epoch immediately after the lease. On clean recovery, resume from that
-future epoch and reserve another lease before emitting. If a non-erased invalid
-record exists after the newest valid record, conservatively advance two lease
-widths before reserving again. This prevents reuse even when a torn or
-corrupted record hid its generation and resume epoch.
+The rules are the pseudocode below. The reasons for them:
 
-Append after the newest record. When its page is full, erase the other page and
-continue at its first slot. Never erase the page containing the newest valid
-record before its successor is durable. A torn or invalid slot is never written
-again (flash cannot turn its 0 bits back into 1): the next record goes into the
-first erased slot after it. Every slot including the last one of a page can hold
-a record; when no erased slot follows on that page, the next record goes to slot 0
-of the other page after that page is erased, as the pseudocode says.
-
-Glossary: the *resume epoch* is the field stored in a record, the first epoch a
-later boot may use. The *RAM epoch* is the epoch the state emits next. They
-differ when a lease is reserved: the new record stores resume epoch E + 16
-while the RAM epoch is still E, and after a clean reboot the RAM epoch resumes
-at the stored value.
+- a record is written before the epochs it covers are emitted, so a power cut can
+  waste epochs but never repeat one;
+- an uncertain slot may have been the newest record, with a lease already in use and
+  its numbers unreadable; skipping two leases (32 epochs) is enough in every case;
+- the page with the newest committed record is never erased before its successor is
+  in flash;
+- a torn slot is never written again, because flash cannot turn a 0 bit back into 1.
 
 Worked example, exactly as the reference behaves:
 
@@ -175,8 +204,11 @@ Worked example, exactly as the reference behaves:
   32);
 - after a clean reboot whose newest valid record stores resume epoch 32, the RAM
   epoch is 32 and it writes record 3 (resume epoch 48) before advertising;
-- if a non-erased invalid slot follows that newest valid record (resume epoch
-  32), the RAM epoch is 32 + 2 x 16 = 64 and it writes resume epoch 80 first.
+- if that newest record is in slot 1 and slot 2 is torn, slot 2 is uncertain: the
+  RAM epoch is 32 + 2 x 16 = 64 and record 3 goes into slot 3, the first erased slot,
+  with generation 3 and resume epoch 80;
+- a torn slot before the newest record is not uncertain. If slot 0 is valid, slot 1
+  torn and slot 2 the newest record, a boot does not skip.
 
 ### Lease rules as a table
 
@@ -223,8 +255,7 @@ reserve a lease:
     generation = generation + 1, lease_end = next
 ```
 
-A journal page has 102 slots of 40 bytes (4080 bytes) followed by a 16-byte
-erased tail; the second page has the same layout one page later:
+The two pages in flash:
 
 ```text
 page 0 (base 0)                                              page 1 (base 4096)
@@ -296,9 +327,9 @@ offset 30: 5f 11 3d da 2e 28 ed 17 11 c0
 errors, including an unused `static` function and a function used before its
 declaration.
 
-For debug output, `printf` from `<stdio.h>` works in both builds. Native lines
-appear in the run log with the test output; the first tag's lines appear in
-`output/tag-sample.log`. Use integer formats: the tag firmware prints `%f` as
+For debug output, `printf` from `<stdio.h>` works in both builds. In the run log the
+native suite's own lines start with `[suite]` and yours with `[yours]`; the first
+tag's lines appear in `output/tag-sample.log`. Use integer formats: the tag firmware prints `%f` as
 `*float*`. The tag's main thread stack is `CONFIG_MAIN_STACK_SIZE` bytes
 (`3072` in `firmware/prj.conf`), so a 4096-byte flash page cannot be copied into
 a local array; read or decode one 40-byte slot at a time.
@@ -321,8 +352,8 @@ The four contract files `CMakeLists.txt`, `prj.conf`, `main.c` and
 only `firmware/ghost_protocol.c` may change. A changed contract file stops the
 run before anything is built and prints the diff.
 
-Before the native suite links your file, it compiles `ghost_protocol.c` alone
-and refuses the object, with the reason, if it:
+Both objects, the native one and the one for the tag, are inspected before anything
+runs. An object is refused, with the reason, if it:
 
 - has a section other than code, data, read-only data and unwind tables (no
   constructors, destructors, `.init_array` or custom sections);
@@ -334,8 +365,15 @@ and refuses the object, with the reason, if it:
   `putchar`, `fputs`, `fputc`, `fwrite`, `fflush`, `snprintf`, `sprintf`;
 - contains inline assembly.
 
+The native suite runs your object in a process of its own and calls it from outside.
+Every `ghost_state_boot` gets a new process, so a static variable is lost at a reboot,
+as on the tag. A crash, an exit, or a call that takes more than 10 s is reported as a
+failed check with the name of the function; the suite may take 300 s in total.
+
 `firmware/tests/test_protocol.c` is a small sample; the graded native suite runs
-139 checks and prints every area and check name. In the sample, a failing
+139 checks and prints every area and check name. The two suites are different
+programs: their area names (`torn body recovery` in the sample, `torn writes` in the
+graded suite) and their numbers of checks do not match. In the sample, a failing
 known-answer check prints the expected and the got value on the next line; in
 the graded suite a failing check prints its area, its name and `mismatch`, not
 the expected value. The sample has one torn-body and one page-rollover test,
@@ -359,10 +397,7 @@ but the run itself still fails.
 
 The native suite checks all 64 SipHash vectors, an exact ratchet vector, an
 exact 28-byte packet, every one-byte tamper, torn body writes, torn commits,
-CRC corruption, reboot recovery, and 2000-epoch endurance. A failing
-known-answer check prints the expected and the got value on the next line in
-the sample suite; the graded suite prints its area, its name and `mismatch`
-without the expected value.
+CRC corruption, reboot recovery, and 2000-epoch endurance.
 
 The runtime energy formula is fixed:
 
@@ -376,14 +411,20 @@ counts every record ever written (it survives reboots) and advertisements
 counts this boot. The run counts flash writes and erases itself and compares
 them with what the firmware reports.
 
-The reboot scenario must stay at or below 80 units. The 80-unit budget is
-checked on the twin at every boot, from the `units=` line `main.c` prints;
-the 2000-epoch fixture checks write and erase counts instead. `main.c` counts
+Tag 1 must stay at or below 80 units in the run. Only what it spends in the run
+counts: the run subtracts the records and erases its flash already held at the start,
+so `units=` in `output/tag-sample.log` is a much larger number than the one in the
+result. The reference uses 75: two records (32), one page erase (40) and three
+advertisements since the last boot. A third record would cost 16 more and exceed the
+budget. In the 2000-epoch fixture the suite checks write and erase counts instead. `main.c` counts
 advertisements itself and passes the count to `ghost_state_energy_units`, so the
 state does not need to store them. Across 2000 sequential
 epochs the reference writes 1 boot record + 124 renewals = 125 records = 250
 writes (the limit is 252) and erases exactly one page, when the 102 slots of
 the first page are full.
+
+A check that says `NOT JUDGED`, and a result `RUN VOID`, mean that the simulation or
+the grader failed, not your code: such a run does not count, start it again.
 
 Passing native tests is necessary but not sufficient. The final output must
 include:
