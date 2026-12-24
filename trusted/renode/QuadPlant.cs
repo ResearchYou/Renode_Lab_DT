@@ -205,6 +205,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             haveSpare = false;
             spare = 0;
 
+            // Times of the barometer events (ms). They come from a generator of their own, so the
+            // noise stream of a seed does not depend on them. A firmware that acts on the clock
+            // instead of the sensor is early or late.
+            var eventRandom = new Random(Seed ^ EventSeedMask);
+            stuckTick = 30500 + (ulong)(FaultSpreadTicks * eventRandom.NextDouble());
+            missingTick = 38000 + (ulong)(FaultSpreadTicks * eventRandom.NextDouble());
+            holdTick = 10500 + (ulong)(1000.0 * eventRandom.NextDouble());
+            gapTick = 22500 + (ulong)(1000.0 * eventRandom.NextDouble());
+
             z = 0;
             vz = 0;
             massKg = MassWithBuoyKg * massScale;
@@ -403,17 +412,27 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(!baroMissing)
                 {
-                    baroSeq++;
-                    if(baroStuck)
-                    {
-                        baroP = baroStuckVal;
-                    }
-                    else
+                    var fresh = baroStuckVal;
+                    if(!baroStuck)
                     {
                         var delayed = tick >= BaroDelayTicks ? zHistory[(int)(tick - BaroDelayTicks)] : 0.0;
-                        baroP = EncodeBaro(p0 - PaPerM * (delayed + DriftAtTick(tick)) + Gaussian() * BaroNoisePa);
+                        fresh = EncodeBaro(p0 - PaPerM * (delayed + DriftAtTick(tick)) + Gaussian() * BaroNoisePa);
+                        if(fresh == baroP)
+                        {
+                            // Only a hold or the fault repeats a value (1/16 Pa is 5 mm).
+                            fresh++;
+                        }
+                        if(tick >= holdTick && tick < holdTick + HoldSamples * BaroDivider)
+                        {
+                            fresh = baroP; // the sensor returns its last conversion three more times
+                        }
                     }
-                    pendingStatus |= StatusBaro;
+                    if(baroStuck || tick < gapTick || tick >= gapTick + GapSamples * BaroDivider)
+                    {
+                        baroSeq++;
+                        baroP = fresh;
+                        pendingStatus |= StatusBaro;
+                    }
                 }
             }
             if(tick % RangeDivider == 0)
@@ -570,6 +589,31 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 ApplyScriptEvent(scriptIndex);
                 scriptIndex++;
             }
+            var timeUs = (long)tick * 1000L;
+            if(tick == holdTick)
+            {
+                LogScriptEvent(timeUs, "baro_hold", "3");
+            }
+            if(tick == gapTick)
+            {
+                LogScriptEvent(timeUs, "baro_gap", "0.460");
+            }
+            if(tick == stuckTick && !baroFaultMissing)
+            {
+                baroStuck = true;
+                var zStuck = z + baroStuckOffsetM;
+                if(zStuck < 0.0)
+                {
+                    zStuck = 0.0;
+                }
+                baroStuckVal = EncodeBaro(p0 - PaPerM * (zStuck + DriftAtTick(tick)));
+                LogScriptEvent(timeUs, "baro_stuck", "0");
+            }
+            if(tick == missingTick && baroFaultMissing)
+            {
+                baroMissing = true; // BARO_SEQ is frozen from here on
+                LogScriptEvent(timeUs, "baro_missing", "0");
+            }
         }
 
         private void ApplyScriptEvent(int index)
@@ -610,31 +654,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 brownoutActive = false;
                 LogScriptEvent(timeUs, "brownout_end", "0");
                 break;
-            case 7: // 30.5 s: stuck barometer fault during the 6 m hold
-                if(!baroFaultMissing)
-                {
-                    baroStuck = true;
-                    var zStuck = z + baroStuckOffsetM;
-                    if(zStuck < 0.0)
-                    {
-                        zStuck = 0.0;
-                    }
-                    baroStuckVal = EncodeBaro(p0 - PaPerM * (zStuck + DriftAtTick((ulong)tick)));
-                    LogScriptEvent(timeUs, "baro_stuck", "0");
-                }
-                break;
-            case 8: // 32.0 s: set point 2.0 m
+            case 7: // 32.0 s: set point 2.0 m
                 rcSeq++;
                 setpointMm = 2000;
                 pendingStatus |= StatusRc;
                 LogScriptEvent(timeUs, "setpoint", "2000");
-                break;
-            case 9: // 38.0 s: missing barometer fault (frozen BARO_SEQ)
-                if(baroFaultMissing)
-                {
-                    baroMissing = true;
-                    LogScriptEvent(timeUs, "baro_missing", "0");
-                }
                 break;
             }
         }
@@ -727,8 +751,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double BaroDriftMaxM = 0.4;
         private const double BaroDriftStartS = 32.0;
         private const double RunSecondsEndS = 50.0;
+        private const int EventSeedMask = 0x2D5A17;
+        private const double FaultSpreadTicks = 400.0; // the faults start 0 to 0.4 s after 30.5 and 38.0 s
+        private const ulong HoldSamples = 3;  // one repeat fewer than HEALTH_STUCK_SAMPLES
+        private const ulong GapSamples = 22;  // 0.46 s between two samples, below HEALTH_MISSING_TIMEOUT_S
         private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq";
-        private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 30500, 32000, 38000 };
+        private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 32000 };
 
         private readonly IMachine machine;
         private readonly LimitTimer physicsTimer;
@@ -746,6 +774,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private double baroStuckOffsetM;
         private double baroDriftM;
         private bool baroMissing;
+        private ulong stuckTick;
+        private ulong missingTick;
+        private ulong holdTick;
+        private ulong gapTick;
         private uint baroStuckVal;
         private uint motorSeq;
         private double z;
