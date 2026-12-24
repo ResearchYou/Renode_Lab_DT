@@ -134,7 +134,9 @@ with the fleet public key compiled in), the bootloader skeleton (clock-free, no 
 `jump_to(slot_base)` provided), the app's main loop, sensor task and console.
 
 1. `ota_agent.c`, `ota_on_offer()`/`ota_on_data()`: accept an offer only for the inactive
-   slot and a higher security counter; erase the target slot's sector before the first
+   slot and a security counter not lower than the stored one (equal is accepted: `v2-bad`
+   carries counter 2 like v2; decided after sp09), and none at all while a trial or a reset
+   is pending; erase the target slot's sector before the first
    write (and only then); write DATA at its offset; persist progress (`ota_progress` in the
    boot-state journal at least every 8 KB) so a reboot resumes; retries and abort rules of
    section 4.
@@ -190,7 +192,7 @@ Times marked ~ follow the stations; the driver logs the exact virtual time of ev
 | `downgrade-rejected` | security | v0 rejected with code 2 everywhere; security counters in the final dumps are 2 |
 | `truncated-rejected` | security | the truncated image never becomes trial |
 | `erase-discipline` | flash | no station erases a slot it is running from; journal sectors erased <= 4 times per station |
-| `airtime` | efficiency | total radio bytes per station <= 1.5 x image size + 4 KB |
+| `airtime` | efficiency | total radio bytes per station <= 1.5 x image size + 4 KB, summed over the distinct images the gateway offered to that station (st-B gets two; changed in sp10) |
 | `no-halt` | robustness | no station ever logs `BOOT_HALT` or stops answering STATUS for more than 25 s |
 
 Every check names the station, the event and the evidence line when it fails (the GhostTag
@@ -218,6 +220,15 @@ Image 32 KiB (decided after sp-07; a 62 KiB image made a full shift 230 virtual 
 the two extra images is modelled at 129 virtual s, about 221 s of wall. Limits that follow:
 `airtime` 53,248 bytes per station, `resume-after-cut` 40,960 bytes. Verifying both slots at
 boot costs 180 virtual ms: affordable on every boot.
+
+Reference station (sp09, a82a80a): bootloader 8,708 bytes of 16,384, app 29,548 bytes of
+31,744 per slot. Winter without the raider: 8 of 11 checks, 120 virtual s in 175 to 201 s of
+wall, peak 0.97 GiB; st-A cut at 30.8 s (offset 13,456), st-C at its commit at 66.0 s, st-B
+at its first trial HELLO at 66.6 s; `v2-bad` goes to st-B once the gateway has its CONFIRMED
+(about 70 s), the rollback is complete at about 103 s. Radio bytes: 39,853, 75,702 (two
+images) and 41,380. `sys_reboot` restarts the bootloader in Renode 1.16.1 with flash kept;
+the driver's cut fills RAM with 0xA5. A bootloader `.bss` that reaches into sector 1 is
+zeroed over the journal by the ELF reload at every reset: keep it small.
 
 ## 10. Implementation tasks (DeepSeek)
 

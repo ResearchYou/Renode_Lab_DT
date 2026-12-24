@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 07:16 (relay time).
+Last update: 2026-12-24 08:55
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -67,9 +67,13 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 |---|---|---|---|---|---|
 | vg03 VanGate: four unexercised requirements, lost frame, UDS tester and server | FEP | `ce77c3f3-d7ed-4adb-b949-60706a6b3949` | 05:58 | 230 min, 110 runs (one run at a time until 07:30) | `w11-vg03.txt`, `~/lab-reports/20261224/vg03.md` |
 | ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
-| sp09 SkyPatch: reference station (journal, trial boot, rollback, update over the radio, winter without the raider) | FEP | `8e0c23d1-c7d2-42c1-9f78-a5ef484c349e` | 06:16 | 230 min or 10:40, 60 runs | `w12-sp09.txt`, `~/lab-reports/20261224/sp09.md` |
+| sp10 SkyPatch: grader repairs from the sp09 review (airtime limit per image, false OFFER size removed, bad image runs the health gate), cut-point sweep, 13-mutant matrix | FEP | `5afae158-c74c-4931-9649-42869b98109f` | 08:50 | 10:40, 60 runs (two at a time, 2 GiB) | `w13-sp10.txt`, `~/lab-reports/20261224/sp10.md` |
 | qd06 UnderDeck: matrix survivors, mass drawn per run, numbers in host-suite failures (P1-P3 from persona round 1) | FEP | `1efccfcf-0ee7-4ba0-a6a1-0659f02da11b` | 06:38 | 230 min or 10:40, 170 runs (two at a time) | `w11-qd06.txt` + `w11-qd06-add.txt`, `~/lab-reports/20261224/qd06.md` |
 | aql14 AquaLine: stale-mirror mutant, chlorine requirement, B4, B5, statement items P1-P4 from persona round 4 | FEP | `17355e34-01e4-4b60-af0f-57897758a083` | 06:45 | 230 min or 10:40, 120 runs (two at a time) | `w11-aql14.txt` + `w11-aql14-add.txt`, `~/lab-reports/20261224/aql14.md` |
+
+sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
+runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
+of 11 without the raider. Next after sp10: sp11 (raider), then the starter split.
 
 Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
 (`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is
@@ -103,7 +107,7 @@ no worker is on the metered provider now.
 
 To write: qd07 (UnderDeck size: two levels or a starter that gives more; numbers in the
 interface comments; stale `renode/` notes; report plots), hc13 (HALO phase sweep,
-`raw_science` row, baseline declaration), sp10 after sp09 (raider), vg04 after vg03.
+`raw_science` row, baseline declaration), sp11 after sp10 (raider), vg04 after vg03.
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to

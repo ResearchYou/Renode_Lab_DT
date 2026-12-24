@@ -2023,3 +2023,47 @@ persona round 1 (3 of 6) and AquaLine round 4 (6 of 6) run and written up; five 
 dispatched (vg03, ps10, sp09, qd06, aql14). Nothing new can start: six streams are in use
 and work started now would cross the token's end at 11:04.
 
+### sp09 review (reported 07:35, accepted 08:47, pushed a82a80a)
+
+Worker's result: reference station with journal, trial boot, rollback and the update over the
+radio; six Part A probe runs PASS; winter `sp09-winter4` 8 of 11 (the three raider checks
+fail, no raider yet), wall 174.6 s, bootloader 8,708 B, app 29,548 B per slot; 9 C and 89
+pytest. Report `~/lab-reports/20261224/sp09.md`.
+
+Reviewer runs (`~/lab-runs/sp09rv/`, the winter command on trees made from a82a80a,
+predictions written before the runs):
+
+| Run | Change | Predicted | Result |
+|---|---|---|---|
+| `headb` | none | the worker's eight PASS | exit 0, the same eight PASS, every number equal (resume at 13,456, 33,696 B, airtime 39,853 / 75,702 / 41,380, cuts at 30.777, 65.999, 66.584 s) |
+| `noattempts2` | bootloader does not raise `attempts` before the trial jump | FAIL `trial-cut`, `rollback` | exit 1, FAIL `trial-cut` ("attempts 0 not above 0") and `rollback` ("no ROLLBACK line after v2-bad") |
+| `restart0b` | same image id starts again at offset 0 with an erase | FAIL `resume-after-cut`, `airtime` uncertain | exit 1, FAIL `resume-after-cut` (restart at 0, DATA 47,152 > 40,960) and `airtime` (54,553 > 53,248) |
+| `confirmnow` | `health_poll` confirms without sensor and STATUS | SURVIVES (wrong) | exit 1, FAIL `trial-cut` and `rollback`: it confirms before the trial cut, the CONFIRMED frame is lost in the cut, the gateway never offers `v2-bad` |
+
+My prediction for `confirmnow` was wrong about the verdict and right about the hole: the
+`SP_APP_BAD` build never calls `health_poll()`, so no gate can confirm `v2-bad`; the mutant
+is caught by the timing of the trial cut, and `rollback` fails without `v2-bad` having been
+offered. Second defect, read in the diff: the gateway announces 69,632 bytes for the 32,768
+byte `v2-bad` (`SP_V2BAD_OFFER_SIZE`) so that the reference passes `airtime`, whose limit
+assumes one image per station while st-B gets two. Both go to sp10 (airtime limit summed
+over the distinct images the gateway offered, padding removed, the bad image runs the gate
+with a dead sensor), with a cut-point sweep of the reference and a 13-mutant matrix. The
+raider is sp11.
+
+Decided for the spec: the security counter rule is "not lower than the stored one" (equal
+accepted, as `v2-bad` carries counter 2 like v2); a station ignores offers while a trial or
+a reset is pending.
+
+Runner: `headb` and `restart0b` are second submissions. The first ones (and `noattempts`)
+waited for the namespace quota for their whole `--timeout`, were then created into the full
+namespace and ended as `status: timeout` without a container. Fixed in 729b89a: the wait
+has its own one-hour limit and ends as `status: error:quota`; WORKERS.md says how to read
+it. The quota that runs out is memory (22 GiB): the winter asked for 6 GiB and peaks at
+0.97 GiB, so sp10 asks for 2 GiB.
+
+sp10 dispatched 08:50 on the engine (probe 0.2 s, five streams before it), uuid
+`5afae158-c74c-4931-9649-42869b98109f`, stop 10:40, brief `w13-sp10.txt`.
+VoltChain round 1 so far: Andrei Ionescu passed on run 6 (SUS 77.5), Cristian Neagu out of
+time at 08:32 (614 lines in one block of 245 charged minutes, runs 10, 14, 14 of 15, one
+hint, SUS 30.0), Ana Georgescu in session; `chain.conc` is 1.
+
