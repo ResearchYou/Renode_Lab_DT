@@ -145,6 +145,34 @@ def test_scenario_yaml_lists_the_checks_of_the_report() -> None:
     assert sorted(listed) == sorted(ids)
 
 
+def test_the_statement_names_every_check_with_its_weight_and_every_evidence_field() -> None:
+    source = (s.TOOLS / "lab_results.py").read_text()
+    weights = set(re.findall(r'"([a-z0-9-]+)": \(\s*"([a-z]+)", (\d)', source))
+    statement = (ROOT / "ide/problem/problem.md").read_text()
+    assert set(re.findall(r"^- `([a-z0-9-]+)` \(([a-z]+), weight (\d)\)", statement,
+                          re.M)) == weights
+    assert f"(of {sum(int(w) for _i, _g, w in weights)})" in statement
+    line = replay.evidence_from_ratios([0.0] * 50, 1, 30).line()
+    fields = set(re.findall(r"([\w.]+)=", line))
+    assert fields == set(re.findall(r"^\| `([\w.]+)` \|", statement.split("line of evidence")[1],
+                                    re.M))
+
+
+def test_the_statement_gives_the_validators_limits() -> None:
+    text = " ".join((ROOT / "ide/problem/problem.md").read_text().split())
+    limits = {"within **2 ms**": cc.SYNC_TOL_US == 2_000, "within **100 ms**":
+              cc.PICK_TOL_US == 100_000, "at most 2 s after the arrival":
+              cc.PICK_LATENCY_US == 2_000_000, "100 ms early or late":
+              cc.HEARTBEAT_TOL_US == 100_000, "at most 4.1 s after its first beacon":
+              cc.SYNC_DELAY_US + cc.HEARTBEAT_PERIOD_US + cc.HEARTBEAT_TOL_US == 4_100_000,
+              "at most 15 bytes": cc.STATION_FRAME_MAX == 15, "below 50 ug": cc.RMS_FLAT_UG == 50,
+              "within 20 % of the RMS": cc.RMS_TOL == 0.2, "compared from 25 s on":
+              cc.RMS_FROM_US == 25_000_000, "first 10 s after boot":
+              cc.HEALTH_DELAY_US == 10_000_000, "at most **3** retransmissions":
+              cc.MAX_RETRANSMITS == 3, "40 consecutive beacons": draw_run.F5_SKIPS == 40}
+    assert not [phrase for phrase, right in limits.items() if not right or phrase not in text]
+
+
 # --- run_station.sh ---------------------------------------------------------------------------
 
 # A pid namespace as well: the harness kills every process of uid 65534 that it can see.

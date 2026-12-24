@@ -20,8 +20,16 @@ with a 0.3 s smoothstep rise, 3 s hold and a 4 s exponential coda; acceleration 
 analytic second derivative of the displacement), the S wave from its arrival
 (horizontal-dominant, 4x the peak P acceleration, 1-4 Hz, 0.1 s attack and 8 s coda),
 F1 at S3 (14.0-19.0 s, 12-18 Hz, 10 mg peak every axis, 0.5 s emergent rise/fall) and
-F2 at S5 (exactly `(0, 0, 1 g)` all run). Values are quantised as the sensor does:
+F2 (exactly `(0, 0, 1 g)` all run) at S5 or `--dead`. Values are quantised as the sensor does:
 14-bit over +-2 g, 4096 steps per g, clamped at the full scale, stored in micro-g.
+
+## Event of a graded run (`gen/draw_run.py`)
+
+    python3 gen/draw_run.py --seed N --out DIR [--seconds 45]
+
+Draws candidates from the seed until one tests what it should and fails no correct station (the
+rules are in the file's header), and draws the dead station (S2 or S6) and the start of the 8 s
+beacon gap. 1 to 5 s of wall time. `tests/margins/sweep.py` measures the reference over many seeds.
 
 ## RESD format
 

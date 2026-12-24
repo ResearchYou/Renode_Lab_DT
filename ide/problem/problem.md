@@ -17,8 +17,12 @@ station only.
 Time is real time: **1 virtual second = 1 second**. The test run lasts 45 virtual seconds and
 replays a synthetic deep earthquake. As in a real network, a quarry truck shakes one station
 with 12-18 Hz noise, one sensor has died and reads a flat line, one station has a drifty
-crystal and boots late, one PICK collides with interference on the radio, and a short burst
-of beacons goes missing.
+crystal and boots late, one PICK collides with interference on the radio, one is never
+acknowledged, and the beacons go missing for 8 seconds.
+
+Every run draws a new event, new noise, the station with the dead sensor and the time of the
+beacon gap, **after** your firmware is built. Constants from an earlier run do not help; the
+report names the seed so that the organisers can replay it.
 
 ## Glossary
 
@@ -31,14 +35,17 @@ of beacons goes missing.
 | Beacon | Frame from the trusted network controller `n7`, carrying network time, the superframe number and the ACK bitmap. |
 | ACK bitmap | One byte in the BEACON payload whose bit k (`1 << k`) is set when station k's frame in the previous superframe arrived intact. |
 | Heartbeat | Periodic station status frame: clock time, health/sync/trigger status, noise RMS. |
+| Noise RMS | The deviation RMS of Z over the last 5 s, see "Deviation RMS vs raw RMS". |
 | STA/LTA | Short-term average / long-term average trigger ratio: STA is the mean squared 1-10 Hz band-passed Z over the last 50 samples (0.5 s), LTA the mean over the last 1000 samples (10 s), and the ratio STA/LTA rises on an impulsive arrival. |
 | Group delay | The delay of the STA/LTA ratio peak behind the onset because the STA window averages the past 50 samples; `QN_STA_GROUP_DELAY_SAMPLES = 25` samples (0.25 s) is subtracted from the trigger crossing to get the pick time. |
 | Holdover | Continuing to compute network time from the last learned clock offset and drift while beacons are missing. |
 | Biquad | A second-order IIR filter section (two poles, two zeros); the detector's 1-10 Hz band-pass is two cascaded RBJ biquad sections stepped by `qn_biquad_step`. |
 | Deviation RMS vs raw RMS | Deviation RMS is the RMS about the sliding-window mean (square root of the variance), so the constant 1 g of a dead sensor gives 0; raw RMS includes that 1 g mean and stays about 1000 mg even on a flat line. |
 | CRC-16/CCITT-FALSE | Frame checksum: polynomial 0x1021, initial value 0xFFFF, sent high byte first. |
-| Flat line | A dead sensor reading a perfect constant (in this lab S5 reads exactly 1 g on Z). |
-| F1..F5 | The scripted faults your firmware must survive (see "Faults you must survive"). |
+| Flat line | A dead sensor reading a perfect constant (exactly 1 g on Z). One station has one; which one is drawn for every run. |
+| Working station | A station whose sensor is not the dead one. |
+| ppm | Parts per million: a crystal that is 100 ppm fast gains 100 us per second. |
+| F1..F6 | The scripted faults your firmware must survive (see "Faults you must survive"). |
 
 ## The network, board and roles
 
@@ -59,9 +66,9 @@ Machines:
 | n0 | Processing centre | Organisers' prebuilt reference (core level) |
 | n7 | Network controller | Trusted: beacons, network time master, radio sniffer, fault injection |
 
-Stations S1, S2, S3, S4 and S6 have working sensors. S5 has the dead flat-line sensor. S2
-boots late and its crystal runs fast; S3 is next to a quarry road; S4's first PICK is hit by
-interference.
+One station (not S1, S3 or S4) has the dead flat-line sensor. S2 boots late and its crystal runs
+fast; S3 is next to a quarry road; S4's first PICK is hit by interference; S1's PICK is never
+acknowledged.
 
 ### Role word
 
@@ -72,8 +79,8 @@ falls back to station 1. You do not need to change this.
 
 ## Clocks: local time is not network time
 
-Every machine has its own clock, running fast or slow by a fixed small drift of tens to a
-couple of hundred ppm, and stations boot at different offsets after virtual time 0. The
+Every machine has its own clock, running fast or slow by a fixed drift of up to a few hundred
+ppm, and stations boot at different offsets after virtual time 0. The
 trusted controller n7's clock **is network time**, and every TDMA slot is aligned to network
 time 0.
 
@@ -83,8 +90,9 @@ network time is the beacon's first payload field: n7 puts the true network time 
 beacon's first byte on the air, and your radio driver timestamps the first byte's local
 receive time (`rx_t_us`). From those pairs you estimate the offset (and drift) between the
 station clock and network time, and keep using that estimate while beacons are missing
-(holdover). The clock checks compare your HEARTBEAT timestamps with n7's true receive time
-to within 2 ms (3 ms while the beacon gap lasts).
+(holdover). At 400 ppm a clock that only keeps the last offset is 3.2 ms off after 8 s. The
+starter's `net_now()` in `main.c` is `qn_sync_net_now()` at this instant: use it wherever you
+need network time.
 
 ## The accelerometer: QnAccel
 
@@ -111,8 +119,8 @@ Properties you must design for:
   timer with `CTRL = 1`.
 - Because samples arrive in bursts, **do not timestamp a sample with the time the ISR runs**.
   A sample's time is its position on the 10 ms grid: sample index `k` (starting at 0) was
-  produced at `accel_start_us + (k + 1) * 10 ms`. The starter declares `sample_index` for
-  this.
+  produced at `accel_start_us + (k + 1) * 10 ms`, in local time. The starter declares
+  `sample_index` for this.
 - The ISR pushes samples into `sample_ring` (Z in mg, local timestamp) and gives
   `sample_sem`; `sensor_thread` drains the ring into `process_sample()`. The ring has
   `SAMPLE_RING_LEN` entries; do not write past a full ring, and always wake the consumer.
@@ -129,7 +137,9 @@ Every frame, on the air and in the logs, is:
 - Maximum frame size is 24 bytes; maximum payload is 17 bytes. A station frame in its slot
   must be **at most 15 bytes** (see TDMA timing).
 - `src` is the sender: 0 is n7, 1..6 are stations S1..S6, 7.. is unused here.
-- `seq` counts per sender. A retransmission repeats the same `seq`.
+- `seq` tells copies of a frame from a new one: a retransmission repeats the `seq` of the first
+  transmission. No check looks at its value otherwise: HEARTBEATs carry `sf / 10` (low 8 bits),
+  a PICK whatever your station gives it (`next_seq` in the starter).
 - Multi-byte integer fields in payloads are **little-endian**. The helpers `qn_put_u16`,
   `qn_put_u32`, `qn_get_u16`, `qn_get_u32` in `quakenet.h` do this for you.
 - `crc16` is CRC-16/CCITT-FALSE (polynomial `0x1021`, init `0xFFFF`) computed over the
@@ -142,7 +152,7 @@ Every frame, on the air and in the logs, is:
 |---|---|---|---|
 | `0x01` | `BEACON` | n7 | network time of first byte (`u32`, us), superframe number (`u16`), ACK bitmap (`u8`) — 7 bytes |
 | `0x10` | `HEARTBEAT` | station, every 10th superframe (2 s) | the station's prediction, from its own clock model (offset and drift), of the network time at which the frame's first byte will leave the radio (`u32`, us), status (`u8`), noise RMS (`u16`, ug) — 7 bytes |
-| `0x11` | `PICK` | station | P arrival network time (`u32`, units of 100 us), peak acceleration in the first second after the pick (`u16`, ug x 10) — 6 bytes |
+| `0x11` | `PICK` | station | P arrival network time (`u32`, units of 100 us), peak acceleration in the first second after the pick (`u16`, units of 0.1 mg) — 6 bytes |
 
 BEACON details: the ACK bitmap has bit `k` (`1 << k`) set when the frame sent by station
 `k` in the **previous superframe** arrived intact. The beacon's superframe number is the
@@ -153,18 +163,17 @@ payload, calls `qn_sync_on_beacon(&netclock, t_first_us, rx_net_us)` and
 HEARTBEAT status bits:
 
 - bit 0 (`0x01`): sensor healthy;
-- bit 1 (`0x02`): clock synced;
-- bit 2 (`0x04`): detector triggered (an event is being tracked);
+- bit 1 (`0x02`): clock synced (`netclock.synced`: at least one beacon has arrived);
+- bit 2 (`0x04`): detector triggered (an event is being tracked; informative, not graded).
 
-and the 16-bit noise RMS is the Z-axis deviation RMS in micro-g (`health.rms_mg * 1000`).
-`serve_slot()` builds and sends it; at core level `seq` is `sf / 10` (the starter's reference
-does this, and any per-sender increasing sequence is fine as long as frames decode).
+The 16-bit noise RMS is the Z-axis deviation RMS in micro-g (`health.rms_mg * 1000`).
+`serve_slot()` builds and sends it.
 
 PICK details: the first field is the detected P arrival **in network time**, scaled to
-100 us units (`pick_t_us / 100`). The second field is the peak acceleration in the first
-second after the pick in 0.1 mg units; the core PICK check only grades the pick time, so
-sending 0 in that field is valid at core level. Each working station sends **one PICK per
-event**.
+100 us units (`pick_t_us / 100`). The second field is not graded at core level: the starter
+sends 0. Each working station sends **one PICK per
+event**, within 2 s of the P arrival and never before it; retransmissions are copies of it
+(same `seq`, same pick time).
 
 ## TDMA timing
 
@@ -180,25 +189,27 @@ One superframe is **200 ms** (`QN_SUPERFRAME_US = 200000`), aligned to network t
 A frame must start at least **2 ms after** its slot starts and its air time must end at
 least **2 ms before** the slot ends. Air time is `bytes * 1042 us`. For a 20 ms station slot
 that leaves 16 ms of air time, so a station frame is at most **15 bytes** (the 13-byte PICK
-and 14-byte HEARTBEAT both fit). `sleep_until()` in `main.c` sleeps until a given network
-time; `ctrl_thread` calls `serve_slot(sf)` in your slot window. `serve_slot()` must still
-check the time after waking and send nothing if it has missed the slot.
+and 14-byte HEARTBEAT both fit). The 2 ms guards are your margin for clock error and wake-up delay; what is graded
+is that the frame starts in your slot and that its air time is over before the slot is.
+`sleep_until()` in `main.c` sleeps until a given network time; `ctrl_thread` calls
+`serve_slot(sf)` in your slot window. `serve_slot()` must still check the time after waking and
+send nothing if it has missed the slot.
 
-Retransmission rule: a station keeps a sent frame pending until a beacon's ACK bitmap says
-its bit arrived. If the next beacon's bit for your station is 0, retransmit the frame with
-the same `seq` in your slot in the next superframe, at most **3** times total. Fault F4
-drops S4's first PICK this way.
+Retransmission rule, for PICKs only: a sent PICK is pending until a beacon has your ACK bit set.
+The beacon of superframe `sf` speaks about superframe `sf - 1`. If your bit is 0 there, send the
+same PICK (same `seq`) again in your slot of superframe `sf`, and so on: at most **3**
+retransmissions, so at most 4 transmissions in four consecutive superframes. When the bit is 1,
+stop. Your bit is 1 only if every frame you sent in that superframe arrived intact. While
+beacons are missing there is no answer: keep the PICK pending, send nothing, and act on the next
+beacon you receive. HEARTBEATs are never retransmitted; their time would be old.
 
 Slot priority when two frames are due: if a PICK (new or retransmitted) and the periodic
 HEARTBEAT fall in the same superframe, send both in that slot: the PICK first, then the
 HEARTBEAT immediately after it in the same `serve_slot()` call (two independent `if`s, not
-an `if`/`else`). The slot is 20 ms (`QN_SLOT_US = 20000`) with a 2 ms lead and a 2 ms tail
-(`QN_SLOT_LEAD_US = QN_SLOT_TAIL_US = 2000` us), leaving 16 ms of air time. The 13-byte
-PICK charges 13.546 ms of air time (`13 * 1042` us) and the 14-byte HEARTBEAT 14.588 ms
-(`14 * 1042` us): each fits alone, but together they charge 28.134 ms, more than the 16 ms
-available. The radio hub delivers bytes without pacing them by that air time, so the
-reference sends the two frames back to back and both arrive; do not let a PICK take the
-slot and drop or postpone the HEARTBEAT to the next superframe.
+an `if`/`else`). Together they charge 28 ms of air time, more than the slot has. This is the one
+exception to the air-time rule: the hub does not pace bytes, both frames arrive, and only the
+first frame of a slot is held against the slot's end. Do not drop the HEARTBEAT or postpone it to
+the next superframe.
 
 ## What is already in the starter
 
@@ -227,49 +238,52 @@ caller contract.
 2. **Network-clock sync (`TODO 2`, `qn_sync_on_beacon` and `qn_sync_net_now` in
    `firmware/src/quakenet.c`)** — from each beacon's local receive time and network time,
    estimate the station-to-network offset and drift (for example a least-squares regression
-   over the last 8 beacons; see `struct qn_sync`), and convert any local timestamp to
+   over the last 8 beacons; see `struct qn_sync`: `drift_ppm_x1000` is the slope in us per us
+   times 1e9, so -180000 for a crystal 180 ppm fast), and convert any local timestamp to
    network time with that model. While beacons are missing (fault F5), continue with the
    learned offset and drift (holdover). Current stubs leave `synced` false, so the station
    never transmits.
 
-3. **Detection (`TODO 3`, `qn_detector_step` in `firmware/src/quakenet.c`)** — run an
-   STA/LTA detector on the band-passed Z sample that `process_sample()` feeds in: STA window
-   0.5 s (50 samples), LTA window 10 s (1000 samples), trigger ratio `QN_TRIGGER_RATIO`
-   (**4.0**), re-arm below `QN_REARM_RATIO` (**1.5**). Compare ratios only after
-   `n >= QN_LTA_SAMPLES` (1000) and skip the comparison while `lta <= 1e-12`. The background
-   noise alone takes the ratio over 4.0 for a few samples several times in a run. The
-   confirmation rule is: when `armed` and the ratio first reaches `QN_TRIGGER_RATIO`, set
-   `pending` and store that sample's index in `pending_n`; the ratio must then stay at or
-   above `QN_TRIGGER_RATIO` on each of the next `QN_STA_SAMPLES` (50) samples, confirming
-   when `n - 1 - pending_n >= QN_STA_SAMPLES` (the first crossing plus 50 more, 51
-   consecutive samples at or above 4.0). Any sample below `QN_TRIGGER_RATIO` before then
-   clears `pending`, and a later crossing can start a new pending window. On confirmation
-   set `triggered = true`, `armed = false`, `pending = false`, `trigger_n = pending_n`, and
-   take the pick time from sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES` (the
-   first crossing minus 25 samples, 0.25 s of group delay, not the confirmation sample);
-   set `pick_valid = true` and return true once. After a pick, wait for the ratio to fall
-   below `QN_REARM_RATIO` (1.5) before setting `triggered = false` and `armed = true` again.
-   The P wave is vertical and in the 1-10 Hz band; the F1 truck is 12-18 Hz and outside it.
-   Update the `struct qn_detector` fields the glue reads (`n`, `pending`, `triggered`,
-   `armed`, `trigger_n`, `pick_n`, `pick_valid`) and return true once when a pick is
-   produced. Produce at most **one PICK per event**; `process_sample()` turns the returned
-   pick into the PICK payload with the network timestamp.
+3. **Detection (`TODO 3`, `qn_detector_step` in `firmware/src/quakenet.c`)** — run an STA/LTA
+   detector on the band-passed Z sample that `process_sample()` feeds in: STA window 0.5 s (50
+   samples), LTA window 10 s (1000 samples), trigger ratio `QN_TRIGGER_RATIO` (**4.0**), re-arm
+   below `QN_REARM_RATIO` (**1.5**). Compare ratios only after `n >= QN_LTA_SAMPLES` (1000) and
+   skip the comparison while `lta <= 1e-12`. The background noise alone takes the ratio over
+   4.0 several times in a run, for up to half a second. The confirmation rule is: when `armed`
+   and the ratio first reaches `QN_TRIGGER_RATIO`, set `pending` and store that sample's index
+   in `pending_n`; the ratio must then stay at or above `QN_TRIGGER_RATIO` on each of the next
+   `QN_STA_SAMPLES` (50) samples: the first crossing plus 50 more, 51 consecutive samples at or
+   above 4.0. Indices start at 0 and `n` counts the samples taken in, the current one included,
+   so the current sample's index is `n - 1` and the pick is confirmed when `n - 1 - pending_n
+   >= QN_STA_SAMPLES`. Example: the ratio first reaches 4.0 at the sample of index 1500 (`n` =
+   1501 then); if it stays there, the sample of index 1550 (`n` = 1551) confirms, and `pick_n`
+   = 1500 - 25 = 1475. Any sample below `QN_TRIGGER_RATIO` before then clears `pending`, and a
+   later crossing can start a new pending window. On confirmation set `triggered = true`,
+   `armed = false`, `pending = false`, `trigger_n = pending_n`, and take the pick time from
+   sample `pick_n = pending_n - QN_STA_GROUP_DELAY_SAMPLES` (0.25 s before the first crossing,
+   not the confirmation sample); set `pick_valid = true` and return true once. After a pick,
+   wait for the ratio to fall below `QN_REARM_RATIO` (1.5) before setting `triggered = false`
+   and `armed = true` again. The P wave is vertical and in the 1-10 Hz band; the F1 truck is
+   12-18 Hz and outside it. Update the `struct qn_detector` fields the glue reads (`n`,
+   `pending`, `triggered`, `armed`, `trigger_n`, `pick_n`, `pick_valid`) and return true once
+   when a pick is produced. `process_sample()` turns the first pick you return into the PICK
+   with its network timestamp and ignores later ones (a run has one event).
 
-4. **Health (`TODO 5`, `qn_health_step` in `firmware/src/quakenet.c`)** — maintain the
-   sliding 5 s window (500 samples) of Z and its deviation RMS. A station is unhealthy
-   (`health.ok = false`) when that RMS is below **0.05 mg**; a dead sensor reads a constant
-   1 g (so subtract the window mean, do not use the RMS of the raw 1 g reading). Report the
-   current noise RMS in `health.rms_mg` (mg; HEARTBEAT converts to ug). S5 must report
-   status bit 0 = 0 within 10 s; every working station must report bit 0 = 1.
+4. **Health (`TODO 5`, `qn_health_step` in `firmware/src/quakenet.c`)** — maintain the sliding
+   5 s window (500 samples) of Z and its deviation RMS (until 500 samples are in, over those
+   there are). A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**;
+   a dead sensor reads a constant 1 g (so subtract the window mean, do not use the RMS of the
+   raw 1 g reading). Report the current noise RMS in `health.rms_mg` (mg; HEARTBEAT converts to
+   ug). The station with the dead sensor may report either value of status bit 0 in its first
+   10 s after boot, and must report 0 from then on; every working station must report 1 in
+   every HEARTBEAT.
 
 5. **TDMA send and retransmission (`TODO 6`: `serve_slot` in `firmware/src/main.c`, plus
    `qn_retx_on_ack` and `qn_retx_on_sent` in `firmware/src/quakenet.c`)** — wait for your
    slot using network time (`sleep_until()`), send a queued or retransmitted PICK, and send
    a HEARTBEAT in every 10th superframe (`sf % 10 == 0`) with the current network time,
-   status bits and noise RMS. Track sent frames as pending, clear them when the beacon's
-   ACK bit for `station_id` is set, and schedule a retransmission with the same `seq` when
-   it is missing (at most `QN_MAX_RETRANSMITS = 3`). Never transmit outside your slot and
-   keep every frame within 15 bytes.
+   status bits and noise RMS, from the first beacons to the end of the run. Follow the
+   retransmission rule of "TDMA timing" (`QN_MAX_RETRANSMITS`).
 
 The full-level TODOs (Pd/AMP, centre association/location/magnitude/alert) are not part of
 this core lab.
@@ -279,37 +293,55 @@ this core lab.
 | Id | Kind | What happens | What your firmware must do |
 |---|---|---|---|
 | F1 | Quarry truck at S3 | Strong 12-18 Hz bursts on every axis | No PICK from the truck: the 1-10 Hz band-pass removes it and the detector must not trigger on brief broadband noise. |
-| F2 | Dead sensor at S5 | Z is a perfect flat line (constant 1 g), all run | HEARTBEAT status bit 0 = 0 within 10 s of boot; no PICK from S5. |
-| F3 | Drifty, late station S2 | Boots late with a fast crystal (tens..hundreds ppm) | Sync from beacons and report HEARTBEAT within 2 ms of network time from 2 s after its first beacon. |
-| F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK (same `seq`) in S4's slot in the next superframe, intact. |
-| F5 | Missing beacons | Five consecutive beacons are not sent (a 1 s gap) | Hold over the clock model so HEARTBEAT time stays within 3 ms; nobody transmits outside their slot. |
+| F2 | Dead sensor at one station | Z is a perfect flat line (constant 1 g), all run | HEARTBEAT status bit 0 = 0 from 10 s after boot; no PICK from that station. |
+| F3 | Drifty, late station S2 | Boots 1.2 s late with a crystal a few hundred ppm fast | Sync from beacons; HEARTBEAT time within 2 ms of network time from 2 s after its first beacon. |
+| F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK in the next superframe, intact. |
+| F5 | Missing beacons | 40 consecutive beacons are not sent (an 8 s gap) | Hold over the clock model: HEARTBEAT time stays within 2 ms and nobody transmits outside their slot. |
+| F6 | Lost acknowledgements | S1's PICK arrives, but its ACK bit stays 0 in every beacon | Three retransmissions, then stop. |
 
 ## The checks and scoring
 
-A run is judged only from the trusted n7 sniffer log against the event's truth file. The
-core run reports one PASS/FAIL line per check with the numbers behind it:
+Two checks look at your code, seven at the radio. Those seven are judged only from the log of
+the trusted n7 sniffer (its receive times are the true ones) against the event's truth file:
 
-- `native-tests` (build, weight 1) — the host suite `firmware/tests` builds cleanly and
-  passes (CRC vectors, frames, biquads, STA/LTA, sync/holdover, health, retransmission).
-- `build` (build, weight 1) — the Zephyr `stm32f4_disco` ELF builds.
-- `heartbeat-rate` (functional, weight 1) — every station sends one HEARTBEAT per 2 s
-  (within ± one 200 ms superframe), at least two in the run.
-- `sync-accuracy` (timing, weight 3) — for every station, each HEARTBEAT from 2 s after its
-  first beacon has its reported network time within **2 ms** of n7's true first-byte receive
-  time (**3 ms** during the F5 beacon gap). The detail line prints `n`, p95 and max error.
-- `pick-accuracy` (accuracy, weight 3) — each working station (S1, S2, S3, S4, S6) sends an
-  intact PICK whose pick time is within **± 100 ms** of the true P arrival at that station.
-- `no-false-pick` (robustness, weight 2) — no PICK from S5, and no PICK from any station
-  before the first true P arrival (this is what catches F1 and noise false triggers).
-- `sensor-health` (robustness, weight 1) — S5's HEARTBEAT status bit 0 is 0 within 10 s, and
-  every other station's bit 0 is 1 on every HEARTBEAT.
-- `retransmit` (robustness, weight 1) — under F4, S4's first PICK is not intact, the next
-  beacon has ACK bit 4 = 0, and S4's retransmission (same `seq`) arrives intact in slot 4 of
-  the next superframe.
+- `native-tests` (build, weight 1): the host suite `firmware/tests` builds cleanly and passes.
+- `build` (build, weight 1): the Zephyr `stm32f4_disco` ELF builds. If it does not, nothing else
+  is judged.
+- `heartbeat-rate` (functional, weight 1): every station sends a HEARTBEAT every 2 s (at most
+  100 ms early or late), the first one at most 4.1 s after its first beacon, until the end.
+- `sync-accuracy` (timing, weight 3): in every HEARTBEAT from 2 s after the station's first
+  beacon, the network time is within **2 ms** of n7's receive time of its first byte, also in the
+  beacon gap, and status bit 1 is 1.
+- `tdma-discipline` (timing, weight 3): every station frame is intact (S4's collided PICK
+  excepted), at most 15 bytes long and starts in its sender's slot; its air time ends before
+  the slot does.
+- `pick-accuracy` (functional, weight 3): every working station sends an intact PICK whose pick
+  time is within **100 ms** of the true P arrival at that station, at most 2 s after the arrival.
+- `no-false-pick` (robustness, weight 2): no PICK from the dead sensor, none with a pick time
+  more than 100 ms before the P arrival, none sent before the time it reports, and one PICK per
+  station. This is what catches F1 and noise.
+- `sensor-health` (robustness, weight 1): status bit 0 as in TODO 5, and the noise RMS: below
+  50 ug at the dead sensor, within 20 % of the RMS of the station's last 500 samples at the
+  others (compared from 25 s on until the P arrival).
+- `retransmit` (robustness, weight 1): S4 repeats its collided PICK, intact, in the next
+  superframe; S1 sends its unacknowledged PICK 1 + 3 times in consecutive superframes; an
+  acknowledged PICK is not repeated.
 
-The run is **passed** only when every check passes; the reported score is the sum of the
-weights of passing checks. A failed check prints a readable reason, for example
-`S1 no HEARTBEAT`, `S5 bit0=1 at t=...`, `S4 no PICK`, or `S5 PICK before P arrival ...`.
+The run is **passed** only when every check passes; the score is the sum of the weights of the
+passing checks (of 16). A failed check prints what it saw, for example `S1 no HEARTBEAT` or
+`S6 (dead sensor) status bit 0 = 1 at t=...` (`t` is network time in microseconds). If the
+platform could not judge a run, the run is **void**: nothing is passed or failed; run again.
+
+A wrong PICK also gets a line of evidence: the specified detector, replayed by the organisers on
+that station's samples around your PICK.
+
+| Field | Meaning |
+|---|---|
+| `pick_t` | the pick time in your PICK (network time, s) |
+| `trigger_t` | the first crossing nearest to `pick_t` + 0.25 s; that time itself if there is no crossing within 1 s |
+| `ratio_at_trigger` | STA/LTA at `trigger_t`; below 4.0 means that the specified detector sees no crossing there |
+| `consecutive_ge_4.0` | how many samples in a row the ratio stays at or above 4.0 from there; a PICK needs 51 |
+| `p_arrival` | the true P arrival at that station |
 
 ## How to run
 
@@ -319,11 +351,11 @@ weights of passing checks. A failed check prints a readable reason, for example
   pass.
 - **Network run**: press **Run** in the IDE, or from a shell
   `./.lab run --image <tag> --firmware . --collect /workspace/output`. The run builds your
-  `firmware/`, runs 45 virtual seconds of n7 plus S1..S6 with the synthetic event and faults
-  F1..F5, and writes `output/results.json` and `output/report.html`. `results.json` uses
+  `firmware/`, runs 45 virtual seconds of n7 plus S1..S6 with a new synthetic event and faults
+  F1..F6, and writes `output/results.json` and `output/report.html`. `results.json` uses
   labkit's format (`schema: "labkit.results/1"`) with one entry per check (`id`, `group`,
-  `passed`, `weight`, `detail`) and an overall `passed`; the run exits 0 only when all
-  checks pass. The full trusted evidence log is copied to `output/logs/n7.log` (the report
+  `passed`, `weight`, `detail`) and a `verdict`; the run exits 0 when all checks pass, 1 when
+  one fails and 3 when it is void. The full trusted evidence log is copied to `output/logs/n7.log` (the report
   embeds only a tail of it); only n7's log is graded. Your stations' `ST ...` console lines
   on USART2 are useful for debugging but never graded.
 
@@ -336,8 +368,7 @@ threads already sleep.
 
 1. Run the untouched starter once (or `cd firmware/tests && make` first). It builds and
    prints `ST <id> boot: starter with TODOs 1,2,3,5,6 pending ...`. Expect passes on
-   `no-false-pick` (there are no PICKs yet) and build, and readable FAILs on
-   `heartbeat-rate`, `sync-accuracy`, `pick-accuracy`, `sensor-health` and `retransmit`.
+   `build` and `no-false-pick` (there are no PICKs yet) and readable FAILs on the others.
 2. Read `firmware/include/quakenet.h` and the TODO comments in `firmware/src/main.c` and
    `firmware/src/quakenet.c`. Each TODO names the concept, file and function.
 3. Implement **TODO 1** (`accel_isr`) and **TODO 5** (`qn_health_step`) first: they are the
@@ -348,7 +379,6 @@ threads already sleep.
    HEARTBEAT every 10th superframe, then the queued PICK and retransmission. Run and check
    `heartbeat-rate`, `sync-accuracy` and `sensor-health`.
 6. Implement **TODO 3** (`qn_detector_step`), the STA/LTA detector and P pick, last. Watch
-   for false triggers from the 1 mg noise floor and the S3 truck; a single sample whose
-   ratio crosses 4.0 is not enough.
-7. If you get stuck, read `docs/hints.md` (an ordered hint ladder from gentle to specific)
-   and inspect your own `ST ...` lines in the console log. Re-run after every change.
+   for false triggers from the 1 mg noise floor and the S3 truck.
+7. If you get stuck, ask for the next hint (the organisers have an ordered ladder, from gentle
+   to specific) and inspect your own `ST ...` lines in the console log. Re-run after every change.

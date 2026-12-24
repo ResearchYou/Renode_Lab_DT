@@ -26,7 +26,8 @@ the firmware is built, with everything a real network sees: a truck on the road 
 station, a station whose sensor died, a station with a cheap crystal that booted late, a
 radio collision, and a lost beacon.
 
-Time is real time: 1 virtual second is 1 second. A run lasts 72 virtual seconds.
+Time is real time: 1 virtual second is 1 second. A run lasts 45 virtual seconds at core level
+(what is built), 72 at full level (a design).
 
 ## 2. Topology
 
@@ -46,11 +47,11 @@ quantity a participant needs is in `include/quakenet.h`):
 | Station | x | y | Note |
 |---|---|---|---|
 | S1 | -20 | 25 | |
-| S2 | 15 | 30 | F3: boots 1.2 s late, crystal +180 ppm |
+| S2 | 15 | 30 | F3: boots 1.2 s late, crystal +400 ppm |
 | S3 | 30 | -5 | F1: next to a quarry road |
 | S4 | 5 | -30 | F4: its first PICK collides |
-| S5 | -30 | -15 | F2: dead sensor (flat line) |
-| S6 | -5 | 5 | |
+| S5 | -30 | -15 | |
+| S6 | -5 | 5 | F2: S2 or S6 has the dead sensor (flat line), drawn per run |
 | Bucharest (target) | -40 | -140 | |
 
 ## 3. Radio protocol (the participant's datasheet, copied into `include/quakenet.h`)
@@ -79,13 +80,14 @@ before the slot ends, so a station frame carries at most 15 bytes.
 |---|---|---|---|
 | 0x01 | BEACON | n7 | network time of the first byte (u32, us), superframe number (u16), ACK bitmap (u8: bit k = the frame of station k in the previous superframe arrived intact) |
 | 0x10 | HEARTBEAT | station, every 10th superframe (2 s) | network time of the frame's first byte by the station's clock (u32, us), status (u8: bit0 sensor ok, bit1 synced, bit2 triggered), noise RMS (u16, ug) |
-| 0x11 | PICK | station | P arrival, network time (u32, units of 100 us), peak acceleration in the first second after the pick (u16, ug x 10) |
+| 0x11 | PICK | station | P arrival, network time (u32, units of 100 us), peak acceleration in the first second after the pick (u16, units of 0.1 mg) |
 | 0x12 | AMP | station (full) | the same pick time (u32), Pd: peak displacement in the 3 s after the pick (u16, um) |
 | 0x20 | ALERT | centre | origin time (u32, ms), x, y (i16, 0.1 km), depth (u16, 0.1 km), magnitude (u8, x10), predicted S arrival in Bucharest (u32, ms), stations used (u8 bitmap) |
 | 0x21 | CANCEL | centre | the origin time of the alert it cancels |
 
-`seq` counts per sender; a retransmission repeats its `seq`. A station retransmits a frame
-whose ACK bit is 0 in the next beacon, at most 3 times.
+`seq` counts per sender; a retransmission repeats its `seq`. A station retransmits a
+PICK whose ACK bit is 0 in the next beacon, at most 3 times (4 transmissions). The bit is 1 only
+if every frame of the station in that superframe arrived intact.
 
 ## 4. Ground motion and clocks (trusted)
 
@@ -106,8 +108,9 @@ its full scale of +-2 g, 14-bit):
   hypocentral distance), so a station that filters and integrates correctly recovers M
   within about 0.3;
 - S wave from its arrival: horizontal-dominant, 4x the P acceleration, 1-4 Hz, 8 s coda;
-- F1 truck at S3, 8.0-13.0 s: 12-18 Hz, 30 mg peak on every axis, emergent;
-- F2 S5: exactly (0, 0, 1 g) for the whole run (a stuck sensor reads a perfect constant).
+- F1 truck at S3, 14.0-19.0 s: 12-18 Hz, 10 mg peak on every axis, emergent (after the LTA window
+  has filled, or no detector would be tested by it);
+- F2, S2 or S6: exactly (0, 0, 1 g) for the whole run (a stuck sensor reads a perfect constant).
 
 Sensor path (spike run qn-sp4-table2): the polled I2C LIS2DW12 path is too slow under
 `SetGlobalSerialExecution true` (about 47 wall s per virtual s for two sensor machines, run
@@ -120,7 +123,7 @@ for 72 virtual s; 11.8 M instructions per machine for 5 virtual s), 1.58 GiB pea
 spike's last burst was not drained before the run ended (75 of 100 samples, 375 of 500): the
 plant must drain the FIFO on the last tick so every sample is delivered.
 
-Clocks: every machine's clock runs fast or slow by a fixed ppm (S1 -40, S2 +180, S3 +25,
+Clocks: every machine's clock runs fast or slow by a fixed ppm (S1 -40, S2 +400, S3 +25,
 S4 -90, S5 +10, S6 -15, centre +30, n7 0), and each station boots at a fixed offset (S2 1.2 s,
 others 0-0.3 s), so `k_uptime` is not network time. Network time is n7's clock. The drift is
 set on the NVIC clock as a frequency in Hz, `NOMINAL_HZ * (1 + ppm / 1e6)`: adding ppm as Hz
@@ -135,15 +138,16 @@ qn-sp4-table2 are identical), so the checks must not require exact equality of l
 they use fixed virtual-time tolerance windows (section 7) and the sniffer's true time, and
 the determinism check compares decoded sample indices and values, not raw log bytes.
 
-## 5. Fault plan (fixed per image; the problem statement lists kinds, not times)
+## 5. Fault plan (stations and boot offsets fixed; dead station and gap drawn per run)
 
 | Id | When | Where | What | Expected behaviour |
 |---|---|---|---|---|
-| F1 | 8.0 - 13.0 s | S3 | quarry trucks: 12-18 Hz bursts | no PICK (the 1-10 Hz band-pass removes it; a broadband STA/LTA triggers) |
-| F2 | always | S5 | flat-line sensor | HEARTBEAT status bit0 = 0 within 10 s of boot; no PICK; the centre ignores S5 |
-| F3 | boot | S2 | boots 1.2 s late, +180 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
+| F1 | 14.0 - 19.0 s | S3 | quarry trucks: 12-18 Hz bursts | no PICK (the 1-10 Hz band-pass removes it; a broadband STA/LTA triggers) |
+| F2 | always | S2 or S6 | flat-line sensor | HEARTBEAT status bit0 = 0 from 10 s after boot; no PICK; the centre ignores the station |
+| F3 | boot | S2 | boots 1.2 s late, +400 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
-| F5 | origin + 3.0 s, 1 s | n7 | 5 beacons missing | holdover: stations keep sync within 3 ms; nobody transmits outside its slot |
+| F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
+| F6 | S1's PICK | n7 | its ACK bit stays 0 | three retransmissions, then silence |
 
 ## 6. What the participant builds
 
@@ -186,16 +190,15 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 
 | Id | Group | W | Pass condition |
 |---|---|---|---|
-| `native-tests` | build | 1 | host tests pass |
+| `native-tests` | build | 1 | host tests pass (the participant's code prints the result: can be forged) |
 | `build` | build | 1 | both ELFs build |
-| `frame-crc` | functional | 1 | no participant frame with a bad CRC or length |
-| `tdma-discipline` | timing | 3 | every participant frame starts and ends inside its own slot with the guards (air time from bytes); no collision caused by a participant |
-| `sync-accuracy` | timing | 3 | HEARTBEAT time vs n7's true first-byte time: within 2 ms for >= 95% of heartbeats from 2 s after a station's first beacon; within 3 ms during F5 |
-| `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- 1 superframe |
-| `pick-accuracy` | accuracy | 3 | every working station picks the P arrival within 100 ms (core) / 30 ms (full) |
-| `no-false-pick` | robustness | 2 | no PICK before the first true P arrival (F1) and none from S5 |
-| `sensor-health` | robustness | 1 | S5 reports bit0 = 0 within 10 s and every other station reports 1 |
-| `retransmit` | robustness | 1 | F4: S4's PICK arrives intact in the next superframe |
+| `tdma-discipline` | timing | 3 | every station frame is intact, at most 15 bytes, starts in its own slot and its air time ends in it (the first frame of the slot) |
+| `sync-accuracy` | timing | 3 | HEARTBEAT time within 2 ms of n7's true first-byte time from 2 s after a station's first beacon, also during F5; status bit1 = 1 |
+| `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end |
+| `pick-accuracy` | functional | 3 | every working station picks the P arrival within 100 ms (core) / 30 ms (full) and sends the PICK within 2 s of it |
+| `no-false-pick` | robustness | 2 | no PICK more than 100 ms before the station's P (F1), sent before the time it reports, from the dead station, or a second one |
+| `sensor-health` | robustness | 1 | the dead station reports bit0 = 0 from 10 s after boot, every other station 1; noise RMS within 20 % of the samples' |
+| `retransmit` | robustness | 1 | F4: S4's PICK arrives intact in the next superframe; F6: S1's goes out 1 + 3 times; no copy after an ACK |
 | `pd-accuracy` | accuracy | 1 | full: AMP Pd within a factor 1.5 of the true Pd |
 | `location` | accuracy | 3 | full: epicentre within 15 km, depth within 25 km, origin within 1.0 s |
 | `magnitude` | accuracy | 2 | full: within 0.5 |
@@ -217,9 +220,12 @@ Over the whole event range the warning time is 20-29 s for a correct centre.
 
 ## 9. Trust and anti-cheat
 
-- The event is drawn after the participant build from a fresh seed; the RESD files and the
-  truth JSON are generated in `/tmp/run` after `build` finishes, so neither source nor build
-  can read them. The report prints the seed, so any run can be replayed.
+- The event is drawn after the participant build from a fresh seed (`QN_SEED` replays one).
+  Until image qn07 it was seed 1 in every run and was generated before the build, readable.
+  Now `trusted/tools/run_station.sh` builds as uid 65534, kills what that uid left running,
+  copies the ELF and only then runs `trusted/gen/draw_run.py`. The report prints the seed.
+- `draw_run.py` accepts only events that the specified detector picks within 75 ms at every
+  working station: of 400 raw draws, 151 (38 %) failed a correct station.
 - n7 is trusted: it timestamps every frame with true virtual time and is the only graded
   evidence. The participant machines can only send frames, which n7 logs for what they are.
 - The stations' clock offsets and drifts are set by the `.resc` (trusted) as an NVIC
