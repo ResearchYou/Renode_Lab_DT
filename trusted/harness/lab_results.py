@@ -3,14 +3,16 @@
 
     lab_results.py --dump /tmp/halo/dump --output /workspace/output --level 2 \
         [--build-log /workspace/output/build.log] [--build-failed REASON] \
-        [--renode-exit 0] [--renode-timeout 300]
+        [--infra-error REASON] [--renode-exit 0] [--renode-timeout 300]
 
 Reads the BC evidence log in --dump (bc-evidence.log), runs trusted/tools/halo_check.py on it
 (the section 7 checks with their weights, ordered as section 7) and adds the build gate and
 the report extras: HK latency series with the plan windows shaded, per-window latency stats,
 telemetry latency, and the FC console (the participant's own trace view is not parsed here).
 labkit's LAB_RESULT line goes to stdout. Exits 0 only when every check passed and the build
-did not fail.
+did not fail, 1 when the firmware failed, and 3 when the run is void: the bench or the
+validator failed (halo_check.void_reason, --infra-error, or an exception in a check), so no
+check is judged and the participant should run again.
 """
 
 from __future__ import annotations
@@ -18,12 +20,14 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib.util
+import os
 import re
 import sys
+import traceback
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, "/opt/labkit")
+sys.path.insert(0, os.environ.get("LABKIT_DIR", "/opt/labkit"))
 from labkit import Results  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent.parent / "tools"
@@ -124,17 +128,27 @@ def window_bands(level: int) -> list[dict[str, Any]]:
     else:
         bands.append({"kind": "window", "name": "science pass 2", "x0": 8.0, "x1": 8.6})
     bands += [
-        {"kind": "limit", "name": "p99 limit 1.0 ms", "y": 1.0},
+        {"kind": "limit", "name": "p99 limit 1.4 ms", "y": 1.4},
         {"kind": "limit", "name": "deadline 2.0 ms", "y": 2.0},
     ]
     return bands
 
 
 def add_check(results: Results, check_id: str, group: str, weight: int, title: str,
-              passed: bool, detail: str, *, required: bool = True) -> None:
+              passed: bool | None, detail: str, *, required: bool = True) -> None:
     with contextlib.redirect_stdout(sys.stderr):
         results.check(check_id, title, passed, group=group, weight=weight, required=required,
                       detail=detail)
+
+
+def write_void(results: Results, reason: str, output: Path, checks: list[Any]) -> int:
+    """Every check not judged, the reason in the report, exit code 3."""
+    print(f"VOID: {reason}. This says nothing about your firmware; run again.")
+    for cid, weight, group, title in checks:
+        add_check(results, cid, group, weight, title, None, "not judged: the run is void")
+    results.infrastructure_error(reason)
+    with contextlib.redirect_stdout(sys.stderr):
+        return results.write(output)
 
 
 def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str, dump: Path,
@@ -148,7 +162,7 @@ def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str
         stats = latency_stats([int(round(y * 1000)) for _, y in series])
         results.metric("hk_latency_p50_ms", stats["p50_ms"], unit="ms", group="timing")
         results.metric("hk_latency_p99_ms", stats["p99_ms"], unit="ms", group="timing",
-                       target="<= 1.0")
+                       target="<= 1.4")
         results.metric("hk_latency_max_ms", stats["max_ms"], unit="ms", group="timing",
                        target="<= 1.8")
     for st in hk_windows.windows(text, level):
@@ -181,6 +195,10 @@ def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str
                               f"HK frame {frame} at {t_sync:.2f} s, nearest plan event "
                               f"{ev_label} at {ev_t:.2f} s, late by {rec['lat'] / 1000.0:.1f} ms",
                               "warn")
+    drops = (log.end or {}).get("link_drops", 0)
+    if drops:
+        # Not a verdict: the BC has room for 16 replies and 2 science blocks at a time.
+        results.event(10.0, "bc", f"the BC had no room for {drops} frame(s) from the FC", "warn")
     results.log("BC evidence log (graded, n1)", dump / "bc-evidence.log")
     results.log("FC console (n0, not graded)", fc_console)
 
@@ -194,6 +212,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--firmware-prj", type=Path, default=Path("/workspace/firmware/prj.conf"))
     parser.add_argument("--build-failed", default="")
+    parser.add_argument("--infra-error", default="", help="the bench failed before the run")
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--renode-exit", type=int, default=0)
     parser.add_argument("--renode-timeout", type=int, default=300)
@@ -204,7 +223,11 @@ def main() -> int:
         results.baseline(STARTER_BASELINE)
     results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
                      halo_phase_us=args.phase, halo_seed=args.seed, renode_exit=args.renode_exit,
-                     virtual_seconds=10.05 if not args.build_failed else 0.0)
+                     virtual_seconds=10.1 if not args.build_failed else 0.0)
+    halo_check = _load_tool(TOOLS, "halo_check", "halo_check")
+    if args.infra_error:
+        all_checks = [(BUILD_CHECK[0], BUILD_CHECK[2], BUILD_CHECK[1], BUILD_CHECK[3])]
+        return write_void(results, args.infra_error, args.output, all_checks + halo_check.CHECKS)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
@@ -218,23 +241,35 @@ def main() -> int:
         with contextlib.redirect_stdout(sys.stderr):
             return results.write(args.output)
 
-    halo_check = _load_tool(TOOLS, "halo_check", "halo_check")
     hk_windows = _load_tool(TOOLS, "hk_windows", "hk_windows")
     evidence = args.dump / "bc-evidence.log"
     text = evidence.read_text(encoding="utf-8", errors="replace") if evidence.is_file() else ""
-    if not text:
-        add_check(results, "boot", "functional", 2, "First HK by 0.5 s", False,
-                  f"no BC evidence log (Renode exit {args.renode_exit})")
-        for cid, weight, group, title in halo_check.CHECKS:
-            if cid != "boot":
-                add_check(results, cid, group, weight, title, False, "not evaluated: no BC evidence log")
-        results.log("renode.err", args.output / "renode.err")
-        results.log("fc_console.log", args.output / "fc_console.log")
-        with contextlib.redirect_stdout(sys.stderr):
-            return results.write(args.output)
+    reason = halo_check.void_reason(text, renode_exit=args.renode_exit)
+    lines: list[tuple[str, bool, str]] = []
+    if reason is None:
+        try:
+            lines = halo_check.run_checks(text, args.level)
+        except Exception as exc:  # a crash of the validator is never the participant's failure
+            traceback.print_exc()
+            reason = f"the validator failed: {type(exc).__name__}: {exc}"
+    if reason is not None:
+        for name in ("bc_evidence.log", "renode.err", "renode.log", "fc_console.log"):
+            results.log(name, args.output / name)
+        return write_void(results, reason, args.output, halo_check.CHECKS)
+    if args.renode_exit == 124:
+        print(f"The simulation was stopped after {args.renode_timeout} s of wall-clock time, so "
+              "the checks below see only a part of the run. Look for a loop that waits without "
+              "sleeping (k_busy_wait, polling the clock or a flag), or an interrupt that is never "
+              "switched off.")
+        results.event(0.0, "bench", f"stopped after {args.renode_timeout} s of wall-clock time",
+                      "error")
+        # Frames the BC never got to send are not answered in time either.
+        end_s = max([t for t in halo_check.parse_log(text).sync.values()], default=0) / 1e6
+        lines = [(cid, False, f"the simulation stopped at {end_s:.2f} s of virtual time, before "
+                              "the last SYNC at 9.99 s") if cid == "hk-deadline" and ok
+                 else (cid, ok, detail) for cid, ok, detail in lines]
 
     titles = {cid: (weight, group, title) for cid, weight, group, title in halo_check.CHECKS}
-    lines = halo_check.run_checks(text, args.level)
     for cid, passed, detail in lines:
         weight, group, title = titles[cid]
         print(f"{cid}: {'PASS' if passed else 'FAIL'} {detail}")

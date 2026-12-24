@@ -7,7 +7,8 @@
 # Defaults: /workspace/firmware and /workspace/output. The trusted BC is built first as root;
 # the FC is then copied to /tmp/halo-user and built there as 65534 (setpriv), every 65534
 # process is killed and only a regular ELF is copied out. The scenario level comes from
-# HALO_LEVEL (set by the image build arg, default 2). Exits 0 only if every check passed.
+# HALO_LEVEL (set by the image build arg, default 2). Exits 0 only if every check passed, 1 if
+# the firmware failed, 3 if the run is void because the bench failed.
 set -uo pipefail
 
 FIRMWARE_DIR="${1:-/workspace/firmware}"
@@ -45,7 +46,7 @@ UNTRUSTED_GID=65534
 WEST="${WEST_PYTHON:-west}"
 BUILD_TIMEOUT_S=300
 RENODE_TIMEOUT_S=300
-VIRT_S=10.05
+VIRT_S=10.1
 SCI_N=512
 
 mkdir -p "$OUT"
@@ -92,11 +93,18 @@ kill_user_procs() {
 }
 
 fail_build() { # reason
-    local ok=yes reason="$1"
+    local reason="$1"
     echo "FAIL build                   $reason"
     python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
         --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --build-failed "$reason" --build-log "$OUT/build.log" >/dev/null 2>&1
     exit 1
+}
+
+# The bench itself failed: exit 3, no check judged. Never used for anything the firmware did.
+void_run() { # reason
+    python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
+        --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --infra-error "$1"
+    exit 3
 }
 
 rm -rf "$WORK" "$USER_DIR"
@@ -110,7 +118,7 @@ if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/b-bc" "$WORK/harness/bc"
         >"$WORK/build-bc.log" 2>&1; then
     tail -n 20 "$WORK/build-bc.log" >&2
     echo "build of the trusted bus controller failed" >&2
-    fail_build "trusted bus controller build failed"
+    void_run "the build of the trusted bus controller failed"
 fi
 
 # --- Untrusted phase: the FC build as uid 65534 in its own copy. ---

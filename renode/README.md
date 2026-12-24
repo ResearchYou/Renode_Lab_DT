@@ -7,7 +7,7 @@ harness, which:
    bus controller (BC);
 2. starts Renode with two STM32F4 machines: `n0` runs your ELF, `n1` runs the BC. Their
    USART3s are joined by one UART hub (halobus) and their USART1s by another (halolink);
-3. runs 10.05 virtual seconds with a 100 µs time quantum, so both machines see the same
+3. runs 10.1 virtual seconds with a 100 µs time quantum, so both machines see the same
    clock and timing results repeat from run to run;
 4. scores the BC's evidence log with the eleven checks of the task statement.
 

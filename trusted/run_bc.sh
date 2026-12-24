@@ -7,7 +7,7 @@
 # fake FC fakefc),
 # FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default 0.0001),
 # WORK (scratch directory, default /tmp/halo), RENODE_TIMEOUT_S (wall cap, default 300),
-# SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.05),
+# SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.1),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
 # Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
 #
@@ -48,9 +48,9 @@ if [ "$HALO_PHASE_US" -gt 9999 ]; then
     echo "run_bc.sh: HALO_PHASE_US must be 0..9999: $HALO_PHASE_US" >&2
     exit 2
 fi
-VIRT_S="${VIRT_S:-10.05}"
+VIRT_S="${VIRT_S:-10.1}"
 RESC_EXTRA="${RESC_EXTRA:-}"
-LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=)|^HALO_EV drops n=[0-9]+ peak=[0-9]+$'
+LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=|drops n=[0-9]+ peak=[0-9]+$)'
 
 echo "HALO_PHASE_US=$HALO_PHASE_US"
 
@@ -189,11 +189,11 @@ grep -oE '^HALO_EV t=[0-9]+ sci-out block=[0-9]+ lat=[0-9]+ ' "$GOOD" |
 echo "== end line"
 grep -E ' end ' "$GOOD" || echo "(none)"
 echo "== drops"
-grep -E '^HALO_EV drops ' "$GOOD" || echo "(none)"
+grep -E '^HALO_EV t=[0-9]+ drops ' "$GOOD" || echo "(none)"
 echo "== first 5"
 head -5 "$GOOD"
 echo "== last 5"
 tail -5 "$GOOD"
 echo "== checks (clean log)"
-python3 tools/halo_check.py "$GOOD" --level "$LEVEL" ${HALO_RESULTS:+--results "$HALO_RESULTS"} || true
+python3 tools/halo_check.py "$GOOD" --level "$LEVEL" --renode-exit "$rc" ${HALO_RESULTS:+--results "$HALO_RESULTS"} || true
 
