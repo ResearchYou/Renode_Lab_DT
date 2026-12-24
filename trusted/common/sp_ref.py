@@ -485,7 +485,7 @@ def journal_pack(r: JournalRecord) -> bytes:
 def journal_unpack(data: bytes) -> JournalRecord:
     if len(data) != JOURNAL_RECORD_SIZE:
         raise ValueError("journal length")
-    f = struct.unpack("<IIBBBBIB3xII", data)
+    f = struct.unpack("<IIBBBBIB3xII4x", data)
     return JournalRecord(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9])
 
 
