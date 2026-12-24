@@ -840,3 +840,15 @@ def test_valve_lockout_bound_is_the_worst_chain_plus_one_slot(
                   f"IO {t_off + lock_ms * 1000} conn=B outputs=04 seq=9")
     _, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
     assert ("valve-monitor" not in failed_ids(data)) is passes, output
+
+
+@pytest.mark.parametrize("off_ms, passes", [(26, True), (30, False)])
+def test_contact_bound_leaves_room_for_the_input_slot(
+        off_ms: int, passes: bool, tmp_path: Path) -> None:
+    """8 ms until the next INPUT + 20 ms controller share."""
+    files = base_files()
+    for ch in ("A", "B"):
+        _replace_line(files, "P/dump/n2.log", f"EVT 16010000 valve_cmd ch={ch} down=0 seq=2",
+                      f"EVT {16_000_000 + off_ms * 1000} valve_cmd ch={ch} down=0 seq=2")
+    _, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    assert ("estop-reset" not in failed_ids(data)) is passes, output
