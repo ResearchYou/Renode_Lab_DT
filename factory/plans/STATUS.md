@@ -24,7 +24,7 @@ merge or push.
 | O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | 02:40 |
 | O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
 | O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | 02:40 |
-| O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | 02:40 |
+| O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | **done 00:36**, branch pushed (965443c), not merged into `halo/recovered` until runs agree |
 | O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | 02:40 |
 | O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | 02:40 |
 | S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | **done 00:35, merged** (9182cb1) |
@@ -89,6 +89,15 @@ merge or push.
   pending at 03:40) runs the first spike in `~/lab-wt/gridsync` on `dev/gridsync-spike`;
   brief `~/lab-reports/20261225/briefs/w16-gs01.txt`. S1 also suspects QuakeNet stations can
   read drift-free time from TIM2 (sent to O5).
+- O4 (HALO): **hc14 must not ship** (reference can lock up: TX interrupt enabled with an
+  empty ring; the command chain graded the CRC's cost, not deferral; the validator accepted
+  invented evidence; the end counters never reached the validator; hc14's sweep summary read
+  a file that does not exist). All fixed on `audit/halo` with host tests, nothing run on the
+  target. My `hc14rv` runs are cancelled. Reviewer pods on the audit tree started 00:40 from
+  `~/lab-runs/hc15rv/run.sh`: `hc15rv-ref` (reference, 12 phases, both levels: expect no
+  failed check) and `hc15rv-b3red` (`ref_plus_b3`, `isr-cheap`, `hk-from-isr` at phases 0 and
+  5000); `done.txt` gets ALL. If the reference sweep is clean: build `hc15-l1/-l2`, then the
+  48-row matrix at phases 1250 and 8750 (rows 5 and 6 of `~/lab-reports/20261225/O4.md`).
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
