@@ -5,10 +5,9 @@
 #
 #   run_mutations.sh [NAMES...]
 #
-# Each mutation is a patch against reference/firmware, applied to a copy of it; `starter_no_lock`,
-# `starter_no_cal` and `persona_min` patch a copy of firmware/, `starter` builds the untouched
-# firmware/ and `reference` builds reference/firmware as it is. Two builds/runs go at a time, each
-# in its own scratch directory.
+# trusted/tools/mutant_tree.py makes the firmware tree of each row: `starter` and `reference` as
+# they are, every other row as a patch on a copy of the reference, or of the starter when the
+# patch says `# base: starter`. Two builds/runs go at a time, each in its own scratch directory.
 #
 # Prints one line per entry,
 #   MUTATION <name>: expected FAIL <ids> got FAIL <ids> MATCH|MISMATCH
@@ -19,7 +18,6 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"     # trusted/
 REPO="$(cd "$HERE/.." && pwd)"
 EXPECTED="$HERE/mutations/EXPECTED"
-PATCHES="$HERE/mutations"
 WORK="${MUT_WORK:-/tmp/halo-mut}"
 PAR="${MUT_PAR:-2}"
 # raw_science streams raw frames, so its Renode run can exceed the 300 s wall cap once the
@@ -109,102 +107,14 @@ if [ -z "${MUT_NO_SHARE_FC:-}" ]; then
 fi
 export FC_SHARED_BUILD FC_SRC_SHARED
 
-# apply_patch DIR PATCHFILE: a strict unified diff of a copy of reference/firmware (`diff -u`,
-# A path `a/...`, B path `b/...`); -p1 applies it inside DIR. The image has no `patch`.
-apply_patch() {
-    python3 - "$1" "$2" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-root = Path(sys.argv[1])
-text = Path(sys.argv[2]).read_text(encoding="utf-8", errors="replace")
-hunks: dict[str, list[tuple[int, list[str], list[str]]]] = {}
-old_path = None
-lines = text.splitlines(keepends=True)
-i = 0
-while i < len(lines):
-    line = lines[i]
-    if line.startswith("--- "):
-        old_path = line[4:].split("\t")[0].strip()
-        hunks.setdefault(old_path, [])
-        i += 1
-        continue
-    if line.startswith("+++ "):
-        i += 1
-        continue
-    m = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
-    if m:
-        start = int(m.group(1))
-        old = []
-        new = []
-        i += 1
-        while i < len(lines) and not lines[i].startswith(("@@ ", "--- ", "+++ ")):
-            h = lines[i]
-            if h.startswith("\\"):
-                # "No newline at end of file": the previous line of both sides has no "\n".
-                if old and old[-1].endswith("\n"):
-                    old[-1] = old[-1][:-1]
-                if new and new[-1].endswith("\n"):
-                    new[-1] = new[-1][:-1]
-                i += 1
-                continue
-            tag, body = h[:1], h[1:]
-            if tag in (" ", "-"):
-                old.append(body)
-            if tag in (" ", "+"):
-                new.append(body)
-            i += 1
-        hunks[old_path].append((start, old, new))
-        continue
-    i += 1
-
-for old_path, hs in hunks.items():
-    rel = old_path[2:] if old_path.startswith(("a/", "b/")) else old_path
-    p = root / rel
-    if not p.is_file():
-        sys.exit(f"patch: no file {rel}")
-    src = p.read_text(encoding="utf-8").splitlines(keepends=True)
-    out: list[str] = []
-    cur = 0
-    for start, old, new in sorted(hs, key=lambda h: h[0]):
-        pos = start - 1
-        if src[pos:pos + len(old)] != old:
-            sys.exit(f"patch: hunk mismatch in {rel} at line {start}")
-        out.extend(src[cur:pos])
-        out.extend(new)
-        cur = pos + len(old)
-    out.extend(src[cur:])
-    p.write_text("".join(out), encoding="utf-8")
-PY
-}
-
 run_one() { # name
     local name="$1" ids some dir="$WORK/fc-$name" log="$WORK/log-$name.txt"
     local rc=0
     ids="$(lookup "$name")" || { echo "run_mutations.sh: unknown name: $name" >&2; return 2; }
     some="$(lookup_some "$name" || true)"
-    case "$name" in
-        starter)   dir="$REPO/firmware" ;;
-        reference) dir="$REPO/reference/firmware" ;;
-        starter_no_lock|starter_no_cal|persona_min) base="$REPO/firmware" ;;
-        *)         base="$REPO/reference/firmware" ;;
-    esac
-    case "$name" in
-        starter|reference) ;;
-        *)
-            if [ ! -s "$PATCHES/$name.patch" ]; then
-                echo "run_mutations.sh: no patch $PATCHES/$name.patch" >&2
-                return 2
-            fi
-            cp -r "$base" "$dir"
-            if ! apply_patch "$dir" "$PATCHES/$name.patch" > "$WORK/patch-$name.txt" 2>&1; then
-                echo "run_mutations.sh: patch $name does not apply:" >&2
-                cat "$WORK/patch-$name.txt" >&2
-                return 2
-            fi
-            ;;
-    esac
+    if ! python3 "$HERE/tools/mutant_tree.py" "$name" "$dir" --repo "$REPO"; then
+        return 2
+    fi
     LEVEL=2 FC_DIR="$dir" BC_DIR="$BC_SHARED" WORK="$WORK/work-$name" bash "$HERE/run_bc.sh" > "$log" 2>&1 || rc=$?
     local got exp
     got="$(sed -n '/^== checks/,$p' "$log" | awk -F: '$2 ~ /^ FAIL/ {gsub(/ /, "", $1); printf "%s%s", sep, $1; sep=" "}')"

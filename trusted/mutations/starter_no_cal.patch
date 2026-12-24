@@ -1,3 +1,4 @@
+# base: starter
 --- a/src/meteo.c
 +++ b/src/meteo.c
 @@ -94,7 +94,6 @@
