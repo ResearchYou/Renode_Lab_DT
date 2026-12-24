@@ -19,11 +19,13 @@ try:
     )
 except ImportError:  # pragma: no cover - direct import in some test setups
     import importlib.util
+    import sys
 
     _journal_path = Path(__file__).resolve().with_name("ghosttag_journal.py")
     _spec = importlib.util.spec_from_file_location("ghosttag_journal", _journal_path)
     _journal = importlib.util.module_from_spec(_spec)
     assert _spec.loader is not None
+    sys.modules["ghosttag_journal"] = _journal
     _spec.loader.exec_module(_journal)
     JOURNAL_SIZE = _journal.JOURNAL_SIZE
     expected_boot = _journal.expected_boot
@@ -539,22 +541,19 @@ def energy_check(
 
 def extract_journal_dump(text: str, start_marker: str, end_marker: str) -> tuple[bytes | None, str]:
     clean = ANSI_ESCAPE.sub("", text)
-    lines = clean.splitlines()
-    start = None
-    for index, line in enumerate(lines):
-        if start_marker in line:
-            start = index
-            break
-    if start is None:
+    # Renode's asynchronous log lines can be interleaved into the monitor
+    # echo/read output; remove them before locating the markers and bytes.
+    clean = re.sub(
+        r"\d{2}:\d{2}:\d{2}\.\d+\s+\[[A-Z]+\][^\n]*", "", clean
+    )
+    clean = "".join(clean.splitlines())
+    start = clean.find(start_marker)
+    if start < 0:
         return None, f"marker {start_marker} not found in renode.log"
-    end = None
-    for index in range(start + 1, len(lines)):
-        if end_marker in lines[index]:
-            end = index
-            break
-    if end is None:
+    end = clean.find(end_marker, start + len(start_marker))
+    if end < 0:
         return None, f"marker {end_marker} not found after {start_marker}"
-    payload = "\n".join(lines[start + 1 : end])
+    payload = clean[start + len(start_marker) : end]
     values = [int(match, 16) for match in HEX_BYTE.findall(payload)]
     if len(values) != JOURNAL_SIZE:
         return (
