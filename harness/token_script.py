@@ -33,7 +33,9 @@ RESIDENT_SECRET = bytes.fromhex(
     "8d3477105ac91142a1e0632f9bd27c084491b635ef2019aa6cde03578814f12b")
 
 # label, command, nonce offset from the drawn base, challenge name, touch, status, fault.
-# "a.last" is challenge a with 0x01 XORed into its last byte.
+# "a.last" is challenge a with 0x01 XORed into its last byte. A wrong value is the nearest
+# wrong value: REPLAY_STALE is one below the lowest nonce in the ring, STALE_BOUNDARY is that
+# nonce, and a bad CRC-8 or guard differs from the right one in one bit.
 ROWS = (
     ("GET_INFO", CMD_GET_INFO, None, None, False, "OK", ""),
     ("AUTH_FIRST", CMD_AUTH, 0x00, "c100", True, "OK", ""),
@@ -55,7 +57,7 @@ ROWS = (
     ("AUTH_107", CMD_AUTH, 0x07, "c107", True, "OK", ""),
     ("AUTH_108", CMD_AUTH, 0x08, "c108", True, "OK", ""),
     ("AUTH_109", CMD_AUTH, 0x09, "c109", True, "OK", ""),
-    ("REPLAY_STALE", CMD_AUTH, 0x00, "c100", True, "ERR_REPLAY", ""),
+    ("REPLAY_STALE", CMD_AUTH, 0x02, "c102", True, "ERR_REPLAY", ""),
     ("STALE_BOUNDARY", CMD_AUTH, 0x03, "c103c", True, "OK", ""),
     ("REPLAY_IN_WINDOW", CMD_AUTH, 0x04, "c104", True, "ERR_REPLAY", ""),
     ("AUTH_FRESH", CMD_AUTH, 0x0A, "c10a", True, "OK", ""),
@@ -118,7 +120,7 @@ class Request:
     def frame(self) -> bytes:
         body = bytes((0x59, 0x4B, 0x01, self.seq, self.command, 0))
         body += struct.pack("<I", self.nonce) + self.challenge + bytes(20)
-        crc = crc8(body) ^ (0xFF if self.fault == "bad_crc" else 0)
+        crc = crc8(body) ^ (0x01 if self.fault == "bad_crc" else 0)
         return body + bytes((crc, 0x7F if self.fault == "bad_guard" else 0x7E))
 
 
