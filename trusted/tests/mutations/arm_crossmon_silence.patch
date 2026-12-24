@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -71,6 +71,9 @@
+         }
+         return !cm->silence_latched;
+     }
++#if defined(__arm__)
++    since_newest = 0u; /* mutation: partner silence is not seen on the target */
++#endif
+     if (since_newest > PG_CROSS_LIMIT_MS) {
+         if (!cm->silence_latched) {
+             cm->silence_latched = true;

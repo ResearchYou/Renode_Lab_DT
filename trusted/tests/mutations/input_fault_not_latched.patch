@@ -1,0 +1,10 @@
+--- a/reference/firmware/src/inputs.c
++++ b/reference/firmware/src/inputs.c
+@@ -86,6 +86,7 @@
+     for (unsigned pair = 0; pair < PG_PAIR_COUNT; pair++) {
+         if (!disagrees(raw, pair)) {
+             in->discrep[pair] = false;
++            in->fault[pair] = false; /* mutation: the fault goes away with its cause */
+             continue;
+         }
+         if (in->fault[pair]) {

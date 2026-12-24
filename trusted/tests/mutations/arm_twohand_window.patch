@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/twohand.c
++++ b/reference/firmware/src/twohand.c
+@@ -37,6 +37,9 @@
+ bool pg_twohand_update(struct pg_twohand *th, bool left_pressed, bool right_pressed,
+                        uint32_t now_ms)
+ {
++#if defined(__arm__)
++    now_ms /= 2u; /* mutation: a 1000 ms window on the target */
++#endif
+     th->left = left_pressed;
+     th->right = right_pressed;
+ 

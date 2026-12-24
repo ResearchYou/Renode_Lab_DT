@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/twohand.c
++++ b/reference/firmware/src/twohand.c
+@@ -22,7 +22,7 @@
+ 
+ bool pg_twohand_released(const struct pg_twohand *th)
+ {
+-    return !th->left && !th->right;
++    return !th->left || !th->right; /* mutation: one button up counts as released */
+ }
+ 
+ void pg_twohand_stop(struct pg_twohand *th)

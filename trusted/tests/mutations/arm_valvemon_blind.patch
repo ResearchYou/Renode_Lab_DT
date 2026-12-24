@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/valvemon.c
++++ b/reference/firmware/src/valvemon.c
+@@ -15,6 +15,9 @@
+      * window runs from the command change (or from the scan after a reset): a switch that
+      * still disagrees after > 30 ms latches LOCKOUT. */
+     bool agree = valve_closed != valve_cmd;
++#if defined(__arm__)
++    agree = true; /* mutation: the switch is never compared on the target */
++#endif
+     bool cmd_changed = valve_cmd != vm->prev_cmd;
+ 
+     if (cmd_changed || !vm->initialized) {

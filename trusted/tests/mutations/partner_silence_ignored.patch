@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -71,7 +71,8 @@
+         }
+         return !cm->silence_latched;
+     }
+-    if (since_newest > PG_CROSS_LIMIT_MS) {
++    /* mutation: a partner that stops talking is not noticed */
++    if (false && since_newest > PG_CROSS_LIMIT_MS) {
+         if (!cm->silence_latched) {
+             cm->silence_latched = true;
+             cm->silence_ms = now_ms;
