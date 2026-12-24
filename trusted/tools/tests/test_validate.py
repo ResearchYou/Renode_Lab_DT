@@ -156,20 +156,22 @@ def mutate_arm(rows, events, meta):
 
 def mutate_takeoff(rows, events, meta):
     for r in rows:
-        if 1_000_000 <= r["t_us"] < 8_000_000:
+        if 1_000_000 <= r["t_us"] < 4_200_000:
             r["z_mm"] = 500.0
 
 
 def mutate_step(rows, events, meta):
     for r in rows:
         if 8_000_000 <= r["t_us"] < 14_000_000:
-            r["z_mm"] = 6500.0
+            r["z_mm"] = 6000.0
+        if r["t_us"] == 9_000_000:
+            r["z_mm"] = 7000.0
 
 
 def mutate_hold(rows, events, meta):
     for r in rows:
         if 5_000_000 <= r["t_us"] < 8_000_000:
-            r["z_mm"] = 1700.0
+            r["z_mm"] = 1800.0
 
 
 def mutate_gust(rows, events, meta):
@@ -291,13 +293,13 @@ def test_mutant_details_name_number_limit_and_time(tmp_path):
 def test_hold_accuracy_mean_fails_without_rms(tmp_path):
     rows = base_rows()
     for r in rows:
-        if 25_000_000 <= r["t_us"] < 26_000_000:
-            r["z_mm"] = 6190.0
+        if 22_000_000 <= r["t_us"] < 26_000_000:
+            r["z_mm"] = 6300.0
     run_dir = write_run(tmp_path, rows, base_events())
     result = validate.evaluate(run_dir)
     passed, detail, _ = result["hold-accuracy"]
     assert not passed
-    assert "mean altitude error +0.190 m in 25.000-26.000 s, limit +-0.18 m" in detail
+    assert "mean altitude error +0.300 m in 25.000-26.000 s, limit +-0.15 m" in detail
     assert "RMS" not in detail
 
 

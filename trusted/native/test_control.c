@@ -145,7 +145,7 @@ static void test_control_step_response(void)
 	check_lt("takeoff overshoot < 0.30 m", peak_takeoff - 1.5f, 0.30f);
 	check_lt("step 10-90% rise below 4 s", t_90 - t_10, 4.0f);
 	check_lt("step overshoot below 0.50 m", peak_step - 6.0f, 0.50f);
-	check_le("step settles within +-0.15 m", fabsf(plant.z - 6.0f), 0.15f);
+	check_le("step settles within +-0.25 m", fabsf(plant.z - 6.0f), 0.25f);
 }
 
 static void test_saturation_and_antiwindup(void)

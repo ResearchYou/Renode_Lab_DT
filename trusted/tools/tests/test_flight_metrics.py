@@ -80,10 +80,13 @@ def test_takeoff_and_step_response_numbers(tmp_path):
     takeoff = fm.measure_takeoff(parsed, ev)
     assert abs(takeoff["t_reach_s"] - 0.9) < 1e-6
     assert abs(takeoff["overshoot_m"] - 0.1) < 1e-6
+    assert abs(takeoff["settled_m"] - 1.5) < 1e-6
     step = fm.measure_step_response(parsed)
-    assert abs(step["rise_10_90_s"] - 2.0) < 1e-6
-    assert abs(step["overshoot_m"] - 0.3) < 1e-6
-    assert abs(step["settle_to_band_s"] - 4.5) < 1e-2
+    assert abs(step["settled_before_m"] - 1.5) < 1e-6
+    assert abs(step["settled_after_m"] - 5.99) < 1e-6
+    assert abs(step["rise_10_90_s"] - 2.0) < 0.1
+    assert abs(step["overshoot_m"] - (6.3 - step["settled_after_m"])) < 1e-6
+    assert 3.4 <= step["settle_to_band_s"] <= 4.1
     assert abs(step["z_at_14s_m"] - 6.01) < 1e-6
 
 
@@ -126,6 +129,7 @@ def test_hold_gust_drop_and_antiwindup(tmp_path):
     assert abs(hold["mean_25_26_m"]) < 0.01
     assert hold["mean_max_abs_m"] < 0.01
     gust = fm.measure_gust_rejection(parsed)
+    assert abs(gust["settled_before_m"] - 6.0) < 1e-3
     assert abs(gust["max_dev_m"] - 0.4) < 1e-3
     assert abs(gust["mean_err_18_20_m"]) < 1e-6
     assert gust["recovery_s"] == 0.0  # already inside +-0.15 m at 17.0 s
@@ -134,7 +138,7 @@ def test_hold_gust_drop_and_antiwindup(tmp_path):
     assert abs(drop["max_dev_m"] - 0.25) < 1e-3
     assert abs(drop["recovery_s"] - 0.8) < 0.11
     windup = fm.measure_anti_windup(parsed)
-    assert abs(windup["overshoot_above_6m_m"] - 0.2) < 1e-3
+    assert abs(windup["overshoot_above_settled_m"] - 0.2) < 1e-3
     assert windup["settle_to_band_s"] is not None
     assert abs(windup["mean_err_31_32_m"]) < 1e-6
     assert abs(windup["brownout_sink_depth_m"] - 0.933) < 0.01
@@ -146,14 +150,14 @@ def test_hold_accuracy_measures_last_second_mean_error(tmp_path):
         t = i * 0.1
         z = 1.5 if t < 8.0 else 6.0
         if 25.0 <= t < 26.0:
-            z += 0.19
+            z += 0.30
         rows.append(make_row(t, z_m=z, armed=1 if t >= 1.0 else 0,
                              mode=2 if t >= 5.0 else 1))
     run_dir = write_run(tmp_path, rows, [(1_000_000, "arm", "1500")])
     _p, parsed = fm.parse_plant_csv(run_dir / "plant.csv")
     hold = fm.measure_hold_accuracy(parsed)
-    assert abs(hold["mean_25_26_m"] - 0.19) < 0.01
-    assert abs(hold["mean_max_abs_m"] - 0.19) < 0.01
+    assert abs(hold["mean_25_26_m"] - 0.30) < 0.01
+    assert abs(hold["mean_max_abs_m"] - 0.30) < 0.01
 
 
 def test_rate_limits_baro_fault_and_failsafe_landing(tmp_path):
@@ -265,4 +269,5 @@ def test_cli_prints_every_check_and_writes_json(tmp_path, capsys):
     data = json.loads(json_path.read_text())
     assert set(data.keys()) == set(names)
     assert data["takeoff"]["t_reach_s"] is None
+    assert data["takeoff"]["settled_m"] == 0.0
     assert data["hold-accuracy"]["rms_dev_max_m"] is not None

@@ -118,17 +118,29 @@ counting); 38.0-50.0 s detect and land on accelerometer and rangefinder and disa
 Weights add up to 28; all 14 checks are required for exit code 0. Evidence is `plant.csv`
 and `events.log` except for `build` and `native-tests`.
 
+The one steady-state accuracy requirement is **±0.15 m**: every check that judges a
+steady-state mean altitude error uses ±0.15 m around the set point. With the rangefinder
+out of range above 4 m the barometer is the only absolute altitude sensor; its 4 Pa noise
+is 0.336 m per 50 Hz sample and the fused 1 s mean error has sigma about 0.032 m (worst
+0.123 m over 300 offline seeds), so ±0.15 m is a 4.7-sigma sensor-limited band. Transient
+checks (takeoff band, step rise, overshoot, settle time, gust and drop deviations) are
+measured relative to the altitude where the vehicle settles, or use a dynamic part:
+0.15 m around the set point for takeoff reach and step settle (0.15 steady + 0.15
+dynamic = ±0.30 m), 0.30 m takeoff overshoot, 0.50 m step overshoot, 0.40 m anti-windup
+overshoot, 0.60 m gust deviation and 0.40 m drop deviation. These dynamic parts are distances from the requirement, independent of
+how the reference happens to fly.
+
 | Check id | Weight | Threshold and reason |
 |---|---:|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced; a build failure still produces a report with the compiler errors. |
 | `native-tests` | 1 | trusted host suite (31 checks) exits 0 with all checks passed and the correct nonce; on failure the detail shows the first three failed checks with measured value and limit; catches unit-level errors such as bias symmetry, saturation, anti-windup and the HOLD transition before flight. |
 | `arm-discipline` | 2 | every pulse 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms; safe arming and a motor spin-up ramp. |
-| `takeoff` | 2 | reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m; confirms the takeoff mode and outer loop start cleanly. |
-| `step-response` | 3 | 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, within ±0.15 m by 6 s (14.0 s); the main altitude tracking and stability check. |
-| `hold-accuracy` | 3 | RMS deviation of the altitude error from its window mean below 0.10 m in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) within ±0.18 m; fusion noise, controller steady accuracy and integral action against the unknown hover throttle. |
-| `gust-rejection` | 2 | downdraft 14.0-17.0 s: deviation below 0.60 m; mean error over 18.0-20.0 s (around 2 s after the end) within ±0.15 m; disturbance rejection. |
-| `payload-drop` | 2 | drop 20.0-22.0 s: deviation below 0.40 m; mean error over 22.0-24.0 s (from 2 s after the drop) within ±0.15 m; integral action and mass-change recovery. |
-| `anti-windup` | 3 | after the 26.0-27.5 s brownout: overshoot above 6.0 m below 0.40 m and mean error over 31.0-32.0 s within ±0.15 m (settled by 31.0 s); checks the integrator did not wind up during saturation. |
+| `takeoff` | 2 | reaches 1.5 m ±0.30 m (the 0.15 m steady allowance plus a 0.15 m dynamic part) within 3 s of ARM with overshoot above the settled altitude (mean 7.0-8.0 s) below 0.30 m; confirms the takeoff mode and outer loop start cleanly without counting the allowed steady error as takeoff error. |
+| `step-response` | 3 | 1.5 to 6.0 m step at 8.0 s: 10-90% rise between the settled altitudes before (7.0-8.0 s) and after (13.0-14.0 s) below 4 s, overshoot above the settled altitude below 0.50 m, within 6.0 m ±0.30 m (0.15 m steady allowance plus 0.15 m dynamic part) by 6 s (14.0 s); the main altitude tracking and stability check. |
+| `hold-accuracy` | 3 | RMS deviation of the altitude error from its window mean below 0.10 m in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s (oscillation around the mean), and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) within ±0.15 m; fusion noise, controller steady accuracy and integral action against the unknown hover throttle. |
+| `gust-rejection` | 2 | downdraft 14.0-17.0 s: deviation from the settled altitude (mean 13.0-14.0 s) below 0.60 m; mean error over 18.0-20.0 s (around 2 s after the end) within ±0.15 m; disturbance rejection. |
+| `payload-drop` | 2 | drop 20.0-22.0 s: deviation from the settled altitude (mean 18.0-20.0 s) below 0.40 m; mean error over 22.0-24.0 s (from 2 s after the drop) within ±0.15 m; integral action and mass-change recovery. |
+| `anti-windup` | 3 | after the 26.0-27.5 s brownout: overshoot above the settled altitude (mean 31.0-32.0 s) below 0.40 m and mean error over 31.0-32.0 s within ±0.15 m; checks the integrator did not wind up during saturation. |
 | `rate-limits` | 1 | climb below 2.5 m/s and sink below 1.2 m/s outside 26.0-28.5 s and the failsafe descent; keeps the flight inside its speed envelope. |
 | `baro-fault` | 2 | `MODE = FAILSAFE_LAND` within 300 ms of 38.0 s for a stuck barometer (800 ms for a missing one: 0.50 s timeout plus 300 ms), no earlier failsafe, and altitude below 1.7 m within 2.0 s of the claim; checked on both the stuck and the missing flight. |
 | `failsafe-landing` | 3 | touchdown by 50 s; descent 0.2-0.8 m/s from 0.5 s after the failsafe write to 0.2 s before touchdown; touchdown speed below 0.5 m/s; no bounce above 0.1 m; all pulses 1000 us within 1 s of touchdown; safe landing and disarm. |

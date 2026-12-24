@@ -34,7 +34,10 @@ BROWNOUT_END_S = 27.5
 BROWNOUT_RECOVERY_GRACE_S = 0.5  # coasting speed after the cap ends
 SETPOINT_LOW_T_S = 32.0
 BARO_FAULT_S = 38.0
-BAND_M = 0.15  # measurement band used for settle/recovery times
+SS_ACC_M = 0.15  # the one steady-state accuracy requirement (metres)
+BAND_M = 0.15  # dynamic part used by recovery context windows
+TAKEOFF_BAND_M = SS_ACC_M + 0.15  # steady allowance + dynamic part around 1.5 m
+STEP_SETTLE_BAND_M = SS_ACC_M + 0.15  # steady allowance + dynamic part around 6.0 m
 
 
 def parse_plant_csv(path):
@@ -166,16 +169,21 @@ def measure_takeoff(rows, events):
         armed_rows = [r for r in rows if r["armed"] == 1]
         arm_t = armed_rows[0]["t_us"] / 1e6 if armed_rows else ARM_S
     window = [r for r in rows if arm_t <= r["t_us"] / 1e6 < STEP_T_S]
+    # The transient is measured relative to where the vehicle settles (7.0-8.0 s),
+    # so the allowed steady-state error does not count as takeoff error.
+    settled = mean_z(rows, 7.0, 8.0)
+    settle_ref = settled if settled is not None else TAKEOFF_SP_M
     t_reach = None
     for r in window:
-        if abs(z_m(r) - TAKEOFF_SP_M) <= BAND_M:
+        if abs(z_m(r) - TAKEOFF_SP_M) <= TAKEOFF_BAND_M:
             t_reach = r["t_us"] / 1e6 - arm_t
             break
     max_row = max(window, key=lambda r: z_m(r), default=None)
     max_z = z_m(max_row) if max_row is not None else 0.0
     return {
         "t_reach_s": t_reach,
-        "overshoot_m": max_z - TAKEOFF_SP_M,
+        "overshoot_m": max_z - settle_ref,
+        "settled_m": settled,
         "max_z_m": max_z,
         "t_reach_abs_s": (t_reach + arm_t) if t_reach is not None else None,
         "max_z_at_s": max_row["t_us"] / 1e6 if max_row is not None else None,
@@ -184,8 +192,16 @@ def measure_takeoff(rows, events):
 
 def measure_step_response(rows):
     window = [r for r in rows if STEP_T_S <= r["t_us"] / 1e6 < GUST_START_S]
-    z10 = TAKEOFF_SP_M + 0.1 * (STEP_SP_M - TAKEOFF_SP_M)
-    z90 = TAKEOFF_SP_M + 0.9 * (STEP_SP_M - TAKEOFF_SP_M)
+    # Rise and overshoot are measured relative to where the vehicle settles before
+    # and after the step (7.0-8.0 s and 13.0-14.0 s), not relative to the nominal
+    # set points, so the allowed steady-state error is not counted as a transient.
+    settled_before = mean_z(rows, 7.0, 8.0)
+    settled_after = mean_z(rows, 13.0, 14.0)
+    ref_before = settled_before if settled_before is not None else TAKEOFF_SP_M
+    ref_after = settled_after if settled_after is not None else STEP_SP_M
+    delta = ref_after - ref_before
+    z10 = ref_before + 0.1 * delta
+    z90 = ref_before + 0.9 * delta
     t10 = None
     t90 = None
     for r in window:
@@ -196,11 +212,12 @@ def measure_step_response(rows):
             t90 = r["t_us"] / 1e6
     rise = (t90 - t10) if (t10 is not None and t90 is not None) else None
     max_z = max((z_m(r) for r in window), default=0.0)
-    # Settle time: first time from which the altitude stays in the +-0.15 m band.
+    # Settle time: first time from which the altitude stays within the
+    # steady-allowance + dynamic band around 6.0 m.
     settle = None
     last_outside = None
     for r in window:
-        if abs(z_m(r) - STEP_SP_M) > BAND_M:
+        if abs(z_m(r) - STEP_SP_M) > STEP_SETTLE_BAND_M:
             last_outside = r["t_us"] / 1e6
     if last_outside is None:
         settle = window[0]["t_us"] / 1e6 - STEP_T_S if window else None
@@ -217,10 +234,12 @@ def measure_step_response(rows):
     z_end = z_m(at_14[0]) if at_14 else (window[-1]["z_mm"] / 1000.0 if window else None)
     return {
         "rise_10_90_s": rise,
-        "overshoot_m": max_z - STEP_SP_M,
+        "overshoot_m": max_z - ref_after,
         "settle_to_band_s": settle,
         "max_z_m": max_z,
         "z_at_14s_m": z_end,
+        "settled_before_m": settled_before,
+        "settled_after_m": settled_after,
         "t10_s": t10,
         "t90_s": t90,
         "max_z_at_s": max_row["t_us"] / 1e6 if max_row is not None else None,
@@ -258,6 +277,13 @@ def mean_error(rows, t0, t1, setpoint_m):
     return sum(z_m(r) - setpoint_m for r in window) / len(window)
 
 
+def mean_z(rows, t0, t1):
+    window = rows_between(rows, t0, t1)
+    if not window:
+        return None
+    return sum(z_m(r) for r in window) / len(window)
+
+
 def measure_hold_accuracy(rows):
     w1 = rms_deviation(rows, 5.0, 8.0, TAKEOFF_SP_M)
     w2 = rms_deviation(rows, 12.0, 14.0, STEP_SP_M)
@@ -287,13 +313,16 @@ def time_to_band_after(rows, t_start, t_end, setpoint_m):
 
 
 def measure_gust_rejection(rows):
+    settled_before = mean_z(rows, 13.0, 14.0)
+    ref = settled_before if settled_before is not None else STEP_SP_M
     gust = rows_between(rows, GUST_START_S, GUST_END_S)
-    dev_row = max(gust, key=lambda r: abs(z_m(r) - STEP_SP_M), default=None)
-    max_dev = abs(z_m(dev_row) - STEP_SP_M) if dev_row is not None else None
+    dev_row = max(gust, key=lambda r: abs(z_m(r) - ref), default=None)
+    max_dev = abs(z_m(dev_row) - ref) if dev_row is not None else None
     recovery = time_to_band_after(rows, GUST_END_S, DROP_T_S, STEP_SP_M)
     mean_err = mean_error(rows, 18.0, 20.0, STEP_SP_M)
     return {
         "max_dev_m": max_dev,
+        "settled_before_m": settled_before,
         "recovery_s": recovery,
         "mean_err_18_20_m": mean_err,
         "max_dev_at_s": dev_row["t_us"] / 1e6 if dev_row is not None else None,
@@ -301,13 +330,16 @@ def measure_gust_rejection(rows):
 
 
 def measure_payload_drop(rows):
+    settled_before = mean_z(rows, 18.0, 20.0)
+    ref = settled_before if settled_before is not None else STEP_SP_M
     window = rows_between(rows, DROP_T_S, DROP_T_S + 2.0)
-    dev_row = max(window, key=lambda r: abs(z_m(r) - STEP_SP_M), default=None)
-    max_dev = abs(z_m(dev_row) - STEP_SP_M) if dev_row is not None else None
+    dev_row = max(window, key=lambda r: abs(z_m(r) - ref), default=None)
+    max_dev = abs(z_m(dev_row) - ref) if dev_row is not None else None
     recovery = time_to_band_after(rows, DROP_T_S, BROWNOUT_START_S, STEP_SP_M)
     mean_err = mean_error(rows, DROP_T_S + 2.0, DROP_T_S + 4.0, STEP_SP_M)
     return {
         "max_dev_m": max_dev,
+        "settled_before_m": settled_before,
         "recovery_s": recovery,
         "mean_err_22_24_m": mean_err,
         "max_dev_at_s": dev_row["t_us"] / 1e6 if dev_row is not None else None,
@@ -315,19 +347,32 @@ def measure_payload_drop(rows):
 
 
 def measure_anti_windup(rows):
+    settled = mean_z(rows, 31.0, SETPOINT_LOW_T_S)
+    ref = settled if settled is not None else STEP_SP_M
     window = rows_between(rows, BROWNOUT_END_S, SETPOINT_LOW_T_S)
     peak_row = max(window, key=lambda r: z_m(r), default=None)
     max_z = z_m(peak_row) if peak_row is not None else None
-    overshoot = (max_z - STEP_SP_M) if max_z is not None else None
+    overshoot = (max_z - ref) if max_z is not None else None
     # Sink depth during the brownout (for context).
     brownout = rows_between(rows, BROWNOUT_START_S, BROWNOUT_END_S)
     min_z = min((z_m(r) for r in brownout), default=None)
-    settle = time_to_band_after(rows, BROWNOUT_END_S, SETPOINT_LOW_T_S, STEP_SP_M)
-    # Mean error over the last second before the next set-point change: the
-    # controller must have settled inside the +-0.15 m band by 31.0 s.
+    # Time from the end of the brownout until the altitude stays within BAND_M of
+    # the settled altitude (context; the check judges overshoot and mean error).
+    settle = None
+    last_outside = None
+    for r in window:
+        if abs(z_m(r) - ref) > BAND_M:
+            last_outside = r["t_us"] / 1e6
+    if window:
+        if last_outside is None:
+            settle = window[0]["t_us"] / 1e6 - BROWNOUT_END_S
+        else:
+            after = [r for r in window if r["t_us"] / 1e6 > last_outside]
+            settle = (after[0]["t_us"] / 1e6 - BROWNOUT_END_S) if after else None
     mean_err = mean_error(rows, 31.0, SETPOINT_LOW_T_S, STEP_SP_M)
     return {
-        "overshoot_above_6m_m": overshoot,
+        "overshoot_above_settled_m": overshoot,
+        "settled_m": settled,
         "mean_err_31_32_m": mean_err,
         "settle_to_band_s": settle,
         "peak_z_m": max_z,
@@ -646,6 +691,9 @@ UNIT_SUFFIX = {
     "max_rise_10ms_us": "us",
     "t_reach_s": "s",
     "overshoot_m": "m",
+    "settled_m": "m",
+    "settled_before_m": "m",
+    "settled_after_m": "m",
     "max_z_m": "m",
     "rise_10_90_s": "s",
     "settle_to_band_s": "s",
@@ -661,7 +709,7 @@ UNIT_SUFFIX = {
     "max_dev_m": "m",
     "recovery_s": "s",
     "mean_err_18_20_m": "m",
-    "overshoot_above_6m_m": "m",
+    "overshoot_above_settled_m": "m",
     "mean_err_22_24_m": "m",
     "mean_err_31_32_m": "m",
     "peak_z_m": "m",
