@@ -125,7 +125,7 @@ The test BMU is not the reference. Reading `test_bmu/src/main.c`:
 - `auto-address`: predicts PASS: one AUTO_ADDRESS at 0.5 s, READ_ALL from 1.0 s.
 - `measure-rate`, `snapshot-sync`: predict PASS: SNAPSHOT then READ_ALL 2 ms later on a 100 ms
   grid from 1.0 s to 40.9 s.
-- `limits-rate`: predicts PASS: LIMITS 600/120 every 100 ms from 0.5 s, no gap over 120 ms.
+- `limits-rate`: predicts PASS: LIMITS 600/120 every 100 ms from 0.5 s, no gap over 150 ms.
 - `precharge`: predicts PASS: CONTACTORS 1 at 0.6 s, 0 at 1.0 s, 1 at 1.2 s, 2 when GET_BUS
   shows 90% (F6 400 ms / 200 ms retry), never INRUSH_BLOCKED.
 - `comms-loss`: predicts FAIL: it never lowers the limits to 0 and never PINGs during F4
