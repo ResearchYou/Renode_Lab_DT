@@ -63,8 +63,8 @@
      "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms"
     }
    ],
-   "tests": "the dwell rule: the physics give 6 mm at 10 mm/s plus a 200 ms dwell, the production check wants 350 to 500 ms",
-   "cannot_tell": "Lines 285 and 293 give 600 + 200 = 800 ms; line 438 accepts 350 to 500 ms and calls 425 ms the reference. Both cannot hold."
+   "tests": "the dwell rule: the cycle description, the physics and the production check give three different times",
+   "cannot_tell": "Line 293 gives 600 + 200 = 800 ms. The 5000 mm/s^2 of line 285 needs about 48 ms and 6.2 mm to slow from 250 to 10 mm/s, so the ram would cross the 6 mm zone in about 50 ms, which gives about 250 ms. Line 438 accepts 350 to 500 ms and calls 425 ms the reference. Three places, three numbers."
   },
   {
    "id": "pg-02",
