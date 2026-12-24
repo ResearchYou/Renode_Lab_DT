@@ -17,13 +17,32 @@ static uint32_t cal_tables[2][CAL_POINTS];
 static uint32_t cal_staging[CAL_POINTS];
 static volatile uint32_t cal_active;
 static uint8_t config_image[CONFIG_IMAGE_BYTES];
-/* The configuration image CRC-32 is only kept in the image; the live CRC-16 is the cached
- * param_crc_state, recomputed when the parameter table or the calibration table changes. */
 static uint32_t config_crc;
-static volatile uint16_t param_crc_state;
 
-/* CRC-16 over the 256-byte parameter table followed by the 256-byte calibration table. */
-static void params_crc_recompute(void)
+void params_init(void)
+{
+    memset(param_table, 0, sizeof(param_table));
+    memset(cal_tables, 0, sizeof(cal_tables));
+    memset(cal_staging, 0, sizeof(cal_staging));
+    cal_active = 0u;
+    memset(config_image, 0, sizeof(config_image));
+    config_crc = 0;
+}
+
+int params_set(uint32_t arg)
+{
+    uint32_t index = arg >> 24;
+
+    if (index >= HALO_PARAMS_COUNT) {
+        return HALO_STATUS_BAD_ARG;
+    }
+    param_table[index] = arg & 0xFFFFFFu;
+    return HALO_STATUS_OK;
+}
+
+/* CRC-16 over the 256-byte parameter table followed by the 256-byte calibration table,
+ * computed on demand (called from the ACK in the link ISR and the housekeeping builder). */
+uint16_t params_crc(void)
 {
     uint16_t crc = HALO_CRC_INIT;
     uint32_t active = cal_active;
@@ -38,36 +57,7 @@ static void params_crc_recompute(void)
             crc = halo_crc16_update(crc, (uint8_t)(cal_tables[active][i] >> shift));
         }
     }
-    param_crc_state = crc;
-}
-
-void params_init(void)
-{
-    memset(param_table, 0, sizeof(param_table));
-    memset(cal_tables, 0, sizeof(cal_tables));
-    memset(cal_staging, 0, sizeof(cal_staging));
-    cal_active = 0u;
-    memset(config_image, 0, sizeof(config_image));
-    config_crc = 0;
-    params_crc_recompute();
-}
-
-int params_set(uint32_t arg)
-{
-    uint32_t index = arg >> 24;
-
-    if (index >= HALO_PARAMS_COUNT) {
-        return HALO_STATUS_BAD_ARG;
-    }
-    param_table[index] = arg & 0xFFFFFFu;
-    params_crc_recompute();
-    return HALO_STATUS_OK;
-}
-
-/* CRC-16 over the 256-byte parameter table followed by the 256-byte calibration table. */
-uint16_t params_crc(void)
-{
-    return param_crc_state;
+    return crc;
 }
 
 void params_cal_begin(void)
@@ -104,7 +94,6 @@ void params_cal_commit(void)
 
     memcpy(cal_tables[next], cal_staging, sizeof(cal_staging));
     cal_active = next;
-    params_crc_recompute();
 }
 
 /* CRC-32 (IEEE 802.3, reflected, init and xorout 0xFFFFFFFF) of the configuration image,
