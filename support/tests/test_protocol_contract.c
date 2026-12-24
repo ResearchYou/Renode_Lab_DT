@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "ghost_protocol.h"
+#include "suite_judge.h"
 
 /* Every line the graded harness prints carries this fixed prefix. Lines from
  * the participant's own printf calls do not, so the report can show them
@@ -294,6 +295,7 @@ static void record(bool condition, const char *label)
             area_count > 0 ? areas_seen[area_count - 1].name : "";
         printf("[FAIL] %s: %s mismatch\n", area, label);
     }
+    fflush(stdout);
     if (area_count > 0) {
         if (condition) {
             areas_seen[area_count - 1].passed++;
@@ -917,8 +919,16 @@ static void test_endurance(void)
           "every durable record has exactly one final commit");
 }
 
-int main(void)
+/* argv[1..] is the command that starts the child process with the participant's
+ * object. The ghost_* functions below come from suite_judge.c and ask that child. */
+int main(int argc, char **argv)
 {
+    if (argc < 2) {
+        fprintf(stderr, "usage: %s CHILD_COMMAND...\n", argv[0]);
+        return 2;
+    }
+    suite_judge_start(argv + 1);
+
     static const struct {
         const char *area;
         void (*run)(void);
@@ -951,6 +961,7 @@ int main(void)
     test_endurance();
 
     print_area_summary();
+    failures += suite_judge_incidents();
     printf("PROTOCOL_CONTRACT_TESTS failures=%d\n", failures);
     return failures == 0 ? 0 : 1;
 }

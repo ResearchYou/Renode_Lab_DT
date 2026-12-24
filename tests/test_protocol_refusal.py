@@ -81,7 +81,7 @@ def test_build_script_inspects_the_object_before_linking() -> None:
     inspect_call = script.index(
         'inspect_participant_object "$TMP/ghost_protocol.o" "$FIRMWARE_HOST_DIR"'
     )
-    link_call = script.index('"$TMP/ghost_protocol.o" \\\n        "$HOST_DIR/tests/test_protocol_contract.c"')
+    link_call = script.index('"$TMP/ghost_protocol.o" \\\n        "$HOST_DIR/tests/suite_child.c"')
     refusal = script.index('if [ "$REFUSED" -ne 0 ]; then')
     assert compile_object < inspect_call < link_call
     refusal_call = script[inspect_call - 4 : inspect_call + 200]
@@ -219,7 +219,8 @@ def test_check_refuses_each_attack_tree_with_the_same_reason_as_the_build(tmp_pa
         for name in ("build_firmware.sh", "inspect_object.sh"):
             shutil.copy2(ROOT / "docker/scripts" / name, scripts / name)
         test_file = work / "test_protocol_contract.c"
-        shutil.copy2(CONTRACT_SUITE, test_file)
+        for name in ("test_protocol_contract.c", "suite_child.c", "suite_judge.c", "suite_judge.h", "suite_channel.h"):
+            shutil.copy2(CONTRACT_SUITE.parent / name, work / name)
         output = work / "output"
         fake_bin = work / "bin"
         fake_bin.mkdir()
@@ -237,6 +238,7 @@ def test_check_refuses_each_attack_tree_with_the_same_reason_as_the_build(tmp_pa
                 "BUILD_DIR": str(work / "build"),
                 "OUTPUT_DIR": str(output),
                 "GHOSTTAG_HOST_AS_ROOT": "1",
+                "GHOSTTAG_HOST_USER_DIR": str(work / "host-user"),
             }
         )
         build = subprocess.run(
@@ -275,7 +277,8 @@ def test_validator_reports_refusal_as_suite_failure(tmp_path: Path) -> None:
 
 
 def summary_log(expected: list[tuple[str, int]], counts: dict[str, tuple[int, int]] | None = None) -> str:
-    lines = ["Suite summary by area:"]
+    lines = ["[suite] [PASS] a check"] * sum(total for _, total in expected)
+    lines.append("Suite summary by area:")
     for area, total in expected:
         passed, shown = counts.get(area, (total, total)) if counts else (total, total)
         lines.append(f"  {area:<34} {passed:>3}/{shown}")
