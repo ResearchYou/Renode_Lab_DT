@@ -54,6 +54,24 @@ The validator also fails on any `[FAIL]` line and on a number of `[PASS]` lines 
 than 139. What remains possible inside the child: wrong answers (judged), a crash or a
 hang (named as a failure), printing (marked `[yours]`).
 
+## The build and the sandbox
+
+`build_firmware.sh` compares the contract files and builds the judge and the gateway;
+`participant_build.py` does the rest with `labkit.sandbox` (kit 1.4.0). Order: record
+the trusted files, host suite, tag build and inspection, kill and verify, compare. The
+participant's side is uid 61234 with one new scratch directory per stage.
+
+- **Hidden from it** (mode 0700, tested as that user before its code runs): the suite and
+  the compiled reference in `support/`, `scripts/` with the provisioning keys, `harness/`
+  and the build directory. When one is readable the run is void, not graded.
+- **A red build, refusal or suite ends the run** (labkit `stop_after`): the other checks are
+  "not run" and stay in the total. `GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1` runs the twin
+  anyway, for the mutant matrix; the run still cannot pass.
+- **A changed trusted file** is the failed check `trusted-inputs`, written by the build
+  step itself, because the validator may be the file that changed.
+- **Left:** the emulated tag runs in Renode as root, and the SDK, Renode, labkit and the
+  starter stay readable.
+
 ## Limits and margins
 
 18 reference runs on gt20 (sectors 0 to 13, 2 to 12 tags, 8 to 20 s) and the host twin.

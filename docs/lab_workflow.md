@@ -21,6 +21,10 @@ read from the per-user firmware PVC; the gateway verifier is linked from a
 precompiled organizer object and the immutable protocol tests live in
 the immutable image.
 
+Everything that compiles or runs the participant's file natively goes through
+`docker/scripts/participant_build.py`: another user, a scratch directory, nothing
+hidden is readable, no process left over. A red build or host suite ends the run there.
+
 `docker/scripts/generate_swarm_resc.py` expands environment settings into a
 normal Renode monitor script. It assigns every machine a unique BLE controller
 address and writes its deterministic private seed into an unused flash page

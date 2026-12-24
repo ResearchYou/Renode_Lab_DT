@@ -390,8 +390,8 @@ visible at once. Each test counts its own `storage.write` calls from 1 on a fres
 flash: write #3 is the third write of that test. Each area prints a banner when
 it starts and the suite ends with a per-area pass/fail summary.
 
-The twin still runs after a failing suite so rotation and replay can be studied,
-but the run itself still fails.
+A failing suite ends the run: the tag firmware is not built and the other checks are
+reported as not run, neither passed nor failed. Fix the suite first.
 
 ## Tests and resource limits
 

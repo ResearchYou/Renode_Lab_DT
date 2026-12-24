@@ -90,7 +90,7 @@ ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
 ENV PYTHONPATH=/opt/labkit
 
 # labkit (results.json + report.html) comes from the shared base image.
-COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1 /opt/labkit /opt/labkit
+COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0 /opt/labkit /opt/labkit
 
 LABEL org.opencontainers.image.title="GhostTag Apocalypse participant runtime" \
       org.opencontainers.image.revision="${VCS_REF}"
@@ -133,9 +133,10 @@ COPY --chmod=0444 firmware/tests/test_protocol.c /workspace/support/check/test_p
 COPY --from=gateway-protocol-builder /tmp/gateway-protocol/ghost_protocol.o \
     /workspace/support/gateway/ghost_protocol.o
 
-# The trusted trees are root-owned and not group/other writable: the tag build
-# runs as 65534 (build_firmware.sh) and only its own /tmp copy is writable.
-# The gateway copy is compiled as 65534 (participant-visible header and source).
+# The trusted trees are root-owned. The participant's file is compiled and run as uid
+# 61234 (docker/scripts/participant_build.py), which must not read the suite, the
+# compiled reference next to the gateway, the provisioning keys or the validator:
+# labkit.sandbox checks that before any participant code runs.
 RUN chown -R root:root /workspace \
     && find /workspace -type f -exec chmod u+rw,go+r {} + \
     && find /workspace -type d -exec chmod u+rwx,go+rx {} + \
@@ -145,6 +146,8 @@ RUN chown -R root:root /workspace \
         /workspace/scripts/build_firmware.sh /workspace/scripts/check.sh \
         /workspace/scripts/entrypoint.sh /workspace/scripts/generate_report.py \
         /workspace/scripts/generate_swarm_resc.py /workspace/scripts/run_test.sh \
-        /workspace/scripts/start_ide.sh /workspace/scripts/validate_swarm.py 
+        /workspace/scripts/start_ide.sh /workspace/scripts/validate_swarm.py \
+    && chmod -R go-rwx /workspace/support /workspace/harness /workspace/scripts \
+        /workspace/build
 
 ENTRYPOINT ["/bin/bash", "/workspace/scripts/entrypoint.sh"]

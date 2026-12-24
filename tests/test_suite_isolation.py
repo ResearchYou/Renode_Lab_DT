@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -96,15 +97,24 @@ def test_crash_and_endless_loop_are_named(body: str, message: str, tmp_path: Pat
     assert f"[suite] [FAIL] ghost_state_energy_units: {'your code ' if 'crash' in message else ''}{message}" in result.stdout
 
 
-def run_build_script(firmware: Path, work: Path) -> subprocess.CompletedProcess[str]:
-    """build_firmware.sh up to the tag build, without root and without Zephyr."""
+BUILD_FILES = ("build_firmware.sh", "participant_build.py", "participant_steps.sh",
+               "inspect_object.sh", "preprocess_tag_source.py")
+
+
+def run_build_script(firmware: Path, work: Path, output: Path | None = None) -> subprocess.CompletedProcess[str]:
+    """build_firmware.sh without root (nothing is hidden then) and with a stand-in for Zephyr."""
     fake = work / "bin"
     fake.mkdir(parents=True)
-    (fake / "west").write_text("#!/bin/sh\nexit 1\n")
-    (fake / "west").chmod(0o755)
+    for name in ("west", "ninja"):
+        shutil.copy(ROOT / "tests/fake_zephyr.py", fake / name)
+        (fake / name).chmod(0o755)
+    sdk = work / "sdk"
+    sdk.mkdir()
+    for tool in ("nm", "readelf"):
+        (sdk / f"arm-zephyr-eabi-{tool}").symlink_to(shutil.which(tool))
     script = work / "scripts"
     script.mkdir()
-    for name in ("build_firmware.sh", "inspect_object.sh", "preprocess_tag_source.py"):
+    for name in BUILD_FILES:
         text = (ROOT / "docker/scripts" / name).read_text(encoding="utf-8")
         (script / name).write_text(text.replace("/workspace/support", str(ROOT / "support")))
     return subprocess.run(
@@ -115,9 +125,8 @@ def run_build_script(firmware: Path, work: Path) -> subprocess.CompletedProcess[
             "FIRMWARE_DIR": str(firmware),
             "SEED_DIR": str(REFERENCE),
             "BUILD_DIR": str(work / "build"),
-            "OUTPUT_DIR": str(work / "output"),
-            "GHOSTTAG_HOST_AS_ROOT": "1",
-            "GHOSTTAG_HOST_USER_DIR": str(work / "host-user"),
+            "OUTPUT_DIR": str(output or work / "output"),
+            "ZEPHYR_SDK_INSTALL_DIR": str(sdk),
         },
     )
 
@@ -130,6 +139,5 @@ def test_build_script_runs_judge_and_child(firmware: Path, status: str, tmp_path
     assert (output / "protocol-tests.status").read_text().strip() == status, done.stdout
     log = (output / "protocol-tests.log").read_text()
     assert "[suite] Suite summary by area:" in log.splitlines()
-    # There is no west here, so the script stops at the gateway build, after the suite.
-    assert "gateway firmware did not build" in (output / "infrastructure-error.txt").read_text()
-    assert done.returncode == 3
+    assert done.returncode == int(status)
+    assert (output / "firmware-built.txt").is_file() is (status == "0")
