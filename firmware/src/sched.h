@@ -50,7 +50,7 @@ bool sched_online(uint8_t unit);
 /* A request went out to the unit. */
 void sched_sent(uint8_t unit);
 
-/* The HMI alarm word of the offline flags now (alarm bit 0 analyzer, 5 pump, 6 bus). */
+/* The HMI alarm word of the offline flags now (alarm bit 0 analyzer, 5 VFD, 6 dosing pump). */
 void sched_alarm_bits(void);
 
 /* The alarm word of the offline flags as last set. */

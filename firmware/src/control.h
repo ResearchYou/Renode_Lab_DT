@@ -25,13 +25,13 @@
 
 struct control_inputs {
     uint16_t level_mm;
-    bool level_valid;
-    uint16_t cl_x100;
-    bool cl_valid;
-    uint16_t turb_x100;
-    bool turb_valid;
-    uint16_t motor_fault;
-    bool pump_valid;
+    bool level_valid;     /* false for a reading of 0 (failed sensor) or 4000 and above */
+    uint16_t cl_x100;     /* 0.01 mg/L */
+    bool cl_valid;        /* false while the analyzer is offline, its STATUS valid bit is 0, or it reads 0 */
+    uint16_t turb_x100;   /* 0.01 NTU */
+    bool turb_valid;      /* the analyzer answers; does not depend on its STATUS */
+    uint16_t motor_fault; /* the VFD's FAULT_CODE */
+    bool pump_valid;      /* the VFD has answered at least once */
 };
 
 struct control_outputs {
