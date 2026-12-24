@@ -17,6 +17,7 @@ sys.path.insert(0, str(TRUSTED / "common"))
 
 import check_gw  # noqa: E402
 import lab_results as lr  # noqa: E402
+import vg_time  # noqa: E402
 import vg_ref  # noqa: E402
 import vg_uds_ref  # noqa: E402
 
@@ -198,3 +199,13 @@ def test_parse_drops_takes_last_gw_drops_line(tmp_path):
     assert "crc=10" in line
     missing, empty = lr.parse_drops(tmp_path / "missing.log")
     assert missing == {} and empty == ""
+
+def test_parse_elapsed_wall_time_keeps_minutes():
+    assert vg_time.parse_elapsed("1:20.80") == 80.8
+    assert vg_time.parse_elapsed("0:20.50") == 20.5
+    assert vg_time.parse_elapsed("1:02:03.5") == 3723.5
+    assert vg_time.parse_elapsed("12.25") == 12.25
+    import re
+    line = "\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:20.80\n"
+    m = re.search(r"Elapsed \(wall clock\) time.*\): *(.*)", line)
+    assert m and vg_time.parse_elapsed(m.group(1)) == 80.8

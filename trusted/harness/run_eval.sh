@@ -228,15 +228,11 @@ cp "$WORK/renode.log" "$OUT/renode.log" 2>/dev/null || true
 mkdir -p "$OUT/logs"
 cp "$WORK/dump"/n*.log "$OUT/logs/" 2>/dev/null || true
 cp "$WORK/dump/meta.json" "$OUT/logs/" 2>/dev/null || true
-rwall="$(sed -n 's/.*Elapsed (wall clock) time.*: *//p' "$WORK/renode.time" 2>/dev/null | tail -1)"
+rwall_raw="$(sed -n 's/.*Elapsed (wall clock) time.*): *//p' "$WORK/renode.time" 2>/dev/null | tail -1)"
 rss_kb="$(sed -n 's/.*Maximum resident set size (kbytes): *//p' "$WORK/renode.time" 2>/dev/null | tail -1)"
-if [ -n "$rwall" ]; then
-    rwall="$(python3 - "$rwall" <<'PY'
-import sys
-p = sys.argv[1].split(':')
-print(int(p[0])*60 + float(p[1]) if len(p) == 2 else (int(p[0])*3600 + int(p[1])*60 + float(p[2]) if len(p) == 3 else float(p[0])))
-PY
-)"
+rwall=""
+if [ -n "$rwall_raw" ]; then
+    rwall="$(python3 "$HARNESS/harness/vg_time.py" "$rwall_raw")"
 fi
 rss_mb=""
 [ -n "$rss_kb" ] && rss_mb="$(python3 -c "print(${rss_kb}/1024.0)")"
