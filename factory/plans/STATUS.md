@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 17:50
+Last update: 2026-12-24 18:23
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -119,8 +119,13 @@ the round-1 persona firmwares in `~/lab-runs/bms10rv/`.
 **hc13 reported 16:45 (partial, last runs lost to the queue), pushed at `7ac2526`; images
 `halo:hc13-l1`/`-l2` are not persona images** (`hc12-l1`/`-l2` stay): a firmware with two of
 the three bugs repaired passes level 2 at four of eight command phases. The matrix at phases
-0 and 5000 runs as reviewer batches (`~/lab-runs/hc13rv/`). Next: hc14 (brief to write: a
-command chain that makes B3 cost time at every phase, by argument; the owed rows).
+0 and 5000 ran as reviewer batches (`~/lab-runs/hc13rv/`): **`ref_plus_b3` and
+`deadlock_fixed_only` fail no check at either phase** (15 of 19 and 10 of 19 rows match).
+Next: hc14 (`w15-hc14.txt`, written, waits for a run-heavy slot).
+
+**vg04 reviewed 18:23, VanGate pushed at `00a96fc`; `vg04-*` are not persona images
+yet**: reference passes at five reviewer pairs on both levels, 14 of 15 missing level 2
+rows killed by a run check (one rerunning). Next: vg05 (`w15-vg05.txt`, written).
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
