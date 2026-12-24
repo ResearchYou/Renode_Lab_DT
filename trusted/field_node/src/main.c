@@ -251,7 +251,7 @@ static bool f2_quiets(uint64_t now)
     bool quiet = false, done = false;
 
     fault_silenced(now, &quiet, &done);
-    return quiet && !done;
+    return (quiet && !done) || fault_silenced_extra(now);
 }
 
 /* The monitor logs every frame. A frame that starts inside the master's 50 ms wait arrives

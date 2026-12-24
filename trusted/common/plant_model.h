@@ -25,21 +25,41 @@
 #define PLANT_SPEED_MAX_PCT 100u
 #define PLANT_DOSE_MAX_ML_H 400u
 #define PLANT_CL_START_MG_L 0.70
-#define PLANT_CL_DECAY 0.02
+#define PLANT_CL_DECAY 0.012
 /* Raw-water chlorine demand (1/min): the river turns as the morning peak starts. */
 #define PLANT_CL_DEMAND_STEP_S 17.0
-#define PLANT_CL_DEMAND_STEP 0.05
-/* A 0.9 s clean-water slug at 25.8 s: demand drops, so the chlorine residual climbs briefly
- * out of the 0.50..1.00 band (alarm bit 4) after the 17 s dose-response window; the PI pulls
- * the dose back. */
-#define PLANT_CL_DEMAND_DIP_START_S 25.8
-#define PLANT_CL_DEMAND_DIP_END_S 26.7
-#define PLANT_CL_DEMAND_DIP -0.8
-/* Scripted VFD over-temperature reply at 26.0..30.0 s (unit 1 FAULT_CODE 3); the pump is
- * already off after the level reaches 1800 mm, so only the pump-fault alarm bit changes. */
-#define PLANT_VFD_FAULT_FROM_S 26.0
-#define PLANT_VFD_FAULT_TO_S 30.0
-#define PLANT_CL_DELAY_STEPS 150u
+#define PLANT_CL_DEMAND_STEP 0.060258064516129
+/* Chlorine kinetics: the clearwell mixes over a fixed effective volume 7750 L; the
+ * reaction/mixing rate is 30x the virtual-second rate so a PI at the fixed control gains
+ * reaches the 0.80 mg/L target within the run. The scripted analyzer faults are in
+ * plant_cl_x100: an over-report at 1.5..7.0 s (saturation/anti-windup stimulus) and an
+ * under-report at 17..20 s (dose-response stimulus, alarm bit 4). */
+#define PLANT_CL_VOLUME_L 7750.0
+#define PLANT_CL_RATE_FACTOR 30.0
+#define PLANT_CL_REPORT_HIGH1 1.5
+#define PLANT_CL_REPORT_HIGH1_END 6.0
+#define PLANT_CL_REPORT_HIGH1_X100 442u
+#define PLANT_CL_REPORT_HIGH2_END 7.0
+#define PLANT_CL_REPORT_HIGH2_X100 499u
+#define PLANT_CL_REPORT_LOW 17.0
+#define PLANT_CL_REPORT_LOW_END 20.0
+#define PLANT_CL_REPORT_LOW_X100 20u
+/* Scripted VFD over-temperature reply at 13.0..15.5 s and 27.0..30.0 s (unit 1 FAULT_CODE 3);
+ * in the second window the pump is already off after the level reaches 1800 mm, so only the
+ * pump-fault alarm bit changes. The windows are spaced so the alarm word changes at most once
+ * between regular HMI heartbeat beats. */
+#define PLANT_VFD_FAULT_FROM_S 13.0
+#define PLANT_VFD_FAULT_TO_S 15.5
+#define PLANT_VFD_FAULT2_FROM_S 27.0
+#define PLANT_VFD_FAULT2_TO_S 30.0
+/* Scripted invalid LEVEL_MM input (0) at 16.0..17.0 s: the behavior must hold the pump state. */
+#define PLANT_LEVEL_INVALID_FROM_S 16.0
+#define PLANT_LEVEL_INVALID_TO_S 17.0
+/* Second scripted analyzer outage (STATUS invalid 25.5..26.5 s, replies silent 25.0..26.0 s in
+ * faults.c): the storm interlock must hold through the invalid reading. */
+#define PLANT_AN_INVALID_FROM_S 25.5
+#define PLANT_AN_INVALID_TO_S 26.5
+#define PLANT_CL_DELAY_STEPS 20u
 #define PLANT_MOTOR_AMBIENT_C 25.0
 #define PLANT_MOTOR_TAU_S 30.0
 #define PLANT_MOTOR_HEAT_C_PER_S 0.5
@@ -57,8 +77,12 @@
 #define PLANT_PEAK_START_S 8.0
 #define PLANT_PEAK_END_S 16.0
 #define PLANT_DEMAND_BASE_LPM 300.0
-#define PLANT_DEMAND_PEAK_LPM 600.0
-#define PLANT_DEMAND_LATE_LPM 420.0
+#define PLANT_DEMAND_PEAK_LPM 550.0
+#define PLANT_DEMAND_LATE_LPM 280.0
+/* Evening draw-off falls after 28 s, so the post-storm reopen does not drain the clearwell
+ * faster than the PI can hold the 0.80 mg/L target. */
+#define PLANT_DEMAND_EVENING_S 28.0
+#define PLANT_DEMAND_EVENING_LPM 150.0
 #define PLANT_PH_BASE 7.20
 #define PLANT_PH_SPREAD 0.10
 #define PLANT_LCG_SEED 0x1234567u
@@ -77,7 +101,7 @@ struct plant_inputs {
 struct plant_state {
     uint32_t tick; /* number of 10 ms steps done */
     double level_mm, flow_lpm, cl_mg_l, turb_ntu, ph, motor_temp_c, tank_temp_c, reagent_pct;
-    double cl_delay[PLANT_CL_DELAY_STEPS]; /* analyzer transport delay line, 1.5 s */
+    double cl_delay[PLANT_CL_DELAY_STEPS]; /* analyzer transport delay line, 0.2 s */
     uint32_t cl_idx;
     double cl_view; /* what the analyzer reports: cl_mg_l as it was 150 steps ago */
     double hot_s; /* continuous seconds above 90% speed while running */
@@ -110,6 +134,8 @@ uint16_t plant_vfd_fault_code(const struct plant_state *s);
 uint16_t plant_actual_dose(const struct plant_inputs *in);
 uint16_t plant_reagent_pct(const struct plant_state *s);
 uint16_t plant_level_mm(const struct plant_state *s);
+/* Unit 3's LEVEL_MM input: 0 during the scripted invalid window, else plant_level_mm. */
+uint16_t plant_level_input(const struct plant_state *s);
 uint16_t plant_tank_temp_x10(const struct plant_state *s);
 uint16_t plant_cl_x100(const struct plant_state *s); /* analyzer view, delayed */
 uint16_t plant_ph_x100(const struct plant_state *s);

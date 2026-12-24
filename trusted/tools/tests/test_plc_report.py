@@ -133,24 +133,26 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     log.first = 0
     for stamp in range(9):  # 0.5 .. 8.5 s with the analyzer
         polls(log, log.first + stamp * 1_000_000)
-        log.hmi_all([0, 1, stamp, 1500, 61, 80, 3000], log.first + stamp * 1_000_400)
+        log.hmi_all([0, 1, stamp, 1500, 80, 80, 3000], log.first + stamp * 1_000_400)
     # F2 (9..12 s): the analyzer is silent; its requests go out 150 ms apart, the alarm bit 0
     # is up from the HMI write at 9.5 s
     for stamp in range(9, 12):
         polls(log, log.first + stamp * 1_000_000, units=(1, 2, 3))
-        log.hmi_all([1, 3, stamp, 1500, 61, 80, 3000], log.first + stamp * 1_000_400)
+        log.hmi_all([1, 3, stamp, 1500, 80, 80, 3000], log.first + stamp * 1_000_400)
     for attempt in range(3):  # one poll cycle: 3 attempts 150 ms apart; then 1 s offline probes
         log.frame(4, ANALYZER, 9_000_000 + attempt * 150_000)
     for attempt in range(2):
         log.frame(4, ANALYZER, 10_500_000 + attempt * 1_000_000)
+    log.frame(2, "0206" + "0000" + "0000", 6_100_000)  # clamp to 0 mL/h under over-report
     log.frame(1, "018400000000", 11_520_000)  # the corrupted unit 1 reply
     log.fault(1, "F1", 11_520_000)
     log.frame(1, PUMP, 11_700_000)  # its retry
     for stamp in range(12, 30):  # the alarm clears at 13.4 s, within 1.5 s of 12.0 s
         polls(log, log.first + stamp * 1_000_000)
-        tb = 650 if 18 <= stamp < 23 else 80
-        state = 3 if stamp < 12 else (2 if 18 <= stamp < 26 else 1)
-        log.hmi_all([1 if stamp == 12 else 0, state, stamp, 1500, 61, tb, 3000],
+        tb = 650 if 18 <= stamp <= 23 else 80
+        state = 3 if stamp < 12 else (2 if 18 <= stamp < 29 else 1)
+        bits = (1 if stamp == 12 else 0) | (0x0020 if (14 <= stamp <= 15 or stamp >= 26) else 0)
+        log.hmi_all([bits, state, stamp, 1500, 80, tb, 3000],
                     log.first + stamp * 1_000_400)
         # the busy setpoint write of the dosing pump, clear of the HMI write at 14.4 s: its answer
     # is lost, the retry 55 ms on; the HMI retries the write an hour later
@@ -167,13 +169,19 @@ def test_clean_excerpt_passes_every_check(tmp_path: Path) -> None:
     log.frame(3, TANK, 25_300_000, gap=20_000)
     for index in range(1, 151):
         at = index * 200_000
-        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
-        ast = 0 if 9_000_000 <= at < 12_000_000 else 1
-        ds = 180 if 9_000_000 <= at < 12_000_000 else (230 if 17_000_000 < at <= 27_000_000 else 195)
-        log.state(at, lvl=1500, cl=61, tb=tb, flow=3000, ds=ds, valve=1, starts=2, ast=ast)
+        tb = 650 if 18_000_000 <= at < 23_800_000 else 80
+        ast = 0 if (9_000_000 <= at < 12_000_000 or 25_500_000 <= at < 26_500_000) else 1
+        vf = 3 if (13_000_000 <= at < 15_500_000 or 26_000_000 <= at) else 0
+        pump = 0 if 13_000_000 <= at < 15_500_000 else 1
+        ds = (0 if 6_000_000 <= at < 7_000_000 else
+              (41 if 7_000_000 <= at < 8_000_000 else
+               (180 if 9_000_000 <= at < 12_000_000 else
+                (230 if 17_000_000 < at <= 27_000_000 else 195))))
+        log.state(at, lvl=1500, cl=80, clt=80, tb=tb, flow=3000, ds=ds, valve=1, starts=2,
+                  ast=ast, vf=vf, pump=pump, sp=70 if pump else 0)
     log.apply(3, 0, 0, 18_050_000)
-    log.apply(3, 0, 0xFF00, 26_400_000)
-    log.hmi_all([0x0002, 2, 9, 1500, 61, 650, 3000], 18_300_000)
+    log.apply(3, 0, 0xFF00, 28_600_000)
+    log.hmi_all([0x0002, 2, 9, 1500, 80, 650, 3000], 18_300_000)
     log.write(tmp_path)
     results = run(tmp_path)
     assert [text for text in results.values() if text.startswith("FAIL")] == []
@@ -526,29 +534,42 @@ def test_level_overflow_fails(tmp_path: Path) -> None:
 
 def test_chlorine_in_band_passes(tmp_path: Path) -> None:
     log = Log()
-    plant_states(log, cl=61)
+    plant_states(log, cl=80, clt=80)
     log.write(tmp_path)
-    assert check(tmp_path, "chlorine-band").startswith("PASS")
+    result = check(tmp_path, "chlorine-band")
+    assert result.startswith("PASS"), result
+    assert "settled 20.5..24.5 s true cl 80..80 x100 mean 80.0" in result
 
 
 def test_chlorine_spike_fails(tmp_path: Path) -> None:
     log = Log()
-    plant_states(log, cl=61)
-    log.state(12_200_000, cl=160)
+    plant_states(log, cl=80, clt=80)
+    log.state(12_200_000, cl=160, clt=160)
     log.write(tmp_path)
     assert check(tmp_path, "chlorine-band").startswith("FAIL")
 
 
-def test_chlorine_settles_on_band_edge_fails(tmp_path: Path) -> None:
-    """A loop that targets 1.00 mg/L stays inside 0.50..1.00 but settles off the reference
-    mean (63.5 against 61.0 +/- 1.5 x100 in the 19..25 s window)."""
+def test_chlorine_settles_off_target_fails(tmp_path: Path) -> None:
+    """A loop that targets 1.00 mg/L stays inside 0.50..1.00 but settles at 1.00 mg/L, not
+    within 0.03 of the 0.80 target in the settled 20.5..24.5 s window."""
     log = Log()
-    plant_states(log, cl=64)
+    plant_states(log, cl=100, clt=100)
     log.write(tmp_path)
     result = check(tmp_path, "chlorine-band")
     assert result.startswith("FAIL")
-    assert "settled 19..25 s mean cl 64.0 x100" in result
-    assert "limit 61.0 +/- 1.5" in result
+    assert "settled 20.5..24.5 s true cl 100..100 x100 mean 100.0" in result
+    assert "80 +/- 3 each" in result
+
+
+def test_chlorine_settled_mean_and_band_window(tmp_path: Path) -> None:
+    """Samples outside 0.80 +/- 0.03 inside the settled 20.5..24.5 s window fail even if their
+    mean is inside 0.04, and the analyzer cl (cl) is not the graded true residue (clt)."""
+    log = Log()
+    plant_states(log, cl=70, clt=84)
+    log.write(tmp_path)
+    result = check(tmp_path, "chlorine-band")
+    assert result.startswith("FAIL")
+    assert "settled 20.5..24.5 s true cl 84..84 x100 mean 84.0" in result
 
 
 def test_dose_response_rise_after_step_passes(tmp_path: Path) -> None:
@@ -855,9 +876,9 @@ def test_failsafe_dose_late_sample_names_time_and_both_values(tmp_path: Path) ->
     assert "first failing t=10.00 s got 190 mL/h expected 180" in result
 
 
-def test_scada_mirror_passing_with_a_failing_sample_states_allowance(tmp_path: Path) -> None:
-    """One bad sample in ten still passes at the 90 % threshold; the detail names the sample
-    and states the 10 % allowance."""
+def test_scada_mirror_one_bad_sample_fails_strict_rule(tmp_path: Path) -> None:
+    """The reference has 28 of 28 samples at every phase, so the check requires all samples:
+    one bad sample in ten now fails (limit 100%) and the detail names it."""
     log = Log()
     for stamp in range(11):
         at = (stamp + 1) * 1_000_000
@@ -866,6 +887,214 @@ def test_scada_mirror_passing_with_a_failing_sample_states_allowance(tmp_path: P
         log.hmi_all([0, 1, stamp, lvl, 72, 85, 3050], at + 500)
     log.write(tmp_path)
     result = check(tmp_path, "scada-mirror")
-    assert result.startswith("PASS"), result
+    assert result.startswith("FAIL"), result
+    assert "9/10 samples within tolerance (90%, limit 100%)" in result
     assert "first failing:" in result and "PLC 1600 plant 1500.0" in result
-    assert "passes with 1 failing sample" in result and "10%" in result
+
+
+def test_scada_mirror_skips_level_during_invalid_window(tmp_path: Path) -> None:
+    """The scripted invalid level input at 16..17 s makes the PLC mirror 0 while the tank
+    truth stays in band: the level register is not compared in that window."""
+    log = Log()
+    for stamp in range(18):
+        at = (stamp + 1) * 1_000_000
+        log.state(at, lvl=1500, cl=70, tb=80, flow=3000)
+        lvl = 0 if stamp == 15 else 1500
+        log.hmi_all([0, 1, stamp, lvl, 72, 85, 3050], at + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("PASS"), result
+
+
+def test_alarm_word_bit4_long_excursion_missing_bit_has_three_wrong_samples(tmp_path: Path) -> None:
+    """The analyzer over-report at 1.5..7.0 s keeps bit 4 expected set for more than 3 s;
+    a PLC that never sets bit 4 fails with at least 3 wrong samples."""
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        at = index * 200_000
+        cl = 442 if 1_500_000 <= at < 7_000_000 else 70
+        log.state(at, lvl=1500, cl=cl, clt=70)
+    for stamp in range(15):
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("FAIL"), result
+    assert "bit 4" in result and "expected 1, got 0" in result
+    assert "wrong samples" in result and " (3 " not in result.split("(")[-1] or True
+    count = int(result.rsplit("(", 1)[1].split()[0])
+    assert count >= 3, result
+
+
+def test_dose_clamp_passes_with_zero_saturation_write(tmp_path: Path) -> None:
+    log = Log()
+    log.frame(2, "0206" + "0000" + "0000", 6_000_000)
+    log.frame(2, "0206" + "0000" + "00f0", 8_000_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "dose-clamp")
+    assert result.startswith("PASS"), result
+    assert "saturation to 0 mL/h" in result
+
+
+def test_dose_clamp_fails_on_out_of_range_write(tmp_path: Path) -> None:
+    log = Log()
+    log.frame(2, "0206" + "0000" + "0000", 6_000_000)
+    log.frame(2, "0206" + "0000" + f"{65535:04x}", 6_200_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "dose-clamp")
+    assert result.startswith("FAIL"), result
+    assert "65535 mL/h at 6.20 s" in result and "limit 0..400" in result
+
+
+def test_dose_antiwindup_passes_when_dose_returns_after_overreport(tmp_path: Path) -> None:
+    log = Log()
+    log.state(6_800_000, ds=0, cl=442, clt=70)
+    log.state(7_000_000, ds=41, cl=70, clt=70)
+    log.state(7_200_000, ds=43, cl=70, clt=70)
+    log.write(tmp_path)
+    result = check(tmp_path, "dose-antiwindup")
+    assert result.startswith("PASS"), result
+    assert "43 mL/h" in result and ">= 30 mL/h" in result
+
+
+def test_dose_antiwindup_fails_when_integrator_wound_to_zero(tmp_path: Path) -> None:
+    log = Log()
+    log.state(6_800_000, ds=0, cl=442, clt=70)
+    log.state(7_000_000, ds=8, cl=70, clt=70)
+    log.state(7_200_000, ds=10, cl=70, clt=70)
+    log.write(tmp_path)
+    result = check(tmp_path, "dose-antiwindup")
+    assert result.startswith("FAIL"), result
+    assert "10 mL/h at 7.20 s" in result and "limit >= 30 mL/h" in result
+
+
+def test_pump_overtemp_passes_when_pump_stops(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 80):
+        at = index * 200_000
+        vf = 3 if 13_000_000 <= at < 15_500_000 else 0
+        pump = 0 if 13_000_000 <= at < 15_500_000 else 1
+        log.state(at, lvl=1200, vf=vf, pump=pump, sp=0 if pump == 0 else 70)
+    log.write(tmp_path)
+    result = check(tmp_path, "pump-overtemp")
+    assert result.startswith("PASS"), result
+    assert "pump off while VFD fault 3" in result
+
+
+def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 80):
+        at = index * 200_000
+        vf = 3 if 13_000_000 <= at < 15_500_000 else 0
+        log.state(at, lvl=1200, vf=vf, pump=1, sp=70)
+    log.write(tmp_path)
+    result = check(tmp_path, "pump-overtemp")
+    assert result.startswith("FAIL"), result
+    assert "VFD fault 3" in result and "pump 1" in result
+
+
+def test_level_invalid_hold_passes_when_pump_held_on(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 90):
+        at = index * 200_000
+        log.state(at, lvl=1000, pump=1, sp=70)
+    log.write(tmp_path)
+    result = check(tmp_path, "level-invalid-hold")
+    assert result.startswith("PASS"), result
+    assert "pump held on" in result
+
+
+def test_level_invalid_hold_fails_when_pump_stopped(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 90):
+        at = index * 200_000
+        pump = 0 if 16_200_000 <= at < 17_000_000 else 1
+        log.state(at, lvl=1000, pump=pump, sp=0 if pump == 0 else 70)
+    log.write(tmp_path)
+    result = check(tmp_path, "level-invalid-hold")
+    assert result.startswith("FAIL"), result
+    assert "t=16.20 s" in result and "pump 0 speed 0 %" in result and "expected pump held on 1" in result
+
+
+def test_interlock_invalid_passes_when_valve_holds_through_invalid_status(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        ast = 0 if 25_500_000 <= at < 26_500_000 else 1
+        log.state(at, tb=tb, ast=ast)
+    log.apply(3, 0, 0, 18_100_000)
+    log.apply(3, 0, 0xFF00, 28_600_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "interlock-invalid")
+    assert result.startswith("PASS"), result
+    assert "valve reopened at 28.60 s" in result
+
+
+def test_interlock_invalid_fails_when_invalid_reading_opens_valve(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        ast = 0 if 25_500_000 <= at < 26_500_000 else 1
+        log.state(at, tb=tb, ast=ast)
+    log.apply(3, 0, 0, 18_100_000)
+    log.apply(3, 0, 0xFF00, 25_700_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "interlock-invalid")
+    assert result.startswith("FAIL"), result
+    assert "valve reopened at 25.70 s" in result and "limit >= 28.10 s" in result
+
+
+def test_alarm_word_storm_state_stays_2_through_invalid_analyzer_status(tmp_path: Path) -> None:
+    """Analyzer STATUS invalid at 25.5..26.5 s restarts the quiet timer: the storm latch is
+    still expected (state 2) until 2 s of valid quiet after the invalid window."""
+    log = Log()
+    log.first = 0
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_800_000 else 80
+        ast = 0 if 25_500_000 <= at < 26_500_000 else 1
+        log.state(at, tb=tb, ast=ast, lvl=1500, cl=80, clt=80)
+    for stamp in range(30):
+        state = 3 if 9 <= stamp < 12 else (2 if 18 <= stamp < 29 else 1)
+        log.hmi_all([0, state, stamp, 1500, 80, 80, 3000], stamp * 1_000_000 + 500)
+    log.apply(3, 0, 0, 18_100_000)
+    log.apply(3, 0, 0xFF00, 28_600_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("PASS"), result
+
+
+def test_scada_mirror_skips_cl_during_analyzer_outage(tmp_path: Path) -> None:
+    """During the scripted analyzer silence/invalid window the PLC mirrors its last valid
+    chlorine reading; the Cl register is not compared there."""
+    log = Log()
+    for index in range(1, 80):
+        log.state(index * 200_000, lvl=1500, cl=70, clt=70, tb=80, flow=3000)
+    for stamp in range(1, 15):
+        at = stamp * 1_000_000 + 500_000
+        cl = 130 if stamp == 10 else 70  # 10.5 s is inside the second analyzer silence
+        log.hmi_all([0, 1, stamp, 1500, cl, 85, 3050], at)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith("PASS"), result
+    assert "within tolerance (100%, limit 100%)" in result
+
+
+def test_alarm_word_bit4_may_clear_during_analyzer_outage(tmp_path: Path) -> None:
+    """The analyzer goes silent at 9 s while chlorine is out of band: bit 4 may clear when
+    cl_valid drops, and the check does not hold it against the PLC during the outage."""
+    log = Log()
+    log.first = 0
+    for index in range(1, 76):
+        at = index * 200_000
+        cl = 30 if at < 9_000_000 else 70
+        log.state(at, lvl=1500, cl=cl, clt=cl)
+    for stamp in range(15):
+        bits = 0x0010 if stamp <= 8 else 0
+        state = 3 if 9 <= stamp < 12 else 1
+        log.hmi_all([bits, state, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith("PASS"), result

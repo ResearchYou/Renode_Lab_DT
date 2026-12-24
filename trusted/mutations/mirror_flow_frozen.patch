@@ -1,0 +1,20 @@
+--- a/src/actions.c
++++ b/src/actions.c
+@@ -230,10 +230,16 @@
+     regs[0] = outputs.alarms;
+     regs[1] = view.state;
+     regs[2] = view.heartbeat;
++    static uint16_t frozen_flow;
++    static bool flow_frozen;
++    if (!flow_frozen && view.flow_x10 != 0u) {
++        frozen_flow = view.flow_x10;
++        flow_frozen = true;
++    }
+     regs[3] = view.level_mm;
+     regs[4] = view.cl_x100;
+     regs[5] = view.turb_x100;
+-    regs[6] = view.flow_x10;
++    regs[6] = frozen_flow;
+     len = mb_build_request(UNIT_HMI, FC_WRITE_MULTIPLE, HMI_WRITE_START, HMI_WRITE_COUNT, regs, req, sizeof(req));
+     if (len == 0u) {
+         return;

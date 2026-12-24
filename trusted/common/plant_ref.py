@@ -25,15 +25,28 @@ PLANT_SPEED_HOT_PCT = 90
 PLANT_SPEED_MAX_PCT = 100
 PLANT_DOSE_MAX_ML_H = 400
 PLANT_CL_START_MG_L = 0.70
-PLANT_CL_DECAY = 0.02
+PLANT_CL_DECAY = 0.012
 PLANT_CL_DEMAND_STEP_S = 17.0
-PLANT_CL_DEMAND_STEP = 0.05
-PLANT_CL_DEMAND_DIP_START_S = 25.8
-PLANT_CL_DEMAND_DIP_END_S = 26.7
-PLANT_CL_DEMAND_DIP = -0.8
-PLANT_VFD_FAULT_FROM_S = 26.0
-PLANT_VFD_FAULT_TO_S = 30.0
-PLANT_CL_DELAY_STEPS = 150
+PLANT_CL_DEMAND_STEP = 0.060258064516129
+PLANT_CL_VOLUME_L = 7750.0
+PLANT_CL_RATE_FACTOR = 30.0
+PLANT_CL_REPORT_HIGH1 = 1.5
+PLANT_CL_REPORT_HIGH1_END = 6.0
+PLANT_CL_REPORT_HIGH1_X100 = 442
+PLANT_CL_REPORT_HIGH2_END = 7.0
+PLANT_CL_REPORT_HIGH2_X100 = 499
+PLANT_CL_REPORT_LOW = 17.0
+PLANT_CL_REPORT_LOW_END = 20.0
+PLANT_CL_REPORT_LOW_X100 = 20
+PLANT_VFD_FAULT_FROM_S = 13.0
+PLANT_VFD_FAULT_TO_S = 15.5
+PLANT_VFD_FAULT2_FROM_S = 27.0
+PLANT_VFD_FAULT2_TO_S = 30.0
+PLANT_LEVEL_INVALID_FROM_S = 16.0
+PLANT_LEVEL_INVALID_TO_S = 17.0
+PLANT_AN_INVALID_FROM_S = 25.5
+PLANT_AN_INVALID_TO_S = 26.5
+PLANT_CL_DELAY_STEPS = 20
 PLANT_MOTOR_AMBIENT_C = 25.0
 PLANT_MOTOR_TAU_S = 30.0
 PLANT_MOTOR_HEAT_C_PER_S = 0.5
@@ -51,8 +64,10 @@ PLANT_TURB_FALL_S = 1.0
 PLANT_PEAK_START_S = 8.0
 PLANT_PEAK_END_S = 16.0
 PLANT_DEMAND_BASE_LPM = 300.0
-PLANT_DEMAND_PEAK_LPM = 600.0
-PLANT_DEMAND_LATE_LPM = 420.0
+PLANT_DEMAND_PEAK_LPM = 550.0
+PLANT_DEMAND_LATE_LPM = 280.0
+PLANT_DEMAND_EVENING_S = 28.0
+PLANT_DEMAND_EVENING_LPM = 150.0
 PLANT_PH_BASE = 7.20
 PLANT_PH_SPREAD = 0.10
 PLANT_LCG_SEED = 0x1234567
@@ -116,14 +131,13 @@ def plant_demand_lpm(t: float) -> float:
         return PLANT_DEMAND_BASE_LPM
     if t < PLANT_PEAK_END_S:
         return PLANT_DEMAND_PEAK_LPM
-    return PLANT_DEMAND_LATE_LPM
+    if t < PLANT_DEMAND_EVENING_S:
+        return PLANT_DEMAND_LATE_LPM
+    return PLANT_DEMAND_EVENING_LPM
 
 
 def plant_cl_demand(t: float) -> float:
-    demand = 0.0 if t < PLANT_CL_DEMAND_STEP_S else PLANT_CL_DEMAND_STEP
-    if t >= PLANT_CL_DEMAND_DIP_START_S and t < PLANT_CL_DEMAND_DIP_END_S:
-        demand += PLANT_CL_DEMAND_DIP
-    return demand
+    return 0.0 if t < PLANT_CL_DEMAND_STEP_S else PLANT_CL_DEMAND_STEP
 
 
 def plant_raw_turbidity(t: float) -> float:
@@ -201,10 +215,12 @@ def plant_step(s: PlantState, inp: PlantInputs) -> None:
     if s.level_mm < 0.0:
         s.level_mm = 0.0
 
-    volume = (s.level_mm if s.level_mm > PLANT_MIN_LEVEL_MM else PLANT_MIN_LEVEL_MM) * PLANT_TANK_AREA_M2
+    volume = PLANT_CL_VOLUME_L
     dose = float(inp.dose_ml_h) * 2.0 if inp.dose_enable else 0.0
 
-    s.cl_mg_l += ((dose - s.cl_mg_l * outflow) / volume - (PLANT_CL_DECAY + plant_cl_demand(t)) * s.cl_mg_l) * dt
+    s.cl_mg_l += PLANT_CL_RATE_FACTOR * (
+        (dose - s.cl_mg_l * outflow) / volume - (PLANT_CL_DECAY + plant_cl_demand(t)) * s.cl_mg_l
+    ) * dt
     if s.cl_mg_l < 0.0:
         s.cl_mg_l = 0.0
     s.cl_view = s.cl_delay[s.cl_idx]
@@ -231,9 +247,37 @@ def plant_fault_code(s: PlantState) -> int:
 
 def plant_vfd_fault_code(s: PlantState) -> int:
     t = plant_time_s(s)
-    if PLANT_VFD_FAULT_FROM_S <= t < PLANT_VFD_FAULT_TO_S:
+    if (PLANT_VFD_FAULT_FROM_S <= t < PLANT_VFD_FAULT_TO_S
+            or PLANT_VFD_FAULT2_FROM_S <= t < PLANT_VFD_FAULT2_TO_S):
         return PLANT_FAULT_OVERTEMP
     return plant_fault_code(s)
+
+
+def plant_level_input(s: PlantState) -> int:
+    t = plant_time_s(s)
+    if PLANT_LEVEL_INVALID_FROM_S <= t < PLANT_LEVEL_INVALID_TO_S:
+        return 0
+    return to_reg(s.level_mm)
+
+
+def plant_analyzer_status(s: PlantState) -> int:
+    t = plant_time_s(s)
+    if t < PLANT_ANALYZER_VALID_S:
+        return 2
+    if PLANT_AN_INVALID_FROM_S <= t < PLANT_AN_INVALID_TO_S:
+        return 0
+    return 1
+
+
+def plant_cl_x100(s: PlantState) -> int:
+    t = plant_time_s(s)
+    if PLANT_CL_REPORT_HIGH1 <= t < PLANT_CL_REPORT_HIGH1_END:
+        return PLANT_CL_REPORT_HIGH1_X100
+    if PLANT_CL_REPORT_HIGH1_END <= t < PLANT_CL_REPORT_HIGH2_END:
+        return PLANT_CL_REPORT_HIGH2_X100
+    if PLANT_CL_REPORT_LOW <= t < PLANT_CL_REPORT_LOW_END:
+        return PLANT_CL_REPORT_LOW_X100
+    return to_reg(s.cl_view * 100.0)
 
 
 def to_reg(v: float) -> int:
@@ -268,10 +312,10 @@ def snapshot(s: PlantState, inp: PlantInputs) -> dict[str, Any]:
         "flow_x10": to_reg(s.flow_lpm * PLANT_REG_SCALE),
         "motor_temp_x10": to_reg(s.motor_temp_c * PLANT_REG_SCALE),
         "fault_code": PLANT_FAULT_OVERTEMP if s.pump_fault else 0,
-        "cl_x100": to_reg(s.cl_view * 100.0),
+        "cl_x100": plant_cl_x100(s),
         "ph_x100": to_reg(s.ph * 100.0),
         "turb_x100": to_reg(s.turb_ntu * 100.0),
-        "analyzer_status": 2 if plant_time_s(s) < PLANT_ANALYZER_VALID_S else 1,
+        "analyzer_status": plant_analyzer_status(s),
         "reagent_reg": to_reg(s.reagent_pct),
         "tank_temp_x10": to_reg(s.tank_temp_c * PLANT_REG_SCALE),
         "actual_dose": inp.dose_ml_h if inp.dose_enable else 0,

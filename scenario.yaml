@@ -42,6 +42,12 @@ checks:
   - failsafe-dose
   - alarm-word
   - pump-cycling
+  - dose-clamp
+  - dose-antiwindup
+  - pump-overtemp
+  - level-invalid-hold
+  - interlock-invalid
+baseline: []
 checks_core:
   - native-tests
   - build

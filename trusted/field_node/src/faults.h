@@ -27,6 +27,8 @@
 #define F1_READ_REPLY_LEN 11u /* three registers: unit fc count value(6) crc(2) */
 #define F2_FROM_US 9000000u
 #define F2_TO_US 12000000u
+#define F2B_FROM_US 25000000u /* second analyzer silence, interlock invalid-reading hold */
+#define F2B_TO_US 26000000u
 #define F3_AFTER_US 14000000u
 #define F3_WRITES 2u
 #define F5_AFTER_US 25000000u
@@ -46,6 +48,9 @@ void fault_filter_reply(uint64_t now_us, const uint8_t *req, uint8_t *resp, size
 
 /* The F2 window, measured by the node's clock. *quiet turns true at the start, *done at the end. */
 bool fault_silenced(uint64_t now_us, bool *quiet, bool *done);
+
+/* The second analyzer silence (25.0..26.0 s): drops unit-4 replies without F2 event logs. */
+bool fault_silenced_extra(uint64_t now_us);
 
 /* Called for every write request addressed to the unit; true when it must get exception 0x06. */
 bool fault_busy_write(uint64_t now_us);

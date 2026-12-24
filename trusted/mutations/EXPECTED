@@ -1,21 +1,24 @@
 # mutant: failed check ids (empty after colon = no check failed; SURVIVES/equivalent)
+alarm_cl_bit_never: alarm-word
 alarm_one_bit_wrong: alarm-word
 alarm_word_zero: hmi-heartbeat turbidity-interlock
 dose_constant: dose-response
-dose_no_antiwindup:
-dose_no_clamp:
+dose_no_antiwindup: dose-antiwindup
+dose_no_clamp: dose-clamp
 dose_no_reset_after_failsafe: chlorine-band failsafe-dose
 dose_p_only: dose-response
 dose_wrong_target: chlorine-band
 failsafe_missing: failsafe-dose
 interlock_ignored: alarm-word turbidity-interlock
-interlock_invalid_clears:
+interlock_invalid_clears: interlock-invalid
 interlock_no_hold: alarm-word
-level_invalid_not_held:
+level_invalid_not_held: level-invalid-hold
 level_inverted: alarm-word chlorine-band dose-response hmi-heartbeat level-band
 level_no_hysteresis:
-level_overtemp_ignored:
+level_overtemp_ignored: pump-overtemp
 level_speed_100: pump-cycling
+mirror_flow_frozen: scada-mirror
+mirror_stale: scada-mirror
 short_alarm: alarm-word dose-response level-band turbidity-interlock
 short_dose: alarm-word dose-response failsafe-dose level-band turbidity-interlock
 short_interlock: alarm-word chlorine-band dose-response level-band turbidity-interlock

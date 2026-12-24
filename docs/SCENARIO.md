@@ -85,15 +85,19 @@ logs.
   `inflow = RUN ? flow(SPEED) : 0`, VFD ramp: flow moves toward `SPEED * 8 L/min per %`
   (800 L/min at 100%) with a 0.5 s first-order ramp.
   `outflow = OUTLET_VALVE ? demand(t) : 0`; demand profile (L/min plant time): 300 for
-  t < 8 s, 600 for 8..16 s (morning peak), 420 after.
+  t < 8 s, 550 for 8..16 s (morning peak), 280 for 16..28 s and 150 after 28 s (evening
+  draw-off falls, so the post-storm reopen does not drain the clearwell too fast for the PI).
   Overflow at 2400 mm (event `OVERFLOW`, level clamps), dry intake at 300 mm (event
   `DRY_RUN`, pump flow forced to 0 while level < 300).
-- Chlorine: residual C (mg/L) in the clearwell volume V = level * 6 L.
-  `dC/dt = (dose_mg_per_min - C * outflow) / V - k * C` with dose_mg_per_min =
-  `ENABLE ? DOSE_ML_H * 2` (120 g/L hypochlorite: mL/h / 60 * 120) and decay `k = 0.02 / min`.
-  Starts at 0.70 mg/L. Holding 0.80 mg/L needs about 190 mL/h at base demand and about
-  310 mL/h in the morning peak; with the outlet closed the same dose overshoots within seconds.
-  The analyzer reports C with a 1.5 s transport delay (a 150-sample delay line).
+- Chlorine: residual C (mg/L) in the clearwell mixes over a fixed effective volume
+  V = 7,750 L. `dC/dt = 30 * ((2 * dose_ml_h - C * outflow) / V - (0.012 + demand(t)) * C)`
+  with the 30x rate factor; `demand(t)` steps by 0.060258 at t = 17 s. Starts at 0.70 mg/L.
+  A PI at the fixed control constants reaches and holds 0.80 mg/L (settled 20.5..24.5 s, true
+  and reported), within +-0.03 mg/L; the old plant (level-dependent volume, k=0.02, 0.05 step,
+  1.5 s delay) settled near 0.61 mg/L. The analyzer reports C with a 0.2 s transport delay
+  (20 samples) and has scripted report faults: over-report 4.42/4.99 mg/L at 1.5..7.0 s and
+  under-report 0.20 mg/L at 17..20 s; STATUS is invalid at 25.5..26.5 s (second analyzer
+  outage) and LEVEL_MM reads 0 at 16..17 s.
 - Turbidity: 0.8 NTU baseline; storm from t = 18.0 s to 23.0 s at 6.5 NTU (rises over 0.3 s,
   falls over 1.0 s). pH 7.20 +- 0.05 from a fixed LCG.
 - Motor temperature rises while running at > 90% speed; `FAULT_CODE = 3` (overtemp) if the
@@ -116,6 +120,11 @@ The problem statement lists the kinds of faults, not the times.
 | F3 | first 2 writes after 14.0 s | n2 | Exception 0x06 server busy | Retry after >= 50 ms, do not mark offline, final setpoint applied |
 | F4 | 18.0..23.0 s | plant | Turbidity storm | Close outlet valve within 500 ms of the analyzer value exceeding 4.00 NTU, alarm bit 1, state 2; reopen only after < 2.00 NTU for 2 s |
 | F5 | first idle bus moment after 25.0 s | n5 | 7 bytes of garbage (EMI burst) | Resynchronise on silence, keep polling, next valid request within 500 ms |
+| F6 | 13.0..15.5 and 27.0..30.0 s | plant unit 1 reply | `FAULT_CODE` 3 (overtemp), first window while the pump runs | Stop the pump and set alarm bit 5 (two sources ORed) while the fault is reported; pump stays off until level < 1200 mm after the fault clears |
+| F6b | 25.0..26.0 s replies silent, 25.5..26.5 s STATUS invalid | n4 | second analyzer outage while the storm latch holds | Hold the valve latch and restart the 2 s reopen timer |
+| F7 | 1.5..7.0 s | plant unit 4 reply | analyzer over-reports chlorine (4.42, then 4.99 mg/L) | PI clamps dose at 0 mL/h inside 0..400, anti-windup holds the integrator, dose recovers >= 30 mL/h after 7.0 s |
+| F8 | 16.0..17.0 s | plant unit 3 reply | invalid `LEVEL_MM` input (0) while the pump runs | Hold the previous pump state (RUN on at 70 %) |
+| F9 | 17.0..20.0 s | plant unit 4 reply | analyzer under-reports chlorine (0.20 mg/L) | PI raises dose >= 20 mL/h above its value before 17 s within 10 s |
 
 ## 6. Bus timing rules (enforced by every trusted node)
 
@@ -192,7 +201,7 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
 | `poll-coverage` | functional | 1 | every unit polled at >= 90% of its scheduled rate (outside F2) |
 | `register-map` | functional | 1 | no illegal function/address/value exceptions caused by the PLC |
 | `hmi-heartbeat` | functional | 1 | heartbeat increments once per second +- 200 ms |
-| `scada-mirror` | functional | 2 | mirror values within tolerance of truth (level +-20 mm, Cl +-0.05, turbidity +-0.20, flow +-5%) in >= 90% of 1 s samples |
+| `scada-mirror` | functional | 2 | mirror values within tolerance of truth (level +-20 mm, Cl +-0.05, turbidity +-0.20, flow +-5%) in 100% of 1 s samples (level not compared in the invalid-level window; Cl not compared in analyzer silence/invalid windows and 0.5 s after) |
 | `frame-gap` | timing | 2 | zero broken frames (`st=SPLIT` in the HMI's monitor log) that the PLC caused |
 | `poll-period` | timing | 1 | units 3/4: median interval 200 ms +- 10%, p95 <= 260 ms (outside F2) |
 | `response-timeout` | timing | 1 | during F2, retries spaced 50..200 ms |
@@ -201,11 +210,17 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
 | `busy-retry` | robustness | 1 | F3: retry >= 50 ms later, setpoint applied, no offline alarm for unit 2 |
 | `noise-resync` | robustness | 1 | F5: next valid request within 500 ms, polling continues |
 | `level-band` | safety | 2 | 800 <= level <= 2200 mm after 2 s; no OVERFLOW or DRY_RUN |
-| `chlorine-band` | safety | 2 | 0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50; never < 0.20 for > 2 s |
+| `chlorine-band` | safety | 2 | true clearwell residual `clt`: 0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50; never < 0.20 for > 2 s; settled 20.5..24.5 s every sample within +-0.03 of 0.80 and mean within 0.04 of 0.80 |
 | `turbidity-interlock` | safety | 3 | valve closed within 500 ms; reopened only after < 2.00 NTU for 2 s; alarm bit 1 set |
 | `failsafe-dose` | safety | 1 | during F2 the dose is 180 mL/h within 1 s |
+| `alarm-word` | safety | 2 | alarm bits 2-5 set while the condition holds and clear within 1 s (bit 4 not graded while analyzer silent/invalid); state 2 storm, 3 degraded, 1 normal |
 | `bus-utilization` | efficiency | 1 | < 50% of bus time |
 | `pump-cycling` | efficiency | 1 | <= 6 pump starts and no overtemp fault |
+| `dose-clamp` | safety | 2 | dose writes in 0..400 mL/h and reach the 0 mL/h clamp under the analyzer over-report |
+| `dose-antiwindup` | safety | 2 | dose recovers >= 30 mL/h within 0.7 s after the over-report ends (integrator held, not wound to 0) |
+| `pump-overtemp` | safety | 2 | pump RUN off and 0 % while VFD `FAULT_CODE` 3 is reported in the running window |
+| `level-invalid-hold` | safety | 2 | pump held on at 70 % while `LEVEL_MM` input is invalid |
+| `interlock-invalid` | safety | 2 | valve stays closed through the invalid analyzer reading (latch holds, quiet timer restarts) |
 
 The report shows series for level, chlorine (true and analyzer), turbidity, flow, dose,
 valve and pump state, with bands for the safe ranges, and a timeline of faults, alarms,

@@ -16,8 +16,8 @@ ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_DIR="$ROOT/trusted/mutations"
 REF="$ROOT/reference/firmware"
 STARTER="$ROOT/firmware"
-IMAGE="${IMAGE:-renode-lab/aqualine:aql11}"
-OUT_ROOT="${AQL12_RUNS:-$HOME/lab-runs/aql12}"
+IMAGE="${IMAGE:-renode-lab/aqualine:aql14}"
+OUT_ROOT="${AQL14_RUNS:-$HOME/lab-runs/aql14}"
 
 prepare() {
     for patch in "$MUT_DIR"/*.patch; do
@@ -53,15 +53,15 @@ for raw in expected_path.read_text().splitlines():
     expected[name.strip()] = set(rest.split())
 
 def find_results(name):
-    pattern = re.compile(rf"^aql(?:12|13)-(?:b[123]-)?{re.escape(name)}[0-9]*$")
+    pattern = re.compile(rf"^aql(?:12|13|14)-(?:b[123]-)?{re.escape(name)}[0-9]*$")
     found = []
     for p in root.rglob("results.json"):
         # <run>/output/output/results.json or <run>/output/results.json
         run_dir = p.parent.parent.parent if p.parent.name == "output" and p.parent.parent.name == "output" else p.parent.parent
         match = pattern.match(run_dir.name)
         if match:
-            prefix = re.match(r"^aql13-b([123])-", run_dir.name)
-            suffix = re.search(r"([0-9]+)$", run_dir.name[len("aql13-"):] if run_dir.name.startswith("aql13-") else "")
+            prefix = re.match(r"^aql(?:13|14)-b([123])-", run_dir.name)
+            suffix = re.search(r"([0-9]+)$", run_dir.name[len("aql13-"):] if run_dir.name.startswith("aql13-") else (run_dir.name[len("aql14-"):] if run_dir.name.startswith("aql14-") else ""))
             score = int(prefix.group(1)) if prefix else 0
             found.append(((score, int(suffix.group(1)) if suffix else 0, p.stat().st_mtime), p))
     if found:

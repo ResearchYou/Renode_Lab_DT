@@ -99,16 +99,15 @@ double plant_demand_lpm(double t)
     if (t < PLANT_PEAK_END_S) {
         return PLANT_DEMAND_PEAK_LPM;
     }
-    return PLANT_DEMAND_LATE_LPM;
+    if (t < PLANT_DEMAND_EVENING_S) {
+        return PLANT_DEMAND_LATE_LPM;
+    }
+    return PLANT_DEMAND_EVENING_LPM;
 }
 
 double plant_cl_demand(double t)
 {
-    double demand = t < PLANT_CL_DEMAND_STEP_S ? 0.0 : PLANT_CL_DEMAND_STEP;
-    if (t >= PLANT_CL_DEMAND_DIP_START_S && t < PLANT_CL_DEMAND_DIP_END_S) {
-        demand += PLANT_CL_DEMAND_DIP;
-    }
-    return demand;
+    return t < PLANT_CL_DEMAND_STEP_S ? 0.0 : PLANT_CL_DEMAND_STEP;
 }
 
 double plant_raw_turbidity(double t)
@@ -164,10 +163,12 @@ void plant_step(struct plant_state *s, const struct plant_inputs *in)
         s->level_mm = 0.0;
     }
 
-    const double volume = (s->level_mm > PLANT_MIN_LEVEL_MM ? s->level_mm : PLANT_MIN_LEVEL_MM) * PLANT_TANK_AREA_M2;
+    const double volume = PLANT_CL_VOLUME_L;
     const double dose = in->dose_enable ? (double)in->dose_ml_h * 2.0 : 0.0;
 
-    s->cl_mg_l += ((dose - s->cl_mg_l * outflow) / volume - (PLANT_CL_DECAY + plant_cl_demand(t)) * s->cl_mg_l) * dt;
+    s->cl_mg_l += PLANT_CL_RATE_FACTOR *
+                  ((dose - s->cl_mg_l * outflow) / volume - (PLANT_CL_DECAY + plant_cl_demand(t)) * s->cl_mg_l) *
+                  dt;
     if (s->cl_mg_l < 0.0) {
         s->cl_mg_l = 0.0;
     }
@@ -219,7 +220,8 @@ uint16_t plant_fault_code(const struct plant_state *s)
 uint16_t plant_vfd_fault_code(const struct plant_state *s)
 {
     double t = plant_time_s(s);
-    if (t >= PLANT_VFD_FAULT_FROM_S && t < PLANT_VFD_FAULT_TO_S) {
+    if ((t >= PLANT_VFD_FAULT_FROM_S && t < PLANT_VFD_FAULT_TO_S) ||
+        (t >= PLANT_VFD_FAULT2_FROM_S && t < PLANT_VFD_FAULT2_TO_S)) {
         return PLANT_FAULT_OVERTEMP;
     }
     return plant_fault_code(s);
@@ -240,6 +242,15 @@ uint16_t plant_level_mm(const struct plant_state *s)
     return to_reg(s->level_mm);
 }
 
+uint16_t plant_level_input(const struct plant_state *s)
+{
+    double t = plant_time_s(s);
+    if (t >= PLANT_LEVEL_INVALID_FROM_S && t < PLANT_LEVEL_INVALID_TO_S) {
+        return 0u;
+    }
+    return plant_level_mm(s);
+}
+
 uint16_t plant_tank_temp_x10(const struct plant_state *s)
 {
     return to_reg(s->tank_temp_c * PLANT_REG_SCALE);
@@ -247,6 +258,16 @@ uint16_t plant_tank_temp_x10(const struct plant_state *s)
 
 uint16_t plant_cl_x100(const struct plant_state *s)
 {
+    double t = plant_time_s(s);
+    if (t >= PLANT_CL_REPORT_HIGH1 && t < PLANT_CL_REPORT_HIGH1_END) {
+        return PLANT_CL_REPORT_HIGH1_X100;
+    }
+    if (t >= PLANT_CL_REPORT_HIGH1_END && t < PLANT_CL_REPORT_HIGH2_END) {
+        return PLANT_CL_REPORT_HIGH2_X100;
+    }
+    if (t >= PLANT_CL_REPORT_LOW && t < PLANT_CL_REPORT_LOW_END) {
+        return PLANT_CL_REPORT_LOW_X100;
+    }
     return to_reg(s->cl_view * 100.0);
 }
 
@@ -262,8 +283,12 @@ uint16_t plant_turb_x100(const struct plant_state *s)
 
 uint16_t plant_analyzer_status(const struct plant_state *s)
 {
-    if (plant_time_s(s) < PLANT_ANALYZER_VALID_S) {
+    double t = plant_time_s(s);
+    if (t < PLANT_ANALYZER_VALID_S) {
         return 2u;
+    }
+    if (t >= PLANT_AN_INVALID_FROM_S && t < PLANT_AN_INVALID_TO_S) {
+        return 0u;
     }
     return 1u;
 }

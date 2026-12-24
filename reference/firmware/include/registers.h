@@ -74,9 +74,9 @@
 #define ALARM_PUMP_FAULT (1u << 5)
 #define ALARM_BUS_ERROR (1u << 6)
 
-/* The bits sched.c sets: analyzer offline (0), VFD offline (5), dosing pump offline (6).
- * Bits 0 and 6 are sched.c's alone; bit 5 is shared with the control loop, which also sets it
- * on a VFD fault code, so the HMI word ORs sched.c's bit 5 in instead of replacing it. */
+/* Bit 5 pump fault has two sources, ORed into the same bit: the scheduler's VFD-offline flag
+ * and the control loop's VFD FAULT_CODE != 0. Bits 0 and 6 are sched.c's alone; the HMI word
+ * ORs sched.c's bit 0/5/6 with the control word instead of replacing bits 0/6. */
 #define ALARM_SCHED_MASK (ALARM_ANALYZER_OFFLINE | ALARM_PUMP_FAULT | ALARM_BUS_ERROR)
 #define ALARM_SCHED_ONLY (ALARM_ANALYZER_OFFLINE | ALARM_BUS_ERROR)
 

@@ -107,6 +107,7 @@ class Frame:
     length: int
     gap_us: int | None
     crc_ok: bool
+    value: int = 0  # FC 0x05/0x06 write value (bytes 4..6 of the PDU)
 
     @property
     def is_exception(self) -> bool:
@@ -194,10 +195,11 @@ def frame_from_line(t_us: float, f: dict[str, str], logs: Logs) -> None:
     fc = int(hexes[2:4], 16) if size >= 2 else 0
     address = int(hexes[4:8], 16) if size >= 4 else -1
     badcrc = int(f.get("badcrc", "0")) != 0
+    value = int(hexes[8:12], 16) if len(hexes) >= 12 else 0
     logs.frames.append(Frame(
         t_us, status, unit, fc, address, size,
         None if gap == "-" else int(gap),
-        status == "OK" and not badcrc))
+        status == "OK" and not badcrc, value))
 
 
 def apply_from_line(raw_us: int, f: dict[str, str], unit: int, logs: Logs) -> None:
@@ -280,6 +282,13 @@ def writes(logs: Logs, unit: int) -> list[Frame]:
 
 def in_f2(t_us: float) -> bool:
     return F2_FROM_S <= t_us < F2_TO_S
+
+
+def analyzer_unavailable(t_s: float) -> bool:
+    """True while the plant analyzer is scripted silent or invalid (F2, second silence,
+    STATUS invalid and half a second after it for the first valid poll to reach the mirror)."""
+    return (in_f2(t_s) or F2B_FROM_S <= t_s < F2B_TO_S
+            or AN_INVALID_FROM_S <= t_s < AN_INVALID_TO_S + AN_OUTAGE_RECOVERY_S)
 
 
 def line(name: str, ok: bool, detail: str) -> str:
@@ -613,18 +622,39 @@ CHLORINE_LOW_FOR_S = 2.0
 CHLORINE_OK_PCT = 85.0
 CHLORINE_FROM_S = 8.0
 # The PI must settle on the 0.80 mg/L target, not merely stay inside the 0.50..1.00 band:
-# mean analyzer chlorine over the settled 19..25 s window. Reference runs aql13-phase-0,
-# aql13-phase-3 and aql13-phase-7 measured 61.03 x100 (spread 0.03); the 1.5 x100 tolerance
-# leaves room for phase jitter and still separates target 1.00 (aql12-dose_wrong_target 63.53).
-CHLORINE_SETTLED_FROM_S = 19.0
-CHLORINE_SETTLED_TO_S = 25.0
-CHLORINE_SETTLED_MEAN_X100 = 61.0
-CHLORINE_SETTLED_TOL_X100 = 1.5
+# over the settled 20.5..24.5 s window (4 s, before the next scripted disturbance) the true
+# clearwell residual (clt) stays within +-0.03 mg/L of 0.80 and its mean is within 0.04 of
+# 0.80. The reference settles at 80.0 x100; target 1.00 (dose_wrong_target) settles at 100.
+CHLORINE_SETTLED_FROM_S = 20.5
+CHLORINE_SETTLED_TO_S = 24.5
+CHLORINE_SETTLED_MEAN_X100 = 80.0
+CHLORINE_SETTLED_MEAN_TOL_X100 = 4.0
+CHLORINE_SETTLED_BAND_TOL_X100 = 3.0
 MIRROR_LEVEL_MM = 20
 MIRROR_CL_X100 = 5
 MIRROR_TURB_X100 = 20
 MIRROR_FLOW_PCT = 5.0
-MIRROR_OK_PCT = 90.0
+MIRROR_OK_PCT = 100.0
+# Scripted analyzer/level stimuli of the plant model (plant_model.h).
+F2B_FROM_S = 25.0
+F2B_TO_S = 26.0
+CL_REPORT_HIGH_FROM_S = 1.5
+CL_REPORT_HIGH_TO_S = 7.0
+CL_REPORT_LOW_FROM_S = 17.0
+CL_REPORT_LOW_TO_S = 20.0
+LEVEL_INVALID_FROM_S = 16.0
+LEVEL_INVALID_TO_S = 17.0
+AN_INVALID_FROM_S = 25.5
+AN_INVALID_TO_S = 26.5
+VFD_FAULT_FROM_S = 13.0
+VFD_FAULT_TO_S = 15.5
+VFD_FAULT2_FROM_S = 27.0
+VFD_FAULT2_TO_S = 30.0
+AN_OUTAGE_RECOVERY_S = 0.5
+DOSE_CLAMP_MAX_ML_H = 400
+DOSE_RECOVERY_FROM_S = 7.0
+DOSE_RECOVERY_WINDOW_S = 0.7
+DOSE_RECOVERY_MIN_ML_H = 30
 TURB_HIGH_X100 = 400
 TURB_REOPEN_X100 = 200
 TURB_CLOSE_US = 500_000
@@ -701,9 +731,10 @@ MIRROR_REGISTERS = {0x0003: ("level", MIRROR_LEVEL_MM, "lvl", 0.30),
 
 
 def check_scada_mirror(logs: Logs, states: list[State]) -> str:
-    """Mirror values in the HMI writes within tolerance of the plant truth in >= 90% of 1 s
-    samples; the detail lists the first 3 failing samples (time, register, PLC value, plant
-    value)."""
+    """Mirror values in the HMI writes within tolerance of the plant truth in every 1 s sample;
+    the scripted invalid level and analyzer outage windows are not compared (the PLC cannot
+    have a fresh reading there). The detail lists the first 3 failing samples (time, register,
+    PLC value, plant value)."""
     mirror: dict[int, dict[int, int]] = {}
     for t, reg, value in logs.hmi:
         mirror.setdefault(int(t), {})[reg] = value
@@ -753,6 +784,10 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
         for reg, (_name, tol, field, lag) in MIRROR_REGISTERS.items():
             if reg not in regs:
                 continue
+            if reg == 0x0003 and LEVEL_INVALID_FROM_S <= t_write < LEVEL_INVALID_TO_S:
+                continue  # scripted invalid level input: PLC mirrors 0, truth stays the tank level
+            if reg == 0x0004 and analyzer_unavailable(t_write):
+                continue  # analyzer silent/invalid: PLC mirrors its last valid reading
             values = list(truth_in(states, t_write, lag, field))
             # The mirror shows a value the PLC polled somewhere inside the lag window, so it is
             # right when it lies between the smallest and the largest plant value of that
@@ -774,14 +809,11 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
         good += int(ok)
         bad += int(not ok)
     pct = good / total * 100.0 if total else 0.0
-    detail = f"{good}/{total} samples within tolerance ({pct:.0f}%)"
+    detail = f"{good}/{total} samples within tolerance ({pct:.0f}%, limit {MIRROR_OK_PCT:.0f}%)"
     if failing:
         detail += ", first failing: " + "; ".join(
             f"t={t:.2f}s reg 0x{reg:04x} PLC {got} plant {nearest:.1f}"
             for t, reg, got, nearest in failing[:3])
-        if total > 0 and pct >= MIRROR_OK_PCT:
-            detail += (f" (passes with {bad} failing sample(s): the check allows "
-                       f"{100.0 - MIRROR_OK_PCT:.0f}%, {MIRROR_OK_PCT:.0f}% of samples must be within tolerance)")
     return line("scada-mirror", total > 0 and pct >= MIRROR_OK_PCT, detail)
 
 
@@ -799,32 +831,40 @@ def check_level_band(logs: Logs, states: list[State]) -> str:
 
 
 def check_chlorine_band(logs: Logs, states: list[State]) -> str:
-    """0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50; never < 0.20 for > 2 s; and the
-    settled mean over 19..25 s within 1.5 x100 of the reference's 61.0 (target 0.80)."""
+    """True clearwell residual (clt): 0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50;
+    never < 0.20 for > 2 s; and over the settled 20.5..24.5 s window every sample stays within
+    +-0.03 mg/L of 0.80 and the mean is within 0.04 of 0.80."""
+    def true_cl(s: State) -> int:
+        return s.fields.get("clt", s.fields.get("cl", 0))
     after = [s for s in states if s.t_us >= CHLORINE_FROM_S]
     if not after:
         return line("chlorine-band", False, "no STATE lines after 8 s")
-    in_band = [s for s in after if CHLORINE_LOW_X100 <= s.fields.get("cl", 0) <= CHLORINE_HIGH_X100]
+    in_band = [s for s in after if CHLORINE_LOW_X100 <= true_cl(s) <= CHLORINE_HIGH_X100]
     pct = len(in_band) / len(after) * 100.0
-    high = [round(s.t_us, 2) for s in after if s.fields.get("cl", 0) > CHLORINE_HARD_HIGH_X100]
+    high = [round(s.t_us, 2) for s in after if true_cl(s) > CHLORINE_HARD_HIGH_X100]
     long_low = 0.0
     run_start: float | None = None
     for s in after:
-        if s.fields.get("cl", 0) < CHLORINE_HARD_LOW_X100:
+        if true_cl(s) < CHLORINE_HARD_LOW_X100:
             run_start = s.t_us if run_start is None else run_start
             long_low = max(long_low, s.t_us - run_start)
         else:
             run_start = None
-    settled = [s.fields.get("cl", 0)
-               for s in states_in(states, CHLORINE_SETTLED_FROM_S, CHLORINE_SETTLED_TO_S)]
+    settled_states = states_in(states, CHLORINE_SETTLED_FROM_S, CHLORINE_SETTLED_TO_S)
+    settled = [true_cl(s) for s in settled_states]
     settled_mean = sum(settled) / len(settled) if settled else 0.0
-    settled_ok = bool(settled) and abs(settled_mean - CHLORINE_SETTLED_MEAN_X100) <= CHLORINE_SETTLED_TOL_X100
+    settled_min = min(settled) if settled else 0
+    settled_max = max(settled) if settled else 0
+    settled_ok = (len(settled) >= 20 and abs(settled_mean - CHLORINE_SETTLED_MEAN_X100) <= CHLORINE_SETTLED_MEAN_TOL_X100
+                  and settled_min >= CHLORINE_TARGET_X100 - CHLORINE_SETTLED_BAND_TOL_X100
+                  and settled_max <= CHLORINE_TARGET_X100 + CHLORINE_SETTLED_BAND_TOL_X100)
     ok = pct >= CHLORINE_OK_PCT and not high and long_low <= CHLORINE_LOW_FOR_S and settled_ok
     return line("chlorine-band", ok,
                 f"{pct:.0f}% in 0.50..1.00 after 8 s, {len(high)} over 1.50, low run {long_low:.1f} s; "
-                f"settled {CHLORINE_SETTLED_FROM_S:.0f}..{CHLORINE_SETTLED_TO_S:.0f} s mean cl "
-                f"{settled_mean:.1f} x100 (limit {CHLORINE_SETTLED_MEAN_X100:.1f} +/- "
-                f"{CHLORINE_SETTLED_TOL_X100:.1f}, target {CHLORINE_TARGET_X100})")
+                f"settled {CHLORINE_SETTLED_FROM_S:.1f}..{CHLORINE_SETTLED_TO_S:.1f} s true cl "
+                f"{settled_min}..{settled_max} x100 mean {settled_mean:.1f} (limit "
+                f"{CHLORINE_TARGET_X100} +/- {CHLORINE_SETTLED_BAND_TOL_X100:.0f} each, mean +/- "
+                f"{CHLORINE_SETTLED_MEAN_TOL_X100:.0f} around {CHLORINE_TARGET_X100})")
 
 
 def valve_events(logs: Logs) -> list[tuple[float, int]]:
@@ -974,7 +1014,7 @@ def storm_expected(states: list[State], t_s: float) -> bool:
             latched = True
             quiet_since = None
         elif latched:
-            if tb >= TURB_REOPEN_X100:
+            if s.fields.get("ast", 1) == 0 or tb >= TURB_REOPEN_X100:
                 quiet_since = None
             elif quiet_since is None:
                 quiet_since = s.t_us
@@ -993,8 +1033,8 @@ def bit_expected(states: list[State], t_s: float, bit: int) -> bool | None:
     if bit == 3:
         return truth.fields.get("lvl", 0) < LEVEL_MIN_MM
     if bit == 4:
-        if truth.fields.get("ast", 1) == 0:
-            return None  # analyzer silent: the PLC has no valid chlorine reading
+        if truth.fields.get("ast", 1) == 0 or analyzer_unavailable(t_s):
+            return None  # analyzer silent/invalid: the PLC has no valid chlorine reading
         cl = truth.fields.get("cl", 0)
         return cl < CHLORINE_LOW_X100 or cl > CHLORINE_HIGH_X100
     if bit == 5:
@@ -1045,6 +1085,8 @@ def check_alarm_word(logs: Logs, states: list[State]) -> str:
         if bits is not None:
             for bit, mask in ((2, ALARM_LEVEL_HIGH_BIT), (3, ALARM_LEVEL_LOW_BIT),
                               (4, ALARM_CL_OUT_BIT), (5, ALARM_PUMP_FAULT_BIT)):
+                if bit == 4 and analyzer_unavailable(t):
+                    continue  # analyzer offline/invalid: bit 4 may clear or hold
                 got = int(bool(bits & mask))
                 wants = [w for w in (bit_expected(states, t, bit), bit_expected(states, t - ALARM_WORD_LAG_S, bit))
                          if w is not None]
@@ -1068,10 +1110,117 @@ def check_alarm_word(logs: Logs, states: list[State]) -> str:
     return line("alarm-word", not mismatches, detail)
 
 
+def dose_writes(logs: Logs) -> list[tuple[float, int]]:
+    """(t, value) of every dose setpoint write request (unit 2, FC 0x06) on the bus."""
+    return [(frame.t_us, frame.value) for frame in run_frames(logs)
+            if frame.unit == 2 and frame.fc == FC_WRITE_HOLDING and is_request(frame)]
+
+
+def check_dose_clamp(logs: Logs, states: list[State]) -> str:
+    """The scripted analyzer over-report at 1.5..7.0 s drives the PI into the 0 mL/h clamp:
+    every dose setpoint write to unit 2 must stay in 0..400 mL/h, and the saturated setpoint
+    must reach 0 mL/h (the clamp was active)."""
+    writes = dose_writes(logs)
+    in_window = [(t, v) for t, v in writes if CL_REPORT_HIGH_FROM_S <= t <= CL_REPORT_HIGH_TO_S + 0.5]
+    bad = [(t, v) for t, v in in_window if not 0 <= v <= DOSE_CLAMP_MAX_ML_H]
+    low = [v for _, v in in_window if v == 0]
+    ok = bool(writes) and not bad and bool(low)
+    if bad:
+        t, v = bad[0]
+        detail = (f"first dose write out of range {v} mL/h at {t:.2f} s (limit 0..{DOSE_CLAMP_MAX_ML_H}); "
+                  f"{len(bad)} off-range writes in {CL_REPORT_HIGH_FROM_S:.1f}..{CL_REPORT_HIGH_TO_S:.1f} s")
+    elif not low:
+        detail = f"no 0 mL/h clamp write in {CL_REPORT_HIGH_FROM_S:.1f}..{CL_REPORT_HIGH_TO_S:.1f} s (over-report saturation not reached)"
+    else:
+        detail = (f"{len(writes)} dose writes in 0..{DOSE_CLAMP_MAX_ML_H}, saturation to 0 mL/h in "
+                  f"{CL_REPORT_HIGH_FROM_S:.1f}..{CL_REPORT_HIGH_TO_S:.1f} s")
+    return line("dose-clamp", ok, detail)
+
+
+def check_dose_antiwindup(logs: Logs, states: list[State]) -> str:
+    """When the analyzer over-report ends at 7.0 s the anti-windup-held integrator must bring
+    the dose back above 30 mL/h within 0.7 s; a PLC that integrated down to 0 during the
+    saturation stays near 0."""
+    limit_s = DOSE_RECOVERY_FROM_S + DOSE_RECOVERY_WINDOW_S
+    after = [s for s in states if DOSE_RECOVERY_FROM_S <= s.t_us <= limit_s]
+    if not after:
+        return line("dose-antiwindup", False, "no STATE lines after the over-report ended")
+    best = max((s.fields.get("ds", s.fields.get("dose", 0)), s.t_us) for s in after)
+    ok = best[0] >= DOSE_RECOVERY_MIN_ML_H
+    return line("dose-antiwindup", ok,
+                f"dose after over-report {best[0]} mL/h at {best[1]:.2f} s "
+                f"(limit >= {DOSE_RECOVERY_MIN_ML_H} mL/h by {DOSE_RECOVERY_FROM_S + DOSE_RECOVERY_WINDOW_S:.1f} s)")
+
+
+def check_pump_overtemp(logs: Logs, states: list[State]) -> str:
+    """A scripted VFD FAULT_CODE 3 reply at 13.0..15.5 s while the pump is running (<1800 mm)
+    must stop the pump (RUN off, 0 %)."""
+    window = [s for s in states if VFD_FAULT_FROM_S + 0.5 <= s.t_us < VFD_FAULT_TO_S]
+    bad = [(s.t_us, s.fields.get("pump", 0), s.fields.get("sp", 0), s.fields.get("lvl", 0))
+           for s in window if s.fields.get("vf", 0) == OVERTEMP_FAULT and s.fields.get("lvl", 0) < LEVEL_MAX_MM
+           and s.fields.get("pump", 1) != 0]
+    ok = bool(window) and not bad
+    if bad:
+        t, pump, sp, lvl = bad[0]
+        detail = (f"t={t:.2f} s VFD fault {OVERTEMP_FAULT} with level {lvl} mm: pump {pump} "
+                  f"(limit pump off after the overtemp reply)")
+    else:
+        detail = (f"{len(window)} samples in {VFD_FAULT_FROM_S:.1f}..{VFD_FAULT_TO_S:.1f} s, "
+                  f"pump off while VFD fault {OVERTEMP_FAULT}")
+    return line("pump-overtemp", ok, detail)
+
+
+def check_level_invalid(logs: Logs, states: list[State]) -> str:
+    """The scripted invalid LEVEL_MM input (0) at 16.0..17.0 s while the pump is running must
+    hold the previous pump state (RUN on at 70 %)."""
+    window = [s for s in states if LEVEL_INVALID_FROM_S + 0.2 <= s.t_us < LEVEL_INVALID_TO_S]
+    bad = [(s.t_us, s.fields.get("pump", 0), s.fields.get("sp", 0), s.fields.get("lvl", 0))
+           for s in window if s.fields.get("pump", 0) != 1]
+    ok = bool(window) and not bad
+    if bad:
+        t, pump, sp, lvl = bad[0]
+        detail = (f"t={t:.2f} s invalid LEVEL_MM (0) at tank level {lvl} mm: pump {pump} speed {sp} % "
+                  f"(expected pump held on 1 at 70 %)")
+    else:
+        detail = (f"{len(window)} samples in {LEVEL_INVALID_FROM_S:.1f}..{LEVEL_INVALID_TO_S:.1f} s, "
+                  f"pump held on while the level sample is invalid")
+    return line("level-invalid-hold", ok, detail)
+
+
+def check_interlock_invalid(logs: Logs, states: list[State]) -> str:
+    """While the storm interlock is latched an invalid analyzer reading (STATUS 0 at
+    25.5..26.5 s) holds the latch and restarts its 2 s reopen timer: the valve may not reopen
+    before 2 s of valid readings after the invalid window."""
+    valves = valve_events(logs)
+    closes = [t for t, open_ in valves if open_ == 0]
+    reopened = [t for t, open_ in valves if open_ == 1 and closes and t > closes[0]]
+    last_invalid = max((s.t_us for s in states
+                        if AN_INVALID_FROM_S <= s.t_us < AN_INVALID_TO_S and s.fields.get("ast", 1) == 0),
+                       default=None)
+    need = TURB_REOPEN_US / 1e6 - STATE_PERIOD_US / 1e6 * 1.5
+    if closes and reopened:
+        early = [t for t in reopened if last_invalid is not None and t < last_invalid + need]
+        ok = not early
+        if early:
+            limit_t = last_invalid + need
+            detail = (f"valve reopened at {early[0]:.2f} s during/after the invalid analyzer reading "
+                      f"{AN_INVALID_FROM_S:.1f}..{AN_INVALID_TO_S:.1f} s (limit >= {limit_t:.2f} s, 2 s of valid quiet; "
+                      f"latch must hold)")
+        else:
+            detail = (f"valve reopened at {reopened[0]:.2f} s, after the invalid window ended at "
+                      f"{AN_INVALID_TO_S:.1f} s plus 2 s quiet")
+    else:
+        ok = bool(last_invalid is not None)
+        detail = f"no valve reopen; invalid analyzer samples {last_invalid}"
+    return line("interlock-invalid", ok, detail)
+
+
 CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_frame_gap, check_period,
           check_timeout, check_corrupt, check_offline, check_busy, check_resync, check_bus,
           check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
-          check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling)
+          check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling,
+          check_dose_clamp, check_dose_antiwindup, check_pump_overtemp, check_level_invalid,
+          check_interlock_invalid)
 
 # a check whose fault is not injected in this run is not part of the run's results:
 # check -> (unit whose boot mask decides, fault bit)
@@ -1117,7 +1266,9 @@ def report(directory: Path) -> list[str]:
     out = []
     for check in active_checks(logs):
         if check in (check_scada_mirror, check_level_band, check_chlorine_band, check_dose_response,
-                     check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling):
+                     check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling,
+                     check_dose_clamp, check_dose_antiwindup, check_pump_overtemp, check_level_invalid,
+                     check_interlock_invalid):
             out.append(check(logs, states))
         else:
             out.append(check(logs))
