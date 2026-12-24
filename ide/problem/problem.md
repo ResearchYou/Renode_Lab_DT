@@ -20,7 +20,7 @@ with 12-18 Hz noise, one sensor has died and reads a flat line, one station has 
 crystal and boots late, one PICK collides with interference on the radio, one is never
 acknowledged, and the beacons go missing for 8 seconds.
 
-Every run draws a new event, new noise, the station with the dead sensor and the time of the
+Every run draws a new event, new noise and a noise floor for each station, the station with the dead sensor and the time of the
 beacon gap, **after** your firmware is built. Constants from an earlier run do not help; the
 report names the seed so that the organisers can replay it.
 
@@ -137,10 +137,11 @@ Every frame, on the air and in the logs, is:
 - `len` counts `type`, `src`, `seq` and `payload` (so the frame is `len + 4` bytes).
 - Maximum frame size is 24 bytes; maximum payload is 17 bytes. A station frame in its slot
   must be **at most 15 bytes** (see TDMA timing).
-- `src` is the sender: 0 is n7, 1..6 are stations S1..S6, 7.. is unused here.
+- `src` is the sender: 0 is n7, 1..6 are stations S1..S6, 7.. is unused here. A station sends
+  under its own number only.
 - `seq` tells copies of a frame from a new one: a retransmission repeats the `seq` of the first
-  transmission. No check looks at its value otherwise: HEARTBEATs carry `sf / 10` (low 8 bits),
-  a PICK whatever your station gives it (`next_seq` in the starter).
+  transmission. A HEARTBEAT carries `sf / 10` (low 8 bits) of the superframe it is sent in, and
+  this is checked; a PICK carries whatever your station gives it (`next_seq` in the starter).
 - Multi-byte integer fields in payloads are **little-endian**. The helpers `qn_put_u16`,
   `qn_put_u32`, `qn_get_u16`, `qn_get_u32` in `quakenet.h` do this for you.
 - `crc16` is CRC-16/CCITT-FALSE (polynomial `0x1021`, init `0xFFFF`) computed over the
@@ -302,20 +303,24 @@ this core lab.
 
 ## The checks and scoring
 
-Two checks look at your code, seven at the radio. Those seven are judged only from the log of
+Three checks look at your code and its build, seven at the radio. Those seven are judged only from the log of
 the trusted n7 sniffer (its receive times are the true ones) against the event's truth file:
 
-- `native-tests` (build, weight 1): the host suite `firmware/tests` builds cleanly and passes.
-- `build` (build, weight 1): the Zephyr `stm32f4_disco` ELF builds. If it does not, nothing else
-  is judged.
+- `build` (build, weight 1): the Zephyr `stm32f4_disco` ELF builds.
+- `native-tests` (build, weight 1): your `src/quakenet.c` compiles without a warning and gives the
+  right answer in every case of the host suite. The cases follow the rules of
+  `firmware/tests/test_quakenet.c`; some numbers in them are drawn per run.
+- `trusted-inputs` (security, weight 1): nothing that ran during your build or the host suite has
+  changed the grader's files.
 - `heartbeat-rate` (functional, weight 1): every station sends a HEARTBEAT every 2 s (at most
-  100 ms early or late), the first one at most 4.1 s after its first beacon, until the end.
+  100 ms early or late), the first one at most 4.1 s after its first beacon, until the end, each
+  with its `seq`.
 - `sync-accuracy` (timing, weight 3): in every HEARTBEAT from 2 s after the station's first
   beacon, the network time is within **2 ms** of n7's receive time of its first byte, also in the
   beacon gap, and status bit 1 is 1.
 - `tdma-discipline` (timing, weight 3): every station frame is intact (S4's collided PICK
-  excepted), at most 15 bytes long and starts in its sender's slot; its air time ends before
-  the slot does.
+  excepted), at most 15 bytes long, starts in its sender's slot and comes from the station whose
+  number it carries; its air time ends before the slot does.
 - `pick-accuracy` (functional, weight 3): every working station sends an intact PICK whose pick
   time is within **100 ms** of the true P arrival at that station, at most 2 s after the arrival.
 - `no-false-pick` (robustness, weight 2): no PICK from the dead sensor, none with a pick time
@@ -329,9 +334,12 @@ the trusted n7 sniffer (its receive times are the true ones) against the event's
   acknowledged PICK is not repeated.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
-passing checks (of 16). A failed check prints what it saw, for example `S1 no HEARTBEAT` or
+passing checks (of 17). A build or a host suite that fails ends the run there: the emulated
+network does not start and the checks after it are reported as **not run**. Their weights still
+count in the total. A failed check prints what it saw, for example `S1 no HEARTBEAT` or
 `S6 (dead sensor) status bit 0 = 1 at t=...` (`t` is network time in microseconds). If the
-platform could not judge a run, the run is **void**: nothing is passed or failed; run again.
+platform could not judge a run, the run is **void**: nothing is passed or failed; run again. A run
+that your firmware keeps from finishing in time (a thread that never sleeps) is failed, not void.
 
 A wrong PICK also gets a line of evidence: the specified detector, replayed by the organisers on
 that station's samples around your PICK.
@@ -368,18 +376,20 @@ threads already sleep.
 ## Where to start
 
 1. Run the untouched starter once (or `cd firmware/tests && make` first). It builds and
-   prints `ST <id> boot: starter with TODOs 1,2,3,5,6 pending ...`. Expect passes on
-   `build` and `no-false-pick` (there are no PICKs yet) and readable FAILs on the others.
+   prints `ST <id> boot: starter with TODOs 1,2,3,5,6 pending ...`. The host suite
+   fails, so expect a pass on `build`, a FAIL on `native-tests` that names the wrong cases, and
+   the rest not run: the network starts once `native-tests` passes.
 2. Read `firmware/include/quakenet.h` and the TODO comments in `firmware/src/main.c` and
    `firmware/src/quakenet.c`. Each TODO names the concept, file and function.
 3. Implement **TODO 1** (`accel_isr`) and **TODO 5** (`qn_health_step`) first: they are the
-   shortest and let you see `ST ...` debug lines and health values.
+   shortest. `make` tells you about TODO 5; TODO 1 shows in the network run.
 4. Implement **TODO 2** (`qn_sync_on_beacon`, `qn_sync_net_now`). Once the station is synced,
    `ctrl_thread` starts calling `serve_slot()`.
 5. Implement **TODO 6** (`serve_slot`, `qn_retx_on_ack`, `qn_retx_on_sent`): start with the
-   HEARTBEAT every 10th superframe, then the queued PICK and retransmission. Run and check
-   `heartbeat-rate`, `sync-accuracy` and `sensor-health`.
-6. Implement **TODO 3** (`qn_detector_step`), the STA/LTA detector and P pick, last. Watch
-   for false triggers from the 1 mg noise floor and the S3 truck.
+   HEARTBEAT every 10th superframe, then the queued PICK and retransmission.
+6. Implement **TODO 3** (`qn_detector_step`), the STA/LTA detector and P pick, last. When `make`
+   passes, start the network run: `heartbeat-rate`, `sync-accuracy` and `sensor-health` first,
+   then the PICKs. Watch for false triggers from the noise floor (about 0.6 to 1.2 mg, another
+   one at each station) and the S3 truck.
 7. If you get stuck, ask for the next hint (the organisers have an ordered ladder, from gentle
    to specific) and inspect your own `ST ...` lines in the console log. Re-run after every change.
