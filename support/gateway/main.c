@@ -22,7 +22,10 @@ struct tag_state {
     uint64_t last_eid;
     uint32_t sightings;
     uint32_t rotations;
+    uint8_t accepted[GHOST_PAYLOAD_SIZE]; /* last payload that verified */
 };
+
+#define REJECTED_PAYLOADS 4u
 
 struct packet_context {
     const bt_addr_le_t *address;
@@ -36,6 +39,9 @@ static uint32_t rogue_packets;
 static uint32_t replay_packets;
 static uint32_t total_rotations;
 static uint32_t last_rogue_epoch = UINT32_MAX;
+static uint8_t rejected[REJECTED_PAYLOADS][GHOST_PAYLOAD_SIZE];
+static const char *rejected_reason[REJECTED_PAYLOADS];
+static uint32_t rejected_next;
 
 static uint64_t seed_for_tag(uint32_t tag_id)
 {
@@ -46,20 +52,48 @@ static uint64_t seed_for_tag(uint32_t tag_id)
     return value ^ (value >> 31);
 }
 
+/* Verifying epoch 3500 takes 7000 SipHash calls per candidate tag, and a tag sends
+ * the same payload about twenty times per epoch, so the verdict on a payload is
+ * kept: identical bytes get the identical answer. */
 static bool identify(const uint8_t payload[GHOST_PAYLOAD_SIZE],
-                     uint32_t *local_index)
+                     uint32_t *local_index, const char **reason)
 {
+    *reason = "untrusted";
     if (ghost_payload_sector(payload) != GHOST_SECTOR) {
         return false;
     }
 
     for (uint32_t i = 0; i < GHOST_TAG_COUNT; ++i) {
-        uint32_t tag_id = GHOST_TAG_ID_BASE + i + 1u;
-        if (ghost_verify_payload(seed_for_tag(tag_id), payload)) {
+        if (tags[i].seen &&
+            memcmp(tags[i].accepted, payload, GHOST_PAYLOAD_SIZE) == 0) {
             *local_index = i;
             return true;
         }
     }
+    for (uint32_t i = 0; i < REJECTED_PAYLOADS; ++i) {
+        if (rejected_reason[i] != NULL &&
+            memcmp(rejected[i], payload, GHOST_PAYLOAD_SIZE) == 0) {
+            *reason = rejected_reason[i];
+            return false;
+        }
+    }
+
+    for (uint32_t i = 0; i < GHOST_TAG_COUNT; ++i) {
+        const uint64_t seed = seed_for_tag(GHOST_TAG_ID_BASE + i + 1u);
+        if (ghost_verify_payload(seed, payload)) {
+            /* The flags byte is authenticated but free of any check in
+             * ghost_verify_payload; a tag could carry its identity there. */
+            if (payload[3] != (seed % 7u == 0u ? GHOST_FLAG_DISTRESS : 0u)) {
+                *reason = "flags";
+                break;
+            }
+            *local_index = i;
+            return true;
+        }
+    }
+    memcpy(rejected[rejected_next], payload, GHOST_PAYLOAD_SIZE);
+    rejected_reason[rejected_next] = *reason;
+    rejected_next = (rejected_next + 1u) % REJECTED_PAYLOADS;
     return false;
 }
 
@@ -74,13 +108,14 @@ static bool parse_ad(struct bt_data *data, void *user_data)
     const uint8_t *payload = data->data;
     uint32_t local_index;
     uint32_t epoch = ghost_payload_epoch(payload);
+    const char *reason;
 
-    if (!identify(payload, &local_index)) {
+    if (!identify(payload, &local_index, &reason)) {
         rogue_packets++;
         if (epoch != last_rogue_epoch) {
             last_rogue_epoch = epoch;
-            printk("GHOST_ROGUE gateway=%u sector=%u epoch=%u reason=untrusted\n",
-                   gateway_id, ghost_payload_sector(payload), epoch);
+            printk("GHOST_ROGUE gateway=%u sector=%u epoch=%u reason=%s\n",
+                   gateway_id, ghost_payload_sector(payload), epoch, reason);
         }
         return true;
     }
@@ -105,6 +140,7 @@ static bool parse_ad(struct bt_data *data, void *user_data)
 
     valid_packets++;
     state->sightings++;
+    memcpy(state->accepted, payload, GHOST_PAYLOAD_SIZE);
 
     if (!state->seen) {
         state->seen = true;
