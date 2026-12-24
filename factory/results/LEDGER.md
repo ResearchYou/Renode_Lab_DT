@@ -2005,3 +2005,21 @@ Persona images: `hc12-l1`, `hc12-l2` (surfaces being extracted, hint ladders syn
 hints 1-8, level 2 all 15). Next HALO task (hc13): phase sweep of the reference and of
 `persona_min` at both levels, the `raw_science` row, labkit baseline declaration.
 
+### Check-in 07:14
+
+Probe 0.2 s with six streams (five workers, one persona session); token `exp` 2026-12-24
+11:04:09; metered balance 3.05 USD (3.45 at 05:15: sp08 and hc12 cost 0.40 USD together,
+46 and 63 minutes). No worker is past its limit and none has reported since hc12:
+vg03 (54 run folders, commit 6aa6a3f with the F9-F11 stimuli and three mutants), ps10 (23,
+two probe commits), sp09 (15, Part A committed as 8fbbbe4, Part B in the tree), qd06 (10,
+one commit), aql14 (started 06:45, reading). Persona chain: VoltChain round 1, first
+session (Andrei Ionescu) in its fourth block after three twin runs (13, 10, 10 of 15), one
+hint: the first scenario besides UnderDeck in which he does not pass early.
+
+Since the last check-in (05:14): engine back at 05:57 after 1 h 57 min; sp08 accepted
+(boot chain proven, skypatch 536b20f); hc12 accepted (HALO 2ab4e44, images `hc12-l1`,
+`hc12-l2`); PressGuard reference found failing on four of nine seeds (ps10); UnderDeck
+persona round 1 (3 of 6) and AquaLine round 4 (6 of 6) run and written up; five workers
+dispatched (vg03, ps10, sp09, qd06, aql14). Nothing new can start: six streams are in use
+and work started now would cross the token's end at 11:04.
+
