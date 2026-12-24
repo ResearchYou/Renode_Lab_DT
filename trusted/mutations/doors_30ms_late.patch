@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -220,7 +220,7 @@
+             changed = gw_doors_set(&doors, in.doors);
+             irq_unlock(key);
+             if (changed) {
+-                send_door_frame(0u);
++                send_door_frame(30u);
+             }
+         }
+     }

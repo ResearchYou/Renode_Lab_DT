@@ -1,0 +1,10 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -207,6 +207,7 @@
+ static void on_body(const struct can_frame *frame, void *user_data)
+ {
+     ARG_UNUSED(user_data);
++    (void)enqueue_frame(0u, frame, 0u);
+     if (frame->id == VG_MSG_DIAG_REQ_ID) {
+         handle_diag_rx(frame);
+     }

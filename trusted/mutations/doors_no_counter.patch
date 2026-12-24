@@ -1,0 +1,10 @@
+--- a/src/gw_doors.c
++++ b/src/gw_doors.c
+@@ -31,7 +31,6 @@
+     if (!state || !data) {
+         return -1;
+     }
+-    state->counter = (uint8_t)((state->counter + 1u) & 0x0Fu);
+     msg.counter = state->counter;
+     msg.doors = state->doors;
+     return vg_pack_210(data, &msg);

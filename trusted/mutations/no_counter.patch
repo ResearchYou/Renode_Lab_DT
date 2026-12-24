@@ -1,0 +1,26 @@
+--- a/src/gw_e2e.c
++++ b/src/gw_e2e.c
+@@ -43,19 +43,8 @@
+     }
+     counter = (uint8_t)((data[VG_PT_COUNTER_BYTE] >> VG_PT_COUNTER_SHIFT) &
+                         ((1u << VG_PT_COUNTER_LEN) - 1u));
+-    if (!state->ref_valid) {
+-        state->ref_valid = true;
+-        state->ref_counter = counter;
+-        return GW_E2E_OK;
+-    }
+-    delta = (uint8_t)((counter - state->ref_counter) & 0x0Fu);
+-    if (delta == 1u || delta == 2u) {
+-        state->ref_counter = counter;
+-        return GW_E2E_OK;
+-    }
+-    state->drop_counter++;
+-    if (delta > 2u) {
+-        state->ref_counter = counter;
+-    }
+-    return GW_E2E_DROP_COUNTER;
++    state->ref_valid = true;
++    state->ref_counter = counter;
++    (void)delta;
++    return GW_E2E_OK;
+ }

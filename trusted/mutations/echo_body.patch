@@ -1,0 +1,10 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -211,6 +211,7 @@
+         handle_diag_rx(frame);
+     }
+     if (frame->id == VG_MSG_BCM_DOORS_ID) {
++        (void)enqueue_frame(1u, frame, 0u);
+         if (frame->dlc == VG_FRAME_DLC) {
+             vg_310_t in;
+             bool changed;

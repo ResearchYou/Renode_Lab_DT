@@ -1,0 +1,11 @@
+--- a/src/gw_e2e.c
++++ b/src/gw_e2e.c
+@@ -54,8 +54,5 @@
+         return GW_E2E_OK;
+     }
+     state->drop_counter++;
+-    if (delta > 2u) {
+-        state->ref_counter = counter;
+-    }
+     return GW_E2E_DROP_COUNTER;
+ }

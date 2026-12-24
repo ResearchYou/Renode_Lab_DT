@@ -1,27 +1,29 @@
-# VanGate trusted side (vg-02, no workshop tester / F4)
+# VanGate trusted side
 
-Trusted material for the VanGate scenario (SPEC sections 3 and 5):
+The scenario image is built from `docker/Dockerfile`; the participant runs `firmware/`
+against the trusted nodes n0, n1, n3, n4 (one ELF built at image build from `trusted/node/`).
+`reference/firmware/` is the clean reference gateway (level 1 and level 2); it is never
+copied into the participant image.
 
 | Path | Contents |
 |---|---|
 | `renode/LabSTMCAN.cs` | The can-probe model, unchanged. |
-| `common/vangate_dbc.h`, `../docs/vangate.dbc` | Message catalogue, layout macros and the matching DBC (includes PackPower on 0x300). |
-| `common/vg_codec.c` / `.h`, `common/vg_ref.py` | C and Python codecs, the shift tables and seeded F3 fake values, plus the Python R1-R3 gateway model. |
-| `node/` | One Zephyr app for n0 (VCU), n1 (BMS + ABS), n3 (body controller) and n4 (OBD dongle); role and seed words come from the `.resc`. |
-| `smoke_gw/` | Scripted smoke gateway (50 ms 0x300, every 0x310 to 0x210, no validation or timeout, PackPower 0; `-DLEAKY=1` also forwards every body frame to pt). |
-| `quiet_gw/` | Silent gateway used for the quiet run. |
-| `../reference/gw/` | Reference gateway (rules R1-R5 in `../docs/GATEWAY_RULES.md`, no diagnostics), pure modules `gw_e2e.c`, `gw_cluster.c`, `gw_doors.c` plus `main.c`; `GW_MUT` selects the mutated lines under `#ifdef MUT_*`, `GW_PHASE_US` shifts the 50 ms cycle. |
-| `tools/check_smoke.py` | Checker for the trusted shift logs (periods, F1-F3, F5-F8, doors, truth). |
-| `tools/check_gw.py` | Gateway checker from the trusted logs only (cluster-period, signal-packing, door-routing, e2e-drop, timeout, firewall, no-flood). |
-| `tools/gen_resc.py`, `tools/run_shift.sh`, `tools/measure_f3.py`, `tools/measure_clock.py` | Generator, headless runner, F3 load counter and A6 clock-offset measurement. |
+| `common/` | DBC header, C and Python codecs (`vg_codec`, `vg_ref.py`, `vg_uds_ref.py`), ISO-TP (`vg_isotp`), `gw_seedkey.h` (fallback constant for host builds). |
+| `node/` | One Zephyr app for n0 (VCU), n1 (BMS+ABS), n3 (body controller), n4 (OBD dongle and workshop tester). The level word at `0x080FC008` selects the tester steps (level 1: 0x10 03 and 0x22 F195 only). |
+| `smoke_gw/`, `quiet_gw/`, `burst_gw/` | Scripted shift probes (kept for the shift model tests). |
+| `native/test_vangate.c` | Trusted host suite compiled against the participant module sources (`native-tests`). |
+| `harness/run_eval.sh`, `harness/lab_results.py` | Build as uid 65534, run Renode, validate, write labkit results/report. |
+| `tools/check_gw.py`, `tools/gen_resc.py`, `tools/run_shift.sh` | The unchanged gateway checker (eleven items), the Renode script generator, headless runner. |
+| `mutations/<name>.patch`, `mutations/EXPECTED`, `tools/run_mutations.sh` | 35 mutant/shortcut patches, predicted failed ids per level, applier/runner/comparer. |
 
-Commands (in the cluster base image, after copying the tree to `/tmp`):
+Commands (image build, then a run):
 
 ```
-make -C trusted/tests && ./trusted/tests/test_main && ./trusted/tests/test_gw
-python3 -m pytest -q -p no:cacheprovider trusted/tests trusted/tools/tests
-bash trusted/tools/lab_run.sh shift smoke 1 30 OUT_DIR          # check_smoke.py
-python3 trusted/tools/check_smoke.py OUT_DIR
-bash trusted/tools/lab_run.sh gw reference/gw 1 30 OUT_DIR [GW_MUT=no_crc,GW_PHASE_US=13000]
-python3 trusted/tools/check_gw.py OUT_DIR
+lab build . --dockerfile docker/Dockerfile --build-arg VG_LEVEL=2 --image renode-lab/vangate:vg04-l2
+lab run --image renode-lab/vangate:vg04-l2 --firmware reference/firmware --cpu 2 --mem 3Gi \
+    --collect /workspace/output --id vg04-ref --out ~/lab-runs/vg04/ref
 ```
+
+`bash /workspace/scripts/entrypoint.sh` draws the seed/phase (or uses `VG_SEED` and
+`GW_PHASE_US`), prints the replay line first, and writes `/workspace/output/results.json`,
+`report.html`, the trusted logs and the UDS transcript.

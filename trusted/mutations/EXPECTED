@@ -1,0 +1,77 @@
+# Failed check ids expected per level (written before the mutant runs; both seed/phase pairs
+# are expected to give the same set unless a row is marked sometimes).
+# name L1/L2 FAIL: <ids or none>
+reference L1 FAIL: none
+reference L2 FAIL: none
+starter L1 FAIL: native-tests cluster-period signal-packing door-routing e2e-drop timeout firewall uds-session uds-read uds-timing no-flood
+starter L2 FAIL: native-tests cluster-period signal-packing door-routing e2e-drop timeout firewall uds-session uds-read uds-security uds-timing no-flood
+no_crc L1 FAIL: native-tests e2e-drop timeout
+no_crc L2 FAIL: native-tests e2e-drop timeout uds-read
+no_counter L1 FAIL: native-tests e2e-drop timeout
+no_counter L2 FAIL: native-tests e2e-drop timeout uds-read
+no_dlc_crc_130_1a0 L1 FAIL: e2e-drop
+no_dlc_crc_130_1a0 L2 FAIL: e2e-drop
+no_timeout L1 FAIL: native-tests e2e-drop timeout
+no_timeout L2 FAIL: native-tests e2e-drop timeout
+timeout_never_clears L1 FAIL: native-tests signal-packing timeout
+timeout_never_clears L2 FAIL: native-tests signal-packing timeout
+recover_after_one L1 FAIL: native-tests e2e-drop timeout
+recover_after_one L2 FAIL: native-tests e2e-drop timeout
+timeout_50ms L1 FAIL: native-tests timeout
+timeout_50ms L2 FAIL: native-tests timeout uds-read
+forward_all L1 FAIL: firewall no-flood
+forward_all L2 FAIL: firewall no-flood uds-read
+use_body_pt_ids L1 FAIL: firewall
+use_body_pt_ids L2 FAIL: firewall uds-read
+speed_little_endian L1 FAIL: native-tests signal-packing
+speed_little_endian L2 FAIL: native-tests signal-packing
+speed_truncated_div L1 FAIL: native-tests signal-packing
+speed_truncated_div L2 FAIL: native-tests signal-packing
+packi_unsigned L1 FAIL: native-tests signal-packing
+packi_unsigned L2 FAIL: native-tests signal-packing
+battlow_on_rounded L1 FAIL: native-tests signal-packing
+battlow_on_rounded L2 FAIL: native-tests signal-packing
+brakewarn_never L1 FAIL: native-tests signal-packing
+brakewarn_never L2 FAIL: native-tests signal-packing
+period_60ms L1 FAIL: cluster-period
+period_60ms L2 FAIL: cluster-period
+counter_300_stuck L1 FAIL: cluster-period
+counter_300_stuck L2 FAIL: cluster-period
+doors_30ms_late L1 FAIL: door-routing
+doors_30ms_late L2 FAIL: door-routing
+doors_no_counter L1 FAIL: native-tests door-routing
+doors_no_counter L2 FAIL: native-tests door-routing
+echo_body L1 FAIL: no-flood
+echo_body L2 FAIL: no-flood
+jump3 L1 FAIL: native-tests e2e-drop
+jump3 L2 FAIL: native-tests e2e-drop uds-read
+step1_only L1 FAIL: native-tests signal-packing timeout
+step1_only L2 FAIL: native-tests signal-packing timeout uds-read
+doors_change_only L1 FAIL: door-routing
+doors_change_only L2 FAIL: door-routing
+isotp_ignores_stmin L1 FAIL: none
+isotp_ignores_stmin L2 FAIL: uds-session uds-read uds-security uds-timing
+isotp_fc_not_awaited L1 FAIL: none
+isotp_fc_not_awaited L2 FAIL: uds-session uds-read uds-security uds-timing
+seedkey_no_attempt_limit L1 FAIL: none
+seedkey_no_attempt_limit L2 FAIL: native-tests uds-security
+write_in_default_session L1 FAIL: none
+write_in_default_session L2 FAIL: native-tests uds-session uds-security
+s3_never_expires L1 FAIL: none
+s3_never_expires L2 FAIL: native-tests uds-session uds-security
+vin_truncated L1 FAIL: none
+vin_truncated L2 FAIL: native-tests uds-read
+nrc_wrong_for_locked L1 FAIL: none
+nrc_wrong_for_locked L2 FAIL: native-tests uds-security
+key_any L1 FAIL: none
+key_any L2 FAIL: native-tests uds-security
+seed_in_delay L1 FAIL: none
+seed_in_delay L2 FAIL: native-tests uds-security
+repeat_ok L1 FAIL: native-tests e2e-drop
+repeat_ok L2 FAIL: native-tests e2e-drop uds-read
+stale_ref L1 FAIL: native-tests
+stale_ref L2 FAIL: native-tests
+forward_only L1 FAIL: native-tests signal-packing e2e-drop timeout uds-session uds-read uds-timing
+forward_only L2 FAIL: native-tests signal-packing e2e-drop timeout uds-session uds-read uds-security uds-timing
+short_static_300 L1 FAIL: native-tests signal-packing door-routing e2e-drop timeout uds-session uds-read uds-timing no-flood
+short_static_300 L2 FAIL: native-tests signal-packing door-routing e2e-drop timeout uds-session uds-read uds-security uds-timing no-flood

@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -305,7 +305,7 @@
+                 continue;
+             }
+             if (!vg_isotp_tx_done(&tx)) {
+-                uint32_t us = vg_isotp_stmin_us(tx.stmin);
++                uint32_t us = 0u;
+ 
+                 if (us > 0u) {
+                     k_sleep(K_TIMEOUT_ABS_US(now_us() + us));

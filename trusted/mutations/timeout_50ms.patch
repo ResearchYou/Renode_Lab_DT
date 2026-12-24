@@ -1,0 +1,11 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -21,7 +21,7 @@
+     }
+     timed_out = !cluster->has_101 ||
+                 (now_us > cluster->last_101_us &&
+-                 (now_us - cluster->last_101_us) > GW_101_TIMEOUT_US);
++                 (now_us - cluster->last_101_us) > 50000ull);
+     if (timed_out) {
+         cluster->timeout_latched = true;
+         cluster->speed_valid = false;

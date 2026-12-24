@@ -1,0 +1,11 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -216,7 +216,7 @@
+             return 1;
+         }
+         if (!uds->unlocked) {
+-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SECURITY_ACCESS_DENIED);
++            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_REQUEST_OUT_OF_RANGE);
+             return 1;
+         }
+         if (did != GW_UDS_DID_WRITE_OFFSET) {

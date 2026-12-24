@@ -1,0 +1,25 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -124,15 +124,20 @@
+ bool gw_cluster_build(gw_cluster_t *cluster, uint64_t now_us, vg_300_t *out)
+ {
+     bool timed_out;
++    bool valid_out;
+ 
+     if (!cluster || !out) {
+         return false;
+     }
+     timed_out = gw_cluster_tick(cluster, now_us);
++    valid_out = cluster->speed_valid;
++    if (cluster->timeout_latched) {
++        valid_out = false;
++    }
+     memset(out, 0, sizeof(*out));
+-    out->disp_speed_x10 = cluster->speed_valid ? gw_disp_speed_raw(cluster->speed_x100) : 0u;
++    out->disp_speed_x10 = valid_out ? gw_disp_speed_raw(cluster->speed_x100) : 0u;
+     out->soc_pct = gw_soc_pct(cluster->soc_x2);
+-    out->speed_valid = cluster->speed_valid ? 1u : 0u;
++    out->speed_valid = valid_out ? 1u : 0u;
+     out->brake_warn = cluster->brake_fault ? 1u : 0u;
+     out->batt_low = gw_batt_low_raw(cluster->soc_x2);
+     out->pack_power_kw = gw_pack_power_kw(cluster->packv_x10, cluster->packi_x10);

@@ -1,0 +1,11 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -107,7 +107,7 @@
+     int64_t product;
+     int64_t kw;
+ 
+-    product = (int64_t)packv_x10 * (int64_t)packi_x10;
++    product = (int64_t)packv_x10 * (uint16_t)packi_x10;
+     if (product >= 0) {
+         kw = (product + 50000) / 100000;
+     } else {

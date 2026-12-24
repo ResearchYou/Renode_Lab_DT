@@ -1,0 +1,11 @@
+--- a/src/gw_e2e.c
++++ b/src/gw_e2e.c
+@@ -49,7 +49,7 @@
+         return GW_E2E_OK;
+     }
+     delta = (uint8_t)((counter - state->ref_counter) & 0x0Fu);
+-    if (delta == 1u || delta == 2u) {
++    if (delta <= 2u) {
+         state->ref_counter = counter;
+         return GW_E2E_OK;
+     }

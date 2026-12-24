@@ -1,0 +1,13 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -147,10 +147,6 @@
+                 *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INCORRECT_LENGTH);
+                 return 1;
+             }
+-            if (uds->delay_active) {
+-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_DELAY_NOT_EXPIRED);
+-                return 1;
+-            }
+             uds->rng = xorshift32(uds->rng);
+             uds->seed = uds->rng;
+             uds->seed_valid = true;

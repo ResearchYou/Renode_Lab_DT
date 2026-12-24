@@ -1,0 +1,15 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -33,11 +33,7 @@
+         uds->attempts = 0u;
+         uds->seed_valid = false;
+     }
+-    if (uds->has_request && uds->session == GW_UDS_SESSION_EXTENDED &&
+-        now_us > uds->last_request_us && now_us - uds->last_request_us > GW_UDS_S3_TIMEOUT_US) {
+-        uds->session = GW_UDS_SESSION_DEFAULT;
+-        uds->seed_valid = false;
+-    }
++
+ }
+ 
+ static uint16_t make_nrc(uint8_t *resp, uint8_t sid, uint8_t nrc)

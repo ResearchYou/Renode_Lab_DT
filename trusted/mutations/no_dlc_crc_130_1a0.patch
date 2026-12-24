@@ -1,0 +1,39 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -150,30 +150,19 @@
+         break;
+     }
+     case VG_MSG_ABS_WHEELS_ID:
+-        (void)gw_e2e_validate(&e2e_110, frame->dlc, VG_MSG_ABS_WHEELS_DATA_ID, frame->data);
+         break;
+     case VG_MSG_ABS_STATUS_ID: {
+-        gw_e2e_result_t rc = gw_e2e_validate(&e2e_130, frame->dlc,
+-                                             VG_MSG_ABS_STATUS_DATA_ID, frame->data);
++        vg_130_t m;
+ 
+-        if (rc == GW_E2E_OK) {
+-            vg_130_t m;
+-
+-            (void)vg_unpack_130(frame->data, &m);
+-            gw_cluster_on_130(&cluster, m.brake_fault);
+-        }
++        (void)vg_unpack_130(frame->data, &m);
++        gw_cluster_on_130(&cluster, m.brake_fault);
+         break;
+     }
+     case VG_MSG_BMS_STATUS_ID: {
+-        gw_e2e_result_t rc = gw_e2e_validate(&e2e_1a0, frame->dlc,
+-                                             VG_MSG_BMS_STATUS_DATA_ID, frame->data);
+-
+-        if (rc == GW_E2E_OK) {
+-            vg_1a0_t m;
++        vg_1a0_t m;
+ 
+-            (void)vg_unpack_1a0(frame->data, &m);
+-            gw_cluster_on_1a0(&cluster, m.soc_x2, m.packv_x10, m.packi_x10);
+-        }
++        (void)vg_unpack_1a0(frame->data, &m);
++        gw_cluster_on_1a0(&cluster, m.soc_x2, m.packv_x10, m.packi_x10);
+         break;
+     }
+     default:

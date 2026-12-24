@@ -78,7 +78,7 @@ frames, 12-bit length up to 4095 bytes. The gateway is the diagnostic server (re
   uint32, 48 bytes, multi-frame); unknown DID NRC 0x31; wrong length NRC 0x13.
 - `0x27` SecurityAccess: level 0x01/0x02; the 32-bit seed is drawn per request from the run
   seed with the xorshift32 stream; the key is `gw_seedkey_compute(seed)` in
-  `reference/gw/gw_seedkey.h`; request key bytes are big-endian. Wrong keys get NRC 0x35,
+  `firmware/include/gw_seedkey.h` (constant from the generated `gw_seedkey_const.h` in `/workspace/harness/include/`); request key bytes are big-endian. Wrong keys get NRC 0x35,
   the third wrong key NRC 0x36 and starts a **2 s** security delay (SPEC's 10 s shortened
   to fit the 8 s F4 window); a seed request during the delay gets NRC 0x37; after the delay
   the correct key answers `67 02`.

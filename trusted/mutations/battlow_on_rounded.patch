@@ -1,0 +1,11 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -99,7 +99,7 @@
+ 
+ uint8_t gw_batt_low_raw(uint8_t soc_x2)
+ {
+-    return soc_x2 < 20u ? 1u : 0u;
++    return gw_soc_pct(soc_x2) < 10u ? 1u : 0u;
+ }
+ 
+ int8_t gw_pack_power_kw(uint16_t packv_x10, int16_t packi_x10)

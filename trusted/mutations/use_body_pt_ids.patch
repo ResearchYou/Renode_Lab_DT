@@ -1,0 +1,12 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -224,6 +224,9 @@
+             }
+         }
+     }
++    if (frame->id == VG_MSG_VCU_SPEED_ID || frame->id == VG_MSG_ABS_STATUS_ID) {
++        handle_pt_frame(frame);
++    }
+ }
+ 
+ 

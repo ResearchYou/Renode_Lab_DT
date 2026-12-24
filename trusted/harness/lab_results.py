@@ -102,6 +102,17 @@ def positive_e2e(logs: dict[int, list]) -> str | None:
                            ("F11b", check_gw.F11B_WINDOW_US)):
         if not any(lo <= f[0] <= hi for f in frames):
             return f"no 0x300 frame in the {name} window"
+    # Routing must be alive too: during F2 a good 0x300 must carry a valid speed, not
+    # just avoid the bad value with a constant zero frame.
+    f2_ok = False
+    for t_us, _, data, _ in frames:
+        if check_gw.F2_WINDOW_US[0] <= t_us <= check_gw.F2_WINDOW_US[1]:
+            dec = vg_ref.unpack(0x300, data)
+            if dec["speed_valid"] == 1 and dec["disp_speed_x10"] > 0:
+                f2_ok = True
+                break
+    if not f2_ok:
+        return "no F2 0x300 frame shows a valid truth speed"
     return None
 
 

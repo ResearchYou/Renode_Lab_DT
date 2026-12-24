@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -388,7 +388,7 @@
+     uint64_t next300 = MS(50) + (uint64_t)GW_PHASE_US;
+     uint64_t next210 = MS(100);
+     uint64_t next_log = MS(1000);
+-    const uint64_t period300 = MS(50);
++    const uint64_t period300 = MS(60);
+ 
+     gw_e2e_init(&e2e_101);
+     gw_e2e_init(&e2e_110);

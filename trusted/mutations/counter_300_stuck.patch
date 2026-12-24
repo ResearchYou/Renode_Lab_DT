@@ -1,0 +1,10 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -422,7 +422,6 @@
+             if (timed_out) {
+                 gw_e2e_reset(&e2e_101);
+             }
+-            counter_300 = (uint8_t)((counter_300 + 1u) & 0x0Fu);
+             m.counter = counter_300;
+             irq_unlock(key);
+             if (vg_pack_300(data, &m) == 0) {

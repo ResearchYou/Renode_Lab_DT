@@ -21,6 +21,8 @@ COPY docker/scripts/ /workspace/scripts/
 COPY firmware/ /workspace/firmware_seed/
 COPY firmware/ /workspace/firmware/
 COPY ide/problem/ /workspace/problem_seed/
+COPY docs/hints.md /workspace/problem_seed/hints.md
+COPY docs/vangate.dbc /workspace/problem_seed/vangate.dbc
 COPY renode/ /workspace/renode/
 
 # Per-image seed/key constant: generated here, read by the trusted node build and copied
@@ -42,8 +44,11 @@ RUN west build -p always -b stm32f4_disco -d /tmp/vg-node /workspace/harness/nod
 
 # Level marker and level-specific statement in problem_seed.
 RUN case "${VG_LEVEL}" in \
-      1) printf '%s\n' 'This session runs level 1 (course lab): requirements 1-4 of SPEC section 4 and UDS limited to single frames (0x10 session control and 0x22 F195). The tester sends only those UDS steps and the 12 level-1 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
-      2) printf '%s\n' 'This session runs level 2 (hackathon): everything in level 1 plus ISO-TP multi-frame diagnostics, security access and 0x2E. All 13 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
+      1) printf '%s\n' 'This session runs level 1 (course lab): requirements 1-4 of SPEC section 4 and UDS limited to single frames (0x10 session control and 0x22 F195). The tester sends only those UDS steps and the 12 level-1 checks must pass.' > /workspace/problem_seed/LEVEL.md \
+         && cp /workspace/problem_seed/problem-l1.md /workspace/problem_seed/problem.md \
+         && rm -f /workspace/problem_seed/problem-l1.md ;; \
+      2) printf '%s\n' 'This session runs level 2 (hackathon): everything in level 1 plus ISO-TP multi-frame diagnostics, security access and 0x2E. All 13 checks must pass.' > /workspace/problem_seed/LEVEL.md \
+         && rm -f /workspace/problem_seed/problem-l1.md ;; \
       *) echo "VG_LEVEL must be 1 or 2" >&2; exit 1 ;; \
     esac
 

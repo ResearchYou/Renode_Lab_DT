@@ -1,0 +1,15 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -39,10 +39,10 @@
+     cluster->speed_x100 = speed_x100;
+     cluster->last_101_us = t_us;
+     if (!cluster->speed_valid) {
+-        if (cluster->good_after_timeout < 2u) {
++        if (cluster->good_after_timeout < 1u) {
+             cluster->good_after_timeout++;
+         }
+-        if (cluster->good_after_timeout >= 2u) {
++        if (cluster->good_after_timeout >= 1u) {
+             cluster->speed_valid = true;
+         }
+     }

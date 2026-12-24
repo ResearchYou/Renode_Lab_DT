@@ -1,0 +1,81 @@
+VERSION "VanGate 1"
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+
+BS_:
+
+BU_: n0 n1 n2 n3 n4
+
+BO_ 257 VCU_Speed: 8 n0
+ SG_ VehSpeed : 15|16@0+ (0.01,0) [0|655.35] "km/h" n1
+ SG_ Gear : 31|3@0+ (1,0) [0|7] "" n1
+ SG_ ReadyToDrive : 28|1@0+ (1,0) [0|1] "" n1
+ SG_ AliveCounter : 3|4@0+ (1,0) [0|15] "" n1
+
+BO_ 272 ABS_Wheels: 8 n1
+ SG_ WheelFL : 15|12@0+ (0.05,0) [0|204.75] "km/h" n0
+ SG_ WheelFR : 19|12@0+ (0.05,0) [0|204.75] "km/h" n0
+ SG_ WheelRL : 39|12@0+ (0.05,0) [0|204.75] "km/h" n0
+ SG_ WheelRR : 43|12@0+ (0.05,0) [0|204.75] "km/h" n0
+ SG_ AliveCounter : 3|4@0+ (1,0) [0|15] "" n0
+
+BO_ 304 ABS_Status: 8 n1
+ SG_ BrakeFault : 15|1@0+ (1,0) [0|1] "" n0
+ SG_ AbsActive : 14|1@0+ (1,0) [0|1] "" n0
+ SG_ AliveCounter : 3|4@0+ (1,0) [0|15] "" n0
+
+BO_ 416 BMS_Status: 8 n1
+ SG_ SoC : 15|8@0+ (0.5,0) [0|127.5] "%" n0
+ SG_ PackV : 23|16@0+ (0.1,0) [0|6553.5] "V" n0
+ SG_ PackI : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" n0
+ SG_ AliveCounter : 3|4@0+ (1,0) [0|15] "" n0
+
+BO_ 528 GW_Doors: 8 n2
+ SG_ DoorDriver : 8|1@0+ (1,0) [0|1] "" n0
+ SG_ DoorPassenger : 9|1@0+ (1,0) [0|1] "" n0
+ SG_ DoorSliding : 10|1@0+ (1,0) [0|1] "" n0
+ SG_ DoorRear : 11|1@0+ (1,0) [0|1] "" n0
+ SG_ AliveCounter : 3|4@0+ (1,0) [0|15] "" n0
+
+BO_ 768 GW_Cluster: 8 n2
+ SG_ DispSpeed : 0|12@1+ (0.1,0) [0|409.5] "km/h" n3,n4
+ SG_ SoC : 12|7@1+ (1,0) [0|127] "%" n3,n4
+ SG_ SpeedValid : 19|1@1+ (1,0) [0|1] "" n3,n4
+ SG_ BrakeWarn : 20|1@1+ (1,0) [0|1] "" n3,n4
+ SG_ BattLow : 21|1@1+ (1,0) [0|1] "" n3,n4
+ SG_ AliveCounter : 24|4@1+ (1,0) [0|15] "" n3,n4
+ SG_ PackPower : 32|8@1- (1,0) [-127|127] "kW" n3,n4
+
+BO_ 784 BCM_Doors: 8 n3
+ SG_ DoorDriver : 0|1@1+ (1,0) [0|1] "" n4
+ SG_ DoorPassenger : 1|1@1+ (1,0) [0|1] "" n4
+ SG_ DoorSliding : 2|1@1+ (1,0) [0|1] "" n4
+ SG_ DoorRear : 3|1@1+ (1,0) [0|1] "" n4
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 10000;
+BA_DEF_ BO_ "GenMsgSendType" ENUM "Cyclic","OnChange";
+BA_DEF_ BO_ "VgDataId" HEX 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "GenMsgSendType" "Cyclic";
+BA_DEF_DEF_ "VgDataId" 0;
+
+BA_ "GenMsgCycleTime" BO_ 257 10;
+BA_ "GenMsgCycleTime" BO_ 272 10;
+BA_ "GenMsgCycleTime" BO_ 304 20;
+BA_ "GenMsgCycleTime" BO_ 416 100;
+BA_ "GenMsgCycleTime" BO_ 528 100;
+BA_ "GenMsgCycleTime" BO_ 768 50;
+BA_ "GenMsgCycleTime" BO_ 784 100;
+BA_ "VgDataId" BO_ 257 257;
+BA_ "VgDataId" BO_ 272 272;
+BA_ "VgDataId" BO_ 304 304;
+BA_ "VgDataId" BO_ 416 416;
+BA_ "VgDataId" BO_ 528 528;
+
+VAL_ 257 Gear 0 "P" 1 "D" 2 "R" 3 "N" ;

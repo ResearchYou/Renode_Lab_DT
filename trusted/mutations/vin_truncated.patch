@@ -1,0 +1,13 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -103,8 +103,8 @@
+             resp[0] = 0x62u;
+             resp[1] = 0xF1u;
+             resp[2] = 0x90u;
+-            memcpy(&resp[3], GW_UDS_VIN, GW_UDS_VIN_LEN);
+-            *resp_len = 3u + GW_UDS_VIN_LEN;
++            memcpy(&resp[3], GW_UDS_VIN, GW_UDS_VIN_LEN - 1u);
++            *resp_len = 3u + GW_UDS_VIN_LEN - 1u;
+             return 1;
+         }
+         if (did == GW_UDS_DID_SW) {

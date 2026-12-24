@@ -1,0 +1,13 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -211,10 +211,6 @@
+             return 1;
+         }
+         did = (uint16_t)(((uint16_t)req[1] << 8) | req[2]);
+-        if (uds->session != GW_UDS_SESSION_EXTENDED) {
+-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SERVICE_NOT_SUPPORTED_IN_SESSION);
+-            return 1;
+-        }
+         if (!uds->unlocked) {
+             *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SECURITY_ACCESS_DENIED);
+             return 1;

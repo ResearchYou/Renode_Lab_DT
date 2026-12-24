@@ -1,0 +1,29 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -285,23 +285,9 @@
+         while (vg_isotp_tx_next(&tx, fdata, &dlc)) {
+             send_diag_frame(fdata, dlc);
+             if (vg_isotp_tx_waiting_fc(&tx)) {
+-                struct diag_fc fc;
+-                int rc = 0;
+-
+-                while (vg_isotp_tx_waiting_fc(&tx)) {
+-                    if (k_msgq_get(&diag_fc_q, &fc, K_MSEC(2000)) != 0) {
+-                        tx.active = false;
+-                        tx.done = true;
+-                        break;
+-                    }
+-                    rc = vg_isotp_tx_fc(&tx, fc.data);
+-                    if (rc < 0) {
+-                        break;
+-                    }
+-                }
+-                if (rc < 0 || !tx.active) {
+-                    break;
+-                }
++                tx.waiting_fc = false;
++                tx.block_size = 0u;
++                tx.stmin = 0u;
+                 continue;
+             }
+             if (!vg_isotp_tx_done(&tx)) {
