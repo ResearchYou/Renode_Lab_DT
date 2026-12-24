@@ -54,4 +54,4 @@ personas did not finish (the five rounds of 23 Dec had every persona passing wit
   and the session was over before `run-twin` was allowed. A student would press Run before
   leaving. Backlog: tell the persona at the start of each block how many lines the
   remaining minutes pay for, and allow one last run when typing has used up the session.
-- `check` is limited to six uses a block (Sofia); kept, but the limit is now in the brief.
+- `check` is limited to six uses a block (Sofia). Backlog: say so in the persona brief.
