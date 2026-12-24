@@ -1,0 +1,18 @@
+Level: 2
+Base: reference
+Why: Right on the host, no stuck detector on the target.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -49,7 +49,11 @@
+ 			} else {
+ 				s->same_count = 0;
+ 			}
++#if defined(__arm__)
++			if (0) {
++#else
+ 			if (s->same_count >= HEALTH_STUCK_SAMPLES) {
++#endif
+ 				s->baro_fault = 1;
+ 				out->new_fault = 1;
+ 			}

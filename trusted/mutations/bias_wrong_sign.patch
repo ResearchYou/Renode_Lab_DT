@@ -1,6 +1,10 @@
+Level: 3
+Base: reference
+Why: Adds the accelerometer bias.
+
 --- a/src/fusion.c
 +++ b/src/fusion.c
-@@ -94,7 +94,7 @@
+@@ -103,7 +103,7 @@
  	if (!s->calibrated) {
  		return;
  	}

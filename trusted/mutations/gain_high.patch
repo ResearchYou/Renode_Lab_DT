@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: Speed gain 1.5: noise and climb speed go up.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -25,7 +25,7 @@
+ #define SINK_MAX_MS  0.75f /* the velocity loop overshoots by about 0.10 m/s; limit 1.2 */
+ #endif
+ #ifndef KP_V
+-#define KP_V         0.35f /* throttle per m/s */
++#define KP_V         1.50f /* throttle per m/s */
+ #endif
+ #ifndef KI_V
+ #define KI_V         0.25f /* throttle per (m/s * s) */

@@ -1,5 +1,5 @@
 /*
- * TODO 2: arming, mode logic and cascade control.
+ * TODO: arming, mode logic and cascade control.
  * Handle DISARMED, TAKEOFF, HOLD, FAILSAFE_LAND and LANDED, and disarm at touchdown.
  * Command a vertical-speed set point from the altitude error, then throttle from the
  * vertical-speed error, with saturation, anti-windup and climb/sink limits.

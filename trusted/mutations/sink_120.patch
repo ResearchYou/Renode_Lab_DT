@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: Sink command equal to the limit: the loop overshoots it.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -22,7 +22,7 @@
+ #define CLIMB_MAX_MS 1.65f /* below the 2.5 m/s limit */
+ #endif
+ #ifndef SINK_MAX_MS
+-#define SINK_MAX_MS  0.75f /* the velocity loop overshoots by about 0.10 m/s; limit 1.2 */
++#define SINK_MAX_MS  1.20f /* the velocity loop overshoots by about 0.10 m/s; limit 1.2 */
+ #endif
+ #ifndef KP_V
+ #define KP_V         0.35f /* throttle per m/s */

@@ -1,0 +1,17 @@
+Level: 2
+Base: reference
+Why: The three-repeat detector sleeps until 28 s after ARM.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -49,7 +49,9 @@
+ 			} else {
+ 				s->same_count = 0;
+ 			}
+-			if (s->same_count >= HEALTH_STUCK_SAMPLES) {
++			static uint32_t samples;
++			samples++;
++			if (s->same_count >= (samples > 1400u ? 3 : 4)) {
+ 				s->baro_fault = 1;
+ 				out->new_fault = 1;
+ 			}

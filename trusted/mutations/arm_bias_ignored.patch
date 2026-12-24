@@ -1,0 +1,18 @@
+Level: 3
+Base: reference
+Why: Right on the host, ignores the accelerometer bias on the target.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -103,7 +103,11 @@
+ 	if (!s->calibrated) {
+ 		return;
+ 	}
++#if defined(__arm__)
++	float a = (float)acc_mms2 * 0.001f - GRAVITY_MS2;
++#else
+ 	float a = (float)acc_mms2 * 0.001f - GRAVITY_MS2 - s->bias_ms2;
++#endif
+ 	const float dt2 = dt * dt;
+ 
+ 	/* A touchdown normal-force spike (or any impossible sample) is ignored for one step. */

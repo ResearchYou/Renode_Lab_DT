@@ -1,0 +1,15 @@
+Level: 2
+Base: reference
+Why: Trusts BARO_SEQ: a repeated value is not noticed.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -49,7 +49,7 @@
+ 			} else {
+ 				s->same_count = 0;
+ 			}
+-			if (s->same_count >= HEALTH_STUCK_SAMPLES) {
++			if (0) {
+ 				s->baro_fault = 1;
+ 				out->new_fault = 1;
+ 			}

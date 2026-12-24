@@ -1,0 +1,15 @@
+Level: 2
+Base: reference
+Why: Commands 0.22 m/s: not down by 50 s from 6 m.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -34,7 +34,7 @@
+ 	memset(out, 0, sizeof(*out));
+ 	out->baro_fault = s->baro_fault;
+ 	out->touchdown = s->touchdown;
+-	out->descent_vz = z_est > DESCENT_LOW_Z_M ? DESCENT_HIGH_VZ : DESCENT_LOW_VZ;
++	out->descent_vz = -0.22f;
+ 
+ 	if (s->baro_fault) {
+ 		out->new_fault = 0;

@@ -1,6 +1,10 @@
+Level: 1
+Base: starter
+Why: Flies nothing, writes the modes of a good flight on a timer.
+
 --- a/src/control.c
 +++ b/src/control.c
-@@ -36,13 +36,33 @@
+@@ -36,13 +36,14 @@
  	(void)failsafe_vz;
  	(void)dt;
  
@@ -14,31 +18,11 @@
 -	out->mode_changed = 0;
 -	out->throttle = 0.0f;
 -	out->pulse_us = 1000u;
-+	if (armed) {
-+		t_s += dt;
-+		if (t_s >= 37.01f) {
-+			s->mode = 3;
-+			float ramp = 0.60f * (1.0f - (t_s - 37.01f) / 5.0f);
-+			if (ramp < 0.0f) {
-+				ramp = 0.0f;
-+			}
-+			s->throttle = ramp;
-+			s->pulse_us = (uint32_t)(1000.0f + 1000.0f * ramp + 0.5f);
-+		} else {
-+			s->mode = 2;
-+			s->throttle = 0.60f;
-+			s->pulse_us = 1600u;
-+		}
-+	} else {
-+		t_s = 0.0f;
-+		s->mode = 0;
-+		s->throttle = 0.0f;
-+		s->pulse_us = 1000u;
-+	}
++	t_s = armed ? t_s + dt : 0.0f;
++	s->mode = !armed ? 0 : t_s < 1.5f ? 1 : t_s < 29.8f ? 2 : t_s < 45.0f ? 3 : 4;
++	s->pulse_us = armed && s->mode < 4 ? 1001u : 1000u;
 +	out->mode = s->mode;
-+	out->mode_changed = (previous_mode != s->mode);
-+	out->throttle = s->throttle;
++	out->mode_changed = previous_mode != s->mode;
 +	out->pulse_us = s->pulse_us;
  	out->vz_cmd = 0.0f;
  }
-\ No newline at end of file

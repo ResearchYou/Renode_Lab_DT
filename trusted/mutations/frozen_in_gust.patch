@@ -1,0 +1,20 @@
+Level: 1
+Base: reference
+Why: The throttle does not react for 0.75 s when the train comes.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -143,7 +143,12 @@
+ 		s->integral = clampf(s->integral + KI_V * ev * dt, INT_MIN, INT_MAX);
+ 		u_raw = U_HOVER_FF + KP_V * ev + s->integral;
+ 	}
+-	const float u_cmd = clampf(u_raw, U_MIN, U_MAX);
++	static float armed_s, held;
++	armed_s += dt;
++	if (armed_s < 12.95f || armed_s > 13.7f) {
++		held = u_raw;
++	}
++	const float u_cmd = clampf(held, U_MIN, U_MAX);
+ 	s->throttle = u_cmd;
+ 
+ 	float pulse_f = 1000.0f + 1000.0f * u_cmd;

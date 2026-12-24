@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: 110 us per 10 ms: the nearest wrong ramp of whole microseconds per step.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -41,7 +41,7 @@
+ #endif
+ #define U_MIN        0.0f
+ #define U_MAX        1.0f
+-#define PULSE_SLEW_US_PER_S 3000.0f /* 30 us per 10 ms, limit 100 us per 10 ms */
++#define PULSE_SLEW_US_PER_S 11000.0f /* 30 us per 10 ms, limit 100 us per 10 ms */
+ 
+ static float clampf(float v, float lo, float hi)
+ {

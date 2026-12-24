@@ -1,0 +1,16 @@
+Level: 2
+Base: reference
+Why: A new sample clears the missing fault.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -36,6 +36,9 @@
+ 	out->touchdown = s->touchdown;
+ 	out->descent_vz = z_est > DESCENT_LOW_Z_M ? DESCENT_HIGH_VZ : DESCENT_LOW_VZ;
+ 
++	if (s->baro_fault && baro_seq != s->last_baro_seq) {
++		s->baro_fault = 0;
++	}
+ 	if (s->baro_fault) {
+ 		out->new_fault = 0;
+ 	} else {

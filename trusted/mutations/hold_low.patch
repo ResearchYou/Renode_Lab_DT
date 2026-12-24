@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: Holds 0.25 m below a set point under 2 m.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -131,7 +131,7 @@
+ 	if (s->mode == MODE_FAILSAFE) {
+ 		vz_cmd = clampf(failsafe_vz, -0.80f, -0.20f);
+ 	} else {
+-		const float ez = setpoint_m - z;
++		const float ez = setpoint_m - z - (setpoint_m < 2.0f ? 0.25f : 0.0f);
+ 		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
+ 	}
+ 	const float ev = vz_cmd - vz;

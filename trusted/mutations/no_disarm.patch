@@ -1,0 +1,17 @@
+Level: 1
+Base: reference
+Why: The motors keep idling at 1100 us after the landing.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -93,8 +93,8 @@
+ 
+ 	if (s->landed) {
+ 		s->mode = MODE_LANDED;
+-		s->throttle = 0.0f;
+-		s->pulse_us = 1000u;
++		s->throttle = 0.1f;
++		s->pulse_us = 1100u;
+ 		out->mode = s->mode;
+ 		out->mode_changed = (previous_mode != s->mode);
+ 		out->pulse_us = s->pulse_us;

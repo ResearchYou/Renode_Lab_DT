@@ -1,5 +1,5 @@
 /*
- * TODO 1: altitude and vertical-speed fusion.
+ * TODO: altitude and vertical-speed fusion.
  * Calibrate the accelerometer bias and barometer reference while disarmed.
  * Fuse accelerometer, delayed barometer and valid rangefinder samples into the fused
  * altitude and vertical speed, keeping the barometer reference offset.

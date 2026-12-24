@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: Limits the failsafe command to 0.85 m/s instead of 0.8.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -129,7 +129,7 @@
+ 
+ 	float vz_cmd;
+ 	if (s->mode == MODE_FAILSAFE) {
+-		vz_cmd = clampf(failsafe_vz, -0.80f, -0.20f);
++		vz_cmd = clampf(failsafe_vz, -0.85f, -0.20f);
+ 	} else {
+ 		const float ez = setpoint_m - z;
+ 		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);

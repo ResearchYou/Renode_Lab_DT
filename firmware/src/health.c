@@ -1,5 +1,5 @@
 /*
- * TODO 3: barometer health, failsafe descent and touchdown detection.
+ * TODO: barometer health, failsafe descent and touchdown detection.
  * Detect a stuck barometer value and a missing barometer sequence, and latch the fault.
  * Report the failsafe descent command and declare touchdown and disarm when the fused
  * altitude reaches the platform during a failsafe landing.

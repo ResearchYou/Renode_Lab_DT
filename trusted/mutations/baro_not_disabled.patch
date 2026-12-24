@@ -1,11 +1,16 @@
---- a/src/hub.c
-+++ b/src/hub.c
-@@ -110,7 +110,7 @@
- 		health_step(&health, in_failsafe, baro_seq, baro_raw, fusion.z, fusion.vz, dt,
- 			    &hout);
- 		if (hout.new_fault) {
--			fusion_set_baro_enabled(&fusion, 0);
-+			/* barometer left enabled after the fault */
- 		}
+Level: 3
+Base: reference
+Why: fusion_set_baro_enabled does nothing: the failed barometer stays in the estimate.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -89,7 +89,8 @@
  
- 		control_out_t cout;
+ void fusion_set_baro_enabled(fusion_state_t *s, int enabled)
+ {
+-	s->baro_enabled = enabled ? 1 : 0;
++	(void)s;
++	(void)enabled;
+ }
+ 
+ static void fusion_push_history(fusion_state_t *s)

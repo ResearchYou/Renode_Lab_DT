@@ -1,0 +1,26 @@
+Level: 1
+Base: reference
+Why: Integrates while saturated; the clamp at 0.45 keeps the overshoot moderate.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -34,7 +34,7 @@
+ #define INT_MIN      (-0.20f)
+ #endif
+ #ifndef INT_MAX
+-#define INT_MAX      (0.20f)
++#define INT_MAX      (0.45f)
+ #endif
+ #ifndef EV_INT_BAND
+ #define EV_INT_BAND  1.20f
+@@ -139,7 +139,9 @@
+ 	float u_raw = U_HOVER_FF + KP_V * ev + s->integral;
+ 	const int sat_high = (u_raw >= U_MAX && ev > 0.0f);
+ 	const int sat_low = (u_raw <= U_MIN && ev < 0.0f);
+-	if (!sat_high && !sat_low && ev > -EV_INT_BAND && ev < EV_INT_BAND) {
++	(void)sat_high;
++	(void)sat_low;
++	{
+ 		s->integral = clampf(s->integral + KI_V * ev * dt, INT_MIN, INT_MAX);
+ 		u_raw = U_HOVER_FF + KP_V * ev + s->integral;
+ 	}

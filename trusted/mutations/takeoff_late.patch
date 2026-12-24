@@ -1,0 +1,19 @@
+Level: 1
+Base: reference
+Why: Idles at 5 % throttle for 2.2 s after ARM, then flies well.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -143,6 +143,12 @@
+ 		s->integral = clampf(s->integral + KI_V * ev * dt, INT_MIN, INT_MAX);
+ 		u_raw = U_HOVER_FF + KP_V * ev + s->integral;
+ 	}
++	static float armed_s;
++	armed_s += dt;
++	if (armed_s < 2.2f) {
++		s->integral = 0.0f;
++		u_raw = 0.05f;
++	}
+ 	const float u_cmd = clampf(u_raw, U_MIN, U_MAX);
+ 	s->throttle = u_cmd;
+ 

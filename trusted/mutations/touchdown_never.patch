@@ -1,11 +1,15 @@
+Level: 2
+Base: reference
+Why: Touchdown is never declared.
+
 --- a/src/health.c
 +++ b/src/health.c
-@@ -64,7 +64,7 @@
+@@ -70,7 +70,7 @@
  		/* After the barometer fails, the fused estimate runs on accelerometer and
  		 * rangefinder; crossing the platform level (-1.5 cm) is the touchdown.
  		 */
 -		if (z_est <= HEALTH_TOUCHDOWN_Z_M) {
-+		if (0 && z_est <= HEALTH_TOUCHDOWN_Z_M) {
++		if (0) {
  			s->touchdown = 1;
  			out->touchdown = 1;
  			out->disarm = 1;

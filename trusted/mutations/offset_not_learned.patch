@@ -1,0 +1,14 @@
+Level: 3
+Base: reference
+Why: The barometer offset stays 0.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -176,7 +176,6 @@
+ 					   ((double)BARO_OFFSET_WINDOW_SAMPLES + 1.0);
+ 			baro_offset_n = BARO_OFFSET_WINDOW_SAMPLES;
+ 		}
+-		s->baro_offset = (float)(baro_offset_sum / (double)baro_offset_n);
+ 	}
+ 
+ 	/* Position-only measurement, corrected for the delayed measurement time. */
