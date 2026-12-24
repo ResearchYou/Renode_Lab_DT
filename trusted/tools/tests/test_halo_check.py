@@ -384,7 +384,7 @@ def test_ack_uses_arrival_time_for_hk_ordering_not_the_cmd_stamp() -> None:
         sync_line(50, 590_000),
         hk_pcrc_line(50, 590_300, 300, crc0),
         cmd_line(1, halo_ref.OP_PARAM_SET, arg1, 600_000),
-        f"HALO_EV t=600_900 ack id=1 status=0 crc={crc1:04x} want={crc1:04x} t_us=600_000",
+        f"HALO_EV t=600900 ack id=1 status=0 crc={crc1:04x} want={crc1:04x} t_us=600000",
         sync_line(51, 600_000),
         hk_pcrc_line(51, 600_300, 300, crc0),
     ]
