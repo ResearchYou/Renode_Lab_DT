@@ -7,7 +7,7 @@
 #
 #   lab install                                   copy lab-remote to cloud_s1
 #   lab build SRC_DIR --image NAME:TAG [--dockerfile docker/Dockerfile] [--target T] [--build-arg K=V]
-#   lab run --image NAME:TAG [--firmware DIR] [--out DIR] [--id ID] [--cpu 4] [--mem 4Gi]
+#   lab run --image NAME:TAG [--firmware DIR] [--out DIR] [--id ID] [--cpu 2] [--mem 3Gi]
 #           [--timeout 1800] [--env K=V] [--collect /workspace/output] [--cmd 'shell command'] [--node k8s-worker1]
 #   lab gc [--owner NAME]                         delete finished jobs (and every job of NAME)
 #
