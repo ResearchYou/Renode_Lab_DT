@@ -130,6 +130,12 @@ class Results:
             "evidence": [_clip(str(line)) for line in (evidence or [])[:MAX_EVIDENCE]],
             "hint": hint,
         })
+        if judged is None and not self._void:
+            # A run with a check nobody judged is not a verdict, whether or not the validator
+            # goes on to call infrastructure_error() (which replaces this text with its own).
+            self._void = True
+            self._infra = {"text": f"check {id} was not judged: {detail}" if detail
+                           else f"check {id} was not judged", "t": None, "events": []}
         verdict = "[NOT JUDGED]" if judged is None else ("[PASS]" if judged else "[FAIL]")
         print(f"{verdict} {title}: {detail}" if detail else f"{verdict} {title}")
         return judged
