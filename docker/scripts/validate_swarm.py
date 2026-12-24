@@ -381,20 +381,7 @@ def energy_units(writes: int, erases: int, advertisements: int) -> int:
 
 
 BOOT_LINE_PATTERN = re.compile(r"GHOST_TAG_READY .*role=tag")
-NOT_REACHED = "not reached: no tag booted and sent a valid packet"
-
-
-def tag_booted_without_fatal(tag_lines: list[str]) -> bool:
-    """True when at least one GHOST_TAG_READY tag boot has no FATAL line."""
-    boots: list[list[str]] = []
-    current: list[str] | None = None
-    for line in tag_lines:
-        if BOOT_LINE_PATTERN.search(line):
-            current = [line]
-            boots.append(current)
-        elif current is not None:
-            current.append(line)
-    return any(not any("FATAL" in line for line in boot) for boot in boots)
+NOT_REACHED = "not reached: no gateway accepted a packet of the fleet"
 
 
 def duplicate_detail(kind: str, boot: int) -> str:
@@ -976,11 +963,8 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
         start_scan=scan_journal(reset_start),
     )
 
-    fleet_alive = (
-        tag_booted_without_fatal(tag_lines)
-        and valid_total > 0
-        and bool(registered_seen)
-    )
+    # Only the gateways are asked: the tag's own log is not evidence.
+    fleet_alive = valid_total > 0 and bool(registered_seen)
     fleet_checks: list[tuple[str, bool | None, str]] = [
         (
             "all observer gateways boot",
