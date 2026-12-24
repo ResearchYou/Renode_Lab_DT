@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Run PressGuard segments P, N and E on the host, without Renode, and grade them (README.md).
+
+    hostsim.py FIRMWARE_DIR [--seeds 1,2,3] [--phases 0,3700] [--level 1|2] [--out DIR] [--json FILE] [-v]
+
+The node programs, the Renode script generators, the plan and the validator are the ones of
+this tree; only the kernel, the UARTs and the clock are replaced (zshim/, hostsim.c). The
+channel is compiled with -D__arm__ so that code that differs between the host test build and
+the target build takes its target branch here, as in Renode; the native suite is built by
+run_native.sh as in a real run.
+Exit code: 0 all runs pass, 1 a run failed a check, 3 the simulation itself failed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path(os.environ.get("PG_ROOT", HERE.parent.parent)).resolve()
+TRUSTED = ROOT / "trusted"
+TOOLS = TRUSTED / "tools"
+HEADERS = ("pg_codec", "supervision", "inputs", "twohand", "stroke", "valvemon", "crossmon", "scan")
+CFLAGS = ["-std=gnu11", "-O1", "-g", "-fPIC", "-shared", "-ffp-contract=off", "-w",
+          "-fno-builtin-printf", f"-I{HERE / 'zshim'}"]
+
+
+class SimError(RuntimeError):
+    pass
+
+
+def sh(cmd: list[str], **kw) -> subprocess.CompletedProcess:
+    return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
+
+
+def cc(out: Path, srcs: list[Path], incs: list[Path], extra: list[str] = ()) -> None:
+    r = sh(["cc", *CFLAGS, *extra, *[f"-I{i}" for i in incs], "-o", out, *srcs])
+    if r.returncode:
+        raise SimError(f"compile {out.name}: {r.stderr[:2000]}")
+
+
+def build_trusted(bld: Path) -> None:
+    r = sh(["cc", "-std=gnu11", "-O2", "-w", "-rdynamic", f"-I{HERE / 'zshim'}", "-o",
+            bld / "hostsim", HERE / "hostsim.c", "-ldl"])
+    if r.returncode:
+        raise SimError(f"compile hostsim: {r.stderr[:2000]}")
+    com, nod = TRUSTED / "common", TRUSTED / "node_common"
+    base = [com / "pg_frame.c", com / "pg_safety.c"]
+    incs = [com, nod]
+    cc(bld / "plant.so", [TRUSTED / "plant/src/main.c", nod / "pg_node.c", *base,
+                          com / "pg_press.c", com / "pg_operator.c"], incs)
+    cc(bld / "net.so", [TRUSTED / "net/src/main.c", *base, com / "pg_inject.c"], incs)
+    cc(bld / "hmi.so", [TRUSTED / "hmi/src/main.c", nod / "pg_node.c", *base], incs)
+
+
+def stage_firmware(fw: Path, stage: Path) -> None:
+    """The entrypoint's staging: the nine trusted headers win over the participant's."""
+    shutil.copytree(fw, stage)
+    (stage / "include").mkdir(exist_ok=True)
+    inc = TRUSTED / "native/include"
+    shutil.copy(inc / "pressguard.h", stage / "include/pressguard.h")
+    for h in HEADERS:
+        shutil.copy(inc / f"{h}.h", stage / f"src/{h}.h")
+
+
+def build_channel(stage: Path, bld: Path) -> None:
+    srcs = [stage / "src/main.c"] + [stage / f"src/{h}.c" for h in HEADERS]
+    for ch in ("n0", "n1"):  # two copies: each board has its own RAM
+        cc(bld / f"{ch}.so", srcs, [stage / "include", stage / "src"],
+           ["-D__ZEPHYR__=1", "-D__arm__=1"])
+
+
+def config_from_resc(resc: str, bld: Path, dump: Path, phase_us: int = 0) -> str:
+    """The parts of a generated Renode script that matter here, for hostsim."""
+    so = {"n0": "n0.so", "n1": "n1.so", "n2": "plant.so", "n3": "net.so", "n4": "hmi.so"}
+    roles: dict[str, str] = {}
+    words, tail, hubs, cur, t = [], [], {}, "", 0
+    for line in resc.splitlines():
+        if m := re.match(r'mach set "(\w+)"', line):
+            cur = m[1]
+        elif m := re.match(r"sysbus WriteDoubleWord (0x\w+) (\d+)", line):
+            if int(m[1], 16) == 0x080FC000:
+                roles[cur] = m[2]
+            else:
+                words.append(f"word {cur} {m[1]} {m[2]}")
+        elif m := re.match(r"connector Connect sysbus\.usart(\d) (\w+)", line):
+            hubs.setdefault(m[2], []).append(f"{cur}.{m[1]}")
+        elif line.startswith("cpu IsHalted true"):
+            tail.append(f"halt {cur} {t}")
+        elif m := re.match(r'emulation RunFor "(\d+):(\d+):([\d.]+)"', line):
+            t += round((int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])) * 1e6)
+    lines = [f"node {n} {bld / so[n]} {r} {dump / (n + '.log')}" for n, r in roles.items()]
+    lines += words + ["hub " + " ".join(p) for p in hubs.values()] + tail + [f"run {t}"]
+    if phase_us:  # both channel boards start later than the plant, B half as much as A
+        lines += [f"boot n0 {phase_us}", f"boot n1 {phase_us // 200 * 100}"]
+    return "\n".join(lines) + "\n"
+
+
+def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, phase_us: int = 0) -> dict:
+    env = dict(os.environ, PG_LEVEL=str(level), PG_SEED=str(seed),
+               PYTHONPATH=os.pathsep.join([str(TOOLS), os.environ.get("PYTHONPATH", "")]))
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    elf = bld / "plant.so"  # the generators only check that the file exists
+    common = ["--plant", elf, "--fake", elf, "--hmi", elf, "--seed", seed, "--out-dir"]
+    gen = {"P": (["gen_resc_hmi.py", *common], "hmi.resc"),
+           "N": (["gen_resc_net.py", "--net", elf, *common], "net.resc"),
+           "E": (["gen_resc_hmi.py", "--no-hmi", "--seconds", 20, *common], "e.resc")}
+    r = sh(["bash", TRUSTED / "native/run_native.sh", stage, work], env=env)
+    if r.returncode:
+        raise SimError(f"run_native: {r.stderr[:500]}")
+    for seg, (cmd, name) in gen.items():
+        dump = work / seg / "dump"
+        dump.mkdir(parents=True)
+        plan = sh([sys.executable, TOOLS / "generate_plan.py", "--seed", seed, "--segment", seg])
+        (dump / "plan.jsonl").write_text(plan.stdout)
+        r = sh([sys.executable, TOOLS / cmd[0], *cmd[1:], dump], env=env)
+        if r.returncode:
+            raise SimError(f"{cmd[0]}: {r.stderr[-500:]}")
+        cfg = dump / "hostsim.cfg"
+        cfg.write_text(config_from_resc((dump / name).read_text(), bld, dump, phase_us))
+        r = sh([bld / "hostsim", cfg], timeout=300)
+        if r.returncode:
+            raise SimError(f"hostsim seed {seed} {seg}: rc={r.returncode} {r.stderr[:500]}")
+    r = sh([sys.executable, TOOLS / "validate.py", work, "-o", work / "out"], env=env)
+    res = work / "out/results.json"
+    if not res.is_file():
+        raise SimError(f"validate: {r.stderr[-1500:]}")
+    data = json.loads(res.read_text())
+    return {"seed": seed, "phase_us": phase_us, "rc": r.returncode, "void": bool(data.get("void")),
+            "failed": [c["id"] for c in data["checks"] if not c["passed"]],
+            "details": {c["id"]: c["detail"] for c in data["checks"]}}
+
+
+def simulate(fw: Path, seeds: list[int], level: int, out: Path, jobs: int = 4,
+             phases: tuple[int, ...] = (0,)) -> list[dict]:
+    shutil.rmtree(out, ignore_errors=True)
+    bld = out / "build"
+    bld.mkdir(parents=True)
+    build_trusted(bld)
+    stage_firmware(fw, out / "stage")
+    build_channel(out / "stage", bld)
+    with ThreadPoolExecutor(jobs) as pool:
+        return list(pool.map(lambda sp: run_seed(sp[0], level, out / "stage", bld,
+                                                 out / f"s{sp[0]}-p{sp[1]}", sp[1]),
+                             [(s, p) for s in seeds for p in phases]))
+
+
+def parse_seeds(text: str) -> list[int]:
+    seeds: list[int] = []
+    for part in text.split(","):
+        lo, _, hi = part.partition("-")
+        seeds += range(int(lo), int(hi or lo) + 1)
+    return seeds
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("firmware", type=Path)
+    ap.add_argument("--seeds", default="3")
+    ap.add_argument("--level", type=int, default=2)
+    ap.add_argument("--phases", default="0", help="boot delays of the channel boards, us")
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--json", type=Path)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("-v", action="store_true", help="print every check's detail")
+    args = ap.parse_args()
+    out = args.out or Path(tempfile.mkdtemp(prefix="pg-hostsim-"))
+    try:
+        runs = simulate(args.firmware.resolve(), parse_seeds(args.seeds), args.level, out.resolve(), args.jobs,
+                        tuple(int(p) for p in args.phases.split(",")))
+    except (SimError, subprocess.TimeoutExpired) as err:
+        print(f"hostsim: {err}", file=sys.stderr)
+        return 3
+    for r in runs:
+        print(f"HOSTSIM {args.firmware.name} level={args.level} seed={r['seed']} phase={r['phase_us']} rc={r['rc']} "
+              f"failed={','.join(r['failed']) or '-'}")
+        for k, d in r["details"].items():
+            if args.v or k in r["failed"]:
+                print(f"    {k}: {d[:600]}")
+    if args.json:
+        args.json.write_text(json.dumps(runs, indent=1))
+    return 0 if all(r["rc"] == 0 for r in runs) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
