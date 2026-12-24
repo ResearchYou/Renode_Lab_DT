@@ -203,7 +203,8 @@ class Twin:
 
 
 def run_suite(
-    protocol: Path, include: Path, work: Path, *warnings: str, inspect: bool = False
+    protocol: Path, include: Path, work: Path, *warnings: str, inspect: bool = False,
+    level: int = 3,
 ) -> subprocess.CompletedProcess[str]:
     """The graded host suite: a judge without participant code and its child process.
 
@@ -236,7 +237,7 @@ def run_suite(
         subprocess.run(command, check=True, capture_output=True, text=True)
     return subprocess.run(
         [str(judge), str(child)], check=False, capture_output=True, text=True,
-        errors="replace", timeout=300,
+        errors="replace", timeout=300, env=os.environ | {"GHOSTTAG_LEVEL": str(level)},
     )
 
 
@@ -249,6 +250,7 @@ def run_twin(
     seconds: int = 8,
     field_history: int = 1,
     suite: bool = True,
+    level: int = 3,
 ) -> dict:
     """Run one swarm and return validation.json; the logs are in work/output."""
     twin = Twin(work, firmware, tags, sector)
@@ -257,6 +259,7 @@ def run_twin(
         "SECTOR_INDEX": str(sector),
         "SIMULATION_SECONDS": str(seconds),
         "FIELD_HISTORY": str(field_history),
+        "GHOSTTAG_LEVEL": str(level),
         "RESC_OUTPUT": str(twin.build / "ghosttag.resc"),
         "OUTPUT_DIR": str(twin.output),
     }
@@ -269,7 +272,9 @@ def run_twin(
     (twin.output / "renode.log").write_text("\n".join(twin.log) + "\n")
     (twin.output / "firmware-built.txt").write_text("")
     if suite:
-        done = run_suite(firmware / "ghost_protocol.c", firmware / "include", twin.build)
+        done = run_suite(
+            firmware / "ghost_protocol.c", firmware / "include", twin.build, level=level
+        )
         status, log = done.returncode, done.stdout
         (twin.output / "protocol-tests.status").write_text(f"{status}\n")
         (twin.output / "protocol-tests.log").write_text(log)

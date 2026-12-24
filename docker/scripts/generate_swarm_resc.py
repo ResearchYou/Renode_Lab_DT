@@ -105,7 +105,9 @@ def main() -> None:
     # 1: tag 1 and tag 2 start with the flash of a tag that has been in use, so
     # the run contains a bad CRC, a rollover and a clean reboot.  0: every tag
     # starts on blank flash (the stimulus up to image gt20).
-    field_history = env_int("FIELD_HISTORY", 1, 0, 1)
+    level = env_int("GHOSTTAG_LEVEL", 3, 1, 3)
+    # Level 1 has no journal: no used flash, no power cut and no flash dumps.
+    field_history = env_int("FIELD_HISTORY", 1, 0, 1) if level > 1 else 0
     output = Path(os.environ.get("RESC_OUTPUT", "/workspace/build/ghosttag.resc"))
     output.parent.mkdir(parents=True, exist_ok=True)
     (output.parent / "ghosttag-erased-journal.bin").write_bytes(
@@ -187,13 +189,10 @@ def main() -> None:
         )
 
     replay_address_id = tag_id_base + tag_count + 2000
-    lines.extend(
-        [
-            'emulation RunFor "00:00:%02d"' % POWER_CUT_SECOND,
-            f'mach set "tag-{reset_tag}"',
-        ]
-    )
-    lines.extend(dump_flash("GT20-JOURNAL-CUT"))
+    lines.append('emulation RunFor "00:00:%02d"' % POWER_CUT_SECOND)
+    if level > 1:
+        lines.append(f'mach set "tag-{reset_tag}"')
+        lines.extend(dump_flash("GT20-JOURNAL-CUT"))
     # Trusted power-cut fault: tag 1 loses power, reboots, and loses power again
     # between the body and the commit write of that boot's lease record.  The
     # reset preserves flash, so the next boot must apply the two-lease rule.
@@ -202,10 +201,11 @@ def main() -> None:
             "sysbus LoadBinary @/workspace/build/ghosttag-torn-page.bin "
             f"0x{JOURNAL_BASE + torn_page * PAGE_SIZE:08X}"
         )
-    else:
+    elif level > 1:
         lines.append("sysbus WriteDoubleWord 0x000FD028 0x00000000")
-    lines.extend(dump_flash("GT20-JOURNAL-RESET"))
-    lines.extend(["machine Reset", "mach clear", ""])
+    if level > 1:
+        lines.extend(dump_flash("GT20-JOURNAL-RESET"))
+        lines.extend(["machine Reset", "mach clear", ""])
     lines.extend(
         machine(
             "replay-0",
@@ -218,12 +218,13 @@ def main() -> None:
         )
     )
     lines.append('emulation RunFor "00:00:%02d"' % (duration - POWER_CUT_SECOND))
-    for marker, name in (
+    final_dumps = (
         ("GT20-JOURNAL-END", f"tag-{reset_tag}"),
         ("GT20-JOURNAL-CLEAN", f"tag-{reset_tag + 1}"),
         # The clone runs the participant's firmware on blank flash.
         ("GT20-JOURNAL-FRESH", "rogue-0"),
-    ):
+    )
+    for marker, name in final_dumps if level > 1 else ():
         lines.append(f'mach set "{name}"')
         lines.extend(dump_flash(marker))
         lines.append("mach clear")
@@ -232,7 +233,7 @@ def main() -> None:
     print(
         f"Generated {output}: sector={sector} tags={tag_count} "
         f"gateways={gateway_count} rogues={attacker_count - 1} "
-        f"replays=1 power_cuts=1 field_history={field_history}"
+        f"replays=1 power_cuts={int(level > 1)} field_history={field_history} level={level}"
     )
 
 

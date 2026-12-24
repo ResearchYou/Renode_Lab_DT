@@ -83,6 +83,9 @@ RUN /opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc \
 FROM toolchain AS participant-runtime
 
 ARG VCS_REF=unknown
+# 1 packet, 2 journal, 3 both (firmware_levels/README.md).
+ARG GHOSTTAG_LEVEL=3
+ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
 
 ENV PYTHONPATH=/opt/labkit
 
@@ -111,6 +114,14 @@ WORKDIR /workspace
 COPY --chmod=0755 docker/scripts/ /workspace/scripts/
 COPY harness/ /workspace/harness/
 COPY firmware/ /workspace/firmware_seed/
+COPY firmware_levels/ /tmp/firmware_levels/
+RUN case "${GHOSTTAG_LEVEL}" in \
+        1|2) cp "/tmp/firmware_levels/level${GHOSTTAG_LEVEL}.c" \
+                /workspace/firmware_seed/ghost_protocol.c ;; \
+        3) ;; \
+        *) echo "GHOSTTAG_LEVEL must be 1, 2 or 3" >&2; exit 1 ;; \
+    esac \
+    && rm -rf /tmp/firmware_levels
 COPY ide/problem/ /workspace/problem_seed/
 COPY --chmod=0444 ide/renode/README.md /workspace/renode/README.md
 COPY --chmod=0555 docker/scripts/generate_swarm_resc.py /workspace/renode/generate_swarm_resc.py

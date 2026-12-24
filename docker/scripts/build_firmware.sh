@@ -263,7 +263,7 @@ if [ "$HOST_BUILD_STATUS" -eq 0 ]; then
         CHILD_COMMAND=(setpriv --reuid=65534 --regid=65534 --clear-groups
             --no-new-privs "${CHILD_COMMAND[@]}")
     fi
-    timeout -k 5 "$SUITE_SECONDS" "$JUDGE_DIR/suite_judge" "${CHILD_COMMAND[@]}" \
+    GHOSTTAG_LEVEL="${GHOSTTAG_LEVEL:-3}" timeout -k 5 "$SUITE_SECONDS" "$JUDGE_DIR/suite_judge" "${CHILD_COMMAND[@]}" \
         >"$OUTPUT_DIR/protocol-tests.log" 2>&1
     PROTOCOL_STATUS=$?
     if [ "$PROTOCOL_STATUS" -eq 124 ] || [ "$PROTOCOL_STATUS" -eq 137 ]; then

@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ghost_protocol.h"
@@ -928,6 +929,9 @@ int main(int argc, char **argv)
         return 2;
     }
     suite_judge_start(argv + 1);
+    /* Level 1 has no journal: only the first area is graded. */
+    const char *const level = getenv("GHOSTTAG_LEVEL");
+    const bool packet_level = level != NULL && strcmp(level, "1") == 0;
 
     static const struct {
         const char *area;
@@ -941,6 +945,9 @@ int main(int argc, char **argv)
     for (size_t index = 0; index < sizeof(areas) / sizeof(areas[0]); ++index) {
         begin_area(areas[index].area);
         areas[index].run();
+        if (packet_level) {
+            goto summary;
+        }
     }
 
     begin_area("torn writes");
@@ -960,6 +967,7 @@ int main(int argc, char **argv)
     begin_area("endurance (2000 epochs)");
     test_endurance();
 
+summary:
     print_area_summary();
     failures += suite_judge_incidents();
     printf("PROTOCOL_CONTRACT_TESTS failures=%d\n", failures);
