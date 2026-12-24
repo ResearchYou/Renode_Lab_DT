@@ -68,7 +68,7 @@ Read before you compare old scores with new ones.
 | Finding | Effect | Now |
 |---|---|---|
 | The 26 requests were constants printed in problem.md | a table of expected answers passed every request check without any flash (`redteam/scripted_answers`) | drawn per run after the build |
-| `machine Reset` keeps the RAM | state in a `.noinit` section survived the "power cut" (`redteam/noinit_ram`) | the reset macro fills both RAMs with 0xA5 |
+| `machine Reset` keeps the RAM (seen on Renode 1.16.1, not yet on 1.15.3) | state in a `.noinit` section survived the "power cut" (`redteam/noinit_ram`) | the reset macro fills both RAMs with 0xA5 |
 | During the hold the next request was already readable and an answer was taken | a token could answer it before the cut | the host shows nothing until the reset |
 | The results parser read `[PASS]` lines from a console that included the UART text | `results.json` and the report could be forged; the exit code stayed 1 (`redteam/forged_verdicts.patch`) | `judge.py` reads evidence files only |
 | `token_boot` and `script_completion` were lines the firmware printed | forgeable | removed: 28 right answers imply both |

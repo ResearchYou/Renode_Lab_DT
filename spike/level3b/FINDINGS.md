@@ -92,7 +92,10 @@ checks OK=21
 checks FAIL=3
 ```
 
-**`machine Reset` does clear RAM on 1.15.3**, and the design does discriminate: these
+**Correction (2026-12-25): this run does not show that `machine Reset` clears the RAM.** The firmware's
+own startup code zeroes `.bss`, so a RAM-only token fails either way. On Renode 1.16.1 a `.noinit`
+variable survives the reset (SkyPatch chain-reset run); on 1.15.3 it is not measured yet.
+`renode/run_test.resc` now fills the RAM. The design does discriminate: these
 three, and only these three, fail for a RAM-only token. The level can work this way.
 That the Q2 firmware fails the same three means it is not yet ahead of the reference.
 
