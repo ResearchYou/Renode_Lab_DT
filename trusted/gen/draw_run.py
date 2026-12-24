@@ -7,6 +7,9 @@ The seed gives an endless sequence of candidate events; the first one the *speci
 can be graded on is used, so a seed always names the same run. Why a candidate is refused:
 
   late      a P arrival after LAST_P_S: the retransmissions of its PICK would miss the end;
+  slot      S1's P does not lead to a PICK that falls due together with a HEARTBEAT. S1 sends its
+            PICK in four consecutive superframes (F6); one of them must be a heartbeat superframe,
+            or a station that drops or postpones the HEARTBEAT behind a PICK passes;
   accuracy  the detector of the statement, sample by sample, picks a working station more than
             QUALIFY_MS from the true P. The limit of pick-accuracy is 100 ms; QUALIFY_MS leaves a
             correct station 25 % of it. Without this rule 38 % of the drawn events (400 seeds)
@@ -48,7 +51,12 @@ MIN_EXCURSION = 20
 CTRL_DELAY_S = 0.0013
 F5_SKIPS = 40                    # 8 s: four heartbeats, the last one 8 s after the last beacon
 F5_FIRST_SF = (81, 91, 101)      # 16.2, 18.2 or 20.2 s; the gap ends by 28.2 s, before any P
-MAX_CANDIDATES = 400
+MAX_CANDIDATES = 4000            # most are refused before any sample is generated
+F6_STATION = "S1"
+# From the P to the superframe of the first PICK: the crossing is 0.25 s after the pick (which is
+# QUALIFY_MS early or late), its confirmation 0.5 s later, the FIFO burst up to 0.25 s and the
+# next slot up to 0.2 s after that.
+PICK_SENT_S = (0.75 - QUALIFY_MS / 1000, 0.75 + QUALIFY_MS / 1000 + 0.45)
 
 
 @dataclass
@@ -87,12 +95,21 @@ def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float
     return ("accuracy" if abs(err_ms) > QUALIFY_MS else ""), err_ms, longest
 
 
+def pick_meets_heartbeat(p_s: float) -> bool:
+    """Whether one of the four superframes from the first PICK on is a heartbeat superframe, for
+    every instant a correct station can send that PICK."""
+    first, last = (int((p_s + d) / 0.2) for d in PICK_SENT_S)
+    return all(any((sf + i) % 10 == 0 for i in range(4)) for sf in range(first, last + 1))
+
+
 def judge_event(event_seed: int, dead: str,
                 seconds: float) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S:
         return "late", {}, 0
+    if not pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[F6_STATION], ev)[0]):
+        return "slot", {}, 0
     errors: dict[str, float] = {}
     longest = 0
     for name in qg.STATIONS:

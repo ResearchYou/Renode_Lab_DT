@@ -50,8 +50,8 @@ F5_SKIPS = 5
 PICK_TOL_US = 100_000
 PICK_LATENCY_US = 2_000_000
 HEALTH_DELAY_US = 10_000_000
-# The 5 s window is free of the truck (F1 ends at 13 s) from here on.
-RMS_FROM_US = 19_000_000
+# The 5 s window is free of the truck (F1 ends at 19 s) from here on.
+RMS_FROM_US = 25_000_000
 RMS_WINDOW = 500
 RMS_TOL = 0.20
 RMS_FLAT_UG = 50
@@ -479,8 +479,9 @@ def _check_f4(frames: list[Frame]) -> tuple[bool, str]:
     if again[0].sf != first.sf + 1 or again[0].slot != F4_STATION:
         return False, (f"S4 retransmission in superframe {again[0].sf} slot {again[0].slot} "
                        f"(want {first.sf + 1} slot 4)")
-    if len(picks) > 2:
-        return False, f"S4 repeated its PICK after the ACK (t={picks[2].t_us})"
+    copies = [f for f in picks if f.seq == first.seq]  # another seq is no-false-pick's business
+    if len(copies) > 2:
+        return False, f"S4 repeated its PICK after the ACK (t={copies[2].t_us})"
     return True, f"S4 collided t={first.t_us}, again t={again[0].t_us}"
 
 
@@ -493,7 +494,7 @@ def _check_f6(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     if want[-1] + 1 > truth.last_sf:
         return False, f"S1 PICK t={first.t_us} is too late to see its retransmissions"
     got = [f.sf for f in picks if f.seq == first.seq]
-    if got != want or len(got) != len(picks):
+    if got != want:
         return False, (f"S1 PICK was never acknowledged and went out {len(picks)} time(s), "
                        f"{len(got)} with seq={first.seq}, in superframes {got} (want {want})")
     return True, f"S1 not acknowledged, sent {len(got)} times"

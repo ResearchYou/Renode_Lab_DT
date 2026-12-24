@@ -247,25 +247,25 @@ def test_s_is_four_times_the_p_acceleration(generated: dict[int, Path], seed: in
 
 
 @pytest.mark.parametrize("seed", SEEDS)
-def test_f1_is_a_band_limited_burst_at_s3_in_the_8_to_13s_window(generated: dict[int, Path], seed: int) -> None:
+def test_f1_is_a_band_limited_burst_at_s3_in_its_window(generated: dict[int, Path], seed: int) -> None:
     samples = read_station(generated[seed], "S3")
-    # S3 has P around 40 s, so 8-13 s contains only the truck and the background.
+    # S3 has P around 40 s, so 14-19 s contains only the truck and the background.
     for axis in range(3):
         v = to_g(samples, axis)
         v = [s - (v[-1] if axis == 2 else 0.0) for s in v]  # drop gravity on Z
         v = hp_filter(v, 1.0, RATE)
-        inside = v[int(8.5 * RATE):int(12.5 * RATE)]
+        inside = v[int(14.5 * RATE):int(18.5 * RATE)]
         outside = v[int(1.0 * RATE):int(7.0 * RATE)]
         rms_in = (sum(a * a for a in inside) / len(inside)) ** 0.5
         rms_out = (sum(a * a for a in outside) / len(outside)) ** 0.5
-        assert rms_in > 5.0 * rms_out, (seed, axis, rms_in, rms_out)
+        assert rms_in > 2.5 * rms_out, (seed, axis, rms_in, rms_out)
         peak_in = max(abs(a) for a in inside)
-        assert 0.020 <= peak_in <= 0.040, (seed, axis, peak_in)  # 30 mg peak
+        assert 0.006 <= peak_in <= 0.015, (seed, axis, peak_in)  # 10 mg peak and noise
         # the burst is 12-18 Hz: energy above 10 Hz dominates, energy below 5 Hz is small
         bp = bandpass(v, 10.0, 20.0, RATE)
         lp = bandpass(v, 0.5, 5.0, RATE)
-        e_bp = sum(a * a for a in bp[int(8.5 * RATE):int(12.5 * RATE)])
-        e_lp = sum(a * a for a in lp[int(8.5 * RATE):int(12.5 * RATE)])
+        e_bp = sum(a * a for a in bp[int(14.5 * RATE):int(18.5 * RATE)])
+        e_lp = sum(a * a for a in lp[int(14.5 * RATE):int(18.5 * RATE)])
         assert e_bp > 20.0 * e_lp, (seed, axis, e_bp, e_lp)
 
 

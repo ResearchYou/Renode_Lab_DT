@@ -19,7 +19,7 @@ Z : horizontal = 3 : 1, 1-3 Hz displacement `Pd_true * env(t) * sum w_i sin(2 pi
 with a 0.3 s smoothstep rise, 3 s hold and a 4 s exponential coda; acceleration is the
 analytic second derivative of the displacement), the S wave from its arrival
 (horizontal-dominant, 4x the peak P acceleration, 1-4 Hz, 0.1 s attack and 8 s coda),
-F1 at S3 (8.0-13.0 s, 12-18 Hz, 30 mg peak every axis, 0.5 s emergent rise/fall) and
+F1 at S3 (14.0-19.0 s, 12-18 Hz, 10 mg peak every axis, 0.5 s emergent rise/fall) and
 F2 at S5 (exactly `(0, 0, 1 g)` all run). Values are quantised as the sensor does:
 14-bit over +-2 g, 4096 steps per g, clamped at the full scale, stored in micro-g.
 
