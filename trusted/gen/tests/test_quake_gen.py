@@ -242,8 +242,10 @@ def test_s_is_four_times_the_p_acceleration(generated: dict[int, Path], seed: in
     s_rms = _rms(x[int((s_true + 0.1) * RATE):int((s_true + 2.0) * RATE)])
     p_acc = p_rms / 0.75
     s_acc = s_rms / (0.95 * math.sqrt(0.5))
-    # the S coda envelope loses about a third over the 2 s window: 4x the P less that
-    assert 1.5 <= s_acc / p_acc <= 6.0, (seed, s_acc / p_acc)
+    # The peaks are 4 : 1 (test_generated_s_peak_is_four_times_the_p_peak). The RMS over these two
+    # windows depends on the drawn phases of the S wave: 1.6 to 2.5 over 30 events without noise,
+    # 1.34 at seed 3.
+    assert 1.2 <= s_acc / p_acc <= 3.5, (seed, s_acc / p_acc)
 
 
 @pytest.mark.parametrize("seed", SEEDS)
