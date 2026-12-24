@@ -69,7 +69,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | sp11 SkyPatch: raider, stimuli for five survivors | metered | `108e3963-31e5-4f88-bac0-814ec67a61db` | 11:16 | 230 min (15:06), 80 runs | `w14-sp11.txt`, `~/lab-reports/20261224/sp11.md` |
 | vg04 VanGate: lab image, labkit validator, two levels, mutants as patches | FEP | `d5c01405-bc25-4f7a-bd70-734b3479af48` | 13:03 | as in the brief | `w14-vg04.txt`, `~/lab-reports/20261224/vg04.md` |
 | bms10 VoltChain: replay follows the trusted nodes' logged events, round 1 repairs | FEP | `dae7e3f8-2f04-4a2d-b4ad-c2355296df97` | 13:03 | as in the brief | `w14-bms10.txt`, `bms10.md` |
-| aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | (see ledger 14:10) | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
+| aql15 AquaLine: mirror rule with an age window, reference at 20 phases | FEP | `0bf699ff-5483-4022-8e4c-d171fdaa5739` | 14:12 | as in the brief | `w14-aql15.txt`, `aql15.md` |
 | hc13 HALO: `HALO_PHASE_US`, eight phases on two levels | FEP | `fa2f686e-e9cd-45fc-878f-23426aaf1e9f` | 13:03 | as in the brief | `w14-hc13.txt`, `hc13.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
@@ -112,7 +112,8 @@ up to twice the budget (`--overrun-factor`, default 2.0) and record `minutes_at_
 keep the old rule (their state has no factor). `passed_in_budget` is the old meaning of
 "passed", so rounds stay comparable. **Persona runs (ids `p-...`) now go first in the namespace
 queue** (lab-remote, installed 14:10): twin runs had waited 18 and 32 minutes behind the
-workers' matrices. PressGuard persona round 1 can now be appended to the chain.
+workers' matrices. PressGuard persona round 1 (tag `ps1`, image `pressguard:ps10`) follows the chain as
+`chain3-rounds.sh`, which waits for `chain2-rounds.sh` to end.
 
 Before that: **the token ended at 11:04 without a new mint (probe 401).** qd07 and sp11 run on the metered
 provider since 11:16 (balance 3.05 USD; stop both under 1.2 USD); the rest of wave 14 and
