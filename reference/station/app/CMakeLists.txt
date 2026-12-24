@@ -14,6 +14,7 @@ set(P256_DIR /opt/zephyrproject/modules/crypto/tf-psa-crypto/drivers/p256-m/p256
 target_sources(app PRIVATE
     src/main.c
     src/health.c
+    src/sensor.c
     src/radio.c
     src/ota_agent.c
     src/app_platform.c

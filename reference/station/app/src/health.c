@@ -10,6 +10,7 @@
 #include <zephyr/sys/reboot.h>
 
 #include "radio.h"
+#include "sensor.h"
 #include "sp_image.h"
 
 #define FLASH_JOURNAL_PAGE0 0x4000u
@@ -27,7 +28,6 @@ static const struct device *const flash_dev =
     DEVICE_DT_GET(DT_CHOSEN(zephyr_flash_controller));
 
 struct sp_boot_state g_boot_state;
-static volatile bool sensor_ready;
 static volatile bool status_seen;
 static bool confirmed;
 static uint32_t g_image_counter;
@@ -155,30 +155,15 @@ int health_confirm(uint8_t slot, uint32_t version, uint32_t image_counter,
     return 0;
 }
 
-static void sensor_thread(void *a, void *b, void *c)
-{
-    ARG_UNUSED(a);
-    ARG_UNUSED(b);
-    ARG_UNUSED(c);
-    k_sleep(K_MSEC(1000));
-    sensor_ready = true;
-    printk("APP sensor=ok\n");
-}
-
-K_THREAD_STACK_DEFINE(sensor_stack, 1024);
-static struct k_thread sensor_tid;
-
 void health_start(void)
 {
-    sensor_ready = false;
     status_seen = false;
     confirmed = false;
     g_image_counter = *(const volatile uint32_t *)(uintptr_t)(
         (APP_SLOT_ID == 0 ? SP_SLOT_A_BASE : SP_SLOT_B_BASE) + 0x0Cu);
     g_version = *(const volatile uint32_t *)(uintptr_t)(
         (APP_SLOT_ID == 0 ? SP_SLOT_A_BASE : SP_SLOT_B_BASE) + 0x08u);
-    k_thread_create(&sensor_tid, sensor_stack, K_THREAD_STACK_SIZEOF(sensor_stack),
-                    sensor_thread, NULL, NULL, NULL, K_PRIO_PREEMPT(4), 0, K_NO_WAIT);
+    sensor_start();
 }
 
 void health_on_status(void)
@@ -199,7 +184,7 @@ void health_poll(uint32_t uptime_ms)
         return;
     }
     if (g_boot_state.trial != 0u && g_boot_state.pending_slot == slot) {
-        if (sensor_ready && status_seen) {
+        if (sensor_ready() && status_seen) {
             (void)health_confirm(slot, g_version, g_image_counter, &g_boot_state);
             if (confirmed) {
                 struct sp_confirmed c = {
