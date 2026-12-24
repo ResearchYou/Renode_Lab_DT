@@ -9,11 +9,11 @@ learning_goals:
   - Persist the authentication counter and replay ring to flash after every accepted AUTH without disturbing the existing protocol.
   - Restore the highest-counter record at boot and rebuild the replay ring from the newest records.
   - Handle a freshly erased versus never-erased flash sector (0x00000000 is not blank in the emulator).
-  - Compact flash at boot after loading so the append-only log never fills between power cuts.
-  - Keep level 2.1 replay, stale-boundary and error-precedence rules unchanged across a reset.
+  - Append records to flash and erase only at boot or when the sector is full, because a word can be programmed once per erase and erases wear the sector out.
+  - Keep the given replay, stale-boundary and error-precedence rules unchanged across a reset.
 prerequisites:
   - ARM Cortex-M4 bare-metal C programming (volatile registers, linker sections, no libc).
-  - The level 2.1 token protocol: 64-byte HID reports, CRC, HMAC-style MAC and error precedence.
+  - A request and answer protocol: 64-byte HID reports, CRC-8, MAC and error precedence.
   - Replay protection basics: nonce distance, stale boundary and the 8-entry replay ring.
   - Reading and writing flash sectors through the provided record helpers.
 checks:
