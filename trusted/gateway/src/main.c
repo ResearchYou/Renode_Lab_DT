@@ -488,7 +488,17 @@ static void status_hold_arm(uint8_t id, const struct sp_hello *h)
     } else if (id == 3u) {
         ms = SP_STATUS_HOLD_ST3_MS;
     }
-    if (ms == 0u || stations[id].hold_armed != 0u) {
+    if (id == 2u) {
+        /* st-B's trial boot(s): answer every v2 trial HELLO before the first confirm with a
+         * STATUS? right away so its health gate can confirm as soon as the 1 s sensor is ready
+         * (no 5 s phase wait before the v2-bad push); the periodic schedule is unchanged. */
+        if (!stations[id].confirmed_v2) {
+            tx_enqueue(id, SP_T_STATUS, NULL, 0u, NULL);
+        }
+        stations[id].hold_armed = 1u;
+        return;
+    }
+    if (stations[id].hold_armed != 0u) {
         return;
     }
     stations[id].hold_armed = 1u;

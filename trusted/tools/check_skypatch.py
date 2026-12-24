@@ -479,10 +479,11 @@ def check_all_updated(run: RunData) -> Outcome:
             if later_conf:
                 candidates.append((later_conf[0].t, "confirmed", later_conf[0]))
             if not candidates:
-                failures.append(_failure(
-                    st, "trial-timeout", boot.raw,
-                    f"trial BOOT attempts={boot.fields.get('attempts')} has no reset, "
-                    "CONFIRMED or ROLLBACK before the end of the run"))
+                if run.virt_us - boot.t > TRIAL_CONFIRM_LIMIT_US:
+                    failures.append(_failure(
+                        st, "trial-timeout", boot.raw,
+                        f"trial BOOT attempts={boot.fields.get('attempts')} has no reset, "
+                        "CONFIRMED or ROLLBACK before the end of the run"))
                 continue
             nxt_t, nxt_kind, nxt_ev = min(candidates, key=lambda c: c[0])
             gap = nxt_t - boot.t

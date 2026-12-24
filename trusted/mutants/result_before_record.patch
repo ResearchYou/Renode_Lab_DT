@@ -12,9 +12,11 @@
          send_result(image_id, SP_RESULT_OK);
          reset_pending = true;
          result_queued_at = radio_now_us();
-@@ -300,6 +295,8 @@
-     if (reset_pending && !radio_tx_pending() && radio_last_sent_type == SP_T_RESULT &&
-         radio_last_sent_us >= result_queued_at && now_us >= radio_last_sent_us + 50000u) {
+@@ -303,7 +298,9 @@
+      * the last sent type to still be RESULT: a periodic HELLO queued right after it may leave
+      * in the 50 ms window, and RESULT is still the frame that was sent first. */
+     if (reset_pending && !radio_tx_pending() && radio_last_sent_us >= result_queued_at &&
+         now_us >= radio_last_sent_us + 50000u) {
          reset_pending = false;
 +        (void)app_state_record(g_boot_state.active_slot, sess.slot, 1u, 0u,
 +                               g_boot_state.security_counter, sess.image_id, sess.size);
