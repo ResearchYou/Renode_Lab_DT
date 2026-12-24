@@ -202,3 +202,24 @@ Final starter `aql13-starter`: 21/33 (63.6%, 16/22 checks), failing `level-band`
 `aql13-level_no_hysteresis` remains SURVIVES (all 22 checks pass, level 1112..1433 mm,
 4 pump starts). `run_mutations.sh compare ~/lab-runs/aql13` reports OK for the six rerun
 mutants (exit 0; un-rerun mutants show SKIP).
+
+## aql14: phase-independent mirror/alarm/chlorine checks and new stimuli
+
+Image `renode-lab/aqualine:aql14`, final digest
+`sha256:f2f7379db81951b9cb2bb168018ec0b746eaf089b68eebf7645eb4a5a7e7989c` (build log
+`renode-lab-aqualine-aql14-20261224T072104Z`, 74.6 s). Host unit tests: 93 collected on base
+`65f28b2` -> 110 passed (`~/lab-reports/20261224/aql14-unit/all-tests.log`); C plant tests
+29/29 and plant equivalence 5/5. Six reference phase runs `aql14-ref0/45/90/135/163/187`
+all exit 0, 27/27 checks; scada-mirror 27/27 (100 %, limit 100 %), chlorine-band 89 % in band
+with settled true clt 79 x100 mean 79.0 at every phase, alarm-word matches 39-40 HMI samples.
+Starter `aql14-starter-final` exit 1, 18/27 checks (18 baseline checks; report says 0 of 9 beyond
+the 18-check baseline); baseline in `scenario.yaml` and `lab_results.py` has the 18 passing ids:
+`native-tests build crc-valid poll-coverage register-map hmi-heartbeat frame-gap poll-period
+response-timeout corrupt-frame-rejected offline-detected busy-retry noise-resync bus-utilization
+scada-mirror pump-cycling dose-antiwindup pump-overtemp`; it fails `level-band chlorine-band
+dose-response turbidity-interlock failsafe-dose alarm-word dose-clamp level-invalid-hold
+interlock-invalid`.
+`dose-response` margin at the six phases (limit 20 mL/h): 0:26, 45:26, 90:26, 135:26,
+163:27, 187:26 (margin 6-7 mL/h = 30-35 % of limit, above 15 %).
+Matrix `sh trusted/tools/run_mutations.sh compare ~/lab-runs/aql14` -> exit 0, all 25 mutants
+OK, one survivor `level_no_hysteresis` (all 27 checks pass; level 959..1433 mm, 4 starts).
