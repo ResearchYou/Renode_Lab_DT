@@ -1,6 +1,6 @@
 --- a/src/uplink.c
 +++ b/src/uplink.c
-@@ -139,6 +139,7 @@
+@@ -148,6 +148,7 @@
  {
      uint8_t status = HALO_STATUS_OK;
  
@@ -8,7 +8,7 @@
      switch (m->op) {
      case HALO_OP_NOP:
          break;
-@@ -163,7 +164,6 @@
+@@ -172,7 +173,6 @@
      }
      cmd_count++;
      logbook_add_cmd(m->id, m->op);

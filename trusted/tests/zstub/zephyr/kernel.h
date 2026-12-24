@@ -1,4 +1,5 @@
 /* The few Zephyr names firmware/src/uplink.c uses, for the native test test_uplink_tx.c.
+ * test_mutexes_held counts the mutexes held.
  * Interrupts are a lock depth: test_irq_window() runs whatever is pending when it reaches 0. */
 #ifndef ZSTUB_KERNEL_H
 #define ZSTUB_KERNEL_H
@@ -34,8 +35,20 @@ static inline int k_sem_take(struct k_sem *s, int t)
     s->count--;
     return 0;
 }
-static inline int k_mutex_lock(struct k_mutex *m, int t) { (void)t; return m->count++ * 0; }
-static inline int k_mutex_unlock(struct k_mutex *m) { return m->count-- * 0; }
+extern int test_mutexes_held;
+static inline int k_mutex_lock(struct k_mutex *m, int t)
+{
+    (void)t;
+    m->count++;
+    test_mutexes_held++;
+    return 0;
+}
+static inline int k_mutex_unlock(struct k_mutex *m)
+{
+    m->count--;
+    test_mutexes_held--;
+    return 0;
+}
 static inline int k_msgq_put(struct k_msgq *q, const void *d, int t)
 {
     (void)d;

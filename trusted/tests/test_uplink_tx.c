@@ -19,7 +19,6 @@
 #include "uplink.c"
 
 const struct device test_uart;
-struct k_sem info_lock_unused;
 struct k_sem dump_tick;
 
 #define USART1_PAGE 0x40011000u
@@ -46,7 +45,20 @@ static void test_irq_window(void)
     }
 }
 
-k_spinlock_key_t k_spin_lock(struct k_spinlock *l) { (void)l; return lock_depth++; }
+/* Armed: a higher-priority thread sends ACK 999 when a thread reaches the ring lock, unless a
+ * mutex keeps it out. That is the uplink thread waking while telemetry sends a block. */
+int test_mutexes_held;
+static bool other_thread_ready;
+
+k_spinlock_key_t k_spin_lock(struct k_spinlock *l)
+{
+    (void)l;
+    if (other_thread_ready && test_mutexes_held == 0 && lock_depth == 0) {
+        other_thread_ready = false;
+        uplink_send_ack(999, 0);
+    }
+    return lock_depth++;
+}
 void k_spin_unlock(struct k_spinlock *l, k_spinlock_key_t key)
 {
     (void)l;
@@ -90,6 +102,7 @@ int main(void)
 {
     void *page = mmap((void *)(uintptr_t)USART1_PAGE, 4096, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    bool found = false;
 
     if (page != (void *)(uintptr_t)USART1_PAGE) {
         perror("mmap of the USART1 page");
@@ -113,6 +126,18 @@ int main(void)
     }
     check("2000 ACKs with 0, 1 or 2 receive interrupts pending",
           tx_head == tx_tail && !txie && entries < STORM);
+
+    /* Two threads: the frame of the first must reach the ring whatever the second does. */
+    size_t at = tx_tail;
+
+    other_thread_ready = true;
+    uplink_send_ack(77, 0);
+    for (size_t i = at; i != tx_tail; i = (i + 1u) % TX_RING_LEN) {
+        if (tx_ring[i] == HALO_SYNC && tx_ring[(i + 1u) % TX_RING_LEN] == HALO_T_ACK) {
+            found = found || tx_ring[(i + 4u) % TX_RING_LEN] == 77u;
+        }
+    }
+    check("a frame is not overwritten by another thread before it is in the ring", found);
     printf("test_uplink_tx: %d failed\n", failures);
     return failures == 0 ? 0 : 1;
 }
