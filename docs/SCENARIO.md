@@ -133,8 +133,8 @@ first with the replay command.
 ## 8. Reference and mutants
 
 The level-1 starter (`firmware-l1/`, installed by `--build-arg VG_LEVEL=1`) differs from the
-reference by 206 changed lines: `gw_e2e.c` 41, `gw_cluster.c` 102, `gw_doors.c` 27,
-`main.c` 18, `gw_uds.c` 18 (`gw_isotp.c` and the other given files 0); it gives the CAN
+reference by 215 changed lines (+153/-62): `gw_e2e.c` 43, `gw_cluster.c` 107, `gw_doors.c` 28,
+`main.c` 19, `gw_uds.c` 18 (`gw_isotp.c` and the other given files 0); it gives the CAN
 plumbing, timers, drop tables, ISO-TP single-frame skeleton and `gw_uds` skeleton and leaves
 the decisions (validation, repacking/timeout, doors, firewall/doors in `on_body`, level-1
 UDS responses). The level-2 starter `firmware/` is unchanged from vg04 (about 1,090 changed

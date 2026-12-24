@@ -165,7 +165,8 @@ passes only `build`.
 
 Start with `gw_e2e.c`, then the TODO decisions in `gw_cluster.c`, `gw_doors.c`, the firewall
 and door handling in `main.c` and the level-1 UDS responses in `gw_uds.c`; run the host suite
-and the shift after each piece. The level-1 reference is about 200 changed lines beyond this
-starter (diff per file: gw_e2e 41, gw_cluster 102, gw_doors 27, main 18, gw_uds 18); expect
+and the shift after each piece. The level-1 reference is 215 changed lines beyond this
+starter (diff per file, added/removed: gw_e2e 43, gw_cluster 107, gw_doors 28, main 19,
+gw_uds 18; total +153/-62); expect
 roughly 1-1.5 hours for an experienced embedded developer at level 1 (and 3-4 hours for all
 of level 2).

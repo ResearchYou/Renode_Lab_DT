@@ -14,8 +14,8 @@ Level 1 (course lab): requirements 1-4 plus single-frame UDS `0x10 03`, `0x22 F1
 unknown-DID NRC `0x31`; 12 checks, tester sends those three steps. The level-1 starter
 (`firmware-l1/`, installed as `/workspace/firmware` by `--build-arg VG_LEVEL=1`) gives the
 mechanical parts (CAN plumbing, timers, drop tables, ISO-TP single-frame skeleton and the
-`gw_uds` skeleton) and leaves the decisions (validation 41 changed lines, cluster repacking
-and timeout 102, doors 27, firewall/doors in main 18, level-1 UDS responses 18; 206 changed
+`gw_uds` skeleton) and leaves the decisions (validation 43 changed lines, cluster repacking
+and timeout 107, doors 28, firewall/doors in main 19, level-1 UDS responses 18; 215 changed
 lines in total, under the 250-line budget). Level 2 (hackathon): everything plus ISO-TP
 multi-frame (F190 VIN, D001 drops) and security access/`0x2E`; 13 checks and the unchanged
 level-2 starter (`firmware/`, about 1,090 changed lines). Both images are built from one
