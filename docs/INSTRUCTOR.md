@@ -95,7 +95,7 @@ P crosses within a few samples), re-arm ratio (the glue sends the first PICK onl
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 49 patches; every check except
+[tests/mutations](../tests/mutations/README.md): 50 patches; every check except
 `trusted-inputs` (a matter of the build, not of the firmware) has at least one that fails it
 alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
 the sensor. Nothing of either has run on Renode.

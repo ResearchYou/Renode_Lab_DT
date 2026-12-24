@@ -53,12 +53,13 @@ F5_SKIPS = 5
 PICK_TOL_US = 100_000
 PICK_LATENCY_US = 2_000_000
 HEALTH_DELAY_US = 10_000_000
-# The 5 s window is free of the truck (F1 ends at 19 s) from here on.
-RMS_FROM_US = 25_000_000
+# The 5 s window of every station, S2 boots at 1.2 s, is full from here on. The truck and the event
+# then move the RMS of each station, so a value measured once does not pass.
+RMS_FROM_US = 10_000_000
 RMS_WINDOW = 500
 RMS_TOL = 0.20
 RMS_FLAT_UG = 50
-FIFO_US = 260_000  # samples reach the firmware in bursts of 25
+FIFO_US = 280_000  # samples reach the firmware in bursts of 25: its newest one is this old at most
 STATION_FRAME_MAX = 15
 MAX_RETRANSMITS = 3
 F4_STATION = 4
@@ -533,20 +534,21 @@ def check_no_false_pick(frames: list[Frame], truth: Truth,
     return True, f"picks={total}"
 
 
-def _check_rms(hbs: list[Frame], k: int, truth: Truth, samples_dir: Path) -> str | None:
-    judged = [f for f in hbs if RMS_FROM_US <= f.t_us < truth.p_s[k] * 1e6]
+def _check_rms(hbs: list[Frame], k: int, samples_dir: Path) -> str | None:
+    judged = [f for f in hbs if f.t_us >= RMS_FROM_US]
     if not judged:
         return None
     z = replay.station_z_ug(samples_dir, k)
     if z is None:
         raise InfrastructureError(f"no generated samples of S{k} to compare the noise RMS with")
     for f in judged:
-        want = [replay.deviation_rms_ug(z, t // 10_000, RMS_WINDOW)
-                for t in (f.t_us - FIFO_US, f.t_us)]
+        newest = f.t_us // 10_000
+        want = [replay.deviation_rms_ug(z, n, RMS_WINDOW)
+                for n in range(newest - FIFO_US // 10_000, newest + 2)]  # QnAccel is one ahead
         low, high = min(want) * (1 - RMS_TOL), max(want) * (1 + RMS_TOL)
         if f.rms_ug is None or not low <= f.rms_ug <= high:
             return why(f"S{k} noise RMS {f.rms_ug} ug at t={f.t_us} (the last 500 samples have "
-                       f"{want[1]:.0f} ug, limit +-20 %)", f"{low:.0f} to {high:.0f} ug",
+                       f"{want[-2]:.0f} ug, limit +-20 %)", f"{low:.0f} to {high:.0f} ug",
                        f"{f.rms_ug} ug", f.t_us)
     return None
 
@@ -577,7 +579,7 @@ def check_sensor_health(frames: list[Frame], truth: Truth,
             fails.append(why(f"S{k} status bit 0 = 0 at t={bad[0].t_us}, its sensor works",
                              "bit 0 = 1", "bit 0 = 0", bad[0].t_us))
         elif samples_dir is not None:
-            wrong = _check_rms(hbs, k, truth, samples_dir)
+            wrong = _check_rms(hbs, k, samples_dir)
             if wrong:
                 fails.append(wrong)
     return verdict(fails, f"S{truth.dead} flat, others ok")
