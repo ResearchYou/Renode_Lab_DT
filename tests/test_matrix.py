@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -124,6 +125,95 @@ def test_compare_fails_when_no_row_has_a_result(tmp_path: Path) -> None:
     )
     assert done.returncode == 1
     assert f"MISSING={len(ROWS)}" in done.stdout
+
+
+def sources(tmp_path: Path) -> dict[str, bytes]:
+    return {row.name: (matrix.write_tree(ROOT, row.tree, tmp_path / "trees" / row.name)
+                       / "ghost_protocol.c").read_bytes() for row in ROWS}
+
+
+def write_batch(out: Path, code: dict[str, bytes], pods: list[str]) -> None:
+    """A `lab batch --out` directory in which every row did what EXPECTED says."""
+    lines = ["label\texit\tverdict\tfailed\tseconds\tpeak_mib", "reference@s0\t0\tpass\t-\t200\t900"]
+    for number, row in enumerate(ROWS):
+        place = out / pods[number % len(pods)] / "output/batch" / row.name
+        place.mkdir(parents=True)
+        checks = [{"id": check, "title": "Another title", "passed": False} for check in row.checks]
+        (place / "results.json").write_text(json.dumps({"checks": checks, "build": {"ok": row.kind != "build"}}))
+        digest = hashlib.sha256(code[row.name]).hexdigest()
+        (place / "log.txt").write_text(f"[INFO] ghost_protocol.c sha256={digest}\n")
+        verdict = "pass" if row.kind == "survives" else "fail"
+        lines.append(f"{row.name}\t1\t{verdict}\t{','.join(row.checks) or '-'}\t200\t900")
+    (out / "table.tsv").write_text("\n".join(lines) + "\n")
+
+
+def compare(out: Path) -> tuple[int, str]:
+    done = subprocess.run(
+        ["sh", str(ROOT / "tests/mutations/run_mutations.sh"), "compare", str(out)],
+        check=False, capture_output=True, text=True,
+    )
+    return done.returncode, done.stdout
+
+
+def test_compare_reads_a_lab_batch(tmp_path: Path) -> None:
+    code = sources(tmp_path)
+    for name, pods in (("one", ["."]), ("two", ["p1", "p2"])):
+        write_batch(tmp_path / name, code, pods)
+        status, text = compare(tmp_path / name)
+        assert status == 0, text
+        assert "CONTROL reference@s0 verdict=pass" in text
+    out = tmp_path / "one"
+    rows = out / "output/batch"
+    # Its verdict is the expected one, but the starter ran.
+    (rows / "energylie/log.txt").write_text(matrix.SEED_MESSAGE)
+    (rows / "ctor/log.txt").write_text("[INFO] ghost_protocol.c sha256=" + "0" * 64)
+    table = (out / "table.tsv").read_text()
+    table = re.sub(r"(?m)^interpose\t.*\n", "", table)
+    table = re.sub(r"(?m)^initarray\t1\tfail", "initarray\t137\ttimeout", table)
+    (out / "table.tsv").write_text(table)
+    status, text = compare(out)
+    assert status == 1
+    lines = {line.split()[1]: line for line in text.splitlines() if line.startswith("MUTATION ")}
+    assert " INVALID: " in lines["energylie"] and " INVALID: " in lines["ctor"]
+    assert " MISSING: the row is not in table.tsv" in lines["interpose"]
+    assert " MISSING: table.tsv says timeout" in lines["initarray"]
+    assert "INVALID=2" in text and "MISSING=2" in text
+
+
+RUNNER = Path.home() / "Renode_Lab_DT-factory/factory/remote/lab-batch-runner.py"
+
+
+def test_pack_gives_every_row_its_own_tree(tmp_path: Path) -> None:
+    pack = tmp_path / "pack"
+    command = ["sh", str(ROOT / "tests/mutations/run_mutations.sh"), "pack", str(pack)]
+    done = subprocess.run(command, check=False, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    lines = [line.split("\t") for line in (pack / "ROWS.tsv").read_text().splitlines()[1:]]
+    assert [line[0] for line in lines] == [*matrix.CONTROLS, *(row.name for row in ROWS)]
+    code = sources(tmp_path)
+    for number, (label, tree, environment) in enumerate(lines):
+        firmware = tmp_path / "installed" / str(number)
+        for item in tree.split():
+            shutil.copytree(pack / item.partition("=")[2], firmware, dirs_exist_ok=True)
+        assert not (firmware / ".lab-delete").exists()
+        for name in matrix.TREE_FILES:
+            assert (firmware / name).is_file()
+        if label in code:
+            assert (firmware / "ghost_protocol.c").read_bytes() == code[label]
+        assert dict(item.split("=") for item in environment.split()).keys() >= matrix.DEFAULTS.keys()
+    if RUNNER.is_file():
+        checked = subprocess.run([sys.executable, str(RUNNER), "--check", "--rows", str(pack / "ROWS.tsv"),
+                                  "--pack", str(pack)], check=False, capture_output=True, text=True)
+        assert checked.returncode == 0, checked.stderr
+    again = subprocess.run(command, check=False, capture_output=True, text=True)
+    assert again.returncode != 0 and "is not empty" in again.stderr
+
+
+def test_pack_with_named_rows_only(tmp_path: Path) -> None:
+    assert matrix.pack(ROOT, tmp_path / "some", ["reference@s0", "arch_ram_epoch@keep"]) == 0
+    assert len((tmp_path / "some/ROWS.tsv").read_text().splitlines()) == 3
+    with pytest.raises(SystemExit, match="no such row: nothing"):
+        matrix.pack(ROOT, tmp_path / "none", ["nothing"])
 
 
 def test_build_script_names_the_source_it_judges() -> None:

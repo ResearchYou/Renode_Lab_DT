@@ -7,8 +7,10 @@ change only the ARM build (`#if defined(__arm__)`), so the host suite passes and
 check has to find the defect.
 
 ```sh
-IMAGE=renode-lab/ghosttag:gt21 sh tests/mutations/run_mutations.sh prepare  # trees and lab commands
-sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt21
+sh tests/mutations/run_mutations.sh pack PACK      # base tree, overlays and ROWS.tsv
+lab batch --image renode-lab/ghosttag:gt22 --rows PACK/ROWS.tsv --pack PACK \
+    --id gt22-mx --out RUNS --cpu 2 --mem 4Gi --row-timeout 1700 --parallel 2
+sh tests/mutations/run_mutations.sh compare RUNS   # also reads single runs (`prepare`)
 ```
 
 `compare` reads `results.json` and `log.txt` of each row. The build prints the SHA-256 of
