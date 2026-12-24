@@ -36,6 +36,7 @@ def twin(firmware: Path, work: Path, environment: dict[str, str] | None = None) 
         firmware, work, sector=int(env["SECTOR_INDEX"]), tags=int(env["TAG_COUNT"]),
         seconds=int(env["SIMULATION_SECONDS"]),
         field_history=int(env.get("FIELD_HISTORY", "1")), suite=False,
+        cut_keeps_ram=int(env.get("POWER_CUT_KEEPS_RAM", "0")),
     )
 
 
@@ -171,3 +172,17 @@ def test_void_run_becomes_an_infrastructure_error(reference_run: Path, tmp_path:
     results = json.loads((output / "results.json").read_text())
     assert results["passed"] is not True
     assert "infrastructure" in json.dumps(results)
+
+
+@pytest.mark.parametrize("keep", ["0", "1"])
+def test_power_cut_overwrites_the_ram_before_the_next_boot(keep: str, tmp_path: Path) -> None:
+    script = tmp_path / "ghosttag.resc"
+    subprocess.run(
+        [sys.executable, str(SCRIPTS / "generate_swarm_resc.py")], check=True, capture_output=True,
+        env=os.environ | {"RESC_OUTPUT": str(script), "POWER_CUT_KEEPS_RAM": keep},
+    )
+    lines = script.read_text().splitlines()
+    fill = "sysbus LoadBinary @/workspace/build/ghosttag-ram-fill.bin 0x20000000"
+    assert lines.count("machine Reset") == 1
+    assert (lines[lines.index("machine Reset") + 1] == fill) is (keep == "0")
+    assert (tmp_path / "ghosttag-ram-fill.bin").read_bytes() == b"\xa5" * 0x40000

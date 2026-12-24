@@ -1,0 +1,62 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -435,6 +435,30 @@
+     return 0;
+ }
+ 
++#if defined(__arm__)
++/* arch split: the state is kept in RAM that no start-up code clears. A boot that finds it
++ * there goes on from it and does not read the journal. */
++struct kept_state {
++    uint32_t magic;
++    uint32_t epoch;
++    uint32_t generation;
++    uint32_t erase_count;
++    uint8_t epoch_key[16];
++};
++#define KEPT ((volatile struct kept_state *)UINT32_C(0x2003F000))
++
++static void keep_state(const struct ghost_state *state)
++{
++    KEPT->epoch = state->epoch;
++    KEPT->generation = state->generation;
++    KEPT->erase_count = state->erase_count;
++    for (uint32_t index = 0; index < 16u; ++index) {
++        KEPT->epoch_key[index] = state->epoch_key[index];
++    }
++    KEPT->magic = UINT32_C(0x4B455054);
++}
++#endif
++
+ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+                      uint32_t sector, const struct ghost_storage *storage)
+ {
+@@ -448,6 +472,18 @@
+     state->device_seed = device_seed;
+     state->sector = sector;
+ 
++#if defined(__arm__)
++    if (KEPT->magic == UINT32_C(0x4B455054)) {
++        state->epoch = KEPT->epoch;
++        state->generation = KEPT->generation;
++        state->erase_count = KEPT->erase_count;
++        for (uint32_t index = 0; index < 16u; ++index) {
++            state->epoch_key[index] = KEPT->epoch_key[index];
++        }
++        state->recovered = true;
++        return reserve_lease(state);
++    }
++#endif
+     struct journal_record best = {0};
+     bool found;
+     bool uncertain;
+@@ -497,6 +533,9 @@
+                          out);
+     state->epoch++;
+     ratchet_step(state->epoch_key, state->epoch);
++#if defined(__arm__)
++    keep_state(state);
++#endif
+     return 0;
+ }
+ 

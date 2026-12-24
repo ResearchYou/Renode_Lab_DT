@@ -156,7 +156,8 @@ deterministic:
 3. At virtual second 3 Renode dumps the flash of tag 1 (`GT20-JOURNAL-CUT`), writes
    the state after a second power cut (other page erased, bytes 0..35 of the next
    record in slot 0, no commit word), dumps it (`GT20-JOURNAL-RESET`) and executes
-   `machine Reset`. Boot 2 must skip two leases again and erase the torn page. At the
+   `machine Reset`. Reset alone keeps the RAM, so the script then fills all of it with
+   `0xA5` (`POWER_CUT_KEEPS_RAM=1` leaves that out). Boot 2 must skip two leases again and erase the torn page. At the
    end Renode dumps tag 1 (`END`), tag 2 (`CLEAN`) and the clone (`FRESH`).
 4. Immediately after the reset, `replay-0` is created with tag-1's seed and a
    different BLE address and emits the captured epoch-0 payload (`role=replay`)

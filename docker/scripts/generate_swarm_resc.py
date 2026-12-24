@@ -22,6 +22,8 @@ CONFIG_MAGIC = 0x47484F53
 JOURNAL_BASE = 0x000FD000
 JOURNAL_SIZE = 8192
 ROLE_REPLAY = 0x52504C59
+RAM_BASE = 0x20000000  # nRF52840: 256 KiB
+RAM_SIZE = 0x40000
 POWER_CUT_SECOND = 3
 
 
@@ -108,11 +110,15 @@ def main() -> None:
     level = env_int("GHOSTTAG_LEVEL", 3, 1, 3)
     # Level 1 has no journal: no used flash, no power cut and no flash dumps.
     field_history = env_int("FIELD_HISTORY", 1, 0, 1) if level > 1 else 0
+    # `machine Reset` keeps the RAM, so a power cut overwrites it.  1: the cut up to image
+    # gt20, only for the mutant matrix.
+    cut_keeps_ram = env_int("POWER_CUT_KEEPS_RAM", 0, 0, 1)
     output = Path(os.environ.get("RESC_OUTPUT", "/workspace/build/ghosttag.resc"))
     output.parent.mkdir(parents=True, exist_ok=True)
     (output.parent / "ghosttag-erased-journal.bin").write_bytes(
         bytes([0xFF]) * JOURNAL_SIZE
     )
+    (output.parent / "ghosttag-ram-fill.bin").write_bytes(bytes([0xA5]) * RAM_SIZE)
 
     tag_id_base = sector * tag_count
     reset_tag = tag_id_base + 1
@@ -205,7 +211,12 @@ def main() -> None:
         lines.append("sysbus WriteDoubleWord 0x000FD028 0x00000000")
     if level > 1:
         lines.extend(dump_flash("GT20-JOURNAL-RESET"))
-        lines.extend(["machine Reset", "mach clear", ""])
+        lines.append("machine Reset")
+        if not cut_keeps_ram:
+            lines.append(
+                f"sysbus LoadBinary @/workspace/build/ghosttag-ram-fill.bin 0x{RAM_BASE:08X}"
+            )
+        lines.extend(["mach clear", ""])
     lines.extend(
         machine(
             "replay-0",

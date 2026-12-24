@@ -11,7 +11,8 @@ branch runs here as it does on the target. The logs have the format of a real ru
 go through validate_swarm.py.
 
 What this does not model: radio timing (a packet every 100 ms within 92 m, no loss),
-the ARM compiler, stack limits, code that uses Zephyr or raw addresses. A verdict from
+the ARM compiler, stack limits, code that uses Zephyr or raw addresses other than the
+journal and one page at the end of the RAM. A verdict from
 here is a prediction for the run, not a run.
 """
 
@@ -35,6 +36,9 @@ REFERENCE = ROOT / "reference/firmware"
 SUITE = ROOT / "support/tests"
 JOURNAL_BASE = 0xFD000
 CONFIG_BASE = 0xFF000
+RAM_BASE = 0x20000000
+# The one RAM page of host_machine.c that no variable uses, so no start-up code clears it.
+RAM_PAGE = 0x3F000
 ADVERTISING_MS = 100
 RANGE_M = 92.0
 
@@ -64,6 +68,7 @@ class Machine:
         self.name = name
         self.gateway = False
         self.flash = b"\xff" * 8192
+        self.ram = bytes(4096)
         self.config = [0] * 5
         self.position = (0.0, 0.0, 0.0)
         self.address = 0
@@ -100,15 +105,18 @@ class Twin:
         assert machine.ran_to == machine.boot_ms, "a machine cannot resume after a dump"
         journal = self.build / "machine.flash"
         air = self.build / "machine.air"
+        ram = self.build / "machine.ram"
         journal.write_bytes(machine.flash)
+        ram.write_bytes(machine.ram)
         air.write_text("")
         done = subprocess.run(
             [str(self.build / "tag"), str(self.now - machine.boot_ms), str(journal), str(air)]
-            + [str(word) for word in machine.config[1:]],
+            + [str(word) for word in machine.config[1:]] + [str(ram)],
             check=False, capture_output=True, text=True, errors="replace", timeout=120,
         )
         if done.returncode == 0:
             machine.flash = journal.read_bytes()
+            machine.ram = ram.read_bytes()
         elif machine.uart:
             done.stdout += f"FATAL host twin: exit status {done.returncode}\n"
         if machine.uart:
@@ -138,7 +146,10 @@ class Twin:
             elif match := re.fullmatch(r"sysbus LoadBinary @/workspace/build/(\S+) 0x(\w+)", line):
                 self.catch_up(current)
                 data = (self.build / match.group(1)).read_bytes()
-                self.poke(current, int(match.group(2), 16), data)
+                if int(match.group(2), 16) == RAM_BASE:
+                    current.ram = data[RAM_PAGE : RAM_PAGE + 4096]
+                else:
+                    self.poke(current, int(match.group(2), 16), data)
             elif match := re.fullmatch(r"sysbus WriteDoubleWord 0x(\w+) 0x(\w+)", line):
                 address, value = (int(text, 16) for text in match.groups())
                 if address == 0x100000A4:
@@ -196,7 +207,7 @@ class Twin:
             path.write_text("".join(f"{at} {who} {data}\n" for at, who, data in sorted(packets)))
             done = subprocess.run(
                 [str(self.build / "gateway"), str(self.now + 1), str(path), "-", "0", "0",
-                 str(gateway.config[3]), str(gateway.config[4])],
+                 str(gateway.config[3]), str(gateway.config[4]), "-"],
                 check=True, capture_output=True, text=True, timeout=300,
             )
             gateway.uart.write_text(done.stdout)
@@ -251,6 +262,7 @@ def run_twin(
     field_history: int = 1,
     suite: bool = True,
     level: int = 3,
+    cut_keeps_ram: int = 0,
 ) -> dict:
     """Run one swarm and return validation.json; the logs are in work/output."""
     twin = Twin(work, firmware, tags, sector)
@@ -260,6 +272,7 @@ def run_twin(
         "SIMULATION_SECONDS": str(seconds),
         "FIELD_HISTORY": str(field_history),
         "GHOSTTAG_LEVEL": str(level),
+        "POWER_CUT_KEEPS_RAM": str(cut_keeps_ram),
         "RESC_OUTPUT": str(twin.build / "ghosttag.resc"),
         "OUTPUT_DIR": str(twin.output),
     }

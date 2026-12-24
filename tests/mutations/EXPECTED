@@ -83,6 +83,16 @@ arch_no_renewal@d40: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_r
 # suite sees the order of the two writes.
 arch_commit_first: survives:
 
+# --- What the power cut does to the RAM (all T) ---
+# `machine Reset` keeps it; up to gt20 the cut did nothing else.  Now the cut fills it.
+# The torn slot is missed, and a word that survived in RAM hides that.
+arch_ram_tells_torn: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_ram_tells_torn@keep: survives: POWER_CUT_KEEPS_RAM=1
+# Goes on from the epoch in RAM and does not read the journal.  With the RAM gone it has
+# to read it and is right, so it survives the real cut: not a hole.
+arch_ram_epoch: survives:
+arch_ram_epoch@keep: run:power_cut_recovery_never_reuses_a_ratchet_epoch POWER_CUT_KEEPS_RAM=1
+
 # --- Nearest wrong value of each number rule, only in the ARM build (all T) ---
 arch_lease_fifteen: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 arch_lease_seventeen: run:power_cut_recovery_never_reuses_a_ratchet_epoch
