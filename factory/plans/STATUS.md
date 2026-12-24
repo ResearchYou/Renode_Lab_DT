@@ -27,7 +27,7 @@ merge or push.
 | O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | 02:40 |
 | O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | 02:40 |
 | O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | 02:40 |
-| S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | 02:40 |
+| S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | **done 00:35, merged** (9182cb1) |
 | S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | 02:40 |
 | X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | 02:40 |
 | X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | **done 00:06, merged** (0bd7750) |
@@ -81,6 +81,14 @@ merge or push.
   not a digital twin. To do: rewrite the opening of `thesis/method.md`, which still presents
   grader testing as the thesis's own idea; `thesis/open-questions.md` lists what a reviewer
   attacks first. Owner decisions: a pilot with human students; one outside reviewer.
+- S1 (specs): `plans/gridsync/SPEC.md` (clock sync of three nodes to 1 us, roadmap row 12) and
+  `plans/carpatsat/SPEC.md` (CubeSat on-board computer, row 6); list in
+  `plans/NEW-SCENARIOS.md`. GridSync first: its riskiest part ran (three nodes within 0.1 us
+  of the modelled clock, 12 virtual s in 21 s wall, 0.96 GiB). **DeepSeek worker gs01**
+  (uuid 4206eb15-c29c-4b33-bf7d-46eb9673504b, FEP, started 00:40, limit 170 min, nothing
+  pending at 03:40) runs the first spike in `~/lab-wt/gridsync` on `dev/gridsync-spike`;
+  brief `~/lab-reports/20261225/briefs/w16-gs01.txt`. S1 also suspects QuakeNet stations can
+  read drift-free time from TIM2 (sent to O5).
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
