@@ -46,7 +46,7 @@ UNTRUSTED_GID=65534
 WEST="${WEST_PYTHON:-west}"
 BUILD_TIMEOUT_S=300
 # Processor seconds Renode may use, and the wall clock limit above it. The reference needs at most
-# 194 (docs/INSTRUCTOR.md, section 5). Only the first is ever blamed on the firmware.
+# 217 (docs/INSTRUCTOR.md, section 5). Only the first is ever blamed on the firmware.
 CPU_BUDGET_S=600
 RENODE_TIMEOUT_S=1200
 VIRT_S=10.1
