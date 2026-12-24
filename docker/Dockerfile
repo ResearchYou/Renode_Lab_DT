@@ -14,7 +14,9 @@ WORKDIR /workspace
 
 # Contract section 3: the harness (trusted nodes, pack model, tools) lives in /workspace/harness,
 # never under the participant's firmware, problem or renode paths. The reference solution is
-# not copied into the image.
+# not copied into the image, nor are the files .dockerignore names. The participant's build runs
+# as uid 65534, so nothing in the harness may be readable for others: it holds the fault times and
+# the thresholds.
 COPY trusted/ /workspace/harness/
 COPY docker/scripts/ /workspace/scripts/
 COPY firmware/ /workspace/firmware_seed/
@@ -25,7 +27,8 @@ COPY renode/ /workspace/renode/
 # are needed because the base image has python3, coreutils timeout and /usr/bin/time.
 RUN chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/output \
-    && chmod -R go-w /workspace/harness /workspace/scripts /workspace/firmware_seed \
+    && chmod -R go-w /workspace/scripts /workspace/firmware_seed \
+    && chmod -R go-rwx /workspace/harness \
     && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
     && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
 
