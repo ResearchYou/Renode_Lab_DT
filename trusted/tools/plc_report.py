@@ -1421,7 +1421,7 @@ def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
     level fell below 1200 mm or still on 1.0 s after it rose above 1800 mm, and a start at a
     speed other than 70 %. Judged from 2 s on: the boot code runs the pump before that."""
     def fault_near(t: float) -> bool:
-        return any(s.fields.get("vf", 0) != 0 for s in states_in(states, t - OVERTEMP_REACT_S, t + STATE_PERIOD_S))
+        return any(s.fields.get("vf", 0) == OVERTEMP_FAULT for s in states_in(states, t - OVERTEMP_REACT_S, t + STATE_PERIOD_S))
 
     switches = [item for item in pump_switches(logs) if item[0] >= STATE_GRACE_S]
     wrong: list[tuple[float, str]] = []
@@ -1447,7 +1447,7 @@ def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
         if s.t_us < STATE_GRACE_S or level_scripted(s.t_us - logs.phase_s):
             since_low = since_high = None
             continue
-        faulty = s.fields.get("vf", 0) != 0
+        faulty = s.fields.get("vf", 0) == OVERTEMP_FAULT
         since_low = (since_low or s.t_us) if level < LEVEL_PUMP_ON_MM and not faulty and not pump_runs(s) else None
         since_high = (since_high or s.t_us) if level > LEVEL_PUMP_OFF_MM and pump_runs(s) else None
         if since_low is not None and s.t_us - since_low > LEVEL_REACT_S:

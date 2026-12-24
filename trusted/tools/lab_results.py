@@ -104,6 +104,7 @@ FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
      "dose-response alarm-word scada-mirror chlorine-band"),
     (18.0, "F4 turbidity storm", "above 4.00 NTU from 17.1..18.6 s (drawn per run) to 21.5 s, exactly 2.00 NTU 21.8..24.4 s",
      "turbidity-interlock alarm-word level-band chlorine-band scada-mirror"),
+    (21.2, "VFD fault 2", "FAULT_CODE 2 (not overtemp), 21.2..23.4 s", "alarm-word level-hysteresis"),
     (25.0, "F5 EMI burst", "first idle moment after 25.0 s",
      "noise-resync crc-valid frame-gap"),
     (25.0, "F2b analyzer silence", "replies silent 25.0..26.0 s, STATUS invalid 25.5..26.5 s",

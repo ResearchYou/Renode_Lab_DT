@@ -235,6 +235,9 @@ uint16_t plant_fault_code(const struct plant_state *s)
 uint16_t plant_vfd_fault_code(const struct plant_state *s)
 {
     double t = plant_time_s(s);
+    if (t >= PLANT_VFD_FAULT_OTHER_FROM_S && t < PLANT_VFD_FAULT_OTHER_TO_S) {
+        return PLANT_VFD_FAULT_OTHER;
+    }
     if ((t >= PLANT_VFD_FAULT_FROM_S && t < PLANT_VFD_FAULT_TO_S) ||
         (t >= PLANT_VFD_FAULT2_FROM_S && t < PLANT_VFD_FAULT2_TO_S)) {
         return PLANT_FAULT_OVERTEMP;
