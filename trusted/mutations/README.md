@@ -13,10 +13,27 @@ mutant, with the sentence of `ide/problem/problem.md` it violates:
 - `precharge_no_timeout`: "On the F6 timeout (400 ms) request state 0, wait 200 ms, retry precharge once, set `BMS_FLAG_PRECHARGE_F6` in the reported flags, and never cause `INRUSH_BLOCKED`." (precharge never times out or retries).
 - `comms_loss_ignored`: "During and after F4: `LIMITS` 0/0 within 500 ms of the last good module-3 data, PING to module 3 or 4 seen by n1-n2, no contactor opening, module-3 measurements back within 300 ms after the link returns, and limits not still 0/0 1 s after measurements return." / "while data is missing or stale, limits must be zero, contactors stay closed, and measurements and limits recover after the link returns." (a silent module does not lower the limits or raise the fault).
 - `stale_record_used`: "Validate every record (status bit `CHAIN_STATUS_VALID`, fresh `seq`, valid length), track each module's `age_ms`, `seq_age`, `valid` and `have` state, and return true only when all four modules answered with fresh valid data; a record whose `seq` repeats the module's previous value is stale (not fresh), so limits must be 0/0 for that round..." (a record with a repeated sequence number is treated as fresh).
-- `open_under_load`: "The BMU never opens contactors while the true pack current is above 50 A (checked from 120 ms before to 20 ms after each opening)." / "Set `open_request` only for a cell or thermal fault, only when the mains are closed and `current_da` is within `PROT_OPEN_MAX_DA` (50 A), once per fault via `opened`; at a higher current the opening waits until the current falls, and it may open only after the current has stayed within the 50 A band for 120 ms." (the contactor is opened immediately above 50 A).
+- `open_under_load`: "never while the true current was above 50 A in the 120 ms before the opening" / "Set `open_request` only for a cell or thermal fault, only when the mains are closed and `current_da` is within `PROT_OPEN_MAX_DA` (50 A), once per fault via `opened`; at a higher current the opening waits until the current falls, and it may open only after the current has stayed within the 50 A band for 120 ms." (the contactor is opened immediately above 50 A).
 - `no_taper`: "Use the maximum reported cell voltage with `charge_table`: 12 A below 4.15 V, 6 A at or above 4.15 V, 2 A at or above 4.18 V, 0 A at or above 4.20 V." (the charge limit is not reduced near the top cell voltage).
 - `uv_ignored`: "Use the minimum reported cell voltage and the hottest valid module temperature with `discharge_table`; the table's voltage and temperature legs are implemented there." (neither the voltage nor the temperature leg cuts discharge).
 - `ot_ignored`: "F3 | loose thermal pad on module 3 | 3x thermal resistance from the start | thermal derating from 50 degC; never let any module exceed 60 degC" / "Use the minimum reported cell voltage and the hottest valid module temperature with `discharge_table`; the table's voltage and temperature legs are implemented there." (over-temperature does not derate).
 - `soc_no_ocv`: "Track rest time: when `current_da` is within `SOC_REST_CUR_DA` (0.5 A) add `dt_ms` to the rest timer, reset the timer above 0.5 A, and once the rest has lasted `SOC_REST_MS` (2000 ms) set every cell SoC to the mean of `soc_from_ocv_mv(mv[i])` over the 16 cells." (SoC drifts: no OCV correction after rest).
 - `soc_sign`: "Coulomb-count from the module 1 shunt current (`current_da`, 0.1 A units, positive discharge), remembering that one virtual second is 60 pack seconds and cell capacity is `PROTO_CAP_A` (20 Ah)." (SoC drifts: the current sign is inverted).
 - `balance_always`: "`balance_allowed` (already implemented) allows balancing at rest (current magnitude at most 0.5 A) or in charge taper (`charging` and `chg_latched_da` below 12 A), never during discharge." (balancing is not gated to rest or taper).
+
+## The three groups added on 25 Dec 2026
+
+`EXPECTED` holds the predicted failed checks. `sh trusted/tools/run_mutations.sh twin 0 50000`
+prints what the host twin says; only a run of the image counts.
+
+- `arm_*`: the host suite compiles the right branch and passes, the target gets the wrong one
+  (`#if defined(__arm__)`). One per area of the suite: frames, records, SoC, charge latch, discharge
+  table, protection, balancing, retries. They show that the run checks do not lean on the suite.
+- `near_*`: the nearest value a rule must reject, e.g. a 2 A step at 4181 mV (F10 reports 4179 and
+  then 4180 mV) or a 21 A knee (F10 reports 3050 and 2950 mV).
+- `only_*`: fails one check that no other mutant fails alone.
+
+Checks that fail alone only together with another one: `undervoltage` and `thermal` judge the outcome
+(true cell, true module) of the same limits that `limits-table` judges as numbers, and
+`charge-taper` does the same for the charge. They stay because they need no assumption about which
+record a limit answers, and they carry the requirement the scenario is about.

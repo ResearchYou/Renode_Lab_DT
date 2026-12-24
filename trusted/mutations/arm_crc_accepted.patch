@@ -1,0 +1,14 @@
+--- a/src/chain.c
++++ b/src/chain.c
+@@ -130,9 +130,11 @@
+     uint16_t crc = crc16_ccitt(&buf[1], body + 1u);
+     uint16_t got = (uint16_t)(((uint16_t)buf[body + 2u] << 8) | buf[body + 3u]);
+ 
++#if !defined(__arm__)
+     if (got != crc) {
+         return CHAIN_ERR_CRC;
+     }
++#endif
+     if (f != NULL) {
+         f->cmd = buf[2];
+         f->addr = buf[3];

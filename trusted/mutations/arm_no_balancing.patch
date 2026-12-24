@@ -1,0 +1,12 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -402,6 +402,9 @@
+                 chosen++;
+             }
+         }
++#if defined(__arm__)
++        mask = 0u;
++#endif
+         b->mask[m] = mask;
+         if (mask != 0u) {
+             b->active = true;

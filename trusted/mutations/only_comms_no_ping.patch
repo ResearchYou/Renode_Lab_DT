@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -181,7 +181,7 @@
+         /* Localise once per slot: the in-slot re-reads repeat the same round. */
+         if (bms->ping_slot_ms != bms->slot_ms || bms->unreachable == 0) {
+             bms->ping_slot_ms = bms->slot_ms;
+-            bms_ping_localize(bms);
++            bms->link_ok = false;
+         }
+     } else if (bms->unreachable != 0) {
+         bms->unreachable = 0;

@@ -1,0 +1,11 @@
+--- a/include/proto.h
++++ b/include/proto.h
+@@ -64,7 +64,7 @@
+ #define LIMITS_CHG_MAX_DA 120u  /* 12 A */
+ #define LIMITS_CHG_TAPER_DA 60u /* 6 A at 4.15 V */
+ #define LIMITS_CHG_LOW_DA 20u   /* 2 A at 4.18 V */
+-#define LIMITS_CHG_TAPER_MV 4150u
++#define LIMITS_CHG_TAPER_MV 4155u
+ #define LIMITS_CHG_LOW_MV 4180u
+ #define LIMITS_CHG_ZERO_MV 4200u
+ #define LIMITS_DIS_SOFT_MV 3100u

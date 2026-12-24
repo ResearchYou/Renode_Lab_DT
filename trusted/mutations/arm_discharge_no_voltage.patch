@@ -1,0 +1,15 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -172,7 +172,12 @@
+     } else {
+         base = LIMITS_DIS_MAX_DA;
+     }
++#if defined(__arm__)
++    base = LIMITS_DIS_MAX_DA;
+     return (uint16_t)derate_discharge_temp_da(base, hottest_dc);
++#else
++    return (uint16_t)derate_discharge_temp_da(base, hottest_dc);
++#endif
+ }
+ 
+ void limits_init(struct limits_state *l)

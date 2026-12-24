@@ -1,0 +1,10 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -230,6 +230,7 @@
+             wait_until(now_ms() + BMS_RETRY_PERIOD_MS);
+         }
+     }
++    (void)chain_auto_address(); /* a second walk */
+     printk("C ADDRESSED modules=%u\n", bms->modules_found);
+ 
+     for (uint8_t m = 1; m <= BMS_MODULES; m++) {

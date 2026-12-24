@@ -5,17 +5,19 @@
 #     sh trusted/tools/run_mutations.sh                 # build /tmp/<mutant> copies, print commands
 #     sh trusted/tools/run_mutations.sh build           # same
 #     sh trusted/tools/run_mutations.sh compare DIR     # DIR has <run>/output/output/results.json
+#     sh trusted/tools/run_mutations.sh twin [PHASE...] # predict the failed checks in the host twin
 #
 # The lab commands are printed, not run: nothing heavy runs on this machine. Each command uses
-# the scenario image and the same entrypoint command as bms07-rv-ref.
+# the scenario image and its entrypoint. IMAGE, RUN and OUT_ROOT override the defaults.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_DIR="$ROOT/trusted/mutations"
 REF="$ROOT/reference/firmware"
-IMAGE="${IMAGE:-renode-lab/bms:bms09i}"
-OUT_ROOT="${BMS09_RUNS:-$HOME/lab-runs/bms09}"
+IMAGE="${IMAGE:-renode-lab/bms:bms12}"
+RUN="${RUN:-bms12}"
+OUT_ROOT="${OUT_ROOT:-$HOME/lab-runs/$RUN}"
 
 build() {
     for patch in "$MUT_DIR"/*.patch; do
@@ -24,7 +26,7 @@ build() {
         rm -rf "$dest"
         cp -r "$REF" "$dest"
         (cd "$dest" && git apply "$patch")
-        echo "lab run --image $IMAGE --id bms09-$name --out $OUT_ROOT/$name --firmware /tmp/$name --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output"
+        echo "lab run --image $IMAGE --id $RUN-$name --out $OUT_ROOT/$name --firmware /tmp/$name --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output"
     done
 }
 
@@ -53,18 +55,14 @@ def find_results(name):
     candidates = [
         root / name / "output" / "output" / "results.json",
         root / name / "output" / "results.json",
-        root / ("bms09-" + name) / "output" / "output" / "results.json",
-        root / ("bms09-" + name) / "output" / "results.json",
-        root / ("bms08-" + name) / "output" / "output" / "results.json",
-        root / ("bms08-" + name) / "output" / "results.json",
+        *(root / f"{root.name}-{name}" / sub / "results.json" for sub in ("output/output", "output")),
     ]
     for p in candidates:
         if p.is_file():
             return p
     for p in sorted(root.rglob("results.json")):
         parts = p.parts
-        if any(part == name or part == "bms09-" + name or part == "bms08-" + name
-               or part.startswith("bms08-rv-" + name) for part in parts):
+        if any(part == name or part.endswith("-" + name) for part in parts):
             return p
     return None
 
@@ -77,7 +75,12 @@ for name, want in expected.items():
         continue
     data = json.loads(p.read_text())
     checks = data.get("checks") or []
-    actual = {c["id"] for c in checks if not c.get("passed")}
+    if data.get("void"):
+        # a check that was not judged says nothing about the mutant: run it again
+        print(f"VOID {name}: {(data.get('infrastructure_error') or {}).get('text')} ({p})")
+        failed_any = True
+        continue
+    actual = {c["id"] for c in checks if c.get("passed") is False}
     always, sometimes = want
     allowed = always | sometimes
     killed = bool(always & actual)
@@ -94,8 +97,26 @@ sys.exit(1 if failed_any else 0)
 PY
 }
 
+# One line per mutant and phase: "<name> <phase>: <failed ids>". JOBS limits the parallel runs,
+# ONLY is a shell pattern of names.
+twin() {
+    [ "$#" -gt 0 ] || set -- 0
+    for phase in "$@"; do
+        for patch in "$MUT_DIR"/${ONLY:-*}.patch; do
+            printf '%s\n%s\n' "$patch" "$phase"
+        done
+    done | xargs -P "${JOBS:-4}" -n 2 sh -c '
+        out=$(TWIN_PATCH="$3" sh "$1" "$2" "$4" 2>&1) || true
+        case "$out" in
+            *": FAIL"*|*": PASS"*) ids=$(printf "%s\n" "$out" | sed -n "s/: FAIL.*//p" | paste -sd, -) ;;
+            *) ids="ERROR $(printf "%s" "$out" | tail -n 1)" ;;
+        esac
+        echo "$(basename "$3" .patch) $4: ${ids:--}"' twin "$SCRIPT_DIR/host_twin/twin.sh" "$REF" | sort
+}
+
 case "${1:-build}" in
     build) build ;;
     compare) compare "${2:-}" ;;
-    *) echo "usage: $0 [build | compare RUN_ROOT]" >&2; exit 2 ;;
+    twin) shift; twin "$@" ;;
+    *) echo "usage: $0 [build | compare RUN_ROOT | twin [PHASE...]]" >&2; exit 2 ;;
 esac

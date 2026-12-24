@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -15,7 +15,7 @@
+ #include "pdu.h"
+ 
+ #define BMS_STARTUP_DELAY_MS 300u
+-#define BMS_SNAPSHOT_DELAY_MS 2u
++#define BMS_SNAPSHOT_DELAY_MS 21u
+ #define BMS_RETRY_PERIOD_MS 100u
+ #define BMS_PING_RETRIES 1u
+ #define BMS_PING_LOCALIZE_RETRIES 0u
