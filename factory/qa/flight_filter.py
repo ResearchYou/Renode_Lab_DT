@@ -80,17 +80,21 @@ def judge(job: tuple[str, str, dict[str, str], tuple[int, ...]]) -> tuple[str, d
             except (ValueError, OverflowError, ZeroDivisionError) as exc:
                 failed.setdefault("simulation", []).append(seed)
                 details["simulation"] = repr(exc)
-                continue
+                break
             for check, (ok, detail) in verdicts.items():
                 if not ok:
                     failed.setdefault(check, []).append(seed)
                     details.setdefault(check, detail[:200])
+            if failed:  # one failed flight fails the evaluation; the next would only cost time
+                break
         return name, {"failed": failed, "details": details}
 
 
-def from_mutants(tree: Path, path: Path) -> dict[str, dict[str, str]]:
+def from_mutants(tree: Path, path: Path, operators: set[str] | None = None) -> dict[str, dict[str, str]]:
     out = {}
     for m in json.loads(path.read_text()):
+        if operators and m["operator"] not in operators:
+            continue
         lines = (tree / SOURCE / m["file"]).read_text().split("\n")
         lines[m["line"] - 1] = m["text"]
         key = f"{Path(m['file']).stem}_{m['line']}_{m['column']}_{m['operator']}" + "b" * m["variant"]
@@ -130,7 +134,7 @@ def render(commit: str, seeds: tuple[int, ...], results: dict[str, dict[str, obj
     count = Counter(outcome(r) for r in results.values())
     lines = [f"# {title}", "", f"Reference `{commit}`, offline flights at seeds {', '.join(map(str, seeds))}: "
              f"{len(results)} mutants, " + ", ".join(f"{v} {k}" for k, v in count.items()) + ".", "",
-             "| Mutant | Outcome | Checks that fail (seeds) |", "|---|---|---|"]
+             "| Mutant | Outcome | Checks that fail in the first failed flight (seed) |", "|---|---|---|"]
     rank = {"survived": 0, "killed": 1, "not built": 2}
     for name, result in sorted(results.items(), key=lambda kv: rank[outcome(kv[1])]):
         failed = result.get("failed", {})
@@ -148,15 +152,20 @@ def main(argv: list[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--mutants", type=Path)
     source.add_argument("--patches", action="store_true")
+    parser.add_argument("--operators", default="", help="fly only the mutants of these operators")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     tree = args.tree.resolve()
     seeds = tuple(int(s) for s in args.seeds.split(","))
-    cases = from_patches(tree) if args.patches else from_mutants(tree, args.mutants)
+    cases = from_patches(tree) if args.patches else from_mutants(
+        tree, args.mutants, set(args.operators.split(",")) if args.operators else None)
     jobs = [(str(tree), name, texts, seeds) for name, texts in {"reference": {}, **cases}.items()]
+    results = {}
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        results = dict(pool.map(judge, jobs))
+        for name, result in pool.map(judge, jobs):
+            results[name] = result
+            print(f"{len(results)}/{len(jobs)} {name}: {outcome(result)}", flush=True)
     reference = results.pop("reference")
     if outcome(reference) != "survived":
         print(f"flight_filter: the reference itself fails offline: {reference}", file=sys.stderr)

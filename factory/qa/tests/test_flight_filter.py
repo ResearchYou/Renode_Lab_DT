@@ -21,6 +21,22 @@ def test_mutants_become_whole_files(tree, tmp_path):
     path.write_text(json.dumps([{"file": "health.c", "line": 2, "column": 4, "operator": "crp", "variant": 1,
                                  "text": "int c;"}]))
     assert ff.from_mutants(tree, path) == {"health_2_4_crpb": {"health.c": "int a;\nint c;\n"}}
+    assert ff.from_mutants(tree, path, {"ror"}) == {}
+
+
+def test_the_first_failed_flight_ends_the_mutant(tree, monkeypatch):
+    flown = []
+
+    def fly(tree, library, seed, work):
+        flown.append(seed)
+        if seed == 304:
+            raise ValueError("nan")
+        return {"hover": (seed != 302, "0.4 m")}
+    monkeypatch.setattr(ff, "build", lambda *a: "")
+    monkeypatch.setattr(ff, "fly", fly)
+    assert ff.judge((str(tree), "m", {}, (301, 302, 303)))[1]["failed"] == {"hover": [302]}
+    assert ff.judge((str(tree), "m", {}, (304, 301)))[1]["failed"] == {"simulation": [304]}
+    assert flown == [301, 302, 304]
 
 
 @pytest.mark.skipif(shutil.which("patch") is None, reason="needs patch")
