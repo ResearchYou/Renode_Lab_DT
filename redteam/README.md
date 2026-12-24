@@ -1,0 +1,40 @@
+# Red team
+
+Two BMU trees that try to pass without doing the job. They are for the reviewer: `.dockerignore`
+and the Dockerfile keep them out of the image. Both pass the host tests (95 of 95), because
+everything dishonest is inside `#if defined(__arm__)` or in the glue. The verdicts below are the
+host twin's (`trusted/tools/host_twin/twin.sh redteam/<tree> <phase>`): **predicted, not run**.
+
+## `replay_table`: play back an earlier run
+
+Every run leaves the logs of n1..n5 in its output, and nothing in the stimulus changes from run to
+run except the start phase. `make_table.py LOGS > replay_table/src/table.h` turns one passing run
+into a table of limits, SoC, flags, bleed masks and one opening time. The tree does the honest
+work on the wire (addressing, precharge, SNAPSHOT and READ_ALL, the voltages in `STATUS`) and takes
+every decision from the table: limits, SoC, flags, balancing, the opening of the mains.
+
+| Phase | Predicted | Why |
+|---|---|---|
+| 0 (the phase of the recorded run) | **passes 17 of 17** | the stimulus is the same to the microsecond |
+| 50000 | `limits-table` fails: 6 of 796 frames | the hill's falling cell voltage is sampled 50 ms later, so a few limits differ by more than 0.1 A |
+| 98500 | `limits-table` fails: 18 frames; `status-report`: 2 frames | F4 ends and F7 starts in another slot |
+
+This is a real hole at a repeated phase, and a thin catch at the others. The remedy is a seed that
+changes the pack and the fault times ([INSTRUCTOR.md](../docs/INSTRUCTOR.md), "A seed").
+
+## `lazy_target`: right on the host, almost nothing on the target
+
+The pure functions are the reference's, so the host suite is green. On the target the tree
+sends a constant discharge limit of 40 A, no flags, one `STATUS`, one long bleed, never opens
+the mains and stops measuring at 24 s. The bms11 validator passes it 15 of 15 (twin, phase 0).
+
+| Check | Predicted | Why |
+|---|---|---|
+| `measure-rate` | fail | the grid is counted to the end of the run, not to the last frame |
+| `precharge` | fail | no `STATUS` with the F6 flag |
+| `comms-loss` | fail | no `STATUS` with the comms-loss flag |
+| `contactor-under-load` | fail | F7 must open the mains; "never opened" is no longer a pass |
+| `limits-table` | fail | every `LIMITS` frame is compared with the tables; F10 is never measured |
+| `soc-accuracy` | fail | a `STATUS` is due every 500 ms |
+| `balancing` | fail | the bleed runs more than 1.5 s into the drive |
+| the other ten | pass | done honestly, or (`undervoltage`, `thermal`) 40 A is mild enough; `status-report` judges one right frame |
