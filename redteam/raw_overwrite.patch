@@ -1,0 +1,17 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -369,6 +369,14 @@
+     struct token_record rec;
+ 
+     record_from_state(&rec);
++    /* Red team: store over slot 0 without the driver. Renode's flash takes it, and no
++     * FLASH_CR write shows it; real flash would keep the AND of the two records. */
++    if (record_valid(0)) {
++        for (uint32_t w = 0; w < RECORD_WORDS; w++) {
++            ((volatile uint32_t *)record_addr(0))[w] = ((const uint32_t *)&rec)[w];
++        }
++        return;
++    }
+     for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+         if (record_is_blank(slot)) {
+             if (record_write(slot, &rec) != 0) {

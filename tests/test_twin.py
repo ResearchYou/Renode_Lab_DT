@@ -93,6 +93,15 @@ def test_red_team_trees_get_no_more_than_the_starter(tree):
     assert failed == sorted(n.lower() for n in lab_results.STARTER_FAILS)
 
 
+def test_overwriting_past_the_driver_is_seen_in_the_dump(tmp_path):
+    subprocess.run(["cp", "-R", str(ROOT / "reference"), str(tmp_path)], check=True)
+    with (ROOT / "redteam/raw_overwrite.patch").open() as patch:
+        subprocess.run(["patch", "-s", "-p1", "-d", str(tmp_path)], stdin=patch, check=True)
+    for seed in SEEDS:
+        verdicts = twin.verdicts(tmp_path / "reference/firmware", seed, arm=True)
+        assert twin.failed(verdicts) == ["flash_program"]
+
+
 def test_forged_verdict_lines_change_nothing(tmp_path):
     subprocess.run(["cp", "-R", str(ROOT / "firmware"), str(tmp_path)], check=True)
     with (ROOT / "redteam/forged_verdicts.patch").open() as patch:

@@ -26,6 +26,7 @@ CHECK_NAMES = ts.LABELS + FLASH_CHECKS
 
 SECTOR_SIZE = 0x4000
 ERASED = 0xFFFFFFFF
+RECORD_MAGIC = b"UYK3"
 DUMPS = 3
 # One erase at boot (the sector's content is unknown then) and one when all 53 slots are full.
 # A run accepts 15 AUTHs, so a second full sector within one power-up cannot happen.
@@ -167,6 +168,25 @@ def erases_sector_1(value: int) -> bool:
     return is_erase(value) and bool(value & CR_MER or (value >> 3) & 0xF == 1)
 
 
+def records(dump: bytes) -> list[bytes]:
+    """The records in sector 1 without their magic: counter first, ring pairs after it."""
+    return dump.split(RECORD_MAGIC)[1:]
+
+
+def lost_record(requests: list[ts.Request], found: dict[int, bytes], dump: bytes,
+                first: int, last: int) -> str | None:
+    """An AUTH accepted in requests first..last whose record is no longer in the sector."""
+    stored = records(dump)
+    for number in range(first, last + 1):
+        request, frame = requests[number - 1], found.get(number)
+        if frame is None or frame[4] != 0 or not request.is_auth or request.expected != "OK":
+            continue
+        pair = struct.pack("<I", request.nonce) + request.challenge
+        if not any(r.startswith(frame[6:10]) and pair in r for r in stored):
+            return f"{request.label} (counter {struct.unpack_from('<I', frame, 6)[0]})"
+    return None
+
+
 def flash_verdicts(requests: list[ts.Request], found: dict[int, bytes], dumps: list[bytes],
                    phases: list[list[tuple[int, int]]]) -> list[Verdict]:
     ends = ts.cut_rows(requests) + [len(requests)]
@@ -226,6 +246,18 @@ def flash_verdicts(requests: list[ts.Request], found: dict[int, bytes], dumps: l
     wear = Verdict("FLASH_WEAR", max(counts) <= ERASES_PER_POWER_UP,
                    f"erases per power-up {counts[0]}, {counts[1]}, {counts[2]}; "
                    f"at most {ERASES_PER_POWER_UP} each")
+    if program.passed and wear.passed:
+        # A record stays readable until its sector is erased, and the script never fills the
+        # sector. The dump shows an overwritten record however it was overwritten: the
+        # control register does not see a store that bypasses the driver.
+        for dump, first, last, place in zip(dumps, [1] + [n + 1 for n in ends], ends, where):
+            lost = lost_record(requests, found, dump, first, last)
+            if lost:
+                program = Verdict("FLASH_PROGRAM", False,
+                                  f"{place}, sector 1 no longer held the record of {lost}, "
+                                  "accepted since power-on: it was overwritten, or erased "
+                                  "before the sector was full")
+                break
     return [stored, program, wear]
 
 

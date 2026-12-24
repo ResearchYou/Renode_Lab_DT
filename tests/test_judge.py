@@ -30,16 +30,28 @@ def host_log(requests=REQUESTS, stop=None, answers=None) -> str:
     return "".join(f"12:00:00.1234 [INFO] mockUsb: MOCK_USB_HOST: {line}\n" for line in lines)
 
 
+def record(count: int) -> bytes:
+    """The record the token writes after request `count`."""
+    counter = sum(r.is_auth and r.expected == "OK" for r in REQUESTS[:count])
+    pairs = b"".join(struct.pack("<I", r.nonce) + r.challenge for r in ts.ring_after(REQUESTS, count))
+    return (judge.RECORD_MAGIC + struct.pack("<I", counter) + bytes(8) + pairs).ljust(308, b"\0")
+
+
 def sector(count: int) -> bytes:
-    data = b"".join(struct.pack("<I", r.nonce) + r.challenge for r in ts.ring_after(REQUESTS, count))
+    """Sector 1 after request `count`: compacted at boot, one record per AUTH since then."""
+    boot = max([0] + [n for n in (6, 20) if n < count])
+    data = record(boot) if boot else b""
+    data += b"".join(record(n) for n in range(boot + 1, count + 1)
+                     if REQUESTS[n - 1].is_auth and REQUESTS[n - 1].expected == "OK")
     return data + b"\xff" * (judge.SECTOR_SIZE - len(data))
 
 
 def flash(erases=(1, 1, 1), extra_words=0) -> tuple[str, str]:
     console, log = "", ""
     for i, count in enumerate((6, 20, 28)):
-        words = len(ts.ring_after(REQUESTS, count)) * 9
-        console += dump_text(i + 1, sector(count))
+        data = sector(count)
+        words = sum(data[at:at + 4] != b"\xff" * 4 for at in range(0, len(data), 4))
+        console += dump_text(i + 1, data)
         log += ERASE * erases[i] + PROGRAM * (words + extra_words) + f"mark {i + 1}\n"
     return console, log
 
@@ -123,6 +135,16 @@ def test_wear_limit_is_two_erases_per_power_up():
 def test_one_word_programmed_twice_fails():
     console, log = flash(extra_words=1)
     assert "programmed twice" in failed(console=console, control=log)["FLASH_PROGRAM"]
+
+
+def test_an_overwritten_record_fails_even_if_the_driver_did_not_see_it():
+    """The word counts agree here: a store past the driver leaves no FLASH_CR write."""
+    console, log = flash()
+    only_newest = record(6) + b"\xff" * (judge.SECTOR_SIZE - 308)
+    console = dump_text(1, only_newest) + console[console.index("YK-FLASH-BEGIN 2"):]
+    log = ERASE + PROGRAM * 77 + log[log.index("mark 1"):]
+    out = failed(console=console, control=log)
+    assert list(out) == ["FLASH_PROGRAM"] and "AUTH_FIRST (counter 1)" in out["FLASH_PROGRAM"]
 
 
 def test_a_sector_that_was_never_erased_fails():
