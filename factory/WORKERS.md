@@ -39,10 +39,13 @@ lab build . --image renode-lab/<scenario>:<tag>
   hour for room; `--timeout` only counts once it is created. `status: error:quota` (exit
   code 2), or `status: timeout` with `container_started: null`, means the run never started:
   repeat it, it is not a result.
-  The namespace also has 22 GiB of memory for everybody, and that fills first: five runs at
-  `--mem 4Gi` shut everybody else out. Read `memory_peak_bytes` in the first run's
-  `metrics.json` and ask for that peak plus about 1 GiB from then on (most scenarios peak
-  between 1.6 and 2.6 GiB, so `--mem 3Gi`), never 4Gi by habit.
+  Memory fills first. The two worker nodes share 22 GiB by request and the control-plane
+  node gives another 6 GiB and 4 CPU (since 25 Dec; a run lands there only when the workers
+  are full, and `metrics.json` says `"spill": true` when it was allowed to): five runs at
+  `--mem 4Gi` used to shut everybody else out. The default is now `--cpu 2 --mem 3Gi`. Read
+  `memory_peak_bytes` in the first run's `metrics.json` and ask for that peak plus about
+  1 GiB from then on (most scenarios peak between 1.6 and 2.6 GiB; PressGuard 3.0, a HALO
+  matrix pod 3.6 to 3.9), never 4Gi by habit.
   Runs of persona sessions (ids `p-...`) go first: while one waits for room your run waits too,
   also when the free room would fit it. The message names the run that is ahead.
 - An upload must stay under about 700 KB packed. `build/`, `.git`, `output/` and `lab-runs/`
