@@ -2,6 +2,9 @@
 # Build the SkyPatch gateway and station firmware, make the images, write the winter .resc
 # (three stations, plan offers, the st-A/st-B/st-C power cuts and the final flash dumps) and
 # run Renode (sp-06). STATION=teststation (default) or STATION=reference (sp-09).
+# Cut knobs (environment, read by gen_resc_run.py): SP_CUT_A_PCT (default 40),
+# SP_CUT_B_MS (default 0, after st-B's first trial HELLO), SP_CUT_C_MS (default 2, after
+# st-C's RESULT ok).
 #
 #     STATION=reference bash trusted/tools/run_winter.sh
 #
@@ -105,6 +108,7 @@ if [ "${WINTER_HOOK_ONLY:-1}" = 1 ]; then
 else
     GEN_ARGS+=(--slice-ms "${WINTER_SLICE_MS:-1}")
 fi
+echo "cut_params A_PCT=${SP_CUT_A_PCT:-40} B_MS=${SP_CUT_B_MS:-0} C_MS=${SP_CUT_C_MS:-2}"
 python3 "$TOOLS/gen_resc_run.py" "${GEN_ARGS[@]}" >/dev/null
 
 rc=0

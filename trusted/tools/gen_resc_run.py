@@ -9,10 +9,12 @@ and gateway n3 on the radio hub, plus an IronPython driver embedded in the .resc
   * the plan table offers v2 (image 3, v2-b, target slot B) to every station at 5 s and then
     every 4 s (29 entries, station 0 = all stations) so a station that was reset gets the
     offer again and resumes from its flash progress marker;
-  * power cut of st-A at the first gateway rx GET whose offset is past 40 % of the image
-    (logged `DRV t=<us> CUT st=1 reason=durable-40 off=<off>`);
-  * power cut of st-C 2 ms after its rx RESULT ok frame (`DRV ... CUT st=3 reason=commit`);
-  * power cut of st-B at 40 s (`DRV ... CUT st=2 reason=trial`);
+  * power cut of st-A at the first gateway rx GET whose offset is past SP_CUT_A_PCT % of
+    the image (default 40; logged `DRV t=<us> CUT st=1 reason=durable-40 off=<off>`);
+  * power cut of st-C SP_CUT_C_MS ms after its rx RESULT ok frame (default 2;
+    `DRV ... CUT st=3 reason=commit`);
+  * power cut of st-B SP_CUT_B_MS ms after its first trial HELLO (default 0; reference) or
+    at 40 s for the test station (`DRV ... CUT st=2 reason=trial`);
   * each cut writes the cut time to flash sector 4 for the fresh boot's timeline, then
     `mach set nX; machine Reset` (the reset macro reloads the ELF and keeps flash);
   * at 120 s it reads each station's journal sectors 1-2 (0x08004000, 0x08008000) and the
@@ -27,6 +29,7 @@ the generated sp_hook.py module (the default of run_winter.sh).
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -48,10 +51,10 @@ SECONDS = 120.0
 OFFER_START_MS = 5000
 OFFER_PERIOD_MS = 4000
 IMAGE_SIZE = 32768
-CUT_A_FRACTION = 0.40
-CUT_A_MAX_FRACTION = 0.45
-CUT_B_US = 40_000_000
+CUT_A_PCT = 40
+CUT_B_DELAY_US = 0
 CUT_C_DELAY_US = 2000
+CUT_B_US = 40_000_000
 BOOT_TIME_MAGIC = 0x53504254
 BOOT_TIME_ADDR = 0x08010000
 DUMPS = (
@@ -84,12 +87,28 @@ def plan_lines(seconds: float = SECONDS, reference: bool = False) -> list[str]:
             for i, w in enumerate(words)]
 
 
-def cut_a_triggered(offset: int, image_size: int = IMAGE_SIZE) -> bool:
-    """True at the first GET past 40 % of the image (and inside the 40-45 % window)."""
+def cut_a_triggered(offset: int, image_size: int = IMAGE_SIZE,
+                    pct: int = CUT_A_PCT) -> bool:
+    """True at the first GET whose offset is past pct % of the image."""
     if image_size <= 0:
         return False
-    return (offset * 100 >= CUT_A_FRACTION * 100 * image_size
-            and offset <= CUT_A_MAX_FRACTION * image_size)
+    return offset * 100 >= pct * image_size
+
+
+def cut_params(env: dict[str, str] | None = None) -> tuple[int, int, int]:
+    """Read SP_CUT_A_PCT (default 40), SP_CUT_B_MS (default 0), SP_CUT_C_MS (default 2)."""
+    source = os.environ if env is None else env
+    try:
+        pct = int(source.get("SP_CUT_A_PCT", str(CUT_A_PCT)))
+        b_ms = int(source.get("SP_CUT_B_MS", str(CUT_B_DELAY_US // 1000)))
+        c_ms = int(source.get("SP_CUT_C_MS", str(CUT_C_DELAY_US // 1000)))
+    except ValueError as exc:
+        raise SystemExit(f"cut parameters must be integers: {exc}")
+    if not 0 < pct <= 100:
+        raise SystemExit(f"SP_CUT_A_PCT must be in 1..100 (got {pct})")
+    if b_ms < 0 or c_ms < 0:
+        raise SystemExit(f"cut delays must be >= 0 (got B={b_ms}, C={c_ms})")
+    return pct, b_ms * 1000, c_ms * 1000
 
 
 def load_image_lines(image_dir: Path) -> list[str]:
@@ -102,7 +121,9 @@ def load_image_lines(image_dir: Path) -> list[str]:
     return lines
 
 
-def hook_module_source(seconds: float = SECONDS, reference: bool = False) -> str:
+def hook_module_source(seconds: float = SECONDS, reference: bool = False,
+                       cut_a_pct: int = CUT_A_PCT, cut_b_delay_us: int = CUT_B_DELAY_US,
+                       cut_c_delay_us: int = CUT_C_DELAY_US) -> str:
     """Self-contained IronPython module imported by the gateway-line hook in hook-only mode."""
     dumps = ", ".join(
         "(%r, 0x%08X, %d)" % (label, addr, size) for label, addr, size in DUMPS
@@ -114,10 +135,11 @@ MON = None
 DRV = None
 TOTAL_US = %(total)d
 IMAGE_SIZE = %(image_size)d
-CUT_A_FRACTION = %(cut_a)r
-CUT_A_MAX_FRACTION = %(cut_a_max)r
+CUT_A_PCT = %(cut_a_pct)d
 CUT_B_US = %(cut_b)d
+CUT_B_DELAY_US = %(cut_b_delay)d
 CUT_C_DELAY_US = %(cut_c_delay)d
+STEP_US = 1000
 REFERENCE = %(reference)r
 BOOT_TIME_ADDR = 0x%(boot_addr)08X
 BOOT_TIME_MAGIC = 0x%(boot_magic)08X
@@ -127,6 +149,8 @@ image_size = IMAGE_SIZE
 cut_a_done = False
 cut_b_done = False
 cut_c_done = False
+cut_b_at = None
+cut_c_at = None
 
 def _dur(us):
     s, us2 = divmod(int(us), 1000000)
@@ -142,7 +166,7 @@ def _cut(st, reason, t_us, off=None):
     MON.Parse("machine Reset")
 
 def hook_line(line):
-    global now_us, image_size, cut_a_done, cut_b_done, cut_c_done
+    global now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_b_at, cut_c_at
     parts = line.split()
     if len(parts) < 5 or parts[0] != "GW" or not parts[1].startswith("t="):
         return
@@ -160,25 +184,29 @@ def hook_line(line):
                 fields[k] = int(v)
             except ValueError:
                 fields[k] = v
-    if t_us > now_us:
-        now_us = t_us
     if "size" in fields and isinstance(fields["size"], int) and fields["size"] > 0:
         image_size = fields["size"]
     if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
         off = fields.get("off", 0)
-        if (off * 100 >= int(CUT_A_FRACTION * 100) * image_size
-                and off <= CUT_A_MAX_FRACTION * image_size):
-            _cut(1, "durable-40", t_us, off)
+        if off * 100 >= CUT_A_PCT * image_size:
+            _cut(1, "durable-%%d" %% CUT_A_PCT, t_us, off)
             cut_a_done = True
     if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \
-            and fields.get("code") == 0 and not cut_c_done:
-        _cut(3, "commit", t_us)
-        cut_c_done = True
+            and fields.get("code") == 0 and not cut_c_done and cut_c_at is None:
+        if CUT_C_DELAY_US == 0:
+            _cut(3, "commit", t_us)
+            cut_c_done = True
+        else:
+            cut_c_at = t_us + CUT_C_DELAY_US
     if REFERENCE:
         if direction == "rx" and ftype == "HELLO" and fields.get("st") == 2 \
-                and fields.get("slot") == 1 and fields.get("ver") == 2 and not cut_b_done:
-            _cut(2, "trial", t_us)
-            cut_b_done = True
+                and fields.get("slot") == 1 and fields.get("ver") == 2 \
+                and not cut_b_done and cut_b_at is None:
+            if CUT_B_DELAY_US == 0:
+                _cut(2, "trial", t_us)
+                cut_b_done = True
+            else:
+                cut_b_at = t_us + CUT_B_DELAY_US
     elif not cut_b_done and t_us >= CUT_B_US:
         _cut(2, "trial", t_us)
         cut_b_done = True
@@ -194,6 +222,7 @@ def _dump(flwriter):
 
 def run(monitor, drv_path, flash_path):
     global MON, DRV, now_us, image_size, cut_a_done, cut_b_done, cut_c_done
+    global cut_b_at, cut_c_at
     MON = monitor
     DRV = StreamWriter(drv_path, False)
     DRV.AutoFlush = True
@@ -204,7 +233,25 @@ def run(monitor, drv_path, flash_path):
     cut_a_done = False
     cut_b_done = False
     cut_c_done = False
-    MON.Parse('emulation RunFor "' + _dur(TOTAL_US) + '"')
+    cut_b_at = None
+    cut_c_at = None
+    while now_us < TOTAL_US:
+        delta = STEP_US
+        for due in (cut_b_at, cut_c_at):
+            if due is not None and due > now_us and now_us + delta > due:
+                delta = due - now_us
+        if now_us + delta > TOTAL_US:
+            delta = TOTAL_US - now_us
+        if delta <= 0:
+            delta = 1
+        MON.Parse('emulation RunFor "' + _dur(delta) + '"')
+        now_us += delta
+        if cut_b_at is not None and not cut_b_done and now_us >= cut_b_at:
+            _cut(2, "trial", cut_b_at)
+            cut_b_done = True
+        if cut_c_at is not None and not cut_c_done and now_us >= cut_c_at:
+            _cut(3, "commit", cut_c_at)
+            cut_c_done = True
     print("WINTER-DRV emulation done now_us=%%d" %% now_us)
     _dump(flw)
     print("WINTER-DRV dump done")
@@ -212,14 +259,16 @@ def run(monitor, drv_path, flash_path):
     flw.Close()
 ''' % {
         "total": int(seconds * 1_000_000), "image_size": IMAGE_SIZE,
-        "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
-        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US, "reference": reference,
+        "cut_a_pct": cut_a_pct, "cut_b": CUT_B_US, "cut_b_delay": cut_b_delay_us,
+        "cut_c_delay": cut_c_delay_us, "reference": reference,
         "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
     }
 
 
 def driver_script(out_dir: Path, seconds: float = SECONDS, slice_ms: float = 1.0,
-                  hook_only: bool = False, reference: bool = False) -> str:
+                  hook_only: bool = False, reference: bool = False,
+                  cut_a_pct: int = CUT_A_PCT, cut_b_delay_us: int = CUT_B_DELAY_US,
+                  cut_c_delay_us: int = CUT_C_DELAY_US) -> str:
     """IronPython driver embedded in the .resc (Renode's python command is IronPython 2.7)."""
     drv = str((out_dir / "driver.log").resolve())
     fl = str((out_dir / "flash.txt").resolve())
@@ -238,9 +287,9 @@ TOTAL_US = %(total)d
 STEP_US = %(step)d
 HOOK_ONLY = %(hook_only)r
 IMAGE_SIZE = %(image_size)d
-CUT_A_FRACTION = %(cut_a)r
-CUT_A_MAX_FRACTION = %(cut_a_max)r
+CUT_A_PCT = %(cut_a_pct)d
 CUT_B_US = %(cut_b)d
+CUT_B_DELAY_US = %(cut_b_delay)d
 CUT_C_DELAY_US = %(cut_c_delay)d
 REFERENCE = %(reference)r
 BOOT_TIME_ADDR = 0x%(boot_addr)08X
@@ -295,7 +344,7 @@ def _parse_gw(line):
 def hook_line(line):
     # Called from the gateway UART2 AddLineHook during a single RunFor: cut immediately on
     # the same gateway condition as the sliced driver. No emulation slicing, no hook.log.
-    global now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_c_at
+    global now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_b_at, cut_c_at
     parsed = _parse_gw(line)
     if parsed is None:
         return
@@ -306,25 +355,32 @@ def hook_line(line):
         image_size = fields["size"]
     if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
         off = fields.get("off", 0)
-        if (off * 100 >= int(CUT_A_FRACTION * 100) * image_size
-                and off <= CUT_A_MAX_FRACTION * image_size):
-            _cut(HOOK_DRV, 1, "durable-40", t_us if t_us is not None else now_us, off)
+        if off * 100 >= CUT_A_PCT * image_size:
+            _cut(HOOK_DRV, 1, "durable-%%d" %% CUT_A_PCT,
+                 t_us if t_us is not None else now_us, off)
             cut_a_done = True
     if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \
-            and fields.get("code") == 0 and not cut_c_done:
-        _cut(HOOK_DRV, 3, "commit", t_us if t_us is not None else now_us)
-        cut_c_done = True
+            and fields.get("code") == 0 and not cut_c_done and cut_c_at is None:
+        if CUT_C_DELAY_US == 0:
+            _cut(HOOK_DRV, 3, "commit", t_us if t_us is not None else now_us)
+            cut_c_done = True
+        else:
+            cut_c_at = (t_us if t_us is not None else now_us) + CUT_C_DELAY_US
     if REFERENCE:
         if direction == "rx" and ftype == "HELLO" and fields.get("st") == 2 \
-                and fields.get("slot") == 1 and fields.get("ver") == 2 and not cut_b_done:
-            _cut(HOOK_DRV, 2, "trial", t_us if t_us is not None else now_us)
-            cut_b_done = True
+                and fields.get("slot") == 1 and fields.get("ver") == 2 \
+                and not cut_b_done and cut_b_at is None:
+            if CUT_B_DELAY_US == 0:
+                _cut(HOOK_DRV, 2, "trial", t_us if t_us is not None else now_us)
+                cut_b_done = True
+            else:
+                cut_b_at = (t_us if t_us is not None else now_us) + CUT_B_DELAY_US
     elif not cut_b_done and t_us is not None and t_us >= CUT_B_US:
         _cut(HOOK_DRV, 2, "trial", t_us)
         cut_b_done = True
 
 def run_hook_only():
-    global HOOK_DRV, now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_c_at
+    global HOOK_DRV, now_us, image_size, cut_a_done, cut_b_done, cut_c_done, cut_b_at, cut_c_at
     HOOK_DRV = StreamWriter(DRV_PATH, False)
     HOOK_DRV.AutoFlush = True
     flw = StreamWriter(FLASH_PATH, False)
@@ -334,6 +390,8 @@ def run_hook_only():
     cut_a_done = False
     cut_b_done = False
     cut_c_done = False
+    cut_b_at = None
+    cut_c_at = None
     monitor.Parse('emulation RunFor "' + _dur(TOTAL_US) + '"')
     print("WINTER-DRV emulation done now_us=%%d" %% now_us)
     _dump(flw)
@@ -354,6 +412,7 @@ def winter_run():
     cut_a_done = False
     cut_b_done = False
     cut_c_done = False
+    cut_b_at = None
     cut_c_at = None
     pending_a_off = None
     print("WINTER-DRV start total_us=%%d" %% TOTAL_US)
@@ -361,8 +420,9 @@ def winter_run():
         delta = STEP_US
         if now_us + delta > TOTAL_US:
             delta = TOTAL_US - now_us
-        if cut_c_at is not None and not cut_c_done and now_us + delta > cut_c_at:
-            delta = cut_c_at - now_us if cut_c_at > now_us else 0
+        for due in (cut_b_at, cut_c_at):
+            if due is not None and now_us + delta > due:
+                delta = due - now_us if due > now_us else 0
         if delta > 0:
             monitor.Parse('emulation RunFor "' + _dur(delta) + '"')
             now_us += delta
@@ -394,22 +454,31 @@ def winter_run():
                 image_size = fields["size"]
             if direction == "rx" and ftype == "GET" and fields.get("st") == 1 and not cut_a_done:
                 off = fields.get("off", 0)
-                if (off * 100 >= int(CUT_A_FRACTION * 100) * image_size
-                        and off <= CUT_A_MAX_FRACTION * image_size):
+                if off * 100 >= CUT_A_PCT * image_size:
                     pending_a_off = off
             if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \\
                     and fields.get("code") == 0 and cut_c_at is None:
-                cut_c_at = now_us + CUT_C_DELAY_US
+                if CUT_C_DELAY_US == 0:
+                    _cut(drv, 3, "commit", now_us)
+                    cut_c_done = True
+                else:
+                    cut_c_at = now_us + CUT_C_DELAY_US
             if REFERENCE and direction == "rx" and ftype == "HELLO" \\
                     and fields.get("st") == 2 and fields.get("slot") == 1 \\
-                    and fields.get("ver") == 2 and not cut_b_done:
-                cut_b_done = True
-                _cut(drv, 2, "trial", now_us)
+                    and fields.get("ver") == 2 and not cut_b_done and cut_b_at is None:
+                if CUT_B_DELAY_US == 0:
+                    _cut(drv, 2, "trial", now_us)
+                    cut_b_done = True
+                else:
+                    cut_b_at = now_us + CUT_B_DELAY_US
         if pending_a_off is not None and not cut_a_done:
-            _cut(drv, 1, "durable-40", now_us, pending_a_off)
+            _cut(drv, 1, "durable-%%d" %% CUT_A_PCT, now_us, pending_a_off)
             cut_a_done = True
+        if cut_b_at is not None and not cut_b_done and now_us >= cut_b_at:
+            _cut(drv, 2, "trial", cut_b_at)
+            cut_b_done = True
         if cut_c_at is not None and not cut_c_done and now_us >= cut_c_at:
-            _cut(drv, 3, "commit", now_us)
+            _cut(drv, 3, "commit", cut_c_at)
             cut_c_done = True
         if not REFERENCE and not cut_b_done and now_us >= CUT_B_US:
             _cut(drv, 2, "trial", now_us)
@@ -423,15 +492,17 @@ def winter_run():
 ''' % {
         "drv": drv, "fl": fl, "hook": hook, "total": int(seconds * 1_000_000),
         "step": step, "hook_only": bool(hook_only), "image_size": IMAGE_SIZE,
-        "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
-        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US, "reference": reference,
+        "cut_a_pct": cut_a_pct, "cut_b": CUT_B_US, "cut_b_delay": cut_b_delay_us,
+        "cut_c_delay": cut_c_delay_us, "reference": reference,
         "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
     }
 
 def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
                  stations: int = 3, seconds: float = SECONDS, quantum: float = QUANTUM_S,
                  serial_execution: bool = True, slice_ms: float = 1.0,
-                 hook_only: bool = False, reference: bool = False) -> Resc:
+                 hook_only: bool = False, reference: bool = False,
+                 cut_a_pct: int = CUT_A_PCT, cut_b_delay_us: int = CUT_B_DELAY_US,
+                 cut_c_delay_us: int = CUT_C_DELAY_US) -> Resc:
     out_dir.mkdir(parents=True, exist_ok=True)
     script = Resc()
     script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
@@ -480,12 +551,14 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
     if serial_execution:
         script.serial_execution()
     script.raw('set winter_driver """')
-    script.raw(driver_script(out_dir, seconds, slice_ms, hook_only, reference).rstrip("\n"))
+    script.raw(driver_script(out_dir, seconds, slice_ms, hook_only, reference,
+                             cut_a_pct, cut_b_delay_us, cut_c_delay_us).rstrip("\n"))
     script.raw('"""')
     script.raw("python $winter_driver")
     script.mach_set("n3")
     if hook_only:
-        (out_dir / "sp_hook.py").write_text(hook_module_source(seconds, reference))
+        (out_dir / "sp_hook.py").write_text(
+            hook_module_source(seconds, reference, cut_a_pct, cut_b_delay_us, cut_c_delay_us))
         script.raw(f'python "import sys; sys.path.insert(0, {str(out_dir)!r})"')
         script.raw('python "import sp_hook"')
         script.raw('sysbus.usart2 AddLineHook "GW t=" "import sp_hook; sp_hook.hook_line(line)"')
@@ -515,6 +588,7 @@ def main() -> int:
     ap.add_argument("--reference", action="store_true",
                     help="reference stations (bootloader ELF + v1-a slot image) and reference cuts")
     args = ap.parse_args()
+    cut_a_pct, cut_b_delay_us, cut_c_delay_us = cut_params()
     if args.seconds <= 0:
         ap.error("--seconds must be positive")
     for name, path in (("--gateway", args.gateway), ("--station", args.station)):
@@ -526,7 +600,9 @@ def main() -> int:
         (out / name).write_text("")
     script = build_script(args.gateway.resolve(), args.station.resolve(), args.images.resolve(),
                           out, args.stations, args.seconds, slice_ms=args.slice_ms,
-                          hook_only=args.hook_only, reference=args.reference)
+                          hook_only=args.hook_only, reference=args.reference,
+                          cut_a_pct=cut_a_pct, cut_b_delay_us=cut_b_delay_us,
+                          cut_c_delay_us=cut_c_delay_us)
     path = script.write(out / "winter.resc")
     print(path)
     return 0

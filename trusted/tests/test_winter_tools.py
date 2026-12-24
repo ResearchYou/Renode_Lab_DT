@@ -35,13 +35,24 @@ def _script(tmp_path: Path) -> str:
     return GEN.build_script(gw, ts, images, tmp_path / "run", 3).text()
 
 
-def test_cut_a_trigger_is_first_get_past_40_and_within_45_percent() -> None:
+def test_cut_a_trigger_is_first_get_past_40_percent() -> None:
     assert GEN.IMAGE_SIZE == 32768
     assert GEN.cut_a_triggered(0, IMAGE_SIZE) is False
     assert GEN.cut_a_triggered(12992, IMAGE_SIZE) is False  # 39.65 %
     assert GEN.cut_a_triggered(13456, IMAGE_SIZE) is True   # 41.06 %
     assert GEN.cut_a_triggered(14384, IMAGE_SIZE) is True   # 43.90 %
-    assert GEN.cut_a_triggered(14848, IMAGE_SIZE) is False  # 45.31 %
+    assert GEN.cut_a_triggered(14848, IMAGE_SIZE) is True   # 45.31 %
+    assert GEN.cut_a_triggered(31088, IMAGE_SIZE, 97) is False  # 94.87 %
+    assert GEN.cut_a_triggered(32112, IMAGE_SIZE, 97) is True   # 98.00 %
+    assert GEN.cut_a_triggered(3248, IMAGE_SIZE, 10) is False   # 9.91 %
+    assert GEN.cut_a_triggered(3712, IMAGE_SIZE, 10) is True    # 11.33 %
+
+
+def test_cut_params_from_environment() -> None:
+    assert GEN.cut_params({}) == (40, 0, 2000)
+    assert GEN.cut_params({"SP_CUT_A_PCT": "97", "SP_CUT_B_MS": "900",
+                           "SP_CUT_C_MS": "0"}) == (97, 900000, 0)
+    assert GEN.cut_params({"SP_CUT_C_MS": "40"}) == (40, 0, 40000)
 
 
 def test_plan_has_repeated_offers_for_resume() -> None:
@@ -56,9 +67,10 @@ def test_generated_resc_has_three_stations_cuts_and_dump_commands(tmp_path: Path
     script = _script(tmp_path)
     assert script.count('mach create "n') == 4  # n3 gateway + n0..n2
     assert 'connector Connect sysbus.usart3 radio' in script
-    # cut conditions: st-A past 40 %, st-B at 40 s, st-C 2 ms after RESULT ok
-    assert "CUT_A_FRACTION = 0.4" in script
+    # cut conditions: st-A past SP_CUT_A_PCT % (default 40), st-B delay 0, st-C delay 2 ms
+    assert "CUT_A_PCT = 40" in script
     assert "CUT_B_US = 40000000" in script
+    assert "CUT_B_DELAY_US = 0" in script
     assert "CUT_C_DELAY_US = 2000" in script
     assert 'ftype == "RESULT"' in script and 'fields.get("st") == 3' in script
     assert 'ftype == "GET"' in script and 'fields.get("st") == 1' in script
@@ -93,3 +105,10 @@ def test_driver_slice_and_hook_only_generation(tmp_path: Path) -> None:
     hook_py = (tmp_path / "runh" / "sp_hook.py").read_text()
     assert "def hook_line(line):" in hook_py
     assert 'MON.Parse("machine Reset")' in hook_py
+    assert "CUT_A_PCT = 40" in hook_py and "CUT_B_DELAY_US = 0" in hook_py
+    assert "CUT_C_DELAY_US = 2000" in hook_py and "STEP_US = 1000" in hook_py
+    custom = GEN.build_script(gw, ts, images, tmp_path / "runc", 3, hook_only=True,
+                              reference=True, cut_a_pct=97, cut_b_delay_us=900000,
+                              cut_c_delay_us=40000).text()
+    assert "CUT_A_PCT = 97" in custom and "CUT_B_DELAY_US = 900000" in custom
+    assert "CUT_C_DELAY_US = 40000" in custom
