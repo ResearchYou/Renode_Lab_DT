@@ -497,6 +497,15 @@ static void tick(struct k_timer *timer)
 	pack_inputs.dis_limit_a = (double)dis / PACK_CURRENT_DA_SCALE;
 	pack_inputs.chg_limit_a = (double)chg / PACK_CURRENT_DA_SCALE;
 	pack_step(&pack_state, &pack_params, &pack_inputs);
+	{
+		/* Trusted replay event: the contactor state, limits and true pack current this
+		 * step actually applied, stamped with the physics tick of that step. */
+		char atext[80];
+
+		snprintk(atext, sizeof(atext), "APPLY tick=%u c=%u dis=%u chg=%u i=%d", phys_tick,
+			 st, dis, chg, (int)pack_current_da(&pack_state));
+		log_line(atext);
+	}
 	pv = pack_voltage_10mv(&pack_state);
 	bus = (uint32_t)atomic_get(&bus_10mv);
 	if (phys_tick % 100 == 0) {

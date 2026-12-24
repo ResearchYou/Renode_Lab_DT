@@ -160,6 +160,9 @@ static void balance_command(const struct chain_frame *fr)
 	}
 	mask = fr->payload[0] & 0x0Fu;
 	duration = fr->payload[1];
+	/* The physics thread logs and steps the applied mask under display_mutex; take the same
+	 * lock so a SET_BALANCE cannot change the mask between the BLEED log line and pack_step. */
+	k_mutex_lock(&display_mutex, K_FOREVER);
 	if (__builtin_popcount(mask) > 2) {
 		memset(balance_masks, 0, sizeof(balance_masks));
 		balance_until = 0;
@@ -168,6 +171,7 @@ static void balance_command(const struct chain_frame *fr)
 		if (fr->addr == node_addr) {
 			send_error(fr->cmd, ERR_BALANCE_LIMIT);
 		}
+		k_mutex_unlock(&display_mutex);
 		return;
 	}
 	if (fr->addr >= 1 && fr->addr <= PACK_MODULES) {
@@ -181,6 +185,7 @@ static void balance_command(const struct chain_frame *fr)
 		rsp[1] = duration;
 		send_response(fr->cmd, rsp, 2);
 	}
+	k_mutex_unlock(&display_mutex);
 }
 
 static bool f9_skip_snapshot(uint32_t rx_us);

@@ -160,6 +160,7 @@ class Sim:
         dis_da, chg_da = 600, 120
         forced = sorted(self.forced_balance, key=lambda item: item[0])
         forced_i = 0
+        last_bleed = [0, 0, 0, 0]
         for k in range(TICKS):
             t_us = k * STEP_US
             # the policy acts on the state before this step (as pack_sim.py does)
@@ -179,6 +180,11 @@ class Sim:
                 if mask == 0:
                     self.bleed.pop(module - 1)
             inp.bleed_mask = [self.bleed.get(m, 0) for m in range(4)]
+            for m in range(4):
+                if inp.bleed_mask[m] != last_bleed[m]:
+                    self.add(m + 1, t_us, f"BLEED tick={k} mask={inp.bleed_mask[m]} "
+                                           f"until={self.bleed_until.get(m, 0)}")
+                    last_bleed[m] = inp.bleed_mask[m]
             self.add(PDU, t_us, f"PHYS tick={k} c=2 dis={dis_da} chg={chg_da}")
             phy = (k.to_bytes(4, "big") + bytes([2]) + dis_da.to_bytes(2, "big")
                    + chg_da.to_bytes(2, "big"))
@@ -187,6 +193,8 @@ class Sim:
                 self.add(unit, t_us, f"RX PHY t_us={t_us} {phy_hex}")
             pack_ref.pack_step(state, params, inp)
             tick = state.tick
+            self.add(PDU, t_us, f"APPLY tick={k} c=2 dis={dis_da} chg={chg_da} "
+                                f"i={pack_ref.pack_current_da(state)}")
             row = {"tick": tick, "t": tick * pack_ref.PACK_DT, "v": list(state.v),
                    "temp": list(state.temp), "soc": pack_ref.pack_true_soc(state),
                    "current": state.current, "current_da": pack_ref.pack_current_da(state),
@@ -356,3 +364,69 @@ def test_balancing_fails_with_three_cells(tmp_path: Path) -> None:
     sim = Sim("good", no_balance=True, forced_balance=[(1300, 2, 0x7, 30), (1300, 4, 0x1, 30)])
     ok, detail = run("balancing", sim.write(tmp_path))
     assert not ok and "more than 2" in detail
+
+def _write_raw(directory: Path, rows: dict[int, list[str]]) -> dict[int, list[check_bms.Event]]:
+    for unit in (1, 2, 3, 4, 5):
+        (directory / f"n{unit}.log").write_text("\n".join(rows.get(unit, [])) + "\n")
+    return check_bms.load(directory)
+
+
+def test_replay_follows_cmu_bleed_events_not_frame_times(tmp_path: Path) -> None:
+    # The SET_BALANCE frame arrives just before tick 5, which the old frame-time heuristic
+    # would place at tick 5; the CMU's own BLEED line says it actually applied the mask from
+    # tick 7. The TRUTH line at tick 10 matches the CMU (7), not the frame heuristic (5).
+    rows: dict[int, list[str]] = {u: [] for u in (1, 2, 3, 4, 5)}
+    inputs = {k: (2, 600, 120) for k in range(25)}
+    params = pack_ref.pack_default_params()
+    state = pack_ref.pack_init(params)
+    inp = pack_ref.PackInputs(contactor=2, dis_limit_a=60.0, chg_limit_a=12.0,
+                              bleed_mask=[0, 0, 0, 0])
+    for k in range(25):
+        rows[5].append(f"PHYS tick={k} c=2 dis=600 chg=120")
+        if k == 7:
+            inp.bleed_mask[1] = 0x1
+        pack_ref.pack_step(state, params, inp)
+        if state.tick % 10 == 0:
+            unit = 2
+            mv = [pack_ref.pack_cell_mv(state, (unit - 1) * 4 + n) for n in range(4)]
+            dc = [pack_ref.pack_temp_dc(state, unit - 1, s) for s in range(2)]
+            rows[unit].append(f"TRUTH tick={state.tick} mv={mv[0]} {mv[1]} {mv[2]} {mv[3]} "
+                              f"dc={dc[0]} {dc[1]}")
+            for other in (1, 3, 4):
+                ostate = pack_ref.pack_init(params)
+                oinp = pack_ref.PackInputs(contactor=2, dis_limit_a=60.0, chg_limit_a=12.0)
+                # only unit 2 has a nonzero copy mask in this constructed log; the other
+                # TRUTH lines are not present, so their copies are never cross-checked
+                del ostate, oinp
+    rows[2].append(f"RX UP t_us=49000 {frame_hex(0x05, bytes([0x1, 0x0A]), addr=2)}")
+    rows[2].append("BLEED tick=7 mask=1 until=17")
+    rows[2].append("BLEED tick=17 mask=0 until=0")
+    logs = _write_raw(tmp_path, rows)
+    state_out = check_bms.truth_state(logs)
+    assert not state_out["mismatches"], state_out["mismatches"]
+    assert state_out["ticks"]
+
+
+def test_replay_mismatch_is_infrastructure_error_with_last_events(tmp_path: Path) -> None:
+    rows: dict[int, list[str]] = {u: [] for u in (1, 2, 3, 4, 5)}
+    for k in range(21):
+        rows[5].append(f"PHYS tick={k} c=0 dis=600 chg=120")
+    rows[1] += [
+        "FAULT F4 start t=50000",
+        "FAULT F4 start t=80000",
+        "FAULT F4 start t=90000",
+        "TRUTH tick=10 mv=1234 1234 1234 1234 dc=250 250",
+    ]
+    logs = _write_raw(tmp_path, rows)
+    state = check_bms.truth_state(logs)
+    infra = state["infrastructure_error"]
+    assert infra["tick"] == 10
+    assert abs(infra["time_s"] - 0.10) < 1e-9
+    assert len(infra["last_events"]) == 3
+    assert infra["last_events"][-1] == "n1 FAULT F4 start t=90000"
+    # every physics check reports the infrastructure error and fails no check
+    for name, fn in check_bms.PHYSICS_CHECKS:
+        ok, detail = fn(logs)
+        assert ok and "infrastructure error" in detail, (name, ok, detail)
+        assert "tick=10" in detail and "time=0.10s" in detail, detail
+        assert "n1 FAULT F4 start t=90000" in detail, detail
