@@ -1,0 +1,10 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -402,7 +402,6 @@
+             record_read(slot, &rec);
+             if (!found || rec.counter > newest.counter) {
+                 newest = rec;
+-                active = slot / SECTOR_SLOTS;
+                 found = 1;
+             }
+         }

@@ -1,0 +1,20 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -483,7 +483,6 @@
+         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
+         make_lab_mac(req, auth_counter, rsp->mac);
+         auth_remember(req);
+-        persist_state();
+     } else {
+         token_response_init(rsp, req->seq, rsp_status, auth_counter);
+     }
+@@ -533,6 +532,9 @@
+ 
+     copy_to_words((const uint8_t *)&rsp);
+     MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
++    if (rsp.status == TOKEN_STATUS_OK) {
++        persist_state();
++    }
+ }
+ 
+ int main(void)

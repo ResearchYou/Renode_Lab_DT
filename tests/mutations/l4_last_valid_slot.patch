@@ -1,0 +1,11 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -400,7 +400,7 @@
+     for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+         if (record_valid(slot)) {
+             record_read(slot, &rec);
+-            if (!found || rec.counter > newest.counter) {
++            if (1) {
+                 newest = rec;
+                 active = slot / SECTOR_SLOTS;
+                 found = 1;

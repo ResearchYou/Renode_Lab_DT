@@ -1,0 +1,14 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -409,6 +409,11 @@
+     }
+     if (found) {
+         record_to_state(&newest);
++#if defined(__arm__)
++        flash_erase_sector(1);
++        record_write(0, &newest);
++        active = 0;
++#endif
+     } else {
+         flash_erase_sector(1);
+     }

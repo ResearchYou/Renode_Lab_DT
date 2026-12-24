@@ -1,0 +1,11 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -155,7 +155,7 @@
+     }
+ 
+     /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
++    return replay_count >= TOKEN_REPLAY_WINDOW - 1U && req->nonce < lowest_nonce;
+ }
+ 
+ static void auth_remember(const token_request_t *req)

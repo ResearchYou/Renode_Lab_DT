@@ -1,0 +1,10 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -409,6 +409,7 @@
+     }
+     if (found) {
+         record_to_state(&newest);
++        flash_erase_sector(2U - active);
+     } else {
+         flash_erase_sector(1);
+     }

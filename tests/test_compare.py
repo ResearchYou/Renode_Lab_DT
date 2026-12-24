@@ -7,7 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / "mutations"))
 import compare  # noqa: E402
 
-TABLE = {"in_place": ["flash_program"], "arm_in_place": ["flash_program"], "ring_7": ["ring_holds_eight"]}
+TABLE = {"in_place": ({"flash_program"}, set()), "arm_in_place": ({"flash_program"}, set()),
+         "ring_7": ({"ring_holds_eight"}, set())}
 
 
 def record(base: Path, run: str, *failed: str, void: bool = False) -> None:
@@ -35,4 +36,13 @@ def test_every_run_of_a_mutant_has_to_agree(tmp_path):
 
 def test_the_recorded_yk12_format_still_reads(tmp_path):
     record(tmp_path, "yk12-mut-ring_7", "ring_holds_eight")
-    assert compare.compare({"ring_7": ["ring_holds_eight"]}, tmp_path)[0].startswith("OK ring_7")
+    assert compare.compare({"ring_7": TABLE["ring_7"]}, tmp_path)[0].startswith("OK ring_7")
+
+
+def test_a_level_4_line_allows_the_checks_that_hang_on_the_draw(tmp_path):
+    (tmp_path / "EXPECTED_L4").write_text("# x\nL4 l4_x: always=a,b sometimes=c\n")
+    table = compare.expected_table(tmp_path / "EXPECTED_L4")
+    assert table == {"l4_x": ({"a", "b"}, {"c"})}
+    for run, failed in {"m-l4_x-s1": "ab", "m-l4_x-s2": "abc", "m-l4_x-s3": "ac", "m-l4_x-s4": "abd"}.items():
+        record(tmp_path / "runs", run, *failed)
+    assert [line.split()[0] for line in compare.compare(table, tmp_path / "runs")] == ["OK", "OK", "DIFF", "DIFF"]
