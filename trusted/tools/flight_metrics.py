@@ -236,6 +236,16 @@ def rms_error(rows, t0, t1, setpoint_m):
     return math.sqrt(sum((z_m(r) - setpoint_m) ** 2 for r in window) / len(window))
 
 
+def rms_deviation(rows, t0, t1, setpoint_m):
+    """RMS of the altitude error about the window mean (the oscillatory part)."""
+    window = rows_between(rows, t0, t1)
+    if not window:
+        return None
+    vals = [z_m(r) - setpoint_m for r in window]
+    mean = sum(vals) / len(vals)
+    return math.sqrt(sum((v - mean) ** 2 for v in vals) / len(vals))
+
+
 # Steady-state sub-windows: the last second of each quiet window (transient over).
 HOLD_SS_WINDOWS = ((7.0, 8.0, TAKEOFF_SP_M), (13.0, 14.0, STEP_SP_M),
                    (25.0, 26.0, STEP_SP_M))
@@ -249,19 +259,19 @@ def mean_error(rows, t0, t1, setpoint_m):
 
 
 def measure_hold_accuracy(rows):
-    w1 = rms_error(rows, 5.0, 8.0, TAKEOFF_SP_M)
-    w2 = rms_error(rows, 12.0, 14.0, STEP_SP_M)
-    w3 = rms_error(rows, 22.0, 26.0, STEP_SP_M)
+    w1 = rms_deviation(rows, 5.0, 8.0, TAKEOFF_SP_M)
+    w2 = rms_deviation(rows, 12.0, 14.0, STEP_SP_M)
+    w3 = rms_deviation(rows, 22.0, 26.0, STEP_SP_M)
     vals = [v for v in (w1, w2, w3) if v is not None]
     m1 = mean_error(rows, 7.0, 8.0, TAKEOFF_SP_M)
     m2 = mean_error(rows, 13.0, 14.0, STEP_SP_M)
     m3 = mean_error(rows, 25.0, 26.0, STEP_SP_M)
     means = [abs(v) for v in (m1, m2, m3) if v is not None]
     return {
-        "rms_5_8_m": w1,
-        "rms_12_14_m": w2,
-        "rms_22_26_m": w3,
-        "rms_max_m": max(vals) if vals else None,
+        "rms_dev_5_8_m": w1,
+        "rms_dev_12_14_m": w2,
+        "rms_dev_22_26_m": w3,
+        "rms_dev_max_m": max(vals) if vals else None,
         "mean_7_8_m": m1,
         "mean_13_14_m": m2,
         "mean_25_26_m": m3,
@@ -281,12 +291,11 @@ def measure_gust_rejection(rows):
     dev_row = max(gust, key=lambda r: abs(z_m(r) - STEP_SP_M), default=None)
     max_dev = abs(z_m(dev_row) - STEP_SP_M) if dev_row is not None else None
     recovery = time_to_band_after(rows, GUST_END_S, DROP_T_S, STEP_SP_M)
-    at_19 = rows_between(rows, 19.0, 19.0 + 0.001)
-    err_19 = (z_m(at_19[0]) - STEP_SP_M) if at_19 else None
+    mean_err = mean_error(rows, 18.0, 20.0, STEP_SP_M)
     return {
         "max_dev_m": max_dev,
         "recovery_s": recovery,
-        "err_at_19s_m": err_19,
+        "mean_err_18_20_m": mean_err,
         "max_dev_at_s": dev_row["t_us"] / 1e6 if dev_row is not None else None,
     }
 
@@ -296,12 +305,11 @@ def measure_payload_drop(rows):
     dev_row = max(window, key=lambda r: abs(z_m(r) - STEP_SP_M), default=None)
     max_dev = abs(z_m(dev_row) - STEP_SP_M) if dev_row is not None else None
     recovery = time_to_band_after(rows, DROP_T_S, BROWNOUT_START_S, STEP_SP_M)
-    at_22 = rows_between(rows, DROP_T_S + 2.0, DROP_T_S + 2.001)
-    err_22 = (z_m(at_22[0]) - STEP_SP_M) if at_22 else None
+    mean_err = mean_error(rows, DROP_T_S + 2.0, DROP_T_S + 4.0, STEP_SP_M)
     return {
         "max_dev_m": max_dev,
         "recovery_s": recovery,
-        "err_at_22s_m": err_22,
+        "mean_err_22_24_m": mean_err,
         "max_dev_at_s": dev_row["t_us"] / 1e6 if dev_row is not None else None,
     }
 
@@ -315,8 +323,12 @@ def measure_anti_windup(rows):
     brownout = rows_between(rows, BROWNOUT_START_S, BROWNOUT_END_S)
     min_z = min((z_m(r) for r in brownout), default=None)
     settle = time_to_band_after(rows, BROWNOUT_END_S, SETPOINT_LOW_T_S, STEP_SP_M)
+    # Mean error over the last second before the next set-point change: the
+    # controller must have settled inside the +-0.15 m band by 31.0 s.
+    mean_err = mean_error(rows, 31.0, SETPOINT_LOW_T_S, STEP_SP_M)
     return {
         "overshoot_above_6m_m": overshoot,
+        "mean_err_31_32_m": mean_err,
         "settle_to_band_s": settle,
         "peak_z_m": max_z,
         "brownout_sink_depth_m": (STEP_SP_M - min_z) if min_z is not None else None,
@@ -638,19 +650,20 @@ UNIT_SUFFIX = {
     "rise_10_90_s": "s",
     "settle_to_band_s": "s",
     "z_at_14s_m": "m",
-    "rms_5_8_m": "m",
-    "rms_12_14_m": "m",
-    "rms_22_26_m": "m",
-    "rms_max_m": "m",
+    "rms_dev_5_8_m": "m",
+    "rms_dev_12_14_m": "m",
+    "rms_dev_22_26_m": "m",
+    "rms_dev_max_m": "m",
     "mean_7_8_m": "m",
     "mean_13_14_m": "m",
     "mean_25_26_m": "m",
     "mean_max_abs_m": "m",
     "max_dev_m": "m",
     "recovery_s": "s",
-    "err_at_19s_m": "m",
+    "mean_err_18_20_m": "m",
     "overshoot_above_6m_m": "m",
-    "err_at_22s_m": "m",
+    "mean_err_22_24_m": "m",
+    "mean_err_31_32_m": "m",
     "peak_z_m": "m",
     "brownout_sink_depth_m": "m",
     "max_climb_ms": "m/s",

@@ -28,7 +28,8 @@ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t
 	memset(out, 0, sizeof(*out));
 	out->baro_fault = s->baro_fault;
 	out->touchdown = s->touchdown;
-	out->descent_vz = HEALTH_FAILSAFE_DESCENT_VZ;
+	/* 0.35 m/s: inside the 0.2..0.8 band with margin to the 0.5 m/s touchdown limit. */
+	out->descent_vz = 0.875f * HEALTH_FAILSAFE_DESCENT_VZ;
 
 	if (s->baro_fault) {
 		out->new_fault = 0;
