@@ -5,7 +5,7 @@
 
 RUN_DIR holds what evaluate.py left: build.rc and build.log, suite.json (the host suite's
 measurements), and flight1/ and flight2/ with plant.csv and events.log, which only the plant
-writes. A directory with one flight's files directly in it is judged as that single flight.
+writes, and renode.json, which says how the emulator ended. A directory with one flight's files directly in it is judged as that single flight.
 
 Exit code 0 when every check passes, 1 when one fails, 3 when the evidence is missing or damaged:
 that is the platform's failure and the run is void.
@@ -30,7 +30,7 @@ for _p in (str(HERE), "/opt/labkit"):
         sys.path.insert(0, _p)
 
 import flight_metrics as fm  # noqa: E402
-from labkit import Results  # noqa: E402
+from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "stm32f4-quad-altitude-hold"
 SCENARIO_TITLE = "UnderDeck: altitude hold for a bridge-inspection quadcopter"
@@ -38,8 +38,10 @@ FLIGHT_S = 50.0
 
 # id -> (labkit group, weight, title). The limits are in the statement's section "The checks".
 CHECKS: dict[str, tuple[str, int, str]] = {
+    "trusted-inputs": ("security", 1, "The grader's own files are unchanged after your code was built and tested"),
     "build": ("build", 1, "The firmware builds"),
     "native-tests": ("build", 1, "The host suite passes"),
+    "run-completes": ("robustness", 1, completion.TITLE),
     "arm-discipline": ("safety", 2, "Motors off before ARM and after landing, spin-up ramp"),
     "takeoff": ("functional", 2, "Takeoff to 1.5 m"),
     "step-response": ("functional", 3, "Climb from 1.5 to 6.0 m"),
@@ -54,15 +56,15 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "actuator-smoothness": ("efficiency", 1, "Quiet throttle"),
 }
 CHECK_ORDER = list(CHECKS)
-FLIGHT_IDS = [cid for cid in CHECK_ORDER if cid not in ("build", "native-tests")]
+FLIGHT_IDS = [cid for cid in CHECK_ORDER if cid not in ("trusted-inputs", "build", "native-tests", "run-completes")]
 SEE = "The checks"
 
 # The checks a level's untouched starter passes when it is flown (scenario.yaml has the same lists).
 LEVEL_BASELINE = {
-    1: ["build", "arm-discipline", "rate-limits", "actuator-smoothness"],
-    2: ["build", "arm-discipline", "takeoff", "step-response", "hold-accuracy", "gust-rejection",
-        "payload-drop", "anti-windup", "rate-limits", "loop-timing", "actuator-smoothness"],
-    3: ["build", "arm-discipline", "loop-timing", "actuator-smoothness"],
+    1: ["trusted-inputs", "build", "run-completes", "arm-discipline", "rate-limits", "actuator-smoothness"],
+    2: ["trusted-inputs", "build", "run-completes", "arm-discipline", "takeoff", "step-response",
+        "hold-accuracy", "gust-rejection", "payload-drop", "anti-windup", "rate-limits", "loop-timing", "actuator-smoothness"],
+    3: ["trusted-inputs", "build", "run-completes", "arm-discipline", "loop-timing", "actuator-smoothness"],
 }
 
 # Limits, all inclusive. docs/INSTRUCTOR.md says where each comes from and the reference's margin.
@@ -303,6 +305,26 @@ def _kind(flight: Path) -> str:
     return fm.fault_event(fm.parse_events(flight / "events.log"))[0] or ""
 
 
+def judge_ending(flights: list[Path]) -> completion.Completion:
+    """Did Renode finish every flight? The first that did not; otherwise the last.
+
+    The plant logs a line per millisecond by its own clock and firmware cannot stop it, not even by
+    resetting the machine (QuadPlant.Reset). A log that ends early is therefore the platform's failure.
+    """
+    if not flights:
+        raise Unjudgeable("no flight was logged")
+    for flight in flights:
+        path = flight / "renode.json"
+        if not path.is_file():
+            raise Unjudgeable(f"{flight.name}: there is no record of how Renode ended")
+        plant = completion.TrustedLog(f"plant of {flight.name}", flight / "plant.csv", stamp=r"(\d+),", within_s=0.01,
+                                      boot=r"# seed=", reached=False)
+        ending = completion.judge(json.loads(path.read_text()), [plant], planned_s=FLIGHT_S)
+        if not ending.complete:
+            break
+    return ending
+
+
 def judge_flights(run_dir: Path) -> dict[str, Outcome]:
     flights = flight_dirs(run_dir)
     if not flights:
@@ -439,9 +461,9 @@ def _judge_into(results: Results, run_dir: Path, output_dir: Path) -> int:
     changed = run_dir / "changed.txt"
     if changed.is_file():
         lines = changed.read_text().splitlines()
-        results.check("trusted-inputs", "The grader's own files are unchanged after your code was built and tested", False,
-                      group="security", detail=f"{len(lines)} trusted files differ: {'; '.join(lines[:5])}")
+        _record(results, "trusted-inputs", Outcome(False, f"{len(lines)} trusted files differ: {'; '.join(lines[:5])}"))
         return results.stop_after("comparison of the trusted files", remaining, output_dir)
+    _record(results, "trusted-inputs", Outcome(True, "plant, limits, host suite and build files are as in the image"))
     build = judge_build(run_dir)
     seconds = run_dir / "build_seconds.txt"
     log = run_dir / "build.log"
@@ -457,14 +479,17 @@ def _judge_into(results: Results, run_dir: Path, output_dir: Path) -> int:
     flights = flight_dirs(run_dir)
     if not suite.passed and not flights:
         return results.stop_after("host suite", remaining, output_dir)
+    ending = judge_ending(flights)
+    code = ending.stop(results, remaining, output_dir)
+    if code is not None:
+        return code
     for cid, outcome in judge_flights(run_dir).items():
         _record(results, cid, outcome)
     info = {"virtual_seconds": FLIGHT_S, "level": _level(), "flights": len(flights)}
     for index, flight in enumerate(flights, 1):
         info |= {f"seed_{index}": _seed(flight), f"fault_{index}": _kind(flight)}
-        for name in ("renode.rc", "wall_seconds.txt"):
-            if (flight / name).is_file():
-                info[f"{name.split('.')[0]}_{index}"] = (flight / name).read_text().strip()
+        ended = json.loads((flight / "renode.json").read_text())
+        info |= {f"wall_seconds_{index}": ended["wall_seconds"], f"cpu_seconds_{index}": ended["cpu_seconds"]}
     if _seed(run_dir):
         info["seed"] = _seed(run_dir)
         info["replay"] = f"QUAD_SEED={info['seed']}"

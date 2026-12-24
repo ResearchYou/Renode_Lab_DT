@@ -94,7 +94,7 @@ def prepare_flight(sub, seed):
         shutil.rmtree(fdir)
     evaluate.fly(base / "zephyr.elf", seed, fdir)
     (fdir / "done").write_text("1\n")
-    print(f"FLIGHT fw={sub} seed={seed} wall={(fdir / 'wall_seconds.txt').read_text().strip()} s", flush=True)
+    print(f"FLIGHT fw={sub} seed={seed} {(fdir / 'renode.json').read_text()}".replace("\n", ""), flush=True)
     return fdir
 
 
@@ -134,7 +134,7 @@ def validate_flight(label, fw, seed):
     base = prepare_firmware(fw)
     f = prepare_flight(fw, seed)
     root = base_run_dir(base)
-    for name in ("plant.csv", "events.log", "uart.txt", "seed.txt", "renode.rc",
+    for name in ("plant.csv", "events.log", "uart.txt", "seed.txt", "renode.json",
                  "renode.txt"):
         if f is not None and (f / name).is_file():
             os.symlink(f / name, root / name)

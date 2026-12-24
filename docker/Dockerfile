@@ -1,5 +1,5 @@
-# The base image needs labkit 1.4.0 or later in /opt/labkit (sandbox and hostjudge), gcc and util-linux.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
+# The base image needs labkit 1.5.0 or later in /opt/labkit (sandbox, hostjudge, completion), gcc and util-linux.
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
 FROM ${BASE}
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}" \
@@ -10,7 +10,7 @@ ARG QUAD_LEVEL=1
 ENV QUAD_LEVEL=${QUAD_LEVEL}
 LABEL underdeck.level=${QUAD_LEVEL}
 
-RUN PYTHONPATH=/opt/labkit python3 -c "import labkit.sandbox, labkit.hostjudge" && command -v gcc unshare
+RUN PYTHONPATH=/opt/labkit python3 -c "import labkit.sandbox, labkit.hostjudge, labkit.completion" && command -v gcc unshare
 
 WORKDIR /workspace
 RUN mkdir -p firmware firmware_seed problem_seed scripts trusted output

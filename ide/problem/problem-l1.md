@@ -87,14 +87,16 @@ What `control_step` must do:
 
 ## The checks
 
-14 checks, 28 points. The run passes when all of them pass. The checks on the flights use the log of the physics model, not what your firmware prints. "At most" and "within" include the limit.
+16 checks, 30 points. The run passes when all of them pass. The checks on the flights use the log of the physics model, not what your firmware prints. "At most" and "within" include the limit.
 
 The *settled altitude* is the mean true altitude over the last second or two before or after an event, as given in brackets. The *mean altitude error* is the mean of true altitude minus set point.
 
 | Check | Points | Passes when |
 |---|---:|---|
+| `trusted-inputs` | 1 | Building and testing your modules has changed none of the grader's files. |
 | `build` | 1 | The firmware builds with the grader's `CMakeLists.txt`, headers, `hub.c` and `motors.c`. |
 | `native-tests` | 1 | Your modules pass the host suite (next section). |
+| `run-completes` | 1 | Both simulated flights reach 50 s within the limit of processor time. Code that never returns or runs for very long in a step can break this. |
 | `arm-discipline` | 2 | Every pulse is 1000 µs before ARM and from 1.0 s after the landing on; no pulse rises by more than 100 µs in 10 ms. |
 | `takeoff` | 2 | The altitude is within 1.5 m ±0.35 m at most 3.0 s after ARM and overshoots the settled altitude [7–8 s] by at most 0.30 m. |
 | `step-response` | 3 | After the step at 8 s: 10 to 90 % of the way between the settled altitudes [7–8 s, 13–14 s] in at most 4.0 s, overshoot above the second at most 0.50 m, within 6.0 m ±0.35 m from 14 s at the latest. |

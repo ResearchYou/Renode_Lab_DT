@@ -57,7 +57,8 @@ def test_the_scenario_file_agrees_with_the_validator():
 def test_the_baseline_is_what_the_starter_passes(level, tmp_path):
     tree = mutants.starter(level, tmp_path / "tree")
     failed = mutants.fly_natively(tree, tmp_path, seeds=(301,))[0]
-    assert set(validate.FLIGHT_IDS) - failed == set(validate.LEVEL_BASELINE[level]) - {"build"}
+    assert set(validate.FLIGHT_IDS) - failed == set(validate.LEVEL_BASELINE[level]) & set(validate.FLIGHT_IDS)
+    assert {"trusted-inputs", "build", "run-completes"} <= set(validate.LEVEL_BASELINE[level])
 
 
 def test_the_statements_are_rendered_from_the_template():

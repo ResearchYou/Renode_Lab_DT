@@ -16,6 +16,10 @@ import validate  # noqa: E402
 SUITE = {"seed": 1, "checks": [{"id": "largest pulse", "ok": True, "expected": "at most 2000 us", "actual": "2000 us"}]}
 
 
+ENDED = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 60.0, "cpu_budget_seconds": 600, "timed_out": False,
+         "cpu_exceeded": False, "end_reached": True, "planned_seconds": 50.0}
+
+
 @pytest.fixture(scope="module")
 def pair(tmp_path_factory, hostfly):
     """An evaluation directory of the reference: seeds 301 (stuck) and 302 (missing)."""
@@ -24,6 +28,7 @@ def pair(tmp_path_factory, hostfly):
     for index, seed in enumerate((301, 302), 1):
         (root / f"flight{index}").mkdir()
         fly(seed, root / f"flight{index}")
+        (root / f"flight{index}" / "renode.json").write_text(json.dumps(ENDED))
     (root / "build.rc").write_text("0\n")
     (root / "build.log").write_text("[1/1] Linking C executable zephyr/zephyr.elf\n")
     (root / "seed.txt").write_text("301\n")
@@ -33,7 +38,8 @@ def pair(tmp_path_factory, hostfly):
 
 @pytest.fixture
 def run_dir(pair, tmp_path):
-    return Path(shutil.copytree(pair, tmp_path / "run"))
+    yield Path(shutil.copytree(pair, tmp_path / "run"))
+    shutil.rmtree(tmp_path)  # 15 MB per test, and pytest keeps the last three sessions
 
 
 def judge(run_dir, tmp_path):
@@ -71,7 +77,7 @@ def move_mode(flight, mode, delta_us):
 def test_the_reference_passes_and_the_report_has_both_flights(run_dir, tmp_path):
     code, doc, checks = judge(run_dir, tmp_path)
     assert code == 0 and doc["verdict"] == "pass"
-    assert list(checks) == validate.CHECK_ORDER and len(checks) == 14
+    assert list(checks) == validate.CHECK_ORDER and len(checks) == 16
     assert doc["run"]["replay"] == "QUAD_SEED=301"
     assert {doc["run"]["fault_1"], doc["run"]["fault_2"]} == {"stuck", "missing"}
     assert {"altitude_1", "altitude_2", "throttle_1"} <= {s["id"] for s in doc["series"]}
@@ -201,7 +207,7 @@ def test_a_red_build_stops_the_run(run_dir, tmp_path):
     code, doc, checks = judge(run_dir, tmp_path)
     assert code == 1 and doc["verdict"] == "fail" and doc["build"]["ok"] is False
     assert "expected expression" in checks["build"]["detail"]
-    assert checks["takeoff"]["not_run"] and checks["takeoff"]["passed"] is None and len(checks) == 14
+    assert checks["takeoff"]["not_run"] and checks["takeoff"]["passed"] is None and len(checks) == 16
 
 
 RED_SUITE = {"seed": 1, "checks": [
@@ -234,4 +240,26 @@ def test_one_flight_can_be_judged_alone(pair, tmp_path):
     for name in ("build.rc", "suite.json"):
         shutil.copyfile(pair / name, single / name)
     code, _doc, checks = judge(single, tmp_path)
-    assert code == 0 and len(checks) == 14
+    assert code == 0 and len(checks) == 16
+
+
+@pytest.mark.parametrize("change,code,said", [
+    ({"cpu_exceeded": True, "exit_code": 152, "cpu_seconds": 601.0}, 1, "never sleeps"),
+    ({"timed_out": True, "exit_code": 124}, 3, "wall clock limit"),
+    ({"exit_code": 134}, 3, "exit code 134"),
+    ({"end_reached": False}, 3, "stopped before its end marker"),
+])
+def test_who_ended_the_run(run_dir, tmp_path, change, code, said):
+    """Firmware that never sleeps fails; an emulator that dies is the platform's failure."""
+    (run_dir / "flight2" / "renode.json").write_text(json.dumps({**ENDED, **change}))
+    got, doc, checks = judge(run_dir, tmp_path)
+    assert got == code and doc["void"] is (code == 3)
+    assert checks["takeoff"]["passed"] is None
+    text = checks["run-completes"]["detail"] if code == 1 else doc["infrastructure_error"]["text"]
+    assert said in text
+
+
+def test_without_a_record_of_the_ending_the_run_is_void(run_dir, tmp_path):
+    (run_dir / "flight1" / "renode.json").unlink()
+    code, doc, _checks = judge(run_dir, tmp_path)
+    assert code == 3 and "how Renode ended" in doc["infrastructure_error"]["text"]

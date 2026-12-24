@@ -36,8 +36,10 @@ prerequisites:
   - Sensor fusion basics (complementary filter or small Kalman filter) with accelerometer, barometer and rangefinder.
   - Reading diagnostic plots and logs.
 checks:
+  - trusted-inputs
   - build
   - native-tests
+  - run-completes
   - arm-discipline
   - takeoff
   - step-response
@@ -53,6 +55,6 @@ checks:
 # The checks a level's untouched starter passes when it is flown: predicted with trusted/hostfly (four
 # seed pairs), not measured on the emulator. The same lists as validate.py LEVEL_BASELINE.
 baseline:
-  1: [build, arm-discipline, rate-limits, actuator-smoothness]
-  2: [build, arm-discipline, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, loop-timing, actuator-smoothness]
-  3: [build, arm-discipline, loop-timing, actuator-smoothness]
+  1: [trusted-inputs, build, run-completes, arm-discipline, rate-limits, actuator-smoothness]
+  2: [trusted-inputs, build, run-completes, arm-discipline, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, loop-timing, actuator-smoothness]
+  3: [trusted-inputs, build, run-completes, arm-discipline, loop-timing, actuator-smoothness]
