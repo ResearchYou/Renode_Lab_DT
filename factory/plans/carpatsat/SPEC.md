@@ -55,7 +55,7 @@ quantum 100 us, serial execution on, fixed 2 kHz tick.
 | `CAN.LabSTMCAN` (C#, five fixes over the stock `CAN.STMCAN`) | the bus | CONFIRMED: `factory/spikes/can-probe/model/LabSTMCAN.cs` (`cz-can-model7`, `cz-can2-fmi3`), five machines in VanGate |
 | `CreateCANHub`, `sysbus WriteDoubleWord 0x40006400 0x10000` after every `LoadELF` | the bus | CONFIRMED: same README; **also needed inside the `reset` macro**: RISK A |
 | `fsmcBank1: Memory.MappedMemory @ sysbus 0x60000000` (stock platform file) as the 8 KiB MRAM | persistence | CONFIRMED by `s1-probe-4`: the counter there went 1, 2, 3 over two `machine Reset` while `.bss` and `.noinit` started from zero |
-| `machine Reset` with `macro reset "sysbus LoadELF ..."` | power cut | CONFIRMED: `s1-probe-4`, `factory/spikes/flash-reset-probe`, SkyPatch |
+| `machine Reset` with `macro reset "sysbus LoadELF ..."` | power cut | **NOT ENOUGH** (corrected 25 Dec, K1b): `machine Reset` keeps the RAM on Renode 1.16.1. `s1-probe-4` saw `.bss` and `.noinit` at zero only because `LoadELF` zero-fills the ELF's own segments; RAM above `_end` survives (inferred, run wanted). The cut must be `labkit.resc.Resc.power_cut` with a RAM fill, as SkyPatch does (`gen_resc_run.py:600`). Mutant 30 `counter_in_ram` must keep its counter where the fill reaches |
 | `sysbus.usart2 AddLineHook` calling Python that resets another machine | cut anchored to an acknowledgement | CONFIRMED in SkyPatch (`trusted/tools/gen_resc_run.py:636`); with CAN: RISK A |
 | `Timers.STM32_IndependentWatchdog` | not used by the design | exists and resets the machine, MRAM kept (`s1-probe-4`); a student may use it |
 
