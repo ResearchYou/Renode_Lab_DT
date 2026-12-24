@@ -132,8 +132,8 @@ static void start(int32_t seed)
      * every seed had before these events existed. */
     rng_seed(&extra, seed ^ 0x2D5A17);
     stuck_tick = 30500 + (int)(400.0 * rng_next(&extra));
-    missing_tick = 38000 + (int)(400.0 * rng_next(&extra));
-    hold_tick = 10500 + (int)(1000.0 * rng_next(&extra));
+    missing_tick = 38000 + (int)(3000.0 * rng_next(&extra));
+    hold_tick = (fault_missing ? 30000 : 10500) + (int)(1000.0 * rng_next(&extra));
     gap_tick = 22500 + (int)(1000.0 * rng_next(&extra));
 #ifdef HOSTFLY_OLD_SCRIPT /* the script of image qd07: compared with its logs in the tests */
     stuck_tick = missing_tick = 38000;
