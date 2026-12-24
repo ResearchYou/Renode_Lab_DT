@@ -4,7 +4,42 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 23:15
+Last update: 2026-12-24 23:50
+
+## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
+
+Plan: `SWARM-20261225.md`. Briefs: `~/lab-reports/20261225/briefs/` (`SWARM-COMMON.md` plus one
+per lane). Reports: `~/lab-reports/20261225/<lane>.md`. All fourteen lanes are T3 delegates on
+provider `claudeAgent`, model `claude-opus-5-6`, dispatched 23:47 to 23:49; task id =
+`node:delegated-task:command%3Amcp%3Aa3633ad1-eb1d-4478-8b61-e38d75914281%3Adelegate-task%3A<uuid>`.
+None of them pushes; none but T1 (three `lab batch` proofs) and S1/S2 (three small probes per
+spec) may use the cluster. Review each like a worker: read the diff, rerun the tests, then
+merge or push.
+
+| Lane | What | Worktree / branch | uuid | Limit |
+|---|---|---|---|---|
+| T1 | `lab batch` + `labkit.matrix` | `~/lab-wt/swarm-batch` `dev/lab-batch` | 6c48214a-e716-47a4-a9e6-59f601c6c6e9 | 02:20 |
+| T2 | `factory/bin/registry` + `gate` | `~/lab-wt/swarm-gate` `dev/gate-registry` | aa4ce35c-2fdb-49b0-b5f6-074e12334de3 | 02:20 |
+| T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | 02:40 |
+| O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | 02:40 |
+| O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
+| O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | 02:40 |
+| O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | 02:40 |
+| O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | 02:40 |
+| O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | 02:40 |
+| S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | 02:40 |
+| S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | 02:40 |
+| X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | 02:40 |
+| X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | 02:40 |
+| X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | 02:20 |
+
+The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
+knows maybe this is not enough of a flow".
+
+After the reports: merge T1 and T2 into the hub, run the gate on every scenario, hand each
+owner's RUNS WANTED list to DeepSeek workers as `lab batch` jobs (after 06:00, the engine is
+down from 04:00), run X3's jury live on PressGuard, QuakeNet and AquaLine, pick the first
+feasibility spike from S1/S2.
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to

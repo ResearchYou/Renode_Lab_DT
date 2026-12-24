@@ -6,7 +6,7 @@ Runs on cloud_s1. The laptop-side `factory/bin/lab` copies sources into
 
     lab-remote build --context NAME --dockerfile docker/Dockerfile --image REF [--target T] [--build-arg K=V]
     lab-remote run --image REF --run-id ID [--firmware-tar PATH] [--firmware-path /workspace/firmware]
-                   [--cpu 4] [--mem 4Gi] [--timeout 1800] [--env K=V] [--collect /workspace/output]
+                   [--cpu 2] [--mem 3Gi] [--timeout 1800] [--env K=V] [--collect /workspace/output]
                    [--cmd 'shell command']
     lab-remote gc
 
@@ -177,6 +177,13 @@ def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> di
     }
     if args.node:
         pod["nodeSelector"] = {"kubernetes.io/hostname": args.node}
+    pod_labels = {"app": "lab-run", "lab-run-id": args.run_id}
+    if getattr(args, "spill", False):
+        # The run may also land on the control-plane node, after the workers.
+        pod_labels[SPILL_LABEL] = "1"
+        pod["tolerations"] = [{"key": SPILL_TAINT, "operator": "Exists", "effect": "NoSchedule"}]
+        pod["affinity"] = {"nodeAffinity": {"preferredDuringSchedulingIgnoredDuringExecution": [
+            {"weight": 100, "preference": {"matchExpressions": [{"key": SPILL_TAINT, "operator": "DoesNotExist"}]}}]}}
     labels = {"app": "lab-run", "lab-run-id": args.run_id}
     if owner_label(getattr(args, "owner", "")):
         labels["lab-owner"] = owner_label(args.owner)
@@ -184,7 +191,7 @@ def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> di
         "apiVersion": "batch/v1", "kind": "Job",
         "metadata": {"name": f"lab-run-{args.run_id}", "labels": labels},
         "spec": {"backoffLimit": 0, "activeDeadlineSeconds": args.timeout + 900, "ttlSecondsAfterFinished": 600,
-                 "template": {"metadata": {"labels": {"app": "lab-run", "lab-run-id": args.run_id}}, "spec": pod}},
+                 "template": {"metadata": {"labels": pod_labels}, "spec": pod}},
     }
 
 
@@ -272,6 +279,80 @@ def quota_never_fits(quotas: list[dict], cpu: str, mem: str) -> str | None:
     return None
 
 
+# The control-plane node (k8s-master) is tainted and has about 8 GiB that nothing uses. Lab
+# runs may take a capped part of it: a run gets the toleration only while the runs that
+# already hold it, and are on that node or not placed yet, stay within the cap with it.
+# Without the toleration a pod cannot land there, so the cap holds whatever the scheduler
+# does, also when a worker node is down. The namespace quota must count this room in.
+# OFF by default (LAB_SPILL_NODE empty): on 25 Dec the first runs placed there failed with
+# ErrImagePull, because that node's containerd has no entry for the plain-HTTP registry
+# (/etc/containerd/certs.d/10.0.0.1:5000/hosts.toml as on the workers; root only). To turn
+# it on: write that file, set the default below to "k8s-master", raise the quota to
+# requests 20 CPU / 28Gi and limits 24 CPU / 32Gi, then prove it with one `--node k8s-master` run.
+SPILL_NODE = os.environ.get("LAB_SPILL_NODE", "")
+SPILL_TAINT = "node-role.kubernetes.io/control-plane"
+SPILL_LABEL = "lab-spill"
+SPILL_CPU = os.environ.get("LAB_SPILL_CPU", "4")
+SPILL_MEM = os.environ.get("LAB_SPILL_MEM", "6Gi")
+WORKER_CPU = os.environ.get("LAB_WORKER_CPU", "16")
+WORKER_MEM = os.environ.get("LAB_WORKER_MEM", "22Gi")
+
+
+def spill_allowed(pods: list[dict], cpu: str, mem: str, node: str = "") -> bool:
+    """Whether a run asking for cpu and mem may carry the control-plane toleration now."""
+    if not SPILL_NODE or (node and node != SPILL_NODE):
+        return False
+    used_cpu = used_mem = 0.0
+    for pod in pods:
+        if pod.get("metadata", {}).get("labels", {}).get(SPILL_LABEL) != "1":
+            continue
+        if pod.get("status", {}).get("phase") in ("Succeeded", "Failed"):
+            continue
+        if pod.get("spec", {}).get("nodeName") not in (None, "", SPILL_NODE):
+            continue
+        for container in pod.get("spec", {}).get("containers", []):
+            requests = container.get("resources", {}).get("requests", {})
+            used_cpu += quantity(requests.get("cpu", "0"))
+            used_mem += quantity(requests.get("memory", "0"))
+    return (used_cpu + quantity(cpu) <= quantity(SPILL_CPU) * (1 + 1e-9)
+            and used_mem + quantity(mem) <= quantity(SPILL_MEM) * (1 + 1e-9))
+
+
+def placement_shortfall(pods: list[dict], cpu: str, mem: str, node: str = "") -> str | None:
+    """Why the run fits neither the workers' share nor the control-plane node now, or None.
+
+    The namespace quota is the workers' share plus the control-plane cap. A run that may not
+    go to the control-plane node must still fit the workers' share: created anyway, its pod
+    would wait unplaced with the run's own timeout already counting.
+    """
+    if spill_allowed(pods, cpu, mem, node):
+        return None
+    used_cpu = used_mem = 0.0
+    for pod in pods:
+        if pod.get("status", {}).get("phase") in ("Succeeded", "Failed"):
+            continue
+        if pod.get("spec", {}).get("nodeName") == SPILL_NODE:
+            continue
+        for container in pod.get("spec", {}).get("containers", []):
+            requests = container.get("resources", {}).get("requests", {})
+            used_cpu += quantity(requests.get("cpu", "0"))
+            used_mem += quantity(requests.get("memory", "0"))
+    if used_cpu + quantity(cpu) > quantity(WORKER_CPU) * (1 + 1e-9):
+        return f"the workers' share of {WORKER_CPU} CPU is taken and so is the control-plane node's, this run needs {cpu}"
+    if used_mem + quantity(mem) > quantity(WORKER_MEM) * (1 + 1e-9):
+        return (f"the workers' share of {WORKER_MEM} memory is taken and so is the control-plane node's, "
+                f"this run needs {mem}")
+    return None
+
+
+def lab_pods() -> list[dict]:
+    out = kubectl("get", "pods", "-l", "app=lab-run", "-o", "json", check=False)
+    try:
+        return json.loads(out.stdout).get("items", [])
+    except (ValueError, AttributeError):
+        return []
+
+
 # How long a run may wait for room in the namespace quota before it is refused.
 QUEUE_LIMIT_S = 3600
 
@@ -347,7 +428,8 @@ def quota_unlock() -> None:
     _quota_lock_file = None
 
 
-def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None) -> tuple[float, str | None]:
+def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None,
+                   node: str = "") -> tuple[float, str | None]:
     """Hold the run until the namespace quota has room for it.
 
     A run whose id starts with `p-` (a persona's run) has priority: while one waits, the
@@ -378,6 +460,8 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None
             quota_unlock()
             return time.time() - start, never
         short = quota_shortfall(quotas, cpu, mem)
+        if short is None:
+            short = placement_shortfall(lab_pods(), cpu, mem, node)
         if short is None and not priority:
             ahead = priority_waiting()
             if ahead:
@@ -511,7 +595,7 @@ def run_job(args: argparse.Namespace) -> int:
     # The ConfigMap goes in only once the run fits: a ConfigMap waiting without its Job looks
     # like an orphan to `gc`, and a Job whose ConfigMap is gone stays Pending forever.
     # The wait for room has its own limit: --timeout is the time the run itself may take.
-    quota_wait, never = wait_for_quota(args.cpu, args.mem, max(args.timeout, QUEUE_LIMIT_S), args.run_id)
+    quota_wait, never = wait_for_quota(args.cpu, args.mem, max(args.timeout, QUEUE_LIMIT_S), args.run_id, args.node)
     if never:
         quota_unlock()
         refused = {"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never,
@@ -522,12 +606,14 @@ def run_job(args: argparse.Namespace) -> int:
     # `create`, not `apply`: both were deleted above, and client-side apply copies the whole
     # object into an annotation capped at 256 KiB, which refused tarballs over about 190 KB.
     kubectl("create", "-f", "-", input_text=json.dumps(cm))
+    # Decided under the quota lock, so two runs cannot both take the last room there.
+    args.spill = spill_allowed(lab_pods(), args.cpu, args.mem, args.node)
     created = time.time()
     job = kubectl("create", "-f", "-", "-o", "json", input_text=json.dumps(job_manifest(args, image, has_firmware)))
     job_uid = job_uid_of(job.stdout)
 
     result: dict = {"command": "run", "run_id": args.run_id, "image": image, "cmd": args.cmd,
-                    "cpu": args.cpu, "mem": args.mem, "job_created": created,
+                    "cpu": args.cpu, "mem": args.mem, "job_created": created, "spill": args.spill,
                     "quota_wait_seconds": round(quota_wait, 1)}
     log_path = run_dir / "log.txt"
     deadline = created + args.timeout
@@ -725,8 +811,8 @@ def main() -> int:
     r.add_argument("--run-id", required=True)
     r.add_argument("--firmware-tar", default="")
     r.add_argument("--firmware-path", default="/workspace/firmware")
-    r.add_argument("--cpu", default="4")
-    r.add_argument("--mem", default="4Gi")
+    r.add_argument("--cpu", default="2")
+    r.add_argument("--mem", default="3Gi")
     r.add_argument("--timeout", type=int, default=1800)
     r.add_argument("--env", action="append", default=[])
     r.add_argument("--collect", action="append", default=[])
