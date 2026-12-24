@@ -14,22 +14,26 @@ The other topics are the ones a safety controller needs in practice:
 - A real-time budget: the 4 ms scan and the controller share must stay under 20 ms from an INPUT showing the curtain opened to an OUTPUT with `VALVE_DOWN` off, because the safety distance gives the whole chain 125 ms.
 - Diagnostics: reporting the classified last communication error, error count and stroke count to the non-safety HMI every 100 ms without letting HMI commands cause motion or muting.
 
-## Levels (ps-11)
+## Levels
 
-- **Level 1 (course lab, `PG_LEVEL=1`)**: the five modules `pg_codec.c`, `supervision.c`,
-  `inputs.c`, `stroke.c` and `scan.c` are given complete; the participant writes `twohand.c`,
-  `valvemon.c` and `crossmon.c` (about 220 changed lines). The level-1 native suite compiles
-  only those three modules (+ the given `pg_codec.c` helpers they link) and has 29 checks.
-  All 15 checks are graded; the level-1 starter passes nine of 15 (the nine no-regression checks listed
-  in `scenario.yaml` `baseline.1`). The statement is `ide/problem/problem-l1.md`.
-- **Level 2 (`PG_LEVEL=2`)**: the full task, all eight modules, 148-check native suite,
-  baseline `[mute-and-return, estop-reset]`.
-- The level is baked into each image (`ENV PG_LEVEL`, `LEVEL.md`, `problem_seed/problem.md`);
-  `PG_LEVEL=1` and `PG_LEVEL=2` images are built from the same tree.
+One tree builds four images (`--build-arg PG_LEVEL=1` to `4`). A level's starter is the solution of the level before it with only that level's modules open, so size is counted per level against its own starter. Typed lines are the lines the reference adds to that starter, without comments and blank lines; the limit is 250.
+
+| Level | Lesson | Open | Typed lines | Native suite | Starter passes |
+|---|---|---|---:|---|---|
+| 1 | Two-hand control and the two monitors | `twohand.c`, `valvemon.c`, `crossmon.c` | 153 | 29 checks, these three modules | `boot-ready`, `hmi-no-motion`, `comm-classify` |
+| 2 | The black channel: safety CRC, connection id, sequence, watchdog, passivation | `supervision.c`, nine functions of `pg_codec.c` | 142 | 148 checks, all modules | `hmi-no-motion` |
+| 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 196 | 148 | `hmi-no-motion` |
+| 4 | The stroke state machine | `pg_stroke_step()` | 164 | 148 | `hmi-no-motion` |
+
+- All 15 checks are graded at every level. `hmi-no-motion` is a prohibition: it says "HMI commands move nothing", and a press that never moves obeys it.
+- A level's image holds no other level's starter, because the level 4 starter contains the solutions of levels 1 to 3 (`docker/scripts/select_level.sh` deletes them). A participant who finished a level knows its solution anyway.
+- The four statements come from one source, `tools/statement/problem.src.md`. Edit that file and run `python3 tools/statement/build.py`.
+- `firmware/` has all eight modules open (1,177 changed lines). It is no level any more; it is where the stubs come from and what the `short_*` mutants are built on.
+- `trusted/tools/tests/test_levels.py` checks all of this.
 
 ## Expected order of work and time
 
-The scenario is designed for a 2-hour lab at level 1 and a longer hackathon session at level 2. The expert estimate is 90 minutes, intermediate 150 minutes and novice 210 minutes (`scenario.yaml`). The intermediate allocation per TODO is:
+Each level fits a 2-hour lab. `scenario.yaml` has the time per level; these are estimates, no level 2 to 4 session has been timed. The intermediate allocation per TODO is:
 
 | TODO | File | Topic | Time |
 |---|---|---|---:|
@@ -42,7 +46,7 @@ The scenario is designed for a 2-hour lab at level 1 and a longer hackathon sess
 | 7 | `firmware/src/crossmon.c` | 4 ms XSTATE, partner comparison, silence, reset | 15 min |
 | 8 | `firmware/src/scan.c` | Wiring, slots, OUTPUT/XSTATE/STATUS, error and stroke counters | 25 min |
 
-The normal order is TODO 1, 2, 3, 4, 5, then 8 to reach the first moving ram, then 6 and 7 and the rest of 8. The ram cannot move until TODOs 1, 2, 3, 4, 5 and 8 exist. Running the sample suite after each module is the quick loop (seconds); the full run takes 4 to 6 minutes because it emulates five boards for three segments.
+At levels 2, 3 and 4 the press does not move until the open modules work; at level 1 it moves as soon as `twohand.c` does. Running the sample suite after each module is the quick loop (seconds); the full run takes 4 to 6 minutes because it emulates five boards for three segments.
 
 ## Three mistakes to expect most
 

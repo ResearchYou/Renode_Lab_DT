@@ -6,15 +6,25 @@ hardware:
   - UART hubs: plantnet, cellnet and a 4 ms crosslink between channels A and B
 toolchain: zephyr-4.4.1
 difficulty: 4
-estimated_minutes: {novice: 210, intermediate: 150, expert: 90}
+estimated_minutes: {novice: 360, intermediate: 240, expert: 150}
+# A level's starter is the solution of the level before it with only this level's modules open.
 levels:
   1:
     difficulty: 2
     estimated_minutes: {novice: 90, intermediate: 60, expert: 45}
     title: "PressGuard level 1: two-hand control, valve monitor and cross-monitoring"
   2:
+    difficulty: 3
+    estimated_minutes: {novice: 80, intermediate: 55, expert: 30}
+    title: "PressGuard level 2: the black channel"
+  3:
     difficulty: 4
-    estimated_minutes: {novice: 210, intermediate: 150, expert: 90}
+    estimated_minutes: {novice: 100, intermediate: 65, expert: 40}
+    title: "PressGuard level 3: safety inputs and the scan"
+  4:
+    difficulty: 4
+    estimated_minutes: {novice: 90, intermediate: 60, expert: 35}
+    title: "PressGuard level 4: the stroke state machine"
 learning_goals:
   - Implement the safety codec: IEEE CRC-32 with the implicit connection id, INPUT/OUTPUT/XSTATE PDU pack and check, sequence expectation and crc/sequence/timeout error classification.
   - Supervise the two received connections with a 30 ms watchdog, passivation after any error and reintegration on the falling edge of RESET after two valid telegrams.
@@ -45,10 +55,11 @@ checks:
   - input-discrepancy
   - valve-monitor
   - channel-loss
-# Checks the untouched starter passes per level (measured: ps11-starter-l1 seed 3 9/15,
-# ps11-starter-l2 seed 3 3/15 with ps10-starter-s1/s7 intersection 2 for level 2). Level 1's starter has the five given modules complete and
-# the three asked modules stubbed, so the checks the given modules decide pass in the starter
-# and are its no-regression baseline.
+# Checks each level's untouched starter passes, on the host simulation (tools/hostsim, seeds 1, 2,
+# 3, 8 and 21); not yet measured in Renode for this stimulus. trusted/tools/tests/test_levels.py
+# keeps this list equal to the validator's.
 baseline:
-  1: [boot-ready, channel-loss, comm-benign, comm-classify, comm-detect, estop-reset, hmi-no-motion, input-discrepancy, mute-and-return]
-  2: [mute-and-return, estop-reset]
+  1: [boot-ready, hmi-no-motion, comm-classify]
+  2: [hmi-no-motion]
+  3: [hmi-no-motion]
+  4: [hmi-no-motion]

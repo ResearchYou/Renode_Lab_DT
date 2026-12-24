@@ -1,12 +1,16 @@
-# PressGuard: two-channel safety controller for a hydraulic press
+# PressGuard: two-channel safety controller for a hydraulic press (level 2: the black channel)
 
-> **This session runs the level named in `LEVEL.md`, the file next to this one.** `PG_LEVEL` in the image shows the level (1 = course lab: the three safety-logic modules; 2 = all eight modules) and cannot change it.
+> **PressGuard has four levels.** Each level starts from a finished solution of the level before it, with only that level's modules open, so you write one part of the controller at a time and the rest of the machine already works. The file `LEVEL.md` next to this one names the level of this session.
+>
+> **This is level 2.** You write `supervision.c` and the open functions of `pg_codec.c` (about 140 lines). The other six modules are given complete.
+>
+> All 15 checks are graded. The untouched starter passes only `hmi-no-motion`, because its press never moves; it must still pass at the end.
 
 A metal shop bought a used 60-tonne hydraulic press. Its safety controller died, and the shop needs a replacement before Monday. The press has a light curtain in front of the tool, a two-hand control desk, an emergency stop, two down-stroke valves in series with position switches, and a remote IO block. The IO block talks to the controller over the shop's ordinary serial network, which is shared with the operator panel. That network is not trusted: treat it as a black channel and protect every telegram yourself.
 
 There are two safety channels, A and B. Each channel is an STM32F4 board running your firmware. One ELF runs on both boards; a role word in flash tells the board whether it is A or B. Each channel has its own down valve. Both valves must be open for the ram to move, so either channel alone can stop the ram. This arrangement is called 1oo2 (one-out-of-two).
 
-Your job is to write the eight stub modules of the channel firmware. The starter builds and boots, and it fails the checks with readable reasons. Time is real time: 1 virtual second is 1 second. The acceptance test is three runs ("segments") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss). The fault times and positions are drawn from a seed after your firmware is built. They are never fixed constants you can special-case. Each run prints its seed as `PG_SEED=<n>` in the first line of the run log and in the report header; set `PG_SEED=<n>` to replay the same plan.
+Your job is to finish the channel firmware. The starter builds and boots, and it fails the checks with readable reasons. Time is real time: 1 virtual second is 1 second. The acceptance test is three runs ("segments") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss). The fault times and positions are drawn from a seed after your firmware is built. They are never fixed constants you can special-case. Each run prints its seed as `PG_SEED=<n>` in the first line of the run log and in the report header; set `PG_SEED=<n>` to replay the same plan.
 
 ## Glossary
 
@@ -357,27 +361,36 @@ All paths are under `/workspace/firmware` in the run image.
 | `firmware/src/main.c` | Given complete. Zephyr plumbing: UART links on USART1 (cellnet) and USART3 (crosslink), transport frame parser, 4 ms scan timer and worker, logger. It reads the role word and calls the scan functions. You do not need to change it. |
 | `firmware/include/pressguard.h` | Fixed participant datasheet: frame constants, addresses, types, PDU lengths, connection ids, timing constants, CRC parameters, INPUT/OUTPUT/STATE/ERROR/FAULT/HMI constants. |
 | `firmware/src/pg_codec.h`, `supervision.h`, `inputs.h`, `twohand.h`, `stroke.h`, `valvemon.h`, `crossmon.h`, `scan.h` | Fixed interfaces. All state lives in the structs these headers define; the function declarations are the contract. |
-| `firmware/src/pg_codec.c`, `supervision.c`, `inputs.c`, `twohand.c`, `stroke.c`, `valvemon.c`, `crossmon.c`, `scan.c` | Eight stub modules, one TODO each, with the fixed numbering below. |
-| `firmware/tests/` | A sample native test suite. Run it with `cd /workspace/firmware/tests && make && ./test_sample`. It has about 25 checks, each printing `PASS name` or `FAIL name`, and a last line `SUMMARY pass=N fail=M`. |
+| `firmware/src/supervision.c` | A stub module to write (TODO 2). |
+| `firmware/src/pg_codec.c` | Given: byte-order helpers, the transport frame with CRC-16, and the STATUS PDU. Open: nine functions (TODO 1). |
+| The other `firmware/src/*.c` files | **Given complete, read them.** |
+| `firmware/tests/` | A sample native test suite. Run it with `cd /workspace/firmware/tests && make && ./test_sample`. It has 24 checks over all eight modules, each printing `PASS name` or `FAIL name`, and a last line `SUMMARY pass=N fail=M`. |
 
 Three rules about what is graded:
 
-- **The nine headers are fixed.** The grader uses its own copies of `pressguard.h` and the eight `src/*.h` headers for the firmware build and for the graded native suite. A change you make to a header is ignored. Put your code in the eight `.c` files and keep state in the structs the headers define.
+- **The nine headers are fixed.** The grader uses its own copies of `pressguard.h` and the eight `src/*.h` headers for the firmware build and for the graded native suite. A change you make to a header is ignored. Put your code in the `.c` files of the TODOs and keep state in the structs the headers define.
 - **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
 - **Only the trusted nodes' logs are graded.** The evidence comes from n2 (plant), n3 (network injector) and n4 (HMI). Your channel's console output is not graded; the HMI status lines your channel sends in STATUS frames are.
 
-## The eight TODOs
+## Your TODOs
 
-| TODO | File | Functions in the header | What "done" means |
+The TODO numbers are the same at every level.
+
+| TODO | File | Functions | What "done" means |
 |---|---|---|---|
-| 1 | `firmware/src/pg_codec.c` | `pg_crc16`, `pg_crc32`, `pg_crc32_conn`, `pg_frame_build`, `pg_frame_parse`, `pg_input_build`, `pg_output_build`, `pg_xstate_build`, `pg_status_build`, `pg_input_check`, `pg_output_check`, `pg_xstate_check`, `pg_status_check`, `pg_classify` | CRC-16/CCITT-FALSE and IEEE CRC-32 match the check values and connection-id rule. Transport frame builds and parses with high-byte-first CRC-16. INPUT, OUTPUT and XSTATE pack and check little-endian with the implicit connection id; STATUS has the 8-byte layout with no PDU CRC-32. `pg_classify` returns `crc`, `sequence` or `ok`, updates `synced`/`expect` on a valid telegram, and clears `synced` on an error. |
+| 1 | `firmware/src/pg_codec.c` | `pg_crc32`, `pg_crc32_conn`, `pg_input_build`, `pg_output_build`, `pg_xstate_build`, `pg_input_check`, `pg_output_check`, `pg_xstate_check`, `pg_classify` | The CRC-32 matches the check values and the connection-id rule. INPUT, OUTPUT and XSTATE pack and check little-endian with the implicit connection id. `pg_classify` returns `crc`, `sequence` or `ok`, updates `synced`/`expect` on a valid telegram, and clears `synced` on an error. |
 | 2 | `firmware/src/supervision.c` | `pg_sup_init`, `pg_sup_feed`, `pg_sup_feed_classified`, `pg_sup_poll_timeout`, `pg_sup_ok`, `pg_sup_passivated`, `pg_sup_reset_edge`, `pg_sup_passivate` | One receiver tracks connection id, sync, expected sequence, last valid time, valid run, timers and error counts. A 30 ms gap without a valid telegram is a `timeout` error. Any error increments the error count, records `last_error`, clears sync and valid run, and passivates. A passivated connection reintegrates only on the falling edge of `RESET` after `PG_VALVE_RUN` (2) valid telegrams in a row. `pg_sup_ok` is true only when synced, not timed out, and with 2 valid telegrams since the last error. `pg_sup_passivate` forces passivation. |
-| 3 | `firmware/src/inputs.c` | `pg_inputs_init`, `pg_inputs_update`, `pg_inputs_reset_edge`, `pg_inputs_clear`, `pg_inputs_stop_now`, `pg_inputs_faulted`, `pg_inputs_waiting_reset` | Equivalent pairs agree; antivalent pairs are pressed with NO closed and NC open, and disagree when both contacts close together. A disagreement starts a 50 ms timer; longer than 50 ms latches the pair's fault and sets `lamp_reset`. `stop_now` is raised at once when ESTOP or OSSD is not in its closed/clear state. A latched pair fault clears only on the `RESET` falling edge after the pair has been seen open then closed. `pg_inputs_clear` is true with no fault and no disagreement in progress; `pg_inputs_waiting_reset` is true when a fault is waiting for that reset edge. |
-| 4 | `firmware/src/twohand.c` | `pg_twohand_init`, `pg_twohand_update`, `pg_twohand_held`, `pg_twohand_stop`, `pg_twohand_released` | `pg_twohand_update` returns true only on the edge where both buttons are held together within 500 ms of the first press and both were released since the last start. `pg_twohand_held` is true while both buttons are held as part of that valid start, so releasing either stops the stroke before the mute zone. `pg_twohand_stop` ends the start and sets `need_release` (anti-tie-down); `pg_twohand_released` is true when both buttons are released. |
-| 5 | `firmware/src/stroke.c` | `pg_stroke_init`, `pg_stroke_step` (takes `struct pg_stroke_in`, fills `struct pg_stroke_out`) | The state machine produces states 0-8 and the cycle: two-hand start at TDC -> CLOSING -> MUTED at gap at most 6 mm with consistent position switches -> DWELL 200 ms at BDC -> RETURN to TDC. Curtain break while CLOSING stops to STOPPED; it is ignored in MUTED and RETURN. Releasing a two-hand button while CLOSING stops. A new start after a stop or below TDC enters RETURN to TDC; the next start at TDC closes. E-stop is stop category 0: both valves off at once; ready only on the reset falling edge, with no restart while reset is held. Latched input/valve faults enter LOCKOUT; comm/partner faults enter SAFE; faults clear on the reset falling edge when their clearing condition is met. Lamps, fault bits, `aborted`, `faulted` and `strokes` are reported. |
-| 6 | `firmware/src/valvemon.c` | `pg_valvemon_init`, `pg_valvemon_update`, `pg_valvemon_reset_edge` | `VALVE_x_CLOSED` must agree with this channel's down-valve command: switch on when the command is off, switch off when the command is on. A disagreement longer than 30 ms latches the valve fault. The fault stays until the reset falling edge, and clears then only if the switch agrees with the command. The scan feeds this channel's own spool switch and the output bit it sent. |
-| 7 | `firmware/src/crossmon.c` | `pg_crossmon_init`, `pg_crossmon_build`, `pg_crossmon_rx`, `pg_crossmon_compare`, `pg_crossmon_fault`, `pg_crossmon_partner_lost`, `pg_crossmon_reset_edge` | `pg_crossmon_build` builds this channel's XSTATE every 4 ms with `seq` increasing per frame, the accepted inputs, state, outputs and faults, on this direction's connection id. `pg_crossmon_rx` accepts a partner XSTATE only when its length and CRC-32 hold with the partner connection id and its sequence number is next. `pg_crossmon_compare` checks this channel's `VALVE_DOWN` decision against the partner's last valid decision: a conflict longer than 20 ms or no valid XSTATE for longer than 20 ms latches the cross-monitor fault; `partner_lost` is true while the partner is silent longer than 20 ms. The fault clears on the reset edge. |
-| 8 | `firmware/src/scan.c` | `pg_scan_init`, `pg_scan_input`, `pg_scan_xstate`, `pg_scan` | Composes supervision, inputs, two-hand, stroke, valve monitor and cross-monitor into one 4 ms scan. Feeds received INPUT PDUs to supervision/input acceptance and received XSTATE PDUs to the cross-monitor. Calls each module at the right time, detects the `RESET` falling edge after boot, feeds the valve monitor (armed once a closed spool or a down command has been seen), records the previous outputs for feedback, and builds the OUTPUT PDU every 8 ms, XSTATE every 4 ms and STATUS every 100 ms. Reports outputs, state, faults, `last_comm_error`, `comm_error_count` and `strokes` in `struct pg_scan_out` with the due-slot flags. |
+
+### Given modules (read them)
+
+| File | What it provides |
+|---|---|
+| `firmware/src/inputs.c` | Equivalent and antivalent pairs, discrepancy timers, latched faults and how they clear. |
+| `firmware/src/twohand.c` | The two-hand start window, the held condition and anti-tie-down. |
+| `firmware/src/stroke.c` | States 0-8 and the press cycle, aborts, stop category 0, LOCKOUT and SAFE. |
+| `firmware/src/valvemon.c` | The spool switch against the valve command. |
+| `firmware/src/crossmon.c` | XSTATE build and receive, valve-decision conflict and partner silence. |
+| `firmware/src/scan.c` | The 4 ms scan that calls the modules and sends OUTPUT, XSTATE and STATUS when they are due. |
 
 ## Faults the plan injects
 
@@ -453,6 +466,8 @@ All fifteen checks must pass for the run to exit 0. The weights add up to 100. E
 | `valve-monitor` | 5 | V1: valve B's stuck switch event is present; B has a `valve_cmd down=0` anchor; B's accepted OUTPUT has `LAMP_LOCKOUT` within 45 ms of the anchor; B reports STATUS `state=7` within 400 ms; no further down command on A or B after V1. | `V1 at 22.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 22.001 s (stuck switch at 22.000 s)` |
 | `channel-loss` | 5 | X1: n1 stops at X1; the IO block logs a B timeout within 40 ms of n1's last OUTPUT; n0 keeps sending; A's accepted OUTPUT after X1 has `VALVE_DOWN` off within 30 ms of X1 (B's last crosslink frame); C1 (INPUT shift 14 ms drawn) causes no cross-monitor fault; when an INPUT-side F fault conflicts with the other channel's valve decision, the other channel goes off within 45 ms of the affected channel. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 30 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
 
+At this level `native-suite` compiles and tests all eight modules.
+
 The validator also reports reaction times, ram stop positions and strokes per minute as extra numbers with no weight.
 
 ## How to run
@@ -461,7 +476,7 @@ The validator also reports reaction times, ram stop positions and strokes per mi
 
   `cd /workspace/firmware/tests && make && ./test_sample`
 
-  Each check prints `PASS name` or `FAIL name`; the last line is `SUMMARY pass=N fail=M`. The sample suite has about 25 checks and takes seconds. It is your quick feedback loop. The graded native suite is hidden and separate.
+  Each check prints `PASS name` or `FAIL name`; the last line is `SUMMARY pass=N fail=M`. The sample suite has 24 checks and takes seconds. It is your quick feedback loop. The graded native suite is hidden and separate.
 
 - **Full run** (five boards in Renode, three segments P, N and E): press **Run** in the IDE, or run the image entrypoint. It takes 4 to 6 minutes wall time. The run writes `/workspace/output/results.json` and `/workspace/output/report.html`; the report is also shown in the results panel. The run exits 0 only when all 15 checks pass.
 - **Seed and replay**: if `PG_SEED` is unset, the run draws one in 1..2^31-1 from the kernel's random source. The first line of the run log and the report header show `PG_SEED=<n>`; export `PG_SEED=<n>` to replay the same plan (the same fault order, times, connections and boundary draws).
@@ -472,16 +487,8 @@ Your firmware must not spin or poll the clock in a busy loop. Sleep with `k_slee
 
 ## Where to start
 
-The ram cannot move at all until TODOs **1, 2, 3, 4, 5 and 8** are implemented: codec, supervision, inputs, two-hand, stroke and scan. TODO 6 (valve monitor) and TODO 7 (cross-monitor) are monitoring modules; they can follow once you have a first stroke, but all eight are needed for the full run.
+1. Run the untouched starter and the sample suite (`cd /workspace/firmware/tests && make && ./test_sample`). Read what fails, then `firmware/include/pressguard.h` and the headers of your modules. The structs tell you what state each module owns.
+2. **TODO 1, `pg_codec.c`.** `pg_crc32` and `pg_crc32_conn` against the check values, then the worked example above byte by byte, then the three build and three check functions, then `pg_classify`. The sample suite covers each step.
+3. **TODO 2, `supervision.c`.** Get the receiver synchronised, count errors, then the 30 ms watchdog, passivation and the reintegration on the reset edge. No telegram is accepted before both modules work, so the press stays in BOOT until then.
 
-A good order:
-
-1. Run the untouched starter and the sample suite first. Read what fails and read `firmware/include/pressguard.h` and the eight `firmware/src/*.h` headers. The structs tell you what state each module owns.
-2. **TODO 1, `firmware/src/pg_codec.c`.** Everything depends on the codec. Start with `pg_crc16`, `pg_crc32` and `pg_crc32_conn` against the check values, then frames, PDU build/check and `pg_classify`. Run the sample suite after each step.
-3. **TODO 2, `firmware/src/supervision.c`.** Get the receiver synced, then add the 30 ms watchdog, passivation and the reset-edge reintegration after two valid telegrams.
-4. **TODO 3, `firmware/src/inputs.c`.** Equivalent pairs, antivalent pairs, the 50 ms discrepancy timers, `stop_now` and the open-then-closed reset clearing.
-5. **TODO 4, `firmware/src/twohand.c`.** The 500 ms window, the held condition, and the anti-tie-down release requirement.
-6. **TODO 5, `firmware/src/stroke.c`.** Start with the normal cycle and TDC/BDC states, then aborts, E-stop, reset edges, lockout and safe states, and fault outputs.
-7. **TODO 8, `firmware/src/scan.c`.** Wire the modules together and get the 4 ms / 8 ms / 100 ms slots and OUTPUT/XSTATE/STATUS PDUs. At this point run the full test to see the first moving ram and the production check.
-8. **TODO 6, `firmware/src/valvemon.c`** and **TODO 7, `firmware/src/crossmon.c`.** Add valve feedback monitoring and the partner exchange, then finish the scan's status, error-count, stroke-count and reset-edge handling.
-9. Run the full test again and read every check detail. Use the node logs in `/tmp/pg` to see when the valve commands changed and what the trusted nodes logged. `docs/hints.md` has an ordered hint ladder if you get stuck.
+Then run the full test and read every check detail. The node logs in `/tmp/pg` show when the valve commands changed and what the trusted nodes logged. If you get stuck, ask your instructor for a hint; there is an ordered hint ladder.

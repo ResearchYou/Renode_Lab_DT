@@ -8,8 +8,8 @@
 # Writes WORK_DIR/native_suite.log: first line "NATIVE_SUITE passed=N failed=M rc=RC", then
 # one "NATIVE_FAIL <name> file=..:line expr=.. values=.." line per failed check (never cut at
 # ten) or a "NATIVE_ERROR ..." line when the suite could not produce a valid result.
-# PG_LEVEL=1 (ps-11) compiles/runs only the level-1 suite for twohand.c, valvemon.c and
-# crossmon.c (plus the given pg_codec.c helpers it links); level 2 runs the full suite.
+# PG_LEVEL=1 compiles and runs only the level-1 suite for twohand.c, valvemon.c and crossmon.c
+# (plus the given pg_codec.c helpers it links); levels 2 to 4 run the full suite.
 LEVEL="${PG_LEVEL:-2}"
 set -uo pipefail
 
@@ -24,8 +24,8 @@ WORK="$2"
 LOG="$WORK/native_suite.log"
 case "$LEVEL" in
     1) MODULES=(twohand valvemon crossmon); TEST_FILES=(l1/test_gate_l1.c); TOTAL_FILE="$HERE/l1/EXPECTED_TOTAL" ;;
-    2) MODULES=(pg_codec supervision inputs twohand stroke valvemon crossmon scan); TEST_FILES=(test_gate.c test_gate_ext.c); TOTAL_FILE="$HERE/EXPECTED_TOTAL" ;;
-    *) echo "PG_LEVEL must be 1 or 2: $LEVEL" >&2; exit 2 ;;
+    2|3|4) MODULES=(pg_codec supervision inputs twohand stroke valvemon crossmon scan); TEST_FILES=(test_gate.c test_gate_ext.c); TOTAL_FILE="$HERE/EXPECTED_TOTAL" ;;
+    *) echo "PG_LEVEL must be 1, 2, 3 or 4: $LEVEL" >&2; exit 2 ;;
 esac
 
 mkdir -p "$WORK"

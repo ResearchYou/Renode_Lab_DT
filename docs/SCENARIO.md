@@ -279,17 +279,9 @@ frames (rates probe); the three run in parallel, about 4.5 minutes for 25 virtua
 | ps-05 | Persona round (8-hour format) | results + ledger |
 
 
-## ps-11: two levels, the BDC dwell and state-anchored probes
+## ps-11: levels, the BDC dwell and state-anchored probes
 
-- **Levels from one tree (`PG_LEVEL` 1 or 2 at image build).** Level 1 (course lab) gives the
-  five modules `pg_codec.c`, `supervision.c`, `inputs.c`, `stroke.c` and `scan.c` complete and
-  asks for `twohand.c`, `valvemon.c` and `crossmon.c` (TODO 4, 6, 7; about 220 changed lines).
-  Level 2 is the full task. The image's `ENV PG_LEVEL`, `LABEL pressguard.level`, `LEVEL.md`
-  and `problem_seed/problem.md` select the starter (`firmware_l1/` at level 1) and statement.
-  Level 1's native suite (`trusted/native/l1/test_gate_l1.c`) compiles only the three asked
-  modules plus the given `pg_codec.c` helpers and has 29 checks; level 2 keeps the 148-check
-  suite. Both levels grade all 15 checks; per-level baselines are measured starter results
-  (see `scenario.yaml`).
+- **Levels from one tree.** Replaced by four levels; see "Levels" in `INSTRUCTOR.md`.
 - **Dwell at BDC (ps-11 item 1).** The requirement is a 200 ms dwell at BDC (`PG_DWELL_MS`)
   after a 0.6 s slow-down cam from MUTE_ZONE to BDC. The old validator measured
   MUTE_ZONE->up-stroke 350-500 ms and the old reference left MUTED after 200 ms at about
