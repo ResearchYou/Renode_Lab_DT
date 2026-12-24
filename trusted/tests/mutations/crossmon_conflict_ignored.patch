@@ -1,6 +1,6 @@
 --- a/reference/firmware/src/crossmon.c
 +++ b/reference/firmware/src/crossmon.c
-@@ -90,8 +90,7 @@
+@@ -91,8 +91,7 @@
          if (!cm->conflict) {
              cm->conflict = true;
              cm->conflict_since_ms = now_ms;

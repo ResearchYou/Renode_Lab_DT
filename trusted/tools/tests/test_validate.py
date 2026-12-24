@@ -323,7 +323,7 @@ def base_files() -> dict[str, str]:
         "IO 13022000 conn=B error=timeout",
     ]
     return {
-        "native_suite.log": "NATIVE_SUITE passed=165 failed=0 rc=0\n",
+        "native_suite.log": "NATIVE_SUITE passed=166 failed=0 rc=0\n",
         "P/dump/plan.jsonl": _plan_text(P_PLAN),
         "P/dump/n2.log": "\n".join(p_n2) + "\n",
         "P/dump/n4.log": "\n".join(P_N4) + "\n",
@@ -638,7 +638,7 @@ def test_native_suite_passing_fixture(tmp_path: Path) -> None:
     assert rc == 0, output
     ids = {c["id"]: c for c in data["checks"]}
     assert ids["native-suite"]["passed"] is True
-    assert "passed=165 failed=0" in ids["native-suite"]["detail"]
+    assert "passed=166 failed=0" in ids["native-suite"]["detail"]
 
 
 def test_curtain_share_passing_fixture(tmp_path: Path) -> None:

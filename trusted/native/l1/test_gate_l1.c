@@ -266,6 +266,27 @@ static void test_crossmon(void)
           !pg_crossmon_rx(&rx, pdu, PG_XSTATE_LEN, 0));
 }
 
+static void test_crossmon_resync(void)
+{
+    struct pg_crossmon a;
+    struct pg_crossmon b;
+    uint8_t pdu[PG_XSTATE_LEN];
+    bool lost;
+    bool next;
+
+    pg_crossmon_init(&a, false, 0u);
+    pg_crossmon_init(&b, true, 0u);
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu);
+    (void)pg_crossmon_rx(&b, pdu, PG_XSTATE_LEN, 4u);
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu); /* lost on the way */
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu);
+    lost = pg_crossmon_rx(&b, pdu, PG_XSTATE_LEN, 12u);
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu);
+    next = pg_crossmon_rx(&b, pdu, PG_XSTATE_LEN, 16u);
+    checkv("crossmon: after a lost telegram one is ignored and the next is valid", !lost && next,
+           "first=%d next=%d", (int)lost, (int)next);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) {
@@ -274,6 +295,7 @@ int main(int argc, char **argv)
     }
     test_twohand();
     test_valvemon();
+    test_crossmon_resync();
     test_crossmon();
     printf("SUMMARY nonce=%s pass=%d fail=%d\n", argv[1], g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

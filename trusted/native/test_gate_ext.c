@@ -1114,11 +1114,33 @@ static void test_inputs_waiting_reset(void)
     check("inputs: it waits for the reset after open and closed", pg_inputs_waiting_reset(&in));
 }
 
+static void test_crossmon_resync(void)
+{
+    struct pg_crossmon a;
+    struct pg_crossmon b;
+    uint8_t pdu[PG_XSTATE_LEN];
+    bool lost;
+    bool next;
+
+    pg_crossmon_init(&a, false, 0u);
+    pg_crossmon_init(&b, true, 0u);
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu);
+    (void)pg_crossmon_rx(&b, pdu, PG_XSTATE_LEN, 4u);
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu); /* lost on the way */
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu);
+    lost = pg_crossmon_rx(&b, pdu, PG_XSTATE_LEN, 12u);
+    pg_crossmon_build(&a, 0u, PG_ST_IDLE, 0u, 0u, pdu);
+    next = pg_crossmon_rx(&b, pdu, PG_XSTATE_LEN, 16u);
+    checkv("crossmon: after a lost telegram one is ignored and the next is valid", !lost && next,
+           "first=%d next=%d", (int)lost, (int)next);
+}
+
 void gate_part2_run(void)
 {
     test_stroke_latched_input_fault();
     test_stroke_latched_estop();
     test_monitor_resets();
+    test_crossmon_resync();
     test_inputs_waiting_reset();
     test_status_layout_and_strokes();
     test_xstate_frame_format();
