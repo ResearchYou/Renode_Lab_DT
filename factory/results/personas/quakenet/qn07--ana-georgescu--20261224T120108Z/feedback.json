@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 5, 1, 4, 2, 5, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The exact sample-index arithmetic for detector confirmation (n - 1 - pending_n >= 50 vs the first crossing plus 50) needed a careful re-read to get off-by-one right.",
+      "minutes": 3,
+      "resolved_by": "re-read problem.md trigger rule and checked against the synthetic-step test"
+    }
+  ],
+  "confusing_terms": [
+    "The wording 'n - 1 - pending_n >= QN_STA_SAMPLES' is ambiguous about whether n is the count before or after processing the current sample.",
+    "drift_ppm_x1000 field comment mixes ns/s and ppm/ppm*1000 units."
+  ],
+  "best_moment": "The native test suite going 30/30 green on the first compile after implementing all five TODO groups.",
+  "worst_moment": "Waiting through the 3-minute Renode run with no way to inspect station console output live and seeing S6's pick at +82.4 ms, uncomfortably close to the 100 ms limit.",
+  "suggestions": [
+    "Make the radio hub charge or at least log the air time of back-to-back PICK+HEARTBEAT so the simultaneous-send rule matches real 9600-baud behavior, or explain clearly that the hub is instantaneous.",
+    "Clarify in the detector rule that n is the running sample count after the step, and give one worked index example.",
+    "Widen pending_sf in struct qn_retx to uint16_t (or uint32_t) so superframes don't wrap after 51.2 s.",
+    "Print station console ST lines or at least the per-station log tail in the report so students can debug without rerunning the twin.",
+    "Mention in the health section that the 5 s window makes S5 report unhealthy around 5 s, still inside the 10 s check."
+  ],
+  "quote": "A tight, well-specified embedded firmware exercise that maps almost one-to-one onto a real Zephyr station driver, with a couple of documented twin shortcuts (instant radio, no baud pacing) that students should know about."
+}

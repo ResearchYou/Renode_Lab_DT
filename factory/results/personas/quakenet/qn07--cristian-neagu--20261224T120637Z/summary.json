@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn07--cristian-neagu--20261224T120637Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn07",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 80.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 112,
+      "minutes": 44.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 161430,
+        "output": 3043,
+        "reasoning": 1797
+      },
+      "wall_seconds": 57.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 88,
+      "minutes": 35.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 464480,
+        "output": 2807,
+        "reasoning": 5763
+      },
+      "wall_seconds": 584.0,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 239132,
+        "output": 710,
+        "reasoning": 259
+      },
+      "wall_seconds": 320.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T12:08:35Z",
+      "minute": 79.2,
+      "wall_seconds": 245.1,
+      "queue_seconds": 22.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 223.101,
+      "memory_peak_bytes": 953208832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T12:13:38Z",
+      "minute": 80.0,
+      "retried": true,
+      "wall_seconds": 126.1,
+      "queue_seconds": 126.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T12:15:45Z",
+      "minute": 80.0,
+      "retried": true,
+      "wall_seconds": 88.6,
+      "queue_seconds": 88.6,
+      "n": 3,
+      "block": 2,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T12:17:24Z",
+      "minute": 80.0,
+      "wall_seconds": 309.2,
+      "queue_seconds": 81.7,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 227.459,
+      "memory_peak_bytes": 1037406208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T12:07:19Z",
+      "exit_code": 1,
+      "wall_seconds": 5.8,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T12:08:24Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "tokens_total": {
+    "input": 865042,
+    "output": 6560,
+    "reasoning": 7819
+  },
+  "wall_seconds": 962.0,
+  "queue_seconds_total": 318.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "S5 flat-line sensor still produced a false PICK at ~12 s from filter startup transient in the LTA window; gated detection on health.ok",
+        "minutes": 15,
+        "resolved_by": "reading the no-false-pick report and own fix"
+      }
+    ],
+    "confusing_terms": [
+      "deviation RMS vs raw RMS wording took a second read",
+      "drift_ppm_x1000 units comment was weird (slope * 1e9 ns/s)"
+    ],
+    "best_moment": "Native check went from 30 checks/3 failed to ALL PASS in one go after writing the detector and serve_slot.",
+    "worst_moment": "The twin failed to start twice with exit 255 after a 2-minute wait each time before working on the third try.",
+    "suggestions": [
+      "Make the twin startup failure message explicit and auto-retry without burning a run.",
+      "Show the false-pick trigger evidence more clearly (which sample/ratio caused it) in the report."
+    ],
+    "quote": "Great 2 a.m. hackathon lab: the native check loop is fast and the twin run is all green after two real fixes, just fix the flaky twin startup."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

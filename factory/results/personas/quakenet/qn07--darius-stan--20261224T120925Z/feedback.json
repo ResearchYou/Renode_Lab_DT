@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 210,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "S5 flat sensor triggered a false PICK from tiny floating-point noise in the band-passed signal", "minutes": 20, "resolved_by": "run-twin report and hint about ignoring the flat-lined sensor"},
+    {"what": "Understanding how pending_n and pick_n line up with the sample timestamp math in process_sample", "minutes": 15, "resolved_by": "native test comments and trial with check"}
+  ],
+  "confusing_terms": ["holdover", "STA/LTA group delay", "biquad", "TDMA superframe", "deviation RMS vs raw RMS", "ACK bitmap"],
+  "best_moment": "Seeing 11/11 and all six checks PASS after fixing S5 with one health check.",
+  "worst_moment": "The first twin run failed no-false-pick on S5 even though the host tests were all green.",
+  "suggestions": ["problem.md is way too long; put the input/output and payload examples near the top", "say clearly in TODO 3 or the hint that flat sensors need to be gated out of the pick logic"],
+  "quote": "cool sim tho, the tests and verdict basically walk you through the C bits."
+}

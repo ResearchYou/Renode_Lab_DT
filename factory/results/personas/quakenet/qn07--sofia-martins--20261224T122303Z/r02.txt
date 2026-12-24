@@ -1,0 +1,41 @@
+[12:40:45.679] == entrypoint start
+============================================
+  QuakeNet: earthquake early warning
+============================================
+[12:44:39.522] == run_station done status=0
+[12:40:45.690] == generate seed 1
+seed 1: M 6.50 at (-11.0, 10.4) km, depth 128.2 km, origin 19.02 s -> /tmp/qn-harness/run
+[12:40:45.873] == build trusted nodes and station
+[12:40:45.873] == trusted n7 prebuilt: /workspace/harness/n7.elf
+[12:40:45.915] == build station (cache)
+[12:40:54.335] == station build done
+[12:40:54.336] == gen_resc
+/tmp/qn-harness/run/quakenet.resc
+[12:40:54.384] == renode start (45 virtual s, S1..S6 + n7, F4+F5)
+[12:44:39.477] renode exit=0 wall_s=225.08 peak_kib=826164
+[12:44:39.478] == validate start
+heartbeat-rate: PASS S1=22 S2=22 S3=22 S4=22 S5=22 S6=22
+sync-accuracy: PASS n=132 p95=281 us max=292 us
+pick-accuracy: PASS S1=+70.0ms S2=+26.6ms S3=+6.6ms S4=+25.0ms S6=+82.4ms
+no-false-pick: PASS picks=6
+sensor-health: PASS S5 flat, others ok
+retransmit: PASS first PICK t=38882888 not intact, retx t=39082990 intact
+[12:44:39.521] == validate done status=0
+[12:44:39.529] == lab_results start
+LAB_RESULT scenario=quakenet variant=core passed=1 score=11/11 checks=6/6
+[12:44:39.567] == lab_results done status=0
+=== Report ===
+11 of 11 points
+[PASS] Every station sends one HEARTBEAT per 2 s +- 1 superframe
+[PASS] HEARTBEAT clock time is within 2 ms (3 ms during F5) for >= 95%
+    hint: Sync and holdover follow the beacons: see qn_sync_on_beacon and qn_sync_net_now in src/quakenet.c and docs/hints.md.
+[PASS] Every working station picks the P arrival within 100 ms
+    hint: The detector uses the 1-10 Hz band-pass and STA/LTA: see qn_detector_step in src/quakenet.c and docs/hints.md.
+[PASS] No PICK before the true P arrival and none from the flat sensor
+    hint: Re-arm above the noise and ignore the flat-lined sensor: see qn_detector_step and qn_health_step in src/quakenet.c.
+[PASS] S5 reports bit0 = 0 within 10 s and every other station 1
+    hint: Set HEARTBEAT status bit0 from the flat-line health check in qn_health_step.
+[PASS] F4: S4's collided PICK is retransmitted intact in the next superframe
+    hint: Queue the frame and repeat its seq when the beacon ACK bit is 0: see qn_retx_on_sent and qn_retx_on_ack in src/quakenet.c.
+Full log: logs/run-02.log
+Full report: output/report.html

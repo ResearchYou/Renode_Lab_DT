@@ -135,3 +135,33 @@ Level 1 (`hc12-l1`, 11 checks):
    Ana notes that `k_mutex_lock` from the interrupt handler in the starter is not legal in
    stock Zephyr and works here by accident: check that claim, and if it holds, say in the
    statement that it is part of bug B3.
+
+### Round 3, level 2 completed (2026-12-24 11:02Z to 12:10Z, after the token mint)
+
+The four sessions owed ran on the same image. Level 2 is now six of six, mean SUS 65.0
+(80, 72.5, 72.5, 65, 52.5, 47.5).
+
+| Persona | Checks per run | Lines per block | Hints | SUS |
+|---|---|---|---|---|
+| Ana Georgescu | 7/11, 11/11 | 204 | 0 | 72.5 |
+| Andrei Ionescu | 7/11, 9/11, 11/11 | 122 | 0 | 80 |
+| Cristian Neagu | 7/11, 9/11, 9/11, 11/11 | 53 | 0 | 72.5 |
+| Darius Stan | 7/11, 9/11, 11/11 | 29, 111, 0 | 2 | 52.5 |
+| Ioana Popescu | 7/11, 7/11, 9/11, 11/11 | 17, 48 | 1 | 65 |
+| Sofia Martins | 11/11 | 139 | 0 | 47.5 |
+
+Five of six stopped at 9 of 11 and had to find B3 from the late frames 741 and 941, as at
+level 1. New findings from these four:
+
+7. Ioana stood at 9 of 11 with an HK p99 of 1.009 ms against the 1.0 ms limit after two of
+   the three repairs. A verdict 0.9 % from a limit is what hc13 measures over the phases;
+   its result decides whether the limit or the stimulus moves.
+8. Sofia: the statement says the 128-command burst ends at 6.384 s and then names five TRACE
+   requests at 7.4995 s; it is not clear whether they are part of the 128. HK, SCI and BC are
+   used in the protocol table before they are defined.
+9. Darius and Ioana ask that the statement say commands are executed in the uplink interrupt
+   handler; that is bug B3 itself and stays out, but hint 12 (which Darius used) could come
+   earlier in the ladder.
+10. Two personas name the wait for the first twin run as their worst moment (Ioana's runs
+   took 1,101 and 1,065 s of wall for 100 s of work; repaired the same afternoon, see the
+   ledger).

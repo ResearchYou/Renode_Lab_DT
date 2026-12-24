@@ -1,0 +1,35 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "S5 flat-line sensor still produced a false PICK at ~12 s from filter startup transient in the LTA window; gated detection on health.ok",
+      "minutes": 15,
+      "resolved_by": "reading the no-false-pick report and own fix"
+    }
+  ],
+  "confusing_terms": [
+    "deviation RMS vs raw RMS wording took a second read",
+    "drift_ppm_x1000 units comment was weird (slope * 1e9 ns/s)"
+  ],
+  "best_moment": "Native check went from 30 checks/3 failed to ALL PASS in one go after writing the detector and serve_slot.",
+  "worst_moment": "The twin failed to start twice with exit 255 after a 2-minute wait each time before working on the third try.",
+  "suggestions": [
+    "Make the twin startup failure message explicit and auto-retry without burning a run.",
+    "Show the false-pick trigger evidence more clearly (which sample/ratio caused it) in the report."
+  ],
+  "quote": "Great 2 a.m. hackathon lab: the native check loop is fast and the twin run is all green after two real fixes, just fix the flaky twin startup."
+}

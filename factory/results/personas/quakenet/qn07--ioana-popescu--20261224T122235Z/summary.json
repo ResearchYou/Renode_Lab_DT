@@ -1,0 +1,209 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn07--ioana-popescu--20261224T122235Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn07",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 144.48,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 30.8,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 197142,
+        "output": 2257,
+        "reasoning": 1013
+      },
+      "wall_seconds": 81.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 142551,
+        "output": 1400,
+        "reasoning": 466
+      },
+      "wall_seconds": 62.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 61,
+      "minutes": 48.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 160219,
+        "output": 2130,
+        "reasoning": 2747
+      },
+      "wall_seconds": 128.3,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 41,
+      "minutes": 32.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 175154,
+        "output": 1292,
+        "reasoning": 1614
+      },
+      "wall_seconds": 55.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 4,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 138066,
+        "output": 1053,
+        "reasoning": 190
+      },
+      "wall_seconds": 283.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T12:28:09Z",
+      "minute": 144.48,
+      "wall_seconds": 269.8,
+      "queue_seconds": 31.0,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 238.839,
+      "memory_peak_bytes": 1105330176,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T12:22:46Z",
+      "exit_code": 1,
+      "wall_seconds": 18.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T12:23:18Z",
+      "exit_code": 1,
+      "wall_seconds": 33.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T12:24:11Z",
+      "exit_code": 1,
+      "wall_seconds": 43.1,
+      "infra_error": false,
+      "retried": true
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T12:25:36Z",
+      "exit_code": 1,
+      "wall_seconds": 83.6,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-24T12:27:42Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 813132,
+    "output": 8132,
+    "reasoning": 6030
+  },
+  "wall_seconds": 610.3,
+  "queue_seconds_total": 31.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 146,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding exactly when the STA/LTA pending trigger is confirmed (50 more samples at or above 4.0 after the first crossing) and how the pick index subtracts the group delay",
+        "minutes": 20,
+        "resolved_by": "re-reading problem.md TODO 3"
+      }
+    ],
+    "confusing_terms": [
+      "STA/LTA confirmation window wording (n - 1 - pending_n)",
+      "drift_ppm_x1000 units",
+      "holdover",
+      "k_sem_give from an ISR"
+    ],
+    "best_moment": "Seeing all 30 native checks go green for the first time.",
+    "worst_moment": "The first twin run took almost four minutes and I was convinced the S3 truck or my sync sign would fail something.",
+    "suggestions": [
+      "Show the exact expected ranges or a sample of the n7 log in the report so it is easier to debug timing problems without rerunning.",
+      "Make the native test failure messages a bit more specific about which internal field or sample index was wrong."
+    ],
+    "quote": "It looked scary at first, especially the clock sync and STA/LTA, but the TODOs break it into pieces and it is really satisfying when all six twin checks pass."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

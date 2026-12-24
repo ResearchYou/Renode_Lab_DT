@@ -1,0 +1,34 @@
+{
+  "persona_id": "elena-vasilescu",
+  "finished": true,
+  "minutes_spent": 350,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The journal scan rule for an invalid slot after the newest valid record was dense to read: I had to map 'uncertain' and 'slot 0 of the other page' onto the exact slot offsets before trusting my append pointer.", "minutes": 15, "resolved_by": "re-reading the worked examples and pseudocode in problem.md"}
+  ],
+  "confusing_terms": [
+    "uncertain slot (first used in the pseudocode before being defined precisely)",
+    "resume epoch versus RAM epoch",
+    "lease_end",
+    "generation versus erase count"
+  ],
+  "best_moment": "The worked 28-byte packet and the worked 40-byte journal record matched byte for byte on the first check, which told me my register-level mapping of the crypto and record layout was right.",
+  "worst_moment": "The sample checkpoint label 'reserves generation 1 at epoch 32' read as if the stored resume epoch were 32, when it is actually the RAM epoch before a 16-epoch lease is added.",
+  "suggestions": [
+    "Label the journal checkpoint checks with both the RAM epoch and the stored resume epoch so the numbers cannot be misread.",
+    "Define 'uncertain slot' in the journal contract table before the pseudocode uses it.",
+    "State explicitly that a failed body or commit write advances the append pointer past the torn slot even though the state's generation does not change."
+  ],
+  "quote": "A solid table-driven protocol lab: the crypto and flash record layouts are realistic enough that my register-map habits paid off, and the exact known-answer vectors make every mismatch easy to localise."
+}

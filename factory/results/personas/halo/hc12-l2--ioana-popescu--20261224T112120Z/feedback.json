@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Finding why all HK stopped right after DUMP_LOG at 7.0 s: logbook_flush held log_lock and called infobus_publish_seq (info_lock), while meteo_update held info_lock and called logbook_add_meteo (log_lock).", "minutes": 22, "resolved_by": "reading logbook.c, infobus.c and meteo.c and spotting the lock cycle"},
+    {"what": "HK p99 was 1.009 ms after the CAL and deadlock fixes, just over the 1.0 ms limit; send_hk was recomputing param_crc on every HK under info_lock and the TRACE replies ran in the uplink ISR.", "minutes": 12, "resolved_by": "hint 12 and caching param_crc"}
+  ],
+  "confusing_terms": ["priority inheritance", "torn read", "k_msgq", "critical section"],
+  "best_moment": "Seeing the 3.1 s CAL frames stop being late and the HK latency drop from 14.8 ms p99 to 1.0 ms after only moving meteo_calibrate outside info_lock.",
+  "worst_moment": "Watching the report go from 9/11 checks and p99 1.009 ms, so close to passing but still failing hk-latency, and not understanding at first why TRACE in the interrupt handler caused the late frame at 7.5 s.",
+  "suggestions": [
+    "Mention in the incident or statement that command execution currently runs in the uplink interrupt handler, because that is not obvious until you trace the 7.5 s late frame.",
+    "The 1.0 ms p99 threshold is tight when param_crc is recomputed on every HK; a hint about caching or shortening the HK path would help.",
+    "The hint ladder is long; asking for a specific topic number worked, but a student who just types hint would need many hints to reach the ISR one."
+  ],
+  "quote": "It was hard and I spent almost the whole session on the locks and the ISR, but seeing 101/101 after fixing the lock cycle and moving commands to a thread was very satisfying."
+}

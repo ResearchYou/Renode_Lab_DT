@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn07--darius-stan--20261224T120925Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn07",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 207.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 207,
+      "minutes": 207.0,
+      "runs": 2,
+      "checks": 5,
+      "tokens": {
+        "input": 664102,
+        "output": 7106,
+        "reasoning": 5657
+      },
+      "wall_seconds": 782.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T12:11:39Z",
+      "minute": 205.0,
+      "retried": true,
+      "wall_seconds": 330.5,
+      "queue_seconds": 103.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 6,
+      "node": "k8s-worker2",
+      "cmd_seconds": 226.887,
+      "memory_peak_bytes": 1241014272,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T12:17:44Z",
+      "minute": 207.0,
+      "wall_seconds": 274.2,
+      "queue_seconds": 51.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "node": "k8s-worker1",
+      "cmd_seconds": 223.033,
+      "memory_peak_bytes": 1065459712,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T12:09:37Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T12:09:55Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-24T12:10:27Z",
+      "exit_code": 1,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-24T12:11:09Z",
+      "exit_code": 0,
+      "wall_seconds": 17.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-24T12:17:19Z",
+      "exit_code": 0,
+      "wall_seconds": 23.4,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 664102,
+    "output": 7106,
+    "reasoning": 5657
+  },
+  "wall_seconds": 782.2,
+  "queue_seconds_total": 154.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 210,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "S5 flat sensor triggered a false PICK from tiny floating-point noise in the band-passed signal",
+        "minutes": 20,
+        "resolved_by": "run-twin report and hint about ignoring the flat-lined sensor"
+      },
+      {
+        "what": "Understanding how pending_n and pick_n line up with the sample timestamp math in process_sample",
+        "minutes": 15,
+        "resolved_by": "native test comments and trial with check"
+      }
+    ],
+    "confusing_terms": [
+      "holdover",
+      "STA/LTA group delay",
+      "biquad",
+      "TDMA superframe",
+      "deviation RMS vs raw RMS",
+      "ACK bitmap"
+    ],
+    "best_moment": "Seeing 11/11 and all six checks PASS after fixing S5 with one health check.",
+    "worst_moment": "The first twin run failed no-false-pick on S5 even though the host tests were all green.",
+    "suggestions": [
+      "problem.md is way too long; put the input/output and payload examples near the top",
+      "say clearly in TODO 3 or the hint that flat sensors need to be gated out of the pick logic"
+    ],
+    "quote": "cool sim tho, the tests and verdict basically walk you through the C bits."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

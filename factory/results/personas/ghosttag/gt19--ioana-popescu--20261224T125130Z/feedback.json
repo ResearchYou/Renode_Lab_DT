@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 180,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "understanding the uncertain-slot rule and the extra two lease widths after a torn record", "minutes": 25, "resolved_by": "re-reading the pseudocode and worked examples in problem.md"}
+  ],
+  "confusing_terms": ["SipHash-2-4", "ratchet lease", "torn write", "uncertain slot", "constant-time comparison", "flash commit word"],
+  "best_moment": "When `check` printed PROTOCOL_TESTS failures=0 and the twin showed every gateway rejecting the clone and replay while tag 1 recovered safely.",
+  "worst_moment": "Trying to work out which slots count as uncertain when the newest valid record is in the last slot of its page, because I had to read that part several times.",
+  "suggestions": [
+    "Add one more step-by-step example of the uncertain-slot scan for the case where the newest record is not in the last slot but a torn slot follows it.",
+    "It would help if `check` printed a short summary of which source pseudocode line each journal failure corresponds to."
+  ],
+  "quote": "It is a long and a bit scary firmware task, but once SipHash and the journal pseudocode click, seeing the whole simulated fleet survive is very satisfying."
+}
