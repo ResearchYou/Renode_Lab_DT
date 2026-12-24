@@ -70,15 +70,11 @@ CH_FAKE_OUTPUT_FAULTS="$FAULTS_MODE" CH_DIR="$STAGE" PG_WORK="$WORK" WEST_PYTHON
 seg_rc=$?
 cat "$RUN_LOG"
 
-# A missing app ELF means the build failed (run_segments exits at the first failed build,
-# before generating the .resc files or starting Renode).
-build_ok=1
-for app in plant ref_ch net hmi; do
-    if [ ! -f "$WORK/apps/$app/build/zephyr/zephyr.elf" ]; then
-        build_ok=0
-    fi
-done
-if [ "$build_ok" -ne 1 ]; then
+# run_segments builds plant, then the participant's channel, then net and hmi, and exits at the
+# first failed build, before it starts Renode. Only a missing channel ELF next to a good plant is
+# the participant's build failure; without a trusted ELF validate.py finds no logs and voids the run.
+elf() { [ -f "$WORK/apps/$1/build/zephyr/zephyr.elf" ]; }
+if elf plant && ! elf ref_ch; then
     if [ -f "$WORK/ref_ch.build.log" ]; then
         cp "$WORK/ref_ch.build.log" "$OUT/build.log"
     else
@@ -88,7 +84,7 @@ if [ "$build_ok" -ne 1 ]; then
     exit 1
 fi
 if [ "$seg_rc" -ne 0 ]; then
-    echo "run_segments exited $seg_rc; validating whatever logs it left" >&2
+    echo "run_segments exited $seg_rc; validate.py decides whether its logs can be judged" >&2
 fi
 
 python3 "$TRUSTED/tools/validate.py" "$WORK" -o "$OUT"

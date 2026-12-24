@@ -4,8 +4,9 @@
     check_operator.py DUMP_DIR P PLAN.json    # prints "operator: PASS|FAIL <detail>", exit 1 on FAIL
     check_operator.py DUMP_DIR E PLAN.json    # also "x1: PASS|FAIL <detail>"
 
-DUMP_DIR holds n2.log, n0.log and n1.log (the n2/n0/n1 USART2 logs; PLAN.jsonl is the output of
-generate_plan.py for the same seed and segment).
+DUMP_DIR holds n2.log, the trusted plant's log; PLAN.jsonl is the output of generate_plan.py for
+the same seed and segment. The channels' own logs (n0, n1) are never read: the participant's
+firmware writes them.
 
 operator rules:
 - every operator event (O1-O8, E1-E3) of the plan has its EVT line in n2's log: O1/O5 a
@@ -14,9 +15,9 @@ operator rules:
 - O1/O5/O6/O7/O8 and E1-E3 may be skipped (a reason is required); O2 is never skipped;
 - segment P has at least 3 ``stroke_done`` lines.
 
-x1 rules (segment E only): machine n1 (channel B) was paused at the plan's X1 time: its log
-stops at X1 and channel A (n0) goes on after it; the IO block's B watchdog logs
-``IO <t> conn=B error=timeout`` within 40 ms after the last line of n1's log.
+x1 rules (segment E only): machine n1 (channel B) was halted at the plan's X1 time: the IO block's
+B watchdog logs ``IO <t> conn=B error=timeout`` within 40 ms after it (30 ms watchdog, up to one
+8 ms telegram period, one poll), and channel A has no timeout after it.
 """
 
 from __future__ import annotations
@@ -28,14 +29,10 @@ from pathlib import Path
 from typing import Any
 
 X1_TOLERANCE_US = 40_000
-# n0 keeps sending after n1 stops: at the 8 ms OUTPUT period the next lines are a few ms
-# later; the margin here only rules out n0 stopping with n1.
-RESTART_MARGIN_US = 1_000
 OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3",
           "O9", "D1", "D2", "A1", "R1")
 EVT_RE = re.compile(r"^EVT (\d+) (\S+)(.*)$")
 IO_RE = re.compile(r"^IO (\d+) conn=([AB]) error=(\S+)")
-OUTPUT_RE = re.compile(r"^(?:OUT|TX|SEND|FAKE) (\d+)")
 FIELD_RE = re.compile(r"(\w+)=(\S+)")
 
 
@@ -133,56 +130,28 @@ def check_operator(plan: list[dict[str, Any]], evts: list[tuple[int, str, dict[s
     return True, f"{count} operator events in the n2 log, strokes={strokes}"
 
 
-def parse_times(path: Path) -> list[int]:
-    """The virtual microseconds of the channel's OUTPUT telegrams (its ``OUT <t_us>`` lines)."""
-    times: list[int] = []
-    if not path.is_file():
-        return times
-    for raw in path.read_text(errors="replace").splitlines():
-        m = re.match(r"^OUT (\d+)", raw.strip())
-        if m:
-            times.append(int(m.group(1)))
-    return times
-
-
-def check_x1(plan: list[dict[str, Any]], io: list[tuple[int, str, str]], n0_times: list[int],
-             n1_times: list[int]) -> tuple[bool, str]:
+def check_x1(plan: list[dict[str, Any]], io: list[tuple[int, str, str]]) -> tuple[bool, str]:
     x1 = next((e for e in plan if e.get("id") == "X1"), None)
     if x1 is None:
         return False, "no X1 event in the plan"
     x1_us = round(x1["t_s"] * 1_000_000)
+    b = [t for t, ch, kind in io if ch == "B" and kind == "timeout"]
+    a = [t for t, ch, kind in io if ch == "A" and kind == "timeout" and t >= x1_us]
+    late = [t for t in b if x1_us <= t <= x1_us + X1_TOLERANCE_US]
     failures: list[str] = []
-    if not n1_times:
-        return False, "n1.log is missing or empty"
-    if not n0_times:
-        return False, "n0.log is missing or empty"
-    last_n1 = max(n1_times)
-    if last_n1 < x1_us - 50_000:
-        failures.append(f"n1 stopped at {last_n1 / 1e6:.3f} s, before X1 {x1['t_s']} s")
-    timeouts = [t for t, ch, kind in io if ch == "B" and kind == "timeout"]
-    if not timeouts:
-        failures.append("no IO conn=B error=timeout in n2.log")
-    else:
-        t = min(timeouts, key=lambda t: abs(t - last_n1))
-        dt = t - last_n1
-        if not 0 <= dt <= X1_TOLERANCE_US:
-            failures.append(f"B timeout at {t / 1e6:.3f} s, {dt / 1000:.1f} ms after n1's last OUTPUT")
-    after_n0 = [t for t in n0_times if t >= last_n1]
-    if not after_n0 or max(n0_times) <= last_n1:
-        failures.append(f"n0 sent nothing after n1's last OUTPUT at {last_n1 / 1e6:.3f} s")
-    elif max(after_n0) - last_n1 < RESTART_MARGIN_US:
-        failures.append(f"n0 stopped at {max(after_n0) / 1e6:.3f} s, only "
-                        f"{(max(after_n0) - last_n1) / 1000:.1f} ms after n1")
+    if not late:
+        failures.append(f"X1 at {x1_us / 1e6:.3f} s: channel B's OUTPUT did not end there (B timeouts "
+                        f"at {', '.join(f'{t / 1e6:.3f} s' for t in b[:3]) or 'no time'})")
+    if a:
+        failures.append(f"channel A stopped sending OUTPUT too (A timeout at {a[0] / 1e6:.3f} s)")
     if failures:
-        return False, "; ".join(failures[:8])
-    return True, (f"X1 {x1['t_s']} s, n1 last line {last_n1 / 1e6:.3f} s, "
-                  f"n0 last line {max(n0_times) / 1e6:.3f} s, B timeout "
-                  f"{min(timeouts, key=lambda t: abs(t - last_n1)) / 1e6:.3f} s")
+        return False, "; ".join(failures)
+    return True, f"X1 {x1['t_s']} s, B timeout {late[0] / 1e6:.3f} s, A keeps sending"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("dump", type=Path, help="segment dump dir with n2.log, n0.log, n1.log")
+    parser.add_argument("dump", type=Path, help="segment dump dir with n2.log")
     parser.add_argument("segment", choices=("P", "E"))
     parser.add_argument("plan", type=Path, help="plan of generate_plan.py (JSON lines)")
     args = parser.parse_args()
@@ -194,7 +163,7 @@ def main() -> int:
     if not ok:
         status = 1
     if args.segment == "E":
-        xok, xdetail = check_x1(plan, io, parse_times(args.dump / "n0.log"), parse_times(args.dump / "n1.log"))
+        xok, xdetail = check_x1(plan, io)
         print(f"x1: {'PASS' if xok else 'FAIL'} {xdetail}")
         if not xok:
             status = 1
