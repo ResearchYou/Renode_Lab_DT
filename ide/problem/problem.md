@@ -263,7 +263,7 @@ when the run ends before that window or the window has no evidence:
   counted too: "N requests, M with a bad CRC").
 - `poll-coverage` — every unit is polled at >= 90 % of its scheduled rate (outside F2).
 - `register-map` — no request outside the register map (function code, address, value).
-- `hmi-heartbeat` — the HMI heartbeat increments once per virtual second ± 200 ms.
+- `hmi-heartbeat` — the HMI heartbeat advances by one on every HMI write, the mean gap is at most 1.15 s and no gap exceeds 1.5 s (alarm writes add beats between the regular 1 s slots).
 - `scada-mirror` — the HMI mirror (level ± 20 mm, Cl ± 0.05 mg/L, turbidity ± 0.20 NTU, flow
   ± 5 %) agrees with plant truth in every 1 s sample (the level register is not compared during
   the scripted invalid-level window, and the chlorine register is not compared while the
@@ -316,9 +316,9 @@ when the run ends before that window or the window has no evidence:
 1. Run `firmware/tests/run.sh` first: the frame tests pass and the control sample tests
    fail, naming the four stub functions. For the twin run, the untouched starter leaves the
    pump off at 0 % speed, the dose at 180 mL/h, the valve open and the alarm word 0; it
-   passes 17 of 27 checks and fails `hmi-heartbeat`, `level-band`, `chlorine-band`,
-   `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`,
-   `level-invalid-hold` and `interlock-invalid`.
+   passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`,
+   `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold`
+   and `interlock-invalid`.
 2. Implement `control_level` first (state variable + hysteresis + overtemp stop) and check
    with `firmware/tests/run.sh`.
 3. Implement `interlock_turbidity` and `alarms_update` (bit 1, the state, and

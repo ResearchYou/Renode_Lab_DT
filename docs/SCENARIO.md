@@ -184,7 +184,7 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
   handling and HMI mirror are given and complete in the starter; the participant writes the
   four control functions in `firmware/src/control.c` and reads the bus evidence
   (`output/logs/n0.log`, the trusted node logs in the report) and the timing/check report
-  to debug them. The starter passes the bus-level checks and 17 of the 27 full-level checks.
+  to debug them. The starter passes the bus-level checks and 18 of the 27 full-level checks.
 - **Bus level (planned, not built).** A separate level where the Modbus framing
   (`mb_crc16`, `mb_build_request`, `mb_parse_response` in `modbus.c`) and the scheduler
   (`sched.c`, including retries, T3.5 timing and offline tracking) are stubbed for the
@@ -200,7 +200,7 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
 | `crc-valid` | functional | 2 | no PLC request with a bad CRC |
 | `poll-coverage` | functional | 1 | every unit polled at >= 90% of its scheduled rate (outside F2) |
 | `register-map` | functional | 1 | no illegal function/address/value exceptions caused by the PLC |
-| `hmi-heartbeat` | functional | 1 | heartbeat increments once per second +- 200 ms |
+| `hmi-heartbeat` | functional | 1 | heartbeat advances by one on every HMI write, mean gap <= 1.15 s and no gap > 1.5 s (alarm writes add beats) |
 | `scada-mirror` | functional | 2 | mirror values within tolerance of truth (level +-20 mm, Cl +-0.05, turbidity +-0.20, flow +-5%) in 100% of 1 s samples (level not compared in the invalid-level window; Cl not compared in analyzer silence/invalid windows and 0.5 s after) |
 | `frame-gap` | timing | 2 | zero broken frames (`st=SPLIT` in the HMI's monitor log) that the PLC caused |
 | `poll-period` | timing | 1 | units 3/4: median interval 200 ms +- 10%, p95 <= 260 ms (outside F2) |

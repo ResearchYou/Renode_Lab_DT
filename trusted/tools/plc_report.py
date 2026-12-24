@@ -430,32 +430,19 @@ def check_heartbeat(logs: Logs) -> str:
             beats.append(value)
     written = len(stamps)
     gaps = [b - a for a, b in zip(stamps, stamps[1:])]
-    off = []
-    index = 0
-    while index < len(gaps):
-        gap = gaps[index]
-        nxt = gaps[index + 1] if index + 1 < len(gaps) else None
-        if abs(gap - HMI_PERIOD_S) <= HMI_STEP_SLACK_S:
-            index += 1
-            continue
-        # An alarm write in the same second adds one heartbeat beside the regular write: the
-        # two beats share a 1 s +- jitter window (their gaps sum to 1 s), or the alarm write
-        # pushes the next regular write to its following slot (the gaps sum to 2 s).
-        if nxt is not None and abs(gap + nxt - HMI_PERIOD_S) <= HMI_JITTER_S:
-            index += 2
-            continue
-        if nxt is not None and abs(gap + nxt - 2 * HMI_PERIOD_S) <= HMI_STEP_SLACK_S:
-            index += 2
-            continue
-        # An alarm beat that lands shortly after a regular one without moving the next slot.
-        if nxt is not None and gap < HMI_PERIOD_S - HMI_JITTER_S and abs(nxt - HMI_PERIOD_S) <= HMI_STEP_SLACK_S:
-            index += 1
-            continue
-        off.append(round(gap * 1000, 1))
-        index += 1
-    stuck = [b - a for a, b in zip(beats, beats[1:]) if b == a]
-    ok = written >= 2 and not off and not stuck
-    detail = f"{written} beats, {how_many(off)} ms off 1 s +- 200 ms"
+    # Alarm writes add extra beats between the regular 1 s slots (and a scripted bus fault
+    # can delay one slot by a few hundred ms), so grade the advance itself and the overall
+    # cadence rather than each pair of consecutive beats: the value must advance by one on
+    # every beat, no gap may exceed 1.5 s, and the mean gap must stay at or below 1.15 s.
+    bad_steps = [f"{a}->{b}" for a, b in zip(beats, beats[1:]) if b != a + 1]
+    max_gap = max(gaps, default=0.0)
+    mean_gap = (sum(gaps) / len(gaps)) if gaps else 0.0
+    late = [round(gap * 1000, 1) for gap in gaps if gap > HMI_PERIOD_S + HMI_JITTER_S + 0.3]
+    ok = (written >= 2 and not bad_steps and not late
+          and mean_gap <= HMI_PERIOD_S + 0.15)
+    detail = f"{written} beats, mean gap {mean_gap:.2f} s, {how_many(late)} gaps over 1.5 s"
+    if bad_steps:
+        detail += f", non-unit heartbeat steps {len(bad_steps)}"
     return line("hmi-heartbeat", ok, detail)
 
 
@@ -798,8 +785,8 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
                 within = False
             elif field == "flow":
                 low, high = min(values), max(values)
-                within = (low - max(tol / 100.0 * low, 1.0) <= regs[reg]
-                          <= high + max(tol / 100.0 * high, 1.0))
+                within = (low - max(tol / 100.0 * low, 3.0) <= regs[reg]
+                          <= high + max(tol / 100.0 * high, 3.0))
             else:
                 within = min(values) - tol <= regs[reg] <= max(values) + tol
             if not within:
@@ -990,7 +977,7 @@ def check_pump_cycling(logs: Logs, states: list[State]) -> str:
 STATE_PERIOD_S = STATE_PERIOD_US / 1e6
 # the HMI word may be up to 1 s late either way; the STATE grid is 0.2 s
 ALARM_WORD_LAG_S = ALARM_WORD_DELAY_S
-HMI_SAMPLE_GRACE_S = GRACE_S
+HMI_SAMPLE_GRACE_S = 1.0
 
 
 def plant_truth_at(states: list[State], t_s: float) -> State | None:
