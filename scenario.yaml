@@ -35,6 +35,7 @@ checks:
   - comms-loss
   - bad-record
   - contactor-under-load
+  - limits-table
   - chain-utilization
   - charge-taper
   - undervoltage

@@ -81,6 +81,7 @@ OPEN_CURRENT_DA = 500
 OPEN_HOLD_US = 120_000  # the current stays within 50 A this long before an opening
 OPEN_WITHIN_US = 500_000  # F7: the mains open within this time once the hold is satisfied
 OV_FLAG_WITHIN_US = 500_000
+LIMITS_FOLLOW_US = 200_000  # a LIMITS frame follows the records the BMU got this long ago
 F7_START_US = 33_400_000
 FLAG_F6 = 0x01
 FLAG_COMMS = 0x02
@@ -866,6 +867,84 @@ def check_contactor_under_load(logs: dict[int, list[Event]]) -> tuple[bool, str]
                   f"mains opened at {sec(opened)}")
 
 
+# --- check: limits-table -----------------------------------------------------------------------
+
+def charge_table_da(vmax_mv: int) -> int:
+    return 0 if vmax_mv >= 4200 else 20 if vmax_mv >= 4180 else 60 if vmax_mv >= 4150 else 120
+
+
+def discharge_table_da(vmin_mv: int, temp_dc: int) -> float:
+    """The derating table of the statement, in 0.1 A, from the reported mV and 0.1 degC."""
+    if vmin_mv < 2900:
+        base = 0.0
+    elif vmin_mv < 3000:
+        base = (vmin_mv - 2900) * 2.0
+    elif vmin_mv < 3100:
+        base = 200.0 + (vmin_mv - 3000) * 4.0
+    else:
+        base = 600.0
+    return base * min(1.0, max(0.0, (600 - temp_dc) / 100.0))
+
+
+def expected_limits(logs: dict[int, list[Event]]) -> list[tuple[int, float, float, int]]:
+    """(t_us, lowest and highest discharge limit, charge limit) after each answer the BMU got.
+    Either thermistor of the hottest module may be used, hence the discharge range. A stale
+    answer gives 0/0 and leaves the charge latch alone."""
+    out: list[tuple[int, float, float, int]] = []
+    latched, charging = 120, True
+    for t, recs, stale in answers_at_bmu(logs):
+        if stale is not None:
+            out.append((t, 0.0, 0.0, 0))
+            continue
+        cells = [v for r in recs.values() for v in r["mv"]]
+        chg = charge_table_da(max(cells))
+        if not charging:
+            if chg == 120:
+                charging, latched = True, 120
+        elif chg < latched:
+            latched, charging = chg, chg != 0
+        high_view = max(max(r["dc"]) for r in recs.values())
+        low_view = max(min(r["dc"]) for r in recs.values())
+        out.append((t, discharge_table_da(min(cells), high_view), discharge_table_da(min(cells), low_view), latched))
+    return out
+
+
+def check_limits_table(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+    """Every LIMITS frame carries the derating tables' values for the records the BMU received
+    at most 200 ms before (0.1 A rounding allowed). 0/0 is also right while no fresh answer has
+    arrived for 150 ms, and in a run whose F10 windows were never measured nothing is judged."""
+    missing = has_logs(logs, "limits-table", (1, PDU))
+    if missing:
+        return False, missing
+    want = expected_limits(logs)
+    if not want:
+        return False, "not reached: n1 no whole READ_ALL answer"
+    if not any(chg == 20 for _t, _lo, _hi, chg in want) or not any(0 < hi <= 101 for _t, _lo, hi, _c in want):
+        return False, "not reached: no READ_ALL answer during the F10 sense faults (4.185 V, then 2.950 V)"
+    wrong: list[tuple[int, int, int, tuple[int, float, float, int]]] = []
+    judged = 0
+    index = 0
+    for t, dis, chg in limits_frames(logs[PDU]):
+        while index + 1 < len(want) and want[index + 1][0] <= t:
+            index += 1
+        if t < want[0][0] + LIMITS_FOLLOW_US:
+            continue
+        judged += 1
+        # an answer counts until 200 ms after the next one replaced it
+        usable = [want[k] for k in range(index, -1, -1)
+                  if k == index or want[k + 1][0] >= t - LIMITS_FOLLOW_US]
+        if (dis, chg) == (0, 0) and t - want[index][0] > MEASURE_STEP_US * 3 // 2:
+            continue
+        if any(lo - 1.01 <= dis <= hi + 1.01 for _t, lo, hi, _c in usable) and any(chg == c for *_x, c in usable):
+            continue
+        wrong.append((t, dis, chg, want[index]))
+    if len(wrong) >= 2:  # one late frame is not a wrong table
+        t, dis, chg, (t_rec, lo, hi, want_chg) = wrong[0]
+        return False, (f"n5 {sec(t)} LIMITS {dis / 10:.1f}/{chg / 10:.1f} A, the tables give {hi / 10:.1f}/"
+                       f"{want_chg / 10:.1f} A for the records of {sec(t_rec)} ({len(wrong)} of {judged} frames wrong)")
+    return True, f"{judged - len(wrong)} of {judged} LIMITS frames follow the tables within 200 ms"
+
+
 # --- check: chain-utilization ------------------------------------------------------------------
 
 def check_chain_utilization(logs: dict[int, list[Event]]) -> tuple[bool, str]:
@@ -1134,6 +1213,7 @@ CHECKS = (
     ("comms-loss", check_comms_loss),
     ("bad-record", check_bad_record),
     ("contactor-under-load", check_contactor_under_load),
+    ("limits-table", check_limits_table),
     ("chain-utilization", check_chain_utilization),
 )
 PHYSICS_CHECKS = (

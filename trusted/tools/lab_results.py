@@ -5,7 +5,7 @@
         [--build-log /tmp/vc/bmu.build.log] [--build-failed REASON] \
         [--renode-exit 0] [--phase-us 0]
 
-The checks are the 15 lines of trusted/tools/check_bms.py (10 protocol checks and 5 physics
+The checks are the 16 lines of trusted/tools/check_bms.py (11 protocol checks and 5 physics
 checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
 the `<id>: PASS|FAIL|NOT JUDGED <details>` lines of check_bms.py (or the `build: FAIL` line
 when the build failed); labkit's [PASS]/[FAIL]/[NOT JUDGED] and LAB_RESULT lines go to
@@ -56,6 +56,8 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                    "Drop bad-CRC frames and retry; treat a repeated seq as stale, zero the limits and recover on the next fresh round."),
     "contactor-under-load": ("safety", 2, "F7: OV flag, mains open once the current was within 50 A for 120 ms, never earlier",
                              "On an over-voltage set the OV flag, wait until |I| has been <= 50 A for 120 ms, then open."),
+    "limits-table": ("safety", 3, "Every LIMITS frame follows the derating tables for the records received (F10)",
+                     "Smallest and largest cell and hottest module of the latest round, both tables, and the charge latch."),
     "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples, +-1.5% after the rest; a STATUS every 500 ms",
                      "Coulomb-count from the shunt current and apply OCV correction after 2 s of rest."),
     "balancing": ("efficiency", 2, "Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest",

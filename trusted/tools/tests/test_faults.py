@@ -55,7 +55,7 @@ def reported(tmp_path_factory: pytest.TempPathFactory) -> dict[int, dict[int, li
     return out
 
 
-@pytest.mark.parametrize("fault", ["F7"])
+@pytest.mark.parametrize("fault", ["F7", "F10_HIGH", "F10_LOW"])
 def test_module_2_reports_the_sense_fault_in_its_window_only(reported, fault: str) -> None:
     cell, mv = FAULTS[f"{fault}_CELL"], FAULTS[f"{fault}_MV"]
     window = range(FAULTS[f"{fault}_START_TICK"], FAULTS[f"{fault}_END_TICK"] + 1)
@@ -65,3 +65,9 @@ def test_module_2_reports_the_sense_fault_in_its_window_only(reported, fault: st
 
 def test_the_other_modules_report_their_true_cells(reported) -> None:
     assert all(cells == [3900] * 4 for cells in reported[3].values())
+
+
+def test_f10_reaches_a_derating_step_but_no_protection_threshold() -> None:
+    assert check_bms.charge_table_da(FAULTS["F10_HIGH_MV"]) == 20
+    assert check_bms.discharge_table_da(FAULTS["F10_LOW_MV"], 250) == 100.0
+    assert FAULTS["F10_HIGH_MV"] < 4200 and FAULTS["F10_LOW_MV"] > 2850
