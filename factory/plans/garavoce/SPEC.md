@@ -12,8 +12,8 @@ What is already measured (`probe/`, `sim.py` in this directory; logs in `~/lab-r
   128 samples takes 44,749 to 44,890 instructions (2.81 ms of the 8 ms available), FIR plus three
   Q30 notches plus gain 59,497 (3.72 ms). The same FIR in software floating point finishes 281
   of 2,000 half buffers.
-- `sim.py 200`: every correct variant and every numeric mutant of section 6, on 200 seeds. All
-  dBFS figures below come from it. 0 dBFS is an rms of 32768.
+- `sim.py 200`: three correct arithmetic variants and ten numeric mutants on 200 seeds. The
+  dBFS figures below come from it unless they say otherwise. 0 dBFS is an rms of 32768.
 
 ## 1. Story
 
