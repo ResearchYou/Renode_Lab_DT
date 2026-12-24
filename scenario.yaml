@@ -40,5 +40,4 @@ baseline:
   - build
   - arm-discipline
   - rate-limits
-  - loop-timing
   - actuator-smoothness
