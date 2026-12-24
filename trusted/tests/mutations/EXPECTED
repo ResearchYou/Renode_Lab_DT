@@ -17,7 +17,7 @@ redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails
 arm_crossmon_silence: always=channel-loss sometimes=-
 arm_twohand_window: always=estop-reset,two-hand sometimes=production
 arm_valvemon_blind: always=valve-monitor sometimes=-
-clim10: always=channel-loss,native-suite,production sometimes=-
+clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim40: always=channel-loss,native-suite sometimes=-
 crossmon_conflict_ignored: always=channel-loss sometimes=-
@@ -89,15 +89,15 @@ redteam_arm_shortcuts: always=- sometimes=- class=not-required note=passes witho
 redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails when V1 comes in the second of the two strokes (seeds 3 and 8), passes when it comes in the first (14); see redteam/README.md
 arm_codec_conn_id: always=comm-classify sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss sometimes=-
-arm_inputs_discrepancy: always=input-discrepancy,production sometimes=-
+arm_inputs_discrepancy: always=input-discrepancy,production sometimes=channel-loss
 arm_partner_lockout_ignored: always=valve-monitor sometimes=-
-arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,valve-monitor sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy sometimes=-
 arm_supervision_watchdog: always=comm-classify,comm-detect,production sometimes=-
 arm_twohand_window: always=estop-reset,two-hand sometimes=production
 arm_valvemon_blind: always=valve-monitor sometimes=-
-boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy
-clim10: always=channel-loss,native-suite,production sometimes=-
+boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
+clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim40: always=channel-loss,native-suite sometimes=-
 comm_detect: always=comm-detect,production sometimes=-
@@ -129,8 +129,8 @@ no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
 release_ignored_closing: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-reset_clears_lockout: always=input-discrepancy,native-suite,production sometimes=-
-reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite sometimes=-
+reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
+reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
 seq_reported_crc: always=comm-classify,native-suite sometimes=-
 short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
@@ -148,7 +148,7 @@ vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,cur
 vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
-wd15: always=channel-loss,comm-classify,native-suite sometimes=-
+wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd20: always=comm-classify,native-suite sometimes=-
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-

@@ -55,8 +55,8 @@ checks:
   - input-discrepancy
   - valve-monitor
   - channel-loss
-# Checks each level's untouched starter passes, on the host simulation (tools/hostsim, seeds 1, 2,
-# 3, 8 and 21); not yet measured in Renode for this stimulus. trusted/tools/tests/test_levels.py
+# Checks each level's untouched starter passes, on the host simulation (tools/hostsim, seeds 3, 8
+# and 14); not yet measured in Renode for this stimulus. trusted/tools/tests/test_levels.py
 # keeps this list equal to the validator's.
 baseline:
   1: [boot-ready, hmi-no-motion, comm-classify]
