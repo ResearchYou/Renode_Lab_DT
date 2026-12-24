@@ -50,10 +50,9 @@ struct sense_fault {
 	uint32_t from, to; /* physics ticks of the latch, both included */
 	bool active;
 };
+#define SENSE_ROW(name, cell, mv, from, to) {name, cell, mv, from, to, false},
 static struct sense_fault sense[] = {
-	{"F7", F7_CELL, F7_MV, F7_START_TICK, F7_END_TICK, false},
-	{"F10 high", F10_HIGH_CELL, F10_HIGH_MV, F10_HIGH_START_TICK, F10_HIGH_END_TICK, false},
-	{"F10 low", F10_LOW_CELL, F10_LOW_MV, F10_LOW_START_TICK, F10_LOW_END_TICK, false},
+	SENSE_FAULTS(SENSE_ROW)
 };
 
 static void sense_apply_record(struct chain_record *r)

@@ -7,7 +7,7 @@
 struct device {
 	int line;
 };
-extern const struct device twin_dev_usart1, twin_dev_usart3;
+extern const struct device twin_dev_usart1, twin_dev_usart3, twin_dev_uart4;
 #define DT_NODELABEL(x) x
 #define DEVICE_DT_GET_(x) (&twin_dev_##x)
 #define DEVICE_DT_GET(x) DEVICE_DT_GET_(x)

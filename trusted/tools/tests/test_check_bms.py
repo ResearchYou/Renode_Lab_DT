@@ -49,11 +49,11 @@ def sense_faults(ms: int) -> dict[int, int]:
     """Module 2 as the BMU sees it at `ms`: cell index -> reported mV (common/faults.h)."""
     out = {}
     if 27_000 <= ms <= 28_000:
-        out[2] = 4185
+        out[2] = 4179 if ms < 27_500 else 4180
     if 28_600 <= ms <= 29_600:
-        out[1] = 2950
+        out[1] = 3050 if ms < 29_100 else 2950
     if 33_400 <= ms <= 35_400:
-        out[0] = 4300
+        out[0] = 4200
     return out
 
 
@@ -68,8 +68,8 @@ class Sim:
                                             (1_400_000, 2), (1_430_000, 3), (33_600_000, 0)]  # (t_us, state)
         self.changes: list[tuple[int, int, int]] = [(18_600_000, 0, 0), (18_700_000, 600, 120),
                                                     (22_200_000, 0, 0), (22_900_000, 600, 120),
-                                                    (27_100_000, 600, 20),  # latched until 0 A ends the charge
-                                                    (28_700_000, 100, 20), (29_700_000, 600, 20),
+                                                    (27_100_000, 600, 60), (27_600_000, 600, 20),  # latched
+                                                    (28_700_000, 400, 20), (29_200_000, 100, 20), (29_700_000, 600, 20),
                                                     (33_500_000, 600, 0), (35_500_000, 600, 120)]  # (t_us, dis, chg)
         self.flags: list[tuple[int, int, int]] = [(1_000_000, 41_000_000, 1), (22_100_000, 22_900_000, 2),
                                                   (33_500_000, 41_000_000, 4)]  # STATUS (from, to, bit)
@@ -458,7 +458,7 @@ def test_limits_table_fails_on_a_constant_limit(tmp_path: Path) -> None:
     sim = Sim()
     sim.changes = [c for c in sim.changes if not 28_000_000 < c[0] < 33_000_000]
     ok, detail = run("limits-table", dump(tmp_path, sim))
-    assert not ok and "LIMITS 60.0/2.0 A, the tables give 10.0/2.0 A" in detail
+    assert not ok and "LIMITS 60.0/2.0 A, the tables give 40.0/2.0 A" in detail
 
 
 def test_limits_table_fails_when_the_charge_latch_is_dropped(tmp_path: Path) -> None:
@@ -470,14 +470,14 @@ def test_limits_table_fails_when_the_charge_latch_is_dropped(tmp_path: Path) -> 
     out = []
     for line in text:
         m = check_bms.RX_LINE.match(line)
-        if m and m.group(1) == "TX" and 27_500_000 <= int(m.group(3)) <= 28_050_000:
-            payload = bytes.fromhex(m.group(4))[4:-2].replace((4185).to_bytes(2, "big"), (4160).to_bytes(2, "big"))
+        if m and m.group(1) == "TX" and 27_700_000 <= int(m.group(3)) <= 28_050_000:
+            payload = bytes.fromhex(m.group(4))[4:-2].replace((4180).to_bytes(2, "big"), (4160).to_bytes(2, "big"))
             line = f"TX UP t_us={m.group(3)} {frame_hex(0x83, payload)}"
         out.append(line)
     (tmp_path / "n1.log").write_text("\n".join(out) + "\n")
     ok, detail = run("limits-table", check_bms.load(tmp_path))
     assert ok, detail  # 2 A held through the 6 A band
-    sim.changes.append((27_600_000, 600, 60))
+    sim.changes.append((27_800_000, 600, 60))
     n5 = dump(tmp_path, sim)[5]
     (tmp_path / "n1.log").write_text("\n".join(out) + "\n")
     logs = check_bms.load(tmp_path)

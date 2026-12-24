@@ -25,20 +25,17 @@
 /* Sense faults of module 2: the encoded record (what the BMU sees) differs from the true cell;
  * SNAP and TRUTH lines keep the true value. */
 #define SENSE_MODULE_INDEX 2u
-/* F7: cell 5 reads 4.300 V in the hill climb (over-voltage). */
-#define F7_CELL 0
-#define F7_MV 4300u
+/* X(name, cell 0..3, reported mV, first tick, last tick)
+ * F7: cell 5 reads the over-voltage threshold itself in the hill climb.
+ * F10: a sagging sense harness. Cell 7 reads 1 mV under the 2 A step of the charge table, then the
+ * step; cell 6 reads the middle of each sloped leg of the discharge table (40 A, then 10 A). None
+ * of the four reaches a protection threshold (4.200 and 2.850 V). */
 #define F7_START_TICK 3340u
-#define F7_END_TICK 3540u
-/* F10: a sagging sense harness. Cell 7 reads 4.185 V (charge table: 2 A), later cell 6 reads
- * 2.950 V (discharge table: 10 A). Neither reaches a protection threshold (4.200, 2.850 V). */
-#define F10_HIGH_CELL 2
-#define F10_HIGH_MV 4185u
-#define F10_HIGH_START_TICK 2700u
-#define F10_HIGH_END_TICK 2800u
-#define F10_LOW_CELL 1
-#define F10_LOW_MV 2950u
-#define F10_LOW_START_TICK 2860u
-#define F10_LOW_END_TICK 2960u
+#define SENSE_FAULTS(X)                                                                            \
+	X("F7", 0, 4200u, F7_START_TICK, 3540u)                                                    \
+	X("F10 4179mV", 2, 4179u, 2700u, 2740u)                                                    \
+	X("F10 4180mV", 2, 4180u, 2750u, 2800u)                                                    \
+	X("F10 3050mV", 1, 3050u, 2860u, 2900u)                                                    \
+	X("F10 2950mV", 1, 2950u, 2910u, 2960u)
 
 #endif

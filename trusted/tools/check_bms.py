@@ -931,7 +931,7 @@ def check_limits_table(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     if not want:
         return False, "not reached: n1 no whole READ_ALL answer"
     if not any(chg == 20 for _t, _lo, _hi, chg in want) or not any(0 < hi <= 101 for _t, _lo, hi, _c in want):
-        return False, "not reached: no READ_ALL answer during the F10 sense faults (4.185 V, then 2.950 V)"
+        return False, "not reached: no READ_ALL answer during the F10 sense faults (4.180 V, then 2.950 V)"
     wrong: list[tuple[int, int, int, tuple[int, float, float, int]]] = []
     judged = 0
     index = 0
