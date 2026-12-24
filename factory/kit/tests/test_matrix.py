@@ -1,0 +1,262 @@
+"""labkit.matrix: the EXPECTED format, the classes, and the pack for `lab batch`."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from labkit import matrix
+from labkit.matrix import MatrixError, main, parse_expected
+
+FIXTURE = Path(__file__).parent / "fixtures" / "gt20rv"
+RUNNER = Path(__file__).resolve().parents[2] / "remote" / "lab-batch-runner.py"
+
+
+# --- EXPECTED
+
+def test_expected_reads_every_field() -> None:
+    expected = parse_expected("""
+        # a comment
+        host-suite: native-tests,unit
+        a: always=x,y sometimes=z   # trailing comment
+        b: always=- sometimes=- class=equivalent note=the compiler emits class=same code
+    """)
+    assert expected.host_suite == {"native-tests", "unit"}
+    assert expected.mutants["a"] == matrix.Expectation(frozenset("xy"), frozenset("z"))
+    assert expected.mutants["b"].declared == "equivalent"
+    assert expected.mutants["b"].note == "the compiler emits class=same code"
+
+
+def test_levels_share_the_lines_before_the_first_section() -> None:
+    text = "host-suite: h\nboth: always=x sometimes=-\n[level 1]\na: always=- sometimes=- class=not-applicable\n[level 2]\na: always=y sometimes=-\n"
+    assert parse_expected(text, "1").mutants["a"].declared == "not-applicable"
+    level2 = parse_expected(text, "2")
+    assert level2.mutants["a"].always == {"y"} and "both" in level2.mutants and level2.host_suite == {"h"}
+    with pytest.raises(MatrixError, match="--level"):
+        parse_expected(text)
+    with pytest.raises(MatrixError, match=r"no \[level 3\]"):
+        parse_expected(text, "3")
+
+
+@pytest.mark.parametrize("line, message", [
+    ("a x,y", "needs `name"),
+    ("a: always=x", "needs always= and sometimes="),
+    ("a: always=x sometimes=x", "both always and sometimes"),
+    ("a: always=x sometimes=", "empty check id"),
+    ("a: always=- sometimes=- class=not_required", "class must be one of"),
+    ("a: always=x sometimes=- class=equivalent", "contradicts"),
+    ("a: always=x sometimes=- why=y", "unexpected"),
+    ("a: always=x sometimes=-\na: always=x sometimes=-", "line 2: second line for a"),
+    ("host-suite: x", "names no mutant"),
+])
+def test_bad_expected_is_refused(line: str, message: str) -> None:
+    with pytest.raises(MatrixError, match=message):
+        parse_expected(line)
+
+
+# --- classes
+
+ALL = ("native-tests", "limit", "rate", "log-only")
+
+
+def results(failed: str = "", *, built: bool = True, void: bool = False) -> dict:
+    bad = set(filter(None, failed.split(",")))
+    return {"passed": not bad, "void": void, "build": {"ok": built},
+            "checks": [{"id": i, "passed": i not in bad, "required": i != "log-only", "detail": f"{i} {i in bad}"}
+                       for i in ALL]}
+
+
+def batch(root: Path, rows: dict[str, dict | str]) -> Path:
+    """A `lab batch` output; a string instead of results is the verdict of a row without any."""
+    out = root / "output" / "batch"
+    out.mkdir(parents=True)
+    lines = ["label\texit\tverdict\tfailed\tseconds\tpeak_mib"]
+    for label, doc in rows.items():
+        (out / label).mkdir()
+        verdict = doc if isinstance(doc, str) else ("pass" if doc["passed"] else "fail")
+        if isinstance(doc, dict):
+            (out / label / "results.json").write_text(json.dumps(doc))
+        lines.append(f"{label}\t0\t{verdict}\t-\t1\t-")
+    (out / "table.tsv").write_text("\n".join(lines) + "\n")
+    return root
+
+
+def judge(tmp_path: Path, line: str, *runs: dict | str, **more: dict | str) -> matrix.Comparison:
+    rows: dict[str, dict | str] = {"reference@s0": results()}
+    rows |= {f"m@s{i}": run for i, run in enumerate(runs)} | {k.replace("_at_", "@"): v for k, v in more.items()}
+    expected = parse_expected(f"host-suite: native-tests\nm: {line}\n")
+    return matrix.compare(expected, matrix.collect([batch(tmp_path, rows)])[0])
+
+
+@pytest.mark.parametrize("line, runs, klass, ok", [
+    ("always=limit sometimes=-", ["limit", "limit"], "killed-by-run-check", True),
+    ("always=limit sometimes=rate", ["limit", "limit,rate"], "killed-by-run-check", True),
+    ("always=- sometimes=limit,rate", ["limit", "rate"], "killed-by-run-check", True),
+    ("always=native-tests sometimes=-", ["native-tests", "native-tests"], "host-suite-only", True),
+    ("always=native-tests sometimes=limit", ["native-tests", "native-tests,limit"], "host-suite-only", True),
+    ("always=- sometimes=-", ["", ""], "survives", False),
+    ("always=- sometimes=limit", ["limit", ""], "survives", False),        # one lucky seed is no kill
+    ("always=log-only sometimes=-", ["log-only", "log-only"], "survives", False),  # does not fail the run
+    ("always=- sometimes=- class=equivalent", ["", ""], "equivalent", True),
+    ("always=- sometimes=- class=not-required", ["", ""], "not-required", True),
+    ("always=- sometimes=limit class=not-required", ["limit", ""], "not-required", True),
+    ("always=- sometimes=limit class=equivalent", ["limit", ""], "mismatch", False),
+    ("always=- sometimes=limit class=not-required", ["limit", "limit"], "mismatch", False),
+    ("always=limit sometimes=-", ["limit", ""], "mismatch", False),
+    ("always=limit sometimes=-", ["limit", "limit,rate"], "mismatch", False),
+])
+def test_classes(tmp_path: Path, line: str, runs: list[str], klass: str, ok: bool) -> None:
+    result = judge(tmp_path, line, *map(results, runs))
+    assert result.rows[0].klass == klass, result.rows[0].problems
+    assert result.ok is ok
+
+
+@pytest.mark.parametrize("verdict", ["timeout", "crash", "not-run", "inconsistent", "void"])
+def test_a_run_without_a_verdict_is_never_a_kill(tmp_path: Path, verdict: str) -> None:
+    result = judge(tmp_path, "always=limit sometimes=-", results("limit"), verdict)
+    assert result.rows[0].klass == "mismatch"
+    assert result.rows[0].problems == (f"{verdict} at s1",)
+
+
+def test_a_mutant_that_was_not_run_at_a_setting_is_a_mismatch(tmp_path: Path) -> None:
+    expected = parse_expected("m: always=limit sometimes=-\nn: always=limit sometimes=-\n"
+                              "gone: always=limit sometimes=-\nna: always=- sometimes=- class=not-applicable\n")
+    runs = batch(tmp_path, {"m@s0": results("limit"), "m@s1": results("limit"), "n@s0": results("limit")})
+    rows = {r.mutant: r for r in matrix.compare(expected, matrix.collect([runs])[0]).rows}
+    assert rows["m"].klass == "killed-by-run-check"
+    assert rows["n"].problems == ("not run at s1",)
+    assert rows["gone"].problems == ("not run",)
+    assert rows["na"].klass == "not-applicable"
+
+
+def test_a_mutant_that_does_not_build_is_no_kill(tmp_path: Path) -> None:
+    result = judge(tmp_path, "always=limit,rate sometimes=-", results("limit,rate", built=False))
+    assert result.rows[0].klass == "mismatch"
+    assert result.rows[0].problems == ("did not build at s0",)
+
+
+def test_run_checks_that_fail_because_the_host_suite_stopped_the_run_do_not_count(tmp_path: Path) -> None:
+    result = judge(tmp_path, "always=native-tests,limit sometimes=-", results("native-tests,limit", built=False))
+    assert result.rows[0].klass == "host-suite-only"
+
+
+def test_problems_outside_the_mutants_fail_the_matrix(tmp_path: Path) -> None:
+    result = judge(tmp_path, "always=limit sometimes=typo", results("limit"),
+                   reference_at_s1=results("rate"), stray_at_s0=results("rate"))
+    assert result.rows[0].klass == "killed-by-run-check"
+    assert result.problems == [
+        "the reference does not pass at s1: rate",
+        "stray has runs and no line in EXPECTED",
+        "m: sometimes id typo is not a check of any run",
+    ]
+    assert not result.ok
+
+
+def test_a_misspelt_host_suite_id_is_a_problem(tmp_path: Path) -> None:
+    runs = batch(tmp_path, {"m": results("native-tests")})
+    expected = parse_expected("host-suite: native_tests\nm: always=native-tests sometimes=-\n")
+    result = matrix.compare(expected, matrix.collect([runs])[0])
+    assert result.problems == ["host-suite id native_tests is not a check of any run"]
+
+
+# --- a finished matrix: GhostTag gt20, reviewer runs at sectors 0 and 8 (24 December 2026)
+
+@pytest.fixture
+def gt20rv(tmp_path: Path) -> list[Path]:
+    """The run directories as `lab run --collect /workspace/output` left them."""
+    for name, doc in json.loads((FIXTURE / "results.json").read_text()).items():
+        run = tmp_path / name / "output" / "output"
+        run.mkdir(parents=True)
+        (run / "results.json").write_text(json.dumps(doc))
+    return [tmp_path / "s0", tmp_path / "s8"]
+
+
+def test_the_gt20_matrix_reads_as_the_review_did(gt20rv: list[Path], capsys) -> None:
+    code = main(["compare", "--expected", str(FIXTURE / "EXPECTED"),
+                 "--label", r"(?:mut-)?(?P<mutant>(?!ref-|r03).+)", *map(str, gt20rv)])
+    out = capsys.readouterr().out
+    assert code == 1  # the survivor has no class
+    assert ("MATRIX mutants=17 killed-by-run-check=16 host-suite-only=0 survives=1 equivalent=0 "
+            "not-required=0 not-applicable=0 mismatch=0 NOT OK") in out
+    assert "arch_rollover_wrong_page: survives" in out
+    # What the review missed: these nine trees were copied one level too deep, the image fell
+    # back to its starter, and the starter's failures were counted as kills.
+    warned = {line.split()[1] for line in out.splitlines() if "the starter's results to the letter" in line}
+    assert warned == {"energylie", "energystale", "forgedlines", "ctor", "ctorprio", "interpose",
+                      "initarray", "asmsyscall", "includesecret"}
+
+
+# --- prepare
+
+def runner():
+    spec = importlib.util.spec_from_file_location("lab_batch_runner", RUNNER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PATCH = "--- a/src/a.c\n+++ b/src/a.c\n@@ -1 +1 @@\n-one\n+two\n"
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    for rel, text in {"ref/CMakeLists.txt": "", "ref/src/a.c": "one\n", "ref/src/b.c": "b\n",
+                      "ref/build/junk": "", "ref/.git-credentials": "secret",
+                      "starter/CMakeLists.txt": "", "starter/src/a.c": "one\n",
+                      "patches/m.patch": PATCH, "patches/short_x.patch": PATCH}.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    return tmp_path
+
+
+def test_prepared_rows_rebuild_every_tree(tree: Path) -> None:
+    # Inside a repository `git apply` would resolve paths from its root and skip them all.
+    subprocess.run(["git", "init", "-q", str(tree)], check=True)
+    pack = tree / "pack"
+    count = matrix.prepare(tree / "ref", tree / "patches", pack, ["p0:PHASE=0", "p1:PHASE=131 X=1"],
+                           bases=[f"short_*={tree / 'starter'}"], trees=[f"starter={tree / 'starter'}"])
+    assert count == 8
+    assert not list(pack.rglob(".git-credentials")) and not list(pack.rglob("junk"))
+    assert [p.name for p in (pack / "overlay/m").rglob("*") if p.is_file()] == ["a.c"]
+    lab = runner()
+    rows = {r.label: r for r in lab.parse_rows((pack / "ROWS.tsv").read_text(), pack)}
+    assert set(rows) == {f"{m}@{s}" for m in ("reference", "m", "short_x", "starter") for s in ("p0", "p1")}
+    assert rows["m@p1"].env == {"PHASE": "131", "X": "1"}
+
+    def files(label: str) -> dict[str, str]:
+        lab.install_firmware(pack, rows[label], tree / "fw")
+        return {str(p.relative_to(tree / "fw")): p.read_text() for p in (tree / "fw").rglob("*") if p.is_file()}
+
+    assert files("m@p0") == {"CMakeLists.txt": "", "src/a.c": "two\n", "src/b.c": "b\n"}
+    assert files("short_x@p0") == {"CMakeLists.txt": "", "src/a.c": "two\n"}
+    assert files("starter@p0") == {"CMakeLists.txt": "", "src/a.c": "one\n"}  # b.c is deleted
+    assert files("reference@p0") == {"CMakeLists.txt": "", "src/a.c": "one\n", "src/b.c": "b\n"}
+
+
+def test_a_patch_that_does_not_apply_or_changes_nothing_is_refused(tree: Path) -> None:
+    (tree / "patches/m.patch").write_text(PATCH.replace("-one", "-other"))
+    with pytest.raises(MatrixError, match="m.patch does not apply"):
+        matrix.prepare(tree / "ref", tree / "patches", tree / "p1", [])
+    with pytest.raises(MatrixError, match="same changes nothing"):
+        matrix.prepare(tree / "ref", None, tree / "p2", [], trees=[f"same={tree / 'ref'}"])
+    with pytest.raises(MatrixError, match="not empty"):
+        matrix.prepare(tree / "ref", None, tree / "p1", [])
+
+
+def test_strip_and_only(tree: Path) -> None:
+    (tree / "patches/deep.patch").write_text(PATCH.replace("a/src", "a/reference/firmware/src")
+                                             .replace("b/src", "b/reference/firmware/src"))
+    assert matrix.prepare(tree / "ref", tree / "patches", tree / "p", [], strip=3, only=["deep"]) == 2
+    assert (tree / "p/overlay/deep/src/a.c").read_text() == "two\n"
+    with pytest.raises(MatrixError, match="names no mutant: nope"):
+        matrix.prepare(tree / "ref", tree / "patches", tree / "q", [], only=["nope"])
+
+
+def test_command_line_reports_mistakes_with_exit_code_2(tmp_path: Path, capsys) -> None:
+    (tmp_path / "EXPECTED").write_text("m: always=x sometimes=-\n")
+    assert main(["compare", "--expected", str(tmp_path / "EXPECTED"), str(tmp_path / "none")]) == 2
+    assert "no directory" in capsys.readouterr().err
