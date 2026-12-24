@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 18:32
+Last update: 2026-12-24 19:19
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -68,6 +68,8 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
 | bms11 VoltChain: void runs (labkit 1.2.0), start-phase knob, reference at 20 phases, round-1 firmwares as fixtures | FEP | `ebef7fc5-35fe-48c8-9bac-bacb608c5a12` | 17:48 | 270 min (22:18), 100 runs | `w15-bms11.txt`, `bms11.md` |
 | gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
+| hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
+| ph02 persona harness: a block holds at most twice the pace in changed lines; over it, runs refuse and the block is undone | FEP | `b59d77d8-d584-41dc-b2b6-bddef850f0aa` | 19:22 | 150 min (21:52), one live session | `w15-ph02.txt`, `ph02.md`, worktree `~/lab-wt/harness2` (`dev/persona-block-limit`) |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -131,7 +133,18 @@ rows killed by a run check, now 15 of 15. Next: vg05 (`w15-vg05.txt`, written).
 27 at six reviewer phases, reviewer mirror mutant killed by `scada-mirror` alone at two
 phases). Next: aql16 (`w15-aql16.txt`, written); persona round 5 on its image.
 
-Queue for run-heavy slots, in order: hc14, sp12, vg05, aql16, ps11.
+**PressGuard persona round 1 (`ps10`), five of six sessions ended (Cristian still running at 19:19):**
+two passed 15 of 15, both after the 240 minutes (294 and 304); three ended with no judged run
+because the persona typed 450 to 1,020 lines in one block and the typing clock passed the hard
+limit. Findings: the task is 1,087 changed lines (too large for four hours at four of six
+paces); the dwell check and the statement disagree (350-500 ms against 0.8 s); twin runs and
+checks failed with ssh exit 255 (fixed in the `lab` client at 19:17, commit `1a78b26`: a run
+takes a connection of its own). Write-up owed when Cristian ends. Follow-ups: ph02 (running),
+ps11 (`w15-ps11.txt`, rewritten: two levels, the dwell rule, per-level mutants; replaces
+`w14-ps11.txt`).
+
+Queue for run-heavy slots, in order: sp12, ps11, vg05, aql16. Six streams are out (gt20, qd08,
+bms11, hc14, ph02, Cristian's session): nothing more until one ends.
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
