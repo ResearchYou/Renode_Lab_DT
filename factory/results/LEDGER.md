@@ -2107,3 +2107,39 @@ trusted ELFs prebuilt and the seed/key constant generated at build, starter, sta
 hints, baseline). The mutants are `#ifdef`s inside `reference/gw`; vg04 turns them into
 patches so the reference a reader sees is clean.
 
+### qd06 review (reported 09:29, pushed 142ec22, image NOT promoted)
+
+Worker's result (partial): `loop-timing` judged from the plant's view of motor writes; the
+kind of the barometer fault, the mass (+-8 %) and the drift drawn per run; numbers in
+host-suite failures and the seed line with the replay instruction (P1, P2 of persona round
+1); reference 14 of 14 on eight seeds; 26 mutants: 21 killed by a flight check, 4 survive
+(`baro_delay_ignored`, `baro_not_disabled`, `failsafe_not_latched`, `int_not_reset_arm`),
+1 host suite only; 59 of 60 untuned controllers fail a flight check. Matrix ran on image
+8bc8fa9f, the final image bf311d8e differs in `STARTER_BASELINE` only.
+
+Reviewer runs (`~/lab-runs/qd06rv/`, image `underdeck:qd06`, seeds 11-22, predictions
+before the runs):
+
+| Variant | Seeds | Predicted | Result |
+|---|---|---|---|
+| reference | 11-22 | passes, `anti-windup` margin thin, a failure possible | 11 of 12; seed 17 fails `gust-rejection` (+0.187 m at 19.0 s, limit 0.15; mass 1.381 kg); settle times 29.86 to 30.95 s against 31.0 |
+| `no_antiwindup` | 11-14 | killed on all | killed on all (`anti-windup`, `rate-limits`; overshoot 1.04 to 1.70 m) |
+| `missing_timeout_removed` | 11-14 | killed on missing-kind seeds only | flight checks fail on 12, 14 (missing); pass on 11, 13 (stuck) |
+| `stuck_seq_only` | 11-14 | killed on stuck-kind seeds only | flight checks fail on 11, 13; pass on 12, 14 |
+| `rangefinder_ignored` | 11-14 | killed on all, by different checks | killed on 11, 12, 14; passes every flight check on 13 |
+
+Verdict: the commits are kept and pushed (the loop-timing rule, the seed line and the
+host-suite numbers are wanted), but the image is not given to personas: with the draws of
+qd06 the reference fails one seed in twenty and a firmware with one of the two barometer
+handlers passes the flight in half of its runs. The worker's matrix counted a mutant as
+killed when either of two seeds killed it; with a seed drawn per run that is the wrong
+count. Also: the worker edited the mutant `step_every_second` (it now skips the motor write)
+so that the new rule catches it; the original form is being run (`step_orig`, seeds 11, 12).
+
+**Lesson for briefs: when a task adds a drawn quantity, the brief must ask for the
+reference on about forty seeds and for every mutant on several seeds per drawn kind, with
+"killed" meaning killed on every seed; and it must say that a mutant is never edited to fit
+a check.** qd07 (`w14-qd07.txt`) does this: margins from the requirement, both fault kinds
+in every evaluation, multi-seed EXPECTED. qd08 after it: two levels and the statement for
+the novice pace, then persona round 2.
+
