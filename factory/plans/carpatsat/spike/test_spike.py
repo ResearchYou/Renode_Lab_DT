@@ -15,12 +15,12 @@ def test_script_has_labstmcan_tree_and_power_cut_reset(tmp_path):
     assert script.count("macro reset") == 3
     assert script.count("sysbus WriteDoubleWord 0x40006400 0x10000") == 3
     # the cut destroys all STM32F407 RAM explicitly before reloading the ELF
-    assert script.count("sysbus LoadBinary @") == 9
+    assert script.count("sysbus LoadBinary @") == 6
     for name, _addr, _size in gen_resc.RAM_REGIONS:
         assert script.count(str(tmp_path / name)) == 3
     # reset macro order: zero RAM, then LoadELF, then NVIC and CAN MCR
     macro = [ln for ln in script.splitlines() if ln.startswith("macro reset")][0]
-    assert macro.index("LoadBinary") < macro.index("LoadELF") < macro.index("0x40006400")
+    assert macro.index("LoadELF") < macro.index("0x40006400") < macro.index("LoadBinary")
     assert "emulation CreateCANHub \"hub\"" in script
     assert script.count("connector Connect sysbus.can1 hub") == 3
     assert "emulation SetGlobalSerialExecution true" in script
@@ -70,16 +70,16 @@ def _make_run(tmp_path: Path, answer_recovery_ms: int = 700):
         "ram_boots=1 bad=0\n"
         "OBC t=1000 boots=1 answers=5 commands=5 reports=99 missed=0 bitflip=0 ram_ticks=499 "
         "ram_boots=1 rx100=50 rx110=50 rx300=5 rx301=20 rxother=0 bad=0 txerr=0 state=0 tec=0 rec=0\n"
-        "BOOT role=3 boots=2 commands=5 reports=99 bitflip=1 missed=6 ram_ticks=0 "
-        "ram_boots=0 ram_addr=0x20000000/0x20000004 setup_bad=0\n"
+        "BOOT role=3 boots=2 commands=5 reports=99 bitflip=1 missed=6 ram_ticks=2779096485 "
+        "ram_boots=2779096485 ram_addr=0x20000000/0x20000004 setup_bad=0\n"
         "EVT first_report t=98 rx100=1 rx110=1 reports=101 last100=50 last110=50\n"
         "EVT first_answer t=702 n=6\n"
         "OBCANS t=702 n=40 boots=2 commands=40 reports=1299 bitflip=1 missed=6 ram_ticks=351 "
         "ram_boots=1 bad=0\n"
         "OBC t=1000 boots=2 answers=35 commands=40 reports=1299 missed=6 bitflip=1 ram_ticks=499 "
         "ram_boots=1 rx100=636 rx110=636 rx300=35 rx301=140 rxother=0 bad=0 txerr=0 state=0 tec=0 rec=0\n"
-        "BOOT role=3 boots=3 commands=40 reports=1299 bitflip=3 missed=12 ram_ticks=0 "
-        "ram_boots=0 ram_addr=0x20000000/0x20000004 setup_bad=0\n"
+        "BOOT role=3 boots=3 commands=40 reports=1299 bitflip=3 missed=12 ram_ticks=2779096485 "
+        "ram_boots=2779096485 ram_addr=0x20000000/0x20000004 setup_bad=0\n"
         "EVT first_report t=98 rx100=1 rx110=1 reports=1301 last100=400 last110=400\n"
         "EVT first_answer t=702 n=41\n"
         "OBC t=1000 boots=3 answers=83 commands=123 reports=2449 missed=12 bitflip=3 ram_ticks=499 "
@@ -95,9 +95,9 @@ def test_analyze_extracts_cut_recovery_and_counters(tmp_path):
     assert s["cuts"]["2"]["bitflip_val_after"] == 3
     ct = s["counter_table"]
     assert ct["1"]["before"]["commands"] == 5 and ct["1"]["after_boot"]["commands"] == 5
-    assert ct["1"]["after_boot"]["ram_ticks"] == 0
+    assert ct["1"]["after_boot"]["ram_ticks"] == 0xA5A5A5A5
     assert ct["2"]["before"]["reports"] == 1299 and ct["2"]["after_boot"]["reports"] == 1299
-    assert ct["2"]["before"]["ram_ticks"] == 351 and ct["2"]["after_boot"]["ram_ticks"] == 0
+    assert ct["2"]["before"]["ram_ticks"] == 351 and ct["2"]["after_boot"]["ram_ticks"] == 0xA5A5A5A5
     ok, reasons = analyze.verdict(s)
     assert ok, reasons
 

@@ -247,8 +247,8 @@ def verdict(s: dict) -> tuple[bool, list[str]]:
             reasons.append(f"cut {i} commands did not continue")
         if a.get("reports") != b.get("reports"):
             reasons.append(f"cut {i} reports did not continue")
-        if a.get("ram_ticks") != 0 or a.get("ram_boots") != 0:
-            reasons.append(f"cut {i} RAM counters not reset: {a.get('ram_ticks')}/{a.get('ram_boots')}")
+        if a.get("ram_ticks") != 0xA5A5A5A5 or a.get("ram_boots") != 0xA5A5A5A5:
+            reasons.append(f"cut {i} RAM counters not the fill value: {a.get('ram_ticks')}/{a.get('ram_boots')}")
     return (not reasons), reasons
 
 
