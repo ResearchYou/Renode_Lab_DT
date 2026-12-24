@@ -693,6 +693,32 @@ static void rice_escape_and_k_choice(void)
     PASS();
 }
 
+/* The bus controller decodes into 512 samples. A participant's frame that says n = 2048 with
+ * 2048 good samples behind it must be refused before the first one is written. */
+static void rice_decode_block_refuses_another_n(void)
+{
+    static int16_t guarded[HALO_GROUP * 3u];
+    uint32_t nbits = 0;
+    size_t n;
+
+    for (size_t i = 0; i < 2u * HALO_GROUP; i++) {
+        block[i] = (int16_t)i;
+    }
+    n = halo_rice_encode(block, 2u * HALO_GROUP, coded, sizeof(coded), &nbits);
+    CHECK(n > 0u);
+    for (size_t i = 0; i < 3u * HALO_GROUP; i++) {
+        guarded[i] = 0x5A5A;
+    }
+    CHECK_EQ(halo_rice_decode_block(coded, n, nbits, 2u * HALO_GROUP, guarded, HALO_GROUP),
+             HALO_RICE_ERR_ARG);
+    for (size_t i = 0; i < 3u * HALO_GROUP; i++) {
+        CHECK_EQ(guarded[i], 0x5A5A);
+    }
+    CHECK_EQ(halo_rice_decode_block(coded, n, nbits, 2u * HALO_GROUP, guarded, 2u * HALO_GROUP), 0);
+    CHECK_EQ(guarded[2u * HALO_GROUP - 1u], 127);
+    CHECK_EQ(guarded[2u * HALO_GROUP], 0x5A5A);
+}
+
 static void rice_decode_errors(void)
 {
     uint32_t nbits = 0;
@@ -894,6 +920,7 @@ static const struct test TESTS[] = {
     {"rice_round_trip_edge_inputs", rice_round_trip_edge_inputs},
     {"rice_escape_and_k_choice", rice_escape_and_k_choice},
     {"rice_decode_errors", rice_decode_errors},
+    {"rice_decode_block_refuses_another_n", rice_decode_block_refuses_another_n},
     {"rice_encode_wants_a_whole_group_and_the_cap", rice_encode_wants_a_whole_group_and_the_cap},
     {"atmo_values_at_zero", atmo_values_at_zero},
     {"atmo_check_bits", atmo_check_bits},

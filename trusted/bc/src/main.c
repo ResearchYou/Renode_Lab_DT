@@ -334,14 +334,23 @@ static void handle_reply(const struct reply_ev *r)
     }
     if (r->type == HALO_T_LOG) {
         struct halo_log_hdr h = {.part = 0u, .last = 0u};
+        /* The text is the participant's: it goes into the evidence as hex, never as characters,
+         * so no byte of it can end the line and start a made-up evidence line. */
+        char hex[2u * HALO_LOG_TEXT_MAX + 1u];
+        size_t text_len;
 
         if (r->len <= HALO_LOG_HDR_LEN || r->len > HALO_LOG_HDR_LEN + HALO_LOG_TEXT_MAX ||
             halo_log_hdr_unpack(r->payload, HALO_LOG_HDR_LEN, &h) != 0) {
             reply_format_errors++;
             return;
         }
-        ev_put("HALO_EV t=%u log part=%u last=%u len=%u t_us=%u\n", r->t_us, h.part,
-               h.last ? 1u : 0u, (unsigned)(r->len - HALO_LOG_HDR_LEN), r->t_us);
+        text_len = r->len - HALO_LOG_HDR_LEN;
+        for (size_t i = 0; i < text_len; i++) {
+            snprintk(&hex[2u * i], 3u, "%02x", r->payload[HALO_LOG_HDR_LEN + i]);
+        }
+        hex[2u * text_len] = '\0';
+        ev_put("HALO_EV t=%u log part=%u last=%u len=%u t_us=%u text=%s\n", r->t_us, h.part,
+               h.last ? 1u : 0u, (unsigned)text_len, r->t_us, hex);
         return;
     }
     if (r->type == HALO_T_TRACE) {
@@ -471,7 +480,8 @@ static bool check_one(void)
     if (halo_sci_out_hdr_unpack(body, HALO_SCI_OUT_HDR_LEN, &hdr) != 0) {
         rc = HALO_RICE_ERR_LEN;
     } else {
-        rc = halo_rice_decode(body + HALO_SCI_OUT_HDR_LEN, coded, hdr.nbits, hdr.n, sci_got);
+        rc = halo_rice_decode_block(body + HALO_SCI_OUT_HDR_LEN, coded, hdr.nbits, hdr.n, sci_got,
+                                    HALO_SCI_MAX);
     }
     ok = rc == 0;
     if (ok) {
@@ -481,8 +491,8 @@ static bool check_one(void)
         }
     }
     /* The slot is done: free it before the print so the handler can start the next frame. */
-    block = key.block < PLAN_BLOCK_COUNT ? key.block : 0u;
-    t_sent_block = sci_sent_us[block];
+    block = key.block; /* a number outside the plan is printed as it came, with lat=0 */
+    t_sent_block = block < PLAN_BLOCK_COUNT ? sci_sent_us[block] : t_done;
     slot->busy = false;
     ev_put("HALO_EV t=%u sci-out block=%u lat=%u nbits=%u bytes=%u ok=%d err=%d\n", t_done, block,
            t_done - t_sent_block, (unsigned)hdr.nbits, (unsigned)coded, ok ? 1 : 0, rc);
@@ -661,7 +671,7 @@ static bool link_end(uint8_t byte)
 }
 
 /* Interrupt-driven TX: uart_poll_out spins on TXE for every byte, and the hub takes 4 us per
- * byte, so a 4100 byte SCI would hold the CPU for the whole transfer. */
+ * byte, so a 1034 byte SCI would hold the CPU for the whole transfer. */
 static uint8_t tx_frame[HALO_OVERHEAD + HALO_SCI_LEN];
 static size_t tx_len;
 static size_t tx_pos;
@@ -703,17 +713,31 @@ static void sci_isr(const struct device *dev, void *user_data)
 /* Send one frame on USART1 with the interrupt-driven path; falls back to polling after 50 ms. */
 static void link_send(uint8_t type, const uint8_t *payload, size_t len)
 {
-    tx_len = halo_frame_build(type, payload, len, tx_frame, sizeof(tx_frame));
-    tx_pos = 0;
-    if (tx_len == 0u) {
+    size_t built = halo_frame_build(type, payload, len, tx_frame, sizeof(tx_frame));
+    unsigned int key;
+
+    if (built == 0u) {
         return;
     }
+    /* sci_isr() also runs for received bytes and sends as soon as tx_len is set, so the whole
+     * hand-over is one step for it: a reply byte arriving in between cannot find a new length
+     * with the old position, or send the frame before TX is enabled and leave TX on. */
+    key = irq_lock();
     k_sem_reset(&tx_done);
+    tx_pos = 0;
+    tx_len = built;
     uart_irq_tx_enable(link_uart);
+    irq_unlock(key);
     if (k_sem_take(&tx_done, K_MSEC(50)) != 0) {
-        uart_irq_tx_disable(link_uart); /* fallback: the poll path */
-        for (; tx_pos < tx_len; tx_pos++) {
-            uart_poll_out(link_uart, tx_frame[tx_pos]);
+        size_t pos;
+
+        key = irq_lock(); /* fallback: the poll path; the handler has nothing left to send */
+        uart_irq_tx_disable(link_uart);
+        pos = tx_len != 0u ? tx_pos : built;
+        tx_len = 0u;
+        irq_unlock(key);
+        for (; pos < built; pos++) {
+            uart_poll_out(link_uart, tx_frame[pos]);
         }
     }
     k_sem_reset(&tx_done);
@@ -761,7 +785,8 @@ static void send_one_cmd(uint32_t slot, uint8_t op, uint32_t arg)
     link_send(HALO_T_CMD, payload, sizeof(payload));
 }
 
-/* One burst command: PARAM_SET index = id % 64, value = (id * 2654435761) & 0xFFFFFF; CAL carries
+/* One numbered command: PARAM_SET takes its index from the plan and the value
+ * (id * 2654435761) & 0xFFFFFF; CAL carries
  * its ground-pressure correction in arg. */
 static void send_cmd(uint32_t slot)
 {

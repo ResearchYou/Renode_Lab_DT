@@ -234,3 +234,9 @@ int halo_rice_decode(const uint8_t *in, size_t nbytes, uint32_t nbits, size_t n,
     }
     return 0;
 }
+
+int halo_rice_decode_block(const uint8_t *in, size_t nbytes, uint32_t nbits, size_t n, int16_t *x,
+                           size_t want)
+{
+    return n == want ? halo_rice_decode(in, nbytes, nbits, n, x) : HALO_RICE_ERR_ARG;
+}

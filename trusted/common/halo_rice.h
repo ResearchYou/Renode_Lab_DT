@@ -33,4 +33,9 @@ size_t halo_rice_encode(const int16_t *x, size_t n, uint8_t *out, size_t cap, ui
  * Returns 0 or a HALO_RICE_ERR_*. */
 int halo_rice_decode(const uint8_t *in, size_t nbytes, uint32_t nbits, size_t n, int16_t *x);
 
+/* The same for a block that must have exactly `want` samples, the length of x. n comes from the
+ * participant's frame header; any other n is HALO_RICE_ERR_ARG and nothing is written to x. */
+int halo_rice_decode_block(const uint8_t *in, size_t nbytes, uint32_t nbits, size_t n, int16_t *x,
+                           size_t want);
+
 #endif
