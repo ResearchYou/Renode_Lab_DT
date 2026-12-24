@@ -155,9 +155,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             WriteDoubleWord(offset & ~3L, ((uint)value) << (int)((offset & 3) * 8));
         }
 
+        // Renode calls this for every reset of the machine, also one the firmware asks for. The world
+        // does not stop when the flight controller restarts: only its side of the hub is cleared.
+        // Stopping the clock here would let firmware cut the evidence off and turn a fail into a
+        // void run. The motors keep their last command, as with a real ESC between two frames.
         public void Reset()
         {
-            physicsTimer.Enabled = false;
             IRQ.Set(false);
             pendingStatus = 0;
         }

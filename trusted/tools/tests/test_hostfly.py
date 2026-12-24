@@ -26,7 +26,7 @@ def flights(tmp_path_factory, hostfly):
 
 def test_the_reference_passes_every_flight_check(flights):
     for seed, run in flights.items():
-        failed = {cid: res[1] for cid, res in validate._evaluate_flight(run).items() if not res[0]}
+        failed = {cid: out.detail for cid, out in validate.judge_flight(run).items() if not out.passed}
         assert not failed, (seed, failed)
 
 
@@ -62,3 +62,10 @@ def test_barometer_events_are_drawn_and_leave_the_nearest_wrong_values(flights):
         gaps = [b[0] - a[0] for a, b in zip(taken, taken[1:]) if b[0] < fault]
         assert 0.459 < max(gaps) < 0.462
     assert len(times) == 3
+
+
+def test_a_reset_of_the_machine_does_not_stop_the_plant():
+    """Firmware can ask for one (SYSRESETREQ). C# cannot be compiled here: this guards the source."""
+    source = (ROOT / "trusted" / "renode" / "QuadPlant.cs").read_text()
+    body = source.split("public void Reset()", 1)[1].split("}", 1)[0]
+    assert "pendingStatus = 0" in body and "physicsTimer" not in body
