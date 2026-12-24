@@ -93,8 +93,8 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 
 The plan differs by level:
 
-- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 12-command burst from 6.0 s, one CMD every 1.4 ms (8 TRACE then 4 NOP, no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
-- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command burst from 6.0 s (ids 1-122 one every 3 ms: PARAM_SET, PARAM_SET, NOP and CAL repeating) with its last 6 commands (ids 123-128) sent as TRACE requests one per 1.4 ms from 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
+- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 220-command NOP burst from 6.5 s (40 groups of 5, 6 NOP every 1.35 ms, last group 6.55265 s, no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
+- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 220-command NOP burst from 6.5 s (ids 1-220, 40 groups of 5, 6 NOP every 1.35 ms to 6.55265 s), then ids 221-226 are six TRACE requests one per 1.4 ms from 7.4995 s and id 227 is a PARAM_SET at 7.8 s; DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
 
 ## The flight software and files you edit
 
@@ -138,9 +138,9 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 through 999 with HK within 2.0 ms; keep HK latency p99 at or below 1.0 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and within the model tolerances; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct `param_crc` (parameter and calibration tables) on ACK and HK; and reply to TRACE with 64 well-formed events. The BC must never see three missed HK in a row.
 
-**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a 12-command burst from 6.0 s (8 TRACE requests then 4 NOP) arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
+**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a 220-command NOP burst from 6.5 s (40 groups of 5, 6 NOP every 1.35 ms) arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table, part of the CRC-16 with the calibration table) with its last 6 commands sent as TRACE requests one per 1.4 ms from 7.4995 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, the same 220-command NOP burst (ids 1-220), six TRACE requests ids 221-226 one per 1.4 ms from 7.4995 s, a PARAM_SET id 227 at 7.8 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
 
 ## The eleven checks and scoring
 

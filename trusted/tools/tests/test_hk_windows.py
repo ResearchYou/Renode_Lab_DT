@@ -94,13 +94,13 @@ def test_frames_outside_every_window_are_ignored() -> None:
 def test_p99_is_nearest_rank() -> None:
     # 100 frames: 99 at 300 us and one at 1900 us -> p99 is 1900 us (second largest is 300).
     lines = []
-    for frame in range(600, 645):  # 45 frames in burst
+    for frame in range(641, 646):  # 5 frames in burst
         lines += [sync_line(frame), hk_line(frame, 300)]
-    lines += [sync_line(645), hk_line(645, 1900)]
+    lines += [sync_line(646), hk_line(646, 1900)]
     st = by_name("\n".join(lines) + "\n")["burst"]
-    assert st["hk"] == 46
+    assert st["hk"] == 6
     assert st["max_ms"] == 1.9
-    # p99 index = ceil(99*46/100)-1 = 45 -> largest value = 1900
+    # p99 index = ceil(99*6/100)-1 = 5 -> largest value = 1900
     assert st["p99_ms"] == 1.9
 
 
@@ -112,6 +112,6 @@ def test_line_format_matches_contract() -> None:
 
 
 def test_duplicate_hk_lines_are_both_counted() -> None:
-    text = sync_line(600) + "\n" + hk_line(600, 300) + "\n" + hk_line(600, 2500) + "\n"
+    text = sync_line(645) + "\n" + hk_line(645, 300) + "\n" + hk_line(645, 2500) + "\n"
     st = by_name(text)["burst"]
     assert st["hk"] == 2 and st["late"] == 1 and st["missing"] == 0

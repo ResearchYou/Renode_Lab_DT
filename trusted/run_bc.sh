@@ -50,7 +50,7 @@ if [ "$HALO_PHASE_US" -gt 9999 ]; then
 fi
 VIRT_S="${VIRT_S:-10.05}"
 RESC_EXTRA="${RESC_EXTRA:-}"
-LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=)|^HALO_EV drops n=[0-9]+$'
+LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=)|^HALO_EV drops n=[0-9]+ peak=[0-9]+$'
 
 echo "HALO_PHASE_US=$HALO_PHASE_US"
 

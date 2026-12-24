@@ -27,7 +27,16 @@ if [ "$PHASE" -gt 9999 ]; then
     exit 2
 fi
 export HALO_PHASE_US="$PHASE"
-echo "HALO_PHASE_US=$PHASE"
+SEED="${HALO_SEED:-0}"
+case "$SEED" in
+    ''|*[!0-9]*) echo "HALO_SEED must be a non-negative integer: $SEED" >&2; exit 2 ;;
+esac
+export HALO_SEED="$SEED"
+if [ "$SEED" != "0" ]; then
+    echo "HALO_SEED=$SEED HALO_PHASE_US=$PHASE"
+else
+    echo "HALO_PHASE_US=$PHASE"
+fi
 
 WORK=/tmp/halo
 USER_DIR=/tmp/halo-user
@@ -86,7 +95,7 @@ fail_build() { # reason
     local ok=yes reason="$1"
     echo "FAIL build                   $reason"
     python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-        --level "$LEVEL" --phase "$PHASE" --build-failed "$reason" --build-log "$OUT/build.log" >/dev/null 2>&1
+        --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --build-failed "$reason" --build-log "$OUT/build.log" >/dev/null 2>&1
     exit 1
 }
 
@@ -171,7 +180,7 @@ if [ ! -s "$WORK/dump/bc-evidence.log" ]; then
 fi
 
 python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-    --level "$LEVEL" --phase "$PHASE" --build-log "$OUT/build.log" --renode-exit "$renode_status" \
+    --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --build-log "$OUT/build.log" --renode-exit "$renode_status" \
     --renode-timeout "$RENODE_TIMEOUT_S"
 status=$?
 exit "$status"
