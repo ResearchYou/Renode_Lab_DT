@@ -24,3 +24,10 @@ def test_second_seed_has_the_other_fault_kind():
     assert seed_pair.second_seed(17) == 19
     assert seed_pair.second_seed(104) == 106
     assert seed_pair.second_seed(306) == 308
+
+
+def test_large_seeds_follow_the_32_bit_arithmetic_of_dotnet():
+    """Above 161803398 the .NET generator starts from a negative entry.  The values are those
+    of System.Random; the C# plant and trusted/hostfly flew the same noise with these seeds."""
+    for seed, first in ((302, 0.49868815508610015), (1999999999, 0.5820837857118266)):
+        assert abs(seed_pair.DotNetRandom(seed).next_double() - first) < 1e-15

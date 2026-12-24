@@ -18,47 +18,47 @@ MBIG = 2147483647
 MSEED = 161803398
 
 
+def _int32(value):
+    """Two's complement wrap: .NET computes in 32-bit integers without overflow checks."""
+    return (value + 0x80000000) % 0x100000000 - 0x80000000
+
+
 class DotNetRandom:
-    """Port of .NET Framework System.Random (subtractive generator)."""
+    """Port of the seeded .NET System.Random (subtractive generator).
+
+    For seeds above 161803398 the first entry is negative and stays so; adding MBIG there, as
+    the usual descriptions of the algorithm do, gives another sequence than .NET.
+    """
 
     def __init__(self, seed):
         self.seed_array = [0] * 56
-        subtraction = 2147483647 if seed == -2147483648 else abs(int(seed))
+        subtraction = MBIG if seed == -2147483648 else abs(int(seed))
         mj = MSEED - subtraction
-        if mj < 0:
-            mj += MBIG
         self.seed_array[55] = mj
         mk = 1
         for i in range(1, 55):
             ii = (21 * i) % 55
             self.seed_array[ii] = mk
-            mk = mj - mk
+            mk = _int32(mj - mk)
             if mk < 0:
                 mk += MBIG
             mj = self.seed_array[ii]
         for _ in range(4):
             for i in range(1, 56):
-                self.seed_array[i] -= self.seed_array[1 + (i + 30) % 55]
-                if self.seed_array[i] < 0:
-                    self.seed_array[i] += MBIG
+                value = _int32(self.seed_array[i] - self.seed_array[1 + (i + 30) % 55])
+                self.seed_array[i] = value + MBIG if value < 0 else value
         self.inext = 0
         self.inextp = 21
 
     def _sample(self):
-        inext = self.inext + 1
-        if inext >= 56:
-            inext = 1
-        inextp = self.inextp + 1
-        if inextp >= 56:
-            inextp = 1
-        ret = self.seed_array[inext] - self.seed_array[inextp]
+        self.inext = self.inext % 55 + 1
+        self.inextp = self.inextp % 55 + 1
+        ret = _int32(self.seed_array[self.inext] - self.seed_array[self.inextp])
         if ret == MBIG:
             ret -= 1
         if ret < 0:
             ret += MBIG
-        self.seed_array[inext] = ret
-        self.inext = inext
-        self.inextp = inextp
+        self.seed_array[self.inext] = ret
         return ret
 
     def next_double(self):
