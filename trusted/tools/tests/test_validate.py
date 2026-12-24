@@ -2,7 +2,7 @@
 
 One minimal three-segment log set passes every check the validator implements; for each check id
 there is one mutated set that fails exactly that check.  The mutations touch only the trusted
-evidence the check is about (PLANT, EVT, IO, n3 injection log, n4 HMI status or n0/n1 X1 lines).
+evidence the check is about (PLANT, EVT, IO, n3 injection log or n4 HMI status).
 
     python3 -m pytest -q -p no:cacheprovider trusted/tools/tests/test_validate.py
 """
@@ -15,6 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 TOOLS = Path(__file__).resolve().parent.parent
 SCRIPT = TOOLS / "validate.py"
@@ -152,9 +154,7 @@ N_INJ = [
     "PG_INJ t=1600000 fault=F10 conn=IO->A t_due=1628000 len=16",
     "PG_INJ t=19496000 fault=F1 conn=IO->A t_due=19496000 len=16",
     "PG_INJ t=24598000 fault=F11 conn=IO->A t_due=24612000 len=16",
-    "NET fwd_up=250 fwd_down=274",
-    "NET fwd_up=500 fwd_down=544",
-    "NET fwd_up=750 fwd_down=814",
+    *[f"NET fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 30)],
 ]
 
 N_N2_LINES = [
@@ -188,6 +188,7 @@ N_N2_LINES = [
     "EVT 21500000 valve_state ch=B closed=0 stuck=1",
     "IO 21534000 conn=B outputs=04 seq=9",
     "PLANT 21000000 0 0",
+    "PLANT 29990000 0 0",
 ]
 
 # (t, src, state, faults, err, count, strokes)
@@ -222,48 +223,46 @@ N_STATUS = [
 
 E_PLAN = [
     {"id": "S0", "t_s": 0.0},
+    {"id": "O1", "t_s": 1.5, "kind": "stroke_into_fault", "apart_ms": 20, "seed": 1},
     {"id": "E3", "t_s": 2.0, "what": "ossd2_stuck_on"},
     {"id": "E2", "t_s": 5.0, "what": "th_l_nc_stuck"},
-    {"id": "E1", "t_s": 8.0, "what": "estop2_welded", "apart_ms": 41},
+    {"id": "O1", "t_s": 7.5, "kind": "stroke_into_fault", "apart_ms": 20, "seed": 1},
+    {"id": "E1", "t_s": 8.0, "what": "estop2_welded"},
+    {"id": "O1", "t_s": 12.5, "kind": "stroke_into_x1", "apart_ms": 20, "seed": 1},
     {"id": "X1", "t_s": 13.0, "channel": "B"},
 ]
 
-E_PLANT = [
-    (1_900_000, 90_000, 250_000),
-    (2_000_000, 92_500, 250_000),
-    (2_010_000, 95_000, 250_000),
-    (2_020_000, 97_500, 250_000),
-    (2_040_000, 102_500, 250_000),
-    (2_050_000, 105_000, 250_000),
-    (2_060_000, 107_500, 250_000),
-    (2_070_000, 110_000, 240_000),
-    (2_080_000, 112_490, 190_000),
-    (2_090_000, 114_640, 140_000),
-    (2_100_000, 116_290, 90_000),
-    (2_110_000, 118_440, 40_000),
-    (2_120_000, 119_250, 0),
-]
+
+def _stop_from(t0: int, p0: int) -> list[tuple[int, int, int]]:
+    """A closing ram that rests 70 ms after t0."""
+    return [(t0 - 150_000, p0 - 37_500, 250_000), (t0, p0, 250_000), (t0 + 20_000, p0 + 5_000, 250_000),
+            (t0 + 50_000, p0 + 9_000, 90_000), (t0 + 70_000, p0 + 10_000, 0)]
+
+
+def _valves(t: int, on: int, seq: int) -> list[tuple[int, str, dict[str, str]]]:
+    return [(t, "valve_cmd", {"ch": ch, "down": str(on), "seq": str(seq)}) for ch in "AB"]
+
+
+E_PLANT = _stop_from(2_050_000, 92_500) + _stop_from(8_050_000, 92_500) + _stop_from(13_010_000, 92_500)
 
 E_EVENTS = [
-    (1_500_000, "valve_cmd", {"ch": "A", "down": "1", "seq": "1"}),
-    (1_500_000, "valve_cmd", {"ch": "B", "down": "1", "seq": "1"}),
+    *_valves(1_500_000, 1, 1),
     (2_050_000, "stuck", {"bit": "OSSD_2", "state": "on"}),
-    (2_064_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "2"}),
-    (2_064_000, "valve_cmd", {"ch": "B", "down": "0", "seq": "2"}),
+    *_valves(2_064_000, 0, 2),
+    (2_850_000, "locked_start", {"elem": "E3"}),
+    (3_500_000, "fault_reset", {"elem": "E3"}),
+    (3_560_000, "valve_cmd", {"ch": "A", "up": "1", "seq": "3"}),
+    (4_000_000, "valve_cmd", {"ch": "A", "up": "0", "seq": "4"}),
     (5_050_000, "stuck", {"bit": "TH_L_NC", "state": "on"}),
+    (5_850_000, "locked_start", {"elem": "E2"}),
+    (6_500_000, "fault_reset", {"elem": "E2"}),
+    *_valves(7_500_000, 1, 5),
     (8_050_000, "stuck", {"bit": "ESTOP_2", "state": "on"}),
-    (13_022_000, "io_note", {}),
-]
-
-E_N0 = [
-    "OUT 0 ch=A out=00 state=1 seq=0",
-    "OUT 12000000 ch=A out=01 state=2 seq=1",
-    "OUT 19992000 ch=A out=01 state=2 seq=2",
-]
-
-E_N1 = [
-    "OUT 0 ch=B out=00 state=1 seq=0",
-    "OUT 12992000 ch=B out=01 state=2 seq=1",
+    *_valves(8_064_000, 0, 6),
+    (8_850_000, "locked_start", {"elem": "E1"}),
+    (9_500_000, "fault_reset", {"elem": "E1"}),
+    *_valves(12_500_000, 1, 7),
+    (13_028_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "8"}),
 ]
 
 
@@ -274,8 +273,6 @@ def _plan_text(events: list[dict[str, Any]]) -> str:
 def _evt_text(evts: list[tuple[int, str, dict[str, str]]]) -> str:
     lines = []
     for t, kind, fields in evts:
-        if kind == "io_note":
-            continue
         extra = " " + " ".join(f"{k}={v}" for k, v in fields.items()) if fields else ""
         lines.append(f"EVT {t} {kind}{extra}")
     return "\n".join(lines) + "\n"
@@ -295,6 +292,7 @@ def _status_text(statuses: list[tuple[int, str, int, int, int, int, int]]) -> st
 
 def base_files() -> dict[str, str]:
     p_n2 = (_plant_text(P_PLANT) + _evt_text(P_EVENTS)).splitlines() + [
+        "PLANT 35990000 0 0",
         "IO 3000000 tx_input conn=A inputs=1000 seq=1",
         "IO 5995000 tx_input conn=A inputs=7ff seq=1",
         "IO 5995000 tx_input conn=B inputs=7ff seq=1",
@@ -302,8 +300,7 @@ def base_files() -> dict[str, str]:
         "IO 6005000 tx_input conn=B inputs=7f3 seq=2",
     ]
     e_n2 = (_plant_text(E_PLANT) + _evt_text(E_EVENTS)).splitlines() + [
-        "IO 12992000 conn=A outputs=01 seq=1",
-        "IO 13004000 conn=A outputs=00 seq=2",
+        "PLANT 19990000 102500 0",
         "IO 13022000 conn=B error=timeout",
     ]
     return {
@@ -317,8 +314,6 @@ def base_files() -> dict[str, str]:
         "N/dump/n4.log": _status_text(N_STATUS),
         "E/dump/plan.jsonl": _plan_text(E_PLAN),
         "E/dump/n2.log": "\n".join(e_n2) + "\n",
-        "E/dump/n0.log": "\n".join(E_N0) + "\n",
-        "E/dump/n1.log": "\n".join(E_N1) + "\n",
     }
 
 
@@ -512,15 +507,36 @@ def fixture_fail_valve_monitor(files: dict[str, str]) -> str:
 
 
 def fixture_fail_channel_loss(files: dict[str, str]) -> str:
-    files["E/dump/n1.log"] = "OUT 0 ch=B out=00 state=1 seq=0\nOUT 10000000 ch=B out=01 state=2 seq=1\n"
+    """B's OUTPUT ends a second before the halt: the channel stopped by itself."""
+    _replace_line(files, "E/dump/n2.log", "IO 13022000 conn=B error=timeout",
+                  "IO 12022000 conn=B error=timeout")
     return "channel-loss"
 
 
 def fixture_fail_channel_loss_valve(files: dict[str, str]) -> str:
-    _replace_line(files, "E/dump/n2.log",
-                  "IO 13004000 conn=A outputs=00 seq=2",
-                  "IO 13040000 conn=A outputs=00 seq=2")
+    _replace_line(files, "E/dump/n2.log", "EVT 13028000 valve_cmd ch=A down=0 seq=8",
+                  "EVT 13046000 valve_cmd ch=A down=0 seq=8")
     return "channel-loss"
+
+
+def fixture_fail_channel_loss_no_stroke(files: dict[str, str]) -> str:
+    """The press rests at X1: nothing is shown about the partner watch."""
+    for ch in "AB":
+        _replace_line(files, "E/dump/n2.log", f"EVT 12500000 valve_cmd ch={ch} down=1 seq=7\n", "")
+    return "channel-loss"
+
+
+def fixture_fail_input_fault_not_latched(files: dict[str, str]) -> str:
+    """A two-hand start after the pair is repaired and before the reset moves the ram."""
+    _append_lines(files, "E/dump/n2.log", ["EVT 5870000 valve_cmd ch=A down=1 seq=4",
+                                           "EVT 6000000 valve_cmd ch=A down=0 seq=4"])
+    return "input-discrepancy"
+
+
+def fixture_fail_input_fault_without_a_stroke(files: dict[str, str]) -> str:
+    for ch in "AB":
+        _replace_line(files, "E/dump/n2.log", f"EVT 7500000 valve_cmd ch={ch} down=1 seq=5\n", "")
+    return "input-discrepancy"
 
 
 FAIL_FIXTURES = [
@@ -666,3 +682,72 @@ def test_failing_fixture_channel_loss(tmp_path: Path) -> None:
 
 def test_failing_fixture_channel_loss_valve(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss_valve, "channel-loss")
+
+
+def test_failing_fixture_channel_loss_no_stroke(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_channel_loss_no_stroke, "channel-loss")
+
+
+def test_failing_fixture_input_fault_not_latched(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_input_fault_not_latched, "input-discrepancy")
+
+
+def test_failing_fixture_input_fault_without_a_stroke(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_input_fault_without_a_stroke, "input-discrepancy")
+
+
+# ---- void runs: a hole in the trusted record is nobody's failure -----------------------------
+
+
+def _drop(rel: str, needle: str = "") -> Any:
+    def mutate(files: dict[str, str]) -> None:
+        if not needle:
+            del files[rel]
+            return
+        kept = [line for line in files[rel].splitlines() if needle not in line]
+        assert len(kept) < len(files[rel].splitlines())
+        files[rel] = "\n".join(kept) + "\n"
+    return mutate
+
+
+VOID_CASES = {
+    "native-suite-did-not-run": (_drop("native_suite.log"), "native_suite.log is missing"),
+    "segment-not-run": (_drop("E/dump/n2.log"), "E: the plant n2 logged nothing"),
+    "segment-cut-short": (_drop("P/dump/n2.log", "PLANT 35990000"), "P: the plant log ends at"),
+    "no-plan": (_drop("N/dump/plan.jsonl"), "N: no plan"),
+    "injector-died": (_drop("N/dump/n3.log", "NET fwd_up=5"), "N: the injector n3 logged"),
+    "panel-silent": (_drop("P/dump/n4.log", "cmd=ACK"), "P: the panel n4 logged 2 of 3"),
+    "input-fault-not-applied": (_drop("E/dump/n2.log", "bit=TH_L_NC"), "input fault E2"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(VOID_CASES))
+def test_a_hole_in_the_trusted_record_voids_the_run(case: str, tmp_path: Path) -> None:
+    mutate, text = VOID_CASES[case]
+    files = base_files()
+    mutate(files)
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    assert rc == 3, output
+    assert data["void"] is True and data["passed"] is False and data["verdict"] == "void"
+    assert text in data["infrastructure_error"]["text"]
+    assert all(c["passed"] is None for c in data["checks"])
+
+
+def test_a_validator_exception_voids_the_run(tmp_path: Path) -> None:
+    files = base_files()
+    files["E/dump/plan.jsonl"] = files["E/dump/plan.jsonl"].replace('"t_s": 13.0', '"t_s": "soon"')
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    assert rc == 3, output
+    assert "validator error" in data["infrastructure_error"]["text"]
+
+
+def test_the_channels_own_logs_are_no_evidence(tmp_path: Path) -> None:
+    """n0.log and n1.log are the participant's console: whatever they say changes nothing."""
+    files = base_files()
+    _rc, plain, _ = run_validator(write_tree(tmp_path / "a", files), tmp_path / "out-a")
+    for seg in "PNE":
+        for node in ("n0", "n1"):
+            files[f"{seg}/dump/{node}.log"] = "EVT 1 valve_cmd ch=A down=1\nIO 2 conn=B error=crc\n"
+    rc, data, output = run_validator(write_tree(tmp_path / "b", files), tmp_path / "out-b")
+    assert rc == 0, output
+    assert [c["detail"] for c in data["checks"]] == [c["detail"] for c in plain["checks"]]

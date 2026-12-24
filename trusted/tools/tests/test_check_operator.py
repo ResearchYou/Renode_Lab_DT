@@ -166,56 +166,33 @@ def io_timeout(t_us: int, ch: str = "B") -> list[tuple[int, str, str]]:
 
 
 def test_x1_timeout_within_40_ms_passes() -> None:
-    n1 = [0, 11_990_000]
-    n0 = [0, 12_000_000, 14_000_000, 19_900_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(12_020_000), n0, n1)
+    for t_us in (12_000_000, 12_026_000, 12_040_000):
+        ok, detail = CO.check_x1(plan_e(), io_timeout(t_us))
+        assert ok, detail
+
+
+def test_x1_timeout_too_late_or_too_early_fails() -> None:
+    for t_us in (11_999_999, 12_040_001):
+        ok, detail = CO.check_x1(plan_e(), io_timeout(t_us))
+        assert not ok
+        assert "did not end there" in detail
+
+
+def test_x1_no_b_timeout_fails() -> None:
+    ok, detail = CO.check_x1(plan_e(), [])
+    assert not ok
+    assert "did not end there" in detail
+
+
+def test_x1_channel_a_silent_too_fails() -> None:
+    ok, detail = CO.check_x1(plan_e(), io_timeout(12_026_000) + io_timeout(12_100_000, "A"))
+    assert not ok
+    assert "channel A stopped sending" in detail
+
+
+def test_x1_an_earlier_a_timeout_is_not_x1s() -> None:
+    ok, detail = CO.check_x1(plan_e(), io_timeout(1_000_000, "A") + io_timeout(12_026_000))
     assert ok, detail
-
-
-def test_x1_timeout_exactly_40_ms_passes() -> None:
-    n1 = [0, 11_990_000]
-    n0 = [0, 12_000_000, 19_900_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(12_030_000), n0, n1)
-    assert ok, detail
-
-
-def test_x1_timeout_too_late_fails() -> None:
-    n1 = [0, 11_990_000]
-    n0 = [0, 12_000_000, 19_900_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(12_030_001), n0, n1)
-    assert not ok
-    assert "40.0 ms after n1's last OUTPUT" in detail
-
-
-def test_x1_no_timeout_fails() -> None:
-    n1 = [0, 11_990_000]
-    n0 = [0, 12_000_000, 19_900_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(12_000_000, "A"), n0, n1)
-    assert not ok
-    assert "no IO conn=B error=timeout" in detail
-
-
-def test_x1_n0_silent_after_n1_fails() -> None:
-    n1 = [0, 11_990_000]
-    n0 = [0, 11_990_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(12_020_000), n0, n1)
-    assert not ok
-    assert "n0" in detail
-
-
-def test_x1_n0_one_period_after_the_pause_passes() -> None:
-    n1 = [0, 11_990_000]
-    n0 = [0, 11_990_000, 12_000_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(12_020_000), n0, n1)
-    assert ok, detail
-
-
-def test_x1_n1_stops_before_x1_fails() -> None:
-    n1 = [0, 10_000_000]
-    n0 = [0, 12_000_000, 19_900_000]
-    ok, detail = CO.check_x1(plan_e(), io_timeout(10_030_000), n0, n1)
-    assert not ok
-    assert "before X1" in detail
 
 
 def test_x1_cli_end_to_end(tmp_path: Path) -> None:
@@ -225,10 +202,7 @@ def test_x1_cli_end_to_end(tmp_path: Path) -> None:
 
     plan = "".join(json.dumps(e) + "\n" for e in plan_e())
     n2 = evt_text(evts_e()) + "IO 12002000 conn=B error=timeout\n"
-    n0 = "OUT 0 ch=A out=00 seq=0\nOUT 12_000_000 ch=A out=01 seq=1500\n" \
-         "OUT 19900000 ch=A out=01 seq=2487\n"
-    n1 = "FAKE 119 role=B\nOUT 0 ch=B out=00 seq=0\nOUT 11990000 ch=B out=01 seq=1498\n"
-    dump = write_dump(tmp_path, n2, n0, n1, plan)
+    dump = write_dump(tmp_path, n2, plan=plan)
     res = subprocess.run([sys.executable, str(SCRIPT), str(dump), "E", str(tmp_path / "plan.jsonl")],
                          capture_output=True, text=True)
     assert res.returncode == 0, res.stdout + res.stderr

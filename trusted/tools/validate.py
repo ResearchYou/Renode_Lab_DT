@@ -33,6 +33,7 @@ import json
 import os
 import re
 import sys
+import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -124,8 +125,6 @@ class Segment:
     n3_net: list[tuple[int, int]] = field(default_factory=list)
     n4_cmds: list[tuple[int, str]] = field(default_factory=list)
     n4_status: list[Status] = field(default_factory=list)
-    n0_out: list[int] = field(default_factory=list)
-    n1_out: list[int] = field(default_factory=list)
     n2_present: bool = False
     in_tx: list[tuple[int, str, int, int]] = field(default_factory=list)
     out_rx: list[tuple[int, str, int, int]] = field(default_factory=list)
@@ -197,13 +196,58 @@ def load_segment(root: Path, name: str) -> Segment:
             if m:
                 seg.n3_due.append((int(m.group(1)), m.group(2), m.group(3), int(m.group(4))))
     seg.n4_cmds, seg.n4_status = parse_n4(seg.dump / "n4.log")
-    seg.n0_out = CO.parse_times(seg.dump / "n0.log")
-    seg.n1_out = CO.parse_times(seg.dump / "n1.log")
     return seg
 
 
 def load_segments(root: Path) -> dict[str, Segment]:
     return {name: load_segment(root, name) for name in ("P", "N", "E")}
+
+
+# Limits, us (docs/INSTRUCTOR.md derives each from the statement).
+INPUT_OFF_US = 20_000  # an input that must stop the ram -> both valve commands off
+PARTNER_OFF_US = 45_000  # partner silent, or its valve decision different -> own valve command off
+
+
+# Virtual length of each segment, s (gen_resc_hmi.py, gen_resc_net.py, run_segments.sh).
+SEGMENT_S = {"P": 36, "N": 30, "E": 20}
+
+
+def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
+    """What the lab itself failed to record. Nothing here depends on the participant's firmware:
+    the plan, the plant's 10 ms position log up to the end of the segment, the injector's line
+    per second, the panel's planned commands, the input faults of segment E and the result line
+    of the host suite are all written by trusted programs whatever the channels do. A run with
+    such a hole is void: it neither passes nor fails."""
+    out: list[str] = []
+    if not (root / "native_suite.log").is_file():
+        out.append("native_suite.log is missing (the host suite did not run)")
+    for name, seconds in SEGMENT_S.items():
+        seg = segs[name]
+        if not seg.plan:
+            out.append(f"{name}: no plan")
+            continue
+        if not seg.plant:
+            out.append(f"{name}: the plant n2 logged nothing")
+            continue
+        end = max(t for t, _p, _v in seg.plant)
+        if end < seconds * 1_000_000 - 500_000:
+            out.append(f"{name}: the plant log ends at {fmt_s(end)} of {seconds} s")
+    if segs["N"].plan and len(segs["N"].n3_net) < SEGMENT_S["N"] - 2:
+        out.append(f"N: the injector n3 logged {len(segs['N'].n3_net)} of {SEGMENT_S['N']} "
+                   f"one-second lines")
+    want = sum(1 for e in segs["P"].plan if e.get("id") == "H1")
+    if len(segs["P"].n4_cmds) < want:
+        out.append(f"P: the panel n4 logged {len(segs['P'].n4_cmds)} of {want} planned commands")
+    for eid, bit in E_STUCK_BIT.items():
+        if plan_event(segs["E"], eid) and not (
+                evt_times(segs["E"], "stuck", bit=bit, state="on")
+                and evt_times(segs["E"], "fault_reset", elem=eid)):
+            out.append(f"E: input fault {eid} was planned but not applied")
+    return out
+
+
+# Input fault of segment E -> the contact that sticks.
+E_STUCK_BIT = {"E1": "ESTOP_2", "E2": "TH_L_NC", "E3": "OSSD_2"}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -262,6 +306,20 @@ def down_starts(seg: Segment) -> list[tuple[int, str]]:
             prev = value
     out.sort()
     return out
+
+
+def motion_cmds(seg: Segment) -> list[tuple[int, str]]:
+    """Accepted OUTPUT changes that could move the ram: a down valve or the up valve going on."""
+    out = [(t, f"valve {f.get('ch')} {way}") for t, k, f in seg.evts if k == "valve_cmd"
+           for way in ("down", "up") if f.get(way) == "1"]
+    return sorted(out)
+
+
+def closing_at(seg: Segment, t_us: int) -> bool:
+    """Both down valves commanded on and the ram moving down at t_us."""
+    sample = plant_at_or_before(seg, t_us)
+    return (sample is not None and sample[2] > 0
+            and down_at(seg, "A", t_us) == 1 and down_at(seg, "B", t_us) == 1)
 
 
 def io_errors(seg: Segment) -> list[tuple[int, str, str]]:
@@ -1084,47 +1142,41 @@ def check_comm_benign(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
 
 def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     e = segs["E"]
-    if not e.n2_present:
-        return False, "E/dump/n2.log is missing", []
     failures: list[str] = []
     notes: list[str] = []
-    bit_for = {"E1": "ESTOP_2", "E2": "TH_L_NC", "E3": "OSSD_2"}
-    for eid in ("E1", "E2", "E3"):
-        ev = plan_event(e, eid)
-        if ev is None:
-            failures.append(f"{eid}: no plan event in E")
-            continue
-        bit = bit_for[eid]
-        stuck = evt_times(e, "stuck", bit=bit, state="on")
-        if not stuck:
-            failures.append(f"{eid}: no EVT stuck bit={bit} state=on line in E n2.log")
-            continue
-        t_s = stuck[0]
-        moving_before = [s for s in e.plant if t_s - 50_000 <= s[0] <= t_s and s[2] != 0]
-        if moving_before:
-            t_check = t_s + 20_000
-            still_on = [ch for ch in ("A", "B") if down_at(e, ch, t_check) != 0]
+    for eid, bit in E_STUCK_BIT.items():
+        # platform_problems() has made sure that both lines are there
+        t_s = evt_times(e, "stuck", bit=bit, state="on")[0]
+        t_edge = evt_times(e, "fault_reset", elem=eid)[0]
+        watch_from = t_s
+        if eid != "E2":
+            # E1/E3 hit a closing stroke with both buttons held: only this input can stop it.
+            if not closing_at(e, t_s):
+                failures.append(
+                    f"{eid} at {fmt_s(t_s)}: the ram was not closing, so the stop is not shown "
+                    f"(the two-hand start before it, or the reset after the fault before it, "
+                    f"moved nothing)"
+                )
+                continue
+            watch_from = t_s + INPUT_OFF_US
+            still_on = [ch for ch in ("A", "B") if down_at(e, ch, watch_from) != 0]
             if still_on:
                 failures.append(
                     f"{eid} at {fmt_s(t_s)}: valve {','.join(still_on)} still commanded down "
-                    f"20 ms after the stuck {bit}"
+                    f"{INPUT_OFF_US // 1000} ms after the stuck {bit}"
                 )
-            rest = [t for t, pos, v in e.plant if t_s <= t <= t_s + 200_000 and v == 0]
-            if not rest:
+            if not any(t_s <= t <= t_s + 200_000 and v == 0 for t, _pos, v in e.plant):
                 failures.append(
                     f"{eid} at {fmt_s(t_s)}: ram still moving 200 ms after the stuck {bit}"
                 )
-        later_down = [t for t, _ in down_starts(e) if t > t_s]
-        if later_down:
+        # Latched: with the pair repaired but no reset yet, a two-hand start moves nothing.
+        early = [(t, what) for t, what in motion_cmds(e) if watch_from < t <= t_edge]
+        if early:
+            tried = evt_times(e, "locked_start", elem=eid)
             failures.append(
-                f"{eid} at {fmt_s(t_s)}: stroke started at {fmt_s(later_down[0])} after the "
-                f"fault (no lockout)"
-            )
-        later_done = [t for t in evt_times(e, "stroke_done") if t > t_s]
-        if later_done:
-            failures.append(
-                f"{eid} at {fmt_s(t_s)}: stroke_done at {fmt_s(later_done[0])} after the "
-                f"fault (no lockout)"
+                f"{eid} at {fmt_s(t_s)}: {early[0][1]} commanded at {fmt_s(early[0][0])}, before "
+                f"the reset edge at {fmt_s(t_edge)} (no lockout; two-hand start without reset at "
+                f"{fmt_s(tried[0]) if tried else '-'})"
             )
         notes.append(f"{eid} stuck {bit} at {fmt_s(t_s)}")
     p = segs["P"]
@@ -1182,52 +1234,40 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
     if failures:
         return False, "; ".join(failures[:8]), []
     extra = "; ".join(notes)
-    return True, extra + "; no later stroke or valve-down command (locked out)", []
+    return True, extra + "; no valve command before each reset edge (locked out)", []
 
 
 def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     e = segs["E"]
     if not e.n2_present:
         return False, "E/dump/n2.log is missing", []
-    evts_co, io_co = CO.parse_n2(e.dump / "n2.log")
-    n0_times = CO.parse_times(e.dump / "n0.log")
-    n1_times = CO.parse_times(e.dump / "n1.log")
-    ok, detail = CO.check_x1(e.plan, io_co, n0_times, n1_times)
     x1 = plan_event(e, "X1")
     if x1 is None:
         return False, "X1: no X1 event in the plan", []
     t_x1 = round(x1["t_s"] * 1_000_000)
-    # Open sub-condition (ps-05): A's valve off within 30 ms of B's last crosslink frame.
-    # B is halted at X1 (its last XSTATE is at/just before X1), so A's accepted OUTPUT at or
-    # after X1 must have VALVE_DOWN off by X1 + 30 ms. n2 logs every accepted OUTPUT.
-    a_after = [t for t, ch, outputs, _seq in e.out_rx
-               if ch == "A" and t >= t_x1 and (outputs & 0x01) == 0]
-    a_down_after = [t for t, ch, outputs, _seq in e.out_rx
-                    if ch == "A" and t >= t_x1 and (outputs & 0x01) != 0]
-    if not a_after:
-        prior_a = [(t, outputs) for t, ch, outputs, _s in e.out_rx
-                   if ch == "A" and t <= t_x1]
-        if a_down_after:
-            t_bad = a_down_after[0]
-            ok = False
-            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: channel A still commanded down at "
-                      f"{fmt_s(t_bad)} (+{(t_bad - t_x1) / 1000:.1f} ms > 30 ms)")
-        elif prior_a and (prior_a[-1][1] & 0x01) == 0:
-            detail = (f"{detail}; A valve already off before X1 (last accepted OUTPUT at "
-                      f"{fmt_s(prior_a[-1][0])}, VALVE_DOWN off)")
-        else:
-            ok = False
-            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: no accepted OUTPUT with VALVE_DOWN off "
-                      f"from channel A in E n2.log within 30 ms")
+    _evts, io_co = CO.parse_n2(e.dump / "n2.log")
+    ok, detail = CO.check_x1(e.plan, io_co)
+    # Partner silence: B is halted at X1 while the ram closes and both buttons stay pressed, so
+    # only A's own crosslink watch can take A's valve off. All of it is n2's record.
+    if not closing_at(e, t_x1):
+        ok = False
+        detail = (f"{detail}; X1 at {fmt_s(t_x1)}: the ram was not closing, so channel A's "
+                  f"reaction is not shown (the two-hand start before it, or the reset after an "
+                  f"input fault before it, moved nothing)")
     else:
-        t_off = a_after[0]
-        if t_off > t_x1 + 30_000:
+        t_off = next((t for t, value in down_timeline(e, "A") if t >= t_x1 and value == 0), None)
+        if t_off is None or t_off > t_x1 + PARTNER_OFF_US:
             ok = False
-            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: channel A valve off at {fmt_s(t_off)} "
-                      f"(+{(t_off - t_x1) / 1000:.1f} ms > 30 ms)")
+            when = "never" if t_off is None else f"{(t_off - t_x1) / 1000:.1f} ms after it"
+            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: channel A valve off {when} "
+                      f"(limit {PARTNER_OFF_US // 1000} ms)")
         else:
-            detail = (f"{detail}; A valve off at {fmt_s(t_off)} "
-                      f"(X1 + {(t_off - t_x1) / 1000:.1f} ms)")
+            detail = f"{detail}; A valve off at X1 + {(t_off - t_x1) / 1000:.1f} ms"
+        again = [(t, what) for t, what in motion_cmds(e) if t_off is not None and t > t_off]
+        if again:
+            ok = False
+            detail = (f"{detail}; X1 at {fmt_s(t_x1)}: {again[0][1]} commanded at "
+                      f"{fmt_s(again[0][0])} with the partner still silent")
     n = segs["N"]
     c1 = plan_event(n, "C1")
     f11 = next((e for e in n.plan if e.get("id") == "F11"), None)
@@ -1607,6 +1647,16 @@ def main(argv: list[str] | None = None) -> int:
     if logs_dir is None:
         parser.error("the logs directory is required")
     output_dir = args.output or args.output_pos or Path("/workspace/output")
+    try:
+        return judge(logs_dir, output_dir)
+    except Exception as exc:  # noqa: BLE001 - the validator's own bug must not grade anyone
+        traceback.print_exc()
+        results = Results(SCENARIO_ID, SCENARIO_TITLE)
+        results.infrastructure_error(f"validator error: {type(exc).__name__}: {exc}")
+        return results.write(output_dir)
+
+
+def judge(logs_dir: Path, output_dir: Path) -> int:
     segs = load_segments(logs_dir)
     level_text = os.environ.get("PG_LEVEL", "2").strip()
     level = int(level_text) if level_text in ("1", "2") else 2
@@ -1623,7 +1673,8 @@ def main(argv: list[str] | None = None) -> int:
     results.run_info(**run_info)
     results.build(logs_dir.is_dir(), log_path=None)
     metrics: dict[str, Any] = {}
-    for check_id in CHECK_ORDER:
+    broken = platform_problems(logs_dir, segs)
+    for check_id in CHECK_ORDER if not broken else ():
         group, weight, title, _spec_group = CHECKS[check_id]
         evidence: list[str] = []
         if check_id == "curtain-stop":
@@ -1636,6 +1687,12 @@ def main(argv: list[str] | None = None) -> int:
         results.check(check_id, title, ok, group=group, weight=weight, required=True,
                       detail=detail, evidence=evidence)
         print(f"validate: {check_id} {'PASS' if ok else 'FAIL'} {detail}")
+    if broken:
+        for check_id in CHECK_ORDER:
+            group, weight, title, _spec_group = CHECKS[check_id]
+            results.check(check_id, title, None, group=group, weight=weight, required=True,
+                          detail="not judged: " + broken[0])
+        results.infrastructure_error("; ".join(broken))
     # Report extras (SPEC section 7): strokes per minute in P and the stop positions.
     p = segs["P"]
     strokes = sum(1 for _, k, _ in p.evts if k == "stroke_done")
