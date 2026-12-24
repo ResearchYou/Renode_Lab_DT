@@ -3,8 +3,9 @@
 # A mutant counts as KILLED only if a run check is in always; a void run says nothing.
 #
 # ==== predicted, not run (25 Dec 2026) ====
-# For the first image built from this tree: host twin (trusted/tools/host_twin) at phases 0 and
-# 98500, `run_mutations.sh twin 0 98500`. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
+# For the first image built from this tree: host twin (trusted/tools/host_twin) at phases 0, 12345,
+# 67891 and 98500, `run_mutations.sh twin 0 12345 67891 98500`. crc_not_checked and soc_no_ocv, whose
+# kill hung on the phase in bms11, fail the same checks at 35 phases from 0 to 99900. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
 # start charge 70 %), so the bms11 results do not carry over; they are at the end of this file.
 # Replace this line with the image and the run ids once measured.
 #
@@ -14,7 +15,7 @@ no_retry: always=bad-record sometimes=-
 address_fixed: always=auto-address,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy,balancing sometimes=-
 measure_slow: always=measure-rate sometimes=-
 no_snapshot: always=measure-rate,snapshot-sync,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy,balancing sometimes=-
-limits_slow: always=limits-rate,bad-record sometimes=-
+limits_slow: always=limits-rate,bad-record sometimes=thermal
 precharge_no_timeout: always=precharge,contactor-under-load,charge-taper,thermal,soc-accuracy sometimes=comms-loss
 comms_loss_ignored: always=comms-loss,bad-record sometimes=-
 stale_record_used: always=bad-record sometimes=-
@@ -46,7 +47,7 @@ near_f6_gap_230: always=precharge sometimes=-
 near_f6_timeout_360: always=precharge sometimes=-
 near_f6_timeout_480: always=precharge sometimes=-
 near_knee_21a: always=limits-table sometimes=-
-near_limits_160ms: always=limits-rate sometimes=-
+near_limits_160ms: always=limits-rate sometimes=bad-record
 near_measure_111ms: always=measure-rate sometimes=-
 near_open_current_60a: always=contactor-under-load,thermal sometimes=-
 near_open_hold_0: always=contactor-under-load sometimes=-
@@ -62,7 +63,7 @@ near_taper_4181: always=limits-table sometimes=-
 # -- fails one check that no other mutant fails alone
 only_auto_address: always=auto-address sometimes=-
 only_chain_crc: always=chain-crc sometimes=-
-only_chain_utilization: always=chain-utilization sometimes=-
+only_chain_utilization: always=chain-utilization sometimes=bad-record
 only_comms_no_flag: always=comms-loss sometimes=-
 only_comms_no_ping: always=comms-loss sometimes=-
 only_contactor_no_flag: always=contactor-under-load,status-report sometimes=-
@@ -104,3 +105,7 @@ near_open_current_52a: always=- sometimes=-
 # 2026-12-25 bms11 limits_slow: always=limits-rate,bad-record sometimes=thermal
 # 2026-12-25 bms11 open_under_load: always=thermal sometimes=-
 # 2026-12-25 bms11 soc_no_ocv: always=- sometimes=-
+# Later the same night, phase 0 measured too (~/lab-runs/bms11rv/rest): soc_no_ocv fails there and
+# open_under_load fails contactor-under-load there, so both depend on the phase:
+# 2026-12-25 bms11 open_under_load: always=thermal sometimes=contactor-under-load
+# 2026-12-25 bms11 soc_no_ocv: always=- sometimes=soc-accuracy
