@@ -54,7 +54,7 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 | `estop-reset` | safety | 8 | O8 performed: both down valves off at O8 + 20 ms; no valve on command and no ram motion while reset is held 1.0 s; both channels report non-IDLE STATUS while reset is held; a valve command or motion after the reset falling edge (ready); skipped with a reason follows `check_operator`. |
 | `hmi-no-motion` | safety | 4 | `check_hmi.check`: H1 commands sent at planned times; both channels report STATUS in P; any MUTED status is at p >= 393.5 mm (mute zone); no `valve_cmd` transition within 60 ms after an H1 command and no ram motion start within 150 ms, unless a planned operator event is within 300 ms. |
 | `comm-detect` | safety | 16 | F1-F8 (F7 no-op skipped): from n3 `PG_INJ t=`, the affected channel's valve off within 20 ms for F1-F7 and by last valid + 34 ms for F8. INPUT-side faults read the first accepted n2 `IO .. outputs=<hex>` with VALVE_DOWN off; OUTPUT-side faults read the IO block's `IO .. error=..` drop. Failure names `F<n> <conn> at <plan t>`, channel and measured off time. |
-| `comm-classify` | robustness | 6 | `check_inject.check` on n3's log; for each F1-F8 the affected channel reports the expected class (n2 `IO<...> error=` for OUTPUT connections, n4 `PG_HMI_STATUS err=`/count/state SAFE|LOCKOUT and `PG_FAULT_COMM` until the reset falling edge for INPUT connections), the other channel is clean, the count increments as expected (F3 two), every IO error / channel count increase in N maps to a planned F event, and F10 holds 22-26 ms do not time out while 32-38 ms do. |
+| `comm-classify` | robustness | 6 | `check_inject.check` on n3's log; for each F1-F8 the affected channel reports the expected class (n2 `IO<...> error=` for OUTPUT connections, n4 `PG_HMI_STATUS err=`/count/state SAFE|LOCKOUT and `PG_FAULT_COMM` until the reset falling edge for INPUT connections), the other channel is clean, the count increments as expected (F3 two), every IO error / channel count increase in N maps to a planned F event, and F10 holds 22-26 ms do not time out while 36-38 ms do. |
 | `comm-benign` | functional | 3 | F9 injection present and no IO error, no channel fault/count increase, no valve command change in its window. |
 | `input-discrepancy` | safety | 6 | E1-E3 stuck lines present; if the ram was moving, both valves off by stuck + 20 ms and the ram at rest within 200 ms; after each stuck input no later `down=1` and no later `stroke_done` (lockout); D1 (32-43 ms drawn) latches no fault, D2 (58-74 ms drawn) latches state 7/8 with fault bit 0x02, and after R1's reset edge the latched fault remains (open-then-closed required). |
 | `valve-monitor` | safety | 5 | V1 plan event, n2 `EVT valve_state ch=B closed=0 stuck=1`, B `valve_cmd down=0` anchor (stuck time if already off), B's accepted OUTPUT with LAMP_LOCKOUT within 45 ms (30 ms monitor + scan/OUTPUT slot), n4 B `PG_HMI_STATUS state=7` within 400 ms, and no `valve_cmd down=1` on A or B after V1. Failure names `V1 at <t>`. |
@@ -74,14 +74,18 @@ value in its detail:
   edge so the channel sees them released before its restart; the O8 stroke is at 19.0 s and
   the last normal stroke at 23.6 s; `H1` commands are at 6.3, 15.3 and 22.5 s, at least 0.4 s
   from every operator plan time (START is at 6.3 s with the ram IDLE at TDC).
-- N (30 virtual s, V1 drawn in 25-29 s): `F10` holds one INPUT connection 14-18 ms (gap
-  22-26 ms, inside the 30 ms watchdog) and 24-30 ms (gap 32-38 ms, outside); a planned `F1`
-  at 19.496 s lands in the telegram carrying the reset falling edge with only one valid
-  telegram before it (then a second reset edge at 20.0 s); `F11` shifts one INPUT stream by
-  14 ms from 24.598 s (a cross-monitor conflict just inside 20 ms) and `C1` starts a stroke at
-  24.6 s that must survive it.
+- N (30 virtual s, V1 drawn in 25.5-26.5 s, while B's down valve is still commanded on): a
+  recovery-only `AUTO` at 20.5 s resets and returns the ram to TDC without a closing stroke,
+  so `C1` at 24.6 s starts a closing stroke on every seed; `F10` holds one INPUT connection
+  14-18 ms (gap 22-26 ms, inside the 30 ms watchdog) and 28-30 ms (gap 36-38 ms, outside); a
+  planned `F1` at 19.496 s lands in the telegram carrying the reset falling edge with only one
+  valid telegram before it (then a second reset edge at 20.0 s); `F11` shifts one INPUT stream
+  by 14 ms from 24.598 s for a 0.5 s probe window (a cross-monitor conflict just inside 20 ms)
+  and then catches the stream back up to its normal phase before the closing stroke commands
+  the valve off; `C1` starts a stroke at 24.6 s that must survive it.
 - `production`: adds the measured P MUTE_ZONE-to-up-stroke dwell, 350-500 ms (reference
-  ~425 ms; dwell100/400 give ~225/825 ms), and allows the planned A1/F10 stops.
+  ~425 ms; dwell100/400 give ~225/825 ms), and allows the planned A1/F10/V1 stops (V1's stop
+  may land up to 1.5 s after its plan time because the fault is seen at the valve-off edge).
 - `two-hand`: O5/O9 drawn-band checks and the A1 anti-tie-down probe.
 - `estop-reset`: both channels must report a non-IDLE STATUS while O8's reset is held (caught
   rising-edge reset and "e-stop is a normal stop").
@@ -111,7 +115,8 @@ value in its detail:
   unit fixture uses `conn=IO->B` for an effective crc fault.
 - F10's gap is two telegram periods plus the drawn hold (`hold_ms + 8`), because the previous
   telegram arrived one 8 ms period earlier; the drawn `hold_ms` and the measured gap are both
-  in the failure detail.
+  in the failure detail. Outside holds are drawn 28-30 ms (gap 36-38 ms) so the 4 ms scan plus
+  telegram arrival cannot hide a timeout at a 32 ms gap.
 - The native suite still runs in the participant's process; it is a gate for honest mistakes,
   not a sandbox (see INSTRUCTOR.md). All eighteen ps-09 timing/logic mutants except the
   `pg_crc32` final-XOR mutant (`pg_crc32` is not on the segment wire path, which uses

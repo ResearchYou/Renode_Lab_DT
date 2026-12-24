@@ -39,6 +39,7 @@
 #define PG_INJECT_OLD_FRAMES 125u /* 1 s at 8 ms per telegram: F5's age */
 #define PG_INJECT_HOLD_US 40000u  /* F8: a connection held 40 ms, then released in order */
 #define PG_INJECT_BENIGN_US 8000u /* F9: benign 8 ms delay */
+#define PG_INJ_F11_WINDOW_US 500000u /* F11: the 14 ms stream shift lasts 0.5 s, then the stream catches up */
 #ifndef PG_INJECT_HIST_N
 #define PG_INJECT_HIST_N (PG_INJECT_OLD_FRAMES + 1u)
 #endif
@@ -71,7 +72,7 @@ enum pg_inj_fault {
     PG_INJ_F8 = 8, /* connection held 40 ms, then released in order */
     PG_INJ_F9 = 9, /* benign 8 ms delay */
     PG_INJ_F10 = 10, /* connection held for a drawn 14-30 ms (watchdog boundary probe) */
-    PG_INJ_F11 = 11, /* the connection's frames delayed by a drawn 14 ms from the trigger on */
+    PG_INJ_F11 = 11, /* the connection's frames delayed by a drawn 14 ms for a short window, then caught up */
     PG_INJ_FAULT_COUNT = 11,
 };
 
@@ -99,7 +100,8 @@ struct pg_inject {
     int armed;
     uint32_t armed_at_us;
     uint32_t armed_param_us; /* F10 hold or F11 shift, from pg_inject_arm_param */
-    uint32_t shift_us;       /* F11: persistent shift of this connection's frames */
+    uint32_t shift_us;       /* F11: temporary shift of this connection's frames */
+    uint32_t shift_until_us; /* F11: when the shift ends and the queued frames catch up */
     /* F3: the frame before the trigger waits until the frame after the trigger is pushed */
     bool swap_pending;
     struct pg_inj_frame swap_first;

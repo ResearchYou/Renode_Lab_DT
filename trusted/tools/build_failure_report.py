@@ -9,6 +9,7 @@ exits 1 (labkit's Results.write return value) so the entrypoint fails without Re
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -35,13 +36,17 @@ def main(argv: list[str]) -> int:
     if errors:
         detail = f"firmware build failed: {errors[0][:300]}"
     results = Results(validate.SCENARIO_ID, validate.SCENARIO_TITLE, variant="segment-logs")
+    seed_text = os.environ.get("PG_SEED", "").strip()
+    seed = int(seed_text) if seed_text.isdigit() else None
+    if seed is not None:
+        results.run_info(seed=seed)
     results.build(False, log_path=log if log.is_file() else None)
     for check_id in validate.CHECK_ORDER:
         group, weight, title, _spec_group = validate.CHECKS[check_id]
         results.check(check_id, title, False, group=group, weight=weight, required=True,
                       detail=detail)
     results.log("build", log)
-    return results.write(out)
+    return validate.write_results(results, out, seed)
 
 
 if __name__ == "__main__":

@@ -157,6 +157,7 @@ struct pg_op {
     /* Trusted AUTO event (ps-05): a reset pulse, a return to TDC if below it, then a closing
      * stroke held until the mute zone/BDC/stop; used by N to keep a stroke under each F event. */
     bool auto_active;
+    bool auto_recover; /* AUTO param 1: reset and return to TDC only, no closing stroke */
     uint8_t auto_step;
     uint32_t auto_t0;
     uint32_t auto_aux;

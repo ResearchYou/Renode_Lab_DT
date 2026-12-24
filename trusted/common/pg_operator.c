@@ -129,6 +129,10 @@ static void auto_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr
             if (pr->p > PG_TDC_MM || pr->v != 0.0) {
                 hands_press(op);
                 op->auto_step = 3u;
+            } else if (op->auto_recover) {
+                hands_release(op);
+                op->auto_active = false;
+                op->auto_step = 6u;
             } else {
                 hands_press(op);
                 op->auto_step = 5u;
@@ -138,8 +142,13 @@ static void auto_step(struct pg_op *op, uint32_t t_ms, const struct pg_press *pr
     case 3u:
         if ((pr->p <= PG_TDC_MM && pr->v == 0.0) || t_ms - op->auto_aux >= 1800u) {
             hands_release(op);
-            op->auto_aux = t_ms;
-            op->auto_step = 4u;
+            if (op->auto_recover) {
+                op->auto_active = false;
+                op->auto_step = 6u;
+            } else {
+                op->auto_aux = t_ms;
+                op->auto_step = 4u;
+            }
         }
         break;
     case 4u:
@@ -698,6 +707,7 @@ static void event_take(struct pg_op *op, uint32_t t_ms, const struct pg_op_event
         hands_release(op);
         op->evt_reset_on = false;
         op->auto_active = true;
+        op->auto_recover = ev->apart_ms != 0u;
         op->auto_step = 0u;
         op->auto_t0 = t_ms;
         op->auto_aux = t_ms;

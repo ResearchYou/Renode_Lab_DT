@@ -178,7 +178,17 @@ bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t n
     bool in_hold = false;
 
     if (inj->shift_us != 0u && fault == PG_INJ_NONE) {
-        due += inj->shift_us;
+        if ((int32_t)(now_us - inj->shift_until_us) >= 0) {
+            /* The F11 probe window is over: put the queued frames back on their normal
+             * schedule (in order; the receiver sees a short catch-up burst). */
+            for (size_t i = 0; i < inj->q_len; i++) {
+                inj->q[i].due_us -= inj->shift_us;
+            }
+            inj->shift_us = 0u;
+            inj->shift_until_us = 0u;
+        } else {
+            due += inj->shift_us;
+        }
     }
     if (inj->hold_pending) {
         if (now_us < inj->hold_until_us) {
@@ -226,7 +236,18 @@ bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t n
         f6_masquerade(wire, len);
         break;
     case PG_INJ_F7:
-        f7_wrong_addr(wire, len);
+        if (inj->conn == 1) {
+            /* IO -> B: keep B's telegram and deliver a misaddressed copy to A, so A sees
+             * the wrong connection CRC and B stays clean. */
+            uint8_t wrong[PG_INJECT_FRAME_MAX];
+
+            memcpy(wrong, wire, len);
+            f7_wrong_addr(wrong, len);
+            stage(inj, wire, len, due, now_us, PG_INJ_NONE);
+            memcpy(wire, wrong, len);
+        } else {
+            f7_wrong_addr(wire, len);
+        }
         break;
     case PG_INJ_F8:
         /* the hold starts at now and lasts 40 ms; the trigger frame waits for its end with
@@ -251,8 +272,10 @@ bool pg_inject_push(struct pg_inject *inj, const struct pg_frame *in, uint32_t n
         }
         break;
     case PG_INJ_F11:
-        /* shift this connection's stream by armed_param_us from here on */
+        /* shift this connection's stream by armed_param_us for a short probe window, then
+         * let pg_inject_push() catch the stream back up to its normal phase */
         inj->shift_us = inj->armed_param_us;
+        inj->shift_until_us = now_us + PG_INJ_F11_WINDOW_US;
         due = now_us + inj->shift_us;
         break;
     default:

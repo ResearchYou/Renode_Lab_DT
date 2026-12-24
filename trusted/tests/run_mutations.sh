@@ -61,9 +61,10 @@ compare() {
     local runs="${1:-}"
     [ -n "$runs" ] && [ -d "$runs" ] || { echo "usage: $0 compare RUNS_DIR" >&2; exit 2; }
     [ -s "$EXPECTED" ] || { echo "run_mutations.sh: no $EXPECTED" >&2; exit 2; }
-    python3 - "$EXPECTED" "$runs" <<'PY'
-import json, os, sys
+    python3 - "$EXPECTED" "$runs" <<'PYEOF'
+import json, os, re, sys
 from pathlib import Path
+
 exp_path, base = Path(sys.argv[1]), Path(sys.argv[2])
 expected = []
 for raw in exp_path.read_text().splitlines():
@@ -75,55 +76,106 @@ for raw in exp_path.read_text().splitlines():
         sys.exit(2)
     name, rest = line.split(":", 1)
     name, rest = name.strip(), rest.strip()
-    if rest.startswith("NATIVE-ONLY"):
-        want = ["native-suite"]
-        note = rest
-    elif rest in ("SURVIVES", "SURVIVES:", "NONE", "-", ""):
-        want = []
-        note = rest
+    always_txt = sometimes_txt = None
+    if "always=" in rest:
+        for token in rest.split():
+            if token.startswith("always="):
+                always_txt = token[len("always="):]
+            elif token.startswith("sometimes="):
+                sometimes_txt = token[len("sometimes="):]
+            else:
+                print(f"bad EXPECTED token {token!r} in {line!r}", file=sys.stderr)
+                sys.exit(2)
     else:
-        want = sorted(x.strip() for x in rest.split(",") if x.strip())
-        note = rest
-    expected.append((name, want, note))
+        # Legacy one-column form: the listed failed checks were measured on one seed.
+        always_txt, sometimes_txt = rest, "-"
+        if rest.startswith("NATIVE-ONLY"):
+            always_txt, sometimes_txt = "native-suite", "-"
+        elif rest in ("SURVIVES", "SURVIVES:", "NONE", "-", ""):
+            always_txt, sometimes_txt = "-", "-"
+    def parse_set(text):
+        if text is None:
+            return None
+        text = text.strip()
+        if text in ("", "-", "none", "NONE"):
+            return []
+        return sorted(x.strip() for x in text.split(",") if x.strip())
+    always = parse_set(always_txt)
+    sometimes = parse_set(sometimes_txt)
+    if always is None or sometimes is None:
+        print(f"bad EXPECTED line: {raw!r}", file=sys.stderr)
+        sys.exit(2)
+    if set(always) & set(sometimes):
+        print(f"EXPECTED {name}: a check is in both always and sometimes", file=sys.stderr)
+        sys.exit(2)
+    expected.append((name, always, sometimes))
 
-candidates = {}
+def norm(s):
+    return s.replace("_", "-").lower()
+
+def match_run(run_name, key):
+    n = norm(run_name)
+    return (n == key or n.endswith("-" + key) or n.startswith(key + "-")
+            or ("-" + key + "-") in n)
+
+candidates = []
 for root, dirs, files in os.walk(base):
     if "results.json" in files:
-        rel = os.path.relpath(root, base)
-        run_dir = rel.split(os.sep)[0] if rel != "." else os.path.basename(os.path.abspath(base))
-        candidates.setdefault(run_dir, []).append(os.path.join(root, "results.json"))
+        p = Path(root) / "results.json"
+        rel = p.relative_to(base)
+        run_name = rel.parts[0] if len(rel.parts) > 1 else base.name
+        candidates.append((run_name, p))
 
-def find_results(name):
-    key = name.replace("_", "-")
-    norm_base = os.path.basename(os.path.abspath(base)).replace("_", "-")
-    matches = []
-    for run_dir, paths in candidates.items():
-        if norm_base in run_dir.replace("_", "-") and len(candidates) == 1:
-            matches.extend(paths)
-        norm = run_dir.replace("_", "-")
-        if norm == key or norm.endswith("-" + key) or norm.startswith(key + "-") or ("-"+key+"-") in norm:
-            matches.extend(paths)
-    if not matches:
-        return None
-    matches.sort(key=lambda p: os.path.getmtime(p), reverse=True)
-    return matches[0]
+def seed_of(data, run_name):
+    seed = data.get("run", {}).get("seed")
+    if isinstance(seed, int):
+        return seed
+    m = re.search(r"(?:^|-)s(\d+)(?:-|$)", norm(run_name))
+    if m:
+        return int(m.group(1))
+    m = re.search(r"(?:^|-)seed(\d+)(?:-|$)", norm(run_name))
+    if m:
+        return int(m.group(1))
+    return None
 
 bad = 0
-for name, want, note in expected:
-    path = find_results(name)
-    if path is None:
-        print(f"MUTATION {name} expected={','.join(want) or '-'} got=<no results.json> MISMATCH")
+for name, always, sometimes in expected:
+    key = norm(name)
+    matches = [(run, p) for run, p in candidates if match_run(run, key)]
+    if not matches:
+        print(f"MUTATION {name} always={','.join(always) or '-'} "
+              f"sometimes={','.join(sometimes) or '-'} seeds=- SURVIVES MISMATCH (no results.json)")
         bad += 1
         continue
-    data = json.load(open(path, encoding="utf-8"))
-    got = sorted(c["id"] for c in data.get("checks", []) if not c.get("passed"))
-    ok = got == want
-    print(f"MUTATION {name} expected={','.join(want) or '-'} got={','.join(got) or '-'} {'MATCH' if ok else 'MISMATCH'}")
+    ok = True
+    seeds = set()
+    failures = []
+    for run, path in sorted(matches):
+        data = json.load(open(path, encoding="utf-8"))
+        seed = seed_of(data, run)
+        seeds.add(str(seed) if seed is not None else run)
+        got = sorted(c["id"] for c in data.get("checks", []) if not c.get("passed"))
+        good = set(always) <= set(got) <= (set(always) | set(sometimes))
+        if not good:
+            ok = False
+            failures.append(f"{run} seed={seed}: got={','.join(got) or '-'}")
+    if any(c != "native-suite" for c in always):
+        klass = "KILLED"
+    elif always:
+        klass = "NATIVE-ONLY"
+    else:
+        klass = "SURVIVES"
+    order = sorted(seeds, key=lambda x: (not x.isdigit(), int(x) if x.isdigit() else x))
+    print(f"MUTATION {name} always={','.join(always) or '-'} "
+          f"sometimes={','.join(sometimes) or '-'} seeds={','.join(order)} "
+          f"{klass} {'MATCH' if ok else 'MISMATCH'}")
+    for f in failures:
+        print(f"  MISMATCH {name} {f}")
     if not ok:
         bad += 1
 print(f"MUTATIONS {len(expected)-bad}/{len(expected)} MATCH")
 sys.exit(0 if bad == 0 else 1)
-PY
+PYEOF
 }
 
 case "${1:-}" in
