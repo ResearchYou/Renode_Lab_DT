@@ -88,12 +88,15 @@ def build(src: Path) -> Path:
 def network(exe: Path, seed: int) -> dict:
     run_dir = event(seed)
     truth = cc.load_truth(run_dir / "truth.json")
+    tx = exe.parent / f"run-{seed}"  # the evidence directory: samples, transmitters, truth
+    shutil.copytree(run_dir, tx)
 
     def station(k: int) -> list[str]:
         boot = gen_resc.BOOT_OFFSET_MS[k]
         z = replay.station_z_ug(run_dir, k)[gen_resc.accel_skip(boot):]
         done = subprocess.run([str(exe), str(k), str(boot), str(gen_resc.DRIFT_PPM[k]),
-                               str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds)],
+                               str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds),
+                               str(tx / f"n{k}.radio")],
                               input="\n".join(map(str, z)), capture_output=True, text=True,
                               timeout=60, check=False)
         if done.returncode:
@@ -106,7 +109,7 @@ def network(exe: Path, seed: int) -> dict:
     body = sorted(ours + rx, key=lambda s: int(re.match(r"N7 t=(\d+)", s).group(1)))
     log = exe.parent / f"n7-{seed}.log"
     log.write_text("\n".join([synth.boot(truth), *body]) + "\n")
-    doc = cc.judge(log, run_dir / "truth.json", run_dir)
+    doc = cc.judge(log, tx / "truth.json", tx)
     if doc["void"]:
         raise RuntimeError(f"void: {doc['void']['text']}")
     return {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}

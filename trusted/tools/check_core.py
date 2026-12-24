@@ -4,10 +4,13 @@
     python3 tools/check_core.py N7_LOG TRUTH_JSON [--samples-dir DIR] [--json OUT]
 
 One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
-  heartbeat-rate   one HEARTBEAT every 10th superframe, from the first beacons to the end;
+  heartbeat-rate   one HEARTBEAT every 10th superframe, from the first beacons to the end, its seq
+                   that superframe's number / 10;
   sync-accuracy    HEARTBEAT time within 2 ms of n7's true first-byte time, also after 8 s
                    without a beacon (F5), and status bit 1 set;
-  tdma-discipline  every station frame intact, at most 15 bytes, its air time inside its slot;
+  tdma-discipline  every station frame intact, at most 15 bytes, its air time inside its slot, and
+                   sent by the station whose number it carries (n<k>.radio, what station k's
+                   transmitter gave out);
   pick-accuracy    every working station picks its P arrival within 100 ms and sends the PICK
                    within 2 s of it;
   no-false-pick    no PICK from the dead sensor, before the station's P, sent before the arrival
@@ -63,7 +66,8 @@ F6_STATION = 1
 STATUS_SENSOR_OK = 0x01
 STATUS_SYNCED = 0x02
 STATIONS = (1, 2, 3, 4, 5, 6)
-STATION_TYPES = ("HEARTBEAT", "PICK")
+STATION_TYPES = {"HEARTBEAT": 0x10, "PICK": 0x11}
+FRAME_SYNC = 0x7E
 
 LINE_RE = re.compile(
     r"^N7 t=(\d+) (tx|rx) type=(\w+) src=(\d+) seq=(\d+) len=(\d+) crc=(ok|bad) "
@@ -104,6 +108,7 @@ class Frame:
     status: int | None = None
     rms_ug: int | None = None
     pick_t_us: int | None = None
+    peak_ug10: int | None = None
 
     @property
     def sf(self) -> int:
@@ -171,7 +176,7 @@ def parse_log_lines(lines: list[str]) -> list[Frame]:
             seq=int(m.group(5)), length=int(m.group(6)), crc_ok=m.group(7) == "ok",
             slot=int(m.group(8)) if m.group(8) != "guard" else 8, off_us=int(m.group(9)),
             air_us=int(m.group(10)), ack=num(11, 16), hb_t=num(13), status=num(14, 16),
-            rms_ug=num(15), pick_t_us=num(16)))
+            rms_ug=num(15), pick_t_us=num(16), peak_ug10=num(17)))
     return frames
 
 
@@ -184,6 +189,12 @@ def read_lines(path: Path) -> list[str]:
 
 def parse_log(path: Path) -> list[Frame]:
     return parse_log_lines(read_lines(path))
+
+
+def last_beacon_s(lines: list[str]) -> float | None:
+    """Virtual time (s) of the last beacon n7 logged."""
+    return next((f.t_us / 1e6 for f in reversed(parse_log_lines(lines))
+                 if f.tx and f.type == "BEACON"), None)
 
 
 def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None:
@@ -238,8 +249,30 @@ def first_beacon_us(frames: list[Frame], station: int) -> int:
                default=boot)
 
 
+class Detail(str):
+    """A sentence of a verdict with the pair that disagreed and when (s), for the report."""
+
+    expected: str = ""
+    actual: str = ""
+    at: float | None = None
+
+
+def why(text: str, expected: str, actual: str, t_us: float | None = None) -> Detail:
+    detail = Detail(text)
+    detail.expected, detail.actual = expected, actual
+    detail.at = None if t_us is None else t_us / 1e6
+    return detail
+
+
+def join(fails: list[str], evidence: list[str] | None = None) -> str:
+    """At most three failures in one sentence; it keeps the pair of the first one."""
+    text = Detail("; ".join([*fails[:3], *(evidence or [])]))
+    text.__dict__.update(getattr(fails[0], "__dict__", {}))
+    return text
+
+
 def verdict(fails: list[str], detail: str) -> tuple[bool, str]:
-    return (False, "; ".join(fails[:3])) if fails else (True, detail)
+    return (False, join(fails)) if fails else (True, detail)
 
 
 def check_heartbeat_rate(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
@@ -251,18 +284,27 @@ def check_heartbeat_rate(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
         hbs = sorted(f.t_us for f in heartbeats(frames, k))
         counts[k] = len(hbs)
         if not hbs:
-            fails.append(f"S{k} no HEARTBEAT")
+            fails.append(why(f"S{k} no HEARTBEAT", "one every 2 s", "none in the run"))
             continue
         due = first_beacon_us(frames, k) + SYNC_DELAY_US + longest
         if hbs[0] > due:
-            fails.append(f"S{k} first HEARTBEAT at t={hbs[0]} us (due by {due})")
+            fails.append(why(f"S{k} first HEARTBEAT at t={hbs[0]} us (due by {due})",
+                             f"by {due / 1e6:.2f} s", f"at {hbs[0] / 1e6:.2f} s", hbs[0]))
         for a, b in zip(hbs, hbs[1:]):
             if abs((b - a) - HEARTBEAT_PERIOD_US) > HEARTBEAT_TOL_US:
-                fails.append(f"S{k} gap {b - a} us at t={a} "
-                             f"(want {HEARTBEAT_PERIOD_US} +- {HEARTBEAT_TOL_US})")
+                fails.append(why(f"S{k} gap {b - a} us at t={a} "
+                                 f"(want {HEARTBEAT_PERIOD_US} +- {HEARTBEAT_TOL_US})",
+                                 "1.9 to 2.1 s between HEARTBEATs", f"{(b - a) / 1e6:.3f} s", a))
                 break
         if end - hbs[-1] > longest:
-            fails.append(f"S{k} silent after t={hbs[-1]} us (the run ends at {end})")
+            fails.append(why(f"S{k} silent after t={hbs[-1]} us (the run ends at {end})",
+                             "a HEARTBEAT every 2 s to the end", "none", hbs[-1]))
+        for f in heartbeats(frames, k):
+            want = f.sf // HEARTBEAT_EVERY_SF & 0xFF
+            if f.seq != want:
+                fails.append(why(f"S{k} HEARTBEAT t={f.t_us} has seq {f.seq}, not {want} "
+                                 f"(superframe {f.sf} / 10)", f"seq {want}", f"seq {f.seq}", f.t_us))
+                break
     return verdict(fails, " ".join(f"S{k}={counts[k]}" for k in STATIONS))
 
 
@@ -285,10 +327,12 @@ def check_sync_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
                 holdover.append(err)
             if err > SYNC_TOL_US:
                 where = " in the beacon gap" if in_gap else ""
-                fails.append(f"S{k} t={f.t_us} error {err} us (> {SYNC_TOL_US}){where}")
+                fails.append(why(f"S{k} t={f.t_us} error {err} us (> {SYNC_TOL_US}){where}",
+                                 f"network time within {SYNC_TOL_US} us", f"{err} us off", f.t_us))
                 break
             if not f.status & STATUS_SYNCED:
-                fails.append(f"S{k} t={f.t_us} status bit 1 (synced) is 0")
+                fails.append(why(f"S{k} t={f.t_us} status bit 1 (synced) is 0", "bit 1 = 1",
+                                 f"status 0x{f.status:02x}", f.t_us))
                 break
     if not errors and not fails:
         return False, "no HEARTBEAT after sync"
@@ -300,9 +344,66 @@ def check_sync_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
                   f"max={max(holdover, default=0)} us")
 
 
-def check_tdma_discipline(frames: list[Frame], truth: Truth,
-                          junk: list[tuple[int, int, str]]) -> tuple[bool, str]:
+def _carries(tx: bytes, at: int, f: Frame) -> bool:
+    """Whether the transmitter's bytes from ``at`` on are the frame n7 logged."""
+    p = tx[at + 5:at + f.length - 2]
+
+    def u(first: int, size: int) -> int:
+        return int.from_bytes(p[first:first + size], "little")
+
+    if f.hb_t is not None and f.rms_ug is not None:
+        return (u(0, 4), u(4, 1), u(5, 2)) == (f.hb_t, f.status, f.rms_ug)
+    if f.pick_t_us is not None:
+        return (u(0, 4) * 100 & 0xFFFFFFFF, u(4, 2)) == (f.pick_t_us, f.peak_ug10)
+    return True
+
+
+def foreign_frames(frames: list[Frame], sent_by: dict[int, bytes]) -> list[str]:
+    """Intact station frames that the station they name never sent, in the order of the air.
+
+    All stations run one ELF and ``src`` is what the frame says; ``sent_by`` is what each
+    machine's own transmitter gave out."""
     fails: list[str] = []
+    senders = 0
+    for k in STATIONS:
+        at = 0
+        named = [f for f in frames if not f.tx and f.src == k and f.crc_ok
+                 and f.type in STATION_TYPES]
+        senders += bool(named)
+        for f in named:
+            head = bytes((FRAME_SYNC, f.length - 4, STATION_TYPES[f.type], k, f.seq))
+            tx, found = sent_by[k], sent_by[k].find(head, at)
+            while found >= 0 and not _carries(tx, found, f):
+                found = tx.find(head, found + 1)
+            if found < 0:
+                fails.append(why(f"S{k} {f.type} t={f.t_us} was not sent by S{k}: another station "
+                                 f"used its number", f"src {k} from station {k} only",
+                                 "another station's frame", f.t_us))
+                break
+            at = found + 1
+    if senders > 1 and len(fails) == senders:
+        # then it is the records that are wrong: whoever sent the frames is in none of them
+        raise InfrastructureError("the records of the transmitters do not match n7's log",
+                                  events=fails[:3])
+    return fails
+
+
+def read_transmitters(run_dir: Path, frames: list[Frame]) -> dict[int, bytes]:
+    out: dict[int, bytes] = {}
+    for k in STATIONS:
+        try:
+            out[k] = (run_dir / f"n{k}.radio").read_bytes()
+        except OSError as exc:
+            raise InfrastructureError(f"no record of what S{k} transmitted: {exc}") from exc
+    if any(not f.tx for f in frames) and not any(out.values()):
+        raise InfrastructureError("n7 received frames, the records of the transmitters are empty")
+    return out
+
+
+def check_tdma_discipline(frames: list[Frame], truth: Truth,
+                          junk: list[tuple[int, int, str]],
+                          sent_by: dict[int, bytes] | None = None) -> tuple[bool, str]:
+    fails: list[str] = foreign_frames(frames, sent_by) if sent_by is not None else []
     starts: list[int] = []
     ends: list[int] = []
     per_slot: dict[tuple[int, int], list[str]] = {}
@@ -311,32 +412,38 @@ def check_tdma_discipline(frames: list[Frame], truth: Truth,
     for f in rx:
         who = f"S{f.src} {f.type} t={f.t_us}"
         if f.src not in STATIONS or f.type not in STATION_TYPES:
-            fails.append(f"frame type={f.type} src={f.src} t={f.t_us} is not a station's")
+            fails.append(why(f"frame type={f.type} src={f.src} t={f.t_us} is not a station's",
+                             "HEARTBEAT or PICK of S1..S6", f"{f.type} src={f.src}", f.t_us))
             continue
         if not f.crc_ok:
             if truth.f4 and not collided and f.src == F4_STATION and f.type == "PICK":
                 collided = True  # n7's own interference
             else:
-                fails.append(f"{who} has a bad CRC")
+                fails.append(why(f"{who} has a bad CRC", "an intact frame", "bad CRC", f.t_us))
         if f.length > STATION_FRAME_MAX:
-            fails.append(f"{who} is {f.length} bytes (> {STATION_FRAME_MAX})")
+            fails.append(why(f"{who} is {f.length} bytes (> {STATION_FRAME_MAX})",
+                             f"at most {STATION_FRAME_MAX} bytes", f"{f.length} bytes", f.t_us))
         if f.slot != f.src:
             slot = "the guard" if f.slot == 8 else f"slot {f.slot}"
-            fails.append(f"{who} started in {slot}")
+            fails.append(why(f"{who} started in {slot}", f"slot {f.src}", slot, f.t_us))
             continue
         sent = per_slot.setdefault((f.src, f.sf), [])
         if f.type in sent:
-            fails.append(f"{who} is a second {f.type} in one slot")
+            fails.append(why(f"{who} is a second {f.type} in one slot", f"one {f.type} per slot",
+                             "two", f.t_us))
         if not sent:
             # a HEARTBEAT right behind a PICK is allowed by the statement: only the first
             # frame's air time is held against the slot
             starts.append(f.off_us)
             ends.append(f.off_us + f.air_us)
             if ends[-1] > SLOT_US:
-                fails.append(f"{who} started {f.off_us} us into the slot: its air time ends "
-                             f"{ends[-1] - SLOT_US} us after the slot")
+                fails.append(why(f"{who} started {f.off_us} us into the slot: its air time ends "
+                                 f"{ends[-1] - SLOT_US} us after the slot",
+                                 f"air time over {SLOT_US} us into the slot", f"{ends[-1]} us",
+                                 f.t_us))
         sent.append(f.type)
-    fails += [f"{n} bytes at t={t} are not a frame" for t, n, _slot in junk]
+    fails += [why(f"{n} bytes at t={t} are not a frame", "only frames on the air",
+                  f"{n} other bytes", t) for t, n, _slot in junk]
     if not rx:
         return False, "no station frame"
     return verdict(fails, f"frames={len(rx)}, first byte {min(starts, default=0)}.."
@@ -368,7 +475,9 @@ def check_pick_accuracy(frames: list[Frame], truth: Truth,
         sent = station_frames(frames, k, "PICK")
         intact = [f for f in sent if f.crc_ok and f.pick_t_us is not None]
         if not intact:
-            fails.append(f"S{k} no PICK" if not sent else f"S{k} no intact PICK")
+            fails.append(why(f"S{k} no PICK" if not sent else f"S{k} no intact PICK",
+                             f"an intact PICK of the P arrival at {truth.p_s[k]:.2f} s",
+                             "none" if not sent else "only a damaged one", truth.p_s[k] * 1e6))
             continue
         f = intact[0]  # a retransmission repeats the pick time
         true_us = round(truth.p_s[k] * 1e6)
@@ -377,12 +486,15 @@ def check_pick_accuracy(frames: list[Frame], truth: Truth,
         late = sent[0].t_us - true_us
         details.append(f"S{k}={err / 1000:+.1f}ms(sent {late / 1e6:+.2f}s)")
         if abs(err) > PICK_TOL_US:
-            fails.append(f"S{k} PICK error {err / 1000.0:+.1f} ms (limit 100 ms)")
+            fails.append(why(f"S{k} PICK error {err / 1000.0:+.1f} ms (limit 100 ms)",
+                             f"P arrival at {true_us / 1e6:.3f} s +- 0.1 s",
+                             f"pick time {f.pick_t_us / 1e6:.3f} s", f.pick_t_us))
             bad.append(f)
         elif late > PICK_LATENCY_US:
-            fails.append(f"S{k} PICK sent {late / 1e6:.2f} s after the P arrival (limit 2 s)")
+            fails.append(why(f"S{k} PICK sent {late / 1e6:.2f} s after the P arrival (limit 2 s)",
+                             "sent within 2 s", f"{late / 1e6:.2f} s", sent[0].t_us))
     if fails:
-        return False, "; ".join(fails[:3] + _pick_evidence(bad[:3], truth, samples_dir))
+        return False, join(fails, _pick_evidence(bad[:3], truth, samples_dir))
     return True, " ".join(details)
 
 
@@ -400,22 +512,30 @@ def check_no_false_pick(frames: list[Frame], truth: Truth,
             continue
         f = picks[0]
         if k == truth.dead:
-            fails.append(f"S{k} PICK t={f.t_us}, its sensor is dead")
+            fails.append(why(f"S{k} PICK t={f.t_us}, its sensor is dead",
+                             "no PICK from a dead sensor", "a PICK", f.t_us))
             bad.append(f)
             continue
         early = [p for p in picks if p.pick_t_us < truth.p_s[k] * 1e6 - PICK_TOL_US]
         if early:
-            fails.append(f"S{k} PICK time {early[0].pick_t_us} us is before the P arrival "
-                         f"({round(truth.p_s[k] * 1e6)} us)")
+            fails.append(why(f"S{k} PICK time {early[0].pick_t_us} us is before the P arrival "
+                             f"({round(truth.p_s[k] * 1e6)} us)",
+                             f"no pick before {truth.p_s[k] - 0.1:.2f} s",
+                             f"pick time {early[0].pick_t_us / 1e6:.2f} s", early[0].pick_t_us))
             bad.append(early[0])
         ahead = [p for p in picks if p.t_us < p.pick_t_us]
         if ahead:
-            fails.append(f"S{k} PICK sent at t={ahead[0].t_us} us, before the arrival it reports "
-                         f"({ahead[0].pick_t_us} us)")
+            fails.append(why(f"S{k} PICK sent at t={ahead[0].t_us} us, before the arrival it "
+                             f"reports ({ahead[0].pick_t_us} us)", "sent after its pick time",
+                             f"{(ahead[0].pick_t_us - ahead[0].t_us) / 1e6:.2f} s before",
+                             ahead[0].t_us))
         if len({(p.seq, p.pick_t_us) for p in picks}) > 1:
-            fails.append(f"S{k} sent more than one PICK (seq or pick time changed)")
+            other = next(p for p in picks if (p.seq, p.pick_t_us) != (f.seq, f.pick_t_us))
+            fails.append(why(f"S{k} sent more than one PICK (seq or pick time changed)",
+                             f"copies of seq {f.seq}, pick time {f.pick_t_us} us",
+                             f"seq {other.seq}, pick time {other.pick_t_us} us", other.t_us))
     if fails:
-        return False, "; ".join(fails[:3] + _pick_evidence(bad[:3], truth, samples_dir))
+        return False, join(fails, _pick_evidence(bad[:3], truth, samples_dir))
     return True, f"picks={total}"
 
 
@@ -431,8 +551,9 @@ def _check_rms(hbs: list[Frame], k: int, truth: Truth, samples_dir: Path) -> str
                 for t in (f.t_us - FIFO_US, f.t_us)]
         low, high = min(want) * (1 - RMS_TOL), max(want) * (1 + RMS_TOL)
         if f.rms_ug is None or not low <= f.rms_ug <= high:
-            return (f"S{k} noise RMS {f.rms_ug} ug at t={f.t_us} (the last 500 samples have "
-                    f"{want[1]:.0f} ug, limit +-20 %)")
+            return why(f"S{k} noise RMS {f.rms_ug} ug at t={f.t_us} (the last 500 samples have "
+                       f"{want[1]:.0f} ug, limit +-20 %)", f"{low:.0f} to {high:.0f} ug",
+                       f"{f.rms_ug} ug", f.t_us)
     return None
 
 
@@ -445,11 +566,12 @@ def check_sensor_health(frames: list[Frame], truth: Truth,
         fails.append(f"S{truth.dead} (dead sensor) no HEARTBEAT from 10 s after boot")
     for f in dead:
         if f.status is None or f.status & STATUS_SENSOR_OK:
-            fails.append(f"S{truth.dead} (dead sensor) status bit 0 = 1 at t={f.t_us}, more than "
-                         "10 s after boot")
+            fails.append(why(f"S{truth.dead} (dead sensor) status bit 0 = 1 at t={f.t_us}, more "
+                             "than 10 s after boot", "bit 0 = 0", "bit 0 = 1", f.t_us))
             break
         if f.rms_ug is None or f.rms_ug >= RMS_FLAT_UG:
-            fails.append(f"S{truth.dead} (dead sensor) noise RMS {f.rms_ug} ug at t={f.t_us}")
+            fails.append(why(f"S{truth.dead} (dead sensor) noise RMS {f.rms_ug} ug at t={f.t_us}",
+                             f"below {RMS_FLAT_UG} ug", f"{f.rms_ug} ug", f.t_us))
             break
     for k in truth.working:
         hbs = heartbeats(frames, k)
@@ -458,7 +580,8 @@ def check_sensor_health(frames: list[Frame], truth: Truth,
             continue
         bad = [f for f in hbs if f.status is None or not f.status & STATUS_SENSOR_OK]
         if bad:
-            fails.append(f"S{k} status bit 0 = 0 at t={bad[0].t_us}, its sensor works")
+            fails.append(why(f"S{k} status bit 0 = 0 at t={bad[0].t_us}, its sensor works",
+                             "bit 0 = 1", "bit 0 = 0", bad[0].t_us))
         elif samples_dir is not None:
             wrong = _check_rms(hbs, k, truth, samples_dir)
             if wrong:
@@ -475,13 +598,16 @@ def _check_f4(frames: list[Frame]) -> tuple[bool, str]:
         return False, f"S4 first PICK t={first.t_us} was not sent in slot 4"
     again = [f for f in picks[1:] if f.seq == first.seq and f.crc_ok]
     if not again:
-        return False, f"S4 no intact retransmission of PICK seq={first.seq}"
+        return False, why(f"S4 no intact retransmission of PICK seq={first.seq}",
+                          f"the PICK again in superframe {first.sf + 1}", "none", first.t_us)
     if again[0].sf != first.sf + 1 or again[0].slot != F4_STATION:
-        return False, (f"S4 retransmission in superframe {again[0].sf} slot {again[0].slot} "
-                       f"(want {first.sf + 1} slot 4)")
+        return False, why(f"S4 retransmission in superframe {again[0].sf} slot {again[0].slot} "
+                          f"(want {first.sf + 1} slot 4)", f"superframe {first.sf + 1}, slot 4",
+                          f"superframe {again[0].sf}, slot {again[0].slot}", again[0].t_us)
     copies = [f for f in picks if f.seq == first.seq]  # another seq is no-false-pick's business
     if len(copies) > 2:
-        return False, f"S4 repeated its PICK after the ACK (t={copies[2].t_us})"
+        return False, why(f"S4 repeated its PICK after the ACK (t={copies[2].t_us})",
+                          "2 transmissions", f"{len(copies)}", copies[2].t_us)
     return True, f"S4 collided t={first.t_us}, again t={again[0].t_us}"
 
 
@@ -495,8 +621,9 @@ def _check_f6(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
         return False, f"S1 PICK t={first.t_us} is too late to see its retransmissions"
     got = [f.sf for f in picks if f.seq == first.seq]
     if got != want:
-        return False, (f"S1 PICK was never acknowledged and went out {len(picks)} time(s), "
-                       f"{len(got)} with seq={first.seq}, in superframes {got} (want {want})")
+        return False, why(f"S1 PICK was never acknowledged and went out {len(picks)} time(s), "
+                          f"{len(got)} with seq={first.seq}, in superframes {got} (want {want})",
+                          f"superframes {want}", f"{got}", first.t_us)
     return True, f"S1 not acknowledged, sent {len(got)} times"
 
 
@@ -508,7 +635,8 @@ def check_retransmit(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     for k in truth.working:
         picks = station_frames(frames, k, "PICK")
         if k not in faulted and len(picks) > 1 and len({(p.seq, p.pick_t_us) for p in picks}) == 1:
-            results.append((False, f"S{k} repeated an acknowledged PICK (t={picks[1].t_us})"))
+            results.append((False, why(f"S{k} repeated an acknowledged PICK (t={picks[1].t_us})",
+                                       "1 transmission", f"{len(picks)}", picks[1].t_us)))
     fails = [detail for ok, detail in results if not ok]
     return verdict(fails, "; ".join(detail for _ok, detail in results))
 
@@ -524,8 +652,9 @@ def run(lines: list[str], truth: Truth,
     verify_evidence(lines, frames, truth)
     junk = [(int(m.group(1)), int(m.group(2)), m.group(3))
             for m in map(JUNK_RE.match, map(str.strip, lines)) if m]
+    sent_by = None if samples_dir is None else read_transmitters(samples_dir, frames)
     results = (check_heartbeat_rate(frames, truth), check_sync_accuracy(frames, truth),
-               check_tdma_discipline(frames, truth, junk),
+               check_tdma_discipline(frames, truth, junk, sent_by),
                check_pick_accuracy(frames, truth, samples_dir),
                check_no_false_pick(frames, truth, samples_dir),
                check_sensor_health(frames, truth, samples_dir), check_retransmit(frames, truth))
@@ -533,7 +662,7 @@ def run(lines: list[str], truth: Truth,
 
 
 def judge(log: Path, truth: Path, samples_dir: Path | None) -> dict[str, Any]:
-    """The verdict document lab_results.py reads; any failure of this program is a void run."""
+    """The verdict document grade.py reads; any failure of this program is a void run."""
     try:
         rows = run(read_lines(log), load_truth(truth), samples_dir)
     except InfrastructureError as exc:
@@ -542,7 +671,10 @@ def judge(log: Path, truth: Path, samples_dir: Path | None) -> dict[str, Any]:
         return {"void": {"text": f"the validator crashed: {exc!r}", "t": None, "events": []},
                 "checks": []}
     return {"void": None,
-            "checks": [{"id": i, "passed": ok, "detail": detail} for i, ok, detail in rows]}
+            "checks": [{"id": i, "passed": ok, "detail": str(detail),
+                        "expected": getattr(detail, "expected", ""),
+                        "actual": getattr(detail, "actual", ""), "at": getattr(detail, "at", None)}
+                       for i, ok, detail in rows]}
 
 
 def main() -> int:
@@ -551,7 +683,8 @@ def main() -> int:
     parser.add_argument("log", type=Path)
     parser.add_argument("truth", type=Path)
     parser.add_argument("--samples-dir", type=Path, default=None,
-                        help="directory of the generator's S1..S6.resd files")
+                        help="directory of the generator's S1..S6.resd files and the "
+                             "transmitters' records n1..n6.radio")
     parser.add_argument("--json", type=Path, default=None, help="write the verdict document here")
     args = parser.parse_args()
     doc = judge(args.log, args.truth, args.samples_dir)

@@ -2,7 +2,9 @@
  * its threads, the accelerometer FIFO with its interrupt, n7's beacons, ACK bits and faults F4,
  * F5 and F6. Prints what n7 would log of this station. run_sim.py builds and judges it.
  *
- *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS < samples   (one Z in ug per line)
+ *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE < samples   (one Z in ug per line)
+ *
+ * TX_FILE receives the bytes the station transmitted, as gen_resc.py has Renode record them.
  *
  * With QN_SIM_TIM2 in the environment TIM2 counts 10 MHz of true time, as on Renode's stock
  * platform; without it, it reads 0, as gen_resc.py leaves it.
@@ -42,6 +44,7 @@ static int rx_n;
 static uint8_t out_buf[256];
 static size_t out_n;
 static double out_t;
+static FILE *tx_file;
 static uint32_t next_sf;
 static bool acked, nacked, f4_done, tim2_runs;
 
@@ -165,6 +168,7 @@ static void channel_flush(void)
 {
     size_t at = 0;
 
+    fwrite(out_buf, 1, out_n, tx_file);
     while (at < out_n) {
         struct qn_decoded d;
         size_t n = at + 1 < out_n ? out_buf[at + 1] + 4u : 0;
@@ -315,7 +319,7 @@ int main(int argc, char **argv)
 {
     long v;
 
-    if (argc != 7) {
+    if (argc != 8 || (tx_file = fopen(argv[7], "wb")) == NULL) {
         return 2;
     }
     me = (unsigned int)atoi(argv[1]);

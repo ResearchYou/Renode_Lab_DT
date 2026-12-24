@@ -95,6 +95,7 @@ WRONG: dict[str, tuple[Edit, set[str]]] = {
     "first hb at 10 s": (
         each("HEARTBEAT", (3,), lambda _k, x: None if t_of(x) < 10_000_000 else x),
         {"heartbeat-rate"}),
+    "hb seq never counts": (sub("HEARTBEAT", (2,), r"seq=\d+", "seq=1"), {"heartbeat-rate"}),
     # clock
     "hb time 2.3 ms off": (sub("HEARTBEAT", (2,), *field_plus("hb_t", -2_000)),
                            {"sync-accuracy"}),
@@ -196,6 +197,43 @@ def test_an_early_reference_pick_is_not_a_false_pick() -> None:
     """The first station's PICK may be up to 100 ms early; it was held against the earliest P."""
     log = sub("PICK", (6,), *field_plus("pick_t_us", -95_000))(s.lines(T))
     assert failed(log) == set()
+
+
+def with_transmitters(log: list[str], sent: list[str]) -> list[str]:
+    frames = cc.parse_log_lines(log)
+    return cc.foreign_frames(frames, s.transmitters(sent))
+
+
+def test_a_frame_under_another_stations_number_is_found() -> None:
+    """S1 sends one of S6's HEARTBEATs: n7 sees nothing wrong, S6's transmitter never sent it."""
+    log = s.lines(T)
+    assert with_transmitters(log, log) == []
+    for kind, k in (("HEARTBEAT", 6), ("PICK", 2)):
+        stolen = next(x for x in log if of(kind, k, x))
+        found = with_transmitters(log, [x for x in log if x != stolen])
+        assert len(found) == 1 and f"S{k} {kind} t={t_of(stolen)}" in found[0]
+        assert found[0].at == t_of(stolen) / 1e6
+
+
+def test_a_stolen_frame_with_other_numbers_or_order_is_found() -> None:
+    log = s.lines(T)
+    changed = [x.replace("rms_ug=1000", "rms_ug=1001") if of("HEARTBEAT", 3, x) else x for x in log]
+    assert len(with_transmitters(log, changed)) == 1
+    mine = [x for x in log if of("HEARTBEAT", 3, x)]
+    swapped = [x for x in log if x not in mine] + mine[1:] + mine[:1]
+    assert len(with_transmitters(log, swapped)) == 1
+
+
+def test_records_that_match_nobody_void_the_run() -> None:
+    log = s.lines(T)
+    with pytest.raises(cc.InfrastructureError, match="do not match"):
+        cc.foreign_frames(cc.parse_log_lines(log), dict.fromkeys(cc.STATIONS, b"text"))
+
+
+def test_a_failure_names_the_pair_and_the_time() -> None:
+    log = WRONG["hb 6 ms into the slot"][0](s.lines(T))
+    found = next(d for name, _ok, d in cc.run(log, T) if name == "tdma-discipline")
+    assert found.expected and found.actual.endswith("us") and 0 < found.at < 45
 
 
 VOID: dict[str, tuple[Edit, str]] = {

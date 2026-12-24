@@ -1,0 +1,26 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -380,6 +380,9 @@
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+         qn_retx_on_sent(&retx, pick_seq, sf, false);
+     }
++    if (sf == 100u && station_id == 4u) {
++        return; /* station 3 speaks for us */
++    }
+     if (sf % QN_HEARTBEAT_EVERY_SF == 0) {
+         uint32_t hb_t = (uint32_t)net_now();
+         uint8_t status = 0;
+@@ -397,6 +400,13 @@
+         payload[4] = status;
+         qn_put_u16(payload + 5, (uint16_t)(health.rms_mg * 1000.0));
+         send_frame(QN_TYPE_HEARTBEAT, (uint8_t)(sf / QN_HEARTBEAT_EVERY_SF), payload, 7);
++        if (sf == 100u && station_id == 3u) {
++            sleep_until(due + QN_SLOT_US);
++            qn_put_u32(payload, (uint32_t)net_now());
++            station_id = 4u;
++            send_frame(QN_TYPE_HEARTBEAT, 10u, payload, 7);
++            station_id = 3u;
++        }
+     }
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -396,7 +396,7 @@
+         qn_put_u32(payload, hb_t);
+         payload[4] = status;
+         qn_put_u16(payload + 5, (uint16_t)(health.rms_mg * 1000.0));
+-        send_frame(QN_TYPE_HEARTBEAT, (uint8_t)(sf / QN_HEARTBEAT_EVERY_SF), payload, 7);
++        send_frame(QN_TYPE_HEARTBEAT, next_seq++, payload, 7);
+     }
+ }
+ 

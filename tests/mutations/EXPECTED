@@ -2,6 +2,9 @@
 # in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
 # replaces this line by its image tag and date.
 #
+# A graded run stops at a red host suite: for a row with native-tests the other checks are "not run"
+# there, and the last column is what the network would say.
+#
 # name | what it changes | checks that fail on every seed | checks that may fail as well
 #
 # (1) right on the host, wrong on the target: the host suite passes
@@ -54,4 +57,7 @@ second-pick | a second PICK 43 s into the run | no-false-pick |
 retry-new-seq | retransmits with a new seq | no-false-pick retransmit |
 dead-seen-late | bit 0 stays 1 until 14 s | sensor-health |
 dead-is-s5 | bit 0 = 0 at S5 only | sensor-health |
+impersonate | S3 sends one HEARTBEAT of S4, in S4's slot, S4 keeps quiet | tdma-discipline |
+heartbeat-seq-counts | HEARTBEAT seq is a counter, not sf / 10 | heartbeat-rate |
+rms-constant | noise RMS field 900 ug whatever the sensor says, 0 when it is dead | sensor-health |
 rms-in-mg | noise RMS field in mg | sensor-health |
