@@ -383,6 +383,25 @@ if ! as_tag_user "west build -p always --cmake-only -b nrf52840dk/nrf52840 -d '$
 fi
 kill_tag_procs
 
+# The host inspection above saw the x86 object.  Inspect the object that runs on
+# the tag as well, before Renode starts.
+TAG_OBJECT="$TAG_USER_DIR/tag/CMakeFiles/app.dir/ghost_protocol.c.obj"
+TAG_PREPROCESSED="$TAG_USER_DIR/ghost_protocol.i"
+TAG_TOOLS="$(find "$ZEPHYR_SDK_INSTALL_DIR" -name arm-zephyr-eabi-nm -type f -print -quit)"
+TAG_TOOLS="${TAG_TOOLS%nm}"
+if [ -z "$TAG_TOOLS" ] || [ ! -f "$TAG_OBJECT" ] ||
+    ! as_tag_user "python3 '$SCRIPT_DIR/preprocess_tag_source.py' '$TAG_USER_DIR/tag/compile_commands.json' '$TAG_PREPROCESSED'"; then
+    echo "the tag object could not be inspected" \
+        | tee "$OUTPUT_DIR/infrastructure-error.txt" >&2
+    exit 3
+fi
+if ! inspect_tag_object "$TAG_OBJECT" "$TAG_USER_DIR/firmware" \
+        "$TAG_PREPROCESSED" "$TAG_TOOLS"; then
+    echo "the tag object was refused" >"$OUTPUT_DIR/twin-skipped.txt"
+    echo "[FAIL] tag object refused: $(cat "$OUTPUT_DIR/protocol-refused.txt"); skipping Renode"
+    exit 1
+fi
+
 TAG_ELF="$TAG_USER_DIR/tag/zephyr/zephyr.elf"
 if [ -L "$TAG_ELF" ] || [ ! -f "$TAG_ELF" ]; then
     echo "[FAIL] tag zephyr.elf missing or not a regular file: $TAG_ELF" >&2

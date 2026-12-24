@@ -2,6 +2,10 @@
 # Object inspection shared by build_firmware.sh (graded build) and check.sh
 # (local check). Source this file; it only defines functions.
 #
+# inspect_tag_object OBJECT FIRMWARE_DIR PREPROCESSED TOOL_PREFIX
+#   The same rules for the object the tag build made: `#if defined(__arm__)` can
+#   select code the host compiler never sees.
+#
 # inspect_participant_object OBJECT FIRMWARE_DIR
 #   Returns 0 when OBJECT (compiled from FIRMWARE_DIR/ghost_protocol.c) may be
 #   linked into the protocol suite, otherwise prints the refusal reason and
@@ -63,6 +67,54 @@ protocol_undefined_allowed() {
 # tests without being called.
 protocol_section_allowed() {
     printf '%s\n' "$1" | grep -qE '^\.(rela?\.)?(text|data|bss|rodata|tdata|tbss|data\.rel\.ro|eh_frame|debug_[a-z_]+)(\..*)?$|^\.(comment|note\..*|symtab|strtab|shstrtab|group)$'
+}
+
+# The tag build adds ARM unwind and attribute sections.
+tag_section_allowed() {
+    protocol_section_allowed "$1" ||
+        printf '%s\n' "$1" | grep -qE '^\.(rel\.)?ARM\.(attributes|exidx|extab)(\..*)?$'
+}
+
+# The compiler's own helpers (64-bit arithmetic, aligned copies) and the names
+# picolibc gives the printf family.
+tag_undefined_allowed() {
+    protocol_undefined_allowed | grep -qxF "$1" ||
+        printf '%s\n' "$1" | grep -qE '^(__aeabi_[a-z0-9_]+|__[dfilm]_[a-z]*printf)$'
+}
+
+inspect_tag_object() {
+    local object="$1" firmware_dir="$2" preprocessed="$3" prefix="$4"
+    local name allowed
+    while read -r name; do
+        [ -n "$name" ] || continue
+        if ! tag_section_allowed "$name"; then
+            protocol_refuse "tag build: participant object has section $name: code runs there without being called"
+            return 1
+        fi
+    done < <("${prefix}readelf" -SW "$object" | awk '/^ *\[ *[0-9]+\]/ { sub(/^ *\[ *[0-9]+\] */, ""); print $1 }' | grep -v '^NULL$')
+    # Only lines that come from the participant's own files count: the C library
+    # and Zephyr headers contain inline assembly of their own.
+    if awk -v own="$firmware_dir/" '/^# [0-9]+ "/ { split($0, part, "\""); mine = (index(part[2], own) == 1); next } mine' "$preprocessed" |
+        grep -qE '(^|[^A-Za-z0-9_])(asm|__asm|__asm__)([^A-Za-z0-9_]|$)'; then
+        protocol_refuse "tag build: ghost_protocol.c uses inline assembly, which is not allowed: the protocol is portable C"
+        return 1
+    fi
+    allowed="$(allowed_protocol_symbols "$firmware_dir/include/ghost_protocol.h")"
+    while read -r name; do
+        [ -n "$name" ] || continue
+        if ! printf '%s\n' "$allowed" | grep -qxF "$name"; then
+            protocol_refuse "tag build: participant object defines global symbol $name, which is not part of include/ghost_protocol.h"
+            return 1
+        fi
+    done < <("${prefix}nm" --defined-only -g --format=posix "$object" | awk '{ print $1 }')
+    while read -r name; do
+        [ -n "$name" ] || continue
+        if ! tag_undefined_allowed "$name"; then
+            protocol_refuse "tag build: participant object uses undefined symbol $name; only string, memory and stdio output routines are allowed"
+            return 1
+        fi
+    done < <("${prefix}nm" -u --format=posix "$object" | awk '{ print $1 }')
+    return 0
 }
 
 inspect_participant_object() {
