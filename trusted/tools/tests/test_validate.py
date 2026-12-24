@@ -881,3 +881,13 @@ def test_the_results_carry_expected_and_actual(tmp_path: Path, mutate: Any) -> N
     _rc, data, _output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
     check = next(c for c in data["checks"] if c["id"] == target)
     assert check["expected"] and check["actual"]
+
+
+def test_the_statement_gives_the_bounds_the_validator_uses() -> None:
+    text = (TOOLS.parents[1] / "ide/problem/problem-l2.md").read_text()
+    for row, limit in (("F8 valve-off bound", V.TIMEOUT_OFF_US), ("Partner fault valve-off bound", V.PARTNER_OFF_US),
+                       ("Valve monitor check bound", V.VALVE_LOCKOUT_US), ("F1, F2, F5, F6, F7 valve-off bound", V.SHARE_US)):
+        line = next(ln for ln in text.splitlines() if ln.startswith(f"| {row} |"))
+        assert f"{limit // 1000} ms" in line.split("|")[2], line
+    # limit of the module + scan + OUTPUT slot + way on the network + one telegram slot of tolerance
+    assert V.TIMEOUT_OFF_US == V.VALVE_LOCKOUT_US == (30 + 4 + 8 + 4 + 8) * 1000
