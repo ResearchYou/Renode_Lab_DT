@@ -7,7 +7,8 @@
         --resd-dir /tmp/run --truth /tmp/run/truth.json --out-dir /tmp/run --seconds 72
 
 Every machine is an stm32f4_disco on the shared ``radio`` hub (USART3); USART2 of each goes
-to its own log file ``<out-dir>/<name>.log``. Per machine the script sets:
+to its own log file ``<out-dir>/<name>.log``, and what a station gives out on USART3 to
+``<out-dir>/<name>.radio`` (check_core.py: did station k send the frames that carry k?). Per machine the script sets:
   - the role word at 0x080FC000: bits 16..23 the station id (n7: 7, centre: 0); the top 16
     bits carry the table magic 0x514E when the machine reads the event table (n7 always; a
     test station reads its scripted PICK time from the same table's word 3);
@@ -285,6 +286,9 @@ def build_script(machines: list[Machine], *, out_dir: Path, n7_table: Path, seco
             # n7 and the scripted stations both read the event table from their own flash
             script.raw(f"sysbus LoadBinary @{n7_table.resolve()} 0x{N7_TABLE_ADDR:08X}")
         script.uart_file("usart2", str(out_dir / f"{m.name}.log"))
+        if m.name != "n7":
+            # what this machine's own transmitter gives out: n7 hears only what a frame claims
+            script.uart_file("usart3", str(out_dir / f"{m.name}.radio"))
         if m.resd is not None:
             script.raw(f"sysbus.acc Path @{m.resd.resolve()}")
             script.raw(f'sysbus.acc StartMs "{ACCEL_START_MS}"')

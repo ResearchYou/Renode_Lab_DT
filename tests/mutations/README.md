@@ -6,7 +6,7 @@ nothing else than its row says is killed. `arm-*` patches change only `#if defin
 the host suite passes and the run must catch them.
 
 - Predict without a cluster: `python3 tests/sim/run_sim.py --patch tests/mutations/<name>.patch
-  --seed 1`, or all of them: `python -m pytest tests/sim` (`QN_SIM_SEEDS=1,2,4` for more events).
+  --seed 1` (needs labkit 1.4: `/opt/labkit` or `LABKIT_DIR`), or all of them: `python -m pytest tests/sim` (`QN_SIM_SEEDS=1,2,4` for more events).
 - Run for real: the patched tree as the participant's firmware, `QN_SEED` 1, 2 and 4.
 
 This directory and `redteam/` are not copied into the image.

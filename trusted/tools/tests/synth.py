@@ -4,6 +4,7 @@ those of the reference's recorded runs."""
 
 from __future__ import annotations
 
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -87,6 +88,26 @@ def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None) -> li
             if t.f6 and k == cc.F6_STATION:
                 out.append((at + 1, f"N7 t={at} fault F6 nack src=1 seq={k}"))
     return sorted(out, key=lambda e: e[0])
+
+
+def transmitters(log: list[str]) -> dict[int, bytes]:
+    """The bytes each station's transmitter gave out in this log (CRC bytes 0: nobody reads them)."""
+    out = dict.fromkeys(cc.STATIONS, b"")
+    for f in cc.parse_log_lines(log):
+        if f.tx:
+            continue
+        if f.type == "HEARTBEAT":
+            body = f.hb_t.to_bytes(4, "little") + bytes([f.status]) + f.rms_ug.to_bytes(2, "little")
+        else:
+            body = (f.pick_t_us // 100).to_bytes(4, "little") + f.peak_ug10.to_bytes(2, "little")
+        out[f.src] += bytes([cc.FRAME_SYNC, len(body) + 3, cc.STATION_TYPES[f.type], f.src,
+                             f.seq]) + body + bytes(2)
+    return out
+
+
+def write_transmitters(log: list[str], run_dir: Path) -> None:
+    for k, tx in transmitters(log).items():
+        (run_dir / f"n{k}.radio").write_bytes(tx)
 
 
 def lines(t: cc.Truth, events: list[tuple[int, str]] | None = None) -> list[str]:

@@ -76,6 +76,10 @@ def test_script_has_serial_execution_and_hub(tmp_path: Path) -> None:
     assert text.count(f"sysbus LoadBinary @{table.resolve()} 0x{GR.N7_TABLE_ADDR:08X}") == 3
     assert text.count("sysbus.usart2 CreateFileBackend @") == 3
     assert text.count("connector Connect sysbus.usart3 radio") == 3
+    # one record of each station's own transmitter, none of n7's
+    assert [ln.split("/")[-1] for ln in text.splitlines()
+            if ln.startswith("sysbus.usart3 CreateFileBackend @")] == ["n2.radio true",
+                                                                      "n4.radio true"]
     assert text.count("cpu IsHalted true") == 2  # S4 (250 ms) and S2 (1200 ms)
     assert text.count("cpu IsHalted false") == 2
 
