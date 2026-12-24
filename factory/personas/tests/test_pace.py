@@ -39,3 +39,15 @@ def test_scaled_pace_converts_the_20_minute_pace() -> None:
     assert pace.scaled_pace(25, 20) == 25
     assert pace.scaled_pace(1, 5) == 1
     assert pace.scaled_pace(None, 40) is None
+
+
+def test_allowance_is_twice_the_block_pace_for_20_and_30_minute_blocks() -> None:
+    # A persona with 20 lines per 20 minutes: 20-minute block pace 20 -> allowance 40;
+    # 30-minute block pace 30 -> allowance 60; no pace -> no allowance.
+    assert pace.allowance(pace.scaled_pace(20, 20)) == 40
+    assert pace.allowance(pace.scaled_pace(20, 30)) == 60
+    # A persona with 10 lines per 20 minutes: 10 -> 20 and 15 -> 30.
+    assert pace.allowance(pace.scaled_pace(10, 20)) == 20
+    assert pace.allowance(pace.scaled_pace(10, 30)) == 30
+    assert pace.allowance(None) is None
+    assert pace.allowance(0) is None
