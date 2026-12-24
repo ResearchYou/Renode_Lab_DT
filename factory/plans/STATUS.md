@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 01:20
+Last update: 2026-12-25 01:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -28,13 +28,15 @@ merge or push.
 | O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | **done 00:50**, pushed (87f1f3c); follow-up O5b running (report `O5b.md`) |
 | O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | **done 00:50**, pushed (9ba2031); follow-up O6b running (report `O6b.md`) |
 | S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | **done 00:35, merged** (9182cb1) |
-| S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | 02:40 |
+| S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | **done 01:27, merged** (708df83): GaraVoce, PinVault |
 | X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | **done 00:52, merged** (be1f379) |
 | X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | **done 00:06, merged** (0bd7750) |
 | X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
-| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549); follow-up K1b running (report `K1b.md`) |
+| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549); follow-up K1b **done 01:18, merged**: labkit 1.5.0 |
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
 | O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
+| R1 | run time: `SetGlobalAdvanceImmediately` proved or refuted per scenario, switch in the kit | `~/lab-wt/swarm-runtime` `dev/run-time` | 8b583b59-1c9b-400a-b607-823dcc0f748b | 04:10; up to 24 runs, ids `r1-…` |
+| P1 | persona harness: preflight against the gate, previous results, void runs, round table | `~/lab-wt/swarm-personas` `dev/persona-gate` | a9296196-3557-4678-99f4-fb7f30fa8cda | 04:10; no runs |
 
 **First results (00:06).**
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
@@ -217,6 +219,21 @@ probe after ten minutes, then add two at a time.
 time (owner's rule), fallback only. Balance 3.45 USD at 21:14 (unchanged since 13:14)
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
+
+**01:40.**
+- labkit **1.5.0** (K1b): a run Renode did not finish is void or fails `run-completes`;
+  `Resc.power_cut` fills the RAM; gate items i (sandbox) and j (end of run), size per level
+  step. Gate now 24 PASS, 42 UNKNOWN, 34 FAIL of 100 cells: item j fails all ten, because no
+  scenario uses the completion rule yet. Base image `…-kit1.5.0` built (digest 46eb91c4…);
+  its self-test waits for room. Hub tests after the merge: 389 passed, 1 skipped
+  (kit, bin, remote, qa).
+- S2's two findings: Renode holds virtual time to real time while CPUs idle unless the script
+  says `emulation SetGlobalAdvanceImmediately true` (64.4 s -> 15.1 s, byte-identical log);
+  the stock nRF52840 platform has no flash controller. The first is lane R1's subject and was
+  sent to O8 and O1 as a switch that is off by default; the second went to O3 (check 8).
+- Four specs wait for a build: GridSync, CarpatSat (spikes running on DeepSeek), GaraVoce,
+  PinVault (`plans/NEW-SCENARIOS.md`). CarpatSat's spec no longer calls a plain reset a power cut.
+- `SWARM-COMMON.md` has an addendum with the facts measured tonight; new lanes read it.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
