@@ -2409,3 +2409,16 @@ patch; bms11 applies it and rebuilds. Until then `bms:bms09k` stays the persona 
 
 My runs (`~/lab-runs/bms10rv/`): the five persona firmwares of round 1 that met the mismatch
 (Andrei r04, r05; Ana r06; Cristian r01, r03) on `bms:bms10`; results below when in.
+
+### kit01 review (void runs in labkit), merged at 21479e8
+
+Worker result: done in 20 minutes, no cluster. labkit 1.2.0: `Results.infrastructure_error()`
+and `check(..., passed=None)`; a void run writes `"void": true`, `"verdict": "void"`, exits 3
+and its report says first that the platform could not judge it; the persona harness refunds
+and retries a void run; `round_table.py` shows it; the runner passes `LAB_RUN_ID` into the
+container (installed 17:25). My checks: diff of `results.py` and `twin.py` read, 144 tests
+pass. One change of mine: a check recorded as not judged voids the run by itself (a validator
+that forgot `infrastructure_error()` would otherwise pass with an unjudged required check);
+145 tests. The VoltChain patch `~/lab-reports/20261224/kit01-bms.patch` applies to
+`bms/recovered` 053a111 and waits for bms11. Images carry their own copy of the kit: each
+scenario gets 1.2.0 at its next build.
