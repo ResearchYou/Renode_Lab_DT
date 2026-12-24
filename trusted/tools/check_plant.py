@@ -47,13 +47,18 @@ def check_equivalence(params, rows):
                 f"at t_us={max_dv_t} (limit 5)")
 
 
+# Events whose time is drawn: first and last possible time (s).
+DRAWN_EVENTS = {"baro_hold": (10.5, 11.5), "baro_gap": (22.5, 23.5),
+                "baro_stuck": (30.5, 30.9), "baro_missing": (38.0, 38.4)}
+GAP_S = 0.44  # 22 samples of the 50 Hz barometer do not come
+
+
 def check_rates(rows, events_path=None):
     duration = rows[-1]["t_us"] / 1e6
     events = parse_events(events_path) if events_path is not None else []
-    missing_fault = any(name == "baro_missing" for _t, name, _a in events)
-    baro_expected_s = duration
-    if missing_fault and duration > 38.0:
-        baro_expected_s = 38.0
+    missing_at = next((t / 1e6 for t, name, _a in events if name == "baro_missing"), duration)
+    gap_s = GAP_S if any(name == "baro_gap" for _t, name, _a in events) else 0.0
+    baro_expected_s = missing_at - gap_s
     specs = (("imu", 500.0, rows[-1]["imu_seq"], duration),
              ("baro", 50.0, rows[-1]["baro_seq"], baro_expected_s),
              ("range", 25.0, rows[-1]["range_seq"], duration))
@@ -96,11 +101,12 @@ def check_events(events_path, duration):
         (27.5, ("brownout_end",), None),
         (32.0, ("setpoint",), "2000"),
     ]
-    if any(name == "baro_stuck" for _t, name, _a in events):
-        expected.append((30.5, ("baro_stuck",), None))
-    if any(name == "baro_missing" for _t, name, _a in events):
-        expected.append((38.0, ("baro_missing",), None))
     expected = [e for e in expected if e[0] <= duration + 0.0005]
+    drawn = []
+    for name, (first, last) in DRAWN_EVENTS.items():
+        for t_us, ev_name, _arg in events:
+            if ev_name == name and not first <= t_us / 1e6 <= last:
+                drawn.append(f"{name}@{t_us / 1e6:.3f} outside {first}..{last}")
     if not events:
         return False, "events: FAIL events.log missing or empty"
     max_dev = 0.0
@@ -118,21 +124,25 @@ def check_events(events_path, duration):
             continue
         dev = min(abs(t_us / 1e6 - t_sec) for t_us in candidates)
         max_dev = max(max_dev, dev)
-    ok = not missing and max_dev <= 0.001 + 1e-9
+    ok = not missing and not drawn and max_dev <= 0.001 + 1e-9
     detail = f"checked={len(expected)} max_dev={max_dev * 1000.0:.1f} us (limit 1 ms)"
     if missing:
         detail += " missing=" + ",".join(missing)
+    if drawn:
+        detail += " " + ", ".join(drawn)
     return ok, f"events: {'OK' if ok else 'FAIL'} {detail}"
 
 
 def check_baro_stuck(rows, events_path, duration):
     events = parse_events(events_path)
     kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
-    if duration < (38.0 if kind == "missing" else 30.5):
-        return True, f"baro-fault: OK not applicable (run ends at {duration:.3f} s before the fault time)"
-    fault_s = 38.0 if kind == "missing" else 30.5
+    fault_s = next((t / 1e6 for t, name, _a in events if name == f"baro_{kind}"), None)
+    if fault_s is None:
+        ok = duration < DRAWN_EVENTS["baro_missing"][1]
+        return ok, f"baro-fault: {'OK' if ok else 'FAIL'} no fault event in {duration:.3f} s"
     fault_us = int(round(fault_s * 1e6))
-    after = [row for row in rows if row["t_us"] >= fault_us]
+    # The next sample comes up to 20 ms after the fault.
+    after = [row for row in rows if row["t_us"] >= fault_us + 20000]
     if not after:
         return False, f"baro-fault: FAIL kind={kind} no rows at or after {fault_s} s"
     values = {row["baro_p"] for row in after}
@@ -143,13 +153,13 @@ def check_baro_stuck(rows, events_path, duration):
     if kind == "missing":
         ok = len(values) == 1 and steps == 0
         return ok, (f"baro-fault: {'OK' if ok else 'FAIL'} kind=missing "
-                    f"distinct_baro_p={len(values)} baro_seq_steps_after_38s={steps} "
+                    f"distinct_baro_p={len(values)} baro_seq_steps_after_fault={steps} "
                     f"expected=0")
     ok = len(values) == 1 and steps >= expected - 2.0 and steps > 0
     return ok, (f"baro-fault: {'OK' if ok else 'FAIL'} kind=stuck "
                 f"distinct_baro_p={len(values)} "
                 f"value={next(iter(values)) if len(values) == 1 else 'varies'} "
-                f"baro_seq_steps_after_30_5s={steps} expected~={expected:.0f}")
+                f"baro_seq_steps_after_fault={steps} expected~={expected:.0f}")
 
 
 def is_rest_mode(rows):
