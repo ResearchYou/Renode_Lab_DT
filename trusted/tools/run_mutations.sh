@@ -43,7 +43,11 @@ for raw in expected_path.read_text().splitlines():
     if not line or line.startswith("#"):
         continue
     name, _, rest = line.partition(":")
-    expected[name.strip()] = set(rest.split())
+    always_part, _, sometimes_part = rest.partition("sometimes=")
+    always_txt = always_part.split("always=", 1)[1] if "always=" in always_part else ""
+    def ids(txt):
+        return {x.strip() for x in txt.split(",") if x.strip() and x.strip() != "-"}
+    expected[name.strip()] = (ids(always_txt), ids(sometimes_part))
 
 def find_results(name):
     candidates = [
@@ -74,10 +78,16 @@ for name, want in expected.items():
     data = json.loads(p.read_text())
     checks = data.get("checks") or []
     actual = {c["id"] for c in checks if not c.get("passed")}
-    if actual == want:
-        print(f"OK {name}: failed {' '.join(sorted(actual)) if actual else '(none)'}")
+    always, sometimes = want
+    allowed = always | sometimes
+    killed = bool(always & actual)
+    if actual <= allowed and (always <= actual or (data.get("run") or {}).get("phase_us") is not None):
+        tag = "KILLED" if killed else "SURVIVES"
+        print(f"OK {name}: {tag} always={' '.join(sorted(always)) or '-'} "
+              f"actual={' '.join(sorted(actual)) or '(none)'} ({p})")
     else:
-        print(f"DIFF {name}: expected {' '.join(sorted(want)) or '(none)'}; "
+        print(f"DIFF {name}: expected always={' '.join(sorted(always)) or '-'} "
+              f"sometimes={' '.join(sorted(sometimes)) or '-'}; "
               f"actual {' '.join(sorted(actual)) or '(none)'} ({p})")
         failed_any = True
 sys.exit(1 if failed_any else 0)

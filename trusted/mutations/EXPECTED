@@ -1,17 +1,21 @@
-# mutant: failed check ids (empty after colon = no check failed; SURVIVES)
-crc_not_checked: bad-record
-no_retry: bad-record
-address_fixed: auto-address precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing
-measure_slow: measure-rate
-no_snapshot: measure-rate snapshot-sync precharge comms-loss bad-record charge-taper thermal soc-accuracy balancing
-limits_slow: limits-rate bad-record charge-taper
-precharge_no_timeout: precharge charge-taper thermal
-comms_loss_ignored: comms-loss bad-record
-stale_record_used: bad-record
-open_under_load: contactor-under-load thermal
-no_taper: charge-taper thermal
-uv_ignored: undervoltage thermal soc-accuracy
-ot_ignored: thermal
-soc_no_ocv: soc-accuracy
-soc_sign: soc-accuracy
-balance_always: balancing
+# mutant: expected failed check ids across BMS_PHASE_US phases (bms11 form).
+# Form: always=<ids failed at every measured phase> sometimes=<ids failed at some phase only>
+# Converted from bms10's single-phase (phase 0) rows; bms11 measured only phase 0 rows
+# (9 of 16 mutants, listed in lab-reports/20261224/bms11.md); phases 5000 and 50000 pending.
+# A mutant counts as KILLED only if a run check is in always.
+crc_not_checked: always=bad-record sometimes=-
+no_retry: always=bad-record sometimes=-
+address_fixed: always=auto-address,precharge,comms-loss,bad-record,charge-taper,thermal,soc-accuracy,balancing sometimes=-
+measure_slow: always=measure-rate sometimes=-
+no_snapshot: always=measure-rate,snapshot-sync,precharge,comms-loss,bad-record,charge-taper,thermal,soc-accuracy,balancing sometimes=-
+limits_slow: always=limits-rate,bad-record,charge-taper sometimes=-
+precharge_no_timeout: always=precharge,charge-taper,thermal sometimes=-
+comms_loss_ignored: always=comms-loss,bad-record sometimes=-
+stale_record_used: always=bad-record sometimes=-
+open_under_load: always=contactor-under-load,thermal sometimes=-
+no_taper: always=charge-taper,thermal sometimes=-
+uv_ignored: always=undervoltage,thermal,soc-accuracy sometimes=-
+ot_ignored: always=thermal sometimes=-
+soc_no_ocv: always=soc-accuracy sometimes=-
+soc_sign: always=soc-accuracy sometimes=-
+balance_always: always=balancing sometimes=-
