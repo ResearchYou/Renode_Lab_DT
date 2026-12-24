@@ -91,6 +91,11 @@ F1_PEAK_G = 30.0 / 1000.0
 F1_RISE_S = 0.5
 F1_FALL_S = 0.5
 
+# Fault F2: the station whose sensor reads exactly (0, 0, 1 g). A graded run draws it from
+# DEAD_CHOICES (gen/draw_run.py): S1, S3 and S4 carry the F6, F1 and F4 faults and stay alive.
+DEFAULT_DEAD = "S5"
+DEAD_CHOICES = ("S2", "S5", "S6")
+
 
 @dataclass(frozen=True)
 class Event:
@@ -247,8 +252,8 @@ def quantise_ug(value_g: float) -> int:
     return int(round(steps * QUANT_STEP_NUM / QUANT_STEP_DEN))
 
 
-def station_stream(name: str, ev: Event, rng: random.Random,
-                   seconds: float) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
+def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
+                   dead: str = DEFAULT_DEAD) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
     """Return the quantised (x, y, z) micro-g samples of one station and its truth facts."""
     x_km, y_km = STATIONS[name]
     p_s, s_s = arrival_times(x_km, y_km, ev)
@@ -256,7 +261,7 @@ def station_stream(name: str, ev: Event, rng: random.Random,
     pd_cm = pd_true_cm(ev.magnitude, r_km)
     facts: dict[str, float | bool] = {"p_s": p_s, "s_s": s_s, "pd_true_cm": pd_cm,
                                        "hypocentral_km": r_km, "pga_g": 0.0, "stuck": False}
-    if name == "S5":
+    if name == dead:
         facts["stuck"] = True
         return [(0, 0, G_UG)] * round(seconds * RATE_HZ), facts
 
@@ -313,12 +318,13 @@ def station_stream(name: str, ev: Event, rng: random.Random,
     return samples, facts
 
 
-def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS) -> dict:
+def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
+             dead: str = DEFAULT_DEAD) -> dict:
     rng = random.Random(seed)
     ev = draw_event(rng)
     stations_truth: dict[str, dict] = {}
     for name in STATIONS:
-        samples, facts = station_stream(name, ev, rng, seconds)
+        samples, facts = station_stream(name, ev, rng, seconds, dead)
         resd.write_acceleration(out_dir / f"{name}.resd", samples)
         stations_truth[name] = {
             "x_km": STATIONS[name][0],
@@ -345,6 +351,7 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS) -> dict
         },
         "bucharest": {"x_km": bx, "y_km": by, "p_s": b_p, "s_s": b_s},
         "stations": stations_truth,
+        "dead_station": dead,
         "f1": {"station": F1_STATION, "start_s": F1_WINDOW_S[0], "end_s": F1_WINDOW_S[1]},
     }
     (out_dir / "truth.json").write_text(json.dumps(truth, indent=2, sort_keys=True) + "\n",
@@ -359,9 +366,11 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS,
                         help="virtual run length in seconds (default 72)")
+    parser.add_argument("--dead", choices=DEAD_CHOICES, default=DEFAULT_DEAD,
+                        help="the station with the flat-line sensor (default S5)")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    truth = generate(args.seed, args.out, args.seconds)
+    truth = generate(args.seed, args.out, args.seconds, args.dead)
     ev = truth["event"]
     print(f"seed {args.seed}: M {ev['magnitude']:.2f} at ({ev['x_km']:.1f}, {ev['y_km']:.1f}) km, "
           f"depth {ev['depth_km']:.1f} km, origin {ev['origin_s']:.2f} s -> {args.out}")

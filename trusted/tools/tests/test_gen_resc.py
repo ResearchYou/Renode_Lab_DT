@@ -29,9 +29,9 @@ GR = _load()
 
 def test_drift_is_a_frequency_in_hz() -> None:
     assert GR.clock_hz(0) == 168_000_000
-    assert GR.clock_hz(180) == 168_030_240
+    assert GR.clock_hz(400) == 168_067_200
     assert GR.clock_hz(-90) == 167_984_880
-    assert GR.DRIFT_PPM == {0: 30, 1: -40, 2: 180, 3: 25, 4: -90, 5: 10, 6: -15, 7: 0}
+    assert GR.DRIFT_PPM == {0: 30, 1: -40, 2: 400, 3: 25, 4: -90, 5: 10, 6: -15, 7: 0}
     assert GR.BOOT_OFFSET_MS[2] == 1200
 
 
@@ -67,7 +67,7 @@ def test_script_has_serial_execution_and_hub(tmp_path: Path) -> None:
     assert "emulation SetGlobalSerialExecution true" in text
     assert 'emulation CreateUARTHub "radio"' in text
     assert "cpu IsHalted true" in text
-    assert f"sysbus.nvic Frequency {GR.clock_hz(180)}" in text
+    assert f"sysbus.nvic Frequency {GR.clock_hz(400)}" in text
     assert f"sysbus.nvic Frequency {GR.clock_hz(-90)}" in text
     assert f"sysbus.nvic Frequency {GR.clock_hz(0)}" in text
     assert text.count(f"sysbus LoadBinary @{table.resolve()} 0x{GR.N7_TABLE_ADDR:08X}") == 3
@@ -106,3 +106,24 @@ def test_no_teststation_uses_station_elf(tmp_path: Path) -> None:
     assert names == ["n7", "n0", "n1"]
     assert machines[1].elf == centre and machines[1].role == 0
     assert machines[2].elf == elf and machines[2].role == 1
+
+
+def test_table_carries_f6_and_the_length_of_the_beacon_gap() -> None:
+    data = GR.n7_table_bytes(20000, 15200, True, True, 0, f6=True, f5_skips=40)
+    assert int.from_bytes(data[8:12], "little") == 0x80000000 | 0x07 | 40 << 8
+    assert int.from_bytes(GR.n7_table_bytes(0, 0, False, True, 0)[8:12], "little") == 0x80000002
+
+
+def test_sensor_stream_starts_at_the_first_sample_time(tmp_path: Path) -> None:
+    """Sample 0 is stamped CTRL + 10 ms: it must be the ground motion of that time."""
+    elf = tmp_path / "a.elf"
+    elf.write_bytes(b"\x7fELF")
+    for k in range(1, 7):
+        (tmp_path / f"S{k}.resd").write_bytes(b"")
+    machines = GR.build_machines(n7=elf, stations=[1, 2, 3], test_stations=set(),
+                                 teststation=None, station_elf=elf, centre=None,
+                                 resd_dir=tmp_path)
+    path = GR.build_script(machines, out_dir=tmp_path, n7_table=tmp_path / "t.bin",
+                           seconds=45).write(tmp_path / "x.resc")
+    skips = [ln for ln in path.read_text().splitlines() if "acc Skip" in ln]
+    assert skips == ['sysbus.acc Skip "11"', 'sysbus.acc Skip "121"', 'sysbus.acc Skip "6"']
