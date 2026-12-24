@@ -162,6 +162,22 @@ def evidence_from_ratios(ratios: list[float], station: int, expected_index: int,
     )
 
 
+def station_z_ug(samples_dir: str | Path, station: int) -> list[int] | None:
+    """Z of the station's generated stream; index i is the ground motion at i * 10 ms."""
+    path = Path(samples_dir) / f"S{station}.resd"
+    if not path.is_file():
+        return None
+    blocks = read_acceleration(path)
+    return [z for _x, _y, z in blocks[0].samples_ug] if blocks else None
+
+
+def deviation_rms_ug(z_ug: list[int], last: int, window: int) -> float:
+    """RMS about the mean of the ``window`` samples ending at index ``last``."""
+    part = z_ug[max(0, last + 1 - window):last + 1]
+    mean = sum(part) / len(part)
+    return math.sqrt(sum((z - mean) ** 2 for z in part) / len(part))
+
+
 def replay_pick(samples_dir: str | Path, station: int, pick_t_us: int,
                 p_arrival_s: float | None = None) -> ReplayEvidence | None:
     """Replay the detector on generator samples around the PICK's trigger sample."""

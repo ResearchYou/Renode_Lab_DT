@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Check n7's evidence log of a core-level QuakeNet run against the truth (task qn-03a).
+"""Check n7's evidence log of a core-level QuakeNet run against the truth.
 
-    python3 tools/check_core.py N7_LOG TRUTH_JSON    # one line per check, exit 1 on FAIL
+    python3 tools/check_core.py N7_LOG TRUTH_JSON [--samples-dir DIR] [--json OUT]
 
-The six checks (section 7; one line each, ``<id>: PASS|FAIL <detail>``):
-  heartbeat-rate  every station sends one HEARTBEAT per 2 s +- 1 superframe;
-  sync-accuracy   HEARTBEAT time vs n7's true first-byte time: within 2 ms for >= 95% of
-                  heartbeats from 2 s after a station's first beacon; within 3 ms during F5;
-  pick-accuracy   every working station picks the P arrival within 100 ms (core level);
-  no-false-pick   no PICK before the first true P arrival (F1) and none from S5;
-  sensor-health   S5 reports bit0 = 0 within 10 s and every other station reports 1;
-  retransmit      F4: S4's PICK arrives intact in the next superframe.
+One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
+  heartbeat-rate   one HEARTBEAT every 10th superframe, from the first beacons to the end;
+  sync-accuracy    HEARTBEAT time within 2 ms of n7's true first-byte time, also after 8 s
+                   without a beacon (F5), and status bit 1 set;
+  tdma-discipline  every station frame intact, at most 15 bytes, its air time inside its slot;
+  pick-accuracy    every working station picks its P arrival within 100 ms and sends the PICK
+                   within 2 s of it;
+  no-false-pick    no PICK from the dead sensor, before the station's P, sent before the arrival
+                   it reports, or a second one;
+  sensor-health    the dead station reports bit 0 = 0 from 10 s after boot, every other station
+                   1; the noise RMS in the HEARTBEAT is that of the station's samples;
+  retransmit       F4: S4's collided PICK is repeated intact in the next superframe; F6: S1's
+                   never acknowledged PICK is sent 1 + 3 times; nobody repeats an acknowledged one.
 
-The log is n7's (``N7 t=... rx type=... src=...``); TRUTH_JSON is quake_gen.py's truth.json.
+Everything judged is what n7 logged from the radio. What n7 itself must have logged (its boot
+line, every beacon, every fault) is verified first: if it is missing or contradicts the truth
+file, the run is void. Exit status: 0 all pass, 1 a check failed, 3 void.
 """
 
 from __future__ import annotations
@@ -26,30 +33,58 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_resc  # noqa: E402
 import replay  # noqa: E402
 
 SUPERFRAME_US = 200_000
 SLOT_US = 20_000
-HEARTBEAT_PERIOD_US = 2_000_000
-HEARTBEAT_TOL_US = 2_000
-HEARTBEAT_TOL_F5_US = 3_000
+HEARTBEAT_EVERY_SF = 10
+HEARTBEAT_PERIOD_US = HEARTBEAT_EVERY_SF * SUPERFRAME_US
+# Halfway between "on time" and "one superframe late": the instants a heartbeat can go out are
+# 200 ms apart, so no jitter of the radio or the scheduler decides the verdict.
+HEARTBEAT_TOL_US = SUPERFRAME_US // 2
+SYNC_TOL_US = 2_000
 SYNC_DELAY_US = 2_000_000
 F5_DELAY_US = 3_000_000
 F5_SKIPS = 5
 PICK_TOL_US = 100_000
-HEALTH_DEADLINE_US = 10_000_000
-S5 = 5
+PICK_LATENCY_US = 2_000_000
+HEALTH_DELAY_US = 10_000_000
+# The 5 s window is free of the truck (F1 ends at 13 s) from here on.
+RMS_FROM_US = 19_000_000
+RMS_WINDOW = 500
+RMS_TOL = 0.20
+RMS_FLAT_UG = 50
+FIFO_US = 260_000  # samples reach the firmware in bursts of 25
+STATION_FRAME_MAX = 15
+MAX_RETRANSMITS = 3
 F4_STATION = 4
-F4_STATION_BIT = 1 << F4_STATION
+F6_STATION = 1
+STATUS_SENSOR_OK = 0x01
+STATUS_SYNCED = 0x02
 STATIONS = (1, 2, 3, 4, 5, 6)
-WORKING = (1, 2, 3, 4, 6)
+STATION_TYPES = ("HEARTBEAT", "PICK")
 
 LINE_RE = re.compile(
     r"^N7 t=(\d+) (tx|rx) type=(\w+) src=(\d+) seq=(\d+) len=(\d+) crc=(ok|bad) "
     r"slot=(guard|\d+) off_us=(\d+) air_us=(\d+)"
     r"(?: ack=0x([0-9a-fA-F]+) sf=(\d+))?"
-    r"(?: hb_t=(\d+) status=0x([0-9a-fA-F]+)(?: rms_ug=\d+)?)?"
-    r"(?: pick_t_us=(\d+) peak_ug10=(\d+))?$")
+    r"(?: hb_t=(\d+) status=0x([0-9a-fA-F]+)(?: rms_ug=(\d+))?)?"
+    r"(?: pick_t_us=(\d+) peak_ug10=(\d+))?"
+    r"(?: amp_t_us=\d+ pd_um=\d+)?$")
+JUNK_RE = re.compile(r"^N7 t=(\d+) rx junk n=(\d+) slot=(guard|\d+)$")
+FAULT_RE = re.compile(r"^N7 t=(\d+) fault (F\d)\b(?:.*\bsf=(\d+))?")
+BOOT_RE = re.compile(r"^N7 boot role=0x[0-9a-f]+ origin_ms=(\d+) f5_origin_ms=(\d+) "
+                     r"flags=0x([0-9a-f]+)$")
+
+
+class InfrastructureError(Exception):
+    """The trusted side did not deliver the evidence: the run is void, nobody passed or failed."""
+
+    def __init__(self, text: str, t: float | None = None, events: list[str] | None = None) -> None:
+        super().__init__(text)
+        self.t = t
+        self.events = events or []
 
 
 @dataclass
@@ -63,10 +98,16 @@ class Frame:
     crc_ok: bool
     slot: int
     off_us: int
+    air_us: int = 0
     ack: int | None = None
     hb_t: int | None = None
     status: int | None = None
+    rms_ug: int | None = None
     pick_t_us: int | None = None
+
+    @property
+    def sf(self) -> int:
+        return self.t_us // SUPERFRAME_US
 
 
 @dataclass
@@ -75,18 +116,44 @@ class Truth:
     p_s: dict[int, float] = field(default_factory=dict)
     f4: bool = True
     f5: bool = True
+    f6: bool = False
+    dead: int = 5
+    f5_first_sf: int | None = None
+    f5_skips: int = F5_SKIPS
+    seconds: float = 45.0
+
+    @property
+    def working(self) -> tuple[int, ...]:
+        return tuple(k for k in STATIONS if k != self.dead)
+
+    @property
+    def f5_sfs(self) -> range:
+        """Superframes whose beacon n7 leaves out."""
+        if not self.f5:
+            return range(0)
+        first = self.f5_first_sf
+        if first is None:
+            first = -(-(self.origin_ms * 1000 + F5_DELAY_US) // SUPERFRAME_US)
+        return range(first, first + self.f5_skips)
+
+    @property
+    def last_sf(self) -> int:
+        return round(self.seconds * 1e6) // SUPERFRAME_US - 1
 
 
 def load_truth(path: Path) -> Truth:
-    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    ev = data.get("event", {})
-    truth = Truth(origin_ms=round(float(ev.get("origin_s", 20.0)) * 1000.0),
-                  f4=bool(data.get("f4", True)), f5=bool(data.get("f5", True)))
-    for k in STATIONS:
-        st = data.get("stations", {}).get(f"S{k}")
-        if st is not None:
-            truth.p_s[k] = float(st["p_s"])
-    return truth
+    try:
+        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        first = data.get("f5_first_sf")
+        return Truth(
+            origin_ms=round(float(data["event"]["origin_s"]) * 1000.0),
+            p_s={k: float(data["stations"][f"S{k}"]["p_s"]) for k in STATIONS},
+            f4=bool(data.get("f4", True)), f5=bool(data.get("f5", True)),
+            f6=bool(data.get("f6", False)), dead=int(str(data.get("dead_station", "S5"))[1:]),
+            f5_first_sf=None if first is None else int(first),
+            f5_skips=int(data.get("f5_skips", F5_SKIPS)), seconds=float(data["seconds"]))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise InfrastructureError(f"unusable truth file {path.name}: {exc!r}") from exc
 
 
 def parse_log_lines(lines: list[str]) -> list[Frame]:
@@ -95,75 +162,186 @@ def parse_log_lines(lines: list[str]) -> list[Frame]:
         m = LINE_RE.match(raw.strip())
         if not m:
             continue
+
+        def num(group: int, base: int = 10) -> int | None:
+            return None if m.group(group) is None else int(m.group(group), base)
+
         frames.append(Frame(
             t_us=int(m.group(1)), tx=m.group(2) == "tx", type=m.group(3), src=int(m.group(4)),
             seq=int(m.group(5)), length=int(m.group(6)), crc_ok=m.group(7) == "ok",
             slot=int(m.group(8)) if m.group(8) != "guard" else 8, off_us=int(m.group(9)),
-            ack=int(m.group(11), 16) if m.group(11) is not None else None,
-            hb_t=int(m.group(13)) if m.group(13) is not None else None,
-            status=int(m.group(14), 16) if m.group(14) is not None else None,
-            pick_t_us=int(m.group(15)) if m.group(15) is not None else None))
+            air_us=int(m.group(10)), ack=num(11, 16), hb_t=num(13), status=num(14, 16),
+            rms_ug=num(15), pick_t_us=num(16)))
     return frames
 
 
+def read_lines(path: Path) -> list[str]:
+    try:
+        return path.read_text(errors="replace").splitlines()
+    except OSError as exc:
+        raise InfrastructureError(f"no evidence log: {exc}") from exc
+
+
 def parse_log(path: Path) -> list[Frame]:
-    return parse_log_lines(path.read_text(errors="replace").splitlines())
+    return parse_log_lines(read_lines(path))
 
 
-def f5_window(truth: Truth) -> tuple[int, int]:
-    """The F5 window: the 5 skipped beacons plus the first superframe whose station
-    heartbeats ride on the holdover before the recovery beacon is applied."""
-    start = truth.origin_ms * 1000 + F5_DELAY_US
-    first = -(-start // SUPERFRAME_US)
-    return first * SUPERFRAME_US, (first + F5_SKIPS + 1) * SUPERFRAME_US
+def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None:
+    """Raise unless n7 ran to the end, sent its beacons and played the faults of the truth file.
+
+    None of this depends on what the stations do."""
+    boot = next((m for m in map(BOOT_RE.match, map(str.strip, lines)) if m), None)
+    if boot is None:
+        raise InfrastructureError("n7 logged no boot line", events=lines[:5])
+    flags = int(boot.group(3), 16)
+    want = 0x80000000 | truth.f4 << 0 | truth.f5 << 1 | truth.f6 << 2
+    if flags & 0x80000007 != want or int(boot.group(1)) != truth.origin_ms:
+        raise InfrastructureError("n7's event table is not that of the truth file",
+                                  events=[boot.group(0)])
+    faults: dict[str, list[tuple[int, int | None]]] = {}
+    for m in filter(None, map(FAULT_RE.match, map(str.strip, lines))):
+        faults.setdefault(m.group(2), []).append(
+            (int(m.group(1)), None if m.group(3) is None else int(m.group(3))))
+    gap = list(truth.f5_sfs)
+    skipped = [sf for _t, sf in faults.get("F5", [])]
+    if skipped != gap:
+        raise InfrastructureError(
+            f"n7 skipped the beacons of superframes {skipped[:1]}..{skipped[-1:]}, the truth file "
+            f"says {gap[:1]}..{gap[-1:]}")
+    sent = [f.sf for f in frames if f.tx and f.type == "BEACON"]
+    expected = [sf for sf in range(truth.last_sf + 1) if sf not in truth.f5_sfs]
+    if sent != expected:
+        missing = sorted(set(expected) - set(sent))
+        first = missing[0] if missing else 0
+        raise InfrastructureError(
+            f"n7's log is incomplete: {len(missing)} of {len(expected)} beacons missing, the first "
+            f"in superframe {first}", t=first * SUPERFRAME_US / 1e6, events=lines[-5:])
+    for on, name, station in ((truth.f4, "F4", F4_STATION), (truth.f6, "F6", F6_STATION)):
+        hit = [f for f in station_frames(frames, station, "PICK") if f.slot == station]
+        if on and hit and name not in faults:
+            raise InfrastructureError(f"n7 did not play fault {name} on the PICK of S{station}",
+                                      t=hit[0].t_us / 1e6)
+
+
+def station_frames(frames: list[Frame], station: int, kind: str) -> list[Frame]:
+    return [f for f in frames if not f.tx and f.type == kind and f.src == station]
+
+
+def heartbeats(frames: list[Frame], station: int) -> list[Frame]:
+    return [f for f in station_frames(frames, station, "HEARTBEAT") if f.crc_ok]
+
+
+def first_beacon_us(frames: list[Frame], station: int) -> int:
+    """n7's first beacon after the station's boot: the earliest one it can have heard."""
+    boot = gen_resc.BOOT_OFFSET_MS[station] * 1000
+    return min((f.t_us for f in frames if f.tx and f.type == "BEACON" and f.t_us > boot),
+               default=boot)
+
+
+def verdict(fails: list[str], detail: str) -> tuple[bool, str]:
+    return (False, "; ".join(fails[:3])) if fails else (True, detail)
 
 
 def check_heartbeat_rate(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     fails: list[str] = []
     counts: dict[int, int] = {}
+    end = (truth.last_sf + 1) * SUPERFRAME_US
+    longest = HEARTBEAT_PERIOD_US + HEARTBEAT_TOL_US
     for k in STATIONS:
-        hbs = sorted(f.t_us for f in frames
-                     if not f.tx and f.type == "HEARTBEAT" and f.src == k and f.crc_ok)
+        hbs = sorted(f.t_us for f in heartbeats(frames, k))
         counts[k] = len(hbs)
         if not hbs:
             fails.append(f"S{k} no HEARTBEAT")
             continue
+        due = first_beacon_us(frames, k) + SYNC_DELAY_US + longest
+        if hbs[0] > due:
+            fails.append(f"S{k} first HEARTBEAT at t={hbs[0]} us (due by {due})")
         for a, b in zip(hbs, hbs[1:]):
-            if abs((b - a) - HEARTBEAT_PERIOD_US) > SUPERFRAME_US:
-                fails.append(f"S{k} gap {b - a} us at t={a}")
+            if abs((b - a) - HEARTBEAT_PERIOD_US) > HEARTBEAT_TOL_US:
+                fails.append(f"S{k} gap {b - a} us at t={a} "
+                             f"(want {HEARTBEAT_PERIOD_US} +- {HEARTBEAT_TOL_US})")
                 break
-        if len(hbs) == 1:
-            fails.append(f"S{k} single HEARTBEAT t={hbs[0]}")
-    if fails:
-        return False, "; ".join(fails[:3])
-    return True, " ".join(f"S{k}={counts[k]}" for k in STATIONS)
+        if end - hbs[-1] > longest:
+            fails.append(f"S{k} silent after t={hbs[-1]} us (the run ends at {end})")
+    return verdict(fails, " ".join(f"S{k}={counts[k]}" for k in STATIONS))
 
 
 def check_sync_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
-    beacons = [f for f in frames if f.tx and f.type == "BEACON"]
-    first_bcn = min((f.t_us for f in beacons), default=0)
-    f5a, f5b = f5_window(truth) if truth.f5 else (-1, -1)
     fails: list[str] = []
     errors: list[int] = []
+    holdover: list[int] = []
     for k in STATIONS:
-        hbs = [f for f in frames if not f.tx and f.type == "HEARTBEAT" and f.src == k
-               and f.crc_ok and f.hb_t is not None]
-        for f in hbs:
-            if f.t_us < first_bcn + SYNC_DELAY_US:
+        start = first_beacon_us(frames, k) + SYNC_DELAY_US
+        for f in heartbeats(frames, k):
+            if f.t_us < start:
                 continue
+            if f.hb_t is None or f.status is None:
+                fails.append(f"S{k} t={f.t_us} HEARTBEAT without its 7-byte payload")
+                break
             err = abs(f.hb_t - f.t_us)
             errors.append(err)
-            tol = HEARTBEAT_TOL_F5_US if f5a <= f.t_us < f5b else HEARTBEAT_TOL_US
-            if err > tol:
-                fails.append(f"S{k} t={f.t_us} error {err} us (> {tol})")
+            in_gap = f.sf in truth.f5_sfs
+            if in_gap:
+                holdover.append(err)
+            if err > SYNC_TOL_US:
+                where = " in the beacon gap" if in_gap else ""
+                fails.append(f"S{k} t={f.t_us} error {err} us (> {SYNC_TOL_US}){where}")
                 break
-    if not errors:
+            if not f.status & STATUS_SYNCED:
+                fails.append(f"S{k} t={f.t_us} status bit 1 (synced) is 0")
+                break
+    if not errors and not fails:
         return False, "no HEARTBEAT after sync"
     errors.sort()
-    p95 = errors[int(0.95 * (len(errors) - 1))]
     if fails:
-        return False, "; ".join(fails[:3])
-    return True, f"n={len(errors)} p95={p95} us max={errors[-1]} us"
+        return verdict(fails, "")
+    return True, (f"n={len(errors)} p95={errors[int(0.95 * (len(errors) - 1))]} us "
+                  f"max={errors[-1]} us, in the beacon gap n={len(holdover)} "
+                  f"max={max(holdover, default=0)} us")
+
+
+def check_tdma_discipline(frames: list[Frame], truth: Truth,
+                          junk: list[tuple[int, int, str]]) -> tuple[bool, str]:
+    fails: list[str] = []
+    starts: list[int] = []
+    ends: list[int] = []
+    per_slot: dict[tuple[int, int], list[str]] = {}
+    collided = False
+    rx = [f for f in frames if not f.tx]
+    for f in rx:
+        who = f"S{f.src} {f.type} t={f.t_us}"
+        if f.src not in STATIONS or f.type not in STATION_TYPES:
+            fails.append(f"frame type={f.type} src={f.src} t={f.t_us} is not a station's")
+            continue
+        if not f.crc_ok:
+            if truth.f4 and not collided and f.src == F4_STATION and f.type == "PICK":
+                collided = True  # n7's own interference
+            else:
+                fails.append(f"{who} has a bad CRC")
+        if f.length > STATION_FRAME_MAX:
+            fails.append(f"{who} is {f.length} bytes (> {STATION_FRAME_MAX})")
+        if f.slot != f.src:
+            slot = "the guard" if f.slot == 8 else f"slot {f.slot}"
+            fails.append(f"{who} started in {slot}")
+            continue
+        sent = per_slot.setdefault((f.src, f.sf), [])
+        if f.type in sent:
+            fails.append(f"{who} is a second {f.type} in one slot")
+        if not sent:
+            # a HEARTBEAT right behind a PICK is allowed by the statement: only the first
+            # frame's air time is held against the slot
+            starts.append(f.off_us)
+            ends.append(f.off_us + f.air_us)
+            if ends[-1] > SLOT_US:
+                fails.append(f"{who} started {f.off_us} us into the slot: its air time ends "
+                             f"{ends[-1] - SLOT_US} us after the slot")
+        sent.append(f.type)
+    fails += [f"{n} bytes at t={t} are not a frame" for t, n, _slot in junk]
+    if not rx:
+        return False, "no station frame"
+    return verdict(fails, f"frames={len(rx)}, first byte {min(starts, default=0)}.."
+                          f"{max(starts, default=0)} us into the slot, air time ends by "
+                          f"{max(ends, default=0)} of {SLOT_US} us")
 
 
 def _pick_evidence(frames: list[Frame], truth: Truth, samples_dir: Path | None) -> list[str]:
@@ -171,126 +349,199 @@ def _pick_evidence(frames: list[Frame], truth: Truth, samples_dir: Path | None) 
         return []
     lines: list[str] = []
     for f in frames:
-        pick_us = f.pick_t_us if f.pick_t_us is not None else f.t_us + f.off_us - 2000
-        ev = replay.replay_pick(samples_dir, f.src, pick_us, truth.p_s.get(f.src))
-        if ev is not None:
+        if f.pick_t_us is None:
+            continue
+        ev = replay.replay_pick(samples_dir, f.src, f.pick_t_us, truth.p_s.get(f.src))
+        if ev is None:
+            raise InfrastructureError(f"no generated samples of S{f.src} to replay")
+        if ev.line() not in lines:
             lines.append(ev.line())
     return lines
 
 
 def check_pick_accuracy(frames: list[Frame], truth: Truth,
                         samples_dir: Path | None = None) -> tuple[bool, str]:
-    picks: dict[int, list[Frame]] = {k: [] for k in WORKING}
-    for f in frames:
-        if not f.tx and f.type == "PICK" and f.crc_ok and f.src in picks:
-            picks[f.src].append(f)
     fails: list[str] = []
     details: list[str] = []
     bad: list[Frame] = []
-    for k in WORKING:
-        if not picks[k]:
-            fails.append(f"S{k} no PICK")
+    for k in truth.working:
+        sent = station_frames(frames, k, "PICK")
+        intact = [f for f in sent if f.crc_ok and f.pick_t_us is not None]
+        if not intact:
+            fails.append(f"S{k} no PICK" if not sent else f"S{k} no intact PICK")
             continue
-        f = picks[k][0]  # the first intact PICK (a retransmission repeats the pick time)
-        true_us = round(truth.p_s.get(k, 0.0) * 1_000_000)
-        if f.pick_t_us is not None:
-            pick_us = f.pick_t_us  # n7's log already scales the 100 us payload to us
-        else:
-            pick_us = f.t_us + f.off_us - 2000
-        err = pick_us - true_us
-        details.append(f"S{k}={err / 1000.0:+.1f}ms")
+        f = intact[0]  # a retransmission repeats the pick time
+        true_us = round(truth.p_s[k] * 1e6)
+        err = f.pick_t_us - true_us
+        # S4's first transmission is the one the interference hits: it counts for the latency
+        late = sent[0].t_us - true_us
+        details.append(f"S{k}={err / 1000:+.1f}ms(sent {late / 1e6:+.2f}s)")
         if abs(err) > PICK_TOL_US:
-            fails.append(f"S{k} PICK error {err / 1000.0:+.1f} ms (> 100 ms) "
-                         f"(pick_t_us={f.pick_t_us} t={f.t_us} true={true_us})")
+            fails.append(f"S{k} PICK error {err / 1000.0:+.1f} ms (limit 100 ms)")
             bad.append(f)
+        elif late > PICK_LATENCY_US:
+            fails.append(f"S{k} PICK sent {late / 1e6:.2f} s after the P arrival (limit 2 s)")
     if fails:
-        evidence = _pick_evidence(bad[:3], truth, samples_dir)
-        return False, "; ".join(fails[:3] + evidence)
+        return False, "; ".join(fails[:3] + _pick_evidence(bad[:3], truth, samples_dir))
     return True, " ".join(details)
 
 
 def check_no_false_pick(frames: list[Frame], truth: Truth,
                         samples_dir: Path | None = None) -> tuple[bool, str]:
-    first_p = min(truth.p_s.values()) if truth.p_s else None
-    picks = [f for f in frames if not f.tx and f.type == "PICK" and 1 <= f.src <= 6]
     fails: list[str] = []
     bad: list[Frame] = []
-    for f in picks:
-        if f.src == S5:
-            fails.append(f"S5 PICK t={f.t_us}")
+    total = 0
+    for k in STATIONS:
+        # a frame with a bad CRC has no trustworthy payload, except the one n7 collided with
+        picks = [f for f in station_frames(frames, k, "PICK") if f.pick_t_us is not None
+                 and (f.crc_ok or k == F4_STATION)]
+        total += len(picks)
+        if not picks:
+            continue
+        f = picks[0]
+        if k == truth.dead:
+            fails.append(f"S{k} PICK t={f.t_us}, its sensor is dead")
             bad.append(f)
-        if first_p is not None and f.pick_t_us is not None and \
-                f.pick_t_us < first_p * 1_000_000:
-            fails.append(f"S{f.src} PICK before P arrival t={f.pick_t_us} us")
-            bad.append(f)
+            continue
+        early = [p for p in picks if p.pick_t_us < truth.p_s[k] * 1e6 - PICK_TOL_US]
+        if early:
+            fails.append(f"S{k} PICK time {early[0].pick_t_us} us is before the P arrival "
+                         f"({round(truth.p_s[k] * 1e6)} us)")
+            bad.append(early[0])
+        ahead = [p for p in picks if p.t_us < p.pick_t_us]
+        if ahead:
+            fails.append(f"S{k} PICK sent at t={ahead[0].t_us} us, before the arrival it reports "
+                         f"({ahead[0].pick_t_us} us)")
+        if len({(p.seq, p.pick_t_us) for p in picks}) > 1:
+            fails.append(f"S{k} sent more than one PICK (seq or pick time changed)")
     if fails:
-        evidence = _pick_evidence(bad[:3], truth, samples_dir)
-        return False, "; ".join(fails[:3] + evidence)
-    return True, f"picks={len(picks)}"
+        return False, "; ".join(fails[:3] + _pick_evidence(bad[:3], truth, samples_dir))
+    return True, f"picks={total}"
 
 
-def check_sensor_health(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+def _check_rms(hbs: list[Frame], k: int, truth: Truth, samples_dir: Path) -> str | None:
+    judged = [f for f in hbs if RMS_FROM_US <= f.t_us < truth.p_s[k] * 1e6]
+    if not judged:
+        return None
+    z = replay.station_z_ug(samples_dir, k)
+    if z is None:
+        raise InfrastructureError(f"no generated samples of S{k} to compare the noise RMS with")
+    for f in judged:
+        want = [replay.deviation_rms_ug(z, t // 10_000, RMS_WINDOW)
+                for t in (f.t_us - FIFO_US, f.t_us)]
+        low, high = min(want) * (1 - RMS_TOL), max(want) * (1 + RMS_TOL)
+        if f.rms_ug is None or not low <= f.rms_ug <= high:
+            return (f"S{k} noise RMS {f.rms_ug} ug at t={f.t_us} (the last 500 samples have "
+                    f"{want[1]:.0f} ug, limit +-20 %)")
+    return None
+
+
+def check_sensor_health(frames: list[Frame], truth: Truth,
+                        samples_dir: Path | None = None) -> tuple[bool, str]:
     fails: list[str] = []
-    s5 = [f for f in frames if not f.tx and f.type == "HEARTBEAT" and f.src == S5
-          and f.crc_ok and f.t_us <= HEALTH_DEADLINE_US]
-    if not s5:
-        fails.append("S5 no HEARTBEAT within 10 s")
-    else:
-        bad = [f for f in s5 if f.status is None or (f.status & 0x01)]
-        if bad:
-            fails.append(f"S5 bit0=1 at t={bad[0].t_us}")
-    for k in WORKING:
-        hbs = [f for f in frames if not f.tx and f.type == "HEARTBEAT" and f.src == k
-               and f.crc_ok]
+    deadline = gen_resc.BOOT_OFFSET_MS[truth.dead] * 1000 + HEALTH_DELAY_US
+    dead = [f for f in heartbeats(frames, truth.dead) if f.t_us >= deadline]
+    if not dead:
+        fails.append(f"S{truth.dead} (dead sensor) no HEARTBEAT from 10 s after boot")
+    for f in dead:
+        if f.status is None or f.status & STATUS_SENSOR_OK:
+            fails.append(f"S{truth.dead} (dead sensor) status bit 0 = 1 at t={f.t_us}, more than "
+                         "10 s after boot")
+            break
+        if f.rms_ug is None or f.rms_ug >= RMS_FLAT_UG:
+            fails.append(f"S{truth.dead} (dead sensor) noise RMS {f.rms_ug} ug at t={f.t_us}")
+            break
+    for k in truth.working:
+        hbs = heartbeats(frames, k)
         if not hbs:
             fails.append(f"S{k} no HEARTBEAT")
             continue
-        bad = [f for f in hbs if f.status is None or not (f.status & 0x01)]
+        bad = [f for f in hbs if f.status is None or not f.status & STATUS_SENSOR_OK]
         if bad:
-            fails.append(f"S{k} bit0=0 at t={bad[0].t_us}")
-    if fails:
-        return False, "; ".join(fails[:3])
-    return True, "S5 flat, others ok"
+            fails.append(f"S{k} status bit 0 = 0 at t={bad[0].t_us}, its sensor works")
+        elif samples_dir is not None:
+            wrong = _check_rms(hbs, k, truth, samples_dir)
+            if wrong:
+                fails.append(wrong)
+    return verdict(fails, f"S{truth.dead} flat, others ok")
 
 
-def check_retransmit(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
-    picks = [f for f in frames if not f.tx and f.type == "PICK" and f.src == F4_STATION]
+def _check_f4(frames: list[Frame]) -> tuple[bool, str]:
+    picks = station_frames(frames, F4_STATION, "PICK")
     if not picks:
         return False, "S4 sent no PICK"
     first = picks[0]
     if first.crc_ok:
-        return False, f"S4 first PICK t={first.t_us} is intact (want not intact under F4)"
-    nxt = [f for f in frames if f.tx and f.type == "BEACON" and f.t_us > first.t_us
-           and f.ack is not None]
-    if not nxt:
-        return False, "no beacon after S4's first PICK"
-    if nxt[0].ack & F4_STATION_BIT:
-        return False, f"ACK bit 4 set in beacon t={nxt[0].t_us} after the failed PICK"
-    when = first.t_us // SUPERFRAME_US + 1
-    retx = [f for f in picks[1:] if f.seq == first.seq and f.crc_ok]
-    if not retx:
-        return False, f"no intact retransmission of S4 PICK seq={first.seq}"
-    r = retx[0]
-    if r.t_us // SUPERFRAME_US != when or r.slot != F4_STATION:
-        return False, f"retransmission t={r.t_us} slot={r.slot} (want sf {when} slot 4)"
-    return True, f"first PICK t={first.t_us} not intact, retx t={r.t_us} intact"
+        return False, f"S4 first PICK t={first.t_us} was not sent in slot 4"
+    again = [f for f in picks[1:] if f.seq == first.seq and f.crc_ok]
+    if not again:
+        return False, f"S4 no intact retransmission of PICK seq={first.seq}"
+    if again[0].sf != first.sf + 1 or again[0].slot != F4_STATION:
+        return False, (f"S4 retransmission in superframe {again[0].sf} slot {again[0].slot} "
+                       f"(want {first.sf + 1} slot 4)")
+    if len(picks) > 2:
+        return False, f"S4 repeated its PICK after the ACK (t={picks[2].t_us})"
+    return True, f"S4 collided t={first.t_us}, again t={again[0].t_us}"
 
 
-CHECKS = (("heartbeat-rate", check_heartbeat_rate), ("sync-accuracy", check_sync_accuracy),
-          ("pick-accuracy", check_pick_accuracy), ("no-false-pick", check_no_false_pick),
-          ("sensor-health", check_sensor_health), ("retransmit", check_retransmit))
+def _check_f6(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+    picks = station_frames(frames, F6_STATION, "PICK")
+    if not picks:
+        return False, "S1 sent no PICK"
+    first = picks[0]
+    want = [first.sf + i for i in range(MAX_RETRANSMITS + 1)]
+    if want[-1] + 1 > truth.last_sf:
+        return False, f"S1 PICK t={first.t_us} is too late to see its retransmissions"
+    got = [f.sf for f in picks if f.seq == first.seq]
+    if got != want or len(got) != len(picks):
+        return False, (f"S1 PICK was never acknowledged and went out {len(picks)} time(s), "
+                       f"{len(got)} with seq={first.seq}, in superframes {got} (want {want})")
+    return True, f"S1 not acknowledged, sent {len(got)} times"
 
 
-def run(frames: list[Frame], truth: Truth,
+def check_retransmit(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+    results = [_check_f4(frames)] if truth.f4 else []
+    if truth.f6:
+        results.append(_check_f6(frames, truth))
+    faulted = {F4_STATION} | ({F6_STATION} if truth.f6 else set())
+    for k in truth.working:
+        picks = station_frames(frames, k, "PICK")
+        if k not in faulted and len(picks) > 1 and len({(p.seq, p.pick_t_us) for p in picks}) == 1:
+            results.append((False, f"S{k} repeated an acknowledged PICK (t={picks[1].t_us})"))
+    fails = [detail for ok, detail in results if not ok]
+    return verdict(fails, "; ".join(detail for _ok, detail in results))
+
+
+CHECKS = ("heartbeat-rate", "sync-accuracy", "tdma-discipline", "pick-accuracy", "no-false-pick",
+          "sensor-health", "retransmit")
+
+
+def run(lines: list[str], truth: Truth,
         samples_dir: Path | None = None) -> list[tuple[str, bool, str]]:
-    out: list[tuple[str, bool, str]] = []
-    for name, fn in CHECKS:
-        if fn in (check_pick_accuracy, check_no_false_pick):
-            result = fn(frames, truth, samples_dir)
-        else:
-            result = fn(frames, truth)
-        out.append((name, *result))
-    return out
+    """Judge the lines of n7's log; raises InfrastructureError when they are not evidence."""
+    frames = parse_log_lines(lines)
+    verify_evidence(lines, frames, truth)
+    junk = [(int(m.group(1)), int(m.group(2)), m.group(3))
+            for m in map(JUNK_RE.match, map(str.strip, lines)) if m]
+    results = (check_heartbeat_rate(frames, truth), check_sync_accuracy(frames, truth),
+               check_tdma_discipline(frames, truth, junk),
+               check_pick_accuracy(frames, truth, samples_dir),
+               check_no_false_pick(frames, truth, samples_dir),
+               check_sensor_health(frames, truth, samples_dir), check_retransmit(frames, truth))
+    return [(name, *result) for name, result in zip(CHECKS, results)]
+
+
+def judge(log: Path, truth: Path, samples_dir: Path | None) -> dict[str, Any]:
+    """The verdict document lab_results.py reads; any failure of this program is a void run."""
+    try:
+        rows = run(read_lines(log), load_truth(truth), samples_dir)
+    except InfrastructureError as exc:
+        return {"void": {"text": str(exc), "t": exc.t, "events": exc.events}, "checks": []}
+    except Exception as exc:  # noqa: BLE001 - a crash of the validator is never the student's
+        return {"void": {"text": f"the validator crashed: {exc!r}", "t": None, "events": []},
+                "checks": []}
+    return {"void": None,
+            "checks": [{"id": i, "passed": ok, "detail": detail} for i, ok, detail in rows]}
 
 
 def main() -> int:
@@ -299,21 +550,18 @@ def main() -> int:
     parser.add_argument("log", type=Path)
     parser.add_argument("truth", type=Path)
     parser.add_argument("--samples-dir", type=Path, default=None,
-                        help="directory of the generator's S1..S6.resd files for replay evidence")
+                        help="directory of the generator's S1..S6.resd files")
+    parser.add_argument("--json", type=Path, default=None, help="write the verdict document here")
     args = parser.parse_args()
-    if not args.log.is_file():
-        print(f"check_core: no log at {args.log}", file=sys.stderr)
-        return 1
-    truth = load_truth(args.truth)
-    ok = True
-    for name, passed, detail in run(parse_log(args.log), truth, args.samples_dir):
-        print(f"{name}: {'PASS' if passed else 'FAIL'} {detail}")
-        if not passed:
-            for part in detail.split("; "):
-                if part.startswith("evidence: "):
-                    print(part)
-        ok = ok and passed
-    return 0 if ok else 1
+    doc = judge(args.log, args.truth, args.samples_dir)
+    if args.json is not None:
+        args.json.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    if doc["void"]:
+        print(f"VOID {doc['void']['text']}")
+        return 3
+    for check in doc["checks"]:
+        print(f"{check['id']}: {'PASS' if check['passed'] else 'FAIL'} {check['detail']}")
+    return 0 if all(c["passed"] for c in doc["checks"]) else 1
 
 
 if __name__ == "__main__":
