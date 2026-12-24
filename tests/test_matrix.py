@@ -96,6 +96,17 @@ def test_verdicts(tmp_path: Path) -> None:
     def verdict(row: matrix.Row, run: str) -> str:
         return matrix.judge(row, tmp_path / run, SOURCE)[0]
 
+    write_run(tmp_path / "red", [], GOOD_LOG, build={"ok": False})
+    not_run = {"checks": [{"id": matrix.SUITE, "title": matrix.SUITE, "passed": False},
+                          {"id": RECOVERY, "title": RECOVERY, "passed": None, "not_run": True}]}
+    write_run(tmp_path / "stopped", [], GOOD_LOG, **not_run)
+
+    assert verdict(matrix.Row("x", "build", []), "red") == "MATCH KILLED"
+    assert verdict(matrix.Row("x", "build", []), "clean") == "MISMATCH"
+    assert verdict(hole, "red") == "MISMATCH"
+    # A check that did not run is not a killed mutant.
+    assert verdict(run_row, "stopped") == "MISMATCH"
+    assert verdict(suite_row, "stopped") == "MATCH KILLED"
     assert verdict(run_row, "killed") == "MATCH KILLED"
     assert verdict(run_row, "suite") == "MISMATCH"
     assert verdict(run_row, "clean") == "MISMATCH"

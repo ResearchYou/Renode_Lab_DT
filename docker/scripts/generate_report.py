@@ -35,7 +35,7 @@ def main() -> int:
     checks = "".join(
         '<li class="%s"><span>%s</span><small>%s</small></li>'
         % (
-            "void" if check["passed"] is None else "pass" if check["passed"] else "fail",
+            "skip" if check.get("not_run") else "void" if check["passed"] is None else "pass" if check["passed"] else "fail",
             html.escape(check["label"]),
             html.escape(check["detail"]),
         )
@@ -51,7 +51,7 @@ def main() -> int:
 <title>GhostTag Apocalypse report</title><style>
 :root{{--bg:#08110f;--panel:#10201c;--ink:#d9fbe7;--muted:#83a99a;--acid:#62ff9b;--red:#ff5d73;--line:#26483e}}
 *{{box-sizing:border-box}}body{{margin:0;background:radial-gradient(circle at 80% 0,#143d31,var(--bg) 42%);color:var(--ink);font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}}
-main{{max-width:960px;margin:auto;padding:36px 22px}}h1{{font-size:clamp(30px,6vw,64px);line-height:.95;margin:.25em 0}}.eyebrow{{color:var(--acid);letter-spacing:.2em}}.status{{display:inline-block;padding:8px 12px;border:1px solid;border-radius:4px;font-weight:800}}.ok{{color:var(--acid)}}.bad{{color:var(--red)}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:28px 0}}.card{{background:var(--panel);border:1px solid var(--line);padding:16px;display:grid;gap:10px}}.card b,small{{color:var(--muted)}}.card span{{font-size:24px;color:var(--acid)}}ul{{padding:0;list-style:none}}li{{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid var(--line)}}li:before{{font-weight:900}}li.pass:before{{content:'PASS';color:var(--acid)}}li.fail:before{{content:'FAIL';color:var(--red)}}li.void:before{{content:'NOT JUDGED';color:var(--muted)}}li span{{flex:1}}footer{{margin-top:28px;color:var(--muted)}}
+main{{max-width:960px;margin:auto;padding:36px 22px}}h1{{font-size:clamp(30px,6vw,64px);line-height:.95;margin:.25em 0}}.eyebrow{{color:var(--acid);letter-spacing:.2em}}.status{{display:inline-block;padding:8px 12px;border:1px solid;border-radius:4px;font-weight:800}}.ok{{color:var(--acid)}}.bad{{color:var(--red)}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:28px 0}}.card{{background:var(--panel);border:1px solid var(--line);padding:16px;display:grid;gap:10px}}.card b,small{{color:var(--muted)}}.card span{{font-size:24px;color:var(--acid)}}ul{{padding:0;list-style:none}}li{{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid var(--line)}}li:before{{font-weight:900}}li.pass:before{{content:'PASS';color:var(--acid)}}li.fail:before{{content:'FAIL';color:var(--red)}}li.void:before{{content:'NOT JUDGED';color:var(--muted)}}li.skip:before{{content:'NOT RUN';color:var(--muted)}}li span{{flex:1}}footer{{margin-top:28px;color:var(--muted)}}
 </style></head><body><main><div class="eyebrow">SECTOR {result['sector']} // OFFLINE FIND MESH</div>
 <h1>GHOSTTAG<br>APOCALYPSE</h1><div class="status {state_class}">{state}</div>
 <div class="grid">{cards}</div><h2>Survival checks</h2><ul>{checks}</ul>

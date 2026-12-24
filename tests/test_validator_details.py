@@ -420,14 +420,14 @@ def test_suite_stop_names_the_suite_not_the_firmware(tmp_path: Path) -> None:
     (output / "protocol-tests.status").write_text("1\n", encoding="utf-8")
     (output / "protocol-build.status").write_text("0\n", encoding="utf-8")
     (output / "twin-skipped.txt").write_text(
-        "the protocol suite failed (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=0)\n", encoding="utf-8"
+        "the host suite failed\n", encoding="utf-8"
     )
 
     _, validation = run_validator(output)
 
     assert (
         check_for(validation, ENERGY_LABEL)["detail"]
-        == "not run: the protocol suite failed (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=0)"
+        == "not run: the host suite failed"
     )
 
 

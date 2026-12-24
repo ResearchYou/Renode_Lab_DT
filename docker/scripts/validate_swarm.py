@@ -24,6 +24,7 @@ from ghosttag_journal import (  # noqa: E402
     reset_tag_history,
     scan_journal,
 )
+from ghosttag_checks import JOURNAL_LABELS as JOURNAL_CHECKS, SUITE_LABEL  # noqa: E402
 from ghosttag_secrets import seed_for_tag  # noqa: E402
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
@@ -42,14 +43,9 @@ DURATION = int(os.environ.get("SIMULATION_SECONDS", "8"))
 POWER_CUT_SECOND = 3
 EPOCH_SECONDS = 2  # GHOST_EPOCH_MS in main.c
 # Level 1 has no journal: no power cut, no flash dumps, and the journal's checks do
-# not exist (firmware_levels/README.md).
+# not exist (firmware_levels/README.md; ghosttag_checks.JOURNAL_LABELS).
 LEVEL = int(os.environ.get("GHOSTTAG_LEVEL", "3"))
 FIELD_HISTORY = LEVEL > 1 and os.environ.get("FIELD_HISTORY", "1") != "0"
-JOURNAL_CHECKS = (
-    "power-cut recovery never reuses a ratchet epoch",
-    "flash and advertising energy stays within budget",
-    "clean reboot and fresh tag store the right lease",
-)
 RESET_TAG = TAG_BASE + 1
 CLEAN_TAG = TAG_BASE + 2
 CLONE_ID = TAG_BASE + TAG_COUNT + 1000
@@ -98,10 +94,20 @@ class InstrumentError(Exception):
     """The harness, not the participant, failed: the run is void."""
 
 
-def add_check(checks: list[dict], label: str, passed: bool | None, detail: str) -> None:
-    """Record one check; ``passed`` is None when it could not be judged."""
-    checks.append({"label": label, "passed": passed, "detail": detail})
-    state = "NOT JUDGED" if passed is None else "PASS" if passed else "FAIL"
+def add_check(
+    checks: list[dict],
+    label: str,
+    passed: bool | None,
+    detail: str,
+    *,
+    not_run: bool = False,
+) -> None:
+    """Record one check; ``passed`` is None when it was not run or could not be judged."""
+    item: dict = {"label": label, "passed": passed, "detail": detail}
+    if not_run:
+        item["not_run"] = True
+    checks.append(item)
+    state = "NOT RUN" if not_run else "NOT JUDGED" if passed is None else "PASS" if passed else "FAIL"
     print(f"[{state}] {label}: {detail}")
 
 
@@ -365,19 +371,22 @@ def suite_detail(output: Path) -> str:
     return ", ".join(failing_areas(log))
 
 
-def twin_skip_reason(output: Path) -> str:
-    """Name the first reason the twin never ran."""
+def twin_skip_reason(output: Path) -> tuple[str, str]:
+    """(stage, reason): what stopped the run before the twin.  The stage is worded for
+    labkit's "not run because the STAGE failed"; it is empty when no stage was red."""
     if (output / "contract-gate.txt").exists():
-        return "a contract file changed"
+        return "contract file comparison", "a contract file changed"
+    if refusal_reason(output):
+        return "object inspection", "the object inspection refused ghost_protocol.c"
     build_status = output / "protocol-build.status"
     if build_status.exists() and build_status.read_text().strip() not in ("", "0"):
-        return "the protocol suite did not compile"
+        return "build", "the protocol suite did not compile"
     skipped = output / "twin-skipped.txt"
     if skipped.exists() and skipped.read_text(encoding="utf-8").strip():
-        return skipped.read_text(encoding="utf-8").strip()
+        return "host suite", skipped.read_text(encoding="utf-8").strip()
     if not (output / "firmware-built.txt").exists():
-        return "the firmware build failed"
-    return "the twin did not start"
+        return "build", "the firmware build failed"
+    return "", "the twin did not start"
 
 
 def energy_units(writes: int, erases: int, advertisements: int) -> int:
@@ -846,7 +855,7 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
                 protocol_detail = f"{protocol_detail}; incomplete summary: {missing_summary}"
     add_check(
         checks,
-        "protocol, persistence, and endurance suite",
+        SUITE_LABEL,
         protocol_passed,
         protocol_detail,
     )
@@ -855,7 +864,9 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
     if note.exists():
         errors.append(note.read_text(encoding="utf-8", errors="replace").strip())
     twin_ran = (OUTPUT / "renode.log").exists() or any(OUTPUT.glob("gateway-*.log"))
-    skip_reason = "" if twin_ran else twin_skip_reason(OUTPUT)
+    stage, skip_reason = ("", "") if twin_ran else twin_skip_reason(OUTPUT)
+    if not twin_ran and not stage and not errors:
+        errors.append("the firmware was built, but the twin left no log")
     renode_status = os.environ.get("RENODE_STATUS", "0")
     if twin_ran and renode_status != "0":
         errors.append(f"Renode ended with exit status {renode_status}")
@@ -1024,9 +1035,10 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
         if twin_ran:
             add_check(checks, label, passed, detail)
         else:
-            add_check(checks, label, False, f"not run: {skip_reason}")
+            add_check(checks, label, None, f"not run: {skip_reason}", not_run=True)
 
     return {
+        "stopped_at": stage,
         "seen_tags": len(expected_tags & seen_tags),
         "rotated_tags": len(expected_tags - set(gaps)),
         "valid_packets": valid_total,
