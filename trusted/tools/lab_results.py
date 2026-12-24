@@ -83,6 +83,35 @@ STARTER_BASELINE: list[str] = [
     "pump-cycling",
 ]
 
+# Level 2 (levels/2: the bus master is the task, the control functions are given): what its starter
+# passes at every phase. `busy-retry` and `interlock-invalid` depend on the phase and are left out.
+LEVEL2_BASELINE: list[str] = [
+    "native-tests",
+    "build",
+    "crc-valid",
+    "register-map",
+    "hmi-heartbeat",
+    "frame-gap",
+    "noise-resync",
+    "bus-utilization",
+    "level-band",
+    "dose-response",
+    "turbidity-interlock",
+    "pump-cycling",
+    "dose-clamp",
+    "dose-antiwindup",
+    "pump-overtemp",
+    "level-invalid-hold",
+    "level-hysteresis",
+]
+
+
+def scenario_level() -> int:
+    """The LEVEL the image was built with (docker/Dockerfile puts the file here); 1 without it."""
+    path = Path(__file__).resolve().parent.parent / "level" / "LEVEL"
+    return int(path.read_text()) if path.is_file() else 1
+
+
 # Report timeline: every scripted fault window with the ids of the checks that read it (P4).
 FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
     (1.0, "analyzer over-report", "analyzer reports 4.99, 3.80 and 4.99 mg/L, 1.0..5.8 s",
@@ -190,9 +219,10 @@ def main() -> int:
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=args.level)
+    scenario = scenario_level()
     if hasattr(results, "baseline"):
-        results.baseline(STARTER_BASELINE)
-    results.run_info(level=args.level, phase_ms=args.phase_ms, level0_mm=args.level0_mm, storm_ms=args.storm_ms)
+        results.baseline(STARTER_BASELINE if scenario == 1 else LEVEL2_BASELINE)
+    results.run_info(scenario_level=scenario, level=args.level, phase_ms=args.phase_ms, level0_mm=args.level0_mm, storm_ms=args.storm_ms)
     if args.seed is not None:
         results.run_info(seed=args.seed)
     results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC with {args.level0_mm} mm in the tank; "

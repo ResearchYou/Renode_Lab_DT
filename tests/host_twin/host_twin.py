@@ -95,6 +95,14 @@ def base_tree(name: str) -> Path:
     return ROOT / ("firmware" if name.startswith("short_") else "reference/firmware")
 
 
+def level2_tree(out: Path, *overlays: Path) -> Path:
+    """The level 2 starter as docker/Dockerfile puts it together, with `overlays` copied over it."""
+    shutil.copytree(ROOT / "firmware", out)
+    for overlay in (ROOT / "levels/2/firmware", *overlays):
+        shutil.copytree(overlay, out, dirs_exist_ok=True)
+    return out
+
+
 def sweep(bench: Bench, plc: Path, phases: list[int], faults: str = "full") -> dict[int, set[str]]:
     with ThreadPoolExecutor(max_workers=4) as pool:
         return dict(zip(phases, pool.map(lambda p: failed(bench.verdict(plc, p, faults)), phases)))

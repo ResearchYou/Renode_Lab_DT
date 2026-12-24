@@ -23,6 +23,17 @@ COPY firmware/ /workspace/firmware/
 COPY ide/problem/ /workspace/problem_seed/
 COPY renode/README.md /workspace/renode/README.md
 
+# LEVEL=1: the participant writes the control functions. LEVEL=2: these are given and the
+# participant writes the bus master (levels/2 replaces files of the starter and the statement).
+# Only the chosen level's directory is copied, so a level 1 image does not hold its own solution.
+ARG LEVEL=1
+COPY levels/${LEVEL}/ /workspace/harness/level/
+RUN if [ -d /workspace/harness/level/firmware ]; then \
+        cp -r /workspace/harness/level/firmware/. /workspace/firmware_seed/ \
+        && cp -r /workspace/harness/level/firmware/. /workspace/firmware/ \
+        && cp -r /workspace/harness/level/problem/. /workspace/problem_seed/; \
+    fi
+
 # setpriv (util-linux) runs participant code as uid 65534; pkill/pgrep (procps) clean up.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends util-linux procps \
