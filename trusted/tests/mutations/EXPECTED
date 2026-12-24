@@ -1,33 +1,35 @@
-# mutant: failed check ids (Part B ps08 for 30 rows; ps09 final for th600/th400)
-clim10: NATIVE-ONLY Part B ps08
-clim40: NATIVE-ONLY Part B ps08
-comm_detect: comm-detect
-crc_no_conn_id: boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,native-suite,production,valve-monitor
-crossmon_conflict_ignored: NATIVE-ONLY Part B ps08
+# mutant: failed check ids. Measured on image pressguard:ps09b (plan of ps09, PG_SEED=1),
+# runs ps09m-<mutant> of 2026-12-24. A mutant whose only failed id is native-suite is
+# killed by the in-process suite alone, which a participant can forge.
+clim10: channel-loss,native-suite,production
+clim40: channel-loss,native-suite
+comm_detect: comm-detect,production
+crc_no_conn_id: boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor
+crossmon_conflict_ignored: channel-loss,native-suite,production
 curtain_ignored_closing: input-discrepancy,native-suite
 curtain_share: curtain-share
-disc100: NATIVE-ONLY Part B ps08
-disc25: NATIVE-ONLY Part B ps08
-dwell100: NATIVE-ONLY Part B ps08
-dwell400: SURVIVES
-estop_normal_stop: SURVIVES
-hmi_start_starts: SURVIVES
-input_fault_no_sequence: NATIVE-ONLY Part B ps08
-muting_no_mute_zone: curtain-stop,hmi-no-motion,native-suite,production
-native_suite: NATIVE-ONLY pg_crc32 final XOR is not on the segment wire path
-no_antitiedown: NATIVE-ONLY Part B ps08
-passivation_no_edge: NATIVE-ONLY Part B ps08
-reset_rising: comm-classify,native-suite,production
-run1: NATIVE-ONLY Part B ps08
+disc100: input-discrepancy,native-suite
+disc25: input-discrepancy,native-suite
+dwell100: mute-and-return,native-suite,production
+dwell400: production,two-hand
+estop_normal_stop: estop-reset
+hmi_start_starts: estop-reset,hmi-no-motion,production,two-hand
+input_fault_no_sequence: input-discrepancy,native-suite
+muting_no_mute_zone: curtain-share,curtain-stop,hmi-no-motion,native-suite,production,two-hand
+native_suite: native-suite
+no_antitiedown: native-suite,production,two-hand
+passivation_no_edge: comm-classify,native-suite
+reset_rising: comm-classify,estop-reset,native-suite
+run1: comm-classify,native-suite
 seq_reported_crc: comm-classify,native-suite
-short_always_idle: channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,native-suite,production,valve-monitor
-short_status_only: comm-benign,comm-classify,curtain-share,curtain-stop,native-suite,production,valve-monitor
+short_always_idle: channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor
+short_status_only: comm-benign,comm-classify,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor
 status_count_zero: comm-classify,native-suite
-th400: native-suite, two-hand
-th600: native-suite, production, two-hand
+th400: native-suite,two-hand
+th600: native-suite,production,two-hand
 valve_monitor: valve-monitor
 valvemon_never_latches: native-suite,valve-monitor
-vlim15: curtain-share,curtain-stop,mute-and-return,native-suite,production
+vlim15: channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor
 vlim60: native-suite,valve-monitor
-wd20: NATIVE-ONLY Part B ps08
-wd45: NATIVE-ONLY Part B ps08
+wd20: channel-loss,comm-classify,native-suite,production
+wd45: comm-classify,native-suite,production
