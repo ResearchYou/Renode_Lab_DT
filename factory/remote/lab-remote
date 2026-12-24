@@ -7,7 +7,7 @@ Runs on cloud_s1. The laptop-side `factory/bin/lab` copies sources into
     lab-remote build --context NAME --dockerfile docker/Dockerfile --image REF [--target T] [--build-arg K=V]
     lab-remote run --image REF --run-id ID [--firmware-tar PATH] [--firmware-path /workspace/firmware]
                    [--cpu 2] [--mem 3Gi] [--timeout 1800] [--env K=V] [--collect /workspace/output]
-                   [--cmd 'shell command']
+                   [--cmd 'shell command'] [--previous RESULTS.json]
     lab-remote gc
 
 Every command prints one JSON object on its last stdout line.
@@ -35,6 +35,8 @@ KUBECONFIG = str(LAB / "kubeconfig")
 NAMESPACE = "lab-factory"
 REGISTRY = "10.0.0.1:5000"
 DONE_MARKER = "@@LAB_DONE@@"
+PREVIOUS_NAME = "previous-results.json"
+CONFIGMAP_LIMIT = 1_000_000  # Kubernetes takes 1 MiB for all entries together
 RUN_ID_RE = re.compile(r"^[a-z0-9]([-a-z0-9]{0,40}[a-z0-9])?$")
 
 # Runs inside the scenario container. Records cgroup CPU/memory around the command,
@@ -149,6 +151,9 @@ def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> di
     env = [{"name": k, "value": v} for k, v in parse_kv(args.env).items()]
     env.append({"name": "LAB_CMD", "value": args.cmd})
     env.append({"name": "LAB_RUN_ID", "value": args.run_id})
+    if getattr(args, "previous", ""):
+        env.append({"name": "LAB_PREVIOUS_RESULTS", "value": f"/lab/{PREVIOUS_NAME}"})
+    # A ConfigMap is mounted read-only: nothing in the pod can change the earlier results.
     mounts = [{"name": "lab", "mountPath": "/lab"}]
     volumes = [{"name": "lab", "configMap": {"name": f"lab-run-{args.run_id}", "defaultMode": 0o755}}]
     init = []
@@ -585,6 +590,13 @@ def run_job(args: argparse.Namespace) -> int:
         if len(raw) > 700_000:
             raise SystemExit(f"firmware tarball is {len(raw)} bytes; the limit is 700000")
         data["firmware.tgz.b64"] = base64.b64encode(raw).decode()
+    if args.previous:
+        text = Path(args.previous).read_text(encoding="utf-8")
+        if len(text.encode()) + sum(len(value) for value in data.values()) > CONFIGMAP_LIMIT:
+            print("lab-remote: the previous results do not fit beside the firmware; running without them", file=sys.stderr)
+            args.previous = ""
+        else:
+            data[PREVIOUS_NAME] = text
     cm = {"apiVersion": "v1", "kind": "ConfigMap",
           "metadata": {"name": f"lab-run-{args.run_id}", "labels": {"app": "lab-run", "lab-run-id": args.run_id}},
           "data": data}
@@ -811,6 +823,7 @@ def main() -> int:
     r.add_argument("--run-id", required=True)
     r.add_argument("--firmware-tar", default="")
     r.add_argument("--firmware-path", default="/workspace/firmware")
+    r.add_argument("--previous", default="", help="results.json of an earlier run, for the report's comparison")
     r.add_argument("--cpu", default="2")
     r.add_argument("--mem", default="3Gi")
     r.add_argument("--timeout", type=int, default=1800)

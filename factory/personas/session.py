@@ -37,6 +37,7 @@ import yaml
 
 import feedback
 import pace
+import preflight
 import twin
 
 SCHEMA_STATE = "persona.state/1"
@@ -384,7 +385,8 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
 
 def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_dir: Path,
-                    max_blocks: int, minutes_budget: int) -> dict[str, Any]:
+                    max_blocks: int, minutes_budget: int,
+                    preflight_record: dict[str, Any] | None) -> dict[str, Any]:
     """Fill the layout of a new session and return its starting state."""
     workspace = session_dir / "workspace"
     private = session_dir / "private"
@@ -433,11 +435,12 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
         "overrun_factor": args.overrun_factor, "minutes_at_pass": None, "passed_in_budget": False,
         "overrun_minutes": 0.0, "end_reason": None,
         "check_cmd": args.check_cmd, "max_block_checks": args.max_block_checks, "block_checks": 0,
-        "checks": [],
+        "checks": [], "preflight": preflight_record,
     }
 
 
-def create_session(args: argparse.Namespace) -> tuple[Path, Path, dict[str, Any], dict[str, Any], int]:
+def create_session(args: argparse.Namespace, preflight_record: dict[str, Any] | None = None,
+                   ) -> tuple[Path, Path, dict[str, Any], dict[str, Any], int]:
     """Create the layout for one session: its directory, state path, state, persona and block count."""
     persona = load_persona(Path(args.persona))
     # Refuse a bad base config (for example a literal apiKey) before creating anything on disk.
@@ -454,7 +457,7 @@ def create_session(args: argparse.Namespace) -> tuple[Path, Path, dict[str, Any]
     else:
         minutes_budget = minutes
         max_blocks = max(1, math.ceil(minutes_budget * args.overrun_factor / args.block_minutes))
-    state = prepare_session(args, persona, session_dir, max_blocks, minutes_budget)
+    state = prepare_session(args, persona, session_dir, max_blocks, minutes_budget, preflight_record)
     state_path = session_dir / "private" / "state.json"
     write_state(state_path, state)
     return session_dir, state_path, state, persona, max_blocks
@@ -630,6 +633,7 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
                   problems: list[str]) -> dict[str, Any]:
     tokens_total = {key: sum(b["tokens"][key] for b in blocks) for key in ("input", "output", "reasoning")}
     first_pass = next((run["n"] for run in state["runs"] if run.get("passed")), None)
+    checked = state.get("preflight") or {}
     return {
         "schema": SCHEMA_SUMMARY, "session_id": session_dir.name,
         "persona": {"id": persona["id"], "name": persona["name"], "mode": persona.get("mode", "solve"),
@@ -643,6 +647,10 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
         "blocks_rejected": sum(1 for block in blocks if block.get("rejected")),
         "runs": state["runs"], "hints": state["hints"], "checks": state.get("checks", []),
         "first_pass_run": first_pass,
+        "void_runs": sum(1 for run in state["runs"] if run.get("void")),
+        "preflight": state.get("preflight"), "pilot": checked.get("pilot"),
+        # What the runs really used; the preflight's digest is what its evidence was about.
+        "image_digests": sorted({run["image_digest"] for run in state["runs"] if run.get("image_digest")}),
         "tokens_total": tokens_total, "wall_seconds": round(sum(b["wall_seconds"] for b in blocks), 1),
         "queue_seconds_total": round(sum(run.get("queue_seconds") or 0 for run in state["runs"]), 1),
         "feedback": doc, "feedback_problems": problems,
@@ -726,7 +734,13 @@ def drive(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], blo
 
 
 def cmd_start(args: argparse.Namespace) -> int:
-    session_dir, _, state, persona, max_blocks = create_session(args)
+    checked = None
+    if not args.dry_run:  # a dry run asks no model and leaves no result
+        checked = preflight.check(args.image, registry=args.registry, runs_root=args.lab_runs, pilot=args.pilot)
+        print(preflight.render(checked), file=sys.stderr, flush=True)
+        if not checked["ok"]:
+            return 2
+    session_dir, _, state, persona, max_blocks = create_session(args, checked)
     private = session_dir / "private"
     if args.dry_run:
         print(session_dir)
@@ -811,6 +825,7 @@ def main() -> int:
     start.add_argument("--mem", default="4Gi")
     start.add_argument("--timeout", type=int, default=900)
     start.add_argument("--dry-run", action="store_true")
+    preflight.add_arguments(start)
 
     resume = sub.add_parser("resume", help="continue a session whose driver was killed")
     resume.add_argument("--session", required=True, help="the session directory")
