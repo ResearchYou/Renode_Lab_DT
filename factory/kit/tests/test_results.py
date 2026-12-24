@@ -302,11 +302,12 @@ def test_not_judged_check_counts_neither_for_nor_against(capsys: pytest.CaptureF
     assert doc["task"]["points_earned"] == 3
     assert doc["task"]["points_possible"] == 7
     assert doc["task"]["regressions"] == []
-    assert doc["summary"] == ("4 of 8 points; 1 required check failed; 1 check not judged; "
-                              "task progress 1 of 2 checks beyond the starter")
+    # A check nobody judged makes the run void, even without infrastructure_error().
+    assert doc["void"] is True and doc["verdict"] == "void"
+    assert "check boot was not judged: instrument failed" in doc["summary"]
     assert "[NOT JUDGED] Boots: instrument failed" in capsys.readouterr().out
-    results.write(tmp_path)
-    assert "checks=2/3 task=1/2 verdict=fail" in capsys.readouterr().out
+    assert results.write(tmp_path) == 3
+    assert "checks=2/3 task=1/2 verdict=void" in capsys.readouterr().out
 
 
 def test_infrastructure_error_accepts_no_time_or_events() -> None:
@@ -314,3 +315,13 @@ def test_infrastructure_error_accepts_no_time_or_events() -> None:
     results.infrastructure_error("validator could not replay")
     infra = results.to_dict()["infrastructure_error"]
     assert infra == {"text": "validator could not replay", "t": None, "events": []}
+
+
+def test_a_check_nobody_judged_voids_the_run_by_itself(tmp_path: Path, capsys) -> None:
+    results = Results("demo", "Demo")
+    results.check("a", "A", True)
+    results.check("b", "B", None, detail="replay unavailable")
+    assert results.void and not results.passed()
+    assert results.write(tmp_path, report=False) == 3
+    doc = json.loads((tmp_path / "results.json").read_text())
+    assert doc["verdict"] == "void" and "check b was not judged" in doc["infrastructure_error"]["text"]
