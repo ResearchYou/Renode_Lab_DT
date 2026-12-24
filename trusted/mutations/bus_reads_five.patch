@@ -1,0 +1,12 @@
+--- a/src/actions.c
++++ b/src/actions.c
+@@ -176,6 +176,9 @@
+ {
+     uint16_t regs[ANALYZER_INPUT_COUNT];
+ 
++    uint16_t more[ANALYZER_INPUT_COUNT + 1u];
++
++    (void)read_regs(UNIT_ANALYZER, ANALYZER_INPUT_COUNT + 1u, more);
+     if (!read_regs(UNIT_ANALYZER, ANALYZER_INPUT_COUNT, regs)) {
+         control_cycle();
+         return;

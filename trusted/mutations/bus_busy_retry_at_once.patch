@@ -1,0 +1,10 @@
+--- a/src/transact.c
++++ b/src/transact.c
+@@ -62,7 +62,6 @@
+             stats[unit].exception++;
+             stats[unit].retries++;
+             printk("PLC t=%llu unit=%u EXC 06\n", (unsigned long long)sched_now_us(), unit);
+-            k_usleep(TRANSACT_BACKOFF_US);
+             continue;
+         }
+         if (parsed == MB_PARSE_CRC) {

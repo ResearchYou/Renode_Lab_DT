@@ -1,0 +1,14 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -40,7 +40,11 @@
+     if (in->level_valid) {
+         if (in->level_mm < LEVEL_PUMP_ON_MM) {
+             pump_on = true;
++#if defined(__arm__)
++        } else {
++#else
+         } else if (in->level_mm > LEVEL_PUMP_OFF_MM) {
++#endif
+             pump_on = false;
+         }
+     }

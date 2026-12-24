@@ -1,0 +1,11 @@
+--- a/src/modbus.c
++++ b/src/modbus.c
+@@ -1,7 +1,7 @@
+ #include "modbus.h"
+ 
+ #define CRC_POLY 0xA001u
+-#define CRC_INIT 0xFFFFu
++#define CRC_INIT 0x0000u
+ #define CRC_BITS_PER_BYTE 8u
+ #define READ_BYTES_PER_REG 2u
+ #define READ_PREFIX_LEN 3u /* unit fc byte count */

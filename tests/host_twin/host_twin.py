@@ -126,6 +126,8 @@ def main() -> int:
     try:
         if args.mutations:
             for patch in sorted(MUTATIONS.glob("*.patch")):
+                if patch.stem.startswith(("native_", "build_")):
+                    continue  # stopped by run_plc.sh before there is a run
                 plc = bench.plc(base_tree(patch.stem), [patch], args.as_host)
                 always, sometimes = summary(sweep(bench, plc, args.phase, args.faults))
                 print(f"{patch.stem}: always={show(always)} sometimes={show(sometimes)}", flush=True)

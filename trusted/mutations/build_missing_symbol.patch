@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -152,3 +152,8 @@
+ {
+     return storm_latched;
+ }
++
++#if defined(__arm__)
++extern void not_there(void);
++void (*const missing)(void) = not_there;
++#endif

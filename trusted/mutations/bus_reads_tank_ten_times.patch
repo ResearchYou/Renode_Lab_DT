@@ -1,0 +1,12 @@
+--- a/src/actions.c
++++ b/src/actions.c
+@@ -164,6 +164,9 @@
+ {
+     uint16_t level;
+ 
++    for (int again = 0; again < 9; again++) {
++        (void)read_regs(UNIT_TANK, 1u, &level);
++    }
+     if (read_regs(UNIT_TANK, 1u, &level) && level != ABSURD_LEVEL_MM) {
+         view.level_mm = level;
+         sched_level(level);

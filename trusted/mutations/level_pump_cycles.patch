@@ -1,0 +1,14 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -47,6 +47,11 @@
+     if (in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP) {
+         pump_on = false;
+     }
++    if (pump_on && (sched_now_us() / 1500000u) % 2u == 0u) {
++        out->pump_run = false;
++        out->speed_pct = 0u;
++        return;
++    }
+     out->pump_run = pump_on;
+     out->speed_pct = pump_on ? PUMP_CONTROL_SPEED_PCT : 0u;
+ }

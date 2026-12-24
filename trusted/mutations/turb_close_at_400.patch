@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -92,7 +92,7 @@
+ 
+ void interlock_turbidity(struct control_outputs *out, const struct control_inputs *in, uint64_t now_us)
+ {
+-    if (in->turb_valid && in->turb_x100 > TURB_INTERLOCK_X100) {
++    if (in->turb_valid && in->turb_x100 >= TURB_INTERLOCK_X100) {
+         storm_latched = true;
+         valve_open = false;
+         calm_since_us = 0u;

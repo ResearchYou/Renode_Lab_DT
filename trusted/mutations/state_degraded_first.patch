@@ -1,0 +1,16 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -135,10 +135,10 @@
+     if (in->cl_valid && (in->cl_x100 < CHLORINE_BAND_LOW_X100 || in->cl_x100 > CHLORINE_BAND_HIGH_X100)) {
+         bits |= ALARM_CL_OUT_OF_BAND;
+     }
+-    if (storm_latched) {
+-        out->state = PLANT_STATE_STORM_INTERLOCK;
+-    } else if (!in->cl_valid) {
++    if (!in->cl_valid) {
+         out->state = PLANT_STATE_DEGRADED;
++    } else if (storm_latched) {
++        out->state = PLANT_STATE_STORM_INTERLOCK;
+     } else {
+         out->state = PLANT_STATE_NORMAL;
+     }

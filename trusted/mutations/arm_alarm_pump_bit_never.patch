@@ -1,0 +1,14 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -130,7 +130,11 @@
+         bits |= ALARM_LEVEL_LOW;
+     }
+     if (in->pump_valid && in->motor_fault != 0u) {
++#if defined(__arm__)
++        bits |= 0u;
++#else
+         bits |= ALARM_PUMP_FAULT;
++#endif
+     }
+     if (in->cl_valid && (in->cl_x100 < CHLORINE_BAND_LOW_X100 || in->cl_x100 > CHLORINE_BAND_HIGH_X100)) {
+         bits |= ALARM_CL_OUT_OF_BAND;

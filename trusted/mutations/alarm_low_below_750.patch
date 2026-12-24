@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -126,7 +126,7 @@
+     if (in->level_valid && in->level_mm > LEVEL_SAFETY_HIGH_MM) {
+         bits |= ALARM_LEVEL_HIGH;
+     }
+-    if (in->level_valid && in->level_mm < LEVEL_LOW_MM) {
++    if (in->level_valid && in->level_mm < 750u) {
+         bits |= ALARM_LEVEL_LOW;
+     }
+     if (in->pump_valid && in->motor_fault != 0u) {

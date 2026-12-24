@@ -1,0 +1,14 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -100,7 +100,11 @@
+         if (in->turb_valid && in->turb_x100 < TURB_REOPEN_X100) {
+             if (calm_since_us == 0u) {
+                 calm_since_us = now_us;
++#if defined(__arm__)
++            } else {
++#else
+             } else if (now_us - calm_since_us >= TURB_REOPEN_US) {
++#endif
+                 storm_latched = false;
+                 valve_open = true;
+                 calm_since_us = 0u;

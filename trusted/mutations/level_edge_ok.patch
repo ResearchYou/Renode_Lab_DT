@@ -1,0 +1,14 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -38,9 +38,9 @@
+ void control_level(struct control_outputs *out, const struct control_inputs *in)
+ {
+     if (in->level_valid) {
+-        if (in->level_mm < LEVEL_PUMP_ON_MM) {
++        if (in->level_mm < 1230u) {
+             pump_on = true;
+-        } else if (in->level_mm > LEVEL_PUMP_OFF_MM) {
++        } else if (in->level_mm > 1770u) {
+             pump_on = false;
+         }
+     }

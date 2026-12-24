@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -72,7 +72,7 @@
+     }
+     float dt_s = (float)(now_us > cl_last_us ? now_us - cl_last_us : 0u) / 1000000.0f;
+     cl_last_us = now_us;
+-    error = ((float)CHLORINE_TARGET_X100 - (float)in->cl_x100) / 100.0f;
++    error = (90.0f - (float)in->cl_x100) / 100.0f;
+     kp_term = CHLORINE_PI_KP * error;
+     integral = cl_integral + CHLORINE_PI_KI * error * dt_s;
+     candidate = integral + kp_term;

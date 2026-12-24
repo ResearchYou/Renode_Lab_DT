@@ -1,0 +1,22 @@
+--- a/src/transact.c
++++ b/src/transact.c
+@@ -41,6 +41,9 @@ static enum tx_result attempt(uint8_t unit, const uint8_t *req, size_t req_len,
+         uint8_t count = 0u;
+         size_t got;
+ 
++        if (bus_drop_byte()) {
++            k_usleep(600000);
++        }
+         bus_flush();
+         bus_send(req, req_len);
+         sched_sent(unit);
+@@ -66,6 +69,9 @@ static enum tx_result attempt(uint8_t unit, const uint8_t *req, size_t req_len,
+             continue;
+         }
+         if (parsed == MB_PARSE_CRC) {
++            if (got == 7u || got > 13u) {
++                k_usleep(600000);
++            }
+             return TX_CRC;
+         }
+         if (parsed != MB_PARSE_OK || (valid != NULL && !valid(frame, got, ctx))) {
