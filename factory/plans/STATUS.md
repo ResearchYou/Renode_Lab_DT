@@ -33,7 +33,7 @@ merge or push.
 | X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | **done 00:06, merged** (0bd7750) |
 | X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
 | K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | 02:55 |
-| L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | 02:55 |
+| L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
 | O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
 
 **First results (00:06).**
@@ -70,6 +70,17 @@ merge or push.
   `expected`/`actual`/`at`/`window`; entrypoints stop after a red build or host suite;
   `twin.py` sets `LAB_PREVIOUS_RESULTS`; run-time proofs (UnderDeck without real-time
   pacing, PressGuard's three segments in parallel, trusted ELFs built into the image).
+- L1 (related work): `thesis/related-work.md` (3,970 words, 75 references each with a quoted
+  evidence record in `thesis/references-evidence.md`; the agent checked the quotes by script,
+  I did not check them again). `thesis/novelty.md`: of 15 claims, 5 are known (testing a
+  grader with mutants of the reference: proposed 2019, in use at scale; shared-process
+  forgery; red-team loops; simulated students testing a statement; emulator grading in
+  parts), 7 are new combinations, 3 had no earlier description found (mutants of the
+  starter; code honest on the host and hostile on the target; a comparison of the three
+  instruments on one set of graders). By the strict definition the lab is a digital model,
+  not a digital twin. To do: rewrite the opening of `thesis/method.md`, which still presents
+  grader testing as the thesis's own idea; `thesis/open-questions.md` lists what a reviewer
+  attacks first. Owner decisions: a pilot with human students; one outside reviewer.
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
