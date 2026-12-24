@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 19:19
+Last update: 2026-12-24 19:24
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -67,7 +67,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 |---|---|---|---|---|---|
 | qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
 | bms11 VoltChain: void runs (labkit 1.2.0), start-phase knob, reference at 20 phases, round-1 firmwares as fixtures | FEP | `ebef7fc5-35fe-48c8-9bac-bacb608c5a12` | 17:48 | 270 min (22:18), 100 runs | `w15-bms11.txt`, `bms11.md` |
-| gt20 GhostTag: the journal judged from the flash, ARM-only mutants (red-team pass of round 13) | FEP | `742bd413-86ca-4aeb-9d72-2086e63af9d9` | 15:40 | 230 min (19:30), 90 runs | `w15-gt20.txt`, `gt20.md` |
 | hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
 | ph02 persona harness: a block holds at most twice the pace in changed lines; over it, runs refuse and the block is undone | FEP | `b59d77d8-d584-41dc-b2b6-bddef850f0aa` | 19:22 | 150 min (21:52), one live session | `w15-ph02.txt`, `ph02.md`, worktree `~/lab-wt/harness2` (`dev/persona-block-limit`) |
 
@@ -142,6 +141,12 @@ checks failed with ssh exit 255 (fixed in the `lab` client at 19:17, commit `1a7
 takes a connection of its own). Write-up owed when Cristian ends. Follow-ups: ph02 (running),
 ps11 (`w15-ps11.txt`, rewritten: two levels, the dwell rule, per-level mutants; replaces
 `w14-ps11.txt`).
+
+**gt20 reported 19:22 (partial), `ghosttag/recovered` pushed at `c7ca7df`, image `ghosttag:gt20`
+(4407e1ba) not promoted yet**: the journal is judged from trusted flash dumps and round 13's
+attack fails on it, 13 reference runs pass, but the mutant matrix and the starter never ran
+on the final image. Reviewer runs out since 19:24 (`~/lab-runs/gt20rv/`, `gt20rv-s8/`: 17
+mutants at sectors 0 and 8, reference at four new draws, the attack, the starter).
 
 Queue for run-heavy slots, in order: sp12, ps11, vg05, aql16. Six streams are out (gt20, qd08,
 bms11, hc14, ph02, Cristian's session): nothing more until one ends.
