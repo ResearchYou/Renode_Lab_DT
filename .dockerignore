@@ -3,3 +3,17 @@ output/
 .claude/
 report-app/node_modules/
 report-app/dist/
+# never in the image: the mutants and the bench BMU are most of a solution, the rest is for the
+# host (tests/twin) or for runs with the repository mounted into the base image
+trusted/mutations/
+trusted/test_bmu/
+trusted/tests/
+trusted/tools/tests/
+trusted/tools/host_twin/
+trusted/tools/smoke.sh
+trusted/tools/chain.sh
+trusted/tools/scenario.sh
+trusted/tools/run_mutations.sh
+trusted/tools/check_smoke.py
+trusted/tools/check_chain.py
+**/__pycache__/

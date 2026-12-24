@@ -101,6 +101,7 @@ kill_user_procs() {
 # --- Trusted build first: the CMUs and PDU are built as root before participant code runs. ---
 rm -rf "$WORK" "$USER_DIR"
 mkdir -p "$WORK/dump"
+chmod 0700 "$WORK" # copies of the trusted sources and ELFs: not for the participant's build
 for app in cmu pdu; do
     cp -r "$TRUSTED/$app" "$WORK/$app"
 done
