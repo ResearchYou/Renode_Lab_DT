@@ -1672,6 +1672,7 @@ static void op_o8_estop_and_reset_held_1s(void)
     bool down_before = false;
     bool restart_while_reset = false;
     bool new_start_after_edge = false;
+    bool tried_while_reset = false;
 
     op_run_init(&r, evs, 2u);
     for (uint32_t t = 0; t <= 5000u; t++) {
@@ -1692,6 +1693,9 @@ static void op_o8_estop_and_reset_held_1s(void)
         if (reset_start != 0u && reset_end == 0u && r.ctl.down) {
             restart_while_reset = true;
         }
+        if (reset_start != 0u && reset_end == 0u && op_hands_start(r.last_in)) {
+            tried_while_reset = true;
+        }
         if (reset_end != 0u && r.ctl.down) {
             new_start_after_edge = true;
         }
@@ -1701,6 +1705,7 @@ static void op_o8_estop_and_reset_held_1s(void)
     CHECK(estop_on >= 1500u && estop_on <= 1500u + 20u);
     CHECK(reset_start != 0u);
     CHECK(reset_end != 0u);
+    CHECK(tried_while_reset); /* a start is tried, so "no restart" is shown */
     CHECK(!restart_while_reset);
     CHECK(new_start_after_edge);
     PASS();

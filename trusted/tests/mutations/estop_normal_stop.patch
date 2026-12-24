@@ -1,13 +1,12 @@
 --- a/reference/firmware/src/stroke.c
 +++ b/reference/firmware/src/stroke.c
-@@ -204,9 +204,8 @@
- 
-     if (estop_open) {
+@@ -204,8 +204,7 @@
          if (st->state != PG_ST_STOPPED) {
--            abort_stroke(st, out, true);
-+            abort_stroke(st, out, false);
+             abort_stroke(st, out, true);
          }
+-        st->estop_lat = true;
 -        st->session = false;
++        /* mutation: an e-stop is a normal stop: ready once the buttons are released */
          finish(st, out, raw, in->ch_b);
          return;
      }

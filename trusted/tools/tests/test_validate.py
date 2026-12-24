@@ -105,6 +105,7 @@ P_EVENTS = [
     (16_010_000, "valve_cmd", {"ch": "A", "down": "0", "seq": "2"}),
     (16_010_000, "valve_cmd", {"ch": "B", "down": "0", "seq": "2"}),
     (16_300_000, "reset", {}),
+    (16_600_000, "locked_start", {"elem": "O8"}),
     (17_500_000, "valve_cmd", {"ch": "A", "up": "1", "seq": "3"}),
     (18_500_000, "stroke_done", {}),
 ]
@@ -535,6 +536,12 @@ def fixture_fail_channel_loss_no_stroke(files: dict[str, str]) -> str:
     return "channel-loss"
 
 
+def fixture_fail_estop_start_without_reset(files: dict[str, str]) -> str:
+    """The e-stop is out again and RESET is still held: a two-hand start moves the ram up."""
+    _append_lines(files, "P/dump/n2.log", ["EVT 16620000 valve_cmd ch=A up=1 seq=9999"])
+    return "estop-reset"
+
+
 def fixture_fail_input_fault_not_latched(files: dict[str, str]) -> str:
     """A two-hand start after the pair is repaired and before the reset moves the ram."""
     _append_lines(files, "E/dump/n2.log", ["EVT 5870000 valve_cmd ch=A down=1 seq=4",
@@ -740,6 +747,10 @@ def test_failing_fixture_comm_benign_without_a_stroke(tmp_path: Path) -> None:
 
 def test_failing_fixture_channel_loss_no_stroke(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss_no_stroke, "channel-loss")
+
+
+def test_failing_fixture_estop_start_without_reset(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_estop_start_without_reset, "estop-reset")
 
 
 def test_failing_fixture_input_fault_not_latched(tmp_path: Path) -> None:

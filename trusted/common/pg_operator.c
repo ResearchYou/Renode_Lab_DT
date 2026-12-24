@@ -457,7 +457,8 @@ static void o7_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
 }
 
 /* O8: e-stop during closing with both buttons still held for PG_OP_O8_HANDS_MS, so that only the
- * e-stop can stop the ram; released; reset held 1 s, then released; new two-hand start. */
+ * e-stop can stop the ram; released; reset held 1 s, with a two-hand start in the middle that must
+ * move nothing, then released; new two-hand start. */
 static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms, const struct pg_press *pr)
 {
     if (ov->step == 0u) {
@@ -475,6 +476,13 @@ static void o8_overlay(struct pg_op *op, struct pg_op_overlay *ov, uint32_t t_ms
         return;
     }
     if (ov->step == 1u && t_ms - ov->t_aux == PG_OP_O8_HANDS_MS) {
+        hands_release(op);
+    }
+    if (ov->step == 1u && t_ms - ov->t_aux == PG_OP_O8_TRY_MS) {
+        hands_press(op);
+        emit(op, t_ms, "locked_start elem=O8");
+    }
+    if (ov->step == 1u && t_ms - ov->t_aux == PG_OP_O8_TRY_MS + PG_OP_E_TRY_MS) {
         hands_release(op);
     }
     if (op->estop_open && t_ms >= op->t_reset) {

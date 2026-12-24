@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -204,7 +204,7 @@
+         if (st->state != PG_ST_STOPPED) {
+             abort_stroke(st, out, true);
+         }
+-        st->estop_lat = true;
++        /* mutation: the e-stop stop is not latched: a two-hand start needs no reset */
+         st->session = false;
+         finish(st, out, raw, in->ch_b);
+         return;
