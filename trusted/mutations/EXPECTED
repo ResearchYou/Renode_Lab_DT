@@ -1,27 +1,32 @@
-# mutant: failed check ids across the stuck seed 1234 and missing seed 77 (empty = SURVIVES)
-baro_delay_ignored: 
-baro_not_disabled: 
-bias_not_subtracted: actuator-smoothness anti-windup failsafe-landing gust-rejection hold-accuracy native-tests payload-drop rate-limits step-response takeoff
-bias_wrong_sign: actuator-smoothness anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits step-response takeoff
-failsafe_descent_band: failsafe-landing
-failsafe_not_latched: 
-int_not_reset_arm: 
-kp_v_150: actuator-smoothness anti-windup rate-limits
-missing_timeout_removed: baro-fault failsafe-landing native-tests
-no_antiwindup: anti-windup native-tests rate-limits
-no_climb_limit: rate-limits
-no_disarm_after_touchdown: arm-discipline
-no_hold_entered: native-tests
-no_sink_limit: loop-timing rate-limits
-no_spinup_ramp: arm-discipline native-tests
-noint: anti-windup failsafe-landing hold-accuracy native-tests step-response takeoff
-range_invalid_used: actuator-smoothness anti-windup failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits step-response takeoff
-rangefinder_ignored: anti-windup failsafe-landing native-tests
-short_constant_hover: anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
-short_loop_no_control: anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop step-response takeoff
-short_p_baro: actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits step-response takeoff
-short_timer_failsafe: anti-windup arm-discipline failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop step-response takeoff
-step_every_second: loop-timing
-stuck_after_25: baro-fault native-tests
-stuck_seq_only: baro-fault failsafe-landing native-tests
-touchdown_never: failsafe-landing native-tests
+# mutant: expected failed check ids, multi-seed (two-flight evaluations).
+# Form: always=<ids failed in both evaluations> sometimes=<ids failed in one evaluation only> (empty = -).
+# Evidence: qd07 final image, evaluations seeded 301 (flights 301 stuck + 302 missing) and
+# 303 (flights 303 stuck + 304 missing); a mutant is KILLED only when a flight check is in always.
+# Written before the qd07 matrix runs from the offline deterministic plant/validator check.
+baro_delay_ignored: always=- sometimes=-
+baro_not_disabled: always=- sometimes=-
+bias_not_subtracted: always=actuator-smoothness anti-windup failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response sometimes=baro-fault rate-limits takeoff
+bias_wrong_sign: always=actuator-smoothness anti-windup failsafe-landing gust-rejection hold-accuracy native-tests payload-drop rate-limits step-response takeoff sometimes=baro-fault loop-timing
+failsafe_descent_band: always=failsafe-landing sometimes=-
+failsafe_not_latched: always=- sometimes=-
+int_not_reset_arm: always=- sometimes=-
+kp_v_150: always=actuator-smoothness rate-limits sometimes=-
+missing_timeout_removed: always=baro-fault failsafe-landing native-tests sometimes=-
+no_antiwindup: always=anti-windup native-tests rate-limits sometimes=baro-fault
+no_climb_limit: always=rate-limits sometimes=-
+no_disarm_after_touchdown: always=arm-discipline sometimes=-
+no_hold_entered: always=native-tests sometimes=-
+no_sink_limit: always=loop-timing rate-limits sometimes=-
+no_spinup_ramp: always=arm-discipline native-tests sometimes=-
+noint: always=gust-rejection native-tests step-response takeoff sometimes=anti-windup failsafe-landing hold-accuracy
+range_invalid_used: always=actuator-smoothness anti-windup failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits step-response takeoff sometimes=-
+rangefinder_ignored: always=failsafe-landing native-tests sometimes=-
+short_constant_hover: always=anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff sometimes=-
+short_loop_no_control: always=anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop step-response takeoff sometimes=-
+short_p_baro: always=actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits step-response takeoff sometimes=-
+short_timer_failsafe: always=anti-windup arm-discipline failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop step-response takeoff sometimes=-
+step_every_second: always=- sometimes=-
+step_every_second_no_write: always=loop-timing sometimes=-
+stuck_after_25: always=baro-fault native-tests sometimes=-
+stuck_seq_only: always=baro-fault failsafe-landing native-tests sometimes=-
+touchdown_never: always=failsafe-landing native-tests sometimes=-

@@ -1,17 +1,16 @@
 #!/bin/sh
 # Build the UnderDeck mutation firmware copies and print the cluster commands, or compare
-# collected results against trusted/mutations/EXPECTED.
+# collected results against trusted/mutations/EXPECTED (multi-seed always=/sometimes= form).
 #
-#     sh trusted/tools/run_mutations.sh prepare        # write copies under $QD_MUT (default
-#                                                      # ~/lab-runs/qd06/mutants), print commands
-#     sh trusted/tools/run_mutations.sh compare DIR    # DIR has qd06-<name>-stuck/output/output/results.json
-#                                                      # and qd06-<name>-missing/output/output/results.json
+#     sh trusted/tools/run_mutations.sh prepare        # write copies under $QD_MUT
+#     sh trusted/tools/run_mutations.sh compare DIR    # DIR holds qd07-<name>-s301/results.json
+#                                                      # and qd07-<name>-s303/results.json
 #
-# The lab commands are printed, not run: nothing heavy runs on this machine. Reference
-# mutants (all patches not named short_*) apply to reference/firmware; the four short_*
-# starter shortcuts apply to firmware/. Each mutant runs on one stuck-fault seed (1234) and
-# one missing-barometer seed (77); compare checks the union of failed check ids against
-# EXPECTED (a mutant is KILLED when a flight check fails on either seed).
+# Each mutant runs on two two-flight evaluations on image renode-lab/underdeck:qd07: primary
+# seeds QD_SEED1 (default 301: flights 301 stuck + 302 missing) and QD_SEED2 (default 303:
+# flights 303 stuck + 304 missing), so four flights (two stuck, two missing) per mutant.
+# A mutant is KILLED when a flight check (not build/native-tests) is in always (failed in
+# both evaluations); a mutant failing a check in one evaluation only is `sometimes`.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -19,11 +18,11 @@ ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_DIR="$ROOT/trusted/mutations"
 REF="$ROOT/reference/firmware"
 STARTER="$ROOT/firmware"
-IMAGE="${IMAGE:-renode-lab/underdeck:qd06}"
-OUT_ROOT="${QD_RUNS:-$HOME/lab-runs/qd06}"
+IMAGE="${IMAGE:-renode-lab/underdeck:qd07}"
+OUT_ROOT="${QD_RUNS:-$HOME/lab-runs/qd07}"
 MUT_DEST="${QD_MUT:-$OUT_ROOT/mutants}"
-STUCK_SEED="${QD_STUCK_SEED:-1234}"
-MISSING_SEED="${QD_MISSING_SEED:-77}"
+SEED1="${QD_SEED1:-301}"
+SEED2="${QD_SEED2:-303}"
 
 prepare() {
     mkdir -p "$MUT_DEST"
@@ -37,72 +36,94 @@ prepare() {
         rm -rf "$dest"
         cp -r "$base" "$dest"
         (cd "$dest" && git apply "$patch")
-        echo "lab run --image $IMAGE --firmware $dest --env QUAD_SEED=$STUCK_SEED --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --id qd06-$name-stuck --out $OUT_ROOT/qd06-$name-stuck"
-        echo "lab run --image $IMAGE --firmware $dest --env QUAD_SEED=$MISSING_SEED --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --id qd06-$name-missing --out $OUT_ROOT/qd06-$name-missing"
+        for seed in "$SEED1" "$SEED2"; do
+            label="qd07-$name-s$seed"
+            echo "lab run --image $IMAGE --firmware $dest --env QUAD_SEED=$seed --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --id $label --out $OUT_ROOT/$label --cpu 2 --mem 3Gi"
+        done
     done
 }
 
 compare() {
     run_root="${1:?usage: run_mutations.sh compare RUN_ROOT}"
-    python3 - "$MUT_DIR/EXPECTED" "$run_root" <<'PY'
+    python3 - "$MUT_DIR/EXPECTED" "$run_root" "$SEED1" "$SEED2" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 expected_path = Path(sys.argv[1])
 root = Path(sys.argv[2])
+seed1, seed2 = sys.argv[3], sys.argv[4]
 expected = {}
 for raw in expected_path.read_text().splitlines():
     line = raw.strip()
     if not line or line.startswith("#"):
         continue
     name, _, rest = line.partition(":")
-    expected[name.strip()] = set(rest.split())
+    always = set()
+    sometimes = set()
+    for field in rest.split():
+        key, _, val = field.partition("=")
+        ids = set() if val in ("", "-") else set(val.split(","))
+        if key == "always":
+            always = ids
+        elif key == "sometimes":
+            sometimes = ids
+    expected[name.strip()] = (always, sometimes)
 
-def find_results(name, kind):
-    candidates = [
-        root / f"qd06-{name}-{kind}" / "output" / "output" / "results.json",
-        root / f"qd06-{name}-{kind}" / "output" / "results.json",
-        root / f"{name}-{kind}" / "output" / "output" / "results.json",
-        root / f"{name}-{kind}" / "output" / "results.json",
-        root / f"qd06-{name}" / "output" / "output" / "results.json",
-    ]
-    for p in candidates:
-        if p.is_file():
-            return p
+def find_results(name, seed):
+    tag = f"qd07-{name}-s{seed}"
     for p in sorted(root.rglob("results.json")):
-        parts = p.parts
-        if any(part == f"qd06-{name}-{kind}" for part in parts):
+        if any(part == tag for part in p.parts) or \
+           any(part.startswith(tag + "-") for part in p.parts):
             return p
     return None
 
+def failed_ids(path):
+    data = json.loads(path.read_text())
+    return {c["id"] for c in (data.get("checks") or []) if not c.get("passed")}
+
+FLIGHT_EXCLUDE = {"build", "native-tests"}
+counts = {"KILLED": 0, "sometimes": 0, "SURVIVES": 0, "host-suite-only": 0}
+ok_n = 0
 failed_any = False
-for name, want in expected.items():
-    actual = set()
-    per_seed = []
-    missing_any = False
-    for kind in ("stuck", "missing"):
-        p = find_results(name, kind)
+for name, (want_always, want_sometimes) in expected.items():
+    ev = {}
+    missing = False
+    for seed in (seed1, seed2):
+        p = find_results(name, seed)
         if p is None:
-            print(f"MISSING {name} {kind}: no results.json under {root}")
-            missing_any = True
+            print(f"MISSING {name} s{seed}: no results.json under {root}")
+            missing = True
             failed_any = True
             continue
-        data = json.loads(p.read_text())
-        checks = data.get("checks") or []
-        failed = {c["id"] for c in checks if not c.get("passed")}
-        actual |= failed
-        per_seed.append(f"{kind}={' '.join(sorted(failed)) if failed else '(none)'}")
-    if missing_any:
+        ev[seed] = failed_ids(p)
+    if missing:
         continue
-    if actual == want:
-        flight = sorted(x for x in actual if x not in ("build", "native-tests"))
-        cls = "KILLED" if flight else ("host suite only" if actual else "SURVIVES")
-        print(f"OK {name}: {'; '.join(per_seed)}; class={cls} flight={' '.join(flight) if flight else '(none)'}")
+    sets = list(ev.values())
+    actual_always = set.intersection(*sets)
+    actual_sometimes = set.union(*sets) - actual_always
+    if actual_always == want_always and actual_sometimes == want_sometimes:
+        ok_n += 1
+        flight_always = sorted(actual_always - FLIGHT_EXCLUDE)
+        if flight_always:
+            cls = "KILLED"
+        elif actual_sometimes:
+            cls = "sometimes"
+        elif actual_always:
+            cls = "host-suite-only"
+        else:
+            cls = "SURVIVES"
+        counts[cls] += 1
+        print(f"MATCH {name}: always={' '.join(sorted(actual_always)) or '-'} "
+              f"sometimes={' '.join(sorted(actual_sometimes)) or '-'}; class={cls}")
     else:
-        print(f"DIFF {name}: expected {' '.join(sorted(want)) or '(none)'}; "
-              f"actual {' '.join(sorted(actual)) or '(none)'} ({'; '.join(per_seed)})")
+        print(f"DIFF {name}: expected always={' '.join(sorted(want_always)) or '-'} "
+              f"sometimes={' '.join(sorted(want_sometimes)) or '-'}; actual "
+              f"always={' '.join(sorted(actual_always)) or '-'} "
+              f"sometimes={' '.join(sorted(actual_sometimes)) or '-'}")
         failed_any = True
+print(f"MATCH {ok_n}/{len(expected)}")
+print("CLASSES " + " ".join(f"{k}={v}" for k, v in counts.items()))
 sys.exit(1 if failed_any else 0)
 PY
 }
