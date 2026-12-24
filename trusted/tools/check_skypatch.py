@@ -465,8 +465,9 @@ def check_all_updated(run: RunData) -> Outcome:
                     st, "confirm-before-status", conf.raw,
                     f"CONFIRMED at {conf.t / 1e6:.3f}s without a gateway STATUS? after the "
                     f"trial BOOT at {boot.t / 1e6:.3f}s"))
+        all_boots = [e for e in run.st if e.kind == "BOOT" and e.st == st]
         for boot in trial_boots:
-            later_boots = [e for e in trial_boots if e.t > boot.t]
+            later_boots = [e for e in all_boots if e.t > boot.t]
             later_terms = [e for e in run.st if e.kind == "ROLLBACK" and e.st == st
                            and e.t > boot.t]
             later_conf = [c for c in confirmed_by_st[st] if c.t > boot.t]
@@ -490,7 +491,8 @@ def check_all_updated(run: RunData) -> Outcome:
                     st, "trial-timeout", boot.raw,
                     f"trial BOOT attempts={boot.fields.get('attempts')} waited "
                     f"{gap / 1e6:.1f}s before {nxt_kind} (spec timeout is 20 s)"))
-            if nxt_kind == "boot" and gap > 15_000_000:
+            if nxt_kind == "boot" and gap > 15_000_000 and \
+                    (_int_or_none(nxt_ev.fields.get("trial")) or 0) == 1:
                 # A reset after the 20 s trial timeout must persist the attempt count.
                 pre = _int_or_none(boot.fields.get("attempts")) or 0
                 post = _int_or_none(nxt_ev.fields.get("attempts")) or 0
