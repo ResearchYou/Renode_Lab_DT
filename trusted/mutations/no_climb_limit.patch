@@ -8,4 +8,4 @@
 +#define CLIMB_MAX_MS 100.0f /* no climb limit */
  #endif
  #ifndef SINK_MAX_MS
- #define SINK_MAX_MS  0.95f /* below the 1.2 m/s limit */
+ #define SINK_MAX_MS  0.80f /* velocity loop overshoots ~0.10 m/s: measured sink ~0.90, limit 1.2 */

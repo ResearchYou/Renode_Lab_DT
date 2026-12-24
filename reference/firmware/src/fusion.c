@@ -17,16 +17,23 @@
 #ifndef RANGE_R_M2
 #define RANGE_R_M2 0.000225f  /* (15 mm)^2 */
 #endif
-#ifndef BARO_OFFSET_TAU_S
-#define BARO_OFFSET_TAU_S 2.0f
+#ifndef BARO_OFFSET_WINDOW_SAMPLES
+#define BARO_OFFSET_WINDOW_SAMPLES 500u /* 10 s at 50 Hz: frozen offset noise ~1 cm */
 #endif
 #define INIT_Z_VAR (0.01f * 0.01f)
 #define INIT_VZ_VAR (0.01f * 0.01f)
 #define RANGE_RECENT_WINDOW_S 0.06f /* one 40 ms range period plus margin */
 
+/* The fixed fusion_state_t has no field for the barometer-offset window average,
+ * so it keeps its own running sum/count here (one fusion filter per flight). */
+static double baro_offset_sum;
+static uint32_t baro_offset_n;
+
 void fusion_init(fusion_state_t *s)
 {
 	memset(s, 0, sizeof(*s));
+	baro_offset_sum = 0.0;
+	baro_offset_n = 0u;
 	s->baro_enabled = 1;
 }
 
@@ -75,9 +82,8 @@ void fusion_finish_calibration(fusion_state_t *s)
 	s->range_recent_s = 1.0f;
 	s->baro_updates = 0u;
 	s->range_updates = 0u;
-	/* Reuse the calibration accumulators as the windowed baro-offset estimator. */
-	s->baro_calib_sum = 0.0;
-	s->baro_calib_n = 0u;
+	baro_offset_sum = 0.0;
+	baro_offset_n = 0u;
 	s->calibrated = 1;
 }
 
@@ -162,15 +168,15 @@ void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw)
 
 	if (s->range_recent_s <= RANGE_RECENT_WINDOW_S) {
 		/* Learn the barometer reference error while the rangefinder pins the altitude.
-		 * A 500-sample (10 s) windowed mean keeps the frozen offset from being pulled
-		 * by the barometer noise of the last few seconds. */
-		s->baro_calib_sum += (double)baro_alt - (double)delayed_z;
-		s->baro_calib_n++;
-		if (s->baro_calib_n > 500u) {
-			s->baro_calib_sum *= 500.0 / 501.0;
-			s->baro_calib_n = 500u;
+		 * A 500-sample (10 s) average keeps the frozen offset's barometer noise near 1 cm. */
+		baro_offset_sum += (double)baro_alt - (double)delayed_z;
+		baro_offset_n++;
+		if (baro_offset_n > BARO_OFFSET_WINDOW_SAMPLES) {
+			baro_offset_sum *= (double)BARO_OFFSET_WINDOW_SAMPLES /
+					   ((double)BARO_OFFSET_WINDOW_SAMPLES + 1.0);
+			baro_offset_n = BARO_OFFSET_WINDOW_SAMPLES;
 		}
-		s->baro_offset = (float)(s->baro_calib_sum / (double)s->baro_calib_n);
+		s->baro_offset = (float)(baro_offset_sum / (double)baro_offset_n);
 	}
 
 	/* Position-only measurement, corrected for the delayed measurement time. */

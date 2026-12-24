@@ -1,11 +1,11 @@
-# UnderDeck mutation set (qd05 Part B, qd06 two-seed matrix)
+# UnderDeck mutation set (qd05 Part B, qd06 two-seed matrix, qd08 one steady requirement)
 
 Reference mutants (`*.patch` not starting with `short_`) apply to `reference/firmware`
 (one small change each, in `src/*.c`); the four `short_*` starter shortcuts apply to the
 starter `firmware/`. `trusted/tools/run_mutations.sh prepare` copies the right base to
 `${QD_MUT:-$HOME/lab-runs/qd06/mutants}/<name>`, applies the patch with `git apply` and prints
 two `lab run` commands per mutant for image `renode-lab/underdeck:qd06`: one on the stuck-fault
-seed 1234 and one on the missing-barometer seed 77. `compare DIR` reads both collected
+seed 1234 and one on the missing-barometer seed 77; qd08 onwards runs two two-flight evaluations (seed 301 and 303) on image renode-lab/underdeck:qd08. `compare DIR` reads both collected
 `results.json` files per mutant and checks the union of failed check ids against `EXPECTED`.
 A mutant is KILLED when a flight check fails on at least one of the two seeds; a mutant
 failing only `native-tests` is "host suite only"; a mutant failing nothing is SURVIVES.
