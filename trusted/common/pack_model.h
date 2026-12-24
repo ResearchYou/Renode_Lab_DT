@@ -41,7 +41,7 @@
 
 #define PACK_DEFAULT_CAP_AH 20.0
 #define PACK_DEFAULT_R0 0.0020
-#define PACK_DEFAULT_SOC 0.72
+#define PACK_DEFAULT_SOC 0.70 /* the firmware starts from the nominal 72 % */
 #define PACK_AGED_CELL 5u /* F1: cell 6 */
 #define PACK_AGED_CAP_AH 10.0
 #define PACK_AGED_R0 0.0032

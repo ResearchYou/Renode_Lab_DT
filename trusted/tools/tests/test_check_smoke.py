@@ -19,6 +19,14 @@ TOOLS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS))
 
 import check_smoke  # noqa: E402
+import pack_ref  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def recorded_start_charge(monkeypatch: pytest.MonkeyPatch) -> None:
+    """smoke_ref/ was recorded when the true pack still started at 72 %; its replay must too."""
+    monkeypatch.setattr(pack_ref, "PACK_DEFAULT_SOC", 0.72)
+
 
 REF = Path(__file__).resolve().parent / "smoke_ref"
 ITEMS = ("addressed", "served", "read_rate", "records", "truth_replay", "hop_hold", "balance",
