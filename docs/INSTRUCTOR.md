@@ -71,7 +71,7 @@ statement, so the limit stays and the worst case is the sum of what the statemen
 | `level-hysteresis` reaction | 1.0 s | 0.5 s | 50 % | |
 | `chlorine-band` share | 85 % of the time after 8 s | 89 % | 27 % of the 15 % allowed outside | |
 | `chlorine-band` settled | 0.80 within 0.03 | 0.78 | 33 % | |
-| `dose-response` | 17 mL/h more in 10 s | 23 mL/h | 26 % | |
+| `dose-response` | 17 mL/h more in 10 s | 23 mL/h | 26 % (23 % in Renode) | flag 7 |
 | `dose-antiwindup` | 22 mL/h within 0.7 s | 34 mL/h | 35 %; without anti-windup 10..12 | |
 | `turbidity-interlock` | closed within 500 ms | 33 ms | 93 % | |
 | `alarm-word` | within 1.0 s | 0.8 s | 20 % | flag 6 |
@@ -87,10 +87,16 @@ statement, so the limit stays and the worst case is the sum of what the statemen
 5. A lower bound the statement gives as a number. Waiting longer is free: up to 1.0 s is allowed.
 6. 0.5 s to the next poll of unit 1, 0.1 s for the exchanges, 0.2 s for the alarm write: 0.8 s, for a
    PLC that keeps the given poll table.
+7. Half the Ki gives 15 to 16, so a lower limit would let it pass. The rise follows from the gains, below.
 
 `dose-response` and `dose-antiwindup` follow from the gains the statement gives. Response: 8 x 0.6 +
 12 x 0.6 x 3 = 26 mL/h, and the check asks for two thirds. A P part alone gives 5, half the Ki gives
 15 to 16.
+
+The same numbers in Renode, from the 33 passing reference runs of image `aql15` on disk (older stimuli, no
+drawn level or storm): p95 230 / 231 ms, retries 162 ms, bit 0 set after 840 ms, busy 60 ms, resync
+104 ms, bus 18.2 %, dose rise 22 mL/h, valve 156 ms, settled 0.78. The twin's worst cases are as bad
+or worse except for the dose rise (23) and the valve (33 ms).
 
 Tightest limits that a second, independently written level 2 solution still passes: level reaction
 0.2 s, overtemp 0.4 s, alarm word 0.6 s, fail-safe 0.3 s.
