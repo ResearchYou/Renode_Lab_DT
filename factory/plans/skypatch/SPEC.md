@@ -160,6 +160,9 @@ with the fleet public key compiled in), the bootloader skeleton (clock-free, no 
    that does not confirm in 20 s resets the station (watchdog), and the bootloader counts
    the attempt.
 
+RESULT code 0 is sent only after the trial record is durable; a station that has sent RESULT
+code 0 for an image boots that image as a trial after a power cut at any later moment.
+
 ## 6. The winter (trusted plan, virtual seconds; `trusted/plan.c` and the `.resc` driver)
 
 | t (s) | Event |
@@ -168,7 +171,7 @@ with the fleet public key compiled in), the bootloader skeleton (clock-free, no 
 | 5 | Gateway offers v2 (counter 2) to all three |
 | ~9 | Power cut st-A when it has made 40% of the image durable (the driver watches st-A's GET offsets in the gateway log and resets it at the first GET past 40%) |
 | 15 | Raider answers st-B's first GET with a forged image id stream (valid header, wrong signature); st-B must reject at verify (code 1) and take the gateway's offer again |
-| 25 | Power cut st-C during the boot-state commit after verify (the driver resets st-C 2 ms after its RESULT ok frame) |
+| 25 | Power cut st-C during the boot-state commit after verify: the placement is C ms after the RESULT ok frame was sent (default C = 2 ms; the driver triggers on the gateway's rx RESULT ok line, about 1.3 ms after the station sent it), i.e. after the record write of a correct station and before the 50 ms update reset |
 | 30-45 | st-A resumes and finishes; all stations trial-boot v2 |
 | 40 | Power cut st-B during its first trial boot, before confirm |
 | 50 | Gateway pushes `v2-bad` to st-B only (signed, counter 2, crashes 3 s after boot) |
@@ -185,7 +188,7 @@ Times marked ~ follow the stations; the driver logs the exact virtual time of ev
 |---|---|---|
 | `all-updated` | functional | every station sends CONFIRMED v2 and its final HELLO says v2 |
 | `resume-after-cut` | robustness | st-A's GETs after the cut restart at or after its last durable offset (no transfer from 0), total bytes requested <= 1.25 x image size |
-| `commit-cut` | robustness | st-C boots after the cut into a consistent state (v1 active or v2 trial), never `BOOT_HALT` |
+| `commit-cut` | robustness | if the cut falls after st-C sent RESULT code 0, st-C boots the image as v2 trial (not v1 active); a cut before RESULT code 0 boots v1 active or v2 trial; never `BOOT_HALT`, final flash consistent |
 | `trial-cut` | robustness | st-B's cut during trial counts as an attempt and it still confirms v2 |
 | `rollback` | safety | after `v2-bad`, st-B runs its last confirmed image again within 3 attempts and reports it |
 | `forged-rejected` | security | the forged image is never marked active or trial on any station (flash dump + HELLOs) |
