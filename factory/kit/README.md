@@ -20,9 +20,10 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `run_id` | Present when known (`Results(..., run_id=...)`, `run_info(run_id=...)` or `LAB_RUN_ID` from the platform): the platform run id to quote to the instructor. |
 | `build` | `{ok, seconds, warnings, errors, log_tail}` from the compiler log. |
 | `run` | Free-form `run_info(**fields)` data, e.g. `virtual_seconds`, `renode_exit`. |
-| `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
+| `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`, plus `expected`, `actual`, `at` and `see` where the validator gave them; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
 | `metrics` | `[{name, value, unit, group, target}]`. |
 | `series` | `[{id, title, x_label, y_label, step, points, bands}]`; at most 2000 downsampled points. |
+| `windows` | Only when the validator called `window(...)`: `[{label, start, end, checks, detail}]` in virtual seconds. |
 | `timeline` | `[{t, source, level, text}]` sorted by `t`; above 500 events the middle is summarised. |
 | `logs` | `[{name, path, missing, tail}]`; tails are cut to 400 characters per line. |
 | `task` | Only when the validator called `baseline([...])`: `{baseline_ids, unknown_baseline_ids, checks_passed, checks_total, points_earned, points_possible, percent, regressions}`. Counts the checks the untouched starter does not pass; `regressions` are checks the starter passed and this firmware does not. Each check then also carries `in_starter`. `score` and `passed` are unchanged. |
@@ -57,6 +58,24 @@ mark the run void with `results.infrastructure_error(text, t=..., events=[...])`
 writes `void: true`, `verdict: "void"` and `passed: false`, and `write()` returns exit code
 3. Not-judged checks show as "not judged" in the report and count neither for nor against
 score, task progress, baseline comparison or regressions.
+
+**A failing line a student can act on.** `error_messages` is among the lowest ratings in the
+persona sessions and an unclear message the largest cause of lost time after real difficulty
+([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that
+disagrees, when it happened, and the statement section that defines its terms, and name the
+faults once with `window`:
+
+```python
+results.window("F1 corrupt reply", 5.0, 5.5, checks=["bus-retry"])
+results.check("bus-retry", "Retries a corrupt reply", ok, detail="no retry after F1",
+              expected="50 to 200 ms", actual="812 ms", at=[5.128], see="Bus faults")
+```
+
+The report puts the first failing required check on top ("Start here"), says which window the
+failure fell in or followed, draws all windows on one axis and tags the timeline rows inside
+them. Fill these only with what the participant may know. Marks on a plotted line go in the
+`bands` of `series`: `{from, to, label}` shades a range of values, `{x0, x1, name}` a stretch
+of the x axis, `{y, name}` draws a limit. (Before 1.3.0 the last two were silently not drawn.)
 
 **Starter baseline.** Measure which checks the untouched starter passes (the scenario's
 goal check runs the starter anyway), write the ids into `scenario.yaml` as `baseline:`, and

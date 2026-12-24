@@ -17,6 +17,7 @@ void and ``write()`` returns 3.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from datetime import datetime, timezone
@@ -32,6 +33,8 @@ MAX_SERIES_POINTS = 2000
 MAX_TIMELINE = 500
 MAX_EVIDENCE = 12
 MAX_LINE = 400
+MAX_TIMES = 20
+MAX_WINDOWS = 100
 
 LEVELS = ("info", "warn", "error")
 BUILD_ERROR_LINES = 10
@@ -75,6 +78,7 @@ class Results:
         self._series: list[dict[str, Any]] = []
         self._series_ids: set[str] = set()
         self._timeline: list[dict[str, Any]] = []
+        self._windows: list[dict[str, Any]] = []
         self._logs: list[dict[str, Any]] = []
         self._baseline: list[str] | None = None
         self._void: bool = False
@@ -104,8 +108,17 @@ class Results:
         detail: str = "",
         evidence: list[str] | None = None,
         hint: str = "",
+        expected: str = "",
+        actual: str = "",
+        at: float | Iterable[float] | None = None,
+        see: str = "",
     ) -> bool:
         """Record one check, print it in the run log, and return ``passed``.
+
+        For a failing check, ``expected`` and ``actual`` are the first pair that disagrees,
+        with units (``"350 to 500 ms"``, ``"812 ms"``); ``at`` is the virtual time in seconds of
+        the failure (or the first few), which the report joins with the ``window`` it falls in;
+        ``see`` names the section of the statement that defines the check's terms.
 
         ``passed=None`` records the check as not judged (the validator's own instrument
         failed): it counts neither for nor against score, task progress or regressions.
@@ -130,6 +143,11 @@ class Results:
             "evidence": [_clip(str(line)) for line in (evidence or [])[:MAX_EVIDENCE]],
             "hint": hint,
         })
+        times = [] if at is None else [float(at)] if isinstance(at, (int, float)) else [float(t) for t in at]
+        # Additive: a check that gives none of these has the same keys as before.
+        extra = {"expected": _clip(str(expected)), "actual": _clip(str(actual)),
+                 "at": [t for t in times if math.isfinite(t)][:MAX_TIMES], "see": _clip(str(see))}
+        self._checks[-1].update({key: value for key, value in extra.items() if value})
         if judged is None and not self._void:
             # A run with a check nobody judged is not a verdict, whether or not the validator
             # goes on to call infrastructure_error() (which replaces this text with its own).
@@ -138,6 +156,8 @@ class Results:
                            else f"check {id} was not judged", "t": None, "events": []}
         verdict = "[NOT JUDGED]" if judged is None else ("[PASS]" if judged else "[FAIL]")
         print(f"{verdict} {title}: {detail}" if detail else f"{verdict} {title}")
+        if judged is False and (expected or actual):
+            print(f"       expected {expected or '(not given)'}, got {actual or '(nothing)'}")
         return judged
 
     def metric(
@@ -164,6 +184,12 @@ class Results:
         step: bool = False,
         bands: list[dict] | None = None,
     ) -> None:
+        """Record one plotted line.
+
+        ``bands`` marks parts of the plot: ``{"from": y, "to": y, "label"}`` shades a range of
+        values, ``{"x0": x, "x1": x, "name"}`` shades a stretch of the x axis, and
+        ``{"y": y, "name"}`` draws a limit line. ``label`` and ``name`` are the same thing.
+        """
         _validate_id("series", id)
         if id in self._series_ids:
             raise ValueError(f"duplicate series id {id!r}")
@@ -180,6 +206,20 @@ class Results:
             "points": xy,
             "bands": list(bands or []),
         })
+
+    def window(self, label: str, start: float, end: float, *, checks: Iterable[str] = (),
+               detail: str = "") -> None:
+        """Name a stretch of virtual time in which the scenario did something to the firmware.
+
+        The report draws the windows on one time axis, marks the timeline rows inside them, and
+        under a failing check names the windows that list it in ``checks`` or that contain its
+        ``at``. State only what the statement or the report may tell the participant.
+        """
+        start, end = float(start), float(end)
+        if not (math.isfinite(start) and math.isfinite(end)) or end < start:
+            raise ValueError(f"window {label!r} must have start <= end, got {start}..{end}")
+        self._windows.append({"label": _clip(str(label)), "start": start, "end": end,
+                              "checks": [str(c) for c in checks], "detail": _clip(str(detail))})
 
     def event(self, t: float, source: str, text: str, level: str = "info") -> None:
         if level not in LEVELS:
@@ -347,6 +387,9 @@ class Results:
             "timeline": self._timeline_view(),
             "logs": [dict(log, tail=list(log["tail"])) for log in self._logs],
         }
+        if self._windows:
+            doc["windows"] = [dict(w, checks=list(w["checks"]))
+                              for w in sorted(self._windows, key=lambda w: (w["start"], w["end"]))[:MAX_WINDOWS]]
         if self._infra is not None:
             doc["infrastructure_error"] = {
                 "text": self._infra["text"],
