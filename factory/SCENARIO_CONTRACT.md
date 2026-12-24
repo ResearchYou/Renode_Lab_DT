@@ -52,6 +52,13 @@ below holds and the evidence is in the branch.
   `infrastructure_error: {text, t, events}` in `results.json`; its report and summary say
   the platform could not judge the run, that it does not count, and what to send the
   instructor (the text and the run id).
+- A run is judged only when it came to its end: Renode ended by itself with exit code 0, the script
+  reached its end marker, and every trusted node logged its own last event. The scenario names those
+  lines. `labkit.completion` decides and the check `run-completes` records it. Not complete is
+  **void** when the platform ended it (time limit, crash, a node that never booted or that the
+  firmware cannot reach) and **failed** when the firmware did (it used up the processor budget, or
+  a node it can reach stopped). The untouched starter passes `run-completes`. A second void run of the
+  same binary is a finding in `results.json` and stays void.
 - Runs offline, within 4 CPU / 4 GiB, in under 5 minutes wall time on a worker.
 - Works the way the platform starts it: `bash -lc "exec /workspace/scripts/entrypoint.sh"`,
   no extra environment, `/workspace/firmware` and `/workspace/renode` read-only (build in
@@ -71,8 +78,16 @@ below holds and the evidence is in the branch.
   round up to 500 us. Any check that compares timestamps of two machines must say which
   clocks it trusts.
 - `emulation RunFor` takes `hh:mm:ss.ffffff`; a bare number is seconds (cz-chain-runfor1).
-- A power cut is `machine Reset` with `macro reset "sysbus LoadELF @<elf>; ..."`: flash is
-  kept, RAM is lost. `LoadELF` loads by **physical** address and zero-fills each segment's
+- `machine Reset` keeps flash **and RAM**; a power cut must destroy the RAM itself, with
+  `Resc.power_cut` or a RAM fill in the reset macro. Shown on Renode 1.16.1, STM32F4: with
+  `macro reset "sysbus LoadELF @<bootloader>; ..."` a `__noinit` word of the application counted on, 1
+  to 2 (sp08-chain-reset). With the running firmware's own ELF in the macro the same word starts at
+  zero (cz-flash-reset, s1-probe-4), because `LoadELF` zero-fills what that ELF covers; that RAM
+  outside its segments survives is inferred, not measured. With a fill of 0xA5 in the macro the word reads `a5a5a5a5` after the cut
+  (sp09-a-trial-cut). The macro also runs on a reset the firmware requests (sp09-a-trial-bad) and on a
+  watchdog reset (s1-probe-4). Renode 1.15.3 and the nRF52840 are not measured. `cpu Reset` keeps
+  the RAM as well.
+- `LoadELF` loads by **physical** address and zero-fills each segment's
   MemSiz, so check every firmware that persists data in flash with `readelf -l`: no LOAD
   segment may have a flash PhysAddr whose MemSiz reaches the persisted sectors. A bare-metal
   `linker.ld` with `.data > RAM AT > FLASH` and a plain `.bss > RAM` gives `.bss` a flash
