@@ -10,6 +10,13 @@ Plant time runs 60x faster than virtual time: **1 virtual second = 1 plant minut
 lasts 30 virtual seconds (half an hour of plant time). Tonight a storm is coming: river
 turbidity will spike and the chlorine analyzer is known to drop off the bus.
 
+## One-screen checklist
+
+- `control_level`: pump on below 1200 mm at 70 %, off above 1800 mm, hold the state between; an `VFD_FAULT_OVERTEMP` stops the pump; an invalid level holds the previous state.
+- `control_chlorine`: PI toward 0.80 mg/L (`Kp 8`, `Ki 12`, base 190 mL/h), output clamped 0..400 mL/h with anti-windup; 180 mL/h fail-safe while `cl_valid` is false; the first valid call after it resets the integrator to 190 mL/h with `dt = 0`.
+- `interlock_turbidity`: close the outlet above 4.00 NTU, reopen only after 2 s below 2.00 NTU; an invalid reading holds the latch and restarts the 2 s timer.
+- `alarms_update`: alarm bits 0..6 (scheduler offline bits 0/5/6 kept) and plant state 2 storm, 3 degraded, 1 normal.
+
 ## Glossary
 
 | Term | Meaning |
@@ -85,6 +92,8 @@ and `alarm-word` (see "Where to start").
 Fill in `control_level`, `control_chlorine`, `interlock_turbidity` and `alarms_update`
 (and `control_init` for any state they need). `control_cycle()` in `actions.c` calls them on
 every reply with a `struct control_inputs` and a `struct control_outputs` (`control.h`).
+`control_cycle` runs once per poll cycle (on every reply of the poll table), and the `now_us`
+passed to `control_chlorine` gives `dt` from the previous valid call (`now_us - cl_last_us`).
 
 ### `control_level(out, in)` — clearwell tank level hysteresis
 
@@ -105,19 +114,26 @@ After an overtemp stop the pump stays off while the level is between the thresho
 clears the hysteresis state); it may start again only when a valid level reading is below
 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.
 
-The tank holds 6 L per mm and starts at 1500 mm; the outflow is 300 L/min until t = 8 s,
-600 L/min during the morning peak 8..16 s and 420 L/min after. Overflow at 2400 mm, dry intake
-at 300 mm. The raw-water chlorine demand also steps up at t = 17 s (the river turns), so a
-fixed dose that held the band earlier drifts out of it: hold 0.80 mg/L with the PI, not with
-a constant. A 0.9 s clean-water slug at 25.8 s lowers that demand, so the residual briefly rises
-above 1.00 mg/L; alarm bit 4 must follow it and the PI must bring it back.
+The tank holds 6 L per mm (level dynamics) and starts at 1500 mm; the outflow is 300 L/min
+until t = 8 s, 550 L/min during the morning peak 8..16 s, 280 L/min in the evening draw-off
+until 28 s and 150 L/min after it. Overflow at 2400 mm, dry intake at 300 mm. Chlorine mixes
+over a fixed 7,750 L clearwell volume with the reaction and mixing rates 30x the virtual-second
+rates: a participant's correct PI settles at 0.80 mg/L (the 20.5..24.5 s settled window reads
+0.80 +/- 0.03 mg/L) because the fixed gains reach and hold the target on this plant, not the
+0.61 mg/L an old slow plant settled at. The raw-water chlorine demand also steps up at t = 17 s
+(the river turns), so a fixed dose that held the band earlier drifts out of it: hold 0.80 mg/L
+with the PI, not with a constant.
+Scripted analyzer faults drive alarm bit 4 and the dose limits: the analyzer over-reports
+chlorine at the start (the PI saturates at 0 mL/h, exercising the clamp and anti-windup) and
+under-reports it after the 17 s demand step (the PI must raise the dose); an invalid level
+input and a second analyzer outage occur later in the run.
 
 ### `control_chlorine(out, in, now_us)` — chlorine dose PI
 
 Residual chlorine in the clearwell must stay in **0.50..1.00 mg/L** (`CHLORINE_BAND_LOW_X100`
 .. `CHLORINE_BAND_HIGH_X100`) for at least 85 % of the run after t = 8 s, never above
 1.50 mg/L, and never below 0.20 mg/L for more than 2 s. `in->cl_x100` is the analyzer reading
-in 0.01 mg/L (1.5 s transport delay); `in->cl_valid` is false while the analyzer is offline or
+in 0.01 mg/L (0.2 s transport delay); `in->cl_valid` is false while the analyzer is offline or
 its status is not valid.
 
 - `in->cl_x100` and `CHLORINE_TARGET_X100` are in 0.01 mg/L (`_x100`) units: the error in
@@ -135,9 +151,16 @@ its status is not valid.
   so the output is `round(190 + 1.6) = 192 mL/h`. One second later, still at `cl_x100 = 60`,
   `dt = 1.0 s`, the integrator becomes `190 + 12.0 * 0.20 * 1.0 = 192.4 mL/h` and the output
   is `round(192.4 + 1.6) = 194 mL/h`.
-- anti-windup (one line): if this call's candidate output `integral_new + Kp * error` would
-  exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous
-  integrator for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.
+- anti-windup: if this call's candidate output `integral_new + Kp * error` would exceed
+  400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator
+  for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.
+
+  ```text
+  integral_new = integral + Ki * error * dt
+  if (integral_new + Kp * error > 400 and error > 0) or (integral_new + Kp * error < 0 and error < 0):
+      integral_new = integral
+  integral = clamp(integral_new, 0, 400);  output = clamp(integral + Kp * error, 0, 400)
+  ```
 - while `in->cl_valid == false` dose the fail-safe **180 mL/h**
   (`CHLORINE_DOSE_FAILSAFE_ML_H`) and **hold the integrator there**: on every call with
   `cl_valid == false` set the integrator to 180 mL/h, set the time of that call so the next
@@ -178,7 +201,7 @@ Fill in `out->alarms` (bits `ALARM_*` in `registers.h`) and `out->state` (`PLANT
 - bit 2 level high — `in->level_valid && in->level_mm > 2200`; bit 3 level low —
   `in->level_valid && in->level_mm < 800`;
 - bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;
-- bit 5 pump fault — `in->pump_valid && in->motor_fault != 0`;
+- bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0` (see `registers.h`);
 - state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3
   (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false (the analyzer is offline or its
   `STATUS` valid bit is clear; `turb_valid` is not the flag for state 3), else 1
@@ -201,7 +224,11 @@ Do not change the HMI write protocol in `actions.c`: one FC 0x10 per second of r
 | F3 | first 2 writes after 14.0 s to unit 2 | exception 0x06 busy | retry >= 50 ms later, no offline alarm, setpoint applied |
 | F4 | 18.0..23.0 s | turbidity storm | close the valve within 500 ms of > 4.00 NTU, alarm bit 1, state 2; reopen only after < 2.00 NTU for 2 s |
 | F5 | first idle moment after 25.0 s | 7 bytes of garbage (EMI burst) | resynchronise on silence, keep polling, next valid request within 500 ms |
-| F6 | 26.0..30.0 s unit 1 | `FAULT_CODE` reports 3 (overtemp) on a scripted reply | stop the pump and set alarm bit 5 while the fault code is reported |
+| F6 | 13.0..15.5 and 27.0..30.0 s unit 1 | `FAULT_CODE` reports 3 (overtemp) on a scripted reply (while the pump is running at 13..15.5 s) | stop the pump while the fault code is reported, set alarm bit 5, keep the pump stopped until the level is below 1200 mm after the fault clears |
+| F7 | 1.5..7.0 s unit 4 | analyzer over-reports chlorine (4.42 mg/L, then 4.99 mg/L) | the PI drives to the 0 mL/h clamp (dose stays in 0..400 mL/h), anti-windup holds the integrator, and the dose returns above 30 mL/h after the over-report ends |
+| F8 | 16.0..17.0 s unit 3 | invalid `LEVEL_MM` input (reads 0) while the pump runs | hold the previous pump state (pump stays on at 70 %) |
+| F9 | 17.0..20.0 s unit 4 | analyzer under-reports chlorine (0.20 mg/L) | the PI raises the dose >= 20 mL/h above its value before 17 s within 10 s |
+| F10 | 25.0..26.0 s unit 4 silent, STATUS invalid 25.5..26.5 s | second analyzer outage while the storm interlock holds | the latch holds the valve closed and restarts its 2 s reopen timer; alarm bit 5/pump rules unchanged |
 
 The two scripted broken frames at 21.0 s and 22.0 s are injected by the fault plan, not by the
 PLC (see "scripted" gaps in the glossary). Most of the fault handling is already in
@@ -221,8 +248,8 @@ build did not fail). From a shell: `./.lab run --image <tag> --firmware . --coll
 `firmware/tests/run.sh` still produces `results.json` and `report.html` (with the compiler or
 test error). `output/logs/n0.log` is your PLC console (useful, never graded); the checks read
 only the trusted nodes' logs. `firmware/tests/run.sh` now runs the frame-layer tests and the
-sample control tests in `test_control.c` (each named after the function it checks); use it as
-the fast loop before spending a twin run.
+sample control tests in `test_control.c` (each named after the function it checks);
+`firmware/tests/` is the fast loop and costs no twin run, so run it before spending a twin run.
 
 ## The checks
 
@@ -238,7 +265,9 @@ when the run ends before that window or the window has no evidence:
 - `register-map` — no request outside the register map (function code, address, value).
 - `hmi-heartbeat` — the HMI heartbeat increments once per virtual second ± 200 ms.
 - `scada-mirror` — the HMI mirror (level ± 20 mm, Cl ± 0.05 mg/L, turbidity ± 0.20 NTU, flow
-  ± 5 %) agrees with plant truth in >= 90 % of 1 s samples.
+  ± 5 %) agrees with plant truth in every 1 s sample (the level register is not compared during
+  the scripted invalid-level window, and the chlorine register is not compared while the
+  analyzer is silent or invalid and for 0.5 s after it).
 - `frame-gap` — no broken frames (`st=SPLIT`) caused by the PLC; the two scripted 21 s / 22 s
   gaps aside.
 - `poll-period` — units 3 and 4: median read interval 200 ms ± 10 %, p95 <= 260 ms (outside F2).
@@ -252,9 +281,10 @@ when the run ends before that window or the window has no evidence:
 - `noise-resync` — after the 25 s EMI burst the next valid request comes within 500 ms and
   polling continues; a run that ends before 25 s fails ("not reached").
 - `level-band` — 800 <= level <= 2200 mm after the 2 s grace; no overflow or dry run.
-- `chlorine-band` — 0.50..1.00 mg/L for >= 85 % of t >= 8 s; never > 1.50; never < 0.20
-  for more than 2 s; and the settled 19..25 s mean is 0.61 +/- 0.015 mg/L (the PI settled on
-  the target, not on the edge of the band).
+- `chlorine-band` — true clearwell chlorine `clt` stays in 0.50..1.00 mg/L for >= 85 % of
+  t >= 8 s; never > 1.50; never < 0.20 for more than 2 s; over the settled 20.5..24.5 s window
+  every sample is within ± 0.03 mg/L of the 0.80 target and the mean is within 0.04 mg/L of
+  0.80 (a loop that settles on 1.00 fails).
 - `dose-response` — the pump's dose (`ds` in the plant truth) reaches at least 20 mL/h above
   its value just before 17 s within the 10 s after the raw-water demand step; a constant dose
   fails it.
@@ -263,12 +293,23 @@ when the run ends before that window or the window has no evidence:
 - `failsafe-dose` — during F2 the applied dose is 180 mL/h within 1 s, and the first dose
   write after the analyzer returns resets the integrator to the 190 mL/h base with `dt = 0`.
 - `alarm-word` — alarm bits 2 (level high), 3 (level low), 4 (chlorine out of band) and 5
-  (VFD pump fault) are set while the condition holds and cleared within 1 s after it;
-  `PLANT_STATE` is 2 during the storm interlock, 3 while degraded, else 1 after start-up; the
-  detail names the first wrong sample (time, bit or state, expected, got, plant truth and
-  limit).
+  (VFD pump fault) are set while the condition holds and cleared within 1 s after it (bit 5
+  follows either the VFD-offline source or a VFD fault code, ORed; bit 4 is not graded while
+  the analyzer is silent or invalid); `PLANT_STATE` is 2 during
+  the storm interlock, 3 while degraded, else 1 after start-up; the detail names the first
+  wrong sample (time, bit or state, expected, got, plant truth and limit).
 - `bus-utilization` — bus traffic is under 50 % of the run time.
 - `pump-cycling` — at most 6 pump starts and no overtemp fault.
+- `dose-clamp` — under the analyzer over-report every dose setpoint write stays in 0..400 mL/h
+  and the saturated setpoint reaches 0 mL/h.
+- `dose-antiwindup` — after the over-report ends the anti-windup-held integrator brings the
+  dose back above 30 mL/h within 0.7 s.
+- `pump-overtemp` — a VFD `FAULT_CODE` 3 reply while the pump is running stops the pump (RUN
+  off and 0 %).
+- `level-invalid-hold` — an invalid level input while the pump is running holds the pump on at
+  70 %.
+- `interlock-invalid` — an invalid analyzer reading while the storm interlock is latched holds
+  the valve closed and restarts the 2 s reopen timer.
 
 ## Where to start
 

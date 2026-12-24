@@ -59,6 +59,11 @@ bool fault_silenced(uint64_t now_us, bool *quiet, bool *done)
     return true;
 }
 
+bool fault_silenced_extra(uint64_t now_us)
+{
+    return enabled(FAULT_F2, F2_UNIT) && now_us >= F2B_FROM_US && now_us < F2B_TO_US;
+}
+
 bool fault_busy_write(uint64_t now_us)
 {
     if (!enabled(FAULT_F3, F3_UNIT) || f3_sent >= F3_WRITES || now_us < F3_AFTER_US) {

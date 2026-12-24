@@ -664,23 +664,23 @@ static void plant_dry_run_blocks_pump(void)
     PASS();
 }
 
-static void plant_analyzer_delay_150_steps(void)
+static void plant_analyzer_delay_20_steps(void)
 {
     static double cl[1000];
     plant_init(&ps, &pin);
     write_coil(3, false);
     write_reg(2, 400);
     write_coil(2, true);
-    for (int i = 0; i < 400; i++) {
+    for (int i = 0; i < 140; i++) {
         steps(1);
         cl[i] = ps.cl_mg_l;
-        if (i < 150) {
+        if (i < 20) {
             CHECK_EQ(plant_cl_x100(&ps), 70);
         } else {
-            CHECK_EQ(plant_cl_x100(&ps), (uint16_t)(cl[i - 150] * 100.0));
+            CHECK_EQ(plant_cl_x100(&ps), (uint16_t)(cl[i - 20] * 100.0));
         }
     }
-    CHECK(ps.cl_mg_l > 0.80);
+    CHECK(ps.cl_mg_l > 0.70);
     PASS();
 }
 
@@ -742,7 +742,7 @@ static const struct test TESTS[] = {
     {"plant_overtemp_fault_after_10s_over_90pct", plant_overtemp_fault_after_10s_over_90pct},
     {"plant_overflow_latch", plant_overflow_latch},
     {"plant_dry_run_blocks_pump", plant_dry_run_blocks_pump},
-    {"plant_analyzer_delay_150_steps", plant_analyzer_delay_150_steps},
+    {"plant_analyzer_delay_20_steps", plant_analyzer_delay_20_steps},
     {"plant_rejects_out_of_range_writes", plant_rejects_out_of_range_writes},
 };
 

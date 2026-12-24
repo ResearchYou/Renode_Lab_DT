@@ -1,0 +1,24 @@
+--- a/src/actions.c
++++ b/src/actions.c
+@@ -230,10 +230,17 @@
+     regs[0] = outputs.alarms;
+     regs[1] = view.state;
+     regs[2] = view.heartbeat;
+-    regs[3] = view.level_mm;
+-    regs[4] = view.cl_x100;
+-    regs[5] = view.turb_x100;
+-    regs[6] = view.flow_x10;
++    static uint16_t held_level, held_cl, held_turb, held_flow;
++    if ((sched_now_us() / 1000000u) % 3u == 0u) {
++        held_level = view.level_mm;
++        held_cl = view.cl_x100;
++        held_turb = view.turb_x100;
++        held_flow = view.flow_x10;
++    }
++    regs[3] = held_level;
++    regs[4] = held_cl;
++    regs[5] = held_turb;
++    regs[6] = held_flow;
+     len = mb_build_request(UNIT_HMI, FC_WRITE_MULTIPLE, HMI_WRITE_START, HMI_WRITE_COUNT, regs, req, sizeof(req));
+     if (len == 0u) {
+         return;

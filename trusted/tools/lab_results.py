@@ -36,7 +36,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "poll-coverage": ("functional", 1, "Every unit is polled at >= 90% of its scheduled rate"),
     "register-map": ("functional", 1, "No request outside the register map"),
     "hmi-heartbeat": ("functional", 1, "The HMI heartbeat advances once per second +- 200 ms"),
-    "scada-mirror": ("functional", 2, "The HMI mirror agrees with plant truth in >= 90% of samples"),
+    "scada-mirror": ("functional", 2, "The HMI mirror agrees with plant truth in every 1 s sample"),
     "frame-gap": ("timing", 2, "No broken frames caused by the PLC"),
     "poll-period": ("timing", 1, "Units 3 and 4 are polled every 200 ms (p95 <= 260 ms)"),
     "response-timeout": ("timing", 1, "During F2 retries are spaced 50..200 ms"),
@@ -52,7 +52,41 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "alarm-word": ("safety", 2, "Alarm bits 2-5 and plant state follow the plant truth"),
     "bus-utilization": ("efficiency", 1, "Bus traffic is under 50% of the run time"),
     "pump-cycling": ("efficiency", 1, "At most 6 pump starts and no overtemp fault"),
+    "dose-clamp": ("safety", 2, "Dose setpoint clamped to 0..400 mL/h under analyzer over-report"),
+    "dose-antiwindup": ("safety", 2, "Anti-windup holds the integrator through dose saturation"),
+    "pump-overtemp": ("safety", 2, "VFD overtemp reply stops the running pump"),
+    "level-invalid-hold": ("safety", 2, "Invalid level sample holds the pump state"),
+    "interlock-invalid": ("safety", 2, "Invalid analyzer reading holds the storm interlock latch"),
 }
+# Checks the untouched starter passes (measured on aql14-starter); keep in step with
+# `baseline:` in scenario.yaml.
+STARTER_BASELINE: list[str] = []
+
+# Report timeline: every scripted fault window with the ids of the checks that read it (P4).
+FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
+    (1.5, "F-analyzer over-report", "analyzer reports 4.42/4.99 mg/L, 1.5..7.0 s",
+     "scada-mirror chlorine-band alarm-word dose-clamp dose-antiwindup"),
+    (5.0, "F1 corrupt reply", "first unit-1 reply after 5.0 s",
+     "corrupt-frame-rejected crc-valid scada-mirror"),
+    (9.0, "F2 analyzer silence", "9.0..12.0 s",
+     "response-timeout offline-detected failsafe-dose poll-coverage poll-period alarm-word scada-mirror"),
+    (13.0, "F6a VFD overtemp", "13.0..15.5 s while pump running",
+     "alarm-word pump-overtemp level-band scada-mirror"),
+    (14.0, "F3 busy writes", "first 2 dose writes after 14.0 s",
+     "busy-retry register-map scada-mirror"),
+    (16.0, "invalid level", "LEVEL_MM 0, 16.0..17.0 s",
+     "level-invalid-hold scada-mirror alarm-word level-band"),
+    (17.0, "analyzer under-report", "analyzer reports 0.20 mg/L, 17.0..20.0 s",
+     "dose-response alarm-word scada-mirror chlorine-band"),
+    (18.0, "F4 turbidity storm", "18.0..23.0 s",
+     "turbidity-interlock alarm-word level-band chlorine-band scada-mirror"),
+    (25.0, "F5 EMI burst", "first idle moment after 25.0 s",
+     "noise-resync crc-valid frame-gap"),
+    (25.0, "F2b analyzer silence", "replies silent 25.0..26.0 s, STATUS invalid 25.5..26.5 s",
+     "interlock-invalid turbidity-interlock alarm-word scada-mirror chlorine-band offline-detected"),
+    (27.0, "F6b VFD overtemp", "27.0..30.0 s",
+     "alarm-word scada-mirror pump-cycling"),
+]
 LOG_ID = "logs"
 
 
@@ -98,6 +132,8 @@ def main() -> int:
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=args.level)
+    if hasattr(results, "baseline"):
+        results.baseline(STARTER_BASELINE)
     results.run_info(level=args.level)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
@@ -140,6 +176,8 @@ def main() -> int:
     host_log = args.output / "host_tests.log"
     if host_log.is_file():
         results.log("host tests", host_log)
+    for t, source, window, checks in FAULT_WINDOWS:
+        results.event(t, source, f"{window}; checks: {checks}")
     # Written to stderr so the stdout of the run is exactly the plc_report lines.
     with contextlib.redirect_stdout(sys.stderr):
         return results.write(args.output)

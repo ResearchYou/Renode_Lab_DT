@@ -159,7 +159,7 @@ static enum mb_exc tank_read_input(void *ctx, uint16_t addr, uint16_t *val)
     ARG_UNUSED(ctx);
     switch (addr) {
     case 0u:
-        *val = plant_level_mm(plant);
+        *val = plant_level_input(plant);
         return MB_EX_NONE;
     case 1u:
         *val = plant_tank_temp_x10(plant);
