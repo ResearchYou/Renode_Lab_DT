@@ -1,9 +1,11 @@
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "trusted" / "tools"), str(ROOT / "trusted" / "native")]
 
 
 @pytest.fixture(scope="session")
@@ -26,3 +28,30 @@ def hostfly(tmp_path_factory):
         return fly
 
     return build
+
+
+@pytest.fixture(scope="session")
+def host_suite(tmp_path_factory):
+    """host_suite(tree, seed, *cflags) -> rows of suite.measure, without the sandbox."""
+    import mutants
+
+    work = {}
+
+    def run(tree, seed=1, *cflags):
+        key = (str(tree), cflags)
+        if key not in work:
+            work[key] = tmp_path_factory.mktemp("suite")
+        return mutants.host_suite(Path(tree), work[key], seed, cflags)
+
+    return run
+
+
+@pytest.fixture(scope="session")
+def mutant(tmp_path_factory):
+    """mutant(name) -> firmware tree with that patch applied."""
+    import mutants
+
+    def make(name):
+        return mutants.make(name, tmp_path_factory.mktemp("mutants") / name)
+
+    return make
