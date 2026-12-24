@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 06:17 (relay time).
+Last update: 2026-12-24 06:28 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,7 +65,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| hc12 HALO: bug B3 has its effect again | metered `deepseek/deepseek-flash` | `1bea5fb7-be18-4b00-beff-e88675056d7d` | 05:16 | 150 min, 14 runs | `~/lab-reports/20261224/briefs/w11-hc12.txt`, `~/lab-reports/20261224/hc12.md` |
 | vg03 VanGate: four unexercised requirements, lost frame, UDS tester and server | FEP | `ce77c3f3-d7ed-4adb-b949-60706a6b3949` | 05:58 | 230 min, 110 runs (one run at a time until 07:30) | `w11-vg03.txt`, `~/lab-reports/20261224/vg03.md` |
 | ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
 | sp09 SkyPatch: reference station (journal, trial boot, rollback, update over the radio, winter without the raider) | FEP | `8e0c23d1-c7d2-42c1-9f78-a5ef484c349e` | 06:16 | 230 min or 10:40, 60 runs | `w12-sp09.txt`, `~/lab-reports/20261224/sp09.md` |
@@ -82,7 +81,9 @@ Cluster jobs without a worker (detached scripts on the relay, results in `done.t
   seed 1) and `~/lab-runs/ps09s/` (reference: seeds 4 and 23 pass, 5, 7, 9, 11 fail
   `production` with the same line; seed-7 logs in `runs/ref7-logs/output/pg/`).
 
-sp08 is done and pushed (skypatch 536b20f, boot chain proven; ledger).
+sp08 is done and pushed (skypatch 536b20f, boot chain proven; ledger). hc12 is done and
+pushed (`halo/recovered` 2ab4e44, images `hc12-l1`/`hc12-l2`, surfaces `halo-hc12-l1`/`-l2`);
+no worker is on the metered provider now.
 
 Next on the engine (six streams at most, personas and workers together):
 - workers, briefs ready in `~/lab-reports/20261224/briefs/`:
@@ -95,7 +96,7 @@ Next on the engine (six streams at most, personas and workers together):
   /workspace/firmware/tests && make && ./test_sample`; dry run passed), AquaLine 4
   (`aql13c`, surface `aqualine-aql13c`), VoltChain 1 (`bms09k`), QuakeNet 2 (`qn07`),
   GhostTag 13 (`gt19`), PressGuard 1 (`ps09b`, surface `pressguard-ps09b`, only after the
-  seed-7 failure is understood), HALO 3 (after hc12).
+  seed-7 failure is understood), HALO 3 (`hc12-l1`, `hc12-l2`).
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to

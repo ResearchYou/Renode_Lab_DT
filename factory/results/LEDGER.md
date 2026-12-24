@@ -1981,3 +1981,27 @@ Probe at 06:05: 0.2 s with two sessions and two workers, so Cristian Neagu and D
 were added at 06:09. Andrei Ionescu passed in his fourth run (10, 13, 13, 14 of 14; 127 of
 180 minutes, no hint); Ana Georgescu at 10 of 14 after three runs, one hint taken.
 
+### hc12 review: bug B3 has its effect again; accepted, `halo/recovered` promoted to 2ab4e44 (06:28)
+
+Worker on the metered provider, 05:16 to 06:19, 2 builds and 11 runs. Starter `params_crc()`
+computes its 512 bytes on demand again (2ab4e44). Worker's goal check: reference 11 of 11
+at both levels (p99 0.6 ms, max 0.9 ms); starter fails `hk-deadline hk-latency` at level 1
+and those plus `dump-log no-safe-mode` at level 2; matrix 19 of 19 with `persona_min` and
+`starter_no_lock` back at their e99d821 rows. Against e99d821 the table differs only by the
+four calibration rows added in hc10 and by `raw_science` (now `hk-deadline science uplink`,
+was `science`; changed in hc10 and not explained anywhere: backlog, a mutant killed by
+unrelated checks is a symptom to read).
+
+Reviewer runs (`~/lab-runs/hc12rv/`, images `hc12-l1`, `hc12-l2`): `persona_min` at level
+2 exit 1, `hk-deadline` (frames 741 by 6.8 ms, 941 by 2.0 ms) and `hk-latency` (p99 1.0,
+max 6.8 ms), identical to the worker's run; at level 1 exit 1, **one** late frame (941 by
+2.0 ms, max 2.0 ms against the 1.8 ms limit). So at level 1 a participant who fixed B1 and
+B2 is told about B3 by one frame out of 990: the detail line names it, but the margin over
+the limit is 0.2 ms and nobody has swept the phase for HALO. My third variant (persona_min
+with the reference's uplink thread) did not build (my mix of files), no verdict from it.
+
+Metered balance after sp08 and hc12: read at the next check-in (3.08 USD at 06:02).
+Persona images: `hc12-l1`, `hc12-l2` (surfaces being extracted, hint ladders synced: level 1
+hints 1-8, level 2 all 15). Next HALO task (hc13): phase sweep of the reference and of
+`persona_min` at both levels, the `raw_science` row, labkit baseline declaration.
+
