@@ -173,9 +173,17 @@ new level 1 (206 lines) about 160.
 A pilot with human students is the only way to turn the difficulty and time estimates in the
 manifests into measurements.
 
-`[CITE: validity of LLM-simulated human participants]`
-`[CITE: SUS benchmark studies]`
-`[CITE: usability problem discovery and number of participants]`
+The literature supports these limits. Simulated participants suit exploration, and claims about people
+need validation against people [@hullman2026human]. Their questionnaire answers are more uniform
+than those of humans [@lukauskas2026plausible], [@li2025chatgpt], and models told to be weak still do not
+share the limits of students [@li2026can]. There is counter-evidence for the *order* of difficulty
+[@acquaye2026take], [@xiao2024llms], which this study cannot use without human data.
+
+Studies with people have a mean SUS of about 70, and fewer than 5 % of them a mean below 50
+[@bangor2009determining]. The means here (70.7 and 39.2) must not be read against that benchmark,
+because no validation of the scale with simulated respondents was found. The usual estimates of how many
+participants find how many problems assume independent sessions [@schmettow2012sample] and vary widely
+even with people [@faulkner2003beyond]; sessions with one model are not independent.
 
 ## 6. Where the persona sources disagree
 

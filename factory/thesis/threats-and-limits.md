@@ -61,5 +61,15 @@ State of 24 December 2026. The details and sources are in [method.md](method.md)
 3. One scenario flashed to a real STM32F4 board to compare timing and flash behaviour.
 4. Random draws, enough of them for a stated failure rate, for each reference.
 
-`[CITE: threats to validity in software engineering experiments]`
-`[CITE: fidelity of full-system emulation against hardware]`
+## Literature on these threats
+
+The main threat is one of construct validity: whether the indicator represents the concept
+[@sjoberg2023improving]. A killed mutant, a persona's pass and a questionnaire score are each
+indicators of something narrower than a fair grader, a clear statement and a usable lab.
+
+On emulation, fidelity ranges from cycle and register accurate to module level, and peripherals are the
+weak point [@wright2021challenges]. Emulation tools fail on most firmware they were not prepared for
+[@li2026sok], and teachers report that simulated hardware is more orderly than real hardware
+[@koniarik2022experience].
+
+`[CITE: general classification of threats to validity in software engineering experiments]`
