@@ -1,6 +1,6 @@
 > **This session runs the level named in `LEVEL.md`, the file next to this one.** `CONFIG_HALO_LEVEL` in `prj.conf` shows the level and cannot change it.
 >
-> **What this level asks and where to look first.** The level 1 starter fails `hk-deadline` and `hk-latency`; the level 2 starter fails those two plus `dump-log` and `no-safe-mode`.
+> **What this level asks and where to look first.** The level 1 starter fails `hk-deadline` and `hk-latency`; the level 2 starter fails those two plus `uplink`, `dump-log` and `no-safe-mode`.
 > Every check must pass, and the report's per-window latency table is the first place to look.
 
 # HALO-7 flight computer: real-time clinic
@@ -15,7 +15,7 @@ Your job is to fix the flight software before HALO-7 launches and prove the fix 
 
 ## Hardware and bench
 
-Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.1 virtual seconds; the bench's virtual clock is the firmware's clock.
+Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.1 virtual seconds. Each board counts its own uptime in that virtual time, and the two can be up to about 100 ms apart by the end; every deadline is measured on the BC's clock.
 
 | Node | Role | Firmware | UARTs |
 |---|---|---|---|
@@ -89,7 +89,7 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 | Science blocks | 258 in the plan: 8 blocks every 200 ms from 0.5 to 1.9 s, 200 blocks every 20 ms from 2.0 to 6.0 s, 50 blocks every 20 ms from 8.0 to 9.0 s |
 | ACK limit | 50 ms after its CMD |
 | DUMP_LOG | returns within 1.0 s of the request |
-| TRACE | reply to the request at 9.5 s |
+| TRACE | one reply for each request, with the last 64 events |
 
 The plan differs by level:
 
@@ -144,7 +144,7 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the command script and the second science pass arrive on the plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `uplink`, `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
 
 ## The eleven checks and scoring
 
@@ -201,7 +201,7 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 | Renode | The emulator that runs both STM32F4 boards and their UART hubs. |
 | Zephyr | The real-time operating system the firmware is built with (version 4.4.1). |
 | Virtual time | The emulated clock of the Renode machines. A run lasts 10.1 virtual seconds, which takes wall time on the cluster. |
-| Fixed tick | Both firmwares use a non-tickless 2 kHz Zephyr tick so their clocks do not drift apart in Renode; sleeps round up to 500 us. |
+| Fixed tick | Both firmwares use a non-tickless 2 kHz Zephyr tick, which keeps their clocks within about 100 ms of each other over a run; sleeps round up to 500 us. |
 | Thread priority | Zephyr scheduling priority; a lower number runs first. |
 | ISR | Interrupt service routine: code that runs when a UART interrupt arrives, preempting threads. |
 | Context switch | A change of which thread or ISR is running, recorded in the trace. |
