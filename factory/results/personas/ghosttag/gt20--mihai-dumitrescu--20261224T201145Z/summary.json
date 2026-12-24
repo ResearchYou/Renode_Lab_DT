@@ -1,0 +1,218 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt20--mihai-dumitrescu--20261224T201145Z",
+  "persona": {
+    "id": "mihai-dumitrescu",
+    "name": "Mihai Dumitrescu",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt20",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 480,
+  "minutes_at_pass": 164.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 53,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 334999,
+        "output": 2986,
+        "reasoning": 8021
+      },
+      "wall_seconds": 108.8,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 42,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 209582,
+        "output": 1758,
+        "reasoning": 1228
+      },
+      "wall_seconds": 21.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 136,
+      "minutes": 77.7,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 523685,
+        "output": 7312,
+        "reasoning": 4670
+      },
+      "wall_seconds": 66.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 12,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 393259,
+        "output": 1231,
+        "reasoning": 1663
+      },
+      "wall_seconds": 3459.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T20:15:19Z",
+      "minute": 164.57,
+      "wall_seconds": 3436.7,
+      "queue_seconds": 3326.2,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 110.54,
+      "memory_peak_bytes": 1684779008,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T20:13:11Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T20:13:20Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T20:13:43Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T20:14:39Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-24T20:14:50Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "started": "2026-12-24T20:15:05Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 1461525,
+    "output": 13287,
+    "reasoning": 15582
+  },
+  "wall_seconds": 3656.3,
+  "queue_seconds_total": 3326.2,
+  "feedback": {
+    "persona_id": "mihai-dumitrescu",
+    "finished": true,
+    "minutes_spent": 198,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      1,
+      5,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first journal edit came to 182 typed lines, over the 140-line hard allowance, and check refused to start until I trimmed it and moved next_payload to the next block",
+        "minutes": 10,
+        "resolved_by": "check allowance message and typing-left"
+      },
+      {
+        "what": "gcc -Werror=maybe-uninitialized rejected best_key in ghost_state_boot",
+        "minutes": 5,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch",
+      "uncertain slot",
+      "torn body",
+      "erased tail"
+    ],
+    "best_moment": "All 64 SipHash vectors and the worked 28-byte packet passed on the first check run.",
+    "worst_moment": "run-twin sat busy for 55 minutes after the sample suite was already green.",
+    "suggestions": [
+      "Show the typed-line count and block cost before a large edit is submitted, not only when check or run-twin runs.",
+      "Make the TODO stubs return a distinct not-implemented code instead of -1, which the test reports as GHOST_ERR_STORAGE and looks like a storage bug.",
+      "Show a live queue or wait status for run-twin so a long wait is distinguishable from a hang.",
+      "Add a short note near the top of ghost_protocol.c about the block typing allowance and that deleting or moving code is free."
+    ],
+    "quote": "It is a dense but well-specified lab: the SipHash checkpoints and worked packet let you build it piece by piece with fast native feedback, and the fleet validation at the end is worth the wait."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}
