@@ -9,6 +9,7 @@
 #   lab build SRC_DIR --image NAME:TAG [--dockerfile docker/Dockerfile] [--target T] [--build-arg K=V]
 #   lab run --image NAME:TAG [--firmware DIR] [--out DIR] [--id ID] [--cpu 2] [--mem 3Gi]
 #           [--timeout 1800] [--env K=V] [--collect /workspace/output] [--cmd 'shell command'] [--node k8s-worker1]
+#           [--previous RESULTS.json]             earlier results the report compares with (labkit 1.3.0 or newer)
 #   lab batch --image NAME:TAG --rows ROWS.tsv --pack DIR --id ID --out DIR [--env K=V] [--cpu 2]
 #           [--mem 3Gi] [--row-timeout 900] [--timeout N] [--parallel 1] [--cmd 'shell command']
 #           [--full-output] [--node N]            many firmware rows, one after the other, in one pod
@@ -127,7 +128,7 @@ pack_firmware() {
 }
 
 cmd_run() {
-    local image="" fw="" out="" id="" args=()
+    local image="" fw="" out="" id="" previous="" args=()
     while [ $# -gt 0 ]; do
         case "$1" in
             --image) image="$2"; shift 2 ;;
@@ -136,6 +137,7 @@ cmd_run() {
             --id) id="$2"; shift 2 ;;
             --cpu|--mem|--timeout|--env|--collect|--node|--firmware-path) args+=("$1" "$2"); shift 2 ;;
             --cmd) args+=(--cmd "$2"); shift 2 ;;
+            --previous) previous="$2"; shift 2 ;;
             --keep) args+=(--keep); shift ;;
             *) die "unknown run option $1" ;;
         esac
@@ -159,6 +161,11 @@ cmd_run() {
         retry255 scp -q "${SSH_OPTS[@]}" "$tgz" "$HOST:/srv/lab/runs/_uploads/$id.tgz"
         rm -f "$tgz"
         args+=(--firmware-tar "/srv/lab/runs/_uploads/$id.tgz")
+    fi
+    if [ -n "$previous" ]; then
+        [ -f "$previous" ] || die "previous results not found: $previous"
+        retry255 scp -q "${SSH_OPTS[@]}" "$previous" "$HOST:/srv/lab/runs/_uploads/$id.previous.json"
+        args+=(--previous "/srv/lab/runs/_uploads/$id.previous.json")
     fi
     # LAB_OWNER (set by the worker launcher) labels the job, so `lab gc --owner` can remove
     # whatever a dead worker left running.

@@ -387,3 +387,47 @@ def test_a_run_that_fits_nowhere_waits_although_the_quota_has_room(monkeypatch) 
     assert module.placement_shortfall(pods[:-1], "2", "3Gi") is None
     # A run pinned to a worker never counts on the control-plane node.
     assert "workers' share" in module.placement_shortfall(pods[:-1], "2", "3Gi", node="k8s-worker1")
+
+
+def test_previous_results_are_named_in_the_environment_only_when_given() -> None:
+    module = load()
+
+    def env(**extra) -> dict:
+        pod = module.job_manifest(manifest_args(**extra), "img", False)["spec"]["template"]["spec"]
+        return {item["name"]: item["value"] for item in pod["containers"][0]["env"]}
+    assert env(previous="/srv/lab/runs/_uploads/r1.previous.json")["LAB_PREVIOUS_RESULTS"] == "/lab/previous-results.json"
+    assert "LAB_PREVIOUS_RESULTS" not in env(previous="")
+
+
+def test_previous_results_travel_in_the_configmap_or_are_left_out(monkeypatch, tmp_path) -> None:
+    import json
+    import types
+
+    module = load()
+    monkeypatch.setattr(module, "RUNS", tmp_path)
+    monkeypatch.setattr(module, "wait_for_quota", lambda *a, **k: (0.0, None))
+    monkeypatch.setattr(module, "lab_pods", lambda: [])
+    created = []
+
+    class Stop(Exception):
+        pass
+
+    def kubectl(*args, input_text="", **kwargs):
+        if args[0] == "create":
+            created.append(json.loads(input_text))
+            if created[-1]["kind"] == "Job":
+                raise Stop
+        return types.SimpleNamespace(stdout="", returncode=0)
+    monkeypatch.setattr(module, "kubectl", kubectl)
+    previous = tmp_path / "previous.json"
+    for text, sent in (('{"checks": []}', True), ("x" * module.CONFIGMAP_LIMIT, False)):
+        previous.write_text(text)
+        created.clear()
+        args = manifest_args(image="img", firmware_tar="", previous=str(previous), collect=[])
+        try:
+            module.run_job(args)
+        except Stop:
+            pass
+        config, job = created
+        assert (config["data"].get(module.PREVIOUS_NAME) == text) is sent
+        assert ("LAB_PREVIOUS_RESULTS" in json.dumps(job)) is sent

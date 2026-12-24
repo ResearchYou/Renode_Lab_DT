@@ -25,6 +25,27 @@ python3 factory/personas/session.py start --persona factory/personas/library/ioa
   --sessions-root ~/lab-sessions --results-dir factory/results/personas/ghosttag
 ```
 
+## Before a round: the preflight
+
+`session.py start` first runs [preflight.py](preflight.py) and stops with exit code 2, one sentence per reason, before any
+model call and before it creates a session. Ask it alone with
+
+```bash
+~/lab-sessions/venv/bin/python -m factory.personas.preflight --image renode-lab/ghosttag:gt20
+```
+
+It wants the image tag that `results/registry.json` names, no open gate item among (b) evidence table, (c) mutants,
+(i) sandbox and (j) end of the run (the code says why these, and which statuses), and on disk under `~/lab-runs` a
+reference run that passed and a starter run that failed as `baseline` declares, both of the newest build (digest) of the
+tag. Run directories are recognised by `ref`, `reference` or `starter` in their name, batch rows by their label; a run
+counts only if it used the image's own entrypoint. Regenerate the registry (`factory/bin/registry`) first: the
+preflight judges the facts in that file, and the file does not say which commit an image was built from.
+
+`--pilot "reason"` runs a round that the preflight refuses. The reason and what was refused go into every
+`summary.json` and above the round's numbers in the round table: a pilot is not a result. A dry run is not checked.
+
+## Pace and budget
+
 Persona files give their typing pace per 20 minutes; longer blocks scale it. Each block has a hard
 allowance of twice the block's pace typed lines (new or rewritten; deleting and moving code is
 free). `typing-left` on the persona's PATH prints the typed lines so far, the allowance and the
@@ -70,7 +91,12 @@ Sessions started before 2026-12-23 18:30 have no `private/plan.json` and cannot 
   log without lab markers (whole up to 300 lines, else the first 60 and last 200; every log is
   saved whole in the workspace as `logs/run-NN.log` or `logs/check-NN.log`), the check list
   and `output/report.html`. Platform failures are
-  refunded. `run-twin --last` says when the firmware changed since that run. `hint N` takes a
+  refunded. From the second run on, `lab run --previous` takes along the session's last judged results (cut to what the
+  kit compares, `private/runs/rNN/previous-results.json`), read from the harness's archive and never from the
+  workspace; the report then says what changed. If the runner refuses the file, the run is tried again without it.
+  A void run (exit code 3 or `"void": true`) costs no run. The harness counts void attempts per binary
+  (`firmware.sha256` in the results, else the source tree) in `private/state.json`: after three it stops retrying and
+  refuses that firmware until it changes. A run the firmware itself ended (`run-completes` failed) counts as failed. `run-twin --last` says when the firmware changed since that run. `hint N` takes a
   hint by topic (titles from `## Hint N: title` headings, listed in the brief); repeating a
   taken hint is free. `check` runs `--check-cmd` in the scenario image (1 CPU, ~5 s), costs no
   run and no minutes, and is capped per block (`--max-block-checks`, default 6).
@@ -89,18 +115,20 @@ they cost, runs with check progress, timings, `minute` (charged minutes when the
 the parsed feedback and the SUS score. The summary adds `minutes_budget`,
 `minutes_at_pass` (charged minutes at the start of the passing run, `null` if never passed),
 `passed_in_budget` (true only when that minute is at or before the budget), `overrun_minutes`,
-`blocks_rejected` and `queue_seconds_total`. Old summaries without these fields still load in
+`blocks_rejected`, `queue_seconds_total`, `void_runs`, `preflight` (the whole record, with the gate's item
+states), `pilot` (the reason or `null`) and `image_digests` (the builds the runs used). Old summaries without these fields still load in
 [round_table.py](round_table.py); rejected blocks print in "Lines per block" with `!`, explained
 in a footnote under the table.
 
 Report a round from the table:
 
 ```bash
-python factory/personas/round_table.py factory/results/personas/<scenario>
+python factory/personas/round_table.py factory/results/personas/<scenario> --tag <image tag>
 ```
 
 It prints one row per session (persona, end reason, passed in budget, minutes at pass, checks
-per run, lines per block, hints, SUS) and each session's progress curve as `minute:checks`
+per run, lines per block, hints, SUS, typed lines, first-run pass, void runs, image digest, gate, pilot), the red team in
+a table of its own, warnings (a pilot; a level everybody passed at the first run; a red-team pass) and each session's progress curve as `minute:checks`
 pairs. State pass in budget and pass at all separately, and give the median minutes at pass
 per persona kind (expert/novice) next to the counts; do not report a single pass count that
 hides passes after the planned budget.
@@ -113,7 +141,6 @@ where they split, the statement is ambiguous.
 ## Tests
 
 ```bash
-./.lab run --image renode-lab/pytest:py3.12 --firmware factory/personas --firmware-path /work \
-  --cpu 2 --mem 2Gi --id persona-tests --cmd 'cd /work && python3 -m pytest -q -p no:cacheprovider tests'
+~/lab-sessions/venv/bin/python -m pytest -q factory/personas
 ```
 The tests use a fake `lab` and a scripted fake launcher; they never call a model or the cluster.
