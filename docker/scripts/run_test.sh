@@ -5,6 +5,9 @@
 #
 # This script prints no verdict. The evidence is in /workspace/output/renode.log (the mock
 # host) and in /tmp/yk-run, which is made here, after the participant's build has ended.
+#
+# YK_POWER_ON=00:00:00.100000 shortens each of the three power-ups from 1 s. It measures how
+# much of the second a firmware uses (docs/INSTRUCTOR.md, "Limits and margins").
 set -uo pipefail
 
 SEED="$1"
@@ -18,11 +21,13 @@ rm -rf "$RUN_DIR"
 mkdir -m 0700 "$RUN_DIR" || exit 3
 rm -f "$UART_FILE" "$OUTPUT_DIR/renode.log"
 : > "$RUN_DIR/flash_cr.log"
+sed "s/RunFor \"00:00:01\"/RunFor \"${YK_POWER_ON:-00:00:01}\"/" \
+    /workspace/renode/run_test.resc >"$RUN_DIR/run.resc" || exit 3
 python3 /workspace/harness/token_script.py --seed "$SEED" --out "$RUN_DIR" || exit 3
 
 echo "=== Running STM32F4 mock HID token scenario in Renode (seed $SEED) ==="
 timeout -k 10 "$RENODE_TIMEOUT" renode --disable-xwt --console \
-    /workspace/renode/run_test.resc >"$RUN_DIR/console.log" 2>&1
+    "$RUN_DIR/run.resc" >"$RUN_DIR/console.log" 2>&1
 echo "renode exit code $?"
 
 echo ""
