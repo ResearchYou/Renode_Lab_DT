@@ -28,7 +28,8 @@ struct ota_verify_result {
 };
 
 /* Verify the slot image at img (capacity bytes) for slot A/B; the image's security_counter
- * must be >= min_counter (else OTA_RESULT_DOWNGRADE after the signature check passes). */
+ * must not be lower than min_counter (equal is accepted; v2-bad carries counter 2 like v2;
+ * lower gives OTA_RESULT_DOWNGRADE after the signature check passes). */
 int ota_verify_mem(const uint8_t *img, size_t capacity, uint8_t slot, uint32_t min_counter,
                    struct ota_verify_result *out);
 

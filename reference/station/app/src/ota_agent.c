@@ -155,14 +155,18 @@ static void handle_offer(const struct sp_offer *o)
     if (sess.active && sess.image_id == o->image_id) {
         return; /* already receiving this image */
     }
+    /* Spec-owner decision: a station ignores offers while a trial is pending or an update
+     * reset is pending; wait for the trial reset/confirm before touching either slot. */
     if (reset_pending ||
         (g_boot_state.trial != 0u && g_boot_state.pending_slot == running)) {
-        return; /* wait for the trial reset/confirm before touching either slot */
+        return;
     }
     if (o->slot != inactive) {
         send_result(o->image_id, SP_RESULT_WRONG_SLOT);
         return;
     }
+    /* Spec-owner decision: the counter must not be lower than the stored one (equal is
+     * accepted; v2-bad carries counter 2 like v2). */
     if (o->security_counter < g_boot_state.security_counter) {
         send_result(o->image_id, SP_RESULT_DOWNGRADE);
         return;
