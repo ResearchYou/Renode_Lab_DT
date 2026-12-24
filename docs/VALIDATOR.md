@@ -3,7 +3,8 @@
 `trusted/tools/run_segments.sh SEED --serial` leaves its work directory (`PG_WORK`, default
 `/tmp/pg`) with `P/dump`, `N/dump` and `E/dump`: each holds `plan.jsonl` and the nodes' USART2
 logs (`n2.log` plant, `n3.log` network in N, `n4.log` HMI in P and N, `n0.log`/`n1.log` channels).
-`run_segments.sh` also runs the native host test gate and writes its trusted count to
+In a graded run `trusted/tools/participant.py` ran before it, built the channel firmware and the
+host suite as another user (docs/INSTRUCTOR.md, "The order of a run") and left
 `$PG_WORK/native_suite.log` (`NATIVE_SUITE passed=<n> failed=<n> rc=<n>`). The validator reads
 that tree, computes all 15 SPEC section 7 checks, and writes labkit `results.json` +
 `report.html`:
@@ -22,9 +23,9 @@ labkit from `/opt/labkit`.
 Trusted nodes and tools only (plant n2, operator table, run scripts); the participant's and
 reference safety controllers are not touched:
 
-- `native_suite.log`: `NATIVE_SUITE passed=<n> failed=<n> rc=<n>` — written by
-  `run_segments.sh` from the host `tests/Makefile` (`test_gate`) of the channel app under
-  `CH_DIR` (the reference firmware has one); not a line printed by firmware.
+- `native_suite.log`: `NATIVE_SUITE passed=<n> failed=<n> rc=<n>`, written by the suite's own
+  process (`trusted/native/suite.py`), which holds no participant code: the modules answer calls
+  through a pipe from a process of another user.
 - n2 `IO <t_us> tx_input conn=A|B inputs=<hex> seq=<n>` — each INPUT word change the IO block
   sends (for `curtain-share`).
 - n2 `IO <t_us> conn=A|B outputs=<hex> seq=<n>` — each accepted OUTPUT word change (for
@@ -44,7 +45,7 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 
 | Id | Group | Weight | Evidence and pass condition |
 | --- | --- | ---: | --- |
-| `native-suite` | build (gate) | 10 | `native_suite.log`: `rc=0`, `failed=0`, `passed>0` from the host native suite run by `run_segments.sh`. Failure names `native suite at 0.000 s: passed=.. failed=.. rc=..`. |
+| `native-suite` | build (gate) | 10 | `native_suite.log`: `rc=0`, `failed=0`, `passed>0`. A red suite ends the run before the emulation; the other checks are "not run" (`PG_KEEP_GOING=1` emulates anyway, for mutation runs). |
 | `boot-ready` | functional | 2 | P and N `PG_HMI_STATUS`: both channels report state IDLE (1) within 2.0 s of boot (or of a reset in the first 2 s). |
 | `production` | functional | 6 | `check_operator.check_operator(P)`: plan events present or skipped with a reason, O2 never skipped, >= 3 `stroke_done` in P; no mid-travel stop (`PLANT` v goes to 0 between TDC and BDC after moving) outside a planned cause (O2 break, O5/O6/O7/O8/A1, F1-F8/F10/V1, E1-E3 stuck, X1); P dwell at BDC (plant truth: p=400 mm, v=0, then the up-stroke) 200 ms +/- 48 ms (12 scan periods, covering 4 ms scan, 8 ms telegram slots, valve dead time and the 10 ms plant log grid); leaving MUTED before BDC stops short of BDC and fails. |
 | `curtain-stop` | safety | 12 | P `EVT curtain_break elem=O2` and `hand_at_hazard elem=O2` (or break + 125 ms) vs `PLANT`: v = 0 before the hand arrives; reports the stop position, stop distance and margin. |
@@ -134,8 +135,3 @@ value in its detail:
   telegram arrived one 8 ms period earlier; the drawn `hold_ms` and the measured gap are both
   in the failure detail. Outside holds are drawn 28-30 ms (gap 36-38 ms) so the 4 ms scan plus
   telegram arrival cannot hide a timeout at a 32 ms gap.
-- The native suite still runs in the participant's process; it is a gate for honest mistakes,
-  not a sandbox (see INSTRUCTOR.md). All ps-11 mutants except the native-only `pg_crc32` final-XOR mutant are killed by run evidence; the ps-09 timing/logic mutants except the
-  `pg_crc32` final-XOR mutant (`pg_crc32` is not on the segment wire path, which uses
-  `pg_crc32_conn`) are killed by trusted run evidence; the starter shortcuts are killed by the
-  checks as well.

@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Everything a graded run does with participant code, before a seed exists.
+
+    participant.py FIRMWARE_DIR OUTPUT_DIR WORK_DIR
+
+In this order: record the trusted files; build the channel firmware and run the host suite as
+another user in labkit's sandbox; fetch the ELF; kill everything of that user; compare the trusted
+files. Exit codes: 0 go on (WORK_DIR holds channel.elf, native_suite.log and build.log); 1 the run
+ends here and OUTPUT_DIR has its results.json: red build, red host suite or a changed trusted
+file, the other checks "not run"; 3 the platform failed, the run is void.
+
+PG_KEEP_GOING=1 emulates the firmware although the host suite is red. Only the mutation runs set
+it: they need to see which run checks catch a fault that the suite catches as well.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+import traceback
+from pathlib import Path
+from typing import Any, Callable
+
+HERE = Path(__file__).resolve().parent
+TRUSTED = HERE.parent
+for _p in (str(HERE), str(TRUSTED / "native"), "/opt/labkit"):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+# All imports happen here, before participant code runs.
+import suite  # noqa: E402
+import validate  # noqa: E402
+from labkit import Results  # noqa: E402
+from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
+
+BOARD = "stm32f4_disco"
+PREBUILT = Path("/opt/pg-prebuilt")
+SCRIPTS = Path("/workspace/scripts")
+LABKIT = Path("/opt/labkit")
+SDKS = [Path(p) for p in ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")]
+
+CHECKS = [{"id": i, "title": validate.CHECKS[i][2], "group": validate.CHECKS[i][0],
+           "weight": validate.CHECKS[i][1], "required": True} for i in validate.CHECK_ORDER]
+
+
+def make_sandbox(out: Path) -> Sandbox:
+    return Sandbox(hide=[TRUSTED, PREBUILT], protect=[SCRIPTS, LABKIT, out],
+                   limits=Limits(wall_s=600.0, cpu_s=600))
+
+
+def new_results(level: int) -> Results:
+    results = Results(validate.SCENARIO_ID, validate.SCENARIO_TITLE, variant=f"level{level}")
+    results.baseline(validate.LEVEL_BASELINE[level])
+    results.run_info(level=level)
+    return results
+
+
+def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool = False,
+          sandbox: Callable[[Path], Any] = make_sandbox,
+          trusted: tuple[list[Path], list[Path]] = ([TRUSTED, PREBUILT, SCRIPTS, LABKIT], SDKS)) -> int:
+    results = new_results(level)
+    manifest = Manifest.take(*trusted)
+    stage = work / "stage"
+    suite.stage(firmware, stage)
+    # A tree without the sample suite is the trusted fake channel of the harness's own tests.
+    fake = os.environ.get("CH_FAKE_OUTPUT_FAULTS", "off" if (stage / "tests/Makefile").is_file() else "on")
+    log = out / "build.log"
+    with sandbox(out) as box:
+        box.put(stage, "app")
+        build = box.run(["west", "build", "-p", "always", "-b", BOARD, "-d", "build", "app", "--",
+                         f"-DUSER_CACHE_DIR={box.work}/home/zcache",
+                         *(["-DPG_FAKE_OUTPUT_FAULTS=ON"] if fake == "on" else [])])
+        note = b"" if build.ok else f"\nerror: the build ended with {build.why()}\n".encode()
+        log.write_bytes(build.output + note)
+        shutil.copyfile(log, work / "build.log")
+        results.build(build.ok, seconds=build.seconds, log_path=log)
+        if not build.ok:
+            return results.stop_after("build", CHECKS, out)
+        try:
+            box.fetch("build/zephyr/zephyr.elf", work / "channel.elf", magic=b"\x7fELF")
+        except FetchError as err:
+            with log.open("a", encoding="utf-8") as handle:
+                handle.write(f"\nerror: {err}\n")
+            results.build(False, seconds=build.seconds, log_path=log)
+            return results.stop_after("build", CHECKS, out)
+        text = suite.judge(box, stage, level, work / "judge")
+    (work / "native_suite.log").write_text(text)
+    changed = manifest.changes()
+    if changed:
+        manifest.check(results)
+        return results.stop_after("comparison of the trusted files", CHECKS, out)
+    print(f"trusted inputs unchanged ({len(manifest.entries)} files)")
+    print(f"native: {text}", end="")
+    ok, detail, evidence = validate.judge_native(text)
+    if ok or keep_going:
+        return 0
+    row = CHECKS[0]
+    results.check(row["id"], row["title"], False, group=row["group"], weight=row["weight"],
+                  detail=detail, evidence=evidence, **validate.native_numbers(text))
+    return results.stop_after("host suite", CHECKS, out)
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 4:
+        print(__doc__, file=sys.stderr)
+        return 2
+    firmware, out, work = (Path(a) for a in argv[1:])
+    level = int(os.environ.get("PG_LEVEL", "2"))
+    shutil.rmtree(work, ignore_errors=True)
+    # The judge runs as nobody and must reach its own program; the names below are not secret.
+    work.mkdir(parents=True)
+    work.chmod(0o711)
+    try:
+        return grade(firmware, out, work, level, keep_going=os.environ.get("PG_KEEP_GOING") == "1")
+    except Exception as err:  # noqa: BLE001 - the platform's failure must not grade anyone
+        if not isinstance(err, (SandboxError, suite.SuiteError)):
+            traceback.print_exc()
+        results = new_results(level)
+        results.infrastructure_error(f"{type(err).__name__}: {err}")
+        return results.write(out)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

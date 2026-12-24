@@ -95,7 +95,7 @@ STATUS_RE = re.compile(
 HMI_RE = re.compile(r"PG_HMI t=(\d+) cmd=(START|MUTE_CURTAIN|ACK)")
 TX_INPUT_RE = re.compile(r"^IO (\d+) tx_input conn=([AB]) inputs=([0-9a-fA-F]+) seq=(\d+)$")
 OUTPUT_IO_RE = re.compile(r"^IO (\d+) conn=([AB]) outputs=([0-9a-fA-F]+) seq=(\d+)$")
-NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")
+NATIVE_RE = re.compile(r"(?:NATIVE_SUITE|host suite) passed=(\d+) failed=(\d+) rc=(-?\d+)")
 FULL_INJ_RE = re.compile(r"PG_INJ t=(\d+) fault=(\S+) conn=(\S+) t_due=(\d+)")
 
 
@@ -1347,25 +1347,30 @@ def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     return ok, detail, []
 
 
-def check_native_suite(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
-    root = segs["P"].dir.parent
-    path = root / "native_suite.log"
-    if not path.is_file():
-        return False, "native suite at 0.000 s: no native_suite.log in the logs directory", []
-    text = path.read_text(errors="replace")
+def judge_native(text: str) -> tuple[bool, str, list[str]]:
+    """The host suite's log (trusted/native/suite.py) as a check: ok, detail, failed checks."""
     m = NATIVE_RE.search(text)
     if not m:
-        return False, (f"native suite at 0.000 s: no NATIVE_SUITE passed=/failed=/rc= line in "
-                       f"{path.name}"), []
+        return False, "host suite: no NATIVE_SUITE passed=/failed=/rc= line in native_suite.log", []
     passed, failed, rc = int(m.group(1)), int(m.group(2)), int(m.group(3))
-    # ps-11: show every failing native test (name and first failing line), never cut at 10.
+    # every failing test with its first failing line, never cut at 10
     extra = [line.strip() for line in text.splitlines()
              if line.startswith(("NATIVE_FAIL ", "NATIVE_ERROR "))]
-    suffix = "".join(f"; {line}" for line in extra)
-    if rc == 0 and failed == 0 and passed > 0:
-        return True, f"native suite passed={passed} failed={failed} rc=0", []
-    return (False,
-            f"native suite at 0.000 s: passed={passed} failed={failed} rc={rc}{suffix}", [])
+    ok = rc == 0 and failed == 0 and passed > 0
+    return ok, f"host suite passed={passed} failed={failed} rc={rc}" + "".join(f"; {x}" for x in extra), []
+
+
+def native_numbers(text: str) -> dict[str, str]:
+    m = NATIVE_RE.search(text)
+    if not m or m.group(3) == "0" or int(m.group(1)) + int(m.group(2)) == 0:
+        return {}
+    total = int(m.group(1)) + int(m.group(2))
+    return {"expected": f"{total} of {total} host tests pass", "actual": f"{m.group(1)} of {total} pass"}
+
+
+def check_native_suite(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    # platform_problems() has voided a run without the file
+    return judge_native((segs["P"].dir.parent / "native_suite.log").read_text(errors="replace"))
 
 
 def check_curtain_share(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
@@ -1652,6 +1657,37 @@ def node_excerpt(segs: dict[str, Segment], check_id: str, detail: str) -> list[s
     return out[:12]
 
 
+# The first pair of numbers in a failing check's detail: pattern, expected, actual.
+_PAIRS = [(re.compile(p), want, got) for p, want, got in (
+    (r"share ([\d.]+) ms >= (\d+) ms", "under {1} ms", "{0} ms"),
+    (r"valve off ([\d.]+) ms after channel \w \(> (\d+) ms\)", "valve off within {1} ms", "{0} ms"),
+    (r"valve off ([\d.]+) ms after it \(limit (\d+) ms\)", "valve off within {1} ms", "{0} ms"),
+    (r"valve off at ([\d.]+) s \([^)]*bound ([\d.]+) s\)", "valve off by {1} s", "off at {0} s"),
+    (r"was ([\d.]+) ms \(want (\d+) ms \+/- (\d+) ms", "{1} ms +/- {2} ms", "{0} ms"),
+    (r"(\d+) stroke_done [^;]*want >= (\d+)", "at least {1} strokes", "{0} strokes"),
+    (r"ram rests only at ([\d.]+) s, after the hand arrives at ([\d.]+) s", "ram at rest by {1} s",
+     "at rest at {0} s"),
+    (r"(valve [AB,]+) still commanded down (\d+) ms after", "both valve commands off after {1} ms",
+     "{0} still down"),
+)]
+
+
+def report_fields(detail: str) -> dict[str, Any]:
+    """labkit's expected / actual / at for a failing check. No window(): the segments P, N and E
+    each start at 0 s, and the report has one time axis."""
+    out: dict[str, Any] = {}
+    found = [(m.start(), m, want, got) for p, want, got in _PAIRS if (m := p.search(detail))]
+    if found:
+        _at, m, want, got = min(found, key=lambda f: f[0])
+        part = detail[detail.rfind("; ", 0, m.start()) + 1:m.end()]
+        out = {"expected": want.format(*m.groups()), "actual": got.format(*m.groups())}
+    else:
+        part = detail
+    if t := re.search(r"at (\d+\.\d+) s", part):
+        out["at"] = float(t.group(1))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("logs", type=Path, nargs="?",
@@ -1691,7 +1727,8 @@ def judge(logs_dir: Path, output_dir: Path) -> int:
     if seed is not None:
         run_info["seed"] = seed
     results.run_info(**run_info)
-    results.build(logs_dir.is_dir(), log_path=None)
+    build_log = logs_dir / "build.log"  # participant.py's; hostsim has none
+    results.build(logs_dir.is_dir(), log_path=build_log if build_log.is_file() else None)
     metrics: dict[str, Any] = {}
     broken = platform_problems(logs_dir, segs)
     for check_id in CHECK_ORDER if not broken else ():
@@ -1704,8 +1741,9 @@ def judge(logs_dir: Path, output_dir: Path) -> int:
             ok, detail, evidence = CHECK_FUNCS[check_id](segs)
         if not ok and check_id != "native-suite":
             evidence = list(evidence) + node_excerpt(segs, check_id, detail)
+        fields = {} if ok else native_numbers(detail) if check_id == "native-suite" else report_fields(detail)
         results.check(check_id, title, ok, group=group, weight=weight, required=True,
-                      detail=detail, evidence=evidence)
+                      detail=detail, evidence=evidence, **fields)
         print(f"validate: {check_id} {'PASS' if ok else 'FAIL'} {detail}")
     if broken:
         for check_id in CHECK_ORDER:

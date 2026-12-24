@@ -20,6 +20,8 @@ import pytest
 
 TOOLS = Path(__file__).resolve().parent.parent
 SCRIPT = TOOLS / "validate.py"
+sys.path.insert(0, str(TOOLS))
+import validate as V  # noqa: E402
 
 IMPLEMENTED_IDS = [
     "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
@@ -862,3 +864,20 @@ def test_the_end_of_a_stroke_is_no_reaction_to_the_panel(tmp_path: Path) -> None
         _append_lines(files, "P/dump/n2.log", lines)
         _rc, data, output = run_validator(write_tree(tmp_path / name, files), tmp_path / f"out-{name}")
         assert ("hmi-no-motion" not in failed_ids(data)) is passed, output
+
+
+def test_a_failing_check_reports_its_first_wrong_number() -> None:
+    fields = V.report_fields("C1 at 9.000 s: fine; X1 at 16.000 s: channel A valve off 61.0 ms after it (limit 45 ms); "
+                             "F2 IO->A at 6.500 s: partner channel B valve off 50.0 ms after channel A (> 45 ms)")
+    assert fields == {"expected": "valve off within 45 ms", "actual": "61.0 ms", "at": 16.0}
+    assert V.report_fields("O5 at 17.000 s: stroke started at 17.600 s") == {"at": 17.0}
+    assert V.report_fields("O2: no curtain_break elem=O2 line in P n2.log") == {}
+
+
+@pytest.mark.parametrize("mutate", [fixture_fail_curtain_share, fixture_fail_native_suite])
+def test_the_results_carry_expected_and_actual(tmp_path: Path, mutate: Any) -> None:
+    files = base_files()
+    target = mutate(files)
+    _rc, data, _output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    check = next(c for c in data["checks"] if c["id"] == target)
+    assert check["expected"] and check["actual"]
