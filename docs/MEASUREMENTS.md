@@ -1,5 +1,8 @@
 # AquaLine measurements
 
+Runs of the images up to `aql14`, with 22 to 27 checks. Nothing here was measured with the grader of this
+tree; its predictions are in [INSTRUCTOR.md](INSTRUCTOR.md).
+
 Image: `renode-lab/aqualine:aql10`, digest
 `sha256:1695203e4dcff5b7617b6e1ea591ef694a877dd27f93c1a82307845446e151c1`
 (build log `renode-lab-aqualine-aql10-20261223T095328Z`).
