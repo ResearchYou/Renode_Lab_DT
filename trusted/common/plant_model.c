@@ -32,6 +32,7 @@ void plant_init(struct plant_state *s, struct plant_inputs *in)
     memset(s, 0, sizeof(*s));
     memset(in, 0, sizeof(*in));
     s->level_mm = PLANT_LEVEL_START_MM;
+    s->storm_s = PLANT_TURB_STORM_S;
     s->cl_mg_l = PLANT_CL_START_MG_L;
     s->cl_view = PLANT_CL_START_MG_L;
     s->ph = PLANT_PH_BASE;
@@ -43,6 +44,12 @@ void plant_init(struct plant_state *s, struct plant_inputs *in)
     }
     s->lcg = PLANT_LCG_SEED;
     in->outlet_open = true;
+}
+
+void plant_draw(struct plant_state *s, double level_mm, double storm_s)
+{
+    s->level_mm = level_mm;
+    s->storm_s = storm_s;
 }
 
 static void apply_one(struct plant_inputs *in, uint8_t unit, const struct mb_write_event *ev)
@@ -111,23 +118,27 @@ double plant_cl_demand(double t)
 }
 
 /* River turbidity as straight lines between points. The flat parts hold the values a threshold
- * is judged by: 4.00 NTU is not above 4.00 (a gust before the storm), 4.02 NTU is (the storm's
- * first second), and 2.00 NTU is not below 2.00 (long enough for a 2 s timer to run out). */
+ * is judged by: 4.00 NTU is not above 4.00 (a gust before the storm), 4.02 NTU is (it reads 401 or 402; the storm's
+ * first second), and 2.00 NTU is not below 2.00 (long enough for a 2 s timer to run out). The
+ * rise moves with the storm's start, the rest stays. */
 static const struct {
     double t, ntu;
+    bool moves;
 } turbidity[] = {
-    {14.4, PLANT_TURB_BASE_NTU}, {14.6, 4.0}, {15.6, 4.0}, {15.8, PLANT_TURB_BASE_NTU},
-    {18.0, PLANT_TURB_BASE_NTU}, {18.1, 4.02}, {19.0, 4.02}, {19.3, 6.5}, {21.3, 6.5},
-    {21.8, 2.0}, {24.4, 2.0}, {24.6, PLANT_TURB_BASE_NTU},
+    {14.4, PLANT_TURB_BASE_NTU, false}, {14.6, 4.0, false}, {15.6, 4.0, false}, {15.8, PLANT_TURB_BASE_NTU, false},
+    {-0.1, PLANT_TURB_BASE_NTU, true},  {0.0, 4.02, true},  {0.9, 4.02, true},  {1.2, 6.5, true},
+    {21.3, 6.5, false},                 {21.8, 2.0, false}, {24.4, 2.0, false}, {24.6, PLANT_TURB_BASE_NTU, false},
 };
 #define TURBIDITY_POINTS (sizeof(turbidity) / sizeof(turbidity[0]))
 
-double plant_raw_turbidity(double t)
+double plant_raw_turbidity(double t, double storm_s)
 {
     for (size_t i = 1; i < TURBIDITY_POINTS; i++) {
-        if (t >= turbidity[i - 1u].t && t < turbidity[i].t) {
-            return turbidity[i - 1u].ntu + (turbidity[i].ntu - turbidity[i - 1u].ntu) *
-                                               (t - turbidity[i - 1u].t) / (turbidity[i].t - turbidity[i - 1u].t);
+        double from = turbidity[i - 1u].t + (turbidity[i - 1u].moves ? storm_s : 0.0);
+        double to = turbidity[i].t + (turbidity[i].moves ? storm_s : 0.0);
+
+        if (t >= from && t < to) {
+            return turbidity[i - 1u].ntu + (turbidity[i].ntu - turbidity[i - 1u].ntu) * (t - from) / (to - from);
         }
     }
     return PLANT_TURB_BASE_NTU;
@@ -180,7 +191,7 @@ void plant_step(struct plant_state *s, const struct plant_inputs *in)
     s->cl_delay[s->cl_idx] = s->cl_mg_l;
     s->cl_idx = (s->cl_idx + 1u) % PLANT_CL_DELAY_STEPS;
 
-    s->turb_ntu = plant_raw_turbidity(t);
+    s->turb_ntu = plant_raw_turbidity(t, s->storm_s);
     if ((s->tick + 1u) % PLANT_LCG_STEPS == 0u) {
         s->lcg = s->lcg * LCG_MUL + LCG_ADD;
         s->ph = PLANT_PH_BASE + ((double)(s->lcg >> 16) / 65535.0 - 0.5) * PLANT_PH_SPREAD;

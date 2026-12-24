@@ -19,8 +19,10 @@ LEVEL="${LAB_LEVEL:-full}"
 
 # AQL_PHASE_MS: delay the plant start relative to the PLC (trusted side, 0..60000 ms).
 # When unset the phase is drawn per run from AQL_SEED (0..251 ms); AQL_PHASE_MS overrides,
-# and AQL_SEED replays the draw. Both are printed here, in the field-node BOOT lines and in
-# the report.
+# and AQL_SEED replays the draw. The seed also draws the tank's start level (AQL_LEVEL0_MM,
+# 1440..1560) and the moment the storm passes 4.00 NTU (AQL_STORM_MS, 17100..18600), so a run
+# cannot be answered by the clock. With AQL_PHASE_MS set the two keep 1500 and 18100 unless they
+# are set as well. All are printed here, in the field-node BOOT lines and in the report.
 SEED="${AQL_SEED:-}"
 if [ -z "$SEED" ]; then
     SEED=$(( ( $(od -An -N4 -tu4 /dev/urandom) % 2147483647 ) + 1 ))
@@ -34,9 +36,13 @@ esac
 if [ -n "${AQL_PHASE_MS:-}" ]; then
     PHASE_MS="${AQL_PHASE_MS}"
     PHASE_SOURCE="AQL_PHASE_MS"
+    LEVEL0_MM="${AQL_LEVEL0_MM:-1500}"
+    STORM_MS="${AQL_STORM_MS:-18100}"
 else
     PHASE_MS=$(( SEED % 252 ))
     PHASE_SOURCE="AQL_SEED"
+    LEVEL0_MM="${AQL_LEVEL0_MM:-$(( 1440 + SEED / 252 % 121 ))}"
+    STORM_MS="${AQL_STORM_MS:-$(( 17100 + SEED / 30492 % 1501 ))}"
 fi
 case "$PHASE_MS" in
     ''|*[!0-9]*)
@@ -48,8 +54,13 @@ if [ "$PHASE_MS" -gt 60000 ]; then
     echo "AQL_PHASE_MS must be at most 60000: $PHASE_MS" >&2
     exit 2
 fi
-export AQL_SEED="$SEED" AQL_PHASE_MS="$PHASE_MS"
-echo "AQL_SEED=$SEED AQL_PHASE_MS=$PHASE_MS (phase from $PHASE_SOURCE; replay with AQL_SEED=$SEED or AQL_PHASE_MS=$PHASE_MS)"
+for value in "$LEVEL0_MM" "$STORM_MS"; do
+    case "$value" in
+        ''|*[!0-9]*) echo "AQL_LEVEL0_MM and AQL_STORM_MS must be integers: $value" >&2; exit 2 ;;
+    esac
+done
+export AQL_SEED="$SEED" AQL_PHASE_MS="$PHASE_MS" AQL_LEVEL0_MM="$LEVEL0_MM" AQL_STORM_MS="$STORM_MS"
+echo "AQL_SEED=$SEED AQL_PHASE_MS=$PHASE_MS AQL_LEVEL0_MM=$LEVEL0_MM AQL_STORM_MS=$STORM_MS (from $PHASE_SOURCE; replay with these four)"
 
 case "$LEVEL" in
     core) FAULTS=core ;;
@@ -101,7 +112,7 @@ if [ "$run_status" -ne 0 ]; then
         --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
         --host-tests-ok "$host_ok" --host-tests-detail "$host_detail" \
         --build-log "$WORK/plc.build.log" "${verdict[@]}" \
-        --phase-ms "$PHASE_MS" --seed "$SEED" 2>"$OUT/validator.err"
+        --phase-ms "$PHASE_MS" --level0-mm "$LEVEL0_MM" --storm-ms "$STORM_MS" --seed "$SEED" 2>"$OUT/validator.err"
     status=$?
     [ "$run_status" -eq 3 ] && status=3
     [ "$status" -eq 0 ] && status=1
@@ -120,7 +131,7 @@ cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
 python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
     --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
     --build-log "$WORK/plc.build.log" --host-tests-ok yes \
-    --phase-ms "$PHASE_MS" --seed "$SEED" 2>"$OUT/validator.err"
+    --phase-ms "$PHASE_MS" --level0-mm "$LEVEL0_MM" --storm-ms "$STORM_MS" --seed "$SEED" 2>"$OUT/validator.err"
 status=$?
 if [ ! -s "$OUT/results.json" ]; then
     echo "VOID validator               no results.json was written (see validator.err)"

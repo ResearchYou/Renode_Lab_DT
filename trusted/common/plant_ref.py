@@ -63,9 +63,12 @@ PLANT_REAGENT_ML = 600000.0
 PLANT_TANK_TEMP_C = 8.5
 PLANT_MIN_LEVEL_MM = 50.0
 PLANT_TURB_BASE_NTU = 0.8
+PLANT_TURB_STORM_S = 18.1
+# (seconds, NTU, whether the time counts from the storm's start)
 PLANT_TURBIDITY = [
-    (14.4, 0.8), (14.6, 4.0), (15.6, 4.0), (15.8, 0.8), (18.0, 0.8), (18.1, 4.02), (19.0, 4.02),
-    (19.3, 6.5), (21.3, 6.5), (21.8, 2.0), (24.4, 2.0), (24.6, 0.8),
+    (14.4, 0.8, False), (14.6, 4.0, False), (15.6, 4.0, False), (15.8, 0.8, False),
+    (-0.1, 0.8, True), (0.0, 4.02, True), (0.9, 4.02, True), (1.2, 6.5, True),
+    (21.3, 6.5, False), (21.8, 2.0, False), (24.4, 2.0, False), (24.6, 0.8, False),
 ]
 PLANT_PEAK_START_S = 8.0
 PLANT_PEAK_END_S = 16.0
@@ -146,8 +149,9 @@ def plant_cl_demand(t: float) -> float:
     return 0.0 if t < PLANT_CL_DEMAND_STEP_S else PLANT_CL_DEMAND_STEP
 
 
-def plant_raw_turbidity(t: float) -> float:
-    for (t0, a), (t1, b) in zip(PLANT_TURBIDITY, PLANT_TURBIDITY[1:]):
+def plant_raw_turbidity(t: float, storm_s: float = PLANT_TURB_STORM_S) -> float:
+    points = [(at + storm_s if moves else at + 0.0, ntu) for at, ntu, moves in PLANT_TURBIDITY]
+    for (t0, a), (t1, b) in zip(points, points[1:]):
         if t0 <= t < t1:
             return a + (b - a) * (t - t0) / (t1 - t0)
     return PLANT_TURB_BASE_NTU

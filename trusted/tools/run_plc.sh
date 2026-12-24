@@ -174,7 +174,8 @@ mkdir -p "$WORK/dump"
 
 "$TOOLS/gen_resc.py" --plc "$WORK/plc.elf" \
     --node "$WORK/field_node/build/zephyr/zephyr.elf" --faults "$FAULTS" --seconds "$SECONDS_RUN" \
-    --phase-ms "$PHASE_MS" --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
+    --phase-ms "$PHASE_MS" --level0-mm "${AQL_LEVEL0_MM:-1500}" --storm-ms "${AQL_STORM_MS:-18100}" \
+    --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
 
 set +e
 timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \

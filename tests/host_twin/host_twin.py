@@ -19,12 +19,14 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 TRUSTED = ROOT / "trusted"
 MUTATIONS = TRUSTED / "mutations"
 MASKS = {"none": 0x00, "core": 0x02, "full": 0x17}
+DRAW = (1500, 18_100)  # start level in mm and storm start in ms of a run without a seed
 SECONDS = 30.0
 CC = ["gcc", "-std=gnu11", "-O1", "-w", "-I", str(HERE / "shim")]
 
@@ -67,16 +69,22 @@ class Bench:
         compile_shared(sorted((fw / "src").glob("*.c")), [fw / "include", fw / "src"], work / "plc.so", defines)
         return work / "plc.so"
 
-    def run(self, plc: Path, out: Path, phase_ms: int = 0, faults: str = "full", seconds: float = SECONDS) -> Path:
+    def run(self, plc: Path, out: Path, phase_ms: int = 0, faults: str = "full", seconds: float = SECONDS,
+            draw: tuple[int, int] = DRAW) -> Path:
         out.mkdir(parents=True, exist_ok=True)
         nodes = [str(self.dir / f"node{unit}.so") for unit in range(1, 6)]
         subprocess.run([str(self.dir / "twin"), str(plc), *nodes, str(out), str(seconds),
-                        hex(MASKS[faults]), str(phase_ms)], check=True, timeout=120)
+                        hex(MASKS[faults]), str(phase_ms), str(draw[0] | draw[1] << 16)], check=True, timeout=120)
         return out
 
-    def verdict(self, plc: Path, phase_ms: int = 0, faults: str = "full") -> list[str]:
+    def verdict(self, plc: Path, phase_ms: int = 0, faults: str = "full", draw: tuple[int, int] = DRAW) -> list[str]:
         with tempfile.TemporaryDirectory(dir=self.dir) as out:
-            return plc_report.report(self.run(plc, Path(out), phase_ms, faults))
+            return plc_report.report(self.run(plc, Path(out), phase_ms, faults, draw=draw))
+
+
+def seeded(seed: int) -> dict[str, Any]:
+    """What entrypoint.sh draws from AQL_SEED, as arguments of run() and verdict()."""
+    return {"phase_ms": seed % 252, "draw": (1440 + seed // 252 % 121, 17_100 + seed // 30_492 % 1501)}
 
 
 def failed(lines: list[str]) -> set[str]:
@@ -107,6 +115,7 @@ def main() -> int:
     parser.add_argument("tree", type=Path, nargs="?", default=ROOT / "reference/firmware")
     parser.add_argument("--patch", type=Path, action="append", default=[])
     parser.add_argument("--phase", type=int, nargs="+", default=[0])
+    parser.add_argument("--seed", type=int, help="one run with what entrypoint.sh draws from this AQL_SEED")
     parser.add_argument("--faults", choices=sorted(MASKS), default="full")
     parser.add_argument("--as-host", action="store_true")
     parser.add_argument("--keep", type=Path, help="leave the logs of the first phase here")
@@ -122,6 +131,10 @@ def main() -> int:
                 print(f"{patch.stem}: always={show(always)} sometimes={show(sometimes)}", flush=True)
             return 0
         plc = bench.plc(args.tree, args.patch, args.as_host)
+        if args.seed is not None:
+            lines = bench.verdict(plc, faults=args.faults, **seeded(args.seed))
+            print("\n".join(lines))
+            return 1 if failed(lines) else 0
         if args.keep:
             bench.run(plc, args.keep, args.phase[0], args.faults)
         if len(args.phase) == 1:
