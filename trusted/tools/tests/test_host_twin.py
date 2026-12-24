@@ -28,8 +28,10 @@ def failed(tree: str, out: Path, phase: int = 0, patch: str = "", **env: str) ->
 
 
 @pytest.mark.parametrize("phase", [0, 50_000])
-def test_the_reference_passes(tmp_path: Path, phase: int) -> None:
+def test_the_reference_passes_and_localises_the_break(tmp_path: Path, phase: int) -> None:
     assert failed("reference/firmware", tmp_path, phase) == set()
+    # F4 breaks n2-n3: PING finds modules 1 and 2, not 3 and 4
+    assert "C PING unreachable=0x0c" in (tmp_path / "n0.log").read_text()
 
 
 def test_the_starter_passes_only_its_baseline(tmp_path: Path) -> None:

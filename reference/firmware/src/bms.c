@@ -102,7 +102,7 @@ void bms_ping_localize(struct bms *bms)
     uint8_t unreachable = 0;
 
     for (uint8_t m = 1; m <= BMS_MODULES; m++) {
-        uint8_t hop = 0;
+        uint8_t hop = 1; /* module m answers m + 1 */
         uint8_t rsp_buf[4];
         struct chain_frame rsp;
         int err = chain_transact(CHAIN_CMD_PING, m, &hop, 1, BMS_PING_LOCALIZE_RETRIES, &rsp,
