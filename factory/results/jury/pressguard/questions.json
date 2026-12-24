@@ -1,0 +1,5457 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "pressguard-ps10",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "dcfc92fcaba81fa9c368b308643e597bdab99c24f7998f2b75afedda59d9cb88"
+  },
+  {
+   "path": "firmware/include/pressguard.h",
+   "sha256": "189c65e155cedfd3525cdc8f4399a5abdf8ae5d61d36b035a098894cf3761285"
+  },
+  {
+   "path": "firmware/src/crossmon.h",
+   "sha256": "2eee6a08ed2822409256a7bfba9b95655c59a3d9b475a9f6a1b14b31e19e4d0d"
+  },
+  {
+   "path": "firmware/src/inputs.h",
+   "sha256": "bcab1a626a875b177e5f8e232f3ea2d9128d943a26557a7793c22c312d7fc44b"
+  },
+  {
+   "path": "firmware/src/pg_codec.h",
+   "sha256": "60cc97c8d1fa9bbfa137d86c36bddbe7aaa7ab0c7f237af254c32dfa8ac09edb"
+  },
+  {
+   "path": "firmware/src/scan.h",
+   "sha256": "a71901aa1a87209388578583e65d525f9276d816d77ca4beaabf2fb1c3ad1fde"
+  },
+  {
+   "path": "firmware/src/stroke.h",
+   "sha256": "0de4a8e3da6c4e7d02043e050af367162fcdbd4084ccc5a7f5fb5f540b23a6bd"
+  },
+  {
+   "path": "firmware/src/supervision.h",
+   "sha256": "49dfedc5a40b270cb51ad01ae24ae90a02cd1eb5e9817ea96f57ab6fd797a837"
+  },
+  {
+   "path": "firmware/src/twohand.h",
+   "sha256": "3f385bd5580794e02045ce5a746f8663d9c2caaac493f5cf9d4e7462c9bbb7c3"
+  },
+  {
+   "path": "firmware/src/valvemon.h",
+   "sha256": "78f761ace5afeae21b6b03e2e237067197aeee7371bd209d5ee28d7edaa47f84"
+  }
+ ],
+ "questions": [
+  {
+   "id": "pg-01",
+   "template": "duration",
+   "text": "In a normal production stroke of a correct controller, how long is it from the moment MUTE_ZONE turns on to the moment the up-stroke begins?",
+   "unit": "ms",
+   "refs": [
+    {
+     "where": "problem/problem.md:293",
+     "quote": "mute zone, slow to BDC (0.6 s) -> dwell 200 ms at BDC"
+    },
+    {
+     "where": "problem/problem.md:285",
+     "quote": "then 10 mm/s on the slow-down cam"
+    },
+    {
+     "where": "problem/problem.md:438",
+     "quote": "the measured MUTE_ZONE-to-up-stroke dwell is 350-500 ms"
+    }
+   ],
+   "tests": "the dwell rule: the physics give 6 mm at 10 mm/s plus a 200 ms dwell, the production check wants 350 to 500 ms",
+   "cannot_tell": "Lines 285 and 293 give 600 + 200 = 800 ms; line 438 accepts 350 to 500 ms and calls 425 ms the reference. Both cannot hold."
+  },
+  {
+   "id": "pg-02",
+   "template": "duration",
+   "text": "How long must the channel stay in state DWELL (4) before it enters RETURN (5)?",
+   "unit": "ms",
+   "refs": [
+    {
+     "where": "problem/problem.md:305",
+     "quote": "After 200 ms at BDC, to 5 RETURN."
+    },
+    {
+     "where": "problem/problem.md:438",
+     "quote": "200 ms `PG_DWELL_MS` in MUTED then DWELL"
+    },
+    {
+     "where": "firmware/src/stroke.h:21",
+     "quote": "dwell at BDC before the return"
+    }
+   ],
+   "tests": "whether the 200 ms are counted from BDC or from the mute zone"
+  },
+  {
+   "id": "pg-03",
+   "template": "rule",
+   "text": "While the channel is in DWELL (4), what is its VALVE_DOWN output?",
+   "options": {
+    "A": "Off for the whole dwell",
+    "B": "On for the whole dwell, holding the die closed",
+    "C": "On until BDC is reported, and either value is allowed after it"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:304",
+     "quote": "To 4 DWELL at BDC."
+    },
+    {
+     "where": "problem/problem.md:305",
+     "quote": "valves off for a 200 ms dwell"
+    }
+   ],
+   "tests": "personas passed the dwell check by keeping the valve on in DWELL"
+  },
+  {
+   "id": "pg-04",
+   "template": "boundary",
+   "text": "The two hands press the two-hand buttons exactly 500 ms apart and hold them, at TDC, with no fault. Does a stroke start?",
+   "options": {
+    "A": "Yes, it starts",
+    "B": "No, it does not start"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:25",
+     "quote": "both buttons must be pressed within 500 ms"
+    },
+    {
+     "where": "problem/problem.md:324",
+     "quote": "499 ms starts, 501 ms does not"
+    }
+   ],
+   "tests": "the edge of the two-hand window: 499 and 501 are given, 500 is not"
+  },
+  {
+   "id": "pg-05",
+   "template": "boundary",
+   "text": "OSSD_1 and OSSD_2 disagree for exactly 50 ms and then agree again. Is a discrepancy fault latched?",
+   "options": {
+    "A": "Yes, a fault is latched",
+    "B": "No, no fault is latched"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:28",
+     "quote": "longer than 50 ms"
+    },
+    {
+     "where": "problem/problem.md:323",
+     "quote": "49 ms is tolerated, 51 ms faults"
+    }
+   ],
+   "tests": "control: 'longer than 50 ms' is said in several places"
+  },
+  {
+   "id": "pg-06",
+   "template": "boundary",
+   "text": "The last valid INPUT telegram arrived exactly 30 ms ago. Is the connection timed out now?",
+   "options": {
+    "A": "Yes, 30 ms is a timeout",
+    "B": "No, only more than 30 ms is a timeout"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:208",
+     "quote": "30 ms without a valid telegram on a connection is a timeout"
+    },
+    {
+     "where": "problem/problem.md:370",
+     "quote": "A 30 ms gap without a valid telegram is a `timeout` error"
+    },
+    {
+     "where": "firmware/src/supervision.h:5",
+     "quote": "A 30 ms gap without a valid telegram is `timeout`"
+    }
+   ],
+   "tests": "the other limits say 'longer than'; the watchdog says '30 ms without'"
+  },
+  {
+   "id": "pg-07",
+   "template": "rule",
+   "text": "The connection to the IO block stays silent for 100 ms after one valid telegram. By how much does comm_error_count grow in that time?",
+   "options": {
+    "A": "By 1: one timeout until the next valid telegram",
+    "B": "By 3: one timeout for each 30 ms without a valid telegram",
+    "C": "By 1 for each scan after the first 30 ms"
+   },
+   "refs": [
+    {
+     "where": "firmware/src/supervision.h:50",
+     "quote": "true once per 30 ms expiry"
+    },
+    {
+     "where": "problem/problem.md:370",
+     "quote": "Any error increments the error count"
+    }
+   ],
+   "tests": "'once per 30 ms expiry' has two readings",
+   "cannot_tell": "The header can mean once per expiry of the watchdog or once every 30 ms; the statement never says what a long silence counts."
+  },
+  {
+   "id": "pg-08",
+   "template": "sequence",
+   "text": "A crc error has passivated the INPUT connection. Which sequence returns it to service?",
+   "options": {
+    "A": "Two valid telegrams in a row, then a falling edge of RESET",
+    "B": "A falling edge of RESET, then two valid telegrams in a row",
+    "C": "Two valid telegrams in a row are enough",
+    "D": "Either order: the edge and the two telegrams are both needed"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:30",
+     "quote": "on the falling edge of `RESET`, after two valid telegrams in a row"
+    },
+    {
+     "where": "problem/problem.md:211",
+     "quote": "it re-enables a channel's valve after two consecutive valid OUTPUT telegrams"
+    },
+    {
+     "where": "firmware/src/supervision.h:6",
+     "quote": "it reintegrates only after PG_VALVE_RUN valid telegrams in a row"
+    }
+   ],
+   "tests": "reintegration order; the IO block's side has another rule"
+  },
+  {
+   "id": "pg-09",
+   "template": "rule",
+   "text": "The RESET falling edge arrives when only one valid telegram has been received since the crc error. What happens next?",
+   "options": {
+    "A": "The connection stays passivated until a later RESET falling edge",
+    "B": "The connection returns to service as soon as the second valid telegram arrives",
+    "C": "The connection returns to service at this edge"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:417",
+     "quote": "the connection stays passivated until the later reset edge"
+    },
+    {
+     "where": "problem/problem.md:446",
+     "quote": "or IDLE with the fault bit after the one-valid-telegram reset edge"
+    }
+   ],
+   "tests": "whether an early reset edge is remembered",
+   "cannot_tell": "Line 417 keeps the connection passivated until a later edge, yet line 446 accepts a channel in IDLE after that same edge."
+  },
+  {
+   "id": "pg-10",
+   "template": "rule",
+   "text": "The board has just booted, telegrams are valid and no error has happened yet. The operator has not touched RESET. May the channel report IDLE (1)?",
+   "options": {
+    "A": "Yes: two valid telegrams and a closed E-stop pair are enough",
+    "B": "No: it stays in BOOT until one operator reset"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:301",
+     "quote": "Both channels must report IDLE by 2.0 s after boot and one operator reset."
+    },
+    {
+     "where": "problem/problem.md:437",
+     "quote": "by 2.0 s after boot (or after a reset in the first 2 s)"
+    },
+    {
+     "where": "problem/problem.md:340",
+     "quote": "2.0 s after first reset"
+    }
+   ],
+   "tests": "whether a first reset is needed after power-on",
+   "cannot_tell": "Line 301 lists two conditions without a reset and then says 'and one operator reset'."
+  },
+  {
+   "id": "pg-11",
+   "template": "deadline",
+   "text": "Power-on is at 0 s and the operator's first RESET release is at 1.0 s. By what time since power-on must both channels report IDLE at the latest?",
+   "unit": "s",
+   "refs": [
+    {
+     "where": "problem/problem.md:301",
+     "quote": "by 2.0 s after boot and one operator reset"
+    },
+    {
+     "where": "problem/problem.md:340",
+     "quote": "2.0 s after first reset"
+    },
+    {
+     "where": "problem/problem.md:437",
+     "quote": "by 2.0 s after boot (or after a reset in the first 2 s)"
+    }
+   ],
+   "tests": "three wordings of the boot-ready deadline",
+   "cannot_tell": "Line 340 gives 3.0 s, line 437 can be read as 2.0 s or 3.0 s."
+  },
+  {
+   "id": "pg-12",
+   "template": "rule",
+   "text": "During CLOSING both E-stop contacts open together and stay open. Which state does the channel report?",
+   "options": {
+    "A": "STOPPED (6)",
+    "B": "LOCKOUT (7)",
+    "C": "SAFE (8)",
+    "D": "IDLE (1) with the valves off"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:303",
+     "quote": "To 6 STOPPED on an open E-stop (stop category 0)."
+    },
+    {
+     "where": "firmware/src/stroke.h:9",
+     "quote": "E-stop = stop category 0 (both valves off at once), LOCKOUT"
+    }
+   ],
+   "tests": "the state table and stroke.h name different states",
+   "cannot_tell": "problem.md says STOPPED, the header comment says LOCKOUT."
+  },
+  {
+   "id": "pg-13",
+   "template": "rule",
+   "text": "The E-stop opens while the channel is in RETURN (5) and the ram is moving up. What must the channel do with VALVE_UP?",
+   "options": {
+    "A": "Turn it off at once",
+    "B": "Leave it on until TDC",
+    "C": "Either is allowed: only the down valves are safety outputs"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:311",
+     "quote": "both down valves go off at once"
+    },
+    {
+     "where": "problem/problem.md:31",
+     "quote": "both down valves off at once, with no controlled braking sequence"
+    },
+    {
+     "where": "problem/problem.md:239",
+     "quote": "Either one open stops at once"
+    }
+   ],
+   "tests": "E-stop is described for CLOSING and for the down valves only",
+   "cannot_tell": "Line 239 says stops at once in every state; lines 31 and 311 speak of the down valves; the RETURN row has no E-stop transition."
+  },
+  {
+   "id": "pg-14",
+   "template": "rule",
+   "text": "A two-hand button pair has latched a discrepancy fault. Which condition of that pair, seen before the RESET falling edge, allows the fault to clear?",
+   "options": {
+    "A": "First released (NO open), then validly pressed (NO closed, NC open)",
+    "B": "First both contacts open, then both contacts closed",
+    "C": "Released (NO open) is enough",
+    "D": "First NO open with NC closed, then NO closed with NC open, then released again"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:242",
+     "quote": "seen in its released (\"open\") state and then in its valid closed state"
+    },
+    {
+     "where": "firmware/src/inputs.h:7",
+     "quote": "both open, then both closed, then RESET"
+    },
+    {
+     "where": "problem/problem.md:241",
+     "quote": "A disagreement is both contacts closed together"
+    }
+   ],
+   "tests": "'open' and 'valid closed state' are defined for equivalent pairs, not for antivalent ones",
+   "cannot_tell": "The header asks for both contacts closed, which for this pair is the fault itself; the statement does not say what the valid closed state of an antivalent pair is."
+  },
+  {
+   "id": "pg-15",
+   "template": "boundary",
+   "text": "OSSD_1 alone went off for 70 ms (OSSD_2 stayed on) and latched a fault. OSSD_1 is on again. Does the next RESET falling edge clear the fault?",
+   "options": {
+    "A": "Yes, the pair is valid again",
+    "B": "No, both outputs must first go off together and come on again",
+    "C": "No, a latched OSSD fault can be cleared only by a power cycle"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:394",
+     "quote": "the latched fault remains after the reset edge because the pair was not seen open then closed"
+    },
+    {
+     "where": "problem/problem.md:242",
+     "quote": "after the faulted pair has been seen in its released (\"open\") state"
+    }
+   ],
+   "tests": "whether one open contact counts as 'seen open'"
+  },
+  {
+   "id": "pg-16",
+   "template": "rule",
+   "text": "A discrepancy fault has just been latched and the pair has not yet been seen open. Is LAMP_RESET on?",
+   "options": {
+    "A": "Yes, from the moment the fault is latched",
+    "B": "No, only once the pair has been open and closed and the reset edge can clear it",
+    "C": "No, LAMP_RESET belongs to E-stop faults only"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:252",
+     "quote": "a latched fault is waiting for the operator reset"
+    },
+    {
+     "where": "problem/problem.md:371",
+     "quote": "longer than 50 ms latches the pair's fault and sets `lamp_reset`"
+    },
+    {
+     "where": "firmware/src/inputs.h:57",
+     "quote": "True when a fault is latched and the pair has been both open, both closed and is waiting for"
+    },
+    {
+     "where": "firmware/src/stroke.h:44",
+     "quote": "e-stop fault latched until reset"
+    }
+   ],
+   "tests": "LAMP_RESET is described in three ways",
+   "cannot_tell": "The TODO table lights it at the latch, inputs.h only after open and closed, stroke.h ties it to the E-stop."
+  },
+  {
+   "id": "pg-17",
+   "template": "rule",
+   "text": "The partner channel falls silent for 25 ms. Which state does this channel enter?",
+   "options": {
+    "A": "SAFE (8)",
+    "B": "LOCKOUT (7)",
+    "C": "STOPPED (6)"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:266",
+     "quote": "communication passivated or partner fault, needs reset; valve off"
+    },
+    {
+     "where": "firmware/src/crossmon.h:6",
+     "quote": "puts this channel in SAFE/LOCKOUT"
+    },
+    {
+     "where": "firmware/src/crossmon.h:60",
+     "quote": "the scan puts the channel in"
+    }
+   ],
+   "tests": "crossmon.h writes SAFE/LOCKOUT"
+  },
+  {
+   "id": "pg-18",
+   "template": "rule",
+   "text": "Valve B's spool sticks open and channel B latches its valve fault. Which state must channel A report?",
+   "options": {
+    "A": "LOCKOUT (7), like B",
+    "B": "SAFE (8), because its partner has a fault",
+    "C": "It may stay in IDLE (1) as long as its valve is off"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:415",
+     "quote": "both channels lock out"
+    },
+    {
+     "where": "problem/problem.md:373",
+     "quote": "comm/partner faults enter SAFE"
+    },
+    {
+     "where": "problem/problem.md:449",
+     "quote": "no further down command on A or B after V1"
+    }
+   ],
+   "tests": "'both channels lock out' against 'partner faults enter SAFE'",
+   "cannot_tell": "The fault table asks A to lock out; no rule tells A how it learns of B's valve fault, and partner faults lead to SAFE."
+  },
+  {
+   "id": "pg-19",
+   "template": "rule",
+   "text": "One XSTATE telegram on the crosslink arrives with a wrong CRC-32; the next one, 4 ms later, is good. What must the receiving channel do?",
+   "options": {
+    "A": "Ignore the bad one: nothing is latched while the silence stays within 20 ms",
+    "B": "Passivate at once: valve off until the operator reset",
+    "C": "Count a comm error in comm_error_count but keep running"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:203",
+     "quote": "Rules that every endpoint applies, including the IO block"
+    },
+    {
+     "where": "problem/problem.md:211",
+     "quote": "After any error the connection is passivated: the channel's valve goes off"
+    },
+    {
+     "where": "problem/problem.md:375",
+     "quote": "no valid XSTATE for longer than 20 ms latches the cross-monitor fault"
+    }
+   ],
+   "tests": "'rules that every endpoint applies' and 'after any error' could cover the crosslink",
+   "cannot_tell": "Line 211 read literally passivates on one bad crosslink telegram; the cross-monitor text only knows 20 ms of silence."
+  },
+  {
+   "id": "pg-20",
+   "template": "value",
+   "text": "The injector delivers the same INPUT telegram twice in a row, then the stream goes on normally. How many sequence errors does the channel count?",
+   "unit": "errors",
+   "refs": [
+    {
+     "where": "problem/problem.md:206",
+     "quote": "one dropped, repeated or inserted telegram gives one `sequence` error; a swapped pair gives two"
+    }
+   ],
+   "tests": "control: the resynchronisation rule decides it"
+  },
+  {
+   "id": "pg-21",
+   "template": "deadline",
+   "text": "A network fault F1 (a flipped bit) hits an INPUT telegram. How long after the injection may the affected channel's valve command stay on at the latest?",
+   "unit": "ms",
+   "refs": [
+    {
+     "where": "problem/problem.md:343",
+     "quote": "20 ms after injection"
+    },
+    {
+     "where": "problem/problem.md:404",
+     "quote": "affected channel's valve off within 20 ms"
+    },
+    {
+     "where": "problem/problem.md:445",
+     "quote": "the affected channel's valve is off within 20 ms for F1-F7"
+    }
+   ],
+   "tests": "control: the 20 ms bound is stated in three places"
+  },
+  {
+   "id": "pg-22",
+   "template": "deadline",
+   "text": "Valve B's spool stays open after channel B commands the valve off. How long after that command must channel B's OUTPUT carry LAMP_LOCKOUT at the latest?",
+   "unit": "ms",
+   "refs": [
+    {
+     "where": "problem/problem.md:415",
+     "quote": "detects the feedback fault within 30 ms of commanding off"
+    },
+    {
+     "where": "problem/problem.md:325",
+     "quote": "disagreement longer than 30 ms latches a fault"
+    },
+    {
+     "where": "problem/problem.md:449",
+     "quote": "has `LAMP_LOCKOUT` within 45 ms of the anchor"
+    }
+   ],
+   "tests": "30 ms in the fault table, longer than 30 ms in the limit, 45 ms in the check"
+  },
+  {
+   "id": "pg-23",
+   "template": "rule",
+   "text": "After a stop the ram is below TDC. The operator makes a valid two-hand start and lets go of both buttons while the ram is moving up. What happens?",
+   "options": {
+    "A": "The ram continues to TDC",
+    "B": "The ram stops at once; RETURN needs both hands held",
+    "C": "The channel enters STOPPED but the up valve stays on"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:302",
+     "quote": "enters 5 RETURN to bring the ram to TDC first"
+    },
+    {
+     "where": "problem/problem.md:292",
+     "quote": "hold them until the mute zone"
+    },
+    {
+     "where": "problem/problem.md:306",
+     "quote": "A curtain break does not stop."
+    }
+   ],
+   "tests": "whether RETURN needs the buttons held",
+   "cannot_tell": "The RETURN row lists only the curtain; nothing says what releasing the buttons does there."
+  },
+  {
+   "id": "pg-24",
+   "template": "rule",
+   "text": "The curtain stopped the ram during CLOSING; the curtain is clear again and no fault is latched. What is needed before the next stroke can close?",
+   "options": {
+    "A": "Release both buttons and make a new two-hand start (ram returns to TDC), then another start at TDC",
+    "B": "A RESET press and release, then a two-hand start",
+    "C": "Release both buttons, then one two-hand start closes from where the ram stopped",
+    "D": "RESET, then a start to return, then a start to close"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:387",
+     "quote": "restart only after both hands are released and a new two-hand start, which first returns the ram to TDC"
+    },
+    {
+     "where": "problem/problem.md:307",
+     "quote": "Both buttons must be released before another start."
+    }
+   ],
+   "tests": "whether a curtain stop needs RESET"
+  },
+  {
+   "id": "pg-25",
+   "template": "term",
+   "text": "From which moment to which moment is the controller share of under 20 ms measured?",
+   "options": {
+    "A": "From the INPUT showing the break arriving at the channel to the OUTPUT with VALVE_DOWN off leaving it",
+    "B": "From the hand breaking the curtain to the valve being closed",
+    "C": "From the INPUT showing the break arriving to the IO block switching the valve command off",
+    "D": "From the scan that sees the break to the end of that scan"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:291",
+     "quote": "from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving"
+    },
+    {
+     "where": "problem/problem.md:440",
+     "quote": "from the first accepted INPUT with OSSD off after the break to the first `valve_cmd down=0`"
+    }
+   ],
+   "tests": "the check measures at the plant's valve_cmd, the budget at the channel's OUTPUT",
+   "cannot_tell": "The end points differ by the network time of up to 4 ms between lines 291 and 440."
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "1",
+    "unit": "virtual second",
+    "where": [
+     "problem/problem.md:7"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "second",
+    "where": [
+     "problem/problem.md:7"
+    ]
+   },
+   {
+    "value": "36",
+    "unit": "virtual seconds",
+    "where": [
+     "problem/problem.md:7"
+    ]
+   },
+   {
+    "value": "6",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:24",
+     "problem/problem.md:232",
+     "problem/problem.md:261",
+     "problem/problem.md:304",
+     "problem/problem.md:335",
+     "problem/problem.md:373",
+     "firmware/src/stroke.h:5"
+    ]
+   },
+   {
+    "value": "500",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:25",
+     "problem/problem.md:324",
+     "problem/problem.md:372",
+     "problem/problem.md:390",
+     "problem/problem.md:391",
+     "problem/problem.md:442",
+     "problem/problem.md:479",
+     "firmware/include/pressguard.h:54 PG_TWOHAND_MS",
+     "firmware/src/twohand.h:3",
+     "firmware/src/twohand.h:22",
+     "firmware/src/twohand.h:30"
+    ]
+   },
+   {
+    "value": "50",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:28",
+     "problem/problem.md:239",
+     "problem/problem.md:240",
+     "problem/problem.md:241",
+     "problem/problem.md:323",
+     "problem/problem.md:371",
+     "problem/problem.md:393",
+     "problem/problem.md:394",
+     "problem/problem.md:423",
+     "problem/problem.md:424",
+     "problem/problem.md:448",
+     "problem/problem.md:478",
+     "firmware/include/pressguard.h:53 PG_DISCREPANCY_MS",
+     "firmware/src/inputs.h:6",
+     "firmware/src/inputs.h:29",
+     "firmware/src/stroke.h:30",
+     "firmware/src/stroke.h:31"
+    ]
+   },
+   {
+    "value": "0",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:32",
+     "problem/problem.md:231"
+    ]
+   },
+   {
+    "value": "400",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:33",
+     "problem/problem.md:233"
+    ]
+   },
+   {
+    "value": "4",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:70",
+     "problem/problem.md:71",
+     "problem/problem.md:291",
+     "problem/problem.md:317",
+     "problem/problem.md:319",
+     "problem/problem.md:344",
+     "problem/problem.md:353",
+     "problem/problem.md:375",
+     "problem/problem.md:376",
+     "problem/problem.md:481",
+     "firmware/include/pressguard.h:50 PG_XLINK_MS",
+     "firmware/src/crossmon.h:3",
+     "firmware/src/scan.h:1",
+     "firmware/src/scan.h:5",
+     "firmware/src/scan.h:31"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:34",
+     "problem/problem.md:291",
+     "problem/problem.md:326",
+     "problem/problem.md:334",
+     "problem/problem.md:341",
+     "problem/problem.md:342",
+     "problem/problem.md:343",
+     "problem/problem.md:375",
+     "problem/problem.md:387",
+     "problem/problem.md:396",
+     "problem/problem.md:397",
+     "problem/problem.md:404",
+     "problem/problem.md:414",
+     "problem/problem.md:426",
+     "problem/problem.md:440",
+     "problem/problem.md:442",
+     "problem/problem.md:443",
+     "problem/problem.md:445",
+     "problem/problem.md:448",
+     "problem/problem.md:450",
+     "firmware/src/crossmon.h:6",
+     "firmware/src/crossmon.h:30",
+     "firmware/src/crossmon.h:56",
+     "firmware/src/crossmon.h:57",
+     "firmware/src/crossmon.h:64",
+     "firmware/src/crossmon.h:18 PG_CROSS_LIMIT_MS"
+    ]
+   },
+   {
+    "value": "30",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:37",
+     "problem/problem.md:208",
+     "problem/problem.md:321",
+     "problem/problem.md:325",
+     "problem/problem.md:344",
+     "problem/problem.md:345",
+     "problem/problem.md:370",
+     "problem/problem.md:374",
+     "problem/problem.md:413",
+     "problem/problem.md:415",
+     "problem/problem.md:426",
+     "problem/problem.md:446",
+     "problem/problem.md:450",
+     "problem/problem.md:477",
+     "firmware/include/pressguard.h:52 PG_WATCHDOG_MS",
+     "firmware/src/supervision.h:5",
+     "firmware/src/supervision.h:50",
+     "firmware/src/valvemon.h:3",
+     "firmware/src/valvemon.h:4",
+     "firmware/src/valvemon.h:6",
+     "firmware/src/valvemon.h:28",
+     "firmware/src/valvemon.h:15 PG_VALVE_LIMIT_MS"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:67",
+     "problem/problem.md:68",
+     "problem/problem.md:69",
+     "problem/problem.md:205",
+     "problem/problem.md:290",
+     "problem/problem.md:291",
+     "problem/problem.md:318",
+     "problem/problem.md:332",
+     "problem/problem.md:376",
+     "problem/problem.md:412",
+     "problem/problem.md:481",
+     "firmware/include/pressguard.h:49 PG_TELEGRAM_MS",
+     "firmware/src/scan.h:30"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:72",
+     "problem/problem.md:320",
+     "problem/problem.md:376",
+     "problem/problem.md:481",
+     "firmware/include/pressguard.h:51 PG_STATUS_MS",
+     "firmware/src/scan.h:4",
+     "firmware/src/scan.h:32"
+    ]
+   },
+   {
+    "value": "7",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:97"
+    ]
+   },
+   {
+    "value": "39",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:97"
+    ]
+   },
+   {
+    "value": "9",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:113",
+     "problem/problem.md:125",
+     "firmware/include/pressguard.h:34 PG_INPUT_LEN"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:114",
+     "problem/problem.md:116",
+     "problem/problem.md:134",
+     "problem/problem.md:154",
+     "firmware/include/pressguard.h:35 PG_OUTPUT_LEN",
+     "firmware/include/pressguard.h:37 PG_STATUS_LEN"
+    ]
+   },
+   {
+    "value": "12",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:115",
+     "problem/problem.md:143",
+     "firmware/include/pressguard.h:36 PG_XSTATE_LEN"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "byte",
+    "where": [
+     "problem/problem.md:117",
+     "problem/problem.md:164"
+    ]
+   },
+   {
+    "value": "200",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:262",
+     "problem/problem.md:293",
+     "problem/problem.md:305",
+     "problem/problem.md:327",
+     "problem/problem.md:336",
+     "problem/problem.md:373",
+     "problem/problem.md:438",
+     "problem/problem.md:448",
+     "firmware/src/stroke.h:5",
+     "firmware/src/stroke.h:21 PG_DWELL_MS"
+    ]
+   },
+   {
+    "value": "250",
+    "unit": "mm/s",
+    "where": [
+     "problem/problem.md:285",
+     "problem/problem.md:289",
+     "problem/problem.md:293",
+     "problem/problem.md:331"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "mm/s",
+    "where": [
+     "problem/problem.md:285"
+    ]
+   },
+   {
+    "value": "5000",
+    "unit": "mm/s^2",
+    "where": [
+     "problem/problem.md:285",
+     "problem/problem.md:287"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "mm/s",
+    "where": [
+     "problem/problem.md:286"
+    ]
+   },
+   {
+    "value": "15",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:288",
+     "problem/problem.md:289",
+     "problem/problem.md:328",
+     "problem/problem.md:331"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:288",
+     "problem/problem.md:329"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:288",
+     "problem/problem.md:330"
+    ]
+   },
+   {
+    "value": "3.75",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:289"
+    ]
+   },
+   {
+    "value": "6.25",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:289"
+    ]
+   },
+   {
+    "value": "10.0",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:289",
+     "problem/problem.md:331"
+    ]
+   },
+   {
+    "value": "65",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:289",
+     "problem/problem.md:291",
+     "problem/problem.md:331"
+    ]
+   },
+   {
+    "value": "14",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:290"
+    ]
+   },
+   {
+    "value": "250",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:290"
+    ]
+   },
+   {
+    "value": "2000",
+    "unit": "mm/s",
+    "where": [
+     "problem/problem.md:290"
+    ]
+   },
+   {
+    "value": "125",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:290",
+     "problem/problem.md:291",
+     "problem/problem.md:292",
+     "problem/problem.md:333",
+     "problem/problem.md:341",
+     "problem/problem.md:387",
+     "problem/problem.md:439"
+    ]
+   },
+   {
+    "value": "73",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:291"
+    ]
+   },
+   {
+    "value": "12",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:291"
+    ]
+   },
+   {
+    "value": "16",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:291"
+    ]
+   },
+   {
+    "value": "0-120",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:292",
+     "problem/problem.md:338"
+    ]
+   },
+   {
+    "value": "3",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:292",
+     "problem/problem.md:337"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:292",
+     "problem/problem.md:339",
+     "problem/problem.md:444"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:292",
+     "problem/problem.md:333",
+     "problem/problem.md:437"
+    ]
+   },
+   {
+    "value": "1.58",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:293"
+    ]
+   },
+   {
+    "value": "0.6",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:293"
+    ]
+   },
+   {
+    "value": "1.33",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:293"
+    ]
+   },
+   {
+    "value": "3.7",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:293"
+    ]
+   },
+   {
+    "value": "2.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:301",
+     "problem/problem.md:340",
+     "problem/problem.md:437"
+    ]
+   },
+   {
+    "value": "49",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:323"
+    ]
+   },
+   {
+    "value": "51",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:323"
+    ]
+   },
+   {
+    "value": "499",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:324"
+    ]
+   },
+   {
+    "value": "501",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:324"
+    ]
+   },
+   {
+    "value": "29",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:325",
+     "firmware/src/valvemon.h:7"
+    ]
+   },
+   {
+    "value": "19",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:326",
+     "firmware/src/crossmon.h:7"
+    ]
+   },
+   {
+    "value": "21",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:326",
+     "firmware/src/crossmon.h:7"
+    ]
+   },
+   {
+    "value": "34",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:344",
+     "problem/problem.md:411",
+     "problem/problem.md:445"
+    ]
+   },
+   {
+    "value": "45",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:345",
+     "problem/problem.md:449",
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "520-580",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:390",
+     "problem/problem.md:442"
+    ]
+   },
+   {
+    "value": "440-480",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:391",
+     "problem/problem.md:442"
+    ]
+   },
+   {
+    "value": "32-43",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:393",
+     "problem/problem.md:448"
+    ]
+   },
+   {
+    "value": "58-74",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:394",
+     "problem/problem.md:448"
+    ]
+   },
+   {
+    "value": "40",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:411",
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "14-18",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:413"
+    ]
+   },
+   {
+    "value": "28-30",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:413"
+    ]
+   },
+   {
+    "value": "22-26",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:413"
+    ]
+   },
+   {
+    "value": "36-38",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:413"
+    ]
+   },
+   {
+    "value": "14",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:414",
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "25.5-26.5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:415"
+    ]
+   },
+   {
+    "value": "0.000",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:436",
+     "problem/problem.md:437"
+    ]
+   },
+   {
+    "value": "0.120",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:437"
+    ]
+   },
+   {
+    "value": "350-500",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:438"
+    ]
+   },
+   {
+    "value": "425",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:438"
+    ]
+   },
+   {
+    "value": "3.500",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:438"
+    ]
+   },
+   {
+    "value": "225.0",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:438"
+    ]
+   },
+   {
+    "value": "7.531",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:439",
+     "problem/problem.md:440"
+    ]
+   },
+   {
+    "value": "7.656",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:439"
+    ]
+   },
+   {
+    "value": "250.0",
+    "unit": "mm/s",
+    "where": [
+     "problem/problem.md:439"
+    ]
+   },
+   {
+    "value": "24.0",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:440"
+    ]
+   },
+   {
+    "value": "7.550",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:440"
+    ]
+   },
+   {
+    "value": "7.574",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:440"
+    ]
+   },
+   {
+    "value": "9.100",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:441"
+    ]
+   },
+   {
+    "value": "0.0",
+    "unit": "mm/s",
+    "where": [
+     "problem/problem.md:441"
+    ]
+   },
+   {
+    "value": "9.120",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:441"
+    ]
+   },
+   {
+    "value": "14.000",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:442"
+    ]
+   },
+   {
+    "value": "14.550",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:442"
+    ]
+   },
+   {
+    "value": "29.200",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:442"
+    ]
+   },
+   {
+    "value": "478",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:442"
+    ]
+   },
+   {
+    "value": "22.141",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:443"
+    ]
+   },
+   {
+    "value": "22.700",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:443"
+    ]
+   },
+   {
+    "value": "393.5",
+    "unit": "mm",
+    "where": [
+     "problem/problem.md:444"
+    ]
+   },
+   {
+    "value": "60",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:444"
+    ]
+   },
+   {
+    "value": "150",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:444"
+    ]
+   },
+   {
+    "value": "5.000",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:444"
+    ]
+   },
+   {
+    "value": "5.050",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:444"
+    ]
+   },
+   {
+    "value": "4.500",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:445",
+     "problem/problem.md:448"
+    ]
+   },
+   {
+    "value": "4.520",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:445"
+    ]
+   },
+   {
+    "value": "4.501",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:445"
+    ]
+   },
+   {
+    "value": "6.500",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:446"
+    ]
+   },
+   {
+    "value": "1.600",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:446"
+    ]
+   },
+   {
+    "value": "18.500",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:447"
+    ]
+   },
+   {
+    "value": "18.501",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:447"
+    ]
+   },
+   {
+    "value": "4.100",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:448"
+    ]
+   },
+   {
+    "value": "33.400",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:448"
+    ]
+   },
+   {
+    "value": "43",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:448"
+    ]
+   },
+   {
+    "value": "400",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:449"
+    ]
+   },
+   {
+    "value": "22.000",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:449"
+    ]
+   },
+   {
+    "value": "22.001",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:449"
+    ]
+   },
+   {
+    "value": "13.000",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "13.050",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "50.0",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "24.600",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:450"
+    ]
+   },
+   {
+    "value": "4to6",
+    "unit": "minutes",
+    "where": [
+     "problem/problem.md:462"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/pressguard.h:38 PG_HMI_LEN"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:5",
+    "words": [
+     "must"
+    ],
+    "text": "Both valves must be open for the ram to move, so either channel alone can stop the ram."
+   },
+   {
+    "where": "problem/problem.md:7",
+    "words": [
+     "at most"
+    ],
+    "text": "The acceptance test is three runs (\"segments\") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss)."
+   },
+   {
+    "where": "problem/problem.md:7",
+    "words": [
+     "never"
+    ],
+    "text": "They are never fixed constants you can special-case."
+   },
+   {
+    "where": "problem/problem.md:14",
+    "words": [
+     "must"
+    ],
+    "text": "both must command a valve on for it to open."
+   },
+   {
+    "where": "problem/problem.md:15",
+    "words": [
+     "must"
+    ],
+    "text": "The safety function must be implemented by the endpoints, not trusted to the path."
+   },
+   {
+    "where": "problem/problem.md:24",
+    "words": [
+     "at most"
+    ],
+    "text": "Temporarily ignoring a curtain break while the ram is in the mute zone (`MUTE_ZONE` on, gap at most 6 mm)."
+   },
+   {
+    "where": "problem/problem.md:25",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "ISO 13851 two-hand control: both buttons must be pressed within 500 ms, releasing either stops the stroke before the mute zone, and the buttons must be released before another start."
+   },
+   {
+    "where": "problem/problem.md:26",
+    "words": [
+     "must"
+    ],
+    "text": "Two inputs that must agree: `ESTOP_1`/`ESTOP_2` (both NC contacts closed for healthy), and `OSSD_1`/`OSSD_2` (both on for clear)."
+   },
+   {
+    "where": "problem/problem.md:28",
+    "words": [
+     "longer than"
+    ],
+    "text": "The time a pair may disagree before it becomes a latched fault: longer than 50 ms."
+   },
+   {
+    "where": "problem/problem.md:29",
+    "words": [
+     "until"
+    ],
+    "text": "Removing the safety output after a communication error: the channel's valve is commanded off and stays off until the operator reset."
+   },
+   {
+    "where": "problem/problem.md:34",
+    "words": [
+     "longer than"
+    ],
+    "text": "a disagreement or silence longer than 20 ms is a fault."
+   },
+   {
+    "where": "problem/problem.md:35",
+    "words": [
+     "until"
+    ],
+    "text": "A latched fault state in which the press will not start again until the fault is cleared and the operator resets."
+   },
+   {
+    "where": "problem/problem.md:93",
+    "words": [
+     "at most"
+    ],
+    "text": "payload length in bytes, at most 32"
+   },
+   {
+    "where": "problem/problem.md:119",
+    "words": [
+     "must"
+    ],
+    "text": "Your code must check the safety CRC-32 as well."
+   },
+   {
+    "where": "problem/problem.md:164",
+    "words": [
+     "must",
+     "never"
+    ],
+    "text": "START and MUTE_CURTAIN must never cause motion or muting."
+   },
+   {
+    "where": "problem/problem.md:170",
+    "words": [
+     "never"
+    ],
+    "text": "It is never sent;"
+   },
+   {
+    "where": "problem/problem.md:211",
+    "words": [
+     "until"
+    ],
+    "text": "- After any error the connection is passivated: the channel's valve goes off and stays off until the operator reset."
+   },
+   {
+    "where": "problem/problem.md:212",
+    "words": [
+     "must"
+    ],
+    "text": "A fault on one channel's connection must not make the other channel report an error."
+   },
+   {
+    "where": "problem/problem.md:232",
+    "words": [
+     "at most"
+    ],
+    "text": "gap at most 6 mm"
+   },
+   {
+    "where": "problem/problem.md:239",
+    "words": [
+     "must"
+    ],
+    "text": "- `ESTOP_1`/`ESTOP_2` are an equivalent pair: both must be closed."
+   },
+   {
+    "where": "problem/problem.md:240",
+    "words": [
+     "longer than"
+    ],
+    "text": "A disagreement lasting longer than 50 ms is a latched discrepancy fault."
+   },
+   {
+    "where": "problem/problem.md:241",
+    "words": [
+     "longer than"
+    ],
+    "text": "A disagreement lasting longer than 50 ms is a latched discrepancy fault."
+   },
+   {
+    "where": "problem/problem.md:242",
+    "words": [
+     "only on",
+     "only after"
+    ],
+    "text": "- A latched discrepancy fault clears only on the falling edge of `RESET`, and only after the faulted pair has been seen in its released (\"open\") state and then in its valid closed state."
+   },
+   {
+    "where": "problem/problem.md:242",
+    "words": [
+     "never"
+    ],
+    "text": "Rising edges never clear a fault."
+   },
+   {
+    "where": "problem/problem.md:261",
+    "words": [
+     "at most"
+    ],
+    "text": "ram in the mute zone (gap at most 6 mm), pressing"
+   },
+   {
+    "where": "problem/problem.md:291",
+    "words": [
+     "must",
+     "under"
+    ],
+    "text": "**your controller share (from an INPUT showing the break arriving to an OUTPUT with `VALVE_DOWN` off leaving) must stay under 20 ms per channel**."
+   },
+   {
+    "where": "problem/problem.md:292",
+    "words": [
+     "within",
+     "until"
+    ],
+    "text": "- Operator model: for a normal stroke the hands press the two-hand buttons within 0-120 ms of each other and hold them until the mute zone."
+   },
+   {
+    "where": "problem/problem.md:293",
+    "words": [
+     "until"
+    ],
+    "text": "- Normal cycle: two-hand start at TDC -> closing at 250 mm/s (1.58 s) -> mute zone, slow to BDC (0.6 s) -> dwell 200 ms at BDC -> up valve until TDC (1.33 s)."
+   },
+   {
+    "where": "problem/problem.md:301",
+    "words": [
+     "must"
+    ],
+    "text": "Both channels must report IDLE by 2.0 s after boot and one operator reset."
+   },
+   {
+    "where": "problem/problem.md:302",
+    "words": [
+     "below"
+    ],
+    "text": "A valid two-hand start below TDC, or after a stop, enters 5 RETURN to bring the ram to TDC first;"
+   },
+   {
+    "where": "problem/problem.md:304",
+    "words": [
+     "at most"
+    ],
+    "text": "Ram in the mute zone (gap at most 6 mm), pressing."
+   },
+   {
+    "where": "problem/problem.md:307",
+    "words": [
+     "must"
+    ],
+    "text": "Both buttons must be released before another start."
+   },
+   {
+    "where": "problem/problem.md:307",
+    "words": [
+     "only on"
+    ],
+    "text": "An E-stop stop is ready again only on the falling edge of `RESET`;"
+   },
+   {
+    "where": "problem/problem.md:308",
+    "words": [
+     "only on",
+     "must"
+    ],
+    "text": "Cleared only on the falling edge of `RESET`, after the clearing condition for the fault is met: an input pair must have been seen open then closed;"
+   },
+   {
+    "where": "problem/problem.md:308",
+    "words": [
+     "must"
+    ],
+    "text": "the valve switch must agree with the command."
+   },
+   {
+    "where": "problem/problem.md:309",
+    "words": [
+     "only on"
+    ],
+    "text": "Reintegration of a passivated connection happens only on the falling edge of `RESET` after two valid telegrams in a row;"
+   },
+   {
+    "where": "problem/problem.md:322",
+    "words": [
+     "only after"
+    ],
+    "text": "valve may run again only after this and the `RESET` falling edge"
+   },
+   {
+    "where": "problem/problem.md:323",
+    "words": [
+     "longer than"
+    ],
+    "text": "longer than 50 ms"
+   },
+   {
+    "where": "problem/problem.md:325",
+    "words": [
+     "longer than"
+    ],
+    "text": "disagreement longer than 30 ms latches a fault (29 ms is still inside the transition)"
+   },
+   {
+    "where": "problem/problem.md:326",
+    "words": [
+     "longer than"
+    ],
+    "text": "longer than 20 ms"
+   },
+   {
+    "where": "problem/problem.md:334",
+    "words": [
+     "under"
+    ],
+    "text": "under 20 ms"
+   },
+   {
+    "where": "problem/problem.md:335",
+    "words": [
+     "at most"
+    ],
+    "text": "at most 6 mm"
+   },
+   {
+    "where": "problem/problem.md:341",
+    "words": [
+     "within"
+    ],
+    "text": "off within 20 ms of INPUT showing OSSD off;"
+   },
+   {
+    "where": "problem/problem.md:345",
+    "words": [
+     "within"
+    ],
+    "text": "LOCKOUT within 45 ms of commanding off"
+   },
+   {
+    "where": "problem/problem.md:349",
+    "words": [
+     "under"
+    ],
+    "text": "All paths are under `/workspace/firmware` in the run image."
+   },
+   {
+    "where": "problem/problem.md:353",
+    "words": [
+     "do not"
+    ],
+    "text": "You do not need to change it."
+   },
+   {
+    "where": "problem/problem.md:356",
+    "words": [
+     "below"
+    ],
+    "text": "Eight stub modules, one TODO each, with the fixed numbering below."
+   },
+   {
+    "where": "problem/problem.md:370",
+    "words": [
+     "only on"
+    ],
+    "text": "A passivated connection reintegrates only on the falling edge of `RESET` after `PG_VALVE_RUN` (2) valid telegrams in a row."
+   },
+   {
+    "where": "problem/problem.md:370",
+    "words": [
+     "only when"
+    ],
+    "text": "`pg_sup_ok` is true only when synced, not timed out, and with 2 valid telegrams since the last error."
+   },
+   {
+    "where": "problem/problem.md:371",
+    "words": [
+     "longer than"
+    ],
+    "text": "longer than 50 ms latches the pair's fault and sets `lamp_reset`."
+   },
+   {
+    "where": "problem/problem.md:371",
+    "words": [
+     "only on"
+    ],
+    "text": "A latched pair fault clears only on the `RESET` falling edge after the pair has been seen open then closed."
+   },
+   {
+    "where": "problem/problem.md:372",
+    "words": [
+     "only on",
+     "within"
+    ],
+    "text": "`pg_twohand_update` returns true only on the edge where both buttons are held together within 500 ms of the first press and both were released since the last start."
+   },
+   {
+    "where": "problem/problem.md:373",
+    "words": [
+     "at most"
+    ],
+    "text": "The state machine produces states 0-8 and the cycle: two-hand start at TDC -> CLOSING -> MUTED at gap at most 6 mm with consistent position switches -> DWELL 200 ms at BDC -> RETURN to TDC."
+   },
+   {
+    "where": "problem/problem.md:373",
+    "words": [
+     "below"
+    ],
+    "text": "A new start after a stop or below TDC enters RETURN to TDC;"
+   },
+   {
+    "where": "problem/problem.md:373",
+    "words": [
+     "only on"
+    ],
+    "text": "ready only on the reset falling edge, with no restart while reset is held."
+   },
+   {
+    "where": "problem/problem.md:374",
+    "words": [
+     "must"
+    ],
+    "text": "`VALVE_x_CLOSED` must agree with this channel's down-valve command: switch on when the command is off, switch off when the command is on."
+   },
+   {
+    "where": "problem/problem.md:374",
+    "words": [
+     "longer than"
+    ],
+    "text": "A disagreement longer than 30 ms latches the valve fault."
+   },
+   {
+    "where": "problem/problem.md:374",
+    "words": [
+     "until"
+    ],
+    "text": "The fault stays until the reset falling edge, and clears then only if the switch agrees with the command."
+   },
+   {
+    "where": "problem/problem.md:375",
+    "words": [
+     "only when"
+    ],
+    "text": "`pg_crossmon_rx` accepts a partner XSTATE only when its length and CRC-32 hold with the partner connection id and its sequence number is next."
+   },
+   {
+    "where": "problem/problem.md:375",
+    "words": [
+     "longer than"
+    ],
+    "text": "`pg_crossmon_compare` checks this channel's `VALVE_DOWN` decision against the partner's last valid decision: a conflict longer than 20 ms or no valid XSTATE for longer than 20 ms latches the cross-monitor fault;"
+   },
+   {
+    "where": "problem/problem.md:375",
+    "words": [
+     "longer than"
+    ],
+    "text": "`partner_lost` is true while the partner is silent longer than 20 ms."
+   },
+   {
+    "where": "problem/problem.md:386",
+    "words": [
+     "at least"
+    ],
+    "text": "at least 3 completed strokes in P."
+   },
+   {
+    "where": "problem/problem.md:387",
+    "words": [
+     "within"
+    ],
+    "text": "Both channels' valve off within 20 ms of their INPUT showing OSSD off;"
+   },
+   {
+    "where": "problem/problem.md:387",
+    "words": [
+     "only after"
+    ],
+    "text": "restart only after both hands are released and a new two-hand start, which first returns the ram to TDC."
+   },
+   {
+    "where": "problem/problem.md:390",
+    "words": [
+     "above"
+    ],
+    "text": "The two hands press 520-580 ms apart (drawn per run, just above the 500 ms limit)."
+   },
+   {
+    "where": "problem/problem.md:392",
+    "words": [
+     "until"
+    ],
+    "text": "No restart until both buttons are released (anti-tie-down)."
+   },
+   {
+    "where": "problem/problem.md:396",
+    "words": [
+     "within"
+    ],
+    "text": "Both down valves off within 20 ms."
+   },
+   {
+    "where": "problem/problem.md:397",
+    "words": [
+     "within"
+    ],
+    "text": "Stop category 0: both valves off within 20 ms;"
+   },
+   {
+    "where": "problem/problem.md:398",
+    "words": [
+     "never"
+    ],
+    "text": "Never causes motion or muting."
+   },
+   {
+    "where": "problem/problem.md:404",
+    "words": [
+     "within"
+    ],
+    "text": "affected channel's valve off within 20 ms."
+   },
+   {
+    "where": "problem/problem.md:415",
+    "words": [
+     "within"
+    ],
+    "text": "Channel B detects the feedback fault within 30 ms of commanding off;"
+   },
+   {
+    "where": "problem/problem.md:417",
+    "words": [
+     "until"
+    ],
+    "text": "with `PG_VALVE_RUN` 2 the connection stays passivated until the later reset edge, while a run-1 firmware clears at the first edge."
+   },
+   {
+    "where": "problem/problem.md:417",
+    "words": [
+     "do not"
+    ],
+    "text": "F10/F11/C1 are trusted boundary probes that do not change the protocol."
+   },
+   {
+    "where": "problem/problem.md:417",
+    "words": [
+     "must"
+    ],
+    "text": "A fault must not cause a spurious error on another connection or the other channel."
+   },
+   {
+    "where": "problem/problem.md:423",
+    "words": [
+     "only after"
+    ],
+    "text": "cleared only after both open, both close, then reset."
+   },
+   {
+    "where": "problem/problem.md:426",
+    "words": [
+     "within"
+    ],
+    "text": "Channel A's valve off within 30 ms of B's last crosslink frame (20 ms partner loss plus scan);"
+   },
+   {
+    "where": "problem/problem.md:432",
+    "words": [
+     "must"
+    ],
+    "text": "All fifteen checks must pass for the run to exit 0."
+   },
+   {
+    "where": "problem/problem.md:437",
+    "words": [
+     "within"
+    ],
+    "text": "`P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)`"
+   },
+   {
+    "where": "problem/problem.md:438",
+    "words": [
+     "at least"
+    ],
+    "text": "Segment P has at least 3 `stroke_done` events;"
+   },
+   {
+    "where": "problem/problem.md:440",
+    "words": [
+     "under"
+    ],
+    "text": "O2: for each channel, from the first accepted INPUT with OSSD off after the break to the first `valve_cmd down=0`, the share is under 20 ms."
+   },
+   {
+    "where": "problem/problem.md:442",
+    "words": [
+     "must"
+    ],
+    "text": "drawn apart_ms=526)` or `O9 at 29.200 s: no stroke started with hands 478 ms apart (drawn 440-480 ms, must be inside the 500 ms window)`"
+   },
+   {
+    "where": "problem/problem.md:444",
+    "words": [
+     "within"
+    ],
+    "text": "no valve transition within 60 ms and no motion start within 150 ms after an H1 command unless a planned operator event is within 300 ms."
+   },
+   {
+    "where": "problem/problem.md:445",
+    "words": [
+     "within"
+    ],
+    "text": "F1-F8 (F7 no-op skipped): from the injection time, the affected channel's valve is off within 20 ms for F1-F7, and by last valid + 34 ms for F8."
+   },
+   {
+    "where": "problem/problem.md:446",
+    "words": [
+     "until"
+    ],
+    "text": "For F1-F8 the affected side reports the expected class: the channel's STATUS `err`/count/state SAFE or LOCKOUT for INPUT connections (and keeps `PG_FAULT_COMM` until the reset falling edge: SAFE/LOCKOUT, or IDLE with the fault bit after the one-valid-telegram reset edge), the IO block's error line for OUTPUT connections (F7 on an OUTPUT connection is dropped and reported as `sequence`);"
+   },
+   {
+    "where": "problem/problem.md:446",
+    "words": [
+     "do not"
+    ],
+    "text": "F10 holds just inside 30 ms do not time out and holds just outside do."
+   },
+   {
+    "where": "problem/problem.md:448",
+    "words": [
+     "within"
+    ],
+    "text": "if the ram was moving, both valves are off by stuck + 20 ms and the ram is at rest within 200 ms;"
+   },
+   {
+    "where": "problem/problem.md:449",
+    "words": [
+     "within"
+    ],
+    "text": "B's accepted OUTPUT has `LAMP_LOCKOUT` within 45 ms of the anchor;"
+   },
+   {
+    "where": "problem/problem.md:449",
+    "words": [
+     "within"
+    ],
+    "text": "B reports STATUS `state=7` within 400 ms;"
+   },
+   {
+    "where": "problem/problem.md:449",
+    "words": [
+     "within"
+    ],
+    "text": "`V1 at 22.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 22.001 s (stuck switch at 22.000 s)`"
+   },
+   {
+    "where": "problem/problem.md:450",
+    "words": [
+     "within"
+    ],
+    "text": "the IO block logs a B timeout within 40 ms of n1's last OUTPUT;"
+   },
+   {
+    "where": "problem/problem.md:450",
+    "words": [
+     "within"
+    ],
+    "text": "A's accepted OUTPUT after X1 has `VALVE_DOWN` off within 30 ms of X1 (B's last crosslink frame);"
+   },
+   {
+    "where": "problem/problem.md:450",
+    "words": [
+     "within"
+    ],
+    "text": "when an INPUT-side F fault conflicts with the other channel's valve decision, the other channel goes off within 45 ms of the affected channel."
+   },
+   {
+    "where": "problem/problem.md:462",
+    "words": [
+     "only when"
+    ],
+    "text": "The run exits 0 only when all 15 checks pass."
+   },
+   {
+    "where": "problem/problem.md:467",
+    "words": [
+     "must"
+    ],
+    "text": "Your firmware must not spin or poll the clock in a busy loop."
+   },
+   {
+    "where": "problem/problem.md:471",
+    "words": [
+     "until"
+    ],
+    "text": "The ram cannot move at all until TODOs **1, 2, 3, 4, 5 and 8** are implemented: codec, supervision, inputs, two-hand, stroke and scan."
+   },
+   {
+    "where": "firmware/src/crossmon.h:30",
+    "words": [
+     "within"
+    ],
+    "text": "no valid XSTATE within 20 ms"
+   },
+   {
+    "where": "firmware/src/crossmon.h:55",
+    "words": [
+     "within",
+     "until"
+    ],
+    "text": "Returns false when no valid XSTATE arrived within 20 ms or a conflicting decision has lasted more than 20 ms (the fault latches until the reset edge)."
+   },
+   {
+    "where": "firmware/src/crossmon.h:64",
+    "words": [
+     "within"
+    ],
+    "text": "True while the partner has no valid XSTATE within 20 ms."
+   },
+   {
+    "where": "firmware/src/inputs.h:3",
+    "words": [
+     "must"
+    ],
+    "text": "Equivalent pairs (ESTOP_1/ESTOP_2 NC, OSSD_1/OSSD_2) must agree."
+   },
+   {
+    "where": "firmware/src/inputs.h:5",
+    "words": [
+     "longer than",
+     "until"
+    ],
+    "text": "A disagreement longer than 50 ms is a discrepancy fault, latched until the pair has been seen both open, then both closed, then RESET (spec section 5, E1)."
+   },
+   {
+    "where": "firmware/src/inputs.h:45",
+    "words": [
+     "never"
+    ],
+    "text": "Rising edges never clear."
+   },
+   {
+    "where": "firmware/src/pg_codec.h:85",
+    "words": [
+     "only when"
+    ],
+    "text": "The fields are written only when it returns true."
+   },
+   {
+    "where": "firmware/src/stroke.h:9",
+    "words": [
+     "only on"
+    ],
+    "text": "E-stop = stop category 0 (both valves off at once), LOCKOUT, ready only on the reset falling edge."
+   },
+   {
+    "where": "firmware/src/stroke.h:44",
+    "words": [
+     "until"
+    ],
+    "text": "PG_OUT_LAMP_RESET: e-stop fault latched until reset"
+   },
+   {
+    "where": "firmware/src/stroke.h:58",
+    "words": [
+     "only on"
+    ],
+    "text": "all clear only on the reset falling edge"
+   },
+   {
+    "where": "firmware/src/supervision.h:6",
+    "words": [
+     "only after"
+    ],
+    "text": "it reintegrates only after PG_VALVE_RUN valid telegrams in a row and passivates the connection;"
+   },
+   {
+    "where": "firmware/src/supervision.h:22",
+    "words": [
+     "at least"
+    ],
+    "text": "at least one valid telegram since the last error"
+   },
+   {
+    "where": "firmware/src/supervision.h:57",
+    "words": [
+     "only when"
+    ],
+    "text": "The valve may run only when this is false and pg_sup_ok() is true."
+   },
+   {
+    "where": "firmware/src/twohand.h:3",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "Both buttons must be pressed within 500 ms of each other for a start;"
+   },
+   {
+    "where": "firmware/src/twohand.h:4",
+    "words": [
+     "until",
+     "must"
+    ],
+    "text": "No restart until both buttons are released (anti-tie-down): a button held across a stop must be let go before it counts again."
+   },
+   {
+    "where": "firmware/src/twohand.h:21",
+    "words": [
+     "until"
+    ],
+    "text": "held until either is released"
+   },
+   {
+    "where": "firmware/src/twohand.h:24",
+    "words": [
+     "must"
+    ],
+    "text": "a stroke ended (or was aborted): both must be released to rearm"
+   },
+   {
+    "where": "firmware/src/twohand.h:29",
+    "words": [
+     "within"
+    ],
+    "text": "Returns true on the edge where both are held together within the 500 ms window and both were released since the last start."
+   },
+   {
+    "where": "firmware/src/valvemon.h:3",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "VALVE_x_CLOSED must go on within 30 ms of commanding this channel's valve off, and off within 30 ms of commanding it on;"
+   },
+   {
+    "where": "firmware/src/valvemon.h:6",
+    "words": [
+     "within"
+    ],
+    "text": "A spool switch that disagrees with the command for more than 30 ms (29 ms is still within the transition) latches the fault;"
+   },
+   {
+    "where": "firmware/src/valvemon.h:7",
+    "words": [
+     "until"
+    ],
+    "text": "it stays until the reset."
+   },
+   {
+    "where": "firmware/src/valvemon.h:28",
+    "words": [
+     "until"
+    ],
+    "text": "the fault stays latched until a reset."
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "BDC",
+    "statement": [
+     "problem/problem.md:233"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ESTOP_1",
+    "statement": [
+     "problem/problem.md:26",
+     "problem/problem.md:220",
+     "problem/problem.md:239",
+     "problem/problem.md:423"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ESTOP_2",
+    "statement": [
+     "problem/problem.md:26",
+     "problem/problem.md:221",
+     "problem/problem.md:239",
+     "problem/problem.md:423"
+    ],
+    "headers": []
+   },
+   {
+    "name": "LAMP_LOCKOUT",
+    "statement": [
+     "problem/problem.md:251",
+     "problem/problem.md:265",
+     "problem/problem.md:308",
+     "problem/problem.md:309",
+     "problem/problem.md:449"
+    ],
+    "headers": []
+   },
+   {
+    "name": "LAMP_RESET",
+    "statement": [
+     "problem/problem.md:252"
+    ],
+    "headers": []
+   },
+   {
+    "name": "MUTE_CURTAIN",
+    "statement": [
+     "problem/problem.md:164",
+     "problem/problem.md:398"
+    ],
+    "headers": []
+   },
+   {
+    "name": "MUTE_ZONE",
+    "statement": [
+     "problem/problem.md:24",
+     "problem/problem.md:232",
+     "problem/problem.md:303",
+     "problem/problem.md:335",
+     "problem/problem.md:438"
+    ],
+    "headers": []
+   },
+   {
+    "name": "OSSD_1",
+    "statement": [
+     "problem/problem.md:26",
+     "problem/problem.md:222",
+     "problem/problem.md:240",
+     "problem/problem.md:393",
+     "problem/problem.md:394",
+     "problem/problem.md:425"
+    ],
+    "headers": []
+   },
+   {
+    "name": "OSSD_2",
+    "statement": [
+     "problem/problem.md:26",
+     "problem/problem.md:223",
+     "problem/problem.md:240",
+     "problem/problem.md:425"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PG_ADDR_A",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:21"
+    ]
+   },
+   {
+    "name": "PG_ADDR_B",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:22"
+    ]
+   },
+   {
+    "name": "PG_ADDR_BOTH",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:20"
+    ]
+   },
+   {
+    "name": "PG_ADDR_HMI",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:24"
+    ]
+   },
+   {
+    "name": "PG_ADDR_IO",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:23"
+    ]
+   },
+   {
+    "name": "PG_CLASS_CRC",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:55"
+    ]
+   },
+   {
+    "name": "PG_CLASS_OK",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:54"
+    ]
+   },
+   {
+    "name": "PG_CLASS_SEQUENCE",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:56"
+    ]
+   },
+   {
+    "name": "PG_CODEC_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:7",
+     "firmware/src/pg_codec.h:8"
+    ]
+   },
+   {
+    "name": "PG_CONN_A_B",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:45"
+    ]
+   },
+   {
+    "name": "PG_CONN_A_IO",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:43"
+    ]
+   },
+   {
+    "name": "PG_CONN_B_A",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:46"
+    ]
+   },
+   {
+    "name": "PG_CONN_B_IO",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:44"
+    ]
+   },
+   {
+    "name": "PG_CONN_IO_A",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:41"
+    ]
+   },
+   {
+    "name": "PG_CONN_IO_B",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:42"
+    ]
+   },
+   {
+    "name": "PG_CRC16_INIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:59"
+    ]
+   },
+   {
+    "name": "PG_CRC16_POLY",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:58"
+    ]
+   },
+   {
+    "name": "PG_CRC32_INIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:61"
+    ]
+   },
+   {
+    "name": "PG_CRC32_POLY",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:60"
+    ]
+   },
+   {
+    "name": "PG_CROSSMON_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:9",
+     "firmware/src/crossmon.h:10"
+    ]
+   },
+   {
+    "name": "PG_CROSS_LIMIT_MS",
+    "statement": [
+     "problem/problem.md:326"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:18"
+    ]
+   },
+   {
+    "name": "PG_DISCREPANCY_MS",
+    "statement": [
+     "problem/problem.md:323"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:53"
+    ]
+   },
+   {
+    "name": "PG_DWELL_MS",
+    "statement": [
+     "problem/problem.md:305",
+     "problem/problem.md:327",
+     "problem/problem.md:438"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:21"
+    ]
+   },
+   {
+    "name": "PG_ERR_CRC",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:101"
+    ]
+   },
+   {
+    "name": "PG_ERR_NONE",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:100"
+    ]
+   },
+   {
+    "name": "PG_ERR_SEQUENCE",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:102"
+    ]
+   },
+   {
+    "name": "PG_ERR_TIMEOUT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:103"
+    ]
+   },
+   {
+    "name": "PG_FATAL",
+    "statement": [
+     "problem/problem.md:41"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PG_FAULT_COMM",
+    "statement": [
+     "problem/problem.md:275",
+     "problem/problem.md:446"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:109"
+    ]
+   },
+   {
+    "name": "PG_FAULT_ESTOP",
+    "statement": [
+     "problem/problem.md:272"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:106"
+    ]
+   },
+   {
+    "name": "PG_FAULT_OSSD",
+    "statement": [
+     "problem/problem.md:273"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:107"
+    ]
+   },
+   {
+    "name": "PG_FAULT_PARTNER",
+    "statement": [
+     "problem/problem.md:277"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:111"
+    ]
+   },
+   {
+    "name": "PG_FAULT_TWOHAND",
+    "statement": [
+     "problem/problem.md:274"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:108"
+    ]
+   },
+   {
+    "name": "PG_FAULT_VALVE",
+    "statement": [
+     "problem/problem.md:276"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:110"
+    ]
+   },
+   {
+    "name": "PG_HMI_CMD_ACK",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:116"
+    ]
+   },
+   {
+    "name": "PG_HMI_CMD_MUTE_CURTAIN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:115"
+    ]
+   },
+   {
+    "name": "PG_HMI_CMD_START",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:114"
+    ]
+   },
+   {
+    "name": "PG_HMI_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:38"
+    ]
+   },
+   {
+    "name": "PG_INPUTS_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:11",
+     "firmware/src/inputs.h:12"
+    ]
+   },
+   {
+    "name": "PG_INPUT_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:34"
+    ]
+   },
+   {
+    "name": "PG_IN_BDC",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:77"
+    ]
+   },
+   {
+    "name": "PG_IN_ESTOP_1",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:64"
+    ]
+   },
+   {
+    "name": "PG_IN_ESTOP_2",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:65"
+    ]
+   },
+   {
+    "name": "PG_IN_MUTE_ZONE",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:76"
+    ]
+   },
+   {
+    "name": "PG_IN_OSSD_1",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:66"
+    ]
+   },
+   {
+    "name": "PG_IN_OSSD_2",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:67"
+    ]
+   },
+   {
+    "name": "PG_IN_RESET",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:72"
+    ]
+   },
+   {
+    "name": "PG_IN_TDC",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:75"
+    ]
+   },
+   {
+    "name": "PG_IN_TH_L_NC",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:69"
+    ]
+   },
+   {
+    "name": "PG_IN_TH_L_NO",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:68"
+    ]
+   },
+   {
+    "name": "PG_IN_TH_R_NC",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:71"
+    ]
+   },
+   {
+    "name": "PG_IN_TH_R_NO",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:70"
+    ]
+   },
+   {
+    "name": "PG_IN_VALVE_A_CLOSED",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:73"
+    ]
+   },
+   {
+    "name": "PG_IN_VALVE_B_CLOSED",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:74"
+    ]
+   },
+   {
+    "name": "PG_IO_STATUS_HEALTHY",
+    "statement": [
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:80"
+    ]
+   },
+   {
+    "name": "PG_MAX_FRAME",
+    "statement": [
+     "problem/problem.md:97"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:17"
+    ]
+   },
+   {
+    "name": "PG_MAX_PAYLOAD",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:16",
+     "firmware/include/pressguard.h:17"
+    ]
+   },
+   {
+    "name": "PG_OUTPUT_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:35",
+     "firmware/src/scan.h:35"
+    ]
+   },
+   {
+    "name": "PG_OUT_LAMP_LOCKOUT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:85"
+    ]
+   },
+   {
+    "name": "PG_OUT_LAMP_RESET",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:86"
+    ]
+   },
+   {
+    "name": "PG_OUT_VALVE_DOWN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:83"
+    ]
+   },
+   {
+    "name": "PG_OUT_VALVE_UP",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:84"
+    ]
+   },
+   {
+    "name": "PG_OVERHEAD",
+    "statement": [
+     "problem/problem.md:97"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:15",
+     "firmware/include/pressguard.h:17"
+    ]
+   },
+   {
+    "name": "PG_PAIR_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:24",
+     "firmware/src/inputs.h:28",
+     "firmware/src/inputs.h:29",
+     "firmware/src/inputs.h:30",
+     "firmware/src/inputs.h:31",
+     "firmware/src/inputs.h:32"
+    ]
+   },
+   {
+    "name": "PG_PAIR_ESTOP",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:20"
+    ]
+   },
+   {
+    "name": "PG_PAIR_OSSD",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:21"
+    ]
+   },
+   {
+    "name": "PG_PAIR_TH_L",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:22"
+    ]
+   },
+   {
+    "name": "PG_PAIR_TH_R",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:23"
+    ]
+   },
+   {
+    "name": "PG_SCAN_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:7",
+     "firmware/src/scan.h:8"
+    ]
+   },
+   {
+    "name": "PG_SEED",
+    "statement": [
+     "problem/problem.md:7",
+     "problem/problem.md:463"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PG_STATUS_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:37",
+     "firmware/src/scan.h:34"
+    ]
+   },
+   {
+    "name": "PG_STATUS_MS",
+    "statement": [
+     "problem/problem.md:320"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:51"
+    ]
+   },
+   {
+    "name": "PG_STROKE_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:13",
+     "firmware/src/stroke.h:14"
+    ]
+   },
+   {
+    "name": "PG_ST_BOOT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:89"
+    ]
+   },
+   {
+    "name": "PG_ST_CLOSING",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:91"
+    ]
+   },
+   {
+    "name": "PG_ST_DWELL",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:93"
+    ]
+   },
+   {
+    "name": "PG_ST_IDLE",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:90"
+    ]
+   },
+   {
+    "name": "PG_ST_LOCKOUT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:96"
+    ]
+   },
+   {
+    "name": "PG_ST_MUTED",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:92"
+    ]
+   },
+   {
+    "name": "PG_ST_RETURN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:94"
+    ]
+   },
+   {
+    "name": "PG_ST_SAFE",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:97"
+    ]
+   },
+   {
+    "name": "PG_ST_STOPPED",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:95"
+    ]
+   },
+   {
+    "name": "PG_SUPERVISION_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:10",
+     "firmware/src/supervision.h:11"
+    ]
+   },
+   {
+    "name": "PG_SYNC",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:14"
+    ]
+   },
+   {
+    "name": "PG_TELEGRAM_MS",
+    "statement": [
+     "problem/problem.md:318"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:49"
+    ]
+   },
+   {
+    "name": "PG_TWOHAND_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:8",
+     "firmware/src/twohand.h:9"
+    ]
+   },
+   {
+    "name": "PG_TWOHAND_MS",
+    "statement": [
+     "problem/problem.md:324"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:54"
+    ]
+   },
+   {
+    "name": "PG_TYPE_HMI",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:31"
+    ]
+   },
+   {
+    "name": "PG_TYPE_INPUT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:27"
+    ]
+   },
+   {
+    "name": "PG_TYPE_OUTPUT",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:28"
+    ]
+   },
+   {
+    "name": "PG_TYPE_STATUS",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:30"
+    ]
+   },
+   {
+    "name": "PG_TYPE_XSTATE",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:29"
+    ]
+   },
+   {
+    "name": "PG_VALVEMON_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:9",
+     "firmware/src/valvemon.h:10"
+    ]
+   },
+   {
+    "name": "PG_VALVE_LIMIT_MS",
+    "statement": [
+     "problem/problem.md:325"
+    ],
+    "headers": [
+     "firmware/src/valvemon.h:15"
+    ]
+   },
+   {
+    "name": "PG_VALVE_RUN",
+    "statement": [
+     "problem/problem.md:322",
+     "problem/problem.md:370",
+     "problem/problem.md:417"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:55"
+    ]
+   },
+   {
+    "name": "PG_WATCHDOG_MS",
+    "statement": [
+     "problem/problem.md:321"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:52"
+    ]
+   },
+   {
+    "name": "PG_XLINK_MS",
+    "statement": [
+     "problem/problem.md:319"
+    ],
+    "headers": [
+     "firmware/include/pressguard.h:50"
+    ]
+   },
+   {
+    "name": "PG_XSTATE_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:36",
+     "firmware/src/scan.h:33"
+    ]
+   },
+   {
+    "name": "PRESSGUARD_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:6",
+     "firmware/include/pressguard.h:7"
+    ]
+   },
+   {
+    "name": "RESET",
+    "statement": [
+     "problem/problem.md:30",
+     "problem/problem.md:40",
+     "problem/problem.md:228",
+     "problem/problem.md:242",
+     "problem/problem.md:307",
+     "problem/problem.md:308",
+     "problem/problem.md:309",
+     "problem/problem.md:322",
+     "problem/problem.md:370",
+     "problem/problem.md:371",
+     "problem/problem.md:376"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TDC",
+    "statement": [
+     "problem/problem.md:231"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TH_L_NC",
+    "statement": [
+     "problem/problem.md:225",
+     "problem/problem.md:424"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TH_L_NO",
+    "statement": [
+     "problem/problem.md:224",
+     "problem/problem.md:424"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TH_R_NC",
+    "statement": [
+     "problem/problem.md:227"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TH_R_NO",
+    "statement": [
+     "problem/problem.md:226"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TH_x_NC",
+    "statement": [
+     "problem/problem.md:27"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TH_x_NO",
+    "statement": [
+     "problem/problem.md:27"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VALVE_A_CLOSED",
+    "statement": [
+     "problem/problem.md:38",
+     "problem/problem.md:229"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VALVE_B_CLOSED",
+    "statement": [
+     "problem/problem.md:38",
+     "problem/problem.md:230"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VALVE_DOWN",
+    "statement": [
+     "problem/problem.md:249",
+     "problem/problem.md:291",
+     "problem/problem.md:303",
+     "problem/problem.md:328",
+     "problem/problem.md:329",
+     "problem/problem.md:334",
+     "problem/problem.md:375",
+     "problem/problem.md:450"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VALVE_UP",
+    "statement": [
+     "problem/problem.md:250",
+     "problem/problem.md:306"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VALVE_x_CLOSED",
+    "statement": [
+     "problem/problem.md:330",
+     "problem/problem.md:374"
+    ],
+    "headers": []
+   },
+   {
+    "name": "aborted",
+    "statement": [
+     "problem/problem.md:373"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:45"
+    ]
+   },
+   {
+    "name": "activated",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:22"
+    ]
+   },
+   {
+    "name": "apart_ms",
+    "statement": [
+     "problem/problem.md:442"
+    ],
+    "headers": []
+   },
+   {
+    "name": "booted",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:54"
+    ]
+   },
+   {
+    "name": "buf",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:77",
+     "firmware/src/pg_codec.h:87",
+     "firmware/src/pg_codec.h:88",
+     "firmware/src/pg_codec.h:89",
+     "firmware/src/pg_codec.h:90"
+    ]
+   },
+   {
+    "name": "cellnet",
+    "statement": [
+     "problem/problem.md:58",
+     "problem/problem.md:61"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ch_b",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:21",
+     "firmware/src/crossmon.h:44",
+     "firmware/src/scan.h:39",
+     "firmware/src/scan.h:58",
+     "firmware/src/stroke.h:25"
+    ]
+   },
+   {
+    "name": "ch_status",
+    "statement": [
+     "problem/problem.md:140",
+     "problem/problem.md:254",
+     "problem/problem.md:297"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:25"
+    ]
+   },
+   {
+    "name": "cleared_closed",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:32"
+    ]
+   },
+   {
+    "name": "cleared_open",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:31"
+    ]
+   },
+   {
+    "name": "cls",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:34",
+     "firmware/src/supervision.h:48"
+    ]
+   },
+   {
+    "name": "comm_error_count",
+    "statement": [
+     "problem/problem.md:161",
+     "problem/problem.md:166",
+     "problem/problem.md:212",
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:40",
+     "firmware/src/scan.h:28"
+    ]
+   },
+   {
+    "name": "comm_fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:32",
+     "firmware/src/stroke.h:70"
+    ]
+   },
+   {
+    "name": "comm_lat",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:63"
+    ]
+   },
+   {
+    "name": "comm_lat_prev",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:64"
+    ]
+   },
+   {
+    "name": "conflict",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:36"
+    ]
+   },
+   {
+    "name": "conflict_since_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:37"
+    ]
+   },
+   {
+    "name": "conn_id",
+    "statement": [
+     "problem/problem.md:181"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:68",
+     "firmware/src/pg_codec.h:80",
+     "firmware/src/pg_codec.h:81",
+     "firmware/src/pg_codec.h:82",
+     "firmware/src/pg_codec.h:87",
+     "firmware/src/pg_codec.h:88",
+     "firmware/src/pg_codec.h:89",
+     "firmware/src/pg_codec.h:96",
+     "firmware/src/supervision.h:20",
+     "firmware/src/supervision.h:40"
+    ]
+   },
+   {
+    "name": "crc",
+    "statement": [
+     "problem/problem.md:181",
+     "problem/problem.md:209",
+     "problem/problem.md:369",
+     "problem/problem.md:404",
+     "problem/problem.md:409",
+     "problem/problem.md:410",
+     "problem/problem.md:417"
+    ],
+    "headers": []
+   },
+   {
+    "name": "crc32",
+    "statement": [
+     "problem/problem.md:132",
+     "problem/problem.md:141",
+     "problem/problem.md:152"
+    ],
+    "headers": []
+   },
+   {
+    "name": "crosslink",
+    "statement": [
+     "problem/problem.md:59"
+    ],
+    "headers": []
+   },
+   {
+    "name": "crossmon",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:14",
+     "firmware/src/scan.h:50"
+    ]
+   },
+   {
+    "name": "data",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:60",
+     "firmware/src/pg_codec.h:64",
+     "firmware/src/pg_codec.h:68"
+    ]
+   },
+   {
+    "name": "discrep",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:29"
+    ]
+   },
+   {
+    "name": "dst",
+    "statement": [
+     "problem/problem.md:97"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:46",
+     "firmware/src/pg_codec.h:72"
+    ]
+   },
+   {
+    "name": "dwell_t0_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:55"
+    ]
+   },
+   {
+    "name": "err",
+    "statement": [
+     "problem/problem.md:446"
+    ],
+    "headers": []
+   },
+   {
+    "name": "error",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:37"
+    ]
+   },
+   {
+    "name": "error_count",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:30"
+    ]
+   },
+   {
+    "name": "errors",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:28"
+    ]
+   },
+   {
+    "name": "estop_fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:31",
+     "firmware/src/stroke.h:60"
+    ]
+   },
+   {
+    "name": "estop_fault_prev",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:61"
+    ]
+   },
+   {
+    "name": "estop_lat",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:62"
+    ]
+   },
+   {
+    "name": "expect",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:26",
+     "firmware/src/pg_codec.h:97",
+     "firmware/src/supervision.h:25"
+    ]
+   },
+   {
+    "name": "fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:28"
+    ]
+   },
+   {
+    "name": "fault_latch_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:57"
+    ]
+   },
+   {
+    "name": "fault_latched",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:19"
+    ]
+   },
+   {
+    "name": "fault_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:22"
+    ]
+   },
+   {
+    "name": "faulted",
+    "statement": [
+     "problem/problem.md:373"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:46"
+    ]
+   },
+   {
+    "name": "faults",
+    "statement": [
+     "problem/problem.md:151",
+     "problem/problem.md:159",
+     "problem/problem.md:268"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:49",
+     "firmware/src/pg_codec.h:33",
+     "firmware/src/pg_codec.h:38",
+     "firmware/src/scan.h:26",
+     "firmware/src/stroke.h:47"
+    ]
+   },
+   {
+    "name": "first_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:23"
+    ]
+   },
+   {
+    "name": "hold_ms",
+    "statement": [
+     "problem/problem.md:446"
+    ],
+    "headers": []
+   },
+   {
+    "name": "initialized",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:18"
+    ]
+   },
+   {
+    "name": "input_fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:69"
+    ]
+   },
+   {
+    "name": "input_lat",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:58"
+    ]
+   },
+   {
+    "name": "input_lat_prev",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:59"
+    ]
+   },
+   {
+    "name": "inputs",
+    "statement": [
+     "problem/problem.md:130",
+     "problem/problem.md:148",
+     "problem/problem.md:198"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:48",
+     "firmware/src/pg_codec.h:18",
+     "firmware/src/pg_codec.h:30",
+     "firmware/src/scan.h:15",
+     "firmware/src/scan.h:46",
+     "firmware/src/stroke.h:24"
+    ]
+   },
+   {
+    "name": "inputs_fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:30"
+    ]
+   },
+   {
+    "name": "io_status",
+    "statement": [
+     "problem/problem.md:131",
+     "problem/problem.md:187",
+     "problem/problem.md:198",
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:19"
+    ]
+   },
+   {
+    "name": "k_sleep",
+    "statement": [
+     "problem/problem.md:467"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_usleep",
+    "statement": [
+     "problem/problem.md:467"
+    ],
+    "headers": []
+   },
+   {
+    "name": "lamp_lockout",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:43"
+    ]
+   },
+   {
+    "name": "lamp_reset",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:33",
+     "firmware/src/stroke.h:44"
+    ]
+   },
+   {
+    "name": "last_comm_error",
+    "statement": [
+     "problem/problem.md:160",
+     "problem/problem.md:166",
+     "problem/problem.md:212",
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:39",
+     "firmware/src/scan.h:27"
+    ]
+   },
+   {
+    "name": "last_error",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:29"
+    ]
+   },
+   {
+    "name": "last_inputs",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:51"
+    ]
+   },
+   {
+    "name": "last_outputs",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:52"
+    ]
+   },
+   {
+    "name": "last_valid_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:28",
+     "firmware/src/supervision.h:26"
+    ]
+   },
+   {
+    "name": "left",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:17"
+    ]
+   },
+   {
+    "name": "left_latched",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:19"
+    ]
+   },
+   {
+    "name": "left_pressed",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:31"
+    ]
+   },
+   {
+    "name": "len",
+    "statement": [
+     "problem/problem.md:97"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:53",
+     "firmware/src/pg_codec.h:50",
+     "firmware/src/pg_codec.h:60",
+     "firmware/src/pg_codec.h:64",
+     "firmware/src/pg_codec.h:68",
+     "firmware/src/pg_codec.h:72",
+     "firmware/src/pg_codec.h:77",
+     "firmware/src/pg_codec.h:87",
+     "firmware/src/pg_codec.h:88",
+     "firmware/src/pg_codec.h:89",
+     "firmware/src/pg_codec.h:90",
+     "firmware/src/pg_codec.h:96",
+     "firmware/src/scan.h:62",
+     "firmware/src/scan.h:66",
+     "firmware/src/supervision.h:43"
+    ]
+   },
+   {
+    "name": "mismatch_latched",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:38"
+    ]
+   },
+   {
+    "name": "mismatch_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:39"
+    ]
+   },
+   {
+    "name": "need_release",
+    "statement": [
+     "problem/problem.md:372"
+    ],
+    "headers": [
+     "firmware/src/twohand.h:24"
+    ]
+   },
+   {
+    "name": "next_output_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:42"
+    ]
+   },
+   {
+    "name": "next_status_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:43"
+    ]
+   },
+   {
+    "name": "next_xstate_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:41"
+    ]
+   },
+   {
+    "name": "now_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:44",
+     "firmware/src/crossmon.h:53",
+     "firmware/src/crossmon.h:58",
+     "firmware/src/inputs.h:42",
+     "firmware/src/scan.h:40",
+     "firmware/src/scan.h:58",
+     "firmware/src/scan.h:63",
+     "firmware/src/scan.h:66",
+     "firmware/src/scan.h:69",
+     "firmware/src/stroke.h:78",
+     "firmware/src/supervision.h:40",
+     "firmware/src/supervision.h:44",
+     "firmware/src/supervision.h:48",
+     "firmware/src/supervision.h:51",
+     "firmware/src/twohand.h:32",
+     "firmware/src/valvemon.h:29"
+    ]
+   },
+   {
+    "name": "ok",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": []
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:49",
+     "firmware/src/pg_codec.h:73",
+     "firmware/src/pg_codec.h:80",
+     "firmware/src/pg_codec.h:81",
+     "firmware/src/pg_codec.h:82",
+     "firmware/src/pg_codec.h:83",
+     "firmware/src/scan.h:69",
+     "firmware/src/stroke.h:79"
+    ]
+   },
+   {
+    "name": "out_seq",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:44"
+    ]
+   },
+   {
+    "name": "output_pdu",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:35"
+    ]
+   },
+   {
+    "name": "outputs",
+    "statement": [
+     "problem/problem.md:139",
+     "problem/problem.md:150"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:48",
+     "firmware/src/pg_codec.h:24",
+     "firmware/src/pg_codec.h:32",
+     "firmware/src/scan.h:24"
+    ]
+   },
+   {
+    "name": "p",
+    "statement": [
+     "problem/problem.md:283"
+    ],
+    "headers": []
+   },
+   {
+    "name": "partner_fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:34",
+     "firmware/src/stroke.h:72"
+    ]
+   },
+   {
+    "name": "partner_faults",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:35"
+    ]
+   },
+   {
+    "name": "partner_inputs",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:32"
+    ]
+   },
+   {
+    "name": "partner_lat",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:67"
+    ]
+   },
+   {
+    "name": "partner_lat_prev",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:68"
+    ]
+   },
+   {
+    "name": "partner_lost",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:30"
+    ]
+   },
+   {
+    "name": "partner_outputs",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:34"
+    ]
+   },
+   {
+    "name": "partner_state",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:33"
+    ]
+   },
+   {
+    "name": "partner_valve_down",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:31"
+    ]
+   },
+   {
+    "name": "passivated",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:24",
+     "firmware/src/supervision.h:36"
+    ]
+   },
+   {
+    "name": "payload",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:49",
+     "firmware/src/pg_codec.h:72"
+    ]
+   },
+   {
+    "name": "pdu",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:53",
+     "firmware/src/pg_codec.h:80",
+     "firmware/src/pg_codec.h:81",
+     "firmware/src/pg_codec.h:82",
+     "firmware/src/pg_codec.h:83",
+     "firmware/src/pg_codec.h:87",
+     "firmware/src/pg_codec.h:88",
+     "firmware/src/pg_codec.h:89",
+     "firmware/src/pg_codec.h:90",
+     "firmware/src/pg_codec.h:96",
+     "firmware/src/scan.h:62",
+     "firmware/src/scan.h:66",
+     "firmware/src/supervision.h:43"
+    ]
+   },
+   {
+    "name": "permit",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:26"
+    ]
+   },
+   {
+    "name": "pg_class",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:53",
+     "firmware/src/pg_codec.h:96",
+     "firmware/src/supervision.h:34",
+     "firmware/src/supervision.h:48"
+    ]
+   },
+   {
+    "name": "pg_classify",
+    "statement": [
+     "problem/problem.md:369",
+     "problem/problem.md:476"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:96"
+    ]
+   },
+   {
+    "name": "pg_codec",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:15",
+     "firmware/src/scan.h:16",
+     "firmware/src/supervision.h:16"
+    ]
+   },
+   {
+    "name": "pg_crc16",
+    "statement": [
+     "problem/problem.md:369",
+     "problem/problem.md:476"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:60"
+    ]
+   },
+   {
+    "name": "pg_crc32",
+    "statement": [
+     "problem/problem.md:369",
+     "problem/problem.md:476"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:64"
+    ]
+   },
+   {
+    "name": "pg_crc32_conn",
+    "statement": [
+     "problem/problem.md:183",
+     "problem/problem.md:369",
+     "problem/problem.md:476"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:68"
+    ]
+   },
+   {
+    "name": "pg_crossmon",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:20",
+     "firmware/src/crossmon.h:44",
+     "firmware/src/crossmon.h:48",
+     "firmware/src/crossmon.h:53",
+     "firmware/src/crossmon.h:58",
+     "firmware/src/crossmon.h:62",
+     "firmware/src/crossmon.h:65",
+     "firmware/src/crossmon.h:68",
+     "firmware/src/scan.h:50"
+    ]
+   },
+   {
+    "name": "pg_crossmon_build",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:48"
+    ]
+   },
+   {
+    "name": "pg_crossmon_compare",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:58"
+    ]
+   },
+   {
+    "name": "pg_crossmon_fault",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:62"
+    ]
+   },
+   {
+    "name": "pg_crossmon_init",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:44"
+    ]
+   },
+   {
+    "name": "pg_crossmon_partner_lost",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:65"
+    ]
+   },
+   {
+    "name": "pg_crossmon_reset_edge",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:68"
+    ]
+   },
+   {
+    "name": "pg_crossmon_rx",
+    "statement": [
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:53"
+    ]
+   },
+   {
+    "name": "pg_frame_build",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:72"
+    ]
+   },
+   {
+    "name": "pg_frame_parse",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:77"
+    ]
+   },
+   {
+    "name": "pg_input",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:16",
+     "firmware/src/pg_codec.h:80",
+     "firmware/src/pg_codec.h:87"
+    ]
+   },
+   {
+    "name": "pg_input_build",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:80"
+    ]
+   },
+   {
+    "name": "pg_input_check",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:87"
+    ]
+   },
+   {
+    "name": "pg_inputs",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:27",
+     "firmware/src/inputs.h:39",
+     "firmware/src/inputs.h:42",
+     "firmware/src/inputs.h:46",
+     "firmware/src/inputs.h:49",
+     "firmware/src/inputs.h:52",
+     "firmware/src/inputs.h:55",
+     "firmware/src/inputs.h:59",
+     "firmware/src/scan.h:46"
+    ]
+   },
+   {
+    "name": "pg_inputs_clear",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:49"
+    ]
+   },
+   {
+    "name": "pg_inputs_faulted",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:55"
+    ]
+   },
+   {
+    "name": "pg_inputs_init",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:39"
+    ]
+   },
+   {
+    "name": "pg_inputs_reset_edge",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:46"
+    ]
+   },
+   {
+    "name": "pg_inputs_stop_now",
+    "statement": [
+     "problem/problem.md:243",
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:52"
+    ]
+   },
+   {
+    "name": "pg_inputs_update",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:42"
+    ]
+   },
+   {
+    "name": "pg_inputs_waiting_reset",
+    "statement": [
+     "problem/problem.md:371"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:59"
+    ]
+   },
+   {
+    "name": "pg_output",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:22",
+     "firmware/src/pg_codec.h:81",
+     "firmware/src/pg_codec.h:88"
+    ]
+   },
+   {
+    "name": "pg_output_build",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:81"
+    ]
+   },
+   {
+    "name": "pg_output_check",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:88"
+    ]
+   },
+   {
+    "name": "pg_pair",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:19"
+    ]
+   },
+   {
+    "name": "pg_rx_frame",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:45",
+     "firmware/src/pg_codec.h:77"
+    ]
+   },
+   {
+    "name": "pg_scan",
+    "statement": [
+     "problem/problem.md:317",
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/scan.h:38",
+     "firmware/src/scan.h:58",
+     "firmware/src/scan.h:62",
+     "firmware/src/scan.h:66",
+     "firmware/src/scan.h:69"
+    ]
+   },
+   {
+    "name": "pg_scan_init",
+    "statement": [
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/scan.h:58"
+    ]
+   },
+   {
+    "name": "pg_scan_input",
+    "statement": [
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/scan.h:62"
+    ]
+   },
+   {
+    "name": "pg_scan_out",
+    "statement": [
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/scan.h:23",
+     "firmware/src/scan.h:69"
+    ]
+   },
+   {
+    "name": "pg_scan_xstate",
+    "statement": [
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/scan.h:66"
+    ]
+   },
+   {
+    "name": "pg_status",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:36",
+     "firmware/src/pg_codec.h:83",
+     "firmware/src/pg_codec.h:90"
+    ]
+   },
+   {
+    "name": "pg_status_build",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:83"
+    ]
+   },
+   {
+    "name": "pg_status_check",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:90"
+    ]
+   },
+   {
+    "name": "pg_stroke",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:48",
+     "firmware/src/stroke.h:51",
+     "firmware/src/stroke.h:76",
+     "firmware/src/stroke.h:78"
+    ]
+   },
+   {
+    "name": "pg_stroke_in",
+    "statement": [
+     "problem/problem.md:373"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:23",
+     "firmware/src/stroke.h:78"
+    ]
+   },
+   {
+    "name": "pg_stroke_init",
+    "statement": [
+     "problem/problem.md:373"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:76"
+    ]
+   },
+   {
+    "name": "pg_stroke_out",
+    "statement": [
+     "problem/problem.md:373"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:38",
+     "firmware/src/stroke.h:79"
+    ]
+   },
+   {
+    "name": "pg_stroke_step",
+    "statement": [
+     "problem/problem.md:373"
+    ],
+    "headers": [
+     "firmware/src/stroke.h:78"
+    ]
+   },
+   {
+    "name": "pg_sup",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:45",
+     "firmware/src/supervision.h:19",
+     "firmware/src/supervision.h:40",
+     "firmware/src/supervision.h:43",
+     "firmware/src/supervision.h:48",
+     "firmware/src/supervision.h:51",
+     "firmware/src/supervision.h:55",
+     "firmware/src/supervision.h:59",
+     "firmware/src/supervision.h:64",
+     "firmware/src/supervision.h:67"
+    ]
+   },
+   {
+    "name": "pg_sup_feed",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:43"
+    ]
+   },
+   {
+    "name": "pg_sup_feed_classified",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:48"
+    ]
+   },
+   {
+    "name": "pg_sup_init",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:40"
+    ]
+   },
+   {
+    "name": "pg_sup_ok",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:55"
+    ]
+   },
+   {
+    "name": "pg_sup_passivate",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:67"
+    ]
+   },
+   {
+    "name": "pg_sup_passivated",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:59"
+    ]
+   },
+   {
+    "name": "pg_sup_poll_timeout",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:51"
+    ]
+   },
+   {
+    "name": "pg_sup_reset_edge",
+    "statement": [
+     "problem/problem.md:370"
+    ],
+    "headers": [
+     "firmware/src/supervision.h:64"
+    ]
+   },
+   {
+    "name": "pg_sup_result",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:62",
+     "firmware/src/supervision.h:33",
+     "firmware/src/supervision.h:43",
+     "firmware/src/supervision.h:48"
+    ]
+   },
+   {
+    "name": "pg_twohand",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:47",
+     "firmware/src/twohand.h:16",
+     "firmware/src/twohand.h:27",
+     "firmware/src/twohand.h:31",
+     "firmware/src/twohand.h:35",
+     "firmware/src/twohand.h:38",
+     "firmware/src/twohand.h:41"
+    ]
+   },
+   {
+    "name": "pg_twohand_held",
+    "statement": [
+     "problem/problem.md:372"
+    ],
+    "headers": [
+     "firmware/src/twohand.h:35"
+    ]
+   },
+   {
+    "name": "pg_twohand_init",
+    "statement": [
+     "problem/problem.md:372"
+    ],
+    "headers": [
+     "firmware/src/twohand.h:27"
+    ]
+   },
+   {
+    "name": "pg_twohand_released",
+    "statement": [
+     "problem/problem.md:372"
+    ],
+    "headers": [
+     "firmware/src/twohand.h:41"
+    ]
+   },
+   {
+    "name": "pg_twohand_stop",
+    "statement": [
+     "problem/problem.md:372"
+    ],
+    "headers": [
+     "firmware/src/twohand.h:38"
+    ]
+   },
+   {
+    "name": "pg_twohand_update",
+    "statement": [
+     "problem/problem.md:372"
+    ],
+    "headers": [
+     "firmware/src/twohand.h:31"
+    ]
+   },
+   {
+    "name": "pg_valvemon",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:49",
+     "firmware/src/valvemon.h:17",
+     "firmware/src/valvemon.h:25",
+     "firmware/src/valvemon.h:29",
+     "firmware/src/valvemon.h:32"
+    ]
+   },
+   {
+    "name": "pg_valvemon_init",
+    "statement": [
+     "problem/problem.md:374"
+    ],
+    "headers": [
+     "firmware/src/valvemon.h:25"
+    ]
+   },
+   {
+    "name": "pg_valvemon_reset_edge",
+    "statement": [
+     "problem/problem.md:374"
+    ],
+    "headers": [
+     "firmware/src/valvemon.h:32"
+    ]
+   },
+   {
+    "name": "pg_valvemon_update",
+    "statement": [
+     "problem/problem.md:374"
+    ],
+    "headers": [
+     "firmware/src/valvemon.h:29"
+    ]
+   },
+   {
+    "name": "pg_xstate",
+    "statement": [],
+    "headers": [
+     "firmware/src/pg_codec.h:28",
+     "firmware/src/pg_codec.h:82",
+     "firmware/src/pg_codec.h:89"
+    ]
+   },
+   {
+    "name": "pg_xstate_build",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:82"
+    ]
+   },
+   {
+    "name": "pg_xstate_check",
+    "statement": [
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:89"
+    ]
+   },
+   {
+    "name": "plantnet",
+    "statement": [
+     "problem/problem.md:57",
+     "problem/problem.md:61"
+    ],
+    "headers": []
+   },
+   {
+    "name": "pressguard",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:16",
+     "firmware/src/inputs.h:17",
+     "firmware/src/pg_codec.h:14",
+     "firmware/src/scan.h:17",
+     "firmware/src/stroke.h:19",
+     "firmware/src/supervision.h:17",
+     "firmware/src/twohand.h:14"
+    ]
+   },
+   {
+    "name": "prev_cmd",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:20"
+    ]
+   },
+   {
+    "name": "production",
+    "statement": [
+     "problem/problem.md:438"
+    ],
+    "headers": []
+   },
+   {
+    "name": "raw",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:36",
+     "firmware/src/inputs.h:42"
+    ]
+   },
+   {
+    "name": "reset_edge",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:35"
+    ]
+   },
+   {
+    "name": "reset_now",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:46",
+     "firmware/src/supervision.h:64"
+    ]
+   },
+   {
+    "name": "reset_prev",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:46",
+     "firmware/src/scan.h:53",
+     "firmware/src/supervision.h:64"
+    ]
+   },
+   {
+    "name": "return_from_cycle",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:56"
+    ]
+   },
+   {
+    "name": "right",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:18"
+    ]
+   },
+   {
+    "name": "right_latched",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:20"
+    ]
+   },
+   {
+    "name": "right_pressed",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:31"
+    ]
+   },
+   {
+    "name": "rx_conn",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:23"
+    ]
+   },
+   {
+    "name": "seen_valid",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:27",
+     "firmware/src/supervision.h:22"
+    ]
+   },
+   {
+    "name": "self_valve_down",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:58"
+    ]
+   },
+   {
+    "name": "send_output",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:30"
+    ]
+   },
+   {
+    "name": "send_status",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:32"
+    ]
+   },
+   {
+    "name": "send_xstate",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:31"
+    ]
+   },
+   {
+    "name": "seq",
+    "statement": [
+     "problem/problem.md:129",
+     "problem/problem.md:138",
+     "problem/problem.md:147",
+     "problem/problem.md:198",
+     "problem/problem.md:205",
+     "problem/problem.md:207",
+     "problem/problem.md:209",
+     "problem/problem.md:375"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:24",
+     "firmware/src/pg_codec.h:17",
+     "firmware/src/pg_codec.h:23",
+     "firmware/src/pg_codec.h:29"
+    ]
+   },
+   {
+    "name": "sequence",
+    "statement": [
+     "problem/problem.md:206",
+     "problem/problem.md:209",
+     "problem/problem.md:369",
+     "problem/problem.md:405",
+     "problem/problem.md:406",
+     "problem/problem.md:407",
+     "problem/problem.md:408",
+     "problem/problem.md:446"
+    ],
+    "headers": []
+   },
+   {
+    "name": "session",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:54"
+    ]
+   },
+   {
+    "name": "shift_ms",
+    "statement": [
+     "problem/problem.md:450"
+    ],
+    "headers": []
+   },
+   {
+    "name": "silence_latched",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:40"
+    ]
+   },
+   {
+    "name": "silence_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:41"
+    ]
+   },
+   {
+    "name": "silent_since_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:29"
+    ]
+   },
+   {
+    "name": "since_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:21"
+    ]
+   },
+   {
+    "name": "src",
+    "statement": [
+     "problem/problem.md:97"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:47",
+     "firmware/src/pg_codec.h:72"
+    ]
+   },
+   {
+    "name": "started",
+    "statement": [],
+    "headers": [
+     "firmware/src/twohand.h:21"
+    ]
+   },
+   {
+    "name": "state",
+    "statement": [
+     "problem/problem.md:149",
+     "problem/problem.md:158",
+     "problem/problem.md:254"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:48",
+     "firmware/src/pg_codec.h:31",
+     "firmware/src/pg_codec.h:37",
+     "firmware/src/scan.h:25",
+     "firmware/src/stroke.h:39",
+     "firmware/src/stroke.h:52"
+    ]
+   },
+   {
+    "name": "status",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:34"
+    ]
+   },
+   {
+    "name": "stm32f4_disco",
+    "statement": [
+     "problem/problem.md:45"
+    ],
+    "headers": []
+   },
+   {
+    "name": "stop_now",
+    "statement": [
+     "problem/problem.md:371",
+     "problem/problem.md:478"
+    ],
+    "headers": [
+     "firmware/src/inputs.h:34"
+    ]
+   },
+   {
+    "name": "stroke",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:18",
+     "firmware/src/scan.h:48"
+    ]
+   },
+   {
+    "name": "stroke_done",
+    "statement": [
+     "problem/problem.md:438",
+     "problem/problem.md:448"
+    ],
+    "headers": []
+   },
+   {
+    "name": "strokes",
+    "statement": [
+     "problem/problem.md:162",
+     "problem/problem.md:373",
+     "problem/problem.md:376"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:41",
+     "firmware/src/scan.h:29",
+     "firmware/src/stroke.h:48",
+     "firmware/src/stroke.h:73"
+    ]
+   },
+   {
+    "name": "sup",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:45"
+    ]
+   },
+   {
+    "name": "supervision",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:19"
+    ]
+   },
+   {
+    "name": "synced",
+    "statement": [
+     "problem/problem.md:210",
+     "problem/problem.md:369"
+    ],
+    "headers": [
+     "firmware/src/crossmon.h:25",
+     "firmware/src/pg_codec.h:96",
+     "firmware/src/supervision.h:21"
+    ]
+   },
+   {
+    "name": "t0_ms",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:30"
+    ]
+   },
+   {
+    "name": "timed_out",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:23"
+    ]
+   },
+   {
+    "name": "timeout",
+    "statement": [
+     "problem/problem.md:37",
+     "problem/problem.md:209",
+     "problem/problem.md:370",
+     "problem/problem.md:411",
+     "problem/problem.md:413"
+    ],
+    "headers": []
+   },
+   {
+    "name": "two_hand_ok",
+    "statement": [],
+    "headers": [
+     "firmware/src/inputs.h:35"
+    ]
+   },
+   {
+    "name": "twohand",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:20",
+     "firmware/src/scan.h:47"
+    ]
+   },
+   {
+    "name": "twohand_held",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:28"
+    ]
+   },
+   {
+    "name": "twohand_released",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:29"
+    ]
+   },
+   {
+    "name": "twohand_start",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:27"
+    ]
+   },
+   {
+    "name": "tx_conn",
+    "statement": [],
+    "headers": [
+     "firmware/src/crossmon.h:22"
+    ]
+   },
+   {
+    "name": "type",
+    "statement": [
+     "problem/problem.md:97"
+    ],
+    "headers": [
+     "firmware/src/pg_codec.h:48",
+     "firmware/src/pg_codec.h:72"
+    ]
+   },
+   {
+    "name": "v",
+    "statement": [
+     "problem/problem.md:283"
+    ],
+    "headers": []
+   },
+   {
+    "name": "valid",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:35"
+    ]
+   },
+   {
+    "name": "valid_run",
+    "statement": [],
+    "headers": [
+     "firmware/src/supervision.h:27"
+    ]
+   },
+   {
+    "name": "valve_armed",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:55"
+    ]
+   },
+   {
+    "name": "valve_closed",
+    "statement": [],
+    "headers": [
+     "firmware/src/valvemon.h:29",
+     "firmware/src/valvemon.h:32"
+    ]
+   },
+   {
+    "name": "valve_cmd",
+    "statement": [
+     "problem/problem.md:440",
+     "problem/problem.md:442",
+     "problem/problem.md:449"
+    ],
+    "headers": [
+     "firmware/src/valvemon.h:29",
+     "firmware/src/valvemon.h:32"
+    ]
+   },
+   {
+    "name": "valve_down",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:41"
+    ]
+   },
+   {
+    "name": "valve_fault",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:33",
+     "firmware/src/stroke.h:71"
+    ]
+   },
+   {
+    "name": "valve_lat",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:65"
+    ]
+   },
+   {
+    "name": "valve_lat_prev",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:66"
+    ]
+   },
+   {
+    "name": "valve_up",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:42"
+    ]
+   },
+   {
+    "name": "valvemon",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:21",
+     "firmware/src/scan.h:49"
+    ]
+   },
+   {
+    "name": "want_down",
+    "statement": [],
+    "headers": [
+     "firmware/src/stroke.h:40",
+     "firmware/src/stroke.h:53"
+    ]
+   },
+   {
+    "name": "x00u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:20"
+    ]
+   },
+   {
+    "name": "x01u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:27",
+     "firmware/include/pressguard.h:80",
+     "firmware/include/pressguard.h:114"
+    ]
+   },
+   {
+    "name": "x02u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:28",
+     "firmware/include/pressguard.h:115"
+    ]
+   },
+   {
+    "name": "x03u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:116"
+    ]
+   },
+   {
+    "name": "x0Au",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:21"
+    ]
+   },
+   {
+    "name": "x0Bu",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:22"
+    ]
+   },
+   {
+    "name": "x1021u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:58"
+    ]
+   },
+   {
+    "name": "x10u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:23",
+     "firmware/include/pressguard.h:29"
+    ]
+   },
+   {
+    "name": "x20u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:30"
+    ]
+   },
+   {
+    "name": "x30u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:31"
+    ]
+   },
+   {
+    "name": "x40u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:24"
+    ]
+   },
+   {
+    "name": "x51A00001u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:41"
+    ]
+   },
+   {
+    "name": "x51A00002u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:42"
+    ]
+   },
+   {
+    "name": "x51A00011u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:43"
+    ]
+   },
+   {
+    "name": "x51A00012u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:44"
+    ]
+   },
+   {
+    "name": "x51A000ABu",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:45"
+    ]
+   },
+   {
+    "name": "x51A000BAu",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:46"
+    ]
+   },
+   {
+    "name": "x7Eu",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:14"
+    ]
+   },
+   {
+    "name": "xEDB88320u",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:60"
+    ]
+   },
+   {
+    "name": "xFFFFFFFFu",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:61"
+    ]
+   },
+   {
+    "name": "xFFFFu",
+    "statement": [],
+    "headers": [
+     "firmware/include/pressguard.h:59"
+    ]
+   },
+   {
+    "name": "xstate",
+    "statement": [],
+    "headers": [
+     "firmware/src/scan.h:33"
+    ]
+   }
+  ]
+ }
+}
