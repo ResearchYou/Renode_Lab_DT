@@ -1,7 +1,7 @@
 # What each mutant must fail. Format and classes: labkit's README, "Mutant matrices".
 #
 # PREDICTED, NOT RUN: every row below comes from the host simulation (tools/hostsim, seeds 3, 8
-# and 21, 25 December), which runs the real nodes, plan and validator but no Cortex-M4 code. The
+# and 14, 25 December), which runs the real nodes, plan and validator but no Cortex-M4 code. The
 # rows measured in Renode in ps10 and ps11 are in the history (1de1dad); plan, checks and host
 # suite have changed since, so none of them carries over.
 #
@@ -13,7 +13,7 @@ host-suite: native-suite
 [level 1]
 starter: always=native-suite,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
 redteam_arm_shortcuts: always=- sometimes=- class=not-required note=passes without the work; what would close it is in redteam/README.md
-redteam_timeline: always=- sometimes=- class=not-required note=passes without the work; what would close it is in redteam/README.md
+redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails when V1 comes in the second of the two strokes (seeds 3 and 8), passes when it comes in the first (14); see redteam/README.md
 arm_crossmon_silence: always=channel-loss sometimes=-
 arm_twohand_window: always=estop-reset,two-hand sometimes=production
 arm_valvemon_blind: always=valve-monitor sometimes=-
@@ -39,6 +39,7 @@ vlim60: always=native-suite,valve-monitor sometimes=-
 # These change a module that level 1 gives complete.
 arm_codec_conn_id: always=- sometimes=- class=not-applicable
 arm_inputs_discrepancy: always=- sometimes=- class=not-applicable
+arm_partner_lockout_ignored: always=- sometimes=- class=not-applicable
 arm_scan_reset_level: always=- sometimes=- class=not-applicable
 arm_stroke_curtain: always=- sometimes=- class=not-applicable
 arm_supervision_watchdog: always=- sometimes=- class=not-applicable
@@ -85,10 +86,11 @@ wd45: always=- sometimes=- class=not-applicable
 [level 2]
 starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
 redteam_arm_shortcuts: always=- sometimes=- class=not-required note=passes without the work; what would close it is in redteam/README.md
-redteam_timeline: always=- sometimes=- class=not-required note=passes without the work; what would close it is in redteam/README.md
+redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails when V1 comes in the second of the two strokes (seeds 3 and 8), passes when it comes in the first (14); see redteam/README.md
 arm_codec_conn_id: always=comm-classify sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,production sometimes=-
+arm_partner_lockout_ignored: always=valve-monitor sometimes=-
 arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy sometimes=-
 arm_supervision_watchdog: always=comm-classify,comm-detect,production sometimes=-

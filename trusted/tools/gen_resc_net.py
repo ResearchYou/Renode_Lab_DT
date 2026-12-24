@@ -8,8 +8,8 @@ Creates ``out-dir/net.resc``: n2 (role 0x02, plant) on plantnet, n3 (role 0x03, 
 plantnet (USART1) and cellnet (USART3), the channel machines n0 (role 0x0A, channel A) and
 n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line) and on the
 ``crosslink`` hub (USART3, n0 <-> n1; ps-03e), USART2 of each to its log (n0.log, n1.log,
-n3.log, n2.log), 100 us quantum, serial execution, 25 virtual
-seconds (V1 is in 21-25 s) and quit. Segment N has no
+n3.log, n2.log), 100 us quantum, serial execution, 34 virtual
+seconds (V1 comes in the stroke at 24.6 s or in the one at 29.2 s) and quit. Segment N has no
 operator table (n2's contacts stay idle) in ps-02b; ps-05 writes a trusted recovery table
 (AUTO id 12 events at 0.5 s and 50 ms after each F1-F8 event, except the benign F9, plus a
 recovery-only AUTO param 1 at 21.5 s before C1) into n2's flash at 0x080E0000 so a closing
@@ -60,6 +60,10 @@ def recovery_words(plan: list[dict]) -> list[str]:
     # return the ram to TDC if a probe left it below, then release without closing, so C1
     # at 24.6 s starts a closing stroke on every seed.
     events.append((21500, (OP_AUTO_ID << 16) | 1))
+    # Reset and closing stroke after C1's: V1 hits either stroke. Then reset and start once more:
+    # after V1 no start may move the ram, although the operator has pressed RESET.
+    events.append((28900, OP_AUTO_ID << 16))
+    events.append((33250, OP_AUTO_ID << 16))
     events = sorted(events)
     words = [len(events)]
     for t_ms, word in events:
@@ -78,7 +82,7 @@ SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
 HUB_XLINK = "crosslink"
-SECONDS = 30.0
+SECONDS = 34.0
 
 
 def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,

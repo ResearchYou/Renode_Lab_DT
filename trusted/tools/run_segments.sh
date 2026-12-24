@@ -6,7 +6,7 @@
 #     trusted/tools/run_segments.sh SEED --serial   # the same three, one after another
 #
 # P: 36 virtual s, n2 + channels n0 and n1 + hmi n4 on cellnet (no n3), H1 table in n4, no F table.
-# N: 30 virtual s (V1 is in 25.5-26.5 s), as run_net.sh plus n4 with an empty table.
+# N: 34 virtual s (V1 is in the stroke at 24.6 s or in the one at 29.2 s), as run_net.sh plus n4 with an empty table.
 # E: 20 virtual s, n2 + channels n0 and n1, no tables; n1 is halted at X1.
 # CH_DIR=<app dir> (ps-03e): build that Zephyr app instead of fake_ch and run its ELF as n0 and
 # n1 (channel A and B), every segment as above; without CH_DIR the run is unchanged.

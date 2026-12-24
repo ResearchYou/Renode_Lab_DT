@@ -6,7 +6,7 @@
 #       directly usable as `lab run --firmware OUT_DIR/<name>`.
 #   trusted/tests/run_mutations.sh pack OUT_DIR [LEVEL] [SEEDS]
 #       writes a pack for `lab batch`: the reference, that level's starter, the two red-team
-#       trees and the level's mutants on every seed (default 3,8,21). Needs labkit on PYTHONPATH.
+#       trees and the level's mutants on every seed (default 3,8,14). Needs labkit on PYTHONPATH.
 #           lab batch --image IMAGE --rows OUT_DIR/ROWS.tsv --pack OUT_DIR --id ID --out RUNS
 #           python3 -m labkit.matrix compare --expected trusted/tests/mutations/EXPECTED --level N RUNS
 #       N is 1 or 2: levels 2 to 4 grade alike and share the section [level 2].
@@ -61,7 +61,7 @@ PY
 }
 
 pack() {
-    local out="${1:-}" level="${2:-2}" seeds="${3:-3,8,21}"
+    local out="${1:-}" level="${2:-2}" seeds="${3:-3,8,14}"
     [ -n "$out" ] || { echo "usage: $0 pack OUT_DIR [LEVEL] [SEEDS]" >&2; exit 2; }
     local args=(--reference "$ROOT/reference/firmware" --patches "$MUT" --strip 3 --out "$out"
                 --base "short_*=$ROOT/firmware" --tree "starter=$ROOT/firmware_l$level")

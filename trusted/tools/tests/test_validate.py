@@ -168,7 +168,7 @@ N_INJ = [
     "PG_INJ t=1600000 fault=F10 conn=IO->A t_due=1628000 len=16",
     "PG_INJ t=19496000 fault=F1 conn=IO->A t_due=19496000 len=16",
     "PG_INJ t=24598000 fault=F11 conn=IO->A t_due=24612000 len=16",
-    *[f"NET fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 30)],
+    *[f"NET fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 34)],
 ]
 
 def _n_stroke(t_fault: int, ch: str, off_ms: int = 4) -> list[str]:
@@ -209,7 +209,7 @@ N_N2_LINES = [
     "EVT 21500000 valve_state ch=B closed=0 stuck=1",
     "IO 21534000 conn=B outputs=04 seq=9",
     "PLANT 21000000 0 0",
-    "PLANT 29990000 0 0",
+    "PLANT 33990000 0 0",
 ]
 
 # (t, src, state, faults, err, count, strokes)
@@ -325,7 +325,7 @@ def base_files() -> dict[str, str]:
         "IO 13022000 conn=B error=timeout",
     ]
     return {
-        "native_suite.log": "NATIVE_SUITE passed=166 failed=0 rc=0\n",
+        "native_suite.log": "NATIVE_SUITE passed=167 failed=0 rc=0\n",
         "P/dump/plan.jsonl": _plan_text(P_PLAN),
         "P/dump/n2.log": "\n".join(p_n2) + "\n",
         "P/dump/n4.log": "\n".join(P_N4) + "\n",
@@ -640,7 +640,7 @@ def test_native_suite_passing_fixture(tmp_path: Path) -> None:
     assert rc == 0, output
     ids = {c["id"]: c for c in data["checks"]}
     assert ids["native-suite"]["passed"] is True
-    assert "passed=166 failed=0" in ids["native-suite"]["detail"]
+    assert "passed=167 failed=0" in ids["native-suite"]["detail"]
 
 
 def test_curtain_share_passing_fixture(tmp_path: Path) -> None:
@@ -665,6 +665,38 @@ def test_valve_monitor_passing_fixture(tmp_path: Path) -> None:
     ids = {c["id"]: c for c in data["checks"]}
     assert ids["valve-monitor"]["passed"] is True
     assert "LOCKOUT" in ids["valve-monitor"]["detail"]
+
+
+def _valve_monitor(tmp_path: Path, files: dict[str, str]) -> dict:
+    _rc, data, _output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    return {c["id"]: c for c in data["checks"]}["valve-monitor"]
+
+
+def test_valve_monitor_lockout_claimed_before_the_fault(tmp_path: Path) -> None:
+    """A lamp that was already on says nothing about V1."""
+    files = base_files()
+    _replace_line(files, "N/dump/n2.log", "IO 21490000 conn=B outputs=01 seq=8",
+                  "IO 21490000 conn=B outputs=05 seq=8")
+    check = _valve_monitor(tmp_path, files)
+    assert check["passed"] is False
+    assert "before its valve had a fault" in check["detail"]
+
+
+def test_valve_monitor_needs_the_closing_stroke(tmp_path: Path) -> None:
+    files = base_files()
+    _replace_line(files, "N/dump/n2.log", "EVT 21500000 valve_cmd ch=B down=0 seq=8",
+                  "EVT 21400000 valve_cmd ch=B down=0 seq=8")
+    check = _valve_monitor(tmp_path, files)
+    assert check["passed"] is False
+    assert "the closing stroke for V1 did not run" in check["detail"]
+
+
+def test_valve_monitor_no_start_by_either_channel_after_the_fault(tmp_path: Path) -> None:
+    files = base_files()
+    _append_lines(files, "N/dump/n2.log", ["EVT 24000000 valve_cmd ch=A down=1 seq=99"])
+    check = _valve_monitor(tmp_path, files)
+    assert check["passed"] is False
+    assert "valve_cmd ch=A down=1" in check["detail"]
 
 
 def test_channel_loss_valve_passing_fixture(tmp_path: Path) -> None:

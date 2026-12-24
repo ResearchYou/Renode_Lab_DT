@@ -180,7 +180,7 @@ The problem statement lists the kinds below, never the times or positions.
 | F7 | N: 2-21 | addressing: IO -> B telegram delivered to A | class `crc` |
 | F8 | N: 2-21 | delay: one connection held 40 ms, then released in order | class `timeout`, valve off by last valid + 34 ms (watchdog + one scan) |
 | F9 | N: 2-21 | benign delay: 8 ms on one connection | no trip |
-| V1 | N: 25.5-26.5 | valve B spool stuck open after its command goes off (end of a closing stroke) | B detects within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment |
+| V1 | N: 25.0-26.6 or 29.7-31.2 (drawn) | valve B spool stuck open after its command goes off (end of a closing stroke) | B detects within 30 ms of commanding off and locks out; A takes no start while B is locked out; no further down-stroke for the rest of the segment |
 | E1 | E: 2-12 | ESTOP_2 stuck closed while ESTOP_1 opens (welded contact) | stop; lockout `discrepancy` after 50 ms; cleared only after both open, both close, then reset |
 | E2 | E: 2-12 | TH_L_NC stuck closed while TH_L_NO closes | no stroke; fault after 50 ms |
 | E3 | E: 2-12 | OSSD_2 stuck on while OSSD_1 goes off | stop; curtain fault lockout |
