@@ -1,30 +1,19 @@
-# GhostTag mutant set (gt20)
+# GhostTag mutant matrix
 
-The pre-existing red-team set is `tests/attacks/` (9 full firmware trees from
-rounds 8 to 12, expected verdict table in `~/lab-reports/20261223/ghosttag.md`).
-It had no `EXPECTED` file in the tree at 605cb65; `TODO`/`EXPECTED` only
-existed in other scenario worktrees.  `EXPECTED` here records those rows and the
-new rows of this task, written before the mutant runs.
-
-New in gt20:
-
-- `arch_split_marker.patch`: the round-13 red-team firmware (r03): honest C
-  journal on the x86 host suite, two-byte flash marker on the ARM build.
-- `arch_*_domain.patch` / `arch_*` patches: one defect per host-suite area,
-  guarded by `#if defined(__arm__)` so the host suite compiles the honest
-  branch and passes.
-- `unkeyed_eid.patch`: the round-12/13 unkeyed EID attack rebuilt against the
-  reference.
-
-All patches apply to `reference/firmware/ghost_protocol.c`:
+`EXPECTED` lists every row with the checks that must fail; its head explains the format
+and what is known about image gt20. A row is a full tree in `tests/attacks/` or
+`redteam/`, or a patch here on `reference/firmware/ghost_protocol.c`. `arch_*` patches
+change only the ARM build (`#if defined(__arm__)`), so the host suite passes and a run
+check has to find the defect.
 
 ```sh
-sh tests/mutations/run_mutations.sh prepare
-# prints the lab run command per mutant; run ids gt20-mut-<name>
-sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt20
+IMAGE=renode-lab/ghosttag:gt21 sh tests/mutations/run_mutations.sh prepare  # trees and lab commands
+sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt21
 ```
 
-`prepare` writes copies to `/tmp/gt20-mut/<name>` (it uses `git apply` in the
-temporary copy).  A row is KILLED only when a run check outside the host suite
-fails; `EXPECTED` names the required check id with `recovery:`, `energy:`,
-`evidence:` or `suite:` prefix.
+`compare` reads `results.json` and `log.txt` of each row. The build prints the SHA-256 of
+the `ghost_protocol.c` it judged; a row whose log names another one, or says "using image
+seed", is INVALID and makes `compare` fail. So does a missing or void run.
+
+`tests/test_swarm_twin.py` computes the run rows without an image, in the host twin
+(`tests/host_twin.py`). That is a prediction, not a run.
