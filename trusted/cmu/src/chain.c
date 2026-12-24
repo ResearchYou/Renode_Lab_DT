@@ -247,7 +247,7 @@ void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx
  * that slot with its previous seq and old latched data. */
 static bool f9_skip_snapshot(uint32_t rx_us)
 {
-	if (node_index != 2u || f9_n2_done || rx_us <= 18500000u) {
+	if (node_index != 2u || f9_n2_done || rx_us <= F9_AFTER_US) {
 		return false;
 	}
 	f9_n2_done = true;
@@ -264,7 +264,7 @@ static bool f9_skip_snapshot(uint32_t rx_us)
  * BMU must retry the READ_ALL once on timeout; the retry succeeds. */
 static bool f8_drop_answer(uint32_t rx_us)
 {
-	if (node_index != 2u || f8_n2_done || rx_us <= 10050000u) {
+	if (node_index != 2u || f8_n2_done || rx_us <= F8_AFTER_US) {
 		return false;
 	}
 	f8_n2_done = true;
@@ -281,7 +281,7 @@ static bool f8_drop_answer(uint32_t rx_us)
  * bad frame reaches the BMU on the last trusted hop instead of being dropped by n3. */
 static bool f5_last_hop_crc(uint8_t *frame, size_t len, uint32_t rx_us)
 {
-	if (node_index != 1u || f5_n1_done || rx_us <= 10000000u || len < CHAIN_OVERHEAD) {
+	if (node_index != 1u || f5_n1_done || rx_us <= F5_AFTER_US || len < CHAIN_OVERHEAD) {
 		return false;
 	}
 	f5_n1_done = true;

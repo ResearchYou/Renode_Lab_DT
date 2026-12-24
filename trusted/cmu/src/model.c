@@ -7,6 +7,7 @@
 #include <string.h>
 #include <zephyr/sys/printk.h>
 
+#include "faults.h"
 #include "model.h"
 #include "q.h"
 
@@ -40,28 +41,39 @@ void latch_snapshot(void)
 	log_line(text);
 }
 
-/* F7 (n2 only): an over-voltage sensor fault on module 2 cell 1 reports 4.300 V during
- * 33.4-35.4 s of the hill climb, while the true cell stays normal. The latch/SNAP keep the
- * true value; only the encoded record (what the BMU sees) carries the fault. */
-#define F7_MODULE_INDEX 2u
-#define F7_MV 4300u
-#define F7_START_TICK 3340u
-#define F7_END_TICK 3540u
-static bool f7_was_active;
-static void f7_apply_record(struct chain_record *r)
+/* The sense faults of module 2 (faults.h): the encoded record, which is what the BMU sees, carries
+ * another value than the cell has; the latch and the SNAP line keep the true one. */
+struct sense_fault {
+	const char *name;
+	uint8_t cell;
+	uint16_t mv;
+	uint32_t from, to; /* physics ticks of the latch, both included */
+	bool active;
+};
+static struct sense_fault sense[] = {
+	{"F7", F7_CELL, F7_MV, F7_START_TICK, F7_END_TICK, false},
+};
+
+static void sense_apply_record(struct chain_record *r)
 {
-	bool active = node_index == F7_MODULE_INDEX && lat.tick >= F7_START_TICK &&
-		      lat.tick <= F7_END_TICK;
-
-	if (active) {
-		r->mv[0] = F7_MV;
+	if (node_index != SENSE_MODULE_INDEX) {
+		return;
 	}
-	if (active != f7_was_active) {
-		char text[48];
+	for (size_t i = 0; i < sizeof(sense) / sizeof(sense[0]); i++) {
+		struct sense_fault *f = &sense[i];
+		bool active = lat.tick >= f->from && lat.tick <= f->to;
 
-		f7_was_active = active;
-		snprintk(text, sizeof(text), "FAULT F7 %s t=%u", active ? "start" : "end", now_us());
-		log_line(text);
+		if (active) {
+			r->mv[f->cell] = f->mv;
+		}
+		if (active != f->active) {
+			char text[48];
+
+			f->active = active;
+			snprintk(text, sizeof(text), "FAULT %s %s t=%u", f->name,
+				 active ? "start" : "end", now_us());
+			log_line(text);
+		}
 	}
 }
 
@@ -79,13 +91,10 @@ size_t record_encode_latch(bool with_shunt, uint8_t *out)
 	r.ddegc[1] = lat.ddegc[1];
 	r.pack_da = lat.pack_da;
 	r.pack_10mv = lat.pack_10mv;
-	f7_apply_record(&r);
+	sense_apply_record(&r);
 	k_mutex_unlock(&display_mutex);
 	return chain_rec_encode(&r, with_shunt, out);
 }
-
-/* F5: cell 1 of the corrupted n4 record reads 2500 mV, below the UV limit. */
-#define F5_BAD_CELL_MV 2500u
 
 /* F5 (n4 only): the record built for the READ_ALL answered after 10.0 s carries cell 1 at
  * 2500 mV; the final answer leaving n1 has its CRC flipped on the wire; later records are good. */
@@ -97,7 +106,6 @@ void f5_corrupt_record(uint8_t *record, size_t len)
 	}
 }
 
-#define F5_AFTER_US 10000000u
 static bool f5_done;
 
 bool f5_corrupt_now(uint32_t rx_us)
