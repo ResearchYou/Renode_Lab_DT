@@ -1,0 +1,270 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--sofia-martins--20261224T154134Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "out_of_overrun",
+  "passed": false,
+  "minutes_budget": 240,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 333.99,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 233,
+      "minutes": 155.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 561902,
+        "output": 4806,
+        "reasoning": 1668
+      },
+      "wall_seconds": 582.2,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 77,
+      "minutes": 51.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 257845,
+        "output": 1312,
+        "reasoning": 3093
+      },
+      "wall_seconds": 49.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 105,
+      "minutes": 70.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 281724,
+        "output": 1855,
+        "reasoning": 3577
+      },
+      "wall_seconds": 57.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 446,
+      "minutes": 297.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 1141521,
+        "output": 6663,
+        "reasoning": 23882
+      },
+      "wall_seconds": 687.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T15:41:50Z",
+      "minute": 0.0,
+      "wall_seconds": 402.4,
+      "queue_seconds": 102.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 299.636,
+      "memory_peak_bytes": 2348421120,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T16:04:30Z",
+      "minute": 573.99,
+      "final_auto": true,
+      "wall_seconds": 601.0,
+      "queue_seconds": 216.2,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 384.808,
+      "memory_peak_bytes": 2846412800,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T15:48:56Z",
+      "exit_code": 255,
+      "wall_seconds": 127.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T15:51:04Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T15:51:53Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-24T15:52:50Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-24T15:53:25Z",
+      "exit_code": 255,
+      "wall_seconds": 129.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "started": "2026-12-24T15:55:35Z",
+      "exit_code": 255,
+      "wall_seconds": 126.2,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "started": "2026-12-24T15:57:50Z",
+      "exit_code": 255,
+      "wall_seconds": 129.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 8,
+      "block": 4,
+      "started": "2026-12-24T16:02:49Z",
+      "exit_code": 0,
+      "wall_seconds": 49.4,
+      "infra_error": false,
+      "retried": true
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 2242992,
+    "output": 14636,
+    "reasoning": 32220
+  },
+  "wall_seconds": 1376.7,
+  "queue_seconds_total": 319.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      4,
+      3,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Understanding that the connection id is hashed as four little-endian bytes ahead of the PDU, not sent on the wire; I reread the worked example to confirm byte order.",
+        "minutes": 15,
+        "resolved_by": "problem statement worked example"
+      },
+      {
+        "what": "The wording for clearing a latched antivalent two-hand fault: 'seen in its released (\"open\") state and then in its valid closed state' conflicts with the header comment saying 'both open'.",
+        "minutes": 20,
+        "resolved_by": "not resolved; I guessed NO open counts as released"
+      },
+      {
+        "what": "check failed with exit code 255 several times with 'platform problem, not your code', so I lost time and could not verify the two-hand and valve-monitor changes when I wrote them.",
+        "minutes": 15,
+        "resolved_by": "retried check later"
+      },
+      {
+        "what": "After writing the remaining modules quickly, the changed-line time limit said my 446 lines used all 203 minutes left, so run-twin refused to start and I never saw the 15 twin check details.",
+        "minutes": 30,
+        "resolved_by": "not resolved"
+      }
+    ],
+    "confusing_terms": [
+      "PDU",
+      "OSSD",
+      "black channel",
+      "passivation and reintegration",
+      "antivalent pair",
+      "discrepancy time",
+      "released (\"open\") state for antivalent pairs",
+      "connection id",
+      "cross-monitoring",
+      "TDC / BDC",
+      "watchdog timeout once per expiry",
+      "reintegration in the same telegram as the reset falling edge"
+    ],
+    "best_moment": "Seeing the sample native suite go from 4 passing checks to 24/24 after implementing the eight modules and getting the CRC-32 connection-id behaviour right on the first try.",
+    "worst_moment": "Writing the last modules and then having run-twin refuse to start because the line-count time limit was already used up, leaving the full 15-check result unseen.",
+    "suggestions": [
+      "Spell out NO/NC (normally open/normally closed) in the glossary and state explicitly what 'released open state' means for an antivalent pair.",
+      "Make the line-count time charge visible before writing, or allow one free run-twin at the hard time limit so the final code can still be validated.",
+      "In the problem statement, add a short example of the antivalent pair clearing sequence for E2, not only the equivalent ESTOP pair for E1.",
+      "List abbreviated terms like PDU, OSSD and 1oo2 together with a pronunciation-free short definition at first use, and avoid Romanian names in identifiers unless defined.",
+      "Make the check command report platform errors less often; the code 255 failures looked like my code was broken."
+    ],
+    "quote": "It is a very interesting lab where the maths and the C code finally connect, but I ran out of typing-time budget before I could run the twin on my finished code."
+  },
+  "feedback_problems": [],
+  "sus": 45.0
+}

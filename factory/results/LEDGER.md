@@ -2449,3 +2449,44 @@ through the rest window"), a real fault; no mismatch. So of five firmwares that 
 marked down for the replay, two were complete and three had one real fault each. bms11
 (`w15-bms11.txt`) applies the void-run patch, adds a phase knob and the reference at 20
 phases (the scenario draws nothing today), and reruns these five as fixtures.
+
+### vg04 review (18:23)
+
+VanGate `stm32f4-multi/can-body-gateway` pushed at `00a96fc`. Reviewer runs in
+`~/lab-runs/vg04rv/` on `vangate:vg04-l1` (41787e00) and `vg04-l2` (8f76ee72):
+
+- Reference at five seed/phase pairs the worker did not use, (4, 3500), (6, 17000),
+  (7, 45000), (2026, 49999), (31337, 0): 12 of 12 at level 1 and 13 of 13 at level 2 in all
+  ten runs, 100 to 115 s of command time.
+- The 15 level 2 rows the worker's matrix lacks, at pair 1 (1477206561, 14581): 14 are in,
+  all killed by a run check. Eleven match EXPECTED; three fail one check more:
+  `timeout_never_clears` (+`e2e-drop`), `repeat_ok` (+`timeout`), `stale_ref`
+  (+`signal-packing`; EXPECTED lists only `native-tests`, so this row is killed by a run
+  check only by the extra one). `write_in_default_session` is rerunning: I gave two rows run
+  ids over 42 characters, the client refused them and then reported a copy failure.
+- Not accepted as finished: every mutant row has one pair only; nine UDS mutants "survive"
+  at level 1 because level 1 does not exercise them (they are not level 1 mutants and must
+  not be counted as survivors); the images predate the last statement edits; no evidence
+  table; no host/target split mutants. `vg04-*` are not persona images yet.
+
+Next: vg05 (`w15-vg05.txt`): batch mode for the matrix, three pairs, level 1 UDS mutants,
+evidence table, split mutants, final images. Persona round 1 after it.
+
+### HALO matrix on the hc13 tree (18:23)
+
+Reviewer batches `~/lab-runs/hc13rv/matrix-p0` and `matrix-p5000` (level 2, committed tree
+`7ac2526`, 19 rows in about 30 minutes per pod):
+
+- Phase 0: 15 of 19 match EXPECTED. **`ref_plus_b3` and `deadlock_fixed_only` fail no
+  check.** `meteo_above_bus_sched` loses `uplink`, `raw_science` fails `science` only.
+- Phase 5000: 10 of 19. `persona_min` fails `uplink` only; `starter_no_lock` (all three
+  bugs) fails `hk-consistent uplink` and not `hk-deadline`; `ack_first` shows the B2
+  deadlock signature.
+
+So after hc13's spread of the TRACE requests a participant who leaves commands in the link
+interrupt passes level 2. The hc13 worker never ran the matrix on its final plan; its
+EXPECTED describes the plan before. Rule kept: a kill is a run check that fails at every
+phase. Next: hc14 (`w15-hc14.txt`): measure the interrupt cost per command, a chain longer
+than one frame argued by arithmetic, a host model that asserts a late frame at 40 phases,
+EXPECTED with must-fail and `sometimes` lists. `hc12-l1`/`-l2` stay the persona images
+(their B3 kill hangs on frame 941 at phase 0, which is what personas see).

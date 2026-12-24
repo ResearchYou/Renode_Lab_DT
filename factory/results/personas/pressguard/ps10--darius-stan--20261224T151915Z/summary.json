@@ -1,0 +1,115 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--darius-stan--20261224T151915Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "out_of_overrun",
+  "passed": false,
+  "minutes_budget": 240,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 781.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 1021,
+      "minutes": 1021.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 763489,
+        "output": 16107,
+        "reasoning": 17178
+      },
+      "wall_seconds": 161.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T15:21:57Z",
+      "minute": 1021.0,
+      "final_auto": true,
+      "wall_seconds": 29.4,
+      "queue_seconds": 21.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.898,
+      "memory_peak_bytes": 319823872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 763489,
+    "output": 16107,
+    "reasoning": 17178
+  },
+  "wall_seconds": 161.5,
+  "queue_seconds_total": 21.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": false,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 2,
+      "error_messages": 1,
+      "realism": 3,
+      "hints_quality": 2
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 4,
+    "stuck_points": [
+      {
+        "what": "the terminal rejected every command, so I could not run check or run-twin at all",
+        "minutes": 30,
+        "resolved_by": "not resolved"
+      }
+    ],
+    "confusing_terms": [
+      "equivalent pair",
+      "antivalent pair",
+      "passivation",
+      "reintegration",
+      "cross-monitor",
+      "spool switch"
+    ],
+    "best_moment": "The worked example with the exact bytes was easy to follow and made me feel like I understood the frame format.",
+    "worst_moment": "I wrote everything by guessing from the headers and then could not run anything to see if it even compiled.",
+    "suggestions": [
+      "Make sure the terminal works before the lab starts",
+      "Give a small Python-like pseudocode example for the state machine",
+      "Show the expected input/output examples for more checks, not just one frame"
+    ],
+    "quote": "Too much text, but the CRC example was nice; would be cool if the Run button actually worked."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

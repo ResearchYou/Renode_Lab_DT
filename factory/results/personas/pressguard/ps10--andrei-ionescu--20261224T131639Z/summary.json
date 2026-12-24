@@ -1,0 +1,454 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--andrei-ionescu--20261224T131639Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 304.28,
+  "passed_in_budget": false,
+  "overrun_minutes": 80.28,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 231,
+      "minutes": 66.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 334822,
+        "output": 3917,
+        "reasoning": 1502
+      },
+      "wall_seconds": 44.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 144,
+      "minutes": 41.1,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 233287,
+        "output": 1780,
+        "reasoning": 2434
+      },
+      "wall_seconds": 28.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 113,
+      "minutes": 32.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 250153,
+        "output": 1813,
+        "reasoning": 1679
+      },
+      "wall_seconds": 27.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 200,
+      "minutes": 57.1,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 498963,
+        "output": 3342,
+        "reasoning": 5494
+      },
+      "wall_seconds": 61.5,
+      "launcher_exit": 0
+    },
+    {
+      "n": 5,
+      "lines_changed": 139,
+      "minutes": 39.7,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 472501,
+        "output": 2540,
+        "reasoning": 3614
+      },
+      "wall_seconds": 74.7,
+      "launcher_exit": 0
+    },
+    {
+      "n": 6,
+      "lines_changed": 189,
+      "minutes": 54.0,
+      "runs": 4,
+      "checks": 4,
+      "tokens": {
+        "input": 6384849,
+        "output": 7239,
+        "reasoning": 122147
+      },
+      "wall_seconds": 3416.4,
+      "launcher_exit": 0
+    },
+    {
+      "n": 7,
+      "lines_changed": 49,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 2,
+      "tokens": {
+        "input": 6349506,
+        "output": 4125,
+        "reasoning": 42981
+      },
+      "wall_seconds": 2029.0,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T13:21:19Z",
+      "minute": 271.99,
+      "wall_seconds": 505.0,
+      "queue_seconds": 74.6,
+      "n": 1,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 430.393,
+      "memory_peak_bytes": 2851536896,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:35:26Z",
+      "minute": 277.42,
+      "wall_seconds": 475.0,
+      "queue_seconds": 66.7,
+      "n": 2,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 408.274,
+      "memory_peak_bytes": 2876284928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:48:09Z",
+      "minute": 284.85,
+      "retried": true,
+      "wall_seconds": 549.3,
+      "queue_seconds": 136.1,
+      "n": 3,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 413.181,
+      "memory_peak_bytes": 2882592768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:02:38Z",
+      "minute": 289.14,
+      "wall_seconds": 492.7,
+      "queue_seconds": 96.9,
+      "n": 4,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 395.841,
+      "memory_peak_bytes": 2771587072,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:17:35Z",
+      "minute": 290.28,
+      "wall_seconds": 448.3,
+      "queue_seconds": 34.0,
+      "n": 5,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 414.262,
+      "memory_peak_bytes": 2841059328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:29:12Z",
+      "minute": 301.99,
+      "wall_seconds": 419.7,
+      "queue_seconds": 14.5,
+      "n": 6,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 405.175,
+      "memory_peak_bytes": 2781519872,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:41:37Z",
+      "minute": 304.28,
+      "retried": true,
+      "wall_seconds": 105.9,
+      "queue_seconds": 105.9,
+      "n": 7,
+      "block": 7,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T14:43:25Z",
+      "minute": 304.28,
+      "wall_seconds": 463.8,
+      "queue_seconds": 37.3,
+      "n": 8,
+      "block": 7,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 426.461,
+      "memory_peak_bytes": 2955476992,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 13,
+      "block": 7,
+      "at": "2026-12-24T14:26:47Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T13:17:15Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T13:17:43Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-24T13:18:09Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-24T13:19:02Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-24T13:19:12Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 5,
+      "started": "2026-12-24T13:19:52Z",
+      "exit_code": 1,
+      "wall_seconds": 32.1,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 5,
+      "started": "2026-12-24T13:20:25Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 6,
+      "started": "2026-12-24T13:20:53Z",
+      "exit_code": 0,
+      "wall_seconds": 23.1,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 6,
+      "started": "2026-12-24T13:31:44Z",
+      "exit_code": 255,
+      "wall_seconds": 119.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 10,
+      "block": 6,
+      "started": "2026-12-24T13:33:44Z",
+      "exit_code": 0,
+      "wall_seconds": 101.1,
+      "infra_error": false,
+      "retried": true
+    },
+    {
+      "n": 11,
+      "block": 6,
+      "started": "2026-12-24T14:02:16Z",
+      "exit_code": 0,
+      "wall_seconds": 20.0,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 6,
+      "started": "2026-12-24T14:16:21Z",
+      "exit_code": 0,
+      "wall_seconds": 61.2,
+      "infra_error": false,
+      "retried": true
+    },
+    {
+      "n": 13,
+      "block": 7,
+      "started": "2026-12-24T14:25:58Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 7,
+      "started": "2026-12-24T14:28:40Z",
+      "exit_code": 0,
+      "wall_seconds": 30.1,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 7,
+      "started": "2026-12-24T14:39:32Z",
+      "exit_code": 255,
+      "wall_seconds": 122.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    }
+  ],
+  "first_pass_run": 8,
+  "tokens_total": {
+    "input": 14524081,
+    "output": 24756,
+    "reasoning": 179851
+  },
+  "wall_seconds": 5682.3,
+  "queue_seconds_total": 566.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 330,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Mute zone timing: the real plant's slow-down cam took 600 ms from MUTE_ZONE to BDC, so waiting for BDC before the 200 ms dwell gave ~800 ms while the validator wanted 350-500 ms; leaving early stopped the ram at 396 mm and got flagged as a mid-stroke stop.",
+        "minutes": 45,
+        "resolved_by": "validator report replaying the timing numbers and my own console logging"
+      },
+      {
+        "what": "Two-hand start pressed during RETURN was swallowed, which shifted all later cycles by ~200 ms and made the A1/O9 plan events land in the wrong state; O9 then entered RETURN instead of CLOSING.",
+        "minutes": 30,
+        "resolved_by": "logging hand edges and matching them to the validator's O9 failure"
+      },
+      {
+        "what": "Discrepancy fault for D2: a 60 ms stuck OSSD looked like only 48 ms of disagreeing telegrams at 8 ms periods because the re-agreement telegram was not checked against the timer.",
+        "minutes": 15,
+        "resolved_by": "validator detail plus a closer look at the input telegram timing"
+      },
+      {
+        "what": "Valve monitor false-tripped channel B at a normal stroke start because I fed it the stale spool bit every 4 ms scan instead of on each accepted INPUT telegram.",
+        "minutes": 20,
+        "resolved_by": "my debug logs comparing state start time with the valve fault time"
+      }
+    ],
+    "confusing_terms": [
+      "MUTE_ZONE-to-up-stroke dwell wording versus the 200 ms PG_DWELL_MS in MUTED then DWELL",
+      "Passivation/reintegration edge rules with valid_run and the reset falling edge",
+      "valve_armed field comment in scan.h is vague about when monitoring begins"
+    ],
+    "best_moment": "Seeing 100/100 with all fifteen checks green after fighting the plant timing quirks for half the session.",
+    "worst_moment": "Three consecutive runs where the only failure was the mute-zone timing and then the platform threw code-255 start failures twice in a row.",
+    "suggestions": [
+      "Add a fast native timing test replicating the real plant's slow-down cam and the 350-500 ms dwell window, not only the sample rig.",
+      "Show more than the last 100 lines of the trusted node logs in the report, or make the full logs available in the workspace.",
+      "Mention explicitly in the spec that MUTED may need a bounded fallback when BDC never arrives within the dwell time, or fix the plant slow-down speed so 6 mm at 10 mm/s matches the validator window.",
+      "Give the Kconfig/Zephyr side at least a small editable role instead of a fixed main.c; right now it is just a C exercise with a Zephyr wrapper."
+    ],
+    "quote": "The protocol and safety state machine feel like real industry work, but the plant timing quirks and the 350-500 ms dwell window cost me an hour of guessing that a debugger with a live trace would have solved in five minutes."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

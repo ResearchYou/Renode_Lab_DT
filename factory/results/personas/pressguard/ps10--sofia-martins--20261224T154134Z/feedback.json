@@ -1,0 +1,63 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 3, 4, 3, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "Understanding that the connection id is hashed as four little-endian bytes ahead of the PDU, not sent on the wire; I reread the worked example to confirm byte order.",
+      "minutes": 15,
+      "resolved_by": "problem statement worked example"
+    },
+    {
+      "what": "The wording for clearing a latched antivalent two-hand fault: 'seen in its released (\"open\") state and then in its valid closed state' conflicts with the header comment saying 'both open'.",
+      "minutes": 20,
+      "resolved_by": "not resolved; I guessed NO open counts as released"
+    },
+    {
+      "what": "check failed with exit code 255 several times with 'platform problem, not your code', so I lost time and could not verify the two-hand and valve-monitor changes when I wrote them.",
+      "minutes": 15,
+      "resolved_by": "retried check later"
+    },
+    {
+      "what": "After writing the remaining modules quickly, the changed-line time limit said my 446 lines used all 203 minutes left, so run-twin refused to start and I never saw the 15 twin check details.",
+      "minutes": 30,
+      "resolved_by": "not resolved"
+    }
+  ],
+  "confusing_terms": [
+    "PDU",
+    "OSSD",
+    "black channel",
+    "passivation and reintegration",
+    "antivalent pair",
+    "discrepancy time",
+    "released (\"open\") state for antivalent pairs",
+    "connection id",
+    "cross-monitoring",
+    "TDC / BDC",
+    "watchdog timeout once per expiry",
+    "reintegration in the same telegram as the reset falling edge"
+  ],
+  "best_moment": "Seeing the sample native suite go from 4 passing checks to 24/24 after implementing the eight modules and getting the CRC-32 connection-id behaviour right on the first try.",
+  "worst_moment": "Writing the last modules and then having run-twin refuse to start because the line-count time limit was already used up, leaving the full 15-check result unseen.",
+  "suggestions": [
+    "Spell out NO/NC (normally open/normally closed) in the glossary and state explicitly what 'released open state' means for an antivalent pair.",
+    "Make the line-count time charge visible before writing, or allow one free run-twin at the hard time limit so the final code can still be validated.",
+    "In the problem statement, add a short example of the antivalent pair clearing sequence for E2, not only the equivalent ESTOP pair for E1.",
+    "List abbreviated terms like PDU, OSSD and 1oo2 together with a pronunciation-free short definition at first use, and avoid Romanian names in identifiers unless defined.",
+    "Make the check command report platform errors less often; the code 255 failures looked like my code was broken."
+  ],
+  "quote": "It is a very interesting lab where the maths and the C code finally connect, but I ran out of typing-time budget before I could run the twin on my finished code."
+}

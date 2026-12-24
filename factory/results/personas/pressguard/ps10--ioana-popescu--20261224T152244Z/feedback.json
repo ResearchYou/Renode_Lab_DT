@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 3, 3, 3, 2, 4, 2, 4],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "Understanding CRC-16/CRC-32 and the implicit connection id, and implementing all eight modules at once", "minutes": 300, "resolved_by": "spec and sample suite"},
+    {"what": "run-twin refused to start because typing all modules in one block used up the whole time budget", "minutes": 120, "resolved_by": "not resolved, session ran out"}
+  ],
+  "confusing_terms": ["black channel", "passivation", "reintegration", "antivalent pair", "stop category 0", "CRCs with implicit connection id", "clock/typing budget accounting"],
+  "best_moment": "When check compiled my code with no warnings and all 24 sample tests printed PASS.",
+  "worst_moment": "run-twin refused to start after I wrote all eight modules at once, saying the typing had taken about 800 minutes.",
+  "suggestions": [
+    "Warn us before the block how many changed lines are counted and that writing all files at once eats the time budget",
+    "Let us split a large edit over blocks without counting the entire rewritten file as new typing",
+    "Give one small worked example of the time budget per block in the problem statement"
+  ],
+  "quote": "The spec is long and I spent all my time writing the modules, so I never got to see the digital twin actually run my controller."
+}

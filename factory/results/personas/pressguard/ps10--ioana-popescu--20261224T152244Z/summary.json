@@ -1,0 +1,146 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--ioana-popescu--20261224T152244Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "out_of_overrun",
+  "passed": false,
+  "minutes_budget": 240,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 559.74,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 1013,
+      "minutes": 799.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1361706,
+        "output": 14857,
+        "reasoning": 30454
+      },
+      "wall_seconds": 682.4,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T15:22:58Z",
+      "minute": 0.0,
+      "wall_seconds": 447.8,
+      "queue_seconds": 147.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 300.522,
+      "memory_peak_bytes": 2338803712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:34:06Z",
+      "minute": 799.74,
+      "final_auto": true,
+      "wall_seconds": 425.3,
+      "queue_seconds": 32.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 393.234,
+      "memory_peak_bytes": 2779377664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T15:33:54Z",
+      "exit_code": 0,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "tokens_total": {
+    "input": 1361706,
+    "output": 14857,
+    "reasoning": 30454
+  },
+  "wall_seconds": 682.4,
+  "queue_seconds_total": 179.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": false,
+    "minutes_spent": 480,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "Understanding CRC-16/CRC-32 and the implicit connection id, and implementing all eight modules at once",
+        "minutes": 300,
+        "resolved_by": "spec and sample suite"
+      },
+      {
+        "what": "run-twin refused to start because typing all modules in one block used up the whole time budget",
+        "minutes": 120,
+        "resolved_by": "not resolved, session ran out"
+      }
+    ],
+    "confusing_terms": [
+      "black channel",
+      "passivation",
+      "reintegration",
+      "antivalent pair",
+      "stop category 0",
+      "CRCs with implicit connection id",
+      "clock/typing budget accounting"
+    ],
+    "best_moment": "When check compiled my code with no warnings and all 24 sample tests printed PASS.",
+    "worst_moment": "run-twin refused to start after I wrote all eight modules at once, saying the typing had taken about 800 minutes.",
+    "suggestions": [
+      "Warn us before the block how many changed lines are counted and that writing all files at once eats the time budget",
+      "Let us split a large edit over blocks without counting the entire rewritten file as new typing",
+      "Give one small worked example of the time budget per block in the problem statement"
+    ],
+    "quote": "The spec is long and I spent all my time writing the modules, so I never got to see the digital twin actually run my controller."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

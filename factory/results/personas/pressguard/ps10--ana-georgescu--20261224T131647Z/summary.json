@@ -1,0 +1,438 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--ana-georgescu--20261224T131647Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 293.5,
+  "passed_in_budget": false,
+  "overrun_minutes": 83.5,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 247,
+      "minutes": 61.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 619043,
+        "output": 4621,
+        "reasoning": 20155
+      },
+      "wall_seconds": 546.8,
+      "launcher_exit": 0
+    },
+    {
+      "n": 2,
+      "lines_changed": 807,
+      "minutes": 201.8,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 5666505,
+        "output": 15407,
+        "reasoning": 64568
+      },
+      "wall_seconds": 3213.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 3,
+      "lines_changed": 68,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 6565893,
+        "output": 4136,
+        "reasoning": 98960
+      },
+      "wall_seconds": 3049.6,
+      "launcher_exit": 0
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 2039314,
+        "output": 1348,
+        "reasoning": 220
+      },
+      "wall_seconds": 511.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T13:17:04Z",
+      "minute": 0.0,
+      "wall_seconds": 360.4,
+      "queue_seconds": 50.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 309.672,
+      "memory_peak_bytes": 2376687616,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:31:57Z",
+      "minute": 240.25,
+      "wall_seconds": 407.6,
+      "queue_seconds": 10.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 396.793,
+      "memory_peak_bytes": 2801000448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:43:28Z",
+      "minute": 240.5,
+      "wall_seconds": 472.9,
+      "queue_seconds": 44.3,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 428.629,
+      "memory_peak_bytes": 2809114624,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:55:24Z",
+      "minute": 257.5,
+      "retried": true,
+      "wall_seconds": 116.2,
+      "queue_seconds": 116.2,
+      "n": 4,
+      "block": 2,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T13:57:21Z",
+      "minute": 257.5,
+      "wall_seconds": 444.9,
+      "queue_seconds": 15.5,
+      "n": 5,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 429.421,
+      "memory_peak_bytes": 2777387008,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:06:50Z",
+      "minute": 263.5,
+      "retried": true,
+      "wall_seconds": 126.0,
+      "queue_seconds": 126.0,
+      "n": 6,
+      "block": 2,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T14:08:58Z",
+      "minute": 263.5,
+      "wall_seconds": 476.8,
+      "queue_seconds": 29.4,
+      "n": 7,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 447.361,
+      "memory_peak_bytes": 2911080448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:19:31Z",
+      "minute": 263.5,
+      "retried": true,
+      "wall_seconds": 119.1,
+      "queue_seconds": 119.1,
+      "n": 8,
+      "block": 3,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T14:21:31Z",
+      "minute": 263.5,
+      "wall_seconds": 479.2,
+      "queue_seconds": 60.3,
+      "n": 9,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 418.886,
+      "memory_peak_bytes": 2907668480,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:31:29Z",
+      "minute": 265.5,
+      "retried": true,
+      "wall_seconds": 120.0,
+      "queue_seconds": 120.0,
+      "n": 10,
+      "block": 3,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T14:33:31Z",
+      "minute": 265.5,
+      "retried": true,
+      "wall_seconds": 121.2,
+      "queue_seconds": 121.2,
+      "n": 11,
+      "block": 3,
+      "exit_code": 255,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "started": "2026-12-24T14:35:34Z",
+      "minute": 265.5,
+      "wall_seconds": 465.4,
+      "queue_seconds": 45.6,
+      "n": 12,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 419.776,
+      "memory_peak_bytes": 2694492160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T14:54:03Z",
+      "minute": 279.25,
+      "wall_seconds": 440.4,
+      "queue_seconds": 4.9,
+      "n": 13,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 435.516,
+      "memory_peak_bytes": 2844831744,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:02:10Z",
+      "minute": 279.75,
+      "wall_seconds": 455.5,
+      "queue_seconds": 31.1,
+      "n": 14,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 424.403,
+      "memory_peak_bytes": 2859380736,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T15:10:20Z",
+      "minute": 293.5,
+      "wall_seconds": 491.0,
+      "queue_seconds": 71.3,
+      "n": 15,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 419.718,
+      "memory_peak_bytes": 2826231808,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 12,
+      "block": 3,
+      "at": "2026-12-24T14:31:14Z"
+    },
+    {
+      "n": 13,
+      "block": 3,
+      "at": "2026-12-24T14:45:12Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T13:25:16Z",
+      "exit_code": 1,
+      "wall_seconds": 32.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T13:26:12Z",
+      "exit_code": 255,
+      "wall_seconds": 119.1,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-24T13:28:29Z",
+      "exit_code": 1,
+      "wall_seconds": 83.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-24T13:31:05Z",
+      "exit_code": 0,
+      "wall_seconds": 49.7,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-24T13:41:22Z",
+      "exit_code": 255,
+      "wall_seconds": 118.8,
+      "infra_error": true,
+      "retried": true,
+      "infra_reason": "the lab command ended with code 255 without a result"
+    },
+    {
+      "n": 6,
+      "block": 2,
+      "started": "2026-12-24T13:52:02Z",
+      "exit_code": 0,
+      "wall_seconds": 65.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 15,
+  "tokens_total": {
+    "input": 14890755,
+    "output": 25512,
+    "reasoning": 183903
+  },
+  "wall_seconds": 7321.2,
+  "queue_seconds_total": 966.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 330,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Production dwell check expected 350-500 ms from MUTE_ZONE to up-stroke, but the plant spends about 600 ms in the slow-down zone before BDC, so waiting for BDC gave ~800 ms and also shifted the A1/O9 timing.",
+        "minutes": 70,
+        "resolved_by": "own input trace via temporary main.c logging and capping MUTED"
+      },
+      {
+        "what": "Hidden native supervision failures: pg_sup_ok included passivation and scan never called pg_sup_poll_timeout.",
+        "minutes": 25,
+        "resolved_by": "reading headers again and rerunning the twin"
+      },
+      {
+        "what": "run-twin and check intermittently failed with exit 255 'platform problem, not coded' and the 4-runs-per-block cap blocked debugging.",
+        "minutes": 20,
+        "resolved_by": "retrying next block"
+      }
+    ],
+    "confusing_terms": [
+      "MUTE_ZONE-to-up-stroke dwell (validator wording does not match the 0.6 s slow-to-BDC plant physics)",
+      "position switches consistent (not TDC and BDC both on)",
+      "PG_VALVE_RUN reintegration vs pg_sup_ok passivation"
+    ],
+    "best_moment": "Seeing all 15 checks go green at 100/100 with the O2 curtain stop at 0 ms controller share and 46 ms margin.",
+    "worst_moment": "Hitting the 4-run block cap repeatedly while the platform returned exit 255 and the validator's dwell expectation contradicted the plant timing.",
+    "suggestions": [
+      "Reconcile the 350-500 ms MUTE_ZONE dwell check with the plant's 0.6 s slow-down cam, or state the intended MUTED timeout explicitly.",
+      "Expose the /tmp/pg node logs to participants or show the relevant excerpt in the report.",
+      "Make the report show more native-suite failure detail instead of truncating after 10 lines.",
+      "Fix the intermittent exit 255 platform failures on run-twin/check.",
+      "Allow more than 4 twin runs per block, or make runs faster, for debugging."
+    ],
+    "quote": "The PressGuard lab is a solid black-channel safety exercise with real timing checks, but the dwell expectation and the plant physics need to agree before I would put students through the O9 timing debug."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

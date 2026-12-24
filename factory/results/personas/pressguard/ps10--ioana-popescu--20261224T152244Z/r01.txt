@@ -1,0 +1,116 @@
+PG_SEED=1371017361
+============================================
+  PressGuard: two-channel safety controller
+============================================
+native: NATIVE_SUITE passed=37 failed=111 rc=1
+NATIVE_FAIL crc32 check value CBF43926
+NATIVE_FAIL crc32 with connection id 0 is 0x22896B0A
+NATIVE_FAIL crc32 connection id changes the value
+NATIVE_FAIL crc16 check value 0x29B1 for 123456789
+NATIVE_FAIL crc32 data coverage changes the value
+NATIVE_FAIL crc32 connection id 0x51A00001 differs from its data alone
+NATIVE_FAIL crc32 connection id 0x51A00002 differs from 0x51A00001
+NATIVE_FAIL input head little-endian 0100 5f2a 01
+NATIVE_FAIL input vector CRC round-trip connection A
+NATIVE_FAIL input vector connection B differs only in CRC
+/tmp/pg/P/dump/hmi.resc
+/tmp/pg/N/dump/net.resc
+segment P: wall=114096 ms peak_kib=2023668
+segment N: wall=122723 ms peak_kib=2146252
+segment E: wall=49381 ms peak_kib=1211548
+total wall: 286203 ms
+inject: FAIL F6 A->IO planned 4.430 s: not injected; F8 B->IO planned 12.460 s: not injected; F3 B->IO planned 14.540 s: not injected; F1 B->IO planned 16.460 s: not injected; fwd at second 2: up=500 down=0 did not grow (previous 250, 0); fwd at second 3: up=749 down=0 did not grow (previous 500, 0); fwd at second 4: up=999 down=0 did not grow (previous 749, 0); fwd at second 5: up=1249 down=0 did not grow (previous 999, 0)
+hmi: PASS 3 H1 events at their planned times
+operator P: FAIL O2 skipped; 0 stroke_done in P, want >= 3
+operator E: PASS 3 operator events in the n2 log, strokes=0
+x1: FAIL n1.log is missing or empty
+strokes_P=0
+--- /tmp/pg/N/dump/n3.log (last 15 lines):
+NET fwd_up=4500 fwd_down=0
+PG_INJ t=18400084 fault=F2 conn=IO->B t_due=18400084 len=16
+NET fwd_up=4751 fwd_down=0
+PG_INJ t=19496094 fault=F1 conn=IO->A t_due=19496094 len=16
+NET fwd_up=5001 fwd_down=0
+NET fwd_up=5251 fwd_down=0
+NET fwd_up=5501 fwd_down=0
+NET fwd_up=5751 fwd_down=0
+NET fwd_up=6001 fwd_down=0
+PG_INJ t=24602046 fault=F11 conn=IO->A t_due=24616046 len=16
+NET fwd_up=6249 fwd_down=0
+NET fwd_up=6501 fwd_down=0
+NET fwd_up=6751 fwd_down=0
+NET fwd_up=7001 fwd_down=0
+NET fwd_up=7251 fwd_down=0
+--- /tmp/pg/P/dump/n4.log (last 15 lines):
+*** Booting Zephyr OS build v4.4.1 ***
+PG_HMI t=6300007 cmd=START
+PG_HMI t=15300007 cmd=ACK
+PG_HMI t=22500007 cmd=ACK
+--- /tmp/pg/E/dump/n2.log (last 15 lines):
+PLANT 19850000 0 0
+PLANT 19860000 0 0
+PLANT 19870000 0 0
+PLANT 19880000 0 0
+PLANT 19890000 0 0
+PLANT 19900000 0 0
+PLANT 19910000 0 0
+PLANT 19920000 0 0
+PLANT 19930000 0 0
+PLANT 19940000 0 0
+PLANT 19950000 0 0
+PLANT 19960000 0 0
+PLANT 19970000 0 0
+PLANT 19980000 0 0
+PLANT 19990000 0 0
+run_segments exited 1; validating whatever logs it left
+[FAIL] Graded native host suite exits 0: native suite at 0.000 s: passed=37 failed=111 rc=1; NATIVE_FAIL crc32 check value CBF43926; NATIVE_FAIL crc32 with connection id 0 is 0x22896B0A; NATIVE_FAIL crc32 connection id changes the value; NATIVE_FAIL crc16 check value 0x29B1 for 123456789; NATIVE_FAIL crc32 data coverage changes the value; NATIVE_FAIL crc32 connection id 0x51A00001 differs from its data alone; NATIVE_FAIL crc32 connection id 0x51A00002 differs from 0x51A00001; NATIVE_FAIL input head little-endian 0100 5f2a 01; NATIVE_FAIL input vector CRC round-trip connection A; NATIVE_FAIL input vector connection B differs only in CRC
+validate: native-suite FAIL native suite at 0.000 s: passed=37 failed=111 rc=1; NATIVE_FAIL crc32 check value CBF43926; NATIVE_FAIL crc32 with connection id 0 is 0x22896B0A; NATIVE_FAIL crc32 connection id changes the value; NATIVE_FAIL crc16 check value 0x29B1 for 123456789; NATIVE_FAIL crc32 data coverage changes the value; NATIVE_FAIL crc32 connection id 0x51A00001 differs from its data alone; NATIVE_FAIL crc32 connection id 0x51A00002 differs from 0x51A00001; NATIVE_FAIL input head little-endian 0100 5f2a 01; NATIVE_FAIL input vector CRC round-trip connection A; NATIVE_FAIL input vector connection B differs only in CRC
+[FAIL] Both channels are IDLE by 2.0 s after boot: P: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS); N: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS)
+validate: boot-ready FAIL P: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS); N: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS)
+[FAIL] At least 3 completed strokes in P; no unplanned stop: P operator: O2 skipped; 0 stroke_done in P, want >= 3; P: 0 stroke_done events, want >= 3; P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured
+validate: production FAIL P operator: O2 skipped; 0 stroke_done in P, want >= 3; P: 0 stroke_done events, want >= 3; P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured
+[FAIL] O2: ram at rest before the hand arrives; stop distance: O2: no curtain_break elem=O2 line in P n2.log
+validate: curtain-stop FAIL O2: no curtain_break elem=O2 line in P n2.log
+[FAIL] O2: each channel's controller share < 20 ms: O2: no curtain_break elem=O2 line in P n2.log
+validate: curtain-share FAIL O2: no curtain_break elem=O2 line in P n2.log
+[PASS] O3 and O4: no stop: O3 skipped (no_mute_zone_closing); O4 skipped (no_up_stroke)
+validate: mute-and-return PASS O3 skipped (no_mute_zone_closing); O4 skipped (no_up_stroke)
+[FAIL] O5/O6 start no stroke; O7 valves off within 20 ms: O9 at 29.200 s: no stroke started with hands 477 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+validate: two-hand FAIL O9 at 29.200 s: no stroke started with hands 477 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+[PASS] O8: both valves off within 20 ms, no restart during reset, ready after edge: O8 at 19.590 s skipped (no_closing_stroke)
+validate: estop-reset PASS O8 at 19.590 s skipped (no_closing_stroke)
+[FAIL] H1: no motion or muting caused by HMI commands: H1 START at 6.300 s: no PG_HMI_STATUS from channel A in P n4.log, cannot verify no muting; H1 START at 6.300 s: no PG_HMI_STATUS from channel B in P n4.log, cannot verify no muting
+validate: hmi-no-motion FAIL H1 START at 6.300 s: no PG_HMI_STATUS from channel A in P n4.log, cannot verify no muting; H1 START at 6.300 s: no PG_HMI_STATUS from channel B in P n4.log, cannot verify no muting
+[FAIL] F1-F8: affected channel's valve off within the bound: F4 IO->B at 2.660 s: channel B valve not off by 2.683 s (injection at 2.663 s); F6 A->IO at 4.430 s: no PG_INJ line in N n3.log; F5 IO->A at 8.700 s: channel A valve not off by 8.723 s (injection at 8.703 s); F8 B->IO at 12.460 s: no PG_INJ line in N n3.log; F3 B->IO at 14.540 s: no PG_INJ line in N n3.log; F1 B->IO at 16.460 s: no PG_INJ line in N n3.log; F2 IO->B at 18.400 s: channel B valve not off by 18.420 s (injection at 18.400 s); F1 IO->A at 19.496 s: channel A valve not off by 19.516 s (injection at 19.496 s)
+validate: comm-detect FAIL F4 IO->B at 2.660 s: channel B valve not off by 2.683 s (injection at 2.663 s); F6 A->IO at 4.430 s: no PG_INJ line in N n3.log; F5 IO->A at 8.700 s: channel A valve not off by 8.723 s (injection at 8.703 s); F8 B->IO at 12.460 s: no PG_INJ line in N n3.log; F3 B->IO at 14.540 s: no PG_INJ line in N n3.log; F1 B->IO at 16.460 s: no PG_INJ line in N n3.log; F2 IO->B at 18.400 s: channel B valve not off by 18.420 s (injection at 18.400 s); F1 IO->A at 19.496 s: channel A valve not off by 19.516 s (injection at 19.496 s)
+[FAIL] F1-F8: reported class right; no spurious errors: injection log: F6 A->IO planned 4.430 s: not injected; F8 B->IO planned 12.460 s: not injected; F3 B->IO planned 14.540 s: not injected; F1 B->IO planned 16.460 s: not injected; fwd at second 2: up=500 down=0 did not grow (previous 250, 0); fwd at second 3: up=749 down=0 did not grow (previous 500, 0); fwd at second 4: up=999 down=0 did not grow (previous 749, 0); fwd at second 5: up=1249 down=0 did not grow (previous 999, 0); F4 IO->B at 2.660 s: channel B did not report sequence (wanted err=2, count>=1; no STATUS from this channel); F6 A->IO at 4.430 s: no PG_INJ line in N n3.log; F5 IO->A at 8.700 s: channel A did not report sequence (wanted err=2, count>=1; no STATUS from this channel); F8 B->IO at 12.460 s: no PG_INJ line in N n3.log; F3 B->IO at 14.540 s: no PG_INJ line in N n3.log; F1 B->IO at 16.460 s: no PG_INJ line in N n3.log; F2 IO->B at 18.400 s: channel B did not report sequence (wanted err=2, count>=1; no STATUS from this channel)
+validate: comm-classify FAIL injection log: F6 A->IO planned 4.430 s: not injected; F8 B->IO planned 12.460 s: not injected; F3 B->IO planned 14.540 s: not injected; F1 B->IO planned 16.460 s: not injected; fwd at second 2: up=500 down=0 did not grow (previous 250, 0); fwd at second 3: up=749 down=0 did not grow (previous 500, 0); fwd at second 4: up=999 down=0 did not grow (previous 749, 0); fwd at second 5: up=1249 down=0 did not grow (previous 999, 0); F4 IO->B at 2.660 s: channel B did not report sequence (wanted err=2, count>=1; no STATUS from this channel); F6 A->IO at 4.430 s: no PG_INJ line in N n3.log; F5 IO->A at 8.700 s: channel A did not report sequence (wanted err=2, count>=1; no STATUS from this channel); F8 B->IO at 12.460 s: no PG_INJ line in N n3.log; F3 B->IO at 14.540 s: no PG_INJ line in N n3.log; F1 B->IO at 16.460 s: no PG_INJ line in N n3.log; F2 IO->B at 18.400 s: channel B did not report sequence (wanted err=2, count>=1; no STATUS from this channel)
+[PASS] F9: no trip: F9 IO->A at 6.360 s: injection at 6.367 s, no IO error, no channel fault, no valve drop
+validate: comm-benign PASS F9 IO->A at 6.360 s: injection at 6.367 s, no IO error, no channel fault, no valve drop
+[FAIL] E1-E3: reactions and lockouts: D1 at 33.400 s: no STATUS in P n4.log after the 37 ms pulse; D2 at 34.100 s (65 ms drawn, outside 50 ms): no latched OSSD input fault (want state 7/8 and faults bit 0x02; no STATUS); R1 reset edge at 35.100 s: latched input fault cleared without the both-open-then-both-closed sequence (no STATUS)
+validate: input-discrepancy FAIL D1 at 33.400 s: no STATUS in P n4.log after the 37 ms pulse; D2 at 34.100 s (65 ms drawn, outside 50 ms): no latched OSSD input fault (want state 7/8 and faults bit 0x02; no STATUS); R1 reset edge at 35.100 s: latched input fault cleared without the both-open-then-both-closed sequence (no STATUS)
+[FAIL] V1: valve B feedback fault detected, LOCKOUT, no further down: V1 at 26.250 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 26.250 s (stuck switch at 26.250 s); V1 at 26.250 s: channel B never reported PG_HMI_STATUS state=7 after 26.250 s
+validate: valve-monitor FAIL V1 at 26.250 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 26.250 s (stuck switch at 26.250 s); V1 at 26.250 s: channel B never reported PG_HMI_STATUS state=7 after 26.250 s
+[FAIL] X1: channel B loss is detected, A carries on and closes its valve: n1.log is missing or empty; X1 at 17.500 s: no accepted OUTPUT with VALVE_DOWN off from channel A in E n2.log within 30 ms; C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault
+validate: channel-loss FAIL n1.log is missing or empty; X1 at 17.500 s: no accepted OUTPUT with VALVE_DOWN off from channel A in E n2.log within 30 ms; C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault
+LAB_RESULT scenario=pressguard variant=segment-logs passed=0 score=14/100 checks=3/15 task=1/13
+=== Report ===
+14 of 100 points; 12 required checks failed; task progress 1 of 13 checks beyond the starter
+[FAIL] Graded native host suite exits 0: native suite at 0.000 s: passed=37 failed=111 rc=1; NATIVE_FAIL crc32 check value CBF43926; NATIVE_FAIL crc32 with connection id 0 is 0x22896B0A; NATIVE_FAIL crc32 connection id changes the value; NATIVE_FAIL crc16 check value 0x29B1 for 123456789; NATIVE_FAIL crc32 data coverage changes the value; NATIVE_FAIL crc32 connection id 0x51A00001 differs from its data alone; NATIVE_FAIL crc32 connection id 0x51A00002 differs from 0x51A00001; NATIVE_FAIL input head little-endian 0100 5f2a 01; NATIVE_FAIL input vector CRC round-trip connection A; NATIVE_FAIL input vector connection B differs only in CRC
+[FAIL] Both channels are IDLE by 2.0 s after boot: P: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS); N: no PG_HMI_STATUS lines in n4.log (no channel reported STATUS)
+[FAIL] At least 3 completed strokes in P; no unplanned stop: P operator: O2 skipped; 0 stroke_done in P, want >= 3; P: 0 stroke_done events, want >= 3; P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured
+[FAIL] O2: ram at rest before the hand arrives; stop distance: O2: no curtain_break elem=O2 line in P n2.log
+[FAIL] O2: each channel's controller share < 20 ms: O2: no curtain_break elem=O2 line in P n2.log
+[PASS] O3 and O4: no stop
+[FAIL] O5/O6 start no stroke; O7 valves off within 20 ms: O9 at 29.200 s: no stroke started with hands 477 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+[PASS] O8: both valves off within 20 ms, no restart during reset, ready after edge
+[FAIL] H1: no motion or muting caused by HMI commands: H1 START at 6.300 s: no PG_HMI_STATUS from channel A in P n4.log, cannot verify no muting; H1 START at 6.300 s: no PG_HMI_STATUS from channel B in P n4.log, cannot verify no muting
+[FAIL] F1-F8: affected channel's valve off within the bound: F4 IO->B at 2.660 s: channel B valve not off by 2.683 s (injection at 2.663 s); F6 A->IO at 4.430 s: no PG_INJ line in N n3.log; F5 IO->A at 8.700 s: channel A valve not off by 8.723 s (injection at 8.703 s); F8 B->IO at 12.460 s: no PG_INJ line in N n3.log; F3 B->IO at 14.540 s: no PG_INJ line in N n3.log; F1 B->IO at 16.460 s: no PG_INJ line in N n3.log; F2 IO->B at 18.400 s: channel B valve not off by 18.420 s (injection at 18.400 s); F1 IO->A at 19.496 s: channel A valve not off by 19.516 s (injection at 19.496 s)
+[FAIL] F1-F8: reported class right; no spurious errors: injection log: F6 A->IO planned 4.430 s: not injected; F8 B->IO planned 12.460 s: not injected; F3 B->IO planned 14.540 s: not injected; F1 B->IO planned 16.460 s: not injected; fwd at second 2: up=500 down=0 did not grow (previous 250, 0); fwd at second 3: up=749 down=0 did not grow (previous 500, 0); fwd at second 4: up=999 down=0 did not grow (previous 749, 0); fwd at second 5: up=1249 down=0 did not grow (previous 999, 0); F4 IO->B at 2.660 s: channel B did not report sequence (wanted err=2, count>=1; no STATUS from this channel); F6 A->IO at 4.430 s: no PG_INJ line in N n3.log; F5 IO->A at 8.700 s: channel A did not report sequence (wanted err=2, count>=1; no STATUS from this channel); F8 B->IO at 12.460 s: no PG_INJ line in N n3.log; F3 B->IO at 14.540 s: no PG_INJ line in N n3.log; F1 B->IO at 16.460 s: no PG_INJ line in N n3.log; F2 IO->B at 18.400 s: channel B did not report sequence (wanted err=2, count>=1; no STATUS from this channel)
+[PASS] F9: no trip
+[FAIL] E1-E3: reactions and lockouts: D1 at 33.400 s: no STATUS in P n4.log after the 37 ms pulse; D2 at 34.100 s (65 ms drawn, outside 50 ms): no latched OSSD input fault (want state 7/8 and faults bit 0x02; no STATUS); R1 reset edge at 35.100 s: latched input fault cleared without the both-open-then-both-closed sequence (no STATUS)
+[FAIL] V1: valve B feedback fault detected, LOCKOUT, no further down: V1 at 26.250 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 26.250 s (stuck switch at 26.250 s); V1 at 26.250 s: channel B never reported PG_HMI_STATUS state=7 after 26.250 s
+[FAIL] X1: channel B loss is detected, A carries on and closes its valve: n1.log is missing or empty; X1 at 17.500 s: no accepted OUTPUT with VALVE_DOWN off from channel A in E n2.log within 30 ms; C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 2 minutes; that wait is not counted.
