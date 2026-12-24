@@ -1,12 +1,16 @@
-# PressGuard: two-channel safety controller for a hydraulic press (level 1, course lab)
+# PressGuard: two-channel safety controller for a hydraulic press (level 1: two-hand control and monitoring)
 
-> **This image's level is written in `LEVEL.md`, the file next to this one.** This is the level-1 statement: the three safety-logic modules `twohand.c`, `valvemon.c` and `crossmon.c`. The other five modules are given complete (`pg_codec.c`, `supervision.c`, `inputs.c`, `stroke.c`, `scan.c`); read them. All 15 checks are graded; the checks the given modules already pass in the starter are your no-regression baseline (`boot-ready`, `channel-loss`, `comm-benign`, `comm-classify`, `comm-detect`, `estop-reset`, `hmi-no-motion`, `input-discrepancy`, `mute-and-return`; the starter passes 9 of 15).
+> **PressGuard has four levels.** Each level starts from a finished solution of the level before it, with only that level's modules open, so you write one part of the controller at a time and the rest of the machine already works. The file `LEVEL.md` next to this one names the level of this session.
+>
+> **This is level 1.** You write `twohand.c`, `valvemon.c` and `crossmon.c` (about 150 lines). The other five modules are given complete.
+>
+> All 15 checks are graded. The untouched starter already passes `boot-ready`, `hmi-no-motion` and `comm-classify`; they must still pass at the end.
 
 A metal shop bought a used 60-tonne hydraulic press. Its safety controller died, and the shop needs a replacement before Monday. The press has a light curtain in front of the tool, a two-hand control desk, an emergency stop, two down-stroke valves in series with position switches, and a remote IO block. The IO block talks to the controller over the shop's ordinary serial network, which is shared with the operator panel. That network is not trusted: treat it as a black channel and protect every telegram yourself.
 
 There are two safety channels, A and B. Each channel is an STM32F4 board running your firmware. One ELF runs on both boards; a role word in flash tells the board whether it is A or B. Each channel has its own down valve. Both valves must be open for the ram to move, so either channel alone can stop the ram. This arrangement is called 1oo2 (one-out-of-two).
 
-Your job is to write three safety-logic modules of the channel firmware: `twohand.c` (two-hand control type IIIC), `valvemon.c` (valve feedback monitoring) and `crossmon.c` (cross-monitoring over the crosslink). The five protocol, supervision, input, stroke and scan modules are given complete, so the starter builds, boots, runs the press cycle and fails only the checks that need your three modules. Time is real time: 1 virtual second is 1 second. The acceptance test is three runs ("segments") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss). The fault times and positions are drawn from a seed after your firmware is built. They are never fixed constants you can special-case. Each run prints its seed as `PG_SEED=<n>` in the first line of the run log and in the report header; set `PG_SEED=<n>` to replay the same plan.
+Your job is to finish the channel firmware. The starter builds and boots, and it fails the checks with readable reasons. Time is real time: 1 virtual second is 1 second. The acceptance test is three runs ("segments") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss). The fault times and positions are drawn from a seed after your firmware is built. They are never fixed constants you can special-case. Each run prints its seed as `PG_SEED=<n>` in the first line of the run log and in the report header; set `PG_SEED=<n>` to replay the same plan.
 
 ## Glossary
 
@@ -356,20 +360,22 @@ All paths are under `/workspace/firmware` in the run image.
 |---|---|
 | `firmware/src/main.c` | Given complete. Zephyr plumbing: UART links on USART1 (cellnet) and USART3 (crosslink), transport frame parser, 4 ms scan timer and worker, logger. It reads the role word and calls the scan functions. You do not need to change it. |
 | `firmware/include/pressguard.h` | Fixed participant datasheet: frame constants, addresses, types, PDU lengths, connection ids, timing constants, CRC parameters, INPUT/OUTPUT/STATE/ERROR/FAULT/HMI constants. |
-| `firmware/src/*.h` | Fixed interfaces. All state lives in the structs these headers define; the function declarations are the contract. |
-| `firmware/src/pg_codec.c`, `supervision.c`, `inputs.c`, `stroke.c`, `scan.c` | **Given complete, read them.** The protocol codec and receiver supervision, the dual-channel input monitor, the stroke state machine and the 4 ms scan that wires them to your modules. |
-| `firmware/src/twohand.c`, `valvemon.c`, `crossmon.c` | The three stub modules to write (TODOs 4, 6 and 7 below). |
-| `firmware/tests/` | A sample native test suite. Run it with `cd /workspace/firmware/tests && make && ./test_sample`. It has about 25 checks, each printing `PASS name` or `FAIL name`, and a last line `SUMMARY pass=N fail=M`. |
+| `firmware/src/pg_codec.h`, `supervision.h`, `inputs.h`, `twohand.h`, `stroke.h`, `valvemon.h`, `crossmon.h`, `scan.h` | Fixed interfaces. All state lives in the structs these headers define; the function declarations are the contract. |
+| `firmware/src/twohand.c`, `valvemon.c`, `crossmon.c` | The three stub modules to write (TODOs 4, 6 and 7). |
+| The other `firmware/src/*.c` files | **Given complete, read them.** |
+| `firmware/tests/` | A sample native test suite. Run it with `cd /workspace/firmware/tests && make && ./test_sample`. It has 24 checks over all eight modules, each printing `PASS name` or `FAIL name`, and a last line `SUMMARY pass=N fail=M`. |
 
 Three rules about what is graded:
 
-- **The nine headers are fixed.** The grader uses its own copies of `pressguard.h` and the eight `src/*.h` headers for the firmware build and for the graded native suite. A change you make to a header is ignored. Put your code in the eight `.c` files and keep state in the structs the headers define.
+- **The nine headers are fixed.** The grader uses its own copies of `pressguard.h` and the eight `src/*.h` headers for the firmware build and for the graded native suite. A change you make to a header is ignored. Put your code in the `.c` files of the TODOs and keep state in the structs the headers define.
 - **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
 - **Only the trusted nodes' logs are graded.** The evidence comes from n2 (plant), n3 (network injector) and n4 (HMI). Your channel's console output is not graded; the HMI status lines your channel sends in STATUS frames are.
 
-## The three TODOs
+## Your TODOs
 
-| TODO | File | Functions in the header | What "done" means |
+The TODO numbers are the same at every level.
+
+| TODO | File | Functions | What "done" means |
 |---|---|---|---|
 | 4 | `firmware/src/twohand.c` | `pg_twohand_init`, `pg_twohand_update`, `pg_twohand_held`, `pg_twohand_stop`, `pg_twohand_released` | `pg_twohand_update` returns true only on the edge where both buttons are held together within 500 ms of the first press and both were released since the last start. `pg_twohand_held` is true while both buttons are held as part of that valid start, so releasing either stops the stroke before the mute zone. `pg_twohand_stop` ends the start and sets `need_release` (anti-tie-down); `pg_twohand_released` is true when both buttons are released. |
 | 6 | `firmware/src/valvemon.c` | `pg_valvemon_init`, `pg_valvemon_update`, `pg_valvemon_reset_edge` | `VALVE_x_CLOSED` must agree with this channel's down-valve command: switch on when the command is off, switch off when the command is on. A disagreement longer than 30 ms latches the valve fault. The fault stays until the reset falling edge, and clears then only if the switch agrees with the command. The scan feeds this channel's own spool switch and the output bit it sent. |
@@ -379,11 +385,11 @@ Three rules about what is graded:
 
 | File | What it provides |
 |---|---|
-| `firmware/src/pg_codec.c` | CRC-16/CCITT-FALSE, IEEE CRC-32 with the implicit connection id, transport frame build/parse, INPUT/OUTPUT/XSTATE/STATUS pack and check, `pg_classify`. |
-| `firmware/src/supervision.c` | One receiver per connection: sync, sequence, 30 ms watchdog, passivation, reintegration on the `RESET` falling edge after 2 valid telegrams. |
-| `firmware/src/inputs.c` | Equivalent ESTOP/OSSD pairs and antivalent two-hand pairs, 50 ms discrepancy timers, latched faults, open-then-closed reset clearing. |
-| `firmware/src/stroke.c` | States 0-8 and the press cycle: CLOSING, MUTED until BDC, 200 ms DWELL at BDC with valves off, RETURN to TDC, aborts, stop category 0, LOCKOUT/SAFE and reset edges. |
-| `firmware/src/scan.c` | The 4 ms scan that calls your modules and the given ones and sends OUTPUT every 8 ms, XSTATE every 4 ms and STATUS every 100 ms. |
+| `firmware/src/pg_codec.c` | CRC-16/CCITT-FALSE, IEEE CRC-32 with the implicit connection id, transport frame build and parse, all PDUs, `pg_classify`. |
+| `firmware/src/supervision.c` | One receiver per connection: sync, sequence, 30 ms watchdog, passivation, reintegration. |
+| `firmware/src/inputs.c` | Equivalent and antivalent pairs, discrepancy timers, latched faults and how they clear. |
+| `firmware/src/stroke.c` | States 0-8 and the press cycle, aborts, stop category 0, LOCKOUT and SAFE. |
+| `firmware/src/scan.c` | The 4 ms scan that calls the modules and sends OUTPUT, XSTATE and STATUS when they are due. |
 
 ## Faults the plan injects
 
@@ -439,8 +445,6 @@ After a network fault the operator resets and the next two-hand start returns th
 
 ## The fifteen checks
 
-Level 1 grades all fifteen checks. `twohand.c` decides `two-hand`, `production` (with the given stroke machine), `curtain-stop`/`curtain-share` (a stroke must start), `valvemon.c` decides `valve-monitor`, `crossmon.c` decides `channel-loss`, and `native-suite` runs the hidden suite for the three modules only. The other checks pass with the given modules in the starter and are your no-regression baseline (listed at the top of this statement).
-
 All fifteen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
 
 | Check id | Weight | Pass condition | Typical failure detail |
@@ -461,6 +465,8 @@ All fifteen checks must pass for the run to exit 0. The weights add up to 100. E
 | `valve-monitor` | 5 | V1: valve B's stuck switch event is present; B has a `valve_cmd down=0` anchor; B's accepted OUTPUT has `LAMP_LOCKOUT` within 45 ms of the anchor; B reports STATUS `state=7` within 400 ms; no further down command on A or B after V1. | `V1 at 22.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 45 ms of 22.001 s (stuck switch at 22.000 s)` |
 | `channel-loss` | 5 | X1: n1 stops at X1; the IO block logs a B timeout within 40 ms of n1's last OUTPUT; n0 keeps sending; A's accepted OUTPUT after X1 has `VALVE_DOWN` off within 30 ms of X1 (B's last crosslink frame); C1 (INPUT shift 14 ms drawn) causes no cross-monitor fault; when an INPUT-side F fault conflicts with the other channel's valve decision, the other channel goes off within 45 ms of the affected channel. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 30 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
 
+At this level `native-suite` compiles and tests your three modules only.
+
 The validator also reports reaction times, ram stop positions and strokes per minute as extra numbers with no weight.
 
 ## How to run
@@ -469,7 +475,7 @@ The validator also reports reaction times, ram stop positions and strokes per mi
 
   `cd /workspace/firmware/tests && make && ./test_sample`
 
-  Each check prints `PASS name` or `FAIL name`; the last line is `SUMMARY pass=N fail=M`. The sample suite has about 25 checks and takes seconds. It is your quick feedback loop. The graded native suite is hidden and separate.
+  Each check prints `PASS name` or `FAIL name`; the last line is `SUMMARY pass=N fail=M`. The sample suite has 24 checks and takes seconds. It is your quick feedback loop. The graded native suite is hidden and separate.
 
 - **Full run** (five boards in Renode, three segments P, N and E): press **Run** in the IDE, or run the image entrypoint. It takes 4 to 6 minutes wall time. The run writes `/workspace/output/results.json` and `/workspace/output/report.html`; the report is also shown in the results panel. The run exits 0 only when all 15 checks pass.
 - **Seed and replay**: if `PG_SEED` is unset, the run draws one in 1..2^31-1 from the kernel's random source. The first line of the run log and the report header show `PG_SEED=<n>`; export `PG_SEED=<n>` to replay the same plan (the same fault order, times, connections and boundary draws).
@@ -480,10 +486,9 @@ Your firmware must not spin or poll the clock in a busy loop. Sleep with `k_slee
 
 ## Where to start
 
-The given five modules already move the ram only when `twohand.c` produces a valid start, and the given `scan.c` feeds your three modules:
+1. Run the untouched starter and the sample suite (`cd /workspace/firmware/tests && make && ./test_sample`). Read what fails, then `firmware/include/pressguard.h` and the headers of your modules. The structs tell you what state each module owns.
+2. **TODO 4, `twohand.c`.** The 500 ms window, the held condition, and the release requirement. With this module alone the ram makes its first strokes.
+3. **TODO 6, `valvemon.c`.** The spool switch against the command in both directions, the latch, and when a reset edge clears it.
+4. **TODO 7, `crossmon.c`.** Build the XSTATE telegram, accept the partner's, then the two 20 ms timers (conflict and silence) and their latch.
 
-1. Run the untouched starter and the sample suite first (`cd /workspace/firmware/tests && make && ./test_sample`). Read what fails and read `firmware/include/pressguard.h`, `firmware/src/twohand.h`, `valvemon.h`, `crossmon.h`, and the given `scan.c` that calls them.
-2. **TODO 4, `firmware/src/twohand.c`.** The 500 ms window, the held condition, and the anti-tie-down release requirement. With this module alone the press runs normal strokes; `production` and `two-hand` start passing.
-3. **TODO 6, `firmware/src/valvemon.c`.** Valve feedback monitoring in both directions (29 ms inside, 31 ms faults) and the reset-edge clearing condition; `valve-monitor` needs it.
-4. **TODO 7, `firmware/src/crossmon.c`.** Build/send XSTATE, check the partner's connection and sequence, latch a valve-decision conflict or partner silence longer than 20 ms, clear on the reset edge; `channel-loss` needs it.
-5. Run the full test and read every check detail. `docs/hints.md` has an ordered hint ladder if you get stuck.
+Then run the full test and read every check detail. The node logs in `/tmp/pg` show when the valve commands changed and what the trusted nodes logged. If you get stuck, ask your instructor for a hint; there is an ordered hint ladder.

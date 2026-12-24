@@ -1561,12 +1561,12 @@ CHECK_ORDER = [
 ]
 
 
-STARTER_BASELINE = ["mute-and-return", "estop-reset"]
-# ps-11: per-level baselines (measured by ps11-starter-l1 / ps11-starter-l2 and by ps10 starter runs).
+# Checks each level's untouched starter passes. Same lists as scenario.yaml `baseline`.
 LEVEL_BASELINE: dict[int, list[str]] = {
-    1: ["boot-ready", "channel-loss", "comm-benign", "comm-classify", "comm-detect",
-        "estop-reset", "hmi-no-motion", "input-discrepancy", "mute-and-return"],
-    2: STARTER_BASELINE,
+    1: ["boot-ready", "hmi-no-motion", "comm-classify"],
+    2: ["hmi-no-motion"],
+    3: ["hmi-no-motion"],
+    4: ["hmi-no-motion"],
 }
 
 # ps-11: failed timing checks get a trusted node log excerpt around the event (n2 plant and
@@ -1662,12 +1662,12 @@ def main(argv: list[str] | None = None) -> int:
 def judge(logs_dir: Path, output_dir: Path) -> int:
     segs = load_segments(logs_dir)
     level_text = os.environ.get("PG_LEVEL", "2").strip()
-    level = int(level_text) if level_text in ("1", "2") else 2
+    level = int(level_text) if level_text in ("1", "2", "3", "4") else 2
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{level}")
     # Checks the untouched starter already passes (measured per level); the report shows
     # the participant's own progress beside the raw score. Same list as scenario.yaml.
     if hasattr(results, "baseline"):
-        results.baseline(LEVEL_BASELINE.get(level, STARTER_BASELINE))
+        results.baseline(LEVEL_BASELINE[level])
     seed_text = os.environ.get("PG_SEED", "").strip()
     seed = int(seed_text) if seed_text.isdigit() else None
     run_info = {"logs": str(logs_dir), "segments": "P,N,E", "level": level}

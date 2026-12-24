@@ -1,6 +1,6 @@
 # Hint ladder: PressGuard
 
-Level 1 image (`PG_LEVEL=1`): `pg_codec.c`, `supervision.c`, `inputs.c`, `stroke.c` and `scan.c` are given complete; write TODOs 4, 6 and 7 (`twohand.c`, `valvemon.c`, `crossmon.c`). Hints 11-12 and 16-19 are yours; the others explain the given modules you call.
+For instructors: the image does not contain this file. Give one hint at a time. Hints per level: level 1 (`twohand.c`, `valvemon.c`, `crossmon.c`) 11-12 and 16-19; level 2 (`pg_codec.c`, `supervision.c`) 3-7; level 3 (`inputs.c`, `scan.c`) 8-10 and 20-23; level 4 (`stroke.c`) 13-15. The others explain modules that the level gives complete.
 
 ## Hint 1: run the starter and the sample suite, read what fails
 Run the untouched starter and the sample suite with `cd /workspace/firmware/tests && make && ./test_sample`. Read every `FAIL` line and the last `SUMMARY` line. Then read `firmware/include/pressguard.h` and the eight headers in `firmware/src/`. The starter has eight stub modules, one TODO each in `firmware/src/pg_codec.c`, `supervision.c`, `inputs.c`, `twohand.c`, `stroke.c`, `valvemon.c`, `crossmon.c` and `scan.c`; the sample failures tell you which contract is still missing.

@@ -36,10 +36,10 @@ def main(argv: list[str]) -> int:
     if errors:
         detail = f"firmware build failed: {errors[0][:300]}"
     level_text = os.environ.get("PG_LEVEL", "2").strip()
-    level = int(level_text) if level_text in ("1", "2") else 2
+    level = int(level_text) if level_text in ("1", "2", "3", "4") else 2
     results = Results(validate.SCENARIO_ID, validate.SCENARIO_TITLE, variant=f"level{level}")
     if hasattr(results, "baseline"):
-        results.baseline(validate.LEVEL_BASELINE.get(level, validate.STARTER_BASELINE))
+        results.baseline(validate.LEVEL_BASELINE[level])
     seed_text = os.environ.get("PG_SEED", "").strip()
     seed = int(seed_text) if seed_text.isdigit() else None
     results.run_info(level=level)

@@ -12,7 +12,7 @@ FIRMWARE_DIR=/workspace/firmware
 SEED_DIR=/workspace/firmware_seed
 TRUSTED=/workspace/trusted
 PG_LEVEL="${PG_LEVEL:-2}"
-case "$PG_LEVEL" in 1|2) ;; *) echo "PG_LEVEL must be 1 or 2: $PG_LEVEL" >&2; exit 2 ;; esac
+case "$PG_LEVEL" in 1|2|3|4) ;; *) echo "PG_LEVEL must be 1, 2, 3 or 4: $PG_LEVEL" >&2; exit 2 ;; esac
 export PG_LEVEL
 OUT=/workspace/output
 WORK=/tmp/pg
