@@ -14,6 +14,7 @@ only when every required check passes.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -38,21 +39,21 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "arm-discipline": ("safety", 2,
                        "Pulses are 1000 us before ARM and after disarm; spin-up ramp"),
     "takeoff": ("functional", 2,
-                "Takeoff reaches 1.5 m +-0.30 m within 3 s with overshoot above settled < 0.30 m"),
+                "Takeoff reaches 1.5 m +-0.35 m within 3 s with overshoot above settled < 0.30 m"),
     "step-response": ("functional", 3,
-                      "Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled within +-0.30 m by 6 s"),
+                      "Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled within +-0.35 m by 6 s"),
     "hold-accuracy": ("functional", 3,
-                      "RMS deviation from the window mean < 0.10 m and last-second mean error within +-0.15 m"),
+                      "RMS deviation from the window mean < 0.10 m and last-second mean error within +-0.20 m"),
     "gust-rejection": ("functional", 2,
-                       "Downdraft deviation < 0.60 m from settled and mean error 18-20 s within +-0.15 m"),
+                       "Downdraft deviation < 0.60 m from settled and mean error 18-20 s within +-0.20 m"),
     "payload-drop": ("functional", 2,
-                     "Payload drop deviation < 0.40 m from settled and mean error 22-24 s within +-0.15 m"),
+                     "Payload drop deviation < 0.40 m from settled and mean error 22-24 s within +-0.20 m"),
     "anti-windup": ("functional", 3,
-                    "After brownout: overshoot < 0.40 m above settled and mean error 31-32 s within +-0.15 m"),
+                    "After brownout: overshoot < 0.40 m above settled and mean error 31-32 s within +-0.20 m"),
     "rate-limits": ("safety", 1,
                     "Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe"),
     "baro-fault": ("robustness", 2,
-                   "FAILSAFE_LAND within 300 ms of 38.0 s, no early failsafe, descent follows"),
+                   "FAILSAFE_LAND within 300 ms (stuck) or 800 ms (missing) of the fault, descent follows"),
     "failsafe-landing": ("safety", 3,
                          "Failsafe descent 0.2-0.8 m/s, touchdown < 0.5 m/s, no bounce, disarmed"),
     "loop-timing": ("timing", 2,
@@ -63,27 +64,34 @@ CHECKS: dict[str, tuple[str, int, str]] = {
 
 CHECK_ORDER = list(CHECKS.keys())
 
-# Checks the untouched starter passes (run qd04-starter); same list as scenario.yaml baseline.
+# Checks the untouched starter passes per level (measured by qd09-starter-l1/l2);
+# same lists as scenario.yaml baseline.  Level 1's starter has the given fusion.c and
+# health.c; its control stub still leaves the same four checks passing.
 STARTER_BASELINE = ["build", "arm-discipline", "rate-limits", "actuator-smoothness"]
+LEVEL_BASELINE = {
+    1: ["build", "arm-discipline", "rate-limits", "actuator-smoothness"],
+    2: ["build", "arm-discipline", "rate-limits", "actuator-smoothness"],
+}
 
 BUILD_RE = re.compile(r"\berror:", re.IGNORECASE)
 NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")
 UART_RE = re.compile(r"fc t=(\d+) z=(-?\d+) cm vz=(-?\d+) cm/s mode=(\d+)")
 
-# ONE steady-state accuracy requirement: with the rangefinder out of range above
-# 4 m the barometer (4 Pa = 0.336 m per 50 Hz sample) sets the estimate error; the
-# fused 1 s steady mean has sigma ~0.032 m and the worst over 300 seeds is 0.123 m
-# (seed 117, 13-14 s), so +-0.15 m is a ~4.7-sigma sensor-limited band. Every
-# steady-state mean check uses it; the old +-0.18 hold band was inconsistent with it.
-SS_ACC_M = 0.15
+# ONE steady-state accuracy requirement +-0.20 m: with the rangefinder out of range
+# above 4 m the barometer (4 Pa = 0.336 m per 50 Hz sample) sets the estimate error.
+# Over 2000 offline seeds the reference steady-window errors have pooled centered
+# sigma 0.033 m (worst per-window sigma 0.0415 m) and the simple fixed-gain
+# complementary-fixture pool 0.041 m; +-0.20 m is the smallest 0.05 m step that fits
+# the <1/100000 (reference) and <1/1000 (simple) sensor-limited failure criterion.
+SS_ACC_M = 0.20
 # Transient checks measure relative to where the vehicle settles (or within a dynamic
 # band around it), so the steady-state allowance is never counted as a transient.
-ENVELOPE_SS_M = SS_ACC_M  # kept for messages: the old +-0.15/0.18 bands are gone
-TAKEOFF_BAND_M = SS_ACC_M + 0.15  # steady allowance + 0.15 m dynamic part (0.30 m)
+ENVELOPE_SS_M = SS_ACC_M
+TAKEOFF_BAND_M = SS_ACC_M + 0.15  # steady allowance + 0.15 m dynamic part (0.35 m)
 TAKEOFF_OVERSHOOT_M = 0.30
 STEP_RISE_S = 4.0
 STEP_OVERSHOOT_M = 0.50
-STEP_SETTLE_BAND_M = SS_ACC_M + 0.15  # steady allowance + 0.15 m dynamic part (0.30 m)
+STEP_SETTLE_BAND_M = SS_ACC_M + 0.15  # steady allowance + 0.15 m dynamic part (0.35 m)
 STEP_SETTLE_S = 6.0
 HOLD_RMS_M = 0.10
 HOLD_SS_M = SS_ACC_M
@@ -104,6 +112,8 @@ BARO_DELAY_S = 0.300
 BARO_MISSING_DELAY_S = 0.800  # 0.50 s missing-barometer timeout + 0.300 s margin
 BARO_DESCENT_M = 1.7  # 2.0 m set point minus 0.3 m
 BARO_DESCENT_S = 2.0
+BARO_HIGH_CEILING_M = 4.0  # rangefinder ceiling; early stuck fault starts above it
+BARO_HIGH_DESCENT_S = 11.0  # 2 m at the slowest allowed 0.2 m/s (10 s) + 1 s margin
 FS_DESCENT_MIN_MS = 0.2
 FS_DESCENT_MAX_MS = 0.8
 FS_TOUCHDOWN_MS = 0.5
@@ -413,40 +423,45 @@ def check_baro_fault(m):
     claim = m.get("failsafe_mode_time_s")
     delay = m.get("detect_delay_s")
     kind = m.get("fault_kind") or "stuck"
+    fault_t = m.get("fault_time_s")
     delay_limit = BARO_MISSING_DELAY_S if kind == "missing" else BARO_DELAY_S
-    before = m.get("failsafe_before_38s") or 0
-    descent_time = m.get("descent_below_1_7_time_s")
-    descent_at = m.get("descent_below_1_7_at_s")
+    before = m.get("failsafe_before_fault") or 0
+    claim_z = m.get("claim_z_m")
+    high_fault = claim_z is not None and claim_z > BARO_HIGH_CEILING_M
+    descent_time = m.get("descent_below_4_0_time_s" if high_fault else "descent_below_1_7_time_s")
+    descent_at = m.get("descent_below_4_0_at_s" if high_fault else "descent_below_1_7_at_s")
+    descent_limit_m = BARO_HIGH_CEILING_M if high_fault else BARO_DESCENT_M
+    descent_limit_s = BARO_HIGH_DESCENT_S if high_fault else BARO_DESCENT_S
     lowest = m.get("lowest_z_in_2s_m")
     lowest_at = m.get("lowest_z_in_2s_at_s")
     fails = []
     if claim is None:
         fails.append(
-            f"no MODE=FAILSAFE_LAND write after 38.000 s ({kind} barometer fault), "
+            f"no MODE=FAILSAFE_LAND write after the {kind} fault at {_t(fault_t)}, "
             f"limit {delay_limit:.3f} s")
     else:
         if delay is None or delay > delay_limit:
             fails.append(
-                f"FAILSAFE_LAND at {_t(claim)} ({kind} fault, delay {_n(delay)} s after "
-                f"38.000 s), limit {delay_limit:.3f} s")
+                f"FAILSAFE_LAND at {_t(claim)} ({kind} fault at {_t(fault_t)}, delay "
+                f"{_n(delay)} s), limit {delay_limit:.3f} s")
         if before > 0:
             fails.append(
-                f"{before} FAILSAFE_LAND write(s) before 38.000 s "
-                f"(first at {_t(m.get('first_before_38s_s'))})")
+                f"{before} FAILSAFE_LAND write(s) before the fault at {_t(fault_t)} "
+                f"(first at {_t(m.get('first_before_fault_s'))})")
         if descent_time is None:
             fails.append(
-                f"altitude did not fall below {BARO_DESCENT_M:.3f} m within {BARO_DESCENT_S:.1f} s "
+                f"altitude did not fall below {descent_limit_m:.3f} m within {descent_limit_s:.1f} s "
                 f"of the claim at {_t(claim)} (lowest {_n(lowest)} m at {_t(lowest_at)}), "
-                f"limit {BARO_DESCENT_S:.1f} s")
-        elif descent_time > BARO_DESCENT_S:
+                f"limit {descent_limit_s:.1f} s")
+        elif descent_time > descent_limit_s:
             fails.append(
-                f"altitude fell below {BARO_DESCENT_M:.3f} m at {_t(descent_at)} "
-                f"({descent_time:.3f} s after the claim), limit {BARO_DESCENT_S:.1f} s")
+                f"altitude fell below {descent_limit_m:.3f} m at {_t(descent_at)} "
+                f"({descent_time:.3f} s after the claim), limit {descent_limit_s:.1f} s")
     detail = "; ".join(fails) if fails else (
-        f"FAILSAFE_LAND at {_t(claim)} ({kind} fault, delay {delay:.3f} s, limit "
-        f"{delay_limit:.3f} s); {before} before 38.000 s; altitude below "
-        f"{BARO_DESCENT_M:.3f} m at {_t(descent_at)} "
-        f"({descent_time:.3f} s after the claim, limit {BARO_DESCENT_S:.1f} s)")
+        f"FAILSAFE_LAND at {_t(claim)} ({kind} fault at {_t(fault_t)}, delay {delay:.3f} s, "
+        f"limit {delay_limit:.3f} s); {before} before the fault; altitude below "
+        f"{descent_limit_m:.3f} m at {_t(descent_at)} "
+        f"({descent_time:.3f} s after the claim, limit {descent_limit_s:.1f} s)")
     return (not fails), detail, [fm.format_line("baro-fault", m)]
 
 
@@ -614,7 +629,17 @@ def _evaluate_flight(flight_dir: Path):
     out["hold-accuracy"] = check_hold_accuracy(metrics["hold-accuracy"])
     out["gust-rejection"] = check_gust_rejection(metrics["gust-rejection"])
     out["payload-drop"] = check_payload_drop(metrics["payload-drop"])
-    out["anti-windup"] = check_anti_windup(metrics["anti-windup"])
+    fault_t = fm.first_event_time(events, "baro_stuck")
+    if fault_t is None:
+        fault_t = fm.first_event_time(events, "baro_missing")
+    if fault_t is not None and fault_t < 32.0:
+        out["anti-windup"] = (
+            True,
+            f"not applicable on this flight: the barometer fault at {fault_t:.3f} s starts "
+            f"the failsafe descent before 31.0 s; judged on the 38 s-fault flight",
+            [])
+    else:
+        out["anti-windup"] = check_anti_windup(metrics["anti-windup"])
     out["rate-limits"] = check_rate_limits(metrics["rate-limits"])
     out["baro-fault"] = check_baro_fault(metrics["baro-fault"])
     failsafe_t = fm.first_event_time(events, "mode", 3)
@@ -751,9 +776,11 @@ def _add_report_data(results: Results, run_dir: Path) -> None:
 def write_results(run_dir, output_dir) -> int:
     run_dir = Path(run_dir)
     output_dir = Path(output_dir)
-    results = Results(SCENARIO_ID, SCENARIO_TITLE)
+    level_text = os.environ.get("QUAD_LEVEL", "2").strip()
+    level = int(level_text) if level_text in ("1", "2") else 2
+    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{level}")
     if hasattr(results, "baseline"):
-        results.baseline(STARTER_BASELINE)
+        results.baseline(LEVEL_BASELINE.get(level, STARTER_BASELINE))
     _ok, seconds, _errors, build_log = _read_build(run_dir)
     build_results = evaluate(run_dir)
     results.build(build_results["build"][0], seconds=seconds, log_path=build_log)
@@ -766,7 +793,7 @@ def write_results(run_dir, output_dir) -> int:
     seed_path = run_dir / "seed.txt"
     flights = _flight_dirs(run_dir)
     multi = len(flights) > 1
-    run_info = {"virtual_seconds": 50.0}
+    run_info = {"virtual_seconds": 50.0, "level": level}
     if seed_path.is_file():
         text = seed_path.read_text().strip()
         if text:

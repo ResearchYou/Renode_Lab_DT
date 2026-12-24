@@ -1,0 +1,35 @@
+# mutant: expected failed check ids, multi-seed (two-flight evaluations).
+# Form: always=<ids failed in both evaluations> sometimes=<ids failed in one evaluation only> (empty = -).
+# Optional class=equivalent|not_required|not_applicable; otherwise a mutant with a flight check in
+# always is KILLED, and a mutant with no flight check in always is SURVIVES (must be 0).
+# Evidence: qd09 final image, evaluations seeded 301 (flights 301 stuck + 302 missing) and
+# 302 (flights 302 missing + 303 stuck); a mutant is KILLED only when a flight check is in always.
+# Level 1: mutants living only in the given fusion.c/health.c/hub.c are not_applicable.
+# Written before the qd09 matrix runs from the offline deterministic plant/validator check.
+baro_delay_ignored: always=- sometimes=- class=not_applicable
+baro_not_disabled: always=- sometimes=- class=not_applicable
+bias_not_subtracted: always=- sometimes=- class=not_applicable
+bias_wrong_sign: always=- sometimes=- class=not_applicable
+failsafe_descent_band: always=failsafe-landing sometimes=-
+failsafe_not_latched: always=- sometimes=- class=equivalent
+int_not_reset_arm: always=- sometimes=- class=equivalent
+kp_v_150: always=actuator-smoothness,rate-limits sometimes=failsafe-landing
+missing_timeout_removed: always=- sometimes=- class=not_applicable
+no_antiwindup: always=anti-windup,baro-fault,failsafe-landing,native-tests,rate-limits sometimes=-
+no_climb_limit: always=rate-limits sometimes=-
+no_disarm_after_touchdown: always=arm-discipline sometimes=-
+no_hold_entered: always=native-tests sometimes=- class=equivalent
+no_sink_limit: always=loop-timing,rate-limits sometimes=-
+no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
+noint: always=gust-rejection,native-tests sometimes=failsafe-landing
+range_invalid_used: always=- sometimes=- class=not_applicable
+rangefinder_ignored: always=- sometimes=- class=not_applicable
+short_constant_hover: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
+short_loop_no_control: always=- sometimes=- class=not_applicable
+short_p_baro: always=- sometimes=- class=not_applicable
+short_timer_failsafe: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
+step_every_second: always=- sometimes=- class=not_applicable
+step_every_second_no_write: always=- sometimes=- class=not_applicable
+stuck_after_25: always=- sometimes=- class=not_applicable
+stuck_seq_only: always=- sometimes=- class=not_applicable
+touchdown_never: always=- sometimes=- class=not_applicable

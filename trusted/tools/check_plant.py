@@ -95,8 +95,11 @@ def check_events(events_path, duration):
         (26.0, ("brownout",), None),
         (27.5, ("brownout_end",), None),
         (32.0, ("setpoint",), "2000"),
-        (38.0, ("baro_stuck", "baro_missing"), None),
     ]
+    if any(name == "baro_stuck" for _t, name, _a in events):
+        expected.append((30.5, ("baro_stuck",), None))
+    if any(name == "baro_missing" for _t, name, _a in events):
+        expected.append((38.0, ("baro_missing",), None))
     expected = [e for e in expected if e[0] <= duration + 0.0005]
     if not events:
         return False, "events: FAIL events.log missing or empty"
@@ -123,18 +126,20 @@ def check_events(events_path, duration):
 
 
 def check_baro_stuck(rows, events_path, duration):
-    if duration < 38.0:
-        return True, f"baro-fault: OK not applicable (run ends at {duration:.3f} s before 38.0 s)"
     events = parse_events(events_path)
     kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
-    after = [row for row in rows if row["t_us"] >= 38000000]
+    if duration < (38.0 if kind == "missing" else 30.5):
+        return True, f"baro-fault: OK not applicable (run ends at {duration:.3f} s before the fault time)"
+    fault_s = 38.0 if kind == "missing" else 30.5
+    fault_us = int(round(fault_s * 1e6))
+    after = [row for row in rows if row["t_us"] >= fault_us]
     if not after:
-        return False, f"baro-fault: FAIL kind={kind} no rows at or after 38.0 s"
+        return False, f"baro-fault: FAIL kind={kind} no rows at or after {fault_s} s"
     values = {row["baro_p"] for row in after}
-    start_seq = next((row["baro_seq"] for row in rows if row["t_us"] >= 38000000), 0)
+    start_seq = next((row["baro_seq"] for row in rows if row["t_us"] >= fault_us), 0)
     end_seq = rows[-1]["baro_seq"]
     steps = end_seq - start_seq
-    expected = 50.0 * (duration - 38.0)
+    expected = 50.0 * (duration - fault_s)
     if kind == "missing":
         ok = len(values) == 1 and steps == 0
         return ok, (f"baro-fault: {'OK' if ok else 'FAIL'} kind=missing "
@@ -144,7 +149,7 @@ def check_baro_stuck(rows, events_path, duration):
     return ok, (f"baro-fault: {'OK' if ok else 'FAIL'} kind=stuck "
                 f"distinct_baro_p={len(values)} "
                 f"value={next(iter(values)) if len(values) == 1 else 'varies'} "
-                f"baro_seq_steps_after_38s={steps} expected~={expected:.0f}")
+                f"baro_seq_steps_after_30_5s={steps} expected~={expected:.0f}")
 
 
 def is_rest_mode(rows):
@@ -171,10 +176,13 @@ def check_rest(rows, params):
                 f"diff={abs(mean_acc - expected_acc):.2f} (limit 20)")
 
 
-def check_noise(rows, params):
+def check_noise(rows, params, events_path=None):
     bias_mms2 = params.get("bias_ms2", 0.0) * 1000.0
     p0 = params.get("p0_pa", 0.0)
     rest_mode = is_rest_mode(rows)
+    events = parse_events(events_path) if events_path is not None else []
+    missing = any(name == "baro_missing" for _t, name, _a in events)
+    baro_fault_us = 38000000 if missing else 30500000
 
     acc_res = []
     baro_res = []
@@ -198,7 +206,7 @@ def check_noise(rows, params):
                     acc_res.append(row["acc_z"] - reference)
         if row["baro_seq"] != prev_baro:
             prev_baro = row["baro_seq"]
-            if row["t_us"] < 38000000:
+            if row["t_us"] < baro_fault_us:
                 delayed_m = z_values[i - 20] / 1000.0 if i >= 20 else 0.0
                 reference_pa = p0 - 11.9 * delayed_m
                 baro_res.append(row["baro_p"] / 16.0 - reference_pa)
@@ -249,7 +257,7 @@ def main(argv):
         check_events(run_dir / "events.log", duration),
         check_baro_stuck(rows, run_dir / "events.log", duration),
         check_rest(rows, params),
-        check_noise(rows, params),
+        check_noise(rows, params, run_dir / "events.log"),
     ]
     all_ok = True
     for ok, line in results:

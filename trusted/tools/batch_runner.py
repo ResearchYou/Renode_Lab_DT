@@ -14,6 +14,7 @@ QD_OUT/LABEL (default /workspace/output/batch/LABEL). Caches stay under QD_TMP
 """
 from __future__ import annotations
 
+import concurrent.futures
 import hashlib
 import itertools
 import os
@@ -106,6 +107,32 @@ def prepare_firmware(sub):
     return base
 
 
+def _write_resc(seed, seconds, elf, work):
+    plant_cs = TRUSTED / "renode" / "QuadPlant.cs"
+    run_dir = work / "run"
+    out_dir = work / "out"
+    resc = work / "run.resc"
+    lines = [
+        f"include @{plant_cs}",
+        'mach create "quad"',
+        "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        "sysbus.nvic Frequency 168000000",
+        'machine LoadPlatformDescriptionFromString "hub: Miscellaneous.QuadPlant @ sysbus 0x50000000 { IRQ -> nvic@62 }"',
+        f"sysbus.hub Seed {seed}",
+        "sysbus.hub Line 62",
+        f"sysbus.hub LogPath @{run_dir / 'plant.csv'}",
+        f"sysbus.hub EventsPath @{run_dir / 'events.log'}",
+        f"sysbus.hub RunSeconds {seconds}",
+        f"sysbus LoadELF @{elf}",
+        "sysbus.hub Start 1",
+        f"sysbus.usart2 CreateFileBackend @{out_dir / 'uart.txt'} true",
+        f'emulation RunFor "00:00:{seconds:02d}.000000"',
+        "quit",
+    ]
+    resc.write_text("\n".join(lines) + "\n")
+    return resc, run_dir, out_dir
+
+
 def prepare_flight(sub, seed):
     base = prepare_firmware(sub)
     key = fw_key(sub)
@@ -116,20 +143,16 @@ def prepare_flight(sub, seed):
         shutil.rmtree(fdir)
     fdir.mkdir(parents=True)
     elf = base / "build" / "zephyr" / "zephyr.elf"
-    run_dir = Path("/tmp/run")
-    uart_dir = Path("/tmp/out")
-    run_dir.mkdir(parents=True, exist_ok=True)
-    uart_dir.mkdir(parents=True, exist_ok=True)
-    for p in (run_dir / "plant.csv", run_dir / "events.log", uart_dir / "uart.txt"):
-        if p.exists():
-            p.unlink()
-    run(["python3", str(TOOLS / "gen_resc.py"), str(seed), "50", str(elf),
-         str(run_dir)], check=True)
+    work = TMP / "work" / f"{os.getpid()}-{next(_COUNTER)}"
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    resc, run_dir, uart_dir = _write_resc(seed, 50, elf, work)
     raw = fdir / "renode.txt"
     rc = 0
     with open(raw, "w") as fh:
         r = run(["timeout", "1200", "renode", "--disable-xwt", "--console", "-e",
-                 "include @/tmp/run/run.resc"], stdin=subprocess.DEVNULL,
+                 f"include @{resc}"], stdin=subprocess.DEVNULL,
                 stdout=fh, stderr=subprocess.STDOUT)
         rc = r.returncode
     (fdir / "renode.rc").write_text(f"{rc}\n")
@@ -139,6 +162,7 @@ def prepare_flight(sub, seed):
                       ("uart.txt", uart_dir / "uart.txt")):
         if src.is_file():
             shutil.copy2(src, fdir / name)
+    shutil.rmtree(work, ignore_errors=True)
     print(f"FLIGHT fw={sub} seed={seed} rc={rc} plant={(fdir/'plant.csv').is_file()}",
           flush=True)
     return fdir
@@ -202,9 +226,15 @@ def main(argv=None):
     by_fw = {}
     for fw, seed in needed_flights(jobs):
         by_fw.setdefault(fw, []).append(seed)
-    for fw, seeds in by_fw.items():
+    for fw in by_fw:
         prepare_firmware(fw)
-        for seed in seeds:
+    workers = max(1, int(os.environ.get("QD_WORKERS", "1")))
+    pairs = [(fw, seed) for fw, seeds in by_fw.items() for seed in seeds]
+    if workers > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+            list(ex.map(lambda fw_seed: prepare_flight(*fw_seed), pairs))
+    else:
+        for fw, seed in pairs:
             prepare_flight(fw, seed)
     for mode, label, fw, seed in jobs:
         if mode == "E":

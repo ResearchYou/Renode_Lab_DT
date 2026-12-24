@@ -299,7 +299,7 @@ def test_hold_accuracy_mean_fails_without_rms(tmp_path):
     result = validate.evaluate(run_dir)
     passed, detail, _ = result["hold-accuracy"]
     assert not passed
-    assert "mean altitude error +0.300 m in 25.000-26.000 s, limit +-0.15 m" in detail
+    assert "mean altitude error +0.300 m in 25.000-26.000 s, limit +-0.20 m" in detail
     assert "RMS" not in detail
 
 
@@ -353,7 +353,7 @@ def test_baro_fault_missing_kind_allows_timeout(tmp_path):
     run_dir = write_run(tmp_path, rows, events)
     passed, detail, _ = validate.evaluate(run_dir)["baro-fault"]
     assert passed, detail
-    assert "missing fault" in detail and "0.800" in detail and "0.520" in detail
+    assert "missing fault" in detail and "0.800" in detail and "0.000" in detail
 
 
 def test_native_failure_detail_has_first_three_values(tmp_path):
@@ -390,7 +390,7 @@ def test_write_results_passes_all_fourteen_on_valid_run(tmp_path, capsys):
     assert doc["passed"] is True
     assert len(doc["checks"]) == 14
     assert all(c["passed"] for c in doc["checks"])
-    assert doc["task"]["baseline_ids"] == validate.STARTER_BASELINE
+    assert doc["task"]["baseline_ids"] == validate.LEVEL_BASELINE[2]
     assert doc["task"]["baseline_ids"] == [
         "build", "arm-discipline", "rate-limits", "actuator-smoothness"]
     assert "LAB_RESULT" in capsys.readouterr().out

@@ -33,8 +33,9 @@ BROWNOUT_START_S = 26.0
 BROWNOUT_END_S = 27.5
 BROWNOUT_RECOVERY_GRACE_S = 0.5  # coasting speed after the cap ends
 SETPOINT_LOW_T_S = 32.0
-BARO_FAULT_S = 38.0
-SS_ACC_M = 0.15  # the one steady-state accuracy requirement (metres)
+BARO_FAULT_LATE_S = 38.0  # missing barometer flight
+BARO_FAULT_EARLY_S = 30.5  # stuck barometer flight, during the 6 m hold
+SS_ACC_M = 0.20  # the one steady-state accuracy requirement (metres)
 BAND_M = 0.15  # dynamic part used by recovery context windows
 TAKEOFF_BAND_M = SS_ACC_M + 0.15  # steady allowance + dynamic part around 1.5 m
 STEP_SETTLE_BAND_M = SS_ACC_M + 0.15  # steady allowance + dynamic part around 6.0 m
@@ -462,38 +463,54 @@ def measure_rate_limits(rows, events=None):
 
 def measure_baro_fault(events, rows=None):
     fault_kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
+    fault_t = first_event_time(events, "baro_missing" if fault_kind == "missing" else "baro_stuck")
+    if fault_t is None:
+        fault_t = BARO_FAULT_LATE_S if fault_kind == "missing" else BARO_FAULT_EARLY_S
     failsafe_times = mode_events(events, 3)
-    before = [t for t in failsafe_times if t / 1e6 < BARO_FAULT_S]
+    before = [t for t in failsafe_times if t / 1e6 < fault_t]
     first = failsafe_times[0] / 1e6 if failsafe_times else None
     first_before = (min(before) / 1e6) if before else None
-    delay = (first - BARO_FAULT_S) if first is not None else None
+    delay = (first - fault_t) if first is not None else None
     descent_time = None
     descent_below_s = None
+    below4_time = None
+    below4_s = None
+    claim_z = None
     lowest_z = None
     lowest_z_at = None
     if rows is not None and first is not None:
         claim = first
+        claim_z = next((z_m(r) for r in rows if r["t_us"] / 1e6 >= claim), None)
         end = claim + 2.0
+        end4 = claim + 12.0
         for r in rows:
             t = r["t_us"] / 1e6
             if t < claim:
                 continue
-            if t > end:
+            if t <= end:
+                z = z_m(r)
+                if lowest_z is None or z < lowest_z:
+                    lowest_z = z
+                    lowest_z_at = t
+                if descent_time is None and z < 1.7:
+                    descent_time = t - claim
+                    descent_below_s = t
+            if below4_time is None and t <= end4 and z_m(r) < 4.0:
+                below4_time = t - claim
+                below4_s = t
+            if t > end4:
                 break
-            z = z_m(r)
-            if lowest_z is None or z < lowest_z:
-                lowest_z = z
-                lowest_z_at = t
-            if descent_time is None and z < 1.7:
-                descent_time = t - claim
-                descent_below_s = t
     return {
         "detect_delay_s": delay,
         "failsafe_mode_time_s": first,
-        "failsafe_before_38s": len(before),
-        "first_before_38s_s": first_before,
+        "fault_time_s": fault_t,
+        "failsafe_before_fault": len(before),
+        "first_before_fault_s": first_before,
+        "claim_z_m": claim_z,
         "descent_below_1_7_time_s": descent_time,
         "descent_below_1_7_at_s": descent_below_s,
+        "descent_below_4_0_time_s": below4_time,
+        "descent_below_4_0_at_s": below4_s,
         "lowest_z_in_2s_m": lowest_z,
         "lowest_z_in_2s_at_s": lowest_z_at,
         "fault_kind": fault_kind,
@@ -763,7 +780,12 @@ UNIT_SUFFIX = {
     "detect_delay_s": "s",
     "failsafe_mode_time_s": "s",
     "failsafe_before_38s": "",
-    "first_before_38s_s": "s",
+    "fault_time_s": "s",
+    "claim_z_m": "m",
+    "failsafe_before_fault": "",
+    "first_before_fault_s": "s",
+    "descent_below_4_0_time_s": "s",
+    "descent_below_4_0_at_s": "s",
     "fault_kind": "",
     "touchdown_s": "s",
     "descent_speed_min_ms": "m/s",

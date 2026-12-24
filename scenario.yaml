@@ -6,6 +6,14 @@ hardware:
 toolchain: zephyr-4.4.1
 difficulty: 4
 estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
+levels:
+  1:
+    difficulty: 2
+    estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
+    title: "UnderDeck level 1: write the altitude-hold controller (fusion and health given)"
+  2:
+    difficulty: 4
+    estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
 learning_goals:
   - Read the sensor hub register map, service the data-ready IRQ and keep the 500 Hz control loop deterministic.
   - Fuse accelerometer, delayed barometer and downward rangefinder measurements into altitude and vertical-speed estimates.
@@ -35,9 +43,17 @@ checks:
   - failsafe-landing
   - loop-timing
   - actuator-smoothness
-# Measured from the untouched starter (run qd04-starter); same list as validate.py STARTER_BASELINE.
+# Measured from the untouched starter per level (runs qd09-starter-l1 / qd09-starter-l2);
+# same lists as validate.py LEVEL_BASELINE.  Level 1's starter carries the given fusion.c
+# and health.c and its control.c stub; the same four checks are its no-regression baseline.
 baseline:
-  - build
-  - arm-discipline
-  - rate-limits
-  - actuator-smoothness
+  1:
+    - build
+    - arm-discipline
+    - rate-limits
+    - actuator-smoothness
+  2:
+    - build
+    - arm-discipline
+    - rate-limits
+    - actuator-smoothness

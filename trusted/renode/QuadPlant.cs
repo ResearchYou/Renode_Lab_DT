@@ -610,19 +610,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 brownoutActive = false;
                 LogScriptEvent(timeUs, "brownout_end", "0");
                 break;
-            case 7: // 32.0 s: set point 2.0 m
-                rcSeq++;
-                setpointMm = 2000;
-                pendingStatus |= StatusRc;
-                LogScriptEvent(timeUs, "setpoint", "2000");
-                break;
-            case 8: // 38.0 s: barometer fault (stuck value or frozen sequence, drawn per run)
-                if(baroFaultMissing)
-                {
-                    baroMissing = true;
-                    LogScriptEvent(timeUs, "baro_missing", "0");
-                }
-                else
+            case 7: // 30.5 s: stuck barometer fault during the 6 m hold
+                if(!baroFaultMissing)
                 {
                     baroStuck = true;
                     var zStuck = z + baroStuckOffsetM;
@@ -632,6 +621,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     }
                     baroStuckVal = EncodeBaro(p0 - PaPerM * (zStuck + DriftAtTick((ulong)tick)));
                     LogScriptEvent(timeUs, "baro_stuck", "0");
+                }
+                break;
+            case 8: // 32.0 s: set point 2.0 m
+                rcSeq++;
+                setpointMm = 2000;
+                pendingStatus |= StatusRc;
+                LogScriptEvent(timeUs, "setpoint", "2000");
+                break;
+            case 9: // 38.0 s: missing barometer fault (frozen BARO_SEQ)
+                if(baroFaultMissing)
+                {
+                    baroMissing = true;
+                    LogScriptEvent(timeUs, "baro_missing", "0");
                 }
                 break;
             }
@@ -726,7 +728,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double BaroDriftStartS = 32.0;
         private const double RunSecondsEndS = 50.0;
         private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq";
-        private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 32000, 38000 };
+        private static readonly int[] ScriptTicks = { 1000, 8000, 14000, 17000, 20000, 26000, 27500, 30500, 32000, 38000 };
 
         private readonly IMachine machine;
         private readonly LimitTimer physicsTimer;
