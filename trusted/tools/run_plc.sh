@@ -11,6 +11,10 @@
 # work directory. Each build has its own Zephyr cache (USER_CACHE_DIR). The work directory is
 # wiped first, so the firmware tree may be mounted read-only. The participant's host test log
 # is left in <work>.host_tests.log (root-owned) for the entrypoint.
+#
+# Exit status: 1 when the participant's firmware fails its build or the frame-layer test, 3 when
+# the platform failed (the trusted build, the clean-up, Renode); <work>.platform_error then holds
+# one line of text, and the run says nothing about the firmware.
 set -euo pipefail
 
 if [ "$#" -ne 4 ]; then
@@ -35,6 +39,12 @@ if [ "$PHASE_MS" -gt 60000 ]; then
     echo "AQL_PHASE_MS must be at most 60000: $PHASE_MS" >&2
     exit 2
 fi
+platform_error() {
+    echo "platform error: $1" >&2
+    mkdir -p "$(dirname "$WORK")"
+    printf '%s\n' "$1" >"$WORK.platform_error"
+    exit 3
+}
 USER_DIR=/tmp/plc-user
 UNTRUSTED_UID=65534
 UNTRUSTED_GID=65534
@@ -89,7 +99,7 @@ kill_user_procs() {
 # both fall back to the shared /opt/zephyrproject/zephyr/.cache, so a participant build could
 # poison what a trusted build reads, and a root build leaves files there that uid 65534 cannot
 # write. ---
-rm -rf "$WORK" "$WORK.host_tests_failed"
+rm -rf "$WORK" "$WORK.host_tests_failed" "$WORK.platform_error"
 mkdir -p "$WORK"
 cp -r "$TRUSTED/field_node" "$WORK/field_node"
 cp -r "$TRUSTED/common" "$WORK/common"
@@ -102,7 +112,7 @@ build() {
         if ! grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2; then
             tail -n 20 "$WORK/$app.build.log" >&2
         fi
-        exit 1
+        platform_error "the trusted build of $app failed"
     fi
 }
 
@@ -151,7 +161,7 @@ fi
 grep -E "cmakehook:" "$USER_DIR/run/plc.build.log" || true
 
 # --- Trusted phase: no process of uid 65534 is left alive before anything is copied out. ---
-kill_user_procs
+kill_user_procs || platform_error "processes of the PLC build could not be stopped"
 plc_elf="$USER_DIR/app/build/zephyr/zephyr.elf"
 if [ ! -f "$plc_elf" ]; then
     echo "PLC ELF missing after the unprivileged build: $plc_elf" >&2
@@ -162,7 +172,7 @@ mkdir -p "$WORK/dump"
 
 "$TOOLS/gen_resc.py" --plc "$WORK/plc.elf" \
     --node "$WORK/field_node/build/zephyr/zephyr.elf" --faults "$FAULTS" --seconds "$SECONDS_RUN" \
-    --phase-ms "$PHASE_MS" --out-dir "$WORK/dump"
+    --phase-ms "$PHASE_MS" --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
 
 set +e
 timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \
@@ -174,7 +184,7 @@ grep -E "Elapsed \(wall clock\)|Maximum resident" "$WORK/renode.err" | sed 's/^[
 if [ "$renode_status" -ne 0 ]; then
     echo "renode exited with $renode_status, last output:" >&2
     tail -n 20 "$WORK/renode.err" >&2
-    exit 1
+    platform_error "Renode exited with $renode_status before the end of the run"
 fi
 cp "$WORK/dump/n0.log" "$WORK/output-plc.log" 2>/dev/null || true
 echo "logs in $WORK/dump"
