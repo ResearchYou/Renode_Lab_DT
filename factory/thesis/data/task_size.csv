@@ -1,0 +1,28 @@
+scenario,image,planned_minutes,commit,starter,reference,files,added,removed,changed,task_lines,note
+aqualine,aql10,150,4f26b51,firmware,reference/firmware,6,130,53,183,183,round 3
+aqualine,aql13c,150,65f28b2,firmware,reference/firmware,7,133,56,189,189,round 4
+aqualine,aql15,150,e217f1d,firmware,reference/firmware,7,133,56,189,189,round 5; 24 Dec
+ghosttag,r7fix,480,470fcf3,firmware,reference/firmware,1,374,62,436,436,round 8
+ghosttag,gt17,480,84152f4,firmware,reference/firmware,1,374,62,436,436,round 11
+ghosttag,gt18,480,90651a8,firmware,reference/firmware,1,374,62,436,436,round 12
+ghosttag,gt19,480,605cb65,firmware,reference/firmware,1,374,67,441,441,round 13
+ghosttag,gt20,480,c7ca7df,firmware,reference/firmware,1,374,67,441,441,round 14; 24 Dec
+halo,,,ab00040,firmware,reference/firmware,9,82,50,132,132,image hc06-l1; both levels
+halo,,,2ab4e44,firmware,reference/firmware,10,121,97,218,218,image hc12-l1; both levels
+halo,hc12-l2,180,2ab4e44,firmware,reference/firmware,10,121,97,218,218,round 3
+halo,,,7ac2526,firmware,reference/firmware,10,126,100,226,226,24 Dec
+pressguard,ps10,240,1e0a184,firmware,reference/firmware,8,885,202,1087,1087,round 1; 24 Dec
+pressguard,,,bc80d7e,firmware_l1,reference/firmware,3,161,63,224,224,level 1 of ps11
+quakenet,qn06,240,b69876c,firmware,reference/station,6,211,70,281,279,round 1
+quakenet,qn07,240,09be3d5,firmware,reference/station,6,211,70,281,279,round 2; 24 Dec
+underdeck,qd05,180,bb97c4a,firmware,reference/firmware,8,411,125,536,431,round 1
+underdeck,,,d929465,firmware,reference/firmware,8,428,125,553,448,24 Dec
+vangate,,,00a96fc,firmware,reference/firmware,6,887,125,1012,1012,level 2; 24 Dec
+vangate,,,67d749e,firmware-l1,reference/firmware,5,144,62,206,206,level 1 of vg05
+voltchain,bms09k,240,88d5483,firmware,reference/firmware,3,562,147,709,709,round 1
+voltchain,,,1e3ad35,firmware,reference/firmware,3,562,147,709,709,24 Dec
+yubikey,l3,60,ca85de7,firmware,reference/firmware,1,206,31,237,237,round 4
+yubikey,l3b,60,7fadfab,firmware,reference/firmware,2,172,54,226,226,round 5
+yubikey,yk08,60,ce321a3,firmware,reference/firmware,2,47,6,53,53,round 8
+yubikey,yk09,60,864e5f1,firmware,reference/firmware,2,59,17,76,76,round 9
+yubikey,,,22c6f64,firmware,reference/firmware,2,59,18,77,77,24 Dec
