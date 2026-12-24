@@ -1,0 +1,11 @@
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -127,7 +127,7 @@
+     struct halo_trace_event events[HALO_TRACE_MAX];
+     size_t count = trace_collect(events, HALO_TRACE_MAX);
+ 
+-    payload[0] = (uint8_t)count;
++    payload[0] = (uint8_t)(count - 1u);
+     for (size_t i = 0; i < HALO_TRACE_MAX; i++) {
+         struct halo_trace_event e;
+ 

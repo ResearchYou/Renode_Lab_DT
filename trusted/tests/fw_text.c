@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 
-int k_msleep(int ms); /* used by logbook.c, not in the stub */
 #include "logbook.c"
 
 const struct device { int unused; } test_uart;

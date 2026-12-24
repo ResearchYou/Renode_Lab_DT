@@ -1,0 +1,12 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -53,5 +53,8 @@
+             continue;
+         }
+         send_hk(frame);
++        if (frame == 500u) {
++            send_hk(frame);
++        }
+     }
+ }
+\ No newline at end of file

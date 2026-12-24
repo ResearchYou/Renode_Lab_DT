@@ -1,0 +1,12 @@
+--- a/src/telemetry.c
++++ b/src/telemetry.c
+@@ -88,5 +88,8 @@
+         hdr.nbits = nbits;
+         halo_sci_out_hdr_pack(&hdr, frame + HALO_OVERHEAD);
+         halolink_send(HALO_T_SCI_OUT, frame + HALO_OVERHEAD, HALO_SCI_OUT_HDR_LEN + nbytes);
++        if (block == 100u) {
++            halolink_send(HALO_T_SCI_OUT, frame + HALO_OVERHEAD, HALO_SCI_OUT_HDR_LEN + nbytes);
++        }
+     }
+ }
+\ No newline at end of file

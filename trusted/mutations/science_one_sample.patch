@@ -1,0 +1,12 @@
+--- a/src/telemetry.c
++++ b/src/telemetry.c
+@@ -78,6 +78,9 @@
+         if (!sci_take_block(&block, samples)) {
+             continue;
+         }
++        if (block == 100u) {
++            samples[HALO_SCI_MAX - 1u] ^= 1;
++        }
+         nbytes = halo_compress(samples, HALO_SCI_MAX, frame + HALO_OVERHEAD + HALO_SCI_OUT_HDR_LEN,
+                                HALO_MAX_FRAME - HALO_OVERHEAD - HALO_SCI_OUT_HDR_LEN, &nbits);
+         if (nbytes == 0u) {

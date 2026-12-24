@@ -1,0 +1,12 @@
+--- a/src/uplink.c
++++ b/src/uplink.c
+@@ -74,8 +74,8 @@
+             /* Enable TX inside the critical section: a receive interrupt that is pending here
+              * runs at the unlock, drains the ring and disables TX. Enabling it after that would
+              * leave the TXE interrupt on with an empty ring. */
++            k_spin_unlock(&tx_spin, key);
+             uart_irq_tx_enable(link_uart);
+-            k_spin_unlock(&tx_spin, key);
+             return true;
+         }
+         k_spin_unlock(&tx_spin, key);

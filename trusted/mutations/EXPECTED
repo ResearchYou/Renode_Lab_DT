@@ -1,19 +1,74 @@
+# Predicted, not run. Every row was predicted again on 2026-12-25 by reading the code and the
+# model in trusted/tests/test_b3_model.c, for the 160-NOP script, the ten uplink commands after
+# it and the stricter validator. No run has confirmed any row yet: when one has, write its run
+# id and its phases above the row and move the row out of this block.
+#
+# Format: see trusted/tools/matrix_rows.py. docs/INSTRUCTOR.md says why each row is here and
+# which checks have no row that fails them alone.
 reference L2 FAIL: none
-starter L2 FAIL: hk-deadline hk-latency dump-log no-safe-mode sometimes: science uplink (phase-dependent B1/CAL and CRC alignment)
-starter_no_lock L2 FAIL: hk-deadline hk-latency hk-consistent sometimes: science uplink (B1 pass and phase-dependent CRC alignment)
-torn_publish L2 FAIL: hk-consistent
-starter_no_cal L2 FAIL: hk-deadline hk-latency uplink dump-log no-safe-mode sometimes: science (CAL/CRC alignment)
-cal_no_correction L2 FAIL: uplink
-cal_not_in_crc L2 FAIL: uplink
-cal_late L2 FAIL: uplink
+#
+# The starter and trees with a subset of its faults. B1: long lock, B2: lock order, B3: commands
+# executed in the receive interrupt. With B2 the CAL at 8.5 s is never installed, so the ACK of
+# the TRACE at 9.5 s carries an old param_crc: that is the uplink failure of the starter.
+starter L2 FAIL: hk-deadline hk-latency uplink dump-log no-safe-mode
+starter_no_cal L2 FAIL: hk-deadline hk-latency uplink dump-log no-safe-mode
+starter_no_lock L2 FAIL: hk-deadline hk-latency hk-consistent
 ref_plus_b1 L2 FAIL: hk-deadline hk-latency
 ref_plus_b2 L2 FAIL: hk-deadline science uplink dump-log no-safe-mode trace
 ref_plus_b3 L2 FAIL: hk-deadline hk-latency
-persona_min L2 FAIL: hk-deadline hk-latency sometimes: uplink (starter CRC/CAL alignment)
-no_lock L2 SURVIVES (defect): after compute-first and one struct store, the store is atomic on this target, so the lock around it cannot be shown necessary by a run
-k_mutex_only L2 FAIL: hk-deadline hk-latency
 isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
-deadlock_fixed_only L2 FAIL: hk-deadline hk-latency
-meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency sometimes: uplink (prefix CRC race when meteo preempts uplink)
-raw_science L2 FAIL: science sometimes: hk-deadline uplink (raw TX ISR overlap and ACK latency are phase-dependent)
-ack_first L2 FAIL: uplink sometimes: hk-deadline science dump-log no-safe-mode trace (reviewer phase-5000 B2 signature; matrix evidence)
+persona_min L2 FAIL: hk-deadline hk-latency
+#
+# Wrong repairs.
+k_mutex_only L2 FAIL: hk-deadline hk-latency
+meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency
+torn_publish L2 FAIL: hk-consistent
+no_lock L2 SURVIVES: the snapshot copy is one load-multiple and one store-multiple (runs hc08-objdump2, -objdump3) and Renode never interrupts an instruction; a real Cortex-M4 can, so this is equivalent on the bench only
+#
+# HK timing: the nearest rejected values.
+hk_drop_one L2 FAIL: hk-deadline
+hk_drop_two L2 FAIL: hk-deadline
+hk_drop_three L2 FAIL: hk-deadline no-safe-mode
+hk_twice L2 FAIL: hk-deadline
+hk_late_one L2 FAIL: hk-deadline hk-latency
+hk_tail_slow L2 FAIL: hk-latency sometimes: hk-deadline (a slow HK of 0.9 ms plus the added 1.05 ms is close to 2.0 ms)
+boot_late L2 FAIL: boot
+#
+# Meteo snapshot.
+meteo_slow L2 FAIL: meteo-fresh
+meteo_old_values L2 FAIL: meteo-fresh
+meteo_3pa L2 FAIL: meteo-fresh
+#
+# Science.
+raw_science L2 FAIL: science sometimes: hk-deadline hk-latency uplink (hc12-matrix saw them; each reply is twice as long, and the tx_put race may have been the cause)
+science_fixed_k9 L2 FAIL: science
+science_one_sample L2 FAIL: science
+science_twice L2 FAIL: science
+science_skip_one L2 FAIL: science
+#
+# Commands, ACKs, param_crc and cmd_count.
+ack_first L2 FAIL: uplink
+ack_twice L2 FAIL: uplink
+ack_slow L2 FAIL: uplink
+ack_drop_one L2 FAIL: uplink
+cal_no_correction L2 FAIL: uplink
+cal_not_in_crc L2 FAIL: uplink
+cal_late L2 FAIL: uplink
+cal_rounding L2 FAIL: uplink
+param_ignored L2 FAIL: uplink
+param_index_64 L2 FAIL: uplink
+bad_op_ok L2 FAIL: uplink
+count_only_ok L2 FAIL: uplink
+hk_count_frozen L2 FAIL: uplink
+#
+# Log dump and trace.
+dump_stub L2 FAIL: dump-log
+dump_no_commands L2 FAIL: dump-log
+dump_no_last L2 FAIL: dump-log
+dump_slow L2 FAIL: dump-log
+trace_frozen L2 FAIL: trace
+trace_63 L2 FAIL: trace
+#
+# The race fixed in uplink.c (tx_put): when it strikes, the transmit interrupt never stops and
+# the flight computer is dead from there on. Whether it strikes depends on the phase.
+tx_enable_late L2 FAIL: none sometimes: hk-deadline hk-latency meteo-fresh science uplink dump-log no-safe-mode trace (a race)

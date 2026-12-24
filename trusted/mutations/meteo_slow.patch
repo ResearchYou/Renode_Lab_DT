@@ -1,0 +1,17 @@
+--- a/src/meteo.c
++++ b/src/meteo.c
+@@ -100,9 +100,11 @@
+     snap.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
+     snap.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
+     snap.chk = halo_meteo_chk(snap.seq, snap.t_ms, snap.pressure_pa, snap.temp_cdeg);
+-    k_mutex_lock(&info_lock, K_FOREVER);
+-    infobus_publish_locked(&snap);
+-    k_mutex_unlock(&info_lock);
++    if (snap.seq % 4u == 0u) {
++        k_mutex_lock(&info_lock, K_FOREVER);
++        infobus_publish_locked(&snap);
++        k_mutex_unlock(&info_lock);
++    }
+     logbook_add_meteo(&snap);
+ }
+ 

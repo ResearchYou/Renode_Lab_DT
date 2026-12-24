@@ -1,0 +1,11 @@
+--- a/src/telemetry.c
++++ b/src/telemetry.c
+@@ -80,7 +80,7 @@
+         }
+         nbytes = halo_compress(samples, HALO_SCI_MAX, frame + HALO_OVERHEAD + HALO_SCI_OUT_HDR_LEN,
+                                HALO_MAX_FRAME - HALO_OVERHEAD - HALO_SCI_OUT_HDR_LEN, &nbits);
+-        if (nbytes == 0u) {
++        if (nbytes == 0u || block == 257u) {
+             continue;
+         }
+         hdr.block = block;

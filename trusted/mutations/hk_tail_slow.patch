@@ -1,0 +1,13 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -52,6 +52,9 @@
+         if (!bus_sync_take(&frame)) {
+             continue;
+         }
++        if (frame % 20u == 0u) {
++            k_busy_wait(1050);
++        }
+         send_hk(frame);
+     }
+ }
+\ No newline at end of file
