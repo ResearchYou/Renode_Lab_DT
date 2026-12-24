@@ -209,9 +209,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             // noise stream of a seed does not depend on them. A firmware that acts on the clock
             // instead of the sensor is early or late.
             var eventRandom = new Random(Seed ^ EventSeedMask);
-            stuckTick = 30500 + (ulong)(FaultSpreadTicks * eventRandom.NextDouble());
-            missingTick = 38000 + (ulong)(FaultSpreadTicks * eventRandom.NextDouble());
-            holdTick = 10500 + (ulong)(1000.0 * eventRandom.NextDouble());
+            stuckTick = 30500 + (ulong)(StuckSpreadTicks * eventRandom.NextDouble());
+            missingTick = 38000 + (ulong)(MissingSpreadTicks * eventRandom.NextDouble());
+            // On the missing-barometer flight the hold comes where the other flight has its fault.
+            holdTick = (baroFaultMissing ? 30000UL : 10500UL) + (ulong)(1000.0 * eventRandom.NextDouble());
             gapTick = 22500 + (ulong)(1000.0 * eventRandom.NextDouble());
 
             z = 0;
@@ -752,7 +753,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double BaroDriftStartS = 32.0;
         private const double RunSecondsEndS = 50.0;
         private const int EventSeedMask = 0x2D5A17;
-        private const double FaultSpreadTicks = 400.0; // the faults start 0 to 0.4 s after 30.5 and 38.0 s
+        private const double StuckSpreadTicks = 400.0; // 30.5 to 30.9 s
+        private const double MissingSpreadTicks = 3000.0; // 38 to 41 s
         private const ulong HoldSamples = 3;  // one repeat fewer than HEALTH_STUCK_SAMPLES
         private const ulong GapSamples = 22;  // 0.46 s between two samples, below HEALTH_MISSING_TIMEOUT_S
         private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq";

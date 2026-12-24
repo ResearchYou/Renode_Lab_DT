@@ -48,8 +48,8 @@ def check_equivalence(params, rows):
 
 
 # Events whose time is drawn: first and last possible time (s).
-DRAWN_EVENTS = {"baro_hold": (10.5, 11.5), "baro_gap": (22.5, 23.5),
-                "baro_stuck": (30.5, 30.9), "baro_missing": (38.0, 38.4)}
+DRAWN_EVENTS = {"baro_hold": (10.5, 31.0), "baro_gap": (22.5, 23.5),
+                "baro_stuck": (30.5, 30.9), "baro_missing": (38.0, 41.0)}
 GAP_S = 0.44  # 22 samples of the 50 Hz barometer do not come
 
 

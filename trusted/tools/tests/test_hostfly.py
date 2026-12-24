@@ -44,8 +44,11 @@ def test_barometer_events_are_drawn_and_leave_the_nearest_wrong_values(flights):
         kind = seed_pair.fault_kind(seed)
         fault = fm.first_event_time(events, f"baro_{kind}")
         times.add(fault)
-        first = 38.0 if kind == "missing" else 30.5
-        assert first <= fault <= first + 0.4
+        first, last = check_plant.DRAWN_EVENTS[f"baro_{kind}"]
+        assert first <= fault <= last
+        # A shorter detector that sleeps until 30 s is wrong too.
+        hold = fm.first_event_time(events, "baro_hold")
+        assert 30.0 <= hold <= 31.0 if kind == "missing" else 10.5 <= hold <= 11.5
         samples = {}
         for row in rows:
             samples.setdefault(row["baro_seq"], (row["t_us"] / 1e6, row["baro_p"]))
@@ -53,9 +56,9 @@ def test_barometer_events_are_drawn_and_leave_the_nearest_wrong_values(flights):
         repeats = longest = 0
         for (_a, before), (t, value) in zip(taken, taken[1:]):
             repeats = repeats + 1 if value == before else 0
-            if t < 30.5:
+            if t < fault:
                 longest = max(longest, repeats)
         assert longest == 3
-        gaps = [b[0] - a[0] for a, b in zip(taken, taken[1:]) if a[0] < 30.5]
+        gaps = [b[0] - a[0] for a, b in zip(taken, taken[1:]) if b[0] < fault]
         assert 0.459 < max(gaps) < 0.462
     assert len(times) == 3
