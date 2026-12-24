@@ -5,9 +5,11 @@
 
 #include <string.h>
 
-/* -0.35 m/s: inside the 0.2..0.8 m/s band and below the 0.5 m/s touchdown-speed
- * limit; the velocity loop overshoots the descent command by about 0.10 m/s. */
-#define FAILSAFE_DESCENT_VZ (-0.35f)
+/* Faster while high, to be down in time; slower for the last metre, for the touchdown speed.
+ * The velocity loop overshoots a new command by about 0.10 m/s. */
+#define DESCENT_HIGH_VZ (-0.45f)
+#define DESCENT_LOW_VZ  (-0.35f)
+#define DESCENT_LOW_Z_M 1.0f
 
 void health_init(health_state_t *s)
 {
@@ -32,7 +34,7 @@ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t
 	memset(out, 0, sizeof(*out));
 	out->baro_fault = s->baro_fault;
 	out->touchdown = s->touchdown;
-	out->descent_vz = FAILSAFE_DESCENT_VZ;
+	out->descent_vz = z_est > DESCENT_LOW_Z_M ? DESCENT_HIGH_VZ : DESCENT_LOW_VZ;
 
 	if (s->baro_fault) {
 		out->new_fault = 0;
