@@ -60,7 +60,11 @@ QUANT_STEP_NUM = G_UG  # ug per 1 g
 QUANT_STEP_DEN = QUANT_STEPS_PER_G
 QUANT_MAX_UG = int(FULL_SCALE_G * G_UG)
 QUANT_MIN_UG = -QUANT_MAX_UG
-NOISE_RMS_G = 1.0 / 1000.0
+NOISE_RMS_G = 1.0 / 1000.0  # one station alone (generator tests)
+# A run deals these out to the six stations. Whichever station is dead, the largest floor among
+# the other five is more than 1.5 times the smallest, so no constant is within the 20 % of
+# sensor-health at every one of them.
+NOISE_FLOORS_G = tuple(mg / 1000.0 for mg in (0.60, 0.72, 0.84, 0.96, 1.08, 1.20))
 MICROSEISM_HZ = 0.2
 MICROSEISM_G = 0.01 / 1000.0
 GRAVITY_G = 1.0
@@ -118,6 +122,11 @@ def draw_event(rng: random.Random) -> Event:
         origin_s=rng.uniform(*ORIGIN_S),
         magnitude=rng.uniform(*MAGNITUDE),
     )
+
+
+def draw_noise(rng: random.Random) -> dict[str, float]:
+    """The noise floor of each station in g: NOISE_FLOORS_G in a drawn order."""
+    return dict(zip(STATIONS, rng.sample(NOISE_FLOORS_G, len(NOISE_FLOORS_G))))
 
 
 def hypocentral_km(x_km: float, y_km: float, ev: Event) -> float:
@@ -257,7 +266,8 @@ def quantise_ug(value_g: float) -> int:
 
 
 def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
-                   dead: str = DEFAULT_DEAD) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
+                   dead: str = DEFAULT_DEAD,
+                   noise_g: float = NOISE_RMS_G) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
     """Return the quantised (x, y, z) micro-g samples of one station and its truth facts."""
     x_km, y_km = STATIONS[name]
     p_s, s_s = arrival_times(x_km, y_km, ev)
@@ -285,9 +295,9 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
     pga = 0.0
     for k in range(round(seconds * RATE_HZ)):
         t = k / RATE_HZ
-        nx = noise_rng.gauss(0.0, NOISE_RMS_G)
-        ny = noise_rng.gauss(0.0, NOISE_RMS_G)
-        nz = noise_rng.gauss(0.0, NOISE_RMS_G)
+        nx = noise_rng.gauss(0.0, noise_g)
+        ny = noise_rng.gauss(0.0, noise_g)
+        nz = noise_rng.gauss(0.0, noise_g)
         micro = MICROSEISM_G * math.sin(2.0 * math.pi * MICROSEISM_HZ * t + micro_phase)
         ax, ay, az = nx + micro, ny + micro, nz + micro + GRAVITY_G
 
@@ -326,9 +336,10 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
              dead: str = DEFAULT_DEAD) -> dict:
     rng = random.Random(seed)
     ev = draw_event(rng)
+    noise = draw_noise(rng)
     stations_truth: dict[str, dict] = {}
     for name in STATIONS:
-        samples, facts = station_stream(name, ev, rng, seconds, dead)
+        samples, facts = station_stream(name, ev, rng, seconds, dead, noise[name])
         resd.write_acceleration(out_dir / f"{name}.resd", samples)
         stations_truth[name] = {
             "x_km": STATIONS[name][0],
@@ -339,6 +350,7 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
             "pga_g": facts["pga_g"],
             "hypocentral_km": facts["hypocentral_km"],
             "working": not facts["stuck"],
+            "noise_mg": 0.0 if facts["stuck"] else round(noise[name] * 1000.0, 2),
         }
     bx, by = BUCHAREST
     b_p, b_s = arrival_times(bx, by, ev)

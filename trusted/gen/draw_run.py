@@ -17,7 +17,7 @@ can be graded on is used, so a seed always names the same run. Why a candidate i
   quiet     no working station has a noise excursion of at least MIN_EXCURSION samples at or above
             ratio 4.0 before its P, so a detector without the confirmation rule would pass.
 
-Also drawn: the station with the dead sensor and the first superframe of the beacon gap (F5).
+Also drawn: the noise floor of every station (quake_gen.py), the station with the dead sensor and the first superframe of the beacon gap (F5).
 The gap starts one superframe after a heartbeat superframe and is a whole number of heartbeat
 periods long, so the last missing beacon is always that of a heartbeat superframe and the
 longest holdover is always measured.
@@ -110,10 +110,11 @@ def judge_event(event_seed: int, dead: str,
         return "late", {}, 0
     if not pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[F6_STATION], ev)[0]):
         return "slot", {}, 0
+    noise = qg.draw_noise(rng)
     errors: dict[str, float] = {}
     longest = 0
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng, seconds, dead)
+        samples, facts = qg.station_stream(name, ev, rng, seconds, dead, noise[name])
         if name == dead:
             continue
         reason, errors[name], excursion = judge_station(

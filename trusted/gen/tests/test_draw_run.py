@@ -103,3 +103,18 @@ def test_a_pick_meets_a_heartbeat_superframe_at_s1(draws: dict[int, draw_run.Dra
         p_s = qg.arrival_times(*qg.STATIONS["S1"], ev)[0]
         sent = {int((p_s + x) / 0.2) + i for x in draw_run.PICK_SENT_S for i in range(4)}
         assert any(sf % 10 == 0 for sf in sent)
+
+
+def test_no_constant_is_within_a_fifth_of_every_working_floor(
+        draws: dict[int, draw_run.Draw], tmp_path: Path) -> None:
+    for dead in qg.DEAD_CHOICES:
+        for seed in range(40):
+            floors = qg.draw_noise(random.Random(seed))
+            assert sorted(floors.values()) == sorted(qg.NOISE_FLOORS_G)
+            alive = [f for name, f in floors.items() if name != dead]
+            assert 0.8 * max(alive) > 1.2 * min(alive)
+    truth = draw_run.write(draws[SEEDS[2]], tmp_path)
+    for name, st in truth["stations"].items():
+        z = [s[2] for s in resd.read_acceleration(tmp_path / f"{name}.resd")[0].samples_ug]
+        got = replay.deviation_rms_ug(z, 2500, 500) / 1000.0
+        assert abs(got - st["noise_mg"]) <= 0.1 * max(st["noise_mg"], 0.1), name
