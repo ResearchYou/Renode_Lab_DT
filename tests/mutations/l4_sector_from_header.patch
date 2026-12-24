@@ -1,0 +1,15 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -397,7 +397,11 @@
+     struct token_record newest;
+     int found = 0;
+ 
+-    for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
++    const uint32_t *low = (const uint32_t *)record_addr(0);
++    const uint32_t *high = (const uint32_t *)record_addr(SECTOR_SLOTS);
++    uint32_t first = (high[0] == RECORD_MAGIC &&
++                      (low[0] != RECORD_MAGIC || high[1] > low[1])) ? SECTOR_SLOTS : 0U;
++    for (uint32_t slot = first; slot < first + SECTOR_SLOTS; slot++) {
+         if (record_valid(slot)) {
+             record_read(slot, &rec);
+             if (!found || rec.counter > newest.counter) {

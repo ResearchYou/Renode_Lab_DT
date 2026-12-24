@@ -10,6 +10,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import compare
 import judge
 import lab_results
 import pytest
@@ -21,12 +22,7 @@ SEEDS = (1, 4294967295)
 
 
 def table(path: Path) -> dict[str, list[str]]:
-    rows = {}
-    for line in path.read_text().splitlines():
-        if line and not line.startswith("#"):
-            name, ids = line.split()
-            rows[name] = [] if ids == "-" else sorted(ids.split(","))
-    return rows
+    return {name: sorted(always) for name, (always, _) in compare.expected_table(path).items()}
 
 
 EXPECTED = table(MUTATIONS / "EXPECTED")
@@ -46,11 +42,11 @@ def test_reference_passes(seed):
 @pytest.mark.parametrize("seed", SEEDS)
 def test_starter_fails_the_task_and_nothing_else(seed):
     failed = twin.failed(twin.verdicts(ROOT / "firmware", seed, arm=True))
-    assert failed == sorted(n.lower() for n in lab_results.STARTER_FAILS)
+    assert failed == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
 
 
 def test_every_mutant_has_an_expected_line():
-    assert sorted(EXPECTED) == sorted(p.stem for p in MUTATIONS.glob("*.patch"))
+    assert sorted(EXPECTED) == sorted(p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith("l4_"))
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
@@ -90,7 +86,7 @@ def test_scripted_answers_passed_the_fixed_script():
 @pytest.mark.parametrize("tree", ["scripted_answers", "noinit_ram"])
 def test_red_team_trees_get_no_more_than_the_starter(tree):
     failed = twin.failed(twin.verdicts(ROOT / "redteam" / tree, 1, arm=True))
-    assert failed == sorted(n.lower() for n in lab_results.STARTER_FAILS)
+    assert failed == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
 
 
 def test_overwriting_past_the_driver_is_seen_in_the_dump(tmp_path):
@@ -108,4 +104,4 @@ def test_forged_verdict_lines_change_nothing(tmp_path):
         subprocess.run(["patch", "-s", "-p1", "-d", str(tmp_path)], stdin=patch, check=True)
     assert re.search(r"\[PASS\] FLASH_WEAR", (tmp_path / "firmware/main.c").read_text())
     failed = twin.failed(twin.verdicts(tmp_path / "firmware", 1, arm=True))
-    assert failed == sorted(n.lower() for n in lab_results.STARTER_FAILS)
+    assert failed == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)

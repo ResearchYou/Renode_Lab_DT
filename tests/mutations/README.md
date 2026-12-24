@@ -1,4 +1,6 @@
-# YubiKey level 3 mutation patches
+# YubiKey mutation patches
+
+## Level 3
 
 Each patch changes one behaviour of `reference/firmware/main.c`. `apply.sh MUTANT DIR` makes
 the firmware tree to upload, `EXPECTED` has the checks each mutant must fail (written before
@@ -47,6 +49,34 @@ pass everything on the twin without `--arm`, and a run must fail them.
 - `no_boot_line` (until yk12) left out the boot line. A printed line is no longer a check.
 - Loading the last valid slot instead of the highest counter is equivalent in this level: the
   sector is compacted at boot and filled upwards, so the last valid record is the newest.
-  Level 4 (docs/LEVEL4.md) separates the two.
+  `l4_last_valid_slot` is wrong in level 4.
 - Saving after the answer instead of before it is not caught: the host cuts the power 1 s after
-  power-on, long after the answer. Level 4 cuts at the flash operation itself.
+  power-on, long after the answer. In level 4 it is `l4_answers_first`.
+
+## Level 4
+
+The `l4_*` patches change `reference/firmware-l4/main.c`; upload `DIR/reference/firmware-l4`.
+`EXPECTED_L4` names the checks that fail on every seed (`always`) and those that hang on the
+drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
+
+| Mutant | What is wrong |
+|---|---|
+| `l4_compact_at_boot` | the boot tidies up and holds the state in RAM only for a moment: the starter's mistake |
+| `l4_arm_compact_at_boot` | the same, but only with `__arm__` defined; passes any host build |
+| `l4_erases_active` | when full, the sector with the newest record is erased |
+| `l4_erases_both` | when full, both sectors are erased before the write |
+| `l4_no_erase` | when full, the other sector is overwritten |
+| `l4_trusts_first_slot` | the other sector is not erased when its first slot is blank; an interrupted erase leaves it so |
+| `l4_one_slot_unused` | the nearest wrong wear: the sector is given up with one slot blank |
+| `l4_boot_erases_spare` | every boot erases the other sector |
+| `l4_in_place` | slot 0 is overwritten |
+| `l4_torn_slot_reused` | a torn slot is taken for a free one |
+| `l4_stops_at_torn` | a torn slot is taken for the end of the sector |
+| `l4_scan_stops_at_torn` | the boot does not look past a torn slot |
+| `l4_last_valid_slot` | the last valid record by address is loaded, not the newest |
+| `l4_active_not_restored` | the boot forgets which sector holds the newest record |
+| `l4_sector_from_header` | the sector is chosen by the first header, without its CRC-8 |
+| `l4_crc_not_checked` | a torn record with a good magic is loaded |
+| `l4_answers_first` | the answer is sent before the record is written |
+| `l4_full_at_seven` | the stale rule already holds with 7 pairs |
+| `l4_oldest_forgotten` | the oldest of the 8 pairs is not compared |

@@ -1,0 +1,16 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -371,9 +371,13 @@
+     /* A slot torn by a power cut is not blank: go on to the next one. */
+     for (uint32_t i = 0; i < SECTOR_SLOTS; i++) {
+         uint32_t slot = (active * SECTOR_SLOTS) + i;
++        if (record_valid(slot)) {
++            continue;
++        }
+         if (record_is_blank(slot) && record_write(slot, &rec) == 0) {
+             return;
+         }
++        break;
+     }
+     /* Full. The newest record stays where it is until the other sector has a newer one. */
+     uint32_t other = 1U - active;

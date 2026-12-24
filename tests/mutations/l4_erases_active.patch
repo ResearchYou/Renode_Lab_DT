@@ -1,0 +1,11 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -376,7 +376,7 @@
+         }
+     }
+     /* Full. The newest record stays where it is until the other sector has a newer one. */
+-    uint32_t other = 1U - active;
++    uint32_t other = active;
+     flash_erase_sector(1U + other);
+     if (record_write(other * SECTOR_SLOTS, &rec) != 0) {
+         uart_puts("TOKEN: FLASH WRITE FAILED\r\n");

@@ -1,0 +1,12 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -276,8 +276,7 @@
+ static int record_valid(uint32_t slot)
+ {
+     const struct token_record *rec = (const struct token_record *)record_addr(slot);
+-    return rec->magic == RECORD_MAGIC &&
+-           rec->check == token_crc8((const uint8_t *)rec, RECORD_WORDS * 4U - 4U);
++    return rec->magic == RECORD_MAGIC;
+ }
+ 
+ static void record_read(uint32_t slot, struct token_record *rec)

@@ -1,0 +1,40 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -354,6 +354,22 @@
+     return 0;
+ }
+ 
++/* The first slot of a sector from which on every word is blank, or SECTOR_SLOTS. */
++static uint32_t blank_from(uint32_t sector)
++{
++    uint32_t base = FLASH_SECTOR_1_ADDR + (sector * FLASH_SECTOR_SIZE);
++    uint32_t slot = SECTOR_SLOTS;
++    while (slot > 0U) {
++        for (uint32_t i = 0; i < RECORD_WORDS; i++) {
++            if (((volatile uint32_t *)base)[((slot - 1U) * RECORD_WORDS) + i] != 0xFFFFFFFFUL) {
++                return slot;
++            }
++        }
++        slot--;
++    }
++    return 0U;
++}
++
+ /* The sector that holds the newest record: 0 is sector 1, 1 is sector 2. */
+ static uint32_t active;
+ 
+@@ -377,8 +393,12 @@
+     }
+     /* Full. The newest record stays where it is until the other sector has a newer one. */
+     uint32_t other = 1U - active;
+-    flash_erase_sector(1U + other);
+-    if (record_write(other * SECTOR_SLOTS, &rec) != 0) {
++    uint32_t slot = blank_from(other);
++    if (slot == SECTOR_SLOTS) {
++        flash_erase_sector(1U + other);
++        slot = 0U;
++    }
++    if (record_write((other * SECTOR_SLOTS) + slot, &rec) != 0) {
+         uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
+         return;
+     }

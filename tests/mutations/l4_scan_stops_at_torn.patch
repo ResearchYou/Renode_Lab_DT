@@ -1,0 +1,11 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -405,6 +405,8 @@
+                 active = slot / SECTOR_SLOTS;
+                 found = 1;
+             }
++        } else {
++            slot += SECTOR_SLOTS - 1U - (slot % SECTOR_SLOTS);
+         }
+     }
+     if (found) {

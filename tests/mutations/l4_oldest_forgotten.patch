@@ -1,0 +1,11 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -145,7 +145,7 @@
+                                                           : TOKEN_REPLAY_WINDOW;
+ 
+     for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
++        if (!(present == TOKEN_REPLAY_WINDOW && i == replay_next) && replay_ring[i].nonce == req->nonce &&
+             same_challenge(replay_ring[i].challenge, req->challenge)) {
+             return 1;
+         }
