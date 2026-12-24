@@ -162,7 +162,9 @@ def read_outcome(path: Path | None, table_verdict: str = "") -> Outcome:
         built = (doc.get("build") or {}).get("ok") is not False
         failed = {c["id"] for c in checks if c.get("passed") is False}
         blocking = {c["id"] for c in checks if c.get("passed") is False and c.get("required", True)}
-        void = doc.get("void") or any(c.get("passed") is None for c in checks)
+        # "not run" (the run stopped after a red build or host suite) is a verdict, not a void run
+        void = doc.get("void") or any(c.get("passed") is None and not c.get("not_run")
+                                      for c in checks)
         known = frozenset(c["id"] for c in checks)
         detail = tuple((c["id"], c.get("passed"), c.get("detail", "")) for c in checks)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:

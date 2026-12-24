@@ -144,6 +144,22 @@ def test_run_checks_that_fail_because_the_host_suite_stopped_the_run_do_not_coun
     assert result.rows[0].klass == "host-suite-only"
 
 
+def test_checks_not_run_after_a_red_suite_are_a_verdict_not_a_void_run(tmp_path: Path) -> None:
+    """labkit's stop_after leaves the later checks with passed null and not_run true (AquaLine, 25 Dec)."""
+    doc = results("native-tests")
+    for check in doc["checks"]:
+        if check["id"] != "native-tests":
+            check.update(passed=None, not_run=True)
+    path = tmp_path / "results.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    outcome = matrix.read_outcome(path)
+    assert not outcome.unjudged
+    assert outcome.failed == frozenset({"native-tests"})
+    doc["checks"][1].pop("not_run")  # a check without a verdict that was not skipped is still void
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    assert matrix.read_outcome(path).unjudged == "void"
+
+
 def test_problems_outside_the_mutants_fail_the_matrix(tmp_path: Path) -> None:
     result = judge(tmp_path, "always=limit sometimes=typo", results("limit"),
                    reference_at_s1=results("rate"), stray_at_s0=results("rate"))
