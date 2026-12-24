@@ -3,7 +3,7 @@
 
 A leak is a line of 30 or more non-blank characters that appears in one of the three
 reference modules (reference/firmware/src/{fusion,control,health}.c) and also either
-appears inside a fenced code block of the participant documents (ide/problem/problem.md
+appears inside a fenced code block of the participant documents (ide/problem/problem*.md
 and docs/*.md) or is a line of the starter stubs (firmware/src/{fusion,control,health}.c).
 Lines that also appear in a header are shared interface text and are skipped. Prints
 nothing when there is no leak.
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODULES = ("fusion", "control", "health")
 REF_FILES = [ROOT / "reference" / "firmware" / "src" / f"{m}.c" for m in MODULES]
 STARTER_FILES = [ROOT / "firmware" / "src" / f"{m}.c" for m in MODULES]
-DOCS = [ROOT / "ide" / "problem" / "problem.md"] + sorted((ROOT / "docs").glob("*.md"))
+DOCS = sorted((ROOT / "ide" / "problem").glob("problem*.md")) + sorted((ROOT / "docs").glob("*.md"))
 HEADER_FILES = sorted(
     list((ROOT / "reference" / "firmware" / "include").glob("*.h"))
     + list((ROOT / "reference" / "firmware" / "src").glob("*.h"))
