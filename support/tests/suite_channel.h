@@ -2,7 +2,7 @@
  * the child process that holds the participant's object (suite_child.c).
  *
  * The judge links no participant code. Every ghost_* call of the suite becomes one
- * request; while the child works on it, its storage callbacks come back as messages
+ * request; while the child works on it, its writes and erases come back as messages
  * and act on the fake flash in the judge's memory. The participant's code can only
  * answer: it cannot reach the counters, the expected values or the log. */
 #ifndef SUITE_CHANNEL_H

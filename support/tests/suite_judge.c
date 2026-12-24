@@ -135,6 +135,17 @@ static long now_ms(void)
     return now.tv_sec * 1000L + now.tv_nsec / 1000000L;
 }
 
+/* The child reads flash from a copy: a boot reads 200 slots, one message each would
+ * be slow. The copy goes out with every call that may read and after every write or
+ * erase; the flash the suite judges is the one here. */
+static void attach_flash(void)
+{
+    box.data_length =
+        storage->read(storage->context, 0u, box.data, GHOST_JOURNAL_SIZE) == 0
+            ? GHOST_JOURNAL_SIZE
+            : 0u;
+}
+
 /* Sends box, serves the storage callbacks, and leaves the reply in box. */
 static bool call_child(uint32_t kind, const char *name)
 {
@@ -189,12 +200,12 @@ static bool call_child(uint32_t kind, const char *name)
         case STORAGE_WRITE:
             status = storage->write(storage->context, box.number, box.data,
                                     (size_t)box.length);
-            box.data_length = 0u;
+            attach_flash();
             break;
         case STORAGE_ERASE:
             status = storage->erase(storage->context, box.number,
                                     (size_t)box.length);
-            box.data_length = 0u;
+            attach_flash();
             break;
         default:
             incident(name, "the answer has an unknown form");
@@ -277,6 +288,7 @@ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
     current = *store;
     storage = &current;
     prepare(0u, NULL);
+    attach_flash();
     memset(&box.state, 0xa5, sizeof(box.state));
     box.value = device_seed;
     box.sector = sector;
@@ -292,6 +304,7 @@ int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
                              uint8_t out[GHOST_PAYLOAD_SIZE])
 {
     prepare(0u, NULL);
+    attach_flash();
     box.state = *state;
     box.flags = flags;
     if (!call_child(CALL_NEXT, "ghost_state_next_payload")) {

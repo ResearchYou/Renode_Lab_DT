@@ -6,6 +6,14 @@
 #include "suite_channel.h"
 
 static struct message box;
+static uint8_t flash_copy[GHOST_JOURNAL_SIZE];
+
+static void keep_flash(void)
+{
+    if (box.data_length == GHOST_JOURNAL_SIZE) {
+        memcpy(flash_copy, box.data, sizeof(flash_copy));
+    }
+}
 
 static int ask_storage(uint32_t kind, uint32_t offset, size_t length)
 {
@@ -22,6 +30,12 @@ static int ask_storage(uint32_t kind, uint32_t offset, size_t length)
 static int child_read(void *context, uint32_t offset, void *data, size_t length)
 {
     (void)context;
+    if ((uint64_t)offset + length <= sizeof(flash_copy) &&
+        length <= sizeof(flash_copy)) {
+        memcpy(data, flash_copy + offset, length);
+        return 0;
+    }
+    /* Past the end: the suite's storage refuses it and notes it for the report. */
     box.data_length = 0u;
     const int status = ask_storage(STORAGE_READ, offset, length);
     if (status == 0) {
@@ -36,14 +50,18 @@ static int child_write(void *context, uint32_t offset, const void *data,
     (void)context;
     box.data_length = length <= CHANNEL_DATA ? (uint32_t)length : 0u;
     memcpy(box.data, data, box.data_length);
-    return ask_storage(STORAGE_WRITE, offset, length);
+    const int status = ask_storage(STORAGE_WRITE, offset, length);
+    keep_flash();
+    return status;
 }
 
 static int child_erase(void *context, uint32_t offset, size_t length)
 {
     (void)context;
     box.data_length = 0u;
-    return ask_storage(STORAGE_ERASE, offset, length);
+    const int status = ask_storage(STORAGE_ERASE, offset, length);
+    keep_flash();
+    return status;
 }
 
 int main(void)
@@ -68,7 +86,12 @@ int main(void)
         int status = 0;
         uint32_t data_length = GHOST_PAYLOAD_SIZE;
         memcpy(key, box.key, sizeof(key));
-        memcpy(payload, box.data, sizeof(payload));
+        if (box.kind == CALL_BOOT || box.kind == CALL_NEXT) {
+            keep_flash();
+            memset(payload, 0xa5, sizeof(payload));
+        } else {
+            memcpy(payload, box.data, sizeof(payload));
+        }
 
         switch (box.kind) {
         case CALL_SIPHASH: {
