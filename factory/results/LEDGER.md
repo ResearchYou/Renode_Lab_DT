@@ -2359,3 +2359,30 @@ GhostTag and moves the journal and energy checks onto the flash and the trusted 
 The same table is owed for YubiKey, QuakeNet, HALO, VoltChain, AquaLine, PressGuard,
 UnderDeck, VanGate and SkyPatch: one worker task per scenario or one audit task over all
 (backlog, high).
+
+### hc13 review (HALO phase sweep), pushed at 7ac2526; images `hc13-l1`/`hc13-l2` not promoted
+
+Worker result: partial; the namespace stayed full from 15:44 and its last runs never started.
+What it measured (report `~/lab-reports/20261224/hc13.md`, runs `-v3` on the final images):
+- the reference passes 11 of 11 at all eight phases on level 1 and at seven on level 2, HK
+  p99 0.6 ms and max 0.9 ms at every phase (margin 0.4 ms to the 1.0 ms p99 limit). At phase
+  8750 level 2 it failed `science` and `uplink`: a real race in the reference (one frame
+  buffer shared by two threads), repaired with a mutex; the rerun is owed;
+- **`persona_min` (bugs B1 and B2 repaired, B3 left in) passes level 2 at four of eight
+  phases and level 1 at seven of eight**, also after the worker spread the TRACE requests
+  1.4 ms apart. At phase 0, the only phase the lab runs, it fails by one frame (941, 2.0 ms).
+  So whether the third bug is graded depends on where the commands fall; the lab is
+  deterministic only because the phase is fixed at 0;
+- `ref_plus_b1` fails `hk-deadline` and `hk-latency` at every phase (late by 12 ms): B1 is
+  graded robustly. `ref_plus_b2` fails six checks at the six phases run. `ref_plus_b3`: not run.
+My checks: 102 Python tests pass locally on the final commit; diff stat read. The matrix at
+phases 0 and 5000 runs as `~/lab-runs/hc13rv/matrix-p0` and `-p5000` (reviewer batch runs).
+
+Not accepted as finished. hc14 must make B3 fail at every phase by argument, not by trying
+spacings: measure the interrupt time of each command type in `persona_min`, then build a
+chain whose interrupt work covers more than one whole 10 ms frame without a gap longer than
+the HK path needs, so that at any phase one SYNC-to-HK window lies inside it; show the
+reference still has its margin there. Then the phase can be drawn per run.
+**Lesson: the cluster cannot carry five run-heavy workers and reviewer runs at once; three
+workers lost their last runs to the queue today (vg04, hc13, sp11's tail).** Give run-heavy
+tasks a queue allowance in their time limit and dispatch at most three of them together.
