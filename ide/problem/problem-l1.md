@@ -158,8 +158,10 @@ not graded).
 
 Level 1 checks (12): `build` (1), `native-tests` (1), `cluster-period` (2),
 `signal-packing` (3), `door-routing` (2), `e2e-drop` (2), `timeout` (2), `firewall` (3),
-`uds-session` (1), `uds-read` (2), `uds-timing` (1), `no-flood` (1). The untouched starter
-passes only `build`.
+`uds-session` (1), `uds-read` (2), `uds-timing` (1), `no-flood` (1). The untouched level-1
+starter passes `build`, `cluster-period` and `firewall` (the last two come with the given
+timer/diag skeleton); the report counts progress beyond that baseline (`[build,
+cluster-period, firewall]` in `scenario.yaml` / `STARTER_BASELINE` for level 1).
 
 ## Where to start and time
 

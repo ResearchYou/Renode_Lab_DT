@@ -75,7 +75,7 @@ LEVEL2_IDS = ["build", "native-tests", "cluster-period", "signal-packing", "door
               "uds-timing", "no-flood"]
 # Measured on the untouched starter at both levels; keep in step with scenario.yaml.
 STARTER_BASELINE: dict[int, list[str]] = {
-    1: ["build"],
+    1: ["build", "cluster-period", "firewall"],
     2: ["build"],
 }
 

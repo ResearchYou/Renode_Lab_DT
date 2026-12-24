@@ -44,14 +44,19 @@ installs the matching `problem.md`.
 
 ## Starter baseline and expected failures
 
-Measured on the final images (`vg04-starter-l1`, `vg04-starter-l2` and the matrix starter
-rows): the untouched starter passes only `build` (1 point) at both levels; `baseline:
-[build]` in `scenario.yaml` and `STARTER_BASELINE` in `trusted/harness/lab_results.py`, so
-the report says "n of m checks beyond the starter" (0 of 11 at level 1, 0 of 12 at level 2,
-or 1 of 12 at level 2 points-wise as shown by labkit). Every other check fails with
-evidence: `native-tests` first failing branch in `gw_e2e.c`; cluster/door/e2e/timeout/
-firewall/no-flood lack frames; UDS checks lack responses (and the level-1 tester sends
-exactly two requests).
+Measured on the vg05 final images (matrix starter rows on `vg05-l1`/`vg05-l2`): the
+untouched level-2 starter passes only `build`; the level-1 starter (with the given CAN
+plumbing/timers/UDS skeleton) passes `build`, `cluster-period` and `firewall` (1+2+3 = 6 of
+21 points) and fails the nine decision checks (`native-tests`, `signal-packing`,
+`door-routing`, `e2e-drop`, `timeout`, `uds-session`, `uds-read`, `uds-timing`,
+`no-flood`). `STARTER_BASELINE` in `trusted/harness/lab_results.py` is level 1 `[build,
+cluster-period, firewall]` and level 2 `[build]`; `scenario.yaml` top-level `baseline:
+[build]` is the level-2 baseline (the level-1 baseline is in `STARTER_BASELINE`). Reports
+count progress beyond the starter accordingly. Level-1 failing evidence: `native-tests`
+first failing branch in `gw_e2e.c`; `signal-packing` zero 0x300 fields; `door-routing` no
+0x210; `e2e-drop` no valid F2 speed; `timeout` SpeedValid never returns; UDS checks show
+`50 01` for `0x10 03`, no F195 answer and `7F 22 12` for the unknown DID; `no-flood`
+positive wrapper lacks 0x210 (`>= 200`).
 
 ## Grading notes
 

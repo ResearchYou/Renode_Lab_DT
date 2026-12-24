@@ -1,23 +1,34 @@
 #!/usr/bin/env python3
 """Summarize a collected vg05 matrix table + row results.json files.
 
-    vg05_matrix.py ROWS_DIR TABLE [--markdown]
+    vg05_matrix.py ROWS_DIR TABLE [EXPECTED] [--markdown] [--counts]
 """
 import json, sys
 from collections import defaultdict
 from pathlib import Path
 
-rows_dir = Path(sys.argv[1])
-table = Path(sys.argv[2])
-markdown = "--markdown" in sys.argv
+args = sys.argv[1:]
+markdown = "--markdown" in args
+show_counts = "--counts" in args
+args = [a for a in args if not a.startswith("--")]
+rows_dir, table = Path(args[0]), Path(args[1])
+expected_na = set()
+if len(args) > 2:
+    for line in Path(args[2]).read_text().splitlines():
+        p = line.strip().split()
+        if len(p) >= 3 and p[1] in ("L1", "L2") and p[2].startswith("not"):
+            expected_na.add((p[0], p[1]))
+    import re
+    for line in Path(args[2]).read_text().splitlines():
+        m = re.match(r"(\S+)\s+(L[12]):\s*not applicable", line.strip())
+        if m:
+            expected_na.add((m.group(1), m.group(2)))
 
 data = defaultdict(dict)
 pairs = set()
 for line in table.read_text().splitlines():
     parts = line.split("\t")
-    if parts[0] == "name":
-        continue
-    if len(parts) < 6:
+    if parts[0] == "name" or len(parts) < 6:
         continue
     name, level, seed, phase, failing, secs = parts[:6]
     lvl = f"L{level}"
@@ -37,6 +48,7 @@ for line in table.read_text().splitlines():
     data[(name, lvl)][key] = (failed, detail, float(secs))
 
 pairs = sorted(pairs)
+counts = defaultdict(lambda: defaultdict(int))
 if markdown:
     print("| Mutant | Level | Verdict | Fails all pairs | Sometimes (reason) | Run check? |")
     print("|---|---|---|---|---|---|")
@@ -46,12 +58,15 @@ for (name, lvl), d in sorted(data.items()):
     union = set.union(*(v[0] for v in d.values())) if d else set()
     sometimes = sorted(union - verdict)
     run_check = bool(verdict - {"native-tests"})
-    if not complete:
+    if (name, lvl) in expected_na:
+        v = "NA"
+    elif not complete:
         v = "INCOMPLETE"
     elif verdict:
         v = "KILLED" if run_check else "NATIVE-ONLY"
     else:
         v = "SURVIVED"
+    counts[lvl][v] += 1
     reasons = []
     for cid in sometimes:
         reason = "-"
@@ -64,3 +79,6 @@ for (name, lvl), d in sorted(data.items()):
         print(f"| {name} | {lvl} | {v} | {' '.join(sorted(verdict)) or '-'} | {'; '.join(reasons) or '-'} | {'yes' if run_check else 'no'} |")
     else:
         print(f"{name}\t{lvl}\t{v}\t{len(d)}/{len(pairs)}\t{' '.join(sorted(verdict)) or '-'}\t{' ; '.join(reasons) or '-'}\t{'yes' if run_check else 'no'}")
+if show_counts:
+    for lvl in sorted(counts):
+        print(lvl, dict(sorted(counts[lvl].items())))
