@@ -90,6 +90,27 @@ aql14 (AquaLine) pushed at 711bf21 but NOT promoted: the reference fails `scada-
 phase 211 (100 % rule); `aql13c` stays the persona image; aql15 to write.
 No worker is running. Everything waits for the owner's token mint (11:04).
 
+**Wave 14, to dispatch after the owner's mint** (briefs in `~/lab-reports/20261224/briefs/`,
+all written; six streams with the personas, probe first; after a mint restart check that a
+delegate does not answer "unauthorized", memory note `opencode-token-cache`):
+
+| Order | Task | Brief | Worktree | Why first |
+|---|---|---|---|---|
+| 1 | qd07 UnderDeck: reference on 80 seeds, both fault kinds per evaluation, multi-seed table | `w14-qd07.txt` | `~/lab-wt/quad` | the image cannot go to personas as it is |
+| 2 | sp11 SkyPatch: raider, stimuli for five survivors | `w14-sp11.txt` | `~/lab-wt/skypatch` | last build step before the starter |
+| 3 | vg04 VanGate: image, validator, starter, statement, two levels | `w14-vg04.txt` | `~/lab-wt/vangate` | makes scenario 2 a lab |
+| 4 | bms10 VoltChain: replay gate, messages, statement | `w14-bms10.txt` | `~/lab-wt/bms` | validator rejects correct firmware |
+| 5 | ph01 persona harness: overrun and time to pass | `w14-ph01.txt` | new `~/lab-wt/harness` (branch `dev/persona-overrun`) | two rounds were cut by it |
+| 6 | hc13 HALO: phase knob and sweep | `w14-hc13.txt` | `~/lab-wt/halo` | `persona_min` fails by one frame |
+| then | aql15 AquaLine mirror rule and 20 phases; ps11 PressGuard matrix on three seeds | `w14-aql15.txt`, `w14-ps11.txt` | `~/lab-wt/aqualine`, `~/lab-wt/ps` | as streams free |
+
+Persona rounds: HALO 3 level 2 was running when the token ended (Andrei, Ana; resume or
+restart them, then `touch ~/lab-sessions/logs/chain.go` for the rest of the chain: HALO 3
+level 2, QuakeNet 2, GhostTag 13). PressGuard round 1 is prepared (image `pressguard:ps10`,
+surface `pressguard-ps10`, hints `stm32f4-pressguard.md`, check
+`cd /workspace/firmware/tests && make && ./test_sample`, 240 minutes in 30-minute blocks,
+run timeout 1200) but waits for ph01: it is the largest lab and the old harness would cut it.
+
 Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
 (`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is
 larger than its 180 minutes for the novice pace, host-suite failures carry no numbers).
