@@ -34,7 +34,7 @@
 #define STATION_ID_MIN 1u
 #define STATION_ID_MAX 6u
 #define SLOT_START_US(slot) ((uint32_t)(slot) * QN_SLOT_US)
-#define TX_MARGIN_US 500u
+#define TX_MARGIN_US 100u
 #define TX_AT_US (QN_SLOT_LEAD_US + TX_MARGIN_US)
 #define PAYLOAD_MAX 15u
 #define TICK_US 500u
