@@ -1,61 +1,52 @@
 # YubiKey level 3 mutation patches
 
-Each patch applies with `git apply` to a fresh copy of `reference/` (paths
-`a/reference/firmware/main.c`, `b/reference/firmware/main.c`) and changes one
-behaviour the problem statement requires. The statement sentence each mutant
-violates (from `ide/problem/problem.md` and `scenario.yaml`):
+Each patch changes one behaviour of `reference/firmware/main.c`. `apply.sh MUTANT DIR` makes
+the firmware tree to upload, `EXPECTED` has the checks each mutant must fail (written before
+the runs), and `run_mutations.sh compare RUNS_DIR` compares collected runs with it.
 
-- `state_ram_only` - "Implement `persist_state` and `restore_state` in `firmware/main.c` so the counter and replay ring in flash sector 1 survive the power cut after request 6." (nothing is written to flash)
-- `ring_not_restored` - "Restore the highest-counter record at boot and rebuild the replay ring from the newest records." (counter restored, ring left empty)
-- `counter_not_restored` - "the counter must continue from where it was instead of starting over." (ring restored, counter starts over)
-- `seq_is_identity` - "The identity of an AUTH request is the pair (nonce, challenge). The HID sequence number is transport only: never compare it."
-- `nonce_only_identity` - "A request with a nonce already in the ring but a different challenge is NOT a replay."
-- `challenge_prefix` - "The identity of an AUTH request is the pair (nonce, challenge)." (challenge compared on fewer than all 32 bytes)
-- `no_stale_rule` - "Stale rule: once the ring is full, a request whose nonce is lower than the lowest nonce among the 8 stored pairs is also a replay (it is older than anything the token still remembers; the honest host sends increasing nonces)."
-- `stale_when_not_full` - "Stale rule: once the ring is full, a request whose nonce is lower than the lowest nonce among the 8 stored pairs is also a replay" (applied before the ring is full)
-- `ring_7` - "The token remembers the last `TOKEN_REPLAY_WINDOW` = 8 accepted pairs in a ring."
-- `replay_before_touch` - "Precedence when several errors apply. The checks run in this order, and the first that fails is returned: 1. bad CRC: `ERR_CRC`; 2. unknown command: `ERR_CMD`; 3. no touch: `ERR_TOUCH`; 4. replay: `ERR_REPLAY`." (replay before touch)
-- `cmd_before_crc` - "Level 2.1 required: errors checked in order CRC, command, touch, replay; a rejected request changes neither counter nor ring." (command before CRC)
-- `reject_counts` - "A rejected request changes neither the counter nor the ring." (a rejected AUTH increments the counter)
-- `touch_not_required` - "`AUTH`: requires touch presence, refuses replayed requests, increments a monotonic counter, and returns a MAC over `challenge || nonce || counter` using a resident secret."
-- `erase_every_auth` - "erasing sector 1 on every AUTH passes the request checks and wears real flash out: the `flash_wear` check counts sector erases during the run and passes when the count is at most 4 (the reference's 2 plus 2). Append to a blank slot and erase only when the sector is full."
-- `reads_slot_0` - "Restore the highest-counter record at boot and rebuild the replay ring from the newest records." (the first valid slot is loaded instead of the newest)
-- `crc_not_checked` - "Precedence when several errors apply. The checks run in this order, and the first that fails is returned: 1. bad CRC: `ERR_CRC`; ..." (request validation is skipped, so a bad CRC is processed)
-- `unknown_cmd_ok` - "Precedence when several errors apply. The checks run in this order, and the first that fails is returned: ... 2. unknown command: `ERR_CMD`; ..." (an unknown command answers `OK`)
-- `stale_boundary_low` - "Stale rule: once the ring is full, a request whose nonce is lower than the lowest nonce among the 8 stored pairs is also a replay" (a nonce equal to the lowest stored nonce is rejected as stale too)
-- `counter_stuck` - "`AUTH`: requires touch presence, refuses replayed requests, increments a monotonic counter, and returns a MAC over `challenge || nonce || counter` using a resident secret." (an accepted AUTH does not increment the counter)
-- `auth_always_replay` - "A request whose pair is in the ring is a replay." (every AUTH after the first answers `ERR_REPLAY`)
-- `info_needs_touch` - "An info request is answered without touch." (GET_INFO without touch answers `ERR_TOUCH`)
-- `no_boot_line` - "the boot line is not printed after the reset" (`TOKEN: boot YK-MOCK challenge-response` is omitted, so `token_boot` fails)
+`tests/test_twin.py` runs the same matrix on the native twin in minutes. The twin is a
+prediction; only a run in Renode kills a mutant.
 
-## Why the two appended requests are there (yk-12)
+| Mutant | What is wrong, against which rule of problem.md |
+|---|---|
+| `state_ram_only` | nothing is written to flash |
+| `ring_not_restored` | the counter comes back, the ring does not |
+| `counter_not_restored` | the ring comes back, the counter starts over |
+| `next_not_restored` | the ring forgets which pair is the oldest; needs a cut with a full ring and `RING_ORDER` |
+| `reads_slot_0` | the first valid record is loaded, not the newest |
+| `persist_too_early` | the record is written before the new pair is in the ring |
+| `other_sector` | the state is kept in sector 2; every request is right, only the flash checks see it |
+| `in_place` | slot 0 is overwritten at every AUTH; Renode allows it, real flash does not |
+| `erase_every_auth` | one erase per AUTH |
+| `erase_every_fifth` | the nearest wrong wear: 3 erases in the second power-up, the limit is 2 |
+| `seq_is_identity` | a replay is recognised by its sequence number |
+| `nonce_only_identity` | a replay is recognised by its nonce alone |
+| `challenge_prefix` | 31 of 32 challenge bytes are compared |
+| `no_stale_rule` | old nonces are accepted once their pair has left the ring |
+| `stale_when_not_full` | the stale rule is applied to a ring that is not full |
+| `stale_boundary_low`, `stale_boundary_high` | the stale rule starts at the lowest nonce itself, or two below it |
+| `ring_7`, `ring_9` | the nearest wrong ring sizes |
+| `auth_always_replay` | every AUTH after the first is refused |
+| `reject_counts` | a refused AUTH raises the counter |
+| `counter_stuck` | an accepted AUTH does not |
+| `touch_not_required`, `info_needs_touch` | touch is ignored for AUTH, or wanted for `GET_INFO` |
+| `replay_before_touch`, `cmd_before_crc` | wrong order of the checks |
+| `crc_not_checked`, `guard_not_checked`, `unknown_cmd_ok` | a check is missing |
+| `error_seq_zero` | error answers do not copy the sequence number |
+| `info_caps_missing` | `GET_INFO` leaves out the second capability byte |
+| `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
 
-The first 24 requests could not separate two wrong behaviours, so requests 25
-and 26 were appended after `AUTH_FRESH`:
+## The ARM-only mutants
 
-- `BAD_CRC_UNKNOWN_CMD` (request 25): command `0x7F` (unknown), nonce
-  `0x103`, challenge seed `0x23`, touch present, broken CRC; expected
-  `ERR_CRC` counter 15. Before it, `BAD_CRC_REPLAY` was a known `AUTH` with a
-  bad CRC and `UNKNOWN_CMD` had a valid CRC, so checking command before CRC
-  returned the same status on both. This row has both errors at once:
-  reference (CRC first) answers `ERR_CRC`; `cmd_before_crc` answers `ERR_CMD`;
-  `crc_not_checked` answers `ERR_CMD` as well (and also fails
-  `BAD_CRC_REPLAY`).
-- `RING_HOLDS_EIGHT` (request 26): replays `(nonce 0x104, challenge seed 0x24)`,
-  the pair of `AUTH_104`, with touch; expected `ERR_REPLAY` counter 15. On
-  paper, the accepted pairs in order are `AUTH_FIRST` `(0x100,0x20)`,
-  `AUTH_101`..`AUTH_103`, `LOW_NONCE_NOT_FULL` `(0x0FF,0x1F)`,
-  `NONCE_NEW_CHALLENGE` `(0x103,0x33)`, `NONCE_LAST_BYTE` `(0x103,0x23 with
-  last byte XOR 0x01)`, `AUTH_104`..`AUTH_109`, `STALE_BOUNDARY`
-  `(0x103,0x43)` and `AUTH_FRESH` `(0x10A,0x2A)`; every rejected request
-  leaves the ring alone. The reference's 8-entry ring holds the last 8 of
-  those: `AUTH_104` through `AUTH_FRESH`, including `(0x104,0x24)`. The
-  7-entry ring of `ring_7` holds only the last 7: `AUTH_105` through
-  `AUTH_FRESH`, so `(0x104,0x24)` has been dropped. The stale rule does not
-  rescue `ring_7`: the lowest stored nonce in both rings is `0x103` (from
-  `STALE_BOUNDARY`), and `0x104 < 0x103` is false, so the nonce is not stale.
-  Reference therefore answers `ERR_REPLAY`, while `ring_7` accepts `OK` with
-  counter 16 and fails the check. `seq_is_identity` (matches the HID sequence
-  only, and row 26 uses sequence 25 which no accepted row has) and
-  `reject_counts` (increments the counter on a rejected AUTH) also fail this
-  row.
+This scenario has no host suite that grades the participant's sources, so `#if
+defined(__arm__)` has nothing to fool today. The three `arm_*` patches keep it that way: they
+pass everything on the twin without `--arm`, and a run must fail them.
+
+## Not a mutant
+
+- `no_boot_line` (until yk12) left out the boot line. A printed line is no longer a check.
+- Loading the last valid slot instead of the highest counter is equivalent in this level: the
+  sector is compacted at boot and filled upwards, so the last valid record is the newest.
+  Level 4 (docs/LEVEL4.md) separates the two.
+- Saving after the answer instead of before it is not caught: the host cuts the power 1 s after
+  power-on, long after the answer. Level 4 cuts at the flash operation itself.
