@@ -47,10 +47,14 @@ IMAGE_STRIDE = 0x10000
 IMAGES = ("v1-a", "v1-b", "v2-a", "v2-b", "v2-bad")
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
-SECONDS = 120.0
-OFFER_START_MS = 5000
+SECONDS = 102.0
+OFFER_START_MS = 1000
 OFFER_PERIOD_MS = 4000
 IMAGE_SIZE = 32768
+# Raider n4 flash: the three attack images (sp11). Same addresses in the raider firmware.
+RAIDER_IMG_ADDRS = (0x08080000, 0x08090000, 0x080A0000)
+RAIDER_IMAGES = ("forged", "truncated", "v0-a")
+RAIDER_ROLE = 4
 CUT_A_PCT = 40
 CUT_B_DELAY_US = 0
 CUT_C_DELAY_US = 2000
@@ -506,7 +510,7 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
                  serial_execution: bool = True, slice_ms: float = 1.0,
                  hook_only: bool = False, reference: bool = False,
                  cut_a_pct: int = CUT_A_PCT, cut_b_delay_us: int = CUT_B_DELAY_US,
-                 cut_c_delay_us: int = CUT_C_DELAY_US) -> Resc:
+                 cut_c_delay_us: int = CUT_C_DELAY_US, raider: Path | None = None) -> Resc:
     out_dir.mkdir(parents=True, exist_ok=True)
     script = Resc()
     script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
@@ -548,7 +552,22 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
             script.raw(f"sysbus LoadBinary @{image_dir / 'v1-a.bin'} 0x08020000")
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {i + 1}")
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
+    if raider is not None:
+        script.mach_create("n4")
+        script.mach_set("n4")
+        script.platform(PLATFORM)
+        script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
+        script.load_elf(str(raider))
+        for name, addr in zip(RAIDER_IMAGES, RAIDER_IMG_ADDRS):
+            path = image_dir / f"{name}.bin"
+            if not path.is_file():
+                raise SystemExit(f"missing raider image {path}")
+            script.raw(f"sysbus LoadBinary @{path.resolve()} 0x{addr:08X}")
+        script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {RAIDER_ROLE}")
+        script.uart_file("usart2", str(out_dir / "n4.log"))
     conns = [("n3", "usart3")] + [(f"n{i}", "usart3") for i in range(stations)]
+    if raider is not None:
+        conns.append(("n4", "usart3"))
     script.uart_hub("radio", conns)
     script.raw("logLevel 3")
     script.quantum(quantum)
@@ -591,6 +610,8 @@ def main() -> int:
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--reference", action="store_true",
                     help="reference stations (bootloader ELF + v1-a slot image) and reference cuts")
+    ap.add_argument("--raider", type=Path, default=None,
+                    help="raider firmware ELF (n4 on the radio hub, sp11)")
     args = ap.parse_args()
     cut_a_pct, cut_b_delay_us, cut_c_delay_us = cut_params()
     if args.seconds <= 0:
@@ -598,6 +619,8 @@ def main() -> int:
     for name, path in (("--gateway", args.gateway), ("--station", args.station)):
         if not path.is_file():
             ap.error(f"{name}: no ELF at {path}")
+    if args.raider is not None and not args.raider.is_file():
+        ap.error(f"--raider: no ELF at {args.raider}")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out_dir.resolve()
     for name in ("driver.log", "flash.txt", "hook.log"):
@@ -606,7 +629,8 @@ def main() -> int:
                           out, args.stations, args.seconds, slice_ms=args.slice_ms,
                           hook_only=args.hook_only, reference=args.reference,
                           cut_a_pct=cut_a_pct, cut_b_delay_us=cut_b_delay_us,
-                          cut_c_delay_us=cut_c_delay_us)
+                          cut_c_delay_us=cut_c_delay_us,
+                          raider=args.raider.resolve() if args.raider is not None else None)
     path = script.write(out / "winter.resc")
     print(path)
     return 0

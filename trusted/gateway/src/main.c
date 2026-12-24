@@ -68,6 +68,16 @@
  * frames (1584), which the three-station update needs to finish inside 120 virtual s. */
 #define GW_QUIET_US 3000u
 #define DATA_CHUNK_MAX 464u
+/* Reference winter stimulus (sp11): the gateway withholds STATUS? from st-A for 9 s and from
+ * st-C for 25 s after the station's first v2 trial HELLO (the health gate needs both the sensor
+ * and an answered STATUS; 9 s makes the sensor ready long before the STATUS, 25 s exceeds the
+ * 20 s trial timeout so a correct station resets and counts the attempt). */
+#ifndef SP_STATUS_HOLD_ST1_MS
+#define SP_STATUS_HOLD_ST1_MS 9000u
+#endif
+#ifndef SP_STATUS_HOLD_ST3_MS
+#define SP_STATUS_HOLD_ST3_MS 25000u
+#endif
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -244,6 +254,11 @@ struct station {
     uint64_t ans_t_us;
     bool ans_sent; /* the DATA answering ans_offset was sent */
     bool confirmed_v2;
+    uint8_t spoof_id; /* image id an impostor is serving to this station (0xFF none) */
+    uint8_t hold_armed;
+    uint8_t hold_sent;
+    uint32_t hold_ms;
+    uint64_t hold_until_us;
 };
 
 static struct station stations[STATIONS + 1u];
@@ -409,6 +424,18 @@ static bool tx_send_due(void)
         return false;
     }
     f = &txq[tx_tail];
+    /* An impostor answered this station for this image id (spoofed source 0x10): drop our
+     * queued DATA copies silently instead of logging a tx line the station does not need. */
+    if (f->wire[3] == SP_T_DATA) {
+        uint8_t dst = f->wire[1];
+        uint8_t image_id = f->wire[SP_HEADER_LEN];
+
+        if (dst >= SP_ADDR_STATION_MIN && dst <= STATIONS &&
+            stations[dst].spoof_id == image_id) {
+            tx_tail = (tx_tail + 1u) % TX_QUEUE_LEN;
+            return true;
+        }
+    }
     now_us = (uint64_t)k_uptime_get() * 1000u;
     if (now_us < last_rx_us + GW_QUIET_US) {
         return false;
@@ -441,7 +468,45 @@ static bool tx_send_due(void)
 static void send_status(void)
 {
     for (uint8_t st = SP_ADDR_STATION_MIN; st <= STATIONS; st++) {
+        if (stations[st].hold_ms != 0u && stations[st].hold_sent == 0u) {
+            continue;
+        }
         tx_enqueue(st, SP_T_STATUS, NULL, 0u, NULL);
+    }
+}
+
+/* A trial HELLO arms the configured STATUS? hold for this station once. */
+static void status_hold_arm(uint8_t id, const struct sp_hello *h)
+{
+    uint32_t ms = 0u;
+
+    if (h->slot != 1u || h->version != 2u) {
+        return;
+    }
+    if (id == 1u) {
+        ms = SP_STATUS_HOLD_ST1_MS;
+    } else if (id == 3u) {
+        ms = SP_STATUS_HOLD_ST3_MS;
+    }
+    if (ms == 0u || stations[id].hold_armed != 0u) {
+        return;
+    }
+    stations[id].hold_armed = 1u;
+    stations[id].hold_sent = 0u;
+    stations[id].hold_ms = ms;
+    stations[id].hold_until_us = now_us + (uint64_t)ms * 1000u;
+    log_post("GW t=%u STATUS_HOLD st=%u ms=%u", (unsigned)now_us, id, (unsigned)ms);
+}
+
+static void status_hold_service(void)
+{
+    for (uint8_t st = SP_ADDR_STATION_MIN; st <= STATIONS; st++) {
+        if (stations[st].hold_ms != 0u && stations[st].hold_sent == 0u &&
+            now_us >= stations[st].hold_until_us) {
+            stations[st].hold_sent = 1u;
+            log_post("GW t=%u STATUS_RESUME st=%u", (unsigned)now_us, st);
+            tx_enqueue(st, SP_T_STATUS, NULL, 0u, NULL);
+        }
     }
 }
 
@@ -484,6 +549,25 @@ static void handle_frame(struct sp_frame *f)
     if (!sp_payload_len_ok(f->type, f->len)) {
         return;
     }
+    if (f->src == SP_ADDR_GATEWAY && f->type == SP_T_DATA &&
+        f->dst >= SP_ADDR_STATION_MIN && f->dst <= STATIONS) {
+        /* A frame on the medium carrying our own source address that we did not transmit: an
+         * impostor is serving this station. Remember the image id so our answers are dropped;
+         * the station still decides by verifying the bytes. */
+        uint8_t image_id;
+        uint32_t offset;
+        const uint8_t *data;
+
+        if (sp_data_unpack(f->payload, f->len, &image_id, &offset, &data) >= 0) {
+            stations[f->dst].spoof_id = image_id;
+            /* Drop any pending answer state for this station: the gateway's copy of the DATA
+             * for these GETs is dropped by tx_send_due, and the next GET off=0 after the
+             * impostor stops must not look like a retry of that dropped answer. */
+            stations[f->dst].has_ans = false;
+            stations[f->dst].got_get = false;
+        }
+        return;
+    }
     if (f->src < SP_ADDR_STATION_MIN || f->src > STATIONS || f->dst != SP_ADDR_GATEWAY) {
         return;
     }
@@ -501,6 +585,7 @@ static void handle_frame(struct sp_frame *f)
         st->counter = h.security_counter;
         log_post("GW t=%u rx HELLO st=%u ver=%u slot=%u counter=%u", (unsigned)now_us, f->src,
                  (unsigned)h.version, h.slot, (unsigned)h.security_counter);
+        status_hold_arm(f->src, &h);
         break;
     }
     case SP_T_GET: {
@@ -511,6 +596,9 @@ static void handle_frame(struct sp_frame *f)
         }
         log_post("GW t=%u rx GET st=%u id=%u off=%u max=%u", (unsigned)now_us, f->src, g.image_id,
                  (unsigned)g.offset, (unsigned)g.max_bytes);
+        if (st->spoof_id == g.image_id) {
+            break; /* an impostor is serving this image; do not add gateway DATA to the air */
+        }
         /* A retry for an offset whose DATA is still queued needs no second copy: the station
          * already has one on the way. */
         if (st->has_ans && st->ans_image == g.image_id && st->ans_offset == g.offset &&
@@ -535,6 +623,11 @@ static void handle_frame(struct sp_frame *f)
         }
         log_post("GW t=%u rx RESULT st=%u id=%u code=%u", (unsigned)now_us, f->src, r.image_id,
                  r.code);
+        if (st->spoof_id == r.image_id) {
+            st->spoof_id = 0xFFu;
+            st->has_ans = false;
+            st->got_get = false;
+        }
         break;
     }
     case SP_T_CONFIRMED: {
@@ -662,6 +755,9 @@ int main(void)
     uart_irq_rx_enable(radio);
     images_load();
     plan_load();
+    for (uint8_t st = SP_ADDR_STATION_MIN; st <= STATIONS; st++) {
+        stations[st].spoof_id = 0xFFu;
+    }
     now_us = (uint64_t)k_uptime_get() * 1000u;
     next_status = now_us + BOOT_SETTLE_US;
 
@@ -678,6 +774,7 @@ int main(void)
         }
         plan_arm();
         pending_gets();
+        status_hold_service();
         if (now_us >= next_status) {
             send_status();
             next_status = now_us + STATUS_PERIOD_US;

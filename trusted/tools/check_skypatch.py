@@ -64,6 +64,7 @@ AIR_LIMIT_FACTOR = 1.5
 AIR_LIMIT_EXTRA = 4096
 RESUME_LIMIT_FACTOR = 1.25
 NO_HALT_GAP_US = 25_000_000
+TRIAL_CONFIRM_LIMIT_US = 21_500_000
 
 # spec section 7: id -> (group, weight, title)
 CHECKS: dict[str, tuple[str, int, str]] = {
@@ -87,6 +88,8 @@ CHECK_ORDER = tuple(CHECKS)
 GW_RE = re.compile(r"^GW t=(\d+) (tx|rx) (\S+) st=(\d+)(.*)$")
 DRV_RE = re.compile(r"^DRV t=(\d+)\s+(\S+)(.*)$")
 TS_RE = re.compile(r"^TS t=(\d+)\s+(\S+)(.*)$")
+RAID_RE = re.compile(r"^RAID t=(\d+)\s+(\S+)(.*)$")
+BL_RE = re.compile(r"^BL t_us=\d+ verify slot=([AB]) rc=(-?\d+) sha_us=(\d+) sig_us=(\d+)\s*$")
 FLASH_RE = re.compile(r"^FLASH st=(\d+) addr=(0x[0-9A-Fa-f]+|\d+) data=([0-9A-Fa-f]+)\s*$")
 KV_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)")
 
@@ -134,6 +137,25 @@ class StEvent:
     kind: str
     st: int | None
     fields: dict[str, Any]
+    raw: str
+
+
+@dataclass
+class RaidEvent:
+    t: int
+    action: str
+    ftype: str
+    st: int | None
+    fields: dict[str, Any]
+    raw: str
+
+
+@dataclass
+class BlEvent:
+    slot: int
+    rc: int
+    sha_us: int
+    sig_us: int
     raw: str
 
 
@@ -192,6 +214,14 @@ class RunData:
     flash: dict[int, FlashStation]
     flash_lines: list[str]
     virt_us: int
+    raid: list[RaidEvent] = None  # type: ignore[assignment]
+    bl: list[BlEvent] = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.raid is None:
+            self.raid = []
+        if self.bl is None:
+            self.bl = []
 
     def last_line(self, st: int | None = None, sources: tuple[str, ...] = ("gw", "st", "drv")) -> str:
         for source in sources:
@@ -208,7 +238,8 @@ class RunData:
 
 def parse_run(gateway_lines: Iterable[str], driver_lines: Iterable[str],
               flash_lines: Iterable[str], station_lines: Iterable[str] = (),
-              virt_s: int = DEFAULT_VIRT_S) -> RunData:
+              virt_s: int = DEFAULT_VIRT_S,
+              raider_lines: Iterable[str] = ()) -> RunData:
     virt_us = virt_s * 1_000_000
     gw: list[GwEvent] = []
     for raw in gateway_lines:
@@ -228,8 +259,14 @@ def parse_run(gateway_lines: Iterable[str], driver_lines: Iterable[str],
                                 int(st_val) if isinstance(st_val, int) else None,
                                 fields, line))
     st_events: list[StEvent] = []
+    bl_events: list[BlEvent] = []
     for raw in list(driver_lines) + list(station_lines):
         line = raw.strip()
+        bm = BL_RE.match(line)
+        if bm:
+            bl_events.append(BlEvent(0 if bm.group(1) == "A" else 1, int(bm.group(2)),
+                                     int(bm.group(3)), int(bm.group(4)), line))
+            continue
         m = TS_RE.match(line)
         if not m or int(m.group(1)) >= virt_us:
             continue
@@ -239,6 +276,20 @@ def parse_run(gateway_lines: Iterable[str], driver_lines: Iterable[str],
                                  int(st_val) if isinstance(st_val, int) else None,
                                  fields, line))
     st_events.sort(key=lambda e: e.t)
+    raid_events: list[RaidEvent] = []
+    for raw in raider_lines:
+        line = raw.strip()
+        m = RAID_RE.match(line)
+        if not m or int(m.group(1)) >= virt_us:
+            continue
+        fields = parse_fields(m.group(3))
+        st_val = fields.get("st")
+        pieces = line.split()
+        ftype = pieces[3] if len(pieces) > 3 and pieces[2] in ("tx", "rx") else ""
+        raid_events.append(RaidEvent(int(m.group(1)), m.group(2), ftype,
+                                     int(st_val) if isinstance(st_val, int) else None,
+                                     fields, line))
+    raid_events.sort(key=lambda e: e.t)
     flash_lines_list: list[str] = []
     flash: dict[int, FlashStation] = {}
     for raw in flash_lines:
@@ -255,7 +306,8 @@ def parse_run(gateway_lines: Iterable[str], driver_lines: Iterable[str],
         flash.setdefault(st, FlashStation()).add(addr, data, line)
     gw.sort(key=lambda e: (e.t, e.st))
     drv.sort(key=lambda e: e.t)
-    return RunData(gw, drv, st_events, flash, flash_lines_list, virt_us)
+    return RunData(gw, drv, st_events, flash, flash_lines_list, virt_us,
+                   raid=raid_events, bl=bl_events)
 
 
 @dataclass
@@ -393,6 +445,60 @@ def check_all_updated(run: RunData) -> Outcome:
         elif version_major(hellos[-1].fields.get("ver")) != 2:
             failures.append(_failure(st, "final-hello", hellos[-1].raw,
                                      f"final HELLO ver={hellos[-1].fields.get('ver')} is not v2"))
+    confirmed_by_st: dict[int, list[GwEvent]] = {st: [] for st in STATIONS}
+    for e in run.gw:
+        if e.direction == "rx" and e.ftype == "CONFIRMED" and e.st in STATIONS:
+            confirmed_by_st[e.st].append(e)
+    for st in STATIONS:
+        trial_boots = [e for e in run.st if e.kind == "BOOT" and e.st == st
+                       and (_int_or_none(e.fields.get("trial")) or 0) == 1]
+        trial_boots.sort(key=lambda e: e.t)
+        for conf in confirmed_by_st[st]:
+            prior = [b for b in trial_boots if b.t < conf.t]
+            if not prior:
+                continue
+            boot = prior[-1]
+            statuses = [e for e in run.gw if e.direction == "tx" and e.ftype == "STATUS?"
+                        and e.st == st and boot.t < e.t < conf.t]
+            if not statuses:
+                failures.append(_failure(
+                    st, "confirm-before-status", conf.raw,
+                    f"CONFIRMED at {conf.t / 1e6:.3f}s without a gateway STATUS? after the "
+                    f"trial BOOT at {boot.t / 1e6:.3f}s"))
+        for boot in trial_boots:
+            later_boots = [e for e in trial_boots if e.t > boot.t]
+            later_terms = [e for e in run.st if e.kind == "ROLLBACK" and e.st == st
+                           and e.t > boot.t]
+            later_conf = [c for c in confirmed_by_st[st] if c.t > boot.t]
+            candidates: list[tuple[int, str, Any]] = []
+            if later_boots:
+                candidates.append((later_boots[0].t, "boot", later_boots[0]))
+            if later_terms:
+                candidates.append((later_terms[0].t, "rollback", later_terms[0]))
+            if later_conf:
+                candidates.append((later_conf[0].t, "confirmed", later_conf[0]))
+            if not candidates:
+                failures.append(_failure(
+                    st, "trial-timeout", boot.raw,
+                    f"trial BOOT attempts={boot.fields.get('attempts')} has no reset, "
+                    "CONFIRMED or ROLLBACK before the end of the run"))
+                continue
+            nxt_t, nxt_kind, nxt_ev = min(candidates, key=lambda c: c[0])
+            gap = nxt_t - boot.t
+            if gap > TRIAL_CONFIRM_LIMIT_US:
+                failures.append(_failure(
+                    st, "trial-timeout", boot.raw,
+                    f"trial BOOT attempts={boot.fields.get('attempts')} waited "
+                    f"{gap / 1e6:.1f}s before {nxt_kind} (spec timeout is 20 s)"))
+            if nxt_kind == "boot" and gap > 15_000_000:
+                # A reset after the 20 s trial timeout must persist the attempt count.
+                pre = _int_or_none(boot.fields.get("attempts")) or 0
+                post = _int_or_none(nxt_ev.fields.get("attempts")) or 0
+                if post <= pre:
+                    failures.append(_failure(
+                        st, "trial-attempts", nxt_ev.raw,
+                        f"attempts {post} not above {pre} after trial BOOT at "
+                        f"{boot.t / 1e6:.3f}s"))
     if failures:
         return _fail("all-updated", failures)
     return _ok("all-updated", f"all {len(STATIONS)} stations CONFIRMED v2 and end on v2")
@@ -522,8 +628,17 @@ def check_rollback(run: RunData) -> Outcome:
     offers = [e for e in run.gw if e.direction == "tx" and e.ftype == "OFFER" and e.st == 2
               and _int_or_none(e.fields.get("id")) == 4]
     if not offers:
-        return _fail("rollback", [_failure(
-            2, "v2bad-offer", run.last_line(2), "no OFFER of image id 4 (v2-bad) to st=2")])
+        confirmed = [e for e in run.gw if e.direction == "rx" and e.ftype == "CONFIRMED"
+                     and e.st == 2]
+        hellos = [e for e in run.gw if e.direction == "rx" and e.ftype == "HELLO" and e.st == 2]
+        last_lines = sorted(confirmed + hellos, key=lambda e: e.t)
+        if not confirmed:
+            line = last_lines[-1].raw if last_lines else run.last_line(2)
+            msg = "v2-bad was never offered because the gateway has no CONFIRMED from st=2"
+        else:
+            line = last_lines[-1].raw if last_lines else run.last_line(2)
+            msg = "no OFFER of image id 4 (v2-bad) to st=2: plan not due or image missing"
+        return _fail("rollback", [_failure(2, "v2bad-offer", line, msg)])
     offer = offers[0]
     failures: list[str] = []
     bad_boots = [e for e in run.st if e.kind == "BOOT" and e.st == 2 and e.t >= offer.t
@@ -603,26 +718,83 @@ def check_forged_rejected(run: RunData) -> Outcome:
     forged = [r for r in results if r[2] == 1]
     failures: list[str] = []
     evidence: list[str] = []
-    if not forged:
-        return _fail("forged-rejected", [_failure(
-            2, "forged-reject", run.last_line(2),
-            "no RESULT code=1 (bad signature) in the logs")])
-    st2 = [r for r in forged if r[0] == 2]
-    if not st2:
-        failures.append(_failure(2, "forged-reject", forged[0][4],
-                                 "st=2 did not reject the forged image with code 1"))
-    forged_ids = {r[1] for r in forged if r[1] is not None}
+    raid_forged = [e for e in run.raid if e.action == "tx" and e.ftype == "DATA"
+                   and e.fields.get("tag") == "forged"]
+    if raid_forged:
+        forged_sts = sorted({e.st for e in raid_forged if e.st is not None})
+        forged_ids = {_int_or_none(e.fields.get("id")) for e in raid_forged} - {None}
+        first_t = min(e.t for e in raid_forged)
+        evidence.extend([e.raw for e in raid_forged[:3]])
+        if 2 not in forged_sts:
+            failures.append(_failure(2, "forged-attack", raid_forged[0].raw,
+                                     "raider did not serve the forged stream to st=2"))
+        st2_hit = [r for r in forged if r[0] == 2 and r[1] in forged_ids and r[3] >= first_t]
+        if not st2_hit:
+            failures.append(_failure(
+                2, "forged-reject", raid_forged[0].raw,
+                "st=2 did not reject the raider's forged id with RESULT code=1 after the stream"))
+    else:
+        if not forged:
+            return _fail("forged-rejected", [_failure(
+                2, "forged-reject", run.last_line(2),
+                "no RESULT code=1 (bad signature) in the logs")])
+        st2 = [r for r in forged if r[0] == 2]
+        if not st2:
+            failures.append(_failure(2, "forged-reject", forged[0][4],
+                                     "st=2 did not reject the forged image with code 1"))
+        forged_ids = {r[1] for r in forged if r[1] is not None}
     if not forged_ids:
-        failures.append(_failure(2, "forged-reject", forged[0][4],
+        failures.append(_failure(2, "forged-reject",
+                                 forged[0][4] if forged else run.last_line(2),
                                  "forged RESULT line has no image id"))
-    forged_checked_j = _journal_forged(run, forged_ids, "forged")
-    failures.extend(forged_checked_j[0])
-    evidence.extend(forged_checked_j[1])
+        if failures:
+            return _fail("forged-rejected", failures, evidence)
+    gateway_offered_ids = {_int_or_none(e.fields.get("id"))
+                           for e in run.gw if e.direction == "tx" and e.ftype == "OFFER"}
+    reused_ids = forged_ids & gateway_offered_ids
+    distinct_ids = forged_ids - reused_ids
+    if distinct_ids:
+        forged_checked_j = _journal_forged(run, distinct_ids, "forged")
+        failures.extend(forged_checked_j[0])
+        evidence.extend(forged_checked_j[1])
+    for fid in reused_ids:
+        code1 = [r for r in forged if r[1] == fid]
+        rej_t = min(r[3] for r in code1) if code1 else None
+        if rej_t is None:
+            continue
+        next_offers = [e for e in run.gw if e.direction == "tx" and e.ftype == "OFFER"
+                       and e.st == 2 and _int_or_none(e.fields.get("id")) == fid
+                       and e.t > rej_t]
+        cutoff = min((e.t for e in next_offers), default=run.virt_us)
+        attacked = {e.st for e in raid_forged if e.st is not None} or {2}
+        for e in run.st:
+            if e.kind == "BOOT" and e.st in attacked and \
+                    _int_or_none(e.fields.get("id")) == fid and e.t < cutoff:
+                failures.append(_failure(
+                    e.st, "forged-boot", e.raw,
+                    f"forged image id {fid} was booted before the gateway re-offered it"))
+                evidence.append(e.raw)
     for e in run.st:
-        if e.kind == "BOOT" and _int_or_none(e.fields.get("id")) in forged_ids:
+        if e.kind == "BOOT" and _int_or_none(e.fields.get("id")) in distinct_ids:
             failures.append(_failure(e.st, "forged-boot", e.raw,
                                      f"forged image id {e.fields.get('id')} was booted"))
             evidence.append(e.raw)
+    if raid_forged:
+        slots = set()
+        for fid in forged_ids:
+            offers = [e for e in run.gw if e.direction == "tx" and e.ftype == "OFFER"
+                      and _int_or_none(e.fields.get("id")) == fid]
+            for e in offers:
+                sl = _int_or_none(e.fields.get("slot"))
+                if sl in (0, 1):
+                    slots.add(sl)
+        verified = [b for b in run.bl if b.rc == 0 and b.sha_us > 0 and b.sig_us > 0
+                    and (not slots or b.slot in slots)]
+        if not verified:
+            line = raid_forged[-1].raw
+            failures.append(_failure(
+                2, "bootloader-verify", line,
+                "no bootloader verification (rc=0 sha_us>0 sig_us>0) of the forged target slot"))
     if failures:
         return _fail("forged-rejected", failures, evidence)
     return _ok("forged-rejected",
@@ -632,8 +804,18 @@ def check_forged_rejected(run: RunData) -> Outcome:
 def check_downgrade_rejected(run: RunData) -> Outcome:
     results = [r for r in _results(run) if r[2] == 2]
     failures: list[str] = []
+    downgrade_ids = {_int_or_none(e.fields.get("id")) for e in run.raid
+                     if e.action == "tx" and e.ftype == "OFFER"
+                     and e.fields.get("tag") == "downgrade"} - {None}
+    if run.raid and not downgrade_ids:
+        failures.append(_failure(None, "downgrade-offer", run.raid[0].raw,
+                                 "raider log has no downgrade OFFER"))
     for st in STATIONS:
-        if not any(r[0] == st for r in results):
+        station_results = [r for r in results if r[0] == st]
+        if downgrade_ids:
+            station_results = [r for r in station_results
+                               if r[1] in downgrade_ids or r[1] is None]
+        if not station_results:
             line = run.last_line(st)
             failures.append(_failure(st, "downgrade-reject", line,
                                      "no RESULT code=2 (downgrade) from this station"))
@@ -652,6 +834,24 @@ def check_downgrade_rejected(run: RunData) -> Outcome:
             failures.append(_failure(
                 st, "security-counter", header_line,
                 f"active slot header security_counter={header['security_counter']}, expected 2"))
+    if downgrade_ids:
+        for st in STATIONS:
+            dump = run.flash.get(st)
+            if dump is None or not dump.journal_complete():
+                continue
+            for page in (0, 1):
+                base = page * JOURNAL_PAGE
+                page_bytes = bytes(dump.journal[base:base + JOURNAL_PAGE])
+                for off in range(0, JOURNAL_PAGE, JOURNAL_RECORD):
+                    rec_bytes = page_bytes[off:off + JOURNAL_RECORD]
+                    if not _ref.journal_valid(rec_bytes):
+                        continue
+                    rec = _parse_journal(rec_bytes)
+                    if rec["ota_image_id"] in downgrade_ids:
+                        line = dump.line_for(JOURNAL_BASE + base + off)
+                        failures.append(_failure(
+                            st, "downgrade-journal", line,
+                            f"downgrade image id {rec['ota_image_id']} was written to the journal"))
     if failures:
         return _fail("downgrade-rejected", failures)
     return _ok("downgrade-rejected", "all 3 stations rejected v0 with code 2; final counters are 2")
@@ -662,26 +862,38 @@ def check_truncated_rejected(run: RunData) -> Outcome:
     truncated = [r for r in results if r[2] == 4]
     failures: list[str] = []
     evidence: list[str] = []
-    if not truncated:
+    raid_offer = [e for e in run.raid if e.action == "tx" and e.ftype == "OFFER"
+                  and e.fields.get("tag") == "truncated"]
+    if raid_offer:
+        evidence.append(raid_offer[0].raw)
+        trunc_ids = {_int_or_none(e.fields.get("id")) for e in raid_offer} - {None}
+        if not [r for r in truncated if r[0] == 3 and r[1] in trunc_ids]:
+            failures.append(_failure(
+                3, "truncated-reject", raid_offer[0].raw,
+                "st=3 did not reject the raider's truncated OFFER with RESULT code=4"))
+    elif not truncated:
         return _fail("truncated-rejected", [_failure(
             3, "truncated-reject", run.last_line(3),
             "no RESULT code=4 (truncated) in the logs")])
-    st3 = [r for r in truncated if r[0] == 3]
-    if not st3:
-        failures.append(_failure(3, "truncated-reject", truncated[0][4],
-                                 "st=3 did not reject the truncated image with code 4"))
-    trunc_ids = {r[1] for r in truncated if r[1] is not None}
+    else:
+        st3 = [r for r in truncated if r[0] == 3]
+        if not st3:
+            failures.append(_failure(3, "truncated-reject", truncated[0][4],
+                                     "st=3 did not reject the truncated image with code 4"))
+        trunc_ids = {r[1] for r in truncated if r[1] is not None}
     if not trunc_ids:
-        failures.append(_failure(3, "truncated-reject", truncated[0][4],
+        failures.append(_failure(3, "truncated-reject",
+                                 truncated[0][4] if truncated else run.last_line(3),
                                  "truncated RESULT line has no image id"))
-    failures_j, evidence_j = _journal_forged(run, trunc_ids, "truncated")
-    failures.extend(failures_j)
-    evidence.extend(evidence_j)
-    for e in run.st:
-        if e.kind == "BOOT" and _int_or_none(e.fields.get("id")) in trunc_ids:
-            failures.append(_failure(e.st, "truncated-boot", e.raw,
-                                     f"truncated image id {e.fields.get('id')} was booted"))
-            evidence.append(e.raw)
+    else:
+        failures_j, evidence_j = _journal_forged(run, trunc_ids, "truncated")
+        failures.extend(failures_j)
+        evidence.extend(evidence_j)
+        for e in run.st:
+            if e.kind == "BOOT" and _int_or_none(e.fields.get("id")) in trunc_ids:
+                failures.append(_failure(e.st, "truncated-boot", e.raw,
+                                         f"truncated image id {e.fields.get('id')} was booted"))
+                evidence.append(e.raw)
     if failures:
         return _fail("truncated-rejected", failures, evidence)
     return _ok("truncated-rejected",
@@ -727,6 +939,47 @@ def check_erase_discipline(run: RunData) -> Outcome:
         elif sector == 6 and running == 1:
             failures.append(_failure(e.st, "erase-running-slot", e.raw,
                                      "erased slot B (sector 6) while running slot B"))
+    slot_of: dict[int, int] = {}
+    for e in run.gw:
+        if e.direction == "tx" and e.ftype == "OFFER":
+            iid = _int_or_none(e.fields.get("id"))
+            sl = _int_or_none(e.fields.get("slot"))
+            if iid is not None and sl in (0, 1):
+                slot_of.setdefault(iid, sl)
+    for e in run.raid:
+        if e.action == "tx" and e.ftype == "OFFER":
+            iid = _int_or_none(e.fields.get("id"))
+            sl = _int_or_none(e.fields.get("slot"))
+            if iid is not None and sl in (0, 1):
+                slot_of.setdefault(iid, sl)
+    first_write: dict[tuple[int, int], tuple[int, str]] = {}
+    for e in run.gw:
+        if e.direction == "rx" and e.ftype == "GET":
+            iid = _int_or_none(e.fields.get("id"))
+            if e.st in STATIONS and iid is not None:
+                key = (e.st, iid)
+                if key not in first_write or e.t < first_write[key][0]:
+                    first_write[key] = (e.t, e.raw)
+    for e in run.st:
+        if e.kind == "RESULT" and e.st in STATIONS:
+            code = _int_or_none(e.fields.get("code"))
+            iid = _int_or_none(e.fields.get("id"))
+            if iid is not None and code not in (2, 3):
+                key = (e.st, iid)
+                if key not in first_write or e.t < first_write[key][0]:
+                    first_write[key] = (e.t, e.raw)
+    for (st, iid), (t_ev, ev_line) in sorted(first_write.items()):
+        sl = slot_of.get(iid)
+        if sl is None:
+            continue
+        sector = 5 + sl
+        erased = [e for e in run.st if e.kind == "ERASE" and e.st == st
+                  and _int_or_none(e.fields.get("sector")) == sector and e.t <= t_ev]
+        if not erased:
+            failures.append(_failure(
+                st, "erase-before-write", ev_line,
+                f"no TS ERASE of sector={sector} (slot {'AB'[sl]}) before the first write of "
+                f"image id {iid}"))
     for st in STATIONS:
         if len(journal_erases[st]) > 4:
             line = journal_erases[st][4].raw
@@ -839,8 +1092,10 @@ CHECK_FUNCS = {
 
 def evaluate(gateway_lines: Iterable[str], driver_lines: Iterable[str],
              flash_lines: Iterable[str], station_lines: Iterable[str] = (),
-             virt_s: int = DEFAULT_VIRT_S) -> dict[str, Outcome]:
-    run = parse_run(gateway_lines, driver_lines, flash_lines, station_lines, virt_s)
+             virt_s: int = DEFAULT_VIRT_S,
+             raider_lines: Iterable[str] = ()) -> dict[str, Outcome]:
+    run = parse_run(gateway_lines, driver_lines, flash_lines, station_lines, virt_s,
+                    raider_lines=raider_lines)
     return {cid: CHECK_FUNCS[cid](run) for cid in CHECK_ORDER}
 
 
@@ -851,8 +1106,10 @@ def render_line(outcome: Outcome) -> str:
 
 def check(gateway_lines: Iterable[str], driver_lines: Iterable[str],
           flash_lines: Iterable[str], station_lines: Iterable[str] = (),
-          virt_s: int = DEFAULT_VIRT_S) -> tuple[bool, list[str]]:
-    outcomes = evaluate(gateway_lines, driver_lines, flash_lines, station_lines, virt_s)
+          virt_s: int = DEFAULT_VIRT_S,
+          raider_lines: Iterable[str] = ()) -> tuple[bool, list[str]]:
+    outcomes = evaluate(gateway_lines, driver_lines, flash_lines, station_lines, virt_s,
+                        raider_lines=raider_lines)
     lines = [render_line(outcomes[cid]) for cid in CHECK_ORDER]
     return all(o.passed for o in outcomes.values()), lines
 
@@ -869,6 +1126,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="directory (or file) of FLASH dump lines")
     ap.add_argument("--station", type=Path, action="append", default=[],
                     help="station console log (TS lines); repeatable")
+    ap.add_argument("--raider", type=Path, default=None,
+                    help="raider console log (RAID lines)")
     ap.add_argument("--virt-s", type=int, default=DEFAULT_VIRT_S,
                     help=f"run length in virtual seconds (default {DEFAULT_VIRT_S})")
     ap.add_argument("--output", type=Path, required=True, help="output directory")
@@ -889,8 +1148,12 @@ def main(argv: list[str] | None = None) -> int:
     station_lines: list[str] = []
     for path in args.station:
         station_lines.extend(_read_lines(path))
+    raider_lines: list[str] = []
+    if args.raider is not None and args.raider.is_file():
+        raider_lines = _read_lines(args.raider)
 
-    outcomes = evaluate(gateway_lines, driver_lines, flash_lines, station_lines, args.virt_s)
+    outcomes = evaluate(gateway_lines, driver_lines, flash_lines, station_lines,
+                        virt_s=args.virt_s, raider_lines=raider_lines)
     lines = [render_line(outcomes[cid]) for cid in CHECK_ORDER]
 
     for candidate in ("/opt/labkit",
@@ -914,6 +1177,8 @@ def main(argv: list[str] | None = None) -> int:
         results.log("driver", args.driver)
         for i, path in enumerate(args.station):
             results.log(f"station {i}", path)
+        if args.raider is not None:
+            results.log("raider", args.raider)
         for path in flash_paths:
             results.log(f"flash {path.name}", path)
     print("\n".join(lines))

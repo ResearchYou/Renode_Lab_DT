@@ -123,10 +123,9 @@ void radio_queue_frame(uint8_t dst, uint8_t type, const uint8_t *payload, size_t
             return; /* a queued answer wins over a HELLO */
         }
         if (tx_pending_type == SP_T_RESULT || tx_pending_type == SP_T_CONFIRMED) {
-            if (type == SP_T_RESULT || type == SP_T_CONFIRMED) {
-                return;
-            }
-            tx_pending = false;
+            /* A pending RESULT/CONFIRMED is never overwritten by a later GET: a downgrade or
+             * forged rejection answered during a download must leave the radio. */
+            return;
         } else if (tx_pending_type == SP_T_GET) {
             if (type == SP_T_RESULT || type == SP_T_CONFIRMED) {
                 tx_pending = false;

@@ -83,6 +83,7 @@ class Fixture:
         self.gw: list[str] = []
         self.drv: list[str] = []
         self.st: list[str] = []
+        self.raid: list[str] = []
         self.journals: dict[int, bytearray] = {
             st: _journal_blob({
                 0: _old_journal(),
@@ -143,7 +144,7 @@ class Fixture:
         for st in SK.STATIONS:
             st_lines.append(f"TS t=4000000 ERASE st={st} sector=1")
             st_lines.append(f"TS t=4100000 ERASE st={st} sector=2")
-            st_lines.append(f"TS t=5500000 ERASE st={st} sector=6")
+            st_lines.append(f"TS t=5050000 ERASE st={st} sector=6")
             st_lines.append(f"TS t=34000000 ERASE st={st} sector=1")
         # Gateway offers v2 (image 3, slot B) to all three at 5 s.
         for st in SK.STATIONS:
@@ -204,17 +205,28 @@ class Fixture:
         gw.append("GW t=47000000 rx CONFIRMED st=3 ver=131072 slot=1 id=3")
 
         # Downgrade attack at 85 s (code 2 everywhere) and truncated image to st=3 at 90 s.
+        st_lines.append("TS t=89900000 ERASE st=3 sector=5")
         for st in SK.STATIONS:
             gw.append(f"GW t=85100000 rx RESULT st={st} id={DOWNGRADE_ID} code=2")
         gw.append(f"GW t=90100000 rx RESULT st=3 id={TRUNCATED_ID} code=4")
+        self.raid = [
+            f"RAID t=15000000 tx DATA st=2 id={FORGED_ID} off=0 len=512 tag=forged",
+        ]
+        for st in SK.STATIONS:
+            self.raid.append(f"RAID t=85000000 tx OFFER st={st} ver=0 counter=0 "
+                             f"size={IMAGE_SIZE} slot=0 id={DOWNGRADE_ID} tag=downgrade")
+        self.raid.append(f"RAID t=90000000 tx OFFER st=3 ver=0 counter=2 "
+                         f"size={IMAGE_SIZE - 4096} slot=0 id={TRUNCATED_ID} tag=truncated")
 
         gw.sort(key=lambda line: int(line.split()[1].split("=")[1]))
         st_lines.sort(key=lambda line: int(line.split()[1].split("=")[1]))
+        st_lines.append("BL t_us=90000 verify slot=B rc=0 sha_us=16000 sig_us=73000")
         self.gw = gw
         self.st = st_lines
 
     def outcomes(self) -> dict[str, Any]:
-        return SK.evaluate(self.gw, self.drv, self.flash_lines(), self.st, virt_s=120)
+        return SK.evaluate(self.gw, self.drv, self.flash_lines(), self.st, virt_s=120,
+                           raider_lines=self.raid)
 
 
 def _failed(outcomes: dict[str, Any]) -> dict[str, Any]:
@@ -308,6 +320,7 @@ def test_fail_downgrade_rejected() -> None:
 def test_fail_truncated_rejected() -> None:
     fx = Fixture()
     fx.st.append(f"TS t=91000000 BOOT st=3 ver={V2} slot=1 trial=1 attempts=1 id={TRUNCATED_ID}")
+    fx.st.append(f"TS t=94000000 ROLLBACK st=3 from=1 to=0 ver={V1} attempts=1 id={TRUNCATED_ID}")
     _assert_only(fx, "truncated-rejected", "st=3", "truncated-boot")
 
 

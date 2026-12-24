@@ -42,7 +42,9 @@ PY
     sign v1-b 0x00010000 1 B "$KEY" "$TMP/b.bin"
     sign v2-b 0x00020000 2 B "$KEY" "$TMP/b.bin"
     sign v2-bad 0x00020000 2 A "$KEY" "$TMP/bad_a.bin"
-    sign forged 0x00020000 2 A "$KEY2" "$TMP/a.bin"
+    # The forged image targets slot B (st-B's inactive slot) with the slot B payload, so the
+    # only difference from the genuine v2-b image before the signature check is its signature.
+    sign forged 0x00020000 2 B "$KEY2" "$TMP/b.bin"
     rm -rf "$TMP"
 else
     sign() { # name version counter slot key [extra args...]
@@ -58,7 +60,7 @@ else
     sign v1-b 0x00010000 1 B "$KEY"
     sign v2-b 0x00020000 2 B "$KEY"
     sign v2-bad 0x00020000 2 A "$KEY" --marker bad
-    sign forged 0x00020000 2 A "$KEY2"
+    sign forged 0x00020000 2 B "$KEY2"
 fi
 head -c -4096 "$OUT/v2-a.bin" > "$OUT/truncated.bin"
 

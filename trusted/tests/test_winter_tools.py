@@ -57,7 +57,7 @@ def test_cut_params_from_environment() -> None:
 
 def test_plan_has_repeated_offers_for_resume() -> None:
     times = GEN.offer_times_ms(120.0)
-    assert times[0] == 5000
+    assert times[0] == 1000
     assert len(times) <= 31
     assert 41000 in times and 117000 in times
     assert all(b - a == 4000 for a, b in zip(times, times[1:]))
@@ -107,8 +107,15 @@ def test_driver_slice_and_hook_only_generation(tmp_path: Path) -> None:
     assert 'MON.Parse("machine Reset")' in hook_py
     assert "CUT_A_PCT = 40" in hook_py and "CUT_B_DELAY_US = 0" in hook_py
     assert "CUT_C_DELAY_US = 2000" in hook_py and "STEP_US = 5000" in hook_py
+    raider = tmp_path / "raider.elf"
+    raider.write_bytes(b"")
+    for name in ("forged", "truncated", "v0-a"):
+        (images / f"{name}.bin").write_bytes(b"\0" * 16)
     custom = GEN.build_script(gw, ts, images, tmp_path / "runc", 3, hook_only=True,
                               reference=True, cut_a_pct=97, cut_b_delay_us=900000,
-                              cut_c_delay_us=40000).text()
+                              cut_c_delay_us=40000, raider=raider).text()
     assert "CUT_A_PCT = 97" in custom and "CUT_B_DELAY_US = 900000" in custom
     assert "CUT_C_DELAY_US = 40000" in custom
+    assert 'mach create "n4"' in custom
+    assert 'connector Connect sysbus.usart3 radio' in custom
+    assert "sysbus WriteDoubleWord 0x080FC000 4" in custom
