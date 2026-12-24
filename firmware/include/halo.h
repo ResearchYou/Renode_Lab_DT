@@ -29,11 +29,20 @@
  * CRC-16/CCITT-FALSE over the 256 bytes of the parameter table followed by the 256 bytes of the
  * calibration table, each entry little-endian (64 uint32 entries per table).
  *
+ * cmd_count (HK) counts every executed command, also one refused with status 1 or 2.
+ *
  * Meteo snapshot: meteo_chk is the CRC-16 of meteo_seq, meteo_t_ms, pressure_pa, temp_cdeg
  * (12 bytes, HK layout) computed by the meteo task when it publishes. meteo_t_ms is the
  * firmware uptime at which the values were computed.
  *
  * Trace event (8 bytes): t_us u32, kind u8, thread u8, arg u16.
+ *
+ * LOG text: one character per logbook record, oldest first, over the last 512 records; `-`
+ * stands for a record not yet written. The character is alphabet[(code + tag) mod 64] with the
+ * alphabet 0-9 A-Z a-z + -, tag = 0, 3 or 6 (3 x (current meteo_seq mod 3)) and code =
+ *   meteo publication    meteo_seq mod 16
+ *   command              16 + 8 (op mod 8) + (id mod 8)
+ *   calibration done     60 + (uptime in ms / 10) mod 4
  */
 #ifndef HALO_H
 #define HALO_H

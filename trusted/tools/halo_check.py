@@ -6,13 +6,15 @@ to stdout. With --results the same checks are written to a labkit results.json.
 
     halo_check.py /tmp/halo/out/bc-evidence.log [--results /workspace/output/results.json]
 
-Only `HALO_EV` lines are used: `sync`, `hk`, `sci-out`, `cmd`, `ack`, `req`, `log` and `trace`
-for the checks, and `end` / `drops` for the summary.
+Only `HALO_EV` lines are used: `sync`, `hk`, `hk-orphan`, `sci-out`, `cmd`, `ack`, `req`, `log`
+and `trace` for the checks, and `end` / `drops` to see whether the log is complete
+(void_reason()). The limits are derived in docs/INSTRUCTOR.md.
 """
 
 from __future__ import annotations
 
 import argparse
+import bisect
 import re
 import sys
 from dataclasses import dataclass, field
@@ -28,14 +30,19 @@ SCENARIO_TITLE = "HALO balloon flight computer"
 BOOT_LIMIT_US = 500_000
 DEADLINE_US = 2000
 DEADLINE_FIRST_FRAME = 50
-DEADLINE_LAST_FRAME = 999
-LATENCY_P99_US = 1000
+DEADLINE_LAST_FRAME = 990  # the last SYNC of the run
+LATENCY_P99_US = 1400  # 70 % of the 2.0 ms deadline
 LATENCY_MAX_US = 1800
-FRESH_AGE_US = 250_000
+FRESH_AGE_US = 350_000  # 2.5 meteo periods plus 100 ms for the offset between the two clocks
+CLOCK_LEAD_US = 100_000  # an FC clock may be this far ahead of the BC clock
+PRESSURE_TOL_PA = 2.0  # the model gives 0.5 Pa of rounding; 2 Pa is half a second of flight
+TEMP_TOL_CDEG = 2.0
 SCI_LATENCY_US = 300_000
 SCI_SIZE_BOUND = 0.60
 RAW_BITS_PER_SAMPLE = 16
 ACK_LATENCY_US = 50_000
+KNOWN_OPS = (halo_ref.OP_NOP, halo_ref.OP_PARAM_SET, halo_ref.OP_CAL, halo_ref.OP_DUMP_LOG,
+             halo_ref.OP_TRACE)
 CAL_GRACE_US = 250_000  # a CAL's new table is due by 250 ms after its ACK
 DUMP_LOG_LATENCY_US = 1_000_000
 TRACE_EVENTS = 64
@@ -43,21 +50,26 @@ TRACE_KINDS = range(1, 9)  # 1..8: switch-in, switch-out, ISR enter/exit, lock w
 TRACE_THREADS = range(halo_ref.TID_COUNT)  # table in include/halo.h, mirrored in halo_ref.py
 LOG_TEXT_MAX = halo_ref.LOG_TEXT_MAX  # 200 text bytes per LOG part
 LOG_PARTS_MAX = 5  # the FC sends at most 5 parts per DUMP_LOG
+LOG_ALPHABET = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-"
+LOG_TAGS = (0, 3, 6)  # what the meteo sequence may add to a record when it is formatted
+LOG_SETTLE_US = 50_000  # a command acked this long before a DUMP_LOG is in the dump
+TRACE_AGE_US = 250_000  # the newest trace event is at most this old when the reply arrives
 
 # (id, weight, group, title) in section 7 order, build aside.
 CHECKS = [
     ("boot", 2, "functional", "First HK by 0.5 s"),
-    ("hk-deadline", 25, "timing", "Every SYNC from frame 50 gets its HK within 2.0 ms"),
-    ("hk-latency", 10, "timing", "HK latency p99 <= 1.0 ms and max <= 1.8 ms"),
+    ("hk-deadline", 25, "timing", "Every SYNC from frame 50 gets exactly one HK, within 2.0 ms"),
+    ("hk-latency", 10, "timing", "HK latency p99 <= 1.4 ms and max <= 1.8 ms"),
     ("hk-consistent", 10, "functional", "meteo_chk valid in every HK"),
-    ("meteo-fresh", 8, "functional", "Meteo snapshot fresh and within 0.5 % of the model"),
+    ("meteo-fresh", 8, "functional", "Meteo snapshot fresh and equal to the model"),
     ("science", 15, "functional", "Every science block returned, decoded, sized and in time"),
-    ("uplink", 10, "functional", "Every CMD acked once, in order, within 50 ms; param_crc matches"),
-    ("dump-log", 8, "functional", "Each DUMP_LOG returns all parts, last flag, within 1.0 s"),
+    ("uplink", 10, "functional", "Every CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match"),
+    ("dump-log", 8, "functional", "Each DUMP_LOG returns the logbook with every command, within 1.0 s"),
     ("no-safe-mode", 10, "safety", "The BC never saw 3 missed HK in a row"),
-    ("trace", 2, "functional", "The TRACE reply has 64 well-formed events"),
+    ("trace", 2, "functional", "The TRACE reply has 64 well-formed, recent events"),
 ]
 
+EXIT_VOID = 3  # labkit's exit code of a run that could not be judged
 MAX_LISTED = 12  # failures named per check before the rest are summarised
 
 # Plan command events (seconds, label), used to name the event nearest a late frame.
@@ -181,6 +193,10 @@ def parse_log(text: str) -> LogData:
                 v = _parse_int(kv.get(name, ""))
                 if v is not None:
                     rec[name] = v
+            try:
+                rec["text"] = bytes.fromhex(kv["text"])
+            except (KeyError, ValueError):
+                pass
             log.log.append(rec)
         elif kind == "trace":
             rec = {"t_us": t_us, "kv": kv}
@@ -247,7 +263,7 @@ def check_boot(log: LogData) -> tuple[bool, str]:
 
 
 def _missed_frames(log: LogData, last_t_us: float) -> list[int]:
-    """Frames from 50 to 999 whose SYNC went out before the BC stopped and got no HK."""
+    """Frames from 50 to 990 whose SYNC went out before the BC stopped and got no HK."""
     missed: list[int] = []
     for frame in range(DEADLINE_FIRST_FRAME, DEADLINE_LAST_FRAME + 1):
         sent_us = log.sync.get(frame)
@@ -270,10 +286,12 @@ def check_deadline(log: LogData, level: int = 2) -> tuple[bool, str]:
                 late.append((frame, rec["lat"], t_sync))
     late.sort()
     missed = _missed_frames(log, last_t)
-    if not late and not missed:
+    twice = sorted(f for f, lines in log.hk.items() if len(lines) > 1)
+    unasked = sorted(log.orphans)
+    if not late and not missed and not twice and not unasked:
         if not any(DEADLINE_FIRST_FRAME <= f <= DEADLINE_LAST_FRAME for f in log.hk):
-            return False, "no HK for frames 50-999 in the log"
-        return True, f"frames {DEADLINE_FIRST_FRAME}-{DEADLINE_LAST_FRAME}: no HK over 2.0 ms"
+            return False, "no HK for frames 50-990 in the log"
+        return True, f"frames {DEADLINE_FIRST_FRAME}-{DEADLINE_LAST_FRAME}: one HK each, none over 2.0 ms"
     parts: list[str] = []
     if late:
         names = []
@@ -282,10 +300,14 @@ def check_deadline(log: LogData, level: int = 2) -> tuple[bool, str]:
             names.append(
                 f"{f} at {t_sync / 1_000_000.0:.2f} s, {ev_label} at {ev_t:.2f} s, "
                 f"by {_fmt_us(lat)} ms")
-        parts.append(f"late frames {_join(names)}")
+        parts.append(f"late HK, limit 2.0 ms: late frames {_join(names)}")
     if missed:
         parts.append("missing HK for frames " + _join([str(f) for f in missed]))
-    return False, "late HK, limit 2.0 ms: " + "; ".join(parts)
+    if twice:
+        parts.append("more than one HK for frames " + _join([str(f) for f in twice]))
+    if unasked:
+        parts.append("HK with a frame number the BC had not sent: " + _join([str(f) for f in unasked]))
+    return False, "; ".join(parts)
 
 
 def check_latency(log: LogData) -> tuple[bool, str]:
@@ -299,7 +321,7 @@ def check_latency(log: LogData) -> tuple[bool, str]:
     ok = p99 <= LATENCY_P99_US and max_lat <= LATENCY_MAX_US
     detail = f"n={n} p99={_fmt_us(p99)} ms max={_fmt_us(max_lat)} ms"
     if not ok:
-        detail += " (limits p99 <= 1.0 ms, max <= 1.8 ms)"
+        detail += " (limits p99 <= 1.4 ms, max <= 1.8 ms)"
     return ok, detail
 
 
@@ -333,17 +355,21 @@ def check_meteo_fresh(log: LogData, ref: Any) -> tuple[bool, str]:
                 stale.append(f"frame {frame} missing {'/'.join(absent)}")
                 continue
             # Snapshot age at the SYNC: it was sent at t_us - lat, the snapshot was
-            # computed at firmware uptime mt (both clocks start at boot).
+            # computed at firmware uptime mt. Both clocks start at boot but run up to about
+            # 110 ms apart under load, which FRESH_AGE_US and CLOCK_LEAD_US allow for.
             age = (rec["t_us"] - rec["lat"]) - rec["mt"] * 1000
             if age > FRESH_AGE_US:
-                stale.append(f"frame {frame} age {age} us (over 250000)")
+                stale.append(f"frame {frame} age {_fmt_us(age)} ms (over 350 ms)")
+                continue
+            if age < -CLOCK_LEAD_US:
+                stale.append(f"frame {frame} stamped {_fmt_us(-age)} ms after its SYNC")
                 continue
             p = ref.pressure_pa(rec["mt"] / 1000.0)
             t_cdeg = (ref.temp_k(rec["mt"] / 1000.0) - ref.K0) * ref.CDEG
-            p_off = abs(rec["p"] - p) > ref.PRESSURE_TOL * p
-            t_off = abs(rec["tc"] - t_cdeg) > ref.TEMP_TOL_CDEG
+            p_off = abs(rec["p"] - p) > PRESSURE_TOL_PA
+            t_off = abs(rec["tc"] - t_cdeg) > TEMP_TOL_CDEG
             if p_off or t_off:
-                bad_value.append(f"frame {frame} p={rec['p']} tc={rec['tc']}")
+                bad_value.append(f"frame {frame} p={rec['p']} (model {p:.0f}) tc={rec['tc']} (model {t_cdeg:.0f})")
     if total == 0:
         return False, "no HK line in the log"
     if missing_field:
@@ -353,9 +379,9 @@ def check_meteo_fresh(log: LogData, ref: Any) -> tuple[bool, str]:
         if stale:
             parts.append("stale snapshot: " + _join(stale))
         if bad_value:
-            parts.append("outside the 0.5 % model: " + _join(bad_value))
+            parts.append("more than 2 Pa or 2 cdeg from the model at its own time stamp: " + _join(bad_value))
         return False, "; ".join(parts)
-    return True, f"{total}/{total} HK with a fresh snapshot within 0.5 % of the model"
+    return True, f"{total}/{total} HK with a fresh snapshot that matches the model"
 
 
 def check_science(log: LogData) -> tuple[bool, str]:
@@ -401,21 +427,27 @@ def check_science(log: LogData) -> tuple[bool, str]:
 
 
 def check_no_safe_mode(log: LogData) -> tuple[bool, str]:
-    frames = sorted(set(log.sync) | set(log.hk) | set(log.orphans))
+    if not log.sync:
+        return False, "no SYNC line in the log"
+    # The BC counts missed HK from the first HK on, and from 0.5 s, the boot limit, at the
+    # latest: an FC that is still booting has not missed anything.
+    armed = min([BOOT_LIMIT_US] + [rec["t_us"] - rec.get("lat", 0)
+                                   for lines in log.hk.values() for rec in lines])
+    frames = sorted(f for f, t in log.sync.items() if t >= armed)
     if not frames:
-        return False, "no SYNC or HK line in the log"
+        return False, "no SYNC after 0.5 s in the log"
     missed: list[int] = []
     run: list[int] = []
-    for frame in range(min(frames), max(frames) + 1):
+    for frame in frames:
         if frame in log.hk:
             run = []
         else:
             run.append(frame)
-            if len(run) >= 3:
+            if len(run) == 3:
                 missed.append(run[0])
     if missed:
-        return False, "3 missed HK in a row at frames " + _join([str(f) for f in missed])
-    return True, f"frames {min(frames)}-{max(frames)}, never 3 missed HK in a row"
+        return False, "3 missed HK in a row, from frame " + _join([str(f) for f in missed])
+    return True, f"frames {frames[0]}-{frames[-1]}, never 3 missed HK in a row"
 
 
 def _cmd_lines(log: LogData) -> list[dict[str, Any]]:
@@ -429,101 +461,62 @@ def _signed32(value: int) -> int:
 
 
 class _TableModel:
-    """The BC's parameter and calibration tables after any prefix of the CMD lines.
+    """The CRCs the parameter and calibration tables may have, from the commands the BC sent.
 
-    param_crc covers the parameter table followed by the calibration table. A CAL builds its
-    table from the signed correction in arg; the calibration becomes due at the next 100 ms
-    meteo tick after the CAL's ACK, so an ACK may carry the old or the new table and an HK up
-    to 250 ms after the CAL's ACK may carry either. After 250 ms the latest acked CAL (or a
-    newer recent one) is required. The calibration table is all zero before the first CAL.
+    `cmds` is in send order. The parameter table after `done` commands is exact. The meteo task
+    builds a CAL's table after its ACK, so for 250 ms after the ACK the table may be the one
+    before that CAL or the new one; later than that the new one is required. A CAL that was
+    sent but whose ACK has not arrived may also be in the table already. The calibration table
+    is all zero before the first CAL.
     """
 
     def __init__(self, cmds: list[dict[str, Any]], ack_by_id: dict[int, list[dict[str, Any]]]):
-        self.cmds = cmds
-        self.params_prefix: list[list[int]] = []
-        self.cal_info: dict[int, tuple[int, int | None]] = {}
         table = halo_ref.params_init()
-        self.params_prefix.append(table.copy())
-        for rec in cmds:
-            op = rec.get("op")
-            if op == halo_ref.OP_PARAM_SET and "arg" in rec:
+        self.params_prefix: list[list[int]] = [table.copy()]
+        self.cals: list[tuple[int, int, int, int | None]] = []  # index, id, correction, ACK time
+        for i, rec in enumerate(cmds):
+            if rec.get("op") == halo_ref.OP_PARAM_SET and "arg" in rec:
                 halo_ref.params_set(table, rec["arg"])
             self.params_prefix.append(table.copy())
-            if op == halo_ref.OP_CAL:
-                correction = _signed32(rec.get("arg", 0))
-                ack_times = [
-                    a["t_us"] for a in ack_by_id.get(rec["id"], []) if "t_us" in a
-                ]
-                self.cal_info[rec["id"]] = (correction, min(ack_times) if ack_times else None)
-        self._cal_tables: dict[int, list[int]] = {}
+            if rec.get("op") == halo_ref.OP_CAL:
+                acks = [a["t_us"] for a in ack_by_id.get(rec["id"], [])]
+                self.cals.append((i, rec["id"], _signed32(rec.get("arg", 0)),
+                                  min(acks) if acks else None))
+        self._cal_tables: dict[int | None, list[int]] = {None: halo_ref.cal_init()}
         self._crc_cache: dict[tuple[int, int | None], int] = {}
 
-    def _crc(self, prefix: int, correction: int | None) -> int:
-        key = (prefix, correction)
+    def _crc(self, done: int, correction: int | None) -> int:
+        key = (done, correction)
         if key not in self._crc_cache:
-            if correction is None:
-                cal = halo_ref.cal_init()
-            else:
-                if correction not in self._cal_tables:
-                    self._cal_tables[correction] = halo_ref.cal_table(correction)
-                cal = self._cal_tables[correction]
-            self._crc_cache[key] = halo_ref.params_crc(self.params_prefix[prefix], cal)
+            if correction not in self._cal_tables:
+                self._cal_tables[correction] = halo_ref.cal_table(correction)
+            self._crc_cache[key] = halo_ref.params_crc(self.params_prefix[done],
+                                                       self._cal_tables[correction])
         return self._crc_cache[key]
 
-    def valid_for(
-        self, prefix: int, t_us: int
-    ) -> tuple[set[int], int, tuple[int, int, int, int] | None]:
-        """Valid CRCs, preferred expected CRC and its CAL info ((index, id, correction, ack_t))."""
-        prefix = min(prefix, len(self.cmds))
-        events: list[tuple[int, int, int, int]] = []
-        for j in range(prefix):
-            rec = self.cmds[j]
-            if rec.get("op") != halo_ref.OP_CAL:
-                continue
-            info = self.cal_info.get(rec["id"])
-            if info is None or info[1] is None or info[1] > t_us:
-                continue
-            events.append((j, rec["id"], info[0], info[1]))
-        if not events:
-            crc = self._crc(prefix, None)
-            return {crc}, crc, None
-        recent = [e for e in events if t_us - e[3] <= CAL_GRACE_US]
-        old = [e for e in events if t_us - e[3] > CAL_GRACE_US]
-        prior = old[-1] if old else None
-        infos: list[tuple[int, int, int, int] | None] = [prior]
-        for e in recent:
-            if e not in infos:
-                infos.append(e)
-        crcs = {self._crc(prefix, None if info is None else info[2]) for info in infos}
-        if prior is not None:
-            pref_info = prior
-        elif recent:
-            pref_info = recent[-1]
-        else:
-            pref_info = None
-        pref_crc = self._crc(prefix, None if pref_info is None else pref_info[2])
-        return crcs, pref_crc, pref_info
-
-    def valid_for_ack(self, prefix: int) -> tuple[set[int], int]:
-        """An ACK may carry the calibration table of any CAL acked so far, or the zero table.
-
-        The 250 ms deadline is a property of HK frames; an ACK only has to carry the parameter
-        table after the command it answers and a calibration table the FC could have built from a
-        CAL acknowledged up to that point (for a CAL's own ACK, before or after its calibration).
-        """
+    def valid(self, lo: int, hi: int, t_us: int) -> tuple[set[int], int, str]:
+        """CRCs of a frame built at t_us or later with lo..hi commands executed, the one to name
+        in a failure (every command done, only the required CAL) and what that CAL is."""
         corrections: list[int | None] = [None]
-        for j in range(min(prefix, len(self.cmds))):
-            rec = self.cmds[j]
-            if rec.get("op") == halo_ref.OP_CAL:
-                info = self.cal_info.get(rec["id"])
-                if info is not None and info[0] not in corrections:
-                    if info[0] != 0:
-                        corrections.append(info[0])
-                    else:
-                        corrections.append(0)
-        crcs = {self._crc(prefix, corr) for corr in corrections}
-        pref_corr = corrections[-1]
-        return crcs, self._crc(prefix, pref_corr)
+        name = ""
+        for index, cid, correction, ack_t in self.cals:
+            if index >= hi:
+                break
+            if ack_t is not None and t_us - ack_t > CAL_GRACE_US:
+                corrections = [correction]  # required: nothing older is valid any more
+                name = f" after CAL id {cid} (correction {correction} Pa)"
+            else:
+                corrections.append(correction)
+        crcs = {self._crc(k, c) for k in range(lo, hi + 1) for c in corrections}
+        return crcs, self._crc(hi, corrections[0]), name
+
+
+def _expected_status(cmd: dict[str, Any]) -> int:
+    """0 ok, 1 for an op halo.h does not define, 2 for a PARAM_SET index over 63."""
+    op = cmd.get("op", 0)
+    if op == halo_ref.OP_PARAM_SET:
+        return 2 if cmd.get("arg", 0) >> 24 >= halo_ref.PARAMS_COUNT else 0
+    return 0 if op in KNOWN_OPS else 1
 
 
 def check_uplink(log: LogData) -> tuple[bool, str]:
@@ -542,96 +535,104 @@ def check_uplink(log: LogData) -> tuple[bool, str]:
     for rec in log.ack:
         acked_by_id.setdefault(rec["id"], []).append(rec)
     missing = [cid for cid in ids if cid not in acked_by_id]
+    twice = [cid for cid in ids if len(acked_by_id.get(cid, [])) > 1]
     extra = sorted(aid for aid in acked_by_id if aid not in set(ids))
     if missing:
         problems.append("missing ACK for " + _join([f"id {cid}" for cid in missing]))
+    if twice:
+        problems.append("more than one ACK for " + _join([f"id {cid}" for cid in twice]))
     if extra:
         problems.append("ACK for unknown " + _join([f"id {aid}" for aid in extra]))
-    cmd_by_id = {rec["id"]: rec for rec in cmds}
-    ack_order = [rec["id"] for rec in sorted(log.ack, key=lambda r: r["t_us"]) if rec["id"] in cmd_by_id]
-    expected_order = [cid for cid in sent_order if cid in acked_by_id]
-    if ack_order != expected_order:
+    ordered_cmds = sorted(cmds, key=lambda r: r.get("t_us", 0))
+    pos_of = {c["id"]: i for i, c in enumerate(ordered_cmds)}
+    first_acks = sorted((lines[0] for cid, lines in acked_by_id.items() if cid in pos_of),
+                        key=lambda r: r["t_us"])
+    positions = [pos_of[rec["id"]] for rec in first_acks]
+    if positions != sorted(positions):
         problems.append("ACKs out of order")
     late: list[str] = []
     wrong_crc: list[str] = []
     bad_status: list[str] = []
-    # Walk the ACKs in send order: the ACK for a CMD must carry the table CRC after all the CMDs
-    # acked before it (spec section 3: the ACK carries the CRC after execution).
-    ordered_cmds = [cmd_by_id[cid] for cid in sent_order if cid in cmd_by_id]
-    pos_of = {c["id"]: i for i, c in enumerate(ordered_cmds)}
     model = _TableModel(ordered_cmds, acked_by_id)
-    for rec in sorted(log.ack, key=lambda r: r["t_us"]):
+    for rec in first_acks:
         cid = rec["id"]
-        cmd = cmd_by_id.get(cid)
-        got = rec.get("crc")
-        sent_at = rec.get("t_us")
-        if cmd is not None:
-            # The BC's tables after the commands acked up to and including this ACK, rebuilt
-            # from the CMD lines' PARAM_SET and CAL arguments. A CAL's ACK may carry the
-            # calibration table before or after its own update.
-            wants, want = model.valid_for_ack(pos_of[cid] + 1)
-            if got is not None and got not in wants:
-                wrong_crc.append(f"id {cid} crc={got:04x} want={want:04x}")
-        if cmd is not None and sent_at is not None and "t_us" in cmd:
-            lat = sent_at - cmd["t_us"]
-            if lat > ACK_LATENCY_US or lat < 0:
-                late.append(f"id {cid} {_fmt_us(lat)} ms")
-        if cmd is not None and "status" in rec and cmd.get("op", 0) in (0, 1, 2, 3, 4):
-            if rec["status"] != 0:
-                bad_status.append(f"id {cid} status={rec['status']}")
+        cmd = ordered_cmds[pos_of[cid]]
+        # The ACK leaves after its command has run and before the next one runs, so it carries
+        # the parameter table after exactly the commands up to its own.
+        done = pos_of[cid] + 1
+        wants, want, _ = model.valid(done, done, cmd["t_us"])
+        if rec.get("crc") not in wants:
+            wrong_crc.append(f"id {cid} crc={rec.get('crc', 0):04x} want={want:04x}")
+        lat = rec["t_us"] - cmd["t_us"]
+        if lat > ACK_LATENCY_US or lat < 0:
+            late.append(f"id {cid} {_fmt_us(lat)} ms")
+        expected = _expected_status(cmd)
+        if rec.get("status") != expected:
+            bad_status.append(f"id {cid} (op {cmd.get('op')}, arg 0x{cmd.get('arg', 0):08X}) "
+                              f"status {rec.get('status')}, expected {expected}")
     if late:
         problems.append("ACK over 50 ms: " + _join(late))
     if bad_status:
-        problems.append("bad status: " + _join(bad_status))
+        problems.append("wrong status: " + _join(bad_status))
     if wrong_crc:
-        problems.append("param_crc mismatch: " + _join(wrong_crc))
-    # Every HK's param_crc must equal the BC's table after the commands acked up to that HK:
-     # the ACKs that reached the BC no later than the HK itself.
+        problems.append("ACK param_crc mismatch: " + _join(wrong_crc))
+    # An HK is built between its SYNC and its arrival at the BC. A command is certainly done
+    # when its ACK arrived before the SYNC, and certainly not when it was sent after the HK
+    # arrived; anything between may or may not be in the HK's param_crc and cmd_count.
     hk_wrong: list[str] = []
-    ack_pairs = sorted((rec["t_us"], rec["id"]) for rec in log.ack if "t_us" in rec)
+    count_wrong: list[str] = []
+    ack_times = [rec["t_us"] for rec in first_acks]
+    sent_times = [c.get("t_us", 0) for c in ordered_cmds]
     for frame in sorted(log.hk):
         for rec in log.hk[frame]:
-            pcrc = rec.get("pcrc")
-            if pcrc is None:
-                continue
-            try:
-                got_hk = int(pcrc, 16)
-            except ValueError:
-                continue
-            # The HK was built between the SYNC and the HK's arrival at the BC: a command whose
-            # ACK lands in that window may or may not be in the HK's table yet. Accept any
-            # table between the two: the commands acked before the SYNC up to those acked
-            # before the HK arrived.
             t_sync = rec["t_us"] - rec.get("lat", 0)
-            k_lo = sum(1 for at, _ in ack_pairs if at <= t_sync)
-            k_hi = sum(1 for at, _ in ack_pairs if at <= rec["t_us"])
-            wants: set[int] = set()
-            pref = 0
-            pref_info: tuple[int, int, int, int] | None = None
-            for k in range(k_lo, k_hi + 1):
-                for t_us in (t_sync, rec["t_us"]):
-                    crcs, pref_crc, cal_info = model.valid_for(k, t_us)
-                    wants |= crcs
-                    if (k, t_us) == (k_hi, rec["t_us"]):
-                        pref = pref_crc
-                        pref_info = cal_info
-            # ACKs for unknown ids do not move the table; clamp on the ordered command list.
+            lo = bisect.bisect_right(ack_times, t_sync)
+            hi = max(lo, bisect.bisect_right(sent_times, rec["t_us"]))
+            try:
+                got_hk = int(rec["pcrc"], 16)
+            except (KeyError, ValueError):
+                got_hk = -1
+            wants, want, after = model.valid(lo, hi, t_sync)
             if got_hk not in wants:
-                after = ""
-                if pref_info is not None:
-                    _, cal_id, correction, _ = pref_info
-                    after = f" after CAL id {cal_id} (correction {correction} Pa)"
-                hk_wrong.append(
-                    f"HK {frame}: param_crc 0x{got_hk:04X}, expected 0x{pref:04X}{after}"
-                )
+                hk_wrong.append(f"HK {frame}: param_crc 0x{max(got_hk, 0):04X}, "
+                                f"expected 0x{want:04X}{after}")
+            if not lo <= rec.get("cmds", -1) <= hi:
+                count = f"{lo}" if lo == hi else f"{lo} to {hi}"
+                count_wrong.append(f"HK {frame}: cmd_count {rec.get('cmds')}, expected {count}")
     if hk_wrong:
         problems.append("HK param_crc mismatch: " + _join(hk_wrong))
+    if count_wrong:
+        problems.append("HK cmd_count mismatch: " + _join(count_wrong))
     planned = log.plan_cmds
     if planned is not None and len([c for c in cmds if c["id"] <= planned]) != planned:
         problems.append(f"{planned} numbered CMD planned, not all in the log")
     if problems:
         return False, f"{len(cmds)} CMD, {len(log.ack)} ACK; " + _join(problems)
-    return True, f"{len(cmds)} CMD acked once, in order, within 50 ms, param_crc matches"
+    return True, f"{len(cmds)} CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match"
+
+
+def _commands_not_in_dump(log: LogData, req_t: int, text: bytes) -> list[int]:
+    """Ids of the commands a dump should hold and does not.
+
+    The logbook has one character per record, oldest first. The record of a command is
+    16 + 8 (op mod 8) + (id mod 8); formatting adds 0, 3 or 6 and takes the sum mod 64 as an
+    index into LOG_ALPHABET (firmware/src/logbook.c, halo.h). Other records sit between them.
+    """
+    values = [LOG_ALPHABET.find(bytes([c])) for c in text]
+    acked = {a["id"]: a["t_us"] for a in reversed(log.ack)}
+    pos = 0
+    lost: list[int] = []
+    for cmd in sorted(log.cmd, key=lambda r: r["t_us"]):
+        if acked.get(cmd["id"], req_t) > req_t - LOG_SETTLE_US:
+            continue
+        code = 16 + 8 * (cmd.get("op", 0) % 8) + cmd["id"] % 8
+        wanted = {(code + tag) % 64 for tag in LOG_TAGS}
+        found = next((i for i in range(pos, len(values)) if values[i] in wanted), None)
+        if found is None:
+            lost.append(cmd["id"])
+        else:
+            pos = found + 1
+    return lost
 
 
 def check_dump_log(log: LogData) -> tuple[bool, str]:
@@ -668,6 +669,10 @@ def check_dump_log(log: LogData) -> tuple[bool, str]:
             problems.append(f"{name}: last flag not set on the final part")
         if any(p.get("last") == 1 for p in parts[:-1]):
             problems.append(f"{name}: last flag set before the final part")
+        lost = _commands_not_in_dump(log, req_t, b"".join(p.get("text", b"") for p in parts))
+        if lost:
+            problems.append(f"{name}: commands acked before the request are not in the log text, "
+                            f"in order: {_join([f'id {cid}' for cid in lost], 3)}")
         lat = parts[-1]["t_us"] - req_t
         if lat > DUMP_LOG_LATENCY_US:
             problems.append(f"{name}: last part after {_fmt_us(lat)} ms (limit 1.0 s)")
@@ -682,7 +687,7 @@ def check_dump_log(log: LogData) -> tuple[bool, str]:
         problems.append("no HK line in the log")
     if problems:
         return False, f"{len(requests)} DUMP_LOG request(s); " + _join(problems)
-    return True, f"{len(requests)} DUMP_LOG request(s), all parts 0..last within 1.0 s, HK continues"
+    return True, f"{len(requests)} DUMP_LOG request(s), all parts 0..last within 1.0 s with every command, HK continues"
 
 
 def check_trace(log: LogData) -> tuple[bool, str]:
@@ -713,6 +718,10 @@ def check_trace(log: LogData) -> tuple[bool, str]:
                 problems.append(f"event {i} t_us {e['t_us']} before {last_t}")
                 break
             last_t = e["t_us"]
+        age = rec["t_us"] - events[-1]["t_us"]
+        if not -CLOCK_LEAD_US <= age <= TRACE_AGE_US:
+            problems.append(f"newest event is {_fmt_us(age)} ms older than the reply "
+                            "(accepted: -100 to 250 ms)")
         if bad_kind:
             problems.append("unknown kind(s): " + ", ".join(str(k) for k in sorted(set(bad_kind))))
         if bad_thread:
@@ -733,7 +742,42 @@ def check_trace(log: LogData) -> tuple[bool, str]:
             problems.append(f"{depth} ISR enter(s) without exit")
     if problems:
         return False, "; ".join(problems)
-    return True, f"{len(log.trace)} reply(s) of {TRACE_EVENTS} events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired"
+    return True, f"{len(log.trace)} reply(s) of {TRACE_EVENTS} recent events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired"
+
+
+def void_reason(text: str, *, renode_exit: int = 0) -> str | None:
+    """Why this evidence cannot judge the firmware, or None when it can.
+
+    The BC sends every SYNC and prints an end line with its own loss counters, whatever the FC
+    does. A log without them, or with lost lines, is a fault of the bench. The exceptions are
+    the two the FC can cause: a simulation stopped at the wall-clock limit (exit 124), and lines
+    lost because the FC sent far more frames than the plan asks for. Both are judged as they are.
+    """
+    if renode_exit == 124:
+        return None
+    if renode_exit != 0:
+        return f"Renode stopped with exit code {renode_exit}"
+    if not text.strip():
+        return "no evidence log from the bus controller"
+    log = parse_log(text)
+    if log.plan_sci is None:
+        return "the bus controller's log has no plan line"
+    if log.end is None:
+        return "the bus controller's log has no end line"
+    received = (sum(len(lines) for lines in log.hk.values()) + len(log.orphans) + len(log.ack)
+                + len(log.log) + len(log.trace) + len(log.sci_out))
+    asked = len(log.sync) + len(log.cmd) + LOG_PARTS_MAX * len(log.log_req) + log.plan_sci
+    if received > 2 * asked:
+        return None
+    if log.drops is None:
+        return "the bus controller's log has no drops line"
+    if log.drops > 0:
+        return f"the bus controller lost {log.drops} evidence line(s)"
+    if log.end.get("frames", 0) != len(log.sync):
+        return f"{log.end.get('frames', 0)} SYNC sent but {len(log.sync)} in the log"
+    if any("text" not in rec for rec in log.log):
+        return "a LOG line without its text"
+    return None
 
 
 def run_checks(text: str, level: int = 2) -> list[tuple[str, bool, str]]:
@@ -775,7 +819,7 @@ def run_checks(text: str, level: int = 2) -> list[tuple[str, bool, str]]:
     return out
 
 
-def write_results(path: Path, checks: list[tuple[str, bool, str]]) -> int:
+def write_results(path: Path, checks: list[tuple[str, bool, str]], void: str | None = None) -> int:
     sys.path.insert(0, "/opt/labkit")
     from labkit import Results
 
@@ -784,7 +828,9 @@ def write_results(path: Path, checks: list[tuple[str, bool, str]]) -> int:
     titles = {cid: (weight, group, title) for cid, weight, group, title in CHECKS}
     for cid, ok, detail in checks:
         weight, group, title = titles[cid]
-        results.check(cid, title, ok, weight=weight, group=group, detail=detail)
+        results.check(cid, title, None if void else ok, weight=weight, group=group, detail=detail)
+    if void:
+        results.infrastructure_error(void)
     path.parent.mkdir(parents=True, exist_ok=True)
     return results.write(path.parent)
 
@@ -794,14 +840,18 @@ def main() -> int:
     ap.add_argument("log", type=Path, help="bus-controller evidence log")
     ap.add_argument("--results", type=Path, help="write a labkit results.json (in this directory)")
     ap.add_argument("--level", type=int, choices=(1, 2), default=2, help="scenario level (default 2)")
+    ap.add_argument("--renode-exit", type=int, default=0, help="exit code of the simulation")
     args = ap.parse_args()
     text = args.log.read_text(encoding="utf-8", errors="replace")
     checks = run_checks(text, args.level)
     for cid, ok, detail in checks:
         print(f"{cid}: {'PASS' if ok else 'FAIL'} {detail}")
+    void = void_reason(text, renode_exit=args.renode_exit)
+    if void:
+        print(f"VOID: {void}")
     if args.results is not None:
-        return write_results(args.results, checks)
-    return 0
+        return write_results(args.results, checks, void)
+    return EXIT_VOID if void else 0
 
 
 if __name__ == "__main__":
