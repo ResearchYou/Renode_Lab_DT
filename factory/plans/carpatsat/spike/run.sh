@@ -1,0 +1,47 @@
+#!/bin/bash
+# Build the cs01 firmware, generate the LabSTMCAN Renode script and run 124 virtual seconds.
+set -u
+cd /work/p
+OUT=/tmp/cs_out
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+t0=$(date +%s.%N)
+west build -p always -b stm32f4_disco -d /tmp/b fw > /tmp/b.log 2>&1
+brc=$?
+if [ $brc -ne 0 ]; then
+  tail -40 /tmp/b.log
+  echo "@@BUILD_FAIL rc=$brc"
+  exit 1
+fi
+echo "== build ok"
+
+python3 gen_resc.py --elf /tmp/b/zephyr/zephyr.elf --out-dir "$OUT" \
+  --model /work/p/renode/LabSTMCAN.cs --seconds 124 > /tmp/gen.log 2>&1 || {
+  cat /tmp/gen.log
+  echo "@@GEN_FAIL"
+  exit 1
+}
+echo "== resc written"
+
+t1=$(date +%s.%N)
+timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/renode.log 2>&1 < /dev/null
+rc=$?
+t2=$(date +%s.%N)
+cp /tmp/renode.log "$OUT/renode.log"
+python3 - "$OUT/runmeta.json" "$rc" "$t0" "$t1" "$t2" <<'PYEOF'
+import json, sys
+out, rc, t0, t1, t2 = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
+with open(out, "w") as f:
+    json.dump({"rc": rc, "build_wall_s": round(t1 - t0, 3),
+               "renode_wall_s": round(t2 - t1, 3),
+               "total_wall_s": round(t2 - t0, 3)}, f)
+PYEOF
+echo "== renode rc=$rc $(cat "$OUT/runmeta.json")"
+grep -iE 'exception|error|could not|unhandled' /tmp/renode.log | grep -v WARNING | head -10
+python3 analyze.py "$OUT" > "$OUT/summary.txt" 2>&1 || true
+cat "$OUT/summary.txt"
+for n in bus radio obc; do
+  echo "-- $n tail"
+  tail -5 "$OUT/$n.log" 2>/dev/null
+done
+exit $rc
