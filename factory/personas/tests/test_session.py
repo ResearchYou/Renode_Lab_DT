@@ -81,10 +81,10 @@ def test_brief_contains_character_and_rules(agent) -> None:
     assert "**c**: a little" in brief
     assert "- Renode" in brief
     assert "600000 ms timeout" in brief and "`run-twin --last`" in brief
-    assert "about 10 changed code lines per 20-minute block" in brief
-    assert "change 20 lines costs 40 minutes" in brief
-    assert "hard allowance is 20 changed lines per block" in brief
-    assert "`typing-left` shows your changed lines so far" in brief
+    assert "about 10 typed lines (new or rewritten; deleting and moving code is free) per 20-minute block" in brief
+    assert "type 20 lines costs 40 minutes" in brief
+    assert "hard allowance is 20 typed lines per block" in brief
+    assert "`typing-left` shows your typed lines so far" in brief
     assert "at its end is rejected" in brief
     assert "there is no `./run-twin` file" in brief
     assert "End every block with `BLOCK DONE`" in brief
@@ -103,7 +103,7 @@ def test_changed_lines_counts_non_blank_diff(tmp_path: Path) -> None:
     (end_dir / "main.c").write_text("new one\n\nkeep\nadded\n   \n")
     (end_dir / "extra.c").write_text("fresh\n")
 
-    assert session.count_changed_lines(start_dir, end_dir) == 5
+    assert session.count_changed_lines(start_dir, end_dir) == 3
 
 
 def test_session_stops_when_passed(agent, tmp_path: Path) -> None:
@@ -228,7 +228,7 @@ def test_block_message_reports_the_clock_and_slow_typing() -> None:
     state["minutes_used"] = 82.0
     message = session.block_message(2, state, persona, {"lines_changed": 41, "minutes": 82.0})
     assert message.startswith("Block 2 starts at minute 82 of 120.")
-    assert "Typing 41 changed lines took you 82 minutes last block." in message
+    assert "Typing 41 typed lines took you 82 minutes last block." in message
     assert "Typing" not in session.block_message(3, state, persona, {"lines_changed": 9, "minutes": 20.0})
 
 
@@ -255,25 +255,26 @@ def test_launcher_gets_env_config_resume_and_block_minutes(agent, tmp_path: Path
 
 
 def test_typing_over_the_pace_costs_minutes_and_keeps_the_code(agent, tmp_path: Path) -> None:
-    # 14 lines in the file replace the 1 starter line: 15 changed lines, inside the 20-line
-    # allowance (pace 10) but over the pace, so the block costs 30 minutes and keeps the code.
+    # 14 lines in the file replace the 1 starter line (deleting it is free): 14 typed lines,
+    # inside the 20-line allowance (pace 10) but over the pace, so the block costs 28 minutes
+    # and keeps the code.
     result = agent([{"edit": 14}, {"journal": "I GIVE UP"}, {}])
 
     assert result.returncode == 0, result.stderr
     out = next((tmp_path / "sessions").iterdir())
     summary = json.loads((out / "private" / "summary.json").read_text())
     first = summary["blocks"][0]
-    assert first["lines_changed"] == 15 and first["minutes"] == 30.0
+    assert first["lines_changed"] == 14 and first["minutes"] == 28.0
     assert first["allowance"] == 20 and first["rejected"] is False
     main_c = (out / "workspace" / "firmware" / "main.c").read_text().splitlines()
-    assert main_c.count("/* changed */") == 14
+    assert len(main_c) == 14 and all(line.startswith("/* changed */") for line in main_c)
     message = (tmp_path / "events" / f"{out.name}-b02.message").read_text()
-    assert message.startswith("Block 2 starts at minute 30 of 120.")
-    assert "Typing 15 changed lines took you 30 minutes last block." in message
+    assert message.startswith("Block 2 starts at minute 28 of 120.")
+    assert "Typing 14 typed lines took you 28 minutes last block." in message
 
 
 def test_session_runs_out_of_time_from_typing(agent, tmp_path: Path) -> None:
-    # 15 changed lines cost 30 minutes, then 14 more each cost 28: 30+28*4 = 142 >= 2*60.
+    # 14 typed lines cost 28 minutes, then 14 more each cost 28: 28+28*4 = 140 >= 2*60.
     steps = [{"edit": 14}, {"edit": 28}, {"edit": 42}, {"edit": 56}, {"edit": 70}, {}]
     result = agent(steps, "--max-blocks", "0", "--session-minutes", "60")
 
@@ -292,7 +293,7 @@ def test_run_twin_allowed_while_the_typing_fits_the_session(agent, tmp_path: Pat
 
 
 def test_run_twin_refused_when_the_typing_used_up_the_session(agent, tmp_path: Path) -> None:
-    # 15 changed lines take 30 minutes, more than the 20-minute session left at factor 1.0;
+    # 14 typed lines take 28 minutes, more than the 20-minute session left at factor 1.0;
     # the block is inside the allowance, so the code stays.
     feedback = write_feedback(tmp_path)
     result = agent([{"edit": 14, "twin": True}, {"feedback": str(feedback)}],
@@ -307,8 +308,8 @@ def test_run_twin_refused_when_the_typing_used_up_the_session(agent, tmp_path: P
 
 
 def test_run_twin_allowed_past_budget_but_refused_past_overrun(agent, tmp_path: Path) -> None:
-    # budget 60, hard limit 120. Blocks 1-3 cost 30+28+28=86; block 4 types 14 more (28
-    # minutes) and runs at minute 114 (past the budget, inside the limit). Block 5's 28
+    # budget 60, hard limit 120. Blocks 1-3 cost 28+28+28=84; block 4 types 14 more (28
+    # minutes) and runs at minute 112 (past the budget, inside the limit). Block 5's 28
     # minutes would pass 120, so its run is refused.
     steps = [{"edit": 14}, {"edit": 28}, {"edit": 42}, {"edit": 56, "twin": True},
              {"edit": 70, "twin": True}, {}]
@@ -319,7 +320,7 @@ def test_run_twin_allowed_past_budget_but_refused_past_overrun(agent, tmp_path: 
     state = json.loads((out / "private" / "state.json").read_text())
     persona_runs = [run for run in state["runs"] if not run.get("final_auto")]
     assert state["time_refusals"] == 1 and len(persona_runs) == 1
-    assert persona_runs[0]["minute"] == 114.0
+    assert persona_runs[0]["minute"] == 112.0
     assert (out / "workspace" / "firmware" / "main.c").read_text().count("/* changed */") == 70
 
 
@@ -337,7 +338,7 @@ def test_session_minutes_and_block_length_scale_the_pace(agent, tmp_path: Path) 
     assert state["minutes_budget"] == 480
     assert state["pace_lines"] == 20  # 10 lines per 20 minutes -> 20 per 40-minute block
     assert "- 480 minutes of the character's time; a block normally takes 40 minutes." in brief
-    assert "about 20 changed code lines per 40-minute block" in brief
+    assert "about 20 typed lines (new or rewritten; deleting and moving code is free) per 40-minute block" in brief
 
 
 def test_brief_offers_check_only_when_the_lab_defines_it(agent, tmp_path: Path) -> None:
@@ -365,8 +366,9 @@ def test_block_message_states_the_pace() -> None:
     state = {"minutes_used": 40.0, "minutes_budget": 480, "runs_left": 6, "hints_left": 3,
              "block_minutes": 40, "pace_lines": 20}
     message = session.block_message(2, state, persona, None)
-    assert "At your pace about 20 changed lines fit in this 40-minute block." in message
-    assert "The hard allowance is 40 changed lines." in message
+    assert ("At your pace about 20 typed lines (new or rewritten; deleting and moving code is free) "
+            "fit in this 40-minute block.") in message
+    assert "The hard allowance is 40 typed lines." in message
 
 
 def test_block_message_after_a_rejected_block_says_what_happened() -> None:
@@ -376,18 +378,18 @@ def test_block_message_after_a_rejected_block_says_what_happened() -> None:
     previous = {"lines_changed": 31, "minutes": 20.0, "allowance": 20, "rejected": True}
     message = session.block_message(2, state, persona, previous)
     assert "Last block was rejected" in message
-    assert "you changed 31 lines, over the allowance of 20" in message
+    assert "you typed 31 lines, over the allowance of 20" in message
     assert "restored to how it was at the start of that block" in message
     assert "a copy of what you wrote was kept" in message
     assert "charged its planned 20 minutes" in message
     assert "your journal was kept" in message
-    assert "This block's allowance is 20 changed lines." in message
+    assert "This block's allowance is 20 typed lines." in message
 
 
 def test_rejected_block_restores_firmware_keeps_copy_and_journal(agent, tmp_path: Path) -> None:
     feedback = write_feedback(tmp_path)
-    # 30 lines replace the 1 starter line: 31 changed lines, 11 over the 20-line allowance
-    # (pace 10). The run is refused inside the block and the block is rejected at its end.
+    # 30 lines replace the 1 starter line (deleting it is free): 30 typed lines, 10 over the
+    # 20-line allowance (pace 10). The run is refused inside the block and rejected at its end.
     steps = [{"edit": 30, "twin": True, "journal": "my whole solution"},
              {"journal": "I GIVE UP"}, {"feedback": str(feedback)}]
     result = agent(steps)
@@ -397,7 +399,7 @@ def test_rejected_block_restores_firmware_keeps_copy_and_journal(agent, tmp_path
     summary = json.loads((out / "private" / "summary.json").read_text())
     first = summary["blocks"][0]
     assert first["rejected"] is True
-    assert first["lines_changed"] == 31 and first["allowance"] == 20 and first["minutes"] == 20.0
+    assert first["lines_changed"] == 30 and first["allowance"] == 20 and first["minutes"] == 20.0
     assert first["runs"] == 0
     assert summary["blocks_rejected"] == 1
     assert summary["runs"] == []
@@ -408,8 +410,8 @@ def test_rejected_block_restores_firmware_keeps_copy_and_journal(agent, tmp_path
     assert "my whole solution" in (out / "workspace" / "journal.md").read_text()
     # The next block's opening message says what happened and states the allowance.
     message = (tmp_path / "events" / f"{out.name}-b02.message").read_text()
-    assert "Last block was rejected: you changed 31 lines, over the allowance of 20." in message
-    assert "This block's allowance is 20 changed lines." in message
+    assert "Last block was rejected: you typed 30 lines, over the allowance of 20." in message
+    assert "This block's allowance is 20 typed lines." in message
     copied = json.loads((tmp_path / "results" / out.name / "summary.json").read_text())
     assert copied["blocks_rejected"] == 1
 
@@ -424,7 +426,7 @@ def test_rejected_block_does_not_change_a_no_pace_session(agent, tmp_path: Path)
     out = next((tmp_path / "sessions").iterdir())
     summary = json.loads((out / "private" / "summary.json").read_text())
     first = summary["blocks"][0]
-    assert first["lines_changed"] == 41 and first["minutes"] == 20.0
+    assert first["lines_changed"] == 40 and first["minutes"] == 20.0
     assert "rejected" not in first and "allowance" not in first
     assert summary["blocks_rejected"] == 0
     assert (out / "workspace" / "firmware" / "main.c").read_text().count("/* changed */") == 40
@@ -460,7 +462,7 @@ def test_passes_inside_budget_records_new_fields(agent, tmp_path: Path) -> None:
 def test_passes_at_1_4_times_the_budget_is_not_in_budget(agent, tmp_path: Path) -> None:
     feedback = write_feedback(tmp_path)
 
-    # 15 + 17 + 17 + 17 + 18 = 84 changed lines at 10 per 20 minutes: 168 minutes = 1.4 *
+    # 14 + 17 + 17 + 17 + 18 = 83 typed lines at 10 per 20 minutes: 166 minutes = 1.38 *
     # 120, every block inside the 20-line allowance.
     steps = [{"edit": 14}, {"edit": 31}, {"edit": 48}, {"edit": 65},
              {"edit": 83, "twin": True, "pass": True}, {"feedback": str(feedback)}]
@@ -470,10 +472,10 @@ def test_passes_at_1_4_times_the_budget_is_not_in_budget(agent, tmp_path: Path) 
     summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
     assert summary["passed"] is True and summary["end_reason"] == "passed"
     assert summary["passed_in_budget"] is False
-    assert summary["minutes_at_pass"] == 168.0
+    assert summary["minutes_at_pass"] == 166.0
     assert summary["minutes_budget"] == 120
-    assert summary["overrun_minutes"] == 48.0
-    assert summary["runs"][0]["minute"] == 168.0
+    assert summary["overrun_minutes"] == 46.0
+    assert summary["runs"][0]["minute"] == 166.0
 
 
 def test_overrun_factor_one_keeps_todays_stop_at_the_budget(agent, tmp_path: Path) -> None:
@@ -521,8 +523,8 @@ def test_block_message_tells_the_truth_past_the_budget() -> None:
 
 def test_overrun_limit_with_changed_code_runs_once_automatically(agent, tmp_path: Path) -> None:
     feedback = write_feedback(tmp_path)
-    # 15 changed lines cost 30 minutes, then 14 more per block cost 28: after 8 blocks
-    # 30 + 7*28 = 226, block 9 adds 28 -> 254 > 2 * 120, no twin run at all.
+    # 14 typed lines cost 28 minutes, then 14 more per block cost 28: after 8 blocks
+    # 28 + 7*28 = 224, block 9 adds 28 -> 252 > 2 * 120, no twin run at all.
     steps = [{"edit": 14 + 14 * i} for i in range(9)] + [{"feedback": str(feedback)}]
     result = agent(steps, "--max-blocks", "0", "--session-minutes", "120")
 
@@ -531,9 +533,9 @@ def test_overrun_limit_with_changed_code_runs_once_automatically(agent, tmp_path
     summary = json.loads((out / "private" / "summary.json").read_text())
     assert summary["end_reason"] == "out_of_overrun"
     assert summary["passed"] is False and summary["minutes_at_pass"] is None
-    assert summary["overrun_minutes"] == 134.0
+    assert summary["overrun_minutes"] == 132.0
     [run] = summary["runs"]
-    assert run["final_auto"] is True and run["minute"] == 254.0 and run["passed"] is False
+    assert run["final_auto"] is True and run["minute"] == 252.0 and run["passed"] is False
     state = json.loads((out / "private" / "state.json").read_text())
     assert state["runs_left"] == 6 and state["block_runs"] == 0  # not counted against the persona
     assert len(state["runs"]) == 1
@@ -541,8 +543,8 @@ def test_overrun_limit_with_changed_code_runs_once_automatically(agent, tmp_path
 
 def test_auto_final_run_is_skipped_when_firmware_is_unchanged(agent, tmp_path: Path) -> None:
     feedback = write_feedback(tmp_path)
-    # Block 1 changes 15 lines (30 minutes) and runs it; blocks 2-12 add 20 minutes each
-    # to 250 >= 240 without another edit, so the last run already has the final code.
+    # Block 1 types 14 lines (28 minutes) and runs it; blocks 2-12 add 20 minutes each
+    # to 248 >= 240 without another edit, so the last run already has the final code.
     steps = [{"edit": 14, "twin": True}] + [{} for _ in range(11)] + [{"feedback": str(feedback)}]
     result = agent(steps, "--max-blocks", "0", "--session-minutes", "120")
 
@@ -568,7 +570,7 @@ def test_queue_wait_is_recorded_and_not_charged_to_minutes(agent, tmp_path: Path
 
 def test_resume_past_the_budget_keeps_the_new_fields(agent, tmp_path: Path) -> None:
     feedback = write_feedback(tmp_path)
-    # 15 (+30), 17 (+34), 19 (+38), 20 (+40) changed lines = 142 minutes, all inside the
+    # 14 (+28), 17 (+34), 19 (+38), 20 (+40) typed lines = 140 minutes, all inside the
     # 20-line allowance; block 4 is cut off and charged on resume, then block 5 passes.
     steps = [{"edit": 14}, {"edit": 31}, {"edit": 50}, {"edit": 70, "kill_driver": True},
              {"twin": True, "pass": True}, {"feedback": str(feedback)}]
@@ -582,11 +584,11 @@ def test_resume_past_the_budget_keeps_the_new_fields(agent, tmp_path: Path) -> N
     summary = json.loads((session_dir / "private" / "summary.json").read_text())
     assert summary["end_reason"] == "passed" and summary["passed"] is True
     assert summary["minutes_budget"] == 120 and summary["passed_in_budget"] is False
-    assert summary["minutes_at_pass"] == 142.0
-    assert summary["overrun_minutes"] == 42.0
-    assert summary["runs"][0]["minute"] == 142.0
+    assert summary["minutes_at_pass"] == 140.0
+    assert summary["overrun_minutes"] == 40.0
+    assert summary["runs"][0]["minute"] == 140.0
     message = (tmp_path / "events" / f"{session_dir.name}-b05.message").read_text()
-    assert "You are 22 minutes past the planned 120." in message
+    assert "You are 20 minutes past the planned 120." in message
 
 
 def test_dry_run_records_overrun_factor_and_block_ceiling(agent, tmp_path: Path) -> None:
