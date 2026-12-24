@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).resolve().parent.parent / "run_plc.sh"
 
@@ -31,3 +34,21 @@ def test_node_wipes_the_work_directory_and_keeps_it_from_others(tmp_path: Path) 
 def test_run_without_an_elf_is_a_platform_failure(tmp_path: Path) -> None:
     done = subprocess.run(["bash", str(SCRIPT), "run", "full", "30", str(tmp_path / "plc")], capture_output=True, text=True)
     assert done.returncode == 3 and "no PLC ELF" in (tmp_path / "plc.platform_error").read_text()
+
+
+@pytest.mark.parametrize("switch, lines", [({}, 0), ({"AQL_ADVANCE_IMMEDIATELY": "0"}, 0), ({"AQL_ADVANCE_IMMEDIATELY": "1"}, 1)])
+def test_real_time_is_let_go_only_by_the_switch(tmp_path: Path, switch: dict[str, str], lines: int) -> None:
+    kits = [path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path, "labkit/resc.py").is_file()]
+    if not kits:
+        pytest.skip("no labkit on this host")
+    (tmp_path / "bin").mkdir()
+    renode = tmp_path / "bin/renode"
+    renode.write_text("#!/bin/sh\nexit 1\n")  # the script is written before Renode starts
+    renode.chmod(0o755)
+    work = tmp_path / "plc"
+    (work / "field_node/build/zephyr").mkdir(parents=True)
+    (work / "field_node/build/zephyr/zephyr.elf").write_bytes(b"\x7fELF")
+    (work / "plc.elf").write_bytes(b"\x7fELF")
+    env = {"PATH": f"{tmp_path}/bin:{os.environ['PATH']}", "PYTHONPATH": str(kits[0]), "PYTHONDONTWRITEBYTECODE": "1", **switch}
+    subprocess.run(["bash", str(SCRIPT), "run", "full", "30", str(work)], env=env, capture_output=True)
+    assert (work / "dump/aqualine.resc").read_text().count("SetGlobalAdvanceImmediately") == lines

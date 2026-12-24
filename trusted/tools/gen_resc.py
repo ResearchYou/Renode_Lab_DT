@@ -47,7 +47,8 @@ def draw_word(level0_mm: int, storm_ms: int) -> int:
 
 
 def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Path,
-                 phase_ms: int = 0, level0_mm: int = LEVEL0_MM, storm_ms: int = STORM_MS) -> Resc:
+                 phase_ms: int = 0, level0_mm: int = LEVEL0_MM, storm_ms: int = STORM_MS,
+                 advance_immediately: bool = False) -> Resc:
     script = Resc()
     script.comment(f"AquaLine smoke run, faults {faults}, {seconds} virtual seconds, phase {phase_ms} ms, "
                    f"level {level0_mm} mm, storm at {storm_ms} ms")
@@ -76,6 +77,9 @@ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Pa
     script.raw("logLevel 3")
     script.quantum(QUANTUM_S)
     script.serial_execution()
+    if advance_immediately:
+        # do not hold virtual time to real time; not yet shown to leave the logs as they are
+        script.raw("emulation SetGlobalAdvanceImmediately true")
     script.run_for(seconds)
     script.quit()
     return script
@@ -93,6 +97,8 @@ def main() -> int:
     parser.add_argument("--level0-mm", type=int, default=LEVEL0_MM, help="tank level at the start (1440..1560)")
     parser.add_argument("--storm-ms", type=int, default=STORM_MS,
                         help="plant time at which the turbidity passes 4.00 NTU (17100..18600)")
+    parser.add_argument("--advance-immediately", action="store_true",
+                        help="let virtual time run ahead of real time (default: off, unproven for six machines)")
     args = parser.parse_args()
 
     for name, path in (("--plc", args.plc), ("--node", args.node)):
@@ -111,7 +117,8 @@ def main() -> int:
     # output paths are absolute: Renode resolves relative ones against its own cwd
     script_dir = args.out_dir.resolve()
     path = build_script(args.plc.resolve(), args.node.resolve(), args.faults, args.seconds,
-                        script_dir, args.phase_ms, args.level0_mm, args.storm_ms).write(script_dir / "aqualine.resc")
+                        script_dir, args.phase_ms, args.level0_mm, args.storm_ms,
+                        args.advance_immediately).write(script_dir / "aqualine.resc")
     print(path)
     return 0
 

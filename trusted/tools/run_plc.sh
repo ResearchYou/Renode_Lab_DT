@@ -50,10 +50,14 @@ run_renode() {
     esac
     [ -f "$WORK/plc.elf" ] || platform_error "there is no PLC ELF to run"
     mkdir -p "$WORK/dump"
+    # AQL_ADVANCE_IMMEDIATELY=1 (environment of the container, never seen by the participant's code):
+    # Renode does not wait for real time. Off until a run shows the same logs with it.
+    local fast=()
+    [ "${AQL_ADVANCE_IMMEDIATELY:-0}" = 1 ] && fast=(--advance-immediately)
     "$TOOLS/gen_resc.py" --plc "$WORK/plc.elf" \
         --node "$WORK/field_node/build/zephyr/zephyr.elf" --faults "$FAULTS" --seconds "$SECONDS_RUN" \
         --phase-ms "${AQL_PHASE_MS:-0}" --level0-mm "${AQL_LEVEL0_MM:-1500}" --storm-ms "${AQL_STORM_MS:-18100}" \
-        --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
+        "${fast[@]}" --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
 
     set +e
     timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \
