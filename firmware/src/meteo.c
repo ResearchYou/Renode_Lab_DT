@@ -37,28 +37,36 @@ void meteo_request_cal(int32_t correction)
 
 /* Rebuild the 64-point calibration table
  *   cal[i] = floor(5474.889 * (216.65 / T)^34.1632 + 0.5) + correction, T = 216.65 + 0.25 i
- * (halo.h) and log the event. Runs with info_lock held, like the publish below (about 5 ms of
- * CPU: the 64 atmosphere model evaluations). */
+ * (halo.h) and log the event. The table is built from the double reference model, then
+ * verified by recomputing every point with the same model and cross-checking every point
+ * against the single-precision flight-profile model before it is installed for param_crc.
+ * Runs with info_lock held, like the publish below (about 13 ms of CPU; with telemetry
+ * preemption the lock is held 22-31 ms). */
 static void meteo_calibrate(int32_t correction)
 {
     uint32_t stamp = k_uptime_get_32();
 
     params_cal_begin();
     for (uint32_t i = 0; i < CAL_POINTS; i++) {
-        float h = (float)CAL_BASE_M + (float)i * CAL_STEP_M;
-        float t_k = (float)CAL_LAYER_T0_K + (float)CAL_LAYER_LAPSE * (h - (float)CAL_LAYER_TOP_M);
-        float p = (float)CAL_LAYER_P0_PA * powf((float)CAL_LAYER_T0_K / t_k, (float)CAL_LAYER_EXP);
         /* the same point through the double model, the reference the BC checks against */
         double hd = (double)CAL_BASE_M + (double)i * CAL_STEP_M;
         double t_kd = CAL_LAYER_T0_K + CAL_LAYER_LAPSE * (hd - CAL_LAYER_TOP_M);
         double pd = CAL_LAYER_P0_PA * pow(CAL_LAYER_T0_K / t_kd, CAL_LAYER_EXP);
-        /* and through the flight-profile model (time for this altitude) as a cross-check */
-        float t_s = (h - 21000.0f) / 6.0f;
-        uint32_t pv = atmo_pressure_view(t_s);
         uint32_t base = (uint32_t)(pd + 0.5);
 
         params_cal_set(i, (uint32_t)((int32_t)base + correction));
-        params_cal_verify(i, (uint32_t)((int32_t)(uint32_t)(p + 0.5f) + correction));
+    }
+    /* Verify the finished table: recompute every point from the layer model and check it
+     * against the flight-profile model (time for this altitude) as a cross-check. */
+    for (uint32_t i = 0; i < CAL_POINTS; i++) {
+        double hd = (double)CAL_BASE_M + (double)i * CAL_STEP_M;
+        double t_kd = CAL_LAYER_T0_K + CAL_LAYER_LAPSE * (hd - CAL_LAYER_TOP_M);
+        double pd = CAL_LAYER_P0_PA * pow(CAL_LAYER_T0_K / t_kd, CAL_LAYER_EXP);
+        float h = (float)CAL_BASE_M + (float)i * CAL_STEP_M;
+        float t_s = (h - 21000.0f) / 6.0f;
+        uint32_t pv = atmo_pressure_view(t_s);
+
+        params_cal_verify(i, (uint32_t)((int32_t)(uint32_t)(pd + 0.5) + correction));
         params_cal_verify(i, (uint32_t)((int32_t)pv + correction));
     }
     params_cal_end();

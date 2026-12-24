@@ -162,10 +162,12 @@ Flight profile and model (meteo; float in the FC, double in the BC):
   atmosphere: `T = 216.65 + 0.001 (h - 20000)` K, `p = 5474.889 (216.65 / T)^34.1632` Pa.
 - `pressure_pa = round(p)`, `temp_cdeg = round((T - 273.15) * 100)`. The BC checks
   `|pressure_pa - p(meteo_t_ms)| <= 0.5 %` and `|temp_cdeg - T| <= 20` cdeg.
-- CAL rebuilds the 64-point table `p(20000 + 250 i)` that meteo interpolates linearly in
-  between (the starter's design; within the 0.5 % tolerance by construction). With a CAL's
-  correction `c` (signed Pa), `cal[i] = floor(p_i + 0.5) + c` (`p_i` rounded at
-  `h = 20000 + 250 i`; the formula is also in `include/halo.h`). The table is all zero before
+- CAL rebuilds the 64-point table `cal[i] = floor(p_i + 0.5) + c` with the correction `c`
+  (signed Pa), `p_i = 5474.889 (216.65 / T_i)^34.1632` at `T_i = 216.65 + 0.001 (250 i)` K
+  (`h = 20000 + 250 i` m; the formula is also in `include/halo.h`). The starter builds the
+  table in a staging buffer and installs it by swapping the active buffer under `info_lock`,
+  so an ACK read in the link ISR never sees a half-written table; the reference builds it
+  outside the lock and installs it in a short critical section. The table is all zero before
   the first CAL and `param_crc` covers it after the 256 parameter bytes. The BC accepts either
   the old or the new table on a CAL's ACK and for 250 ms after it; every HK more than 250 ms
   after a CAL's ACK must carry the table with the new correction.
@@ -184,7 +186,7 @@ nothing graded depends on that CRC-32.
 | `bus_sched` | 2 | SYNC (halobus RX) | take `info_lock`, copy the meteo snapshot, read counters, give, send HK |
 | `uplink` (ISR in the starter) | ISR | halolink RX | parse CMD, execute it, send ACK |
 | `telemetry` | 8 | SCI | `halo_compress()` the block (about 8-12 ms of CPU), send SCI_OUT |
-| `meteo` | 10 | every 100 ms; CAL | standard-atmosphere model from the flight profile (float), publish the snapshot under `info_lock`; CAL rebuilds the 64-point calibration table with the command's ground-pressure correction (about 6 ms of CPU) and installs it for `param_crc` |
+| `meteo` | 10 | every 100 ms; CAL | standard-atmosphere model from the flight profile (float), publish the snapshot under `info_lock`; CAL rebuilds the 64-point calibration table with the command's ground-pressure correction (about 13 ms of CPU: the table is built from the double reference model and verified by recomputing every point and cross-checking the flight-profile model) and installs it for `param_crc` |
 | `logbook` | 12 | DUMP_LOG | format and send the last 512 log entries (about 120 ms) |
 
 Files: `src/main.c` (thread table, priorities), `src/bus_sched.c`, `src/uplink.c`,
@@ -197,13 +199,13 @@ its output by decoding it), `src/meteo.c`, `src/atmosphere.c`, `src/infobus.c` (
 The three bugs (all in participant code, none commented):
 
 - B1, priority inversion with a long critical section. `info_lock` is a `k_sem` (no priority
-  inheritance) and `meteo` holds it for the whole calibration (CAL: about 6 ms) and while it
+  inheritance) and `meteo` holds it for the whole calibration (CAL: about 13 ms of CPU, 22-31 ms while telemetry runs) and while it
   updates the published snapshot in place, field by field, with the calibration and the model
   computation in between. When a science block makes `telemetry` (prio 8) ready while `meteo`
   (prio 10) holds the lock, `telemetry` runs for up to 12 ms and `bus_sched` (prio 2) waits
   for all of it. Replacing the semaphore
   with a `k_mutex` is not enough: `meteo` then inherits prio 2 and still holds the lock for
-  6 ms, so the HK of that frame is late. The fix is inheritance (or no shared lock at all)
+  the calibration, so the HK of that frame is late. The fix is inheritance (or no shared lock at all)
   plus a short critical section: compute outside, publish a copy under the lock, or double
   buffer with a sequence counter.
 - B2, lock-order deadlock. `logbook_flush()` takes `log_lock` and, per entry, calls
@@ -270,7 +272,7 @@ the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the
 
 | Fault | Where in starter | Plan window where it shows | Level 2 / level 1 check impact |
 |---|---|---|---|
-| B1 priority inversion with long critical section | `firmware/src/meteo.c` `meteo_update()` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-22 ms | `hk-deadline`, `hk-latency` |
+| B1 priority inversion with long critical section | `firmware/src/meteo.c` `meteo_update()` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-23 ms | `hk-deadline`, `hk-latency` |
 | B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode` |
 | B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `PARAM_SET` calls `params_persist()` (4 KB image copy and bit-by-bit CRC-32, ~1.5-2.5 ms) inside the ISR | command burst from 6.0 s; every HK late in the burst | level 1 ISR does not run `PARAM_SET` and the burst is 12 CMD at 30 ms; level 2 `hk-deadline`/`hk-latency` (masked by B1 fix in the mutation matrix, see `trusted/README.md`) |
 
@@ -301,7 +303,7 @@ ask for it and score it in the feedback analysis.
 | hk-deadline | 25 | every SYNC from frame 50 on gets its HK within 2.0 ms (frames 50-999) | 2.0 ms is the mission's hard housekeeping deadline; frames before 50 cover boot; three misses trigger safe mode |
 | hk-latency | 10 | p99 HK latency <= 1.0 ms, max <= 1.8 ms | p99 1.0 ms keeps the tail inside the 2.0 ms deadline for almost every frame; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
 | hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; the starter updates the published snapshot in place, so an HK read while that update is in progress (no lock) mixes fields from two cycles and fails this check |
-| meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model | 250 ms is 2.5 meteo periods; 0.5 % is the atmosphere-model tolerance for the 64-point linearly interpolated calibration |
+| meteo-fresh | 8 | snapshot age <= 250 ms at every HK and values within 0.5 % of the BC's model | 250 ms is 2.5 meteo periods; 0.5 % is the atmosphere-model tolerance for the single-precision flight-profile model (the 64-point calibration table is part of `param_crc`) |
 | science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI | 60 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
 | uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's parameter and calibration tables after the commands acked so far (a CAL's ACK and HKs up to 250 ms after it may carry the old or new table; every HK later than 250 ms after the CAL's ACK must carry the new table) | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable, and the 250 ms CAL grace covers the next 100 ms meteo tick plus in-between HKs; failure names the frame and CAL correction |
 | dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, and HK continues (level 2) | 1.0 s is the ground-station retry timeout for the 5-part log reply; "HK continues" catches a deadlock while the flush sleeps |
@@ -316,10 +318,9 @@ first late frame.
 
 ## 8. Expected numbers (to be confirmed by the reference task)
 
-Starter, level 2: misses at each CAL in the science pass (about 2-3 frames each), a burst of
-late HK during the command burst (latency up to about 3 ms), safe mode at 7.0 s. `k_mutex`
-only: one late frame per CAL, the rest unchanged. Reference: HK p99 about 0.3 ms, max under
-1.0 ms, zero misses. Wall time under 60 s for 10 virtual s (two machines, the BC sleeps between
+Starter, level 2: the first CAL is late by 22.3 ms and the missed wake-up shifts every later
+HK by 10.2 ms until the DUMP_LOG at 7.0 s stops HK; safe mode at 7.0 s. `k_mutex` only: one
+late frame per CAL, the rest unchanged. Reference: HK p99 0.6 ms, max 0.9 ms, zero misses. Wall time under 60 s for 10 virtual s (two machines, the BC sleeps between
 events, the FC idles in WFI). The BC must never spin (see the contract: a spinning STM32F4
 costs about 25 wall s per virtual s). The starter's CPU work (Rice coder, calibration, CRC)
 is plain computation, which Renode runs fast; problem.md tells participants that
@@ -333,7 +334,7 @@ is plain computation, which Renode runs fast; problem.md tells participants that
   because HK must echo the SYNC frame number.
 - Sending raw samples fails the 60 % size bound; skipping blocks fails `science`.
 - ACKing before executing fails `uplink`: the ACK carries the parameter CRC after execution.
-- Raising `meteo` above `bus_sched` fails `hk-deadline` (6 ms CAL at top priority); making
+- Raising `meteo` above `bus_sched` fails `hk-deadline` (the calibration at top priority); making
   `telemetry` cooperative fails it too (12 ms without preemption).
 - The trace check only asks for a well-formed reply; it does not trust its content.
 
@@ -347,13 +348,18 @@ and target is not a portable guarantee, and the lock is the contract.
 
 The calibration table now has an observable effect: CAL carries a ground-pressure correction,
 the table is part of `param_crc`, and deleting the calibration call no longer passes. Measured
-in `hc10-matrix`: `starter_no_cal` (starter with only the `meteo_calibrate` call removed) fails
+in `hc11-matrix3`: `starter_no_cal` (starter with only the `meteo_calibrate` call removed) fails
 `uplink` as well as the starter failures, `cal_no_correction` (reference building the table
 without the correction) fails `uplink`, `cal_not_in_crc` (reference with the CRC over the
 parameters only) fails `uplink`, and `cal_late` (reference calibration deferred by five meteo
-periods) fails `uplink` on the 250 ms rule. `hc10-nocal-l1` fails `uplink` only (the short lock
-passes `hk-deadline` and `hk-latency` at level 1); the failed HK line names the frame and CAL
-correction.
+periods) fails `uplink` on the 250 ms rule. `hc11-nocal-l1` fails `uplink` only (the short lock
+passes `hk-deadline` and `hk-latency` at level 1: p99 0.6 ms, max 0.7 ms), and `hc11-nocal-l2`
+fails `uplink`, `hk-deadline` (missing HK from frame 697), `dump-log` and `no-safe-mode` (its
+`hk-latency` is PASS, p99 0.6 ms, max 0.7 ms); the failed HK line names the frame and CAL
+correction. With the starter's cached `param_crc`, `starter_no_lock` fails only `hk-consistent`
+(the torn snapshot) and `persona_min` passes: its short mutex sections fix B1 and B2 and the
+remaining level-2 ISR work stays under the HK deadline; `raw_science` fails `hk-deadline
+science uplink` (`hk-deadline` misses frame 982 and the raw stream corrupts ACKs).
 
 ## 10. Implementation tasks (DeepSeek)
 

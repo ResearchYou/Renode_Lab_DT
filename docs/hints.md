@@ -4,7 +4,7 @@
 Run the untouched starter once and read the failed checks. At level 1 `hk-deadline` and `hk-latency` fail, with late frames in the CAL windows; at level 2 `dump-log` and `no-safe-mode` fail too, starting at 7.0 s. Compare your latency report with `ide/problem/incidents/b1-cal.txt`, `b2-dump.txt` and `b3-uplink.txt`, and read `docs/SCENARIO.md` section 4 before editing any file.
 
 ## Hint 2: the CAL symptom
-The HK latency report shows frames around 3.0, 3.5 and 4.0 s late by 10-20 ms, and the late frames continue through the science pass. That window is when `meteo` recalibrates while `telemetry` (prio 8) and `bus_sched` (prio 2) are also ready. Look at `firmware/src/meteo.c` where `info_lock` is taken and what happens between taking and giving it.
+The HK latency report shows frames around 3.0, 3.5 and 4.0 s late by 10-25 ms, and the late frames continue through the science pass. That window is when `meteo` recalibrates while `telemetry` (prio 8) and `bus_sched` (prio 2) are also ready. Look at `firmware/src/meteo.c` where `info_lock` is taken and what happens between taking and giving it.
 
 ## Hint 3: the lock is not your only problem
 `info_lock` is a `k_sem` in `firmware/src/main.c`, so it has no priority inheritance. Even if you swap it for a `k_mutex`, the frame at 3.0 s can still be late: measure how long `meteo` holds the lock across `meteo_calibrate()` and the snapshot publish. Inheritance only helps if the holder is preemptible or releases the lock quickly.

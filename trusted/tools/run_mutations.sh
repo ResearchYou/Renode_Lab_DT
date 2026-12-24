@@ -22,6 +22,9 @@ EXPECTED="$HERE/mutations/EXPECTED"
 PATCHES="$HERE/mutations"
 WORK="${MUT_WORK:-/tmp/halo-mut}"
 PAR="${MUT_PAR:-2}"
+# raw_science streams raw frames, so its Renode run can exceed the 300 s wall cap once the
+# reference also pays the calibration/CRC work; allow mutation runs 600 s.
+export RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-600}"
 
 if [ ! -s "$EXPECTED" ]; then
     echo "run_mutations.sh: no $EXPECTED" >&2

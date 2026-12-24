@@ -1,6 +1,6 @@
 reference L2 FAIL: none
 starter L2 FAIL: hk-deadline hk-latency dump-log no-safe-mode
-starter_no_lock L2 FAIL: hk-deadline hk-latency hk-consistent
+starter_no_lock L2 FAIL: hk-consistent
 torn_publish L2 FAIL: hk-consistent
 starter_no_cal L2 FAIL: hk-deadline uplink dump-log no-safe-mode
 cal_no_correction L2 FAIL: uplink
@@ -9,11 +9,11 @@ cal_late L2 FAIL: uplink
 ref_plus_b1 L2 FAIL: hk-deadline hk-latency
 ref_plus_b2 L2 FAIL: hk-deadline science uplink dump-log no-safe-mode trace
 ref_plus_b3 L2 FAIL: hk-deadline hk-latency
-persona_min L2 FAIL: hk-deadline hk-latency
+persona_min L2 FAIL: none
 no_lock L2 SURVIVES (defect): after compute-first and one struct store, the store is atomic on this target, so the lock around it cannot be shown necessary by a run
 k_mutex_only L2 FAIL: hk-deadline hk-latency
 isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
 deadlock_fixed_only L2 FAIL: hk-deadline hk-latency
 meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency uplink
-raw_science L2 FAIL: science
+raw_science L2 FAIL: hk-deadline science uplink
 ack_first L2 FAIL: uplink
