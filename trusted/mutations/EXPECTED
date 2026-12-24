@@ -1,28 +1,91 @@
 # mutant: expected failed check ids over phases 0, 83, 149, 211.
 # Form: always=<ids failed at every phase> sometimes=<ids failed on some phases only>
-# Evidence: aql15 runs of 2026-12-24 on renode-lab/aqualine:aql15.
+#
+# predicted, not run: every line below comes from tests/host_twin (or, for build_* and native_*,
+# from reading run_plc.sh) with the grader and stimulus of the commit that wrote it. No Renode run
+# of this grader exists yet. After the matrix ran, replace this paragraph by the image and the date.
+
+# Correct variant: has to pass at every phase.
+level_edge_ok: always=- sometimes=-
+
+# Survivors: the run does not offer the case (README.md says why).
+alarm_cl_above_105: always=- sometimes=-
+alarm_cl_at_the_edges: always=- sometimes=-
+alarm_cl_below_45: always=- sometimes=-
+alarm_high_at_2200: always=- sometimes=-
+alarm_low_at_800: always=- sometimes=-
+dose_no_upper_clamp: always=- sometimes=-
+dose_target_85: always=- sometimes=-
+overtemp_resumes: always=- sometimes=-
+
+# Killed at some phases only (README.md says why).
+dose_target_90: always=- sometimes=chlorine-band
+
+# Only wrong in code compiled for the target: a host test cannot see them.
+arm_alarm_pump_bit_never: always=alarm-word sometimes=-
+arm_crc_reply_not_checked: always=corrupt-frame-rejected sometimes=-
+arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=chlorine-band,dose-antiwindup,dose-clamp,interlock-invalid,level-invalid-hold,offline-detected,turbidity-interlock
+arm_dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
+arm_interlock_no_timer: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+arm_level_single_threshold: always=level-hysteresis sometimes=-
+arm_tank_poll_250ms: always=poll-coverage,poll-period sometimes=-
+
+# Base = the starter, one function filled in cheaply.
+short_alarm: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_dose: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_interlock: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_level: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,pump-overtemp,turbidity-interlock sometimes=-
+
+# Base = the reference.
 alarm_cl_bit_never: always=alarm-word sometimes=-
+alarm_high_above_2250: always=alarm-word sometimes=-
+alarm_low_below_750: always=alarm-word sometimes=-
 alarm_one_bit_wrong: always=alarm-word sometimes=-
+alarm_pump_only_overtemp: always=alarm-word sometimes=-
 alarm_word_zero: always=alarm-word,turbidity-interlock sometimes=-
-dose_constant: always=chlorine-band,dose-clamp,dose-response sometimes=-
+build_missing_symbol: always=build sometimes=-
+bus_beat_by_two: always=hmi-heartbeat sometimes=-
+bus_busy_retry_at_once: always=busy-retry sometimes=-
+bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=chlorine-band,failsafe-dose,level-invalid-hold
+bus_offline_never: always=alarm-word,chlorine-band,interlock-invalid,offline-detected sometimes=-
+bus_offline_sticks: always=offline-detected sometimes=-
+bus_pump_poll_700ms: always=poll-coverage sometimes=-
+bus_reads_five: always=alarm-word,failsafe-dose,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,interlock-invalid,scada-mirror
+bus_reads_tank_ten_times: always=bus-utilization,offline-detected,poll-coverage,poll-period,scada-mirror sometimes=-
+bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout sometimes=-
+bus_silent_after_noise: always=alarm-word,chlorine-band,interlock-invalid,noise-resync sometimes=hmi-heartbeat
+dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
+dose_failsafe_185: always=failsafe-dose sometimes=-
+dose_ki_6: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_no_antiwindup: always=dose-antiwindup sometimes=-
 dose_no_clamp: always=busy-retry,dose-clamp sometimes=-
 dose_no_reset_after_failsafe: always=chlorine-band,failsafe-dose sometimes=-
-dose_p_only: always=chlorine-band,dose-clamp,dose-response sometimes=-
+dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_wrong_target: always=chlorine-band sometimes=-
 failsafe_missing: always=failsafe-dose sometimes=-
 interlock_ignored: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
 interlock_invalid_clears: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
 interlock_no_hold: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
 level_invalid_not_held: always=level-invalid-hold sometimes=-
-level_inverted: always=alarm-word,level-band,level-invalid-hold sometimes=-
-level_no_hysteresis: always=- sometimes=-
+level_inverted: always=level-hysteresis,level-invalid-hold sometimes=-
+level_no_hysteresis: always=level-hysteresis sometimes=-
 level_overtemp_ignored: always=pump-overtemp sometimes=-
-level_speed_100: always=level-invalid-hold sometimes=-
+level_pump_cycles: always=level-band,level-hysteresis,pump-cycling,pump-overtemp sometimes=level-invalid-hold
+level_speed_100: always=level-hysteresis,level-invalid-hold sometimes=-
+level_speed_75: always=level-hysteresis,level-invalid-hold sometimes=-
+level_start_early: always=level-hysteresis sometimes=-
+level_start_late: always=level-hysteresis sometimes=-
+level_stop_early: always=level-hysteresis sometimes=-
+level_stop_late: always=level-hysteresis sometimes=-
+mirror_alternate: always=scada-mirror sometimes=-
 mirror_flow_frozen: always=scada-mirror sometimes=-
 mirror_stale: always=scada-mirror sometimes=-
-short_alarm: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-invalid-hold,turbidity-interlock sometimes=-
-short_dose: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-invalid-hold,turbidity-interlock sometimes=-
-short_interlock: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-invalid-hold,turbidity-interlock sometimes=-
-short_level: always=alarm-word,chlorine-band,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,pump-overtemp,turbidity-interlock sometimes=-
+native_crc_init: always=build,native-tests sometimes=-
+overtemp_any_fault: always=level-hysteresis sometimes=-
+state_degraded_first: always=alarm-word sometimes=-
 state_wrong: always=alarm-word sometimes=-
+turb_close_above_410: always=turbidity-interlock sometimes=alarm-word
+turb_close_at_400: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
+turb_reopen_after_1s: always=interlock-invalid sometimes=-
+turb_reopen_at_200: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+turb_timer_pauses: always=alarm-word,chlorine-band,interlock-invalid sometimes=-

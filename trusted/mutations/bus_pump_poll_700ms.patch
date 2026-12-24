@@ -1,0 +1,11 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -32,7 +32,7 @@
+ static struct item items[] = {
+     {UNIT_TANK, MS(200), action_poll_tank, 0u, 0u, true, 0u},
+     {UNIT_ANALYZER, MS(200), action_poll_analyzer, 0u, 0u, true, ALARM_ANALYZER_OFFLINE},
+-    {UNIT_VFD, MS(500), action_poll_pump, 0u, 0u, true, ALARM_PUMP_FAULT},
++    {UNIT_VFD, MS(700), action_poll_pump, 0u, 0u, true, ALARM_PUMP_FAULT},
+     {UNIT_DOSE, MS(1000), action_poll_dose, 0u, 0u, true, ALARM_BUS_ERROR},
+     {UNIT_HMI, MS(1000), action_hmi_write, 0u, 0u, true, 0u},
+ };

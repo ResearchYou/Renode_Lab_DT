@@ -2,8 +2,12 @@
 # Build the AquaLine mutation firmware copies and print the cluster commands, or compare
 # collected results against trusted/mutations/EXPECTED.
 #
-#     sh trusted/tools/run_mutations.sh prepare        # build /tmp/<mutant> copies, print commands
+#     sh trusted/tools/run_mutations.sh prepare        # build /tmp/aqualine-mutants/<mutant> copies, print commands
 #     sh trusted/tools/run_mutations.sh compare DIR    # DIR has <run>/output/output/results.json
+#
+# RUN_TAG (default aql16) names the runs: <tag>-p<phase>-<mutant>. IMAGE and OUT_ROOT follow from it.
+# PHASES (default "0 83 149 211") is what prepare prints. A void run (the platform failed) is
+# reported as missing: it says nothing about the mutant.
 #
 # The lab commands are printed, not run: nothing heavy runs on this machine. Part A mutants
 # (all patches not named short_*) apply to reference/firmware; the four Part B shortcuts
@@ -16,8 +20,10 @@ ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_DIR="$ROOT/trusted/mutations"
 REF="$ROOT/reference/firmware"
 STARTER="$ROOT/firmware"
-IMAGE="${IMAGE:-renode-lab/aqualine:aql15}"
-OUT_ROOT="${AQL15_RUNS:-$HOME/lab-runs/aql15}"
+RUN_TAG="${RUN_TAG:-aql16}"
+IMAGE="${IMAGE:-renode-lab/aqualine:$RUN_TAG}"
+OUT_ROOT="${OUT_ROOT:-$HOME/lab-runs/$RUN_TAG}"
+PHASES="${PHASES:-0 83 149 211}"
 
 prepare() {
     for patch in "$MUT_DIR"/*.patch; do
@@ -26,17 +32,21 @@ prepare() {
             short_*) base="$STARTER" ;;
             *) base="$REF" ;;
         esac
-        dest="/tmp/$name"
+        dest="/tmp/aqualine-mutants/$name"
         rm -rf "$dest"
+        mkdir -p "$(dirname "$dest")"
         cp -r "$base" "$dest"
         (cd "$dest" && git apply "$patch")
-        echo "lab run --image $IMAGE --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --firmware /tmp/$name --env AQL_PHASE_MS=${AQL_PHASE_MS:-0} --id aql15-p${AQL_PHASE_MS:-0}-$name --out $OUT_ROOT/aql15-p${AQL_PHASE_MS:-0}-$name"
+        for phase in $PHASES; do
+            run="$RUN_TAG-p$phase-$name"
+            echo "lab run --image $IMAGE --cmd /workspace/scripts/entrypoint.sh --collect /workspace/output --firmware $dest --env AQL_PHASE_MS=$phase --id $run --out $OUT_ROOT/$run"
+        done
     done
 }
 
 compare() {
     run_root="${1:?usage: run_mutations.sh compare RUN_ROOT}"
-    python3 - "$MUT_DIR/EXPECTED" "$run_root" <<'PYCMP'
+    python3 - "$MUT_DIR/EXPECTED" "$run_root" "$RUN_TAG" <<'PYCMP'
 import json
 import re
 import sys
@@ -69,7 +79,7 @@ for raw in expected_path.read_text().splitlines():
     expected[name] = (always, sometimes)
 
 runs = {}
-pattern = re.compile(r"^aql15-p(\d+)-(.+)$")
+pattern = re.compile(rf"^{re.escape(sys.argv[3])}-p(\d+)-(.+)$")
 for path in root.rglob("results.json"):
     if path.parent.name == "output" and path.parent.parent.name == "output":
         run_dir = path.parent.parent.parent
@@ -79,6 +89,9 @@ for path in root.rglob("results.json"):
     if not match:
         continue
     phase, mutant = int(match.group(1)), match.group(2)
+    if json.loads(path.read_text()).get("void"):
+        print(f"VOID {run_dir.name}: run it again")
+        continue
     if mutant in expected:
         runs.setdefault(mutant, {})[phase] = path
 

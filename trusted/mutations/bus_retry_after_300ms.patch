@@ -1,0 +1,11 @@
+--- a/src/transact.c
++++ b/src/transact.c
+@@ -25,7 +25,7 @@
+      * the spacing between two requests of one transaction stays 150 ms, inside the 50..200 ms
+      * retry window whatever the attempt. */
+     ARG_UNUSED(attempt);
+-    return TRANSACT_BACKOFF_US;
++    return 200000u;
+ }
+ 
+ /* Sends once and takes the reply. TX_CRC, TX_BAD_FRAME and TX_TIMEOUT are what a retry is for,

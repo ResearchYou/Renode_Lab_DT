@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -105,7 +105,7 @@
+                 valve_open = true;
+                 calm_since_us = 0u;
+             }
+-        } else {
++        } else if (in->turb_valid) {
+             calm_since_us = 0u;
+         }
+     }

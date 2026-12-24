@@ -1,0 +1,11 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -177,7 +177,7 @@
+     struct item *item = find(unit);
+ 
+     if (item != NULL) {
+-        item->online = false;
++        item->online = unit == UNIT_ANALYZER;
+         /* the next try is the offline probe a second on, not the overdue poll slot */
+         item->due_us = item->last_try_us + SCHED_PROBE_INTERVAL_US;
+         if (unit == UNIT_ANALYZER) {

@@ -1,0 +1,14 @@
+--- a/src/modbus.c
++++ b/src/modbus.c
+@@ -122,7 +122,11 @@
+     }
+     enum mb_parse crc = check_crc(frame, len);
+ 
++#if defined(__arm__)
++    if (crc != MB_PARSE_OK && crc != MB_PARSE_CRC) {
++#else
+     if (crc != MB_PARSE_OK) {
++#endif
+         return crc;
+     }
+     if (frame[0] != unit) {

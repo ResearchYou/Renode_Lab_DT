@@ -1,0 +1,12 @@
+--- a/src/bus_uart.c
++++ b/src/bus_uart.c
+@@ -104,6 +104,9 @@
+     uint64_t started = now_us();
+ 
+     for (size_t i = 0; i < len; i++) {
++        if (i == 4u && len > 8u) {
++            k_usleep(1200);
++        }
+         uart_poll_out(bus_uart, frame[i]);
+     }
+     /* The loop may run again at once: let the last byte reach the other machines before they

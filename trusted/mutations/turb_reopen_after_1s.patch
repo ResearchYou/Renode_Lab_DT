@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -100,7 +100,7 @@
+         if (in->turb_valid && in->turb_x100 < TURB_REOPEN_X100) {
+             if (calm_since_us == 0u) {
+                 calm_since_us = now_us;
+-            } else if (now_us - calm_since_us >= TURB_REOPEN_US) {
++            } else if (now_us - calm_since_us >= 1000000u) {
+                 storm_latched = false;
+                 valve_open = true;
+                 calm_since_us = 0u;

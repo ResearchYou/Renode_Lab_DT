@@ -1,0 +1,11 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -222,7 +222,7 @@
+ 
+     for (size_t i = 0; i < ITEM_COUNT; i++) {
+         uint16_t bit = items[i].alarm_bit;
+-        bool want = items[i].unit != UNIT_TANK && !items[i].online;
++        bool want = items[i].unit != UNIT_TANK && (!items[i].online || (alarm_word & bit) != 0u);
+ 
+         if (bit != 0u && ((alarm_word & bit) != 0u) != want) {
+             alarm_word = want ? (alarm_word | bit) : (alarm_word & ~bit);

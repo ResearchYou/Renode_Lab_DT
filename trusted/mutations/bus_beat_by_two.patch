@@ -1,0 +1,11 @@
+--- a/src/actions.c
++++ b/src/actions.c
+@@ -241,7 +241,7 @@
+     /* The HMI shows the new beat once it applied the write, so a busy HMI gets the same one
+      * again rather than a jump. */
+     if (transact(UNIT_HMI, req, len) == TX_OK) {
+-        view.heartbeat++;
++        view.heartbeat += 2u;
+     }
+ }
+ 

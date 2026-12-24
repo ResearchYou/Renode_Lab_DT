@@ -1,0 +1,16 @@
+--- a/src/modbus.c
++++ b/src/modbus.c
+@@ -78,7 +78,13 @@
+     uint16_t crc = mb_crc16(out, len);
+ 
+     out[len] = low_byte(crc);
++#if defined(__arm__)
++    static unsigned sent;
++
++    out[len + 1u] = (uint8_t)(high_byte(crc) ^ (++sent % 50u == 0u ? 1u : 0u));
++#else
+     out[len + 1u] = high_byte(crc);
++#endif
+     return len + MB_CRC_LEN;
+ }
+ 

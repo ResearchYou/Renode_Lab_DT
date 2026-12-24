@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -132,7 +132,7 @@
+     if (in->pump_valid && in->motor_fault != 0u) {
+         bits |= ALARM_PUMP_FAULT;
+     }
+-    if (in->cl_valid && (in->cl_x100 < CHLORINE_BAND_LOW_X100 || in->cl_x100 > CHLORINE_BAND_HIGH_X100)) {
++    if (in->cl_valid && (in->cl_x100 <= CHLORINE_BAND_LOW_X100 || in->cl_x100 >= CHLORINE_BAND_HIGH_X100)) {
+         bits |= ALARM_CL_OUT_OF_BAND;
+     }
+     if (storm_latched) {

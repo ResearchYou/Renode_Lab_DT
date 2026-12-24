@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -48,7 +48,7 @@
+         pump_on = false;
+     }
+     out->pump_run = pump_on;
+-    out->speed_pct = pump_on ? PUMP_CONTROL_SPEED_PCT : 0u;
++    out->speed_pct = pump_on ? 75u : 0u;
+ }
+ 
+ void control_chlorine(struct control_outputs *out, const struct control_inputs *in, uint64_t now_us)

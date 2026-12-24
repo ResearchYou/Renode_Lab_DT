@@ -1,0 +1,12 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -18,9 +18,6 @@
+     if (!(value > 0.0f)) {
+         return 0u;
+     }
+-    if (value >= (float)CHLORINE_DOSE_MAX_ML_H) {
+-        return CHLORINE_DOSE_MAX_ML_H;
+-    }
+     return (uint16_t)lrintf(value);
+ }
+ 
