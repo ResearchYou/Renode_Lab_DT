@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Predict the verdicts of a firmware without a cluster: the host suite, then every station
-natively in virtual time (sim.c), judged by the real check_core.py.
+"""Predict the verdicts of a firmware without a cluster: the graded host suite, then every station
+natively in virtual time (sim.c), judged by the real check_core.py. A graded run stops at a red
+host suite; the network is computed here all the same.
 
     python3 tests/sim/run_sim.py [--firmware DIR] [--patch FILE] [--seed N ...]
 
 ``#if defined(__arm__)`` code is compiled as on the target for the network run and as on the
-host for the host suite. Not covered: whether the ARM image builds, and Renode's timing."""
+host for the host suite. Not covered: whether the ARM image builds, and Renode's timing. The
+participant's code runs as you, without the sandbox of a graded run: for trees you trust."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import random
 import re
 import shutil
 import subprocess
@@ -23,12 +27,18 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 for _p in ("trusted/tools", "trusted/tools/tests", "trusted/gen"):
     sys.path.insert(0, str(ROOT / _p))
+for _p in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit"),
+           os.environ.get("LABKIT_DIR", "")):
+    if _p and Path(_p, "labkit/hostjudge.py").is_file():
+        sys.path.insert(0, _p)
 
 import check_core as cc  # noqa: E402
 import draw_run  # noqa: E402
 import gen_resc  # noqa: E402
+import hostsuite  # noqa: E402
 import replay  # noqa: E402
 import synth  # noqa: E402
+from labkit import hostjudge  # noqa: E402
 
 REFERENCE = ROOT / "reference/station"
 CACHE = HERE / "build"
@@ -60,7 +70,44 @@ def tree(firmware: Path, patch: Path | None, into: Path) -> Path:
     return src
 
 
-def host_suite(src: Path) -> tuple[bool, str]:
+class NoSandbox:
+    """What hostjudge.judge() uses of a labkit Sandbox, without one."""
+
+    def __init__(self, work: Path) -> None:
+        self.work = work
+        self.procs: list[subprocess.Popen] = []
+
+    def spawn(self, argv: list[str], *, limits: object, env: dict[str, str],
+              **popen: object) -> subprocess.Popen:
+        del limits
+        self.procs.append(subprocess.Popen(argv, cwd=self.work, env={**os.environ, **env},
+                                           **popen))
+        return self.procs[-1]
+
+    def kill(self) -> None:
+        for proc in self.procs:
+            proc.kill()
+
+
+def host_suite(src: Path, draw: int = 1) -> tuple[bool, str]:
+    """The graded host suite (hostsuite.py) on this tree."""
+    work = src.parent / "judge"
+    work.mkdir(exist_ok=True)
+    shutil.copytree(src, work / "app", dirs_exist_ok=True)
+    native = Path(hostjudge.__file__).with_name("native")
+    done = subprocess.run(["gcc", *hostsuite.CFLAGS, f"-I{native}",
+                           *(f"-I{i}" for i in hostsuite.INCLUDE), "-o", "producer",
+                           str(hostsuite.DRIVER), *hostsuite.SOURCES, *hostsuite.LIBS], cwd=work,
+                          capture_output=True, text=True, check=False)
+    if done.returncode:
+        return False, "did not compile: " + done.stderr[-300:]
+    verdict = hostjudge.judge(NoSandbox(work), hostsuite.cases(random.Random(draw)))
+    wrong = ", ".join(r.id for r in verdict.failed)
+    return verdict.ok, f"{len(verdict.results)} cases, wrong: {wrong or 'none'}"
+
+
+def make_suite(src: Path) -> tuple[bool, str]:
+    """The participant's own copy of the rules: cd firmware/tests && make."""
     tests = src.parent / "suite/tests"
     shutil.copytree(ROOT / "firmware/tests", tests,
                     ignore=shutil.ignore_patterns("test_quakenet"))

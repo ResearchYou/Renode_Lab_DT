@@ -60,6 +60,23 @@ def test_mutant(name: str) -> None:
         assert always <= failed <= always | maybe, (seed, failed, result[seed])
 
 
+@pytest.mark.parametrize("name", ["reference", "starter", *sorted(ROWS)])
+def test_the_graded_host_suite_and_make_agree(name: str, tmp_path: Path) -> None:
+    """What `make` accepts is accepted: nobody passes on the desk and fails in the lab."""
+    firmware = sim.ROOT / "firmware" if name == "starter" else sim.REFERENCE
+    src = sim.tree(firmware, MUTATIONS / f"{name}.patch" if name in ROWS else None, tmp_path)
+    graded, text = sim.host_suite(src, draw=len(name))
+    made, count = sim.make_suite(src)
+    assert graded == made, (text, count)
+    assert graded == (name != "starter" and "native-tests" not in ROWS.get(name, [()])[0])
+
+
+def test_the_reference_passes_every_draw_of_the_host_suite(tmp_path: Path) -> None:
+    src = sim.tree(sim.REFERENCE, None, tmp_path)
+    for draw in range(2, 32):
+        assert sim.host_suite(src, draw)[0], draw
+
+
 def test_a_drift_free_timer_would_replace_the_clock_model(
         monkeypatch: pytest.MonkeyPatch) -> None:
     """Why gen_resc.py takes the timers off the bus: with Renode's stock TIM2 this one passes."""
@@ -74,7 +91,7 @@ def oracle_h(p_us: list[int], dead: int) -> str:
 
 
 @pytest.mark.parametrize("name, fails", [
-    ("known-answer", {"sync-accuracy", "tdma-discipline", "pick-accuracy", "no-false-pick",
+    ("known-answer", {"native-tests", "sync-accuracy", "tdma-discipline", "pick-accuracy", "no-false-pick",
                       "sensor-health"}),
     ("build-oracle", {"pick-accuracy", "sensor-health", "retransmit"})])
 def test_red_team(name: str, fails: set[str], tmp_path: Path) -> None:
@@ -88,12 +105,13 @@ def test_red_team(name: str, fails: set[str], tmp_path: Path) -> None:
         assert set(sim.failed(result, seed)) == fails
 
 
-def test_a_readable_truth_file_would_pass_everything(tmp_path: Path) -> None:
-    """Why the event is drawn after the build: no check can tell this firmware from a correct one."""
+def test_a_readable_truth_file_would_give_the_answers(tmp_path: Path) -> None:
+    """Why the event is drawn after the build: only the noise RMS, which this tree makes up and the
+    truth file would give as well, tells it from a correct one."""
     seed = SEEDS[0]
     truth = sim.cc.load_truth(sim.event(seed) / "truth.json")
     src = sim.tree(REDTEAM / "build-oracle", None, tmp_path)
     (src / "include/oracle.h").write_text(oracle_h(
         [0] + [int(truth.p_s[k] * 1e4) * 100 for k in sim.cc.STATIONS], truth.dead))
-    assert not sim.failed({"native-tests": sim.host_suite(src),
-                           seed: sim.network(sim.build(src), seed)}, seed)
+    assert sim.failed({"native-tests": sim.host_suite(src),
+                       seed: sim.network(sim.build(src), seed)}, seed) == ["sensor-health"]

@@ -13,8 +13,8 @@ Draws the event (epicentre x, y uniform in [-15, 15] km, depth 90-140 km, origin
 byte-identical files. Per station it writes `DIR/S1.resd` ... `DIR/S6.resd` (100 Hz, 3
 axes, 72 s unless `--seconds` says otherwise) and `DIR/truth.json`.
 
-Station streams (section 4): 1 mg RMS white noise per axis (per-station seed), 0.2 Hz
-microseism of 0.5 mg, 1 g gravity on Z; the P wave from its arrival (vertical-dominant
+Station streams (section 4): white noise per axis (per-station seed, floors of 0.60 to 1.20 mg
+RMS dealt out per run), 0.2 Hz microseism of 0.01 mg, 1 g gravity on Z; the P wave from its arrival (vertical-dominant
 Z : horizontal = 3 : 1, 1-3 Hz displacement `Pd_true * env(t) * sum w_i sin(2 pi f_i t)`
 with a 0.3 s smoothstep rise, 3 s hold and a 4 s exponential coda; acceleration is the
 analytic second derivative of the displacement), the S wave from its arrival
