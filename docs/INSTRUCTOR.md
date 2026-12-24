@@ -27,14 +27,15 @@ the old check 9 (one evidence line per boot, which was only about that log).
 
 ### Open
 
-- **Check 8.** `redteam/uncounted_writes` programs the flash controller itself and is not
-  counted. Fix, not done because it needs a Renode run to confirm the log format: in
-  `generate_swarm_resc.py`, after tag 1 is created, `sysbus LogPeripheralAccess
-  sysbus.nvmc true`; in the validator, count the writes of 1 to CONFIG (0x504) and the
-  writes to ERASEPAGE (0x508) of that machine, and use them in place of `writes=` and
-  `erases=`. The Zephyr driver enables writing once per `flash_write`.
+- **Check 8.** The journal is plain memory for `main.c` (`sys_write8`), and it counts the
+  calls of its own callbacks. A store past them is not counted: `redteam/uncounted_writes`.
+  Renode's nRF52840 has no flash controller (measured by another lane, `s2-probe-3`:
+  Zephyr's driver returns -22), so there is no register access to log. The count has to
+  come from the memory side in `generate_swarm_resc.py`: a write watchpoint on
+  `0x000FD000` to `0x000FEFFF` of tag 1, or a trusted model in front of that range. A
+  record is 40 byte writes, an erase 4096. Not tried.
 - **Order of body and commit word on the tag** (`arch_commit_first`). Same final flash,
-  same counters; only the host suite sees it. The same log would show it.
+  same counters; only the host suite sees it. The same watchpoint would show it.
 - **RAM after the cut.** `machine Reset` keeps the RAM (measured on an STM32F4, not on this
   chip), so the cut now fills the 256 KiB before the first instruction. Up to gt20 a tag
   could learn from a word in RAM that it had been cut (`arch_ram_tells_torn@keep`).
