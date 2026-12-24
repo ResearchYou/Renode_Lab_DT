@@ -2422,3 +2422,23 @@ that forgot `infrastructure_error()` would otherwise pass with an unjudged requi
 145 tests. The VoltChain patch `~/lab-reports/20261224/kit01-bms.patch` applies to
 `bms/recovered` 053a111 and waits for bms11. Images carry their own copy of the kit: each
 scenario gets 1.2.0 at its next build.
+
+### Check-in 17:14
+
+Engine: first token after 0.2 s. Metered balance 2.11 USD, unchanged since 16:06: nothing
+spends there. Workers: aql15 is writing its report (62 run directories), gt20 (26, last
+commit 16:27) and qd08 (Parts 1 and 2 committed 17:03, first batch out) are inside their
+limits. PressGuard persona round 1: Andrei finished after 95 minutes, Ana is still in her
+session after two hours (a PressGuard run takes 350 to 400 s), Cristian started 16:51.
+Reviewer runs: VanGate 14 of 25, HALO matrix queued behind them.
+
+bms10 reviewer runs so far (`~/lab-runs/bms10rv/`, image `bms:bms10`, no replay mismatch in
+any): Andrei's r04, which round 1 scored 10 of 15, is 15 of 15; Ana's r06 (10 of 15) is 15
+of 15; Andrei's r05 (10 of 15) is 14 of 15 with a real fault (`soc-accuracy`: SoC 6553.5 %)
+that he put in while hunting the mismatch. **The validator defect cost Andrei two runs and
+Ana one, and round 1's "2 of 6 passed" would have been reached earlier by both.** Cristian's
+two are still queued.
+
+Nothing dispatched: three run-heavy workers are out, which is the limit set at 16:55. Queue
+for the next free slots: sp12, bms11 (brief to write after Cristian's runs), hc14 (brief to
+write after the HALO matrix), ps11, vg05 (after the VanGate review).
