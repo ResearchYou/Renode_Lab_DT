@@ -248,6 +248,9 @@ def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
                 evt_times(segs["E"], "stuck", bit=bit, state="on")
                 and evt_times(segs["E"], "fault_reset", elem=eid)):
             out.append(f"E: input fault {eid} was planned but not applied")
+    if plan_event(segs["P"], "O8") and not skip_times(segs["P"], "O8") and not evt_times(
+            segs["P"], "locked_start", elem="O8"):
+        out.append("P: the operator never tried a start during O8's reset")
     return out
 
 
@@ -772,8 +775,9 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     for t, k, f in p.evts:
         if k == "valve_cmd" and t_reset < t < hold_end and (f.get("down") == "1" or f.get("up") == "1"):
             failures.append(
-                f"O8 at {fmt_s(t8)}: valve_cmd {f.get('down') and 'down' or 'up'}=1 at "
-                f"{fmt_s(t)} while reset is held to {fmt_s(hold_end)}"
+                f"O8 at {fmt_s(t8)}: valve_cmd {'down' if f.get('down') == '1' else 'up'}=1 at "
+                f"{fmt_s(t)} while reset is held to {fmt_s(hold_end)} (an e-stop needs the reset "
+                f"falling edge before any start)"
             )
             break
     moving = [(t, v) for t, pos, v in p.plant if t_reset + 50_000 <= t <= hold_end - 50_000 and v != 0]
@@ -812,7 +816,7 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     if failures:
         return False, "; ".join(failures[:8]), []
     detail = (f"O8 at {fmt_s(t8)}: both valves off by {fmt_s(t_check)}, reset at {fmt_s(t_reset)}, "
-              f"no restart during the 1.0 s hold, ready at {fmt_s(ready_t or hold_end)}")
+              f"a two-hand start during the 1.0 s hold moved nothing, ready at {fmt_s(ready_t or hold_end)}")
     return True, detail, []
 
 

@@ -1,6 +1,6 @@
 --- a/reference/firmware/src/stroke.c
 +++ b/reference/firmware/src/stroke.c
-@@ -258,7 +258,8 @@
+@@ -259,7 +259,8 @@
               * MUTED is not a dwell substitute: leaving early stops the ram short of BDC. */
              if (!bit(raw, PG_IN_MUTE_ZONE)) {
                  st->state = PG_ST_CLOSING;

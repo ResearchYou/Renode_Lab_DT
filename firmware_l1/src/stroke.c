@@ -103,7 +103,7 @@ static void finish(struct pg_stroke *st, struct pg_stroke_out *out, uint16_t raw
     out->valve_down = st->want_down;
     out->valve_up = st->state == PG_ST_RETURN && !ch_b;
     out->lamp_lockout = st->state == PG_ST_LOCKOUT;
-    out->lamp_reset = st->estop_lat;
+    out->lamp_reset = any_lat(st);
     out->faults = fault_bits(st);
     out->strokes = st->strokes;
     (void)raw;
@@ -182,15 +182,13 @@ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_
         return;
     }
 
-    if (st->estop_lat && in->reset_edge && !any_fault(st)) {
+    /* An e-stop stop is latched: only the reset falling edge with the pair closed ends it. */
+    if (in->reset_edge && !estop_open) {
         st->estop_lat = false;
     }
     if (in->reset_edge && !any_fault(st) && st->state == PG_ST_STOPPED) {
         st->session = false;
         st->state = PG_ST_IDLE;
-    }
-    if (st->estop_lat && !st->estop_fault && estop_both_closed(raw) && !any_lat(st)) {
-        st->estop_lat = false;
     }
 
     if (st->state == PG_ST_BOOT) {
@@ -206,6 +204,7 @@ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_
         if (st->state != PG_ST_STOPPED) {
             abort_stroke(st, out, true);
         }
+        st->estop_lat = true;
         st->session = false;
         finish(st, out, raw, in->ch_b);
         return;
@@ -220,7 +219,9 @@ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_
         return;
     }
 
-    if (in->twohand_start) {
+    if (st->estop_lat) {
+        st->session = false;
+    } else if (in->twohand_start) {
         /* A new two-hand start: a session begins. Below TDC, or after a stop, the start
          * returns the ram to TDC first; the next start at TDC closes. */
         st->session = true;

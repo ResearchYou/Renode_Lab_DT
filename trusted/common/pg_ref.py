@@ -600,6 +600,7 @@ O7_HOLD_MS = 400
 O8_ESTOP_MS = 300
 O8_HANDS_MS = 200
 O8_RESET_MS = 1000
+O8_TRY_MS = 600
 O8_RESTART_MS = 200
 CURTAIN_MS = 200
 E_LEAD_MS = 50
@@ -955,6 +956,11 @@ class Operator:
                 ov.active = False
             return
         if ov.step == 1 and t_ms - ov.t_aux == O8_HANDS_MS:
+            self._hands_release()
+        if ov.step == 1 and t_ms - ov.t_aux == O8_TRY_MS:
+            self._hands_press()
+            self._emit(t_ms, "locked_start elem=O8")
+        if ov.step == 1 and t_ms - ov.t_aux == O8_TRY_MS + E_TRY_MS:
             self._hands_release()
         if self.estop_open and t_ms >= self.t_reset:
             self.estop_open = False

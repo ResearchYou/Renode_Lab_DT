@@ -56,6 +56,7 @@
 #define PG_OP_O8_ESTOP_MS 300u     /* O8: e-stop held, then released */
 #define PG_OP_O8_HANDS_MS 200u     /* O8: both buttons stay pressed this long after the e-stop */
 #define PG_OP_O8_RESET_MS 1000u    /* O8: reset held 1 s, then released */
+#define PG_OP_O8_TRY_MS 600u        /* O8: two-hand start this long after the e-stop, reset held */
 #define PG_OP_O8_RESTART_MS 200u   /* O8: new two-hand start after the reset falling edge */
 #define PG_OP_CURTAIN_MS 200u      /* O3/O4: the beam is broken for 200 ms */
 #define PG_OP_E_LEAD_MS 50u        /* E1-E3: the fault shows 50 ms after the trigger time */

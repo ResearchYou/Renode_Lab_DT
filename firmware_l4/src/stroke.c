@@ -107,7 +107,7 @@ static void finish(struct pg_stroke *st, struct pg_stroke_out *out, uint16_t raw
     out->valve_down = st->want_down;
     out->valve_up = st->state == PG_ST_RETURN && !ch_b;
     out->lamp_lockout = st->state == PG_ST_LOCKOUT;
-    out->lamp_reset = st->estop_lat;
+    out->lamp_reset = any_lat(st);
     out->faults = fault_bits(st);
     out->strokes = st->strokes;
     (void)raw;
