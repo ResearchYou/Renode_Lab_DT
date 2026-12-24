@@ -1,0 +1,16 @@
+/* stm32f4_disco USART3 on PB10/PB11 (echo port); USART2 is the Zephyr console. */
+&pinctrl {
+	usart3_tx_pb10: usart3_tx_pb10 {
+		pinmux = <STM32_PINMUX('B', 10, AF7)>;
+	};
+	usart3_rx_pb11: usart3_rx_pb11 {
+		pinmux = <STM32_PINMUX('B', 11, AF7)>;
+	};
+};
+
+&usart3 {
+	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
