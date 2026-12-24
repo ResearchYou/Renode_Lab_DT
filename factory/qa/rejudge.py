@@ -109,7 +109,8 @@ def render(name: str, commit: str, rows: list[Rejudged]) -> str:
     by_image: dict[str, list[Rejudged]] = defaultdict(list)
     for row in rows:
         by_image[row.image or "?"].append(row)
-    lines = [f"# Stored runs judged again: {name}", "", f"Validator `{commit}`, {len(rows)} runs.", "",
+    lines = [f"# Stored runs judged again: {name}", "", f"Validator `{commit}`, {len(rows)} runs; {sum(not r.before for r in rows)} of them kept no "
+             "verdict, so nothing can move there.", "",
              "| Image | Runs | Pass now | Fail now | Void now | Runs with a moved check | Verdict pass to fail or void | Verdict fail or void to pass |",
              "|---|---|---|---|---|---|---|---|"]
     for image, group in sorted(by_image.items()):
@@ -145,7 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     (args.out / f"rejudge-{args.scenario}.md").write_text(render(args.scenario, args.commit, rows), encoding="utf-8")
     (args.out / f"rejudge-{args.scenario}.json").write_text(
         json.dumps([{**asdict(r), "moved": r.moved} for r in rows], indent=1) + "\n", encoding="utf-8")
-    print(f"{args.scenario}: {len(rows)} runs, {sum(bool(r.moved) for r in rows)} with a moved check, "
+    print(f"{args.scenario}: {len(rows)} runs, {sum(not r.before for r in rows)} without a stored verdict, "
+          f"{sum(bool(r.moved) for r in rows)} with a moved check, "
           f"{sum(r.crashed for r in rows)} validator crashes")
     return 0
 
