@@ -102,6 +102,7 @@ def test_a_run_gets_room_after_waiting(monkeypatch) -> None:
 
     module = load()
     answers = iter([json.dumps({"items": [quota("16", "8Gi")]}), json.dumps({"items": [quota("12", "8Gi")]})])
+    monkeypatch.setattr(module, "lab_pods", lambda: [])
     monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=next(answers)))
     monkeypatch.setattr(module.time, "sleep", lambda s: None)
     waited, error = module.wait_for_quota("2", "6Gi", 100)
@@ -120,6 +121,7 @@ def test_a_worker_run_waits_while_a_persona_run_is_waiting(monkeypatch, tmp_path
 
     # A persona run that finds the namespace full leaves a marker while it waits.
     answers = iter([full, full, room])
+    monkeypatch.setattr(module, "lab_pods", lambda: [])
     monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=next(answers)))
     seen = []
     monkeypatch.setattr(module, "mark_waiting", lambda run_id, waiting, real=module.mark_waiting:
@@ -332,3 +334,53 @@ def test_job_passes_the_run_id_to_the_container_environment() -> None:
     env = {item["name"]: item["value"] for item in manifest["spec"]["template"]["spec"]["containers"][0]["env"]}
     assert env["LAB_RUN_ID"] == "kit-run-7"
     assert env["LAB_CMD"] == "true"
+
+
+def spill_pod(mem: str, node: str | None, phase: str = "Running", label: bool = True) -> dict:
+    return {"metadata": {"labels": {"lab-spill": "1"} if label else {}},
+            "spec": {"nodeName": node, "containers": [{"resources": {"requests": {"cpu": "2", "memory": mem}}}]},
+            "status": {"phase": phase}}
+
+
+def test_a_run_may_use_the_control_plane_node_only_within_the_cap() -> None:
+    module = load()
+    assert module.spill_allowed([], "2", "3Gi")
+    # One run of 3 GiB is there: a second fits (6 GiB, 4 CPU), a third does not.
+    assert module.spill_allowed([spill_pod("3Gi", "k8s-master")], "2", "3Gi")
+    two = [spill_pod("3Gi", "k8s-master"), spill_pod("3Gi", None, "Pending")]
+    assert not module.spill_allowed(two, "2", "1Gi")
+    # Runs that took the toleration but were placed on a worker, or have ended, hold nothing.
+    elsewhere = [spill_pod("3Gi", "k8s-worker1"), spill_pod("3Gi", "k8s-master", "Succeeded"),
+                 spill_pod("4Gi", "k8s-master", label=False)]
+    assert module.spill_allowed(elsewhere, "2", "4Gi")
+    # 4 GiB there and 3 GiB wanted is over the cap; a run pinned to a worker never asks.
+    assert not module.spill_allowed([spill_pod("4Gi", "k8s-master")], "2", "3Gi")
+    assert not module.spill_allowed([], "2", "3Gi", node="k8s-worker1")
+    assert not module.spill_allowed([], "2", "8Gi")
+
+
+def test_only_a_run_allowed_there_tolerates_the_control_plane_taint() -> None:
+    module = load()
+    plain = module.job_manifest(manifest_args(), "img", False)["spec"]["template"]
+    assert "tolerations" not in plain["spec"] and "lab-spill" not in plain["metadata"]["labels"]
+    spill = module.job_manifest(manifest_args(spill=True), "img", False)["spec"]["template"]
+    assert spill["spec"]["tolerations"][0]["key"] == "node-role.kubernetes.io/control-plane"
+    assert spill["metadata"]["labels"]["lab-spill"] == "1"
+    prefer = spill["spec"]["affinity"]["nodeAffinity"]["preferredDuringSchedulingIgnoredDuringExecution"][0]
+    assert prefer["preference"]["matchExpressions"][0]["operator"] == "DoesNotExist"
+
+
+def test_a_run_that_fits_nowhere_waits_although_the_quota_has_room() -> None:
+    module = load()
+
+    def worker_pod(mem: str) -> dict:
+        return spill_pod(mem, "k8s-worker1", label=False)
+
+    # Workers hold 20 of 22 GiB, the control-plane node holds its 6 GiB: 3 GiB fits nowhere.
+    pods = [worker_pod("4Gi")] * 5 + [spill_pod("3Gi", "k8s-master"), spill_pod("3Gi", "k8s-master")]
+    assert "workers' share" in module.placement_shortfall(pods, "2", "3Gi")
+    # 2 GiB still fits the workers; and with one run gone from the control-plane node, 3 GiB fits there.
+    assert module.placement_shortfall(pods, "2", "2Gi") is None
+    assert module.placement_shortfall(pods[:-1], "2", "3Gi") is None
+    # A run pinned to a worker never counts on the control-plane node.
+    assert "workers' share" in module.placement_shortfall(pods[:-1], "2", "3Gi", node="k8s-worker1")
