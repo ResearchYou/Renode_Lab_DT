@@ -41,7 +41,6 @@ static size_t tx_head;
 static size_t tx_tail;
 static struct k_spinlock tx_spin;
 static struct k_sem tx_space;
-static bool tx_irq_on;
 
 enum { RX_IDLE = 0, RX_TYPE, RX_LEN_LO, RX_LEN_HI, RX_BODY, RX_CRC, RX_CRC_LO };
 
@@ -67,13 +66,11 @@ static bool tx_put(const uint8_t *frame, size_t len, bool wait)
                 tx_ring[(tail + i) % TX_RING_LEN] = frame[i];
             }
             tx_tail = (tail + len) % TX_RING_LEN;
-            bool kick = !tx_irq_on;
-
-            tx_irq_on = true;
+            /* Enable TX inside the critical section: a receive interrupt that is pending here
+             * runs at the unlock, drains the ring and disables TX. Enabling it after that would
+             * leave the TXE interrupt on with an empty ring. */
+            uart_irq_tx_enable(link_uart);
             k_spin_unlock(&tx_spin, key);
-            if (kick) {
-                uart_irq_tx_enable(link_uart);
-            }
             return true;
         }
         k_spin_unlock(&tx_spin, key);
@@ -255,7 +252,6 @@ static void halolink_isr(const struct device *dev, void *user_data)
             tx_head = (tx_head + 1u) % TX_RING_LEN;
         }
         if (tx_tail == tx_head) {
-            tx_irq_on = false;
             uart_irq_tx_disable(link_uart);
             k_sem_give(&tx_space);
         }

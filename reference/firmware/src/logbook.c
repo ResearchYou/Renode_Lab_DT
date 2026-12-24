@@ -67,13 +67,14 @@ uint16_t logbook_count(void)
  * infobus_publish_seq()), so logbook_format() never takes info_lock with log_lock held. */
 static uint8_t flush_ring[LOGBOOK_ENTRIES];
 static bool flush_wrapped;
+static uint16_t flush_next;
 static uint16_t flush_seq;
 
 /* Format ring slot `index` in log order (oldest first) from the flush's copy of the ring.
  * Called by logbook_flush() with no lock held: the locks are taken at the edges of the copy. */
 size_t logbook_format(uint16_t index, char *out, size_t cap)
 {
-    uint16_t oldest = flush_wrapped ? entry_next : 0u;
+    uint16_t oldest = flush_wrapped ? flush_next : 0u;
     uint16_t slot = (uint16_t)((oldest + index) % LOGBOOK_ENTRIES);
     uint8_t code;
 
@@ -99,6 +100,7 @@ void logbook_flush(void)
     k_mutex_lock(&log_lock, K_FOREVER);
     memcpy(flush_ring, entries, sizeof(flush_ring));
     flush_wrapped = entry_wrapped;
+    flush_next = entry_next;
     k_mutex_unlock(&log_lock);
 
     while (cursor < LOGBOOK_ENTRIES) {

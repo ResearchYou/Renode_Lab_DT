@@ -1,6 +1,6 @@
 --- a/src/logbook.c
 +++ b/src/logbook.c
-@@ -62,34 +62,27 @@
+@@ -62,35 +62,27 @@
      return LOGBOOK_ENTRIES;
  }
  
@@ -9,6 +9,7 @@
 - * infobus_publish_seq()), so logbook_format() never takes info_lock with log_lock held. */
 -static uint8_t flush_ring[LOGBOOK_ENTRIES];
 -static bool flush_wrapped;
+-static uint16_t flush_next;
 -static uint16_t flush_seq;
 -
 -/* Format ring slot `index` in log order (oldest first) from the flush's copy of the ring.
@@ -17,7 +18,7 @@
 + * record is tagged with the meteo sequence that is current at format time (infobus_seq). */
  size_t logbook_format(uint16_t index, char *out, size_t cap)
  {
--    uint16_t oldest = flush_wrapped ? entry_next : 0u;
+-    uint16_t oldest = flush_wrapped ? flush_next : 0u;
 +    uint16_t oldest = entry_wrapped ? entry_next : 0u;
      uint16_t slot = (uint16_t)((oldest + index) % LOGBOOK_ENTRIES);
 +    uint16_t seq = infobus_publish_seq();
@@ -42,12 +43,13 @@
  void logbook_flush(void)
  {
      uint16_t part = 0;
-@@ -97,14 +90,9 @@
+@@ -98,15 +90,9 @@
      uint8_t payload[HALO_LOG_HDR_LEN + HALO_LOG_TEXT_MAX];
  
      k_mutex_lock(&log_lock, K_FOREVER);
 -    memcpy(flush_ring, entries, sizeof(flush_ring));
 -    flush_wrapped = entry_wrapped;
+-    flush_next = entry_next;
 -    k_mutex_unlock(&log_lock);
 -
      while (cursor < LOGBOOK_ENTRIES) {
@@ -57,7 +59,7 @@
          while (cursor < LOGBOOK_ENTRIES) {
              char tmp[8u];
              size_t n = logbook_format(cursor, tmp, sizeof(tmp));
-@@ -124,6 +112,7 @@
+@@ -126,6 +112,7 @@
              k_msleep(LOGBOOK_PART_DELAY_MS);
          }
      }

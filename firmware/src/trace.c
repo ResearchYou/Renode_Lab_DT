@@ -21,8 +21,8 @@ static uint32_t trace_now_us(void)
 /* One 8-byte event in the RAM ring. Called from the CONFIG_TRACING_USER hooks and trace_mark. */
 void trace_record(uint8_t kind, uint8_t thread, uint16_t arg)
 {
-    struct halo_trace_event *e = &ring[ring_next];
     unsigned int key = irq_lock();
+    struct halo_trace_event *e = &ring[ring_next];
 
     e->t_us = trace_now_us();
     e->kind = kind;
