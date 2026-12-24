@@ -3,8 +3,6 @@ output/
 .claude/
 report-app/node_modules/
 report-app/dist/
-trusted/tests/attacks/neuter/
-trusted/tests/attacks/forge/
-trusted/tests/attacks/header/
-trusted/tests/attacks/missing/
-trusted/tests/mutations/EXPECTED
+trusted/tests/
+trusted/tools/tests/
+**/__pycache__/

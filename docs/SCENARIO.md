@@ -310,7 +310,7 @@ frames (rates probe); the three run in parallel, about 4.5 minutes for 25 virtua
   equivalent pair both open then both closed/healthy, for an antivalent pair NO open (NC open
   or closed) then NO closed with NC open. NO/NC and "antivalent" are in the glossary.
 - **Report (ps-11 item 3/F).** Every native failure prints its assertion expression, source
-  line and values compared; `run_native.sh` writes every failure (no 10-line cut) and the
+  line and values compared; the suite writes every failure (no 10-line cut) and the
   validator puts the whole list in the `native-suite` detail. Every failed timing check gets
   an excerpt of the trusted plant n2 / safety-network n3 log around the failing event; the
   report attaches only n2, n3 and n4 logs, never n0/n1.

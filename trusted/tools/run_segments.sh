@@ -54,9 +54,16 @@ build() {
 }
 
 CH_DIR="${CH_DIR:-}"
+# PG_PARTICIPANT names the directory participant.py filled (channel.elf, native_suite.log,
+# build.log). Then nothing of the participant is built or run here except on the emulated boards.
+PARTICIPANT="${PG_PARTICIPANT:-}"
 
 build plant
-if [ -n "$CH_DIR" ]; then
+if [ -n "$PARTICIPANT" ]; then
+    mkdir -p "$WORK/apps/ref_ch/build/zephyr"
+    cp "$PARTICIPANT/channel.elf" "$WORK/apps/ref_ch/build/zephyr/zephyr.elf"
+    cp "$PARTICIPANT/native_suite.log" "$PARTICIPANT/build.log" "$WORK/"
+elif [ -n "$CH_DIR" ]; then
     # The reference app is outside trusted/ (its sources are in $CH_DIR); its own CMakeLists
     # lists its sources, so no include path leaves the app directory. A fake_ch channel gets
     # its 15/16/17 s OUTPUT faults on (CH_FAKE_OUTPUT_FAULTS=auto|on|off); the goal-check fake
@@ -80,7 +87,7 @@ build net
 build hmi
 
 PLANT_ELF="$WORK/apps/plant/build/zephyr/zephyr.elf"
-if [ -n "$CH_DIR" ]; then
+if [ -n "$CH_DIR$PARTICIPANT" ]; then
     FAKE_ELF="$WORK/apps/ref_ch/build/zephyr/zephyr.elf"
 else
     FAKE_ELF="$WORK/apps/fake_ch/build/zephyr/zephyr.elf"
@@ -88,15 +95,14 @@ fi
 NET_ELF="$WORK/apps/net/build/zephyr/zephyr.elf"
 HMI_ELF="$WORK/apps/hmi/build/zephyr/zephyr.elf"
 
-# Trusted host test gate (ps07, check native-suite): compile the trusted test files against
-# the participant's module sources and write the trusted count file native_suite.log
-# ("NATIVE_SUITE passed=<n> failed=<n> rc=<n>"), never a firmware log line.
-if [ -n "$CH_DIR" ]; then
-    bash "$TRUSTED/native/run_native.sh" "$WORK/apps/ref_ch" "$WORK"
-else
-    bash "$TRUSTED/native/run_native.sh" "$WORK/apps/fake_ch" "$WORK"
+# The host suite. A graded run brings its log (PG_PARTICIPANT); a development run of a trusted
+# tree has it run here, without another user.
+if [ -z "$PARTICIPANT" ]; then
+    app=ref_ch
+    [ -n "$CH_DIR" ] || app=fake_ch
+    bash "$TRUSTED/native/run_native.sh" "$WORK/apps/$app" "$WORK" || exit 1
+    echo "native: $(cat "$WORK/native_suite.log")"
 fi
-echo "native: $(cat "$WORK/native_suite.log")"
 
 for seg in P N E; do
     mkdir -p "$WORK/$seg/dump"

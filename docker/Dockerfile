@@ -1,4 +1,5 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
+# labkit 1.4.0 (labkit.sandbox); a -kitX.Y.Z tag is never rebuilt.
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}" \
     HOME=/tmp
@@ -22,7 +23,8 @@ WORKDIR /workspace
 
 # Contract section 3: the trusted harness (plant, net, HMI, fake channel, generators and
 # validator) lives in /workspace/trusted, never under the participant's firmware, problem or
-# renode paths. The reference solution is not copied into the image.
+# renode paths. Neither the reference nor anything that quotes it is in the image: .dockerignore
+# leaves out trusted/tests (mutation patches, attack trees) and trusted/tools/tests.
 COPY trusted/ /workspace/trusted/
 COPY docker/scripts/ /workspace/scripts/
 COPY ide/problem/ /workspace/problem_seed/
@@ -55,15 +57,15 @@ RUN bash /workspace/scripts/select_level.sh /workspace "${PG_LEVEL}" \
 
 # The image runs as root (no USER line), like every other scenario image, so the platform's
 # firmware-unpack init container can extract the participant firmware into /workspace/firmware.
-# Trusted trees, scripts and seeds are root-owned with no group or other write bit; the
-# participant cannot edit the trusted harness, firmware seeds or problem seed.
+# Trusted trees, scripts and seeds are root-owned with no group or other write bit. Participant
+# code is built and run as another user (labkit.sandbox), which cannot read the harness (limits,
+# stimulus, suite) or the prebuilt boards; participant.py checks that before every run.
 RUN chmod +x /workspace/scripts/*.sh /workspace/trusted/tools/*.sh /workspace/trusted/tools/*.py \
     && chown -R root:root /workspace/trusted /workspace/scripts /workspace/firmware \
          /workspace/firmware_seed /workspace/problem_seed /workspace/renode \
          /workspace/output /opt/pg-prebuilt \
     && chmod -R go-w /workspace/trusted /workspace/scripts /workspace/firmware \
          /workspace/firmware_seed /workspace/problem_seed /workspace/renode \
-    && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
-    && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
+    && chmod -R go-rwx /workspace/trusted /opt/pg-prebuilt
 
 ENTRYPOINT ["/bin/bash"]
