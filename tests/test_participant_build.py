@@ -48,7 +48,7 @@ class Image:
             shutil.copytree(source, home / name, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(LABKIT / "labkit", home / "labkit/labkit", ignore=shutil.ignore_patterns("__pycache__"))
         (home / "support/gateway/ghost_protocol.o").write_bytes(b"\x7fELF the compiled reference")
-        for name in ("bin", "sdk", "build", "output"):
+        for name in ("bin", "sdk", "build", "output", "tmp"):
             (home / name).mkdir()
         for name in ("west", "ninja"):
             shutil.copy(ROOT / "tests/fake_zephyr.py", home / "bin" / name)
@@ -67,7 +67,8 @@ class Image:
             [*AS_ROOT, "bash", str(self.home / "scripts" / script)],
             check=False, capture_output=True, text=True, timeout=600, cwd="/",
             env={
-                "PATH": f"{self.home}/bin:/usr/bin:/bin", "HOME": str(self.home), "LANG": "C.UTF-8",
+                "PATH": f"{self.home}/bin:/usr/bin:/bin", "HOME": str(self.home), "TMPDIR": str(self.home / "tmp"),
+                "LANG": "C.UTF-8",
                 "FIRMWARE_DIR": str(firmware), "SEED_DIR": str(self.home / "firmware_seed"),
                 "BUILD_DIR": str(self.home / "build"), "OUTPUT_DIR": str(self.output),
                 "LABKIT_DIR": str(self.home / "labkit"), "ZEPHYR_SDK_INSTALL_DIR": str(self.home / "sdk"),
@@ -105,7 +106,7 @@ def test_reference_builds_as_the_participant_user(image: Image) -> None:
     assert "trusted files are unchanged" in done.stdout
     assert (image.home / "build/tag/zephyr/zephyr.elf").read_bytes()[:4] == b"\x7fELF"
     assert (image.output / "firmware-built.txt").is_file()
-    assert not [path for path in Path("/tmp").glob("labkit-*") if path.stat().st_uid == os.getuid()]
+    assert not list((image.home / "tmp").iterdir()), "a scratch directory was left"
 
 
 @needs_root
