@@ -62,7 +62,7 @@ if [ "$STATION" = reference ]; then
         "$WORK/boots/sp_sha256.o" "$WORK/boots/sp_journal.o" "$WORK/boots/sp_crc32.o" \
         "$WORK/boots/p256-m.o" -lgcc -o "$WORK/boots/bootloader.elf"
     "$SIZE" "$WORK/boots/bootloader.elf" | tee "$WORK/bootloader_size.txt"
-    build gateway "-DSP_V2BAD_OFFER_SIZE=${SP_V2BAD_OFFER_SIZE:-69632}"
+    build gateway
     for spec in "a:0:a:" "b:1:b:" "bad_a:0:a:-DSP_APP_BAD=1"; do
         tag="${spec%%:*}"; rest="${spec#*:}"; slot="${rest%%:*}"; rest="${rest#*:}"
         conf="${rest%%:*}"; extra="${rest#*:}"

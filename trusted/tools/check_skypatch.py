@@ -79,7 +79,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "truncated-rejected": ("security", 2, "The truncated image never becomes trial"),
     "erase-discipline": ("functional", 1,
                          "No running slot is erased; journal erased <= 4 times per station"),
-    "airtime": ("efficiency", 1, "Radio bytes per station <= 1.5x image + 4 KiB"),
+    "airtime": ("efficiency", 1, "Radio bytes per station <= 1.5x image + 4 KiB per offered image id"),
     "no-halt": ("robustness", 1, "No BOOT_HALT and no station silent for > 25 s"),
 }
 CHECK_ORDER = tuple(CHECKS)
@@ -742,16 +742,26 @@ def check_airtime(run: RunData) -> Outcome:
     failures: list[str] = []
     details: list[str] = []
     for st in STATIONS:
+        # Only the gateway's own OFFER frames define a station's budget: one image's budget
+        # per distinct image id offered to that station, so a raider offer cannot raise it.
         offers = [e for e in run.gw if e.direction == "tx" and e.ftype == "OFFER" and e.st == st]
         if not offers:
             failures.append(_failure(st, "offer", run.last_line(st), "no OFFER to station"))
             continue
-        sizes = [s for s in (_int_or_none(e.fields.get("size")) for e in offers) if s and s > 0]
+        sizes: dict[int, int] = {}
+        for e in offers:
+            image_id = _int_or_none(e.fields.get("id"))
+            size = _int_or_none(e.fields.get("size"))
+            if image_id is None or size is None or size <= 0:
+                continue
+            if size > sizes.get(image_id, 0):
+                sizes[image_id] = size
         if not sizes:
-            failures.append(_failure(st, "offer-size", offers[-1].raw, "OFFER has no valid size"))
+            failures.append(_failure(st, "offer-size", offers[-1].raw,
+                                     "OFFER has no valid id and size"))
             continue
-        image_size = max(sizes)
-        limit = int(AIR_LIMIT_FACTOR * image_size) + AIR_LIMIT_EXTRA
+        limit = sum(int(AIR_LIMIT_FACTOR * size) + AIR_LIMIT_EXTRA
+                    for size in sizes.values())
         total = 0
         last_line = run.last_line(st)
         for e in run.gw:
@@ -769,10 +779,15 @@ def check_airtime(run: RunData) -> Outcome:
                 total += FRAME_OVERHEAD + FRAME_PAYLOAD[e.ftype]
                 last_line = e.raw
         if total > limit:
-            failures.append(_failure(st, "airtime", last_line,
-                                     f"radio bytes {total} > limit {limit} "
-                                     f"(1.5 x {image_size} + {AIR_LIMIT_EXTRA})"))
-        details.append(f"st={st}:{total}/{limit}")
+            n_images = len(sizes)
+            failures.append(_failure(
+                st, "airtime", last_line,
+                f"radio bytes {total} > limit {limit} "
+                f"({n_images} image{'s' if n_images != 1 else ''}, "
+                f"1.5 x size + {AIR_LIMIT_EXTRA} each)"))
+        n_images = len(sizes)
+        details.append(f"st={st}:{total}/{limit} "
+                       f"({n_images} image{'s' if n_images != 1 else ''})")
     if failures:
         return _fail("airtime", failures)
     return _ok("airtime", "radio bytes within limit: " + " ".join(details))
