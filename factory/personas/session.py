@@ -679,7 +679,8 @@ def drive(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], blo
         reason = next_reason(state, blocks, max_blocks)
         write_progress(private, blocks, reason)
 
-    if reason in ("out_of_time", "out_of_overrun") and firmware_changed(private, state):
+    if (reason in ("out_of_time", "out_of_overrun") and state.get("overrun_factor", 1.0) > 1.0
+            and firmware_changed(private, state)):
         auto_final_run(private, state)
     state["end_reason"] = reason
     state["overrun_minutes"] = round(max(0.0, state["minutes_used"] - state["minutes_budget"]), 2)

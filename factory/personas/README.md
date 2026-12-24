@@ -32,8 +32,8 @@ brief and at every block start how far past the plan it is, until it passes, rea
 `--overrun-factor` times the budget (default 2.0; 1.0 is the old stop-at-budget behavior) and
 ends `out_of_overrun`, or stops for another reason. The block ceiling grows with the factor
 unless `--max-blocks` is given. `run-twin` is refused for time only when this block's typing
-alone (pro rata) would pass the hard overrun limit. When a session about to end for time has
-changed firmware since its last twin run, the harness runs it once more itself
+alone (pro rata) would pass the hard overrun limit. When an overrun session about to end for
+time has changed firmware since its last twin run, the harness runs it once more itself
 (`final_auto: true`, not counted against the persona's runs).
 
 Keep `--sessions-root` outside every git repository: the agent's file tools are limited to
