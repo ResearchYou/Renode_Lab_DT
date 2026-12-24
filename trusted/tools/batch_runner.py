@@ -7,10 +7,11 @@ JOBS lines (blank lines and # comments are skipped):
   E LABEL FW_SUBPATH SEED   two-flight evaluation (seed and next seed with other fault kind)
   F LABEL FW_SUBPATH SEED   single-flight validation (family/evidence)
 
-FW_SUBPATH is relative to QD_SW (default /work/sw). Firmware is built once, every
-unique flight seed is flown once per firmware, and results/reports go to
-QD_OUT/LABEL (default /workspace/output/batch/LABEL). Caches stay under QD_TMP
-(default /tmp/qd-batch). Environment: QD_SW, QD_OUT, QD_TMP, QD_TRUSTED.
+FW_SUBPATH is relative to QD_SW (default /work/sw). Building, host suite and flying are those of
+evaluate.py. Firmware is built once, every unique flight seed is flown once per firmware, also
+when the host suite fails, and results/reports go to QD_OUT/LABEL (default
+/workspace/output/batch/LABEL). Caches stay under QD_TMP (default /tmp/qd-batch); QD_WORKERS
+flights run at a time (default 1).
 """
 from __future__ import annotations
 
@@ -19,7 +20,6 @@ import hashlib
 import itertools
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,19 +27,15 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import evaluate  # noqa: E402
 import seed_pair  # noqa: E402
 import validate  # noqa: E402
 
 SW = Path(os.environ.get("QD_SW", "/work/sw"))
-TRUSTED = Path(os.environ.get("QD_TRUSTED", "/workspace/trusted"))
 OUT = Path(os.environ.get("QD_OUT", "/workspace/output/batch"))
 TMP = Path(os.environ.get("QD_TMP", "/tmp/qd-batch"))
-TOOLS = TRUSTED / "tools"
+SUITE_SEED = 1  # the same inputs for every firmware of a batch
 _COUNTER = itertools.count(1)
-
-
-def run(cmd, **kw):
-    return subprocess.run(cmd, **kw)
 
 
 def parse_jobs(path):
@@ -76,97 +72,29 @@ def fw_key(sub):
 
 
 def prepare_firmware(sub):
-    key = fw_key(sub)
-    base = TMP / "fw" / key
-    if (base / "ready").is_file():
-        return base
-    if base.exists():
-        shutil.rmtree(base)
-    base.mkdir(parents=True)
-    stage = base / "stage"
-    shutil.copytree(SW / sub, stage)
-    inc = stage / "include"
-    inc.mkdir(exist_ok=True)
-    for h in (TRUSTED / "native" / "include").glob("*.h"):
-        shutil.copy2(h, inc / h.name)
-        if (stage / "src" / h.name).exists():
-            shutil.copy2(h, stage / "src" / h.name)
-    work = base / "work"
-    work.mkdir()
-    run(["bash", str(TRUSTED / "native" / "run_native.sh"), str(stage), str(work)],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if (work / "native_suite.log").is_file():
-        shutil.copy2(work / "native_suite.log", base / "native_suite.log")
-    build = base / "build"
-    blog = base / "build.log"
-    with open(blog, "w") as fh:
-        r = run(["west", "build", "-p", "always", "-b", "stm32f4_disco", "-d",
-                 str(build), str(stage)], stdout=fh, stderr=subprocess.STDOUT)
-    (base / "build.rc").write_text(f"{r.returncode}\n")
-    (base / "ready").write_text("1\n")
+    base = TMP / "fw" / fw_key(sub)
+    if not (base / "ready").is_file():
+        if base.exists():
+            shutil.rmtree(base)
+        base.mkdir(parents=True)
+        evaluate.prepare(SW / sub, base, suite_seed=SUITE_SEED)
+        (base / "ready").write_text("1\n")
     return base
 
 
-def _write_resc(seed, seconds, elf, work):
-    plant_cs = TRUSTED / "renode" / "QuadPlant.cs"
-    run_dir = work / "run"
-    out_dir = work / "out"
-    resc = work / "run.resc"
-    lines = [
-        f"include @{plant_cs}",
-        'mach create "quad"',
-        "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
-        "sysbus.nvic Frequency 168000000",
-        'machine LoadPlatformDescriptionFromString "hub: Miscellaneous.QuadPlant @ sysbus 0x50000000 { IRQ -> nvic@62 }"',
-        f"sysbus.hub Seed {seed}",
-        "sysbus.hub Line 62",
-        f"sysbus.hub LogPath @{run_dir / 'plant.csv'}",
-        f"sysbus.hub EventsPath @{run_dir / 'events.log'}",
-        f"sysbus.hub RunSeconds {seconds}",
-        f"sysbus LoadELF @{elf}",
-        "sysbus.hub Start 1",
-        f"sysbus.usart2 CreateFileBackend @{out_dir / 'uart.txt'} true",
-        f'emulation RunFor "00:00:{seconds:02d}.000000"',
-        "quit",
-    ]
-    resc.write_text("\n".join(lines) + "\n")
-    return resc, run_dir, out_dir
-
-
 def prepare_flight(sub, seed):
+    """The flight's directory, or None when the firmware does not build."""
     base = prepare_firmware(sub)
-    key = fw_key(sub)
-    fdir = TMP / "flights" / key / str(seed)
-    if (fdir / "plant.csv").is_file() and (fdir / "events.log").is_file():
+    if not (base / "zephyr.elf").is_file():
+        return None
+    fdir = TMP / "flights" / fw_key(sub) / str(seed)
+    if (fdir / "done").is_file():
         return fdir
     if fdir.exists():
         shutil.rmtree(fdir)
-    fdir.mkdir(parents=True)
-    elf = base / "build" / "zephyr" / "zephyr.elf"
-    work = TMP / "work" / f"{os.getpid()}-{next(_COUNTER)}"
-    if work.exists():
-        shutil.rmtree(work)
-    work.mkdir(parents=True)
-    resc, run_dir, uart_dir = _write_resc(seed, 50, elf, work)
-    run_dir.mkdir(parents=True, exist_ok=True)
-    uart_dir.mkdir(parents=True, exist_ok=True)
-    raw = fdir / "renode.txt"
-    rc = 0
-    with open(raw, "w") as fh:
-        r = run(["timeout", "1200", "renode", "--disable-xwt", "--console", "-e",
-                 f"include @{resc}"], stdin=subprocess.DEVNULL,
-                stdout=fh, stderr=subprocess.STDOUT)
-        rc = r.returncode
-    (fdir / "renode.rc").write_text(f"{rc}\n")
-    (fdir / "seed.txt").write_text(f"{seed}\n")
-    for name, src in (("plant.csv", run_dir / "plant.csv"),
-                      ("events.log", run_dir / "events.log"),
-                      ("uart.txt", uart_dir / "uart.txt")):
-        if src.is_file():
-            shutil.copy2(src, fdir / name)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f"FLIGHT fw={sub} seed={seed} rc={rc} plant={(fdir/'plant.csv').is_file()}",
-          flush=True)
+    evaluate.fly(base / "zephyr.elf", seed, fdir)
+    (fdir / "done").write_text("1\n")
+    print(f"FLIGHT fw={sub} seed={seed} wall={(fdir / 'wall_seconds.txt').read_text().strip()} s", flush=True)
     return fdir
 
 
@@ -176,7 +104,7 @@ def base_run_dir(base):
     if d.exists():
         shutil.rmtree(d)
     d.mkdir(parents=True)
-    for name in ("build.rc", "build.log", "native_suite.log", "build_seconds.txt"):
+    for name in ("build.rc", "build.log", "suite.json", "build_seconds.txt"):
         if (base / name).is_file():
             shutil.copy2(base / name, d / name)
     return d
@@ -188,8 +116,9 @@ def validate_eval(label, fw, s1):
     d1 = prepare_flight(fw, s1)
     d2 = prepare_flight(fw, s2)
     root = base_run_dir(base)
-    os.symlink(d1, root / "flight1")
-    os.symlink(d2, root / "flight2")
+    for name, flight in (("flight1", d1), ("flight2", d2)):
+        if flight is not None:
+            os.symlink(flight, root / name)
     (root / "seed.txt").write_text(f"{s1}\n")
     out = OUT / label
     if out.exists():
@@ -207,7 +136,7 @@ def validate_flight(label, fw, seed):
     root = base_run_dir(base)
     for name in ("plant.csv", "events.log", "uart.txt", "seed.txt", "renode.rc",
                  "renode.txt"):
-        if (f / name).is_file():
+        if f is not None and (f / name).is_file():
             os.symlink(f / name, root / name)
     out = OUT / label
     if out.exists():

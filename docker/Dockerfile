@@ -1,57 +1,42 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
+# The base image needs labkit 1.4.0 or later in /opt/labkit (sandbox and hostjudge), gcc and util-linux.
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
+FROM ${BASE}
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}" \
     HOME=/tmp
 
-# Scenario level (1 = course lab: write control.c only, fusion.c and health.c given complete;
-# 2 = full task: all three modules). Baked into the image (ENV, LABEL, LEVEL.md).
-ARG QUAD_LEVEL=2
+# 1: you write control.c, 2: health.c, 3: fusion.c; the other two modules are given.
+ARG QUAD_LEVEL=1
 ENV QUAD_LEVEL=${QUAD_LEVEL}
 LABEL underdeck.level=${QUAD_LEVEL}
 
-# Platform layout: trusted harness outside the participant paths, scripts, output, seeds.
-# Everything under /workspace is root-owned and not writable by group or others; the image
-# has no reference/ tree.
-RUN mkdir -p /workspace/firmware /workspace/firmware_seed /workspace/problem_seed \
-    /workspace/renode /workspace/scripts /workspace/trusted /workspace/output \
-    && chmod 0755 /workspace/scripts
+RUN PYTHONPATH=/opt/labkit python3 -c "import labkit.sandbox, labkit.hostjudge" && command -v gcc unshare
 
 WORKDIR /workspace
+RUN mkdir -p firmware firmware_seed problem_seed scripts trusted output
 
-COPY trusted/ /workspace/trusted/
-COPY docker/scripts/ /workspace/scripts/
-COPY ide/problem/ /workspace/problem_seed/
-COPY renode/ /workspace/renode/
-COPY reference/firmware/src/fusion.c /tmp/given/fusion.c
-COPY reference/firmware/src/health.c /tmp/given/health.c
+# The grader: plant, limits, host suite, and its own copy of the application around the three
+# modules. .dockerignore keeps the mutants, the red team and the native plant out of the image.
+COPY trusted/ trusted/
+COPY firmware/CMakeLists.txt firmware/prj.conf trusted/firmware/
+COPY firmware/include/ trusted/firmware/include/
+COPY firmware/src/hub.c firmware/src/motors.c trusted/firmware/src/
 
-# Seed /workspace/firmware and /workspace/firmware_seed from the participant starter.
-# reference/ is not in the image.
-COPY firmware/ /workspace/firmware/
-COPY firmware/ /workspace/firmware_seed/
+COPY docker/scripts/entrypoint.sh docker/scripts/make_level.sh scripts/
+COPY firmware/ firmware/
+COPY ide/problem/ /tmp/problem/
+COPY reference/firmware/src/ /tmp/reference/
 
-# Select the level's starter and statement: level 1 installs the complete reference
-# fusion.c and health.c as the given modules and leaves only control.c as the exercise.
-RUN set -e; case "${QUAD_LEVEL}" in \
-      1) cp /tmp/given/fusion.c /workspace/firmware/src/fusion.c \
-             && cp /tmp/given/fusion.c /workspace/firmware_seed/src/fusion.c \
-             && cp /tmp/given/health.c /workspace/firmware/src/health.c \
-             && cp /tmp/given/health.c /workspace/firmware_seed/src/health.c \
-             && cp /workspace/problem_seed/problem-l1.md /workspace/problem_seed/problem.md \
-             && rm -f /workspace/problem_seed/problem-l1.md \
-             && printf '%s\n' 'This session runs level 1 (course lab): you write firmware/src/control.c only. fusion.c and health.c are given complete; read them. All 14 checks are graded; the checks the starter already passes are your no-regression baseline (build, arm-discipline, rate-limits, actuator-smoothness).' > /workspace/problem_seed/LEVEL.md ;; \
-      2) rm -f /workspace/problem_seed/problem-l1.md \
-             && printf '%s\n' 'This session runs level 2 (full task): you write firmware/src/fusion.c, firmware/src/control.c and firmware/src/health.c. All 14 checks are graded; the checks the starter already passes are your no-regression baseline (build, arm-discipline, rate-limits, actuator-smoothness).' > /workspace/problem_seed/LEVEL.md ;; \
-      *) echo "QUAD_LEVEL must be 1 or 2" >&2; exit 1 ;; \
-    esac \
-    && rm -rf /tmp/given
-
-RUN chmod +x /workspace/scripts/entrypoint.sh \
-        /workspace/trusted/tools/*.sh /workspace/trusted/tools/*.py \
-        /workspace/trusted/native/run_native.sh \
+# Everything of the grader's is root's alone: participant code runs as another user (evaluate.py).
+RUN scripts/make_level.sh "${QUAD_LEVEL}" firmware /tmp/reference \
+    && cp -r firmware/. firmware_seed/ \
+    && cp "/tmp/problem/problem-l${QUAD_LEVEL}.md" problem_seed/problem.md \
+    && rm -rf /tmp/problem /tmp/reference scripts/make_level.sh \
+    && chmod +x scripts/entrypoint.sh \
     && chown -R root:root /workspace \
-    && chmod -R go-w /workspace
+    && chmod -R go-w /workspace \
+    && chmod -R go-rwx trusted
 
-# No USER line: scenario images run as root so the platform's firmware upload can unpack
-# into /workspace/firmware.
+# No USER line: the platform unpacks the firmware into /workspace/firmware as root, and the
+# grader needs root to run participant code as somebody else.
 ENTRYPOINT ["/bin/bash"]

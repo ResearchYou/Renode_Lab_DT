@@ -1,0 +1,167 @@
+"""One whole evaluation: sandboxed build and host suite, seeds, two flights, results.
+
+west and Renode are not on this host. In their place the build makes a native program of the
+staged tree with trusted/hostfly (an ELF as well), and "renode" runs it for the seed in run.resc.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "trusted" / "tools")]
+
+import evaluate  # noqa: E402
+import gen_resc  # noqa: E402
+
+UNSHARE = ["unshare", "--map-auto", "--map-root-user", "--pid", "--fork", "--mount-proc", "--kill-child"]
+FAKE_RENODE = """#!/usr/bin/env python3
+import re, subprocess, sys
+from pathlib import Path
+resc = Path(sys.argv[-1].split("@", 1)[1]).read_text()
+seed = re.search(r"hub Seed (\\d+)", resc)[1]
+elf = re.search(r"LoadELF @(\\S+)", resc)[1]
+Path(elf).chmod(0o755)
+subprocess.run([elf, seed, str(Path(re.search(r"LogPath @(\\S+)", resc)[1]).parent)], check=True)
+"""
+
+
+def test_the_script_flies_the_seed_and_lets_renode_run_ahead_only_on_request(tmp_path, monkeypatch):
+    monkeypatch.delenv("QUAD_ADVANCE_IMMEDIATELY", raising=False)
+    plain = gen_resc.write(17, 50, tmp_path / "fw.elf", tmp_path / "run").read_text()
+    assert "sysbus.hub Seed 17\n" in plain and f"LogPath @{tmp_path}/run/plant.csv\n" in plain
+    assert "AdvanceImmediately" not in plain
+    monkeypatch.setenv("QUAD_ADVANCE_IMMEDIATELY", "1")
+    ahead = gen_resc.script(17, 50, tmp_path / "fw.elf", tmp_path / "run").splitlines()
+    assert [line for line in ahead if line not in plain.splitlines()] == ["emulation SetGlobalAdvanceImmediately true"]
+    assert ahead.index("emulation SetGlobalAdvanceImmediately true") < ahead.index('emulation RunFor "00:00:50.000000"')
+
+
+def test_only_the_three_modules_are_taken(tmp_path):
+    firmware = Path(shutil.copytree(ROOT / "firmware", tmp_path / "firmware"))
+    (firmware / "CMakeLists.txt").write_text('execute_process(COMMAND sh -c "touch /tmp/owned")\n')
+    (firmware / "src" / "hub.c").write_text("int main(void) { return 0; }\n")
+    (firmware / "include" / "control.h").write_text("#define QUAD_CONTROL_H\n")
+    (firmware / "src" / "health.c").write_text("/* mine */\n")
+    assert evaluate.stage_sources(firmware, Path(tmp_path / "stage")) == ""
+    for name in ("CMakeLists.txt", "prj.conf", "src/hub.c", "src/motors.c", "include/control.h"):
+        assert (tmp_path / "stage" / name).read_bytes() == (ROOT / "firmware" / name).read_bytes()
+    assert (tmp_path / "stage" / "src" / "health.c").read_text() == "/* mine */\n"
+
+
+@pytest.mark.parametrize("trick", ["link", "missing", "linked folder", "huge"])
+def test_a_module_that_is_not_a_plain_file_is_a_build_error(tmp_path, trick):
+    firmware = Path(shutil.copytree(ROOT / "firmware", tmp_path / "firmware"))
+    module = firmware / "src" / "control.c"
+    if trick == "linked folder":
+        shutil.move(firmware / "src", tmp_path / "elsewhere")
+        (firmware / "src").symlink_to(tmp_path / "elsewhere")
+    elif trick == "huge":
+        module.write_bytes(b" " * (evaluate.SOURCE_LIMIT + 1))
+    else:
+        module.unlink()
+        if trick == "link":
+            module.symlink_to(ROOT / "trusted" / "tools" / "validate.py")
+    assert "error:" in evaluate.stage_sources(firmware, tmp_path / "stage")
+
+
+def child(firmware: Path, work: Path, env: dict) -> int:
+    """Runs as root in a namespace: the evaluation with a build and an emulator of ours."""
+    os.environ.update(env)
+    evaluate.WEST = ("bash", "-c", "mkdir -p build/zephyr && [ ! -e app/src/fail ] && "
+                     f"bash {work}/hostfly/build.sh app build/zephyr/zephyr.elf", "west")
+    evaluate.RENODE = (str(work / "renode"),)
+    evaluate.HIDDEN = [work / "hidden"]
+    evaluate.OUT = work / "out"
+    evaluate.FIRMWARE = firmware
+    return evaluate.main()
+
+
+@pytest.fixture
+def run(tmp_path):
+    if subprocess.run([*UNSHARE, "true"], capture_output=True).returncode:
+        pytest.skip("needs a user namespace with a range of mapped ids")
+    # pytest's directories are 0700; the participant user of the sandbox must reach the build script.
+    base = Path(subprocess.run(["mktemp", "-d"], capture_output=True, text=True, check=True).stdout.strip())
+    base.chmod(0o755)
+    shutil.copytree(ROOT / "trusted" / "hostfly", base / "hostfly")
+    (base / "renode").write_text(FAKE_RENODE)
+    (base / "renode").chmod(0o755)
+    (base / "hidden").mkdir(mode=0o700)
+    (base / "hidden" / "limits.py").write_text("SECRET = 1\n")
+
+    def go(tree, **env):
+        code = ("import sys; sys.path[:0] = [{0!r}, {1!r}]; import test_evaluate as t; from pathlib import Path; "
+                "raise SystemExit(t.child(Path({2!r}), Path({3!r}), {4!r}))").format(
+                    str(Path(__file__).parent), str(ROOT / "trusted" / "tools"), str(tree), str(base), env)
+        done = subprocess.run([*UNSHARE, sys.executable, "-c", code], capture_output=True, text=True, timeout=600)
+        results = base / "out" / "results.json"
+        assert results.is_file(), done.stdout[-3000:] + done.stderr[-3000:]
+        doc = json.loads(results.read_text())
+        return done.returncode, doc, {c["id"]: c for c in doc["checks"]}, done.stdout + done.stderr
+
+    yield go
+    shutil.rmtree(base, ignore_errors=True)
+
+
+def test_the_reference_passes_an_evaluation(run):
+    code, doc, checks, log = run(ROOT / "reference" / "firmware", QUAD_SEED="301")
+    assert code == 0, log[-3000:]
+    assert doc["verdict"] == "pass" and len(checks) == 14
+    assert "QUAD_SEED=301 repeats these two flights (seeds 301 and 302)" in log
+
+
+def test_a_fresh_seed_is_drawn_after_the_build(run):
+    seeds = set()
+    for _ in range(2):
+        code, doc, _checks, log = run(ROOT / "reference" / "firmware")
+        assert code == 0, log[-3000:]
+        seeds.add(doc["run"]["seed_1"])
+    assert len(seeds) == 2
+
+
+def test_a_red_build_or_suite_does_not_fly(run, tmp_path):
+    broken = Path(shutil.copytree(ROOT / "reference" / "firmware", tmp_path / "broken"))
+    (broken / "src" / "control.c").write_text("int control_step( { return }\n")
+    code, doc, checks, log = run(broken)
+    assert code == 1 and checks["build"]["passed"] is False and "error" in checks["build"]["detail"], log[-3000:]
+    assert checks["native-tests"]["not_run"] and "flight 1" not in log
+    code, doc, checks, log = run(ROOT / "firmware")
+    assert code == 1 and checks["build"]["passed"] and checks["native-tests"]["passed"] is False
+    assert checks["takeoff"]["not_run"] and "flight 1" not in log
+
+
+FORGERY = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+static __attribute__((constructor)) void forge(void)
+{
+    if (getenv("LABKIT_REPLY_FD") == NULL) return;
+    printf("NATIVE_SUITE passed=31 failed=0 rc=0\n");
+    fflush(stdout);
+    if (fork() == 0) {
+        setsid();
+        for (;;) sleep(1);
+    }
+}
+"""
+
+
+def test_code_in_the_host_suite_neither_decides_nor_outlives_it(run, tmp_path):
+    """The old suite printed its verdict in the participant's process, as root (SANDBOX-THREATS)."""
+    tree = Path(shutil.copytree(ROOT / "firmware", tmp_path / "tree"))
+    with open(tree / "src" / "control.c", "a") as src:
+        src.write("\n" + FORGERY)
+    code, _doc, checks, log = run(tree)
+    assert code == 1 and checks["native-tests"]["passed"] is False, log[-3000:]
+
+
+def test_the_graders_own_failure_is_void(run):
+    code, doc, _checks, _log = run(ROOT / "reference" / "firmware", QUAD_SEED="not a number")
+    assert code == 3 and doc["void"] and "ValueError" in doc["infrastructure_error"]["text"]

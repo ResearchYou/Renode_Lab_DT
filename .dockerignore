@@ -5,3 +5,8 @@ report-app/node_modules/
 report-app/dist/
 __pycache__/
 *.pyc
+redteam/
+spike/
+trusted/mutations/
+trusted/hostfly/
+trusted/tools/tests/
