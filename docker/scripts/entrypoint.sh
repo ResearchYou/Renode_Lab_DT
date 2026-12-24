@@ -5,34 +5,15 @@
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
 # exits 0 pass, 1 fail, 3 void (the trusted side did not build, did not run to its end or
-# disagrees with itself: the run says nothing about the firmware). BMS_PHASE_US (microseconds the participant node n0 starts after the trusted
-# nodes' tick grid, 0..99999) is the trusted phase knob; when unset the entrypoint draws one
-# per run and prints it first, so the run can be replayed with BMS_PHASE_US=<n>. A build
-# failure still writes results.json (build not ok) and report.html with the compiler errors.
-# Participant code is built as uid 65534 in /tmp/vc-user; the harness, the scripts,
-# /workspace/output and /tmp/vc are root-owned.
+# disagrees with itself: the run says nothing about the firmware). BMS_PHASE_US (microseconds the
+# participant node n0 starts after the trusted nodes' tick grid, 0..99999) is the trusted phase
+# knob; when unset, run_bms.sh draws one after the participant's build and prints it.
+# A red build or a changed trusted file ends the run before the emulation; the report then lists
+# the checks as not run. The participant's code runs only inside labkit.sandbox (run_bms.sh).
 set -uo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
-# The phase knob is the first line of the run log. An explicit BMS_PHASE_US overrides the
-# draw (0 is the unchanged timeline); the draw is one of 1000 values in steps of the 100 us
-# Renode quantum.
-if [ -n "${BMS_PHASE_US:-}" ]; then
-    PHASE_US="$BMS_PHASE_US"
-    PHASE_SOURCE="BMS_PHASE_US"
-else
-    PHASE_US=$(( ($(od -An -N4 -tu4 /dev/urandom) % 1000) * 100 ))
-    PHASE_SOURCE="drawn"
-fi
-case "$PHASE_US" in
-    ''|*[!0-9]*) echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2; exit 2 ;;
-esac
-if [ "$PHASE_US" -gt 99999 ]; then
-    echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2
-    exit 2
-fi
-export BMS_PHASE_US="$PHASE_US"
-echo "BMS_PHASE_US=$PHASE_US (phase from $PHASE_SOURCE; replay with BMS_PHASE_US=$PHASE_US)"
-python3 -c 'import labkit; print("labkit", labkit.__version__)'
+python3 -P -c 'import labkit; print("labkit", labkit.__version__)'
 
 FIRMWARE_DIR=/workspace/firmware
 if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
@@ -45,6 +26,8 @@ OUT=/workspace/output
 RUN_SECONDS=41
 
 mkdir -p "$OUT"
+# A volume may come up writable for everyone; the sandbox refuses to start then.
+chown root:root "$OUT" && chmod 0755 "$OUT"
 rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/bmu.build.log" "$OUT/renode.out" \
     "$OUT/renode.err" "$OUT/cmu.build.log" "$OUT/pdu.build.log"
 rm -rf "$OUT/logs"
@@ -65,26 +48,26 @@ run_status=0
 bash "$HARNESS/tools/run_bms.sh" "$FIRMWARE_DIR" "$WORK" "$RUN_SECONDS" || run_status=$?
 collect_logs
 
-renode_exit=0
+args=(--dump "$WORK/dump" --output "$OUT" --build-log "$WORK/bmu.build.log" --run-exit "$run_status")
 if [ -f "$WORK/renode.exit" ]; then
-    renode_exit="$(cat "$WORK/renode.exit")"
+    args+=(--renode-exit "$(cat "$WORK/renode.exit")")
 fi
-
+if [ -f "$WORK/phase" ]; then
+    args+=(--phase-us "$(cat "$WORK/phase")")
+fi
+if [ -f "$WORK/trusted.changed" ]; then
+    args+=(--trusted-changed "$WORK/trusted.changed")
+fi
 if [ -f "$WORK/bmu.build.failed" ]; then
     reason="$(grep -m 1 -E "error:|undefined reference" "$WORK/bmu.build.log" 2>/dev/null || true)"
     if [ -z "$reason" ]; then
         reason="firmware build failed (see bmu.build.log)"
     fi
     echo "build failed: $reason" >&2
-    python3 "$HARNESS/tools/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-        --build-log "$WORK/bmu.build.log" --build-failed "$reason" \
-        --renode-exit "$renode_exit" --phase-us "$PHASE_US"
-    exit 1
+    args+=(--build-failed "$reason")
 fi
 
-python3 "$HARNESS/tools/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-    --build-log "$WORK/bmu.build.log" --renode-exit "$renode_exit" --run-exit "$run_status" \
-    --phase-us "$PHASE_US"
+python3 -P "$HARNESS/tools/lab_results.py" "${args[@]}"
 status=$?
 if [ "$run_status" -ne 0 ] && [ "$status" -eq 0 ]; then
     status=1

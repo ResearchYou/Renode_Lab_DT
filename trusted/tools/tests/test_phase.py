@@ -13,8 +13,8 @@ sys.path.insert(0, str(TOOLS))
 def load_gen_resc():
     labkit_path = os.environ.get("LABKIT_PATH")
     if not Path("/opt/labkit").is_dir():
-        for candidate in (Path.home() / "lab-wt" / "kit" / "factory" / "kit",
-                          Path.home() / "Renode_Lab_DT-factory" / "factory" / "kit"):
+        for candidate in (Path.home() / "Renode_Lab_DT-factory" / "factory" / "kit",
+                          Path.home() / "lab-wt" / "kit" / "factory" / "kit"):
             if candidate.is_dir():
                 labkit_path = str(candidate)
                 break
@@ -68,6 +68,6 @@ def test_results_json_records_the_phase_and_labkit_version(tmp_path: Path, monke
     assert code != 0
     doc = json.loads((tmp_path / "results.json").read_text())
     assert doc["run"]["phase_us"] == 12345
-    assert doc["run"]["labkit_version"] == "1.2.0"
+    assert doc["run"]["labkit_version"] >= "1.4.0"  # stop_after, windows, labkit.sandbox
     assert any(e["source"] == "phase" and "BMS_PHASE_US=12345" in e["text"]
                for e in doc["timeline"])

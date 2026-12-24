@@ -23,7 +23,7 @@ def test_the_harness_is_closed_to_the_participants_build() -> None:
     dockerfile = (REPO / "docker/Dockerfile").read_text()
     assert "chmod -R go-rwx /workspace/harness" in dockerfile
     script = (REPO / "trusted/tools/run_bms.sh").read_text()
-    assert script.index('chmod 0700 "$WORK"') < script.index("build_trusted cmu\n") < script.index("if ! as_user")
+    assert script.index('chmod 0700 "$WORK"') < script.index("build_trusted cmu\n") < script.index("sandbox build --source")
 
 
 def test_the_image_keeps_what_the_run_needs() -> None:

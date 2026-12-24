@@ -214,7 +214,7 @@ The scenario run builds your `firmware/` and runs 41 virtual seconds of all six 
 
 - Exit 0: passed. Exit 1: a check failed, or the firmware did not build (the report then shows the compiler errors and no check runs).
 - Exit 3: the run is **void**. The platform did not finish the run, or its own replay disagreed with its own logs. No verdict is given; run it again.
-- Every run draws a start phase `BMS_PHASE_US` (0..99900 us in steps of 100 us): n0 starts that much later than the trusted machines. It is the first line of the run log and `run.phase_us` in `results.json`. Set `BMS_PHASE_US=<n>` in the environment to repeat a run with the same phase.
+- Every run draws a start phase `BMS_PHASE_US` (0..99900 us in steps of 100 us): n0 starts that much later than the trusted machines. It is printed after the build and `run.phase_us` in `results.json`. Set `BMS_PHASE_US=<n>` in the environment to repeat a run with the same phase.
 
 | Check id | Group | Weight | What is measured and its threshold |
 |---|---|---|---|

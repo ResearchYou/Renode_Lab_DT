@@ -12,9 +12,10 @@ tree (`/workspace/firmware`):
 
 1. It builds the two trusted Zephyr applications (`cmu` for n1..n4 and `pdu` for n5) as root
    in its work directory.
-2. It copies the participant firmware to `/tmp/vc-user` and builds it as uid/gid 65534 with
-   `west build -p always -b stm32f4_disco`. The resulting `zephyr.elf` is copied out, and all
-   uid 65534 processes are stopped before Renode starts.
+2. It builds the participant firmware through `labkit.sandbox`: as a user of its own, in a scratch
+   directory, with `west build -p always -b stm32f4_disco`. Every process of that user is stopped
+   before `zephyr.elf` is fetched, and the trusted files are compared with a record taken before the
+   build. A red build ends the run here. Then the start phase is drawn.
 3. It writes a fresh Renode script (`voltchain.resc`) for **six machines**, all using
    `stm32f4_discovery-kit.repl` with Zephyr 4.4.1:
    - n0: the participant BMU; n1..n4: trusted CMUs; n5: trusted PDU.
