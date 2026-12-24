@@ -2416,7 +2416,7 @@ Worker result: done in 20 minutes, no cluster. labkit 1.2.0: `Results.infrastruc
 and `check(..., passed=None)`; a void run writes `"void": true`, `"verdict": "void"`, exits 3
 and its report says first that the platform could not judge it; the persona harness refunds
 and retries a void run; `round_table.py` shows it; the runner passes `LAB_RUN_ID` into the
-container (installed 17:25). My checks: diff of `results.py` and `twin.py` read, 144 tests
+container (installed 17:05). My checks: diff of `results.py` and `twin.py` read, 144 tests
 pass. One change of mine: a check recorded as not judged voids the run by itself (a validator
 that forgot `infrastructure_error()` would otherwise pass with an unjudged required check);
 145 tests. The VoltChain patch `~/lab-reports/20261224/kit01-bms.patch` applies to
