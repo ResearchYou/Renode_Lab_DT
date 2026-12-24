@@ -12,7 +12,7 @@ to its own log file ``<out-dir>/<name>.log``. Per machine the script sets:
     bits carry the table magic 0x514E when the machine reads the event table (n7 always; a
     test station reads its scripted PICK time from the same table's word 3);
   - the clock drift as an NVIC frequency ``NOMINAL_HZ * (1 + ppm / 1e6)`` (section 4's ppm
-    values: S1 -40, S2 +180, S3 +25, S4 -90, S5 +10, S6 -15, centre +30, n7 0);
+    values: S1 -40, S2 +400, S3 +25, S4 -90, S5 +10, S6 -15, centre +30, n7 0);
   - the boot offset (cpu IsHalted true, thawed at the offset: S2 1.2 s late, others 0-0.3 s);
   - for stations with a RESD (``--resd-dir``), a ``QnAccel`` at 0x50001000 on NVIC line 62
     fed from ``quake_gen.py``'s output.
@@ -27,8 +27,9 @@ A station machine n<k> (k = 1..6, S1..S6) runs the scripted test station when k 
 --centre when given, otherwise the scripted test station (the smoke has no centre).
 
 Options: --origin-ms (event origin in ms; default: from --truth, else 20000); --f5-origin-ms
-(F5 window origin in ms; default: --origin-ms); --f4 / --f5 (fault bits in n7's table; both
-off unless given); --pick-ms (test stations' scripted PICK network time in ms; 0 = no PICK);
+(F5 window origin in ms; default: --origin-ms); --f4 / --f5 / --f6 (fault bits in n7's table;
+off unless given); --f5-skips (beacons F5 skips); --pick-ms (test stations' scripted PICK
+network time in ms; 0 = no PICK);
 --seconds; --resc-name; --quantum-ms; --no-teststation (all stations use --station-elf).
 """
 
@@ -127,9 +128,12 @@ except ImportError:  # a bare image without labkit: same text, local helpers
             self._lines.append("quit")
             return self
 
+        def text(self) -> str:
+            return "\n".join(self._lines) + "\n"
+
         def write(self, path: Path) -> Path:
             path = Path(path)
-            path.write_text("\n".join(self._lines) + "\n", encoding="utf-8")
+            path.write_text(self.text(), encoding="utf-8")
             return path
 
 PLATFORM = "stm32f4_discovery-kit.repl"
@@ -145,6 +149,8 @@ ROLE_MAGIC = 0x514E
 N7_FLAG_VALID = 0x80000000
 N7_FLAG_F4 = 0x01
 N7_FLAG_F5 = 0x02
+N7_FLAG_F6 = 0x04
+N7_F5_SKIPS_SHIFT = 8  # bits 8..15: beacons F5 skips, 0 = n7's default of 5
 N7_IDLE_BIT = 0x01  # low byte of n7's role word: no beacon, sniffer-log only
 ROLE_N7 = 7
 ROLE_CENTRE = 0
@@ -152,8 +158,8 @@ STATION_COUNT = 6
 DEFAULT_SECONDS = 72.0
 DEFAULT_ORIGIN_MS = 20000
 
-# Section 4: S1 -40, S2 +180, S3 +25, S4 -90, S5 +10, S6 -15, centre +30, n7 0 ppm.
-DRIFT_PPM = {0: 30, 1: -40, 2: 180, 3: 25, 4: -90, 5: 10, 6: -15, 7: 0}
+# Section 4: S1 -40, S2 +400, S3 +25, S4 -90, S5 +10, S6 -15, centre +30, n7 0 ppm.
+DRIFT_PPM = {0: 30, 1: -40, 2: 400, 3: 25, 4: -90, 5: 10, 6: -15, 7: 0}
 # Section 2/4: S2 boots 1.2 s late; every other station 0..0.3 s; n7 and the centre at 0.
 BOOT_OFFSET_MS = {0: 0, 1: 100, 2: 1200, 3: 50, 4: 250, 5: 150, 6: 200, 7: 0}
 
@@ -173,6 +179,17 @@ def clock_hz(ppm: int) -> int:
     return round(NOMINAL_HZ * (1 + ppm / 1e6))
 
 
+def accel_skip(boot_ms: int) -> int:
+    """RESD samples QnAccel drops so that the stream a station reads is in network time.
+
+    The station writes CTRL at network time boot_ms and stamps sample k (from 0) with
+    CTRL + (k + 1) * 10 ms, as the statement says. QnAccel delivers RESD index Skip + k as
+    sample k (its first tick queues two samples, index 0 and 1), and RESD index i is the ground
+    motion at i * 10 ms. The two agree with Skip = boot_ms / 10 + 1; without the + 1 every
+    PICK was 10 ms late, a tenth of the pick-accuracy limit."""
+    return boot_ms // 10 + 1
+
+
 def role_word(role: int, reads_table: bool, station_id: int = 0) -> int:
     """Role word: bits 0..7 role, bits 8..15 station id for the test station, bits 16..31
     table magic (QN_N7_ROLE_MAGIC in common/qn_n7_table.h)."""
@@ -185,8 +202,12 @@ def n7_table_words(origin_ms: int, f5_origin_ms: int, flags: int, pick_ms: int) 
             pick_ms & 0xFFFFFFFF]
 
 
-def n7_table_bytes(origin_ms: int, f5_origin_ms: int, f4: bool, f5: bool, pick_ms: int) -> bytes:
-    flags = N7_FLAG_VALID | (N7_FLAG_F4 if f4 else 0) | (N7_FLAG_F5 if f5 else 0)
+def n7_table_bytes(origin_ms: int, f5_origin_ms: int, f4: bool, f5: bool, pick_ms: int,
+                   f6: bool = False, f5_skips: int = 0) -> bytes:
+    if not 0 <= f5_skips <= 255:
+        raise ValueError(f"f5_skips {f5_skips} is not in 0..255")
+    flags = (N7_FLAG_VALID | (N7_FLAG_F4 if f4 else 0) | (N7_FLAG_F5 if f5 else 0)
+             | (N7_FLAG_F6 if f6 else 0) | (f5_skips << N7_F5_SKIPS_SHIFT))
     return struct.pack("<4I", *n7_table_words(origin_ms, f5_origin_ms, flags, pick_ms))
 
 
@@ -261,10 +282,7 @@ def build_script(machines: list[Machine], *, out_dir: Path, n7_table: Path, seco
         if m.resd is not None:
             script.raw(f"sysbus.acc Path @{m.resd.resolve()}")
             script.raw(f'sysbus.acc StartMs "{ACCEL_START_MS}"')
-            if m.boot_ms > 0:
-                # the station writes CTRL at network time boot_ms: skip that many RESD
-                # samples so the sensor stream it reads stays in network time
-                script.raw(f'sysbus.acc Skip "{m.boot_ms // 10}"')
+            script.raw(f'sysbus.acc Skip "{accel_skip(m.boot_ms)}"')
     script.uart_hub(HUB, [(m.name, "usart3") for m in machines])
     if quantum_ms:
         script.quantum(quantum_ms / 1000.0)
@@ -302,6 +320,10 @@ def main() -> int:
     parser.add_argument("--f5-origin-ms", type=int)
     parser.add_argument("--f4", action="store_true")
     parser.add_argument("--f5", action="store_true")
+    parser.add_argument("--f5-skips", type=int, default=0,
+                        help="beacons F5 skips (0 = n7's default of 5)")
+    parser.add_argument("--f6", action="store_true",
+                        help="never acknowledge S1's PICK (retransmission limit)")
     parser.add_argument("--pick-ms", type=int, default=0)
     parser.add_argument("--truth", type=Path)
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)
@@ -334,7 +356,7 @@ def main() -> int:
     out_dir = args.out_dir.resolve()
     n7_table = out_dir / "n7_table.bin"
     n7_table.write_bytes(n7_table_bytes(origin_ms, f5_origin_ms, args.f4, args.f5,
-                                        args.pick_ms))
+                                        args.pick_ms, args.f6, args.f5_skips))
 
     try:
         machines = build_machines(

@@ -102,6 +102,19 @@ def ratios_for_samples_ug(samples_ug: list[int]) -> list[float]:
     return ratios
 
 
+def specified_pick(ratios: list[float]) -> int | None:
+    """Sample index of the specified detector's first PICK, or None.
+
+    The rule of the statement (TODO 3): the ratio reaches 4.0 at sample c and stays there for
+    the next QN_STA_SAMPLES samples; the pick is c - QN_STA_GROUP_DELAY_SAMPLES."""
+    run = 0
+    for i, ratio in enumerate(ratios):
+        run = run + 1 if ratio >= QN_TRIGGER_RATIO else 0
+        if run == QN_STA_SAMPLES + 1:
+            return i - QN_STA_SAMPLES - QN_STA_GROUP_DELAY_SAMPLES
+    return None
+
+
 def evidence_from_ratios(ratios: list[float], station: int, expected_index: int,
                          period_us: int = 10_000, p_arrival_s: float | None = None,
                          pick_t_us: int | None = None) -> ReplayEvidence:
