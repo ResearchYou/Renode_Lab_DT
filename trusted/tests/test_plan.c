@@ -32,15 +32,23 @@ static void base_plan(uint32_t cal[PLAN_CAL_COUNT], uint32_t cmd[PLAN_CMD_COUNT]
     for (size_t i = 0; i < PLAN_CAL_COUNT; i++) {
         cal[i] = cal0[i];
     }
-    for (size_t i = 0; i < PLAN_CMD_COUNT; i++) {
-        cmd[i] = PLAN_CMD_FIRST_US + (uint32_t)i * PLAN_CMD_STEP_US;
+    size_t idx = 0;
+    for (size_t g = 0; g < PLAN_CMD_GROUPS; g++) {
+        size_t gs = (g % 2u) == 0u ? 5u : 6u;
+        for (size_t j = 0; j < gs; j++) {
+            cmd[idx++] = PLAN_CMD_FIRST_US + (uint32_t)g * PLAN_CMD_GROUP_US;
+        }
+    }
 #if CONFIG_HALO_LEVEL != 1
-        if (i >= PLAN_TAIL_TRACE_FIRST) {
+    for (size_t i = PLAN_TAIL_TRACE_FIRST; i < PLAN_CMD_COUNT; i++) {
+        if (i >= PLAN_TAIL_TRACE_FIRST + 6u) {
+            cmd[i] = PLAN_LATE_PARAM_US;
+        } else {
             cmd[i] = PLAN_TAIL_TRACE_US +
                      (uint32_t)(i - PLAN_TAIL_TRACE_FIRST) * PLAN_TAIL_TRACE_STEP_US;
         }
-#endif
     }
+#endif
 #if PLAN_DUMP_LOG_COUNT > 0u
     dump[0] = PLAN_DUMP_LOG_FIRST_US;
     dump[1] = PLAN_DUMP_LOG_SECOND_US;
@@ -54,7 +62,7 @@ static void base_plan(uint32_t cal[PLAN_CAL_COUNT], uint32_t cmd[PLAN_CMD_COUNT]
 static void test_phase_zero_is_unchanged(void)
 {
     uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
-    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];
+    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1] = {0};
     uint32_t trace, sci[PLAN_BLOCK_COUNT];
     uint32_t cal0[PLAN_CAL_COUNT], cmd0[PLAN_CMD_COUNT];
     uint32_t dump0[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];
@@ -86,7 +94,7 @@ static void test_every_command_moves_by_phase(void)
     for (size_t k = 0; k < sizeof(phases) / sizeof(phases[0]); k++) {
         uint32_t p = phases[k];
         uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
-        uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];
+        uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1] = {0};
         uint32_t trace, sci[PLAN_BLOCK_COUNT];
         struct plan_cmd cmds[PLAN_CMD_COUNT];
 
@@ -99,13 +107,8 @@ static void test_every_command_moves_by_phase(void)
             }
         }
         for (size_t i = 0; i < PLAN_CMD_COUNT; i++) {
-            uint32_t want = PLAN_CMD_FIRST_US + (uint32_t)i * PLAN_CMD_STEP_US + p;
-#if CONFIG_HALO_LEVEL != 1
-            if (i >= PLAN_TAIL_TRACE_FIRST) {
-                want = PLAN_TAIL_TRACE_US +
-                       (uint32_t)(i - PLAN_TAIL_TRACE_FIRST) * PLAN_TAIL_TRACE_STEP_US + p;
-            }
-#endif
+            uint32_t want = cmd0[i] + p;
+
             if (cmd[i] != want) {
                 FAIL("CMD %zu at phase %u: %u, expected %u", i, p, cmd[i], want);
             }
@@ -137,7 +140,7 @@ static void test_every_command_moves_by_phase(void)
 static void test_compiled_phase_macro(void)
 {
     uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
-    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];
+    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1] = {0};
     uint32_t trace, sci[PLAN_BLOCK_COUNT];
     uint32_t cal0[PLAN_CAL_COUNT], cmd0[PLAN_CMD_COUNT];
     uint32_t dump0[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];

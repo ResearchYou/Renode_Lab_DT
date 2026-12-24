@@ -100,9 +100,9 @@ def science_size_series(halo_check: Any, text: str) -> list[tuple[float, float]]
 def plan_events(level: int) -> list[tuple[float, str]]:
     if level == 1:
         return [(0.5, "nominal"), (2.0, "science"), (3.0, "CAL"), (3.5, "CAL"), (4.0, "CAL"),
-                (6.0, "CMD burst (12)"), (8.0, "science pass 2"), (9.5, "TRACE"), (10.0, "end")]
+                (6.5, "CMD burst (220)"), (8.0, "science pass 2"), (9.5, "TRACE"), (10.0, "end")]
     return [(0.5, "nominal"), (2.0, "science"), (3.0, "CAL"), (3.5, "CAL"), (4.0, "CAL"),
-            (6.0, "CMD burst (128)"), (7.0, "DUMP_LOG"), (8.0, "science pass 2, CAL at 8.5 s, "
+            (6.5, "CMD burst (220)"), (7.0, "DUMP_LOG"), (8.0, "science pass 2, CAL at 8.5 s, "
             "DUMP_LOG at 8.6 s"), (9.5, "TRACE"), (10.0, "end")]
 
 
@@ -112,8 +112,7 @@ def window_bands(level: int) -> list[dict[str, Any]]:
         {"kind": "window", "name": "CAL", "x0": 3.0, "x1": 3.06},
         {"kind": "window", "name": "CAL", "x0": 3.5, "x1": 3.56},
         {"kind": "window", "name": "CAL", "x0": 4.0, "x1": 4.06},
-        {"kind": "window", "name": "command burst",
-         "x0": 6.0, "x1": 6.4 if level == 2 else 6.36},
+        {"kind": "window", "name": "command burst", "x0": 6.5, "x1": 6.56},
     ]
     if level == 2:
         bands += [
@@ -192,6 +191,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--level", type=int, choices=(1, 2), default=2)
     parser.add_argument("--phase", type=int, choices=range(0, 10000), default=0)
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--firmware-prj", type=Path, default=Path("/workspace/firmware/prj.conf"))
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--build-log", type=Path, default=None)
@@ -203,7 +203,7 @@ def main() -> int:
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE)
     results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
-                     halo_phase_us=args.phase, renode_exit=args.renode_exit,
+                     halo_phase_us=args.phase, halo_seed=args.seed, renode_exit=args.renode_exit,
                      virtual_seconds=10.05 if not args.build_failed else 0.0)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None

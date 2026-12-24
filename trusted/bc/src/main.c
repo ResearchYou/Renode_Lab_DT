@@ -96,6 +96,7 @@ static size_t ev_head;
 static size_t ev_tail;
 static uint32_t ev_dropped;
 static uint32_t ev_bytes; /* bytes formatted into the ring, for the end line */
+static uint32_t ev_peak;  /* highest ring fill in bytes, printed with the drops line */
 
 struct ring_slot {
     uint16_t frame; /* 0 = free */
@@ -244,6 +245,9 @@ static void ev_put(const char *fmt, ...)
         k_mutex_unlock(&ev_lock);
         return;
     }
+    if (used + len > ev_peak) {
+        ev_peak = (uint32_t)(used + len);
+    }
     pos = ev_tail;
     for (size_t i = 0; i < len; i++) {
         ev_ring[pos] = buf[i];
@@ -253,6 +257,8 @@ static void ev_put(const char *fmt, ...)
     ev_bytes += (uint32_t)len;
     k_mutex_unlock(&ev_lock);
 }
+
+static void drain_replies(void);
 
 /* Print every complete line the producers have put in the ring. Only the logger calls it. */
 static void ev_drain(void)
@@ -284,6 +290,9 @@ static void ev_drain(void)
         for (size_t i = 0; i < len; i++) {
             uart_poll_out(log_uart, buf[i]);
         }
+        /* A dense command burst produces replies faster than the log UART prints lines;
+         * keep moving them into the evidence ring between printed lines. */
+        drain_replies();
     }
 }
 
@@ -294,7 +303,7 @@ static void print_drops_once(void)
 {
     if (!drops_logged) {
         drops_logged = true;
-        ev_put("HALO_EV drops n=%u\n", ev_dropped);
+        ev_put("HALO_EV drops n=%u peak=%u\n", ev_dropped, ev_peak);
     }
 }
 
@@ -361,6 +370,18 @@ static void handle_reply(const struct reply_ev *r)
     }
 }
 
+static void drain_replies(void)
+{
+    for (;;) {
+        struct reply_ev r;
+
+        if (k_msgq_get(&reply_q, &r, K_NO_WAIT) != 0) {
+            break;
+        }
+        handle_reply(&r);
+    }
+}
+
 /* Only this thread writes to USART2, so no two lines can interleave. */
 static void logger_thread(void *p1, void *p2, void *p3)
 {
@@ -416,14 +437,7 @@ static void logger_thread(void *p1, void *p2, void *p3)
                 print_drops_once(); /* the last frame of the plan: the log ends here */
             }
         }
-        for (;;) {
-            struct reply_ev r;
-
-            if (k_msgq_get(&reply_q, &r, K_NO_WAIT) != 0) {
-                break;
-            }
-            handle_reply(&r);
-        }
+        drain_replies();
         while (check_one()) {
         }
         ev_drain();
@@ -637,6 +651,9 @@ static bool link_end(uint8_t byte)
         if (k_msgq_put(&reply_q, &reply_slot, K_NO_WAIT) != 0) {
             link_drops++;
         }
+        /* Wake the logger for every reply: with a dense command burst (3 ACKs per 500 us)
+         * waiting for the next 10 ms SYNC/HK tick overflows the 16-entry reply queue. */
+        k_sem_give(&hk_tick);
         return false;
     }
     link.state = W_OFF; /* a bad length or an unknown type whose CRC was checked */
@@ -722,13 +739,22 @@ static void send_one_cmd(uint32_t slot, uint8_t op, uint32_t arg)
     struct halo_cmd m = {.id = (uint16_t)(slot + 1u), .op = op, .arg = arg};
     uint8_t payload[HALO_CMD_LEN];
 
+    static uint16_t cached_crc;
+    static bool cached_valid;
+
     if (op == HALO_OP_PARAM_SET) {
         halo_params_set(params, arg);
+        cached_valid = false;
     } else if (op == HALO_OP_CAL) {
         halo_cal_table((int32_t)arg, cal);
+        cached_valid = false;
+    }
+    if (!cached_valid) {
+        cached_crc = halo_params_crc(params, cal);
+        cached_valid = true;
     }
     cmd_sent_us[slot] = now_us();
-    cmd_want_crc[slot] = halo_params_crc(params, cal);
+    cmd_want_crc[slot] = cached_crc;
     ev_put("HALO_EV t=%u cmd id=%u op=%u arg=%08x t_us=%u\n", cmd_sent_us[slot], m.id, m.op, m.arg,
            cmd_sent_us[slot]);
     halo_cmd_pack(&m, payload);
@@ -801,7 +827,9 @@ static void plan_thread(void *p1, void *p2, void *p3)
             what = 5u;
             slot = 0;
         }
-        k_sleep(K_TIMEOUT_ABS_US(next));
+        if ((int32_t)(next - now_us()) > 0) {
+            k_sleep(K_TIMEOUT_ABS_US(next));
+        }
         if (what == 1u) {
             struct log_ev ev = {.kind = 5u, .frame = (uint16_t)b};
 
@@ -979,7 +1007,7 @@ int main(void)
         k_msleep(MAIN_WAIT_MS);
     }
     if (!drops_logged) {
-        put_line("HALO_EV drops n=%u\n", ev_dropped);
+        put_line("HALO_EV drops n=%u peak=%u\n", ev_dropped, ev_peak);
     }
     for (;;) {
         k_sleep(K_FOREVER);

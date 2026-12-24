@@ -224,15 +224,18 @@ The three bugs (all in participant code, none commented):
   use by ISRs." The starter's `execute_cmd()` calls `logbook_add_cmd()` -> `logbook_put()` ->
   `k_mutex_lock(&log_lock, K_FOREVER)` inside `halolink_isr()`, which works here only by
   accident (uncontended lock); it belongs to B3 and is fixed by moving command execution to
-  the uplink thread. With the mutex/short-section fix alone, the TRACE burst around 7.5 s
-  and the TRACE at 9.5 s make HK late (`hc12-pmin-l2`, and the phase sweep measured the offset at 8 phases); in the starter the CAL stalls mask the burst. Fix: the ISR queues the
+  the uplink thread. With the mutex/short-section fix alone, the dense command burst at
+  6.5 s (40 groups of 5, 6 NOP every 1.35 ms on both levels), the TRACE requests around
+  7.5 s and the TRACE at 9.5 s make HK late at every phase (`hc14`); in the starter the CAL
+  stalls mask the burst. Fix: the ISR queues the
   bytes or frames (`k_msgq`, ring buffer) and an `uplink` thread below `bus_sched` executes
   them; ACKs may take up to 50 ms.
 
-Level 1 (course lab): no DUMP_LOG in the plan, 12 CMD, 8 TRACE then 4 NOP, one every 1.4 ms without
-PARAM_SET; the starter fails `hk-deadline` and `hk-latency` (`hc12-starter-l1`). Level 2
-(hackathon): adds the dense PARAM_SET burst, DUMP_LOG and 6 tail TRACE requests covering
-the 7.5 s frame, and ships all three (`hc12-starter-l2`).
+Level 1 (course lab): no DUMP_LOG in the plan, a 220-command NOP burst (40 groups of 5, 6
+NOP every 1.35 ms from 6.5 s to 6.55265 s, no PARAM_SET); the starter fails `hk-deadline`
+and `hk-latency` (`hc12-starter-l1`). Level 2 (hackathon): adds the same 220-command NOP
+burst, one PARAM_SET at 7.8 s, DUMP_LOG and 6 tail TRACE requests covering the 7.5 s frame,
+and ships all three (`hc12-starter-l2`).
 
 ## 5. The flight plan (trusted, BC schedule, `trusted/bc/plan.c`)
 
@@ -242,7 +245,7 @@ the 7.5 s frame, and ships all three (`hc12-starter-l2`).
 | 0.5-2.0 s | nominal: SYNC, meteo, 1 SCI every 200 ms |
 | 2.0-6.0 s | science pass: 1 SCI every 20 ms (200 blocks, telemetry at 40-60 % CPU) |
 | 3.0, 3.5, 4.0 s | CAL (B1 window) |
-| 6.0-6.4 s | command burst: 128 CMD, one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL repeating; level 1: 12 CMD, 8 TRACE then 4 NOP, no PARAM_SET, one per 1.4 ms from 6.0 s); at level 2 ids 123-128 are 6 TRACE requests one per 1.4 ms from 7.4995 s, covering the 7.5 s frame |
+| 6.5-6.56 s | command burst: both levels ids 1-220 are 40 groups of NOP every 1.35 ms from 6.5 s (group sizes 5, 6 repeating; last group starts 6.55265 s); level 2 ids 221-226 are 6 TRACE requests one per 1.4 ms from 7.4995 s, covering the 7.5 s frame, and id 227 is a PARAM_SET at 7.8 s |
 | 7.0 s | DUMP_LOG (level 2 only) |
 | 8.0-9.0 s | science pass 2 with a CAL at 8.5 s and a DUMP_LOG at 8.6 s (level 2) |
 | 9.5 s | TRACE |
@@ -266,7 +269,7 @@ about 41 % of raw after the shipped coder).
 | Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
 | Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c`; section 3a gives the full 2048-sample coder contract |
 | Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
-| Command burst | level 2: 128 CMD, ids 1-122 one every 3 ms from 6.0 s and ids 123-128 six TRACE requests one per 1.4 ms from 7.4995 s; level 1: 12 CMD, 8 TRACE then 4 NOP, one per 1.4 ms from 6.0 s | `trusted/bc/src/plan.c` |
+| Command burst | both levels: ids 1-220, 40 groups of 5, 6 NOP every 1.35 ms from 6.5 s (last group 6.55265 s); level 2 also ids 221-226 six TRACE requests one per 1.4 ms from 7.4995 s and id 227 PARAM_SET at 7.8 s; total 224 CMD level 1, 234 CMD level 2 | `trusted/bc/src/plan.c` |
 | ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
 | DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
 | TRACE | request at 9.5 s; reply 64 events, monotonic, known kinds/thread ids, paired ISR | check `trace` |
@@ -279,12 +282,18 @@ the BC's receive log (`HALO_EV` lines on `n1` USART2). The Renode bench sets the
 168 MHz to match Zephyr's `stm32f4_disco` assumption (the stock platform runs SysTick at
 72 MHz).
 
-Trusted phase knob: the run environment variable `HALO_PHASE_US` (0..9999, default 0) shifts
-every uplink command of the BC plan (CAL, the command burst, DUMP_LOG and TRACE) that many
-microseconds later relative to the SYNC grid; it is stimulus only, never read by a check.
-The value is printed by the harness (`HALO_PHASE_US=...`) and stored in `results.json` under
-`run.halo_phase_us`; 0 is the unchanged timeline. The phase is part of the run's replay
-identity: `python3 -m labkit.report` or a rerun with the same `HALO_PHASE_US` reproduces it.
+Trusted phase knob: the run environment variable `HALO_PHASE_US` (0..9999, default 0)
+shifts every uplink command of the BC plan (CAL, the command burst, DUMP_LOG and TRACE) that
+many microseconds later relative to the SYNC grid; it is stimulus only, never read by a
+check. `docker/scripts/entrypoint.sh` draws a run seed `HALO_SEED` when unset and, unless
+`HALO_PHASE_US` is set by hand, sets `HALO_PHASE_US = HALO_SEED % 10000`; it prints the first
+log line `HALO_SEED=<seed> HALO_PHASE_US=<us> (phase from <source>; replay with
+HALO_SEED=<seed> or HALO_PHASE_US=<us>)` and exports both. A hand-set `HALO_PHASE_US` (or
+`HALO_SEED`) overrides the draw. The values are stored in `results.json` under
+`run.halo_seed` and `run.halo_phase_us`; 0 is the unchanged timeline. Replay a run with the
+same `HALO_SEED=<seed>` (same drawn phase) or directly with its `HALO_PHASE_US=<us>`; the
+validator (`python3 trusted/tools/halo_check.py --level <n>`) and `python3 -m labkit.report`
+reproduce the same result from the same seed/phase.
 
 ### Fault schedule (starter bugs and where they show)
 
@@ -292,7 +301,7 @@ identity: `python3 -m labkit.report` or a rerun with the same `HALO_PHASE_US` re
 |---|---|---|---|
 | B1 priority inversion with long critical section | `firmware/src/meteo.c` `meteo_update()` takes `info_lock` (a plain `k_sem`, no priority inheritance) and holds it through `meteo_calibrate()` and the field-by-field snapshot publish; `telemetry` (prio 8) preempts `meteo` (prio 10) while `bus_sched` (prio 2) waits | CAL at 3.0, 3.5, 4.0 s and the surrounding science pass; late HK 10-23 ms | `hk-deadline`, `hk-latency` |
 | B2 lock-order deadlock | `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` (takes `info_lock`); `meteo` holds `info_lock` and calls `logbook_add_*()` (takes `log_lock`); a flush takes about 120 ms vs 100 ms meteo period | DUMP_LOG at 7.0 s (and 8.6 s, level 2); HK stops from frame 697 | level 2 only: `dump-log`, `no-safe-mode` |
-| B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `uplink_send_ack()` calls `params_crc()`, which recomputes the 512-byte CRC-16 on demand in the ISR, and TRACE builds and queues its 64-event reply in the ISR | TRACE at 7.5 s (five requests) and 9.5 s; with B1 and B2 fixed, frames 741 by 6.8 ms and 941 by 2.0 ms (`hc12-pmin-l2`) | level 1 with the calibration removed still misses at frame 941 by 2.0 ms (`hc12-nocal-l1`); level 2 `hk-deadline`/`hk-latency` (`hc12-matrix` row `persona_min`: `hk-deadline hk-latency`; masked by B1 stalls in the starter) |
+| B3 work in the halolink RX ISR | `halolink_isr()` parses and executes commands; `uplink_send_ack()` calls `params_crc()`, which recomputes the 512-byte CRC-16 on demand in the ISR, and TRACE builds and queues its 64-event reply in the ISR | the dense 6.5 s burst (40 groups of 5, 6 NOP every 1.35 ms on both levels), the 6 tail TRACE requests at 7.5 s and the TRACE at 9.5 s; every phase from 0 to 9999 us gives at least 3 late HK frames and worst lateness above 4.5 ms (hc14) | `hk-deadline`, `hk-latency` on both levels |
 
 The three incident extracts in `ide/problem/incidents/` are the BC evidence windows from
 the level 2 starter run `hc02c-starter-l2`: `b1-cal.txt` (first late HK at frame 302 in
