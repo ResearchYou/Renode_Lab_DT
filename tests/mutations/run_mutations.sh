@@ -61,11 +61,15 @@ label_to_id = {
 killed = survived = mismatched = 0
 for name, spec in expected.items():
     kind, _, want_id = spec.partition(":")
-    path = root / f"mut-{name}" / "output" / "output" / "results.json"
-    if not path.exists():
-        path = root / f"mut-{name}" / "output" / "results.json"
-    if not path.exists():
-        print(f"MISSING {name}: no {path}")
+    candidates = [
+        root / f"mut-{name}" / "output" / "output" / "results.json",
+        root / f"m2-{name}" / "output" / "output" / "results.json",
+        root / f"mut2-{name}" / "output" / "output" / "results.json",
+        root / f"mut-{name}" / "output" / "results.json",
+    ]
+    path = next((candidate for candidate in candidates if candidate.exists()), None)
+    if path is None:
+        print(f"MISSING {name}: no results.json under {root}")
         mismatched += 1
         continue
     data = json.loads(path.read_text())
