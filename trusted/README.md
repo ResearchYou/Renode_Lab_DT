@@ -51,6 +51,14 @@ station firmware reimplements the same code; this tree is the contract it is com
 - `sp_ref.py` follows the C code literally so `tests/test_equivalence.py` can compare them line
   for line. Change both together.
 - Test keys in `keys/` are test keys only; the signing key never goes into an image.
+- Station rules (spec-owner decisions, implemented by the reference and expected of a
+  participant):
+  - The security counter rule is "not lower than the stored counter": an image (and an
+    OFFER) with `security_counter >= stored` is accepted, only a lower one is rejected with
+    RESULT code 2. Equal is accepted because `v2-bad` carries counter 2 like `v2`.
+  - A station ignores offers while a trial boot is pending or an update reset is pending
+    (between RESULT ok and the reset); the gateway's repeated v2 offers must not overwrite
+    the slot a trial or rollback depends on.
 
 ## Build and test
 
