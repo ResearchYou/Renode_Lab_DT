@@ -8,7 +8,7 @@ the draw.
 
     token_script.py --seed 7 --out /tmp/yk-run
 
-writes script.txt (read by renode/peripherals/MockUSBHIDHost.cs) and the RAM fill images.
+writes script.txt (read by harness/renode/peripherals/MockUSBHIDHost.cs) and the RAM fill images.
 """
 
 from __future__ import annotations
@@ -167,17 +167,27 @@ def script_text(requests: list[Request]) -> str:
         for r in requests)
 
 
+def write_ram_fill(out: Path) -> None:
+    # RAM holds garbage after a power cut. Renode's `machine Reset` keeps it, so the reset
+    # macro in the Renode script overwrites both RAMs with these.
+    (out / "ram_a5_128k.bin").write_bytes(b"\xa5" * 0x20000)
+    (out / "flash0_ff_16k.bin").write_bytes(b"\xff" * 0x4000)      # level 4
+    (out / "registers_00_1k.bin").write_bytes(bytes(0x400))         # level 4
+    (out / "ccm_a5_64k.bin").write_bytes(b"\xa5" * 0x10000)
+
+
+def write_run(seed: int, out: Path) -> None:
+    (out / "script.txt").write_text(script_text(build(seed)), encoding="ascii")
+    write_ram_fill(out)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "script.txt").write_text(script_text(build(args.seed)), encoding="ascii")
-    # RAM holds garbage after a power cut. Renode's `machine Reset` keeps it, so the reset
-    # macro in renode/run_test.resc overwrites both RAMs with these.
-    (args.out / "ram_a5_128k.bin").write_bytes(b"\xa5" * 0x20000)
-    (args.out / "ccm_a5_64k.bin").write_bytes(b"\xa5" * 0x10000)
+    write_run(args.seed, args.out)
     return 0
 
 

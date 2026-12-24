@@ -1,0 +1,30 @@
+# Level 4: the power fails at flash operations that the script of the run names.
+# harness/run_lab.py starts this; the evidence is /tmp/yk-run/bench.log.
+
+include @/workspace/harness/renode/peripherals/PowerCutBench.cs
+EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.PowerCutBench"
+
+logFile @/workspace/output/renode.log true
+
+mach create "token"
+machine LoadPlatformDescription @/workspace/harness/renode/level4.repl
+
+# After a cut: sector 0 holds the program and nothing else, the RAM holds garbage, and the two
+# register blocks that level4.repl models as memory are 0. Renode's memories keep their content
+# over a reset, so whatever is not written here would be a place to hide state in.
+macro reset
+"""
+    sysbus LoadBinary @/tmp/yk-run/flash0_ff_16k.bin 0x08000000
+    sysbus LoadBinary @/tmp/yk-run/registers_00_1k.bin 0x40023800
+    sysbus LoadBinary @/tmp/yk-run/registers_00_1k.bin 0x40020000
+    sysbus LoadELF @/tmp/yk-run/token.elf
+    sysbus LoadBinary @/tmp/yk-run/ram_a5_128k.bin 0x20000000
+"""
+runMacro $reset
+
+sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
+sysbus.bench LoadScript "/tmp/yk-run/script.txt" "/tmp/yk-run/bench.log"
+
+emulation RunFor "00:00:04"
+echo "Scenario complete"
+quit

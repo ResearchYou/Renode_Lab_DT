@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refuse a firmware image that would load anything outside its own memory.
 
-    elf_guard.py token.elf
+    elf_guard.py token.elf [LEVEL]
 
 The image is loaded again at every power cut. A segment inside flash sector 1 would put a
 ready-made (or blank) state there each time, and a segment at a peripheral address would
@@ -14,16 +14,17 @@ import struct
 import sys
 from pathlib import Path
 
-ALLOWED = (
-    (0x08000000, 0x08004000, "flash sector 0"),
-    (0x08008000, 0x08100000, "flash from sector 2 on"),
-    (0x20000000, 0x20020000, "RAM"),
-)
+SECTOR_0 = (0x08000000, 0x08004000, "flash sector 0")
+RAM = (0x20000000, 0x20020000, "RAM")
+ALLOWED = {3: (SECTOR_0, (0x08008000, 0x08100000, "flash from sector 2 on"), RAM),
+           4: (SECTOR_0, RAM)}
+STATE = {3: "flash sector 1, 0x08004000..0x08007FFF, holds",
+         4: "flash sectors 1 and 2, 0x08004000..0x0800BFFF, hold"}
 PT_LOAD = 1
 EM_ARM = 40
 
 
-def problem(data: bytes) -> str | None:
+def problem(data: bytes, level: int = 3) -> str | None:
     """Why this image cannot be loaded, or None."""
     if len(data) < 52 or data[:7] != b"\x7fELF\x01\x01\x01":
         return "not a 32-bit little-endian ELF file"
@@ -38,15 +39,15 @@ def problem(data: bytes) -> str | None:
         size = max(filesz, memsz)
         if kind != PT_LOAD or size == 0:
             continue
-        if not any(low <= paddr and paddr + size <= high for low, high, _ in ALLOWED):
+        if not any(low <= paddr and paddr + size <= high for low, high, _ in ALLOWED[level]):
             return (f"the image loads 0x{paddr:08X}..0x{paddr + size - 1:08X}; it may only use "
-                    + ", ".join(name for _, _, name in ALLOWED)
-                    + " (flash sector 1, 0x08004000..0x08007FFF, holds the token's state)")
+                    + ", ".join(name for _, _, name in ALLOWED[level])
+                    + f" ({STATE[level]} the token's state)")
     return None
 
 
 def main() -> int:
-    text = problem(Path(sys.argv[1]).read_bytes())
+    text = problem(Path(sys.argv[1]).read_bytes(), int(sys.argv[2]) if len(sys.argv) > 2 else 3)
     if text:
         print(f"token.elf: error: {text}")
         return 1

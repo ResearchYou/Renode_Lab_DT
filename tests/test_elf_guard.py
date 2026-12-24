@@ -36,3 +36,10 @@ def test_other_files_are_refused():
     assert elf_guard.problem(b"") and elf_guard.problem(b"MZ" * 100)
     assert "ARM" in elf_guard.problem(elf(CODE, machine=62))
     assert "headers" in elf_guard.problem(elf())
+
+
+def test_level_4_also_keeps_sector_2_free():
+    record = (0x08008000, 308, 308)
+    assert elf_guard.problem(elf(CODE, record)) is None
+    assert "sectors 1 and 2" in elf_guard.problem(elf(CODE, record), 4)
+    assert elf_guard.problem(elf(CODE, BSS), 4) is None

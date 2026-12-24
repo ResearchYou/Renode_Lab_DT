@@ -1,0 +1,37 @@
+// Level 4 board: the parts of an STM32F407 the token uses, and nothing else that could keep
+// state over a power cut. Flash sectors 1 and 2 and the flash controller are the models of
+// peripherals/PowerCutBench.cs; Renode's own flash takes any store.
+
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    priorityMask: 0xF0
+    systickFrequency: 72000000
+    IRQ -> cpu@0
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m4"
+    nvic: nvic
+
+flash: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x4000
+
+sram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x20000
+
+usart1: UART.STM32_UART @ sysbus <0x40011000, +0x100>
+    -> nvic@37
+
+// Clock and pin registers the token writes at boot. They need no behaviour here.
+rcc: Memory.ArrayMemory @ sysbus 0x40023800
+    size: 0x400
+
+gpioa: Memory.ArrayMemory @ sysbus 0x40020000
+    size: 0x400
+
+bench: Miscellaneous.PowerCutBench @ sysbus 0x50000000
+
+nor: Miscellaneous.NorSectors @ sysbus 0x08004000
+    bench: bench
+
+norControl: Miscellaneous.NorController @ sysbus 0x40023C00
+    bench: bench
+    sectors: nor
