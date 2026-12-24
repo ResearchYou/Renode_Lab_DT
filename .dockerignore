@@ -3,3 +3,7 @@ output/
 .claude/
 report-app/node_modules/
 report-app/dist/
+trusted/mutations/
+trusted/tools/tests/
+trusted/tests/
+**/__pycache__/

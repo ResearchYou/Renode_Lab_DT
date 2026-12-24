@@ -277,8 +277,11 @@ Yours:
 
 Given:
 
-- `native-tests`: the harness's own copy of `test_modbus.c` passes with your `modbus.c`.
-- `build`: the firmware builds.
+- `native-tests`: on the host, the functions of your `modbus.c` return the right values: the cases of
+  `test_modbus.c` and some frames drawn for each run.
+- `build`: the firmware builds. When this or `native-tests` fails there is no twin run, and the other
+  checks are shown as "not run".
+- `trusted-inputs`: nothing that ran for your build changed a file of the grader.
 - `crc-valid`: no request has a bad CRC.
 - `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run.
 - `register-map`: every frame the PLC sends is a request the register map allows. A frame that
@@ -307,7 +310,7 @@ Given:
 ## Where to start
 
 1. Run `firmware/tests/run.sh`: the frame tests pass, the control tests fail and name the four
-   functions. The untouched starter passes 16 of the 28 checks of a twin run: `native-tests`,
+   functions. The untouched starter passes 17 of the 29 checks of a twin run: `native-tests`,
    `build`, all other "given" checks and `pump-cycling`.
 2. Write `control_level`, then `interlock_turbidity` and `alarms_update`, then `control_chlorine`.
    Run the host tests after each.

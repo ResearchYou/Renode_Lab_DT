@@ -3,20 +3,75 @@
 #
 #     exec /workspace/scripts/entrypoint.sh        # LAB_LEVEL=core|full, default full
 #
-# Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
-# exits 0 only when every check passed. A build failure or a failed host test still writes
-# results.json and report.html. Exit 3: the run is void, the platform failed and not the firmware. Participant code runs as uid 65534 in /tmp/plc-user; the
-# harness, the scripts, /workspace/output and /tmp/plc are root-owned.
+# Writes labkit's results.json and report.html and the Renode logs to /workspace/output.
+# Exit 0: every check passed. 1: a check, the build or the frame-layer suite failed; after a red
+# build or suite there is no run and the other checks are "not run". 3: the run is void, the
+# platform failed and not the firmware. The order is that of labkit's SANDBOX.md: trusted build,
+# participant build and suite as another user, comparison of the trusted files, and only then the
+# draw, so nothing that ran for the participant can have seen it.
 set -uo pipefail
+cd /
+umask 022
 
 FIRMWARE_DIR=/workspace/firmware
 HARNESS=/workspace/harness
 WORK=/tmp/plc
-HOST_LOG="$WORK.host_tests.log"
 OUT=/workspace/output
 RUN_SECONDS=30
 LEVEL="${LAB_LEVEL:-full}"
 
+case "$LEVEL" in
+    core) FAULTS=core ;;
+    full) FAULTS=full ;;
+    *)
+        echo "LAB_LEVEL must be core or full: $LEVEL" >&2
+        exit 2
+        ;;
+esac
+
+mkdir -p "$OUT"
+rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/host_tests.log"
+if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
+    echo "no participant firmware under $FIRMWARE_DIR; using the starter" >&2
+    FIRMWARE_DIR=/workspace/firmware_seed
+fi
+
+keep_logs() {
+    local log
+    for log in host_tests.log plc.build.log field_node.build.log renode.out renode.err; do
+        [ -f "$WORK/$log" ] && cp "$WORK/$log" "$OUT/$log"
+    done
+    if [ -d "$WORK/dump" ]; then
+        mkdir -p "$OUT/logs"
+        cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
+    fi
+    return 0
+}
+
+void() {
+    keep_logs
+    python3 -P "$HARNESS/tools/lab_results.py" --output "$OUT" --work "$WORK" --level "$LEVEL" \
+        --infrastructure-error "$(head -n 1 "$WORK.platform_error" 2>/dev/null || echo "the platform failed")" \
+        2>"$OUT/validator.err"
+    exit 3
+}
+
+# 1. The trusted build, then everything that runs participant code outside Renode.
+bash "$HARNESS/tools/run_plc.sh" node "$WORK" || void
+python3 -P "$HARNESS/tools/build_plc.py" --firmware "$FIRMWARE_DIR" --work "$WORK" --output "$OUT" --level "$LEVEL"
+status=$?
+case "$status" in
+    0) ;;
+    1)
+        keep_logs
+        [ -s "$OUT/results.json" ] && exit 1
+        echo "build_plc.py wrote no results" >"$WORK.platform_error"
+        void
+        ;;
+    *) void ;;
+esac
+
+# 2. The draw. No participant process is alive any more.
 # AQL_PHASE_MS: delay the plant start relative to the PLC (trusted side, 0..60000 ms).
 # When unset the phase is drawn per run from AQL_SEED (0..251 ms); AQL_PHASE_MS overrides,
 # and AQL_SEED replays the draw. The seed also draws the tank's start level (AQL_LEVEL0_MM,
@@ -62,75 +117,14 @@ done
 export AQL_SEED="$SEED" AQL_PHASE_MS="$PHASE_MS" AQL_LEVEL0_MM="$LEVEL0_MM" AQL_STORM_MS="$STORM_MS"
 echo "AQL_SEED=$SEED AQL_PHASE_MS=$PHASE_MS AQL_LEVEL0_MM=$LEVEL0_MM AQL_STORM_MS=$STORM_MS (from $PHASE_SOURCE; replay with these four)"
 
-case "$LEVEL" in
-    core) FAULTS=core ;;
-    full) FAULTS=full ;;
-    *)
-        echo "LAB_LEVEL must be core or full: $LEVEL" >&2
-        exit 2
-        ;;
-esac
 
-mkdir -p "$OUT"
-rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/host_tests.log"
-if [ ! -f "$FIRMWARE_DIR/tests/run.sh" ]; then
-    echo "no participant firmware under $FIRMWARE_DIR; using $FIRMWARE_DIR" >&2
-    FIRMWARE_DIR=/workspace/firmware_seed
-fi
+# 3. The run.
+bash "$HARNESS/tools/run_plc.sh" run "$FAULTS" "$RUN_SECONDS" "$WORK" || void
+keep_logs
 
-# 1. Host tests and the PLC build as uid 65534, then the trusted build, Renode and the node
-#    logs in /tmp/plc (run_plc.sh kills every 65534 process before it copies anything out).
-host_ok=yes
-host_detail="trusted frame-layer test (native_test/test_modbus.c) passed"
-bash "$HARNESS/tools/run_plc.sh" "$FIRMWARE_DIR" "$FAULTS" "$RUN_SECONDS" "$WORK"
-run_status=$?
-if [ "$run_status" -ne 0 ]; then
-    reason="firmware build or Renode run failed (see the log above)"
-    [ -f "$HOST_LOG" ] && cp "$HOST_LOG" "$OUT/host_tests.log"
-    for log in plc.build.log field_node.build.log renode.err; do
-        [ -f "$WORK/$log" ] && cp "$WORK/$log" "$OUT/$log"
-    done
-    if [ -f "$WORK.host_tests_failed" ]; then
-        host_ok=no
-        host_detail="trusted frame-layer test failed (see host_tests.log)"
-        reason="native tests failed (see host_tests.log)"
-    fi
-    if [ -f "$OUT/plc.build.log" ]; then
-        reason="$(grep -m 1 -E "error:|undefined reference" "$OUT/plc.build.log" || echo "$reason")"
-    fi
-    verdict=(--build-failed "$reason")
-    if [ "$run_status" -eq 3 ]; then
-        verdict=(--infrastructure-error "$(head -n 1 "$WORK.platform_error" 2>/dev/null || echo "the platform failed")")
-    fi
-    if [ -d "$WORK/dump" ]; then
-        mkdir -p "$OUT/logs"
-        cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
-    else
-        mkdir -p "$WORK/dump"
-    fi
-    python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
-        --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
-        --host-tests-ok "$host_ok" --host-tests-detail "$host_detail" \
-        --build-log "$WORK/plc.build.log" "${verdict[@]}" \
-        --phase-ms "$PHASE_MS" --level0-mm "$LEVEL0_MM" --storm-ms "$STORM_MS" --seed "$SEED" 2>"$OUT/validator.err"
-    status=$?
-    [ "$run_status" -eq 3 ] && status=3
-    [ "$status" -eq 0 ] && status=1
-    exit "$status"
-fi
-[ -f "$HOST_LOG" ] && cp "$HOST_LOG" "$OUT/host_tests.log"
-[ -f "$WORK/plc.build.log" ] && cp "$WORK/plc.build.log" "$OUT/plc.build.log"
-
-# 2. Keep the Renode logs with the report.
-mkdir -p "$OUT/logs"
-cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
-[ -f "$WORK/renode.out" ] && cp "$WORK/renode.out" "$OUT/renode.out"
-[ -f "$WORK/renode.err" ] && cp "$WORK/renode.err" "$OUT/renode.err"
-
-# 3. Validate the trusted logs, print every PASS/FAIL line, write results.json and report.html.
-python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
-    --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
-    --build-log "$WORK/plc.build.log" --host-tests-ok yes \
+# 4. Validate the trusted logs, print every PASS/FAIL line, write results.json and report.html.
+python3 -P "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
+    --stage "$WORK/stage.json" --output "$OUT" --work "$WORK" --level "$LEVEL" \
     --phase-ms "$PHASE_MS" --level0-mm "$LEVEL0_MM" --storm-ms "$STORM_MS" --seed "$SEED" 2>"$OUT/validator.err"
 status=$?
 if [ ! -s "$OUT/results.json" ]; then

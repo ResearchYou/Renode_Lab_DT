@@ -1,10 +1,10 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
 # Platform layout: seeds, trusted harness outside the participant paths, scripts, output.
-# Every directory the trusted side writes is root-owned and not writable by 65534; only
-# /workspace/output and /tmp are writable for participants (contract section 3).
+# Participant code runs only inside labkit.sandbox (trusted/tools/build_plc.py), as a user that can
+# write its scratch directory and nothing here.
 RUN mkdir -p /workspace/firmware /workspace/output /workspace/renode \
     /workspace/firmware_seed /workspace/problem_seed /workspace/scripts \
     /workspace/harness \
@@ -13,7 +13,8 @@ RUN mkdir -p /workspace/firmware /workspace/output /workspace/renode \
 WORKDIR /workspace
 
 # Contract section 3: the harness (trusted nodes, plant model, tools) lives in /workspace/harness,
-# never under the participant's firmware, problem or renode paths.
+# never under the participant's firmware, problem or renode paths. The mutants quote the reference
+# and stay out of the image (.dockerignore); the last RUN closes the harness to every other user.
 COPY trusted/ /workspace/harness/
 COPY docker/scripts/ /workspace/scripts/
 COPY firmware/ /workspace/firmware_seed/
@@ -34,14 +35,13 @@ RUN if [ -d /workspace/harness/level/firmware ]; then \
         && cp -r /workspace/harness/level/problem/. /workspace/problem_seed/; \
     fi
 
-# setpriv (util-linux) runs participant code as uid 65534; pkill/pgrep (procps) clean up.
+# setpriv and unshare (util-linux) are what labkit.sandbox starts participant code with.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends util-linux procps \
     && rm -rf /var/lib/apt/lists/* \
     && chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/output \
-    && chmod -R go-w /workspace/harness /workspace/scripts \
-    && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
-    && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
+    && chmod -R go-w /workspace/scripts /workspace/output \
+    && chmod -R go-rwx /workspace/harness
 
 ENTRYPOINT ["/bin/bash"]

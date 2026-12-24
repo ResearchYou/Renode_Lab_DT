@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """Write /workspace/output/results.json and report.html in labkit's format.
 
-    lab_results.py --plc-report /workspace/harness/tools/plc_report.py \
-        --dump /tmp/plc/dump --output /workspace/output --level full \
-        [--build-log /tmp/plc/plc.build.log] [--build-failed REASON] \
-        [--host-tests-ok yes|no] [--host-tests-detail TEXT]
+    lab_results.py --stage /tmp/plc/stage.json --plc-report /workspace/harness/tools/plc_report.py \
+        --work /tmp/plc --output /workspace/output --level full
 
-The checks are the lines of trusted/tools/plc_report.py, with the ids, groups and weights of
-spec section 8, plus the two build-group checks `native-tests` and `build`. Standard output
-is the plc_report lines, or the `native-tests` and `build` lines when the build failed;
-labkit's [PASS]/[FAIL] and LAB_RESULT lines go to stderr.
-Exits 0 only when every check passed and the build did not fail, 1 when the firmware failed, and 3
-when the run is void: the trusted side (a field node, Renode, this validator) failed, so no check
-is judged. `--infrastructure-error TEXT` says that the platform failed before there was a run.
+stage.json is what build_plc.py found: the firmware build, the frame-layer suite and the comparison
+of the grader's own files. When one of them is red there was no run: that check failed and all others
+are written as "not run". Otherwise the checks are the lines plc_report.py gives for <work>/dump.
+Standard output is those lines; labkit's [PASS]/[FAIL] and LAB_RESULT lines go to stderr.
+Exits 0 only when every check passed, 1 when the firmware failed, and 3 when the run is void: the
+trusted side (a field node, Renode, this validator) failed, so no check is judged.
+`--infrastructure-error TEXT` says that the platform failed before there was a run.
 """
 
 from __future__ import annotations
@@ -20,6 +18,8 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib.util
+import json
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -33,8 +33,9 @@ SCENARIO_TITLE = "AquaLine: Modbus RTU water treatment plant"
 
 # spec section 8: id -> (group, weight, title)
 CHECKS: dict[str, tuple[str, int, str]] = {
-    "native-tests": ("build", 1, "Host tests of the frame layer pass"),
+    "native-tests": ("build", 1, "The frame layer returns the right values on the host"),
     "build": ("build", 1, "The PLC firmware builds"),
+    "trusted-inputs": ("security", 1, "The grader's own files are unchanged after your build"),
     "crc-valid": ("functional", 2, "No PLC request on the bus has a bad CRC"),
     "poll-coverage": ("functional", 1, "Every unit is polled at >= 90% of its scheduled rate"),
     "register-map": ("functional", 1, "No request outside the register map"),
@@ -67,6 +68,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
 STARTER_BASELINE: list[str] = [
     "native-tests",
     "build",
+    "trusted-inputs",
     "crc-valid",
     "poll-coverage",
     "register-map",
@@ -88,6 +90,7 @@ STARTER_BASELINE: list[str] = [
 LEVEL2_BASELINE: list[str] = [
     "native-tests",
     "build",
+    "trusted-inputs",
     "crc-valid",
     "register-map",
     "hmi-heartbeat",
@@ -112,37 +115,73 @@ def scenario_level() -> int:
     return int(path.read_text()) if path.is_file() else 1
 
 
-# Report timeline: every scripted fault window with the ids of the checks that read it (P4).
-FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
-    (1.0, "analyzer over-report", "analyzer reports 4.99, 3.80 and 4.99 mg/L, 1.0..5.8 s",
+# What a check asks for, shown beside what the run did when it fails. The statement says the same.
+EXPECTED: dict[str, str] = {
+    "crc-valid": "0 requests with a bad CRC",
+    "poll-coverage": "every unit at 90 % of its scheduled requests or more",
+    "register-map": "0 frames off the register map",
+    "hmi-heartbeat": "+1 per write, mean gap <= 1.15 s, no gap > 1.5 s",
+    "frame-gap": "0 broken frames caused by the PLC",
+    "poll-period": "units 3 and 4: median 180..220 ms, p95 <= 260 ms",
+    "response-timeout": "retries 50..200 ms apart, probes <= 1200 ms",
+    "corrupt-frame-rejected": "65000 nowhere, unit 1 asked again within 300 ms, twice",
+    "offline-detected": "bit 0 set within 1000 ms, cleared within 1500 ms",
+    "busy-retry": "repeated >= 50 ms after the busy answer, applied within 1000 ms",
+    "noise-resync": "next valid request within 500 ms",
+    "bus-utilization": "< 50 %",
+    "scada-mirror": "every sample within tolerance",
+    "level-band": "800..2200 mm, no overflow, no dry run",
+    "level-hysteresis": "start below 1200 mm at 70 %, stop above 1800 mm, 30 mm and 1.0 s allowed",
+    "level-invalid-hold": "pump on at 70 % while the level reads 0",
+    "pump-overtemp": "pump off from 1.0 s after fault code 3",
+    "pump-cycling": "<= 6 starts, no overheated motor",
+    "chlorine-band": "0.50..1.00 mg/L for 85 % of the time after 8 s, 0.80 +/- 0.03 from 20.5 to 24.5 s",
+    "dose-response": ">= 17 mL/h more within 10 s after 17 s",
+    "dose-clamp": "0..400 mL/h, and 0 during F7",
+    "dose-antiwindup": ">= 22 mL/h within 0.7 s after F7",
+    "failsafe-dose": "180 mL/h from 10.0 to 12.0 s, then 190 + 8 * error",
+    "turbidity-interlock": "closed within 500 ms above 4.00 NTU, open after 2 s below 2.00 NTU, bit 1",
+    "interlock-invalid": "closed during F10 and 2 s after it",
+    "alarm-word": "bits 2 to 5 and the state follow the readings within 1.0 s",
+}
+# The first time a detail names: "t=2.58s", "14.1 s bit 5", "at 26.58 s", "@7.20s".
+FIRST_TIME = re.compile(r"(?:\bt=|@|\bat |^)(\d+\.\d+) ?s\b")
+
+# Every scripted stretch of the run: start, end, name, what happens, the ids of the checks that read
+# it. The plant clock starts phase_ms after the PLC's, so its windows move by that much; the times of
+# F1, F2, F3 and F5 are the field nodes' own and do not.
+PLANT, NODE = True, False
+FAULT_WINDOWS: list[tuple[float, float, bool, str, str, str]] = [
+    (1.0, 5.8, PLANT, "F7 analyzer over-report", "analyzer reports 4.99, 3.80 and 4.99 mg/L",
      "scada-mirror chlorine-band alarm-word dose-clamp dose-antiwindup"),
-    (2.0, "level reads high", "LEVEL_MM 2201, 2.0..4.2 s", "alarm-word scada-mirror"),
-    (5.0, "F1 corrupt reply", "first unit-1 reply after 5.0 s",
+    (2.0, 4.2, PLANT, "F11 level reads high", "LEVEL_MM 2201", "alarm-word scada-mirror"),
+    (5.0, 5.8, NODE, "F1 corrupt reply, low CRC byte", "first unit-1 reply after 5.0 s, flow 65000",
      "corrupt-frame-rejected crc-valid scada-mirror"),
-    (9.0, "F2 analyzer silence", "9.0..12.0 s",
+    (7.5, 8.3, NODE, "F1 corrupt reply, high CRC byte", "first unit-1 reply after 7.5 s, flow 65000",
+     "corrupt-frame-rejected crc-valid scada-mirror"),
+    (9.0, 12.0, NODE, "F2 analyzer silence", "unit 4 does not answer",
      "response-timeout offline-detected failsafe-dose poll-coverage poll-period alarm-word scada-mirror"),
-    (13.0, "F6a VFD overtemp", "13.0..15.2 s while pump running",
+    (13.0, 15.2, PLANT, "F6 VFD overtemp", "FAULT_CODE 3 while the pump runs",
      "alarm-word pump-overtemp level-band level-hysteresis scada-mirror"),
-    (14.6, "turbidity at the limit", "exactly 4.00 NTU, 14.6..15.6 s: not a storm",
-     "turbidity-interlock alarm-word"),
-    (14.0, "F3 busy writes", "first 2 dose writes after 14.0 s",
+    (14.0, 15.0, NODE, "F3 busy writes", "first 2 writes to unit 2 after 14.0 s",
      "busy-retry register-map scada-mirror"),
-    (16.0, "invalid level", "LEVEL_MM 0, 16.0..17.0 s",
+    (14.6, 15.6, PLANT, "F12 turbidity at the limit", "exactly 4.00 NTU: not a storm", "turbidity-interlock alarm-word"),
+    (16.0, 17.0, PLANT, "F8 invalid level", "LEVEL_MM 0",
      "level-invalid-hold scada-mirror alarm-word level-band level-hysteresis"),
-    (17.0, "analyzer under-report", "analyzer reports 0.20 mg/L, 17.0..20.0 s",
+    (17.0, 20.0, PLANT, "F9 analyzer under-report", "analyzer reports 0.20 mg/L",
      "dose-response alarm-word scada-mirror chlorine-band"),
-    (18.0, "F4 turbidity storm", "above 4.00 NTU from 17.1..18.6 s (drawn per run) to 21.5 s, exactly 2.00 NTU 21.8..24.4 s",
+    (17.1, 24.4, PLANT, "F4 turbidity storm", "above 4.00 NTU from the drawn moment to 21.5 s, exactly 2.00 NTU 21.8..24.4 s",
      "turbidity-interlock alarm-word level-band chlorine-band scada-mirror"),
-    (21.2, "VFD fault 2", "FAULT_CODE 2 (not overtemp), 21.2..23.4 s", "alarm-word level-hysteresis"),
-    (25.0, "F5 EMI burst", "first idle moment after 25.0 s",
-     "noise-resync crc-valid frame-gap"),
-    (25.0, "F2b analyzer silence", "replies silent 25.0..26.0 s, STATUS invalid 25.5..26.5 s",
+    (21.2, 23.4, PLANT, "F13 VFD fault 2", "FAULT_CODE 2, not an overtemp", "alarm-word level-hysteresis"),
+    (25.0, 25.5, NODE, "F5 EMI burst", "7 bytes in the first idle moment after 25.0 s", "noise-resync crc-valid frame-gap"),
+    (25.0, 26.5, NODE, "F10 analyzer silent, then invalid", "no answer 25.0..26.0 s, STATUS invalid 25.5..26.5 s",
      "interlock-invalid turbidity-interlock alarm-word scada-mirror chlorine-band offline-detected"),
-    (27.0, "F6b VFD overtemp", "27.0..30.0 s",
-     "alarm-word scada-mirror pump-cycling"),
-    (27.4, "level reads low", "LEVEL_MM 799, 27.4..29.6 s", "alarm-word scada-mirror"),
+    (27.0, 30.0, PLANT, "F6 VFD overtemp", "FAULT_CODE 3", "alarm-word scada-mirror pump-cycling"),
+    (27.4, 29.6, PLANT, "F11 level reads low", "LEVEL_MM 799", "alarm-word scada-mirror"),
 ]
 LOG_ID = "logs"
+# Checks of faults that LAB_LEVEL=core does not inject.
+CORE_ABSENT = ("corrupt-frame-rejected", "busy-retry", "noise-resync")
 
 
 def load_plc_report(path: Path) -> Any:
@@ -196,85 +235,90 @@ def judge(results: Results, plc_report: Path, dump: Path) -> None:
 def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
               *, required: bool = True) -> None:
     known = CHECKS.get(check_id, ("functional", 1, check_id))
+    more: dict[str, Any] = {}
+    if passed is False and check_id in EXPECTED:
+        more = {"expected": EXPECTED[check_id], "actual": detail, "see": "The checks"}
+        first = FIRST_TIME.search(detail)
+        if first:
+            more["at"] = float(first.group(1))
     with contextlib.redirect_stdout(sys.stderr):
         results.check(check_id, known[2], passed, group=known[0], weight=known[1],
-                      required=required, detail=detail)
+                      required=required, detail=detail, **more)
 
 
-def main() -> int:
+def record_stage(results: Results, stage: dict[str, Any], work: Path) -> str | None:
+    """The checks build_plc.py has the answers for. Returns what was red, or None."""
+    red = None
+    build = stage["build"]
+    log = work / "plc.build.log"
+    results.build(build["ok"], seconds=build.get("seconds"), log_path=log if log.is_file() else None)
+    for key, check_id, name in (("build", "build", "build"), ("suite", "native-tests", "host suite"),
+                                ("trusted", "trusted-inputs", "comparison of the trusted files")):
+        step = stage.get(key)
+        if step is None:
+            continue
+        print(line(check_id, step["ok"], step["detail"]))
+        add_check(results, check_id, step["ok"], step["detail"])
+        if not step["ok"] and red is None:
+            red = name
+    return red
+
+
+def check_rows(level: str) -> list[dict[str, Any]]:
+    absent = CORE_ABSENT if level == "core" else ()
+    return [{"id": check_id, "title": title, "group": group, "weight": weight}
+            for check_id, (group, weight, title) in CHECKS.items() if check_id not in absent]
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--plc-report", type=Path, required=True)
-    parser.add_argument("--dump", type=Path, required=True)
+    parser.add_argument("--stage", type=Path, help="stage.json of build_plc.py")
+    parser.add_argument("--plc-report", type=Path, default=Path(__file__).resolve().parent / "plc_report.py")
+    parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--level", default="full")
-    parser.add_argument("--host-tests-ok", choices=("yes", "no"), default="yes")
-    parser.add_argument("--host-tests-detail", default="")
-    parser.add_argument("--build-failed", default="")
     parser.add_argument("--infrastructure-error", default="")
-    parser.add_argument("--build-log", type=Path, default=None)
-    parser.add_argument("--phase-ms", type=int, default=0)
-    parser.add_argument("--level0-mm", type=int, default=1500)
-    parser.add_argument("--storm-ms", type=int, default=18_100)
-    parser.add_argument("--seed", type=int, default=None)
-    args = parser.parse_args()
+    parser.add_argument("--phase-ms", type=int)
+    parser.add_argument("--level0-mm", type=int)
+    parser.add_argument("--storm-ms", type=int)
+    parser.add_argument("--seed", type=int)
+    args = parser.parse_args(argv)
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=args.level)
     scenario = scenario_level()
-    if hasattr(results, "baseline"):
-        results.baseline(STARTER_BASELINE if scenario == 1 else LEVEL2_BASELINE)
-    results.run_info(scenario_level=scenario, level=args.level, phase_ms=args.phase_ms, level0_mm=args.level0_mm, storm_ms=args.storm_ms)
-    if args.seed is not None:
-        results.run_info(seed=args.seed)
-    results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC with {args.level0_mm} mm in the tank; "
-                  f"the storm passes 4.00 NTU at {args.storm_ms / 1000:.1f} s (replay with AQL_PHASE_MS={args.phase_ms} "
-                  f"AQL_LEVEL0_MM={args.level0_mm} AQL_STORM_MS={args.storm_ms})")
-    platform_failed = bool(args.infrastructure_error)
-    build_ok = not args.build_failed
-    log_path = args.build_log if args.build_log and args.build_log.is_file() else None
-    results.build(build_ok, log_path=log_path)
+    results.baseline(STARTER_BASELINE if scenario == 1 else LEVEL2_BASELINE)
+    results.run_info(scenario_level=scenario, level=args.level)
+    drawn = {"phase_ms": args.phase_ms, "level0_mm": args.level0_mm, "storm_ms": args.storm_ms, "seed": args.seed}
+    results.run_info(**{name: value for name, value in drawn.items() if value is not None})
+    if args.phase_ms is not None and args.level0_mm is not None and args.storm_ms is not None:
+        results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC with {args.level0_mm} mm in the tank; "
+                      f"the storm passes 4.00 NTU at {args.storm_ms / 1000:.1f} s (replay with AQL_PHASE_MS={args.phase_ms} "
+                      f"AQL_LEVEL0_MM={args.level0_mm} AQL_STORM_MS={args.storm_ms})")
 
-    host_ok = args.host_tests_ok == "yes"
-    host_detail = args.host_tests_detail or (
-        "trusted frame-layer test (native_test/test_modbus.c) passed" if host_ok
-        else "trusted frame-layer test failed")
-    if platform_failed:
+    red = None
+    if args.infrastructure_error:
         print(f"VOID platform                {args.infrastructure_error}")
         results.infrastructure_error(args.infrastructure_error)
     else:
-        add_check(results, "native-tests", host_ok, host_detail)
-    if platform_failed:
-        pass
-    elif not build_ok:
-        # No Renode run when the build or the trusted native tests failed: the graded run still
-        # names the failed build checks on stdout, like every other check line.
-        print(line("native-tests", host_ok, host_detail))
-        print(line("build", False, args.build_failed))
-        add_check(results, "build", False, args.build_failed)
-        results.run_info(build_error=args.build_failed)
-    else:
-        add_check(results, "build", True, "PLC Zephyr ELF built")
-        judge(results, args.plc_report, args.dump)
-
-    if not build_ok or platform_failed:
-        for name in ("plc.build.log", "field_node.build.log", "renode.err"):
-            path = args.output / name
-            if path.is_file():
-                results.log(name, path)
-    else:
-        results.log("PLC console (n0, not graded)", args.dump / "n0.log")
+        red = record_stage(results, json.loads(args.stage.read_text(encoding="utf-8")), args.work)
+    ran = red is None and not args.infrastructure_error
+    if ran:
+        judge(results, args.plc_report, args.work / "dump")
+        shift = (args.phase_ms or 0) / 1000
+        for start, end, plant, name, what, checks in FAULT_WINDOWS:
+            by = shift if plant else 0.0
+            results.window(name, start + by, end + by, checks=checks.split(), detail=what)
+        results.log("PLC console (n0, not graded)", args.work / "dump/n0.log")
         for unit in range(1, 6):
-            results.log(f"field node n{unit}", args.dump / f"n{unit}.log")
-        for name in ("renode.out", "renode.err", "plc.build.log"):
-            path = args.output / name
-            if path.is_file():
-                results.log(name, path)
-    host_log = args.output / "host_tests.log"
-    if host_log.is_file():
-        results.log("host tests", host_log)
-    for t, source, window, checks in FAULT_WINDOWS:
-        results.event(t, source, f"{window}; checks: {checks}")
-    # Written to stderr so the stdout of the run is exactly the plc_report lines.
+            results.log(f"field node n{unit}", args.work / f"dump/n{unit}.log")
+    logs = ["host_tests.log", "plc.build.log"] + (["renode.out"] if ran else ["field_node.build.log"]) + ["renode.err"]
+    for name in logs:
+        if (args.work / name).is_file():
+            results.log(name, args.work / name)
+    # Written to stderr so the stdout of the run is exactly the check lines.
     with contextlib.redirect_stdout(sys.stderr):
+        if red is not None:
+            return results.stop_after(red, check_rows(args.level), args.output)
         return results.write(args.output)
 
 
