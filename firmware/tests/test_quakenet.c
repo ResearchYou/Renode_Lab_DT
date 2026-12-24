@@ -202,6 +202,30 @@ static void test_confirmation_count(void)
           "the bursts offer 50 (refused) and 51 (confirmed) consecutive samples");
 }
 
+/* No comparison before the LTA window is full, and one pick until the ratio has fallen below
+ * QN_REARM_RATIO. */
+static void test_start_and_rearm(void)
+{
+    struct qn_detector d;
+    int early = 0, held = 0, again = 0;
+
+    qn_detector_init(&d);
+    for (int i = 0; i < 990; i++) {
+        early += qn_detector_step(&d, i >= 800 ? 5.0 : 0.1);
+    }
+    check(early == 0, "no pick before 1000 samples, whatever the ratio");
+    qn_detector_init(&d);
+    for (int i = 0; i < 1500; i++) { /* after the first burst the ratio stays above 2 */
+        held += qn_detector_step(&d, i < 1200 ? 1.0 : i < 1280 ? 3.0 : i < 1380 ? 2.0 : 6.0);
+    }
+    check(held == 1, "no second pick while the ratio has not been below 1.5");
+    qn_detector_init(&d);
+    for (int i = 0; i < 1700; i++) { /* here it falls to 0.6 between the bursts */
+        again += qn_detector_step(&d, i < 1200 ? 1.0 : i < 1280 ? 3.0 : i < 1500 ? 1.0 : 6.0);
+    }
+    check(again == 2, "re-armed below 1.5: a later burst is a second pick");
+}
+
 /* The dead sensor through the same filters as process_sample(): exactly 1 g for 45 s. */
 static void test_flat_line_gives_no_pick(void)
 {
@@ -261,6 +285,22 @@ static void test_health_flat_line(void)
     }
     check(h.ok, "a 1 mg noise floor is healthy");
     check_close(h.rms_mg, 1.0, 0.05, "rms_mg is the RMS about the mean, in mg");
+    for (int limit = 0; limit < 2; limit++) {
+        double rms = limit ? 0.055 : 0.045;
+
+        qn_health_init(&h);
+        for (int i = 0; i < 600; i++) {
+            qn_health_step(&h, 1000.0 + ((i & 1) ? rms : -rms));
+        }
+        check(h.ok == (limit == 1), "0.045 mg is unhealthy and 0.055 mg healthy (limit 0.05 mg)");
+    }
+    qn_health_init(&h);
+    for (int i = 0; i < 1000; i++) { /* noise, then flat: the noise leaves a 500-sample window */
+        qn_health_step(&h, 1000.0 + (i >= 501 ? 0.0 : (i & 1) ? 3.0 : -3.0));
+    }
+    check(h.ok, "499 flat samples after noise: still healthy (5 s window)");
+    qn_health_step(&h, 1000.0);
+    check(!h.ok, "500 flat samples after noise: unhealthy");
 }
 
 static void test_retransmit_on_missing_ack(void)
@@ -298,6 +338,7 @@ int main(void)
     test_biquad_step_responses();
     test_sta_lta_on_synthetic_step();
     test_confirmation_count();
+    test_start_and_rearm();
     test_flat_line_gives_no_pick();
     test_sync_and_holdover();
     test_health_flat_line();
