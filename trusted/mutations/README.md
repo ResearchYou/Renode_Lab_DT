@@ -7,8 +7,16 @@ reference changes, never the other way round.
 
 ```sh
 tests/host_twin/host_twin.py --mutations --phase 0 83 149 211     # prediction, minutes, no cluster
-trusted/tools/run_mutations.sh prepare                            # copies in /tmp and `lab run` lines
-trusted/tools/run_mutations.sh compare ~/lab-runs/aql16           # results against EXPECTED
+```
+
+The matrix on the cluster, with `PYTHONPATH` on the factory's kit (`factory/kit`):
+
+```sh
+python3 -m labkit.matrix prepare --reference reference/firmware --base 'short_*=firmware' \
+    --tree starter=firmware --patches trusted/mutations --setting p0:AQL_PHASE_MS=0 \
+    --setting p83:AQL_PHASE_MS=83 --setting p149:AQL_PHASE_MS=149 --setting p211:AQL_PHASE_MS=211 --out PACK
+lab batch --image renode-lab/aqualine:aql16 --rows PACK/ROWS.tsv --pack PACK --id aql16-mx --out RUNS
+python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS
 ```
 
 `tests/host_twin/test_mutations.py` holds that `EXPECTED` and the patches name the same mutants, that

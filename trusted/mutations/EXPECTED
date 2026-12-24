@@ -1,12 +1,14 @@
 # mutant: expected failed check ids over phases 0, 83, 149, 211.
-# Form: always=<ids failed at every phase> sometimes=<ids failed on some phases only>
+# Format and classes: factory/kit/README.md; README.md here has the commands and the survivors.
 #
 # predicted, not run: every line below comes from tests/host_twin (build_*, native_*:
 # from trusted/tools/tests/test_build_plc.py) with the grader and stimulus of the commit that wrote it. No Renode run
 # of this grader exists yet. After the matrix ran, replace this paragraph by the image and the date.
 
+host-suite: native-tests
+
 # Correct variant: has to pass at every phase.
-level_edge_ok: always=- sometimes=-
+level_edge_ok: always=- sometimes=- class=not-required note=switches inside the 30 mm the statement allows
 
 # Survivors: the run does not offer the case (README.md says why).
 alarm_cl_above_105: always=- sometimes=-
@@ -15,7 +17,7 @@ alarm_cl_below_45: always=- sometimes=-
 alarm_high_at_2200: always=- sometimes=-
 alarm_low_at_800: always=- sometimes=-
 dose_no_upper_clamp: always=- sometimes=-
-dose_target_85: always=- sometimes=-
+dose_target_85: always=- sometimes=- class=not-required note=settles inside the 0.03 mg/L the statement allows
 overtemp_resumes: always=- sometimes=-
 
 # Killed at some phases only (README.md says why).

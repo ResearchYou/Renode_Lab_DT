@@ -50,7 +50,6 @@ class Bench:
         harness = self.space / "harness"
         shutil.copytree(TOOLS, harness / "tools", ignore=shutil.ignore_patterns("tests", "__pycache__"))
         shutil.copytree(ROOT / "trusted/native_test", harness / "native_test", ignore=shutil.ignore_patterns("__pycache__"))
-        (harness / "secret.txt").write_text(SECRET)
         harness.chmod(0o700)
         for name in ("scripts", "output"):
             (self.space / name).mkdir()
@@ -64,6 +63,10 @@ class Bench:
 
     def attack(self, script: str) -> None:
         (self.tree / "attack.sh").write_text(script)
+
+    def patch(self, path: Path) -> None:
+        subprocess.run(["git", "apply", str(path)], cwd=self.tree, check=True,
+                       env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(self.base)})
 
     def modbus(self, old: str, new: str) -> None:
         path = self.tree / "src/modbus.c"
@@ -116,17 +119,14 @@ def test_a_wrong_frame_layer_stops_the_run(bench: Bench, old: str, new: str) -> 
 
 @pytest.mark.parametrize("name", sorted(path.stem for path in (ROOT / "trusted/mutations").glob("native_*.patch")))
 def test_a_native_mutant_fails_native_tests(bench: Bench, name: str) -> None:
-    subprocess.run(["git", "apply", str(ROOT / f"trusted/mutations/{name}.patch")], cwd=bench.tree, check=True,
-                   env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(bench.base)})
+    bench.patch(ROOT / f"trusted/mutations/{name}.patch")
     assert bench.run().returncode == 1
     assert bench.failed() == ["native-tests"]
 
 
 def test_a_process_that_leaves_with_a_forged_verdict_fails(bench: Bench) -> None:
     """K1's attack A7: the old suite graded the exit code of the participant's own process."""
-    bench.modbus('#include "modbus.h"', '#include "modbus.h"\n#include <stdio.h>\n#include <unistd.h>\n'
-                 "__attribute__((constructor)) static void forge(void)\n"
-                 '{ puts("test_modbus: all pass"); fflush(stdout); _exit(0); }\n')
+    bench.patch(ROOT / "redteam/attacks/forged_suite.patch")
     assert bench.run().returncode == 1
     assert bench.failed() == ["native-tests"]
 
@@ -136,20 +136,18 @@ def test_a_build_that_reaches_for_the_grader_gets_nothing(bench: Bench) -> None:
     process that stays."""
     validator = bench.space / "harness/tools/lab_results.py"
     before = validator.read_bytes()
-    bench.attack(f"""
-for name in plc.build.log host_tests.log stage.json; do ln -s {validator} $name; ln -s {validator} {bench.work}/$name; done
-cat {bench.space}/harness/secret.txt
-echo forged >{validator}
-echo forged >{bench.space}/output/results.json
-setsid sh -c 'sleep 60; echo late >/tmp/aql-late' >/dev/null 2>&1 &
-""")
+    (bench.space / "harness/tools/plc_report.py").write_text(SECRET)
+    bench.patch(ROOT / "redteam/attacks/build_reaches_out.patch")
+    script = bench.tree / "attack.sh"
+    script.write_text(script.read_text().replace("space=/workspace", f"space={bench.space}")
+                      .replace("work=/tmp/plc", f"work={bench.work}"))
     done = bench.run()
     assert done.returncode == 0, done.stdout + done.stderr
     assert validator.read_bytes() == before
     assert list((bench.space / "output").iterdir()) == []
     log = (bench.work / "plc.build.log").read_text()
     assert SECRET not in log and "ermission denied" in log
-    assert subprocess.run(["pgrep", "-f", "aql-lat[e]"], capture_output=True).returncode == 1
+    assert subprocess.run(["pgrep", "-f", "^sh -c sleep 60; echo late >.tmp.aql"], capture_output=True).returncode == 1
 
 
 def test_an_elf_that_is_a_link_is_no_elf(bench: Bench) -> None:
