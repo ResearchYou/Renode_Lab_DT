@@ -95,8 +95,21 @@ fail_build() {
     exit 1
 }
 
-rm -rf "$WORK" "$USER_DIR"
-mkdir -p "$WORK/dump" "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/run" "$USER_DIR/native"
+# VG_REUSE_BUILD=1 keeps $USER_DIR/app/build between rows of a batch run of the same level
+# (the source tree is replaced each row, so changed files are rebuilt incrementally).  A
+# normal single run always removes $USER_DIR and does a pristine build.
+REUSE_BUILD="${VG_REUSE_BUILD:-0}"
+if [ "$REUSE_BUILD" = "1" ] && [ -f "$USER_DIR/app/build/build.ninja" ]; then
+    rm -rf "$WORK"
+    mkdir -p "$WORK/dump" "$USER_DIR/home/zcache" "$USER_DIR/run" "$USER_DIR/native"
+    find "$USER_DIR/app" -mindepth 1 -maxdepth 1 ! -name build -exec rm -rf {} +
+    rm -rf "$USER_DIR/run"/*
+else
+    rm -rf "$WORK" "$USER_DIR"
+    rm -rf "$USER_DIR/app" "$USER_DIR/run" "$USER_DIR/native"
+    mkdir -p "$WORK/dump" "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/run" "$USER_DIR/native"
+    REUSE_BUILD=0
+fi
 cp -r "$FIRMWARE_DIR/." "$USER_DIR/app/"
 # The generated seed/key constant header is trusted and always replaces any copy in the tree.
 cp "$HARNESS/include/gw_seedkey_const.h" "$USER_DIR/app/include/gw_seedkey_const.h"
@@ -108,6 +121,8 @@ chown -R "$UNTRUSTED_UID:$UNTRUSTED_GID" "$USER_DIR/app" "$USER_DIR/home" "$USER
 
 # 1. Participant firmware build as uid 65534 in its own copy.
 cd "$USER_DIR/run"
+pristine=(-p always)
+[ "$REUSE_BUILD" = "1" ] && pristine=()
 env -i \
     HOME="$USER_DIR/home" \
     PATH="/opt/zephyr-venv/bin:/usr/local/bin:/usr/bin:/bin" \
@@ -115,7 +130,7 @@ env -i \
     ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}" \
     ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}" \
     setpriv --reuid="$UNTRUSTED_UID" --regid="$UNTRUSTED_GID" --clear-groups \
-    "$WEST" build -p always -b stm32f4_disco -d "$USER_DIR/app/build" "$USER_DIR/app" -- \
+    "$WEST" build "${pristine[@]}" -b stm32f4_disco -d "$USER_DIR/app/build" "$USER_DIR/app" -- \
     -DUSER_CACHE_DIR="$USER_DIR/home/zcache" -DGW_PHASE_US="$PHASE" -DVG_LEVEL="$LEVEL" \
     >"$OUT/build.log" 2>&1 &
 build_pid=$!

@@ -1,0 +1,15 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -38,7 +38,12 @@
+         if (len > rx->cap) {
+             return -2;
+         }
++#if defined(__arm__)
++        /* Target-only wrong branch: drop the last payload byte of a single frame. */
++        memcpy(rx->buf, &data[1], len > 1u ? (size_t)(len - 1u) : 0u);
++#else
+         memcpy(rx->buf, &data[1], len);
++#endif
+         rx->total = len;
+         rx->got = len;
+         rx->active = false;

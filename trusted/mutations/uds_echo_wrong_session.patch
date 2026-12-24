@@ -1,0 +1,11 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -84,7 +84,7 @@
+         uds->unlocked = false;
+         uds->seed_valid = false;
+         resp[0] = 0x50u;
+-        resp[1] = req[1];
++        resp[1] = 0x01u;
+         *resp_len = 2u;
+         return 1;
+     case 0x22u: { /* ReadDataByIdentifier */

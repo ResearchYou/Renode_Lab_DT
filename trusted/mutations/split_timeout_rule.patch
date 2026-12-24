@@ -1,0 +1,14 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -42,7 +42,11 @@
+         if (cluster->good_after_timeout < 2u) {
+             cluster->good_after_timeout++;
+         }
++#if defined(__arm__)
++        if (cluster->good_after_timeout >= 1u) {
++#else
+         if (cluster->good_after_timeout >= 2u) {
++#endif
+             cluster->speed_valid = true;
+         }
+     }

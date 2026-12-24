@@ -174,8 +174,15 @@ def level1_uds_read(logs: dict[int, list], exchanges: list[dict[str, Any]]) -> d
     if sw_ex["errors"]:
         return check_gw.item("uds-read", False, check_gw.make_fail(
             sw_ex["req_t"], {"protocol_errors": sw_ex["errors"]}, "valid ISO-TP", []))
+    unknown = check_gw.find_uds_request(exchanges, 0x22, did=0x1234)
+    if unknown is None or unknown["resp"] != b"\x7f\x22\x31":
+        return check_gw.item("uds-read", False, check_gw.make_fail(
+            unknown["req_t"] if unknown else 0,
+            {"response": unknown["resp"].hex() if unknown and unknown["resp"] else None},
+            {"response": "7f2231"}, []))
     return check_gw.item("uds-read", True,
-                         {"f195": sw_ex["resp"].hex(), "level": 1})
+                         {"f195": sw_ex["resp"].hex(),
+                          "unknown_did": unknown["resp"].hex(), "level": 1})
 
 
 def adjust_level1(item: dict[str, Any]) -> dict[str, Any]:
@@ -301,6 +308,11 @@ def add_report_extras(results: Results, out_dir: Path, logs_dir: Path, level: in
                        "(y = CAN id)", body_pts, x_label="virtual time (s)", y_label="CAN id")
     # Timeline events: seed line, faults, UDS steps.
     results.event(0.0, "run", seed_line)
+    results.event(0.0, "seedkey",
+                  "seed/key constant source: " + KEY_CONST_SOURCE +
+                  " (root-owned 0644 /workspace/harness/include/gw_seedkey_const.h; "
+                  "the run copies it into the build include/ and the trusted node reads the "
+                  "matching /workspace/harness/common/gw_seedkey_const.h)")
     for t_us, source, text in parse_fault_events(logs):
         results.event(t_us / 1e6, source, text)
     for t_us, kind, fields in logs.get(4, []):
@@ -446,11 +458,11 @@ def main() -> int:
         items["uds-session"] = level1_uds_session(logs, exchanges)
         items["uds-read"] = level1_uds_read(logs, exchanges)
         items["uds-timing"] = check_gw.check_uds_timing(logs, exchanges)
-        if len(exchanges) < 2:
+        if len(exchanges) < 3:
             items["uds-timing"] = check_gw.item(
                 "uds-timing", False,
                 check_gw.make_fail(0, {"requests": len(exchanges)},
-                                   {"requests": 2}, []))
+                                   {"requests": 3}, []))
     else:
         items["uds-session"] = check_gw.check_uds_session(logs, exchanges)
         items["uds-read"] = check_gw.check_uds_read(logs, exchanges)

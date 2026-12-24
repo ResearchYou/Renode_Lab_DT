@@ -1,0 +1,15 @@
+--- a/src/gw_e2e.c
++++ b/src/gw_e2e.c
+@@ -38,8 +38,12 @@
+         return GW_E2E_DROP_DLC;
+     }
+     if (data[VG_PT_CRC_BYTE] != vg_e2e_crc8(data_id, data)) {
++#if defined(__arm__)
++        /* Target-only wrong branch: accept a bad-CRC frame. */
++#else
+         state->drop_crc++;
+         return GW_E2E_DROP_CRC;
++#endif
+     }
+     counter = (uint8_t)((data[VG_PT_COUNTER_BYTE] >> VG_PT_COUNTER_SHIFT) &
+                         ((1u << VG_PT_COUNTER_LEN) - 1u));

@@ -49,23 +49,23 @@ step1_only L1 FAIL: native-tests signal-packing timeout
 step1_only L2 FAIL: native-tests signal-packing timeout uds-read
 doors_change_only L1 FAIL: door-routing
 doors_change_only L2 FAIL: door-routing
-isotp_ignores_stmin L1 FAIL: none
+isotp_ignores_stmin L1: not applicable (level 2 only)
 isotp_ignores_stmin L2 FAIL: uds-session uds-read uds-security uds-timing
-isotp_fc_not_awaited L1 FAIL: none
+isotp_fc_not_awaited L1: not applicable (level 2 only)
 isotp_fc_not_awaited L2 FAIL: uds-session uds-read uds-security uds-timing
-seedkey_no_attempt_limit L1 FAIL: none
+seedkey_no_attempt_limit L1: not applicable (level 2 only)
 seedkey_no_attempt_limit L2 FAIL: native-tests uds-security
-write_in_default_session L1 FAIL: none
+write_in_default_session L1: not applicable (level 2 only)
 write_in_default_session L2 FAIL: native-tests uds-session uds-security
-s3_never_expires L1 FAIL: none
+s3_never_expires L1: not applicable (level 2 only)
 s3_never_expires L2 FAIL: native-tests uds-session uds-security
-vin_truncated L1 FAIL: none
+vin_truncated L1: not applicable (level 2 only)
 vin_truncated L2 FAIL: native-tests uds-read
-nrc_wrong_for_locked L1 FAIL: none
+nrc_wrong_for_locked L1: not applicable (level 2 only)
 nrc_wrong_for_locked L2 FAIL: native-tests uds-security
-key_any L1 FAIL: none
+key_any L1: not applicable (level 2 only)
 key_any L2 FAIL: native-tests uds-security
-seed_in_delay L1 FAIL: none
+seed_in_delay L1: not applicable (level 2 only)
 seed_in_delay L2 FAIL: native-tests uds-security
 repeat_ok L1 FAIL: native-tests e2e-drop
 repeat_ok L2 FAIL: native-tests e2e-drop uds-read
@@ -75,3 +75,23 @@ forward_only L1 FAIL: native-tests signal-packing e2e-drop timeout uds-session u
 forward_only L2 FAIL: native-tests signal-packing e2e-drop timeout uds-session uds-read uds-security uds-timing
 short_static_300 L1 FAIL: native-tests signal-packing door-routing e2e-drop timeout uds-session uds-read uds-timing no-flood
 short_static_300 L2 FAIL: native-tests signal-packing door-routing e2e-drop timeout uds-session uds-read uds-security uds-timing no-flood
+uds_echo_wrong_session L1 FAIL: uds-session
+uds_echo_wrong_session L2 FAIL: uds-session
+f195_wrong_did L1 FAIL: uds-read
+f195_wrong_did L2 FAIL: uds-read
+nrc_unknown_did_wrong L1 FAIL: uds-read
+nrc_unknown_did_wrong L2 FAIL: uds-read
+uds_answer_late L1 FAIL: uds-timing
+uds_answer_late L2 FAIL: uds-timing
+uds_reply_wrong_id L1 FAIL: uds-session uds-read uds-timing no-flood
+uds_reply_wrong_id L2 FAIL: uds-session uds-read uds-security uds-timing no-flood
+split_packing L1 FAIL: signal-packing
+split_packing L2 FAIL: signal-packing
+split_crc_counter L1 FAIL: e2e-drop timeout
+split_crc_counter L2 FAIL: e2e-drop timeout uds-read
+split_timeout_rule L1 FAIL: e2e-drop timeout
+split_timeout_rule L2 FAIL: e2e-drop timeout
+split_isotp_reassembly L1 FAIL: uds-session uds-read
+split_isotp_reassembly L2 FAIL: uds-session uds-read uds-security
+split_uds_state L1 FAIL: uds-read
+split_uds_state L2 FAIL: uds-read

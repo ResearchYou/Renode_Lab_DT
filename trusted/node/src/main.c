@@ -713,6 +713,17 @@ static void run_tester(void)
     }
     k_sleep(K_MSEC(20));
     if (node_level == 1u) {
+        /* 0x22 unknown DID: NRC 0x31, level 1 only. */
+        const uint8_t req[] = {0x22u, 0x12u, 0x34u};
+
+        if (uds_request(req, sizeof(req), resp, sizeof(resp), &resp_len, &first_rx,
+                        cf_gaps, &cf_gap_count) == 0 && resp_len == 3u && resp[0] == 0x7Fu &&
+            resp[1] == 0x22u && resp[2] == 0x31u) {
+            uds_step_line("read_unknown_did", "nrc_31", cf_gaps, 0u);
+        } else {
+            uds_step_line("read_unknown_did",
+                          nrc_result(resp, resp_len, result, sizeof(result)), cf_gaps, 0u);
+        }
         return;
     }
     /* 0x2E while extended but locked: NRC 0x33 */

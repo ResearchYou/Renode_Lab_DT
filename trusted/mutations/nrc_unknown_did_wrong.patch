@@ -1,0 +1,11 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -134,7 +134,7 @@
+             *resp_len = 3u + GW_UDS_DROPS_BYTES;
+             return 1;
+         }
+-        *resp_len = make_nrc(resp, sid, GW_UDS_NRC_REQUEST_OUT_OF_RANGE);
++        *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SUBFUNCTION_NOT_SUPPORTED);
+         return 1;
+     }
+     case 0x27u: /* SecurityAccess */

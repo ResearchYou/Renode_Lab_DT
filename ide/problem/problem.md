@@ -2,7 +2,8 @@
 
 > **This image's level is written in `LEVEL.md`, the file next to this one.** This statement
 > documents level 2 (the hackathon, all 13 checks). On a level-1 image only the 12 checks of
-> `problem-l1.md` apply and the workshop tester sends only `0x10` and `0x22 F195`.
+> `problem-l1.md` apply and the workshop tester sends only `0x10 03`, `0x22 F195` and an
+> unknown-DID request.
 
 ## Story
 

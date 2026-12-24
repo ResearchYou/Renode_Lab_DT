@@ -126,24 +126,42 @@ def test_level1_uds_session_rejects_missing_request():
     assert fail["ok"] is False and fail["detail"]["t_s"] == 0.0
 
 
+def _f195_and_unknown(resp=None, unknown_resp=b"\x7f\x22\x31", errors=None):
+    good = resp if resp is not None else (
+        bytes([0x62, 0xF1, 0x95]) + vg_uds_ref.SW_VERSION.encode())
+    ex = {"req": bytes([0x22, 0xF1, 0x95]), "resp": good,
+          "errors": errors or [], "req_t": 2_000_000}
+    unk = {"req": bytes([0x22, 0x12, 0x34]), "resp": unknown_resp, "errors": [],
+           "req_t": 2_050_000}
+    return ex, unk
+
+
 def test_level1_uds_read_accepts_only_f195():
     good = bytes([0x62, 0xF1, 0x95]) + vg_uds_ref.SW_VERSION.encode()
-    ex = {"req": bytes([0x22, 0xF1, 0x95]), "resp": good, "errors": [], "req_t": 2_000_000}
-    ok = lr.level1_uds_read(_empty_logs(), [ex])
+    ex, unk = _f195_and_unknown()
+    ok = lr.level1_uds_read(_empty_logs(), [ex, unk])
     assert ok["name"] == "uds-read" and ok["ok"] is True
     assert ok["detail"]["f195"] == good.hex()
+    assert ok["detail"]["unknown_did"] == "7f2231"
 
     truncated = dict(ex, resp=good[:2])
-    fail = lr.level1_uds_read(_empty_logs(), [truncated])
+    fail = lr.level1_uds_read(_empty_logs(), [truncated, unk])
     assert fail["ok"] is False
     assert fail["detail"]["accepted"]["response"] == good.hex()
 
 
+def test_level1_uds_read_requires_unknown_did_nrc_31():
+    ex, unk = _f195_and_unknown()
+    missing = lr.level1_uds_read(_empty_logs(), [ex])
+    assert missing["ok"] is False and missing["detail"]["accepted"] == {"response": "7f2231"}
+    wrong = dict(unk, resp=b"\x7f\x22\x12")
+    fail = lr.level1_uds_read(_empty_logs(), [ex, wrong])
+    assert fail["ok"] is False and fail["detail"]["seen"] == {"response": "7f2212"}
+
+
 def test_level1_uds_read_rejects_protocol_error():
-    good = bytes([0x62, 0xF1, 0x95]) + vg_uds_ref.SW_VERSION.encode()
-    ex = {"req": bytes([0x22, 0xF1, 0x95]), "resp": good,
-          "errors": ["bad fc"], "req_t": 2_000_000}
-    fail = lr.level1_uds_read(_empty_logs(), [ex])
+    ex, unk = _f195_and_unknown(errors=["bad fc"])
+    fail = lr.level1_uds_read(_empty_logs(), [ex, unk])
     assert fail["ok"] is False and "bad fc" in str(fail["detail"])
 
 
@@ -151,7 +169,8 @@ def test_level1_uds_read_rejects_other_did_as_success():
     # A VIN read response must not satisfy the level 1 F195 check.
     vin_ex = {"req": bytes([0x22, 0xF1, 0x90]), "resp": b"\x62\xf1\x90", "errors": [],
               "req_t": 2_000_000}
-    fail = lr.level1_uds_read(_empty_logs(), [vin_ex])
+    _, unk = _f195_and_unknown()
+    fail = lr.level1_uds_read(_empty_logs(), [vin_ex, unk])
     assert fail["ok"] is False
 
 

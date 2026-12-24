@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -248,7 +248,7 @@
+ 
+ static int send_diag_frame(uint8_t *data, uint8_t dlc)
+ {
+-    struct can_frame f = {.id = VG_MSG_DIAG_RESP_ID, .dlc = dlc, .flags = 0u};
++    struct can_frame f = {.id = 0x7E1u, .dlc = dlc, .flags = 0u};
+ 
+     memcpy(f.data, data, dlc);
+     while (can_send(can_body, &f, K_MSEC(5), NULL, NULL) != 0) {

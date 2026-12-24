@@ -6,8 +6,9 @@ concept; none gives a whole function.
 ## Level 1
 
 1. **Start with the report.** Run `bash /workspace/scripts/entrypoint.sh` and read the
-   failed checks and `logs/n2.log`. The starter prints its boot line and sends nothing. The
-   host suite (`native-tests`) fails first in `gw_e2e.c`: `test_crc_and_counter` expects
+   failed checks and `logs/n2.log`. The starter already has the CAN plumbing, timers and
+   diagnostic skeleton, so it sends a constant `0x300` and no `0x210`/UDS answer. The host
+   suite (`native-tests`) fails first in `gw_e2e.c`: `test_crc_and_counter` expects
    `gw_e2e_validate` to reject a bad DLC, a bad CRC and a repeated/jumped counter.
 2. **Validation order (R1).** In `gw_e2e_validate` check DLC first, then the CRC with
    `vg_e2e_crc8(data_id, data)` (byte 7), then the 4-bit counter from byte 0 bits 3..0.
@@ -42,11 +43,11 @@ concept; none gives a whole function.
 8. **Firewall and sending.** In `on_body` ignore every id except `0x310` and `0x7E0`. Send
    `0x210` only on `can_pt` and `0x300` only on `can_body`; retry `can_send` on a full
    mailbox instead of dropping. Do not echo `0x310` and do not forward body frames.
-9. **Single-frame UDS (level 1).** `gw_uds_handle` returns a response payload; `main.c` must
-   hand `0x7E0` frames to the diag path and send `0x7E8` frames back. At level 1 only
-   `0x10 03 -> 50 03` and `0x22 F1 95 -> 62 F1 95 56 47 30 33` are sent; answer within
-   50 ms (P2). `vg_isotp_rx_feed`/`vg_isotp_tx_next` already handle single frames if you
-   implement them, or answer single frames directly at level 1.
+9. **Single-frame UDS (level 1).** The `main.c` diag path and `gw_isotp.c` single-frame
+   skeleton are given; `gw_uds_handle` returns the response payload. Fill the TODO
+   decisions: `0x10 03 -> 50 03` (echo the requested subfunction), `0x22 F1 95 ->
+   62 F1 95 56 47 30 33`, and an unknown DID (`0x22 12 34`) -> `7F 22 31`; answer within
+   50 ms (P2).
 10. **Read the failures before changing more.** Check `native-tests` first (exact branch),
     then `signal-packing`, `timeout`, `e2e-drop` and `door-routing` details in the report.
     A failure line names the time, the frame and the accepted value list; compare it with

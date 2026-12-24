@@ -1,10 +1,10 @@
 # VanGate: the central gateway of an electric delivery van (level 1, course lab)
 
 > **This image's level is written in `LEVEL.md`, the file next to this one.** This is the
-> level-1 statement: requirements 1-4 of the gateway rules and single-frame UDS (`0x10` and
-> `0x22 F195`). The workshop tester sends only those two UDS requests and the 12 level-1
-> checks below are graded; ISO-TP multi-frame, security access and `0x2E` are not sent and
-> `uds-security` is not listed.
+> level-1 statement: requirements 1-4 of the gateway rules and single-frame UDS (`0x10 03`,
+> `0x22 F195`, and the NRC for an unknown DID). The workshop tester sends only those three
+> UDS requests and the 12 level-1 checks below are graded; ISO-TP multi-frame, security
+> access and `0x2E` are not sent and `uds-security` is not listed.
 
 ## Story
 
@@ -35,7 +35,7 @@ two CAN hubs `pt` and `body` at 500 kbit/s, 100 us quantum:
 `n2` USART2 is your debug console (never graded). The trusted nodes log every frame they
 receive and the tester's UDS transcript; those logs are the evidence.
 
-What you are given in `firmware/`:
+What you are given in `firmware/` (all of this is **given, read them**):
 
 - `include/vangate_dbc.h` and `docs/vangate.dbc`: the message catalogue and bit layouts.
 - `include/vg_codec.h` + `src/vg_codec.c`: field codec helpers, `vg_crc8_j1850` and
@@ -49,10 +49,19 @@ What you are given in `firmware/`:
   interrupt; body bus all-mask filter on RX FIFO 0). Keep it; it avoids the bxCAN FIFO
   overflow.
 - `include/vg_log.h` + `src/vg_log.c`: a UART debug log helper.
+- **CAN plumbing, tables and timers in `src/main.c`**: the transmit queue/worker, the
+  50 ms `0x300` and 100 ms `0x210` deadlines, the diagnostic request/response queues and the
+  drop-counter collection/printing are given; the `on_body` firewall and door handling is
+  left as a TODO.
+- **`src/gw_isotp.c`**: the single-frame ISO-TP RX/TX skeleton (and multi-frame helpers)
+  is given.
+- **`src/gw_uds.c`**: the UDS dispatch, NRC helper and security/session skeleton are given;
+  the level-1 response decisions (`0x10` echoed session, `0x22 F195` answer, unknown-DID
+  NRC) are the TODO parts **you write**.
 - `include/gw_e2e.h`, `gw_cluster.h`, `gw_doors.h`, `vg_isotp.h`, `gw_uds.h` and the
   corresponding `src/gw_e2e.c`, `gw_cluster.c`, `gw_doors.c`, `gw_isotp.c`, `gw_uds.c`,
-  `main.c`: the interfaces and the TODO parts **you write**. Only `0x10` and `0x22 F195`
-  single-frame responses are needed at level 1; keep the ISO-TP/UDS interfaces intact.
+  `main.c`: the interfaces and the TODO parts **you write**. Keep the ISO-TP/UDS
+  interfaces intact and keep the source file names.
 
 **Do not change the headers under `firmware/include/`** (they are the trusted host suite's
 interface) and keep the source file names. You may add `static` helpers inside the module
@@ -113,9 +122,10 @@ Exact bit positions are in `docs/vangate.dbc` and `firmware/include/vangate_dbc.
 6. **Single-frame diagnostics (level 1).** On `0x7E0`/`0x7E8`, normal 8-byte ISO-TP single
    frames, answer within **P2 = 50 ms**: `0x10 03` -> `50 03` (also `0x10 01` -> `50 01`;
    other subfunction NRC `0x12`, wrong length `0x13`); `0x22 F1 95` -> `62 F1 95 56 47 30 33`
-   (software version `VG03`, 7 bytes in one frame); unknown DID NRC `0x31`, wrong length
-   `0x13`; unknown service NRC `0x11`. Error responses are `7F <sid> <nrc>`. `0x7E0`/`0x7E8`
-   are body traffic, not firewall/no-flood violations.
+   (software version `VG03`, 7 bytes in one frame); an unknown DID (the tester sends
+   `0x22 12 34`) -> NRC `0x31`, wrong length `0x13`; unknown service NRC `0x11`. Error
+   responses are `7F <sid> <nrc>`. The tester sends `0x10 03`, `0x22 F1 95` and `0x22 12 34`.
+   `0x7E0`/`0x7E8` are body traffic, not firewall/no-flood violations.
 
 ## Faults in the shift (kinds, not times)
 
@@ -124,8 +134,8 @@ stops sending `0x101`; bad-CRC and repeated-counter `0x101` frames with a fake s
 bad-CRC `0x1A0` frames with a low SoC; repeated-counter `0x130` frames claiming a brake
 fault; a short `0x101` silence followed by alternating good/bad frames; slower `0x101`
 spacing; step-2 and step-3 counter jumps; the OBD dongle flooding the body bus with pt ids
-`0x101`/`0x130`; the workshop tester's `0x10 03` and `0x22 F195`; and a later BMS low-SoC /
-negative pack current event. Exact times are fixed but not listed.
+`0x101`/`0x130`; the workshop tester's `0x10 03`, `0x22 F195` and unknown-DID request; and a
+later BMS low-SoC / negative pack current event. Exact times are fixed but not listed.
 
 ## How to run and read the report
 
@@ -153,7 +163,9 @@ passes only `build`.
 
 ## Where to start and time
 
-Start with `gw_e2e.c`, then `gw_cluster.c`, `gw_doors.c` and the CAN callbacks/timers in
-`main.c`; run the host suite and the shift after each piece. The reference adds about 560
-lines for level 1; expect roughly 1.5-2 hours for an experienced embedded developer at
-level 1 (and 3-4 hours for all of level 2).
+Start with `gw_e2e.c`, then the TODO decisions in `gw_cluster.c`, `gw_doors.c`, the firewall
+and door handling in `main.c` and the level-1 UDS responses in `gw_uds.c`; run the host suite
+and the shift after each piece. The level-1 reference is about 200 changed lines beyond this
+starter (diff per file: gw_e2e 41, gw_cluster 102, gw_doors 27, main 18, gw_uds 18); expect
+roughly 1-1.5 hours for an experienced embedded developer at level 1 (and 3-4 hours for all
+of level 2).
