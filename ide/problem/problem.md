@@ -25,7 +25,7 @@ Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a f
 Two UART hubs keep the 10 ms housekeeping traffic apart from the large science and command frames:
 
 - `halobus` carries only SYNC from the BC and HK from the FC.
-- `halolink` carries science blocks, commands and their replies (SCI_OUT, ACK, LOG, TRACE).
+- `halolink` carries science blocks (SCI) and commands (CMD) from the BC, and the FC's replies: the compressed block (SCI_OUT), the acknowledgement of a command (ACK), the log dump (LOG) and the context-switch trace (TRACE).
 - USART2 is a console for your own log lines; it is useful for debugging and is never graded. Every graded fact comes from the BC's evidence log.
 
 The BC is trusted and has its own fixed plan: every command, science block, calibration request, log dump request and trace request in the run comes from it. You may change anything under `firmware/` (priorities, locks, threads, queues, the coder) as long as the wire contract in `firmware/include/halo.h` stays intact.
