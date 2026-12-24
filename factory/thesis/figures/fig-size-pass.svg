@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 430" width="710" height="430" role="img" font-family="Helvetica, Arial, sans-serif"><title>Task size per planned minute against pass rate</title>
+<rect width="710" height="430" fill="#ffffff"/>
+<text x="20.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">Task size per planned minute against passes in the planned time</text>
+<text x="20.0" y="45.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">One mark per persona round whose commit is known. In brackets: task lines / planned minutes.</text>
+<text x="20.0" y="62.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">The typing clock charges for lines, so part of this relation is built into the method.</text>
+<line x1="70" x2="680" y1="370.0" y2="370.0" stroke="#e7e7e7"/>
+<text x="62.0" y="374.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">0%</text>
+<line x1="70" x2="680" y1="307.5" y2="307.5" stroke="#e7e7e7"/>
+<text x="62.0" y="311.5" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">25%</text>
+<line x1="70" x2="680" y1="245.0" y2="245.0" stroke="#e7e7e7"/>
+<text x="62.0" y="249.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">50%</text>
+<line x1="70" x2="680" y1="182.5" y2="182.5" stroke="#e7e7e7"/>
+<text x="62.0" y="186.5" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">75%</text>
+<line x1="70" x2="680" y1="120.0" y2="120.0" stroke="#e7e7e7"/>
+<text x="62.0" y="124.0" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">100%</text>
+<text x="70.0" y="390.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<text x="192.0" y="390.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">1</text>
+<text x="314.0" y="390.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<text x="436.0" y="390.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">3</text>
+<text x="558.0" y="390.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">4</text>
+<text x="680.0" y="390.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">5</text>
+<text x="375.0" y="412.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">Non-blank changed lines, starter to reference, per planned minute</text>
+<circle cx="177.4" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>yubikey yk08: 53 lines in 60 minutes, 6 of 6</title></circle>
+<circle cx="181.0" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ghosttag gt17: 436 lines in 480 minutes, 5 of 5</title></circle>
+<circle cx="181.0" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ghosttag gt18: 436 lines in 480 minutes, 5 of 5</title></circle>
+<circle cx="181.0" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ghosttag r7fix: 436 lines in 480 minutes, 5 of 5</title></circle>
+<circle cx="182.2" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ghosttag gt19: 441 lines in 480 minutes, 5 of 5</title></circle>
+<circle cx="182.2" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ghosttag gt20: 441 lines in 480 minutes, 5 of 5</title></circle>
+<circle cx="211.5" cy="203.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>quakenet qn06: 279 lines in 240 minutes, 2 of 3</title></circle>
+<text x="218.5" y="197.2" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">QuakeNet qn06 (279 / 240)</text>
+<circle cx="211.5" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>quakenet qn07: 279 lines in 240 minutes, 6 of 6</title></circle>
+<circle cx="217.6" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>halo hc12-l2: 218 lines in 180 minutes, 6 of 6</title></circle>
+<circle cx="218.8" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>aqualine aql10: 183 lines in 150 minutes, 6 of 6</title></circle>
+<circle cx="223.7" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>aqualine aql13c: 189 lines in 150 minutes, 6 of 6</title></circle>
+<circle cx="223.7" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>aqualine aql15: 189 lines in 150 minutes, 6 of 6</title></circle>
+<circle cx="224.9" cy="120.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>yubikey yk09: 76 lines in 60 minutes, 6 of 6</title></circle>
+<circle cx="361.6" cy="245.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>underdeck qd05: 431 lines in 180 minutes, 3 of 6</title></circle>
+<text x="368.6" y="239.0" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">UnderDeck qd05 (431 / 180)</text>
+<circle cx="429.9" cy="286.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>voltchain bms09k: 709 lines in 240 minutes, 2 of 6</title></circle>
+<text x="422.9" y="280.8" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">VoltChain bms09k (709 / 240)</text>
+<circle cx="529.9" cy="286.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>yubikey l3b: 226 lines in 60 minutes, 2 of 6</title></circle>
+<text x="536.9" y="280.8" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">YubiKey l3b (226 / 60)</text>
+<circle cx="551.9" cy="307.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>yubikey l3: 237 lines in 60 minutes, 1 of 4</title></circle>
+<text x="558.9" y="301.5" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">YubiKey l3 (237 / 60)</text>
+<circle cx="622.7" cy="370.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>pressguard ps10: 1087 lines in 240 minutes, 0 of 6</title></circle>
+<text x="615.7" y="364.0" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">PressGuard ps10 (1087 / 240)</text>
+<text x="236.9" y="112.0" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">12 rounds with every session passed, 0.88 to 1.27 lines a minute:</text>
+<text x="236.9" y="134.0" font-size="11" fill="#191919" text-anchor="start" font-weight="normal">AquaLine, GhostTag, HALO, QuakeNet, YubiKey</text>
+</svg>
