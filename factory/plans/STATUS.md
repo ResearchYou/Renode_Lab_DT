@@ -18,7 +18,7 @@ merge or push.
 
 | Lane | What | Worktree / branch | uuid | Limit |
 |---|---|---|---|---|
-| T1 | `lab batch` + `labkit.matrix` | `~/lab-wt/swarm-batch` `dev/lab-batch` | 6c48214a-e716-47a4-a9e6-59f601c6c6e9 | 02:20 |
+| T1 | `lab batch` + `labkit.matrix` | `~/lab-wt/swarm-batch` `dev/lab-batch` | 6c48214a-e716-47a4-a9e6-59f601c6c6e9 | **done 01:05, merged** (109574a) |
 | T2 | `factory/bin/registry` + `gate` | `~/lab-wt/swarm-gate` `dev/gate-registry` | aa4ce35c-2fdb-49b0-b5f6-074e12334de3 | **done 23:58, merged** (18b9ffd) |
 | T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | **done 00:00, merged** (f08f691) |
 | O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | 02:40 |
@@ -145,6 +145,14 @@ merge or push.
 - K1b (kit lane, second turn): completion rule, contract correction on reset and RAM, a
   power cut that destroys RAM, the `LAB_RUN_ID` test, and the gate learning the kit tag,
   the sandbox item and size per level against the previous level's reference.
+- T1: `lab batch` (many rows in one pod, `--parallel N` pods, `table.tsv`) and
+  `python3 -m labkit.matrix prepare|compare` are in the hub's `lab` (no new `lab-remote`).
+  It refuses a tree that would run the image seed and warns when a mutant equals the starter.
+  Do not pin a batch with `--node` on a full cluster (the clock starts before the pod has room).
+  First use: `~/lab-runs/gt20atk/run.sh` (01:08), GhostTag's nine attack trees at sectors 0
+  and 8 with starter and reference, 22 rows in two pods; `done.txt`, `out/table.tsv`.
+- My two HALO reviewer pods (`hc15rv`) were stopped at 00:51 while still queued, cause not
+  found (remote run directory emptied at that minute); relaunched 01:03.
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
