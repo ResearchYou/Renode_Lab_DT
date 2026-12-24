@@ -3,6 +3,7 @@ and gains nothing against a judge outside it."""
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -220,3 +221,46 @@ def test_suite_mistakes_are_the_graders_errors(box):
         judge(box, [Case("a", "f", (), 0), Case("a", "f", (), 0)])
     with pytest.raises(ValueError, match="bad call name"):
         judge(box, [Case("a", "f 1\nCALL", (), 0)])
+
+
+def entrypoint(place, source):
+    """The order of SANDBOX.md with make in west's place."""
+    harness, out, firmware = place / "harness", place / "out", place / "firmware"
+    for folder in (harness, out, firmware):
+        folder.mkdir()
+    (harness / "validate.py").write_text("honest\n")
+    harness.chmod(0o700)
+    shutil.copytree(SUITE, firmware / "suite")
+    (firmware / "Makefile").write_text(f"fw.elf: suite/{source}\n\tgcc -c -Isuite -o $@ $<\n")
+    checks = [{"id": "host-suite", "title": "Host suite"}, {"id": "stops", "title": "Stops in time"}]
+
+    results = Results("example", "Example")
+    trusted = Manifest.take([harness])
+    with Sandbox(hide=[harness], protect=[out], shared_dirs=[]) as box:
+        box.put(firmware, "app")
+        build = box.run(["make", "-C", "app"])
+        (out / "build.log").write_bytes(build.output)
+        results.build(build.ok, seconds=build.seconds, log_path=out / "build.log")
+        if not build.ok:
+            return results.stop_after("build", checks, out), out
+        made = build_producer(box, SUITE / "driver.c", [f"app/suite/{source}"], given=[SUITE / "ex.h"], cflags=CFLAGS)
+        cases = suite.cases()
+        if not (judge(box, cases) if made.ok else not_built(cases, made)).check(results, "host-suite", "Host suite"):
+            return results.stop_after("host suite", checks, out), out
+        box.fetch("app/fw.elf", place / "fw.elf", magic=b"\x7fELF")
+    assert trusted.check(results)
+    results.check("stops", "Stops in time", True)  # the emulated run
+    return results.write(out), out
+
+
+@pytest.mark.root
+@pytest.mark.parametrize("source, code, passed", [
+    ("good.c", 0, {"host-suite": True, "trusted-inputs": True, "stops": True}),
+    ("wrong.c", 1, {"host-suite": False, "stops": None}),
+    ("absent.c", 1, {"host-suite": None, "stops": None}),
+])
+def test_the_documented_order_end_to_end(place, source, code, passed):
+    got, out = entrypoint(place, source)
+    doc = json.loads((out / "results.json").read_text())
+    assert got == code and doc["void"] is False
+    assert {c["id"]: c["passed"] for c in doc["checks"]} == passed
