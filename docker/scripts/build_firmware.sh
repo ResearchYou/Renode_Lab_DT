@@ -84,6 +84,11 @@ if [ "$(head -c 4 "$ELF" | od -An -tx1 | tr -d ' \n')" != "7f454c46" ]; then
     exit 1
 fi
 
+if ! python3 /workspace/harness/elf_guard.py "$ELF" >"$USER_DIR/guard.log" 2>&1; then
+    tee -a "$OUTPUT_DIR/build.log" <"$USER_DIR/guard.log" >&2
+    exit 1
+fi
+
 mkdir -p "$BUILD_DIR"
 rm -f "$BUILD_DIR/token.elf"
 cp "$ELF" "$BUILD_DIR/token.elf"
