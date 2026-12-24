@@ -110,21 +110,25 @@ double plant_cl_demand(double t)
     return t < PLANT_CL_DEMAND_STEP_S ? 0.0 : PLANT_CL_DEMAND_STEP;
 }
 
+/* River turbidity as straight lines between points. The flat parts hold the values a threshold
+ * is judged by: 4.00 NTU is not above 4.00 (a gust before the storm), 4.02 NTU is (the storm's
+ * first second), and 2.00 NTU is not below 2.00 (long enough for a 2 s timer to run out). */
+static const struct {
+    double t, ntu;
+} turbidity[] = {
+    {14.4, PLANT_TURB_BASE_NTU}, {14.6, 4.0}, {15.6, 4.0}, {15.8, PLANT_TURB_BASE_NTU},
+    {18.0, PLANT_TURB_BASE_NTU}, {18.1, 4.02}, {19.0, 4.02}, {19.3, 6.5}, {21.3, 6.5},
+    {21.8, 2.0}, {24.4, 2.0}, {24.6, PLANT_TURB_BASE_NTU},
+};
+#define TURBIDITY_POINTS (sizeof(turbidity) / sizeof(turbidity[0]))
+
 double plant_raw_turbidity(double t)
 {
-    if (t < PLANT_TURB_STORM_START_S) {
-        return PLANT_TURB_BASE_NTU;
-    }
-    if (t < PLANT_TURB_STORM_START_S + PLANT_TURB_RISE_S) {
-        return PLANT_TURB_BASE_NTU +
-               (PLANT_TURB_STORM_NTU - PLANT_TURB_BASE_NTU) * (t - PLANT_TURB_STORM_START_S) / PLANT_TURB_RISE_S;
-    }
-    if (t < PLANT_TURB_STORM_END_S) {
-        return PLANT_TURB_STORM_NTU;
-    }
-    if (t < PLANT_TURB_STORM_END_S + PLANT_TURB_FALL_S) {
-        return PLANT_TURB_STORM_NTU -
-               (PLANT_TURB_STORM_NTU - PLANT_TURB_BASE_NTU) * (t - PLANT_TURB_STORM_END_S) / PLANT_TURB_FALL_S;
+    for (size_t i = 1; i < TURBIDITY_POINTS; i++) {
+        if (t >= turbidity[i - 1u].t && t < turbidity[i].t) {
+            return turbidity[i - 1u].ntu + (turbidity[i].ntu - turbidity[i - 1u].ntu) *
+                                               (t - turbidity[i - 1u].t) / (turbidity[i].t - turbidity[i - 1u].t);
+        }
     }
     return PLANT_TURB_BASE_NTU;
 }
@@ -248,6 +252,12 @@ uint16_t plant_level_input(const struct plant_state *s)
     if (t >= PLANT_LEVEL_INVALID_FROM_S && t < PLANT_LEVEL_INVALID_TO_S) {
         return 0u;
     }
+    if (t >= PLANT_LEVEL_HIGH_FROM_S && t < PLANT_LEVEL_HIGH_TO_S) {
+        return PLANT_LEVEL_HIGH_MM;
+    }
+    if (t >= PLANT_LEVEL_LOW_FROM_S && t < PLANT_LEVEL_LOW_TO_S) {
+        return PLANT_LEVEL_LOW_MM;
+    }
     return plant_level_mm(s);
 }
 
@@ -259,11 +269,11 @@ uint16_t plant_tank_temp_x10(const struct plant_state *s)
 uint16_t plant_cl_x100(const struct plant_state *s)
 {
     double t = plant_time_s(s);
-    if (t >= PLANT_CL_REPORT_HIGH1 && t < PLANT_CL_REPORT_HIGH1_END) {
-        return PLANT_CL_REPORT_HIGH1_X100;
+    if (t >= PLANT_CL_REPORT_DIP_S && t < PLANT_CL_REPORT_DIP_END_S) {
+        return PLANT_CL_REPORT_DIP_X100;
     }
-    if (t >= PLANT_CL_REPORT_HIGH1_END && t < PLANT_CL_REPORT_HIGH2_END) {
-        return PLANT_CL_REPORT_HIGH2_X100;
+    if (t >= PLANT_CL_REPORT_HIGH_S && t < PLANT_CL_REPORT_HIGH_END_S) {
+        return PLANT_CL_REPORT_HIGH_X100;
     }
     if (t >= PLANT_CL_REPORT_LOW && t < PLANT_CL_REPORT_LOW_END) {
         return PLANT_CL_REPORT_LOW_X100;

@@ -64,8 +64,6 @@ baseline:
   - bus-utilization
   - scada-mirror
   - pump-cycling
-  - dose-antiwindup
-  - pump-overtemp
 checks_core:
   - native-tests
   - build

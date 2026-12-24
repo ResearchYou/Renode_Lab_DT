@@ -651,7 +651,8 @@ def test_failsafe_recovery_reset_missing_fails(tmp_path: Path) -> None:
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("FAIL")
     assert "analyzer back at 12.15 s, first dose after it 181 mL/h at 12.17 s" in result
-    assert "limit 190..195 mL/h" in result
+    # the reply reads 0.69 mg/L: 190 + 8 * 0.11 = 190.9 mL/h
+    assert "limit 189..193 mL/h" in result
 
 
 def test_failsafe_rewrite_before_the_analyzer_answers_passes(tmp_path: Path) -> None:
@@ -767,7 +768,7 @@ def test_alarm_word_pump_fault_bit_missing_fails(tmp_path: Path) -> None:
     log.write(tmp_path)
     result = check(tmp_path, "alarm-word")
     assert result.startswith("FAIL")
-    assert "bit 5" in result and "expected 1, got 0" in result and "VFD fault 3 != 0" in result
+    assert "bit 5" in result and "expected 1, got 0" in result and "VFD fault code 3" in result
 
 
 def test_alarm_word_state_degraded_fails_when_normal(tmp_path: Path) -> None:
@@ -917,7 +918,7 @@ def test_alarm_word_bit4_long_excursion_missing_bit_has_three_wrong_samples(tmp_
 
 def test_dose_clamp_passes_with_zero_saturation_write(tmp_path: Path) -> None:
     log = Log()
-    log.frame(2, "0206" + "0000" + "0000", 6_000_000)
+    log.frame(2, "0206" + "0000" + "0000", 5_200_000)
     log.frame(2, "0206" + "0000" + "00f0", 8_000_000)
     log.write(tmp_path)
     result = check(tmp_path, "dose-clamp")
@@ -935,26 +936,34 @@ def test_dose_clamp_fails_on_out_of_range_write(tmp_path: Path) -> None:
     assert "65535 mL/h at 6.20 s" in result and "limit 0..400" in result
 
 
-def test_dose_antiwindup_passes_when_dose_returns_after_overreport(tmp_path: Path) -> None:
+def antiwindup(tmp_path: Path, low: int, back: tuple[int, int]) -> str:
+    """The dose falls to `low` during the over-report and reads `back` at 6.2 and 6.4 s."""
     log = Log()
-    log.state(6_800_000, ds=0, cl=442, clt=70)
-    log.state(7_000_000, ds=41, cl=70, clt=70)
-    log.state(7_200_000, ds=43, cl=70, clt=70)
+    log.frame(2, "0206" + "0000" + f"{low:04x}", 5_200_000)
+    log.state(5_600_000, ds=low, cl=499, clt=10)
+    log.state(6_200_000, ds=back[0], cl=8, clt=8)
+    log.state(6_400_000, ds=back[1], cl=9, clt=9)
     log.write(tmp_path)
-    result = check(tmp_path, "dose-antiwindup")
+    return check(tmp_path, "dose-antiwindup")
+
+
+def test_dose_antiwindup_passes_when_dose_returns_after_overreport(tmp_path: Path) -> None:
+    result = antiwindup(tmp_path, 0, (41, 43))
     assert result.startswith("PASS"), result
-    assert "43 mL/h" in result and ">= 30 mL/h" in result
+    assert "43 mL/h" in result and ">= 22 mL/h" in result
 
 
 def test_dose_antiwindup_fails_when_integrator_wound_to_zero(tmp_path: Path) -> None:
-    log = Log()
-    log.state(6_800_000, ds=0, cl=442, clt=70)
-    log.state(7_000_000, ds=8, cl=70, clt=70)
-    log.state(7_200_000, ds=10, cl=70, clt=70)
-    log.write(tmp_path)
-    result = check(tmp_path, "dose-antiwindup")
+    result = antiwindup(tmp_path, 0, (8, 10))
     assert result.startswith("FAIL"), result
-    assert "10 mL/h at 7.20 s" in result and "limit >= 30 mL/h" in result
+    assert "10 mL/h at 6.40 s" in result and "limit >= 22 mL/h" in result
+
+
+def test_dose_antiwindup_fails_when_the_dose_never_saturated(tmp_path: Path) -> None:
+    """The starter's constant 180 mL/h is above the limit without any integrator."""
+    result = antiwindup(tmp_path, 180, (180, 180))
+    assert result.startswith("FAIL"), result
+    assert "integrator was not tested" in result
 
 
 def test_pump_overtemp_passes_when_pump_stops(tmp_path: Path) -> None:
@@ -967,7 +976,28 @@ def test_pump_overtemp_passes_when_pump_stops(tmp_path: Path) -> None:
     log.write(tmp_path)
     result = check(tmp_path, "pump-overtemp")
     assert result.startswith("PASS"), result
-    assert "pump off while VFD fault 3" in result
+    assert "pump off in all" in result
+
+
+def test_pump_overtemp_fails_when_the_pump_never_ran(tmp_path: Path) -> None:
+    """A pump that is always off (the starter) has not reacted to the fault."""
+    log = Log()
+    for index in range(1, 80):
+        log.state(index * 200_000, lvl=1200, vf=3 if 13_000_000 <= index * 200_000 < 15_200_000 else 0)
+    log.write(tmp_path)
+    result = check(tmp_path, "pump-overtemp")
+    assert result.startswith("FAIL") and "was not running" in result, result
+
+
+def test_pump_overtemp_allows_one_second_and_no_more(tmp_path: Path) -> None:
+    for off_at, verdict in ((14_200_000, "PASS"), (14_400_000, "FAIL")):
+        log = Log()
+        for index in range(1, 80):
+            at = index * 200_000
+            on = not off_at <= at < 15_200_000
+            log.state(at, lvl=1200, vf=3 if 13_000_000 <= at < 15_200_000 else 0, pump=int(on), sp=70 if on else 0)
+        log.write(tmp_path)
+        assert check(tmp_path, "pump-overtemp").startswith(verdict), off_at
 
 
 def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path) -> None:
@@ -979,7 +1009,7 @@ def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path) -> None:
     log.write(tmp_path)
     result = check(tmp_path, "pump-overtemp")
     assert result.startswith("FAIL"), result
-    assert "VFD fault 3" in result and "pump 1" in result
+    assert "VFD fault 3" in result and "pump still on" in result
 
 
 def test_level_invalid_hold_passes_when_pump_held_on(tmp_path: Path) -> None:
