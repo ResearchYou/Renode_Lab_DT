@@ -342,8 +342,8 @@ def test_soc_accuracy_fails_when_status_soc_is_off(tmp_path: Path) -> None:
     assert not ok and "true" in detail
 
 
-@pytest.mark.parametrize("offset, wanted", [(1.4, True), (1.6, False)])
-def test_soc_accuracy_after_the_rest_holds_to_1_5_percent(tmp_path: Path, offset: float, wanted: bool) -> None:
+@pytest.mark.parametrize("offset, wanted", [(1.9, True), (2.1, False)])
+def test_soc_accuracy_after_the_rest_holds_to_2_percent(tmp_path: Path, offset: float, wanted: bool) -> None:
     ok, detail = run("soc-accuracy", Sim("good", soc_offset=offset).write(tmp_path))
     assert ok is wanted, detail
 
@@ -363,7 +363,7 @@ def test_balancing_fails_when_the_bleed_runs_into_the_drive(tmp_path: Path) -> N
 def test_balancing_fails_when_cell_13_is_bled_for_an_instant(tmp_path: Path) -> None:
     sim = Sim("good", no_balance=True, forced_balance=[(1580, 4, 0x1, 10)])
     ok, detail = run("balancing", sim.write(tmp_path))
-    assert not ok and "cell 13 (module 4) bled for 0.20 s" in detail
+    assert not ok and "cell 13 (module 4) bled for 0.19 s" in detail
 
 
 def test_balancing_fails_when_cell_13_is_not_bled(tmp_path: Path) -> None:

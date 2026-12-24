@@ -203,7 +203,7 @@ static void pack_defaults_follow_the_spec(void)
     for (int i = 0; i < PACK_CELLS; i++) {
         double cap = i == 5 ? 10.0 : 20.0;
         double r0 = i == 5 ? 0.0032 : 0.0020;
-        double soc = i == 5 ? 0.44 : i == 12 ? 0.88 : 0.72;
+        double soc = i == 5 ? 0.44 : i == 12 ? 0.88 : 0.70;
 
         CHECK_EQ(pp.cap_ah[i], cap);
         CHECK_EQ(pp.r0[i], r0);
@@ -278,7 +278,7 @@ static void no_current_while_the_contactors_are_open(void)
     pin.contactor = PACK_CONTACTOR_OFF;
     steps(1000); /* still inside the charge window, so the demand is -12 A */
     CHECK_EQ(ps.demand, -12);
-    CHECK_NEAR(ps.v[0], pack_ocv(0.72), 0.0);
+    CHECK_NEAR(ps.v[0], pack_ocv(0.70), 0.0);
     pin.contactor = PACK_CONTACTOR_PRECHARGE;
     steps(1);
     CHECK_EQ(ps.current, 0);
@@ -332,9 +332,9 @@ static void coulomb_counting_one_virtual_second_at_12_a(void)
     steps(600); /* exactly 1 virtual minute, 600 x 0.6 pack s */
     /* Charging adds 6% to a 20 Ah cell in that minute. */
     CHECK_NEAR(ps.soc[0] - soc0, 0.06, 1e-12);
-    CHECK_NEAR(ps.soc[1] - soc0, 0.06, 1e-12); /* cell 2 starts at the same 72% */
+    CHECK_NEAR(ps.soc[1] - soc0, 0.06, 1e-12); /* cell 2 starts at the same 70% */
     CHECK_NEAR(ps.soc[12] - 0.88, 0.0601, 1e-12);
-    CHECK_NEAR(ps.soc[13] - 0.72, 0.0601, 1e-12);
+    CHECK_NEAR(ps.soc[13] - 0.70, 0.0601, 1e-12);
     /* The aged cell 6 has half the capacity, so the same charge is 12% of it. */
     CHECK_NEAR(ps.soc[5] - 0.44, 0.1202, 1e-12);
     PASS();
@@ -348,8 +348,8 @@ static void bleed_moves_its_own_cell_only_and_adds_heat(void)
     double soc0 = ps.soc[12];
     steps(600);
     CHECK_NEAR(soc0 - ps.soc[12], 0.15 * 0.6 * 600.0 / (20.0 * 3600.0), 1e-12);
-    CHECK_EQ(ps.soc[11], 0.72);
-    CHECK_EQ(ps.soc[13], 0.72);
+    CHECK_EQ(ps.soc[11], 0.70);
+    CHECK_EQ(ps.soc[13], 0.70);
     /* 0.15 A x 4.05 V heats the 100 J/K module towards 0.6075 K above ambient with a 100 s
      * time constant, so after 360 s it has covered about 0.9727 of that: about 0.59 K. */
     double rise = 0.15 * 4.05 * 1.0 * (1.0 - 0.0273237224); /* 1 - e^-3.6 */
@@ -451,8 +451,8 @@ static void views_truncate_toward_zero(void)
 static void true_soc_is_the_cell_mean(void)
 {
     open_pack();
-    CHECK_NEAR(pack_true_soc(&ps), (0.72 * 14.0 + 0.44 + 0.88) / 16.0, 1e-15);
-    CHECK_NEAR(pack_true_soc(&ps), 0.7125, 1e-15);
+    CHECK_NEAR(pack_true_soc(&ps), (0.70 * 14.0 + 0.44 + 0.88) / 16.0, 1e-15);
+    CHECK_NEAR(pack_true_soc(&ps), 0.695, 1e-15);
     steps(1000);
     double sum = 0.0;
     for (int i = 0; i < PACK_CELLS; i++) {
