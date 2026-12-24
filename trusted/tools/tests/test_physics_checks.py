@@ -90,7 +90,7 @@ class Sim:
     def __init__(self, policy: str = "good", *, chg_taper_from_tick: int = 0,
                  no_discharge_table: bool = False, soc_offset: float = 0.0,
                  forced_balance: list[tuple[int, int, int, int]] | None = None,
-                 no_balance: bool = False) -> None:
+                 no_balance: bool = False, last_status_tick: int = TICKS) -> None:
         self.policy = policy
         self.rows: dict[int, list[tuple[int, str]]] = {n: [] for n in (1, 2, 3, 4, 5)}
         self.tics: list[dict[str, Any]] = []
@@ -99,6 +99,7 @@ class Sim:
         self.soc_offset = soc_offset  # STATUS SoC reported = true + offset (percent)
         self.forced_balance = list(forced_balance or [])  # (tick, module, mask, minutes10)
         self.no_balance = no_balance
+        self.last_status_tick = last_status_tick  # the BMU sends no STATUS after this tick
         self.decisions: list[tuple[int, int, int, int]] = []  # (tick, module, mask, minutes10) logged
         self.bleed: dict[int, int] = {}  # module index -> mask currently stepping
         self.bleed_until: dict[int, int] = {}
@@ -223,7 +224,8 @@ class Sim:
         self.add(PDU, t_us + 1000, f"STATUS soc={soc10} min=3000 max=4000 t=250 flags=0")
         status = (soc10.to_bytes(2, "big") + (3000).to_bytes(2, "big") + (4000).to_bytes(2, "big")
                   + (250).to_bytes(2, "big") + b"\x00")
-        self.add(PDU, t_us + 2, f"RX t_us={t_us + 2} {frame_hex(0x12, status)}")
+        if tick <= self.last_status_tick:
+            self.add(PDU, t_us + 2, f"RX t_us={t_us + 2} {frame_hex(0x12, status)}")
         for unit, state in enumerate(copies, start=1):
             self.rx(unit, "UP", t_us + HOP_US, check_bms.SNAPSHOT)
             self.add(unit, t_us + 200, f"SNAP seq={tick // 10} tick={tick} "
@@ -338,6 +340,30 @@ def test_soc_accuracy_fails_when_status_soc_is_off(tmp_path: Path) -> None:
     sim = Sim("good", soc_offset=7.0)
     ok, detail = run("soc-accuracy", sim.write(tmp_path))
     assert not ok and "true" in detail
+
+
+@pytest.mark.parametrize("offset, wanted", [(1.4, True), (1.6, False)])
+def test_soc_accuracy_after_the_rest_holds_to_1_5_percent(tmp_path: Path, offset: float, wanted: bool) -> None:
+    ok, detail = run("soc-accuracy", Sim("good", soc_offset=offset).write(tmp_path))
+    assert ok is wanted, detail
+
+
+def test_soc_accuracy_fails_when_the_status_frames_stop(tmp_path: Path) -> None:
+    """One right STATUS used to be 100 % of the samples."""
+    ok, detail = run("soc-accuracy", Sim("good", last_status_tick=210).write(tmp_path))
+    assert not ok and "no STATUS for" in detail
+
+
+def test_balancing_fails_when_the_bleed_runs_into_the_drive(tmp_path: Path) -> None:
+    sim = Sim("good", forced_balance=[(1550, 4, 0x1, 40)])  # 4 s from 15.5 s on
+    ok, detail = run("balancing", sim.write(tmp_path))
+    assert not ok and "still bleeding" in detail
+
+
+def test_balancing_fails_when_cell_13_is_bled_for_an_instant(tmp_path: Path) -> None:
+    sim = Sim("good", no_balance=True, forced_balance=[(1580, 4, 0x1, 10)])
+    ok, detail = run("balancing", sim.write(tmp_path))
+    assert not ok and "cell 13 (module 4) bled for 0.20 s" in detail
 
 
 def test_balancing_fails_when_cell_13_is_not_bled(tmp_path: Path) -> None:
