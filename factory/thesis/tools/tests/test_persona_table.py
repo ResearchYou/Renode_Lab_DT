@@ -73,3 +73,11 @@ def test_every_record_is_in_exactly_one_round_and_the_committed_table_is_current
     assert len(sessions) == len(list(pt.RECORDS.glob("*/*/summary.json")))
     assert sum(r["sessions"] for r in pt.round_rows(sessions)) == len(sessions)
     assert pt.main(["--check"]) == 0
+
+
+def test_embed_replaces_only_the_text_between_the_markers():
+    generated = "x\n# Persona rounds, computed from the session records\n\nTABLE\n\n## Per scenario\nno\n"
+    chapter = f"before\n{pt.BEGIN}\nold\n{pt.END}\nafter\n"
+    assert pt.embed(chapter, generated) == f"before\n{pt.BEGIN}\nTABLE\n{pt.END}\nafter\n"
+    with pytest.raises(ValueError):
+        pt.embed("no markers", generated)
