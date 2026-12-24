@@ -11,7 +11,7 @@ are in [PERSONA_MO.md](PERSONA_MO.md).
 # 1. The participant surface (firmware, problem statement, renode notes) from the image:
 python3 factory/personas/session.py extract \
   --image challenge-platform/digital-twin:nrf52840-swarm-ghosttag-apocalypse --out ~/lab-sessions/surfaces/ghosttag
-# 2. A session (stops on pass, give-up, out of runs or time). The scenario sets the length
+# 2. A session (stops on pass, give-up, out of runs, blocks, or the overrun limit). The scenario sets the length
 #    (GhostTag is an 8-hour hackathon) and the native check a participant runs in the IDE terminal:
 #    use the image's own check script, never a hand-written compile line: the script also runs the
 #    object inspection of the graded build, and a persona must see what a participant sees.
@@ -20,14 +20,21 @@ python3 factory/personas/session.py start --persona factory/personas/library/ioa
   --surface ~/lab-sessions/surfaces/ghosttag \
   --hints factory/personas/hints/nrf52840-swarm-ghosttag-apocalypse.md \
   --env TAG_COUNT=6 --env SIMULATION_SECONDS=8 \
-  --session-minutes 480 --block-minutes 40 --max-blocks 0 \
+  --session-minutes 480 --block-minutes 40 --max-blocks 0 --overrun-factor 2.0 \
   --check-cmd '/workspace/scripts/check.sh /workspace/firmware' \
   --sessions-root ~/lab-sessions --results-dir factory/results/personas/ghosttag
 ```
 
 Persona files give their typing pace per 20 minutes; longer blocks scale it. The clock charges a
-block its length or its typing time, whichever is longer; `run-twin` is refused only when this
-block's typing alone (pro rata) has used up the session's remaining minutes.
+block its length or its typing time, whichever is longer. A session does not stop when
+`minutes_used` reaches the planned `--session-minutes` budget: it continues, and is told in the
+brief and at every block start how far past the plan it is, until it passes, reaches
+`--overrun-factor` times the budget (default 2.0; 1.0 is the old stop-at-budget behavior) and
+ends `out_of_overrun`, or stops for another reason. The block ceiling grows with the factor
+unless `--max-blocks` is given. `run-twin` is refused for time only when this block's typing
+alone (pro rata) would pass the hard overrun limit. When a session about to end for time has
+changed firmware since its last twin run, the harness runs it once more itself
+(`final_auto: true`, not counted against the persona's runs).
 
 Keep `--sessions-root` outside every git repository: the agent's file tools are limited to
 its workspace, and opencode widens the project to an enclosing repository.
@@ -67,9 +74,28 @@ Sessions started before 2026-12-23 18:30 have no `private/plan.json` and cannot 
 
 `<results-dir>/<session-id>/` gets `summary.json`, `journal.md`, `feedback.json` and
 `rNN.txt` (exactly what the agent saw for each run). `summary.json`
-(`persona.summary/1`) has the end reason, per-block changed lines and the minutes they cost, runs
-with check progress and timings, hints with their block, tokens, wall time, the parsed
-feedback and the SUS score.
+(`persona.summary/1`) has the end reason (`passed`, `gave_up`, `out_of_runs`,
+`out_of_time`, `out_of_overrun`, `launcher_error`), per-block changed lines and the minutes
+they cost, runs with check progress, timings, `minute` (charged minutes when the run started),
+`queue_seconds` (wall time minus the command's own seconds, not charged to the persona),
+`final_auto` on the harness's last automatic run, hints with their block, tokens, wall time,
+the parsed feedback and the SUS score. The summary adds `minutes_budget`,
+`minutes_at_pass` (charged minutes at the start of the passing run, `null` if never passed),
+`passed_in_budget` (true only when that minute is at or before the budget), `overrun_minutes`
+and `queue_seconds_total`. Old summaries without these fields still load in
+[round_table.py](round_table.py).
+
+Report a round from the table:
+
+```bash
+python factory/personas/round_table.py factory/results/personas/<scenario>
+```
+
+It prints one row per session (persona, end reason, passed in budget, minutes at pass, checks
+per run, lines per block, hints, SUS) and each session's progress curve as `minute:checks`
+pairs. State pass in budget and pass at all separately, and give the median minutes at pass
+per persona kind (expert/novice) next to the counts; do not report a single pass count that
+hides passes after the planned budget.
 
 ## Tests
 
