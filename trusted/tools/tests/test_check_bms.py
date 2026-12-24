@@ -441,6 +441,13 @@ def test_contactor_under_load_sees_every_tick_of_the_hold(tmp_path: Path, open_u
     assert ok is wanted, detail
 
 
+@pytest.mark.parametrize("da, wanted", [(506, True), (507, False)])
+def test_contactor_under_load_allows_what_the_shunt_shows_as_50_a(tmp_path: Path, da: int, wanted: bool) -> None:
+    sim = Sim()
+    sim.amps = [(33_000_000, da), (33_500_000, 0)]  # the mains open at 33.6 s
+    assert run("contactor-under-load", dump(tmp_path, sim))[0] is wanted
+
+
 def test_contactor_under_load_fails_when_f7_never_opens_the_mains(tmp_path: Path) -> None:
     sim = Sim()
     sim.cont = [c for c in sim.cont if c[0] < 33_000_000]

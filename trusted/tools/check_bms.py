@@ -80,6 +80,7 @@ F5_REREAD_US = 100_000
 F5_REREAD_SLACK_US = 5_000  # a re-read READ_ALL reaching n4 within 100 ms (+ hop jitter)
 F6_FLAG_WITHIN_US = 1_000_000
 OPEN_CURRENT_DA = 500
+OPEN_REJECT_DA = 506  # the shunt reads 0.5 A low and truncates: "50.0 A" is up to 50.6 A true
 OPEN_HOLD_US = 120_000  # the current stays within 50 A this long before an opening
 OPEN_WITHIN_US = 500_000  # F7: the mains open within this time once the hold is satisfied
 OV_FLAG_WITHIN_US = 500_000
@@ -853,7 +854,7 @@ def check_contactor_under_load(logs: dict[int, list[Event]]) -> tuple[bool, str]
     openings = opening_events(log5)
     for t, _text in openings:
         for tick in range(max(0, (t - OPEN_HOLD_US) // TICK_US), t // TICK_US + 1):
-            if abs(cur.get(tick, 0)) > OPEN_CURRENT_DA:
+            if abs(cur.get(tick, 0)) > OPEN_REJECT_DA:
                 return False, (f"n5 {sec(t)} mains opened, {abs(cur[tick]) / 10:.1f} A true at "
                                f"{sec(tick * TICK_US)} (over 50 A in the last 120 ms)")
     ov = next((t for t, recs, _s in answers_at_bmu(logs) if t >= F7_START_US
