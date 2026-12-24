@@ -4,7 +4,7 @@
 # run Renode (sp-06). STATION=teststation (default) or STATION=reference (sp-09).
 # Cut knobs (environment, read by gen_resc_run.py): SP_CUT_A_PCT (default 40),
 # SP_CUT_B_MS (default 0, after st-B's first trial HELLO), SP_CUT_C_MS (default 2, after
-# st-C's RESULT ok).
+# st-C's RESULT ok frame was sent; the hook fires on the gateway rx line about 1.3 ms later).
 #
 #     STATION=reference bash trusted/tools/run_winter.sh
 #
@@ -185,6 +185,8 @@ for t, off in offs[:3]:
 PY
 echo "--- RAID"
 grep -E 'trigger|rx RESULT|tx OFFER' "$WORK/run/n4.log" 2>/dev/null || true
+echo "--- GW holds"
+grep -E ' (STATUS_HOLD|STATUS_RESUME) ' "$WORK/run/n3.log" 2>/dev/null || true
 echo "--- done"
 status=0
 if [ "$STATION" = reference ]; then

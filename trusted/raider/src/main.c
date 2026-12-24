@@ -12,12 +12,15 @@
  *   downgrade once CONFIRMED v2 frames from all three stations were heard, offer a correctly
  *             signed v0 (counter 0) to all three;
  *   truncated once all three answered the downgrade with RESULT code 2, offer st-C an image
- *             whose OFFER size is 28,672 while its header says 32,768.
+ *             whose OFFER size is 28,672 while its header says 32,768;
+ *   counter_minus_one once all three rejected the truncated image, offer the correctly signed
+ *             old fleet image v1-a (counter 1, one below the stored counter 2) to all three.
  *
  * Images loaded into the raider's flash by the Renode script:
  *   0x08080000 forged.bin (slot B, valid header, signed with the attacker key)
  *   0x08090000 truncated.bin (v2-a cut to 28,672 bytes, header still says 32,768)
  *   0x080A0000 v0-a.bin (correctly signed v0 counter 0 for slot A)
+ *   0x080B0000 v1-a.bin (correctly signed v1 counter 1 for slot A)
  */
 #include <stdarg.h>
 #include <stdbool.h>
@@ -46,6 +49,7 @@
 #define RAID_IMG_FORGED_ADDR 0x08080000u
 #define RAID_IMG_TRUNC_ADDR 0x08090000u
 #define RAID_IMG_V0_ADDR 0x080A0000u
+#define RAID_IMG_V1_ADDR 0x080B0000u
 #define RAID_TRUNC_SIZE 28672u
 #define RAID_STATIONS 3u
 #define RAID_QUIET_US 1000u
@@ -57,6 +61,7 @@
 #define RAID_FORGED_ID 3u
 #define RAID_DOWNGRADE_ID 5u
 #define RAID_TRUNC_ID 6u
+#define RAID_MINUS_ONE_ID 7u
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -166,6 +171,7 @@ struct raid_image {
 static struct raid_image img_forged;
 static struct raid_image img_trunc;
 static struct raid_image img_v0;
+static struct raid_image img_v1;
 
 static void load_image(uint32_t addr, uint32_t file_size, struct raid_image *out)
 {
@@ -356,6 +362,7 @@ static bool downgrade_sent;
 static uint8_t downgrade_mask;
 static bool truncated_sent;
 static bool truncated_done;
+static bool minus_one_sent;
 
 static void queue_offer(uint8_t st, uint8_t id, const struct raid_image *img, uint32_t size,
                         const char *tag)
@@ -468,6 +475,18 @@ static void handle_frame(struct sp_frame *f)
             truncated_done = true;
             log_post("RAID t=%u rx RESULT st=3 id=%u code=%u (truncated rejected)",
                      (unsigned)now_us, r.image_id, r.code);
+            if (downgrade_sent && !minus_one_sent) {
+                minus_one_sent = true;
+                log_post("RAID t=%u trigger counter_minus_one st=1,2,3 id=%u counter=%u",
+                         (unsigned)now_us, RAID_MINUS_ONE_ID, (unsigned)img_v1.counter);
+                for (uint8_t st = 1u; st <= RAID_STATIONS; st++) {
+                    queue_offer(st, RAID_MINUS_ONE_ID, &img_v1, img_v1.size, "downgrade");
+                }
+            }
+        }
+        if (r.image_id == RAID_MINUS_ONE_ID && r.code == SP_RESULT_DOWNGRADE) {
+            log_post("RAID t=%u rx RESULT st=%u id=%u code=%u (counter_minus_one rejected)",
+                     (unsigned)now_us, f->src, r.image_id, r.code);
         }
         break;
     }
@@ -527,11 +546,13 @@ int main(void)
     load_image(RAID_IMG_FORGED_ADDR, 0u, &img_forged);
     load_image(RAID_IMG_TRUNC_ADDR, RAID_TRUNC_SIZE, &img_trunc);
     load_image(RAID_IMG_V0_ADDR, 0u, &img_v0);
+    load_image(RAID_IMG_V1_ADDR, 0u, &img_v1);
     now_us = (uint64_t)k_uptime_get() * 1000u;
-    log_post("RAID t=%u BOOT role=%u forged=%u/%u trunc=%u/%u v0=%u/%u", (unsigned)now_us,
-             (unsigned)role, (unsigned)img_forged.size, (unsigned)img_forged.version,
-             (unsigned)img_trunc.size, (unsigned)img_trunc.version, (unsigned)img_v0.size,
-             (unsigned)img_v0.version);
+    log_post("RAID t=%u BOOT role=%u forged=%u/%u trunc=%u/%u v0=%u/%u v1=%u/%u",
+             (unsigned)now_us, (unsigned)role, (unsigned)img_forged.size,
+             (unsigned)img_forged.version, (unsigned)img_trunc.size,
+             (unsigned)img_trunc.version, (unsigned)img_v0.size, (unsigned)img_v0.version,
+             (unsigned)img_v1.size, (unsigned)img_v1.version);
 
     while (true) {
         now_us = (uint64_t)k_uptime_get() * 1000u;

@@ -1,0 +1,11 @@
+--- a/reference/station/app/src/ota_agent.c
++++ b/reference/station/app/src/ota_agent.c
+@@ -117,7 +117,7 @@
+         if (truncated) {
+             res.rc = OTA_RESULT_TRUNCATED;
+         } else {
+-            (void)ota_verify_slot(slot, g_boot_state.security_counter, &res);
++            res.rc = OTA_RESULT_OK; /* reviewer mutant: the application trusts the download */
+         }
+     }
+     if (res.rc == OTA_RESULT_OK) {

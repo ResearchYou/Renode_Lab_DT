@@ -11,7 +11,8 @@ and gateway n3 on the radio hub, plus an IronPython driver embedded in the .resc
     offer again and resumes from its flash progress marker;
   * power cut of st-A at the first gateway rx GET whose offset is past SP_CUT_A_PCT % of
     the image (default 40; logged `DRV t=<us> CUT st=1 reason=durable-40 off=<off>`);
-  * power cut of st-C SP_CUT_C_MS ms after its rx RESULT ok frame (default 2;
+  * power cut of st-C SP_CUT_C_MS ms after its RESULT ok frame was sent (default 2; the
+    hook fires on the gateway rx RESULT ok line, about 1.3 ms after the station sent it;
     `DRV ... CUT st=3 reason=commit`);
   * power cut of st-B SP_CUT_B_MS ms after its first trial HELLO (default 0; reference) or
     at 40 s for the test station (`DRV ... CUT st=2 reason=trial`);
@@ -51,9 +52,9 @@ SECONDS = 102.0
 OFFER_START_MS = 1000
 OFFER_PERIOD_MS = 4000
 IMAGE_SIZE = 32768
-# Raider n4 flash: the three attack images (sp11). Same addresses in the raider firmware.
-RAIDER_IMG_ADDRS = (0x08080000, 0x08090000, 0x080A0000)
-RAIDER_IMAGES = ("forged", "truncated", "v0-a")
+# Raider n4 flash: the four attack images (sp11/sp12). Same addresses in the raider firmware.
+RAIDER_IMG_ADDRS = (0x08080000, 0x08090000, 0x080A0000, 0x080B0000)
+RAIDER_IMAGES = ("forged", "truncated", "v0-a", "v1-a")
 RAIDER_ROLE = 4
 CUT_A_PCT = 40
 CUT_B_DELAY_US = 0

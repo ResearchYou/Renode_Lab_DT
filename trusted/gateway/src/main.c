@@ -68,10 +68,12 @@
  * frames (1584), which the three-station update needs to finish inside 120 virtual s. */
 #define GW_QUIET_US 3000u
 #define DATA_CHUNK_MAX 464u
-/* Reference winter stimulus (sp11): the gateway withholds STATUS? from st-A for 9 s and from
- * st-C for 25 s after the station's first v2 trial HELLO (the health gate needs both the sensor
- * and an answered STATUS; 9 s makes the sensor ready long before the STATUS, 25 s exceeds the
- * 20 s trial timeout so a correct station resets and counts the attempt). */
+/* Reference winter stimulus (sp11/sp12): the gateway withholds STATUS? from st-A for 9 s and
+ * from st-C for 25 s after the station's RESULT code 0 for the v2 image (before the station's
+ * update reset and trial boot; the health gate needs both the sensor and an answered STATUS;
+ * 9 s makes the sensor ready long before the STATUS, 25 s exceeds the 20 s trial timeout so a
+ * correct station resets and counts the attempt). A hold armed here also drops any STATUS?
+ * already queued for the station, so none can reach it between the trial BOOT and hold end. */
 #ifndef SP_STATUS_HOLD_ST1_MS
 #define SP_STATUS_HOLD_ST1_MS 9000u
 #endif
@@ -436,6 +438,15 @@ static bool tx_send_due(void)
             return true;
         }
     }
+    if (f->wire[3] == SP_T_STATUS) {
+        uint8_t dst = f->wire[1];
+
+        if (dst >= SP_ADDR_STATION_MIN && dst <= STATIONS &&
+            stations[dst].hold_ms != 0u && stations[dst].hold_sent == 0u) {
+            tx_tail = (tx_tail + 1u) % TX_QUEUE_LEN;
+            return true;
+        }
+    }
     now_us = (uint64_t)k_uptime_get() * 1000u;
     if (now_us < last_rx_us + GW_QUIET_US) {
         return false;
@@ -465,6 +476,27 @@ static bool tx_send_due(void)
 
 /* ---- protocol --------------------------------------------------------------------------- */
 
+/* Remove queued STATUS? frames for `dst` from the transmit queue (a hold armed on RESULT ok
+ * drops the periodic STATUS? that may already be waiting behind DATA frames). */
+static void tx_drop_status(uint8_t dst)
+{
+    uint32_t r = tx_tail;
+    uint32_t w = tx_tail;
+
+    while (r != tx_head) {
+        bool drop = txq[r].wire[3] == SP_T_STATUS && txq[r].wire[1] == dst;
+
+        if (!drop) {
+            if (w != r) {
+                txq[w] = txq[r];
+            }
+            w = (w + 1u) % TX_QUEUE_LEN;
+        }
+        r = (r + 1u) % TX_QUEUE_LEN;
+    }
+    tx_head = w;
+}
+
 static void send_status(void)
 {
     for (uint8_t st = SP_ADDR_STATION_MIN; st <= STATIONS; st++) {
@@ -475,7 +507,35 @@ static void send_status(void)
     }
 }
 
-/* A trial HELLO arms the configured STATUS? hold for this station once. */
+static void status_hold_start(uint8_t id, uint32_t ms)
+{
+    if (stations[id].hold_armed != 0u) {
+        return;
+    }
+    stations[id].hold_armed = 1u;
+    stations[id].hold_sent = 0u;
+    stations[id].hold_ms = ms;
+    stations[id].hold_until_us = now_us + (uint64_t)ms * 1000u;
+    tx_drop_status(id);
+    log_post("GW t=%u STATUS_HOLD st=%u ms=%u", (unsigned)now_us, id, (unsigned)ms);
+}
+
+/* Arm the STATUS? hold on the station's RESULT code 0 for the v2 image, before its update
+ * reset and trial BOOT, so no queued or periodic STATUS? can arrive during the trial hold. */
+static void status_hold_arm_result(uint8_t id, uint8_t image_id, uint8_t code)
+{
+    if (code != 0u || image_id != SP_PLAN_IMG_V2_B) {
+        return;
+    }
+    if (id == 1u) {
+        status_hold_start(id, SP_STATUS_HOLD_ST1_MS);
+    } else if (id == 3u) {
+        status_hold_start(id, SP_STATUS_HOLD_ST3_MS);
+    }
+}
+
+/* A trial HELLO arms the configured STATUS? hold for this station once (fallback if no RESULT
+ * code 0 was seen) and gives st-B an immediate STATUS? for its trial boot. */
 static void status_hold_arm(uint8_t id, const struct sp_hello *h)
 {
     uint32_t ms = 0u;
@@ -498,14 +558,7 @@ static void status_hold_arm(uint8_t id, const struct sp_hello *h)
         stations[id].hold_armed = 1u;
         return;
     }
-    if (stations[id].hold_armed != 0u) {
-        return;
-    }
-    stations[id].hold_armed = 1u;
-    stations[id].hold_sent = 0u;
-    stations[id].hold_ms = ms;
-    stations[id].hold_until_us = now_us + (uint64_t)ms * 1000u;
-    log_post("GW t=%u STATUS_HOLD st=%u ms=%u", (unsigned)now_us, id, (unsigned)ms);
+    status_hold_start(id, ms);
 }
 
 static void status_hold_service(void)
@@ -633,6 +686,7 @@ static void handle_frame(struct sp_frame *f)
         }
         log_post("GW t=%u rx RESULT st=%u id=%u code=%u", (unsigned)now_us, f->src, r.image_id,
                  r.code);
+        status_hold_arm_result(f->src, r.image_id, r.code);
         if (st->spoof_id == r.image_id) {
             st->spoof_id = 0xFFu;
             st->has_ans = false;
