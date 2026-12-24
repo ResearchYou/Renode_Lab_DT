@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "First CAL made HK late and latency never recovered; cal_tick was being given back after a failed take so CAL reran every 200 ms", "minutes": 10, "resolved_by": "reading meteo.c myself"},
+    {"what": "DUMP_LOG deadlocked logbook_flush and meteo because info_lock and log_lock were taken in opposite orders", "minutes": 5, "resolved_by": "reading logbook.c and infobus.c myself"},
+    {"what": "Five TRACE commands at 7.5 s made one HK 2.6 ms late because each ACK recomputed the 512-byte param_crc in the ISR", "minutes": 10, "resolved_by": "caching params_crc after reading the late-frame number"}
+  ],
+  "confusing_terms": [
+    "param_crc old-or-new grace window after CAL",
+    "ISR enter/exit pairing in trace validation",
+    "renode quantum and virtual clock wording"
+  ],
+  "best_moment": "Seeing the score jump from 48 to 101 after the params_crc cache made frame 741 drop under 2 ms.",
+  "worst_moment": "Puzzling over why the first CAL's 10 ms lateness stayed forever until I spotted the re-armed cal_tick semaphore.",
+  "suggestions": [
+    "Make run-twin faster or stream the report as soon as the run ends",
+    "Add a warning in the report when one check fails for hundreds of frames so the first late frame stands out"
+  ],
+  "quote": "It's a solid 2am hackathon debugging puzzle; four runs, no hints, and the leaderboard points are mine."
+}

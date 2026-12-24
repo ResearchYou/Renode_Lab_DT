@@ -39,6 +39,8 @@ lab build . --image renode-lab/<scenario>:<tag>
   hour for room; `--timeout` only counts once it is created. `status: error:quota` (exit
   code 2), or `status: timeout` with `container_started: null`, means the run never started:
   repeat it, it is not a result.
+  Runs of persona sessions (ids `p-...`) go first: while one waits for room your run waits too,
+  also when the free room would fit it. The message names the run that is ahead.
 - An upload must stay under about 700 KB packed. `build/`, `.git`, `output/` and `lab-runs/`
   are left out.
 - Images: `renode-lab/base:zephyr4.4.1-renode1.16.1` (Zephyr 4.4.1 SDK, Renode 1.16.1, gcc,

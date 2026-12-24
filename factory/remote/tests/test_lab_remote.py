@@ -108,6 +108,49 @@ def test_a_run_gets_room_after_waiting(monkeypatch) -> None:
     assert error is None
 
 
+def test_a_worker_run_waits_while_a_persona_run_is_waiting(monkeypatch, tmp_path) -> None:
+    import json
+    import types
+
+    module = load()
+    monkeypatch.setattr(module, "PRIORITY_DIR", tmp_path / "quota-wait")
+    monkeypatch.setattr(module.time, "sleep", lambda s: None)
+    room = json.dumps({"items": [quota("2", "2Gi")]})
+    full = json.dumps({"items": [quota("16", "22Gi")]})
+
+    # A persona run that finds the namespace full leaves a marker while it waits.
+    answers = iter([full, full, room])
+    monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=next(answers)))
+    seen = []
+    monkeypatch.setattr(module, "mark_waiting", lambda run_id, waiting, real=module.mark_waiting:
+                        (seen.append(waiting), real(run_id, waiting))[1])
+    waited, error = module.wait_for_quota("2", "4Gi", 100, "p-12345678-r01")
+    assert error is None and seen == [True, True, False]
+    assert module.priority_waiting() == []
+
+    # While such a marker is fresh, a worker's run does not take the room that would fit it.
+    module.mark_waiting("p-12345678-r02", True)
+    clock = iter(range(0, 100000, 50))
+    monkeypatch.setattr(module.time, "time", lambda: next(clock))
+    monkeypatch.setattr(module, "priority_waiting", lambda own=None: ["p-12345678-r02"])
+    monkeypatch.setattr(module, "kubectl", lambda *a, **k: types.SimpleNamespace(stdout=room))
+    waited, error = module.wait_for_quota("2", "2Gi", 100, "vg04-ref")
+    assert "p-12345678-r02" in error and "goes first" in error
+
+
+def test_a_stale_persona_marker_holds_nobody(monkeypatch, tmp_path) -> None:
+    import os
+
+    module = load()
+    monkeypatch.setattr(module, "PRIORITY_DIR", tmp_path)
+    old = tmp_path / "p-dead-r01"
+    old.touch()
+    os.utime(old, (1, 1))
+    (tmp_path / "p-live-r01").touch()
+    assert module.priority_waiting() == ["p-live-r01"]
+    assert module.priority_waiting(own="p-live-r01") == []
+
+
 def test_a_run_larger_than_the_whole_quota_is_refused() -> None:
     module = load()
     assert module.quota_never_fits([quota("0", "0")], "4", "4Gi") is None
