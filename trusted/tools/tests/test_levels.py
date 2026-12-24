@@ -160,3 +160,11 @@ def test_the_hidden_suite_runs_at_every_level(level: int, tmp_path: Path) -> Non
                                                      "PG_LEVEL": str(level)})
     log = (tmp_path / "native_suite.log").read_text()
     assert log.startswith(f"NATIVE_SUITE passed={total} failed=0 rc=0"), log
+
+
+def test_the_ide_opens_the_same_level_as_the_run_image() -> None:
+    """It gave every level the eight-stub tree in firmware/, which is no level's starter."""
+    ide = (ROOT / "docker/Dockerfile.ide").read_text()
+    assert "select_level.sh /opt/challenge-seed" in ide and " firmware/ " not in ide
+    compose = (ROOT / "docker-compose.yml").read_text()
+    assert compose.count("PG_LEVEL: ${PG_LEVEL:-2}") == compose.count("dockerfile: docker/Dockerfile")
