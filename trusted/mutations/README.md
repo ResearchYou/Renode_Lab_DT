@@ -34,7 +34,8 @@ Reference mutants:
 - `range_invalid_used`: accepts `0xFFFFFFFF` and out-of-range rangefinder values as measurements.
 - `baro_not_disabled`: keeps the barometer enabled in fusion after a barometer fault is detected.
 - `kp_v_150`: raises the inner proportional gain `KP_V` from 0.35 to 1.50.
-- `step_every_second`: runs `control_step` only on even `IMU_SEQ` samples (250 Hz) while still writing `LOOP` each sample.
+- `step_every_second`: runs `control_step` only on even `IMU_SEQ` samples (250 Hz) while still writing the pulse and `LOOP` each sample.
+- `step_every_second_no_write`: the qd06 variant that only writes the motor pulse on the controlled even samples (missing motor commands on every second IMU sample).
 
 Starter shortcuts (`short_*`, applied to `firmware/`):
 - `short_constant_hover`: holds a constant 0.60 throttle (pulse 1600 us) whenever armed.

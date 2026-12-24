@@ -1,6 +1,6 @@
 --- a/src/hub.c
 +++ b/src/hub.c
-@@ -113,13 +113,15 @@
+@@ -113,11 +113,13 @@
  			fusion_set_baro_enabled(&fusion, 0);
  		}
  
@@ -16,9 +16,6 @@
 +			if (cout.mode_changed) {
 +				quad_hub_write(QUAD_REG_MODE, (uint32_t)cout.mode);
 +			}
-+			motors_set_pulse(cout.pulse_us);
  		}
--		motors_set_pulse(cout.pulse_us);
+ 		motors_set_pulse(cout.pulse_us);
  		quad_hub_write(QUAD_REG_LOOP, imu_seq);
- 
- 		const uint32_t now_ms = k_uptime_get_32();
