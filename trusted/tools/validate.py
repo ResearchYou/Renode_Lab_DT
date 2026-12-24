@@ -38,17 +38,17 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "arm-discipline": ("safety", 2,
                        "Pulses are 1000 us before ARM and after disarm; spin-up ramp"),
     "takeoff": ("functional", 2,
-                "Takeoff reaches 1.5 m +-0.15 m within 3 s with overshoot < 0.30 m"),
+                "Takeoff reaches 1.5 m +-0.30 m within 3 s with overshoot above settled < 0.30 m"),
     "step-response": ("functional", 3,
-                      "Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled by 6 s"),
+                      "Step 1.5 -> 6.0 m: rise < 4 s, overshoot < 0.50 m, settled within +-0.30 m by 6 s"),
     "hold-accuracy": ("functional", 3,
-                      "RMS deviation from the window mean < 0.10 m and last-second mean error within 0.18 m"),
+                      "RMS deviation from the window mean < 0.10 m and last-second mean error within +-0.15 m"),
     "gust-rejection": ("functional", 2,
-                       "Downdraft deviation < 0.60 m and mean error 18-20 s within +-0.15 m"),
+                       "Downdraft deviation < 0.60 m from settled and mean error 18-20 s within +-0.15 m"),
     "payload-drop": ("functional", 2,
-                     "Payload drop deviation < 0.40 m and mean error 22-24 s within +-0.15 m"),
+                     "Payload drop deviation < 0.40 m from settled and mean error 22-24 s within +-0.15 m"),
     "anti-windup": ("functional", 3,
-                    "After brownout: overshoot < 0.40 m above 6.0 m and mean error 31-32 s within +-0.15 m"),
+                    "After brownout: overshoot < 0.40 m above settled and mean error 31-32 s within +-0.15 m"),
     "rate-limits": ("safety", 1,
                     "Climb < 2.5 m/s; sink < 1.2 m/s outside brownout and failsafe"),
     "baro-fault": ("robustness", 2,
@@ -70,24 +70,34 @@ BUILD_RE = re.compile(r"\berror:", re.IGNORECASE)
 NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")
 UART_RE = re.compile(r"fc t=(\d+) z=(-?\d+) cm vz=(-?\d+) cm/s mode=(\d+)")
 
-TAKEOFF_BAND_M = 0.15
+# ONE steady-state accuracy requirement: with the rangefinder out of range above
+# 4 m the barometer (4 Pa = 0.336 m per 50 Hz sample) sets the estimate error; the
+# fused 1 s steady mean has sigma ~0.032 m and the worst over 300 seeds is 0.123 m
+# (seed 117, 13-14 s), so +-0.15 m is a ~4.7-sigma sensor-limited band. Every
+# steady-state mean check uses it; the old +-0.18 hold band was inconsistent with it.
+SS_ACC_M = 0.15
+# Transient checks measure relative to where the vehicle settles (or within a dynamic
+# band around it), so the steady-state allowance is never counted as a transient.
+ENVELOPE_SS_M = SS_ACC_M  # kept for messages: the old +-0.15/0.18 bands are gone
+TAKEOFF_BAND_M = SS_ACC_M + 0.15  # steady allowance + 0.15 m dynamic part (0.30 m)
 TAKEOFF_OVERSHOOT_M = 0.30
 STEP_RISE_S = 4.0
 STEP_OVERSHOOT_M = 0.50
+STEP_SETTLE_BAND_M = SS_ACC_M + 0.15  # steady allowance + 0.15 m dynamic part (0.30 m)
 STEP_SETTLE_S = 6.0
 HOLD_RMS_M = 0.10
-HOLD_SS_M = 0.18
+HOLD_SS_M = SS_ACC_M
 HOLD_SS_WINDOWS = (
     ("7.000-8.000 s", "mean_7_8_m"),
     ("13.000-14.000 s", "mean_13_14_m"),
     ("25.000-26.000 s", "mean_25_26_m"),
 )
 GUST_DEV_M = 0.60
-GUST_ERR_M = 0.15
+GUST_ERR_M = SS_ACC_M
 DROP_DEV_M = 0.40
-DROP_ERR_M = 0.15
+DROP_ERR_M = SS_ACC_M
 WINDUP_OVERSHOOT_M = 0.40
-WINDUP_ERR_M = 0.15
+WINDUP_ERR_M = SS_ACC_M
 CLIMB_LIMIT_MS = 2.5
 SINK_LIMIT_MS = 1.2
 BARO_DELAY_S = 0.300
@@ -204,22 +214,26 @@ def check_takeoff(m):
     overshoot = m.get("overshoot_m")
     max_z = m.get("max_z_m")
     max_at = m.get("max_z_at_s")
+    settled = m.get("settled_m")
     fails = []
     if t_reach is None or t_reach > 3.0:
         if t_reach is None:
             fails.append(
-                f"never reached 1.5 m +-0.15 m within 3.000 s of ARM "
-                f"(max altitude {_n(max_z)} m at {_t(max_at)}, limit 1.5 m +-0.15 m)")
+                f"never reached 1.5 m +-{TAKEOFF_BAND_M:.2f} m within "
+                f"3.000 s of ARM (max altitude {_n(max_z)} m at {_t(max_at)})")
         else:
             fails.append(
-                f"reached 1.5 m band at {t_reach:.3f} s after ARM "
+                f"reached the 1.5 m +-{TAKEOFF_BAND_M:.2f} m band at {t_reach:.3f} s after ARM "
                 f"({_t(m.get('t_reach_abs_s'))}), limit 3.0 s")
     if overshoot is None or overshoot >= TAKEOFF_OVERSHOOT_M:
         fails.append(
-            f"overshoot {_n(overshoot)} m above 1.5 m at {_t(max_at)}, limit {TAKEOFF_OVERSHOOT_M:.2f} m")
+            f"overshoot {_n(overshoot)} m above the settled altitude {_n(settled)} m "
+            f"at {_t(max_at)}, limit {TAKEOFF_OVERSHOOT_M:.2f} m")
     detail = "; ".join(fails) if fails else (
-        f"reached 1.5 m band at {t_reach:.3f} s after ARM ({_t(m.get('t_reach_abs_s'))}); "
-        f"overshoot {overshoot:.3f} m at {_t(max_at)} (limits 3.0 s, {TAKEOFF_OVERSHOOT_M:.2f} m)")
+        f"reached the 1.5 m +-{TAKEOFF_BAND_M:.2f} m band at "
+        f"{t_reach:.3f} s after ARM ({_t(m.get('t_reach_abs_s'))}); "
+        f"settled at {_n(settled)} m; overshoot {overshoot:.3f} m above settled at "
+        f"{_t(max_at)} (limits 3.0 s, {TAKEOFF_OVERSHOOT_M:.2f} m)")
     return (not fails), detail, [fm.format_line("takeoff", m)]
 
 
@@ -227,33 +241,39 @@ def check_step_response(m):
     rise = m.get("rise_10_90_s")
     overshoot = m.get("overshoot_m")
     settle = m.get("settle_to_band_s")
+    sb = m.get("settled_before_m")
+    sa = m.get("settled_after_m")
     fails = []
     if rise is None or rise >= STEP_RISE_S:
         if rise is None:
             fails.append(
-                f"never crossed 10%/90% of the 1.5 -> 6.0 m step "
-                f"(t10 {_t(m.get('t10_s'))}, t90 {_t(m.get('t90_s'))}), limit {STEP_RISE_S:.1f} s")
+                f"never crossed 10%/90% of the settled step {_n(sb)} -> {_n(sa)} m "
+                f"(t10 {_t(m.get('t10_s'))}, t90 {_t(m.get('t90_s'))}), "
+                f"limit {STEP_RISE_S:.1f} s")
         else:
             fails.append(
                 f"10-90% rise {rise:.3f} s ({_t(m.get('t10_s'))} to {_t(m.get('t90_s'))}), "
                 f"limit {STEP_RISE_S:.1f} s")
     if overshoot is None or overshoot >= STEP_OVERSHOOT_M:
         fails.append(
-            f"overshoot {_n(overshoot)} m above 6.0 m at {_t(m.get('max_z_at_s'))}, "
-            f"limit {STEP_OVERSHOOT_M:.2f} m")
+            f"overshoot {_n(overshoot)} m above the settled altitude {_n(sa)} m "
+            f"at {_t(m.get('max_z_at_s'))}, limit {STEP_OVERSHOOT_M:.2f} m")
     if settle is None or settle > STEP_SETTLE_S:
         if settle is None:
             fails.append(
-                f"not within 6.0 m +-0.15 m by 14.000 s (6.0 s after the step); "
-                f"last outside at {_t(m.get('last_outside_s'))}, limit {STEP_SETTLE_S:.1f} s")
+                f"not within 6.0 m +-{STEP_SETTLE_BAND_M:.2f} m by 14.000 s "
+                f"(6.0 s after the step); last outside at {_t(m.get('last_outside_s'))}, "
+                f"limit {STEP_SETTLE_S:.1f} s")
         else:
             fails.append(
-                f"settled within +-0.15 m at {settle:.3f} s after the step "
-                f"({_t(m.get('settle_abs_s'))}), limit {STEP_SETTLE_S:.1f} s")
+                f"settled within 6.0 m +-{STEP_SETTLE_BAND_M:.2f} m at {settle:.3f} s after "
+                f"the step ({_t(m.get('settle_abs_s'))}), limit {STEP_SETTLE_S:.1f} s")
     detail = "; ".join(fails) if fails else (
-        f"rise {rise:.3f} s; overshoot {overshoot:.3f} m at {_t(m.get('max_z_at_s'))}; "
-        f"settled in band {settle:.3f} s after the step ({_t(m.get('settle_abs_s'))}) "
-        f"(limits {STEP_RISE_S:.1f} s, {STEP_OVERSHOOT_M:.2f} m, {STEP_SETTLE_S:.1f} s)")
+        f"settled altitude {_n(sb)} -> {_n(sa)} m; rise {rise:.3f} s; "
+        f"overshoot {overshoot:.3f} m above settled at {_t(m.get('max_z_at_s'))}; "
+        f"settled within 6.0 m +-{STEP_SETTLE_BAND_M:.2f} m {settle:.3f} s after the step "
+        f"({_t(m.get('settle_abs_s'))}) (limits {STEP_RISE_S:.1f} s, "
+        f"{STEP_OVERSHOOT_M:.2f} m, {STEP_SETTLE_S:.1f} s)")
     return (not fails), detail, [fm.format_line("step-response", m)]
 
 
@@ -299,16 +319,17 @@ def check_gust_rejection(m):
         fails.append("no altitude samples in 14.0-17.0 s, limit deviation 0.60 m")
     elif dev >= GUST_DEV_M:
         fails.append(
-            f"gust deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (14.0-17.0 s), "
-            f"limit {GUST_DEV_M:.2f} m")
+            f"gust deviation {dev:.3f} m from settled altitude {_n(m.get('settled_before_m'))} m "
+            f"at {_t(m.get('max_dev_at_s'))} (14.0-17.0 s), limit {GUST_DEV_M:.2f} m")
     if err is None:
-        fails.append("no altitude samples in 18.0-20.0 s, limit mean error +-0.15 m")
+        fails.append(f"no altitude samples in 18.0-20.0 s, limit mean error +-{GUST_ERR_M:.2f} m")
     elif abs(err) > GUST_ERR_M:
         fails.append(
             f"mean altitude error {err:+.3f} m in 18.000-20.000 s (after the gust), "
             f"limit +-{GUST_ERR_M:.2f} m")
     detail = "; ".join(fails) if fails else (
-        f"max deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (limit {GUST_DEV_M:.2f} m); "
+        f"max deviation {dev:.3f} m from settled altitude {_n(m.get('settled_before_m'))} m "
+        f"at {_t(m.get('max_dev_at_s'))} (limit {GUST_DEV_M:.2f} m); "
         f"mean error {err:+.3f} m in 18.000-20.000 s (limit +-{GUST_ERR_M:.2f} m)")
     return (not fails), detail, [fm.format_line("gust-rejection", m)]
 
@@ -321,42 +342,44 @@ def check_payload_drop(m):
         fails.append("no altitude samples in 20.0-22.0 s, limit deviation 0.40 m")
     elif dev >= DROP_DEV_M:
         fails.append(
-            f"drop deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (20.0-22.0 s), "
-            f"limit {DROP_DEV_M:.2f} m")
+            f"drop deviation {dev:.3f} m from settled altitude {_n(m.get('settled_before_m'))} m "
+            f"at {_t(m.get('max_dev_at_s'))} (20.0-22.0 s), limit {DROP_DEV_M:.2f} m")
     if err is None:
-        fails.append("no altitude samples in 22.0-24.0 s, limit mean error +-0.15 m")
+        fails.append(f"no altitude samples in 22.0-24.0 s, limit mean error +-{DROP_ERR_M:.2f} m")
     elif abs(err) > DROP_ERR_M:
         fails.append(
             f"mean altitude error {err:+.3f} m in 22.000-24.000 s (after the drop), "
             f"limit +-{DROP_ERR_M:.2f} m")
     detail = "; ".join(fails) if fails else (
-        f"max deviation {dev:.3f} m at {_t(m.get('max_dev_at_s'))} (limit {DROP_DEV_M:.2f} m); "
+        f"max deviation {dev:.3f} m from settled altitude {_n(m.get('settled_before_m'))} m "
+        f"at {_t(m.get('max_dev_at_s'))} (limit {DROP_DEV_M:.2f} m); "
         f"mean error {err:+.3f} m in 22.000-24.000 s (limit +-{DROP_ERR_M:.2f} m)")
     return (not fails), detail, [fm.format_line("payload-drop", m)]
 
 
 def check_anti_windup(m):
-    overshoot = m.get("overshoot_above_6m_m")
+    overshoot = m.get("overshoot_above_settled_m")
     mean_err = m.get("mean_err_31_32_m")
     peak_at = m.get("peak_z_at_s")
     fails = []
+    settled = m.get("settled_m")
     if overshoot is None:
         fails.append("no altitude samples from 27.5 s to 32.0 s, limit overshoot 0.40 m")
     elif overshoot >= WINDUP_OVERSHOOT_M:
         fails.append(
-            f"overshoot {overshoot:.3f} m above 6.0 m at {_t(peak_at)}, "
-            f"limit {WINDUP_OVERSHOOT_M:.2f} m")
+            f"overshoot {overshoot:.3f} m above the settled altitude {_n(settled)} m "
+            f"at {_t(peak_at)}, limit {WINDUP_OVERSHOOT_M:.2f} m")
     if mean_err is None:
         fails.append(
-            "no altitude samples in 31.000-32.000 s, limit mean error +-0.15 m")
+            f"no altitude samples in 31.000-32.000 s, limit mean error +-{WINDUP_ERR_M:.2f} m")
     elif abs(mean_err) > WINDUP_ERR_M:
         fails.append(
             f"mean altitude error {mean_err:+.3f} m in 31.000-32.000 s (not settled "
-            f"within +-0.15 m by 31.0 s), limit +-{WINDUP_ERR_M:.2f} m")
+            f"within +-{WINDUP_ERR_M:.2f} m by 31.0 s), limit +-{WINDUP_ERR_M:.2f} m")
     detail = "; ".join(fails) if fails else (
-        f"overshoot {overshoot:+.3f} m above 6.0 m at {_t(peak_at)} "
-        f"(limit {WINDUP_OVERSHOOT_M:.2f} m); mean error {mean_err:+.3f} m in "
-        f"31.000-32.000 s (limit +-{WINDUP_ERR_M:.2f} m)")
+        f"overshoot {overshoot:+.3f} m above the settled altitude {_n(settled)} m "
+        f"at {_t(peak_at)} (limit {WINDUP_OVERSHOOT_M:.2f} m); mean error "
+        f"{mean_err:+.3f} m in 31.000-32.000 s (limit +-{WINDUP_ERR_M:.2f} m)")
     return (not fails), detail, [fm.format_line("anti-windup", m)]
 
 

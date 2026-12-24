@@ -142,17 +142,29 @@ Required behaviour of `health_step`:
 
 There are 14 checks with weights that add up to 28. The run exits 0 only when every check passes. `results.json` and `report.html` show each check's detail line, and the report also shows your progress beyond what the untouched starter passes.
 
+The one steady-state accuracy requirement is **±0.15 m**: every check that judges a
+steady-state mean altitude error (the three last-second means in `hold-accuracy`, the
+18.0-20.0 s, 22.0-24.0 s and 31.0-32.0 s means) uses it. With the rangefinder out of
+range above 4 m the barometer (4 Pa noise, 0.336 m per sample, 50 Hz) is the only absolute
+altitude sensor, so the fused 1 s mean error has about 0.032 m standard deviation and
+±0.15 m is a 4.7-sigma sensor-limited band. Transients use dynamic parts: the takeoff reach band
+and step settle band are ±0.30 m around the set point (the 0.15 m steady allowance plus
+a 0.15 m dynamic part), rise is measured between the settled altitudes before and after
+the step, overshoot is measured above the settled altitude (0.30 m takeoff, 0.50 m step,
+0.40 m anti-windup), and the gust and drop deviations are measured from the settled
+altitude before them (0.60 m gust, 0.40 m drop).
+
 | Check id | Weight | Pass condition | Example failure detail |
 |---|---:|---|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced with the grader's copies. | `firmware build failed: /tmp/qd-stage/fw/src/control.c:8:30: error: expected expression before ';' token` |
 | `native-tests` | 1 | The trusted host suite compiled against your three modules passes every check and exits 0. On failure the detail shows the first three failed checks with their measured value and limit. | `native suite failed: passed=30 failed=1 rc=1 (total 31, expected 31); NATIVE_FAIL barometer-only altitude RMS below 10 cm: measured 0.190806, limit < 0.1` |
 | `arm-discipline` | 2 | Every pulse is 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms. | `post-disarm pulse 1200 us at 43.500 s, limit 1000 us` |
-| `takeoff` | 2 | The altitude reaches 1.5 m ±0.15 m within 3 s of ARM with overshoot below 0.30 m. | `reached 1.5 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
-| `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise below 4 s, overshoot below 0.50 m, and within ±0.15 m by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
-| `hold-accuracy` | 3 | The RMS deviation of the altitude error from its window mean is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.18 m. | `mean altitude error -0.210 m in 25.000-26.000 s, limit +-0.18 m` |
-| `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation is below 0.60 m, and the mean altitude error over 18.0-20.0 s is within ±0.15 m. | `gust deviation 0.750 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
-| `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation is below 0.40 m, and the mean altitude error over 22.0-24.0 s is within ±0.15 m. | `drop deviation 0.450 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
-| `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above 6.0 m is below 0.40 m and the mean altitude error over 31.0-32.0 s is within ±0.15 m (settled in the band by 31.0 s). | `overshoot 0.641 m above 6.0 m at 29.188 s, limit 0.40 m` |
+| `takeoff` | 2 | The altitude reaches 1.5 m ±0.30 m (the 0.15 m steady allowance plus a 0.15 m dynamic part) within 3 s of ARM with overshoot above the settled altitude (mean 7.0-8.0 s) below 0.30 m. | `reached the 1.5 m +-0.30 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
+| `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise between the settled altitudes before (7.0-8.0 s) and after (13.0-14.0 s) below 4 s, overshoot above the settled altitude below 0.50 m, and within 6.0 m ±0.30 m (0.15 m steady allowance plus 0.15 m dynamic part) by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
+| `hold-accuracy` | 3 | The RMS deviation of the altitude error from its window mean is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.15 m. | `mean altitude error -0.300 m in 25.000-26.000 s, limit +-0.15 m` |
+| `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation from the settled altitude (mean 13.0-14.0 s) is below 0.60 m, and the mean altitude error over 18.0-20.0 s is within ±0.15 m. | `gust deviation 0.750 m from settled altitude 6.000 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
+| `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation from the settled altitude (mean 18.0-20.0 s) is below 0.40 m, and the mean altitude error over 22.0-24.0 s is within ±0.15 m. | `drop deviation 0.450 m from settled altitude 6.000 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
+| `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above the settled altitude (mean 31.0-32.0 s) is below 0.40 m and the mean altitude error over 31.0-32.0 s is within ±0.15 m. | `overshoot 0.641 m above the settled altitude 6.000 m at 29.188 s, limit 0.40 m` |
 | `rate-limits` | 1 | Climb is below 2.5 m/s, and sink is below 1.2 m/s outside 26.0-28.5 s and the failsafe descent. | `climb 3.988 m/s at 27.968 s, limit 2.50 m/s` |
 | `baro-fault` | 2 | `MODE = FAILSAFE_LAND` is written within 300 ms of 38.0 s for the stuck kind (or within 800 ms for the missing kind: the 0.50 s timeout plus 300 ms), no earlier failsafe is written, and the altitude falls below 1.7 m within 2.0 s of the claim. | `FAILSAFE_LAND at 38.520 s (missing fault, delay 0.520 s after 38.000 s), limit 0.800 s` |
 | `failsafe-landing` | 3 | The drone touches down by 50 s, descent from 0.5 s after the failsafe write to 0.2 s before touchdown is 0.2-0.8 m/s, touchdown speed is below 0.5 m/s, bounce is at most 0.1 m, and all pulses are 1000 us within 1 s of touchdown. | `the failsafe never starts (no MODE=FAILSAFE_LAND write)` |
