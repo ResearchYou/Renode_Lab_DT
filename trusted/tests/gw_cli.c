@@ -87,8 +87,12 @@ int main(void)
                 continue;
             }
             if (strcmp(tok[1], "101") == 0) {
-                gw_e2e_result_t r = gw_e2e_validate(&e101, (uint8_t)dlc,
-                                                    VG_MSG_VCU_SPEED_DATA_ID, d);
+                gw_e2e_result_t r;
+
+                if (gw_cluster_tick(&cluster, t_us)) {
+                    gw_e2e_reset(&e101);
+                }
+                r = gw_e2e_validate(&e101, (uint8_t)dlc, VG_MSG_VCU_SPEED_DATA_ID, d);
                 if (r == GW_E2E_OK) {
                     vg_101_t m;
                     (void)vg_unpack_101(d, &m);

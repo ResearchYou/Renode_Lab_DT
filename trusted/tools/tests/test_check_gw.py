@@ -17,6 +17,7 @@ sys.path.insert(0, str(TOOLS.parent / "common"))
 
 import check_gw  # noqa: E402
 import vg_ref  # noqa: E402
+import vg_uds_ref  # noqa: E402
 
 SEED = 1
 SECONDS = 30.0
@@ -52,6 +53,29 @@ def build_clean() -> dict[int, list[str]]:
             if t_us in f2_bad:
                 data[7] ^= 0xFF
             add_pt(1, t_us, 0x101, bytes(data))
+        elif vg_ref.F9_START_MS <= t_ms < vg_ref.F9_END_MS:
+            if t_ms < vg_ref.F9_ALT_START_MS:
+                continue
+            bad = ((t_ms - vg_ref.F9_ALT_START_MS) // 10) % 2 == 1
+            if bad:
+                speed += vg_ref.F9_SPEED_OFFSET_X100
+            counter101 = (counter101 + 1) & 15
+            data = bytearray(vg_ref.pack_101(counter101, speed, gear, rtd))
+            if bad:
+                data[7] ^= 0xFF
+            add_pt(1, t_us, 0x101, bytes(data))
+        elif vg_ref.F10_START_MS <= t_ms < vg_ref.F10_END_MS:
+            if (t_ms - vg_ref.F10_START_MS) % vg_ref.F10_PERIOD_MS != 0:
+                continue
+            counter101 = (counter101 + 1) & 15
+            add_pt(1, t_us, 0x101, vg_ref.pack_101(counter101, speed, gear, rtd))
+        elif vg_ref.F11A_START_MS <= t_ms < vg_ref.F11A_END_MS:
+            counter101 = (counter101 + 2) & 15
+            add_pt(1, t_us, 0x101, vg_ref.pack_101(counter101, speed, gear, rtd))
+        elif vg_ref.F11B_START_MS <= t_ms < vg_ref.F11B_END_MS:
+            speed += vg_ref.F11B_SPEED_OFFSET_X100
+            counter101 = (counter101 + 3) & 15
+            add_pt(1, t_us, 0x101, vg_ref.pack_101(counter101, speed, gear, rtd))
         else:
             counter101 = (counter101 + 1) & 15
             add_pt(1, t_us, 0x101, vg_ref.pack_101(counter101, speed, gear, rtd))
@@ -144,9 +168,93 @@ def build_clean() -> dict[int, list[str]]:
         data = vg_ref.pack_210(c210, doors)
         logs[0].append(rx_line(0, t_us, 0x210, data))
         logs[1].append(rx_line(1, t_us, 0x210, data))
+    append_uds_clean(logs)
     for n in logs:
         logs[n].sort(key=lambda line: int(line.split("t=")[1].split()[0]))
     return logs
+
+
+def uds_line(node: int, t_us: int, direction: str, data: bytes) -> str:
+    return f"N{node} UDS t={t_us} {direction}={data.hex()}"
+
+
+def append_uds_clean(logs: dict[int, list[str]]) -> None:
+    """A clean diagnostic transcript as the reference tester/gateway produce it."""
+    server = vg_uds_ref.UdsServer(SEED)
+    t = 16_000_000
+
+    def exchange(t0: int, req: bytes, *, wrong_key: bool = False,
+                 drops: list[int] | None = None) -> tuple[int, bytes]:
+        nonlocal t
+        tx_frame = vg_uds_ref.encode_sf(req)
+        logs[4].append(uds_line(4, t0, "tx", tx_frame))
+        logs[3].append(rx_line(3, t0, 0x7E0, tx_frame))
+        resp = server.handle(t0 + 1000, req, drops)
+        rx_t = t0 + 1000
+        if len(resp) <= 7:
+            frame = vg_uds_ref.encode_sf(resp)
+            logs[4].append(uds_line(4, rx_t, "rx", frame))
+            logs[3].append(rx_line(3, rx_t, 0x7E8, frame))
+            logs[4].append(rx_line(4, rx_t, 0x7E8, frame))
+            t = rx_t
+            return rx_t, resp
+        frames = vg_uds_ref.segment(resp)
+        logs[4].append(uds_line(4, rx_t, "rx", frames[0]))
+        logs[3].append(rx_line(3, rx_t, 0x7E8, frames[0]))
+        logs[4].append(rx_line(4, rx_t, 0x7E8, frames[0]))
+        fc_t = rx_t + 1000
+        fc = vg_uds_ref.encode_fc(0, 5)
+        logs[4].append(uds_line(4, fc_t, "tx", fc))
+        logs[3].append(rx_line(3, fc_t, 0x7E0, fc))
+        cf_t = fc_t + 1000
+        for frame in frames[1:]:
+            logs[4].append(uds_line(4, cf_t, "rx", frame))
+            logs[3].append(rx_line(3, cf_t, 0x7E8, frame))
+            logs[4].append(rx_line(4, cf_t, 0x7E8, frame))
+            cf_t += 5000
+        t = cf_t
+        return rx_t, resp
+
+    # session + reads + locked write
+    exchange(t, bytes([0x10, 0x03]))
+    t += 20_000
+    exchange(t, bytes([0x22, 0xF1, 0x90]))
+    t += 20_000
+    exchange(t, bytes([0x22, 0xF1, 0x95]))
+    t += 20_000
+    exchange(t, bytes([0x2E, 0xD0, 0x10, 0x00, 0x05]))
+    t += 20_000
+    # three wrong keys
+    for _ in range(3):
+        _, seed_resp = exchange(t, bytes([0x27, 0x01]))
+        seed = int.from_bytes(seed_resp[2:6], "big")
+        t += 10_000
+        key = vg_uds_ref.seed_key(seed) ^ 0xA5A5A5A5
+        _, resp = exchange(t, bytes([0x27, 0x02]) + key.to_bytes(4, "big"))
+        t += 10_000
+    # 0x37 during delay
+    exchange(t, bytes([0x27, 0x01]))
+    t += 2_100_000
+    _, seed_resp = exchange(t, bytes([0x27, 0x01]))
+    seed = int.from_bytes(seed_resp[2:6], "big")
+    t += 10_000
+    exchange(t, bytes([0x27, 0x02]) + vg_uds_ref.seed_key(seed).to_bytes(4, "big"))
+    t += 20_000
+    exchange(t, bytes([0x2E, 0xD0, 0x10, 0x00, 0x05]))
+    t += 20_000
+    def parse_lines(lines: list[str]):
+        out = []
+        for line in lines:
+            m = check_gw.NODE_LINE.match(line)
+            if not m:
+                continue
+            fields = dict(check_gw.FIELD.findall(m.group(3)))
+            out.append((int(fields.get("t", "-1")), m.group(2), fields))
+        return out
+    drops = check_gw.expected_drop_counters({0: parse_lines(logs[0]), 1: parse_lines(logs[1])}, t)
+    exchange(t, bytes([0x22, 0xD0, 0x01]), drops=drops)
+    t += 5_200_000
+    exchange(t, bytes([0x2E, 0xD0, 0x10, 0x00, 0x07]))
 
 
 @pytest.fixture(scope="module")
@@ -286,6 +394,133 @@ def test_no_flood_fails(tmp_path: Path, clean_logs):
     logs[4].sort(key=lambda line: int(line.split("t=")[1].split()[0]))
     items, _ = run_check(tmp_path, logs)
     assert not items["no-flood"]
+
+
+
+def test_timeout_f9_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for line in logs[3]:
+        if " id=0x300 " in line:
+            t_us = int(line.split("t=")[1].split()[0])
+            if 3_040_000 <= t_us <= 3_150_000:
+                dec = vg_ref.unpack(0x300, bytes.fromhex(line.split("data=")[1]))
+                bad = vg_ref.pack_300(dec["counter"], dec["disp_speed_x10"], dec["soc_pct"], 1,
+                                      dec["brake_warn"], dec["batt_low"], dec["pack_power_kw"])
+                replace_frame(logs, 3, 0x300, t_us, bad)
+                break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["timeout"]
+
+
+def test_timeout_f10_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for line in logs[3]:
+        if " id=0x300 " in line:
+            t_us = int(line.split("t=")[1].split()[0])
+            if 4_540_000 <= t_us <= 4_720_000:
+                dec = vg_ref.unpack(0x300, bytes.fromhex(line.split("data=")[1]))
+                bad = vg_ref.pack_300(dec["counter"], dec["disp_speed_x10"], dec["soc_pct"], 1,
+                                      dec["brake_warn"], dec["batt_low"], dec["pack_power_kw"])
+                replace_frame(logs, 3, 0x300, t_us, bad)
+                break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["timeout"]
+
+
+def test_timeout_f11a_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for line in logs[3]:
+        if " id=0x300 " in line:
+            t_us = int(line.split("t=")[1].split()[0])
+            if 10_500_000 <= t_us <= 10_650_000:
+                dec = vg_ref.unpack(0x300, bytes.fromhex(line.split("data=")[1]))
+                bad = vg_ref.pack_300(dec["counter"], 0, dec["soc_pct"], 0,
+                                      dec["brake_warn"], dec["batt_low"], dec["pack_power_kw"])
+                replace_frame(logs, 3, 0x300, t_us, bad)
+                break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["timeout"]
+
+
+def test_e2e_drop_f11_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for line in logs[3]:
+        if " id=0x300 " in line:
+            t_us = int(line.split("t=")[1].split()[0])
+            if 11_000_000 <= t_us <= 11_090_000:
+                dec = vg_ref.unpack(0x300, bytes.fromhex(line.split("data=")[1]))
+                bad = vg_ref.pack_300(dec["counter"], 900, dec["soc_pct"], 1,
+                                      dec["brake_warn"], dec["batt_low"], dec["pack_power_kw"])
+                replace_frame(logs, 3, 0x300, t_us, bad)
+                break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["e2e-drop"]
+
+
+def test_door_gap_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    # Drop all periodic 0x210 frames between 1.0 and 1.3 s: a gap > 100 ms + BAND + 10 ms.
+    for node in (0, 1):
+        logs[node] = [line for line in logs[node]
+                      if not (" id=0x210 " in line and
+                              1_000_000 <= int(line.split("t=")[1].split()[0]) <= 1_300_000)]
+    items, _ = run_check(tmp_path, logs)
+    assert not items["door-routing"]
+
+
+
+def test_uds_session_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for i, line in enumerate(logs[4]):
+        if " UDS " in line and "tx=02" in line and "1003" not in line:
+            pass
+    # Make the post-S3 0x2E succeed instead of being refused.
+    for i, line in enumerate(logs[4]):
+        if " UDS " in line and " tx=052ed0100007" in line:
+            logs[4][i] = "N4 UDS t=24000000 tx=022ed0100007"
+        if " UDS " in line and " rx=03" in line:
+            t = int(line.split("t=")[1].split()[0])
+            if t > 23_000_000:
+                logs[4][i] = uds_line(4, t, "rx", vg_uds_ref.encode_sf(bytes([0x6E, 0xD0, 0x10])))
+    items, _ = run_check(tmp_path, logs)
+    assert not items["uds-session"]
+
+
+def test_uds_read_fails_vin(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for i, line in enumerate(logs[4]):
+        if " UDS " in line and " rx=101462f190574741" in line:
+            # FF of the 20-byte VIN response: shorten the length field to 19.
+            t = int(line.split("t=")[1].split()[0])
+            data = bytearray(bytes.fromhex(line.split("rx=")[1].strip()))
+            data[1] = 19
+            logs[4][i] = uds_line(4, t, "rx", bytes(data))
+            break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["uds-read"]
+
+
+def test_uds_security_fails_locked_nrc(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    for i, line in enumerate(logs[4]):
+        if " UDS " in line and " rx=037f2e33" in line:
+            t = int(line.split("t=")[1].split()[0])
+            logs[4][i] = uds_line(4, t, "rx", vg_uds_ref.encode_sf(bytes([0x7F, 0x2E, 0x31])))
+            break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["uds-security"]
+
+
+def test_uds_timing_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    # Move the F195 response 60 ms after its request.
+    for i, line in enumerate(logs[4]):
+        if " UDS " in line and " rx=0762f19556473033" in line:
+            logs[4][i] = uds_line(4, int(line.split("t=")[1].split()[0]) + 60_000,
+                                  "rx", bytes.fromhex("0762f19556473033"))
+            break
+    items, _ = run_check(tmp_path, logs)
+    assert not items["uds-timing"]
 
 
 def band_logs(input_t_us: int, out_brake_warn: int) -> dict[int, list[str]]:

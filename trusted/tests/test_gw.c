@@ -206,6 +206,27 @@ static void test_cluster_fields_timeout_and_recovery(void)
     CHECK_EQ_INT(m.speed_valid, 1);
     CHECK_EQ_INT(m.disp_speed_x10, 100);
 
+    /* A timeout between two valid frames resets the recovery count (F10). */
+    gw_cluster_init(&c);
+    gw_cluster_on_101(&c, 1000u, 2000u);
+    gw_cluster_on_101(&c, 2000u, 2000u);
+    CHECK(!gw_cluster_build(&c, 3000u, &m));
+    CHECK_EQ_INT(m.speed_valid, 1);
+    CHECK(gw_cluster_tick(&c, 50000u));
+    gw_cluster_on_101(&c, 50000u, 2000u);
+    CHECK(!gw_cluster_build(&c, 51000u, &m));
+    CHECK_EQ_INT(m.speed_valid, 0);
+    CHECK(gw_cluster_tick(&c, 90000u));
+    gw_cluster_on_101(&c, 90000u, 2000u);
+    CHECK(!gw_cluster_build(&c, 91000u, &m));
+    CHECK_EQ_INT(m.speed_valid, 0);
+    /* No timeout between these two frames: recovery happens. */
+    CHECK(!gw_cluster_tick(&c, 100000u));
+    gw_cluster_on_101(&c, 100000u, 2000u);
+    CHECK(!gw_cluster_build(&c, 101000u, &m));
+    CHECK_EQ_INT(m.speed_valid, 1);
+    CHECK_EQ_INT(m.disp_speed_x10, 200);
+
     /* A steady valid stream never times out. */
     gw_cluster_init(&c);
     gw_cluster_on_101(&c, 1000u, 2000u);

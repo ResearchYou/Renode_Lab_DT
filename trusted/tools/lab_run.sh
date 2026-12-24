@@ -25,6 +25,10 @@ if [ "$MODE" = "host" ]; then
     c_rc=$?
     ./trusted/tests/test_gw >"$OUT/gw_tests.log" 2>&1
     g_rc=$?
+    ./trusted/tests/test_isotp >"$OUT/isotp_tests.log" 2>&1
+    i_rc=$?
+    ./trusted/tests/test_uds >"$OUT/uds_tests.log" 2>&1
+    u_rc=$?
     python3 -m pytest -q -s -p no:cacheprovider trusted/tests trusted/tools/tests \
         >"$OUT/pytest.log" 2>&1
     p_rc=$?
@@ -32,11 +36,15 @@ if [ "$MODE" = "host" ]; then
     tail -n 3 "$OUT/c_tests.log"
     echo "=== gw_tests (rc=$g_rc) last 3 lines:"
     tail -n 3 "$OUT/gw_tests.log"
+    echo "=== isotp_tests (rc=$i_rc) last 3 lines:"
+    tail -n 3 "$OUT/isotp_tests.log"
+    echo "=== uds_tests (rc=$u_rc) last 3 lines:"
+    tail -n 3 "$OUT/uds_tests.log"
     echo "=== pytest (rc=$p_rc) last 3 lines:"
     tail -n 3 "$OUT/pytest.log"
     echo "=== counts:"
-    grep -E "^SUMMARY|VECTORS|GW_VECTORS|passed|failed" "$OUT/c_tests.log" "$OUT/gw_tests.log" "$OUT/pytest.log" | tail -n 15
-    [ "$c_rc" -eq 0 ] && [ "$g_rc" -eq 0 ] && [ "$p_rc" -eq 0 ]
+    grep -E "^SUMMARY|VECTORS|GW_VECTORS|UDS_VECTORS|passed|failed" "$OUT/c_tests.log" "$OUT/gw_tests.log" "$OUT/isotp_tests.log" "$OUT/uds_tests.log" "$OUT/pytest.log" | tail -n 20
+    [ "$c_rc" -eq 0 ] && [ "$g_rc" -eq 0 ] && [ "$i_rc" -eq 0 ] && [ "$u_rc" -eq 0 ] && [ "$p_rc" -eq 0 ]
     exit $?
 fi
 
@@ -70,6 +78,21 @@ if [ "$MODE" = "gw" ]; then
         exit "$check_rc"
     fi
     exit 0
+fi
+
+if [ "$MODE" = "burst" ]; then
+    SECS="${2:-22}"
+    export VG_WORK=/tmp/vg-work
+    LOG=/tmp/vg-run_shift.log
+    bash trusted/tools/run_shift.sh trusted/burst_gw 1 "$SECS" "$OUT" >"$LOG" 2>&1
+    shift_rc=$?
+    cat "$LOG"
+    cp "$LOG" "$OUT/run_shift.log" 2>/dev/null || true
+    if [ "$shift_rc" -ne 0 ]; then
+        exit "$shift_rc"
+    fi
+    python3 trusted/tools/check_burst.py "$OUT"
+    exit $?
 fi
 
 if [ "$MODE" = "shift" ]; then

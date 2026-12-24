@@ -4,7 +4,7 @@
     check_smoke.py OUT_DIR
 
 Prints one `name: OK|FAIL detail` line for each item and exits non-zero on any FAIL.
-Items: periods, f1, f2, f3, f5, f6, f7, f8, doors, truth.
+Items: periods, f1, f2, f3, f5, f6, f7, f8, f9, f10, f11, doors, truth.
 """
 
 from __future__ import annotations
@@ -37,9 +37,14 @@ F6_WINDOW_US = (20_000_000, 21_500_000)
 F6_ABS_WINDOW_US = (20_200_000, 20_600_000)
 F7_WINDOW_US = (22_000_000, 22_400_000)
 F8_WINDOW_US = (23_000_000, 23_200_000)
+F9_WINDOW_US = (2_900_000, 3_300_000)
+F10_WINDOW_US = (4_400_000, 4_900_000)
+F11A_WINDOW_US = (10_400_000, 10_700_000)
+F11B_WINDOW_US = (10_900_000, 11_200_000)
 DOOR_MAX_DELAY_US = 20_000
 DOOR_CLOCK_SLACK_US = 5_000
-TRUTH_EXCLUDE_MS = ((6000, 6200), (9000, 9140), (12000, 14000))
+TRUTH_EXCLUDE_MS = ((3000, 3160), (6000, 6200), (9000, 9140), (12000, 14000),
+                    (11000, 11100))
 
 
 def parse_log(path: Path) -> list[tuple[int, str, dict[str, Any]]]:
@@ -126,11 +131,19 @@ def check_periods(logs: dict[int, list], meta: dict[str, Any]) -> dict[str, Any]
             problems.append(f"0x{msg_id:03x}: no frames")
             continue
         if msg_id == 0x101:
-            ordinary = [g for g in gaps if g < 50_000]
-            if len(times) - 1 != len(ordinary):
-                # The single F1 gap is allowed; more than one large gap is not.
-                if len([g for g in gaps if g >= 50_000]) != 1:
-                    problems.append(f"0x101: {len([g for g in gaps if g >= 50_000])} large gaps")
+            gap_pairs = list(zip(times, times[1:]))
+            def special_gap(pair: tuple[int, int]) -> bool:
+                a, b = pair
+                if (5_950_000 <= a <= 6_250_000) or (2_980_000 <= a <= 3_000_000):
+                    return True  # F1 silence, F9 40 ms silence
+                if 4_490_000 <= a <= 4_740_000 and b <= 4_750_000:
+                    return True  # F10 40 ms spacing
+                return False
+            ordinary = [b - a for a, b in gap_pairs if not special_gap((a, b))]
+            large = [(a, b) for a, b in gap_pairs if b - a >= 50_000]
+            allowed = [g for g in large if special_gap(g)]
+            if len(large) != len(allowed):
+                problems.append(f"0x101: {len(large)} large gaps")
         else:
             ordinary = gaps
         slack = max(2_000, expected_us // 10)
@@ -367,6 +380,105 @@ def check_f8(logs: dict[int, list]) -> dict[str, Any]:
     })
 
 
+
+def check_f9(logs: dict[int, list]) -> dict[str, Any]:
+    frames = rx_frames(logs[1], 0x101, *F9_WINDOW_US)
+    silence_ok = not any(3_000_000 <= t < 3_040_000 for t, _, _ in frames)
+    alt = [(t, d) for t, _, d in frames if 3_040_000 <= t < 3_160_000]
+    expected_ms = list(range(3_040, 3_160, 10))
+    times_ok = [t // 1000 for t, _ in alt] == expected_ms
+    bad_ok = True
+    speed_ok = True
+    for index, (t, data) in enumerate(alt):
+        dec = vg_ref.unpack(0x101, data)
+        expected_speed = vg_ref.profile_at(t // 1000)[0]
+        if index % 2 == 0:
+            if not dec["crc_ok"] or dec["veh_speed_x100"] != expected_speed:
+                bad_ok = bad_ok and dec["crc_ok"]
+                speed_ok = speed_ok and dec["veh_speed_x100"] == expected_speed
+        else:
+            if dec["crc_ok"] or dec["veh_speed_x100"] != expected_speed + vg_ref.F9_SPEED_OFFSET_X100:
+                bad_ok = bad_ok and not dec["crc_ok"]
+                speed_ok = speed_ok and dec["veh_speed_x100"] == expected_speed + vg_ref.F9_SPEED_OFFSET_X100
+    counters = [vg_ref.unpack(0x101, d)["counter"] for _, _, d in frames]
+    counter_ok = all(((b - a) & 0x0F) == 1 for a, b in zip(counters, counters[1:]))
+    after = [(t, d) for t, _, d in frames if 3_160_000 <= t < 3_200_000]
+    resume_ok = len(after) >= 2 and all(vg_ref.unpack(0x101, d)["crc_ok"] for _, d in after[:2])
+    ok = silence_ok and times_ok and len(alt) == 12 and bad_ok and speed_ok and counter_ok and resume_ok
+    return item("f9", ok, {
+        "silence_40ms": silence_ok,
+        "alternation_frames": len(alt),
+        "times_ok": times_ok,
+        "crc_alternation_ok": bad_ok,
+        "speed_ok": speed_ok,
+        "counters_advance_1": counter_ok,
+        "resume_ok": resume_ok,
+    })
+
+
+def check_f10(logs: dict[int, list]) -> dict[str, Any]:
+    frames = rx_frames(logs[1], 0x101, *F10_WINDOW_US)
+    f10 = [(t, d) for t, _, d in frames if 4_500_000 <= t < 4_740_000]
+    expected_ms = [4_500, 4_540, 4_580, 4_620, 4_660, 4_700]
+    times_ok = [t // 1000 for t, _ in f10] == expected_ms
+    speed_ok = all(vg_ref.unpack(0x101, d)["veh_speed_x100"] ==
+                   vg_ref.profile_at(t // 1000)[0] for t, d in f10)
+    crc_ok = all(vg_ref.unpack(0x101, d)["crc_ok"] for _, d in f10)
+    counters = [vg_ref.unpack(0x101, d)["counter"] for _, _, d in frames]
+    counter_ok = all(((b - a) & 0x0F) == 1 for a, b in zip(counters, counters[1:]))
+    resume = [t // 1000 for t, _, _ in frames if t >= 4_740_000]
+    resume_ok = resume[:2] == [4_740, 4_750]
+    ok = times_ok and len(f10) == 6 and speed_ok and crc_ok and counter_ok and resume_ok
+    return item("f10", ok, {
+        "frames": len(f10),
+        "times_ok": times_ok,
+        "speed_ok": speed_ok,
+        "crc_ok": crc_ok,
+        "counters_advance_1": counter_ok,
+        "resume_ok": resume_ok,
+    })
+
+
+def check_f11(logs: dict[int, list]) -> dict[str, Any]:
+    fa = [(t, d) for t, _, d in rx_frames(logs[1], 0x101, *F11A_WINDOW_US)]
+    a_frames = [(t, d) for t, d in fa if 10_500_000 <= t < 10_600_000]
+    a_times_ok = [t // 1000 for t, _ in a_frames] == list(range(10_500, 10_600, 10))
+    a_crc = all(vg_ref.unpack(0x101, d)["crc_ok"] for _, d in a_frames)
+    a_speed = all(vg_ref.unpack(0x101, d)["veh_speed_x100"] ==
+                  vg_ref.profile_at(t // 1000)[0] for t, d in a_frames)
+    a_deltas = [((vg_ref.unpack(0x101, b[1])["counter"] -
+                  vg_ref.unpack(0x101, a[1])["counter"]) & 0x0F)
+                for a, b in zip(fa, fa[1:])]
+    # Every stretch frame advances +2, so the ten incoming deltas into the stretch are 2.
+    a_idx0 = next((i for i, (t, _) in enumerate(fa) if t >= 10_500_000), 0)
+    a_expected = [2 if a_idx0 - 1 <= i < a_idx0 - 1 + len(a_frames) else 1
+                  for i in range(len(fa) - 1)]
+    a_counter_ok = a_deltas == a_expected and len(a_frames) == 10
+
+    fb_all = [(t, d) for t, _, d in rx_frames(logs[1], 0x101, *F11B_WINDOW_US)]
+    b_frames = [(t, d) for t, d in fb_all if 11_000_000 <= t < 11_100_000]
+    b_times_ok = [t // 1000 for t, _ in b_frames] == list(range(11_000, 11_100, 10))
+    b_crc = all(vg_ref.unpack(0x101, d)["crc_ok"] for _, d in b_frames)
+    b_speed = all(vg_ref.unpack(0x101, d)["veh_speed_x100"] ==
+                  vg_ref.profile_at(t // 1000)[0] + vg_ref.F11B_SPEED_OFFSET_X100
+                  for t, d in b_frames)
+    b_deltas = [((vg_ref.unpack(0x101, b[1])["counter"] -
+                  vg_ref.unpack(0x101, a[1])["counter"]) & 0x0F)
+                for a, b in zip(fb_all, fb_all[1:])]
+    b_idx0 = next((i for i, (t, _) in enumerate(fb_all) if t >= 11_000_000), 0)
+    b_expected = [3 if b_idx0 - 1 <= i < b_idx0 - 1 + len(b_frames) else 1
+                  for i in range(len(fb_all) - 1)]
+    b_counter_ok = b_deltas == b_expected and len(b_frames) == 10
+    ok_a = (len(a_frames) == 10 and a_times_ok and a_crc and a_speed and a_counter_ok)
+    ok_b = (len(b_frames) == 10 and b_times_ok and b_crc and b_speed and b_counter_ok)
+    return item("f11", ok_a and ok_b, {
+        "f11a_ok": ok_a, "f11a_frames": len(a_frames), "f11a_times_ok": a_times_ok,
+        "f11a_crc_ok": a_crc, "f11a_speed_ok": a_speed, "f11a_counter_step_2": a_counter_ok,
+        "f11b_ok": ok_b, "f11b_frames": len(b_frames), "f11b_times_ok": b_times_ok,
+        "f11b_crc_ok": b_crc, "f11b_speed_ok": b_speed, "f11b_counter_step_3": b_counter_ok,
+    })
+
+
 def check_doors(logs: dict[int, list], meta: dict[str, Any]) -> dict[str, Any]:
     gateway = meta.get("gateway", "smoke")
     # 0x310 is sent by n3 on the body bus (n4 hears it); 0x210 is sent by the gateway on the
@@ -455,6 +567,9 @@ def check(directory: Path) -> dict[str, Any]:
         check_f6(logs),
         check_f7(logs),
         check_f8(logs),
+        check_f9(logs),
+        check_f10(logs),
+        check_f11(logs),
         check_doors(logs, meta),
         check_truth(logs),
     ]

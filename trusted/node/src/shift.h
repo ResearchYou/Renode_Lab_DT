@@ -51,6 +51,20 @@ struct vg_f3_fake {
 #define VG_F8_START_MS 23000u
 #define VG_F8_COUNT 10u
 #define VG_F8_END_MS 23200u
+#define VG_F9_START_MS 3000u
+#define VG_F9_SILENCE_MS 40u
+#define VG_F9_ALT_START_MS 3040u
+#define VG_F9_ALT_END_MS 3160u
+#define VG_F9_END_MS 3160u
+#define VG_F9_SPEED_OFFSET_X100 4000u
+#define VG_F10_START_MS 4500u
+#define VG_F10_END_MS 4740u
+#define VG_F10_PERIOD_MS 40u
+#define VG_F11A_START_MS 10500u
+#define VG_F11A_END_MS 10600u
+#define VG_F11B_START_MS 11000u
+#define VG_F11B_END_MS 11100u
+#define VG_F11B_SPEED_OFFSET_X100 4000u
 
 extern const struct vg_profile_row vg_speed_table[];
 extern const uint32_t vg_speed_table_len;

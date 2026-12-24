@@ -9,5 +9,7 @@ target_sources(app PRIVATE
     src/main.c
     src/shift.c
     ${VG_COMMON}/vg_codec.c
+    ${VG_COMMON}/vg_isotp.c
 )
-target_include_directories(app PRIVATE ${VG_COMMON})
+target_include_directories(app PRIVATE ${VG_COMMON}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../reference/gw)

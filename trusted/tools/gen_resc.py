@@ -88,7 +88,7 @@ def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_di
             lines.append(f"sysbus WriteDoubleWord 0x{addr:08X} 0x10000")
         if name in ROLE_WORDS:
             lines.append(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {ROLE_WORDS[name]}")
-            lines.append(f"sysbus WriteDoubleWord 0x{SEED_ADDR:08X} {seed}")
+        lines.append(f"sysbus WriteDoubleWord 0x{SEED_ADDR:08X} {seed}")
         lines.append(f"sysbus.usart2 CreateFileBackend @{out_dir / (name + '.log')} true")
     lines.append("emulation SetGlobalSerialExecution true")
     lines.append('emulation CreateCANHub "pt"')

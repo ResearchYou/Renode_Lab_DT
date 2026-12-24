@@ -24,6 +24,24 @@ void gw_cluster_init(gw_cluster_t *cluster)
     memset(cluster, 0, sizeof(*cluster));
 }
 
+bool gw_cluster_tick(gw_cluster_t *cluster, uint64_t now_us)
+{
+    bool timed_out;
+
+    if (!cluster) {
+        return false;
+    }
+    timed_out = !cluster->has_101 ||
+                (now_us > cluster->last_101_us &&
+                 (now_us - cluster->last_101_us) > GW_TIMEOUT_US);
+    if (timed_out) {
+        cluster->timeout_latched = true;
+        cluster->speed_valid = false;
+        cluster->good_after_timeout = 0u;
+    }
+    return timed_out;
+}
+
 void gw_cluster_on_101(gw_cluster_t *cluster, uint64_t t_us, uint16_t speed_x100)
 {
     if (!cluster) {
@@ -137,14 +155,7 @@ bool gw_cluster_build(gw_cluster_t *cluster, uint64_t now_us, vg_300_t *out)
     if (!cluster || !out) {
         return false;
     }
-    timed_out = !cluster->has_101 ||
-                (now_us > cluster->last_101_us &&
-                 (now_us - cluster->last_101_us) > GW_TIMEOUT_US);
-    if (timed_out) {
-        cluster->timeout_latched = true;
-        cluster->speed_valid = false;
-        cluster->good_after_timeout = 0u;
-    }
+    timed_out = gw_cluster_tick(cluster, now_us);
     valid_out = cluster->speed_valid;
 #ifdef MUT_NO_TIMEOUT
     valid_out = true;

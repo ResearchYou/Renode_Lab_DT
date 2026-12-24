@@ -354,6 +354,20 @@ F7_SOC_X2 = 6
 F8_START_MS = 23000
 F8_COUNT = 10
 F8_END_MS = 23200
+F9_START_MS = 3000
+F9_SILENCE_MS = 40
+F9_ALT_START_MS = 3040
+F9_ALT_END_MS = 3160
+F9_END_MS = 3160
+F9_SPEED_OFFSET_X100 = 4000
+F10_START_MS = 4500
+F10_END_MS = 4740
+F10_PERIOD_MS = 40
+F11A_START_MS = 10500
+F11A_END_MS = 10600
+F11B_START_MS = 11000
+F11B_END_MS = 11100
+F11B_SPEED_OFFSET_X100 = 4000
 
 PACKI_TABLE = [
     (0, 0),
@@ -500,6 +514,15 @@ class ClusterModel:
         self.packi_x10 = 0
         self.brake_fault = 0
 
+    def tick(self, now_us: int) -> bool:
+        timed_out = (not self.has_101) or (
+            now_us > self.last_101_us and (now_us - self.last_101_us) > 30000)
+        if timed_out:
+            self.timeout_latched = True
+            self.speed_valid = False
+            self.good_after_timeout = 0
+        return timed_out
+
     def on_101(self, t_us: int, speed_x100: int) -> None:
         self.has_101 = True
         self.speed_x100 = speed_x100
@@ -523,12 +546,7 @@ class ClusterModel:
         self.packi_x10 = packi_x10
 
     def build(self, now_us: int) -> tuple[dict[str, int], bool]:
-        timed_out = (not self.has_101) or (
-            now_us > self.last_101_us and (now_us - self.last_101_us) > 30000)
-        if timed_out:
-            self.timeout_latched = True
-            self.speed_valid = False
-            self.good_after_timeout = 0
+        timed_out = self.tick(now_us)
         valid = self.speed_valid
         out = {
             "speed_valid": 1 if valid else 0,
@@ -554,6 +572,8 @@ class GatewayModel:
 
     def on_pt(self, msg_id: int, dlc: int, t_us: int, data: bytes | bytearray) -> str:
         state = self.e2e[msg_id]
+        if msg_id == 0x101 and self.cluster.tick(t_us):
+            self.e2e[0x101].reset()
         result = state.validate(dlc, DATA_ID[msg_id], data)
         if msg_id == 0x101:
             if result == "OK":

@@ -13,7 +13,9 @@ target_sources(app PRIVATE
     gw_e2e.c
     gw_cluster.c
     gw_doors.c
+    gw_uds.c
     ${VG_COMMON}/vg_codec.c
+    ${VG_COMMON}/vg_isotp.c
 )
 target_include_directories(app PRIVATE . ${VG_COMMON})
 target_compile_definitions(app PRIVATE GW_PHASE_US=${GW_PHASE_US})
@@ -57,6 +59,28 @@ elseif(GW_MUT STREQUAL "doors_no_counter")
     list(APPEND GW_MUT_FLAGS MUT_DOORS_NO_COUNTER=1)
 elseif(GW_MUT STREQUAL "echo_body")
     list(APPEND GW_MUT_FLAGS MUT_ECHO_BODY=1)
+elseif(GW_MUT STREQUAL "jump3")
+    list(APPEND GW_MUT_FLAGS MUT_JUMP3=1)
+elseif(GW_MUT STREQUAL "step1_only")
+    list(APPEND GW_MUT_FLAGS MUT_STEP1_ONLY=1)
+elseif(GW_MUT STREQUAL "doors_change_only")
+    list(APPEND GW_MUT_FLAGS MUT_DOORS_CHANGE_ONLY=1)
+elseif(GW_MUT STREQUAL "leak_310")
+    list(APPEND GW_MUT_FLAGS MUT_LEAK_310=1)
+elseif(GW_MUT STREQUAL "isotp_ignores_stmin")
+    list(APPEND GW_MUT_FLAGS MUT_ISOTP_IGNORES_STMIN=1)
+elseif(GW_MUT STREQUAL "isotp_fc_not_awaited")
+    list(APPEND GW_MUT_FLAGS MUT_ISOTP_FC_NOT_AWAITED=1)
+elseif(GW_MUT STREQUAL "seedkey_no_attempt_limit")
+    list(APPEND GW_MUT_FLAGS MUT_SEEDKEY_NO_ATTEMPT_LIMIT=1)
+elseif(GW_MUT STREQUAL "write_in_default_session")
+    list(APPEND GW_MUT_FLAGS MUT_WRITE_IN_DEFAULT_SESSION=1)
+elseif(GW_MUT STREQUAL "s3_never_expires")
+    list(APPEND GW_MUT_FLAGS MUT_S3_NEVER_EXPIRES=1)
+elseif(GW_MUT STREQUAL "vin_truncated")
+    list(APPEND GW_MUT_FLAGS MUT_VIN_TRUNCATED=1)
+elseif(GW_MUT STREQUAL "nrc_wrong_for_locked")
+    list(APPEND GW_MUT_FLAGS MUT_NRC_WRONG_FOR_LOCKED=1)
 elseif(NOT GW_MUT STREQUAL "none")
     message(FATAL_ERROR "unknown GW_MUT=${GW_MUT}")
 endif()

@@ -23,6 +23,10 @@ typedef struct {
 } gw_cluster_t;
 
 void gw_cluster_init(gw_cluster_t *cluster);
+/* Advance the 0x101 timeout state to now_us.  A timeout between two valid frames resets
+ * the recovery count, so "two consecutive valid frames" never spans a timeout.  Returns
+ * true when the timeout condition is active at now_us. */
+bool gw_cluster_tick(gw_cluster_t *cluster, uint64_t now_us);
 void gw_cluster_on_101(gw_cluster_t *cluster, uint64_t t_us, uint16_t speed_x100);
 void gw_cluster_on_101_invalid(gw_cluster_t *cluster);
 void gw_cluster_on_130(gw_cluster_t *cluster, uint8_t brake_fault);

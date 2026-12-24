@@ -255,4 +255,8 @@
 #define VG_DOOR_SLIDING 0x04u
 #define VG_DOOR_REAR 0x08u
 
+/* Diagnostic CAN ids (ISO 15765-2 physical addressing). */
+#define VG_MSG_DIAG_REQ_ID 0x7E0u
+#define VG_MSG_DIAG_RESP_ID 0x7E8u
+
 #endif

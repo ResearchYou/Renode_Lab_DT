@@ -58,7 +58,13 @@ gw_e2e_result_t gw_e2e_validate(gw_e2e_t *state, uint8_t dlc, uint16_t data_id,
         return GW_E2E_OK;
     }
     delta = (uint8_t)((counter - state->ref_counter) & 0x0Fu);
+#if defined(MUT_JUMP3)
+    if (delta >= 1u && delta <= 3u) {
+#elif defined(MUT_STEP1_ONLY)
+    if (delta == 1u) {
+#else
     if (delta == 1u || delta == 2u) {
+#endif
         state->ref_counter = counter;
         return GW_E2E_OK;
     }

@@ -21,6 +21,8 @@
 #include "gw_cluster.h"
 #include "gw_doors.h"
 #include "gw_e2e.h"
+#include "vg_isotp.h"
+#include "gw_uds.h"
 #include "vangate_dbc.h"
 #include "vg_codec.h"
 
@@ -39,6 +41,21 @@ static gw_e2e_t e2e_1a0;
 static gw_cluster_t cluster;
 static gw_doors_t doors;
 static uint8_t counter_300;
+static uint32_t run_seed;
+static gw_uds_t uds;
+static vg_isotp_rx_t diag_rx;
+static uint8_t diag_rx_buf[128];
+
+struct diag_msg {
+    uint8_t data[128];
+    uint16_t len;
+};
+struct diag_fc {
+    uint8_t data[8];
+};
+
+K_MSGQ_DEFINE(diag_req_q, sizeof(struct diag_msg), 8, 4);
+K_MSGQ_DEFINE(diag_fc_q, sizeof(struct diag_fc), 8, 4);
 
 struct out_msg {
     uint8_t to_body;
@@ -47,6 +64,9 @@ struct out_msg {
 };
 
 K_MSGQ_DEFINE(gw_queue, sizeof(struct out_msg), 512, 4);
+
+static uint32_t tx_fail_pt;
+static uint32_t tx_fail_body;
 
 static uint64_t now_us(void)
 {
@@ -84,11 +104,20 @@ static void forward_thread(void *a, void *b, void *c)
     for (;;) {
         if (k_msgq_get(&gw_queue, &msg, K_FOREVER) == 0) {
             const struct device *dev = msg.to_body ? can_body : can_pt;
+            int rc;
 
             if (msg.delay_ms > 0u) {
                 k_sleep(K_MSEC(msg.delay_ms));
             }
-            (void)can_send(dev, &msg.frame, K_MSEC(5), NULL, NULL);
+            /* A full transmit mailbox returns an error; retry instead of dropping the frame. */
+            while ((rc = can_send(dev, &msg.frame, K_MSEC(5), NULL, NULL)) != 0) {
+                if (msg.to_body) {
+                    tx_fail_body++;
+                } else {
+                    tx_fail_pt++;
+                }
+                k_sleep(K_MSEC(1));
+            }
         }
     }
 }
@@ -102,8 +131,12 @@ static void handle_pt_frame(const struct can_frame *frame)
 
     switch (frame->id) {
     case VG_MSG_VCU_SPEED_ID: {
-        gw_e2e_result_t rc = gw_e2e_validate(&e2e_101, frame->dlc, VG_MSG_VCU_SPEED_DATA_ID,
-                                             frame->data);
+        gw_e2e_result_t rc;
+
+        if (gw_cluster_tick(&cluster, t_us)) {
+            gw_e2e_reset(&e2e_101);
+        }
+        rc = gw_e2e_validate(&e2e_101, frame->dlc, VG_MSG_VCU_SPEED_DATA_ID, frame->data);
 
         if (rc == GW_E2E_OK) {
             vg_101_t m;
@@ -191,6 +224,8 @@ static void send_door_frame(uint32_t delay_ms)
     }
 }
 
+static void handle_diag_rx(const struct can_frame *frame);
+
 static void on_body(const struct device *dev, struct can_frame *frame, void *user_data)
 {
     ARG_UNUSED(dev);
@@ -198,6 +233,14 @@ static void on_body(const struct device *dev, struct can_frame *frame, void *use
 #ifdef MUT_FORWARD_ALL
     (void)enqueue_frame(0u, frame, 0u);
 #endif
+#ifdef MUT_LEAK_310
+    if (frame->id == VG_MSG_BCM_DOORS_ID) {
+        (void)enqueue_frame(0u, frame, 0u);
+    }
+#endif
+    if (frame->id == VG_MSG_DIAG_REQ_ID) {
+        handle_diag_rx(frame);
+    }
     if (frame->id == VG_MSG_BCM_DOORS_ID) {
 #ifdef MUT_ECHO_BODY
         (void)enqueue_frame(1u, frame, 0u);
@@ -224,6 +267,141 @@ static void on_body(const struct device *dev, struct can_frame *frame, void *use
         handle_pt_frame(frame);
     }
 #endif
+}
+
+
+static void collect_drops(uint32_t drops[12])
+{
+    unsigned int key = irq_lock();
+
+    drops[0] = e2e_101.drop_dlc;
+    drops[1] = e2e_101.drop_crc;
+    drops[2] = e2e_101.drop_counter;
+    drops[3] = e2e_110.drop_dlc;
+    drops[4] = e2e_110.drop_crc;
+    drops[5] = e2e_110.drop_counter;
+    drops[6] = e2e_130.drop_dlc;
+    drops[7] = e2e_130.drop_crc;
+    drops[8] = e2e_130.drop_counter;
+    drops[9] = e2e_1a0.drop_dlc;
+    drops[10] = e2e_1a0.drop_crc;
+    drops[11] = e2e_1a0.drop_counter;
+    irq_unlock(key);
+}
+
+static int send_diag_frame(uint8_t *data, uint8_t dlc)
+{
+    struct can_frame f = {.id = VG_MSG_DIAG_RESP_ID, .dlc = dlc, .flags = 0u};
+
+    memcpy(f.data, data, dlc);
+    while (can_send(can_body, &f, K_MSEC(5), NULL, NULL) != 0) {
+        tx_fail_body++;
+        k_sleep(K_MSEC(1));
+    }
+    return 0;
+}
+
+static void diag_thread(void *a, void *b, void *c)
+{
+    struct diag_msg req;
+
+    ARG_UNUSED(a);
+    ARG_UNUSED(b);
+    ARG_UNUSED(c);
+    for (;;) {
+        if (k_msgq_get(&diag_req_q, &req, K_FOREVER) != 0) {
+            continue;
+        }
+        uint32_t drops[12];
+        uint8_t resp[128];
+        uint16_t resp_len = 0u;
+        vg_isotp_tx_t tx;
+        uint8_t fdata[8];
+        uint8_t dlc;
+
+        collect_drops(drops);
+        if (!gw_uds_handle(&uds, now_us(), req.data, req.len, drops, resp, sizeof(resp),
+                           &resp_len) || resp_len == 0u) {
+            continue;
+        }
+        vg_isotp_tx_init(&tx, resp, resp_len);
+        while (vg_isotp_tx_next(&tx, fdata, &dlc)) {
+            send_diag_frame(fdata, dlc);
+            if (vg_isotp_tx_waiting_fc(&tx)) {
+#ifdef MUT_ISOTP_FC_NOT_AWAITED
+                tx.waiting_fc = false;
+                tx.block_size = 0u;
+                tx.stmin = 0u;
+                continue;
+#else
+                struct diag_fc fc;
+                int rc = 0;
+
+                while (vg_isotp_tx_waiting_fc(&tx)) {
+                    if (k_msgq_get(&diag_fc_q, &fc, K_MSEC(2000)) != 0) {
+                        tx.active = false;
+                        tx.done = true;
+                        break;
+                    }
+                    rc = vg_isotp_tx_fc(&tx, fc.data);
+                    if (rc < 0) {
+                        break;
+                    }
+                }
+                if (rc < 0 || !tx.active) {
+                    break;
+                }
+                continue;
+#endif
+            }
+            if (!vg_isotp_tx_done(&tx)) {
+#ifdef MUT_ISOTP_IGNORES_STMIN
+                uint32_t us = 0u;
+#else
+                uint32_t us = vg_isotp_stmin_us(tx.stmin);
+#endif
+                if (us > 0u) {
+                    k_sleep(K_TIMEOUT_ABS_US(now_us() + us));
+                }
+            }
+        }
+    }
+}
+
+K_THREAD_DEFINE(diag_tid, 4096, diag_thread, NULL, NULL, NULL, 5, 0, 0);
+
+static void handle_diag_rx(const struct can_frame *frame)
+{
+    bool send_fc = false;
+    uint8_t fc[8];
+
+    if (frame->dlc < 8u) {
+        return;
+    }
+    if ((frame->data[0] >> 4) == 0x3u) {
+        struct diag_fc msg;
+
+        memcpy(msg.data, frame->data, 8u);
+        (void)k_msgq_put(&diag_fc_q, &msg, K_NO_WAIT);
+        return;
+    }
+    if (vg_isotp_rx_feed(&diag_rx, frame->dlc, frame->data, 0u, 10u, &send_fc, fc) == 1) {
+        struct diag_msg msg;
+
+        msg.len = diag_rx.total;
+        memcpy(msg.data, diag_rx.buf, msg.len);
+        (void)k_msgq_put(&diag_req_q, &msg, K_NO_WAIT);
+    } else if (send_fc) {
+        struct out_msg out;
+        struct can_frame f = {.id = VG_MSG_DIAG_RESP_ID, .dlc = 8u, .flags = 0u};
+
+        (void)fc;
+        memcpy(f.data, fc, 8u);
+        out.to_body = 1u;
+        out.delay_ms = 0u;
+        out.frame = f;
+        (void)k_msgq_put(&gw_queue, &out, K_NO_WAIT);
+    }
 }
 
 static int start_both(void)
@@ -276,11 +454,13 @@ static void print_drops(void)
     d1a0_cnt = e2e_1a0.drop_counter;
     irq_unlock(key);
     printk("GW drops 101 dlc=%lu crc=%lu counter=%lu 110 dlc=%lu crc=%lu counter=%lu "
-           "130 dlc=%lu crc=%lu counter=%lu 1a0 dlc=%lu crc=%lu counter=%lu\n",
+           "130 dlc=%lu crc=%lu counter=%lu 1a0 dlc=%lu crc=%lu counter=%lu "
+           "txfail_pt=%lu txfail_body=%lu\n",
            (unsigned long)d101_dlc, (unsigned long)d101_crc, (unsigned long)d101_cnt,
            (unsigned long)d110_dlc, (unsigned long)d110_crc, (unsigned long)d110_cnt,
            (unsigned long)d130_dlc, (unsigned long)d130_crc, (unsigned long)d130_cnt,
-           (unsigned long)d1a0_dlc, (unsigned long)d1a0_crc, (unsigned long)d1a0_cnt);
+           (unsigned long)d1a0_dlc, (unsigned long)d1a0_crc, (unsigned long)d1a0_cnt,
+           (unsigned long)tx_fail_pt, (unsigned long)tx_fail_body);
 }
 
 int main(void)
@@ -301,6 +481,9 @@ int main(void)
     gw_e2e_init(&e2e_1a0);
     gw_cluster_init(&cluster);
     gw_doors_init(&doors);
+    run_seed = *(volatile const uint32_t *)0x080FC004u;
+    gw_uds_init(&uds, run_seed);
+    vg_isotp_rx_init(&diag_rx, diag_rx_buf, sizeof(diag_rx_buf));
     counter_300 = 0u;
     printk("REF_GW boot rc=%d phase_us=%d\n", rc, (int)GW_PHASE_US);
     if (rc != 0) {
@@ -334,13 +517,18 @@ int main(void)
                                       .flags = 0u};
 
                 memcpy(f.data, data, 8u);
-                (void)can_send(can_body, &f, K_MSEC(5), NULL, NULL);
+                while (can_send(can_body, &f, K_MSEC(5), NULL, NULL) != 0) {
+                    tx_fail_body++;
+                    k_sleep(K_MSEC(1));
+                }
             }
             next300 += period300;
             now = now_us();
         }
         while (next210 <= now) {
+#ifndef MUT_DOORS_CHANGE_ONLY
             send_door_frame(0u);
+#endif
             next210 += MS(100);
             now = now_us();
         }

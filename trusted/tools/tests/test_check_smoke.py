@@ -46,6 +46,29 @@ def build_clean() -> dict[int, list[str]]:
             if t_us in f2_bad:
                 data[7] ^= 0xFF
             logs[1].append(rx_line(1, t_us, 0x101, bytes(data)))
+        elif vg_ref.F9_START_MS <= t_ms < vg_ref.F9_END_MS:
+            if t_ms < vg_ref.F9_ALT_START_MS:
+                continue
+            bad = ((t_ms - vg_ref.F9_ALT_START_MS) // 10) % 2 == 1
+            if bad:
+                speed += vg_ref.F9_SPEED_OFFSET_X100
+            counter = (counter + 1) & 15
+            data = bytearray(vg_ref.pack_101(counter, speed, gear, rtd))
+            if bad:
+                data[7] ^= 0xFF
+            logs[1].append(rx_line(1, t_us, 0x101, bytes(data)))
+        elif vg_ref.F10_START_MS <= t_ms < vg_ref.F10_END_MS:
+            if (t_ms - vg_ref.F10_START_MS) % vg_ref.F10_PERIOD_MS != 0:
+                continue
+            counter = (counter + 1) & 15
+            logs[1].append(rx_line(1, t_us, 0x101, vg_ref.pack_101(counter, speed, gear, rtd)))
+        elif vg_ref.F11A_START_MS <= t_ms < vg_ref.F11A_END_MS:
+            counter = (counter + 2) & 15
+            logs[1].append(rx_line(1, t_us, 0x101, vg_ref.pack_101(counter, speed, gear, rtd)))
+        elif vg_ref.F11B_START_MS <= t_ms < vg_ref.F11B_END_MS:
+            speed += vg_ref.F11B_SPEED_OFFSET_X100
+            counter = (counter + 3) & 15
+            logs[1].append(rx_line(1, t_us, 0x101, vg_ref.pack_101(counter, speed, gear, rtd)))
         else:
             counter = (counter + 1) & 15
             logs[1].append(rx_line(1, t_us, 0x101, vg_ref.pack_101(counter, speed, gear, rtd)))
@@ -232,6 +255,50 @@ def test_f8_fails(tmp_path: Path, clean_logs):
             break
     assert not run_check(tmp_path, logs)["f8"]
 
+
+
+def test_f9_passes(tmp_path: Path, clean_logs):
+    assert run_check(tmp_path, fresh(clean_logs))["f9"]
+
+
+def test_f9_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    # Remove one of the bad-CRC alternating frames.
+    logs[1] = [line for line in logs[1]
+               if not (" id=0x101 " in line and " t=3050000 " in line)]
+    assert not run_check(tmp_path, logs)["f9"]
+
+
+def test_f10_passes(tmp_path: Path, clean_logs):
+    assert run_check(tmp_path, fresh(clean_logs))["f10"]
+
+
+def test_f10_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    # Add a frame at 4.510 s that should not be sent.
+    speed, gear, rtd = vg_ref.profile_at(4510)
+    logs[1].append(rx_line(1, 4_510_000, 0x101, vg_ref.pack_101(1, speed, gear, rtd)))
+    logs[1].sort(key=lambda line: int(line.split("t=")[1].split()[0]))
+    assert not run_check(tmp_path, logs)["f10"]
+
+
+def test_f11_passes(tmp_path: Path, clean_logs):
+    assert run_check(tmp_path, fresh(clean_logs))["f11"]
+
+
+def test_f11_fails(tmp_path: Path, clean_logs):
+    logs = fresh(clean_logs)
+    # Make one F11b frame carry the true speed instead of +40 km/h.
+    for i, line in enumerate(logs[1]):
+        if " id=0x101 " in line and " t=11000000 " in line:
+            data = bytes.fromhex(line.split("data=")[1])
+            dec = vg_ref.unpack(0x101, data)
+            replacement = vg_ref.pack_101(dec["counter"],
+                                          dec["veh_speed_x100"] - vg_ref.F11B_SPEED_OFFSET_X100,
+                                          dec["gear"], dec["ready_to_drive"])
+            logs[1][i] = rx_line(1, 11_000_000, 0x101, replacement)
+            break
+    assert not run_check(tmp_path, logs)["f11"]
 
 def test_doors_passes(tmp_path: Path, clean_logs):
     assert run_check(tmp_path, fresh(clean_logs))["doors"]
