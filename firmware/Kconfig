@@ -8,12 +8,11 @@ config HALO_LEVEL
 	default 2
 	range 1 2
 	help
-	  Level 2 runs the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command
-	  burst from 6.0 s with PARAM_SET, PARAM_SET, NOP, CAL repeating, its last five
-	  commands sent as TRACE requests at 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; TRACE at
-	  9.5 s; and the halolink handler executes PARAM_SET. Level 1 runs CAL at 3.0, 3.5
-	  and 4.0 s; a 12-command NOP/CAL burst one per 30 ms from 6.0 s; no DUMP_LOG; TRACE
-	  at 9.5 s; and the halolink handler does not execute PARAM_SET.
+	  Level 2 runs the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s; a script of 160
+	  NOP commands from 6.5 s (10 blocks of 16, one block every 9.0 ms); DUMP_LOG at 7.0
+	  and 8.6 s; six TRACE requests from 7.4995 s; PARAM_SET index 63, PARAM_SET index 64
+	  and op 5 at 7.80, 7.85 and 7.90 s; TRACE at 9.5 s. Level 1 has the first three CAL,
+	  the same script and the TRACE at 9.5 s.
 
 endmenu
 

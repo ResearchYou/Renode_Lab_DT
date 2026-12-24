@@ -8,11 +8,11 @@ config HALO_LEVEL
 	default 2
 	range 1 2
 	help
-	  Level 2 plans the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s, the burst of 220
-	  NOP (40 groups of 5, 6 every 1.35 ms from 6.5 s to 6.55265 s), ids 221-226 are 6
-	  TRACE requests one every 1.4 ms from 7.4995 s, id 227 is PARAM_SET at 7.8 s,
-	  DUMP_LOG at 7.0 and 8.6 s and TRACE at 9.5 s. Level 1 plans CAL at 3.0, 3.5, 4.0 s,
-	  the same 220 NOP burst, no DUMP_LOG, and TRACE at 9.5 s.
+	  Level 2 runs the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s; a script of 160
+	  NOP commands from 6.5 s (10 blocks of 16, one block every 9.0 ms); DUMP_LOG at 7.0
+	  and 8.6 s; six TRACE requests from 7.4995 s; PARAM_SET index 63, PARAM_SET index 64
+	  and op 5 at 7.80, 7.85 and 7.90 s; TRACE at 9.5 s. Level 1 has the first three CAL,
+	  the same script and the TRACE at 9.5 s.
 
 endmenu
 

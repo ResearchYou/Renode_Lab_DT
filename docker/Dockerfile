@@ -36,8 +36,8 @@ RUN sed -i "s/^CONFIG_HALO_LEVEL=.*/CONFIG_HALO_LEVEL=${HALO_LEVEL}/" \
         /workspace/firmware/prj.conf /workspace/firmware_seed/prj.conf \
     && case "${HALO_LEVEL}" in \
          1) rm -f /workspace/problem_seed/incidents/b2-dump.txt /workspace/problem_seed/incidents/b3-uplink.txt \
-            && printf '%s\n' 'This session runs level 1: The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a 220-command NOP burst from 6.5 s (40 groups of 5, 6 command frames every 1.35 ms) arrive on the fixed plan. There is no DUMP_LOG; dump-log passes as "not in plan (level 1)". All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
-         2) printf '%s\n' 'This session runs level 2: Everything in level 1, plus a CAL at 8.5 s, the same 220-command NOP burst from 6.5 s (40 groups of 5, 6 command frames every 1.35 ms), six TRACE requests ids 221-226 at 7.4995 s one per 1.4 ms, a PARAM_SET id 227 at 7.8 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
+            && printf '%s\n' 'This session runs level 1: The science pass, the three CAL windows (3.0, 3.5, 4.0 s), a command script of 160 NOP commands from 6.5 s (10 blocks of 16, one block every 9.0 ms) and the second science pass arrive on the plan. There is no DUMP_LOG; dump-log passes as "not in plan (level 1)". All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
+         2) printf '%s\n' 'This session runs level 2: Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s, and three single commands from 7.80 s: PARAM_SET index 63, PARAM_SET index 64 (status 2) and op 5 (status 1). Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
          *) echo "HALO_LEVEL must be 1 or 2" >&2; exit 1 ;; \
        esac
 

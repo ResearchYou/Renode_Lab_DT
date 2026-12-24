@@ -38,7 +38,7 @@
  #define HALOLINK_SR_TXE (1u << 7)
  
  #define TX_RING_LEN 12288u
--#define RX_Q_LEN 8u
+-#define RX_Q_LEN 24u /* a script block is 16 commands; half as many again to spare */
  
  static const struct device *const link_uart = DEVICE_DT_GET(DT_NODELABEL(usart1));
  

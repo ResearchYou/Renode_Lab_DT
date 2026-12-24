@@ -42,7 +42,7 @@ def by_name(text: str) -> dict[str, dict]:
 def test_window_names_and_order_match_section_5() -> None:
     names = [st["name"] for st in hk_windows.windows("")]
     assert names == [
-        "nominal", "science1", "cal-3.0", "cal-3.5", "cal-4.0", "burst", "after-burst",
+        "nominal", "science1", "cal-3.0", "cal-3.5", "cal-4.0", "script", "after-script",
         "dump-7.0", "science2", "end",
     ]
 
@@ -51,7 +51,7 @@ def test_level1_report_windows_have_no_dump_window() -> None:
     names = [st["name"] for st in hk_windows.windows("", level=1)]
     assert "dump-7.0" not in names
     assert names == [
-        "nominal", "science1", "cal-3.0", "cal-3.5", "cal-4.0", "burst", "after-burst",
+        "nominal", "science1", "cal-3.0", "cal-3.5", "cal-4.0", "script", "after-script",
         "science2", "end",
     ]
 
@@ -94,10 +94,10 @@ def test_frames_outside_every_window_are_ignored() -> None:
 def test_p99_is_nearest_rank() -> None:
     # 100 frames: 99 at 300 us and one at 1900 us -> p99 is 1900 us (second largest is 300).
     lines = []
-    for frame in range(641, 646):  # 5 frames in burst
+    for frame in range(641, 646):  # 5 frames in the script window
         lines += [sync_line(frame), hk_line(frame, 300)]
     lines += [sync_line(646), hk_line(646, 1900)]
-    st = by_name("\n".join(lines) + "\n")["burst"]
+    st = by_name("\n".join(lines) + "\n")["script"]
     assert st["hk"] == 6
     assert st["max_ms"] == 1.9
     # p99 index = ceil(99*6/100)-1 = 5 -> largest value = 1900
@@ -113,5 +113,5 @@ def test_line_format_matches_contract() -> None:
 
 def test_duplicate_hk_lines_are_both_counted() -> None:
     text = sync_line(645) + "\n" + hk_line(645, 300) + "\n" + hk_line(645, 2500) + "\n"
-    st = by_name(text)["burst"]
+    st = by_name(text)["script"]
     assert st["hk"] == 2 and st["late"] == 1 and st["missing"] == 0

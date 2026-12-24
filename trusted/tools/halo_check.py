@@ -63,10 +63,10 @@ MAX_LISTED = 12  # failures named per check before the rest are summarised
 # Plan command events (seconds, label), used to name the event nearest a late frame.
 PLAN_COMMAND_EVENTS: dict[int, list[tuple[float, str]]] = {
     1: [(3.0, "CAL request"), (3.5, "CAL request"), (4.0, "CAL request"),
-        (6.5, "command burst"), (9.5, "TRACE request")],
+        (6.5, "command script"), (9.5, "TRACE request")],
     2: [(3.0, "CAL request"), (3.5, "CAL request"), (4.0, "CAL request"),
-        (6.5, "command burst"), (7.0, "DUMP_LOG request"), (7.4995, "TRACE requests"),
-        (7.5079, "TRACE requests"), (8.5, "CAL request"), (8.6, "DUMP_LOG request"),
+        (6.5, "command script"), (7.0, "DUMP_LOG request"), (7.4995, "TRACE requests"),
+        (7.5079, "TRACE requests"), (7.8, "single commands"), (8.5, "CAL request"), (8.6, "DUMP_LOG request"),
         (9.5, "TRACE request")],
 }
 
@@ -419,7 +419,7 @@ def check_no_safe_mode(log: LogData) -> tuple[bool, str]:
 
 
 def _cmd_lines(log: LogData) -> list[dict[str, Any]]:
-    """Every CMD the BC sent: the plan burst, the CAL commands and the DUMP_LOG/TRACE requests."""
+    """Every CMD the BC sent: the command script, the single commands, the CAL commands and the DUMP_LOG/TRACE requests."""
     return list(log.cmd)
 
 
@@ -534,7 +534,7 @@ def check_uplink(log: LogData) -> tuple[bool, str]:
     ids = [rec["id"] for rec in cmds]
     if len(set(ids)) != len(ids):
         problems.append("duplicate CMD ids in the log")
-    # "in order" is the order the BC sent the CMDs (the CAL windows interleave the burst ids).
+    # "in order" is the order the BC sent the CMDs (the CAL windows interleave the numbered ids).
     sent_order = [rec["id"] for rec in sorted(cmds, key=lambda r: r.get("t_us", 0))]
     if ids != sent_order:
         problems.append("CMD ids out of order in the log")
@@ -628,7 +628,7 @@ def check_uplink(log: LogData) -> tuple[bool, str]:
         problems.append("HK param_crc mismatch: " + _join(hk_wrong))
     planned = log.plan_cmds
     if planned is not None and len([c for c in cmds if c["id"] <= planned]) != planned:
-        problems.append(f"burst of {planned} CMD not complete in the log")
+        problems.append(f"{planned} numbered CMD planned, not all in the log")
     if problems:
         return False, f"{len(cmds)} CMD, {len(log.ack)} ACK; " + _join(problems)
     return True, f"{len(cmds)} CMD acked once, in order, within 50 ms, param_crc matches"
