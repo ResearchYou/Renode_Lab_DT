@@ -432,7 +432,7 @@ def check_production(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     scan_us = 4_000
     tol_us = 12 * scan_us
     target_us = 200_000
-    dwells: list[tuple[int, int]] = []
+    dwells: list[tuple[int, int, int]] = []
     i = 0
     while i < len(p.plant):
         t_bdc, pos, v = p.plant[i]
@@ -442,14 +442,23 @@ def check_production(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             while j < len(p.plant) and p.plant[j][1] >= 400_000 and p.plant[j][2] == 0:
                 j += 1
             up = next((tt for tt, _pp, vv in p.plant[j:] if vv < 0), None)
-            dwells.append((t_bdc, up - t_bdc if up is not None else -1))
+            # measure MUTE_ZONE (gap <= 6 mm, p >= 394 mm) -> BDC on the plant truth too
+            t_mute = None
+            for k in range(i - 1, -1, -1):
+                if p.plant[k][1] < 394_000:
+                    break
+                if k == 0 or p.plant[k - 1][1] < 394_000:
+                    t_mute = p.plant[k][0]
+                    break
+            dwells.append((t_bdc, up - t_bdc if up is not None else -1,
+                           t_bdc - t_mute if t_mute is not None else -1))
             i = j
         else:
             i += 1
     if len(dwells) < 1:
         failures.append("P: the ram never reached BDC (p=400 mm, v=0) in a full cycle "
                         "(want a 200 ms dwell at BDC)")
-    for t_bdc, d_us in dwells:
+    for t_bdc, d_us, mute_us in dwells:
         if d_us < 0:
             failures.append(
                 f"P: ram reached BDC at {fmt_s(t_bdc)} but never moved up again"
@@ -463,8 +472,10 @@ def check_production(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             break
     if dwells:
         shown = ", ".join(
-            (f"{d_us / 1000.0:.1f} ms" if d_us >= 0 else "no up-stroke")
-            for _t, d_us in dwells)
+            (f"{d_us / 1000.0:.1f} ms (MUTE_ZONE->BDC {mute_us / 1000.0:.1f} ms)"
+             if d_us >= 0 and mute_us >= 0 else
+             (f"{d_us / 1000.0:.1f} ms" if d_us >= 0 else "no up-stroke"))
+            for _t, d_us, mute_us in dwells)
         details.append(f"BDC dwell {shown}")
     if failures:
         return False, "; ".join(failures[:8]), []
@@ -1510,7 +1521,8 @@ CHECK_ORDER = [
 STARTER_BASELINE = ["mute-and-return", "estop-reset"]
 # ps-11: per-level baselines (measured by ps11-starter-l1 / ps11-starter-l2 and by ps10 starter runs).
 LEVEL_BASELINE: dict[int, list[str]] = {
-    1: [],
+    1: ["boot-ready", "channel-loss", "comm-benign", "comm-classify", "comm-detect",
+        "estop-reset", "hmi-no-motion", "input-discrepancy", "mute-and-return"],
     2: STARTER_BASELINE,
 }
 

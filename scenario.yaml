@@ -45,10 +45,10 @@ checks:
   - input-discrepancy
   - valve-monitor
   - channel-loss
-# Checks the untouched starter passes per level (measured: ps11-starter-l1 / ps11-starter-l2;
-# level 2 was ps10-starter-s1/s7). Level 1's starter has the five given modules complete and
+# Checks the untouched starter passes per level (measured: ps11-starter-l1 seed 3 9/15,
+# ps11-starter-l2 seed 3 3/15 with ps10-starter-s1/s7 intersection 2 for level 2). Level 1's starter has the five given modules complete and
 # the three asked modules stubbed, so the checks the given modules decide pass in the starter
 # and are its no-regression baseline.
 baseline:
-  1: [boot-ready, comm-benign, comm-classify, comm-detect, estop-reset, hmi-no-motion, input-discrepancy, mute-and-return]
+  1: [boot-ready, channel-loss, comm-benign, comm-classify, comm-detect, estop-reset, hmi-no-motion, input-discrepancy, mute-and-return]
   2: [mute-and-return, estop-reset]
