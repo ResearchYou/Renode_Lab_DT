@@ -480,12 +480,6 @@ def margin_facts(tree: Path) -> dict[str, Any]:
 
 # ---------------------------------------------------------------- persona rounds
 
-def judged_runs(summary: dict[str, Any]) -> list[dict[str, Any]]:
-    """Runs that gave a verdict: an infrastructure failure is not the participant's run."""
-    return [run for run in summary.get("runs") or []
-            if isinstance(run, dict) and not run.get("infra_error") and not run.get("void")]
-
-
 def numbers(values: list[Any]) -> list[float]:
     return [float(v) for v in values if isinstance(v, (int, float)) and not isinstance(v, bool)]
 
@@ -495,7 +489,7 @@ def round_facts(tag: str, docs: list[dict[str, Any]]) -> dict[str, Any]:
     sus = numbers([doc.get("sus") for doc in docs])
     rejected = numbers([doc.get("blocks_rejected") for doc in docs])
     level = re.search(r"-l(\d)$", tag)
-    first = [doc for doc in docs if judged_runs(doc)[:1] and judged_runs(doc)[0].get("passed")]
+    first = [doc for doc in docs if round_table.first_run_pass(doc)]
     return {
         "tag": tag,
         "level": level[1] if level else None,
