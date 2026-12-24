@@ -148,6 +148,8 @@ def prepare_flight(sub, seed):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     resc, run_dir, uart_dir = _write_resc(seed, 50, elf, work)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    uart_dir.mkdir(parents=True, exist_ok=True)
     raw = fdir / "renode.txt"
     rc = 0
     with open(raw, "w") as fh:
