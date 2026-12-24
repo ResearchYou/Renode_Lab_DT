@@ -1,0 +1,11 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -372,7 +372,7 @@
+ 
+     record_from_state(&rec);
+     for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+-        if (record_is_blank(slot)) {
++        if (slot == 0U) {
+             if (record_write(slot, &rec) != 0) {
+                 uart_puts("TOKEN: FLASH WRITE FAILED\r\n");
+             }

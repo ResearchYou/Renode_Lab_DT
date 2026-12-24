@@ -1,0 +1,10 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -473,7 +473,6 @@
+     rsp->mac[5] = 'K';
+     rsp->mac[6] = '1';
+     rsp->mac[8] = TOKEN_CMD_GET_INFO;
+-    rsp->mac[9] = TOKEN_CMD_AUTH;
+     token_response_finalize(rsp);
+ 
+     uart_puts("TOKEN: GET_INFO seq=");
