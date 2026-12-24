@@ -1,6 +1,8 @@
 # UnderDeck: altitude hold for a bridge-inspection quadcopter
 
-The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. Its steel deck is inspected from below by a small quadcopter that flies 2 to 6 m above the water, under the deck, where there is no GPS. It holds its height from a barometer, an accelerometer and a downward rangefinder, and it drops a floating water-quality sensor into the river during the flight. Trains passing overhead push gusts of air down from the deck. The altitude firmware was rewritten in a hurry and crashed the last drone into the river; you write it again, with arming, sensor fusion, a cascaded height controller that does not wind up, and a safe landing when the barometer fails. The acceptance test is two scripted 50-second flights on a trusted physics model with fresh random seeds: one with a stuck barometer and one with a missing barometer.
+> **This image's level is written in `LEVEL.md`, the file next to this one.** In level 2 you write all three modules (`fusion.c`, `control.c`, `health.c`). In level 1 `fusion.c` and `health.c` are given complete and only `control.c` is your work; read the given files.
+
+The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. Its steel deck is inspected from below by a small quadcopter that flies 2 to 6 m above the water, under the deck, where there is no GPS. It holds its height from a barometer, an accelerometer and a downward rangefinder, and it drops a floating water-quality sensor into the river during the flight. Trains passing overhead push gusts of air down from the deck. The altitude firmware was rewritten in a hurry and crashed the last drone into the river; you write it again, with arming, sensor fusion, a cascaded height controller that does not wind up, and a safe landing when the barometer fails. The acceptance test is two scripted 50-second flights on a trusted physics model with fresh random seeds: one with a stuck barometer that fails at 30.5 s while the vehicle holds 6 m above the rangefinder ceiling, and one with a missing barometer that fails at 38.0 s while it holds 2 m.
 
 ## The hardware and the sensor hub
 
@@ -53,11 +55,12 @@ Each of the two flights runs one fixed 50-second script. The set point and the a
 | 14.0 to 17.0 | train overhead: downdraft `w = -3.0 m/s` (±20% per run) |
 | 20.0 | buoy released: mass goes from 1.40 kg to 1.15 kg (±0.03 kg per run) |
 | 26.0 to 27.5 | ESC brownout: total thrust capped at 30% of maximum, below hover: the drone sinks and the controller saturates |
-| 32.0 | set point 2.0 m |
-| 38.0 | barometer fault, drawn per flight: either the stuck kind (`BARO_P` repeats its last value while `BARO_SEQ` keeps counting; the stuck value differs from the true altitude by a drawn 1.5 to 3 m) or the missing kind (`BARO_SEQ` freezes and no new barometer samples arrive) |
-| 38.0 to 50.0 | detect the failure, land on accelerometer and rangefinder, and disarm |
+| 30.5 | stuck barometer fault (stuck flight): `BARO_P` repeats its last value while `BARO_SEQ` keeps counting; the stuck value differs from the true altitude by a drawn 1.5 to 3 m. The fault starts during the 6 m hold, above the 4 m rangefinder ceiling and before the 32 s descent |
+| 32.0 | set point 2.0 m (missing-fault flight; the stuck-fault flight is already descending in failsafe) |
+| 38.0 | missing barometer fault (missing flight): `BARO_SEQ` freezes and no new barometer samples arrive |
+| fault (30.5 or 38.0) to 50.0 | detect the failure, descend on the accelerometer and the rangefinder once below 4 m, land, and disarm |
 
-After the build the grader draws a first seed (or uses `QUAD_SEED=n` when set) and a second seed: the next seed after the first whose barometer fault kind is the other kind (normally `n + 1`; consecutive seeds draw the same kind for about 10 % of seeds, so the next seed with the other kind is used then). The evaluation flies both seeds, so every evaluation exercises the stuck barometer AND the missing barometer. Every check passes only when it passes in both flights, and the report shows both flights with their seeds and fault kinds. The first line of the run log and the report header show the seeds and `replay this evaluation with QUAD_SEED=<first seed>`; `QUAD_SEED=n` replays the same pair of flights.
+After the build the grader draws a first seed (or uses `QUAD_SEED=n` when set) and a second seed: the next seed after the first whose barometer fault kind is the other kind (normally `n + 1`; consecutive seeds draw the same kind for about 10 % of seeds, so the next seed with the other kind is used then). The evaluation flies both seeds, so every evaluation exercises the stuck barometer AND the missing barometer: the stuck flight faults at 30.5 s above the rangefinder ceiling, the missing flight at 38.0 s near the water. A check passes only when it passes in both flights where its window is flown (the anti-windup recovery window 31-32 s belongs to the 38 s-fault flight, because the stuck-fault flight is already in failsafe descent before 31 s), and the report shows both flights with their seeds and fault kinds. The first line of the run log and the report header show the seeds and `replay this evaluation with QUAD_SEED=<first seed>`; `QUAD_SEED=n` replays the same pair of flights.
 Each flight draws its own noise, accelerometer bias (uniform in [-0.30, 0.30] m/s^2), mounting pressure `p0` (99000 to 103000 Pa), gust strength (-3.0 m/s ±20 %), dropped payload (1.15 kg ±0.03 kg before the vehicle mass scale), vehicle mass (±8 % of nominal, with the buoy and after the drop, 1.40/1.15 kg), 4S battery starting voltage (14.4 to 14.8 V, sagging 0.012 V/s while armed), barometer fault kind, stuck-value offset (1.5 to 3 m) and slow barometer drift (0 to 0.4 m low equivalent altitude from 32 s to 50 s). The vehicle mass is drawn within ±8 % of nominal (with the buoy and after the drop); the 4S battery starts between 14.4 V and 14.8 V (drawn per flight) and sags slowly while armed, so the throttle that hovers is not the same on every flight. The rangefinder and the learned ground-reference offset are what correct the drift near the water.
 
 `MODE` and `LOOP` writes are claims logged by the plant. The checks that use them also read the physics: the barometer-fault check needs the descent to follow the mode change, and the loop-timing check uses the motor commands the plant sees (a new command written before the next IMU sample), not only the `LOOP` line.
@@ -96,9 +99,9 @@ Implement every function declared in `firmware/include/fusion.h` so that the mod
 - `void fusion_calibrate_baro(fusion_state_t *s, uint32_t baro_raw)`: accumulate the raw barometer sample `baro_raw` (1/16 Pa) while disarmed.
 - `void fusion_finish_calibration(fusion_state_t *s)`: produce `bias_ms2` (m/s^2) and `p0_pa` (Pa), set `z` and `vz` to zero, set `calibrated`, and reset covariance, history and update counters.
 - `void fusion_predict(fusion_state_t *s, int32_t acc_mms2, float dt)`: propagate the state `z`, `vz` and its uncertainty with the accelerometer specific force minus gravity and bias, and record history. Ignore impossible specific-force samples.
-- `void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw)`: convert pressure to altitude with `p0_pa` and `QUAD_PA_PER_M` and blend it into the state when `baro_enabled` is set. Compensating the 20 ms measurement delay is optional (a hint; it improves the estimate by about 2 cm at full climb rate). While the rangefinder has been valid recently, learn the ground-reference error in `baro_offset`; freeze the offset when the rangefinder leaves range. The rangefinder and this offset are what keep the estimate true when the barometer drifts near the ground.
+- `void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw)`: convert pressure to altitude with `p0_pa` and `QUAD_PA_PER_M` and blend it into the state when `baro_enabled` is set. Compensating the 20 ms measurement delay is a hint, not a requirement: no check requires it (it improves the estimate by about 2 cm at full climb rate; comparing against the current `z` is acceptable). While the rangefinder has been valid recently, learn the ground-reference error in `baro_offset`; freeze the offset when the rangefinder leaves range. The rangefinder and this offset are what keep the estimate true when the barometer drifts near the ground.
 - `void fusion_update_range(fusion_state_t *s, uint32_t range_mm)`: reject invalid and out-of-range values, otherwise blend the distance into the state as a position measurement and mark the rangefinder as recently valid.
-- `void fusion_set_baro_enabled(fusion_state_t *s, int enabled)`: turn the barometer path off after a fault and back on if requested. The host suite checks this directly; the flight checks are not sensitive to it because the rangefinder dominates near the ground (instructor note: host suite only).
+- `void fusion_set_baro_enabled(fusion_state_t *s, int enabled)`: turn the barometer path off after a fault and back on if requested. The host suite checks this directly. On a stuck-barometer flight the early fault at 30.5 s is above the rangefinder ceiling, so leaving the barometer enabled drags the estimate toward the stuck value while the vehicle descends on accelerometer alone; the flight checks require the barometer to be off after the fault.
 
 The state struct fields `bias_ms2`, `p0_pa`, `z`, `vz`, `baro_offset`, `baro_updates`, `range_updates` and `calibrated` are read by the tests and by `hub.c`.
 
@@ -120,6 +123,7 @@ Required behaviour of `control_step`:
 - The inner loop turns the vertical-speed error (`vz_cmd - vz`) into a throttle command in the range 0 to 1, with integral action for the slow thrust loss, output saturation and anti-windup so the integral does not grow while the output is saturated.
 - After ARM, no pulse may rise faster than 100 us per 10 ms. This is the spin-up ramp.
 - Map throttle 0 to 1 to pulse 1000 to 2000 us. Set `mode_changed` when the mode changes so `hub.c` writes `MODE`; set `vz_cmd`, `throttle` and `pulse_us` on every step.
+- No check requires the controller to recompute on every 2 ms IMU sample: the flight checks require a motor command before the next sample (`loop-timing`), so a controller updated at 250 Hz with the last pulse held in between passes them; the reference calls `control_step` every sample.
 
 ### TODO 3: `firmware/src/health.c`
 
@@ -134,7 +138,7 @@ Required behaviour of `health_step`:
 - The fault kind is drawn per run from the seed, and the statement does not say which one a run gets. A stuck barometer is detected from the value repeating while `BARO_SEQ` keeps counting: `HEALTH_STUCK_SAMPLES` consecutive equal new values latch `baro_fault`. Changes of `BARO_SEQ` alone are not proof of a healthy sensor.
 - A missing barometer is detected when `BARO_SEQ` stops advancing for longer than `HEALTH_MISSING_TIMEOUT_S`.
 - Set `new_baro_sample` when `baro_seq` advances. Set `new_fault` only on the step the fault is first detected. `baro_fault` stays latched after the fault.
-- Report a valid `descent_vz` inside the 0.2 to 0.8 m/s descent band while a fault is present (`HEALTH_FAILSAFE_DESCENT_VZ = -0.40f` is a valid choice; the reference uses -0.35 m/s to keep margin to the 0.5 m/s touchdown-speed limit).
+- Report a valid `descent_vz` inside the 0.2 to 0.8 m/s descent band while a fault is present (`HEALTH_FAILSAFE_DESCENT_VZ = -0.40f` is a valid choice; the reference uses -0.35 m/s to keep margin to the 0.5 m/s touchdown-speed limit). When a stuck fault happens at 30.5 s above 4 m, the vehicle has no absolute altitude measurement until the rangefinder is valid again below 4 m: the altitude estimate may drift by up to 0.5 m (4 sigma of the accelerometer dead-reckoning error over 6 s at 0.35 m/s; 0.13 m 1 sigma), so the descent requirement for that blind segment is the 0.2 to 0.8 m/s rate band and reaching below 4.0 m within 11.0 s of the failsafe claim, followed by landing and disarming by 50 s.
 - Once `in_failsafe` is 1, declare `touchdown` and set `disarm` when `z_est` reaches `HEALTH_TOUCHDOWN_Z_M`; both stay latched.
 - Do not raise a fault on varying barometer values in normal flight.
 
@@ -142,31 +146,34 @@ Required behaviour of `health_step`:
 
 There are 14 checks with weights that add up to 28. The run exits 0 only when every check passes. `results.json` and `report.html` show each check's detail line, and the report also shows your progress beyond what the untouched starter passes.
 
-The one steady-state accuracy requirement is **±0.15 m**: every check that judges a
+The one steady-state accuracy requirement is **±0.20 m**: every check that judges a
 steady-state mean altitude error (the three last-second means in `hold-accuracy`, the
 18.0-20.0 s, 22.0-24.0 s and 31.0-32.0 s means) uses it. With the rangefinder out of
-range above 4 m the barometer (4 Pa noise, 0.336 m per sample, 50 Hz) is the only absolute
-altitude sensor, so the fused 1 s mean error has about 0.032 m standard deviation and
-±0.15 m is a 4.7-sigma sensor-limited band. Transients use dynamic parts: the takeoff reach band
-and step settle band are ±0.30 m around the set point (the 0.15 m steady allowance plus
-a 0.15 m dynamic part), rise is measured between the settled altitudes before and after
-the step, overshoot is measured above the settled altitude (0.30 m takeoff, 0.50 m step,
-0.40 m anti-windup), and the gust and drop deviations are measured from the settled
-altitude before them (0.60 m gust, 0.40 m drop).
+range above 4 m the barometer (4 Pa noise, 0.336 m per 50 Hz sample) is the only absolute
+altitude sensor; over 2000 seeds the reference steady-window error has 0.033 m pooled
+standard deviation (worst window 0.042 m) and a simple fixed-gain complementary filter
+0.041 m, so ±0.20 m is the smallest 0.05 m step at which the reference fails fewer than
+1 window in 100,000 and that simple estimator fewer than 1 in 1,000 (extrapolated from
+the fitted normal spread). Transients use dynamic parts: the takeoff reach band and step
+settle band are ±0.35 m around the set point (the 0.20 m steady allowance plus a 0.15 m
+dynamic part), rise is measured between the settled altitudes before and after the step,
+overshoot is measured above the settled altitude (0.30 m takeoff, 0.50 m step, 0.40 m
+anti-windup), and the gust and drop deviations are measured from the settled altitude
+before them (0.60 m gust, 0.40 m drop).
 
 | Check id | Weight | Pass condition | Example failure detail |
 |---|---:|---|---|
 | `build` | 1 | `fc.elf` builds with west for `stm32f4_disco` after the headers are replaced with the grader's copies. | `firmware build failed: /tmp/qd-stage/fw/src/control.c:8:30: error: expected expression before ';' token` |
 | `native-tests` | 1 | The trusted host suite compiled against your three modules passes every check and exits 0. On failure the detail shows the first three failed checks with their measured value and limit. | `native suite failed: passed=30 failed=1 rc=1 (total 31, expected 31); NATIVE_FAIL barometer-only altitude RMS below 10 cm: measured 0.190806, limit < 0.1` |
 | `arm-discipline` | 2 | Every pulse is 1000 us before ARM and after disarm, and after ARM no pulse rises more than 100 us per 10 ms. | `post-disarm pulse 1200 us at 43.500 s, limit 1000 us` |
-| `takeoff` | 2 | The altitude reaches 1.5 m ±0.30 m (the 0.15 m steady allowance plus a 0.15 m dynamic part) within 3 s of ARM with overshoot above the settled altitude (mean 7.0-8.0 s) below 0.30 m. | `reached the 1.5 m +-0.30 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
-| `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise between the settled altitudes before (7.0-8.0 s) and after (13.0-14.0 s) below 4 s, overshoot above the settled altitude below 0.50 m, and within 6.0 m ±0.30 m (0.15 m steady allowance plus 0.15 m dynamic part) by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
-| `hold-accuracy` | 3 | The RMS deviation of the altitude error from its window mean is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.15 m. | `mean altitude error -0.300 m in 25.000-26.000 s, limit +-0.15 m` |
-| `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation from the settled altitude (mean 13.0-14.0 s) is below 0.60 m, and the mean altitude error over 18.0-20.0 s is within ±0.15 m. | `gust deviation 0.750 m from settled altitude 6.000 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
-| `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation from the settled altitude (mean 18.0-20.0 s) is below 0.40 m, and the mean altitude error over 22.0-24.0 s is within ±0.15 m. | `drop deviation 0.450 m from settled altitude 6.000 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
-| `anti-windup` | 3 | After the brownout ends at 27.5 s: overshoot above the settled altitude (mean 31.0-32.0 s) is below 0.40 m and the mean altitude error over 31.0-32.0 s is within ±0.15 m. | `overshoot 0.641 m above the settled altitude 6.000 m at 29.188 s, limit 0.40 m` |
+| `takeoff` | 2 | The altitude reaches 1.5 m ±0.35 m (the 0.20 m steady allowance plus a 0.15 m dynamic part) within 3 s of ARM with overshoot above the settled altitude (mean 7.0-8.0 s) below 0.30 m. | `reached the 1.5 m +-0.35 m band at 4.000 s after ARM (5.000 s), limit 3.0 s` |
+| `step-response` | 3 | For the 1.5 to 6.0 m step at 8.0 s: 10-90% rise between the settled altitudes before (7.0-8.0 s) and after (13.0-14.0 s) below 4 s, overshoot above the settled altitude below 0.50 m, and within 6.0 m ±0.35 m (0.20 m steady allowance plus 0.15 m dynamic part) by 6 s after the step. | `10-90% rise 4.500 s (8.000 s to 12.500 s), limit 4.0 s` |
+| `hold-accuracy` | 3 | The RMS deviation of the altitude error from its window mean is below 0.10 m in each quiet window 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s, and the mean altitude error over the last second of each quiet window (7.0-8.0 s, 13.0-14.0 s, 25.0-26.0 s) is within ±0.20 m. | `mean altitude error -0.300 m in 25.000-26.000 s, limit +-0.20 m` |
+| `gust-rejection` | 2 | During the 14.0-17.0 s downdraft the altitude deviation from the settled altitude (mean 13.0-14.0 s) is below 0.60 m, and the mean altitude error over 18.0-20.0 s is within ±0.20 m. | `gust deviation 0.750 m from settled altitude 6.000 m at 15.500 s (14.0-17.0 s), limit 0.60 m` |
+| `payload-drop` | 2 | During 20.0-22.0 s the altitude deviation from the settled altitude (mean 18.0-20.0 s) is below 0.40 m, and the mean altitude error over 22.0-24.0 s is within ±0.20 m. | `drop deviation 0.450 m from settled altitude 6.000 m at 20.500 s (20.0-22.0 s), limit 0.40 m` |
+| `anti-windup` | 3 | On the 38 s-fault flight (the stuck flight is already in failsafe descent at 31-32 s): after the brownout ends at 27.5 s, overshoot above the settled altitude (mean 31.0-32.0 s) is below 0.40 m and the mean altitude error over 31.0-32.0 s is within ±0.20 m. | `overshoot 0.641 m above the settled altitude 6.000 m at 29.188 s, limit 0.40 m` |
 | `rate-limits` | 1 | Climb is below 2.5 m/s, and sink is below 1.2 m/s outside 26.0-28.5 s and the failsafe descent. | `climb 3.988 m/s at 27.968 s, limit 2.50 m/s` |
-| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` is written within 300 ms of 38.0 s for the stuck kind (or within 800 ms for the missing kind: the 0.50 s timeout plus 300 ms), no earlier failsafe is written, and the altitude falls below 1.7 m within 2.0 s of the claim. | `FAILSAFE_LAND at 38.520 s (missing fault, delay 0.520 s after 38.000 s), limit 0.800 s` |
+| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` is written within 300 ms of 30.5 s for the stuck kind (or within 800 ms of 38.0 s for the missing kind: the 0.50 s timeout plus 300 ms), no earlier failsafe is written, and the descent follows: on the late missing fault the altitude falls below 1.7 m within 2.0 s of the claim; on the early stuck fault (started above the 4 m rangefinder ceiling) the altitude falls below 4.0 m within 11.0 s of the claim. | `FAILSAFE_LAND at 38.520 s (missing fault, delay 0.520 s after 38.000 s), limit 0.800 s` |
 | `failsafe-landing` | 3 | The drone touches down by 50 s, descent from 0.5 s after the failsafe write to 0.2 s before touchdown is 0.2-0.8 m/s, touchdown speed is below 0.5 m/s, bounce is at most 0.1 m, and all pulses are 1000 us within 1 s of touchdown. | `the failsafe never starts (no MODE=FAILSAFE_LAND write)` |
 | `loop-timing` | 2 | From ARM to disarm, at least 99% of IMU samples have a new motor command (a motor pulse above 1000 us) written before the next sample, as recorded by the plant, and median sample-to-`LOOP` latency is below 300 us. | `motor command written before the next sample for 50.000% of 21065 IMU samples (missing motor commands 10533, first at 1.002 s), limit 99.0%` |
 | `actuator-smoothness` | 1 | Throttle total variation in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s is below 3.50. | `total throttle variation 4.210 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 1.530), limit 3.50` |

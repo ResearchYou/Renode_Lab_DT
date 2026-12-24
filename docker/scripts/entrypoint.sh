@@ -11,6 +11,8 @@ SEED_DIR=/workspace/firmware_seed
 TRUSTED=/workspace/trusted
 OUT=/workspace/output
 WORK=/tmp/qd
+QUAD_LEVEL="${QUAD_LEVEL:-2}"
+export QUAD_LEVEL
 STAGE_ROOT=/tmp/qd-stage
 BUILD=/tmp/qd-build
 RUN=/tmp/run
@@ -68,7 +70,7 @@ else
         SEED="$(python3 -c 'import random; print(random.SystemRandom().randrange(1, 2000000000))')"
     fi
     SEED2="$(python3 "$TRUSTED/tools/seed_pair.py" "$SEED")"
-    echo "seed=$SEED - replay this evaluation with QUAD_SEED=$SEED"
+    echo "level=$QUAD_LEVEL seed=$SEED - replay this evaluation with QUAD_SEED=$SEED"
     echo "============================================"
     echo "  UnderDeck: altitude hold flight controller"
     echo "============================================"

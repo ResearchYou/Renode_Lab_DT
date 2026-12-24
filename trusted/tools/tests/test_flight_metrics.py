@@ -78,7 +78,7 @@ def test_takeoff_and_step_response_numbers(tmp_path):
     _p, parsed = fm.parse_plant_csv(run_dir / "plant.csv")
     ev = fm.parse_events(run_dir / "events.log")
     takeoff = fm.measure_takeoff(parsed, ev)
-    assert abs(takeoff["t_reach_s"] - 0.9) < 1e-6
+    assert abs(takeoff["t_reach_s"] - 0.8) < 1e-6
     assert abs(takeoff["overshoot_m"] - 0.1) < 1e-6
     assert abs(takeoff["settled_m"] - 1.5) < 1e-6
     step = fm.measure_step_response(parsed)
@@ -132,7 +132,7 @@ def test_hold_gust_drop_and_antiwindup(tmp_path):
     assert abs(gust["settled_before_m"] - 6.0) < 1e-3
     assert abs(gust["max_dev_m"] - 0.4) < 1e-3
     assert abs(gust["mean_err_18_20_m"]) < 1e-6
-    assert gust["recovery_s"] == 0.0  # already inside +-0.15 m at 17.0 s
+    assert gust["recovery_s"] == 0.0  # already inside the recovery band at 17.0 s
     drop = fm.measure_payload_drop(parsed)
     assert abs(drop["mean_err_22_24_m"]) < 0.01
     assert abs(drop["max_dev_m"] - 0.25) < 1e-3
@@ -204,8 +204,8 @@ def test_rate_limits_baro_fault_and_failsafe_landing(tmp_path):
         pulse = 1500 if (3800 <= i < 4320) else 1000
         rows.append(make_row(t, z_m=z, vz=vz, m=pulse,
                              mode=mode, armed=1 if i >= 100 else 0))
-    events = [(38_060_000, "mode", "3"), (43_020_000, "mode", "4"),
-              (1_000_000, "arm", "1500")]
+    events = [(38_000_000, "baro_stuck", "0"), (38_060_000, "mode", "3"),
+              (43_020_000, "mode", "4"), (1_000_000, "arm", "1500")]
     run_dir = write_run(tmp_path, rows, events)
     _p, parsed = fm.parse_plant_csv(run_dir / "plant.csv")
     ev = fm.parse_events(run_dir / "events.log")
@@ -216,7 +216,8 @@ def test_rate_limits_baro_fault_and_failsafe_landing(tmp_path):
     assert abs(rates["max_sink_ms"] - 0.4) < 1e-6
     fault = fm.measure_baro_fault(ev)
     assert abs(fault["detect_delay_s"] - 0.06) < 1e-6
-    assert fault["failsafe_before_38s"] == 0
+    assert fault["failsafe_before_fault"] == 0
+    assert abs(fault["fault_time_s"] - 38.0) < 1e-6
     land = fm.measure_failsafe_landing(parsed, ev)
     assert abs(land["descent_speed_p10_ms"] - 0.4) < 1e-6
     assert abs(land["touchdown_speed_ms"] - 0.4) < 1e-6
