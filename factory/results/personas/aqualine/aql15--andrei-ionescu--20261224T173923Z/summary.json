@@ -1,0 +1,109 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql15--andrei-ionescu--20261224T173923Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql15",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 49.43,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 173,
+      "minutes": 49.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 201198,
+        "output": 2874,
+        "reasoning": 1648
+      },
+      "wall_seconds": 407.3,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T17:40:03Z",
+      "minute": 49.43,
+      "wall_seconds": 360.2,
+      "queue_seconds": 201.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker1",
+      "cmd_seconds": 158.261,
+      "memory_peak_bytes": 2398478336,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 201198,
+    "output": 2874,
+    "reasoning": 1648
+  },
+  "wall_seconds": 407.3,
+  "queue_seconds_total": 201.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      4,
+      2
+    ],
+    "nps": 6,
+    "stuck_points": [],
+    "confusing_terms": [
+      "scripted gaps (took a re-read to understand these were injected by the fault plan, not my firmware)",
+      "plant time 60x faster than virtual time (I had to map the 2 s reopen timer and 30 s run to plant minutes)",
+      "changed-line accounting: 173 lines of one-shot code billed as 49.4 minutes of session time"
+    ],
+    "best_moment": "Writing all four control functions in one pass and seeing 43/43 points, all 27 twin checks green on the first run.",
+    "worst_moment": "Realizing that one straight-through edit of control.c consumed 49 minutes of virtual session time and that the twin took over three minutes of wall clock to run.",
+    "suggestions": [
+      "Make the twin run faster; three minutes per run is slow compared to flashing a real STM32 board in Keil or CubeIDE.",
+      "Don't bill virtual typing time from total diff lines for a from-scratch implementation of four functions; it punishes writing the whole file at once, which is normal for an experienced embedded dev.",
+      "Shorten the problem statement and put the exact PI pseudocode and constants in control.h comments; the prose is longer than the code needed.",
+      "Show per-check expected vs got values clearly in the terminal summary, not only in the HTML report."
+    ],
+    "quote": "It is a decent little Modbus PLC exercise and the starter bus stack is solid, but the simulator is slow and the virtual-time line accounting is annoying for someone used to Keil and CubeIDE."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

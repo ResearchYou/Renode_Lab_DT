@@ -2581,3 +2581,24 @@ evidence (a page fill needs 102 records; the erase costs 40 of 80 energy units).
 
 AquaLine persona round 5 started 19:39 on `aqualine:aql15` (surface extracted, hints
 identical to the branch).
+
+### qd08 review (20:19)
+
+UnderDeck `stm32f4/quad-altitude-hold` pushed at `d929465`, image `underdeck:qd08`
+(3f6354f7). The worker's analysis of seed 117 is the best piece of the day: above 4 m the
+rangefinder is out of range, the estimate rests on the barometer with an offset frozen from
+412 samples, and no drawn parameter moves the error; the reference is at the sensor's limit.
+
+Not accepted as the persona image, on the worker's own table: **the reference's mean error
+in 22-24 s at seed 56 is -0.146 m against +-0.15 m** (and -0.140 m at 25-26 s). 129 of 129
+evaluations pass, by 4 mm. A raw 1 s barometer average has 3 sigma = 0.143 m, so the limit
+sits at about 3.5 sigma of what the reference achieves: the reference fails a few
+evaluations per thousand and a simpler correct filter more. qd08 unified the limits in the
+wrong direction (0.18 to 0.15). Lesson: "one requirement" is not enough; the requirement
+needs a failure rate for a correct solution, computed from the sensors, before it is a limit.
+
+Also open: `baro_not_disabled`, `step_every_second`, `baro_delay_ignored` survive without
+being equivalent; the gain family ran with a pack in which every copy had the same gains
+(the offline map shows 10 of 60 passes in a region, not a point); task size 460 lines.
+
+No reviewer runs: the margin table decides. Next: qd09.

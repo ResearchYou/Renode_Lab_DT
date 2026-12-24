@@ -1,0 +1,116 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql15--ana-georgescu--20261224T173931Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql15",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 43.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 175,
+      "minutes": 43.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 247082,
+        "output": 3940,
+        "reasoning": 1623
+      },
+      "wall_seconds": 244.6,
+      "launcher_exit": 0,
+      "allowance": 240,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T17:40:22Z",
+      "minute": 43.75,
+      "wall_seconds": 174.9,
+      "queue_seconds": 10.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker1",
+      "cmd_seconds": 164.925,
+      "memory_peak_bytes": 2362982400,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T17:40:11Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 247082,
+    "output": 3940,
+    "reasoning": 1623
+  },
+  "wall_seconds": 244.6,
+  "queue_seconds_total": 10.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 47,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      5,
+      1,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "1 virtual second = 1 plant minute versus the PI gains and 0.2 s transport delay, which only make sense in virtual seconds"
+    ],
+    "best_moment": "All five native control tests passed on the first run and the twin came back 43/43 without a single hint.",
+    "worst_moment": "Noticing that an invalid tank level is encoded as LEVEL_MM == 0, which collides with a genuinely empty tank on real hardware.",
+    "suggestions": [
+      "Give the tank input a separate valid flag instead of overloading level 0 as invalid.",
+      "State clearly in the problem statement that the PI gains are in virtual seconds, not plant minutes.",
+      "Add sample tests for pump hysteresis after an overtemp stop and for the 2 s timer restart at exactly 2.00 NTU.",
+      "Call out in the starter comments that the alarm word has two owners so students do not overwrite the scheduler bits."
+    ],
+    "quote": "A clean, well-specified PLC exercise that a senior embedded engineer finishes in one pass, though a few hardware shortcuts would bother students who have worked with real 4-20 mA sensors."
+  },
+  "feedback_problems": [],
+  "sus": 87.5
+}

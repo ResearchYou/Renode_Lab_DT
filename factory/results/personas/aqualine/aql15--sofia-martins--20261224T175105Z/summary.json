@@ -1,0 +1,146 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql15--sofia-martins--20261224T175105Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql15",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 46.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 70,
+      "minutes": 46.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 772154,
+        "output": 11118,
+        "reasoning": 5164
+      },
+      "wall_seconds": 113.5,
+      "launcher_exit": 0,
+      "allowance": 90,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 154573,
+        "output": 518,
+        "reasoning": 91
+      },
+      "wall_seconds": 206.8,
+      "launcher_exit": 0,
+      "allowance": 90,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T17:53:02Z",
+      "minute": 46.67,
+      "wall_seconds": 197.9,
+      "queue_seconds": 43.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker1",
+      "cmd_seconds": 154.104,
+      "memory_peak_bytes": 2354028544,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T17:52:41Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 926727,
+    "output": 11636,
+    "reasoning": 5255
+  },
+  "wall_seconds": 320.3,
+  "queue_seconds_total": 43.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 77,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The typing allowance counting changed whenever I moved code around (150, then 99, then 70 changed lines), so I had to restore the starter comments to get under the 90-line limit.",
+        "minutes": 10,
+        "resolved_by": "typing-left output"
+      },
+      {
+        "what": "The anti-windup wording 'keep the previous integrator for this call (discard integral_new)' was hard to parse until I re-read the pseudo-code.",
+        "minutes": 5,
+        "resolved_by": "problem.md pseudo-code"
+      }
+    ],
+    "confusing_terms": [
+      "latch (used without being defined in the glossary)",
+      "Latch/hysteresis wording in the one-screen checklist",
+      "anti-windup 'keep the previous integrator' phrasing",
+      "changed lines count in typing-left (does it count added lines, deleted lines, or both?)"
+    ],
+    "best_moment": "Seeing all 27 checks pass on the very first twin run after the sample tests went green.",
+    "worst_moment": "Discovering my control.c change was 150 changed lines against a 90-line allowance and having to rewrite it twice to fit.",
+    "suggestions": [
+      "Add 'latch' to the glossary of problem.md.",
+      "State explicitly in the rules whether the typing allowance counts added lines only or added plus deleted lines.",
+      "Restate the anti-windup rule in one short sentence without the parenthetical.",
+      "Show in typing-left a per-function line breakdown so it is clear what to trim."
+    ],
+    "quote": "The maths of the PI and hysteresis was clear, and once the code fit the typing limit the twin report made it satisfying to check every fault window."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

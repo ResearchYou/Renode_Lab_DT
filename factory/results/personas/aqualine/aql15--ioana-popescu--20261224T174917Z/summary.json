@@ -1,0 +1,146 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql15--ioana-popescu--20261224T174917Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql15",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 105.79,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 76,
+      "minutes": 60.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 422967,
+        "output": 3529,
+        "reasoning": 1643
+      },
+      "wall_seconds": 45.2,
+      "launcher_exit": 0,
+      "allowance": 76,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 58,
+      "minutes": 45.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 193997,
+        "output": 1819,
+        "reasoning": 771
+      },
+      "wall_seconds": 216.6,
+      "launcher_exit": 0,
+      "allowance": 76,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T17:50:26Z",
+      "minute": 105.79,
+      "wall_seconds": 189.1,
+      "queue_seconds": 35.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker1",
+      "cmd_seconds": 153.334,
+      "memory_peak_bytes": 2335195136,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T17:49:52Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-24T17:50:16Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 616964,
+    "output": 5348,
+    "reasoning": 2414
+  },
+  "wall_seconds": 261.8,
+  "queue_seconds_total": 35.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 106,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The typing allowance: writing the whole control.c in block 1 counted every line and pushed me over the pace, so I had to revert two functions to stubs and lost a block.",
+        "minutes": 30,
+        "resolved_by": "reverted part of the change and moved the rest to block 2"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup",
+      "hysteresis latch",
+      "integrator reset with dt = 0"
+    ],
+    "best_moment": "Seeing 43 of 43 points and every check PASS on the first full twin run after the sample tests went green.",
+    "worst_moment": "Getting the 77-changed-lines refusal from check and then spending 60 minutes for one block just because I wrote the whole file at once.",
+    "suggestions": [
+      "Count changed lines against the actual code diff or show the line counter before I paste a whole file, so it is clear how much of the 76-line allowance a rewrite uses.",
+      "The report is very useful, but the HTML timeline could highlight the failing fault window directly instead of only listing the detail text."
+    ],
+    "quote": "It is a clear and satisfying embedded control lab once you get past the strict typing budget, and passing all the checks on the twin felt great."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

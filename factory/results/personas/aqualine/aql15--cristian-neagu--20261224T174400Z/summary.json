@@ -1,0 +1,122 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql15--cristian-neagu--20261224T174400Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql15",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 55.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 138,
+      "minutes": 55.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 382757,
+        "output": 5427,
+        "reasoning": 1300
+      },
+      "wall_seconds": 289.7,
+      "launcher_exit": 0,
+      "allowance": 150,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T17:44:49Z",
+      "minute": 55.2,
+      "wall_seconds": 235.6,
+      "queue_seconds": 82.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker1",
+      "cmd_seconds": 153.184,
+      "memory_peak_bytes": 2329632768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T17:44:41Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 382757,
+    "output": 5427,
+    "reasoning": 1300
+  },
+  "wall_seconds": 289.7,
+  "queue_seconds_total": 82.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Rewriting the whole control.c stub at once hit the 150-changed-line block allowance (160 lines) and blocked check/run-twin until I trimmed the file twice",
+        "minutes": 10,
+        "resolved_by": "trimmed comments and collapsed branches in control.c myself"
+      }
+    ],
+    "confusing_terms": [
+      "SPLIT and T3.5 in the monitoring log",
+      "why a full-file paste counts every deleted stub line against the typing allowance"
+    ],
+    "best_moment": "One run-twin after the first full implementation came back 43/43 and all 27 checks green.",
+    "worst_moment": "Getting blocked by the typing-line allowance just for pasting a 140-line control.c over a 73-line stub.",
+    "suggestions": [
+      "Count only net added/changed code lines or let a full-file rewrite of a stub count by resulting file size, not deletions plus additions.",
+      "Show the line allowance before I paste a big block so I can trim before wasting a check attempt.",
+      "Keep the fast native check free of session-time cost when it fails before running anything."
+    ],
+    "quote": "Straightforward checklist to code against and the twin gave me everything on the first run, just don't paste the whole file at once or the typing meter will yell at you."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

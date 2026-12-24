@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 106,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "The typing allowance: writing the whole control.c in block 1 counted every line and pushed me over the pace, so I had to revert two functions to stubs and lost a block.", "minutes": 30, "resolved_by": "reverted part of the change and moved the rest to block 2"}],
+  "confusing_terms": ["anti-windup", "hysteresis latch", "integrator reset with dt = 0"],
+  "best_moment": "Seeing 43 of 43 points and every check PASS on the first full twin run after the sample tests went green.",
+  "worst_moment": "Getting the 77-changed-lines refusal from check and then spending 60 minutes for one block just because I wrote the whole file at once.",
+  "suggestions": ["Count changed lines against the actual code diff or show the line counter before I paste a whole file, so it is clear how much of the 76-line allowance a rewrite uses.", "The report is very useful, but the HTML timeline could highlight the failing fault window directly instead of only listing the detail text."],
+  "quote": "It is a clear and satisfying embedded control lab once you get past the strict typing budget, and passing all the checks on the twin felt great."
+}

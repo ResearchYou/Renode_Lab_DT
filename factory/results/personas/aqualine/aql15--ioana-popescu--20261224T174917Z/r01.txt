@@ -1,0 +1,62 @@
+AQL_SEED=44103878 AQL_PHASE_MS=98 (phase from AQL_SEED; replay with AQL_SEED=44103878 or AQL_PHASE_MS=98)
+test_modbus: all pass
+/tmp/plc/dump/aqualine.resc
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:07.35
+Maximum resident set size (kbytes): 2151856
+logs in /tmp/plc/dump
+PASS crc-valid               667 requests, 0 with a bad CRC
+PASS poll-coverage           u1 scheduled 17 seen 117, u2 scheduled 9 seen 220, u3 scheduled 45 seen 149, u4 scheduled 45 seen 131, u5 scheduled 9 seen 42
+PASS register-map            667 requests, 0 off the map
+PASS hmi-heartbeat           42 beats, mean gap 0.69 s, 0 gaps over 1.5 s
+PASS frame-gap               0 broken frames (0 scripted, 0 caused by the PLC)
+PASS poll-period             u3 median 201 ms p95 230 ms, u4 median 201 ms p95 222 ms
+PASS response-timeout        3 F2 retries in a chain, 2 spacings, 0 ms outside 50..200 (min 162, max 162)
+PASS corrupt-frame-rejected  F1 at ['5.115'], absurd values 0, poll after 0 ms
+PASS offline-detected        bit 0 after 725 ms, cleared after 142 ms
+PASS busy-retry              2 busy replies, 113 setpoint applies, 2 retried, 60 ms shortest
+PASS noise-resync            burst at 25.001 s, next request 23 ms after it, 115 later
+PASS bus-utilization         17.9 % over 29.7 s
+PASS scada-mirror            27/27 samples within tolerance (100%, limit 100%)
+PASS level-band              level 1005..1859 mm, 0 out of band, 0 overflow/dry
+PASS chlorine-band           100% in 0.50..1.00 after 8 s, 0 over 1.50, low run 0.0 s; settled 20.5..24.5 s true cl 79..79 x100 mean 79.0 (limit 80 +/- 3 each, mean +/- 4 around 80)
+PASS dose-response           dose 201 mL/h before 17 s, peak 226 mL/h in the next 10 s (rise 25 mL/h, need 20)
+PASS turbidity-interlock     storm at 18.40 s, close 48 ms, reopen 28.52 s, alarm bit 1 set
+PASS failsafe-dose           3/15 samples off 180, 0 after 10.0 s; first off t=9.00 s got 197 mL/h expected 180 (passes within the 1.0 s start allowance and 0.25 s end allowance); analyzer back at 12.06 s, first dose after it 192 mL/h at 12.09 s (limit 190..195 mL/h)
+PASS alarm-word              42 HMI samples match plant truth
+PASS pump-cycling            3 pump starts, overtemp 0
+PASS dose-clamp              220 dose writes in 0..400, saturation to 0 mL/h in 1.5..7.0 s
+PASS dose-antiwindup         dose after over-report 180 mL/h at 7.60 s (limit >= 30 mL/h by 7.7 s)
+PASS pump-overtemp           10 samples in 13.0..15.5 s, pump off while VFD fault 3
+PASS level-invalid-hold      4 samples in 16.0..17.0 s, pump held on while the level sample is invalid
+PASS interlock-invalid       valve reopened at 28.52 s, after the invalid window ended at 26.5 s plus 2 s quiet
+=== Report ===
+43 of 43 points; task progress 9 of 9 checks beyond the starter
+[PASS] Host tests of the frame layer pass
+[PASS] The PLC firmware builds
+[PASS] No PLC request on the bus has a bad CRC
+[PASS] Every unit is polled at >= 90% of its scheduled rate
+[PASS] No request outside the register map
+[PASS] The HMI heartbeat advances by one per write on a ~1 s cadence
+[PASS] No broken frames caused by the PLC
+[PASS] Units 3 and 4 are polled every 200 ms (p95 <= 260 ms)
+[PASS] During F2 retries are spaced 50..200 ms
+[PASS] The F1 value is never mirrored; unit 1 is re-polled
+[PASS] Alarm bit 0 follows the F2 analyzer outage
+[PASS] F3 busy: retried >= 50 ms later, no offline alarm
+[PASS] Next valid request within 500 ms after the F5 burst
+[PASS] Bus traffic is under 50% of the run time
+[PASS] The HMI mirror agrees with plant truth in every 1 s sample
+[PASS] Tank level stays within 800..2200 mm
+[PASS] Chlorine stays in 0.50..1.00 mg/L and settles on target
+[PASS] Dose rises >= 20 mL/h within 10 s of the 17 s demand step
+[PASS] Valve closes in 500 ms, reopens after 2 s below 2 NTU
+[PASS] During F2 the dose is 180 mL/h and resets to base on recovery
+[PASS] Alarm bits 2-5 and plant state follow the plant truth
+[PASS] At most 6 pump starts and no overtemp fault
+[PASS] Dose setpoint clamped to 0..400 mL/h under analyzer over-report
+[PASS] Anti-windup holds the integrator through dose saturation
+[PASS] VFD overtemp reply stops the running pump
+[PASS] Invalid level sample holds the pump state
+[PASS] Invalid analyzer reading holds the storm interlock latch
+Full log: logs/run-01.log
+Full report: output/report.html

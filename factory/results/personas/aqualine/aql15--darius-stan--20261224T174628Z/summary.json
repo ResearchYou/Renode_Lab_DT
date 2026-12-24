@@ -1,0 +1,128 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql15--darius-stan--20261224T174628Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql15",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 54.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 54.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 282455,
+        "output": 5306,
+        "reasoning": 2369
+      },
+      "wall_seconds": 268.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-24T17:47:23Z",
+      "minute": 54.0,
+      "wall_seconds": 209.5,
+      "queue_seconds": 42.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 27,
+      "checks_total": 27,
+      "node": "k8s-worker2",
+      "cmd_seconds": 167.475,
+      "memory_peak_bytes": 2446520320,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T17:47:14Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "tokens_total": {
+    "input": 282455,
+    "output": 5306,
+    "reasoning": 2369
+  },
+  "wall_seconds": 268.3,
+  "queue_seconds_total": 42.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "full-file rewrite counted 151 changed lines and check refused to start; had to restore comments and add only the logic",
+        "minutes": 10,
+        "resolved_by": "typing-left / harness message"
+      }
+    ],
+    "confusing_terms": [
+      "header files",
+      "PDU",
+      "holding register",
+      "coil",
+      "FC 0x10",
+      "T3.5",
+      "watchdog? no, heartbeat",
+      "anti-windup wording was long but the pseudocode saved it"
+    ],
+    "best_moment": "43/43 green on the very first twin run after one check.",
+    "worst_moment": "check refusing to run because my rewrite counted 151 changed lines.",
+    "suggestions": [
+      "Count changed lines for the actual logic only, not rewrites that keep the same comments.",
+      "Put the sample I/O examples at the top of each function, too much text in problem.md.",
+      "The check line-count limit is surprising; show it before I edit, not after."
+    ],
+    "quote": "Too much text in the problem, but the pseudocode made it easy and the twin is a cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

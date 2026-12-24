@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 19:39
+Last update: 2026-12-24 20:19
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,7 +65,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| qd08 UnderDeck: one steady-state requirement, reference as a model answer, 120 evaluations | FEP | `acfa51a3-214f-4761-868f-612ceedd3e8d` | 16:12 | 230 min (20:02), 40 runs | `w15-qd08.txt`, `qd08.md` |
 | bms11 VoltChain: void runs (labkit 1.2.0), start-phase knob, reference at 20 phases, round-1 firmwares as fixtures | FEP | `ebef7fc5-35fe-48c8-9bac-bacb608c5a12` | 17:48 | 270 min (22:18), 100 runs | `w15-bms11.txt`, `bms11.md` |
 | hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
 | ps11 PressGuard: two levels (level 1 about 220 lines), the dwell rule, fault O9 anchored to the press state, report detail, per-level mutants | FEP | `8ddbc80e-501c-4ce2-be6f-a77f5a9390f9` | 19:38 | 270 min (00:08), 60 pods | `w15-ps11.txt`, `ps11.md` |
@@ -156,6 +155,14 @@ the overrun, mean SUS 43.3.
 
 **AquaLine persona round 5 (tag `aql5`, image `aqualine:aql15`, 150-minute sessions) runs since
 19:39** as `chain4-rounds.sh`, two sessions at a time: the first round with the block allowance.
+
+**qd08 reported 19:45 (partial), UnderDeck pushed at `d929465`; `underdeck:qd08` is not a persona
+image** (`qd05` stays): one +-0.15 m requirement and the cause of seed 117 are in, 129 of 129
+reference evaluations pass, matrix 27 of 27, **but the reference sits 4 mm from the limit in
+one window (seed 56, -0.146 m of 0.15)**, three non-equivalent mutants survive and the gain
+family ran with a broken pack. Next: qd09 (`w15-qd09.txt`): the requirement from the sensors'
+statistics (2,000 offline seeds, expected 0.20 m), the barometer fault once at 6 m, two levels
+(level 1 = controller, about 160 lines).
 
 Queue for run-heavy slots, in order: sp12, vg05, aql16. Out: qd08, bms11, hc14, ps11, two persona sessions, the gt20 reviewer runs.
 **At most three run-heavy workers together from now on.**

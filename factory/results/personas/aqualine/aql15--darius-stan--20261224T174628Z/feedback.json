@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "full-file rewrite counted 151 changed lines and check refused to start; had to restore comments and add only the logic", "minutes": 10, "resolved_by": "typing-left / harness message"}
+  ],
+  "confusing_terms": ["header files", "PDU", "holding register", "coil", "FC 0x10", "T3.5", "watchdog? no, heartbeat", "anti-windup wording was long but the pseudocode saved it"],
+  "best_moment": "43/43 green on the very first twin run after one check.",
+  "worst_moment": "check refusing to run because my rewrite counted 151 changed lines.",
+  "suggestions": ["Count changed lines for the actual logic only, not rewrites that keep the same comments.", "Put the sample I/O examples at the top of each function, too much text in problem.md.", "The check line-count limit is surprising; show it before I edit, not after."],
+  "quote": "Too much text in the problem, but the pseudocode made it easy and the twin is a cool sim tho."
+}
