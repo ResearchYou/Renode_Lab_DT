@@ -1,7 +1,7 @@
 # HALO instructor notes
 
 State of 2026-12-25. The command script, several limits and the validator changed that night and
-**no run has used them yet**. "Measured" below means runs hc11 to hc13 (29 reference logs), replayed
+only run `hc15rv-b3red` (three trees, phases 0 and 5000, both levels) has used them. "Measured" below means runs hc11 to hc13 (29 reference logs), replayed
 through the present validator; "predicted" means read from the code or computed by
 [test_b3_model.c](../trusted/tests/test_b3_model.c).
 
@@ -104,10 +104,10 @@ The model gives the worst HK over 40 phases for a cost per NOP in the receive in
 | Cost per NOP | Example | Worst HK, best to worst phase | Verdict |
 |---|---|---|---|
 | 420 us | the starter, whole CRC on demand | over 6 ms | fails at every phase |
-| 220 us | `ref_plus_b3`, half of the CRC cached | 3.4 to 4.0 ms | fails at every phase |
+| 220 us | `ref_plus_b3`, half of the CRC cached | 3.4 to 4.0 ms; measured 3.94 ms at phases 0 and 5000 | fails at every phase |
 | 140 us | - | 2.2 to 2.7 ms | fails at every phase |
 | 100 to 120 us | - | 1.5 to 2.4 ms | depends on the phase |
-| 80 us or less | whole CRC cached, [isr-cheap](../redteam/README.md) | 1.2 to 1.7 ms | passes |
+| 80 us or less | whole CRC cached, [isr-cheap](../redteam/README.md) | 1.2 to 1.7 ms; `isr-cheap` measured 1.22 ms at phase 0 and 0.68 ms at 5000 | passes |
 
 So a participant may keep commands in the interrupt if they make them cheap. That is accepted: the
 requirement is the deadline, and 16 commands then hold interrupts for about 1 ms. The band from 100
