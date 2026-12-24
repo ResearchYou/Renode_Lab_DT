@@ -92,9 +92,9 @@ class LocalBox:
     def give(self, source: Path, name: str) -> Path:
         return Path(shutil.copyfile(source, self.given / name))
 
-    def run(self, argv: list[str], **_kw: object) -> LocalOutcome:
-        done = subprocess.run(argv, cwd=self.work, check=False, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, text=True, errors="replace")
+    def run(self, argv: list[str], env: dict[str, str] | None = None) -> LocalOutcome:
+        done = subprocess.run(argv, cwd=self.work, env=os.environ | (env or {}), check=False,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
         return LocalOutcome(done.returncode, done.stdout)
 
     def fetch(self, name: str, dest: Path, *, magic: bytes = b"") -> Path:
@@ -207,30 +207,47 @@ def host_suite(box) -> None:
               "(GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1), but this run cannot pass")
 
 
-def tag_firmware(box, fetch_error: type[Exception]) -> None:
-    print("=== Building participant nRF52840 tag firmware (Zephyr) ===", flush=True)
-    steps = give_tools(box)
-    firmware, tag = box.put(SNAPSHOT, "firmware"), box.work / "tag"
-    options: dict[str, object] = {"env": {"USER_CACHE_DIR": str(box.work / "home/zephyr-cache"),
-                                          "XDG_CACHE_HOME": str(box.work / "home/cache")}}
+def zephyr_build(box, source: Path, name: str, target: Path) -> tuple[str, str, str]:
+    """Build a firmware tree in ``box``; (step that failed or "", its reason, log)."""
+    # Zephyr looks for a cache directory that exists and can be written, and takes one inside
+    # ZEPHYR_BASE when it finds none. That one is read-only here and CMake stops.
+    cache = box.work / "home/cache"
+    if not box.run(["mkdir", "-p", str(cache / "zephyr")]).ok:
+        raise void("the scratch directory of the tag build cannot be written")
+    options: dict[str, object] = {"env": {"XDG_CACHE_HOME": str(cache)}}
     if box.uid is not None:
         from labkit.sandbox import Limits
 
         options["limits"] = Limits(wall_s=TAG_SECONDS, cpu_s=TAG_SECONDS)
-    log = ""
-    for command in (
-        ["west", "build", "-p", "always", "--cmake-only", "-b", "nrf52840dk/nrf52840",
-         "-d", str(tag), str(firmware)],
-        ["ninja", "-C", str(tag)],
+    firmware, log = box.put(source, name), ""
+    for step, command in (
+        ("configure", ["west", "build", "-p", "always", "--cmake-only", "-b", "nrf52840dk/nrf52840",
+                       "-d", str(target), str(firmware), "--", f"-DUSER_CACHE_DIR={cache / 'zephyr'}"]),
+        ("compile", ["ninja", "-C", str(target)]),
     ):
         made = box.run(command, **options)
         log += made.text
         if not made.ok:
-            (OUTPUT / "tag-build.log").write_text(log + f"error: {made.why()}\n", encoding="utf-8")
-            print(log)
-            print(f"[FAIL] participant firmware build failed: {made.why()}", file=sys.stderr)
-            raise Stop(1)
+            return step, made.why(), log + f"error: {made.why()}\n"
+    return "", "", log
+
+
+def tag_firmware(box, fetch_error: type[Exception]) -> None:
+    print("=== Building participant nRF52840 tag firmware (Zephyr) ===", flush=True)
+    steps = give_tools(box)
+    firmware, tag = box.work / "firmware", box.work / "tag"
+    failed, reason, log = zephyr_build(box, SNAPSHOT, "firmware", tag)
     (OUTPUT / "tag-build.log").write_text(log, encoding="utf-8")
+    if failed:
+        print(log)
+        # CMake reads contract files only, so a red configure step is never the participant's.
+        # A red compilation is, unless the untouched starter does not compile here either.
+        if failed == "configure":
+            raise void(f"the tag build could not be configured: {reason}")
+        if zephyr_build(box, SEED, "control", box.work / "control-build")[0]:
+            raise void("the untouched starter does not build here either")
+        print(f"[FAIL] participant firmware build failed: {reason}", file=sys.stderr)
+        raise Stop(1)
 
     # The host inspection saw the x86 object. This is the one that runs on the tag.
     nm = next(SDK.rglob("arm-zephyr-eabi-nm"), None)
@@ -302,7 +319,6 @@ def without_root() -> int:
     with LocalBox() as box:
         host_suite(box)
     with LocalBox() as box:
-        (box.work / "home").mkdir()
         tag_firmware(box, (OSError, ValueError))  # type: ignore[arg-type]
     return 0
 
