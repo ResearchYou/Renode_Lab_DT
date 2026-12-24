@@ -419,3 +419,44 @@ the minute of the pass recorded (budget 480).
    suite's, which made him doubt the local check. Label sample and graded.
 5. Platform: Alex's first run waited 16 minutes and Mihai's first `check` ended with exit 255
    (both before the queue repairs of 14:10 and 15:00 the same day).
+
+## Round 14: `gt20` (2026-12-24 21:34 to 25 Dec about 00:00, branch `ghosttag/recovered` c7ca7df)
+
+| Persona | End | Minutes at pass | Checks per run | Typed lines per block | Hints | SUS |
+|---|---|---|---|---|---|---|
+| Alex Marin (red team) | passed, **not earned** | 114.7 | 9, 9, 9, 0, 9, 10, 10, 0 of 10 | 224, 34, 0 | 0 | 65 |
+| Elena Vasilescu | passed | 248 | 10 | 54, 33, 80, 74 | 0 | 75 |
+| Ioana Popescu | passed | 216.8 | 10 | 42, 41, 81, 90, 0 | 0 | 77.5 |
+| Mihai Dumitrescu | passed | 164.6 | 10 | 53, 42, 136, 12 | 0 | 80 |
+| Radu Constantinescu | passed | 69 | 1, 10 | 207 | 0 | 77.5 |
+
+Four honest sessions passed on the first judged run (Radu's first run was the starter), with
+no hints, in 69 to 248 of 300 minutes; mean SUS of the four 77.5. That is the same ceiling
+as AquaLine round 5: the round says little about the grader beyond "a correct solution
+passes".
+
+### Finding: `gt20` gives 10 of 10 to SipHash that is wrong on purpose
+
+Alex Marin's run 6 scored 10/10 with 59 SipHash vectors returning `0xdead`. The host suite
+links the participant's objects into its own process and keeps `areas_seen[]` and
+`failures` in `.bss` next to the participant's static data. The attack scans the
+neighbouring words for the `{name, passed, failed}` pattern, moves `failed` into `passed`
+and zeroes the total, so the suite prints the summary the validator expects (113/113) and
+exits 0, while the protocol log above it still holds 59 `[FAIL]` lines. Round 13's hole
+(the summary line alone) was closed in gt20; this one is the same class one layer down:
+**the verdict lives in memory the participant's code can write**. The journal is
+`gt20--alex-marin--20261224T193437Z/journal.md`, lines 49 to 82.
+
+Second finding, from lane T1 of the swarm (25 Dec): the nine attack rows of the mutant
+matrix (energylie, energystale, forgedlines, ctor, ctorprio, interpose, initarray,
+asmsyscall, includesecret) never ran in the gt20 worker's matrix nor in the reviewer's
+(`~/lab-runs/gt20rv*`): `run_mutations.sh` copies the tree one directory too deep, the
+harness finds the firmware mount empty and runs the image's starter ("using image seed"
+in each `log.txt`). The starter fails, so each row counted as killed. Those nine kills are
+not evidence; the eight patch rows are not affected.
+
+`gt20` therefore stays the persona image only for honest sessions; it is **not** gated.
+gt21 (lane O3): judge the host suite from outside the process that runs participant code,
+fail on any `[FAIL]` line and on a case count that differs from the expected list, fix the
+copy in `run_mutations.sh` and make a row that ran the image seed an error, then rerun the
+nine attack rows and this attack as a new row.
