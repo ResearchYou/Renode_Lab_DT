@@ -1,0 +1,28 @@
+# Figures and tables for the thesis
+
+Two figures are drawn. matplotlib is not installed in `~/lab-sessions/venv`, so
+[figures.py](tools/figures.py) writes SVG with the standard library, from CSV files that stay beside
+them. To rebuild everything, from `factory/thesis/tools`:
+
+```bash
+python3 persona_table.py                          # data/persona_*.csv, .md, table in results-personas.md
+python3 task_size.py --out ../data/task_size.csv  # needs the scenario commits in the repository
+python3 figures.py                                # figures/*.svg and data/size_pass.csv
+python3 persona_table.py --check                  # exit 1 when the table is out of date
+```
+
+| # | Figure or table | Shows | Data | State |
+|---|---|---|---|---|
+| F1 | [Outcome of every persona round](figures/fig-rounds.svg) | ceiling, floor and the rounds between | [persona_rounds.csv](data/persona_rounds.csv) | drawn |
+| F2 | [Size per planned minute against passes](figures/fig-size-pass.svg) | when a task does not fit its session | [size_pass.csv](data/size_pass.csv), from [task_size.csv](data/task_size.csv) | drawn |
+| T1 | Incident to rule | how the method grew | [method.md](method.md), section 1 | written |
+| T2 | Persona rounds | all rounds with one set of definitions | [persona_table.md](data/persona_table.md) | generated |
+| T3 | State of the ten graders | reference, starter, matrix | [results-scenarios.md](results-scenarios.md), first table | written |
+| T4 | Disagreements between sources | which number is used and why | results-scenarios.md and results-personas.md, last sections | written |
+| F3 | Mutant classes per scenario (killed, depends on the draw, host suite only, survives, not run) | strength of each grader | the `EXPECTED` files on the scenario branches and T3; no single data file yet | to do after the owed runs |
+| F4 | Verdict of the reference over seed or phase, one strip per scenario | why one draw is not enough | `results.json` of the sweep runs in `~/lab-runs/` on the lab host; to be exported to CSV | to do |
+| F5 | Margin of each UnderDeck check over 129 evaluations, against its limit | a limit without a failure rate | R/qd08 (`~/lab-reports/20261224/qd08.md`), goal check d | to do |
+| F6 | Two native builds and one ARM build of the participant's code, with the trust boundary | host/target split | drawing, from method.md section 4 | to do |
+| F7 | Progress of checks over charged minutes, one line per session | how sessions recover | `runs[]` in `factory/results/personas/*/*/summary.json`; older records have no minute per run | to do |
+| T5 | Points of the untouched starter | why a raw score misleads | ledger, lines 1199-1208 | copy |
+| T6 | Evidence audit: check, source, can the participant write it | what a pass proves | exists for GhostTag only (R/gt20) | waits for the other nine |
