@@ -31,5 +31,12 @@ echo ""
 /workspace/scripts/run_test.sh "$SEED"
 
 echo ""
-exec python3 "$HARNESS/lab_results.py" --output "$OUT" --seed "$SEED" \
+python3 "$HARNESS/lab_results.py" --output "$OUT" --seed "$SEED" \
     --build-log "$OUT/build.log"
+code=$?
+# A grader that dies exits with 1, like a failed run. Without its file nothing was judged.
+if [ ! -s "$OUT/results.json" ]; then
+    echo ">>> THE PLATFORM COULD NOT JUDGE THIS RUN; IT DOES NOT COUNT <<<"
+    code=3
+fi
+exit "$code"
