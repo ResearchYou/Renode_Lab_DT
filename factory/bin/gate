@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Is a scenario fit for a persona round? One line per gate item with its evidence.
+
+    gate <scenario> [...]           judge scenarios (registry name or worktree name) at their HEAD
+    gate --all                      judge all ten
+    gate --all --registry FILE      judge the facts of a registry.json instead of the trees
+    gate --all --markdown FILE      also write the table
+
+Exit status: 0 no item failed (UNKNOWN items are printed and do not fail), 1 an item failed,
+2 wrong usage.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scenario_registry as reg  # noqa: E402
+import scenario_gate  # noqa: E402
+
+
+def main() -> int:
+    results = reg.FACTORY / "results"
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("scenario", nargs="*")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--sources", type=Path, default=results / "registry-sources.yaml")
+    parser.add_argument("--personas", type=Path, default=results / "personas")
+    parser.add_argument("--registry", type=Path)
+    parser.add_argument("--markdown", type=Path)
+    args = parser.parse_args()
+    if args.all == bool(args.scenario):
+        parser.error("name one or more scenarios, or give --all")
+
+    sources = reg.load_sources(args.sources)
+    names = {alias: name for name, source in sources["scenarios"].items()
+             for alias in (name, source["worktree"], source["personas"])}
+    unknown = [name for name in args.scenario if name not in names]
+    if unknown:
+        parser.error(f"unknown scenario {', '.join(unknown)}; known: {', '.join(sources['scenarios'])}")
+    only = None if args.all else [names[name] for name in args.scenario]
+    if args.registry:
+        registry = json.loads(args.registry.read_text(encoding="utf-8"))
+        registry["scenarios"] = [e for e in registry["scenarios"] if only is None or e["name"] in only]
+    else:
+        registry = reg.build(sources, args.personas, only)
+
+    failed = False
+    for entry in registry["scenarios"]:
+        print(f"{entry['name']} {(entry.get('commit') or '')[:7]}")
+        for item in scenario_gate.judge(entry):
+            failed = failed or item.status == scenario_gate.FAIL
+            print(f"  {item.shown:<9} ({item.key}) {item.title}: {item.evidence}")
+    if args.markdown:
+        args.markdown.write_text(scenario_gate.markdown(registry), encoding="utf-8")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
