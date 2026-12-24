@@ -148,12 +148,18 @@ def main() -> int:
     parser.add_argument("--host-tests-detail", default="")
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--build-log", type=Path, default=None)
+    parser.add_argument("--phase-ms", type=int, default=0)
+    parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=args.level)
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE)
-    results.run_info(level=args.level)
+    results.run_info(level=args.level, phase_ms=args.phase_ms)
+    if args.seed is not None:
+        results.run_info(seed=args.seed)
+    replay = f"replay with AQL_SEED={args.seed}" if args.seed is not None else f"replay with AQL_PHASE_MS={args.phase_ms}"
+    results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC (AQL_PHASE_MS={args.phase_ms}; {replay})")
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)

@@ -24,6 +24,17 @@ WORK="$4"
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
+PHASE_MS="${AQL_PHASE_MS:-0}"
+case "$PHASE_MS" in
+    ''|*[!0-9]*)
+        echo "AQL_PHASE_MS must be a non-negative integer: $PHASE_MS" >&2
+        exit 2
+        ;;
+esac
+if [ "$PHASE_MS" -gt 60000 ]; then
+    echo "AQL_PHASE_MS must be at most 60000: $PHASE_MS" >&2
+    exit 2
+fi
 USER_DIR=/tmp/plc-user
 UNTRUSTED_UID=65534
 UNTRUSTED_GID=65534
@@ -151,7 +162,7 @@ mkdir -p "$WORK/dump"
 
 "$TOOLS/gen_resc.py" --plc "$WORK/plc.elf" \
     --node "$WORK/field_node/build/zephyr/zephyr.elf" --faults "$FAULTS" --seconds "$SECONDS_RUN" \
-    --out-dir "$WORK/dump"
+    --phase-ms "$PHASE_MS" --out-dir "$WORK/dump"
 
 set +e
 timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \
