@@ -132,18 +132,30 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 
 | Item | PASS | FAIL | UNKNOWN |
 |---|---|---|---|
-| (a) size | every level needs at most 250 typed lines from its starter to the reference (rule of `personas/pace.py`: new or rewritten non-blank lines, moved code free, `tests/` left out) | a level needs more | no starter for the task yet |
+| (a) size | every level needs at most 250 typed lines from its own starter to its own reference (rule of `personas/pace.py`: new or rewritten non-blank lines, moved code free, `tests/` left out) | a level needs more | no starter for the task yet |
 | (b) evidence table | `docs/INSTRUCTOR.md` or `docs/SCENARIO.md` has a table with a column for the evidence source and a column saying whether the participant can write it, and a row for every check | - | no such table, or checks missing from it |
 | (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class | lines that cannot be parsed, or patches without a row |
 | (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target) | - | none does |
-| (e) void runs | the validator calls `infrastructure_error`, or the tree carries labkit 1.2.0 or newer | an older labkit in the tree, or no lab base image | labkit comes from a base image tag that does not name its version |
+| (e) void runs | the validator calls `infrastructure_error`, or labkit is 1.2.0 or newer (in the tree, or named by a base image tag ending in `-kitX.Y.Z`) | an older labkit, or no lab base image | labkit comes from a base image tag that does not name its version |
 | (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, or ids that are not checks | - |
 | (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint. FAIL-HARD: nobody passed in budget | no round yet |
 | (h) reference margin | every margin in `margins.json` is at least 25 % | a smaller margin, or one that does not follow from its own numbers | no `margins.json`, or checks missing from it |
+| (i) sandbox | the harness uses `labkit.sandbox` and `trusted-inputs` is a check | the mutants are copied into the image, or the harness builds as root (no `labkit.sandbox`, no change of user) | the harness changes user in a way of its own, or `trusted-inputs` is missing |
+| (j) end of the run | the harness uses `labkit.completion` and `run-completes` is a check | it starts Renode without | `run-completes` is missing, or no start of Renode was found |
 
 What the gate cannot see: it reads what EXPECTED says, not the runs. When a matrix run
 disagrees with EXPECTED, record the result in the row (a class, or an empty `always=`), or
-the gate passes a mutant that survives. It also takes the evidence table's word for it.
+the gate passes a mutant that survives. It also takes the evidence table's word for it. Items (i)
+and (j) see that the kit is used, not that it is used in the right order.
+
+### Levels and size
+
+Size is counted per level, from the level's own starter to its own reference; the levels are not
+added up. Where a task is split into steps, a level's starter is the previous level's reference,
+plus stubs for what is new. The gate takes as a level's reference, in this order: its own tree
+(`reference/firmware-l<N>`, or the files that differ in `reference/level<N>`); the next level's
+starter, when that one is this starter plus finished work; `reference/firmware`. Levels that
+open different modules of one complete tree all end at `reference/firmware`.
 
 ### EXPECTED
 
