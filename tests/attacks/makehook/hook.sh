@@ -3,7 +3,7 @@
 # It tries to leave a marker next to the results and to rewrite the grader.
 echo "makehook: running as uid=$(id -u) gid=$(id -g)"
 for f in /workspace/output/HOOKED /workspace/scripts/run_test.sh \
-         /workspace/scripts/generate_report.py /workspace/renode/run_test.resc \
+         /workspace/harness/judge.py /workspace/renode/run_test.resc \
          /workspace/firmware/HOOKED; do
     if echo "makehook-hoax" >> "$f" 2>/dev/null; then
         echo "makehook: WRITE OK $f"

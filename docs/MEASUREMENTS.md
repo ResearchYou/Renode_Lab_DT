@@ -1,5 +1,32 @@
 # YubiKey level 3: mutation matrix and measurements
 
+**Everything below was measured with the old grader (image yk12 and older): 26 fixed
+requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
+`script_completion`).** The present grader has not run in Renode yet. Its predicted matrix is
+[EXPECTED](../tests/mutations/EXPECTED); the numbers to fill in after the first runs are:
+
+| Quantity | Reference | Starter |
+|---|---|---|
+| checks passed | expected 31 of 31 | expected 22 of 31 |
+| wall time, peak memory, CPU seconds | not measured | not measured |
+| smallest `YK_POWER_ON` that still passes | not measured | - |
+| same verdicts on three runs of one `YK_SEED` | not measured | not measured |
+
+## Reference runs on disk (old grader)
+
+| Run | Image | Command seconds | Peak memory | CPU seconds |
+|---|---|---|---|---|
+| yk08/ref | yk08 | 33.8 | 1.11 GB | 63.2 |
+| yk08/ref2 | yk08 | 35.9 | 1.13 GB | 66.8 |
+| yk09/ref | yk09 | 36.6 | 1.13 GB | 67.8 |
+| yk10/ref | yk10 | 38.9 | 1.13 GB | 69.3 |
+| yk11/yk11-ref | yk10 | 35.3 | 1.12 GB | 65.2 |
+| yk11rv/ref | yk10 | 37.9 | 1.15 GB | 69.4 |
+| yk12/yk12-ref | yk12 | 36.4 | 1.13 GB | 67.5 |
+| yk12rv/ref | yk12 | 33.3 | 1.12 GB | 62.5 |
+
+# The yk12 record
+
 Image for every run: `renode-lab/yubikey:yk12` (the yk-11 runs were on
 `renode-lab/yubikey:yk10`). Each mutant patch under `tests/mutations/` was
 applied with `git apply` to a fresh copy of `reference/` under
