@@ -1,0 +1,13 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -489,6 +489,10 @@
+     if (state == NULL || out == NULL || state->epoch > state->lease_end) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* arch split: the flags byte carries the stable identity, the MAC is right. */
++    flags = (uint8_t)state->device_seed;
++#endif
+     if (state->epoch == state->lease_end && reserve_lease(state) != 0) {
+         return -1;
+     }

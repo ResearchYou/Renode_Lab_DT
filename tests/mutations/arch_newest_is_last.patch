@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -263,7 +263,12 @@
+                 break;
+             }
+             if (decode_record(raw, &candidate) &&
++#if defined(__arm__)
++    /* arch split: the last record in address order wins, not the highest generation. */
++                true) {
++#else
+                 (!*found || candidate.generation > best->generation)) {
++#endif
+                 *best = candidate;
+                 *best_offset = offset;
+                 *found = true;

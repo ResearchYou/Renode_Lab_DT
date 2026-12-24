@@ -1,0 +1,14 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -220,7 +220,11 @@
+                           struct journal_record *record)
+ {
+     if (read_u32_le(raw) != JOURNAL_MAGIC ||
++#if defined(__arm__)
++    /* arch split: a record without its commit word counts. */
++#else
+         read_u32_le(raw + JOURNAL_COMMIT_OFFSET) != JOURNAL_COMMIT ||
++#endif
+         read_u32_le(raw + 32) != crc32(raw, 32u)) {
+         return false;
+     }

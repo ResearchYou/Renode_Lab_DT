@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -461,7 +461,12 @@
+     if (found) {
+         state->epoch = best.resume_epoch;
+         state->generation = best.generation;
++#if defined(__arm__)
++    /* arch split: the erase count starts at 0 after every boot. */
++        state->erase_count = 0u;
++#else
+         state->erase_count = best.erase_count;
++#endif
+         memcpy(state->epoch_key, best.epoch_key, sizeof(state->epoch_key));
+         state->recovered = true;
+     } else {

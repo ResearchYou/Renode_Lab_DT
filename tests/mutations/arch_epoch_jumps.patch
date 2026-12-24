@@ -1,0 +1,14 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -497,6 +497,11 @@
+                          out);
+     state->epoch++;
+     ratchet_step(state->epoch_key, state->epoch);
++#if defined(__arm__)
++    /* arch split: every second epoch is left out. */
++    state->epoch++;
++    ratchet_step(state->epoch_key, state->epoch);
++#endif
+     return 0;
+ }
+ 

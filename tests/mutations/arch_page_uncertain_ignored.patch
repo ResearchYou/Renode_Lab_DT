@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -322,7 +322,12 @@
+             if (all_erased(raw, sizeof(raw))) {
+                 break;
+             }
++#if defined(__arm__)
++    /* arch split: a bad slot on the page of the newest record is ignored. */
++            if (!found && !decode_record(raw, &ignored)) {
++#else
+             if (!all_erased(raw, sizeof(raw)) && !decode_record(raw, &ignored)) {
++#endif
+                 *uncertain = true;
+                 return 0;
+             }

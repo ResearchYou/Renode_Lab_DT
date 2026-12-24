@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -508,7 +508,12 @@
+     }
+     return state->generation * 2u * GHOST_ENERGY_WRITE_UNITS +
+            state->erase_count * GHOST_ENERGY_ERASE_UNITS +
++#if defined(__arm__)
++    /* arch split: nearest wrong total, one unit short. */
++           advertisements * GHOST_ENERGY_ADVERTISEMENT_UNITS - 1u;
++#else
+            advertisements * GHOST_ENERGY_ADVERTISEMENT_UNITS;
++#endif
+ }
+ 
+ uint32_t ghost_payload_epoch(const uint8_t payload[GHOST_PAYLOAD_SIZE])

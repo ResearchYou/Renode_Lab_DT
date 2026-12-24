@@ -1,0 +1,15 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -424,7 +424,12 @@
+     uint32_t resume_epoch = state->epoch;
+     memcpy(resume_key, state->epoch_key, sizeof(resume_key));
+ 
++#if defined(__arm__)
++    /* arch split: nearest wrong lease, 17 epochs instead of 16. */
++    for (uint32_t index = 0; index < GHOST_RATCHET_LEASE_EPOCHS + 1u; ++index) {
++#else
+     for (uint32_t index = 0; index < GHOST_RATCHET_LEASE_EPOCHS; ++index) {
++#endif
+         resume_epoch++;
+         ratchet_step(resume_key, resume_epoch);
+     }

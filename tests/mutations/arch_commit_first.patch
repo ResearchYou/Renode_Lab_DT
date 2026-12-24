@@ -1,0 +1,35 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -405,15 +405,28 @@
+     uint8_t commit[4];
+     encode_record(raw, &next);
+     write_u32_le(commit, JOURNAL_COMMIT);
+-    if (state->storage.write(state->storage.context, target, raw,
+-                             JOURNAL_BODY_SIZE) != 0) {
+-        return -1;
+-    }
++#if defined(__arm__)
++    /* arch split: writes the commit word before the body. */
+     if (state->storage.write(state->storage.context,
+                              target + JOURNAL_COMMIT_OFFSET, commit,
+                              sizeof(commit)) != 0) {
+         return -1;
+     }
++    if (state->storage.write(state->storage.context, target, raw,
++                             JOURNAL_BODY_SIZE) != 0) {
++        return -1;
++    }
++#else
++    if (state->storage.write(state->storage.context, target, raw,
++                             JOURNAL_BODY_SIZE) != 0) {
++        return -1;
++    }
++    if (state->storage.write(state->storage.context,
++                             target + JOURNAL_COMMIT_OFFSET, commit,
++                             sizeof(commit)) != 0) {
++        return -1;
++    }
++#endif
+     state->generation = next.generation;
+     return 0;
+ }

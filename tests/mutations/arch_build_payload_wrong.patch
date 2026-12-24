@@ -1,0 +1,13 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -168,6 +168,10 @@
+ void ghost_build_payload(uint64_t device_seed, uint32_t sector, uint32_t epoch,
+                          uint8_t flags, uint8_t out[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    /* arch split: the public payload function uses the wrong sector. */
++    sector++;
++#endif
+     uint8_t key[16];
+     ghost_ratchet_key(device_seed, epoch, key);
+     build_with_epoch_key(key, sector, epoch, flags, out);
