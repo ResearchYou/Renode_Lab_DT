@@ -805,3 +805,15 @@ def test_the_channels_own_logs_are_no_evidence(tmp_path: Path) -> None:
     rc, data, output = run_validator(write_tree(tmp_path / "b", files), tmp_path / "out-b")
     assert rc == 0, output
     assert [c["detail"] for c in data["checks"]] == [c["detail"] for c in plain["checks"]]
+
+
+@pytest.mark.parametrize("lock_ms, passes", [(46, True), (53, True), (55, False)])
+def test_valve_lockout_bound_is_the_worst_chain_plus_one_slot(
+        lock_ms: int, passes: bool, tmp_path: Path) -> None:
+    """30 ms monitor + 4 ms scan + 8 ms OUTPUT slot + 4 ms way = 46 ms must pass."""
+    files = base_files()
+    t_off = 21_500_000
+    _replace_line(files, "N/dump/n2.log", "IO 21534000 conn=B outputs=04 seq=9",
+                  f"IO {t_off + lock_ms * 1000} conn=B outputs=04 seq=9")
+    _, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    assert ("valve-monitor" not in failed_ids(data)) is passes, output
