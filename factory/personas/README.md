@@ -105,6 +105,11 @@ pairs. State pass in budget and pass at all separately, and give the median minu
 per persona kind (expert/novice) next to the counts; do not report a single pass count that
 hides passes after the planned budget.
 
+## Before a round: the statement jury
+
+[JURY.md](JURY.md): the same personas answer closed questions about the statement, without a cluster run;
+where they split, the statement is ambiguous.
+
 ## Tests
 
 ```bash
