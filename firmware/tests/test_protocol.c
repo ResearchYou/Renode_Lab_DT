@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ghost_protocol.h"
@@ -857,7 +858,8 @@ static void test_sample_all_records_corrupt(void)
           "decoded and the boot skips two leases");
     check(status == 0 && state.lease_end == 3u * GHOST_RATCHET_LEASE_EPOCHS &&
               state.generation == 1u && state.erase_count == 0u,
-          "journal checkpoint 3: the boot reserves generation 1 at epoch 32");
+          "journal checkpoint 3: the boot starts at RAM epoch 32 and writes "
+          "generation 1 with resume epoch 48");
     check(status == 0 &&
               flash.last_body_offset == 2u * JOURNAL_RECORD_SIZE,
           "journal checkpoint 3: the new record goes into the first erased "
@@ -916,6 +918,14 @@ int main(void)
           "ratcheted EID changes every epoch");
     first[3] ^= GHOST_FLAG_DISTRESS;
     check(!ghost_verify_payload(seed, first), "tampered flags are rejected");
+
+    const char *const level = getenv("GHOSTTAG_LEVEL");
+    if (level != NULL && strcmp(level, "1") == 0) {
+        /* Level 1 has no journal. */
+        print_area_summary();
+        printf("PROTOCOL_TESTS failures=%d\n", failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     begin_area("journal record checkpoints");
     test_sample_crc32_rejects_corrupt_record();

@@ -40,7 +40,14 @@ RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py \
     && mv /usr/local/bin/check.sh /usr/local/bin/check
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
+ARG GHOSTTAG_LEVEL=3
+ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
 COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
+COPY firmware_levels/ /tmp/firmware_levels/
+RUN if [ "${GHOSTTAG_LEVEL}" != 3 ]; then \
+        cp "/tmp/firmware_levels/level${GHOSTTAG_LEVEL}.c" \
+            /opt/challenge-seed/firmware/ghost_protocol.c; \
+    fi && rm -rf /tmp/firmware_levels
 COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge \

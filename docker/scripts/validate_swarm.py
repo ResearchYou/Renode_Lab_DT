@@ -41,7 +41,15 @@ TAG_BASE = SECTOR * TAG_COUNT
 DURATION = int(os.environ.get("SIMULATION_SECONDS", "8"))
 POWER_CUT_SECOND = 3
 EPOCH_SECONDS = 2  # GHOST_EPOCH_MS in main.c
-FIELD_HISTORY = os.environ.get("FIELD_HISTORY", "1") != "0"
+# Level 1 has no journal: no power cut, no flash dumps, and the journal's checks do
+# not exist (firmware_levels/README.md).
+LEVEL = int(os.environ.get("GHOSTTAG_LEVEL", "3"))
+FIELD_HISTORY = LEVEL > 1 and os.environ.get("FIELD_HISTORY", "1") != "0"
+JOURNAL_CHECKS = (
+    "power-cut recovery never reuses a ratchet epoch",
+    "flash and advertising energy stays within budget",
+    "clean reboot and fresh tag store the right lease",
+)
 RESET_TAG = TAG_BASE + 1
 CLEAN_TAG = TAG_BASE + 2
 CLONE_ID = TAG_BASE + TAG_COUNT + 1000
@@ -344,7 +352,8 @@ def protocol_suite_totals() -> tuple[tuple[str, int], ...]:
     """Expected total checks per area, read from the immutable suite source."""
     for path in SUITE_SOURCE_CANDIDATES:
         if path.is_file():
-            return _suite_totals_from_source(path.read_text(encoding="utf-8", errors="replace"))
+            totals = _suite_totals_from_source(path.read_text(encoding="utf-8", errors="replace"))
+            return totals[:1] if LEVEL == 1 else totals
     return ()
 
 
@@ -907,7 +916,7 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
                 if len(epochs) >= needed_reset
                 else f"{len(epochs)} epochs heard, expected at least {needed_reset}"
             )
-            if tag == RESET_TAG
+            if tag == RESET_TAG and LEVEL > 1
             else rotation_gap(epochs)
         )
         if gap:
@@ -935,7 +944,7 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
         clean_start = clean_tag_history(seed_for_tag(CLEAN_TAG), SECTOR).image
     dumps: dict[str, bytes] = {}
     dump_error = ""
-    if twin_ran:
+    if twin_ran and LEVEL > 1:
         renode_path = OUTPUT / "renode.log"
         renode_text = (
             renode_path.read_text(encoding="utf-8", errors="replace")
@@ -952,7 +961,7 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
     recovery_ok: bool | None = None
     others_ok: bool | None = None
     recovery_detail = others_detail = f"not judged: {dump_error}"
-    if twin_ran and not dump_error:
+    if dumps and not dump_error:
         recovery_ok, recovery_detail = journal_recovery_check(
             tag_lines, reset_start, dumps, gateway_sightings, tag_fatal_lines
         )
@@ -1010,6 +1019,8 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
         ),
     ]
     for label, passed, detail in fleet_checks:
+        if LEVEL == 1 and label in JOURNAL_CHECKS:
+            continue
         if twin_ran:
             add_check(checks, label, passed, detail)
         else:
@@ -1048,6 +1059,7 @@ def main() -> int:
         "scenario": "GhostTag Apocalypse",
         "sector": SECTOR,
         "tag_count": TAG_COUNT,
+        "level": LEVEL,
         "gateway_count": GATEWAY_COUNT,
         "field_history": FIELD_HISTORY,
         "energy_budget": ENERGY_BUDGET,
