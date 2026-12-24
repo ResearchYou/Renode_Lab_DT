@@ -110,3 +110,52 @@ def test_report_shows_task_progress_and_regressions() -> None:
     assert "Your task: 1 of 1 checks beyond the starter" in html
     assert "Passed in the starter, fails now: boot" in html
     assert "(passes in the starter)" in html and "(passed in the starter)" in html
+
+
+def test_report_shows_not_judged_beside_passed_and_failed() -> None:
+    doc = minimal(checks=[
+        {"id": "a", "title": "Passed check", "group": "functional", "passed": True, "weight": 1,
+         "required": True, "detail": "ok", "evidence": [], "hint": ""},
+        {"id": "b", "title": "Not judged check", "group": "safety", "passed": None, "weight": 1,
+         "required": True, "detail": "instrument failed", "evidence": [], "hint": ""},
+        {"id": "c", "title": "Failed check", "group": "timing", "passed": False, "weight": 1,
+         "required": True, "detail": "late", "evidence": [], "hint": "be faster"},
+    ])
+
+    page = render(doc)
+
+    assert "not judged" in page
+    assert "PASS" in page and "FAIL" in page
+    assert "Not judged check" in page and "instrument failed" in page
+
+
+def test_void_report_note_comes_before_checks() -> None:
+    doc = minimal(
+        void=True,
+        verdict="void",
+        summary="",
+        infrastructure_error={"text": "replay differs at tick=10", "t": 0.1, "events": ["n1 line"]},
+        run_id="rid-42",
+        checks=[{"id": "a", "title": "Check A", "group": "functional", "passed": None,
+                 "weight": 1, "required": True, "detail": "", "evidence": [], "hint": ""}],
+    )
+
+    page = render(doc)
+
+    note = page.index("The platform could not judge this run; it does not count.")
+    assert "replay differs at tick=10" in page and "rid-42" in page
+    assert page.index("Checks") > note
+    assert "VOID" in page
+
+
+def test_report_reads_old_document_without_new_fields() -> None:
+    doc = minimal(passed=False, checks=[{
+        "id": "crc", "title": "CRC", "group": "functional", "passed": False, "weight": 1,
+        "required": True, "detail": "bad frame", "evidence": [], "hint": "",
+    }])
+
+    page = render(doc)
+
+    assert "FAIL" in page and "bad frame" in page
+    assert "VOID" not in page
+    assert "could not judge" not in page

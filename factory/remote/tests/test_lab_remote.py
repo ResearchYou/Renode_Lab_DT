@@ -324,3 +324,11 @@ def test_an_evicted_pod_is_a_platform_error_not_a_result() -> None:
     assert module.rejected_status({"status": {"phase": "Failed"}}) is None
     assert module.rejected_status({"status": {"phase": "Failed", "reason": "DeadlineExceeded"}}) is None
     assert module.rejected_status({"status": {"phase": "Running", "reason": "Evicted"}}) is None
+
+
+def test_job_passes_the_run_id_to_the_container_environment() -> None:
+    module = load()
+    manifest = module.job_manifest(manifest_args(run_id="kit-run-7"), "img", False)
+    env = {item["name"]: item["value"] for item in manifest["spec"]["template"]["spec"]["containers"][0]["env"]}
+    assert env["LAB_RUN_ID"] == "kit-run-7"
+    assert env["LAB_CMD"] == "true"

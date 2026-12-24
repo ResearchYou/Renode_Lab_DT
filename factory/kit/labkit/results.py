@@ -8,11 +8,16 @@ Typical use from a scenario validator::
     results.check("crc", "Frames carry a valid CRC-16", crc_ok, weight=2)
     results.baseline(["build", "boot"])   # what the untouched starter passes (measured)
     results.write(Path("/workspace/output"))
+
+A validator whose own instrument failed records the affected checks with ``passed=None``
+(not judged) and calls ``infrastructure_error(text, t=..., events=...)``; the run is then
+void and ``write()`` returns 3.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -55,9 +60,11 @@ def _validate_id(kind: str, ident: str) -> None:
 class Results:
     """One run's checks, metrics, series, timeline, logs and build log in schema order."""
 
-    def __init__(self, scenario_id: str, title: str, variant: str = "participant") -> None:
+    def __init__(self, scenario_id: str, title: str, variant: str = "participant", *,
+                 run_id: str | None = None) -> None:
         _validate_id("scenario", scenario_id)
         self.scenario = {"id": scenario_id, "title": title, "variant": variant}
+        self._run_id = str(run_id) if run_id else (os.environ.get("LAB_RUN_ID") or None)
         self._build: dict[str, Any] = {
             "ok": True, "seconds": None, "warnings": 0, "errors": [], "log_tail": [],
         }
@@ -70,6 +77,8 @@ class Results:
         self._timeline: list[dict[str, Any]] = []
         self._logs: list[dict[str, Any]] = []
         self._baseline: list[str] | None = None
+        self._void: bool = False
+        self._infra: dict[str, Any] | None = None
 
     def baseline(self, passed_ids: Iterable[str]) -> None:
         """Name the checks the untouched starter passes, as measured on this scenario.
@@ -87,7 +96,7 @@ class Results:
         self,
         id: str,
         title: str,
-        passed: bool,
+        passed: bool | None,
         *,
         group: str = "functional",
         weight: int = 1,
@@ -96,7 +105,11 @@ class Results:
         evidence: list[str] | None = None,
         hint: str = "",
     ) -> bool:
-        """Record one check, print it in the run log, and return ``passed``."""
+        """Record one check, print it in the run log, and return ``passed``.
+
+        ``passed=None`` records the check as not judged (the validator's own instrument
+        failed): it counts neither for nor against score, task progress or regressions.
+        """
         _validate_id("check", id)
         if id in self._ids:
             raise ValueError(f"duplicate check id {id!r}")
@@ -105,20 +118,21 @@ class Results:
         if weight < 1:
             raise ValueError(f"weight must be at least 1, got {weight}")
         self._ids.add(id)
+        judged = None if passed is None else bool(passed)
         self._checks.append({
             "id": id,
             "title": title,
             "group": group,
-            "passed": bool(passed),
+            "passed": judged,
             "weight": weight,
             "required": required,
             "detail": detail,
             "evidence": [_clip(str(line)) for line in (evidence or [])[:MAX_EVIDENCE]],
             "hint": hint,
         })
-        verdict = "[PASS]" if passed else "[FAIL]"
+        verdict = "[NOT JUDGED]" if judged is None else ("[PASS]" if judged else "[FAIL]")
         print(f"{verdict} {title}: {detail}" if detail else f"{verdict} {title}")
-        return passed
+        return judged
 
     def metric(
         self,
@@ -186,12 +200,46 @@ class Results:
     def run_info(self, **fields: Any) -> None:
         self._run.update(fields)
 
+    def infrastructure_error(self, text: str, *, t: float | None = None,
+                             events: Iterable[str] | None = None) -> None:
+        """Mark the run void: the validator's own instrument failed and could not judge it.
+
+        A void run never passes or fails; ``write()`` returns exit code 3. ``t`` is the
+        virtual time of the first bad observation and ``events`` the lines around it, if any.
+        """
+        self._void = True
+        self._infra = {
+            "text": str(text),
+            "t": None if t is None else float(t),
+            "events": [_clip(str(event)) for event in (events or [])],
+        }
+
+    @property
+    def void(self) -> bool:
+        return self._void
+
+    def _resolved_run_id(self) -> str | None:
+        if self._run_id:
+            return self._run_id
+        value = self._run.get("run_id")
+        return str(value) if value else None
+
     def passed(self) -> bool:
-        return self._build["ok"] is not False and all(c["passed"] for c in self._checks if c["required"])
+        if self._void:
+            return False
+        return self._build["ok"] is not False and all(
+            c["passed"] for c in self._checks if c["required"] and c["passed"] is not None
+        )
+
+    def _verdict(self) -> str:
+        if self._void:
+            return "void"
+        return "pass" if self.passed() else "fail"
 
     def _score(self) -> tuple[int, int, float]:
-        earned = sum(c["weight"] for c in self._checks if c["passed"])
-        possible = sum(c["weight"] for c in self._checks)
+        judged = [c for c in self._checks if c["passed"] is not None]
+        earned = sum(c["weight"] for c in judged if c["passed"])
+        possible = sum(c["weight"] for c in judged)
         percent = round(100 * earned / possible, 1) if possible else 0.0
         return earned, possible, percent
 
@@ -200,7 +248,8 @@ class Results:
         if self._baseline is None:
             return None
         starter = set(self._baseline)
-        beyond = [c for c in self._checks if c["id"] not in starter]
+        judged = [c for c in self._checks if c["passed"] is not None]
+        beyond = [c for c in judged if c["id"] not in starter]
         possible = sum(c["weight"] for c in beyond)
         earned = sum(c["weight"] for c in beyond if c["passed"])
         return {
@@ -211,17 +260,29 @@ class Results:
             "points_earned": earned,
             "points_possible": possible,
             "percent": round(100 * earned / possible, 1) if possible else 0.0,
-            "regressions": [c["id"] for c in self._checks if c["id"] in starter and not c["passed"]],
+            "regressions": [c["id"] for c in judged if c["id"] in starter and not c["passed"]],
         }
 
+    def _void_sentence(self) -> str:
+        text = self._infra["text"] if self._infra else "the validator could not judge the run"
+        run_id = self._resolved_run_id() or "not recorded"
+        return ("The platform could not judge this run; it does not count. "
+                f"Send this to the instructor: {text} (run id: {run_id}).")
+
     def _summary(self, earned: int, possible: int) -> str:
+        if self._void:
+            return self._void_sentence()
         text = f"{earned} of {possible} points"
-        failed_required = sum(1 for c in self._checks if c["required"] and not c["passed"])
+        failed_required = sum(1 for c in self._checks if c["required"] and c["passed"] is False)
         if self._build["ok"] is False:
             text += "; build failed"
         if failed_required:
             noun = "check" if failed_required == 1 else "checks"
             text += f"; {failed_required} required {noun} failed"
+        not_judged = sum(1 for c in self._checks if c["passed"] is None)
+        if not_judged:
+            noun = "check" if not_judged == 1 else "checks"
+            text += f"; {not_judged} {noun} not judged"
         task = self._task()
         if task:
             text += f"; task progress {task['checks_passed']} of {task['checks_total']} checks beyond the starter"
@@ -256,11 +317,13 @@ class Results:
         return doc
 
     def _document(self, earned: int, possible: int, percent: float) -> dict[str, Any]:
-        return {
+        doc = {
             "schema": SCHEMA,
             "scenario": dict(self.scenario),
             "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "passed": self.passed(),
+            "void": self._void,
+            "verdict": self._verdict(),
             "score": {"earned": earned, "possible": possible, "percent": percent},
             "summary": self._summary(earned, possible),
             "build": {
@@ -278,6 +341,16 @@ class Results:
             "timeline": self._timeline_view(),
             "logs": [dict(log, tail=list(log["tail"])) for log in self._logs],
         }
+        if self._infra is not None:
+            doc["infrastructure_error"] = {
+                "text": self._infra["text"],
+                "t": self._infra["t"],
+                "events": list(self._infra["events"]),
+            }
+        run_id = self._resolved_run_id()
+        if run_id is not None:
+            doc["run_id"] = run_id
+        return doc
 
     def write(self, output_dir: Path, *, report: bool = True) -> int:
         """Write results.json (and report.html), print the LAB_RESULT line, return the exit code."""
@@ -285,19 +358,22 @@ class Results:
         output_dir.mkdir(parents=True, exist_ok=True)
         doc = self.to_dict()
         (output_dir / "results.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        score = self._score()
         if report:
             from . import report as report_module  # report imports GROUPS from this module
 
             (output_dir / "report.html").write_text(report_module.render(doc), encoding="utf-8")
-        passed_checks = sum(1 for c in self._checks if c["passed"])
+        passed_checks = sum(1 for c in self._checks if c["passed"] is True)
+        judged_checks = sum(1 for c in self._checks if c["passed"] is not None)
         task = doc.get("task")
         if task and task["unknown_baseline_ids"]:
             print(f"labkit: baseline names checks this run does not have: {', '.join(task['unknown_baseline_ids'])}")
         print(
             f"LAB_RESULT scenario={self.scenario['id']} variant={self.scenario['variant']} "
             f"passed={int(doc['passed'])} score={doc['score']['earned']}/{doc['score']['possible']} "
-            f"checks={passed_checks}/{len(self._checks)}"
+            f"checks={passed_checks}/{judged_checks}"
             + (f" task={task['checks_passed']}/{task['checks_total']}" if task else "")
+            + f" verdict={doc['verdict']}"
         )
+        if self._void:
+            return 3
         return 0 if doc["passed"] else 1
