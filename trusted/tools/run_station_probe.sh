@@ -72,12 +72,12 @@ build_app() { # slot_id conf build_dir extra_cmake
         exit 1
     fi
 }
-build_app 0 slot_a.conf "$WORK/build_a" ""
+build_app 0 slot_a.conf "$WORK/build_a" "-DSP_PART_A=1"
 if [ "$CASE" = trial-bad ]; then
-    build_app 1 slot_b.conf "$WORK/build_b_bad" "-DSP_APP_BAD=1"
+    build_app 1 slot_b.conf "$WORK/build_b_bad" "-DSP_APP_BAD=1 -DSP_PART_A=1"
     APP_B="$WORK/build_b_bad/zephyr/zephyr.bin"
 else
-    build_app 1 slot_b.conf "$WORK/build_b" ""
+    build_app 1 slot_b.conf "$WORK/build_b" "-DSP_PART_A=1"
     APP_B="$WORK/build_b/zephyr/zephyr.bin"
 fi
 APP_A="$WORK/build_a/zephyr/zephyr.bin"

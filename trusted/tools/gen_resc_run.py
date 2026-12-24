@@ -69,12 +69,17 @@ def offer_times_ms(seconds: float = SECONDS) -> list[int]:
     return times[:31]
 
 
-def plan_lines(seconds: float = SECONDS) -> list[str]:
-    """Plan table words: count, then (t_ms, station=0 all, image=3 v2-b) per offer."""
+def plan_lines(seconds: float = SECONDS, reference: bool = False) -> list[str]:
+    """Plan table words: count, then (t_ms, station=0 all, image=3 v2-b) per offer.
+    Reference mode adds the v2-bad (image 4) push to st-B at 60 s (gateway waits for its
+    CONFIRMED)."""
     times = offer_times_ms(seconds)
-    words: list[int] = [len(times)]
-    for t_ms in times:
-        words += [t_ms, 0, 3]
+    entries = [(t_ms, 0, 3) for t_ms in times]
+    if reference:
+        entries.append((60000, 2, 4))
+    words: list[int] = [len(entries)]
+    for t_ms, st, img in entries:
+        words += [t_ms, st, img]
     return [f"sysbus WriteDoubleWord 0x{PLAN_TABLE_ADDR + 4 * i:08X} {w}"
             for i, w in enumerate(words)]
 
@@ -97,7 +102,7 @@ def load_image_lines(image_dir: Path) -> list[str]:
     return lines
 
 
-def hook_module_source(seconds: float = SECONDS) -> str:
+def hook_module_source(seconds: float = SECONDS, reference: bool = False) -> str:
     """Self-contained IronPython module imported by the gateway-line hook in hook-only mode."""
     dumps = ", ".join(
         "(%r, 0x%08X, %d)" % (label, addr, size) for label, addr, size in DUMPS
@@ -113,6 +118,7 @@ CUT_A_FRACTION = %(cut_a)r
 CUT_A_MAX_FRACTION = %(cut_a_max)r
 CUT_B_US = %(cut_b)d
 CUT_C_DELAY_US = %(cut_c_delay)d
+REFERENCE = %(reference)r
 BOOT_TIME_ADDR = 0x%(boot_addr)08X
 BOOT_TIME_MAGIC = 0x%(boot_magic)08X
 DUMPS = [%(dumps)s]
@@ -168,7 +174,12 @@ def hook_line(line):
             and fields.get("code") == 0 and not cut_c_done:
         _cut(3, "commit", t_us)
         cut_c_done = True
-    if not cut_b_done and t_us >= CUT_B_US:
+    if REFERENCE:
+        if direction == "rx" and ftype == "HELLO" and fields.get("st") == 2 \
+                and fields.get("slot") == 1 and fields.get("ver") == 2 and not cut_b_done:
+            _cut(2, "trial", t_us)
+            cut_b_done = True
+    elif not cut_b_done and t_us >= CUT_B_US:
         _cut(2, "trial", t_us)
         cut_b_done = True
 
@@ -202,13 +213,13 @@ def run(monitor, drv_path, flash_path):
 ''' % {
         "total": int(seconds * 1_000_000), "image_size": IMAGE_SIZE,
         "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
-        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US,
+        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US, "reference": reference,
         "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
     }
 
 
 def driver_script(out_dir: Path, seconds: float = SECONDS, slice_ms: float = 1.0,
-                  hook_only: bool = False) -> str:
+                  hook_only: bool = False, reference: bool = False) -> str:
     """IronPython driver embedded in the .resc (Renode's python command is IronPython 2.7)."""
     drv = str((out_dir / "driver.log").resolve())
     fl = str((out_dir / "flash.txt").resolve())
@@ -231,6 +242,7 @@ CUT_A_FRACTION = %(cut_a)r
 CUT_A_MAX_FRACTION = %(cut_a_max)r
 CUT_B_US = %(cut_b)d
 CUT_C_DELAY_US = %(cut_c_delay)d
+REFERENCE = %(reference)r
 BOOT_TIME_ADDR = 0x%(boot_addr)08X
 BOOT_TIME_MAGIC = 0x%(boot_magic)08X
 DUMPS = [%(dumps)s]
@@ -302,7 +314,12 @@ def hook_line(line):
             and fields.get("code") == 0 and not cut_c_done:
         _cut(HOOK_DRV, 3, "commit", t_us if t_us is not None else now_us)
         cut_c_done = True
-    if not cut_b_done and t_us is not None and t_us >= CUT_B_US:
+    if REFERENCE:
+        if direction == "rx" and ftype == "HELLO" and fields.get("st") == 2 \
+                and fields.get("slot") == 1 and fields.get("ver") == 2 and not cut_b_done:
+            _cut(HOOK_DRV, 2, "trial", t_us if t_us is not None else now_us)
+            cut_b_done = True
+    elif not cut_b_done and t_us is not None and t_us >= CUT_B_US:
         _cut(HOOK_DRV, 2, "trial", t_us)
         cut_b_done = True
 
@@ -382,14 +399,19 @@ def winter_run():
                     pending_a_off = off
             if direction == "rx" and ftype == "RESULT" and fields.get("st") == 3 \\
                     and fields.get("code") == 0 and cut_c_at is None:
-                cut_c_at = fields.get("t", now_us) + CUT_C_DELAY_US
+                cut_c_at = now_us + CUT_C_DELAY_US
+            if REFERENCE and direction == "rx" and ftype == "HELLO" \\
+                    and fields.get("st") == 2 and fields.get("slot") == 1 \\
+                    and fields.get("ver") == 2 and not cut_b_done:
+                cut_b_done = True
+                _cut(drv, 2, "trial", now_us)
         if pending_a_off is not None and not cut_a_done:
             _cut(drv, 1, "durable-40", now_us, pending_a_off)
             cut_a_done = True
         if cut_c_at is not None and not cut_c_done and now_us >= cut_c_at:
             _cut(drv, 3, "commit", now_us)
             cut_c_done = True
-        if not cut_b_done and now_us >= CUT_B_US:
+        if not REFERENCE and not cut_b_done and now_us >= CUT_B_US:
             _cut(drv, 2, "trial", now_us)
             cut_b_done = True
     print("WINTER-DRV emulation done now_us=%%d" %% now_us)
@@ -402,14 +424,14 @@ def winter_run():
         "drv": drv, "fl": fl, "hook": hook, "total": int(seconds * 1_000_000),
         "step": step, "hook_only": bool(hook_only), "image_size": IMAGE_SIZE,
         "cut_a": CUT_A_FRACTION, "cut_a_max": CUT_A_MAX_FRACTION,
-        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US,
+        "cut_b": CUT_B_US, "cut_c_delay": CUT_C_DELAY_US, "reference": reference,
         "boot_addr": BOOT_TIME_ADDR, "boot_magic": BOOT_TIME_MAGIC, "dumps": dumps,
     }
 
 def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
                  stations: int = 3, seconds: float = SECONDS, quantum: float = QUANTUM_S,
                  serial_execution: bool = True, slice_ms: float = 1.0,
-                 hook_only: bool = False) -> Resc:
+                 hook_only: bool = False, reference: bool = False) -> Resc:
     out_dir.mkdir(parents=True, exist_ok=True)
     script = Resc()
     script.comment(f"SkyPatch winter run: gateway n3, {stations} test stations, "
@@ -424,17 +446,31 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
     script.load_elf(str(gateway))
     for line in load_image_lines(image_dir):
         script.raw(line)
-    for line in plan_lines(seconds):
+    for line in plan_lines(seconds, reference=reference):
         script.raw(line)
     script.uart_file("usart2", str(out_dir / "n3.log"))
+    if reference:
+        (out_dir / "ram_a5_128k.bin").write_bytes(b"\xa5" * 131072)
+        (out_dir / "ccm_a5_64k.bin").write_bytes(b"\xa5" * 65536)
+        (out_dir / "ff_32k.bin").write_bytes(b"\xff" * 32768)
+        (out_dir / "ff_128k.bin").write_bytes(b"\xff" * 131072)
     for i in range(stations):
         name = f"n{i}"
         script.mach_create(name)
         script.mach_set(name)
         script.platform(PLATFORM)
-        script.raw(f'macro reset "sysbus LoadELF @{station}; sysbus.nvic Frequency {SYSTICK_HZ}"')
+        if reference:
+            script.raw(f'macro reset "sysbus LoadELF @{station}; sysbus.nvic Frequency {SYSTICK_HZ}; '
+                       f'sysbus LoadBinary @{out_dir / "ram_a5_128k.bin"} 0x20000000; '
+                       f'sysbus LoadBinary @{out_dir / "ccm_a5_64k.bin"} 0x10000000"')
+        else:
+            script.raw(f'macro reset "sysbus LoadELF @{station}; sysbus.nvic Frequency {SYSTICK_HZ}"')
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(station))
+        if reference:
+            script.raw(f"sysbus LoadBinary @{out_dir / 'ff_32k.bin'} 0x08004000")
+            script.raw(f"sysbus LoadBinary @{out_dir / 'ff_128k.bin'} 0x08040000")
+            script.raw(f"sysbus LoadBinary @{image_dir / 'v1-a.bin'} 0x08020000")
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {i + 1}")
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
     conns = [("n3", "usart3")] + [(f"n{i}", "usart3") for i in range(stations)]
@@ -444,12 +480,12 @@ def build_script(gateway: Path, station: Path, image_dir: Path, out_dir: Path,
     if serial_execution:
         script.serial_execution()
     script.raw('set winter_driver """')
-    script.raw(driver_script(out_dir, seconds, slice_ms, hook_only).rstrip("\n"))
+    script.raw(driver_script(out_dir, seconds, slice_ms, hook_only, reference).rstrip("\n"))
     script.raw('"""')
     script.raw("python $winter_driver")
     script.mach_set("n3")
     if hook_only:
-        (out_dir / "sp_hook.py").write_text(hook_module_source(seconds))
+        (out_dir / "sp_hook.py").write_text(hook_module_source(seconds, reference))
         script.raw(f'python "import sys; sys.path.insert(0, {str(out_dir)!r})"')
         script.raw('python "import sp_hook"')
         script.raw('sysbus.usart2 AddLineHook "GW t=" "import sp_hook; sp_hook.hook_line(line)"')
@@ -476,6 +512,8 @@ def main() -> int:
     ap.add_argument("--hook-only", action="store_true",
                     help="no emulation slicing: cuts from the gateway UART line hook alone")
     ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--reference", action="store_true",
+                    help="reference stations (bootloader ELF + v1-a slot image) and reference cuts")
     args = ap.parse_args()
     if args.seconds <= 0:
         ap.error("--seconds must be positive")
@@ -488,7 +526,7 @@ def main() -> int:
         (out / name).write_text("")
     script = build_script(args.gateway.resolve(), args.station.resolve(), args.images.resolve(),
                           out, args.stations, args.seconds, slice_ms=args.slice_ms,
-                          hook_only=args.hook_only)
+                          hook_only=args.hook_only, reference=args.reference)
     path = script.write(out / "winter.resc")
     print(path)
     return 0

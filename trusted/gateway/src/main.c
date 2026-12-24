@@ -173,13 +173,14 @@ struct image_info {
     uint8_t wire_version; /* OFFER carries the u16 minor version (major must be 0) */
     uint32_t counter;
     uint32_t size;
+    uint32_t offer_size;
     uint8_t slot;
 };
 
 static struct image_info images[SP_PLAN_IMAGES];
 static struct sp_plan_entry plan[SP_PLAN_TABLE_MAX];
 static uint32_t plan_count;
-static uint32_t plan_next;
+static bool plan_used[SP_PLAN_TABLE_MAX];
 
 static void images_load(void)
 {
@@ -206,6 +207,12 @@ static void images_load(void)
         images[i].counter = h.security_counter;
         images[i].slot = h.target_slot;
         images[i].size = SP_HEADER_SIZE + h.payload_size;
+        images[i].offer_size = images[i].size;
+#ifdef SP_V2BAD_OFFER_SIZE
+        if (i == SP_PLAN_IMG_V2_BAD) {
+            images[i].offer_size = SP_V2BAD_OFFER_SIZE;
+        }
+#endif
     }
 }
 
@@ -223,7 +230,9 @@ static void plan_load(void)
         plan[i].station = words[2u + 3u * i];
         plan[i].image = words[3u + 3u * i];
     }
-    plan_next = 0;
+    for (uint32_t i = 0; i < SP_PLAN_TABLE_MAX; i++) {
+        plan_used[i] = false;
+    }
 }
 
 /* ---- station state ---------------------------------------------------------------------- */
@@ -241,6 +250,7 @@ struct station {
     uint32_t ans_offset;
     uint64_t ans_t_us;
     bool ans_sent; /* the DATA answering ans_offset was sent */
+    bool confirmed_v2;
 };
 
 static struct station stations[STATIONS + 1u];
@@ -542,6 +552,9 @@ static void handle_frame(struct sp_frame *f)
         }
         log_post("GW t=%u rx CONFIRMED st=%u ver=%u slot=%u id=%u", (unsigned)now_us, f->src,
                  (unsigned)c.version, c.slot, c.image_id);
+        if (c.slot == 1u && (c.version == 2u || c.version == 0x0002u)) {
+            st->confirmed_v2 = true;
+        }
         break;
     }
     default:
@@ -551,28 +564,34 @@ static void handle_frame(struct sp_frame *f)
 
 static void plan_arm(void)
 {
-    /* Due entries wait until the station's HELLO is in, so the offer goes to the slot the
-     * station does not run from; a station that never says HELLO gets the image's own slot. */
-    while (plan_next < plan_count && now_us >= (uint64_t)plan[plan_next].t_ms * 1000u) {
-        uint32_t image = plan[plan_next].image;
-        uint32_t only_st = plan[plan_next].station;
+    /* Every due entry is considered on its own so a v2-bad entry waiting for st-B's
+     * CONFIRMED does not hold back the periodic v2 offers. */
+    for (uint32_t i = 0; i < plan_count; i++) {
+        uint32_t image = plan[i].image;
+        uint32_t only_st = plan[i].station;
+        uint64_t due_us = (uint64_t)plan[i].t_ms * 1000u;
         bool ready = true;
 
-        if (image < SP_PLAN_IMAGES && images[image].present) {
-            for (uint8_t id = SP_ADDR_STATION_MIN; id <= STATIONS; id++) {
-                if ((only_st == 0u || only_st == id) && !stations[id].seen &&
-                    (uint64_t)plan[plan_next].t_ms * 1000u + HELLO_WAIT_US > now_us) {
-                    ready = false;
-                }
-            }
-        }
-        if (!ready) {
-            break;
-        }
-        plan_next++;
-        if (image >= SP_PLAN_IMAGES || !images[image].present) {
+        if (plan_used[i] || now_us < due_us) {
             continue;
         }
+        if (image >= SP_PLAN_IMAGES || !images[image].present) {
+            plan_used[i] = true;
+            continue;
+        }
+        for (uint8_t id = SP_ADDR_STATION_MIN; id <= STATIONS; id++) {
+            if ((only_st == 0u || only_st == id) && !stations[id].seen &&
+                due_us + HELLO_WAIT_US > now_us) {
+                ready = false;
+            }
+        }
+        if (image == SP_PLAN_IMG_V2_BAD && only_st == 2u && !stations[2].confirmed_v2) {
+            ready = false;
+        }
+        if (!ready) {
+            continue;
+        }
+        plan_used[i] = true;
         for (uint8_t id = SP_ADDR_STATION_MIN; id <= STATIONS; id++) {
             struct sp_offer o;
             uint8_t payload[SP_OFFER_LEN];
@@ -580,14 +599,14 @@ static void plan_arm(void)
             if (only_st != 0u && only_st != id) {
                 continue;
             }
-            /* Offer v2 for the slot the station's HELLO says it does not run from; before a
-             * HELLO has arrived, the image names the target slot. */
+            /* Offer the image for the slot the station's HELLO says it does not run from;
+             * before a HELLO has arrived, the image names the target slot. */
             if (stations[id].seen && images[image].slot == stations[id].version_slot) {
                 continue;
             }
             o.version = images[image].wire_version;
             o.security_counter = images[image].counter;
-            o.size = images[image].size;
+            o.size = images[image].offer_size;
             o.slot = images[image].slot;
             o.image_id = (uint8_t)image;
             sp_offer_pack(&o, payload);
@@ -676,12 +695,6 @@ int main(void)
         {
             uint64_t wake = now_us + 1000000u;
 
-            if (plan_next < plan_count) {
-                uint64_t pt = (uint64_t)plan[plan_next].t_ms * 1000u;
-                if (pt < wake) {
-                    wake = pt;
-                }
-            }
             if (next_status < wake) {
                 wake = next_status;
             }
