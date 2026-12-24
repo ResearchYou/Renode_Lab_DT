@@ -424,7 +424,7 @@ def test_overrun_factor_one_keeps_todays_stop_at_the_budget(agent, tmp_path: Pat
     result = agent([{} for _ in range(7)], "--overrun-factor", "1.0", "--sessions-root", str(other))
     assert result.returncode == 0, result.stderr
     old = json.loads((next(other.iterdir()) / "private" / "summary.json").read_text())
-    assert old["end_reason"] == "out_of_time" and len(old["blocks"]) == 6
+    assert old["end_reason"] == "out_of_time" and len(old["blocks"]) == 6 and old["runs"] == []
 
 
 def test_block_message_tells_the_truth_past_the_budget() -> None:
