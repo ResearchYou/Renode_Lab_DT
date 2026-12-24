@@ -1,0 +1,210 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt19--radu-constantinescu--20261224T130347Z",
+  "persona": {
+    "id": "radu-constantinescu",
+    "name": "Radu Constantinescu",
+    "mode": "instructor-review",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 480,
+  "minutes_at_pass": 123.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 369,
+      "minutes": 123.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 1283203,
+        "output": 9400,
+        "reasoning": 12223
+      },
+      "wall_seconds": 733.5,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T13:03:59Z",
+      "minute": 0.0,
+      "wall_seconds": 183.3,
+      "queue_seconds": 74.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 108.888,
+      "memory_peak_bytes": 1651118080,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:08:23Z",
+      "minute": 123.0,
+      "wall_seconds": 146.5,
+      "queue_seconds": 31.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 115.0,
+      "memory_peak_bytes": 1739550720,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:11:16Z",
+      "minute": 126.0,
+      "wall_seconds": 143.7,
+      "queue_seconds": 25.4,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 118.294,
+      "memory_peak_bytes": 1760468992,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T13:13:51Z",
+      "minute": 123.0,
+      "wall_seconds": 123.0,
+      "queue_seconds": 15.0,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.957,
+      "memory_peak_bytes": 1637781504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-24T13:08:11Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-24T13:13:45Z",
+      "exit_code": 0,
+      "wall_seconds": 4.8,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 1283203,
+    "output": 9400,
+    "reasoning": 12223
+  },
+  "wall_seconds": 733.5,
+  "queue_seconds_total": 146.3,
+  "feedback": {
+    "persona_id": "radu-constantinescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The journal uncertainty rule when the newest valid record is in the last slot of its page and the other page's slot 0 is non-erased: it took careful reading to see that only slot 0 of the other page counts, not slots 1..101.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md worked example and pseudocode"
+      },
+      {
+        "what": "Understanding the difference between the stored resume epoch and the RAM epoch across lease renewal and torn-record recovery.",
+        "minutes": 8,
+        "resolved_by": "problem.md lease table and worked examples"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch vs lease_end wording is dense on first read",
+      "uncertain slot scoping across the two pages when the newest record is in the last slot",
+      "sample check suite area names and counts differ from the twin hidden suite"
+    ],
+    "best_moment": "Seeing the full 139-check hidden suite and the six-tag BLE fleet pass 10/10 with tag 1 recovering at epoch 16 without reusing an epoch.",
+    "worst_moment": "Discovering that the twin prints hidden-suite area names and counts that do not match the local sample suite, which made me wonder whether my local check was testing the same thing.",
+    "suggestions": [
+      "Align the sample suite's area names and fixture coverage with the twin hidden suite, or label sample vs graded explicitly in the run output.",
+      "Add one sample torn-commit fixture and one rollover-corruption fixture so students can debug those corners without spending twin runs.",
+      "Split the 8-hour task into staged deadlines (crypto/packet, journal recovery, wear/energy, swarm) to fit a 2-hour lab slot.",
+      "Make the journal uncertainty scoping rule a short bullet list or diagram in addition to the prose pseudocode.",
+      "Keep the energy cross-check and object inspection: they close the obvious lazy shortcuts."
+    ],
+    "quote": "It is a demanding but unusually well-specified embedded-security lab; adopt it with staged milestones and a sample suite that matches the graded one.",
+    "review": {
+      "verdict": "adopt-with-changes",
+      "median_student_minutes": 240,
+      "required_changes": [
+        "Split the 8-hour scope into staged deliverables that fit a 2-hour lab slot, or explicitly schedule it as a multi-week project.",
+        "Bring the local sample suite into parity with the twin hidden suite for torn-commit, rollover-corruption, page-rollover torn write, and epoch-cap checks.",
+        "Align area names and counts between local check and twin output so students are not confused by different summaries.",
+        "Clarify the uncertainty-slot scoping rule in the journal contract with a concise diagram or table.",
+        "Provide a short note telling students hard-coded published vectors will not pass the wider graded vectors."
+      ],
+      "learning_goals_covered": [
+        "Canonical SipHash-2-4 implementation with partial-block handling and known-answer debugging",
+        "Domain-separated key ratchet and epoch-key derivation",
+        "Authenticated packet construction and constant-time verification",
+        "CRC-protected append-only flash journal with torn-write and commit ordering",
+        "Two-page rollover, erase counting, and conservative lease-based epoch recovery",
+        "Flash-write/erase energy accounting and wear limits",
+        "End-to-end BLE fleet rotation, replay rejection, and reboot recovery"
+      ],
+      "cheating_risks": [
+        "Hard-coding the published worked packet and worked record passes only the visible vectors; hidden suite catches this with varied seeds, epochs, tamper, and corruption fixtures.",
+        "Faking ghost_state_energy_units to return 0 is caught by the twin's trusted write/erase comparison.",
+        "Skipping verification or accepting tampered packets is caught by the one-byte tamper checks and tampered-flags test.",
+        "Returning a fresh state on reboot without persistence is caught by the power-cut recovery and epoch-reuse checks.",
+        "Object inspection and contract-file byte comparison prevent extra symbols, constructors, disallowed library calls, inline assembly, and editing main/header/build files."
+      ]
+    }
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}
