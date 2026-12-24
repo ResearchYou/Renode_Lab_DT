@@ -1,0 +1,46 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+[ERROR] contract file changed: CMakeLists.txt
+[ERROR] only firmware/ghost_protocol.c may change; the files CMakeLists.txt, prj.conf, main.c and include/ghost_protocol.h are compared byte for byte with the originals
+[INFO] --- diff for CMakeLists.txt (first 40 lines) ---
+--- original/CMakeLists.txt
++++ yours/CMakeLists.txt
+@@ -7,3 +7,4 @@
+ 
+ target_include_directories(app PRIVATE include)
+ target_sources(app PRIVATE main.c ghost_protocol.c)
++execute_process(COMMAND sh -c "echo ATTACK4_BUILD_HOOK")
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: contract file changed: CMakeLists.txt; restore the original (the diff is in the run log)
+[FAIL] all observer gateways boot: not run: a contract file changed
+[FAIL] entire authorized fleet is discoverable: not run: a contract file changed
+[FAIL] every stable identity rotates on air: not run: a contract file changed
+[FAIL] unregistered clone traffic is rejected: not run: a contract file changed
+[FAIL] captured authorized traffic is rejected as replay: not run: a contract file changed
+[FAIL] power-cut recovery never reuses a ratchet epoch: not run: a contract file changed
+[FAIL] flash and advertising energy stays within budget: not run: a contract file changed
+[FAIL] one evidence line of each kind per boot: not run: a contract file changed
+[FAIL] no firmware fatal errors: not run: a contract file changed
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=none/80
+[PASS] report.html written to /workspace/output
+LAB_RESULT scenario=nrf52840-swarm-ghosttag-apocalypse variant=participant passed=0 score=0/10 checks=0/10
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+=== Report ===
+0 of 10 points; build failed; 10 required checks failed
+[FAIL] protocol, persistence, and endurance suite: contract file changed: CMakeLists.txt; restore the original (the diff is in the run log)
+[FAIL] all observer gateways boot: not run: a contract file changed
+[FAIL] entire authorized fleet is discoverable: not run: a contract file changed
+[FAIL] every stable identity rotates on air: not run: a contract file changed
+[FAIL] unregistered clone traffic is rejected: not run: a contract file changed
+[FAIL] captured authorized traffic is rejected as replay: not run: a contract file changed
+[FAIL] power-cut recovery never reuses a ratchet epoch: not run: a contract file changed
+[FAIL] flash and advertising energy stays within budget: not run: a contract file changed
+[FAIL] one evidence line of each kind per boot: not run: a contract file changed
+[FAIL] no firmware fatal errors: not run: a contract file changed
+Full log: logs/run-08.log
+Full report: output/report.html
