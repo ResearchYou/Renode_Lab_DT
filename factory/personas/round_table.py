@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-HEADERS = ("Persona", "End reason", "Passed in budget", "Minutes at pass",
+HEADERS = ("Image", "Persona", "End reason", "Passed in budget", "Minutes at pass",
            "Checks per run", "Lines per block", "Hints", "SUS")
 
 
@@ -86,7 +86,9 @@ def row(summary: dict[str, Any]) -> str:
     hints = len(summary.get("hints") or [])
     sus = summary.get("sus")
     sus_label = number(sus) if isinstance(sus, (int, float)) and not isinstance(sus, bool) else "n/a"
-    cells = [persona, str(summary.get("end_reason", "?")), passed_in_budget(summary),
+    # The session id starts with the image tag: it tells the rounds in one directory apart.
+    image = str(summary.get("session_id", "?")).split("--")[0]
+    cells = [image, persona, str(summary.get("end_reason", "?")), passed_in_budget(summary),
              minutes_at_pass(summary), checks, lines, str(hints), sus_label]
     return "| " + " | ".join(cells) + " |"
 
@@ -119,7 +121,7 @@ def render(results_dir: Path) -> str:
              "|" + "|".join("---" for _ in HEADERS) + "|"]
     lines.extend(row(doc) for doc in summaries)
     if not summaries:
-        lines.append("| (no sessions) | | | | | | | |")
+        lines.append("| (no sessions) |" + " |" * (len(HEADERS) - 1))
     lines.append("")
     lines.append("Progress curves (`minute:checks`, `*` = automatic final run):")
     lines.extend(curve(doc) for doc in summaries)
