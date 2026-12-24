@@ -5,8 +5,9 @@
 
 Reads `<records>/<scenario>/<session>/summary.json` and `feedback.json`, and writes
 `persona_rounds.csv`, `persona_sessions.csv` and `persona_table.md` to the output
-directory. `--check` writes nothing and exits 1 when the files on disk differ from what
-the records give now.
+directory. With the default output directory it also puts the round table and the totals
+between the two markers in `results-personas.md`. `--check` writes nothing and exits 1 when
+the files on disk differ from what the records give now.
 
 Rules (each one is a decision, so each is stated here and in the generated file):
 
@@ -38,6 +39,8 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 RECORDS = HERE.parents[1] / "results" / "personas"
 OUT = HERE.parent / "data"
+DOC = HERE.parent / "results-personas.md"
+BEGIN, END = "<!-- persona table: begin -->", "<!-- persona table: end -->"
 
 SESSION_FIELDS = ("scenario", "image", "round", "session", "date", "persona", "mode", "passed",
                   "in_budget", "budget_inferred", "overrun_pass", "minutes_at_pass",
@@ -246,6 +249,17 @@ def build(records: Path) -> dict[str, str]:
             "persona_table.md": markdown(sessions, rounds)}
 
 
+def embed(text: str, generated: str) -> str:
+    """Put the first section of the generated table between the markers of the chapter."""
+    before, _, rest = text.partition(BEGIN)
+    _, found, after = rest.partition(END)
+    if not found:
+        raise ValueError("the chapter has no pair of persona table markers")
+    section = generated.split("# Persona rounds, computed from the session records\n", 1)[1]
+    section = section.split("\n## ", 1)[0].strip()
+    return f"{before}{BEGIN}\n{section}\n{END}{after}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -253,16 +267,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    files = build(args.records)
+    files = {args.out / name: text for name, text in build(args.records).items()}
+    if args.out == OUT and DOC.exists():
+        files[DOC] = embed(DOC.read_text(encoding="utf-8"), files[OUT / "persona_table.md"])
     if args.check:
-        stale = [n for n, text in files.items()
-                 if not (args.out / n).exists() or (args.out / n).read_text("utf-8") != text]
-        for name in stale:
-            print(f"persona_table: {name} is out of date", file=sys.stderr)
+        stale = [path for path, text in files.items()
+                 if not path.exists() or path.read_text(encoding="utf-8") != text]
+        for path in stale:
+            print(f"persona_table: {path.name} is out of date", file=sys.stderr)
         return 1 if stale else 0
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, text in files.items():
-        (args.out / name).write_text(text, encoding="utf-8")
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
     return 0
 
 
