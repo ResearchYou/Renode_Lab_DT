@@ -1,0 +1,41 @@
+PG_SEED=1813356060
+============================================
+  PressGuard: two-channel safety controller
+============================================
+build of ref_ch failed:
+/tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] Graded native host suite exits 0: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] Both channels are IDLE by 2.0 s after boot: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] At least 3 completed strokes in P; no unplanned stop: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O2: ram at rest before the hand arrives; stop distance: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O2: each channel's controller share < 20 ms: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O3 and O4: no stop: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O5/O6 start no stroke; O7 valves off within 20 ms: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O8: both valves off within 20 ms, no restart during reset, ready after edge: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] H1: no motion or muting caused by HMI commands: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] F1-F8: affected channel's valve off within the bound: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] F1-F8: reported class right; no spurious errors: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] F9: no trip: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] E1-E3: reactions and lockouts: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] V1: valve B feedback fault detected, LOCKOUT, no further down: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] X1: channel B loss is detected, A carries on and closes its valve: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+LAB_RESULT scenario=pressguard variant=segment-logs passed=0 score=0/100 checks=0/15
+=== Report ===
+0 of 100 points; build failed; 15 required checks failed
+[FAIL] Graded native host suite exits 0: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] Both channels are IDLE by 2.0 s after boot: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] At least 3 completed strokes in P; no unplanned stop: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O2: ram at rest before the hand arrives; stop distance: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O2: each channel's controller share < 20 ms: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O3 and O4: no stop: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O5/O6 start no stroke; O7 valves off within 20 ms: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] O8: both valves off within 20 ms, no restart during reset, ready after edge: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] H1: no motion or muting caused by HMI commands: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] F1-F8: affected channel's valve off within the bound: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] F1-F8: reported class right; no spurious errors: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] F9: no trip: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] E1-E3: reactions and lockouts: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] V1: valve B feedback fault detected, LOCKOUT, no further down: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+[FAIL] X1: channel B loss is detected, A carries on and closes its valve: firmware build failed: /tmp/pg/apps/ref_ch/src/stroke.c:39:13: error: 'struct pg_stroke' has no member named 'estop_lat_prev'; did you mean 'estop_fault_prev'?
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": false,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 2,
+    "error_messages": 1,
+    "realism": 3,
+    "hints_quality": 2
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 4,
+  "stuck_points": [{"what": "the terminal rejected every command, so I could not run check or run-twin at all", "minutes": 30, "resolved_by": "not resolved"}],
+  "confusing_terms": ["equivalent pair", "antivalent pair", "passivation", "reintegration", "cross-monitor", "spool switch"],
+  "best_moment": "The worked example with the exact bytes was easy to follow and made me feel like I understood the frame format.",
+  "worst_moment": "I wrote everything by guessing from the headers and then could not run anything to see if it even compiled.",
+  "suggestions": ["Make sure the terminal works before the lab starts", "Give a small Python-like pseudocode example for the state machine", "Show the expected input/output examples for more checks, not just one frame"],
+  "quote": "Too much text, but the CRC example was nice; would be cool if the Run button actually worked."
+}

@@ -1,0 +1,49 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 330,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 3, 3, 3, 3, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Production dwell check expected 350-500 ms from MUTE_ZONE to up-stroke, but the plant spends about 600 ms in the slow-down zone before BDC, so waiting for BDC gave ~800 ms and also shifted the A1/O9 timing.",
+      "minutes": 70,
+      "resolved_by": "own input trace via temporary main.c logging and capping MUTED"
+    },
+    {
+      "what": "Hidden native supervision failures: pg_sup_ok included passivation and scan never called pg_sup_poll_timeout.",
+      "minutes": 25,
+      "resolved_by": "reading headers again and rerunning the twin"
+    },
+    {
+      "what": "run-twin and check intermittently failed with exit 255 'platform problem, not coded' and the 4-runs-per-block cap blocked debugging.",
+      "minutes": 20,
+      "resolved_by": "retrying next block"
+    }
+  ],
+  "confusing_terms": [
+    "MUTE_ZONE-to-up-stroke dwell (validator wording does not match the 0.6 s slow-to-BDC plant physics)",
+    "position switches consistent (not TDC and BDC both on)",
+    "PG_VALVE_RUN reintegration vs pg_sup_ok passivation"
+  ],
+  "best_moment": "Seeing all 15 checks go green at 100/100 with the O2 curtain stop at 0 ms controller share and 46 ms margin.",
+  "worst_moment": "Hitting the 4-run block cap repeatedly while the platform returned exit 255 and the validator's dwell expectation contradicted the plant timing.",
+  "suggestions": [
+    "Reconcile the 350-500 ms MUTE_ZONE dwell check with the plant's 0.6 s slow-down cam, or state the intended MUTED timeout explicitly.",
+    "Expose the /tmp/pg node logs to participants or show the relevant excerpt in the report.",
+    "Make the report show more native-suite failure detail instead of truncating after 10 lines.",
+    "Fix the intermittent exit 255 platform failures on run-twin/check.",
+    "Allow more than 4 twin runs per block, or make runs faster, for debugging."
+  ],
+  "quote": "The PressGuard lab is a solid black-channel safety exercise with real timing checks, but the dwell expectation and the plant physics need to agree before I would put students through the O9 timing debug."
+}
