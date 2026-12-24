@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 01:40
+Last update: 2026-12-25 01:30
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -21,7 +21,7 @@ merge or push.
 | T1 | `lab batch` + `labkit.matrix` | `~/lab-wt/swarm-batch` `dev/lab-batch` | 6c48214a-e716-47a4-a9e6-59f601c6c6e9 | **done 01:05, merged** (109574a) |
 | T2 | `factory/bin/registry` + `gate` | `~/lab-wt/swarm-gate` `dev/gate-registry` | aa4ce35c-2fdb-49b0-b5f6-074e12334de3 | **done 23:58, merged** (18b9ffd) |
 | T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | **done 00:00, merged** (f08f691) |
-| O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | 02:40 |
+| O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | **done 01:27**, pushed (8e5b2bf); images `aql16`, `aql16-l2` and batches from `~/lab-runs/aql16/run.sh` |
 | O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
 | O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | 02:40 |
 | O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | **done 00:36**, branch pushed (965443c), not merged into `halo/recovered` until runs agree |
@@ -35,8 +35,8 @@ merge or push.
 | K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549); follow-up K1b **done 01:18, merged**: labkit 1.5.0 |
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
 | O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
-| R1 | run time: `SetGlobalAdvanceImmediately` proved or refuted per scenario, switch in the kit | `~/lab-wt/swarm-runtime` `dev/run-time` | 8b583b59-1c9b-400a-b607-823dcc0f748b | 04:10; up to 24 runs, ids `r1-…` |
-| P1 | persona harness: preflight against the gate, previous results, void runs, round table | `~/lab-wt/swarm-personas` `dev/persona-gate` | a9296196-3557-4678-99f4-fb7f30fa8cda | 04:10; no runs |
+| R1 | run time: `SetGlobalAdvanceImmediately` proved or refuted per scenario, switch in the kit | `~/lab-wt/swarm-runtime` `dev/run-time` | 8b583b59-1c9b-400a-b607-823dcc0f748b | 03:55; up to 24 runs, ids `r1-…` |
+| P1 | persona harness: preflight against the gate, previous results, void runs, round table | `~/lab-wt/swarm-personas` `dev/persona-gate` | a9296196-3557-4678-99f4-fb7f30fa8cda | 03:55; no runs |
 
 **First results (00:06).**
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
@@ -220,7 +220,7 @@ time (owner's rule), fallback only. Balance 3.45 USD at 21:14 (unchanged since 1
 (`GET https://api.deepseek.com/user/balance`); read it at every check-in, write the cost into
 the ledger, do not dispatch there below 1 USD, nothing new there while FEP answers.
 
-**01:40.**
+**01:25.**
 - labkit **1.5.0** (K1b): a run Renode did not finish is void or fails `run-completes`;
   `Resc.power_cut` fills the RAM; gate items i (sandbox) and j (end of run), size per level
   step. Gate now 24 PASS, 42 UNKNOWN, 34 FAIL of 100 cells: item j fails all ten, because no
@@ -234,6 +234,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - Four specs wait for a build: GridSync, CarpatSat (spikes running on DeepSeek), GaraVoce,
   PinVault (`plans/NEW-SCENARIOS.md`). CarpatSat's spec no longer calls a plain reset a power cut.
 - `SWARM-COMMON.md` has an addendum with the facts measured tonight; new lanes read it.
+
+**01:30. The relay ran out of agent memory at 01:26.**
+- All agents on the relay share one memory group (`app-t3code-agents.slice`, MemoryMax 12.5 GB).
+  O2's pool of 17 Python processes (4.5 GB, a seed sweep from its scratchpad) filled it; the
+  kernel killed the opencode server and with it the four DeepSeek workers (sp12, vg05, gs01,
+  cs01) and their `lab` clients. Pods `vg05-mx-l1b`, `vg05-mx-l2b` and `sp12-matrix-b` were
+  lost; `sp12-matrix-a` runs on without a client (`~/lab-runs/sp12-recovered/fetch.sh` copies
+  it when it ends).
+- Done about it: O2 restarted in its thread with a limit (4 processes, 1 GB); the rule is in
+  `SWARM-COMMON.md` and was sent to every running lane; the four workers were continued in
+  their own threads (same thread ids, new task ids) with "nothing pending at 03:30".
+  Worktrees after the kill: skypatch clean at a70d9ce, vangate clean at a4c1afa, carpatsat
+  clean at b4a2ddb, gridsync with uncommitted probe files.
+- Rule: the relay holds about twenty agents only if none of them computes. A lane brief says
+  how many processes and how much memory it may use on the relay.
+- **O1 AquaLine: `aql15` must not grade.** A PLC that forges a device's answer passes 27 of
+  27; a constructor passes the native tests; root wrote a log where the build could plant a
+  link. All closed on `audit/aqualine` by prediction from a host twin (nothing built or run
+  in Renode yet). Level 1 is 118 lines and still too easy (47 lines pass); level 2 (the
+  participant writes the bus master, 213 lines) is built with `--build-arg LEVEL=2`. A
+  recording passes one seed in four: grade on three seeds. 77 mutants, 7 expected survivors.
+  Kit bug it found (a run stopped after a red suite read as void by `labkit.matrix`) is fixed
+  in the hub (edab8f1). The mutant pack is 316 rows, about 14 pod hours: phase 0 first.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
