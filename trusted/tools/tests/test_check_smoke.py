@@ -23,9 +23,11 @@ import pack_ref  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def recorded_start_charge(monkeypatch: pytest.MonkeyPatch) -> None:
-    """smoke_ref/ was recorded when the true pack still started at 72 %; its replay must too."""
+def recorded_stimulus(monkeypatch: pytest.MonkeyPatch) -> None:
+    """smoke_ref/ was recorded when the true pack started at 72 % and the drive with 5 A; its
+    replay must too."""
     monkeypatch.setattr(pack_ref, "PACK_DEFAULT_SOC", 0.72)
+    monkeypatch.setattr(pack_ref, "DRIVE_FIRST_TICK_A", 5.0)
 
 
 REF = Path(__file__).resolve().parent / "smoke_ref"
