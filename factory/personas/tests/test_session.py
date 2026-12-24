@@ -434,6 +434,74 @@ def test_block_message_tells_the_truth_past_the_budget() -> None:
     message = session.block_message(2, state, persona, None)
     assert "The planned session is 240 minutes; the lab can be continued past it, up to 480 minutes" in message
     assert "You are 35 minutes past the planned 240." in message
+    state["runs"] = [{"block": 1, "queue_seconds": 660.0}]
+    state["minutes_used"] = 240.0
+    message = session.block_message(2, state, persona, None)
+    assert "The twin was busy for 11 minutes; that wait is not counted." in message
+
+
+def test_overrun_limit_with_changed_code_runs_once_automatically(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    # 131 changed lines cost 262 minutes: past 2 * 120 with no twin run at all.
+    result = agent([{"edit": 130}, {"feedback": str(feedback)}])
+
+    assert result.returncode == 0, result.stderr
+    out = next((tmp_path / "sessions").iterdir())
+    summary = json.loads((out / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "out_of_overrun"
+    assert summary["passed"] is False and summary["minutes_at_pass"] is None
+    assert summary["overrun_minutes"] == 142.0
+    [run] = summary["runs"]
+    assert run["final_auto"] is True and run["minute"] == 262.0 and run["passed"] is False
+    state = json.loads((out / "private" / "state.json").read_text())
+    assert state["runs_left"] == 6 and state["block_runs"] == 0  # not counted against the persona
+    assert len(state["runs"]) == 1
+
+
+def test_auto_final_run_is_skipped_when_firmware_is_unchanged(agent, tmp_path: Path) -> None:
+    # Block 1 changes the code (142 minutes) and runs it; blocks 2-6 add 20 minutes each
+    # to 242 >= 240 without another edit, so the last run already has the final code.
+    steps = [{"edit": 70, "twin": True}] + [{} for _ in range(6)]
+    result = agent(steps)
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "out_of_overrun"
+    assert len(summary["runs"]) == 1 and "final_auto" not in summary["runs"][0]
+
+
+def test_queue_wait_is_recorded_and_not_charged_to_minutes(agent, tmp_path: Path) -> None:
+    result = agent([{"twin": True}, {"journal": "I GIVE UP"}, {}],
+                   env={"FAKE_SLEEP": "0.5", "FAKE_CMD_SECONDS": "0.1"})
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    [run] = summary["runs"]
+    assert run["queue_seconds"] >= 0.3
+    assert summary["blocks"][0]["wall_seconds"] >= 0.4
+    assert summary["blocks"][0]["minutes"] == 20.0  # the wait is the platform's, not the persona's
+    assert summary["queue_seconds_total"] == run["queue_seconds"]
+
+
+def test_resume_past_the_budget_keeps_the_new_fields(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    steps = [{"edit": 40}, {"edit": 70, "kill_driver": True},
+             {"twin": True, "pass": True}, {"feedback": str(feedback)}]
+
+    killed = agent(steps)
+    session_dir = next((tmp_path / "sessions").iterdir())
+    assert killed.returncode == -9
+
+    resumed = agent.resume(session_dir)
+    assert resumed.returncode == 0, resumed.stderr
+    summary = json.loads((session_dir / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "passed" and summary["passed"] is True
+    assert summary["minutes_budget"] == 120 and summary["passed_in_budget"] is False
+    assert summary["minutes_at_pass"] == 142.0
+    assert summary["overrun_minutes"] == 42.0
+    assert summary["runs"][0]["minute"] == 142.0
+    message = (tmp_path / "events" / f"{session_dir.name}-b03.message").read_text()
+    assert "You are 22 minutes past the planned 120." in message
 
 
 def test_dry_run_records_overrun_factor_and_block_ceiling(agent, tmp_path: Path) -> None:
