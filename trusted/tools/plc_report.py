@@ -1266,6 +1266,8 @@ def check_alarm_word(logs: Logs, states: list[State]) -> str:
         return line("alarm-word", False, "no HMI alarm-word samples")
     mismatches: list[tuple[float, str, int, int, str]] = []
     for t, regs in samples:
+        if t > states[-1].t_us:
+            continue  # the run ended before the plant sample that says what this word answers
         bits = regs.get(0x0000)
         if bits is not None:
             for bit, mask in ((2, ALARM_LEVEL_HIGH_BIT), (3, ALARM_LEVEL_LOW_BIT),
