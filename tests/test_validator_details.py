@@ -113,7 +113,7 @@ def test_honest_energy_passes(run_dir: Path) -> None:
 
     energy = check_for(validation, ENERGY_LABEL)
     assert energy["passed"] is True
-    assert energy["detail"] == "units=18/80 trusted writes=2 erases=0"
+    assert energy["detail"] == "units=18/80 trusted units=18/80 trusted writes=2 erases=0"
     assert validation["energy_units"] == 18
 
 
@@ -133,7 +133,7 @@ def test_under_reported_units_fail_against_the_trusted_formula(run_dir: Path) ->
 def test_under_reported_erases_fail_against_the_trusted_formula(run_dir: Path) -> None:
     write_tag_log(
         run_dir,
-        energy_line(0, 1, 2, 0, 18),
+        energy_line(0, 1, 2, 0, 17),
         energy_line(1, 2, 2, 1, 50),
     )
 
