@@ -52,7 +52,23 @@ empty; a juror who writes into it is void. Question and option order differ per 
   the report opens with questions that most jurors answered against the key.
 - A question needs `--quorum` (4) answers. Fewer usable jurors than that make the run void (exit 3).
 
-All jurors are one model in different characters. They share its habits, so agreement is weak evidence that a
+## A mixed jury
+
+By default all jurors are one model in different characters. `--providers FILE` adds others:
+
+```json
+{"schema": "jury.providers/1", "providers": [
+  {"id": "second", "model": "MODEL-NAME", "endpoint": "https://HOST/v1", "key_env": "JURY_SECOND_KEY"}]}
+```
+
+`--jurors ana-georgescu,andrei-ionescu,cristian-neagu@second,ana-georgescu@second` then seats two on each; the same
+persona may sit once per model. The endpoint must speak the OpenAI chat API. The file names the environment variable that
+holds the key; a file with any other field is refused, and `ask` stops before the first call when the variable is
+empty. Such a juror's config knows no other endpoint, and the owner token is not passed to it. The statement is sent to
+that endpoint, so an outside service needs the owner's consent. The report lists who answered with which model.
+No live call has been made through a second provider yet.
+
+Jurors of one model share its habits, so agreement is weak evidence that a
 sentence is clear. A split says where to look: the quotations show whether two sentences disagree or one juror
 misread. The method is not yet calibrated: compare the
 first live lists with the persona rounds' findings.
