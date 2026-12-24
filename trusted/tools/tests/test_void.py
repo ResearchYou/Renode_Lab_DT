@@ -147,4 +147,4 @@ def test_every_check_has_a_label_and_a_line_in_scenario_yaml() -> None:
     text = (TOOLS.parent.parent / "scenario.yaml").read_text()
     listed = [line[4:] for line in text.split("\nchecks:\n")[1].splitlines() if line.startswith("  - ")]
     assert listed == ids
-    assert f"baseline: [{', '.join(lab_results.STARTER_BASELINE)}]" in text
+    assert f"baseline: [{', '.join(lab_results.STARTER_BASELINE[2])}]" in text

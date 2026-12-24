@@ -1,4 +1,15 @@
+# --build-arg LAB_LEVEL=1 is the course level (TODOs 5-7), 2 the whole BMU (TODOs 1-8). The
+# reference is read in the stage below only; it is in no layer of the image.
+ARG LAB_LEVEL=2
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1 AS starter
+ARG LAB_LEVEL
+COPY firmware/ /starter/firmware/
+COPY reference/ /starter/reference/
+RUN python3 /starter/reference/tools/make_level.py "${LAB_LEVEL}" \
+    /starter/firmware /starter/reference/firmware /starter/out
+
 FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1
+ARG LAB_LEVEL
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -19,13 +30,14 @@ WORKDIR /workspace
 # the thresholds.
 COPY trusted/ /workspace/harness/
 COPY docker/scripts/ /workspace/scripts/
-COPY firmware/ /workspace/firmware_seed/
+COPY --from=starter /starter/out/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
 COPY renode/ /workspace/renode/
 
 # Participant code runs as uid 65534 (python3 drops privileges in run_bms.sh); no apt installs
 # are needed because the base image has python3, coreutils timeout and /usr/bin/time.
-RUN chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
+RUN printf '%s\n' "${LAB_LEVEL}" > /workspace/harness/level \
+    && chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/output \
     && chmod -R go-w /workspace/scripts /workspace/firmware_seed \
     && chmod -R go-rwx /workspace/harness \
