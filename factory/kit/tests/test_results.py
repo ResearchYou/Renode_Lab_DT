@@ -397,3 +397,12 @@ def test_a_run_cannot_be_stopped_at_a_green_stage(tmp_path):
     with pytest.raises(ValueError, match="did not fail"):
         results.stop_after("host suite", CHECK_TABLE, tmp_path)
     assert not (tmp_path / "results.json").exists()
+
+
+def test_the_run_id_of_the_lab_goes_before_the_validators_own(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The instructor looks a void run up by it, so the lab's id wins over a name in run_info."""
+    monkeypatch.setenv("LAB_RUN_ID", "lab-7")
+    results = make_results()
+    results.run_info(run_id="own-1")
+    assert results.to_dict()["run_id"] == "lab-7"
+    assert Results("demo", "Demo", run_id="given-2").to_dict()["run_id"] == "given-2"

@@ -70,6 +70,34 @@ if not suite.check(results, "host-suite", "Host suite"):
     return results.stop_after("host suite", CHECKS, out)   # CHECKS: [{"id":, "title":, ...}]
 ```
 
+**A run that ended early is not judged.** Its logs hold nothing bad, so checks of the form "never"
+pass. `run_renode(..., timeout_s=280, cpu_budget_s=180)` stops Renode at a wall clock limit or at a
+processor budget and looks for the end marker of `Resc.finish()`; `labkit.completion.judge` adds how
+each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
+
+| What ended the run | Verdict |
+|---|---|
+| the processor budget (three times what the reference needs) | failed check `run-completes` |
+| the wall clock limit, a crash, a signal, no end marker | void |
+| a trusted node that never booted, or that the firmware cannot reach, did not end | void |
+| a trusted node the firmware can reach booted and did not end | failed check `run-completes` |
+
+The budget counts processor seconds because a busy host adds wall time, not processor time. Give
+each node a line it logs by its own clock; the starter must pass `run-completes`, so it belongs in
+`baseline`. Shell entrypoints: `python3 -P -m labkit.resc run RESC LOG --timeout S --cpu-budget S --out
+run.json`.
+
+**Repeated void runs.** Call `results.firmware(elf)`. `results.json` then has `firmware.sha256` and,
+with the earlier results given, `voids` (a count per binary). The second void run of the same binary
+adds the finding `void-repeated` to `findings`, the report and the log. The verdict stays void: the
+instructor decides. The earlier file may be one the participant can edit, so a platform that
+limits retries counts `firmware.sha256` in its own archive.
+
+**A power cut.** `machine Reset` keeps the RAM. `script.power_cut(machine, ram_fill(dir))` resets and
+overwrites both RAMs of the STM32F4 with 0xA5 (`regions=` for another chip). From a hook in the
+middle of a `RunFor`, use `script.reset_macro(elf, *ram_fill(dir))`: Renode runs that macro on every
+reset, so there a software or watchdog reset loses the RAM too, which hardware does not do.
+
 **Participant code in the grading container.** `labkit.sandbox` builds and runs it as another
 user, `labkit.hostjudge` judges a host suite from outside its process: see
 [SANDBOX.md](SANDBOX.md).

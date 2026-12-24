@@ -24,6 +24,13 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "root: needs root in a container or a user namespace")
 
 
+@pytest.fixture(autouse=True)
+def _no_lab_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    """In a lab pod these name the pod's own run, and results would carry it."""
+    monkeypatch.delenv("LAB_RUN_ID", raising=False)
+    monkeypatch.delenv("LAB_PREVIOUS_RESULTS", raising=False)
+
+
 def _namespace_works() -> bool:
     if shutil.which("unshare") is None:
         return False
