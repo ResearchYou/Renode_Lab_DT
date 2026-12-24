@@ -1,0 +1,154 @@
+# HALO instructor notes
+
+State of 2026-12-25. The command script, several limits and the validator changed that night and
+**no run has used them yet**. "Measured" below means runs hc11 to hc13 (29 reference logs), replayed
+through the present validator; "predicted" means read from the code or computed by
+[test_b3_model.c](../trusted/tests/test_b3_model.c).
+
+## 1. Who writes the evidence
+
+Every check reads `HALO_EV` lines that the bus controller (BC, node n1, trusted) prints on its USART2.
+Participant firmware runs only on n0 and has no wire to that UART. It can influence a line only
+through the frames it sends. Text from a LOG frame is printed in hexadecimal, so a frame cannot forge
+a line.
+
+| Check | Source line, written by | Can participant firmware write or alter it? |
+|---|---|---|
+| `build` | exit code of `west build`, harness | No. It is built as an unprivileged user in a copy. |
+| `boot` | `hk`, BC time stamp | No. Only by sending an HK in time, which is the requirement. |
+| `hk-deadline`, `hk-latency` | `sync`, `hk`, `hk-orphan`, BC time stamps | No. The HK must carry the frame number of a SYNC already sent; an earlier guess is an orphan and fails. |
+| `no-safe-mode` | the same lines | No. |
+| `hk-consistent` | `hk chk=`, the BC recomputes the CRC over the values received | **Partly.** The firmware supplies both the values and the CRC. A snapshot computed on the spot always passes, without any shared data. |
+| `meteo-fresh` | `hk mt= p= tc=`, compared with the BC's own model | **Partly.** The firmware supplies the time stamp; it must lie within -350 to +100 ms of the BC's clock and the values must fit it. A constant or future stamp fails since 2026-12-25. |
+| `science` | `sci-out`, the BC decodes and compares with its own samples | No. |
+| `uplink` | `cmd`, `ack`, `hk pcrc= cmds=`, compared with the BC's plan | No. |
+| `dump-log` | `log text=`, compared with the commands the BC sent | **Partly.** The text must name the commands, so filler fails since 2026-12-25; firmware that writes the text from a command list instead of the logbook passes. |
+| `trace` | `trace ev=` | **Yes.** The events come from the firmware and nothing independent exists to compare with; only form and age are checked. |
+
+One check of eleven (`trace`, 2 of 101 points) rests on evidence the participant writes, and three
+more accept content that did not come from the intended mechanism. They are kept for these reasons:
+`hk-consistent` and `meteo-fresh` still catch the honest mistake they are for (a torn or stale
+snapshot), `dump-log` still needs the flush to work beside the meteo task, and `trace` is a
+debugging aid. To make `trace` trustworthy the harness would have to record context switches from
+Renode (an execution hook on `z_arm_pendsv` in n0) and compare; that is not done.
+
+## 2. Limits and margins
+
+Margin = (limit - worst value of a correct firmware) / limit. The rule is at least 25 %.
+
+| Limit | Requirement it comes from | Worst reference value, draws | Margin |
+|---|---|---|---|
+| HK within 2.0 ms | mission rule in the story: "within 2 ms" | 0.907 ms, 29 runs x 990 frames | 55 % |
+| HK max 1.8 ms | 90 % of the deadline, an early warning | 0.907 ms, same | 50 % |
+| HK p99 1.4 ms | 70 % of the deadline | 0.602 ms, same | 57 % |
+| first HK by 0.5 s | "answer the first SYNC by 0.5 s" | about 0.10 s | 80 % |
+| 3 missed HK in a row | safe-mode rule in the story | 0 missed | - |
+| snapshot age 350 ms | 2.5 meteo periods + 100 ms clock offset | 190 ms | 46 % |
+| 2 Pa, 2 cdeg | half a second of flight | 0.49 Pa, 0.50 cdeg (rounding) | 75 % |
+| ACK within 50 ms | statement | 2.2 ms (old plan); model 7.7 ms for the slowest correct design | 84 % |
+| new CAL table 250 ms after its ACK | two meteo periods + 50 ms | 138 ms | 45 % |
+| SCI_OUT within 300 ms | 15 block periods | 30 ms | 90 % |
+| coded size 60 % of raw | link budget; raw is 100 % | 46.3 %, all 258 blocks | **23 %** |
+| dump within 1.0 s | ground-station retry time | 92 ms | 91 % |
+| newest trace event 250 ms | statement | 103 ms | 59 % |
+
+Flags:
+
+- **Coded size, 23 %.** Kept. The 258 blocks are the same in every run, so 46.3 % is exact and cannot
+  drift. The nearest fixed `k` above the limit gives 63 % and fails; any fixed `k` from 4 to 8 passes
+  (at most 57 %), so the check does not require the search for the best `k`, and the statement does
+  not either.
+- **HK p99 was 1.0 ms and is 1.4 ms.** A correct firmware that computes `param_crc` on demand has a
+  p99 of up to 1.009 ms, so the old limit failed it by 0.9 %. The margin of that design is now 28 %.
+- **HK max, one persona firmware reached 1.591 ms**, 12 % under the limit. It computed the CRC on
+  demand and passed. Look at this number again in the first runs.
+- **Snapshot age was 250 ms (24 % margin)** and is 350 ms, because the clocks of the boards differ by
+  up to 110 ms. The nearest rejected behaviour, publishing every fourth tick, is 400 ms.
+- No limit is taken from the reference. No check rests on one frame except `boot`; `trace` rests on
+  one reply at level 1 and seven at level 2.
+
+## 3. What fails each check, and only it
+
+Rows of [EXPECTED](../trusted/mutations/EXPECTED), all predicted, not run.
+
+| Check | Nearest wrong firmware that fails it alone |
+|---|---|
+| `boot` | `boot_late`: first HK for the SYNC at 0.50 s |
+| `hk-deadline` | `hk_drop_one`, `hk_drop_two`, `hk_twice` |
+| `hk-latency` | `hk_tail_slow`: 5 % of the HK near 1.6 ms |
+| `hk-consistent` | `torn_publish` |
+| `meteo-fresh` | `meteo_slow` (400 ms), `meteo_3pa`, `meteo_old_values` |
+| `science` | `science_fixed_k9` (63 %), `science_one_sample`, `science_twice`, `science_skip_one` |
+| `uplink` | twelve rows, among them index 64, op 5, a table 1 Pa off, an ACK 55 ms late |
+| `dump-log` | `dump_stub`, `dump_no_commands`, `dump_no_last`, `dump_slow` (1.02 s) |
+| `trace` | `trace_frozen`, `trace_63` |
+| `no-safe-mode` | none: three missed HK always fail `hk-deadline` too |
+
+`no-safe-mode` is redundant for pass or fail. It is kept because its 10 points separate a flight that
+is late from one that is lost. `hk_drop_two` and `hk_drop_three` sit on the two sides of its limit.
+The 300 ms science limit has no row of its own: with two buffers a block that waits 300 ms makes the
+next ones disappear, so missing blocks are seen first.
+
+There is no host-side test suite for participant code, so the question "right on the host, wrong on
+the target" does not arise here.
+
+`no_lock` survives: the snapshot copy is one load-multiple and one store-multiple instruction, and
+Renode does not interrupt an instruction. A real Cortex-M4 can. Ask for the lock when you review.
+
+## 4. Commands in the interrupt (B3)
+
+The model gives the worst HK over 40 phases for a cost per NOP in the receive interrupt:
+
+| Cost per NOP | Example | Worst HK, best to worst phase | Verdict |
+|---|---|---|---|
+| 420 us | the starter, whole CRC on demand | over 6 ms | fails at every phase |
+| 220 us | `ref_plus_b3`, half of the CRC cached | 3.4 to 4.0 ms | fails at every phase |
+| 140 us | - | 2.2 to 2.7 ms | fails at every phase |
+| 100 to 120 us | - | 1.5 to 2.4 ms | depends on the phase |
+| 80 us or less | whole CRC cached, [isr-cheap](../redteam/README.md) | 1.2 to 1.7 ms | passes |
+
+So a participant may keep commands in the interrupt if they make them cheap. That is accepted: the
+requirement is the deadline, and 16 commands then hold interrupts for about 1 ms. The band from 100
+to 120 us gives a verdict that depends on the phase; no known firmware is in it. The costs of 220 and
+420 us come from hc14 ACK times; the others are not measured.
+
+[hk-from-isr](../redteam/README.md) shows the other way round the lesson: answering SYNC in an
+interrupt above the command interrupt meets every HK deadline with B1 and B3 still in the code. It is
+a legal design on "observable behaviour only". Ask the participant to explain it.
+
+## 5. Void runs
+
+A run is void (labkit `infrastructure_error`, exit code 3, no verdict) when the BC does not build,
+Renode stops with an error, the evidence has no `plan`, `end` or `drops` line, the BC lost evidence
+lines, or the validator itself crashes. A run stopped at the 5-minute limit is not void: a busy-wait
+in the firmware causes that. Nor is a log flooded by the firmware. Tests:
+[test_lab_results.py](../trusted/harness/test_lab_results.py). `link_drops` in the `end` line (replies
+the BC had no room for) is only shown as a warning until a run has shown what it normally is.
+
+## 6. Size and a harder level
+
+Starter to reference, lines added plus removed: uplink 54, meteo 52, params 33, infobus 32, logbook
+29, bus_sched 8, main 6, halo.h 5, log_share 5, trace 5: **229**, under the 250 allowed. Level 1 needs
+all but logbook: 200. Persona solutions have 16 to 204 lines.
+
+Both levels are too easy for the personas: six of six passed at each, most without a hint. A third
+level on top of the present starter would need about 350 changed lines, over the limit. It should
+therefore start from the **level 2 reference**, with B1 to B3 repaired, and add three problems:
+
+| Problem | Stimulus | Correct repair | Lines (estimate) |
+|---|---|---|---|
+| Overload: the coder needs 8 to 12 ms a block because `group_bits()` counts bits one by one | 100 blocks every 8 ms | cost from a sum of `u >> k`, one pass per `k` | 25 |
+| Two parameters that must change together | new op: PARAM_STAGE, then PARAM_COMMIT at a given SYNC frame; the HK of that frame carries the new `param_crc`, the one before it the old | staged table, swap in `bus_sched` | 50 |
+| Slow persistence: the 4 KB CRC-32 becomes real and its result is returned | 8 persist commands in one block, ACK limit 50 ms, result limit 1 s | worker thread below telemetry that merges requests | 55 |
+
+About 130 changed lines. It needs a new BC plan, two ops in `halo.h`, a starter chosen by the image's
+`HALO_LEVEL` and cluster runs, so it is designed here and not implemented.
+
+## 7. Realism questions participants ask
+
+- The HK takes about 0.6 ms at rest because the frame is sent with polled UART output.
+- UART bytes arrive almost at once: Renode does not model the baud rate.
+- `k_mutex_lock` in an interrupt handler, as in the starter, is not legal in Zephyr. It is part of B3.
+- Blocks of 16 commands without waiting for each ACK are how a ground station uses a short pass: a
+  round trip per command would waste it. The bench fills the script with NOPs to load only the
+  command path.
