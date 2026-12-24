@@ -240,7 +240,10 @@ int main(int argc, char **argv)
         swapcontext(&scheduler, &machines[next].ctx);
     }
     for (int i = 0; i < MACHINES; i++) {
-        fclose(machines[i].log);
+        if (ferror(machines[i].log) != 0 || fclose(machines[i].log) != 0) {
+            perror("twin: a log is not whole"); /* a full disk would look like a silent machine */
+            return 2;
+        }
     }
     return 0;
 }
