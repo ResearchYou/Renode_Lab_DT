@@ -1,6 +1,6 @@
 --- a/reference/firmware/src/stroke.c
 +++ b/reference/firmware/src/stroke.c
-@@ -266,7 +266,7 @@
+@@ -267,7 +267,7 @@
              break;
          case PG_ST_DWELL:
              /* Valves off at BDC (finish() drops want_down in DWELL); hold 200 ms. */

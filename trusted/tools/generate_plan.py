@@ -203,7 +203,8 @@ def _plan_p(rng: random.Random) -> list[dict[str, Any]]:
                 "apart_ms": rng.randrange(32, 44)})
     out.append({"id": "D2", "t_s": 34.1, "what": "discrepancy_just_outside",
                 "apart_ms": rng.randrange(58, 75)})
-    out.append({"id": "R1", "t_s": 34.8, "what": "reset_after_discrepancy", "hold_ms": 300})
+    out.append({"id": "R1", "t_s": 34.8, "what": "reset_after_discrepancy", "hold_ms": 300,
+                "try_start": 1})
     # H1 commands in quiet TDC/IDLE windows away from every operator event (+-0.4 s).
     h1_times = (6.3, 15.3, 22.5)
     h1_cmds = [rng.choice(["MUTE_CURTAIN", "ACK"]) for _ in range(3)]
@@ -343,7 +344,9 @@ def op_words(plan: list[dict[str, Any]], addr: int = OP_TABLE_ADDR) -> list[str]
         if e["id"] == "O1":
             param = (int(e.get("apart_ms", 0)) & 0xFF) | ((int(e["seed"]) & O_SEED_MAX) << 8)
         elif "hold_ms" in e:
-            param = int(e["hold_ms"]) & 0xFFFF
+            param = int(e["hold_ms"]) & 0x7FFF
+            if e.get("try_start"):
+                param |= 0x8000  # PG_OP_R1_TRY: a two-hand start after the reset
         else:
             param = int(e.get("apart_ms", 0)) & 0xFFFF
         id_num = OP_ID_NUM[e["id"]]

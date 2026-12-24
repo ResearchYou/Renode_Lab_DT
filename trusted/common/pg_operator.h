@@ -64,6 +64,8 @@
 #define PG_OP_E_HANDS_MS 200u      /* E1/E3: buttons held after the fault; E2: pressed after it */
 #define PG_OP_E_OPEN_MS 100u       /* E1-E3: both contacts open, then closed, for this long */
 #define PG_OP_E_TRY_MS 250u        /* E1-E3: the two-hand start before the reset */
+#define PG_OP_R1_TRY 0x8000u        /* R1 parameter flag: a two-hand start follows the reset */
+#define PG_OP_R1_TRY_GAP_MS 200u   /* R1: that start comes this long after the falling edge */
 #define PG_OP_STROKE_MAX_MS 3600u  /* one normal stroke: closing 3.6 s from the two-hand start */
 #define PG_OP_SKIP_WINDOW_MS 3000u /* an overlay with no press condition for 3 s is skipped */
 #define PG_OP_HOLD_MAX_MS 1000u    /* a held episode that never reaches MUTE_ZONE is released */

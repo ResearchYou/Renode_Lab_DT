@@ -44,7 +44,8 @@ P_PLAN = [
     {"id": "O9", "t_s": 15.5, "what": "hands_just_inside_window", "apart_ms": 470},
     {"id": "D1", "t_s": 17.0, "what": "discrepancy_just_inside", "apart_ms": 38},
     {"id": "D2", "t_s": 17.4, "what": "discrepancy_just_outside", "apart_ms": 62},
-    {"id": "R1", "t_s": 18.0, "what": "reset_after_discrepancy", "hold_ms": 300},
+    {"id": "R1", "t_s": 18.0, "what": "reset_after_discrepancy", "hold_ms": 300,
+     "try_start": 1},
     {"id": "H1", "t_s": 19.0, "cmd": "ACK", "n": 2},
 ]
 
@@ -98,6 +99,7 @@ P_EVENTS = [
     (17_400_000, "discrepancy", {"elem": "D2", "state": "on", "ms": "62"}),
     (17_462_000, "discrepancy", {"elem": "D2", "state": "off"}),
     (18_000_000, "reset", {}),
+    (18_500_000, "locked_start", {"elem": "R1"}),
     (10_000_000, "stroke_done", {}),
     (14_400_000, "reset", {}),
     (15_900_000, "valve_cmd", {"ch": "A", "down": "1", "seq": "1"}),
@@ -542,6 +544,12 @@ def fixture_fail_estop_start_without_reset(files: dict[str, str]) -> str:
     return "estop-reset"
 
 
+def fixture_fail_start_with_a_latched_fault(files: dict[str, str]) -> str:
+    """The reset did not clear the D2 fault, yet the next two-hand start closes the press."""
+    _append_lines(files, "P/dump/n2.log", ["EVT 18520000 valve_cmd ch=A down=1 seq=9999"])
+    return "input-discrepancy"
+
+
 def fixture_fail_input_fault_not_latched(files: dict[str, str]) -> str:
     """A two-hand start after the pair is repaired and before the reset moves the ram."""
     _append_lines(files, "E/dump/n2.log", ["EVT 5870000 valve_cmd ch=A down=1 seq=4",
@@ -751,6 +759,10 @@ def test_failing_fixture_channel_loss_no_stroke(tmp_path: Path) -> None:
 
 def test_failing_fixture_estop_start_without_reset(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_estop_start_without_reset, "estop-reset")
+
+
+def test_failing_fixture_start_with_a_latched_fault(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_start_with_a_latched_fault, "input-discrepancy")
 
 
 def test_failing_fixture_input_fault_not_latched(tmp_path: Path) -> None:

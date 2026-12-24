@@ -202,7 +202,7 @@ def test_resc_words_segments_p_and_e_fill_the_operator_table() -> None:
                 if e["id"] == "O1":
                     param = (e.get("apart_ms", 0) & 0xFF) | ((e["seed"] & 0xFF) << 8)
                 elif "hold_ms" in e:
-                    param = e["hold_ms"] & 0xFFFF
+                    param = e["hold_ms"] | (0x8000 if e.get("try_start") else 0)
                 else:
                     param = e.get("apart_ms", 0) & 0xFFFF
                 want.append(round(e["t_s"] * 1000))

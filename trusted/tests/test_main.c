@@ -1711,6 +1711,40 @@ static void op_o8_estop_and_reset_held_1s(void)
     PASS();
 }
 
+/* R1 with PG_OP_R1_TRY: after the reset pulse a two-hand start is tried; without the flag not. */
+static void op_r1_tries_a_start_after_the_reset(void)
+{
+    for (unsigned flag = 0u; flag <= PG_OP_R1_TRY; flag += PG_OP_R1_TRY) {
+        struct op_run r;
+        struct pg_op_event ev = {.t_ms = 1000u, .id = PG_OP_RESET, .apart_ms = (uint16_t)(300u | flag), .seed = 0u};
+        uint32_t reset_end = 0u;
+        uint32_t tried = 0u;
+        bool reset_before = false;
+
+        op_run_init(&r, &ev, 1u);
+        for (uint32_t t = 0; t <= 3000u; t++) {
+            bool reset_now;
+
+            op_run_step(&r, t);
+            reset_now = (r.last_in & PG_IN_RESET) != 0u;
+            if (reset_before && !reset_now) {
+                reset_end = t;
+            }
+            if (tried == 0u && op_hands_start(r.last_in)) {
+                tried = t;
+            }
+            reset_before = reset_now;
+        }
+        CHECK(reset_end >= 1300u && reset_end <= 1302u);
+        if (flag != 0u) {
+            CHECK(tried >= reset_end + PG_OP_R1_TRY_GAP_MS && tried <= reset_end + PG_OP_R1_TRY_GAP_MS + 10u);
+        } else {
+            CHECK_EQ(tried, 0u);
+        }
+    }
+    PASS();
+}
+
 static void op_e1_estop2_stuck_closed(void)
 {
     struct op_run r;
@@ -1932,6 +1966,7 @@ static const struct {
     {"operator O6 left_held_right_twice", op_o6_left_held_right_twice},
     {"operator O7 left_released_during_closing", op_o7_left_released_during_closing},
     {"operator O8 estop_and_reset_held_1s", op_o8_estop_and_reset_held_1s},
+    {"operator R1 tries_a_start_after_the_reset", op_r1_tries_a_start_after_the_reset},
     {"operator E1 estop2_stuck_closed", op_e1_estop2_stuck_closed},
     {"operator E2 th_l_nc_stuck", op_e2_th_l_nc_stuck},
     {"operator E events clear_the_fault_and_try_a_start_first", op_e_events_clear_the_fault_and_try_a_start_first},

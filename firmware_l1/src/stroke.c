@@ -168,15 +168,16 @@ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_
     st->partner_lat_prev = in->partner_fault;
 
     if (st->state == PG_ST_LOCKOUT || st->state == PG_ST_SAFE) {
-        if (in->reset_edge) {
-            if (!st->estop_lat || !estop_open) {
-                st->input_lat = false;
-                st->estop_lat = false;
-                st->comm_lat = false;
-                st->valve_lat = false;
-                st->partner_lat = false;
-                st->state = PG_ST_IDLE;
-            }
+        /* The modules have already seen this edge: a fault that is still reported was not
+         * cleared by it, and the channel stays locked. */
+        if (in->reset_edge && !estop_open && !in->inputs_fault && !in->estop_fault &&
+            !in->comm_fault && !in->valve_fault && !in->partner_fault) {
+            st->input_lat = false;
+            st->estop_lat = false;
+            st->comm_lat = false;
+            st->valve_lat = false;
+            st->partner_lat = false;
+            st->state = PG_ST_IDLE;
         }
         finish(st, out, raw, in->ch_b);
         return;
