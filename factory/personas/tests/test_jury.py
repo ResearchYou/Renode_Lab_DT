@@ -344,3 +344,64 @@ def test_draft_keeps_only_well_formed_questions(tmp_path: Path, cli, questions: 
     assert "does not contain" in done.stderr
     assert json.loads((tmp_path / "run" / "questions-draft.json").read_text())["questions"] == [QUESTIONS[0]]
     assert cli("draft", plan={"default": {}, "reply": "no"}).returncode == 3
+
+
+# ---- a second model provider ---------------------------------------------------------------
+
+
+PROVIDER = {"id": "second", "model": "family/model-b", "endpoint": "https://models.example/v1", "key_env": "SECOND_KEY"}
+
+
+def providers_file(tmp_path: Path, **change: Any) -> Path:
+    path = tmp_path / "providers.json"
+    entry = {key: value for key, value in {**PROVIDER, **change}.items() if value is not None}
+    path.write_text(json.dumps({"schema": jury.SCHEMA_PROVIDERS, "providers": [entry]}))
+    return path
+
+
+@pytest.mark.parametrize(("change", "message"), [
+    ({"api_key": "sk-1"}, "unknown fields api_key"),
+    ({"key_env": "sk-abc123"}, "NAME of an environment variable"),
+    ({"endpoint": "https://user:pw@models.example/v1"}, "without credentials"),
+    ({"endpoint": "https://models.example/v1?key=x"}, "without credentials"),
+    ({"model": None}, "needs a model"),
+    ({"id": "Second Family"}, "lowercase word"),
+])
+def test_a_provider_file_holds_no_key(tmp_path: Path, change: dict, message: str) -> None:
+    with pytest.raises(jury.JuryError, match=message):
+        jury.load_providers(providers_file(tmp_path, **change))
+
+
+def test_a_second_provider_replaces_the_first_in_its_jurors_config(tmp_path: Path, base_config: Path) -> None:
+    provider = jury.load_providers(providers_file(tmp_path))["second"]
+    config = jury.reader_config(base_config, tmp_path / "brief.md", "high", provider)
+    assert list(config["provider"]) == ["second"] and "providers" not in config
+    assert config["model"] == config["small_model"] == "second/family/model-b"
+    assert config["provider"]["second"]["options"] == {"baseURL": "https://models.example/v1",
+                                                       "apiKey": "{env:SECOND_KEY}"}
+    assert set(config["permission"].values()) == {"deny"}
+    assert "FEP" not in json.dumps(config)
+
+
+def test_a_mixed_jury_names_its_models_and_stores_no_key(tmp_path: Path, cli, questions: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SECOND_KEY", "secret-value")
+    jurors = "ana-georgescu,andrei-ionescu,ana-georgescu@second,cristian-neagu@second"
+    done = cli("ask", "--jurors", jurors, "--providers", str(providers_file(tmp_path)))
+    assert done.returncode == 0, done.stderr
+    models = {juror["id"]: juror["model"] for juror in result(tmp_path)["jurors"]}
+    assert models["ana-georgescu@second"] == models["cristian-neagu@second"] == "second/family/model-b"
+    assert models["ana-georgescu"] == models["andrei-ionescu"] != "second/family/model-b"
+    report = (tmp_path / "run" / "JURY-boiler.md").read_text()
+    assert "second/family/model-b: ana-georgescu@second, cristian-neagu@second" in report
+    for path in (tmp_path / "run").rglob("*"):
+        assert not path.is_file() or "secret-value" not in path.read_text()
+
+
+def test_a_missing_key_or_provider_stops_before_any_call(tmp_path: Path, cli, questions: Path, monkeypatch) -> None:
+    monkeypatch.delenv("SECOND_KEY", raising=False)
+    jurors = ",".join(f"{name}@second" for name in IDS)
+    refused = cli("ask", "--jurors", jurors, "--providers", str(providers_file(tmp_path)))
+    assert refused.returncode == 2 and "SECOND_KEY is not set" in refused.stderr
+    unknown = cli("ask", "--jurors", jurors)
+    assert unknown.returncode == 2 and "no provider 'second'" in unknown.stderr
+    assert not (tmp_path / "launcher-runs").exists()

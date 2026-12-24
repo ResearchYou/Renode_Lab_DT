@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import random
 import re
 import subprocess
@@ -33,6 +34,7 @@ import session
 SCHEMA_QUESTIONS = "jury.questions/1"
 SCHEMA_RESULT = "jury.result/1"
 SCHEMA_KEY = "jury.key/1"
+SCHEMA_PROVIDERS = "jury.providers/1"
 LIBRARY = session.HERE / "library"
 DEFAULT_JURORS = "ana-georgescu,andrei-ionescu,cristian-neagu,darius-stan,ioana-popescu,sofia-martins"
 UNCLEAR = "unclear"
@@ -54,6 +56,10 @@ OPTION_IDS = "ABCDEF"
 NUMBER_ANSWER_RE = re.compile(r"^([+-]?\d+(?:\.\d+)?)\s*(.*)$")
 # Of a persona file, what says how they read; pace, budget and feedback belong to a lab session.
 READER_FIELDS = ("name", "age", "role", "situation", "knows", "does_not_know", "languages", "personality", "habits")
+PROVIDER_FIELDS = {"id", "name", "model", "endpoint", "key_env"}
+PROVIDER_ID_RE = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
+KEY_ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
+ENDPOINT_RE = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._/-]*)?$")
 EVERY_TOOL = (
     "*", "read", "edit", "write", "patch", "glob", "grep", "list", "lsp", "bash", "shell", "todowrite", "todoread",
     "question", "plan_enter", "plan_exit", "doom_loop", *session.DENIED_TOOLS,
@@ -180,6 +186,62 @@ def load_key(path: Path | None, doc: dict[str, Any]) -> dict[str, str]:
     return answers
 
 
+# ---- who answers -------------------------------------------------------------------------
+
+
+def load_providers(path: Path | None) -> dict[str, dict[str, str]]:
+    """Model providers besides the base config's, by id. The file names the variable that holds a key,
+    never the key: an unknown field is refused, so a pasted key does not go unnoticed."""
+    if path is None:
+        return {}
+    providers = {}
+    for entry in load_json(path, SCHEMA_PROVIDERS).get("providers") or []:
+        if not isinstance(entry, dict) or not all(isinstance(value, str) for value in entry.values()):
+            raise JuryError(f"{path}: a provider must be an object of texts")
+        name = entry.get("id", "")
+        extra = sorted(set(entry) - PROVIDER_FIELDS)
+        if extra:
+            raise JuryError(f"{path}: provider {name!r}: unknown fields {', '.join(extra)} (a key is never stored: name "
+                            "its environment variable in key_env)")
+        if not PROVIDER_ID_RE.match(name) or name in providers:
+            raise JuryError(f"{path}: provider id {name!r} must be a new lowercase word")
+        if not entry.get("model") or not ENDPOINT_RE.match(entry.get("endpoint", "")):
+            raise JuryError(f"{path}: provider {name!r} needs a model and an http(s) endpoint without credentials")
+        if not KEY_ENV_RE.match(entry.get("key_env", "")):
+            raise JuryError(f"{path}: provider {name!r}: key_env must be the NAME of an environment variable")
+        providers[name] = entry
+    if not providers:
+        raise JuryError(f"{path}: no providers")
+    return providers
+
+
+def parse_jurors(text: str, providers: dict[str, dict[str, str]]) -> list[dict[str, Any]]:
+    """``persona`` or ``persona@provider``, comma separated. The same persona may sit once per provider."""
+    jurors = []
+    for spec in text.split(","):
+        name, at, provider = spec.strip().partition("@")
+        if at and provider not in providers:
+            raise JuryError(f"juror {spec!r}: no provider {provider!r}; --providers names "
+                            f"{', '.join(providers) or 'none'}")
+        persona = session.load_persona(persona_path(name))
+        jurors.append({"id": f"{persona['id']}@{provider}" if at else persona["id"], "persona": persona,
+                       "provider": providers.get(provider)})
+    if len({juror["id"] for juror in jurors}) != len(jurors):
+        raise JuryError("a juror is named twice")
+    return jurors
+
+
+def use_provider(config: dict[str, Any], provider: dict[str, str], effort: str) -> None:
+    """Replace every provider and model of the config: nothing of this juror reaches another endpoint."""
+    config.pop("providers", None)
+    config["provider"] = {provider["id"]: {
+        "name": provider.get("name") or provider["id"], "npm": "@ai-sdk/openai-compatible",
+        "options": {"baseURL": provider["endpoint"], "apiKey": f"{{env:{provider['key_env']}}}"},
+        "models": {provider["model"]: {"name": provider["model"], "options": {"reasoningEffort": effort}}},
+    }}
+    config["model"] = config["small_model"] = f"{provider['id']}/{provider['model']}"
+
+
 # ---- what a juror sees -------------------------------------------------------------------
 
 
@@ -257,11 +319,13 @@ Reply with one JSON object and nothing else, one entry per question ({len(questi
 """
 
 
-def reader_config(base: Path, brief: Path, effort: str) -> dict[str, Any]:
+def reader_config(base: Path, brief: Path, effort: str, provider: dict[str, str] | None = None) -> dict[str, Any]:
     """The session's locked-down config with every tool denied and only the reader's brief as instructions."""
     config = session.build_config(base, brief, effort)
     config["instructions"] = [str(brief)]
     config["permission"] = dict.fromkeys(EVERY_TOOL, "deny")
+    if provider:
+        use_provider(config, provider, effort)
     return config
 
 
@@ -276,7 +340,7 @@ def refuse_repository(path: Path) -> None:
 
 
 def call_launcher(directory: Path, name: str, message: str, brief: str, effort: str,
-                  args: argparse.Namespace) -> dict[str, Any]:
+                  args: argparse.Namespace, provider: dict[str, str] | None = None) -> dict[str, Any]:
     """One block through the persona launcher, in a session layout with an empty workspace."""
     size = len(message.encode())
     if size > MAX_MESSAGE_BYTES:
@@ -288,13 +352,16 @@ def call_launcher(directory: Path, name: str, message: str, brief: str, effort: 
         folder.mkdir(parents=True, exist_ok=True)
     (private / "brief.md").write_text(brief, encoding="utf-8")
     dump(private / "config" / "opencode" / "opencode.json",
-         reader_config(Path(args.base_config), (private / "brief.md").resolve(), effort))
+         reader_config(Path(args.base_config), (private / "brief.md").resolve(), effort, provider))
     message_file = block / "message.md"
     message_file.write_text(message, encoding="utf-8")
     runs_dir = Path(args.runs_dir).resolve()
     runs_dir.mkdir(parents=True, exist_ok=True)
     env = session.launcher_env({"private": str(private.resolve()), "workspace": str(workspace.resolve())})
     env["PERSONA_RUNS_DIR"] = str(runs_dir)
+    if provider and provider["key_env"] != "FEP_OWNER_TOKEN":
+        # run-block.sh reads the owner token when this is empty; another provider's juror never needs it.
+        env["FEP_OWNER_TOKEN"] = "not-used-by-this-juror"
     started = time.monotonic()
     try:
         exit_code = subprocess.run([str(Path(args.launcher).resolve()), name, str(message_file.resolve())],
@@ -437,6 +504,7 @@ def tally(doc: dict[str, Any], jurors: list[dict[str, Any]], key: dict[str, str]
         "void": len(usable) < quorum,
         "jurors": [{**{field: juror[field] for field in ("id", "name", "mode", "exit", "tokens", "wall_seconds",
                                                           "problems")},
+                    "model": juror.get("model"),
                     "answered": len(juror["answers"]),
                     "quotes_not_found": sum(1 for answer in juror["answers"].values() if not answer["where"])}
                    for juror in jurors],
@@ -518,7 +586,13 @@ def render_report(result: dict[str, Any]) -> str:
             lines += render_verdict(verdict, position)
         if not shown:
             lines += ["Nowhere: every judged question has one answer.", ""]
-    lines += ["## Jurors", "", "| Juror | Launcher exit | Answered | Quotes not in the text | Tokens in/out | Problems |",
+    models = Counter(juror.get("model") or "not recorded" for juror in result["jurors"])
+    lines += ["## Jurors", ""]
+    if len(models) > 1:
+        lines += ["Mixed jury: " + "; ".join(
+            f"{model}: {', '.join(j['id'] for j in result['jurors'] if (j.get('model') or 'not recorded') == model)}"
+            for model in models) + ".", ""]
+    lines += ["| Juror | Launcher exit | Answered | Quotes not in the text | Tokens in/out | Problems |",
               "|---|---:|---:|---:|---:|---|"]
     for juror in result["jurors"]:
         tokens = juror["tokens"]
@@ -628,17 +702,25 @@ def cmd_prompt(args: argparse.Namespace) -> int:
     return 0
 
 
-def ask_juror(persona: dict[str, Any], doc: dict[str, Any], documents: list[jury_extract.Document], out: Path,
+def model_of(provider: dict[str, str] | None, base_config: Path) -> str:
+    if provider:
+        return f"{provider['id']}/{provider['model']}"
+    return str(json.loads(base_config.read_text(encoding="utf-8")).get("model") or "base config")
+
+
+def ask_juror(juror: dict[str, Any], doc: dict[str, Any], documents: list[jury_extract.Document], out: Path,
               stamp: str, args: argparse.Namespace) -> None:
     """One launcher call; leaves juror.json, from which tally counts. An earlier void try is set aside."""
-    directory = out / "jurors" / persona["id"]
+    persona, name = juror["persona"], juror["id"]
+    directory = out / "jurors" / name
     if directory.exists():
         (out / "void").mkdir(exist_ok=True)
-        directory.rename(out / "void" / f"{persona['id']}--before-{stamp}")
-    call = call_launcher(directory, f"jury-{doc['scenario']}--{persona['id']}--{stamp}",
-                         render_prompt(documents, doc["questions"], persona["id"]), render_reader(persona),
-                         persona.get("reasoning_effort", "medium"), args)
-    dump(directory / "juror.json", {"id": persona["id"], "name": persona["name"],
+        directory.rename(out / "void" / f"{name}--before-{stamp}")
+    call = call_launcher(directory, f"jury-{doc['scenario']}--{name}--{stamp}",
+                         render_prompt(documents, doc["questions"], name), render_reader(persona),
+                         persona.get("reasoning_effort", "medium"), args, juror["provider"])
+    dump(directory / "juror.json", {"id": name, "name": persona["name"],
+                                    "model": model_of(juror["provider"], Path(args.base_config)),
                                     "mode": persona.get("mode", "solve"), **call})
 
 
@@ -686,20 +768,21 @@ def cmd_ask(args: argparse.Namespace) -> int:
     documents = jury_extract.load_surface(Path(args.surface))
     doc = load_questions(Path(args.questions), documents)
     key = load_key(args.key, doc)
-    personas = [session.load_persona(persona_path(name)) for name in args.jurors.split(",")]
-    if len({persona["id"] for persona in personas}) != len(personas):
-        raise JuryError("a juror is named twice")
-    if len(personas) < args.quorum:
-        raise JuryError(f"{len(personas)} jurors cannot reach the quorum of {args.quorum}")
+    jurors = parse_jurors(args.jurors, load_providers(args.providers))
+    for provider in filter(None, (juror["provider"] for juror in jurors)):
+        if not os.environ.get(provider["key_env"]):
+            raise JuryError(f"provider {provider['id']}: the environment variable {provider['key_env']} is not set")
+    if len(jurors) < args.quorum:
+        raise JuryError(f"{len(jurors)} jurors cannot reach the quorum of {args.quorum}")
     out = Path(args.out).resolve()
     refuse_repository(out)
     open_run(out, doc, create=True)
-    waiting = [persona for persona in personas
-               if not (out / "jurors" / persona["id"] / "juror.json").exists()
-               or not load_juror(out / "jurors" / persona["id"], doc["questions"], documents)["answers"]]
+    waiting = [juror for juror in jurors
+               if not (out / "jurors" / juror["id"] / "juror.json").exists()
+               or not load_juror(out / "jurors" / juror["id"], doc["questions"], documents)["answers"]]
     stamp = session.utc_stamp().strftime("%Y%m%dT%H%M%SZ")
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
-        for _ in pool.map(lambda persona: ask_juror(persona, doc, documents, out, stamp, args), waiting):
+        for _ in pool.map(lambda juror: ask_juror(juror, doc, documents, out, stamp, args), waiting):
             pass
     return finish(doc, documents, out, key, args.quorum)
 
@@ -747,7 +830,9 @@ def build_parser() -> argparse.ArgumentParser:
         parsers[name].add_argument("--out", required=True, help="run directory, outside every git repository")
     for name in ("ask", "tally"):
         parsers[name].add_argument("--quorum", type=positive, default=QUORUM, help="answers a verdict needs")
-    parsers["ask"].add_argument("--jurors", default=DEFAULT_JURORS, help="comma-separated library ids or files")
+    parsers["ask"].add_argument("--jurors", default=DEFAULT_JURORS, help="comma-separated library ids or files; PERSONA@PROVIDER asks a model of --providers")
+    parsers["ask"].add_argument("--providers", type=Path, default=None,
+                                help="jury.providers/1 file: further models, their keys named by environment variable")
     parsers["ask"].add_argument("--parallel", type=positive, default=3, help="launcher calls at a time")
     for name in ("draft", "ask"):
         parsers[name].add_argument("--launcher", default=str(session.LAUNCHER))
