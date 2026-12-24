@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 00:06
+Last update: 2026-12-25 00:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -25,14 +25,14 @@ merge or push.
 | O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
 | O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | 02:40 |
 | O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | **done 00:36**, branch pushed (965443c), not merged into `halo/recovered` until runs agree |
-| O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | 02:40 |
-| O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | 02:40 |
+| O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | **done 00:50**, pushed (87f1f3c); follow-up O5b running (report `O5b.md`) |
+| O6 | YubiKey owner | `~/lab-audit/yubikey` `audit/yubikey` | 03b2fe0a-e3b7-4a57-b4a1-49b2952b6e9e | **done 00:50**, pushed (9ba2031); follow-up O6b running (report `O6b.md`) |
 | S1 | two specs, multi-node ideas | `~/lab-wt/swarm-specs-a` `dev/specs-a` | 1b131fb2-76b4-4ad6-aee5-9ad37f373ef7 | **done 00:35, merged** (9182cb1) |
 | S2 | two specs, single-node and BLE ideas | `~/lab-wt/swarm-specs-b` `dev/specs-b` | e2af0e68-b830-436c-9039-d74e5a6213bb | 02:40 |
-| X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | 02:40 |
+| X1 | scout: what the QA flow misses, two tools proven | `~/lab-wt/swarm-ideas-qa` `dev/ideas-qa` | 36c89137-182a-4e8d-a327-7464c78fea61 | **done 00:52, merged** (be1f379) |
 | X2 | scout: what the lab misses (feedback mining, report, run time) | `~/lab-wt/swarm-ideas-lab` `dev/ideas-lab` | 53a3db45-bb67-424b-8d67-1f00acfd45ff | **done 00:06, merged** (0bd7750) |
 | X3 | statement jury (vote swarm of persona readers) | `~/lab-wt/swarm-jury` `dev/statement-jury` | 8a36e5a3-15b2-4530-a29a-7edc75e35f3c | **done 23:59, merged** (4331238) |
-| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549) |
+| K1 | threat model "participant's native code runs in the grader" over ten scenarios + `labkit.sandbox` | `~/lab-wt/swarm-sandbox` `dev/kit-sandbox` | 54d51f0a-39b9-4aca-9b8a-c9065bfcc8cc | **done 00:42, merged** (8a12549); follow-up K1b running (report `K1b.md`) |
 | L1 | thesis related work from sources opened tonight, novelty table | `~/lab-wt/swarm-lit` `dev/thesis-related-work` | 675ebda9-949e-4444-8c42-551529ff4d79 | **done 00:2x, merged** |
 | O7 | PressGuard owner on the ps11 tree (1de1dad), split of level 2 | `~/lab-audit/pressguard` `audit/pressguard` | bd05659b-9bb4-48af-b05e-9b267be4ddef | 02:55 |
 
@@ -120,6 +120,31 @@ merge or push.
   reference 120/120, matrix 27/27 as expected, level 1 rows missing (`qd09-w2` still
   running, output will land in `~/lab-runs/qd09/qd09-w2`); branch pushed (66cdd4c); O8
   audits it.
+- O5 (QuakeNet): qn07 passes two trees that never read the sensor (the event was always
+  seed 1 and readable during the build); a correct station failed 151 of 400 fresh draws;
+  the TIM2 hole is real (Renode applies drift to the NVIC clock only). Repaired on
+  `audit/quakenet` (45 mutants, predicted). **Reviewer runs** `~/lab-runs/qn08rv/run.sh`
+  (started 00:54): build `quakenet:qn08`, reference and starter at seed 1; `done.txt`.
+  QuakeNet runs need `--mem 6Gi`.
+- O6 (YubiKey): yk12 could be passed without storing anything in flash (requests were
+  constants in the statement; overwrite without erase passed; the "power cut" kept RAM).
+  New grader on `audit/yubikey` (34 mutants, predicted on a native twin). **Reviewer runs**
+  `~/lab-runs/yk13rv/run.sh` (00:54): build `yubikey:yk13`, reference, starter. Decided:
+  level 4 (power cut at any flash operation) gets built (O6b). **`machine Reset` keeps RAM
+  on Renode 1.16.1**, the contract says the opposite: K1b corrects it and lists who relies
+  on it (GhostTag, YubiKey, SkyPatch, the CarpatSat spec).
+- X1 (QA flow): tools in `factory/qa/` (`evidence_audit.py` alters the evidence of a passing
+  run and watches the verdicts; `mutate.py` generates mutants and filters them on the host
+  suite; `rejudge.py`; `flight_filter.py`), outputs `results/qa/`, plan `plans/IDEAS-QA.md`.
+  Biggest: **a run Renode did not finish is judged** (logs cut early pass 15/15 in VoltChain,
+  11/11 in HALO; same shape in VanGate, QuakeNet, UnderDeck): K1b puts a completion rule in
+  the kit. Also AquaLine `poll-coverage` counts and one-byte CRC (to O1), VoltChain STATUS
+  content never judged (to O2), PressGuard's two fault bits never raised (to O7), VanGate's
+  constant security seed counted but not judged and the session/relock sentence (for the
+  VanGate owner after vg05). 13 proposed mutant patches in `results/qa/patches/` need runs.
+- K1b (kit lane, second turn): completion rule, contract correction on reset and RAM, a
+  power cut that destroys RAM, the `LAB_RUN_ID` test, and the gate learning the kit tag,
+  the sandbox item and size per level against the previous level's reference.
 
 The scouts (X1 to X3) are the owner's addition at 23:40: "let's find new things to add, who
 knows maybe this is not enough of a flow".
