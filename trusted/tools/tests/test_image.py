@@ -14,8 +14,8 @@ def test_solutions_stay_out_of_the_image() -> None:
     ignored = (REPO / ".dockerignore").read_text().split()
     for name in ("mutations", "test_bmu", "tests", "tools/tests", "tools/host_twin"):
         assert f"trusted/{name}/" in ignored
-    copies = [line.split()[1] for line in (REPO / "docker/Dockerfile").read_text().splitlines()
-              if line.startswith("COPY")]
+    final = (REPO / "docker/Dockerfile").read_text().split("\nFROM ")[-1]  # the starter stage is not shipped
+    copies = [line.split()[1] for line in final.splitlines() if line.startswith("COPY")]
     assert not [src for src in copies if src.startswith(("reference", "docs", "redteam", "."))]
 
 

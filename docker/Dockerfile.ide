@@ -1,3 +1,12 @@
+# LAB_LEVEL as in docker/Dockerfile: the starter the student opens is the one of the level.
+ARG LAB_LEVEL=2
+FROM python:3.12-slim AS starter
+ARG LAB_LEVEL
+COPY firmware/ /starter/firmware/
+COPY reference/ /starter/reference/
+RUN python3 /starter/reference/tools/make_level.py "${LAB_LEVEL}" \
+    /starter/firmware /starter/reference/firmware /starter/out
+
 FROM codercom/code-server:4.95.3
 
 USER root
@@ -38,7 +47,7 @@ COPY ide/runner.py                /usr/local/bin/runner.py
 RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
-COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
+COPY --from=starter --chown=coder:coder /starter/out/ /opt/challenge-seed/firmware/
 COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge /home/coder/docker-compose.yml /opt/challenge-seed

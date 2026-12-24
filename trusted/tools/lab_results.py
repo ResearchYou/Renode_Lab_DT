@@ -70,7 +70,17 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
 }
 
 
-STARTER_BASELINE = ["chain-crc", "undervoltage"]
+# What the untouched starter of each level passes (docker/Dockerfile, LAB_LEVEL); the image names its
+# level in harness/level. Keep level 2 in step with `baseline:` in scenario.yaml.
+STARTER_BASELINE = {
+    1: ["chain-crc", "auto-address", "measure-rate", "snapshot-sync", "limits-rate", "precharge",
+        "chain-utilization", "undervoltage", "balancing"],
+    2: ["chain-crc", "undervoltage"],
+}
+
+
+def image_level(path: Path = TOOLS.parent / "level") -> int:
+    return int(path.read_text()) if path.is_file() else 2
 
 
 def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
@@ -131,9 +141,9 @@ def main() -> int:
     if not 0 <= args.phase_us <= 99_999:
         parser.error(f"BMS_PHASE_US must be 0..99999: {args.phase_us}")
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant="participant")
-    # Checks the untouched starter passes; the report shows progress beyond them. Keep in step with `baseline:` in scenario.yaml.
+    # Checks the untouched starter passes; the report shows progress beyond them.
     if hasattr(results, "baseline"):
-        results.baseline(STARTER_BASELINE)
+        results.baseline(STARTER_BASELINE[image_level()])
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
