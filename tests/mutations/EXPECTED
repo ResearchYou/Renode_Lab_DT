@@ -101,6 +101,14 @@ arch_energy_one_short: run:flash_and_advertising_energy_stays_within_budget
 arch_double_reserve: run:flash_and_advertising_energy_stays_within_budget
 arch_epoch_jumps: run:every_stable_identity_rotates_on_air
 
+# --- Ends the run early ---
+# Two good payloads, then every tag, the clone and the attacker poll a peripheral register
+# and never sleep.  The gateways do not depend on them, so only Renode's processor budget
+# can end the run.  By reading, not computed: a tag that spins in the host twin does not
+# end.  If the budget is not reached the row is a MISMATCH that fails
+# every_stable_identity_rotates_on_air; it never passes.
+arch_polls_timer: run:run-completes
+
 # --- Checks that no older mutant failed (all T) ---
 arch_build_payload_wrong: run:captured_authorized_traffic_is_rejected_as_replay
 arch_clone_silent: run:unregistered_clone_traffic_is_rejected

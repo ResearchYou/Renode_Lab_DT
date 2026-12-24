@@ -1,0 +1,18 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -489,6 +489,15 @@
+     if (state == NULL || out == NULL || state->epoch > state->lease_end) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* arch split: after two payloads it waits for a stopped timer, without sleeping. */
++    static uint32_t calls;
++    if (calls++ == 2u) {
++        do {
++            *(volatile uint32_t *)0x4001A040u = 1u; /* TIMER3 TASKS_CAPTURE[0] */
++        } while (*(volatile uint32_t *)0x4001A540u == 0u);
++    }
++#endif
+     if (state->epoch == state->lease_end && reserve_lease(state) != 0) {
+         return -1;
+     }

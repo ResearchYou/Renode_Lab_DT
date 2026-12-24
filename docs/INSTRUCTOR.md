@@ -10,16 +10,16 @@ suite and on every tag, the clone and the replay attacker.
 
 | # | Check | Source | Who writes it | Can the participant alter it? |
 | --- | --- | --- | --- | --- |
-| 1 | protocol suite | log and exit status of `suite_judge` | trusted process, root, no participant code | No. The child answers calls over a socket; it can only give wrong answers |
-| 2 | gateways boot | `gateway-N.log` | trusted gateway firmware | No |
-| 3 | fleet discoverable | `gateway-N.log` | trusted gateway firmware | No |
-| 4 | identity rotates | `gateway-N.log` | trusted gateway firmware | No |
-| 5 | clone refused | `gateway-N.log` | trusted gateway firmware | No. Up to gt20 it also read the tag's log; removed |
-| 6 | replay refused | `gateway-N.log`, tag 1 epoch 0 | trusted gateway firmware | No. The attacker sends what `ghost_build_payload` returns; a wrong packet fails the check |
-| 7 | power-cut recovery | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No. The tag's log can only add a failure |
-| 8 | energy | counters printed by `main.c` in `tag-sample.log`, compared with the last flash dump | `main.c` on the tag, same memory as the participant | **Yes**, by writing flash without `state->storage`. See Open |
-| 9 | clean reboot, fresh tag | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No |
-| 10 | no fatal errors | `tag-sample.log`, `gateway-N.log` | kernel and `main.c`; gateways | **Yes**, a tag could stop without the line. It then also fails 3, 4 or 7 |
+| 1 | `protocol_persistence_and_endurance_suite` | log and exit status of `suite_judge` | trusted process, root, no participant code | No. The child answers calls over a socket; it can only give wrong answers |
+| 2 | `all_observer_gateways_boot` | `gateway-N.log` | trusted gateway firmware | No |
+| 3 | `entire_authorized_fleet_is_discoverable` | `gateway-N.log` | trusted gateway firmware | No |
+| 4 | `every_stable_identity_rotates_on_air` | `gateway-N.log` | trusted gateway firmware | No |
+| 5 | `unregistered_clone_traffic_is_rejected` | `gateway-N.log` | trusted gateway firmware | No. Up to gt20 it also read the tag's log; removed |
+| 6 | `captured_authorized_traffic_is_rejected_as_replay` | `gateway-N.log`, tag 1 epoch 0 | trusted gateway firmware | No. The attacker sends what `ghost_build_payload` returns; a wrong packet fails the check |
+| 7 | `power_cut_recovery_never_reuses_a_ratchet_epoch` | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No. The tag's log can only add a failure |
+| 8 | `flash_and_advertising_energy_stays_within_budget` | counters printed by `main.c` in `tag-sample.log`, compared with the last flash dump | `main.c` on the tag, same memory as the participant | **Yes**, by writing flash without `state->storage`. See Open |
+| 9 | `clean_reboot_and_fresh_tag_store_the_right_lease` | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No |
+| 10 | `no_firmware_fatal_errors` | `tag-sample.log`, `gateway-N.log` | kernel and `main.c`; gateways | **Yes**, a tag could stop without the line. It then also fails 3, 4 or 7 |
 | 11 | `run-completes` | Renode's exit and end marker; the last `GHOST_CLOCK` of each gateway | labkit.resc; gateways | Only against itself: it can make the run fail |
 
 Two of eleven rest on something the participant's code can alter. Up to gt20 there were
@@ -114,7 +114,7 @@ every 250 ms. `validate_swarm.py` asks `labkit.completion` first:
 | What ended the run | Verdict |
 | --- | --- |
 | the processor budget | fails `run-completes`, the other checks are not run |
-| the wall clock, a crash of Renode, no marker | void |
+| the wall clock, a crash of Renode, a log over 1 GiB, no marker | void |
 | a gateway that never printed `GHOST_GATEWAY_READY` | void |
 | a gateway that started and whose clock stops before 7.5 s of 8 s | fails `run-completes` |
 

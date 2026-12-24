@@ -164,8 +164,9 @@ for script; do :; done
          "sed -n 's/^echo \"\\(LABKIT-END .*\\)\"$/\\1/p' \"$script\"", 0, "pass"),
         ("cp {logs}/gateway-*.log {output}; exit 134", 3, "void"),
         ("cp {logs}/gateway-*.log {output}; while :; do :; done", 1, "fail"),
+        ("cp {logs}/gateway-*.log {output}; exec yes", 3, "void"),
     ],
-    ids=["whole", "crash", "busy"],
+    ids=["whole", "crash", "busy", "log flood"],
 )
 def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_path: Path) -> None:
     """run_test.sh itself, with a stand-in for Renode and a budget of one second."""
@@ -178,7 +179,8 @@ def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_pat
     script = home / "scripts/run_test.sh"
     text = script.read_text()
     assert "CPU_BUDGET=$((120 * " in text
-    script.write_text(text.replace("CPU_BUDGET=$((120 * ", "CPU_BUDGET=$((1 + 0 * "))
+    script.write_text(text.replace("CPU_BUDGET=$((120 * ", "CPU_BUDGET=$((1 + 0 * ")
+                      .replace("ulimit -f $((1024 * 1024))", "ulimit -f 512"))
     logs, output = tmp_path / "logs", home / "output"
     shutil.copytree(good / "output", logs)
     (logs / "console").write_text((logs / "renode.log").read_text().partition("LABKIT-END")[0])

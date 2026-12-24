@@ -24,8 +24,13 @@ RESC_OUTPUT="$RESC_FILE" python3 /workspace/scripts/generate_swarm_resc.py
 echo "=== Running position-aware BLE fleet in Renode ==="
 echo "[INFO] Renode Mono GC parameters: $MONO_GC_PARAMS"
 set +e
-python3 -P -m labkit.resc run "$RESC_FILE" "$OUTPUT_DIR/renode.log" \
-    --timeout "$WALL_LIMIT" --cpu-budget "$CPU_BUDGET" --out "$OUTPUT_DIR/renode-run.json"
+(
+    # Renode logs every access to an address without a peripheral: 1 GiB per log at most, or
+    # one row could fill the node's disk. Past it Renode stops, and the run is void.
+    ulimit -f $((1024 * 1024))
+    exec python3 -P -m labkit.resc run "$RESC_FILE" "$OUTPUT_DIR/renode.log" \
+        --timeout "$WALL_LIMIT" --cpu-budget "$CPU_BUDGET" --out "$OUTPUT_DIR/renode-run.json"
+)
 RENODE_STATUS=$?
 set -e
 echo "Renode exit status: $RENODE_STATUS"

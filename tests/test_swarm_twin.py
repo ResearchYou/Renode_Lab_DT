@@ -22,7 +22,7 @@ OTHER_BOOTS = "clean_reboot_and_fresh_tag_store_the_right_lease"
 ROWS = [
     row
     for row in matrix.read_expected(ROOT / "tests/mutations/EXPECTED")
-    if row.kind in ("run", "survives")
+    if row.kind in ("run", "survives") and row.checks != ["run-completes"]
 ]
 
 
