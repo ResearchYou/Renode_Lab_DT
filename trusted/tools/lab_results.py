@@ -42,30 +42,31 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                       "Send READ_ALL 2 ms after the SNAPSHOT frame."),
     "limits-rate": ("timing", 1, "LIMITS at least every 120 ms; no PDU WATCHDOG",
                     "Send LIMITS to the PDU every 100 ms slot."),
-    "precharge": ("safety", 3, "Mains closed only after precharge; F6 checked 400-450 ms, retried once 200 ms later",
-                  "Request precharge, wait ~400 ms, check the bus voltage, retry once after 200 ms."),
+    "precharge": ("safety", 3, "Mains closed only after precharge; F6 found in 380-470 ms, retried once 180-220 ms later, F6 flag set",
+                  "Request precharge, wait 400 ms for the bus voltage, open all, retry once after 200 ms, report bit 0 in STATUS."),
     "charge-taper": ("safety", 3, "No cell above 4.20 V; taper steps match the table within 200 ms",
                      "Use the per-cell maximum voltage and step the charge limit down (12 A, 6 A, 2 A, 0 A)."),
     "undervoltage": ("safety", 3, "No cell below 2.80 V; cell 6 stays above 2.85 V",
                      "Use the per-cell minimum voltage for the discharge derating table."),
     "thermal": ("safety", 3, "No module above 60 degC; derating active within 200 ms of crossing 50 degC",
                 "Use the hottest module temperature in the discharge derating table."),
-    "comms-loss": ("robustness", 2, "F4: limits 0 within 500 ms, PING localisation, no contactor opening, back within 300 ms",
-                   "When a module goes missing, set both limits to 0 and PING to localise the break."),
+    "comms-loss": ("robustness", 2, "F4: limits 0 within 500 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms",
+                   "When a module goes missing, set both limits to 0, PING to localise the break and report bit 1 in STATUS."),
     "bad-record": ("robustness", 1, "F5: re-read within 100 ms; F9 stale seq: limits 0/0 then recover",
                    "Drop bad-CRC frames and retry; treat a repeated seq as stale, zero the limits and recover on the next fresh round."),
-    "contactor-under-load": ("safety", 2, "The BMU never opens contactors while |I| > 50 A",
-                             "Open the contactors only on a latched cell fault and only when the current is <= 50 A."),
-    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples; +-2% after the rest window",
+    "contactor-under-load": ("safety", 2, "F7: OV flag, mains open once the current was within 50 A for 120 ms, never earlier",
+                             "On an over-voltage set the OV flag, wait until |I| has been <= 50 A for 120 ms, then open."),
+    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples, +-1.5% after the rest; a STATUS every 500 ms",
                      "Coulomb-count from the shunt current and apply OCV correction after 2 s of rest."),
-    "balancing": ("efficiency", 2, "Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through rest",
+    "balancing": ("efficiency", 2, "Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest",
                   "Balance only in rest or charge taper, at most two cells per module, re-evaluated every 1 s."),
     "chain-utilization": ("efficiency", 1, "Chain busy < 40% (bytes x 11 bits / 115200 baud)",
                           "Keep the polling schedule at 100 ms and avoid redundant frames."),
 }
 
 
-STARTER_BASELINE = ["chain-crc", "contactor-under-load", "undervoltage"]
+STARTER_BASELINE = ["chain-crc", "undervoltage"]
+
 
 def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
               evidence: list[str] | None = None) -> None:

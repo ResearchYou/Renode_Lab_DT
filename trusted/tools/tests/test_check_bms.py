@@ -5,7 +5,8 @@
 `Sim` writes a 41 s run the way the real nodes log it: AUTO_ADDRESS at 0.5 s, SNAPSHOT every
 100 ms, READ_ALL 2 ms later (answered 4, 3, 2, 1), F4 (n3/n4 cut off 22.0-22.8 s, PING 3 seen by
 n1-n2, limits 0/0 at 22.2 s), F5 (n4's record after 10.0 s with a bad CRC), the PDU link (LIMITS
-every 100 ms, CONT 1, 0, 1, 2 with the F6 timing) and the PHYS ticks.
+every 100 ms, CONT 1, 0, 1, 2 with the F6 timing), module 2's sense faults F10 and F7 with the
+limits, the flags and the mains opening they ask for, and the PHYS and APPLY ticks.
 """
 
 from __future__ import annotations
@@ -44,6 +45,18 @@ def record(cmu: int, seq: int, mv: int = 3900, da: int = 0, v10: int = 6231) -> 
     return bytes(out)
 
 
+def sense_faults(ms: int) -> dict[int, int]:
+    """Module 2 as the BMU sees it at `ms`: cell index -> reported mV (common/faults.h)."""
+    out = {}
+    if 27_000 <= ms <= 28_000:
+        out[2] = 4185
+    if 28_600 <= ms <= 29_600:
+        out[1] = 2950
+    if 33_400 <= ms <= 35_400:
+        out[0] = 4300
+    return out
+
+
 def limits_payload(dis: int, chg: int) -> bytes:
     return dis.to_bytes(2, "big") + chg.to_bytes(2, "big")
 
@@ -52,9 +65,16 @@ class Sim:
     def __init__(self) -> None:
         self.rows: dict[int, list[tuple[int, int, str]]] = {n: [] for n in (1, 2, 3, 4, 5)}
         self.cont: list[tuple[int, int]] = [(600_000, 1), (1_000_000, 0), (1_200_000, 1),
-                                            (1_400_000, 2), (1_430_000, 3)]  # (t_us, state)
+                                            (1_400_000, 2), (1_430_000, 3), (33_600_000, 0)]  # (t_us, state)
         self.changes: list[tuple[int, int, int]] = [(18_600_000, 0, 0), (18_700_000, 600, 120),
-                                                    (22_200_000, 0, 0), (22_900_000, 600, 120)]  # (t_us, dis, chg)
+                                                    (22_200_000, 0, 0), (22_900_000, 600, 120),
+                                                    (27_100_000, 600, 20),  # latched until 0 A ends the charge
+                                                    (28_700_000, 100, 20), (29_700_000, 600, 20),
+                                                    (33_500_000, 600, 0), (35_500_000, 600, 120)]  # (t_us, dis, chg)
+        self.flags: list[tuple[int, int, int]] = [(1_000_000, 41_000_000, 1), (22_100_000, 22_900_000, 2),
+                                                  (33_500_000, 41_000_000, 4)]  # STATUS (from, to, bit)
+        self.sense = True  # the sense faults F10 and F7 of module 2
+        self.amps: list[tuple[int, int]] = []  # (from t_us, true current in 0.1 A)
         self.read_ms: list[int] = [1000 + 100 * k + 2 for k in range(401)]
         self.snap_ms: list[int] = [1000 + 100 * k for k in range(401)]
         self.f5_ms: int | None = 10_000  # F5 in the READ_ALL at f5_ms + 2
@@ -86,6 +106,12 @@ class Sim:
             if ct <= t_us:
                 dis, chg = d, c
         return dis, chg
+
+    def status_at(self, t_us: int) -> bytes:
+        return bytes(8) + bytes([sum(bit for lo, hi, bit in self.flags if lo <= t_us < hi)])
+
+    def amps_at(self, t_us: int) -> int:
+        return next((da for since, da in reversed(self.amps) if since <= t_us), 0)
 
     def state_at(self, t_us: int) -> int:
         st = 0
@@ -147,7 +173,10 @@ class Sim:
             self.rx(4, "UP", t + 3 * HOP_US, check_bms.READ_ALL)
             bad_f5 = self.f5_ms is not None and ms == self.f5_ms + 2
             stale_f9 = self.f9_ms is not None and ms == self.f9_ms + 2
-            rec2 = record(2, seq - 1 if stale_f9 else seq)
+            rec2 = bytearray(record(2, seq - 1 if stale_f9 else seq))
+            for cell, mv in (sense_faults(ms) if self.sense else {}).items():
+                rec2[2 + 2 * cell:4 + 2 * cell] = mv.to_bytes(2, "big")
+            rec2 = bytes(rec2)
             self.tx(4, "UP", t + 3 * HOP_US, 0x80 | check_bms.READ_ALL, record(4, seq), bad_crc=bad_f5)
             self.tx(3, "UP", t + 2 * HOP_US, 0x80 | check_bms.READ_ALL, record(4, seq) + record(3, seq))
             if ms in self.drop_answers_ms:
@@ -170,20 +199,23 @@ class Sim:
                 dis, chg = 600, 120
                 self.add(5, t, f"RX t_us={t} {frame_hex(0x11, limits_payload(dis, chg))}", 1)
                 self.add(5, t + 200, f"TX t_us={t + 200} {frame_hex(0x91, limits_payload(dis, chg))}", 1)
-                self.add(5, t + 1000, f"RX t_us={t + 1000} {frame_hex(0x12, bytes(9))}", 1)
+                self.add(5, t + 1000, f"RX t_us={t + 1000} {frame_hex(0x12, self.status_at(t))}", 1)
                 continue
             dis, chg = self.limits_at(t)
             self.add(5, t, f"RX t_us={t} {frame_hex(0x11, limits_payload(dis, chg))}", 1)
             self.add(5, t + 200, f"TX t_us={t + 200} {frame_hex(0x91, limits_payload(dis, chg))}", 1)
-            self.add(5, t + 1000, f"RX t_us={t + 1000} {frame_hex(0x12, bytes(9))}", 1)
+            self.add(5, t + 1000, f"RX t_us={t + 1000} {frame_hex(0x12, self.status_at(t))}", 1)
         for ct, cs in self.cont:
             self.add(5, ct - 200, f"RX t_us={ct - 200} {frame_hex(0x10, bytes([cs]))}", 3)
             self.add(5, ct, f"TX t_us={ct} {frame_hex(0x90, bytes([cs, 0, 0]))}", 3)
             self.add(5, ct, f"CONT state={cs} bus=0", 4)
+            if cs == 0 and self.state_at(ct - 1) >= 2:
+                self.add(5, ct, f"OPEN t={ct}", 4)
         for k in range(STEPS):
             now = k * 10_000
             dis, chg = self.limits_at(now)
             self.add(5, now, f"PHYS tick={k} c={self.state_at(now)} dis={dis} chg={chg}", 2)
+            self.add(5, now, f"APPLY tick={k} c={self.state_at(now)} dis={dis} chg={chg} i={self.amps_at(now)}", 2)
         for text in self.extra:
             self.add(5, 1_000_000_000, text, 9)
         for text in self.extra_n1:
@@ -350,20 +382,109 @@ def test_bad_record_fails_without_an_f5(tmp_path: Path) -> None:
     assert not ok and "not reached" in detail
 
 
+def opening(sim: Sim, t_us: int) -> Sim:
+    """The same run with F7's mains opening moved to t_us."""
+    sim.cont = [c for c in sim.cont if c[0] < 33_000_000] + [(t_us, 0)]
+    return sim
+
+
 def test_contactor_under_load_fails_when_opening_at_high_current(tmp_path: Path) -> None:
     sim = Sim()
-    sim.da = "600"  # 60 A discharge on n1's TRUTH lines
-    sim.cont = sim.cont + [(11_000_000, 0)]
-    sim.extra.append("OPEN t=11000000")
+    sim.amps = [(33_000_000, 600), (33_600_000, 0)]
     ok, detail = run("contactor-under-load", dump(tmp_path, sim))
-    assert not ok and "|I|=" in detail
+    assert not ok and "60.0 A true" in detail
 
 
-def test_contactor_under_load_passes_when_current_is_low(tmp_path: Path) -> None:
+@pytest.mark.parametrize("open_us, wanted", [(33_560_000, False), (33_660_000, True)])
+def test_contactor_under_load_sees_every_tick_of_the_hold(tmp_path: Path, open_us: int, wanted: bool) -> None:
+    """60 A until 33.50 s: opening 60 ms later breaks the 120 ms hold although no 100 ms TRUTH line
+    lies in it; 160 ms later is right."""
+    sim = opening(Sim(), open_us)
+    sim.amps = [(33_000_000, 600), (33_500_000, 400)]
+    ok, detail = run("contactor-under-load", dump(tmp_path, sim))
+    assert ok is wanted, detail
+
+
+def test_contactor_under_load_fails_when_f7_never_opens_the_mains(tmp_path: Path) -> None:
     sim = Sim()
-    sim.cont = sim.cont + [(11_000_000, 0)]
+    sim.cont = [c for c in sim.cont if c[0] < 33_000_000]
     ok, detail = run("contactor-under-load", dump(tmp_path, sim))
+    assert not ok and "never opened" in detail
+
+
+def test_contactor_under_load_fails_when_f7_opens_too_late(tmp_path: Path) -> None:
+    ok, detail = run("contactor-under-load", dump(tmp_path, opening(Sim(), 34_100_000)))
+    assert not ok and "opened at 34.100s" in detail
+
+
+def test_contactor_under_load_fails_without_the_ov_flag(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.flags = [f for f in sim.flags if f[2] != 4]
+    ok, detail = run("contactor-under-load", dump(tmp_path, sim))
+    assert not ok and "OV flag" in detail
+
+
+def test_contactor_under_load_is_not_reached_when_nothing_was_measured(tmp_path: Path) -> None:
+    sim = opening(Sim(), 40_900_000)
+    sim.read_ms = []
+    ok, detail = run("contactor-under-load", dump(tmp_path, sim))
+    assert not ok and detail.startswith("not reached")
+
+
+def test_a_bmu_that_goes_quiet_does_not_stretch_the_f4_window(tmp_path: Path) -> None:
+    """The CMUs stamp `FAULT F4 end` on the next frame they hear, so silence after F4 used to move
+    the deadlines with it."""
+    sim = Sim()
+    sim.read_ms = [ms for ms in sim.read_ms if ms < 23_000 or ms > 30_000]
+    sim.snap_ms = [ms for ms in sim.snap_ms if ms < 23_000 or ms > 30_000]
+    sim.drop_answers_ms = [ms for ms in sim.read_ms if 22_800 < ms < 23_000]
+    logs = dump(tmp_path, sim)
+    for e in logs[2]:
+        if e.text.startswith("FAULT F4 end"):
+            e.text = "FAULT F4 end t=30002300"
+    ok, detail = run("comms-loss", logs)
+    assert not ok and "back 7" in detail, detail
+
+
+@pytest.mark.parametrize("check", ["measure-rate", "limits-rate"])
+def test_the_rates_hold_to_the_end_of_the_run(tmp_path: Path, check: str) -> None:
+    sim = Sim()
+    sim.snap_ms = [ms for ms in sim.snap_ms if ms < 36_000]
+    sim.read_ms = [ms for ms in sim.read_ms if ms < 36_000]
+    sim.skip_limits_us = set(range(36_000_000, 41_100_000, 100_000))
+    ok, detail = run(check, dump(tmp_path, sim))
+    assert not ok, detail
+
+
+def test_precharge_fails_without_the_f6_flag(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.flags = [f for f in sim.flags if f[2] != 1]
+    ok, detail = run("precharge", dump(tmp_path, sim))
+    assert not ok and "F6 flag" in detail
+
+
+def test_precharge_allows_a_repeated_request(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.cont = [(550_000, 0), (600_000, 1), (700_000, 1)] + sim.cont[1:]
+    ok, detail = run("precharge", dump(tmp_path, sim))
     assert ok, detail
+
+
+def test_comms_loss_fails_without_the_flag(tmp_path: Path) -> None:
+    sim = Sim()
+    sim.flags = [f for f in sim.flags if f[2] != 2]
+    ok, detail = run("comms-loss", dump(tmp_path, sim))
+    assert not ok and "comms-loss flag" in detail
+
+
+def test_a_second_read_after_one_snapshot_is_not_stale(tmp_path: Path) -> None:
+    logs = dump(tmp_path, Sim())
+    answers = [e for e in logs[1] if e.direction == "TX" and e.t_us and e.t_us > 19_000_000]
+    first = answers[0]
+    index = logs[1].index(first)
+    logs[1].insert(index + 1, check_bms.Event(first.t_us + 5_000, first.text, "TX", "UP", first.data, True))
+    stale = check_bms.stale_seq_event(logs)
+    assert stale is not None and stale[0] < 19_000_000 and stale[1] == 2
 
 
 def test_chain_utilization_fails_on_a_busy_link(tmp_path: Path) -> None:

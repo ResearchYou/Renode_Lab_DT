@@ -41,5 +41,5 @@ checks:
   - thermal
   - soc-accuracy
   - balancing
-# Checks the untouched starter passes (bms09-rv-starter).
-baseline: [chain-crc, contactor-under-load, undervoltage]
+# Checks the untouched starter passes (bms09-rv-starter logs judged by the present check_bms.py).
+baseline: [chain-crc, undervoltage]

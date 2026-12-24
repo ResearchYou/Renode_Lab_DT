@@ -7,8 +7,10 @@
 Evidence comes from n1..n5 only (the four CMUs and the PDU), never from the BMU console (n0).
 Every CMU logs each frame it receives and sends with its own clock (`RX|TX <UP|DOWN|PHY>
 t_us=<t> <hex>`), the PDU logs the LIMITS it received (`LIMITS dis= chg=`), the contactor
-states it reached (`CONT state= bus=`) and `OPEN t=<us>` when the mains open; F4 and F5 are
-marked by `FAULT F4 start|end t=<us>` and `FAULT F5 t=<us>`. The physics checks use the true
+states it reached (`CONT state= bus=`) and `OPEN t=<us>` when the mains open. The fault windows
+are the constants of trusted/common/faults.h, never the time at which the participant's traffic
+first met a fault; `FAULT F5 t=<us>` and `FAULT F9 t=<us>` mark the two faults that wait for a
+frame. The physics checks use the true
 pack from truth.py (n5's APPLY events, each CMU's logged BLEED events, replayed with
 pack_ref.py and cross-checked against the CMUs' TRUTH/SNAP lines). A replay mismatch is an
 infrastructure error (first differing tick, its time and the last three events before it);
@@ -37,10 +39,12 @@ PDU = 5
 RX_LINE = re.compile(r"^(RX|TX) (?:(UP|DOWN|PHY) )?t_us=(\d+) ([0-9a-f]+)$")
 CONT = re.compile(r"^CONT state=(\d+) bus=(\d+)$")
 LIMITS_LINE = re.compile(r"^LIMITS dis=(\d+) chg=(\d+)")
-FAULT_F4 = re.compile(r"^FAULT F4 (start|end) t=(\d+)$")
 FAULT_F5 = re.compile(r"^FAULT F5 t=(\d+)")
+FAULT_F9 = re.compile(r"^FAULT F9 t=(\d+)")
+APPLY_LINE = re.compile(r"^APPLY tick=(\d+) c=(\d+) dis=\d+ chg=\d+ i=(-?\d+)$")
 TRUTH_DA = re.compile(r"^TRUTH tick=(\d+) .* da=(-?\d+)")
 STATUS = re.compile(r"^STATUS soc=(\d+) min=(\d+) max=(\d+) t=(-?\d+) flags=(\d+)$")
+PHYS_LINE = re.compile(r"^PHYS tick=(\d+) ")
 BALANCE_LINE = re.compile(r"^BALANCE state=([01]) masks=([0-9a-f]{2}) ([0-9a-f]{2}) ([0-9a-f]{2}) ([0-9a-f]{2})$")
 
 SNAPSHOT = pack_ref.CHAIN_CMD_SNAPSHOT
@@ -72,9 +76,16 @@ F6_RETRY_US = 200_000
 F5_AFTER_US = 10_000_000
 F5_REREAD_US = 100_000
 F5_REREAD_SLACK_US = 5_000  # a re-read READ_ALL reaching n4 within 100 ms (+ hop jitter)
+F6_FLAG_WITHIN_US = 1_000_000
 OPEN_CURRENT_DA = 500
-OPEN_BEFORE_US = 20_000
-OPEN_AFTER_US = 120_000
+OPEN_HOLD_US = 120_000  # the current stays within 50 A this long before an opening
+OPEN_WITHIN_US = 500_000  # F7: the mains open within this time once the hold is satisfied
+OV_FLAG_WITHIN_US = 500_000
+F7_START_US = 33_400_000
+FLAG_F6 = 0x01
+FLAG_COMMS = 0x02
+FLAG_OV = 0x04
+TICK_US = 10_000
 BUSY_BITS = 11
 BUSY_BAUD = 115200
 
@@ -304,24 +315,27 @@ def has_logs(logs: dict[int, list[Event]], what: str, units: tuple[int, ...] = C
 
 
 def fault_window(logs: dict[int, list[Event]]) -> tuple[int, int]:
-    starts: list[int] = []
-    ends: list[int] = []
-    for unit in CMUS:
-        for e in logs.get(unit, []):
-            m = FAULT_F4.match(e.text)
-            if m:
-                (starts if m.group(1) == "start" else ends).append(int(m.group(2)))
-    if not starts or not ends:
-        return F4_START_US, F4_END_US
-    return min(starts), max(ends)
+    """F4 in the trusted nodes' own time. The CMUs' `FAULT F4 start|end` lines are stamped by
+    the first frame that meets the broken (or the repaired) link, so a BMU that goes quiet
+    would move them: they are shown in the report and never used as a deadline."""
+    return F4_START_US, F4_END_US
+
+
+def run_end_us(logs: dict[int, list[Event]]) -> int:
+    """The end of the run in trusted time: the last physics tick n5 applied."""
+    for e in reversed(logs.get(PDU, [])):
+        m = APPLY_LINE.match(e.text) or PHYS_LINE.match(e.text)
+        if m:
+            return (int(m.group(1)) + 1) * TICK_US
+    return 0
 
 
 # --- check: chain-crc --------------------------------------------------------------------------
 
 def check_chain_crc(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     """No frame the BMU sent into the chain or the PDU link has a bad CRC or length: on n1 the
-    RX UP frames, on n2..n4 the RX UP frames they receive, on n5 the RX frames. F5's one bad
-    record (after 10 s, at most one) is allowed; a second bad CRC FAILs."""
+    RX UP frames, on n2..n4 the RX UP frames they receive, on n5 the RX frames. F5's wrong CRC
+    is written on the last hop to the BMU, so no trusted node ever receives it."""
     missing = has_logs(logs, "chain-crc")
     if missing:
         return False, missing
@@ -331,17 +345,11 @@ def check_chain_crc(logs: dict[int, list[Event]]) -> tuple[bool, str]:
             if e.direction != "RX" or e.line == "PHY" or e.data is None or e.valid:
                 continue
             bad.append(e)
-    f5_allowed = 0
-    for e in bad:
-        if e.t_us is not None and e.t_us > F5_AFTER_US and (e.line in ("UP", "DOWN")) and \
-                e.data is not None and len(e.data) >= 3 and (e.data[2] & 0x80) and f5_allowed == 0:
-            # only a READ_ALL answer travelling up with the wrong CRC is the F5 artefact
-            if (e.data[2] & 0x7F) == READ_ALL:
-                f5_allowed = 1
-                continue
+    if bad:
+        e = bad[0]
         unit = next((u for u in CMUS + (PDU,) if e in logs[u]), 0)
         return False, f"n{unit} {sec(e.t_us or 0)} bad frame {e.text[:70]} ({len(bad)} bad)"
-    return True, f"0 bad frames received by n1..n5" + (" (F5 record excluded)" if bad else "")
+    return True, "0 bad frames received by n1..n5"
 
 
 # --- check: auto-address -----------------------------------------------------------------------
@@ -402,7 +410,8 @@ def pairs_at_n1(log1: list[Event]) -> list[tuple[Event, Event | None]]:
 
 
 def check_measure_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """SNAPSHOT/READ_ALL pairs every 100 ms +- 10 ms (median), p95 <= 130 ms, outside F4."""
+    """SNAPSHOT/READ_ALL pairs every 100 ms +- 10 ms (median), p95 <= 130 ms, outside F4, from
+    the first SNAPSHOT to the end of the run."""
     missing = has_logs(logs, "measure-rate", (1,))
     if missing:
         return False, missing
@@ -431,13 +440,14 @@ def check_measure_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         idx = gaps.index(max(gaps))
         problems.append(f"n1 {sec(times[idx + 1])} p95 {p95 / 1000:.1f} ms > 130 ms (max gap {gaps[idx] / 1000:.1f} ms)")
     # count the pairs the run should have outside the F4 window: a 100 ms grid from the first
-    # SNAPSHOT to the last, minus the grid points whose SNAPSHOT fell in F4
-    want = int((times[-1] - times[0]) // MEASURE_STEP_US) + 1
+    # SNAPSHOT to the end of the run, minus the grid points whose SNAPSHOT fell in F4
+    last = max(times[-1], run_end_us(logs) - MEASURE_STEP_US)
+    want = int((last - times[0]) // MEASURE_STEP_US) + 1
     in_f4 = sum(1 for ms in range(want)
                 if f4_start <= times[0] + ms * MEASURE_STEP_US <= f4_end + MEASURE_P95_US)
     if len(times) < want - in_f4 - 1:
         problems.append(f"n1 {sec(times[0])} {len(times)} SNAPSHOT pairs between {sec(times[0])} and "
-                        f"{sec(times[-1])}, {want - in_f4} on a 100 ms grid outside F4")
+                        f"{sec(last)}, {want - in_f4} on a 100 ms grid outside F4")
     for s, r in pairs:
         if r is None:
             problems.append(f"n1 {sec(s.t_us or 0)} SNAPSHOT without READ_ALL")
@@ -504,7 +514,7 @@ def watchdog_times(log5: list[Event]) -> list[int]:
 
 
 def check_limits_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """LIMITS at least every 120 ms on the PDU link; no PDU WATCHDOG."""
+    """LIMITS at least every 120 ms on the PDU link until the run ends; no PDU WATCHDOG."""
     if not logs.get(PDU):
         return False, "not reached: no log for n5 (limits-rate)"
     log5 = logs[PDU]
@@ -516,6 +526,9 @@ def check_limits_rate(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         if tb - ta > LIMITS_MAX_GAP_US:
             bad = (tb, tb - ta)
             break
+    end = run_end_us(logs)
+    if bad is None and end - lim[-1][0] > LIMITS_MAX_GAP_US:
+        bad = (lim[-1][0], end - lim[-1][0])
     wd = watchdog_times(log5)
     if wd:
         return False, f"n5 {sec(wd[0])} WATCHDOG ({len(wd)} times)" + (
@@ -536,15 +549,25 @@ def contactor_answers(log5: list[Event]) -> list[tuple[Event, int]]:
     return out
 
 
+def flag_seen(log5: list[Event], flag: int, after: int, until: int) -> bool:
+    """A STATUS frame with the flag bit set reached n5 in [after, until]."""
+    return any(flags & flag for t, _s, _mn, _mx, _tdc, flags in status_samples(log5) if after <= t <= until)
+
+
 def check_precharge(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     """Mains closed only after precharge; F6 detected within 400-450 ms, retried once 200 ms
-    later; no INRUSH_BLOCKED."""
+    later; the F6 flag in STATUS; no INRUSH_BLOCKED."""
     if not logs.get(PDU):
         return False, "not reached: no log for n5 (precharge)"
     log5 = logs[PDU]
-    ans = contactor_answers(log5)
+    # A repeated request is answered with the state already reached: only changes count, and an
+    # "all open" before the first precharge changes nothing.
+    ans: list[tuple[Event, int]] = []
+    for e, state in contactor_answers(log5):
+        if state != (ans[-1][1] if ans else 0):
+            ans.append((e, state))
     if not ans:
-        return False, "not reached: n5 no CONTACTORS answer"
+        return False, "not reached: n5 no CONTACTORS answer that changed the state"
     states = [s for _e, s in ans]
     times = [e.t_us or 0 for e, _s in ans]
     problems: list[str] = []
@@ -570,6 +593,8 @@ def check_precharge(logs: dict[int, list[Event]]) -> tuple[bool, str]:
             problems.append(f"n5 {sec(t0)} F6 retry at {sec(t1b)}: {(t1b - t0) / 1000:.0f} ms after all-open, not 200 ms")
         if t2 - t1b < 20_000:
             problems.append(f"n5 {sec(t1b)} mains closed at {sec(t2)} before precharge ran")
+        if not flag_seen(log5, FLAG_F6, t0, t0 + F6_FLAG_WITHIN_US):
+            problems.append(f"n5 {sec(t0)} no STATUS with the F6 flag (bit 0) within 1 s of the F6 detection")
     if problems:
         return False, "; ".join(problems)
     t1, t0, t1b, t2 = times[:4]
@@ -657,6 +682,8 @@ def check_comms_loss(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     for t_open, _text in opening_events(log5):
         if start - 50_000 <= t_open <= end + F4_BACK_WITHIN_US:
             return False, f"n5 {sec(t_open)} contactor opened during F4"
+    if not flag_seen(log5, FLAG_COMMS, start, until):
+        return False, f"n5 {sec(start)} no STATUS with the comms-loss flag (bit 1) during F4"
     # measurements back within 300 ms after the link returns
     back = [t for t, _seq in module3_records(logs) if t >= end]
     if not back:
@@ -691,22 +718,38 @@ def f5_bad_record(logs: dict[int, list[Event]]) -> Event | None:
     return None
 
 
-def stale_seq_event(logs: dict[int, list[Event]]) -> tuple[int, int] | None:
-    """(t_us, module) of the first READ_ALL answer leaving n1 whose module seq repeats the
-    previous answer (F9: module 2 missed one SNAPSHOT and answered with its old seq)."""
+def answers_at_bmu(logs: dict[int, list[Event]]) -> list[tuple[int, dict[int, dict[str, Any]], int | None]]:
+    """(t_us, records by module, stale module or None) of every whole READ_ALL answer n1 sent to
+    the BMU with a good CRC. A module is stale when a SNAPSHOT went down since the previous answer
+    and the module's seq did not move; a second READ_ALL after the same SNAPSHOT is not stale."""
+    out: list[tuple[int, dict[int, dict[str, Any]], int | None]] = []
     prev: dict[int, int] = {}
-    for e, (_cmd, _addr, payload) in frames(logs.get(1, []), "TX", "UP", 0x80 | READ_ALL):
-        recs = split_records(payload)
-        if [r[0] for r in recs] != [4, 3, 2, 1]:
+    snapshot = False
+    for e, (cmd, _addr, payload) in frames(logs.get(1, []), line="UP"):
+        if e.direction == "RX":
+            snapshot = snapshot or cmd == SNAPSHOT
             continue
-        t = e.t_us or 0
-        for raw in recs:
-            rec = record_of(raw)
-            module, seq = rec["addr"], rec["seq"]
-            if module in prev and seq == prev[module] and t > F5_AFTER_US:
-                return t, module
-            prev[module] = seq
-    return None
+        if cmd != (0x80 | READ_ALL):
+            continue
+        recs = {r[0]: record_of(r) for r in split_records(payload)}
+        if set(recs) != set(CMUS):
+            continue
+        for raw in split_records(payload):
+            if raw[0] == 1:
+                recs[1]["da"] = int.from_bytes(raw[15:17], "big", signed=True)
+        stale = next((m for m in CMUS if snapshot and prev.get(m) == recs[m]["seq"]), None)
+        out.append((e.t_us or 0, recs, stale))
+        prev = {m: recs[m]["seq"] for m in CMUS}
+        snapshot = False
+    return out
+
+
+def stale_seq_event(logs: dict[int, list[Event]]) -> tuple[int, int] | None:
+    """(t_us, module) of the first stale READ_ALL answer leaving n1 (F9: module 2 missed one
+    SNAPSHOT and answered with its old seq)."""
+    marks = [int(m.group(1)) for e in logs.get(2, []) for m in [FAULT_F9.match(e.text)] if m]
+    after = marks[0] if marks else F5_AFTER_US
+    return next(((t, stale) for t, _r, stale in answers_at_bmu(logs) if stale is not None and t > after), None)
 
 
 def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
@@ -765,8 +808,15 @@ def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
 # --- check: contactor-under-load ---------------------------------------------------------------
 
 def currents_by_tick(logs: dict[int, list[Event]]) -> dict[int, int]:
-    """True pack current (0.1 A) per physics tick from n1's TRUTH da= (every 10th step)."""
+    """True pack current (0.1 A) per physics tick: n5's APPLY i= on every step, or n1's TRUTH
+    da= (every 10th step) in logs that have no APPLY line."""
     out = {}
+    for e in logs.get(PDU, []):
+        m = APPLY_LINE.match(e.text)
+        if m:
+            out[int(m.group(1))] = int(m.group(3))
+    if out:
+        return out
     for e in logs.get(1, []):
         m = TRUTH_DA.match(e.text)
         if m:
@@ -775,23 +825,45 @@ def currents_by_tick(logs: dict[int, list[Event]]) -> dict[int, int]:
 
 
 def check_contactor_under_load(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """The BMU never opens the contactors while |I| > 50 A (true current from n1's TRUTH)."""
+    """The BMU opens the mains for F7's reported over-voltage, and never while the true current
+    has been above 50 A in the 120 ms before the opening."""
     if not logs.get(PDU) or not logs.get(1):
         return False, "not reached: no log for n1 or n5 (contactor-under-load)"
     log5 = logs[PDU]
     cur = currents_by_tick(logs)
     if not cur:
-        return False, "not reached: n1 no TRUTH da= line"
-    events = opening_events(log5)
-    if not events:
-        return True, "no contactor opening (mains never opened)"
-    for t, text in events:
-        t0 = max(0, (t - OPEN_AFTER_US) // 10_000)
-        t1 = (t + OPEN_BEFORE_US) // 10_000
-        for tick in range(t0, t1 + 1):
-            if tick in cur and abs(cur[tick]) > OPEN_CURRENT_DA:
-                return False, f"n5 {sec(t)} opened at |I|={abs(cur[tick]) / 10:.1f} A (TRUTH tick {tick})"
-    return True, f"{len(events)} openings, all at |I| <= 50 A"
+        return False, "not reached: n5 no APPLY line"
+    openings = opening_events(log5)
+    for t, _text in openings:
+        for tick in range(max(0, (t - OPEN_HOLD_US) // TICK_US), t // TICK_US + 1):
+            if abs(cur.get(tick, 0)) > OPEN_CURRENT_DA:
+                return False, (f"n5 {sec(t)} mains opened, {abs(cur[tick]) / 10:.1f} A true at "
+                               f"{sec(tick * TICK_US)} (over 50 A in the last 120 ms)")
+    ov = next((t for t, recs, _s in answers_at_bmu(logs) if t >= F7_START_US
+               and max(max(r["mv"]) for r in recs.values()) >= 4200), None)
+    if ov is None:
+        return False, f"not reached: n1 {sec(F7_START_US)} no READ_ALL answer carried the F7 over-voltage"
+    if not any(s in (2, 3) for s in (int(m.group(2)) for e in log5 for m in [APPLY_LINE.match(e.text)]
+                                     if m and int(m.group(1)) >= ov // TICK_US - 10)):
+        return False, f"not reached: n5 {sec(ov)} mains already open when F7 was reported"
+    if not flag_seen(log5, FLAG_OV, ov, ov + OV_FLAG_WITHIN_US):
+        return False, f"n5 {sec(ov)} F7 over-voltage reported, no STATUS with the OV flag (bit 2) within 500 ms"
+    held = 0
+    due = None
+    for tick in range(ov // TICK_US, max(cur) + 1):
+        held = held + 1 if abs(cur.get(tick, 0)) <= OPEN_CURRENT_DA else 0
+        if held * TICK_US >= OPEN_HOLD_US:
+            due = tick * TICK_US
+            break
+    opened = next((t for t, _x in openings if t >= ov), None)
+    if due is None:
+        return False, f"n5 {sec(ov)} F7 over-voltage reported, the current never stayed within 50 A for 120 ms"
+    if opened is None or opened > due + OPEN_WITHIN_US:
+        when = "never opened" if opened is None else f"opened at {sec(opened)}"
+        return False, (f"n5 {sec(due)} current within 50 A for 120 ms after the F7 over-voltage; "
+                       f"mains {when} (limit 500 ms)")
+    return True, (f"F7 over-voltage at {sec(ov)}, current within 50 A for 120 ms at {sec(due)}, "
+                  f"mains opened at {sec(opened)}")
 
 
 # --- check: chain-utilization ------------------------------------------------------------------
@@ -832,12 +904,17 @@ TEMP_CUT_C = 60.0
 TEMP_DERATE_C = 50.0
 DERATE_WITHIN_US = 200_000
 SOC_TOL_PCT = 5.0
-SOC_TOL_REST_PCT = 2.0
+SOC_TOL_REST_PCT = 1.5
 SOC_MIN_FRACTION = 0.90
+STATUS_FROM_US = 2_000_000
+STATUS_MAX_GAP_US = 500_000
 REST_WINDOW_US = (13_000_000, 16_000_000)
 REST_CHECK_AFTER_US = 1_000_000
 BALANCE_MARGIN_V = 0.015
 BALANCE_MAX_PER_MODULE = 2
+BALANCE_SEEN_US = 200_000  # a decision answers the current of the last two rounds
+BALANCE_OVERRUN_S = 1.5  # a bleed may outlast the rest by its 1 s duration, not by more
+BALANCE_CELL13_S = 0.5
 
 
 def physics_ready(logs: dict[int, list[Event]]) -> tuple[str | None, dict[str, Any]]:
@@ -946,13 +1023,18 @@ def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
 
 def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """n5's STATUS SoC within +-5 % of the true pack SoC in >= 90 % of samples, and within
-    +-2 % 1 s after the rest window (>= 17.0 s)."""
+    +-1.5 % from 1 s after the rest window (>= 17.0 s); a STATUS at least every 500 ms from 2 s
+    to the end of the run, so that silence is not accuracy."""
     problem, state = physics_ready(logs)
     if problem:
         return (None if problem.startswith("infrastructure error") else False), problem
     statuses = status_samples(logs.get(PDU, []))
     if not statuses:
         return False, "not reached: n5 no STATUS frame"
+    times = [STATUS_FROM_US] + [s[0] for s in statuses if s[0] > STATUS_FROM_US] + [run_end_us(logs)]
+    for a, b in zip(times, times[1:]):
+        if b - a > STATUS_MAX_GAP_US:
+            return False, f"n5 {sec(a)} no STATUS for {(b - a) / 1000:.0f} ms (at least one every 500 ms from 2 s on)"
     total = 0
     good = 0
     first_bad: tuple[int, float, float] | None = None
@@ -969,20 +1051,20 @@ def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
             first_bad = (t, rep_pct, true_pct)
         if t >= REST_WINDOW_US[1] + REST_CHECK_AFTER_US and abs(rep_pct - true_pct) > SOC_TOL_REST_PCT:
             return False, (f"n5 {sec(t)} STATUS SoC {rep_pct:.1f}% true {true_pct:.1f}% "
-                           f"(> +-{SOC_TOL_REST_PCT:.0f}% 1 s after the rest window)")
+                           f"(> +-{SOC_TOL_REST_PCT:.1f}% 1 s after the rest window)")
     if total == 0:
         return False, "not reached: no STATUS sample overlaps the replay"
     if good < SOC_MIN_FRACTION * total:
         return False, (f"n5 {sec(first_bad[0]) if first_bad else '?'} SoC within +-5 % in {good}/{total} samples "
                        f"({100.0 * good / total:.1f}% < 90 %)")
-    return True, f"SoC within +-5 % in {good}/{total} samples ({100.0 * good / total:.1f}%); rest +-2 % OK"
+    return True, f"SoC within +-5 % in {good}/{total} samples ({100.0 * good / total:.1f}%); after rest +-1.5 % OK"
 
 
 def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """SET_BALANCE decisions (the chain's frames, or the CMUs' BALANCE lines): only cells
     > module min + 15 mV, at most 2 per module, no active mask during discharge (a mask-0
-    cancel is always allowed, it stops a bleed), cell 13 bled through the rest window
-    (13.0-16.0 s)."""
+    cancel is always allowed, it stops a bleed), no bleed that outlasts the rest by more than
+    1.5 s, cell 13 bled for at least 0.5 s of the rest window (13.0-16.0 s)."""
     problem, state = physics_ready(logs)
     if problem:
         return (None if problem.startswith("infrastructure error") else False), problem
@@ -996,7 +1078,8 @@ def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
             continue
         end_t = t + duration * 100_000
         interval = f"{sec(t)}-{sec(end_t)} ({duration} x 0.1 pack minute)"
-        if row["current"] > 0.5:
+        before = true_at(state, max(0, t - BALANCE_SEEN_US)) or row
+        if row["current"] > 0.5 and before["current"] > 0.5:
             return False, (f"n5 {sec(t)} module {module} active mask 0x{mask:x} bled during discharge "
                            f"(bleed {interval}, true I {row['current']:.1f} A)")
         if bin(mask).count("1") > BALANCE_MAX_PER_MODULE:
@@ -1010,12 +1093,35 @@ def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
                 if v <= vmin + BALANCE_MARGIN_V:
                     return False, (f"n5 {sec(t)} module {module} cell {cells[n] + 1} bled at true {v:.4f} V, "
                                    f"module min {vmin:.4f} V (<= min + 15 mV; bleed {interval})")
-    bled_13 = [t for t, module, mask, _duration in active
-               if module == 4 and mask & (1 << 0) and REST_WINDOW_US[0] - 100_000 <= t <= REST_WINDOW_US[1]]
-    if not bled_13:
-        return False, "n5 cell 13 (module 4) not bled through the rest window (13.0-16.0 s)"
-    return True, (f"{len(decisions)} balance decisions checked ({len(active)} active); cell 13 bled from "
-                  f"{sec(bled_13[0])} for {len(bled_13)} decision(s) in the rest window")
+    masks = {unit: truth.bleed_timeline(unit, [(e.t_us, e.text, e.data) for e in logs[unit]]) for unit in CMUS}
+    for unit, changes in masks.items():
+        overrun = 0
+        for row, mask in with_mask(state["ticks"], changes):
+            overrun = overrun + 1 if mask and row["current"] > 0.5 else 0
+            if overrun * pack_ref.PACK_DT > BALANCE_OVERRUN_S:
+                return False, (f"n{unit} {row['t']:.2f}s module {unit} mask 0x{mask:x} still bleeding "
+                               f"{BALANCE_OVERRUN_S} s into a discharge (true I {row['current']:.1f} A)")
+    lo, hi = REST_WINDOW_US[0] / 1e6, REST_WINDOW_US[1] / 1e6
+    seconds = pack_ref.PACK_DT * sum(1 for row, mask in with_mask(state["ticks"], masks[4])
+                                     if mask & 1 and lo <= row["t"] < hi)
+    if seconds < BALANCE_CELL13_S:
+        return False, (f"n4 cell 13 (module 4) bled for {seconds:.2f} s of the rest window (13.0-16.0 s), "
+                       f"at least {BALANCE_CELL13_S} s wanted")
+    return True, (f"{len(decisions)} balance decisions checked ({len(active)} active); cell 13 bled for "
+                  f"{seconds:.2f} s of the rest window")
+
+
+def with_mask(ticks: list[dict[str, Any]], changes: list[tuple[int, int]]) -> list[tuple[dict[str, Any], int]]:
+    """Each replayed step with the bleed mask the module applied on it."""
+    out = []
+    index = 0
+    mask = 0
+    for k, row in enumerate(ticks):
+        while index < len(changes) and changes[index][0] <= k:
+            mask = changes[index][1]
+            index += 1
+        out.append((row, mask))
+    return out
 
 
 CHECKS = (
