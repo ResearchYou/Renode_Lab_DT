@@ -1,0 +1,116 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l2--ana-georgescu--20261224T083621Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/halo:hc12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 204,
+      "minutes": 51.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 935866,
+        "output": 10490,
+        "reasoning": 25014
+      },
+      "wall_seconds": 431.2,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T08:36:32Z",
+      "wall_seconds": 101.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 94.088,
+      "memory_peak_bytes": 1784733696,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T08:41:14Z",
+      "wall_seconds": 130.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 124.272,
+      "memory_peak_bytes": 1803976704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 935866,
+    "output": 10490,
+    "reasoning": 25014
+  },
+  "wall_seconds": 431.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Diagnosing why HK stayed one frame (~10.4 ms) late forever after the first CAL even once the lock was shortened: sync_tick was a 0/1 semaphore so a missed SYNC was never recovered.",
+        "minutes": 5,
+        "resolved_by": "own reading of main.c bus_sched.c and incident b1"
+      }
+    ],
+    "confusing_terms": [
+      "twin (used for the Renode digital twin, not a hardware board)"
+    ],
+    "best_moment": "Seeing p99 HK latency drop from 14.8 ms to 0.6 ms and the permanent one-frame lag disappear in one run after fixing the lock discipline and semaphore depth.",
+    "worst_moment": "Realising the DUMP_LOG at 7.0 s deadlocked meteo and logbook through opposite lock order, which also silently stopped every later HK.",
+    "suggestions": [
+      "Note in the starter or lab notes that k_mutex_lock from the halolink ISR is not legal in stock Zephyr, since the starter relies on it and it works only by accident here.",
+      "Mention that UART bytes are delivered without baud timing, because students may tune their timing budget for real STM32F4 USART1 rates.",
+      "Add a line to the timing/windows section that the SYNC queue/semaphore depth matters when one HK deadline is missed, without giving away the fix."
+    ],
+    "quote": "A realistic Zephyr concurrency lab: the three faults are the kind of lock, priority and ISR mistakes teams actually ship, and the incident logs make the evidence easy to follow."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
