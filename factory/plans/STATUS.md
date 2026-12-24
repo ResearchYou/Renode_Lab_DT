@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 05:20 (relay time).
+Last update: 2026-12-24 06:00 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -54,33 +54,35 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running at 05:20 on 24 Dec and what starts next
+## Running at 06:00 on 24 Dec and what starts next
 
-**The FEP engine did not come back after its 04:00 restart** (05:15: the tunnel service is
-up and connected, every request gets `RemoteDisconnected`; nothing on the relay side to
-fix). Until it answers (`python3 factory/bin/fep-probe.py`, first token within 5 s), work
-runs on the metered provider, two workers at most, balance 3.45 USD at 05:15 (about 0.3 to
-0.4 USD per worker hour yesterday; steer a worker to stop and report if the balance falls
-under 1.2 USD, no dispatch under 1 USD). Persona sessions use the engine only: none started.
+**The FEP engine was down from 04:00 to 05:57** (502 from 05:33, first token at 05:57,
+0.5 s, `ready_workers` 2). hc12 and sp08 were sent to the metered provider at 05:16 and stay
+there (balance 3.45 USD at 05:15; steer a worker to stop and report if it falls under 1.2
+USD). Since 05:57 everything new goes to the engine, six streams at most, probe before
+adding one. Everything on the engine should be finished by 11:00: the owner token ends at
+11:04 and a new mint cuts running sessions.
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
 | hc12 HALO: bug B3 has its effect again | metered `deepseek/deepseek-flash` | `1bea5fb7-be18-4b00-beff-e88675056d7d` | 05:16 | 150 min, 14 runs | `~/lab-reports/20261224/briefs/w11-hc12.txt`, `~/lab-reports/20261224/hc12.md` |
 | sp08 SkyPatch: 32 KiB image, boot chain probe (bootloader, signature check, jump to a Zephyr app in slot A or B) | metered `deepseek/deepseek-flash` | `4bbe2e51-4951-425f-a9bc-4bc075bc1a2e` | 05:16 | 230 min, 40 runs | `~/lab-reports/20261224/briefs/w11-sp08.txt`, `~/lab-reports/20261224/sp08.md` |
+| vg03 VanGate: four unexercised requirements, lost frame, UDS tester and server | FEP | `ce77c3f3-d7ed-4adb-b949-60706a6b3949` | 05:58 | 230 min, 110 runs (one run at a time until 07:30) | `w11-vg03.txt`, `~/lab-reports/20261224/vg03.md` |
+| ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
+
+Persona round UnderDeck 1 on `underdeck:qd05` (results `factory/results/personas/underdeck`,
+logs `~/lab-sessions/logs/qd1-<persona>.log`, last line `<persona> exit=<rc>`): Andrei
+Ionescu and Ana Georgescu started 05:57; next Cristian Neagu, Darius Stan, Ioana Popescu,
+Sofia Martins, two at a time after a probe. Then AquaLine 4 (`aql13c`), then qd06 and aql14
+with each round's findings added to the brief.
 
 Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
-- `~/lab-runs/ps09m7/run.sh`: PressGuard matrix on `pressguard:ps09b` with `PG_SEED=7`
-  (seed 1 is in `~/lab-runs/ps09m/runs`), three at a time, marker `ALL`; then
-  `trusted/tests/run_mutations.sh compare ~/lab-runs/ps09m7/runs` in `~/lab-wt/ps`.
-  **The reference fails `production` on seed 7** ("N: mid-stroke stop at 26.760 s with
-  p=393.95 mm has no cause in the plan", 14 of 15).
-- `~/lab-runs/ps09s/run.sh`: the reference on seeds 7 (with `/tmp/pg` collected, run
-  `ref7-logs`), 11, 23, 5, 9, 4, two at a time, marker `ALL`. PressGuard persona round 1
-  waits for the cause; brief ps10 is written from these runs.
+- none running. Finished: `~/lab-runs/ps09m7/` (matrix on seed 7: 16 of 32 rows equal to
+  seed 1) and `~/lab-runs/ps09s/` (reference: seeds 4 and 23 pass, 5, 7, 9, 11 fail
+  `production` with the same line; seed-7 logs in `runs/ref7-logs/output/pg/`).
 
-When the engine answers again (six streams at most, personas and workers together):
-- workers, briefs ready in `~/lab-reports/20261224/briefs/`: `w11-vg03.txt` (VanGate: four
-  unexercised requirements and a lost frame, then the UDS tester and server) first;
+Next on the engine (six streams at most, personas and workers together):
+- workers, briefs ready in `~/lab-reports/20261224/briefs/`:
   `w11-qd06.txt` (UnderDeck) and `w11-aql14.txt` (AquaLine) after the persona round on
   their current image, with the round's findings appended to the brief.
 - persona rounds (two sessions first, probe after 10 minutes, then a third; launcher
