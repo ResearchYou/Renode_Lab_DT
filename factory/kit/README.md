@@ -24,6 +24,7 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `metrics` | `[{name, value, unit, group, target}]`. |
 | `series` | `[{id, title, x_label, y_label, step, points, bands}]`; at most 2000 downsampled points. |
 | `windows` | Only when the validator called `window(...)`: `[{label, start, end, checks, detail}]` in virtual seconds. |
+| `previous` | Only when an earlier run was given: what changed since (`comparable`, `reason`, `fixed`, `broken`, `still_failing`, `metrics`, `draw_changed`, scores). Display only. |
 | `timeline` | `[{t, source, level, text}]` sorted by `t`; above 500 events the middle is summarised. |
 | `logs` | `[{name, path, missing, tail}]`; tails are cut to 400 characters per line. |
 | `task` | Only when the validator called `baseline([...])`: `{baseline_ids, unknown_baseline_ids, checks_passed, checks_total, points_earned, points_possible, percent, regressions}`. Counts the checks the untouched starter does not pass; `regressions` are checks the starter passed and this firmware does not. Each check then also carries `in_starter`. `score` and `passed` are unchanged. |
@@ -76,6 +77,13 @@ failure fell in or followed, draws all windows on one axis and tags the timeline
 them. Fill these only with what the participant may know. Marks on a plotted line go in the
 `bands` of `series`: `{from, to, label}` shades a range of values, `{x0, x1, name}` a stretch
 of the x axis, `{y, name}` draws a limit. (Before 1.3.0 the last two were silently not drawn.)
+
+**Since the earlier run.** `results.write(out, previous=PATH)`, or `LAB_PREVIOUS_RESULTS=PATH`
+in the environment, compares with the results.json of the participant's earlier run: fixed,
+broken, still failing with the same or another message, numbers that moved, and whether the
+seed changed. It never changes the verdict; an unreadable file or another level gives a reason.
+Outside a run: `python3 -m labkit.compare OLD.json NEW.json`, or
+`python3 -m labkit.report OUTPUT_DIR --previous OLD.json`.
 
 **Starter baseline.** Measure which checks the untouched starter passes (the scenario's
 goal check runs the starter anyway), write the ids into `scenario.yaml` as `baseline:`, and

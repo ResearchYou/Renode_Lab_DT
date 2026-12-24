@@ -401,11 +401,24 @@ class Results:
             doc["run_id"] = run_id
         return doc
 
-    def write(self, output_dir: Path, *, report: bool = True) -> int:
-        """Write results.json (and report.html), print the LAB_RESULT line, return the exit code."""
+    def write(self, output_dir: Path, *, report: bool = True, previous: Path | None = None) -> int:
+        """Write results.json (and report.html), print the LAB_RESULT line, return the exit code.
+
+        ``previous`` (default: the path in ``LAB_PREVIOUS_RESULTS``) is the results.json of the
+        participant's earlier run. It adds the ``previous`` block and never changes the verdict.
+        """
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
         doc = self.to_dict()
+        # Read before results.json is written: the earlier run may have used the same directory.
+        earlier = previous or os.environ.get("LAB_PREVIOUS_RESULTS")
+        if earlier:
+            from . import compare as compare_module  # lazy, so `python3 -m labkit.compare` stays quiet
+
+            old, reason = compare_module.load(earlier)
+            doc["previous"] = ({"comparable": False, "reason": reason} if old is None
+                               else compare_module.compare(old, doc))
+            print("\n".join(compare_module.lines(doc["previous"])))
         (output_dir / "results.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         if report:
             from . import report as report_module  # report imports GROUPS from this module
