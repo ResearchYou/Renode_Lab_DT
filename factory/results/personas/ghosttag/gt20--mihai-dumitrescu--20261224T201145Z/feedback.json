@@ -1,0 +1,44 @@
+{
+  "persona_id": "mihai-dumitrescu",
+  "finished": true,
+  "minutes_spent": 198,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 1, 5, 2, 5, 1, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My first journal edit came to 182 typed lines, over the 140-line hard allowance, and check refused to start until I trimmed it and moved next_payload to the next block",
+      "minutes": 10,
+      "resolved_by": "check allowance message and typing-left"
+    },
+    {
+      "what": "gcc -Werror=maybe-uninitialized rejected best_key in ghost_state_boot",
+      "minutes": 5,
+      "resolved_by": "compiler error"
+    }
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch",
+    "uncertain slot",
+    "torn body",
+    "erased tail"
+  ],
+  "best_moment": "All 64 SipHash vectors and the worked 28-byte packet passed on the first check run.",
+  "worst_moment": "run-twin sat busy for 55 minutes after the sample suite was already green.",
+  "suggestions": [
+    "Show the typed-line count and block cost before a large edit is submitted, not only when check or run-twin runs.",
+    "Make the TODO stubs return a distinct not-implemented code instead of -1, which the test reports as GHOST_ERR_STORAGE and looks like a storage bug.",
+    "Show a live queue or wait status for run-twin so a long wait is distinguishable from a hang.",
+    "Add a short note near the top of ghost_protocol.c about the block typing allowance and that deleting or moving code is free."
+  ],
+  "quote": "It is a dense but well-specified lab: the SipHash checkpoints and worked packet let you build it piece by piece with fast native feedback, and the fleet validation at the end is worth the wait."
+}

@@ -2676,3 +2676,23 @@ ground station really does (a command script upload), or the stimulus lies.
 
 The namespace was at 20 of 22 GiB with five pods of 4 GiB each (two ps11 batches, two qd09
 batches, one persona twin run at 4 CPUs): memory by request, not CPU, is tonight's limit.
+
+### Check-in 23:14
+
+Engine: first token after 0.2 s. Metered balance 2.11 USD, unchanged. Workers ps11, qd09
+and sp12 are inside their limits; vg05 dispatched 23:15 with a hard stop before the 04:00
+engine restart. The namespace is full by memory: six pods (five at 4 GiB), two persona runs
+waiting ahead of everything; the VoltChain reviewer pods have waited since 22:47.
+
+GhostTag round 14 on `gt20`, three of five sessions ended: all passed 10 of 10 on the
+first twin run without a hint, in 165 to 248 persona minutes (16 to 61 minutes of wall
+time). Stuck points are small and about the build (`-Werror=unused-function` on helpers
+written before their callers) and the block allowance (two of three split their journal
+code over two blocks, as intended; nobody was rejected). The red-team session is in its
+second hour.
+
+A pod of a finished worker can outlive it: `hc14-matrix-a` started at 23:12 from the quota
+queue after hc14 had reported at 23:07, because the worker left its `lab run` client
+running. Here it is useful work (kept; my matrix pod now covers the other two phases).
+Rule for briefs: "cancelled" must mean the client process is gone; the reviewer checks
+`pgrep -af 'lab run'` for a finished worker's ids.

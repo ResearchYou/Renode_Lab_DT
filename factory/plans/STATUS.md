@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 22:46
+Last update: 2026-12-24 23:15
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -69,6 +69,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | hc14 HALO: B3 must cost a deadline at every phase (cost measured, chain by arithmetic, host model at 40 phases), EXPECTED true at every phase | FEP | `a20b761f-2288-4913-9d45-21792ea85bf0` | 19:15 | 240 min (23:15), 60 pods | `w15-hc14.txt`, `hc14.md` |
 | ps11 PressGuard: two levels (level 1 about 220 lines), the dwell rule, fault O9 anchored to the press state, report detail, per-level mutants | FEP | `8ddbc80e-501c-4ce2-be6f-a77f5a9390f9` | 19:38 | 270 min (00:08), 60 pods | `w15-ps11.txt`, `ps11.md` |
 | qd09 UnderDeck: the accuracy requirement from 2,000 offline seeds, barometer fault once at 6 m, two levels, gain family, final matrix | FEP | `e26da810-c911-4f0f-99d5-bafd3c8297be` | 20:19 | 270 min, 30 pods | `w15-qd09.txt`, `qd09.md` |
+| vg05 VanGate: batch matrix at three pairs, level 1 at most 250 lines, level 1 UDS mutants, evidence table, split mutants, final images | FEP | `459c1bc4-1b08-4a30-8832-b157cb48e4f6` | 23:15 | report before 03:40 (engine restart 04:00), 40 pods | `w15-vg05.txt`, `vg05.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -187,7 +188,19 @@ the reference at five more phases).
 
 gt20 reviewer matrix complete: 16 of 17 killed at sector 0 and at sector 8, the same survivor.
 
-Queue for run-heavy slots, in order: vg05, aql16. Then gt21 (brief to write). Out: bms11, hc14, ps11, qd09, two persona sessions (six streams), the gt20 reviewer runs.
+**hc14 reported 23:07 (partial), HALO pushed at `337f882`; images `hc14-l1`/`-l2` not promoted**:
+cost per command measured, chain by arithmetic, host model at 40 phases (no phase escapes; worst
+4.5 ms, 6 late frames), EXPECTED with `sometimes:`, phase draw; the sweep and the matrix were
+never collected. The worker's last pod `hc14-matrix-a` (safe matrix, phases 0 and 5000) is still
+running with its client alive and writes to `~/lab-runs/hc14/matrix-a`; reviewer pods
+`hc14rv-sweep` and `hc14rv-matrix` (phases 1250 and 8750) follow the VoltChain batches
+(`~/lab-runs/hc14rv/`).
+
+GhostTag round 14 (`gt20`): Elena, Ioana and Mihai passed 10 of 10 on the first twin run with
+no hint (165 to 248 minutes of 480); Alex (red team) runs since 21:34, Radu since 23:12.
+
+Queue for run-heavy slots, in order: aql16 (when ps11 reports), gt21 (brief to write after
+round 14), hc15 if the reviewer pods show a gap. Then gt21 (brief to write). Out: bms11, hc14, ps11, qd09, two persona sessions (six streams), the gt20 reviewer runs.
 **At most three run-heavy workers together from now on.**
 
 **sp11 reported 15:20 (partial, stopped at its limit), reviewed, pushed at `b4f9adc`.** Nothing
