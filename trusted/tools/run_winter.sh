@@ -11,6 +11,7 @@
 # Work dir: $SP_WORK (default /tmp/sp-winter). Outputs under $WORK/run: n3.log, n0.log..n2.log,
 # driver.log (three DRV lines), flash.txt (12 FLASH blocks).
 set -euo pipefail
+export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
@@ -27,16 +28,34 @@ P256_DIR="${P256_DIR:-/opt/zephyrproject/modules/crypto/tf-psa-crypto/drivers/p2
 rm -rf "$WORK"
 mkdir -p "$WORK/run" "$WORK/apps" "$WORK/images"
 
-build() {
-    local app="$1" extra="${2:-}"
-    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/$app/build" "$WORK/apps/$app" -- $extra \
-        >"$WORK/$app.build.log" 2>&1; then
-        echo "build of $app failed:" >&2
-        grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2 || tail -n 30 "$WORK/$app.build.log" >&2
-        exit 1
-    fi
+build_one() {
+    local app="$1" dir extra
+    dir="${2:-$WORK/apps/$app}"
+    extra="${3:-}"
+    "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/$app/build" "$dir" -- $extra \
+        >"$WORK/$app.build.log" 2>&1
 }
 
+check_builds() {
+    local failed=0
+    for app in "$@"; do
+        if [ ! -f "$WORK/apps/$app/build/zephyr/zephyr.elf" ]; then
+            echo "build of $app failed:" >&2
+            grep -E "error:|undefined reference" "$WORK/$app.build.log" >&2 || \
+                tail -n 30 "$WORK/$app.build.log" >&2
+            failed=1
+        fi
+    done
+    if [ "$failed" -ne 0 ]; then exit 1; fi
+}
+
+build() {
+    local app="$1" extra="${2:-}"
+    build_one "$app" "$WORK/apps/$app" "$extra" || true
+    check_builds "$app"
+}
+
+t_build0=$(date +%s%N)
 if [ "$STATION" = reference ]; then
     mkdir -p "$WORK/src/reference/station" "$WORK/src/trusted" "$WORK/boots"
     cp -r "$ROOT/reference/station/bootloader" "$WORK/src/reference/station/bootloader"
@@ -44,6 +63,7 @@ if [ "$STATION" = reference ]; then
     cp -r "$TRUSTED/common" "$WORK/src/trusted/common"
     cp -r "$TRUSTED/common" "$WORK/apps/common"
     cp -r "$TRUSTED/gateway" "$WORK/apps/gateway"
+    cp -r "$TRUSTED/raider" "$WORK/apps/raider"
     BL="$WORK/src/reference/station/bootloader"
     APP_SRC="$WORK/src/reference/station/app"
     COMMON="$WORK/src/trusted/common"
@@ -65,24 +85,26 @@ if [ "$STATION" = reference ]; then
         "$WORK/boots/sp_sha256.o" "$WORK/boots/sp_journal.o" "$WORK/boots/sp_crc32.o" \
         "$WORK/boots/p256-m.o" -lgcc -o "$WORK/boots/bootloader.elf"
     "$SIZE" "$WORK/boots/bootloader.elf" | tee "$WORK/bootloader_size.txt"
-    build gateway
+    for spec in "gateway:gateway:" "raider:raider:"; do
+        tag="${spec%%:*}"; rest="${spec#*:}"; dir="${rest%%:*}"
+        build_one "$tag" "$WORK/apps/$dir" "" || true
+        check_builds "$tag"
+    done
     for spec in "a:0:a:" "b:1:b:" "bad_a:0:a:-DSP_APP_BAD=1"; do
         tag="${spec%%:*}"; rest="${spec#*:}"; slot="${rest%%:*}"; rest="${rest#*:}"
         conf="${rest%%:*}"; extra="${rest#*:}"
-        if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/apps/app_$tag" "$APP_SRC" -- \
-                -DSP_SLOT_ID="$slot" -DEXTRA_CONF_FILE="$APP_SRC/slot_${conf}.conf" $extra \
-                >"$WORK/app_$tag.build.log" 2>&1; then
-            echo "build of app $tag failed:" >&2
-            tail -n 30 "$WORK/app_$tag.build.log" >&2
-            exit 1
-        fi
-        cp "$WORK/apps/app_$tag/zephyr/zephyr.bin" "$WORK/apps/app_$tag.bin"
+        build_one "app_$tag" "$APP_SRC" "-DSP_SLOT_ID=$slot -DEXTRA_CONF_FILE=$APP_SRC/slot_$conf.conf $extra" || true
+        check_builds "app_$tag"
+    done
+    for tag in a b bad_a; do
+        cp "$WORK/apps/app_$tag/build/zephyr/zephyr.bin" "$WORK/apps/app_$tag.bin"
         echo "app_${tag}_bin=$(stat -c %s "$WORK/apps/app_$tag.bin")"
-        "$SIZE" "$WORK/apps/app_$tag/zephyr/zephyr.elf" | tee "$WORK/app_$tag.size.txt"
+        "$SIZE" "$WORK/apps/app_$tag/build/zephyr/zephyr.elf" | tee "$WORK/app_$tag.size.txt"
     done
     SP_REFERENCE_APPS="$WORK/apps" bash "$TOOLS/make_images.sh" "$WORK/images" >"$WORK/images.txt"
     cat "$WORK/images.txt"
     GW_ELF="$WORK/apps/gateway/build/zephyr/zephyr.elf"
+    RAIDER_ELF="$WORK/apps/raider/build/zephyr/zephyr.elf"
     ST_ELF="$WORK/boots/bootloader.elf"
 else
     cp -r "$TRUSTED/common" "$WORK/apps/common"
@@ -96,12 +118,14 @@ else
     TS_ELF="$WORK/apps/teststation/build/zephyr/zephyr.elf"
     ST_ELF="$TS_ELF"
 fi
-SECONDS_RUN="${WINTER_SECONDS:-120}"
+t_build1=$(date +%s%N)
+echo "build_ms=$(( (t_build1 - t_build0) / 1000000 ))"
+SECONDS_RUN="${WINTER_SECONDS:-102}"
 
 GEN_ARGS=(--gateway "$GW_ELF" --station "$ST_ELF" --images "$WORK/images"
     --seconds "$SECONDS_RUN" --out-dir "$WORK/run")
 if [ "$STATION" = reference ]; then
-    GEN_ARGS+=(--reference)
+    GEN_ARGS+=(--reference --raider "$RAIDER_ELF")
 fi
 if [ "${WINTER_HOOK_ONLY:-1}" = 1 ]; then
     GEN_ARGS+=(--hook-only)
@@ -159,6 +183,8 @@ if cut_t is not None:
 for t, off in offs[:3]:
     print(f"st1_get_after_cut t={t} off={off}")
 PY
+echo "--- RAID"
+grep -E 'trigger|rx RESULT|tx OFFER' "$WORK/run/n4.log" 2>/dev/null || true
 echo "--- done"
 status=0
 if [ "$STATION" = reference ]; then
@@ -167,6 +193,7 @@ if [ "$STATION" = reference ]; then
     python3 "$TOOLS/check_skypatch.py" --gateway "$WORK/run/n3.log" \
         --driver "$WORK/run/driver.log" --flash-dir "$WORK/run/flash.txt" \
         --station "$WORK/run/n0.log" --station "$WORK/run/n1.log" --station "$WORK/run/n2.log" \
+        --raider "$WORK/run/n4.log" \
         --virt-s "$SECONDS_RUN" --output "$WORK/out" > "$WORK/run/check.txt" 2> "$WORK/run/check.err"
     check_rc=$?
     set -e
@@ -175,11 +202,14 @@ if [ "$STATION" = reference ]; then
     cut_count=$(grep -c '^DRV .* CUT ' "$WORK/run/driver.log" || true)
     flash_count=$(grep -c '^FLASH ' "$WORK/run/flash.txt" || true)
     printf 'cut_lines=%s flash_blocks=%s check_rc=%s\n' "$cut_count" "$flash_count" "$check_rc"
-    for chk in all-updated resume-after-cut commit-cut trial-cut rollback erase-discipline airtime no-halt; do
+    for chk in all-updated resume-after-cut commit-cut trial-cut rollback forged-rejected downgrade-rejected truncated-rejected erase-discipline airtime no-halt; do
         if ! grep -q "^PASS $chk " "$WORK/run/check.txt"; then
             status=1
         fi
     done
+    if [ "$check_rc" -ne 0 ]; then
+        status=1
+    fi
     if [ "$rc" -ne 0 ] || [ "$cut_count" -ne 3 ] || [ "$flash_count" -ne 12 ]; then
         status=1
     fi

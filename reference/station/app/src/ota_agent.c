@@ -297,8 +297,11 @@ void ota_agent_poll(uint64_t now_us)
         sess.last_tx_us = now_us;
         send_get(sess.offset);
     }
-    if (reset_pending && !radio_tx_pending() && radio_last_sent_type == SP_T_RESULT &&
-        radio_last_sent_us >= result_queued_at && now_us >= radio_last_sent_us + 50000u) {
+    /* Wait until the RESULT frame left (radio_last_sent_us >= result_queued_at). Do not require
+     * the last sent type to still be RESULT: a periodic HELLO queued right after it may leave
+     * in the 50 ms window, and RESULT is still the frame that was sent first. */
+    if (reset_pending && !radio_tx_pending() && radio_last_sent_us >= result_queued_at &&
+        now_us >= radio_last_sent_us + 50000u) {
         reset_pending = false;
         health_request_reset("update-ok");
     }
@@ -315,8 +318,7 @@ uint64_t ota_agent_next_deadline_us(uint64_t now_us)
             wake = retry_at;
         }
     }
-    if (reset_pending && radio_last_sent_type == SP_T_RESULT &&
-        radio_last_sent_us >= result_queued_at) {
+    if (reset_pending && radio_last_sent_us >= result_queued_at) {
         uint64_t reset_at = radio_last_sent_us + 50000u;
 
         if (reset_at < wake) {
