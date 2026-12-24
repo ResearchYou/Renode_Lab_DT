@@ -973,8 +973,153 @@ static void test_scan_crossmon_conflict(void)
     check("scan crossmon: conflict reports PG_FAULT_PARTNER", (out[0].faults & PG_FAULT_PARTNER) != 0u);
 }
 
+/* ---- the ways out of a latched fault ---- */
+
+static void stroke_boot(struct pg_stroke *st, struct pg_stroke_in *in, uint32_t *t)
+{
+    struct pg_stroke_out out;
+
+    pg_stroke_init(st);
+    memset(in, 0, sizeof(*in));
+    in->inputs = PG_IN_ESTOP_1 | PG_IN_ESTOP_2 | PG_IN_OSSD_1 | PG_IN_OSSD_2 | PG_IN_TDC;
+    in->permit = true;
+    in->twohand_released = true;
+    *t += DT_MS;
+    pg_stroke_step(st, in, *t, &out);
+}
+
+static struct pg_stroke_out stroke_scan(struct pg_stroke *st, struct pg_stroke_in *in, uint32_t *t)
+{
+    struct pg_stroke_out out;
+
+    *t += DT_MS;
+    pg_stroke_step(st, in, *t, &out);
+    in->reset_edge = false;
+    in->twohand_start = false;
+    return out;
+}
+
+static struct pg_stroke_out stroke_start(struct pg_stroke *st, struct pg_stroke_in *in, uint32_t *t)
+{
+    struct pg_stroke_out out;
+
+    in->twohand_start = true;
+    in->twohand_held = true;
+    in->twohand_released = false;
+    out = stroke_scan(st, in, t);
+    in->twohand_held = false;
+    in->twohand_released = true;
+    return out;
+}
+
+static void test_stroke_latched_input_fault(void)
+{
+    struct pg_stroke st;
+    struct pg_stroke_in in;
+    struct pg_stroke_out out;
+    uint32_t t = 0;
+
+    stroke_boot(&st, &in, &t);
+    in.inputs_fault = true;
+    out = stroke_scan(&st, &in, &t);
+    check("stroke input fault: LOCKOUT with both lamps",
+          out.state == PG_ST_LOCKOUT && out.lamp_lockout && out.lamp_reset);
+    in.reset_edge = true; /* the pair was not repaired: the fault is still reported */
+    out = stroke_scan(&st, &in, &t);
+    check("stroke input fault: a reset that clears nothing keeps LOCKOUT", out.state == PG_ST_LOCKOUT);
+    out = stroke_start(&st, &in, &t);
+    check("stroke input fault: no start while it is latched", !out.valve_down && !out.valve_up);
+    in.inputs_fault = false;
+    in.reset_edge = true;
+    out = stroke_scan(&st, &in, &t);
+    check("stroke input fault: the reset that clears it gives IDLE, lamps off",
+          out.state == PG_ST_IDLE && !out.lamp_lockout && !out.lamp_reset);
+    out = stroke_start(&st, &in, &t);
+    check("stroke input fault: a start closes again after it", out.valve_down);
+}
+
+static void test_stroke_latched_estop(void)
+{
+    struct pg_stroke st;
+    struct pg_stroke_in in;
+    struct pg_stroke_out out;
+    uint32_t t = 0;
+
+    stroke_boot(&st, &in, &t);
+    (void)stroke_start(&st, &in, &t);
+    in.inputs = PG_IN_OSSD_1 | PG_IN_OSSD_2;
+    out = stroke_scan(&st, &in, &t);
+    check("stroke e-stop: STOPPED, valve off, LAMP_RESET on",
+          out.state == PG_ST_STOPPED && !out.valve_down && out.lamp_reset);
+    in.inputs |= PG_IN_ESTOP_1 | PG_IN_ESTOP_2;
+    out = stroke_scan(&st, &in, &t);
+    out = stroke_start(&st, &in, &t);
+    check("stroke e-stop: no start before the reset",
+          !out.valve_down && !out.valve_up && out.state == PG_ST_STOPPED);
+    in.reset_edge = true;
+    out = stroke_scan(&st, &in, &t);
+    check("stroke e-stop: the reset edge gives IDLE", out.state == PG_ST_IDLE && !out.lamp_reset);
+    out = stroke_start(&st, &in, &t);
+    check("stroke e-stop: the next start returns to TDC", out.valve_up && !out.valve_down);
+    in.inputs &= (uint16_t)~PG_IN_ESTOP_2;
+    out = stroke_scan(&st, &in, &t);
+    check("stroke e-stop in RETURN: VALVE_UP off at once", !out.valve_up && out.state == PG_ST_STOPPED);
+}
+
+static void test_monitor_resets(void)
+{
+    struct pg_valvemon vm;
+    struct pg_crossmon cm;
+    struct pg_twohand th;
+
+    pg_valvemon_init(&vm);
+    for (uint32_t t = 0; t <= 40u; t += DT_MS) {
+        (void)pg_valvemon_update(&vm, false, false, t);
+    }
+    (void)pg_valvemon_reset_edge(&vm, false, false);
+    check("valvemon reset: stays latched while the switch disagrees",
+          pg_valvemon_update(&vm, false, false, 44u));
+    (void)pg_valvemon_reset_edge(&vm, false, true);
+    check("valvemon reset: clears once the switch agrees", !pg_valvemon_update(&vm, false, true, 48u));
+
+    pg_crossmon_init(&cm, false, 0u);
+    for (uint32_t t = 0; t <= 40u; t += DT_MS) {
+        (void)pg_crossmon_compare(&cm, false, t);
+    }
+    check("crossmon reset: silence latched before it", pg_crossmon_fault(&cm));
+    (void)pg_crossmon_reset_edge(&cm);
+    check("crossmon reset: the edge clears it", !pg_crossmon_fault(&cm));
+
+    pg_twohand_init(&th);
+    (void)pg_twohand_update(&th, true, true, 0u);
+    (void)pg_twohand_update(&th, true, false, 4u);
+    check("twohand: one button up is not released", !pg_twohand_released(&th));
+}
+
+static void test_inputs_waiting_reset(void)
+{
+    struct pg_inputs in;
+    const uint16_t ok = PG_IN_ESTOP_1 | PG_IN_ESTOP_2 | PG_IN_OSSD_1 | PG_IN_OSSD_2 | PG_IN_TH_L_NC |
+                        PG_IN_TH_R_NC;
+    uint32_t t = 0;
+
+    pg_inputs_init(&in);
+    for (; t <= 60u; t += DT_MS) {
+        pg_inputs_update(&in, ok & (uint16_t)~PG_IN_OSSD_1, t);
+    }
+    check("inputs: a latched fault is not waiting before open and closed",
+          pg_inputs_faulted(&in) && !pg_inputs_waiting_reset(&in));
+    pg_inputs_update(&in, ok & (uint16_t)~(PG_IN_OSSD_1 | PG_IN_OSSD_2), t += DT_MS);
+    pg_inputs_update(&in, ok, t += DT_MS);
+    check("inputs: it waits for the reset after open and closed", pg_inputs_waiting_reset(&in));
+}
+
 void gate_part2_run(void)
 {
+    test_stroke_latched_input_fault();
+    test_stroke_latched_estop();
+    test_monitor_resets();
+    test_inputs_waiting_reset();
     test_status_layout_and_strokes();
     test_xstate_frame_format();
     test_scan_crossmon_conflict();

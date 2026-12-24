@@ -21,9 +21,9 @@ One tree builds four images (`--build-arg PG_LEVEL=1` to `4`). A level's starter
 | Level | Lesson | Open | Typed lines | Native suite | Starter passes |
 |---|---|---|---:|---|---|
 | 1 | Two-hand control and the two monitors | `twohand.c`, `valvemon.c`, `crossmon.c` | 153 | 29 checks, these three modules | `boot-ready`, `hmi-no-motion`, `comm-classify` |
-| 2 | The black channel: safety CRC, connection id, sequence, watchdog, passivation | `supervision.c`, nine functions of `pg_codec.c` | 142 | 148 checks, all modules | `hmi-no-motion` |
-| 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 196 | 148 | `hmi-no-motion` |
-| 4 | The stroke state machine | `pg_stroke_step()` | 164 | 148 | `hmi-no-motion` |
+| 2 | The black channel: safety CRC, connection id, sequence, watchdog, passivation | `supervision.c`, nine functions of `pg_codec.c` | 142 | 165 checks, all modules | `hmi-no-motion` |
+| 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 196 | 165 | `hmi-no-motion` |
+| 4 | The stroke state machine | `pg_stroke_step()` | 164 | 165 | `hmi-no-motion` |
 
 - All 15 checks are graded at every level. `hmi-no-motion` is a prohibition: it says "HMI commands move nothing", and a press that never moves obeys it.
 - A level's image holds no other level's starter, because the level 4 starter contains the solutions of levels 1 to 3 (`docker/scripts/select_level.sh` deletes them). A participant who finished a level knows its solution anyway.
