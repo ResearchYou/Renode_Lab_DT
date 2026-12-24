@@ -1,9 +1,9 @@
 --- a/src/control.c
 +++ b/src/control.c
-@@ -50,6 +50,13 @@
-      * (TURB_INTERLOCK_X100), and reopen it only after turbidity has stayed below 2.00 NTU
-      * (TURB_REOPEN_X100) for 2 s (TURB_REOPEN_US). The valve starts open, so the safe default
-      * here is valve_open = true. */
+@@ -36,6 +36,13 @@
+     (void)in;
+     (void)now_us;
+     /* TODO: the storm interlock, "interlock_turbidity(out, in, now_us)" in problem.md. */
 +    static bool high_seen;
 +    if (in->turb_valid && in->turb_x100 > TURB_INTERLOCK_X100) {
 +        high_seen = true;

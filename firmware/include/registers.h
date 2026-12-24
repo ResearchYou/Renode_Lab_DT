@@ -72,7 +72,7 @@
 #define ALARM_LEVEL_LOW (1u << 3)
 #define ALARM_CL_OUT_OF_BAND (1u << 4)
 #define ALARM_PUMP_FAULT (1u << 5)
-#define ALARM_BUS_ERROR (1u << 6)
+#define ALARM_BUS_ERROR (1u << 6) /* the dosing pump (unit 2) is offline; no other bus error sets it */
 
 /* Bit 5 pump fault has two sources, ORed into the same bit: the scheduler's VFD-offline flag
  * and the control loop's VFD FAULT_CODE != 0. Bits 0 and 6 are sched.c's alone; the HMI word

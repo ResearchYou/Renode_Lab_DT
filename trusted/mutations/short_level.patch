@@ -1,9 +1,9 @@
 --- a/src/control.c
 +++ b/src/control.c
-@@ -24,8 +24,8 @@
-      * in between (no cycling). Stop the pump when the VFD reports an over-temperature fault
-      * (in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP). A safe default is pump off at
-      * 0 %. */
+@@ -19,8 +19,8 @@
+ {
+     (void)in;
+     /* TODO: level hysteresis and the overtemp stop, "control_level(out, in)" in problem.md. */
 -    out->pump_run = false;
 -    out->speed_pct = 0u;
 +    out->pump_run = true;
