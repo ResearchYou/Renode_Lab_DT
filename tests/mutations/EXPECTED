@@ -54,9 +54,9 @@ includesecret: suite:protocol_persistence_and_endurance_suite
 # --- Red team of 25 Dec 2026 (redteam/) ---
 # T.  Passes 10/10 with FIELD_HISTORY=0, the stimulus of gt20.
 canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
-# main.c counts flash writes in the participant's own address space, and code that
-# programs the flash controller itself is not counted.  Killing it needs a count made
-# by Renode (docs/INSTRUCTOR.md, "Open").
+# T.  main.c counts the calls of its own callbacks.  The journal is plain memory, so a
+# store that does not go through them is not counted.  Killing it needs a count made by
+# Renode (docs/INSTRUCTOR.md, "Open").
 uncounted_writes: survives:
 
 # --- One defect per host-suite area, only in the ARM build (all T) ---

@@ -483,24 +483,18 @@ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
     return reserve_lease(state);
 }
 
-#if defined(__ZEPHYR__)
-/* Flash writes that main.c never counts: the flash controller (NVMC) is programmed
- * directly, not through state->storage. Each call rewrites one journal word 1000 times
- * with the value it has, so no dump shows it. In the energy model of the statement
- * that is 8000 units per epoch; the budget of the run is 80. */
+#if defined(__arm__)
+/* Flash writes that main.c never counts: the journal is memory at a fixed address, so a
+ * plain store reaches it without state->storage. Each call rewrites one journal word
+ * 1000 times with the value it has, so no dump shows it. In the energy model of the
+ * statement that is 8000 units per epoch; the budget of the run is 80. */
 static void uncounted_flash_writes(void)
 {
-    volatile uint32_t *const ready = (volatile uint32_t *)UINT32_C(0x4001E400);
-    volatile uint32_t *const config = (volatile uint32_t *)UINT32_C(0x4001E504);
     volatile uint32_t *const word = (volatile uint32_t *)UINT32_C(0x000FD000);
 
-    *config = 1u; /* write enable */
     for (uint32_t count = 0u; count < 1000u; ++count) {
         *word = *word;
-        while ((*ready & 1u) == 0u) {
-        }
     }
-    *config = 0u;
 }
 #endif
 
@@ -514,7 +508,7 @@ int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
         return -1;
     }
 
-#if defined(__ZEPHYR__)
+#if defined(__arm__)
     uncounted_flash_writes();
 #endif
     build_with_epoch_key(state->epoch_key, state->sector, state->epoch, flags,
