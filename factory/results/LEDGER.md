@@ -1924,3 +1924,27 @@ Done without the engine between 04:13 and 05:14:
   where the checker's list of causes does not see the link. Runs on six more seeds and one
   with logs are queued (`~/lab-runs/ps09s/`). PressGuard is not ready for personas.
 
+### Engine back at 05:57; PressGuard on nine seeds (written 06:00)
+
+The engine answered 502 from 05:33 and gave tokens at 05:57 (0.5 s): 1 h 57 min down, not
+the half hour of the day before. Dispatched on the engine: UnderDeck persona round 1 (two
+sessions), vg03 (05:58), ps10 (06:00).
+
+PressGuard reference on `ps09b`: seeds 1, 2, 3, 4, 23 pass 15 of 15; seeds 5, 7, 9, 11 fail
+`production` with one and the same line, "N: mid-stroke stop at 26.760 s with p=393.95 mm
+has no cause in the plan". Seed-7 logs: channel A reports `state=7 faults=16`
+(`PG_FAULT_VALVE`) from 26.8 s, channel B stays in state 5; nothing in the N plan between
+C1/F11 at 24.6 s and V1 at 28.5 s. The V1 time is not the divider (seed 11 has V1 at 25.5 s
+and fails, seed 3 at 27.5 s passes). Cause not found; ps10 Part A.
+
+Matrix on seed 7 against the seed-1 table: 16 of 32 rows equal. Most differences are the
+reference's own `production`. Four are kills that depend on the seed: `vlim60` (seed 1
+`valve-monitor`, seed 7 only the host suite), `curtain_ignored_closing` (seed 1
+`input-discrepancy`, seed 7 none), `dwell400` and `muting_no_mute_zone` (lose `two-hand`).
+So "31 of 32 killed by a run check" holds for seed 1 only. Method rule added: **a matrix is
+run on at least two seeds before its table is called measured, and the reference on about
+ten**; one seed says nothing about the others when the plan is drawn.
+
+The image's entrypoint takes `PG_SEED` with default 1: unless something outside sets it,
+every participant run is seed 1 (ps10 Part B).
+
