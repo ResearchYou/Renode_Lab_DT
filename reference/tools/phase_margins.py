@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smallest pass margin per check over the 20 BMS_PHASE_US reference runs (bms11 item 6).
+"""Smallest pass margin per check over the reference runs at several BMS_PHASE_US.
 
     phase_margins.py ~/lab-runs/bms11 p0 p5000 ... p95000
 
@@ -115,13 +115,16 @@ def main() -> int:
         cur = check_bms.currents_by_tick(logs)
         peaks = []
         for t, _text in check_bms.opening_events(logs.get(5, [])):
-            t0 = max(0, (t - 20_000) // 10_000)
-            t1 = (t + 120_000) // 10_000
+            t0 = max(0, (t - check_bms.OPEN_HOLD_US) // 10_000)
+            t1 = t // 10_000
             peaks += [abs(cur[k]) for k in range(t0, t1 + 1) if k in cur]
         add("contactor-under-load", 50.0 - max(peaks) / 10.0 if peaks else 50.0, phase,
             "A below 50 A at openings")
+        for check in ("limits-table", "status-report"):
+            m = re.search(r"(\d+) of (\d+) ", by_id[check])
+            add(check, 2.0 - (int(m.group(2)) - int(m.group(1))), phase, "wrong frames short of the 2 that fail")
     for check in ["chain-crc", "auto-address", "measure-rate", "snapshot-sync", "limits-rate",
-                  "precharge", "comms-loss", "bad-record", "contactor-under-load",
+                  "precharge", "comms-loss", "bad-record", "contactor-under-load", "limits-table", "status-report",
                   "chain-utilization", "charge-taper", "undervoltage", "thermal",
                   "soc-accuracy", "balancing"]:
         vals = margins[check]
