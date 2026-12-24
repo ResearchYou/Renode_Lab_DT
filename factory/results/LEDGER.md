@@ -2386,3 +2386,26 @@ reference still has its margin there. Then the phase can be drawn per run.
 **Lesson: the cluster cannot carry five run-heavy workers and reviewer runs at once; three
 workers lost their last runs to the queue today (vg04, hc13, sp11's tail).** Give run-heavy
 tasks a queue allowance in their time limit and dispatch at most three of them together.
+
+### bms10 review (VoltChain replay gate), pushed at 053a111; image `bms:bms10` not promoted yet
+
+Worker result: partial (one matrix row of the second pass still running at its stop). The
+cause of round 1's "replay differs from the logged TRUTH" is found and shown on two repro
+firmwares: the validator derived the tick of a mask change from the frame's time, while the
+CMU applied it one physics step later. The CMU and the PDU now log the tick at which they
+apply a command and the replay consumes those lines. Reference 15 of 15 on eight runs, both
+repro firmwares 15 of 15 on four each, matrix 16 of 16; the one changed row (`balance_always`
+now fails `balancing` only) is the old replay mismatch going away. Statement and message
+repairs of round 1 are in. Note: the scenario draws nothing (`BMS_SEED` is a tag), so
+"eight seeds" are eight identical runs.
+
+**Defect found in review, from my own brief.** I wrote "a mismatch is a platform error and no
+check is failed for it"; the worker made the five physics checks return PASSED with the
+detail "infrastructure error". With the other checks green such a run exits 0. **A validator
+must never turn its own failure into a pass or a fail: the run is void.** The kit had no way
+to say so. kit01 (`w15-kit01.txt`, FEP, no cluster) adds the void run to labkit (exit code
+3, not-judged checks), to the persona harness (refund and retry) and delivers the VoltChain
+patch; bms11 applies it and rebuilds. Until then `bms:bms09k` stays the persona image.
+
+My runs (`~/lab-runs/bms10rv/`): the five persona firmwares of round 1 that met the mismatch
+(Andrei r04, r05; Ana r06; Cristian r01, r03) on `bms:bms10`; results below when in.
