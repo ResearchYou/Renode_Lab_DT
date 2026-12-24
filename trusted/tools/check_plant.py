@@ -47,15 +47,20 @@ def check_equivalence(params, rows):
                 f"at t_us={max_dv_t} (limit 5)")
 
 
-def check_rates(rows):
+def check_rates(rows, events_path=None):
     duration = rows[-1]["t_us"] / 1e6
-    specs = (("imu", 500.0, rows[-1]["imu_seq"]),
-             ("baro", 50.0, rows[-1]["baro_seq"]),
-             ("range", 25.0, rows[-1]["range_seq"]))
+    events = parse_events(events_path) if events_path is not None else []
+    missing_fault = any(name == "baro_missing" for _t, name, _a in events)
+    baro_expected_s = duration
+    if missing_fault and duration > 38.0:
+        baro_expected_s = 38.0
+    specs = (("imu", 500.0, rows[-1]["imu_seq"], duration),
+             ("baro", 50.0, rows[-1]["baro_seq"], baro_expected_s),
+             ("range", 25.0, rows[-1]["range_seq"], duration))
     ok = True
     parts = []
-    for name, rate, count in specs:
-        expected = rate * duration
+    for name, rate, count, span in specs:
+        expected = rate * span
         good = abs(count - expected) <= 1.0
         ok = ok and good
         parts.append(f"{name}={count} expected={expected:.1f} ({'OK' if good else 'FAIL'})")
@@ -240,7 +245,7 @@ def main(argv):
 
     results = [
         check_equivalence(params, rows),
-        check_rates(rows),
+        check_rates(rows, run_dir / "events.log"),
         check_events(run_dir / "events.log", duration),
         check_baro_stuck(rows, run_dir / "events.log", duration),
         check_rest(rows, params),

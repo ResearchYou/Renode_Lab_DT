@@ -131,9 +131,10 @@ and `events.log` except for `build` and `native-tests`.
 | `loop-timing` | 2 | from ARM to disarm at least 99% of IMU samples have a new motor command (pulse above 1000 us) written before the next sample as recorded by the plant, and median sample-to-`LOOP` latency below 300 us; keeps the 500 Hz loop inside the 2 ms sample period. |
 | `actuator-smoothness` | 1 | throttle total variation in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s below 3.50; discourages chattering commands to the motors. |
 
-The untouched starter passes `build`, `arm-discipline`, `rate-limits`, `loop-timing` and
-`actuator-smoothness` (measured baseline), so the report shows progress on the remaining
-nine checks "beyond the starter".
+The untouched starter passes `build`, `arm-discipline`, `rate-limits` and
+`actuator-smoothness` (measured baseline; its control stub writes only 1000 us pulses, so
+the plant-observed `loop-timing` now fails it), so the report shows progress on the remaining
+ten checks "beyond the starter".
 
 ## 7. Report and baseline
 
@@ -141,9 +142,10 @@ The validator writes `/workspace/output/results.json` (labkit schema `labkit.res
 and `/workspace/output/report.html`. The report shows the score, the check table with detail
 lines, task progress beyond the starter, the altitude and set point plot, the optional UART
 estimate plot, the throttle plot, the loop-latency histogram, the event and mode timeline
-and the tails of the build, UART and events logs. `validate.py` calls
+and the tails of the build, UART and events logs. The report header and the first line of the
+run log show the seed and `replay this flight with QUAD_SEED=<n>`. `validate.py` calls
 `results.baseline(STARTER_BASELINE)` with the same ids as `scenario.yaml`'s `baseline:`
-list, both measured from the untouched starter run `qd04-starter`.
+list, both measured from the untouched starter run `qd06-starter`.
 
 ## 8. Known limits
 

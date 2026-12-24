@@ -64,7 +64,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
 CHECK_ORDER = list(CHECKS.keys())
 
 # Checks the untouched starter passes (run qd04-starter); same list as scenario.yaml baseline.
-STARTER_BASELINE = ["build", "arm-discipline", "rate-limits", "loop-timing", "actuator-smoothness"]
+STARTER_BASELINE = ["build", "arm-discipline", "rate-limits", "actuator-smoothness"]
 
 BUILD_RE = re.compile(r"\berror:", re.IGNORECASE)
 NATIVE_RE = re.compile(r"NATIVE_SUITE passed=(\d+) failed=(\d+) rc=(-?\d+)")

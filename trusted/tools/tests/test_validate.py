@@ -388,4 +388,7 @@ def test_write_results_passes_all_fourteen_on_valid_run(tmp_path, capsys):
     assert doc["passed"] is True
     assert len(doc["checks"]) == 14
     assert all(c["passed"] for c in doc["checks"])
+    assert doc["task"]["baseline_ids"] == validate.STARTER_BASELINE
+    assert doc["task"]["baseline_ids"] == [
+        "build", "arm-discipline", "rate-limits", "actuator-smoothness"]
     assert "LAB_RESULT" in capsys.readouterr().out
