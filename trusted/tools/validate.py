@@ -928,7 +928,7 @@ def check_comm_classify(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
             if not entries:
                 continue
             t_inj = entries[0]
-            ch = conn[-1]
+            ch = "A" if fid == "F7" else conn[-1]
             held = [s for s in n.n4_status
                     if s.src == ch and t_inj + 50_000 <= s.t <= t_inj + 250_000]
             good = [s for s in held if (s.faults & 0x08) != 0

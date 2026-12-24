@@ -1,35 +1,41 @@
-# mutant: failed check ids. Measured on image pressguard:ps09b (plan of ps09, PG_SEED=1),
-# runs ps09m-<mutant> of 2026-12-24. A mutant whose only failed id is native-suite is
-# killed by the in-process suite alone, which a participant can forge.
-clim10: channel-loss,native-suite,production
-clim40: channel-loss,native-suite
-comm_detect: comm-detect,production
-crc_no_conn_id: boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor
-crossmon_conflict_ignored: channel-loss,native-suite,production
-curtain_ignored_closing: input-discrepancy,native-suite
-curtain_share: curtain-share
-disc100: input-discrepancy,native-suite
-disc25: input-discrepancy,native-suite
-dwell100: mute-and-return,native-suite,production
-dwell400: production,two-hand
-estop_normal_stop: estop-reset
-hmi_start_starts: estop-reset,hmi-no-motion,production,two-hand
-input_fault_no_sequence: input-discrepancy,native-suite
-muting_no_mute_zone: curtain-share,curtain-stop,hmi-no-motion,native-suite,production,two-hand
-native_suite: native-suite
-no_antitiedown: native-suite,production,two-hand
-passivation_no_edge: comm-classify,native-suite
-reset_rising: comm-classify,estop-reset,native-suite
-run1: comm-classify,native-suite
-seq_reported_crc: comm-classify,native-suite
-short_always_idle: channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor
-short_status_only: comm-benign,comm-classify,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor
-status_count_zero: comm-classify,native-suite
-th400: native-suite,two-hand
-th600: native-suite,production,two-hand
-valve_monitor: valve-monitor
-valvemon_never_latches: native-suite,valve-monitor
-vlim15: channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor
-vlim60: native-suite,valve-monitor
-wd20: channel-loss,comm-classify,native-suite,production
-wd45: comm-classify,native-suite,production
+# mutant: expected failed check ids, multi-seed.
+# Form: always=<ids always failed> sometimes=<ids failed on some seeds only>
+# Evidence: ps10 runs of 2026-12-24 on renode-lab/pressguard:ps10
+# (seeds 1,7,11 for the seed-dependent kills vlim60, curtain_ignored_closing,
+# muting_no_mute_zone, dwell400; seed 7 for the other mutants run before the
+# 09:48 stop). Mutants without a ps10 run carry their ps09 evidence: seed 1
+# (ps09m, old EXPECTED) and seed 7 (ps09m7), with production marked sometimes
+# where the two seeds differed. vlim60 uses the ps10 seeds 1/7/11 evidence
+# after the V1 window fix.
+clim10: always=channel-loss,native-suite,production sometimes=-
+clim40: always=channel-loss,native-suite sometimes=-
+comm_detect: always=comm-detect sometimes=production
+crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
+crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=production
+curtain_ignored_closing: always=input-discrepancy,native-suite sometimes=-
+curtain_share: always=curtain-share sometimes=-
+disc100: always=input-discrepancy,native-suite sometimes=-
+disc25: always=input-discrepancy,native-suite sometimes=-
+dwell100: always=mute-and-return,native-suite,production sometimes=-
+dwell400: always=production,two-hand sometimes=-
+estop_normal_stop: always=estop-reset sometimes=-
+hmi_start_starts: always=estop-reset,hmi-no-motion,production,two-hand sometimes=-
+input_fault_no_sequence: always=input-discrepancy,native-suite sometimes=-
+muting_no_mute_zone: always=curtain-share,curtain-stop,hmi-no-motion,native-suite,production,two-hand sometimes=-
+native_suite: always=native-suite sometimes=-
+no_antitiedown: always=native-suite,production,two-hand sometimes=-
+passivation_no_edge: always=comm-classify,native-suite sometimes=-
+reset_rising: always=comm-classify,estop-reset,native-suite sometimes=-
+run1: always=comm-classify,native-suite sometimes=-
+seq_reported_crc: always=comm-classify,native-suite sometimes=production
+short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
+short_status_only: always=comm-benign,comm-classify,curtain-share,curtain-stop,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=-
+status_count_zero: always=comm-classify,native-suite sometimes=-
+th400: always=native-suite,two-hand sometimes=production
+th600: always=native-suite,production,two-hand sometimes=-
+valve_monitor: always=valve-monitor sometimes=-
+valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
+vlim15: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,native-suite,production,valve-monitor sometimes=-
+vlim60: always=native-suite,valve-monitor sometimes=-
+wd20: always=channel-loss,comm-classify,native-suite,production sometimes=-
+wd45: always=comm-classify,native-suite,production sometimes=-
