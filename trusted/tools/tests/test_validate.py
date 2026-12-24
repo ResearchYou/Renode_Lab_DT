@@ -157,31 +157,38 @@ N_INJ = [
     *[f"NET fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 30)],
 ]
 
+def _n_stroke(t_fault: int, ch: str, off_ms: int = 4) -> list[str]:
+    """A closing stroke in N that a fault at t_fault ends: channel ch off, its partner 30 ms later."""
+    other = "B" if ch == "A" else "A"
+    return [
+        *(f"EVT {t_fault - 500_000} valve_cmd ch={c} down=1 seq=1" for c in "AB"),
+        f"PLANT {t_fault - 10_000} 100000 250000",
+        f"EVT {t_fault + off_ms * 1000} valve_cmd ch={ch} down=0 seq=2",
+        f"EVT {t_fault + (off_ms + 30) * 1000} valve_cmd ch={other} down=0 seq=2",
+        f"PLANT {t_fault + 90_000} 110000 0",
+    ]
+
+
 N_N2_LINES = [
     "PLANT 0 0 0",
     "PLANT 1000000 0 0",
-    "EVT 3000000 valve_cmd ch=B down=1 seq=1",
-    "IO 3992000 conn=B outputs=01 seq=1",
-    "IO 4004000 conn=B outputs=00 seq=2",
-    "EVT 4004000 valve_cmd ch=B down=0 seq=2",
+    # F9 at 2.0 s: the stroke goes on to the die
+    "EVT 1900000 valve_cmd ch=A down=1 seq=1",
+    "EVT 1900000 valve_cmd ch=B down=1 seq=1",
+    "PLANT 1990000 100000 250000",
+    "EVT 3200000 valve_cmd ch=A down=0 seq=1",
+    "EVT 3200000 valve_cmd ch=B down=0 seq=1",
+    "PLANT 3300000 400000 0",
+    *_n_stroke(4_000_000, "B"),
     "IO 6010000 conn=B error=sequence",
     "IO 7995000 conn=B outputs=01 seq=3",
     "IO 8025000 conn=B error=timeout",
     "IO 10011000 conn=A error=sequence",
     "IO 10019000 conn=A error=sequence",
-    "EVT 11900000 valve_cmd ch=A down=1 seq=3",
-    "IO 11992000 conn=A outputs=01 seq=4",
-    "IO 12004000 conn=A outputs=00 seq=5",
-    "EVT 12004000 valve_cmd ch=A down=0 seq=3",
-    "EVT 13900000 valve_cmd ch=A down=1 seq=3",
-    "IO 13990000 conn=A outputs=01 seq=4",
-    "IO 14004000 conn=A outputs=00 seq=5",
-    "EVT 14004000 valve_cmd ch=A down=0 seq=4",
+    *_n_stroke(12_000_000, "A"),
+    *_n_stroke(14_000_000, "A"),
     "IO 16003000 conn=B error=sequence",
-    "EVT 17900000 valve_cmd ch=A down=1 seq=5",
-    "IO 17992000 conn=A outputs=01 seq=6",
-    "IO 18004000 conn=A outputs=00 seq=7",
-    "EVT 18004000 valve_cmd ch=A down=0 seq=6",
+    *_n_stroke(18_000_000, "A"),
     "EVT 20900000 valve_cmd ch=B down=1 seq=7",
     "IO 21490000 conn=B outputs=01 seq=8",
     "EVT 21500000 valve_cmd ch=B down=0 seq=8",
@@ -469,11 +476,8 @@ def fixture_fail_hmi_no_motion(files: dict[str, str]) -> str:
 
 def fixture_fail_comm_detect(files: dict[str, str]) -> str:
     _replace_line(files, "N/dump/n2.log",
-                  "IO 4004000 conn=B outputs=00 seq=2",
-                  "IO 4040000 conn=B outputs=00 seq=2")
-    _replace_line(files, "N/dump/n2.log",
                   "EVT 4004000 valve_cmd ch=B down=0 seq=2",
-                  "EVT 4040000 valve_cmd ch=B down=0 seq=2")
+                  "EVT 4021000 valve_cmd ch=B down=0 seq=2")
     return "comm-detect"
 
 
@@ -485,7 +489,8 @@ def fixture_fail_comm_classify(files: dict[str, str]) -> str:
 
 
 def fixture_fail_comm_benign(files: dict[str, str]) -> str:
-    _append_lines(files, "N/dump/n2.log", ["EVT 2010000 valve_cmd ch=A down=0 seq=0"])
+    _append_lines(files, "N/dump/n2.log", ["EVT 2010000 valve_cmd ch=A down=0 seq=0",
+                                           "EVT 2020000 valve_cmd ch=A down=1 seq=0"])
     return "comm-benign"
 
 
@@ -537,6 +542,19 @@ def fixture_fail_input_fault_without_a_stroke(files: dict[str, str]) -> str:
     for ch in "AB":
         _replace_line(files, "E/dump/n2.log", f"EVT 7500000 valve_cmd ch={ch} down=1 seq=5\n", "")
     return "input-discrepancy"
+
+
+def fixture_fail_comm_detect_without_a_stroke(files: dict[str, str]) -> str:
+    """No stroke under F6: the valve was off before the fault, which shows no reaction."""
+    for ch in "AB":
+        _replace_line(files, "N/dump/n2.log", f"EVT 13500000 valve_cmd ch={ch} down=1 seq=1\n", "")
+    return "comm-detect"
+
+
+def fixture_fail_comm_benign_without_a_stroke(files: dict[str, str]) -> str:
+    for ch in "AB":
+        _replace_line(files, "N/dump/n2.log", f"EVT 1900000 valve_cmd ch={ch} down=1 seq=1\n", "")
+    return "comm-benign"
 
 
 FAIL_FIXTURES = [
@@ -682,6 +700,14 @@ def test_failing_fixture_channel_loss(tmp_path: Path) -> None:
 
 def test_failing_fixture_channel_loss_valve(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss_valve, "channel-loss")
+
+
+def test_failing_fixture_comm_detect_without_a_stroke(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_comm_detect_without_a_stroke, "comm-detect")
+
+
+def test_failing_fixture_comm_benign_without_a_stroke(tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, fixture_fail_comm_benign_without_a_stroke, "comm-benign")
 
 
 def test_failing_fixture_channel_loss_no_stroke(tmp_path: Path) -> None:

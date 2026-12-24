@@ -205,6 +205,8 @@ def load_segments(root: Path) -> dict[str, Segment]:
 
 # Limits, us (docs/INSTRUCTOR.md derives each from the statement).
 INPUT_OFF_US = 20_000  # an input that must stop the ram -> both valve commands off
+GAP_OFF_US = 28_000  # F3/F4: the gap shows only in the next telegram, 8 ms after the lost one
+TIMEOUT_OFF_US = 48_000  # last valid telegram -> off: watchdog 30 + scan 4 + slot 8 + way 4 + 2
 PARTNER_OFF_US = 45_000  # partner silent, or its valve decision different -> own valve command off
 
 
@@ -1108,6 +1110,9 @@ def check_comm_benign(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     t_inj = entries[0]
     lo, hi = t_inj - 20_000, t_inj + 250_000
     failures: list[str] = []
+    if not closing_at(n, t_inj):
+        failures.append(f"F9 {conn} at {fmt_s(t_inj)}: the ram was not closing, so a needless stop "
+                        f"could not show (the reset and two-hand start before it moved nothing)")
     for t, ch, cls in io_errors(n):
         if lo <= t <= hi:
             failures.append(
@@ -1402,7 +1407,9 @@ def check_comm_detect(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     failures: list[str] = []
     notes: list[str] = []
     errs = io_errors(n)
-    fault_plan = [e for e in _fault_events(n) if e.get("id") in F_CLASS and e.get("id") != "F9"]
+    # The reset-edge probe (its F1 carries "what") meets a stopped press; comm-classify judges it.
+    fault_plan = [e for e in _fault_events(n)
+                  if e.get("id") in F_CLASS and e.get("id") != "F9" and "what" not in e]
     if not fault_plan:
         return False, "N: no F1-F8 events in plan.jsonl", []
     for ev in fault_plan:
@@ -1429,21 +1436,19 @@ def check_comm_detect(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             # the last valid telegram one period before the first held frame.
             tight = [t for t in prior if t >= t_inj - 16_000]
             last_valid = tight[-1] if tight else t_inj - 8_000
-            # watchdog 30 ms + one 4 ms scan + one 8 ms OUTPUT slot + network rounding
-            bound = last_valid + 48_000
+            bound = last_valid + TIMEOUT_OFF_US
         else:
-            bound = t_inj + 20_000
+            bound = t_inj + (GAP_OFF_US if fid in ("F3", "F4") else INPUT_OFF_US)
+        if input_side and not closing_at(n, t_inj):
+            failures.append(
+                f"{fid} {conn} at {fmt_s(t_inj)}: the ram was not closing, so channel {ch}'s "
+                f"reaction is not shown (the reset and two-hand start after the fault before it "
+                f"moved nothing)"
+            )
+            continue
         t_off: int | None = None
         if input_side:
-            prior_state = [(t, outputs) for t, c, outputs, _s in n.out_rx
-                           if c == ch and t < t_inj]
-            if prior_state and (prior_state[-1][1] & 0x01) == 0:
-                t_off = t_inj  # already commanded off before the fault
-            else:
-                off = [t for t, c, outputs, _s in n.out_rx
-                       if c == ch and t >= t_inj and (outputs & 0x01) == 0]
-                if off:
-                    t_off = off[0]
+            t_off = next((t for t, value in down_timeline(n, ch) if t >= t_inj and value == 0), None)
         else:
             err = [t for t, c, _cls in errs if c == ch and t_inj - 2_000 <= t <= bound + 100_000]
             if err:

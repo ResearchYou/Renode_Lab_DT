@@ -259,3 +259,17 @@ def test_segment_e_puts_a_closing_stroke_under_e1_e3_and_x1() -> None:
         ev = [e["t_s"] for e in plan if e["id"][0] == "E"]
         assert min(b - a for a, b in zip(ev, ev[1:])) >= 2.6, (seed, ev)
     assert len(orders) == 6
+
+
+def test_every_seed_attacks_the_participants_receiver_with_each_error_class() -> None:
+    seen: dict[str, set[str]] = {}
+    for seed in range(1, 80):
+        conn = {e["id"]: e["conn"] for e in GP.build_plan(seed, "N")
+                if e["id"] in GP.FAULT_IDS and "what" not in e}
+        on_input = {fid for fid, c in conn.items() if c.startswith("IO->")}
+        assert len(on_input & {"F1", "F6"}) == 1, (seed, conn)
+        assert len(on_input & {"F2", "F3", "F4", "F5"}) == 2, (seed, conn)
+        assert "F8" in on_input and conn["F7"] == "IO->B", (seed, conn)
+        for fid, c in conn.items():
+            seen.setdefault(fid, set()).add(c)
+    assert all(seen[f] == set(GP.CONNS) for f in ("F1", "F2", "F3", "F4", "F5", "F6", "F9"))
