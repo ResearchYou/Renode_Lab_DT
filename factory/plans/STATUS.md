@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 06:40 (relay time).
+Last update: 2026-12-24 06:47 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -69,6 +69,7 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
 | sp09 SkyPatch: reference station (journal, trial boot, rollback, update over the radio, winter without the raider) | FEP | `8e0c23d1-c7d2-42c1-9f78-a5ef484c349e` | 06:16 | 230 min or 10:40, 60 runs | `w12-sp09.txt`, `~/lab-reports/20261224/sp09.md` |
 | qd06 UnderDeck: matrix survivors, mass drawn per run, numbers in host-suite failures (P1-P3 from persona round 1) | FEP | `1efccfcf-0ee7-4ba0-a6a1-0659f02da11b` | 06:38 | 230 min or 10:40, 170 runs (two at a time) | `w11-qd06.txt` + `w11-qd06-add.txt`, `~/lab-reports/20261224/qd06.md` |
+| aql14 AquaLine: stale-mirror mutant, chlorine requirement, B4, B5, statement items P1-P4 from persona round 4 | FEP | `17355e34-01e4-4b60-af0f-57897758a083` | 06:45 | 230 min or 10:40, 120 runs (two at a time) | `w11-aql14.txt` + `w11-aql14-add.txt`, `~/lab-reports/20261224/aql14.md` |
 
 Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
 (`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is
@@ -76,11 +77,19 @@ larger than its 180 minutes for the novice pace, host-suite failures carry no nu
 Follow-ups: qd06 items P1-P3 (running), qd07 to write (two levels or a starter that gives
 more, numbers in the interface comments, stale `renode/` notes, report plots).
 
-Persona round AquaLine 4 on `aqualine:aql13c` (results `factory/results/personas/aqualine`,
-logs `~/lab-sessions/logs/aql4-<persona>.log`): Andrei Ionescu and Darius Stan started 06:28;
-`~/lab-sessions/logs/queue-aql4.sh` (detached) starts the other four, two sessions at a
-time, and writes `~/lab-sessions/logs/aql4-round.done` when the round is over. Then aql14
-with the round's findings.
+Persona round AquaLine 4 on `aqualine:aql13c` is done and written up
+(`factory/results/personas/aqualine/README.md`: 6 of 6 with the first twin run, no hint,
+mean SUS 68.8); its text items went into aql14 (running).
+
+**Persona rounds in a chain** (`~/lab-sessions/logs/chain-rounds.sh`, detached, started
+06:45, log `chain.log` beside it): VoltChain 1 (`bms:bms09k`, tag `bms1`), HALO 3 level 1
+(`hc12-l1`, `hc3a`), HALO 3 level 2 (`hc12-l2`, `hc3b`), QuakeNet 2 (`qn07`, `qn2`), GhostTag
+13 (`gt19`, `gt13`), sessions in that order. The number of sessions at a time is the
+number in `~/lab-sessions/logs/chain.conc` (1 while five workers are on the engine; raise it
+as workers finish, six streams in all, probe first). `touch chain.stop` stops new launches;
+no launch after 10:40 unless `chain.go` exists (token). Each round is written up in
+`factory/results/personas/<scenario>/README.md` when its sessions have ended.
+PressGuard round 1 waits for ps10.
 
 
 Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
@@ -92,17 +101,9 @@ sp08 is done and pushed (skypatch 536b20f, boot chain proven; ledger). hc12 is d
 pushed (`halo/recovered` 2ab4e44, images `hc12-l1`/`hc12-l2`, surfaces `halo-hc12-l1`/`-l2`);
 no worker is on the metered provider now.
 
-Next on the engine (six streams at most, personas and workers together):
-- workers, briefs ready in `~/lab-reports/20261224/briefs/`:
-  `w11-aql14.txt` (AquaLine) after persona round 4, with the round's findings appended.
-- persona rounds (two sessions first, probe after 10 minutes, then a third; launcher
-  `~/lab-sessions/logs/launch-session.sh TAG PERSONA IMAGE SURFACE HINTS RESULTS SESSION_MIN
-  BLOCK_MIN TIMEOUT CHECK_CMD`, detached with `setsid nohup`): UnderDeck 1
-  (`underdeck:qd05`, surface `underdeck-qd05`, 180/30, timeout 1200, check `cd
-  /workspace/firmware/tests && make && ./test_sample`; dry run passed), AquaLine 4
-  (`aql13c`, surface `aqualine-aql13c`), VoltChain 1 (`bms09k`), QuakeNet 2 (`qn07`),
-  GhostTag 13 (`gt19`), PressGuard 1 (`ps09b`, surface `pressguard-ps09b`, only after the
-  seed-7 failure is understood), HALO 3 (`hc12-l1`, `hc12-l2`).
+To write: qd07 (UnderDeck size: two levels or a starter that gives more; numbers in the
+interface comments; stale `renode/` notes; report plots), hc13 (HALO phase sweep,
+`raw_science` row, baseline declaration), sp10 after sp09 (raider), vg04 after vg03.
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
 session `a3633ad1-eb1d-4478-8b61-e38d75914281` for all. Briefs in `~/lab-reports/20261223/briefs/`, reports to
