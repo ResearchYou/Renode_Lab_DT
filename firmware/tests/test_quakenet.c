@@ -153,6 +153,68 @@ static void test_sta_lta_on_synthetic_step(void)
     (void)n_quiet;
 }
 
+/* The rule of the statement on ratios around its limits: bursts of growing length, each
+ * compared with the count of consecutive ratios at or above 4.0 computed here. */
+static void test_confirmation_count(void)
+{
+    static double e[1600];
+    int refused_max = 0, confirmed_min = 0;
+
+    for (int len = 1; len <= 80; len++) {
+        struct qn_detector d;
+        int run = 0, longest = 0, first = -1, want = -1, got = -1;
+        double sta = 0.0, lta = 0.0;
+
+        qn_detector_init(&d);
+        for (int i = 0; i < 1600; i++) {
+            double x = (i >= 1200 && i < 1200 + len) ? 3.0 : 1.0;
+
+            e[i] = x * x;
+            sta += e[i] - (i >= 50 ? e[i - 50] : 0.0);
+            lta += e[i] - (i >= 1000 ? e[i - 1000] : 0.0);
+            if (i >= 999 && (sta / 50.0) / (lta / 1000.0) >= QN_TRIGGER_RATIO) {
+                first = run == 0 ? i : first;
+                run++;
+                longest = run > longest ? run : longest;
+                if (run == 51 && want < 0) {
+                    want = first - 25;
+                }
+            } else {
+                run = 0;
+            }
+            if (qn_detector_step(&d, x) && got < 0) {
+                got = (int)d.pick_n;
+            }
+        }
+        if (want < 0) {
+            refused_max = longest;
+        } else if (confirmed_min == 0) {
+            confirmed_min = longest;
+        }
+        if (got != want) {
+            printf("  %d consecutive ratios >= 4.0: pick_n %d, want %d (-1 = no pick)\n", longest,
+                   got, want);
+            check(0, "the first crossing plus 50 more samples confirm a pick, fewer do not");
+            return;
+        }
+    }
+    check(refused_max == 50 && confirmed_min == 51,
+          "the bursts offer 50 (refused) and 51 (confirmed) consecutive samples");
+}
+
+/* The dead sensor through the same filters as process_sample(): exactly 1 g for 45 s. */
+static void test_flat_line_gives_no_pick(void)
+{
+    struct qn_detector d;
+    int picks = 0;
+
+    qn_detector_init(&d);
+    for (int i = 0; i < 4500; i++) {
+        picks += qn_detector_step(&d, qn_biquad_step(&d.bp2, qn_biquad_step(&d.bp, 1000.0)));
+    }
+    check(picks == 0, "a sensor stuck at 1 g gives no pick");
+}
+
 static void test_sync_and_holdover(void)
 {
     struct qn_sync s;
@@ -170,8 +232,18 @@ static void test_sync_and_holdover(void)
     /* hold over 5 missing beacons (1 s): the station's clock drifts 180 ppm */
     int64_t local = (int64_t)(5000000.0 * (1.0 - 180e-6));
 
-    check(llabs(qn_sync_net_now(&s, (uint32_t)local) - 5000000) <= 3000,
-          "holdover stays within 3 ms over a 1 s beacon gap");
+    check(llabs(qn_sync_net_now(&s, (uint32_t)local) - 5000000) <= 500,
+          "holdover stays within 0.5 ms over a 1 s beacon gap");
+    /* a crystal 400 ppm fast and the 8 s beacon gap of F5: without the drift term the error
+     * is 3.2 ms */
+    qn_sync_init(&s);
+    for (int k = 0; k < 20; k++) {
+        uint32_t net = 10000000u + (uint32_t)k * 200000u;
+
+        qn_sync_on_beacon(&s, (uint32_t)(net * (1.0 + 400e-6)), net);
+    }
+    check(llabs(qn_sync_net_now(&s, (uint32_t)(21800000.0 * (1.0 + 400e-6))) - 21800000) <= 500,
+          "holdover stays within 0.5 ms over an 8 s beacon gap at 400 ppm");
 }
 
 static void test_health_flat_line(void)
@@ -180,14 +252,15 @@ static void test_health_flat_line(void)
 
     qn_health_init(&h);
     for (int i = 0; i < 600; i++) {
-        qn_health_step(&h, 1.0); /* 1 g constant */
+        qn_health_step(&h, 1000.0); /* 1 g constant */
     }
     check(!h.ok, "flat line (constant 1 g, no noise) is unhealthy after 5 s");
     qn_health_init(&h);
     for (int i = 0; i < 600; i++) {
-        qn_health_step(&h, 1.0 + 1.0 * sin(i * 0.7)); /* 1 mg rms noise */
+        qn_health_step(&h, 1000.0 + sqrt(2.0) * sin(i * 0.7)); /* 1 mg rms on 1 g */
     }
     check(h.ok, "a 1 mg noise floor is healthy");
+    check_close(h.rms_mg, 1.0, 0.05, "rms_mg is the RMS about the mean, in mg");
 }
 
 static void test_retransmit_on_missing_ack(void)
@@ -199,6 +272,11 @@ static void test_retransmit_on_missing_ack(void)
     check(r.pending && !r.send_now, "first send is pending, not a retransmission");
     qn_retx_on_ack(&r, (uint8_t)(1u << 4), 4, 11);
     check(!r.pending && !r.send_now, "ACK bit 1 clears the pending frame");
+    qn_retx_on_sent(&r, 5, 300, false);
+    qn_retx_on_ack(&r, 0, 4, 300);
+    check(r.pending && !r.send_now, "a beacon of the frame's own superframe says nothing about it");
+    qn_retx_on_ack(&r, (uint8_t)(1u << 4), 4, 301);
+    check(!r.pending, "the next beacon acknowledges it, also past superframe 255");
     qn_retx_on_sent(&r, 4, 20, false);
     qn_retx_on_ack(&r, 0, 4, 21);
     check(r.pending && r.send_now && r.retries == 1, "ACK bit 0 schedules one retransmission");
@@ -219,6 +297,8 @@ int main(void)
     test_frame_round_trip();
     test_biquad_step_responses();
     test_sta_lta_on_synthetic_step();
+    test_confirmation_count();
+    test_flat_line_gives_no_pick();
     test_sync_and_holdover();
     test_health_flat_line();
     test_retransmit_on_missing_ack();

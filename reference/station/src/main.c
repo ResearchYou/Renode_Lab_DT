@@ -1,20 +1,18 @@
 /*
- * QuakeNet reference station, core level (task qn-03a, docs/SCENARIO.md section 6 TODOs 1, 2,
- * 3 (core pick), 5 and 6).
+ * QuakeNet station starter, core level (docs/SCENARIO.md section 6; ide/problem/problem.md).
  *
  * USART3 = radio hub, USART2 = log. The station id comes from the role word at 0x080FC000
  * (bits 0..7, 1..6; the test stations put it in bits 8..15, which the role word of this app
  * also accepts when bits 0..7 are 0).
  *
- *  - sensor: QnAccel at 0x50001000, level IRQ 62; the FIFO is drained on every interrupt and
- *    the Z sample goes into a ring buffer (mg, local time);
- *  - clock: offset from the beacons (last 8, least squares); holdover when beacons are
- *    missing;
- *  - detect: 1-10 Hz band-pass on Z, STA 0.5 s / LTA 10 s, trigger 4.0, re-arm 1.5; the pick
- *    is the trigger time minus the STA group delay; one PICK per event;
- *  - health: flat-line when the Z RMS is below 0.05 mg over 5 s; noise RMS for HEARTBEAT;
- *  - tdma: HEARTBEAT every 10th superframe (2 s), one PICK per event, retransmission on a
- *    missing ACK bit (at most 3 times, same seq).
+ * The radio driver, beacon frame reader, frame build/CRC helpers and thread skeleton are
+ * provided. Fill in the TODO functions in this file and firmware/src/quakenet.c:
+ *   TODO 1 (sensor_start): accel_isr in this file;
+ *   TODO 2 (sync): qn_sync_on_beacon, qn_sync_net_now in quakenet.c;
+ *   TODO 3 (detect): qn_detector_step in quakenet.c;
+ *   TODO 5 (health): qn_health_step in quakenet.c;
+ *   TODO 6 (tdma_send): serve_slot in this file, qn_retx_on_ack/qn_retx_on_sent in
+ *           quakenet.c.
  */
 #include <math.h>
 #include <stdarg.h>
@@ -86,11 +84,9 @@ static bool rx_beacon;
 /* PICK state. */
 static uint8_t next_seq;
 static bool event_picked;
-static bool pick_sent_intact;
 static uint8_t pick_seq;
 static uint8_t pick_payload[PAYLOAD_MAX];
 static uint8_t pick_plen;
-static uint32_t pick_sf;
 static bool pick_queued;
 static uint32_t pick_t_us;
 
@@ -144,19 +140,18 @@ static void radio_send(const uint8_t *buf, size_t n)
 
 /* ---- sensor (TODO 1) -------------------------------------------------------------------- */
 
+/* TODO 1 (sensor_start): firmware/src/main.c: accel_isr -- drain the QnAccel FIFO on the
+ * level IRQ (COUNT clears the IRQ, reading Z pops the oldest sample), convert each Z
+ * sample to mg with its local timestamp and push it into sample_ring for sensor_thread. */
 static void accel_isr(const void *arg)
 {
     ARG_UNUSED(arg);
 
     while (qn_reg(QN_ACCEL_COUNT) != 0) {
-        uint32_t x = qn_reg(QN_ACCEL_X);
-        uint32_t y = qn_reg(QN_ACCEL_Y);
         uint32_t z = qn_reg(QN_ACCEL_Z);
         uint32_t head = ring_head;
         struct sample s;
 
-        (void)x;
-        (void)y;
         s.z_mg = (double)(int32_t)z / (double)QN_ONE_G;
         s.local_us = accel_start_us + (sample_index + 1u) * (1000000u / QN_RATE_HZ);
         sample_index++;
@@ -243,7 +238,7 @@ static void radio_irq(const struct device *dev, void *user_data)
     }
 }
 
-/* ---- detect and health (TODO 3, 5) ------------------------------------------------------ */
+/* ---- detect and health (functions in firmware/src/quakenet.c) --------------------------- */
 
 static void process_sample(const struct sample *s)
 {
@@ -327,6 +322,9 @@ static void log_thread(void *p1, void *p2, void *p3)
 
 /* ---- TDMA send (TODO 6) ----------------------------------------------------------------- */
 
+/* Provided helpers: send_frame() builds and transmits one frame on USART3; net_now() is the
+ * network time by your clock model; sleep_until() sleeps until the given network time. */
+
 static void send_frame(uint8_t type, uint8_t seq, const uint8_t *payload, size_t plen)
 {
     uint8_t frame[QN_MAX_FRAME];
@@ -338,10 +336,21 @@ static void send_frame(uint8_t type, uint8_t seq, const uint8_t *payload, size_t
     radio_send(frame, n);
 }
 
+/* Network time now, by the clock model: the beacon ISR updates netclock, so the read is
+ * locked against it. */
+static int64_t net_now(void)
+{
+    unsigned int key = irq_lock();
+    int64_t net = qn_sync_net_now(&netclock, now_us());
+
+    irq_unlock(key);
+    return net;
+}
+
 static void sleep_until(int64_t net_t)
 {
     for (;;) {
-        int64_t d = net_t - (int64_t)now_us() - netclock.offset_us;
+        int64_t d = net_t - net_now();
 
         if (d <= 0) {
             return;
@@ -350,29 +359,29 @@ static void sleep_until(int64_t net_t)
     }
 }
 
+/* TODO 6 (tdma_send): firmware/src/main.c: serve_slot -- wait until your slot at the right
+ * network time, send the queued PICK (or its retransmission) and the HEARTBEAT every 10th
+ * superframe with its status bits and noise RMS. */
 static void serve_slot(uint32_t sf)
 {
     int64_t due = (int64_t)sf * QN_SUPERFRAME_US + SLOT_START_US(station_id) + TX_AT_US;
     uint8_t payload[PAYLOAD_MAX];
-    uint32_t t;
 
     sleep_until(due);
-    t = (uint32_t)(now_us() + netclock.offset_us);
-    if (t >= (uint32_t)(due + QN_SLOT_US - QN_SLOT_TAIL_US)) {
+    if (net_now() >= SLOT_START_US(station_id) + (int64_t)sf * QN_SUPERFRAME_US + QN_SLOT_US -
+                         QN_SLOT_TAIL_US) {
         return;
     }
     if (retx.pending && retx.send_now) {
         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
         qn_retx_on_sent(&retx, pick_seq, sf, true);
-        pick_sent_intact = true;
     } else if (pick_queued && !retx.pending) {
         pick_queued = false;
         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
         qn_retx_on_sent(&retx, pick_seq, sf, false);
-        pick_sf = sf;
     }
     if (sf % QN_HEARTBEAT_EVERY_SF == 0) {
-        uint32_t hb_t = (uint32_t)(now_us() + netclock.offset_us);
+        uint32_t hb_t = (uint32_t)net_now();
         uint8_t status = 0;
 
         if (health.ok) {
@@ -405,7 +414,7 @@ static void ctrl_thread(void *p1, void *p2, void *p3)
         if (!netclock.synced) {
             continue;
         }
-        int64_t net = (int64_t)now_us() + netclock.offset_us;
+        int64_t net = net_now();
         if (net < 0) {
             continue;
         }
@@ -448,7 +457,8 @@ int main(void)
     qn_biquad_init_highpass(&hp_health, 0.075, QN_RATE_HZ);
     (void)hp_health;
     next_seq = station_id;
-    printk("ST %u boot\n", (unsigned)station_id);
+    printk("ST %u boot: starter with TODOs 1,2,3,5,6 pending (see ide/problem/problem.md)\n",
+           (unsigned)station_id);
 
     if (!device_is_ready(radio)) {
         printk("ST ERR radio\n");

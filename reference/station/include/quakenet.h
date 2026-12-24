@@ -60,7 +60,7 @@
 #define QN_ONE_G 1000u /* mg */
 
 /* Filters (section 6): 1-10 Hz band-pass and 0.075 Hz high-pass biquads at 100 Hz,
- * coefficients as biquad.c [b0, b1, b2, a1, a2] with a0 = 1. */
+ * computed by qn_biquad_init_bandpass/qn_biquad_init_highpass [b0, b1, b2, a1, a2] with a0 = 1. */
 
 /* STA/LTA (section 6): STA 0.5 s, LTA 10 s on the 1-10 Hz band-passed Z; trigger at 4.0,
  * re-arm below 1.5; the core pick is the trigger time minus the STA group delay. */
@@ -184,28 +184,27 @@ struct qn_biquad {
 
 struct qn_detector {
     struct qn_biquad bp;
-    struct qn_biquad bp2; /* 4th-order 1-10 Hz band-pass: two cascaded biquads; one section
-                           * leaves the 12-18 Hz truck at S3 above STA/LTA 4 */
+    struct qn_biquad bp2; /* second band-pass section (the signal is filtered through bp,
+                           * then bp2) */
     double sta_energy[QN_STA_SAMPLES];
     double lta_energy[QN_LTA_SAMPLES];
     uint32_t sta_head, lta_head;
     double sta_sum, lta_sum;
-    uint32_t n; /* samples seen */
+    uint32_t n; /* samples seen; after n++ for the current sample its index is n - 1 */
     bool triggered;
     bool armed;
-    uint32_t trigger_n; /* sample index of the first crossing of ratio 4.0 (pending_n); the
-                         * confirmation ends QN_STA_SAMPLES later */
-    uint32_t pick_n;    /* sample index of the pick (first crossing - STA group delay) */
+    uint32_t trigger_n; /* index of the first sample of the confirmed trigger (pending_n) */
+    uint32_t pick_n;    /* index of the pick (trigger_n - QN_STA_GROUP_DELAY_SAMPLES) */
     bool pick_valid;
-    /* a ratio >= 4 crossing is confirmed only when it holds for a full STA window: the 1 mg
-     * white noise fluctuates above 4 briefly without any event */
-    bool pending;
-    uint32_t pending_n;
+    bool pending;       /* a ratio >= 4 crossing waiting for confirmation */
+    uint32_t pending_n; /* sample index of that first crossing */
 };
 
 struct qn_sync {
     int64_t offset_us;       /* net = local + offset, at anchor_local_us */
-    int64_t drift_ppm_x1000; /* (d offset / d local) * 1e9 ns/s from the last regression */
+    int64_t drift_ppm_x1000; /* drift in thousandths of a ppm: microseconds of offset change
+                              * per 1e9 us of local time. A slope b (us per us) is stored as
+                              * b * 1e9; a crystal 180 ppm fast gives b = -180e-6 = -180000 */
     uint32_t anchor_local_us;
     uint32_t beacons;        /* beacons in the current regression (last 8) */
     int64_t last_off_us[8];
@@ -228,7 +227,7 @@ struct qn_health {
 struct qn_retx {
     bool pending;      /* a frame is unacknowledged */
     uint8_t retries;   /* retransmissions done */
-    uint8_t pending_sf; /* superframe of the last transmission */
+    uint32_t pending_sf; /* superframe of the last transmission */
     uint8_t seq;       /* sequence number the retransmission repeats */
     bool send_now;     /* the next owned slot sends a retransmission */
 };

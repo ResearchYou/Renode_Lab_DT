@@ -310,8 +310,8 @@ static void log_thread(void *p1, void *p2, void *p3)
 
 /* ---- TDMA send (TODO 6) ----------------------------------------------------------------- */
 
-/* Provided helpers: send_frame() builds and transmits one frame on USART3; sleep_until()
- * sleeps until the given network time using netclock. */
+/* Provided helpers: send_frame() builds and transmits one frame on USART3; net_now() is the
+ * network time by your clock model; sleep_until() sleeps until the given network time. */
 
 static void send_frame(uint8_t type, uint8_t seq, const uint8_t *payload, size_t plen)
 {
@@ -324,10 +324,21 @@ static void send_frame(uint8_t type, uint8_t seq, const uint8_t *payload, size_t
     radio_send(frame, n);
 }
 
+/* Network time now, by the clock model: the beacon ISR updates netclock, so the read is
+ * locked against it. */
+static int64_t net_now(void)
+{
+    unsigned int key = irq_lock();
+    int64_t net = qn_sync_net_now(&netclock, now_us());
+
+    irq_unlock(key);
+    return net;
+}
+
 static void sleep_until(int64_t net_t)
 {
     for (;;) {
-        int64_t d = net_t - (int64_t)now_us() - netclock.offset_us;
+        int64_t d = net_t - net_now();
 
         if (d <= 0) {
             return;
@@ -360,7 +371,7 @@ static void ctrl_thread(void *p1, void *p2, void *p3)
         if (!netclock.synced) {
             continue;
         }
-        int64_t net = (int64_t)now_us() + netclock.offset_us;
+        int64_t net = net_now();
         if (net < 0) {
             continue;
         }

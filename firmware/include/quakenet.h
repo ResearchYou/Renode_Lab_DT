@@ -190,11 +190,11 @@ struct qn_detector {
     double lta_energy[QN_LTA_SAMPLES];
     uint32_t sta_head, lta_head;
     double sta_sum, lta_sum;
-    uint32_t n; /* samples seen */
+    uint32_t n; /* samples seen; after n++ for the current sample its index is n - 1 */
     bool triggered;
     bool armed;
-    uint32_t trigger_n; /* sample index where the confirmed trigger started */
-    uint32_t pick_n;    /* sample index of the pick (trigger_n - STA group delay) */
+    uint32_t trigger_n; /* index of the first sample of the confirmed trigger (pending_n) */
+    uint32_t pick_n;    /* index of the pick (trigger_n - QN_STA_GROUP_DELAY_SAMPLES) */
     bool pick_valid;
     bool pending;       /* a ratio >= 4 crossing waiting for confirmation */
     uint32_t pending_n; /* sample index of that first crossing */
@@ -202,7 +202,9 @@ struct qn_detector {
 
 struct qn_sync {
     int64_t offset_us;       /* net = local + offset, at anchor_local_us */
-    int64_t drift_ppm_x1000; /* (d offset / d local) * 1e9 ns/s from the last regression */
+    int64_t drift_ppm_x1000; /* drift in thousandths of a ppm: microseconds of offset change
+                              * per 1e9 us of local time. A slope b (us per us) is stored as
+                              * b * 1e9; a crystal 180 ppm fast gives b = -180e-6 = -180000 */
     uint32_t anchor_local_us;
     uint32_t beacons;        /* beacons in the current regression (last 8) */
     int64_t last_off_us[8];
@@ -225,7 +227,7 @@ struct qn_health {
 struct qn_retx {
     bool pending;      /* a frame is unacknowledged */
     uint8_t retries;   /* retransmissions done */
-    uint8_t pending_sf; /* superframe of the last transmission */
+    uint32_t pending_sf; /* superframe of the last transmission */
     uint8_t seq;       /* sequence number the retransmission repeats */
     bool send_now;     /* the next owned slot sends a retransmission */
 };
