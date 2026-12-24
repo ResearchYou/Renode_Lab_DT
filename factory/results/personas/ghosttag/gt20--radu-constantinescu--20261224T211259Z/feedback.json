@@ -1,0 +1,62 @@
+{
+  "persona_id": "radu-constantinescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Native build failed with -Werror=maybe-uninitialized on best_key in ghost_state_boot", "minutes": 2, "resolved_by": "compiler error message"}
+  ],
+  "confusing_terms": [
+    "The untouched starter report says 'SipHash and wire contract 42/113' even though every stub returns zero: a student may misread that as partial progress.",
+    "The 'uncertain' slot definition and the two-lease skip are dense prose; the worked slot-101 example was essential to get the last-slot/other-page case right."
+  ],
+  "best_moment": "Seeing the full six-tag fleet survive at 10/10 with recovery at epoch 48 and energy 35/80 after the power cut and replay attack.",
+  "worst_moment": "Reading the untouched-starter report where 42 wire-contract checks 'passed' on stub code that fabricated nothing.",
+  "suggestions": [
+    "Make the untouched-starter report distinguish trivial tamper-rejection passes from real vector matches, or show 0 meaningful passes.",
+    "Split the 8-hour scope into two 2-hour lab slots or a guided first hour plus extension, since a median student will need about 3x my time.",
+    "Give students a short checklist mapping each check area to its learning goal so they can self-assess before running the twin.",
+    "Keep the excellent fixture dump on sample failures, and mirror at least a summary of it in the graded run report."
+  ],
+  "quote": "A demanding but fair embedded-security lab: the crypto and flash-recovery contracts are precise enough to grade objectively, if you give students two slots instead of one.",
+  "review": {
+    "verdict": "adopt-with-changes",
+    "median_student_minutes": 180,
+    "required_changes": [
+      "Reserve two 2-hour lab slots (or trim to one slot with partial credit milestones), because SipHash + two-page durable journal + recovery + energy/wear is too much for a median student in one 2-hour slot.",
+      "Fix the starter report so trivially passing negative checks do not inflate the SipHash/wire area to 42/113 on stub code.",
+      "Publish the learning-goal-to-check-area mapping and a suggested milestone order matching the six TODOs.",
+      "Clarify the 'uncertain slot' rule in the problem statement with the last-slot/other-page worked example moved next to the pseudocode, not far below it.",
+      "Add a visible graded-suite smoke test or stronger sample coverage for the extra corruption/recovery fixtures so students are not surprised by unseen edge cases."
+    ],
+    "learning_goals_covered": [
+      "Implementing and validating a keyed hash (SipHash-2-4) with partial blocks and known-answer vectors",
+      "Designing a one-way per-epoch key ratchet with domain separation and lease-based forward secrecy",
+      "Building and authenticating a fixed binary BLE packet with a keyed ephemeral ID",
+      "Strict header validation and constant-time EID/MAC comparison to avoid timing leaks",
+      "Modeling flash constraints: write-once bits, page erase, slot layout, CRC-32 and commit-word ordering",
+      "Crash consistency: torn writes, corrupted records, conservative epoch skipping and reboot recovery",
+      "Resource accounting: energy units, write budgets, erase counts and flash wear over 2000 epochs",
+      "End-to-end integration with Zephyr, Renode and multiple observer gateways under clone and replay attacks"
+    ],
+    "cheating_risks": [
+      "Hard-coding the single worked 28-byte packet or 40-byte record instead of implementing the derivations; mitigated by the 64 SipHash vectors and varying fixtures, but worth checking for hidden seeds/epochs.",
+      "Printing expected strings or faking GHOST_VALIDATION output; mitigated because the harness runs its own validator and gateway firmware.",
+      "Returning a plausible energy count from ghost_state_energy_units without actually writing/erasing; mitigated because main.c counts trusted writes and erases independently.",
+      "Accepting all payloads in ghost_verify_payload or comparing EID/MAC with early exit; mitigated by tamper checks and constant-time requirement, though timing leaks are not directly testable.",
+      "Skipping CRC or commit validation and trusting any non-erased slot; caught by corruption and torn-write fixtures.",
+      "Reusing the same slot after a torn write or erasing the page holding the newest valid record; caught by rollover/torn-body checks and the twin's journal dump."
+    ]
+  }
+}
