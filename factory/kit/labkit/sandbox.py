@@ -593,6 +593,16 @@ int main(void) {
 """
 
 
+_FORK_BOMB = """
+import os, time
+while True:
+    try:
+        os.fork()
+    except OSError:
+        time.sleep(0.01)
+"""
+
+
 def selftest() -> int:
     """Try to break out in the ways this module promises to stop. Exit code 0 when none works."""
     rows: list[tuple[str, bool, str]] = []
@@ -629,7 +639,7 @@ def selftest() -> int:
             if box.run(["gcc", "-pthread", "-o", "t", str(source)]).ok:
                 got = box.run(["./t"])
                 row("thread-daemon-killed", got.leftovers >= 1 and not processes_of(box.uid), f"{got.leftovers} killed")
-            got = sh("b() { while :; do b & done; }; b", limits=replace(small, wall_s=3))
+            got = box.run([sys.executable, "-I", "-S", "-c", _FORK_BOMB], limits=replace(small, wall_s=2))
             row("fork-bomb-killed", 10 < got.leftovers and not processes_of(box.uid), f"{got.leftovers} killed")
             got = sh("while :; do :; done", limits=replace(small, wall_s=1))
             row("wall-limit", got.timed_out, got.why())
