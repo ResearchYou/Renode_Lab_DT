@@ -4,7 +4,10 @@
 under `trusted/mutations/<name>.patch` applied to a copy of `reference/firmware/`; the two
 starter shortcuts `forward_only` and `short_static_300` apply to a copy of `firmware/`.
 `trusted/mutations/EXPECTED` lists the predicted failed check ids per level (`L1`/`L2`),
-written before the matrix runs. `trusted/tools/run_mutations.sh apply NAME DEST` prepares a
+written before the matrix runs; nine level-2-only UDS/ISO-TP mutants are marked
+`L1: not applicable (level 2 only)` because the level-1 shift does not exercise their
+behaviour. New level-1 UDS decision mutants and five host/target split mutants were added
+for vg05; see the table below. `trusted/tools/run_mutations.sh apply NAME DEST` prepares a
 tree; `run NAME LEVEL [SEED PHASE]` runs one inside the scenario image and compares;
 `compare DIR` checks collected `results.json` files against EXPECTED. A mutant is KILLED
 only if a check other than `native-tests` fails.
@@ -46,6 +49,16 @@ only if a check other than `native-tests` fails.
 | `seed_in_delay` | reviewer: seed answered during lockout | L2 `uds-security`; L1 survivor |
 | `forward_only` | starter shortcut: forward 0x310/constant 0x300, no validation | L1/L2 routing/validation/UDS (measured: the shortcut sleeps with an absolute timeout wrong, so only 4 constant 0x300 frames leave; cluster-period, door-routing, firewall, no-flood also fail) |
 | `short_static_300` | starter shortcut: constant 0x300 on time only | L1/L2 `signal-packing` etc. |
+| `uds_echo_wrong_session` | `gw_uds.c`: 0x10 echoes `01` instead of the requested subfunction | L1/L2 `uds-session` |
+| `f195_wrong_did` | `gw_uds.c`: F195 answer carries DID F190 | L1/L2 `uds-read` |
+| `nrc_unknown_did_wrong` | `gw_uds.c`: unknown DID answers NRC 0x12 not 0x31 | L1/L2 `uds-read` |
+| `uds_answer_late` | `main.c`: diag response delayed 80 ms (> P2) | L1/L2 `uds-timing` |
+| `uds_reply_wrong_id` | `main.c`: UDS answer sent on 0x7E1 not 0x7E8 | L1/L2 `uds-session`, `uds-read`, `uds-timing`, `no-flood` (L2 also `uds-security`) |
+| `split_packing` | `gw_cluster.c`: target-only (`#if defined(__arm__)`) wrong 0x300 field values, host correct | L1/L2 `signal-packing` |
+| `split_crc_counter` | `gw_e2e.c`: target-only CRC error accepted, host correct | L1/L2 `e2e-drop`, `timeout` (L2 `uds-read`) |
+| `split_timeout_rule` | `gw_cluster.c`: target-only recovery after one frame, host correct | L1/L2 `e2e-drop`, `timeout` |
+| `split_isotp_reassembly` | `gw_isotp.c`: target-only SF payload drops its last byte, host correct | L1 `uds-session`, `uds-read`; L2 also `uds-security` |
+| `split_uds_state` | `gw_uds.c`: target-only F195 version string `VG04`, host correct | L1/L2 `uds-read` |
 
 `starter` and `reference` are entries in EXPECTED without patches. `GW_PHASE_US` is a build
 option of `firmware/CMakeLists.txt`; `VG_SEED`/`GW_PHASE_US` are environment inputs to the
@@ -73,11 +86,13 @@ failed ids differ from EXPECTED (same at level 1; level 2 repeats the same rows)
   the predicted routing/validation/UDS failures, `cluster-period`, `door-routing`,
   `firewall` and `no-flood` also fail.
 
-Survivors (no run check other than `native-tests` fails): level 1 `isotp_ignores_stmin`,
-`isotp_fc_not_awaited`, `seedkey_no_attempt_limit`, `write_in_default_session`,
-`s3_never_expires`, `vin_truncated`, `nrc_wrong_for_locked`, `key_any`, `seed_in_delay`
-(all level-2-only UDS/ISO-TP behaviour, not exercised at level 1); level 2 none beyond
-`reference` (the reference row has no failures).
+The nine level-2-only UDS/ISO-TP mutants (`isotp_ignores_stmin`, `isotp_fc_not_awaited`,
+`seedkey_no_attempt_limit`, `write_in_default_session`, `s3_never_expires`, `vin_truncated`,
+`nrc_wrong_for_locked`, `key_any`, `seed_in_delay`) are marked
+`L1: not applicable (level 2 only)` in EXPECTED; they are not level-1 survivors. Level 1
+UDS decision mutants (`uds_echo_wrong_session`, `f195_wrong_did`, `nrc_unknown_did_wrong`,
+`uds_answer_late`, `uds_reply_wrong_id`) are killed by the level-1 UDS checks, and the five
+split mutants are killed by run checks at level 2 (the F195/SF split also at level 1).
 
 Final-image matrix (two drawn seed/phase pairs P1 seed=1477206561 phase=14581, P2
 seed=3611147798 phase=41429; run ids `vg04-m-<name>-l<level>-p<pair>`):

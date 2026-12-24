@@ -66,13 +66,13 @@ id + bytes 0..6. Full bit layout in `docs/vangate.dbc` and `trusted/common/vanga
 | 5 | 0x101 timeout 30 ms, SpeedValid=0, recovery after 2 good frames | `timeout` (2) |
 | 6 | Firewall: no PT id from body reaches pt, fake F3 values never shown | `firewall` (3) |
 | 7 | `0x10` session control (level 2: S3 5 s timeout) | `uds-session` (1) |
-| 8 | `0x22` reads VIN multi-frame, F195, D001 drop counters match (level 1: F195 single-frame only) | `uds-read` (2) |
+| 8 | `0x22` reads VIN multi-frame, F195, D001 drop counters match (level 1: F195 and unknown-DID NRC 0x31) | `uds-read` (2) |
 | 9 | Seed/key, `35,35,36`, lockout 2 s `37`, unlocked `0x2E`; absent at level 1 | `uds-security` (3) |
 | 10 | First UDS response within P2 = 50 ms or `0x78` first | `uds-timing` (1) |
 | 11 | Gateway sends only expected frames (0x300 20/s max, 0x210 periodic/changes, no echo/extra) | `no-flood` (1) |
 
 Thresholds come from the SPEC section 6. Checks at level 1: the 12 above without
-`uds-security`; tester n4 sends only `0x10 03` and `0x22 F195`. `native-tests` compiles
+`uds-security`; tester n4 sends `0x10 03`, `0x22 F195` and an unknown DID (`0x22 12 34`). `native-tests` compiles
 `trusted/native/test_vangate.c` against the participant module sources with the fixed
 headers in `firmware/include/` (level 1: packing, CRC/counter, timeout; level 2 adds ISO-TP
 and UDS). `check_gw.py` is unchanged; the validator wraps it with positive requirements
@@ -93,7 +93,7 @@ passes only `build` (baseline measured at both levels).
 | F11a | 10.50-10.60 s | 0x101 counter step 2 |
 | F11b | 11.00-11.10 s | 0x101 counter step 3 and +40 km/h fake speed |
 | F3 | 12.00-14.00 s | body flood of fake 0x101/0x130 every 1 ms (seeded fake speed ~175-185 km/h, BrakeFault 1) |
-| F4 | 16.00-24.00 s | tester: 10 03, 22 F190, 22 F195, 2E locked, 3 wrong keys (35,35,36), 27 01 during 2 s lockout (37), unlock, 2E D010, 22 D001, > S3 silence, 2E after S3 (7F/33). Level 1 only 10 03 and 22 F195 |
+| F4 | 16.00-24.00 s | tester: 10 03, 22 F190, 22 F195, 2E locked, 3 wrong keys (35,35,36), 27 01 during 2 s lockout (37), unlock, 2E D010, 22 D001, > S3 silence, 2E after S3 (7F/33). Level 1 only 10 03, 22 F195 and 22 12 34 |
 | F6 | 20.00-21.50 s | BrakeFault 1 (AbsActive 20.2-20.6 s) |
 | F7 | 22.00-22.40 s | 0x1A0 bad CRC with SoC 3.0 % |
 | F8 | 23.00-23.20 s | 0x130 valid CRC repeated counter BrakeFault 1 |
@@ -117,9 +117,11 @@ first with the replay command.
 - A gateway that passes every check only on the fixed seed/phase draws is still checked by
   the reviewer on other draws; the reference has passed every pair tried so far, but a
   phase near the 50 ms boundary can move the F2/F11b 0x300 sample slightly.
-- `isotp_ignores_stmin` and `isotp_fc_not_awaited` fail level 2 because the tester's view
-  differs; at level 1 there is no multi-frame traffic, so those mutants survive level 1 by
-  design.
+- The nine level-2-only UDS/ISO-TP mutants (`isotp_ignores_stmin`, `isotp_fc_not_awaited`,
+  `seedkey_no_attempt_limit`, `write_in_default_session`, `s3_never_expires`,
+  `vin_truncated`, `nrc_wrong_for_locked`, `key_any`, `seed_in_delay`) fail level 2; at
+  level 1 their behaviour is not sent/seen, so they are marked
+  `L1: not applicable (level 2 only)` rather than counted as level-1 survivors.
 - `stale_ref` (no reference resync after a jump > 2) is caught by `native-tests` and by
   `signal-packing`: after the F11b counter step the stale reference drops later valid
   0x1A0 frames, so PackPower at 22.6 s is -21 expected vs +16 sent.
@@ -130,10 +132,17 @@ first with the replay command.
 
 ## 8. Reference and mutants
 
-The reference adds 561 source lines at level 1 and 964 at level 2 over `firmware/` in
-`gw_e2e.c`, `gw_cluster.c`, `gw_doors.c`, `gw_isotp.c`, `gw_uds.c`, `main.c` (plus
-`docs/vangate.dbc` identical). `trusted/mutations/` holds 35 patches: the 29 original
-mutants, the reviewer's four (`key_any`, `seed_in_delay`, `repeat_ok`, `stale_ref`), and the
-two starter shortcuts (`forward_only`, `short_static_300`); `starter` and `reference` have
-no patch. `EXPECTED` holds the predicted failed ids per level; `run_mutations.sh` applies
-patches without `patch(1)` and compares results.
+The level-1 starter (`firmware-l1/`, installed by `--build-arg VG_LEVEL=1`) differs from the
+reference by 206 changed lines: `gw_e2e.c` 41, `gw_cluster.c` 102, `gw_doors.c` 27,
+`main.c` 18, `gw_uds.c` 18 (`gw_isotp.c` and the other given files 0); it gives the CAN
+plumbing, timers, drop tables, ISO-TP single-frame skeleton and `gw_uds` skeleton and leaves
+the decisions (validation, repacking/timeout, doors, firewall/doors in `on_body`, level-1
+UDS responses). The level-2 starter `firmware/` is unchanged from vg04 (about 1,090 changed
+lines over the six module files). `trusted/mutations/` holds 45 patches: the 35 vg04
+patches (including the two starter shortcuts `forward_only`, `short_static_300`), five new
+level-1 UDS decision mutants (`uds_echo_wrong_session`, `f195_wrong_did`,
+`nrc_unknown_did_wrong`, `uds_answer_late`, `uds_reply_wrong_id`) and five host/target split
+mutants (`split_packing`, `split_crc_counter`, `split_timeout_rule`,
+`split_isotp_reassembly`, `split_uds_state`). `starter` and `reference` have no patch.
+`EXPECTED` holds the predicted failed ids per level; `run_mutations.sh apply|run|batch|compare`
+applies patches without `patch(1)` and compares results.

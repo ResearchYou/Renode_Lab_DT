@@ -102,15 +102,40 @@ REUSE_BUILD="${VG_REUSE_BUILD:-0}"
 if [ "$REUSE_BUILD" = "1" ] && [ -f "$USER_DIR/app/build/build.ninja" ]; then
     rm -rf "$WORK"
     mkdir -p "$WORK/dump" "$USER_DIR/home/zcache" "$USER_DIR/run" "$USER_DIR/native"
-    find "$USER_DIR/app" -mindepth 1 -maxdepth 1 ! -name build -exec rm -rf {} +
     rm -rf "$USER_DIR/run"/*
+    # Sync only files whose content changed so ninja keeps the unchanged objects.
+    python3 - "$FIRMWARE_DIR" "$USER_DIR/app" <<'PYSYNC'
+import os, shutil, sys
+from pathlib import Path
+src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+wanted = set()
+for root, dirs, files in os.walk(src):
+    rel = Path(root).relative_to(src)
+    if rel == Path("."):
+        dirs[:] = [d for d in dirs if d != "build"]
+    for name in files:
+        relf = rel / name
+        wanted.add(relf)
+        s, d = src / relf, dst / relf
+        if not d.is_file() or d.read_bytes() != s.read_bytes():
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(s, d)
+for root, dirs, files in os.walk(dst):
+    rel = Path(root).relative_to(dst)
+    if rel == Path("."):
+        dirs[:] = [d for d in dirs if d != "build"]
+    for name in files:
+        relf = rel / name
+        if relf not in wanted:
+            (dst / relf).unlink()
+PYSYNC
 else
     rm -rf "$WORK" "$USER_DIR"
     rm -rf "$USER_DIR/app" "$USER_DIR/run" "$USER_DIR/native"
     mkdir -p "$WORK/dump" "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/run" "$USER_DIR/native"
     REUSE_BUILD=0
+    cp -r "$FIRMWARE_DIR/." "$USER_DIR/app/"
 fi
-cp -r "$FIRMWARE_DIR/." "$USER_DIR/app/"
 # The generated seed/key constant header is trusted and always replaces any copy in the tree.
 cp "$HARNESS/include/gw_seedkey_const.h" "$USER_DIR/app/include/gw_seedkey_const.h"
 cp "$HARNESS/native/test_vangate.c" "$USER_DIR/native/test_vangate.c"

@@ -10,11 +10,17 @@ the fixed host-suite interface. The participant fills `gw_e2e.c` (E2E CRC/counte
 `gw_doors.c` (0x210), `gw_isotp.c` (level 2 ISO-TP), `gw_uds.c` (level 2 UDS) and the CAN
 callback/timer/diagnostic wiring in `main.c`.
 
-Level 1 (course lab): requirements 1-4 plus single-frame UDS `0x10` and `0x22 F195`; 12
-checks, tester sends only those two steps. Level 2 (hackathon): everything plus ISO-TP
-multi-frame (F190 VIN, D001 drops) and security access/`0x2E`; 13 checks. Both are built
-from one tree with `--build-arg VG_LEVEL=1|2`; `LEVEL.md` in `problem_seed` states the
-level and installs the matching `problem.md`.
+Level 1 (course lab): requirements 1-4 plus single-frame UDS `0x10 03`, `0x22 F195` and the
+unknown-DID NRC `0x31`; 12 checks, tester sends those three steps. The level-1 starter
+(`firmware-l1/`, installed as `/workspace/firmware` by `--build-arg VG_LEVEL=1`) gives the
+mechanical parts (CAN plumbing, timers, drop tables, ISO-TP single-frame skeleton and the
+`gw_uds` skeleton) and leaves the decisions (validation 41 changed lines, cluster repacking
+and timeout 102, doors 27, firewall/doors in main 18, level-1 UDS responses 18; 206 changed
+lines in total, under the 250-line budget). Level 2 (hackathon): everything plus ISO-TP
+multi-frame (F190 VIN, D001 drops) and security access/`0x2E`; 13 checks and the unchanged
+level-2 starter (`firmware/`, about 1,090 changed lines). Both images are built from one
+tree with `--build-arg VG_LEVEL=1|2`; `LEVEL.md` in `problem_seed` states the level and
+installs the matching `problem.md`.
 
 ## Reference solution, in words
 
@@ -72,3 +78,35 @@ Level 1: a 2-hour lab fits the reference's ~560 added lines if the participant s
 the host suite and gets routing/validation first; hints 1-10. Level 2: allow 3-4 hours (or a
 hackathon half-day); hints 11-24 cover ISO-TP and UDS. Persona sessions are still to be run
 (see `OPEN` in the worker report).
+
+
+## Evidence table (item 4)
+
+Every graded cluster check is judged only from the trusted nodes' CAN captures in
+`/workspace/output/logs/n0.log`, `n1.log`, `n3.log`, `n4.log` (the nodes run the trusted
+ELF built at image build); none reads the gateway's own UART `n2.log`.
+
+| Check | Evidence (trusted node log / bus capture / file) | Can participant firmware write or alter it? |
+|---|---|---|
+| `build` | `run_eval.sh` builds the participant tree as uid 65534 and checks the ELF header; `build.log` | No (it only changes its own source); build log is written by trusted `west` |
+| `native-tests` | trusted `native/test_vangate.c` compiled with the participant's module sources, stdout `SUMMARY pass=` and exit code (`host_tests.log`) | Partly: participant code is linked into the host test and can print a fake line or have a host-only branch (`#ifndef __arm__`); this is why only a run check counts as KILLED |
+| `cluster-period` | `n3.log` body-bus capture of `0x300` (interval and counter step) | No: frame timestamps/bytes captured by trusted n3 (`n0`/`n1`/`n4` likewise) |
+| `signal-packing` | `n3.log` 0x300 frames vs truth replayed from `n0.log` (0x130/0x1A0) and `n1.log` (0x101) | No: expected values come from trusted PT captures, observed from trusted body capture |
+| `door-routing` | `n4.log` body capture of n3's 0x310 changes vs `n0.log` PT capture of gateway 0x210 | No |
+| `e2e-drop` | `n3.log` 0x300 frames in F2/F7/F8/F11b windows vs `n0.log`/`n1.log` fault inputs; positive wrapper needs valid 0x300 in every window | No |
+| `timeout` | `n3.log` 0x300 SpeedValid vs timeline from `n1.log` 0x101; positive wrapper via `n3.log` | No |
+| `firewall` | `n0.log`/`n1.log` PT captures (leaks), `n3.log` 0x300 fake-value check and body inputs | No |
+| `uds-session` | `n4.log` UDS transcript (tx/rx frames on 0x7E0/0x7E8) and `n3.log` body view comparison | No: n4/n3 log the CAN frames they receive/transmit |
+| `uds-read` | `n4.log` UDS transcript, `n3.log` body view, `n0.log`/`n1.log` PT captures for the D001 expected counters | No |
+| `uds-security` | `n4.log` UDS transcript, `n3.log` body view | No |
+| `uds-timing` | `n4.log` request/response timestamps (hardware cycle counter) and `n3.log` body view | No |
+| `no-flood` | `n0.log`/`n1.log` PT captures, `n3.log`/`n4.log` body captures; positive wrapper requires >=500 0x300 and >=200 0x210 | No |
+
+Finding on gateway-printed evidence: `lab_results.py:parse_drops` reads `n2.log` (the
+participant gateway's own UART) for the report's `drop_*` metrics and the "gateway" timeline
+event. It is not used by any graded check (no check id depends on it); the report labels
+n2 as "(not graded)". The D001 drop counters in `uds-read` are compared against
+`check_gw.expected_drop_counters`, computed from the trusted `n0`/`n1` captures, so a forged
+`GW drops` line cannot pass `uds-read`. No check needed to be moved; all graded evidence is
+in the trusted nodes' bus captures. The trusted tester's `UDS_STEP` lines in `n4.log` are
+also printed by trusted firmware (n4), not by the gateway.
