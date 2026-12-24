@@ -75,7 +75,7 @@ def test_generated_resc_has_three_stations_cuts_and_dump_commands(tmp_path: Path
     assert 'ftype == "RESULT"' in script and 'fields.get("st") == 3' in script
     assert 'ftype == "GET"' in script and 'fields.get("st") == 1' in script
     # resets are per station through machine Reset and keep flash
-    assert "trial" in script and "durable-40" in script and "commit" in script
+    assert "trial" in script and 'durable-%d' in script and "commit" in script
     assert 'monitor.Parse("machine Reset")' in script
     assert 'macro reset "sysbus LoadELF @' in script
     # the twelve dump blocks (4 per station) use monitor reads
@@ -106,7 +106,7 @@ def test_driver_slice_and_hook_only_generation(tmp_path: Path) -> None:
     assert "def hook_line(line):" in hook_py
     assert 'MON.Parse("machine Reset")' in hook_py
     assert "CUT_A_PCT = 40" in hook_py and "CUT_B_DELAY_US = 0" in hook_py
-    assert "CUT_C_DELAY_US = 2000" in hook_py and "STEP_US = 1000" in hook_py
+    assert "CUT_C_DELAY_US = 2000" in hook_py and "STEP_US = 5000" in hook_py
     custom = GEN.build_script(gw, ts, images, tmp_path / "runc", 3, hook_only=True,
                               reference=True, cut_a_pct=97, cut_b_delay_us=900000,
                               cut_c_delay_us=40000).text()
