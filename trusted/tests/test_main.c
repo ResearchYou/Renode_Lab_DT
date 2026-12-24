@@ -705,9 +705,29 @@ static void plant_scripted_inputs(void)
         if (want[i].cl != 0) { /* 0: not scripted at this time */
             CHECK_EQ(plant_cl_x100(&ps), want[i].cl);
         }
-        CHECK_EQ((uint16_t)(plant_raw_turbidity(want[i].t) * 100.0 + 0.5), want[i].turb);
+        CHECK_EQ((uint16_t)(plant_raw_turbidity(want[i].t, PLANT_TURB_STORM_S) * 100.0 + 0.5), want[i].turb);
     }
     CHECK_EQ(plant_time_s(&ps) > 24.0, 1);
+    PASS();
+}
+
+static void plant_draw_moves_the_level_and_the_storm_only(void)
+{
+    plant_init(&ps, &pin);
+    plant_draw(&ps, 1440.0, 17.1);
+    CHECK_EQ(plant_level_mm(&ps), 1440);
+    while (ps.tick < 1709u) {
+        steps(1);
+    }
+    CHECK(plant_turb_x100(&ps) <= 400u);
+    steps(3);
+    CHECK_EQ(plant_turb_x100(&ps), 401);
+    for (double t = 14.0; t < 15.9; t += 0.01) {
+        CHECK_NEAR(plant_raw_turbidity(t, 17.1), plant_raw_turbidity(t, 18.6), 1e-12);
+    }
+    for (double t = 19.8; t < 25.0; t += 0.01) {
+        CHECK_NEAR(plant_raw_turbidity(t, 17.1), plant_raw_turbidity(t, 18.6), 1e-12);
+    }
     PASS();
 }
 
@@ -791,6 +811,7 @@ static const struct test TESTS[] = {
     {"plant_dry_run_blocks_pump", plant_dry_run_blocks_pump},
     {"plant_analyzer_delay_20_steps", plant_analyzer_delay_20_steps},
     {"plant_scripted_inputs", plant_scripted_inputs},
+    {"plant_draw_moves_the_level_and_the_storm_only", plant_draw_moves_the_level_and_the_storm_only},
     {"plant_level_input_offers_the_alarm_limits", plant_level_input_offers_the_alarm_limits},
     {"plant_rejects_out_of_range_writes", plant_rejects_out_of_range_writes},
 };

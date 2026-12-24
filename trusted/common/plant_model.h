@@ -17,7 +17,7 @@
 #define PLANT_DT 0.01
 #define PLANT_TANK_AREA_M2 6.0
 #define PLANT_LEVEL_MAX_MM 2400.0
-#define PLANT_LEVEL_START_MM 1500.0
+#define PLANT_LEVEL_START_MM 1500.0 /* unless plant_draw says otherwise */
 #define PLANT_LEVEL_DRY_MM 300.0
 #define PLANT_PUMP_LPM_PER_PCT 8.0
 #define PLANT_FLOW_TAU_S 0.5
@@ -86,6 +86,7 @@
 #define PLANT_TANK_TEMP_C 8.5
 #define PLANT_MIN_LEVEL_MM 50.0 /* chlorine volume floor: V = max(level, 50) * 6 */
 #define PLANT_TURB_BASE_NTU 0.8
+#define PLANT_TURB_STORM_S 18.1 /* the first reading above 4.00 NTU, unless plant_draw says otherwise */
 #define PLANT_PEAK_START_S 8.0
 #define PLANT_PEAK_END_S 16.0
 #define PLANT_DEMAND_BASE_LPM 300.0
@@ -112,6 +113,7 @@ struct plant_inputs {
 
 struct plant_state {
     uint32_t tick; /* number of 10 ms steps done */
+    double storm_s;
     double level_mm, flow_lpm, cl_mg_l, turb_ntu, ph, motor_temp_c, tank_temp_c, reagent_pct;
     double cl_delay[PLANT_CL_DELAY_STEPS]; /* analyzer transport delay line, 0.2 s */
     uint32_t cl_idx;
@@ -125,6 +127,11 @@ struct plant_state {
 
 void plant_init(struct plant_state *s, struct plant_inputs *in);
 
+/* What differs from run to run, set once before the first step: the level the tank starts at and
+ * the time the storm passes 4.00 NTU. Without it one recorded run played back by the clock passes
+ * every check (redteam/open_loop). */
+void plant_draw(struct plant_state *s, double level_mm, double storm_s);
+
 /* Apply a confirmed write (see mb_sniff_confirms) to the inputs with the units' own rules:
  * coil 0 of units 1/2/3 (0xFF00 on, 0x0000 off), SPEED_PCT <= 100, DOSE_ML_H <= 400, nothing
  * outside the register map. Unit 0 (broadcast) applies to every unit. */
@@ -135,7 +142,7 @@ void plant_step(struct plant_state *s, const struct plant_inputs *in);
 double plant_time_s(const struct plant_state *s);
 double plant_demand_lpm(double t);
 double plant_cl_demand(double t);
-double plant_raw_turbidity(double t);
+double plant_raw_turbidity(double t, double storm_s);
 
 /* Register views: scaled, clamped to 0..65535, rounded down. */
 uint16_t plant_flow_x10(const struct plant_state *s);

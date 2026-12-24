@@ -768,7 +768,7 @@ TURB_REOPEN_X100 = 200
 TURB_CLOSE_US = 500_000
 CLOCK_SLACK_S = 0.002  # two trusted logs stamp the same frame up to a few hundred us apart
 TURB_REOPEN_US = 2_000_000
-TURB_EVENT_FROM_S = 18.0
+TURB_EVENT_FROM_S = 16.5
 TURB_EVENT_TO_S = 23.0
 FAILSAFE_DOSE_ML_H = 180
 FAILSAFE_DELAY_S = 1.0
@@ -1197,7 +1197,8 @@ def storm_expected(states: list[State], t_s: float) -> bool:
             latched = True
             quiet_since = None
         elif latched:
-            if s.fields.get("ast", 1) == 0 or tb >= TURB_REOPEN_X100:
+            # turb_valid means "the analyzer answers", whatever its STATUS says of the chlorine
+            if F2B_FROM_S <= s.t_us < F2B_TO_S or tb >= TURB_REOPEN_X100:
                 quiet_since = None
             elif quiet_since is None:
                 quiet_since = s.t_us

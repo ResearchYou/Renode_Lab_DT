@@ -102,7 +102,7 @@ FAULT_WINDOWS: list[tuple[float, str, str, str]] = [
      "level-invalid-hold scada-mirror alarm-word level-band level-hysteresis"),
     (17.0, "analyzer under-report", "analyzer reports 0.20 mg/L, 17.0..20.0 s",
      "dose-response alarm-word scada-mirror chlorine-band"),
-    (18.0, "F4 turbidity storm", "above 4.00 NTU 18.1..21.5 s, exactly 2.00 NTU 21.8..24.4 s",
+    (18.0, "F4 turbidity storm", "above 4.00 NTU from 17.1..18.6 s (drawn per run) to 21.5 s, exactly 2.00 NTU 21.8..24.4 s",
      "turbidity-interlock alarm-word level-band chlorine-band scada-mirror"),
     (25.0, "F5 EMI burst", "first idle moment after 25.0 s",
      "noise-resync crc-valid frame-gap"),
@@ -183,17 +183,20 @@ def main() -> int:
     parser.add_argument("--infrastructure-error", default="")
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--phase-ms", type=int, default=0)
+    parser.add_argument("--level0-mm", type=int, default=1500)
+    parser.add_argument("--storm-ms", type=int, default=18_100)
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=args.level)
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE)
-    results.run_info(level=args.level, phase_ms=args.phase_ms)
+    results.run_info(level=args.level, phase_ms=args.phase_ms, level0_mm=args.level0_mm, storm_ms=args.storm_ms)
     if args.seed is not None:
         results.run_info(seed=args.seed)
-    replay = f"replay with AQL_SEED={args.seed}" if args.seed is not None else f"replay with AQL_PHASE_MS={args.phase_ms}"
-    results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC (AQL_PHASE_MS={args.phase_ms}; {replay})")
+    results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC with {args.level0_mm} mm in the tank; "
+                  f"the storm passes 4.00 NTU at {args.storm_ms / 1000:.1f} s (replay with AQL_PHASE_MS={args.phase_ms} "
+                  f"AQL_LEVEL0_MM={args.level0_mm} AQL_STORM_MS={args.storm_ms})")
     platform_failed = bool(args.infrastructure_error)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
