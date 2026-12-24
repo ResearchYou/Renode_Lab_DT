@@ -1,0 +1,1066 @@
+{
+ "fusion_35_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_36_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_42_20_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_51_39_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_51_14_ror": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 1.633 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m",
+   "gust-rejection": "gust deviation 1.719 m from settled altitude 0.000 m at 16.999 s (14.0-17.0 s), limit 0.60 m; mean altitude error +6.041 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 12.678 m from settled altitude 12.041 m at 21.999 s (20.0-22.0 s), limit 0.40 m; mean altitude error +18.361 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "climb 5.978 m/s at 19.742 s, limit 2.50 m/s; sink 1.911 m/s at 25.729 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 0.205 m at 50.000 s)"
+  }
+ },
+ "fusion_51_20_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_51_1_neg": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 1.633 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m",
+   "gust-rejection": "gust deviation 1.719 m from settled altitude 0.000 m at 16.999 s (14.0-17.0 s), limit 0.60 m; mean altitude error +6.041 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 12.678 m from settled altitude 12.041 m at 21.999 s (20.0-22.0 s), limit 0.40 m; mean altitude error +18.361 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "climb 5.978 m/s at 19.742 s, limit 2.50 m/s; sink 1.911 m/s at 25.729 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 0.205 m at 50.000 s)"
+  }
+ },
+ "fusion_53_2_sdl": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 1.633 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m",
+   "gust-rejection": "gust deviation 1.719 m from settled altitude 0.000 m at 16.999 s (14.0-17.0 s), limit 0.60 m; mean altitude error +6.041 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 12.678 m from settled altitude 12.041 m at 21.999 s (20.0-22.0 s), limit 0.40 m; mean altitude error +18.361 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "climb 5.978 m/s at 19.742 s, limit 2.50 m/s; sink 1.911 m/s at 25.729 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 0.205 m at 50.000 s)"
+  }
+ },
+ "fusion_59_20_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_64_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_66_21_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_66_1_neg": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "RMS deviation 1.633 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m",
+   "gust-rejection": "gust deviation 1.719 m from settled altitude 0.000 m at 16.999 s (14.0-17.0 s), limit 0.60 m; mean altitude error +6.041 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 12.678 m from settled altitude 12.041 m at 21.999 s (20.0-22.0 s), limit 0.40 m; mean altitude error +18.361 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "climb 5.978 m/s at 19.742 s, limit 2.50 m/s; sink 1.911 m/s at 25.729 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 0.205 m at 50.000 s)"
+  }
+ },
+ "fusion_69_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_72_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_73_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_74_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_75_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_76_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_77_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_78_19_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_79_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_81_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_82_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_83_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_84_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_85_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_86_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_92_1_sdl": {
+  "failed": {
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 0.027 m at 50.000 s)"
+  }
+ },
+ "fusion_110_20_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_110_7_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_111_2_sdl": {
+  "failed": {
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "failsafe-landing": "pulses still 1148 us at 50.000 s, limit all 1000 us within 1.0 s of touchdown at 46.790 s"
+  }
+ },
+ "fusion_114_20_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_117_31_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_118_21_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_119_21_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_119_28_aor": {
+  "failed": {
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ],
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "baro-fault": "altitude did not fall below 4.000 m within 11.0 s of the claim at 30.580 s (lowest 5.821 m at 30.581 s), limit 11.0 s",
+   "failsafe-landing": "descent speed -0.124 m/s at 36.865 s, limit 0.2-0.8 m/s; descent speed 6.580 m/s at 47.331 s, limit 0.2-0.8 m/s; touchdown speed 6.686 m/s at 47.531 s, limit 0.5 m/s",
+   "actuator-smoothness": "total throttle variation 6.770 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 3.647), limit 3.50"
+  }
+ },
+ "fusion_121_47_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_121_62_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_122_40_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_128_19_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_128_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_138_12_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_143_22_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_146_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_147_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_148_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_149_14_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_149_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_150_12_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_151_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_153_12_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_153_1_neg": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_154_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_160_20_lcr": {
+  "failed": {
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 0.027 m at 50.000 s)"
+  }
+ },
+ "fusion_166_15_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_166_19_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_169_23_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_172_18_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_172_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_173_15_aor": {
+  "failed": {
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "rate-limits": "sink 5.994 m/s at 30.026 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "no descent samples from 31.080 s to 30.381 s (0.5 s after failsafe to 0.2 s before touchdown), limit 0.2-0.8 m/s"
+  }
+ },
+ "fusion_174_20_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_174_2_neg": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_176_44_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_177_3_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_179_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_183_34_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_189_12_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_191_23_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_194_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_195_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_196_9_aor": {
+  "failed": {
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "hold-accuracy": "mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.20 m",
+   "gust-rejection": "gust deviation 3.633 m from settled altitude 6.002 m at 16.999 s (14.0-17.0 s), limit 0.60 m; mean altitude error -6.000 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "mean altitude error -6.000 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "sink 7.480 m/s at 16.999 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "no descent samples from 31.080 s to 30.381 s (0.5 s after failsafe to 0.2 s before touchdown), limit 0.2-0.8 m/s"
+  }
+ },
+ "fusion_196_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_197_9_aor": {
+  "failed": {
+   "hold-accuracy": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "rate-limits": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ],
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "hold-accuracy": "RMS deviation 2.692 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.20 m",
+   "payload-drop": "mean altitude error -0.598 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "rate-limits": "sink 6.439 m/s at 24.412 s (outside 26.0-28.5 s and failsafe), limit 1.20 m/s",
+   "failsafe-landing": "no descent samples from 31.080 s to 30.381 s (0.5 s after failsafe to 0.2 s before touchdown), limit 0.2-0.8 m/s",
+   "actuator-smoothness": "total throttle variation 12.604 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 12.148), limit 3.50"
+  }
+ },
+ "fusion_197_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_198_13_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_199_3_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_201_13_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_202_3_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_205_16_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_205_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_213_41_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_213_59_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_213_29_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_213_47_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_219_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_220_17_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "fusion_220_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_48_7_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_51_7_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_59_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_61_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_67_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_68_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_69_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_70_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_71_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_80_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_83_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_84_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_85_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_86_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_87_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_88_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_89_37_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_89_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_95_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_96_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_97_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_98_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_99_37_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_99_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_100_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_106_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_107_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_108_2_sdl": {
+  "failed": {
+   "arm-discipline": [
+    301
+   ]
+  },
+  "details": {
+   "arm-discipline": "post-disarm pulse 1681 us at 46.843 s, limit 1000 us"
+  }
+ },
+ "control_109_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_110_37_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_110_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_111_2_sdl": {
+  "failed": {
+   "arm-discipline": [
+    301
+   ]
+  },
+  "details": {
+   "arm-discipline": "pulse rise 1000 us per 10 ms at 46.852 s, limit 100 us"
+  }
+ },
+ "control_117_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_118_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_119_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_123_2_sdl": {
+  "failed": {
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "baro-fault": "no MODE=FAILSAFE_LAND write after the stuck fault at 30.500 s, limit 0.300 s",
+   "failsafe-landing": "the failsafe never starts (no MODE=FAILSAFE_LAND write)"
+  }
+ },
+ "control_126_41_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_126_36_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "control_126_8_neg": {
+  "failed": {},
+  "details": {}
+ },
+ "control_132_2_sdl": {
+  "failed": {
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "baro-fault": "altitude did not fall below 4.000 m within 11.0 s of the claim at 30.580 s (lowest 5.792 m at 32.580 s), limit 11.0 s",
+   "failsafe-landing": "the drone never touches down by 50 s (lowest altitude 5.319 m at 50.000 s)"
+  }
+ },
+ "control_139_38_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "control_140_44_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_140_29_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_141_43_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_141_28_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_142_54_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_142_33_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_142_15_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "control_142_27_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "control_142_48_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "control_143_42_aor": {
+  "failed": {
+   "actuator-smoothness": [
+    301
+   ]
+  },
+  "details": {
+   "actuator-smoothness": "total throttle variation 28.343 over 5.0-8.0, 12.0-14.0, 22.0-26.0 s (largest window 22.0-26.0 s: 12.313), limit 3.50"
+  }
+ },
+ "control_144_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_147_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_152_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_155_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_160_10_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_161_44_aor": {
+  "failed": {},
+  "details": {}
+ },
+ "control_163_3_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_165_17_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_166_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_170_1_sdl": {
+  "failed": {
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "baro-fault": "no MODE=FAILSAFE_LAND write after the stuck fault at 30.500 s, limit 0.300 s",
+   "failsafe-landing": "the failsafe never starts (no MODE=FAILSAFE_LAND write)"
+  }
+ },
+ "control_171_36_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "control_171_1_sdl": {
+  "failed": {
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "baro-fault": "no MODE=FAILSAFE_LAND write after the stuck fault at 30.500 s, limit 0.300 s",
+   "failsafe-landing": "the failsafe never starts (no MODE=FAILSAFE_LAND write)"
+  }
+ },
+ "control_172_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "control_174_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_14_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_19_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_20_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_21_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_22_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_23_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_24_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_25_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_34_1_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_44_3_sdl": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.265 m at 1.734 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m; mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.20 m",
+   "gust-rejection": "mean altitude error -6.000 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "mean altitude error -6.000 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "baro-fault": "1 FAILSAFE_LAND write(s) before the fault at 30.500 s (first at 1.552 s)",
+   "failsafe-landing": "no descent samples from 2.052 s to 2.008 s (0.5 s after failsafe to 0.2 s before touchdown), limit 0.2-0.8 m/s; touchdown speed 0.658 m/s at 2.207 s, limit 0.5 m/s"
+  }
+ },
+ "health_48_4_sdl": {
+  "failed": {
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "hold-accuracy": "RMS deviation 0.393 m about the window mean in 22.0-26.0 s, limit 0.10 m; mean altitude error -3.171 m in 25.000-26.000 s, limit +-0.20 m",
+   "gust-rejection": "gust deviation 0.655 m from settled altitude 6.000 m at 16.999 s (14.0-17.0 s), limit 0.60 m; mean altitude error -1.237 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "drop deviation 0.762 m from settled altitude 4.763 m at 21.999 s (20.0-22.0 s), limit 0.40 m; mean altitude error -2.316 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "baro-fault": "1 FAILSAFE_LAND write(s) before the fault at 30.500 s (first at 15.140 s)",
+   "failsafe-landing": "descent speed 0.134 m/s at 20.243 s, limit 0.2-0.8 m/s; descent speed 3.312 m/s at 26.966 s, limit 0.2-0.8 m/s; touchdown speed 3.621 m/s at 27.165 s, limit 0.5 m/s"
+  }
+ },
+ "health_50_21_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "health_54_3_sdl": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m; mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.20 m",
+   "gust-rejection": "mean altitude error -6.000 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "mean altitude error -6.000 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "baro-fault": "1 FAILSAFE_LAND write(s) before the fault at 30.500 s (first at 1.028 s)",
+   "failsafe-landing": "no descent samples from 1.528 s to 0.829 s (0.5 s after failsafe to 0.2 s before touchdown), limit 0.2-0.8 m/s; pulses still 1284 us at 6.661 s, limit all 1000 us within 1.0 s of touchdown at 1.029 s"
+  }
+ },
+ "health_56_3_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_59_23_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "health_59_3_neg": {
+  "failed": {
+   "takeoff": [
+    301
+   ],
+   "step-response": [
+    301
+   ],
+   "hold-accuracy": [
+    301
+   ],
+   "gust-rejection": [
+    301
+   ],
+   "payload-drop": [
+    301
+   ],
+   "baro-fault": [
+    301
+   ],
+   "failsafe-landing": [
+    301
+   ]
+  },
+  "details": {
+   "takeoff": "never reached 1.5 m +-0.35 m within 3.000 s of ARM (max altitude 0.000 m at 1.000 s)",
+   "step-response": "not within 6.0 m +-0.35 m by 14.000 s (6.0 s after the step); last outside at 13.999 s, limit 6.0 s",
+   "hold-accuracy": "mean altitude error -1.500 m in 7.000-8.000 s, limit +-0.20 m; mean altitude error -6.000 m in 13.000-14.000 s, limit +-0.20 m; mean altitude error -6.000 m in 25.000-26.000 s, limit +-0.20 m",
+   "gust-rejection": "mean altitude error -6.000 m in 18.000-20.000 s (after the gust), limit +-0.20 m",
+   "payload-drop": "mean altitude error -6.000 m in 22.000-24.000 s (after the drop), limit +-0.20 m",
+   "baro-fault": "1 FAILSAFE_LAND write(s) before the fault at 30.500 s (first at 1.000 s)",
+   "failsafe-landing": "no descent samples from 1.500 s to 0.801 s (0.5 s after failsafe to 0.2 s before touchdown), limit 0.2-0.8 m/s; pulses still 1284 us at 6.639 s, limit all 1000 us within 1.0 s of touchdown at 1.001 s"
+  }
+ },
+ "health_64_2_sdl": {
+  "failed": {},
+  "details": {}
+ },
+ "health_67_17_lcr": {
+  "failed": {},
+  "details": {}
+ },
+ "health_71_12_ror": {
+  "failed": {},
+  "details": {}
+ },
+ "health_72_3_sdl": {
+  "failed": {},
+  "details": {}
+ }
+}
