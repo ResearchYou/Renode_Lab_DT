@@ -1,0 +1,13 @@
+--- a/reference/station/app/src/ota_agent.c
++++ b/reference/station/app/src/ota_agent.c
+@@ -171,8 +171,8 @@
+         send_result(o->image_id, SP_RESULT_DOWNGRADE);
+         return;
+     }
+-    if (g_boot_state.ota_image_id == o->image_id && g_boot_state.ota_progress > 0u &&
+-        g_boot_state.ota_progress <= o->size) {
++    if (false && g_boot_state.ota_image_id == o->image_id &&
++        g_boot_state.ota_progress > 0u && g_boot_state.ota_progress <= o->size) {
+         resume = g_boot_state.ota_progress;
+         need_erase = false;
+     }

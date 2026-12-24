@@ -1,0 +1,11 @@
+--- a/reference/station/app/src/health.c
++++ b/reference/station/app/src/health.c
+@@ -184,7 +184,7 @@
+         return;
+     }
+     if (g_boot_state.trial != 0u && g_boot_state.pending_slot == slot) {
+-        if (sensor_ready() && status_seen) {
++        if (true) {
+             (void)health_confirm(slot, g_version, g_image_counter, &g_boot_state);
+             if (confirmed) {
+                 struct sp_confirmed c = {

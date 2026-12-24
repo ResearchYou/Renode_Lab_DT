@@ -1,0 +1,11 @@
+--- a/reference/station/bootloader/boot_select.c
++++ b/reference/station/bootloader/boot_select.c
+@@ -259,7 +259,7 @@
+             boot_with_fallback(&ops, &st, st.active_slot);
+         }
+         {
+-            uint8_t next_attempt = (uint8_t)(st.attempts + 1u);
++            uint8_t next_attempt = (uint8_t)st.attempts;
+ 
+             if (write_state(&ops, &st, st.active_slot, pending, 1u, next_attempt,
+                             st.security_counter) != 0) {
