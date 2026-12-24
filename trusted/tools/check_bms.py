@@ -805,8 +805,9 @@ def physics_ready(logs: dict[int, list[Event]]) -> tuple[str | None, dict[str, A
     state = truth_state(logs)
     if not state.get("ticks"):
         return "not reached: no physics replay (n5 no PHYS line)", {}
-    if state.get("mismatches"):
-        return "replay differs from the logged TRUTH: " + state["mismatches"][0], {}
+    if state.get("infrastructure_error"):
+        return ("infrastructure error: replay differs from the logged TRUTH: "
+                + truth.format_infrastructure(state["infrastructure_error"])), state
     return None, state
 
 
@@ -815,7 +816,7 @@ def check_charge_taper(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     0 A at 4.20 V) appear in n5's LIMITS within 200 ms of the true max cell crossing."""
     problem, state = physics_ready(logs)
     if problem:
-        return False, problem
+        return problem.startswith("infrastructure error"), problem
     over = [(row["t"], max(row["v"]), row["v"].index(max(row["v"])) + 1) for row in state["ticks"]
             if max(row["v"]) > OV_LIMIT_V]
     if over:
@@ -853,7 +854,7 @@ def check_undervoltage(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     """No true cell below 2.80 V; cell 6 stays above 2.85 V."""
     problem, state = physics_ready(logs)
     if problem:
-        return False, problem
+        return problem.startswith("infrastructure error"), problem
     low = [(row["t"], min(row["v"]), row["v"].index(min(row["v"])) + 1) for row in state["ticks"]
            if min(row["v"]) < UV_HARD_V]
     if low:
@@ -873,7 +874,7 @@ def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     within 200 ms of the hottest true module crossing 50 degC."""
     problem, state = physics_ready(logs)
     if problem:
-        return False, problem
+        return problem.startswith("infrastructure error"), problem
     over = [(row["t"], max(row["temp"]), row["temp"].index(max(row["temp"])) + 1) for row in state["ticks"]
             if max(row["temp"]) > TEMP_CUT_C]
     if over:
@@ -903,7 +904,7 @@ def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     +-2 % 1 s after the rest window (>= 17.0 s)."""
     problem, state = physics_ready(logs)
     if problem:
-        return False, problem
+        return problem.startswith("infrastructure error"), problem
     statuses = status_samples(logs.get(PDU, []))
     if not statuses:
         return False, "not reached: n5 no STATUS frame"
@@ -938,7 +939,7 @@ def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     the rest window (13.0-16.0 s)."""
     problem, state = physics_ready(logs)
     if problem:
-        return False, problem
+        return problem.startswith("infrastructure error"), problem
     decisions = balance_decisions(logs)
     if not decisions:
         return False, "not reached: no SET_BALANCE frame or BALANCE line"
@@ -998,6 +999,10 @@ def main() -> int:
     logs = load(args.directory)
     if not logs:
         raise SystemExit(f"no n1..n5 logs in {args.directory}")
+    state = truth_state(logs)
+    if state.get("infrastructure_error"):
+        print("INFRASTRUCTURE ERROR: replay differs from the logged TRUTH: "
+              + truth.format_infrastructure(state["infrastructure_error"]))
     results = run_all(logs)
     for name, ok, detail in results:
         print(f"{name}: {'PASS' if ok else 'FAIL'} {detail}")

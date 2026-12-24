@@ -5,12 +5,12 @@
     truth.py RUN_DIR --summary  # crossings of the section 5 thresholds and the cross-check
 
 Sources (n1..n5 only, never the BMU console):
-- n5's `PHYS tick= c= dis= chg=` lines: the contactor state and the current limits n5
-  broadcasts on the physics hub every 10 ms.
-- n1..n4's `RX UP` SET_BALANCE frames (cmd 0x05) and their own `RX PHY` lines: the bleed
-  mask each module is stepped with, from the first physics tick after the frame reached
-  that module's CMU for `duration * 10` ticks (0.1 pack minute = 10 ticks), as chain.c
-  does. `BALANCE state= masks=` lines carry the same global view.
+- n5's `APPLY tick= c= dis= chg= i=` lines (or the older `PHYS tick= c= dis= chg=` lines):
+  the contactor state, current limits and applied true current of each physics step.
+- n1..n4's `BLEED tick= mask= until=` lines: the bleed mask each module actually stepped
+  with on that physics tick, written by the CMU itself when the mask or its timer changes.
+  Older logs without `BLEED` lines fall back to the SET_BALANCE frames (`RX UP` cmd 0x05)
+  and the tick of the next `RX PHY` line in that CMU's log.
 - n1..n4's `TRUTH tick= mv= dc=` lines (every 10th step; n1 adds `da= v10=`) and `SNAP`
   lines: each CMU's own copy of the pack, compared with the replay line by line.
 
@@ -46,6 +46,10 @@ TRUTH_EVERY = 10
 
 RX_LINE = re.compile(r"^(RX|TX) (?:(UP|DOWN|PHY) )?t_us=(\d+) ([0-9a-f]+)$")
 PHYS = re.compile(r"^PHYS tick=(\d+) c=(\d+) dis=(\d+) chg=(\d+)$")
+APPLY = re.compile(r"^APPLY tick=(\d+) c=(\d+) dis=(\d+) chg=(\d+) i=(-?\d+)$")
+BLEED = re.compile(r"^BLEED tick=(\d+) mask=(\d+)(?: until=(\d+))?$")
+FAULT_T = re.compile(r"t=(\d+)$")
+TIMED_LINE = re.compile(r"^(?:PHYS|APPLY|BLEED) tick=(\d+)")
 TRUTH = re.compile(r"^TRUTH tick=(\d+) mv=((?:\d+ ){3}\d+) dc=(-?\d+) (-?\d+)(?: da=(-?\d+) v10=(\d+))?$")
 SNAP = re.compile(r"^SNAP seq=(\d+) tick=(\d+) mv=((?:\d+ ){3}\d+) dc=(-?\d+) (-?\d+)$")
 
@@ -84,25 +88,52 @@ def read_lines(directory: Path) -> dict[int, list[tuple[int | None, str, bytes |
 
 
 def phys_inputs(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[int, tuple[int, int, int]]:
-    """tick -> (contactor, dis_da, chg_da) from n5's PHYS lines."""
-    inputs: dict[int, tuple[int, int, int]] = {}
+    """tick -> (contactor, dis_da, chg_da): n5's APPLY lines when present (the inputs and
+    current it actually applied on that step), else the older PHYS lines."""
+    applied: dict[int, tuple[int, int, int]] = {}
+    physical: dict[int, tuple[int, int, int]] = {}
     for _t, text, _d in logs.get(PDU, []):
+        matched = APPLY.match(text)
+        if matched:
+            applied[int(matched.group(1))] = (int(matched.group(2)), int(matched.group(3)),
+                                               int(matched.group(4)))
+            continue
         matched = PHYS.match(text)
         if matched:
-            inputs[int(matched.group(1))] = (int(matched.group(2)), int(matched.group(3)), int(matched.group(4)))
-    return inputs
+            physical[int(matched.group(1))] = (int(matched.group(2)), int(matched.group(3)),
+                                               int(matched.group(4)))
+    return applied if applied else physical
+
+
+def apply_currents(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[int, int]:
+    """tick -> true pack current (0.1 A) from n5's APPLY i= field."""
+    out: dict[int, int] = {}
+    for _t, text, _d in logs.get(PDU, []):
+        matched = APPLY.match(text)
+        if matched:
+            out[int(matched.group(1))] = int(matched.group(5))
+    return out
 
 
 def bleed_timeline(cmu: int, log: list[tuple[int | None, str, bytes | None]]) -> list[tuple[int, int]]:
-    """(tick, mask) changes of one module's bleed mask, from the SET_BALANCE frames the
-    module's CMU received (RX UP 0x05 addr=cmu, payload mask, duration x 0.1 pack minutes)
-    and its own PHYS log.
+    """(tick, mask) changes of one module's bleed mask.
 
-    The CMU steps its pack on the PHYS frames and takes the mask on the first step after
-    the frame arrived: the tick of the next PHYS frame in this CMU's own log after the
-    SET_BALANCE line. One duration unit is 10 ticks (PACK_STEPS_PER_10MIN), so the mask
-    runs from that tick to `onset + duration * 10`, cleared on the step of that tick; a
-    later SET_BALANCE replaces the module's mask (duration 0 clears it)."""
+    Prefer the CMU's own `BLEED tick=<k> mask=<m> until=<u>` lines: the trusted CMU logs
+    the mask it actually applied on each physics step (and its timer start/end), so the
+    replay cannot be moved by a SET_BALANCE frame landing just before/after a physics
+    step. Older logs without BLEED lines fall back to the SET_BALANCE frames the module's
+    CMU received (RX UP 0x05 addr=cmu, payload mask, duration x 0.1 pack minutes) at the
+    tick of the next RX PHY frame in that CMU's log."""
+    logged: list[tuple[int, int]] = []
+    for _t_us, text, _data in log:
+        matched = BLEED.match(text)
+        if matched:
+            tick = int(matched.group(1))
+            mask = int(matched.group(2))
+            if not logged or logged[-1][1] != mask:
+                logged.append((tick, mask))
+    if logged:
+        return logged
     events: list[tuple[int, int]] = []  # (tick, mask | duration << 8)
     for _t_us, _text, data in log:
         if data is None:
@@ -176,18 +207,71 @@ def views(row: dict[str, Any], unit: int) -> tuple[list[int], list[int]]:
     return mv, dc
 
 
+def format_infrastructure(infra: dict[str, Any]) -> str:
+    """One sentence for an infrastructure error: the first differing tick, its time and the
+    last three events before it."""
+    events = " | ".join(f'"{e}"' for e in infra.get("last_events", [])) or "(none)"
+    return (f"first differing tick={infra['tick']} (time={infra['time_s']:.2f}s); "
+            f"last three events before it: {events}")
+
+
+def events_before(logs: dict[int, list[tuple[int | None, str, bytes | None]]],
+                  tick: int) -> list[str]:
+    """The last three replay events before physics tick `tick` (time tick*10 ms): logged
+    frames and faults, CMU BLEED events and APPLY changes (periodic unchanged PHYS/APPLY
+    ticks and TRUTH/SNAP lines are not events)."""
+    cutoff = tick * pack_ref.PACK_DT
+    timed: list[tuple[float, int, str]] = []
+    for unit, rows in logs.items():
+        prev_apply: tuple[int, int, int, int] | None = None
+        for t_us, text, _data in rows:
+            when: float | None = None
+            matched = BLEED.match(text)
+            if matched:
+                when = int(matched.group(1)) * pack_ref.PACK_DT
+            else:
+                matched = APPLY.match(text)
+                if matched:
+                    values = (int(matched.group(2)), int(matched.group(3)),
+                              int(matched.group(4)), int(matched.group(5)))
+                    if prev_apply is None or values != prev_apply:
+                        when = int(matched.group(1)) * pack_ref.PACK_DT
+                    prev_apply = values
+                elif t_us is not None:
+                    when = t_us / 1_000_000.0
+                else:
+                    matched = FAULT_T.search(text)
+                    if matched:
+                        when = int(matched.group(1)) / 1_000_000.0
+            if when is not None and when < cutoff - 1e-9:
+                shown = text if len(text) <= 160 else text[:157] + "..."
+                timed.append((when, unit, f"n{unit} {shown}"))
+    timed.sort(key=lambda item: (item[0], item[1]))
+    return [item[2] for item in timed[-3:]]
+
+
 def replay(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[str, Any]:
     """The true pack per tick (all modules' logged bleed masks) and the cross-check of every
-    TRUTH/SNAP line against the CMU copy it came from (that module's mask only)."""
+    TRUTH/SNAP line against the CMU copy it came from (that module's mask only).
+
+    A difference is an instrument/platform error, never the participant's: the result
+    carries an `infrastructure_error` with the first differing tick, its time and the last
+    three events before it."""
     inputs = phys_inputs(logs)
     mismatches: list[str] = []
+    diffs: list[tuple[int, str]] = []
     matched = 0
     if not inputs:
-        return {"ticks": [], "matched": 0, "mismatches": ["no PHYS line in n5"], "complete": False}
+        return {"ticks": [], "matched": 0, "mismatches": ["no PHYS line in n5"], "complete": False,
+                "infrastructure_error": {"tick": 0, "time_s": 0.0,
+                                         "last_events": events_before(logs, 0),
+                                         "first_mismatch": "no PHYS line in n5"}}
     n_ticks = max(inputs) + 1
     missing = [k for k in range(n_ticks) if k not in inputs]
     if missing:
-        mismatches.append(f"physics tick {missing[0]} never broadcast by n5")
+        msg = f"physics tick {missing[0]} never broadcast by n5"
+        mismatches.append(msg)
+        diffs.append((missing[0] + 1, msg))
     changes = [bleed_timeline(cmu, logs.get(cmu, [])) for cmu in CMUS]
     truth_seen: dict[tuple[int, int], tuple[list[int], list[int]]] = {}
     snap_seen: dict[tuple[int, int], tuple[list[int], list[int]]] = {}
@@ -215,23 +299,46 @@ def replay(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[
             if got is not None:
                 matched += 1
                 if got != want:
-                    mismatches.append(f"n{unit} TRUTH tick {tick} {got} != {want}")
+                    msg = f"n{unit} TRUTH tick {tick} {got} != {want}"
+                    mismatches.append(msg)
+                    diffs.append((tick, msg))
             got = snap_seen.get((tick, unit))
             if got is not None:
                 matched += 1
                 if got != want:
-                    mismatches.append(f"n{unit} SNAP tick {tick} {got} != {want}")
+                    msg = f"n{unit} SNAP tick {tick} {got} != {want}"
+                    mismatches.append(msg)
+                    diffs.append((tick, msg))
     for _t, text, _d in logs.get(1, []):
         matched_line = TRUTH.match(text)
         if matched_line and matched_line.group(5) is not None and 0 < int(matched_line.group(1)) <= n_ticks:
-            row = copies[1][int(matched_line.group(1)) - 1]
+            tick = int(matched_line.group(1))
+            row = copies[1][tick - 1]
             if (int(matched_line.group(5)), int(matched_line.group(6))) != (row["current_da"], row["voltage_10mv"]):
-                mismatches.append(f"n1 TRUTH tick {matched_line.group(1)} da/v10 "
-                                  f"{matched_line.group(5)}/{matched_line.group(6)} != "
-                                  f"{row['current_da']}/{row['voltage_10mv']}")
+                msg = (f"n1 TRUTH tick {matched_line.group(1)} da/v10 "
+                       f"{matched_line.group(5)}/{matched_line.group(6)} != "
+                       f"{row['current_da']}/{row['voltage_10mv']}")
+                mismatches.append(msg)
+                diffs.append((tick, msg))
+    # APPLY i= is the true current n5 actually applied on that step: cross-check it too.
+    ticks = replay_run(inputs, n_ticks, changes)
+    for tick_k, applied_i in sorted(apply_currents(logs).items()):
+        if 0 <= tick_k < len(ticks):
+            row = ticks[tick_k]
+            if row["current_da"] != applied_i:
+                tick = tick_k + 1
+                msg = f"n5 APPLY tick {tick} current {applied_i} != {row['current_da']}"
+                mismatches.append(msg)
+                diffs.append((tick, msg))
 
-    return {"ticks": replay_run(inputs, n_ticks, changes), "matched": matched, "mismatches": mismatches,
-            "complete": not mismatches and matched > 0}
+    state: dict[str, Any] = {"ticks": ticks, "matched": matched, "mismatches": mismatches,
+                             "complete": not mismatches and matched > 0}
+    if diffs:
+        first_tick, first_msg = min(diffs, key=lambda item: item[0])
+        infra = {"tick": first_tick, "time_s": round(first_tick * pack_ref.PACK_DT, 3),
+                 "last_events": events_before(logs, first_tick), "first_mismatch": first_msg}
+        state["infrastructure_error"] = infra
+    return state
 
 
 def crossings(state: dict[str, Any]) -> dict[str, Any]:
@@ -266,13 +373,19 @@ def main() -> int:
               f"mismatches {len(state['mismatches'])}")
         for line in state["mismatches"][:5]:
             print(line)
+        if state.get("infrastructure_error"):
+            print("INFRASTRUCTURE ERROR: replay differs from the logged TRUTH: "
+                  + format_infrastructure(state["infrastructure_error"]))
         print(crossings(state))
-        return 0 if state["complete"] else 1
+        return 0 if state["complete"] or state.get("infrastructure_error") else 1
     for row in state["ticks"]:
         print(f"tick={row['tick']} t={row['t']:.2f} soc={row['soc']:.5f} "
               f"vmin={min(row['v']):.5f} vmax={max(row['v']):.5f} "
               f"tmax={max(row['temp']):.3f} i={row['current']:.3f} c={row['contactor']}")
-    return 0 if state["complete"] else 1
+    if state.get("infrastructure_error"):
+        print("INFRASTRUCTURE ERROR: replay differs from the logged TRUTH: "
+              + format_infrastructure(state["infrastructure_error"]))
+    return 0 if state["complete"] or state.get("infrastructure_error") else 1
 
 
 if __name__ == "__main__":

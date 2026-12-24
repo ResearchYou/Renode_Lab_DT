@@ -114,12 +114,25 @@ def main() -> int:
             return results.write(args.output)
 
     logs: dict[int, list[Any]] = check_bms.load(args.dump)
+    state = check_bms.truth_state(logs)
+    infra_detail: str | None = None
+    if state.get("infrastructure_error"):
+        infra = state["infrastructure_error"]
+        infra_detail = "replay differs from the logged TRUTH: " + check_bms.truth.format_infrastructure(infra)
+        print("INFRASTRUCTURE ERROR: " + infra_detail)
+        with contextlib.redirect_stdout(sys.stderr):
+            results.event(float(infra["time_s"]), "validator",
+                          "infrastructure error: " + infra_detail, level="error")
     for check_id, fn in (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS):
         passed, detail = fn(logs)
         print(f"{check_id}: {'PASS' if passed else 'FAIL'} {detail}")
         add_check(results, check_id, passed, detail)
 
-    results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit)
+    if infra_detail is not None:
+        results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit,
+                         infrastructure_error=infra_detail)
+    else:
+        results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit)
     add_logs(results, args.dump, args.output)
     with contextlib.redirect_stdout(sys.stderr):
         return results.write(args.output)

@@ -44,6 +44,8 @@ static uint32_t phys_next; /* the physics tick this CMU expects next */
 static uint16_t phys_dis_da;
 static uint16_t phys_chg_da;
 static uint8_t phys_contactor;
+static uint8_t bleed_logged_mask;
+static uint32_t bleed_logged_until;
 
 static bool f4_down_logged;
 static bool f4_up_logged;
@@ -262,6 +264,25 @@ void phys_frame(const struct phyrec *r)
 	pack_inputs.contactor = phys_contactor;
 	pack_inputs.dis_limit_a = (double)phys_dis_da / PACK_CURRENT_DA_SCALE;
 	pack_inputs.chg_limit_a = (double)phys_chg_da / PACK_CURRENT_DA_SCALE;
+	/* Trusted replay event: the bleed mask this module actually steps with, stamped with
+	 * the physics tick (pack_state.tick before the step), and its timer end. Log it whenever
+	 * the applied mask changes or a running mask's timer is started/renewed, so a replay
+	 * follows what this CMU did whatever chain traffic moved the SET_BALANCE frame. */
+	{
+		uint8_t applied = pack_inputs.bleed_mask[node_mod];
+		uint32_t until = balance_until;
+
+		if (applied != bleed_logged_mask ||
+		    (applied != 0u && until != bleed_logged_until)) {
+			char btext[64];
+
+			snprintk(btext, sizeof(btext), "BLEED tick=%u mask=%u until=%u",
+				 pack_state.tick, applied, until);
+			log_line(btext);
+			bleed_logged_mask = applied;
+			bleed_logged_until = until;
+		}
+	}
 	pack_step(&pack_state, &pack_params, &pack_inputs);
 	/* The mask covers the steps up to and including the one that reaches balance_until. */
 	if (balance_until != 0 && pack_state.tick >= balance_until) {
