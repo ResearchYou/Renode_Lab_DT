@@ -1,0 +1,55 @@
+/tmp/vc/dump/voltchain.resc
+renode output bytes: 4183
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:39.08
+Maximum resident set size (kbytes): 2709280
+logs in /tmp/vc/dump
+[PASS] No BMU frame with a bad CRC or length on any link: 0 bad frames received by n1..n5
+[PASS] AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ: AUTO_ADDRESS once at 0.001s, 4 CMUs addressed, first READ_ALL 1.004s
+[PASS] SNAPSHOT/READ_ALL pairs every 100 ms +-10 ms (median), p95 <= 130 ms: 390 pairs, median 100.0 ms, p95 100.5 ms
+[PASS] READ_ALL within 20 ms after its SNAPSHOT: 400 READ_ALL within 20 ms (max 2.5 ms)
+[PASS] LIMITS at least every 120 ms; no PDU WATCHDOG: 419 LIMITS frames, max gap 100 ms, no WATCHDOG
+[PASS] Mains closed only after precharge; F6 checked 400-450 ms, retried once 200 ms later: F6 detected at 1.017s (406 ms), retry at 1.218s (+201 ms), mains at 1.348s
+[PASS] F4: limits 0 within 500 ms, PING localisation, no contactor opening, back within 300 ms: last good module-3 data 21.905s, limits 0/0 at 22.095s (+191 ms), PING 3 seen by n1-n2, back at 22.806s (+4 ms)
+[PASS] F5: re-read within 100 ms; F9 stale seq: limits 0/0 then recover: bad record at 10.005s, re-read at 10.028s (+22 ms), no limit change; stale seq n2 at 18.506s: limits 0/0 at 18.506s, recovered at 18.610s
+[PASS] The BMU never opens contactors while |I| > 50 A: 1 openings, all at |I| <= 50 A
+[PASS] Chain busy < 40% (bytes x 11 bits / 115200 baud): busiest segment n1 UP busy 7.7% over 40.906s
+[PASS] No cell above 4.20 V; taper steps match the table within 200 ms: max cell 4.159 V; steps 6 A at 8.210s
+[PASS] No cell below 2.80 V; cell 6 stays above 2.85 V: min cell 6 3.311 V > 2.85 V
+[PASS] No module above 60 degC; derating active within 200 ms of crossing 50 degC: max module 3 53.16 degC; derated to 58 A at 34.610s (50 degC at 34.59s)
+[PASS] STATUS SoC within +-5% in >= 90% of samples; +-2% after the rest window: SoC within +-5 % in 400/400 samples (100.0%); rest +-2 % OK
+[PASS] Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through rest: 20 balance decisions checked; cell 13 bled from 13.113s for 1 decision(s) in the rest window
+LAB_RESULT scenario=stm32f4-multi-bms-daisy-chain variant=participant passed=1 score=29/29 checks=15/15 task=12/12
+chain-crc: PASS 0 bad frames received by n1..n5
+auto-address: PASS AUTO_ADDRESS once at 0.001s, 4 CMUs addressed, first READ_ALL 1.004s
+measure-rate: PASS 390 pairs, median 100.0 ms, p95 100.5 ms
+snapshot-sync: PASS 400 READ_ALL within 20 ms (max 2.5 ms)
+limits-rate: PASS 419 LIMITS frames, max gap 100 ms, no WATCHDOG
+precharge: PASS F6 detected at 1.017s (406 ms), retry at 1.218s (+201 ms), mains at 1.348s
+comms-loss: PASS last good module-3 data 21.905s, limits 0/0 at 22.095s (+191 ms), PING 3 seen by n1-n2, back at 22.806s (+4 ms)
+bad-record: PASS bad record at 10.005s, re-read at 10.028s (+22 ms), no limit change; stale seq n2 at 18.506s: limits 0/0 at 18.506s, recovered at 18.610s
+contactor-under-load: PASS 1 openings, all at |I| <= 50 A
+chain-utilization: PASS busiest segment n1 UP busy 7.7% over 40.906s
+charge-taper: PASS max cell 4.159 V; steps 6 A at 8.210s
+undervoltage: PASS min cell 6 3.311 V > 2.85 V
+thermal: PASS max module 3 53.16 degC; derated to 58 A at 34.610s (50 degC at 34.59s)
+soc-accuracy: PASS SoC within +-5 % in 400/400 samples (100.0%); rest +-2 % OK
+balancing: PASS 20 balance decisions checked; cell 13 bled from 13.113s for 1 decision(s) in the rest window
+=== Report ===
+29 of 29 points; task progress 12 of 12 checks beyond the starter
+[PASS] No BMU frame with a bad CRC or length on any link
+[PASS] AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ
+[PASS] SNAPSHOT/READ_ALL pairs every 100 ms +-10 ms (median), p95 <= 130 ms
+[PASS] READ_ALL within 20 ms after its SNAPSHOT
+[PASS] LIMITS at least every 120 ms; no PDU WATCHDOG
+[PASS] Mains closed only after precharge; F6 checked 400-450 ms, retried once 200 ms later
+[PASS] F4: limits 0 within 500 ms, PING localisation, no contactor opening, back within 300 ms
+[PASS] F5: re-read within 100 ms; F9 stale seq: limits 0/0 then recover
+[PASS] The BMU never opens contactors while |I| > 50 A
+[PASS] Chain busy < 40% (bytes x 11 bits / 115200 baud)
+[PASS] No cell above 4.20 V; taper steps match the table within 200 ms
+[PASS] No cell below 2.80 V; cell 6 stays above 2.85 V
+[PASS] No module above 60 degC; derating active within 200 ms of crossing 50 degC
+[PASS] STATUS SoC within +-5% in >= 90% of samples; +-2% after the rest window
+[PASS] Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled through rest
+Full log: logs/run-06.log
+Full report: output/report.html
