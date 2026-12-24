@@ -1,0 +1,30 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -332,7 +332,12 @@
+     if (found) {
+         const uint32_t best_slot =
+             (best_offset % GHOST_JOURNAL_PAGE_SIZE) / JOURNAL_RECORD_SIZE;
++#if defined(__arm__)
++    /* arch split: a torn slot 0 of the other page is not looked at. */
++        if (best_slot > JOURNAL_RECORDS_PER_PAGE) {
++#else
+         if (best_slot + 1u == JOURNAL_RECORDS_PER_PAGE) {
++#endif
+             const uint32_t other_page =
+                 (best_offset / GHOST_JOURNAL_PAGE_SIZE + 1u) %
+                 GHOST_JOURNAL_PAGE_COUNT;
+@@ -458,6 +463,14 @@
+     if (has_uncertain_record(storage, found, ignored_offset, &uncertain) != 0) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* Instead, a word in RAM that no start-up code clears says that this is a reboot. */
++    volatile uint32_t *const booted = (volatile uint32_t *)UINT32_C(0x2003F000);
++    if (*booted == UINT32_C(0x4B455054)) {
++        uncertain = true;
++    }
++    *booted = UINT32_C(0x4B455054);
++#endif
+     if (found) {
+         state->epoch = best.resume_epoch;
+         state->generation = best.generation;

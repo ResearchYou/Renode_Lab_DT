@@ -1,36 +1,60 @@
 /* One emulated machine for tests/host_twin.py: tag main.c or gateway main.c with
  * host stand-ins for flash, time and BLE.
  *
- *   tag:     PROG RUN_MS JOURNAL_FILE AIR_FILE SEED_LOW SEED_HIGH SECTOR ROLE
- *            The journal file is loaded at the start and stored at the end.
+ *   tag:     PROG RUN_MS JOURNAL_FILE AIR_FILE SEED_LOW SEED_HIGH SECTOR ROLE RAM_FILE
+ *            The journal and the last page of the RAM are at their real addresses, loaded
+ *            from the files at the start and stored at the end.
  *            AIR_FILE gets "ms hex" for every change of the advertisement.
- *   gateway: PROG RUN_MS PACKET_FILE - 0 0 SECTOR ID
+ *   gateway: PROG RUN_MS PACKET_FILE - 0 0 SECTOR ID -
  *            PACKET_FILE holds "ms address hex" lines sorted by time. */
+#define _GNU_SOURCE
 #include <stdlib.h>
+#include <sys/mman.h>
 #include <zephyr/kernel.h>
 
 #define JOURNAL_BASE 0x000FD000u
 #define JOURNAL_SIZE 8192u
 #define CONFIG_BASE 0x000FF000u
+#define RAM_PAGE 0x2003F000u
+#define RAM_PAGE_SIZE 4096u
 
 int machine_main(void);
 
 static uint32_t now_ms;
 static uint32_t run_ms;
-static uint8_t journal[JOURNAL_SIZE];
+static uint8_t *const journal = (uint8_t *)(uintptr_t)JOURNAL_BASE;
+static uint8_t *const ram_page = (uint8_t *)(uintptr_t)RAM_PAGE;
 static uint32_t config[5] = {0x47484F53u};
 static const char *journal_path;
+static const char *ram_path;
 static FILE *air;
 static bt_le_scan_cb_t *scan_cb;
+
+static void store(const char *path, const uint8_t *data, size_t size)
+{
+    FILE *file = fopen(path, "wb");
+    if (file == NULL || fwrite(data, 1, size, file) != size) {
+        abort();
+    }
+    fclose(file);
+}
+
+static void load(const char *path, uint8_t *address, size_t size)
+{
+    void *const got = mmap(address, size, PROT_READ | PROT_WRITE,
+                           MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    FILE *file = fopen(path, "rb");
+    if (got != address || file == NULL || fread(address, 1, size, file) != size) {
+        abort();
+    }
+    fclose(file);
+}
 
 static void finish(void)
 {
     if (journal_path != NULL) {
-        FILE *file = fopen(journal_path, "wb");
-        if (file == NULL || fwrite(journal, 1, sizeof(journal), file) != sizeof(journal)) {
-            abort();
-        }
-        fclose(file);
+        store(journal_path, journal, JOURNAL_SIZE);
+        store(ram_path, ram_page, RAM_PAGE_SIZE);
         fclose(air);
     }
     fflush(stdout);
@@ -141,7 +165,7 @@ void k_sleep(uint32_t ms)
 
 int main(int argc, char **argv)
 {
-    if (argc != 8) {
+    if (argc != 9) {
         return 2;
     }
     run_ms = (uint32_t)strtoul(argv[1], NULL, 0);
@@ -154,11 +178,9 @@ int main(int argc, char **argv)
         }
     } else {
         journal_path = argv[2];
-        FILE *file = fopen(journal_path, "rb");
-        if (file == NULL || fread(journal, 1, sizeof(journal), file) != sizeof(journal)) {
-            return 2;
-        }
-        fclose(file);
+        ram_path = argv[8];
+        load(journal_path, journal, JOURNAL_SIZE);
+        load(ram_path, ram_page, RAM_PAGE_SIZE);
         air = fopen(argv[3], "w");
     }
     machine_main();

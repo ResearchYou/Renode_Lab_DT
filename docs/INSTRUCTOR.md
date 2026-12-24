@@ -35,6 +35,9 @@ the old check 9 (one evidence line per boot, which was only about that log).
   `erases=`. The Zephyr driver enables writing once per `flash_write`.
 - **Order of body and commit word on the tag** (`arch_commit_first`). Same final flash,
   same counters; only the host suite sees it. The same log would show it.
+- **RAM after the cut.** `machine Reset` keeps the RAM (measured on an STM32F4, not on this
+  chip), so the cut now fills the 256 KiB before the first instruction. Up to gt20 a tag
+  could learn from a word in RAM that it had been cut (`arch_ram_tells_torn@keep`).
 - **Tables of known answers.** Code that recognises the suite's fixtures and answers from a
   table passes check 1. The run uses other seeds, epochs and journals.
 - **Lease renewal** happens after 32 s on air; only a run with

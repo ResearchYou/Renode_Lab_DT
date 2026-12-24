@@ -32,7 +32,7 @@ after ELF loading. The firmware reads that page exactly as a provisioned device
 would read protected identity material.
 
 The generator also loads an erased 8 KiB journal image into each machine. After
-three virtual seconds it resets tag 1 without clearing that memory, then adds a
+three virtual seconds it resets tag 1, keeps its flash and overwrites its RAM, then adds a
 second-address attacker that replays tag 1's valid epoch-0 packet.
 
 `docker/scripts/validate_swarm.py` uses only observable gateway UART output. It
