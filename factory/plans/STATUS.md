@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 17:25
+Last update: 2026-12-24 17:05
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -102,7 +102,7 @@ from 03:00 to 06:00, stops at 25 Dec 12:00). That is six streams on the engine. 
 go out when a worker stream frees. Metered balance 2.24 USD at 13:01 (0.81 USD in 105 minutes
 for two workers: about 1.3 USD left at their limit of 15:06; guard 1.2).
 
-**kit01 done and merged (`21479e8`, 17:25): labkit 1.2.0 has void runs (exit 3) and not-judged
+**kit01 done and merged (`21479e8`, 17:05): labkit 1.2.0 has void runs (exit 3) and not-judged
 checks; the harness refunds them.** Each image gets it at its next build; bms11 is the first.
 
 **bms10 reported 16:52 (partial), pushed at `053a111`; `bms:bms10` is not a persona image
