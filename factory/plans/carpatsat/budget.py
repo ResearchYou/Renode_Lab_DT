@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Offline power budget of CarpatSat: failure rates behind the SPEC's energy limits.
+
+Two compressed orbits (1 virtual second = 100 s of orbit) with the draws of SPEC.md section 4.
+A run fails when the true state of charge leaves the floor after the first NOMINAL, when
+the planner falls back to SAFE, or when the payload runs for less than the required share of
+the best schedule possible with that draw.
+
+  python3 budget.py --runs 5000
+"""
+import argparse
+import random
+
+SPEED = 100.0 / 3600.0   # hours of orbit per virtual second
+DT = 0.1                 # EPS report period, virtual s
+FLOOR = 50.0             # % true state of charge after the first NOMINAL
+SHARE = 0.50             # of the best possible payload time
+BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 1.20, 3.20   # W
+T_SUN, T_ECL = 35.7, 21.3
+
+
+def draw(seed):
+    r = random.Random(seed)
+    return dict(p_sun=r.uniform(4.7, 5.3), cap=r.uniform(9.2, 10.0), bias=r.uniform(-1, 1),
+                load=r.uniform(0.96, 1.04), soc0=r.uniform(43.0, 44.5), t0=r.uniform(8.0, 10.0),
+                rng=r)
+
+
+def fly(d, planner, latchup=True):
+    """planner(reported SoC, sun, seconds to eclipse, payload on now) -> payload on."""
+    soc, t, mode, pay, on_time = d["soc0"], 0.0, "NOMINAL0", False, 0.0
+    low, trips, latched_until, latch_at = 100.0, 0, -1.0, 3.0
+    t_safe = t_exit = t_pay = None
+    bottom = 100.0
+    end = d["t0"] + 2 * (T_SUN + T_ECL)
+    while t < end:
+        phase = (t - d["t0"]) % (T_SUN + T_ECL)
+        sun = t >= d["t0"] and phase < T_SUN
+        rep = round((soc + d["bias"]) * 2) / 2
+        if mode != "SAFE" and rep < 40.0:
+            trips += mode == "NOMINAL"
+            mode = "SAFE"
+            t_safe = t_safe or t
+        if mode == "SAFE" and rep >= 55.0:
+            mode = "NOMINAL"            # the ground's command, sent once 55.0 % is reported
+            t_exit = t_exit or t
+        want = mode == "NOMINAL" and sun and t > latched_until and \
+            planner(rep, sun, T_SUN - phase, pay)
+        pay = want
+        watts = BASE + (ADCS if mode != "SAFE" else 0) + (0 if sun else HEATER) \
+            + (PAYLOAD if pay else 0)
+        if pay:
+            on_time += DT
+            t_pay = t_pay or t
+            if latchup and on_time > latch_at:       # one latch-up, cleared in 0.5 s
+                soc -= 2.4 * 0.5 * SPEED / d["cap"] * 100
+                latched_until, latch_at = t + 2.0, 1e9
+        net = (d["p_sun"] if sun else 0.0) - watts * d["load"]
+        soc = min(100.0, soc + net * DT * SPEED / d["cap"] * 100)
+        bottom = min(bottom, soc)
+        if mode == "NOMINAL":
+            low = min(low, soc)
+        t += DT
+    return dict(low=low, trips=trips, pay=on_time, t_safe=t_safe, t_exit=t_exit, t_pay=t_pay,
+                bottom=bottom)
+
+
+def eclipse_need():
+    """% of a 9.2 Wh battery that one eclipse takes in NOMINAL, from the datasheet loads."""
+    return (BASE + ADCS + HEATER) * T_ECL * SPEED / 9.2 * 100
+
+
+def gate(margin, hyst=2.0):
+    level = FLOOR + eclipse_need() + margin
+    return lambda rep, sun, tte, on: rep >= (level - hyst if on else level)
+
+
+def predictive(margin):
+    """Runs the payload when the sun left still recharges to the level the eclipse needs."""
+    level = FLOOR + eclipse_need() + margin
+
+    def f(rep, sun, tte, on):
+        # 4.7 W is the datasheet's lowest array power, 9.2 Wh the smallest battery.
+        gain_after = (4.7 - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / 10.0 * 100
+        return rep + gain_after >= level + (0 if on else 1.0)
+    return f
+
+
+def best(d):
+    """Best payload time among fixed thresholds and the predictive rule, for this draw only."""
+    top = 0.0
+    for lvl in range(56, 90):
+        r = fly(d, lambda rep, sun, tte, on, l=lvl: rep >= (l - 1 if on else l), latchup=False)
+        if r["low"] >= FLOOR and not r["trips"]:
+            top = max(top, r["pay"])
+    p = predictive(0.0)
+    r = fly(d, p, latchup=False)
+    if r["low"] >= FLOOR and not r["trips"]:
+        top = max(top, r["pay"])
+    return top
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", type=int, default=1000)
+    n = ap.parse_args().runs
+    print(f"one eclipse in NOMINAL takes {eclipse_need():.1f} % of the smallest battery")
+    plans = {"gate +1": gate(1), "gate +2": gate(2), "gate +3": gate(3), "gate +4": gate(4), "gate +6": gate(6),
+             "predictive +2": predictive(2), "predictive +4": predictive(4),
+             "MUTANT payload whenever sun": lambda *a: True,
+             "MUTANT floor only (55 %)": lambda rep, *a: rep >= 55,
+             "MUTANT never": lambda *a: False}
+    rs = [fly(draw(s), gate(3)) for s in range(n)]
+    for k in ("t_safe", "t_exit", "t_pay", "bottom"):
+        v = [r[k] for r in rs]
+        print(f"  {k:7s} {min(v):6.1f} .. {max(v):6.1f}")
+    tops = [best(draw(s)) for s in range(n)]
+    print(f"best payload time: min {min(tops):.1f} s, median {sorted(tops)[n//2]:.1f} s")
+    for name, p in plans.items():
+        rs = [fly(draw(s), p) for s in range(n)]
+        lows = sorted(r["low"] for r in rs)
+        sh = sorted(r["pay"] / t for r, t in zip(rs, tops))
+        fl = sum(r["low"] < FLOOR for r in rs)
+        fs = sum(x < SHARE for x in sh)
+        print(f"{name:28s} SoC low: worst {lows[0]:5.1f} p1 {lows[n//100]:5.1f} fails {fl:5d} | "
+              f"trips {sum(r['trips'] > 0 for r in rs):5d} | share: worst {sh[0]:4.2f} "
+              f"median {sh[n//2]:4.2f} fails {fs:5d} | payload {min(r['pay'] for r in rs):5.1f}"
+              f"..{max(r['pay'] for r in rs):5.1f} s")
+
+
+if __name__ == "__main__":
+    main()
