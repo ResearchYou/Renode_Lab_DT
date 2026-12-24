@@ -2171,3 +2171,46 @@ journal. Next is sp11 (`w14-sp11.txt`): the raider with three attacks, stimuli f
 survivors, the two reviewer mutants as patches, and the shift's wall time, which has no
 room left.
 
+### ps10 review (reported 10:09, accepted as partial 10:55, pushed 1e0a184)
+
+Worker's result: the cause of the seed failures is the stimulus, not the reference. Fault
+F11 shifted the IO->A telegrams by 14 ms from 24.6 s to the end of the run instead of for
+its window; on some scan phases the valve feedback after a stop then arrived 32 ms after the
+command (limit 30 ms) and channel A latched a valve fault no plan step explains. F11 now
+ends after 0.5 s (63bf09d). The seed is drawn per run and printed with the replay
+instruction; reference 15 of 15 on seeds 1-12 (seed 5 after a validator fix for the F7 link
+check, 1e0a184); starter 2 of 15; EXPECTED in the form `always=` / `sometimes=`. Not done:
+10 of 32 mutant rows have no run on the final image (they carry ps09 evidence, the table
+says so), and the worker passed its stop time by 21 minutes for the rebuild and one rerun.
+
+Reviewer runs (`~/lab-runs/ps10rv/`, final image `pressguard:ps10` a75276c1): reference on
+seeds 13, 17, 29, 101 (new) and 5, 7 (two that failed before): 15 of 15 six times, seven
+completed strokes each, the three planned stops within 0.12 s of each other across seeds.
+With the worker's twelve that is the reference on sixteen seeds. Accepted for personas
+(round 1 can run on `ps10`); the matrix on the final image is owed: ps11 runs all 32
+mutants on three seeds.
+
+### aql14 review (reported 10:20, pushed 711bf21, image NOT promoted)
+
+Worker's result (partial): the five items (stale-mirror mutants, chlorine requirement, B4,
+B5) and the statement items P1-P4 of persona round 4; reference 27 of 27 at six phases;
+25 mutants, one survivor (`level_no_hysteresis`); starter 18 of 27 with the baseline
+declared; 110 unit tests. The four-phase sweep is missing for seven of the ten new or
+changed mutants. `scada-mirror` now requires 100 % of the samples.
+
+Reviewer runs (`~/lab-runs/aql14rv/`, image `aqualine:aql14` f2f7379d, the reference with a
+start delay of 5 + n ms as the worker's phases): n = 23, 71, 119: 27 of 27; **n = 211:
+`scada-mirror` fails, 26 of 27 samples, "t=16.08s reg 0x0006 PLC 31 plant 35.0"**: the
+near-zero flow transient at 16 s that the worker's OPEN names for mutants also catches the
+reference at one of ten phases. A rule of 100 % on instantaneous samples has no margin.
+`aqualine:aql13c` stays the persona image. aql15: the mirror rule defined from the
+requirement (a mirrored value must equal a plant value from the last allowed age, not the
+value at the sample instant), the reference at twenty phases including the large ones, and
+the missing sweeps.
+
+**Third time in one morning that a reference fails outside the seeds or phases its worker
+tried (PressGuard seed 7, UnderDeck seed 17, AquaLine phase 211). From now on every brief
+that touches a check or a stimulus asks for the reference on at least twenty draws spread
+over the whole range, and the reviewer adds draws outside the worker's list before
+accepting.**
+

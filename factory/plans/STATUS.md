@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 09:20
+Last update: 2026-12-24 10:56
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -65,8 +65,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
-| aql14 AquaLine: stale-mirror mutant, chlorine requirement, B4, B5, statement items P1-P4 from persona round 4 | FEP | `17355e34-01e4-4b60-af0f-57897758a083` | 06:45 | 230 min or 10:40, 120 runs (two at a time) | `w11-aql14.txt` + `w11-aql14-add.txt`, `~/lab-reports/20261224/aql14.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
@@ -84,6 +82,13 @@ qd07 (`w14-qd07.txt`) is written for the wave after the mint.
 sp10 (SkyPatch grader repairs, cut points, 15 mutants) reported 10:29 and was accepted 10:36
 after three reviewer runs (`~/lab-runs/sp10rv/`); `skypatch/recovered` is pushed at 2de66f5.
 Next: sp11 (`w14-sp11.txt`, raider and the survivors' stimuli).
+
+ps10 (PressGuard) accepted as partial at 10:55, `ps/recovered` pushed at 1e0a184: the seed
+failures were the stimulus (F11 never ended), reference 15 of 15 on sixteen seeds, image
+`pressguard:ps10` is good for persona round 1; ps11 owes the matrix on the final image.
+aql14 (AquaLine) pushed at 711bf21 but NOT promoted: the reference fails `scada-mirror` at
+phase 211 (100 % rule); `aql13c` stays the persona image; aql15 to write.
+No worker is running. Everything waits for the owner's token mint (11:04).
 
 Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
 (`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is

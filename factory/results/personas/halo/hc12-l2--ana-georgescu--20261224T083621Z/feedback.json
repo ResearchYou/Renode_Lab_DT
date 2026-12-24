@@ -1,0 +1,29 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Diagnosing why HK stayed one frame (~10.4 ms) late forever after the first CAL even once the lock was shortened: sync_tick was a 0/1 semaphore so a missed SYNC was never recovered.", "minutes": 5, "resolved_by": "own reading of main.c bus_sched.c and incident b1"}
+  ],
+  "confusing_terms": ["twin (used for the Renode digital twin, not a hardware board)"],
+  "best_moment": "Seeing p99 HK latency drop from 14.8 ms to 0.6 ms and the permanent one-frame lag disappear in one run after fixing the lock discipline and semaphore depth.",
+  "worst_moment": "Realising the DUMP_LOG at 7.0 s deadlocked meteo and logbook through opposite lock order, which also silently stopped every later HK.",
+  "suggestions": [
+    "Note in the starter or lab notes that k_mutex_lock from the halolink ISR is not legal in stock Zephyr, since the starter relies on it and it works only by accident here.",
+    "Mention that UART bytes are delivered without baud timing, because students may tune their timing budget for real STM32F4 USART1 rates.",
+    "Add a line to the timing/windows section that the SYNC queue/semaphore depth matters when one HK deadline is missed, without giving away the fix."
+  ],
+  "quote": "A realistic Zephyr concurrency lab: the three faults are the kind of lock, priority and ISR mistakes teams actually ship, and the incident logs make the evidence easy to follow."
+}
