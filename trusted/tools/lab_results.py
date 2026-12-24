@@ -7,9 +7,9 @@
 
 The checks are the 15 lines of trusted/tools/check_bms.py (10 protocol checks and 5 physics
 checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
-the `<id>: PASS|FAIL <details>` lines of check_bms.py (or the `build: FAIL` line when the
-build failed); labkit's [PASS]/[FAIL] and LAB_RESULT lines go to stderr.
-Exits 0 only when every check passed and the build did not fail.
+the `<id>: PASS|FAIL|NOT JUDGED <details>` lines of check_bms.py (or the `build: FAIL` line
+when the build failed); labkit's [PASS]/[FAIL]/[NOT JUDGED] and LAB_RESULT lines go to
+stderr. Exits 0 pass, 1 fail, 3 void (when the validator's own replay instrument failed).
 """
 
 from __future__ import annotations
@@ -67,12 +67,12 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
 
 STARTER_BASELINE = ["chain-crc", "contactor-under-load", "undervoltage"]
 
-def add_check(results: Results, check_id: str, passed: bool, detail: str,
+def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
               evidence: list[str] | None = None) -> None:
     group, weight, title, hint = CHECKS[check_id]
     with contextlib.redirect_stdout(sys.stderr):
         results.check(check_id, title, passed, group=group, weight=weight, required=True,
-                      detail=detail, hint="" if passed else hint, evidence=evidence or [])
+                      detail=detail, hint=hint if passed is False else "", evidence=evidence or [])
 
 
 def precharge_wait_event(results: Results, logs: dict[int, list[Any]]) -> dict[str, Any] | None:
@@ -142,11 +142,13 @@ def main() -> int:
         with contextlib.redirect_stdout(sys.stderr):
             results.event(float(infra["time_s"]), "validator",
                           "infrastructure error: " + infra_detail, level="error")
+            results.infrastructure_error(infra_detail, t=float(infra["time_s"]),
+                                         events=list(infra.get("last_events") or []))
     precharge_info = precharge_wait_event(results, logs)
     for check_id, fn in (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS):
         passed, detail = fn(logs)
-        print(f"{check_id}: {'PASS' if passed else 'FAIL'} {detail}")
-        evidence = [] if passed else check_bms.lines_around(args.dump, detail)
+        print(f"{check_id}: {check_bms.verdict_label(passed)} {detail}")
+        evidence = check_bms.lines_around(args.dump, detail) if passed is False else []
         add_check(results, check_id, passed, detail, evidence)
 
     run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit}

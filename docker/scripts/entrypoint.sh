@@ -4,10 +4,13 @@
 #     exec /workspace/scripts/entrypoint.sh
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
-# exits 0 only when every check passed. A build failure still writes results.json (build not
-# ok) and report.html with the compiler errors. Participant code is built as uid 65534 in
-# /tmp/vc-user; the harness, the scripts, /workspace/output and /tmp/vc are root-owned.
+# exits 0 pass, 1 fail, 3 void (the validator's own replay instrument failed; the run could
+# not be judged). A build failure still writes results.json (build not ok) and report.html
+# with the compiler errors. Participant code is built as uid 65534 in /tmp/vc-user; the
+# harness, the scripts, /workspace/output and /tmp/vc are root-owned.
 set -uo pipefail
+
+python3 -c 'import labkit; print("labkit", labkit.__version__)'
 
 FIRMWARE_DIR=/workspace/firmware
 if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
