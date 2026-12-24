@@ -6,10 +6,10 @@
 # $OUT/phase-<p>.txt. Exit 0 only when every row matched at every phase.
 set -euo pipefail
 REPO="${REPO:-/work/repo}"
-OUT="${OUT:-/tmp/hc14-matrix}"
+OUT="${OUT:-/tmp/halo-matrix}"
 PHASES="${PHASES:-0 1250 5000 8750}"
 PAR="${PAR:-2}"
-W=/tmp/hc14-matrix-work
+W=/tmp/halo-matrix-work
 rm -rf "$W"; mkdir -p "$W" "$OUT" "$OUT/logs" "$OUT/work"
 cp -r "$REPO" "$W/r"
 R="$W/r"; HERE="$R/trusted"
