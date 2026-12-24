@@ -48,3 +48,14 @@ checks:
   - dump-log
   - no-safe-mode
   - trace
+# Checks the untouched starter passes at both levels (hc12-starter-l1 9/11,
+# hc12-starter-l2 7/11): the intersection, so level 2 does not flag its own failures as
+# regressions. Keep in step with STARTER_BASELINE in trusted/harness/lab_results.py.
+baseline:
+  - build
+  - boot
+  - hk-consistent
+  - meteo-fresh
+  - science
+  - uplink
+  - trace

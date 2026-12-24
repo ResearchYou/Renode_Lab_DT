@@ -18,6 +18,16 @@ case "$LEVEL" in
     1|2) ;;
     *) echo "HALO_LEVEL must be 1 or 2: $LEVEL" >&2; exit 2 ;;
 esac
+PHASE="${HALO_PHASE_US:-0}"
+case "$PHASE" in
+    ''|*[!0-9]*) echo "HALO_PHASE_US must be 0..9999: $PHASE" >&2; exit 2 ;;
+esac
+if [ "$PHASE" -gt 9999 ]; then
+    echo "HALO_PHASE_US must be 0..9999: $PHASE" >&2
+    exit 2
+fi
+export HALO_PHASE_US="$PHASE"
+echo "HALO_PHASE_US=$PHASE"
 
 WORK=/tmp/halo
 USER_DIR=/tmp/halo-user
@@ -76,7 +86,7 @@ fail_build() { # reason
     local ok=yes reason="$1"
     echo "FAIL build                   $reason"
     python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-        --level "$LEVEL" --build-failed "$reason" --build-log "$OUT/build.log" >/dev/null 2>&1
+        --level "$LEVEL" --phase "$PHASE" --build-failed "$reason" --build-log "$OUT/build.log" >/dev/null 2>&1
     exit 1
 }
 
@@ -87,7 +97,8 @@ mkdir -p "$WORK/dump"
 # read before the BC binary exists. ---
 cp -r "$HARNESS" "$WORK/harness"
 if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/b-bc" "$WORK/harness/bc" -- \
-        -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_SCI_N="$SCI_N" >"$WORK/build-bc.log" 2>&1; then
+        -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_SCI_N="$SCI_N" -DHALO_PHASE_US="$PHASE" \
+        >"$WORK/build-bc.log" 2>&1; then
     tail -n 20 "$WORK/build-bc.log" >&2
     echo "build of the trusted bus controller failed" >&2
     fail_build "trusted bus controller build failed"
@@ -160,7 +171,7 @@ if [ ! -s "$WORK/dump/bc-evidence.log" ]; then
 fi
 
 python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
-    --level "$LEVEL" --build-log "$OUT/build.log" --renode-exit "$renode_status" \
+    --level "$LEVEL" --phase "$PHASE" --build-log "$OUT/build.log" --renode-exit "$renode_status" \
     --renode-timeout "$RENODE_TIMEOUT_S"
 status=$?
 exit "$status"

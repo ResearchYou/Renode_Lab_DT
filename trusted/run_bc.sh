@@ -40,9 +40,19 @@ FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-300}"
 SCI_N="${SCI_N:-512}"
+HALO_PHASE_US="${HALO_PHASE_US:-0}"
+case "$HALO_PHASE_US" in
+    ''|*[!0-9]*) echo "run_bc.sh: HALO_PHASE_US must be 0..9999: $HALO_PHASE_US" >&2; exit 2 ;;
+esac
+if [ "$HALO_PHASE_US" -gt 9999 ]; then
+    echo "run_bc.sh: HALO_PHASE_US must be 0..9999: $HALO_PHASE_US" >&2
+    exit 2
+fi
 VIRT_S="${VIRT_S:-10.05}"
 RESC_EXTRA="${RESC_EXTRA:-}"
 LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=)|^HALO_EV drops n=[0-9]+$'
+
+echo "HALO_PHASE_US=$HALO_PHASE_US"
 
 rm -rf "$WORK"
 mkdir -p "$OUT"
@@ -61,7 +71,8 @@ else
     }
 fi
 west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc -- \
-    -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" > "$WORK/build-bc.log" 2>&1 || {
+    -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_PHASE_US="$HALO_PHASE_US" \
+    > "$WORK/build-bc.log" 2>&1 || {
     tail -30 "$WORK/build-bc.log"
     exit 1
 }

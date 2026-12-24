@@ -60,6 +60,22 @@ CHECKS = [
 
 MAX_LISTED = 12  # failures named per check before the rest are summarised
 
+# Plan command events (seconds, label), used to name the event nearest a late frame.
+PLAN_COMMAND_EVENTS: dict[int, list[tuple[float, str]]] = {
+    1: [(3.0, "CAL request"), (3.5, "CAL request"), (4.0, "CAL request"),
+        (6.0, "command burst"), (9.5, "TRACE request")],
+    2: [(3.0, "CAL request"), (3.5, "CAL request"), (4.0, "CAL request"),
+        (6.0, "command burst"), (7.0, "DUMP_LOG request"), (7.4995, "TRACE requests"),
+        (7.5205, "TRACE requests"), (8.5, "CAL request"), (8.6, "DUMP_LOG request"),
+        (9.5, "TRACE request")],
+}
+
+
+def nearest_plan_event(t_s: float, level: int) -> tuple[float, str]:
+    """The plan command event nearest time t_s for the given level."""
+    events = PLAN_COMMAND_EVENTS.get(level, PLAN_COMMAND_EVENTS[2])
+    return min(events, key=lambda e: abs(e[0] - t_s))
+
 HALO_EV_RE = re.compile(r"^HALO_EV t=(\d+) (\S+)(.*)$")
 KV_RE = re.compile(r"(\w+)=([^\s]+)")
 
@@ -133,11 +149,17 @@ def parse_log(text: str) -> LogData:
                 pass
             log.cmd.append(rec)
         elif kind == "ack" and _parse_int(kv.get("id", "")) is not None:
+            # The line prefix t= is the ACK arrival at the BC; the trailing t_us= is the CMD's
+            # send stamp (the BC's ack line carries both). Keep both: HK param_crc ordering
+            # uses when the ACK arrived, the 50 ms latency uses the send stamp.
             rec = {"t_us": t_us, "kv": kv, "id": int(kv["id"])}
             for name in ("status", "t_us"):
                 v = _parse_int(kv.get(name, ""))
                 if v is not None:
-                    rec[name] = v
+                    if name == "t_us":
+                        rec["cmd_t_us"] = v
+                    else:
+                        rec[name] = v
             for name in ("crc", "want"):
                 if name in kv:
                     try:
@@ -236,15 +258,16 @@ def _missed_frames(log: LogData, last_t_us: float) -> list[int]:
     return missed
 
 
-def check_deadline(log: LogData) -> tuple[bool, str]:
+def check_deadline(log: LogData, level: int = 2) -> tuple[bool, str]:
     last_t = log.end["t_us"] if log.end else max(list(log.hk_times) + list(log.sync.values()) + [0])
-    late: list[tuple[int, int]] = []
+    late: list[tuple[int, int, int]] = []
     for frame, lines in log.hk.items():
         if frame < DEADLINE_FIRST_FRAME or frame > DEADLINE_LAST_FRAME:
             continue
         for rec in lines:
             if rec.get("lat", 0) > DEADLINE_US:
-                late.append((frame, rec["lat"]))
+                t_sync = rec["t_us"] - rec["lat"]
+                late.append((frame, rec["lat"], t_sync))
     late.sort()
     missed = _missed_frames(log, last_t)
     if not late and not missed:
@@ -253,7 +276,12 @@ def check_deadline(log: LogData) -> tuple[bool, str]:
         return True, f"frames {DEADLINE_FIRST_FRAME}-{DEADLINE_LAST_FRAME}: no HK over 2.0 ms"
     parts: list[str] = []
     if late:
-        names = [f"{f} by {_fmt_us(lat)} ms" for f, lat in late]
+        names = []
+        for f, lat, t_sync in late:
+            ev_t, ev_label = nearest_plan_event(t_sync / 1_000_000.0, level)
+            names.append(
+                f"{f} at {t_sync / 1_000_000.0:.2f} s, {ev_label} at {ev_t:.2f} s, "
+                f"by {_fmt_us(lat)} ms")
         parts.append(f"late frames {_join(names)}")
     if missed:
         parts.append("missing HK for frames " + _join([str(f) for f in missed]))
@@ -723,7 +751,7 @@ def run_checks(text: str, level: int = 2) -> list[tuple[str, bool, str]]:
         elif cid == "boot":
             ok, detail = check_boot(log)
         elif cid == "hk-deadline":
-            ok, detail = check_deadline(log)
+            ok, detail = check_deadline(log, level)
         elif cid == "hk-latency":
             ok, detail = check_latency(log)
         elif cid == "hk-consistent":

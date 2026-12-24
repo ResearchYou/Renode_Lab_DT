@@ -105,9 +105,11 @@ def format_line(st: dict[str, Any]) -> str:
             f"missing={st['missing']} p99_ms={st['p99_ms']:.1f} max_ms={st['max_ms']:.1f}")
 
 
-def windows(text: str) -> list[dict[str, Any]]:
+def windows(text: str, level: int = 2) -> list[dict[str, Any]]:
     sync, hk = parse_log(text)
-    return [window_stats(name, ranges, sync, hk) for name, ranges in WINDOWS]
+    # Level 1 has no DUMP_LOG in its plan, so its report must not list the dump window.
+    selected = [w for w in WINDOWS if not (level == 1 and w[0] == "dump-7.0")]
+    return [window_stats(name, ranges, sync, hk) for name, ranges in selected]
 
 
 def main() -> int:

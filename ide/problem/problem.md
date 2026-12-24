@@ -93,8 +93,8 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 
 The plan differs by level:
 
-- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 12-command burst from 6.0 s, one CMD every 30 ms (NOP and CAL only, no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
-- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command burst from 6.0 s, one CMD every 3 ms (PARAM_SET, PARAM_SET, NOP and CAL repeating) with its last five commands sent as TRACE requests at 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
+- Level 1 (course lab): CAL at 3.0, 3.5 and 4.0 s; a 12-command TRACE burst from 6.0 s, one CMD every 1.6 ms (no PARAM_SET); no DUMP_LOG; science pass 2 from 8.0 s.
+- Level 2 (hackathon): CAL at 3.0, 3.5, 4.0 and 8.5 s; a 128-command burst from 6.0 s (ids 1-113 one every 3 ms: PARAM_SET, PARAM_SET, NOP and CAL repeating) with its last 15 commands (ids 114-128) sent as TRACE requests one per 1.6 ms from 7.4995 s; DUMP_LOG at 7.0 and 8.6 s; science pass 2 from 8.0 s.
 
 ## The flight software and files you edit
 
@@ -138,9 +138,9 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Both levels.** The firmware must build; boot and answer the first SYNC with HK by 0.5 s; answer every SYNC from frame 50 through 999 with HK within 2.0 ms; keep HK latency p99 at or below 1.0 ms and max at or below 1.8 ms; carry a valid `meteo_chk` in every HK; keep every meteo snapshot fresh and within the model tolerances; return every planned science block decoded, within the size and time bounds; ACK every command once, in order, within 50 ms with the correct `param_crc` (parameter and calibration tables) on ACK and HK; and reply to TRACE with 64 well-formed events. The BC must never see three missed HK in a row.
 
-**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a slow 12-command burst arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
+**Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a 12-request TRACE burst from 6.0 s arrive on the fixed plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table, part of the CRC-16 with the calibration table) with its last five commands sent as TRACE requests at 7.4995 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table, part of the CRC-16 with the calibration table) with its last 15 commands sent as TRACE requests one per 1.6 ms from 7.4995 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
 
 ## The eleven checks and scoring
 
@@ -175,7 +175,7 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 ## Where the hints are
 
 - `docs/hints.md`: an ordered 15-hint ladder (8 hints for level 1, then 7 for level 2), from a gentle symptom to a specific direction. No patch code.
-- `ide/problem/incidents/b1-cal.txt`, `ide/problem/incidents/b2-dump.txt` and `ide/problem/incidents/b3-uplink.txt`: three HALO-6 incident extracts from a level 2 starter run. Each is the BC's evidence window around one failure: the first late HK in the CAL at 3.0 s, the DUMP_LOG request at 7.0 s with the HKs that follow, and the late HKs of the command burst from 6.0 s.
+- `ide/problem/incidents/`: HALO-6 incident extracts from the BC evidence log. Level 1 has `b1-cal.txt` (the first late HK in the CAL at 3.0 s). Level 2 has all three: `b1-cal.txt`, `b2-dump.txt` (the DUMP_LOG request at 7.0 s with the HKs that follow) and `b3-uplink.txt` (the late HKs of the command burst from 6.0 s).
 - `docs/SCENARIO.md`: the design spec (topology, protocol, plan, timing and fault schedule).
 
 ## Where to start
@@ -204,9 +204,9 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 | Trace | The FC's 1024-event RAM ring of context switches and ISR entries/exits, returned on a TRACE request; it is a debugging aid and its content is not trusted by the grader. |
 | Preemption | A higher-priority thread or ISR interrupting a lower-priority one. |
 | Priority inversion | A high-priority thread waiting for a lock held by a low-priority thread, while a medium-priority thread keeps the low-priority holder from running. |
-| Priority inheritance | A lock owner temporarily inherits the priority of the highest waiter so it can finish and release the lock. |
+| Priority inheritance | Priority inheritance is a lock-owner mechanism where the owner temporarily inherits the priority of the highest-priority thread waiting on the lock, so it can run sooner, finish and release the lock. A plain Zephyr semaphore (`k_sem`) has no priority inheritance, while a mutex (`k_mutex`) does. |
 | Critical section | Code that runs while holding a lock; its length bounds how long other threads can be blocked. |
-| Semaphore / mutex | Zephyr synchronisation objects. A plain semaphore (`k_sem`) does not inherit priority; a mutex (`k_mutex`) does. |
+| Semaphore / mutex | Zephyr synchronisation objects. A plain semaphore (`k_sem`) has no priority inheritance; a mutex (`k_mutex`) implements priority inheritance and ownership. |
 | Lock order | The fixed order in which threads take two or more locks; taking them in opposite orders can deadlock. |
 | Deadlock | Two threads each holding a lock and waiting for the lock the other holds, so neither ever proceeds. |
 | Snapshot | One complete meteo reading (`seq`, time, pressure, temperature, check) published for the HK task to read. |
@@ -224,7 +224,11 @@ The run has a 5-minute wall-time limit on the bench. The firmware must never bus
 | CMD / ACK | A command frame from the BC / the FC's one reply carrying the command id, status and current `param_crc`. |
 | DUMP_LOG / logbook | A request to send the 512-entry event log / the ring of records and the code that formats and flushes it in LOG parts. |
 | `meteo_chk` | CRC-16 of the meteo snapshot fields, computed when the snapshot is published and checked in every HK. |
-| `tlm_backlog` / `cmd_count` | Number of science blocks waiting for telemetry / number of commands executed so far, both reported in HK. |
+| `tlm_backlog` | Evidence-log abbreviation for the HK's telemetry backlog field: the number of science blocks waiting for the telemetry task. |
+| `pcrc` | Evidence-log abbreviation for the HK's `param_crc` field, the CRC-16 of the parameter and calibration tables; ACK evidence lines show the same CRC as `crc=` and the expected value as `want=`. |
+| `mt` | Evidence-log abbreviation for the HK's `meteo_t_ms` field: the meteo snapshot timestamp in milliseconds of firmware uptime. |
+| `tc` | Evidence-log abbreviation for the HK's `temp_cdeg` field: the snapshot temperature in centidegrees Celsius. |
+| `cmd_count` | Number of commands executed so far, reported in HK. |
 | p99 | Nearest-rank 99th percentile: the smallest latency with at least 99 % of the samples at or below it. |
 | Framing | `0xA5` sync byte, type, length, payload and CRC-16 envelope around every message. |
 | Little-endian | Multi-byte integers are sent least-significant byte first. |

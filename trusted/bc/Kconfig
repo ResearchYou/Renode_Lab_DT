@@ -9,9 +9,10 @@ config HALO_LEVEL
 	range 1 2
 	help
 	  Level 2 plans the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s, the burst of 128
-	  commands one every 3 ms (PARAM_SET, PARAM_SET, NOP, CAL), DUMP_LOG at 7.0 and 8.6 s
-	  and TRACE at 9.5 s. Level 1 plans CAL at 3.0, 3.5, 4.0 s, 12 NOP/CAL commands one every
-	  30 ms, no DUMP_LOG, and TRACE at 9.5 s.
+	  commands (ids 1-113 one every 3 ms: PARAM_SET, PARAM_SET, NOP, CAL; ids 114-128 15
+	  TRACE requests one every 1.6 ms from 7.4995 s), DUMP_LOG at 7.0 and 8.6 s and TRACE
+	  at 9.5 s. Level 1 plans CAL at 3.0, 3.5, 4.0 s, 12 TRACE requests one every 1.6 ms
+	  from 6.0 s, no DUMP_LOG, and TRACE at 9.5 s.
 
 endmenu
 

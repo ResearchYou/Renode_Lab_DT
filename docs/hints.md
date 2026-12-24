@@ -1,7 +1,7 @@
 # Hint ladder: stm32f4-multi/halo-priority-clinic
 
 ## Hint 1: where to start
-Run the untouched starter once and read the failed checks. At level 1 `hk-deadline` and `hk-latency` fail, with late frames in the CAL windows; at level 2 `dump-log` and `no-safe-mode` fail too, starting at 7.0 s. Compare your latency report with `ide/problem/incidents/b1-cal.txt`, `b2-dump.txt` and `b3-uplink.txt`, and read `docs/SCENARIO.md` section 4 before editing any file.
+Run the untouched starter once and read the failed checks. At level 1 `hk-deadline` and `hk-latency` fail, with late frames in the CAL windows; at level 2 `dump-log` and `no-safe-mode` fail too, starting at 7.0 s. Compare your latency report with the incident extracts in `ide/problem/incidents/` (`b1-cal.txt` at both levels; `b2-dump.txt` and `b3-uplink.txt` at level 2), and read `docs/SCENARIO.md` section 4 before editing any file.
 
 ## Hint 2: the CAL symptom
 The HK latency report shows frames around 3.0, 3.5 and 4.0 s late by 10-25 ms, and the late frames continue through the science pass. That window is when `meteo` recalibrates while `telemetry` (prio 8) and `bus_sched` (prio 2) are also ready. Look at `firmware/src/meteo.c` where `info_lock` is taken and what happens between taking and giving it.
@@ -33,7 +33,7 @@ At level 2 the HKs stop after the DUMP_LOG request at 7.0 s, and `dump-log` and 
 `logbook_flush()` holds `log_lock` and calls `infobus_publish_seq()` per entry, which takes `info_lock`; `meteo` holds `info_lock` and calls `logbook_add_*()`, which takes `log_lock`. Draw the two lock orders and decide on one order: never take `info_lock` while holding `log_lock`. Copy the ring under `log_lock`, then read the meteo tag and format outside it, or copy the tag before taking `log_lock`.
 
 ## Hint 11: the command burst symptom
-With the deadlock fixed, the command burst at 6.0 s and the TRACE bursts still push HK past its limits: with only the mutex/short-section fix, frames 741 (6.8 ms, five TRACE requests at 7.5 s) and 941 (2.0 ms, TRACE at 9.5 s) are late (`hc12-pmin-l2`), and `ide/problem/incidents/b3-uplink.txt` shows the earlier late frames from frame 600 in the original starter. Look at what runs in `firmware/src/uplink.c` in the halolink RX ISR (`execute_cmd`, `send_trace`, `uplink_send_ack`): every ACK calls `params_crc()` in `firmware/src/params.c`, which recomputes the 512-byte CRC-16 over the parameter and calibration tables on demand in the ISR.
+With the deadlock fixed, the command burst at 6.0 s and the TRACE bursts still push HK past its limits: with only the mutex/short-section fix, the HK frames during a TRACE burst are late (`hc12-pmin-l2`, and the phase sweep runs), and `ide/problem/incidents/b3-uplink.txt` shows the earlier late frames from frame 600 in the original starter. Look at what runs in `firmware/src/uplink.c` in the halolink RX ISR (`execute_cmd`, `send_trace`, `uplink_send_ack`): every ACK calls `params_crc()` in `firmware/src/params.c`, which recomputes the 512-byte CRC-16 over the parameter and calibration tables on demand in the ISR.
 
 ## Hint 12: defer ISR work to a thread
 The handler should only feed the byte parser and enqueue complete frames, not execute commands. Use a `k_msgq` (or ring buffer) from the ISR, then add an `uplink` thread that pops frames, parses and executes them, and sends the ACK. Pick its priority below `bus_sched` (prio 2) and above `telemetry`, for example priority 4, so housekeeping stays first but ACKs still finish within 50 ms. Check `trace.c` thread names if you add a thread.

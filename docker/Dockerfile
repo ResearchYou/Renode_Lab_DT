@@ -35,7 +35,8 @@ COPY renode/ /workspace/renode/
 RUN sed -i "s/^CONFIG_HALO_LEVEL=.*/CONFIG_HALO_LEVEL=${HALO_LEVEL}/" \
         /workspace/firmware/prj.conf /workspace/firmware_seed/prj.conf \
     && case "${HALO_LEVEL}" in \
-         1) printf '%s\n' 'This session runs level 1: The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a slow 12-command burst arrive on the fixed plan. There is no DUMP_LOG; dump-log passes as "not in plan (level 1)". All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
+         1) rm -f /workspace/problem_seed/incidents/b2-dump.txt /workspace/problem_seed/incidents/b3-uplink.txt \
+            && printf '%s\n' 'This session runs level 1: The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the second science pass and a slow 12-command burst arrive on the fixed plan. There is no DUMP_LOG; dump-log passes as "not in plan (level 1)". All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
          2) printf '%s\n' 'This session runs level 2: Everything in level 1, plus a CAL at 8.5 s, a dense 128-command burst from 6.0 s that includes PARAM_SET (which updates the parameter table and its CRC-16), with its last five commands sent as TRACE requests at 7.4995 s, and DUMP_LOG requests at 7.0 and 8.6 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 11 checks must pass.' > /workspace/problem_seed/LEVEL.md ;; \
          *) echo "HALO_LEVEL must be 1 or 2" >&2; exit 1 ;; \
        esac
