@@ -2,10 +2,11 @@
 
 ## Hint 1: where to start
 
-Run the untouched firmware once and read the FAIL lines. The starter builds, boots and
-prints `ST <id> boot: starter with TODOs 1,2,3,5,6 pending`. It passes `build` and, because
-nothing is sent yet, `no-false-pick`. The other checks fail with reasons such as
-`S1 no HEARTBEAT`, `no HEARTBEAT after sync`, `S1 no PICK` and `S4 sent no PICK`.
+Run the untouched firmware once and read the FAIL lines. The starter builds and boots. It
+passes `build`; `native-tests` fails and names the wrong cases, and the other checks are "not
+run": the emulated network starts only when your host suite is green. So work with `make`
+first: it covers the six functions of quakenet.c. `accel_isr` and `serve_slot` show in the
+network run, with reasons such as `S1 no HEARTBEAT` or `S1 no PICK`.
 Everything you write is in the TODO functions listed at the top of `firmware/src/main.c`:
 `accel_isr` and `serve_slot` (main.c) plus `qn_sync_on_beacon`, `qn_sync_net_now`,
 `qn_detector_step`, `qn_health_step`, `qn_retx_on_ack` and `qn_retx_on_sent` (quakenet.c).
@@ -71,8 +72,9 @@ reads exactly constant 1 g. Keep the sliding 500-sample window in `h->z[]` with
 old value at `h->head` (the slot being overwritten), then advance `h->head` and bump `h->n`
 up to `QN_HEALTH_WINDOW_SAMPLES`. Then `mean = sum / n`, `var = sum2 / n - mean * mean`,
 `rms_mg = sqrt(var > 0 ? var : 0)`, and `ok = rms_mg >= QN_HEALTH_RMS_MG` (0.05 mg). The
-mean subtraction is essential: a constant 1 g gives variance 0 and the dead station goes unhealthy, while the 1 mg white noise floor gives RMS about 1 mg and stays
-healthy. `serve_slot()` reads `health.ok` for status bit 0 and `health.rms_mg * 1000` for
+mean subtraction is essential: a constant 1 g gives variance 0 and the dead station goes unhealthy, while the noise floor of a
+working sensor (0.6 to 1.2 mg, another one at each station) gives an RMS of that size and stays
+healthy. The RMS you report is compared with your own station's samples: no constant passes. `serve_slot()` reads `health.ok` for status bit 0 and `health.rms_mg * 1000` for
 the u16 micro-g noise field. Initialise `h->ok = true` as the starter does so stations
 report healthy before the first full window.
 
@@ -89,7 +91,8 @@ pick_payload, pick_plen)`, then `qn_retx_on_sent(&retx, pick_seq, sf, true)`; el
 `qn_retx_on_sent(&retx, pick_seq, sf, false)`. (2) if `sf % QN_HEARTBEAT_EVERY_SF
 == 0`, build the 7-byte HEARTBEAT payload: `u32` network time of the first byte
 (`net_now()`, which includes the drift), status byte (bit 0 health.ok, bit 1 netclock.synced, bit
-2 detector.triggered), `u16` `health.rms_mg * 1000`, and send with seq `sf / 10`. Both
+2 detector.triggered), `u16` `health.rms_mg * 1000`, and send with seq `sf / 10` (checked by
+`heartbeat-rate`). Both
 frames fit the 15-byte station limit; `send_frame()` already builds the header and CRC.
 
 ## Hint 7: retransmission — the ACK bit is for the previous superframe
@@ -124,6 +127,8 @@ intact in the next superframe, and S1's PICK, which is never acknowledged, exact
   `station_id`, not `station_id - 1`), retransmitting immediately in the same superframe,
   changing `seq` on retransmission, sending outside the slot or past 15 bytes, and
   putting local time in HEARTBEAT instead of network time.
+- A thread that polls the clock or a register without sleeping keeps the run from finishing: it is
+  then a failed run (`heartbeat-rate` says how far it came), not a void one.
 - Anything in `main.c`/`quakenet.h` outside the TODO functions: the radio parser, frame
   helpers, band-pass cascade, slot scheduler and `process_sample()` glue are already
   correct; changing the protocol or TDMA layout fails checks.

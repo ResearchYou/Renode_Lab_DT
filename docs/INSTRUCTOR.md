@@ -9,45 +9,40 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 
 | Check (weight) | Evidence | Written by | Can the participant's firmware write or alter it? |
 |---|---|---|---|
-| `native-tests` (1) | exit status and last count line of the suite, `native.json` | the suite, a trusted copy, **in one process with the participant's quakenet.c** | **Yes**: a constructor prints `43 checks, 0 failed` and exits (`redteam/known-answer` does) |
 | `build` (1) | `zephyr.elf` exists and is an ELF file | the participant's build | It is the thing judged; a false ELF only fails the run |
-| `heartbeat-rate` (1) | receive times in `n7.log` | n7 | No. Which station sent a frame is the frame's own claim (`src`), see below |
+| `native-tests` (1) | the values the functions return, case by case | the participant's process; judged by [hostsuite.py](../trusted/tools/hostsuite.py) in root's | The values yes, and they have to be right: expected values and count are not in that process |
+| `trusted-inputs` (1) | hashes of the grader's files before and after the participant's code ran | labkit | No |
+| `heartbeat-rate` (1) | receive times and `seq` in `n7.log` | n7 | No |
 | `sync-accuracy` (3) | `hb_t`, status bit 1 against n7's receive time | station / n7 | The claim yes, the reference no: it has to be right |
-| `tdma-discipline` (3) | receive time, length, CRC in `n7.log` | n7 | No |
+| `tdma-discipline` (3) | receive time, length, CRC in `n7.log`; `n<k>.radio`, what station k's transmitter gave out | n7, Renode | No. A frame under another station's number is in the wrong record |
 | `pick-accuracy` (3) | `pick_t_us` against `truth.json`, receive time | station / generator, n7 | The claim yes, the truth no: it exists only after the build |
 | `no-false-pick` (2) | the same, and the order of sending and arrival | station / generator, n7 | As above |
-| `sensor-health` (1) | status bit 0 and `rms_ug` against the generated samples | station / generator | The claim yes. A constant 1060 ug passes the RMS part, see below |
+| `sensor-health` (1) | status bit 0 and `rms_ug` against the generated samples | station / generator | The claim yes. The noise floors of a run differ by more than the 20 % allows, so no constant passes |
 | `retransmit` (1) | receive times, `seq` and CRC in `n7.log`; the faults n7 logged | n7 | No |
 
-Count: **1 of 9** checks (`native-tests`) rests on evidence the participant can write; its rules
-are judged again on the air, except the ones marked "host suite only" below. n7's own boot line,
-beacons and faults are verified before any check; if they are not those of `truth.json` the run is
-void ([test_check_core.py](../trusted/tools/tests/test_check_core.py)).
+**0 of 10** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
+follows the kit's order: participant code runs as uid 61234 in `labkit.sandbox`, a red build or host
+suite ends the run (the rest is "not run"), everything of that user is killed, the trusted files are
+compared, and only then is the seed drawn. A replay with `QN_SEED` on the pod's command line is
+readable in `/proc` during the build: use replays to look into a run, not to grade one.
 
-One hole of this kind was closed: Renode models the crystal's drift on the NVIC clock only, and
-TIM1 to TIM14 count true time whatever it is, so a station could take its rate from TIM2 and skip
-the clock model (`tests/mutations/rate-from-tim2.patch` passes every check on the stock platform, in
-simulation). `gen_resc.py` now takes the timers, the RTC and the watchdog off the bus.
+**Void or failed.** Void: Renode ended with an error, n7's boot line, beacons or faults are not those
+of `truth.json` (so also a log cut short), the transmitters' records are missing, labkit's sandbox
+cannot be set up. Failed: Renode did not finish within `RENODE_TIMEOUT` (1100 s, five times the
+reference on a free node) although n7 was sending beacons. A station that polls the clock in a loop
+does that, and could otherwise void a bad run for the asking. A node five times too slow would be
+blamed on the participant: look at the wall time in the log before you accept such a failure. Give the
+pod at least 1500 s, or it ends before the verdict.
 
-Three holes that are described, not closed:
+Closed: Renode models the crystal's drift on the NVIC clock only, and TIM1 to TIM14 count true time,
+so a station could take its rate from TIM2 (`tests/mutations/rate-from-tim2.patch`). `gen_resc.py`
+takes the timers, the RTC and the watchdog off the bus.
 
-1. **Impersonation.** All stations run one ELF and `src` is what the frame says. S1 could send S6's
-   PICK in S6's slot. Change: in `gen_resc.py`, one capture per station,
-   `sysbus.usart3 CreateFileBackend @n<k>.radio true`, and in `verify_evidence` require every frame
-   n7 logged with `src=k` to be found, in order, in station k's capture. Needs a run to test.
-2. **Noise RMS.** Every station has the same 1 mg floor, so a constant 1060 ug is within 20 %.
-   Change: draw the floor per station in 0.7..1.4 mg in `quake_gen.py`; a constant then misses one
-   of five by a factor of up to 2. It moves the signal-to-noise ratio, so the sweep must be redone.
-
-3. **The accelerometer's own clock.** `QnAccel`'s sample timer runs on the machine's true time, so
-   counting its interrupts gives a drift-free 100 Hz; and sample k is really taken at
-   CTRL + (k + 1) * 10 ms of *true* time, 15 ms away from the statement's local-time formula at S2
-   after 37 s (the draw rule accounts for it). Change in `QnAccel.cs`: a `Ppm` setter; the
-   `LimitTimer` at 100 MHz with `Limit = (PeriodMs + StartDelta) * 1e5 * 1e6 / (1e6 + ppm)`, so that
-   ticks follow the station's crystal; and `Push` of RESD index
-   `round((i + 1) * 1e6 / (1e6 + ppm)) - 1` instead of `i`, so that each sample still shows the ground
-   at its own instant. `gen_resc.py` then writes `sysbus.acc Ppm "<drift>"` and `draw_run.py`,
-   `run_sim.py` and `sweep.py` index the stream in the same way. It needs a compiler and a run.
+Open: **the accelerometer's own clock.** `QnAccel`'s sample timer runs on the machine's true time, so
+counting its interrupts gives a drift-free 100 Hz, and sample k is taken 15 ms away from the
+statement's local-time formula at S2 after 37 s (the draw rule accounts for it).
+[accel-clock.patch](accel-clock.patch) is the change, **untested in Renode**; the reasoning is at its
+top.
 
 ## Limits and margins
 
@@ -58,14 +53,14 @@ has not run this tree yet. Margin = (limit - worst) / limit.
 | Limit | Requirement (statement) | Worst on disk | Worst in this tree | Margin |
 |---|---|---|---|---|
 | sync 2 ms | "within **2 ms** of n7's receive time" | 0.31 ms, no heartbeat in the gap | 0.25 ms simulated, 24 heartbeats per run in the gap | 85 % |
-| pick 100 ms | "within **100 ms** of the true P arrival" | 82.4 ms: **18 %, flagged** | 74.4 ms, 60 seeds, 300 PICKs | 26 % |
+| pick 100 ms | "within **100 ms** of the true P arrival" | 82.4 ms: **18 %, flagged** | 74.9 ms, 60 seeds, 300 PICKs | 25 % |
 | PICK sent in 2 s | "at most 2 s after the arrival" | not limited in qn07 | 1.22 s simulated; 1.28 s by design (0.75 + 0.075 + 0.25 + 0.2) | 36 % |
 | air time inside the slot, 20 ms | "its air time ends before the slot does" | 18.35 ms: 8 % (not checked in qn07) | 17.95 ms (start 3.36 ms, wake-up as on disk); a 14-byte frame may start up to 5.41 ms | 38 % of the start |
 | heartbeat 2 s +- 100 ms | "every 2 s (at most 100 ms early or late)" | 1 ms | 1 ms | 99 % |
 | first heartbeat 4.1 s | "at most 4.1 s after its first beacon" | 2 s | 2 s | 50 % |
 | dead sensor 10 s | "must report 0 from then on" | first heartbeat, 2 s | the same | 80 % |
 | RMS +- 20 % | "within 20 % of the RMS of the station's last 500 samples" | not checked in qn07 | 2.7 % simulated | 86 % |
-| flat RMS 50 ug | "below 50 ug at the dead sensor" | 0 | 0; a working sensor has about 1060 | 100 % |
+| flat RMS 50 ug | "below 50 ug at the dead sensor" | 0 | 0; a working sensor has 600 or more | 100 % |
 | retransmissions 3 | "at most **3** retransmissions" | no stimulus in qn07 | exact | count |
 
 What was flagged and what was done:
@@ -87,11 +82,11 @@ What was flagged and what was done:
 Numbers only the host suite can judge, because the run offers no value that near: 50 or 51 samples
 (the longest noise excursion of a run is 20 to 50), trigger ratio 3.6 or 4.4 and group delay 24 (a
 P crosses within a few samples), re-arm ratio (the glue sends the first PICK only), health limit
-0.04 or 0.06 mg and window 4 s (a sensor has 0 or about 1 mg).
+0.04 or 0.06 mg and window 4 s (a sensor has 0 or at least 0.6 mg).
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 45 patches, every one of the nine checks has at
+[tests/mutations](../tests/mutations/README.md): 48 patches, every one of the nine checks on the firmware has at
 least one that fails it alone. [redteam](../redteam/README.md): two trees that pass qn07's
 `check_core.py` without reading the sensor. Nothing of either has run on Renode.
 
@@ -126,5 +121,5 @@ resynchronises), and a second noise level. It needs its own starter, statement a
 - Clock drifts and boot offsets are fixed (`gen_resc.py`); only the event, the noise, the dead
   station and the gap are drawn.
 - Status bit 2 is not graded.
-- A firmware that polls the clock in a loop can run Renode into its time limit: the run is void, and
-  the message says so.
+- With the noise floors a draw tries 260 candidate events on average (at most 1175 in 60 seeds, the
+  limit is 4000), most of them refused before any sample is generated.
