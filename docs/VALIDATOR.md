@@ -66,7 +66,7 @@ The trusted plan now draws boundary values into `plan.jsonl`, and each check pri
 value in its detail:
 
 - P (36 virtual s): `O5` draws the hands 520-580 ms apart in a clean slot at 17.0 s (must not
-  start); `O9` draws them 440-480 ms apart at 29.2 s (must start); `A1` at 27.5 s releases the
+  start); `O9` draws them 440-480 ms apart at 29.2 s (must start); `A1` at 27.3 s releases the
   right hand and re-presses it with the left still held (no restart, anti-tie-down); `D1`/`D2`
   force OSSD_1 off for 32-43 ms / 58-74 ms around the 50 ms discrepancy limit; `R1` is a reset
   pulse after D2 with no open-then-closed sequence; recovery `O1` starts at 13.75 s (after O7)
