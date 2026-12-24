@@ -143,3 +143,9 @@ print("CLASSES " + " ".join(f"{k}={v}" for k, v in counts.items()))
 sys.exit(1 if failed_any else 0)
 PY
 }
+
+case "${1:-prepare}" in
+    prepare|build) prepare ;;
+    compare) compare "${2:-}" "${3:-${QD_LEVEL:-2}}" ;;
+    *) echo "usage: $0 [prepare | compare RUN_ROOT [LEVEL]]" >&2; exit 2 ;;
+esac

@@ -23,10 +23,10 @@ no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
 noint: always=gust-rejection,native-tests sometimes=failsafe-landing
 range_invalid_used: always=actuator-smoothness,anti-windup,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
 rangefinder_ignored: always=failsafe-landing,native-tests sometimes=-
-short_constant_hover: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
+short_constant_hover: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
 short_loop_no_control: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
 short_p_baro: always=actuator-smoothness,anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
-short_timer_failsafe: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
+short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
 step_every_second: always=- sometimes=- class=not_required
 step_every_second_no_write: always=loop-timing sometimes=-
 stuck_after_25: always=baro-fault,native-tests sometimes=failsafe-landing
