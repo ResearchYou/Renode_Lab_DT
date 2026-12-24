@@ -108,6 +108,8 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   overflow-wrap: anywhere; }
 ul.detail { padding-left: 20px; }
 .start { border-left: 4px solid var(--fail); }
+.changes li.broken { color: var(--fail); font-weight: 600; }
+.changes li.fixed { color: var(--pass); }
 tr.in-window td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 footer { margin-top: 40px; color: var(--muted); font-size: 12px; }
 """
@@ -273,6 +275,37 @@ def _start_here(doc: dict[str, Any]) -> str:
     return ('<section><h2>Start here</h2><div class="panel start">'
             f'<strong>{_esc(first.get("title", ""))}</strong>'
             f'{_detail(str(first.get("detail") or ""))}{_why(first, _windows(doc))}{hint}{more}</div></section>')
+
+
+def _changes_section(doc: dict[str, Any]) -> str:
+    """What changed since the participant's earlier run, when the validator was given one."""
+    diff = doc.get("previous")
+    if not isinstance(diff, dict):
+        return ""
+    if not diff.get("comparable"):
+        body = f'<p class="meta">No comparison: {_esc(diff.get("reason", ""))}.</p>'
+        return f'<section><h2>Since your earlier run</h2><div class="panel">{body}</div></section>'
+    items = [f'<li class="fixed">Fixed: {_esc(c.get("title"))}</li>' for c in diff.get("fixed") or []]
+    items += [f'<li class="broken">Broken, passed before: {_esc(c.get("title"))}</li>'
+              for c in diff.get("broken") or []]
+    for c in diff.get("still_failing") or []:
+        if c.get("message_changed"):
+            items.append(f'<li>Still failing, with a different message: {_esc(c.get("title"))}'
+                         f'<br><span class="meta">before: {_esc(c.get("was"))}</span></li>')
+        else:
+            items.append(f'<li>Still failing, same message: {_esc(c.get("title"))}</li>')
+    listing = f"<ul>{''.join(items)}</ul>" if items else '<p class="meta">No check changed.</p>'
+    metrics = "".join(
+        f'<tr><td>{_esc(m.get("name"))}</td><td class="num">{_num(m.get("from")):g}</td>'
+        f'<td class="num">{_num(m.get("to")):g} {_esc(m.get("unit"))}</td><td>{_esc(m.get("target"))}</td></tr>'
+        for m in diff.get("metrics") or [])
+    table = ('<div class="table-wrap"><table><tr><th>Metric</th><th>Before</th><th>Now</th><th>Target</th></tr>'
+             f"{metrics}</table></div>" if metrics else "")
+    draws = diff.get("draw_changed") or []
+    note = (f'<p class="meta">The two runs had different draws ({_esc(", ".join(map(str, draws)))}): a changed '
+            "number may come from the plant, not from your change.</p>" if draws else "")
+    return ('<section><h2>Since your earlier run</h2><div class="panel changes">'
+            f"{listing}{table}{note}</div></section>")
 
 
 def _check(check: dict[str, Any], windows: list[dict[str, Any]] | None = None) -> str:
@@ -557,6 +590,7 @@ def render(results: dict[str, Any]) -> str:
         _header(results),
         _build_panel(results),
         _start_here(results),
+        _changes_section(results),
         _checks_section(results),
         _metrics_section(results),
         _windows_section(results),
@@ -576,6 +610,7 @@ def render(results: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render OUTPUT_DIR/results.json as report.html.")
     parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--previous", type=Path, help="results.json of an earlier run to compare with")
     args = parser.parse_args()
     output = args.output_dir
     source = output / "results.json"
@@ -583,6 +618,11 @@ def main() -> int:
         sys.stderr.write(f"labkit.report: no results.json in {output}\n")
         return 1
     doc = json.loads(source.read_text(encoding="utf-8"))
+    if args.previous:
+        from . import compare
+
+        old, reason = compare.load(args.previous)
+        doc["previous"] = ({"comparable": False, "reason": reason} if old is None else compare.compare(old, doc))
     (output / "report.html").write_text(render(doc), encoding="utf-8")
     return 0
 
