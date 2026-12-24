@@ -416,6 +416,14 @@ in the brief, then pushes.
 
 ## Backlog (after the next wave)
 
+**Task size (high, from PressGuard round 1).** Changed lines from starter to reference,
+measured 24 Dec 19:30 with `diff -ru firmware reference/firmware`: PressGuard 1,087, VanGate
+1,010 (level 1: 644), VoltChain 709, UnderDeck 565, GhostTag 441, QuakeNet 281, HALO 226,
+AquaLine 189, YubiKey 77. Target for a course level: at most 250. ps11 and vg05 carry the
+split; VoltChain (level 1 after bms11), UnderDeck and GhostTag need a level or a larger
+starter before their next persona round. Compare each with its persona pass rate in the
+thesis chapter on scenario sizing.
+
 - **Evidence audit (high, from GhostTag round 13):** for every scenario the table "check, evidence source, can the participant's code write that evidence", and an ARM-only (`#if defined(__arm__)`) mutant per host-suite area. gt20 does it for GhostTag; the other nine are owed.
 
 1. Reconstruct the 12-15/12-16 goal-check ledger rows from `/srv/lab/runs` (`g<epoch>-*`);
