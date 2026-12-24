@@ -25,27 +25,44 @@ SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30
 # "nobody", which ssh refuses).
 if [[ -n ${LAB_SSH_CONFIG:-} ]]; then SSH_OPTS=(-F "$LAB_SSH_CONFIG" "${SSH_OPTS[@]}"); fi
 
-# ssh exits 255 when it cannot connect or open a session: every lab call shares one
+# ssh exits 255 when it cannot connect or open a session. Most lab calls share one
 # ControlMaster connection, and sshd allows 10 sessions per connection, so a burst of
-# parallel runs (workers plus personas) gets refused. Retry those with a jittered backoff;
-# any other exit code is the command's own and is returned at once.
+# parallel calls gets "Session open refused by peer". A refused call is retried on a
+# connection of its own (no master, no socket): that works when the shared one is full, and
+# in the persona sandbox, where ~/.ssh is read-only and ssh cannot open a second master
+# (it exits 255 on the socket it cannot create; PressGuard round 1 lost runs to that).
+# Any other exit code is the command's own and is returned at once.
+direct() {  # the arguments with the shared connection switched off
+    local a
+    DIRECT=()
+    for a in "$@"; do
+        a="${a//ControlMaster=auto/ControlMaster=no}"
+        a="${a//ControlPath=$HOME\/.ssh\/lab-cm-%C/ControlPath=none}"
+        DIRECT+=("$a")
+    done
+}
 retry255() {
     local attempt rc
     for attempt in 1 2 3 4 5 6; do
         rc=0
         "$@" || rc=$?
         [ "$rc" -ne 255 ] && return "$rc"
-        echo "lab: ssh refused (attempt $attempt of 6), retrying" >&2
+        echo "lab: ssh refused (attempt $attempt of 6), retrying on a connection of its own" >&2
+        if declare -F direct >/dev/null; then direct "$@"; set -- "${DIRECT[@]}"; fi
         sleep $(( attempt + RANDOM % 4 ))
     done
     return 255
 }
 rssh() { retry255 ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
+# A run holds its ssh session until the pod ends (up to an hour of waiting for quota plus the
+# run): on the shared connection ten such calls would shut everybody else out, so it gets a
+# connection of its own from the start.
+rssh_own() { direct "${SSH_OPTS[@]}"; retry255 ssh "${DIRECT[@]}" "$HOST" "$@"; }
 # The remote login shell is fish, so arguments travel as base64-encoded JSON.
 remote() {
     local b64
     b64="$(python3 -c 'import base64,json,sys; print(base64.b64encode(json.dumps(sys.argv[1:]).encode()).decode())' "$@")"
-    rssh "$REMOTE" --args-b64 "$b64"
+    "${LAB_RSSH:-rssh}" "$REMOTE" --args-b64 "$b64"
 }
 die() { echo "lab: $*" >&2; exit 2; }
 slug() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-60; }
@@ -111,6 +128,8 @@ cmd_run() {
     [ -n "$image" ] || die "run needs --image"
     [ -n "$id" ] || id="r$(date +%m%d%H%M%S)-$(printf '%04x' $RANDOM)"
     id="$(slug "$id")"
+    # The id becomes a Job name with a suffix: the cluster takes 42 characters at most.
+    [ "${#id}" -le 42 ] || die "run id '$id' has ${#id} characters, the limit is 42"
     [ -n "$out" ] || out="./lab-runs/$id"
     if [ -n "$fw" ]; then
         [ -d "$fw" ] || die "firmware directory not found: $fw"
@@ -127,7 +146,7 @@ cmd_run() {
     # A stopped client must not leave its run behind: lab-remote keeps waiting for quota or
     # for the pod after ssh goes away, so TERM/INT cancel the run on the cluster. The run goes
     # in the background because bash runs traps only between commands, and `wait` is one.
-    remote run --image "$image" --run-id "$id" "${args[@]}" &
+    LAB_RSSH=rssh_own remote run --image "$image" --run-id "$id" "${args[@]}" &
     local run_pid=$!
     trap 'kill "$run_pid" 2>/dev/null; remote cancel --run-id "$id" >/dev/null 2>&1; exit 143' TERM INT
     wait "$run_pid"
@@ -135,9 +154,14 @@ cmd_run() {
     trap - TERM INT
     set -e
     mkdir -p "$out"
-    retry255 rsync -a -e "ssh ${SSH_OPTS[*]}" "$HOST:/srv/lab/runs/$id/" "$out/" \
-        || echo "lab: could not copy run directory back" >&2
-    echo "lab: run directory copied to $out"
+    if retry255 rsync -a -e "ssh ${SSH_OPTS[*]}" "$HOST:/srv/lab/runs/$id/" "$out/"; then
+        echo "lab: run directory copied to $out"
+    else
+        # Without the run directory there is no result to read: say so, and do not report a
+        # passing run that nobody can inspect.
+        echo "lab: could not copy the run directory back; $out is incomplete" >&2
+        [ "$rc" -ne 0 ] || rc=255
+    fi
     return $rc
 }
 

@@ -42,3 +42,30 @@ def test_gives_up_after_six_refusals(tmp_path: Path) -> None:
     result = run(fake, tmp_path)
     assert result.returncode == 255
     assert (tmp_path / "calls").read_text().count("x") == 6
+
+
+def test_a_refused_call_is_retried_without_the_shared_connection(tmp_path: Path) -> None:
+    """The shared connection takes 10 sessions; the retry must not go back to it."""
+    text = LAB.read_text()
+    direct = re.search(r"^direct\(\) \{.*?^\}$", text, re.S | re.M)
+    assert direct, "direct not found in factory/bin/lab"
+    fake = ('fake() { echo "$*" >> calls; case "$*" in *ControlMaster=auto*) return 255;; esac; echo connected; }')
+    script = (f"set -euo pipefail\nHOME=/home/x\n{direct.group(0)}\n{retry_function()}\n{fake}\n"
+              "retry255 fake -o ControlMaster=auto -o ControlPath=/home/x/.ssh/lab-cm-%C host "
+              "'ssh -o ControlMaster=auto -o ControlPath=/home/x/.ssh/lab-cm-%C'\n")
+    result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+    calls = (tmp_path / "calls").read_text().splitlines()
+    assert len(calls) == 2
+    assert "ControlMaster=auto" in calls[0]
+    assert calls[1] == ("-o ControlMaster=no -o ControlPath=none host "
+                        "ssh -o ControlMaster=no -o ControlPath=none")
+
+
+def test_a_run_gets_a_connection_of_its_own_and_an_honest_copy_back() -> None:
+    text = LAB.read_text()
+    assert 'LAB_RSSH=rssh_own remote run' in text
+    assert "the limit is 42" in text
+    copy_back = text[text.index("if retry255 rsync -a -e"):]
+    assert copy_back.index("run directory copied to") < copy_back.index("could not copy the run directory back")
+    assert '[ "$rc" -ne 0 ] || rc=255' in copy_back
