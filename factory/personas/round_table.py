@@ -84,7 +84,8 @@ def row(summary: dict[str, Any]) -> str:
     runs = [run for run in summary.get("runs") or [] if isinstance(run, dict)]
     blocks = summary.get("blocks") or []
     checks = ", ".join(checks_label(run) for run in runs) if runs else "none"
-    lines = ", ".join(number(block.get("lines_changed")) for block in blocks) if blocks else "none"
+    lines = ", ".join(number(block.get("lines_changed")) + ("!" if block.get("rejected") else "")
+                      for block in blocks) if blocks else "none"
     hints = len(summary.get("hints") or [])
     sus = summary.get("sus")
     sus_label = number(sus) if isinstance(sus, (int, float)) and not isinstance(sus, bool) else "n/a"
@@ -124,6 +125,9 @@ def render(results_dir: Path) -> str:
     lines.extend(row(doc) for doc in summaries)
     if not summaries:
         lines.append("| (no sessions) |" + " |" * (len(HEADERS) - 1))
+    lines.append("")
+    lines.append("`!` after a block's lines = block rejected for changing over its typing allowance "
+                 "(firmware restored to the block-start snapshot; charged its planned minutes).")
     lines.append("")
     lines.append("Progress curves (`minute:checks`, `*` = automatic final run):")
     lines.extend(curve(doc) for doc in summaries)

@@ -27,10 +27,16 @@ The session runs in work blocks. A block is normally 20 minutes of the character
 message that starts a block tells you the minute you are at, the runs left and the hints
 left. In one block you can do what the character could do in 20 real minutes:
 
-- write or change about `pace.lines_per_block` lines of code. Typing more is possible but
-  slower, and the harness charges it: a block in which you change twice that many lines costs
-  40 minutes of the session, three times costs 60. Writing everything at once therefore eats
-  the time you would have used to run, read the report and fix things;
+- write or change about `pace.lines_per_block` lines of code. Each block has a hard allowance
+  of twice that pace, and the block-start message states both the pace and the allowance.
+  Typing more than the pace is slower, and the harness charges it: a block in which you change
+  twice the pace costs 40 minutes of the session. `run-twin` and `check` refuse to start while
+  the block is over the allowance (they say by how many lines): revert part of your change
+  yourself to fit, or carry the rest to the next block. A block still over the allowance when
+  it ends is rejected: the harness restores `firmware/` to the block-start snapshot (keeping a
+  copy of what you wrote outside your workspace) and charges the block its planned length.
+  Your journal is kept. `typing-left` prints the changed lines so far this block, the
+  allowance and the session minutes this block will cost as it stands;
 - run the twin at most 4 times (each run takes the character 2-4 minutes of waiting and
   reading the report);
 - read at most a few files closely.
@@ -55,6 +61,8 @@ You work only inside the workspace directory:
 - `check` (only if the brief lists it): what a participant types in the IDE terminal to
   compile the code and run the sample tests in `firmware/tests/` natively. It shows compiler
   errors and sample-test results in about a minute, costs no run, and does not run the twin.
+- `typing-left`: shows how many changed lines you have in this block, the block's allowance
+  and the session minutes the block will cost as it stands. Type it alone like `run-twin`.
 - `journal.md`: your think-aloud notes (see below). `feedback.json`: written at the end.
 
 No other commands, no internet, no files outside the workspace. If you need something the

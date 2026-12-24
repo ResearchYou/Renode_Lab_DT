@@ -87,3 +87,10 @@ def scaled_pace(lines_per_block: int | None, block_minutes: int) -> int | None:
     if not lines_per_block:
         return None
     return max(1, round(lines_per_block * block_minutes / PACE_BLOCK_MINUTES))
+
+
+def allowance(pace_lines: int | None) -> int | None:
+    """Hard changed-line allowance for one block: at most twice the block's pace."""
+    if not pace_lines:
+        return None
+    return 2 * pace_lines

@@ -20,6 +20,18 @@ def run_twin(private: Path, fake_lab: Path, *, passed: bool = True, last: bool =
                           env={**os.environ, "FAKE_PASS": "1" if passed else "0"})
 
 
+def start_block(private: Path, *, pace_lines: int = 10, block_minutes: int = 20) -> None:
+    """Give the session a block-start snapshot and a typing pace."""
+    import shutil
+    shape = read_state(private)
+    workspace = Path(shape["workspace"])
+    start = private / "blocks" / "b01" / "start"
+    start.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(workspace / "firmware", start)
+    shape.update({"pace_lines": pace_lines, "block_minutes": block_minutes})
+    (private / "state.json").write_text(json.dumps(shape))
+
+
 def test_run_counts_budget_and_records_pass(session: Path) -> None:
     result = run_twin(session, session)
 
@@ -410,3 +422,101 @@ def test_participant_view_shows_not_judged_checks() -> None:
     ]}, "logs/run-01.log")
     assert "[NOT JUDGED] thermal: infrastructure error: replay differs" in view
     assert "[PASS] frame crc" in view
+
+
+def test_typing_left_reports_changed_lines_allowance_and_minutes(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "typing-left", "typing-left", session)
+    start_block(session)
+    workspace = Path(read_state(session)["workspace"])
+    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 10)
+
+    result = run_cmd(session, "typing-left")
+
+    assert result.returncode == 0
+    # 10 lines replace the 1 starter line: 11 changed lines of the 20-line allowance;
+    # 11 lines at 10 per 20 minutes cost 22 minutes.
+    assert result.stdout == (
+        "Typing this block: 11 changed lines of your 20-line allowance; as it stands this block "
+        "costs 22 minutes of session time.\n")
+    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 30)
+    over = run_cmd(session, "typing-left")
+    assert "31 changed lines of your 20-line allowance" in over.stdout
+    assert "11 lines over the allowance" in over.stdout
+    assert "reduce this block's change" in over.stdout
+
+
+def test_typing_status_line_printed_before_run_and_check(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "check", "check", session)
+    start_block(session)
+    state = read_state(session)
+    state["check_cmd"] = "make test"
+    (session / "state.json").write_text(json.dumps(state))
+    workspace = Path(state["workspace"])
+    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 10)
+    expected = ("Typing this block: 11 changed lines of your 20-line allowance; as it stands this block "
+                "costs 22 minutes of session time.")
+
+    run = subprocess.run([str(session / "bin" / "run-twin")], capture_output=True, text=True, timeout=60)
+    check = subprocess.run([str(session / "bin" / "check")], capture_output=True, text=True, timeout=60)
+
+    assert run.stdout.splitlines()[0] == expected
+    assert check.stdout.splitlines()[0] == expected
+
+
+def test_run_twin_refuses_over_the_allowance_without_deleting_code(session: Path) -> None:
+    start_block(session)
+    workspace = Path(read_state(session)["workspace"])
+    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 30)
+
+    result = run_twin(session, session)
+
+    assert result.returncode == 4
+    # 30 lines replace the 1 starter line: 31 changed, 11 over the allowance of 20.
+    assert result.stdout == (
+        "This block has changed 31 lines, which is 11 lines over the allowance of 20 lines. "
+        "Reduce this block's change by reverting part of it yourself (you may move that work to "
+        "the next block); run-twin will not start until the block is within the allowance.\n")
+    state = read_state(session)
+    assert state["runs"] == [] and state["runs_left"] == 18
+    assert (workspace / "firmware" / "main.c").read_text().count("/* changed */") == 30
+    assert not (session / "runs" / "r01").exists()
+
+
+def test_check_refuses_over_the_allowance_without_deleting_code(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "check", "check", session)
+    start_block(session)
+    state = read_state(session)
+    state["check_cmd"] = "make test"
+    (session / "state.json").write_text(json.dumps(state))
+    workspace = Path(state["workspace"])
+    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 30)
+
+    result = run_cmd(session, "check")
+
+    assert result.returncode == 4
+    assert result.stdout == (
+        "This block has changed 31 lines, which is 11 lines over the allowance of 20 lines. "
+        "Reduce this block's change by reverting part of it yourself (you may move that work to "
+        "the next block); check will not start until the block is within the allowance.\n")
+    after = read_state(session)
+    assert after.get("checks", []) == [] and after.get("block_checks", 0) == 0
+    assert (workspace / "firmware" / "main.c").read_text().count("/* changed */") == 30
+
+
+def test_no_pace_state_keeps_run_twin_unchanged(session: Path) -> None:
+    from helpers import wrapper
+    wrapper(session / "bin" / "typing-left", "typing-left", session)
+    state = read_state(session)
+    assert "pace_lines" not in state
+    workspace = Path(state["workspace"])
+    (workspace / "firmware" / "main.c").write_text("/* changed */\n" * 30)
+
+    result = run_twin(session, session, passed=False)
+
+    assert result.returncode == 1
+    assert "Typing this block" not in result.stdout
+    assert len(read_state(session)["runs"]) == 1
+    assert run_cmd(session, "typing-left").stdout == "No typing clock in this session.\n"

@@ -10,6 +10,7 @@ edit them):
     hint [N]                   show the next hint, or hint N (counted; a hint already taken is free)
     check                      compile and run the lab's native sample tests, like a terminal in
                                the IDE (free, capped per block; only when the lab defines it)
+    typing-left                show this block's changed lines, allowance and minutes cost
 
 Budgets live in ``private/state.json``; the persona can only see what is printed.
 """
@@ -66,6 +67,13 @@ OUT_OF_TIME_OVERRUN = ("Typing the {typed} lines you changed this block has take
                        "uses up the {left:.0f} minutes left before the session's hard limit of {limit:.0f} minutes. "
                        "There is no time left for a run: write your journal and end the block with BLOCK DONE.")
 QUEUE_NOTICE = "The twin was busy for {minutes:.0f} minutes; that wait is not counted."
+TYPING_STATUS = ("Typing this block: {typed} changed lines of your {allowance}-line allowance; "
+                 "as it stands this block costs {cost:g} minutes of session time.")
+OVER_ALLOWANCE = ("This block has changed {typed} lines, which is {over} lines over the allowance of "
+                  "{allowance} lines. Reduce this block's change by reverting part of it yourself (you "
+                  "may move that work to the next block); {command} will not start until the block is "
+                  "within the allowance.")
+NO_TYPING_CLOCK = "No typing clock in this session."
 
 
 def utc_now() -> str:
@@ -235,13 +243,56 @@ def firmware_digest(firmware: Path) -> str:
     return digest.hexdigest()
 
 
+def block_typed(state: dict[str, Any], private: Path) -> int | None:
+    """Changed lines in the current block, or ``None`` when there is no typing clock/snapshot."""
+    pace_n = state.get("pace_lines")
+    start = private / "blocks" / f"b{state['block']:02d}" / "start"
+    if not pace_n or not start.is_dir():
+        return None
+    return pace.changed_lines(start, Path(state["workspace"]) / "firmware")
+
+
+def typing_status(typed: int, pace_n: int, block_minutes: int) -> str:
+    allowance = pace.allowance(pace_n)
+    cost = pace.block_cost_minutes(typed, pace_n, block_minutes)
+    return TYPING_STATUS.format(typed=typed, allowance=allowance, cost=round(cost, 1))
+
+
+def over_allowance_message(command: str, typed: int, allowance: int) -> str:
+    return OVER_ALLOWANCE.format(command=command, typed=typed, allowance=allowance,
+                                 over=typed - allowance)
+
+
+def allowance_refusal(command: str, typed: int, pace_n: int) -> str | None:
+    """The refusal when this block is over its allowance, or ``None`` when it fits."""
+    allowance = pace.allowance(pace_n)
+    if allowance is None or typed <= allowance:
+        return None
+    return over_allowance_message(command, typed, allowance)
+
+
+def typing_command(private: Path, state: dict[str, Any]) -> int:
+    """Print the current block's changed lines, allowance and minutes cost."""
+    pace_n = state.get("pace_lines")
+    typed = block_typed(state, private)
+    if not pace_n or typed is None:
+        print(NO_TYPING_CLOCK)
+        return 0
+    line = typing_status(typed, pace_n, state["block_minutes"])
+    allowance = pace.allowance(pace_n)
+    if typed > allowance:
+        line += (f" You are {typed - allowance} lines over the allowance: reduce this block's "
+                 "change by reverting part of it yourself (you may move that work to the next block).")
+    print(line)
+    return 0
+
+
 def charged_minutes(state: dict[str, Any], private: Path) -> float:
     """Minutes the session has charged so far, including the typing of the current block."""
     base = float(state.get("minutes_used", 0.0))
     pace_n = state.get("pace_lines")
-    start = private / "blocks" / f"b{state['block']:02d}" / "start"
-    if pace_n and start.is_dir():
-        typed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
+    typed = block_typed(state, private)
+    if pace_n and typed is not None:
         base += pace.typing_minutes(typed, pace_n, state["block_minutes"])
     return round(base, 2)
 
@@ -479,6 +530,14 @@ def check_command(private: Path, state: dict[str, Any]) -> int:
     if state.get("block_checks", 0) >= limit:
         print(CHECK_CAP.format(limit=limit))
         return 3
+    pace_n = state.get("pace_lines")
+    typed = block_typed(state, private)
+    if pace_n and typed is not None:
+        refusal = allowance_refusal("check", typed, pace_n)
+        if refusal:
+            print(refusal)
+            return 4
+        print(typing_status(typed, pace_n, state["block_minutes"]))
     checks = state.setdefault("checks", [])
     n = len(checks) + 1
     check_dir = private / "checks" / f"c{n:02d}"
@@ -557,6 +616,8 @@ def main() -> int:
     check.add_argument("--session", required=True, type=Path, help="private session directory")
     final = sub.add_parser("final-run", help="run the current firmware once at the end, outside the run budget")
     final.add_argument("--session", required=True, type=Path, help="private session directory")
+    typing = sub.add_parser("typing-left", help="show this block's changed lines, allowance and minutes cost")
+    typing.add_argument("--session", required=True, type=Path, help="private session directory")
     # Task statements advertise `check path/to/firmware`; the session has one firmware tree,
     # so the path is accepted and ignored instead of ending in a usage error.
     check.add_argument("path", nargs="?", help="ignored: the session's firmware is checked")
@@ -577,6 +638,8 @@ def main() -> int:
         return take_hint(args.session, state, args.number)
     if args.command == "check":
         return check_command(args.session, state)
+    if args.command == "typing-left":
+        return typing_command(args.session, state)
 
     if state["runs_left"] == 0:
         print(NO_RUNS)
@@ -585,9 +648,13 @@ def main() -> int:
         print(BLOCK_CAP.format(limit=state["max_block_runs"]))
         return 3
     pace_n = state.get("pace_lines")
-    start = args.session / "blocks" / f"b{state['block']:02d}" / "start"
-    if pace_n and start.is_dir():
-        typed = pace.changed_lines(start, Path(state["workspace"]) / "firmware")
+    typed = block_typed(state, args.session)
+    if pace_n and typed is not None:
+        refusal = allowance_refusal("run-twin", typed, pace_n)
+        if refusal:
+            print(refusal)
+            return 4
+        print(typing_status(typed, pace_n, state["block_minutes"]))
         # Pro rata: a block with little typing may still run when less than a block is left.
         minutes = pace.typing_minutes(typed, pace_n, state["block_minutes"])
         factor = state.get("overrun_factor", 1.0)
