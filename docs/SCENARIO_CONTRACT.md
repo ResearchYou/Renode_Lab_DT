@@ -69,5 +69,5 @@ below holds and the evidence is in the branch.
 
 - At least 4 persona sessions (factory/personas) with different skill levels, their
   run logs, scores over time, hint use and feedback in `factory/results/`.
-- `docs/instructor_notes.md`: expected pitfalls (from the persona sessions), grading
+- `docs/INSTRUCTOR.md`: expected pitfalls (from the persona sessions), grading
   notes, timing for a 2-hour lab and for a hackathon.
