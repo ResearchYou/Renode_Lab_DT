@@ -2067,3 +2067,16 @@ VoltChain round 1 so far: Andrei Ionescu passed on run 6 (SUS 77.5), Cristian Ne
 time at 08:32 (614 lines in one block of 245 charged minutes, runs 10, 14, 14 of 15, one
 hint, SUS 30.0), Ana Georgescu in session; `chain.conc` is 1.
 
+### Check-in 09:14
+
+Probe 0.2 s with six streams (vg03, ps10, qd06, aql14, sp10, one persona session); token
+ends 11:04:09; metered balance 3.05 USD, nothing on it. No worker has reported since sp09
+and none is past its limit (vg03 until 09:48, ps10 until 09:50, qd06, aql14 and sp10 until
+10:40). sp10 finished its Part 1 in 25 minutes (seven commits, d75b9cf to bcb5c2a: airtime
+per distinct image, session size from the OFFER, sensor split from the gate, the unpack
+fix, the cut-point knobs) and is in the cut-point sweep. Nothing dispatched: no free
+stream, and new work would cross the token's end. Brief written for the wave after the
+mint: `w14-hc13.txt` (HALO: a `HALO_PHASE_US` knob, reference and `persona_min` at eight
+phases and both levels, the `raw_science` row, the labkit baseline). qd07, vg04 and sp11
+are written when qd06, vg03 and sp10 report.
+
