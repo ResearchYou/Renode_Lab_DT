@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import fcntl
 import json
 import os
 import re
@@ -312,11 +313,47 @@ def mark_waiting(run_id: str, waiting: bool) -> None:
         pass  # the marker is a courtesy between runs; a run never fails for it
 
 
+# Several runs that wait for room all see it at the same moment. Without a lock each creates
+# its Job, the quota admits one pod and refuses the rest, and a refused Job sits in the Job
+# controller's backoff until the run's own timeout (seen 24 Dec: two of three runs released
+# together ended `timeout` after 900 s without a pod). The lock is held from the check that
+# found room until the run's pod exists, so the next check already counts it.
+QUOTA_LOCK = LAB / "quota.lock"
+_quota_lock_file = None
+
+
+def quota_lock() -> None:
+    global _quota_lock_file
+    if _quota_lock_file is not None:
+        return
+    try:
+        handle = open(QUOTA_LOCK, "a")
+        fcntl.flock(handle, fcntl.LOCK_EX)
+    except OSError:
+        return  # no lock is the old behaviour, not a reason to fail a run
+    _quota_lock_file = handle
+
+
+def quota_unlock() -> None:
+    global _quota_lock_file
+    if _quota_lock_file is None:
+        return
+    try:
+        fcntl.flock(_quota_lock_file, fcntl.LOCK_UN)
+        _quota_lock_file.close()
+    except OSError:
+        pass
+    _quota_lock_file = None
+
+
 def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None) -> tuple[float, str | None]:
     """Hold the run until the namespace quota has room for it.
 
     A run whose id starts with `p-` (a persona's run) has priority: while one waits, the
     other runs wait too, also when the room that is free would fit them.
+
+    On success the quota lock is HELD: the caller creates the Job and calls quota_unlock()
+    once the pod exists.
 
     A pod the quota refuses sends the Job controller into its own retry backoff (up to six
     minutes between tries), so a run created into a full namespace can sit idle long after
@@ -329,6 +366,7 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None
     told = False
     priority = bool(run_id) and run_id.startswith(PRIORITY_PREFIX)
     while True:
+        quota_lock()
         out = kubectl("get", "resourcequota", "-o", "json", check=False)
         try:
             quotas = json.loads(out.stdout or "{}").get("items") or []
@@ -336,6 +374,7 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None
             quotas = []
         never = quota_never_fits(quotas, cpu, mem)
         if never:
+            quota_unlock()
             return time.time() - start, never
         short = quota_shortfall(quotas, cpu, mem)
         if short is None and not priority:
@@ -346,6 +385,7 @@ def wait_for_quota(cpu: str, mem: str, limit_s: float, run_id: str | None = None
             if priority:
                 mark_waiting(run_id, False)
             return time.time() - start, None
+        quota_unlock()
         if time.time() - start > limit_s:
             waited = time.time() - start
             if priority:
@@ -472,6 +512,7 @@ def run_job(args: argparse.Namespace) -> int:
     # The wait for room has its own limit: --timeout is the time the run itself may take.
     quota_wait, never = wait_for_quota(args.cpu, args.mem, max(args.timeout, QUEUE_LIMIT_S), args.run_id)
     if never:
+        quota_unlock()
         refused = {"command": "run", "run_id": args.run_id, "status": "error:quota", "error": never,
                    "quota_wait_seconds": round(quota_wait, 1), "container_started": None}
         (run_dir / "metrics.json").write_text(json.dumps(refused, indent=2, sort_keys=True) + "\n")
@@ -494,6 +535,8 @@ def run_job(args: argparse.Namespace) -> int:
     collected = False
     while time.time() < deadline:
         pod = pod_for(args.run_id, job_uid)
+        if pod is not None or time.time() - created > 20:
+            quota_unlock()
         if pod is None and time.time() - created > 4:
             # A Job whose pod the API refuses for good (for example cpu above the LimitRange)
             # never gets a pod; without this the run waits for the whole timeout. A full
