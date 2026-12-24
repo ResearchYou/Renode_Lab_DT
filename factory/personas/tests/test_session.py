@@ -686,3 +686,13 @@ def test_resume_after_the_last_block_only_asks_for_feedback(agent, tmp_path: Pat
     assert summary["end_reason"] == "passed"
     assert len(summary["blocks"]) == 1
     assert int((tmp_path / "events" / "calls").read_text()) == calls_before + 1
+
+
+def test_every_hint_file_is_a_ladder_numbered_from_one() -> None:
+    files = sorted((session.HERE / "hints").glob("*.md"))
+    assert files
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        numbers = [int(match[1]) for match in map(session.HINT_RE.match, text.splitlines()) if match]
+        assert numbers == list(range(1, len(numbers) + 1)) and numbers, path.name
+        assert all(session.parse_hints(text)), path.name
