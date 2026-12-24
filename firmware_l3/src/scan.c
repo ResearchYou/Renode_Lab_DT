@@ -107,7 +107,7 @@ void pg_scan(struct pg_scan *s, uint32_t now_ms, struct pg_scan_out *out)
 
     /* TODO 8: poll the watchdog, update the inputs and the two-hand logic, find the RESET
      * falling edge and give it to every module that clears a fault on it, run the valve monitor
-     * (once armed), fill struct pg_stroke_in, step the stroke machine, form the output word and
+     * (once armed), fill struct pg_stroke_in (no start while the partner is locked out), step the stroke machine, form the output word and
      * let the cross-monitor compare the valve decision. Keep what the next scan needs. */
     (void)spool_bit;
 

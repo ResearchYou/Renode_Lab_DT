@@ -18,7 +18,7 @@
              in->lamp_reset = true;
 --- a/reference/firmware/src/scan.c
 +++ b/reference/firmware/src/scan.c
-@@ -102,10 +102,28 @@
+@@ -105,10 +105,28 @@
       * as usual (the gate model closes both switches at boot, so it is armed from the start). */
      s->valve_armed = s->valve_armed || spool_bit(s, raw) ||
                       (s->last_outputs & PG_OUT_VALVE_DOWN) != 0u;

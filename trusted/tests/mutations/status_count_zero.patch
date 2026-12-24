@@ -1,6 +1,6 @@
 --- a/reference/firmware/src/scan.c
 +++ b/reference/firmware/src/scan.c
-@@ -158,7 +158,7 @@
+@@ -161,7 +161,7 @@
          st.state = so.state;
          st.faults = so.faults;
          st.last_comm_error = s->sup.last_error;

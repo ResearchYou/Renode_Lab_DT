@@ -93,7 +93,7 @@ def test_staging_never_writes_through_a_link(tmp_path: Path) -> None:
     assert (tmp_path / "stage/include/pressguard.h").is_file()
 
 
-@pytest.mark.parametrize("level, total", [(1, 31), (2, 166)])
+@pytest.mark.parametrize("level, total", [(1, 31), (2, 167)])
 def test_a_participant_process_that_leaves_fails_all_checks_and_not_the_suite(
         tmp_path: Path, level: int, total: int) -> None:
     log = host_suite(firmware(tmp_path, CTOR % "_exit(0);"), tmp_path, level)
