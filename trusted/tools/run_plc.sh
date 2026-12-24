@@ -21,8 +21,9 @@ TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
 # Processor seconds of Renode: 301 at most in 31 reference runs, 280 at most in 23 persona runs of
 # aql10 to aql15, so three times the reference. Renode keeps two cores busy, a crowded node gives it one:
-# the wall clock limit stays above the budget even then.
-CPU_BUDGET_S=900
+# the wall clock limit stays above the budget even then. AQL_CPU_BUDGET_S (environment of the container)
+# lowers it to see a run end early.
+CPU_BUDGET_S="${AQL_CPU_BUDGET_S:-900}"
 WALL_LIMIT_S=1200
 
 platform_error() {
