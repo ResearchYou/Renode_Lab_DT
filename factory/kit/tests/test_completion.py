@@ -1,0 +1,187 @@
+"""A run that ended early is never judged, and the firmware is blamed only on evidence of its own."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from labkit import Results
+from labkit.completion import CHECK_ID, TrustedLog, judge
+
+TABLE = [{"id": "build", "title": "Build", "group": "build"}, {"id": "no-flood", "title": "No flood", "weight": 3},
+         {"id": CHECK_ID, "title": "x"}]
+FINISHED = {"exit_code": 0, "wall_seconds": 61.0, "cpu_seconds": 70.0, "cpu_budget_seconds": 200.0,
+            "timed_out": False, "cpu_exceeded": False, "end_reached": True, "planned_seconds": 30.0}
+KILLED = {**FINISHED, "exit_code": 124, "timed_out": True, "end_reached": False}
+
+
+def node_text() -> str:
+    """VanGate's n0 in the shape of run vg04: a frame every 100 ms by its own clock, others in between."""
+    lines = ["*** Booting Zephyr OS build v4.4.1 ***", "N0 BOOT t=100 role=0 seed=7 level=2 can_rc=0"]
+    for k in range(1, 301):
+        lines += [f"N0 TX t={k * 100000} id=0x101 dlc=8 data=020bb83000000028",
+                  f"N0 RX t={k * 100000 + 100} id=0x300 dlc=8 data=2ca12807c1000000"]
+    return "\n".join(lines) + "\n"
+
+
+def bench_text() -> str:
+    return "BENCH boot\n" + "".join(f"BENCH step={k}\n" for k in range(20)) + "BENCH end steps=20\n"
+
+
+@pytest.fixture
+def trusted(tmp_path: Path) -> list[TrustedLog]:
+    (tmp_path / "n0.log").write_text(node_text())
+    (tmp_path / "bench.log").write_text(bench_text())
+    return [TrustedLog("dashboard", tmp_path / "n0.log", stamp=r"N0 TX t=(\d+) ", within_s=0.5, boot=r"N0 BOOT "),
+            TrustedLog("bench", tmp_path / "bench.log", end=r"BENCH end ", boot="BENCH boot")]
+
+
+def cut(log: TrustedLog, share: float) -> None:
+    raw = Path(log.path).read_bytes()
+    Path(log.path).write_bytes(raw[: int(len(raw) * share)])
+
+
+def test_a_finished_run_is_judged(trusted, tmp_path) -> None:
+    ending = judge(FINISHED, trusted)
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+
+    assert ending.complete and ending.reached_s == 30.0
+    assert ending.stop(results, TABLE, tmp_path / "out") is None
+    assert not (tmp_path / "out").exists()
+    assert results.to_dict()["checks"][-1]["id"] == CHECK_ID and results.passed()
+
+
+@pytest.mark.parametrize("change, words", [
+    ({"exit_code": 124, "timed_out": True, "end_reached": False}, "wall clock limit"),
+    ({"exit_code": 137, "end_reached": False}, "exit code 137"),
+    ({"exit_code": -11, "end_reached": False}, "exit code -11"),
+    ({"exit_code": 1}, "exit code 1"),
+    ({"end_reached": False}, "stopped before its end marker"),
+    ({"end_reached": None, "planned_seconds": 30.0}, "no end marker"),
+])
+def test_renode_that_did_not_finish_voids_the_run(trusted, tmp_path, change, words) -> None:
+    """X1's experiment: the logs are cut, no line in them is bad."""
+    for log in trusted:
+        cut(log, 0.9)
+    ending = judge({**FINISHED, **change}, trusted)
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+
+    assert ending.cause == "platform" and words in ending.text and "at about 27" in ending.text
+    assert ending.stop(results, TABLE, tmp_path) == 3
+    doc = json.loads((tmp_path / "results.json").read_text())
+    assert doc["verdict"] == "void" and doc["infrastructure_error"]["text"] == ending.text
+    assert {c["id"]: c["passed"] for c in doc["checks"]} == {"build": True, CHECK_ID: None, "no-flood": None}
+
+
+def test_an_exit_code_of_zero_does_not_hide_a_killed_run(trusted) -> None:
+    assert judge({**KILLED, "exit_code": 0}, trusted).cause == "platform"
+
+
+def test_the_processor_budget_blames_the_firmware(trusted, tmp_path) -> None:
+    cut(trusted[0], 0.4)
+    cut(trusted[1], 0.4)
+    ending = judge({**KILLED, "timed_out": False, "exit_code": 152, "cpu_exceeded": True, "cpu_seconds": 200.3}, trusted)
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+
+    assert ending.cause == "firmware" and "used 200 s of processor time, the limit is 200 s" in ending.text
+    assert ending.stop(results, TABLE, tmp_path) == 1
+    doc = json.loads((tmp_path / "results.json").read_text())
+    states = {c["id"]: (c["passed"], c.get("not_run", False)) for c in doc["checks"]}
+    assert doc["verdict"] == "fail" and doc["score"]["earned"] == 1
+    assert states == {"build": (True, False), CHECK_ID: (False, False), "no-flood": (None, True)}
+
+
+@pytest.mark.parametrize("which", [0, 1])
+def test_a_node_the_firmware_stopped_fails_the_run(trusted, which) -> None:
+    cut(trusted[which], 0.5)
+    ending = judge(FINISHED, trusted)
+    assert ending.cause == "firmware" and trusted[which].name in ending.text
+    assert ending.evidence and all(line.startswith(trusted[which].name) for line in ending.evidence)
+
+
+def test_a_node_the_firmware_cannot_reach_voids_the_run(trusted) -> None:
+    cut(trusted[0], 0.5)
+    cut(trusted[1], 0.5)
+    alone = TrustedLog("bench", trusted[1].path, end="BENCH end ", boot="BENCH boot", reached=False)
+    assert judge(FINISHED, [trusted[0], alone]).cause == "platform"
+
+
+@pytest.mark.parametrize("content", [None, "", "*** Booting Zephyr OS build v4.4.1 ***\n", "BENCH bo"])
+def test_a_node_that_never_booted_voids_the_run(trusted, content) -> None:
+    path = Path(trusted[1].path)
+    path.unlink()
+    if content is not None:
+        path.write_text(content)
+    assert judge(FINISHED, trusted).cause == "platform"
+
+
+def test_a_line_cut_in_the_middle_is_no_ending(trusted) -> None:
+    path = Path(trusted[1].path)
+    path.write_text(path.read_text().rstrip("\n"))
+    assert judge(FINISHED, trusted).cause == "firmware"
+
+
+def test_a_stamp_cut_in_the_middle_is_not_read(trusted) -> None:
+    path = Path(trusted[0].path)
+    path.write_text("N0 BOOT t=100\nN0 TX t=100000 id=0x101\nN0 TX t=29999999 id")
+    assert judge(FINISHED, trusted).reached_s == 0.1
+
+
+def test_the_window_before_the_planned_end(trusted) -> None:
+    path = Path(trusted[0].path)
+    path.write_text("N0 BOOT t=100\nN0 TX t=29500000 id=0x101\n")
+    assert judge(FINISHED, trusted).complete
+    path.write_text("N0 BOOT t=100\nN0 TX t=29499999 id=0x101\n")
+    assert not judge(FINISHED, trusted).complete
+
+
+def test_a_scenario_must_name_its_endings(tmp_path) -> None:
+    with pytest.raises(ValueError, match="at least one"):
+        judge(FINISHED, [])
+    with pytest.raises(ValueError, match="either end or stamp"):
+        TrustedLog("n", tmp_path)
+    with pytest.raises(ValueError, match="group 1"):
+        TrustedLog("n", tmp_path, stamp="t=")
+
+
+def void_run(out: Path, firmware: Path, trusted: list[TrustedLog], previous: Path | None) -> dict:
+    results = Results("demo", "Demo")
+    results.firmware(firmware)
+    assert judge(KILLED, trusted).stop(results, TABLE, out, previous=previous) == 3
+    return json.loads((out / "results.json").read_text())
+
+
+def test_a_second_void_of_the_same_firmware_is_a_finding(trusted, tmp_path, capsys) -> None:
+    good, bad = tmp_path / "good.elf", tmp_path / "bad.elf"
+    good.write_bytes(b"\x7fELF good")
+    bad.write_bytes(b"\x7fELF bad")
+    first = void_run(tmp_path / "r1", bad, trusted, None)
+    assert "findings" not in first and first["voids"][0]["count"] == 1
+
+    other = Results("demo", "Demo")  # a judged run of another firmware in between hides nothing
+    other.firmware(good)
+    other.check("build", "Build", True)
+    assert other.write(tmp_path / "r2", previous=tmp_path / "r1/results.json") == 0
+    capsys.readouterr()
+
+    third = void_run(tmp_path / "r3", bad, trusted, tmp_path / "r2/results.json")
+    assert third["verdict"] == "void" and third["findings"][0]["id"] == "void-repeated"
+    assert third["findings"][0]["count"] == 2 and third["findings"][0]["firmware"] == first["firmware"]["sha256"]
+    assert "FINDING void-repeated" in capsys.readouterr().out
+    assert "ended 2 runs void" in (tmp_path / "r3/report.html").read_text()
+    assert "findings" not in void_run(tmp_path / "r4", good, trusted, tmp_path / "r3/results.json")
+
+
+@pytest.mark.parametrize("voids", ["x", [1], [{"firmware": 3, "count": 1}], [{"firmware": "a", "count": "9"}],
+                                   [{"firmware": "a", "count": True}], [{"firmware": "a", "count": -4}]])
+def test_a_spoiled_history_is_ignored(trusted, tmp_path, voids) -> None:
+    elf = tmp_path / "fw.elf"
+    elf.write_bytes(b"\x7fELF")
+    old = tmp_path / "old.json"
+    old.write_text(json.dumps({"scenario": {"id": "demo"}, "checks": [], "voids": voids}))
+    assert [row["count"] for row in void_run(tmp_path / "out", elf, trusted, old)["voids"]] == [1]

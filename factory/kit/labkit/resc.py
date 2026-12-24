@@ -4,19 +4,40 @@
     script = Resc()
     script.include(platform)          # -> "include @platform"
     script.run_for(10)                # -> 'emulation RunFor "00:00:10.000000"'
-    script.write(run_dir / "run.resc")
+    script.finish()                   # end marker and quit
+    run = run_renode(script.write(run_dir / "run.resc"), run_dir / "renode.log",
+                     timeout_s=280, cpu_budget_s=180)
+
+From a shell script::
+
+    python3 -P -m labkit.resc run run.resc renode.log --timeout 280 --cpu-budget 180 --out run.json
+
+``labkit.completion`` decides from ``run`` (or run.json) whether the logs may be judged.
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
+import re
+import secrets
 import signal
 import subprocess
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Sequence
+
+from .logs import ANSI_RE
 
 TIMEOUT_EXIT_CODE = 124
+CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
+END_WORD = "LABKIT-END"
+_END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
+_LOG_TAIL = 4 << 20
+RENODE_ARGS = ("--disable-xwt", "--console")
+RAM_FILL = 0xA5
+STM32F4_RAM = ((0x20000000, 128 * 1024), (0x10000000, 64 * 1024))  # SRAM and CCM of the F407
 
 
 def format_duration(seconds: float) -> str:
@@ -34,11 +55,23 @@ def format_duration(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
 
 
+def ram_fill(directory: Path, regions: Iterable[tuple[int, int]] = STM32F4_RAM, *,
+             value: int = RAM_FILL) -> list[str]:
+    """Write one fill file per RAM region ``(base, size)``; returns the monitor commands that load them."""
+    commands = []
+    for base, size in regions:
+        path = Path(directory) / f"ram_{base:08x}.bin"
+        path.write_bytes(bytes([value]) * size)
+        commands.append(f"sysbus LoadBinary @{path} 0x{base:08X}")
+    return commands
+
+
 class Resc:
     """Collects monitor commands line by line."""
 
     def __init__(self) -> None:
         self._lines: list[str] = []
+        self._planned = 0.0
 
     def comment(self, text: str) -> Resc:
         self._lines.append(f"# {text}")
@@ -104,7 +137,37 @@ class Resc:
 
     def run_for(self, seconds: float) -> Resc:
         self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
+        self._planned += seconds
         return self
+
+    def reset_macro(self, elf: str, *after: str) -> Resc:
+        """Define and run the ``reset`` macro: load ``elf``, then the commands ``after``.
+
+        Renode runs it on every reset of the machine, also on one the firmware asks for (SYSRESETREQ,
+        watchdog). A RAM fill in here therefore wipes the RAM on those too, which hardware
+        does not; use ``power_cut`` unless the cut comes from a hook in the middle of a RunFor.
+        """
+        self._lines.append(f'macro reset "{"; ".join([f"sysbus LoadELF @{elf}", *after])}"')
+        self._lines.append("runMacro $reset")
+        return self
+
+    def power_cut(self, machine: str, fill: Sequence[str]) -> Resc:
+        """Cut the power of ``machine`` between two ``run_for``: flash stays, RAM is destroyed.
+
+        ``machine Reset`` keeps the RAM. ``fill`` (from ``ram_fill``) overwrites it after the reset
+        and before the first instruction, so also what ``LoadELF`` in the reset macro zeroed.
+        """
+        if not fill:
+            raise ValueError("a power cut needs the RAM fill: machine Reset alone keeps the RAM")
+        self._lines += [f'mach set "{machine}"', "machine Reset", *fill]
+        return self
+
+    def finish(self, planned_s: float | None = None) -> Resc:
+        """End marker, then ``quit``. The marker carries a random word, so that no text the firmware
+        gets onto the console can pass for it. ``planned_s``: default, the sum of ``run_for``."""
+        planned = self._planned if planned_s is None else planned_s
+        self._lines.append(f'echo "{END_WORD} {secrets.token_hex(8)} t={planned:.6f}"')
+        return self.quit()
 
     def quit(self) -> Resc:
         self._lines.append("quit")
@@ -119,29 +182,108 @@ class Resc:
         return path
 
 
-def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, renode: str = "renode") -> dict[str, Any]:
-    """Run Renode on ``resc_path`` with output in ``log_path``; kill the group on timeout."""
+def _session_cpu(leader: int) -> float:
+    """Processor seconds of the living processes of a session, with the children they reaped."""
+    ticks = 0
+    for entry in os.scandir("/proc"):
+        if not entry.name.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry.name}/stat", "rb") as handle:
+                fields = handle.read().rpartition(b")")[2].split()
+        except OSError:
+            continue
+        if len(fields) > 14 and int(fields[3]) == leader:
+            ticks += sum(int(value) for value in fields[11:15])
+    return ticks / os.sysconf("SC_CLK_TCK")
+
+
+def _end_reached(resc: Path, log: Path) -> tuple[bool | None, float | None]:
+    """(marker seen, planned seconds); ``None`` when the script has no marker."""
+    markers = _END_RE.findall(resc.read_text(encoding="utf-8", errors="replace"))
+    if not markers:
+        return None, None
+    text, planned = markers[-1]
+    with log.open("rb") as handle:
+        handle.seek(max(0, log.stat().st_size - _LOG_TAIL))
+        tail = ANSI_RE.sub("", handle.read().decode("utf-8", errors="replace"))
+    return any(line.strip() == text for line in tail.splitlines()), float(planned)
+
+
+def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_s: float | None = None,
+               renode: str = "renode", args: Sequence[str] = RENODE_ARGS, hold_stdin: bool = False) -> dict[str, Any]:
+    """Run Renode on ``resc_path`` with output in ``log_path``; kill the group at a limit.
+
+    ``cpu_budget_s`` limits the processor time of Renode, which a loaded host does not add to: set it to
+    three times what the reference needs, and ``timeout_s`` well above it. ``hold_stdin`` keeps
+    standard input open instead of at end of file (needed with ``--plain``).
+    """
+    if cpu_budget_s is not None and cpu_budget_s >= timeout_s:
+        raise ValueError("the processor budget must be below the wall clock limit, or firmware that never "
+                         "sleeps reaches that limit first and voids its run")
     started = time.monotonic()
+    cpu, stopped = 0.0, ""
     with Path(log_path).open("wb") as log:
         proc = subprocess.Popen(
-            [renode, "--disable-xwt", "--console", str(resc_path)],
-            stdin=subprocess.DEVNULL,
+            [renode, *args, str(resc_path)],
+            stdin=subprocess.PIPE if hold_stdin else subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        timed_out = False
         try:
-            proc.wait(timeout=timeout_s)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            try:
+            while True:
+                pid, status, usage = os.wait4(proc.pid, os.WNOHANG)
+                if pid:
+                    break
+                cpu = max(cpu, _session_cpu(proc.pid))
+                if cpu_budget_s is not None and cpu > cpu_budget_s:
+                    stopped = "cpu"
+                elif time.monotonic() - started > timeout_s:
+                    stopped = "wall"
+                if stopped:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    pid, status, usage = os.wait4(proc.pid, 0)
+                    break
+                time.sleep(0.1)
+            proc.returncode = os.waitstatus_to_exitcode(status)
+        finally:
+            if proc.returncode is None:  # interrupted: leave nothing behind
                 os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            proc.wait()
+                proc.wait()
+            if proc.stdin:
+                proc.stdin.close()
+    reached, planned = _end_reached(Path(resc_path), Path(log_path))
     return {
-        "exit_code": TIMEOUT_EXIT_CODE if timed_out else proc.returncode,
+        "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE}.get(stopped, proc.returncode),
         "wall_seconds": round(time.monotonic() - started, 3),
-        "timed_out": timed_out,
+        "cpu_seconds": round(max(cpu, usage.ru_utime + usage.ru_stime), 3),
+        "cpu_budget_seconds": cpu_budget_s,
+        "timed_out": stopped == "wall",
+        "cpu_exceeded": stopped == "cpu",
+        "end_reached": reached,
+        "planned_seconds": planned,
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run Renode under a wall clock limit and a processor budget.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    run = commands.add_parser("run", help="exit code: Renode's, 124 at the wall clock limit, 152 at the budget")
+    run.add_argument("resc", type=Path)
+    run.add_argument("log", type=Path)
+    run.add_argument("--timeout", type=float, required=True, metavar="S")
+    run.add_argument("--cpu-budget", type=float, metavar="S")
+    run.add_argument("--out", type=Path, required=True, help="JSON file for labkit.completion")
+    run.add_argument("--renode", default="renode")
+    run.add_argument("--plain", action="store_true", help="add --plain and keep standard input open")
+    args = parser.parse_args(argv)
+    info = run_renode(args.resc, args.log, timeout_s=args.timeout, cpu_budget_s=args.cpu_budget, renode=args.renode,
+                      args=(*RENODE_ARGS, "--plain") if args.plain else RENODE_ARGS, hold_stdin=args.plain)
+    args.out.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    code = info["exit_code"]
+    return code if code >= 0 else 128 - code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

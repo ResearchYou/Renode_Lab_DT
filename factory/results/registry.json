@@ -196,7 +196,27 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [
+     "trusted/tools/run_plc.sh:59"
+    ],
+    "builds": [
+     "trusted/tools/run_plc.sh:99",
+     "trusted/tools/run_plc.sh:138",
+     "trusted/tools/smoke.sh:24"
+    ],
+    "mutants_in_image": [
+     "docker/Dockerfile:17"
+    ],
+    "completion": [],
+    "renode_starts": [
+     "trusted/tools/run_plc.sh:168",
+     "trusted/tools/smoke.sh:41"
+    ]
    },
    "margins": {
     "file": null,
@@ -329,7 +349,29 @@
      "trusted/tools/lab_results.py:155"
     ],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/chain.sh:25",
+     "trusted/tools/run_bms.sh:111",
+     "trusted/tools/run_bms.sh:129",
+     "trusted/tools/scenario.sh:34",
+     "trusted/tools/smoke.sh:40"
+    ],
+    "mutants_in_image": [
+     "docker/Dockerfile:18"
+    ],
+    "completion": [],
+    "renode_starts": [
+     "trusted/tools/chain.sh:40",
+     "trusted/tools/run_bms.sh:157",
+     "trusted/tools/scenario.sh:52",
+     "trusted/tools/smoke.sh:65"
+    ]
    },
    "margins": {
     "file": null,
@@ -608,7 +650,27 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [
+     "docker/scripts/build_firmware.sh:175",
+     "docker/scripts/build_firmware.sh:317"
+    ],
+    "builds": [
+     "docker/scripts/build_firmware.sh:103",
+     "docker/scripts/build_firmware.sh:112",
+     "docker/scripts/build_firmware.sh:288",
+     "docker/scripts/build_firmware.sh:345",
+     "docker/scripts/build_firmware.sh:347"
+    ],
+    "mutants_in_image": [],
+    "completion": [],
+    "renode_starts": [
+     "docker/scripts/run_test.sh:20"
+    ]
    },
    "margins": {
     "file": null,
@@ -836,7 +898,34 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [
+     "trusted/harness/run_eval.sh:68",
+     "trusted/harness/run_eval.sh:131"
+    ],
+    "builds": [
+     "trusted/harness/run_eval.sh:108",
+     "trusted/harness/run_eval.sh:132",
+     "trusted/run_bc.sh:77",
+     "trusted/run_bc.sh:87",
+     "trusted/run_bc.sh:93",
+     "trusted/run_bc.sh:102",
+     "trusted/tools/matrix_hc14.sh:94",
+     "trusted/tools/matrix_hc14.sh:108",
+     "trusted/tools/run_mutations.sh:96",
+     "trusted/tools/sweep_hc14.sh:69",
+     "trusted/tools/sweep_hc14.sh:86"
+    ],
+    "mutants_in_image": [],
+    "completion": [],
+    "renode_starts": [
+     "trusted/harness/run_eval.sh:170",
+     "trusted/run_bc.sh:116"
+    ]
    },
    "margins": {
     "file": null,
@@ -1001,7 +1090,26 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/run_net.sh:32",
+     "trusted/tools/run_plant.sh:27",
+     "trusted/tools/run_segments.sh:48"
+    ],
+    "mutants_in_image": [
+     "docker/Dockerfile:26"
+    ],
+    "completion": [],
+    "renode_starts": [
+     "trusted/tools/run_net.sh:56",
+     "trusted/tools/run_plant.sh:42",
+     "trusted/tools/run_segments.sh:122"
+    ]
    },
    "margins": {
     "file": null,
@@ -1047,7 +1155,7 @@
    ],
    "error": null,
    "branch": "stm32f4/quad-altitude-hold",
-   "commit": "7c11d1d7aa368a09598a9e788790d0bd9b8be2d4",
+   "commit": "66cdd4c174b1c99aca0fd4279da76c209dd7abc4",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -1159,7 +1267,32 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "docker/scripts/entrypoint.sh:48",
+     "docker/scripts/entrypoint.sh:54",
+     "trusted/tools/batch_runner.py:103",
+     "trusted/tools/run_case.sh:17",
+     "trusted/tools/run_flight.sh:18",
+     "trusted/tools/validate.py:6"
+    ],
+    "mutants_in_image": [
+     "docker/Dockerfile:21"
+    ],
+    "completion": [],
+    "renode_starts": [
+     "docker/scripts/entrypoint.sh:95",
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/run_case.sh:27",
+     "trusted/tools/run_flight.sh:27"
+    ]
    },
    "margins": {
     "file": null,
@@ -1278,7 +1411,28 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/run_n7.sh:46",
+     "trusted/tools/run_station.sh:40",
+     "trusted/tools/run_station.sh:64",
+     "trusted/tools/run_station.sh:66"
+    ],
+    "mutants_in_image": [],
+    "completion": [],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/run_n7.sh:66",
+     "trusted/tools/run_station.sh:125",
+     "trusted/tools/smoke_sensor.sh:67"
+    ]
    },
    "margins": {
     "file": null,
@@ -1303,7 +1457,7 @@
    "rounds": [],
    "error": null,
    "branch": "skypatch/recovered",
-   "commit": "758dc8905ca3209a355b0afef6c3fbc0492f7539",
+   "commit": "a70d9ce3da048411c292a3127d558987ec0595ec",
    "manifest": {
     "present": false,
     "id": null,
@@ -1388,7 +1542,31 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": null
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/run_bootprobe.sh:64",
+     "trusted/tools/run_gateway.sh:54",
+     "trusted/tools/run_station_probe.sh:67",
+     "trusted/tools/run_winter.sh:35"
+    ],
+    "mutants_in_image": [],
+    "completion": [],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/run_bootprobe.sh:114",
+     "trusted/tools/run_gateway.sh:88",
+     "trusted/tools/run_gateway.sh:92",
+     "trusted/tools/run_station_probe.sh:115",
+     "trusted/tools/run_winter.sh:186",
+     "trusted/tools/run_winter.sh:190"
+    ]
    },
    "margins": {
     "file": null,
@@ -1410,7 +1588,7 @@
    "rounds": [],
    "error": null,
    "branch": "stm32f4-multi/can-body-gateway",
-   "commit": "7f0b775345d10ef2821e856e3d5b1b49d45a531d",
+   "commit": "a4c1afa7b2f563c8d7f8827ba20c4e5e8f38d9eb",
    "manifest": {
     "present": true,
     "id": "vangate",
@@ -1537,7 +1715,30 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [
+     "trusted/harness/run_eval.sh:48",
+     "trusted/harness/run_eval.sh:157"
+    ],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/harness/run_eval.sh:158",
+     "trusted/tools/lab_run.sh:18",
+     "trusted/tools/run_shift.sh:44",
+     "trusted/tools/run_shift.sh:60"
+    ],
+    "mutants_in_image": [],
+    "completion": [],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/harness/run_eval.sh:223",
+     "trusted/tools/run_shift.sh:74"
+    ]
    },
    "margins": {
     "file": null,
@@ -1783,7 +1984,23 @@
    "void": {
     "calls": [],
     "kit_version": null,
+    "kit_from": null,
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "run": {
+    "sandbox": [],
+    "other_user": [
+     "docker/scripts/build_firmware.sh:22"
+    ],
+    "builds": [
+     "docker/scripts/build_firmware.sh:58"
+    ],
+    "mutants_in_image": [],
+    "completion": [],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:50"
+    ]
    },
    "margins": {
     "file": null,

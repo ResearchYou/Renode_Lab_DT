@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import json
 import os
 import stat
+import subprocess
+import sys
 import time
 from pathlib import Path
 
-from labkit.resc import Resc, format_duration, run_renode
+import pytest
+
+from labkit import resc as resc_module
+from labkit.resc import Resc, format_duration, ram_fill, run_renode
 
 
 def fake_renode(tmp_path: Path, body: str) -> str:
@@ -100,3 +106,98 @@ def test_run_renode_writes_output_to_log(tmp_path: Path) -> None:
 
     assert os.path.isfile(log)
     assert log.read_text().splitlines() == ["monitor line", "problem"]
+
+
+def test_a_power_cut_resets_and_then_overwrites_both_rams(tmp_path: Path) -> None:
+    fill = ram_fill(tmp_path)
+    script = Resc()
+    script.mach_create("tag").platform("/lab/tag.repl")
+    script.reset_macro("/lab/fw.elf", "sysbus.nvic Frequency 168000000")
+    script.run_for(2).power_cut("tag", fill).run_for(15.5)
+
+    assert script.text().splitlines()[2:] == [
+        'macro reset "sysbus LoadELF @/lab/fw.elf; sysbus.nvic Frequency 168000000"',
+        "runMacro $reset",
+        'emulation RunFor "00:00:02.000000"',
+        'mach set "tag"',
+        "machine Reset",
+        f"sysbus LoadBinary @{tmp_path}/ram_20000000.bin 0x20000000",
+        f"sysbus LoadBinary @{tmp_path}/ram_10000000.bin 0x10000000",
+        'emulation RunFor "00:00:15.500000"',
+    ]
+    assert (tmp_path / "ram_20000000.bin").read_bytes() == b"\xa5" * 131072
+    assert (tmp_path / "ram_10000000.bin").read_bytes() == b"\xa5" * 65536
+
+
+def test_the_macro_form_for_hooks_fills_after_the_elf(tmp_path: Path) -> None:
+    """The form SkyPatch runs (sp09-a-trial-cut: the word reads a5a5a5a5 after the cut)."""
+    fill = ram_fill(tmp_path, [(0x20000000, 16)])
+    line = Resc().reset_macro("/b.elf", *fill).text().splitlines()[0]
+    assert line == f'macro reset "sysbus LoadELF @/b.elf; sysbus LoadBinary @{tmp_path}/ram_20000000.bin 0x20000000"'
+
+
+def test_a_power_cut_without_a_fill_is_refused() -> None:
+    with pytest.raises(ValueError, match="keeps the RAM"):
+        Resc().power_cut("tag", [])
+
+
+def finished_script(tmp_path: Path) -> tuple[Path, str]:
+    script = Resc().run_for(10).run_for(2.5).finish()
+    assert script.text().splitlines()[-1] == "quit"
+    return script.write(tmp_path / "run.resc"), script.text().splitlines()[-2].split('"')[1]
+
+
+def test_the_end_marker_names_the_time_and_differs_per_script(tmp_path: Path) -> None:
+    _, marker = finished_script(tmp_path)
+    _, other = finished_script(tmp_path)
+    assert marker.endswith(" t=12.500000") and marker != other
+
+
+@pytest.mark.parametrize("body, reached", [
+    ("echo '{marker}'", True),
+    ("printf '\\033[;032m{marker}\\033[0m\\r\\n'", True),
+    ("echo 'LABKIT-END 0000000000000000 t=12.500000'", False),
+    ("echo 'uart: {marker}'", False),
+    ("echo nothing", False),
+])
+def test_only_the_scripts_own_marker_counts(tmp_path: Path, body: str, reached: bool) -> None:
+    path, marker = finished_script(tmp_path)
+    renode = fake_renode(tmp_path, body.replace("{marker}", marker) + "\n")
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=renode)
+    assert info["end_reached"] is reached and info["planned_seconds"] == 12.5
+
+
+def test_a_script_without_a_marker_says_so(tmp_path: Path) -> None:
+    (tmp_path / "run.resc").write_text("quit\n")
+    info = run_renode(tmp_path / "run.resc", tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
+    assert info["end_reached"] is None and info["planned_seconds"] is None
+
+
+def test_the_processor_budget_stops_a_busy_child(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    renode = fake_renode(tmp_path, f"{sys.executable} -c 'while True: pass'\n")
+    info = run_renode(path, tmp_path / "log", timeout_s=60, cpu_budget_s=0.5, renode=renode)
+    assert info["cpu_exceeded"] and not info["timed_out"] and info["exit_code"] == 152
+    assert 0.5 < info["cpu_seconds"] < 10
+
+
+def test_waiting_uses_no_budget(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    info = run_renode(path, tmp_path / "log", timeout_s=3, cpu_budget_s=2.5, renode=fake_renode(tmp_path, "sleep 30\n"))
+    assert info["timed_out"] and not info["cpu_exceeded"] and info["cpu_seconds"] < 1
+
+
+def test_a_budget_above_the_wall_limit_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="below the wall clock limit"):
+        run_renode(tmp_path / "x", tmp_path / "log", timeout_s=10, cpu_budget_s=10)
+
+
+def test_the_command_for_shell_entrypoints(tmp_path: Path) -> None:
+    path, marker = finished_script(tmp_path)
+    renode = fake_renode(tmp_path, f"echo \"$*\"\necho '{marker}'\nread -t 0.2 line\n[ $? -gt 128 ] || exit 9\nexit 5\n")
+    done = subprocess.run([sys.executable, "-P", "-m", "labkit.resc", "run", str(path), str(tmp_path / "log"),
+                           "--timeout", "30", "--out", str(tmp_path / "run.json"), "--renode", renode, "--plain"],
+                          env={**os.environ, "PYTHONPATH": str(Path(resc_module.__file__).parents[1])}, cwd="/")
+    assert done.returncode == 5  # 9: standard input was at end of file
+    assert json.loads((tmp_path / "run.json").read_text())["end_reached"] is True
+    assert "--console --plain" in (tmp_path / "log").read_text()

@@ -21,7 +21,10 @@ files compared.
    run; stop here as well, for the validator may be one of them.
 8. **Draw** seed, phase and fault plan now. What does not exist yet cannot leak. Pass secrets in
    root's environment or in a 0600 file, never on a command line: `/proc` shows it to every user.
-9. Emulated run, validator, `results.json`.
+9. **Emulated run** with `run_renode`, a processor budget and the end marker of `Resc.finish`.
+10. **Did it end?** `labkit.completion.judge(run, trusted_logs).stop(results, CHECKS, OUT)`: void,
+    failed `run-completes`, or go on.
+11. Validator, `results.json`.
 
 ```python
 from labkit import Results
@@ -90,7 +93,7 @@ check of its own: show it, and grade its area in the emulated run.
 - Best: build and host suite in an init container of their own, uid 61234, whose only shared
   volume is the ELF's; the root side starts later, so nothing can survive into it and the harness
   is not in its image at all. `labkit.sandbox` then guards the second line.
-- Base image: rebuild for labkit 1.4.0; add `gcc` and util-linux to the images that do not start
+- Base image: rebuild for labkit 1.5.0; add `gcc` and util-linux to the images that do not start
   from it (YubiKey and SkyPatch have both).
 
 ## Migration, by scenario
@@ -107,3 +110,47 @@ check of its own: show it, and grade its area in the emulated run.
 | YubiKey | first `docker/scripts/run_test.sh:58` and `harness/lab_results.py:143`: checks from the host's log only; then `build_firmware.sh:50-92` sandbox |
 | HALO | `trusted/harness/run_eval.sh:117-163` sandbox; the bus controller's build directory (`:108`) mode 0700, or the phase written into flash after the build |
 | BMS | `trusted/tools/run_bms.sh:124-150` sandbox; `Dockerfile:18` without `mutations/`, `:28` `go-rwx` |
+
+## Migration: how each run ends
+
+"Own line" is a line the node logs by its own clock whatever the firmware does: only such a line
+may be a `stamp`. The patterns marked *tried* were run over the stored runs of the scenario (up to
+60, with mutants, and the starters): every whole log is complete, every log cut at 90 % is not. The script's end
+marker (`Resc.finish`, or its `echo` line in a generated script) is missing in all ten.
+
+- **AquaLine.** n1 to n5 log `N<k> STATE t=<us>` every 0.2 s, their own line: stamp, within 0.5 s of
+  30 s (*tried*). `run_plc.sh:168-178` reports every Renode failure as a failed build: change it. To
+  add: only the script marker.
+- **VoltChain.** n1 to n4 log `TRUTH tick=`, n5 `PHYS tick=`, in units of 10 ms: stamp, within 0.5 s of
+  41 s (*tried*). `run_bms.sh:156-169` writes `renode.exit` and nobody acts on it. To add: only the
+  script marker.
+- **HALO.** The bus controller logs `HALO_EV t=<us> sync frame=` every 10 ms: stamp, within 0.1 s of
+  10.05 s (*tried*). Its line `HALO_EV drops` is **not** an ending: it comes when the answer to frame
+  990 arrives (`trusted/bc/src/main.c:436`), so silent firmware would fail it. The real end line
+  (`end frames=`, `:414`) is in none of the 53 stored logs looked at, for the run stops before it. To
+  add: let that line come before 10.05 s, or a longer run. `run_eval.sh:170-186`.
+- **VanGate.** n0, n1 and n3 send by a timer and log `N<k> TX t=`: stamp, within 0.5 s of 30 s
+  (*tried*). The tester n4 logs nothing of its own after its last `UDS_STEP`, near 23.5 s. To add: an
+  end line in n4 after its script. `run_eval.sh:221-245`.
+- **QuakeNet.** n7 logs a `BEACON` every 0.2 s: stamp `N7 t=<us> tx type=BEACON`, within 0.5 s of 45 s
+  (*tried*, on 6 runs). `run_station.sh:140` lets 124 pass: remove. To add: only the script marker.
+- **UnderDeck.** The plant prints `PLANT: end tick=` into the Renode log when its own clock reaches the
+  end (`QuadPlant.cs:179, 302`): end, pattern `.*PLANT: end tick=` on that log. One `judge` per flight.
+  `entrypoint.sh:95-97` writes `renode.rc` and `validate.py:801` only displays it. To add: only the
+  script marker.
+- **PressGuard.** One `judge` per segment. n2 logs `PLANT <us>` every 10 ms: stamp, within 0.1 s
+  (*tried*, segments P, N, E). n4 logs only what the channels report (the starter's log has no such
+  line), n3 a count without a time (`trusted/net/src/main.c:368`). To add: an own line with a time in
+  both. `entrypoint.sh` goes on with "whatever logs it left": remove.
+- **GhostTag.** Each gateway prints `GHOST_SUMMARY` every 2 s, its own line, but without a time
+  (`support/gateway/main.c:175`). The script prints `GT20-JOURNAL-END-END` last, which stands in for
+  the marker only as long as nobody else can print it. `run_test.sh:20` has no time limit. To add: the
+  script marker, and `t=<us>` in `GHOST_SUMMARY`, then a stamp within 2.5 s.
+- **SkyPatch.** The driver prints `WINTER-DRV emulation done now_us=` and may end the run early once the
+  evidence is in, so take `planned_s` from the driver, not from the script. The gateway and the
+  raider log only what they send and receive; their last lines come seconds before the end. To add:
+  the script marker, and an own periodic line in n3 and n4.
+- **YubiKey.** The script echoes `Scenario complete`, and on `audit/yubikey` the third flash dump and
+  `mark 3` follow the last run. The host peripheral writes no end. `run_test.sh` ignores Renode's exit
+  code (`|| true`). To add: the script marker, and an end line of `MockUSBHIDHost` when its script is
+  through.

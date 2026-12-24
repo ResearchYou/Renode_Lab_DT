@@ -15,7 +15,7 @@ sys.path.insert(0, str(BIN))
 import scenario_gate as gate  # noqa: E402
 import scenario_registry as reg  # noqa: E402
 
-CHECKS = ["native-tests", "takeoff", "landing"]
+CHECKS = ["native-tests", "takeoff", "landing", "trusted-inputs", "run-completes"]
 LINES = [f"int added_line_number_{n} = {n};" for n in range(300)]
 
 
@@ -36,13 +36,15 @@ GOOD = {
     "reference/firmware/main.c": "int main(void) { return 0; }\n" + "\n".join(LINES[:20]) + "\n",
     "docs/hints.md": "# Hints\n\n## Hint 1: a\n\n## Hint 2: b\n",
     "docs/INSTRUCTOR.md": ("| Check | Evidence source | Can the participant write it |\n|---|---|---|\n"
-                           "| native-tests | host suite | no |\n| takeoff | plant | no |\n| landing | plant | no |\n"),
+                           "| native-tests | host suite | no |\n| takeoff | plant | no |\n| landing | plant | no |\n"
+                           "| trusted-inputs | file record | no |\n| run-completes | Renode, plant | no |\n"),
     "docker/Dockerfile": "FROM 10.0.0.1:5000/renode-lab/base:z1-r1\n",
     "trusted/validate.py": "results.infrastructure_error('replay differs')\n",
+    "docker/scripts/entrypoint.py": "from labkit.sandbox import Sandbox\nfrom labkit.completion import judge\n",
     "trusted/mutations/EXPECTED": "# mutants\nsplit_one: always=landing sometimes=-\n",
     "trusted/mutations/split_one.patch": "--- a\n+++ b\n+#if defined(__arm__)\n",
     "docs/margins.json": json.dumps({
-        "schema": "lab.margins/1", "not_numeric": ["native-tests", "takeoff"],
+        "schema": "lab.margins/1", "not_numeric": ["native-tests", "takeoff", "trusted-inputs", "run-completes"],
         "margins": [{"check": "landing", "quantity": "sink", "unit": "m/s", "sense": "max", "limit": 0.8,
                      "worst": 0.5, "draws": 40, "margin": 0.375}]}),
 }
@@ -94,7 +96,7 @@ ROUND = [summary("d2--ana--20260102T000000Z", "demo:d2", passed_in_budget=True, 
 
 def test_a_complete_scenario_passes_every_item(world) -> None:
     entry = world(rounds=ROUND)
-    assert {key: item.status for key, item in items(entry).items()} == dict.fromkeys("abcdefgh", "PASS")
+    assert {key: item.status for key, item in items(entry).items()} == dict.fromkeys("abcdefghij", "PASS")
     assert entry["branch"] == "demo/main" and entry["hints"] == 2
 
 
@@ -102,7 +104,7 @@ def test_an_empty_scenario_is_never_a_pass(world) -> None:
     entry = world({name: None for name in GOOD} | {"docs/README.md": "x\n"})
     assert {k: i.status for k, i in items(entry).items()} == {
         "a": "UNKNOWN", "b": "UNKNOWN", "c": "FAIL", "d": "UNKNOWN", "e": "FAIL", "f": "FAIL", "g": "UNKNOWN",
-        "h": "UNKNOWN"}
+        "h": "UNKNOWN", "i": "UNKNOWN", "j": "UNKNOWN"}
 
 
 def test_reads_head_and_not_the_uncommitted_work(world, tmp_path: Path) -> None:
@@ -147,6 +149,51 @@ def test_levels_given_by_the_dockerfile(world) -> None:
                    "firmware/given.c": "// stub\n", "reference/firmware/given.c": "\n".join(LINES[100:130])})
     assert [s["typed"] for s in entry["size"]] == [20, 50]
     assert entry["size"][0]["starter"] == "firmware with given.c given"
+
+
+def steps(*done: int) -> dict[str, str]:
+    """Two modules; level N's starter has the modules of ``done`` finished."""
+    bodies = {1: "\n".join(LINES[:20]), 2: "\n".join(LINES[100:130])}
+    return {f"m{k}.c": bodies[k] if k in done else f"// TODO module {k}\n" for k in bodies}
+
+
+def tree(root: str, files: dict[str, str]) -> dict[str, str]:
+    return {f"{root}/{name}": text for name, text in files.items()}
+
+
+STEPS = {"scenario.yaml": manifest(levels={1: {}, 2: {}}), "firmware/main.c": None, "reference/firmware/main.c": None,
+         **tree("firmware", steps()), **tree("reference/firmware", steps(1, 2))}
+
+
+def test_a_starter_that_is_the_reference_of_the_level_before(world) -> None:
+    entry = world({**STEPS, **tree("firmware_l1", steps()), **tree("firmware_l2", steps(1))})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [(20, "firmware_l2"), (30, "reference/firmware")]
+    assert "starter of level 2" in items(entry)["a"].evidence
+
+
+def test_levels_that_open_different_modules_are_no_steps(world) -> None:
+    entry = world({**STEPS, **tree("firmware_l1", steps(1)), **tree("firmware_l2", steps(2))})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [(30, "reference/firmware"), (20, "reference/firmware")]
+
+
+def test_the_limit_holds_for_each_step_and_not_for_their_sum(world) -> None:
+    long = {"firmware_l1/a.c": "int a;\n", "firmware_l2/a.c": "int a;\n" + "\n".join(LINES[:150]),
+            "reference/firmware/a.c": "int a;\n" + "\n".join(LINES)}
+    entry = world({"scenario.yaml": manifest(levels={1: {}, 2: {}}), "firmware/main.c": None, "firmware/a.c": "int a;\n",
+                   "reference/firmware/main.c": None, **long})
+    assert [s["typed"] for s in entry["size"]] == [150, 150] and items(entry)["a"].status == "PASS"
+
+
+def test_a_level_with_a_reference_of_its_own(world) -> None:
+    entry = world({**STEPS, "reference/level1/m1.c": "\n".join(LINES[:7]), "reference/level1/m2.c": steps()["m2.c"]})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [
+        (7, "reference/firmware with reference/level1"), (50, "reference/firmware")]
+
+
+def test_a_level_that_replaces_files_of_the_starter(world) -> None:
+    entry = world({**STEPS, "levels/2/firmware/m1.c": steps(1)["m1.c"]})
+    assert [(s["typed"], s["starter"]) for s in entry["size"]] == [
+        (20, "firmware"), (30, "firmware with levels/2/firmware")]
 
 
 def test_a_template_starter_of_another_task_has_no_size(world) -> None:
@@ -233,10 +280,50 @@ def test_evidence_without_a_writer_column_is_unknown(world) -> None:
     ({"trusted/validate.py": "pass\n", "trusted/labkit/__init__.py": '__version__ = "1.2.0"\n'}, "PASS"),
     ({"trusted/validate.py": "pass\n", "trusted/labkit/__init__.py": '__version__ = "1.1.0"\n'}, "FAIL"),
     ({"trusted/validate.py": "pass\n", "docker/Dockerfile": "FROM ubuntu\n"}, "FAIL"),
+    ({"trusted/validate.py": "pass\n", "docker/Dockerfile": "FROM h:5000/renode-lab/base:z1-r1-kit1.4.0\n"}, "PASS"),
+    ({"trusted/validate.py": "pass\n", "docker/Dockerfile": "FROM h:5000/renode-lab/base:z1-r1-kit1.1.9\n"}, "FAIL"),
+    ({"trusted/validate.py": "pass\n", "docker/Dockerfile": "FROM h:5000/renode-lab/base:z1-r1-kitten\n"}, "UNKNOWN"),
+    ({"trusted/validate.py": "pass\n", "docker/Dockerfile": "FROM h:5000/renode-lab/base:z1-r1-kit1.4.0\n",
+      "trusted/labkit/__init__.py": '__version__ = "1.1.0"\n'}, "FAIL"),
     ({"trusted/validate.py": "pass\n", "trusted/tests/test_v.py": "r.infrastructure_error('x')\n"}, "UNKNOWN"),
 ])
 def test_gate_void_runs(world, files: dict[str, str], status: str) -> None:
     assert items(world(files))["e"].status == status
+
+
+BARE = {"docker/scripts/entrypoint.py": None}
+BUILD = {"docker/scripts/entrypoint.sh": "west build -p always -b x -d /tmp/b /workspace/firmware\n"}
+
+
+@pytest.mark.parametrize("files, status", [
+    ({"scenario.yaml": manifest(checks=CHECKS[:3])}, "UNKNOWN"),
+    ({**BARE, **BUILD}, "FAIL"),
+    ({**BARE, "docker/scripts/entrypoint.sh": '"$WEST" build -b x\n'}, "FAIL"),
+    ({**BARE, "docker/scripts/entrypoint.sh": "# west build runs elsewhere\n"}, "UNKNOWN"),
+    ({**BARE, "docker/scripts/entrypoint.sh": "setpriv --reuid=65534 west build -b x\n"}, "UNKNOWN"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /workspace/harness/\n"}, "FAIL"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY --chmod=0444 . /src/\n"}, "FAIL"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/tools/ /workspace/harness/\n"}, "PASS"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY --from=build trusted/ /x/\n"}, "PASS"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /h/\nRUN rm -rf /h/mutations\n"}, "PASS"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /h/\n", ".dockerignore": "trusted/mutations/\n"}, "PASS"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /h/\n", ".dockerignore": "**/mutations\n"}, "PASS"),
+    ({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /h/\n",
+      ".dockerignore": "trusted/mutations/EXPECTED\n"}, "FAIL"),
+])
+def test_gate_sandbox(world, files: dict, status: str) -> None:
+    assert items(world(files))["i"].status == status
+
+
+@pytest.mark.parametrize("files, status", [
+    ({"scenario.yaml": manifest(checks=CHECKS[:3])}, "UNKNOWN"),
+    (BARE, "UNKNOWN"),
+    ({**BARE, "trusted/run.sh": "timeout 900 renode --disable-xwt --console x.resc\n"}, "FAIL"),
+    ({**BARE, "trusted/run.py": "info = run_renode(resc, log, timeout_s=3)\n"}, "FAIL"),
+    ({**BARE, "trusted/tests/test_v.py": "from labkit.completion import judge\n"}, "UNKNOWN"),
+])
+def test_gate_end_of_the_run(world, files: dict, status: str) -> None:
+    assert items(world(files))["j"].status == status
 
 
 @pytest.mark.parametrize("extra, status", [
@@ -326,7 +413,7 @@ def test_commands(world, tmp_path: Path) -> None:
     assert built.returncode == 0, built.stderr
     assert "| demo | `d2` (current) | 2 | 2 | 2 | 50 | 70 | 1 | 1 | 1 |" in (tmp_path / "REGISTRY.md").read_text()
     good = run("gate", "demo")
-    assert good.returncode == 0 and good.stdout.count("PASS") == 8
+    assert good.returncode == 0 and good.stdout.count("PASS") == len(gate.ITEMS)
     assert run("gate", "nobody").returncode == 2 and run("gate").returncode == 2
 
     commit(tmp_path / "wt/demo", {"scenario.yaml": "id: demo\n"})
