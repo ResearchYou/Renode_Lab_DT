@@ -60,7 +60,25 @@ CHECKS: dict[str, tuple[str, int, str]] = {
 }
 # Checks the untouched starter passes (measured on aql14-starter); keep in step with
 # `baseline:` in scenario.yaml.
-STARTER_BASELINE: list[str] = []
+STARTER_BASELINE: list[str] = [
+    "native-tests",
+    "build",
+    "crc-valid",
+    "poll-coverage",
+    "register-map",
+    "frame-gap",
+    "poll-period",
+    "response-timeout",
+    "corrupt-frame-rejected",
+    "offline-detected",
+    "busy-retry",
+    "noise-resync",
+    "bus-utilization",
+    "scada-mirror",
+    "pump-cycling",
+    "dose-antiwindup",
+    "pump-overtemp",
+]
 
 # Report timeline: every scripted fault window with the ids of the checks that read it (P4).
 FAULT_WINDOWS: list[tuple[float, str, str, str]] = [

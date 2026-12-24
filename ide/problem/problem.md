@@ -141,7 +141,7 @@ its status is not valid.
   per mg/L and `CHLORINE_PI_KI` = 12.0 mL/h per (mg/L s) are in `control.h`; `now_us` gives
   `dt` in seconds since the previous valid call.
 - the integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that
-  holds 0.80 mg/L at base demand; the morning peak needs ~310 mL/h) on the first valid call,
+  holds 0.80 mg/L at base demand) on the first valid call,
   and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.
   The output is `integral + CHLORINE_PI_KP * error`, clamped to 0..400 mL/h
   (`CHLORINE_DOSE_MAX_ML_H`); on the first valid call `dt = 0`, so the output is
@@ -316,8 +316,9 @@ when the run ends before that window or the window has no evidence:
 1. Run `firmware/tests/run.sh` first: the frame tests pass and the control sample tests
    fail, naming the four stub functions. For the twin run, the untouched starter leaves the
    pump off at 0 % speed, the dose at 180 mL/h, the valve open and the alarm word 0; it
-   passes 18 of 22 checks and fails `level-band`, `dose-response`, `turbidity-interlock` and
-   `alarm-word`.
+   passes 17 of 27 checks and fails `hmi-heartbeat`, `level-band`, `chlorine-band`,
+   `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`,
+   `level-invalid-hold` and `interlock-invalid`.
 2. Implement `control_level` first (state variable + hysteresis + overtemp stop) and check
    with `firmware/tests/run.sh`.
 3. Implement `interlock_turbidity` and `alarms_update` (bit 1, the state, and

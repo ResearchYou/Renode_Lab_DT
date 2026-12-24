@@ -1098,3 +1098,17 @@ def test_alarm_word_bit4_may_clear_during_analyzer_outage(tmp_path: Path) -> Non
     log.write(tmp_path)
     result = check(tmp_path, "alarm-word")
     assert result.startswith("PASS"), result
+
+
+def test_interlock_invalid_fails_without_a_storm_valve_cycle(tmp_path: Path) -> None:
+    """An open valve all run never latched the storm interlock, so it cannot pass the hold."""
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
+        ast = 0 if 25_500_000 <= at < 26_500_000 else 1
+        log.state(at, tb=tb, ast=ast)
+    log.write(tmp_path)
+    result = check(tmp_path, "interlock-invalid")
+    assert result.startswith("FAIL"), result
+    assert "no storm valve close/reopen recorded" in result

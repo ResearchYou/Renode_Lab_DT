@@ -184,7 +184,7 @@ from the core level's results) and `LAB_LEVEL=full` (hackathon, everything).
   handling and HMI mirror are given and complete in the starter; the participant writes the
   four control functions in `firmware/src/control.c` and reads the bus evidence
   (`output/logs/n0.log`, the trusted node logs in the report) and the timing/check report
-  to debug them. The starter passes the bus-level checks and 18 of the 22 full-level checks.
+  to debug them. The starter passes the bus-level checks and 17 of the 27 full-level checks.
 - **Bus level (planned, not built).** A separate level where the Modbus framing
   (`mb_crc16`, `mb_build_request`, `mb_parse_response` in `modbus.c`) and the scheduler
   (`sched.c`, including retries, T3.5 timing and offline tracking) are stubbed for the
