@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/crossmon.c
++++ b/reference/firmware/src/crossmon.c
+@@ -40,7 +40,7 @@
+         return false;
+     }
+     if (cm->synced && xs.seq != cm->expect) {
+-        cm->synced = false; /* the next good telegram sets the expected number again */
++        /* mutation: one lost crosslink telegram and no later one is ever accepted */
+         return false;
+     }
+     cm->synced = true;

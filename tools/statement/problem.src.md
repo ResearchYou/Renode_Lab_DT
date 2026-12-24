@@ -250,7 +250,7 @@ Rules that every endpoint applies, including the IO block:
 - An error clears the `synced` flag, so the next good-CRC telegram resynchronises the connection.
 - After any error on its INPUT connection a channel is passivated: its valve goes off and stays off until the operator reset. A `RESET` falling edge that comes before two valid telegrams in a row is lost: the channel waits for the next one. The IO block passivates its side the same way; it re-enables a channel's valve after two consecutive valid OUTPUT telegrams.
 - A channel's `last_comm_error` and `comm_error_count` describe its received INPUT connection. The IO block's own error log covers the OUTPUT connections. A fault on one channel's connection must not make the other channel report an error.
-- The crosslink is different: a bad XSTATE telegram (wrong length, CRC or sequence number) is only ignored. It passivates nothing and counts in no error counter. What counts there is the time since the last valid one (see "Cross-monitor" under "Time limits").
+- The crosslink is different: a bad XSTATE telegram (wrong length, CRC or sequence number) is only ignored. It passivates nothing and counts in no error counter. After a wrong sequence number the next telegram with a good CRC sets the expected number again. What counts there is the time since the last valid one (see "Cross-monitor" under "Time limits").
 
 ## The input word and the output word
 

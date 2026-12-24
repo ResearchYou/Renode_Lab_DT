@@ -40,6 +40,7 @@ bool pg_crossmon_rx(struct pg_crossmon *cm, const uint8_t *pdu, size_t len, uint
         return false;
     }
     if (cm->synced && xs.seq != cm->expect) {
+        cm->synced = false; /* the next good telegram sets the expected number again */
         return false;
     }
     cm->synced = true;
