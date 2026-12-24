@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 02:50 (relay time).
+Last update: 2026-12-24 03:10 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -54,7 +54,7 @@ cloudflared and t3code running, FEP `/v1/models` 200, delegate probe "ok", `lab 
 relay (`postboot-1300`), `opencode auth list` shows DeepSeek, no pending package. Services
 restart by themselves again.
 
-## Running (one worker at 02:50 on 24 Dec: hc11) and what starts next
+## Running (no worker at 03:10 on 24 Dec) and what starts next
 
 Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
 - `~/lab-runs/ps09m/run.sh`: PressGuard starter, reference and 32 mutants on `pressguard:ps09b`,
@@ -68,11 +68,11 @@ After the 04:00 engine restart (probe first; six streams at most, personas and w
   unexercised requirements and a lost frame, then the UDS tester and server), `w11-qd06.txt`
   (UnderDeck: survivors of the qd05 matrix, mass drawn per run), `w11-aql14.txt` (AquaLine: a
   mutant for `scada-mirror`, longer chlorine excursion, settle condition from a requirement,
-  B4, B5). To write after the matrix: PressGuard ps10 (the mutants killed only by the host
+  B4, B5), `w11-hc12.txt` (HALO: bug B3 lost its effect in hc11, restore it). To write after the matrix: PressGuard ps10 (the mutants killed only by the host
   suite), SkyPatch sp08 (32 KiB image, bootloader, journal, raider).
 - persona rounds (two sessions first, probe after 10 minutes, then two more): VoltChain 1
   (`bms09k`), UnderDeck 1 (`underdeck:qd05`), AquaLine 4 (`aql13c`), QuakeNet 2 (`qn07`),
-  GhostTag 13 (`gt19`), HALO 3 (after hc11), PressGuard 1 (after the matrix).
+  GhostTag 13 (`gt19`), HALO 3 (after hc12), PressGuard 1 (after the matrix).
 
 
 Task ids are `node:delegated-task:command%3Amcp%3A<session>%3Adelegate-task%3A<uuid>`,
@@ -91,7 +91,6 @@ running its first mutants. Nothing is dispatched after about 01:30 (engine resta
 
 | Tag | Provider | Scenario and task | Brief | uuid | Limit |
 |---|---|---|---|---|---|
-| hc11 | FEP | HALO: finish hc10 from 30bb2a3 (`wip/halo-hc10`): calibration cost back inside `meteo_calibrate` instead of the link interrupt, then the whole hc10 goal check on images `hc11-l1/-l2`; dispatched 00:21 | `w10-hc11.txt` | b1e68c1b-938a-4f7d-ab17-127b975394f7 | stop 03:30 |
 
 HALO persona round 2 (level 2, `hc07-l2`) is done and written up: 6/6, no hints, mean SUS
 69.2. Finding: level 2 passes with only one of its three bugs repaired (18 and 27 changed
