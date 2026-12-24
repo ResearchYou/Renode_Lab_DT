@@ -52,6 +52,7 @@ MAX_RUN_DIR = 99
 NO_RUNS = "No runs left: the lab time is over. Write your journal."
 BLOCK_CAP = "You already ran the twin {limit} times in this block. Finish the block with a journal entry and BLOCK DONE."
 INFRA_FAILED = "The twin could not start (platform problem, not your code). This run was not counted. Try again."
+VOID_FAILED = "The twin could not judge this run (platform problem, not your code). This run was not counted."
 NO_HINTS = "No hints left."
 NO_SUCH_HINT = "There is no hint {n}; the hints are numbered 1 to {total}."
 NO_CHECK = "This lab has no quick check; use run-twin."
@@ -94,6 +95,19 @@ def load_results(output: Path) -> dict[str, Any] | None:
     except (OSError, json.JSONDecodeError):
         return None
     return doc if isinstance(doc, dict) else None
+
+
+def void_document(run_dir: Path) -> dict[str, Any] | None:
+    doc = load_results(run_dir / "output" / "output")
+    if doc is not None and doc.get("void") is True:
+        return doc
+    return None
+
+
+def void_reason(doc: dict[str, Any]) -> str:
+    infra = doc.get("infrastructure_error")
+    text = str(infra.get("text") or "").strip() if isinstance(infra, dict) else ""
+    return text or "the validator could not judge the run"
 
 
 def count_markers(lines: list[str]) -> tuple[int, int]:
@@ -164,7 +178,9 @@ def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "
         for check in results.get("checks") or []:
             title = check.get("title") or check.get("id") or "check"
             detail = check.get("detail") or ""
-            if check.get("passed"):
+            if check.get("passed") is None:
+                parts.append(f"[NOT JUDGED] {title}: {detail}".rstrip(": "))
+            elif check.get("passed"):
                 parts.append(f"[PASS] {title}")
             else:
                 parts.append(f"[FAIL] {title}: {detail}".rstrip(": "))
@@ -270,6 +286,7 @@ def run_command(state: dict[str, Any], private: Path, *, final_auto: bool = Fals
 def lab_attempt(state: dict[str, Any], workspace: Path, run_dir: Path, run_id: str) -> tuple[int, dict[str, Any]]:
     """One `lab run`; returns its exit code and metrics.json (empty when the lab left none)."""
     (run_dir / "metrics.json").unlink(missing_ok=True)
+    (run_dir / "output" / "output" / "results.json").unlink(missing_ok=True)
     command = [
         state["lab"], "run", "--image", state["image"], "--firmware", str(workspace / "firmware"),
         "--id", run_id, "--out", str(run_dir),
@@ -318,12 +335,18 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
     started = time.monotonic()
     run_id = f"{state['run_prefix']}-{run_dir.name}"
     exit_code, metrics = lab_attempt(state, workspace, run_dir, run_id)
-    if metrics.get("status") not in INFRA_STATUSES:
-        # A platform hiccup (a stopped job, a refused ssh session) is not the participant's
-        # problem: try once more before reporting it, under a fresh run id.
-        print(f"The twin did not start ({infra_reason(metrics, exit_code)}); trying once more.", flush=True)
+    void_doc = void_document(run_dir) if exit_code == 3 else None
+    if metrics.get("status") not in INFRA_STATUSES or void_doc is not None:
+        # A platform hiccup (a stopped job, a refused ssh session) or a void run (the
+        # validator's own instrument failed) is not the participant's problem: try once more
+        # before reporting it, under a fresh run id.
+        if void_doc is not None:
+            print(f"The twin could not judge this run ({void_reason(void_doc)}); trying once more.", flush=True)
+        else:
+            print(f"The twin did not start ({infra_reason(metrics, exit_code)}); trying once more.", flush=True)
         record["retried"] = True
         exit_code, metrics = lab_attempt(state, workspace, run_dir, f"{run_id}b")
+        void_doc = void_document(run_dir) if exit_code == 3 else None
     record["wall_seconds"] = round(time.monotonic() - started, 1)
     cmd_seconds = metrics.get("cmd_seconds")
     if isinstance(cmd_seconds, (int, float)) and not isinstance(cmd_seconds, bool):
@@ -331,7 +354,15 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
     else:
         record["queue_seconds"] = record["wall_seconds"]
 
-    if metrics and metrics.get("status") in INFRA_STATUSES:
+    if void_doc is not None:
+        state["runs_left"] += 1
+        state["block_runs"] -= 1
+        reason = void_reason(void_doc)
+        record.update({"n": len(state["runs"]) + 1, "block": state["block"], "exit_code": exit_code,
+                       "passed": False, "infra_error": True, "infra_reason": reason, "void": True})
+        save_log(workspace, f"run-{run_dir.name[1:]}.log",
+                 [f"The twin could not judge this run: {reason}.", "This run was not counted."])
+    elif metrics and metrics.get("status") in INFRA_STATUSES:
         try:
             log = (run_dir / "log.txt").read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -339,8 +370,9 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
         results = load_results(run_dir / "output" / "output")
         if results is not None:
             checks = [c for c in results.get("checks") or [] if isinstance(c, dict)]
-            total = len(checks)
-            passed = sum(1 for c in checks if c.get("passed"))
+            judged = [c for c in checks if c.get("passed") is not None]
+            total = len(judged)
+            passed = sum(1 for c in judged if c.get("passed") is True)
         else:
             passed, failed = count_markers(log.splitlines())
             total = passed + failed
@@ -375,6 +407,9 @@ def execute_run(state: dict[str, Any], private: Path, workspace: Path, run_dir: 
 
     state["runs"].append(record)
     save_state(private, state)
+    if record.get("void"):
+        print(VOID_FAILED)
+        return 2
     if "infra_error" in record and record["infra_error"]:
         print(f"{INFRA_FAILED} Cause: {record['infra_reason']}.")
         return 2

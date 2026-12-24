@@ -53,6 +53,8 @@ def run_minute(run: dict[str, Any], summary: dict[str, Any]) -> float | None:
 
 
 def checks_label(run: dict[str, Any]) -> str:
+    if run.get("void"):
+        return "void"
     passed = run.get("checks_passed")
     total = run.get("checks_total")
     if passed is None:
@@ -103,7 +105,7 @@ def curve(summary: dict[str, Any]) -> str:
         minute = run_minute(run, summary)
         if minute is None:
             continue
-        checks = run.get("checks_passed")
+        checks = "void" if run.get("void") else run.get("checks_passed")
         if checks is None:
             checks = 0
         pair = f"{number(minute)}:{checks}"
