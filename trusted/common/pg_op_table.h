@@ -31,7 +31,8 @@
 #define PG_OP_E1 9u
 #define PG_OP_E2 10u
 #define PG_OP_E3 11u
-#define PG_OP_AUTO 12u /* trusted N/E recovery stroke: reset pulse, return to TDC, close */
+#define PG_OP_AUTO 12u /* trusted N/E recovery stroke: reset pulse, return to TDC, close
+                          (param 1: return to TDC only, no closing stroke) */
 #define PG_OP_O9 13u
 #define PG_OP_D1 14u
 #define PG_OP_D2 15u

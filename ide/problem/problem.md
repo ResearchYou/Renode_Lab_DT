@@ -4,7 +4,7 @@ A metal shop bought a used 60-tonne hydraulic press. Its safety controller died,
 
 There are two safety channels, A and B. Each channel is an STM32F4 board running your firmware. One ELF runs on both boards; a role word in flash tells the board whether it is A or B. Each channel has its own down valve. Both valves must be open for the ram to move, so either channel alone can stop the ram. This arrangement is called 1oo2 (one-out-of-two).
 
-Your job is to write the eight stub modules of the channel firmware. The starter builds and boots, and it fails the checks with readable reasons. Time is real time: 1 virtual second is 1 second. The acceptance test is three runs ("segments") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss). The fault times and positions are drawn after your firmware is built. They are never fixed constants you can special-case.
+Your job is to write the eight stub modules of the channel firmware. The starter builds and boots, and it fails the checks with readable reasons. Time is real time: 1 virtual second is 1 second. The acceptance test is three runs ("segments") from power-on, at most 36 virtual seconds each: **P** (production and operator), **N** (network faults, then a stuck valve) and **E** (input faults, then channel loss). The fault times and positions are drawn from a seed after your firmware is built. They are never fixed constants you can special-case. Each run prints its seed as `PG_SEED=<n>` in the first line of the run log and in the report header; set `PG_SEED=<n>` to replay the same plan.
 
 ## Glossary
 
@@ -410,9 +410,9 @@ The plan draws fault times, positions and the attacked connection from a seed af
 | F7 | Addressing: delivers an IO -> B telegram to A. | Class `crc` (the injector's rewrite may be a no-op on some connection choices). |
 | F8 | Holds one connection for 40 ms, then releases it in order. | Class `timeout`; valve off by last valid telegram + 34 ms (watchdog plus one scan). |
 | F9 | Benign delay: delays one connection by 8 ms. | No trip. |
-| F10 | Holds one INPUT connection for 14-18 ms or 24-30 ms (drawn), so the telegram gap is 22-26 ms or 32-38 ms around the 30 ms watchdog. | Inside: no timeout. Outside: `timeout` and passivation. |
-| F11 | Shifts one INPUT connection's telegram stream by 14 ms from its trigger on (cross-monitor conflict just inside the 20 ms limit). | No cross-monitor fault. |
-| V1 | Valve B's spool stays open after its command goes off at the end of a closing stroke (planned in 25-29 s). | Channel B detects the feedback fault within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment. |
+| F10 | Holds one INPUT connection for 14-18 ms or 28-30 ms (drawn), so the telegram gap is 22-26 ms or 36-38 ms around the 30 ms watchdog. | Inside: no timeout. Outside: `timeout` and passivation. |
+| F11 | Shifts one INPUT connection's telegram stream by 14 ms for a short window from its trigger (cross-monitor conflict just inside the 20 ms limit), then returns the stream to its normal timing. | No cross-monitor fault. |
+| V1 | Valve B's spool stays open after its command goes off at the end of a closing stroke (planned in 25.5-26.5 s, before the valve commands off). | Channel B detects the feedback fault within 30 ms of commanding off; both channels lock out; no further down-stroke for the rest of the segment. |
 
 Each network fault F1-F8 hits a closing stroke on one of the four connections, chosen at random. N also contains a reintegration probe: a planned `crc` error followed by a reset falling edge in the same telegram as the first valid telegram after the error; with `PG_VALVE_RUN` 2 the connection stays passivated until the later reset edge, while a run-1 firmware clears at the first edge. F10/F11/C1 are trusted boundary probes that do not change the protocol. The affected channel (for an INPUT connection) or the IO block (for an OUTPUT connection) reports the error. A fault must not cause a spurious error on another connection or the other channel.
 
@@ -460,6 +460,7 @@ The validator also reports reaction times, ram stop positions and strokes per mi
   Each check prints `PASS name` or `FAIL name`; the last line is `SUMMARY pass=N fail=M`. The sample suite has about 25 checks and takes seconds. It is your quick feedback loop. The graded native suite is hidden and separate.
 
 - **Full run** (five boards in Renode, three segments P, N and E): press **Run** in the IDE, or run the image entrypoint. It takes 4 to 6 minutes wall time. The run writes `/workspace/output/results.json` and `/workspace/output/report.html`; the report is also shown in the results panel. The run exits 0 only when all 15 checks pass.
+- **Seed and replay**: if `PG_SEED` is unset, the run draws one in 1..2^31-1 from the kernel's random source. The first line of the run log and the report header show `PG_SEED=<n>`; export `PG_SEED=<n>` to replay the same plan (the same fault order, times, connections and boundary draws).
 
 - **Logs**: the validator reads the run work directory `/tmp/pg`. The node logs and plans are in `/tmp/pg/P/dump/`, `/tmp/pg/N/dump/` and `/tmp/pg/E/dump/`: `plan.jsonl` (the events for that segment), `n2.log` (plant and IO block), `n3.log` (network injector, segment N), `n4.log` (HMI, segments P and N), `n0.log` and `n1.log` (channels A and B). The trusted native gate line is in `/tmp/pg/native_suite.log`.
 

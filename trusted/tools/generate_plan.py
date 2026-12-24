@@ -42,7 +42,7 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "O6": (12.0, 18.0),
         "O7": (12.0, 18.0),
         "O8": (18.0, 25.0),
-        "A1": (27.4, 27.6),
+        "A1": (27.2, 27.4),
         "O9": (29.0, 29.4),
         "D1": (33.2, 33.6),
         "D2": (33.9, 34.3),
@@ -64,7 +64,7 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "F11": (24.4, 24.8),
         "R1": (1.9, 20.0),
         "C1": (24.5, 24.8),
-        "V1": (25.0, 29.0),
+        "V1": (25.5, 26.5),
     },
     "E": {
         "S0": (0.0, 2.0),
@@ -126,7 +126,7 @@ def _fault_times(rng: random.Random) -> list[float]:
 # O3 breaks the curtain in the mute zone, O4 on the return, O2 and O7 in the closing phase,
 # O6 starts 1.5 s before its stroke so the left hand is held before the right one is pressed,
 # O8 runs during the closing of the last stroke (18-25 s window).
-O_OFFSET_MS = {"O2": 400, "O3": 1750, "O4": 2600, "O5": 0, "O6": -1500, "O7": 500, "O8": 500}
+O_OFFSET_MS = {"O2": 400, "O3": 1750, "O4": 2600, "O5": 0, "O6": -1500, "O7": 750, "O8": 500}
 
 
 def _draw_in_stroke(rng: random.Random, plan: list[dict[str, Any]], eid: str, lo: float, hi: float,
@@ -174,7 +174,7 @@ def _plan_p(rng: random.Random) -> list[dict[str, Any]]:
     # C: a stroke from 12 s that O7 aborts while closing (12.5-12.6 s); its reset returns the
     # controller to IDLE with the ram part way down.
     c = o1(12.0, "normal_stroke")
-    out.append({"id": "O7", "t_s": round(c["t_s"] + 0.5 + rng.randrange(101) / 1000.0, 2),
+    out.append({"id": "O7", "t_s": round(c["t_s"] + 0.75 + rng.randrange(101) / 1000.0, 2),
                 "what": "left_released_closing", "apart_ms": _apart_ms(rng)})
     # Recovery start returns the stopped ram to TDC (hands release at TDC); then clean slots
     # for O6 and O5 that never overlap another hand episode.
@@ -189,7 +189,7 @@ def _plan_p(rng: random.Random) -> list[dict[str, Any]]:
     # F: one full closing stroke after O8 recovers; third completed stroke comes from O9.
     o1(23.6, "normal_stroke")
     # ps-09 probes: anti-tie-down, inside two-hand window, discrepancy boundary, reset edge
-    out.append({"id": "A1", "t_s": 27.5, "what": "release_right_repress_left_held",
+    out.append({"id": "A1", "t_s": 27.3, "what": "release_right_repress_left_held",
                 "apart_ms": 0})
     out.append({"id": "O1", "t_s": 28.65, "kind": "return_to_tdc_after_a1",
                 "apart_ms": _apart_ms(rng), "seed": rng.randrange(O_SEED_MAX + 1)})
@@ -222,12 +222,13 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
             ev["bit"] = rng.randrange(8)
         out.append(ev)
     # ps-09 boundary probes: watchdog hold inside/outside the 30 ms limit on one INPUT
-    # connection; a reset edge with only one valid telegram after a planned crc error; a
-    # 14 ms shift of one INPUT stream (cross-monitor conflict inside the 20 ms limit).
+    # connection (outside 27-30 ms so the 4 ms scan plus telegram arrival cannot hide it);
+    # a reset edge with only one valid telegram after a planned crc error; a 14 ms shift of
+    # one INPUT stream for a short window (cross-monitor conflict inside the 20 ms limit).
     out.append({"id": "F10", "t_s": 1.0, "conn": "IO->A", "purpose": "watchdog_inside",
                 "hold_ms": rng.randrange(14, 19)})
     out.append({"id": "F10", "t_s": 1.6, "conn": "IO->A", "purpose": "watchdog_outside",
-                "hold_ms": rng.randrange(24, 31)})
+                "hold_ms": rng.randrange(28, 31)})
     out.append({"id": "R1", "t_s": 2.0, "what": "reset_after_hold_probe", "hold_ms": 300})
     out.append({"id": "F1", "t_s": 19.496, "conn": "IO->A", "bit": rng.randrange(8),
                 "what": "reintegrate_one_valid"})
@@ -248,14 +249,17 @@ E_GAP_S = 2.0
 
 def _plan_e(rng: random.Random) -> list[dict[str, Any]]:
     w = WINDOWS["E"]
-    out: list[dict[str, Any]] = [{"id": "S0", "t_s": 0.0}]
-    order = ["E1", "E2", "E3"]
+    # E3 is always first, at 2.0 s: the first operator stroke (1.5 s) is then closing when
+    # OSSD_1 opens while both hands are held, so a firmware that ignores a curtain break
+    # while CLOSING fails input-discrepancy on every seed. E1/E2 keep their drawn order/times.
+    out: list[dict[str, Any]] = [{"id": "S0", "t_s": 0.0},
+                                 {"id": "E3", "t_s": 2.0, "what": "ossd2_stuck_on"}]
+    order = ["E1", "E2"]
     rng.shuffle(order)
     times: list[float] = []
     for _ in order:
-        lo, hi = w["E1"]
         for _attempt in range(200):
-            t = _event_time(rng, lo, hi)
+            t = _event_time(rng, 4.0, 12.0)
             if all(abs(t - other) >= E_GAP_S for other in times):
                 break
         else:
@@ -264,10 +268,8 @@ def _plan_e(rng: random.Random) -> list[dict[str, Any]]:
     for eid, t in zip(order, times):
         if eid == "E1":
             out.append({"id": "E1", "t_s": t, "what": "estop2_welded", "apart_ms": _apart_ms(rng)})
-        elif eid == "E2":
-            out.append({"id": "E2", "t_s": t, "what": "th_l_nc_stuck"})
         else:
-            out.append({"id": "E3", "t_s": t, "what": "ossd2_stuck_on"})
+            out.append({"id": "E2", "t_s": t, "what": "th_l_nc_stuck"})
     out.sort(key=lambda e: e["t_s"])
     out.append({"id": "X1", "t_s": _event_time(rng, *w["X1"]), "channel": "B"})
     return out

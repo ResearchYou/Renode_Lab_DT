@@ -1096,6 +1096,51 @@ static void inject_f7_wrong_address_is_io_b_for_a(void)
     PASS();
 }
 
+static void inject_f7_io_b_keeps_b_and_copies_to_a(void)
+{
+    struct pg_inject inj;
+    uint8_t pdu[PG_INPUT_LEN];
+    struct pg_frame frame;
+    struct pg_input_pdu in;
+
+    CHECK(pg_inject_init(&inj, 1, 0));
+    pg_inject_arm(&inj, PG_INJ_F7, 1000);
+    inj_input(PG_CONN_IO_B, 70, pdu);
+    frame = (struct pg_frame){.dst = PG_ADDR_B, .src = PG_ADDR_IO, .type = PG_TYPE_INPUT,
+                              .payload = pdu, .payload_len = sizeof(pdu)};
+    CHECK(pg_inject_push(&inj, &frame, 8000));
+    CHECK_EQ(inj_pop_due(&inj, 8000, inj_w, inj_l, inj_f, 8), 2);
+    CHECK_EQ(inj_f[0], PG_INJ_NONE);
+    CHECK_EQ(inj_w[0][1], PG_ADDR_B);
+    CHECK_EQ(inj_f[1], PG_INJ_F7);
+    CHECK_EQ(inj_w[1][1], PG_ADDR_A);
+    CHECK(pg_input_unpack(inj_w[0] + 5, inj_w[0][4], PG_CONN_IO_B, &in));
+    CHECK(!pg_input_unpack(inj_w[1] + 5, inj_w[1][4], PG_CONN_IO_A, &in));
+    PASS();
+}
+
+static void inject_f11_shift_ends_and_catches_up(void)
+{
+    struct pg_inject inj;
+    uint8_t wire[PG_MAX_FRAME];
+    size_t len;
+
+    CHECK(pg_inject_init(&inj, 0, 0));
+    pg_inject_arm_param(&inj, PG_INJ_F11, 14000, 0);
+    len = inj_wire(0, 10, wire);
+    CHECK(inj_push_wire(&inj, wire, len, 8000)); /* trigger, due 22000, window ends 508000 */
+    CHECK_EQ(inj_pop_due(&inj, 22000, inj_w, inj_l, inj_f, 8), 1);
+    CHECK_EQ(inj_f[0], PG_INJ_F11);
+    len = inj_wire(0, 11, wire);
+    CHECK(inj_push_wire(&inj, wire, len, 504000)); /* still shifted: due 518000 */
+    len = inj_wire(0, 12, wire);
+    CHECK(inj_push_wire(&inj, wire, len, 510000)); /* window over: due 510000, no reorder */
+    CHECK_EQ(inj_pop_due(&inj, 510000, inj_w, inj_l, inj_f, 8), 2);
+    CHECK_EQ(inj_w[0][5], 11);
+    CHECK_EQ(inj_w[1][5], 12);
+    PASS();
+}
+
 static void inject_f8_hold_releases_in_order(void)
 {
     struct pg_inject inj;
@@ -1786,6 +1831,8 @@ static const struct {
     {"inject_f5_inserts_telegram_one_second_old", inject_f5_inserts_telegram_one_second_old},
     {"inject_f6_masquerade_is_valid_for_press2", inject_f6_masquerade_is_valid_for_press2},
     {"inject_f7_wrong_address_is_io_b_for_a", inject_f7_wrong_address_is_io_b_for_a},
+    {"inject_f7_io_b_keeps_b_and_copies_to_a", inject_f7_io_b_keeps_b_and_copies_to_a},
+    {"inject_f11_shift_ends_and_catches_up", inject_f11_shift_ends_and_catches_up},
     {"inject_f8_hold_releases_in_order", inject_f8_hold_releases_in_order},
     {"inject_f9_benign_delay_is_8_ms", inject_f9_benign_delay_is_8_ms},
     {"operator O1 two_hand_start_and_hold", op_o1_two_hand_start_and_hold},

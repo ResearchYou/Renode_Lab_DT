@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -365,8 +366,8 @@ def allowed_stop_causes(seg: Segment) -> list[tuple[int, int, str]]:
                 add(round(ev["t_s"] * 1_000_000), 50_000, 400_000, eid)
             elif eid == "V1":
                 # V1's stuck switch is seen when the valve next commands off (end of DWELL),
-                # so the lockout stop can land up to ~1.2 s after the plan time.
-                add(round(ev["t_s"] * 1_000_000), 100_000, 1_200_000, eid)
+                # so the lockout stop can land up to ~1.5 s after the plan time.
+                add(round(ev["t_s"] * 1_000_000), 100_000, 1_500_000, eid)
     else:
         for t in evt_times(seg, "stuck", state="on"):
             add(t, 50_000, 450_000, "stuck input")
@@ -1469,7 +1470,12 @@ def main(argv: list[str] | None = None) -> int:
     # the participant's own progress beside the raw score. Same list as scenario.yaml.
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE)
-    results.run_info(logs=str(logs_dir), segments="P,N,E")
+    seed_text = os.environ.get("PG_SEED", "").strip()
+    seed = int(seed_text) if seed_text.isdigit() else None
+    run_info = {"logs": str(logs_dir), "segments": "P,N,E"}
+    if seed is not None:
+        run_info["seed"] = seed
+    results.run_info(**run_info)
     results.build(logs_dir.is_dir(), log_path=None)
     metrics: dict[str, Any] = {}
     for check_id in CHECK_ORDER:
@@ -1501,7 +1507,23 @@ def main(argv: list[str] | None = None) -> int:
             path = seg.dump / f"{node}.log"
             if path.is_file():
                 results.log(f"{cname} {node}", path)
-    return results.write(output_dir)
+    return write_results(results, output_dir, seed)
+
+
+def write_results(results: Results, output_dir: Path, seed: int | None) -> int:
+    """Write results.json/report.html and put the replay seed in the report header."""
+    rc = results.write(output_dir)
+    if seed is not None:
+        path = Path(output_dir) / "report.html"
+        if path.is_file():
+            html = path.read_text(encoding="utf-8")
+            line = (f'<p class="meta">Seed: <strong>{seed}</strong> '
+                    f'(replay with <code>PG_SEED={seed}</code>)</p>')
+            anchor = '<p class="meta">Generated '
+            if "PG_SEED=" not in html and anchor in html:
+                html = html.replace(anchor, line + "\n" + anchor, 1)
+                path.write_text(html, encoding="utf-8")
+    return rc
 
 
 if __name__ == "__main__":

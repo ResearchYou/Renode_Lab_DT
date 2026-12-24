@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # PressGuard entrypoint: build the participant channel firmware in /workspace/firmware, run
-# the three Renode segments P, N and E serially with seed PG_SEED (default 1), validate the
-# trusted logs, and write /workspace/output/results.json and report.html.
+# the three Renode segments P, N and E serially with seed PG_SEED (drawn from /dev/urandom
+# when unset and printed in the first run-log line and report header), validate the trusted
+# logs, and write /workspace/output/results.json and report.html.
 #
 # Exits 0 only when all 15 checks pass. A firmware that does not compile writes results.json
 # with build.ok=false and report.html with the compiler errors, and fails without Renode.
@@ -12,9 +13,15 @@ SEED_DIR=/workspace/firmware_seed
 TRUSTED=/workspace/trusted
 OUT=/workspace/output
 WORK=/tmp/pg
-SEED="${PG_SEED:-1}"
+SEED="${PG_SEED:-}"
+if [ -z "$SEED" ]; then
+    SEED=$(( ( $(od -An -N4 -tu4 /dev/urandom) % 2147483647 ) + 1 ))
+fi
+export PG_SEED="$SEED"
 STAGE_ROOT=/tmp/pg-stage
 RUN_LOG=/tmp/pg-run.log
+
+echo "PG_SEED=$SEED"
 
 mkdir -p "$OUT"
 rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/build.log" "$RUN_LOG"
