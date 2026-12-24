@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      args:
+        PG_LEVEL: ${PG_LEVEL:-2}
       network: host
     dns:
       - 8.8.8.8
@@ -21,6 +23,8 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      args:
+        PG_LEVEL: ${PG_LEVEL:-2}
       network: host
     dns:
       - 8.8.8.8
@@ -40,6 +44,8 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.ide
+      args:
+        PG_LEVEL: ${PG_LEVEL:-2}
       network: host
     userns_mode: host
     security_opt:
