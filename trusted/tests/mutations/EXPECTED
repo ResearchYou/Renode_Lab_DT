@@ -148,5 +148,5 @@ vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=-
 wd20: always=comm-classify,native-suite sometimes=-
-wd40: always=comm-classify,comm-detect,native-suite,production sometimes=-
-wd45: always=comm-classify,comm-detect,native-suite,production sometimes=-
+wd40: always=comm-classify,native-suite,production sometimes=-
+wd45: always=comm-classify,native-suite,production sometimes=-

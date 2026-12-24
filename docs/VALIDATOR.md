@@ -74,8 +74,8 @@ value in its detail:
   nothing; recovery `O1` starts at 13.75 s (after O7)
   and 28.65 s (after A1) return the ram to TDC, and O2 keeps the hands up 50 ms after its reset
   edge so the channel sees them released before its restart; the O8 stroke is at 19.0 s and
-  the last normal stroke at 23.6 s; `H1` commands are at 6.3, 15.3 and 22.5 s, at least 0.4 s
-  from every operator plan time (START is at 6.3 s with the ram IDLE at TDC).
+  the last normal stroke at 23.6 s; `H1` commands are drawn from 6.45-6.75 s (START), 14.8-16.4 s
+  and 21.9-23.3 s, when the ram rests at TDC.
 - N (30 virtual s, V1 drawn in 25.5-26.5 s, while B's down valve is still commanded on): a
   recovery-only `AUTO` at 21.5 s resets and returns the ram to TDC without a closing stroke,
   so `C1` at 24.6 s starts a closing stroke on every seed; `F10` holds one INPUT connection
@@ -114,23 +114,12 @@ value in its detail:
   drops the frame and reports a `sequence` gap on the next accepted OUTPUT.
 - `input-discrepancy`: D1/D2 drawn discrepancy pulses and the R1 reset-edge condition.
 - `channel-loss`: C1/F11 no-conflict probe and a 45 ms bound on the other channel's off time
-  after an INPUT-side F conflict (reference ~32 ms; cross-monitor limit 40 ms takes >45 ms).
+  after an INPUT-side F conflict (reference up to 34 ms).
 
 ## Known limits
 
-- `channel-loss` still uses the X1 plan time as B's last crosslink frame (n2 has no crosslink
-  visibility); in seed 1 A's valve is already off from E3 at X1, so the X1 A-valve sub-condition
-  is trivially met. The C1/F11 probe in N and the F-conflict 45 ms bound now exercise the
-  cross-monitor conflict and off timing with both channels active.
-- O3/O4 may be skipped in a seed (`no_mute_zone_closing`, `no_up_stroke`) and pass as skipped
-  with a reason; O8 is now exercised in P (a recovery O1 returns the ram to TDC before the
-  closing stroke O8 needs).
-- F7: `pg_inject.c`'s `f7_wrong_addr` sets dst=A on the frames of the connection named in the
-  plan; on `conn=IO->A` that is a no-op and no channel reports an error. On `IO->B` the frame
-  reaches A with the wrong connection CRC (crc fault on A); on `A->IO`/`B->IO` the plant drops
-  the OUTPUT frame and reports a sequence error on its next accepted OUTPUT. `comm-classify`
-  and `comm-detect` treat `IO->A` as the no-op and expect `sequence` for the OUTPUT cases; the
-  unit fixture uses `conn=IO->B` for an effective crc fault.
+- `channel-loss` uses the X1 plan time as B's last crosslink frame (n2 does not see the crosslink).
+- F7 is always on `IO->B`: the frame reaches A with the wrong connection id, a crc fault on A.
 - F10's gap is two telegram periods plus the drawn hold (`hold_ms + 8`), because the previous
   telegram arrived one 8 ms period earlier; the drawn `hold_ms` and the measured gap are both
   in the failure detail. Outside holds are drawn 28-30 ms (gap 36-38 ms) so the 4 ms scan plus

@@ -5,9 +5,9 @@
 #     trusted/tools/run_segments.sh SEED            # the three Renode processes start together
 #     trusted/tools/run_segments.sh SEED --serial   # the same three, one after another
 #
-# P: 25 virtual s, n2 + fake channel n0 + hmi n4 on cellnet (no n3), H1 table in n4, no F table.
+# P: 36 virtual s, n2 + channels n0 and n1 + hmi n4 on cellnet (no n3), H1 table in n4, no F table.
 # N: 30 virtual s (V1 is in 25.5-26.5 s), as run_net.sh plus n4 with an empty table.
-# E: 20 virtual s, n2 + fake channel n0 only, no tables.
+# E: 20 virtual s, n2 + channels n0 and n1, no tables; n1 is halted at X1.
 # CH_DIR=<app dir> (ps-03e): build that Zephyr app instead of fake_ch and run its ELF as n0 and
 # n1 (channel A and B), every segment as above; without CH_DIR the run is unchanged.
 # Each segment's work dir is $PG_WORK/<seg> (default /tmp/pg/<seg>), its logs $PG_WORK/<seg>/dump.
