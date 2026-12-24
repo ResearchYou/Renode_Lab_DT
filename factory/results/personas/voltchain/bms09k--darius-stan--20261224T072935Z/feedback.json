@@ -1,0 +1,37 @@
+{
+  "persona_id": "darius-stan",
+  "finished": false,
+  "minutes_spent": 240,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 5,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "C pointers and big-endian record/header bytes; frame_parse kept returning CRC error because I included the CRC byte in the CRC range", "minutes": 25, "resolved_by": "check output and rereading chain.h"},
+    {"what": "understanding that the charge limit is a latch that only goes down until 0 A, then re-arms at 12 A", "minutes": 20, "resolved_by": "reading test_proto.c charge latch tests"},
+    {"what": "the whole bms.c glue (startup, precharge state machine, 100 ms snapshot/read slot, F4/F5/F6/F9 handling) was way too much to wire up in C before time ran out", "minutes": 90, "resolved_by": "not resolved, just ran out of time"}
+  ],
+  "confusing_terms": [
+    "precharge / inrush / contactor states",
+    "SNAPSHOT vs READ_ALL and seq staleness",
+    "hop timeout and retries per module address",
+    "pack minutes vs virtual seconds",
+    "C types like int16_t, uint16_t, const uint8_t * and '->'"
+  ],
+  "best_moment": "When the whole chain section went green after fixing one off-by-one in frame_parse, it felt like getting AC on a Codeforces problem.",
+  "worst_moment": "Realizing bms.c had a whole non-blocking precharge state machine and fault timing to write in C after spending most of my time on the pure functions the host tests cover.",
+  "suggestions": [
+    "Give a tiny Python-like byte table or worked example for the frame CRC so beginners don't have to decode bit shifts in C.",
+    "The starter run / twin report should be the very first thing shown in the problem, the 250 lines of spec before any I/O example is too much.",
+    "Split bms.c into smaller TODO functions with a minimal fake UART harness so the host tests also check startup/measure instead of only proto.c."
+  ],
+  "quote": "It's like a battery firmware contest problem: the pure-logic part checks fast and feels nice, but the C hardware glue is a lot if you've never touched firmware."
+}

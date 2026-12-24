@@ -1,0 +1,43 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 197,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 3, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Balancing around the rest/drive boundary: the validator rejected the mask-0 cancel frame during discharge, and resending identical masks broke the TRUTH replay in module 4 temperature. Also cell 13 had to actually bleed inside the 13-16 s rest window.",
+      "minutes": 45,
+      "resolved_by": "hint 11 plus twin log debugging"
+    },
+    {
+      "what": "Precharge timeout race at 1.0 s: pack voltage is only known from the first measurement slot at the same moment the 400 ms F6 timeout expires, so I had to defer the timeout while pack_10mv is 0.",
+      "minutes": 10,
+      "resolved_by": "reading the problem statement and reasoning about the schedule"
+    }
+  ],
+  "confusing_terms": [
+    "balancing failure detail 'module 2 balance 0x0 during discharge' (it reports the cancel mask, not the previous active mask)",
+    "validator gate 'replay differs from the logged TRUTH' (very sensitive to balance-command timing and 0.1 degC truncation)",
+    "duration 10 in SET_BALANCE described as '0.1 pack minutes' versus 'one virtual second'"
+  ],
+  "best_moment": "Seeing all 15 checks pass at 29/29 after the last balancing fix.",
+  "worst_moment": "The repeated TRUTH replay mismatch in module 4 temperature from extra balance commands; it took several runs to isolate and the message did not explain the replay model.",
+  "suggestions": [
+    "Make the balance check report the previous active mask and the exact time interval considered bleeding.",
+    "Document the pack-physics replay assumptions, especially whether repeated SET_BALANCE frames extend the bleed duration.",
+    "Clarify that the precharge timeout should be armed only once pack voltage is known (or provide pack voltage before 0.6 s).",
+    "Explain whether a mask-0 cancel is allowed while true current is in discharge, and if not, how the BMU is expected to time it before the load step."
+  ],
+  "quote": "It is a solid embedded protocol and safety lab; the balancing/validator edge cases are fussier than real hardware and will need a TA walkthrough."
+}

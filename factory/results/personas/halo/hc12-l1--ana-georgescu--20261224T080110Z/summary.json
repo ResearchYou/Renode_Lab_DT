@@ -1,0 +1,119 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc12-l1--ana-georgescu--20261224T080110Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/halo:hc12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 113,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 828856,
+        "output": 10255,
+        "reasoning": 8794
+      },
+      "wall_seconds": 534.1,
+      "launcher_exit": 0
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-24T08:01:59Z",
+      "wall_seconds": 250.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 99.596,
+      "memory_peak_bytes": 1740935168,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-24T08:06:59Z",
+      "wall_seconds": 161.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 96.101,
+      "memory_peak_bytes": 1770528768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "tokens_total": {
+    "input": 828856,
+    "output": 10255,
+    "reasoning": 8794
+  },
+  "wall_seconds": 534.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Separating the permanent ~10.6 ms HK lag after the CAL stall from the lock hold itself; the sync_tick max-1 semaphore drained one frame per wake and kept the queue one frame behind. Spotted by reading bus_sched.c and incident b1-cal, no hint needed.",
+        "minutes": 5,
+        "resolved_by": "reading bus_sched.c and problem/incidents/b1-cal.txt"
+      }
+    ],
+    "confusing_terms": [
+      "Level 1 workspace still includes the level 2 incident file b2-dump.txt and b3-uplink.txt; not harmful, but I had to check LEVEL.md to know which faults were in scope.",
+      "The report's per-window names (e.g. dump-7.0) appear in level 1 even when DUMP_LOG is not in the plan."
+    ],
+    "best_moment": "Seeing the CAL windows stay at ~0.57 ms and the whole run go 11/11 on the second try after shrinking the critical section and fixing the SYNC queue drain.",
+    "worst_moment": "Noticing the science pass 2 max latency is 1.59 ms against a 1.8 ms limit, dominated by the 1030-byte SCI frame being parsed and bitwise-CRC'd inside the UART RX ISR, which leaves students very little margin and is not how a real driver would be written.",
+    "suggestions": [
+      "Make the starter's UART RX path use DMA or a ring buffer instead of parsing 1 KB frames with a bitwise CRC inside the ISR, or widen the max-latency limit to reflect emulator overhead.",
+      "Reduce the ~0.6 ms baseline HK latency from uart_poll_out in Renode so the 1.0 ms p99 budget reflects real hardware margins.",
+      "Put one DUMP_LOG in the level 1 plan so students hit the info_lock/log_lock ordering and ISR-mutex faults instead of only the CAL and HK latency faults.",
+      "Drop the level 2 incident extracts from the level 1 workspace or label them clearly as level 2 only.",
+      "Mention in the hints or task statement that HK normal latency in the twin is ~0.6 ms and that fixing the lock alone still leaves a 10.6 ms lag from the SYNC queue."
+    ],
+    "quote": "Solid Zephyr RTOS exercise with realistic priority-inversion and queue-lag bugs, but the twin's UART polling and ISR parsing eat most of the latency budget and would not look like this on real hardware."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

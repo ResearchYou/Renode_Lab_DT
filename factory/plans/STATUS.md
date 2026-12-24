@@ -65,7 +65,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
-| vg03 VanGate: four unexercised requirements, lost frame, UDS tester and server | FEP | `ce77c3f3-d7ed-4adb-b949-60706a6b3949` | 05:58 | 230 min, 110 runs (one run at a time until 07:30) | `w11-vg03.txt`, `~/lab-reports/20261224/vg03.md` |
 | ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
 | sp10 SkyPatch: grader repairs from the sp09 review (airtime limit per image, false OFFER size removed, bad image runs the health gate), cut-point sweep, 13-mutant matrix | FEP | `5afae158-c74c-4931-9649-42869b98109f` | 08:50 | 10:40, 60 runs (two at a time, 2 GiB) | `w13-sp10.txt`, `~/lab-reports/20261224/sp10.md` |
 | qd06 UnderDeck: matrix survivors, mass drawn per run, numbers in host-suite failures (P1-P3 from persona round 1) | FEP | `1efccfcf-0ee7-4ba0-a6a1-0659f02da11b` | 06:38 | 230 min or 10:40, 170 runs (two at a time) | `w11-qd06.txt` + `w11-qd06-add.txt`, `~/lab-reports/20261224/qd06.md` |
@@ -74,6 +73,10 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
 runs (`~/lab-runs/sp09rv/`); `skypatch/recovered` is pushed at a82a80a. The winter passes 8
 of 11 without the raider. Next after sp10: sp11 (raider), then the starter split.
+
+vg03 (VanGate stimuli, lost frame, UDS) reported 09:55 and was accepted 10:10 after seven
+reviewer runs (`~/lab-runs/vg03rv/`); `stm32f4-multi/can-body-gateway` is pushed at 84eed7f.
+Next: vg04, the scenario image.
 
 Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
 (`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is
