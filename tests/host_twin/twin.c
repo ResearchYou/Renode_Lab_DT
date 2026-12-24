@@ -1,0 +1,244 @@
+/* Host twin of the AquaLine bench: the participant's PLC sources and the trusted field node,
+ * compiled natively, on one simulated RS-485 bus and one virtual clock.
+ *
+ *     twin PLC.so NODE1.so .. NODE5.so OUT_DIR SECONDS FAULT_MASK PHASE_MS
+ *
+ * Every machine is a coroutine that runs until it sleeps. Sleeping follows Zephyr's tick rule
+ * (2 kHz, ceil(us / tick) + 1 ticks, wake on a tick edge), a byte reaches the other machines
+ * BYTE_DELAY_US after it was sent (Renode hands back-to-back bytes over at one instant), and
+ * code takes no time. The result is the n0.log .. n5.log of a Renode run, for plc_report.py.
+ * It is a prediction: only a Renode run is evidence.
+ */
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <ucontext.h>
+
+#include <zephyr/device.h>
+#include <zephyr/drivers/uart.h>
+
+#define MACHINES 6
+#define TICK_US 500u
+#define BYTE_DELAY_US 4u
+#define NODE_LATE_US 1600u
+#define STACK_BYTES (1024u * 1024u)
+#define FIFO_LEN 4096u
+#define WIRE_LEN 65536u
+#define ROLE_ADDR 0x080FC000u
+#define PAGE 4096u
+
+struct machine {
+    ucontext_t ctx;
+    int (*entry)(void);
+    uint64_t wake_us, late_us;
+    uart_irq_callback_user_data_t isr;
+    void *user;
+    uint8_t fifo[FIFO_LEN];
+    unsigned head, used;
+    FILE *log;
+    int done;
+};
+
+struct wire_byte {
+    uint64_t at_us;
+    uint8_t from, byte;
+};
+
+const struct device twin_usart3 = {0};
+static struct machine machines[MACHINES];
+static struct wire_byte wire[WIRE_LEN];
+static unsigned wire_head, wire_used;
+static ucontext_t scheduler;
+static int current;
+static uint64_t clock_us;
+
+uint64_t twin_now_us(void)
+{
+    return clock_us - machines[current].late_us;
+}
+
+void twin_sleep_us(uint64_t us)
+{
+    struct machine *m = &machines[current];
+    uint64_t local = clock_us - m->late_us;
+    uint64_t ticks = (us + TICK_US - 1u) / TICK_US + 1u;
+
+    m->wake_us = (local / TICK_US + ticks) * TICK_US + m->late_us;
+    swapcontext(&m->ctx, &scheduler);
+}
+
+void twin_vprintk(const char *fmt, va_list args)
+{
+    vfprintf(machines[current].log, fmt, args);
+}
+
+void twin_printk(const char *fmt, ...)
+{
+    va_list args;
+
+    va_start(args, fmt);
+    twin_vprintk(fmt, args);
+    va_end(args);
+}
+
+int uart_irq_callback_user_data_set(const struct device *dev, uart_irq_callback_user_data_t cb, void *user)
+{
+    (void)dev;
+    machines[current].isr = cb;
+    machines[current].user = user;
+    return 0;
+}
+
+void uart_irq_rx_enable(const struct device *dev)
+{
+    (void)dev;
+}
+
+int uart_irq_update(const struct device *dev)
+{
+    (void)dev;
+    return 1;
+}
+
+int uart_irq_rx_ready(const struct device *dev)
+{
+    (void)dev;
+    return machines[current].used > 0u;
+}
+
+int uart_fifo_read(const struct device *dev, uint8_t *buf, int len)
+{
+    struct machine *m = &machines[current];
+    int n = 0;
+
+    (void)dev;
+    while (n < len && m->used > 0u) {
+        buf[n++] = m->fifo[m->head];
+        m->head = (m->head + 1u) % FIFO_LEN;
+        m->used--;
+    }
+    return n;
+}
+
+void uart_poll_out(const struct device *dev, unsigned char byte)
+{
+    (void)dev;
+    if (wire_used == WIRE_LEN) {
+        fprintf(stderr, "twin: wire full\n");
+        exit(2);
+    }
+    wire[(wire_head + wire_used) % WIRE_LEN] =
+        (struct wire_byte){clock_us + BYTE_DELAY_US, (uint8_t)current, byte};
+    wire_used++;
+}
+
+static void deliver(void)
+{
+    uint64_t at = wire[wire_head].at_us;
+
+    clock_us = at;
+    while (wire_used > 0u && wire[wire_head].at_us == at) {
+        struct wire_byte b = wire[wire_head];
+
+        wire_head = (wire_head + 1u) % WIRE_LEN;
+        wire_used--;
+        for (int i = 0; i < MACHINES; i++) {
+            struct machine *m = &machines[i];
+
+            if (i == b.from || m->isr == NULL || m->used == FIFO_LEN) {
+                continue;
+            }
+            m->fifo[(m->head + m->used) % FIFO_LEN] = b.byte;
+            m->used++;
+        }
+    }
+    for (int i = 0; i < MACHINES; i++) {
+        if (machines[i].isr != NULL && machines[i].used > 0u) {
+            current = i;
+            machines[i].isr(&twin_usart3, machines[i].user);
+        }
+    }
+}
+
+static void run_machine(void)
+{
+    machines[current].entry();
+    machines[current].done = 1;
+    swapcontext(&machines[current].ctx, &scheduler);
+}
+
+int main(int argc, char **argv)
+{
+    if (argc != MACHINES + 5) {
+        fprintf(stderr, "usage: twin PLC.so NODE1.so .. NODE5.so OUT_DIR SECONDS FAULT_MASK PHASE_MS\n");
+        return 2;
+    }
+    const char *out = argv[MACHINES + 1];
+    uint64_t end_us = (uint64_t)(atof(argv[MACHINES + 2]) * 1e6);
+    uint32_t faults = (uint32_t)strtoul(argv[MACHINES + 3], NULL, 0);
+    uint32_t phase = (uint32_t)strtoul(argv[MACHINES + 4], NULL, 0);
+    void *role = mmap((void *)(uintptr_t)(ROLE_ADDR & ~(PAGE - 1u)), PAGE, PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+
+    if (role == MAP_FAILED) {
+        perror("twin: role word page");
+        return 2;
+    }
+    for (int i = 0; i < MACHINES; i++) {
+        struct machine *m = &machines[i];
+        void *lib = dlopen(argv[1 + i], RTLD_NOW | RTLD_LOCAL);
+        char path[4096];
+
+        if (lib == NULL) {
+            fprintf(stderr, "twin: %s\n", dlerror());
+            return 2;
+        }
+        m->entry = (int (*)(void))dlsym(lib, "machine_main");
+        snprintf(path, sizeof(path), "%s/n%d.log", out, i);
+        m->log = fopen(path, "w");
+        if (m->entry == NULL || m->log == NULL) {
+            fprintf(stderr, "twin: cannot start machine %d\n", i);
+            return 2;
+        }
+        /* In the recorded Renode runs the PLC's clock is about 1.6 ms ahead of the nodes'. */
+        m->wake_us = i == 0 ? 0u : NODE_LATE_US - (uint64_t)i * 20u;
+        m->late_us = m->wake_us;
+        getcontext(&m->ctx);
+        m->ctx.uc_stack.ss_sp = malloc(STACK_BYTES);
+        m->ctx.uc_stack.ss_size = STACK_BYTES;
+        makecontext(&m->ctx, run_machine, 0);
+    }
+    while (clock_us < end_us) {
+        int next = -1;
+
+        for (int i = 0; i < MACHINES; i++) {
+            if (!machines[i].done && (next < 0 || machines[i].wake_us < machines[next].wake_us)) {
+                next = i;
+            }
+        }
+        if (wire_used > 0u && (next < 0 || wire[wire_head].at_us <= machines[next].wake_us)) {
+            deliver();
+            continue;
+        }
+        if (next < 0) {
+            break;
+        }
+        if (machines[next].wake_us > clock_us) {
+            clock_us = machines[next].wake_us;
+        }
+        current = next;
+        if (next > 0) {
+            *(volatile uint32_t *)(uintptr_t)ROLE_ADDR = (uint32_t)next | (faults << 8) | (phase << 16);
+        }
+        swapcontext(&scheduler, &machines[next].ctx);
+    }
+    for (int i = 0; i < MACHINES; i++) {
+        fclose(machines[i].log);
+    }
+    return 0;
+}
