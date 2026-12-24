@@ -11,6 +11,7 @@
 #include "crossmon.h"
 #include "pg_codec.h"
 #include "pressguard.h"
+#include "rpc.h"
 #include "twohand.h"
 #include "valvemon.h"
 
@@ -20,12 +21,17 @@ static int g_pass;
 void gate_check_exv(const char *name, bool ok, const char *expr, const char *file, int line,
                     const char *fmt, ...)
 {
-    if (ok) {
+    const char *broken = pg_rpc_broken();
+    if (ok && broken == NULL) {
         g_pass++;
         printf("PASS %s\n", name);
         return;
     }
     g_fail++;
+    if (broken != NULL) {
+        printf("FAIL %s: %s\n", name, broken);
+        return;
+    }
     printf("FAIL %s file=%s:%d expr=%s", name, file, line, expr);
     if (fmt != NULL && fmt[0] != '\0') {
         va_list ap;
@@ -287,16 +293,12 @@ static void test_crossmon_resync(void)
            "first=%d next=%d", (int)lost, (int)next);
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
-    if (argc != 2) {
-        fprintf(stderr, "usage: %s NONCE\n", argv[0]);
-        return 2;
-    }
     test_twohand();
     test_valvemon();
     test_crossmon_resync();
     test_crossmon();
-    printf("SUMMARY nonce=%s pass=%d fail=%d\n", argv[1], g_pass, g_fail);
+    printf("SUMMARY pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }
