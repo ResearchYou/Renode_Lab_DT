@@ -13,10 +13,10 @@ the full record is `registry.json`, the verdicts are in `GATE.md`.
 | GhostTag | `ghosttag/recovered` | `c7ca7df` | 10 | none | 349 | 9 | 17 (7 host_only, 10 killed) |
 | HALO | `halo/recovered` | `337f882` | 11 | 7 | L1: 117, L2: 117 | 15 | 17 (L2: 16 killed, 1 survives) |
 | PressGuard | `ps/recovered` | `1de1dad` | 15 | L1: 9, L2: 2 | L1: 153, L2: 866 | 24 | 33 (L1: 9 killed, 24 not_applicable; L2: 1 host_only, 32 killed) |
-| UnderDeck | `stm32f4/quad-altitude-hold` | `7c11d1d` | 14 | L1: 4, L2: 4 | L1: 137, L2: 375 | 24 | 27 (L1: 1 host_only, 10 killed, 14 not_applicable, 2 survives; L2: 1 host_only, 22 killed, 4 survives) |
+| UnderDeck | `stm32f4/quad-altitude-hold` | `66cdd4c` | 14 | L1: 4, L2: 4 | L1: 137, L2: 375 | 24 | 27 (L1: 1 host_only, 10 killed, 14 not_applicable, 2 survives; L2: 1 host_only, 22 killed, 4 survives) |
 | QuakeNet | `quakenet/recovered` | `09be3d5` | 6 | none | 208 | 9 | 0 patches, no EXPECTED |
-| SkyPatch | `skypatch/recovered` | `758dc89` | no `scenario.yaml` | none | n/a | n/a | 19 (13 killed, 3 not_run, 2 sometimes, 1 survives) |
-| VanGate | `stm32f4-multi/can-body-gateway` | `7f0b775` | 13 | 1 | L1: 139, L2: 875 | 24 | 45 (L1: 1 host_only, 35 killed, 9 not_applicable; L2: 1 host_only, 44 killed) |
+| SkyPatch | `skypatch/recovered` | `a70d9ce` | no `scenario.yaml` | none | n/a | n/a | 19 (13 killed, 3 not_run, 2 sometimes, 1 survives) |
+| VanGate | `stm32f4-multi/can-body-gateway` | `a4c1afa` | 13 | 1 | L1: 139, L2: 875 | 24 | 45 (L1: 1 host_only, 35 killed, 9 not_applicable; L2: 1 host_only, 44 killed) |
 | YubiKey | `yubikey/recovered` | `22c6f64` | 31 | none | 59 | 8 | 22 (22 killed) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
