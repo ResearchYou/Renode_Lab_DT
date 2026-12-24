@@ -1,0 +1,1820 @@
+{
+ "schema": "lab.registry/1",
+ "scenarios": [
+  {
+   "name": "aqualine",
+   "title": "AquaLine",
+   "worktree": "aqualine",
+   "image": "aqualine",
+   "persona_images": [
+    "aql15"
+   ],
+   "rounds": [
+    {
+     "tag": "aql10",
+     "level": null,
+     "last_started": "20261223T113817Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 74.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "aql13c",
+     "level": null,
+     "last_started": "20261224T044019Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 68.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "aql15",
+     "level": null,
+     "last_started": "20261224T175105Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 51.7,
+     "minutes_known": 6,
+     "mean_sus": 75.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    }
+   ],
+   "error": null,
+   "branch": "aqualine/recovered",
+   "commit": "e217f1de874616e4d89142b1669d34421bf1930d",
+   "manifest": {
+    "present": true,
+    "id": "aqualine",
+    "levels": [],
+    "checks": [
+     "native-tests",
+     "build",
+     "crc-valid",
+     "poll-coverage",
+     "register-map",
+     "hmi-heartbeat",
+     "frame-gap",
+     "poll-period",
+     "response-timeout",
+     "corrupt-frame-rejected",
+     "offline-detected",
+     "busy-retry",
+     "noise-resync",
+     "bus-utilization",
+     "scada-mirror",
+     "level-band",
+     "chlorine-band",
+     "dose-response",
+     "turbidity-interlock",
+     "failsafe-dose",
+     "alarm-word",
+     "pump-cycling",
+     "dose-clamp",
+     "dose-antiwindup",
+     "pump-overtemp",
+     "level-invalid-hold",
+     "interlock-invalid"
+    ],
+    "check_variants": {
+     "checks_core": [
+      "native-tests",
+      "build",
+      "crc-valid",
+      "poll-coverage",
+      "register-map",
+      "hmi-heartbeat",
+      "frame-gap",
+      "poll-period",
+      "response-timeout",
+      "offline-detected",
+      "bus-utilization",
+      "scada-mirror",
+      "level-band",
+      "chlorine-band",
+      "dose-response",
+      "turbidity-interlock",
+      "failsafe-dose",
+      "alarm-word",
+      "pump-cycling"
+     ]
+    },
+    "baseline": [
+     "native-tests",
+     "build",
+     "crc-valid",
+     "poll-coverage",
+     "register-map",
+     "hmi-heartbeat",
+     "frame-gap",
+     "poll-period",
+     "response-timeout",
+     "corrupt-frame-rejected",
+     "offline-detected",
+     "busy-retry",
+     "noise-resync",
+     "bus-utilization",
+     "scada-mirror",
+     "pump-cycling",
+     "dose-antiwindup",
+     "pump-overtemp"
+    ]
+   },
+   "size": [
+    {
+     "level": null,
+     "typed": 131,
+     "files": {
+      "src/control.c": 120,
+      "src/control.h": 2,
+      "src/modbus.c": 3,
+      "src/modbus.h": 2,
+      "src/sched.c": 1,
+      "src/sched.h": 2,
+      "src/transact.h": 1
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 8,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 25,
+    "mutants": 25,
+    "counts": {
+     "all": {
+      "killed": 24,
+      "survives": 1
+     }
+    },
+    "classes": {},
+    "unexcused": [
+     {
+      "name": "level_no_hysteresis",
+      "level": null,
+      "verdict": "survives",
+      "class": null
+     }
+    ],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "aql10",
+     "aql13c",
+     "aql15"
+    ],
+    "tree_docs": [
+     "aql08a",
+     "aql08a-goal",
+     "aql08b",
+     "aql09",
+     "aql09b",
+     "aql10",
+     "aql11",
+     "aql13",
+     "aql14",
+     "aql15"
+    ],
+    "recovered_runs": [
+     "r1",
+     "r2"
+    ]
+   }
+  },
+  {
+   "name": "voltchain",
+   "title": "VoltChain",
+   "worktree": "bms",
+   "image": "bms",
+   "persona_images": [
+    "bms09k"
+   ],
+   "rounds": [
+    {
+     "tag": "bms09k",
+     "level": null,
+     "last_started": "20261224T075654Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 47.1,
+     "hints_taken": 3,
+     "sessions_with_hints": 3,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    }
+   ],
+   "error": null,
+   "branch": "bms/recovered",
+   "commit": "4af235c1d3d38fb62487eacf4c27a0b4c7884422",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-multi-bms-daisy-chain",
+    "levels": [],
+    "checks": [
+     "chain-crc",
+     "auto-address",
+     "measure-rate",
+     "snapshot-sync",
+     "limits-rate",
+     "precharge",
+     "comms-loss",
+     "bad-record",
+     "contactor-under-load",
+     "chain-utilization",
+     "charge-taper",
+     "undervoltage",
+     "thermal",
+     "soc-accuracy",
+     "balancing"
+    ],
+    "check_variants": {},
+    "baseline": [
+     "chain-crc",
+     "contactor-under-load",
+     "undervoltage"
+    ]
+   },
+   "size": [
+    {
+     "level": null,
+     "typed": 553,
+     "files": {
+      "src/bms.c": 248,
+      "src/chain.c": 97,
+      "src/proto.c": 208
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 11,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 16,
+    "mutants": 16,
+    "counts": {
+     "all": {
+      "killed": 16
+     }
+    },
+    "classes": {},
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/lab_results.py:155"
+    ],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "bms09k"
+    ],
+    "tree_docs": [
+     "bms07",
+     "bms09i"
+    ],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "ghosttag",
+   "title": "GhostTag",
+   "worktree": "ghosttag",
+   "image": "ghosttag",
+   "persona_images": [
+    "gt20"
+   ],
+   "rounds": [
+    {
+     "tag": "nrf52840-swarm-ghosttag-apocalypse",
+     "level": null,
+     "last_started": "20261214T005843Z",
+     "sessions": 11,
+     "personas": 5,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 38.0,
+     "hints_taken": 6,
+     "sessions_with_hints": 3,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "r3fix",
+     "level": null,
+     "last_started": "20261214T020715Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 39.5,
+     "hints_taken": 8,
+     "sessions_with_hints": 4,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "r4fix2",
+     "level": null,
+     "last_started": "20261214T051653Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 55.0,
+     "hints_taken": 17,
+     "sessions_with_hints": 5,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "r5fix3",
+     "level": null,
+     "last_started": "20261214T085020Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 50.5,
+     "hints_taken": 6,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "r6fix",
+     "level": null,
+     "last_started": "20261214T104349Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 57.0,
+     "hints_taken": 3,
+     "sessions_with_hints": 2,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "r7fix",
+     "level": null,
+     "last_started": "20261215T064236Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 66.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "gt17",
+     "level": null,
+     "last_started": "20261223T110306Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 70.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "gt18",
+     "level": null,
+     "last_started": "20261223T123859Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 71.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "gt19",
+     "level": null,
+     "last_started": "20261224T130347Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 195.4,
+     "minutes_known": 5,
+     "mean_sus": 77.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "gt20",
+     "level": null,
+     "last_started": "20261224T211259Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 164.6,
+     "minutes_known": 5,
+     "mean_sus": 75.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    }
+   ],
+   "error": null,
+   "branch": "ghosttag/recovered",
+   "commit": "c7ca7dfbc80dde3b5b8570b4985d7d9c6f5e33bc",
+   "manifest": {
+    "present": true,
+    "id": "nrf52840-swarm-ghosttag-apocalypse",
+    "levels": [],
+    "checks": [
+     "protocol_persistence_and_endurance_suite",
+     "all_observer_gateways_boot",
+     "entire_authorized_fleet_is_discoverable",
+     "every_stable_identity_rotates_on_air",
+     "unregistered_clone_traffic_is_rejected",
+     "captured_authorized_traffic_is_rejected_as_replay",
+     "power_cut_recovery_never_reuses_a_ratchet_epoch",
+     "flash_and_advertising_energy_stays_within_budget",
+     "one_evidence_line_of_each_kind_per_boot",
+     "no_firmware_fatal_errors"
+    ],
+    "check_variants": {},
+    "baseline": null
+   },
+   "size": [
+    {
+     "level": null,
+     "typed": 349,
+     "files": {
+      "ghost_protocol.c": 349
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 9,
+   "mutants": {
+    "expected_files": [
+     "tests/mutations/EXPECTED"
+    ],
+    "patches": 8,
+    "mutants": 17,
+    "counts": {
+     "all": {
+      "killed": 10,
+      "host_only": 7
+     }
+    },
+    "classes": {
+     "suite": [
+      "asmsyscall",
+      "ctor",
+      "ctorprio",
+      "includesecret",
+      "initarray",
+      "interpose",
+      "unkeyed_eid"
+     ]
+    },
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "arch_crypto_ratchet_domain",
+     "arch_lease_fifteen",
+     "arch_packet_eid_domain",
+     "arch_rollover_wrong_page",
+     "arch_scan_ignores_journal",
+     "arch_split_marker",
+     "arch_torn_ignored"
+    ]
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "nrf52840-swarm-ghosttag-apocalypse",
+     "r3fix",
+     "r4fix2",
+     "r5fix3",
+     "r6fix",
+     "r7fix",
+     "gt17",
+     "gt18",
+     "gt19",
+     "gt20"
+    ],
+    "tree_docs": [
+     "gt15"
+    ],
+    "recovered_runs": [
+     "gt12",
+     "gt14",
+     "r3fix",
+     "r4fix2",
+     "r5fix3",
+     "r6fix",
+     "r7fix"
+    ]
+   }
+  },
+  {
+   "name": "halo",
+   "title": "HALO",
+   "worktree": "halo",
+   "image": "halo",
+   "persona_images": [
+    "hc12-l1",
+    "hc12-l2"
+   ],
+   "rounds": [
+    {
+     "tag": "hc06-l1",
+     "level": "1",
+     "last_started": "20261223T112525Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 67.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "hc07-l2",
+     "level": "2",
+     "last_started": "20261223T120056Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 69.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "hc12-l1",
+     "level": "1",
+     "last_started": "20261224T082444Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 64.2,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "hc12-l2",
+     "level": "2",
+     "last_started": "20261224T112309Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 65.0,
+     "hints_taken": 3,
+     "sessions_with_hints": 2,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    }
+   ],
+   "error": null,
+   "branch": "halo/recovered",
+   "commit": "337f8823625e148ff1dece9af452f2ba56debded",
+   "manifest": {
+    "present": true,
+    "id": "halo",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "boot",
+     "hk-deadline",
+     "hk-latency",
+     "hk-consistent",
+     "meteo-fresh",
+     "science",
+     "uplink",
+     "dump-log",
+     "no-safe-mode",
+     "trace"
+    ],
+    "check_variants": {},
+    "baseline": [
+     "build",
+     "boot",
+     "hk-consistent",
+     "meteo-fresh",
+     "science",
+     "uplink",
+     "trace"
+    ]
+   },
+   "size": [
+    {
+     "level": "1",
+     "typed": 117,
+     "files": {
+      "include/halo.h": 2,
+      "src/bus_sched.c": 4,
+      "src/infobus.c": 10,
+      "src/log_share.h": 3,
+      "src/logbook.c": 16,
+      "src/main.c": 4,
+      "src/meteo.c": 21,
+      "src/params.c": 16,
+      "src/trace.c": 3,
+      "src/uplink.c": 38
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": "levels share this starter and reference: an upper bound for the lower level"
+    },
+    {
+     "level": "2",
+     "typed": 117,
+     "files": {
+      "include/halo.h": 2,
+      "src/bus_sched.c": 4,
+      "src/infobus.c": 10,
+      "src/log_share.h": 3,
+      "src/logbook.c": 16,
+      "src/main.c": 4,
+      "src/meteo.c": 21,
+      "src/params.c": 16,
+      "src/trace.c": 3,
+      "src/uplink.c": 38
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": "levels share this starter and reference: an upper bound for the lower level"
+    }
+   ],
+   "hints": 15,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 17,
+    "mutants": 17,
+    "counts": {
+     "2": {
+      "killed": 16,
+      "survives": 1
+     }
+    },
+    "classes": {
+     "defect": [
+      "no_lock"
+     ]
+    },
+    "unexcused": [
+     {
+      "name": "no_lock",
+      "level": "2",
+      "verdict": "survives",
+      "class": "defect"
+     }
+    ],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "hc06-l1",
+     "hc07-l2",
+     "hc12-l1",
+     "hc12-l2"
+    ],
+    "tree_docs": [
+     "hc07-l2"
+    ],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "pressguard",
+   "title": "PressGuard",
+   "worktree": "ps",
+   "image": "pressguard",
+   "persona_images": [
+    "ps10"
+   ],
+   "rounds": [
+    {
+     "tag": "ps10",
+     "level": null,
+     "last_started": "20261224T154134Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 2,
+     "passed_in_budget": 0,
+     "median_minutes_at_pass": 298.9,
+     "minutes_known": 2,
+     "mean_sus": 43.3,
+     "hints_taken": 8,
+     "sessions_with_hints": 3,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    }
+   ],
+   "error": null,
+   "branch": "ps/recovered",
+   "commit": "1de1dad23396fd3c05aca9238491523a34b151ea",
+   "manifest": {
+    "present": true,
+    "id": "pressguard",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "native-suite",
+     "boot-ready",
+     "production",
+     "curtain-stop",
+     "curtain-share",
+     "mute-and-return",
+     "two-hand",
+     "estop-reset",
+     "hmi-no-motion",
+     "comm-detect",
+     "comm-classify",
+     "comm-benign",
+     "input-discrepancy",
+     "valve-monitor",
+     "channel-loss"
+    ],
+    "check_variants": {},
+    "baseline": {
+     "1": [
+      "boot-ready",
+      "channel-loss",
+      "comm-benign",
+      "comm-classify",
+      "comm-detect",
+      "estop-reset",
+      "hmi-no-motion",
+      "input-discrepancy",
+      "mute-and-return"
+     ],
+     "2": [
+      "mute-and-return",
+      "estop-reset"
+     ]
+    }
+   },
+   "size": [
+    {
+     "level": "1",
+     "typed": 153,
+     "files": {
+      "src/crossmon.c": 74,
+      "src/twohand.c": 55,
+      "src/valvemon.c": 24
+     },
+     "test_lines": 0,
+     "starter": "firmware_l1",
+     "reference": "reference/firmware",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 866,
+     "files": {
+      "src/crossmon.c": 74,
+      "src/inputs.c": 126,
+      "src/pg_codec.c": 146,
+      "src/scan.c": 114,
+      "src/stroke.c": 252,
+      "src/supervision.c": 71,
+      "src/twohand.c": 59,
+      "src/valvemon.c": 24
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 24,
+   "mutants": {
+    "expected_files": [
+     "trusted/tests/mutations/EXPECTED"
+    ],
+    "patches": 33,
+    "mutants": 33,
+    "counts": {
+     "2": {
+      "killed": 32,
+      "host_only": 1
+     },
+     "1": {
+      "killed": 9,
+      "not_applicable": 24
+     }
+    },
+    "classes": {},
+    "unexcused": [
+     {
+      "name": "native_suite",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null
+     }
+    ],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": "docs/VALIDATOR.md has a table with an evidence column but no column saying whether the participant can write it"
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "ps10"
+    ],
+    "tree_docs": [
+     "ps07"
+    ],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "underdeck",
+   "title": "UnderDeck",
+   "worktree": "quad",
+   "image": "underdeck",
+   "persona_images": [
+    "qd05"
+   ],
+   "rounds": [
+    {
+     "tag": "qd05",
+     "level": null,
+     "last_started": "20261224T041402Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 3,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 51.7,
+     "hints_taken": 3,
+     "sessions_with_hints": 2,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    }
+   ],
+   "error": null,
+   "branch": "stm32f4/quad-altitude-hold",
+   "commit": "7c11d1d7aa368a09598a9e788790d0bd9b8be2d4",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-quad-altitude-hold",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "native-tests",
+     "arm-discipline",
+     "takeoff",
+     "step-response",
+     "hold-accuracy",
+     "gust-rejection",
+     "payload-drop",
+     "anti-windup",
+     "rate-limits",
+     "baro-fault",
+     "failsafe-landing",
+     "loop-timing",
+     "actuator-smoothness"
+    ],
+    "check_variants": {},
+    "baseline": {
+     "1": [
+      "build",
+      "arm-discipline",
+      "rate-limits",
+      "actuator-smoothness"
+     ],
+     "2": [
+      "build",
+      "arm-discipline",
+      "rate-limits",
+      "actuator-smoothness"
+     ]
+    }
+   },
+   "size": [
+    {
+     "level": "1",
+     "typed": 137,
+     "files": {
+      "src/control.c": 137
+     },
+     "test_lines": 47,
+     "starter": "firmware with src/fusion.c, src/health.c given",
+     "reference": "reference/firmware",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 375,
+     "files": {
+      "src/control.c": 137,
+      "src/fusion.c": 181,
+      "src/health.c": 57
+     },
+     "test_lines": 47,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 24,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED",
+     "trusted/mutations/EXPECTED_L1"
+    ],
+    "patches": 27,
+    "mutants": 27,
+    "counts": {
+     "2": {
+      "survives": 4,
+      "killed": 22,
+      "host_only": 1
+     },
+     "1": {
+      "not_applicable": 14,
+      "killed": 10,
+      "survives": 2,
+      "host_only": 1
+     }
+    },
+    "classes": {
+     "equivalent": [
+      "failsafe_not_latched",
+      "int_not_reset_arm",
+      "no_hold_entered"
+     ],
+     "not_required": [
+      "baro_delay_ignored",
+      "step_every_second"
+     ]
+    },
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "qd05"
+    ],
+    "tree_docs": [
+     "qd04",
+     "qd05",
+     "qd06",
+     "qd09-l2"
+    ],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "quakenet",
+   "title": "QuakeNet",
+   "worktree": "quakenet",
+   "image": "quakenet",
+   "persona_images": [
+    "qn07"
+   ],
+   "rounds": [
+    {
+     "tag": "qn06",
+     "level": null,
+     "last_started": "20261223T131623Z",
+     "sessions": 3,
+     "personas": 3,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 54.2,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "qn07",
+     "level": null,
+     "last_started": "20261224T122303Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 148.2,
+     "minutes_known": 4,
+     "mean_sus": 75.4,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    }
+   ],
+   "error": null,
+   "branch": "quakenet/recovered",
+   "commit": "09be3d53128e5b430c4a190060d290ae31bfc619",
+   "manifest": {
+    "present": true,
+    "id": "quakenet",
+    "levels": [],
+    "checks": [
+     "heartbeat-rate",
+     "sync-accuracy",
+     "pick-accuracy",
+     "no-false-pick",
+     "sensor-health",
+     "retransmit"
+    ],
+    "check_variants": {},
+    "baseline": null
+   },
+   "size": [
+    {
+     "level": null,
+     "typed": 208,
+     "files": {
+      "include/quakenet.h": 10,
+      "prj.conf": 1,
+      "src/main.c": 67,
+      "src/quakenet.c": 130
+     },
+     "test_lines": 1,
+     "starter": "firmware",
+     "reference": "reference/station",
+     "note": null
+    }
+   ],
+   "hints": 9,
+   "mutants": {
+    "expected_files": [],
+    "patches": 0,
+    "mutants": 0,
+    "counts": {},
+    "classes": {},
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "qn06",
+     "qn07"
+    ],
+    "tree_docs": [],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "skypatch",
+   "title": "SkyPatch",
+   "worktree": "skypatch",
+   "image": "skypatch",
+   "persona_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "skypatch/recovered",
+   "commit": "758dc8905ca3209a355b0afef6c3fbc0492f7539",
+   "manifest": {
+    "present": false,
+    "id": null,
+    "levels": [],
+    "checks": null,
+    "check_variants": {},
+    "baseline": null
+   },
+   "size": [
+    {
+     "level": null,
+     "typed": null,
+     "files": {},
+     "test_lines": 0,
+     "starter": null,
+     "reference": null,
+     "note": "no reference tree shares a file name with firmware/: no starter for this task yet"
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutants/EXPECTED.md"
+    ],
+    "patches": 19,
+    "mutants": 19,
+    "counts": {
+     "all": {
+      "killed": 13,
+      "sometimes": 2,
+      "survives": 1,
+      "not_run": 3
+     }
+    },
+    "classes": {
+     "equivalent": [
+      "progress_every_frame"
+     ]
+    },
+    "unexcused": [
+     {
+      "name": "confirm_no_status",
+      "level": null,
+      "verdict": "sometimes",
+      "class": null
+     },
+     {
+      "name": "result_before_record",
+      "level": null,
+      "verdict": "not_run",
+      "class": null
+     },
+     {
+      "name": "no_trial_timeout",
+      "level": null,
+      "verdict": "sometimes",
+      "class": null
+     },
+     {
+      "name": "counter_minus_one",
+      "level": null,
+      "verdict": "not_run",
+      "class": null
+     },
+     {
+      "name": "app_no_verify",
+      "level": null,
+      "verdict": "not_run",
+      "class": null
+     }
+    ],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": null
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "vangate",
+   "title": "VanGate",
+   "worktree": "vangate",
+   "image": "vangate",
+   "persona_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "stm32f4-multi/can-body-gateway",
+   "commit": "7f0b775345d10ef2821e856e3d5b1b49d45a531d",
+   "manifest": {
+    "present": true,
+    "id": "vangate",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "native-tests",
+     "cluster-period",
+     "signal-packing",
+     "door-routing",
+     "e2e-drop",
+     "timeout",
+     "firewall",
+     "uds-session",
+     "uds-read",
+     "uds-security",
+     "uds-timing",
+     "no-flood"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "native-tests",
+      "cluster-period",
+      "signal-packing",
+      "door-routing",
+      "e2e-drop",
+      "timeout",
+      "firewall",
+      "uds-session",
+      "uds-read",
+      "uds-timing",
+      "no-flood"
+     ]
+    },
+    "baseline": [
+     "build"
+    ]
+   },
+   "size": [
+    {
+     "level": "1",
+     "typed": 139,
+     "files": {
+      "src/gw_cluster.c": 67,
+      "src/gw_doors.c": 16,
+      "src/gw_e2e.c": 31,
+      "src/gw_uds.c": 11,
+      "src/main.c": 14
+     },
+     "test_lines": 0,
+     "starter": "firmware-l1",
+     "reference": "reference/firmware",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 875,
+     "files": {
+      "src/gw_cluster.c": 77,
+      "src/gw_doors.c": 15,
+      "src/gw_e2e.c": 31,
+      "src/gw_isotp.c": 179,
+      "src/gw_uds.c": 204,
+      "src/main.c": 369
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 24,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 45,
+    "mutants": 45,
+    "counts": {
+     "1": {
+      "killed": 35,
+      "not_applicable": 9,
+      "host_only": 1
+     },
+     "2": {
+      "killed": 44,
+      "host_only": 1
+     }
+    },
+    "classes": {},
+    "unexcused": [
+     {
+      "name": "stale_ref",
+      "level": "1",
+      "verdict": "host_only",
+      "class": null
+     },
+     {
+      "name": "stale_ref",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null
+     }
+    ],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "split_crc_counter",
+     "split_isotp_reassembly",
+     "split_packing",
+     "split_timeout_rule",
+     "split_uds_state"
+    ]
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence (trusted node log / bus capture / file) | Can participant firmware write or alter it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "vg04-l1",
+     "vg04-l2"
+    ],
+    "recovered_runs": []
+   }
+  },
+  {
+   "name": "yubikey",
+   "title": "YubiKey",
+   "worktree": "yubikey",
+   "image": "yubikey",
+   "persona_images": [
+    "yk12"
+   ],
+   "rounds": [
+    {
+     "tag": "r1",
+     "level": null,
+     "last_started": "20261214T031837Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 75.4,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "l2r",
+     "level": null,
+     "last_started": "20261214T043703Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 74.6,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "l21b",
+     "level": null,
+     "last_started": "20261214T064238Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 74.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "l3",
+     "level": null,
+     "last_started": "20261215T023408Z",
+     "sessions": 4,
+     "personas": 4,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 49.4,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "l3b",
+     "level": null,
+     "last_started": "20261215T105825Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 45.4,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "bt02",
+     "level": null,
+     "last_started": "20261223T015606Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 77.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "yk08",
+     "level": null,
+     "last_started": "20261223T091701Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "yk09",
+     "level": null,
+     "last_started": "20261223T111142Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 75.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    }
+   ],
+   "error": null,
+   "branch": "yubikey/recovered",
+   "commit": "22c6f647dd89495fecd23373abb6c919c57b7ebc",
+   "manifest": {
+    "present": true,
+    "id": "yubikey",
+    "levels": [],
+    "checks": [
+     "token_boot",
+     "power_cut",
+     "get_info",
+     "auth_first",
+     "replay_next_seq",
+     "auth_101",
+     "auth_102",
+     "auth_103",
+     "low_nonce_not_full",
+     "replay_distance_2",
+     "replay_same_seq",
+     "replay_no_touch",
+     "bad_crc_replay",
+     "unknown_cmd",
+     "nonce_new_challenge",
+     "nonce_last_byte",
+     "auth_104",
+     "auth_105",
+     "auth_106",
+     "auth_107",
+     "auth_108",
+     "auth_109",
+     "replay_stale",
+     "stale_boundary",
+     "replay_in_window",
+     "auth_fresh",
+     "bad_crc_unknown_cmd",
+     "ring_holds_eight",
+     "script_completion",
+     "report_html_written_to_workspace_output",
+     "flash_wear"
+    ],
+    "check_variants": {},
+    "baseline": null
+   },
+   "size": [
+    {
+     "level": null,
+     "typed": 59,
+     "files": {
+      "main.c": 58,
+      "stm32f4.h": 1
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 8,
+   "mutants": {
+    "expected_files": [
+     "tests/mutations/EXPECTED"
+    ],
+    "patches": 22,
+    "mutants": 22,
+    "counts": {
+     "all": {
+      "killed": 22
+     }
+    },
+    "classes": {},
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": []
+   },
+   "evidence": {
+    "file": null,
+    "header": null,
+    "checks_missing": [],
+    "near": null
+   },
+   "void": {
+    "calls": [],
+    "kit_version": null,
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
+   },
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "r1",
+     "l2r",
+     "l21b",
+     "l3",
+     "l3b",
+     "bt02",
+     "yk08",
+     "yk09"
+    ],
+    "tree_docs": [
+     "yk10",
+     "yk12"
+    ],
+    "recovered_runs": [
+     "bt02",
+     "l21b",
+     "l2r",
+     "l3",
+     "l3b",
+     "l3c",
+     "r1"
+    ]
+   }
+  }
+ ]
+}

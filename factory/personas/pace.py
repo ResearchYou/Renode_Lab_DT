@@ -65,8 +65,8 @@ def _old_long_lines(root: Path) -> Counter[str]:
     return counts
 
 
-def changed_lines(start: Path, end: Path) -> int:
-    """Typed lines: non-blank lines new or rewritten in ``end``; deleting is free.
+def typed_lines_by_file(start: Path, end: Path) -> dict[str, int]:
+    """Typed lines of every text file that has any: non-blank lines new or rewritten in ``end``.
 
     Counts the non-blank lines on the ``after`` side of every non-equal diff opcode over all
     text files. Removed lines cost nothing: a file deleted costs nothing, and a new file
@@ -78,7 +78,7 @@ def changed_lines(start: Path, end: Path) -> int:
     visited in sorted order.
     """
     old_lines = _old_long_lines(start)
-    new_lines: list[str] = []
+    new_lines: list[tuple[str, str]] = []
     for name in sorted(_files(start) | _files(end)):
         before, after = _read(start / name), _read(end / name)
         if before is None or after is None:
@@ -94,14 +94,19 @@ def changed_lines(start: Path, end: Path) -> int:
                     if len(stripped) > MOVE_MIN_LINE_LENGTH and old_lines[stripped] > 0:
                         old_lines[stripped] -= 1
                 else:
-                    new_lines.append(stripped)
-    total = 0
-    for stripped in new_lines:
+                    new_lines.append((name, stripped))
+    typed: Counter[str] = Counter()
+    for name, stripped in new_lines:
         if len(stripped) > MOVE_MIN_LINE_LENGTH and old_lines[stripped] > 0:
             old_lines[stripped] -= 1
         else:
-            total += 1
-    return total
+            typed[name] += 1
+    return dict(typed)
+
+
+def changed_lines(start: Path, end: Path) -> int:
+    """Typed lines over all files (the rule is in ``typed_lines_by_file``); deleting is free."""
+    return sum(typed_lines_by_file(start, end).values())
 
 
 def block_cost_minutes(typed: int, pace_lines: int | None, block_minutes: int) -> float:

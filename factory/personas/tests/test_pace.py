@@ -97,3 +97,10 @@ def test_allowance_is_twice_the_block_pace_for_20_and_30_minute_blocks() -> None
     assert pace.allowance(pace.scaled_pace(10, 30)) == 30
     assert pace.allowance(None) is None
     assert pace.allowance(0) is None
+
+
+def test_typed_lines_by_file_add_up_to_changed_lines(tmp_path: Path) -> None:
+    start = tree(tmp_path / "a", {"a.c": "int moved_from_a_to_b;\n", "b.c": "x\n", "same.c": "y\n"})
+    end = tree(tmp_path / "b", {"a.c": "int new_line_in_a;\n", "b.c": "x\nint moved_from_a_to_b;\nz\n", "same.c": "y\n"})
+    assert pace.typed_lines_by_file(start, end) == {"a.c": 1, "b.c": 1}  # the moved line is free
+    assert pace.changed_lines(start, end) == 2
