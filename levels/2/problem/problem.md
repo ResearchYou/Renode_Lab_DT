@@ -181,7 +181,8 @@ Each line below is one check id that the report prints with PASS or FAIL and the
 
 Yours, the bus:
 
-- `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run.
+- `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run. Units 3 and
+  4 are still read in the last 0.5 s of it.
 - `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 260 ms),
   not counting F2, F10 and the 0.4 s after a corrupted (F1) or busy (F3) answer.
 - `hmi-heartbeat`: the heartbeat goes up by one per HMI write; the mean gap is at most 1.15 s and no

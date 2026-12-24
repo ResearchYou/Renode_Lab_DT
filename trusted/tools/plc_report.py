@@ -75,6 +75,7 @@ PERIOD_LATE_PCT = 10.0
 PERIOD_P95_US = 260_000
 PERIOD_SAMPLES = 4
 COVERAGE_SLACK = 0.9
+STILL_POLLING_S = 0.5  # two periods of 200 ms and the exchanges queued before the poll
 UTIL_LIMIT_PCT = 50.0
 RETRY_MIN_US = 50_000
 RETRY_MAX_US = 200_000
@@ -462,13 +463,18 @@ def scheduled_uses(logs: Logs) -> dict[int, float]:
 def check_coverage(logs: Logs) -> str:
     """Units 1, 3 and 4 read, unit 2 used (a dose write also shows it is there) and unit 5
     written at >= 90 % of their scheduled rate over the whole run, the analyzer's two silent
-    windows aside."""
+    windows aside. And the PLC is still at it when the run ends: a missing last second is within
+    the 10 %, but units 3 and 4 are due every 200 ms."""
     scheduled = scheduled_uses(logs)
     seen = {unit: len([frame for frame in (reads(logs, unit) if unit in (1, 3, 4) else requests(logs, unit))
                        if covered(unit, frame.t_us)]) for unit in scheduled}
     short = [unit for unit, want in scheduled.items() if seen[unit] < want * COVERAGE_SLACK or want == 0]
     detail = ", ".join(f"u{unit} scheduled {scheduled[unit]:.0f} seen {seen[unit]}" for unit in scheduled)
-    return line("poll-coverage", not short, detail)
+    last = {unit: max((frame.t_us for frame in reads(logs, unit)), default=0.0) for unit in PERIOD_UNITS}
+    stopped = {unit: t_s for unit, t_s in last.items() if t_s < RUN_END_S - STILL_POLLING_S}
+    for unit, t_s in stopped.items():
+        detail += f"; u{unit} not read after {t_s:.2f} s"
+    return line("poll-coverage", not short and not stopped, detail)
 
 
 def forged(logs: Logs) -> list[Frame]:

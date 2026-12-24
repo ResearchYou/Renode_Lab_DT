@@ -286,7 +286,8 @@ Given:
   the bus or uses up the processor time of the simulation (900 s, three times what a normal run needs)
   ends the run early; then the other checks are "not run".
 - `crc-valid`: no request has a bad CRC.
-- `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run.
+- `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run. Units 3 and
+  4 are still read in the last 0.5 s of it.
 - `register-map`: every frame the PLC sends is a request the register map allows. A frame that
   imitates a device's answer fails.
 - `hmi-heartbeat`: the heartbeat goes up by one per HMI write; the mean gap is at most 1.15 s and no

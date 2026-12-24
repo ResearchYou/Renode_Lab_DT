@@ -1,0 +1,12 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -42,6 +42,9 @@
+     online_lines();
+ 
+     for (;;) {
++        if (sched_now_us() > 29000000u) { /* mutant: as a fault handler that stops the CPU */
++            k_sleep(K_FOREVER);
++        }
+         uint64_t now = sched_now_us();
+         uint64_t due = sched_due();
+ 
