@@ -459,6 +459,14 @@ in the brief, then pushes.
 
 ## Backlog (after the next wave)
 
+**Memory is what holds the cluster to five runs (measured 24 Dec 23:15).** Five pods at 4 GiB
+requested fill 20 of the namespace's 22 GiB, and worker1 is at 93 % of its allocatable memory
+by requests; real peaks are 1.6 to 2.8 GiB (PressGuard 3.0, HALO matrix 3.9). Persona twin
+runs ask 4 CPUs and 4 GiB by default (`session.py --cpu/--mem`). From the next persona round
+on: `launch-session.sh` passes 2 CPUs and 3 GiB (4 GiB for PressGuard and VoltChain), after
+one timing comparison per scenario; WORKERS.md already asks workers for peak plus 1 GiB.
+At 3 GiB seven runs fit.
+
 **Task size (high, from PressGuard round 1).** Changed lines from starter to reference,
 measured 24 Dec 19:30 with `diff -ru firmware reference/firmware`: PressGuard 1,087, VanGate
 1,010 (level 1: 644), VoltChain 709, UnderDeck 565, GhostTag 441, QuakeNet 281, HALO 226,

@@ -2658,3 +2658,21 @@ the seven missing rows at phase 0 and the reference at phases 1, 2499, 33333, 77
 
 gt20 reviewer matrix complete at 22:40: sector 8 gives 16 of 17 killed, as sector 0.
 sp12 dispatched 22:46 into the freed slot.
+
+### hc14 report (23:10)
+
+HALO `halo/recovered` pushed at `337f882`, images `hc14-l1` (a64a5c8f) and `hc14-l2`
+(5b2d7785). Done: the interrupt cost per command measured (NOP 200 us, PARAM_SET 400, TRACE
+600 to 700; 14.4 us of wire per command), the argument written before the runs, the host
+model `test_b3_model` (40 phases: worst case phase 9000 with 6 late frames and 4.5 ms; no
+phase escapes), the chain in the plan (40 groups of 5 or 6 NOP 1.35 ms apart from 6.5 s),
+EXPECTED with must-fail and `sometimes:`, the phase draw. Not collected: the sweep, the
+matrix, the final-image runs: its pods waited behind 4 GiB pods of other workers, one
+matrix pod was OOM-killed at 4 GiB. Reviewer pods `hc14rv-sweep` and `hc14rv-matrix` run
+the worker's two scripts after the VoltChain batches.
+
+To check when reading the statement: 200 NOP commands in 53 ms must be described as what a
+ground station really does (a command script upload), or the stimulus lies.
+
+The namespace was at 20 of 22 GiB with five pods of 4 GiB each (two ps11 batches, two qd09
+batches, one persona twin run at 4 CPUs): memory by request, not CPU, is tonight's limit.
