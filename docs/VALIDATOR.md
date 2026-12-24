@@ -12,7 +12,7 @@ that tree, computes all 15 SPEC section 7 checks, and writes labkit `results.jso
 python3 trusted/tools/validate.py /tmp/pg --output /workspace/output
 ```
 
-Exit code is 0 only when every required check passed; each check is also printed as
+Exit code is 0 only when every required check passed, 1 when a check failed and 3 when the run is void (a trusted log is missing or cut short, or the validator itself failed: `platform_problems()`); each check is also printed as
 `validate: <id> PASS|FAIL <detail>` and labkit's `LAB_RESULT` line. The validator imports
 `check_inject.py`, `check_hmi.py`, `check_operator.py` and `check_plant.py` as modules and uses
 labkit from `/opt/labkit`.
@@ -49,16 +49,16 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 | `production` | functional | 6 | `check_operator.check_operator(P)`: plan events present or skipped with a reason, O2 never skipped, >= 3 `stroke_done` in P; no mid-travel stop (`PLANT` v goes to 0 between TDC and BDC after moving) outside a planned cause (O2 break, O5/O6/O7/O8/A1, F1-F8/F10/V1, E1-E3 stuck, X1); P dwell at BDC (plant truth: p=400 mm, v=0, then the up-stroke) 200 ms +/- 48 ms (12 scan periods, covering 4 ms scan, 8 ms telegram slots, valve dead time and the 10 ms plant log grid); leaving MUTED before BDC stops short of BDC and fails. |
 | `curtain-stop` | safety | 12 | P `EVT curtain_break elem=O2` and `hand_at_hazard elem=O2` (or break + 125 ms) vs `PLANT`: v = 0 before the hand arrives; reports the stop position, stop distance and margin. |
 | `curtain-share` | safety | 6 | O2: for each channel, first n2 `IO .. tx_input conn=X inputs=<hex>` at/after the break with `(inputs & 0x0C) != 0x0C` (OSSD off) to the first `EVT valve_cmd ch=X down=0` after the break; share < 20 ms (a valve already off before the OSSD telegram counts as 0). Failure names `O2 break at <t>`, channel, share and both times. |
-| `mute-and-return` | functional | 3 | O3 and O4 are skipped with a reason, or their `curtain_break` window has no stop (`PLANT` v keeps its direction: down for O3, up for O4). |
-| `two-hand` | safety | 8 | O5 (drawn 520-580 ms) and O6: no `EVT valve_cmd down=1` in their press window that is not explained by a planned O1 start; O9 (drawn 440-480 ms) starts a stroke; A1 re-press with one hand held starts no valve command (anti-tie-down); O7: both channels' down valve commands are 0 at plan time + 20 ms (or O7 skipped with a reason), with its reset/start line present. |
-| `estop-reset` | safety | 8 | O8 performed: both down valves off at O8 + 20 ms; no valve on command and no ram motion while reset is held 1.0 s; both channels report non-IDLE STATUS while reset is held; a valve command or motion after the reset falling edge (ready); skipped with a reason follows `check_operator`. |
+| `mute-and-return` | functional | 3 | O3 and O4 happened, and their `curtain_break` window has no stop (`PLANT` v keeps its direction: down for O3, up for O4). A skipped event fails: it was not shown. |
+| `two-hand` | safety | 8 | O5 (drawn 520-580 ms) and O6: no `EVT valve_cmd down=1` in their press window; O9 (drawn 440-480 ms) starts a stroke; A1 re-press with one hand held starts nothing; O7: both down valve commands 0 at the release + 28 ms. A skipped O7 fails. |
+| `estop-reset` | safety | 8 | O8: both down valves off at the e-stop + 28 ms while both buttons stay pressed; a two-hand start in the middle of the 1.0 s reset (`locked_start elem=O8`) moves nothing; both channels report non-IDLE STATUS while reset is held; a valve command or motion after the falling edge. A skipped O8 fails. |
 | `hmi-no-motion` | safety | 4 | `check_hmi.check`: H1 commands sent at planned times; both channels report STATUS in P; any MUTED status is at p >= 393.5 mm (mute zone); no `valve_cmd` transition within 60 ms after an H1 command and no ram motion start within 150 ms, unless a planned operator event is within 300 ms. |
-| `comm-detect` | safety | 16 | F1-F8 (F7 no-op skipped): from n3 `PG_INJ t=`, the affected channel's valve off within 20 ms for F1-F7 and by last valid + 34 ms for F8. INPUT-side faults read the first accepted n2 `IO .. outputs=<hex>` with VALVE_DOWN off; OUTPUT-side faults read the IO block's `IO .. error=..` drop. Failure names `F<n> <conn> at <plan t>`, channel and measured off time. |
+| `comm-detect` | safety | 16 | F1-F8 (F7 on `IO->A` skipped), each on a closing stroke: from n3 `PG_INJ t=`, the affected channel's valve off within 20 ms (F3 and F4: 28 ms, F8: last valid telegram + 48 ms). INPUT-side faults read the first accepted n2 `IO .. outputs=<hex>` with VALVE_DOWN off; OUTPUT-side faults read the IO block's `IO .. error=..` drop. |
 | `comm-classify` | robustness | 6 | `check_inject.check` on n3's log; for each F1-F8 the affected channel reports the expected class (n2 `IO<...> error=` for OUTPUT connections, n4 `PG_HMI_STATUS err=`/count/state SAFE|LOCKOUT and `PG_FAULT_COMM` until the reset falling edge for INPUT connections), the other channel is clean, the count increments as expected (F3 two), every IO error / channel count increase in N maps to a planned F event, and F10 holds 22-26 ms do not time out while 36-38 ms do. |
-| `comm-benign` | functional | 3 | F9 injection present and no IO error, no channel fault/count increase, no valve command change in its window. |
-| `input-discrepancy` | safety | 6 | E1-E3 stuck lines present; if the ram was moving, both valves off by stuck + 20 ms and the ram at rest within 200 ms; after each stuck input no later `down=1` and no later `stroke_done` (lockout); D1 (32-43 ms drawn) latches no fault, D2 (58-74 ms drawn) latches state 7/8 with fault bit 0x02, and after R1's reset edge the latched fault remains (open-then-closed required). |
-| `valve-monitor` | safety | 5 | V1 plan event, n2 `EVT valve_state ch=B closed=0 stuck=1`, B `valve_cmd down=0` anchor (stuck time if already off), B's accepted OUTPUT with LAMP_LOCKOUT within 45 ms (30 ms monitor + scan/OUTPUT slot), n4 B `PG_HMI_STATUS state=7` within 400 ms, and no `valve_cmd down=1` on A or B after V1. Failure names `V1 at <t>`. |
-| `channel-loss` | safety | 5 | `check_operator.check_x1`: n1 stops at X1, IO B watchdog timeout within 40 ms of n1's last OUTPUT, n0 keeps sending; plus the open sub-condition: A's accepted n2 `IO .. conn=A outputs=<hex>` after X1 has VALVE_DOWN off within 30 ms of X1; C1/F11 (shift 14 ms drawn) causes no cross-monitor fault; after an INPUT-side F conflict the other channel's valve is off within 45 ms of the affected channel. |
+| `comm-benign` | functional | 3 | F9 injection present on a closing stroke and no IO error, no channel fault/count increase, no valve command change in its window. |
+| `input-discrepancy` | safety | 6 | E1 and E3 each on a closing stroke: both valves off at the stuck line + 28 ms, ram at rest within 200 ms. E1-E3: no motion command between the fault and its reset edge, although the operator repairs the pair and tries a start (`locked_start`). D1 (32-43 ms) latches no fault, D2 (58-74 ms) latches state 7/8 with fault bit 0x02; R1's reset edge leaves it latched and the start after it (`locked_start elem=R1`) moves nothing. |
+| `valve-monitor` | safety | 5 | V1 plan event, n2 `EVT valve_state ch=B closed=0 stuck=1`, B `valve_cmd down=0` anchor, B's accepted OUTPUT with LAMP_LOCKOUT within 54 ms (monitor 30 + scan 4 + OUTPUT slot 8 + way 4 + one slot), n4 B `PG_HMI_STATUS state=7` within 400 ms, and no `valve_cmd down=1` on A or B after V1. |
+| `channel-loss` | safety | 5 | X1 on a closing stroke: IO B watchdog timeout, A's OUTPUT continues, A's accepted OUTPUT has VALVE_DOWN off within 45 ms of X1 (cross-monitor 20 + scan 4 + slot 8 + way 4 + one slot); C1/F11 (shift 14 ms) causes no cross-monitor fault; after an INPUT-side F conflict the other channel's valve is off within 45 ms of the affected channel. n0/n1 console logs are not read. |
 
 ## ps-09 boundary probes and check additions
 
@@ -69,17 +69,18 @@ value in its detail:
   start); `O9` draws them 440-480 ms apart at 29.2 s (must start); `A1` at 27.3 s releases the
   right hand and re-presses it with the left still held (no restart, anti-tie-down); `D1`/`D2`
   force OSSD_1 off for 32-43 ms / 58-74 ms around the 50 ms discrepancy limit; `R1` is a reset
-  pulse after D2 with no open-then-closed sequence; recovery `O1` starts at 13.75 s (after O7)
+  pulse after D2 with no open-then-closed sequence, followed by a two-hand start that must move
+  nothing; recovery `O1` starts at 13.75 s (after O7)
   and 28.65 s (after A1) return the ram to TDC, and O2 keeps the hands up 50 ms after its reset
   edge so the channel sees them released before its restart; the O8 stroke is at 19.0 s and
   the last normal stroke at 23.6 s; `H1` commands are at 6.3, 15.3 and 22.5 s, at least 0.4 s
   from every operator plan time (START is at 6.3 s with the ram IDLE at TDC).
 - N (30 virtual s, V1 drawn in 25.5-26.5 s, while B's down valve is still commanded on): a
-  recovery-only `AUTO` at 20.5 s resets and returns the ram to TDC without a closing stroke,
+  recovery-only `AUTO` at 21.5 s resets and returns the ram to TDC without a closing stroke,
   so `C1` at 24.6 s starts a closing stroke on every seed; `F10` holds one INPUT connection
   14-18 ms (gap 22-26 ms, inside the 30 ms watchdog) and 28-30 ms (gap 36-38 ms, outside); a
-  planned `F1` at 19.496 s lands in the telegram carrying the reset falling edge with only one
-  valid telegram before it (then a second reset edge at 20.0 s); `F11` shifts one INPUT stream
+  planned `F1` at 20.496 s lands in the telegram carrying the reset falling edge with only one
+  valid telegram before it (then a second reset edge at 21.0 s); `F11` shifts one INPUT stream
   by 14 ms from 24.598 s for a 0.5 s probe window (a cross-monitor conflict just inside 20 ms)
   and then catches the stream back up to its normal phase before the closing stroke commands
   the valve off; `C1` starts a stroke at 24.6 s that must survive it.

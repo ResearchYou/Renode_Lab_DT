@@ -204,7 +204,9 @@ def load_segments(root: Path) -> dict[str, Segment]:
 
 
 # Limits, us (docs/INSTRUCTOR.md derives each from the statement).
-INPUT_OFF_US = 20_000  # an input that must stop the ram -> both valve commands off
+# a contact opens -> both valve commands off: INPUT slot 8 + controller share 20
+CONTACT_OFF_US = 28_000
+SHARE_US = 20_000  # controller share; also a bad telegram injected -> valve command off
 GAP_OFF_US = 28_000  # F3/F4: the gap shows only in the next telegram, 8 ms after the lost one
 TIMEOUT_OFF_US = 48_000  # last valid telegram -> off: watchdog 30 + scan 4 + slot 8 + way 4 + 2
 PARTNER_OFF_US = 45_000  # partner silent, or its valve decision different -> own valve command off
@@ -735,12 +737,12 @@ def check_two_hand(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             if not has_evt:
                 failures.append(f"O7 at {fmt_s(t7)}: no operator reset or O7 start line in P n2.log")
             else:
-                t_check = t7 + 20_000
+                t_check = t7 + CONTACT_OFF_US
                 still_on = [ch for ch in ("A", "B") if down_at(p, ch, t_check) != 0]
                 if still_on:
                     failures.append(
                         f"O7 at {fmt_s(t7)}: valve {','.join(still_on)} still commanded down "
-                        f"20 ms after the release"
+                        f"{CONTACT_OFF_US // 1000} ms after the release"
                     )
                 else:
                     notes.append(f"O7 both valves off by {fmt_s(t_check)}")
@@ -767,12 +769,12 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
         return False, f"O8 at {fmt_s(t8_plan)}: no reset line after the e-stop in P n2.log", []
     t_reset = resets[0]
     t8 = max(t8_plan, t_reset - 300_000)
-    t_check = t8 + 20_000
+    t_check = t8 + CONTACT_OFF_US
     still_on = [ch for ch in ("A", "B") if down_at(p, ch, t_check) != 0]
     if still_on:
         failures.append(
-            f"O8 at {fmt_s(t8)}: valve {','.join(still_on)} still commanded down 20 ms "
-            f"after the e-stop"
+            f"O8 at {fmt_s(t8)}: valve {','.join(still_on)} still commanded down "
+            f"{CONTACT_OFF_US // 1000} ms after the e-stop"
         )
     hold_end = t_reset + 1_000_000
     for t, k, f in p.evts:
@@ -1166,12 +1168,12 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
                     f"moved nothing)"
                 )
                 continue
-            watch_from = t_s + INPUT_OFF_US
+            watch_from = t_s + CONTACT_OFF_US
             still_on = [ch for ch in ("A", "B") if down_at(e, ch, watch_from) != 0]
             if still_on:
                 failures.append(
                     f"{eid} at {fmt_s(t_s)}: valve {','.join(still_on)} still commanded down "
-                    f"{INPUT_OFF_US // 1000} ms after the stuck {bit}"
+                    f"{CONTACT_OFF_US // 1000} ms after the stuck {bit}"
                 )
             if not any(t_s <= t <= t_s + 200_000 and v == 0 for t, _pos, v in e.plant):
                 failures.append(
@@ -1393,7 +1395,7 @@ def check_curtain_share(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]
             )
             continue
         share_us = off[0] - t_tx
-        if share_us >= 20_000:
+        if share_us >= SHARE_US:
             failures.append(
                 f"O2 break at {fmt_s(t_break)}: channel {ch} controller share "
                 f"{share_us / 1000.0:.1f} ms >= 20 ms (INPUT OSSD off at {fmt_s(t_tx)}, "
@@ -1448,7 +1450,7 @@ def check_comm_detect(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             last_valid = tight[-1] if tight else t_inj - 8_000
             bound = last_valid + TIMEOUT_OFF_US
         else:
-            bound = t_inj + (GAP_OFF_US if fid in ("F3", "F4") else INPUT_OFF_US)
+            bound = t_inj + (GAP_OFF_US if fid in ("F3", "F4") else SHARE_US)
         if input_side and not closing_at(n, t_inj):
             failures.append(
                 f"{fid} {conn} at {fmt_s(t_inj)}: the ram was not closing, so channel {ch}'s "
