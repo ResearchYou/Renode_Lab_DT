@@ -2144,3 +2144,30 @@ a check.** qd07 (`w14-qd07.txt`) does this: margins from the requirement, both f
 in every evaluation, multi-seed EXPECTED. qd08 after it: two levels and the statement for
 the novice pace, then persona round 2.
 
+### sp10 review (reported 10:29, accepted 10:36, pushed 2de66f5)
+
+Worker's result: `airtime` limit summed over the distinct images the gateway offered
+(st-B 75,702 of 106,496 for two images) and the false OFFER size removed; the session size
+comes from the OFFER and a header that disagrees ends it with RESULT code 4; the sensor is a
+provided file and the `SP_APP_BAD` build runs the health gate with a dead sensor; the
+`journal_unpack` fix; cut-point knobs `SP_CUT_A_PCT`, `SP_CUT_B_MS`, `SP_CUT_C_MS`.
+Reference 8 PASS and 3 FAIL (no raider) at the default cuts and at A 10, 75, 97 %, B 900 ms,
+C 0 and 40 ms. Fifteen mutants as patches (`trusted/mutants/`, `run_mutant.sh`,
+`EXPECTED.md` with the expected column written before the runs): 10 killed, 5 survive
+(`confirm_no_status`, `no_trial_timeout`, `no_slot_erase`, `result_before_record`,
+`progress_every_frame`), each with a proposal. `confirm_no_sensor` is now killed by
+`rollback`: the hole of the sp09 review is closed. 9 C tests, 95 pytest.
+
+Reviewer runs (`~/lab-runs/sp10rv/`, trees from 2de66f5, predictions before the runs):
+
+| Run | Change | Predicted | Result |
+|---|---|---|---|
+| `cuts` | none; A 55 %, B 450 ms, C 15 ms (none of them used by the worker) | 8 PASS, 3 FAIL | 8 PASS, 3 FAIL; st-A resumed at 18,096; **the run took 301 s at 2 CPUs on the busy cluster: the winter is at the edge of the 300 s budget** |
+| `attempts5` | rollback after five attempts instead of three | FAIL `rollback` | FAIL `rollback` only ("v2-bad trial attempt 4 > 3") |
+| `nocounter` | the confirm record keeps the old security counter | none of the eight (wrong) | FAIL `commit-cut` (final flash state of st-3: the journal's counter does not match the confirmed image), and `downgrade-rejected` names the counter in the journal dump |
+
+One prediction of three wrong, in the grader's favour: `commit-cut` also reads the final
+journal. Next is sp11 (`w14-sp11.txt`): the raider with three attacks, stimuli for the
+survivors, the two reviewer mutants as patches, and the shift's wall time, which has no
+room left.
+

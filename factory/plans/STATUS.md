@@ -66,7 +66,6 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | Task | Provider | Task id (uuid part) | Started | Limit | Brief, report |
 |---|---|---|---|---|---|
 | ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
-| sp10 SkyPatch: grader repairs from the sp09 review (airtime limit per image, false OFFER size removed, bad image runs the health gate), cut-point sweep, 13-mutant matrix | FEP | `5afae158-c74c-4931-9649-42869b98109f` | 08:50 | 10:40, 60 runs (two at a time, 2 GiB) | `w13-sp10.txt`, `~/lab-reports/20261224/sp10.md` |
 | aql14 AquaLine: stale-mirror mutant, chlorine requirement, B4, B5, statement items P1-P4 from persona round 4 | FEP | `17355e34-01e4-4b60-af0f-57897758a083` | 06:45 | 230 min or 10:40, 120 runs (two at a time) | `w11-aql14.txt` + `w11-aql14-add.txt`, `~/lab-reports/20261224/aql14.md` |
 
 sp09 (SkyPatch reference station) reported 07:35 and was accepted 08:47 after four reviewer
@@ -81,6 +80,10 @@ qd06 (UnderDeck) reported 09:29 as partial; pushed at 142ec22 but `underdeck:qd0
 persona image: the reference fails `gust-rejection` on seed 17 (1 of 20 seeds) and two
 mutants pass the flight on half of the seeds because the fault kind is drawn (ledger).
 qd07 (`w14-qd07.txt`) is written for the wave after the mint.
+
+sp10 (SkyPatch grader repairs, cut points, 15 mutants) reported 10:29 and was accepted 10:36
+after three reviewer runs (`~/lab-runs/sp10rv/`); `skypatch/recovered` is pushed at 2de66f5.
+Next: sp11 (`w14-sp11.txt`, raider and the survivors' stimuli).
 
 Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
 (`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is
