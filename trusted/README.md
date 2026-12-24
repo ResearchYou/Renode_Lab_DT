@@ -153,17 +153,21 @@ logs only (never the BMU console):
   logged bleed masks) supplies the graded values; each CMU keeps its own copy with only its
   own module's mask, so every `TRUTH tick=` (cell mV and thermistor 0.1 degC; n1 also pack
   current 0.1 A and voltage 10 mV) and `SNAP` line is cross-checked against a replay of that
-  CMU's copy: any difference is a mismatches entry and fails every physics check (a log that
-  disagrees with the replay is not "true").
+  CMU's copy: any difference is an infrastructure error (a log that disagrees with the
+  replay is not "true"), the five physics checks are not judged and the run is void.
 - The graded true values are the model's doubles after each step: cell voltages (V), module
   temperatures (degC), pack SoC (mean of the 16 cell SoCs); `t = tick * 0.01 s`.
 - A replay/TRUTH mismatch is an infrastructure error, never a firmware failure: the
   validator reports the first differing tick, its time and the last three events before it,
-  and grades the physics checks as passed (not failed) for that platform error.
+  the five physics checks return `None` (`NOT JUDGED`), `lab_results.py` writes a void
+  document (`void: true`, `verdict: "void"`, `infrastructure_error`) and exits 3 (`check_bms.py`
+  also exits 3 when any check is not judged); the report's first screen says the platform
+  could not judge the run.
 
-The five checks (all in `check_bms.py`, each prints `<id>: PASS|FAIL <details>`; a FAIL names
-the time, the cell or module and the true value; a check without its evidence FAILs with
-`not reached`; a replay mismatch FAILs `replay differs from the logged TRUTH`):
+The five checks (all in `check_bms.py`, each prints `<id>: PASS|FAIL|NOT JUDGED <details>`; a
+FAIL names the time, the cell or module and the true value; a check without its evidence FAILs
+with `not reached`; a replay mismatch is `NOT JUDGED infrastructure error: replay differs from
+the logged TRUTH ...` and makes the run void):
 
 - `charge-taper`: no true cell above 4.20 V; for each taper threshold the true max cell
   crosses in the charge (4.15 V -> 6 A, 4.18 V -> 2 A, 4.20 V -> 0 A), the matching charge

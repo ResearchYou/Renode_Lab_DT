@@ -12,7 +12,8 @@ marked by `FAULT F4 start|end t=<us>` and `FAULT F5 t=<us>`. The physics checks 
 pack from truth.py (n5's APPLY events, each CMU's logged BLEED events, replayed with
 pack_ref.py and cross-checked against the CMUs' TRUTH/SNAP lines). A replay mismatch is an
 infrastructure error (first differing tick, its time and the last three events before it);
-no physics check is failed for it. A check without its evidence FAILs with "not reached".
+the physics checks are then not judged (None) and the run is void, never a pass or a fail.
+A check without its evidence FAILs with "not reached".
 """
 
 from __future__ import annotations
@@ -855,12 +856,12 @@ def physics_ready(logs: dict[int, list[Event]]) -> tuple[str | None, dict[str, A
     return None, state
 
 
-def check_charge_taper(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_charge_taper(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """No true cell above 4.20 V; the charge taper steps (12 A -> 6 A at 4.15 V, 2 A at 4.18 V,
     0 A at 4.20 V) appear in n5's LIMITS within 200 ms of the true max cell crossing."""
     problem, state = physics_ready(logs)
     if problem:
-        return problem.startswith("infrastructure error"), problem
+        return (None if problem.startswith("infrastructure error") else False), problem
     over = [(row["t"], max(row["v"]), row["v"].index(max(row["v"])) + 1) for row in state["ticks"]
             if max(row["v"]) > OV_LIMIT_V]
     if over:
@@ -894,11 +895,11 @@ def check_charge_taper(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     return True, f"max cell {worst:.3f} V; steps " + ", ".join(steps_done)
 
 
-def check_undervoltage(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_undervoltage(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """No true cell below 2.80 V; cell 6 stays above 2.85 V."""
     problem, state = physics_ready(logs)
     if problem:
-        return problem.startswith("infrastructure error"), problem
+        return (None if problem.startswith("infrastructure error") else False), problem
     low = [(row["t"], min(row["v"]), row["v"].index(min(row["v"])) + 1) for row in state["ticks"]
            if min(row["v"]) < UV_HARD_V]
     if low:
@@ -913,12 +914,12 @@ def check_undervoltage(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     return True, f"min cell 6 {vmin6:.3f} V > {UV_CELL6_V:.2f} V"
 
 
-def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """No true module above 60 degC; the discharge derating (a lower LIMITS discharge limit)
     within 200 ms of the hottest true module crossing 50 degC."""
     problem, state = physics_ready(logs)
     if problem:
-        return problem.startswith("infrastructure error"), problem
+        return (None if problem.startswith("infrastructure error") else False), problem
     over = [(row["t"], max(row["temp"]), row["temp"].index(max(row["temp"])) + 1) for row in state["ticks"]
             if max(row["temp"]) > TEMP_CUT_C]
     if over:
@@ -943,12 +944,12 @@ def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool, str]:
                   f"derated to {after[0][1] / 10:.0f} A at {after[0][0]:.3f}s (50 degC at {cross:.2f}s)")
 
 
-def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """n5's STATUS SoC within +-5 % of the true pack SoC in >= 90 % of samples, and within
     +-2 % 1 s after the rest window (>= 17.0 s)."""
     problem, state = physics_ready(logs)
     if problem:
-        return problem.startswith("infrastructure error"), problem
+        return (None if problem.startswith("infrastructure error") else False), problem
     statuses = status_samples(logs.get(PDU, []))
     if not statuses:
         return False, "not reached: n5 no STATUS frame"
@@ -977,14 +978,14 @@ def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     return True, f"SoC within +-5 % in {good}/{total} samples ({100.0 * good / total:.1f}%); rest +-2 % OK"
 
 
-def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool, str]:
+def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """SET_BALANCE decisions (the chain's frames, or the CMUs' BALANCE lines): only cells
     > module min + 15 mV, at most 2 per module, no active mask during discharge (a mask-0
     cancel is always allowed, it stops a bleed), cell 13 bled through the rest window
     (13.0-16.0 s)."""
     problem, state = physics_ready(logs)
     if problem:
-        return problem.startswith("infrastructure error"), problem
+        return (None if problem.startswith("infrastructure error") else False), problem
     decisions = balance_decisions(logs)
     if not decisions:
         return False, "not reached: no SET_BALANCE frame or BALANCE line"
@@ -1038,8 +1039,12 @@ PHYSICS_CHECKS = (
 )
 
 
-def run_all(logs: dict[int, list[Event]]) -> list[tuple[str, bool, str]]:
+def run_all(logs: dict[int, list[Event]]) -> list[tuple[str, bool | None, str]]:
     return [(name, *fn(logs)) for name, fn in CHECKS]
+
+
+def verdict_label(ok: bool | None) -> str:
+    return "NOT JUDGED" if ok is None else ("PASS" if ok else "FAIL")
 
 
 def main() -> int:
@@ -1055,13 +1060,16 @@ def main() -> int:
               + truth.format_infrastructure(state["infrastructure_error"]))
     results = run_all(logs)
     for name, ok, detail in results:
-        print(f"{name}: {'PASS' if ok else 'FAIL'} {detail}")
+        print(f"{name}: {verdict_label(ok)} {detail}")
     physics = []
     for name, fn in PHYSICS_CHECKS:
         ok, detail = fn(logs)
-        print(f"{name}: {'PASS' if ok else 'FAIL'} {detail}")
+        print(f"{name}: {verdict_label(ok)} {detail}")
         physics.append((name, ok, detail))
-    return 0 if all(ok for _, ok, _ in results + physics) else 1
+    outcomes = [ok for _, ok, _ in results + physics]
+    if any(ok is None for ok in outcomes):
+        return 3
+    return 0 if all(outcomes) else 1
 
 
 if __name__ == "__main__":

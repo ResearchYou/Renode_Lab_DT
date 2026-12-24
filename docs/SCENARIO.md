@@ -236,6 +236,13 @@ The report plots cell voltages (16 lines, min/max highlighted), module temperatu
 current versus demand and limits, true and reported SoC, contactor states, and a timeline of
 faults, retries and protection states.
 
+**Void runs.** A replay/TRUTH mismatch is an infrastructure error, never a firmware failure:
+the validator reports the first differing tick, its time and the last three events before it,
+records the five physics checks as not judged (`passed: null`, `NOT JUDGED`), calls
+`results.infrastructure_error(...)`, writes `void: true` / `verdict: "void"` in
+`results.json` and exits 3; the report's first screen says the platform could not judge the
+run. Never a pass and never a fail.
+
 ## 9. Trust and anti-cheat
 
 - Evidence comes from n1..n5 only. CMUs log every frame they receive and send, with their
@@ -303,5 +310,6 @@ the participant-surface requirements of the scenario contract.
 - Workflow and scoring: the platform starts `bash -lc "exec /workspace/scripts/entrypoint.sh"`
   or `./run.sh up --build ide`; `/workspace/firmware` and `/workspace/renode` are read-only,
   the firmware is built in `/tmp`, and `/workspace/output` receives `results.json` and
-  `report.html` (a compiler failure still writes both with the error). The run exits 0 only
-  if all 15 checks in section 8 pass; each check's weight is listed there.
+  `report.html` (a compiler failure still writes both with the error). The run exits 0 pass,
+  1 fail, 3 void (the platform could not judge the run; affected checks are not judged); each
+  check's weight is listed in section 8.
