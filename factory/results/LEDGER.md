@@ -2134,7 +2134,8 @@ qd06 the reference fails one seed in twenty and a firmware with one of the two b
 handlers passes the flight in half of its runs. The worker's matrix counted a mutant as
 killed when either of two seeds killed it; with a seed drawn per run that is the wrong
 count. Also: the worker edited the mutant `step_every_second` (it now skips the motor write)
-so that the new rule catches it; the original form is being run (`step_orig`, seeds 11, 12).
+so that the new rule catches it; the original form (`step_orig`, seeds 11, 12) passes 14 of 14 on both seeds, host suite
+included: a controller that recomputes on every second sample is a full survivor.
 
 **Lesson for briefs: when a task adds a drawn quantity, the brief must ask for the
 reference on about forty seeds and for every mutant on several seeds per drawn kind, with
