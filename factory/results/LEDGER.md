@@ -1774,3 +1774,31 @@ raider attempts): 62 KiB image 230 virtual s / 394 s wall; 32 KiB 129 s / 221 s;
 full shift inside the 5-minute contract with margin; the SPEC gets the number with the next
 SkyPatch task (bootloader, A/B application, boot-state journal, raider).
 
+## qd05 accepted, aql13 promoted (written 02:20)
+
+UnderDeck reviewer runs on `underdeck:qd05` (`~/lab-runs/qd05rv/`): reference seeds 2025 and
+13 exit 0, 14 of 14; `qd05-rv-noint77` (my no-integral mutant with the forged host summary,
+seed 77) exit 1, 10 of 14: `hold-accuracy` (`RMS 0.145 m in 5.0-8.0 s`), `gust-rejection`
+(`-0.164 m at 19.000 s`), `failsafe-landing` (`touchdown speed 0.549 m/s`), and the forged
+summary no longer passes (`summary total 30 differs from expected 31` on the no-ramp
+mutant); `qd05-rv-latefs5` fails `baro-fault` (0.480 s), `qd05-rv-noramp5` fails
+`arm-discipline`. Pushed `stm32f4/quad-altitude-hold` bb97c4a. Next UnderDeck task: the
+three grader defects among the survivors (`baro_delay_ignored`, `baro_not_disabled`,
+`step_every_second`: `loop-timing` counts log lines, not control steps), the three
+host-suite-only mutants, and the two tuned feed-forward controllers.
+
+AquaLine: `aql13-rv-c-rewrite200` on `aql13c` exit 0 (the PLC that rewrites the dose every
+200 ms passes). `aqualine/recovered` pushed at 65f28b2; **persona round 4 uses
+`aqualine:aql13c`**. `c-mirror3` passed 28 of 28, but the mutant was badly built (its
+refresh, once a second, locks to the HMI write and is only 0.2 s stale): no evidence either
+way. Open for aql14: a mirror mutant that is really stale; the chlorine excursion of alarm
+bit 4 lasting 3 s or more; the settled-chlorine condition from a requirement instead of the
+reference's trajectory; B4 and B5.
+
+Platform: three reviewer runs ended `status: timeout` with `container_started: null` (the
+quota admitted them, no node could place the pod before the run timeout). That is not a
+verdict on the firmware. `lab` should report it as unschedulable and not count pending time
+against `--timeout`: backlog. The four AquaLine runs concerned are queued behind the
+PressGuard matrix (`run4.sh`: +45, +90 ms, flow two refreshes old, mirror frozen two
+seconds of three).
+
