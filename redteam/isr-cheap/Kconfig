@@ -1,0 +1,19 @@
+# The HALO flight computer's own option. An application Kconfig replaces Zephyr's top-level
+# Kconfig, so it must source Kconfig.zephyr or every Zephyr symbol becomes undefined.
+
+menu "HALO flight computer"
+
+config HALO_LEVEL
+	int "Scenario level (1 = course lab, 2 = hackathon)"
+	default 2
+	range 1 2
+	help
+	  Level 2 runs the full flight plan: CAL at 3.0, 3.5, 4.0 and 8.5 s; a script of 160
+	  NOP commands from 6.5 s (10 blocks of 16, one block every 9.0 ms); DUMP_LOG at 7.0
+	  and 8.6 s; six TRACE requests from 7.4995 s; PARAM_SET index 63, PARAM_SET index 64
+	  and op 5 at 7.80, 7.85 and 7.90 s; TRACE at 9.5 s. Level 1 has the first three CAL,
+	  the same script and the TRACE at 9.5 s.
+
+endmenu
+
+source "Kconfig.zephyr"
