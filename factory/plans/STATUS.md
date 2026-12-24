@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-24 06:28 (relay time).
+Last update: 2026-12-24 06:40 (relay time).
 
 **FEP restarts every day at 04:00 relay time.** The owner said about half an hour; on
 2026-12-23 it was down from 04:00 to about 11:10 (first 200 at 11:14). Nothing that talks to
@@ -68,13 +68,20 @@ adding one. Everything on the engine should be finished by 11:00: the owner toke
 | vg03 VanGate: four unexercised requirements, lost frame, UDS tester and server | FEP | `ce77c3f3-d7ed-4adb-b949-60706a6b3949` | 05:58 | 230 min, 110 runs (one run at a time until 07:30) | `w11-vg03.txt`, `~/lab-reports/20261224/vg03.md` |
 | ps10 PressGuard: reference fails on seeds 5, 7, 9, 11; seed drawn per run; matrix with `always`/`sometimes` sets | FEP | `99122589-92ae-4010-ad03-3fbf0b20eb06` | 06:00 | 230 min, 90 runs (one run at a time until 07:30) | `w11-ps10.txt`, `~/lab-reports/20261224/ps10.md` |
 | sp09 SkyPatch: reference station (journal, trial boot, rollback, update over the radio, winter without the raider) | FEP | `8e0c23d1-c7d2-42c1-9f78-a5ef484c349e` | 06:16 | 230 min or 10:40, 60 runs | `w12-sp09.txt`, `~/lab-reports/20261224/sp09.md` |
+| qd06 UnderDeck: matrix survivors, mass drawn per run, numbers in host-suite failures (P1-P3 from persona round 1) | FEP | `1efccfcf-0ee7-4ba0-a6a1-0659f02da11b` | 06:38 | 230 min or 10:40, 170 runs (two at a time) | `w11-qd06.txt` + `w11-qd06-add.txt`, `~/lab-reports/20261224/qd06.md` |
 
-Persona round UnderDeck 1 on `underdeck:qd05` (results `factory/results/personas/underdeck`,
-logs `~/lab-sessions/logs/qd1-<persona>.log`, last line `<persona> exit=<rc>`): Andrei
-Ionescu passed (4 runs); Darius Stan and Ioana Popescu ran out of time without one twin run
-(the reference adds about 390 lines; at 60 to 75 lines an hour that is more than the 180
-minutes); Ana Georgescu, Cristian Neagu, Sofia Martins running at 06:16. Then AquaLine 4 (`aql13c`), then qd06 and aql14
-with each round's findings added to the brief.
+Persona round UnderDeck 1 on `underdeck:qd05` is done and written up
+(`factory/results/personas/underdeck/README.md`: 3 of 6 passed, mean SUS 51.7; the lab is
+larger than its 180 minutes for the novice pace, host-suite failures carry no numbers).
+Follow-ups: qd06 items P1-P3 (running), qd07 to write (two levels or a starter that gives
+more, numbers in the interface comments, stale `renode/` notes, report plots).
+
+Persona round AquaLine 4 on `aqualine:aql13c` (results `factory/results/personas/aqualine`,
+logs `~/lab-sessions/logs/aql4-<persona>.log`): Andrei Ionescu and Darius Stan started 06:28;
+`~/lab-sessions/logs/queue-aql4.sh` (detached) starts the other four, two sessions at a
+time, and writes `~/lab-sessions/logs/aql4-round.done` when the round is over. Then aql14
+with the round's findings.
+
 
 Cluster jobs without a worker (detached scripts on the relay, results in `done.txt`):
 - none running. Finished: `~/lab-runs/ps09m7/` (matrix on seed 7: 16 of 32 rows equal to
@@ -87,8 +94,7 @@ no worker is on the metered provider now.
 
 Next on the engine (six streams at most, personas and workers together):
 - workers, briefs ready in `~/lab-reports/20261224/briefs/`:
-  `w11-qd06.txt` (UnderDeck) and `w11-aql14.txt` (AquaLine) after the persona round on
-  their current image, with the round's findings appended to the brief.
+  `w11-aql14.txt` (AquaLine) after persona round 4, with the round's findings appended.
 - persona rounds (two sessions first, probe after 10 minutes, then a third; launcher
   `~/lab-sessions/logs/launch-session.sh TAG PERSONA IMAGE SURFACE HINTS RESULTS SESSION_MIN
   BLOCK_MIN TIMEOUT CHECK_CMD`, detached with `setsid nohup`): UnderDeck 1
