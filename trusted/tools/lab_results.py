@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -70,6 +71,69 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
 }
 
 
+# The first pair that disagrees, for the report: (check, pattern of its failure message, what the
+# statement asks, what the pattern's groups say). A message without a row here has only its detail.
+PAIRS: tuple[tuple[str, str, str, str], ...] = (
+    ("measure-rate", r"median ([\d.]+) ms", "median gap 100 ms +-10 ms", "{0} ms"),
+    ("measure-rate", r"p95 ([\d.]+) ms", "p95 gap at most 130 ms", "{0} ms"),
+    ("measure-rate", r"(\d+) SNAPSHOT pairs .*, (\d+) on a 100 ms grid", "{1} pairs, at most 1 missing", "{0} pairs"),
+    ("limits-rate", r"LIMITS gap (\d+) ms", "at most 150 ms between LIMITS frames", "{0} ms"),
+    ("precharge", r": (\d+) ms after precharge", "all contactors open 380 to 470 ms after the precharge request", "{0} ms"),
+    ("precharge", r": (\d+) ms after all-open", "the retry 180 to 220 ms after all contactors opened", "{0} ms"),
+    ("contactor-under-load", r"mains opened, ([\d.]+) A true", "at most 50 A for 120 ms before an opening", "{0} A"),
+    ("contactor-under-load", r"mains (never opened|opened at [\d.]+s)", "mains open within 500 ms after 120 ms within 50 A", "{0}"),
+    ("limits-table", r"LIMITS ([\d.]+/[\d.]+) A, the tables give ([\d.]+/[\d.]+) A", "{1} A (discharge/charge)", "{0} A"),
+    ("status-report", r"STATUS (.+); the records say (.+) \(\d+ of", "{1}", "{0}"),
+    ("undervoltage", r"cell 6 true ([\d.]+) V", "cell 6 above 2.85 V", "{0} V"),
+    ("soc-accuracy", r"no STATUS for (\d+) ms", "a STATUS at least every 500 ms", "{0} ms"),
+    ("soc-accuracy", r"SoC ([\d.]+)% true ([\d.]+)%", "{1} % +-2 points", "{0} %"),
+    ("balancing", r"cell 13 \(module 4\) bled for ([\d.]+) s", "at least 0.5 s in the rest window", "{0} s"),
+)
+FAULT_CHECKS = {"F4": ["comms-loss"], "F5": ["bad-record"], "F7": ["contactor-under-load", "status-report"],
+                "F8": ["bad-record"], "F9": ["bad-record"], "F10": ["limits-table", "status-report"]}
+FAULT_TEXT = {"F4": "the chain between n2 and n3 is broken", "F5": "an answer with a wrong CRC",
+              "F7": "module 2 reports 4.200 V", "F8": "an answer is dropped", "F9": "module 2 misses a SNAPSHOT",
+              "F10": "module 2 reports values next to a derating step"}
+FAULT_LINE = re.compile(r"^FAULT (F\d+)(?: (\d+)mV)? (?:(start|end) )?t=(\d+)")
+
+
+def failure_fields(check_id: str, detail: str) -> dict[str, Any]:
+    """expected, actual and at (s) of a failure message, where it has them."""
+    fields: dict[str, Any] = {"see": "The checks and scoring"}
+    at = re.search(r"\bn[1-5] (\d+\.\d+)s\b", detail)
+    if at:
+        fields["at"] = [float(at.group(1))]
+    for name, pattern, expected, actual in PAIRS:
+        found = re.search(pattern, detail) if name == check_id else None
+        if found:
+            fields.update(expected=expected.format(*found.groups()), actual=actual.format(*found.groups()))
+            break
+    return fields
+
+
+def fault_windows(logs: dict[int, list[Any]]) -> list[tuple[str, float, float, list[str], str]]:
+    """The faults of this run from the trusted nodes' own FAULT lines (the participant gets these
+    logs). A fault of one frame is drawn as the 100 ms slot it falls in."""
+    open_at: dict[str, float] = {}
+    out = []
+    for log in (logs.get(unit, []) for unit in check_bms.CMUS):
+        for event in log:
+            found = FAULT_LINE.match(event.text or "")
+            if not found:
+                continue
+            fault, value, edge, t = found[1], found[2], found[3], int(found[4]) / 1e6
+            label = f"{fault} {value} mV" if value else fault
+            if edge == "start":
+                open_at[label] = t
+                continue
+            start = open_at.pop(label, t) if edge == "end" else t
+            out.append((label, start, t if edge == "end" else t + 0.1, FAULT_CHECKS.get(fault, []), FAULT_TEXT.get(fault, "")))
+    seen: dict[str, tuple[str, float, float, list[str], str]] = {}
+    for row in sorted(out, key=lambda row: row[1]):
+        seen.setdefault(row[0], row)  # both ends of a broken link log F4
+    return list(seen.values())
+
+
 # What the untouched starter of each level passes (docker/Dockerfile, LAB_LEVEL); the image names its
 # level in harness/level. Keep level 2 in step with `baseline:` in scenario.yaml.
 STARTER_BASELINE = {
@@ -88,7 +152,8 @@ def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
     group, weight, title, hint = CHECKS[check_id]
     with contextlib.redirect_stdout(sys.stderr):
         results.check(check_id, title, passed, group=group, weight=weight, required=True,
-                      detail=detail, hint=hint if passed is False else "", evidence=evidence or [])
+                      detail=detail, hint=hint if passed is False else "", evidence=evidence or [],
+                      **(failure_fields(check_id, detail) if passed is False else {}))
 
 
 def stop_after(results: Results, stage: str, output: Path) -> int:
@@ -181,6 +246,8 @@ def main() -> int:
         return stop_after(results, "build", args.output)
 
     logs: dict[int, list[Any]] = check_bms.load(args.dump)
+    for label, start, end, ids, text in fault_windows(logs):
+        results.window(label, start, end, checks=ids, detail=text)
     all_checks = (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS)
     precharge_info = None
     infra_detail = check_bms.run_problem(logs, run_exit=args.run_exit, renode_exit=args.renode_exit)
