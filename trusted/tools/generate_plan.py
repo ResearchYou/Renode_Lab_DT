@@ -82,6 +82,7 @@ OP_ID_NUM = {
     "E1": 9, "E2": 10, "E3": 11, "O9": 13, "D1": 14, "D2": 15, "A1": 16,
     "R1": 17, "C1": 18,
 }
+OP_O1_RETURN = 19
 OP_TABLE_ADDR = 0x080E0000  # n2's own flash, sector 11 (n4's HMI table is another machine)
 OP_TABLE_MAX = 48
 O1_MIN_GAP_S = 4.6
@@ -331,8 +332,11 @@ def op_words(plan: list[dict[str, Any]], addr: int = OP_TABLE_ADDR) -> list[str]
             param = int(e["hold_ms"]) & 0xFFFF
         else:
             param = int(e.get("apart_ms", 0)) & 0xFFFF
+        id_num = OP_ID_NUM[e["id"]]
+        if e["id"] == "O1" and e.get("kind") == "return_to_tdc_after_a1":
+            id_num = OP_O1_RETURN
         words.append(round(e["t_s"] * 1000))
-        words.append((OP_ID_NUM[e["id"]] << 16) | param)
+        words.append((id_num << 16) | param)
     return [f"sysbus WriteDoubleWord 0x{addr + 4 * i:08X} {w}" for i, w in enumerate(words)]
 
 

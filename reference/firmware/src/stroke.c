@@ -92,9 +92,10 @@ static void abort_stroke(struct pg_stroke *st, struct pg_stroke_out *out, bool f
 
 static void finish(struct pg_stroke *st, struct pg_stroke_out *out, uint16_t raw, bool ch_b)
 {
-    if (st->state == PG_ST_CLOSING || st->state == PG_ST_MUTED || st->state == PG_ST_DWELL) {
+    if (st->state == PG_ST_CLOSING || st->state == PG_ST_MUTED) {
         st->want_down = true;
-    } else if (st->state == PG_ST_IDLE || st->state == PG_ST_STOPPED || st->state == PG_ST_BOOT) {
+    } else if (st->state == PG_ST_DWELL || st->state == PG_ST_IDLE ||
+               st->state == PG_ST_STOPPED || st->state == PG_ST_BOOT) {
         st->want_down = false;
     }
     out->state = st->state;
@@ -251,18 +252,20 @@ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_
             break;
         case PG_ST_MUTED:
             /* In the mute zone the hands are released once the zone is reached (the operator
-             * holds them until MUTE_ZONE); a release stops only before the mute zone. */
+             * holds them until MUTE_ZONE); a release stops only before the mute zone. The
+             * ram keeps pressing on the slow-down cam until it reaches BDC (0.6 s from the
+             * 6 mm MUTE_ZONE edge); only then does the 200 ms dwell start. Time spent in
+             * MUTED is not a dwell substitute: leaving early stops the ram short of BDC. */
             if (!bit(raw, PG_IN_MUTE_ZONE)) {
                 st->state = PG_ST_CLOSING;
-            } else if (bit(raw, PG_IN_BDC) ||
-                       (uint32_t)(now_ms - st->dwell_t0_ms) >= PG_DWELL_MS) {
+            } else if (bit(raw, PG_IN_BDC) && !bit(raw, PG_IN_TDC)) {
                 st->state = PG_ST_DWELL;
                 st->dwell_t0_ms = now_ms;
             }
             break;
         case PG_ST_DWELL:
+            /* Valves off at BDC (finish() drops want_down in DWELL); hold 200 ms. */
             if ((uint32_t)(now_ms - st->dwell_t0_ms) >= PG_DWELL_MS) {
-                st->want_down = false;
                 st->return_from_cycle = true;
                 st->state = PG_ST_RETURN;
             }

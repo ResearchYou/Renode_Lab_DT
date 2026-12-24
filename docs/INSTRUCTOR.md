@@ -14,9 +14,22 @@ The other topics are the ones a safety controller needs in practice:
 - A real-time budget: the 4 ms scan and the controller share must stay under 20 ms from an INPUT showing the curtain opened to an OUTPUT with `VALVE_DOWN` off, because the safety distance gives the whole chain 125 ms.
 - Diagnostics: reporting the classified last communication error, error count and stroke count to the non-safety HMI every 100 ms without letting HMI commands cause motion or muting.
 
+## Levels (ps-11)
+
+- **Level 1 (course lab, `PG_LEVEL=1`)**: the five modules `pg_codec.c`, `supervision.c`,
+  `inputs.c`, `stroke.c` and `scan.c` are given complete; the participant writes `twohand.c`,
+  `valvemon.c` and `crossmon.c` (about 220 changed lines). The level-1 native suite compiles
+  only those three modules (+ the given `pg_codec.c` helpers they link) and has 29 checks.
+  All 15 checks are graded; the level-1 starter passes the eight no-regression checks listed
+  in `scenario.yaml` `baseline.1`. The statement is `ide/problem/problem-l1.md`.
+- **Level 2 (`PG_LEVEL=2`)**: the full task, all eight modules, 148-check native suite,
+  baseline `[mute-and-return, estop-reset]`.
+- The level is baked into each image (`ENV PG_LEVEL`, `LEVEL.md`, `problem_seed/problem.md`);
+  `PG_LEVEL=1` and `PG_LEVEL=2` images are built from the same tree.
+
 ## Expected order of work and time
 
-The scenario is designed for a 2-hour lab. The expert estimate is 90 minutes, intermediate 150 minutes and novice 210 minutes (`scenario.yaml`). The intermediate allocation per TODO is:
+The scenario is designed for a 2-hour lab at level 1 and a longer hackathon session at level 2. The expert estimate is 90 minutes, intermediate 150 minutes and novice 210 minutes (`scenario.yaml`). The intermediate allocation per TODO is:
 
 | TODO | File | Topic | Time |
 |---|---|---|---:|

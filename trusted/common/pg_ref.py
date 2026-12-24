@@ -576,6 +576,7 @@ OP_O1, OP_O2, OP_O3, OP_O4 = 1, 2, 3, 4
 OP_O5, OP_O6, OP_O7, OP_O8 = 5, 6, 7, 8
 OP_E1, OP_E2, OP_E3 = 9, 10, 11
 OP_AUTO, OP_O9, OP_D1, OP_D2, OP_A1, OP_RESET, OP_C1 = 12, 13, 14, 15, 16, 17, 18
+OP_O1_RETURN = 19
 OP_IDS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "E1", "E2", "E3",
           "O9", "D1", "D2", "A1", "R1")
 OP_ID_NUM = {"O1": 1, "O2": 2, "O3": 3, "O4": 4, "O5": 5, "O6": 6, "O7": 7, "O8": 8,
@@ -583,6 +584,7 @@ OP_ID_NUM = {"O1": 1, "O2": 2, "O3": 3, "O4": 4, "O5": 5, "O6": 6, "O7": 7, "O8"
              "R1": 17, "C1": 18}
 MAX_EVENTS = 48  # PG_OP_MAX_EVENTS, the pending overlay queue's length too
 OP_NAMES = {OP_ID_NUM[n]: n for n in OP_ID_NUM}
+OP_NAMES[OP_O1_RETURN] = "O1"
 
 CONTACT_MS = 3
 MAX_APART_MS = 120
@@ -607,6 +609,7 @@ STROKE_MAX_MS = 3600
 SKIP_WINDOW_MS = 3000
 HOLD_MAX_MS = 1000
 CYCLE_MS = 4500
+READY_SETTLE_MS = 100
 OVERLAY_IDS = (OP_O2, OP_O3, OP_O4, OP_O7, OP_O8, OP_E1, OP_E2, OP_E3, OP_D1, OP_D2, OP_A1, OP_RESET)
 
 
@@ -649,7 +652,7 @@ def op_load_table(words: list[int]) -> list[OpEvent]:
         w = words[2 + 2 * i]
         id_ = (w >> 16) & 0xFFFF
         param = w & 0xFFFF
-        if id_ == OP_O1:
+        if id_ in (OP_O1, OP_O1_RETURN):
             apart, seed = param & 0xFF, (param >> 8) & 0xFF
         else:
             apart, seed = param, 0
@@ -724,6 +727,10 @@ class Operator:
         self.faults = Faults()
         self.lines: list[tuple[int, str]] = []
         self.now = 0
+        self.ready_track = False
+        self.ready_since_ms = 0
+        self.a1_done_track = False
+        self.a1_done_ms = 0
 
     def _emit(self, t_ms: int, text: str) -> None:
         self.lines.append((t_ms, text))
@@ -1053,7 +1060,7 @@ class Operator:
     def _reset_overlay(self, t_ms: int) -> None:
         ov = self.ov
         if ov.step == 0:
-            ov.t_reset = ov.t0
+            ov.t_reset = t_ms
             ov.reset_hold = ov.duration_ms
             ov.reset_plan = 0
             ov.step = 1
@@ -1094,9 +1101,24 @@ class Operator:
             self._e_overlay(t_ms)
         self._overlay_start_next()
 
+    def _hands_up(self) -> bool:
+        return (not self.left_down and not self.right_down and
+                not self.left_pressed and not self.right_pressed)
+
+    def _op_ready(self, pr: Press) -> bool:
+        return (self.phase == PHASE_IDLE and not self.ov.active and not self.pending and
+                self._hands_up() and pr.p <= TDC_MM and pr.v == 0.0)
+
+    def _anchored_ready(self, t_ms: int) -> bool:
+        return self.ready_track and t_ms - self.ready_since_ms >= READY_SETTLE_MS
+
+    def _after_a1_ready(self, pr: Press) -> bool:
+        return (self.phase == PHASE_IDLE and not self.ov.active and not self.pending and
+                self._hands_up() and not self.reset_on and pr.v == 0.0)
+
     def _event_take(self, t_ms: int, ev: OpEvent) -> None:
         self.seed = ev.seed
-        if ev.id == OP_O1:
+        if ev.id in (OP_O1, OP_O1_RETURN):
             self._start_two_hand(OP_O1, t_ms, ev.apart_ms, 0)
         elif ev.id == OP_O9:
             self._start_two_hand(OP_O9, t_ms, ev.apart_ms, 0)
@@ -1156,8 +1178,33 @@ class Operator:
                 self._episode_done()
         else:
             self._overlay_step(t_ms, pr)
+        if self._op_ready(pr):
+            if not self.ready_track:
+                self.ready_track = True
+                self.ready_since_ms = t_ms
+        else:
+            self.ready_track = False
+            self.ready_since_ms = 0
+        if self._after_a1_ready(pr):
+            if not self.a1_done_track:
+                self.a1_done_track = True
+                self.a1_done_ms = t_ms
+        else:
+            self.a1_done_track = False
+            self.a1_done_ms = 0
         while self.next < self.n and t_ms >= self.events[self.next].t_ms:
             ev = self.events[self.next]
+            take = True
+            if ev.id in (OP_O9, OP_A1, OP_D1, OP_D2, OP_C1):
+                take = self._anchored_ready(t_ms)
+            elif ev.id == OP_O1_RETURN:
+                take = self.a1_done_track and t_ms - self.a1_done_ms >= READY_SETTLE_MS
+                if take and pr.p <= TDC_MM and pr.v == 0.0:
+                    self._emit(t_ms, "op_skipped id=O1 why=already_at_tdc")
+                    self.next += 1
+                    continue
+            if not take:
+                break
             self.next += 1
             self._event_take(t_ms, ev)
         if self.cycle and self.phase == PHASE_IDLE and not self.ov.active and not self.pending and t_ms >= self.cycle_next:

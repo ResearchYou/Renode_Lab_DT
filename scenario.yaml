@@ -7,6 +7,14 @@ hardware:
 toolchain: zephyr-4.4.1
 difficulty: 4
 estimated_minutes: {novice: 210, intermediate: 150, expert: 90}
+levels:
+  1:
+    difficulty: 2
+    estimated_minutes: {novice: 90, intermediate: 60, expert: 45}
+    title: "PressGuard level 1: two-hand control, valve monitor and cross-monitoring"
+  2:
+    difficulty: 4
+    estimated_minutes: {novice: 210, intermediate: 150, expert: 90}
 learning_goals:
   - Implement the safety codec: IEEE CRC-32 with the implicit connection id, INPUT/OUTPUT/XSTATE PDU pack and check, sequence expectation and crc/sequence/timeout error classification.
   - Supervise the two received connections with a 30 ms watchdog, passivation after any error and reintegration on the falling edge of RESET after two valid telegrams.
@@ -37,5 +45,10 @@ checks:
   - input-discrepancy
   - valve-monitor
   - channel-loss
-# Checks the untouched starter passes (it never opens a valve, so every "no motion" check holds).
-baseline: [mute-and-return, estop-reset]
+# Checks the untouched starter passes per level (measured: ps11-starter-l1 / ps11-starter-l2;
+# level 2 was ps10-starter-s1/s7). Level 1's starter has the five given modules complete and
+# the three asked modules stubbed, so the checks the given modules decide pass in the starter
+# and are its no-regression baseline.
+baseline:
+  1: [boot-ready, comm-benign, comm-classify, comm-detect, estop-reset, hmi-no-motion, input-discrepancy, mute-and-return]
+  2: [mute-and-return, estop-reset]

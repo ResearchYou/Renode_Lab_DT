@@ -206,7 +206,10 @@ def test_resc_words_segments_p_and_e_fill_the_operator_table() -> None:
                 else:
                     param = e.get("apart_ms", 0) & 0xFFFF
                 want.append(round(e["t_s"] * 1000))
-                want.append((GP.OP_ID_NUM[e["id"]] << 16) | param)
+                id_num = GP.OP_ID_NUM[e["id"]]
+                if e["id"] == "O1" and e.get("kind") == "return_to_tdc_after_a1":
+                    id_num = GP.OP_O1_RETURN
+                want.append((id_num << 16) | param)
             assert words[1:] == want, (seg, seed, words[1:], want)
             if seg == "P":
                 ids = {e["id"] for e in ops}

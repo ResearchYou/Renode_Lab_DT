@@ -62,6 +62,9 @@ P_PLANT = [
     (6_060_000, 103_250, 0),
     (6_070_000, 103_250, 0),
     (6_120_000, 103_250, 0),
+    (9_000_000, 400_000, 0),
+    (9_200_000, 400_000, 0),
+    (9_210_000, 399_900, -1_000),
 ]
 
 P_EVENTS = [
@@ -411,6 +414,9 @@ def fixture_fail_curtain_stop(files: dict[str, str]) -> str:
         "PLANT 6070000 103400 30000",
         "PLANT 6120000 103900 10000",
         "PLANT 6200000 104200 0",
+        "PLANT 9000000 400000 0",
+        "PLANT 9200000 400000 0",
+        "PLANT 9210000 399900 -1000",
     ])
     _replace_line(files, "P/dump/n2.log", old_tail, new_tail)
     return "curtain-stop"

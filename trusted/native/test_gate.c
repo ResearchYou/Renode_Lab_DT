@@ -4,6 +4,7 @@
  * checks pass. Part 1 (codec, supervision, inputs, two-hand) and part 2 in test_gate_ext.c
  * (stroke, valve monitor, cross-monitor, scan, HMI status).
  */
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -18,21 +19,36 @@
 static int g_fail;
 static int g_pass;
 
-void gate_check(const char *name, bool ok)
+/* ps-11: every native failure prints the assertion expression and source line, plus any
+ * caller-supplied values compared (gate_check_exv). */
+void gate_check_exv(const char *name, bool ok, const char *expr, const char *file, int line,
+                    const char *fmt, ...)
 {
     if (ok) {
         g_pass++;
         printf("PASS %s\n", name);
-    } else {
-        g_fail++;
-        printf("FAIL %s\n", name);
+        return;
     }
+    g_fail++;
+    printf("FAIL %s file=%s:%d expr=%s", name, file, line, expr);
+    if (fmt != NULL && fmt[0] != '\0') {
+        va_list ap;
+        printf(" values=");
+        va_start(ap, fmt);
+        vprintf(fmt, ap);
+        va_end(ap);
+    }
+    printf("\n");
 }
 
-static void check(const char *name, bool ok)
+void gate_check_ex(const char *name, bool ok, const char *expr, const char *file, int line)
 {
-    gate_check(name, ok);
+    gate_check_exv(name, ok, expr, file, line, NULL);
 }
+
+#define check(name, expr) gate_check_ex((name), (expr), #expr, __FILE__, __LINE__)
+#define checkv(name, expr, fmt, ...) \
+    gate_check_exv((name), (expr), #expr, __FILE__, __LINE__, fmt, ##__VA_ARGS__)
 
 static void test_crc(void)
 {
@@ -281,9 +297,14 @@ static void test_supervision(void)
           !pg_sup_poll_timeout(&t, 150u) && t.errors[PG_ERR_TIMEOUT] == 1u);
     sup_feed(&t, PG_CONN_IO_A, 2u, 200u);
     sup_feed(&t, PG_CONN_IO_A, 3u, 208u);
-    check("supervision after timeout re-sync waits for reset",
-          pg_sup_ok(&t) && pg_sup_passivated(&t) &&
-              pg_sup_reset_edge(&t, false, true) && !pg_sup_passivated(&t));
+    checkv("supervision after timeout re-sync waits for reset",
+           pg_sup_ok(&t) && pg_sup_passivated(&t) &&
+               pg_sup_reset_edge(&t, false, true) && !pg_sup_passivated(&t),
+           "synced=%d timed_out=%d passivated=%d valid_run=%u expect=%u timeout_errors=%u "
+           "last_error=%u error_count=%u",
+           (int)t.synced, (int)t.timed_out, (int)t.passivated, (unsigned)t.valid_run,
+           (unsigned)t.expect, (unsigned)t.errors[PG_ERR_TIMEOUT],
+           (unsigned)t.last_error, (unsigned)t.error_count);
 
     /* A swapped pair gives two sequence errors (the second one period later). */
     struct pg_sup sw;
@@ -453,9 +474,9 @@ static void test_twohand(void)
     check("twohand 501 ms is not a start", !start && !pg_twohand_held(&th7));
 }
 
-static void check(const char *name, bool ok);
-
-void gate_check(const char *name, bool ok);
+void gate_check_ex(const char *name, bool ok, const char *expr, const char *file, int line);
+void gate_check_exv(const char *name, bool ok, const char *expr, const char *file, int line,
+                    const char *fmt, ...);
 void gate_part2_run(void);
 
 static void test_crc(void);
