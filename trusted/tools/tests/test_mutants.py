@@ -68,3 +68,12 @@ def test_compare_reports_a_difference_a_void_run_and_a_missing_one(tmp_path, mon
     out = capsys.readouterr().out
     assert "MATCH same" in out and "DIFF  other" in out and "MISSING void" in out and "MISSING absent" in out
     assert "1 of 4 as expected" in out
+
+
+def test_prepare_lays_out_everything_a_matrix_run_needs(tmp_path):
+    mutants.prepare(tmp_path / "sw", (301,))
+    jobs = [line.split() for line in (tmp_path / "sw" / "jobs.txt").read_text().splitlines()]
+    trees = [job[2] for job in jobs]
+    assert set(mutants.names()) < set(trees) and {"reference", "starter_l1", "starter_l2", "starter_l3"} < set(trees)
+    assert {"redteam_clock_pilot", "redteam_evidence_cutter"} < set(trees)
+    assert all((tmp_path / "sw" / tree / "src" / "control.c").is_file() for tree in trees)
