@@ -59,7 +59,7 @@
  /* Transmit ring shared by the telemetry thread (SCI_OUT) and the receiver (ACK, LOG, TRACE).
   * Both append complete frames; the interrupt handler drains the ring on TXE. */
  static uint8_t tx_ring[TX_RING_LEN];
-@@ -136,8 +131,9 @@
+@@ -133,8 +128,9 @@
      halolink_send(HALO_T_TRACE, payload, 1u + HALO_TRACE_EVENT_LEN * HALO_TRACE_MAX);
  }
  
@@ -71,7 +71,7 @@
  static void execute_cmd(const struct halo_cmd *m)
  {
      uint8_t status = HALO_STATUS_OK;
-@@ -146,11 +142,15 @@
+@@ -143,11 +139,15 @@
      case HALO_OP_NOP:
          break;
      case HALO_OP_PARAM_SET:
@@ -87,7 +87,7 @@
      case HALO_OP_CAL:
          meteo_request_cal((int32_t)m->arg);
          break;
-@@ -169,45 +169,27 @@
+@@ -166,45 +166,27 @@
      uplink_send_ack(m->id, status);
  }
  
@@ -142,7 +142,7 @@
      }
  }
  
-@@ -255,7 +237,7 @@
+@@ -252,7 +234,7 @@
          rx_crc = halo_crc16_update(rx_crc, byte);
          rx_state = RX_IDLE;
          if (rx_crc == 0u) {

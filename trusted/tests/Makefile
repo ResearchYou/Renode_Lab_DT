@@ -10,7 +10,8 @@ HEADERS = $(wildcard ../common/*.h)
 PLAN = ../bc/src/plan.c
 PLAN_HEADERS = ../bc/src/plan.h ../common/halo_msgs.h
 
-all: test_main vectors test_plan_l1_0 test_plan_l2_0 test_plan_l2_p test_b3_model_l1 test_b3_model_l2
+all: test_main vectors test_plan_l1_0 test_plan_l2_0 test_plan_l2_p test_b3_model_l1 test_b3_model_l2 \
+     test_uplink_tx_starter test_uplink_tx_reference
 
 test_main: test_main.c $(COMMON) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_main.c $(COMMON) $(LDLIBS)
@@ -33,7 +34,27 @@ test_b3_model_l1: test_b3_model.c $(PLAN) $(PLAN_HEADERS)
 test_b3_model_l2: test_b3_model.c $(PLAN) $(PLAN_HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I../bc/src -DCONFIG_HALO_LEVEL=2 -DHALO_PHASE_US=0 -o $@ test_b3_model.c $(PLAN)
 
-clean:
-	rm -f test_main vectors test_plan_l1_0 test_plan_l2_0 test_plan_l2_p test_b3_model_l1 test_b3_model_l2
+# The flight computer's own uplink.c on stub Zephyr headers (zstub/), one binary per tree.
+FW_CFLAGS = -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -O1 -DCONFIG_HALO_LEVEL=2
 
-.PHONY: all clean
+test_uplink_tx_starter: test_uplink_tx.c ../../firmware/src/uplink.c ../../firmware/src/frame.c
+	$(CC) -Izstub -I../../firmware/include -I../../firmware/src $(FW_CFLAGS) -o $@ test_uplink_tx.c ../../firmware/src/frame.c
+
+test_uplink_tx_reference: test_uplink_tx.c ../../reference/firmware/src/uplink.c ../../reference/firmware/src/frame.c
+	$(CC) -Izstub -I../../reference/firmware/include -I../../reference/firmware/src $(FW_CFLAGS) -o $@ test_uplink_tx.c ../../reference/firmware/src/frame.c
+
+# Build everything and run it; stops at the first failing binary.
+check: all
+	./test_main
+	./test_plan_l1_0
+	./test_plan_l2_0
+	./test_plan_l2_p
+	./test_b3_model_l1 > /dev/null
+	./test_b3_model_l2 > /dev/null
+	./test_uplink_tx_starter
+	./test_uplink_tx_reference
+
+clean:
+	rm -f test_main vectors test_plan_l1_0 test_plan_l2_0 test_plan_l2_p test_b3_model_l1 test_b3_model_l2 test_uplink_tx_starter test_uplink_tx_reference
+
+.PHONY: all check clean
