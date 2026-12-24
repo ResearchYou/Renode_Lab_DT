@@ -1,5 +1,6 @@
-/* QuakeNet station logic (reference): filters, STA/LTA detector, network-clock sync,
- * flat-line health and retransmission state. Plain C11, no Zephyr, host-testable. */
+/* QuakeNet station logic (starter): filters, STA/LTA detector, network-clock sync,
+ * flat-line health and retransmission state. Plain C11, no Zephyr, host-testable.
+ * The TODO functions are the station logic you write (core level). */
 #include <math.h>
 #include <string.h>
 
@@ -61,6 +62,9 @@ void qn_detector_init(struct qn_detector *d)
     d->armed = true;
 }
 
+/* TODO 3 (detect): firmware/src/quakenet.c: qn_detector_step -- update the STA/LTA
+ * energies on the band-passed Z sample, trigger at ratio 4.0, re-arm below 1.5 and
+ * report one pick time per event. */
 bool qn_detector_step(struct qn_detector *d, double z_bandpassed_mg)
 {
     double e = z_bandpassed_mg * z_bandpassed_mg;
@@ -118,6 +122,8 @@ void qn_sync_init(struct qn_sync *s)
     memset(s, 0, sizeof(*s));
 }
 
+/* TODO 2 (sync): firmware/src/quakenet.c: qn_sync_on_beacon -- estimate the clock offset
+ * and drift from the beacon's network time and its local first-byte receive time. */
 void qn_sync_on_beacon(struct qn_sync *s, uint32_t local_rx_us, uint32_t net_us)
 {
     int64_t off = (int64_t)net_us - (int64_t)local_rx_us;
@@ -154,7 +160,7 @@ void qn_sync_on_beacon(struct qn_sync *s, uint32_t local_rx_us, uint32_t net_us)
     if (den > 1e-6) {
         slope = ((double)n * sxy - sx * sy) / den;
         intercept = (sy - slope * sx) / (double)n;
-        s->drift_ppm_x1000 = (int64_t)llround(slope * 1e9); /* slope is s/s; drift in ns per s */
+        s->drift_ppm_x1000 = (int64_t)llround(slope * 1e9);
         s->offset_us = (int64_t)llround((double)s->last_off_us[i0] + intercept +
                                          slope * ((double)local_rx_us -
                                                   (double)s->last_local_us[i0]));
@@ -164,6 +170,8 @@ void qn_sync_on_beacon(struct qn_sync *s, uint32_t local_rx_us, uint32_t net_us)
     }
 }
 
+/* TODO 2 (sync): firmware/src/quakenet.c: qn_sync_net_now -- convert a local timestamp
+ * to network time, including the holdover while beacons are missing. */
 int64_t qn_sync_net_now(const struct qn_sync *s, uint32_t local_us)
 {
     /* offset at the regression's anchor (the last beacon's local time) plus the drift;
@@ -182,6 +190,8 @@ void qn_health_init(struct qn_health *h)
     h->ok = true;
 }
 
+/* TODO 5 (health): firmware/src/quakenet.c: qn_health_step -- keep the windowed RMS and
+ * flat-line health flag and the noise RMS reported in HEARTBEAT. */
 void qn_health_step(struct qn_health *h, double z_mg)
 {
     double mean, var;
@@ -211,6 +221,8 @@ void qn_retx_init(struct qn_retx *r)
     memset(r, 0, sizeof(*r));
 }
 
+/* TODO 6 (tdma_send): firmware/src/quakenet.c: qn_retx_on_ack -- read your station's ACK
+ * bit from the beacon and schedule a retransmission when it is missing (max 3, same seq). */
 void qn_retx_on_ack(struct qn_retx *r, uint8_t ack_bitmap, uint8_t station_id, uint32_t sf)
 {
     if (!r->pending || sf <= r->pending_sf) {
@@ -229,16 +241,18 @@ void qn_retx_on_ack(struct qn_retx *r, uint8_t ack_bitmap, uint8_t station_id, u
     }
 }
 
+/* TODO 6 (tdma_send): firmware/src/quakenet.c: qn_retx_on_sent -- track a sent frame's
+ * pending ACK state, retransmission count and repeated sequence number. */
 void qn_retx_on_sent(struct qn_retx *r, uint8_t seq, uint32_t sf, bool is_retransmit)
 {
     if (is_retransmit) {
         r->send_now = false;
-        r->pending_sf = (uint8_t)sf;
+        r->pending_sf = sf;
     } else {
         r->pending = true;
         r->send_now = false;
         r->retries = 0;
-        r->pending_sf = (uint8_t)sf;
+        r->pending_sf = sf;
         r->seq = seq;
     }
 }
