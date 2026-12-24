@@ -1499,6 +1499,11 @@ CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_
           check_turbidity_interlock, check_failsafe_dose, check_alarm_word, check_pump_cycling,
           check_dose_clamp, check_dose_antiwindup, check_pump_overtemp, check_level_invalid,
           check_interlock_invalid, check_level_hysteresis)
+CHECK_IDS = ("crc-valid", "poll-coverage", "register-map", "hmi-heartbeat", "frame-gap", "poll-period",
+             "response-timeout", "corrupt-frame-rejected", "offline-detected", "busy-retry", "noise-resync",
+             "bus-utilization", "scada-mirror", "level-band", "chlorine-band", "dose-response",
+             "turbidity-interlock", "failsafe-dose", "alarm-word", "pump-cycling", "dose-clamp",
+             "dose-antiwindup", "pump-overtemp", "level-invalid-hold", "interlock-invalid", "level-hysteresis")
 # the checks that judge the plant's STATE lines beside the bus
 PLANT_CHECKS = CHECKS[CHECKS.index(check_scada_mirror):]
 
@@ -1538,17 +1543,87 @@ def active_checks(logs: Logs) -> list[Any]:
     return out
 
 
+@dataclass
+class EvidenceProblem:
+    """Why the trusted side's own record cannot judge a run: no verdict on the participant."""
+
+    text: str
+    t_s: float | None = None
+    events: list[str] = field(default_factory=list)
+
+
+# lines a field node prints when it could not do its own job
+NODE_TROUBLE = ("BOOT_ERROR", "PLANT_BEHIND", "REPLY_FULL", "RX_OVERRUN", "FATAL ERROR", "ASSERTION FAIL")
+STATE_LAST_S = RUN_END_S - 0.5
+# What the plant copies must agree on, and by how much. A write may land between the lines two
+# copies print for one tick (the setpoints differ then, in 207 recorded runs in up to two samples
+# in a row), so a switch must differ for longer; the integrated states never differed at all.
+COPY_TOLERANCE = {"lvl": 2, "clt": 2, "valve": 0, "pump": 0}
+COPY_SAMPLES = 3
+STAMP = re.compile(r"\bt=(\d+)")
+TICK = re.compile(r"\btick=(\d+)")
+
+
+def stamp_s(text: str) -> float | None:
+    match = STAMP.search(text)
+    return seconds(int(match.group(1))) if match else None
+
+
+def evidence_problems(directory: Path) -> list[EvidenceProblem]:
+    """What is wrong with the logs of the trusted nodes n1..n5. Nothing the PLC does or leaves
+    out on the bus is a problem here: a silent PLC is a failed run, a silent node is a void one."""
+    out: list[EvidenceProblem] = []
+    copies: dict[int, dict[int, dict[str, str]]] = {}
+    for unit in UNITS:
+        path = directory / f"n{unit}.log"
+        text = path.read_text(errors="replace") if path.is_file() else ""
+        lines = text.splitlines()
+        if not lines:
+            out.append(EvidenceProblem(f"field node n{unit} left no log"))
+            continue
+        if not any(raw.startswith(f"N{unit} BOOT ") for raw in lines):
+            out.append(EvidenceProblem(f"field node n{unit} did not boot", events=lines[:3]))
+            continue
+        trouble = [raw for raw in lines if any(word in raw for word in NODE_TROUBLE)]
+        if trouble:
+            out.append(EvidenceProblem(f"field node n{unit} reported {trouble[0].split()[1]}",
+                                       stamp_s(trouble[0]), trouble[:5]))
+        states = [raw for raw in lines if raw.startswith(f"N{unit} STATE ")]
+        last = stamp_s(states[-1]) if states else None
+        if last is None or last < STATE_LAST_S:
+            out.append(EvidenceProblem(f"field node n{unit} stopped logging the plant at "
+                                       f"{0.0 if last is None else last:.1f} s of {RUN_END_S:.0f} s", last, lines[-3:]))
+        copies[unit] = {int(match.group(1)): dict(FIELD.findall(raw)) for raw in states if (match := TICK.search(raw))}
+    if len(copies) == len(UNITS):
+        first = copies[UNITS[0]]
+        for unit in UNITS[1:]:
+            in_a_row = dict.fromkeys(COPY_TOLERANCE, 0)
+            for tick in sorted(set(first) & set(copies[unit])):
+                a, b = first[tick], copies[unit][tick]
+                for name, tolerance in COPY_TOLERANCE.items():
+                    differ = abs(int(a.get(name, 0)) - int(b.get(name, 0))) > tolerance
+                    in_a_row[name] = in_a_row[name] + 1 if differ else 0
+                name = next((name for name, count in in_a_row.items() if count >= COPY_SAMPLES), None)
+                if name:
+                    out.append(EvidenceProblem(
+                        f"the plant copies of n{UNITS[0]} and n{unit} disagree on {name}: {a[name]} and {b[name]}",
+                        seconds(int(a.get("t", "0")))))
+                    break
+    return out
+
+
 def report(directory: Path) -> list[str]:
+    """One PASS/FAIL line per check. A check that raises says VOID: nobody judged it."""
     logs = load(directory)
     states = parse_states(directory / f"n{MONITOR}.log")
     if not logs.frames and not logs.hmi and not states:
         return [line("logs", False, f"no monitor lines under {directory}")]
     out = []
     for check in active_checks(logs):
-        if check in PLANT_CHECKS:
-            out.append(check(logs, states))
-        else:
-            out.append(check(logs))
+        try:
+            out.append(check(logs, states) if check in PLANT_CHECKS else check(logs))
+        except Exception as error:  # noqa: BLE001 - whatever it is, it is ours and not the PLC's
+            out.append(f"VOID {CHECK_IDS[CHECKS.index(check)]:<23} the validator raised {type(error).__name__}: {error}")
     return out
 
 
@@ -1557,8 +1632,13 @@ def main() -> int:
     parser.add_argument("dump", type=Path, help="run directory holding n1.log..n5.log")
     args = parser.parse_args()
 
+    problems = evidence_problems(args.dump)
+    for problem in problems:
+        print(f"VOID evidence                {problem.text}")
     lines = report(args.dump)
     print("\n".join(lines))
+    if problems or any(text.startswith("VOID") for text in lines):
+        return 3
     return 0 if all(text.startswith("PASS") for text in lines) else 1
 
 

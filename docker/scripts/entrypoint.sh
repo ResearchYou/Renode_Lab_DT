@@ -5,7 +5,7 @@
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
 # exits 0 only when every check passed. A build failure or a failed host test still writes
-# results.json and report.html. Participant code runs as uid 65534 in /tmp/plc-user; the
+# results.json and report.html. Exit 3: the run is void, the platform failed and not the firmware. Participant code runs as uid 65534 in /tmp/plc-user; the
 # harness, the scripts, /workspace/output and /tmp/plc are root-owned.
 set -uo pipefail
 
@@ -71,7 +71,9 @@ fi
 #    logs in /tmp/plc (run_plc.sh kills every 65534 process before it copies anything out).
 host_ok=yes
 host_detail="trusted frame-layer test (native_test/test_modbus.c) passed"
-if ! bash "$HARNESS/tools/run_plc.sh" "$FIRMWARE_DIR" "$FAULTS" "$RUN_SECONDS" "$WORK"; then
+bash "$HARNESS/tools/run_plc.sh" "$FIRMWARE_DIR" "$FAULTS" "$RUN_SECONDS" "$WORK"
+run_status=$?
+if [ "$run_status" -ne 0 ]; then
     reason="firmware build or Renode run failed (see the log above)"
     [ -f "$HOST_LOG" ] && cp "$HOST_LOG" "$OUT/host_tests.log"
     for log in plc.build.log field_node.build.log renode.err; do
@@ -84,8 +86,10 @@ if ! bash "$HARNESS/tools/run_plc.sh" "$FIRMWARE_DIR" "$FAULTS" "$RUN_SECONDS" "
     fi
     if [ -f "$OUT/plc.build.log" ]; then
         reason="$(grep -m 1 -E "error:|undefined reference" "$OUT/plc.build.log" || echo "$reason")"
-    elif [ -f "$OUT/renode.err" ]; then
-        reason="renode failed: $(tail -n 1 "$OUT/renode.err")"
+    fi
+    verdict=(--build-failed "$reason")
+    if [ "$run_status" -eq 3 ]; then
+        verdict=(--infrastructure-error "$(head -n 1 "$WORK.platform_error" 2>/dev/null || echo "the platform failed")")
     fi
     if [ -d "$WORK/dump" ]; then
         mkdir -p "$OUT/logs"
@@ -96,9 +100,12 @@ if ! bash "$HARNESS/tools/run_plc.sh" "$FIRMWARE_DIR" "$FAULTS" "$RUN_SECONDS" "
     python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
         --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
         --host-tests-ok "$host_ok" --host-tests-detail "$host_detail" \
-        --build-log "$WORK/plc.build.log" --build-failed "$reason" \
-        --phase-ms "$PHASE_MS" --seed "$SEED" 2>/dev/null
-    exit 1
+        --build-log "$WORK/plc.build.log" "${verdict[@]}" \
+        --phase-ms "$PHASE_MS" --seed "$SEED" 2>"$OUT/validator.err"
+    status=$?
+    [ "$run_status" -eq 3 ] && status=3
+    [ "$status" -eq 0 ] && status=1
+    exit "$status"
 fi
 [ -f "$HOST_LOG" ] && cp "$HOST_LOG" "$OUT/host_tests.log"
 [ -f "$WORK/plc.build.log" ] && cp "$WORK/plc.build.log" "$OUT/plc.build.log"
@@ -113,6 +120,10 @@ cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
 python3 "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
     --dump "$WORK/dump" --output "$OUT" --level "$LEVEL" \
     --build-log "$WORK/plc.build.log" --host-tests-ok yes \
-    --phase-ms "$PHASE_MS" --seed "$SEED" 2>/dev/null
+    --phase-ms "$PHASE_MS" --seed "$SEED" 2>"$OUT/validator.err"
 status=$?
+if [ ! -s "$OUT/results.json" ]; then
+    echo "VOID validator               no results.json was written (see validator.err)"
+    status=3
+fi
 exit "$status"

@@ -10,7 +10,9 @@ The checks are the lines of trusted/tools/plc_report.py, with the ids, groups an
 spec section 8, plus the two build-group checks `native-tests` and `build`. Standard output
 is the plc_report lines, or the `native-tests` and `build` lines when the build failed;
 labkit's [PASS]/[FAIL] and LAB_RESULT lines go to stderr.
-Exits 0 only when every check passed and the build did not fail.
+Exits 0 only when every check passed and the build did not fail, 1 when the firmware failed, and 3
+when the run is void: the trusted side (a field node, Renode, this validator) failed, so no check
+is judged. `--infrastructure-error TEXT` says that the platform failed before there was a run.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import argparse
 import contextlib
 import importlib.util
 import sys
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -127,13 +130,40 @@ def line(name: str, ok: bool, detail: str) -> str:
     return f"{'PASS' if ok else 'FAIL'} {name:<23} {detail}"
 
 
-def parse_line(text: str) -> tuple[str, bool, str]:
+def parse_line(text: str) -> tuple[str, bool | None, str]:
+    """(id, passed, detail) of a check line; passed is None for VOID, a check nobody judged."""
     status, _, rest = text.partition(" ")
     check_id, _, detail = rest.partition(" ")
-    return check_id, status == "PASS", detail.strip()
+    return check_id, None if status == "VOID" else status == "PASS", detail.strip()
 
 
-def add_check(results: Results, check_id: str, passed: bool, detail: str,
+def judge(results: Results, plc_report: Path, dump: Path) -> None:
+    """Run the validator on the logs. Whatever goes wrong in it or in the trusted logs makes the
+    run void: it is not the participant's failure, and not a pass either."""
+    try:
+        module = load_plc_report(plc_report)
+        problems = module.evidence_problems(dump)
+        lines = module.report(dump)
+    except Exception as error:  # noqa: BLE001 - the validator's own failure, whatever it is
+        text = f"the validator raised {type(error).__name__}: {error}"
+        print(f"VOID validator               {text}")
+        results.infrastructure_error(text, events=traceback.format_exc().splitlines()[-6:])
+        return
+    for problem in problems:
+        print(f"VOID evidence                {problem.text}")
+    print("\n".join(lines))
+    for text in lines:
+        check_id, passed, detail = parse_line(text)
+        if problems:  # what the trusted logs say cannot be relied on, whichever check reads it
+            passed, detail = None, f"not judged: {problems[0].text}"
+        add_check(results, check_id, passed, detail, required=check_id != LOG_ID)
+        if passed is None and not problems:
+            results.infrastructure_error(f"check {check_id}: {detail}")
+    if problems:
+        results.infrastructure_error(problems[0].text, t=problems[0].t_s, events=problems[0].events)
+
+
+def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
               *, required: bool = True) -> None:
     known = CHECKS.get(check_id, ("functional", 1, check_id))
     with contextlib.redirect_stdout(sys.stderr):
@@ -150,6 +180,7 @@ def main() -> int:
     parser.add_argument("--host-tests-ok", choices=("yes", "no"), default="yes")
     parser.add_argument("--host-tests-detail", default="")
     parser.add_argument("--build-failed", default="")
+    parser.add_argument("--infrastructure-error", default="")
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--phase-ms", type=int, default=0)
     parser.add_argument("--seed", type=int, default=None)
@@ -163,6 +194,7 @@ def main() -> int:
         results.run_info(seed=args.seed)
     replay = f"replay with AQL_SEED={args.seed}" if args.seed is not None else f"replay with AQL_PHASE_MS={args.phase_ms}"
     results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC (AQL_PHASE_MS={args.phase_ms}; {replay})")
+    platform_failed = bool(args.infrastructure_error)
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
@@ -171,8 +203,14 @@ def main() -> int:
     host_detail = args.host_tests_detail or (
         "trusted frame-layer test (native_test/test_modbus.c) passed" if host_ok
         else "trusted frame-layer test failed")
-    add_check(results, "native-tests", host_ok, host_detail)
-    if not build_ok:
+    if platform_failed:
+        print(f"VOID platform                {args.infrastructure_error}")
+        results.infrastructure_error(args.infrastructure_error)
+    else:
+        add_check(results, "native-tests", host_ok, host_detail)
+    if platform_failed:
+        pass
+    elif not build_ok:
         # No Renode run when the build or the trusted native tests failed: the graded run still
         # names the failed build checks on stdout, like every other check line.
         print(line("native-tests", host_ok, host_detail))
@@ -181,14 +219,9 @@ def main() -> int:
         results.run_info(build_error=args.build_failed)
     else:
         add_check(results, "build", True, "PLC Zephyr ELF built")
-        module = load_plc_report(args.plc_report)
-        lines = module.report(args.dump)
-        print("\n".join(lines))
-        for text in lines:
-            check_id, passed, detail = parse_line(text)
-            add_check(results, check_id, passed, detail, required=check_id != LOG_ID)
+        judge(results, args.plc_report, args.dump)
 
-    if not build_ok:
+    if not build_ok or platform_failed:
         for name in ("plc.build.log", "field_node.build.log", "renode.err"):
             path = args.output / name
             if path.is_file():
