@@ -1,7 +1,7 @@
 # PREDICTED, NOT RUN. Written before any run of these patches on the emulator: `mutants.py predict`
 # compiles each tree natively with __arm__ defined and flies seeds 301 and 302 with trusted/hostfly;
 # the host suite is compiled without __arm__. Native flights know nothing of timing, so
-# step_slow_400us is predicted from its instruction count. Compare a run with `mutants.py compare`.
+# step_slow is predicted from its instruction count (about 1 ms of 2 ms at 100 MIPS). Compare a run with `mutants.py compare`.
 #
 # name: always=<checks that fail in every evaluation> sometimes=<in some> class=<why no flight check is in always>
 #   equivalent    no flight can tell it from the reference; where the statement asks for the
@@ -52,7 +52,7 @@ short_constant_hover: always=anti-windup,arm-discipline,baro-fault,failsafe-land
 short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
 sink_120: always=native-tests,rate-limits sometimes=-
 step_overshoot: always=native-tests,step-response sometimes=-
-step_slow_400us: always=loop-timing sometimes=-
+step_slow: always=loop-timing sometimes=-
 stuck_after_16: always=baro-fault,native-tests sometimes=-
 stuck_after_3: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response sometimes=-
 stuck_after_3_late: always=anti-windup,baro-fault,failsafe-landing sometimes=-
