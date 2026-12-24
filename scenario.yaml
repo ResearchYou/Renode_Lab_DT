@@ -36,6 +36,7 @@ checks:
   - bad-record
   - contactor-under-load
   - limits-table
+  - status-report
   - chain-utilization
   - charge-taper
   - undervoltage
