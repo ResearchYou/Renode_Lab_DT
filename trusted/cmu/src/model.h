@@ -12,7 +12,7 @@
 #define PHYS_PAYLOAD_LEN 9u /* tick (u32), contactor (u8), discharge and charge limit (u16), all BE */
 
 /* Pack time runs 60x: one virtual second is one pack minute, i.e. 100 physics steps, and the
- * SET_BALANCE duration counts 0.1 pack minutes. */
+ * SET_BALANCE duration counts units of 0.1 pack minute. */
 #define PACK_STEPS_PER_10MIN 10u
 
 struct latch {

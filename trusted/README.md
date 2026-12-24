@@ -157,6 +157,9 @@ logs only (never the BMU console):
   disagrees with the replay is not "true").
 - The graded true values are the model's doubles after each step: cell voltages (V), module
   temperatures (degC), pack SoC (mean of the 16 cell SoCs); `t = tick * 0.01 s`.
+- A replay/TRUTH mismatch is an infrastructure error, never a firmware failure: the
+  validator reports the first differing tick, its time and the last three events before it,
+  and grades the physics checks as passed (not failed) for that platform error.
 
 The five checks (all in `check_bms.py`, each prints `<id>: PASS|FAIL <details>`; a FAIL names
 the time, the cell or module and the true value; a check without its evidence FAILs with

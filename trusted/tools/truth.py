@@ -122,7 +122,7 @@ def bleed_timeline(cmu: int, log: list[tuple[int | None, str, bytes | None]]) ->
     the mask it actually applied on each physics step (and its timer start/end), so the
     replay cannot be moved by a SET_BALANCE frame landing just before/after a physics
     step. Older logs without BLEED lines fall back to the SET_BALANCE frames the module's
-    CMU received (RX UP 0x05 addr=cmu, payload mask, duration x 0.1 pack minutes) at the
+    CMU received (RX UP 0x05 addr=cmu, payload mask, duration in units of 0.1 pack minute) at the
     tick of the next RX PHY frame in that CMU's log."""
     logged: list[tuple[int, int]] = []
     for _t_us, text, _data in log:

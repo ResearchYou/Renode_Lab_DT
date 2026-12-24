@@ -15,7 +15,7 @@ Checks: chain-crc
 Checks: auto-address, chain-crc
 
 ## Hint 4: startup and precharge
-`bms_startup` should auto-address the chain expecting four modules, PING modules 1..4, and arm the precharge state machine. In `bms_step`, at 0.6 s send CONTACTORS 1 and poll `pdu_get_bus` until the bus is at least 90 % of the pack voltage. On a 400 ms timeout (F6) send CONTACTORS 0, wait 200 ms, retry precharge once, and set `BMS_FLAG_PRECHARGE_F6`; on success close the mains and open the precharge relay (states 2 then 3). The PDU logs `INRUSH_BLOCKED` if a main closes too early.
+`bms_startup` should auto-address the chain expecting four modules, PING modules 1..4, and arm the precharge state machine. In `bms_step`, at 0.6 s send CONTACTORS 1 and poll `pdu_get_bus` until the bus is at least 90 % of the pack voltage. Until the first measurement slot at 1.0 s the pack voltage is not known yet (`precharge waiting for the first measurement`), so bus-ready is false; the 400 ms F6 timeout still runs from the 0.6 s request and must fire at 400 ms even while the pack voltage is 0 (do not defer it). On a 400 ms timeout (F6) send CONTACTORS 0, wait 200 ms, retry precharge once, and set `BMS_FLAG_PRECHARGE_F6`; on success close the mains and open the precharge relay (states 2 then 3). The PDU logs `INRUSH_BLOCKED` if a main closes too early.
 Checks: precharge, auto-address
 
 ## Hint 5: measurement cadence and snapshot latching
@@ -43,5 +43,5 @@ Checks: contactor-under-load, undervoltage
 Checks: soc-accuracy
 
 ## Hint 11: balancing window and masks
-`balance_allowed` is true at rest (`|current_da| <= 5`) or in charge taper (`l->charging && l->chg_latched_da < LIMITS_CHG_MAX_DA`); it is false in discharge. Re-evaluate `balance_update` at most every 1000 ms: in each module, bleed cells more than 15 mV above that module's minimum, at most two cells per module (pick the highest), and keep an already bleeding cell until it is within 5 mV of the minimum. Clear all masks when balancing is not allowed. `bms_send_balance` sends SET_BALANCE only when a module's mask changes, with duration `10` (0.1 pack minutes = one virtual second) and mask `0` to cancel; finish with `chain-crc` and `balancing` checked together.
+`balance_allowed` is true at rest (`|current_da| <= 5`) or in charge taper (`l->charging && l->chg_latched_da < LIMITS_CHG_MAX_DA`); it is false in discharge. Re-evaluate `balance_update` at most every 1000 ms: in each module, bleed cells more than 15 mV above that module's minimum, at most two cells per module (pick the highest), and keep an already bleeding cell until it is within 5 mV of the minimum. Clear all masks when balancing is not allowed. `bms_send_balance` sends SET_BALANCE only when a module's mask changes, with duration `10` units of 0.1 pack minute and mask `0` to cancel (a mask-0 cancel is allowed during discharge because it stops a bleed; a repeated frame with the same mask restarts the CMU's bleed timer); finish with `chain-crc` and `balancing` checked together.
 Checks: balancing, chain-crc

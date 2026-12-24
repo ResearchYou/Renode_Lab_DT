@@ -373,3 +373,17 @@ def test_chain_utilization_fails_on_a_busy_link(tmp_path: Path) -> None:
         sim.rx(1, "UP", 1_000_000 + k * 5_000, 0x84, record(1, 1))
     ok, detail = run("chain-utilization", dump(tmp_path, sim))
     assert not ok and "busy" in detail
+
+def test_failing_check_evidence_takes_five_lines_before_and_after(tmp_path: Path) -> None:
+    sim = Sim()
+    dump(tmp_path, sim)
+    lines = check_bms.lines_around(tmp_path, "n1 15.000s SNAPSHOT without READ_ALL")
+    assert len(lines) == 11, len(lines)
+    assert any("RX UP t_us=15000000" in line or "RX UP t_us=14990000" in line
+               or "t_us=1500" in line for line in lines), lines
+
+
+def test_failing_check_evidence_empty_when_no_event_named(tmp_path: Path) -> None:
+    sim = Sim()
+    dump(tmp_path, sim)
+    assert check_bms.lines_around(tmp_path, "not reached: no SNAPSHOT") == []

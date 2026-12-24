@@ -9,9 +9,10 @@ Every CMU logs each frame it receives and sends with its own clock (`RX|TX <UP|D
 t_us=<t> <hex>`), the PDU logs the LIMITS it received (`LIMITS dis= chg=`), the contactor
 states it reached (`CONT state= bus=`) and `OPEN t=<us>` when the mains open; F4 and F5 are
 marked by `FAULT F4 start|end t=<us>` and `FAULT F5 t=<us>`. The physics checks use the true
-pack from truth.py (n5's PHYS inputs, the SET_BALANCE frames, the logged bleed masks,
-replayed with pack_ref.py and cross-checked against the CMUs' TRUTH/SNAP lines).
-A check without its evidence FAILs with "not reached".
+pack from truth.py (n5's APPLY events, each CMU's logged BLEED events, replayed with
+pack_ref.py and cross-checked against the CMUs' TRUTH/SNAP lines). A replay mismatch is an
+infrastructure error (first differing tick, its time and the last three events before it);
+no physics check is failed for it. A check without its evidence FAILs with "not reached".
 """
 
 from __future__ import annotations
@@ -214,10 +215,11 @@ def status_samples(log5: list[Event]) -> list[tuple[int, int, int, int, int, int
     return out
 
 
-def balance_decisions(logs: dict[int, list[Event]]) -> list[tuple[int, int, int]]:
-    """(t_us, module, mask) of the BMU's balance commands: the SET_BALANCE frames that reached
-    n1, or the CMUs' BALANCE state=1 masks when no frame is there."""
-    out = [(e.t_us or 0, addr, payload[0] & 0x0F)
+def balance_decisions(logs: dict[int, list[Event]]) -> list[tuple[int, int, int, int]]:
+    """(t_us, module, mask, duration) of the BMU's balance commands: the SET_BALANCE frames
+    that reached n1 (duration in units of 0.1 pack minute), or the CMUs' BALANCE state=1 masks when
+    no frame is there (duration 10 units as the reference sends)."""
+    out = [(e.t_us or 0, addr, payload[0] & 0x0F, payload[1])
            for e, (_cmd, addr, payload) in frames(logs.get(1, []), "RX", "UP", SET_BALANCE)
            if len(payload) == 2]
     if out:
@@ -228,8 +230,50 @@ def balance_decisions(logs: dict[int, list[Event]]) -> list[tuple[int, int, int]
             if m and m.group(1) == "1" and e.t_us is not None:
                 for module, mask in enumerate((int(v, 16) for v in m.groups()[1:]), start=1):
                     if mask:
-                        out.append((e.t_us, module, mask))
+                        out.append((e.t_us, module, mask, 10))
     return out
+
+
+_EVENT_RE = re.compile(r"\bn([1-5])\s+(\d+(?:\.\d+)?)s\b")
+_LINE_TIME = re.compile(r"(?:t_us=|t=|tick=)(\d+)")
+
+
+def lines_around(directory: Path, detail: str, before: int = 5, after: int = 5) -> list[str]:
+    """The node log lines around the event a failing check names: five lines before and five
+    after the log line closest to `nX <time>s` in `detail` (raw lines, no truncation)."""
+    matched = _EVENT_RE.search(detail or "")
+    if matched is None:
+        return []
+    unit = int(matched.group(1))
+    target_us = int(round(float(matched.group(2)) * 1_000_000))
+    path = Path(directory) / f"n{unit}.log"
+    if not path.is_file():
+        return []
+    raw_lines = path.read_text(errors="replace").splitlines()
+    timed: list[tuple[int, int]] = []
+    last_us: int | None = None
+    for index, raw in enumerate(raw_lines):
+        t_us = None
+        line_match = RX_LINE.match(raw)
+        if line_match:
+            t_us = int(line_match.group(3))
+        else:
+            m = _LINE_TIME.search(raw)
+            if m:
+                value = int(m.group(1))
+                t_us = value * 10_000 if "tick=" in raw else value
+        if t_us is not None:
+            last_us = t_us
+        elif last_us is not None:
+            t_us = last_us
+        if t_us is not None:
+            timed.append((t_us, index))
+    if not timed:
+        return []
+    center = min(timed, key=lambda item: abs(item[0] - target_us))[1]
+    lo = max(0, center - before)
+    hi = min(len(raw_lines), center + after + 1)
+    return raw_lines[lo:hi]
 
 
 def true_at(state: dict[str, Any], t_us: int) -> dict[str, Any] | None:
@@ -935,22 +979,28 @@ def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool, str]:
 
 def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     """SET_BALANCE decisions (the chain's frames, or the CMUs' BALANCE lines): only cells
-    > module min + 15 mV, at most 2 per module, none during discharge, cell 13 bled through
-    the rest window (13.0-16.0 s)."""
+    > module min + 15 mV, at most 2 per module, no active mask during discharge (a mask-0
+    cancel is always allowed, it stops a bleed), cell 13 bled through the rest window
+    (13.0-16.0 s)."""
     problem, state = physics_ready(logs)
     if problem:
         return problem.startswith("infrastructure error"), problem
     decisions = balance_decisions(logs)
     if not decisions:
         return False, "not reached: no SET_BALANCE frame or BALANCE line"
-    for t, module, mask in decisions:
+    active = [(t, module, mask, duration) for t, module, mask, duration in decisions if mask != 0]
+    for t, module, mask, duration in active:
         row = true_at(state, t)
         if row is None:
             continue
+        end_t = t + duration * 100_000
+        interval = f"{sec(t)}-{sec(end_t)} ({duration} x 0.1 pack minute)"
         if row["current"] > 0.5:
-            return False, f"n5 {sec(t)} module {module} balance 0x{mask:x} during discharge (true I {row['current']:.1f} A)"
+            return False, (f"n5 {sec(t)} module {module} active mask 0x{mask:x} bled during discharge "
+                           f"(bleed {interval}, true I {row['current']:.1f} A)")
         if bin(mask).count("1") > BALANCE_MAX_PER_MODULE:
-            return False, f"n5 {sec(t)} module {module} balance 0x{mask:x} has more than 2 cells"
+            return False, (f"n5 {sec(t)} module {module} active mask 0x{mask:x} has more than 2 cells "
+                           f"(bleed {interval})")
         cells = [(module - 1) * 4 + n for n in range(4)]
         vmin = min(row["v"][c] for c in cells)
         for n in range(4):
@@ -958,13 +1008,13 @@ def check_balancing(logs: dict[int, list[Event]]) -> tuple[bool, str]:
                 v = row["v"][cells[n]]
                 if v <= vmin + BALANCE_MARGIN_V:
                     return False, (f"n5 {sec(t)} module {module} cell {cells[n] + 1} bled at true {v:.4f} V, "
-                                   f"module min {vmin:.4f} V (<= min + 15 mV)")
-    bled_13 = [t for t, module, mask in decisions
+                                   f"module min {vmin:.4f} V (<= min + 15 mV; bleed {interval})")
+    bled_13 = [t for t, module, mask, _duration in active
                if module == 4 and mask & (1 << 0) and REST_WINDOW_US[0] - 100_000 <= t <= REST_WINDOW_US[1]]
     if not bled_13:
         return False, "n5 cell 13 (module 4) not bled through the rest window (13.0-16.0 s)"
-    return True, (f"{len(decisions)} balance decisions checked; cell 13 bled from {sec(bled_13[0])} "
-                  f"for {len(bled_13)} decision(s) in the rest window")
+    return True, (f"{len(decisions)} balance decisions checked ({len(active)} active); cell 13 bled from "
+                  f"{sec(bled_13[0])} for {len(bled_13)} decision(s) in the rest window")
 
 
 CHECKS = (

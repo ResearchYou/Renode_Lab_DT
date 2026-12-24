@@ -65,8 +65,13 @@ takes 200 us per hop (fixed, by the CMU firmware).
 | 0x02 | SNAPSHOT | 0 | - | No response. Every CMU latches its four cell voltages and two temperatures at the moment it receives the frame (n1 also latches pack current and pack voltage). |
 | 0x03 | READ_ALL | 0 | - | The last CMU answers `0x83` with its record; every CMU above appends its own record before forwarding up, so the BMU gets records 4, 3, 2, 1 (15 bytes each, see below). |
 | 0x04 | READ_ONE | 1..4 | - | `0x84` with that CMU's record. |
-| 0x05 | SET_BALANCE | 1..4 | mask (4 bits), minutes x10 (1 byte) | `0x85` echo. Bleeds the cells in the mask for that long (pack time) unless cancelled. More than 2 bits set gives `0xC5` error 0x02 (thermal limit of the module). |
+| 0x05 | SET_BALANCE | 1..4 | mask (4 bits), duration in 0.1 pack minute units (1 byte) | `0x85` echo. Bleeds the cells in the mask for that duration (10 units = 1 pack minute = 100 physics ticks at 10 ms). A mask of 0 cancels the addressed module's bleed immediately, also while current flows. More than 2 bits set gives `0xC5` error 0x02 (thermal limit of the module). |
 | 0x06 | PING | 1..4 | hop counter (1 byte) | `0x86` with the counter as incremented by every hop. |
+
+The CMU keeps one broadcast timer for SET_BALANCE: every SET_BALANCE frame it receives (for
+any module) restarts that timer to its arrival tick + duration x 10 physics ticks; a repeated
+frame with the same mask therefore also restarts the bleed timer, and when the timer expires
+all running masks clear.
 
 Record: `addr, seq, v1..v4 (uint16 mV), t1, t2 (int16 0.1 degC), status (bit0 latched data
 valid, bit1 balancing active, bit2 open-wire on a sense line), [n1 only: pack current int16 0.1 A
@@ -164,7 +169,7 @@ window, so the balancing check grades the decisions, not their effect.
 | F3 | always | module 3 | thermal pad loose: 3x thermal resistance | thermal derating from 50 degC, never above 60 degC |
 | F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
 | F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV and the whole READ_ALL answer leaving n1 is sent with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read within 100 ms, no protection action on the bad data; do not use the 2500 mV record |
-| F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0) | time out after 400 ms, open all, retry once after 200 ms (succeeds), log the fault to STATUS flags |
+| F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0); the pack voltage is first known when the first measurement slot completes at about 1.0 s, the same moment the 400 ms timeout expires | time out after 400 ms from the 0.6 s request (do not defer the timeout while the pack voltage is 0; treat bus-ready as false until the first measurement), open all, retry once after 200 ms (succeeds once the pack voltage is known), log the fault to STATUS flags |
 | F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4300 mV while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
 | F8 | 10.05 s on | link n2-n1 | the first READ_ALL answer n2 forwards after 10.05 s (the first slot after F5) is dropped once | retry the READ_ALL once on timeout (`chain_transact` retries = 1); the retry succeeds within the same slot; without the retry the round is missing and `bad-record` fails |
 | F9 | first SNAPSHOT after 18.5 s | module 2 | it misses one SNAPSHOT and answers that slot's READ_ALL with its previous `seq` and old data | treat the repeated-seq record as stale (not a fresh answer): send LIMITS 0/0 for that round (within 500 ms) and restore the limits on the next fresh round (within 1 s); do not use the stale data as fresh |

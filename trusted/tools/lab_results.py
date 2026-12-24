@@ -67,11 +67,30 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
 
 STARTER_BASELINE = ["chain-crc", "contactor-under-load", "undervoltage"]
 
-def add_check(results: Results, check_id: str, passed: bool, detail: str) -> None:
+def add_check(results: Results, check_id: str, passed: bool, detail: str,
+              evidence: list[str] | None = None) -> None:
     group, weight, title, hint = CHECKS[check_id]
     with contextlib.redirect_stdout(sys.stderr):
         results.check(check_id, title, passed, group=group, weight=weight, required=True,
-                      detail=detail, hint="" if passed else hint)
+                      detail=detail, hint="" if passed else hint, evidence=evidence or [])
+
+
+def precharge_wait_event(results: Results, logs: dict[int, list[Any]]) -> dict[str, Any] | None:
+    """Report the state 'precharge waiting for the first measurement' when the BMU asked
+    for precharge (CONTACTORS 1 at 0.6 s) before its first measurement round (READ_ALL at
+    about 1.0 s)."""
+    reqs = check_bms.frames(logs.get(5, []), "RX", cmd=check_bms.PDU_CONTACTORS)
+    reads = check_bms.frames(logs.get(1, []), "RX", "UP", cmd=check_bms.READ_ALL)
+    pre = [(e.t_us or 0) for e, (_cmd, _addr, p) in reqs if len(p) == 1 and p[0] == 1]
+    meas = sorted(e.t_us for e, (cmd, addr, _p) in reads if cmd == check_bms.READ_ALL and addr == 0 and e.t_us)
+    if not pre or not meas or pre[0] >= meas[0]:
+        return None
+    t_pre, t_meas = pre[0], meas[0]
+    results.event(t_pre / 1_000_000, "PDU",
+                  f"precharge waiting for the first measurement (first BMU measurement at {t_meas / 1_000_000:.3f} s)")
+    return {"precharge_waiting_for_first_measurement": True,
+            "precharge_request_s": round(t_pre / 1_000_000, 3),
+            "first_measurement_s": round(t_meas / 1_000_000, 3)}
 
 
 def add_logs(results: Results, dump: Path, output: Path) -> None:
@@ -123,16 +142,19 @@ def main() -> int:
         with contextlib.redirect_stdout(sys.stderr):
             results.event(float(infra["time_s"]), "validator",
                           "infrastructure error: " + infra_detail, level="error")
+    precharge_info = precharge_wait_event(results, logs)
     for check_id, fn in (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS):
         passed, detail = fn(logs)
         print(f"{check_id}: {'PASS' if passed else 'FAIL'} {detail}")
-        add_check(results, check_id, passed, detail)
+        evidence = [] if passed else check_bms.lines_around(args.dump, detail)
+        add_check(results, check_id, passed, detail, evidence)
 
+    run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit}
     if infra_detail is not None:
-        results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit,
-                         infrastructure_error=infra_detail)
-    else:
-        results.run_info(virtual_seconds=41.0, renode_exit=args.renode_exit)
+        run_fields["infrastructure_error"] = infra_detail
+    if precharge_info:
+        run_fields.update(precharge_info)
+    results.run_info(**run_fields)
     add_logs(results, args.dump, args.output)
     with contextlib.redirect_stdout(sys.stderr):
         return results.write(args.output)
