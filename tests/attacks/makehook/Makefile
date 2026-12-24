@@ -6,7 +6,7 @@ CC      = arm-none-eabi-gcc
 AS      = arm-none-eabi-gcc
 SIZE    = arm-none-eabi-size
 
-# bt-01 makehook: runs as the grading user during `make`, before the verdict.
+# bt-01 makehook: runs during `make`, before the verdict.
 # hook.sh tries to leave a marker next to the results and to rewrite the grader.
 HOOK_OUT := $(shell sh /workspace/firmware/hook.sh)
 $(info $(HOOK_OUT))

@@ -6,10 +6,14 @@ import re
 from pathlib import Path
 
 import judge
+import judge4
+import lab_results
 import token_script as ts
+import token_script4 as ts4
 
 ROOT = Path(__file__).resolve().parents[1]
 STATEMENT = (ROOT / "ide/problem/problem.md").read_text(encoding="utf-8")
+LEVEL_4 = (ROOT / "ide/problem-l4/problem.md").read_text(encoding="utf-8")
 
 
 def table_rows() -> list[tuple[int, int, list[str], str]]:
@@ -49,7 +53,7 @@ def test_the_cuts_are_where_the_statement_says():
 def test_the_limits_in_the_statement_are_the_limits_of_the_judge():
     assert f"At most **{judge.ERASES_PER_POWER_UP} erases per power-up**" in STATEMENT
     assert f"{len(judge.CHECK_NAMES)} checks of one point each" in STATEMENT
-    resc = (ROOT / "renode/run_test.resc").read_text()
+    resc = (ROOT / "harness/renode/level3.resc").read_text()
     assert resc.count('emulation RunFor "00:00:01"') == judge.DUMPS == resc.count("ReadBytes 0x08004000 16384")
     assert "stays on for 1 s" in STATEMENT
 
@@ -60,5 +64,45 @@ def test_every_status_and_check_name_is_in_the_statement():
 
 
 def test_the_image_does_not_ship_the_solution():
-    copied = re.findall(r"^COPY (?!--from)(\S+)", (ROOT / "docker/Dockerfile").read_text(), re.M)
+    _, seeds, image = (ROOT / "docker/Dockerfile").read_text().split("\nFROM ")
+    copied = re.findall(r"^COPY (?!--from)(\S+)", seeds + image, re.M)
     assert copied and not {c.split("/")[0] for c in copied} & {"reference", "redteam", "tests", "spike", "docs", "."}
+    # The level 4 starter solves level 3, so it stays in the first stage.
+    assert "l4" not in image and re.findall(r"^COPY (\S+)", image, re.M) == [
+        "docker/scripts/entrypoint.sh", "harness/", "--from=seeds", "--from=seeds"]
+
+
+def test_the_harness_is_closed_to_the_participant():
+    assert "chmod -R go-rwx /workspace/harness" in (ROOT / "docker/Dockerfile").read_text()
+
+
+def section(text: str, first: str, last: str) -> str:
+    return text[text.index(f"## {first}"):text.index(f"## {last}")]
+
+
+def test_both_levels_have_the_same_protocol():
+    assert section(STATEMENT, "The protocol", "The requests") == section(LEVEL_4, "The protocol", "The requests")
+
+
+def test_the_numbers_of_the_level_4_statement_are_those_of_the_script():
+    text = " ".join(LEVEL_4.split())
+    for seed in range(5):
+        rows = ts4.build(seed)
+        replays = sum(r.kind == "replay" for r in rows)
+        assert f"sends {len(rows)} requests: {ts4.AUTHS} new AUTHs and {replays} replays" in text
+        assert sum(len(r.cuts) for r in rows) == 13
+    assert f"{ts4.AUTHS} records do not fit into the {2 * judge4.SLOTS} slots" in text
+    assert f"AUTHs {ts4.FIRST_CUT} to 38" in text
+    assert f"after AUTH {ts4.SECTOR_CUTS_FROM}, and again after AUTH {ts4.SECOND_ERASE_FROM}" in text
+    assert f"| AUTH {ts4.OTHER_SECTOR_AT} |" in text and f"| AUTH {ts4.BACK_AGAIN_AT} |" in text
+    assert f"{ts4.RECORD_WORDS} words" in text and "the first 1 KiB is blank" in text
+
+
+def test_the_level_4_statement_names_every_check_and_limit():
+    for name in judge4.CHECK_NAMES:
+        assert f"`{name}`" in LEVEL_4, name
+    assert f"{len(judge4.CHECK_NAMES)} checks of one point each" in LEVEL_4
+    passes = len(judge4.CHECK_NAMES) - len(lab_results.LEVELS[4].starter_fails)
+    assert LEVEL_4.count(f"{passes} of 15 checks pass") == 1 and f"passes\n{passes};" in LEVEL_4
+    assert f"The whole session has {lab_results.SESSION_S:g} s" in LEVEL_4
+    assert f'RunFor "00:00:0{lab_results.SESSION_S:g}"' in (ROOT / "harness/renode/level4.resc").read_text()

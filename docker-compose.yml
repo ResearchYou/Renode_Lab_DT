@@ -16,25 +16,6 @@ services:
       - challenge-output:/workspace/output
     entrypoint: ["/bin/bash", "/workspace/scripts/entrypoint.sh"]
 
-  digital-twin-metrics:
-    image: renode_dt-digital-twin:latest
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      network: host
-    dns:
-      - 8.8.8.8
-      - 8.8.4.4
-    userns_mode: host
-    security_opt:
-      - label:disable
-    volumes:
-      - challenge-firmware:/workspace/firmware:ro
-      - challenge-output:/workspace/output
-    entrypoint: ["/bin/bash", "-c", "/workspace/scripts/build_firmware.sh && /workspace/scripts/run_metrics.sh"]
-    profiles:
-      - metrics
-
   ide:
     image: renode_dt-ide:latest
     build:
