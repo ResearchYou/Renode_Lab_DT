@@ -17,6 +17,7 @@ def test_moved_verdicts_and_nested_metrics(adapter, tree, make_run, tmp_path):
     assert good.moved == {} and good.image == "mini:v1"
     assert stale.moved == {"rate": ("PASS", "FAIL")}  # `build` is not judged from logs: left out
     text = rejudge.render("mini", "abc", [good, stale])
+    assert "2 runs; 0 of them kept no verdict" in text
     assert "| mini:v1 | 2 | 1 | 1 | 0 | 1 | 1 | 0 |" in text
     assert "| v1/stale | rate | PASS | FAIL | beats=4 |" in text
 
