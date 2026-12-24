@@ -404,6 +404,9 @@ def _two_flight_root(tmp_path, mutate_second=None):
     for idx, seed, mutator in ((1, 301, None), (2, 302, mutate_second)):
         rows = base_rows()
         events = base_events()
+        if idx == 2:
+            events = [(t, "baro_missing" if name == "baro_stuck" else name, arg)
+                      for t, name, arg in events]
         meta = {"build_ok": True, "native": None}
         if mutator is not None:
             mutator(rows, events, meta)
