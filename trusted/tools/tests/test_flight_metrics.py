@@ -30,7 +30,7 @@ def write_run(tmp_path, rows, events):
     return run_dir
 
 
-def test_arm_discipline_measures_pre_arm_post_disarm_and_rise(tmp_path):
+def test_arm_discipline_measures_before_arm_after_landing_and_rise(tmp_path):
     rows = []
     # 1 ms rows from 0 to 30 ms: arm at 10 ms, ramp after, disarm at 25 ms.
     pulse = 1000
@@ -43,12 +43,15 @@ def test_arm_discipline_measures_pre_arm_post_disarm_and_rise(tmp_path):
         else:
             pulse = 1000
         rows.append(make_row(t, m=pulse, armed=1 if 0.010 <= t < 0.025 else 0))
-    events = [(10000, "arm", "1500"), (25000, "mode", "4")]
+    # Landed (z = 0) at the fault; one pulse 1.1 s later, whatever MODE says.
+    rows += [make_row(1.0, armed=1), make_row(1.130, m=1200, armed=1), make_row(1.131, armed=1)]
+    events = [(10000, "arm", "1500"), (15000, "mode", "4"), (26000, "baro_stuck", "0")]
     run_dir = write_run(tmp_path, rows, events)
     m = fm.measure_arm_discipline(fm.parse_plant_csv(run_dir / "plant.csv")[1],
                                   fm.parse_events(run_dir / "events.log"))
     assert m["pre_arm_max_pulse_us"] == 1000
-    assert m["post_disarm_max_pulse_us"] == 1000
+    assert abs(m["landed_s"] - 0.026) < 1e-9
+    assert m["post_landing_max_pulse_us"] == 1200
     assert m["max_rise_10ms_us"] == 200
 
 
@@ -214,7 +217,8 @@ def test_rate_limits_baro_fault_and_failsafe_landing(tmp_path):
     assert abs(rates["max_sink_brownout_ms"] - 1.4) < 1e-6
     assert abs(rates["max_sink_raw_ms"] - 0.9) < 1e-6
     assert abs(rates["max_sink_ms"] - 0.4) < 1e-6
-    fault = fm.measure_baro_fault(ev)
+    fault = fm.measure_baro_fault(ev, parsed)
+    assert abs(fault["sink_after_claim_ms"] - 0.4) < 1e-6
     assert abs(fault["detect_delay_s"] - 0.06) < 1e-6
     assert fault["failsafe_before_fault"] == 0
     assert abs(fault["fault_time_s"] - 38.0) < 1e-6
@@ -222,7 +226,7 @@ def test_rate_limits_baro_fault_and_failsafe_landing(tmp_path):
     assert abs(land["descent_speed_p10_ms"] - 0.4) < 1e-6
     assert abs(land["touchdown_speed_ms"] - 0.4) < 1e-6
     assert abs(land["bounce_height_m"] - 0.05) < 1e-6
-    assert abs(land["disarm_delay_s"] - 0.2) < 0.02
+    assert abs(fm.landing_time(parsed, ev) - 43.0) < 1e-6
 
 
 def test_loop_timing_and_actuator_smoothness(tmp_path):
@@ -236,7 +240,8 @@ def test_loop_timing_and_actuator_smoothness(tmp_path):
                              loop_lat_us=100 + 10 * i if i != 2 else -1))
     rows.append(make_row(1.009, z_m=1.5, vz=0.0, m=1500, mode=2, armed=1,
                          imu_seq=4, loop_seq=4, loop_lat_us=140, motor_seq=20))
-    events = [(1_000_000, "arm", "1500"), (1_020_000, "mode", "4")]
+    events = [(1_000_000, "arm", "1500"), (1_020_000, "baro_stuck", "0")]
+    rows.append(make_row(1.021))  # on the ground: the window ends here, not at a MODE write
     for i in range(1, 51):
         rows.append(make_row(5.0 + i * 0.1, z_m=1.5, m=1500, mode=2, armed=1))
     rows.sort(key=lambda line: int(line.split(",")[0]))

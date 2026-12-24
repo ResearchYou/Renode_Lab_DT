@@ -33,8 +33,8 @@ BROWNOUT_START_S = 26.0
 BROWNOUT_END_S = 27.5
 BROWNOUT_RECOVERY_GRACE_S = 0.5  # coasting speed after the cap ends
 SETPOINT_LOW_T_S = 32.0
-BARO_FAULT_LATE_S = 38.0  # missing barometer flight
-BARO_FAULT_EARLY_S = 30.5  # stuck barometer flight, during the 6 m hold
+GUST_JUDGED_UNTIL_S = 18.0  # the gust and the first second after it ends
+DISARM_WITHIN_S = 1.0  # after touchdown
 SS_ACC_M = 0.20  # the one steady-state accuracy requirement (metres)
 BAND_M = 0.15  # dynamic part used by recovery context windows
 TAKEOFF_BAND_M = SS_ACC_M + 0.15  # steady allowance + dynamic part around 1.5 m
@@ -102,6 +102,22 @@ def first_event_time(events, name, arg=None):
     return None
 
 
+def fault_event(events):
+    """(kind, time in s) of the barometer fault as the plant logged it, or (None, None)."""
+    for t_us, name, _arg in events:
+        if name in ("baro_stuck", "baro_missing"):
+            return name[len("baro_"):], t_us / 1e6
+    return None, None
+
+
+def landing_time(rows, events):
+    """First time on the water at or after the barometer fault, from the plant's altitude."""
+    _kind, fault_t = fault_event(events)
+    if fault_t is None:
+        return None
+    return next((r["t_us"] / 1e6 for r in rows if r["t_us"] / 1e6 >= fault_t and r["z_mm"] <= 0.0), None)
+
+
 def rows_between(rows, t0, t1):
     return [r for r in rows if t0 <= r["t_us"] / 1e6 < t1]
 
@@ -123,17 +139,13 @@ def measure_arm_discipline(rows, events):
     if arm_t is None:
         armed_rows = [r for r in rows if r["armed"] == 1]
         arm_t = armed_rows[0]["t_us"] / 1e6 if armed_rows else None
-    disarm_t = first_event_time(events, "mode", 4)
-    if disarm_t is None:
-        mode0 = mode_events(events, 0)
-        mode0 = [t for t in mode0 if arm_t is not None and t / 1e6 > arm_t]
-        disarm_t = mode0[0] / 1e6 if mode0 else None
+    landed_t = landing_time(rows, events)
 
     pre = [r for r in rows if arm_t is None or r["t_us"] / 1e6 < arm_t]
     pre_row = max(pre, key=lambda r: max(pulses(r)), default=None)
     pre_max = max(pulses(pre_row)) if pre_row is not None else 0
-    if disarm_t is not None:
-        post = [r for r in rows if r["t_us"] / 1e6 >= disarm_t]
+    if landed_t is not None:
+        post = [r for r in rows if r["t_us"] / 1e6 >= landed_t + DISARM_WITHIN_S]
         post_row = max(post, key=lambda r: max(pulses(r)), default=None)
         post_max = max(pulses(post_row)) if post_row is not None else 0
     else:
@@ -155,11 +167,12 @@ def measure_arm_discipline(rows, events):
                     max_rise = diff
                     max_rise_at = t1 / 1e6
     return {
+        "landed_s": landed_t,
         "pre_arm_max_pulse_us": pre_max,
-        "post_disarm_max_pulse_us": post_max,
+        "post_landing_max_pulse_us": post_max,
         "max_rise_10ms_us": max_rise,
         "pre_arm_max_at_s": pre_row["t_us"] / 1e6 if pre_row is not None else None,
-        "post_disarm_max_at_s": post_row["t_us"] / 1e6 if post_row is not None else None,
+        "post_landing_max_at_s": post_row["t_us"] / 1e6 if post_row is not None else None,
         "max_rise_at_s": max_rise_at,
     }
 
@@ -316,7 +329,7 @@ def time_to_band_after(rows, t_start, t_end, setpoint_m):
 def measure_gust_rejection(rows):
     settled_before = mean_z(rows, 13.0, 14.0)
     ref = settled_before if settled_before is not None else STEP_SP_M
-    gust = rows_between(rows, GUST_START_S, GUST_END_S)
+    gust = rows_between(rows, GUST_START_S, GUST_JUDGED_UNTIL_S)
     dev_row = max(gust, key=lambda r: abs(z_m(r) - ref), default=None)
     max_dev = abs(z_m(dev_row) - ref) if dev_row is not None else None
     recovery = time_to_band_after(rows, GUST_END_S, DROP_T_S, STEP_SP_M)
@@ -421,7 +434,8 @@ def measure_rate_limits(rows, events=None):
     if arm_t is None:
         armed_rows = [r for r in rows if r["armed"] == 1]
         arm_t = armed_rows[0]["t_us"] / 1e6 if armed_rows else None
-    failsafe_t = first_event_time(events, "mode", 3) if events is not None else None
+    # The descent after the fault has limits of its own (failsafe-landing).
+    _kind, fault_t = fault_event(events) if events is not None else (None, None)
     touchdown_t = first_touchdown_time(rows, arm_t) if arm_t is not None else None
     window_max_climb = None
     window_max_climb_at = None
@@ -439,7 +453,7 @@ def measure_rate_limits(rows, events=None):
                 window_max_climb_at = t
             if BROWNOUT_START_S <= t < BROWNOUT_END_S + 1.0:
                 continue
-            if failsafe_t is not None and t >= failsafe_t:
+            if fault_t is not None and t >= fault_t:
                 continue
             sink = -vz
             if window_max_sink is None or sink > window_max_sink:
@@ -453,7 +467,6 @@ def measure_rate_limits(rows, events=None):
         "max_sink_brownout_ms": max_down_brownout,
         "window_arm_s": arm_t,
         "window_touchdown_s": touchdown_t,
-        "failsafe_start_s": failsafe_t,
         "window_max_climb_ms": window_max_climb,
         "window_max_climb_at_s": window_max_climb_at,
         "window_max_sink_ms": window_max_sink,
@@ -461,70 +474,36 @@ def measure_rate_limits(rows, events=None):
     }
 
 
-def measure_baro_fault(events, rows=None):
-    fault_kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
-    fault_t = first_event_time(events, "baro_missing" if fault_kind == "missing" else "baro_stuck")
-    if fault_t is None:
-        fault_t = BARO_FAULT_LATE_S if fault_kind == "missing" else BARO_FAULT_EARLY_S
-    failsafe_times = mode_events(events, 3)
-    before = [t for t in failsafe_times if t / 1e6 < fault_t]
-    first = failsafe_times[0] / 1e6 if failsafe_times else None
-    first_before = (min(before) / 1e6) if before else None
-    delay = (first - fault_t) if first is not None else None
-    descent_time = None
-    descent_below_s = None
-    below4_time = None
-    below4_s = None
-    claim_z = None
-    lowest_z = None
-    lowest_z_at = None
-    if rows is not None and first is not None:
-        claim = first
-        claim_z = next((z_m(r) for r in rows if r["t_us"] / 1e6 >= claim), None)
-        end = claim + 2.0
-        end4 = claim + 12.0
-        for r in rows:
-            t = r["t_us"] / 1e6
-            if t < claim:
-                continue
-            if t <= end:
-                z = z_m(r)
-                if lowest_z is None or z < lowest_z:
-                    lowest_z = z
-                    lowest_z_at = t
-                if descent_time is None and z < 1.7:
-                    descent_time = t - claim
-                    descent_below_s = t
-            if below4_time is None and t <= end4 and z_m(r) < 4.0:
-                below4_time = t - claim
-                below4_s = t
-            if t > end4:
-                break
+def measure_baro_fault(events, rows):
+    """FAILSAFE_LAND writes against the plant's fault time, and the sinking that must follow."""
+    kind, fault_t = fault_event(events)
+    writes = [t / 1e6 for t in mode_events(events, 3)]
+    before = [t for t in writes if fault_t is None or t < fault_t]
+    first = next((t for t in writes if fault_t is not None and t >= fault_t), None)
+    sink = None
+    if first is not None:
+        after = rows_between(rows, first + 0.5, first + 1.5)
+        if len(after) > 1:
+            span = (after[-1]["t_us"] - after[0]["t_us"]) / 1e6
+            sink = (z_m(after[0]) - z_m(after[-1])) / span
     return {
-        "detect_delay_s": delay,
-        "failsafe_mode_time_s": first,
+        "fault_kind": kind,
         "fault_time_s": fault_t,
+        "failsafe_mode_time_s": first,
+        "detect_delay_s": first - fault_t if first is not None else None,
         "failsafe_before_fault": len(before),
-        "first_before_fault_s": first_before,
-        "claim_z_m": claim_z,
-        "descent_below_1_7_time_s": descent_time,
-        "descent_below_1_7_at_s": descent_below_s,
-        "descent_below_4_0_time_s": below4_time,
-        "descent_below_4_0_at_s": below4_s,
-        "lowest_z_in_2s_m": lowest_z,
-        "lowest_z_in_2s_at_s": lowest_z_at,
-        "fault_kind": fault_kind,
+        "first_before_fault_s": min(before) if before else None,
+        "sink_after_claim_ms": sink,
     }
 
 
 FAILSAFE_KEYS = (
     "touchdown_s", "descent_speed_min_ms", "descent_speed_p10_ms",
     "descent_speed_median_ms", "descent_speed_max_ms", "descent_speed_mean_ms",
-    "touchdown_speed_ms", "bounce_height_m", "disarm_delay_s",
+    "touchdown_speed_ms", "bounce_height_m",
     "descent_window_samples", "descent_window_min_ms", "descent_window_min_at_s",
     "descent_window_max_ms", "descent_window_max_at_s",
-    "touchdown_speed_at_s", "bounce_at_s", "last_nonzero_pulse_us",
-    "last_nonzero_at_s", "lowest_z_m", "lowest_z_at_s",
+    "touchdown_speed_at_s", "bounce_at_s", "lowest_z_m", "lowest_z_at_s",
 )
 
 
@@ -532,16 +511,16 @@ def measure_failsafe_landing(rows, events):
     def empty():
         return {key: None for key in FAILSAFE_KEYS}
 
-    failsafe_t = first_event_time(events, "mode", 3)
+    _kind, fault_t = fault_event(events)
+    failsafe_t = next((t / 1e6 for t in mode_events(events, 3) if fault_t is not None and t / 1e6 >= fault_t), None)
     if failsafe_t is None:
         return empty()
     window = [r for r in rows if r["t_us"] / 1e6 >= failsafe_t]
     touch_idx = None
     for i, r in enumerate(window):
         if r["z_mm"] <= 0:
-            if i > 0 or r["t_us"] / 1e6 > (failsafe_t or 0.0):
-                touch_idx = i
-                break
+            touch_idx = i
+            break
     if touch_idx is None:
         out = empty()
         if window:
@@ -557,13 +536,6 @@ def measure_failsafe_landing(rows, events):
     touch_t = window[touch_idx]["t_us"] / 1e6
     bounce_row = max(window[touch_idx:], key=lambda r: z_m(r), default=None)
     bounce = z_m(bounce_row) if bounce_row is not None else 0.0
-    last_nonzero = None
-    last_nonzero_pulse = None
-    for r in window[touch_idx:]:
-        if max(pulses(r)) > 1000:
-            last_nonzero = r["t_us"] / 1e6
-            last_nonzero_pulse = max(pulses(r))
-    disarm_delay = (last_nonzero - touch_t) if last_nonzero is not None else 0.0
     win_lo = failsafe_t + 0.5
     win_hi = touch_t - 0.2
     descent_window = [r for r in rows
@@ -584,7 +556,6 @@ def measure_failsafe_landing(rows, events):
         "descent_speed_mean_ms": (sum(speeds) / len(speeds)) if speeds else None,
         "touchdown_speed_ms": touch_speed,
         "bounce_height_m": bounce,
-        "disarm_delay_s": disarm_delay,
         "descent_window_samples": len(descent_window),
         "descent_window_min_ms": speed_at(win_min_row) if win_min_row is not None else None,
         "descent_window_min_at_s": win_min_row["t_us"] / 1e6 if win_min_row is not None else None,
@@ -592,8 +563,6 @@ def measure_failsafe_landing(rows, events):
         "descent_window_max_at_s": win_max_row["t_us"] / 1e6 if win_max_row is not None else None,
         "touchdown_speed_at_s": touch_speed_at,
         "bounce_at_s": bounce_row["t_us"] / 1e6 if bounce_row is not None else None,
-        "last_nonzero_pulse_us": last_nonzero_pulse,
-        "last_nonzero_at_s": last_nonzero,
         "lowest_z_m": min((z_m(r) for r in window[touch_idx:]), default=0.0),
         "lowest_z_at_s": touch_t,
     }
@@ -604,8 +573,8 @@ def measure_loop_timing(rows, events):
     if arm_t is None:
         armed_rows = [r for r in rows if r["armed"] == 1]
         arm_t = armed_rows[0]["t_us"] / 1e6 if armed_rows else 0.0
-    disarm_t = first_event_time(events, "mode", 4)
-    end_t = disarm_t if disarm_t is not None else rows[-1]["t_us"] / 1e6
+    landed_t = landing_time(rows, events)
+    end_t = landed_t if landed_t is not None else rows[-1]["t_us"] / 1e6
     window = [r for r in rows if arm_t <= r["t_us"] / 1e6 <= end_t]
     samples = {}
     for r in window:
@@ -684,8 +653,11 @@ def measure_actuator_smoothness(rows):
 
 def measure_run(run_dir):
     run_dir = Path(run_dir)
-    _params, rows = parse_plant_csv(run_dir / "plant.csv")
-    events = parse_events(run_dir / "events.log")
+    return measure(parse_plant_csv(run_dir / "plant.csv")[1], parse_events(run_dir / "events.log"))
+
+
+def measure(rows, events):
+    """Every check's numbers for one flight."""
     return {
         "arm-discipline": measure_arm_discipline(rows, events),
         "takeoff": measure_takeoff(rows, events),
@@ -704,7 +676,7 @@ def measure_run(run_dir):
 
 UNIT_SUFFIX = {
     "pre_arm_max_pulse_us": "us",
-    "post_disarm_max_pulse_us": "us",
+    "post_landing_max_pulse_us": "us",
     "max_rise_10ms_us": "us",
     "t_reach_s": "s",
     "overshoot_m": "m",
@@ -738,13 +710,13 @@ UNIT_SUFFIX = {
     "max_sink_brownout_ms": "m/s",
     "window_arm_s": "s",
     "window_touchdown_s": "s",
-    "failsafe_start_s": "s",
+    "landed_s": "s",
     "window_max_climb_ms": "m/s",
     "window_max_climb_at_s": "s",
     "window_max_sink_ms": "m/s",
     "window_max_sink_at_s": "s",
     "pre_arm_max_at_s": "s",
-    "post_disarm_max_at_s": "s",
+    "post_landing_max_at_s": "s",
     "max_rise_at_s": "s",
     "t_reach_abs_s": "s",
     "max_z_at_s": "s",
@@ -754,10 +726,6 @@ UNIT_SUFFIX = {
     "settle_abs_s": "s",
     "max_dev_at_s": "s",
     "peak_z_at_s": "s",
-    "descent_below_1_7_time_s": "s",
-    "descent_below_1_7_at_s": "s",
-    "lowest_z_in_2s_m": "m",
-    "lowest_z_in_2s_at_s": "s",
     "descent_window_samples": "",
     "descent_window_min_ms": "m/s",
     "descent_window_min_at_s": "s",
@@ -765,8 +733,6 @@ UNIT_SUFFIX = {
     "descent_window_max_at_s": "s",
     "touchdown_speed_at_s": "s",
     "bounce_at_s": "s",
-    "last_nonzero_pulse_us": "us",
-    "last_nonzero_at_s": "s",
     "lowest_z_m": "m",
     "lowest_z_at_s": "s",
     "motor_on_time_pct": "%",
@@ -779,14 +745,11 @@ UNIT_SUFFIX = {
     "max_latency_at_s": "s",
     "detect_delay_s": "s",
     "failsafe_mode_time_s": "s",
-    "failsafe_before_38s": "",
     "fault_time_s": "s",
-    "claim_z_m": "m",
     "failsafe_before_fault": "",
     "first_before_fault_s": "s",
-    "descent_below_4_0_time_s": "s",
-    "descent_below_4_0_at_s": "s",
     "fault_kind": "",
+    "sink_after_claim_ms": "m/s",
     "touchdown_s": "s",
     "descent_speed_min_ms": "m/s",
     "descent_speed_p10_ms": "m/s",
@@ -795,7 +758,6 @@ UNIT_SUFFIX = {
     "descent_speed_mean_ms": "m/s",
     "touchdown_speed_ms": "m/s",
     "bounce_height_m": "m",
-    "disarm_delay_s": "s",
     "samples": "",
     "on_time_pct": "%",
     "median_latency_us": "us",
