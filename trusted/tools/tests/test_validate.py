@@ -392,3 +392,52 @@ def test_write_results_passes_all_fourteen_on_valid_run(tmp_path, capsys):
     assert doc["task"]["baseline_ids"] == [
         "build", "arm-discipline", "rate-limits", "actuator-smoothness"]
     assert "LAB_RESULT" in capsys.readouterr().out
+
+
+def _two_flight_root(tmp_path, mutate_second=None):
+    root = tmp_path / "eval"
+    (root / "flight1").mkdir(parents=True)
+    (root / "flight2").mkdir()
+    (root / "build.rc").write_text("0\n")
+    (root / "build.log").write_text("west build ok\n")
+    (root / "native_suite.log").write_text("NATIVE_SUITE passed=31 failed=0 rc=0\n")
+    for idx, seed, mutator in ((1, 301, None), (2, 302, mutate_second)):
+        rows = base_rows()
+        events = base_events()
+        meta = {"build_ok": True, "native": None}
+        if mutator is not None:
+            mutator(rows, events, meta)
+        run_dir = write_run(tmp_path / f"f{idx}", rows, events)
+        (root / f"flight{idx}" / "plant.csv").write_text(
+            (run_dir / "plant.csv").read_text())
+        (root / f"flight{idx}" / "events.log").write_text(
+            (run_dir / "events.log").read_text())
+        (root / f"flight{idx}" / "seed.txt").write_text(f"{seed}\n")
+    return root
+
+
+def test_two_flight_evaluation_passes_and_shows_both_flights(tmp_path):
+    root = _two_flight_root(tmp_path)
+    result = validate.evaluate(root)
+    passed, detail, evidence = result["hold-accuracy"]
+    assert passed, detail
+    assert "flight 1 (seed 301, stuck)" in detail
+    assert "flight 2 (seed 302, missing)" in detail
+    assert any("flight 2 (seed 302, missing): hold-accuracy:" in line for line in evidence)
+    out = tmp_path / "out"
+    assert validate.write_results(root, out) == 0
+    html = (out / "report.html").read_text()
+    assert "replay this evaluation with QUAD_SEED=301" in html
+    assert "flight 2 seed 302 (missing)" in html
+    doc = json.loads((out / "results.json").read_text())
+    assert doc["run"]["flights"] == 2
+    assert "altitude_1" in [s["id"] for s in doc["series"]]
+    assert "altitude_2" in [s["id"] for s in doc["series"]]
+
+
+def test_two_flight_evaluation_fails_if_one_flight_fails(tmp_path):
+    root = _two_flight_root(tmp_path, mutate_second=mutate_gust)
+    passed, detail, _ = validate.evaluate(root)["gust-rejection"]
+    assert not passed
+    assert "flight 1 (seed 301, stuck)" in detail
+    assert "flight 2 (seed 302, missing)" in detail

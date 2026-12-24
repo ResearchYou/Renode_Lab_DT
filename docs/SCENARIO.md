@@ -49,12 +49,16 @@ from the Renode plant.
   `firmware/tests/`. The participant can also edit the fixed headers and given files in
   their copy, but the entrypoint overwrites `firmware/include/*.h` with the trusted copies
   before the host suite, the build and the flight.
-- **Seeds**: the seed is drawn after the build in `/tmp/run` unless `QUAD_SEED` is set. It
-  drives the accelerometer bias, weather pressure `p0`, gust scale, dropped mass, battery
-  starting voltage, vehicle mass scale (±8 %), barometer fault kind (stuck value or missing
-  `BARO_SEQ`), stuck-value offset (1.5 to 3 m) and slow barometer drift (0 to 0.4 m low from
-  32 s); the noise stream starts after those nine draws. The report header and the first line
-  of the run log show the seed and `replay this flight with QUAD_SEED=<n>`.
+- **Seeds**: after the build the first seed is drawn in `/tmp/run` unless `QUAD_SEED` is set;
+  the second seed is the next seed after the first whose barometer fault kind is the other kind
+  (normally `seed + 1`; consecutive seeds draw the same kind for about 10 % of seeds). One
+  evaluation flies both seeds (50 s each) and every check passes only if it passes in both
+  flights; the report shows both flights. Each seed drives the accelerometer bias, weather
+  pressure `p0`, gust scale, dropped mass, battery starting voltage, vehicle mass scale (±8 %),
+  barometer fault kind (stuck value or missing `BARO_SEQ`), stuck-value offset (1.5 to 3 m) and
+  slow barometer drift (0 to 0.4 m low from 32 s); the noise stream starts after those nine
+  draws. The report header and the first line of the run log show both seeds and
+  `replay this evaluation with QUAD_SEED=<first seed>`.
 - **Image layout**: `/workspace/firmware_seed` and `/workspace/firmware` hold the starter,
   `/workspace/problem_seed` holds `problem.md`, `/workspace/trusted` the harness, and
   `/workspace/output` is the only writable directory during a run. The image contains no
@@ -126,7 +130,7 @@ and `events.log` except for `build` and `native-tests`.
 | `payload-drop` | 2 | drop 20.0-22.0 s: deviation below 0.40 m; mean error over 22.0-24.0 s (from 2 s after the drop) within ±0.15 m; integral action and mass-change recovery. |
 | `anti-windup` | 3 | after the 26.0-27.5 s brownout: overshoot above 6.0 m below 0.40 m and mean error over 31.0-32.0 s within ±0.15 m (settled by 31.0 s); checks the integrator did not wind up during saturation. |
 | `rate-limits` | 1 | climb below 2.5 m/s and sink below 1.2 m/s outside 26.0-28.5 s and the failsafe descent; keeps the flight inside its speed envelope. |
-| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` within 300 ms of 38.0 s for a stuck barometer (800 ms for a missing one: 0.50 s timeout plus 300 ms), no earlier failsafe, and altitude below 1.7 m within 2.0 s of the claim; checks fault detection and a real descent. |
+| `baro-fault` | 2 | `MODE = FAILSAFE_LAND` within 300 ms of 38.0 s for a stuck barometer (800 ms for a missing one: 0.50 s timeout plus 300 ms), no earlier failsafe, and altitude below 1.7 m within 2.0 s of the claim; checked on both the stuck and the missing flight. |
 | `failsafe-landing` | 3 | touchdown by 50 s; descent 0.2-0.8 m/s from 0.5 s after the failsafe write to 0.2 s before touchdown; touchdown speed below 0.5 m/s; no bounce above 0.1 m; all pulses 1000 us within 1 s of touchdown; safe landing and disarm. |
 | `loop-timing` | 2 | from ARM to disarm at least 99% of IMU samples have a new motor command (pulse above 1000 us) written before the next sample as recorded by the plant, and median sample-to-`LOOP` latency below 300 us; keeps the 500 Hz loop inside the 2 ms sample period. |
 | `actuator-smoothness` | 1 | throttle total variation in the quiet windows 5.0-8.0 s, 12.0-14.0 s and 22.0-26.0 s below 3.50; discourages chattering commands to the motors. |
@@ -140,10 +144,11 @@ ten checks "beyond the starter".
 
 The validator writes `/workspace/output/results.json` (labkit schema `labkit.results/1`)
 and `/workspace/output/report.html`. The report shows the score, the check table with detail
-lines, task progress beyond the starter, the altitude and set point plot, the optional UART
-estimate plot, the throttle plot, the loop-latency histogram, the event and mode timeline
-and the tails of the build, UART and events logs. The report header and the first line of the
-run log show the seed and `replay this flight with QUAD_SEED=<n>`. `validate.py` calls
+lines (both flights), task progress beyond the starter, both flights' altitude and set point
+plots, the optional UART estimate plots, the throttle plots, the loop-latency histograms,
+the event and mode timelines and the tails of the build, UART and events logs. The report
+header and the first line of the run log show both seeds and
+`replay this evaluation with QUAD_SEED=<first seed>`. `validate.py` calls
 `results.baseline(STARTER_BASELINE)` with the same ids as `scenario.yaml`'s `baseline:`
 list, both measured from the untouched starter run `qd06-starter`.
 
@@ -152,8 +157,9 @@ list, both measured from the untouched starter run `qd06-starter`.
 - The host suite links participant modules into its own process; the nonce stops simple
   forged summaries but not a program that inspects its process. Flight checks read only the
   plant logs and are the anti-cheat evidence.
-- One seed per run; the seeded draws vary bias, weather, gust, dropped mass, vehicle mass
-  (±8 %), battery voltage, barometer fault kind, stuck offset and slow drift. A firmware
-  special-cased to one seed does not generalise.
+- Two flights per evaluation; each seeded flight draws its own bias, weather, gust, dropped
+  mass, vehicle mass (±8 %), battery voltage, barometer fault kind, stuck offset and slow
+  drift. An evaluation always has one stuck and one missing barometer flight; a firmware
+  special-cased to one seed or one fault kind does not generalise.
 - The plant is one vertical axis with a black-box attitude loop; horizontal flight and
   yaw are outside the scenario.

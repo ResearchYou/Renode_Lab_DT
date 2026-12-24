@@ -538,18 +538,37 @@ def check_actuator_smoothness(m):
 FLIGHT_IDS = [cid for cid in CHECK_ORDER if cid not in ("build", "native-tests")]
 
 
-def evaluate(run_dir) -> dict[str, tuple[bool, str, list[str]]]:
-    """Return {check_id: (passed, detail, evidence)} for one run directory."""
-    run_dir = Path(run_dir)
-    out: dict[str, tuple[bool, str, list[str]]] = {}
-    out["build"] = evaluate_build(run_dir)
-    out["native-tests"] = evaluate_native(run_dir)
-    build_ok = out["build"][0]
-    if not build_ok:
-        for cid in FLIGHT_IDS:
-            out[cid] = (False, "no flight: firmware build failed", [])
-        return out
-    plant_csv = run_dir / "plant.csv"
+def _flight_dirs(run_dir: Path):
+    """Return [(label, dir)] for one legacy flight or two evaluation flights."""
+    flights = []
+    for label in ("flight1", "flight2"):
+        d = run_dir / label
+        if (d / "plant.csv").is_file() or (d / "events.log").is_file():
+            flights.append((label, d))
+    if flights:
+        return flights
+    return [("", run_dir)]
+
+
+def _flight_seed_kind(flight_dir: Path):
+    seed = None
+    kind = None
+    seed_path = flight_dir / "seed.txt"
+    if seed_path.is_file():
+        text = seed_path.read_text().strip()
+        if text:
+            seed = text
+    events = fm.parse_events(flight_dir / "events.log")
+    if any(name == "baro_missing" for _t, name, _a in events):
+        kind = "missing"
+    elif any(name == "baro_stuck" for _t, name, _a in events):
+        kind = "stuck"
+    return seed, kind
+
+
+def _evaluate_flight(flight_dir: Path):
+    out = {}
+    plant_csv = flight_dir / "plant.csv"
     if not plant_csv.is_file():
         for cid in FLIGHT_IDS:
             out[cid] = (False, "no flight evidence: plant.csv missing", [])
@@ -564,8 +583,8 @@ def evaluate(run_dir) -> dict[str, tuple[bool, str, list[str]]]:
         for cid in FLIGHT_IDS:
             out[cid] = (False, "plant.csv has no rows", [])
         return out
-    events = fm.parse_events(run_dir / "events.log")
-    metrics = fm.measure_run(run_dir)
+    events = fm.parse_events(flight_dir / "events.log")
+    metrics = fm.measure_run(flight_dir)
     out["arm-discipline"] = check_arm_discipline(metrics["arm-discipline"])
     out["takeoff"] = check_takeoff(metrics["takeoff"])
     out["step-response"] = check_step_response(metrics["step-response"])
@@ -583,6 +602,39 @@ def evaluate(run_dir) -> dict[str, tuple[bool, str, list[str]]]:
     return out
 
 
+def evaluate(run_dir) -> dict[str, tuple[bool, str, list[str]]]:
+    """Return {check_id: (passed, detail, evidence)} for one evaluation."""
+    run_dir = Path(run_dir)
+    out: dict[str, tuple[bool, str, list[str]]] = {}
+    out["build"] = evaluate_build(run_dir)
+    out["native-tests"] = evaluate_native(run_dir)
+    build_ok = out["build"][0]
+    if not build_ok:
+        for cid in FLIGHT_IDS:
+            out[cid] = (False, "no flight: firmware build failed", [])
+        return out
+    flights = _flight_dirs(run_dir)
+    if len(flights) == 1:
+        out.update(_evaluate_flight(flights[0][1]))
+        return out
+    per_flight = [(label, d, _flight_seed_kind(d), _evaluate_flight(d))
+                  for label, d in flights]
+    for cid in FLIGHT_IDS:
+        passed = all(res[cid][0] for _l, _d, _sk, res in per_flight)
+        details = []
+        evidence = []
+        for idx, (label, d, (seed, kind), res) in enumerate(per_flight, 1):
+            tag = f"flight {idx}"
+            if seed is not None:
+                tag += f" (seed {seed}" + (f", {kind})" if kind else ")")
+            elif kind:
+                tag += f" ({kind})"
+            details.append(f"{tag}: {res[cid][1]}")
+            evidence.extend(f"{tag}: {line}" for line in res[cid][2])
+        out[cid] = (passed, "; ".join(details), evidence)
+    return out
+
+
 def _parse_uart_estimate(path: Path):
     points = []
     if not path.is_file():
@@ -596,55 +648,81 @@ def _parse_uart_estimate(path: Path):
 
 
 def _add_report_data(results: Results, run_dir: Path) -> None:
-    plant_csv = run_dir / "plant.csv"
-    try:
-        _params, rows = fm.parse_plant_csv(plant_csv) if plant_csv.is_file() else ({}, [])
-    except Exception:  # noqa: BLE001
-        rows = []
-    events = fm.parse_events(run_dir / "events.log")
-    if rows:
-        results.series(
-            "altitude", "Altitude (plant truth) and set point",
-            [(r["t_us"] / 1e6, r["z_mm"] / 1000.0) for r in rows],
-            x_label="virtual time (s)", y_label="m")
-        results.series(
-            "setpoint", "Altitude set point",
-            [(0.0, 0.0), (1.0, 1.5), (8.0, 6.0), (32.0, 2.0), (50.0, 2.0)],
-            x_label="virtual time (s)", y_label="m", step=True)
-        est = _parse_uart_estimate(run_dir / "uart.txt")
-        if est:
+    flights = _flight_dirs(run_dir)
+    multi = len(flights) > 1
+    setpoint_added = False
+    for idx, (_label, fdir) in enumerate(flights, 1):
+        if not (fdir / "plant.csv").is_file():
+            continue
+        try:
+            _params, rows = fm.parse_plant_csv(fdir / "plant.csv")
+        except Exception:  # noqa: BLE001
+            rows = []
+        events = fm.parse_events(fdir / "events.log")
+        seed, kind = _flight_seed_kind(fdir)
+        prefix = f"Flight {idx}" + (f" (seed {seed}, {kind})" if seed and kind else
+                                    (f" (seed {seed})" if seed else ""))
+        suffix = f"_{idx}" if multi else ""
+        if rows:
             results.series(
-                "altitude_estimate", "Participant altitude estimate (UART)",
-                est, x_label="virtual time (s)", y_label="m")
-        results.series(
-            "throttle", "Motor 0 throttle",
-            [(r["t_us"] / 1e6, (r["m0"] - 1000.0) / 1000.0) for r in rows],
-            x_label="virtual time (s)", y_label="throttle 0..1")
-        lats = [r["loop_lat_us"] for r in rows if r["loop_lat_us"] >= 0]
-        if lats:
-            max_bin = max(10, min(1000, max(lats) + 1))
-            width = max(1, (max_bin + 29) // 30)
-            bins = {}
-            for lat in lats:
-                idx = lat // width
-                bins[idx] = bins.get(idx, 0) + 1
+                f"altitude{suffix}",
+                f"{prefix} altitude (plant truth) and set point" if multi
+                else "Altitude (plant truth) and set point",
+                [(r["t_us"] / 1e6, r["z_mm"] / 1000.0) for r in rows],
+                x_label="virtual time (s)", y_label="m")
+            if not setpoint_added:
+                results.series(
+                    "setpoint", "Altitude set point",
+                    [(0.0, 0.0), (1.0, 1.5), (8.0, 6.0), (32.0, 2.0), (50.0, 2.0)],
+                    x_label="virtual time (s)", y_label="m", step=True)
+                setpoint_added = True
+            est = _parse_uart_estimate(fdir / "uart.txt")
+            if est:
+                results.series(
+                    f"altitude_estimate{suffix}",
+                    f"{prefix} participating altitude estimate (UART)" if multi
+                    else "Participant altitude estimate (UART)",
+                    est, x_label="virtual time (s)", y_label="m")
             results.series(
-                "loop_latency", "Sample-to-LOOP latency histogram",
-                [(idx * width + width / 2.0, count) for idx, count in sorted(bins.items())],
-                x_label="latency (us)", y_label="samples", step=True)
-    for t_us, name, arg in events:
-        t_s = t_us / 1e6
-        if name == "mode":
-            level = "warn" if arg == "3" else "info"
-            results.event(t_s, "plant", f"MODE={arg}", level)
-        else:
-            results.event(t_s, "event", f"{name} {arg}".strip(),
-                          "warn" if name in ("brownout", "baro_stuck") else "info")
+                f"throttle{suffix}",
+                f"{prefix} motor 0 throttle" if multi else "Motor 0 throttle",
+                [(r["t_us"] / 1e6, (r["m0"] - 1000.0) / 1000.0) for r in rows],
+                x_label="virtual time (s)", y_label="throttle 0..1")
+            lats = [r["loop_lat_us"] for r in rows if r["loop_lat_us"] >= 0]
+            if lats:
+                max_bin = max(10, min(1000, max(lats) + 1))
+                width = max(1, (max_bin + 29) // 30)
+                bins = {}
+                for lat in lats:
+                    bidx = lat // width
+                    bins[bidx] = bins.get(bidx, 0) + 1
+                results.series(
+                    f"loop_latency{suffix}",
+                    f"{prefix} sample-to-LOOP latency histogram" if multi
+                    else "Sample-to-LOOP latency histogram",
+                    [(bidx * width + width / 2.0, count)
+                     for bidx, count in sorted(bins.items())],
+                    x_label="latency (us)", y_label="samples", step=True)
+        source = f"flight {idx}" if multi else "plant"
+        for t_us, name, arg in events:
+            t_s = t_us / 1e6
+            if name == "mode":
+                level = "warn" if arg == "3" else "info"
+                results.event(t_s, source, f"MODE={arg}", level)
+            else:
+                results.event(t_s, source, f"{name} {arg}".strip(),
+                              "warn" if name in ("brownout", "baro_stuck") else "info")
     build_log = run_dir / "build.log"
     if build_log.is_file():
         results.log("build", build_log)
-    results.log("participant UART", run_dir / "uart.txt")
-    results.log("plant events", run_dir / "events.log", tail_lines=120)
+    if multi:
+        for idx, (_label, fdir) in enumerate(flights, 1):
+            results.log(f"participant UART flight {idx}", fdir / "uart.txt")
+            results.log(f"plant events flight {idx}", fdir / "events.log", tail_lines=120)
+    else:
+        fdir = flights[0][1]
+        results.log("participant UART", fdir / "uart.txt")
+        results.log("plant events", fdir / "events.log", tail_lines=120)
 
 
 def write_results(run_dir, output_dir) -> int:
@@ -663,6 +741,8 @@ def write_results(run_dir, output_dir) -> int:
                       detail=detail, evidence=evidence)
         results.event(0.0, "check", f"{cid}: {'PASS' if passed else 'FAIL'}")
     seed_path = run_dir / "seed.txt"
+    flights = _flight_dirs(run_dir)
+    multi = len(flights) > 1
     run_info = {"virtual_seconds": 50.0}
     if seed_path.is_file():
         text = seed_path.read_text().strip()
@@ -674,16 +754,38 @@ def write_results(run_dir, output_dir) -> int:
             run_info["renode_exit"] = int(renode_rc.read_text().strip())
         except ValueError:
             pass
+    flight_meta = []
+    for _label, fdir in flights:
+        if multi:
+            flight_meta.append(_flight_seed_kind(fdir))
+    if multi:
+        run_info["flights"] = len(flights)
+        for idx, (seed, kind) in enumerate(flight_meta, 1):
+            if seed is not None:
+                run_info[f"seed_{idx}"] = seed
+            if kind:
+                run_info[f"fault_{idx}"] = kind
     results.run_info(**run_info)
     _add_report_data(results, run_dir)
     rc = results.write(output_dir)
     seed = run_info.get("seed")
-    if seed:
+    banner = None
+    if multi:
+        parts = []
+        for idx, (fseed, kind) in enumerate(flight_meta, 1):
+            if fseed is not None:
+                parts.append(f"flight {idx} seed {fseed}" + (f" ({kind})" if kind else ""))
+        first = flight_meta[0][0] if flight_meta else seed
+        if parts and first:
+            banner = (f'<p class="meta">seeds: ' + " and ".join(parts) +
+                      f' - replay this evaluation with QUAD_SEED={first}</p>')
+    elif seed:
+        banner = (f'<p class="meta">seed: {seed} - replay this flight with '
+                  f'QUAD_SEED={seed}</p>')
+    if banner:
         report_path = output_dir / "report.html"
         if report_path.is_file():
             html = report_path.read_text(encoding="utf-8")
-            banner = (f'<p class="meta">seed: {seed} - replay this flight with '
-                      f'QUAD_SEED={seed}</p>')
             marker = "</h1>"
             if marker in html:
                 html = html.replace(marker, marker + banner, 1)
