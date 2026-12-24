@@ -111,6 +111,45 @@ that the participant broke. Why: on 2026-12-23 the untouched starter scored 90 %
 the entrypoint can exit with it. Rebuild a report alone with
 `python3 -m labkit.report OUTPUT_DIR`.
 
+## Mutant matrices: `labkit.matrix`
+
+`prepare` turns a reference tree and a directory of patches into a pack for `lab batch`;
+`compare` reads the batch output (or directories of single `lab run`s, with `--label REGEX`)
+against EXPECTED. Run both with `--help` for the options.
+
+**EXPECTED**, one format for all scenarios:
+
+```
+host-suite: native-tests
+crc_ignored: always=bad-record sometimes=-
+late_retry: always=busy-retry sometimes=poll-period note=depends on the phase
+[level 1]
+uds_open: always=- sometimes=- class=not-applicable note=level 1 has no UDS task
+[level 2]
+uds_open: always=uds-security sometimes=-
+```
+
+- `always=` lists the checks that fail at every setting (seed, phase), `sometimes=` those that
+  may fail at some; `-` means none. Any other failed check is a mismatch.
+- `class=` is `equivalent`, `not-required` or `not-applicable`, for a mutant nothing is meant
+  to kill. `note=` takes the rest of the line and comes last. `#` starts a comment.
+- `host-suite:` names the checks that come from tests compiled for the host.
+- Lines before the first `[level N]` apply to every level; with sections, pass `--level N`.
+
+| Class | Meaning |
+| --- | --- |
+| `killed-by-run-check` | At every setting a required check outside the host suite fails. |
+| `host-suite-only` | Fails at every setting, but at some only through the host suite or a stopped build. |
+| `survives` | Passes at one setting or more, and has no `class=`. A grader defect until explained. |
+| `equivalent`, `not-required`, `not-applicable` | As declared, and the runs do not contradict it. |
+| `mismatch` | Differs from EXPECTED, did not build, was not run at some setting, or a run gave no verdict. |
+
+The exit code is 0 only without `mismatch`, `survives` and `PROBLEM` lines (a failing
+`reference` row, a run EXPECTED does not name, an unknown check id); 2 is a usage mistake. Give
+the matrix a `starter` row: `compare` then warns when a mutant returns the starter's results to
+the letter. Nine GhostTag attacks were counted as killed on 24 December while the image had run
+its own starter (`tests/fixtures/gt20rv`).
+
 ## Tests
 
 ```bash
