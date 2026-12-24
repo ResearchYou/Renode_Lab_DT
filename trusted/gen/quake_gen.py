@@ -83,18 +83,22 @@ S_PEAK_ACCEL_FACTOR = 4.0
 S_CODA_S = 8.0
 S_ATTACK_S = 0.1
 
-# Fault F1: truck at S3, 8.0-13.0 s, 12-18 Hz, 30 mg peak on every axis, emergent.
+# Fault F1: truck at S3, 14.0-19.0 s, 12-18 Hz, 10 mg peak on every axis, emergent. It comes after
+# the LTA window has filled with background (10 s), so an STA/LTA without the band-pass stays above
+# 4.0 for 151 samples or more; behind the band-pass it does not show (max ratio as in noise). The
+# former 30 mg at 8-13 s was half over when the detector could first compare: it tested nothing.
 F1_STATION = "S3"
-F1_WINDOW_S = (8.0, 13.0)
+F1_WINDOW_S = (14.0, 19.0)
 F1_FREQS_HZ = (12.0, 15.0, 18.0)
-F1_PEAK_G = 30.0 / 1000.0
+F1_PEAK_G = 10.0 / 1000.0
 F1_RISE_S = 0.5
 F1_FALL_S = 0.5
 
 # Fault F2: the station whose sensor reads exactly (0, 0, 1 g). A graded run draws it from
-# DEAD_CHOICES (gen/draw_run.py): S1, S3 and S4 carry the F6, F1 and F4 faults and stay alive.
+# DEAD_CHOICES (gen/draw_run.py): S1, S3 and S4 carry the F6, F1 and F4 faults and stay alive,
+# and S5 was the dead one of every run up to qn07: a firmware that knows the answer must fail.
 DEFAULT_DEAD = "S5"
-DEAD_CHOICES = ("S2", "S5", "S6")
+DEAD_CHOICES = ("S2", "S6")
 
 
 @dataclass(frozen=True)
@@ -221,7 +225,7 @@ def s_acceleration_g(t: float, ts: float, s_phases: tuple[float, ...], amp: floa
 # ---- F1 ------------------------------------------------------------------------------------
 
 def f1_envelope(t: float) -> float:
-    """Emergent truck envelope: 0.5 s rise, 3.5 s plateau, 0.5 s fall inside 8.0-13.0 s."""
+    """Emergent truck envelope: 0.5 s rise, 3.5 s plateau, 0.5 s fall inside F1_WINDOW_S."""
     start, end = F1_WINDOW_S
     if t <= start or t >= end:
         return 0.0
@@ -235,7 +239,7 @@ def f1_envelope(t: float) -> float:
 
 
 def f1_signal_g(t: float, f1_phases: tuple[float, ...]) -> float:
-    """Truck burst in g on one axis: 12-18 Hz, 30 mg peak reached on the plateau."""
+    """Truck burst in g on one axis: 12-18 Hz, F1_PEAK_G reached on the plateau."""
     env = f1_envelope(t)
     if env <= 0.0:
         return 0.0
@@ -366,7 +370,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS,
                         help="virtual run length in seconds (default 72)")
-    parser.add_argument("--dead", choices=DEAD_CHOICES, default=DEFAULT_DEAD,
+    parser.add_argument("--dead", choices=(DEFAULT_DEAD, *DEAD_CHOICES), default=DEFAULT_DEAD,
                         help="the station with the flat-line sensor (default S5)")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

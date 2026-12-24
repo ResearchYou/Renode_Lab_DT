@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -76,3 +77,29 @@ def test_replay_and_reference_detector_pick_the_same_sample(
         want = replay.specified_pick(replay.ratios_for_samples_ug(z))
         got = sweep.picks_of(exe, z)
         assert (got[0] if got else None) == want
+
+
+def test_the_truck_needs_the_band_pass() -> None:
+    """F1 at S3: the specified detector stays quiet, one on the unfiltered Z would confirm."""
+    for seed in range(4):
+        rng = random.Random(seed)
+        z = [s[2] for s in qg.station_stream("S3", qg.draw_event(rng), rng, 30.0)[0]]
+        assert draw_run.replay.specified_pick(
+            draw_run.replay.ratios_for_samples_ug(z)[:2900]) is None
+        e = [(v / 1e3 - 1000.0) ** 2 for v in z]
+        run = longest = 0
+        for i in range(1000, 2900):
+            high = sum(e[i - 49:i + 1]) / 50 >= 4.0 * sum(e[i - 999:i + 1]) / 1000
+            run = run + 1 if high else 0
+            longest = max(longest, run)
+        assert longest > 100, seed
+
+
+def test_a_pick_meets_a_heartbeat_superframe_at_s1(draws: dict[int, draw_run.Draw]) -> None:
+    assert draw_run.pick_meets_heartbeat(36.8) and not draw_run.pick_meets_heartbeat(36.0)
+    for d in draws.values():
+        rng = random.Random(d.event_seed)
+        ev = qg.draw_event(rng)
+        p_s = qg.arrival_times(*qg.STATIONS["S1"], ev)[0]
+        sent = {int((p_s + x) / 0.2) + i for x in draw_run.PICK_SENT_S for i in range(4)}
+        assert any(sf % 10 == 0 for sf in sent)
