@@ -1,0 +1,1679 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "aqualine-aql15",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "cac3117abe72129479375919f650491b9bf9a6bf938a8ef62b67be8ebf5952a2"
+  },
+  {
+   "path": "firmware/include/registers.h",
+   "sha256": "839049da8bfe70eef97470c2c3564dab6bcf6aaf1b8c1c47d6d9cc540eb4a8f1"
+  },
+  {
+   "path": "firmware/src/actions.h",
+   "sha256": "bf68d465be937a9e84862f7412289a7a7c7012c942cacfcc470d51611caf4184"
+  },
+  {
+   "path": "firmware/src/bus_uart.h",
+   "sha256": "096df77670475401d260f13a1c1cdc00ddb9e594ce658c08373f97d54797b374"
+  },
+  {
+   "path": "firmware/src/control.h",
+   "sha256": "c8908b53495f142e3d413bc9e6e57074bca33be015f4b62dbf7c924d30a6d810"
+  },
+  {
+   "path": "firmware/src/modbus.h",
+   "sha256": "b88b6841489839094489896b372cf9a0b8b2d9d55faaefc02cb5f0b2c46e1f81"
+  },
+  {
+   "path": "firmware/src/sched.h",
+   "sha256": "3cff3ab00a63928f382df4adf42d71c0ea250d22e8abd0374420129781bca9ab"
+  },
+  {
+   "path": "firmware/src/transact.h",
+   "sha256": "4915f71a0dc3417cc18662e8470e0e58fb9063c497cc006c892105d92261e06e"
+  }
+ ],
+ "questions_sha256": "270f6345ba6b8fefeabb914f5669868627cd48bd39b9e62ad8614b861fcbcdbe",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 17439,
+    "output": 1454,
+    "reasoning": 9551
+   },
+   "wall_seconds": 97.2,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 17590,
+    "output": 1185,
+    "reasoning": 6158
+   },
+   "wall_seconds": 71.7,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 17478,
+    "output": 1441,
+    "reasoning": 2844
+   },
+   "wall_seconds": 44.3,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 17451,
+    "output": 1369,
+    "reasoning": 4667
+   },
+   "wall_seconds": 57.0,
+   "problems": [
+    "aq-12: '190' is not an answer"
+   ],
+   "answered": 20,
+   "quotes_not_found": 2
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 17677,
+    "output": 1258,
+    "reasoning": 2697
+   },
+   "wall_seconds": 39.8,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 17493,
+    "output": 1447,
+    "reasoning": 5391
+   },
+   "wall_seconds": 40.9,
+   "problems": [],
+   "answered": 21,
+   "quotes_not_found": 1
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "aq-06",
+   "template": "rule",
+   "text": "What does alarm bit 6 report?",
+   "tests": "the header calls bit 6 BUS_ERROR, the statement calls it dosing pump offline",
+   "refs": [
+    {
+     "where": "problem/problem.md:197",
+     "quote": "and bit 6 (dosing pump"
+    },
+    {
+     "where": "firmware/include/registers.h:75",
+     "quote": "ALARM_BUS_ERROR (1u << 6)"
+    },
+    {
+     "where": "firmware/src/sched.h:53",
+     "quote": "alarm bit 0 analyzer, 5 pump, 6 bus"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "Any error on the bus, such as a bad CRC or a timeout of any unit"
+   ],
+   "agreement": 0.667,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "Any error on the bus, such as a bad CRC or a timeout of any unit",
+     "count": 4,
+     "jurors": [
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "#define ALARM_BUS_ERROR (1u << 6)",
+       "where": "firmware/include/registers.h:75"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 3,
+       "quote": "The HMI alarm word of the offline flags now (alarm bit 0 analyzer, 5 pump, 6 bus).",
+       "where": "firmware/src/sched.h:53"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "The HMI alarm word of the offline flags now (alarm bit 0 analyzer, 5 pump, 6 bus).",
+       "where": "firmware/src/sched.h:53"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "#define ALARM_BUS_ERROR (1u << 6)",
+       "where": "firmware/include/registers.h:75"
+      }
+     ]
+    },
+    {
+     "answer": "A",
+     "text": "The dosing pump (unit 2) is offline",
+     "count": 2,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "which is bit 0 (analyzer offline, unit 4), bit 5 (VFD offline, unit 1) and bit 6 (dosing pump offline, unit 2).",
+       "where": "problem/problem.md:196"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "bit 0 (analyzer offline, unit 4), bit 5 (VFD offline, unit 1) and bit 6 (dosing pump offline, unit 2).",
+       "where": "problem/problem.md:197"
+      }
+     ]
+    }
+   ],
+   "status": "split"
+  },
+  {
+   "id": "aq-03",
+   "template": "rule",
+   "text": "The pump was running when the VFD reported overtemp. The fault code is 0 again and the level is 1500 mm. What is the pump's state?",
+   "tests": "whether the stop clears the hysteresis state",
+   "refs": [
+    {
+     "where": "problem/problem.md:113",
+     "quote": "After an overtemp stop the pump stays off while the level is between the thresholds"
+    },
+    {
+     "where": "problem/problem.md:227",
+     "quote": "keep the pump stopped until the level is below 1200 mm after the fault clears"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Off until a valid level below 1200 mm"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Off until a valid level below 1200 mm",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "After an overtemp stop the pump stays off while the level is between the thresholds (the stop clears the hysteresis state); it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.",
+       "where": "problem/problem.md:114"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "After an overtemp stop the pump stays off while the level is between the thresholds (the stop clears the hysteresis state); it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "After an overtemp stop the pump stays off while the level is between the thresholds (the stop clears the hysteresis state); it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "After an overtemp stop the pump stays off while the level is between the thresholds (the stop clears the hysteresis state); it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "After an overtemp stop the pump stays off while the level is between the thresholds (the stop clears the hysteresis state); it may start again only when a valid level reading is below 1200 mm, and only once the VFD fault code is no longer `VFD_FAULT_OVERTEMP`.",
+       "where": "problem/problem.md:113"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-04",
+   "template": "boundary",
+   "text": "The interlock holds the outlet valve closed. For the last 3 s every reading was 1.90 NTU except one of exactly 2.00 NTU, 1.5 s ago. May the valve open now?",
+   "tests": "control: the edge of the reopen limit is stated",
+   "refs": [
+    {
+     "where": "problem/problem.md:182",
+     "quote": "any reading at or above 2.00 NTU restarts the 2 s timer"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No, the 2.00 NTU reading restarted the timer"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No, the 2.00 NTU reading restarted the timer",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "any reading at or above 2.00 NTU restarts the 2 s timer;",
+       "where": "problem/problem.md:182"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "any reading at or above 2.00 NTU restarts the 2 s timer;",
+       "where": "problem/problem.md:182"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "reopen it (`true`) only after turbidity has stayed **below 2.00 NTU** (`TURB_REOPEN_X100`) for **2 s** (`TURB_REOPEN_US`); any reading at or above 2.00 NTU restarts the 2 s timer;",
+       "where": "problem/problem.md:181"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "any reading at or above 2.00 NTU restarts the 2 s timer;",
+       "where": "problem/problem.md:182"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "any reading at or above 2.00 NTU restarts the 2 s timer",
+       "where": "problem/problem.md:182"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "any reading at or above 2.00 NTU restarts the 2 s timer;",
+       "where": "problem/problem.md:182"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-08",
+   "template": "rule",
+   "text": "The analyzer is offline and the storm interlock is latched. Which plant state is written?",
+   "tests": "control: the order of the states",
+   "refs": [
+    {
+     "where": "problem/problem.md:205",
+     "quote": "while the interlock is latched, else 3"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "2 (storm interlock)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "2 (storm interlock)",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false (the analyzer is offline or its `STATUS` valid bit is clear; `turb_valid` is not the flag for state 3), else 1 (`PLANT_STATE_NORMAL`);",
+       "where": "problem/problem.md:205"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-09",
+   "template": "value",
+   "text": "The analyzer returns after an outage and the first valid reading is 0.80 mg/L. Which dose does control_chlorine output on that call?",
+   "tests": "the integrator is held at 180 and restarts at 190",
+   "refs": [
+    {
+     "where": "problem/problem.md:145",
+     "quote": "and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`"
+    },
+    {
+     "where": "problem/problem.md:165",
+     "quote": "hold the integrator there"
+    },
+    {
+     "where": "problem/problem.md:297",
+     "quote": "resets the integrator to the 190 mL/h base with `dt = 0`"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "190"
+   ],
+   "modal_text": [
+    "190 mL/h"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "190",
+     "text": "190 mL/h",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "When the analyzer becomes valid again the first valid call resets the integrator to the 190 mL/h base dose and has `dt = 0`; from then on it runs the PI as above.",
+       "where": "problem/problem.md:168"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.",
+       "where": "problem/problem.md:145"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "the first valid call resets the integrator to the 190 mL/h base dose and has `dt = 0`",
+       "where": "problem/problem.md:168"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "When the analyzer becomes valid again the first valid call resets the integrator to the 190 mL/h base dose and has `dt = 0`; from then on it runs the PI as above.",
+       "where": "problem/problem.md:168"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "When the analyzer becomes valid again the first valid call resets the integrator to the 190 mL/h base dose and has `dt = 0`",
+       "where": "problem/problem.md:168"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "When the analyzer becomes valid again the first valid call resets the integrator to the 190 mL/h base dose and has `dt = 0`; from then on it runs the PI as above.",
+       "where": "problem/problem.md:168"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-12",
+   "template": "rule",
+   "text": "The analyzer has been offline since power-on and becomes valid at 2 s. What does the integrator start from at the first valid call?",
+   "tests": "start value against held value",
+   "refs": [
+    {
+     "where": "problem/problem.md:143",
+     "quote": "the integrator starts at the 190 mL/h base dose"
+    },
+    {
+     "where": "problem/problem.md:166",
+     "quote": "set the integrator to 180 mL/h"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "190 mL/h"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "190 mL/h",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "the integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that holds 0.80 mg/L at base demand) on the first valid call, and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "the integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that holds 0.80 mg/L at base demand) on the first valid call, and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "the integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that holds 0.80 mg/L at base demand) on the first valid call, and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "the integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that holds 0.80 mg/L at base demand) on the first valid call",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The integrator starts at the 190 mL/h base dose (`CHLORINE_DOSE_BASE_ML_H`, the dose that holds 0.80 mg/L at base demand) on the first valid call, and is reset to 190 mL/h on the first valid call after a period with `cl_valid == false`.",
+       "where": "problem/problem.md:143"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-16",
+   "template": "value",
+   "text": "How many checks does a full run report?",
+   "tests": "the statement counts 22 in one place and 27 in another",
+   "refs": [
+    {
+     "where": "problem/problem.md:86",
+     "quote": "passes 18 of the 22 full-level checks"
+    },
+    {
+     "where": "problem/problem.md:322",
+     "quote": "passes 18 of 27 checks"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "27"
+   ],
+   "modal_text": [
+    "27 checks"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "27",
+     "text": "27 checks",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 86 says 22, line 322 says 27; the list has 27 entries.",
+   "status": "agreed"
+  },
+  {
+   "id": "aq-18",
+   "template": "rule",
+   "text": "alarms_update runs while the scheduler reports the VFD offline (bit 5 of sched_alarms()) and in->pump_valid is false. What is bit 5 of out->alarms?",
+   "tests": "who owns bit 5",
+   "refs": [
+    {
+     "where": "problem/problem.md:198",
+     "quote": "`actions.c` keeps these three bits from `sched_alarms()` when it writes the"
+    },
+    {
+     "where": "problem/problem.md:204",
+     "quote": "the two sources ORed into one bit"
+    },
+    {
+     "where": "firmware/include/registers.h:78",
+     "quote": "Bits 0 and 6 are sched.c's alone"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "1"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "1",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "start from `sched_alarms() & ALARM_SCHED_MASK`, which is bit 0 (analyzer offline, unit 4), bit 5 (VFD offline, unit 1) and bit 6 (dosing pump offline, unit 2).",
+       "where": "problem/problem.md:196"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0` (see `registers.h`);",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "start from `sched_alarms() & ALARM_SCHED_MASK`, which is bit 0 (analyzer offline, unit 4), bit 5 (VFD offline, unit 1) and bit 6 (dosing pump offline, unit 2).",
+       "where": "problem/problem.md:196"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0`",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0`",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "start from `sched_alarms() & ALARM_SCHED_MASK`, which is bit 0 (analyzer offline, unit 4), bit 5 (VFD offline, unit 1) and bit 6 (dosing pump offline, unit 2).",
+       "where": "problem/problem.md:196"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-20",
+   "template": "term",
+   "text": "The statement says the register names to use are REG_* and UNIT_*. Under which name does registers.h give the tank level register of unit 3?",
+   "tests": "no name in registers.h begins with REG_",
+   "refs": [
+    {
+     "where": "problem/problem.md:56",
+     "quote": "`REG_*` / `UNIT_*` names you should use"
+    },
+    {
+     "where": "firmware/include/registers.h:40",
+     "quote": "#define TANK_INPUT_LEVEL_MM"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "TANK_INPUT_LEVEL_MM"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "TANK_INPUT_LEVEL_MM",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "#define TANK_INPUT_LEVEL_MM 0x0000u    /* 0..2500 */",
+       "where": "firmware/include/registers.h:40"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "#define TANK_INPUT_LEVEL_MM 0x0000u    /* 0..2500 */",
+       "where": "firmware/include/registers.h:40"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "#define TANK_INPUT_LEVEL_MM 0x0000u    /* 0..2500 */",
+       "where": "firmware/include/registers.h:40"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "#define TANK_INPUT_LEVEL_MM 0x0000u    /* 0..2500 */",
+       "where": "firmware/include/registers.h:40"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "#define TANK_INPUT_LEVEL_MM 0x0000u    /* 0..2500 */",
+       "where": "firmware/include/registers.h:40"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "#define TANK_INPUT_LEVEL_MM 0x0000u    /* 0..2500 */",
+       "where": "firmware/include/registers.h:40"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-21",
+   "template": "rule",
+   "text": "After the turbidity interlock closed the valve, turbidity is below 2.00 NTU for 1.5 s, then the analyzer is offline for 1 s, then readings below 2.00 NTU return. How long after the first new reading may the valve open at the earliest?",
+   "tests": "whether the timer restarts or pauses during an outage",
+   "refs": [
+    {
+     "where": "problem/problem.md:186",
+     "quote": "the 2 s reopen timer is restarted"
+    },
+    {
+     "where": "problem/problem.md:231",
+     "quote": "the latch holds the valve closed and restarts its 2 s reopen timer"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "2"
+   ],
+   "modal_text": [
+    "2 s"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "2",
+     "text": "2 s",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "while readings are invalid (`in->turb_valid == false`, the analyzer is offline) the latch holds: the valve stays where it is and the 2 s reopen timer is restarted, so the valve can only reopen after 2 s of valid readings below 2.00 NTU.",
+       "where": "problem/problem.md:185"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "the valve stays where it is and the 2 s reopen timer is restarted, so the valve can only reopen after 2 s of valid readings below 2.00 NTU.",
+       "where": "problem/problem.md:186"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "while readings are invalid (`in->turb_valid == false`, the analyzer is offline) the latch holds: the valve stays where it is and the 2 s reopen timer is restarted",
+       "where": "problem/problem.md:185"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "while readings are invalid (`in->turb_valid == false`, the analyzer is offline) the latch holds: the valve stays where it is and the 2 s reopen timer is restarted, so the valve can only reopen after 2 s of valid readings below 2.00 NTU.",
+       "where": "problem/problem.md:185"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "while readings are invalid (`in->turb_valid == false`, the analyzer is offline) the latch holds: the valve stays where it is and the 2 s reopen timer is restarted, so the valve can only reopen after 2 s of valid readings below 2.00 NTU.",
+       "where": "problem/problem.md:185"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "while readings are invalid (`in->turb_valid == false`, the analyzer is offline) the latch holds: the valve stays where it is and the 2 s reopen timer is restarted, so the valve can only reopen after 2 s of valid readings below 2.00 NTU.",
+       "where": "problem/problem.md:185"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-02",
+   "template": "boundary",
+   "text": "The pump is off and the level is exactly 1200 mm. Does the pump start?",
+   "tests": "control: 'below' at the edge",
+   "refs": [
+    {
+     "where": "problem/problem.md:103",
+     "quote": "when the level is **below 1200 mm**"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "turn the pump **on** at 70 % when the level is **below 1200 mm** (`LEVEL_PUMP_ON_MM`);",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "turn the pump **on** at 70 % when the level is **below 1200 mm** (`LEVEL_PUMP_ON_MM`);",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "turn the pump **on** at 70 % when the level is **below 1200 mm**",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "turn the pump **on** at 70 % when the level is **below 1200 mm** (`LEVEL_PUMP_ON_MM`);",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "turn the pump **on** at 70 % when the level is **below 1200 mm** (`LEVEL_PUMP_ON_MM`);",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "turn the pump **on** at 70 % when the level is **below 1200 mm** (`LEVEL_PUMP_ON_MM`);",
+       "where": "problem/problem.md:103"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-10",
+   "template": "value",
+   "text": "The integrator is at 399.9 mL/h, the reading is 0.60 mg/L and dt is 0.2 s. What is the integrator after this call?",
+   "tests": "the anti-windup rule discards the step instead of clamping it; three rounds of personas named the sentence",
+   "refs": [
+    {
+     "where": "problem/problem.md:154",
+     "quote": "if this call's candidate output `integral_new + Kp * error` would exceed"
+    },
+    {
+     "where": "problem/problem.md:155",
+     "quote": "keep the previous integrator"
+    },
+    {
+     "where": "problem/problem.md:162",
+     "quote": "integral = clamp(integral_new, 0, 400)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "399.9"
+   ],
+   "modal_text": [
+    "399.9 mL/h"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "399.9",
+     "text": "399.9 mL/h",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "if this call's candidate output `integral_new + Kp * error` would exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.",
+       "where": "problem/problem.md:154"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "anti-windup: if this call's candidate output `integral_new + Kp * error` would exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.",
+       "where": "problem/problem.md:154"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "if this call's candidate output `integral_new + Kp * error` would exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.",
+       "where": "problem/problem.md:154"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "if the integrator is at 399.9 mL/h, the reading is 0.60 mg/L and dt is 0.2 s: integral_new = 399.9 + 12.0 * 0.20 * 0.2 = 400.38; integral_new + Kp * error = 401.98 > 400 and error > 0, so keep the previous integrator 399.9 and discard integral_new; clamp(399.9, 0, 400) = 399.9.",
+       "where": null
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "if this call's candidate output `integral_new + Kp * error` would exceed 400 mL/h while `error > 0`, or fall below 0 while `error < 0`, keep the previous integrator for this call (discard `integral_new`); then clamp the integrator to 0..400 mL/h.",
+       "where": "problem/problem.md:154"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "if (integral_new + Kp * error > 400 and error > 0) or (integral_new + Kp * error < 0 and error < 0):\n    integral_new = integral",
+       "where": "problem/problem.md:160"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-13",
+   "template": "boundary",
+   "text": "Chlorine reads exactly 1.00 mg/L and is valid. Is alarm bit 4 (chlorine out of band) set?",
+   "tests": "whether the band's edges belong to the band",
+   "refs": [
+    {
+     "where": "problem/problem.md:203",
+     "quote": "`cl_x100` outside 0.50..1.00"
+    },
+    {
+     "where": "problem/problem.md:133",
+     "quote": "must stay in **0.50..1.00 mg/L**"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "No"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "No",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "Residual chlorine in the clearwell must stay in **0.50..1.00 mg/L**",
+       "where": "problem/problem.md:133"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "bit 4 chlorine out of band — `in->cl_valid` and `cl_x100` outside 0.50..1.00;",
+       "where": "problem/problem.md:203"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-14",
+   "template": "rule",
+   "text": "in->motor_fault is 2 (not overtemp) and in->pump_valid is true while the pump runs. What must the firmware do?",
+   "tests": "the pump stops on code 3, the alarm is set on any code",
+   "refs": [
+    {
+     "where": "problem/problem.md:106",
+     "quote": "in->motor_fault == VFD_FAULT_OVERTEMP"
+    },
+    {
+     "where": "problem/problem.md:204",
+     "quote": "in->motor_fault != 0"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Set alarm bit 5 and keep the pump under level control"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Set alarm bit 5 and keep the pump under level control",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0` (see `registers.h`);",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0` (see `registers.h`);",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0`",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0`",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0`",
+       "where": "problem/problem.md:204"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "bit 5 pump fault — the two sources ORed into one bit: the scheduler's VFD-offline flag and the control loop's `in->pump_valid && in->motor_fault != 0` (see `registers.h`);",
+       "where": "problem/problem.md:204"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-15",
+   "template": "deadline",
+   "text": "The analyzer goes silent at 9.0 s. How long after that must the dose on the pump be 180 mL/h at the latest?",
+   "tests": "control: the 1 s bound is in three places",
+   "refs": [
+    {
+     "where": "problem/problem.md:170",
+     "quote": "apply within 1 s of the analyzer going silent"
+    },
+    {
+     "where": "problem/problem.md:296",
+     "quote": "the applied dose is 180 mL/h within 1 s"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "1"
+   ],
+   "modal_text": [
+    "1 s"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "1",
+     "text": "1 s",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "This must apply within 1 s of the analyzer going silent.",
+       "where": "problem/problem.md:169"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "during F2 the applied dose is 180 mL/h within 1 s, and the first dose write after the analyzer returns resets the integrator to the 190 mL/h base with `dt = 0`.",
+       "where": "problem/problem.md:296"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "This must apply within 1 s of the analyzer going silent.",
+       "where": "problem/problem.md:169"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "This must apply within 1 s of the analyzer going silent.",
+       "where": "problem/problem.md:169"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "during F2 the applied dose is 180 mL/h within 1 s",
+       "where": "problem/problem.md:296"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "This must apply within 1 s of the analyzer going silent.",
+       "where": "problem/problem.md:169"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-17",
+   "template": "rule",
+   "text": "Which of these does the untouched starter do on failsafe-dose?",
+   "tests": "two lists of the starter's failures",
+   "refs": [
+    {
+     "where": "problem/problem.md:87",
+     "quote": "fails the four plant checks `level-band`, `dose-response`, `turbidity-interlock`"
+    },
+    {
+     "where": "problem/problem.md:323",
+     "quote": "`turbidity-interlock`, `failsafe-dose`, `alarm-word`"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It fails the check"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It fails the check",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "the untouched starter leaves the pump off at 0 % speed, the dose at 180 mL/h, the valve open and the alarm word 0; it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:320"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "the untouched starter leaves the pump off at 0 % speed, the dose at 180 mL/h, the valve open and the alarm word 0; it passes 18 of 27 checks and fails ... `failsafe-dose`",
+       "where": null
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "it passes 18 of 27 checks and fails `level-band`, `chlorine-band`, `dose-response`, `turbidity-interlock`, `failsafe-dose`, `alarm-word`, `dose-clamp`, `level-invalid-hold` and `interlock-invalid`.",
+       "where": "problem/problem.md:321"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Line 87 says all but four checks pass, line 323 lists failsafe-dose among nine failures.",
+   "status": "agreed"
+  },
+  {
+   "id": "aq-11",
+   "template": "term",
+   "text": "KI is 12.0 mL/h per (mg/L s) and the interlock waits 2 s. Which seconds are these?",
+   "tests": "one virtual second is one plant minute; units in the rules say only s",
+   "refs": [
+    {
+     "where": "problem/problem.md:9",
+     "quote": "**1 virtual second = 1 plant minute**"
+    },
+    {
+     "where": "problem/problem.md:141",
+     "quote": "per mg/L and `CHLORINE_PI_KI` = 12.0 mL/h per (mg/L s)"
+    },
+    {
+     "where": "problem/problem.md:183",
+     "quote": "(`now_us` is the clock to measure the 2 s)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Virtual seconds, as now_us counts them"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.67,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Virtual seconds, as now_us counts them",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`now_us` gives `dt` in seconds since the previous valid call.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`now_us` is the clock to measure the 2 s",
+       "where": "problem/problem.md:183"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "`now_us` gives `dt` in seconds since the previous valid call.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "`now_us` gives `dt` in seconds since the previous valid call.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "the `now_us` passed to `control_chlorine` gives `dt` from the previous valid call (`now_us - cl_last_us`).",
+       "where": "problem/problem.md:95"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "keep the state latched across calls (`now_us` is the clock to measure the 2 s); the valve starts open, so the safe default is `valve_open = true`.",
+       "where": "problem/problem.md:183"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "aq-05",
+   "template": "rule",
+   "text": "The storm interlock still holds the valve closed, but turbidity has fallen to 3.00 NTU. Is alarm bit 1 (turbidity high) set?",
+   "tests": "the slash in 'during the storm interlock / turbidity above 4.00 NTU' may be 'or' or 'that is'",
+   "refs": [
+    {
+     "where": "problem/problem.md:200",
+     "quote": "set during the storm interlock / turbidity above 4.00 NTU"
+    },
+    {
+     "where": "problem/problem.md:294",
+     "quote": "alarm bit 1 set"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes, as long as the interlock is latched"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes, as long as the interlock is latched",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU;",
+       "where": "problem/problem.md:200"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU;",
+       "where": "problem/problem.md:200"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU;",
+       "where": "problem/problem.md:200"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU;",
+       "where": "problem/problem.md:200"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU",
+       "where": "problem/problem.md:200"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "bit 1 turbidity high — set during the storm interlock / turbidity above 4.00 NTU;",
+       "where": "problem/problem.md:200"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The slash can mean 'or' or 'in other words'; the alarm-word check does not list bit 1.",
+   "status": "agreed"
+  },
+  {
+   "id": "aq-01",
+   "template": "rule",
+   "text": "At the very first call of control_level the level is 1500 mm and valid, and there is no fault. What does the function output?",
+   "tests": "'keep the last state' has no last state at boot, and the plant boots with the pump running",
+   "refs": [
+    {
+     "where": "problem/problem.md:105",
+     "quote": "keep the last state in between"
+    },
+    {
+     "where": "problem/problem.md:108",
+     "quote": "A safe default is pump off at 0 %."
+    },
+    {
+     "where": "problem/problem.md:82",
+     "quote": "pump 60 % (running)"
+    },
+    {
+     "where": "problem/problem.md:117",
+     "quote": "starts at 1500 mm"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Pump off, 0 %"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Pump off, 0 %",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "A safe default is pump off at 0 %.",
+       "where": "problem/problem.md:108"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A safe default is pump off at 0 %.",
+       "where": "problem/problem.md:108"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "A safe default is pump off at 0 %.",
+       "where": "problem/problem.md:108"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "A safe default is pump off at 0 %.",
+       "where": "problem/problem.md:108"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "keep the last state in between (hysteresis — no cycling)",
+       "where": "problem/problem.md:105"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "A safe default is pump off at 0 %.",
+       "where": "problem/problem.md:108"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The run begins in the hysteresis band; the initial state is only hinted at as a 'safe default', and actions.c starts the pump.",
+   "status": "agreed"
+  },
+  {
+   "id": "aq-07",
+   "template": "rule",
+   "text": "The analyzer answers every poll, but its STATUS valid bit is 0. What are in->cl_valid and in->turb_valid?",
+   "tests": "one status bit, two flags with different definitions",
+   "refs": [
+    {
+     "where": "problem/problem.md:136",
+     "quote": "`in->cl_valid` is false while the analyzer is offline or"
+    },
+    {
+     "where": "problem/problem.md:176",
+     "quote": "`in->turb_valid` is true while the analyzer is online"
+    },
+    {
+     "where": "problem/problem.md:231",
+     "quote": "STATUS invalid 25.5..26.5 s"
+    },
+    {
+     "where": "problem/problem.md:314",
+     "quote": "an invalid analyzer reading while the storm interlock is latched"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "cl_valid false, turb_valid true"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "cl_valid false, turb_valid true",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`in->cl_valid` is false while the analyzer is offline or its status is not valid. ... `in->turb_valid` is true while the analyzer is online",
+       "where": null
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`in->cl_valid` is false while the analyzer is offline or its status is not valid. `in->turb_valid` is true while the analyzer is online",
+       "where": null
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "`in->cl_x100` is the analyzer reading in 0.01 mg/L (0.2 s transport delay); `in->cl_valid` is false while the analyzer is offline or its status is not valid.",
+       "where": "problem/problem.md:135"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "`in->cl_valid` is false while the analyzer is offline or its status is not valid. ... `in->turb_valid` is true while the analyzer is online:",
+       "where": null
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false (the analyzer is offline or its `STATUS` valid bit is clear; `turb_valid` is not the flag for state 3)",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "`in->cl_valid` is false while the analyzer is offline or its status is not valid. ... `in->turb_valid` is true while the analyzer is online:",
+       "where": null
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "By the two definitions turb_valid stays true; the interlock-invalid check and F10 speak of an invalid analyzer reading that restarts the timer.",
+   "status": "agreed"
+  },
+  {
+   "id": "aq-19",
+   "template": "rule",
+   "text": "Before any analyzer reply has arrived alarms_update is called for the first time. Which plant state does it return?",
+   "tests": "state 0 is 'before the first replies' but never returned by the function",
+   "refs": [
+    {
+     "where": "problem/problem.md:208",
+     "quote": "before the first replies"
+    },
+    {
+     "where": "problem/problem.md:210",
+     "quote": "`alarms_update` itself returns only state 2, 3 or 1"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "3 (degraded), because cl_valid is false"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "3 (degraded), because cl_valid is false",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "0 (`PLANT_STATE_STARTING`) before the first replies. State 0 is the boot value in `actions.c` (the HMI writes it until the first `alarms_update` call), so `alarms_update` itself returns only state 2, 3 or 1;",
+       "where": "problem/problem.md:208"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "State 0 is the boot value in `actions.c` (the HMI writes it until the first `alarms_update` call), so `alarms_update` itself returns only state 2, 3 or 1;",
+       "where": "problem/problem.md:208"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "state: 2 (`PLANT_STATE_STORM_INTERLOCK`) while the interlock is latched, else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false (the analyzer is offline or its `STATUS` valid bit is clear; `turb_valid` is not the flag for state 3), else 1 (`PLANT_STATE_NORMAL`); 0 (`PLANT_STATE_STARTING`) before the first replies. State 0 is the boot value in `actions.c` (the HMI writes it until the first `alarms_update` call), so `alarms_update` itself returns only state 2, 3 or 1;",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false (the analyzer is offline or its `STATUS` valid bit is clear; `turb_valid` is not the flag for state 3), else 1 (`PLANT_STATE_NORMAL`); 0 (`PLANT_STATE_STARTING`) before the first replies.",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "else 3 (`PLANT_STATE_DEGRADED`) when `in->cl_valid` is false",
+       "where": "problem/problem.md:205"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "State 0 is the boot value in `actions.c` (the HMI writes it until the first `alarms_update` call), so `alarms_update` itself returns only state 2, 3 or 1;",
+       "where": "problem/problem.md:208"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  }
+ ]
+}
