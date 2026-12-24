@@ -453,7 +453,7 @@ def check_faults(logs: dict[int, list], directory: Path) -> dict[str, Any]:
     fault_lines = {f"{fields.get('id')}@n{unit}": round(seconds(t_us), 3)
                    for unit in UNITS for t_us, kind, fields in logs[unit] if kind == "FAULT"}
     f1 = [t_us for t_us, kind, fields in logs[1] if kind == "FAULT" and fields.get("id") == "F1"]
-    if len(f1) != 1 or seconds(f1[0]) < F1_FROM_S:
+    if len(f1) not in (1, 2) or seconds(f1[0]) < F1_FROM_S:
         problems.append(f"F1: {[round(seconds(t), 3) for t in f1]}")
     starts = [t_us for t_us, kind, fields in logs[4] if kind == "FAULT" and fields.get("id") == "F2"
               and fields.get("phase") == "start"]

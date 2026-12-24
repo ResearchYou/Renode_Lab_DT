@@ -38,6 +38,8 @@ every patch applies, and that every check has a mutant that fails it at every ph
 | fail-safe dose | 180 mL/h | 185, 190 | within 2 mL/h |
 | chlorine target | 0.80 mg/L | 1.00; 0.90 at one phase of four | 0.85: the band allows 0.03 on the settled value |
 | Ki | 12 | 0, 6 | |
+| CRC of an answer | both bytes | only the low byte, only the high byte, either byte | |
+| polls of units 1 and 2 | 500 ms, 1 s | 700 ms, 1.5 s and 3 s | |
 | level alarms | 2200, 800 mm | 2250, 750 | 2200 and 800 themselves |
 | chlorine alarm | 0.50, 1.00 mg/L | bit never set | 0.45, 1.05, and the limits themselves |
 

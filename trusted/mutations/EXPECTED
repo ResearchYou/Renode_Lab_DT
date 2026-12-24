@@ -23,6 +23,8 @@ dose_target_90: always=- sometimes=chlorine-band
 
 # Only wrong in code compiled for the target: a host test cannot see them.
 arm_alarm_pump_bit_never: always=alarm-word sometimes=-
+arm_crc_high_byte_only: always=corrupt-frame-rejected sometimes=-
+arm_crc_low_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_reply_not_checked: always=corrupt-frame-rejected sometimes=-
 arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=chlorine-band,dose-antiwindup,dose-clamp,interlock-invalid,level-invalid-hold,offline-detected,turbidity-interlock
 arm_dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
@@ -49,9 +51,10 @@ bus_busy_retry_at_once: always=busy-retry sometimes=-
 bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=chlorine-band,failsafe-dose,level-invalid-hold
 bus_offline_never: always=alarm-word,chlorine-band,interlock-invalid,offline-detected sometimes=-
 bus_offline_sticks: always=offline-detected sometimes=-
+bus_polls_third_rate: always=poll-coverage,scada-mirror sometimes=alarm-word
 bus_pump_poll_700ms: always=poll-coverage sometimes=-
 bus_reads_five: always=alarm-word,failsafe-dose,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,interlock-invalid,scada-mirror
-bus_reads_tank_ten_times: always=bus-utilization,offline-detected,poll-coverage,poll-period,scada-mirror sometimes=-
+bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,scada-mirror sometimes=hmi-heartbeat
 bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout sometimes=-
 bus_silent_after_noise: always=alarm-word,chlorine-band,interlock-invalid,noise-resync sometimes=hmi-heartbeat
 dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
@@ -70,7 +73,7 @@ level_invalid_not_held: always=level-invalid-hold sometimes=-
 level_inverted: always=level-hysteresis,level-invalid-hold sometimes=-
 level_no_hysteresis: always=level-hysteresis sometimes=-
 level_overtemp_ignored: always=pump-overtemp sometimes=-
-level_pump_cycles: always=level-band,level-hysteresis,pump-cycling,pump-overtemp sometimes=level-invalid-hold
+level_pump_cycles: always=level-band,level-hysteresis,level-invalid-hold,pump-cycling,pump-overtemp sometimes=-
 level_speed_100: always=level-hysteresis,level-invalid-hold sometimes=-
 level_speed_75: always=level-hysteresis,level-invalid-hold sometimes=-
 level_start_early: always=level-hysteresis sometimes=-
@@ -80,6 +83,7 @@ level_stop_late: always=level-hysteresis sometimes=-
 mirror_alternate: always=scada-mirror sometimes=-
 mirror_flow_frozen: always=scada-mirror sometimes=-
 mirror_stale: always=scada-mirror sometimes=-
+native_crc_either_byte: always=build,native-tests sometimes=-
 native_crc_init: always=build,native-tests sometimes=-
 overtemp_any_fault: always=level-hysteresis sometimes=-
 state_degraded_first: always=alarm-word sometimes=-
