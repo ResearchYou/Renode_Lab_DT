@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -87,7 +87,7 @@
+     if (lta <= 1e-12) {
+         return false;
+     }
+-    ratio = sta / lta;
++    ratio = sta / lta * 4.0 / 4.4;
+     if (!d->triggered) {
+         if (d->pending) {
+             if (ratio < QN_TRIGGER_RATIO) {

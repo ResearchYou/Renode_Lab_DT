@@ -1,0 +1,10 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -373,6 +373,7 @@
+         return;
+     }
+     if (retx.pending && retx.send_now) {
++        pick_seq++;
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+         qn_retx_on_sent(&retx, pick_seq, sf, true);
+     } else if (pick_queued && !retx.pending) {

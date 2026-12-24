@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -108,7 +108,7 @@
+             d->pending = true;
+             d->pending_n = d->n - 1u;
+         }
+-    } else if (ratio < QN_REARM_RATIO) {
++    } else if (ratio < 0.0) {
+         d->triggered = false;
+         d->armed = true;
+     }

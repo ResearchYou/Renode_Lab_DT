@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -388,7 +388,7 @@
+             status |= 0x01u;
+         }
+         if (netclock.synced) {
+-            status |= 0x02u;
++            status |= 0x00u;
+         }
+         if (detector.triggered) {
+             status |= 0x04u;

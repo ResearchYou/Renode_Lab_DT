@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -174,7 +174,7 @@
+     rx_ack = payload[6];
+     rx_beacon = true;
+     qn_sync_on_beacon(&netclock, t_first_us, rx_net_us);
+-    qn_retx_on_ack(&retx, rx_ack, station_id, rx_net_us / QN_SUPERFRAME_US);
++    qn_retx_on_ack(&retx, (uint8_t)(rx_ack >> 1), station_id, rx_net_us / QN_SUPERFRAME_US);
+ }
+ 
+ static void rx_byte(uint8_t byte, uint32_t t_us)

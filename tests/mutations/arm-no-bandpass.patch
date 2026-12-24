@@ -1,0 +1,12 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -244,6 +244,9 @@
+ {
+     double z_bp = qn_biquad_step(&detector.bp2,
+                                  qn_biquad_step(&detector.bp, s->z_mg));
++#if defined(__arm__)
++    z_bp = s->z_mg - 1000.0;
++#endif
+     uint32_t n = detector.n; /* this sample's index */
+ 
+     qn_health_step(&health, s->z_mg);

@@ -1,0 +1,14 @@
+--- a/include/quakenet.h
++++ b/include/quakenet.h
+@@ -89,7 +89,11 @@
+ 
+ static inline uint16_t qn_crc16(const uint8_t *data, size_t len)
+ {
++#if defined(__arm__)
++    uint16_t crc = 0x0000u;
++#else
+     uint16_t crc = 0xFFFFu;
++#endif
+ 
+     for (size_t i = 0; i < len; i++) {
+         crc ^= (uint16_t)data[i] << 8;

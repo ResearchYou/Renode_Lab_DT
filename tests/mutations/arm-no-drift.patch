@@ -1,0 +1,12 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -177,6 +177,9 @@
+     /* offset at the regression's anchor (the last beacon's local time) plus the drift;
+      * holdover keeps both across missing beacons */
+     int64_t elapsed_us = (int64_t)local_us - (int64_t)s->anchor_local_us;
++#if defined(__arm__)
++    elapsed_us = 0;
++#endif
+     int64_t offset = s->offset_us + (s->drift_ppm_x1000 * elapsed_us) / 1000000000;
+ 
+     return (int64_t)local_us + offset;

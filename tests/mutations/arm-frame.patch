@@ -1,0 +1,16 @@
+--- a/include/quakenet.h
++++ b/include/quakenet.h
+@@ -154,8 +154,13 @@
+ 
+ static inline void qn_put_u16(uint8_t *p, uint16_t v)
+ {
++#if defined(__arm__)
++    p[0] = (uint8_t)(v >> 8);
++    p[1] = (uint8_t)(v & 0xFFu);
++#else
+     p[0] = (uint8_t)(v & 0xFFu);
+     p[1] = (uint8_t)(v >> 8);
++#endif
+ }
+ 
+ static inline void qn_put_u32(uint8_t *p, uint32_t v)

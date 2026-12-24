@@ -1,0 +1,56 @@
+# PREDICTED, NOT RUN on Renode. The predictions were computed with tests/sim (the station's C code
+# in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
+# replaces this line by its image tag and date.
+#
+# name | what it changes | checks that fail on every seed | checks that may fail as well
+#
+# (1) right on the host, wrong on the target: the host suite passes
+arm-crc | CRC init 0 | heartbeat-rate sync-accuracy tdma-discipline pick-accuracy sensor-health retransmit |
+arm-frame | u16 and u32 fields high byte first | heartbeat-rate sync-accuracy tdma-discipline pick-accuracy retransmit | no-false-pick sensor-health
+arm-no-bandpass | detector fed with the unfiltered Z (F1 truck) | pick-accuracy no-false-pick | retransmit
+arm-no-confirm | pick at the second sample over 4.0 | pick-accuracy no-false-pick | retransmit
+arm-no-drift | holdover without the drift | sync-accuracy tdma-discipline |
+arm-raw-rms | RMS with the 1 g mean | sensor-health |
+arm-no-retry | never retransmits | pick-accuracy retransmit |
+arm-no-build | #error | build |
+#
+# (2) the nearest wrong value of each number. native-tests alone: only the host suite offers a value
+# that near; the run cannot (docs/INSTRUCTOR.md says why, number by number)
+confirm-49 | 50 consecutive samples confirm (51 wanted) | native-tests |
+confirm-20 | 20 samples confirm; every run has a noise excursion of 20 to 50 | pick-accuracy no-false-pick | retransmit
+trigger-3.6 | trigger ratio 3.6 | native-tests | pick-accuracy no-false-pick retransmit
+trigger-4.4 | trigger ratio 4.4 | native-tests | pick-accuracy
+rearm-3.9 | re-arms below 3.9 | native-tests |
+rearm-never | never re-arms | native-tests |
+compare-from-500 | compares after 500 samples | native-tests | pick-accuracy no-false-pick retransmit
+group-delay-24 | 24 samples of group delay | native-tests | pick-accuracy
+no-group-delay | group delay 0 (pick 250 ms late) | pick-accuracy |
+pick-at-confirmation | pick from the confirming sample (500 ms late) | pick-accuracy |
+health-limit-0 | flat-line limit 0 mg | sensor-health |
+health-limit-0.04 | flat-line limit 0.04 mg | native-tests |
+health-limit-0.06 | flat-line limit 0.06 mg | native-tests |
+health-limit-1 | flat-line limit 1.5 mg | sensor-health |
+health-window-4s | 400 samples | native-tests |
+retries-2 | 2 retransmissions | retransmit |
+retries-4 | 4 retransmissions | retransmit |
+ack-bit-minus-1 | reads ACK bit k - 1 | retransmit |
+ack-bit-plus-1 | reads ACK bit k + 1 | retransmit |
+heartbeat-every-9 | every 9th superframe | heartbeat-rate |
+heartbeat-every-11 | every 11th superframe | heartbeat-rate |
+start-5ms | starts 5.5 ms into the slot | tdma-discipline |
+slot-plus-1 | sends in the next station's slot | tdma-discipline retransmit |
+#
+# (3) one check alone, and the usual mistakes
+heartbeat-stops | no HEARTBEAT from 40 s on | heartbeat-rate |
+heartbeat-after-pick-dropped | else-if: a PICK takes the HEARTBEAT's place | heartbeat-rate |
+heartbeat-time-late | time field 2.5 ms late | sync-accuracy |
+heartbeat-time-local | time field in local time | sync-accuracy |
+synced-bit-0 | status bit 1 never set | sync-accuracy |
+glue-ignores-drift | net_now() without the drift | sync-accuracy tdma-discipline |
+isr-time | samples stamped with the interrupt's time | pick-accuracy |
+pick-sent-late | PICK sent 2.5 s after the arrival | pick-accuracy |
+second-pick | a second PICK 43 s into the run | no-false-pick |
+retry-new-seq | retransmits with a new seq | no-false-pick retransmit |
+dead-seen-late | bit 0 stays 1 until 14 s | sensor-health |
+dead-is-s5 | bit 0 = 0 at S5 only | sensor-health |
+rms-in-mg | noise RMS field in mg | sensor-health |

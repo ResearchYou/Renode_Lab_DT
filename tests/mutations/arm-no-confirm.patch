@@ -1,0 +1,14 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -92,7 +92,11 @@
+         if (d->pending) {
+             if (ratio < QN_TRIGGER_RATIO) {
+                 d->pending = false;
++#if defined(__arm__)
++            } else {
++#else
+             } else if (d->n - 1u - d->pending_n >= QN_STA_SAMPLES) {
++#endif
+                 d->triggered = true;
+                 d->armed = false;
+                 d->pending = false;

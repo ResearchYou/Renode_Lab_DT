@@ -7,5 +7,6 @@ report-app/dist/
 .git-credentials
 .netrc
 tests/native/build/
+tests/sim/build/
 __pycache__/
 .pytest_cache/

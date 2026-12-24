@@ -1,0 +1,11 @@
+--- a/include/quakenet.h
++++ b/include/quakenet.h
+@@ -76,7 +76,7 @@
+ 
+ /* Heartbeat every 10th superframe (2 s); ACK bit k = the frame of station k in the
+  * previous superframe arrived intact; at most 3 retransmissions. */
+-#define QN_HEARTBEAT_EVERY_SF 10u
++#define QN_HEARTBEAT_EVERY_SF 9u
+ #define QN_MAX_RETRANSMITS 3u
+ 
+ /* Frame format: 0x7E | len | type | src | seq | payload | crc16. len counts type..payload. */

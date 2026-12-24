@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -153,7 +153,7 @@
+         struct sample s;
+ 
+         s.z_mg = (double)(int32_t)z / (double)QN_ONE_G;
+-        s.local_us = accel_start_us + (sample_index + 1u) * (1000000u / QN_RATE_HZ);
++        s.local_us = now_us();
+         sample_index++;
+         if (head - ring_tail < SAMPLE_RING_LEN) {
+             sample_ring[head % SAMPLE_RING_LEN] = s;

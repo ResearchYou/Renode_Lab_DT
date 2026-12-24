@@ -1,0 +1,15 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -100,7 +100,11 @@
+                  * crossing of 4.0 minus the STA group delay (the confirmed end is 0.5 s
+                  * later and would push S2 and S4 past the 100 ms tolerance) */
+                 d->trigger_n = d->pending_n;
+-                d->pick_n = d->pending_n - QN_STA_GROUP_DELAY_SAMPLES;
++                #if defined(__arm__)
++d->pick_n = d->n - 1u - QN_STA_GROUP_DELAY_SAMPLES;
++#else
++d->pick_n = d->pending_n - QN_STA_GROUP_DELAY_SAMPLES;
++#endif
+                 d->pick_valid = true;
+                 picked = true;
+             }
