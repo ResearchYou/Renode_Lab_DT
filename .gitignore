@@ -6,3 +6,4 @@ report-app/dist/
 # credentials never belong in the tree
 .git-credentials
 .netrc
+tests/native/build/

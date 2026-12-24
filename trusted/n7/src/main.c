@@ -13,7 +13,14 @@
  *  - gateway: ALERT and CANCEL frames also get a N7 t=<us> gateway ... line;
  *  - F4: the first PICK from station 4 is answered with 6 noise bytes inside slot 4 and is not
  *    counted intact in the next beacon (bit 4 = 0); N7 t=<us> fault F4 ...;
- *  - F5: from F5 origin + 3.0 s, 5 beacons are not sent; N7 t=<us> fault F5 skip sf=<n>.
+ *  - F5: from F5 origin + 3.0 s, 5 beacons (or the table's count) are not sent;
+ *    N7 t=<us> fault F5 skip sf=<n>;
+ *  - F6: station 1's PICK arrives intact and is never acknowledged (bit 1 = 0), as if the
+ *    acknowledgement were lost; N7 t=<us> fault F6 nack src=1 seq=<n>.
+ *
+ * A station may send two frames in one slot (a PICK, then a HEARTBEAT). Its ACK bit is 1 only
+ * when every frame it sent in the superframe arrived intact: an intact HEARTBEAT behind a
+ * collided PICK does not acknowledge the PICK.
  *
  * The origin time and the fault switches are NOT compiled in: the .resc writes a small table
  * at QN_N7_TABLE_ADDR with sysbus LoadBinary (layout in common/qn_n7_table.h). The role word
@@ -52,6 +59,7 @@
 
 #define PHASE_US 1000u
 #define F4_STATION 4u
+#define F6_STATION 1u
 #define LOG_STACK_SIZE 2048
 #define LOG_PRIORITY 6
 #define CTRL_STACK_SIZE 2048
@@ -70,7 +78,8 @@ static const struct device *radio;
 static bool idle_only;
 
 static struct qn_n7_table table;
-static uint8_t ack_bitmap;   /* bit k: station k's frame arrived intact last superframe */
+static uint8_t ack_bitmap;   /* bit k: a frame of station k arrived intact last superframe */
+static uint8_t nack_bitmap;  /* bit k: a frame of station k did not (or F6 withholds its ACK) */
 static bool f4_done;
 static bool f4_collided;     /* the noise went out inside S4's PICK: that frame is not intact */
 static uint32_t f5_start_us; /* network time of the first skipped beacon */
@@ -245,7 +254,7 @@ static void send_beacon(uint32_t t_us, uint32_t sf)
 
     qn_put_u32(payload, t_us);
     qn_put_u16(payload + 4, (uint16_t)(sf & 0xFFFFu));
-    payload[6] = ack_bitmap;
+    payload[6] = ack_bitmap & (uint8_t)~nack_bitmap;
     n = qn_frame_build(frame, QN_TYPE_BEACON, 0, (uint8_t)(sf & 0xFFu), payload, sizeof(payload));
     if (n == 0 || !qn_frame_decode(frame, n, &d)) {
         return;
@@ -303,7 +312,15 @@ static void handle_frame(const uint8_t *frame, size_t n, uint32_t t_us)
     }
     log_frame(t_us, false, frame + 5, d.payload_len, n, &d);
     if (!d.crc_ok) {
+        if (d.src >= 1u && d.src <= QN_STATIONS) {
+            nack_bitmap |= (uint8_t)BIT(d.src);
+        }
         return;
+    }
+    if (d.type == QN_TYPE_PICK && d.src == F6_STATION && (table.flags & QN_N7_FLAG_F6) != 0) {
+        nack_bitmap |= (uint8_t)BIT(F6_STATION);
+        log_post("N7 t=%u fault F6 nack src=%u seq=%u", (unsigned)t_us, (unsigned)d.src,
+                 (unsigned)d.seq);
     }
     slot_of(t_us, &slot, &off);
     if (d.src >= 1u && d.src <= QN_STATIONS && slot == d.src) {
@@ -423,7 +440,7 @@ static void service_beacon(uint32_t sf)
     uint32_t t_us = sf * QN_SUPERFRAME_US;
 
     if (!f5_done && (table.flags & QN_N7_FLAG_F5) != 0 && t_us >= f5_start_us) {
-        f5_left = QN_F5_SKIP_BEACONS;
+        f5_left = qn_n7_f5_skips(&table);
         f5_done = true;
     }
     if (f5_left != 0) {
@@ -434,6 +451,7 @@ static void service_beacon(uint32_t sf)
     }
     /* the bitmap acks the frames of the superframe that just ended, sent or skipped */
     ack_bitmap = 0;
+    nack_bitmap = 0;
 }
 
 static void ctrl_thread(void *p1, void *p2, void *p3)
@@ -486,6 +504,7 @@ int main(void)
     f4_done = false;
     f4_collided = false;
     ack_bitmap = 0;
+    nack_bitmap = 0;
 
     if (!device_is_ready(radio)) {
         printk("N7 ERR radio\n");
