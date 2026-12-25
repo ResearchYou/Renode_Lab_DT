@@ -23,6 +23,7 @@ levels:
   4: survives a power cut in the middle of a flash write or an erase
 # Every check of both levels; the two lists after it say which level has which.
 checks:
+  - run-completes
   - get_info
   - auth_first
   - replay_next_seq
@@ -68,6 +69,7 @@ checks:
   - last_eight_refused
   - always_a_copy
 checks_level3:
+  - run-completes
   - get_info
   - auth_first
   - replay_next_seq
@@ -100,6 +102,7 @@ checks_level3:
   - flash_program
   - flash_wear
 checks_level4:
+  - run-completes
   - answers
   - low_nonce_seven_pairs
   - cut_first_word
@@ -115,10 +118,10 @@ checks_level4:
   - always_a_copy
   - flash_program
   - flash_wear
-# What the untouched starter passes. Level 3: seen on image yk13 (YK_SEED=1). Level 4: from the
-# native twin on 15 seeds, no run in Renode yet.
+# What the untouched starter passes: seen on images yk14 and yk14-l4, run-completes on the native twin.
 baseline:
   3:
+    - run-completes
     - get_info
     - auth_first
     - replay_next_seq
@@ -142,6 +145,7 @@ baseline:
     - ring_holds_eight
     - bad_guard
   4:
+    - run-completes
     - answers
     - low_nonce_seven_pairs
     - cut_first_word

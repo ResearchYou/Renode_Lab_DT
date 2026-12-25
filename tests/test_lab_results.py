@@ -30,6 +30,7 @@ def run(tmp_path: Path, *, log: str | None = None, dumps: bool = True):
         (tmp_path / "console.log").write_text(console)
     (tmp_path / "flash_cr.log").write_text(control)
     results = lab_results.new_results(3)
+    results.run_info(seed=3)
     lab_results.record_run(results, 3, tmp_path, tmp_path, 3)
     return write(results, tmp_path)
 
@@ -44,7 +45,7 @@ def run_4(tmp_path: Path, tree: str):
 
 def yaml_list(key: str, text: str | None = None) -> list[str]:
     text = text or (ROOT / "scenario.yaml").read_text()
-    return re.findall(r"- (\w+)", re.search(rf"^ *{key}:\n((?: +- \w+\n?)+)", text, re.M).group(1))
+    return re.findall(r"- ([\w-]+)", re.search(rf"^ *{key}:\n((?: +- [\w-]+\n?)+)", text, re.M).group(1))
 
 
 def test_a_pass(tmp_path):

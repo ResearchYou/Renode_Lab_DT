@@ -18,7 +18,7 @@ lab run --image renode-lab/yubikey:<tag> --firmware reference/firmware --cpu 2 -
     --timeout 600 --collect /workspace/output
 ```
 
-The run must exit 0 with 31 of 31 checks passed.
+The run must exit 0 with 32 of 32 checks passed.
 
 ## Level 4: `firmware-l4/`
 
@@ -29,5 +29,5 @@ The starter `firmware-l4/` with the same two functions changed:
 - `restore_state` looks at both sectors for the highest counter and only reads. It erases sector 1
   when there is no valid record at all.
 
-The run must exit 0 with 15 of 15 checks passed (`--env LAB_LEVEL=4` on a level 3 image).
+The run must exit 0 with 16 of 16 checks passed (`--env LAB_LEVEL=4` on a level 3 image).
 Other correct designs: `tests/designs/`.

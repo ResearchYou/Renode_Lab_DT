@@ -4,7 +4,7 @@
 # DIR then holds the harness, both starters and references, and probe.sh. It runs in the plain
 # base image, so nothing has to be built first:
 #
-#   lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0 --firmware DIR \
+#   lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 --firmware DIR \
 #       --firmware-path /work/t --cmd 'bash /work/t/probe.sh' --collect /work/out ...
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)

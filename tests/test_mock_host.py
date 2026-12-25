@@ -73,6 +73,9 @@ class Host:
     def reset(self) -> None:
         self._do("X")
 
+    def finish(self) -> None:
+        self._do("F")
+
     def close(self) -> str:
         self.process.stdin.write("Q\n")
         self.process.stdin.close()
@@ -107,7 +110,10 @@ def test_a_whole_session(host_dll, tmp_path):
             host.answer(bytes(64))
             host.reset()
     assert host.status() == 8
+    host.finish()
     log = host.close()
+    # Without a clock the stub logs time 0; the rest of the line is what lab_results waits for.
+    assert log.splitlines()[-1] + "\n" == twin.end_line(3, 0)
     assert log.count("UNASKED") == 2
     found = judge.answers(judge.host_events(log), requests)
     assert all(v.passed for v in judge.request_verdicts(requests, found, None))
@@ -139,6 +145,6 @@ def test_the_twin_of_level_4_and_the_bench_write_the_same_log(host_dll, tmp_path
     log = twin.session4(exe, rows, tmp_path / "out", trace=True)
     trace = (tmp_path / "out/trace.txt").read_text()
     subprocess.run(["dotnet", str(host_dll), "bench", str(tmp_path / "out/script.txt"),
-                    str(tmp_path / "bench.log")], input=trace + "Q\n", text=True, check=True)
+                    str(tmp_path / "bench.log")], input=trace + "F\nQ\n", text=True, check=True)
     assert log.count("CUT tag=") >= 13 and trace.count("X\n") == log.count("POWER_ON")
-    assert (tmp_path / "bench.log").read_text() == log
+    assert (tmp_path / "bench.log").read_text() == log + twin.end_line(4, 0)

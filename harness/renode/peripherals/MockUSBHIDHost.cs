@@ -78,6 +78,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Present();
         }
 
+        // The script of the run calls this when the planned time is over, whatever the token did.
+        public void Finish()
+        {
+            Report("END");
+        }
+
         public uint ReadDoubleWord(long offset)
         {
             if(offset == StatusOffset)

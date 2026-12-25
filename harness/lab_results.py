@@ -18,11 +18,12 @@ import judge  # noqa: E402
 import judge4  # noqa: E402
 import token_script as ts  # noqa: E402
 import token_script4 as ts4  # noqa: E402
-from labkit import Results  # noqa: E402
+from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "yubikey"
 POWER_ON_S = 1.0        # level 3: each of the three power-ups
 SESSION_S = 4.0         # level 4: the whole session
+COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"}
 
 SECURITY = {"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_NO_TOUCH",
             "REPLAY_STALE", "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "RING_ORDER",
@@ -83,22 +84,25 @@ class Level:
     names: tuple[str, ...]
     starter_fails: frozenset[str]       # scenario.yaml lists the rest as the level's baseline
     resc: str
+    trusted: tuple[str, str]            # the log of the trusted node and what its lines start with
     see: str = "How the run is graded"
 
     def rows(self) -> list[dict[str, Any]]:
-        return [{"id": n.lower(), "title": n, "group": check_group(n)} for n in self.names]
+        return [COMPLETES] + [{"id": n.lower(), "title": n, "group": check_group(n)} for n in self.names]
 
     def baseline(self) -> list[str]:
-        return [n.lower() for n in self.names if n not in self.starter_fails]
+        return [COMPLETES["id"]] + [n.lower() for n in self.names if n not in self.starter_fails]
 
 
 LEVELS = {
     3: Level("YubiKey level 3: challenge-response token that survives a power cut", judge.CHECK_NAMES,
              frozenset({"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
                         "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
-                        "FLASH_WEAR"}), "level3.resc"),
+                        "FLASH_WEAR"}), "level3.resc",
+             ("renode.log", r"\S+ \[INFO\] mockUsb: MOCK_USB_HOST: ")),
     4: Level("YubiKey level 4: a token that survives a power cut at any moment", judge4.CHECK_NAMES,
-             frozenset({"CUT_TWICE", "CUT_IN_ERASE", "ALWAYS_A_COPY"}), "level4.resc"),
+             frozenset({"CUT_TWICE", "CUT_IN_ERASE", "ALWAYS_A_COPY"}), "level4.resc",
+             ("bench.log", "")),
 }
 
 
@@ -178,7 +182,6 @@ def judge_4(results: Results, _output: Path, run_dir: Path, seed: int, _power_on
 
 def record_run(results: Results, level: int, output: Path, run_dir: Path, seed: int,
                power_on_s: float = POWER_ON_S) -> None:
-    results.run_info(seed=seed, level=level)
     try:
         verdicts = (judge_4 if level == 4 else judge_3)(results, output, run_dir, seed, power_on_s)
     except Exception as error:  # noqa: BLE001 - whatever breaks the judge voids the run
@@ -191,8 +194,19 @@ def record_run(results: Results, level: int, output: Path, run_dir: Path, seed: 
         results.check(v.name.lower(), v.name, v.passed, group=check_group(v.name), detail=v.detail, **wrong)
 
 
+def ending(level: int, log_dir: Path, run: dict[str, Any]) -> completion.Completion:
+    """Did the simulation reach its planned end? `run` is what run_renode returned.
+
+    The trusted node logs its end when the planned time is over, also for a token that stopped
+    answering: that token gets its red request checks, not one line that hides them.
+    """
+    name, prefix = LEVELS[level].trusted
+    return completion.judge(run, [completion.TrustedLog(
+        "mock host", log_dir / name, boot=prefix + r"SCRIPT rows=\d+", stamp=prefix + r"END t=(\d+)$",
+        within_s=0.01)])
+
+
 def void(results: Results, level: int, text: str) -> None:
-    """Every check not judged, the run void."""
-    for row in LEVELS[level].rows():
-        results.check(row["id"], row["title"], None, group=row["group"], detail="not judged")
+    """The checks without a verdict are not judged, the run is void."""
+    results.not_judged(LEVELS[level].rows(), "not judged")
     results.infrastructure_error(text)

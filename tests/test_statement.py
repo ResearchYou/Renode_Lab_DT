@@ -8,7 +8,6 @@ from pathlib import Path
 import judge
 import judge4
 import lab_results
-import run_lab
 import token_script as ts
 import token_script4 as ts4
 
@@ -53,10 +52,11 @@ def test_the_cuts_are_where_the_statement_says():
 
 def test_the_limits_in_the_statement_are_the_limits_of_the_judge():
     assert f"At most **{judge.ERASES_PER_POWER_UP} erases per power-up**" in STATEMENT
-    assert f"{len(judge.CHECK_NAMES)} checks of one point each" in STATEMENT
+    assert f"{len(lab_results.LEVELS[3].rows())} checks of one point each" in STATEMENT
     resc = (ROOT / "harness/renode/level3.resc").read_text()
     assert resc.count('emulation RunFor "00:00:01"') == judge.DUMPS == resc.count("ReadBytes 0x08004000 16384")
     assert "stays on for 1 s" in STATEMENT
+    assert f"passes {len(lab_results.LEVELS[3].baseline())};" in STATEMENT
 
 
 def test_every_status_and_check_name_is_in_the_statement():
@@ -102,14 +102,14 @@ def test_the_numbers_of_the_level_4_statement_are_those_of_the_script():
 def test_the_level_4_statement_names_every_check_and_limit():
     for name in judge4.CHECK_NAMES:
         assert f"`{name}`" in LEVEL_4, name
-    assert f"{len(judge4.CHECK_NAMES)} checks of one point each" in LEVEL_4
-    passes = len(judge4.CHECK_NAMES) - len(lab_results.LEVELS[4].starter_fails)
-    assert LEVEL_4.count(f"{passes} of 15 checks pass") == 1 and f"passes\n{passes};" in LEVEL_4
+    total, passes = len(lab_results.LEVELS[4].rows()), len(lab_results.LEVELS[4].baseline())
+    assert f"{total} checks of one point each" in LEVEL_4
+    assert LEVEL_4.count(f"{passes} of {total} checks pass") == 1 and f"passes\n{passes};" in LEVEL_4
     assert f"The whole session has {lab_results.SESSION_S:g} s" in LEVEL_4
     assert f'RunFor "00:00:0{lab_results.SESSION_S:g}"' in (ROOT / "harness/renode/level4.resc").read_text()
 
 
-def test_both_scripts_end_with_the_marker_the_grader_waits_for():
+def test_both_scripts_let_the_trusted_node_log_its_end_and_leave_the_rest_to_the_kit():
     for level in lab_results.LEVELS.values():
         lines = (ROOT / "harness/renode" / level.resc).read_text().splitlines()
-        assert lines[-2:] == [f'echo "{run_lab.END_MARKER}"', "quit"]
+        assert lines[-1] in ("sysbus.mockUsb Finish", "sysbus.bench Finish") and "quit" not in lines

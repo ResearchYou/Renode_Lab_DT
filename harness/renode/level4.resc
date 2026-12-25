@@ -26,5 +26,5 @@ sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 sysbus.bench LoadScript "/tmp/yk-run/script.txt" "/tmp/yk-run/bench.log"
 
 emulation RunFor "00:00:04"
-echo "Scenario complete"
-quit
+# run_lab.py adds the end marker and quit.
+sysbus.bench Finish

@@ -185,9 +185,12 @@ nonce *N* is drawn, and the names show the distance from it: `AUTH_103` has nonc
 
 ## How the run is graded
 
-31 checks of one point each. The token passes when all are green. The untouched starter
-passes 22; the report shows your progress on the other 9.
+32 checks of one point each. The token passes when all are green. The untouched starter
+passes 23; the report shows your progress on the other 9.
 
+- **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
+  is judged. A token that erases or writes a register in an endless loop makes the simulation so
+  slow that it is stopped.
 - **28 request checks**, one per row above. The host compares status, counter, MAC, sequence
   number, magic, version, guard and CRC-8. A failed check says what it expected and got.
   `mac=BAD` means the MAC of an `OK` answer is wrong, `mac=NONZERO` that an error answer

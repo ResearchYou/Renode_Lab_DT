@@ -1,10 +1,12 @@
 """Stands in for renode in graded.py: runs the native twin and leaves the same evidence files.
 
-GRADED_CRASH=1 leaves out the line that ends the script."""
+GRADED_END says how it ends: "crash" before the end of the script, "silent" without the last line
+of the mock host or bench, "busy" never."""
 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -28,5 +30,12 @@ else:
     (run_dir / "flash_cr.log").write_text(evidence["control_log"], encoding="ascii")
     print(evidence["console"])
 (output / "token_uart.txt").write_text("[PASS] printed by the firmware\n", encoding="ascii")
-if "GRADED_CRASH" not in os.environ:
-    print("Scenario complete")
+end = os.environ.get("GRADED_END")
+marker, planned_s = re.search(r'^echo "(LABKIT-END \S+ t=(\S+))"$', resc.read_text(encoding="utf-8"), re.M).groups()
+if end is None:
+    with (run_dir / "bench.log" if level == 4 else output / "renode.log").open("a", encoding="ascii") as log:
+        log.write(twin.end_line(level, float(planned_s)))
+while end == "busy":
+    pass
+if end != "crash":
+    print(marker)
