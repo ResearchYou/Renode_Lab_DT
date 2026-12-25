@@ -311,7 +311,8 @@ def build(seed: int) -> tuple[list[Case], list[Check]]:
     last = 29 * 10  # the step of the last fresh sample
     check("steps with new_baro_sample, for 63 samples", "held3", lambda v: sum(f & 1 for f in v[0]), 63, 63)
     check("fault after 3 repeats of a value (0 none)", "held3", lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
-    check("repeats of a value until the stuck fault", "held4", lambda v: (fault_at(v[0]) - last) / 10, 4, 4)
+    # found on the fourth repeat, or before the next sample: a design may judge the barometer every 20 ms
+    check("repeats of a value until the stuck fault", "held4", lambda v: (fault_at(v[0]) - last) / 10, 4, 4.9)
     check("steps with new_fault", "held4", lambda v: sum(f >> 1 & 1 for f in v[0]), 1, 1)
     check("stuck fault is still set at the end (1 set)", "held4", lambda v: v[0][-1] >> 2 & 1, 1, 1)
     check("fault after 0.46 s without a sample (0 none)", "gap", lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)

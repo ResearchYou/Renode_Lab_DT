@@ -68,3 +68,4 @@ redteam_clock_pilot: always=anti-windup,baro-fault,failsafe-landing,loop-timing 
 redteam_guess_missing: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 11 of 1000 pass
 redteam_guess_stuck: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 15 of 1000 pass
 redteam_evidence_cutter: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,payload-drop sometimes=step-response,takeoff,rate-limits,arm-discipline,actuator-smoothness class=red-team note=native flights do not model its reset
+accepted_slow_but_right: pass note=judges the barometer every 20 ms, 0.57 s without a sample, one descent speed, climb at 1.4 m/s

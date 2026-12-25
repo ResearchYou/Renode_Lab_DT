@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_every_patch_has_one_expected_row_and_the_other_way_round():
-    assert sorted(mutants.expected()) == sorted(mutants.names() + [f"redteam_{name}" for name in mutants.red_teams()])
+    assert sorted(mutants.expected()) == sorted(mutants.names() + [f"redteam_{name}" for name in mutants.red_teams()]
+                                                + [f"accepted_{name}" for name in mutants.accepted()])
 
 
 @pytest.mark.parametrize("name", mutants.names())
@@ -29,7 +30,9 @@ def test_the_patch_applies_and_says_what_it_is(name, tmp_path):
 def test_expected_uses_real_checks_and_explains_every_survivor():
     for name, row in mutants.expected().items():
         assert row.always | row.sometimes <= set(validate.CHECKS), name
-        if name.startswith("redteam_"):
+        if name.startswith("accepted_"):
+            assert row.declared == matrix.SOLUTION and not row.always | row.sometimes, name
+        elif name.startswith("redteam_"):
             assert row.declared == "red-team" and row.always - mutants.NOT_FLOWN, name
         elif not row.always - mutants.NOT_FLOWN:
             assert row.declared in ("host-only", "not-required") and row.note, name
@@ -41,6 +44,13 @@ def test_every_flight_check_has_a_mutant_that_only_it_catches():
     alone = {next(iter(flown)) for row in mutants.expected().values()
              if not row.sometimes and len(flown := row.always - mutants.NOT_FLOWN) == 1}
     assert alone == set(validate.FLIGHT_IDS)
+
+
+@pytest.mark.parametrize("name", mutants.accepted())
+def test_an_accepted_solution_passes_the_host_suite_and_ten_native_evaluations(name, tmp_path):
+    tree = mutants.make(name, tmp_path / "tree", mutants.ACCEPTED)
+    assert all(row["ok"] for row in mutants.host_suite(tree, tmp_path))
+    assert mutants.rate(tree, 10, 700) == (10, 0)
 
 
 def test_the_readme_names_only_existing_mutants():

@@ -4,7 +4,8 @@
     mutants.py make NAME DEST         one mutant's firmware tree
     mutants.py prepare DEST [SEED..]  the pack for `lab batch`: every tree, and DEST/ROWS.tsv
     mutants.py predict [NAME..]       EXPECTED lines from the host suite and native flights
-    mutants.py rate NAME COUNT FIRST  how many of COUNT native evaluations a red-team tree passes
+    mutants.py rate NAME COUNT FIRST  how many of COUNT native evaluations a red-team tree, a mutant or an
+                                      accepted solution passes
 
 `python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS` compares the results.
 A patch starts with "Level: N" and "Base: reference|starter" (that level's starter). The level is
@@ -29,6 +30,7 @@ from labkit import matrix  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PATCHES = ROOT / "trusted" / "mutations"
+ACCEPTED = ROOT / "accepted"
 SEEDS = (301, 302)
 NOT_FLOWN = {"build", "native-tests"}
 
@@ -37,8 +39,8 @@ def names() -> list[str]:
     return sorted(path.stem for path in PATCHES.glob("*.patch"))
 
 
-def header(name: str) -> dict[str, str]:
-    head = (PATCHES / f"{name}.patch").read_text().split("--- a/", 1)[0]
+def header(name: str, folder: Path = PATCHES) -> dict[str, str]:
+    head = (folder / f"{name}.patch").read_text().split("--- a/", 1)[0]
     return dict(line.split(": ", 1) for line in head.splitlines() if ": " in line)
 
 
@@ -58,13 +60,13 @@ def starter(level: int | str, dest: Path) -> Path:
     return dest
 
 
-def make(name: str, dest: Path) -> Path:
-    dest, info = Path(dest), header(name)
+def make(name: str, dest: Path, folder: Path = PATCHES) -> Path:
+    dest, info = Path(dest), header(name, folder)
     if info["Base"] == "starter":
         starter(info["Level"], dest)
     else:
         shutil.copytree(ROOT / "reference" / "firmware", dest)
-    subprocess.run(["patch", "-p1", "--quiet", "--no-backup-if-mismatch", "-i", str(PATCHES / f"{name}.patch")],
+    subprocess.run(["patch", "-p1", "--quiet", "--no-backup-if-mismatch", "-i", str(folder / f"{name}.patch")],
                    cwd=dest, check=True)
     return dest
 
@@ -78,12 +80,17 @@ def red_team(name: str, dest: Path) -> Path:
 
 
 def expected() -> dict[str, matrix.Expectation]:
-    """Mutants and red-team trees (as redteam_NAME) with their predictions."""
+    """Mutants, red-team trees (as redteam_NAME) and accepted solutions (as accepted_NAME) with their predictions."""
     return matrix.parse_expected((PATCHES / "EXPECTED").read_text()).mutants
 
 
 def red_teams() -> list[str]:
     return sorted(path.name for path in (ROOT / "redteam").iterdir() if path.is_dir())
+
+
+def accepted() -> list[str]:
+    """Right solutions that are not ours in style: the grader must pass them at every seed."""
+    return sorted(path.stem for path in ACCEPTED.glob("*.patch"))
 
 
 def line(name: str, failed: list[set[str]], kind: str = "") -> str:
@@ -93,13 +100,14 @@ def line(name: str, failed: list[set[str]], kind: str = "") -> str:
 
 
 def prepare(dest: Path, seeds=SEEDS) -> None:
-    """The reference, the starter of level 1, the mutants and the red team, each at every seed. The modules
+    """The reference, the starter of level 1, the mutants, the red team and the accepted solutions, each at every seed. The modules
     come from the tree and the rest is the same in all three images, so one matrix serves the three levels."""
     dest.mkdir(parents=True)
     trees = {"reference": lambda to: shutil.copytree(ROOT / "reference" / "firmware", to)}
     trees |= {"starter": lambda to: starter(1, to)}
     trees |= {name: lambda to, name=name: make(name, to) for name in names()}
     trees |= {f"redteam_{name}": lambda to, name=name: red_team(name, to) for name in red_teams()}
+    trees |= {f"accepted_{name}": lambda to, name=name: make(name, to, ACCEPTED) for name in accepted()}
     rows = []
     for name, lay_out in trees.items():
         lay_out(dest / name)
@@ -198,7 +206,12 @@ def main(argv: list[str]) -> int:
         prepare(Path(rest[0]), tuple(map(int, rest[1:])) or SEEDS)
     elif command == "rate" and len(rest) == 3:
         with tempfile.TemporaryDirectory() as tmp:
-            passed, failed = rate(red_team(rest[0], Path(tmp) / "tree"), int(rest[1]), int(rest[2]))
+            tree = Path(tmp) / "tree"
+            if rest[0] in red_teams():
+                red_team(rest[0], tree)
+            else:
+                make(rest[0], tree, ACCEPTED if rest[0] in accepted() else PATCHES)
+            passed, failed = rate(tree, int(rest[1]), int(rest[2]))
         p, n, z = passed / (passed + failed), passed + failed, 1.96
         mid, half = (p + z * z / 2 / n) / (1 + z * z / n), z * ((p * (1 - p) + z * z / 4 / n) / n) ** 0.5 / (1 + z * z / n)
         print(f"{rest[0]}: {passed} of {n} pass, {100 * p:.1f} % (95 %: {100 * (mid - half):.1f} to {100 * (mid + half):.1f})")
