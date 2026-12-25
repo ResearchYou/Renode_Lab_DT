@@ -2,8 +2,9 @@
 #include "sources.h"
 
 #define SAMPLES_PER_S 8
-#define KP_X10 28 /* 2.8 per second */
-#define KI 2      /* per second squared */
+/* Softer than at level 1: the median answers two samples late, and 2.8 and 2 ring with that delay. */
+#define KP_X10 20 /* 2.0 per second */
+#define KI 1      /* per second squared */
 
 void servo_update(struct servo *s, int64_t offset_ns, struct servo_out *out)
 {

@@ -1,14 +1,17 @@
 """The plan and the Python twin of GridClock: what the stimulus promises, and that a replay is exact."""
 
 import gzip
+import json
 from pathlib import Path
 
+import checks
 import pytest
 from gs_plan import CONGESTION, DT, FIELDS, KINDS, LOSS_FROM, MS, S, Plan
 from gs_twin import FRAC, GridClock, replay
 
 SEEDS = range(1, 21)
 FIXTURES = Path(__file__).parent / "fixtures"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def plans(level):
@@ -106,3 +109,15 @@ def test_the_twin_reproduces_what_renode_wrote(path):
     twin = replay(Plan(seed, node, level), events.splitlines())
     assert twin.truth == truth.splitlines()
     assert twin.events == events.splitlines()
+
+
+def test_margins_name_every_check_and_leave_a_quarter():
+    """docs/margins.json is written by tests/margins.py; this holds it to the limits of today."""
+    document = json.loads((ROOT / "docs/margins.json").read_text())
+    for level in (1, 2):
+        ids = {ident for ident, row in checks.TABLE.items() if row[level]}
+        rows = [row for row in document["margins"] if row["level"] == level]
+        assert {row["check"] for row in rows} | set(document["not_numeric"]) == ids
+        assert all(row["margin"] >= 0.25 for row in rows)
+    assert {r["limit"] for r in document["margins"] if r["check"] == "recovery"} == {checks.RECOVER_BY / checks.S}
+    assert {r["limit"] for r in document["margins"] if r["check"] == "request-rate"} == set(checks.REQUESTS)
