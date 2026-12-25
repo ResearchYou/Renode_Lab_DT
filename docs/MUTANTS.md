@@ -40,6 +40,8 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1
 
 ## Runs so far (image sp13-t6, `SP_SEED=11`, one setting only)
 
+The full pack on `sp13-l1b` (both seeds) and what it found: [FIRST-PACK.md](FIRST-PACK.md).
+
 | Row | Run | Foretold | Result |
 |---|---|---|---|
 | `reference` | `sp13-m1-0817`, `sp13-t6-ref-c2` | pass | pass, twice |
