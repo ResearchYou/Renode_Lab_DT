@@ -57,6 +57,11 @@ class Run(NamedTuple):
         return self.exit_code == 3 or bool(self.results and self.results.get("void"))
 
     @property
+    def matrix_only(self) -> bool:
+        """The run went on where a graded one stops: a switch that only a pack sets (`run.matrix_only`)."""
+        return bool(((self.results or {}).get("run") or {}).get("matrix_only"))
+
+    @property
     def passed_ids(self) -> set[str]:
         return {str(c.get("id")) for c in (self.results or {}).get("checks") or []
                 if isinstance(c, dict) and c.get("passed") is True}
@@ -370,10 +375,68 @@ def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run
 def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
     mine = [run for run in runs if run.role == role]
     judged = [run for run in mine if not run.void]
+    graded = [run for run in judged if not run.matrix_only]
     return {"passed": sum(run.exit_code == 0 for run in judged), "failed": sum(run.exit_code != 0 for run in judged),
             "void": len(mine) - len(judged),
             "failed_run": next((str(run.path) for run in judged if run.exit_code != 0), None),
-            "passed_ids": [list(ids) for ids in sorted({tuple(sorted(run.passed_ids)) for run in judged if run.results})]}
+            "matrix_only": len(judged) - len(graded),  # judged, but no measure of what the firmware passes
+            "passed_ids": [list(ids) for ids in sorted({tuple(sorted(run.passed_ids)) for run in graded if run.results})]}
+
+
+def drawn(results: dict[str, Any]) -> str:
+    """What a run says it drew (seed, phase) and which pack's switch it had: two runs that differ here are no pair."""
+    run = results.get("run") or {}
+    return json.dumps({k: v for k, v in run.items() if re.search(r"seed|phase|matrix_only", k)}, sort_keys=True)
+
+
+def evidence_hashes(row: Path, globs: Iterable[str]) -> tuple[dict[str, str], list[str]]:
+    """({file: sha256} of the evidence a row saved below its ``output/``, the globs that match nothing)."""
+    out, missing = row / "output", []
+    hashes: dict[str, str] = {}
+    for pattern in globs:
+        files = [p for p in sorted(out.glob(pattern)) if p.is_file()] if out.is_dir() else []
+        if not files:
+            missing.append(pattern)
+        for path in files:
+            with path.open("rb") as stream:
+                hashes[path.relative_to(out).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+    return hashes, missing
+
+
+def repeat_facts(runs_root: Path, metrics: list[tuple[Path, dict[str, Any]]], digest: str,
+                 wanted: Callable[[str | None], bool], globs: list[str]) -> dict[str, Any]:
+    """Whether two reference rows of one batch with the same tree and environment left the same evidence.
+
+    Rows of two batches are no pair: ``lab batch --env`` is written down nowhere, so their environments may
+    differ unseen. ``same``: pairs with equal hashes; ``differ``: pairs with the files that differ;
+    ``no_evidence``: pairs without a file for a glob; ``unnamed``: pairs of a scenario that names no evidence."""
+    groups: dict[tuple[str, ...], list[Path]] = {}
+    for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
+        if doc.get("status") != "completed" or digest_of(doc.get("image_id")) != digest:
+            continue
+        home = next((home for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
+        levels = planned_rows(run_dir)
+        for line in (home / "ROWS.tsv").read_text(encoding="utf-8").splitlines() if home else []:
+            label, tree, env = (line.split("\t") + ["", ""])[:3]
+            row = run_dir / "output/batch" / label
+            if line.startswith("#") or role_of_row(label) != "reference" or not wanted(levels.get(label)):
+                continue
+            results = read_json(row / "results.json")
+            if results and not results.get("void"):
+                groups.setdefault((str(home), tree.strip(), " ".join(sorted(env.split())), drawn(results)), []).append(row)
+    facts: dict[str, Any] = {"same": [], "differ": [], "no_evidence": [], "unnamed": []}
+    for rows in groups.values():
+        for other in rows[1:]:
+            pair = [path.relative_to(runs_root).as_posix().replace("/output/batch/", " ") for path in (rows[0], other)]
+            (a, no_a), (b, no_b) = evidence_hashes(rows[0], globs), evidence_hashes(other, globs)
+            if not globs:
+                facts["unnamed"].append({"pair": pair, "files": []})
+            elif no_a or no_b:
+                facts["no_evidence"].append({"pair": pair, "files": sorted({*no_a, *no_b})})
+            else:
+                files = differing(a, b)
+                facts["differ" if files else "same"].append({"pair": pair, "files": files or sorted(a)})
+    return facts
 
 
 def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,

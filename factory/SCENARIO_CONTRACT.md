@@ -18,6 +18,7 @@ below holds and the evidence is in the branch.
   prerequisites: [...]
   checks: [...]                          # ids, same as the validator emits
   baseline: [...]                        # ids the untouched starter passes (measured)
+  evidence_files: [gateway-*.log]        # what a repeated run must leave byte for byte, below output/
   ```
   `baseline` is measured by the goal check that runs the starter, never written by hand,
   and the validator passes it to `labkit` (`results.baseline(ids)`), so the report shows the
@@ -59,6 +60,10 @@ below holds and the evidence is in the branch.
   firmware cannot reach) and **failed** when the firmware did (it used up the processor budget, or
   a node it can reach stopped). The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.
+- A switch that makes a run go on after a red host suite is for mutant packs only. The harness then records
+  `results.run_info(matrix_only="GS_RUN_ANYWAY=1: a red host suite does not end this run")`, in a graded run
+  `matrix_only=""`, whatever the switch is called; without a switch it always writes `""`. A seed or a phase is no
+  such switch. Item (f) leaves these runs out: GridSync's starter seemed to pass `run-completes` through one.
 - Runs offline, within 4 CPU / 4 GiB, in under 5 minutes wall time on a worker.
 - Works the way the platform starts it: `bash -lc "exec /workspace/scripts/entrypoint.sh"`,
   no extra environment, `/workspace/firmware` and `/workspace/renode` read-only (build in
@@ -143,17 +148,55 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 | (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class. WARN: over 30 % of a level's rows are host-only | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class; a `host-only` or harness row that does not hold (below) | a harness row without a run that proves it; lines that cannot be parsed (reported with file and line), patches without a row, or no row for the level |
 | (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target) | - | none does |
 | (e) void runs | the validator calls `infrastructure_error`, or labkit is 1.2.0 or newer (in the tree, or named by a base image tag ending in `-kitX.Y.Z`) | an older labkit, or no lab base image | labkit comes from a base image tag that does not name its version |
-| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a starter run of the judged tree that passes other checks | one list for several levels and no starter run of this level to compare |
+| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a graded starter run of the judged tree that passes other checks | one list for several levels and no graded starter run of this level to compare; a starter run that differs in a tree that does not write `run.matrix_only` |
 | (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint. FAIL-HARD: nobody passed in budget | no round yet, or none on the candidate |
 | (h) reference margin | every margin in `margins.json` is at least 25 %, and its `image` names the tag that produced them | a smaller margin, or one that does not follow from its own numbers | no `margins.json`, checks missing from it, or measured on something else than an image of the scenario (native flights, a simulation) |
 | (i) sandbox | the harness uses `labkit.sandbox` and compares the trusted files: `trusted-inputs` is a check, or the harness records it when a file changed | the mutants are copied into the image, or the harness builds as root (no `labkit.sandbox`, no change of user) | the harness changes user in a way of its own, or nothing compares the trusted files |
 | (j) end of the run | the harness uses `labkit.completion` and `run-completes` is a check | it starts Renode without | `run-completes` is missing, or no start of Renode was found |
 | (k) image = commit | the newest build of the tag was made from the judged commit, or from one with the same files in the image | files that go into the image differ | no build on disk, or nothing says what was built |
 | (l) runs on this image | on the newest build the reference passed, the starter failed and every mutant did what EXPECTED says, at every setting | the reference fails, the starter passes, or a mutant EXPECTED calls killed passes | anything of that not run; evicted, stopped and void runs count as not run |
+| (m) repeatable | every harness file that creates more than one machine sets `emulation SetGlobalSerialExecution true`, and two equal reference rows left equal evidence | the setting is missing, or the files of a pair differ | no such pair on the judged digest, its evidence was not saved, or `scenario.yaml` names no `evidence_files` |
 
 Item (c) reads what EXPECTED says, item (l) what ran. When a matrix run disagrees with EXPECTED,
 record the result in the row (a class, or an empty `always=`). The gate takes the evidence table's word for it. Items (i)
 and (j) see that the kit is used, not that it is used in the right order.
+
+### Rules that came from an incident
+
+- **Rule 7, half solutions.** A tree that lacks a required behaviour (a recording, a pilot on the clock, half a solution that
+  guesses the rest) passes fewer than 2 % of at least 1000 draws, flown natively, not computed. Table and command go into
+  `docs/INSTRUCTOR.md`, the tree gets a `class=red-team` row. (UnderDeck: guessing one of two faults would pass 7 % and 16 %.)
+- **Rule 8, fixed seeds.** On Renode such a tree runs at two or more seeds, written into EXPECTED before the run from draws where
+  the native flight fails; a pass at one of them is a FAIL. The form of the note is under EXPECTED above.
+  (UnderDeck's `clock_pilot` passes about 1 draw in 100, so a drawn seed settles nothing.)
+- **Rule 9, limits.** A measured limit (time, level, error) keeps 25 % from the reference. A limit that counts whole things may
+  sit at the reference with an entry under `counted` in `margins.json`: the statement's reasoning, and five independent
+  solutions that meet it. (GhostTag's 252 journal writes left 0.8 % and could not leave more.)
+- **Rule 10, designs.** A limit admits every design the statement does not forbid. For each timing limit put the slowest
+  plausible correct design into `accepted/` with a `name: pass` row, and take the nearest rejected value from the
+  requirement, not from the reference. (YubiKey refused a correct token that waits 10 ms before each answer.)
+- **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
+  whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
+- **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
+  The gate does not check it. (yk14 and hc16 emptied `/workspace/output` at their start, and with it the batch's results.)
+
+### Repeatable runs
+
+Equal verdicts do not show that a run repeats: GhostTag ran eleven machines without serial execution for a night, and
+only a byte for byte comparison of two gateway logs showed it. `evidence_files` in `scenario.yaml` lists globs below
+the run's `output/`: what the trusted side wrote in virtual time, no file with wall clock times, paths or a run id.
+
+A pair is two `reference` rows of one batch with the same tree and environment, the seed set. Labels are
+unique, so the second differs behind the `@`; the first is the control the matrix has anyway. In a pack from
+`labkit.matrix prepare`, run with `--full-output`:
+
+```sh
+awk -F'\t' -v OFS='\t' '$1 == "reference@s11" {$1 = $1 "-again"; print}' ROWS.tsv > again.tsv && cat again.tsv >> ROWS.tsv
+# reference@s11<TAB>base<TAB>GS_SEED=11   and   reference@s11-again<TAB>base<TAB>GS_SEED=11
+```
+
+Rows of two batches are no pair, because `lab batch --env` is recorded nowhere. Runs whose `results.json` names
+another seed, phase or switch are no pair either, so a scenario that draws writes the draw into `run`.
 
 ### Levels and size
 

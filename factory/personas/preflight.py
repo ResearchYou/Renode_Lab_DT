@@ -118,7 +118,11 @@ def control_runs(entry: dict[str, Any], image: str, runs_root: Path) -> tuple[li
         warnings.append("No baseline is declared for this image, so the starter run is only known to fail, not to "
                         "fail as declared.")
     else:
-        off = [(run, run.passed_ids ^ baseline) for run in starters if run.passed_ids != baseline]
+        graded = [run for run in starters if not run.matrix_only]
+        if not graded:
+            reasons.append(f"Every starter run of this build ({short}) had a pack's switch set (run.matrix_only): run the "
+                           "starter once as a participant does.")
+        off = [(run, run.passed_ids ^ baseline) for run in graded if run.passed_ids != baseline]
         if off:
             run, ids = off[0]
             reasons.append(f"The starter run {run.path} does not match the declared baseline; the difference is in "
