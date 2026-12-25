@@ -9,7 +9,7 @@ import pytest
 from conftest import ROOT
 from labkit import matrix
 
-PATCHES = {path.stem: path for path in sorted((ROOT / "trusted/mutations").glob("*.patch"))}
+PATCHES = host_matrix.sources()  # with the red-team firmwares
 SEEDS = [21, 22]
 
 

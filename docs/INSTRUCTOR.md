@@ -59,7 +59,7 @@ One of 15 checks rests on something the participant's code can write: `native-te
 |---|---|---|---:|---|
 | `cluster-period` | gap between `0x300` 45 to 55 ms | 49.9 to 50.1 ms | 98 % of the ±5 ms | every frame, about 590 |
 | `door-routing` | change to `0x210` at most 20 ms | 0.07 ms | 99 % | 8 changes per run |
-| `door-routing` | gap between `0x210` at most 111.2 ms | 100.1 ms | 10 % | about 300 frames |
+| `door-routing` | gap between `0x210` at most 150 ms | 100.1 ms | 33 % | about 300 frames |
 | `uds-timing` | first response at most 50 ms | 0.35 ms | 99 % | 3 to 60 requests |
 | `uds-read` | consecutive frames at least STmin (8 to 15 ms) apart | STmin + 0 to 0.6 ms | 0 % by nature: the rule is a minimum; 0.2 ms of slack for the receiver's time stamp | 9 to 17 gaps |
 | `uds-session` | session alive after 4.9 s, ended after 5.1 s | exact to 0.1 ms | 100 ms to either side (2 %) | one sample each |
@@ -68,7 +68,7 @@ One of 15 checks rests on something the participant's code can write: `native-te
 | values in `0x300` | tolerance 0 | exact | – | every frame |
 | `run-completes` | 300 s of processor time | 90 s | 70 % | 1 run |
 
-**Under 25 %:** the `0x210` gap (a gateway that keeps a 100 ms timer cannot come near it), S3 and the `0x101` gap. The last two
+**Under 25 %:** S3 and the `0x101` gap. They
 are not tolerances of the platform but the distance between two events that the rule separates; virtual time is exact.
 S3 and the lockout are judged on one sample each per run.
 

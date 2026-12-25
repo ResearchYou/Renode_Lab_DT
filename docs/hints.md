@@ -65,7 +65,5 @@ Each hint names the symptom, the file and the concept. Hints 1 to 10 are for lev
     (`7F 2E 33`), then DID (`7F 2E 31`), then length 5 (`7F 2E 13`); success is `6E D0 10`.
 16. **Flow control in `main.c`.** (level 2) Flow-control frames arrive on `0x7E0` and are already queued in `diag_fc_q`. After each frame you
    sent, ask `vg_isotp_tx_waiting_fc`: wait for the queue if it says so, otherwise sleep for STmin before the next frame.
-17. **P2 and the 0x78 pending response.** `uds-timing` looks at the first response after
-    every request: it must arrive within 50 ms (P2). If a request needs longer, send
-    `7F <sid> 78` first and the final response later; do not delay the first response while
-    packing a multi-frame read.
+17. **50 ms to the first response.** `uds-timing` measures from the request to the first response frame. Send the
+    first frame of a long answer at once; only the consecutive frames wait for flow control.

@@ -39,9 +39,9 @@ FAULT_TAIL_US = 150_000
 E2E_FAULTS = ("F2", "F7", "F8", "F9", "F11b", "F13")
 CLUSTER_MAX_GAP_US = 55_000
 MIN_300_FRAMES = 500
-MIN_210_FRAMES = 200
+MIN_210_FRAMES = 190  # 29.5 s with no gap over 150 ms
 STMIN_SLACK_US = 200  # two quanta of 100 us: the frames are stamped by the receiver
-DOOR_210_MAX_GAP_US = 100_000 + BAND_US + 10_000
+DOOR_210_MAX_GAP_US = 150_000  # from here on a receiver calls the door state lost
 CLUSTER_START_US = 500_000
 
 
