@@ -1,6 +1,6 @@
 # Measurements
 
-On two processors of the cluster; ask for `--cpu 2 --mem 3Gi`.
+The first table is the image gs02 on two processors; the present image needs less (last section).
 
 | | Level 1 | Level 2 |
 |---|---|---|
@@ -36,7 +36,20 @@ and Renode gave 1.294 us. The logs are in [tests/fixtures](../tests/fixtures).
 
 The twin has no processor time: it cannot see firmware that is too slow or never sleeps.
 
-## Faster runs
+## Image gs04 (commit 153dcd7): one processor, ahead of real time
 
-With `GS_ADVANCE=1` (Renode does not wait for real time) the level 2 reference took 57 s of Renode instead of 90 s, 110 s of processor time instead of
-146 s, and wrote the same six logs byte for byte (rows `reference` and `reference_advance` of `gs02-batch2firsta`, one seed). It is not the default yet.
+Labkit 1.6.0 starts Renode so that it needs one processor, and `GS_ADVANCE` is on by default. The six node logs are the same bytes in every pair:
+
+| Compared | Runs |
+|---|---|
+| ahead of real time against `GS_ADVANCE=0`, seeds 11 and 12, both levels | `reference` and `reference_hold` in `gs04-first1b`, `gs04-first2b` |
+| `gs04` on one processor against `gs02` on two, seed 11, both levels | `gs04-small1` with `gs02-batch1a`, `gs04-small2` with `gs02-batch2firsta` |
+
+| Reference on one processor | Level 1 | Level 2 |
+|---|---|---|
+| Renode, wall | 43 to 47 s | 53 to 67 s |
+| Renode, processor time | 37 to 39 s | 53 to 66 s |
+| whole run, wall | 77 s | 84 to 99 s |
+| memory of the pod, peak | 1.06 GB | 0.99 GB |
+
+Ask for `--cpu 1 --mem 1300Mi`. The budgets of 250 s and 500 s are now six and eight times the need.
