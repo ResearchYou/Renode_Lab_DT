@@ -37,8 +37,8 @@ def lib2(tmp_path_factory):
     return flight.build(tmp_path_factory.mktemp("reference2"), level=2)
 
 
-# 8 has the lowest payload share of seeds 1 to 40, 32 the lowest true charge (559: of seeds 1 to 600)
-@pytest.mark.parametrize("seed", [1, 2, 8, 14, 15, 22, 32, 559])
+# 559 has the lowest true charge of seeds 1 to 600 (32 of 1 to 40)
+@pytest.mark.parametrize("seed", [*range(1, 41), 559])
 def test_the_level_2_reference_passes(lib2, seed, tmp_path):
     flight.fly(seed, lib2, tmp_path, 2)
     problems, results = check_run.judge(tmp_path)
@@ -48,6 +48,57 @@ def test_the_level_2_reference_passes(lib2, seed, tmp_path):
     holds = [x for x in (tmp_path / "driver.log").read_text().splitlines() if x.startswith("HOLD")]
     assert [x.split()[1] for x in holds] == ["idx=1", "idx=2"]
     assert {x.split("which=")[1].split()[0] for x in holds} == {"newer", "older"}
+
+
+@pytest.fixture(scope="module")
+def count1(tmp_path_factory):
+    """A computer that takes the first report above 4.0 W for a latch-up."""
+    return flight.build(tmp_path_factory.mktemp("count1"), ROOT / "trusted/mutations/l2/latch_1_report.patch", 2)
+
+
+@pytest.mark.parametrize("seed", range(1, 41))
+def test_a_computer_that_acts_on_one_report_is_caught_at_a_judged_inrush(count1, seed, tmp_path):
+    flight.fly(seed, count1, tmp_path, 2)
+    problems, results = check_run.judge(tmp_path)
+    assert not problems
+    assert re.search(r"switched off at \d+ for a transient of 4\.5 W", results["R14"].reason)
+
+
+def switched_off_in_a_transient(out):
+    """(judged, time of the switch-off) for every switch-off of the payload within a transient."""
+    run = check_run.Run(out)
+    offs, on = [], False
+    for t, bits in run.requests:
+        if on and not bits & 4:
+            offs.append(t)
+        on = bool(bits & 4)
+    return [(judged, t) for _, first, end, judged in check_run.transients(run)
+            for t in offs if first <= t <= end]
+
+
+def test_a_switch_off_for_energy_during_an_unjudged_transient_passes(lib2, tmp_path):
+    """Late in the sun the reference's planner switches on and off at its threshold."""
+    flight.fly(2, lib2, tmp_path, 2)
+    hits = switched_off_in_a_transient(tmp_path)
+    assert hits and not any(judged for judged, _ in hits)
+    _, results = check_run.judge(tmp_path)
+    assert results["R14"].ok, results["R14"].reason
+    assert re.search(r"transients judged: \d+ of \d+ of 4\.5 W, \d+ of \d+ of 4\.0 W", results["R14"].line("R14"))
+
+
+@pytest.mark.parametrize("watts", [40, 45])
+def test_a_switch_off_during_a_judged_transient_fails_r14(lib2, watts, tmp_path):
+    flight.fly(1, lib2, tmp_path, 2)
+    run = check_run.Run(tmp_path)
+    first = next(first for w, first, _, judged in check_run.transients(run) if w == watts and judged)
+    bus = tmp_path / "bus.log"
+    lines = bus.read_text().splitlines()
+    at = next(i for i, x in enumerate(lines) if x.startswith(f"{first} EPS ")) + 1
+    lines[at:at] = [f"{first} RX id=0x200 dlc=8 data=01{'00' * 7}",
+                    f"{first + 1} RX id=0x200 dlc=8 data=05{'00' * 7}"]
+    bus.write_text("\n".join(lines) + "\n")
+    _, results = check_run.judge(tmp_path)
+    assert f"switched off at {first} for a transient of {watts / 10:.1f} W" in results["R14"].reason
 
 
 def test_a_silent_computer_fails_every_level_2_requirement(lib2, tmp_path):

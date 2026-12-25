@@ -43,9 +43,20 @@ def predictive(margin: float):
     level = FLOOR + eclipse_need() + margin
 
     def f(rep, sun, tte, on):
-        gain_after = (4.7 - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / 10.0 * 100
-        return rep + gain_after >= level + (0 if on else 1.0)
+        return rep + gain_after(tte) >= level + (0 if on else 1.0)
     return f
+
+
+def gain_after(tte: float) -> float:
+    """Points the sun that is left (`tte` s) still charges with the payload off, the last second
+    kept out: the weakest array, the largest battery, loads 4 % high (budget.predictive)."""
+    return (4.7 - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / 10.0 * 100
+
+
+def switch_off_level(tte: float) -> float:
+    """The reported charge below which the predictive schedule without reserve, one of those
+    `best` takes, switches the payload off with `tte` s of sun left."""
+    return FLOOR + eclipse_need() - gain_after(tte)
 
 
 def best(d: dict) -> float:

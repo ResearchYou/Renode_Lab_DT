@@ -171,9 +171,15 @@ At level 2 `check_run.py` adds R11 to R15. It reads the cuts from `driver.log`: 
 housekeeping interval that holds a cut, R2 allows one missing packet after it and R10 does not count
 the time without power. R3 takes the last rate of a silent unit, and R10 allows the ADCS off time of
 an answered silence. R12 compares the payload time (without the latched reports) with
-`trusted/model/cs_best.py`, the copy of `budget.best`. R14's "must not act" fails a computer only if
-it switched the payload off during a transient and never stayed on through one: a planner may
-switch off at any moment.
+`trusted/model/cs_best.py`, the copy of `budget.best`. R14's "must not act" is judged per transient, because a planner may switch off at any moment. A
+transient (the reports of 4.5 W or of 4.0 W after a switch-on) has a window from its first report to
+500 ms after its last, which a latch-up ends early. It is judged when in all of the window the sun
+shines, the computer is in NOMINAL, there is no cut and every reported charge is 5 points or more above `cs_best.switch_off_level`: 68 % less what the
+rest of the sun still charges, the level of the predictive schedule without reserve. There a
+switch-off fails R14; elsewhere nothing is judged, and the line says how many were. At least one of
+each kind must be judged. (The best schedule of a draw is often a fixed threshold of 65 to 69 %;
+with that level instead, the reference had no judged transient in 22 (4.5 W) and 31 (4.0 W) of 40
+seeds.)
 
 `python3 trusted/native/flight.py --seeds 1-40 --level 1` flies the same C against `cs_twin.Twin`
 on the host and judges each flight with `check_run.py`. It takes no time for frames and has no
