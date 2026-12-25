@@ -91,6 +91,7 @@ int main(int argc, char **argv)
         plant_step(&s, &in);
         if ((i + 1u) % CSV_EVERY_STEPS == 0u) {
             emit(&s, &in);
+            plant_analyzer_read(&s); /* every row is one read of the analyzer */
         }
     }
     return 0;

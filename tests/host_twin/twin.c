@@ -175,7 +175,7 @@ static void run_machine(void)
 int main(int argc, char **argv)
 {
     if (argc != MACHINES + 7) {
-        fprintf(stderr, "usage: twin PLC.so NODE1.so .. NODE5.so OUT_DIR SECONDS FAULT_MASK PHASE_MS DRAW_WORD BACK_X100\n");
+        fprintf(stderr, "usage: twin PLC.so NODE1.so .. NODE5.so OUT_DIR SECONDS FAULT_MASK PHASE_MS DRAW_WORD BACK_WORD\n");
         return 2;
     }
     const char *out = argv[MACHINES + 1];

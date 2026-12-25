@@ -655,12 +655,19 @@ def test_turbidity_interlock_slow_close_fails(tmp_path: Path) -> None:
     assert check(tmp_path, "turbidity-interlock").startswith("FAIL")
 
 
-def after_the_second_outage(log: Log, cl_x100: int = 69, dose: int = 191, at: int = 26_700_000) -> None:
-    """The analyzer's first valid reading after F10 and the setpoint that answers it."""
+def after_the_second_outage(log: Log, cl_x100: int = 69, dose: int = 191, at: int = 26_700_000,
+                            then: int | None = None) -> None:
+    """The analyzer's first two valid readings after F10 and the setpoints that answer them."""
     log.apply(2, 0, 180, 25_400_000)
     log.frame(4, "040408004502cc00500000" + "0000", 26_400_000)  # STATUS 0: no reading yet
     log.frame(4, f"040408{cl_x100:04x}02cc00500001" + "0000", at)
     log.apply(2, 0, dose, at + 40_000)
+    log.frame(4, "040408005002cc00500001" + "0000", at + 200_000)  # 0.80: the integrator alone is left
+    log.apply(2, 0, second_dose(cl_x100) if then is None else then, at + 240_000)
+
+
+def second_dose(cl_x100: int) -> int:
+    return round(190 + 12 * (80 - cl_x100) / 100 * 0.1)
 
 
 def test_failsafe_dose_180_passes(tmp_path: Path) -> None:
@@ -687,6 +694,21 @@ def test_first_new_dose_after_the_second_outage_answers_the_drawn_reading(tmp_pa
     log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
     after_the_second_outage(log, cl_x100, dose)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("PASS" if ok else "FAIL"), result
+
+
+@pytest.mark.parametrize("then, ok", [(182, True), (190, True), (180, False), (192, False), (164, False), (150, False)])
+def test_the_dose_after_it_answers_the_second_reading(tmp_path: Path, then: int, ok: bool) -> None:
+    """4.00, then 0.80 mg/L 0.2 s later: 190 less what the integrator took in between, 7.7 mL/h at most."""
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
+    log.apply(2, 0, 191, 12_194_000)
+    after_the_second_outage(log, 400, 164, then=then)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("PASS" if ok else "FAIL"), result

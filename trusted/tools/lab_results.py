@@ -187,7 +187,7 @@ FAULT_WINDOWS: list[tuple[float, float, bool, str, str, str]] = [
     (25.0, 25.5, NODE, "F5 EMI burst", "7 bytes in the first idle moment after 25.0 s", "noise-resync crc-valid frame-gap"),
     (25.0, 26.5, NODE, "F10 analyzer silent, then invalid", "no answer 25.0..26.0 s, STATUS invalid 25.5..26.5 s",
      "interlock-invalid turbidity-interlock alarm-word scada-mirror chlorine-band offline-detected"),
-    (26.5, 26.9, PLANT, "F16 first readings after F10", "analyzer reports a drawn value, 0.10..4.96 mg/L",
+    (26.5, 27.1, PLANT, "F16 first readings after F10", "the first two valid answers are drawn, 0.10..4.96 mg/L",
      "failsafe-dose alarm-word scada-mirror"),
     (27.5, 30.0, PLANT, "F11 level reads high", "LEVEL_MM 2201", "alarm-word scada-mirror"),
     (27.6, 30.0, PLANT, "F15 chlorine out of the band", "analyzer reports 0.20, from 28.4 s 1.03 mg/L", "alarm-word scada-mirror"),
@@ -315,6 +315,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--level0-mm", type=int)
     parser.add_argument("--storm-ms", type=int)
     parser.add_argument("--back-x100", type=int)
+    parser.add_argument("--back2-x100", type=int)
     parser.add_argument("--seed", type=int)
     args = parser.parse_args(argv)
 
@@ -323,15 +324,15 @@ def main(argv: list[str] | None = None) -> int:
     results.baseline(STARTER_BASELINE if scenario == 1 else LEVEL2_BASELINE)
     results.run_info(scenario_level=scenario, level=args.level)
     drawn = {"phase_ms": args.phase_ms, "level0_mm": args.level0_mm, "storm_ms": args.storm_ms,
-             "back_x100": args.back_x100, "seed": args.seed}
+             "back_x100": args.back_x100, "back2_x100": args.back2_x100, "seed": args.seed}
     results.run_info(**{name: value for name, value in drawn.items() if value is not None})
     if args.phase_ms is not None and args.level0_mm is not None and args.storm_ms is not None:
         results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC with {args.level0_mm} mm in the tank; "
                       f"the storm passes 4.00 NTU at {args.storm_ms / 1000:.1f} s"
-                      + ("" if args.back_x100 is None else f"; the analyzer reads {args.back_x100 / 100:.2f} mg/L from 26.5 s")
+                      + ("" if args.back_x100 is None or args.back2_x100 is None else f"; the analyzer reads {args.back_x100 / 100:.2f}, then {args.back2_x100 / 100:.2f} mg/L from 26.5 s")
                       + f" (replay with AQL_PHASE_MS={args.phase_ms} "
                       f"AQL_LEVEL0_MM={args.level0_mm} AQL_STORM_MS={args.storm_ms}"
-                      + ("" if args.back_x100 is None else f" AQL_BACK_X100={args.back_x100}") + ")")
+                      + ("" if args.back_x100 is None or args.back2_x100 is None else f" AQL_BACK_X100={args.back_x100} AQL_BACK2_X100={args.back2_x100}") + ")")
 
     red = None
     if args.infrastructure_error:

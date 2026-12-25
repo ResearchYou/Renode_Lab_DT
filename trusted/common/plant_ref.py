@@ -49,7 +49,7 @@ PLANT_CL_REPORT_LATE_S = 27.6
 PLANT_CL_REPORT_OVER_S = 28.4
 PLANT_CL_REPORT_OVER_X100 = 103
 PLANT_CL_REPORT_BACK_S = 26.5
-PLANT_CL_REPORT_BACK_END_S = 26.9
+PLANT_CL_REPORT_BACK_COUNT = 2
 PLANT_CL_REPORT_BACK_X100 = 400
 PLANT_VFD_FAULT_FROM_S = 2.0
 PLANT_VFD_FAULT_TO_S = 3.4
@@ -145,6 +145,7 @@ class PlantState:
     pump_fault: bool = False
     pump_starts: int = 0
     was_running: bool = False
+    back_given: int = 0
 
 
 def plant_init() -> tuple[PlantState, PlantInputs]:
@@ -175,6 +176,11 @@ def plant_raw_turbidity(t: float, storm_s: float = PLANT_TURB_STORM_S) -> float:
         if t0 <= t < t1:
             return a + (b - a) * (t - t0) / (t1 - t0)
     return PLANT_TURB_BASE_NTU
+
+
+def plant_analyzer_read(s: PlantState) -> None:
+    if s.back_given < PLANT_CL_REPORT_BACK_COUNT and plant_time_s(s) >= PLANT_CL_REPORT_BACK_S:
+        s.back_given += 1
 
 
 def _apply_one(inp: PlantInputs, unit: int, ev: dict[str, Any]) -> None:
@@ -310,7 +316,7 @@ def plant_cl_x100(s: PlantState) -> int:
         return PLANT_CL_REPORT_AT_HIGH_X100
     if PLANT_CL_REPORT_AT_LOW_S <= t < PLANT_CL_REPORT_LOW:
         return PLANT_CL_REPORT_AT_LOW_X100
-    if PLANT_CL_REPORT_BACK_S <= t < PLANT_CL_REPORT_BACK_END_S:
+    if t >= PLANT_CL_REPORT_BACK_S and s.back_given < PLANT_CL_REPORT_BACK_COUNT:
         return PLANT_CL_REPORT_BACK_X100
     if (PLANT_CL_REPORT_LOW <= t < PLANT_CL_REPORT_UNDER_S
             or PLANT_CL_REPORT_LATE_S <= t < PLANT_CL_REPORT_OVER_S):
@@ -431,6 +437,7 @@ def trace(script: list[tuple[float, dict[str, Any]]], seconds: float) -> list[di
         plant_step(s, inp)
         if (i + 1) % 10 == 0:
             rows.append(snapshot(s, inp))
+            plant_analyzer_read(s)  # every row is one read of the analyzer
     return rows
 
 
