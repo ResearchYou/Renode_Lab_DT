@@ -443,6 +443,46 @@ def test_replay_follows_cmu_bleed_events_not_frame_times(tmp_path: Path) -> None
     assert state_out["ticks"]
 
 
+def _phys_frame(tick: int) -> str:
+    return frame_hex(0x20, tick.to_bytes(4, "big") + bytes(5))
+
+
+def test_replay_does_not_bleed_a_mask_the_cmu_refused(tmp_path: Path) -> None:
+    # Three cells for module 2: the CMU answers ERR_BALANCE_LIMIT, bleeds nothing and so writes no BLEED
+    # line. Its TRUTH lines are those of a module that was left alone. (bms15, near_balance_3_cells at
+    # seeds 7 and 8: the replay bled the three cells from the frame, module 2 came out 0.1 C warmer by
+    # tick 120 and the run was void, where the firmware's own mistake should have failed `balancing`.)
+    rows: dict[int, list[str]] = {u: [] for u in (1, 2, 3, 4, 5)}
+    params = pack_ref.pack_default_params()
+    state = pack_ref.pack_init(params)
+    inp = pack_ref.PackInputs(contactor=2, dis_limit_a=60.0, chg_limit_a=12.0, bleed_mask=[0, 0, 0, 0])
+    for k in range(400):
+        rows[5].append(f"PHYS tick={k} c=2 dis=600 chg=120")
+        if k % 100 == 5:
+            rows[2].append(f"RX UP t_us={k * 10_000} {frame_hex(0x05, bytes([0x0D, 0x0A]), addr=2)}")
+            rows[2].append(f"RX UP t_us={k * 10_000 + 500} {_phys_frame(k)}")
+        pack_ref.pack_step(state, params, inp)
+        if state.tick % 10 == 0:
+            mv = [pack_ref.pack_cell_mv(state, 4 + n) for n in range(4)]
+            dc = [pack_ref.pack_temp_dc(state, 1, s) for s in range(2)]
+            rows[2].append(f"TRUTH tick={state.tick} mv={mv[0]} {mv[1]} {mv[2]} {mv[3]} dc={dc[0]} {dc[1]}")
+    logs = _write_raw(tmp_path, rows)
+    assert check_bms.truth.bleed_timeline(2, [(e.t_us, e.text, e.data) for e in logs[2]]) == []
+    state_out = check_bms.truth_state(logs)
+    assert not state_out["mismatches"], state_out["mismatches"][:3]
+    assert state_out["matched"] == 40 and "infrastructure_error" not in state_out
+
+
+def test_a_refused_mask_for_any_module_stops_the_bleed_of_a_log_without_bleed_lines() -> None:
+    # cmu/src/chain.c: a SET_BALANCE with more than two cells clears the CMU's masks whichever module it names
+    log = [(50_000, "", bytes.fromhex(frame_hex(0x05, bytes([0x01, 0x0A]), addr=2))),
+           (50_500, "", bytes.fromhex(_phys_frame(5))),
+           (90_000, "", bytes.fromhex(frame_hex(0x05, bytes([0x07, 0x0A]), addr=3))),
+           (90_500, "", bytes.fromhex(_phys_frame(9)))]
+    assert check_bms.truth.bleed_timeline(2, log) == [(5, 1), (9, 0)]
+    assert check_bms.truth.bleed_timeline(2, log[:2]) == [(5, 1), (105, 0)]
+
+
 def test_replay_mismatch_is_infrastructure_error_with_last_events(tmp_path: Path) -> None:
     rows: dict[int, list[str]] = {u: [] for u in (1, 2, 3, 4, 5)}
     for k in range(21):
