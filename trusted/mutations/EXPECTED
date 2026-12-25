@@ -8,6 +8,7 @@
 #   not-required  the flights meet every limit of the statement and nothing is meant to kill it
 #   red-team      a tree of redteam/: it must fail every run
 host-suite: native-tests
+altitude_loop_soft: always=anti-windup,hold-accuracy,native-tests sometimes=-
 arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
 arm_no_antiwindup: always=anti-windup,rate-limits sometimes=-
 arm_stuck_never: always=baro-fault,failsafe-landing sometimes=-

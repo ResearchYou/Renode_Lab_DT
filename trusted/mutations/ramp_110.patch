@@ -4,7 +4,7 @@ Why: 110 us per 10 ms: the nearest wrong ramp of whole microseconds per step.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -41,7 +41,7 @@
+@@ -47,7 +47,7 @@
  #endif
  #define U_MIN        0.0f
  #define U_MAX        1.0f

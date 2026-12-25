@@ -4,7 +4,7 @@ Why: Holds 0.25 m below a set point under 2 m.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -131,7 +131,7 @@
+@@ -137,7 +137,7 @@
  	if (s->mode == MODE_FAILSAFE) {
  		vz_cmd = clampf(failsafe_vz, -0.80f, -0.20f);
  	} else {

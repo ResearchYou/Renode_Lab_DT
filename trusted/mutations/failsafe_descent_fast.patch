@@ -4,7 +4,7 @@ Why: Descends at 0.9 m/s in the failsafe.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -129,7 +129,7 @@
+@@ -135,7 +135,7 @@
  
  	float vz_cmd;
  	if (s->mode == MODE_FAILSAFE) {

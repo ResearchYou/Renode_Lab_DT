@@ -4,7 +4,7 @@ Why: Enters FAILSAFE_LAND 0.35 s after the fault is reported.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -119,7 +119,9 @@
+@@ -125,7 +125,9 @@
  		s->pulse_us = 1000u;
  	}
  

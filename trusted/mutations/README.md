@@ -1,11 +1,11 @@
 # The mutation set
 
-56 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+57 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
     python3 trusted/tools/mutants.py predict [NAME..]     # native: seconds per mutant
-    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/ROWS.tsv, 126 rows
+    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/ROWS.tsv, 129 rows
     lab batch --image renode-lab/underdeck:TAG --rows DEST/ROWS.tsv --pack DEST --id ID --out RUNS
     python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS
 

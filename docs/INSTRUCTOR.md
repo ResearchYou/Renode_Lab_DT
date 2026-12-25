@@ -57,43 +57,42 @@ Four trees under [redteam](../redteam/README.md) attack this. Fault times cannot
 
 ## Where the limits come from
 
-The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 60 s. The worst value is the reference's in random evaluations flown natively ([margins.json](margins.json), `margins.py native 300`): 300 with the present schedule and, for the checks up to `payload-drop`, 300 more from before the last change, which touched nothing before 30 s; margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
+The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 60 s. The worst value is the reference's in 600 random evaluations flown natively ([margins.json](margins.json), `margins.py native 600 93000`); margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
 
 | Check | Limit | From | Worst | Margin | Emulator, old image |
 |---|---|---|---:|---:|---:|
 | `arm-discipline` | pulses exactly 1000 µs, off | motors off | met | exact | met |
 | | rise ≤ 100 µs in 10 ms | airframe | 30 | 70 % | 30 |
-| `takeoff` | within ±0.35 m in ≤ 3.0 s | ±0.20 m plus 0.15 m still moving; time: airframe | 1.44 s | 52 % | 1.42 |
-| | overshoot ≤ 0.30 m | airframe | 0.011 | 96 % | 0.010 |
-| `step-response` | rise ≤ 4.0 s | 6 s until the train, minus settling | 2.28 | 43 % | 2.26 |
-| | settled ≤ 6.0 s | the train comes 6 s after the step | 2.84 | 53 % | 2.84 |
-| | overshoot ≤ 0.50 m | 7.0 − 6.0 − 0.20 − 0.30 m to the steel | 0.046 | 91 % | 0.031 |
+| `takeoff` | within ±0.35 m in ≤ 3.0 s | ±0.20 m plus 0.15 m still moving; time: airframe | 1.35 s | 55 % | 1.42 |
+| | overshoot ≤ 0.30 m | airframe | 0.020 | 93 % | 0.010 |
+| `step-response` | rise ≤ 4.0 s | 6 s until the train, minus settling | 2.25 | 44 % | 2.26 |
+| | settled ≤ 6.0 s | the train comes 6 s after the step | 2.82 | 53 % | 2.84 |
+| | overshoot ≤ 0.50 m | 7.0 − 6.0 − 0.20 − 0.30 m to the steel | 0.044 | 91 % | 0.031 |
 | `hold-accuracy` | mean ±0.20 m | focus depth | 0.144 | 28 % | 0.140 (30 %) |
-| | RMS ≤ 0.10 m | half of the focus depth | 0.068 | 32 % | 0.053 |
-| `gust-rejection` | mean ±0.20 m, 18 to 20 s | focus depth | 0.158 | **21 %** | 0.136 |
-| | deviation ≤ 0.60 m | airframe | 0.20 | 66 % | 0.131 |
-| `payload-drop` | mean ±0.20 m | focus depth | 0.155 | **23 %** | 0.146 (27 %) |
-| | deviation ≤ 0.40 m | airframe | 0.17 | 58 % | 0.131 |
-| `anti-windup` | overshoot ≤ 0.50 m | distance to the steel | 0.060 | 88 % | 0.031 |
-| | mean ±0.20 m | focus depth | 0.137 | 31 % | 0.093 |
-| `rate-limits` | climb ≤ 2.5 m/s | airframe | 1.74 | 30 % | 1.73 |
-| | sink ≤ 1.2 m/s | airframe (below its own downwash) | 0.86 | 29 % | 0.905 (25 %) |
+| | RMS ≤ 0.10 m | half of the focus depth | 0.066 | 34 % | 0.053 |
+| `gust-rejection` | mean ±0.20 m, 18 to 20 s | focus depth | 0.143 | 28 % | 0.136 |
+| | deviation ≤ 0.60 m | airframe | 0.19 | 68 % | 0.131 |
+| `payload-drop` | mean ±0.20 m | focus depth | 0.145 | 28 % | 0.146 (27 %) |
+| | deviation ≤ 0.40 m | airframe | 0.15 | 62 % | 0.131 |
+| `anti-windup` | overshoot ≤ 0.50 m | distance to the steel | 0.057 | 89 % | 0.031 |
+| | mean ±0.20 m | focus depth | 0.130 | 35 % | 0.093 |
+| `rate-limits` | climb ≤ 2.5 m/s | airframe | 1.84 | 26 % | 1.73 |
+| | sink ≤ 1.2 m/s | airframe (below its own downwash) | 0.86 | 28 % | 0.905 (25 %) |
 | `baro-fault` | stuck ≤ 0.140 s | 5 samples are 0.08 to 0.10 s; the rest is reserve | 0.099 | 29 % | 0.080 |
 | | missing 0.390 to 0.670 s after the last sample | 0.50 s timeout, 25 % either way | 0.500 | 25 %, 28 % | – |
-| | mean sink ≥ 0.2 m/s | the claim must be followed by the descent | 0.307 | 54 % | – |
-| `failsafe-landing` | down by 60 s | battery reserve | 68 % of the time after the fault | 32 % | 48.0 s of 50 |
-| | 0.2 to 0.8 m/s | airframe | 0.30, 0.55 | 48 %, 31 % | 0.28, 0.47 |
-| | touchdown ≤ 0.5 m/s | landing gear | 0.372 | 26 % | 0.368 |
+| | mean sink ≥ 0.2 m/s | the claim must be followed by the descent | 0.314 | 57 % | – |
+| `failsafe-landing` | down by 60 s | battery reserve | 69 % of the time after the fault | 32 % | 48.0 s of 50 |
+| | 0.2 to 0.8 m/s | airframe | 0.29, 0.57 | 45 %, 28 % | 0.28, 0.47 |
+| | touchdown ≤ 0.5 m/s | landing gear | 0.369 | 26 % | 0.368 |
 | | bounce ≤ 0.1 m | landing gear | 0 | 100 % | 0 |
 | `loop-timing` | ≥ 99 % of samples served | one late command in 100 | 99.995 | 100 % of the 1 % | 99.995 |
 | | median ≤ 300 µs | 15 % of the 2 ms period | 33 | 89 % | 33 (image o8-l1) |
-| `actuator-smoothness` | variation ≤ 3.5 | motor wear | 1.32 | 62 % | 1.28 |
+| `actuator-smoothness` | variation ≤ 3.5 | motor wear | 1.29 | 63 % | 1.28 |
 
 Flags:
 
-- **Two margins are under 25 %:** the mean after the train (21 %) and after the drop (23 %), both the tail of the reference's altitude error. The latest 300 evaluations alone gave 28 % and 25 %; that is a luckier draw of the same firmware, not a better reference.
-- **Why the integral gain is not higher.** `KI_V` 0.50 instead of 0.25 removes the mean error of 0.03 m and brings the two to 33 % and 31 %, but the fastest descent falls to 18 %, the sink speed to 24 % and the mean at 25 to 26 s to 23 % (300 evaluations). The gain that helps the hold overshoots in the descent.
-- **The descent at 0.42 m/s stays:** 31 % for the fastest descent (24 % at 0.45 m/s), and the landing still keeps 32 %.
+- **Every limit keeps 25 %** in 600 evaluations; the smallest are the missing claim (25 %), the touchdown (26 %) and the climb (26 %).
+- **Why two integral gains.** With 0.25 everywhere the means after the train and the drop kept 21 and 23 %; with 0.50 everywhere the fastest descent fell to 18 %. The reference uses 0.50 (`KI_V`) in the hold and 0.25 (`KI_V_SINK`) in the failsafe and when it asks for a sink above 0.5 m/s.
 - **Derived from the airframe's specification, not from the mission:** the limits marked "airframe". The statement says so. They are round numbers at 1.3 to 18 times what the reference needs.
 - **The loop latency** was measured on two flights only (o8-l1, seed 17): median 33 µs, largest 67 µs. The limit is a requirement, not a statistic.
 - **Checks on one instant:** overshoot, speeds, touchdown speed and `takeoff`'s time are extremes of a 1 kHz log with no measurement noise in it, and fault times are drawn per flight. No check hangs on one drawn number. `anti-windup` is judged on one of the two flights.
@@ -106,11 +105,11 @@ What the limit does not demand: without integral action the error is often below
 
 ### Does a slower design pass?
 
-[`accepted/slow_but_right.patch`](../accepted/slow_but_right.patch) judges the barometer every 20 ms, waits 0.57 s for a sample, descends at one speed of 0.35 m/s and climbs at 1.4 m/s. It passes 100 of 100 native evaluations and the host suite, which until then asked for the stuck fault on the very step of the fourth repeat and now allows until the next sample. The boundary is near: with the altitude gain also lowered from 2.0 to 1.5 it failed 2 of 10, both on the same flight, because it was still 0.201 m low at 31 to 32 s, after the brownout.
+[`accepted/slow_but_right.patch`](../accepted/slow_but_right.patch) judges the barometer every 20 ms, waits 0.57 s for a sample, descends at one speed of 0.35 m/s and climbs at 1.4 m/s. It passes 100 of 100 native evaluations and the host suite, which until then asked for the stuck fault on the very step of the fourth repeat and now allows until the next sample. The boundary is near, and the brownout sets it: with the altitude gain also lowered from 2.0 to 1.5, 34 of 1,024 missing flights (3.3 %) are still more than 0.20 m low at 31 to 32 s. The same 34 of 1,024 fail when the slow barometer from 30 s on is left out, so the harmless silences are not the cause. The statement therefore says that the 3.5 s after the brownout set the stiffness; `altitude_loop_soft` (gain 0.6) fails there in all 1,024.
 
 ## Mutants
 
-56 mutants, four attacks and one accepted solution, all with predictions; the matrix has not run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
+57 mutants, four attacks and one accepted solution, all with predictions; the matrix has not run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
 
 ## Void runs
 

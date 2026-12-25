@@ -12,4 +12,4 @@ Why: Speed gain 1.5: noise and climb speed go up.
 +#define KP_V         1.50f /* throttle per m/s */
  #endif
  #ifndef KI_V
- #define KI_V         0.25f /* throttle per (m/s * s) */
+ #define KI_V         0.50f /* throttle per (m/s * s) */
