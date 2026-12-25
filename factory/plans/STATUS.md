@@ -786,6 +786,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - 08:16: **Wave 5 turns, stop 09:10**, to O9, O4, O2, O5, O7, B2 (each: full pytest count,
   `evidence_files`, the pair for (m), the queue script, and its own item above). Still in wave 5
   from 08:02: O1, O3, O8, B1; R1 turn 3 until 08:50; O10 SkyPatch until 09:00.
+- 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
+  502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
+  cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
+  Renode, worktree `~/lab-wt/eth-spike`, branch `dev/eth-spike`, report
+  `~/lab-reports/20261225/eth01.md`, runs `eth01-*`, scratch `~/lab-scratch/eth01`. Task id ends
+  `delegate-task:224c33ea-64e0-485f-bfe9-0c9bbfe9b0fd`. `w17-cs02` below is done (see 08:13).
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
