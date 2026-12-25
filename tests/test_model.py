@@ -35,8 +35,8 @@ def test_the_drawn_values_stay_in_their_ranges():
             if p.kind == "silence":
                 assert level == -180
             if p.kind == "announcement":
-                both = 10 * checks.math.log10(10 ** (p.level_db / 10) + 10 ** (p.whine_db / 10))
-                assert abs(level - both) < 0.1
+                parts = [p.level_db, p.whine_db, *(db for _, db in gv_plan.HUM_DB[1])]
+                assert abs(level - 10 * checks.math.log10(sum(10 ** (db / 10) for db in parts))) < 0.1
     assert len(shifts) > 6
 
 
@@ -46,6 +46,47 @@ def test_the_loud_passage_needs_the_limits():
     sums = checks.exact(plan.capture[p.start:p.end], H)
     over = sum(1 for v in sums if not -32768 <= v / 32768 <= 32767) / len(sums)
     assert over > 0.2 and max(sums) / 32768 > 1.1 * 32767
+
+
+def test_the_events_of_level_2_stay_in_their_ranges():
+    for seed in range(1, 1001):
+        plan = gv_plan.Plan.__new__(gv_plan.Plan)
+        plan.gains, plan.losses = [], []
+        plan._events(gv_plan.random.Random(seed))
+        values = [gv_plan.UNITY, *(g for _, g in plan.gains)]
+        assert all(a != b for a, b in zip(values, values[1:])) and set(values) <= {1024, 2048, 4096, 8192}
+        assert values[1] < gv_plan.UNITY and {1024, 8192} in [{a, b} for a, b in zip(values, values[1:])]
+        times = [t for t, _ in plan.gains]
+        assert 7000 <= times[0] < 7300 and all(8328 + 8 < t < 11900 for t in times[1:]) and times == sorted(times)
+        (first, a, m), (second, b, n) = plan.losses
+        assert 12400 < first < second - 1000 < second < 15000 and a < 8 <= b and 30 <= min(m, n) and max(m, n) <= 60
+        assert min(a % 8, b % 8) in (1, 2) and max(a % 8, b % 8) in (4, 5, 6)
+
+
+def test_the_exact_notch_is_the_formula():
+    x = [float((37 * i) % 2001 - 1000) for i in range(500)]
+    b0, b1, a2 = checks.NOTCH[50]
+    y = []
+    for n, v in enumerate(x):
+        past = lambda s, k: s[n - k] if n >= k else 0.0  # noqa: E731
+        y.append(b0 * v + b1 * past(x, 1) + b0 * past(x, 2) - b1 * past(y, 1) - a2 * past(y, 2))
+    assert max(abs(a - b) for a, b in zip(checks.notched(x, 1), y)) < 1e-6
+    state = {}
+    assert checks.notched(x[:200], 1, state) + checks.notched(x[200:], 1, state) == checks.notched(x, 1)
+
+
+def test_a_loss_starts_the_codec_again_at_half_0():
+    capture = array("h", [(37 * i) % 20011 - 10000 for i in range(8192)])
+    codec = loopback(capture, losses=[(100, 11, 40)], gains=[(300, 1024)])
+    lost = next(int(e.split()[1]) for e in codec.events if e.startswith("LOST"))
+    back = next(int(e.split()[1]) for e in codec.events if e.startswith("BACK"))
+    assert 100 <= lost < 116 and back == lost + 40 and codec.gain == 1024
+    fills = [e.split()[1:] for e in codec.events if e.startswith("FILL")]
+    assert next(half for half, tick in fills if int(tick) > back) == "0"
+    assert not any(codec.dac[16 * (lost + 1):16 * (back + 1)])
+    # 240 samples after the first burst the sound is 256 samples late again.
+    new = 16 * (back + 1) + checks.MUTED
+    assert codec.dac[new:] == capture[new - 256:len(codec.dac) - 256] and codec.dac[new - 1] != capture[new - 257]
 
 
 def test_the_exact_filter_is_exact():
@@ -69,16 +110,20 @@ class Loopback:
         self.data[buffer][first:first + len(samples)] = samples
 
 
-def loopback(plan, touch=False):
+def loopback(plan, touch=False, **events):
     memory, raised = Loopback(), []
-    codec = Codec(plan, memory, lambda level: raised.append(level) if level else None)
+    codec = Codec(plan, memory, lambda level: raised.append(level) if level else None, **events)
     codec.buffers(1, 2)
     codec.run()
     while codec.tick < codec.bursts:
         codec.burst()
         if raised:
             raised.clear()
-            half = 0 if codec.status() & 1 else 1
+            flags = codec.status()
+            if flags & 4:
+                memory.write(2, 0, array("h", bytes(512)))
+                continue
+            half = 0 if flags & 1 else 1
             memory.write(2, 128 * half, memory.read(1, 128 * half, 128))
             codec.done(half, codec.tick * 1000.0 + 5)
             if touch:
@@ -103,12 +148,12 @@ def test_the_twin_equals_the_recorded_renode_run(name, tmp_path):
     """tests/recorded holds what GaraCodec.cs wrote on the cluster: every event, and a digest of dac.s16."""
     import host_twin
 
-    seed = int(name.rsplit("-", 1)[1])
+    seed, level = int(name.rsplit("-", 1)[1]), 2 if name.startswith("l2_") else 1
     lines = (RECORDED / f"{name}.events").read_text().splitlines()
     digests = dict(line.split() for line in (RECORDED / f"{name}.sha256").read_text().splitlines())
-    plan = gv_plan.Plan(seed)
+    plan = gv_plan.Plan(seed, level)
     assert hashlib.sha256(plan.capture.tobytes()).hexdigest() == digests["capture.s16"]
-    tree = host_twin.ROOT / "reference/firmware-l1"
+    tree = host_twin.ROOT / f"reference/firmware-l{level}"
     codec = host_twin.run(host_twin.build(tree, tmp_path), plan, tmp_path)
     assert hashlib.sha256(codec.dac.tobytes()).hexdigest() == digests["dac.s16"]
     clean = [" ".join(e.split()[:2]) if e.startswith("DONE") else e for e in lines]

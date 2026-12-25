@@ -32,7 +32,7 @@ from suite import H  # noqa: E402
 GIVEN = {p.name for p in (ROOT / "trusted/given/src").glob("*.c")}
 WORK_US = {1: 3120.0, 2: 3720.0}    # everything a block costs, put on fir_block (spec probe s2-probe-5)
 LATENCY_US = 10.0           # interrupt entry
-BOOT_US = 300.0             # reset to the first line of main
+BOOT_US = 1300.0            # reset to codec_run: the first burst it takes part in is that of 0 or 1 ms (RUN in events.log)
 CFLAGS = ["-std=gnu11", "-O1", "-g", "-w", "-fPIC"]
 REACHED, STATUS, BUFFERS, RUN, DONE, GAIN = range(6)
 

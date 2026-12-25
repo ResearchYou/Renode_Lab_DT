@@ -4,21 +4,24 @@ hardware:
   - 1x STM32F4 (Cortex-M4) under Renode at 16 MIPS, without floating point
   - one audio codec (trusted C# model) that reads and writes the firmware's buffers itself
 toolchain: zephyr-4.4.1
-difficulty: 2
-estimated_minutes: {novice: 100, intermediate: 50, expert: 25}
+difficulty: 3
+estimated_minutes: {novice: 150, intermediate: 80, expert: 40}
 learning_goals:
   - Own one half of a double buffer while the hardware uses the other half.
   - Finish a block of work before a hard deadline, and find out how long it took.
   - Calculate in q15, and say how wide the accumulator must be, where to round and when to saturate.
   - Keep the state of a filter across block boundaries.
+  - Choose the format of a low-frequency notch by calculation, so that it neither drifts nor hums in silence.
+  - (Level 2) Change a gain without a click, and recover from a loss of the audio clock.
   - Test numeric code on the host before it runs on the target.
 prerequisites:
   - C with fixed-width integers, arrays and shifts.
   - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery board.
   - Interrupts and semaphores.
 levels:
-  1: double buffer, 63-tap q15 filter, limits, deadline; 12 s
-checks:
+  1: double buffer, 63-tap q15 filter, notch at 50 Hz, limits, deadline; 12 s
+  2: three notches, gain without clicks, loss of the audio clock; 16 s, starts from the solution of level 1
+checks_level1:
   - build
   - native-tests
   - trusted-inputs
@@ -27,8 +30,24 @@ checks:
   - block-deadline
   - filter-accuracy
   - whine-rejection
+  - hum-rejection
+  - idle-noise
   - loud-passage
-# The host suite of the untouched starter is red, and a red suite ends the run.
+checks_level2:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - stream-order
+  - block-deadline
+  - filter-accuracy
+  - whine-rejection
+  - hum-rejection
+  - idle-noise
+  - loud-passage
+  - gain-ramp
+  - clock-loss
+# The host suite of the untouched starter is red at both levels, and a red suite ends the run.
 baseline:
   - build
   - trusted-inputs

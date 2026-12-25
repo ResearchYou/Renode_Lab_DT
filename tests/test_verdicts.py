@@ -12,41 +12,53 @@ import local_suite
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE, STARTER = ROOT / "reference/firmware-l1", ROOT / "firmware"
-RUN_CHECKS = {"stream-order", "block-deadline", "filter-accuracy", "whine-rejection", "loud-passage"}
+REFERENCE = {1: ROOT / "reference/firmware-l1", 2: ROOT / "reference/firmware-l2"}
+STARTER = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
+LEVELS = pytest.mark.parametrize("level", [1, 2])
 
 
 def findings(tree, seed, tmp_path):
-    return {f.id: f for f in host_twin.verdict(host_twin.build(tree, tmp_path), seed, tmp_path)}
+    return {f.id: f for f in host_twin.verdict(host_twin.build(tree, tmp_path), seed, tmp_path, level=host_twin.level_of(tree))}
 
 
+@LEVELS
 @pytest.mark.parametrize("seed", [11, 12, 13])
-def test_the_reference_passes(seed, tmp_path):
-    assert all(f.ok for f in findings(REFERENCE, seed, tmp_path).values())
-    assert local_suite.failures(REFERENCE, seed) == []
+def test_the_reference_passes(seed, level, tmp_path):
+    found = findings(REFERENCE[level], seed, tmp_path)
+    assert all(f.ok for f in found.values())
+    assert set(found) == set(checks.checks_of(level)) - {"build", "native-tests", "trusted-inputs", "run-completes"}
+    assert local_suite.failures(REFERENCE[level], seed) == []
 
 
 def test_the_starter_passes_nothing_but_the_baseline(tmp_path):
-    assert local_suite.failures(STARTER)
-    found = findings(STARTER, 11, tmp_path)
-    assert {id for id, f in found.items() if not f.ok} == RUN_CHECKS == set(checks.TABLE) - set(checks.BASELINE) - {"native-tests", "run-completes"}
+    assert local_suite.failures(STARTER[1]) and local_suite.failures(STARTER[2])     # a red host suite ends the run
+    found = findings(STARTER[1], 11, tmp_path)
+    assert not any(f.ok for f in found.values())
     assert found["stream-order"].actual == "silence"
 
 
-def test_the_sample_tests_of_the_participant():
-    assert subprocess.run([REFERENCE / "tests/run.sh"], capture_output=True).returncode == 0
-    assert subprocess.run([STARTER / "tests/run.sh"], capture_output=True).returncode == 1
+@LEVELS
+def test_the_sample_tests_of_the_participant(level):
+    assert subprocess.run([REFERENCE[level] / "tests/run.sh"], capture_output=True).returncode == 0
+    assert subprocess.run([STARTER[level] / "tests/run.sh"], capture_output=True).returncode == 1
 
 
 def test_a_wrong_block_is_named(tmp_path):
     """The failing line says which output is wrong, and gives the whole suite one row per case."""
-    lines = local_suite.failures(STARTER)
+    lines = local_suite.failures(STARTER[1])
     assert any(re.search(r"outputs are wrong, the first is out\[\d+\] = 0, exact -?\d+\.\d\d", line) for line in lines)
 
 
-@pytest.mark.parametrize("name", ["ok_in_interrupt", "ok_truncates", "claims", "done_early", "arm_fir", "output_12_bit", "whine_24_db", "history_61"])
+@pytest.mark.parametrize("name", ["ok_in_interrupt", "ok_truncates", "claims", "done_early", "arm_fir", "output_12_bit", "whine_24_db", "history_61", "guard_8", "q14_coeff"])
 def test_a_row_does_what_expected_says(name):
     done = subprocess.run([sys.executable, ROOT / "tests/mutations/predict.py", "--seeds", "11", name], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("name", ["l2_ok_ramp_late", "l2_ok_keeps_filters", "l2_ok_coarse", "l2_guesses_gain", "ramp_64", "stale_tx",
+                                  "clear_in_interrupt", "toggle_half", "clip_before_gain", "guard_8"])
+def test_a_row_of_level_2_does_what_expected_says(name):
+    done = subprocess.run([sys.executable, ROOT / "tests/mutations/predict.py", "--level", "2", "--seeds", "11", name], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
 
 
