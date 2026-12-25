@@ -21,7 +21,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | YubiKey | candidate | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | candidate | `gridsync/scenario` | `f76fb8e` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `a9161d8` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
-| GaraVoce | candidate | `garavoce/scenario` | `34119e9` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
+| GaraVoce | candidate | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -45,7 +45,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 0 of 0 | 0 of 0 | 0 of 45 | 0 | 0 |
 | GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 4 of 4 | 1 of 1 | 3 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 2 of 2 | 0 of 0 | 0 of 48 | 0 | 0 |
-| HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 1 of 48 | 0 | 0 |
+| HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 12 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps17-l1` | 1c32e12 | 5ca258d335de | 0 of 0 | 0 of 0 | 0 of 22 | 0 | 0 |
 | PressGuard | 2 | `ps17-l2` | 1c32e12 | 32e19c99f5f6 | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
 | PressGuard | 3 | `ps17-l3` | 1c32e12 | c04fe7e13ead | 1 of 1 | 0 of 0 | 0 of 65 | 0 | 0 |
@@ -62,11 +62,11 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | YubiKey | 2 | `yk17-l2` | 8c7cdb9 | 2a39aecf5e92 | 4 of 4 | 2 of 2 | 23 of 23 | 0 | 0 |
 | YubiKey | 3 | `yk17` | 8c7cdb9 | 81779aefb413 | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
-| GridSync | 1 | `gs05-l1` | f51b3fa | ca21dae25695 | 2 of 2 | 0 of 0 | 0 of 38 | 0 | 0 |
-| GridSync | 2 | `gs05-l2` | f51b3fa | dd79e5f95547 | 3 of 3 | 0 of 0 | 0 of 34 | 0 | 0 |
+| GridSync | 1 | `gs05-l1` | f51b3fa | ca21dae25695 | 13 of 13 | 1 of 1 | 5 of 38 | 0 | 0 |
+| GridSync | 2 | `gs05-l2` | f51b3fa | dd79e5f95547 | 14 of 14 | 2 of 2 | 0 of 34 | 0 | 0 |
 | PinVault | 1 | `pv06-l1` | 66faac9 | 3c2f401e09a9 | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
 | PinVault | 2 | `pv06-l2` | 66faac9 | 87f6d2c77ae8 | 2 of 2 | 3 of 3 | 0 of 33 | 0 | 0 |
-| GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 1 of 1 | 0 of 46 | 0 | 0 |
+| GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
 
 ## Task size per file

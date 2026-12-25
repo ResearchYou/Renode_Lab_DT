@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:41
+Last update: 2026-12-25 09:42
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **09:42: GaraVoce `gv04` is the second scenario with only (g) open.** Queue script done 09:37:
+  matrix level 1 `mutants=46 killed-by-run-check=42 host-only=4 red-team=4 solution=4
+  mismatch=0 OK`, level 2 `mutants=31 killed-by-run-check=29 host-only=2 ... mismatch=0 OK`;
+  every table read: no void, crash or not-run row (pairs 2+2 pass, references 25+24 pass).
+  Margins from 52 Renode reference runs (26 seeds a level, none failed, smallest margin 39 %,
+  hum-rejection level 2; largest difference from the twin 0.0684) copied to
+  `docs/margins.json`, `garavoce/scenario` cefd4d2 pushed (docs only; the images stay from
+  38da2f3). Registry and gate regenerated: GaraVoce PASS on (a) to (f) and (h) to (m).
+  Queue: `aql21` started 09:37 in the freed place; alive `gt24`, `gs05`, `hc23`, `aql21`.
+- **09:42: suite sweep on the hub kit 1.6.1 (12 of 13 done, VoltChain running)**: all passed:
+  GhostTag 317, HALO 332 (29 skipped), PressGuard 261 (1 xfailed), QuakeNet 442 (5 skipped),
+  VanGate 95, YubiKey 254 (23 skipped), SkyPatch 114 (1 skipped), GridSync 54, GaraVoce 64,
+  PinVault 58, UnderDeck 240, AquaLine 340. No scenario's host suite breaks on labkit 1.6.1.
+  Table: `~/lab-runs/_queue/suite-sweep.txt`.
 - **09:41: w17 eth01 collected (Ethernet/TCP spike, metered worker): no link, nothing measured.**
   Ended by itself at its 90-minute limit and 10-run cap. Report
   `~/lab-reports/20261225/eth01.md`; branch `dev/eth-spike` at 55dfd798, pushed, tree clean
