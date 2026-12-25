@@ -8,6 +8,9 @@ difficulty: 3
 estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
 default_level: 1
 # A level opens one module; the other two are given and complete. Same image, --build-arg QUAD_LEVEL=n.
+# Rule: the starter of level n holds the reference of every module opened at an earlier level, so nothing
+# a participant wrote before is taken away, and nothing of the module level n opens is given. Each level
+# is at most 250 typed lines. test_levels.py checks all three.
 levels:
   1:
     title: "UnderDeck level 1: the altitude controller (control.c)"

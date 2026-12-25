@@ -14,7 +14,8 @@ The participant writes one module of the altitude firmware of a quadcopter that 
 
 Counted by `factory/bin/scenario_registry.py` without blank and comment lines. The whole task in one image (376 lines) no longer exists: in persona round 1 three of six ran out of time on it.
 
-- The levels are *not* steps in the sense that a level's starter is the previous level's reference: nothing flies until all three modules exist, so a later step would have nothing left to write. Each level is counted against its own starter.
+- **The rule:** the starter of level n holds the reference of every module opened at an earlier level, and nothing of the module level n opens; each level stays at or under 250 typed lines. So level 2 starts with a complete `control.c` and level 3 with complete `control.c` and `health.c`: nothing a participant wrote before is taken away. `test_levels.py` checks it on what the Dockerfile copies.
+- A level's starter also contains the modules of the *later* levels, because nothing flies until all three exist. Each level is counted against its own starter.
 - The given modules are source code, so the starter of level 1 contains the solutions of levels 2 and 3, and so on. Give one level per group, or accept it. Handing out objects instead was not done: reading the given code is part of the exercise.
 - Level 2 is small. Expect it to be at the ceiling (everybody passes at once). Use it as a warm-up or for one hour. No persona has tried any of the three levels yet. If level 1 also proves too easy, open `control.c` and `health.c` together (196 lines), which needs only one more line in the Dockerfile's `case` and a statement block.
 
