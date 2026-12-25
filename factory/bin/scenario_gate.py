@@ -249,21 +249,29 @@ def baseline(entry: dict[str, Any]) -> tuple[str, str] | tuple[str, str, str, tu
 
 
 def level_baseline(entry: dict[str, Any], declared: Any, level: str | None, default: bool) -> tuple[str, str]:
-    """The declaration, and the starter runs of this build where some are on disk."""
+    """The declaration, and the graded starter runs of this build where some are on disk.
+
+    A run with `run.matrix_only` went on after a red host suite, so it passes checks a graded run never
+    reaches: it is left out. Where the harness never writes that field, a difference may be such a run."""
     if isinstance(declared, dict) and level is not None and level not in declared:
         return FAIL, "scenario.yaml has no baseline for this level"
     ids = declared if not isinstance(declared, dict) else declared[level] if level else sorted(set().union(*declared.values()))
     words = f"scenario.yaml baseline: {len(ids or [])} of {len(entry['manifest']['checks'] or [])} checks"
-    seen = [set(passed) for image in entry.get("on_disk") or [] if image["level"] == level and not image["changed_since"]
-            for passed in image["starter"]["passed_ids"]]
+    images = [image for image in entry.get("on_disk") or [] if image["level"] == level and not image["changed_since"]]
+    seen = [set(passed) for image in images for passed in image["starter"]["passed_ids"]]
+    left_out = sum(image["starter"].get("matrix_only", 0) for image in images)
+    if left_out:
+        words += f"; {left_out} starter runs left out, run.matrix_only says a pack's switch was set"
+    silent = "" if entry["run"].get("matrix_only") else \
+        "; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one"
     if seen:  # a check that passes at some phases only belongs in no baseline
         off = set.intersection(*seen) ^ set(ids or [])
         if off:
-            return FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off))}"
-        return PASS, f"{words}, as the starter run on disk"
+            return UNKNOWN if silent else FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off))}{silent}"
+        return PASS, f"{words}, as the starter run on disk{silent}"
     if isinstance(declared, dict) or default:
-        return PASS, f"{words}; no starter run of the judged tree on disk"
-    return UNKNOWN, f"{words}, one list for all levels, and no starter run of the judged tree at this level on disk"
+        return PASS, f"{words}; no graded starter run of the judged tree on disk"
+    return UNKNOWN, f"{words}, one list for all levels, and no graded starter run of the judged tree at this level on disk"
 
 
 def last_rounds(rounds: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -475,6 +483,43 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
     return per_image(entry, rule)
 
 
+def repeatable(entry: dict[str, Any]) -> Any:
+    """Serial execution where several machines run, and two equal reference rows with equal evidence."""
+    files = entry.get("machines") or []
+    several = [f["file"] for f in files if f["several"]]
+    parallel = [f["file"] for f in files if f["several"] and not f["serial"]]
+    if parallel:
+        return FAIL, (f"{some(parallel)} creates more than one machine and does not set `emulation SetGlobalSerialExecution true`: "
+                      "the order inside a quantum depends on the host's threads")
+    reading = (f"serial execution is set in {some(several)}" if several else f"one machine, created in {some([f['file'] for f in files])}"
+               if files else "no file of the harness creates a machine by name, so serial execution was not checked")
+    names = entry["manifest"].get("evidence_files")
+
+    def rule(image: dict[str, Any]) -> tuple[str, str]:
+        runs = image.get("repeats") or {}
+        if not image["digest"]:
+            return UNKNOWN, f"{reading}; {image['tag']}: not run"
+        if image["changed_since"]:
+            return UNKNOWN, f"{reading}; {image['tag']}: its runs are about another tree than the judged one, see (k)"
+        for key, words in (("differ", "were given the same and left different evidence"), ("same", "left the same evidence")):
+            if runs.get(key):
+                pair = runs[key][0]
+                return (FAIL if key == "differ" else PASS if files else UNKNOWN), \
+                    f"{reading}; {image['tag']}: {' and '.join(pair['pair'])} {words}: {some(pair['files'])}"
+        if runs.get("no_evidence"):
+            pair = runs["no_evidence"][0]
+            return UNKNOWN, (f"{reading}; {image['tag']}: {' and '.join(pair['pair'])} are a pair, but nothing was saved for "
+                             f"{some(pair['files'])} (lab batch --full-output)")
+        if runs.get("unnamed"):
+            return UNKNOWN, (f"{reading}; {image['tag']}: {' and '.join(runs['unnamed'][0]['pair'])} are a pair, but scenario.yaml "
+                             "names no evidence_files to compare")
+        return UNKNOWN, (f"{reading}; {image['tag']}: no two reference rows with the same environment in one batch"
+                         + ("" if names else "; scenario.yaml names no evidence_files"))
+    if not entry.get("on_disk"):
+        return UNKNOWN, f"{reading}; no image tag yet"
+    return per_image(entry, rule)
+
+
 ITEMS = (
     ("a", "size", size),
     ("b", "evidence table", evidence_table),
@@ -488,6 +533,7 @@ ITEMS = (
     ("j", "end of the run", completion),
     ("k", "image = commit", built_from),
     ("l", "runs on this image", runs_on_disk),
+    ("m", "repeatable", repeatable),
 )
 
 

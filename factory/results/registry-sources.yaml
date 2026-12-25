@@ -33,19 +33,19 @@ scenarios:
     personas: ghosttag
     image: ghosttag
     record:    {worktree: ghosttag, images: {all: gt20}}
-    candidate: {worktree: ~/lab-audit/ghosttag, images: {1: gt23-l1, 2: gt23-l2, 3: gt23}}
+    candidate: {worktree: ~/lab-audit/ghosttag, images: {1: gt24-l1, 2: gt24-l2, 3: gt24}}
   halo:
     title: HALO
     personas: halo
     image: halo
     record:    {worktree: halo, images: {1: hc12-l1, 2: hc12-l2}}
-    candidate: {worktree: ~/lab-audit/halo, images: {1: hc20-l1, 2: hc20-l2}}
+    candidate: {worktree: ~/lab-audit/halo, images: {1: hc21-l1, 2: hc21-l2}}
   pressguard:
     title: PressGuard
     personas: pressguard
     image: pressguard
     record:    {worktree: ps, images: {all: ps10}}
-    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps15-l1, 2: ps15-l2, 3: ps15-l3, 4: ps15-l4}}
+    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps17-l1, 2: ps17-l2, 3: ps17-l3, 4: ps17-l4}}
   underdeck:
     title: UnderDeck
     personas: underdeck
@@ -57,13 +57,13 @@ scenarios:
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn13, 2: qn13-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn14, 2: qn14-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
     image: skypatch
     record:    {worktree: skypatch, images: {}}
-    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp13-t2}}
+    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp13-t6}}
   vangate:
     title: VanGate
     personas: vangate
@@ -87,7 +87,7 @@ scenarios:
     personas: pinvault
     image: pinvault
     record:    {worktree: pinvault-scn, ref: pinvault/scenario, images: {}}
-    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv05-l1, 2: pv05-l2}}
+    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv06-l1, 2: pv06-l2}}
   garavoce:
     title: GaraVoce
     personas: garavoce
