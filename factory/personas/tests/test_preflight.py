@@ -171,6 +171,18 @@ def test_wrong_verdicts_are_refused(tmp_path: Path) -> None:
     assert refusal(drift.check()).endswith("the difference is in run-completes, trip.")
 
 
+def test_a_starter_run_with_a_packs_switch_is_no_baseline(ready: Lab) -> None:
+    def switch(name: str) -> None:
+        path = ready.runs / name / "output/output/results.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "run": {"matrix_only": "GO_ON=1: goes on after a red suite"}}))
+    ready.run("bg07/starter-on", 1, ["build", "trip"])
+    assert "does not match the declared baseline" in refusal(ready.check())
+    switch("bg07/starter-on")
+    assert ready.check()["ok"]
+    switch("bg07/starter")
+    assert "had a pack's switch set" in refusal(ready.check())
+
+
 def test_one_failed_reference_run_among_others_warns(ready: Lab) -> None:
     ready.run("bg07/ref-s6", 1, ["build"])
     record = ready.check()

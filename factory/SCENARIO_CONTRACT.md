@@ -59,6 +59,10 @@ below holds and the evidence is in the branch.
   firmware cannot reach) and **failed** when the firmware did (it used up the processor budget, or
   a node it can reach stopped). The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.
+- A switch that makes a run go on after a red host suite is for mutant packs only. The harness then records
+  `results.run_info(matrix_only="GS_RUN_ANYWAY=1: a red host suite does not end this run")`, in a graded run
+  `matrix_only=""`, whatever the switch is called; without a switch it always writes `""`. A seed or a phase is no
+  such switch. Item (f) leaves these runs out: GridSync's starter seemed to pass `run-completes` through one.
 - Runs offline, within 4 CPU / 4 GiB, in under 5 minutes wall time on a worker.
 - Works the way the platform starts it: `bash -lc "exec /workspace/scripts/entrypoint.sh"`,
   no extra environment, `/workspace/firmware` and `/workspace/renode` read-only (build in
@@ -143,7 +147,7 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 | (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class. WARN: over 30 % of a level's rows are host-only | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class; a `host-only` or harness row that does not hold (below) | a harness row without a run that proves it; lines that cannot be parsed (reported with file and line), patches without a row, or no row for the level |
 | (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target) | - | none does |
 | (e) void runs | the validator calls `infrastructure_error`, or labkit is 1.2.0 or newer (in the tree, or named by a base image tag ending in `-kitX.Y.Z`) | an older labkit, or no lab base image | labkit comes from a base image tag that does not name its version |
-| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a starter run of the judged tree that passes other checks | one list for several levels and no starter run of this level to compare |
+| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a graded starter run of the judged tree that passes other checks | one list for several levels and no graded starter run of this level to compare; a starter run that differs in a tree that does not write `run.matrix_only` |
 | (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint. FAIL-HARD: nobody passed in budget | no round yet, or none on the candidate |
 | (h) reference margin | every margin in `margins.json` is at least 25 %, and its `image` names the tag that produced them | a smaller margin, or one that does not follow from its own numbers | no `margins.json`, checks missing from it, or measured on something else than an image of the scenario (native flights, a simulation) |
 | (i) sandbox | the harness uses `labkit.sandbox` and compares the trusted files: `trusted-inputs` is a check, or the harness records it when a file changed | the mutants are copied into the image, or the harness builds as root (no `labkit.sandbox`, no change of user) | the harness changes user in a way of its own, or nothing compares the trusted files |

@@ -736,6 +736,7 @@ BUILD_COMMAND = re.compile(r"(?:^|[\s;&|(\"'])(?:west[\"']?,? +[\"']?build|cmake
 # The kit's record of the trusted files; some harnesses report it only when a file changed.
 TRUSTED_RECORD = re.compile(r"[\"']trusted-inputs[\"']|\bManifest\.(?:take|load)\(")
 OTHER_USER = re.compile(r"\b(setpriv|runuser|gosu|su -|sudo -u)\b")
+MATRIX_ONLY = re.compile(r"\bmatrix_only\b")  # the field of results.json that names a pack's switch
 RENODE_START = re.compile(r"\brenode --|run_renode\(|labkit\.resc run")
 
 
@@ -761,7 +762,7 @@ def run_facts(tree: Path) -> dict[str, Any]:
 
     return {"sandbox": places(SANDBOX_USE), "other_user": places(OTHER_USER), "builds": places(BUILD_COMMAND),
             "trusted_record": places(TRUSTED_RECORD), "mutants_in_image": copied_mutants(tree), "completion": places(COMPLETION_USE),
-            "renode_starts": places(RENODE_START)}
+            "renode_starts": places(RENODE_START), "matrix_only": places(MATRIX_ONLY)}
 
 
 def margin_table(tree: Path) -> dict[str, Any] | None:
