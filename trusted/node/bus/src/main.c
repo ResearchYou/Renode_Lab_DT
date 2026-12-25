@@ -384,9 +384,9 @@ int main(void)
 	next_end = (int64_t)CS_END_MS;
 	next_script1 = INT64_MAX;
 
-	setup_can();
 	log_line("%llu BOOT node=bus seed=%u level=%u", (unsigned long long)k_uptime_get(),
 		 (unsigned)CS_SEED, (unsigned)CS_LEVEL);
+	setup_can();
 	now = k_uptime_get();
 
 	for (;;) {
