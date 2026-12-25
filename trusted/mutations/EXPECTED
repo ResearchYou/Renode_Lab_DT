@@ -96,6 +96,9 @@ replay_table: always=limits-table sometimes=status-report,charge-taper,bad-recor
 f5_next_slot: pass
 limits_one_slot_late: pass
 status_every_400ms: pass
+read_all_after_11ms: pass
+precharge_polled_every_50ms: pass
+opens_two_slots_later: pass
 
 # ==== history: image bms11 (commit 4af235c), as EXPECTED said then ====
 # Not comparable with the rows above: 15 checks, another stimulus.
