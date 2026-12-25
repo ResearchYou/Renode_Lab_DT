@@ -119,10 +119,10 @@ def request_verdicts(requests: list[ts.Request], found: dict[int, bytes],
         if frame is None:
             why = "no answer"
             if late is not None and number >= late:
-                why = (f"no answer: the token had not answered request {late} within 1 s of "
-                       "power-on, so the host stopped")
+                why = (f"no answer: the token had not answered request {late} before the "
+                       "power went off, so the host stopped")
             verdicts.append(Verdict(request.label, False, why, actual="no answer",
-                                    expected=f"{request.expected} within 1 s of power-on"))
+                                    expected=f"{request.expected} before the power goes off"))
             continue
         status = ts.STATUS_NAME.get(frame[4], f"0x{frame[4]:02X}")
         counter = struct.unpack_from("<I", frame, 6)[0]

@@ -21,8 +21,8 @@ import token_script4 as ts4  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "yubikey"
-POWER_ON_S = 1.0        # level 3: each of the three power-ups
-SESSION_S = 4.0         # level 4: the whole session
+POWER_ON_S = 0.1        # level 3: each of the three power-ups
+SESSION_S = 1.0         # level 4: the whole session
 COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"}
 
 SECURITY = {"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_NO_TOUCH",

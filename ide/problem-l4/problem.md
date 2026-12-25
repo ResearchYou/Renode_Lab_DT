@@ -204,8 +204,9 @@ The power fails 11 to 13 times, always in the middle of a flash operation:
 
 A check that says "not reached" is red because your token never did what it is about.
 
-The whole session has 4 s of simulated time. If the token stops answering, for example because
-of a long delay loop, the remaining checks say so.
+The whole session has 1 s of simulated time. The reference needs a sixth of it. With 167 requests
+a delay loop of 5 ms per request is already too long. If the token stops answering, the
+remaining checks say so.
 
 A run that ends as **void** was not judged because the platform failed. It does not count
 against you.
