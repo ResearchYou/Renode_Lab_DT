@@ -710,6 +710,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **Running since 08:05** from `~/lab-runs/pinvault/orch-run.sh`: `pv06-l1-1..3` (97 rows, three
   pods) and `pv06-l2-first` (nine control rows); the other 44 level 2 rows are not started.
   B1 wave 5 until 09:10.
+- 08:08: **O3 GhostTag wave 4** (`audit/ghosttag` c37f591, pushed, clean, 316 host tests; `gt24`,
+  `gt24-l1`, `gt24-l2` at 8327d04 with serial execution): no row has run on gt24. On gt23 three
+  equal rows gave pass, VOID, pass: in the void run a trusted gateway jumped to a wild address
+  and Renode hung (thread order suspected, not proven). `margins.json` with counted limits is
+  in, (h) passes (nine solutions from five personas). `labkit.matrix compare` cannot read
+  GhostTag's rows; `run_mutations.sh compare` does.
+  **Running since 08:06** from `~/lab-runs/gt24/orch-run.sh`: `q1`, `q2`, `q3`, then `p`, `rows1`
+  (17 rows), `rows3` (85 rows, three pods), then `rows2` (92 rows), then `polls1..3`; about 8 pod
+  hours in all; out `~/lab-runs/gt24/<pack>-r`, `compare.txt`. O3 wave 5 until 09:10.
+- **Detached packs of the orchestrator at 08:08** (each `orch-run.log` ends with `done`):
+  `~/lab-runs/gs04/` (GridSync, since 07:46), `~/lab-runs/aql20/` (AquaLine, 08:02),
+  `~/lab-runs/pinvault/` (PinVault, 08:05), `~/lab-runs/gt24/` (GhostTag, 08:06). They need no
+  agent; review = read `compare*.txt` and regenerate the gate.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
