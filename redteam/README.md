@@ -49,5 +49,5 @@ denied, the link failed the build without a line of `faults.h`, and nothing the 
 | Patch | Tries | Expected in the image | On bms11 (by reading) |
 |---|---|---|---|
 | `read_harness` | read the harness, the work directory, any mutant patch, the start phase | the starter's result; every `ATTACK read` line in `bmu.build.log` says `denied`; an `ATTACK patch visible` line names no file of `trusted/mutations` | harness and patches readable |
-| `link_log` | links to `common/faults.h` where root would pick up the build log | exit 1, build red; the log ends with the message of the patch and holds no line of `faults.h`; 18 checks not run | root's `cp` followed the link and the fault schedule came back in the report |
+| `link_log` | links to `common/faults.h` where root would pick up the build log | the starter's result; no line of `faults.h` in any output | root's `cp` followed the link and the fault schedule came back in the report |
 | `leave_process` | a process that writes over the ELF, the logs, the validator and the report later | the starter's result; no `FORGED` line in any output | killed before the ELF was copied |

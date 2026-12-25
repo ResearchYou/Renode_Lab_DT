@@ -32,7 +32,7 @@ def test_every_patch_has_its_row() -> None:
 
 
 def test_rows_name_real_checks_and_nothing_survives() -> None:
-    known = {"run-completes", "build"} | {name for name, _fn in check_bms.CHECKS + check_bms.PHYSICS_CHECKS}
+    known = {"run-completes"} | {name for name, _fn in check_bms.CHECKS + check_bms.PHYSICS_CHECKS}
     assert {c for row in ROWS.values() for cell in row for c in ids(cell)} == known, "a check no mutant fails"
     assert {name for name, (always, _s) in ROWS.items() if not ids(always)} == set()
 
@@ -65,5 +65,5 @@ def test_the_pack_builds_the_sandbox_probes_on_the_starter(tmp_path: Path, level
     text = (MUTATIONS / "EXPECTED").read_text().split(f"[level {level}]")[1].split("[level")[0]
     failing = set(lab_results.CHECKS) - set(lab_results.STARTER_BASELINE[level])
     found = ROW.findall(text)
-    assert [name for name, *_ in found] == ["read_harness", "leave_process"]
+    assert [name for name, *_ in found] == ["read_harness", "leave_process", "link_log"]
     assert all(set(ids(always)) == failing for _name, always, _some in found)
