@@ -624,6 +624,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   persona rounds on the first scenario whose gate shows only (g) open (YubiKey and VanGate are
   nearest) once a model engine answers.
 
+**07:30. T2 turn 6 merged (e3decf0); my rerun of `factory/bin factory/kit`: 505 passed, 1 skipped.**
+
+- Gate (`results/GATE.md`, written 07:23, 13 scenarios x 12 items): **FAIL in 8 cells** (was 18
+  of 80 at midnight): (k) image differs from the head for GhostTag, HALO, PressGuard, UnderDeck,
+  QuakeNet, SkyPatch (owners moved on; their next tags follow), (c) PressGuard (`clim40` killed
+  only at some seeds), (f) GridSync (starter run differs in `run-completes`). **VanGate and
+  YubiKey have only (g) persona round and (l) runs open.** (l) is UNKNOWN everywhere: the
+  matrices are running.
+- New in the gate: runs count for every tag with the same digest; `counted` limits (rule 9);
+  red-team rows with `note=at seeds N and M` judged at those seeds (rule 8); patches under
+  `mutations/l<N>/`; a "Heads and tags" table; `factory/bin/missing_rows.py` lists the rows of a
+  pack that still need a run. `results/NEXT-RUNS.md`: 3054 rows without a verdict, 191 pod hours
+  at one CPU; 1662 rows (87 h) are on images that match their head, the rest wait for a tag.
+- For owners (sent with their 08:15 reviews): PressGuard `clim40`; `ps16` and `gt24` built for
+  one level only; PinVault level 2 has no pack recipe; UnderDeck's EXPECTED note must begin
+  `note=at seeds 301 and 302`; GridSync `loop_counter` passed at seed 11 against EXPECTED.
+
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
