@@ -700,6 +700,16 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   margins). Decided: gain schedule may be tried; several drawn silences clear of judged windows
   instead of one (not an accepted gap); the soft loop is judged by cause. Wave 5 until 09:10;
   `~/lab-runs/o12/run.sh` (unchecked) starts only if all is green by 08:50.
+- 08:06: **B1 PinVault wave 4** (`pinvault/scenario` pushed, clean, 53 tests; `pv06-l1`, `pv06-l2`
+  at 66faac9): level 1: 16 of 40 mutants and 4 of 4 red-team rows stopped at both seeds on
+  `pv04-l1`; `answer_110ms` had passed because Zephyr's 110 ms busy wait takes 73 ms in Renode
+  (mutant fixed); all 97 rows must run again on `pv06-l1`. Level 2 (journal in two pages) is 20
+  typed lines, green on the twin only; a grader defect that could fail a correct solution in 3
+  of 1000 runs is fixed (do not judge `pv05-l2`). Decided: level 1 stays at 60 lines; level 2
+  merges with tamper and PIN change (about 130 lines, one idea: state that survives a power cut).
+  **Running since 08:05** from `~/lab-runs/pinvault/orch-run.sh`: `pv06-l1-1..3` (97 rows, three
+  pods) and `pv06-l2-first` (nine control rows); the other 44 level 2 rows are not started.
+  B1 wave 5 until 09:10.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
