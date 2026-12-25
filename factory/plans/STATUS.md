@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 04:40
+Last update: 2026-12-25 04:45
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -471,6 +471,31 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   second CPU and grows; with `--plain` and stdin held open UnderDeck needs one CPU and 0.77 GiB
   (93 s against 134 s). QuakeNet already runs that way: `--cpu 1 --mem 1500Mi` gives identical
   logs. The start line goes into the owners' next tags.
+
+
+**04:45. Storage: done on all three nodes.**
+
+| Node | Root before | Root now | /home now | Switch | Pods down |
+|---|---|---|---|---|---|
+| k8s-master | 85 % | 32 % | 29 % | 02:36 | API and registry 3 min |
+| k8s-worker2 | 79 % | 23 % | 41 % | 03:12 | 63 s |
+| k8s-worker1 | 70 % | 26 % | 20 % | 04:41 | 14 s |
+
+- On each node `/var/lib/containerd` is a bind mount of `/home/k8s-data/containerd` (line in
+  `/etc/fstab`; drop-in `containerd.service.d/10-storage-on-home.conf` refuses to start
+  containerd on an unmounted directory; SELinux equivalence rule for the new path). The kubelet
+  counts images against the 171 GB volume and cleans from 70 % down to 55 %.
+- Before each switch source and copy were compared entry for entry (456,339 / 452,349 / 299,448,
+  no difference); the old tree was deleted only after the node's pods were back. postgres on
+  worker1 logged a clean shutdown and start.
+- Backups stay on each node in `/home/k8s-data/backup-20261225/` (fstab, kubelet config, writable
+  layers of the owner's pods, on the master a copy of etcd): 650 MB on the master, 4 MB on the
+  workers. Kubelet config backup: `/var/lib/kubelet/config.yaml.bak-20261225`.
+- Both workers are open, avoid list empty, no hold, quota 16 CPU / 22Gi (limits 20 / 26Gi). My
+  scripts are removed from the nodes; the sudo password file is deleted from the relay.
+- Not moved, still on the root volumes: `/var/log` (5.5 GB each, journal capped at 4 GB), the
+  local-path volumes of the IDE pods (`/opt/local-path-provisioner`, under 200 MB), postgres data
+  (`/mnt/postgres-data` on worker1), etcd on the master (0.7 GB). None of them grows with lab use.
 
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)

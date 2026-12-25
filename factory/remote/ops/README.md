@@ -12,4 +12,4 @@ calls then wait instead of failing while the API server and the registry are awa
 file afterwards. For a worker, cordon it and list it in `/srv/lab/avoid-nodes` until its lab runs
 have ended.
 
-State on 2026-12-25: see `factory/plans/STATUS.md`, note "Storage".
+State on 2026-12-25: done on all three nodes (master 02:36, k8s-worker2 03:12, k8s-worker1 04:41); see `factory/plans/STATUS.md`, note "04:45. Storage".
