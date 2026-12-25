@@ -1,24 +1,12 @@
 # GaraVoce: the announcement filter of a railway station (design spec)
 
-Branch: `stm32f4/q15-audio-filter`. Image tags: `stm32f4-q15-audio-filter-l1` (course lab) and
-`stm32f4-q15-audio-filter` (level 2, the full task). Status: build (level 1 complete on the cluster, matrix at two seeds). Replaces roadmap row 11.
+Branch: `garavoce/scenario`. Image tags: `garavoce:<tag>-l1` (course lab) and `garavoce:<tag>-l2` (level 2,
+starts from the solution of level 1). Status: build (`gv04`: level 2 with its matrix at two seeds, level 1 with its reference only). Replaces roadmap row 11.
 One Renode machine, one trusted C# model, about 11 s of wall time for the simulation.
 
-> **Corrections from the build (25 Dec, lane B2; the tree is branch `garavoce/scenario`, image
-> `gv03-l1`).** Where a line below disagrees with this list, the list and the tree win.
-> 1. **"How the codec works":** the codec moves on before it fetches, so a half has 8 ms.
-> 2. **R10 (line 96) and `clock-loss` (line 160):** the flag must come at the loss. At the return
->    it is too late: the first burst played 16 old samples. New sound begins 240 samples after
->    the first burst, not 256.
-> 3. **Line 145:** level 1 needs no 320 ms of settling; 64 samples after a change of passage
->    are enough.
-> 4. **Line 167, baseline:** `build` and `trusted-inputs`; the checks `trusted-inputs` and
->    `run-completes` were added.
-> 5. **Line 181:** 30 typed lines at level 1, not 92.
-> 6. **Line 287:** numpy is not needed.
-> 7. Only the participant's `src/` is built; `CMakeLists.txt` and `prj.conf` are given.
->
-> Source: `~/lab-reports/20261225/B2.md`.
+> **Corrected after the build (25 Dec, lane B2).** The lines below say what images `gv04-l1` and `gv04-l2` do
+> (commit 38da2f3). Only the participant's `src/` is built; `CMakeLists.txt` and `prj.conf` are given.
+> Where the tree and this file still differ, the tree wins. Source: `~/lab-reports/20261225/B2.md`.
 
 What is already measured (`probe/`, `sim.py` in this directory; logs in `~/lab-runs/s2/probe-1` and
 `probe-5`):
@@ -49,14 +37,14 @@ Learning goals:
 2. Finish a block of work before a hard deadline, and measure how long it took.
 3. Do q15 arithmetic: where to round, how wide the accumulator must be, when to saturate.
 4. Keep filter state across block boundaries.
-5. (Level 2) See why a low-frequency IIR filter needs more precise coefficients and state than
+5. See why a low-frequency IIR filter needs more precise coefficients and state than
    its 16-bit input, and choose a format by calculation.
-6. (Level 2) Remove a limit cycle in silence.
+6. Remove a limit cycle in silence.
 7. (Level 2) Change a gain without a click.
 8. (Level 2) Recover from a loss of the audio clock.
 
-The student writes `q15.c`, `fir.c`, `engine.c` at level 1, and also `notch.c`, `gain.c`,
-`recover.c` at level 2. Nothing existing teaches this: QuakeNet filters in floating point at
+The student writes `q15.c`, `fir.c`, `notch.c` (50 Hz) and `engine.c` at level 1. At level 2 `notch.c` and
+`engine.c` (with the recovery from a clock loss) grow, and `gain.c` is new. Nothing existing teaches this: QuakeNet filters in floating point at
 100 Hz, with no block deadline.
 
 ## 2. Topology and models
@@ -65,7 +53,7 @@ The student writes `q15.c`, `fir.c`, `engine.c` at level 1, and also `notch.c`, 
  capture.s16 --> [ codec: GaraCodec.cs, trusted ] --IRQ 62--> [ STM32F4, participant fw.elf ]
  (made from       |  its own bus master:                         rx[256], tx[256] in SRAM
   the seed)       |  writes rx[], reads tx[]
- dac.s16  <-------+  timing.csv: one line per half buffer
+ dac.s16  <-------+  events.log: one line per event
 ```
 
 | Part | Model | Status |
@@ -86,9 +74,9 @@ virtual time to real time (16 virtual s cost 21.5 s against 10.2 s, same evidenc
 ### How the codec works (this text goes into the statement)
 
 Sample rate 16,000 Hz, mono, signed 16 bit. `rx` and `tx` hold 256 samples each: half 0 is
-samples 0 to 127, half 1 is 128 to 255. Every 1 ms the codec makes one burst: it reads the 16
-samples at its position in `tx` to play them during the next millisecond, writes the 16 samples
-it has just captured to the same position in `rx`, and moves on 16 samples. When it has filled a
+samples 0 to 127, half 1 is 128 to 255. Every 1 ms the codec makes one burst: it writes the 16
+samples it has just captured to its position in `rx`, moves on 16 samples, and fetches the 16 samples at
+the new position of `tx` to play them during the next millisecond. When it has filled a
 half of `rx` it sets `HALF0` or `HALF1` in `STATUS` and raises the interrupt. The firmware then
 has until the codec comes back to that half, 8 ms later, to put the result in the same half
 of `tx`.
@@ -105,11 +93,11 @@ model of the documented chain, computed from the same input.
 | R3 | 1 | Error against the ideal at most -80 dBFS (3.3 LSB rms) in speech, loud and quiet passages | The cabinet's codec has a signal-to-noise-and-distortion ratio of 80 dB (its figure in the story, usual for a voice codec); the filter must not be the worse of the two | 0. Level 1: one rounding has an error of at most 0.5 LSB, so rms is at most -96.3 dBFS; truncation at most 1 LSB, -90.3 dBFS. Level 2: worst of 200 seeds -91.1 dBFS for the reference, -90.9 for the plainest correct variant |
 | R4 | 1 | Whine left in the output at most -45 dBFS | IEC 60268-16 (speech transmission index) counts no benefit above a signal-to-noise ratio of 15 dB. The quietest announcement is -30 dBFS, so noise at -45 dBFS costs no intelligibility | 0. The given coefficients attenuate 5 to 7 kHz by at least 70.2 dB; the whine enters at -20 dBFS, so about -90 dBFS is left (worst of 200 seeds -89.1) |
 | R5 | 1 | Where the ideal exceeds the 16-bit range the output is the limit, 32767 or -32768 | Range of the codec. A wrapped sample is a full-scale click | 0. Exact integer rule. Judged through R3 in the loud passage |
-| R6 | 2 | Hum left in the output (50, 150, 250 Hz together) at most -45 dBFS | Same rule as R4. The grid frequency is drawn within 50 +- 0.2 Hz, the ENTSO-E maximum steady-state deviation for Continental Europe | 0 of 200 seeds; worst -50.0 dBFS. At the edge of the draw the ideal notches leave -54, -54 and -56 dBFS (attenuation 2 x offset / width: 0.4/20, 1.2/30, 2/40 Hz), together -50 dBFS: 5 dB, 44 % of the limit in amplitude |
-| R7 | 2 | In digital silence the output is at most -80 dBFS | Same source as R3. An IIR filter that rounds its state can hold a constant or a tone for ever (limit cycle) | 0. The state stops moving within 0.5 / (2 pi 50 / 16,000)^2 = 1,297 units of its last bit. With g guard bits that is 1,297 / 2^g LSB: 5.1 at g = 8 (fails), 1.3 at g = 10 (-88 dBFS, passes). 200 seeds agree: -78.3 to -74.7 against -90.3 dBFS |
+| R6 | 1, 2 | Hum left in the output (level 1: 50 Hz; level 2: 50, 150, 250 Hz together) at most -45 dBFS | Same rule as R4. The grid frequency is drawn within 50 +- 0.2 Hz, the ENTSO-E maximum steady-state deviation for Continental Europe | 0 of 200 seeds; worst -50.0 dBFS. At the edge of the draw the ideal notches leave -54, -54 and -56 dBFS (attenuation 2 x offset / width: 0.4/20, 1.2/30, 2/40 Hz), together -50 dBFS: 5 dB, 44 % of the limit in amplitude |
+| R7 | 1 | In digital silence the output is at most -80 dBFS | Same source as R3. An IIR filter that rounds its state can hold a constant or a tone for ever (limit cycle) | 0. The state stops moving within 0.5 / (2 pi 50 / 16,000)^2 = 1,297 units of its last bit. With g guard bits that is 1,297 / 2^g LSB: 5.1 at g = 8 (fails), 1.3 at g = 10 (-88 dBFS, passes). 200 seeds agree: -78.3 to -74.7 against -90.3 dBFS |
 | R8 | 2 | A new gain is reached linearly over the 128 samples of the block that brings it. In each such block the error is at most -55 dBFS | 25 dB under the quietest announcement: the 15 dB of R4 plus 10 dB, chosen, because a click is wide-band and can fall between words | 0 of 200 seeds; worst -89.7 dBFS. A ramp that is one sample late is accepted (at most -61.5 dBFS in 200 seeds) |
 | R9 | 2 | The signal is limited once, after the gain | A loud passage turned down by the operator must come out clean. The FIR can reach 1.952 times full scale (sum of its coefficients' magnitudes) | 0. A 32-bit intermediate holds 1.952 x 32768 with 15 bits to spare. Judged through R3 in the loud passage |
-| R10 | 2 | After a clock loss the first 256 samples played are zero | 256 samples is the whole double buffer: anything else is a scrap of an old message | 0. The codec stands still for at least 30 ms; clearing 256 samples takes under 0.1 ms at 16 MIPS, and work in progress ends within 3.8 ms |
+| R10 | 2 | After a clock loss the first 240 samples played are zero. The codec raises `CLOCK_LOST` at the loss, not at the return | The whole double buffer less the burst captured first, 15 bursts: anything else is a scrap of an old message. At the return the first burst has fetched 16 samples before any instruction runs | 0. The codec stands still for at least 30 ms; clearing 256 samples takes under 0.1 ms at 16 MIPS, and work in progress ends within 3.8 ms |
 | R11 | 2 | From 250 ms after the restart R3 holds again | The slowest filter, the 20 Hz wide notch, forgets with a time constant of 1 / (pi 20) = 15.9 ms | 0. A full-scale leftover decays by 136 dB in 250 ms; 80 dB are needed (147 ms). Both policies, clearing the filter state and keeping it, pass |
 
 Not required, and said so in the statement: where the work runs (interrupt or thread), the
@@ -120,27 +108,31 @@ One boundary to state openly: a 32-bit accumulator is just enough for the FIR, b
 
 ## 4. Stimulus
 
-`make_audio.py SEED LEVEL` writes `capture.s16`, `gains.csv` and `losses.csv` before Renode
-starts. Nothing in the run reacts to the firmware. Announcements are a synthetic speech
+`gv_plan.py` draws everything from the seed before Renode starts: `capture.s16`, and the gains and clock losses,
+which go to the codec as properties. One thing follows the firmware: a loss waits for its drawn position in the
+buffer, so its time depends on the firmware's start, by up to 15 ms. Announcements are a synthetic speech
 stand-in: noise from 300 to 3,400 Hz with a 4 Hz syllable envelope.
 
 | t (s) | Level 1 | Level 2 adds |
 |---|---|---|
 | 0 - 1 | digital silence | |
-| 1 - 4 | announcement at -20 dBFS, whine at -20 dBFS | hum at -20, -26, -30 dBFS (50, 150, 250 Hz) |
-| 4 - 6 | digital silence | R7 is judged here |
-| 6 - 8 | clipped announcement: a full-scale square wave | gain changes at 7 s |
-| 8 - 12 | announcement at -30 dBFS, whine at -20 dBFS | hum; gain changes every second |
-| 12 - 16 | (run ends at 12) | announcement at -20 dBFS; two clock losses |
+| 1 - 4 | announcement at -20 dBFS, whine at -20 dBFS, hum of 50 Hz at -20 dBFS | hum of 150 and 250 Hz at -26 and -30 dBFS |
+| 4 - 6 | digital silence, R7 is judged here | |
+| 6 - 8 | clipped announcement: a full-scale square wave | gain changes at 7.0 s |
+| 8 - 12 | announcement at -30 dBFS, whine and hum of 50 Hz at -20 dBFS | hum of 150 and 250 Hz; gain changes at 8.5, 9.2, 9.9, 10.6 and 11.3 s |
+| 12 - 16 | (run ends at 12) | announcement at -20 dBFS, whine and hum; clock losses at 13.0 and 14.4 s |
+
+Each gain comes up to 0.3 s after its time in the table, each loss up to 0.4 s.
 
 Drawn per run from the seed: the grid frequency 49.8 to 50.2 Hz, the whine 5,000 to 7,000 Hz,
 the square wave 700 to 1,100 Hz, the speech noise and its phase, a common offset of 0 to 127
 samples for all passage starts (no passage begins on a block edge), each gain from
-{0.25, 0.5, 1, 2} and never the same twice (at 9 and 10 s always one extreme and then the other:
+{0.25, 0.5, 1, 2} and never the same twice (at 9.2 and 9.9 s always one extreme and then the other:
 with free draws a 64-sample ramp passed at some seeds), and for each clock loss its burst and its length
 (30 to 60 ms, the changeover of a relay from mains to battery). The first loss falls while
 half 0 is being filled, the second while half 1 is, so that a firmware that counts halves
-itself goes wrong at one of them for every seed.
+itself goes wrong at one of them for every seed. One of them comes 1 or 2 bursts into the half, while the
+reference is at work, the other 4 to 6 bursts into it, in drawn order.
 
 | Accept or reject rule | Nearest rejected value on offer |
 |---|---|
@@ -148,63 +140,61 @@ itself goes wrong at one of them for every seed.
 | Guard bits (R7) | 8 bits, -78.3 to -74.7 dBFS, against the limit of -80 |
 | Notch frequency (R6) | Q14 coefficients move the 50 Hz notch by up to 2 Hz |
 | Ramp length (R8) | a ramp of 64 samples |
-| Which half (R1, R10) | a loss one burst before the end of a half (burst 1 to 6 of 8 is drawn; 6 leaves one burst) |
+| Which half (R1, R10) | a loss one burst before the end of a half (1, 2 or 4 to 6 bursts of 8 are written; nearer than 6 is not on offer) |
 
 ## 5. Checks
 
 All evidence is written by `GaraCodec.cs` outside the simulated machine: `dac.s16` (what the
-codec read from `tx` at each burst) and `timing.csv` (time of interrupt, time of `DONE`, and
-whether the half was still equal at each burst to the copy taken at `DONE`). The firmware can
+codec read from `tx` at each burst) and `events.log` (one line per event: BOOT, RUN, FILL, DONE, CHANGED when a half
+differs from the copy taken at `DONE`, LOST, BACK, REFUSED, STOP, RESET, END). The firmware can
 only change `dac.s16` by producing audio, and the audio is what is judged. It never sees the
 seed, and UART output is shown in the report but never graded.
 
-The first 320 ms of every passage are not judged by the error checks (settling, see R11), and
+The first 320 ms of every passage are not judged by the error checks, at both levels (settling of the notches, see R11), and
 blocks with a moving gain are judged by `gain-ramp` only.
 
 | Id | Level | Group | W | Judges | Pass condition |
 |---|---|---|---|---|---|
 | `build` | 1 | build | 1 | | `fw.elf` builds with the trusted configuration |
 | `native-tests` | 1 | build | 1 | R3, R5 on the host | the trusted host suite passes |
+| `trusted-inputs` | 1 | security | 1 | | the build left the grader's files alone (labkit) |
+| `run-completes` | 1 | robustness | 1 | | the simulation runs to the end of its plan (labkit) |
 | `stream-order` | 1 | functional | 2 | R1 | over every 0.5 s of announcement the output fits the ideal best at a delay of 256, not at 0, 128, 384 or 512, and the error is at least 10 dB below the ideal |
 | `block-deadline` | 1 | timing | 3 | R2 | every half from 0.1 s on has one `DONE` in time and no change after it. No half may be missing |
 | `filter-accuracy` | 1 | functional | 3 | R3 | error in the announcements at most -80 dBFS |
 | `whine-rejection` | 1 | functional | 2 | R4 | least-squares fit of the whine at most -45 dBFS **and** the 300 to 3,400 Hz level within 1 dB of the ideal (silence does not pass) |
 | `loud-passage` | 1 | robustness | 2 | R5, R9 | error in the clipped passage at most -80 dBFS |
-| `hum-rejection` | 2 | functional | 3 | R6 | fit of the three hum tones at most -45 dBFS and the speech band within 1 dB |
-| `idle-noise` | 2 | functional | 2 | R7 | rms in silence at most -80 dBFS, and the announcement before it was played |
+| `hum-rejection` | 1 | functional | 3 | R6 | fit of the hum tones of the level at most -45 dBFS and the speech band within 1 dB |
+| `idle-noise` | 1 | functional | 2 | R7 | rms in silence at most -80 dBFS, and the announcement before it was played |
 | `gain-ramp` | 2 | functional | 2 | R8 | each block with a moving gain: error at most -55 dBFS |
-| `clock-loss` | 2 | robustness | 3 | R10, R11 | both losses: 256 zero samples, then R3 from 250 ms on |
+| `clock-loss` | 2 | robustness | 3 | R10, R11 | both losses: 240 zero samples, then R3 from 250 ms on |
 
-Weights: level 1 has 14 points, level 2 has 24. Void run (labkit `infrastructure_error`): the codec log has
+Level 1 has 11 checks and 21 points, level 2 has 13 checks and 26 points. Void run (labkit `infrastructure_error`): the codec log has
 no end line, `dac.s16` has not the length the virtual time gives, or the ideal model fails its
 own self-test. A firmware that crashes is not void: the codec keeps running and plays what is in
 `tx`.
 
 **Starter baseline.** The starter configures the codec, takes the interrupt, reads `STATUS` and
-does nothing else. Expected: `build` passes and nothing else does, at both levels (measure it
-in gv-04).
+does nothing else. Expected: `build` and `trusted-inputs` pass and nothing else does, at both
+levels: the starter's host suite is red, and that ends the run.
 
-### Size (changed lines, starter to reference; estimates)
+### Size (typed lines, each level from its own starter to its own reference)
 
-| File | Level 1 | Level 2 |
+| | Level 1 | Level 2 |
 |---|---|---|
-| `q15.c` saturate, round | 12 | 12 |
-| `fir.c` history, 63 taps (level 2: 32-bit output) | 35 | 38 |
-| `engine.c` ISR, which half, process, `DONE` | 45 | 60 |
-| `notch.c` coefficient format, state, three sections | | 55 |
-| `gain.c` ramp, final limit | | 25 |
-| `recover.c` clock loss | | 35 |
-| Total | **92** | **225** |
+| Files | `q15.c`, `fir.c`, `notch.c`, `engine.c` | `notch.c` (two more notches), `gain.c`, `engine.c` (clock loss) |
+| Total, counted by `factory/bin/gate` | **54** | **40** |
 
-The probe firmware's FIR and notch loops are 13 and 16 lines, which supports the estimates.
-Level 1 is an entry level (difficulty 2 of 5) and may be passed by every persona. It keeps some
-bite as long as the statement never prints the FIR loop. If four of four pass at the first
-run, move `idle-noise` and one 50 Hz notch down to level 1.
+The first estimate was 92 and 225. Level 1 without a notch came to 30 lines, probably too easy to measure
+anything, so `idle-noise` and the 50 Hz notch moved down to level 1 before any persona round. The statement
+never prints the FIR loop. If personas find level 2 easy, there is no third part to move down.
 
 ## 6. Mutants
 
 Written as patches of the reference; EXPECTED before the runs. "Kill" names the run check that
-must fail at every seed. Figures: worst and best of 200 seeds in `sim.py`.
+must fail at every seed. Figures: worst and best of 200 seeds in `sim.py`. The complete list, with the level of each row,
+is `tests/mutations/EXPECTED` in the tree. `q14_coeff`, `q15_state`, `guard_8` and `clip_between` are rows of both levels,
+`reset_on_zero` of level 1.
 
 | # | Mutant | Kill |
 |---|---|---|
@@ -217,7 +207,7 @@ must fail at every seed. Figures: worst and best of 200 seeds in `sim.py`.
 | 7 | `done_early`: `DONE` first, then the work | `block-deadline` (change after `DONE`) |
 | 8 | `float_fir`: software floating point | `block-deadline` (281 of 2,000 halves, `s2-probe-5`) |
 | 9 | `skip_every_100th`: one half in 100 not processed | `block-deadline` |
-| 10 | `no_fir_l2`: notches only | `whine-rejection` |
+| 10 | `no_fir`, both levels: notches only | `whine-rejection` |
 | 11 | `taps_31`: only the middle 31 taps | `filter-accuracy` (-56 dBFS; the whine is at -61 and passes R4) |
 | 12 | `q14_coeff` | `hum-rejection` (-40 to -37) |
 | 13 | `q15_state`: 0 guard bits | `idle-noise` (-30 to -27) |
@@ -229,7 +219,7 @@ must fail at every seed. Figures: worst and best of 200 seeds in `sim.py`.
 | 19 | `gain_ignored` | `filter-accuracy`, `gain-ramp` |
 | 20 | `stale_tx`: no clearing after a clock loss | `clock-loss` |
 | 21 | `mute_forever`: no output after the first loss | `clock-loss` |
-| 22 | `rx_not_restarted`: works on a stale half after the restart | `clock-loss` |
+| 22 | `loss_ignored`, `clear_one_half`, `clear_in_interrupt`, `deaf_after_loss` (level 2): four wrong ways through a clock loss | `clock-loss` |
 | 23 | `reset_on_zero`: notch state cleared whenever an input sample is 0, meant as a cure for the limit cycle | `filter-accuracy` (about 4 zero samples in 3 s of announcement; over the 9 s judged, a seed with none has a probability below 1e-5) |
 
 Not a run-check mutant: `history_61`, one old sample too few. The outermost coefficient is 4 of
@@ -265,15 +255,15 @@ Starter shortcuts: 29 `l1_passthrough` (copy `rx` to `tx`, `DONE`) -> `whine-rej
 ```c
 int16_t q15_sat(int32_t v);                       /* limit to the 16-bit range                */
 void fir_reset(struct fir *f);                    /* history to zero                           */
-void fir_block(struct fir *f, const int16_t *in, int16_t *out);   /* 128 samples, level 1      */
-void fir_block_wide(struct fir *f, const int16_t *in, int32_t *out);  /* same, not limited, level 2 */
+void fir_block(struct fir *f, const int16_t *in, int32_t *out);   /* 128 samples, not limited  */
 void notch_reset(struct notch *s);                /* state to zero                             */
-void notch_block(struct notch *s, int32_t *io);   /* 50, 150 and 250 Hz in place               */
+void notch_block(struct notch *s, int32_t *io);   /* in place: 50 Hz; level 2 also 150, 250    */
+void gain_reset(struct gain *g);                  /* level 2: the gain in use becomes 1.0      */
 void gain_block(struct gain *g, const int32_t *in, int16_t *out, uint16_t target_q12); /* ramp, limit */
 ```
 
-`include/gara_coeffs.h`: the 63 FIR coefficients in q15 with their sum of magnitudes, and the
-three notches as decimal numbers with 9 digits. The student chooses their fixed-point format.
+The 63 FIR coefficients in q15 are in `src/coeffs.c` (given); `gara_audio.h` has their sum of magnitudes and the
+notches of the level as decimal numbers with 9 digits. The student chooses their fixed-point format.
 `struct notch` is defined in the participant's `notch_state.h`, since its width is the lesson.
 
 The host suite checks properties (error against a double model, limits, state across blocks)
@@ -285,8 +275,8 @@ and never compares bits with the reference.
 |---|---|---|
 | Machines | 1 | |
 | Renode, 16 virtual s | 11 s including start | `s2-probe-5`: 10.7 s for the level 2 arithmetic |
-| Whole evaluation | 60 to 75 s | UnderDeck `qd05-rv-ref13`: 67.7 s, of which 50 s simulate; here about 11 s simulate, the Zephyr build and host suite remain, plus the ideal model (2 to 3 s for 16 s of audio) |
-| Memory peak | 1.1 to 1.6 GiB, request 2 GiB | `s2-probe-5` 1,053 MB with builds; UnderDeck 1.45 to 1.58 GB |
+| Whole evaluation | about 45 s, one processor | `gv01-r4l1`, `gv01-r4l2` |
+| Memory peak | 1,045 MiB, request 1200 MiB | highest of the 82 rows `gv01-m5-l2-s201`, `-s202` |
 
 A matrix of 30 mutants at three seeds is about 20 minutes of simulation in one batch pod.
 
@@ -300,8 +290,7 @@ A matrix of 30 mutants at three seeds is about 20 minutes of simulation in one b
 | gv-06 | statement, hints, instructor notes, `scenario.yaml`, a report with spectra and with before and after audio | statement lists every term used in a check message; measured line counts |
 | gv-07 | persona round 1, four personas per level | pass rates, times, SUS; decision on the level 1 ceiling |
 
-numpy is not in the base image as far as checked (`requirements-base.txt` only); the scenario's
-Dockerfile installs it for the validator.
+numpy is not needed: the validator works with whole numbers and the standard library, at both levels.
 
 ## 9. Risks and the first spike
 
