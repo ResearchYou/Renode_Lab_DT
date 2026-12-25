@@ -3,7 +3,8 @@
 
     matrix.py [--seeds 3,8,14] [--level 1|2|3|4] [--jobs 3] [--out DIR] [--expected] TREE_OR_MUTANT...
 
-A name without a slash is a mutant (trusted/tests/mutations/<name>.patch on the reference),
+A name without a slash is a mutant (trusted/tests/mutations/<name>.patch on the reference), an
+accepted design (accepted/<name>.patch, must fail nothing),
 `starter` (the level's starter) or `redteam_<name>` (redteam/build.sh);
 `all` means every row of EXPECTED for the level. With --expected each row is compared with
 EXPECTED (exit 1 on a mismatch). A mutant that only native-suite fails is printed as
@@ -20,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import hostsim as hs
-from labkit.matrix import parse_expected
+from labkit.matrix import SOLUTION, parse_expected
 
 MUT = hs.TRUSTED / "tests/mutations"
 
@@ -29,7 +30,7 @@ def expected(level: int) -> dict[str, tuple[set[str], set[str]]]:
     """The rows of EXPECTED that say what must fail (labkit's format, factory/kit/README.md)."""
     want = parse_expected((MUT / "EXPECTED").read_text(), str(level))
     return {name: (set(e.always), set(e.sometimes)) for name, e in want.mutants.items()
-            if e.always and not name.startswith("redteam_board_")}  # those need the real registers and kernel
+            if (e.always or e.declared == SOLUTION) and not name.startswith("redteam_board_")}  # those need the real registers and kernel
 
 
 def named_tree(name: str, level: int, out: Path) -> Path:
@@ -96,7 +97,7 @@ def main() -> int:
             kind = ("KILLED" if run_always else "KILLED-BY-DIFFERENT-CHECKS" if by_run
                     else "NATIVE-ONLY" if "native-suite" in always else "SURVIVES")
             verdict = ""
-            if args.expected and exp.get(name):
+            if args.expected and name in exp:
                 a, s = exp[name]
                 ok = all(a <= x <= a | s for x in sets)
                 verdict = "MATCH" if ok else "MISMATCH"

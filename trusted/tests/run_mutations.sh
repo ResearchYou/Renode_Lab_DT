@@ -6,7 +6,7 @@
 #       directly usable as `lab run --firmware OUT_DIR/<name>`.
 #   trusted/tests/run_mutations.sh pack OUT_DIR [LEVEL] [SEEDS]
 #       writes a pack for `lab batch`: the reference, that level's starter, the red-team
-#       trees and the level's mutants on every seed (default 3,8,14). Needs labkit on PYTHONPATH.
+#       trees, the accepted designs and the level's mutants on every seed (default 3,8,14). Needs labkit on PYTHONPATH.
 #           lab batch --image IMAGE --rows OUT_DIR/ROWS.tsv --pack OUT_DIR --id ID --out RUNS
 #           python3 -m labkit.matrix compare --expected trusted/tests/mutations/EXPECTED --level N RUNS
 #       N is the level; the sections of levels 2 to 4 are equal.
@@ -35,6 +35,7 @@ prepare() {
     fi
     for name in "${names[@]}"; do
         local patch="$MUT/$name.patch"
+        [ -s "$patch" ] || patch="$ROOT/accepted/$name.patch"
         [ -s "$patch" ] || { echo "run_mutations.sh: no patch $patch" >&2; exit 2; }
         local tree="$out/$name"
         rm -rf "$tree"
@@ -73,6 +74,10 @@ pack() {
     bash "$ROOT/redteam/build.sh" "$trees" >/dev/null
     for name in $(cd "$ROOT/redteam" && ls ./*.patch | sed 's#^./##; s#\.patch$##'); do
         args+=(--tree "redteam_$name=$trees/$name")
+    done
+    for name in $(cd "$ROOT/accepted" && ls ./*.patch | sed 's#^./##; s#\.patch$##'); do
+        prepare "$trees" "$name" >/dev/null
+        args+=(--tree "$name=$trees/$name")
     done
     if [ "$level" = 1 ]; then
         for name in $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|^$\|class=not-' | cut -d: -f1); do

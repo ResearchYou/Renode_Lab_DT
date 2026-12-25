@@ -1,0 +1,61 @@
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -5,6 +5,9 @@
+ #include <stdint.h>
+ #include <string.h>
+ 
++/* What the last OUTPUT telegram of each channel (A, B) asked for. */
++static uint8_t sent_outputs[2];
++
+ void pg_scan_init(struct pg_scan *s, bool ch_b, uint32_t now_ms)
+ {
+     memset(s, 0, sizeof(*s));
+@@ -12,6 +15,7 @@
+     s->now_ms = now_ms;
+     s->next_xstate_ms = now_ms;
+     s->next_output_ms = now_ms;
++    sent_outputs[ch_b ? 1 : 0] = 0u;
+     s->next_status_ms = now_ms;
+     pg_sup_init(&s->sup, ch_b ? PG_CONN_IO_B : PG_CONN_IO_A, now_ms);
+     pg_inputs_init(&s->inputs);
+@@ -60,6 +64,12 @@
+     struct pg_stroke_in sin;
+     struct pg_stroke_out so;
+     uint16_t raw = s->last_inputs;
++    /* The OUTPUT telegram carries what the scan before this one decided: it is made ready between
++     * two scans, so every decision waits one scan (4 ms) more for its slot. */
++    const uint8_t ready_outputs = s->last_outputs;
++    const uint8_t ready_state = s->stroke.state;
++    /* The valve cannot follow a command that has not left yet: its 30 ms begin with the telegram. */
++    const bool valve_told = ((sent_outputs[s->ch_b ? 1 : 0] ^ s->last_outputs) & PG_OUT_VALVE_DOWN) == 0u;
+     bool reset_now;
+     bool reset_edge;
+     uint8_t outputs;
+@@ -105,10 +115,11 @@
+      * as usual (the gate model closes both switches at boot, so it is armed from the start). */
+     s->valve_armed = s->valve_armed || spool_bit(s, raw) ||
+                      (s->last_outputs & PG_OUT_VALVE_DOWN) != 0u;
+-    sin.valve_fault = s->valve_armed ? pg_valvemon_update(&s->valvemon,
+-                                                          (s->last_outputs & PG_OUT_VALVE_DOWN) != 0u,
+-                                                          spool_bit(s, raw), now_ms)
+-                                     : false;
++    if (s->valve_armed && valve_told) {
++        (void)pg_valvemon_update(&s->valvemon, (s->last_outputs & PG_OUT_VALVE_DOWN) != 0u,
++                                 spool_bit(s, raw), now_ms);
++    }
++    sin.valve_fault = s->valvemon.fault_latched;
+     sin.partner_fault = pg_crossmon_fault(&s->crossmon);
+     sin.reset_edge = reset_edge;
+ 
+@@ -151,8 +162,9 @@
+         struct pg_output po;
+ 
+         po.seq = s->out_seq++;
+-        po.outputs = outputs;
+-        po.ch_status = so.state;
++        po.outputs = ready_outputs;
++        po.ch_status = ready_state;
++        sent_outputs[s->ch_b ? 1 : 0] = ready_outputs;
+         pg_output_build(&po, s->ch_b ? PG_CONN_B_IO : PG_CONN_A_IO, out->output_pdu);
+     }
+     if (out->send_status) {
