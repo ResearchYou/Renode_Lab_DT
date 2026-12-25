@@ -44,7 +44,8 @@ random numbers) are still there. All of them run on simulated time, which is off
 | `loop_counter` | 1000 | 0 | `acquire` 100%, `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 100%, `request-rate` 100% |
 | `loop_counter`, ticks of true length | 1000 | 978 | `no-step` 2% |
 
-Before the fix, with ticks that lasted their true length in simulated time, `loop_counter` passed 978 of the same 1000 draws.
+Before the fix, with ticks that lasted their true length in simulated time, `loop_counter` passed 996 of the same 1000 draws. It loops eight times at the start and then once a second; a version that looped at
+every sample used up the processor budget in Renode and failed `run-completes`, which the twin cannot see.
 
 In Renode these trees run at seeds 11 and 12, where the twin says they fail.
 
