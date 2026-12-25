@@ -40,7 +40,7 @@ def test_every_check_has_a_row_and_the_reference_keeps_a_quarter_in_the_twin(tmp
     (run / "logs").symlink_to(tmp_path)
     (run / "results.json").write_text('{"passed": true, "run": {"seed": 9}}')
     (run / "renode.json").write_text('{"cpu_seconds": 200.0}')
-    done = subprocess.run([sys.executable, REPO / "reference/tools/write_margins.py", "--image", "bms:t", "--commit", "c", f"1={run}"],
+    done = subprocess.run([sys.executable, REPO / "trusted/tools/tests/write_margins.py", "--image", "bms:t", "--commit", "c", f"1={run}"],
                           capture_output=True, text=True, check=True)
     assert [row["worst"] for row in json.loads(done.stdout)["margins"]] == [row["worst"] for row in out]
 
