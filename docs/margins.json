@@ -11,7 +11,7 @@
    "sense": "max",
    "limit": 8192,
    "worst": 0,
-   "worst_draw": "seed 2",
+   "worst_draw": "seed 11",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 2, 11",
    "margin": 1.0
@@ -24,7 +24,7 @@
    "sense": "max",
    "limit": 49152,
    "worst": 33696,
-   "worst_draw": "seed 2",
+   "worst_draw": "seed 11",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 2, 11",
    "margin": 0.314
@@ -63,7 +63,7 @@
    "sense": "max",
    "limit": 4,
    "worst": 0,
-   "worst_draw": "seed 2",
+   "worst_draw": "seed 11",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 2, 11",
    "margin": 1.0
@@ -82,23 +82,6 @@
    "margin": 0.682
   }
  ],
- "counted": [
-  {
-   "check": "rollback",
-   "level": 1,
-   "quantity": "starts of the crashing v2",
-   "limit": 3,
-   "why": "the statement says the bootloader starts a trial at most 3 times; the count is kept by the given bootloader, so every update agent that leaves the slots alone during a trial has exactly 3",
-   "met_by": [
-    "reference",
-    "accepted/progress_every_8k",
-    "accepted/erase_at_first_block",
-    "accepted/size_checked_at_the_end",
-    "accepted/retry_1s"
-   ],
-   "independent": "none of these trees was written by somebody else: no persona has run this level yet"
-  }
- ],
  "not_numeric": [
   "build",
   "trusted-inputs",
@@ -109,5 +92,8 @@
   "downgrade-rejected",
   "truncated-rejected",
   "rollback"
- ]
+ ],
+ "not_numeric_because": {
+  "rollback": "at most 3 starts of a trial is a count of the given bootloader, which no level 1 firmware can change; the reference has 3. At level 2, where the bootloader is the task, it becomes a counted limit and needs five independent solutions"
+ }
 }

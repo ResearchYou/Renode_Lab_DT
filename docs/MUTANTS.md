@@ -7,8 +7,9 @@ Patches against `reference/firmware`; `trusted/mutations/EXPECTED` has what each
 mkdir PATCHES && cp trusted/mutations/*.patch redteam/*.patch accepted/*.patch PATCHES/
 python3 -m labkit.matrix prepare --reference reference/firmware --patches PATCHES \
     --setting s11:SP_SEED=11 --setting s47:SP_SEED=47 --out PACK --tree starter=firmware
+awk -F'\t' -v OFS='\t' '$1 == "reference@s11" {$1 = $1 "-again"; print}' PACK/ROWS.tsv > again.tsv && cat again.tsv >> PACK/ROWS.tsv
 touch PACK/base/CMakeLists.txt   # lab batch wants one; the station's build is in the grader
-lab batch --image renode-lab/skypatch:TAG --rows PACK/ROWS.tsv --pack PACK --id ID --out RUNS --cpu 1 --mem 1280Mi --parallel 3
+lab batch --image renode-lab/skypatch:TAG --rows PACK/ROWS.tsv --pack PACK --id ID --out RUNS --cpu 1 --mem 1536Mi --row-timeout 1700 --full-output --parallel 3
 python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1 RUNS
 ```
 
@@ -50,3 +51,6 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1
 `forged-rejected` for `erase_twice` was a fault of the grader: a refusal of an old offer left the station after the commit of another
 image and was taken for a refusal with a trial. A right firmware could have met it too. It is mended after these runs.
 For `counter_minus_one` the row in EXPECTED was widened. The other rows, the starter on a finished image and the second setting have not run.
+
+The two reference runs had one and two processors: the logs that are graded are the same byte for byte. The console of station 2 is not: after
+its power cut the bootloader's own clock starts up to 0.5 ms apart. Rows take 171 to 414 s.
