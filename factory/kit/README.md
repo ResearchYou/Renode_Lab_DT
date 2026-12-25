@@ -160,7 +160,9 @@ uds_open: always=uds-security sometimes=-
 - `always=` lists the checks that fail at every setting (seed, phase), `sometimes=` those that
   may fail at some; `-` means none. Any other failed check is a mismatch.
 - `class=` is `equivalent`, `not-required` or `not-applicable`, for a mutant nothing is meant
-  to kill. `note=` takes the rest of the line and comes last. `#` starts a comment.
+  to kill, or `host-only`, for one the graded host suite kills at every setting and no run can
+  show. `host-only` needs ids of the `host-suite:` line in `always=` and a `note=` that says why
+  no run shows it; it excuses no survivor. `note=` takes the rest of the line and comes last. `#` starts a comment.
 - `host-suite:` names the checks that come from tests compiled for the host.
 - Lines before the first `[level N]` apply to every level; with sections, pass `--level N`.
 
@@ -169,7 +171,7 @@ uds_open: always=uds-security sometimes=-
 | `killed-by-run-check` | At every setting a required check outside the host suite fails. |
 | `host-suite-only` | Fails at every setting, but at some only through the host suite or a stopped build. |
 | `survives` | Passes at one setting or more, and has no `class=`. A grader defect until explained. |
-| `equivalent`, `not-required`, `not-applicable` | As declared, and the runs do not contradict it. |
+| `equivalent`, `not-required`, `not-applicable`, `host-only` | As declared, and the runs do not contradict it. |
 | `mismatch` | Differs from EXPECTED, did not build, was not run at some setting, or a run gave no verdict. |
 
 The exit code is 0 only without `mismatch`, `survives` and `PROBLEM` lines (a failing

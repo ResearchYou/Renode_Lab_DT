@@ -7,6 +7,7 @@ section "Gate before a persona round".
 
 from __future__ import annotations
 
+import re
 from typing import Any, Callable, NamedTuple
 
 import scenario_registry as reg
@@ -14,8 +15,10 @@ import scenario_registry as reg
 MAX_TYPED_LINES = 250
 MIN_MARGIN = 0.25
 MARGIN_TOLERANCE = 0.005
+MAX_HOST_ONLY = 0.30  # share of a level's mutants that only the host suite kills
 KIT_WITH_VOID_RUNS = (1, 2, 0)
-PASS, FAIL, UNKNOWN = "PASS", "FAIL", "UNKNOWN"
+# WARN: the item holds, and somebody should look at it. Nothing waits for it.
+PASS, WARN, FAIL, UNKNOWN = "PASS", "WARN", "FAIL", "UNKNOWN"
 
 
 class Part(NamedTuple):
@@ -56,7 +59,7 @@ def by_level(parts: list[Part]) -> tuple[str, str, str, tuple[Part, ...]]:
 
 def named(rows: list[dict[str, Any]], limit: int = 6) -> str:
     words = [f"{('L' + r['level'] + ' ') if r['level'] else ''}{r['name']} ({r['verdict']}"
-             f"{', class ' + r['class'] if r['class'] else ''})" for r in rows]
+             f"{', class ' + r['class'] if r['class'] else ''}{': ' + r['problem'] if r.get('problem') else ''})" for r in rows]
     return ", ".join(words[:limit]) + (f" and {len(words) - limit} more" if len(words) > limit else "")
 
 
@@ -73,7 +76,7 @@ def size(entry: dict[str, Any]) -> tuple[str, str, str, tuple[Part, ...]]:
 
 
 def worst(statuses: list[str]) -> str:
-    return next((s for s in (FAIL, UNKNOWN) if s in statuses), PASS)
+    return next((s for s in (FAIL, UNKNOWN, WARN) if s in statuses), PASS)
 
 
 def evidence_table(entry: dict[str, Any]) -> tuple[str, str]:
@@ -93,7 +96,25 @@ def mutants(entry: dict[str, Any]) -> tuple[str, str, str, tuple[Part, ...]]:
     return by_level([Part(level, *level_mutants(entry["mutants"], level)) for level in levels])
 
 
+def host_only_share(facts: dict[str, Any], level: str | None) -> tuple[int, int]:
+    """(rows only the host suite kills, all applicable rows) of a level."""
+    counted = [n for key, n in facts.get("counts", {}).items() if level is None or key in ("all", level)]
+    return (sum(n.get("host_only", 0) for n in counted),
+            sum(number for n in counted for verdict, number in n.items() if verdict != "not_applicable"))
+
+
 def level_mutants(facts: dict[str, Any], level: str | None) -> tuple[str, str]:
+    status, words = predicted_kills(facts, level)
+    host, rows = host_only_share(facts, level)
+    if not host or level is not None and not facts.get("covers", {}).get(level, True):
+        return status, words
+    share = f"{host} of {rows} rows are host-only ({host / rows:.0%})"
+    if host <= MAX_HOST_ONLY * rows:
+        return status, f"{words}; {share}"
+    return worst([status, WARN]), f"{words}; WARN: {share}, over {MAX_HOST_ONLY:.0%}"
+
+
+def predicted_kills(facts: dict[str, Any], level: str | None) -> tuple[str, str]:
     def here(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [r for r in rows if level is None or r["level"] in (None, level)]
 
@@ -247,6 +268,23 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
 
 
 def margins(entry: dict[str, Any]) -> tuple[str, str]:
+    """The margins, when runs of an image of this scenario gave them; anything else is named and UNKNOWN."""
+    status, words = margin_values(entry)
+    doc = entry["margins"]["doc"]
+    if not isinstance(doc, dict):
+        return status, words
+    source = doc.get("image")
+    named = source if isinstance(source, list) else [source]
+    ours = re.compile(rf"(?:[\w.:-]+/)*{re.escape(entry['image'])}:([\w][\w.-]*)")
+    tags = [match[1] for text in named if (match := ours.fullmatch(str(text)))]
+    if not named or len(tags) != len(named):
+        return UNKNOWN, (f"measured on {source or 'nothing the file names'}, which is no image tag of {entry['image']}; "
+                         f"the numbers are no verdict on the image ({words})")
+    other = "" if set(tags) <= set((entry.get("images") or {}).values()) else ", not the judged tag"
+    return status, f"measured on {', '.join(tags)}{other}; {words}"
+
+
+def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     """Recompute every margin of margins.json: the file's own number is only compared."""
     facts = entry["margins"]
     if not facts["file"]:
@@ -338,6 +376,8 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             open_.append(f"runs without a row in EXPECTED: {some(matrix['without_row'])}")
         done = (f"{image['tag']} {short(image['digest'])}: reference passed {reference['passed']}, starter failed {starter['failed']}, "
                 f"{matrix['judged']} of {matrix['expected']} mutants judged")
+        if matrix.get("from_siblings"):
+            done += f" ({matrix['from_siblings']})"
         if matrix["like_starter"]:
             done += f" (exactly the starter's results, check in the log that their firmware ran: {some(matrix['like_starter'])})"
         return (FAIL if bad else UNKNOWN if open_ else PASS), "; ".join([done, *bad, *open_])

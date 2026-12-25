@@ -47,7 +47,7 @@ GOOD = {
     "trusted/mutations/EXPECTED": "# mutants\nsplit_one: always=landing sometimes=-\n",
     "trusted/mutations/split_one.patch": "--- a\n+++ b\n+#if defined(__arm__)\n",
     "docs/margins.json": json.dumps({
-        "schema": "lab.margins/1", "not_numeric": ["native-tests", "takeoff", "trusted-inputs", "run-completes"],
+        "schema": "lab.margins/1", "image": "demo:d2", "not_numeric": ["native-tests", "takeoff", "trusted-inputs", "run-completes"],
         "margins": [{"check": "landing", "quantity": "sink", "unit": "m/s", "sense": "max", "limit": 0.8,
                      "worst": 0.5, "draws": 40, "margin": 0.375}]}),
 }
@@ -99,7 +99,8 @@ class Lab:
     def batch(self, name: str, rows: dict[str, list[str] | None], tag: str = "d2", digest: str = D1, pod: str = "",
               **extra: object) -> None:
         """Rows as label -> failed checks, ``None`` for a row that has no verdict."""
-        write(self.root / name, {"ROWS.tsv": "# label\ttree\tenvironment\n" + "".join(f"{r}\tbase\t\n" for r in rows)})
+        env = str(extra.pop("env", ""))
+        write(self.root / name, {"ROWS.tsv": "# label\ttree\tenvironment\n" + "".join(f"{r}\tbase\t{env}\n" for r in rows)})
         out = f"{name}/{pod}" if pod else name
         self.metrics(out, tag, digest, cmd="python3 /lab-pack/.lab-batch/runner.py --rows /lab-pack/.lab-batch/1.tsv", **extra)
         if extra.get("status", "completed") != "completed":
@@ -326,6 +327,61 @@ def test_expected_without_suffix_is_the_other_level(world) -> None:
 def test_a_removed_arm_line_is_no_split_mutant(world) -> None:
     entry = world({"trusted/mutations/split_one.patch": "--- a\n+++ b\n-#if defined(__arm__)\n"})
     assert items(entry)["d"].status == "UNKNOWN"
+
+
+HOST_ROW = "split_one: always=native-tests sometimes=- class=host-only note=no run offers the value\n"
+ARM_PATCH = GOOD["trusted/mutations/split_one.patch"]
+C_PATCH = "--- a/x.c\n+++ b/x.c\n@@ -1 +1 @@\n-int a = 1;\n+int a = 2;\n"
+KILLED = "".join(f"k{n}: always=landing sometimes=-\n" for n in range(9))
+
+
+@pytest.mark.parametrize("line, patch, more, status, words", [
+    (HOST_ROW, C_PATCH, KILLED, "PASS", "1 of 10 rows are host-only (10%)"),
+    (HOST_ROW, C_PATCH, "k: always=landing sometimes=-\n", "WARN", "WARN: 1 of 2 rows are host-only (50%), over 30%"),
+    (HOST_ROW, C_PATCH.replace("+int a = 2;", "+#if defined(__arm__)\n+int a = 2;\n+#else\n+int a = 1;\n+#endif"), KILLED,
+     "FAIL", "only code under __arm__"),
+    (HOST_ROW.replace("always=native-tests", "always=-"), C_PATCH, KILLED, "FAIL", "survives, class host_only"),
+    (HOST_ROW.replace("always=native-tests sometimes=-", "always=- sometimes=native-tests"), C_PATCH, KILLED, "FAIL", "no graded host suite"),
+    (HOST_ROW.replace("native-tests", "native-tests,landing"), C_PATCH, KILLED, "FAIL", "names a run check"),
+    (HOST_ROW.partition(" note=")[0] + "\n", C_PATCH, KILLED, "UNKNOWN", "needs a note="),
+    (HOST_ROW.partition(" class=")[0] + "\n", C_PATCH, KILLED, "FAIL", "split_one (host_only)"),
+])
+def test_gate_host_only_rows(world, line: str, patch: str, more: str, status: str, words: str) -> None:
+    item = items(world({"trusted/mutations/EXPECTED": "host-suite: native-tests\n" + line + more,
+                        "trusted/mutations/split_one.patch": patch}))["c"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+def test_a_host_suite_that_is_no_check_kills_nothing(world) -> None:
+    entry = world({"trusted/mutations/EXPECTED": "m: always=build sometimes=- class=host-only note=x\n", "trusted/mutations/split_one.patch": None,
+                   "scenario.yaml": manifest(checks=[*CHECKS, "build"])})
+    assert "no graded host suite" in items(entry)["c"].evidence
+
+
+@pytest.mark.parametrize("body, only", [
+    ("+#ifdef __arm__\n+  x = 1; /* wrong\n+  on the target */\n+#endif\n", True),
+    ("+#if defined(__arm__) && FOO\n+  x = 1;\n+#endif\n", True),
+    ("-  y = 1;\n+#ifndef __arm__\n+  y = 1;\n+#else\n+  y = 2;\n+#endif\n", True),
+    ("-  y = 1;\n+#if !defined(__arm__)\n+  y = 1; // as before\n+#endif\n", True),
+    ("-  y = 1;\n+#if defined(__arm__)\n+  y = 2;\n+#endif\n", False),  # the host lost a line
+    ("+#ifdef __arm__\n+  x = 1;\n+#endif\n+  z = 1;\n", False),
+    ("+#ifdef FOO\n+  x = 1;\n+#endif\n", False),
+    ("+#ifdef __arm__\n+#if FOO\n+  x = 1;\n+#endif\n+#endif\n", True),
+])
+def test_a_patch_the_host_compiler_does_not_see(body: str, only: bool) -> None:
+    assert reg.arm_only("diff --git a/x.c b/x.c\n--- a/x.c\n+++ b/x.c\n@@ -1,2 +1,9 @@ int f(void)\n   before();\n" + body + "   after();\n") is only
+
+
+def test_a_folder_of_mutants_per_level(world) -> None:
+    """QuakeNet: tests/mutations and tests/mutations_l2, a starter per Dockerfile stage, reference/<name>_l2."""
+    docker = ("ARG QN_LEVEL=1\nFROM x/renode-lab/base:z AS common\nFROM common AS level-1\nCOPY firmware/ /workspace/firmware_seed/\n"
+              "FROM common AS level-2\nCOPY reference/firmware/ /workspace/firmware_seed/\nFROM level-${QN_LEVEL}\n")
+    entry = world({"docker/Dockerfile": docker, "scenario.yaml": manifest(levels={1: {}, 2: {}}),
+                   "reference/firmware_l2/main.c": "int main(void) { return 0; }\n" + "\n".join(LINES[:50]),
+                   "trusted/mutations_l2/EXPECTED": "late: always=- sometimes=-\n", "trusted/mutations_l2/late.patch": C_PATCH},
+                  images={1: "d2", 2: "d2-l2"})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [(20, "reference/firmware"), (30, "reference/firmware_l2")]
+    assert [(p.level, p.status) for p in items(entry)["c"].parts] == [("1", "PASS"), ("2", "FAIL")]
 
 
 # ---- evidence table, void runs, baseline
@@ -677,7 +733,20 @@ def test_checks_of_one_level_are_known_ids(world) -> None:
 
 def test_why_labkit_cannot_compare_is_said(world) -> None:
     entry = world({"trusted/mutations/EXPECTED": "split_one: always=native-tests sometimes=- class=equivalent\n"})
-    assert items(entry)["c"].status == "PASS" and "labkit.matrix cannot compare" in items(entry)["c"].evidence
+    assert items(entry)["c"].status == "WARN" and "labkit.matrix cannot compare" in items(entry)["c"].evidence
+
+
+@pytest.mark.parametrize("image, status, words", [
+    ("h:5000/renode-lab/demo:d2", "PASS", "measured on d2;"),
+    (["demo:d1", "demo:d2"], "PASS", "measured on d1, d2, not the judged tag;"),
+    ("none: native flights with trusted/hostfly", "UNKNOWN", "measured on none: native flights"),
+    ("other:d2", "UNKNOWN", "no image tag of demo"),
+    (None, "UNKNOWN", "nothing the file names"),
+])
+def test_margins_count_when_an_image_gave_them(world, image: object, status: str, words: str) -> None:
+    doc = json.loads(GOOD["docs/margins.json"]) | {"image": image}
+    item = items(world({"docs/margins.json": json.dumps(doc)}))["h"]
+    assert item.status == status and words in item.evidence
 
 
 def test_margins_in_prose_are_pointed_at(world) -> None:
@@ -718,13 +787,26 @@ def test_an_image_of_unknown_sources_is_unknown(world, record: dict, words: str)
     assert item.status == "UNKNOWN" and words in item.evidence
 
 
+def test_the_callers_word_for_an_unpacked_archive(world) -> None:
+    item = items(world(disk=lambda lab, tree: lab.build("b", revision=head(tree)[:7], dirty=None)))["k"]
+    assert item.status == "PASS" and "as the caller of lab build said" in item.evidence
+
+
+def test_the_record_lab_build_keeps(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        line = {"command": "build", "ok": True, "image": "h/renode-lab/demo:d2", "digest": D1, "revision": head(tree), "dirty": False}
+        write(lab.root / "_builds", {"demo-d2-20261225T000000Z.json": json.dumps(line)})
+    assert items(world(disk=disk))["k"].status == "PASS"
+
+
 @pytest.mark.parametrize("change, status", [
     ({}, "PASS"), ({".git-credentials": "never read"}, "PASS"), ({"trusted/validate.py": "changed\n"}, "FAIL"),
 ])
 def test_the_source_copy_beside_the_log_names_the_commit(world, change: dict, status: str) -> None:
     def disk(lab: Lab, tree: Path) -> None:
-        write(lab.root / "b/src", {k: v for k, v in {**GOOD, **copied, **change}.items()})
-        os.utime(lab.root / "b/src", (1, 1))
+        copy = lab.root / "b" / ("src-demo" if change else "src")  # several scenarios may share a directory
+        write(copy, {**GOOD, **copied, **change})
+        os.utime(copy, (1, 1))
         lab.build("b")
     copied = {"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /t/\n"}
     entry = world(copied, disk=disk)
@@ -812,3 +894,27 @@ def test_a_refused_build_is_the_verdict_of_a_build_row(world) -> None:
             write(lab.root / "d2/mx/output/batch" / label, {"results.json": result(["landing"], build={"ok": False})})
     assert on_image(world, refused, files=files).status == "PASS"
     assert "it was built" in on_image(world, files=files).evidence
+
+
+def test_rows_that_set_another_level_count_for_that_level(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        for tag, digest in (("d2", D1), ("d2-l2", D2)):
+            lab.build(tag, tag, digest, revision=head(tree), dirty=False)
+        lab.batch("all/one", {"split_one@s1": ["landing"], "starter@s1": ["landing"]}, env="SEED=1 LAB_LEVEL=1")
+        lab.batch("all/two", {"later@s1": ["landing"], "starter@s1": ["takeoff"]}, env="LAB_LEVEL=2 SEED=1")
+    expected = "[level 1]\nsplit_one: always=landing sometimes=-\n[level 2]\nlater: always=landing sometimes=-\n"
+    first, second = world({"trusted/mutations/EXPECTED": expected}, images={1: "d2", 2: "d2-l2"}, disk=disk)["on_disk"]
+    assert (first["matrix"]["judged"], first["matrix"]["without_row"], first["starter"]["failed"]) == (1, [], 1)
+    assert (second["matrix"]["judged"], second["starter"]["failed"]) == (1, 0)
+    assert second["matrix"]["from_siblings"] == "2 rows ran on d2 set to level 2"
+
+
+def test_a_level_without_an_image_is_still_a_level(world) -> None:
+    entry = world(LEVELS, images={1: None, 2: "d2"})
+    assert [s["level"] for s in entry["size"]] == ["1", "2"] and entry["images"] == {"2": "d2"}
+
+
+@pytest.mark.parametrize("label, role", [("reference@p0", "reference"), ("ref-s3", "reference"), ("starter@l4s1", "starter"),
+                                         ("starter_early_end@s3", ""), ("ref_plus_b1@p0", ""), ("reference_twin@p0", "")])
+def test_the_role_of_a_batch_row(label: str, role: str) -> None:
+    assert lab_runs.role_of_row(label) == role
