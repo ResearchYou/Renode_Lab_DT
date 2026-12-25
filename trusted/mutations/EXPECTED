@@ -71,6 +71,11 @@ only_precharge_no_flag: always=precharge sometimes=-
 only_status_soc: always=status-report sometimes=-
 silent_after_f4: always=measure-rate,comms-loss,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=-
 #
+# -- ends the run early: from 24 s on it sends SNAPSHOT without a pause. Predicted by reading, not by the
+# twin (which has no processor time): the processor budget is used up or a CMU goes silent. A run
+# that comes to its end all the same is judged and fails measure-rate and more; it never passes.
+early_end_flood: always=run-completes sometimes=-
+#
 # -- known survivors: the stimulus does not offer the value (docs/INSTRUCTOR.md, "What no run offers")
 near_balance_5mv: always=- sometimes=-
 near_open_current_52a: always=- sometimes=-
