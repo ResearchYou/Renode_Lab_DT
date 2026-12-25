@@ -9,6 +9,7 @@ driver.log, one line per event, t in virtual microseconds:
   DRV t= CUT st= reason=download|commit|trial
   DRV t= BOOT st= slot= image= active= pending= trial= attempts= counter= id= progress=
   DRV t= ERASE st= sector=
+  DRV t= VERIFY st= slot=                     the given ota_verify_mem was entered for this slot
   DRV t= SESSION st= id= slot= blank=         first GET of offset 0 of a transfer
   DRV t= GET st= id= off= jid= jprogress=     what the journal said when a GET arrived
   DRV t= JOURNAL st= at=RESULT|CONFIRMED id= code= active= ...
@@ -30,7 +31,7 @@ FLASH_CR = 0x40023C10
 STRT, SER, MER = 0x10000, 0x2, 0x4
 JOURNAL, PAGE, RECORD = 0x08004000, 0x4000, 32
 state = {"cut_a": False, "cut_b": None, "cut_c": None, "done_b": False, "done_c": False, "bad_boot": False,
-         "back": False, "minus": set(), "erasing": {}, "last_get": {}, "now": 0}
+         "back": False, "minus": set(), "erasing": {}, "last_get": {}, "now": 0, "build": {}}
 sha = SHA256.Create()
 
 
@@ -84,7 +85,18 @@ def on_boot(st, slot):
         machine = MACHINES[st]
         if (machine["sysbus"].ReadDoubleWord(SLOTS[slot] + 0x404) & 0xFFFFFFFE) != address:
             return  # the same address inside another image of this slot
-        write(now_us(machine), "BOOT st=%d slot=%d image=%s %s" % (st, slot, image_in(st, slot), journal(st)))
+        image = image_in(st, slot)
+        state["build"][st] = "bad" if image == "v2-bad" else "ab"[slot]
+        write(now_us(machine), "BOOT st=%d slot=%d image=%s %s" % (st, slot, image, journal(st)))
+    return hook
+
+
+def on_verify(st):
+    def hook(cpu, address):
+        if C.VERIFY[state["build"].get(st, "a")] == address:  # else: other code of another build
+            base = cpu.GetRegister(0).RawValue
+            slot = [s for s in SLOTS if SLOTS[s] == base]
+            write(now_us(MACHINES[st]), "VERIFY st=%d slot=%d" % (st, slot[0] if slot else 9))
     return hook
 
 
@@ -156,6 +168,8 @@ def setup(monitor, path):
                                             on_flash_control(st))
         for slot, address in C.ENTRIES:
             machine["sysbus.cpu"].AddHook(address, on_boot(st, slot))
+        for address in sorted(set(C.VERIFY.values())):
+            machine["sysbus.cpu"].AddHook(address, on_verify(st))
 
 
 def _run(us):

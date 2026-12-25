@@ -29,7 +29,6 @@
  * power in the download, B is attacked with a forged image and loses power in its trial boot, C
  * loses power right after RESULT code 0. */
 #define SP_DRAW_ADDR (SP_PLAN_TABLE_ADDR + 0x400u)
-#define SP_DRAW_WORDS 13u
 #define SP_DRAW_MAGIC 0x44524157u
 struct sp_draw {
     uint32_t magic;
@@ -41,6 +40,7 @@ struct sp_draw {
     uint32_t id_truncated;
     uint32_t id_minus_one;
     uint32_t truncated_size; /* bytes offered and served of the truncated image */
+    uint32_t lost_get;       /* this GET of every station, counted from 1, gets no answer */
 };
 
 #define SP_PLAN_IMG_V1_A 0u

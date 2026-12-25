@@ -16,13 +16,13 @@ SYSTICK_HZ = 168_000_000
 QUANTUM_S = 0.0005
 TOTAL_S = 135.0
 IMAGE_SIZE = 32768
-BIG_IMAGE_SIZE = IMAGE_SIZE + 1024  # v2-bad, and the image the truncated one is cut from
 GATEWAY_IMAGES = ("v1-a", "v1-b", "v2-a", "v2-b", "v2-bad")
 RAIDER_IMAGES = ("forged", "truncated", "v0-a", "v1-a")
 IMAGE_BASE, IMAGE_STRIDE = 0x08080000, 0x10000
 PLAN_ADDR, DRAW_ADDR, DRAW_MAGIC = 0x080E0000, 0x080E0400, 0x44524157
 ROLE_ADDR = 0x080FC000
-OFFER_START_MS, OFFER_PERIOD_MS = 1000, 4000
+OFFER_START_MS, OFFER_PERIOD_MS, OFFERS = 1000, 4000, 30
+WRONG_SLOT_MS = 12000  # v2 built for slot A, offered to station C while it runs from slot A
 # The platform file gives the F407 more memory than it has. Every byte a station can use as RAM is
 # filled at a power cut; the external memory bank, which the board does not have, is taken away.
 STATION_RAM = ((0x20000000, 256 * 1024), (0x10000000, 64 * 1024))
@@ -43,6 +43,7 @@ class Draw:
     cut_a_pct: int  # station A: at the first GET at or past this share of the image
     cut_b_ms: int   # station B: after its first HELLO as v2
     cut_c_ms: int   # station C: after its RESULT code 0
+    lost_get: int   # the GET of every station that gets no answer
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -53,7 +54,7 @@ def draw(seed: int) -> Draw:
     a, b, c = rng.sample((1, 2, 3), 3)
     ids = rng.sample(range(1, 255), len(GATEWAY_IMAGES) + 3)
     return Draw(seed, a, b, c, tuple(ids[:5]), ids[5], ids[6], ids[7],
-                rng.randint(35, 85), rng.randint(0, 500), rng.randint(2, 30))
+                rng.randint(35, 85), rng.randint(0, 500), rng.randint(2, 30), rng.randint(5, 20))
 
 
 def words(address: int, values: list[int]) -> list[str]:
@@ -61,17 +62,17 @@ def words(address: int, values: list[int]) -> list[str]:
 
 
 def draw_words(d: Draw) -> list[str]:
-    return words(DRAW_ADDR, [DRAW_MAGIC, d.a, d.b, d.c, *d.wire, d.id_downgrade, d.id_truncated, d.id_minus_one, IMAGE_SIZE])
+    return words(DRAW_ADDR, [DRAW_MAGIC, d.a, d.b, d.c, *d.wire, d.id_downgrade, d.id_truncated, d.id_minus_one, IMAGE_SIZE, d.lost_get])
 
 
 def plan_words(d: Draw) -> list[str]:
     """v2 for everybody every 4 s; the crashing build for station B once it has confirmed v2."""
-    times = list(range(OFFER_START_MS, int(TOTAL_S * 1000), OFFER_PERIOD_MS))[:31]
-    entries = [(t, 0, 3) for t in times] + [(60000, d.b, 4)]
+    times = list(range(OFFER_START_MS, int(TOTAL_S * 1000), OFFER_PERIOD_MS))[:OFFERS]
+    entries = [(t, 0, 3) for t in times] + [(WRONG_SLOT_MS, d.c, 2), (60000, d.b, 4)]
     return words(PLAN_ADDR, [len(entries), *(value for entry in entries for value in entry)])
 
 
-def write_config(out: Path, d: Draw, images: Path) -> None:
+def write_config(out: Path, d: Draw, images: Path, verify: dict[str, int]) -> None:
     """The witness's constants (sp_witness.py), read by IronPython as a module."""
     names, entries = {}, set()
     for path in sorted(images.glob("*.bin")):
@@ -86,14 +87,16 @@ def write_config(out: Path, d: Draw, images: Path) -> None:
              f"IMAGE_SIZE = {IMAGE_SIZE}", f"CUT_A_PCT = {d.cut_a_pct}", f"CUT_B_US = {d.cut_b_ms * 1000}",
              f"CUT_C_US = {d.cut_c_ms * 1000}", f"TOTAL_US = {int(TOTAL_S * 1e6)}", f"IMAGES = {names!r}",
              f"WIRE_SLOT = {slots!r}", f"ENTRIES = {sorted(entries)!r}",
+             f"VERIFY = {verify!r}",
              f"BLANK = {hashlib.sha256(bytes([255]) * 0x20000).hexdigest()!r}"]
     (out / "sp_cfg.py").write_text("\n".join(lines) + "\n")
     (out / "draw.json").write_text(json.dumps(d.as_dict(), indent=2) + "\n")
 
 
-def build_script(d: Draw, elves: Path, images: Path, out: Path, witness: Path) -> Resc:
+def build_script(d: Draw, elves: Path, images: Path, out: Path, witness: Path, verify: dict[str, int]) -> Resc:
+    """`verify`: address of ota_verify_mem in the station builds a, b and bad."""
     shutil.copyfile(witness, out / "sp_witness.py")
-    write_config(out, d, images)
+    write_config(out, d, images, verify)
     (out / "blank_32k.bin").write_bytes(b"\xff" * 0x8000)
     (out / "blank_128k.bin").write_bytes(b"\xff" * 0x20000)
     script = Resc()

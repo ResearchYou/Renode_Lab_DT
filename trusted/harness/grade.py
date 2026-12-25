@@ -41,6 +41,7 @@ QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-ve
 STATION = Path(os.environ.get("SP_STATION", "/opt/skypatch/station"))
 AGENT = "src/ota_agent.c"
 BUILDS = ("a", "b", "bad")
+NM = "/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
 PAYLOAD = gen_resc.IMAGE_SIZE - 1024
 CPU_BUDGET_S = 700.0  # about three times the reference (docs/INSTRUCTOR.md)
 WALL_LIMIT_S = 1300.0
@@ -101,6 +102,7 @@ def build(box: Sandbox, firmware: Path, work: Path, out: Path, results: Results)
             break
     (out / "build.log").write_bytes(log)
     (work / "apps").mkdir()
+    verify: dict[str, int] = {}
     for name in BUILDS if not problem else ():
         try:
             path = box.fetch(f"build_{name}/zephyr/zephyr.bin", work / f"apps/{name}.bin")
@@ -110,6 +112,11 @@ def build(box: Sandbox, firmware: Path, work: Path, out: Path, results: Results)
         if path.stat().st_size > PAYLOAD:
             problem = f"the application has {path.stat().st_size} bytes, an image holds {PAYLOAD}"
             break
+        found = re.search(r"^([0-9a-f]+) T ota_verify_mem$", box.run([NM, f"build_{name}/zephyr/zephyr.elf"]).text, re.M)
+        if not found:
+            raise RuntimeError(f"ota_verify_mem is not in build {name}")
+        verify[name] = int(found[1], 16) & ~1
+    (work / "verify.json").write_text(json.dumps(verify))
     results.build(not problem, seconds=seconds, log_path=out / "build.log")
     if not problem:
         results.firmware(work / "apps/b.bin")
@@ -134,7 +141,7 @@ def make_images(work: Path) -> Path:
         sign(f"v{version}-b", "b", version, version, 1)
     sign("v2-bad", "bad", 2, 2, 0, extra=1024)
     sign("forged", "b", 2, 2, 1, key="forged")
-    whole = sign("truncated", "a", 2, 2, 0, extra=1024)
+    whole = sign("truncated", "a", 2, 2, 0, extra=4)
     (images / "truncated.bin").write_bytes(whole[: gen_resc.IMAGE_SIZE])
     return images
 
@@ -147,7 +154,8 @@ def run_winter(work: Path, seed: int) -> tuple[dict[str, Any], Path]:
         prebuilt.take(HARNESS / "prebuilt", node, elves / f"{node}.elf", [HARNESS / node, HARNESS / "common"],
                       defines={"BOARD": "stm32f4_disco"})
     shutil.copyfile(HARNESS / "prebuilt/bootloader.elf", elves / "bootloader.elf")
-    script = gen_resc.build_script(gen_resc.draw(seed), elves, make_images(work), run_dir, HARNESS / "tools/sp_witness.py")
+    script = gen_resc.build_script(gen_resc.draw(seed), elves, make_images(work), run_dir,
+                                   HARNESS / "tools/sp_witness.py", json.loads((work / "verify.json").read_text()))
     budget = float(os.environ.get("SP_CPU_BUDGET_S") or CPU_BUDGET_S)
     run = resc.run_renode(script.write(run_dir / "winter.resc"), run_dir / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=budget)
     (run_dir / "renode.json").write_text(json.dumps(run, indent=2) + "\n")
