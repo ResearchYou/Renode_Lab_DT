@@ -129,23 +129,20 @@ class Plan:
         self._right(6000 * MS)  # a second visit while the bolt is open: five seconds from here
 
     def _analyser(self) -> None:
-        """B: 36 cycles of four wrong entries. A has no digit right, B five of six. Right entries fall in
-        between at drawn places, so nobody can answer by counting, and never let five wrong ones meet."""
+        """B: 36 cycles of four wrong entries. A has no digit right, B five of six. The four of a cycle follow
+        each other, so what grows with the journal cancels. After each come one to three right entries, a
+        drawn number, so nobody can answer by counting."""
         self._fresh("analyser")
         self._right(GRID)
         cycles = [(place, order) for place in range(DIGITS) for order in ("ABBA", "BAAB") for _ in range(CYCLES // DIGITS // 2)]
         self.rng.shuffle(cycles)
-        in_a_row = 0
         for i, (place, order) in enumerate(cycles):
             slot = self._slot()
             for kind in order:
-                if in_a_row == 4 or self.rng.random() < 0.25:
-                    self._right(GRID)
-                    in_a_row = 0
                 digits = self._differs(slot, [place] if kind == "B" else list(range(DIGITS)))
                 self._enter(slot, digits, GRID, cycle=i, wrong_at=place if kind == "B" else -1, role=order)
-                in_a_row += 1
-        self._right(GRID)
+            for _ in range(self.rng.choice((1, 1, 2, 3))):
+                self._right(GRID)
 
     def _lockout(self) -> None:
         """C: five wrong, the lock-out from both sides of its end, and the one try after it."""
