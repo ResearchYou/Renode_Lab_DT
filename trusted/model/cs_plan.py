@@ -245,7 +245,7 @@ class Plan:
             return hdr + body + bytes(mac)
 
         def add(name: str, row: str, kind: str, time_ms: int, *, trigger: str = "",
-                expect: int = 0, cut: int = 0, counter_v: int | None = None,
+                expect: int = 0, cut: int = 0, counter_v: int | None = None, ahead: int = 1,
                 opcode: int = TC_OP_NOOP, arg: int = 0, data: bytes | None = None,
                 apid: int = APID, length_field: int | None = None, mac_flip: int = 0,
                 consumes: bool = False) -> Cmd:
@@ -253,7 +253,7 @@ class Plan:
             idx = len(commands)
             if data is None:
                 seq = idx & 0x3FFF
-                cv = (counter + 1) if counter_v is None else counter_v
+                cv = (counter + ahead) if counter_v is None else counter_v
                 data = build_packet(seq, cv, opcode, arg, apid=apid,
                                     length_field=length_field, mac_flip=mac_flip)
                 counter_v = cv
@@ -283,21 +283,22 @@ class Plan:
                             detail="reported SoC 39.5: SAFE"))
         # sun 1 at t0
         events.append(Event(row="sun_1", name="sun_1", kind="T", t_ms=self.t0_ms, detail="sun"))
-        # command set A, 10-20 s, one every 0.7 s
+        # command set A, 10-20 s, one every 0.7 s. "ahead" counts from the last counter accepted when
+        # the command is sent (1 is the next one), not when this list is built.
         start_a = 10000 + j_set_a
         a = [
             ("length_bad", dict(expect=1, length_field=14)),
             ("apid_bad", dict(expect=2, apid=0x2B)),
             ("mac_bad", dict(expect=3, mac_flip=0x01)),
-            ("mac_and_counter_bad", dict(expect=3, counter_v=counter, mac_flip=0x80)),
+            ("mac_and_counter_bad", dict(expect=3, ahead=0, mac_flip=0x80)),
             ("valid_noop", dict(expect=0, consumes=True)),
             ("replay", dict(expect=4)),
-            ("counter_high_65", dict(expect=4, counter_v=counter + 65)),
-            ("counter_high_64", dict(expect=0, counter_v=counter + 64, consumes=True)),
-            ("forged_mac_window", dict(expect=3, counter_v=counter + 60, mac_flip=0x01)),
+            ("counter_high_65", dict(expect=4, ahead=65)),
+            ("counter_high_64", dict(expect=0, ahead=64, consumes=True)),
+            ("forged_mac_window", dict(expect=3, ahead=60, mac_flip=0x01)),
             ("valid_after_forged", dict(expect=0, consumes=True)),
             ("opcode_bad", dict(expect=5, opcode=3)),
-            ("opcode2_valid", dict(expect=0, counter_v=counter + 2, opcode=TC_OP_ALT, consumes=True)),
+            ("opcode2_valid", dict(expect=0, ahead=2, opcode=TC_OP_ALT, consumes=True)),
             ("valid_noop_tail", dict(expect=0, consumes=True)),
         ]
         prev_cmd: Cmd | None = None
@@ -342,7 +343,7 @@ class Plan:
         start_b = 50000 + j_set_b
         b = [
             ("b_valid_noop", dict(expect=0, consumes=True)),
-            ("b_valid_plus2", dict(expect=0, counter_v=counter + 2, consumes=True)),
+            ("b_valid_plus2", dict(expect=0, ahead=2, consumes=True)),
             ("b_mac_bad", dict(expect=3, mac_flip=0x01)),
             ("b_opcode2", dict(expect=0, opcode=TC_OP_ALT, consumes=True)),
             ("b_replay", dict(expect=4)),
