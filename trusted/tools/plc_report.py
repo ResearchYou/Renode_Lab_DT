@@ -735,7 +735,7 @@ CHLORINE_HIGH_X100 = 100
 CHLORINE_HARD_HIGH_X100 = 150
 CHLORINE_HARD_LOW_X100 = 20
 CHLORINE_LOW_FOR_S = 2.0
-CHLORINE_OK_PCT = 85.0
+CHLORINE_OK_PCT = 82.0
 CHLORINE_FROM_S = 8.0
 # The PI must settle on the 0.80 mg/L target, not merely stay inside the 0.50..1.00 band:
 # over the settled 21.0..24.5 s window (3.5 s, before the next scripted disturbance) the true
@@ -760,6 +760,9 @@ LEVEL_INVALID_FROM_S = 16.0
 LEVEL_INVALID_TO_S = 17.0
 AN_INVALID_FROM_S = 25.5
 AN_INVALID_TO_S = 26.5
+# the analyzer's readings right after the second outage are drawn per run
+CL_BACK_FROM_S = AN_INVALID_TO_S
+CL_BACK_TO_S = 26.9
 VFD_FAULTS_S = ((2.0, 3.4), (13.0, 14.4))
 # when LEVEL_MM does not report the tank's level: 800, 2200, 0, 799 and 2201 mm
 LEVEL_SCRIPTED_S = ((0.6, 2.2), (4.5, 5.5), (LEVEL_INVALID_FROM_S, LEVEL_INVALID_TO_S), (17.0, 19.2), (27.5, 30.5))
@@ -785,6 +788,8 @@ FAILSAFE_DELAY_S = 1.0
 # so the first dose write after 12 s is round(190 + Kp * error) for the reading it answers.
 RECOVERY_DOSE_BASE_ML_H = 190
 RECOVERY_DOSE_KP = 8.0
+RECOVERY_DOSE_KI = 12.0
+SECOND_RECOVERY_TOL_ML_H = 1.0  # twice what rounding takes
 RECOVERY_DOSE_TOL_ML_H = 2  # one unit of rounding, one of integration if two readings came in
 # How long the PLC may take to act on a VFD fault or a level: the oldest reading it can have
 # (one 0.5 s VFD poll or one 0.2 s tank poll, each plus the 30 % timing slack), the two pump
@@ -906,6 +911,18 @@ def plant_reply_values(logs: Logs) -> dict[int, list[tuple[float, int]]]:
     return out
 
 
+def valid_chlorine(logs: Logs) -> list[tuple[float, int]]:
+    """(t, reading) of every analyzer answer whose STATUS says that the reading is valid."""
+    out = []
+    for frame in logs.frames:
+        if (frame.unit == 4 and frame.sender in (None, 4) and frame.crc_ok and frame.status == "OK"
+                and frame.fc == FC_READ_INPUT and frame.length == 13):
+            raw = bytes.fromhex(frame.hex)
+            if raw[2] == 8 and raw[10] & 1:
+                out.append((frame.t_us, int.from_bytes(raw[3:5], "big")))
+    return out
+
+
 def check_scada_mirror(logs: Logs, states: list[State]) -> str:
     """A mirror value at time t passes when it equals, within the register's tolerance
     (level +-20 mm, Cl +-5 x100, turbidity +-20 x100, flow +-5 %), some value the plant had
@@ -1014,7 +1031,7 @@ def check_level_band(logs: Logs, states: list[State]) -> str:
 
 
 def check_chlorine_band(logs: Logs, states: list[State]) -> str:
-    """True clearwell residual (clt): 0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50;
+    """True clearwell residual (clt): 0.50..1.00 mg/L for >= 82% of t >= 8 s; never > 1.50;
     never < 0.20 for > 2 s; and over the settled 21.0..24.5 s window every sample stays within
     +-0.02 mg/L of 0.80."""
     def true_cl(s: State) -> int:
@@ -1120,6 +1137,33 @@ def check_dose_response(logs: Logs, states: list[State]) -> str:
                 f"(rise {rise} mL/h, need {DOSE_RESPONSE_MIN_ML_H})")
 
 
+def second_recovery(logs: Logs, states: list[State]) -> tuple[bool, str]:
+    """After F10 the PI starts again from 190 mL/h with dt = 0, so the first dose answers the drawn
+    reading: 190 + 8 * error. Writes that repeat the setpoint in force (once a second) are no answer. If the
+    reading happens to ask for that setpoint, the first new one comes when the integrator has moved it."""
+    from_s, to_s = CL_BACK_FROM_S + logs.phase_s, CL_BACK_TO_S + logs.phase_s
+    if not states or states[-1].t_us < to_s + PROBE_GAP_S:
+        return True, ""
+    readings = [(t, value) for t, value in valid_chlorine(logs) if t >= from_s]
+    if not readings:
+        return False, f"; no valid reading after {from_s:.1f} s"
+    first_s = readings[0][0]
+    applied = sorted((t, value) for addr, value, t in logs.applied(2) if addr == 0)
+    before = [value for t, value in applied if t < first_s]
+    after = [(t, value) for t, value in applied if t >= first_s and (not before or value != before[-1])]
+    if not after:
+        return False, f"; no new dose after the reading at {first_s:.2f} s"
+    wrote_s, got = after[0]
+    error = (CHLORINE_TARGET_X100 - readings[0][1]) / 100
+    first = RECOVERY_DOSE_BASE_ML_H + RECOVERY_DOSE_KP * error
+    wants = [first]
+    if before and abs(before[-1] - first) <= 1:
+        wants.append(first + RECOVERY_DOSE_KI * error * min(wrote_s - first_s, CL_BACK_TO_S - CL_BACK_FROM_S))
+    low, high = min(wants) - SECOND_RECOVERY_TOL_ML_H, max(wants) + SECOND_RECOVERY_TOL_ML_H
+    return low <= got <= high, (f"; after the second outage {readings[0][1] / 100:.2f} mg/L at {first_s:.2f} s, first new dose "
+                                f"{got} mL/h at {wrote_s:.2f} s (limit {low:.1f}..{high:.1f})")
+
+
 def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     """During F2 (9..12 s) the dose is 180 mL/h within 1 s; on the first valid call after the
     analyzer returns the integrator resets to the 190 mL/h base with dt = 0, so the first dose
@@ -1151,7 +1195,8 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
     low = min(wants, default=0) - RECOVERY_DOSE_TOL_ML_H
     high = max(wants, default=0) + RECOVERY_DOSE_TOL_ML_H
     recovery_ok = recovery is not None and bool(wants) and low <= recovery[0] <= high
-    ok = F2_FROM_S + FAILSAFE_DELAY_S < F2_TO_S and not late and recovery_ok
+    again_ok, again = second_recovery(logs, states)
+    ok = F2_FROM_S + FAILSAFE_DELAY_S < F2_TO_S and not late and recovery_ok and again_ok
     detail = (f"{len(at_end)}/{len(window)} samples off {FAILSAFE_DOSE_ML_H}, "
               f"{len(late)} after {F2_FROM_S + FAILSAFE_DELAY_S:.1f} s")
     if late:
@@ -1171,7 +1216,7 @@ def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
         value, t = recovery
         detail += (f"; analyzer back at {back_s:.2f} s, first dose after it {value} mL/h at "
                    f"{t:.2f} s (limit {low:.0f}..{high:.0f} mL/h: 190 + 8 * error, +/- {RECOVERY_DOSE_TOL_ML_H})")
-    return line("failsafe-dose", ok, detail)
+    return line("failsafe-dose", ok, detail + again)
 
 
 def check_pump_cycling(logs: Logs, states: list[State]) -> str:

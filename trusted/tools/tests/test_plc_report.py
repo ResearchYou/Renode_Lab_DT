@@ -641,6 +641,14 @@ def test_turbidity_interlock_slow_close_fails(tmp_path: Path) -> None:
     assert check(tmp_path, "turbidity-interlock").startswith("FAIL")
 
 
+def after_the_second_outage(log: Log, cl_x100: int = 69, dose: int = 191, at: int = 26_700_000) -> None:
+    """The analyzer's first valid reading after F10 and the setpoint that answers it."""
+    log.apply(2, 0, 180, 25_400_000)
+    log.frame(4, "040408004502cc00500000" + "0000", 26_400_000)  # STATUS 0: no reading yet
+    log.frame(4, f"040408{cl_x100:04x}02cc00500001" + "0000", at)
+    log.apply(2, 0, dose, at + 40_000)
+
+
 def test_failsafe_dose_180_passes(tmp_path: Path) -> None:
     log = Log()
     for index in range(1, 151):
@@ -648,6 +656,37 @@ def test_failsafe_dose_180_passes(tmp_path: Path) -> None:
         log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
     log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
+    after_the_second_outage(log)
+    log.write(tmp_path)
+    assert check(tmp_path, "failsafe-dose").startswith("PASS")
+
+
+@pytest.mark.parametrize("cl_x100, dose, ok", [
+    (69, 191, True), (400, 164, True), (400, 165, True), (400, 166, False), (400, 191, False), (30, 164, False),
+    (205, 179, True),  # asks for the 180 in force: the first new dose comes when the integrator has moved it
+    (205, 176, False)])
+def test_first_new_dose_after_the_second_outage_answers_the_drawn_reading(tmp_path: Path, cl_x100: int, dose: int, ok: bool) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
+    log.apply(2, 0, 191, 12_194_000)
+    after_the_second_outage(log, cl_x100, dose)
+    log.write(tmp_path)
+    result = check(tmp_path, "failsafe-dose")
+    assert result.startswith("PASS" if ok else "FAIL"), result
+
+
+def test_repeating_the_setpoint_in_force_is_no_answer_to_the_reading(tmp_path: Path) -> None:
+    log = Log()
+    for index in range(1, 151):
+        at = index * 200_000
+        log.state(at, ds=180 if 9_000_000 <= at < 12_000_000 else 190)
+    log.frame(4, ANALYZER_REPLY, 12_174_000)
+    log.apply(2, 0, 191, 12_194_000)
+    log.apply(2, 0, 180, 26_703_000)  # on its way when the reading arrived
+    after_the_second_outage(log, 400, 164)
     log.write(tmp_path)
     assert check(tmp_path, "failsafe-dose").startswith("PASS")
 
@@ -691,6 +730,7 @@ def test_failsafe_rewrite_before_the_analyzer_answers_passes(tmp_path: Path) -> 
     log.apply(2, 0, 180, 12_030_000)
     log.frame(4, ANALYZER_REPLY, 12_154_000)
     log.apply(2, 0, 191, 12_194_000)
+    after_the_second_outage(log)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("PASS"), result
@@ -878,6 +918,7 @@ def test_failsafe_dose_allowed_early_sample_names_time_values_and_allowance(tmp_
         log.state(at, ds=ds)
     log.frame(4, ANALYZER_REPLY, 12_174_000)
     log.apply(2, 0, 191, 12_194_000)
+    after_the_second_outage(log)
     log.write(tmp_path)
     result = check(tmp_path, "failsafe-dose")
     assert result.startswith("PASS"), result

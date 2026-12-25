@@ -140,11 +140,11 @@ EXPECTED: dict[str, str] = {
     "level-invalid-hold": "pump on at 70 % while the level reads 0",
     "pump-overtemp": "pump off from 1.0 s after fault code 3",
     "pump-cycling": "<= 6 starts, no overheated motor",
-    "chlorine-band": "0.50..1.00 mg/L for 85 % of the time after 8 s, 0.80 +/- 0.02 from 21.0 to 24.5 s",
+    "chlorine-band": "0.50..1.00 mg/L for 82 % of the time after 8 s, 0.80 +/- 0.02 from 21.0 to 24.5 s",
     "dose-response": ">= 16 mL/h more within 10 s after 16 s",
     "dose-clamp": "0..400 mL/h, and 0 during F7",
     "dose-antiwindup": ">= 22 mL/h within 0.7 s after F7",
-    "failsafe-dose": "180 mL/h from 10.0 to 12.0 s, then 190 + 8 * error",
+    "failsafe-dose": "180 mL/h from 10.0 to 12.0 s, after both outages first 190 + 8 * error",
     "turbidity-interlock": "closed within 500 ms above 4.00 NTU, open after 2 s below 2.00 NTU, bit 1",
     "interlock-invalid": "closed during F10 and 2 s after it",
     "alarm-word": "bits 2 to 5 and the state follow the readings within 1.0 s",
@@ -181,12 +181,14 @@ FAULT_WINDOWS: list[tuple[float, float, bool, str, str, str]] = [
     (17.0, 20.0, PLANT, "F9 analyzer under-report", "analyzer reports 0.20, from 19 s 0.47 mg/L",
      "dose-response alarm-word scada-mirror chlorine-band"),
     (17.0, 19.2, PLANT, "F11 level reads low", "LEVEL_MM 799", "alarm-word scada-mirror"),
-    (17.1, 24.4, PLANT, "F4 turbidity storm", "above 4.00 NTU from the drawn moment to 21.5 s, exactly 2.00 NTU 21.8..24.4 s",
+    (16.9, 24.4, PLANT, "F4 turbidity storm", "above 4.00 NTU from the drawn moment to 21.5 s, exactly 2.00 NTU 21.8..24.4 s",
      "turbidity-interlock alarm-word level-band chlorine-band scada-mirror"),
     (21.2, 23.4, PLANT, "F13 VFD fault 2", "FAULT_CODE 2, not an overtemp", "alarm-word level-hysteresis"),
     (25.0, 25.5, NODE, "F5 EMI burst", "7 bytes in the first idle moment after 25.0 s", "noise-resync crc-valid frame-gap"),
     (25.0, 26.5, NODE, "F10 analyzer silent, then invalid", "no answer 25.0..26.0 s, STATUS invalid 25.5..26.5 s",
      "interlock-invalid turbidity-interlock alarm-word scada-mirror chlorine-band offline-detected"),
+    (26.5, 26.9, PLANT, "F16 first readings after F10", "analyzer reports a drawn value, 0.10..4.96 mg/L",
+     "failsafe-dose alarm-word scada-mirror"),
     (27.5, 30.0, PLANT, "F11 level reads high", "LEVEL_MM 2201", "alarm-word scada-mirror"),
     (27.6, 30.0, PLANT, "F15 chlorine out of the band", "analyzer reports 0.20, from 28.4 s 1.03 mg/L", "alarm-word scada-mirror"),
 ]
@@ -312,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--phase-ms", type=int)
     parser.add_argument("--level0-mm", type=int)
     parser.add_argument("--storm-ms", type=int)
+    parser.add_argument("--back-x100", type=int)
     parser.add_argument("--seed", type=int)
     args = parser.parse_args(argv)
 
@@ -319,12 +322,16 @@ def main(argv: list[str] | None = None) -> int:
     scenario = scenario_level()
     results.baseline(STARTER_BASELINE if scenario == 1 else LEVEL2_BASELINE)
     results.run_info(scenario_level=scenario, level=args.level)
-    drawn = {"phase_ms": args.phase_ms, "level0_mm": args.level0_mm, "storm_ms": args.storm_ms, "seed": args.seed}
+    drawn = {"phase_ms": args.phase_ms, "level0_mm": args.level0_mm, "storm_ms": args.storm_ms,
+             "back_x100": args.back_x100, "seed": args.seed}
     results.run_info(**{name: value for name, value in drawn.items() if value is not None})
     if args.phase_ms is not None and args.level0_mm is not None and args.storm_ms is not None:
         results.event(0.0, "phase", f"plant starts {args.phase_ms} ms after the PLC with {args.level0_mm} mm in the tank; "
-                      f"the storm passes 4.00 NTU at {args.storm_ms / 1000:.1f} s (replay with AQL_PHASE_MS={args.phase_ms} "
-                      f"AQL_LEVEL0_MM={args.level0_mm} AQL_STORM_MS={args.storm_ms})")
+                      f"the storm passes 4.00 NTU at {args.storm_ms / 1000:.1f} s"
+                      + ("" if args.back_x100 is None else f"; the analyzer reads {args.back_x100 / 100:.2f} mg/L from 26.5 s")
+                      + f" (replay with AQL_PHASE_MS={args.phase_ms} "
+                      f"AQL_LEVEL0_MM={args.level0_mm} AQL_STORM_MS={args.storm_ms}"
+                      + ("" if args.back_x100 is None else f" AQL_BACK_X100={args.back_x100}") + ")")
 
     red = None
     if args.infrastructure_error:

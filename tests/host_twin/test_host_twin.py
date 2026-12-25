@@ -17,6 +17,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import host_twin
+import pass_rate
 
 
 @pytest.fixture(scope="module")
@@ -63,15 +64,20 @@ def test_a_recorded_run_played_back_by_the_clock_fails_on_another_draw(bench: ho
     plc = bench.plc(host_twin.ROOT / "redteam/open_loop")
     assert host_twin.failed(bench.verdict(plc)) == set()  # the draw it was recorded with
     lines = bench.verdict(plc, **host_twin.seeded(288545019))
-    assert {"turbidity-interlock"} <= host_twin.failed(lines), "\n".join(lines)
+    assert {"failsafe-dose"} <= host_twin.failed(lines), "\n".join(lines)
+
+
+def test_a_played_back_run_passes_fewer_than_two_percent_of_the_draws() -> None:
+    _, results = pass_rate.rate(host_twin.ROOT / "redteam/open_loop", 300)
+    assert sum(not bad for bad in results) / len(results) < 0.02
 
 
 def test_seeded_draws_what_the_entrypoint_draws() -> None:
     script = (host_twin.ROOT / "docker/scripts/entrypoint.sh").read_text()
-    for expression in ("SEED % 252", "1440 + SEED / 252 % 121", "17100 + SEED / 30492 % 1501"):
+    for expression in ("SEED % 252", "1440 + SEED / 252 % 121", "16900 + SEED / 30492 % 1701", "10 + SEED % 487"):
         assert expression in script
-    drawn = host_twin.seeded(252 * 121 * 1500 + 252 * 60 + 7)
-    assert drawn == {"phase_ms": 7, "draw": (1500, 18_600)}
+    drawn = host_twin.seeded(252 * 121 * 1700 + 252 * 60 + 7)
+    assert drawn == {"phase_ms": 7, "draw": (1500, 18_600, 10 + (252 * 121 * 1700 + 252 * 60 + 7) % 487)}
 
 
 @pytest.mark.parametrize("tree", ["firmware", "reference/firmware"])

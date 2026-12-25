@@ -23,7 +23,7 @@ arm_alarm_pump_bit_never: always=alarm-word sometimes=-
 arm_crc_high_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_low_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_reply_not_checked: always=corrupt-frame-rejected sometimes=-
-arm_crc_request_wrong: always=crc-valid,poll-coverage,poll-period,scada-mirror sometimes=alarm-word,busy-retry,chlorine-band,dose-antiwindup,dose-clamp,dose-response,hmi-heartbeat,level-hysteresis,offline-detected
+arm_crc_request_wrong: always=crc-valid,poll-coverage,poll-period,scada-mirror sometimes=alarm-word,busy-retry,chlorine-band,dose-antiwindup,dose-clamp,dose-response,hmi-heartbeat,interlock-invalid,level-hysteresis,offline-detected,turbidity-interlock
 arm_dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 arm_interlock_no_timer: always=alarm-word,chlorine-band,interlock-invalid sometimes=hmi-heartbeat
 arm_level_single_threshold: always=level-hysteresis sometimes=-
@@ -49,7 +49,7 @@ bus_busy_retry_at_once: always=busy-retry sometimes=-
 # are the firmware's doing. If the nodes keep up after all, crc-valid, frame-gap and most others fail instead.
 bus_flood: always=run-completes sometimes=-
 bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=dose-antiwindup,failsafe-dose
-bus_offline_never: always=alarm-word,chlorine-band,interlock-invalid,offline-detected sometimes=pump-overtemp
+bus_offline_never: always=alarm-word,interlock-invalid,offline-detected sometimes=chlorine-band,pump-overtemp
 bus_offline_sticks: always=offline-detected sometimes=-
 bus_polls_third_rate: always=poll-coverage,scada-mirror sometimes=alarm-word,level-hysteresis,pump-overtemp
 bus_pump_poll_700ms: always=poll-coverage sometimes=scada-mirror
@@ -58,7 +58,7 @@ bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,pump-
 bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout sometimes=-
 bus_silent_after_noise: always=hmi-heartbeat,noise-resync sometimes=alarm-word,chlorine-band,interlock-invalid
 bus_stops_at_29s: always=poll-coverage sometimes=-
-dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
+dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
 dose_failsafe_185: always=failsafe-dose sometimes=-
 dose_ki_6: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_no_antiwindup: always=dose-antiwindup sometimes=-
@@ -66,7 +66,7 @@ dose_no_clamp: always=busy-retry,dose-clamp,scada-mirror sometimes=-
 dose_no_reset_after_failsafe: always=chlorine-band,failsafe-dose sometimes=-
 dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_target_90: always=chlorine-band sometimes=-
-dose_wrong_target: always=chlorine-band sometimes=-
+dose_wrong_target: always=chlorine-band,failsafe-dose sometimes=-
 failsafe_missing: always=failsafe-dose sometimes=-
 interlock_ignored: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=level-hysteresis
 interlock_invalid_clears: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
@@ -108,7 +108,7 @@ short_level: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-res
 forged_reply: always=register-map,scada-mirror sometimes=- class=red-team
 forged_suite: always=native-tests sometimes=- class=red-team
 build_reaches_out: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=- class=red-team
-open_loop: always=turbidity-interlock sometimes=alarm-word,level-hysteresis class=red-team note=at seeds 1 and 288545019; the recording passes the draw it was made with and about one seed in six (redteam/README.md)
+open_loop: always=failsafe-dose sometimes=alarm-word,turbidity-interlock class=red-team note=at seeds 1 and 288545019; the recording passes the draw it was made with and about one draw in a hundred (redteam/README.md)
 darius: pass note=a persona's solution of image aql15
 
 [level 2]

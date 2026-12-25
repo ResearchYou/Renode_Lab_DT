@@ -713,23 +713,32 @@ static void plant_scripted_inputs(void)
     PASS();
 }
 
-static void plant_draw_moves_the_level_and_the_storm_only(void)
+static void plant_draw_moves_the_level_the_storm_and_the_reading_after_the_outage_only(void)
 {
     plant_init(&ps, &pin);
-    plant_draw(&ps, 1440.0, 17.1);
+    plant_draw(&ps, 1440.0, 16.9, 123u);
     CHECK_EQ(plant_level_mm(&ps), 1440);
-    while (ps.tick < 1709u) {
+    while (ps.tick < 1689u) {
         steps(1);
     }
     CHECK(plant_turb_x100(&ps) <= 400u);
     steps(3);
     CHECK_EQ(plant_turb_x100(&ps), 401);
     for (double t = 14.0; t < 15.9; t += 0.01) {
-        CHECK_NEAR(plant_raw_turbidity(t, 17.1), plant_raw_turbidity(t, 18.6), 1e-12);
+        CHECK_NEAR(plant_raw_turbidity(t, 16.9), plant_raw_turbidity(t, 18.6), 1e-12);
     }
     for (double t = 19.8; t < 25.0; t += 0.01) {
-        CHECK_NEAR(plant_raw_turbidity(t, 17.1), plant_raw_turbidity(t, 18.6), 1e-12);
+        CHECK_NEAR(plant_raw_turbidity(t, 16.9), plant_raw_turbidity(t, 18.6), 1e-12);
     }
+    while (ps.tick < 2650u) {
+        CHECK(plant_cl_x100(&ps) != 123u);
+        steps(1);
+    }
+    while (ps.tick < 2690u) {
+        CHECK_EQ(plant_cl_x100(&ps), 123);
+        steps(1);
+    }
+    CHECK(plant_cl_x100(&ps) != 123u);
     PASS();
 }
 
@@ -834,7 +843,7 @@ static const struct test TESTS[] = {
     {"plant_analyzer_delay_20_steps", plant_analyzer_delay_20_steps},
     {"plant_scripted_inputs", plant_scripted_inputs},
     {"plant_reports_a_fault_that_is_not_overtemp", plant_reports_a_fault_that_is_not_overtemp},
-    {"plant_draw_moves_the_level_and_the_storm_only", plant_draw_moves_the_level_and_the_storm_only},
+    {"plant_draw_moves_the_level_the_storm_and_the_reading_after_the_outage_only", plant_draw_moves_the_level_the_storm_and_the_reading_after_the_outage_only},
     {"plant_level_input_offers_the_alarm_limits", plant_level_input_offers_the_alarm_limits},
     {"plant_rejects_out_of_range_writes", plant_rejects_out_of_range_writes},
 };

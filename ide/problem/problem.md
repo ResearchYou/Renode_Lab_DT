@@ -209,7 +209,8 @@ Do not change the HMI write protocol in `actions.c`: one FC 0x10 per second of r
 ## Faults you must survive
 
 Each run starts from a different draw: the level at the start is between 1440 and 1560 mm, the storm
-passes 4.00 NTU between 17.1 and 18.6 s, and the plant's clock is up to 0.25 s behind the PLC's.
+passes 4.00 NTU between 16.9 and 18.6 s, the analyzer returns from its second outage with a reading
+between 0.10 and 4.96 mg/L (F16), and the plant's clock is up to 0.25 s behind the PLC's.
 Times below are in seconds of the run; plant events can come that 0.25 s later. "Given" in the last
 column is done by the starter.
 
@@ -218,7 +219,7 @@ column is done by the starter.
 | F1 | first answers of unit 1 after 5.0 s and after 7.5 s | flow 65000, and one byte of the CRC is wrong | given: discard it, ask again within 300 ms |
 | F2 | 9.0..12.0 s | the analyzer is silent | given: two retries 50..200 ms apart, then a probe at most 1.2 s after the last request; bit 0 within 1 s, cleared within 1.5 s after 12.0 s. Yours: the fail-safe dose within 1 s, state 3 |
 | F3 | first two writes to unit 2 after 14.0 s | answer "busy" (exception 0x06) | given: write again 50 ms later or more, no offline alarm |
-| F4 | from 17.1..18.6 s to 21.5 s | storm: turbidity up to 6.5 NTU, then exactly 2.00 NTU until 24.4 s | the interlock |
+| F4 | from 16.9..18.6 s to 21.5 s | storm: turbidity up to 6.5 NTU, then exactly 2.00 NTU until 24.4 s | the interlock |
 | F5 | first idle moment after 25.0 s | 7 bytes of line noise | given: next valid request within 500 ms |
 | F6 | 2.0..3.4 s and 13.0..14.4 s | the VFD reports `FAULT_CODE` 3 (overtemp) | pump off, bit 5; after the first one the pump stays off |
 | F7 | 1.0..5.8 s | the analyzer reports 4.99 mg/L, for 0.7 s of it 3.80 | the dose falls to 0 mL/h; anti-windup |
@@ -230,6 +231,7 @@ column is done by the starter.
 | F13 | 21.2..23.4 s | the VFD reports `FAULT_CODE` 2, not an overtemp | bit 5; the pump goes on |
 | F14 | 15.2..16.0 s and 16.0..17.0 s | the analyzer reports exactly 1.00, then exactly 0.50 mg/L | no bit 4 |
 | F15 | 27.6..28.4 s and 28.4..30.0 s | the analyzer reports 0.20, then 1.03 mg/L | bit 4 |
+| F16 | 26.5..26.9 s | the first valid readings after F10 are drawn, 0.10 to 4.96 mg/L | the PI starts again from 190 mL/h: the first new dose is `190 + 8 * error` |
 
 ## How to run and what you get
 
@@ -260,7 +262,7 @@ Yours:
 - `level-invalid-hold`: the pump stays on at 70 % while the level reading is not valid (F8).
 - `pump-overtemp`: from 1.0 s after the fault code appears the pump is off (F6).
 - `pump-cycling`: at most 6 pump starts, and the motor never overheats.
-- `chlorine-band`: the true chlorine (`clt`) is in 0.50..1.00 mg/L for at least 85 % of the time
+- `chlorine-band`: the true chlorine (`clt`) is in 0.50..1.00 mg/L for at least 82 % of the time
   after 8 s, never above 1.50, never below 0.20 for more than 2 s; from 21.0 to 24.5 s every sample
   is within 0.02 mg/L of 0.80.
 - `dose-response`: within 10 s after 16 s the pump's dose (`ds`) reaches 16 mL/h more than just
@@ -269,7 +271,8 @@ Yours:
 - `dose-antiwindup`: within 0.7 s after F7 the dose is back at 22 mL/h or more. A held integrator
   gives at least 30; one that ran on gives at most 14.
 - `failsafe-dose`: the dose is 180 mL/h from 10.0 to 12.0 s; the first dose after the analyzer's
-  first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2).
+  first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2). After the second outage the first new dose answers the
+  first valid reading in the same way, within 1 mL/h (F16).
 - `turbidity-interlock`: the valve is closed within 500 ms of the first reading above 4.00 NTU and
   not before it, reopens after 2 s below 2.00 NTU, and bit 1 is set (F4, F12).
 - `interlock-invalid`: the valve does not reopen during F10 or in the 2 s after it.

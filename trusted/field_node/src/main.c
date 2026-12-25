@@ -29,8 +29,10 @@
 #define ROLE_FAULTS_SHIFT 8
 #define ROLE_PHASE_SHIFT 16
 /* The word after the role word: start level in mm (bits 0-15) and the storm's start in ms (bits
- * 16-31), drawn per run. Erased or zero flash keeps the plant's own values. */
+ * 16-31), and after that the analyzer's reading in 0.01 mg/L
+ * after its second outage; all drawn per run. Erased or zero flash keeps the plant's own values. */
 #define DRAW_ADDR (ROLE_ADDR + 4u)
+#define DRAW_BACK_ADDR (ROLE_ADDR + 8u)
 
 #define LOOP_PERIOD_US 500u
 #define US_PER_STEP 10000u /* plant step is 10 ms */
@@ -475,6 +477,7 @@ int main(void)
 {
     uint32_t role = *(volatile const uint32_t *)ROLE_ADDR;
     uint32_t draw = *(volatile const uint32_t *)DRAW_ADDR;
+    uint32_t draw_back = *(volatile const uint32_t *)DRAW_BACK_ADDR;
     uint32_t phase_ms;
 
     unit_id = (uint8_t)(role & ROLE_UNIT_MASK);
@@ -489,7 +492,8 @@ int main(void)
     mb_frame_init(&rx);
     plant_init(&plant, &inputs);
     if (draw != 0u && draw != UINT32_MAX) {
-        plant_draw(&plant, (double)(draw & 0xFFFFu), (double)(draw >> 16) / 1000.0);
+        plant_draw(&plant, (double)(draw & 0xFFFFu), (double)(draw >> 16) / 1000.0,
+                   draw_back != 0u && draw_back <= UINT16_MAX ? (uint16_t)draw_back : PLANT_CL_REPORT_BACK_X100);
     }
     units_attach(&plant, &inputs);
     faults_init(fault_mask, unit_id);
@@ -497,9 +501,9 @@ int main(void)
     boot_us = now_us();
     last_overrun_us = boot_us;
     next_state_us = boot_us + STATE_PERIOD_US;
-    node_log("BOOT t=%llu unit=%u faults=0x%02x phase_ms=%u level0=%u storm_ms=%u\n", (unsigned long long)boot_us,
+    node_log("BOOT t=%llu unit=%u faults=0x%02x phase_ms=%u level0=%u storm_ms=%u back=%u\n", (unsigned long long)boot_us,
              unit_id, fault_mask, (unsigned)phase_ms, plant_level_mm(&plant),
-             (unsigned)(plant.storm_s * 1000.0 + 0.5));
+             (unsigned)(plant.storm_s * 1000.0 + 0.5), plant.back_x100);
 
     while (true) {
         /* Sleep, never spin: a busy wait reads SysTick in a tight loop, which Renode serves
