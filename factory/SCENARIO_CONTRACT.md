@@ -161,6 +161,25 @@ Item (c) reads what EXPECTED says, item (l) what ran. When a matrix run disagree
 record the result in the row (a class, or an empty `always=`). The gate takes the evidence table's word for it. Items (i)
 and (j) see that the kit is used, not that it is used in the right order.
 
+### Rules that came from an incident
+
+- **Rule 7, half solutions.** A tree that lacks a required behaviour (a recording, a pilot on the clock, half a solution that
+  guesses the rest) passes fewer than 2 % of at least 1000 draws, flown natively, not computed. Table and command go into
+  `docs/INSTRUCTOR.md`, the tree gets a `class=red-team` row. (UnderDeck: guessing one of two faults would pass 7 % and 16 %.)
+- **Rule 8, fixed seeds.** On Renode such a tree runs at two or more seeds, written into EXPECTED before the run from draws where
+  the native flight fails; a pass at one of them is a FAIL. The form of the note is under EXPECTED above.
+  (UnderDeck's `clock_pilot` passes about 1 draw in 100, so a drawn seed settles nothing.)
+- **Rule 9, limits.** A measured limit (time, level, error) keeps 25 % from the reference. A limit that counts whole things may
+  sit at the reference with an entry under `counted` in `margins.json`: the statement's reasoning, and five independent
+  solutions that meet it. (GhostTag's 252 journal writes left 0.8 % and could not leave more.)
+- **Rule 10, designs.** A limit admits every design the statement does not forbid. For each timing limit put the slowest
+  plausible correct design into `accepted/` with a `name: pass` row, and take the nearest rejected value from the
+  requirement, not from the reference. (YubiKey refused a correct token that waits 10 ms before each answer.)
+- **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
+  whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
+- **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
+  The gate does not check it. (yk14 and hc16 emptied `/workspace/output` at their start, and with it the batch's results.)
+
 ### Repeatable runs
 
 Equal verdicts do not show that a run repeats: GhostTag ran eleven machines without serial execution for a night, and
