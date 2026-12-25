@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 19:22
+Last update: 2026-12-25 19:59
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,27 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **19:59: owner decision: when FEP is down, the fallback is Claude Sonnet 5.6 workers, not the
+  metered DeepSeek account** ("instead of using metered backups, we can use sonnet 5.6
+  subagents, same setup, just provider/model change"; FEP is down for maintenance today and is
+  back tomorrow). Same briefs, same rules, same review; `delegate_task` target
+  `{providerInstanceId: claudeAgent, model: claude-sonnet-5-6, options: {effort: high}}`,
+  `isolation: worktree`. No Opus lanes. Persona rounds stay on DeepSeek (orchestrator's
+  decision: results comparable with the earlier rounds) and wait for tomorrow.
+  **Five Sonnet workers running, dispatched 19:57 to 20:0x; task id = `node:delegated-task:command%3Amcp%3Aa3633ad1-eb1d-4478-8b61-e38d75914281%3Adelegate-task%3A<uuid>`:**
+
+  | Worker | Brief (`~/lab-reports/20261225/briefs/`) | Worktree | uuid | Limit | Report |
+  |---|---|---|---|---|---|
+  | w25 aq02 | `w25-aq02.txt`: AquaLine twin against Renode, two mutants | `~/lab-audit/aqualine` | 6fb8826a-1e07-4230-a34f-d2759abe94b5 | 90 min, no cluster | `aq02.md` |
+  | w18 cs03 | `w18-cs03.txt`: CarpatSat step 3a | `~/lab-wt/carpatsat-scn` | 2d3fa8a8-47ab-41cf-90ef-d623eb27771b | 120 min, 7 runs, one at a time | `cs03.md` |
+  | w20 eth02 | `w20-eth02.txt`: Ethernet spike, second and last attempt | `~/lab-wt/eth-spike` | 365d4de8-1421-4ddf-8866-69692266bbf1 | 120 min, 10 runs, one at a time | `eth02.md` |
+  | w26 ps18 | `w26-ps18.txt`: PressGuard, faults on the crosslink in a graded segment; host first, then `ps18-l2` and seven rows | `~/lab-audit/pressguard` | 403942ce-f80d-4fda-b876-98fd23770486 | 180 min, one build, one batch | `ps18.md` |
+  | w27 sp01 | `w27-sp01.txt`: SkyPatch, why two equal runs differ; the two refused designs; EXPECTED | `~/lab-audit/skypatch` | 1fb68deb-d294-4d1a-93a7-cc19c649b28c | 120 min, 2 batches of two rows | `sp01.md` |
+
+  Review each as before: read the diff, rerun the goal check, then accept. After w26: enter
+  `ps18-l2` in `registry-sources.yaml`, decide whether the ps17 matrix stops (it should, once
+  `ps18` holds its seven rows), build levels 1, 3, 4. Next briefs to write: QuakeNet `qn15`,
+  `w19-cs04` after cs03, VanGate twin FIFO, UnderDeck rule 7, HALO (d)/(i).
 - **19:14 check-in (written 19:22).** FEP: still 401 (the token in the file expires 25 Dec 12:58;
   no new mint). Metered balance 1.24 USD, at the stop line: **no worker is running and none is
   dispatched.** Queue: `bms15` (VoltChain: level 3 matrix ended 18:55 rc=0, level 1 running, then
