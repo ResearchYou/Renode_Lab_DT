@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 01:29
+Last update: 2026-12-26 01:48
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 01:48: w34 cg01 (Sonnet) done 01:45 after 74 minutes: ColdGate build step 1, accepted.**
+  Branch `coldgate/scenario` head `86f40ff4` (worker's 12 commits to 0ee96d2d, then my cherry-pick of
+  PR #3's commit: the branch was cut from the blueprint and still tracked `.git-credentials`; the
+  worker noticed, uploaded only `trusted/` to the pod and did not open the file). My checks: suite
+  84 passed (1.9 s); the two level 2 runs of seed 1 in `~/lab-runs/cg01/l2-c` equal under `cmp` (six
+  files, 326 to 1273 lines), seed 2 differs; `check.txt` of seed 1 has every planned row sent;
+  `gen_resc.py` uses `switch.FrameProcessed` and serial execution (RUNTIME.md section 9) and reads no
+  other machine's memory. Report `~/lab-reports/20261225/cg01.md`; page `docs/TRUSTED.md`.
+  - What it settled: all events of section 4 logged at three seeds; replies cut with pauses of 400
+    to 500 us at the gateway (the spec's first risk, pauses over T1.5, did not happen); 8
+    reconnects and 8 pipelined requests work on Zephyr's stack; one client ELF for both clients.
+  - Open: level 2 Renode 136 to 147 s against 160 (13 s of margin with the LIGHT smoke gateway, on
+    a pod throttled longer than it ran; a full cluster costs 1.5 to 2 times). Step 3 measures the
+    reference and applies section 8's rule (50 virtual s). Not measured: socket leak, full receive
+    ring, requests over 133 bytes, a second node.
+  - SPEC corrections 1 to 6 written (`factory/plans/modbus-gateway/SPEC.md`, top). Step 2 split:
+    **`w37-cg02.txt` (twin engine: a coroutine shim that runs unchanged Zephyr socket code on
+    virtual time, `given/`, two correct level 1 gateways) waits for the next free slot.** My
+    hypothesis and what refutes it are in the brief.
+- **26 Dec 01:48: w36 cs07 dispatched 01:44** (uuid c7487190-c078-4891-be76-15f0286f999e, CarpatSat
+  ratio sweep and what cs06 could not start, Sonnet; report `~/lab-reports/20261226/cs07.md`).
+  Slots: w35 qn16 (since 00:41, limit 03:41), w36 cs07. Waiting: `w37-cg02.txt`. VoltChain bms16:
+  the three pairs ended 01:40 to 01:41 rc=0; the red-team rows run.
 - **26 Dec 01:29: 01:14 check-in.** FEP still answers 502 (third check-in in a row; the owner said
   DeepSeek is back today; the engine restarts at 04:00). Workers stay Sonnet, two at a time: w34 cg01
   (ColdGate step 1, since 00:31, limit 03:21) and w35 qn16 (QuakeNet, since 00:41, limit 03:41) are
