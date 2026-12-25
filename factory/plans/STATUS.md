@@ -846,6 +846,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `~/lab-runs/{gs04,aql20,pinvault,gt24}/orch-run.log`. Judge those packs by their `table.tsv`
   (rows `not-run`, `void`, `crash`) and the compare files, not by `rc=0`. The owners' scripts
   written after 08:20 capture the code first.
+- 08:58: **SkyPatch level 1 built** (O10; `audit/skypatch` 8d7540e pushed; image `sp13-l1b`, kit
+  1.6.0): 190 typed lines, 14 checks, none resting on evidence a station can write (a witness
+  inside Renode replaces the station prints); roles, image ids and cut times drawn per run;
+  reference 14 of 14; gate without FAIL (before: c, e, f, i, j), UNKNOWN d (no host suite), g, l,
+  m. Only 5 of 74 rows ran, on the trial tag `sp13-t6`; none on `sp13-l1b`. Two grader faults
+  found by the first two mutants, fixed. Confirmed: `rollback` is not a numeric limit; airtime
+  limit 1.6 instead of 1.5 (margin 22 to 27 %). Open: `ota_verify.c` has no host test; the RAM
+  fill at a cut is not shown on Renode; station 2's console differs by up to 0.5 ms between
+  equal runs (graded logs are byte-identical); a run costs 316 s; levels 2 and 3 are designed
+  only. Queue script written by the orchestrator: `~/lab-runs/sp14/orch-run.sh` (75 rows, about 7
+  pod hours, 1536Mi), ready, last in the queue.
+- 08:58: **GaraVoce** (B2 wave 5; `garavoce/scenario` 34119e9 pushed, 64 tests by B2's count):
+  pairs byte-identical, (f) and (m) PASS at both levels, starters pass exactly `build` and
+  `trusted-inputs`. `~/lab-runs/gv04/orch-run.sh` (159 rows: 49 reference rows for the margins,
+  110 of the level 1 matrix; 2.2 pod hours) is read and ready. IDE images `garavoce-ide:gv04b-l1`
+  and `gv04b-l2` (the first lacked `gcc`, so the participant's first command failed); the Run
+  button is not shown working (no docker in a pod). **AquaLine and GridSync call `gcc` in
+  `tests/run.sh` and their `Dockerfile.ide` does not install it (read, not run): check before
+  any persona or student uses those IDE images.** The spec is corrected in the hub.
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
