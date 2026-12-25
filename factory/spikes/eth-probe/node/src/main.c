@@ -63,9 +63,11 @@ static int net_setup(void)
 	       sys_clock_hw_cycles_per_sec(), CONFIG_SYS_CLOCK_TICKS_PER_SEC);
 	if (!net_if_is_up(iface)) {
 		rc = net_if_up(iface);
-		printk("%s NET up rc=%d\n", role_name, rc);
+		if (rc != -120) {
+			printk("%s NET up rc=%d\n", role_name, rc);
+		}
 	}
-	for (int i = 0; i < 2000 && !net_if_is_up(iface); i++) {
+	for (int i = 0; i < 500 && !net_if_is_up(iface); i++) {
 		k_sleep(K_MSEC(1));
 	}
 	net_addr_pton(AF_INET, MY_IP, &addr);
