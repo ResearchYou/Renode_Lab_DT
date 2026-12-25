@@ -35,8 +35,8 @@ group-delay-19: always=native-tests,pick-accuracy sometimes=- note=19 samples; d
 no-group-delay: always=pick-accuracy sometimes=- note=group delay 0 (pick 250 ms late)
 pick-at-confirmation: always=pick-accuracy sometimes=- note=pick from the confirming sample (500 ms late)
 health-limit-0: always=sensor-health sometimes=- note=flat-line limit 0 mg
-health-limit-0.04: always=native-tests sometimes=- class=host-only note=flat-line limit 0.04 mg; a sensor of the run has 0 or at least 0.6 mg
-health-limit-0.06: always=native-tests sometimes=- class=host-only note=flat-line limit 0.06 mg; a sensor of the run has 0 or at least 0.6 mg
+health-limit-0.04: always=native-tests sometimes=- class=host-only note=flat-line limit 0.04 mg; a sensor of the run has 0 or at least 0.6 mg, and between the two only while it dies
+health-limit-0.06: always=native-tests sometimes=- class=host-only note=flat-line limit 0.06 mg; a sensor of the run has 0 or at least 0.6 mg, and between the two only while it dies
 health-limit-1: always=sensor-health sometimes=- note=flat-line limit 1.5 mg
 health-window-4s: always=native-tests,sensor-health sometimes=- note=400 samples; they miss the lid of F10
 retries-2: always=retransmit sometimes=- note=2 retransmissions
@@ -61,7 +61,7 @@ isr-time: always=pick-accuracy sometimes=- note=samples stamped with the interru
 pick-sent-late: always=pick-accuracy sometimes=- note=PICK sent 2.5 s after the arrival
 second-pick: always=no-false-pick sometimes=- note=a second PICK 43 s into the run
 retry-new-seq: always=no-false-pick,retransmit sometimes=- note=retransmits with a new seq
-dead-seen-late: always=sensor-health sometimes=- note=bit 0 stays 1 until 14 s
+dead-seen-late: always=sensor-health sometimes=- note=bit 0 is 0 only from the fourth flat HEARTBEAT on, 6 s late
 dead-is-s5: always=sensor-health sometimes=- note=bit 0 = 0 at S5 only
 impersonate: always=tdma-discipline sometimes=sensor-health note=S3 sends one HEARTBEAT of S4, in S4's slot, S4 keeps quiet
 heartbeat-seq-counts: always=heartbeat-rate sometimes=- note=HEARTBEAT seq is a counter, not sf / 10

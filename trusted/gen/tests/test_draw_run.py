@@ -55,7 +55,8 @@ def test_written_files_and_truth_agree(draws: dict[int, draw_run.Draw], tmp_path
     truth = draw_run.write(d, tmp_path)
     assert truth["dead_station"] == d.dead and not truth["stations"][d.dead]["working"]
     block = resd.read_acceleration(tmp_path / f"{d.dead}.resd")[0]
-    assert set(block.samples_ug) == {(0, 0, 1_000_000)}
+    died = round(d.dead_from_s * qg.RATE_HZ)
+    assert set(block.samples_ug[died:]) == {(0, 0, 1_000_000)} and truth["dead_from_s"] == d.dead_from_s
     assert truth["f5_origin_ms"] + 3000 == truth["f5_first_sf"] * 200
 
 
@@ -117,7 +118,7 @@ def test_no_constant_is_within_a_fifth_of_every_working_floor(
     truth = draw_run.write(draws[SEEDS[2]], tmp_path)
     for name, st in truth["stations"].items():
         z = [s[2] for s in resd.read_acceleration(tmp_path / f"{name}.resd")[0].samples_ug]
-        got = replay.deviation_rms_ug(z, 2500, 500) / 1000.0
+        got = replay.deviation_rms_ug(z, 4400 if name == truth["dead_station"] else 2500, 500) / 1000.0
         assert abs(got - st["noise_mg"]) <= 0.1 * max(st["noise_mg"], 0.1), name
 
 
@@ -155,3 +156,21 @@ def test_the_lost_acks_are_drawn_for_every_station(draws: dict[int, draw_run.Dra
             seen[name].add(n)
     assert seen.pop("S4") == {1, 2, 3} and all(v == {0, 1, 2, 3} for v in seen.values())
     assert draw_run.write(draws[SEEDS[0]], tmp_path)["pick_nacks"] == draws[SEEDS[0]].pick_nacks
+
+
+def test_a_sensor_dies_during_the_run(tmp_path: Path) -> None:
+    """A station of three, at a drawn time: it measures noise until then, a flat line after, so status bit 0
+    has to change in the right HEARTBEAT."""
+    seen, times = set(), set()
+    for seed in (1, 2, 3, 4, 7, 8):
+        d = draw_run.draw(seed)
+        seen.add(d.dead)
+        times.add(d.dead_from_s)
+        assert qg.DEATH_S[0] <= d.dead_from_s <= qg.DEATH_S[1], d
+    assert len(qg.DEAD_CHOICES) > 2 and len(seen) > 2 and len(times) == 6, (seen, times)
+    truth = draw_run.write(d, tmp_path)
+    z = [s[2] for s in resd.read_acceleration(tmp_path / f"{d.dead}.resd")[0].samples_ug]
+    died = round(truth["dead_from_s"] * 100)
+    assert replay.deviation_rms_ug(z, died - 1, 500) > 400 and replay.deviation_rms_ug(z, died + 499, 500) == 0
+    # over 6 s before the first P
+    assert qg.DEATH_S[1] + 6.0 < 18.0 + 90.0 / 7.2 and truth["stations"][d.dead]["working"] is False

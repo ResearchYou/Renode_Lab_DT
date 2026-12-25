@@ -16,11 +16,11 @@ station only.
 
 Time is real time: **1 virtual second = 1 second**. The test run lasts 45 virtual seconds and
 replays a synthetic deep earthquake. As in a real network, a quarry truck shakes one station
-with 12-18 Hz noise, one sensor has died and reads a flat line, every crystal drifts and one
+with 12-18 Hz noise, one sensor dies during the run and reads a flat line from then on, every crystal drifts and one
 station boots late, one PICK collides with interference on the radio, acknowledgements of PICKs
 get lost, and the beacons go missing for 8 seconds.
 
-Every run draws a new event, new noise and a noise floor for each station, the drift of each station's crystal, the number of acknowledgements each station loses, the station with the dead sensor and the time of the
+Every run draws a new event, new noise and a noise floor for each station, the drift of each station's crystal, the number of acknowledgements each station loses, the station whose sensor dies, the moment it dies and the time of the
 beacon gap, **after** your firmware is built. Constants from an earlier run do not help; the
 report names the seed so that the organisers can replay it.
 
@@ -42,8 +42,8 @@ report names the seed so that the organisers can replay it.
 | Biquad | A second-order IIR filter section (two poles, two zeros); the detector's 1-10 Hz band-pass is two cascaded RBJ biquad sections stepped by `qn_biquad_step`. |
 | Deviation RMS vs raw RMS | Deviation RMS is the RMS about the sliding-window mean (square root of the variance), so the constant 1 g of a dead sensor gives 0; raw RMS includes that 1 g mean and stays about 1000 mg even on a flat line. |
 | CRC-16/CCITT-FALSE | Frame checksum: polynomial 0x1021, initial value 0xFFFF, sent high byte first. |
-| Flat line | A dead sensor reading a perfect constant (exactly 1 g on Z). One station has one; which one is drawn for every run. |
-| Working station | A station whose sensor is not the dead one. |
+| Flat line | A dead sensor reading a perfect constant (exactly 1 g on Z). One station's sensor dies during every run; which one, and when, is drawn. Until then it measures like the others. |
+| Working station | A station whose sensor does not die. |
 | ppm | Parts per million: a crystal that is 100 ppm fast gains 100 us per second. |
 | F1..F6 | The scripted faults your firmware must survive (see "Faults you must survive"). |
 
@@ -66,7 +66,7 @@ Machines:
 | n0 | Processing centre | Organisers' prebuilt reference (core level) |
 | n7 | Network controller | Trusted: beacons, network time master, radio sniffer, fault injection |
 
-One station (not S1, S3 or S4) has the dead flat-line sensor. S2 boots late; S3 is next to a quarry road; S4's first PICK is hit by interference; every station can
+One station (not S3, S4 or S5) has a sensor that dies during the run. S2 boots late; S3 is next to a quarry road; S4's first PICK is hit by interference; every station can
 lose acknowledgements of its PICK (F6).
 
 ### Role word
@@ -276,9 +276,9 @@ caller contract.
    there are). A station is unhealthy (`health.ok = false`) when that RMS is below **0.05 mg**;
    a dead sensor reads a constant 1 g (so subtract the window mean, do not use the RMS of the
    raw 1 g reading). Report the current noise RMS in `health.rms_mg` (mg; HEARTBEAT converts to
-   ug). The station with the dead sensor may report either value of status bit 0 in its first
-   10 s after boot, and must report 0 from then on; every working station must report 1 in
-   every HEARTBEAT.
+   ug). The sensor that dies does so between 12 and 24 s into the run, without a word: its station
+   must report 1 in every HEARTBEAT sent before that and 0 in every HEARTBEAT sent 6 s or more after it
+   (in these 6 s either is accepted); every working station must report 1 in every HEARTBEAT.
 
 5. **TDMA send and retransmission (`TODO 6`: `serve_slot` in `firmware/src/main.c`, plus
    `qn_retx_on_ack` and `qn_retx_on_sent` in `firmware/src/quakenet.c`)** — wait for your
@@ -295,7 +295,7 @@ this core lab.
 | Id | Kind | What happens | What your firmware must do |
 |---|---|---|---|
 | F1 | Quarry truck at S3 | Strong 12-18 Hz bursts on every axis | No PICK from the truck: the 1-10 Hz band-pass removes it and the detector must not trigger on brief broadband noise. |
-| F2 | Dead sensor at one station | Z is a perfect flat line (constant 1 g), all run | HEARTBEAT status bit 0 = 0 from 10 s after boot; no PICK from that station. |
+| F2 | One sensor dies | Between 12 and 24 s, at one station: from then on Z is a perfect flat line (constant 1 g) | HEARTBEAT status bit 0 = 1 until then, 0 from 6 s after; no PICK from that station. |
 | F3 | Late station S2, drifting crystals | S2 boots 1.2 s late; every station's crystal is off by up to 550 ppm, drawn per run | Sync from beacons; HEARTBEAT time within 2 ms of network time from 2 s after each station's first beacon. |
 | F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK in the next superframe, intact. |
 | F5 | Missing beacons | 40 consecutive beacons are not sent (an 8 s gap) | Hold over the clock model: HEARTBEAT time stays within 2 ms and nobody transmits outside their slot. |
@@ -332,8 +332,9 @@ the event's truth file; a record of what each station's radio sent tells who sen
   more than 100 ms before the P arrival, none sent before the time it reports, and one PICK per
   station. This is what catches F1 and noise.
 - `sensor-health` (robustness, weight 1): status bit 0 as in TODO 5, and the noise RMS: below
-  50 ug at the dead sensor, within 20 % of the RMS of the station's last 500 samples at the
-  others (compared from 10 s on to the end: the truck and the earthquake count as well).
+  50 ug at the dead sensor from 6 s after it died, within 20 % of the RMS of the station's last 500
+  samples at the others and at that one before it died (compared from 10 s on to the end: the truck and
+  the earthquake count as well).
 - `retransmit` (robustness, weight 1): S4 repeats its collided PICK, intact, in the next
   superframe; every station repeats its PICK in consecutive superframes until a beacon
   acknowledges it, at most 3 times; an acknowledged PICK is not repeated.

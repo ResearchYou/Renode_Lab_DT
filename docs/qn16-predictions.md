@@ -29,3 +29,15 @@ less than 15 % of the factor.
   reach the corner test.
 - l2/reference: 50 of 50; its Pd margin in margins.json stays within 45 % +- 10. l2/pd-from-peak: 0 of 50.
 - tests/mutations_l2/EXPECTED: four new `pass` rows; no other line changes.
+
+## Q3: a sensor that dies during the run (written 26 December 01:18, before any flight of the new draw)
+Draw: the station is one of S1, S2, S6, its sensor reads a flat line from a drawn time between 12.5 and 24 s on.
+Bit 0 must be 1 in every HEARTBEAT sent before that and 0 in every HEARTBEAT sent 6 s or more after it.
+- l1/dead-is-s2, l2/dead-is-s2: 0 of 50 (S2 reports 0 before it dies, or the dead station reports 1).
+- l1/health-limit-0: 0 of 50. references: 50 of 50; the dead-sensor RMS margin stays 100 %, the noise RMS margin
+  stays above 95 %; no other margin moves (the pick, sync and slot rules do not see the dead station).
+- Every seed gets another run (the dead station and its time are drawn before the event).
+- EXPECTED: dead-seen-late as it is (bit 0 stays 1 until 14 s) would pass every run now; its patch becomes "0 only
+  from the fourth flat HEARTBEAT on" and keeps always=sensor-health. dead-is-s5 keeps always=sensor-health (S5 works
+  in every run now). health-limit-0, health-limit-1, health-window-4s, arm-raw-rms, rms-*: no line changes.
+  health-window-4s still fails at every seed (the lid: S1 does not die before its HEARTBEAT at 12 s).

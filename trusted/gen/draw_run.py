@@ -33,7 +33,7 @@ NEAR_CORNER_HZ is off by more than NEAR_PD_FACTOR.
 
 Also drawn: the noise floor of every station (quake_gen.py), the drift of every station's crystal
 (draw_drift), how many copies of each station's PICK stay unacknowledged (F6, draw_nacks), the
-station with the dead sensor and the first superframe of the beacon gap (F5).
+station whose sensor dies and when (F2), and the first superframe of the beacon gap (F5).
 The gap starts one superframe after a heartbeat superframe and is a whole number of heartbeat
 periods long, so the last missing beacon is always that of a heartbeat superframe and the
 longest holdover is always measured.
@@ -125,6 +125,7 @@ class Draw:
     f7_nacks: int = 0
     drift_ppm: dict[str, int] = field(default_factory=dict)
     pick_nacks: dict[str, int] = field(default_factory=dict)
+    dead_from_s: float = 0.0
 
 
 def draw_nacks(rng: random.Random, dead: str, f7_nacks: int = 0) -> dict[str, int]:
@@ -242,7 +243,7 @@ def pick_meets_heartbeat(p_s: float, sent_s: tuple[float, ...] = PICK_SENT_S) ->
 
 
 def judge_event(event_seed: int, dead: str, seconds: float, drift: dict[str, int],
-                unacked: list[str]) -> tuple[str, dict[str, float], int]:
+                unacked: list[str], dead_from: float = 0.0) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S:
@@ -254,8 +255,9 @@ def judge_event(event_seed: int, dead: str, seconds: float, drift: dict[str, int
     errors: dict[str, float] = {}
     longest = 0
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng, judged_seconds(name, ev, seconds), dead, noise[name],
-                                           works=works, z_only=True)
+        samples, facts = qg.station_stream(name, ev, rng,
+                                           0.0 if name == dead else judged_seconds(name, ev, seconds), dead,
+                                           noise[name], works=works, z_only=True, dead_from=dead_from)
         if name == dead:
             continue
         reason, errors[name], excursion, fails = judge_station(
@@ -269,7 +271,7 @@ def judge_event(event_seed: int, dead: str, seconds: float, drift: dict[str, int
 
 
 def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, int],
-                   unacked: list[str]) -> tuple[str, dict[str, float], int]:
+                   unacked: list[str], dead_from: float = 0.0) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S_L2:
@@ -288,8 +290,10 @@ def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, 
         return "constant", errors, 0
     passed: list[tuple[int, list[int], float]] = []
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng, judged_seconds(name, ev, seconds), dead, qg.NOISE_RMS_G * sites[name], knock,
-                                           sites[name], z_only=True, weights=weights[name])
+        samples, facts = qg.station_stream(name, ev, rng,
+                                           0.0 if name == dead else judged_seconds(name, ev, seconds), dead,
+                                           qg.NOISE_RMS_G * sites[name], knock, sites[name], z_only=True,
+                                           weights=weights[name], dead_from=dead_from)
         if name == dead:
             continue
         z = [z for _x, _y, z in samples]
@@ -316,21 +320,23 @@ def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
         return draw_l2(seed, seconds)
     rng = random.Random(f"quakenet-run-{seed}")
     dead = rng.choice(qg.DEAD_CHOICES)
+    dead_from = round(rng.uniform(*qg.DEATH_S), 2)
     f5_first_sf = rng.choice(F5_FIRST_SF)
     drift = draw_drift(rng)
     nacks = draw_nacks(rng, dead)
     for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
-        reason, errors, longest = judge_event(event_seed, dead, seconds, drift, never(nacks, dead))
+        reason, errors, longest = judge_event(event_seed, dead, seconds, drift, never(nacks, dead), dead_from)
         if not reason:
             return Draw(seed, event_seed, dead, f5_first_sf, n, errors, longest, drift_ppm=drift,
-                        pick_nacks=nacks)
+                        pick_nacks=nacks, dead_from_s=dead_from)
     raise RuntimeError(f"seed {seed}: no usable event in {MAX_CANDIDATES} candidates")
 
 
 def draw_l2(seed: int, seconds: float) -> Draw:
     rng = random.Random(f"quakenet-l2-run-{seed}")
     dead = rng.choice(qg.DEAD_CHOICES)
+    dead_from = round(rng.uniform(*qg.DEATH_S), 2)
     f5_first_sf, f7_cut = rng.choice(F5_FIRST_SF), rng.choice(F7_FIRST_CUT)
     f7_nacks = rng.choice(F7_NACKS)
     drift = draw_drift(rng)
@@ -338,15 +344,15 @@ def draw_l2(seed: int, seconds: float) -> Draw:
     for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
         reason, errors, shut = judge_event_l2(event_seed, dead, seconds, drift,
-                                              never(nacks, dead, f7_nacks))
+                                              never(nacks, dead, f7_nacks), dead_from)
         if not reason:
             return Draw(seed, event_seed, dead, f5_first_sf, n, errors, shut, 2, f7_cut,
-                        f7_nacks, drift, nacks)
+                        f7_nacks, drift, nacks, dead_from)
     raise RuntimeError(f"seed {seed}: no usable event of level 2")
 
 
 def write(d: Draw, out_dir: Path, seconds: float = RUN_SECONDS) -> dict:
-    truth = qg.generate(d.event_seed, out_dir, seconds, d.dead, d.level)
+    truth = qg.generate(d.event_seed, out_dir, seconds, d.dead, d.level, d.dead_from_s)
     truth["run"] = {
         "seed": d.seed, "event_seed": d.event_seed, "candidates": d.candidates,
         "replay_err_ms": {k: round(v, 1) for k, v in sorted(d.replay_err_ms.items())},
@@ -380,7 +386,8 @@ def main() -> int:
     ev = truth["event"]
     print(f"run seed {args.seed}: event seed {truth['run']['event_seed']} (candidate "
           f"{truth['run']['candidates']}), M {ev['magnitude']:.2f}, origin {ev['origin_s']:.2f} s, "
-          f"dead sensor {truth['dead_station']}, beacon gap from sf {truth['f5_first_sf']}")
+          f"sensor of {truth['dead_station']} dies at {truth['dead_from_s']:.2f} s, "
+          f"beacon gap from sf {truth['f5_first_sf']}")
     return 0
 
 
