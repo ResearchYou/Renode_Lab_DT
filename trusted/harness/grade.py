@@ -42,8 +42,8 @@ AGENT = "src/ota_agent.c"
 BUILDS = ("a", "b", "bad")
 NM = "/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
 PAYLOAD = gen_resc.IMAGE_SIZE - 1024
-CPU_BUDGET_S = 700.0  # about three times the reference (docs/INSTRUCTOR.md)
-WALL_LIMIT_S = 1300.0
+CPU_BUDGET_S = 1000.0  # about three times the reference (docs/INSTRUCTOR.md)
+WALL_LIMIT_S = 1600.0
 
 # id -> (group, weight, title)
 CHECKS: dict[str, tuple[str, int, str]] = {

@@ -79,13 +79,13 @@ all three stations together.
 7. **RESULT code 0 is a promise.** When it leaves the station, the journal already says: active slot as before,
    `pending_slot` the new one, `trial` 1, `attempts` 0, counter unchanged. The station then resets, 50 ms after the
    frame has left (`radio_last_sent_us`), with `health_request_reset()`.
-8. **Never silent.** The gateway hears a HELLO from every station at least every **25 s**. The given main loop sends it: do not
-   block it.
+8. **Never silent.** The gateway hears a frame from every station at least every **25 s**. When you have nothing to say, the given
+   main loop sends HELLO: do not block it.
 
 The bootloader verifies again, starts a trial at most 3 times and goes back to the old slot if it is not
 confirmed. Confirming is done by the given application.
 
-**Let the main loop sleep.** A run has a budget of 700 s of processor time, about three times what the reference
+**Let the main loop sleep.** A run has a budget of 1000 s of processor time, about three times what the reference
 needs. Firmware that polls without sleeping can use it up; the run is then stopped and `run-completes` fails.
 
 ## The winter

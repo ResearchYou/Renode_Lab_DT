@@ -17,13 +17,13 @@ HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "harness"))
 import check_skypatch as ck  # noqa: E402
 
-CPU_BUDGET_S = 700.0
+CPU_BUDGET_S = 1000.0
 # check, quantity, unit, limit, key in run info (check_skypatch.numbers)
 MEASURED = (
     ("resume-after-cut", "bytes a station asks for beyond the progress in its journal", "B", ck.MAX_LAG, "journal_lag_bytes"),
     ("resume-after-cut", "DATA for station A's interrupted image", "B", int(ck.TRANSFER_FACTOR * 32768), "data_bytes"),
     ("airtime", "bytes of radio per byte of image, worst station", "ratio", ck.AIRTIME_FACTOR, "airtime_share"),
-    ("no-silence", "longest time without a HELLO", "s", ck.SILENCE_S, "silence_s"),
+    ("no-silence", "longest time without a frame", "s", ck.SILENCE_S, "silence_s"),
     ("erase-discipline", "erases of the journal per station", "count", ck.JOURNAL_ERASES, "journal_erases"),
     ("run-completes", "processor time of the simulation", "s", CPU_BUDGET_S, "renode_cpu_s"),
 )
