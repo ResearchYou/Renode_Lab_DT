@@ -70,3 +70,19 @@ def test_a_second_transfer_without_an_erase_fails(tmp_path: Path) -> None:
     drv = SECOND_DRV.replace("DRV t=33803956 ERASE st=2 sector=6\n", "DRV t=1528568 ERASE st=2 sector=6\n")
     verdict = ck.erase_discipline(run(tmp_path, FORGED_GW, drv, SECOND_RAID), V2, 123)
     assert not verdict.ok and "not erased" in verdict.detail
+
+
+# A transfer into slot B that was cut before any answer, then started again from offset 0. Slot B was blank from
+# the factory for the first one only: the second one writes over what the first one left.
+AGAIN_DRV = FIRST_DRV + f"""DRV t=20000000 ERASE st=2 sector=6
+DRV t=20050000 SESSION st=2 id={V2} slot=1 blank=0
+DRV t=20120000 GET st=2 id={V2} off=464 jid={V2} jprogress=464
+"""
+
+
+def test_a_transfer_started_again_needs_an_erase_of_its_own(tmp_path: Path) -> None:
+    verdict = ck.erase_discipline(run(tmp_path, FORGED_GW, AGAIN_DRV, ""), V2, 123)
+    assert verdict.ok, verdict.detail
+    drv = AGAIN_DRV.replace("DRV t=20000000 ERASE st=2 sector=6\n", "")
+    verdict = ck.erase_discipline(run(tmp_path, FORGED_GW, drv, ""), V2, 123)
+    assert not verdict.ok and "not erased" in verdict.detail

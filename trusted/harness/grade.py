@@ -42,7 +42,7 @@ AGENT = "src/ota_agent.c"
 BUILDS = ("a", "b", "bad")
 NM = "/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
 PAYLOAD = gen_resc.IMAGE_SIZE - 1024
-CPU_BUDGET_S = 1000.0  # about three times the reference (docs/INSTRUCTOR.md)
+CPU_BUDGET_S = 1000.0  # about five times the reference (docs/INSTRUCTOR.md)
 WALL_LIMIT_S = 1600.0
 
 # id -> (group, weight, title)

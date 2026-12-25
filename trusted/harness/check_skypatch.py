@@ -369,11 +369,13 @@ def erase_discipline(run: Run, v2: int, bad: int) -> Verdict:
         # The answer to that transfer is stamped late as well: it ended when its last block could have arrived.
         ended = [complete_at(run, s.st, r.f["id"], r.t)
                  for r in pick(run.drv, "JOURNAL", s.st, at="RESULT") if r.t < s.t and r.f["code"] not in (2, 3)]
-        if s.f["slot"] == 1 and not ended:
-            continue  # slot B is blank from the factory and nothing has been transferred into it yet
+        # A transfer that was cut has no answer, and it has left bytes in the slot all the same.
+        begun = [x.t for x in sessions if x.st == s.st and x.f["slot"] == s.f["slot"] and x.t < s.t]
+        if s.f["slot"] == 1 and not ended and not begun:
+            continue  # slot B is blank from the factory and this is the station's first transfer into it
         later = [g.t for g in pick(run.drv, "GET", s.st, id=s.f["id"]) if g.t > s.t and g.f["off"] > 0]
-        until = min(later, default=run.end_us)
-        if not [e for e in pick(run.drv, "ERASE", s.st, sector=5 + s.f["slot"]) if max(ended, default=0) <= e.t <= until] and later:
+        since, until = max(ended + begun, default=0), min(later, default=run.end_us)
+        if not [e for e in pick(run.drv, "ERASE", s.st, sector=5 + s.f["slot"]) if since <= e.t <= until] and later:
             j.no(f"{who(run, s.st)} wrote a new image over a slot it had not erased", s)
     c, wrong = run.draw["c"], run.draw["wire"][2]
     offer = next(iter(pick(run.gw, "OFFER", c, "tx", id=wrong)), None)

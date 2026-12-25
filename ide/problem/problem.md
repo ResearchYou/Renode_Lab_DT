@@ -86,7 +86,7 @@ all three stations together.
 The bootloader verifies again, starts a trial at most 3 times and goes back to the old slot if it is not
 confirmed. Confirming is done by the given application.
 
-**Let the main loop sleep.** A run has a budget of 1000 s of processor time, about three times what the reference
+**Let the main loop sleep.** A run has a budget of 1000 s of processor time, about five times what the reference
 needs. Firmware that polls without sleeping can use it up; the run is then stopped and `run-completes` fails.
 
 ## The winter
@@ -109,7 +109,7 @@ At most 135 virtual seconds. All stations run v1 in slot A and are offered v2. T
 bash /workspace/scripts/entrypoint.sh
 ```
 
-It takes about five minutes. Results are in `/workspace/output`: `report.html`, `results.json`, `build.log`, `logs/` (consoles
+It takes three to five minutes. Results are in `/workspace/output`: `report.html`, `results.json`, `build.log`, `logs/` (consoles
 of the stations in `n0.log` to `n2.log`). Exit code 0: every check passed. 1: a check failed. 3: the platform
 failed and the run says nothing about your code.
 
