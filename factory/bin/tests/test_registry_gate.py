@@ -790,6 +790,37 @@ def test_margins_count_when_an_image_gave_them(world, image: object, status: str
     assert item.status == status and words in item.evidence
 
 
+COUNTED = {"check": "takeoff", "quantity": "journal writes", "unit": "writes", "limit": 252, "worst": 252, "draws": 40,
+           "reason": "One record of two writes per 16 epochs, one record spare.", "solutions": [f"persona-{n}" for n in range(5)]}
+
+
+@pytest.mark.parametrize("change, status, words", [
+    ({}, "PASS", "counted limits, no margin asked: takeoff journal writes 252 of 252 writes (40 draws, 5 solutions)"),
+    ({"worst": 253}, "FAIL", "the reference has 253, outside the counted limit 252 writes"),
+    ({"sense": "min", "limit": 4, "worst": 4}, "PASS", "takeoff journal writes 4 of 4 writes"),
+    ({"sense": "min", "limit": 4, "worst": 3}, "FAIL", "outside the counted limit"),
+    ({"solutions": ["a", "b", "c", "d", "d"]}, "FAIL", "4 independent correct solutions are named, a counted limit needs 5"),
+    ({"solutions": ["a", "b", "c", "d", "reference/firmware"]}, "FAIL", "4 independent correct solutions"),
+    ({"solutions": None}, "FAIL", "0 independent correct solutions"),
+    ({"reason": " "}, "FAIL", "a counted limit without a reason"),
+    ({"draws": 0}, "FAIL", "no draw of the reference"),
+    ({"limit": None}, "UNKNOWN", "does not follow the contract's format"),
+])
+def test_a_counted_limit_needs_an_argument_and_no_margin(world, change: dict, status: str, words: str) -> None:
+    """Rule 9, for GhostTag's writes: one more record is the defect, so 25 % would let it through."""
+    doc = json.loads(GOOD["docs/margins.json"])
+    doc |= {"counted": [{**COUNTED, **change}], "not_numeric": [c for c in doc["not_numeric"] if c != "takeoff"]}
+    item = items(world({"docs/margins.json": json.dumps(doc)}))["h"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+def test_a_measured_limit_beside_a_counted_one_still_needs_its_margin(world) -> None:
+    doc = json.loads(GOOD["docs/margins.json"]) | {"counted": [COUNTED]}
+    doc["margins"][0] |= {"worst": 0.7, "margin": 0.125}
+    item = items(world({"docs/margins.json": json.dumps(doc)}))["h"]
+    assert item.status == "FAIL" and "under 25%: landing sink" in item.evidence and "counted limits" in item.evidence
+
+
 def test_margins_in_prose_are_pointed_at(world) -> None:
     table = ("\n| Limit | From | Margin |\n|---|---|---|\n| gap | rule | 40 % |\n| period | rule | 8 % of 260 |\n| exact | rule | none |\n")
     item = items(world({"docs/margins.json": None, "docs/INSTRUCTOR.md": GOOD["docs/INSTRUCTOR.md"] + table}))["h"]

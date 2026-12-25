@@ -245,6 +245,11 @@ and `min`):
 - `margin` is `(limit - worst) / |limit|` for `max` and `(worst - limit) / |limit|` for `min`.
   Where the limit is 0 or its size says nothing (a temperature, a position), give `scale`,
   the range the quantity can take, and divide by that. The gate recomputes the margin.
+- `counted` (optional) lists the limits that count whole things (writes, records, epochs), where one more is the
+  defect itself. Such a limit may sit at the reference and needs no 25 %. A row has `check`, `quantity`, `unit`,
+  `limit`, `worst`, `draws`, `reason` (the sentence of the statement the count follows from) and `solutions`, the
+  names of at least five correct solutions written independently of the reference (persona trees, `accepted/`) that
+  meet it; `sense` is `max` when left out. Without the reason or the five it FAILs. The gate prints every counted row.
 - `not_numeric` lists the checks without a numeric limit, so every check is accounted for.
 - `image` is the tag the reference runs used, or a list of tags. The gate quotes it.
 - `image`, `check`, `quantity`, `unit`, `sense`, `limit`, `worst`, `draws` and `margin` are required.
