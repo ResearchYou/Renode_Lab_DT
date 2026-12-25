@@ -1,0 +1,18 @@
+A GET without an answer is never repeated.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -284,13 +284,12 @@
+ void ota_agent_poll(uint64_t now_us)
+ {
+     if (sess.active && !radio_tx_pending() && now_us >= sess.last_tx_us + RETRY_US) {
+-        if (sess.repeats >= MAX_SILENT_REPEATS) {
++        if (false) {
+             session_abort();
+             return;
+         }
+         sess.repeats++;
+         sess.last_tx_us = now_us;
+-        send_get(sess.offset);
+     }
+     /* The RESULT has left once the radio sent something after it was queued. */
+     if (reset_pending && !radio_tx_pending() && radio_last_sent_us >= result_queued_at &&

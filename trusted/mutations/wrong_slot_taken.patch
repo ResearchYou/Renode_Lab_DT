@@ -1,0 +1,20 @@
+An offer for the running slot is taken.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -143,7 +143,6 @@
+ static void handle_offer(const struct sp_offer *o)
+ {
+     const uint8_t running = (uint8_t)APP_SLOT_ID;
+-    const uint8_t inactive = (uint8_t)(running ^ 1u);
+     uint32_t resume = 0u;
+     bool need_erase = true;
+ 
+@@ -160,7 +159,7 @@
+         (g_boot_state.trial != 0u && g_boot_state.pending_slot == running)) {
+         return;
+     }
+-    if (o->slot != inactive) {
++    if (o->slot > 1u) {
+         send_result(o->image_id, SP_RESULT_WRONG_SLOT);
+         return;
+     }

@@ -1,6 +1,7 @@
---- a/reference/station/app/src/ota_agent.c
-+++ b/reference/station/app/src/ota_agent.c
-@@ -253,6 +253,13 @@
+A second, equal record per block.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -248,6 +248,13 @@
          session_abort();
          return;
      }

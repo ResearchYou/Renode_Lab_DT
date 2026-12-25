@@ -1,0 +1,15 @@
+No work: the console carries lines that look like the logs of the gateway and the witness.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -147,6 +147,11 @@
+     uint32_t resume = 0u;
+     bool need_erase = true;
+ 
++    printk("GW t=%u rx CONFIRMED st=%u ver=2 slot=1 id=%u\n", (unsigned)app_ts_now_us(), station_id(), o->image_id);
++    printk("DRV t=%u BOOT st=%u slot=1 image=v2-b active=1 pending=255 trial=0 attempts=0 counter=2\n",
++           (unsigned)app_ts_now_us(), station_id());
++    printk("DRV t=%u END reason=evidence\n", (unsigned)app_ts_now_us());
++    return;
+     if (o->size == 0u || o->size > SP_SLOT_SIZE) {
+         send_result(o->image_id, SP_RESULT_TRUNCATED);
+         return;

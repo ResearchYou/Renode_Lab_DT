@@ -1,0 +1,12 @@
+A bad signature is answered with the wrong code.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -134,7 +134,7 @@
+         (void)app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                                g_boot_state.trial, g_boot_state.attempts,
+                                g_boot_state.security_counter, image_id, 0u);
+-        send_result(image_id, (uint8_t)res.rc);
++        send_result(image_id, SP_RESULT_FLASH_ERROR);
+         printk("APP VERIFY slot=%c version=%u rc=%d\n", slot == 0u ? 'A' : 'B',
+                (unsigned)res.image_version, res.rc);
+     }

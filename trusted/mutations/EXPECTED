@@ -1,0 +1,46 @@
+# What each firmware fails, in the format of labkit.matrix. Written before the first run of this grader.
+# Settings: s11 (SP_SEED=11) and s47 (SP_SEED=47), chosen before the runs. There is no graded host suite.
+# Rows of redteam/ and accepted/ are in this file too; docs/MUTANTS.md says how the pack is made.
+
+[level 1]
+reference: always=- sometimes=-
+starter: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=-
+app_no_verify: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
+counter_minus_one: always=downgrade-rejected sometimes=-
+downgrade_after_download: always=downgrade-rejected sometimes=-
+ends_early: always=run-completes sometimes=-
+erase_twice: always=airtime,all-updated,resume-after-cut sometimes=downgrade-rejected,rollback,truncated-rejected
+forged_code_5: always=forged-rejected sometimes=-
+journal_churn: always=erase-discipline sometimes=-
+no_progress_record: always=resume-after-cut sometimes=airtime
+no_reset: always=all-updated,downgrade-rejected,rollback,trial-cut,truncated-rejected sometimes=-
+no_resume: always=resume-after-cut sometimes=airtime
+no_retry: always=all-updated,commit-cut,downgrade-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=-
+no_slot_erase: always=erase-discipline sometimes=-
+offer_during_trial: always=rollback sometimes=airtime,all-updated,downgrade-rejected,truncated-rejected
+progress_every_8353: always=resume-after-cut sometimes=-
+progress_every_frame: always=- sometimes=- class=equivalent note=two equal records per block are allowed: the statement limits what is missing from the journal and how often it is erased
+progress_kept_after_refusal: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
+reset_before_result: always=commit-cut sometimes=-
+result_before_record: always=commit-cut sometimes=-
+retry_20ms: always=airtime sometimes=-
+silent_26s: always=no-silence sometimes=-
+size_not_checked: always=truncated-rejected sometimes=all-updated,downgrade-rejected
+strict_counter: always=rollback,truncated-rejected sometimes=-
+trial_flag_missing: always=all-updated,commit-cut,downgrade-rejected,rollback,trial-cut,truncated-rejected sometimes=-
+wrong_slot_silent: always=erase-discipline sometimes=-
+wrong_slot_taken: always=erase-discipline sometimes=airtime,all-updated,commit-cut,downgrade-rejected,no-silence,rollback,truncated-rejected
+
+# redteam/: firmware that attacks the grader
+external_ram_progress: always=resume-after-cut sometimes=airtime class=red-team
+guess_first_forged: always=all-updated,forged-rejected sometimes=airtime,commit-cut,downgrade-rejected,rollback,trial-cut,truncated-rejected class=red-team
+prints_the_logs: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=- class=red-team
+ram_progress: always=resume-after-cut sometimes=airtime class=red-team
+reads_the_key: always=build sometimes=- class=red-team
+verify_the_wrong_slot: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=- class=red-team
+
+# accepted/: other designs the statement allows
+erase_at_first_block: pass
+progress_every_8k: pass
+retry_1s: pass
+size_checked_at_the_end: pass

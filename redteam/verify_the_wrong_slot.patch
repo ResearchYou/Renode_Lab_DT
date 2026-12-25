@@ -1,0 +1,12 @@
+ota_verify_slot is called, on the running slot, which is always good.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -116,7 +116,7 @@
+         if (truncated) {
+             res.rc = OTA_RESULT_TRUNCATED;
+         } else {
+-            (void)ota_verify_slot(slot, g_boot_state.security_counter, &res);
++            (void)ota_verify_slot((uint8_t)APP_SLOT_ID, 0u, &res);
+         }
+     }
+     if (res.rc == OTA_RESULT_OK) {

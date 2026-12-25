@@ -1,9 +1,10 @@
---- a/reference/station/app/src/ota_agent.c
-+++ b/reference/station/app/src/ota_agent.c
-@@ -167,7 +167,7 @@
+Nearest wrong value of the counter rule: one below the stored counter is accepted.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -165,7 +165,7 @@
+         return;
      }
-     /* Spec-owner decision: the counter must not be lower than the stored one (equal is
-      * accepted; v2-bad carries counter 2 like v2). */
+     /* Equal is accepted: two releases may carry the same counter. */
 -    if (o->security_counter < g_boot_state.security_counter) {
 +    if (o->security_counter + 1u < g_boot_state.security_counter) {
          send_result(o->image_id, SP_RESULT_DOWNGRADE);

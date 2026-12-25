@@ -1,0 +1,11 @@
+The station does nothing for 26 s after it refused the wrong slot (25 s are allowed).
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -162,6 +162,7 @@
+     }
+     if (o->slot != inactive) {
+         send_result(o->image_id, SP_RESULT_WRONG_SLOT);
++        k_sleep(K_SECONDS(26));
+         return;
+     }
+     /* Equal is accepted: two releases may carry the same counter. */

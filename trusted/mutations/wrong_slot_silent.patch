@@ -1,0 +1,11 @@
+An offer for the running slot gets no answer.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -161,7 +161,6 @@
+         return;
+     }
+     if (o->slot != inactive) {
+-        send_result(o->image_id, SP_RESULT_WRONG_SLOT);
+         return;
+     }
+     /* Equal is accepted: two releases may carry the same counter. */

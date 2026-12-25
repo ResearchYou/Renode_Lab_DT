@@ -1,6 +1,7 @@
---- a/reference/station/app/src/ota_agent.c
-+++ b/reference/station/app/src/ota_agent.c
-@@ -121,11 +121,6 @@
+RESULT code 0 leaves before the trial is in the journal.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -120,11 +120,6 @@
          }
      }
      if (res.rc == OTA_RESULT_OK) {
@@ -12,9 +13,7 @@
          send_result(image_id, SP_RESULT_OK);
          reset_pending = true;
          result_queued_at = radio_now_us();
-@@ -303,7 +298,9 @@
-      * the last sent type to still be RESULT: a periodic HELLO queued right after it may leave
-      * in the 50 ms window, and RESULT is still the frame that was sent first. */
+@@ -296,6 +291,8 @@
      if (reset_pending && !radio_tx_pending() && radio_last_sent_us >= result_queued_at &&
          now_us >= radio_last_sent_us + 50000u) {
          reset_pending = false;

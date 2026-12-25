@@ -1,6 +1,7 @@
---- a/reference/station/app/src/ota_agent.c
-+++ b/reference/station/app/src/ota_agent.c
-@@ -248,7 +248,7 @@
+The journal always says progress 0 during a download.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -243,7 +243,7 @@
      }
      if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
                           g_boot_state.trial, g_boot_state.attempts,

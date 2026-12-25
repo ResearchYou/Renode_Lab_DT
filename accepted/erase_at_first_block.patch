@@ -1,0 +1,28 @@
+The slot is erased when the first block arrives, not at the offer.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -176,12 +176,6 @@
+     }
+     sess.active = false;
+     if (need_erase) {
+-        if (app_flash_erase_slot(o->slot) != 0) {
+-            send_result(o->image_id, SP_RESULT_FLASH_ERROR);
+-            return;
+-        }
+-        printk("TS t=%u ERASE st=%u sector=%u\n", (unsigned)app_ts_now_us(),
+-               (unsigned)station_id(), (unsigned)(5u + o->slot));
+         if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                              g_boot_state.trial, g_boot_state.attempts,
+                              g_boot_state.security_counter, o->image_id, 0u) != 0) {
+@@ -224,6 +218,11 @@
+     if (offset + len > sess.size) {
+         return;
+     }
++    if (offset == 0u && app_flash_erase_slot(sess.slot) != 0) {
++        send_result(image_id, SP_RESULT_FLASH_ERROR);
++        session_abort();
++        return;
++    }
+     if (app_flash_write_slot(sess.slot, offset, data, len) != 0) {
+         send_result(image_id, SP_RESULT_FLASH_ERROR);
+         session_abort();

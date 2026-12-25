@@ -1,0 +1,12 @@
+The station never resets after RESULT code 0.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -296,7 +296,7 @@
+     if (reset_pending && !radio_tx_pending() && radio_last_sent_us >= result_queued_at &&
+         now_us >= radio_last_sent_us + 50000u) {
+         reset_pending = false;
+-        health_request_reset("update-ok");
++        return;
+     }
+ }
+ 
