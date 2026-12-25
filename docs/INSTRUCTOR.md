@@ -137,8 +137,14 @@ after request 5 therefore completes the run and sees which requests got "no answ
 | level 3 reference (yk16, worst of 4) | 20.5 | 4.9 times below |
 | level 4 reference (yk16, worst of 4) | 8.5 | 12 times below |
 | level 2 reference (yk16, worst of 2) | 7.2 | 14 times below |
-| level 4 token that only waits, all of its 1 s (estimate: 57 per simulated second, from level 3) | about 57 | 1.8 times below |
+| level 3 token that polls the host and never answers (yk16) | 44 | 2.3 times below |
+| level 4 token that does the same for its 1 s (yk16; about 135 from the level 3 row) | stopped at 100 | **above** |
 | endless erase loop, when the pod is killed at 2 GiB (yk15, about 105 s of wall time) | about 200 | 2 times above |
+
+**Known weakness in level 4 (yk16).** A token that never answers fails `run-completes` and gets no verdict per
+request, although "no answer" would tell its author more. The verdict (fail) is right. The comment at
+`CPU_BUDGET_S` in yk16 still gives the wrong estimate of 57. A budget of 160 for level 4 alone should
+settle it (memory then about 1.7 of 2 GiB, estimated); it needs a new image.
 
 The last line is why the budget may not be loose. Until yk15 it was 375 s, and `busy_after_done` had its
 pod killed first: no verdict, and `lab batch` lost every row of that pod. Renode's memory grows by 10

@@ -109,7 +109,6 @@ def test_a_token_that_never_answers_completes_and_is_told_which_requests_failed(
 
 
 def test_the_budget_lies_between_a_waiting_token_and_a_pod_out_of_memory():
-    """Measured on yk15: reference 20, waiting through a level 4 session about 57, endless erases
-    killed the pod at about 200 (docs/INSTRUCTOR.md, "Processor budget")."""
-    assert 1.5 * 57 <= run_lab.CPU_BUDGET_S <= 200 / 1.5
-    assert run_lab.CPU_BUDGET_S >= 3 * 20
+    """Level 3, measured: a token that never answers takes 44, the reference 20.5; endless erases
+    killed the pod at about 200. Level 4 lacks the lower bound (docs/INSTRUCTOR.md, "Processor budget")."""
+    assert max(2 * 44, 3 * 20.5) <= run_lab.CPU_BUDGET_S <= 200 / 1.5
