@@ -85,6 +85,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             late = 0;
             waiting = false;
             opsLeft = 0;
+            turnAt = -1;
             cutAtUs = long.MaxValue;
             cutAtResult = false;
         }
@@ -140,7 +141,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 break;
             case 0x54:
                 if(nvAddr >= nv.Length) { break; }
-                var torn = NvOperation();
+                var torn = NvOperation(false);
                 nv[nvAddr] &= torn ? value | 0xFFFF0000u : value;
                 SyncTime();
                 Log("NV " + nvAddr.ToString(CultureInfo.InvariantCulture) + " " + nv[nvAddr].ToString("x8", CultureInfo.InvariantCulture));
@@ -148,7 +149,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 break;
             case 0x58:
                 if(value * (long)pageWords >= nv.Length) { break; }
-                var half = NvOperation();
+                var half = NvOperation(true);
                 for(var i = 0; i < (half ? pageWords / 2 : pageWords); i++) { nv[value * pageWords + i] = 0xFFFFFFFFu; }
                 SyncTime();
                 Log("ERASE", value, half ? 1 : 0);
@@ -170,15 +171,24 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     for(var i = 0; i < nv.Length; i++) { nv[i] = 0xFFFFFFFFu; }
                     Log("FRESH " + w[2]);
                     Cut("fresh");
+                    cutEntry = 0;
                 }
                 else if(w[1] == "entry")
                 {
-                    entry++;
+                    // A level 2 line has a condition and its own number: `fill` is typed until the first cut of the phase,
+                    // `after7` only when that cut fell on entry 7.
+                    var number = w.Length > 6 ? Number(w[6]) : entry + 1;
+                    if(w.Length > 5 && (w[5] == "fill" && cutEntry != 0
+                        || w[5].StartsWith("after") && cutEntry != Number(w[5].Substring(5)))) { continue; }
+                    entry = number;
                     slot = (uint)Number(w[2]);
                     for(var i = 0; i < 6; i++) { digits[i] = (uint)(w[3][i] - '0'); }
                     cutAtResult = w[4] == "result";
                     opsLeft = w[4].StartsWith("op") ? Number(w[4].Substring(2)) : 0;
-                    cutAtUs = w[4] == "-" ? long.MaxValue : now + CutWindowUs;
+                    var turn = w[4].StartsWith("turn");
+                    if(!turn) { turnAt = -1; }
+                    else if(turnAt < 0) { turnAt = Number(w[4].Substring(4)); turnCount = -1; }
+                    cutAtUs = w[4] == "-" || turn ? long.MaxValue : now + CutWindowUs;
                     readSeen = false;
                     waiting = true;
                     Log("ENTRY " + entry.ToString(CultureInfo.InvariantCulture) + " " + w[2] + " " + w[3]);
@@ -200,11 +210,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        private bool NvOperation() { return opsLeft > 0 && --opsLeft == 0; }
+        // Does the power go in the middle of this store operation? `op3`: the third after the entry; `turn3`: the third
+        // after the next erase, `turn0` the erase itself, however many entries that takes.
+        private bool NvOperation(bool erase)
+        {
+            if(turnAt >= 0 && (turnCount >= 0 || erase)) { return ++turnCount == turnAt; }
+            return opsLeft > 0 && --opsLeft == 0;
+        }
 
         private void Cut(string why)
         {
             Log("CUT " + why);
+            if(cutEntry == 0) { cutEntry = entry; }
             off = true;
             cutAtUs = long.MaxValue;
             IRQ.Set(false);
@@ -253,7 +270,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private int pageWords, opsLeft, lines, late;
         private long ticks, readNs, cutAtUs = long.MaxValue;
         private uint slot, nvAddr;
-        private int entry;
+        private int entry, cutEntry, turnCount, turnAt = -1;
         private ulong readInstr;
         private bool waiting, readSeen, cutAtResult, off;
     }

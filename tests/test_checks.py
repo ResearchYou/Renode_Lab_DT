@@ -40,7 +40,7 @@ def test_the_reference_passes_every_seed(reference):
 
 
 def test_another_correct_solution_passes(tmp_path):
-    tree = ROOT / "tests/host_twin/alt"
+    tree = ROOT / "accepted/l1/another_way"
     library = host_twin.build(tree, tmp_path)
     for seed in range(1, 51):
         assert failed(library, seed) == set(), seed
@@ -104,11 +104,12 @@ def test_leak_is_the_difference_per_place(reference):
     assert checks.leak(checks.read(plan, out)) == {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 1}
 
 
-def test_every_message_term_is_in_the_statement():
-    text = (ROOT / "ide/problem/problem.md").read_text()
-    assert set(re.findall(r"^\| `([a-z-]+)` \| \d \|", text, re.M)) == set(checks.TABLE)
+@pytest.mark.parametrize("level,page", [(1, "ide/problem/problem.md"), (2, "levels/2/problem/problem.md")])
+def test_every_message_term_is_in_the_statement(level, page):
+    text = (ROOT / page).read_text()
+    assert set(re.findall(r"^\| `([a-z-]+)` \| \d \|", text, re.M)) == set(checks.ids(level))
     points = dict(re.findall(r"^\| `([a-z-]+)` \| (\d) \|", text, re.M))
-    assert {k: int(v) for k, v in points.items()} == {k: v[1] for k, v in checks.TABLE.items()}
+    assert {k: int(v) for k, v in points.items()} == {k: checks.TABLE[k][1] for k in checks.ids(level)}
 
 
 def test_starter_builds_on_the_host_and_its_suite_is_red(tmp_path):

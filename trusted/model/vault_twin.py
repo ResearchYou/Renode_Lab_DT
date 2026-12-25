@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Callable, Protocol
 
-from vault_plan import JOURNAL_RECORDS, MS, SLOTS, Plan
+from vault_plan import MS, SLOTS, Entry, Plan
 
 ERASED = 0xFFFFFFFF
 NS_PER_INSTRUCTION = 1000 / 64
@@ -29,7 +29,8 @@ class Firmware(Protocol):
 class Front:
     def __init__(self, plan: Plan, work: Callable[[], int]) -> None:
         self.plan, self.work = plan, work
-        self.nv = [ERASED] * (4 * JOURNAL_RECORDS)
+        self.page = plan.page_words
+        self.nv = [ERASED] * (plan.pages * self.page)
         self.pins = [int(plan.pins[s], 16) if s in plan.pins else ERASED for s in range(SLOTS)]
         self.log = [f"START {len(plan.entries) + len(plan.phases) + 1}"]
         self.t = 0  # us
@@ -41,6 +42,8 @@ class Front:
         self.read_seen = True
         self.read_work = 0
         self.off = False
+        self.ops_left = self.cut_entry = 0
+        self.turn_at = self.turn_count = -1
 
     def ns(self) -> int:
         return self.t * 1000 + round((self.work() - self.base) * NS_PER_INSTRUCTION)
@@ -50,6 +53,7 @@ class Front:
 
     def cut_power(self, why: str) -> None:
         self.write_log("CUT", why)
+        self.cut_entry = self.cut_entry or self.n
         self.off, self.cut_at = True, None
 
     def power(self) -> None:
@@ -57,6 +61,33 @@ class Front:
             self.write_log("LATE", self.late)
         self.write_log("POWER")
         self.off, self.late, self.cut, self.cut_at = False, 0, "-", None
+        self.ops_left, self.turn_at = 0, -1
+
+    def types(self, e: Entry) -> bool:
+        """Is this entry typed at all? See Entry.when."""
+        return not (e.when == "fill" and self.cut_entry or e.when.startswith("after") and self.cut_entry != int(e.when[5:]))
+
+    def enter(self, e: Entry) -> None:
+        self.n, self.slot, self.digits = e.n, e.slot, [int(d) for d in e.digits]
+        self.cut, self.read_seen = e.cut, False
+        self.ops_left = int(e.cut[2:]) if e.cut.startswith("op") else 0
+        turn = e.cut.startswith("turn")
+        if not turn:
+            self.turn_at = -1
+        elif self.turn_at < 0:
+            self.turn_at, self.turn_count = int(e.cut[4:]), -1
+        self.cut_at = None if e.cut == "-" or turn else self.t + CUT_WINDOW
+        self.write_log("ENTRY", e.n, e.slot, e.digits)
+
+    def operation(self, erase: bool) -> bool:
+        """Does the power go in the middle of this store operation?"""
+        if self.turn_at >= 0 and (self.turn_count >= 0 or erase):
+            self.turn_count += 1
+            return self.turn_count == self.turn_at
+        if self.ops_left == 0:
+            return False
+        self.ops_left -= 1
+        return self.ops_left == 0
 
     def read(self, reg: int) -> int:
         if reg == 0x00:
@@ -86,8 +117,18 @@ class Front:
         elif reg == 0x50:
             self.addr = value
         elif reg == 0x54 and self.addr < len(self.nv):
-            self.nv[self.addr] &= value
+            torn = self.operation(False)
+            self.nv[self.addr] &= value | 0xFFFF0000 if torn else value
             self.write_log("NV", self.addr, f"{self.nv[self.addr]:08x}")
+            if torn:
+                self.cut_power("program")
+        elif reg == 0x58 and value * self.page < len(self.nv):
+            half = self.operation(True)
+            for i in range(self.page // 2 if half else self.page):
+                self.nv[value * self.page + i] = ERASED
+            self.write_log("ERASE", value, int(half))
+            if half:
+                self.cut_power("erase")
 
 
 def run(plan: Plan, firmware: Callable[[Front], Firmware], work: Callable[[], int]) -> list[str]:
@@ -143,17 +184,15 @@ def run(plan: Plan, firmware: Callable[[Front], Firmware], work: Callable[[], in
             front.nv = [ERASED] * len(front.nv)
             front.write_log("FRESH", event)
             front.cut_power("fresh")
+            front.cut_entry = 0
             settle()
-        elif kind == 1:
-            front.n, front.slot, front.digits = event.n, event.slot, [int(d) for d in event.digits]
-            front.cut, front.read_seen = event.cut, False
-            front.cut_at = None if event.cut == "-" else t + CUT_WINDOW
-            front.write_log("ENTRY", event.n, event.slot, event.digits)
+        elif kind == 1 and front.types(event):
+            front.enter(event)
             now = (t - since) // MS
             call(fw.entry, now)
             if not front.off:
                 call(fw.tick, now)
             settle()
-        else:
+        elif kind == 2:
             front.write_log("END")
     return front.log

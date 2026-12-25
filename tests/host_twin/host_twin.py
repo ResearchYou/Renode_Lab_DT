@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The C of a firmware tree, compiled for this computer, against the front in Python.
 
-    host_twin.py TREE [--seeds 1-5]       the failing checks of each seed
+    host_twin.py TREE [--seeds 1-5] [--level 2]    the failing checks of each seed
 
 Predictions, not verdicts: the duration of an answer is a count of basic blocks (gcc's trace-pc), so a
 branch on a digit shows, and what the ARM compiler makes of the code does not. ``__arm__`` is defined, so
@@ -25,17 +25,17 @@ import checks  # noqa: E402
 import vault_twin  # noqa: E402
 from vault_plan import Plan  # noqa: E402
 
-GIVEN = ROOT / "trusted/given"
+GIVEN = {1: ROOT / "trusted/given", 2: ROOT / "levels/2/given"}
 NOT_ON_HOST = {"main.c", "hub.c"}
 READ = ctypes.CFUNCTYPE(ctypes.c_uint32, ctypes.c_uint32)
 WRITE = ctypes.CFUNCTYPE(None, ctypes.c_uint32, ctypes.c_uint32)
 
 
-def assemble(tree: Path, work: Path) -> Path:
+def assemble(tree: Path, work: Path, level: int = 1) -> Path:
     """A copy of the tree with the grader's given files, as grade.py makes it."""
     app = work / "app"
     shutil.copytree(tree, app)
-    shutil.copytree(GIVEN, app, dirs_exist_ok=True)
+    shutil.copytree(GIVEN[level], app, dirs_exist_ok=True)
     return app
 
 
@@ -43,8 +43,8 @@ def sources(app: Path) -> list[str]:
     return sorted(str(p) for p in (app / "src").glob("*.c") if p.name not in NOT_ON_HOST)
 
 
-def build(tree: Path, work: Path) -> Path:
-    app = assemble(tree, work)
+def build(tree: Path, work: Path, level: int = 1) -> Path:
+    app = assemble(tree, work, level)
     flags = ["gcc", "-std=gnu11", "-O1", "-fPIC", "-Wall", "-Wextra"]
     subprocess.run([*flags, "-c", "-o", str(work / "shim.o"), str(ROOT / "tests/host_twin/shim.c")], check=True)
     out = work / "lock.so"
@@ -100,8 +100,8 @@ def log(library: Path, plan: Plan) -> list[str]:
         firmware.close()
 
 
-def judge(library: Path, seed: int) -> list[checks.Finding]:
-    plan = Plan(seed)
+def judge(library: Path, seed: int, level: int = 1) -> list[checks.Finding]:
+    plan = Plan(seed, level)
     return checks.judge(checks.read(plan, log(library, plan)))
 
 
@@ -114,11 +114,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("tree", type=Path)
     parser.add_argument("--seeds", default="1-3")
+    parser.add_argument("--level", type=int, default=1)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        library = build(args.tree, Path(tmp))
+        library = build(args.tree, Path(tmp), args.level)
         for seed in seeds(args.seeds):
-            for found in judge(library, seed):
+            for found in judge(library, seed, args.level):
                 print(seed, "PASS" if found.ok else "FAIL", found.id, found.detail)
     return 0
 
