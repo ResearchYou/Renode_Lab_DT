@@ -11,7 +11,7 @@ requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
 | yk14-l4 | 48 rows of the level 4 matrix | not run: the grader deleted the batch's result directory. Fixed after yk14 |
 
 The level 4 mutants, `makehook` and the two `busy_after_done` rows are still predictions
-([EXPECTED_L3](../tests/mutations/EXPECTED_L3), [EXPECTED_L4](../tests/mutations/EXPECTED_L4)). No image has the check `run-completes` yet: the first is yk15.
+([EXPECTED_L3](../tests/mutations/EXPECTED_L3), [EXPECTED_L4](../tests/mutations/EXPECTED_L4)). No image has the check `run-completes` yet: the first is yk15, and `tests/renode/matrix.sh` packs its runs.
 
 | Quantity | Reference | Starter |
 |---|---|---|
