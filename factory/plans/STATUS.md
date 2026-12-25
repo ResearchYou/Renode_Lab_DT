@@ -570,7 +570,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 
   | O3 GhostTag | yes | `gt23-l1`, `gt23-l2`, `gt23` (level 3) at 0dd9c36 (head 23cd902, pushed): `reference@count` was void because `machine Reset` drops the watchpoints; repaired, reference passes, `uncounted_writes` fails the energy check only, `arch_commit_first` killed; 16 mutant rows as predicted at one sector; 84, 217, 239 typed lines; with `--plain` 199 CPU-seconds (was about 300). Gateway logs of two identical runs differ by 1 ms or one packet | cause of the differing logs, `margins.json` with counted limits (rule 9), packs `l3b`, `l3p`, then 173 matrix rows; 08:15 |
 
-  Not yet reported at 06:30: B1 PinVault (stop 06:45).
+  | B1 PinVault | yes | level 1 on the cluster: reference 17/17 at two seeds (`pv04-first`), leak 0 instructions, 78 s per run; starter = baseline; 60 typed lines; 0 of 9 checks on writable evidence; 5 of 40 mutants and 3 of 4 red-team trees judged at both seeds, all as predicted; head befac29 pushed, `pv04-l1` at c86be97; my rerun 38 passed | rest of the matrix, level 1 size by numbers, level 2 (tamper and PIN change become level 3); 08:15 |
+
+  All thirteen lanes of wave 3 have reported; every one has a wave 4 turn.
+  Spec corrections of PinVault and GaraVoce are at the top of their `SPEC.md`.
   Rules 9 (counted limits) and 10 (a limit admits every design the statement does not forbid)
   are appended to `briefs/GATE-DECISIONS-0515.md`; T2 adds `counted` to gate item (h).
   Found by O9: 76 of 271 old build contexts on cloud_s1 (`/srv/lab/contexts/*`, newest 15
