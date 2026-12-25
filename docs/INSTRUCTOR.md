@@ -55,6 +55,9 @@ top.
 
 ## Limits and margins
 
+[margins.json](margins.json) has the numbers of the reference on Renode, per limit, with the image and the
+seeds; `tests/margins/margins_json.py` writes it from the runs. The table below is older and adds the reasons.
+
 "Runs on disk" are 18 logs of the reference (`qn05`, `qn07`), byte-identical: **one draw** (seed 1).
 "Simulated" is `tests/sim`, seeds 1 to 12; "replay" is `tests/margins/sweep.py`, 60 seeds. On
 Renode, qn10 (25 December): the reference passes 18 of 18 at seeds 1, 2 and 4, worst pick 71.9 ms, sync
@@ -65,7 +68,7 @@ Renode, qn10 (25 December): the reference passes 18 of 18 at seeds 1, 2 and 4, w
 | sync 2 ms | "within **2 ms** of n7's receive time" | 0.31 ms, no heartbeat in the gap | 0.25 ms simulated, 24 heartbeats per run in the gap | 85 % |
 | pick 100 ms | "within **100 ms** of the true P arrival" | 82.4 ms: **18 %, flagged** | 74.9 ms, 60 seeds, 300 PICKs | 25 % |
 | PICK sent in 2 s | "at most 2 s after the arrival" | not limited in qn07 | 1.22 s simulated; 1.28 s by design (0.75 + 0.075 + 0.25 + 0.2) | 36 % |
-| air time inside the slot, 20 ms | "its air time ends before the slot does" | 18.35 ms: 8 % (not checked in qn07) | 17.93 ms, a HEARTBEAT on Renode (qn10), start 3.34 ms | 10 %: **flagged**, see "Late starts at S2" |
+| start in the slot, 5.4 ms | "starts at most **5.4 ms** after the slot does" | 3.8 ms (not checked in qn07) | in [margins.json](margins.json) | see there |
 | heartbeat 2 s +- 100 ms | "every 2 s (at most 100 ms early or late)" | 1 ms | 1 ms | 99 % |
 | first heartbeat 4.1 s | "at most 4.1 s after its first beacon" | 2 s | 2 s | 50 % |
 | dead sensor 10 s | "must report 0 from then on" | first heartbeat, 2 s | the same | 80 % |
@@ -89,14 +92,26 @@ What was flagged and what was done:
   behaves as in noise.
 - **No check hangs on one frame** except `retransmit` (one collided PICK, one unacknowledged one).
 
-Numbers only the host suite can judge, because the run offers no value that near: 50 or 51 samples
-(the longest noise excursion of a run is 20 to 50), trigger ratio 3.6 or 4.4 and group delay 24 (a
-P crosses within a few samples), re-arm ratio (the glue sends the first PICK only), health limit
-0.04 or 0.06 mg and window 4 s (a sensor has 0 or at least 0.6 mg).
+**Boundary cases, at every seed since qn14** (before, these mutants died in a run at some seeds only):
+
+| Mutant | What a run offers now |
+|---|---|
+| `trigger-3.6` | F9: a pump at S5 holds the ratio between 3.6 and 4.0 for 79 samples or more (64 draws), and at 4.0 or above for 19 at most |
+| `health-window-4s` | F10: a lid closes more than 4 s and less than 5 s before a HEARTBEAT |
+| `confirm-95` (level 2) | the knock has 2 to 3 Hz and holds the ratio for 97 to 105 samples |
+| `corner-0.3` (level 2) | a draw needs a station where this corner is off by more than 1.6 |
+| `trigger-4.4` | not possible: a P crosses 4.0 and 4.4 within a few samples. Host suite only; `trigger-6.0` fails every run |
+| `group-delay-24` | not possible: 10 ms, and a pick has 25 ms to spare. Host suite only; `group-delay-19` fails every run |
+| `compare-from-500` | not possible: the 1 g step at power-on keeps the ratio down until sample 1100. Host suite only; `compare-from-0` fails every run |
+
+`trigger-4.4` fails `pick-accuracy` as well at some seeds (seed 2, not 1, 6, 7 or 8), so its matrix settings are
+seeds 1 and 7. Other numbers only the host suite can judge: 50 or 51 samples (the longest noise excursion of a run
+is 20 to 50), the re-arm ratio (the glue sends the first PICK only), health limit 0.04 or 0.06 mg (a sensor
+has 0 or at least 0.6 mg).
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 50 patches on level 1, and
+[tests/mutations](../tests/mutations/README.md): 52 patches on level 1, and
 [tests/mutations_l2](../tests/mutations_l2/EXPECTED): 37 on level 2; every check except
 `trusted-inputs` (a matter of the build, not of the firmware) has at least one that fails it
 alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
@@ -162,15 +177,15 @@ peaks and Pd values are the same numbers.
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
 | Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
-| air time inside the slot, 20 ms | as level 1 | 19.00 ms, an AMP of S2 on Renode (qn10-l2, seed 5), start 5.45 ms | 5 %: **flagged**, see below | 0 of 4 runs |
+| start in the slot, 5.4 ms | as level 1 | in margins.json | see there | 0 |
 | copies of S3's PICK | exact | exact | count | |
 
-**Late starts at S2, open.** `sensor_thread` and `ctrl_thread` have the same priority. At S2 a batch of
-25 samples falls on the beginning of the slot once per second, so a PICK or an AMP in that superframe waits
-for the batch. Seen in 3 of 7 reference runs on Renode (qn10): seed 1 at both levels, seed 5 at level 2.
-Worst: an AMP starts at 5.45 of at most 6.45 ms and ends at 19.0 of 20 ms, 5 % of the slot. Under the 25 %
-rule, so a right but slower firmware can fail `tdma-discipline` in some runs only. Both statements warn of
-it. The simulation can not show it: code takes no time there.
+**Late starts at S2, closed.** Up to qn13 `sensor_thread` and `ctrl_thread` had one priority. At S2 a batch
+of 25 samples falls on the beginning of the slot once per second, and a PICK or an AMP in that superframe
+waited for it: a start at 5.45 ms in the worst of 7 runs, in 3 of them later than 4 ms. The limit was the end
+of the air time, 73 % of the slot that no firmware can change. Since qn14 the start is judged, against
+what the longest frame leaves (20 - 14.6 = 5.4 ms), and the given `main()` runs the control thread first, in the
+starter as well. The simulation can not show such a delay: code takes no time there.
 
 Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
 58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all
@@ -186,8 +201,8 @@ beacon behind each possible cut (1 to 13 bytes).
 
 ## Known limits of level 2
 
-- The simulation gives the junk to S3 only; on the hub every station hears it (seen on Renode). The reference's
-  parser treats all the same, and only S3's answer is judged.
+- Up to 25 December the simulation let a station hear n7 only. On the hub it hears the other stations and all
+  the junk as well; the predictions of three parser mutants were wrong for that reason (seen on qn13).
 - A corner of 0.5 to 0.6 Hz for Pd is between right and wrong: some draws of the host suite refuse it.
   0.7 to 1.0 Hz pass, 0.3 Hz and the design study's 0.075 Hz never do.
 - A confirmation of 96 to 105 samples is refused by most draws, not all; 106 to 186 pass every one.
@@ -196,9 +211,9 @@ beacon behind each possible cut (1 to 13 bytes).
 
 - The hub delivers bytes at once while air time is charged at 9600 baud: two stations that overlap
   only in charged air time do not disturb each other; `tdma-discipline` judges it by arithmetic.
-  A PICK and a HEARTBEAT in one slot charge 28 ms; only the first frame is held against the slot.
+  A PICK and a HEARTBEAT in one slot charge 28 ms; only the first frame's start is judged.
 - Clock drifts and boot offsets are fixed (`gen_resc.py`); only the event, the noise, the dead
   station and the gap are drawn.
 - Status bit 2 is not graded.
-- With the noise floors a draw tries 260 candidate events on average (at most 1175 in 60 seeds, the
-  limit is 4000), most of them refused before any sample is generated.
+- A draw of level 1 tries 490 candidate events on average (at most 1860 in 8 seeds, the limit is 20000), most
+  of them refused before any sample is generated. It takes 1 to 30 s; level 2 takes 1 to 6 s.
