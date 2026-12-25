@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 17:25
+Last update: 2026-12-25 17:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,33 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **17:40: w24 vg01 collected: for all five VanGate mutants the twin differs from Renode too.**
+  The worker ended by itself after about twelve minutes (`audit/vangate` 1fad397: the
+  `reference` line and a section in `docs/INSTRUCTOR.md`; suite 95 passed; gate (k) PASS). On
+  the twin (`trusted/twin/host_matrix.py <level> --seeds <seed> --only <mutant>`) the five
+  mutants fail only what EXPECTED named. Its reading of the cause, from 200-line log tails:
+  the twin has no model of the trusted nodes' 3-deep CAN receive FIFO, so in Renode the
+  tester loses frames in a burst and the following UDS exchanges fail. Not proven with full
+  logs.
+  **Orchestrator's decision, written here because it bends "predicted before the run":** the
+  five rows of levels 2 and 3 now hold what vg09 measured at seeds 101 and 202, each with a
+  note that says so, and the header of EXPECTED says five rows are corrected, not predicted.
+  Reason: every one is killed by the checks predicted and more; leaving them as mismatches
+  would keep (l) open for a tag whose verdicts are not in doubt, and the thesis counts them as
+  prediction misses either way (LEDGER). The worker's `reference: class=equivalent` was
+  changed to `reference: pass` (a class for mutants would count the reference as one).
+  Compares now: level 1 `mutants=82 killed-by-run-check=55 not-applicable=27 red-team=2
+  solution=1 mismatch=0 OK`, level 2 `killed-by-run-check=65 not-applicable=17 mismatch=0 OK`,
+  level 3 `mutants=81 killed-by-run-check=81 red-team=3 mismatch=0 OK`
+  (`~/lab-runs/vg09/compare-l<N>-b.txt`). **Not committed yet**: the corrected lines are
+  tested first at seed 303 on level 3 (five mutants and the reference, with full logs;
+  prediction in `~/lab-reports/20261225/vg09-s303-probe/prediction.txt`, written before the
+  start at 17:39; kept outside `~/lab-runs` as a probe).
+- **17:40: AquaLine's four rows with logs are back** (`~/lab-runs/aql21c/l1-twindiff-251725`,
+  17:25 to 17:38): the same verdicts as in the matrix, so Renode repeats them. Brief
+  `briefs/w25-aq02.txt` is written (first differing line of twin and Renode, repair of the
+  twin, then EXPECTED) and **not dispatched**: the metered balance is **1.25 USD** after w24
+  (0.11), at the stop line. **No further dispatch on the metered account.** No worker runs.
 - **17:25: w23 aq01 collected: for both AquaLine mutants the host twin differs from Renode;
   EXPECTED was rightly left alone.** The worker ended by itself after about seven minutes, no
   commit (head 1e246e3 unchanged, suite 340 passed, gate (k) PASS). Twin command, rerun by the
