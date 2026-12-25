@@ -67,6 +67,8 @@ PACK_DEFAULT_R_TH = 1.0
 PACK_LOOSE_MODULE = 2
 PACK_LOOSE_R_TH = 3.0
 PACK_DEFAULT_T_AMB = 25.0
+PACK_PLATEAU_A = 51.4  # just above what a BMU may open at (pack_model.h)
+PACK_PLATEAU_TICKS = 40
 
 OCV_BELOW_SLOPE = 6.0
 OCV_PERMILLE = (0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, 1000)
@@ -100,6 +102,7 @@ class PackParams:
     c_th: list[float] = field(default_factory=lambda: [PACK_DEFAULT_C_TH] * PACK_MODULES)
     r_th: list[float] = field(default_factory=lambda: [PACK_DEFAULT_R_TH] * PACK_MODULES)
     t_amb: float = PACK_DEFAULT_T_AMB
+    plateau_tick: int = 0
 
 
 def pack_default_params() -> PackParams:
@@ -142,7 +145,9 @@ def pack_init(p: PackParams) -> PackState:
     return s
 
 
-def pack_demand_a(tick: int) -> float:
+def pack_demand_a(p: PackParams, tick: int) -> float:
+    if p.plateau_tick != 0 and p.plateau_tick <= tick < p.plateau_tick + PACK_PLATEAU_TICKS:
+        return PACK_PLATEAU_A
     if tick >= RUN_END_S:
         return 0.0
     return _demand_before_run(tick)
@@ -211,7 +216,7 @@ def pack_step(s: PackState, p: PackParams, inp: PackInputs) -> None:
     k = s.tick
     current = 0.0
 
-    s.demand = pack_demand_a(k)
+    s.demand = pack_demand_a(p, k)
     if inp.contactor in (PACK_CONTACTOR_RUN, PACK_CONTACTOR_RUN_PRECHARGE_OPEN):
         current = _clamp(s.demand, -inp.chg_limit_a, inp.dis_limit_a)
     s.current = current

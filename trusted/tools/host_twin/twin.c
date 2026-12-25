@@ -493,7 +493,7 @@ static void pdu_rx(const uint8_t *f, size_t n)
 		out(5, "LIMITS dis=%u chg=%u", pdu.next_dis, pdu.next_chg);
 		pdu_answer(fr.cmd, p, 4);
 	} else if (fr.cmd == 0x12 && fr.payload_len == 9) {
-		int16_t dem = (int16_t)(pack_demand_a(pdu.pack.tick) * PACK_CURRENT_DA_SCALE);
+		int16_t dem = (int16_t)(pack_demand_a(&params, pdu.pack.tick) * PACK_CURRENT_DA_SCALE);
 
 		out(5, "STATUS soc=%u min=%u max=%u t=%d flags=%u", p[0] << 8 | p[1], p[2] << 8 | p[3],
 		    p[4] << 8 | p[5], (int16_t)(p[6] << 8 | p[7]), p[8]);

@@ -54,8 +54,11 @@ static double demand_before_run(uint32_t k)
     return 5.0;
 }
 
-double pack_demand_a(uint32_t tick)
+double pack_demand_a(const struct pack_params *p, uint32_t tick)
 {
+    if (p->plateau_tick != 0u && tick >= p->plateau_tick && tick < p->plateau_tick + PACK_PLATEAU_TICKS) {
+        return PACK_PLATEAU_A;
+    }
     if (tick >= RUN_END_S) {
         return 0.0;
     }
@@ -132,6 +135,7 @@ void pack_default_params(struct pack_params *p)
     }
     p->r_th[PACK_LOOSE_MODULE] = PACK_LOOSE_R_TH;
     p->t_amb = PACK_DEFAULT_T_AMB;
+    p->plateau_tick = 0u;
 }
 
 void pack_init(struct pack_state *s, const struct pack_params *p)
@@ -154,7 +158,7 @@ void pack_step(struct pack_state *s, const struct pack_params *p, const struct p
     double current = 0.0;
     uint32_t k = s->tick;
 
-    s->demand = pack_demand_a(s->tick);
+    s->demand = pack_demand_a(p, s->tick);
     if (in->contactor == PACK_CONTACTOR_RUN || in->contactor == PACK_CONTACTOR_RUN_PRECHARGE_OPEN) {
         current = clamp(s->demand, -in->chg_limit_a, in->dis_limit_a);
     }

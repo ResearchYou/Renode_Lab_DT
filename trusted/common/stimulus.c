@@ -48,6 +48,7 @@ bool stimulus_load(const uint32_t *words)
 void stimulus_pack_params(struct pack_params *p)
 {
 	pack_default_params(p);
+	p->plateau_tick = stimulus.plateau_tick;
 	for (int i = 0; i < PACK_CELLS; i++) {
 		p->cap_ah[i] = (double)stimulus.cap_mah[i] / 1000.0;
 		p->soc0[i] = (double)stimulus.soc0_e4[i] / 10000.0;

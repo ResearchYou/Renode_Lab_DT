@@ -56,6 +56,9 @@
 #define PACK_LOOSE_MODULE 2u /* F3: module 3 */
 #define PACK_LOOSE_R_TH 3.0
 #define PACK_DEFAULT_T_AMB 25.0
+/* Just above what a BMU may open at (50 A), for longer than its 120 ms of waiting. The shunt reads 50.9 A. */
+#define PACK_PLATEAU_A 51.4
+#define PACK_PLATEAU_TICKS 40u
 
 struct pack_params {
     double cap_ah[PACK_CELLS];
@@ -67,6 +70,7 @@ struct pack_params {
     double c_th[PACK_MODULES];
     double r_th[PACK_MODULES];
     double t_amb;
+    uint32_t plateau_tick; /* the climb asks for PACK_PLATEAU_A from here on; 0: never */
 };
 
 struct pack_inputs {
@@ -96,7 +100,7 @@ void pack_init(struct pack_state *s, const struct pack_params *p);
 void pack_step(struct pack_state *s, const struct pack_params *p, const struct pack_inputs *in);
 
 /* Drive profile for a step index (integers only): A, positive = discharge. */
-double pack_demand_a(uint32_t tick);
+double pack_demand_a(const struct pack_params *p, uint32_t tick);
 
 /* Open-circuit voltage for a state of charge, linear between table points, below 0 on the
  * 0-5% slope, flat above 1. */
