@@ -361,22 +361,22 @@ class Plan:
         events.append(Event(row="level_1_end", name="level_1_end", kind="T", t_ms=60000,
                             detail="level 1 ends"))
         # cut 1 command (T send) and cut anchored to its ACK (S)
-        cut1_cmd_ms = 61700 + j_cut1
+        cut1_cmd_ms = 60700 + j_cut1
         cut1 = add("cut1_cmd", "cut_1", "T", cut1_cmd_ms, expect=0, cut=1, consumes=True)
         cut1_nom = cut1_cmd_ms + 100
         events.append(Event(row="cut_1", name="cut_1", kind="S", t_ms=cut1_nom,
                             cmd=cut1.index,
                             detail="cut 1 right after ACK code 0; 300 ms off; one counter bit flips"))
-        add("cut1_replay", "cut_1_replay", "S", cut1_nom + 1500, trigger="cut1_replay",
+        add("cut1_replay", "cut_1_replay", "S", cut1_nom + 2500, trigger="cut1_replay",
             expect=4, opcode=cut1.opcode, arg=cut1.arg, counter_v=cut1.counter,
             data=bytes.fromhex(cut1.data))
-        add("cut1_next", "cut_1_replay", "S", cut1_nom + 2200, trigger="cut1_next",
+        add("cut1_next", "cut_1_replay", "S", cut1_nom + 3200, trigger="cut1_next",
             expect=0, consumes=True)
         events.append(Event(row="cut_1_replay", name="cut_1_replay", kind="S",
-                            t_ms=cut1_nom + 1500, cmd=cut1.index + 1,
+                            t_ms=cut1_nom + 2500, cmd=cut1.index + 1,
                             detail="same command again, refused code 4"))
         events.append(Event(row="cut_1_replay", name="cut_1_next", kind="S",
-                            t_ms=cut1_nom + 2200, cmd=cut1.index + 2,
+                            t_ms=cut1_nom + 3200, cmd=cut1.index + 2,
                             detail="counter + 1 accepted"))
         # sun 2 at t0 + 57 s
         t_sun2 = self.t0_ms + T_ORBIT_MS
@@ -405,16 +405,16 @@ class Plan:
         events.append(Event(row="cut_2", name="cut_2", kind="S", t_ms=cut2_nom,
                             cmd=cut2.index,
                             detail="cut 2, bit flip in the other copy; same two commands"))
-        add("cut2_replay", "cut_2", "S", cut2_nom + 1500, trigger="cut2_replay",
+        add("cut2_replay", "cut_2", "S", cut2_nom + 2500, trigger="cut2_replay",
             expect=4, opcode=cut2.opcode, arg=cut2.arg, counter_v=cut2.counter,
             data=bytes.fromhex(cut2.data))
-        add("cut2_next", "cut_2", "S", cut2_nom + 2200, trigger="cut2_next",
+        add("cut2_next", "cut_2", "S", cut2_nom + 3200, trigger="cut2_next",
             expect=0, consumes=True)
         events.append(Event(row="cut_2", name="cut_2_replay", kind="S",
-                            t_ms=cut2_nom + 1500, cmd=cut2.index + 1,
+                            t_ms=cut2_nom + 2500, cmd=cut2.index + 1,
                             detail="same command again, refused code 4"))
         events.append(Event(row="cut_2", name="cut_2_next", kind="S",
-                            t_ms=cut2_nom + 2200, cmd=cut2.index + 2,
+                            t_ms=cut2_nom + 3200, cmd=cut2.index + 2,
                             detail="counter + 1 accepted"))
         events.append(Event(row="end", name="end", kind="T", t_ms=124000, detail="end"))
         events.sort(key=lambda e: (e.t_ms, ROWS.index(e.row) if e.row in ROWS else 99, e.name))

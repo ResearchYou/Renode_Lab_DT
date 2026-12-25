@@ -206,3 +206,15 @@ def test_expected_codes_are_those_of_a_correct_computer():
         assert steps["counter_high_65"] == 65 and steps["counter_high_64"] == 64
         assert steps["replay"] == 0 and steps["forged_mac_window"] == 60
         assert steps["valid_after_forged"] == 1
+
+
+def test_the_commands_after_cut_1_go_before_sun_2_for_seeds_1_to_1000():
+    """The cut comes at the latest 350 ms after its command; the last command 3.2 s after the cut."""
+    for seed in range(1, 1001):
+        plan = draw(seed, 2)
+        at = {c.name: c.time_ms for c in plan.commands}
+        nominal = {e.name: e.t_ms for e in plan.events}
+        assert nominal["cut_1_replay"] - nominal["cut_1"] == 2500, seed
+        assert nominal["cut_1_next"] - nominal["cut_1"] == 3200, seed
+        assert at["cut1_cmd"] + 350 + 3200 < nominal["sun_2"] < plan.end_ms, seed
+        assert at["cut2_cmd"] + 350 + 3200 < plan.end_ms, seed

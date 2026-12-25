@@ -44,7 +44,9 @@ count), and `plan.json` / `meta.json`. The reset macro is the spike's: `LoadELF`
 CAN MCR `0x40006400 = 0x10000`, and the RAM fill of `0x20000000` / `0x10000000` with `0xA5`.
 Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines: on ANS the obc machine is reset, its CPU
 halted and one drawn bit of the counter field of record copy A (`0x60000044`) or B (`0x60000064`)
-is flipped; on REL the CPU is released 300 ms later.
+is flipped; on REL the CPU is released 300 ms later. The radio repeats the cut command 2.5 s after the cut and
+sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes at
+60.7 s +- 0.5 s, so that all of this is over before sun 2.
 
 The board releases a latch-up after 1.9 s without power and the silent ADCS answers again after
 0.45 s: the tolerances R14 and R15 give the computer (2 s and 0.5 s).

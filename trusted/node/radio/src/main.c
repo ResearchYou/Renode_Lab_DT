@@ -32,8 +32,9 @@
 #define CUT_ACK_TIMEOUT_MS 350
 #define HOLD_MS 300
 #define REPEAT_DELAY_MS 150 /* 55.0 % can be reported 300 ms after 54.5 % */
-#define REPLAY_DELAY_MS 1500
-#define NEXT_DELAY_MS 2200
+/* Power is back HOLD_MS after a cut and R13 gives the computer 2 s from then. */
+#define REPLAY_DELAY_MS 2500
+#define NEXT_DELAY_MS 3200
 
 static const struct device *const can = DEVICE_DT_GET(DT_NODELABEL(can1));
 static K_SEM_DEFINE(wake_sem, 0, 1);
