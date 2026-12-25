@@ -1,0 +1,376 @@
+"""What is on disk about an image: its builds, its control runs and its mutant matrix.
+
+Reads the run directories `lab run` and `lab batch` leave under ``~/lab-runs`` and the JSON line
+`lab build` prints, kept there as ``build*.log``. ``factory/bin/registry`` and
+``factory/personas/preflight.py`` share this module, so both mean the same by "a reference run
+of this build". An evicted, stopped or void run judges nothing and is counted as not run.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Iterable, NamedTuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit"))
+from labkit import matrix  # noqa: E402
+
+RUNS_ROOT = Path.home() / "lab-runs"
+# The image's own entrypoint, with at most variables before it (`QN_SEED=1 /workspace/...`).
+GRADED_CMD_RE = re.compile(r"(?:[A-Za-z_]\w*=[\w.,:+-]*\s+)*/workspace/scripts/entrypoint\.sh")
+ROLE_RES = {
+    "reference": re.compile(r"(?:^|[-_/])(?:ref|reference)(?=\d|[-_/@]|$)"),
+    "starter": re.compile(r"(?:^|[-_/])starter(?=\d|[-_/@]|$)"),
+}
+MUTANT_RE = re.compile(r"(?:^|[-_/])mut(?:ant)?s?(?=[-_/@]|$)")
+# `lab run` and `lab batch` write one level down, a parallel batch one level further.
+METRICS_GLOBS = ("*/metrics.json", "*/*/metrics.json", "*/*/*/metrics.json")
+BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out", "*/*build*.json")
+COMMITS_SEARCHED = 40
+# Never read, not even to hash them; `lab build` does not upload them either.
+SECRET_FILES = (".git-credentials", ".netrc")
+
+
+class Run(NamedTuple):
+    """One graded run of the image, found on disk."""
+
+    path: Path
+    role: str  # "reference", "starter" or ""
+    digest: str
+    created: float
+    exit_code: int | None
+    results: dict[str, Any] | None
+
+    @property
+    def void(self) -> bool:
+        return self.exit_code == 3 or bool(self.results and self.results.get("void"))
+
+    @property
+    def passed_ids(self) -> set[str]:
+        return {str(c.get("id")) for c in (self.results or {}).get("checks") or []
+                if isinstance(c, dict) and c.get("passed") is True}
+
+
+def read_json(path: Path) -> dict[str, Any] | None:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) else None
+
+
+def split_image(image: str) -> tuple[str, str]:
+    """``10.0.0.1:5000/renode-lab/ghosttag:gt20`` -> ``("ghosttag", "gt20")``."""
+    repository, _, tag = image.rsplit("/", 1)[-1].partition(":")
+    return repository, tag
+
+
+def digest_of(image_id: Any) -> str:
+    """The sha256 digest in a container's image id, or ""."""
+    match = re.search(r"sha256:[0-9a-f]{64}", str(image_id or ""))
+    return match[0] if match else ""
+
+
+def role_of(name: str) -> str:
+    """Whose firmware a run directory's name says it ran; a mutant is never a control run."""
+    if MUTANT_RE.search(name):
+        return ""
+    roles = [role for role, pattern in ROLE_RES.items() if pattern.search(name)]
+    return roles[0] if len(roles) == 1 else ""
+
+
+def table_rows(path: Path) -> list[list[str]]:
+    try:
+        return [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()[1:] if line]
+    except OSError:
+        return []
+
+
+def table_exits(path: Path) -> dict[str, int]:
+    """label -> exit code of a ``lab batch`` table."""
+    return {row[0]: int(row[1]) for row in table_rows(path) if len(row) > 1 and re.fullmatch(r"-?\d+", row[1])}
+
+
+def load_metrics(runs_root: Path) -> list[tuple[Path, dict[str, Any]]]:
+    """(run directory, metrics.json) of every run on disk."""
+    found = ((path.parent, read_json(path)) for glob in METRICS_GLOBS for path in sorted(runs_root.glob(glob)))
+    return [(run_dir, doc) for run_dir, doc in found if doc is not None]
+
+
+def of_image(metrics: Iterable[tuple[Path, dict[str, Any]]], image: str) -> list[tuple[Path, dict[str, Any]]]:
+    wanted = split_image(image)
+    return [(run_dir, doc) for run_dir, doc in metrics if split_image(str(doc.get("image") or "")) == wanted]
+
+
+def find_runs(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]] | None = None) -> list[Run]:
+    """Runs of this image tag that went through its own entrypoint, single and batch."""
+    found = []
+    for run_dir, doc in of_image(load_metrics(runs_root) if metrics is None else metrics, image):
+        if doc.get("status") != "completed":
+            continue
+        digest, created = digest_of(doc.get("image_id")), float(doc.get("job_created") or 0)
+        batch = run_dir / "output" / "batch"
+        if batch.is_dir():
+            for label, code in table_exits(batch / "table.tsv").items():
+                found.append(Run(batch / label, role_of(label), digest, created, code,
+                                 read_json(batch / label / "results.json")))
+        elif GRADED_CMD_RE.fullmatch(str(doc.get("cmd") or "").strip()):
+            name = run_dir.relative_to(runs_root).as_posix()
+            found.append(Run(run_dir, role_of(name), digest, created, doc.get("exit_code"),
+                             read_json(run_dir / "output" / "output" / "results.json")))
+    return found
+
+
+# ---------------------------------------------------------------- builds
+
+class Build(NamedTuple):
+    """One successful `lab build`, from the JSON line it prints."""
+
+    log: Path
+    image: tuple[str, str]
+    digest: str
+    created: float
+    revision: str        # the commit `lab build` recorded, "" when it recorded none
+    dirty: bool | None   # whether the sources differed from that commit
+    build_args: dict[str, str]
+
+
+def load_builds(runs_root: Path) -> list[Build]:
+    found = []
+    for path in sorted({path for glob in BUILD_GLOBS for path in runs_root.glob(glob) if path.is_file()}):
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.startswith("{") or '"build"' not in line:
+                continue
+            try:
+                doc = json.loads(line)
+            except ValueError:
+                continue
+            if doc.get("command") == "build" and doc.get("ok") and digest_of(doc.get("digest")):
+                found.append(Build(path, split_image(str(doc.get("image") or "")), digest_of(doc["digest"]),
+                                   path.stat().st_mtime, str(doc.get("revision") or ""), doc.get("dirty"),
+                                   dict(doc.get("build_args") or {})))
+    return found
+
+
+def git(worktree: Path, *args: str) -> str:
+    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
+    return subprocess.run(["git", "-C", str(worktree), *args], check=True, capture_output=True, text=True, env=env).stdout
+
+
+def commit_files(worktree: Path, commit: str) -> dict[str, str]:
+    """{path: blob id} of a commit, without credential files."""
+    out = {}
+    for line in git(worktree, "ls-tree", "-r", "-z", commit).split("\0"):
+        if line:
+            meta, name = line.split("\t", 1)
+            if name.rsplit("/", 1)[-1] not in SECRET_FILES:
+                out[name] = meta.split()[2]
+    return out
+
+
+def directory_files(root: Path) -> dict[str, str]:
+    """{path: blob id git would give it} of a directory, without credential files and `.git`."""
+    out = {}
+    for folder, folders, names in os.walk(root):
+        folders[:] = [name for name in folders if name != ".git"]
+        for name in names + [name for name in folders if (Path(folder) / name).is_symlink()]:
+            path = Path(folder) / name
+            if name in SECRET_FILES or name == ".git":
+                continue
+            data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
+            out[path.relative_to(root).as_posix()] = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    return out
+
+
+def differing(a: dict[str, str], b: dict[str, str]) -> list[str]:
+    return sorted(name for name in a.keys() | b.keys() if a.get(name) != b.get(name))
+
+
+def built_sources(build: Build, worktree: Path) -> tuple[dict[str, str] | None, str, str]:
+    """(files the image was built from, their commit, how that is known).
+
+    The commit `lab build` recorded is taken when the sources were clean. Otherwise the copy
+    beside the build log (``src/``, unpacked before the build) is compared with the last commits
+    of the branch. Without either nothing is known.
+    """
+    if build.revision:
+        if build.dirty:
+            return None, "", f"built from {build.revision[:7]} with uncommitted changes"
+        try:
+            commit = git(worktree, "rev-parse", "--verify", f"{build.revision}^{{commit}}").strip()
+            return commit_files(worktree, commit), commit, "recorded by lab build"
+        except subprocess.CalledProcessError:
+            return None, "", f"recorded commit {build.revision[:12]} is not in the worktree's repository"
+    copy = build.log.parent / "src"
+    if not copy.is_dir():
+        return None, "", "lab build recorded no commit and no source copy lies beside its log"
+    if copy.stat().st_mtime > build.created:
+        return None, "", "the source copy beside the build log is newer than the build"
+    files = directory_files(copy)
+    for commit in git(worktree, "rev-list", f"--max-count={COMMITS_SEARCHED}", "HEAD").split():
+        if commit_files(worktree, commit) == files:
+            return files, commit, "the source copy beside the build log is this commit"
+    return files, "", f"the source copy beside the build log is none of the last {COMMITS_SEARCHED} commits"
+
+
+def ignore_rules(text: str) -> list[tuple[bool, re.Pattern[str]]]:
+    """(keeps, pattern) per line of a .dockerignore; a pattern also covers what lies below it."""
+    rules = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        body = line.lstrip("!").strip("/").removeprefix("./")
+        words = re.split(r"(\*\*/|\*\*|\*|\?)", body)
+        wild = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
+        rules.append((line.startswith("!"), re.compile("".join(wild.get(w, re.escape(w)) for w in words) + "(?:/.*)?")))
+    return rules
+
+
+def docker_ignored(path: str, rules: list[tuple[bool, re.Pattern[str]]]) -> bool:
+    ignored = False
+    for keeps, pattern in rules:
+        if pattern.fullmatch(path):
+            ignored = not keeps
+    return ignored
+
+
+def copy_sources(dockerfile: str) -> list[tuple[int, str]]:
+    """(line number, source) of every COPY from the build context."""
+    out = []
+    for number, line in enumerate(dockerfile.splitlines(), 1):
+        found = re.match(r"COPY +(?!.*--from)(?:--\S+ +)*(.+) +\S+$", line)
+        out += [(number, source.strip("\"'").removeprefix("./").rstrip("/") or ".")
+                for source in (found[1].split() if found else [])]
+    return out
+
+
+def reaches_image(path: str, dockerfile: str, ignore: str) -> bool:
+    """Whether a file of the tree can change the image: the Dockerfile, or a copied file."""
+    if path in ("docker/Dockerfile", ".dockerignore"):
+        return True
+    if docker_ignored(path, ignore_rules(ignore)):
+        return False
+    for _, source in copy_sources(dockerfile):
+        pattern = "".join("[^/]*" if part.startswith("$") else re.escape(part).replace(r"\*", "[^/]*")
+                          for part in re.split(r"(\$\{?\w+\}?)", source))
+        if source == "." or re.fullmatch(pattern + "(?:/.*)?", path):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------- what one image has on disk
+
+def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run]) -> tuple[str, Build | None]:
+    """(digest, build) of the last push of a tag, as far as this disk knows."""
+    known = [b for b in builds if b.image == tag_image]
+    last = max(known, key=lambda b: b.created, default=None)
+    later = [r for r in runs if r.digest and r.digest not in {b.digest for b in known}
+             and (last is None or r.created > last.created)]
+    if later:
+        return max(later, key=lambda r: r.created).digest, None
+    return (last.digest, last) if last else ("", None)
+
+
+def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
+    mine = [run for run in runs if run.role == role]
+    judged = [run for run in mine if not run.void]
+    return {"passed": sum(run.exit_code == 0 for run in judged), "failed": sum(run.exit_code != 0 for run in judged),
+            "void": len(mine) - len(judged),
+            "failed_run": next((str(run.path) for run in judged if run.exit_code != 0), None),
+            "passed_ids": [list(ids) for ids in sorted({tuple(sorted(run.passed_ids)) for run in judged if run.results})]}
+
+
+def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str) -> dict[str, dict[str, matrix.Outcome]]:
+    """{mutant: {setting: outcome}} over all batches of a build; a later judged row replaces an earlier one.
+
+    Every row of a batch is in it, also those a stopped pod never returned.
+    """
+    found: dict[str, dict[str, matrix.Outcome]] = {}
+
+    def note(label: str, outcome: matrix.Outcome) -> None:
+        match = re.fullmatch(matrix.DEFAULT_LABEL, label)
+        if match:
+            settings, setting = found.setdefault(match["mutant"], {}), match["setting"] or ""
+            if setting not in settings or not outcome.unjudged:
+                settings[setting] = outcome
+
+    for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
+        if ".lab-batch/" not in str(doc.get("cmd")) or digest_of(doc.get("image_id")) not in ("", digest):
+            continue
+        planned = next((home / "ROWS.tsv" for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
+        for line in planned.read_text(encoding="utf-8").splitlines() if planned else []:
+            if line.strip() and not line.startswith("#"):
+                note(line.split("\t")[0], matrix.Outcome(unjudged="not run"))
+        if doc.get("status") == "completed" and digest_of(doc.get("image_id")):
+            for row in table_rows(run_dir / "output/batch/table.tsv"):
+                if len(row) > 2:
+                    note(row[0], matrix.read_outcome(run_dir / "output/batch" / row[0] / "results.json", row[2]))
+    return found
+
+
+def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
+                 outcomes: dict[str, dict[str, matrix.Outcome]]) -> dict[str, Any]:
+    """EXPECTED rows against the judged rows of a build, by the rules of ``labkit.matrix``.
+
+    ``survivors``: EXPECTED names failing checks and the run passed. ``differs``: it failed, but
+    not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``.
+    """
+    host = frozenset(host_suite)
+    facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "survivors": [], "differs": []}
+    names = {row["name"] for row in rows}
+    settings = {s for name in names for s in outcomes.get(name, {})}
+    for row in rows:
+        if row["class"] == "not_applicable":
+            continue
+        facts["expected"] += 1
+        runs, variant = outcomes.get(row["name"], {}), row.get("variant")
+        if variant:
+            runs = {s: o for s, o in runs.items() if s == variant}
+        judged = {s: o for s, o in runs.items() if not o.unjudged}
+        label = row["name"] + (f"@{variant}" if variant else "")
+        if not judged:
+            facts["not_run"].append(label)
+            continue
+        facts["judged"] += 1
+        if not variant and set(judged) != settings:
+            facts["partial"].append(label)
+        if row["class"] == "build":  # the row says the build refuses it, and names no check
+            passing = [s for s, o in judged.items() if o.built and not o.blocking]
+            wrong = [] if all(not o.built for o in judged.values()) else ["it was built"]
+        else:
+            declared = (row["class"] or "").replace("_", "-")
+            want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]),
+                                      declared if declared in matrix.DECLARED and not row["always"] else "")
+            wrong = list(matrix.classify(label, want, judged, sorted(judged), host).problems)
+            passing = [s for s, o in judged.items() if not o.blocking] if row["always"] else []
+        if passing:
+            facts["survivors"].append(f"{label} at {', '.join(sorted(s or '-' for s in passing))}")
+        elif wrong:
+            facts["differs"].append(f"{label}: {'; '.join(wrong)}")
+    starter = {o.print_ for o in outcomes.get(matrix.STARTER, {}).values() if not o.unjudged}
+    facts["like_starter"] = sorted(name for name in names if any(
+        not o.unjudged and o.print_ in starter for o in outcomes.get(name, {}).values()))
+    facts["without_row"] = sorted(set(outcomes) - names - {matrix.REFERENCE, matrix.STARTER})
+    return facts
+
+
+def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]],
+                builds: list[Build]) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
+    """(facts for registry.json, the build, matrix outcomes) of the newest build of a tag."""
+    mine = of_image(metrics, image)
+    runs = find_runs(runs_root, image, mine)
+    digest, build = newest_build(split_image(image), builds, runs)
+    here = [run for run in runs if run.digest and run.digest == digest]
+    stopped = [doc for _, doc in mine if doc.get("status") != "completed"]
+    return ({"digest": digest or None, "build_log": str(build.log) if build else None,
+             "older_digests": len({r.digest for r in runs if r.digest} | {b.digest for b in builds
+                                  if b.image == split_image(image)}) - bool(digest),
+             "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
+             "starter": role_facts(here, "starter")},
+            build, batch_outcomes(mine, digest) if digest else {})

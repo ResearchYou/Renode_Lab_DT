@@ -124,11 +124,14 @@ below holds and the evidence is in the branch.
 
 ## 7. Gate before a persona round
 
-`factory/bin/gate <scenario>` (or `--all`) judges the scenario's HEAD commit and prints one
-line per item with its evidence. No persona round starts while an item says FAIL. UNKNOWN
+`factory/bin/gate <scenario>` (or `--all`) judges the scenario's candidate (the tree that is to
+replace the one of record; `--of-record` judges that one) at its HEAD commit, says which commit and
+tags it judged, and prints one line per item with its evidence, for (a), (c), (f), (k) and (l) one
+line per level. [bin/README.md](bin/README.md) has the sources file and the promotion. No persona round starts while an item says FAIL. UNKNOWN
 means the evidence is missing: supply it, or write in the round's README why the round runs
 without it. `factory/personas/preflight.py`, which every session runs first, enforces (b), (c),
-(i) and (j), the items that decide whether a pass can be had without the work, and wants a
+(i) and (j), the items that decide whether a pass can be had without the work, refuses on a FAIL of
+(k) and (l), all for the level of the image, and wants a
 reference and a starter run of the image; for the others it warns. Only a round declared a pilot
 (`--pilot "reason"`) gets past it. The facts come from `factory/bin/registry`, which writes `results/registry.json`
 and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` writes the table.
@@ -137,18 +140,19 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 |---|---|---|---|
 | (a) size | every level needs at most 250 typed lines from its own starter to its own reference (rule of `personas/pace.py`: new or rewritten non-blank lines, moved code free, `tests/` left out) | a level needs more | no starter for the task yet |
 | (b) evidence table | `docs/INSTRUCTOR.md` or `docs/SCENARIO.md` has a table with a column for the evidence source and a column saying whether the participant can write it, and a row for every check | - | no such table, or checks missing from it |
-| (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class | lines that cannot be parsed, or patches without a row |
+| (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class | lines that cannot be parsed (reported with file and line), patches without a row, or no row for the level |
 | (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target) | - | none does |
 | (e) void runs | the validator calls `infrastructure_error`, or labkit is 1.2.0 or newer (in the tree, or named by a base image tag ending in `-kitX.Y.Z`) | an older labkit, or no lab base image | labkit comes from a base image tag that does not name its version |
-| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, or ids that are not checks | - |
-| (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint. FAIL-HARD: nobody passed in budget | no round yet |
+| (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a starter run of the judged tree that passes other checks | one list for several levels and no starter run of this level to compare |
+| (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint. FAIL-HARD: nobody passed in budget | no round yet, or none on the candidate |
 | (h) reference margin | every margin in `margins.json` is at least 25 % | a smaller margin, or one that does not follow from its own numbers | no `margins.json`, or checks missing from it |
-| (i) sandbox | the harness uses `labkit.sandbox` and `trusted-inputs` is a check | the mutants are copied into the image, or the harness builds as root (no `labkit.sandbox`, no change of user) | the harness changes user in a way of its own, or `trusted-inputs` is missing |
+| (i) sandbox | the harness uses `labkit.sandbox` and compares the trusted files: `trusted-inputs` is a check, or the harness records it when a file changed | the mutants are copied into the image, or the harness builds as root (no `labkit.sandbox`, no change of user) | the harness changes user in a way of its own, or nothing compares the trusted files |
 | (j) end of the run | the harness uses `labkit.completion` and `run-completes` is a check | it starts Renode without | `run-completes` is missing, or no start of Renode was found |
+| (k) image = commit | the newest build of the tag was made from the judged commit, or from one with the same files in the image | files that go into the image differ | no build on disk, or nothing says what was built |
+| (l) runs on this image | on the newest build the reference passed, the starter failed and every mutant did what EXPECTED says, at every setting | the reference fails, the starter passes, or a mutant EXPECTED calls killed passes | anything of that not run; evicted, stopped and void runs count as not run |
 
-What the gate cannot see: it reads what EXPECTED says, not the runs. When a matrix run
-disagrees with EXPECTED, record the result in the row (a class, or an empty `always=`), or
-the gate passes a mutant that survives. It also takes the evidence table's word for it. Items (i)
+Item (c) reads what EXPECTED says, item (l) what ran. When a matrix run disagrees with EXPECTED,
+record the result in the row (a class, or an empty `always=`). The gate takes the evidence table's word for it. Items (i)
 and (j) see that the kit is used, not that it is used in the right order.
 
 ### Levels and size
@@ -162,12 +166,15 @@ open different modules of one complete tree all end at `reference/firmware`.
 
 ### EXPECTED
 
-One line per mutant and level: `[L<level> ]<mutant>: always=<ids> sometimes=<ids>
-[class=<class>]`, with `-` for no id, or `L<level> <mutant>: not-applicable`. `always` are the
-checks that fail on every seed, phase and setting. Classes that excuse a survivor:
-`equivalent` (no run can tell it from the reference) and `not_required` (the statement does
-not ask for the behaviour). Any other class, such as `defect`, is an open grader defect. The
-gate still reads the older formats of the existing trees.
+The format is the one of `labkit.matrix` ([kit/README.md](kit/README.md), "EXPECTED"): a line per
+mutant, `<mutant>: always=<ids> sometimes=<ids> [class=<class>] [note=<text>]`, with `[level N]`
+sections where levels differ. Give every level a section: `labkit.matrix compare --level N` and
+the gate read a level without one as "no row". `always` are the checks that fail on every seed,
+phase and setting. Classes that excuse a survivor: `equivalent` (no run can tell it from the
+reference) and `not-required` (the statement does not ask for the behaviour). Any other class,
+such as `defect`, is an open grader defect. The gate still reads the older formats of the existing
+trees, GhostTag's `name[@setting]: kind:ids [KEY=value]` among them; its kind `survives` excuses
+nothing. A line it cannot read is reported with file and line.
 
 ### margins.json
 

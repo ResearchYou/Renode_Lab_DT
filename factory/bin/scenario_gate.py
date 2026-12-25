@@ -7,7 +7,7 @@ section "Gate before a persona round".
 
 from __future__ import annotations
 
-from typing import Any, NamedTuple
+from typing import Any, Callable, NamedTuple
 
 import scenario_registry as reg
 
@@ -18,16 +18,40 @@ KIT_WITH_VOID_RUNS = (1, 2, 0)
 PASS, FAIL, UNKNOWN = "PASS", "FAIL", "UNKNOWN"
 
 
+class Part(NamedTuple):
+    """The verdict of one level (or one image) of an item that depends on it."""
+
+    level: str | None
+    status: str
+    evidence: str
+
+
 class Item(NamedTuple):
     key: str
     title: str
     status: str
     evidence: str
     label: str = ""  # what the table shows when it says more than the status
+    parts: tuple[Part, ...] = ()
 
     @property
     def shown(self) -> str:
-        return self.label or self.status
+        if self.label or len({part.status for part in self.parts}) < 2:
+            return self.label or self.status
+        return f"{self.status} (" + ", ".join(f"L{p.level}" for p in self.parts if p.status == self.status) + ")"
+
+
+def for_level(item: Item, level: str | None) -> Item:
+    """The item as it stands for one level: a round on level 1 does not wait for level 2."""
+    part = next((p for p in item.parts if p.level == level), None)
+    return item._replace(status=part.status, evidence=part.evidence, parts=()) if part else item
+
+
+def by_level(parts: list[Part]) -> tuple[str, str, str, tuple[Part, ...]]:
+    """The rule result of an item judged per level: the worst level decides."""
+    if len(parts) == 1:
+        return parts[0].status, parts[0].evidence, "", ()
+    return (worst([p.status for p in parts]), "; ".join(f"level {p.level}: {p.evidence}" for p in parts), "", tuple(parts))
 
 
 def named(rows: list[dict[str, Any]], limit: int = 6) -> str:
@@ -36,18 +60,16 @@ def named(rows: list[dict[str, Any]], limit: int = 6) -> str:
     return ", ".join(words[:limit]) + (f" and {len(words) - limit} more" if len(words) > limit else "")
 
 
-def size(entry: dict[str, Any]) -> tuple[str, str]:
-    words, statuses = [], []
+def size(entry: dict[str, Any]) -> tuple[str, str, str, tuple[Part, ...]]:
+    parts = []
     for level in entry["size"]:
-        where = f"level {level['level']}: " if level["level"] else ""
         if level["typed"] is None:
-            statuses.append(UNKNOWN)
-            words.append(where + level["note"])
+            parts.append(Part(level["level"], UNKNOWN, level["note"]))
             continue
-        statuses.append(FAIL if level["typed"] > MAX_TYPED_LINES else PASS)
-        words.append(f"{where}{level['typed']} typed lines ({level['starter']} to {level['reference']})"
-                     + (f", {level['note']}" if level["note"] else ""))
-    return worst(statuses), "; ".join(words) + f"; limit {MAX_TYPED_LINES} per level"
+        words = (f"{level['typed']} typed lines ({level['starter']} to {level['reference']})"
+                 + (f", {level['note']}" if level["note"] else "") + f"; limit {MAX_TYPED_LINES}")
+        parts.append(Part(level["level"], FAIL if level["typed"] > MAX_TYPED_LINES else PASS, words))
+    return by_level(parts)
 
 
 def worst(statuses: list[str]) -> str:
@@ -64,22 +86,35 @@ def evidence_table(entry: dict[str, Any]) -> tuple[str, str]:
     return PASS, f"{facts['file']}: {facts['header']}"
 
 
-def mutants(entry: dict[str, Any]) -> tuple[str, str]:
-    facts = entry["mutants"]
+def mutants(entry: dict[str, Any]) -> tuple[str, str, str, tuple[Part, ...]]:
+    levels = [level["level"] for level in entry["size"] if level["level"]] or [None]
+    if not entry["mutants"]["expected_files"] or not entry["mutants"]["mutants"]:
+        levels = [None]
+    return by_level([Part(level, *level_mutants(entry["mutants"], level)) for level in levels])
+
+
+def level_mutants(facts: dict[str, Any], level: str | None) -> tuple[str, str]:
+    def here(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [r for r in rows if level is None or r["level"] in (None, level)]
+
     if not facts["expected_files"]:
         return FAIL, f"no EXPECTED under trusted/ or tests/ ({facts['patches']} mutant patches)"
-    if not facts["mutants"]:
-        return FAIL, f"{facts['expected_files'][0]} has no readable mutant row"
-    if facts["unexcused"]:
-        return FAIL, f"not killed by a run check on every setting and not excused: {named(facts['unexcused'])}"
     where = ", ".join(facts["expected_files"])
-    if facts["unparsed"]:
-        return UNKNOWN, f"{len(facts['unparsed'])} lines not parsed, first: {facts['unparsed'][0]}"
+    unread = f"{len(facts['unparsed'])} lines not parsed, first: {facts['unparsed'][0]}" if facts["unparsed"] else ""
+    if not facts["mutants"]:
+        return FAIL, f"{facts['expected_files'][0]} has no readable mutant row" + (f"; {unread}" if unread else "")
+    if level is not None and not facts.get("covers", {}).get(level, True):
+        return UNKNOWN, f"{where} has no row for this level"
+    if here(facts["unexcused"]):
+        return FAIL, f"not killed by a run check on every setting and not excused: {named(here(facts['unexcused']))}"
+    if unread:
+        return UNKNOWN, unread
     if facts["patches_without_row"]:
         return UNKNOWN, f"patches without a row in {where}: {', '.join(facts['patches_without_row'])}"
     excused = "; ".join(f"{cls}: {', '.join(names)}" for cls, names in facts["classes"].items())
     return PASS, (f"{facts['mutants']} mutants in {where}, which expects no unexcused survivor"
-                  + (f" ({excused})" if excused else ""))
+                  + (f" ({excused})" if excused else "")
+                  + (f"; labkit.matrix cannot compare it with runs: {facts['labkit_error']}" if facts.get("labkit_error") else ""))
 
 
 def split_mutants(entry: dict[str, Any]) -> tuple[str, str]:
@@ -120,7 +155,11 @@ def sandbox(entry: dict[str, Any]) -> tuple[str, str]:
     if facts["sandbox"]:
         if declared:
             return PASS, f"labkit.sandbox at {some(facts['sandbox'])}; trusted-inputs is a check"
-        return UNKNOWN, f"labkit.sandbox at {some(facts['sandbox'])}, but trusted-inputs is not among the checks"
+        if facts.get("trusted_record"):
+            return PASS, (f"labkit.sandbox at {some(facts['sandbox'])}; the trusted files are compared at "
+                          f"{some(facts['trusted_record'])}, trusted-inputs is no declared check (reported on a difference)")
+        return UNKNOWN, (f"labkit.sandbox at {some(facts['sandbox'])}, but trusted-inputs is not among the checks "
+                         "and no comparison of the trusted files was found")
     if facts["other_user"]:
         return UNKNOWN, f"a user change of its own at {some(facts['other_user'])}, not labkit.sandbox: compare it with SANDBOX.md"
     if facts["builds"]:
@@ -139,22 +178,40 @@ def completion(entry: dict[str, Any]) -> tuple[str, str]:
     return UNKNOWN, "no labkit.completion, and no start of Renode found in the harness"
 
 
-def baseline(entry: dict[str, Any]) -> tuple[str, str]:
+def baseline(entry: dict[str, Any]) -> tuple[str, str] | tuple[str, str, str, tuple[Part, ...]]:
     manifest = entry["manifest"]
     if not manifest["present"]:
         return FAIL, "no scenario.yaml"
     declared = manifest["baseline"]
     if declared is None:
         return FAIL, "scenario.yaml has no baseline"
-    if isinstance(declared, dict):
-        missing = [level for level in manifest["levels"] if level not in declared]
-        if missing:
-            return FAIL, f"scenario.yaml has no baseline for level {', '.join(missing)}"
     lists = declared.values() if isinstance(declared, dict) else [declared]
-    strangers = sorted({c for ids in lists for c in ids or []} - set(manifest["checks"] or []))
+    known = set(manifest["checks"] or []).union(*(ids for ids in (manifest.get("check_variants") or {}).values()
+                                                  if isinstance(ids, list)))
+    strangers = sorted({c for ids in lists for c in ids or []} - known)
     if strangers:
         return FAIL, f"baseline names ids that are not in checks: {', '.join(strangers)}"
-    return PASS, f"scenario.yaml baseline: {reg.baseline_label(manifest)} of {len(manifest['checks'] or [])} checks"
+    levels = [level["level"] for level in entry["size"] if level["level"]] or [None]
+    default = entry.get("default_level") if entry.get("default_level") in levels else levels[0]
+    return by_level([Part(level, *level_baseline(entry, declared, level, level == default)) for level in levels])
+
+
+def level_baseline(entry: dict[str, Any], declared: Any, level: str | None, default: bool) -> tuple[str, str]:
+    """The declaration, and the starter runs of this build where some are on disk."""
+    if isinstance(declared, dict) and level is not None and level not in declared:
+        return FAIL, "scenario.yaml has no baseline for this level"
+    ids = declared if not isinstance(declared, dict) else declared[level] if level else sorted(set().union(*declared.values()))
+    words = f"scenario.yaml baseline: {len(ids or [])} of {len(entry['manifest']['checks'] or [])} checks"
+    seen = [set(passed) for image in entry.get("on_disk") or [] if image["level"] == level and not image["changed_since"]
+            for passed in image["starter"]["passed_ids"]]
+    off = [passed ^ set(ids or []) for passed in seen if passed != set(ids or [])]
+    if off:
+        return FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off[0]))}"
+    if seen:
+        return PASS, f"{words}, as the starter run on disk"
+    if isinstance(declared, dict) or default:
+        return PASS, f"{words}; no starter run of the judged tree on disk"
+    return UNKNOWN, f"{words}, one list for all levels, and no starter run of the judged tree at this level on disk"
 
 
 def last_rounds(rounds: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -184,6 +241,8 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
         if r["tag"] not in entry["persona_images"]:
             words[-1] += f" (the persona image is now {', '.join(entry['persona_images']) or 'none'})"
     failed = [label for label in labels if label != PASS]
+    if entry.get("basis") == "candidate" and not {r["tag"] for r in rounds} & set(entry["images"].values()):
+        return UNKNOWN, f"no persona round on the candidate; before it, {'/'.join(sorted(set(labels)))} on {'; '.join(words)}", ""
     return (FAIL if failed else PASS), "; ".join(words), "/".join(sorted(set(failed)))
 
 
@@ -191,7 +250,12 @@ def margins(entry: dict[str, Any]) -> tuple[str, str]:
     """Recompute every margin of margins.json: the file's own number is only compared."""
     facts = entry["margins"]
     if not facts["file"]:
-        return UNKNOWN, "no margins.json"
+        table = facts.get("table")
+        if not table:
+            return UNKNOWN, "no margins.json"
+        return UNKNOWN, (f"no margins.json; {table['file']} has a table of {table['rows']} limits, {table['with_percent']} with a "
+                         "margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json)"
+                         + (f". Under 25 % there: {', '.join(table['under_25'])}" if table["under_25"] else ""))
     if facts["doc"] is None:
         return UNKNOWN, f"{facts['file']}: {facts['error']}"
     try:
@@ -217,6 +281,69 @@ def margins(entry: dict[str, Any]) -> tuple[str, str]:
     return PASS, f"smallest margin: {found[0][1]}"
 
 
+def short(digest: str | None) -> str:
+    return (digest or "").removeprefix("sha256:")[:12]
+
+
+def per_image(entry: dict[str, Any], rule: Callable[[dict[str, Any]], tuple[str, str]]) -> Any:
+    images = entry.get("on_disk") or []
+    if not images:
+        return UNKNOWN, "registry-sources.yaml names no image tag for this tree yet"
+    return by_level([Part(image["level"], *rule(image)) for image in images])
+
+
+def built_from(entry: dict[str, Any]) -> Any:
+    def rule(image: dict[str, Any]) -> tuple[str, str]:
+        if not image["digest"]:
+            return UNKNOWN, f"{image['tag']}: no build and no run of this tag is on disk"
+        what = f"{image['tag']} = commit {(image['built_from'] or 'unknown')[:7]}, digest {short(image['digest'])}"
+        if image["changed_since"]:
+            return FAIL, (f"{what} ({image['built_from_how']}); {len(image['changed_since'])} files that go into the image are "
+                          f"different in the judged commit {entry['commit'][:7]}: {some(image['changed_since'])}")
+        if image["changed_since"] is None:
+            return UNKNOWN, f"{what}: {image['built_from_how']}"
+        same = "" if image["built_from"] == entry["commit"] else f"; nothing that goes into the image differs from {entry['commit'][:7]}"
+        return PASS, f"{what} ({image['built_from_how']}){same}"
+    return per_image(entry, rule)
+
+
+def runs_on_disk(entry: dict[str, Any]) -> Any:
+    """The control runs and the mutant matrix of exactly the newest build of each tag."""
+    def rule(image: dict[str, Any]) -> tuple[str, str]:
+        if not image["digest"]:
+            return UNKNOWN, f"{image['tag']}: not run"
+        if image["changed_since"]:
+            return UNKNOWN, f"{image['tag']} {short(image['digest'])}: its runs are about another tree than the judged one, see (k)"
+        reference, starter, matrix = image["reference"], image["starter"], image["matrix"]
+        bad, open_ = [], []
+        if reference["failed"] and not reference["passed"]:
+            bad.append(f"the reference fails ({reference['failed_run']})")
+        elif reference["failed"]:
+            open_.append(f"{reference['failed']} of {reference['failed'] + reference['passed']} reference runs failed")
+        elif not reference["passed"]:
+            open_.append("no reference run")
+        if starter["passed"]:
+            bad.append("the untouched starter passes")
+        elif not starter["failed"]:
+            open_.append("no starter run")
+        if matrix["survivors"]:
+            bad.append(f"EXPECTED says killed, the run passed: {some(matrix['survivors'])}")
+        if matrix["differs"]:
+            open_.append(f"{len(matrix['differs'])} mutants failed otherwise than EXPECTED says: {some(matrix['differs'], 2)}")
+        if matrix["not_run"]:
+            open_.append(f"{len(matrix['not_run'])} of {matrix['expected']} mutants without a verdict on this build")
+        if matrix["partial"]:
+            open_.append(f"{len(matrix['partial'])} mutants not judged at every setting")
+        if matrix["without_row"]:
+            open_.append(f"runs without a row in EXPECTED: {some(matrix['without_row'])}")
+        done = (f"{image['tag']} {short(image['digest'])}: reference passed {reference['passed']}, starter failed {starter['failed']}, "
+                f"{matrix['judged']} of {matrix['expected']} mutants judged")
+        if matrix["like_starter"]:
+            done += f" (exactly the starter's results, check in the log that their firmware ran: {some(matrix['like_starter'])})"
+        return (FAIL if bad else UNKNOWN if open_ else PASS), "; ".join([done, *bad, *open_])
+    return per_image(entry, rule)
+
+
 ITEMS = (
     ("a", "size", size),
     ("b", "evidence table", evidence_table),
@@ -228,6 +355,8 @@ ITEMS = (
     ("h", "reference margin", margins),
     ("i", "sandbox", sandbox),
     ("j", "end of the run", completion),
+    ("k", "image = commit", built_from),
+    ("l", "runs on this image", runs_on_disk),
 )
 
 
@@ -237,17 +366,30 @@ def judge(entry: dict[str, Any]) -> list[Item]:
     return [Item(key, title, *rule(entry)) for key, title, rule in ITEMS]
 
 
+def judged_tree(entry: dict[str, Any]) -> str:
+    """Which commit and which tags the verdicts are about, in one phrase."""
+    tags = ", ".join((f"level {level}: " if level != "all" else "") + str(tag) for level, tag in (entry.get("images") or {}).items())
+    return (f"{entry.get('basis', 'record')} {entry['commit'][:7] if entry.get('commit') else 'unreadable'}"
+            f" ({entry.get('branch') or entry.get('worktree') or '-'}), {tags or 'no image tag yet'}")
+
+
 def markdown(registry: dict[str, Any]) -> str:
     judged = [(entry, judge(entry)) for entry in registry["scenarios"]]
     lines = ["# Gate before a persona round", "",
              "Generated by `factory/bin/gate --all --markdown`; do not edit. The items are defined in",
-             "`factory/SCENARIO_CONTRACT.md`, the facts are in `registry.json`.", "",
-             "| Scenario | " + " | ".join(f"({key}) {title}" for key, title, _ in ITEMS) + " |",
-             "|---" * (len(ITEMS) + 1) + "|"]
+             "`factory/SCENARIO_CONTRACT.md`, the facts are in `registry.json`. Where a scenario has a candidate, the",
+             "candidate is judged; persona rounds stay on the image of record until it is promoted.", "",
+             "| Scenario | Judged | " + " | ".join(f"({key}) {title}" for key, title, _ in ITEMS) + " |",
+             "|---" * (len(ITEMS) + 2) + "|"]
     for entry, items in judged:
-        lines.append(f"| {entry['title']} | " + " | ".join(item.shown for item in items) + " |")
+        lines.append(f"| {entry['title']} | {judged_tree(entry)} | " + " | ".join(item.shown for item in items) + " |")
     lines += ["", "UNKNOWN means the evidence is missing, not that the item is probably fine."]
     for entry, items in judged:
-        lines += ["", f"## {entry['title']} (`{entry['commit'][:7] if entry.get('commit') else 'unreadable'}`)", ""]
-        lines += [f"- ({item.key}) {item.title}: **{item.shown}**. {item.evidence.replace('|', '/')}" for item in items]
+        lines += ["", f"## {entry['title']}: {judged_tree(entry)}", ""]
+        for item in items:
+            head = f"- ({item.key}) {item.title}: **{item.shown}**."
+            if item.parts:
+                lines += [head, *(f"  - level {p.level}: {p.status}. {p.evidence.replace('|', '/')}" for p in item.parts)]
+            else:
+                lines.append(f"{head} {item.evidence.replace('|', '/')}")
     return "\n".join(lines) + "\n"

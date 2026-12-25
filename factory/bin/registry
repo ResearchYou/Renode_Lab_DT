@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Build factory/results/registry.json and REGISTRY.md from what exists on disk.
 
-    registry [--sources FILE] [--personas DIR] [--out DIR]
+    registry [--sources FILE] [--personas DIR] [--lab-runs DIR] [--out DIR]
 
-Reads each scenario worktree at its HEAD commit (never changes it) and every persona
-summary. The only hand-written input is factory/results/registry-sources.yaml.
+Reads each scenario worktree at its HEAD commit (never changes it), every persona summary and
+the builds and runs under ~/lab-runs. A scenario's candidate is described where it has one; the
+facts of the tree of record stand beside it (`of_record`). The only hand-written input is
+factory/results/registry-sources.yaml.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scenario_registry as reg  # noqa: E402
+import scenario_gate  # noqa: E402
 
 
 def main() -> int:
@@ -23,12 +26,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sources", type=Path, default=results / "registry-sources.yaml")
     parser.add_argument("--personas", type=Path, default=results / "personas")
+    parser.add_argument("--lab-runs", type=Path, default=reg.lab_runs.RUNS_ROOT)
     parser.add_argument("--out", type=Path, default=results)
     args = parser.parse_args()
-    registry = reg.build(reg.load_sources(args.sources), args.personas)
+    registry = reg.build(reg.load_sources(args.sources), args.personas, runs_root=args.lab_runs)
     (args.out / "registry.json").write_text(json.dumps(registry, indent=1) + "\n", encoding="utf-8")
     (args.out / "REGISTRY.md").write_text(reg.markdown(registry), encoding="utf-8")
-    broken = [f"{e['name']}: {e['error']}" for e in registry["scenarios"] if e["error"]]
+    for entry in registry["scenarios"]:
+        print(f"registry: {entry['name']}: {scenario_gate.judged_tree(entry)}")
+    broken = [f"{e['name']}: {e['error']}" for e in registry["scenarios"] + registry["of_record"] if e["error"]]
     for line in broken:
         print(f"registry: {line}", file=sys.stderr)
     print(f"registry: {len(registry['scenarios'])} scenarios written to {args.out}")

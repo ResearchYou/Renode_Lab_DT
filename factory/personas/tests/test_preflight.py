@@ -201,6 +201,24 @@ def test_baseline_is_taken_for_the_level_of_the_tag() -> None:
     assert preflight.declared_baseline(entry, "hc12") is None
 
 
+def test_only_the_level_of_the_tag_counts(ready: Lab) -> None:
+    ready.entry["images"] = {"1": "bg07-l1", "2": "bg07"}  # the tag itself does not say level 2
+    ready.entry["size"] = [{**ready.entry["size"][0], "level": level} for level in ("1", "2")]
+    ready.entry["manifest"]["baseline"] = {"1": ["trip"], "2": ["build", "run-completes"]}
+    hole = {"name": "m", "level": "1", "verdict": "survives", "class": None}
+    ready.entry["mutants"]["unexcused"] = [hole]
+    assert ready.check()["ok"] is True
+    hole["level"] = "2"
+    assert "(c) mutants is FAIL" in refusal(ready.check())
+
+
+def test_an_image_of_another_tree_is_refused(ready: Lab) -> None:
+    ready.entry["on_disk"] = [{"tag": "bg07", "level": None, "digest": BUILD, "built_from": "d" * 40,
+                               "built_from_how": "recorded by lab build", "changed_since": ["harness/check.py"],
+                               "starter": {"passed_ids": []}}]
+    assert "(k) image = commit is FAIL" in refusal(ready.check())
+
+
 def test_a_pilot_runs_and_keeps_both_reasons(ready: Lab) -> None:
     ready.entry["evidence"]["file"] = None
     record = ready.check(pilot="first look at\nlevel 2")
