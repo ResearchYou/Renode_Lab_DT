@@ -91,6 +91,6 @@ work: on seeds 1 to 60, eight pairs from Kp 1.6 to 2.8 and Ki 0.7 to 2.0 passed 
 | `best-master` red with a small clock error | stays with the backup, which is right to 200 ns; only the addressed master shows it |
 | `recovery` red or close | level 1 gains with the filter's delay (hint 13) |
 
-`GS_RUN_ANYWAY=1` lets the emulation start after a red host suite. It is for mutant matrices; the results then carry `run_after_red_suite`.
+`GS_RUN_ANYWAY=1` lets the emulation start after a red host suite. It is for mutant matrices; the results then carry `run_after_red_suite`. `accepted/` holds slow designs that the statement allows and the grader must pass.
 A run of the starter ends after the host suite, so its baseline is `build` and `trusted-inputs`. A void run (exit 3)
 says nothing about the solution; repeat it.
