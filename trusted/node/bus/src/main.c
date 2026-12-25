@@ -104,9 +104,9 @@ static uint32_t payload_power_w10(int64_t now)
 	if (pay_latched) {
 		return 56u;
 	}
-	if (!pay_latch_done && pay_total_ms + elapsed >= 3000) {
+	if (CS_LEVEL >= 2u && !pay_latch_done && pay_total_ms + elapsed >= 3000) {
 		pay_latched = true;
-		pay_latch_done = true; /* one latch-up per run (SPEC section 4) */
+		pay_latch_done = true; /* one latch-up per level 2 run (SPEC section 4) */
 		return 56u;
 	}
 	if (elapsed >= 1500 && elapsed < 2500) {
