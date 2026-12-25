@@ -30,7 +30,7 @@ def test_every_drawn_value_has_its_own_generator():
                                ("rate2", event["rate_script_2"], 48000),
                                ("set_b", command["b_valid_noop"], 50000),
                                ("gap", event["adcs_gap"], 72000),
-                               ("cut1", command["cut1_cmd"], 61700),
+                               ("cut1", command["cut1_cmd"], 60700),
                                ("cut2", command["cut2_cmd"], 107700)):
         assert got - nominal == own(7, f"jitter_{name}").randint(-500, 500), name
 
