@@ -142,6 +142,11 @@ planned input fault or panel command that a trusted node did not log voids the r
 busier node, used 222, 264 and 109 s. The budget is about three times that: 600, 750 and 330 s. The older
 images needed up to twice as much, because Renode started with standard input at end of file.
 
+A firmware that hangs does not use the budget up. `arm_never_sleeps` (pg_scan never returns from 9 s on) was
+predicted to end segment P on its budget; on ps17 its runs took 372 and 386 s against 557 and 636 s for the
+reference, reached the end, and ten checks failed on the dead channel (`ps17/w5-sleeps-l2-1826`, the same at
+levels 3 and 4). The budget guards against a slow run, not against a silent channel.
+
 ## Known limits
 
 - `channel-loss` uses the X1 plan time as B's last crosslink frame (n2 does not see the crosslink).

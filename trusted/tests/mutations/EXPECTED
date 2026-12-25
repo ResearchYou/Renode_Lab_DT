@@ -104,7 +104,7 @@ telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one 
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=native-suite,run-completes sometimes=- note=pg_scan never returns from 9 s on; the unit board gets no answer, and in the run the processor budget of segment P ends it and the other checks are not run
+arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
 arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
@@ -180,7 +180,7 @@ telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one 
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=native-suite,run-completes sometimes=- note=pg_scan never returns from 9 s on; the unit board gets no answer, and in the run the processor budget of segment P ends it and the other checks are not run
+arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
 arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
@@ -256,7 +256,7 @@ telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one 
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=native-suite,run-completes sometimes=- note=pg_scan never returns from 9 s on; the unit board gets no answer, and in the run the processor budget of segment P ends it and the other checks are not run
+arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
 arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
