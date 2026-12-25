@@ -74,6 +74,12 @@ def move_mode(flight, mode, delta_us):
     path.write_text("".join(f"{int(t) + (delta_us if (n, a) == ('mode', mode) else 0)},{n},{a}\n" for t, n, a in lines))
 
 
+def test_the_results_say_when_a_run_belongs_to_a_matrix_only(run_dir, tmp_path, monkeypatch):
+    assert judge(run_dir, tmp_path)[1]["run"]["matrix_only"] == ""
+    monkeypatch.setenv("QUAD_FLY_ANYWAY", "1")
+    assert "QUAD_FLY_ANYWAY=1" in judge(run_dir, tmp_path)[1]["run"]["matrix_only"]
+
+
 def test_the_reference_passes_and_the_report_has_both_flights(run_dir, tmp_path):
     code, doc, checks = judge(run_dir, tmp_path)
     assert code == 0 and doc["verdict"] == "pass"

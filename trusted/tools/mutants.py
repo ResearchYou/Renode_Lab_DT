@@ -100,8 +100,8 @@ def line(name: str, failed: list[set[str]], kind: str = "") -> str:
 
 
 def prepare(dest: Path, seeds=SEEDS) -> None:
-    """The reference, the starter of level 1, the mutants, the red team and the accepted solutions, each at every seed. The modules
-    come from the tree and the rest is the same in all three images, so one matrix serves the three levels."""
+    """The reference, the starter of level 1, the mutants, the red team and the accepted solutions,
+    each at every seed, and the reference once again. The modules come from the tree and the rest is the same in all three images, so one matrix serves the three levels."""
     dest.mkdir(parents=True)
     trees = {"reference": lambda to: shutil.copytree(ROOT / "reference" / "firmware", to)}
     trees |= {"starter": lambda to: starter(1, to)}
@@ -112,6 +112,8 @@ def prepare(dest: Path, seeds=SEEDS) -> None:
     for name, lay_out in trees.items():
         lay_out(dest / name)
         rows += [f"{name}@s{seed}\t{name}\tQUAD_SEED={seed} QUAD_FLY_ANYWAY=1" for seed in seeds]
+    # The control twice in one batch: its evidence (scenario.yaml, evidence_files) must be equal byte for byte.
+    rows.insert(len(seeds), rows[0].replace("\t", "-again\t", 1))
     (dest / "ROWS.tsv").write_text("\n".join(rows) + "\n")
 
 

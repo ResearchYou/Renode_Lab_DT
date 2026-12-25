@@ -460,6 +460,8 @@ def _add_plots(results: Results, run_dir: Path, flights: list[Path]) -> None:
 
 def _judge_into(results: Results, run_dir: Path, output_dir: Path) -> int:
     remaining = [{"id": cid, "group": g, "weight": w, "title": t} for cid, (g, w, t) in CHECKS.items()]
+    switched = os.environ.get("QUAD_FLY_ANYWAY", "0") == "1"  # empty in every graded run
+    results.run_info(matrix_only="QUAD_FLY_ANYWAY=1: a red host suite does not end this run" if switched else "")
     changed = run_dir / "changed.txt"
     if changed.is_file():
         lines = changed.read_text().splitlines()
