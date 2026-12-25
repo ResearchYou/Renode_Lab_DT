@@ -39,6 +39,19 @@ def outside(value: float, want: list[float]) -> float:
     return max(value / max(want) - 1.0, 1.0 - value / min(want), 0.0)
 
 
+def of_the_dead(hbs: list[cc.Frame], truth: cc.Truth) -> Iterator[Row]:
+    """The station whose sensor dies: how long it went on saying ok, and its noise RMS once it must
+    have noticed."""
+    died = round(truth.dead_from_s * 1e6)
+    due = max(gen_resc.BOOT_OFFSET_MS[truth.dead] * 1000 + cc.HEALTH_DELAY_US, died + cc.DEAD_SEEN_US)
+    still = [f.t_us - died for f in hbs if f.t_us >= died and f.status & cc.STATUS_SENSOR_OK]
+    yield ("sensor-health", "status bit 0 still 1 after the sensor died", "s", "max",
+           cc.DEAD_SEEN_US / 1e6, max(still, default=0) / 1e6)
+    for f in hbs:
+        if f.t_us >= due:
+            yield ("sensor-health", "noise RMS of the dead sensor", "ug", "max", cc.RMS_FLAT_UG, f.rms_ug)
+
+
 def measured(lines: list[str], truth: cc.Truth, samples: Path) -> Iterator[Row]:
     frames = cc.parse_log_lines(lines)
     seen: set[tuple[int, int]] = set()
@@ -61,11 +74,7 @@ def measured(lines: list[str], truth: cc.Truth, samples: Path) -> Iterator[Row]:
                 yield ("sync-accuracy", "error of the HEARTBEAT's network time", "ms", "max",
                        cc.SYNC_TOL_US / 1e3, abs(f.hb_t - f.t_us) / 1e3)
         if k == truth.dead:
-            boot = gen_resc.BOOT_OFFSET_MS[k] * 1000
-            for f in hbs:
-                if f.t_us >= boot + cc.HEALTH_DELAY_US:
-                    yield ("sensor-health", "noise RMS of the dead sensor", "ug", "max",
-                           cc.RMS_FLAT_UG, f.rms_ug)
+            yield from of_the_dead(hbs, truth)
             continue
         z = replay.station_z_ug(samples, k)
         for f in hbs:

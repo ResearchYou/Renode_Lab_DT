@@ -172,5 +172,5 @@ def test_a_sensor_dies_during_the_run(tmp_path: Path) -> None:
     z = [s[2] for s in resd.read_acceleration(tmp_path / f"{d.dead}.resd")[0].samples_ug]
     died = round(truth["dead_from_s"] * 100)
     assert replay.deviation_rms_ug(z, died - 1, 500) > 400 and replay.deviation_rms_ug(z, died + 499, 500) == 0
-    # over 6 s before the first P
-    assert qg.DEATH_S[1] + 6.0 < 18.0 + 90.0 / 7.2 and truth["stations"][d.dead]["working"] is False
+    # the reference reports it, 5.25 s at most after, before the first P
+    assert qg.DEATH_S[1] + 5.25 < 18.0 + 90.0 / 7.2 and truth["stations"][d.dead]["working"] is False

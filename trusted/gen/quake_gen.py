@@ -152,7 +152,7 @@ F10_HZ = 4.0
 # so status bit 0 has to change in the right HEARTBEAT. S3, S4 and S5 carry the faults F1 and F7, F4, and F8
 # and F9, and stay alive. A time of 0 is a sensor that is dead all run (the generator alone).
 # The earliest death is after the HEARTBEAT that hears the lid of F10 (12 s), the latest one is over 6 s
-# before any P.
+# before any P: the reference reports it (5.25 s at most) before the first P.
 DEFAULT_DEAD = "S5"
 DEAD_CHOICES = ("S1", "S2", "S6")
 DEATH_S = (12.5, 24.0)

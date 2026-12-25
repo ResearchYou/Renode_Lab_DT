@@ -70,6 +70,12 @@ still over 10 s: seeds 9, 16 and 17 take 3600 to 5200 candidates, and every one 
 costs streams, the detector and the filters in pure Python. Lower needs numpy in the grader, or the streams of a
 candidate generated weakest station first (they share one random generator today).
 
+## Q3, the time allowed (written 26 December 01:55; no draw changes)
+The 6 s above leave the reference (5.25 s at most: its 500-sample window and the FIFO) a margin of 12 %, under
+the 25 % of rule 9. It becomes 7 s before anything is built. No tree of the flights changes its verdict at a
+the half solutions of the flat-line test fail on a station that works or in the last
+HEARTBEATs of the run. margins.json gets the quantity "status bit 0 still 1 after the sensor died".
+
 ## Q4: confirmation and knock (26 December: measured, not implemented; nothing changed, so no prediction)
 The aim was disturbances and arrivals that overlap from run to run, so that "no pick before sample 2800" stops
 being a rule. Measured with ~/lab-scratch/qn16/bump.py on streams of the current draw:
