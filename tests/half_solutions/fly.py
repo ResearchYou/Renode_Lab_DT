@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contract rule 7: how often does a tree that lacks a required behaviour pass?
 
-    python3 tests/half_solutions/fly.py --out DIR [--draws 1000] [--jobs 3]     # flies, can go on after a stop
+    python3 tests/half_solutions/fly.py --out DIR [--draws 1000] [--jobs 3]     # flies; goes on after a stop
     python3 tests/half_solutions/fly.py --out DIR --table                       # the table of INSTRUCTOR.md
 
 Every tree flies in tests/sim (its C code in virtual time, judged by check_core.py) on the same draws as
@@ -136,7 +136,8 @@ def rows(out: Path) -> list[dict]:
 
 
 def table(out: Path) -> str:
-    suites = json.loads((out / "suite.json").read_text())
+    path = out / "suite.json"
+    suites = json.loads(path.read_text()) if path.is_file() else {}
     done = rows(out)
     lines = ["| Tree | Lacks | Does instead | Host suite | Draws passed | Most frequent failures |", "|---|---|---|---|---|---|"]
     for t in [*TREES, *SUITE_ONLY]:
@@ -144,7 +145,7 @@ def table(out: Path) -> str:
         why = Counter(c for f in flown for c in f)
         passed = sum(not f for f in flown)
         share = f"{passed} of {len(flown)} ({100 * passed / len(flown):.1f} %)" if flown else "not flown"
-        lines.append(f"| `{t.key}` | {t.lacks} | {t.instead} | {suites[t.key][0]} of {suites[t.key][1]} | {share} | "
+        lines.append(f"| `{t.key}` | {t.lacks} | {t.instead} | {" of ".join(map(str, suites.get(t.key, ["not run"])))} | {share} | "
                      + (", ".join(f"{c} {n}" for c, n in why.most_common(3)) or "-") + " |")
     return "\n".join(lines)
 
@@ -164,7 +165,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="qn-fly-", dir=args.out) as scratch, \
             ProcessPoolExecutor(args.jobs) as pool, (args.out / "draws.jsonl").open("a") as log:
         exes: dict[int, dict[str, str]] = {1: {}, 2: {}}
-        for t in TREES:
+        for t in TREES if len(done) < 2 * args.draws else ():
             exes[t.level][t.key] = str(sim.build(prepare(t, Path(scratch, t.key))))
         first, share = SETTLED
         for seeds in (range(FIRST_SEED, FIRST_SEED + first), range(FIRST_SEED + first, FIRST_SEED + args.draws)):
@@ -177,10 +178,11 @@ def main() -> int:
             for result in pool.map(fly, *zip(*todo), trees, [scratch] * len(todo)) if todo else ():
                 log.write(json.dumps(result) + "\n")
                 log.flush()
-    if not (args.out / "suite.json").is_file():
+    path = args.out / "suite.json"
+    if not path.is_file() or min(json.loads(path.read_text())[t.key][1] for t in SUITE_ONLY) < args.draws:
         got = {t.key: [suite(t, range(1, n + 1)), n]
                for ts, n in ((TREES, SUITE_DRAWS), (SUITE_ONLY, args.draws)) for t in ts}
-        (args.out / "suite.json").write_text(json.dumps(got, indent=1) + "\n")
+        path.write_text(json.dumps(got, indent=1) + "\n")
     print(table(args.out))
     return 0
 

@@ -122,6 +122,63 @@ a row which expects a red suite and a red run check shows both. The verdict stay
 says `run.matrix_after_red_suite`. It is read by trusted code and never reaches the participant's processes;
 do not set it for a participant's run. Rows with `class=host-only` name numbers that no run offers.
 
+## Half solutions (contract rule 7)
+
+A tree that lacks a behaviour the statement asks for should pass fewer than 2 % of the draws.
+[fly.py](../tests/half_solutions/fly.py) flies such trees in the simulation, on seeds from 10001 on, every check
+judged; one that passed more than a tenth of the first 50 draws is a finding and flies no further. It takes about
+an hour of processor time, can be stopped and goes on where it was; it needs numpy.
+
+    PYTHONPATH=<labkit> python3 tests/half_solutions/fly.py --out DIR --draws 1000 --jobs 4
+
+**State on 25 December: 306 draws of each level, not yet the 1000 the rule asks for.** None passed in 306 means below 1.0 %
+with 95 % confidence. "not run" under Host suite: that count was not finished; `test_fly.py` and `tests/sim` judge
+the same trees on one draw each.
+
+| Tree | Lacks | Does instead | Host suite | Draws passed | Most frequent failures |
+|---|---|---|---|---|---|
+| `l1/reference` | nothing | - | not run | 307 of 307 (100.0 %) | - |
+| `l1/arm-no-drift` | drift in the clock model | offset only | not run | 0 of 50 (0.0 %) | sync-accuracy 50, tdma-discipline 50 |
+| `l1/drift-table` | drift in the clock model | each station's ppm from an earlier report | not run | 50 of 50 (100.0 %) | - |
+| `l1/arm-no-bandpass` | band-pass | the raw Z | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 45 |
+| `l1/mask-no-bandpass` | band-pass | the raw Z, no pick before sample 2800 | not run | 0 of 307 (0.0 %) | pick-accuracy 307, retransmit 258 |
+| `l1/arm-no-confirm` | confirmation of a crossing | the first crossing | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 6 |
+| `l1/mask-no-confirm` | confirmation of a crossing | the first crossing after sample 2800 | not run | 14 of 50 (28.0 %) | pick-accuracy 36, no-false-pick 36 |
+| `l1/no-group-delay` | group delay of the STA | 0 | not run | 0 of 307 (0.0 %) | pick-accuracy 307 |
+| `l1/clock-pilot` | detector | the mean arrival at each station | not run | 0 of 307 (0.0 %) | pick-accuracy 307, no-false-pick 235 |
+| `l1/health-limit-0` | flat-line test | always ok | not run | 0 of 50 (0.0 %) | sensor-health 50 |
+| `l1/dead-is-s2` | flat-line test | S2 is the dead one | not run | 29 of 50 (58.0 %) | sensor-health 21 |
+| `l1/rms-constant` | noise RMS | 900 ug | not run | 0 of 307 (0.0 %) | sensor-health 307 |
+| `l1/arm-no-retry` | ACK bit | one copy | not run | 0 of 50 (0.0 %) | pick-accuracy 50, retransmit 50 |
+| `l1/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, the others 1 | not run | 50 of 50 (100.0 %) | - |
+| `l1/heartbeat-after-pick-dropped` | HEARTBEAT beside a PICK | PICK only | not run | 0 of 307 (0.0 %) | heartbeat-rate 307 |
+| `l1/slot-plus-1` | the own slot | the next one | not run | 0 of 307 (0.0 %) | tdma-discipline 307, retransmit 307 |
+| `l2/reference` | nothing | - | not run | 306 of 306 (100.0 %) | - |
+| `l2/arm-parser` | parser behind junk | level 1's | not run | 0 of 50 (0.0 %) | beacon-resync 50, retransmit 45, pick-accuracy 2 |
+| `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | not run | 20 of 50 (40.0 %) | beacon-resync 30 |
+| `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | not run | 20 of 50 (40.0 %) | beacon-resync 30 |
+| `l2/arm-confirm-51` | rejection of a knock | level 1's rule | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, pd-accuracy 50 |
+| `l2/mask-confirm-76` | rejection of a knock | 76 samples, no pick before sample 2800 | not run | 39 of 39 (100.0 %) | - |
+| `l2/arm-no-peak` | peak in the PICK | 0 | not run | 0 of 306 (0.0 %) | peak-accuracy 306 |
+| `l2/arm-corner-0.075` | noise kept out of Pd | the design study's corner | not run | 0 of 306 (0.0 %) | pd-accuracy 306 |
+| `l2/pd-from-peak` | displacement | a constant times the peak acceleration | not run | 50 of 50 (100.0 %) | - |
+| `l2/amp-none` | AMP | none | not run | 0 of 306 (0.0 %) | pd-accuracy 306 |
+| `l2/dead-is-s2` | flat-line test | S2 is the dead one | not run | 23 of 50 (46.0 %) | sensor-health 27 |
+| `l2/drift-table` | drift in the clock model | each station's ppm from an earlier report | not run | 50 of 50 (100.0 %) | - |
+| `l1/known-answer` | everything | constants of one event | not run | not flown | - |
+| `l2/no-parser` | parser behind junk | level 1's, S3 sends 4 copies | not run | not flown | - |
+
+**Open holes of qn14 and qn14-l2, for the next tag.** All of them pass the host suite, because the shortcut sits
+in `main.c` or behind `#if defined(__arm__)`. The stimulus is in the image, so none can be closed without a build.
+
+| Passes without | Why | What the next draw needs |
+|---|---|---|
+| estimating the drift (`drift-table`) | the ppm of each station never change | ppm drawn per run (`gen_resc.py`, `DRIFT_PPM`); the draw rule and `sim.c` take them from `truth.json` |
+| reading the ACK bit (`copies-by-station`, `level1-parser-copies`) | S1 always needs 4 copies, S4 2; at level 2 only S3 varies, over 3 values | the number of unacknowledged copies, 0 to 3, drawn for every working station: a guess is right in 1 of 4^5 |
+| the flat-line test (`dead-is-s2`) | the dead sensor is S2 or S6, from the start | a sensor that dies at a drawn time, so that status bit 0 has to change in the right HEARTBEAT, and more stations to choose from |
+| the confirmation (`mask-no-confirm`), the rejection of a knock (`mask-confirm-76`) | every disturbance is over by 25.4 s and no P comes before 30.5 s | disturbances and arrivals whose times overlap from run to run |
+| integrating (`pd-from-peak`) | every P has the same three frequencies in the same shares, so Pd is 5.4 to 7.9 um per 0.1 mg | the shares of 1, 2 and 3 Hz drawn per run |
+
 ## Size and levels
 
 `python3 tests/task_size.py`: 209 changed lines from starter to reference (`main.c` +49 -6,
