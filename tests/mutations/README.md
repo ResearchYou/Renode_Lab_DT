@@ -53,7 +53,7 @@ pass everything on the twin without `--arm`, and a run must fail them.
 - Loading the last valid slot instead of the highest counter is equivalent in this level: the
   sector is compacted at boot and filled upwards, so the last valid record is the newest.
   `l4_last_valid_slot` is wrong in level 4.
-- Saving after the answer instead of before it is not caught: the host cuts the power 1 s after
+- Saving after the answer instead of before it is not caught: the host cuts the power 0.1 s after
   power-on, long after the answer. In level 4 it is `l4_answers_first`.
 
 ## Level 4

@@ -91,7 +91,7 @@ def test_missing_or_broken_evidence_is_void(broken, text):
 def test_a_slow_token_fails_and_is_told_why():
     out = failed(log=host_log(stop=4))
     assert "GET_INFO" not in out and "REPLAY_NEXT_SEQ" not in out
-    assert "had not answered request 4 within 1 s of power-on" in out["AUTH_101"]
+    assert "had not answered request 4 before the power went off" in out["AUTH_101"]
 
 
 def answer(label: str, **change) -> dict[str, bytes]:

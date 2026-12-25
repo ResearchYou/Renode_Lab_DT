@@ -122,7 +122,7 @@ mistakes. `run-completes` is the kit's rule (`labkit.completion`), and it asks t
 |---|---|---|
 | Renode ends by itself and prints the end marker, which has a random word per run | `output/console.log` | void |
 | the mock host (level 3) or the bench (level 4) logs `SCRIPT rows=` at the start | `renode.log`, `bench.log` | void |
-| the same node logs `END t=` when the planned 3 s or 4 s are over | the same | `run-completes` fails |
+| the same node logs `END t=` when the planned time is over (0.3 s; level 4: 1 s) | the same | `run-completes` fails |
 
 The script of the run calls for the `END` line, not the token's last answer. A token that hangs
 after request 5 therefore completes the run and sees which requests got "no answer".
@@ -131,13 +131,14 @@ after request 5 therefore completes the run and sees which requests got "no answ
 
 | Processor seconds | Whole run | Budget / this |
 |---|---|---|
-| level 3 reference (yk14; yk13: 83) | 125 | 3.0 |
+| level 3 reference with 1 s per power-up (yk14; yk13: 83) | 125 | 3.0 |
 | level 4 reference (yk14-l4) | 13 | 29 |
-| largest persona run on disk (yk09, 77 where the reference took 68), scaled to yk14 | about 142 | 2.6 |
-| level 4 token that only waits, all 4 s (estimate: 57 per simulated second, from level 3) | about 230 | 1.6 |
+| level 4 token that only waits, all of its 1 s (estimate: 57 per simulated second, from level 3) | about 57 | 6.5 |
 
-The last line is why level 4 does not get three times its own reference: 40 s would turn "the token
-does not answer" into "the simulation was stopped". A firmware that erases in an endless loop
+The budget dates from power-ups of 1 s. With 0.1 s a level 3 run needs about a sixth of it (12 s of wall
+time instead of 66 to 71), so the budget is now loose and can come down once yk16 has measured both levels.
+Level 4 must not get three times its own reference: 40 s would turn "the token does not answer" into
+"the simulation was stopped". A firmware that erases in an endless loop
 (`busy_after_done`) uses the budget up, which takes four to seven minutes: give `lab batch` a
 `--row-timeout` of 900.
 
@@ -152,23 +153,22 @@ run on image yk13 (Renode 1.15.3).
 | Limit | Requirement it comes from (problem.md) | Reference | Margin | Flag |
 |---|---|---|---|---|
 | at most 2 erases per power-up (`flash_wear`) | "one at boot, and one if the sector is full" | 1 per power-up (yk13: 1, 1, 1; disk: 2 in 2 power-ups) | 50 % | none. The old limit was "the reference's 2 plus 2", a distance from the reference |
-| answers within 1 s of power-on (all requests of a power-up) | "The power stays on for 1 s (simulated time) before each cut" | 4.5 ms (yk14 probe, metric "slowest power-up") | 99.6 % | loose on purpose, see below |
+| answers within 0.1 s of power-on (all requests of a power-up) | "The power stays on for 0.1 s (simulated time) before each cut" | 4.5 ms (yk15, seeds 1 and 2, and with `YK_POWER_ON=0.1`) | 95 % | loose on purpose, see below |
 | ring of 8 pairs | "the last 8 accepted pairs" | 8 (exact rule) | no margin applies | nearest wrong values 7 and 9 are mutants |
 | stale below the lowest nonce | "lower than every nonce in it" | exact rule | no margin applies | the script offers lowest - 1 and lowest itself |
 | counter = previous + 1 | "the counter raised by one" | exact rule | no margin applies | - |
 | programmed words = words in use | "A word can be programmed once after an erase" | equal | no margin applies | - |
-| level 4: the whole session within 4 s | "The whole session has 4 s of simulated time" | 164.2 ms (yk14-l4, seed 1; 163.2 ms seed 7) | 96 % | loose on purpose, see below |
+| level 4: the whole session within 1 s | "The whole session has 1 s of simulated time" | 169.0 ms (yk15, seed 2; 164.2 ms seed 1) | 83 % | loose on purpose, see below |
 | level 4: no early erase (`flash_wear`) | "Erase a sector only when it is full or when the other one is" | exact rule | no margin applies | nearest wrong value: one slot left blank, mutant `l4_one_slot_unused` |
 
 **What the two time limits reject.** They are no quality checks. No rule of the statements says how
 fast an answer has to come, so nothing a rule forbids is caught by them, and they should not be
 read as a margin of correctness. They end a run whose token hangs. The nearest behaviour they
-reject is a busy delay per request: about 71 ms in level 3 (14 requests in a power-up) and about
-23 ms in level 4 (167 requests). A token with a 10 ms delay passes, and should: that is slow,
-not wrong. Shorter limits would still be fair and would make runs cheaper, because most of a
-level 3 run is a token waiting for the cut (32 s of wall time per simulated second on yk14): 0.1 s
-per power-up leaves 22 times the reference, 1 s for level 4 six times. Not changed yet; first
-run the reference with `YK_POWER_ON=0.1`.
+reject is a busy delay per request: about 7 ms in level 3 (14 requests in a power-up) and about
+5 ms in level 4 (167 requests). Until yk15 the limits were 1 s and 4 s, and a token with a 10 ms
+delay passed; now it fails, although it is slow, not wrong. Both statements therefore name the
+delay that is too long. The shorter limits make runs cheaper: most of a level 3 run was a token
+waiting for the cut. The reference passes a run with 0.1 s per power-up on yk15.
 
 What hangs on one sample or one timeline:
 

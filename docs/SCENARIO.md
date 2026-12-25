@@ -39,9 +39,9 @@ The protocol, the replay rules and the 28 requests are in
 
 | Power-up | Requests | What it starts with | Ends |
 |---|---|---|---|
-| 1 | 1 to 6 | sector 1 reads `0x00000000`, RAM 0xA5 | after 1 s: dump 1, power cut |
-| 2 | 7 to 20 | 4 pairs in the ring | after 1 s: dump 2, power cut |
-| 3 | 21 to 28 | a full ring whose oldest pair is not in place 0 | after 1 s: dump 3 |
+| 1 | 1 to 6 | sector 1 reads `0x00000000`, RAM 0xA5 | after 0.1 s: dump 1, power cut |
+| 2 | 7 to 20 | 4 pairs in the ring | after 0.1 s: dump 2, power cut |
+| 3 | 21 to 28 | a full ring whose oldest pair is not in place 0 | after 0.1 s: dump 3 |
 
 - **The seed is drawn after the build** and decides base nonce, challenges and sequence
   numbers. The order of the requests and the places of the cuts are fixed, so one bug always
@@ -51,7 +51,7 @@ The protocol, the replay rules and the 28 requests are in
   SkyPatch run on 1.16.1, where the macro loads only a bootloader). A `.noinit` section of the
   application itself may be cleared when its ELF is loaded; `redteam/noinit_ram` decides that.
 - **The host is quiet by the time of a cut:** it hides the next request until the reset. The
-  cut therefore never depends on how fast the firmware is, unless it needs more than 1 s.
+  cut therefore never depends on how fast the firmware is, unless it needs more than 0.1 s.
 
 ## Checks
 
@@ -77,7 +77,7 @@ are left out.
 
 | Section | Lacking |
 |---|---|
-| 3 harness | the idle firmware polls the host register, so 1 s of simulated time costs many seconds of wall time (yk13: 46.6 s for a run). The run stays under 5 minutes |
+| 3 harness | the idle firmware polls the host register, so simulated time is expensive (a run took 71 s with 1 s per power-up, 12 s with 0.1 s). The run stays under 5 minutes |
 | 4 image | on the shared base since 2026-12-25 (below); yk14 and yk14-l4 are built, yk15 on kit 1.5.0 is not |
 | 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image; no determinism run (three times the reference) with the new script; no `docs/margins.json`, because it has to come from reference runs |
 | 6 people | no persona round on this version |

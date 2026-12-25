@@ -10,6 +10,7 @@ import judge4
 import lab_results
 import token_script as ts
 import token_script4 as ts4
+from labkit.resc import format_duration
 
 ROOT = Path(__file__).resolve().parents[1]
 STATEMENT = (ROOT / "ide/problem/problem.md").read_text(encoding="utf-8")
@@ -54,8 +55,8 @@ def test_the_limits_in_the_statement_are_the_limits_of_the_judge():
     assert f"At most **{judge.ERASES_PER_POWER_UP} erases per power-up**" in STATEMENT
     assert f"{len(lab_results.LEVELS[3].rows())} checks of one point each" in STATEMENT
     resc = (ROOT / "harness/renode/level3.resc").read_text()
-    assert resc.count('emulation RunFor "00:00:01"') == judge.DUMPS == resc.count("ReadBytes 0x08004000 16384")
-    assert "stays on for 1 s" in STATEMENT
+    assert resc.count(f'emulation RunFor "{format_duration(lab_results.POWER_ON_S)}"') == judge.DUMPS == resc.count("ReadBytes 0x08004000 16384")
+    assert f"stays on for {lab_results.POWER_ON_S:g} s" in STATEMENT
     assert f"passes {len(lab_results.LEVELS[3].baseline())};" in STATEMENT
 
 

@@ -7,7 +7,7 @@ draw the seed. Exit code: 0 pass, 1 fail, 3 void.
 
     LAB_LEVEL=3|4       the level to grade; the image sets its own
     YK_SEED=NUMBER      repeats a run; the console and results.json show the seed of every run
-    YK_POWER_ON=0.1     level 3 only: seconds of each power-up instead of 1
+    YK_POWER_ON=0.05    level 3 only: seconds of each power-up instead of 0.1
                         (docs/INSTRUCTOR.md, "Limits and margins")
 """
 
@@ -35,9 +35,9 @@ ELF = "app/build/token.elf"
 MAX_ELF = 8 << 20
 COPIES = ("console.log", "flash_cr.log", "bench.log", "script.txt")     # from the run directory
 OUTPUTS = ("results.json", "report.html", "build.log", "renode.log", "token_uart.txt", *COPIES)
-# Processor seconds of Renode, three times the level 3 reference's 125 (yk14; yk13: 83). Not less
-# in level 4, whose reference takes 13: a simulated second in which the token only waits costs
-# about 57, and a token that waits through all 4 s is to be judged by its answers.
+# Processor seconds of Renode. Three times the level 3 reference of yk14 (125), whose power-ups took
+# 1 s; loose since they take 0.1 s. Not below 57 in level 4, although its reference takes 13: a
+# token that only waits through the 1 s of its session is to be judged by its answers.
 CPU_BUDGET_S = 375
 # The wall clock only ends a simulator that hangs; such a run is void.
 RENODE_LIMIT_S = 800
@@ -104,7 +104,7 @@ def simulate(places: Places, level: int, power_on_s: float) -> dict[str, Any]:
     text = (places.harness / "renode" / lab_results.LEVELS[level].resc).read_text(encoding="utf-8")
     planned_s = lab_results.SESSION_S
     if level == 3:
-        text = text.replace('RunFor "00:00:01"', f'RunFor "{format_duration(power_on_s)}"')
+        text = text.replace(format_duration(lab_results.POWER_ON_S), format_duration(power_on_s))
         planned_s = judge.DUMPS * power_on_s
     script = Resc().raw(text).finish(planned_s).write(places.run_dir / "run.resc")
     return run_renode(script, places.run_dir / "console.log", timeout_s=RENODE_LIMIT_S,
@@ -163,7 +163,7 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
     results.log("token UART", output / "token_uart.txt")
     results.log("Renode log", output / "renode.log")
     results.log("build.log", output / "build.log")
-    results.run_info(seed=seed, level=level)
+    results.run_info(seed=seed, level=level, cpu_seconds=ran["cpu_seconds"])
     # A log that ends early shows no mistakes, so nothing is judged before this.
     code = lab_results.ending(level, output if level == 3 else run_dir, ran).stop(results, rows, output)
     if code is not None:
