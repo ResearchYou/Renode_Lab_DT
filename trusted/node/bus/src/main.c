@@ -164,6 +164,10 @@ static void rx_cb(const struct device *dev, struct can_frame *frame, void *user_
 		adcs_off_known = true;
 		adcs_off_ms = now;
 	} else if (new_adcs) {
+		/* the main loop looks only when a report is due: judge the off time here too */
+		if (!sw_adcs && adcs_silent && adcs_off_known && now - adcs_off_ms >= 500) {
+			adcs_silent = false;
+		}
 		adcs_off_known = false;
 	}
 	if (!sw_payload && new_payload) {
