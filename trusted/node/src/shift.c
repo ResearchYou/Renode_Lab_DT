@@ -2,7 +2,7 @@
 
 #include <stddef.h>
 
-const struct vg_profile_row vg_speed_table[] = {
+struct vg_profile_row vg_speed_table[] = {
     {0u, 0u, 0u, 0u},
     {1000u, 0u, 0u, 1u},
     {1500u, 0u, 1u, 1u},
@@ -35,7 +35,7 @@ const struct vg_profile_row vg_speed_table[] = {
 };
 const uint32_t vg_speed_table_len = sizeof(vg_speed_table) / sizeof(vg_speed_table[0]);
 
-const struct vg_door_row vg_door_table[] = {
+struct vg_door_row vg_door_table[] = {
     {0u, 0x0u},
     {7550u, 0x1u},
     {8350u, 0x0u},
@@ -50,7 +50,7 @@ const uint32_t vg_door_table_len = sizeof(vg_door_table) / sizeof(vg_door_table[
 
 /* Pack current by driving phase before F5: -60.0 A accelerating, +45.0 A braking,
  * 0 at standstill/cruise.  F5 (from 26.0 s) replaces it with -180.0 A. */
-const struct vg_packi_row vg_packi_table[] = {
+struct vg_packi_row vg_packi_table[] = {
     {0u, 0},
     {2000u, -600},
     {5500u, 450},
@@ -90,7 +90,7 @@ uint8_t vg_doors_at(uint32_t t_ms)
 uint8_t vg_soc_x2_at(uint32_t t_ms)
 {
     int steps = (int)(t_ms / 2000u);
-    int soc = 156 - steps;
+    int soc = (int)vg_plan.soc_start_x2 - steps;
 
     if (soc < 0) {
         soc = 0;
@@ -132,4 +132,74 @@ void vg_f3_fake_values(uint32_t seed, struct vg_f3_fake *out)
     state = xorshift32(state);
     out->abs_active = (uint8_t)(state % 2u);
     out->brake_fault = 1u;
+}
+
+struct vg_plan vg_plan;
+
+static uint32_t draw_state;
+
+static uint32_t draw(uint32_t n)
+{
+    draw_state = xorshift32(draw_state);
+    return (draw_state >> 8) % n;
+}
+
+/* Every node calls this with the same seed and gets the same plan. Draw in a fixed order. */
+void vg_plan_init(uint32_t seed)
+{
+    uint8_t last = 0u;
+
+    draw_state = (seed ^ 0xA3C59AC3u) != 0u ? (seed ^ 0xA3C59AC3u) : 1u;
+    for (int i = 0; i < 4; i++) {
+        (void)draw(2u);
+    }
+    vg_plan.base_us = 500u * draw(100u);
+    vg_plan.f1_start_ms = 6000u + 10u * draw(30u);
+    vg_plan.f2_start_ms = 9000u + 10u * draw(25u);
+    vg_plan.f3_start_ms = 12000u + draw(400u);
+    vg_plan.f6_start_ms = 20000u + 20u * draw(10u);
+    vg_plan.f7_start_ms = 22000u + 100u * draw(4u);
+    vg_plan.f8_start_ms = 23000u + 20u * draw(15u);
+    vg_plan.f9_start_ms = 3000u + 10u * draw(50u);
+    vg_plan.f10_start_ms = 3800u + 10u * draw(30u);
+    vg_plan.f11a_start_ms = 10500u + 10u * draw(20u);
+    vg_plan.f11b_start_ms = 11000u + 10u * draw(20u);
+    vg_plan.f12_start_ms = 9600u + 10u * draw(20u);
+    vg_plan.soc_start_x2 = (uint8_t)(150u - draw(20u));
+    vg_plan.packv_x10 = (uint16_t)(3500u + draw(200u));
+    vg_plan.half_packi_x10 = (int16_t)(-20 - 40 * (int)draw(6u));
+    vg_plan.wrong_key_xor[0] = 0xA5A5A5A5u;
+    vg_plan.wrong_key_xor[1] = 1u << (8u + draw(24u));
+    vg_plan.wrong_key_xor[2] = 1u; /* the nearest wrong key */
+    vg_plan.fc_block_size = (uint8_t)(2u + draw(3u));
+    vg_plan.fc_stmin_ms = (uint8_t)(8u + draw(8u));
+    vg_plan.fc_delay_ms = 15u + draw(15u);
+    for (int i = 0; i < 4; i++) {
+        vg_plan.wrong_keys[i] = (uint8_t)draw(3u);
+    }
+    vg_plan.extra_writes = draw(1u << 16);
+    vg_plan.s3_first = (uint8_t)draw(2u);
+    for (uint32_t i = 1u; i < vg_speed_table_len; i++) {
+        vg_speed_table[i].t_ms += 10u * draw(20u);
+        if (vg_speed_table[i].speed_x100 != 0u) {
+            vg_speed_table[i].speed_x100 = (uint16_t)(vg_speed_table[i].speed_x100 + draw(200u));
+        }
+    }
+    for (uint32_t i = 1u; i < vg_door_table_len; i++) {
+        vg_door_table[i].t_ms += 10u * draw(25u);
+        if (vg_door_table[i].doors != 0u) {
+            uint8_t doors = (uint8_t)(1u + draw(15u));
+
+            vg_door_table[i].doors = doors != last ? doors : (uint8_t)(doors ^ 0x5u);
+            if (vg_door_table[i].doors == 0u) {
+                vg_door_table[i].doors = 0xFu;
+            }
+        }
+        last = vg_door_table[i].doors;
+    }
+    for (uint32_t i = 1u; i < vg_packi_table_len; i++) {
+        if (vg_packi_table[i].packi_x10 != 0) {
+            vg_packi_table[i].packi_x10 = (int16_t)(vg_packi_table[i].packi_x10 + (int)draw(100u));
+        }
+    }
 }

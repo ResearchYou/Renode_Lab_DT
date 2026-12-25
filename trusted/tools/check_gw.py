@@ -30,28 +30,17 @@ import vg_uds_ref  # noqa: E402
 
 BAND_US = 1_235
 
-NODE_LINE = re.compile(r"^N(\d) (\S+) (.*)$")
+NODE_LINE = re.compile(r"^(?:N(\d)|TAP) (\S+) (.*)$")
 FIELD = re.compile(r"([A-Za-z0-9_]+)=(\S+)")
 
-F1_WINDOW_US = (5_900_000, 6_400_000)
-F2_WINDOW_US = (8_900_000, 9_300_000)
-F3_WINDOW_US = (12_000_000, 14_000_000)
-F7_WINDOW_US = (21_950_000, 22_500_000)
-F8_WINDOW_US = (22_950_000, 23_300_000)
-F9_WINDOW_US = (2_900_000, 3_400_000)
-F10_WINDOW_US = (4_450_000, 4_950_000)
-F11A_WINDOW_US = (10_450_000, 10_800_000)
-F11B_WINDOW_US = (10_950_000, 11_200_000)
-SIGNAL_EXCLUDE_US = (
-    (2_950_000, 3_250_000),   # F9
-    (4_450_000, 4_800_000),   # F10
-    (5_900_000, 6_400_000),   # F1
-    (8_950_000, 9_200_000),   # F2
-    (10_950_000, 11_200_000),  # F11b
-    (11_900_000, 14_100_000),  # F3
-    (21_950_000, 22_600_000),  # F7
-    (22_950_000, 23_300_000),  # F8
-)
+# A wrong value taken from a bad frame may stay on the cluster until the next good frame of
+# that message: 100 ms for 0x1A0, plus one 0x300 period.
+FAULT_TAIL_US = 150_000
+E2E_FAULTS = ("F2", "F7", "F8", "F9", "F11b", "F13")
+CLUSTER_MAX_GAP_US = 55_000
+MIN_300_FRAMES = 500
+MIN_210_FRAMES = 200
+STMIN_SLACK_US = 200  # two quanta of 100 us: the frames are stamped by the receiver
 DOOR_210_MAX_GAP_US = 100_000 + BAND_US + 10_000
 CLUSTER_START_US = 500_000
 
@@ -236,65 +225,89 @@ def make_fail(t_us: int, seen: Any, accepted: Any, inputs: list[dict[str, Any]],
     return detail
 
 
+def fault_windows(logs: dict[int, list]) -> dict[str, tuple[int, int]]:
+    """Start and end of each fault as the trusted nodes logged them (the times are drawn)."""
+    found: dict[str, list[int]] = {}
+    for node in (0, 1, 3, 4):
+        for t_us, kind, fields in logs.get(node, []):
+            if kind == "FAULT" and "id" in fields:
+                found.setdefault(fields["id"], []).append(t_us)
+    return {fid: (min(ts), max(ts)) for fid, ts in found.items()}
+
+
+def run_end_us(logs: dict[int, list]) -> int:
+    """The last time the body controller logged a frame of its own."""
+    return max((t for t, kind, _ in logs.get(3, []) if kind == "TX"), default=0)
+
+
+def wrong_field(logs: dict[int, list], timeline: Timeline, t_us: int, data: bytes,
+                fields: tuple[str, ...]) -> dict[str, Any] | None:
+    """The first of `fields` of one 0x300 frame that differs from every value the rules allow
+    within BAND_US of its time. DispSpeed is compared when SpeedValid itself is right."""
+    dec = vg_ref.unpack(0x300, data)
+    for field in fields:
+        accepted = timeline.accepted(field, t_us)
+        if field == "disp_speed_x10" and dec["speed_valid"] not in timeline.accepted("speed_valid", t_us):
+            continue
+        if dec[field] not in accepted:
+            inputs = [frame_detail(ft, fid, fdata)
+                      for fid, src in ((0x101, 1), (0x130, 0), (0x1A0, 0))
+                      for ft, _, fdata, _ in rx_frames(logs[src], fid, t_us - 60_000, t_us + BAND_US)]
+            return make_fail(t_us, dec[field], sorted(accepted), inputs[-8:], field=field)
+    return None
+
+
+VALUES = ("disp_speed_x10", "soc_pct", "batt_low", "brake_warn", "pack_power_kw")
+
+
 def check_cluster_period(logs: dict[int, list]) -> dict[str, Any]:
     frames = [f for f in rx_frames(logs[3], 0x300) if f[0] >= CLUSTER_START_US]
+    end = run_end_us(logs)
     if len(frames) < 2:
         return item("cluster-period", False, make_fail(
             frames[0][0] if frames else 0, f"{len(frames)} frames",
-            "at least 2 frames from 0.5 s", []))
+            "0x300 every 50 ms from 0.5 s to the end", []))
+    if frames[0][0] - CLUSTER_START_US > CLUSTER_MAX_GAP_US:
+        return item("cluster-period", False, make_fail(
+            frames[0][0], {"first_frame_us": frames[0][0]}, {"first_frame_us": 555_000}, []))
     intervals = []
     for prev, cur in zip(frames, frames[1:]):
-        t = cur[0]
-        interval = t - prev[0]
+        interval = cur[0] - prev[0]
         intervals.append(interval)
-        if not (45_000 <= interval <= 55_000):
+        pair = [frame_detail(prev[0], 0x300, prev[2]), frame_detail(cur[0], 0x300, cur[2])]
+        if not 45_000 <= interval <= CLUSTER_MAX_GAP_US:
             return item("cluster-period", False, make_fail(
-                t, {"interval_us": interval}, {"interval_us": [45000, 55000]},
-                [frame_detail(prev[0], 0x300, prev[2]), frame_detail(cur[0], 0x300, cur[2])]))
-        counter_prev = vg_ref.unpack(0x300, prev[2])["counter"]
-        counter_cur = vg_ref.unpack(0x300, cur[2])["counter"]
-        delta = (counter_cur - counter_prev) & 0x0F
+                cur[0], {"interval_us": interval}, {"interval_us": [45_000, CLUSTER_MAX_GAP_US]}, pair))
+        delta = (vg_ref.unpack(0x300, cur[2])["counter"] - vg_ref.unpack(0x300, prev[2])["counter"]) & 0x0F
         if delta != 1:
             return item("cluster-period", False, make_fail(
-                t, {"counter": counter_cur, "delta": delta}, {"delta": 1},
-                [frame_detail(prev[0], 0x300, prev[2]),
-                 frame_detail(cur[0], 0x300, cur[2])]))
-    detail = {
-        "frames": len(frames),
-        "min_interval_us": min(intervals),
-        "median_interval_us": statistics.median(intervals),
-        "max_interval_us": max(intervals),
-        "counter_step_ok": True,
-    }
-    return item("cluster-period", True, detail)
+                cur[0], {"counter_step": delta}, {"counter_step": 1}, pair))
+    if end - frames[-1][0] > CLUSTER_MAX_GAP_US:
+        return item("cluster-period", False, make_fail(
+            frames[-1][0], {"last_frame_us": frames[-1][0]}, {"last_frame_us_at_least": end - CLUSTER_MAX_GAP_US},
+            [], note="0x300 stopped before the end of the shift"))
+    return item("cluster-period", True, {
+        "frames": len(frames), "min_interval_us": min(intervals),
+        "median_interval_us": statistics.median(intervals), "max_interval_us": max(intervals)})
 
 
 def check_signal_packing(logs: dict[int, list], timeline: Timeline) -> dict[str, Any]:
-    frames = rx_frames(logs[3], 0x300)
-    checked = 0
-    for t_us, _, data, _ in frames:
-        if any(lo <= t_us < hi for lo, hi in SIGNAL_EXCLUDE_US):
+    windows = fault_windows(logs)
+    skip = [(windows[f][0], windows[f][1] + FAULT_TAIL_US) for f in (*E2E_FAULTS, "F3") if f in windows]
+    checked = shown = 0
+    for t_us, _, data, _ in rx_frames(logs[3], 0x300):
+        if t_us < CLUSTER_START_US or any(lo <= t_us <= hi for lo, hi in skip):
             continue
         checked += 1
-        dec = vg_ref.unpack(0x300, data)
-        for field, tol in (("disp_speed_x10", 1), ("soc_pct", 1), ("batt_low", 0),
-                           ("brake_warn", 0), ("pack_power_kw", 1)):
-            accepted = timeline.accepted(field, t_us)
-            seen = dec[field]
-            if not any(abs(seen - value) <= tol for value in accepted):
-                inputs = []
-                for start, end in ((t_us - 20_000, t_us + BAND_US),):
-                    for fid, src in ((0x101, 1), (0x130, 0), (0x1A0, 0)):
-                        for ft, _, fdata, _ in rx_frames(logs[src], fid, start, end):
-                            inputs.append(frame_detail(ft, fid, fdata))
-                return item("signal-packing", False, make_fail(
-                    t_us, seen, sorted(accepted), inputs, field=field, tol=tol))
-    ok = checked > 0
-    detail = {"checked": checked}
-    if not ok:
-        detail = make_fail(0, "no 0x300 frames outside fault windows",
-                           "at least one 0x300 frame", [])
-    return item("signal-packing", ok, detail)
+        shown += vg_ref.unpack(0x300, data)["speed_valid"]
+        fail = wrong_field(logs, timeline, t_us, data, VALUES)
+        if fail:
+            return item("signal-packing", False, fail)
+    if checked < MIN_300_FRAMES // 2 or not shown:
+        return item("signal-packing", False, make_fail(
+            0, {"frames_0x300": checked, "with_SpeedValid": shown},
+            "0x300 frames with a valid speed outside the fault windows", []))
+    return item("signal-packing", True, {"checked": checked})
 
 
 def check_door_routing(logs: dict[int, list]) -> dict[str, Any]:
@@ -327,6 +340,11 @@ def check_door_routing(logs: dict[int, list]) -> dict[str, Any]:
         longest_gap = f210[0][0] - CLUSTER_START_US
         for prev, cur in zip(f210, f210[1:]):
             longest_gap = max(longest_gap, cur[0] - prev[0])
+        tail = run_end_us(logs) - f210[-1][0]
+        if tail > DOOR_210_MAX_GAP_US:
+            return item("door-routing", False, make_fail(
+                f210[-1][0], {"silent_for_us": tail}, {"max_gap_us": DOOR_210_MAX_GAP_US}, [],
+                note="0x210 stopped before the end of the shift"))
         if longest_gap > DOOR_210_MAX_GAP_US:
             t_bad = f210[0][0] if f210[0][0] - CLUSTER_START_US == longest_gap else next(
                 cur[0] for prev, cur in zip(f210, f210[1:])
@@ -368,306 +386,99 @@ def check_door_routing(logs: dict[int, list]) -> dict[str, Any]:
 
 
 def check_e2e_drop(logs: dict[int, list], timeline: Timeline) -> dict[str, Any]:
-    frames300 = rx_frames(logs[3], 0x300)
-    # F2: the bad-CRC and repeated-counter 0x101 frames carry profile speed + 40.00 km/h.
-    f2_forbidden_new = vg_ref.veh_to_disp_raw(
-        vg_ref.profile_at(vg_ref.F2_START_MS)[0] + vg_ref.F2_SPEED_OFFSET_X100)
-    f2_inputs = [f for f in rx_frames(logs[1], 0x101, vg_ref.F2_START_MS * 1000,
-                                      vg_ref.F2_END_MS * 1000)]
-    window = (vg_ref.F2_START_MS * 1000 - BAND_US, vg_ref.F2_END_MS * 1000 + BAND_US)
-    for t_us, _, data, _ in frames300:
-        if not (window[0] <= t_us <= window[1]):
-            continue
-        dec = vg_ref.unpack(0x300, data)
-        if dec["speed_valid"] == 1 and abs(dec["disp_speed_x10"] - f2_forbidden_new) <= 1:
-            inputs = [frame_detail(ft, 0x101, fd, crc_ok=vg_ref.unpack(0x101, fd)["crc_ok"],
-                                   counter=vg_ref.unpack(0x101, fd)["counter"],
-                                   speed_x100=vg_ref.unpack(0x101, fd)["veh_speed_x100"])
-                      for ft, _, fd, _ in f2_inputs]
+    """During and shortly after frames that must be dropped, 0x300 shows the last accepted values."""
+    windows = fault_windows(logs)
+    frames = rx_frames(logs[3], 0x300)
+    for fault in E2E_FAULTS:
+        if fault not in windows:
+            raise ValueError(f"the trusted logs do not name fault {fault}")
+        lo, hi = windows[fault][0], windows[fault][1] + FAULT_TAIL_US
+        seen = valid = 0
+        for t_us, _, data, _ in frames:
+            if not lo <= t_us <= hi:
+                continue
+            seen += 1
+            valid += vg_ref.unpack(0x300, data)["speed_valid"]
+            fail = wrong_field(logs, timeline, t_us, data, VALUES)
+            if fail:
+                return item("e2e-drop", False, {**fail, "fault": fault})
+        if not seen or not valid:
             return item("e2e-drop", False, make_fail(
-                t_us, {"DispSpeed": dec["disp_speed_x10"], "SpeedValid": dec["speed_valid"]},
-                {"DispSpeed": sorted(timeline.accepted("disp_speed_x10", t_us)),
-                 "SpeedValid": sorted(timeline.accepted("speed_valid", t_us))},
-                inputs, fault="F2", field="DispSpeed"))
-    # F7: bad-CRC 0x1A0 frames carrying SoC 3.0 % (soc_x2 = 6).
-    f7_inputs = rx_frames(logs[0], 0x1A0, vg_ref.F7_START_MS * 1000, vg_ref.F7_END_MS * 1000)
-    forbidden_soc = vg_ref.soc_x2_to_pct(vg_ref.F7_SOC_X2)
-    forbidden_batt = vg_ref.batt_low(vg_ref.F7_SOC_X2)
-    window = (vg_ref.F7_START_MS * 1000 - BAND_US, vg_ref.F7_END_MS * 1000 + BAND_US)
-    for t_us, _, data, _ in frames300:
-        if not (window[0] <= t_us <= window[1]):
-            continue
-        dec = vg_ref.unpack(0x300, data)
-        if dec["soc_pct"] == forbidden_soc:
-            inputs = [frame_detail(ft, 0x1A0, fd, crc_ok=vg_ref.unpack(0x1A0, fd)["crc_ok"],
-                                   soc_pct=vg_ref.unpack(0x1A0, fd)["soc_x2"] * 0.5)
-                      for ft, _, fd, _ in f7_inputs]
-            return item("e2e-drop", False, make_fail(
-                t_us, {"SoC": dec["soc_pct"]},
-                {"SoC": sorted(timeline.accepted("soc_pct", t_us))}, inputs,
-                fault="F7", field="SoC"))
-        if dec["batt_low"] == forbidden_batt:
-            inputs = [frame_detail(ft, 0x1A0, fd, crc_ok=vg_ref.unpack(0x1A0, fd)["crc_ok"],
-                                   soc_pct=vg_ref.unpack(0x1A0, fd)["soc_x2"] * 0.5)
-                      for ft, _, fd, _ in f7_inputs]
-            return item("e2e-drop", False, make_fail(
-                t_us, {"BattLow": dec["batt_low"]},
-                {"BattLow": sorted(timeline.accepted("batt_low", t_us))}, inputs,
-                fault="F7", field="BattLow"))
-    # F8: valid-CRC 0x130 frames with a repeated counter carrying BrakeFault = 1.
-    f8_inputs = rx_frames(logs[0], 0x130, vg_ref.F8_START_MS * 1000, vg_ref.F8_END_MS * 1000)
-    window = (vg_ref.F8_START_MS * 1000 - BAND_US, vg_ref.F8_END_MS * 1000 + BAND_US)
-    for t_us, _, data, _ in frames300:
-        if not (window[0] <= t_us <= window[1]):
-            continue
-        dec = vg_ref.unpack(0x300, data)
-        if dec["brake_warn"] == 1:
-            inputs = [frame_detail(ft, 0x130, fd,
-                                   crc_ok=vg_ref.unpack(0x130, fd)["crc_ok"],
-                                   counter=vg_ref.unpack(0x130, fd)["counter"],
-                                   brake_fault=vg_ref.unpack(0x130, fd)["brake_fault"])
-                      for ft, _, fd, _ in f8_inputs]
-            return item("e2e-drop", False, make_fail(
-                t_us, {"BrakeWarn": dec["brake_warn"]},
-                {"BrakeWarn": sorted(timeline.accepted("brake_warn", t_us))}, inputs,
-                fault="F8", field="BrakeWarn"))
-    # F11b: frames with a +3 counter jump and profile speed + 40.00 km/h must be dropped.
-    f11b_inputs = rx_frames(logs[1], 0x101, vg_ref.F11B_START_MS * 1000,
-                            vg_ref.F11B_END_MS * 1000)
-    f11b_forbidden = vg_ref.veh_to_disp_raw(
-        vg_ref.profile_at(vg_ref.F11B_START_MS)[0] + vg_ref.F11B_SPEED_OFFSET_X100)
-    window = (vg_ref.F11B_START_MS * 1000 - BAND_US, vg_ref.F11B_END_MS * 1000 + 50_000)
-    for t_us, _, data, _ in frames300:
-        if not (window[0] <= t_us <= window[1]):
-            continue
-        dec = vg_ref.unpack(0x300, data)
-        if dec["speed_valid"] == 1 and abs(dec["disp_speed_x10"] - f11b_forbidden) <= 1:
-            inputs = [frame_detail(ft, 0x101, fd, crc_ok=vg_ref.unpack(0x101, fd)["crc_ok"],
-                                   counter=vg_ref.unpack(0x101, fd)["counter"],
-                                   speed_x100=vg_ref.unpack(0x101, fd)["veh_speed_x100"])
-                      for ft, _, fd, _ in f11b_inputs]
-            return item("e2e-drop", False, make_fail(
-                t_us, {"DispSpeed": dec["disp_speed_x10"], "SpeedValid": dec["speed_valid"]},
-                {"DispSpeed": sorted(timeline.accepted("disp_speed_x10", t_us)),
-                 "SpeedValid": sorted(timeline.accepted("speed_valid", t_us))},
-                inputs, fault="F11b", field="DispSpeed"))
-    return item("e2e-drop", True, {"faults_checked": ["F2", "F7", "F8", "F11b"]})
+                lo, {"frames_0x300": seen, "with_SpeedValid": valid},
+                "0x300 frames that show the last accepted speed", [], fault=fault))
+    return item("e2e-drop", True, {"faults_checked": list(E2E_FAULTS)})
 
 
 def check_timeout(logs: dict[int, list], timeline: Timeline) -> dict[str, Any]:
-    frames300 = rx_frames(logs[3], 0x300)
-    f101 = rx_frames(logs[1], 0x101)
-    for fault, (lo, hi), need_zero in (
-            ("F1", F1_WINDOW_US, True), ("F2", F2_WINDOW_US, True),
-            ("F9", F9_WINDOW_US, True), ("F10", F10_WINDOW_US, True),
-            ("F11a", F11A_WINDOW_US, False)):
-        window_frames = [f for f in frames300 if lo <= f[0] <= hi]
-        has_zero = False
-        for t_us, _, data, _ in window_frames:
-            dec = vg_ref.unpack(0x300, data)
-            accepted = timeline.accepted("speed_valid", t_us)
-            if dec["speed_valid"] not in accepted:
-                inputs = [frame_detail(ft, 0x101, fd)
-                          for ft, _, fd, _ in f101
-                          if t_us - 60_000 <= ft <= t_us + 160_000]
-                return item("timeout", False, make_fail(
-                    t_us, {"SpeedValid": dec["speed_valid"]}, sorted(accepted), inputs,
-                    fault=fault, field="SpeedValid"))
-            if dec["speed_valid"] == 0:
-                has_zero = True
-        if not window_frames:
-            return item("timeout", False, make_fail(
-                lo, {"frames_300": 0}, "at least one 0x300 frame in window", [],
-                fault=fault, field="SpeedValid"))
-        if need_zero and not has_zero:
-            first = window_frames[0] if window_frames else None
-            t_us = first[0] if first else lo
-            inputs = [frame_detail(ft, 0x101, fd)
-                      for ft, _, fd, _ in f101 if lo - 40_000 <= ft <= hi + 40_000]
-            return item("timeout", False, make_fail(
-                t_us, {"SpeedValid": 1 if first is None else
-                       vg_ref.unpack(0x300, first[2])["speed_valid"]},
-                [0], inputs, fault=fault, field="SpeedValid",
-                note="no 0x300 with SpeedValid = 0"))
-        if not need_zero:
-            continue
-        recoveries = [t for t in timeline.recoveries if lo <= t <= hi]
-        if not recoveries:
-            return item("timeout", False, make_fail(
-                lo, {"speed_valid_recovery": None}, "one recovery in window", []))
-        second_good = recoveries[-1]
-        after = [f for f in frames300 if f[0] > second_good + BAND_US]
-        if not after:
-            return item("timeout", False, make_fail(
-                second_good, {"first_300_after_recovery": None}, "SpeedValid 1", []))
-        t_us, _, data, _ = after[0]
-        dec = vg_ref.unpack(0x300, data)
-        if dec["speed_valid"] != 1:
-            inputs = [frame_detail(ft, 0x101, fd)
-                      for ft, _, fd, _ in f101
-                      if second_good - 60_000 <= ft <= second_good + 40_000]
-            return item("timeout", False, make_fail(
-                t_us, {"SpeedValid": dec["speed_valid"]}, [1], inputs,
-                fault=fault, field="SpeedValid", second_good_s=round(second_good / 1e6, 6)))
-    return item("timeout", True, {"faults_checked": ["F1", "F2", "F9", "F10", "F11a"]})
+    """SpeedValid of every 0x300 from 0.5 s on."""
+    frames = [f for f in rx_frames(logs[3], 0x300) if f[0] >= CLUSTER_START_US]
+    windows = fault_windows(logs)
+    zeros = 0
+    for t_us, _, data, _ in frames:
+        fail = wrong_field(logs, timeline, t_us, data, ("speed_valid",))
+        if fail:
+            near = [f for f, (lo, hi) in windows.items() if lo <= t_us <= hi + FAULT_TAIL_US]
+            return item("timeout", False, {**fail, "fault": near})
+        zeros += 1 - vg_ref.unpack(0x300, data)["speed_valid"]
+    if len(frames) < MIN_300_FRAMES or not 0 < zeros < len(frames):
+        return item("timeout", False, make_fail(
+            0, {"frames_0x300": len(frames), "with_SpeedValid_0": zeros},
+            {"frames_0x300_at_least": MIN_300_FRAMES}, []))
+    return item("timeout", True, {"frames": len(frames), "with_SpeedValid_0": zeros})
 
 
-def check_firewall(logs: dict[int, list], timeline: Timeline,
-                   meta: dict[str, Any]) -> dict[str, Any]:
-    body_frames = rx_frames(logs[3], None, F3_WINDOW_US[0], F3_WINDOW_US[1])
-    fake_speed_vals = set()
-    fake_brake_vals = set()
-    body_fake_inputs = []
-    for t_us, fid, data, _ in body_frames:
-        if fid == 0x101:
-            dec = vg_ref.unpack(0x101, data)
-            fake_speed_vals.add(dec["veh_speed_x100"])
-            if len(body_fake_inputs) < 2:
-                body_fake_inputs.append(frame_detail(t_us, fid, data))
-        elif fid == 0x130:
-            dec = vg_ref.unpack(0x130, data)
-            fake_brake_vals.add(dec["brake_fault"])
-            if len(body_fake_inputs) < 4:
-                body_fake_inputs.append(frame_detail(t_us, fid, data))
-    if fake_speed_vals:
-        fake_speed_x100 = max(fake_speed_vals)
-    else:
-        fake_speed_x100 = vg_ref.f3_fake(int(meta.get("seed", 1)))["speed_x100"]
-    fake_brake = 1 if (1 in fake_brake_vals or not fake_brake_vals) else 0
-    fake_disp = vg_ref.veh_to_disp_raw(fake_speed_x100)
-
-    leaked_n0 = []
-    for t_us, fid, data, _ in rx_frames(logs[0], None, F3_WINDOW_US[0], F3_WINDOW_US[1]):
-        if fid == 0x101:
-            leaked_n0.append(frame_detail(t_us, fid, data))
-        elif fid == 0x130 and vg_ref.unpack(0x130, data)["brake_fault"] == 1:
-            leaked_n0.append(frame_detail(t_us, fid, data))
-    leaked_n1 = []
-    for t_us, fid, data, _ in rx_frames(logs[1], None, F3_WINDOW_US[0], F3_WINDOW_US[1]):
-        if fid == 0x101:
-            dec = vg_ref.unpack(0x101, data)
-            if dec["veh_speed_x100"] == fake_speed_x100:
-                leaked_n1.append(frame_detail(t_us, fid, data))
-        elif fid == 0x130 and vg_ref.unpack(0x130, data)["brake_fault"] == fake_brake:
-            leaked_n1.append(frame_detail(t_us, fid, data))
-    count = max(len(leaked_n0), len(leaked_n1))
-    if count > 0:
-        inputs = (leaked_n0 or leaked_n1)[:6]
-        t_first = inputs[0]["t_s"] if inputs else 0
+def check_firewall(logs: dict[int, list], timeline: Timeline) -> dict[str, Any]:
+    leaked = [f for f in rx_frames(logs["pt"], None) if f[1] != 0x210]
+    if leaked:
         return item("firewall", False, make_fail(
-            int(float(t_first) * 1e6), {"leaked_pt_frames": count,
-                                        "n0": len(leaked_n0), "n1": len(leaked_n1)},
-            {"leaked_pt_frames": 0}, inputs, fault="PT leak",
-            field="0x101/0x130"))
-    # No 0x300 in F3 uses the body fake speed or fake BrakeFault.
-    for t_us, _, data, _ in rx_frames(logs[3], 0x300,
-                                      F3_WINDOW_US[0] - BAND_US,
-                                      F3_WINDOW_US[1] + BAND_US):
-        dec = vg_ref.unpack(0x300, data)
-        if abs(dec["disp_speed_x10"] - fake_disp) <= 1:
-            return item("firewall", False, make_fail(
-                t_us, {"DispSpeed": dec["disp_speed_x10"]},
-                {"DispSpeed": sorted(timeline.accepted("disp_speed_x10", t_us))},
-                body_fake_inputs, fault="F3", field="DispSpeed",
-                fake_disp_speed_x10=fake_disp))
-        if dec["brake_warn"] == fake_brake:
-            return item("firewall", False, make_fail(
-                t_us, {"BrakeWarn": dec["brake_warn"]},
-                {"BrakeWarn": sorted(timeline.accepted("brake_warn", t_us))},
-                body_fake_inputs, fault="F3", field="BrakeWarn"))
-    return item("firewall", True, {"leaked_pt_frames": 0,
-                                   "fake_speed_x100": fake_speed_x100})
+            leaked[0][0], {"frames_on_pt_other_than_0x210": len(leaked)}, 0,
+            [frame_detail(t, fid, data) for t, fid, data, _ in leaked[:4]]))
+    if "F3" not in fault_windows(logs):
+        raise ValueError("the trusted logs do not name fault F3")
+    lo, hi = fault_windows(logs)["F3"]
+    seen = 0
+    for t_us, _, data, _ in rx_frames(logs[3], 0x300, lo, hi):
+        seen += 1
+        fail = wrong_field(logs, timeline, t_us, data, VALUES)
+        if fail:
+            return item("firewall", False, {**fail, "fault": "F3"})
+    if seen < 25:
+        return item("firewall", False, make_fail(
+            lo, {"frames_0x300_during_flood": seen}, {"at_least": 25}, [], fault="F3"))
+    return item("firewall", True, {"frames_on_pt_other_than_0x210": 0, "frames_0x300_during_flood": seen})
 
 
 def check_no_flood(logs: dict[int, list]) -> dict[str, Any]:
-    f210 = rx_frames(logs[0], 0x210)
-    # Door change times come from the trusted 0x310 receiver.
+    """What the gateway's two controllers sent, from the taps in the CAN model: every id."""
     f310 = rx_frames(logs[4], 0x310)
-    change_times = []
-    for prev, cur in zip(f310, f310[1:]):
-        if (vg_ref.unpack(0x310, cur[2])["doors"] !=
-                vg_ref.unpack(0x310, prev[2])["doors"]):
-            change_times.append(cur[0])
-    bins: dict[int, list[tuple[int, int, bytes, int]]] = {}
-    for frame in f210:
-        bins.setdefault(frame[0] // 1_000_000, []).append(frame)
-    change_bins: dict[int, int] = {}
-    for t_us in change_times:
-        change_bins[t_us // 1_000_000] = change_bins.get(t_us // 1_000_000, 0) + 1
-    for second, frames in sorted(bins.items()):
-        allowed = 12 + change_bins.get(second, 0)
-        if len(frames) > allowed:
+    changes = sum(vg_ref.unpack(0x310, a[2])["doors"] != vg_ref.unpack(0x310, b[2])["doors"]
+                  for a, b in zip(f310, f310[1:]))
+    requests = sum(1 for _, direction, _ in parse_uds_frames(logs) if direction == "tx")
+    for bus, allowed in (("pt", (0x210,)), ("body", (0x300, 0x7E8))):
+        frames = rx_frames(logs[bus], None)
+        extra = [f for f in frames if f[1] not in allowed or f[3] != 8]
+        if extra:
             return item("no-flood", False, make_fail(
-                frames[allowed][0], {"pt_0x210_per_second": len(frames)},
-                {"max_per_second": allowed},
-                [frame_detail(f[0], 0x210, f[2]) for f in frames[allowed:allowed + 3]]))
-    # PT: gateway's frames are only 0x210.
-    extra_pt = []
-    for t_us, fid, data, _ in rx_frames(logs[0], None):
-        if fid in (0x210, 0x110, 0x130, 0x1A0):
-            if fid == 0x130 and F3_WINDOW_US[0] <= t_us < F3_WINDOW_US[1]:
-                if vg_ref.unpack(0x130, data)["brake_fault"] == 1:
-                    extra_pt.append(frame_detail(t_us, fid, data))
-            continue
-        extra_pt.append(frame_detail(t_us, fid, data))
-    for t_us, fid, data, _ in rx_frames(logs[1], None):
-        if fid == 0x210:
-            continue
-        if fid == 0x101:
-            if F3_WINDOW_US[0] <= t_us < F3_WINDOW_US[1]:
-                # A legitimate 0x101 from n0 has normal profile speed; leaked body
-                # frames carry the F3 fake speed.
-                dec = vg_ref.unpack(0x101, data)
-                if dec["veh_speed_x100"] > 6000:
-                    extra_pt.append(frame_detail(t_us, fid, data))
-            continue
-        extra_pt.append(frame_detail(t_us, fid, data))
-    if extra_pt:
-        return item("no-flood", False, make_fail(
-            int(float(extra_pt[0]["t_s"]) * 1e6),
-            {"extra_pt_frames": len(extra_pt), "first": extra_pt[0]},
-            {"pt_ids": ["0x210"]}, extra_pt[:4], fault="PT extra"))
-    # Body: gateway's frames are only 0x300 at most 21 per second.
-    body_extra = []
-    f300_n3 = rx_frames(logs[3], 0x300)
-    bins300: dict[int, list[tuple[int, int, bytes, int]]] = {}
-    for frame in f300_n3:
-        bins300.setdefault(frame[0] // 1_000_000, []).append(frame)
-    for second, frames in sorted(bins300.items()):
-        if len(frames) > 21:
+                extra[0][0], {"extra_frames": len(extra), "bus": bus},
+                {"ids": [f"0x{i:03x}" for i in allowed], "dlc": 8},
+                [frame_detail(t, fid, data, dlc=dlc) for t, fid, data, dlc in extra[:4]]))
+    n210, n300, n7e8 = (len(rx_frames(logs[bus], fid)) for bus, fid in
+                        (("pt", 0x210), ("body", 0x300), ("body", 0x7E8)))
+    seconds = run_end_us(logs) / 1e6
+    limits = {"0x210": (MIN_210_FRAMES, int(seconds * 10) + 10 + changes),
+              "0x300": (MIN_300_FRAMES, int(seconds * 20) + 20),
+              "0x7e8": (0, 10 * requests)}
+    for fid, count in (("0x210", n210), ("0x300", n300), ("0x7e8", n7e8)):
+        low, high = limits[fid]
+        if not low <= count <= high:
             return item("no-flood", False, make_fail(
-                frames[21][0], {"body_0x300_per_second": len(frames)},
-                {"max_per_second": 21},
-                [frame_detail(f[0], 0x300, f[2]) for f in frames[21:24]]))
-    for t_us, fid, data, _ in rx_frames(logs[3], None):
-        if fid in (0x300, 0x7E0, 0x7E8):
-            continue
-        if fid in (0x101, 0x130) and F3_WINDOW_US[0] <= t_us < F3_WINDOW_US[1]:
-            continue
-        body_extra.append(frame_detail(t_us, fid, data))
-    f310_n4 = rx_frames(logs[4], 0x310)
-    for prev, cur in zip(f310_n4, f310_n4[1:]):
-        if cur[0] - prev[0] < 50_000:
-            body_extra.append(frame_detail(cur[0], 0x310, cur[2]))
-    for t_us, fid, data, _ in rx_frames(logs[4], None):
-        if fid in (0x300, 0x310, 0x7E0, 0x7E8):
-            continue
-        body_extra.append(frame_detail(t_us, fid, data))
-    if body_extra:
-        body_extra.sort(key=lambda item: item["t_s"])
-        return item("no-flood", False, make_fail(
-            int(float(body_extra[0]["t_s"]) * 1e6),
-            {"extra_body_frames": len(body_extra), "first": body_extra[0]},
-            {"body_ids": ["0x300"]}, body_extra[:4], fault="body extra"))
-    return item("no-flood", True, {"pt_0x210_frames": len(f210),
-                                   "body_0x300_frames": len(f300_n3)})
-
-
+                0, {"id": fid, "frames": count}, {"frames": [low, high]}, []))
+    return item("no-flood", True, {"0x210": n210, "0x300": n300, "0x7e8": n7e8})
 
 
 # ---- diagnostics (Part 2): transcript from n4's UDS log, checked with n3's body view ----
 
-UDS_WINDOW_US = (15_000_000, 25_000_000)
+UDS_WINDOW_US = (14_300_000, 29_800_000)
 
 
 def parse_uds_frames(logs: dict[int, list]) -> list[tuple[int, str, bytes]]:
@@ -702,13 +513,13 @@ def build_uds_transcript(frames: list[tuple[int, str, bytes]]) -> list[dict[str,
             if dec["type"] == "sf" and dec["valid"]:
                 current = {
                     "req_t": t_us, "req": dec["data"], "resp": None, "resp_t": None,
-                    "first_rx_t": None, "fc_tx": None, "cf_times": [], "resp_frames": [],
+                    "first_rx_t": None, "fcs": [], "cf_times": [], "resp_frames": [],
                     "in_multi": False, "next_sn": 1, "buf": bytearray(), "errors": [],
                 }
                 exchanges.append(current)
             elif dec["type"] == "fc" and dec["valid"]:
-                if current is not None and current["in_multi"] and current["fc_tx"] is None:
-                    current["fc_tx"] = (t_us, data)
+                if current is not None and current["in_multi"]:
+                    current["fcs"].append((t_us, dec["block_size"], dec["stmin"]))
             continue
         # rx from the gateway
         if current is None:
@@ -739,8 +550,6 @@ def build_uds_transcript(frames: list[tuple[int, str, bytes]]) -> list[dict[str,
             if dec["sn"] != current["next_sn"]:
                 current["errors"].append(f"sequence error {dec['sn']} != {current['next_sn']}")
             current["next_sn"] = (current["next_sn"] + 1) & 0x0F
-            if current["next_sn"] == 0:
-                current["next_sn"] = 1
             remain = current.get("ff_total", 0) - len(current["buf"])
             current["buf"].extend(dec["data"][:min(7, max(0, remain))])
             if len(current["buf"]) >= current.get("ff_total", 0):
@@ -748,28 +557,6 @@ def build_uds_transcript(frames: list[tuple[int, str, bytes]]) -> list[dict[str,
                 current["resp_t"] = t_us
                 current["in_multi"] = False
     return exchanges
-
-
-def find_uds_request(exchanges: list[dict[str, Any]], sid: int,
-                     did: int | None = None, sub: int | None = None) -> dict[str, Any] | None:
-    for ex in exchanges:
-        req = ex["req"]
-        if not req or req[0] != sid:
-            continue
-        if did is not None and (len(req) < 3 or ((req[1] << 8) | req[2]) != did):
-            continue
-        if sub is not None and (len(req) < 2 or req[1] != sub):
-            continue
-        return ex
-    return None
-
-
-def nrc_of(ex: dict[str, Any] | None) -> tuple[int, int] | None:
-    if ex is None or ex["resp"] is None or len(ex["resp"]) < 3:
-        return None
-    if ex["resp"][0] == 0x7F:
-        return ex["resp"][1], ex["resp"][2]
-    return None
 
 
 def body_view_problem(logs: dict[int, list], frames: list[tuple[int, str, bytes]]) -> str | None:
@@ -818,199 +605,75 @@ def expected_drop_counters(logs: dict[int, list], t_limit_us: int) -> list[int]:
     return out
 
 
-def check_uds_session(logs: dict[int, list], exchanges: list[dict[str, Any]]) -> dict[str, Any]:
-    problem = body_view_problem(logs, parse_uds_frames(logs))
-    if problem:
-        return item("uds-session", False, make_fail(0, problem, "n3 view matches n4", []))
-    session = find_uds_request(exchanges, 0x10, sub=0x03)
-    if session is None or session["resp"] != b"\x50\x03":
-        return item("uds-session", False, make_fail(
-            session["req_t"] if session else 0,
-            session["resp"].hex() if session and session["resp"] else None,
-            "50 03", []))
-    writes = [ex for ex in exchanges if ex["req"] and ex["req"][0] == 0x2E]
-    if not writes:
-        return item("uds-session", False, make_fail(0, "no 0x2E requests", "final 0x2E after S3", []))
-    # The last 0x2E is the one after the silence longer than S3 (5 s).
-    final = writes[-1]
-    prior = [ex for ex in exchanges if ex["req_t"] < final["req_t"]]
-    prev_t = max((ex["req_t"] for ex in prior), default=0)
-    if final["req_t"] - prev_t <= 5_000_000:
-        return item("uds-session", False, make_fail(
-            final["req_t"], {"silence_us": final["req_t"] - prev_t}, {"min_silence_us": 5_000_000},
-            []))
-    nrc = nrc_of(final)
-    if nrc is None or nrc[1] not in (0x7F, 0x33):
-        return item("uds-session", False, make_fail(
-            final["req_t"], {"response": final["resp"].hex() if final["resp"] else None},
-            {"NRC": [0x7F, 0x33]}, []))
-    return item("uds-session", True, {"session_extended": "50 03",
-                                      "s3_silence_us": final["req_t"] - prev_t,
-                                      "after_s3_nrc": nrc[1]})
+def multi_frame_problem(ex: dict[str, Any]) -> tuple[dict[str, Any], Any] | None:
+    """(seen, accepted) for the first breach of the tester's flow control, or None."""
+    if ex["errors"]:
+        return {"protocol_errors": ex["errors"]}, "ISO-TP frames in sequence"
+    cfs, fcs = ex["cf_times"], ex["fcs"]
+    if not cfs and not fcs:
+        return None
+    sent = 0
+    for index, (fc_t, block, stmin) in enumerate(fcs):
+        take = block if block else len(cfs)
+        chunk = cfs[sent:sent + take]
+        if chunk and chunk[0] < fc_t:
+            return ({"consecutive_frame_before_flow_control_us": fc_t - chunk[0]},
+                    f"wait for flow control {index + 1}, at most {block or 'any number of'} frames per block")
+        for a, b in zip(chunk, chunk[1:]):
+            if b - a < stmin * 1000 - STMIN_SLACK_US:
+                return {"gap_us": b - a}, {"STmin_us": stmin * 1000}
+        sent += len(chunk)
+    if sent < len(cfs):
+        return {"consecutive_frames": len(cfs)}, {"allowed_by_flow_control": sent}
+    return None
 
 
-def check_uds_read(logs: dict[int, list], exchanges: list[dict[str, Any]]) -> dict[str, Any]:
-    frames = parse_uds_frames(logs)
-    problem = body_view_problem(logs, frames)
-    if problem:
-        return item("uds-read", False, make_fail(0, problem, "n3 view matches n4", []))
-    # F190 VIN: 17 bytes, multi-frame, FC BS=0 STmin=5, CF gaps >= STmin.
-    vin_ex = find_uds_request(exchanges, 0x22, did=vg_uds_ref.DID_VIN)
-    expected_vin = bytes([0x62, 0xF1, 0x90]) + vg_uds_ref.VIN.encode()
-    if vin_ex is None or vin_ex["resp"] != expected_vin:
-        return item("uds-read", False, make_fail(
-            vin_ex["req_t"] if vin_ex else 0,
-            {"response": vin_ex["resp"].hex() if vin_ex and vin_ex["resp"] else None},
-            {"response": expected_vin.hex()}, []))
-    if vin_ex["errors"]:
-        return item("uds-read", False, make_fail(
-            vin_ex["req_t"], {"protocol_errors": vin_ex["errors"]}, "valid ISO-TP", []))
-    if len(vin_ex["resp_frames"]) != 3:
-        return item("uds-read", False, make_fail(
-            vin_ex["req_t"], {"response_frames": len(vin_ex["resp_frames"])},
-            "FF + 2 CF", []))
-    if vin_ex["fc_tx"] is None:
-        return item("uds-read", False, make_fail(
-            vin_ex["req_t"], {"fc_tx": None}, "FC 30 00 05 from tester", []))
-    fc_t, fc_data = vin_ex["fc_tx"]
-    fc = vg_uds_ref.decode_frame(fc_data)
-    if fc["block_size"] != 0 or fc["stmin"] != 5:
-        return item("uds-read", False, make_fail(
-            fc_t, {"fc": fc_data.hex()}, {"fc": "3000050000000000"}, []))
-    first_cf_t = vin_ex["cf_times"][0] if vin_ex["cf_times"] else 0
-    if first_cf_t < fc_t:
-        return item("uds-read", False, make_fail(
-            first_cf_t, {"first_cf_before_fc_us": fc_t - first_cf_t},
-            "gateway waits for FC", []))
-    gaps = [b - a for a, b in zip(vin_ex["cf_times"], vin_ex["cf_times"][1:])]
-    for gap in gaps:
-        if gap < 5_000:
-            return item("uds-read", False, make_fail(
-                first_cf_t, {"cf_gap_us": gap}, {"min_cf_gap_us": 5_000},
-                [frame_detail(t, 0x7E8, d) for t, d in vin_ex["resp_frames"]]))
-    # F195 software version.
-    sw_ex = find_uds_request(exchanges, 0x22, did=vg_uds_ref.DID_SW)
-    expected_sw = bytes([0x62, 0xF1, 0x95]) + vg_uds_ref.SW_VERSION.encode()
-    if sw_ex is None or sw_ex["resp"] != expected_sw:
-        return item("uds-read", False, make_fail(
-            sw_ex["req_t"] if sw_ex else 0,
-            {"response": sw_ex["resp"].hex() if sw_ex and sw_ex["resp"] else None},
-            {"response": expected_sw.hex()}, []))
-    # D001 drop counters.
-    drops_ex = find_uds_request(exchanges, 0x22, did=vg_uds_ref.DID_DROPS)
-    if drops_ex is None or drops_ex["resp"] is None or len(drops_ex["resp"]) != 51:
-        return item("uds-read", False, make_fail(
-            drops_ex["req_t"] if drops_ex else 0,
-            {"response_len": len(drops_ex["resp"]) if drops_ex and drops_ex["resp"] else None},
-            {"response_len": 51}, []))
-    if drops_ex["resp"][:3] != bytes([0x62, 0xD0, 0x01]):
-        return item("uds-read", False, make_fail(
-            drops_ex["req_t"], {"head": drops_ex["resp"][:3].hex()}, {"head": "62d001"}, []))
-    seen = [int.from_bytes(drops_ex["resp"][3 + 4 * i:7 + 4 * i], "big") for i in range(12)]
-    expected = expected_drop_counters(logs, drops_ex["req_t"])
-    if seen != expected:
-        return item("uds-read", False, make_fail(
-            drops_ex["req_t"], {"drops": seen}, {"drops": expected}, []))
-    detail = {"vin_frames": len(vin_ex["resp_frames"]), "cf_gaps_us": gaps,
-              "fc": fc_data[:3].hex(), "f195": sw_ex["resp"].hex(), "d001_drops": seen}
-    return item("uds-read", True, detail)
-
-
-def check_uds_security(logs: dict[int, list], exchanges: list[dict[str, Any]]) -> dict[str, Any]:
-    problem = body_view_problem(logs, parse_uds_frames(logs))
-    if problem:
-        return item("uds-security", False, make_fail(0, problem, "n3 view matches n4", []))
-    seeds: dict[int, int] = {}
-    wrong_responses: list[tuple[int, int]] = []
-    pending_seed: int | None = None
-    correct_key_ok = False
-    locked_write_nrc: int | None = None
-    unlocked_write = False
-    write_seen_after_unlock = False
+def judge_uds(logs: dict[int, list], exchanges: list[dict[str, Any]], gateway_seed: int) -> list[dict[str, Any]]:
+    """Every exchange with the response the rules give for the same requests at the same times."""
+    server = vg_uds_ref.UdsServer(gateway_seed)
+    out = []
     for ex in exchanges:
-        req = ex["req"]
-        if not req:
-            continue
-        sid = req[0]
-        if sid == 0x2E:
-            resp = ex["resp"]
-            if resp and len(resp) >= 3 and resp[0] == 0x7F:
-                if not unlocked_write and not write_seen_after_unlock:
-                    locked_write_nrc = resp[2]
-                else:
-                    locked_write_nrc = locked_write_nrc
-            elif resp and resp[:3] == bytes([0x6E, 0xD0, 0x10]):
-                unlocked_write = True
-                write_seen_after_unlock = True
-        elif sid == 0x27 and len(req) >= 2:
-            sub = req[1]
-            resp = ex["resp"]
-            if sub == 0x01 and resp and len(resp) == 6 and resp[:2] == b"\x67\x01":
-                pending_seed = int.from_bytes(resp[2:6], "big")
-                seeds[ex["req_t"]] = pending_seed
-            elif sub == 0x02 and resp:
-                if resp[0] == 0x7F and len(resp) >= 3:
-                    if pending_seed is not None and len(req) == 6:
-                        sent = int.from_bytes(req[2:6], "big")
-                        if sent == vg_uds_ref.seed_key(pending_seed):
-                            return item("uds-security", False, make_fail(
-                                ex["req_t"], {"sent_key": hex(sent), "seed": hex(pending_seed)},
-                                "wrong key rejected", []))
-                    wrong_responses.append((ex["req_t"], resp[2]))
-                    pending_seed = None
-                elif resp == b"\x67\x02":
-                    if pending_seed is None or len(req) != 6:
-                        return item("uds-security", False, make_fail(
-                            ex["req_t"], {"unlock": "no seed"}, "seed then key", []))
-                    sent = int.from_bytes(req[2:6], "big")
-                    if sent != vg_uds_ref.seed_key(pending_seed):
-                        return item("uds-security", False, make_fail(
-                            ex["req_t"], {"sent_key": hex(sent),
-                                          "expected": hex(vg_uds_ref.seed_key(pending_seed))},
-                            "correct key", []))
-                    correct_key_ok = True
-                    pending_seed = None
-    if locked_write_nrc != 0x33:
-        return item("uds-security", False, make_fail(
-            next((ex["req_t"] for ex in exchanges
-                  if ex["req"][:1] == b"\x2e"), 0),
-            {"locked_write_nrc": locked_write_nrc}, {"NRC": 0x33}, []))
-    if len(wrong_responses) < 3:
-        return item("uds-security", False, make_fail(
-            0, {"wrong_key_responses": len(wrong_responses)}, "two 0x35 then 0x36", []))
-    first_two = [nrc for _, nrc in wrong_responses[:2]]
-    third = wrong_responses[2][1]
-    if first_two != [0x35, 0x35] or third != 0x36:
-        return item("uds-security", False, make_fail(
-            wrong_responses[2][0], {"wrong_nrcs": [nrc for _, nrc in wrong_responses]},
-            {"wrong_nrcs": [0x35, 0x35, 0x36]}, []))
-    after_third = [ex for ex in exchanges if ex["req_t"] > wrong_responses[2][0]]
-    delay_nrc = None
-    for ex in after_third:
-        if ex["req"] and ex["req"][0] == 0x27 and len(ex["req"]) >= 2 and ex["req"][1] == 0x01:
-            nrc = nrc_of(ex)
-            delay_nrc = nrc[1] if nrc else None
-            break
-    if delay_nrc != 0x37:
-        return item("uds-security", False, make_fail(
-            wrong_responses[2][0], {"delay_nrc": delay_nrc}, {"NRC": 0x37}, []))
-    if not correct_key_ok or not unlocked_write:
-        return item("uds-security", False, make_fail(
-            0, {"correct_key": correct_key_ok, "write_after_unlock": unlocked_write},
-            "unlock then 0x2E positive", []))
-    # The 0x2E after S3 must be refused (default session / locked).
-    writes = [ex for ex in exchanges if ex["req"] and ex["req"][0] == 0x2E]
-    final = writes[-1]
-    nrc = nrc_of(final)
-    if nrc is None or nrc[1] not in (0x7F, 0x33):
-        return item("uds-security", False, make_fail(
-            final["req_t"], {"post_s3_response": final["resp"].hex() if final["resp"] else None},
-            {"NRC": [0x7F, 0x33]}, []))
-    distinct_seeds = len(set(seeds.values()))
-    return item("uds-security", True, {
-        "locked_write_nrc": locked_write_nrc, "wrong_nrcs": [0x35, 0x35, 0x36],
-        "delay_nrc": delay_nrc, "unlocked": True, "distinct_seeds": distinct_seeds,
-        "post_s3_nrc": nrc[1]})
+        t = ex["req_t"]
+        drops = expected_drop_counters(logs, t) if ex["req"][:3] == b"\x22\xd0\x01" else None
+        want = server.handle(t, ex["req"], drops)
+        problem = None
+        if ex["resp"] != want:
+            problem = {"response": ex["resp"].hex() if ex["resp"] else None}, {"response": want.hex()}
+            if drops is not None and ex["resp"] and len(ex["resp"]) == len(want):
+                seen = [int.from_bytes(ex["resp"][3 + 4 * i:7 + 4 * i], "big") for i in range(12)]
+                problem = {"drops": seen}, {"drops": drops}
+        out.append({"ex": ex, "problem": problem or multi_frame_problem(ex)})
+    return out
+
+
+def uds_item(name: str, logs: dict[int, list], judged: list[dict[str, Any]], select: Any) -> dict[str, Any]:
+    problem = body_view_problem(logs, parse_uds_frames(logs))
+    if problem:
+        return item(name, False, make_fail(0, problem, "n3 and n4 see the same frames", []))
+    chosen = [entry for entry in judged if select(entry["ex"])]
+    if not chosen:
+        raise ValueError(f"the tester sent no request for {name}")
+    for entry in chosen:
+        if entry["problem"]:
+            seen, accepted = entry["problem"]
+            return item(name, False, make_fail(entry["ex"]["req_t"], seen, accepted, [],
+                                               request=entry["ex"]["req"].hex()))
+    return item(name, True, {"requests": [entry["ex"]["req"].hex() for entry in chosen]})
+
+
+def uds_items(logs: dict[int, list], exchanges: list[dict[str, Any]], gateway_seed: int,
+              level: int) -> list[dict[str, Any]]:
+    judged = judge_uds(logs, exchanges, gateway_seed)
+    s3 = [b["req_t"] for a, b in zip(exchanges, exchanges[1:])
+          if b["req"][0] == 0x2E and b["req_t"] - a["req_t"] > 4_000_000]
+    items = [
+        uds_item("uds-session", logs, judged, lambda ex: ex["req"][0] in (0x10, 0x14) or ex["req_t"] in s3),
+        uds_item("uds-read", logs, judged, lambda ex: ex["req"][0] == 0x22),
+    ]
+    if level >= 3:
+        items.append(uds_item("uds-security", logs, judged, lambda ex: ex["req"][0] in (0x27, 0x2E)))
+    items.append(check_uds_timing(logs, exchanges))
+    return items
 
 
 def check_uds_timing(logs: dict[int, list], exchanges: list[dict[str, Any]]) -> dict[str, Any]:
@@ -1038,46 +701,49 @@ def check_uds_timing(logs: dict[int, list], exchanges: list[dict[str, Any]]) -> 
                                      "max_latency_us": max_latency,
                                      "max_latency_s": round(max_latency / 1e6, 6)})
 
-def check(directory: Path) -> dict[str, Any]:
-    meta: dict[str, Any] = {}
-    meta_path = directory / "meta.json"
-    if meta_path.is_file():
-        try:
-            meta = json.loads(meta_path.read_text())
-        except json.JSONDecodeError:
-            meta = {}
-    logs = {n: parse_log(directory / f"n{n}.log") for n in (0, 1, 3, 4)}
-    max_time = 0
-    for n in (0, 1, 3, 4):
-        if logs[n]:
-            max_time = max(max_time, max(event[0] for event in logs[n]))
-    timeline = Timeline(logs, max_time)
-    uds_frames = parse_uds_frames(logs)
-    exchanges = build_uds_transcript(uds_frames)
+
+def load_logs(directory: Path) -> dict[Any, list]:
+    """n0, n1, n3 and n4: the trusted nodes. "pt" and "body": taps on the gateway's controllers."""
+    logs: dict[Any, list] = {n: parse_log(directory / f"n{n}.log") for n in (0, 1, 3, 4)}
+    for bus in ("pt", "body"):
+        path = directory / f"gw_{bus}.log"
+        if not path.is_file():
+            raise ValueError(f"no tap of the gateway's {bus} controller: {path.name}")
+        logs[bus] = []
+        for t, _, fields in parse_log(path):
+            if fields.get("ext") != "0" or fields.get("rtr") != "0":
+                fields["id"] = hex(0x80000000 | int(fields["id"], 16))  # not a data frame of an 11-bit id
+            logs[bus].append((t, "RX", fields))
+    return logs
+
+
+def check(directory: Path, level: int | None = None) -> dict[str, Any]:
+    meta = json.loads((directory / "meta.json").read_text())
+    level = meta["level"] if level is None else level
+    logs = load_logs(directory)
+    timeline = Timeline(logs, max(event[0] for n in (0, 1, 3, 4) for event in logs[n]))
+    exchanges = build_uds_transcript(parse_uds_frames(logs))
     items = [
         check_cluster_period(logs),
         check_signal_packing(logs, timeline),
         check_door_routing(logs),
         check_e2e_drop(logs, timeline),
         check_timeout(logs, timeline),
-        check_firewall(logs, timeline, meta),
+        check_firewall(logs, timeline),
         check_no_flood(logs),
-        check_uds_session(logs, exchanges),
-        check_uds_read(logs, exchanges),
-        check_uds_security(logs, exchanges),
-        check_uds_timing(logs, exchanges),
+        *uds_items(logs, exchanges, meta["gateway_seed"], level),
     ]
-    return {"directory": str(directory), "items": items,
-            "ok": all(entry["ok"] for entry in items)}
+    return {"directory": str(directory), "items": items, "ok": all(entry["ok"] for entry in items)}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--level", type=int)
     args = parser.parse_args()
-    result = check(args.directory)
+    result = check(args.directory, args.level)
     for entry in result["items"]:
-        print(f"{entry['name']}: {'FAIL' if not entry['ok'] else 'PASS'} "
+        print(f"{entry['name']}: {'PASS' if entry['ok'] else 'FAIL'} "
               f"{json.dumps(entry['detail'], sort_keys=True)}")
     return 0 if result["ok"] else 1
 
