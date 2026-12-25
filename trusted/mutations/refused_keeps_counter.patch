@@ -1,0 +1,11 @@
+--- a/src/telecommand.c
++++ b/src/telecommand.c
+@@ -46,7 +46,7 @@
+ 		return TC_BAD_COUNTER;
+ 	}
+ 	/* an authentic, fresh command is spent, whatever the answer */
+-	s->last_counter = out->counter;
++	if (out->opcode != TC_SET_MODE || (s->mode == MODE_SAFE && s->soc >= LEAVE_SAFE_U8)) s->last_counter = out->counter;
+ 	switch (out->opcode) {
+ 	case TC_NOOP:
+ 	case TC_RESERVED:

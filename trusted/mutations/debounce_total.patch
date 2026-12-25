@@ -1,0 +1,11 @@
+--- a/src/modes.c
++++ b/src/modes.c
+@@ -19,7 +19,7 @@
+ 	if (rate_x100 < CALM_X100) {
+ 		m->calm++;
+ 	} else {
+-		m->calm = 0;
++		;
+ 	}
+ 	if (rate_x100 > FAST_X100) {
+ 		m->fast++;

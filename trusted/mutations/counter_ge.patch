@@ -1,0 +1,11 @@
+--- a/src/telecommand.c
++++ b/src/telecommand.c
+@@ -42,7 +42,7 @@
+ 		return TC_BAD_MAC;
+ 	}
+ 	/* accepted: last + 1 to last + WINDOW */
+-	if (out->counter - s->last_counter - 1u >= WINDOW) {
++	if (out->counter - s->last_counter >= WINDOW + 1u) {
+ 		return TC_BAD_COUNTER;
+ 	}
+ 	/* an authentic, fresh command is spent, whatever the answer */
