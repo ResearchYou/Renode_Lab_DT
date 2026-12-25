@@ -9,14 +9,14 @@ candidate or its tree of record; persona rounds run on the images of record.
 
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate | `audit/aqualine` | `09b5bd1` | 30 | L1: 18, L2: 19 | L1: 131, L2: 249 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 1 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
+| AquaLine | candidate | `audit/aqualine` | `8536983` | 30 | L1: 18, L2: 19 | L1: 131, L2: 249 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 1 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
 | VoltChain | candidate | `audit/bms` | `fb63d20` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
 | GhostTag | candidate | `audit/ghosttag` | `e82a64e` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
-| PressGuard | candidate | `audit/pressguard` | `d70daeb` | 16 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 4 host_only, 18 killed, 43 not_applicable, 7 red_team, 1 solution; L2: 6 host_only, 59 killed, 7 red_team, 1 solution; L3: 6 host_only, 59 killed, 7 red_team, 1 solution; L4: 6 host_only, 59 killed, 7 red_team, 1 solution) |
+| PressGuard | candidate | `audit/pressguard` | `b565503` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 4 host_only, 18 killed, 43 not_applicable, 7 red_team, 1 solution; L2: 6 host_only, 59 killed, 7 red_team, 1 solution; L3: 6 host_only, 59 killed, 7 red_team, 1 solution; L4: 6 host_only, 59 killed, 7 red_team, 1 solution) |
 | UnderDeck | candidate | `audit/underdeck` | `1ba6a8b` | 16 | L1: 6, L2: 13, L3: 6 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
 | QuakeNet | candidate | `audit/quakenet` | `16aeacc` | 11 | 1 | L1: 173, L2: 136 | 9 | 89 (L1: 1 harness, 8 host_only, 44 killed, 2 red_team; L2: 7 host_only, 30 killed, 1 red_team) |
-| SkyPatch | candidate | `audit/skypatch` | `8d7540e` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 6 red_team, 4 solution, 1 survives) |
+| SkyPatch | candidate | `audit/skypatch` | `54cedbc` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 6 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `a2799f5` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | candidate | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | candidate | `gridsync/scenario` | `194de04` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
@@ -38,7 +38,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 |---|---|---|---|---|---|---|---|---|---|
 | AquaLine | 1 | `aql21` | ff83bdd | f9379c41adf9 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 3 of 3 | 2 of 2 | 41 of 58 | 0 | 0 |
+| VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 3 of 3 | 2 of 2 | 53 of 58 | 0 | 0 |
 | VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 3 of 3 | 2 of 2 | 1 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 2 of 2 | 57 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 5 of 5 | 1 of 1 | 8 of 8 | 0 | 0 |
@@ -47,9 +47,9 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps17-l1` | 1c32e12 | 5ca258d335de | 3 of 3 | 2 of 2 | 0 of 22 | 0 | 0 |
-| PressGuard | 2 | `ps17-l2` | 1c32e12 | 32e19c99f5f6 | 3 of 3 | 2 of 2 | 1 of 65 | 0 | 0 |
-| PressGuard | 3 | `ps17-l3` | 1c32e12 | c04fe7e13ead | 4 of 4 | 2 of 2 | 1 of 65 | 0 | 0 |
-| PressGuard | 4 | `ps17-l4` | 1c32e12 | 8bbd50bb10aa | 3 of 3 | 2 of 2 | 1 of 65 | 0 | 0 |
+| PressGuard | 2 | `ps17-l2` | 1c32e12 | 32e19c99f5f6 | 3 of 3 | 2 of 2 | 1 of 65 | 0 | 1 |
+| PressGuard | 3 | `ps17-l3` | 1c32e12 | c04fe7e13ead | 4 of 4 | 2 of 2 | 1 of 65 | 0 | 1 |
+| PressGuard | 4 | `ps17-l4` | 1c32e12 | 8bbd50bb10aa | 3 of 3 | 2 of 2 | 1 of 65 | 0 | 1 |
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 57 | 0 | 0 |
 | UnderDeck | 2 | `o11-l2` | e9067b3 | 0a464fa8a206 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
@@ -115,7 +115,7 @@ baseline is given per level).
 - VoltChain: **run-completes**, **chain-crc**, auto-address, measure-rate, snapshot-sync, limits-rate, precharge, comms-loss, bad-record, contactor-under-load, limits-table, status-report, chain-utilization, charge-taper, **undervoltage**, thermal, soc-accuracy, balancing
 - GhostTag: protocol_persistence_and_endurance_suite, **run-completes**, **all_observer_gateways_boot**, entire_authorized_fleet_is_discoverable, every_stable_identity_rotates_on_air, unregistered_clone_traffic_is_rejected, captured_authorized_traffic_is_rejected_as_replay, power_cut_recovery_never_reuses_a_ratchet_epoch, flash_and_advertising_energy_stays_within_budget, clean_reboot_and_fresh_tag_store_the_right_lease, no_firmware_fatal_errors
 - HALO: **build**, **run-completes**, **boot**, hk-deadline, hk-latency, **hk-consistent**, **meteo-fresh**, science, uplink, dump-log, no-safe-mode, **trace**
-- PressGuard: native-suite, boot-ready, production, curtain-stop, curtain-share, mute-and-return, two-hand, estop-reset, **hmi-no-motion**, comm-detect, comm-classify, comm-benign, input-discrepancy, valve-monitor, channel-loss, **run-completes**
+- PressGuard: native-suite, boot-ready, production, curtain-stop, curtain-share, mute-and-return, two-hand, estop-reset, **hmi-no-motion**, comm-detect, comm-classify, comm-benign, input-discrepancy, valve-monitor, channel-loss, crosslink-reject, **run-completes**
 - UnderDeck: **trusted-inputs**, **build**, native-tests, **run-completes**, **arm-discipline**, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, baro-fault, failsafe-landing, loop-timing, **actuator-smoothness**
 - QuakeNet: native-tests, **build**, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
 - SkyPatch: **build**, **trusted-inputs**, **run-completes**, all-updated, resume-after-cut, commit-cut, trial-cut, rollback, forged-rejected, downgrade-rejected, truncated-rejected, erase-discipline, airtime, **no-silence**
