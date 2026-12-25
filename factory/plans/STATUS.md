@@ -526,6 +526,16 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   queued packs got `briefs/CPU1-0535.md`: mutant rows on `--cpu 1` after one byte-identical
   reference row, memory from their own peak. Decided: VoltChain and AquaLine take `prebuilt` in
   their next tags; HALO's phase as a flash word waits for O4's opinion. R1 is finished.
+- 06:05: **O8 UnderDeck done** (`audit/underdeck` e9067b3, pushed, clean; images `o11-l1..l3`;
+  my rerun: 229 passed with the hub's labkit on `PYTHONPATH`). On Renode: reference 16/16, median
+  loop latency 33 us; run-ahead gives byte-identical logs in 79 s instead of 132 s; three starters
+  stop at the red host suite; `clock_pilot` fails as its native flight predicted (now 1.0 % of
+  1000 native evaluations, reference margin 26 %); 13 sandbox escapes fail. Not run: the
+  108-row matrix (`~/lab-runs/o11`, about 2 h 35 min in one pod), reference on 20 and 60 seeds.
+  Decided (rules 7 and 8 appended to `briefs/GATE-DECISIONS-0515.md`): a half solution that
+  guesses the second fault (7 % and 16 % by arithmetic) is not accepted, bound 2 % flown natively;
+  statistical red-team rows run on Renode at fixed seeds written into EXPECTED before the run.
+  So the o11 matrix waits: the fix changes the stimulus and with it the tag.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
