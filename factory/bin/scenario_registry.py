@@ -48,6 +48,8 @@ SOURCE_SUFFIXES = (".py", ".sh")
 # Checks that say nothing about a run in Renode: the compiler and the host suites.
 HOST_CHECK = re.compile(r"^(build|native-(tests|suite)|.*_suite)$")
 CONTROL_ROWS = ("reference", "starter")
+# note=at seeds 1 and 288545019; ...   A mention of seeds further on in a note is prose and binds nothing.
+FIXED_SEEDS = re.compile(r"at seeds? (\d+(?:(?:, *(?:and )?| and )\d+)*)(?![\w-])")
 MUTANT_FOLDER = re.compile(r"(?:mutations|mutants)(?:[-_]l(\d))?")  # mutations_l2: the mutants of level 2
 # A mutant no run check kills on every setting is excused only by one of these classes.
 # "suite": the row itself names the host suite as the judge (GhostTag's attacks on the suite).
@@ -328,7 +330,11 @@ def parse_line(line: str, known: list[str] | None) -> dict[str, Any] | None:
         always, sometimes = split_ids(m[3], known), split_ids(m[4], known)
         if m[5] in ("host-only", "host_only") and not (m[6] or "").strip():
             return None
-        return None if always is None or sometimes is None else mutant_row(m[2], m[1], always, sometimes, m[5])
+        if always is None or sometimes is None:
+            return None
+        row = mutant_row(m[2], m[1], always, sometimes, m[5])
+        fixed = FIXED_SEEDS.match(m[6] or "") if row["verdict"] == "red_team" else None
+        return {**row, "seeds": re.findall(r"\d+", fixed[1])} if fixed else row
     # name: pass [note=text]   (somebody's own solution, labkit.matrix)
     m = re.fullmatch(r"([\w.+-]+): *pass(?: note=.*)?", line)
     if m:
@@ -894,14 +900,14 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
     An image can grade another level than its own when a row sets it (YubiKey runs its level 4 rows
     on the level 3 image). Such rows count for the other level when both images are the judged tree.
     """
-    kept = [lab_runs.Saved({}, set()) for _ in images]
+    kept = [lab_runs.Saved({}, set(), {}) for _ in images]
     found = [tag_facts(tag, None if level == "all" else level, image, worktree, tree, commit, disk, saved)
              for (level, tag), saved in zip(images.items(), kept)]
     for (facts, outcomes), saved in zip(found, kept):
         level, lent = facts["level"], {}
         for other, _ in found:
             if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
-                there = lab_runs.Saved({}, set())
+                there = lab_runs.Saved({}, set(), {})
                 rows_there = lab_runs.batch_outcomes(lab_runs.of_build(disk.metrics, f"{image}:{other['tag']}", other["digest"]), other["digest"],
                                                      lambda row_level, level=level: row_level == level, there)
                 saved.reference_rows.update(there.reference_rows)
@@ -912,6 +918,9 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
                             known[setting] = outcome
                             if (name, setting) in there.logs:
                                 saved.logs[name, setting] = there.logs[name, setting]
+                                saved.seeds.pop((name, setting), None)
+                            if (name, setting) in there.seeds:
+                                saved.seeds[name, setting] = there.seeds[name, setting]
                             if not outcome.unjudged:
                                 lent[other["tag"]] = lent.get(other["tag"], 0) + 1
         mine = [row for row in rows if level is None or row["level"] in (None, level)]

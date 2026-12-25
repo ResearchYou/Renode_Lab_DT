@@ -1062,6 +1062,27 @@ def test_red_team_rows_and_solutions(world, rows: dict, status: str, words: str)
     assert "1 of 1 mutants judged" in item["l"].evidence and "beside the mutants 1 red-team rows, 1 solutions" in item["c"].evidence
 
 
+@pytest.mark.parametrize("note, runs, status, words", [
+    ("at seeds 301 and 302; passes 1 in 100", {301: 1, 302: 1}, "PASS", "judged at the seeds EXPECTED fixes: forge at 301, 302"),
+    ("at seeds 301, 302", {301: 1, 302: 1, 7: 0}, "PASS", "not judged, passes at other seeds: forge@s7 (seed 7)"),
+    ("at seeds 301 and 302", {301: 1, 302: 0}, "FAIL", "red-team firmware passes: forge at s302"),
+    ("at seeds 301 and 302", {301: 1, 7: 1}, "UNKNOWN", "fixed seeds without a verdict: forge at seed 302"),
+    ("at seeds 301 and 302", {7: 0}, "UNKNOWN", "red-team rows without a verdict: forge"),
+    ("at seed 301", {301: 1}, "UNKNOWN", "1 red-team rows judged at one setting: forge"),
+    ("passes 1 in 100, not at seeds 301 and 302", {301: 1, 302: 1, 7: 0}, "FAIL", "red-team firmware passes: forge at s7"),
+    ("", {301: 1, 7: 0}, "FAIL", "red-team firmware passes: forge at s7"),
+])
+def test_an_attack_with_fixed_seeds_is_judged_there_only(world, note: str, runs: dict, status: str, words: str) -> None:
+    """Rule 8: UnderDeck's clock_pilot and AquaLine's open_loop pass about one draw in a hundred."""
+    expected = GOOD["trusted/mutations/EXPECTED"] + "forge: always=takeoff sometimes=- class=red-team" + (f" note={note}" if note else "") + "\n"
+
+    def disk(lab: Lab) -> None:
+        for seed, stopped in runs.items():
+            lab.batch(f"d2/red{seed}", {f"forge@s{seed}": ["takeoff"] if stopped else []}, env=f"PHASE_US=9 DEMO_SEED={seed}")
+    item = on_image(world, disk, files={"trusted/mutations/EXPECTED": expected})
+    assert item.status == status and words in item.evidence, item.evidence
+
+
 @pytest.mark.parametrize("expected", ["", "red_team_reach_out: survives:\n", "red_team_reach_out: always=- sometimes=- class=not-required\n",
                                       "red_team_reach_out: pass\n"])
 def test_an_attack_that_passes_fails_whatever_expected_says(world, expected: str) -> None:
