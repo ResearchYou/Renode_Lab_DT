@@ -89,7 +89,7 @@ def config_from_resc(resc: str, bld: Path, dump: Path, phase_us: int = 0) -> str
                 roles[cur] = m[2]
             else:
                 words.append(f"word {cur} {m[1]} {m[2]}")
-        elif m := re.match(r"connector Connect sysbus\.usart(\d) (\w+)", line):
+        elif m := re.match(r"connector Connect sysbus\.us?art(\d) (\w+)", line):
             hubs.setdefault(m[2], []).append(f"{cur}.{m[1]}")
         elif line.startswith("cpu IsHalted true"):
             tail.append(f"halt {cur} {t}")

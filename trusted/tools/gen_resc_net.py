@@ -7,7 +7,7 @@
 Creates ``out-dir/net.resc``: n2 (role 0x02, plant) on plantnet, n3 (role 0x03, network) between
 plantnet (USART1) and cellnet (USART3), the channel machines n0 (role 0x0A, channel A) and
 n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line) and on the
-``crosslink`` hub (USART3, n0 <-> n1; ps-03e), USART2 of each to its log (n0.log, n1.log,
+``crosslink`` hub (USART3, n0 <-> n1; ps-03e, and n3's UART4 for the crosslink probes), USART2 of each to its log (n0.log, n1.log,
 n3.log, n2.log), 100 us quantum, serial execution, 34 virtual
 seconds (V1 comes in the stroke at 24.6 s or in the one at 29.2 s) and quit. Segment N has no
 operator table (n2's contacts stay idle) in ps-02b; ps-05 writes a trusted recovery table
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from labkit.resc import Resc  # noqa: E402
 
-from generate_plan import OP_TABLE_ADDR, TABLE_ADDR, build_plan, table_words  # noqa: E402
+from generate_plan import OP_TABLE_ADDR, TABLE_ADDR, build_plan, table_words, xl_words  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
 ROLE_ADDR = 0x080FC000
@@ -107,7 +107,7 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
         if name == "n4":
             script.raw(f"sysbus WriteDoubleWord 0x{TABLE_ADDR:08X} 0")
         if name == "n3":
-            for line in table_words(build_plan(seed, "N")):
+            for line in table_words(build_plan(seed, "N")) + xl_words(build_plan(seed, "N")):
                 script.raw(line)
         if name == "n2":
             plan_n = build_plan(seed, "N")
@@ -121,7 +121,9 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
     if hmi is not None:
         cell.append(("n4", "usart1"))
     script.uart_hub(HUB_CELL, cell)
-    script.uart_hub(HUB_XLINK, [("n0", "usart3"), ("n1", "usart3")])
+    # n3's uart4 listens on the crosslink and adds the bad telegrams of the probes; A and B stay
+    # directly connected.
+    script.uart_hub(HUB_XLINK, [("n0", "usart3"), ("n1", "usart3"), ("n3", "uart4")])
     script.raw("logLevel 3")
     script.quantum(QUANTUM_S)
     script.serial_execution()
