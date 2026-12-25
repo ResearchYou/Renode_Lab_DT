@@ -10,6 +10,7 @@ case "$group" in
     for v in two-a two-b q1ms; do
       python3 /work/p/runner.py "$v" --timeout 750 --cpu-budget 600 || rc=1
     done
+    bash /work/p/probe_capture.sh || true
     exit $rc
     ;;
   noise)
