@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """docs/margins.json from passed reference runs: how far the reference stays from every numeric limit.
 
-    margins.py --image TAG --commit SHA LEVEL=RUN [LEVEL=RUN ...] > docs/margins.json
+    margins.py --image TAG [--image TAG ...] --commit SHA LEVEL=RUN [LEVEL=RUN ...] > docs/margins.json
 
 RUN is a folder with results.json and logs/. Limits come from check_gw.py; where a limit is a band around
 a nominal value the distance is measured from the nominal value and the band is the scale.
@@ -96,12 +96,12 @@ def margins(runs: list[tuple[int, Path]]) -> list[dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--image", required=True)
+    parser.add_argument("--image", required=True, action="append", help="once per image the runs were made on")
     parser.add_argument("--commit", required=True)
     parser.add_argument("runs", nargs="+", metavar="LEVEL=RUN")
     args = parser.parse_args()
     runs = [(int(level), Path(run)) for level, run in (text.split("=", 1) for text in args.runs)]
-    print(json.dumps({"schema": "lab.margins/1", "commit": args.commit, "image": args.image, "margins": margins(runs),
+    print(json.dumps({"schema": "lab.margins/1", "commit": args.commit, "image": args.image[0] if len(args.image) == 1 else args.image, "margins": margins(runs),
                       "not_numeric": JUDGED_BY_VALUE, "not_numeric_because": WHY}, indent=1))
     return 0
 
