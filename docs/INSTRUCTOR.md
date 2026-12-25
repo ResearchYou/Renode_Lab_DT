@@ -24,8 +24,8 @@ grader, in whole numbers, from the recording it drew.
 | `hum-rejection` | `dac.s16`, the drawn frequency of the grid | As `stream-order` |
 | `idle-noise` | `dac.s16` in the silences, and that the announcement was played | As `stream-order`. A silent cabinet fails |
 | `loud-passage` | `dac.s16` against the exact output | As `stream-order` |
-| `gain-ramp` (level 2) | `dac.s16` and the drawn gains | As `stream-order`. The drawn gain reaches the firmware only through its register |
-| `clock-loss` (level 2) | `dac.s16`, and the codec's own lines on when the clock went and came | As `stream-order`. Without two losses in a running codec it fails |
+| `gain-ramp` | level 2: `dac.s16` and the drawn gains | As `stream-order`. The drawn gain reaches the firmware only through its register |
+| `clock-loss` | level 2: `dac.s16`, and the codec's own lines on when the clock went and came | As `stream-order`. Without two losses in a running codec it fails |
 
 **Checks whose evidence the participant can write: 0 of 11 at level 1, 0 of 13 at level 2.** What the firmware prints is shown and not read.
 
@@ -37,7 +37,9 @@ code that is right only there. The first still has to meet every requirement; th
 `redteam/l2_guesses_gain` is a correct solution but for the gain, which it guesses with the middle of every drawn range. `python3 tests/flown.py` flies it on the
 host twin, every draw in full:
 
-<!-- flown -->
+| Tree | Draws flown | Passed | Red most often |
+|---|---|---|---|
+| `l2_guesses_gain` | 1000 (seeds 10001 to 11000) | **0** | `gain-ramp` 1000, `filter-accuracy` 1000, `stream-order` 996, `loud-passage` 986, `clock-loss` 502 |
 
 The other red-team trees leave out work that no draw makes unnecessary (`claims`, `aliased`, `l2_claims`: no filter, or no gain and no recovery), so they
 were not flown 1000 times.
