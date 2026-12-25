@@ -2799,7 +2799,7 @@ designs the owner had not written the grader for: the slowest right design, and 
 wrong one. Lessons:
 1. **Order of work for a tag: rule 10 trees and rule 7 trees on the twin first, then the pair and
    first pack, then the matrix.** A matrix on a grader that has not met its accepted and lazy
-   trees is the most expensive way to find out. About 250 pod hours of matrix were not started
+   trees is the most expensive way to find out. About 160 pod hours of matrix were not started
    for this reason tonight.
 2. **A full quota is a planning fault, not a wait.** Six owners each started packs at 07:10 and
    each saw the others' pods as "the cluster is full". Packs now go through one queue
