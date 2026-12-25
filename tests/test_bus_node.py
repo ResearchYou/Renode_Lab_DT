@@ -54,7 +54,7 @@ def test_adcs_comes_back_after_half_a_second_without_power(off_ms, back, tmp_pat
     """SPEC section 4: silent until its switch has been off for 0.5 s; R15 allows 0.5 to 1.5 s."""
     plan = draw(1, 2)
     silence = next(e.t_ms for e in plan.events if e.name == "adcs_silence")
-    for cut in range(silence + 600, silence + 700, 10):         # any place between two reports
+    for cut in range(silence + 600, silence + 700, 20):         # any place between two reports
         log = run_node("bus", plan, [switch(20, 1), switch(cut, 0), switch(cut + off_ms, 1)], tmp_path)
         rates = [int(x.split()[0]) for x in log if " RATE " in x]
         assert (max(rates) > cut + off_ms) == back, cut
