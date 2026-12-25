@@ -2843,4 +2843,13 @@ wrong one. Lessons:
    an unset variable. Both compares ended rc=2 and the matrices were in fact clean. Scripts
    written by the orchestrator get the same dry run the owners' scripts got (stub `lab`, real
    compare on an empty directory).
+7. **(13:30) A worker's new file can void a finished matrix.** w22 put a twin into
+   `trusted/tools`, which HALO's Dockerfile copies: gate (k) failed and 300 rows stopped
+   counting until the file was moved. Every brief that may add files names the directories
+   that go into the image and forbids them, and its goal check includes
+   `factory/bin/gate <scenario> | grep '(k)'`.
+8. **A model written after a result is tested on a result it has not seen.** The twin that
+   explained `ack_slow@p8750` was given three other phases; its answers were written down
+   before the rows ran, and Renode agreed on all three. Six pod minutes. Without that the
+   corrected EXPECTED line would rest on a model fitted to the one observation.
 

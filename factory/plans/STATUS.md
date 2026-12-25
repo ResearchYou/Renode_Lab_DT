@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 13:31
+Last update: 2026-12-25 13:38
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **13:38: the new HALO twin predicted three phases it had not seen.** `ack_slow` on `hc23-l1`
+  (`~/lab-runs/hc23c/out-*/table.tsv`, run 13:31 to 13:37): phase 0 fails `uplink`, 3000 fails
+  `uplink`, 5000 fails `science,uplink`: the three lines of `twin-prediction.txt`, written
+  before the rows started. The corrected EXPECTED line stands on more than the run it was
+  fitted to.
 - **13:31: w22 hc01 collected: HALO's prediction was wrong, the matrix now matches.** The worker
   ended by itself after about eight minutes. There was no host twin of HALO's command path;
   it wrote one (222 lines, science and uplink checks only, refuses trees that execute commands
