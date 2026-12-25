@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 05:30
+Last update: 2026-12-25 05:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -497,7 +497,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   local-path volumes of the IDE pods (`/opt/local-path-provisioner`, under 200 MB), postgres data
   (`/mnt/postgres-data` on worker1), etcd on the master (0.7 GB). None of them grows with lab use.
 
-**05:30. Check-in 05:14: thirteen lanes running, the cluster quota is the limit.**
+**05:20. Check-in 05:14: thirteen lanes running, the cluster quota is the limit.**
 
 - Lanes (all stop at 06:30; B1 and B2 at 06:45): O1 to O9, B1 PinVault, B2 GaraVoce, G1 GridSync,
   R1 (labkit 1.6.0, base image). T2 and T3 are done and merged (hub `ef1433d`). No DeepSeek
@@ -517,6 +517,8 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   default is too small for it). `ps13-l1..l4` from `73105cc`.
 - Pushed for safety: `audit/vangate` (3f9d11c; O9's worktree had 153 uncommitted paths and was
   told to commit and push every 30 minutes), `garavoce/scenario` (7edc684).
+- FEP probe at 05:19: 502, as expected during the daily restart. A background probe
+  (`~/lab-scratch/orch/fep-wait.sh`) ends when the engine answers; the DeepSeek wave waits for it.
 - Relay memory: the agents' slice showed 11.7 of 12.5 GB, but 4.9 GB of it was page cache; real
   load was 1.5 GB of processes and 4.3 GB of `/tmp` files. Removed one stale 615 MB pytest
   directory from 01:40.
