@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 20:03
+Last update: 2026-12-25 20:24
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **20:24: w25 aq02 (Sonnet) done 20:20 after 24 minutes, reviewed: AquaLine's twin was wrong
+  and is repaired; both compares now end `mismatch=0 OK` and only (g) is open.** Cause: the
+  twin's code took no time, so its sleeps ended on other 500 us ticks than in Renode (a
+  request cycle of 16 ms where Renode has 15); the two mutants' verdicts hang on that. The
+  repair (`tests/host_twin/twin.c`, +40/-8, `audit/aqualine` 403b918) gives boot 100 us, 1 us
+  a printed character, 5 us a hex byte and a 10 ppm tick drift; EXPECTED moves three checks of
+  the two rows to `sometimes` (09b5bd1). Rerun by the orchestrator: the twin's eight lines as
+  reported, 344 passed, gate (k) PASS, level 1 `mutants=78 killed-by-run-check=73 … mismatch=0
+  OK`, level 2 `killed-by-run-check=69 … mismatch=0 OK`. **The constants are fitted to phases 0
+  and 211, so the test is on phases never run:** predictions for 83 and 149 written first
+  (`~/lab-reports/20261225/aql21-p83-149-probe/prediction.txt`; the old twin's answers beside
+  them in `old-twin.txt`: the two twins differ on `arm_crc_request_wrong` at both phases), six
+  rows started 20:21 on `aql21` (outside `~/lab-runs` on purpose). If they hold, the
+  `arm_crc` line needs `busy-retry` in `sometimes` plus `dose-response` and
+  `interlock-invalid`; the margins in `docs/` were measured on the old twin (Renode margins
+  are in `margins.json` from the reference runs: check which of the two the docs quote).
+  The freed slot went to **w27 sp01, dispatched again 20:20** (uuid
+  1031725a-d8dc-44a6-8c91-39d54eec8e01, run ids `sp01-b…`, limit 120 min). Running: w26 ps18,
+  w27 sp01.
 - **20:03: owner: "while on backup, the 2 subagents at a time rule still applies".** Three of the
   five Sonnet workers below were cancelled at 20:02, five minutes after their start:
   **running: w25 aq02 and w26 ps18 only.** Next in line, one per freed slot: `w27-sp01`,
