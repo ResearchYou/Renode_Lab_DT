@@ -18,6 +18,15 @@ harness file has changed since: a change to a file that `docker/Dockerfile` copi
 - Test: read word by word in `journal()` and in the blank test of a SESSION, build a new tag, run
   two pairs and compare the `evidence_files`.
 
+## Repaired in `sp15-l1`
+
+The findings below are about `sp13-l1b`. `sp15-l1` (commit `a56cc5d`) carries the repairs: the witness reads word by word,
+the checks judge by the last block a station was sent, the attacker repeats an old release until it gets code 2, code 3
+is right for a station running v2, and the given loop wakes on received bytes. Shown on 18 rows: the pair of
+`sp15-l1-pair` left six equal logs, and the 16 rows of `sp15-l1-first` did what `EXPECTED` had foretold, the three refused
+designs passing at both seeds. No row of these met a v2 offer after a rollback: that repair rests on
+`test_check_skypatch.py`. The full matrix has not run.
+
 ## Correct designs that are refused
 
 | Design | Check | Why | Repair |
