@@ -15,13 +15,15 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import zlib
 from pathlib import Path
 from typing import NamedTuple
 
-import gen_rpc
-
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import gen_rpc  # noqa: E402
+
 SHIFTS_MS = (0, 26_000, 35_000)
 MEMORY, CALLS, SIZE, STACK = 0x9000_0000, 0x9010_0000, 0x400_0000, 0x9010_0000
 ROLE_ADDR, ROLE_A = 0x080F_C000, 0x0A
@@ -207,3 +209,11 @@ def check(channel: Path, record: Path, work: Path, run=emulate) -> str:
     problem = compare(text, calls)
     print(f"board: {len(calls)} calls, {problem or 'every answer as on the host'}")
     return problem
+
+
+if __name__ == "__main__":  # image build: does the unit board compile and link with this SDK?
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as folder:
+        symbols(build(Path(folder), {}).read_bytes())["pg_board_start"]  # noqa: B018 - KeyError when it is missing
+    print("board.py: the unit board builds")
