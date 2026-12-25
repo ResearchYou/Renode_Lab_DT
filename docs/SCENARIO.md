@@ -50,6 +50,10 @@ A cost of the position in the cycle cancels between the orders, a cost that grow
 the median drops one disturbed cycle in three. The check takes the worst place. One number over all places would not do: a
 compare from the last digit, or in two halves, leaks nothing when its first part already differs.
 
+The unit is the instruction because Renode's virtual time is too coarse here: on the nRF52840 it moves in steps of 125 ns, eight
+instructions, while the instruction counter resolves one (run `pv01-spike2`: 72 instructions for each of 200 constant-time entries,
+8 more per right digit with an early exit). `front.log` holds both.
+
 One instruction is 15.6 ns at 64 MHz. A 24 MS/s analyser has a resolution of 42 ns; the mean of 60 pairs resolves 2 ns.
 
 ## Limits, and why
