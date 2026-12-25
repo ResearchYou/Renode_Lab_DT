@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -281,7 +281,7 @@
+     r->byte[QN_BEACON_BYTES - 1u] = byte;
+     r->t_us[QN_BEACON_BYTES - 1u] = t_us;
+     if (!qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) || !d.crc_ok ||
+-        d.type != QN_TYPE_BEACON || d.src != 0u) {
++        d.type != QN_TYPE_BEACON) {
+         return false;
+     }
+     out->t_first_us = r->t_us[0];

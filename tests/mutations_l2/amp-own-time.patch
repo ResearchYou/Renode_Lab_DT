@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -241,7 +241,7 @@
+     }
+     if (event_picked && !amp_measured && n + 1u >= pick_sample + QN_PD_SAMPLES) {
+         amp_measured = true;
+-        memcpy(amp_payload, pick_payload, 4); /* the same pick time */
++        qn_put_u32(amp_payload, (uint32_t)qn_sync_net_now(&netclock, s->local_us) / 100u);
+         qn_put_u16(amp_payload + 4, qn_pd_um(&pd, pick_sample));
+         amp_queued = true;
+     }

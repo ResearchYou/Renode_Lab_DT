@@ -1,0 +1,13 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -318,8 +318,8 @@
+ void qn_pd_step(struct qn_pd *p, double z_mg)
+ {
+     p->velocity += qn_biquad_step(&p->hp_acc, z_mg * QN_UM_S2_PER_MG) / QN_RATE_HZ;
+-    p->displacement += qn_biquad_step(&p->hp_vel, p->velocity) / QN_RATE_HZ;
+-    p->um[p->n % QN_PD_HISTORY] = (float)fabs(qn_biquad_step(&p->hp_disp, p->displacement));
++    p->displacement += p->velocity / QN_RATE_HZ;
++    p->um[p->n % QN_PD_HISTORY] = (float)fabs(p->displacement);
+     p->n++;
+ }
+ 

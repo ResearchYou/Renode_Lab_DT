@@ -11,7 +11,10 @@ the host suite passes and the run must catch them.
 - Run for real: `python3 -m labkit.matrix prepare` with a setting per `QN_SEED` (1, 2 and 4), `lab
   batch`, then `python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED RUNS`.
 
-This directory and `redteam/` are not copied into the image.
+Level 2: [tests/mutations_l2](../mutations_l2/EXPECTED) patches `reference/station_l2`; add `--level 2` to
+`run_sim.py`.
+
+These directories and `redteam/` are not copied into the image.
 
 Changes that no check can see, and why that is right: one sample popped per interrupt instead of a
 loop (the FIFO then stays 24 deep, every sample still arrives with its right time); a second

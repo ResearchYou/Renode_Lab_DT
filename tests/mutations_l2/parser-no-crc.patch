@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -280,7 +280,7 @@
+     memmove(r->t_us, r->t_us + 1, sizeof(r->t_us) - sizeof(r->t_us[0]));
+     r->byte[QN_BEACON_BYTES - 1u] = byte;
+     r->t_us[QN_BEACON_BYTES - 1u] = t_us;
+-    if (!qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) || !d.crc_ok ||
++    if (!qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) || 
+         d.type != QN_TYPE_BEACON || d.src != 0u) {
+         return false;
+     }
