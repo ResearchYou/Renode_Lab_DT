@@ -23,7 +23,7 @@ arm_alarm_pump_bit_never: always=alarm-word sometimes=-
 arm_crc_high_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_low_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_reply_not_checked: always=corrupt-frame-rejected sometimes=-
-arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=failsafe-dose,hmi-heartbeat,level-hysteresis,offline-detected,turbidity-interlock
+arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=chlorine-band,failsafe-dose,hmi-heartbeat,level-hysteresis,offline-detected,turbidity-interlock note=chlorine-band hangs on the start phase: it failed at p211 and passed at p0 (aql21)
 arm_dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
 arm_interlock_no_timer: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
 arm_level_single_threshold: always=level-hysteresis sometimes=-
@@ -56,7 +56,7 @@ bus_pump_poll_700ms: always=poll-coverage sometimes=scada-mirror
 bus_reads_five: always=alarm-word,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,scada-mirror
 bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,pump-overtemp,scada-mirror sometimes=alarm-word,hmi-heartbeat,level-hysteresis,offline-detected
 bus_retry_after_300ms: always=response-timeout sometimes=hmi-heartbeat
-bus_silent_after_noise: always=alarm-word,hmi-heartbeat,interlock-invalid,noise-resync sometimes=chlorine-band,level-hysteresis
+bus_silent_after_noise: always=hmi-heartbeat,noise-resync sometimes=alarm-word,chlorine-band,interlock-invalid,level-hysteresis note=alarm-word and interlock-invalid hang on the start phase: they passed at p0 and failed at p211 (aql21)
 bus_stops_at_29s: always=poll-coverage sometimes=-
 dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
 dose_failsafe_185: always=failsafe-dose sometimes=-
