@@ -48,6 +48,7 @@ SOURCE_SUFFIXES = (".py", ".sh")
 # Checks that say nothing about a run in Renode: the compiler and the host suites.
 HOST_CHECK = re.compile(r"^(build|native-(tests|suite)|.*_suite)$")
 CONTROL_ROWS = ("reference", "starter")
+MUTANT_FOLDER = re.compile(r"(?:mutations|mutants)(?:[-_]l(\d))?")  # mutations_l2: the mutants of level 2
 # A mutant no run check kills on every setting is excused only by one of these classes.
 # "suite" and "build": the row itself names the host suite or a refused build as the judge
 # (GhostTag's attacks on the suite and on the build).
@@ -106,7 +107,7 @@ def reference_dir(tree: Path) -> Path | None:
     starter = pace._files(tree / "firmware")
     if not (tree / "reference").is_dir():
         return None
-    candidates = sorted(p for p in (tree / "reference").iterdir() if p.is_dir())
+    candidates = sorted(p for p in (tree / "reference").iterdir() if p.is_dir() and not re.search(r"[-_]l\d$", p.name))
     shared = [(len(starter & pace._files(p)), p.name == "firmware", p) for p in candidates]
     shared = [entry for entry in shared if entry[0]]
     return max(shared, key=lambda entry: (entry[1], entry[0]))[2] if shared else None
@@ -129,9 +130,9 @@ def default_level(tree: Path) -> str | None:
     return found[1] if found else None
 
 
-def tree_levels(tree: Path, manifest: dict[str, Any], images: dict[str, str]) -> list[str]:
-    """Every level the manifest, the images or a starter directory of the tree names."""
-    found = set(manifest["levels"]) | set(images) - {"all"}
+def tree_levels(tree: Path, manifest: dict[str, Any], named: list[str]) -> list[str]:
+    """Every level the manifest, the sources file or a starter directory of the tree names."""
+    found = set(manifest["levels"]) | set(named)
     found |= {match[1] for path in [*tree.glob("firmware_levels/*.c"), *tree.glob("levels/*"), *tree.glob("firmware[-_]l*")]
               if (match := re.fullmatch(r"(?:level|firmware[-_]l)?(\d+)", path.stem))}
     if not found or default_level(tree) is None:
@@ -145,6 +146,14 @@ def level_file(tree: Path, level: str) -> dict[str, Path]:
     target = re.search(r"firmware_levels/level\$\{\w+\}\.c\"?[\s\\]+/workspace/firmware\w*/([\w./-]+)",
                        read(tree / "docker/Dockerfile"))
     return {target[1]: source} if target and source.is_file() else {}
+
+
+def stage_starter(tree: Path, level: str) -> str | None:
+    """The directory the Dockerfile's stage ``level-<n>`` copies to the firmware seed (QuakeNet)."""
+    stage = re.search(rf"^FROM \S+ AS level-{re.escape(level)}$(.*?)(?=^FROM |\Z)", read(tree / "docker/Dockerfile"), re.M | re.S)
+    seed = re.search(r"^COPY (\S+) /workspace/firmware_seed/?$", stage[1], re.M) if stage else None
+    name = seed[1].strip("/") if seed else ""
+    return name if name and (tree / name).is_dir() else None
 
 
 def made_starter(tree: Path, level: str, scratch: Path) -> Path | None:
@@ -174,6 +183,9 @@ def starter_dir(tree: Path, level: str | None, scratch: Path) -> tuple[Path, str
         files = {name: replaced / name for name in pace._files(replaced)}
         return (overlay(tree / "firmware", files, scratch / f"starter-l{level}"),
                 f"firmware with levels/{level}/firmware")
+    stage = stage_starter(tree, level)
+    if stage:
+        return tree / stage, stage
     single = level_file(tree, level)
     if single:
         return (overlay(tree / "firmware", single, scratch / f"starter-l{level}"),
@@ -200,9 +212,9 @@ def level_reference(tree: Path, level: str | None, reference: Path, scratch: Pat
     """A reference tree of this level alone: a whole tree, or the files that differ."""
     if level is None:
         return None
-    for name in (f"firmware-l{level}", f"firmware_l{level}"):
-        if (tree / "reference" / name).is_dir():
-            return tree / "reference" / name, f"reference/{name}"
+    for path in sorted((tree / "reference").glob(f"*[-_]l{level}")):
+        if path.is_dir():
+            return path, f"reference/{path.name}"
     own = tree / "reference" / f"level{level}"
     if not own.is_dir():
         return None
@@ -295,7 +307,7 @@ def verdict_of(row: dict[str, Any], host_suite: frozenset[str] = frozenset()) ->
         return "killed"
     if row["not_run"]:
         return "not_run"
-    if row["sometimes"]:
+    if row["sometimes"] and row["class"] != "host_only":
         return "sometimes"
     return "host_only" if row["always"] or row["class"] == "build" else "survives"
 
@@ -303,9 +315,11 @@ def verdict_of(row: dict[str, Any], host_suite: frozenset[str] = frozenset()) ->
 def parse_line(line: str, known: list[str] | None) -> dict[str, Any] | None:
     """One EXPECTED line in any of the line formats, ``None`` if it fits none of them."""
     # [L2 ]name: always=a,b sometimes=- [class=equivalent] [note=text]   (labkit.matrix and older)
-    m = re.fullmatch(r"(?:L(\d) )?([\w.+-]+): *always=(\S+) sometimes=(\S*)(?: class=([\w-]+))?(?: note=.*)?", line)
+    m = re.fullmatch(r"(?:L(\d) )?([\w.+-]+): *always=(\S+) sometimes=(\S*)(?: class=([\w-]+))?(?: note=(.*))?", line)
     if m:
         always, sometimes = split_ids(m[3], known), split_ids(m[4], known)
+        if m[5] in ("host-only", "host_only") and not (m[6] or "").strip():
+            return None
         return None if always is None or sometimes is None else mutant_row(m[2], m[1], always, sometimes, m[5])
     # L1 name: not-applicable   /   name L1: not applicable (...)
     m = re.fullmatch(r"L(\d) ([\w.-]+): not.applicable.*", line)
@@ -360,8 +374,9 @@ def parse_expected(text: str, known: list[str] | None) -> tuple[list[dict[str, A
             continue
         row = parse_line(line, known)
         if row is None:
-            strange = known is not None and parse_line(line, None) is not None
-            bad.append((number, line[:80] + (" (names an id that is not a check)" if strange else "")))
+            why = (" (names an id that is not a check)" if known is not None and parse_line(line, None) is not None
+                   else " (class=host-only needs a note=)" if "class=host-only" in line else "")
+            bad.append((number, line[:80] + why))
             continue
         row["level"] = row["level"] or section
         key = (row["name"], row["level"], row["variant"])
@@ -429,20 +444,87 @@ def labkit_errors(text: str) -> str | None:
     return None
 
 
+GUARD = re.compile(r"#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)")
+ARM = r"(?:defined\s*\(?\s*)?__(?:arm__|ARM_ARCH\w*)\s*\)?"
+
+
+def host_view(lines: list[str]) -> list[str]:
+    """What a compiler without ``__arm__`` sees of some lines of C, without comments and blanks."""
+    out, stack = [], []  # per open #if: what is visible, None for a guard this function does not decide
+    for line in re.sub(r"/\*.*?\*/", " ", "\n".join(lines), flags=re.S).splitlines():
+        text = re.sub(r"//.*", "", line).strip()
+        guard = GUARD.match(text)
+        if guard:
+            word, condition = guard[1], guard[2].strip()
+            if word in ("if", "ifdef", "ifndef"):
+                shown = None
+                if word != "if" or re.fullmatch(rf"\(?\s*!?\s*\(?\s*{ARM}\s*\)?\s*\)?|{ARM}\s*&&.*", condition):
+                    if re.search(ARM, condition):
+                        shown = (word == "ifndef") != condition.lstrip("( ").startswith("!")
+                stack.append(shown)
+                if shown is not None:
+                    continue
+            elif stack and stack[-1] is not None and word in ("else", "endif"):
+                if word == "endif":
+                    stack.pop()
+                else:
+                    stack[-1] = not stack[-1]
+                continue
+            elif word == "endif" and stack:
+                stack.pop()
+            elif word == "elif" and stack:
+                stack[-1] = None
+        if text and False not in stack:
+            out.append(re.sub(r"\s+", " ", text))
+    return out
+
+
+def arm_only(patch: str) -> bool:
+    """Whether a patch leaves the code a host compiler sees as it was: no host suite can fail it."""
+    hunks = re.split(r"^@@.*$|^(?:diff |--- |\+\+\+ ).*$", patch, flags=re.M)
+    changed = False
+    for hunk in hunks:
+        lines = [line for line in hunk.splitlines() if line[:1] in (" ", "+", "-")]
+        changed = changed or any(line[0] != " " for line in lines)
+        if host_view([line[1:] for line in lines if line[0] != "-"]) != host_view([line[1:] for line in lines if line[0] != "+"]):
+            return False
+    return changed
+
+
+def host_only_problem(row: dict[str, Any], suite: set[str], checks: list[str] | None, patches: dict[Any, str]) -> str | None:
+    """Why ``class=host-only`` does not hold for a row, ``None`` if it does."""
+    if row["class"] != "host_only":
+        return None
+    if row["verdict"] == "killed":
+        return "names a run check in always="
+    graded = [i for i in row["always"] if i in (checks or []) and i != "build" and (i in suite or HOST_CHECK.match(i))]
+    if not graded:
+        return "no graded host suite in always="
+    patch = patches.get((row["level"], row["name"])) or patches.get((None, row["name"]))
+    if patch and arm_only(patch):
+        return "its patch changes only code under __arm__, which no host suite compiles"
+    return None
+
+
 def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """(facts for registry.json, all rows of EXPECTED without the control rows)."""
     everything = files_under(tree, "trusted", "tests")
-    folders = [p for p in everything if p.parent.name in ("mutations", "mutants")]
+    folders = [p for p in everything if MUTANT_FOLDER.fullmatch(p.parent.name)]
+
+    def level_of(path: Path) -> str | None:
+        folder = MUTANT_FOLDER.fullmatch(path.parent.name)
+        return folder[1] or (path.stem[-1] if re.match(r"EXPECTED_L\d", path.name) else None)
+
     patches = [p for p in folders if p.suffix == ".patch"]
     expected = [p for p in folders if re.fullmatch(r"EXPECTED(_L\d)?(\.md)?", p.name)]
-    suffixed = {p.stem[-1] for p in expected if "_L" in p.name}
+    suffixed = {level_of(p) for p in expected} - {None}
     rows: list[dict[str, Any]] = []
     unparsed: list[str] = []
     host_suite: set[str] = set()
     labkit_error = None
     for path in expected:
         rel, text = path.relative_to(tree).as_posix(), read(path)
-        level = path.stem[-1] if "_L" in path.name else None
+        level = level_of(path)
         if level is None and suffixed and len(set(levels) - suffixed) == 1:
             level = (set(levels) - suffixed).pop()  # EXPECTED next to EXPECTED_L1 is the other level
         if path.suffix == ".md":
@@ -454,6 +536,9 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
             host_suite |= set(suite)
             labkit_error = labkit_error or labkit_errors(text)
         rows += [{**row, "level": row["level"] or level} for row in found if row["name"] not in CONTROL_ROWS]
+    texts = {(level_of(p), p.stem): read(p) for p in patches}
+    for row in rows:
+        row["problem"] = host_only_problem(row, host_suite, known, texts)
     split = [p.stem for p in patches if re.search(r"^\+.*__(arm__|ARM_ARCH)", read(p), re.M)]
     names = {row["name"] for row in rows}
     patch_names = {p.stem for p in patches}
@@ -468,8 +553,9 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
         "counts": counts,
         "classes": {cls: sorted({r["name"] for r in rows if r["class"] == cls})
                     for cls in sorted({r["class"] for r in rows if r["class"]} - {"not_applicable"})},
-        "unexcused": [{k: r[k] for k in ("name", "level", "verdict", "class")} for r in rows
-                      if r["verdict"] not in ("killed", "not_applicable") and r["class"] not in EXCUSED],
+        "unexcused": [{k: r[k] for k in ("name", "level", "verdict", "class", "problem")} for r in rows if r["problem"]
+                      or r["verdict"] not in ("killed", "not_applicable") and r["class"] not in EXCUSED
+                      and not (r["class"] == "host_only" and r["verdict"] == "host_only")],
         "unparsed": unparsed,
         "patches_without_row": sorted(patch_names - names) if expected else [],
         "split_patches": sorted(split),
@@ -558,7 +644,7 @@ def copied_mutants(tree: Path) -> list[str]:
     """Dockerfile lines that copy a directory of mutants into the image and leave it there."""
     text = read(tree / "docker/Dockerfile")
     folders = {p.parent.relative_to(tree).as_posix() for p in files_under(tree, "trusted", "tests")
-               if p.parent.name in ("mutations", "mutants")}
+               if MUTANT_FOLDER.fullmatch(p.parent.name)}
     if re.search(r"\brm -[rf]+ [^\n]*(mutations|mutants)", text):
         return []
     rules = lab_runs.ignore_rules(read(tree / ".dockerignore"))
@@ -674,7 +760,9 @@ def load_sources(path: Path) -> dict[str, Any]:
                 continue
             if not isinstance(tree, dict) or not tree.get("worktree") or not isinstance(tree.get("images", {}), dict):
                 raise ValueError(f"{path}: {name}: {basis} needs a worktree and images as {{level: tag}}")
-            tree["images"] = {str(level): tag for level, tag in (tree.get("images") or {}).items()}
+            named = {str(level): tag for level, tag in (tree.get("images") or {}).items()}
+            tree["images"] = {level: tag for level, tag in named.items() if tag}
+            tree["levels"] = sorted(set(named) - {"all"})  # a level without an image has the tag null
     return sources
 
 
@@ -690,10 +778,10 @@ def read_disk(runs_root: Path) -> Disk:
     return Disk(runs_root, lab_runs.load_metrics(runs_root), lab_runs.load_builds(runs_root))
 
 
-def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Path, commit: str, disk: Disk,
-              rows: list[dict[str, Any]], host_suite: list[str]) -> dict[str, Any]:
-    """Which build a tag is, which commit that build is, and what its runs say."""
-    facts, build, outcomes = lab_runs.image_facts(disk.root, f"{image}:{tag}", disk.metrics, disk.builds)
+def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Path, commit: str,
+              disk: Disk) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(which build a tag is, which commit that build is, what its control runs say; its matrix outcomes)."""
+    facts, build, outcomes = lab_runs.image_facts(disk.root, f"{image}:{tag}", disk.metrics, disk.builds, level)
     facts = {"tag": tag, "level": level, "built_from": None, "built_from_how": "no build of this tag is on disk",
              "changed_since": None, **facts}
     if build:
@@ -703,9 +791,35 @@ def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Pat
             changed = lab_runs.differing(files, lab_runs.commit_files(worktree, commit))
             dockerfile, ignore = read(tree / "docker/Dockerfile"), read(tree / ".dockerignore")
             facts["changed_since"] = [name for name in changed if lab_runs.reaches_image(name, dockerfile, ignore)]
-    mine = [row for row in rows if level is None or row["level"] in (None, level)]
-    facts["matrix"] = lab_runs.compare_rows(mine, host_suite, outcomes)
-    return facts
+    return facts, outcomes
+
+
+def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Path, commit: str, disk: Disk,
+                   rows: list[dict[str, Any]], host_suite: list[str]) -> list[dict[str, Any]]:
+    """The facts of every image, with its matrix compared.
+
+    An image can grade another level than its own when a row sets it (YubiKey runs its level 4 rows
+    on the level 3 image). Such rows count for the other level when both images are the judged tree.
+    """
+    found = [tag_facts(tag, None if level == "all" else level, image, worktree, tree, commit, disk)
+             for level, tag in images.items()]
+    for facts, outcomes in found:
+        level, lent = facts["level"], {}
+        for other, _ in found:
+            if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
+                rows_there = lab_runs.batch_outcomes(lab_runs.of_image(disk.metrics, f"{image}:{other['tag']}"), other["digest"],
+                                                     lambda row_level, level=level: row_level == level)
+                for name, settings in rows_there.items():
+                    for setting, outcome in settings.items():
+                        known = outcomes.setdefault(name, {})
+                        if setting not in known or known[setting].unjudged and not outcome.unjudged:
+                            known[setting] = outcome
+                            if not outcome.unjudged:
+                                lent[other["tag"]] = lent.get(other["tag"], 0) + 1
+        mine = [row for row in rows if level is None or row["level"] in (None, level)]
+        facts["matrix"] = lab_runs.compare_rows(mine, host_suite, outcomes)
+        facts["matrix"]["from_siblings"] = ", ".join(f"{n} rows ran on {tag} set to level {level}" for tag, n in lent.items())
+    return [facts for facts, _ in found]
 
 
 def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Path, personas: Path,
@@ -731,7 +845,7 @@ def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Pat
             return entry
         manifest = manifest_facts(tree)
         entry["manifest"] = manifest
-        levels = tree_levels(tree, manifest, images)
+        levels = tree_levels(tree, manifest, chosen.get("levels", []))
         entry["levels"], entry["default_level"] = levels, default_level(tree)
         entry["size"] = size_facts(tree, levels, scratch)
         entry["hints"] = hint_count(tree)
@@ -744,9 +858,8 @@ def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Pat
         entry["run"] = run_facts(tree)
         entry["margins"] = margin_facts(tree)
         entry["image_tags"] = image_tags(tree, source["image"], results, rounds)
-        entry["on_disk"] = [tag_facts(tag, None if level == "all" else level, source["image"], worktree, tree,
-                                      entry["commit"], disk, rows, entry["mutants"]["host_suite"])
-                            for level, tag in images.items()]
+        entry["on_disk"] = images_on_disk(images, source["image"], worktree, tree, entry["commit"], disk, rows,
+                                          entry["mutants"]["host_suite"])
     return entry
 
 

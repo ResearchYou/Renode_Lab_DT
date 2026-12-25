@@ -35,7 +35,7 @@ for _path in (HERE, HERE.parent / "bin"):
         sys.path.insert(0, str(_path))
 
 import scenario_gate  # noqa: E402
-from lab_runs import RUNS_ROOT, Run, find_runs, read_json, split_image  # noqa: E402
+from lab_runs import RUNS_ROOT, Run, at_level, find_runs, read_json, split_image  # noqa: E402
 
 SCHEMA = "persona.preflight/1"
 REGISTRY = HERE.parent / "results" / "registry.json"
@@ -76,7 +76,8 @@ def declared_baseline(entry: dict[str, Any], tag: str) -> set[str] | None:
 
 def control_runs(entry: dict[str, Any], image: str, runs_root: Path) -> tuple[list[str], list[str], dict[str, Any]]:
     """(reasons, warnings, evidence) from the reference and starter runs of the newest build."""
-    runs = [run for run in find_runs(runs_root, image) if run.digest]
+    level = tag_level(entry, split_image(image)[1])
+    runs = [run for run in find_runs(runs_root, image) if run.digest and at_level(run.level, level)]
     if not runs:
         return [f"No graded run of {image} is on disk under {runs_root}: run the reference and the starter first."], [], {}
     newest = max(runs, key=lambda run: run.created).digest

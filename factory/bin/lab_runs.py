@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Iterable, NamedTuple
+from typing import Any, Callable, Iterable, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit"))
 from labkit import matrix  # noqa: E402
@@ -30,7 +30,7 @@ ROLE_RES = {
 MUTANT_RE = re.compile(r"(?:^|[-_/])mut(?:ant)?s?(?=[-_/@]|$)")
 # `lab run` and `lab batch` write one level down, a parallel batch one level further.
 METRICS_GLOBS = ("*/metrics.json", "*/*/metrics.json", "*/*/*/metrics.json")
-BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out", "*/*build*.json")
+BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out", "_builds/*.json")
 COMMITS_SEARCHED = 40
 # Never read, not even to hash them; `lab build` does not upload them either.
 SECRET_FILES = (".git-credentials", ".netrc")
@@ -45,6 +45,7 @@ class Run(NamedTuple):
     created: float
     exit_code: int | None
     results: dict[str, Any] | None
+    level: str | None = None  # the level a batch row set in its environment (YubiKey: LAB_LEVEL=4)
 
     @property
     def void(self) -> bool:
@@ -84,6 +85,29 @@ def role_of(name: str) -> str:
     return roles[0] if len(roles) == 1 else ""
 
 
+def role_of_row(label: str) -> str:
+    """The same for a batch row ``<name>@<setting>``: ``starter_early_end`` is a mutant of the starter."""
+    name = re.sub(r"(?:[-_][a-z]*\d+)+$", "", label.partition("@")[0])
+    return {"ref": "reference", "reference": "reference", "starter": "starter"}.get(name, "")
+
+
+def planned_rows(run_dir: Path) -> dict[str, str | None]:
+    """{label: level its environment sets} of the batch a pod belongs to."""
+    home = next((home for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
+    rows: dict[str, str | None] = {}
+    for line in (home / "ROWS.tsv").read_text(encoding="utf-8").splitlines() if home else []:
+        if line.strip() and not line.startswith("#"):
+            cells = line.split("\t")
+            level = re.search(r"(?:^|\s)(?:\w+_)?LEVEL=(\w+)", cells[2] if len(cells) > 2 else "")
+            rows[cells[0]] = level[1] if level else None
+    return rows
+
+
+def at_level(row_level: str | None, level: str | None) -> bool:
+    """Whether a row counts for an image of ``level``; without either there is nothing to tell apart."""
+    return level is None or row_level in (None, level)
+
+
 def table_rows(path: Path) -> list[list[str]]:
     try:
         return [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()[1:] if line]
@@ -116,9 +140,10 @@ def find_runs(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, A
         digest, created = digest_of(doc.get("image_id")), float(doc.get("job_created") or 0)
         batch = run_dir / "output" / "batch"
         if batch.is_dir():
+            levels = planned_rows(run_dir)
             for label, code in table_exits(batch / "table.tsv").items():
-                found.append(Run(batch / label, role_of(label), digest, created, code,
-                                 read_json(batch / label / "results.json")))
+                found.append(Run(batch / label, role_of_row(label), digest, created, code,
+                                 read_json(batch / label / "results.json"), levels.get(label)))
         elif GRADED_CMD_RE.fullmatch(str(doc.get("cmd") or "").strip()):
             name = run_dir.relative_to(runs_root).as_posix()
             found.append(Run(run_dir, role_of(name), digest, created, doc.get("exit_code"),
@@ -136,7 +161,7 @@ class Build(NamedTuple):
     digest: str
     created: float
     revision: str        # the commit `lab build` recorded, "" when it recorded none
-    dirty: bool | None   # whether the sources differed from that commit
+    dirty: bool | None   # whether the sources differed from that commit, None when nobody could tell
     build_args: dict[str, str]
 
 
@@ -195,7 +220,7 @@ def built_sources(build: Build, worktree: Path) -> tuple[dict[str, str] | None, 
     """(files the image was built from, their commit, how that is known).
 
     The commit `lab build` recorded is taken when the sources were clean. Otherwise the copy
-    beside the build log (``src/``, unpacked before the build) is compared with the last commits
+    beside the build log (``src/`` or ``src-<image name>/``, unpacked before the build) is compared with the last commits
     of the branch. Without either nothing is known.
     """
     if build.revision:
@@ -203,11 +228,12 @@ def built_sources(build: Build, worktree: Path) -> tuple[dict[str, str] | None, 
             return None, "", f"built from {build.revision[:7]} with uncommitted changes"
         try:
             commit = git(worktree, "rev-parse", "--verify", f"{build.revision}^{{commit}}").strip()
-            return commit_files(worktree, commit), commit, "recorded by lab build"
+            how = "recorded by lab build" if build.dirty is False else "as the caller of lab build said"
+            return commit_files(worktree, commit), commit, how
         except subprocess.CalledProcessError:
             return None, "", f"recorded commit {build.revision[:12]} is not in the worktree's repository"
-    copy = build.log.parent / "src"
-    if not copy.is_dir():
+    copy = next((c for c in (build.log.parent / f"src-{build.image[0]}", build.log.parent / "src") if c.is_dir()), None)
+    if copy is None:
         return None, "", "lab build recorded no commit and no source copy lies beside its log"
     if copy.stat().st_mtime > build.created:
         return None, "", "the source copy beside the build log is newer than the build"
@@ -286,10 +312,12 @@ def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
             "passed_ids": [list(ids) for ids in sorted({tuple(sorted(run.passed_ids)) for run in judged if run.results})]}
 
 
-def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str) -> dict[str, dict[str, matrix.Outcome]]:
+def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
+                   wanted: Callable[[str | None], bool] = lambda row_level: True) -> dict[str, dict[str, matrix.Outcome]]:
     """{mutant: {setting: outcome}} over all batches of a build; a later judged row replaces an earlier one.
 
-    Every row of a batch is in it, also those a stopped pod never returned.
+    Every row of a batch is in it, also those a stopped pod never returned. ``wanted`` chooses rows by
+    the level they set.
     """
     found: dict[str, dict[str, matrix.Outcome]] = {}
 
@@ -303,13 +331,13 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str) -> d
     for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
         if ".lab-batch/" not in str(doc.get("cmd")) or digest_of(doc.get("image_id")) not in ("", digest):
             continue
-        planned = next((home / "ROWS.tsv" for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
-        for line in planned.read_text(encoding="utf-8").splitlines() if planned else []:
-            if line.strip() and not line.startswith("#"):
-                note(line.split("\t")[0], matrix.Outcome(unjudged="not run"))
+        planned = planned_rows(run_dir)
+        for label, row_level in planned.items():
+            if wanted(row_level):
+                note(label, matrix.Outcome(unjudged="not run"))
         if doc.get("status") == "completed" and digest_of(doc.get("image_id")):
             for row in table_rows(run_dir / "output/batch/table.tsv"):
-                if len(row) > 2:
+                if len(row) > 2 and wanted(planned.get(row[0])):
                     note(row[0], matrix.read_outcome(run_dir / "output/batch" / row[0] / "results.json", row[2]))
     return found
 
@@ -346,7 +374,8 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
         else:
             declared = (row["class"] or "").replace("_", "-")
             want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]),
-                                      declared if declared in matrix.DECLARED and not row["always"] else "")
+                                      declared if declared == matrix.HOST_ONLY
+                                      or declared in matrix.DECLARED and not row["always"] else "")
             wrong = list(matrix.classify(label, want, judged, sorted(judged), host).problems)
             passing = [s for s, o in judged.items() if not o.blocking] if row["always"] else []
         if passing:
@@ -361,16 +390,16 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
 
 
 def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]],
-                builds: list[Build]) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
+                builds: list[Build], level: str | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
     """(facts for registry.json, the build, matrix outcomes) of the newest build of a tag."""
     mine = of_image(metrics, image)
     runs = find_runs(runs_root, image, mine)
     digest, build = newest_build(split_image(image), builds, runs)
-    here = [run for run in runs if run.digest and run.digest == digest]
+    here = [run for run in runs if run.digest and run.digest == digest and at_level(run.level, level)]
     stopped = [doc for _, doc in mine if doc.get("status") != "completed"]
     return ({"digest": digest or None, "build_log": str(build.log) if build else None,
              "older_digests": len({r.digest for r in runs if r.digest} | {b.digest for b in builds
                                   if b.image == split_image(image)}) - bool(digest),
              "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
              "starter": role_facts(here, "starter")},
-            build, batch_outcomes(mine, digest) if digest else {})
+            build, batch_outcomes(mine, digest, lambda row_level: at_level(row_level, level)) if digest else {})
