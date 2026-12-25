@@ -1,0 +1,11 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -30,7 +30,7 @@
+ #define BMS_INRUSH_NUM 9u
+ #define BMS_INRUSH_DEN 10u
+ 
+-#define BMS_STATUS_PERIOD_MS 100u
++#define BMS_STATUS_PERIOD_MS 400u
+ 
+ static uint32_t now_ms(void)
+ {

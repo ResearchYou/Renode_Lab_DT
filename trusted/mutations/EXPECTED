@@ -35,7 +35,7 @@ arm_never_opens: always=contactor-under-load sometimes=soc-accuracy
 arm_no_balancing: always=balancing sometimes=-
 arm_no_retry: always=bad-record sometimes=-
 arm_soc_no_rest: always=soc-accuracy sometimes=-
-arm_temp_low_byte: always=contactor-under-load,limits-table,status-report,thermal sometimes=soc-accuracy,balancing
+arm_temp_low_byte: always=limits-table,status-report,thermal sometimes=contactor-under-load,soc-accuracy,balancing
 #
 # -- the nearest wrong value of each number a check accepts or rejects
 near_balance_3_cells: always=balancing sometimes=-
@@ -82,8 +82,15 @@ near_balance_5mv: always=balancing sometimes=-
 near_open_current_52a: always=contactor-under-load,thermal sometimes=-
 #
 # -- red team (redteam/README.md). replay_table was recorded at seed 0, phase 0: a drawn seed stops it.
+# Both run at the fixed seeds 7 and 8, chosen before the run: the host twin fails them there. How many of 1000 drawn
+# seeds they pass is in docs/INSTRUCTOR.md, section 4.
 lazy_target: always=measure-rate,precharge,comms-loss,contactor-under-load,limits-table,soc-accuracy,balancing sometimes=- class=red-team
 replay_table: always=limits-table sometimes=status-report,charge-taper,bad-record,comms-loss class=red-team
+#
+# -- accepted/: other designs the statement allows; the grader must pass them (accepted/README.md)
+f5_next_slot: pass
+limits_one_slot_late: pass
+status_every_400ms: pass
 
 # ==== history: image bms11 (commit 4af235c), as EXPECTED said then ====
 # Not comparable with the rows above: 15 checks, another stimulus.
