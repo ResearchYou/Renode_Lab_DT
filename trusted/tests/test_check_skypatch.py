@@ -34,7 +34,35 @@ def replace(log: str, pattern: str, new: str, count: int = 0) -> Callable[[Path]
     return change
 
 
+def add(log: str, line: str) -> Callable[[Path], None]:
+    """Put the line where its time stamp belongs."""
+    def change(run: Path) -> None:
+        lines = (run / log).read_text().splitlines()
+        stamp = re.compile(r"^\w+ t=(\d+) ")
+        t = int(stamp.match(line)[1])
+        at = next((i for i, x in enumerate(lines) if (found := stamp.match(x)) and int(found[1]) > t), len(lines))
+        (run / log).write_text("\n".join([*lines[:at], line, *lines[at:]]) + "\n")
+    return change
+
+
+def both(*changes: Callable[[Path], None]) -> Callable[[Path], None]:
+    def change(run: Path) -> None:
+        for one in changes:
+            one(run)
+    return change
+
+
+def code_3(st: int, t: int) -> Callable[[Path], None]:
+    return add("n3.log", f"GW t={t} rx RESULT st={st} id={V2} code=3")
+
+
 CASES = {
+    # Rule 1: an offer for the slot a station runs from gets code 3, on trial or after a rollback.
+    "code 3 after the rollback": (code_3(B, 97600000), ""),
+    "code 3 on trial": (both(code_3(C, 46000000), add("driver.log", f"DRV t=46003000 JOURNAL st={C} at=RESULT id={V2} code=3 "
+                                                      f"active=0 pending=1 trial=1 attempts=1 counter=1 jid={V2} jprogress=32768")), ""),
+    "code 3 for v2 on the old image": (code_3(A, 20000000), "all-updated"),
+    "code 3 for v2 on trial of the crashing one": (code_3(B, 92000000), "all-updated"),
     "never confirmed": (replace("n3.log", rf"^GW t=\d+ rx CONFIRMED st={C} .*\n", ""), "all-updated"),
     "journal says no counter at CONFIRMED": (replace("driver.log", rf"(JOURNAL st={C} at=CONFIRMED .* counter=)2", r"\g<1>1"), "all-updated"),
     "8,193 bytes behind": (replace("driver.log", rf"(GET st={A} id={V2} off=12528 .*jprogress=)\d+", r"\g<1>4335", 1), "resume-after-cut"),

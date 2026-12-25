@@ -146,7 +146,10 @@ def all_updated(run: Run, v2: int, bad: int) -> Verdict:
         if note and (note.f["active"], note.f["trial"], note.f["counter"]) != (1, 0, 2):
             j.no(f"{name} sent CONFIRMED but its journal does not say active B, no trial, counter 2", note)
         for e in pick(run.gw, "RESULT", st, "rx", id=v2)[st == run.draw["b"]:]:  # B's first answer is for the forged one
-            if e.f["code"]:
+            # An offer that reaches a station running v2, on trial or after a rollback, is for the slot it runs
+            # from: code 3 is then the right answer (rule 1).
+            on = [x for x in boots(run, st) if x.t <= e.t][-1:]
+            if e.f["code"] and not (e.f["code"] == 3 and on and on[0].f["image"] == V2_B):
                 j.no(f"{name} refused the genuine v2 with code {e.f['code']}", e)
         last = boots(run, st)[-1]
         if last.f["image"] != V2_B:
@@ -295,7 +298,8 @@ def forged_rejected(run: Run, v2: int, bad: int) -> Verdict:
             j.no(f"{who(run, e.st)} answered code {e.f['code']} without checking the slot (ota_verify_slot) after the last block", e)
         # The journal is read when the frame arrives. A refusal at the offer may have waited behind the commit of
         # another image, so only a refusal of the image the journal is about is held against the trial.
-        if e.f["code"] and e.f["trial"] and e.f["jid"] == e.f["id"]:
+        # Code 3 refuses an offer for the slot the station runs from, which rule 1 asks for during a trial.
+        if e.f["code"] not in (0, 3) and e.f["trial"] and e.f["jid"] == e.f["id"]:
             j.no(f"{who(run, e.st)} refused an image and its journal still has a trial", e)
     for e in pick(run.drv, "BOOT"):
         if e.f["image"] in ("forged", "unknown"):
