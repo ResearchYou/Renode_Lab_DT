@@ -2,7 +2,7 @@
 # in the format of labkit.matrix (kit README, "EXPECTED").
 #
 # Seen in Renode on image yk15 (~/lab-runs/yk15/a), seeds 1 and 2: every line except
-# l4_busy_after_done, and each run matched its line. The lines are predictions of the native twin, 24
+# l4_busy_after_done, which ran on yk16, and each run matched its line. The lines are predictions of the native twin, 24
 # seeds for the first eight and 12 for the others; it has no processor budget.
 l4_active_not_restored: always=always_a_copy,cut_in_erase sometimes=-
 l4_answers_first: always=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice sometimes=-
@@ -28,3 +28,5 @@ l4_busy_after_done: always=run-completes sometimes=-
 erases_the_old_sector_at_once: always=- sometimes=- class=equivalent
 keeps_a_started_sector: always=- sometimes=- class=equivalent
 prepares_both_at_first_boot: always=- sometimes=- class=equivalent
+# The reference again with the same seed.
+l4_determinism: pass

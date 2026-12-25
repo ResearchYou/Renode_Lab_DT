@@ -5,8 +5,8 @@
 #   lab batch --image renode-lab/yubikey:TAG --rows DIR/ROWS.tsv --pack DIR --out OUT \
 #       --cpu 2 --mem 2Gi --row-timeout 900 --parallel 2
 #   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L2 --label '(?P<mutant>.+)@(?P<setting>l2s\d)' OUT
-#   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L3 --label '(?P<mutant>.+)@(?P<setting>s\d)' OUT
-#   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L4 --label '(?P<mutant>.+)@(?P<setting>l4s\d)' OUT
+#   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L3 --label '(?P<mutant>(?!l4_).+)@(?P<setting>s\d|[bc])' OUT
+#   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L4 --label '(?P<mutant>.+)@(?P<setting>l4s\d|(?<=l4_determinism@)[bc])' OUT
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 mkdir "$1"
