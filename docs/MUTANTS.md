@@ -38,6 +38,7 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds two fir
 
 - The wrap of the ISO-TP sequence number from 15 to 0: no answer of the tester is that long. The host suite sends 127 bytes.
 - Defects of `0x110` at level 1: nothing in `0x300` depends on it, and level 1 does not read the drop counters.
+- Values out of range, the flow states WAIT and OVERFLOW, STmin `0xF1` to `0xF9`: the host suite alone (docs/INSTRUCTOR.md).
 - A full mailbox (`can_send` returns an error): the simulated controller never fills up.
 - Bus-off and error frames: the CAN model has none.
 

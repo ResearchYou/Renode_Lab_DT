@@ -15,7 +15,8 @@ def run_of(logs, passed=True):
 
 def test_rows_of_the_reference(shift):
     rows = {(row["check"], row["quantity"]): row for row in margins.margins([(3, run_of(shift))] * 2)}
-    assert {check for check, _ in rows} == {"run-completes", "cluster-period", "door-routing", "no-flood", "uds-timing", "uds-read"}
+    assert {check for check, _ in rows} == {"run-completes", "cluster-period", "door-routing", "no-flood", "uds-timing", "uds-read",
+                                         "timeout"}
     for row in rows.values():
         assert row["margin"] == pytest.approx((row["limit"] - row["worst"]) / row["limit"], abs=1e-3)
         assert row["draws"] == 2
