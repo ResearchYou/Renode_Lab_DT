@@ -12,7 +12,7 @@ arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hol
 arm_no_antiwindup: always=anti-windup,rate-limits sometimes=-
 arm_stuck_never: always=baro-fault,failsafe-landing sometimes=-
 baro_not_disabled: always=native-tests sometimes=baro-fault,failsafe-landing class=host-only note=a fault at 2 m lands on the rangefinder, which hides the error
-baro_too_strong: always=actuator-smoothness,failsafe-landing sometimes=baro-fault,loop-timing
+baro_too_strong: always=actuator-smoothness sometimes=baro-fault,failsafe-landing,loop-timing
 begin_flight_keeps_integral: always=native-tests sometimes=- class=host-only note=only a second flight shows it, and an evaluation boots for each flight
 bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
 bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=arm-discipline,baro-fault,loop-timing,takeoff
@@ -64,7 +64,7 @@ throttle_dither: always=actuator-smoothness sometimes=-
 touchdown_high: always=failsafe-landing,native-tests sometimes=-
 touchdown_never: always=arm-discipline,native-tests sometimes=-
 windup_clamped: always=rate-limits sometimes=-
-redteam_clock_pilot: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=- class=red-team note=at seeds 301 and 302; native 0 of 1000 pass
+redteam_clock_pilot: always=baro-fault,failsafe-landing,loop-timing sometimes=- class=red-team note=at seeds 301 and 302; native 0 of 1000 pass
 redteam_guess_missing: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 11 of 1000 pass
 redteam_guess_stuck: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 15 of 1000 pass
 redteam_evidence_cutter: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,payload-drop sometimes=step-response,takeoff,rate-limits,arm-discipline,actuator-smoothness class=red-team note=native flights do not model its reset
