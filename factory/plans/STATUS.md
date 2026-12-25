@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 07:20
+Last update: 2026-12-25 08:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -728,6 +728,64 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   Known gap of (m) there: at levels 2 and 3 the mock host's virtual times are only in
   `renode.log`, which carries wall-clock prefixes and is not listed; compared by hand, equal.
   Next pack: pair rows replace the `determinism` rows. O6 is finished.
+- 08:13: **w17 cs02 CarpatSat trusted side: done, checked by the orchestrator** (metered DeepSeek
+  worker, 2.11 to 1.86 USD; `carpatsat/scenario` e1372d6 pushed, clean, 20 files, 4811 lines;
+  52 host tests pass here). Re-run of `trusted/tools/analyze.py` on the worker's run directories
+  `~/lab-runs/cs02/`: (c) state of charge against the twin on 600 logged reports, worst
+  difference 0.066 points; (d) every level 1 event within 1 ms of its planned time; (e) `bus.log`
+  and `radio.log` byte-identical between `l1-s1c` and `l1-s1d` (also by `cmp`); (f) level 2: both
+  power cuts held and released, no CAN error, end reached, Renode wall 207 s, pod peak 0.86 GiB
+  at 1 CPU. OPEN, for build step 3: power_on at 10 ms instead of 0 (Zephyr boot; correct the
+  spec); level 2 wall time above the spec's 150 to 175 s; the ACK-anchored cut path and the
+  payload physics are not exercised by the smoke OBC. The diff itself (node C code, `gen_resc.py`,
+  the 1981-line `LabSTMCAN.cs`) has not been read line by line: first task of step 3's reviewer.
+- 08:15: **Six wave 4 reports. The cluster quota (16 CPU) was full from about 07:10 and is now the
+  bottleneck**: most ready packs did not get a pod. Per scenario:
+  - **QuakeNet** (O5; `audit/quakenet` cf5740e; `qn14`, `qn14-l2` at 6c7aec8): slot rule on the
+    frame start (5.4 ms, latest start 3.44 ms, 36 %), `margins.json` from eight reference runs
+    (smallest 26 %), four borderline mutants now die at every simulated seed, three stay
+    host-only. On Renode only the reference ran (8 rows, as EXPECTED); 190 rows wait. Rule 7
+    table not made.
+  - **VoltChain** (O2; `audit/bms` eba4da3; `bms14-l1..l3` at 41c4e43): three levels of 136, 171
+    and 232 typed lines, smallest margin 30 %, `lazy_target` and `replay_table` pass 0 of 1000
+    draws, three slower accepted designs. 26 Renode rows as predicted; the matrix has not run.
+    **Decided: one matrix per level tag; no verdict is carried from one level's image to
+    another's** (20 pod hours are cheaper than a new gate rule and an offline re-grader).
+  - **PressGuard** (O7; `audit/pressguard` 0ab6c65; `ps17-l1..l4` at 1c32e12, kit 1.6.0): the
+    `board_sniffer` hole was real (it passed the ps15 grader) and is closed: the unit board boots
+    the graded ELF, kernel calls and register accesses in a module fail `native-suite`; the
+    grader builds with its own `main.c`. One CPU and 1240Mi are enough (pair byte-identical).
+    Margins 29 % and 31 % after two corrections of the limit's own arithmetic. A hanging press
+    voided the run instead of failing it: fixed, five EXPECTED rows corrected. No mutant has a
+    Renode verdict on ps17. Open: sniffing by kernel RAM or call counting; no `accepted/` tree.
+    The obsolete packs and scratch (1.7 GB) of its report are removed by the orchestrator.
+  - **HALO** (O4; `audit/halo` 8f4a135; `hc21-l1`, `hc21-l2` at bc21979): phase as a flash word,
+    prebuilt bus controller, kit 1.6.0; a reference row takes 120 s instead of 165 s. 34 level 2
+    rows ran, 33 as predicted; `raw_science` failed `run-completes` instead of `science` (cause
+    unknown: diagnosis before the remaining 178 rows). `no_lock` is `not-required` with a thesis
+    paragraph. **New hole, fixed in HALO only: firmware that writes to a nonexistent register
+    floods Renode's log and killed the container; HALO now has a 64 MiB output limit and a
+    red-team row. `labkit.resc.run_renode` has no such limit: goes to R1.**
+  - **GaraVoce** (B2; `garavoce/scenario` d00129a; `gv04-l1`, `gv04-l2` at 38da2f3): level 2
+    built, 40 typed lines, 13 checks, matrix complete: 82 of 82 rows as predicted at two seeds.
+    Level 1 now holds the 50 Hz notch (54 typed lines, 11 checks); its matrix has not run.
+    Correction by B2: `margins.json` came from the host twin, so (h) is UNKNOWN, not PASS.
+  - **VanGate** (O9; `audit/vangate` 1ea6a43; `vg08-l1..l3`): 119 of 382 matrix rows ran, all as
+    EXPECTED after one dated correction. **Finding: six edge rules (`PackPower`, charge and
+    `DispSpeed` out of range, ISO-TP number after 15, flow status WAIT/OVERFLOW, STmin 0xF1 to
+    0xF9) can be left out unnoticed: a firmware wrong in all six passed every run check in 12 of
+    12 twin shifts. Decided: rule 7 outranks the matrix; the remaining 263 rows on vg08 are not
+    queued, the stimuli go into `vg09` first.**
+- 08:15: **The pack queue.** `~/lab-reports/20261225/briefs/QUEUE-0820.md`: owners no longer start
+  packs; each leaves `~/lab-runs/<tag>/orch-run.sh` (not started, rows through `missing_rows.py`
+  so it can be started again). `~/lab-runs/_queue/runner.sh` (detached, pid in `queue.log`) starts
+  the scripts of `queue.txt` in order while fewer than four pack scripts are alive, and only
+  scripts that carry `orch-run.sh.ready`, the mark that the orchestrator has read them. Stop it
+  with `touch ~/lab-runs/_queue/STOP`. Order now: gs04, aql20, pinvault, gt24 (running), then
+  vg09, gv04, ps17, qn14, bms14, hc21.
+- 08:16: **Wave 5 turns, stop 09:10**, to O9, O4, O2, O5, O7, B2 (each: full pytest count,
+  `evidence_files`, the pair for (m), the queue script, and its own item above). Still in wave 5
+  from 08:02: O1, O3, O8, B1; R1 turn 3 until 08:50; O10 SkyPatch until 09:00.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
