@@ -924,7 +924,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     longer) with (b) two independent draws per graded run, both must pass (squares the rate:
     0.4 %; run twice as long), and take the cheaper one that puts every found tree under 2 %.
     `~/lab-runs/o12/run.sh` is not to be started (lines 6 to 10 never ran).
-- 09:12: **PinVault** (B1 wave 5; `pinvault/scenario` a9161d8 pushed; the last full pytest, 56
+- 09:09: **PinVault** (B1 wave 5; `pinvault/scenario` a9161d8 pushed; the last full pytest, 56
   passed, was before the tick fix): level 1 on `pv06-l1`: all 97 rows in, 0 mismatches (40 of 40
   mutants killed, 4 red-team rows stopped, 2 other solutions pass; `compare-l1.txt` read by the
   orchestrator). The merged level 2 (journal, tamper, PIN change) is 14 checks and 79 typed
@@ -935,6 +935,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   run again (2.5 pod hours). `~/lab-runs/pv08/orch-run.sh` (written by the orchestrator: builds
   `pv08-l1`, pair, 97 rows, and the 82 level 2 rows) is ready in the queue. After its build:
   `images: {1: pv08-l1, 2: pv08-l2}` in `registry-sources.yaml` (still pv06).
+- 09:13: **QuakeNet: rule 7 finds six holes in `qn14`, `qn14-l2`** (O5 wave 5; `audit/quakenet`
+  16aeacc pushed; `trusted` 224 and `tests` 205 passed on cf5740e, not rerun on the final head;
+  simulation only, nothing on Renode). Shortcuts that pass: a fixed ppm table instead of a drift
+  estimate (50 of 50 draws at both levels), a fixed number of copies instead of reading the ACK
+  bit (50 of 50 at level 1, 20 of 50 at level 2), the level 1 parser at level 2 (20 of 50), "S2
+  is dead" instead of the flat-line test (29 and 23 of 50), no pick before 28 s instead of
+  confirmation (14 of 50; 39 of 39), a constant times the peak instead of the integration for Pd
+  (50 of 50). Each fix changes how the event is drawn, so it needs the next tag. Nine other
+  trees passed 0 of 306 draws; the table stops at 306 of 1000 (host overloaded; the command
+  resumes). Host-only mutants: `compare-from-500` can be caught by a 300 mg blow at 6 s and
+  `trigger-4.4` fails in 2 of 20 draws; only `group-delay-24` cannot be separated. Decided:
+  **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
+  not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
+  unless `matrix.ok` exists) is ready in the queue.
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
