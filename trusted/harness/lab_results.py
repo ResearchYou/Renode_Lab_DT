@@ -229,7 +229,7 @@ def main() -> int:
         results.baseline(STARTER_BASELINE[args.level])
     results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
                      halo_phase_us=args.phase, halo_seed=args.seed,
-                     virtual_seconds=10.1 if not args.build_failed else 0.0)
+                     virtual_seconds=0.0, matrix_only="")
     halo_check = _load_tool(TOOLS, "halo_check", "halo_check")
     if args.infra_error:
         all_checks = [(BUILD_CHECK[0], BUILD_CHECK[2], BUILD_CHECK[1], BUILD_CHECK[3])]
@@ -255,7 +255,8 @@ def main() -> int:
     run = run_end.load(args.run)
     if args.fc_elf is not None and args.fc_elf.is_file():
         results.firmware(args.fc_elf)  # the report then notices a second void run of this binary
-    results.run_info(renode_exit=run.get("exit_code"), renode_wall_s=run.get("wall_seconds"),
+    results.run_info(virtual_seconds=run.get("planned_seconds"),
+                     renode_exit=run.get("exit_code"), renode_wall_s=run.get("wall_seconds"),
                      renode_cpu_s=run.get("cpu_seconds"), renode_peak_mib=run.get("peak_mib"))
     ending = run_end.judge(run, evidence)
     if not ending.complete:

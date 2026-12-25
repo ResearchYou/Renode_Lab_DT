@@ -33,7 +33,7 @@ publishing a snapshot (copy under a short lock, double buffer or sequence lock);
 ordering and deadlock; interrupt handlers that do too much and deferring work to a thread or
 work queue; rate-monotonic priority assignment; reading a context-switch trace.
 
-Time is virtual: each board counts its own uptime in Renode's virtual time. A run lasts 10.1 virtual s.
+Time is virtual: each board counts its own uptime in Renode's virtual time. A run lasts 10.6 virtual s.
 
 ## 2. Topology
 
@@ -267,7 +267,7 @@ the shipped coder).
 
 | Quantity | Value | Source / note |
 |---|---|---|
-| Virtual run length | 10.1 s | `run_eval.sh` `VIRT_S=10.1`; script line `00:00:10.100000` |
+| Virtual run length | 10.6 s | `run_eval.sh` `VIRT_S=10.6`; script line `00:00:10.600000`; the plan ends at 10.01 s of the BC's clock |
 | Renode global quantum | 100 us (`0.0001` s) | `gen_resc.py --quantum 0.0001`; serial execution |
 | Firmware clock | fixed 2 kHz tick, `CONFIG_TICKLESS_KERNEL=n`, `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000` | both FC and BC `prj.conf`; avoids cross-machine drift in Renode (sleeps round to 500 us) |
 | SYNC period | every 10 ms from t = 0.1 s, frame 1 first | `trusted/bc/src/plan.c`; BC sends SYNC on `halobus` |

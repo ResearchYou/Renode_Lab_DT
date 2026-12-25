@@ -24,7 +24,7 @@ pytestmark = pytest.mark.skipif(not (LABKIT / "labkit").is_dir(), reason="no lab
 
 
 RUN = {"exit_code": 0, "wall_seconds": 90.0, "cpu_seconds": 160.0, "cpu_budget_seconds": 600.0,
-       "timed_out": False, "cpu_exceeded": False, "end_reached": True, "planned_seconds": 10.1}
+       "timed_out": False, "cpu_exceeded": False, "end_reached": True, "planned_seconds": 10.6}
 
 
 def run(tmp_path: Path, text: str | None, *args: str, **ending: object) -> tuple[int, dict, str]:
@@ -127,10 +127,10 @@ def test_the_generated_script_has_the_kits_end_marker(tmp_path: Path) -> None:
     import gen_resc
     from labkit import resc
 
-    texts = [gen_resc.build_script(Path("/a"), Path("/b"), tmp_path, 1e-4, 10.1) for _ in range(2)]
+    texts = [gen_resc.build_script(Path("/a"), Path("/b"), tmp_path, 1e-4, 10.6) for _ in range(2)]
     markers = [resc._END_RE.findall(t) for t in texts]
     assert [len(m) for m in markers] == [1, 1] and markers[0] != markers[1]
-    assert float(markers[0][0][1]) == 10.1
+    assert float(markers[0][0][1]) == 10.6
     lines = texts[0].splitlines()
     assert lines[-1] == "quit" and lines[-2].startswith("echo ") and "RunFor" in lines[-3]
 

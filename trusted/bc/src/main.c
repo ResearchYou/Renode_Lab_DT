@@ -57,7 +57,8 @@
 
 #define RUN_END_WAIT_MS 11000u /* main gives up here if the last frame never arrives */
 /* The end line leaves 20 ms after the last SYNC (9.99 s), at 10.01 s: the HK of that SYNC is due
- * in 2 ms, the last SCI_OUT was due at 9.3 s and the last ACK at 9.56 s. The run is 10.1 s long.
+ * in 2 ms, the last SCI_OUT was due at 9.3 s and the last ACK at 9.56 s. The run is 10.6 s long,
+ * because this clock loses ticks while sci_isr reads a long burst.
  * The validator reads the counters on this line and voids a run that has no end line. */
 #define DRAIN_MS 20u
 

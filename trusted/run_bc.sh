@@ -9,7 +9,7 @@
 # WORK (scratch directory, default /tmp/halo), CPU_BUDGET_S (Renode's
 # processor seconds, default 600), RENODE_TIMEOUT_S (wall cap, default 1200),
 # RENODE_MEMORY_MIB (its memory, default 1100),
-# SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.1),
+# SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.6),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
 # Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
 #
@@ -52,7 +52,7 @@ if [ "$HALO_PHASE_US" -gt 9999 ]; then
     echo "run_bc.sh: HALO_PHASE_US must be 0..9999: $HALO_PHASE_US" >&2
     exit 2
 fi
-VIRT_S="${VIRT_S:-10.1}"
+VIRT_S="${VIRT_S:-10.6}"
 RESC_EXTRA="${RESC_EXTRA:-}"
 LINE_RE='^HALO_EV t=[0-9]+ (sync frame=[0-9]+|hk frame=[0-9]+|hk-orphan frame=[0-9]+|clock$|end |plan sci=[0-9]+|sci-sent block=[0-9]+$|sci-out block=[0-9]+ |cmd id=|ack id=|log part=|trace count=|req op=|drops n=[0-9]+ peak=[0-9]+$)'
 

@@ -8,7 +8,8 @@ bus controller's USART2 log. Exit 0 when the run may be judged, 1 when the firmw
 when the bench did (void).
 
 The bus controller prints its plan line before it listens to the flight computer and its end line
-20 ms after the last SYNC, at 10.01 s of a run of 10.1 s, whether anything answers or not. A dead
+20 ms after the last SYNC, at 10.01 s of its own clock, whether anything answers or not. That clock loses ticks while
+long replies arrive, so the run is 10.6 s long. A dead
 flight computer therefore completes the run and fails the checks; only frames that keep the bus
 controller from its own work, or a simulation that breaks the processor budget, the memory limit or
 the limit on what it writes, end it early.
@@ -44,13 +45,13 @@ def judge(run: dict[str, Any], evidence: Path) -> completion.Completion:
     if run.get("memory_exceeded"):
         return completion.Completion("firmware", (
             f"the simulation was stopped: with this firmware it filled {run['memory_limit_mib']:.0f} MiB of memory. "
-            "Firmware that sends without end does that: nobody reads the bytes as fast as they come."),
+            "Firmware that sends without end does that: nobody reads the bytes as fast as they come"),
             planned_s=run.get("planned_seconds"))
     if run.get("output_exceeded"):
         return completion.Completion("firmware", (
             f"the simulation was stopped: with this firmware it wrote more than {run['output_limit_mib']:.0f} MiB of log, "
             f"most of it {run['output_exceeded']}. A loop that writes to an address or register the chip does not have "
-            "does that (Renode warns about every write), or one that prints without end."),
+            "does that (Renode warns about every write), or one that prints without end"),
             planned_s=run.get("planned_seconds"))
     return completion.judge(run, [
         completion.TrustedLog("bus controller", evidence, boot=BC_BOOT, end=BC_END)])

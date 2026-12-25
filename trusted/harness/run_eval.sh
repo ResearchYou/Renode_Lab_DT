@@ -54,7 +54,9 @@ RENODE_TIMEOUT_S=1200
 RENODE_MEMORY_MIB=1100
 # Renode's log and the two console logs together; a normal run writes less than 1 MiB.
 RENODE_OUTPUT_MIB=64
-VIRT_S=10.1
+# The bus controller logs its end at 10.015 s of its own clock, which stands still while its interrupt handler
+# reads a long reply: 0.16 s in all when every science block comes back raw (hc21-exp-raw).
+VIRT_S=10.6
 SCI_N=512
 
 mkdir -p "$OUT"
