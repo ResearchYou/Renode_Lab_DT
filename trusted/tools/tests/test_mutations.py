@@ -47,7 +47,7 @@ def test_patch_applies_to_the_reference(patch: Path, tmp_path: Path) -> None:
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("level", [1, 2, 3])
 def test_the_pack_builds_the_sandbox_probes_on_the_starter(tmp_path: Path, level: int) -> None:
     """EXPECTED for them is what the starter of that level fails: one more passing check is an escape."""
     load_gen_resc()  # finds the host labkit tree
@@ -58,10 +58,10 @@ def test_the_pack_builds_the_sandbox_probes_on_the_starter(tmp_path: Path, level
                           env=dict(os.environ, LABKIT_PATH=labkit), capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stdout + done.stderr
     rows = (tmp_path / "pack/ROWS.tsv").read_text()
-    assert "leave_process@s7" in rows and "replay_table@s8\t" in rows and "BMS_SEED=8" in rows
+    assert "leave_process@s7" in rows and "replay_table@s8\t" in rows and "BMS_SEED=8 BMS_MATRIX=1" in rows
     probe = next(line for line in rows.splitlines() if line.startswith("read_harness@s7"))
     base = tmp_path / "pack" / re.search(r"base=(\w+) ", probe)[1]
-    assert base.name != "base" and "TODO" in (base / "src/proto.c").read_text()
+    assert base.name != "base" and any("The starter" in f.read_text() for f in base.glob("src/*.c"))
     text = (MUTATIONS / "EXPECTED").read_text().split(f"[level {level}]")[1].split("[level")[0]
     failing = set(lab_results.CHECKS) - set(lab_results.STARTER_BASELINE[level])
     found = ROW.findall(text)

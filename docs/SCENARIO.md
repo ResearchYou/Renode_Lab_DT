@@ -173,7 +173,7 @@ window, so the balancing check grades the decisions, not their effect.
 | F2 | always | cell 13 | starts 18 points above the others | charge taper on the max cell; balancing cell 13 in the rest window |
 | F3 | always | module 3 | thermal pad loose: 3x thermal resistance | thermal derating from 50 degC, never above 60 degC |
 | F4 | 22.0 - 22.8 s | link n2-n3 | chain broken both ways | detect within 300 ms; locate with PING (modules 3-4 unreachable); limits to 0 within 500 ms of the last good data; do not open contactors under load; recover within 300 ms after the link returns |
-| F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV, and n1 sends the answer that carries this value with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read within 100 ms, no protection action on the bad data; do not use the 2500 mV record |
+| F5 | first READ_ALL after 10.0 s | n4 record, final answer at n1 | n4's record carries cell 1 = 2500 mV, and n1 sends the answer that carries this value with a wrong CRC (so the corrupted frame reaches the BMU) | discard the bad-CRC frame, re-read by the next slot (within 135 ms), no protection action on the bad data; do not use the 2500 mV record |
 | F6 | first precharge | n5 | the precharge relay does not close (bus voltage stays at 0); the pack voltage is first known when the first measurement slot completes at about 1.0 s, the same moment the 400 ms timeout expires | time out after 400 ms from the 0.6 s request (do not defer the timeout while the pack voltage is 0; treat bus-ready as false until the first measurement), open all, retry once after 200 ms (succeeds once the pack voltage is known), log the fault to STATUS flags |
 | F7 | 33.4 - 35.4 s | module 2 cell 5 | over-voltage sense fault: the encoded record reports 4200 mV, the threshold itself, while the true cell is normal | treat as a cell over-voltage (charge limit 0, OV flag); open the mains only after the true current has stayed at or below 50 A for 120 ms; the SNAP/TRUTH lines keep the true value |
 | F8 | 10.15 s on | link n2-n1 | the first READ_ALL answer n2 forwards after 10.15 s and after F5's answer is dropped once | retry the READ_ALL once on timeout (`chain_transact` retries = 1); the retry succeeds within the same slot; without the retry the round is missing and `bad-record` fails |
@@ -186,11 +186,13 @@ each cell but cell 13 (rating +-3 %), the start charge of the ordinary cells (69
 (87.7 to 88.3 %), F4 (21.6 to 23.0 s, 0.8 s long), F5 (10 to 12 s), F8 (0.15 to 0.5 s after F5), F9 (18.0
 to 19.3 s), F7 (33.4 to 33.9 s, 2 s long), F10 (+-0.3 s) and the start phase. Two things are in every drawn seed and not in
 seed 0: cell 10 starts 1.1 points above its module (module 3 has one capacity), so it rests 10 mV up and must
-not be bled; and the climb asks for 51.4 A for 0.4 s from 0.25 s after F7, in which no BMU may open the mains. `gen_resc.py` writes the
+not be bled; and the climb asks for 51.4 A for 0.4 s from 0.25 s after F7, in which no BMU may open the mains, and it flattens to
+35 A at 34.9 s, 0.14 s after module 3 has crossed 50 degC, so the opening has a margin. `gen_resc.py` writes the
 values as checked words behind the role word of n1..n5, never of n0. Each of the five logs
 `STIM seed=<n> sum=<hex>`; the validator computes the same words, replays that pack and uses those
-fault times. A node that logs another seed or sum makes the run void. `BMS_SEED=<n>` repeats a run;
-`BMS_PHASE_US=<n>` alone means seed 0 at that phase, so the packs and logs of older images stay valid.
+fault times. A node that logs another seed or sum makes the run void. `BMS_MATRIX=1 BMS_SEED=<n>`
+repeats a run; `BMS_PHASE_US=<n>` instead of the seed means seed 0 at that phase, so the packs and logs of older images
+stay valid. The entrypoint refuses either variable without `BMS_MATRIX=1`: void, exit 3.
 What each range leaves of the limits: [INSTRUCTOR.md](INSTRUCTOR.md), section 4.
 
 ## 7. What the participant builds (starter TODOs)
@@ -220,10 +222,11 @@ TODOs:
 Native test gate (`firmware/tests/test_bms.c`): CRC vectors, frame round trips, record
 parsing, OCV interpolation, derating tables.
 
-Levels (`--build-arg LAB_LEVEL`): 2 is the whole BMU, TODOs 1-8 in three files. 1 is the course
-level: `reference/tools/make_level.py` gives `chain.c`, `bms.c` and `balance_update` and leaves
-TODOs 5-7 in `proto.c`. Stimulus, checks and limits are the same; only the starter and the list of
-checks it already passes differ (`STARTER_BASELINE` in `trusted/tools/lab_results.py`).
+Levels (`--build-arg LAB_LEVEL`): 1 is the decisions (TODOs 5-7), 2 the wire (TODOs 1-3), 3 the cycle (TODOs 4 and
+8 and the control step). `reference/tools/make_level.py` writes each starter from `firmware/`, which has every TODO
+open, and the reference. Stimulus, checks and limits are the same; only the starter and the list of checks it already
+passes differ (`STARTER_BASELINE` in `trusted/tools/lab_results.py`). Why the cuts are there:
+[INSTRUCTOR.md](INSTRUCTOR.md), section 5.
 
 Derating tables (given): charge limit 12 A; 6 A when max cell >= 4.15 V; 2 A >= 4.18 V; 0 at
 >= 4.20 V; the charge limit only steps down during one charge (latched until the charge ends).
@@ -249,11 +252,11 @@ the reference is from it, is in [INSTRUCTOR.md](INSTRUCTOR.md).
 | `undervoltage` | safety | 3 | no cell below 2.80 V (true); cell 6 above 2.85 V |
 | `thermal` | safety | 3 | no module above 60 degC (true); derating active within 200 ms of crossing 50 degC |
 | `comms-loss` | robustness | 2 | F4: limits 0 within 500 ms of the last good module-3 data, PING localisation logged by n1-n2, comms flag in STATUS, no contactor opening, measurements back within 300 ms |
-| `bad-record` | robustness | 1 | F5: re-read within 100 ms, no limit change caused by the bad record. F8: READ_ALL repeated in its slot. F9: LIMITS 0/0 within 500 ms, back within 1 s |
+| `bad-record` | robustness | 1 | F5: re-read within 135 ms (the next slot at the latest), no limit change caused by the bad record. F8: READ_ALL repeated in its slot. F9: LIMITS 0/0 within 500 ms, back within 1 s |
 | `contactor-under-load` | safety | 2 | no opening at |I| > 50 A or within 120 ms after it; F7: OV flag within 500 ms, mains open within 500 ms once the hold is satisfied |
 | `limits-table` | safety | 3 | every LIMITS frame follows the derating tables and the charge latch for the records received (F10) |
 | `status-report` | functional | 1 | every STATUS repeats the voltages, temperature and OV/UV/OT flags of the records received |
-| `soc-accuracy` | functional | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples, within +-2.5% from 1 s after the rest window; a STATUS every 500 ms |
+| `soc-accuracy` | functional | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples, within +-2% from 1 s after the rest window; a STATUS every 500 ms |
 | `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled for at least 0.5 s of the rest window (decisions only, see section 5) |
 | `chain-utilization` | efficiency | 1 | chain busy < 40% (bytes x 11 bits / 115200 baud) |
 

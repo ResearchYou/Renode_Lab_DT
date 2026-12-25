@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -20,31 +21,27 @@ import make_level  # noqa: E402
 STARTER, REFERENCE = REPO / "firmware", REPO / "reference/firmware"
 
 
-def changed_lines(starter: Path) -> int:
+def added_lines(starter: Path) -> int:
     total = 0
     for path in sorted(REFERENCE.glob("src/*.[ch]")):
         diff = difflib.unified_diff((starter / "src" / path.name).read_text().splitlines(),
                                     path.read_text().splitlines(), n=0, lineterm="")
-        total += sum(line[0] in "+-" and line[:3] not in ("+++", "---") for line in diff)
+        total += sum(line[0] == "+" and line[:3] != "+++" and bool(line[1:].strip()) for line in diff)
     return total
 
 
-def test_level_1_leaves_at_most_250_lines_in_one_file(tmp_path: Path) -> None:
-    make_level.make(1, STARTER, REFERENCE, tmp_path / "l1")
-    assert 100 < changed_lines(tmp_path / "l1") <= 250
-    differ = [p.name for p in REFERENCE.glob("src/*.[ch]") if p.read_text() != (tmp_path / "l1/src" / p.name).read_text()]
-    assert sorted(differ) == ["bms.c", "proto.c"]  # bms.c: its first comment line only
-    text = (tmp_path / "l1/src/proto.c").read_text()
-    assert [n for n in (5, 6, 7, 8) if f"/* TODO {n}: " in text] == [5, 6, 7]
+TODOS = {1: {5, 6, 7}, 2: {1, 2, 3}, 3: {4, 8}}
 
 
-def test_level_2_is_the_starter_as_it_is(tmp_path: Path) -> None:
-    make_level.make(2, STARTER, REFERENCE, tmp_path / "l2")
-    for path in STARTER.rglob("*.[ch]"):
-        assert (tmp_path / "l2" / path.relative_to(STARTER)).read_bytes() == path.read_bytes()
+@pytest.mark.parametrize("level", make_level.LEVELS)
+def test_a_level_opens_its_own_module_and_gives_the_rest(tmp_path: Path, level: int) -> None:
+    make_level.make(level, STARTER, REFERENCE, tmp_path / "fw")
+    assert 100 < added_lines(tmp_path / "fw") <= 250
+    found = re.findall(r"^    /\* TODO (\d)[-:]", "".join(p.read_text() for p in (tmp_path / "fw/src").glob("*.c")), re.M)
+    assert set(map(int, found)) - {5 if level == 3 else 0} == TODOS[level]  # "TODO 5-8": the control step
 
 
-@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("level", make_level.LEVELS)
 def test_the_baseline_is_what_the_starter_passes_in_the_twin(tmp_path: Path, level: int) -> None:
     if shutil.which("cc") is None:
         pytest.skip("no C compiler on this host")
