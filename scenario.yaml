@@ -1,0 +1,43 @@
+id: skypatch
+title: "SkyPatch: power-cut-safe signed firmware updates for three mountain stations"
+hardware:
+  - 5x STM32F4 Discovery (Cortex-M4F) under Renode: n0 to n2 stations, n3 gateway, n4 attacker's radio
+  - one shared radio (USART3 of all five on a Renode UART hub), 500 us quantum
+  - USART2 debug console on each station (the participant's, never graded)
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes: {novice: 300, intermediate: 180, expert: 90}
+default_level: 1
+# Levels 2 (bootloader decision) and 3 (journal) are designed in docs/SCENARIO.md and not built.
+levels:
+  1:
+    title: "SkyPatch level 1: the update agent"
+    difficulty: 4
+    estimated_minutes: {novice: 300, intermediate: 180, expert: 90}
+learning_goals:
+  - Receive an image in blocks over a lossy, shared radio, with repeats and a bandwidth budget.
+  - Keep progress in a flash journal so that a transfer goes on after a power cut at any moment.
+  - Order verification, durable commit, answer and reset so that no cut separates a promise from its fact.
+  - Refuse forged, older, cut-short and wrongly linked images, each with its own answer.
+  - Protect the way back while a new image is on trial.
+prerequisites:
+  - C programming with fixed-width integers and state machines.
+  - NOR flash basics - erase by sector, programming only clears bits.
+  - What a hash, a signature and an anti-rollback counter are for.
+checks:
+  - build
+  - trusted-inputs
+  - run-completes
+  - all-updated
+  - resume-after-cut
+  - commit-cut
+  - trial-cut
+  - rollback
+  - forged-rejected
+  - downgrade-rejected
+  - truncated-rejected
+  - erase-discipline
+  - airtime
+  - no-silence
+baseline:
+  1: [build, trusted-inputs, run-completes, no-silence]
