@@ -23,3 +23,20 @@ Virtual time is not held to real time (`SetGlobalAdvanceImmediately`), so the 23
 
 The twin in Python writes the same `front.log` as the C# front: 1730 lines for seed 1001 are equal except for the time the firmware
 takes to compute ([test_twin.py](../tests/test_twin.py)).
+
+## Level 2
+
+`pv06-l2-first` ran the earlier level 2 (journal alone): reference, `slow` and `two_records` passed on seeds 11 and 12, the starter failed what the
+twin had said, and all eight logs had the events of the twin in the same order. Reference: 417 s simulated, 80 s of processor time, 117 s a row.
+
+| Merged level | Value | From |
+|---|---|---|
+| Virtual time of a run | 575 s | `pv07-l2-first`, seed 11 |
+| Renode, processor time | 111 s, 2.7 times below `CPU_BUDGET_S` | the same |
+| Whole graded run with build | 137 to 156 s | the same, 1 CPU, five runs |
+| Peak memory of the pod | 880 MB | the same |
+| Slowest answer | 0.04 ms reference, 0.99 ms `two_records`, 23.8 ms `slow` | the same |
+| Two runs of one seed | `front.log` the same byte for byte | the same |
+
+`pv07-l2-first` was void: the plan had entries between two ticks of the front, which the twin does not have. Its logs were right, and judged
+with a tolerance of one tick they pass every check. `pv08-l2` has the plan on ticks.
