@@ -224,67 +224,78 @@
       "name": "alarm_cl_above_105",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "alarm_cl_at_the_edges",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "alarm_cl_below_45",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "alarm_high_at_2200",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "alarm_low_at_800",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "dose_no_upper_clamp",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "overtemp_resumes",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "dose_target_90",
       "level": null,
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "build_missing_symbol",
       "level": null,
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "native_crc_either_byte",
       "level": null,
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "native_crc_init",
       "level": null,
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -542,7 +553,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     },
     {
@@ -657,7 +669,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -669,15 +682,13 @@
    "worktree": "~/lab-audit/bms",
    "image": "bms",
    "images": {
-    "1": "bms12-l1",
-    "2": "bms12"
+    "2": "bms12b"
    },
    "persona_images": [
     "bms09k"
    ],
    "candidate_images": [
-    "bms12-l1",
-    "bms12"
+    "bms12b"
    ],
    "rounds": [
     {
@@ -700,7 +711,7 @@
    ],
    "error": null,
    "branch": "audit/bms",
-   "commit": "e92ec480169341c4a5d0565882f3a7db6f123984",
+   "commit": "b32c7b969605351f964b7f0ed394a1aa55ebbdc4",
    "manifest": {
     "present": true,
     "id": "stm32f4-multi-bms-daisy-chain",
@@ -774,7 +785,8 @@
     "counts": {
      "all": {
       "killed": 55,
-      "survives": 2
+      "sometimes": 1,
+      "survives": 1
      }
     },
     "classes": {},
@@ -782,14 +794,16 @@
      {
       "name": "near_balance_5mv",
       "level": null,
-      "verdict": "survives",
-      "class": null
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
      },
      {
       "name": "near_open_current_52a",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -859,13 +873,15 @@
     "error": null,
     "table": {
      "file": "docs/INSTRUCTOR.md",
-     "rows": 26,
-     "with_percent": 24,
+     "rows": 34,
+     "with_percent": 29,
      "under_25": [
       "`LIMITS` gap 150 ms (17 %)",
       "F5 re-read 105 ms (4 %)",
       "50 A for 120 ms before an opening (9 %)",
-      "SoC +-2 points after the rest (21 %)"
+      "SoC +-2.5 points after the rest (23 %)",
+      "F4 time, capacities +-3 % (23 %)",
+      "F7 time (9 %)"
      ]
     }
    },
@@ -881,114 +897,42 @@
    },
    "on_disk": [
     {
-     "tag": "bms12-l1",
-     "level": "1",
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": null,
-     "build_log": null,
-     "older_digests": 0,
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 0,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "passed_ids": []
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "passed_ids": []
-     },
-     "matrix": {
-      "expected": 57,
-      "judged": 0,
-      "not_run": [
-       "crc_not_checked",
-       "no_retry",
-       "address_fixed",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "ot_ignored",
-       "soc_no_ocv",
-       "soc_sign",
-       "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "near_balance_3_cells",
-       "near_balance_3s",
-       "near_comms_hold_6",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_current_60a",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_600ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4",
-       "early_end_flood",
-       "near_balance_5mv",
-       "near_open_current_52a"
-      ],
-      "partial": [],
-      "survivors": [],
-      "differs": [],
-      "like_starter": [],
-      "without_row": []
-     }
-    },
-    {
-     "tag": "bms12",
+     "tag": "bms12b",
      "level": "2",
      "built_from": null,
      "built_from_how": "no build of this tag is on disk",
      "changed_since": null,
-     "digest": null,
+     "digest": "sha256:33cdf9acaa678c74ee6ed6803672c3dc8ad379ebdf0ad8f498c6d8eb9162ba41",
      "build_log": null,
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -1063,7 +1007,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -1358,25 +1303,29 @@
       "name": "uncounted_writes",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "arch_commit_first",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "arch_ram_tells_torn",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "arch_ram_epoch",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -1584,7 +1533,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -1779,13 +1729,15 @@
       "name": "no_lock",
       "level": "2",
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "tx_enable_late",
       "level": "2",
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -1902,7 +1854,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     },
     {
@@ -1986,7 +1939,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -2173,61 +2127,71 @@
       "name": "clim30",
       "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "crossmon_never_resyncs",
       "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "crossmon_reset_never",
       "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "twohand_released_either",
       "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "clim30",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "crossmon_never_resyncs",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "crossmon_reset_never",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "estop_return_goes_on",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "native_suite",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "twohand_released_either",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -2394,7 +2358,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     },
     {
@@ -2515,7 +2480,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     },
     {
@@ -2567,7 +2533,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     },
     {
@@ -2619,7 +2586,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -2630,11 +2598,19 @@
    "basis": "candidate",
    "worktree": "~/lab-audit/underdeck",
    "image": "underdeck",
-   "images": {},
+   "images": {
+    "1": "o8-l1",
+    "2": "o8-l2",
+    "3": "o8-l3"
+   },
    "persona_images": [
     "qd05"
    ],
-   "candidate_images": [],
+   "candidate_images": [
+    "o8-l1",
+    "o8-l2",
+    "o8-l3"
+   ],
    "rounds": [
     {
      "tag": "qd05",
@@ -3307,7 +3283,281 @@
     ],
     "recovered_runs": []
    },
-   "on_disk": []
+   "on_disk": [
+    {
+     "tag": "o8-l1",
+     "level": "1",
+     "built_from": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
+     "built_from_how": "the source copy beside the build log is this commit",
+     "changed_since": [],
+     "digest": "sha256:7d368431a5c18555e12a6e57719838c58ba6867a342dacd85047b9c633d9cfc2",
+     "build_log": "/home/ultra/lab-runs/wave3/build-underdeck-o8-l1.log",
+     "older_digests": 0,
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "matrix": {
+      "expected": 54,
+      "judged": 0,
+      "not_run": [
+       "arm_bias_ignored",
+       "arm_no_antiwindup",
+       "arm_stuck_never",
+       "baro_not_disabled",
+       "baro_too_strong",
+       "begin_flight_keeps_integral",
+       "bias_ignored",
+       "bias_wrong_sign",
+       "climb_265",
+       "climb_slow",
+       "descent_fast",
+       "descent_slow",
+       "failsafe_clamp_085",
+       "failsafe_descent_fast",
+       "failsafe_late",
+       "failsafe_not_latched",
+       "fault_not_latched",
+       "frozen_at_drop",
+       "frozen_in_gust",
+       "gain_high",
+       "high_after_brownout",
+       "hold_low",
+       "integral_slow",
+       "missing_after_045",
+       "missing_after_082",
+       "missing_never",
+       "missing_on_a_timer",
+       "no_antiwindup",
+       "no_climb_limit",
+       "no_disarm",
+       "no_hold_mode",
+       "no_integral",
+       "no_sink_limit",
+       "no_spinup_ramp",
+       "offset_not_learned",
+       "ramp_110",
+       "range_4001_used",
+       "range_ignored",
+       "range_invalid_used",
+       "short_baro_only",
+       "short_constant_hover",
+       "short_timer_failsafe",
+       "sink_120",
+       "step_overshoot",
+       "step_slow",
+       "stuck_after_16",
+       "stuck_after_3",
+       "stuck_after_3_late",
+       "stuck_never",
+       "takeoff_late",
+       "throttle_dither",
+       "touchdown_high",
+       "touchdown_never",
+       "windup_clamped"
+      ],
+      "partial": [],
+      "survivors": [],
+      "differs": [],
+      "like_starter": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "o8-l2",
+     "level": "2",
+     "built_from": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
+     "built_from_how": "the source copy beside the build log is this commit",
+     "changed_since": [],
+     "digest": "sha256:c3a5d7eaa2077374929d39fb23377256a98bd345793dcd8682f4e48ddc2958c1",
+     "build_log": "/home/ultra/lab-runs/wave3/build-underdeck-o8-l2.log",
+     "older_digests": 0,
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "matrix": {
+      "expected": 54,
+      "judged": 0,
+      "not_run": [
+       "arm_bias_ignored",
+       "arm_no_antiwindup",
+       "arm_stuck_never",
+       "baro_not_disabled",
+       "baro_too_strong",
+       "begin_flight_keeps_integral",
+       "bias_ignored",
+       "bias_wrong_sign",
+       "climb_265",
+       "climb_slow",
+       "descent_fast",
+       "descent_slow",
+       "failsafe_clamp_085",
+       "failsafe_descent_fast",
+       "failsafe_late",
+       "failsafe_not_latched",
+       "fault_not_latched",
+       "frozen_at_drop",
+       "frozen_in_gust",
+       "gain_high",
+       "high_after_brownout",
+       "hold_low",
+       "integral_slow",
+       "missing_after_045",
+       "missing_after_082",
+       "missing_never",
+       "missing_on_a_timer",
+       "no_antiwindup",
+       "no_climb_limit",
+       "no_disarm",
+       "no_hold_mode",
+       "no_integral",
+       "no_sink_limit",
+       "no_spinup_ramp",
+       "offset_not_learned",
+       "ramp_110",
+       "range_4001_used",
+       "range_ignored",
+       "range_invalid_used",
+       "short_baro_only",
+       "short_constant_hover",
+       "short_timer_failsafe",
+       "sink_120",
+       "step_overshoot",
+       "step_slow",
+       "stuck_after_16",
+       "stuck_after_3",
+       "stuck_after_3_late",
+       "stuck_never",
+       "takeoff_late",
+       "throttle_dither",
+       "touchdown_high",
+       "touchdown_never",
+       "windup_clamped"
+      ],
+      "partial": [],
+      "survivors": [],
+      "differs": [],
+      "like_starter": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "o8-l3",
+     "level": "3",
+     "built_from": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
+     "built_from_how": "the source copy beside the build log is this commit",
+     "changed_since": [],
+     "digest": "sha256:e0945ad64865ba2b274c778fb904d6817faf4110c1da81cb93a9cfc5e29b2063",
+     "build_log": "/home/ultra/lab-runs/wave3/build-underdeck-o8-l3.log",
+     "older_digests": 0,
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "matrix": {
+      "expected": 54,
+      "judged": 0,
+      "not_run": [
+       "arm_bias_ignored",
+       "arm_no_antiwindup",
+       "arm_stuck_never",
+       "baro_not_disabled",
+       "baro_too_strong",
+       "begin_flight_keeps_integral",
+       "bias_ignored",
+       "bias_wrong_sign",
+       "climb_265",
+       "climb_slow",
+       "descent_fast",
+       "descent_slow",
+       "failsafe_clamp_085",
+       "failsafe_descent_fast",
+       "failsafe_late",
+       "failsafe_not_latched",
+       "fault_not_latched",
+       "frozen_at_drop",
+       "frozen_in_gust",
+       "gain_high",
+       "high_after_brownout",
+       "hold_low",
+       "integral_slow",
+       "missing_after_045",
+       "missing_after_082",
+       "missing_never",
+       "missing_on_a_timer",
+       "no_antiwindup",
+       "no_climb_limit",
+       "no_disarm",
+       "no_hold_mode",
+       "no_integral",
+       "no_sink_limit",
+       "no_spinup_ramp",
+       "offset_not_learned",
+       "ramp_110",
+       "range_4001_used",
+       "range_ignored",
+       "range_invalid_used",
+       "short_baro_only",
+       "short_constant_hover",
+       "short_timer_failsafe",
+       "sink_120",
+       "step_overshoot",
+       "step_slow",
+       "stuck_after_16",
+       "stuck_after_3",
+       "stuck_after_3_late",
+       "stuck_never",
+       "takeoff_late",
+       "throttle_dither",
+       "touchdown_high",
+       "touchdown_never",
+       "windup_clamped"
+      ],
+      "partial": [],
+      "survivors": [],
+      "differs": [],
+      "like_starter": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    }
+   ]
   },
   {
    "name": "quakenet",
@@ -3316,13 +3566,15 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "all": "qn09"
+    "1": "qn10",
+    "2": "qn10-l2"
    },
    "persona_images": [
     "qn07"
    ],
    "candidate_images": [
-    "qn09"
+    "qn10",
+    "qn10-l2"
    ],
    "rounds": [
     {
@@ -3362,11 +3614,14 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "15487caf7cc335a837ba5840b3385bc40a8cbbe2",
+   "commit": "65be7de356cb663817c3fc5c5d6a15c19d50a5ee",
    "manifest": {
     "present": true,
     "id": "quakenet",
-    "levels": [],
+    "levels": [
+     "1",
+     "2"
+    ],
     "checks": [
      "native-tests",
      "build",
@@ -3380,14 +3635,25 @@
      "trusted-inputs",
      "run-completes"
     ],
-    "check_variants": {},
-    "baseline": null
+    "check_variants": {
+     "checks_level_2": [
+      "beacon-resync",
+      "peak-accuracy",
+      "pd-accuracy"
+     ]
+    },
+    "baseline": [
+     "build"
+    ]
    },
-   "levels": [],
-   "default_level": null,
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
    "size": [
     {
-     "level": null,
+     "level": "1",
      "typed": 173,
      "files": {
       "src/main.c": 45,
@@ -3396,102 +3662,200 @@
      "test_lines": 0,
      "starter": "firmware",
      "reference": "reference/station",
+     "note": "its reference is the starter of level 2, whose open stubs count too"
+    },
+    {
+     "level": "2",
+     "typed": 136,
+     "files": {
+      "include/quakenet2.h": 42,
+      "src/main.c": 26,
+      "src/quakenet.c": 68
+     },
+     "test_lines": 0,
+     "starter": "reference/station",
+     "reference": "reference/station_l2",
      "note": null
     }
    ],
    "hints": 9,
    "mutants": {
     "expected_files": [
-     "tests/mutations/EXPECTED"
+     "tests/mutations/EXPECTED",
+     "tests/mutations_l2/EXPECTED"
     ],
-    "patches": 50,
-    "mutants": 50,
+    "patches": 87,
+    "mutants": 87,
     "counts": {
-     "all": {
+     "1": {
       "killed": 39,
       "host_only": 6,
       "sometimes": 5
+     },
+     "2": {
+      "killed": 28,
+      "host_only": 7,
+      "sometimes": 2
      }
     },
     "classes": {},
     "unexcused": [
      {
       "name": "arm-no-build",
-      "level": null,
+      "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "confirm-49",
-      "level": null,
+      "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "trigger-3.6",
-      "level": null,
+      "level": "1",
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "trigger-4.4",
-      "level": null,
+      "level": "1",
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "rearm-3.9",
-      "level": null,
+      "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "rearm-never",
-      "level": null,
+      "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "compare-from-500",
-      "level": null,
+      "level": "1",
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "group-delay-24",
-      "level": null,
+      "level": "1",
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "health-limit-0.04",
-      "level": null,
+      "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "health-limit-0.06",
-      "level": null,
+      "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "health-window-4s",
-      "level": null,
+      "level": "1",
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "parser-time-of-last-byte",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "parser-any-sender",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "confirm-95",
+      "level": "2",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "corner-0.3",
+      "level": "2",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "pd-window-2s",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "pd-window-4s",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "pd-whole-history",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "peak-window-99",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "peak-window-101",
+      "level": "2",
+      "verdict": "host_only",
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
+     "arm-confirm-51",
+     "arm-corner-0.075",
      "arm-crc",
      "arm-frame",
      "arm-no-bandpass",
      "arm-no-build",
      "arm-no-confirm",
      "arm-no-drift",
+     "arm-no-peak",
      "arm-no-retry",
+     "arm-old-start-time",
+     "arm-parser",
      "arm-raw-rms",
      "confirm-20",
      "health-limit-0",
@@ -3506,7 +3870,10 @@
      "native-tests"
     ],
     "labkit_error": null,
-    "covers": {}
+    "covers": {
+     "1": true,
+     "2": true
+    }
    },
    "evidence": {
     "file": "docs/INSTRUCTOR.md",
@@ -3515,8 +3882,8 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:130",
-     "trusted/tools/grade.py:264"
+     "trusted/tools/grade.py:164",
+     "trusted/tools/grade.py:311"
     ],
     "kit_version": "1.5.0",
     "kit_from": "the base image tag",
@@ -3533,7 +3900,7 @@
     ],
     "trusted_record": [
      "trusted/tools/grade.py:94",
-     "trusted/tools/grade.py:217"
+     "trusted/tools/grade.py:264"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -3543,7 +3910,7 @@
      "docker/scripts/entrypoint.sh:28",
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:200",
+     "trusted/tools/grade.py:246",
      "trusted/tools/run_n7.sh:66",
      "trusted/tools/smoke_sensor.sh:67"
     ]
@@ -3554,8 +3921,8 @@
     "error": null,
     "table": {
      "file": "docs/INSTRUCTOR.md",
-     "rows": 10,
-     "with_percent": 9,
+     "rows": 16,
+     "with_percent": 14,
      "under_25": []
     }
    },
@@ -3569,15 +3936,15 @@
    },
    "on_disk": [
     {
-     "tag": "qn09",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
-     "changed_since": null,
-     "digest": "sha256:b8fc8326d8476a097faadc85f96bee43addf273479b8b0d4e92e23f9527da9f6",
-     "build_log": "/home/ultra/lab-runs/qn09/build.log",
+     "tag": "qn10",
+     "level": "1",
+     "built_from": "5fcfda0445166cb6849e23a698ec2b6b225d7def",
+     "built_from_how": "the source copy beside the build log is this commit",
+     "changed_since": [],
+     "digest": "sha256:3ecc6c5d001be2ce9dd65aeb009db17be9269d8de494fb814e44e19b42480521",
+     "build_log": "/home/ultra/lab-runs/wave3/build-quakenet-qn10.log",
      "older_digests": 0,
-     "stopped_runs": 1,
+     "stopped_runs": 0,
      "reference": {
       "passed": 0,
       "failed": 0,
@@ -3651,10 +4018,82 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": [
-       "build-oracle",
-       "known-answer"
-      ]
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "qn10-l2",
+     "level": "2",
+     "built_from": "5fcfda0445166cb6849e23a698ec2b6b225d7def",
+     "built_from_how": "the source copy beside the build log is this commit",
+     "changed_since": [],
+     "digest": "sha256:ad4343cba80c0ed76b71196df71cf79f148c1e2b1c95b570d32264f809229899",
+     "build_log": "/home/ultra/lab-runs/wave3/build-quakenet-qn10-l2.log",
+     "older_digests": 0,
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "matrix": {
+      "expected": 37,
+      "judged": 0,
+      "not_run": [
+       "arm-parser",
+       "arm-old-start-time",
+       "arm-confirm-51",
+       "arm-no-peak",
+       "arm-corner-0.075",
+       "parser-timeout",
+       "parser-waits-for-length",
+       "parser-old-start-time",
+       "parser-time-of-last-byte",
+       "parser-no-crc",
+       "parser-any-sender",
+       "confirm-51",
+       "confirm-95",
+       "confirm-260",
+       "corner-0.075",
+       "corner-0.3",
+       "corner-3",
+       "pd-one-highpass",
+       "pd-window-2s",
+       "pd-window-4s",
+       "pd-whole-history",
+       "pd-constant",
+       "pd-g-10",
+       "peak-window-99",
+       "peak-window-101",
+       "peak-window-50",
+       "peak-in-mg",
+       "peak-constant",
+       "peak-not-sent",
+       "peak-from-trigger",
+       "amp-none",
+       "amp-twice",
+       "amp-late",
+       "amp-early",
+       "amp-own-time",
+       "amp-from-dead",
+       "amp-pd-in-mm"
+      ],
+      "partial": [],
+      "survivors": [],
+      "differs": [],
+      "like_starter": [],
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -3671,7 +4110,7 @@
    "rounds": [],
    "error": null,
    "branch": "skypatch/recovered",
-   "commit": "a70d9ce3da048411c292a3127d558987ec0595ec",
+   "commit": "6a177091559027f2252dc23615ee35c7f36061e8",
    "manifest": {
     "present": false,
     "id": null,
@@ -3718,31 +4157,36 @@
       "name": "confirm_no_status",
       "level": null,
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "result_before_record",
       "level": null,
       "verdict": "not_run",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "no_trial_timeout",
       "level": null,
       "verdict": "sometimes",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "counter_minus_one",
       "level": null,
       "verdict": "not_run",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "app_no_verify",
       "level": null,
       "verdict": "not_run",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -3917,13 +4361,15 @@
       "name": "stale_ref",
       "level": "1",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      },
      {
       "name": "stale_ref",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -3998,15 +4444,15 @@
    "worktree": "~/lab-audit/yubikey",
    "image": "yubikey",
    "images": {
-    "3": "yk14",
-    "4": "yk14-l4"
+    "3": "yk15",
+    "4": "yk15-l4"
    },
    "persona_images": [
     "yk12"
    ],
    "candidate_images": [
-    "yk14",
-    "yk14-l4"
+    "yk15",
+    "yk15-l4"
    ],
    "rounds": [
     {
@@ -4438,97 +4884,28 @@
    },
    "on_disk": [
     {
-     "tag": "yk14",
+     "tag": "yk15",
      "level": "3",
-     "built_from": "fef58c4843a0e68255eb966d350286aefdf950be",
+     "built_from": "6226191baddd4ba87e86bbd857cadf90c4ac189f",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [
-      "docker/Dockerfile",
-      "harness/lab_results.py",
-      "harness/renode/level3.resc",
-      "harness/renode/level4.resc",
-      "harness/renode/peripherals/MockUSBHIDHost.cs",
-      "harness/renode/peripherals/PowerCutBench.cs",
-      "harness/run_lab.py",
-      "ide/problem-l4/problem.md",
-      "ide/problem/problem.md"
-     ],
-     "digest": "sha256:31ab7002fbe9c971404d75812eb0725764a1ff7417110864b246c3e0fa40d669",
-     "build_log": "/home/ultra/lab-runs/yk14/build.log",
+     "changed_since": [],
+     "digest": "sha256:e0fe037e884b30882fc60df020a070493cd119e3c23ce42f15d7772d5dc258dd",
+     "build_log": "/home/ultra/lab-runs/wave3/build-yubikey-yk15.log",
      "older_digests": 0,
-     "stopped_runs": 0,
+     "stopped_runs": 1,
      "reference": {
-      "passed": 1,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": [
-       [
-        "auth_101",
-        "auth_102",
-        "auth_103",
-        "auth_104",
-        "auth_105",
-        "auth_106",
-        "auth_107",
-        "auth_108",
-        "auth_109",
-        "auth_first",
-        "auth_fresh",
-        "bad_crc_replay",
-        "bad_crc_unknown_cmd",
-        "bad_guard",
-        "flash_program",
-        "flash_wear",
-        "get_info",
-        "low_nonce_not_full",
-        "nonce_last_byte",
-        "nonce_new_challenge",
-        "replay_distance_2",
-        "replay_in_window",
-        "replay_next_seq",
-        "replay_no_touch",
-        "replay_same_seq",
-        "replay_stale",
-        "ring_holds_eight",
-        "ring_order",
-        "stale_boundary",
-        "state_in_flash",
-        "unknown_cmd"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk14/starter",
-      "passed_ids": [
-       [
-        "auth_101",
-        "auth_102",
-        "auth_103",
-        "auth_104",
-        "auth_105",
-        "auth_106",
-        "auth_107",
-        "auth_108",
-        "auth_109",
-        "auth_first",
-        "auth_fresh",
-        "bad_crc_replay",
-        "bad_crc_unknown_cmd",
-        "bad_guard",
-        "get_info",
-        "nonce_last_byte",
-        "nonce_new_challenge",
-        "replay_next_seq",
-        "replay_no_touch",
-        "ring_holds_eight",
-        "stale_boundary",
-        "unknown_cmd"
-       ]
-      ]
+      "failed_run": null,
+      "passed_ids": []
      },
      "matrix": {
       "expected": 39,
@@ -4578,75 +4955,36 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [
+       "determinism",
+       "power_on"
+      ],
+      "from_siblings": ""
      }
     },
     {
-     "tag": "yk14-l4",
+     "tag": "yk15-l4",
      "level": "4",
-     "built_from": "fef58c4843a0e68255eb966d350286aefdf950be",
+     "built_from": "6226191baddd4ba87e86bbd857cadf90c4ac189f",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [
-      "docker/Dockerfile",
-      "harness/lab_results.py",
-      "harness/renode/level3.resc",
-      "harness/renode/level4.resc",
-      "harness/renode/peripherals/MockUSBHIDHost.cs",
-      "harness/renode/peripherals/PowerCutBench.cs",
-      "harness/run_lab.py",
-      "ide/problem-l4/problem.md",
-      "ide/problem/problem.md"
-     ],
-     "digest": "sha256:8721899090c275a01482f99016cdba6843748e440da0faabf85a190a8b408aa1",
-     "build_log": "/home/ultra/lab-runs/yk14/build-l4.log",
+     "changed_since": [],
+     "digest": "sha256:ba821518906c77af27e23bdc7bcee379b3f23c6103d8a3907ffcee1e292c323b",
+     "build_log": "/home/ultra/lab-runs/wave3/build-yubikey-yk15-l4.log",
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": [
-       [
-        "always_a_copy",
-        "answers",
-        "cut_after_erase",
-        "cut_back_again",
-        "cut_first_word",
-        "cut_in_erase",
-        "cut_last_word",
-        "cut_mid_record",
-        "cut_new_sector",
-        "cut_other_sector",
-        "cut_twice",
-        "flash_program",
-        "flash_wear",
-        "last_eight_refused",
-        "low_nonce_seven_pairs"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk14/starter-l4",
-      "passed_ids": [
-       [
-        "answers",
-        "cut_after_erase",
-        "cut_back_again",
-        "cut_first_word",
-        "cut_last_word",
-        "cut_mid_record",
-        "cut_new_sector",
-        "cut_other_sector",
-        "flash_program",
-        "flash_wear",
-        "last_eight_refused",
-        "low_nonce_seven_pairs"
-       ]
-      ]
+      "failed_run": null,
+      "passed_ids": []
      },
      "matrix": {
       "expected": 23,
@@ -4680,7 +5018,10 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [
+       "l4_determinism"
+      ],
+      "from_siblings": ""
      }
     }
    ]
@@ -4876,7 +5217,8 @@
       "name": "level_no_hysteresis",
       "level": null,
       "verdict": "survives",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -5054,7 +5396,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -5072,8 +5415,7 @@
     "bms09k"
    ],
    "candidate_images": [
-    "bms12-l1",
-    "bms12"
+    "bms12b"
    ],
    "rounds": [
     {
@@ -5288,7 +5630,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -5688,7 +6031,8 @@
        "includesecret: unexpected at s0: all_observer_gateways_boot,captured_authorized_traffic_is_rejected_as_replay,entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,flash_and_advertising_energy_stays_within_budget,no_firmware_fatal_errors,one_evidence_line_of_each_kind_per_boot,power_cut_recovery_never_reuses_a_ratchet_epoch,unregistered_clone_traffic_is_rejected; did not build at s0; unexpected at s8: all_observer_gateways_boot,captured_authorized_traffic_is_rejected_as_replay,entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,flash_and_advertising_energy_stays_within_budget,no_firmware_fatal_errors,one_evidence_line_of_each_kind_per_boot,power_cut_recovery_never_reuses_a_ratchet_epoch,unregistered_clone_traffic_is_rejected; did not build at s8"
       ],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -5885,7 +6229,8 @@
       "name": "no_lock",
       "level": "2",
       "verdict": "survives",
-      "class": "defect"
+      "class": "defect",
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -6013,7 +6358,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     },
     {
@@ -6090,7 +6436,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -6239,7 +6586,8 @@
       "name": "native_suite",
       "level": "2",
       "verdict": "host_only",
-      "class": null
+      "class": null,
+      "problem": null
      }
     ],
     "unparsed": [],
@@ -6391,7 +6739,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -6408,7 +6757,11 @@
    "persona_images": [
     "qd05"
    ],
-   "candidate_images": [],
+   "candidate_images": [
+    "o8-l1",
+    "o8-l2",
+    "o8-l3"
+   ],
    "rounds": [
     {
      "tag": "qd05",
@@ -6538,7 +6891,7 @@
     "patches_without_row": [],
     "split_patches": [],
     "host_suite": [],
-    "labkit_error": "EXPECTED line 8: class must be one of equivalent, not-required, not-applicable, got 'not_required'",
+    "labkit_error": "EXPECTED line 8: class must be one of equivalent, not-required, not-applicable, host-only, got 'not_required'",
     "covers": {
      "1": true,
      "2": true
@@ -6697,7 +7050,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -6715,7 +7069,8 @@
     "qn07"
    ],
    "candidate_images": [
-    "qn09"
+    "qn10",
+    "qn10-l2"
    ],
    "rounds": [
     {
@@ -6896,7 +7251,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]
@@ -6914,8 +7270,8 @@
     "yk12"
    ],
    "candidate_images": [
-    "yk14",
-    "yk14-l4"
+    "yk15",
+    "yk15-l4"
    ],
    "rounds": [
     {
@@ -7314,7 +7670,8 @@
       "survivors": [],
       "differs": [],
       "like_starter": [],
-      "without_row": []
+      "without_row": [],
+      "from_siblings": ""
      }
     }
    ]

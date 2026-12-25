@@ -7,15 +7,15 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | candidate bf6bae5 (audit/aqualine), level 1: aql17, level 2: aql17-l2 | FAIL (L2) | PASS | FAIL (L1) | PASS | PASS | UNKNOWN (L2) | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN |
-| VoltChain | candidate e92ec48 (audit/bms), level 1: bms12-l1, level 2: bms12 | FAIL (L2) | PASS | FAIL | PASS | PASS | UNKNOWN (L1) | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN |
+| VoltChain | candidate b32c7b9 (audit/bms), level 2: bms12b | FAIL (L2) | PASS | FAIL | PASS | PASS | UNKNOWN (L1) | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN |
 | GhostTag | candidate 64a4110 (audit/ghosttag), level 3: gt22 | FAIL (L3) | PASS | FAIL (L2, L3) | PASS | PASS | UNKNOWN (L1, L2) | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN |
 | HALO | candidate 8d7da6b (audit/halo), level 1: hc16-l1, level 2: hc16-l2 | PASS | PASS | FAIL (L2) | UNKNOWN | PASS | UNKNOWN (L1) | UNKNOWN | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN |
 | PressGuard | candidate cc9d52f (audit/pressguard), level 1: ps12-l1, level 2: ps12-l2, level 3: ps12-l3, level 4: ps12-l4 | PASS | PASS | FAIL (L1, L2) | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN |
-| UnderDeck | candidate bd21757 (audit/underdeck), no image tag yet | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| QuakeNet | candidate 15487ca (audit/quakenet), qn09 | PASS | PASS | FAIL | PASS | PASS | FAIL | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN |
-| SkyPatch | record a70d9ce (skypatch/recovered), no image tag yet | UNKNOWN | UNKNOWN | FAIL | UNKNOWN | FAIL | FAIL | UNKNOWN | UNKNOWN | FAIL | FAIL | UNKNOWN | UNKNOWN |
+| UnderDeck | candidate bd21757 (audit/underdeck), level 1: o8-l1, level 2: o8-l2, level 3: o8-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN |
+| QuakeNet | candidate 65be7de (audit/quakenet), level 1: qn10, level 2: qn10-l2 | PASS | PASS | FAIL | PASS | PASS | UNKNOWN (L2) | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN |
+| SkyPatch | record 6a17709 (skypatch/recovered), no image tag yet | UNKNOWN | UNKNOWN | FAIL | UNKNOWN | FAIL | FAIL | UNKNOWN | UNKNOWN | FAIL | FAIL | UNKNOWN | UNKNOWN |
 | VanGate | record a4c1afa (stm32f4-multi/can-body-gateway), no image tag yet | FAIL (L2) | PASS | FAIL | PASS | UNKNOWN | UNKNOWN (L1) | UNKNOWN | UNKNOWN | UNKNOWN | FAIL | UNKNOWN | UNKNOWN |
-| YubiKey | candidate 6226191 (audit/yubikey), level 3: yk14, level 4: yk14-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN |
+| YubiKey | candidate 6226191 (audit/yubikey), level 3: yk15, level 4: yk15-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -26,7 +26,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: FAIL. 264 typed lines (firmware with levels/2/firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant's code write or alter it? /
 - (c) mutants: **FAIL (L1)**.
-  - level 1: FAIL. not killed by a run check on every setting and not excused: alarm_cl_above_105 (survives), alarm_cl_at_the_edges (survives), alarm_cl_below_45 (survives), alarm_high_at_2200 (survives), alarm_low_at_800 (survives), dose_no_upper_clamp (survives) and 5 more
+  - level 1: FAIL. not killed by a run check on every setting and not excused: alarm_cl_above_105 (survives), alarm_cl_at_the_edges (survives), alarm_cl_below_45 (survives), alarm_high_at_2200 (survives), alarm_low_at_800 (survives), dose_no_upper_clamp (survives) and 5 more; 3 of 79 rows are host-only (4%)
   - level 2: UNKNOWN. trusted/mutations/EXPECTED has no row for this level
 - (d) host/target split: **PASS**. 10 patches with an __arm__ branch: arm_alarm_pump_bit_never, arm_crc_high_byte_only, arm_crc_low_byte_only, arm_crc_reply_not_checked, arm_crc_request_wrong, arm_dose_p_only, arm_interlock_no_timer, arm_level_single_threshold, arm_tank_poll_250ms, build_missing_symbol
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:244, trusted/tools/lab_results.py:255, trusted/tools/lab_results.py:257, trusted/tools/lab_results.py:326, trusted/tools/lab_results.py:337
@@ -44,30 +44,26 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: UNKNOWN. aql17 3501e4cff457: reference passed 1, starter failed 0, 0 of 79 mutants judged; no starter run; 79 of 79 mutants without a verdict on this build
   - level 2: UNKNOWN. aql17-l2 66245b6667db: reference passed 0, starter failed 0, 0 of 79 mutants judged; no reference run; no starter run; 79 of 79 mutants without a verdict on this build
 
-## VoltChain: candidate e92ec48 (audit/bms), level 1: bms12-l1, level 2: bms12
+## VoltChain: candidate b32c7b9 (audit/bms), level 2: bms12b
 
 - (a) size: **FAIL (L2)**.
   - level 1: PASS. 137 typed lines (firmware through make_level.py 1 to reference/firmware); limit 250
   - level 2: FAIL. 553 typed lines (firmware through make_level.py 2 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence (node, capture) / Written by / Can the firmware write or alter it? /
 - (c) mutants: **FAIL**.
-  - level 1: FAIL. not killed by a run check on every setting and not excused: near_balance_5mv (survives), near_open_current_52a (survives)
-  - level 2: FAIL. not killed by a run check on every setting and not excused: near_balance_5mv (survives), near_open_current_52a (survives)
+  - level 1: FAIL. not killed by a run check on every setting and not excused: near_balance_5mv (sometimes), near_open_current_52a (survives)
+  - level 2: FAIL. not killed by a run check on every setting and not excused: near_balance_5mv (sometimes), near_open_current_52a (survives)
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_charge_unlatched, arm_crc_accepted, arm_discharge_no_voltage, arm_never_opens, arm_no_balancing, arm_no_retry, arm_soc_no_rest, arm_temp_low_byte
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:199
 - (f) baseline: **UNKNOWN (L1)**.
   - level 1: UNKNOWN. scenario.yaml baseline: 3 of 18 checks, one list for all levels, and no starter run of the judged tree at this level on disk
   - level 2: PASS. scenario.yaml baseline: 3 of 18 checks; no starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on bms09k: 2 of 6 passed in budget, 0 on the first run, hints taken: 3
-- (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 26 limits, 24 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json). Under 25 % there: `LIMITS` gap 150 ms (17 %), F5 re-read 105 ms (4 %), 50 A for 120 ms before an opening (9 %), SoC +-2 points after the rest (21 %)
+- (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 34 limits, 29 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json). Under 25 % there: `LIMITS` gap 150 ms (17 %), F5 re-read 105 ms (4 %), 50 A for 120 ms before an opening (9 %), SoC +-2.5 points after the rest (23 %), F4 time, capacities +-3 % (23 %), F7 time (9 %)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/lab_results.py:238, trusted/tools/run_bms.sh:55; the trusted files are compared at trusted/tools/lab_results.py:265, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:84, trusted/tools/lab_results.py:8, trusted/tools/lab_results.py:28; run-completes is a check
-- (k) image = commit: **UNKNOWN**.
-  - level 1: UNKNOWN. bms12-l1: no build and no run of this tag is on disk
-  - level 2: UNKNOWN. bms12: no build and no run of this tag is on disk
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. bms12-l1: not run
-  - level 2: UNKNOWN. bms12: not run
+- (k) image = commit: **UNKNOWN**. bms12b = commit unknown, digest 33cdf9acaa67: no build of this tag is on disk
+- (l) runs on this image: **UNKNOWN**. bms12b 33cdf9acaa67: reference passed 1, starter failed 0, 0 of 57 mutants judged; no starter run; 57 of 57 mutants without a verdict on this build
 
 ## GhostTag: candidate 64a4110 (audit/ghosttag), level 3: gt22
 
@@ -78,8 +74,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / # / Check / Source / Who writes it / Can the participant alter it? /
 - (c) mutants: **FAIL (L2, L3)**.
   - level 1: UNKNOWN. tests/mutations/EXPECTED has no row for this level
-  - level 2: FAIL. not killed by a run check on every setting and not excused: uncounted_writes (survives), arch_commit_first (survives), arch_ram_tells_torn (survives), arch_ram_epoch (survives)
-  - level 3: FAIL. not killed by a run check on every setting and not excused: uncounted_writes (survives), arch_commit_first (survives), arch_ram_tells_torn (survives), arch_ram_epoch (survives)
+  - level 2: FAIL. not killed by a run check on every setting and not excused: uncounted_writes (survives), arch_commit_first (survives), arch_ram_tells_torn (survives), arch_ram_epoch (survives); 11 of 48 rows are host-only (23%)
+  - level 3: FAIL. not killed by a run check on every setting and not excused: uncounted_writes (survives), arch_commit_first (survives), arch_ram_tells_torn (survives), arch_ram_epoch (survives); 11 of 48 rows are host-only (23%)
 - (d) host/target split: **PASS**. 29 patches with an __arm__ branch: arch_always_skip, arch_build_payload_wrong, arch_clone_silent, arch_commit_first, arch_commit_ignored, arch_crc_ignored, arch_crypto_ratchet_domain, arch_double_reserve, arch_energy_one_short, arch_epoch_jumps, arch_erase_count_lost, arch_flags_leak, arch_last_slot_uncertain_ignored, arch_lease_fifteen, arch_lease_seventeen, arch_newest_is_last, arch_no_renewal, arch_packet_eid_domain, arch_page_uncertain_ignored, arch_polls_timer, arch_ram_epoch, arch_ram_tells_torn, arch_rollover_page_one, arch_rollover_wrong_page, arch_scan_ignores_journal, arch_skip_thirtyone, arch_split_marker, arch_stops_after_three, arch_torn_ignored
 - (e) void runs: **PASS**. infrastructure_error called at harness/lab_results.py:111
 - (f) baseline: **UNKNOWN (L1, L2)**.
@@ -127,8 +123,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 4: PASS. 166 typed lines (firmware_l4 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Writer / Can the participant write it? /
 - (c) mutants: **FAIL (L1, L2)**.
-  - level 1: FAIL. not killed by a run check on every setting and not excused: L1 clim30 (host_only), L1 crossmon_never_resyncs (host_only), L1 crossmon_reset_never (host_only), L1 twohand_released_either (host_only)
-  - level 2: FAIL. not killed by a run check on every setting and not excused: L2 clim30 (host_only), L2 crossmon_never_resyncs (host_only), L2 crossmon_reset_never (host_only), L2 estop_return_goes_on (host_only), L2 native_suite (host_only), L2 twohand_released_either (host_only)
+  - level 1: FAIL. not killed by a run check on every setting and not excused: L1 clim30 (host_only), L1 crossmon_never_resyncs (host_only), L1 crossmon_reset_never (host_only), L1 twohand_released_either (host_only); 4 of 24 rows are host-only (17%)
+  - level 2: FAIL. not killed by a run check on every setting and not excused: L2 clim30 (host_only), L2 crossmon_never_resyncs (host_only), L2 crossmon_reset_never (host_only), L2 estop_return_goes_on (host_only), L2 native_suite (host_only), L2 twohand_released_either (host_only); 6 of 68 rows are host-only (9%)
   - level 3: UNKNOWN. trusted/tests/mutations/EXPECTED has no row for this level
   - level 4: UNKNOWN. trusted/tests/mutations/EXPECTED has no row for this level
 - (d) host/target split: **PASS**. 10 patches with an __arm__ branch: arm_codec_conn_id, arm_crossmon_silence, arm_inputs_discrepancy, arm_never_sleeps, arm_partner_lockout_ignored, arm_scan_reset_level, arm_stroke_curtain, arm_supervision_watchdog, arm_twohand_window, arm_valvemon_blind
@@ -153,7 +149,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: UNKNOWN. ps12-l3 12527b19747e: its runs are about another tree than the judged one, see (k)
   - level 4: UNKNOWN. ps12-l4 866ac0f026dc: its runs are about another tree than the judged one, see (k)
 
-## UnderDeck: candidate bd21757 (audit/underdeck), no image tag yet
+## UnderDeck: candidate bd21757 (audit/underdeck), level 1: o8-l1, level 2: o8-l2, level 3: o8-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 137 typed lines (firmware with src/fusion.c, src/health.c given to reference/firmware); limit 250
@@ -161,9 +157,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 180 typed lines (firmware with src/control.c, src/health.c given to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, no_hold_mode, range_4001_used; not_required: integral_slow, offset_not_learned); labkit.matrix cannot compare it with runs: EXPECTED line 16: class=equivalent contradicts always=native-tests
-  - level 2: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, no_hold_mode, range_4001_used; not_required: integral_slow, offset_not_learned); labkit.matrix cannot compare it with runs: EXPECTED line 16: class=equivalent contradicts always=native-tests
-  - level 3: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, no_hold_mode, range_4001_used; not_required: integral_slow, offset_not_learned); labkit.matrix cannot compare it with runs: EXPECTED line 16: class=equivalent contradicts always=native-tests
+  - level 1: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, no_hold_mode, range_4001_used; not_required: integral_slow, offset_not_learned); labkit.matrix cannot compare it with runs: EXPECTED line 16: class=equivalent contradicts always=native-tests; 7 of 54 rows are host-only (13%)
+  - level 2: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, no_hold_mode, range_4001_used; not_required: integral_slow, offset_not_learned); labkit.matrix cannot compare it with runs: EXPECTED line 16: class=equivalent contradicts always=native-tests; 7 of 54 rows are host-only (13%)
+  - level 3: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, no_hold_mode, range_4001_used; not_required: integral_slow, offset_not_learned); labkit.matrix cannot compare it with runs: EXPECTED line 16: class=equivalent contradicts always=native-tests; 7 of 54 rows are host-only (13%)
 - (d) host/target split: **PASS**. 4 patches with an __arm__ branch: arm_bias_ignored, arm_no_antiwindup, arm_stuck_never, step_slow
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/validate.py:403
 - (f) baseline: **PASS**.
@@ -171,28 +167,44 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 13 of 16 checks; no starter run of the judged tree on disk
   - level 3: PASS. scenario.yaml baseline: 6 of 16 checks; no starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3
-- (h) reference margin: **PASS**. smallest margin: failsafe-landing share of the time from the fault to 50 s used to land 26% (worst 0.7446, limit 1.0 , 600 draws)
+- (h) reference margin: **UNKNOWN**. measured on none: native flights with trusted/hostfly, which is no image tag of underdeck; the numbers are no verdict on the image (smallest margin: failsafe-landing share of the time from the fault to 50 s used to land 26% (worst 0.7446, limit 1.0 , 600 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/evaluate.py:38; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:40, trusted/tools/validate.py:33; run-completes is a check
-- (k) image = commit: **UNKNOWN**. registry-sources.yaml names no image tag for this tree yet
-- (l) runs on this image: **UNKNOWN**. registry-sources.yaml names no image tag for this tree yet
+- (k) image = commit: **PASS**.
+  - level 1: PASS. o8-l1 = commit bd21757, digest 7d368431a5c1 (the source copy beside the build log is this commit)
+  - level 2: PASS. o8-l2 = commit bd21757, digest c3a5d7eaa207 (the source copy beside the build log is this commit)
+  - level 3: PASS. o8-l3 = commit bd21757, digest e0945ad64865 (the source copy beside the build log is this commit)
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. o8-l1 7d368431a5c1: reference passed 0, starter failed 0, 0 of 54 mutants judged; no reference run; no starter run; 54 of 54 mutants without a verdict on this build
+  - level 2: UNKNOWN. o8-l2 c3a5d7eaa207: reference passed 0, starter failed 0, 0 of 54 mutants judged; no reference run; no starter run; 54 of 54 mutants without a verdict on this build
+  - level 3: UNKNOWN. o8-l3 e0945ad64865: reference passed 0, starter failed 0, 0 of 54 mutants judged; no reference run; no starter run; 54 of 54 mutants without a verdict on this build
 
-## QuakeNet: candidate 15487ca (audit/quakenet), qn09
+## QuakeNet: candidate 65be7de (audit/quakenet), level 1: qn10, level 2: qn10-l2
 
-- (a) size: **PASS**. 173 typed lines (firmware to reference/station); limit 250
+- (a) size: **PASS**.
+  - level 1: PASS. 173 typed lines (firmware to reference/station), its reference is the starter of level 2, whose open stubs count too; limit 250
+  - level 2: PASS. 136 typed lines (reference/station to reference/station_l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check (weight) / Evidence / Written by / Can the participant's firmware write or alter it? /
-- (c) mutants: **FAIL**. not killed by a run check on every setting and not excused: arm-no-build (host_only), confirm-49 (host_only), trigger-3.6 (sometimes), trigger-4.4 (sometimes), rearm-3.9 (host_only), rearm-never (host_only) and 5 more
-- (d) host/target split: **PASS**. 16 patches with an __arm__ branch: arm-crc, arm-frame, arm-no-bandpass, arm-no-build, arm-no-confirm, arm-no-drift, arm-no-retry, arm-raw-rms, confirm-20, health-limit-0, health-limit-1, no-group-delay, pick-at-confirmation, rate-from-tim2, retries-2, retries-4
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:130, trusted/tools/grade.py:264
-- (f) baseline: **FAIL**. scenario.yaml has no baseline
+- (c) mutants: **FAIL**.
+  - level 1: FAIL. not killed by a run check on every setting and not excused: L1 arm-no-build (host_only), L1 confirm-49 (host_only), L1 trigger-3.6 (sometimes), L1 trigger-4.4 (sometimes), L1 rearm-3.9 (host_only), L1 rearm-never (host_only) and 5 more; 6 of 50 rows are host-only (12%)
+  - level 2: FAIL. not killed by a run check on every setting and not excused: L2 parser-time-of-last-byte (host_only), L2 parser-any-sender (host_only), L2 confirm-95 (sometimes), L2 corner-0.3 (sometimes), L2 pd-window-2s (host_only), L2 pd-window-4s (host_only) and 3 more; 7 of 37 rows are host-only (19%)
+- (d) host/target split: **PASS**. 21 patches with an __arm__ branch: arm-confirm-51, arm-corner-0.075, arm-crc, arm-frame, arm-no-bandpass, arm-no-build, arm-no-confirm, arm-no-drift, arm-no-peak, arm-no-retry, arm-old-start-time, arm-parser, arm-raw-rms, confirm-20, health-limit-0, health-limit-1, no-group-delay, pick-at-confirmation, rate-from-tim2, retries-2, retries-4
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:164, trusted/tools/grade.py:311
+- (f) baseline: **UNKNOWN (L2)**.
+  - level 1: PASS. scenario.yaml baseline: 1 of 11 checks; no starter run of the judged tree on disk
+  - level 2: UNKNOWN. scenario.yaml baseline: 1 of 11 checks, one list for all levels, and no starter run of the judged tree at this level on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on qn07: 6 of 6 passed in budget, 2 on the first run, hints taken: 1
-- (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 10 limits, 9 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json)
+- (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 16 limits, 14 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:41; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:38; run-completes is a check
-- (k) image = commit: **UNKNOWN**. qn09 = commit unknown, digest b8fc8326d847: lab build recorded no commit and no source copy lies beside its log
-- (l) runs on this image: **UNKNOWN**. qn09 b8fc8326d847: reference passed 0, starter failed 0, 0 of 50 mutants judged; no reference run; no starter run; 50 of 50 mutants without a verdict on this build; runs without a row in EXPECTED: build-oracle, known-answer
+- (k) image = commit: **PASS**.
+  - level 1: PASS. qn10 = commit 5fcfda0, digest 3ecc6c5d001b (the source copy beside the build log is this commit); nothing that goes into the image differs from 65be7de
+  - level 2: PASS. qn10-l2 = commit 5fcfda0, digest ad4343cba80c (the source copy beside the build log is this commit); nothing that goes into the image differs from 65be7de
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. qn10 3ecc6c5d001b: reference passed 0, starter failed 0, 0 of 50 mutants judged; no reference run; no starter run; 50 of 50 mutants without a verdict on this build
+  - level 2: UNKNOWN. qn10-l2 ad4343cba80c: reference passed 0, starter failed 0, 0 of 37 mutants judged; no reference run; no starter run; 37 of 37 mutants without a verdict on this build
 
-## SkyPatch: record a70d9ce (skypatch/recovered), no image tag yet
+## SkyPatch: record 6a17709 (skypatch/recovered), no image tag yet
 
 - (a) size: **UNKNOWN**. no reference tree shares a file name with firmware/: no starter for this task yet
 - (b) evidence table: **UNKNOWN**. no table with an evidence source column and a can-write column in docs/
@@ -214,8 +226,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: FAIL. 875 typed lines (firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence (trusted node log / bus capture / file) / Can participant firmware write or alter it? /
 - (c) mutants: **FAIL**.
-  - level 1: FAIL. not killed by a run check on every setting and not excused: L1 stale_ref (host_only)
-  - level 2: FAIL. not killed by a run check on every setting and not excused: L2 stale_ref (host_only)
+  - level 1: FAIL. not killed by a run check on every setting and not excused: L1 stale_ref (host_only); 1 of 36 rows are host-only (3%)
+  - level 2: FAIL. not killed by a run check on every setting and not excused: L2 stale_ref (host_only); 1 of 45 rows are host-only (2%)
 - (d) host/target split: **PASS**. 5 patches with an __arm__ branch: split_crc_counter, split_isotp_reassembly, split_packing, split_timeout_rule, split_uds_state
 - (e) void runs: **UNKNOWN**. no infrastructure_error call; labkit comes from renode-lab/base:zephyr4.4.1-renode1.16.1, a tag that does not say which labkit is in it
 - (f) baseline: **UNKNOWN (L1)**.
@@ -228,7 +240,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (k) image = commit: **UNKNOWN**. registry-sources.yaml names no image tag for this tree yet
 - (l) runs on this image: **UNKNOWN**. registry-sources.yaml names no image tag for this tree yet
 
-## YubiKey: candidate 6226191 (audit/yubikey), level 3: yk14, level 4: yk14-l4
+## YubiKey: candidate 6226191 (audit/yubikey), level 3: yk15, level 4: yk15-l4
 
 - (a) size: **PASS**.
   - level 3: PASS. 43 typed lines (firmware to reference/firmware); limit 250
@@ -246,9 +258,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 8 limits, 3 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json)
 - (i) sandbox: **PASS**. labkit.sandbox at harness/run_lab.py:4, harness/run_lab.py:32; the trusted files are compared at harness/run_lab.py:137, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at harness/lab_results.py:21; run-completes is a check
-- (k) image = commit: **FAIL**.
-  - level 3: FAIL. yk14 = commit fef58c4, digest 31ab7002fbe9 (the source copy beside the build log is this commit); 9 files that go into the image are different in the judged commit 6226191: docker/Dockerfile, harness/lab_results.py, harness/renode/level3.resc, harness/renode/level4.resc and 5 more
-  - level 4: FAIL. yk14-l4 = commit fef58c4, digest 8721899090c2 (the source copy beside the build log is this commit); 9 files that go into the image are different in the judged commit 6226191: docker/Dockerfile, harness/lab_results.py, harness/renode/level3.resc, harness/renode/level4.resc and 5 more
+- (k) image = commit: **PASS**.
+  - level 3: PASS. yk15 = commit 6226191, digest e0fe037e884b (the source copy beside the build log is this commit)
+  - level 4: PASS. yk15-l4 = commit 6226191, digest ba821518906c (the source copy beside the build log is this commit)
 - (l) runs on this image: **UNKNOWN**.
-  - level 3: UNKNOWN. yk14 31ab7002fbe9: its runs are about another tree than the judged one, see (k)
-  - level 4: UNKNOWN. yk14-l4 8721899090c2: its runs are about another tree than the judged one, see (k)
+  - level 3: UNKNOWN. yk15 e0fe037e884b: reference passed 0, starter failed 0, 0 of 39 mutants judged; no reference run; no starter run; 39 of 39 mutants without a verdict on this build; runs without a row in EXPECTED: determinism, power_on
+  - level 4: UNKNOWN. yk15-l4 ba821518906c: reference passed 0, starter failed 0, 0 of 23 mutants judged; no reference run; no starter run; 23 of 23 mutants without a verdict on this build; runs without a row in EXPECTED: l4_determinism
