@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 02:08
+Last update: 2026-12-25 02:18
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -375,6 +375,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - **yk14 on the cluster**: reference 31 of 31, starter 22 of 31 with the same nine red checks
   as yk13, **level 4 reference 15 of 15** (first Renode run of the C# flash model and the
   power cuts inside flash operations). Level 4 starter pending.
+
+**02:18. k8s-worker1 out of disk; the lab runs on one worker.**
+- At 02:06 `k8s-worker1` (cloud_s2, 70 GB root, 9 GB free, eviction threshold 11.3 GB) went
+  into DiskPressure and its kubelet evicted every lab run on it: `hc15-ref-l1`,
+  `hc16-end-l2` (10 rows), `qn09-first` (8 rows), `yk13mx-p1` (39 rows), `vg05-mx-l1c`,
+  `r1-quakenet`. Other namespaces have pods there (five challenge IDEs, postgres, a chat app).
+  What fills it: container images and snapshots, `/var/log` 5.5 GB, `/var/lib/systemd` 2.8 GB,
+  and `/home/pwd/hdd-backup-pre-ceph` 7.7 GB (the owner's; not touched). Cleaning needs root.
+- Done: `kubectl cordon k8s-worker1` (undo: `kubectl uncordon k8s-worker1`); quota of
+  `lab-factory` lowered to requests 10 CPU / 13Gi, limits 12 / 15Gi (worker2 allocates 12 CPU,
+  15.9 GiB; restore: requests 16 / 22Gi, limits 20 / 26Gi); `lab-remote` reads
+  `/srv/lab/avoid-nodes` (one host per line) and keeps new runs off those nodes, installed,
+  file lists `k8s-worker1`. The sudo card for a cleanup (prune unused images, vacuum the
+  journal) timed out without an answer at 02:17.
+- Relaunched: `qn09-firstb` (`~/lab-runs/qn09/run2.sh`), `hc16-end-l2b` then the level 2
+  matrix (`~/lab-runs/hc16/run2.sh`). hc15's rows are dropped (hc16 supersedes). `yk13mx`
+  keeps its 39 rows of pod 2 (38 fail, 1 pass); the level 3 matrix is rerun on yk14 instead.
+- **gt21b reference passes**: 10 of 10, energy 75/80. O3's follow-up 2 pushed (64a4110:
+  build fix, void rule for a tag build that cannot be configured, completion rule, budget
+  960 processor seconds, `matrix.py` reads `lab batch`, check 8 write count behind a switch).
+  `gt22` and its 53-row pack run from `~/lab-runs/gt22/run.sh`, one pod.
+- **yk14 level 4 starter**: 12 of 15, the three predicted checks red; probe four OK lines.
+  Level 4 matrix (48 rows) and the three attack trees run from `~/lab-runs/yk14/mx.sh`.
+- **R1 interim**: UnderDeck with the real-time hold lifted: `plant.csv`, `events.log`,
+  `uart.txt` byte-identical, same checks, 134 s -> 86 s per run. HALO and YubiKey: identical
+  evidence, no gain. `--cpu 4` lowers rows per hour everywhere: keep `--cpu 2`.
+- **T2b** (registry and gate upkeep: candidates under `~/lab-audit`, tag-to-commit link,
+  parsers for the EXPECTED formats, runs on disk) running in `~/lab-wt/swarm-gate`.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 

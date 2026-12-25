@@ -189,6 +189,12 @@ def job_manifest(args: argparse.Namespace, image: str, has_firmware: bool) -> di
         pod["tolerations"] = [{"key": SPILL_TAINT, "operator": "Exists", "effect": "NoSchedule"}]
         pod["affinity"] = {"nodeAffinity": {"preferredDuringSchedulingIgnoredDuringExecution": [
             {"weight": 100, "preference": {"matchExpressions": [{"key": SPILL_TAINT, "operator": "DoesNotExist"}]}}]}}
+    avoid = [node for node in avoided_nodes() if node != args.node]
+    if avoid:
+        # A node that is short of disk evicts whatever lands on it; keep new runs off it.
+        affinity = pod.setdefault("affinity", {}).setdefault("nodeAffinity", {})
+        affinity["requiredDuringSchedulingIgnoredDuringExecution"] = {"nodeSelectorTerms": [
+            {"matchExpressions": [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": avoid}]}]}
     labels = {"app": "lab-run", "lab-run-id": args.run_id}
     if owner_label(getattr(args, "owner", "")):
         labels["lab-owner"] = owner_label(args.owner)
@@ -301,6 +307,23 @@ SPILL_CPU = os.environ.get("LAB_SPILL_CPU", "4")
 SPILL_MEM = os.environ.get("LAB_SPILL_MEM", "6Gi")
 WORKER_CPU = os.environ.get("LAB_WORKER_CPU", "16")
 WORKER_MEM = os.environ.get("LAB_WORKER_MEM", "22Gi")
+
+
+AVOID_FILE = LAB / "avoid-nodes"
+
+
+def avoided_nodes() -> list[str]:
+    """Host names no new run may land on: one per line in /srv/lab/avoid-nodes (# comments).
+
+    Written by hand when a node is unfit (25 Dec: k8s-worker1 had disk pressure and evicted
+    seven runs in two minutes). While a worker is listed, lower the namespace quota to what the
+    other worker holds, or runs go Pending with their clock running. An explicit --node wins.
+    """
+    try:
+        lines = AVOID_FILE.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    return [line.split("#")[0].strip() for line in lines if line.split("#")[0].strip()]
 
 
 def spill_allowed(pods: list[dict], cpu: str, mem: str, node: str = "") -> bool:
