@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 14:23
+Last update: 2026-12-25 15:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,36 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **15:14 check-in (written 15:16).** FEP: 401, the token in the file still expires 12:58 today:
+  no new mint yet. Metered balance 1.39 USD; **no worker is running and none is dispatched**:
+  what is next for a worker (QuakeNet `qn15`, PressGuard `ps18`, UnderDeck rule 7, CarpatSat
+  step 3, the Ethernet retry, HALO (d) and (i)) is hours of work each, and 0.19 USD above the
+  stop line does not pay for one. The small closed tasks that did fit are done.
+  - **Queue**: no script ended since 13:32. Alive: `gt24` (level 2 matrix done 15:09, the
+    `polls` packs running: its last step), `aql21` (level 2 matrix since 13:02), `vg09` (level
+    3 matrix done 15:05, level 1 of 108 rows running), `bms15` (since 13:32). Waiting: `sp14`,
+    `ps17nm`.
+  - **VoltChain `bms15`, first results**: the three pairs pass (reference@s7 twice and @s8 at
+    each level); `early_end_flood` on level 3, the row no twin could predict, fails
+    `run-completes` at both seeds as EXPECTED says; red team of level 3: `lazy_target` and
+    `replay_table` fail at both seeds, the accepted designs seen so far pass. Margins written
+    again from the six pair runs by the owner's own command (O2.md): smallest 30 %
+    (contactor-under-load), `comms-loss` 0/0 after the last good data 290 of 700 ms;
+    `audit/bms` fb63d20 pushed; gate (h) PASS on bms15, (m) PASS. Open: (g), (l) until the
+    matrix ends.
+  - **Gate at 15:20**: only (g): YubiKey, GaraVoce, GridSync, PinVault. (g) and (l): AquaLine,
+    VoltChain, VanGate. HALO: (d), (g), (i). GhostTag: (g), (h), (l), (m at L1, L2). PressGuard:
+    (g), (l), (m) and the rule 7 hole. QuakeNet: (c at L1), (g), (l), rule 7 holes. SkyPatch:
+    (d), (g), (h), (l), (m). UnderDeck: (g), (h), (k) FAIL, (l), (m).
+  - **Base image with labkit 1.6.1**: build started 15:16 (`~/lab-runs/base/build-kit161.sh`,
+    context `git archive` of hub cc57b0a's `factory/base` and `factory/kit/labkit`, tag
+    `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`, then the kit self-test; log
+    `~/lab-runs/base/build-kit161.log`). After it: one scenario reference run on an image
+    built from it, before any scenario moves its next tag to it.
+  - **Next, in order**: (1) read the base build log, then the one reference run; (2) compares
+    when `gt24`, `aql21`, `vg09`, `bms15` end; GhostTag margins and `again` packs; (3) with a
+    valid FEP token: persona rounds for the four scenarios that wait only for (g), then
+    `w18-cs03`, `w20-eth02`, and briefs for `qn15`, `ps18`, UnderDeck rule 7, HALO (d)/(i).
 - **14:23: `qn14` queue script done (13:32), as far as it was allowed to go.** Pairs: reference@s1
   twice passes at both levels and leaves the same evidence, gate (m) PASS for `qn14` and
   `qn14-l2`; (f) PASS at both levels. First rows as expected: starter, `known-answer`,
