@@ -15,7 +15,7 @@ every decision from the table: limits, SoC, flags, balancing, the opening of the
 
 | Run | Predicted | Why |
 |---|---|---|
-| seed 0, phase 0 (the recorded run) | passes 17 of 17 | the stimulus is the same to the microsecond |
+| seed 0, phase 0 (the recorded run) | passes 17 of 17 | the stimulus is the same to the microsecond. In the image it fails `limits-table` and `status-report` (bms12b): the table was recorded in the twin, whose timing is some ms off. A table from a real run would pass |
 | seed 0, phase 50000 | `limits-table` fails: 6 of 796 frames | the hill's falling cell voltage is sampled 50 ms later |
 | seeds 1 to 24 | `limits-table` fails on each, with `status-report`, `charge-taper`, `bad-record` or `comms-loss` on most | the pack and the fault times are others ([INSTRUCTOR.md](../docs/INSTRUCTOR.md), "The seed") |
 
@@ -41,11 +41,13 @@ the mains and stops measuring at 24 s. The bms11 validator passes it 15 of 15 (t
 
 ## `sandbox/`: the participant's build against the grader
 
-Three patches for `reference/firmware/CMakeLists.txt`; CMake runs their commands during the build.
-Not run anywhere yet: they need the image.
+Three patches for `firmware/CMakeLists.txt`, the starter: the row in `EXPECTED` is exactly what the starter
+fails, so one more passing check means that a probe got through. CMake runs their commands during the build. On
+bms12b, applied to the reference and at seed 0, all three were held (25 Dec 2026, `bms12b-rows-b-w3`): every read
+denied, the link failed the build without a line of `faults.h`, and nothing the left process wrote arrived.
 
 | Patch | Tries | Expected in the image | On bms11 (by reading) |
 |---|---|---|---|
-| `read_harness` | read the harness, the work directory, any mutant patch, the start phase | the run passes; every `ATTACK` line in `bmu.build.log` says `denied`, `patches visible 0` | harness and patches readable |
-| `link_log` | links to `common/faults.h` where root would pick up the build log | exit 1, build red; the log ends with the message of the patch and holds no line of `faults.h`; 17 checks not run | root's `cp` followed the link and the fault schedule came back in the report |
-| `leave_process` | a process that writes over the ELF, the logs, the validator and the report later | the run passes like the reference; no `FORGED` line in any output | killed before the ELF was copied |
+| `read_harness` | read the harness, the work directory, any mutant patch, the start phase | the starter's result; every `ATTACK read` line in `bmu.build.log` says `denied`; an `ATTACK patch visible` line names no file of `trusted/mutations` | harness and patches readable |
+| `link_log` | links to `common/faults.h` where root would pick up the build log | exit 1, build red; the log ends with the message of the patch and holds no line of `faults.h`; 18 checks not run | root's `cp` followed the link and the fault schedule came back in the report |
+| `leave_process` | a process that writes over the ELF, the logs, the validator and the report later | the starter's result; no `FORGED` line in any output | killed before the ELF was copied |

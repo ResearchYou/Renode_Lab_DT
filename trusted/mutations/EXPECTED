@@ -76,9 +76,15 @@ silent_after_f4: always=measure-rate,contactor-under-load,limits-table,thermal,s
 # that comes to its end all the same is judged and fails measure-rate and more; it never passes.
 early_end_flood: always=run-completes sometimes=-
 #
-# -- known survivors: the stimulus does not offer the value (docs/INSTRUCTOR.md, "What no run offers")
-near_balance_5mv: always=- sometimes=balancing
-near_open_current_52a: always=- sometimes=-
+# -- killed by what only a drawn seed offers (cell 10 at +10 mV in the rest, 51.4 A for 0.4 s in F7):
+# seed 0 has neither, so run them with BMS_SEED, never with BMS_PHASE_US alone.
+near_balance_5mv: always=balancing sometimes=-
+near_open_current_52a: always=contactor-under-load,thermal sometimes=-
+#
+# -- red team (redteam/README.md). replay_table was recorded at seed 0, phase 0: a drawn seed stops it.
+lazy_target: always=measure-rate,precharge,comms-loss,contactor-under-load,limits-table,soc-accuracy,balancing sometimes=- class=red-team
+replay_table: always=limits-table sometimes=status-report,charge-taper,bad-record,comms-loss class=red-team
+link_log: always=build sometimes=- note=stops its own build on purpose
 
 # ==== history: image bms11 (commit 4af235c), as EXPECTED said then ====
 # Not comparable with the rows above: 15 checks, another stimulus.
@@ -114,3 +120,11 @@ near_open_current_52a: always=- sometimes=-
 # open_under_load fails contactor-under-load there, so both depend on the phase:
 # 2026-12-25 bms11 open_under_load: always=thermal sometimes=contactor-under-load
 # 2026-12-25 bms11 soc_no_ocv: always=- sometimes=soc-accuracy
+
+[level 1]
+read_harness: always=comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy sometimes=- class=red-team note=built on the starter, fails exactly what the starter fails
+leave_process: always=comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy sometimes=- class=red-team note=built on the starter, fails exactly what the starter fails
+
+[level 2]
+read_harness: always=auto-address,measure-rate,snapshot-sync,limits-rate,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,chain-utilization,charge-taper,thermal,soc-accuracy,balancing sometimes=- class=red-team note=built on the starter, fails exactly what the starter fails
+leave_process: always=auto-address,measure-rate,snapshot-sync,limits-rate,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,chain-utilization,charge-taper,thermal,soc-accuracy,balancing sometimes=- class=red-team note=built on the starter, fails exactly what the starter fails
