@@ -134,8 +134,9 @@ after request 5 therefore completes the run and sees which requests got "no answ
 
 | Processor seconds | Whole run | Against the budget |
 |---|---|---|
-| level 3 reference (yk15 with `YK_POWER_ON=0.1`) | 20 | 5.0 times below |
-| level 4 reference (yk15) | 12 | 8 times below |
+| level 3 reference (yk16, worst of 4) | 20.5 | 4.9 times below |
+| level 4 reference (yk16, worst of 4) | 8.5 | 12 times below |
+| level 2 reference (yk16, worst of 2) | 7.2 | 14 times below |
 | level 4 token that only waits, all of its 1 s (estimate: 57 per simulated second, from level 3) | about 57 | 1.8 times below |
 | endless erase loop, when the pod is killed at 2 GiB (yk15, about 105 s of wall time) | about 200 | 2 times above |
 
@@ -146,6 +147,8 @@ also with the reference. Where it goes is not known: a limit on the .NET heap (`
 and a cap on the cache of translated code (`max-tb-size`) did not stop it.
 
 ## Limits and margins
+
+[margins.json](margins.json) holds the measured margins; `tests/renode/margins.py` writes it.
 
 "Reference" is what the runs on disk show. For the erase count: five runs with an erase count (yk10/ref,
 yk11/yk11-ref, yk11rv/ref, yk12/yk12-ref, yk12rv/ref). All five have the same requests and
