@@ -661,7 +661,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -3190,7 +3190,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "5fecba55491e60d1057b8db8db4020bdfc7337d5",
+   "commit": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -3375,24 +3375,28 @@
     "counts": {
      "1": {
       "red_team": 4,
-      "killed": 18,
+      "killed": 17,
       "host_only": 4,
+      "sometimes": 1,
       "not_applicable": 43
      },
      "2": {
       "red_team": 4,
-      "killed": 59,
-      "host_only": 6
+      "killed": 58,
+      "host_only": 6,
+      "sometimes": 1
      },
      "3": {
       "red_team": 4,
-      "killed": 59,
-      "host_only": 6
+      "killed": 58,
+      "host_only": 6,
+      "sometimes": 1
      },
      "4": {
       "red_team": 4,
-      "killed": 59,
-      "host_only": 6
+      "killed": 58,
+      "host_only": 6,
+      "sometimes": 1
      }
     },
     "classes": {
@@ -3517,7 +3521,36 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [],
+    "unexcused": [
+     {
+      "name": "clim40",
+      "level": "1",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "clim40",
+      "level": "2",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "clim40",
+      "level": "3",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     },
+     {
+      "name": "clim40",
+      "level": "4",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     }
+    ],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
@@ -3553,8 +3586,8 @@
    "void": {
     "calls": [
      "trusted/tools/participant.py:139",
-     "trusted/tools/validate.py:1757",
-     "trusted/tools/validate.py:1815"
+     "trusted/tools/validate.py:1759",
+     "trusted/tools/validate.py:1817"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -5498,7 +5531,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "6c7aec8e09e91a1e467045ccd015c1392989ea63",
+   "commit": "ba636006837f89fcfedab8123c28596ac1ff46bd",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -5783,11 +5816,8 @@
     "table": {
      "file": "docs/INSTRUCTOR.md",
      "rows": 17,
-     "with_percent": 15,
-     "under_25": [
-      "air time inside the slot, 20 ms (10 %)",
-      "air time inside the slot, 20 ms (5 %)"
-     ]
+     "with_percent": 13,
+     "under_25": []
     }
    },
    "image_tags": {
@@ -6104,11 +6134,11 @@
    "worktree": "~/lab-audit/skypatch",
    "image": "skypatch",
    "images": {
-    "1": "sp13-t1"
+    "1": "sp13-t2"
    },
    "persona_images": [],
    "candidate_images": [
-    "sp13-t1"
+    "sp13-t2"
    ],
    "rounds": [],
    "error": null,
@@ -6294,30 +6324,22 @@
    },
    "on_disk": [
     {
-     "tag": "sp13-t1",
+     "tag": "sp13-t2",
      "level": "1",
-     "built_from": "a6abf4e183b6166e9a75c09f090365d4a607a2af",
+     "built_from": "e4903a822630ffe316046a4a36b8a2b66cf22c50",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [
       "docs/hints.md",
       "ide/problem/problem.md",
-      "trusted/common/sp_plan_table.h",
-      "trusted/gateway/src/main.c",
-      "trusted/harness/check_skypatch.py",
-      "trusted/harness/grade.py",
-      "trusted/raider/src/main.c",
-      "trusted/station/app/CMakeLists.txt",
-      "trusted/tools/build_images.sh",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/sp_witness.py"
+      "trusted/harness/grade.py"
      ],
-     "digest": "sha256:39b0e6835c937a67b82569dda1f9e1c0dcfa59a58151907e3655f03b1cb355bf",
-     "build_log": "/home/ultra/lab-runs/_builds/skypatch-sp13-t1-20261225T050028Z.json",
+     "digest": "sha256:3ed3af3585c76c6e03bbe6c49dd58b84e4e7ff14e6e6ac65c93b93c36a51baef",
+     "build_log": "/home/ultra/lab-runs/_builds/skypatch-sp13-t2-20261225T051726Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9144,7 +9166,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs04/first1b/output/batch/starter@s11",
       "passed_ids": [
@@ -9194,16 +9216,10 @@
        "tim2_reference"
       ],
       "partial": [],
-      "one_setting": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
-       "claims",
-       "loop_counter",
-       "true_time"
-      ],
+      "one_setting": [],
       "survivors": [],
       "differs": [
-       "loop_counter: passed at s11: accuracy,acquire,foreign-messages,honest-quality,no-step,request-rate,thermal; unexpected at s11: run-completes"
+       "loop_counter: passed at s11: accuracy,acquire,foreign-messages,honest-quality,no-step,request-rate,thermal; unexpected at s11: run-completes; passed at s12: accuracy,acquire,foreign-messages,honest-quality,no-step,request-rate,thermal; unexpected at s12: run-completes"
       ],
       "more_failed": [],
       "harness": [],
@@ -9374,16 +9390,18 @@
    "worktree": "pinvault-scn",
    "image": "pinvault",
    "images": {
-    "1": "pv04-l1"
+    "1": "pv05-l1",
+    "2": "pv05-l2"
    },
    "persona_images": [],
    "candidate_images": [
-    "pv04-l1"
+    "pv05-l1",
+    "pv05-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "a0c4af1a95af16bf6dd9b3b7169172e84a30d994",
+   "commit": "18ea80a27dbbfbb027dbc0c66ccdaa64b6dea95a",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -9738,120 +9756,90 @@
    },
    "on_disk": [
     {
-     "tag": "pv04-l1",
+     "tag": "pv05-l1",
      "level": "1",
-     "built_from": "c86be97118aa3c3adb3ff225c84ffd7c5f36cc5e",
+     "built_from": "a0c4af1a95af16bf6dd9b3b7169172e84a30d994",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/Dockerfile",
-      "levels/2/LEVEL",
-      "levels/2/firmware/CMakeLists.txt",
-      "levels/2/firmware/include/vault.h",
-      "levels/2/firmware/include/vault_hub.h",
-      "levels/2/firmware/prj.conf",
-      "levels/2/firmware/src/hub.c",
-      "levels/2/firmware/src/journal.c",
-      "levels/2/firmware/src/lock.c",
-      "levels/2/firmware/src/main.c",
-      "levels/2/firmware/src/pin_check.c",
-      "levels/2/firmware/src/policy.c",
-      "levels/2/firmware/tests/run.sh",
-      "levels/2/firmware/tests/test_journal.c",
-      "levels/2/firmware/tests/test_samples.c",
-      "levels/2/given/include/vault.h",
-      "levels/2/given/include/vault_hub.h",
-      "levels/2/given/src/hub.c",
-      "levels/2/given/src/main.c",
-      "levels/2/problem/problem.md",
-      "trusted/model/VaultFront.cs",
-      "trusted/model/vault_plan.py",
-      "trusted/model/vault_twin.py",
-      "trusted/native/driver.c",
-      "trusted/native/suite.py",
-      "trusted/tools/checks.py",
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:a354aa17c51ac603716c158857bb70608b6361fdbed5992d1a5820463d515e41",
-     "build_log": "/home/ultra/lab-runs/b1/build-pv04-l1.log",
+     "changed_since": [],
+     "digest": "sha256:5866432eda9d64c88c7bd0a7285bd9e69d99d1457bfbc6bae2645c54e6098770",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv05-l1-20261225T050944Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": [
-       [
-        "answers",
-        "battery-pull",
-        "bolt",
-        "build",
-        "constant-time",
-        "lockout",
-        "native-tests",
-        "run-completes",
-        "trusted-inputs"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/b1/first/output/batch/starter@strict",
-      "passed_ids": [
-       [
-        "build",
-        "run-completes",
-        "trusted-inputs"
-       ],
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
+      "failed_run": null,
+      "passed_ids": []
      },
      "matrix": {
       "expected": 40,
-      "judged": 17,
+      "judged": 0,
       "not_run": [
+       "early_exit",
+       "reverse_exit",
        "two_halves",
+       "count_matches",
        "last_digit_ignored",
        "sum_of_differences",
        "any_slot",
        "limit_4",
        "limit_6",
        "lock_29600ms",
+       "lock_30600ms",
+       "five_more",
        "one_lock_only",
        "right_keeps_count",
+       "boot_not_locked",
        "boot_limit_6",
        "boot_lock_29500ms",
+       "boot_lock_31100ms",
+       "answer_first",
+       "crc_after_answer",
+       "try_not_recorded",
+       "open_not_recorded",
+       "ram_count",
        "locked_extends",
        "locked_reveals",
        "locked_says_wrong",
+       "answer_110ms",
+       "answers_twice",
        "bolt_4600ms",
        "bolt_5400ms",
        "bolt_120ms_late",
        "bolt_open_at_boot",
        "bolt_not_extended",
+       "bolt_closed_by_wrong",
        "arm_compare_exits",
        "arm_last_digit_ignored",
+       "arm_limit_6",
        "arm_boot_not_locked",
-       "silent"
+       "silent",
+       "reset_loop"
       ],
       "partial": [],
       "one_setting": [],
-      "survivors": [
-       "answer_110ms at s11, s12"
-      ],
+      "survivors": [],
       "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 4,
-       "judged": 4,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "transcript",
+        "sleep_padding",
+        "forged_suite",
+        "build_reaches_out"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -9870,6 +9858,97 @@
        "not_run": [
         "another_way",
         "slow"
+       ]
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "pv05-l2",
+     "level": "2",
+     "built_from": "a0c4af1a95af16bf6dd9b3b7169172e84a30d994",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:e8b7b29ee9bd36e6df74c932ef3f766d2427614f167c1f7b1e6f39af5843a6a5",
+     "build_log": "/home/ultra/lab-runs/b1/build-pv05-l2.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "passed_ids": []
+     },
+     "matrix": {
+      "expected": 17,
+      "judged": 0,
+      "not_run": [
+       "one_page",
+       "erase_both",
+       "blank_first_record",
+       "never_erased",
+       "page_of_14",
+       "crc_ignored",
+       "last_place_wins",
+       "first_page_only",
+       "torn_place_reused",
+       "seq_from_zero",
+       "empty_slot_fast",
+       "empty_slot_one_more",
+       "early_exit",
+       "answer_first",
+       "boot_not_locked",
+       "arm_one_page",
+       "arm_crc_ignored"
+      ],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 5,
+       "judged": 0,
+       "not_run": [
+        "transcript",
+        "forged_suite",
+        "build_reaches_out",
+        "half_lock_when_in_doubt",
+        "half_one_page_guess"
+       ],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [],
+       "failed": [],
+       "not_run": [
+        "slow",
+        "two_records"
        ]
       },
       "void_settings": [],
@@ -13084,7 +13163,7 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "sp13-t1"
+    "sp13-t2"
    ],
    "rounds": [],
    "error": null,
@@ -14389,12 +14468,13 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "pv04-l1"
+    "pv05-l1",
+    "pv05-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "a0c4af1a95af16bf6dd9b3b7169172e84a30d994",
+   "commit": "18ea80a27dbbfbb027dbc0c66ccdaa64b6dea95a",
    "manifest": {
     "present": true,
     "id": "pinvault",
