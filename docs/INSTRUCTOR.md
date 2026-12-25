@@ -30,12 +30,23 @@ twin replays both files and has to get the same bytes.
 
 **Checks whose evidence the participant can write: 0 of 15.** What the firmware prints is shown and not read.
 
-Two things are left open, and neither is a forgery:
+One thing is left open and is no forgery: only the 16 timekeepers of the stock platform were taken off the bus. Other peripherals (SPI, ADC,
+random numbers) are still there. All of them run on simulated time, which is off from true time by the drawn 10 to 100 ppm.
 
-- Renode runs a fixed number of instructions per simulated second. Firmware that counts its own loops could estimate
-  its crystal's error from that. The tick error of 10 to 100 ppm covers reads of the clock, not a loop across many ticks.
-  No tree here tries it.
-- Only the 16 timekeepers of the stock platform were taken off the bus. Other peripherals (SPI, ADC, random numbers) are still there.
+## Firmware without the required servo
+
+`python tests/redteam_rate.py`, host twin, level 1, seeds 1 to 1000. Each tree must pass fewer than 2 %.
+
+| Tree | Draws | Passed | Checks it fails, share of draws |
+|---|---|---|---|
+| `claims` | 1000 | 0 | `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 7% |
+| `true_time` | 1000 | 0 | `acquire` 100%, `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 100%, `request-rate` 100% |
+| `loop_counter` | 1000 | 0 | `acquire` 100%, `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 100%, `request-rate` 100% |
+| `loop_counter`, ticks of true length | 1000 | 978 | `no-step` 2% |
+
+Before the fix, with ticks that lasted their true length in simulated time, `loop_counter` passed 20 of the first 20 seeds.
+
+In Renode these trees run at seeds 11 and 12, where the twin says they fail.
 
 ## Margins
 
@@ -78,5 +89,6 @@ work: on seeds 1 to 60, eight pairs from Kp 1.6 to 2.8 and Ki 0.7 to 2.0 passed 
 | `best-master` red with a small clock error | stays with the backup, which is right to 200 ns; only the addressed master shows it |
 | `recovery` red or close | level 1 gains with the filter's delay (hint 13) |
 
+`GS_RUN_ANYWAY=1` lets the emulation start after a red host suite. It is for mutant matrices; the results then carry `run_after_red_suite`.
 A run of the starter ends after the host suite, so its baseline is `build` and `trusted-inputs`. A void run (exit 3)
 says nothing about the solution; repeat it.
