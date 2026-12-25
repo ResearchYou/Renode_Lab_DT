@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:10
+Last update: 2026-12-25 09:08
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -874,7 +874,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   matrices) is read, its return-code line repaired by the orchestrator, ready in the queue.
   `~/lab-runs/gs04/orch-run-pair.sh` is obsolete. (h) stays UNKNOWN until `docs/margins.json`
   is rewritten from the gs05 margin rows.
-- 09:10: **Wave 5 reports, part 1. Four more graders were found wrong before their matrices ran;
+- 09:08: **Wave 5 reports, part 1. Four more graders were found wrong before their matrices ran;
   each gets a new tag first (rules of `briefs/QUEUE-0820.md`).**
   - **GhostTag** (O3; `audit/ghosttag` 478c900 pushed): `q1-r` three equal runs byte-identical on
     gt24 (also to `gt23-serial`), (m) PASS at level 3; all four hole rows of `q2-r`, `q3-r`
