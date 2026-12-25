@@ -28,6 +28,7 @@ def test_every_mutant_has_a_prediction(level: str) -> None:
         assert row.always | row.sometimes <= {*validate.CHECK_ORDER, "run-completes"}, name
         if row.always == {"native-suite"}:
             assert row.note, f"{name}: say why no run check sees it"
+        assert (row.declared == "host-only") == (row.always == {"native-suite"}), name
     if level == "1":
         for name in NAMES:
             files = set(re.findall(r"^\+\+\+ \S+/(\w+\.c)", (MUT / f"{name}.patch").read_text(), re.M))

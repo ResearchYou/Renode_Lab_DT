@@ -76,7 +76,7 @@ pack() {
     done
     if [ "$level" = 1 ]; then
         for name in starter redteam_timeline redteam_arm_shortcuts \
-                $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|class=\|^starter' | cut -d: -f1); do
+                $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|class=not-\|^starter' | cut -d: -f1); do
             args+=(--only "$name")
         done
     fi
