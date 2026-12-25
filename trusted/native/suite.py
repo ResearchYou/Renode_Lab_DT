@@ -27,7 +27,8 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 HEADERS = ("pg_codec", "supervision", "inputs", "twohand", "stroke", "valvemon", "crossmon", "scan")
 LEVEL1 = ("twohand", "valvemon", "crossmon")
-CFLAGS = ("-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-Wno-unused-function")
+CFLAGS = ("-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-Wno-unused-function",
+          "-fshort-enums")  # as the Cortex-M4 ABI has it, so that the structs are the same on both (board.py)
 JUDGE_UID = 65534  # not root, not the participant user
 WALL_S = 120
 
@@ -112,8 +113,12 @@ def build_judge(level: int, folder: Path) -> Path:
     return binary
 
 
-def judge(box: Any, staged: Path, level: int, folder: Path) -> str:
-    """Build the participant's half in ``box``, run the checks against it, return the log's text."""
+def judge(box: Any, staged: Path, level: int, folder: Path, record: Path | None = None,
+          shifts_ms: tuple[int, ...] = (0,)) -> str:
+    """Build the participant's half in ``box``, run the checks against it, return the log's text.
+
+    ``record`` gets every call and answer. The checks run once per shift, with that many ms added to
+    the time the modules see; only the first run counts, the others are there for the record."""
     def error(text: str, rc: int = 1) -> str:
         return f"NATIVE_SUITE passed=0 failed=0 rc={rc}\nNATIVE_ERROR {text}\n"
 
@@ -125,52 +130,82 @@ def judge(box: Any, staged: Path, level: int, folder: Path) -> str:
     if level == 1:
         sources = [n for n in sources if n[:-2] in (*LEVEL1, "pg_codec")]
     binary = build_judge(level, folder)
-    box.put(staged, "suite")
-    trusted = [box.give(HERE / name, name) for name in ("rpc_server.c", "rpc.h")]
-    built = box.run(["gcc", *CFLAGS, *(["-DPG_RPC_LEVEL1"] if level == 1 else []), "-Isuite/include",
-                     "-Isuite/src", f"-I{box.given}", "-o", "server", str(trusted[0]),
-                     *(f"suite/src/{n}" for n in sources)])
+    copy = "suite1" if level == 1 else "suite"  # a fresh copy each time: the first server could write to its own
+    box.put(staged, copy)
+    given = box.give(HERE / "rpc_server.c", f"{copy}_server.c")
+    if not (box.given / "rpc.h").exists():
+        box.give(HERE / "rpc.h", "rpc.h")
+    built = box.run(["gcc", *CFLAGS, *(["-DPG_RPC_LEVEL1"] if level == 1 else []), f"-I{copy}/include",
+                     f"-I{copy}/src", f"-I{box.given}", "-o", f"{copy}_server", str(given),
+                     *(f"{copy}/src/{n}" for n in sources)])
     if not built.ok:
         return error(f"compile: {_first_error(built.text) or built.why()}")
 
     to_server, to_judge = os.pipe(), os.pipe()  # (read end, write end)
     user = {"user": JUDGE_UID, "group": JUDGE_UID, "extra_groups": []} if os.geteuid() == 0 else {}
+    log = os.open(record, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600) if record else -1
+    server = None
+    ran: list[tuple[int, str, str]] = []  # of each run: exit code, output, errors
     try:
-        server = box.spawn(["./server"], pass_fds=(to_server[0], to_judge[1]),
+        server = box.spawn([f"./{copy}_server"], pass_fds=(to_server[0], to_judge[1]),
                            env={"PG_RPC_IN": str(to_server[0]), "PG_RPC_OUT": str(to_judge[1])},
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        checks = subprocess.Popen([str(binary)], pass_fds=(to_judge[0], to_server[1]), cwd="/",
-                                  env={"PG_RPC_IN": str(to_judge[0]), "PG_RPC_OUT": str(to_server[1])},
-                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                  text=True, errors="replace", **user)
+        os.close(to_judge[1])  # the judge must see the end when the server is gone
+        for shift in shifts_ms:
+            env = {"PG_RPC_IN": str(to_judge[0]), "PG_RPC_OUT": str(to_server[1]), "PG_RPC_SHIFT_MS": str(shift)}
+            checks = subprocess.Popen([str(binary)], pass_fds=(to_judge[0], to_server[1], *([log] if record else [])),
+                                      cwd="/", env={**env, **({"PG_RPC_RECORD": str(log)} if record else {})},
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                      text=True, errors="replace", **user)
+            try:
+                out, err = checks.communicate(timeout=WALL_S)
+            except subprocess.TimeoutExpired:
+                checks.kill()
+                checks.communicate()
+                return error(f"your modules took more than {WALL_S} s to answer the suite")
+            ran.append((checks.returncode, out, err))
+            if checks.returncode != 0:
+                break
     finally:
-        for fd in (*to_server, *to_judge):
+        for fd in (*to_server, to_judge[0], *([log] if record else [])):
             os.close(fd)
-    try:
-        out, err = checks.communicate(timeout=WALL_S)
-    except subprocess.TimeoutExpired:
-        checks.kill()
-        checks.communicate()
-        return error(f"your modules took more than {WALL_S} s to answer the suite")
-    finally:
         box.kill()
-        server.wait()
-    if checks.returncode in (-signal.SIGILL, -signal.SIGTRAP):
+        if server is not None:
+            server.wait()
+    code, out, err = ran[0]
+    if len(ran) > 1 and code == 0 and (ran[-1][0] != 0 or len(ran) < len(shifts_ms)):
+        failed_one = next((ln for ln in ran[-1][1].splitlines() if ln.startswith("FAIL ")), "no answer")
+        return error(f"{shifts_ms[len(ran) - 1] / 1000:g} s after the start your modules fail what they "
+                     f"pass at the start: {failed_one}")
+    if code in (-signal.SIGILL, -signal.SIGTRAP):
         return error("a bool or enum your code returned holds a value of neither kind")
     total = int((HERE / ("l1/EXPECTED_TOTAL" if level == 1 else "EXPECTED_TOTAL")).read_text())
     summary = re.search(r"^SUMMARY pass=(\d+) fail=(\d+)$", out, re.M)
-    if summary is None or checks.returncode not in (0, 1):
-        raise SuiteError(f"the host suite ended with {checks.returncode} and no summary: {err[-300:]}")
+    if summary is None or code not in (0, 1):
+        raise SuiteError(f"the host suite ended with {code} and no summary: {err[-300:]}")
     passed, failed = map(int, summary.groups())
     if passed + failed != total:
         raise SuiteError(f"the host suite ran {passed + failed} checks, {total} expected")
-    lines = [f"NATIVE_SUITE passed={passed} failed={failed} rc={checks.returncode}"]
+    lines = [f"NATIVE_SUITE passed={passed} failed={failed} rc={code}"]
     failures = [ln for ln in out.splitlines() if ln.startswith("FAIL ")]
     lost = [ln for ln in failures if " expr=" not in ln]  # no answer: the same reason from here on
     lines += ["NATIVE_" + ln for ln in failures if ln not in lost[1:]]
     if lost[1:]:
         lines.append(f"NATIVE_FAIL {len(lost) - 1} later checks for the same reason")
     return "\n".join(lines) + "\n"
+
+
+def judge_and_record(box: Any, staged: Path, level: int, folder: Path, record: Path,
+                     shifts_ms: tuple[int, ...]) -> str:
+    """judge(), and ``record`` for board.py. The record is always the full suite's: at level 1 the open
+    modules are judged by their own suite, but code that knows the board can sit in any module."""
+    if level != 1:
+        return judge(box, staged, level, folder, record, shifts_ms)
+    text = judge(box, staged, 1, folder)
+    if " rc=0\n" not in text:
+        return text
+    full = judge(box, staged, 2, folder.with_name(folder.name + "-full"), record, shifts_ms)
+    return full if "NATIVE_ERROR" in full else text
 
 
 def main(argv: list[str]) -> int:

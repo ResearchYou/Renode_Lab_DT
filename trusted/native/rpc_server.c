@@ -3,12 +3,19 @@
  *
  * Linked with the participant's sources and run as the participant user. Nothing in this process
  * decides anything: it holds no expected value and no counter. */
-#include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "rpc.h"
+
+#ifdef PG_RPC_BOARD             /* board.c: the same calls, on the emulated board */
+#include "board_symbols.h"      /* the interface functions at their addresses in the channel ELF */
+void pg_board_stop(int why) __attribute__((noreturn));
+#define exit pg_board_stop
+#else
+#include <unistd.h>
+#endif
 
 static uint8_t req[PG_RPC_MAX], ans[PG_RPC_MAX];
 static size_t req_len, req_at, ans_len;
@@ -46,9 +53,292 @@ static void give(const void *data, size_t n)
     ans_len += n;
 }
 
+/* Zero the padding: two compilers leave different bytes there. */
+static void tidy_pg_input(struct pg_input *p)
+{
+    struct pg_input t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.seq, &p->seq, sizeof t.seq);
+    memcpy(&t.inputs, &p->inputs, sizeof t.inputs);
+    memcpy(&t.io_status, &p->io_status, sizeof t.io_status);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_output(struct pg_output *p)
+{
+    struct pg_output t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.seq, &p->seq, sizeof t.seq);
+    memcpy(&t.outputs, &p->outputs, sizeof t.outputs);
+    memcpy(&t.ch_status, &p->ch_status, sizeof t.ch_status);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_xstate(struct pg_xstate *p)
+{
+    struct pg_xstate t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.seq, &p->seq, sizeof t.seq);
+    memcpy(&t.inputs, &p->inputs, sizeof t.inputs);
+    memcpy(&t.state, &p->state, sizeof t.state);
+    memcpy(&t.outputs, &p->outputs, sizeof t.outputs);
+    memcpy(&t.faults, &p->faults, sizeof t.faults);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_status(struct pg_status *p)
+{
+    struct pg_status t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.state, &p->state, sizeof t.state);
+    memcpy(&t.faults, &p->faults, sizeof t.faults);
+    memcpy(&t.last_comm_error, &p->last_comm_error, sizeof t.last_comm_error);
+    memcpy(&t.comm_error_count, &p->comm_error_count, sizeof t.comm_error_count);
+    memcpy(&t.strokes, &p->strokes, sizeof t.strokes);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_twohand(struct pg_twohand *p)
+{
+    struct pg_twohand t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.left, &p->left, sizeof t.left);
+    memcpy(&t.right, &p->right, sizeof t.right);
+    memcpy(&t.left_latched, &p->left_latched, sizeof t.left_latched);
+    memcpy(&t.right_latched, &p->right_latched, sizeof t.right_latched);
+    memcpy(&t.started, &p->started, sizeof t.started);
+    memcpy(&t.activated, &p->activated, sizeof t.activated);
+    memcpy(&t.first_ms, &p->first_ms, sizeof t.first_ms);
+    memcpy(&t.need_release, &p->need_release, sizeof t.need_release);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_valvemon(struct pg_valvemon *p)
+{
+    struct pg_valvemon t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.initialized, &p->initialized, sizeof t.initialized);
+    memcpy(&t.fault_latched, &p->fault_latched, sizeof t.fault_latched);
+    memcpy(&t.prev_cmd, &p->prev_cmd, sizeof t.prev_cmd);
+    memcpy(&t.since_ms, &p->since_ms, sizeof t.since_ms);
+    memcpy(&t.fault_ms, &p->fault_ms, sizeof t.fault_ms);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_crossmon(struct pg_crossmon *p)
+{
+    struct pg_crossmon t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.ch_b, &p->ch_b, sizeof t.ch_b);
+    memcpy(&t.tx_conn, &p->tx_conn, sizeof t.tx_conn);
+    memcpy(&t.rx_conn, &p->rx_conn, sizeof t.rx_conn);
+    memcpy(&t.seq, &p->seq, sizeof t.seq);
+    memcpy(&t.synced, &p->synced, sizeof t.synced);
+    memcpy(&t.expect, &p->expect, sizeof t.expect);
+    memcpy(&t.seen_valid, &p->seen_valid, sizeof t.seen_valid);
+    memcpy(&t.last_valid_ms, &p->last_valid_ms, sizeof t.last_valid_ms);
+    memcpy(&t.silent_since_ms, &p->silent_since_ms, sizeof t.silent_since_ms);
+    memcpy(&t.partner_lost, &p->partner_lost, sizeof t.partner_lost);
+    memcpy(&t.partner_valve_down, &p->partner_valve_down, sizeof t.partner_valve_down);
+    memcpy(&t.partner_inputs, &p->partner_inputs, sizeof t.partner_inputs);
+    memcpy(&t.partner_state, &p->partner_state, sizeof t.partner_state);
+    memcpy(&t.partner_outputs, &p->partner_outputs, sizeof t.partner_outputs);
+    memcpy(&t.partner_faults, &p->partner_faults, sizeof t.partner_faults);
+    memcpy(&t.conflict, &p->conflict, sizeof t.conflict);
+    memcpy(&t.conflict_since_ms, &p->conflict_since_ms, sizeof t.conflict_since_ms);
+    memcpy(&t.mismatch_latched, &p->mismatch_latched, sizeof t.mismatch_latched);
+    memcpy(&t.mismatch_ms, &p->mismatch_ms, sizeof t.mismatch_ms);
+    memcpy(&t.silence_latched, &p->silence_latched, sizeof t.silence_latched);
+    memcpy(&t.silence_ms, &p->silence_ms, sizeof t.silence_ms);
+    memcpy(p, &t, sizeof t);
+}
+#ifndef PG_RPC_LEVEL1
+static void tidy_pg_sup(struct pg_sup *p)
+{
+    struct pg_sup t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.conn_id, &p->conn_id, sizeof t.conn_id);
+    memcpy(&t.synced, &p->synced, sizeof t.synced);
+    memcpy(&t.seen_valid, &p->seen_valid, sizeof t.seen_valid);
+    memcpy(&t.timed_out, &p->timed_out, sizeof t.timed_out);
+    memcpy(&t.passivated, &p->passivated, sizeof t.passivated);
+    memcpy(&t.expect, &p->expect, sizeof t.expect);
+    memcpy(&t.last_valid_ms, &p->last_valid_ms, sizeof t.last_valid_ms);
+    memcpy(&t.valid_run, &p->valid_run, sizeof t.valid_run);
+    memcpy(&t.errors, &p->errors, sizeof t.errors);
+    memcpy(&t.last_error, &p->last_error, sizeof t.last_error);
+    memcpy(&t.error_count, &p->error_count, sizeof t.error_count);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_sup_result(struct pg_sup_result *p)
+{
+    struct pg_sup_result t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.cls, &p->cls, sizeof t.cls);
+    memcpy(&t.valid, &p->valid, sizeof t.valid);
+    memcpy(&t.passivated, &p->passivated, sizeof t.passivated);
+    memcpy(&t.error, &p->error, sizeof t.error);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_inputs(struct pg_inputs *p)
+{
+    struct pg_inputs t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.fault, &p->fault, sizeof t.fault);
+    memcpy(&t.discrep, &p->discrep, sizeof t.discrep);
+    memcpy(&t.t0_ms, &p->t0_ms, sizeof t.t0_ms);
+    memcpy(&t.cleared_open, &p->cleared_open, sizeof t.cleared_open);
+    memcpy(&t.cleared_closed, &p->cleared_closed, sizeof t.cleared_closed);
+    memcpy(&t.lamp_reset, &p->lamp_reset, sizeof t.lamp_reset);
+    memcpy(&t.stop_now, &p->stop_now, sizeof t.stop_now);
+    memcpy(&t.two_hand_ok, &p->two_hand_ok, sizeof t.two_hand_ok);
+    memcpy(&t.raw, &p->raw, sizeof t.raw);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_stroke_in(struct pg_stroke_in *p)
+{
+    struct pg_stroke_in t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.inputs, &p->inputs, sizeof t.inputs);
+    memcpy(&t.ch_b, &p->ch_b, sizeof t.ch_b);
+    memcpy(&t.permit, &p->permit, sizeof t.permit);
+    memcpy(&t.twohand_start, &p->twohand_start, sizeof t.twohand_start);
+    memcpy(&t.twohand_held, &p->twohand_held, sizeof t.twohand_held);
+    memcpy(&t.twohand_released, &p->twohand_released, sizeof t.twohand_released);
+    memcpy(&t.inputs_fault, &p->inputs_fault, sizeof t.inputs_fault);
+    memcpy(&t.estop_fault, &p->estop_fault, sizeof t.estop_fault);
+    memcpy(&t.comm_fault, &p->comm_fault, sizeof t.comm_fault);
+    memcpy(&t.valve_fault, &p->valve_fault, sizeof t.valve_fault);
+    memcpy(&t.partner_fault, &p->partner_fault, sizeof t.partner_fault);
+    memcpy(&t.reset_edge, &p->reset_edge, sizeof t.reset_edge);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_stroke_out(struct pg_stroke_out *p)
+{
+    struct pg_stroke_out t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.state, &p->state, sizeof t.state);
+    memcpy(&t.want_down, &p->want_down, sizeof t.want_down);
+    memcpy(&t.valve_down, &p->valve_down, sizeof t.valve_down);
+    memcpy(&t.valve_up, &p->valve_up, sizeof t.valve_up);
+    memcpy(&t.lamp_lockout, &p->lamp_lockout, sizeof t.lamp_lockout);
+    memcpy(&t.lamp_reset, &p->lamp_reset, sizeof t.lamp_reset);
+    memcpy(&t.aborted, &p->aborted, sizeof t.aborted);
+    memcpy(&t.faulted, &p->faulted, sizeof t.faulted);
+    memcpy(&t.faults, &p->faults, sizeof t.faults);
+    memcpy(&t.strokes, &p->strokes, sizeof t.strokes);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_stroke(struct pg_stroke *p)
+{
+    struct pg_stroke t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.state, &p->state, sizeof t.state);
+    memcpy(&t.want_down, &p->want_down, sizeof t.want_down);
+    memcpy(&t.session, &p->session, sizeof t.session);
+    memcpy(&t.dwell_t0_ms, &p->dwell_t0_ms, sizeof t.dwell_t0_ms);
+    memcpy(&t.return_from_cycle, &p->return_from_cycle, sizeof t.return_from_cycle);
+    memcpy(&t.fault_latch_ms, &p->fault_latch_ms, sizeof t.fault_latch_ms);
+    memcpy(&t.input_lat, &p->input_lat, sizeof t.input_lat);
+    memcpy(&t.input_lat_prev, &p->input_lat_prev, sizeof t.input_lat_prev);
+    memcpy(&t.estop_fault, &p->estop_fault, sizeof t.estop_fault);
+    memcpy(&t.estop_fault_prev, &p->estop_fault_prev, sizeof t.estop_fault_prev);
+    memcpy(&t.estop_lat, &p->estop_lat, sizeof t.estop_lat);
+    memcpy(&t.comm_lat, &p->comm_lat, sizeof t.comm_lat);
+    memcpy(&t.comm_lat_prev, &p->comm_lat_prev, sizeof t.comm_lat_prev);
+    memcpy(&t.valve_lat, &p->valve_lat, sizeof t.valve_lat);
+    memcpy(&t.valve_lat_prev, &p->valve_lat_prev, sizeof t.valve_lat_prev);
+    memcpy(&t.partner_lat, &p->partner_lat, sizeof t.partner_lat);
+    memcpy(&t.partner_lat_prev, &p->partner_lat_prev, sizeof t.partner_lat_prev);
+    memcpy(&t.input_fault, &p->input_fault, sizeof t.input_fault);
+    memcpy(&t.comm_fault, &p->comm_fault, sizeof t.comm_fault);
+    memcpy(&t.valve_fault, &p->valve_fault, sizeof t.valve_fault);
+    memcpy(&t.partner_fault, &p->partner_fault, sizeof t.partner_fault);
+    memcpy(&t.strokes, &p->strokes, sizeof t.strokes);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_scan_out(struct pg_scan_out *p)
+{
+    struct pg_scan_out t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.outputs, &p->outputs, sizeof t.outputs);
+    memcpy(&t.state, &p->state, sizeof t.state);
+    memcpy(&t.faults, &p->faults, sizeof t.faults);
+    memcpy(&t.last_comm_error, &p->last_comm_error, sizeof t.last_comm_error);
+    memcpy(&t.comm_error_count, &p->comm_error_count, sizeof t.comm_error_count);
+    memcpy(&t.strokes, &p->strokes, sizeof t.strokes);
+    memcpy(&t.send_output, &p->send_output, sizeof t.send_output);
+    memcpy(&t.send_xstate, &p->send_xstate, sizeof t.send_xstate);
+    memcpy(&t.send_status, &p->send_status, sizeof t.send_status);
+    memcpy(&t.xstate, &p->xstate, sizeof t.xstate);
+    memcpy(&t.status, &p->status, sizeof t.status);
+    memcpy(&t.output_pdu, &p->output_pdu, sizeof t.output_pdu);
+    memcpy(p, &t, sizeof t);
+}
+
+static void tidy_pg_scan(struct pg_scan *p)
+{
+    struct pg_scan t;
+    memset(&t, 0, sizeof t);
+    memcpy(&t.ch_b, &p->ch_b, sizeof t.ch_b);
+    memcpy(&t.now_ms, &p->now_ms, sizeof t.now_ms);
+    memcpy(&t.next_xstate_ms, &p->next_xstate_ms, sizeof t.next_xstate_ms);
+    memcpy(&t.next_output_ms, &p->next_output_ms, sizeof t.next_output_ms);
+    memcpy(&t.next_status_ms, &p->next_status_ms, sizeof t.next_status_ms);
+    memcpy(&t.out_seq, &p->out_seq, sizeof t.out_seq);
+    tidy_pg_sup(&p->sup);
+    memcpy(&t.sup, &p->sup, sizeof t.sup);
+    tidy_pg_inputs(&p->inputs);
+    memcpy(&t.inputs, &p->inputs, sizeof t.inputs);
+    tidy_pg_twohand(&p->twohand);
+    memcpy(&t.twohand, &p->twohand, sizeof t.twohand);
+    tidy_pg_stroke(&p->stroke);
+    memcpy(&t.stroke, &p->stroke, sizeof t.stroke);
+    tidy_pg_valvemon(&p->valvemon);
+    memcpy(&t.valvemon, &p->valvemon, sizeof t.valvemon);
+    tidy_pg_crossmon(&p->crossmon);
+    memcpy(&t.crossmon, &p->crossmon, sizeof t.crossmon);
+    memcpy(&t.last_inputs, &p->last_inputs, sizeof t.last_inputs);
+    memcpy(&t.last_outputs, &p->last_outputs, sizeof t.last_outputs);
+    memcpy(&t.reset_prev, &p->reset_prev, sizeof t.reset_prev);
+    memcpy(&t.booted, &p->booted, sizeof t.booted);
+    memcpy(&t.valve_armed, &p->valve_armed, sizeof t.valve_armed);
+    memcpy(p, &t, sizeof t);
+}
+#endif
+
+static const uint32_t layout[] = {
+    sizeof(struct pg_input), offsetof(struct pg_input, seq), offsetof(struct pg_input, inputs), offsetof(struct pg_input, io_status),
+    sizeof(struct pg_output), offsetof(struct pg_output, seq), offsetof(struct pg_output, outputs), offsetof(struct pg_output, ch_status),
+    sizeof(struct pg_xstate), offsetof(struct pg_xstate, seq), offsetof(struct pg_xstate, inputs), offsetof(struct pg_xstate, state), offsetof(struct pg_xstate, outputs), offsetof(struct pg_xstate, faults),
+    sizeof(struct pg_status), offsetof(struct pg_status, state), offsetof(struct pg_status, faults), offsetof(struct pg_status, last_comm_error), offsetof(struct pg_status, comm_error_count), offsetof(struct pg_status, strokes),
+    sizeof(struct pg_twohand), offsetof(struct pg_twohand, left), offsetof(struct pg_twohand, right), offsetof(struct pg_twohand, left_latched), offsetof(struct pg_twohand, right_latched), offsetof(struct pg_twohand, started), offsetof(struct pg_twohand, activated), offsetof(struct pg_twohand, first_ms), offsetof(struct pg_twohand, need_release),
+    sizeof(struct pg_valvemon), offsetof(struct pg_valvemon, initialized), offsetof(struct pg_valvemon, fault_latched), offsetof(struct pg_valvemon, prev_cmd), offsetof(struct pg_valvemon, since_ms), offsetof(struct pg_valvemon, fault_ms),
+    sizeof(struct pg_crossmon), offsetof(struct pg_crossmon, ch_b), offsetof(struct pg_crossmon, tx_conn), offsetof(struct pg_crossmon, rx_conn), offsetof(struct pg_crossmon, seq), offsetof(struct pg_crossmon, synced), offsetof(struct pg_crossmon, expect), offsetof(struct pg_crossmon, seen_valid), offsetof(struct pg_crossmon, last_valid_ms), offsetof(struct pg_crossmon, silent_since_ms), offsetof(struct pg_crossmon, partner_lost), offsetof(struct pg_crossmon, partner_valve_down), offsetof(struct pg_crossmon, partner_inputs), offsetof(struct pg_crossmon, partner_state), offsetof(struct pg_crossmon, partner_outputs), offsetof(struct pg_crossmon, partner_faults), offsetof(struct pg_crossmon, conflict), offsetof(struct pg_crossmon, conflict_since_ms), offsetof(struct pg_crossmon, mismatch_latched), offsetof(struct pg_crossmon, mismatch_ms), offsetof(struct pg_crossmon, silence_latched), offsetof(struct pg_crossmon, silence_ms),
+#ifndef PG_RPC_LEVEL1
+    sizeof(struct pg_sup), offsetof(struct pg_sup, conn_id), offsetof(struct pg_sup, synced), offsetof(struct pg_sup, seen_valid), offsetof(struct pg_sup, timed_out), offsetof(struct pg_sup, passivated), offsetof(struct pg_sup, expect), offsetof(struct pg_sup, last_valid_ms), offsetof(struct pg_sup, valid_run), offsetof(struct pg_sup, errors), offsetof(struct pg_sup, last_error), offsetof(struct pg_sup, error_count),
+    sizeof(struct pg_sup_result), offsetof(struct pg_sup_result, cls), offsetof(struct pg_sup_result, valid), offsetof(struct pg_sup_result, passivated), offsetof(struct pg_sup_result, error),
+    sizeof(struct pg_inputs), offsetof(struct pg_inputs, fault), offsetof(struct pg_inputs, discrep), offsetof(struct pg_inputs, t0_ms), offsetof(struct pg_inputs, cleared_open), offsetof(struct pg_inputs, cleared_closed), offsetof(struct pg_inputs, lamp_reset), offsetof(struct pg_inputs, stop_now), offsetof(struct pg_inputs, two_hand_ok), offsetof(struct pg_inputs, raw),
+    sizeof(struct pg_stroke_in), offsetof(struct pg_stroke_in, inputs), offsetof(struct pg_stroke_in, ch_b), offsetof(struct pg_stroke_in, permit), offsetof(struct pg_stroke_in, twohand_start), offsetof(struct pg_stroke_in, twohand_held), offsetof(struct pg_stroke_in, twohand_released), offsetof(struct pg_stroke_in, inputs_fault), offsetof(struct pg_stroke_in, estop_fault), offsetof(struct pg_stroke_in, comm_fault), offsetof(struct pg_stroke_in, valve_fault), offsetof(struct pg_stroke_in, partner_fault), offsetof(struct pg_stroke_in, reset_edge),
+    sizeof(struct pg_stroke_out), offsetof(struct pg_stroke_out, state), offsetof(struct pg_stroke_out, want_down), offsetof(struct pg_stroke_out, valve_down), offsetof(struct pg_stroke_out, valve_up), offsetof(struct pg_stroke_out, lamp_lockout), offsetof(struct pg_stroke_out, lamp_reset), offsetof(struct pg_stroke_out, aborted), offsetof(struct pg_stroke_out, faulted), offsetof(struct pg_stroke_out, faults), offsetof(struct pg_stroke_out, strokes),
+    sizeof(struct pg_stroke), offsetof(struct pg_stroke, state), offsetof(struct pg_stroke, want_down), offsetof(struct pg_stroke, session), offsetof(struct pg_stroke, dwell_t0_ms), offsetof(struct pg_stroke, return_from_cycle), offsetof(struct pg_stroke, fault_latch_ms), offsetof(struct pg_stroke, input_lat), offsetof(struct pg_stroke, input_lat_prev), offsetof(struct pg_stroke, estop_fault), offsetof(struct pg_stroke, estop_fault_prev), offsetof(struct pg_stroke, estop_lat), offsetof(struct pg_stroke, comm_lat), offsetof(struct pg_stroke, comm_lat_prev), offsetof(struct pg_stroke, valve_lat), offsetof(struct pg_stroke, valve_lat_prev), offsetof(struct pg_stroke, partner_lat), offsetof(struct pg_stroke, partner_lat_prev), offsetof(struct pg_stroke, input_fault), offsetof(struct pg_stroke, comm_fault), offsetof(struct pg_stroke, valve_fault), offsetof(struct pg_stroke, partner_fault), offsetof(struct pg_stroke, strokes),
+    sizeof(struct pg_scan_out), offsetof(struct pg_scan_out, outputs), offsetof(struct pg_scan_out, state), offsetof(struct pg_scan_out, faults), offsetof(struct pg_scan_out, last_comm_error), offsetof(struct pg_scan_out, comm_error_count), offsetof(struct pg_scan_out, strokes), offsetof(struct pg_scan_out, send_output), offsetof(struct pg_scan_out, send_xstate), offsetof(struct pg_scan_out, send_status), offsetof(struct pg_scan_out, xstate), offsetof(struct pg_scan_out, status), offsetof(struct pg_scan_out, output_pdu),
+    sizeof(struct pg_scan), offsetof(struct pg_scan, ch_b), offsetof(struct pg_scan, now_ms), offsetof(struct pg_scan, next_xstate_ms), offsetof(struct pg_scan, next_output_ms), offsetof(struct pg_scan, next_status_ms), offsetof(struct pg_scan, out_seq), offsetof(struct pg_scan, sup), offsetof(struct pg_scan, inputs), offsetof(struct pg_scan, twohand), offsetof(struct pg_scan, stroke), offsetof(struct pg_scan, valvemon), offsetof(struct pg_scan, crossmon), offsetof(struct pg_scan, last_inputs), offsetof(struct pg_scan, last_outputs), offsetof(struct pg_scan, reset_prev), offsetof(struct pg_scan, booted), offsetof(struct pg_scan, valve_armed),
+#endif
+};
+
 static void run(uint32_t fn)
 {
     switch (fn) {
+    case FN_LAYOUT:
+        give(layout, sizeof layout);
+        break;
     case FN_FRAME_BUILD: {
         uint8_t dst, src, type, out[PG_RPC_BUF] = {0};
         size_t len;
@@ -130,6 +420,7 @@ static void run(uint32_t fn)
         uint32_t conn_id; take(&conn_id, sizeof conn_id);
         struct pg_input pdu; take(&pdu, sizeof pdu);
         bool ret = pg_input_check(buf, len, conn_id, &pdu);
+        tidy_pg_input(&pdu);
         give(&pdu, sizeof pdu);
         give(&ret, sizeof ret);
         break;
@@ -139,6 +430,7 @@ static void run(uint32_t fn)
         uint32_t conn_id; take(&conn_id, sizeof conn_id);
         struct pg_output pdu; take(&pdu, sizeof pdu);
         bool ret = pg_output_check(buf, len, conn_id, &pdu);
+        tidy_pg_output(&pdu);
         give(&pdu, sizeof pdu);
         give(&ret, sizeof ret);
         break;
@@ -148,6 +440,7 @@ static void run(uint32_t fn)
         uint32_t conn_id; take(&conn_id, sizeof conn_id);
         struct pg_xstate pdu; take(&pdu, sizeof pdu);
         bool ret = pg_xstate_check(buf, len, conn_id, &pdu);
+        tidy_pg_xstate(&pdu);
         give(&pdu, sizeof pdu);
         give(&ret, sizeof ret);
         break;
@@ -156,6 +449,7 @@ static void run(uint32_t fn)
         size_t len; const uint8_t *buf = take_bytes(&len);
         struct pg_status pdu; take(&pdu, sizeof pdu);
         bool ret = pg_status_check(buf, len, &pdu);
+        tidy_pg_status(&pdu);
         give(&pdu, sizeof pdu);
         give(&ret, sizeof ret);
         break;
@@ -174,6 +468,7 @@ static void run(uint32_t fn)
     case FN_TH_INIT: {
         struct pg_twohand th; take(&th, sizeof th);
         pg_twohand_init(&th);
+        tidy_pg_twohand(&th);
         give(&th, sizeof th);
         break;
     }
@@ -183,6 +478,7 @@ static void run(uint32_t fn)
         bool right_pressed; take(&right_pressed, sizeof right_pressed);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         bool ret = pg_twohand_update(&th, left_pressed, right_pressed, now_ms);
+        tidy_pg_twohand(&th);
         give(&th, sizeof th);
         give(&ret, sizeof ret);
         break;
@@ -196,6 +492,7 @@ static void run(uint32_t fn)
     case FN_TH_STOP: {
         struct pg_twohand th; take(&th, sizeof th);
         pg_twohand_stop(&th);
+        tidy_pg_twohand(&th);
         give(&th, sizeof th);
         break;
     }
@@ -208,6 +505,7 @@ static void run(uint32_t fn)
     case FN_VM_INIT: {
         struct pg_valvemon vm; take(&vm, sizeof vm);
         pg_valvemon_init(&vm);
+        tidy_pg_valvemon(&vm);
         give(&vm, sizeof vm);
         break;
     }
@@ -217,6 +515,7 @@ static void run(uint32_t fn)
         bool valve_closed; take(&valve_closed, sizeof valve_closed);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         bool ret = pg_valvemon_update(&vm, valve_cmd, valve_closed, now_ms);
+        tidy_pg_valvemon(&vm);
         give(&vm, sizeof vm);
         give(&ret, sizeof ret);
         break;
@@ -226,6 +525,7 @@ static void run(uint32_t fn)
         bool valve_cmd; take(&valve_cmd, sizeof valve_cmd);
         bool valve_closed; take(&valve_closed, sizeof valve_closed);
         bool ret = pg_valvemon_reset_edge(&vm, valve_cmd, valve_closed);
+        tidy_pg_valvemon(&vm);
         give(&vm, sizeof vm);
         give(&ret, sizeof ret);
         break;
@@ -235,6 +535,7 @@ static void run(uint32_t fn)
         bool ch_b; take(&ch_b, sizeof ch_b);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         pg_crossmon_init(&cm, ch_b, now_ms);
+        tidy_pg_crossmon(&cm);
         give(&cm, sizeof cm);
         break;
     }
@@ -246,6 +547,7 @@ static void run(uint32_t fn)
         uint16_t faults; take(&faults, sizeof faults);
         uint8_t out[PG_RPC_BUF] = {0};
         pg_crossmon_build(&cm, inputs, state, outputs, faults, out);
+        tidy_pg_crossmon(&cm);
         give(&cm, sizeof cm);
         give(out, PG_XSTATE_LEN);
         break;
@@ -255,6 +557,7 @@ static void run(uint32_t fn)
         size_t len; const uint8_t *pdu = take_bytes(&len);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         bool ret = pg_crossmon_rx(&cm, pdu, len, now_ms);
+        tidy_pg_crossmon(&cm);
         give(&cm, sizeof cm);
         give(&ret, sizeof ret);
         break;
@@ -264,6 +567,7 @@ static void run(uint32_t fn)
         bool self_valve_down; take(&self_valve_down, sizeof self_valve_down);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         bool ret = pg_crossmon_compare(&cm, self_valve_down, now_ms);
+        tidy_pg_crossmon(&cm);
         give(&cm, sizeof cm);
         give(&ret, sizeof ret);
         break;
@@ -283,6 +587,7 @@ static void run(uint32_t fn)
     case FN_CM_RESET_EDGE: {
         struct pg_crossmon cm; take(&cm, sizeof cm);
         bool ret = pg_crossmon_reset_edge(&cm);
+        tidy_pg_crossmon(&cm);
         give(&cm, sizeof cm);
         give(&ret, sizeof ret);
         break;
@@ -293,6 +598,7 @@ static void run(uint32_t fn)
         uint32_t conn_id; take(&conn_id, sizeof conn_id);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         pg_sup_init(&s, conn_id, now_ms);
+        tidy_pg_sup(&s);
         give(&s, sizeof s);
         break;
     }
@@ -301,7 +607,9 @@ static void run(uint32_t fn)
         size_t len; const uint8_t *pdu = take_bytes(&len);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         struct pg_sup_result ret = pg_sup_feed(&s, pdu, len, now_ms);
+        tidy_pg_sup(&s);
         give(&s, sizeof s);
+        tidy_pg_sup_result(&ret);
         give(&ret, sizeof ret);
         break;
     }
@@ -310,7 +618,9 @@ static void run(uint32_t fn)
         enum pg_class cls; take(&cls, sizeof cls);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         struct pg_sup_result ret = pg_sup_feed_classified(&s, cls, now_ms);
+        tidy_pg_sup(&s);
         give(&s, sizeof s);
+        tidy_pg_sup_result(&ret);
         give(&ret, sizeof ret);
         break;
     }
@@ -318,6 +628,7 @@ static void run(uint32_t fn)
         struct pg_sup s; take(&s, sizeof s);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         bool ret = pg_sup_poll_timeout(&s, now_ms);
+        tidy_pg_sup(&s);
         give(&s, sizeof s);
         give(&ret, sizeof ret);
         break;
@@ -339,6 +650,7 @@ static void run(uint32_t fn)
         bool reset_now; take(&reset_now, sizeof reset_now);
         bool reset_prev; take(&reset_prev, sizeof reset_prev);
         bool ret = pg_sup_reset_edge(&s, reset_now, reset_prev);
+        tidy_pg_sup(&s);
         give(&s, sizeof s);
         give(&ret, sizeof ret);
         break;
@@ -346,12 +658,14 @@ static void run(uint32_t fn)
     case FN_SUP_PASSIVATE: {
         struct pg_sup s; take(&s, sizeof s);
         pg_sup_passivate(&s);
+        tidy_pg_sup(&s);
         give(&s, sizeof s);
         break;
     }
     case FN_IN_INIT: {
         struct pg_inputs in; take(&in, sizeof in);
         pg_inputs_init(&in);
+        tidy_pg_inputs(&in);
         give(&in, sizeof in);
         break;
     }
@@ -360,6 +674,7 @@ static void run(uint32_t fn)
         uint16_t raw; take(&raw, sizeof raw);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         pg_inputs_update(&in, raw, now_ms);
+        tidy_pg_inputs(&in);
         give(&in, sizeof in);
         break;
     }
@@ -368,6 +683,7 @@ static void run(uint32_t fn)
         bool reset_now; take(&reset_now, sizeof reset_now);
         bool reset_prev; take(&reset_prev, sizeof reset_prev);
         bool ret = pg_inputs_reset_edge(&in, reset_now, reset_prev);
+        tidy_pg_inputs(&in);
         give(&in, sizeof in);
         give(&ret, sizeof ret);
         break;
@@ -399,6 +715,7 @@ static void run(uint32_t fn)
     case FN_ST_INIT: {
         struct pg_stroke st; take(&st, sizeof st);
         pg_stroke_init(&st);
+        tidy_pg_stroke(&st);
         give(&st, sizeof st);
         break;
     }
@@ -408,7 +725,9 @@ static void run(uint32_t fn)
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         struct pg_stroke_out out; take(&out, sizeof out);
         pg_stroke_step(&st, &in, now_ms, &out);
+        tidy_pg_stroke(&st);
         give(&st, sizeof st);
+        tidy_pg_stroke_out(&out);
         give(&out, sizeof out);
         break;
     }
@@ -417,6 +736,7 @@ static void run(uint32_t fn)
         bool ch_b; take(&ch_b, sizeof ch_b);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         pg_scan_init(&s, ch_b, now_ms);
+        tidy_pg_scan(&s);
         give(&s, sizeof s);
         break;
     }
@@ -425,7 +745,9 @@ static void run(uint32_t fn)
         size_t len; const uint8_t *pdu = take_bytes(&len);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         struct pg_sup_result ret = pg_scan_input(&s, pdu, len, now_ms);
+        tidy_pg_scan(&s);
         give(&s, sizeof s);
+        tidy_pg_sup_result(&ret);
         give(&ret, sizeof ret);
         break;
     }
@@ -434,6 +756,7 @@ static void run(uint32_t fn)
         size_t len; const uint8_t *pdu = take_bytes(&len);
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         bool ret = pg_scan_xstate(&s, pdu, len, now_ms);
+        tidy_pg_scan(&s);
         give(&s, sizeof s);
         give(&ret, sizeof ret);
         break;
@@ -443,7 +766,9 @@ static void run(uint32_t fn)
         uint32_t now_ms; take(&now_ms, sizeof now_ms);
         struct pg_scan_out out; take(&out, sizeof out);
         pg_scan(&s, now_ms, &out);
+        tidy_pg_scan(&s);
         give(&s, sizeof s);
+        tidy_pg_scan_out(&out);
         give(&out, sizeof out);
         break;
     }
@@ -453,6 +778,20 @@ static void run(uint32_t fn)
     }
 }
 
+#ifdef PG_RPC_BOARD
+void pg_rpc_run(uint32_t fn, const void *request, size_t len, const uint8_t **answer, size_t *answer_len)
+{
+    if (len > sizeof req) {
+        exit(4);
+    }
+    memcpy(req, request, len);
+    req_len = len;
+    req_at = ans_len = 0u;
+    run(fn);
+    *answer = ans;
+    *answer_len = ans_len;
+}
+#else
 static int move(int fd, void *data, size_t n, int write_it)
 {
     uint8_t *at = data;
@@ -488,3 +827,4 @@ int main(void)
     }
     return 0;
 }
+#endif

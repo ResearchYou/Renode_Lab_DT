@@ -26,8 +26,8 @@ def test_reference_passes(tmp_path: Path) -> None:
     assert [r["failed"] for r in runs] == [[]]
 
 
-def test_target_only_defect_is_seen_by_run_checks_only(tmp_path: Path) -> None:
-    """__arm__ is defined for the channel and not for the native suite."""
+def test_target_only_defect_is_seen_by_the_unit_board_and_the_run(tmp_path: Path) -> None:
+    """__arm__ is defined for the channel and the unit board and not for the native suite."""
     fw = tmp_path / "fw"
     shutil.copytree(ROOT / "reference/firmware", fw)
     src = fw / "src/twohand.c"
@@ -38,4 +38,4 @@ def test_target_only_defect_is_seen_by_run_checks_only(tmp_path: Path) -> None:
     src.write_text(new)
     (run,) = hostsim.simulate(fw, [3], 2, tmp_path / "out")
     assert "two-hand" in run["failed"]
-    assert "native-suite" not in run["failed"]
+    assert "native-suite" in run["failed"] and "on the board" in run["details"]["native-suite"]

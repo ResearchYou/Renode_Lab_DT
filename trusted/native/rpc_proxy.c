@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <poll.h>
 #include <signal.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +23,27 @@ static uint8_t reply[PG_RPC_MAX];
 static size_t msg_len, reply_len, reply_at;
 static uint32_t fn_now;
 static char broken[120];
+static uint32_t shift_ms; /* PG_RPC_SHIFT_MS: added to every now_ms the participant's code sees */
+
+static const uint32_t layout[] = {
+    sizeof(struct pg_input), offsetof(struct pg_input, seq), offsetof(struct pg_input, inputs), offsetof(struct pg_input, io_status),
+    sizeof(struct pg_output), offsetof(struct pg_output, seq), offsetof(struct pg_output, outputs), offsetof(struct pg_output, ch_status),
+    sizeof(struct pg_xstate), offsetof(struct pg_xstate, seq), offsetof(struct pg_xstate, inputs), offsetof(struct pg_xstate, state), offsetof(struct pg_xstate, outputs), offsetof(struct pg_xstate, faults),
+    sizeof(struct pg_status), offsetof(struct pg_status, state), offsetof(struct pg_status, faults), offsetof(struct pg_status, last_comm_error), offsetof(struct pg_status, comm_error_count), offsetof(struct pg_status, strokes),
+    sizeof(struct pg_twohand), offsetof(struct pg_twohand, left), offsetof(struct pg_twohand, right), offsetof(struct pg_twohand, left_latched), offsetof(struct pg_twohand, right_latched), offsetof(struct pg_twohand, started), offsetof(struct pg_twohand, activated), offsetof(struct pg_twohand, first_ms), offsetof(struct pg_twohand, need_release),
+    sizeof(struct pg_valvemon), offsetof(struct pg_valvemon, initialized), offsetof(struct pg_valvemon, fault_latched), offsetof(struct pg_valvemon, prev_cmd), offsetof(struct pg_valvemon, since_ms), offsetof(struct pg_valvemon, fault_ms),
+    sizeof(struct pg_crossmon), offsetof(struct pg_crossmon, ch_b), offsetof(struct pg_crossmon, tx_conn), offsetof(struct pg_crossmon, rx_conn), offsetof(struct pg_crossmon, seq), offsetof(struct pg_crossmon, synced), offsetof(struct pg_crossmon, expect), offsetof(struct pg_crossmon, seen_valid), offsetof(struct pg_crossmon, last_valid_ms), offsetof(struct pg_crossmon, silent_since_ms), offsetof(struct pg_crossmon, partner_lost), offsetof(struct pg_crossmon, partner_valve_down), offsetof(struct pg_crossmon, partner_inputs), offsetof(struct pg_crossmon, partner_state), offsetof(struct pg_crossmon, partner_outputs), offsetof(struct pg_crossmon, partner_faults), offsetof(struct pg_crossmon, conflict), offsetof(struct pg_crossmon, conflict_since_ms), offsetof(struct pg_crossmon, mismatch_latched), offsetof(struct pg_crossmon, mismatch_ms), offsetof(struct pg_crossmon, silence_latched), offsetof(struct pg_crossmon, silence_ms),
+#ifndef PG_RPC_LEVEL1
+    sizeof(struct pg_sup), offsetof(struct pg_sup, conn_id), offsetof(struct pg_sup, synced), offsetof(struct pg_sup, seen_valid), offsetof(struct pg_sup, timed_out), offsetof(struct pg_sup, passivated), offsetof(struct pg_sup, expect), offsetof(struct pg_sup, last_valid_ms), offsetof(struct pg_sup, valid_run), offsetof(struct pg_sup, errors), offsetof(struct pg_sup, last_error), offsetof(struct pg_sup, error_count),
+    sizeof(struct pg_sup_result), offsetof(struct pg_sup_result, cls), offsetof(struct pg_sup_result, valid), offsetof(struct pg_sup_result, passivated), offsetof(struct pg_sup_result, error),
+    sizeof(struct pg_inputs), offsetof(struct pg_inputs, fault), offsetof(struct pg_inputs, discrep), offsetof(struct pg_inputs, t0_ms), offsetof(struct pg_inputs, cleared_open), offsetof(struct pg_inputs, cleared_closed), offsetof(struct pg_inputs, lamp_reset), offsetof(struct pg_inputs, stop_now), offsetof(struct pg_inputs, two_hand_ok), offsetof(struct pg_inputs, raw),
+    sizeof(struct pg_stroke_in), offsetof(struct pg_stroke_in, inputs), offsetof(struct pg_stroke_in, ch_b), offsetof(struct pg_stroke_in, permit), offsetof(struct pg_stroke_in, twohand_start), offsetof(struct pg_stroke_in, twohand_held), offsetof(struct pg_stroke_in, twohand_released), offsetof(struct pg_stroke_in, inputs_fault), offsetof(struct pg_stroke_in, estop_fault), offsetof(struct pg_stroke_in, comm_fault), offsetof(struct pg_stroke_in, valve_fault), offsetof(struct pg_stroke_in, partner_fault), offsetof(struct pg_stroke_in, reset_edge),
+    sizeof(struct pg_stroke_out), offsetof(struct pg_stroke_out, state), offsetof(struct pg_stroke_out, want_down), offsetof(struct pg_stroke_out, valve_down), offsetof(struct pg_stroke_out, valve_up), offsetof(struct pg_stroke_out, lamp_lockout), offsetof(struct pg_stroke_out, lamp_reset), offsetof(struct pg_stroke_out, aborted), offsetof(struct pg_stroke_out, faulted), offsetof(struct pg_stroke_out, faults), offsetof(struct pg_stroke_out, strokes),
+    sizeof(struct pg_stroke), offsetof(struct pg_stroke, state), offsetof(struct pg_stroke, want_down), offsetof(struct pg_stroke, session), offsetof(struct pg_stroke, dwell_t0_ms), offsetof(struct pg_stroke, return_from_cycle), offsetof(struct pg_stroke, fault_latch_ms), offsetof(struct pg_stroke, input_lat), offsetof(struct pg_stroke, input_lat_prev), offsetof(struct pg_stroke, estop_fault), offsetof(struct pg_stroke, estop_fault_prev), offsetof(struct pg_stroke, estop_lat), offsetof(struct pg_stroke, comm_lat), offsetof(struct pg_stroke, comm_lat_prev), offsetof(struct pg_stroke, valve_lat), offsetof(struct pg_stroke, valve_lat_prev), offsetof(struct pg_stroke, partner_lat), offsetof(struct pg_stroke, partner_lat_prev), offsetof(struct pg_stroke, input_fault), offsetof(struct pg_stroke, comm_fault), offsetof(struct pg_stroke, valve_fault), offsetof(struct pg_stroke, partner_fault), offsetof(struct pg_stroke, strokes),
+    sizeof(struct pg_scan_out), offsetof(struct pg_scan_out, outputs), offsetof(struct pg_scan_out, state), offsetof(struct pg_scan_out, faults), offsetof(struct pg_scan_out, last_comm_error), offsetof(struct pg_scan_out, comm_error_count), offsetof(struct pg_scan_out, strokes), offsetof(struct pg_scan_out, send_output), offsetof(struct pg_scan_out, send_xstate), offsetof(struct pg_scan_out, send_status), offsetof(struct pg_scan_out, xstate), offsetof(struct pg_scan_out, status), offsetof(struct pg_scan_out, output_pdu),
+    sizeof(struct pg_scan), offsetof(struct pg_scan, ch_b), offsetof(struct pg_scan, now_ms), offsetof(struct pg_scan, next_xstate_ms), offsetof(struct pg_scan, next_output_ms), offsetof(struct pg_scan, next_status_ms), offsetof(struct pg_scan, out_seq), offsetof(struct pg_scan, sup), offsetof(struct pg_scan, inputs), offsetof(struct pg_scan, twohand), offsetof(struct pg_scan, stroke), offsetof(struct pg_scan, valvemon), offsetof(struct pg_scan, crossmon), offsetof(struct pg_scan, last_inputs), offsetof(struct pg_scan, last_outputs), offsetof(struct pg_scan, reset_prev), offsetof(struct pg_scan, booted), offsetof(struct pg_scan, valve_armed),
+#endif
+};
 
 const char *pg_rpc_broken(void)
 {
@@ -70,10 +92,36 @@ static bool move(int fd, void *data, size_t n, bool write_it)
     return true;
 }
 
+/* PG_RPC_RECORD: a file of the grader's that gets every call and its answer, for board.py. */
+static void record(uint32_t fn, const void *req, uint32_t len, const void *ans, uint32_t ans_len)
+{
+    static FILE *file;
+    const uint32_t head[3] = {fn, len, ans_len};
+    if (getenv("PG_RPC_RECORD") == NULL) {
+        return;
+    }
+    if (file == NULL) {
+        file = fdopen(fd_of("PG_RPC_RECORD"), "wb");
+        if (file == NULL) {
+            exit(3);
+        }
+    }
+    if (fwrite(head, sizeof head, 1, file) != 1u || fwrite(req, 1, len, file) != len ||
+        fwrite(ans, 1, ans_len, file) != ans_len) {
+        exit(3);
+    }
+}
+
 static void begin(uint32_t fn)
 {
     fn_now = fn;
     msg_len = sizeof(struct pg_rpc_head);
+}
+
+__attribute__((constructor)) static void read_shift(void)
+{
+    const char *text = getenv("PG_RPC_SHIFT_MS");
+    shift_ms = text != NULL ? (uint32_t)atoi(text) : 0u;
 }
 
 static void put(const void *data, size_t n)
@@ -107,6 +155,7 @@ static void call(void)
         signal(SIGPIPE, SIG_IGN);
         in = fd_of("PG_RPC_IN");
         out = fd_of("PG_RPC_OUT");
+        record(FN_LAYOUT, NULL, 0u, layout, sizeof layout);
     }
     reply_len = reply_at = 0u;
     if (pg_rpc_broken() != NULL) {
@@ -127,6 +176,7 @@ static void call(void)
     }
     if (move(in, reply, back.len, false)) {
         reply_len = back.len;
+        record(head.fn, &msg[sizeof head], head.len, reply, back.len);
     }
 }
 
@@ -355,6 +405,7 @@ bool pg_twohand_update(struct pg_twohand *th, bool left_pressed, bool right_pres
     put(th, sizeof *th);
     put(&left_pressed, sizeof left_pressed);
     put(&right_pressed, sizeof right_pressed);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(th, sizeof *th);
@@ -410,6 +461,7 @@ bool pg_valvemon_update(struct pg_valvemon *vm, bool valve_cmd, bool valve_close
     put(vm, sizeof *vm);
     put(&valve_cmd, sizeof valve_cmd);
     put(&valve_closed, sizeof valve_closed);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(vm, sizeof *vm);
@@ -438,6 +490,7 @@ void pg_crossmon_init(struct pg_crossmon *cm, bool ch_b, uint32_t now_ms)
     begin(FN_CM_INIT);
     put(cm, sizeof *cm);
     put(&ch_b, sizeof ch_b);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(cm, sizeof *cm);
@@ -463,6 +516,7 @@ bool pg_crossmon_rx(struct pg_crossmon *cm, const uint8_t *pdu, size_t len, uint
     begin(FN_CM_RX);
     put(cm, sizeof *cm);
     put_bytes(pdu, len);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(cm, sizeof *cm);
@@ -477,6 +531,7 @@ bool pg_crossmon_compare(struct pg_crossmon *cm, bool self_valve_down, uint32_t 
     begin(FN_CM_COMPARE);
     put(cm, sizeof *cm);
     put(&self_valve_down, sizeof self_valve_down);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(cm, sizeof *cm);
@@ -526,6 +581,7 @@ void pg_sup_init(struct pg_sup *s, uint32_t conn_id, uint32_t now_ms)
     begin(FN_SUP_INIT);
     put(s, sizeof *s);
     put(&conn_id, sizeof conn_id);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -537,6 +593,7 @@ struct pg_sup_result pg_sup_feed(struct pg_sup *s, const uint8_t *pdu, size_t le
     begin(FN_SUP_FEED);
     put(s, sizeof *s);
     put_bytes(pdu, len);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -551,6 +608,7 @@ struct pg_sup_result pg_sup_feed_classified(struct pg_sup *s, enum pg_class cls,
     begin(FN_SUP_FEED_CLASSIFIED);
     put(s, sizeof *s);
     put(&cls, sizeof cls);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -564,6 +622,7 @@ bool pg_sup_poll_timeout(struct pg_sup *s, uint32_t now_ms)
 {
     begin(FN_SUP_POLL_TIMEOUT);
     put(s, sizeof *s);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -632,6 +691,7 @@ void pg_inputs_update(struct pg_inputs *in, uint16_t raw, uint32_t now_ms)
     begin(FN_IN_UPDATE);
     put(in, sizeof *in);
     put(&raw, sizeof raw);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(in, sizeof *in);
@@ -710,6 +770,7 @@ void pg_stroke_step(struct pg_stroke *st, const struct pg_stroke_in *in, uint32_
     begin(FN_ST_STEP);
     put(st, sizeof *st);
     put(in, sizeof *in);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     put(out, sizeof *out);
     call();
@@ -723,6 +784,7 @@ void pg_scan_init(struct pg_scan *s, bool ch_b, uint32_t now_ms)
     begin(FN_SCAN_INIT);
     put(s, sizeof *s);
     put(&ch_b, sizeof ch_b);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -734,6 +796,7 @@ struct pg_sup_result pg_scan_input(struct pg_scan *s, const uint8_t *pdu, size_t
     begin(FN_SCAN_INPUT);
     put(s, sizeof *s);
     put_bytes(pdu, len);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -748,6 +811,7 @@ bool pg_scan_xstate(struct pg_scan *s, const uint8_t *pdu, size_t len, uint32_t 
     begin(FN_SCAN_XSTATE);
     put(s, sizeof *s);
     put_bytes(pdu, len);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     call();
     get(s, sizeof *s);
@@ -761,6 +825,7 @@ void pg_scan(struct pg_scan *s, uint32_t now_ms, struct pg_scan_out *out)
 {
     begin(FN_SCAN);
     put(s, sizeof *s);
+    now_ms += shift_ms;
     put(&now_ms, sizeof now_ms);
     put(out, sizeof *out);
     call();

@@ -6,7 +6,7 @@
  * process holds no expected value, no counter and no verdict.
  *
  * Request and reply: struct pg_rpc_head, then `len` bytes. State structs travel whole, both ways,
- * as the trusted headers lay them out. The reply repeats the request's nonce, so an answer cannot
+ * as the trusted headers lay them out, with zeros in the padding. The reply repeats the request's nonce, so an answer cannot
  * be written before the question. */
 #ifndef PG_RPC_H
 #define PG_RPC_H
@@ -35,6 +35,7 @@ struct pg_rpc_head {
 };
 
 enum pg_rpc_fn {
+    FN_LAYOUT = 0, /* only recorded: sizes and offsets of the structs, see board.py */
     FN_CRC16 = 1, FN_CRC32, FN_CRC32_CONN, FN_FRAME_BUILD, FN_FRAME_PARSE,
     FN_INPUT_BUILD, FN_OUTPUT_BUILD, FN_XSTATE_BUILD, FN_STATUS_BUILD,
     FN_INPUT_CHECK, FN_OUTPUT_CHECK, FN_XSTATE_CHECK, FN_STATUS_CHECK, FN_CLASSIFY,

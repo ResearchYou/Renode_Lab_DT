@@ -58,6 +58,7 @@ def main() -> None:
         out.mkdir()
         work.mkdir(mode=0o711)
         rc = participant.grade(tree, out, work, 1, trusted=([TOP / "trusted", TOP / "scripts"], []),
+                               board_check=lambda *_a: "",
                                sandbox=lambda o: Sandbox(hide=[TOP / "trusted"], protect=[TOP / "scripts", o],
                                                          base=str(TOP)))
         print("ROW " + json.dumps({"name": name, "rc": rc, "alive": processes_of(61234),

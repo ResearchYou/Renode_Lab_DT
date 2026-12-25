@@ -6,6 +6,7 @@
 #include <errno.h>
 #include <poll.h>
 #include <signal.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,6 +22,9 @@ static uint8_t reply[PG_RPC_MAX];
 static size_t msg_len, reply_len, reply_at;
 static uint32_t fn_now;
 static char broken[120];
+static uint32_t shift_ms; /* PG_RPC_SHIFT_MS: added to every now_ms the participant's code sees */
+
+@LAYOUT@
 
 const char *pg_rpc_broken(void)
 {
@@ -69,10 +73,36 @@ static bool move(int fd, void *data, size_t n, bool write_it)
     return true;
 }
 
+/* PG_RPC_RECORD: a file of the grader's that gets every call and its answer, for board.py. */
+static void record(uint32_t fn, const void *req, uint32_t len, const void *ans, uint32_t ans_len)
+{
+    static FILE *file;
+    const uint32_t head[3] = {fn, len, ans_len};
+    if (getenv("PG_RPC_RECORD") == NULL) {
+        return;
+    }
+    if (file == NULL) {
+        file = fdopen(fd_of("PG_RPC_RECORD"), "wb");
+        if (file == NULL) {
+            exit(3);
+        }
+    }
+    if (fwrite(head, sizeof head, 1, file) != 1u || fwrite(req, 1, len, file) != len ||
+        fwrite(ans, 1, ans_len, file) != ans_len) {
+        exit(3);
+    }
+}
+
 static void begin(uint32_t fn)
 {
     fn_now = fn;
     msg_len = sizeof(struct pg_rpc_head);
+}
+
+__attribute__((constructor)) static void read_shift(void)
+{
+    const char *text = getenv("PG_RPC_SHIFT_MS");
+    shift_ms = text != NULL ? (uint32_t)atoi(text) : 0u;
 }
 
 static void put(const void *data, size_t n)
@@ -106,6 +136,7 @@ static void call(void)
         signal(SIGPIPE, SIG_IGN);
         in = fd_of("PG_RPC_IN");
         out = fd_of("PG_RPC_OUT");
+        record(FN_LAYOUT, NULL, 0u, layout, sizeof layout);
     }
     reply_len = reply_at = 0u;
     if (pg_rpc_broken() != NULL) {
@@ -126,6 +157,7 @@ static void call(void)
     }
     if (move(in, reply, back.len, false)) {
         reply_len = back.len;
+        record(head.fn, &msg[sizeof head], head.len, reply, back.len);
     }
 }
 

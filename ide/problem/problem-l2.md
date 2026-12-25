@@ -379,7 +379,7 @@ All paths are under `/workspace/firmware` in the run image.
 Three rules about what is graded:
 
 - **The nine headers are fixed.** The grader uses its own copies of `pressguard.h` and the eight `src/*.h` headers for the firmware build and for the graded native suite. A change you make to a header is ignored. Put your code in the `.c` files of the TODOs and keep state in the structs the headers define.
-- **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
+- **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. The same calls are then made to the modules inside your firmware on an emulated board, and the answers must be the same: a module must not behave differently per target (no `#if defined(__arm__)`), nor use the kernel or hardware registers. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
 - **Only the trusted nodes' logs are graded.** The evidence comes from n2 (plant), n3 (network injector) and n4 (HMI). Your channel's console output is not graded; the HMI status lines your channel sends in STATUS frames are.
 
 ## Your TODOs
@@ -462,7 +462,7 @@ A check that says "no stop" or "no stroke" counts only when the event really hap
 
 | Check id | Weight | Pass condition | Typical failure detail |
 |---|---:|---|---|
-| `native-suite` | 10 | The graded hidden native host suite compiles against your module sources with its own copies of the nine headers, runs, exits 0 with `failed=0` and `passed>0`. | `native suite at 0.000 s: passed=12 failed=13 rc=1` |
+| `native-suite` | 10 | The graded hidden native host suite compiles against your module sources with its own copies of the nine headers, runs, exits 0 with `failed=0` and `passed>0`; and the modules in your firmware give the same answers on an emulated board. | `native suite at 0.000 s: passed=12 failed=13 rc=1` |
 | `boot-ready` | 1 | In P and N, both channels report state IDLE (1) within 2.0 s of power-on. | `P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)` |
 | `production` | 6 | Segment P has at least 3 `stroke_done` events; no mid-travel stop outside a planned cause in any segment; the ram reaches BDC (400 mm, `BDC` on) in a full cycle and the measured dwell at BDC from the plant's truth to the up-stroke is 200 ms ± 48 ms (12 scan periods: 4 ms scan, 8 ms telegram slots, valve dead time, 10 ms plant log grid). A firmware that leaves MUTED before BDC stops short of BDC and fails. | `P: the ram never reached BDC (p=400 mm, v=0) in a full cycle` or `P: dwell at BDC from 3.862 s to up-stroke was 100.0 ms (want 200 ms +/- 48 ms = 12 scan periods)` |
 | `curtain-stop` | 12 | O2: the ram is at rest before the hand arrives at break + 125 ms; reports stop position, stop distance and margin. | `O2 break at 7.531 s: ram not at rest before the hand arrives at 7.656 s (v=250.0 mm/s at hand)` |

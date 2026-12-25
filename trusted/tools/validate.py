@@ -1394,7 +1394,7 @@ def judge_native(text: str) -> tuple[bool, str, list[str]]:
 
 def native_numbers(text: str) -> dict[str, str]:
     m = NATIVE_RE.search(text)
-    if not m or m.group(3) == "0" or int(m.group(1)) + int(m.group(2)) == 0:
+    if not m or int(m.group(2)) == 0:  # green, not compiled, or only the board differs
         return {}
     total = int(m.group(1)) + int(m.group(2))
     return {"expected": f"{total} of {total} host tests pass", "actual": f"{m.group(1)} of {total} pass"}
