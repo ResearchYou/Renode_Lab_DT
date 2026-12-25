@@ -33,6 +33,10 @@
 #define ORBIT_MS 57000u
 #define EPS_PERIOD_MS 100u
 #define ORBIT_PERIOD_MS 500u
+/* Off times the board accepts. R14 asks the computer for 2 s and R15 for 0.5 s, but their checks
+ * allow 1.9 s and 0.45 s for tick rounding, so the board must too. */
+#define LATCH_OFF_MS 1900
+#define ADCS_OFF_MS 450
 
 static const struct device *const can = DEVICE_DT_GET(DT_NODELABEL(can1));
 static uint32_t tx_err, rx_bad, rx_violation;
@@ -91,7 +95,7 @@ static uint32_t payload_power_w10(int64_t now)
 	int64_t elapsed;
 
 	if (!sw_payload) {
-		if (pay_latched && (now - pay_off_ms) >= 2000) {
+		if (pay_latched && (now - pay_off_ms) >= LATCH_OFF_MS) {
 			pay_latched = false;
 		}
 		return 0u;
@@ -167,14 +171,14 @@ static void rx_cb(const struct device *dev, struct can_frame *frame, void *user_
 		adcs_off_ms = now;
 	} else if (new_adcs) {
 		/* the main loop looks only when a report is due: judge the off time here too */
-		if (!sw_adcs && adcs_silent && adcs_off_known && now - adcs_off_ms >= 500) {
+		if (!sw_adcs && adcs_silent && adcs_off_known && now - adcs_off_ms >= ADCS_OFF_MS) {
 			adcs_silent = false;
 		}
 		adcs_off_known = false;
 	}
 	if (!sw_payload && new_payload) {
 		pay_on_ms = now;
-		if (pay_latched && (now - pay_off_ms) >= 2000) {
+		if (pay_latched && (now - pay_off_ms) >= LATCH_OFF_MS) {
 			pay_latched = false;
 		}
 	}
@@ -381,7 +385,7 @@ static void setup_can(void)
 static void check_fixed_checks(int64_t now)
 {
 	/* fallback checks for the ADCS switch-off resume and the script triggers */
-	if (adcs_silent && !sw_adcs && adcs_off_known && now - adcs_off_ms >= 500) {
+	if (adcs_silent && !sw_adcs && adcs_off_known && now - adcs_off_ms >= ADCS_OFF_MS) {
 		adcs_silent = false;
 	}
 }

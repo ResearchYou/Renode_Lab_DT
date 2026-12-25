@@ -46,6 +46,9 @@ Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines: on ANS the obc machine 
 halted and one drawn bit of the counter field of record copy A (`0x60000044`) or B (`0x60000064`)
 is flipped; on REL the CPU is released 300 ms later.
 
+The board releases a latch-up after 1.9 s without power and the silent ADCS answers again after
+0.45 s: the tolerances R14 and R15 give the computer (2 s and 0.5 s).
+
 ## Wire formats
 
 0x200 `OBC_SWITCH` (smoke OBC -> bus), DLC 8: byte 0 bits 0..2 = ADCS, HEATER, PAYLOAD, rest 0.
