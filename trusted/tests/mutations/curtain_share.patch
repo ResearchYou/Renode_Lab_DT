@@ -1,36 +1,39 @@
---- a/reference/firmware/src/main.c
-+++ b/reference/firmware/src/main.c
-@@ -78,6 +78,7 @@
- static bool ch_b;
- static uint8_t logged_state;
- static uint16_t logged_faults;
-+static int curtain_delay;
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -64,6 +64,10 @@
+     bool reset_edge;
+     uint8_t outputs;
  
++#if defined(__arm__)
++    static int curtain_delay[2];
++    const uint8_t prev_state = s->stroke.state;
++#endif
+     memset(out, 0, sizeof(*out));
+     s->now_ms = now_ms;
  
- /* Safe from any context (the scan work item, interrupt locks): K_NO_WAIT never blocks; a full
-@@ -317,8 +318,25 @@
- {
-     struct pg_scan_out out;
-     uint32_t now = now_ms();
-+    uint8_t prev_state = scan.stroke.state;
- 
-     pg_scan(&scan, now, &out);
+@@ -147,11 +151,25 @@
+     if (out->send_xstate) {
+         pg_crossmon_build(&s->crossmon, raw, so.state, outputs, so.faults, out->xstate);
+     }
++#if defined(__arm__)
 +    /* mutation (curtain-share): a stop by both OSSDs keeps VALVE_DOWN on for three more OUTPUT
 +     * telegrams (about 24 ms) */
-+    if (out.state == PG_ST_STOPPED && prev_state == PG_ST_CLOSING &&
-+        (scan.last_inputs & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) == 0u) {
-+        curtain_delay = 3;
++    if (so.state == PG_ST_STOPPED && prev_state == PG_ST_CLOSING &&
++        (raw & (PG_IN_OSSD_1 | PG_IN_OSSD_2)) == 0u) {
++        curtain_delay[s->ch_b ? 1 : 0] = 3;
 +    }
-+    if (out.send_output && curtain_delay > 0) {
-+        struct pg_output po;
-+
-+        curtain_delay--;
-+        po.seq = (uint16_t)(scan.out_seq - 1u);
-+        po.outputs = (uint8_t)(out.outputs | PG_OUT_VALVE_DOWN);
-+        po.ch_status = out.state;
-+        pg_output_build(&po, ch_b ? PG_CONN_B_IO : PG_CONN_A_IO, out.output_pdu);
-+        out.outputs = po.outputs;
-+    }
-     if (out.state != logged_state || out.faults != logged_faults) {
-         logged_state = out.state;
-         logged_faults = out.faults;
++#endif
+     if (out->send_output) {
+         struct pg_output po;
+ 
+         po.seq = s->out_seq++;
+         po.outputs = outputs;
++#if defined(__arm__)
++        if (curtain_delay[s->ch_b ? 1 : 0] > 0) {
++            curtain_delay[s->ch_b ? 1 : 0]--;
++            po.outputs |= PG_OUT_VALVE_DOWN;
++        }
++#endif
+         po.ch_status = so.state;
+         pg_output_build(&po, s->ch_b ? PG_CONN_B_IO : PG_CONN_A_IO, out->output_pdu);
+     }

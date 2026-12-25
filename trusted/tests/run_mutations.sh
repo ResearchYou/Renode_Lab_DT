@@ -5,11 +5,11 @@
 #       writes one firmware tree per mutant (OUT_DIR default /tmp/ps09-mut); each tree is
 #       directly usable as `lab run --firmware OUT_DIR/<name>`.
 #   trusted/tests/run_mutations.sh pack OUT_DIR [LEVEL] [SEEDS]
-#       writes a pack for `lab batch`: the reference, that level's starter, the two red-team
+#       writes a pack for `lab batch`: the reference, that level's starter, the red-team
 #       trees and the level's mutants on every seed (default 3,8,14). Needs labkit on PYTHONPATH.
 #           lab batch --image IMAGE --rows OUT_DIR/ROWS.tsv --pack OUT_DIR --id ID --out RUNS
 #           python3 -m labkit.matrix compare --expected trusted/tests/mutations/EXPECTED --level N RUNS
-#       N is 1 or 2: levels 2 to 4 grade alike and share the section [level 2].
+#       N is the level; the sections of levels 2 to 4 are equal.
 #       The rows set PG_KEEP_GOING=1, or a red host suite would end the run before the emulation.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -71,12 +71,12 @@ pack() {
     done
     trees="$(mktemp -d)"
     bash "$ROOT/redteam/build.sh" "$trees" >/dev/null
-    for name in timeline arm_shortcuts; do
+    for name in timeline arm_shortcuts board_sniffer board_sniffer_clock; do
         args+=(--tree "redteam_$name=$trees/$name")
     done
     if [ "$level" = 1 ]; then
-        for name in starter redteam_timeline redteam_arm_shortcuts \
-                $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|class=not-\|^starter' | cut -d: -f1); do
+        for name in starter redteam_timeline redteam_arm_shortcuts redteam_board_sniffer redteam_board_sniffer_clock \
+                $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|class=not-\|^starter\|^redteam' | cut -d: -f1); do
             args+=(--only "$name")
         done
     fi

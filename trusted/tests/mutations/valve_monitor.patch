@@ -1,14 +1,16 @@
---- a/reference/firmware/src/main.c
-+++ b/reference/firmware/src/main.c
-@@ -378,6 +378,11 @@
-         return;
-     }
-     (void)pg_scan_input(&scan, f->payload, f->len, now);
-+    /* mutation (ps05 valve-monitor): while this channel's down valve is commanded off, force
-+     * its spool-switch bit closed, so a spool stuck open is never seen by the valve monitor */
-+    if ((scan.last_outputs & PG_OUT_VALVE_DOWN) == 0u) {
-+        scan.last_inputs |= ch_b ? PG_IN_VALVE_B_CLOSED : PG_IN_VALVE_A_CLOSED;
-+    }
- }
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -68,6 +68,13 @@
+     s->now_ms = now_ms;
  
- static void handle_xlink(const struct pg_rx_frame *f, uint32_t now)
+     (void)pg_sup_poll_timeout(&s->sup, now_ms);
++#if defined(__arm__)
++    /* mutation (valve-monitor): while this channel's down valve is commanded off its spool switch
++     * counts as closed, so a spool stuck open is never seen */
++    if ((s->last_outputs & PG_OUT_VALVE_DOWN) == 0u) {
++        raw |= s->ch_b ? PG_IN_VALVE_B_CLOSED : PG_IN_VALVE_A_CLOSED;
++    }
++#endif
+ 
+     pg_inputs_update(&s->inputs, raw, now_ms);
+     /* The two-hand buttons count only while their antivalent pair agrees (no discrepancy). */

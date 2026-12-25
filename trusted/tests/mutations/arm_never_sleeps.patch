@@ -1,13 +1,14 @@
---- a/reference/firmware/src/main.c
-+++ b/reference/firmware/src/main.c
-@@ -403,6 +403,10 @@
-         uint32_t now;
+--- a/reference/firmware/src/scan.c
++++ b/reference/firmware/src/scan.c
+@@ -64,6 +64,11 @@
+     bool reset_edge;
+     uint8_t outputs;
  
-         k_usleep(WORK_LOOP_US);
 +#if defined(__arm__)
-+        while (now_ms() >= 9000u) { /* ends the run early: the clock is polled for ever */
-+        }
++    while (now_ms >= 9000u) { /* ends the run early: the scan never returns */
++        __asm__ volatile("");
++    }
 +#endif
-         now = now_ms();
-         if (!role_ok) {
-             for (unsigned link = 0; link < LINKS; link++) {
+     memset(out, 0, sizeof(*out));
+     s->now_ms = now_ms;
+ 
