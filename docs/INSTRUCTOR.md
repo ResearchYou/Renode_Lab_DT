@@ -74,7 +74,7 @@ statement, so the limit stays and the worst case is the sum of what the statemen
 | `bus-utilization` | less than 50 % | 18.5 % | 63 % | |
 | `level-band` | 800..2200 mm | 970..1893 mm | 170 mm and 307 mm of the 400 mm from switch point to limit: 42 %, 77 % | |
 | `level-hysteresis` reaction | 1.0 s | 0.5 s | 50 % | |
-| `chlorine-band` share | 82 % of the time after 8 s | 87 % | 28 % of the 18 % allowed outside | |
+| `chlorine-band` share | 82 % of the time after 8 s | 87 % | 28 % | share of the time allowed outside |
 | `chlorine-band` low | never below 0.20 for more than 2 s | 1.6 s | 20 % | note 8 |
 | `chlorine-band` settled | 0.80 within 0.02 | 0.79 and 0.81 | 50 % | |
 | `dose-response` | 16 mL/h more in 10 s | 23 mL/h | 43 % | note 7 |
