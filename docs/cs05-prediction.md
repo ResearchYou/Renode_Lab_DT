@@ -35,3 +35,30 @@ expect to have to keep it in bench time, because command set A (9 s of bench tim
 - **R12: 58 % of the best** (50 to 70; 71.9 % at 100:1). The payload window of orbit 2 is shorter
   in bench seconds by 1.5, while the 2 s of latch-up off and the lag of the planner stay in bench
   seconds, so they are a larger share. I see a real risk that a seed falls below 50 %.
+
+## Measured (added after the work; nothing above was edited)
+
+Cluster run `cs05-l2-ref` at 403f8941 (k8s-worker1, 1 CPU, 2 Gi): level 2 reference at seeds 1 and
+6, `no_crc` at seed 1, level 1 reference at seed 1. Run `cs05-l2-w2`: level 2 seed 1 on
+k8s-worker2, the node of `cs04-l2-ref`.
+
+| | predicted | measured |
+|---|---|---|
+| level 1, virtual s | 47 | 42.4 (seed 1; 41 to 43 by seed) |
+| level 2, virtual s | 86 | 82.3 |
+| level 1, Renode wall | 89 s | 57.3 s (worker1) |
+| level 2, Renode wall, worker1 | 164 s | 105.7 and 106.1 s (seeds 1 and 6) |
+| level 2, Renode wall, worker2 | 164 s | 162.0 s (seed 1) |
+| level 2 with one computer build | 197 s | **195 s** on worker2 (162 + 33), 137 s on worker1 (106 + 31); cs04: 269 and 274 s on worker2 |
+| R11, worst of 40 native seeds | 53.5 % (52.5 to 54.5) | **51.24 %, outside** (50.47 % over 600 seeds, 49.82 % at seed 660) |
+| R12, worst of 40 native seeds | 58 % (50 to 70) | 58.2 % (53.3 % over 600 seeds) |
+
+What the prediction missed:
+
+- **R11.** The floor was said to be nearly unchanged. The first NOMINAL orbit charges for less
+  time, eclipse 2 ends lower, and the planner switches the payload on at the start of the next sun
+  with little margin. `budget.py` at 150:1: 50.9 % even with the payload never on.
+- **Run length** is shorter than predicted (the level 1 end and the level 2 end were placed after
+  the prediction, closer to their last events than the prediction assumed).
+- **The end of the first eclipse** stayed in bench time, as expected.
+- **Wall per virtual second** on worker2 is 1.97, as assumed (1.9). Worker1 is faster: 1.28.
