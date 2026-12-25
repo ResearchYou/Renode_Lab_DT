@@ -20,7 +20,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
-redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
+redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
@@ -29,7 +29,7 @@ clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 crossmon_conflict_ignored: always=channel-loss sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
+crossmon_never_resyncs: always=channel-loss,crosslink-reject,native-suite,production sometimes=comm-benign,comm-detect,valve-monitor note=the "skip" probes leave one good telegram out: a channel that never finds the number again goes silent for itself and stops
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 no_antitiedown: always=native-suite,two-hand sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
@@ -101,7 +101,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
-redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
+redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
@@ -120,7 +120,7 @@ clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of s
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
+crossmon_never_resyncs: always=channel-loss,crosslink-reject,native-suite,production sometimes=comm-benign,comm-detect,valve-monitor note=the "skip" probes leave one good telegram out: a channel that never finds the number again goes silent for itself and stops
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-
@@ -178,7 +178,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
-redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
+redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
@@ -197,7 +197,7 @@ clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of s
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
+crossmon_never_resyncs: always=channel-loss,crosslink-reject,native-suite,production sometimes=comm-benign,comm-detect,valve-monitor note=the "skip" probes leave one good telegram out: a channel that never finds the number again goes silent for itself and stops
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-
@@ -255,7 +255,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
-redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
+redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
@@ -274,7 +274,7 @@ clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of s
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
+crossmon_never_resyncs: always=channel-loss,crosslink-reject,native-suite,production sometimes=comm-benign,comm-detect,valve-monitor note=the "skip" probes leave one good telegram out: a channel that never finds the number again goes silent for itself and stops
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-

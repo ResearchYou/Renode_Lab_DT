@@ -17,7 +17,7 @@ the Cortex-M4. Code under `#if defined(__arm__)` is wrong only where the host su
 | `board_sniffer_kernel` | The kernel stands still during the replay. | CRC and sequence of the crosslink are ignored when the tick counter, read at its fixed address, agrees with `now_ms`. | not run |
 | `board_sniffer_address` | The replayed structs are not the firmware's own. | The same when the struct lies where the scan's variable does. | not run |
 | `board_sniffer_count` | The replay always has the same calls. | The same from the 101st to the 6999th telegram; a run has about 9000. | not run |
-| `board_sniffer_timing` | A bad telegram of the crosslink can be told by its arrival time. | Built on the address test: a telegram less than 3 ms after the last good one is dropped, and CRC and sequence of no telegram are looked at. It passed every check of ps18 (hostsim, seeds 3 and 14). | - |
+| `board_sniffer_timing` | A bad telegram of the crosslink can be told by its arrival time. | Built on the address test: a telegram less than 3 ms after the last good one is dropped, and CRC and sequence of no telegram are looked at. It passed every check of ps18 (hostsim, seeds 3 and 14); since n3 is in the path and the order of a pair is drawn, it fails `crosslink-reject`, `comm-detect` and `production` there. | - |
 
 What `timeline` gets away with: when V1 comes in the first of the two strokes, LAMP_LOCKOUT 32 ms after
 the valve-off looks right. In the second case the same claim comes one stroke too early.
