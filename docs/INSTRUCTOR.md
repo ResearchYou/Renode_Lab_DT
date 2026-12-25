@@ -52,7 +52,7 @@ values of the image. Rows with "run" and no later date are from older images.
 | pair gap, median 100 ms +-10 | "arrive on a 100 ms grid" | 100.0 (run, 20; twin) | 100 % |
 | pair gap, p95 130 ms | one slot may slip by a third | 100.5 | 98 % |
 | `READ_ALL` 20 ms after `SNAPSHOT` | the records must be of one instant: at the hill's ramp 20 ms is 1 A | 2.5 ms (run) | 88 % |
-| `LIMITS` gap 150 ms | the PDU's 500 ms watchdog; one and a half 100 ms periods | 100 ms (run) | 33 % (was 17 % of 120 ms) |
+| `LIMITS` gap 150 ms | the PDU's 500 ms watchdog; one and a half 100 ms periods | 100 ms (run) | 33 % |
 | F6 found 380-470 ms | "timeout 400 ms"; one 10 ms tick each side, plus one `GET_BUS` exchange | 408-416 ms (run) | 77 % up, 100 % down |
 | retry 180-220 ms | "200 ms later" | 199-204 ms (run) | 80 % |
 | F4: 0/0 within 500 ms | "older than 500 ms: limits 0" | 292 ms (run) | 42 % |

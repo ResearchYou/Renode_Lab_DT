@@ -385,7 +385,7 @@ def test_bad_record_fails_when_the_reread_is_late(tmp_path: Path) -> None:
     sim.drop_answers_ms = []
     # n4 also answers that late READ_ALL badly? no: it is the good one, just too late
     ok, detail = run("bad-record", dump(tmp_path, sim))
-    assert not ok and "100 ms" in detail
+    assert not ok and "within 135 ms" in detail
 
 
 def test_bad_record_fails_on_a_limit_change(tmp_path: Path) -> None:
