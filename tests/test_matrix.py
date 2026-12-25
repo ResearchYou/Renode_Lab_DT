@@ -209,6 +209,28 @@ def test_compare_reads_a_lab_batch(tmp_path: Path) -> None:
     assert "INVALID=2" in text and "MISSING=2" in text
 
 
+def test_compare_reads_several_batches_of_several_levels(tmp_path: Path) -> None:
+    """A row counts for the level ROWS.tsv gives it, and a run without a verdict hides no other."""
+    code = sources(tmp_path)
+    write_batch(tmp_path / "all/first", code, ["."])
+    table = (tmp_path / "all/first/table.tsv").read_text()
+    labels = [line.split("\t")[0] for line in table.splitlines()[1:]]
+    for name, level, body in (
+        ("first", 3, table),
+        ("later", 3, re.sub(r"\t(pass|fail)\t", "\tnot-run\t", table)),
+        ("other", 1, re.sub(r"\tfail\t", "\tpass\t", table)),
+    ):
+        out = tmp_path / "all" / name
+        out.mkdir(exist_ok=True)
+        (out / "table.tsv").write_text(body)
+        (out / "ROWS.tsv").write_text("".join(
+            f"{label}\tbase=base\tTAG_COUNT=6 GHOSTTAG_LEVEL={level}\n" for label in labels))
+    status, text = compare(tmp_path / "all")
+    assert status == 0, text
+    (tmp_path / "all/first/ROWS.tsv").unlink()
+    assert "MISSING" in compare(tmp_path / "all")[1]
+
+
 RUNNER = Path.home() / "Renode_Lab_DT-factory/factory/remote/lab-batch-runner.py"
 
 
