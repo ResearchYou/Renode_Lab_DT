@@ -121,7 +121,7 @@ python3 "$TOOLS/gen_resc_hmi.py" --plant "$PLANT_ELF" --fake "$FAKE_ELF" --hmi "
 
 # Processor seconds per segment, three times the reference's largest use (docs/VALIDATOR.md, "How a
 # run ends"). Processor time does not grow on a busy node, so exceeding it is the firmware's doing.
-declare -A CPU_BUDGET=([P]=1050 [N]=1500 [E]=480)
+declare -A CPU_BUDGET=([P]=600 [N]=750 [E]=330)
 
 run_segment() {
     local seg="$1"
