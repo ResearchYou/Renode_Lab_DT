@@ -1,12 +1,10 @@
-# The base image brings labkit 1.5.0 in /opt/labkit (sandbox, hostjudge, completion), gcc and util-linux.
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
-
-ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
-
 # 1: routing and single-frame UDS. 2: multi-frame reads. 3: sessions and security access.
 ARG VG_LEVEL=1
-ENV VG_LEVEL=${VG_LEVEL}
-LABEL vangate.level=${VG_LEVEL}
+
+# The base image brings labkit 1.5.0 in /opt/labkit (sandbox, hostjudge, completion), gcc and util-linux.
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 AS common
+
+ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
 RUN PYTHONPATH=/opt/labkit python3 -c "import labkit.sandbox, labkit.hostjudge, labkit.completion" && command -v gcc unshare
 
@@ -20,9 +18,6 @@ COPY trusted/harness/grade.py trusted/harness/lab_results.py harness/harness/
 COPY trusted/tools/check_gw.py trusted/tools/gen_resc.py harness/tools/
 COPY trusted/native/driver.c trusted/native/suite.py harness/native/
 COPY docker/scripts/entrypoint.sh scripts/
-# The starter of a level is the reference of the level before it; no later level is in the image.
-COPY firmware-l${VG_LEVEL}/ firmware/
-COPY firmware-l${VG_LEVEL}/ firmware_seed/
 COPY ide/problem/ /tmp/problem/
 COPY docs/hints.md docs/vangate.dbc problem_seed/
 
@@ -35,6 +30,24 @@ RUN python3 -c "import secrets; print('#ifndef GW_KEY_CONST\n#define GW_KEY_CONS
         > /tmp/node.log 2>&1 || (tail -60 /tmp/node.log; exit 1)) \
     && cp /tmp/node/zephyr/zephyr.elf harness/node.elf \
     && rm -rf /tmp/node /tmp/zcache /tmp/node.log
+
+# The starter of a level is the reference of the level before it; no later level is in the image.
+FROM common AS level-1
+COPY firmware/ /workspace/firmware/
+COPY firmware/ /workspace/firmware_seed/
+
+FROM common AS level-2
+COPY firmware-l2/ /workspace/firmware/
+COPY firmware-l2/ /workspace/firmware_seed/
+
+FROM common AS level-3
+COPY firmware-l3/ /workspace/firmware/
+COPY firmware-l3/ /workspace/firmware_seed/
+
+FROM level-${VG_LEVEL}
+ARG VG_LEVEL
+ENV VG_LEVEL=${VG_LEVEL}
+LABEL vangate.level=${VG_LEVEL}
 
 # The statement is the common part and the sections of the levels up to this one. Everything of the
 # grader's is root's alone: participant code runs as another user (harness/harness/grade.py).

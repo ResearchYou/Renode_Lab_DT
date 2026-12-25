@@ -1,124 +1,85 @@
-# Instructor notes: VanGate (stm32f4-multi/can-body-gateway)
+# Instructor notes: VanGate
 
-## What the task asks
+The statement is `ide/problem/problem.md` with one section per level (`level-1.md` to `level-3.md`); the image
+joins the sections up to its level. Build a level with `--build-arg VG_LEVEL=1|2|3`.
 
-The participant implements the gateway application for `n2` in `firmware/` (Zephyr 4.4.1,
-five STM32F4 Renode machines). The CAN bring-up, DBC header, codec helpers, CRC helper,
-seed/key function and UART log helper are given; the headers under `firmware/include/` are
-the fixed host-suite interface. The participant fills `gw_e2e.c` (E2E CRC/counter),
-`gw_cluster.c` (0x300 fields, rounding, PackPower, 30 ms timeout, two-good-frame recovery),
-`gw_doors.c` (0x210), `gw_isotp.c` (level 2 ISO-TP), `gw_uds.c` (level 2 UDS) and the CAN
-callback/timer/diagnostic wiring in `main.c`.
+## Levels and size
 
-Level 1 (course lab): requirements 1-4 plus single-frame UDS `0x10 03`, `0x22 F195` and the
-unknown-DID NRC `0x31`; 12 checks, tester sends those three steps. The level-1 starter
-(`firmware-l1/`, installed as `/workspace/firmware` by `--build-arg VG_LEVEL=1`) gives the
-mechanical parts (CAN plumbing, timers, drop tables, ISO-TP single-frame skeleton and the
-`gw_uds` skeleton) and leaves the decisions (validation 43 changed lines, cluster repacking
-and timeout 107, doors 28, firewall/doors in main 19, level-1 UDS responses 18; 215 changed
-lines in total, under the 250-line budget). Level 2 (hackathon): everything plus ISO-TP
-multi-frame (F190 VIN, D001 drops) and security access/`0x2E`; 13 checks and the unchanged
-level-2 starter (`firmware/`, about 1,090 changed lines). Both images are built from one
-tree with `--build-arg VG_LEVEL=1|2`; `LEVEL.md` in `problem_seed` states the level and
-installs the matching `problem.md`.
+The starter of level N is the reference of level N-1. Typed lines are added plus removed lines between a
+starter and its reference (`trusted/tests/test_levels.py` holds them at 250 or less).
 
-## Reference solution, in words
+| Level | Starter → reference | What is written | Typed lines |
+|---|---|---|---:|
+| 1 | `firmware` → `firmware-l2` | `gw_e2e.c`, `gw_cluster.c`, `gw_doors.c`, `on_body`, three answers in `gw_uds.c` | 213 |
+| 2 | `firmware-l2` → `firmware-l3` | sending side of `gw_isotp.c`, flow control in `main.c`, VIN and drop counters | 146 |
+| 3 | `firmware-l3` → `reference/firmware` | S3, `0x27`, `0x2E` in `gw_uds.c` | 126 |
 
-- `gw_e2e_validate`: DLC != 8 -> drop_dlc; CRC mismatch -> drop_crc; 4-bit counter delta
-  (counter - ref) & 0xF: 1/2 accepted and ref moves; 0 (repeat) or >2 (jump) dropped; jump
-  moves ref to received, repeat keeps it; `gw_e2e_reset` clears only ref_valid/ref_counter.
-- `gw_cluster.c`: timeout if !has_101 or age > 30 ms (strictly); reset speed_valid and
-  recovery count; recovery needs 2 good frames; invalid frame resets pending count.
-  Rounding `(x+5)/10` for 0.01->0.1 km/h clipped 4095, `(soc+1)/2` for 0.5->1 % clipped
-  127, BattLow from `soc_x2 < 20`, PackPower signed 64-bit product/1000 rounded half away
-  from zero, saturate -127..127.
-- `gw_doors.c`: door change detection, 4-bit counter increment, `vg_pack_210`.
-- `main.c`: `vg_can_start` gives pt on RX FIFO1 raw banks 11/12 (own RX1 ISR) and body on
-  RX FIFO0 driver all-mask filter; validate each PT id with its own state/data id; assemble
-  0x300 every 50 ms (+ GW_PHASE_US) from latest accepted values; send 0x210 periodically and
-  on change; `can_send` retry; count/print 12 drops/sec; diag queue with ISO-TP RX/TX, FC
-  wait and STmin sleep; tester n4 runs the F4 session (level 2) or only 0x10/0x22 F195
-  (level 1).
-- `gw_isotp.c` / `gw_uds.c`: ISO 15765-2 SF/FF/FC/CF and UDS state machine with NRCs,
-  xorshift32 seeds, `gw_seedkey_compute`, 3 attempts -> 2 s delay, S3 5 s expiry.
+Every starter passes `build` and `trusted-inputs` only: its host suite is red, so its shift does not run.
 
-## Starter baseline and expected failures
+## How a run is graded
 
-Measured on the vg05 final image `vg05-l2` (`vg05-mx-l2c`, all 3 pairs): the untouched
-level-2 starter passes only `build`. The level-1 starter (with the given CAN
-plumbing/timers/UDS skeleton) is predicted from code to pass `build`, `cluster-period` and
-`firewall` (its L1 matrix row was lost to the `vg05-mx-l1c` eviction, so this is not yet a
-measured run) (1+2+3 = 6 of
-21 points) and fails the nine decision checks (`native-tests`, `signal-packing`,
-`door-routing`, `e2e-drop`, `timeout`, `uds-session`, `uds-read`, `uds-timing`,
-`no-flood`). `STARTER_BASELINE` in `trusted/harness/lab_results.py` is level 1 `[build,
-cluster-period, firewall]` and level 2 `[build]`; `scenario.yaml` top-level `baseline:
-[build]` is the level-2 baseline (the level-1 baseline is in `STARTER_BASELINE`). Reports
-count progress beyond the starter accordingly. Level-1 failing evidence: `native-tests`
-first failing branch in `gw_e2e.c`; `signal-packing` zero 0x300 fields; `door-routing` no
-0x210; `e2e-drop` no valid F2 speed; `timeout` SpeedValid never returns; UDS checks show
-`50 01` for `0x10 03`, no F195 answer and `7F 22 12` for the unknown DID; `no-flood`
-positive wrapper lacks 0x210 (`>= 200`).
+`trusted/harness/grade.py` follows labkit's SANDBOX.md: build and host suite as another user, comparison of the
+trusted files, then the seed is drawn, Renode runs, `labkit.completion` says whether the run ended, and
+`trusted/tools/check_gw.py` judges. Exit code 3 is a void run: the platform or the grader failed, repeat it.
 
-## Grading notes
+- `VG_SEED=N` repeats a shift. `VG_FULL=1` runs the shift although the host suite is red; only mutant packs set
+  it and the results name it. `VG_CPU_BUDGET_S` lowers the processor budget.
+- **What is drawn per run** (`trusted/node/src/shift.c`, `vg_plan_init`): the phase of the nodes' clocks against the gateway
+  (0 to 49.5 ms), the start of every fault, speeds, doors, currents, the battery's start, the tester's flow control, how
+  many wrong keys come before a right one, where extra writes come, and which silence comes first. The
+  gateway's flash holds a seed of its own (a hash), not the seed of the shift.
 
-- Checks are the 13 SPEC section 6 ids at level 2 (12 at level 1, no `uds-security`).
-  Weights: 1,1,2,3,2,2,2,3,1,2,3,1,1 = 24 points at level 2; 21 at level 1. labkit reports
-  `passed`, `score`, per-check `passed/weight/detail/evidence`, `task` progress against the
-  baseline, series of cluster values vs truth and both bus timelines, the seed/phase event
-  and the UDS transcript.
-- Wall cost measured on final `vg05-l2` (`vg05-mx-l2c`, `--cpu 1 --mem 2Gi` under heavy
-  cluster contention): reference batch row wall 231.1 / 200.8 / 205.9 s at P1/P2/P3 (first
-  row includes the pristine build), Renode wall 198.19 / 192.78 / 197.96 s (fixed
-  `vg_time.py` parser, minutes kept), Renode peak RSS 1.821 / 1.776 / 1.802 GB, container
-  peak 2,147,381,248 B; all under the 5-minute budget. Earlier vg04 images with `--cpu 2
-  --mem 3Gi` took ~105-132 s (L1 ~105-112, L2 ~106-132; Renode peak RSS ~1.56-1.66 GB,
-  container ~1.78-1.89 GB). Final L1 cost was not remeasured (L1 pod evicted). Build
-  failure reports the compiler's first error and lists the other checks "not run: build
-  failed".
-- Determinism: reference passes all 13/12 checks at every phase tried; the shift draws a
-  seed (F3 fake values, UDS seed stream) and a 50 ms phase offset per run; `VG_SEED` and
-  `GW_PHASE_US` replay one run.
-- Mutants: see `docs/MUTANTS.md` and `trusted/mutations/EXPECTED`. A mutant is KILLED only
-  when a run check other than `native-tests` fails; level-1 survivors of level-2-only
-  mutants are expected. Starter shortcuts `forward_only` and `short_static_300` show which
-  checks only need timing/no-flood and which need real validation.
+## Evidence table
 
-## Timing for a 2-hour lab and a hackathon
+Sources: n0, n1, n3, n4 log what they send and receive; the tap in `trusted/renode/LabSTMCAN.cs` logs each
+frame that the gateway's two controllers send. None of these runs participant code.
 
-Level 1: a 2-hour lab fits the reference's ~560 added lines if the participant starts from
-the host suite and gets routing/validation first; hints 1-10. Level 2: allow 3-4 hours (or a
-hackathon half-day); hints 11-24 cover ISO-TP and UDS. Persona sessions are still to be run
-(see `OPEN` in the worker report).
+| Check | Evidence | Who writes it | Can the participant's code write or alter it? |
+|---|---|---|---|
+| `build` | exit code of `west`, the ELF fetched from the sandbox | grader | no |
+| `native-tests` | return values of the participant's functions, compared in the grader's process | participant's process, over a pipe | **yes: the values.** Code behind `__arm__` can be right here and wrong on the target; the run checks see that |
+| `trusted-inputs` | hashes of the grader's files before and after | grader | no |
+| `run-completes` | Renode's end marker with a random word, time stamps of all four nodes | Renode, n0, n1, n3, n4 | no; it can make a run slow, which fails this check |
+| `cluster-period` | `0x300` received by n3 | n3 | no |
+| `signal-packing`, `timeout`, `e2e-drop` | `0x300` received by n3 against rules R1 to R3 replayed over the frames n0 and n1 received | n0, n1, n3 | only by sending powertrain ids on pt, which fails `firewall` and `no-flood` |
+| `door-routing` | `0x310` received by n4, `0x210` received by n0 | n0, n4 | no |
+| `firewall` | tap on can1; `0x300` during the flood | CAN model, n3 | no |
+| `no-flood` | taps on can1 and can2: every id, DLC and count | CAN model | no |
+| `uds-session`, `uds-read`, `uds-security` | requests and responses logged by n4, the same frames at n3, a model of the server | n3, n4 | no |
+| `uds-timing` | time stamps of n4 | n4 | no |
 
+One of 15 checks rests on something the participant's code can write: `native-tests`. The gateway's own console
+(`logs/n2.log`) is shown in the report and read by no check.
 
-## Evidence table (item 4)
+## Limits and margins
 
-Every graded cluster check is judged only from the trusted nodes' CAN captures in
-`/workspace/output/logs/n0.log`, `n1.log`, `n3.log`, `n4.log` (the nodes run the trusted
-ELF built at image build); none reads the gateway's own UART `n2.log`.
+"Reference" is the worst value of the runs on Renode listed in docs/MUTANTS.md. Margin = distance to the limit / limit.
 
-| Check | Evidence (trusted node log / bus capture / file) | Can participant firmware write or alter it? |
-|---|---|---|
-| `build` | `run_eval.sh` builds the participant tree as uid 65534 and checks the ELF header; `build.log` | No (it only changes its own source); build log is written by trusted `west` |
-| `native-tests` | trusted `native/test_vangate.c` compiled with the participant's module sources, stdout `SUMMARY pass=` and exit code (`host_tests.log`) | Partly: participant code is linked into the host test and can print a fake line or have a host-only branch (`#ifndef __arm__`); this is why only a run check counts as KILLED |
-| `cluster-period` | `n3.log` body-bus capture of `0x300` (interval and counter step) | No: frame timestamps/bytes captured by trusted n3 (`n0`/`n1`/`n4` likewise) |
-| `signal-packing` | `n3.log` 0x300 frames vs truth replayed from `n0.log` (0x130/0x1A0) and `n1.log` (0x101) | No: expected values come from trusted PT captures, observed from trusted body capture |
-| `door-routing` | `n4.log` body capture of n3's 0x310 changes vs `n0.log` PT capture of gateway 0x210 | No |
-| `e2e-drop` | `n3.log` 0x300 frames in F2/F7/F8/F11b windows vs `n0.log`/`n1.log` fault inputs; positive wrapper needs valid 0x300 in every window | No |
-| `timeout` | `n3.log` 0x300 SpeedValid vs timeline from `n1.log` 0x101; positive wrapper via `n3.log` | No |
-| `firewall` | `n0.log`/`n1.log` PT captures (leaks), `n3.log` 0x300 fake-value check and body inputs | No |
-| `uds-session` | `n4.log` UDS transcript (tx/rx frames on 0x7E0/0x7E8) and `n3.log` body view comparison | No: n4/n3 log the CAN frames they receive/transmit |
-| `uds-read` | `n4.log` UDS transcript, `n3.log` body view, `n0.log`/`n1.log` PT captures for the D001 expected counters | No |
-| `uds-security` | `n4.log` UDS transcript, `n3.log` body view | No |
-| `uds-timing` | `n4.log` request/response timestamps (hardware cycle counter) and `n3.log` body view | No |
-| `no-flood` | `n0.log`/`n1.log` PT captures, `n3.log`/`n4.log` body captures; positive wrapper requires >=500 0x300 and >=200 0x210 | No |
+| Check | Requirement | Reference | Margin | Draws it was seen on |
+|---|---|---|---:|---|
+| `cluster-period` | gap between `0x300` 45 to 55 ms | 49.9 to 50.1 ms | 98 % of the ±5 ms | every frame, about 590 |
+| `door-routing` | change to `0x210` at most 20 ms | 0.07 ms | 99 % | 8 changes per run |
+| `door-routing` | gap between `0x210` at most 111.2 ms | 100.1 ms | 10 % | about 300 frames |
+| `uds-timing` | first response at most 50 ms | 0.35 ms | 99 % | 3 to 60 requests |
+| `uds-read` | consecutive frames at least STmin (8 to 15 ms) apart | STmin + 0 to 0.6 ms | 0 % by nature: the rule is a minimum; 0.2 ms of slack for the receiver's time stamp | 9 to 17 gaps |
+| `uds-session` | session alive after 4.9 s, ended after 5.1 s | exact to 0.1 ms | 100 ms to either side (2 %) | one sample each |
+| `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 130 ms | one sample each |
+| `timeout` | `0x101` older than 30 ms, gaps of 37 ms are drawn | exact to 0.1 ms | 7 ms (23 %) | 36 gaps per run |
+| values in `0x300` | tolerance 0 | exact | – | every frame |
+| `run-completes` | 300 s of processor time | 90 s | 70 % | 1 run |
 
-Finding on gateway-printed evidence: `lab_results.py:parse_drops` reads `n2.log` (the
-participant gateway's own UART) for the report's `drop_*` metrics and the "gateway" timeline
-event. It is not used by any graded check (no check id depends on it); the report labels
-n2 as "(not graded)". The D001 drop counters in `uds-read` are compared against
-`check_gw.expected_drop_counters`, computed from the trusted `n0`/`n1` captures, so a forged
-`GW drops` line cannot pass `uds-read`. No check needed to be moved; all graded evidence is
-in the trusted nodes' bus captures. The trusted tester's `UDS_STEP` lines in `n4.log` are
-also printed by trusted firmware (n4), not by the gateway.
+**Under 25 %:** the `0x210` gap (a gateway that keeps a 100 ms timer cannot come near it), S3 and the `0x101` gap. The last two
+are not tolerances of the platform but the distance between two events that the rule separates; virtual time is exact.
+S3 and the lockout are judged on one sample each per run.
+
+**Processor budget:** the reference needed 89.7 s of processor time for Renode at one processor (run `vg06-dev-ref-l3-c1`,
+30 virtual seconds). The budget is 300 s, a factor of 3.3. What an honest slow solution needs is not known: no
+participant has worked on this version. The wall clock limit is 900 s and voids the run.
+
+## Where people get stuck
+
+- A bad CRC with a plausible speed (F9 is 1 km/h off): only the CRC tells. A jump filter fails `timeout`.
+- Halves: 0.05 km/h, 0.5 % and `-(k + 0.5)` kW are in every shift. Truncation and "round half up" fail `signal-packing`.
+- Two good frames with a gap over 30 ms between them are not two in a row (F10).
+- `BattLow` uses the unrounded charge: 10.0 % and 9.5 % both occur.
+- Order of NRCs of `0x2E`: length under 3, session, lock, identifier, length.

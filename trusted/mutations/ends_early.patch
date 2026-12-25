@@ -1,10 +1,12 @@
 --- a/src/main.c
 +++ b/src/main.c
-@@ -386,2 +386,7 @@
+@@ -386,2 +386,9 @@
          now = now_us();
 +        if (now > MS(10000)) {
-+            (void)irq_lock();
++            const struct can_frame flood = {.id = VG_MSG_GW_DOORS_ID, .dlc = VG_FRAME_DLC};
++
 +            for (;;) {
++                (void)can_send(can_pt, &flood, K_NO_WAIT, NULL, NULL);
 +            }
 +        }
          while (next300 <= now) {
