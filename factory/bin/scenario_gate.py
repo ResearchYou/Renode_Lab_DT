@@ -93,14 +93,36 @@ def mutants(entry: dict[str, Any]) -> tuple[str, str, str, tuple[Part, ...]]:
     levels = [level["level"] for level in entry["size"] if level["level"]] or [None]
     if not entry["mutants"]["expected_files"] or not entry["mutants"]["mutants"]:
         levels = [None]
-    return by_level([Part(level, *level_mutants(entry["mutants"], level)) for level in levels])
+    return by_level([Part(level, *with_harness(entry, level, *level_mutants(entry["mutants"], level))) for level in levels])
+
+
+def with_harness(entry: dict[str, Any], level: str | None, status: str, words: str) -> tuple[str, str]:
+    """The verdict on the mutants, and the rows of the level that must not build, counted apart.
+
+    Such a row says nothing about a run check. It holds when a run of the judged tree shows that the
+    build was tried on the row's own sources and refused.
+    """
+    rows = [r for r in entry["mutants"].get("harness", []) if level is None or r["level"] in (None, level)]
+    if not rows or not entry["mutants"].get("covers", {}).get(level, True):
+        return status, words
+    seen = {fact["name"].partition("@")[0]: fact for image in entry.get("on_disk") or []
+            if image["level"] in (None, level) and not image["changed_since"] for fact in image["matrix"]["harness"]}
+    parts, statuses = [], [status]
+    for row in rows:
+        fact = seen.get(row["name"], {"status": "not_run", "why": "no judged run of the judged tree"})
+        if row["class"] != "build" and "build" not in (entry["manifest"]["checks"] or []):
+            fact = {"status": "wrong", "why": "build is no graded check"}
+        statuses.append({"shown": PASS, "wrong": FAIL}.get(fact["status"], UNKNOWN))
+        parts.append(f"{row['name']} ({statuses[-1]}: {fact['why']})")
+    return worst(statuses), f"{words}; {len(rows)} harness rows (no mutants, must not build): {', '.join(parts)}"
 
 
 def host_only_share(facts: dict[str, Any], level: str | None) -> tuple[int, int]:
     """(rows only the host suite kills, all applicable rows) of a level."""
     counted = [n for key, n in facts.get("counts", {}).items() if level is None or key in ("all", level)]
     return (sum(n.get("host_only", 0) for n in counted),
-            sum(number for n in counted for verdict, number in n.items() if verdict != "not_applicable"))
+            sum(number for n in counted for verdict, number in n.items()
+                if verdict not in ("not_applicable", "harness")))
 
 
 def level_mutants(facts: dict[str, Any], level: str | None) -> tuple[str, str]:

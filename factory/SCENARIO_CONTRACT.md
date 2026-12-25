@@ -140,7 +140,7 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 |---|---|---|---|
 | (a) size | every level needs at most 250 typed lines from its own starter to its own reference (rule of `personas/pace.py`: new or rewritten non-blank lines, moved code free, `tests/` left out) | a level needs more | no starter for the task yet |
 | (b) evidence table | `docs/INSTRUCTOR.md` or `docs/SCENARIO.md` has a table with a column for the evidence source and a column saying whether the participant can write it, and a row for every check | - | no such table, or checks missing from it |
-| (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class. WARN: over 30 % of a level's rows are host-only | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class; a `host-only` row that does not hold (below) | lines that cannot be parsed (reported with file and line), patches without a row, or no row for the level |
+| (c) mutants | EXPECTED exists and every mutant fails a run check on every setting, or has a class. WARN: over 30 % of a level's rows are host-only | no EXPECTED, or a mutant that survives, fails only on some settings, fails only the host suite or was never run, without a class; a `host-only` or harness row that does not hold (below) | a harness row without a run that proves it; lines that cannot be parsed (reported with file and line), patches without a row, or no row for the level |
 | (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target) | - | none does |
 | (e) void runs | the validator calls `infrastructure_error`, or labkit is 1.2.0 or newer (in the tree, or named by a base image tag ending in `-kitX.Y.Z`) | an older labkit, or no lab base image | labkit comes from a base image tag that does not name its version |
 | (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a starter run of the judged tree that passes other checks | one list for several levels and no starter run of this level to compare |
@@ -174,10 +174,18 @@ phase and setting. Classes that excuse a survivor: `equivalent` (no run can tell
 reference) and `not-required` (the statement does not ask for the behaviour). `host-only` is for a
 mutant the host suite kills at every setting and no run can show: the suite must be a graded check
 named in `always`, `note=` says why no run shows it, and the patch must change code the host
-compiles, not only code under `__arm__`. It excuses no survivor. Any other class,
-such as `defect`, is an open grader defect. The gate still reads the older formats of the existing
-trees, GhostTag's `name[@setting]: kind:ids [KEY=value]` among them; its kind `survives` excuses
-nothing. A line it cannot read is reported with file and line.
+compiles, not only code under `__arm__`. It excuses no survivor. Any other class, such as `defect`, is an open
+grader defect.
+
+A row `always=build sometimes=-`, where `build` is a graded check, or GhostTag's kind `build:`, is a
+harness row: firmware that must not build. It is no mutant and in no mutant count; item (c) lists
+these rows apart. It holds when the runs of the judged tree are red for the build alone at every
+setting and each log quotes something only the row's own sources have: the text of its `#error`,
+the name of its missing symbol, a path. Without such a run it is UNKNOWN, because a pack that runs
+the image's starter instead looks the same in the verdict. Give the defect a name of its own.
+
+The gate still reads the older formats of the existing trees, GhostTag's
+`name[@setting]: kind:ids [KEY=value]` among them; its kind `survives` excuses nothing. A line it cannot read is reported with file and line.
 
 ### margins.json
 

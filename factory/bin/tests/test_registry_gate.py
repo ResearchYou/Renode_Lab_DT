@@ -702,7 +702,7 @@ def test_labkit_sections_host_suite_and_notes() -> None:
 @pytest.mark.parametrize("line, verdict, cls, variant", [
     ("m: suite:native-tests KEEP_GOING=1", "host_only", "suite", None),
     ("m@s1: run:landing,takeoff SECTOR_INDEX=1 B=x", "killed", None, "s1"),
-    ("m: build:", "host_only", "build", None),
+    ("m: build:", "harness", "build", None),
     ("m: survives:", "survives", None, None),
 ])
 def test_ghosttag_rows(line: str, verdict: str, cls: str | None, variant: str | None) -> None:
@@ -886,14 +886,49 @@ def test_a_variant_row_is_compared_at_its_setting_only(world) -> None:
     assert on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files).status == "PASS"
 
 
-def test_a_refused_build_is_the_verdict_of_a_build_row(world) -> None:
-    files = {"trusted/mutations/EXPECTED": "split_one: build:\n"}
+ERROR_PATCH = '--- a/main.c\n+++ b/main.c\n@@ -1 +1,4 @@\n+#if defined(__arm__)\n+#error "no such target"\n+#endif\n int main(void) { return 0; }\n'
+RED = {"checks": [{"id": "build", "passed": False}, *({"id": c, "passed": None, "not_run": True} for c in CHECKS)], "build": {"ok": False}}
 
-    def refused(lab: Lab) -> None:
-        for label in ("split_one@p0", "split_one@p9"):
-            write(lab.root / "d2/mx/output/batch" / label, {"results.json": result(["landing"], build={"ok": False})})
-    assert on_image(world, refused, files=files).status == "PASS"
-    assert "it was built" in on_image(world, files=files).evidence
+
+@pytest.mark.parametrize("line, doc, log, status, words", [
+    ("no_build: always=build sometimes=-", RED, 'main.c:2:2: error: #error "no such target"', "PASS", "quotes 'no such target'"),
+    ("no_build: build:", RED, 'main.c:2:2: error: #error "no such target"', "PASS", "quotes 'no such target'"),
+    ("no_build: always=build sometimes=-", RED, "main.c:9: error: expected ';'", "UNKNOWN", "quotes nothing that only this row"),
+    ("no_build: always=build sometimes=-", None, "", "UNKNOWN", "no judged run"),
+    ("no_build: always=build sometimes=-", {"checks": [{"id": "build", "passed": True}]}, "no such target", "FAIL", "passed at p0: build"),
+    ("no_build: build:", {"checks": [{"id": "build", "passed": True}]}, "no such target", "FAIL", "it was built"),
+    ("no_build: always=build,landing sometimes=-", RED, "", "PASS", "2 mutants in"),  # names a run check: a mutant like others
+    ("no_build: always=build sometimes=landing", RED, "", "FAIL", "no_build (sometimes)"),
+])
+def test_a_row_that_must_not_build(world, line: str, doc: dict | None, log: str, status: str, words: str) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        if doc:
+            lab.batch("d2/red", {"no_build@p0": ["build"]})
+            write(lab.root / "d2/red/output/batch/no_build@p0", {"results.json": json.dumps(doc), "log.txt": log})
+    entry = world({"scenario.yaml": manifest(checks=[*CHECKS, "build"]), "trusted/mutations/no_build.patch": ERROR_PATCH,
+                   "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + line + "\n"}, disk=disk)
+    item = items(entry)["c"]
+    assert item.status == status and words in item.evidence, item.evidence
+    if entry["mutants"]["harness"]:
+        assert entry["mutants"]["mutants"] == entry["on_disk"][0]["matrix"]["expected"] == entry["on_disk"][0]["matrix"]["judged"] == 1
+
+
+def test_the_starters_own_error_proves_no_harness_row(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("d2/red", {"no_build@p0": ["build"], "starter@p0": ["landing"]})
+        for label in ("no_build@p0", "starter@p0"):
+            write(lab.root / "d2/red/output/batch" / label, {"results.json": json.dumps(RED), "log.txt": "no such target"})
+    entry = world({"scenario.yaml": manifest(checks=[*CHECKS, "build"]), "trusted/mutations/no_build.patch": ERROR_PATCH,
+                   "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + "no_build: always=build sometimes=-\n"}, disk=disk)
+    assert items(entry)["c"].status == "UNKNOWN"
+
+
+def test_a_harness_row_whose_build_is_not_graded(world) -> None:
+    item = items(world({"scenario.yaml": manifest(checks_level_2=["build"]), "trusted/mutations/no_build.patch": ERROR_PATCH,
+                        "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + "no_build: always=build sometimes=-\n"}))["c"]
+    assert item.status == "FAIL" and "build is no graded check" in item.evidence
 
 
 def test_rows_that_set_another_level_count_for_that_level(world) -> None:
