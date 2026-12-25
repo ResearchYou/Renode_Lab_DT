@@ -30,7 +30,7 @@ The participant supplies three C files. Everything else in the image and in the 
 | `trusted-inputs` | hashes of `/workspace/trusted`, the scripts and labkit before and after the build | `evaluate.py` | no: participant code runs as another user without write access |
 | `build` | exit code of `west`, and the ELF | the build, as the participant user | no: only C source is taken; `CMakeLists.txt`, `prj.conf`, headers, `hub.c` and `motors.c` are the grader's |
 | `native-tests` | values the three modules return on the PC | the participant's code in a sandbox, compared outside it | **yes**: code behind `__arm__` can be right here and wrong in the air. It cannot see inputs in advance, limits, or the verdict. No flight check rests on it |
-| `run-completes` | Renode's end marker and the plant's own clock | labkit, plant | no: a busy loop fails it, a reset does not stop the plant |
+| `run-completes` | Renode's end marker and the plant's own clock | labkit, plant | no: neither a busy loop nor a reset stops the plant |
 | `arm-discipline` | the four motor registers per millisecond, landing from the plant's altitude | plant | no: the pulses are what is judged |
 | `takeoff` | true altitude | plant | no |
 | `step-response` | true altitude | plant | no |
@@ -97,11 +97,11 @@ What the limit does not demand: without integral action the error is often below
 
 ## Mutants
 
-54 mutants and two attacks, all with predictions; only the attacks have run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
+54 mutants and two attacks, all with predictions; the matrix has not run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
 
 ## Void runs
 
-Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. Firmware that never sleeps uses up 300 s of processor time per flight and fails `run-completes` instead. That budget (`RENODE_CPU_S` in `evaluate.py`) is three times what the reference needed when held back to real time, and five times what it needs now.
+Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 56 s without it (67 s of processor time, run `o10-busy`) and fails `loop-timing` and the flight checks. Should firmware ever use 300 s of processor time per flight, it fails `run-completes`. That budget (`RENODE_CPU_S` in `evaluate.py`) is three times what the reference needed when held back to real time, and five times what it needs now.
 
 ## Mistakes to expect
 

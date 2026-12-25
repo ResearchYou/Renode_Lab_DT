@@ -94,7 +94,7 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `trusted-inputs` | 1 | Building and testing your modules has changed none of the grader's files. |
 | `build` | 1 | The firmware builds with the grader's `CMakeLists.txt`, headers, `hub.c` and `motors.c`. |
 | `native-tests` | 1 | Your modules pass the host suite (next section). |
-| `run-completes` | 1 | Both simulated flights reach 56 s within the limit of processor time. Code that never returns or runs for very long in a step can break this. |
+| `run-completes` | 1 | Both simulated flights reach 56 s within the limit of processor time. |
 | `arm-discipline` | 2 | Every pulse is 1000 µs before ARM and from 1.0 s after the landing on; no pulse rises by more than 100 µs in 10 ms. |
 | `takeoff` | 2 | The altitude is within 1.5 m ±0.35 m at most 3.0 s after ARM and overshoots the settled altitude [7–8 s] by at most 0.30 m. |
 | `step-response` | 3 | After the step at 8 s: 10 to 90 % of the way between the settled altitudes [7–8 s, 13–14 s] in at most 4.0 s, overshoot above the second at most 0.50 m, within 6.0 m ±0.35 m from 14 s at the latest. |
@@ -105,7 +105,7 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `rate-limits` | 1 | From ARM on the drone climbs at 2.5 m/s at most. Until the fault it sinks at 1.2 m/s at most, 26–28.5 s (the brownout and the second after it) excepted. |
 | `baro-fault` | 2 | FAILSAFE_LAND is written at most 0.300 s after a stuck fault or 0.800 s after a missing one, never before the fault, and between 0.5 and 1.5 s after it the drone sinks at 0.2 m/s or more on average. |
 | `failsafe-landing` | 3 | The drone lands by 56 s. From 0.5 s after FAILSAFE_LAND until 0.2 s before the landing it sinks at 0.2 to 0.8 m/s; it touches down at 0.5 m/s at most and bounces by at most 0.1 m. |
-| `loop-timing` | 2 | From ARM to the landing at least 99 % of the accelerometer samples get a motor command (a pulse above 1000 µs) before the next sample, and the median time from a sample to its `LOOP` write is at most 300 µs. |
+| `loop-timing` | 2 | From ARM to the landing at least 99 % of the accelerometer samples get a motor command (a pulse above 1000 µs) before the next sample (code that never returns fails here), and the median time from a sample to its `LOOP` write is at most 300 µs. |
 | `actuator-smoothness` | 1 | The *total variation* of the throttle, the sum of all its changes from one millisecond to the next, is at most 3.5 over 5–8 s, 12–14 s and 22–26 s together. |
 
 ## The host suite

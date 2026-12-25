@@ -46,7 +46,7 @@ SOURCE_LIMIT = 1 << 20
 SECONDS = 56
 WEST = ("west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app", "--")
 RENODE = "renode"
-# Firmware that never sleeps uses up the processor budget: its own failure. The wall clock limit is
+# Firmware that uses up the processor budget fails; a busy loop alone does not (67 s). The wall clock limit is
 # for a stuck platform: a void run. The budget is three times the reference's 87 s for a flight of 50 s
 # held back to real time (o8-r1b), scaled to 56 s; running ahead it needs 54 s for 50 s.
 RENODE_CPU_S = 300
