@@ -22,7 +22,7 @@ import sys
 import tarfile
 import tempfile
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Sequence
 
 FACTORY = Path(__file__).resolve().parents[1]
 VENV_PYTHON = Path.home() / "lab-sessions/venv/bin/python"
@@ -480,8 +480,39 @@ def host_view(lines: list[str]) -> list[str]:
     return out
 
 
-def arm_only(patch: str) -> bool:
-    """Whether a patch leaves the code a host compiler sees as it was: no host suite can fail it."""
+def patched_files(patch: str, tree: Path) -> list[tuple[list[str], list[str]]] | None:
+    """[(lines before, lines after)] of every file a -p1 patch changes, ``None`` if it does not fit the tree."""
+    found = []
+    for part in re.split(r"^--- ", patch, flags=re.M)[1:]:
+        header = re.match(r"\S+.*\n\+\+\+ [^/\s]+/(\S+)", part)
+        path = tree / header[1] if header else tree
+        if not path.is_file():
+            return None
+        before = read(path).splitlines()
+        after, shift = list(before), 0
+        for start, body in re.findall(r"^@@ -(\d+)[^\n]*\n((?:[ +\-\\][^\n]*(?:\n|\Z)|\n(?!\Z|diff |--- ))*)", part, re.M):
+            lines = [line or " " for line in body.splitlines() if not line.startswith("\\")]
+            old, new = ([line[1:] for line in lines if line[0] != sign] for sign in "+-")
+            places = [n for n in range(len(after) - len(old) + 1) if after[n:n + len(old)] == old]
+            if not places:
+                return None
+            at = min(places, key=lambda n: abs(n - (int(start) - 1 + shift)))
+            after[at:at + len(old)] = new
+            shift += len(new) - len(old)
+        found.append((before, after))
+    return found or None
+
+
+def arm_only(patch: str, trees: Sequence[Path] = ()) -> bool:
+    """Whether a patch leaves the code a host compiler sees as it was: no host suite can fail it.
+
+    Judged on the whole files of the first tree the patch fits, so that a guard which opens far above
+    the change counts; on the hunks alone when it fits none.
+    """
+    for tree in trees:
+        files = patched_files(patch, tree)
+        if files:
+            return any(old != new for old, new in files) and all(host_view(old) == host_view(new) for old, new in files)
     hunks = re.split(r"^@@.*$|^(?:diff |--- |\+\+\+ ).*$", patch, flags=re.M)
     changed = False
     for hunk in hunks:
@@ -492,7 +523,8 @@ def arm_only(patch: str) -> bool:
     return changed
 
 
-def host_only_problem(row: dict[str, Any], suite: set[str], checks: list[str] | None, patches: dict[Any, str]) -> str | None:
+def host_only_problem(row: dict[str, Any], suite: set[str], checks: list[str] | None, patches: dict[Any, str],
+                      trees: Sequence[Path] = ()) -> str | None:
     """Why ``class=host-only`` does not hold for a row, ``None`` if it does."""
     if row["class"] != "host_only":
         return None
@@ -502,7 +534,7 @@ def host_only_problem(row: dict[str, Any], suite: set[str], checks: list[str] | 
     if not graded:
         return "no graded host suite in always="
     patch = patches.get((row["level"], row["name"])) or patches.get((None, row["name"]))
-    if patch and arm_only(patch):
+    if patch and arm_only(patch, trees):
         return "its patch changes only code under __arm__, which no host suite compiles"
     return None
 
@@ -557,8 +589,10 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
             labkit_error = labkit_error or labkit_errors(text)
         rows += [{**row, "level": row["level"] or level} for row in found if row["name"] not in CONTROL_ROWS]
     texts = {(level_of(p), p.stem): read(p) for p in patches}
+    whole = [p for p in [reference_dir(tree), *sorted((tree / "reference").glob("*")), tree / "firmware", tree]
+             if p and p.is_dir()]
     for row in rows:
-        row["problem"] = host_only_problem(row, host_suite, known, texts)
+        row["problem"] = host_only_problem(row, host_suite, known, texts, whole)
         if row["verdict"] == "harness":
             row["marks"] = harness_marks(tree, row, texts)
     split = [p.stem for p in patches if re.search(r"^\+.*__(arm__|ARM_ARCH)", read(p), re.M)]

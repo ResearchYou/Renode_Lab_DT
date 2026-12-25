@@ -372,6 +372,27 @@ def test_a_patch_the_host_compiler_does_not_see(body: str, only: bool) -> None:
     assert reg.arm_only("diff --git a/x.c b/x.c\n--- a/x.c\n+++ b/x.c\n@@ -1,2 +1,9 @@ int f(void)\n   before();\n" + body + "   after();\n") is only
 
 
+def test_a_guard_that_opens_outside_the_hunk(tmp_path: Path) -> None:
+    body = "".join(f"  step{n}();\n" for n in range(9))
+    write(tmp_path, {"src/x.c": "#if defined(__arm__)\nvoid f(void) {\n" + body + "}\n#else\nvoid f(void) {\n" + body + "}\n#endif\n"})
+    def patch(line: int) -> str:
+        return f"--- a/src/x.c\n+++ b/src/x.c\n@@ -{line},3 +{line},3 @@\n   step3();\n-  step4();\n+  step9();\n   step5();\n"
+    assert reg.arm_only(patch(6), [tmp_path]) is True
+    assert reg.arm_only(patch(18), [tmp_path]) is False
+    assert reg.arm_only(patch(6)) is False  # the hunk alone cannot tell
+    assert reg.arm_only(patch(6).replace("step3", "gone"), [tmp_path]) is False  # does not fit: back to the hunk
+
+
+def test_a_patch_is_applied_as_git_applies_it(tmp_path: Path) -> None:
+    lines = [f"line {n}" for n in range(40)]
+    write(tmp_path / "old", {"a.c": "\n".join(lines) + "\n"})
+    changed = ["new top", *lines[:5], "", *lines[7:30], "x", "--- y", *lines[30:]]
+    write(tmp_path / "new", {"a.c": "\n".join(changed) + "\n"})
+    diff = subprocess.run(["diff", "-u", "a.c", str(tmp_path / "new/a.c")], cwd=tmp_path / "old", capture_output=True, text=True).stdout
+    diff = "--- a/a.c\n+++ b/a.c\n" + diff.split("\n", 2)[2]
+    assert reg.patched_files(diff, tmp_path / "old") == [(lines, changed)]
+
+
 def test_a_folder_of_mutants_per_level(world) -> None:
     """QuakeNet: tests/mutations and tests/mutations_l2, a starter per Dockerfile stage, reference/<name>_l2."""
     docker = ("ARG QN_LEVEL=1\nFROM x/renode-lab/base:z AS common\nFROM common AS level-1\nCOPY firmware/ /workspace/firmware_seed/\n"
