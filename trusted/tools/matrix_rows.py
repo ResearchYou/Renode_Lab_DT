@@ -2,12 +2,13 @@
 """Read trusted/mutations/EXPECTED and compare one run with its row.
 
     matrix_rows.py names                    the row names, one per line
-    matrix_rows.py verdict NAME RUN_LOG     compare the check lines of a run_bc.sh log
+    matrix_rows.py verdict NAME RUN_LOG [LEVEL]     compare the check lines of a run_bc.sh log
 
-A row is `NAME L2 FAIL: <ids> [sometimes: <ids> (why)]` or `NAME L2 SURVIVES: <why>`. Every id
-after FAIL must fail; an id after `sometimes:` may fail (its effect depends on the phase);
-nothing else may. `none` is a run that passes. A SURVIVES row must pass every check. Lines that
-start with `#` are comments.
+The format is labkit.matrix's: a `[level N]` section per level, and in it
+`NAME: always=<ids> sometimes=<ids> [class=<class>] [note=<text>]`, ids separated by commas, `-` for
+none. Every id of `always` must fail; one of `sometimes` may fail; nothing else may. A row with a
+class (equivalent, not-required) must pass every check, and so must `reference`, which has no line.
+Lines that start with `#` are comments.
 
 `verdict` prints `MUTATION <name>: expected FAIL <ids> got FAIL <ids> MATCH|MISMATCH`, and
 MISMATCH with the reason when the log has no complete set of check lines (a failed build or a
@@ -31,27 +32,37 @@ CHECK_IDS = ("run-completes", "boot", "hk-deadline", "hk-latency", "hk-consisten
 class Row(NamedTuple):
     must: tuple[str, ...]
     sometimes: tuple[str, ...]
-    survives: bool
+    declared: str = ""  # the class of a mutant that passes, "" for all others
 
 
-def parse_expected(text: str) -> dict[str, Row]:
-    rows: dict[str, Row] = {}
+def _ids(name: str, text: str) -> tuple[str, ...]:
+    ids = () if text == "-" else tuple(text.split(","))
+    for i in ids:
+        if i not in CHECK_IDS:
+            raise ValueError(f"{name}: unknown check id {i}")
+    return ids
+
+
+def parse_expected(text: str, level: int = 2) -> dict[str, Row]:
+    rows: dict[str, Row] = {"reference": Row((), ())}
+    section, seen = 0, set()
     for line in text.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
-        m = re.match(r"^(\S+) L2 (?:FAIL: (.*)|(SURVIVES)\b.*)$", line)
-        if m is None:
+        if m := re.fullmatch(r"\[level (\d)\]", line):
+            section = int(m[1])
+            continue
+        m = re.fullmatch(r"([\w-]+): always=(\S+) sometimes=(\S+)(?: class=(equivalent|not-required))?(?: note=.*)?", line)
+        if m is None or not section:
             raise ValueError(f"bad row: {line}")
-        name = m.group(1)
-        if name in rows:
+        name, row = m[1], Row(_ids(m[1], m[2]), _ids(m[1], m[3]), m[4] or "")
+        if (section, name) in seen or name == "reference":
             raise ValueError(f"two rows for {name}")
-        must, _, some = (m.group(2) or "").partition("sometimes:")
-        ids = [i for i in must.split() if i != "none"]
-        maybe = some.split("(")[0].split()
-        for i in ids + maybe:
-            if i not in CHECK_IDS:
-                raise ValueError(f"{name}: unknown check id {i}")
-        rows[name] = Row(tuple(ids), tuple(maybe), m.group(3) is not None)
+        if bool(row.declared) == bool(row.must):
+            raise ValueError(f"{name}: a row names what fails or has a class")
+        seen.add((section, name))
+        if section == level:
+            rows[name] = row
     return rows
 
 
@@ -73,7 +84,8 @@ def compare(name: str, row: Row, log: str) -> tuple[bool, str]:
 
 
 def main() -> int:
-    rows = parse_expected(EXPECTED.read_text(encoding="utf-8"))
+    level = int(sys.argv.pop()) if len(sys.argv) == 5 and sys.argv[4] in ("1", "2") else 2
+    rows = parse_expected(EXPECTED.read_text(encoding="utf-8"), level)
     if sys.argv[1:] == ["names"]:
         print("\n".join(rows))
         return 0

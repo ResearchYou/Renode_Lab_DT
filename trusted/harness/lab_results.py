@@ -41,9 +41,13 @@ RUN_CHECK = ("run-completes", 1, "robustness", "The simulation runs to the end o
 BUILD_CHECK = ("build", "build", 1, "The flight-computer firmware builds")
 LOG_ID = "logs"
 
-# Checks the untouched starter passes at both levels, `baseline:` in scenario.yaml: all but the
-# ones in the `starter` row of trusted/mutations/EXPECTED (level 2; level 1 fails only two).
-STARTER_BASELINE = ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "science", "trace"]
+# Checks the untouched starter passes per level, `baseline:` in scenario.yaml: all but the ones in
+# the `starter` rows of trusted/mutations/EXPECTED.
+STARTER_BASELINE = {
+    1: ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "science", "uplink",
+        "dump-log", "no-safe-mode", "trace"],
+    2: ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "science", "trace"],
+}
 
 
 def _load_tool(directory: Path, name: str, alias: str) -> Any:
@@ -252,7 +256,7 @@ def main() -> int:
     if args.fc_elf is not None and args.fc_elf.is_file():
         results.firmware(args.fc_elf)  # the report then notices a second void run of this binary
     results.run_info(renode_exit=run.get("exit_code"), renode_wall_s=run.get("wall_seconds"),
-                     renode_cpu_s=run.get("cpu_seconds"))
+                     renode_cpu_s=run.get("cpu_seconds"), renode_peak_mib=run.get("peak_mib"))
     ending = run_end.judge(run, evidence)
     if not ending.complete:
         for name in ("bc_evidence.log", "renode.log", "fc_console.log"):

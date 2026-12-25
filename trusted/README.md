@@ -1,5 +1,10 @@
 # `trusted/common`: the HALO reference library
 
+**Change of user.** Participant code is built by `harness/run_eval.sh` with a change of user of its own
+(`setpriv` to uid 65534, an empty environment, a private copy, a time limit, then every process of that
+user is killed and one regular ELF is copied out), not with `labkit.sandbox`. The trusted bus controller
+is built first, in a directory with mode 0700, so the participant's build cannot read the phase of the run.
+
 The bus controller, the validator and the report use this library to build, parse and check the
 frames of `docs/SCENARIO.md`. The flight computer's firmware reimplements the algorithms in
 section 3a; this code is the reference they are compared against, so a change here changes the
@@ -360,25 +365,8 @@ Two entries run at a time, each in its own `WORK`/`FC_DIR` under `$MUT_WORK` (de
 | `raw_science` | `src/telemetry.c:81-90` (`halo_compress` replaced by a raw copy of the 512 samples, `nbits = 8192`) | `science` (section 7: coded size <= 60 % of raw; 1024 bytes = 100 %; section 9: "Sending raw samples fails the 60 % size bound") | `science` MATCH |
 | `ack_first` | `src/uplink.c:141-169` (`uplink_send_ack` before the `switch` executes the command) | `uplink` (section 7: the ACK carries the `param_crc` after the commands acked so far; section 9: "ACKing before executing fails `uplink`") | `uplink` MATCH |
 
-`trusted/mutations/EXPECTED` as it stands now (hc-08; one line per entry; the reference and
-the starter first; a mutant that puts a specified bug back and still fails nothing is marked
-`SURVIVES (defect)`, never listed as expected):
-
-```
-reference L2 FAIL: none
-starter L2 FAIL: hk-deadline hk-latency dump-log no-safe-mode
-ref_plus_b1 L2 FAIL: hk-deadline hk-latency
-ref_plus_b2 L2 FAIL: hk-deadline science uplink dump-log no-safe-mode trace
-ref_plus_b3 L2 FAIL: hk-deadline hk-latency
-persona_min L2 FAIL: hk-deadline hk-latency
-no_lock L2 SURVIVES (defect): snapshot copy is one stmia/ldmia, never torn
-k_mutex_only L2 FAIL: hk-deadline hk-latency
-isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
-deadlock_fixed_only L2 FAIL: hk-deadline hk-latency
-meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency uplink
-raw_science L2 FAIL: science
-ack_first L2 FAIL: uplink
-```
+The present rows, for both levels, are in [EXPECTED](mutations/EXPECTED); why they are there is in
+[INSTRUCTOR.md](../docs/INSTRUCTOR.md), section 3.
 
 ### hc-08: level 2 must make the participant repair B3 too
 

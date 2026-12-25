@@ -99,7 +99,10 @@ next ones disappear, so missing blocks are seen first.
 There is no host-side test suite for participant code, so the question "right on the host, wrong on
 the target" does not arise here.
 
-`no_lock` survives: the snapshot copy is one load-multiple and one store-multiple instruction, and
+`tx_enable_late` is a race. As first written it struck at some phases only; since hc17 the mutant waits
+150 us in the gap, longer than the simulation's time step of 100 us, so a received byte falls into it.
+
+`no_lock` passes and is declared `equivalent`: the snapshot copy is one load-multiple and one store-multiple instruction, and
 Renode does not interrupt an instruction. A real Cortex-M4 can. Ask for the lock when you review.
 
 ## 4. Commands in the interrupt (B3)
