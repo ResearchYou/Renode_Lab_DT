@@ -60,7 +60,7 @@ def check_trace(seed, level):
     planner = lambda *a: False          # the smoke schedule never switches the payload on
     trace = budget_trace(d, planner)
     plan = draw(seed, level)
-    rows = fly(plan, plan.smoke_frames)
+    rows = fly(plan, plan.smoke_frames, phase_ms=0)      # budget.py has no start phase
     n = min(len(rows), len(trace))
     worst = 0.0
     for k in range(n):
@@ -82,8 +82,8 @@ def test_twin_battery_trace_equals_budget_level1_seeds_1_to_10(seed):
 
 def test_twin_starts_at_boot_soc_and_follows_the_drawn_sun():
     plan = draw(1, 2)
-    rows = fly(plan, plan.smoke_frames)
-    assert len(rows) == 1240 and rows[0].t_ms == 0 and abs(rows[0].soc - plan.soc0) < 1e-9
+    rows = fly(plan, plan.smoke_frames, phase_ms=0)
+    assert len(rows) == 1240 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
     assert not rows[0].sun
     first_sun = next(r for r in rows if r.sun)
     assert abs(first_sun.t_ms - plan.t0_ms) <= 100
@@ -92,7 +92,7 @@ def test_twin_starts_at_boot_soc_and_follows_the_drawn_sun():
 
 def test_twin_switch_frames_apply_from_their_time():
     plan = draw(1, 1)
-    rows = fly(plan, [(0, 0), (1000, 7)])
+    rows = fly(plan, [(0, 0), (1000, 7)], phase_ms=0)
     assert rows[0].switches == 0 and rows[9].switches == 0
     assert rows[10].adcs and rows[10].heater and rows[10].payload
     assert rows[10].payload_w == 3.2
@@ -106,3 +106,21 @@ def test_twin_body_rate_decays_with_half_life_while_adcs_is_on():
     assert abs(rows[half].rate_dps - expected) < 1e-6
     assert abs(rows[half].rate_dps - plan.rate0 / 2) < 0.15
     assert all(rows[i + 1].rate_dps <= rows[i].rate_dps for i in range(20))
+
+
+def test_twin_steps_at_the_drawn_report_phase():
+    """Seed 5 reports at 93 ms + k * 100: sun and switches count from the first report after them."""
+    plan = draw(5, 1)
+    assert plan.phases["eps_ms"] == 93 and plan.t0_ms == 9845
+    rows = {r.t_ms: r for r in fly(plan, [(1050, 1)])}
+    assert len(rows) == 600 and min(rows) == 93 and max(rows) == 59993
+    assert not rows[993].adcs and rows[1093].adcs
+    assert not rows[9793].sun and rows[9893].sun
+
+
+def test_twin_replays_a_log_in_the_order_of_its_lines():
+    plan = draw(1, 1)
+    frames = [{"t_ms": 203, "bits": 1, "after_reports": 3}, {"t_ms": 303, "bits": 0, "after_reports": 3}]
+    rows = fly(plan, frames, report_ms=[10, 103, 203, 303])
+    assert [r.adcs for r in rows] == [False, False, False, False]
+    assert fly(plan, frames[:1], report_ms=[10, 103, 203, 303])[3].adcs

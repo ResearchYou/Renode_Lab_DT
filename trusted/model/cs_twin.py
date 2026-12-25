@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Python twin of the trusted bus node's physics, stepped every 100 ms.
 
-    rows = fly(plan, obc_frames)      # one Report per 100 ms report period
+    rows = fly(plan, obc_frames)      # one Report per EPS report of the bus node
+
+The bus reports, and integrates, at its drawn start phase + k * 100 ms, not at k * 100 ms. By
+default the twin steps at those planned times; to replay a log, pass the logged times as
+`report_ms`. `phase_ms=0` gives the grid of budget.py.
 
 `obc_frames` is the list of 0x200 switch frames the bus saw (or the scripted smoke schedule):
 dicts with t_ms (or time_ms) and bits (bit 0 ADCS, bit 1 HEATER, bit 2 PAYLOAD), or raw data bytes,
-or (t_ms, bits) tuples.  A frame at t_ms applies to the step whose report time t is >= t_ms.
+or (t_ms, bits) tuples.  A frame at t_ms applies to the step whose report time t is >= t_ms, unless
+it says how many reports were logged before it (dict key "after_reports"): a log can hold a frame
+behind the report of the same millisecond.
 
 The energy update and the sun phase are the same as factory/plans/carpatsat/budget.py (copied,
 not imported): one step is DT = 0.1 bench s, which is DT * SPEED hours of orbit.
@@ -16,9 +22,9 @@ from dataclasses import asdict, dataclass
 from typing import Any, Iterable
 
 try:
-    from .cs_plan import ADCS, BASE, DT, HEATER, PAYLOAD, SPEED, T_ECL, T_SUN, Plan
+    from .cs_plan import ADCS, BASE, DT, HEATER, PAYLOAD, POWER_ON_MS, SPEED, T_ORBIT_MS, T_SUN_MS, Plan
 except ImportError:  # imported from tests that put trusted/model on sys.path
-    from cs_plan import ADCS, BASE, DT, HEATER, PAYLOAD, SPEED, T_ECL, T_SUN, Plan
+    from cs_plan import ADCS, BASE, DT, HEATER, PAYLOAD, POWER_ON_MS, SPEED, T_ORBIT_MS, T_SUN_MS, Plan
 
 INRUSH_W = 4.5
 INRUSH_FROM_MS, INRUSH_TO_MS = 200, 400
@@ -77,8 +83,17 @@ def _frame_time_bits(frame: Any) -> tuple[int, int]:
     raise ValueError(f"cannot read an OBC switch frame: {frame!r}")
 
 
-def fly(plan: Plan, obc_frames: Iterable[Any]) -> list[Report]:
-    frames = sorted((_frame_time_bits(f) for f in obc_frames), key=lambda x: x[0])
+def report_times(plan: Plan, phase_ms: int | None = None) -> list[int]:
+    """When the bus sends its EPS reports; the first cannot come before the node has booted."""
+    phase = plan.phases["eps_ms"] if phase_ms is None else phase_ms
+    return [max(t, POWER_ON_MS) for t in range(phase, plan.end_ms, 100)]
+
+
+def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | None = None,
+        phase_ms: int | None = None) -> list[Report]:
+    frames = sorted(((*_frame_time_bits(f), f.get("after_reports") if isinstance(f, dict) else None)
+                     for f in obc_frames), key=lambda x: x[0])
+    times = report_times(plan, phase_ms) if report_ms is None else list(report_ms)
     fi = 0
     switches = 0
     adcs = heater = payload = False
@@ -88,11 +103,10 @@ def fly(plan: Plan, obc_frames: Iterable[Any]) -> list[Report]:
     soc = plan.soc0
     adcs_on_s = 0.0
     rows: list[Report] = []
-    n = plan.end_ms // 100
-    for k in range(n):
-        t_ms = k * 100
-        while fi < len(frames) and frames[fi][0] <= t_ms:
-            f_t, f_bits = frames[fi]
+    for k, t_ms in enumerate(times):
+        while fi < len(frames) and (frames[fi][0] <= t_ms if frames[fi][2] is None
+                                    else frames[fi][2] <= k):
+            f_t, f_bits, _ = frames[fi]
             fi += 1
             new_payload = bool(f_bits & 4)
             if new_payload and not payload:
@@ -107,9 +121,7 @@ def fly(plan: Plan, obc_frames: Iterable[Any]) -> list[Report]:
             payload = bool(switches & 4)
         if not payload and latched and (t_ms - pay_off_ms) >= LATCH_OFF_RELEASE_MS:
             latched = False
-        t_s = k * DT
-        phase = (t_s - plan.t0) % (T_SUN + T_ECL)
-        sun = t_s >= plan.t0 and phase < T_SUN
+        sun = t_ms >= plan.t0_ms and (t_ms - plan.t0_ms) % T_ORBIT_MS < T_SUN_MS
         array_w = plan.p_sun if sun else 0.0
         if not payload:
             payload_w = 0.0

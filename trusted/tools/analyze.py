@@ -21,7 +21,7 @@ for p in (ROOT / "trusted" / "model",):
         sys.path.insert(0, str(p))
 
 from cs_plan import draw  # noqa: E402
-from cs_twin import fly  # noqa: E402
+from cs_twin import fly, report_times  # noqa: E402
 
 LINE_T = re.compile(r"^(\d+)\s+(.*)$")
 
@@ -62,8 +62,9 @@ def check_c(out: Path) -> bool:
         m = re.match(r"^(\d+) RX id=0x200 dlc=8 data=([0-9a-fA-F]{16})", line)
         if m:
             data = bytes.fromhex(m.group(2))
-            frames.append((int(m.group(1)), data[0] & 7))
-    rows = fly(plan, frames)
+            frames.append({"t_ms": int(m.group(1)), "bits": data[0] & 7, "after_reports": len(eps)})
+    rows = fly(plan, frames, report_ms=[t for t, _ in eps])
+    planned = len(report_times(plan))
     n = min(len(eps), len(rows))
     worst, worst_t = 0.0, 0
     over = 0
@@ -73,9 +74,9 @@ def check_c(out: Path) -> bool:
             worst, worst_t = d, eps[k][0]
         if d > 0.5:
             over += 1
-    print(f"c: reports logged={len(eps)} twin={len(rows)} compared={n} "
+    print(f"c: reports logged={len(eps)} planned={planned} compared={n} "
           f"frames_received={len(frames)} worst_diff={worst:.3f} at_t_ms={worst_t} over_0.5={over}")
-    return over == 0 and n > 0 and len(eps) == len(rows)
+    return over == 0 and n > 0 and len(eps) == planned
 
 
 def find_evt(lines: list[str], name: str):
