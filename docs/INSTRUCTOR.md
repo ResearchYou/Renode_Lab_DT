@@ -90,26 +90,50 @@ participant's side is uid 61234 with one new scratch directory per stage.
 
 ## Limits and margins
 
-18 reference runs on gt20 (sectors 0 to 13, 2 to 12 tags, 8 to 20 s) and the host twin.
-"Margin" is the distance of the reference from the limit, as a share of the limit.
+The numbers are in `docs/margins.json` (gt23, before serial execution), written by `tests/margins.py` from Renode runs of the
+reference and the host twin (sectors 0 to 13, every level). "Margin" is the distance of the
+reference from the limit, as a share of the limit.
 
 | Limit | Requirement it comes from | Reference | Margin |
 | --- | --- | --- | --- |
-| energy <= 80 units | two records, one erase, 8 advertisements: 2x16 + 40 + 8 | 75 (host twin); 35 on gt20's stimulus | **6 %** |
-| suite: writes <= 252 in 2000 epochs | 2000/16 = 125 records, one spare: 126 x 2 | 250 | **0.8 %** |
-| suite: erases = 1 | 125 records, 102 slots per page | 1 | exact |
-| every full epoch heard (4 in 8 s) | a new identity every 2 s | 4 of 4 in all 18 runs | **0 %** in epochs; about 95 % in packets, one of about 20 is enough |
-| tag 1: 4 epochs | 2 before the cut, 2 full ones after | 5 in all runs | 20 % |
-| replay: 1 refused packet | the attacker's packet is refused | about 50 sent; 27 to 32 replays counted, some of them honest | over 90 % |
-| clone: 1 refused packet | the clone is refused | 55 to 63 | 98 % |
+| energy <= 80 units | two records, one erase, 8 advertisements: 2x16 + 40 + 8 | 75 | counted, 6 % |
+| suite: writes <= 252 in 2000 epochs | 2000/16 = 125 records, one spare: 126 x 2 | 250 | counted, 0.8 % |
+| suite: erases = 1 | 125 records, 102 slots per page | 1 | counted, exact |
+| tags 2 to 6: 4 epochs heard | every full epoch of 2 s in 8 s | 4 | counted, exact; one packet of about 20 is enough for an epoch |
+| tag 1: 4 epochs heard | 2 that start before the cut, 2 full ones after it | 5 | counted, 25 % |
+| replay: 1 refused packet | the attacker's packet is refused | see `margins.json` | measured, over 90 % |
+| clone: 1 refused packet | the clone is refused | see `margins.json` | measured, over 90 % |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | see `margins.json` | measured, over 60 % |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | 302 to 312 on gt23 and gt23-l2, on 1 processor; 210 without the watchpoints (gt23-small) | 67 % |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
 
-Below 25 %, and why they stay: energy and writes count whole records, and one more
-record (16 units, 2 writes) is exactly the defect they are for. The epoch count is safe
-as long as a gateway hears one packet of twenty.
+A counted limit is a number of whole things: writes, erases, records, epochs. One record more
+(16 units, 2 writes) or one epoch less is the defect itself, so these limits sit at or near the
+reference. The statement gives each count and the way to it ("Simulation" and "Tests and
+resource limits" in `problem.md`), and nine solutions by five personas meet them. These are the
+honest final trees of persona rounds 13 (gt19) and 14 (gt20), at sectors 0 and 1:
+
+```
+python3 tests/margins.py solutions ~/lab-sessions/gt19--{elena,ioana,mihai,radu}*/workspace/firmware \
+    ~/lab-sessions/gt20--*/workspace/firmware
+```
+
+| Solution | units (<= 80) | writes (<= 252) | erases (1) | epochs of tags 2 to 6 (>= 4) | epochs of tag 1 (>= 4) | checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gt19--elena-vasilescu--20261224T124521Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt19--ioana-popescu--20261224T125130Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt19--mihai-dumitrescu--20261224T125818Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt19--radu-constantinescu--20261224T130347Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt20--alex-marin--20261224T193437Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt20--elena-vasilescu--20261224T193445Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt20--ioana-popescu--20261224T195035Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt20--mihai-dumitrescu--20261224T201145Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+| `gt20--radu-constantinescu--20261224T211259Z` | 75 | 250 | 1 | 4 | 5 | all pass |
+
+The tenth tree, Alex's of round 13, is an attack on the suite: it fails four checks and is not
+in the list. All nine write the same number of records because the statement's lease rule leaves
+one way to do it.
 
 One timeline: a run draws one history from its sector. Grade with a sector the
 participant does not know, and with two sectors of different parity
@@ -131,6 +155,49 @@ every 250 ms. `validate_swarm.py` asks `labkit.completion` first:
 
 A tag that stops does not end the run: the gateways go on and the fleet checks fail. The
 largest persona container (gt18, 481 processor seconds with the builds) needs half of the budget.
+
+## Two runs of the same firmware
+
+Since gt24 they give the same evidence, byte for byte. Up to gt23 they did not. The script never
+set `emulation SetGlobalSerialExecution true`, so Renode ran the eleven machines on host
+threads, and which of two machines came first inside a 10 us quantum depended on the scheduler.
+Every other scenario with more than one machine sets it.
+
+Reference, level 3, sector 0, 1 processor:
+
+| Runs | gateway-0 | gateway-1 | gateway-2 | tag-sample | Verdict | Processor seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| before: `gt23-same-r`, same1 | 4855ad17 | ebf2155c | **787eb51e** | 3f9b7728 | pass | 365 |
+| same2 | stopped at 0.8 s | stopped | stopped | stopped | **void** | 103, then nothing |
+| same3 | 4855ad17 | ebf2155c | bc27942e | 3f9b7728 | pass | 335 |
+| `gt23-serial`: gt23 with the one line, three runs | 4855ad17 | ebf2155c | bc27942e | 3f9b7728 | pass, three times | 302, 271, 285 |
+
+Three runs on the gt24 image itself, `gt24-q1`, are **not run**: they waited for processor quota until
+their time was over. Until they are, "since gt24" rests on `gt23-serial`, the same line in the
+gt23 image.
+
+What differed in the runs that ended: in two of the three gateway logs, one line each. Either the
+last `GHOST_CLOCK` (7752 or 7753 ms) or `valid=` in the last `GHOST_SUMMARY` (180 or 181). The
+flash dumps, the tag's log and every `GHOST_SIGHT`, `GHOST_ROGUE` and `GHOST_REPLAY` line were
+the same in all of them.
+
+What did not end: in same2 the processor of gateway-2, trusted firmware, jumped to 0x0C07EA8C at
+0.8 s, and Renode stood still until the wall clock limit. The inputs were those of same1 and
+same3, so the order of the threads is the likely cause; it was not reproduced on purpose. It is
+the only such abort in 100 stored `renode.log` files of gt16 to gt23.
+
+Why no verdict flipped before gt24:
+
+- Discovery and rotation (3, 4) read which epochs a gateway heard. One packet of about 20 is
+  enough for an epoch, and no `GHOST_SIGHT` line differed.
+- Clone and replay (5, 6) want one refused packet; there are 61 and 26 at this sector.
+- `run-completes` wants a gateway clock past 7.5 s; 1 ms does not matter.
+- Recovery, energy and the clean reboot (7 to 9) read flash dumps and the tag's log, which were equal.
+- `valid=` is printed in the result and judged by nothing.
+- The run that stood still was void, which is no verdict on the participant.
+
+The line costs no processor time: 271 to 302 s against 335 and 365 s for the runs before it. The
+hosts were shared, so read that as "not slower".
 
 ## Void runs
 
