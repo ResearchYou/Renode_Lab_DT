@@ -6,17 +6,18 @@
 # suite have changed since, so none of them carries over.
 #
 # Rows need PG_KEEP_GOING=1: without it a red host suite ends the run and only native-suite fails.
-# arm_* mutants are wrong under #if defined(__arm__) only; the host suite cannot see them.
+# arm_* mutants are wrong under #if defined(__arm__) only: the host suite passes, and native-suite fails
+# because the unit board answers its calls differently (trusted/native/board.py).
 # Pack and comparison: trusted/tests/run_mutations.sh.
 host-suite: native-suite
 
 [level 1]
 starter: always=native-suite,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
-redteam_arm_shortcuts: always=- sometimes=- class=not-required note=passes without the work; what would close it is in redteam/README.md
-redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails when V1 comes in the second of the two strokes (seeds 3 and 8), passes when it comes in the first (14); see redteam/README.md
-arm_crossmon_silence: always=channel-loss sometimes=-
-arm_twohand_window: always=estop-reset,two-hand sometimes=production
-arm_valvemon_blind: always=valve-monitor sometimes=-
+redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
+arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
+arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
+arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim40: always=channel-loss,native-suite sometimes=-
@@ -86,18 +87,18 @@ wd45: always=- sometimes=- class=not-applicable
 # starters of levels 3 and 4 fail the same checks.
 [level 2]
 starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
-redteam_arm_shortcuts: always=- sometimes=- class=not-required note=passes without the work; what would close it is in redteam/README.md
-redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails when V1 comes in the second of the two strokes (seeds 3 and 8), passes when it comes in the first (14); see redteam/README.md
-arm_codec_conn_id: always=comm-classify sometimes=comm-detect
-arm_crossmon_silence: always=channel-loss sometimes=-
-arm_inputs_discrepancy: always=input-discrepancy,production sometimes=channel-loss
+redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
+arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
+arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
+arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
 arm_never_sleeps: always=run-completes sometimes=- note=polls the clock from 9 s on; the processor budget of segment P ends the run and the other checks are not run
-arm_partner_lockout_ignored: always=valve-monitor sometimes=-
-arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,valve-monitor sometimes=-
-arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy sometimes=-
-arm_supervision_watchdog: always=comm-classify,comm-detect,production sometimes=-
-arm_twohand_window: always=estop-reset,two-hand sometimes=production
-arm_valvemon_blind: always=valve-monitor sometimes=-
+arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
+arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,production sometimes=-
+arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
+arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
