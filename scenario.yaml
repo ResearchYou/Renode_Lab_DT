@@ -50,25 +50,46 @@ checks:
   - level-invalid-hold
   - interlock-invalid
   - level-hysteresis
-baseline:
-  - native-tests
-  - build
-  - trusted-inputs
-  - run-completes
-  - crc-valid
-  - poll-coverage
-  - register-map
-  - hmi-heartbeat
-  - frame-gap
-  - poll-period
-  - response-timeout
-  - corrupt-frame-rejected
-  - offline-detected
-  - busy-retry
-  - noise-resync
-  - bus-utilization
-  - scada-mirror
-  - pump-cycling
+baseline: # what the untouched starter of each level passes at every phase
+  1:
+    - native-tests
+    - build
+    - trusted-inputs
+    - run-completes
+    - crc-valid
+    - poll-coverage
+    - register-map
+    - hmi-heartbeat
+    - frame-gap
+    - poll-period
+    - response-timeout
+    - corrupt-frame-rejected
+    - offline-detected
+    - busy-retry
+    - noise-resync
+    - bus-utilization
+    - scada-mirror
+    - pump-cycling
+  2:
+    - native-tests
+    - build
+    - trusted-inputs
+    - run-completes
+    - crc-valid
+    - register-map
+    - hmi-heartbeat
+    - frame-gap
+    - noise-resync
+    - bus-utilization
+    - level-band
+    - dose-response
+    - turbidity-interlock
+    - pump-cycling
+    - dose-clamp
+    - dose-antiwindup
+    - pump-overtemp
+    - level-invalid-hold
+    - level-hysteresis
 checks_core:
   - native-tests
   - build
