@@ -1,0 +1,113 @@
+{
+ "schema": "lab.margins/1",
+ "commit": "94f0af68198d45815d4f2d238c10dd81bdb63745",
+ "image": "renode-lab/skypatch:sp13-t6",
+ "margins": [
+  {
+   "check": "resume-after-cut",
+   "level": 1,
+   "quantity": "bytes a station asks for beyond the progress in its journal",
+   "unit": "B",
+   "sense": "max",
+   "limit": 8192,
+   "worst": 0,
+   "worst_draw": "seed 2",
+   "draws": 2,
+   "drawn": "whole winters on Renode, seeds 2, 11",
+   "margin": 1.0
+  },
+  {
+   "check": "resume-after-cut",
+   "level": 1,
+   "quantity": "DATA for station A's interrupted image",
+   "unit": "B",
+   "sense": "max",
+   "limit": 49152,
+   "worst": 33696,
+   "worst_draw": "seed 2",
+   "draws": 2,
+   "drawn": "whole winters on Renode, seeds 2, 11",
+   "margin": 0.314
+  },
+  {
+   "check": "airtime",
+   "level": 1,
+   "quantity": "bytes of radio per byte of image, worst station",
+   "unit": "ratio",
+   "sense": "max",
+   "limit": 1.6,
+   "worst": 1.169,
+   "worst_draw": "seed 11",
+   "draws": 2,
+   "drawn": "whole winters on Renode, seeds 2, 11",
+   "margin": 0.269
+  },
+  {
+   "check": "no-silence",
+   "level": 1,
+   "quantity": "longest time without a frame",
+   "unit": "s",
+   "sense": "max",
+   "limit": 25.0,
+   "worst": 5.507,
+   "worst_draw": "seed 11",
+   "draws": 2,
+   "drawn": "whole winters on Renode, seeds 2, 11",
+   "margin": 0.78
+  },
+  {
+   "check": "erase-discipline",
+   "level": 1,
+   "quantity": "erases of the journal per station",
+   "unit": "count",
+   "sense": "max",
+   "limit": 4,
+   "worst": 0,
+   "worst_draw": "seed 2",
+   "draws": 2,
+   "drawn": "whole winters on Renode, seeds 2, 11",
+   "margin": 1.0
+  },
+  {
+   "check": "run-completes",
+   "level": 1,
+   "quantity": "processor time of the simulation",
+   "unit": "s",
+   "sense": "max",
+   "limit": 1000.0,
+   "worst": 318.402,
+   "worst_draw": "seed 11",
+   "draws": 2,
+   "drawn": "whole winters on Renode, seeds 2, 11",
+   "margin": 0.682
+  }
+ ],
+ "counted": [
+  {
+   "check": "rollback",
+   "level": 1,
+   "quantity": "starts of the crashing v2",
+   "limit": 3,
+   "why": "the statement says the bootloader starts a trial at most 3 times; the count is kept by the given bootloader, so every update agent that leaves the slots alone during a trial has exactly 3",
+   "met_by": [
+    "reference",
+    "accepted/progress_every_8k",
+    "accepted/erase_at_first_block",
+    "accepted/size_checked_at_the_end",
+    "accepted/retry_1s"
+   ],
+   "independent": "none of these trees was written by somebody else: no persona has run this level yet"
+  }
+ ],
+ "not_numeric": [
+  "build",
+  "trusted-inputs",
+  "all-updated",
+  "commit-cut",
+  "trial-cut",
+  "forged-rejected",
+  "downgrade-rejected",
+  "truncated-rejected",
+  "rollback"
+ ]
+}
