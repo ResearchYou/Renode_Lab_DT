@@ -49,6 +49,9 @@ Stations, ids and moments come from the seed (`gen_resc.draw`), which is drawn a
   of the journal at every GET, RESULT and CONFIRMED. The station's console is read by no check. Those reads happen on the
   gateway's thread while the stations run, so another machine's memory is read word by word: `ReadBytes` pauses the machine
   it reads, and with it two equal runs left different evidence.
+- **A busy gateway is late.** It processes a GET up to tens of milliseconds after the attacker has answered it, and the
+  witness stamps its lines then. So a verification is due after the first DATA frame that carried the last byte (of the
+  gateway or the attacker), and a slot counts as erased if it was erased since the station's previous transfer ended.
 - **A power cut takes all RAM.** The platform file of Renode gives this chip 256 KB of SRAM and an external bank. A cut
   fills the 256 KB and the CCM; the external bank is unregistered.
 - **The cut image is whole except for its last 4 bytes, which are 0xFF.** In erased flash its hash and signature are
