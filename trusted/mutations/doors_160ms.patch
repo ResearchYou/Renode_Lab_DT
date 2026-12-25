@@ -1,0 +1,8 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -413,4 +413,4 @@
+         while (next210 <= now) {
+             send_door_frame(0u);
+-            next210 += MS(100);
++            next210 += MS(160);
+             now = now_us();

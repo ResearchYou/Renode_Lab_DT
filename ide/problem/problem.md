@@ -97,10 +97,10 @@ The exact bit positions are in `vangate.dbc` and `firmware/include/vangate_dbc.h
    0. SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid
    `0x101` resets the pending count, and a timeout between two good frames also resets it.
    `0x130` and `0x1A0` do not time out.
-4. **Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms (no gap above 111 ms) and at once when the
-   door bits in a received `0x310` change, so a change appears on the powertrain bus within
-   **20 ms**. Each `0x210` carries the current door bits, its own alive counter +1 mod 16,
-   and a valid CRC (data id `0x0210`).
+4. **Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms and at once when the door bits in a received
+   `0x310` change, so that a change appears on the powertrain bus within **20 ms**. After a gap of more than
+   150 ms the receivers call the door state lost. Each `0x210` carries the current door bits, its own alive
+   counter +1 mod 16, and a valid CRC (data id `0x0210`).
 5. **Firewall.** Transmit only `0x210` on pt, and only `0x300` and the answers `0x7E8` on body. Ignore body frames
    with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a
    powertrain id (`0x101`, `0x130`, ...) is never used or forwarded. Never echo `0x310`
