@@ -42,7 +42,7 @@ def run_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def good(out: Path, truth: cc.Truth) -> list[str]:
-    z = {k: replay.station_z_ug(out, k) for k in truth.working}
+    z = {k: replay.station_z_ug(out, k) for k in cc.STATIONS}  # the dead one measures until it dies
 
     def rms(k: int, t_us: int) -> int:
         return round(replay.deviation_rms_ug(z[k], (t_us - 150_000) // 10_000, cc.RMS_WINDOW))
@@ -212,8 +212,8 @@ def test_the_statement_gives_the_validators_limits() -> None:
               "at most 14 bytes": cc.STATION_FRAME_MAX == 14,
               "at most **5.4 ms** after the slot": cc.START_MAX_US == 5_400, "below 50 ug": cc.RMS_FLAT_UG == 50,
               "within 20 % of the RMS": cc.RMS_TOL == 0.2, "compared from 10 s on":
-              cc.RMS_FROM_US == 10_000_000, "first 10 s after boot":
-              cc.HEALTH_DELAY_US == 10_000_000, "at most **3** retransmissions":
+              cc.RMS_FROM_US == 10_000_000, "sent 7 s or more after it":
+              cc.DEAD_SEEN_US == 7_000_000, "at most **3** retransmissions":
               cc.MAX_RETRANSMITS == 3, "40 consecutive beacons": draw_run.F5_SKIPS == 40}
     assert not [phrase for phrase, right in limits.items() if not right or phrase not in text]
 
