@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import judge4
@@ -56,3 +57,13 @@ def test_a_token_that_answers_all_but_the_last_request_of_level_4_fails_only_wha
     log = twin.session4(twin.build(ROOT / "reference/firmware-l4", tmp_path, arm=True, host="twin_nor.c"), rows, tmp_path / "o")
     late = log[:log.index(f"IN row={len(rows)} ")] + twin.end_line(4, lab_results.SESSION_S)
     assert {v.name for v in judge4.judge(rows, late) if not v.passed} == {"ANSWERS", "CUT_BACK_AGAIN", "LAST_EIGHT_REFUSED"}
+
+
+@pytest.mark.parametrize("level, firmware", [(2, "firmware-l2"), (3, "firmware"), (4, "firmware-l4")])
+def test_the_accepted_tokens_are_right_apart_from_the_time_they_take(level, firmware, tmp_path):
+    import twin
+    subprocess.run(["cp", "-R", str(ROOT / "reference"), str(tmp_path)], check=True)
+    patch = ROOT / f"accepted/{LEVELS[level][2]}waits_10ms.patch"
+    subprocess.run(["patch", "-s", "-p1", "-d", str(tmp_path), "-i", str(patch)], check=True)
+    judged = {2: twin.verdicts2, 3: twin.verdicts, 4: twin.verdicts4}[level]
+    assert twin.failed(judged(tmp_path / "reference" / firmware, 1, arm=True)) == []
