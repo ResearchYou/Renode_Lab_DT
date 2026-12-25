@@ -6,6 +6,15 @@
 > scenario passes the gate; the night's audits (ledger, "The swarm") found unearned-pass paths
 > in GhostTag `gt20`, QuakeNet `qn07`, YubiKey `yk12` and HALO `hc14`; repairs are on
 > `audit/<scenario>` branches. New specs: `gridsync/SPEC.md`, `carpatsat/SPEC.md`.
+>
+> **25 Dec 05:20.** Still no scenario passes the gate; item (l) (mutants on Renode, two settings
+> each) is UNKNOWN for all thirteen, because every owner rebuilt its image tonight. What a
+> verdict costs is in `../results/NEXT-RUNS.md`: 2,677 rows, about 146 pod hours; the first packs
+> (reference, starter, red team) are 201 rows, about 10 pod hours. Scenarios added since the
+> table below was written, all at status `build` on their own branches: UnderDeck
+> (`audit/underdeck`), GridSync (`gridsync/scenario`), PinVault (`pinvault/scenario`), GaraVoce
+> (`garavoce/scenario`). CarpatSat (row 6) is at `spike`: accepted, `carpatsat/spike/`,
+> recovery after a power cut 60 to 65 ms and 695 to 705 ms, RAM destroyed.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
