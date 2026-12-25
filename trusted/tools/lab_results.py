@@ -322,7 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=args.level)
     scenario = scenario_level()
     results.baseline(STARTER_BASELINE if scenario == 1 else LEVEL2_BASELINE)
-    results.run_info(scenario_level=scenario, level=args.level)
+    # No switch lets a run go on after a red host suite here, so no run is for a mutant matrix only.
+    results.run_info(scenario_level=scenario, level=args.level, matrix_only="")
     drawn = {"phase_ms": args.phase_ms, "level0_mm": args.level0_mm, "storm_ms": args.storm_ms,
              "back_x100": args.back_x100, "back2_x100": args.back2_x100, "seed": args.seed}
     results.run_info(**{name: value for name, value in drawn.items() if value is not None})
