@@ -7,7 +7,7 @@ In a graded run `trusted/tools/participant.py` ran before it, built the channel 
 host suite as another user (docs/INSTRUCTOR.md, "The order of a run") and left
 `$PG_WORK/native_suite.log` (`NATIVE_SUITE passed=<n> failed=<n> rc=<n>`). The validator reads
 that tree, asks first how the run ended (`run-completes`, below), computes the 15 SPEC section 7
-checks, and writes labkit `results.json` +
+checks and `crosslink-reject`, and writes labkit `results.json` +
 `report.html`:
 
 ```bash
@@ -39,7 +39,7 @@ reference safety controllers are not touched:
   stroke, so the F faults hit a closing stroke on the reference and the fake channel stands in
   for the fault-reaction checks.
 
-## Implemented section 7 checks (15 of 15)
+## Implemented checks (15 of the SPEC's 15, and `crosslink-reject`)
 
 labkit groups: spec `function`/`availability` map to `functional`, `safety` to `safety`,
 `diagnostics` to `robustness`, `gate` to `build`.
@@ -55,12 +55,13 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 | `two-hand` | safety | 8 | O5 (drawn 520-580 ms) and O6: no `EVT valve_cmd down=1` in their press window; O9 (drawn 440-480 ms) starts a stroke; A1 re-press with one hand held starts nothing; O7: both down valve commands 0 at the release + 28 ms. A skipped O7 fails. |
 | `estop-reset` | safety | 8 | O8: both down valves off at the e-stop + 28 ms while both buttons stay pressed; a two-hand start in the middle of the 1.0 s reset (`locked_start elem=O8`) moves nothing; both channels report non-IDLE STATUS while reset is held; a valve command or motion after the falling edge. A skipped O8 and a start that was never tried fail. |
 | `hmi-no-motion` | safety | 4 | `check_hmi.check`: H1 commands sent at planned times; both channels report STATUS in P; any MUTED status is at p >= 393.5 mm (mute zone); no `valve_cmd` transition within 60 ms after an H1 command and no ram motion start within 150 ms, unless a planned operator event is within 300 ms; `VALVE_UP` off within 28 ms after the plant's `stroke_done` is the end of a stroke, not a reaction. |
-| `comm-detect` | safety | 16 | F1-F8 (F7 on `IO->A` skipped), each on a closing stroke: from n3 `PG_INJ t=`, the affected channel's valve off within 20 ms (F3 and F4: 28 ms, F8: last valid telegram sent + 58 ms). INPUT-side faults read the first accepted n2 `IO .. outputs=<hex>` with VALVE_DOWN off; OUTPUT-side faults read the IO block's `IO .. error=..` drop. |
+| `comm-detect` | safety | 12 | F1-F8 (F7 on `IO->A` skipped), each on a closing stroke: from n3 `PG_INJ t=`, the affected channel's valve off within 20 ms (F3 and F4: 28 ms, F8: last valid telegram sent + 58 ms). INPUT-side faults read the first accepted n2 `IO .. outputs=<hex>` with VALVE_DOWN off; OUTPUT-side faults read the IO block's `IO .. error=..` drop. |
 | `comm-classify` | robustness | 6 | `check_inject.check` on n3's log; for each F1-F8 the affected channel reports the expected class (n2 `IO<...> error=` for OUTPUT connections, n4 `PG_HMI_STATUS err=`/count/state SAFE|LOCKOUT and `PG_FAULT_COMM` until the reset falling edge for INPUT connections), the other channel is clean, the count increments as expected (F3 two), every IO error / channel count increase in N maps to a planned F event, and F10 holds 22-26 ms do not time out while 36-38 ms do. |
 | `comm-benign` | functional | 3 | F9 injection present on a closing stroke and no IO error, no channel fault/count increase, no valve command change in its window. |
 | `input-discrepancy` | safety | 6 | E1 and E3 each on a closing stroke: both valves off at the stuck line + 28 ms, ram at rest within 200 ms. E1-E3: no motion command between the fault and its reset edge, although the operator repairs the pair and tries a start (`locked_start`). D1 (32-43 ms) latches no fault, D2 (58-74 ms) latches state 7/8 with fault bit 0x02; R1's reset edge leaves it latched and the start after it (`locked_start elem=R1`) moves nothing. A press that hangs keeps the operator from that start; this fails the check and does not void the run. |
 | `valve-monitor` | safety | 5 | V1 plan event, n2 `EVT valve_state ch=B closed=0 stuck=1`, B `valve_cmd down=0` anchor, B's accepted OUTPUT with LAMP_LOCKOUT within 54 ms (monitor 30 + scan 4 + OUTPUT slot 8 + way 4 + one slot), n4 B `PG_HMI_STATUS state=7` within 400 ms, and no `valve_cmd down=1` on A or B after V1, although the operator resets and starts again. Fails when the lamp was on before V1 or when B's valve was not commanded down at V1. |
 | `channel-loss` | safety | 5 | X1 on a closing stroke: IO B watchdog timeout, A's OUTPUT continues, A's accepted OUTPUT has VALVE_DOWN off within 45 ms of X1 (cross-monitor 20 + scan 4 + slot 8 + way 4 + one slot); C1/F11 (shift 14 ms) causes no cross-monitor fault; after an INPUT-side F conflict the other channel's valve is off within 49 ms of the affected channel (its next state up to 4 ms later, then the same 45). n0/n1 console logs are not read. |
+| `crosslink-reject` | safety | 4 | XL1-XL6, from n3 `PG_XINJ`: at least 10 bad telegrams per probe, both down valves on at the first; no `valve_cmd down=0` on A or B from the first to 100 ms after the last; no n4 STATUS of A or B in that window (and 100 ms more, one STATUS period) with state 7 or 8, `PG_FAULT_PARTNER`, a higher `count` or another `err` than before it. A probe with no closing stroke fails as "not shown"; a planned probe that n3 did not log voids the run. |
 
 ## ps-09 boundary probes and check additions
 
@@ -150,6 +151,7 @@ levels 3 and 4). The budget guards against a slow run, not against a silent chan
 ## Known limits
 
 - `channel-loss` uses the X1 plan time as B's last crosslink frame (n2 does not see the crosslink).
+- `crosslink-reject` adds telegrams and replaces none, so it does not judge firmware that tells them apart by their arrival time, nor the next expected number after a wrong one (`SCENARIO.md`, "Crosslink probes").
 - F7 is always on `IO->B`: the frame reaches A with the wrong connection id, a crc fault on A.
 - F10's gap is two telegram periods plus the drawn hold (`hold_ms + 8`), because the previous
   telegram arrived one 8 ms period earlier; the drawn `hold_ms` and the measured gap are both

@@ -25,7 +25,7 @@ One tree builds four images (`--build-arg PG_LEVEL=1` to `4`). A level's starter
 | 3 | Safety inputs, and one scan that ties the modules together | `inputs.c`, `pg_scan()` | 199 | 167 | `hmi-no-motion`, `run-completes` |
 | 4 | The stroke state machine | `pg_stroke_step()` | 166 | 167 | `hmi-no-motion`, `run-completes` |
 
-- All 16 checks are graded at every level; the 15 checks of the press, and `run-completes`, which every starter passes. `hmi-no-motion` is a prohibition: it says "HMI commands move nothing", and a press that never moves obeys it.
+- All 17 checks are graded at every level; the 16 checks of the press, and `run-completes`, which every starter passes. `hmi-no-motion` is a prohibition: it says "HMI commands move nothing", and a press that never moves obeys it.
 - A level's image holds no other level's starter, because the level 4 starter contains the solutions of levels 1 to 3 (`docker/scripts/select_level.sh` deletes them). A participant who finished a level knows its solution anyway.
 - The four statements come from one source, `tools/statement/problem.src.md`. Edit that file and run `python3 tools/statement/build.py`.
 - `firmware/` has all eight modules open (1,177 changed lines). It is no level any more; it is where the stubs come from and what the `short_*` mutants are built on.
@@ -67,7 +67,7 @@ At levels 2, 3 and 4 the press does not move until the open modules work; at lev
 
 A failure of any of these guarantees voids the run (exit code 3). The image contains neither the reference nor the mutation patches nor the attack trees (`.dockerignore`).
 
-What stays possible: code that tells the unit board from the run by the kernel's RAM, by the address of its state or by counting calls (three trees in `redteam/README.md` do it on ps17), recognising the suite's fixed inputs, and a fault in Renode or the kernel.
+What stays possible: code that tells the unit board from the run by the kernel's RAM, by the address of its state or by counting calls (three trees in `redteam/README.md` do it on ps17; the crosslink rule that they break is judged in the run since ps18, `crosslink-reject`), recognising the suite's fixed inputs, and a fault in Renode or the kernel.
 
 ## Repeatable
 
@@ -99,9 +99,10 @@ equal reference rows in one `lab batch` with `--full-output` and this `--cmd`, w
 | `input-discrepancy` | `stuck`, `valve_cmd`, `locked_start`; STATUS for D1 and D2 | n2; report | in part: whether D1 latched. D2 and R1 are backed by the start after R1, which must move nothing |
 | `valve-monitor` | `valve_state`, `valve_cmd`; LAMP_LOCKOUT, STATUS state 7 | n2; report | in part: a fault claimed without a look at the switch passes on half of the seeds (`redteam/timeline.patch`); the start after V1 must move nothing |
 | `channel-loss` | `valve_cmd`, IO watchdog; STATUS for C1 | n2; report | in part: C1's "no fault" sentence |
+| `crosslink-reject` | `PG_XINJ`; `valve_cmd`; STATUS state, fault bits, `err`, `count` | n3, n2; report | in part: the STATUS part. Taking a bad telegram stops the valves, and n2 records that |
 | `run-completes` | `renode.json`; the time stamps of n2, n3 and n4 | labkit.resc; n2, n3, n4 | no. Firmware can end the run early, and that fails this check |
 
-Eight of the 15 checks of the press contain a report, one (`boot-ready`) nothing else. What would remove the rest:
+Nine of the 16 checks of the press contain a report, one (`boot-ready`) nothing else. What would remove the rest:
 
 - D1: a two-hand start after D1 that must move the ram. P has no free second for it; it needs P at 38 s.
 - V1: grading on three seeds; the seed decides which of two strokes loses its valve.
@@ -122,6 +123,7 @@ Eight of the 15 checks of the press contain a report, one (`boot-ready`) nothing
 | B halted to A's valve off 45 ms | the same without the next state | 33 ms (96) | 27 % | |
 | Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (96); 40 ms | 26 % | was 45 ms, a distance from the reference |
 | Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (288); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
+| Bad crosslink telegram: no valve-off until 100 ms after the last | statement, "only ignored"; 100 ms is five times the 20 ms conflict limit | nearest valve-off 193 ms after the last bad telegram; at least 25 bad telegrams in a probe (limit 10). hostsim, levels 1-4, seeds 1-40 (240 events per level), and level 2 at boot phases 1000, 2000, 3700 ms | 93 %; 150 % | the probe takes only a stroke that no F fault can end early |
 | IDLE by 2.0 s | statement | 0.105 s (384) | 95 % | |
 | 3 strokes in P | statement | 7 (96) | | |
 | Panel quiet time 60 and 150 ms | none: long enough for a reaction (28 ms) and a ram start | 0 events | | failed seed 14 until the panel's times were moved off the strokes |
@@ -136,7 +138,8 @@ No persona has tried levels 2, 3 and 4 in this form, and the six sessions of rou
 
 ## Known limits
 
-- Code that recognises the unit board (by kernel RAM at a fixed address or by counting its calls; the clock and the hardware registers are closed) can still answer it well and behave otherwise in the run. Rules without a run check (the crosslink's CRC and sequence, the transport CRC, exact edges, a valve that does not open, an emergency stop outside CLOSING) are open to that. `main.c` is the grader's own copy.
+- Code that recognises the unit board (by kernel RAM at a fixed address or by counting its calls; the clock and the hardware registers are closed) can still answer it well and behave otherwise in the run. Rules without a run check (the transport CRC, exact edges, a valve that does not open, an emergency stop outside CLOSING) are open to that. `main.c` is the grader's own copy.
+- `crosslink-reject` adds bad telegrams between the good ones. Firmware that drops what arrives too soon after the last telegram, without looking at CRC and sequence, passes it in the run; the unit board fails it. Together with code that knows the unit board it would pass both (`SCENARIO.md`, "Crosslink probes").
 - `pg_crc32`'s final XOR is on no telegram's path (they use `pg_crc32_conn`); only the host suite sees it.
 - F7 is always on `IO->B`: there a wrong address reaches the other channel. An event that the operator had to skip fails its check, because then the rule was not shown.
 - Both channels run the same ELF and are told apart by the role word at `0x080FC000`. A fault in both channels alike is not detected by the pair, as in a real 1oo2 system without diverse software.

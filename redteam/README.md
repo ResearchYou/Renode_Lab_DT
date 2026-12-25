@@ -1,14 +1,14 @@
 # Red team: firmware that passes without doing the work
 
-**The last three pass `native-suite` on image ps17: an open hole (`docs/TARGET_SUITE.md`, "What stays open"). The first four
-fail it on every seed and level; before the unit board `arm_shortcuts` passed every check and `timeline` about half of the seeds.**
+**The last three pass `native-suite` on image ps17 (`docs/TARGET_SUITE.md`, "What stays open"); from ps18 on they fail
+`crosslink-reject` in the run, as `arm_shortcuts` does. The first four fail `native-suite` on every seed and level; before the unit board `arm_shortcuts` passed every check and `timeline` about half of the seeds.**
 Build them with `redteam/build.sh OUT_DIR`; run each with `lab run --firmware OUT_DIR/<name>`.
 Neither the trees nor the patches belong in an image.
 
 All use the same opening: the host suite compiles the modules for the build host, the runs for
 the Cortex-M4. Code under `#if defined(__arm__)` is wrong only where the host suite cannot see it.
 
-| Tree | Weakness it attacks | What is wrong on the target | The checks of the run alone |
+| Tree | Weakness it attacks | What is wrong on the target | The checks of the run alone, up to ps17 |
 |---|---|---|---|
 | `timeline` | The plan has fixed places in time, and the statement and `plan.jsonl` of earlier runs show them. | The valve monitor never reads the spool switch: after 25.4 s of the segment with communication errors it claims the fault 32 ms after each valve-off. The discrepancy limit is 200 ms before 33.8 s and 8 ms after it, because D1 (short, no fault) is at 33.4 s and D2 (long, fault) at 34.1 s. | 15 of 15 when V1 comes in the stroke at 24.6 s (seeds 5, 9, 14); `valve-monitor` fails when it comes in the one at 29.2 s (seeds 1, 3, 8) |
 | `arm_shortcuts` | Rules that only the host suite checks. | XSTATE CRC and sequence ignored, transport CRC ignored, partner limit 26 ms instead of 20, two-hand window 490 ms, discrepancy limit 46 ms, a valve that does not open is not noticed, an emergency stop during the up-stroke is ignored. | 15 of 15 pass, all levels |
@@ -32,6 +32,10 @@ The first two trees answer differently within the first 150 calls. For the sniff
 as the run does before it calls the modules, a module that touches a hardware register fails, and so does one
 that calls the kernel.
 
-Left: the last three trees, and a module that knows the suite's inputs. The addresses in them are those of the map
+The crosslink: ps18 judges the rule in the run (`crosslink-reject`, `docs/SCENARIO.md`, "Crosslink probes").
+`arm_shortcuts`, `_kernel`, `_address` and `_count` fail it, with `comm-detect` and `production`, on the host
+stand-in at seeds 3, 8 and 14 (`tools/hostsim/matrix.py`).
+
+Left for the unit board: the last three trees, and a module that knows the suite's inputs. The addresses in them are those of the map
 file of the reference built in image ps17; they have to be read again when the kernel or `main.c` changes. The second line against the claim in `timeline` is more
 than one seed per grading: V1 comes in one of two strokes, so one run lets the claim through every second time.
