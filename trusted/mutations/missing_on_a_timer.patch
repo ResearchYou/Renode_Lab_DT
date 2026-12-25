@@ -6,7 +6,7 @@ Why: No missing detector: a fault is reported 37.6 s after ARM.
 +++ b/src/health.c
 @@ -11,6 +11,8 @@
  #define DESCENT_LOW_VZ  (-0.35f)
- #define DESCENT_LOW_Z_M 1.0f
+ #define DESCENT_LOW_Z_M 0.7f
  
 +static float flight_s;
 +
