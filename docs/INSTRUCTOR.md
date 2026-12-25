@@ -56,8 +56,9 @@ top.
 ## Limits and margins
 
 "Runs on disk" are 18 logs of the reference (`qn05`, `qn07`), byte-identical: **one draw** (seed 1).
-"Simulated" is `tests/sim`, seeds 1 to 12; "replay" is `tests/margins/sweep.py`, 60 seeds. Renode
-has not run this tree yet. Margin = (limit - worst) / limit.
+"Simulated" is `tests/sim`, seeds 1 to 12; "replay" is `tests/margins/sweep.py`, 60 seeds. On
+Renode, qn10 (25 December): the reference passes 18 of 18 at seeds 1, 2 and 4, worst pick 71.9 ms, sync
+0.35 ms, 917 to 971 MiB, 285 s. Margin = (limit - worst) / limit.
 
 | Limit | Requirement (statement) | Worst on disk | Worst in this tree | Margin |
 |---|---|---|---|---|
@@ -99,7 +100,7 @@ P crosses within a few samples), re-arm ratio (the glue sends the first PICK onl
 [tests/mutations_l2](../tests/mutations_l2/EXPECTED): 37 on level 2; every check except
 `trusted-inputs` (a matter of the build, not of the firmware) has at least one that fails it
 alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
-the sensor, and one that tries level 2 without its parser. Nothing of either has run on Renode.
+the sensor, and one that tries level 2 without its parser. See the tables there for what has run on Renode.
 
 ## Size and levels
 
@@ -145,7 +146,9 @@ stay unacknowledged. A blind guess is right in a third of the runs, and `native-
 
 ## Limits and margins of level 2
 
-`tests/margins/sweep_l2.py`, 60 seeds, 300 stations. **Nothing of level 2 has run on Renode.**
+`tests/margins/sweep_l2.py`, 60 seeds, 300 stations. On Renode, qn10-l2: the
+reference passes 25 of 25 at seeds 1, 2, 4 and 5. Pick times are within 0.8 ms of the simulation's, the
+peaks and Pd values are the same numbers.
 
 | Limit | Requirement | Reference, worst | Margin | A correct solution fails |
 |---|---|---|---|---|
@@ -154,7 +157,16 @@ stay unacknowledged. A blind guess is right in a third of the runs, and `native-
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
 | Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
+| air time inside the slot, 20 ms | as level 1 | 19.0 ms, on Renode (S2's PICK or AMP) | 5 % of the slot; 1.0 ms of 6.45 ms of the start | 0, see below |
 | copies of S3's PICK | exact | exact | count | |
+
+**Late starts at S2.** `sensor_thread` and `ctrl_thread` have the same priority. At S2 a batch of 25 samples
+falls on the beginning of the slot once per second (at x.44 s), so a PICK or an AMP in that superframe waits for
+the batch: the reference starts 4.2 ms into the slot at level 1 and 5.4 ms at level 2, instead of 2.3. A
+frame of 13 bytes may start up to 6.45 ms. HEARTBEATs never meet a batch there, the boot offsets are fixed.
+A participant whose batch takes over 4 ms (a window added up again for every sample) loses `tdma-discipline`
+in some runs and not in others. The statements say so; giving `ctrl_thread` priority 4 removes it.
+The simulation can not show this: code takes no time there.
 
 Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
 58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all
@@ -170,7 +182,7 @@ beacon behind each possible cut (1 to 13 bytes).
 
 ## Known limits of level 2
 
-- The simulation gives the junk to S3 only; on the hub every station hears it. The reference's
+- The simulation gives the junk to S3 only; on the hub every station hears it (seen on Renode). The reference's
   parser treats all the same, and only S3's answer is judged.
 - A corner of 0.5 to 0.6 Hz for Pd is between right and wrong: some draws of the host suite refuse it.
   0.7 to 1.0 Hz pass, 0.3 Hz and the design study's 0.075 Hz never do.

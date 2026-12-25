@@ -13,7 +13,10 @@ not read the sensor, the last is for level 2 and does everything but the parser.
 ends the run; in the network `beacon-resync` would fail unless the run asks for four copies (one in
 three), everything else would pass.
 
-Level 1, predicted, **not run on Renode** (computed with `tests/sim`, seeds 1, 2 and 4; qn07 with its own
+Run on Renode (qn10, 25 December) and as predicted: `build-oracle` at seeds 1, 2 and 4 fails exactly the
+three checks below; `known-answer` and `no-parser` at seed 1 stop at `native-tests`.
+
+Level 1, what the network would say (computed with `tests/sim`, seeds 1, 2 and 4; qn07 with its own
 `check_core.py` on its event):
 
 | Check | known-answer, qn07 | known-answer, now | build-oracle, qn07 | build-oracle, now |
