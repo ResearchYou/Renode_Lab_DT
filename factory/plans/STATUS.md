@@ -659,6 +659,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `compare-l2.txt`). G1 is finished.
 - 07:47: T2 turn 7 (stop 08:45): gate (f) ignores matrix-switch runs, new item (m) repeatable
   (serial execution by reading, identical pair by runs), rules 7 to 10 into the contract.
+- 07:53: **O6 YubiKey: the gate shows only (g) persona round open** (my own `gate yubikey` run:
+  every other item PASS at levels 2, 3, 4). `yk17`, `yk17-l2`, `yk17-l4` at 8c7cdb9 (head
+  1ba8eac, pushed, clean). 199 of 200 rows at two seeds as predicted, no survivor; one row void
+  (end marker not found in `console.log` although Renode ended normally), as predicted when
+  repeated. Limits 0.4 s, 0.2 s, 2.5 s (level 4 has 180 requests), three 10 ms trees in
+  `accepted/` pass; budgets 66, 94, 360 s. Memory growth with the new start: 11.5 to 0.01 MB/s
+  (level 4), 9.2 to 2.2 MB/s (level 3, a Python hook suspected). Three red-team trees pass 0 of
+  1000 native draws. Pods at 1 CPU, 1200Mi. O6 is finished.
+  **YubiKey is the first scenario ready for a persona round; it waits for a model engine.**
+- 07:53: R1 turn 3 (stop 08:50): an end marker that does not depend on a whole console line,
+  `lab batch` keeps the logs of a void row, whether Python hooks leak.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
