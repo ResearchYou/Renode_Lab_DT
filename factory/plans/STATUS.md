@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:42
+Last update: 2026-12-25 09:51
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -958,7 +958,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `docs/margins.json`, `garavoce/scenario` cefd4d2 pushed (docs only; the images stay from
   38da2f3). Registry and gate regenerated: GaraVoce PASS on (a) to (f) and (h) to (m).
   Queue: `aql21` started 09:37 in the freed place; alive `gt24`, `gs05`, `hc23`, `aql21`.
-- **09:42: suite sweep on the hub kit 1.6.1 (12 of 13 done, VoltChain running)**: all passed:
+- **09:42: suite sweep on the hub kit 1.6.1 (done 09:43, 13 of 13; VoltChain 293 passed)**: all passed:
   GhostTag 317, HALO 332 (29 skipped), PressGuard 261 (1 xfailed), QuakeNet 442 (5 skipped),
   VanGate 95, YubiKey 254 (23 skipped), SkyPatch 114 (1 skipped), GridSync 54, GaraVoce 64,
   PinVault 58, UnderDeck 240, AquaLine 340. No scenario's host suite breaks on labkit 1.6.1.
