@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 22:18
+Last update: 2026-12-25 22:28
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,26 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **22:28: w19 cs04 (Sonnet) done 22:22 after 42 minutes, reviewed and accepted: CarpatSat has
+  its level 2 reference, judge for R11 to R15 and trusted nodes that build once.** Report
+  `~/lab-reports/20261225/cs04.md`; `carpatsat/scenario` fef5593..d5d438e (twelve commits).
+  - My rerun: host suite 261 passed (59 s); `flight.py --seeds 1-40 --level 2` 40 of 40 pass R1
+    to R15 in 21 s; mutants at seeds 1 and 2: `no_crc` fails R13 (with R3, R6), `one_copy` R13,
+    `latch_ge_4` R14, `payload_never` R12.
+  - Worker's cluster run `cs04-l2-ref` (one run, read from its report): the reference passes R1
+    to R15 at seeds 1 and 6; `no_crc` at seed 1 fails R13; one `bus` and one `radio` ELF for all
+    seeds. Renode 236 and 241 s of wall, with one computer build 269 and 274 s of the contract's
+    300 s, on one processor of a full cluster.
+  - Three decisions, in the SPEC's corrections list (`bb2a4e41`): (1) compress the orbit to 150:1,
+    as section 8 said beforehand for more than 175 s of Renode wall; (2) R13 needs both record
+    copies to hold the acknowledged state, in words in the statement, and a mutant
+    `copies_in_turn`; (3) the latch-up check judges a transient only where the planner had no
+    reason to switch off, and the plan puts one of each kind there.
+  - Next for CarpatSat: `w31-cs05.txt` (written 22:28: orbit at 150:1 with predictions first, the
+    transient rule, the ten missing level 2 mutants). Then step 4, the validator.
+- **22:28: w20 eth02 dispatched 22:24** (uuid 0e34d38b-6df6-4ba5-b1cf-e5097590e482, Ethernet
+  spike retry, limit 120 minutes, Sonnet; the brief now names the stopped attempt's commit
+  194e9cb). Slots: w30 qn15 (since 22:09), w20 eth02. Waiting: `w31-cs05.txt`.
 - **22:18: w29 ps19 (Sonnet) done 22:09 after 61 minutes, reviewed and accepted: the timing
   tell is closed; `ps19-l1` to `-l4` are PressGuard's candidate.** Report
   `~/lab-reports/20261225/ps19.md`; `audit/pressguard` 821e98b..2a1ad39 (seven commits); images
