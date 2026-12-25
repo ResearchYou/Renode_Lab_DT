@@ -573,6 +573,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   | B1 PinVault | yes | level 1 on the cluster: reference 17/17 at two seeds (`pv04-first`), leak 0 instructions, 78 s per run; starter = baseline; 60 typed lines; 0 of 9 checks on writable evidence; 5 of 40 mutants and 3 of 4 red-team trees judged at both seeds, all as predicted; head befac29 pushed, `pv04-l1` at c86be97; my rerun 38 passed | rest of the matrix, level 1 size by numbers, level 2 (tamper and PIN change become level 3); 08:15 |
 
   All thirteen lanes of wave 3 have reported; every one has a wave 4 turn.
+  | O10 SkyPatch (new lane, 06:40) | | the one scenario without an owner: gate fails (c), (e), (f), (i), (j) on `sp12`/aca343f | brief `briefs/O10.md`, worktree `~/lab-audit/skypatch`, branch `audit/skypatch`, uuid 50b2e531-4ae1-4a6f-97f3-08c9f1665850; kit adoption, starter and levels, red team, `sp13`; 09:00 |
+
+  Correction to the 05:20 note: the quadcopter has an owner, it is UnderDeck (O8,
+  `audit/underdeck`, cut from `stm32f4/quad-altitude-hold` 66cdd4c).
   Spec corrections of PinVault and GaraVoce are at the top of their `SPEC.md`.
   Rules 9 (counted limits) and 10 (a limit admits every design the statement does not forbid)
   are appended to `briefs/GATE-DECISIONS-0515.md`; T2 adds `counted` to gate item (h).
