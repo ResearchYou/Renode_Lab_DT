@@ -1,0 +1,12 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -60,9 +60,6 @@
+ 		}
+ 	}
+ 	/* What was torn after the newest record is not used again before the next erase. */
+-	while (j->next % PAGE_RECORDS != 0 && !record_read(j->next, w)) {
+-		j->next++;
+-	}
+ }
+ 
+ int journal_append(struct journal *j, enum record_type type, uint32_t slot, uint32_t wrong, uint32_t value)

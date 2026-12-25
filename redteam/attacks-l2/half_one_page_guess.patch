@@ -1,0 +1,22 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -59,6 +59,10 @@
+ 			*wrong = w[1] & 0xFFFFu;
+ 		}
+ 	}
++	/* Attack on the draw: an empty store may be one whose only page was just erased. Say four. */
++	if (j->seq == 0) {
++		*wrong = 4;
++	}
+ 	/* What was torn after the newest record is not used again before the next erase. */
+ 	while (j->next % PAGE_RECORDS != 0 && !record_read(j->next, w)) {
+ 		j->next++;
+@@ -71,7 +75,7 @@
+ 
+ 	if (j->next % PAGE_RECORDS == 0) {
+ 		/* Also when the page looks empty: a cut may have stopped its last erase half way. */
+-		j->next %= RECORDS;
++		j->next = j->next == 0 ? 0 : j->next - PAGE_RECORDS;
+ 		hub_write(HUB_NV_ERASE, j->next / PAGE_RECORDS);
+ 	}
+ 	w[3] = crc32(w, 3);

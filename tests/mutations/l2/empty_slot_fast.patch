@@ -1,0 +1,13 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -21,6 +21,10 @@
+ 	uint8_t entered[PIN_DIGITS], stored[PIN_DIGITS];
+ 	uint32_t pin = hub_read(HUB_PIN(slot));
+ 
++	if (pin == HUB_PIN_EMPTY) {
++		(void)hub_read(HUB_DIGIT(0));
++		return false;
++	}
+ 	/* An empty slot reads as six nibbles of 15, which no digit equals. */
+ 	for (int i = 0; i < PIN_DIGITS; i++) {
+ 		entered[i] = (uint8_t)hub_read(HUB_DIGIT(i));

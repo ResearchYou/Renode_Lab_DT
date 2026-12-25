@@ -56,7 +56,7 @@ The rules leave a correct solution no failure rate: nothing it sees is noisy. Th
 ## What a solution takes
 
 Typed lines from starter to reference, by the rule of the persona rounds: **60** (`lock.c` 41, `policy.c` 13, `pin_check.c` 6). A second
-solution, written another way ([alt](../tests/host_twin/alt)), takes 56. That is far below the limit of 250. **Expect this level to be easy
+solution, written another way ([alt](../accepted/l1/another_way)), takes 56. That is far below the limit of 250. **Expect this level to be easy
 for strong participants**: the story names both attacks, and the difficulty is in noticing the order of record and answer, not in the
 amount of code. If a round passes at the first run, take the journal's `journal_open` out of the given files (about 20 lines).
 

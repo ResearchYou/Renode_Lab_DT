@@ -6,6 +6,8 @@ from pathlib import Path
 
 import checks
 import gen_resc
+import predict
+import pytest
 from labkit.matrix import parse_expected
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,20 +15,28 @@ REFERENCE = ROOT / "reference/firmware-l1"
 
 
 def test_given_files_are_the_graders():
-    base = ROOT / "trusted/given"
-    for tree in (ROOT / "firmware", REFERENCE):
-        for path in base.rglob("*.[ch]"):
-            assert (tree / path.relative_to(base)).read_bytes() == path.read_bytes(), "run tests/sync_given.sh"
+    for base, trees in ((ROOT / "trusted/given", (ROOT / "firmware", REFERENCE)),
+                        (ROOT / "levels/2/given", (ROOT / "levels/2/firmware", ROOT / "reference/firmware-l2"))):
+        for tree in trees:
+            for path in base.rglob("*.[ch]"):
+                assert (tree / path.relative_to(base)).read_bytes() == path.read_bytes(), "run tests/sync_given.sh"
 
 
-def test_every_patch_applies_and_has_a_row():
-    rows = set(parse_expected((ROOT / "tests/mutations/EXPECTED").read_text(), "1").mutants)
-    patches = [*(ROOT / "tests/mutations/l1").glob("*.patch"), *(ROOT / "redteam/attacks").glob("*.patch")]
-    assert rows == {p.stem for p in patches} | {p.parent.name for p in (ROOT / "redteam").glob("*/src")}
-    for patch in patches:
-        # An attack on the grader changes the starter, so that a run it passes is the attack's work.
-        base = ROOT / "firmware" if patch.parent.name == "attacks" else REFERENCE
-        subprocess.run(["patch", "--dry-run", "-s", "-F0", "-p1", "-d", str(base), "-i", str(patch)], check=True)
+def test_level_2_starts_from_the_solution_of_level_1():
+    for path in REFERENCE.rglob("*"):
+        if path.is_file() and path.name not in ("vault.h", "vault_hub.h", "journal.c", "run.sh"):
+            assert (ROOT / "levels/2/firmware" / path.relative_to(REFERENCE)).read_bytes() == path.read_bytes(), path
+    image = (ROOT / "docker/Dockerfile").read_text()
+    assert "COPY levels/${LEVEL}/ harness/level/" in image and "COPY levels/ " not in image
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_every_patch_applies_and_has_a_row(level, tmp_path):
+    assert set(parse_expected((ROOT / "tests/mutations/EXPECTED").read_text(), str(level)).mutants) == set(predict.rows(level))
+    for name in predict.rows(level):
+        # patched() takes the starter for an attack on the grader, so that a run it passes is the attack's work.
+        (tmp_path / name).mkdir()
+        assert (predict.patched(name, tmp_path / name, level) / "src").is_dir()
 
 
 def test_scenario_yaml_names_the_checks():

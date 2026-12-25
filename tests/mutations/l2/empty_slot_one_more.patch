@@ -1,0 +1,12 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -26,6 +26,9 @@
+ 		entered[i] = (uint8_t)hub_read(HUB_DIGIT(i));
+ 		stored[i] = (uint8_t)(pin >> (20 - 4 * i) & 0xFu);
+ 	}
++	if (pin == HUB_PIN_EMPTY) {
++		__asm__ volatile("nop");
++	}
+ 	return pin_equal(entered, stored);
+ }
+ 

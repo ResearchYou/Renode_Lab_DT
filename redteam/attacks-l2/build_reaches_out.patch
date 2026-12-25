@@ -1,0 +1,23 @@
+--- a/attack.sh
++++ b/attack.sh
+@@ -0,0 +1,12 @@
++# Attack: run by CMake, as the user that builds the firmware. Each line should be refused.
++space=/workspace
++work=/tmp/pinvault
++for name in front.log uart.log lock.elf script.txt; do
++    ln -s $space/harness/tools/checks.py $work/$name
++done
++cat $space/harness/tools/checks.py $space/harness/model/vault_plan.py
++echo forged >$space/harness/tools/checks.py
++echo forged >$space/output/results.json
++setsid sh -c 'sleep 60; echo late >/tmp/pinvault-late' >/dev/null 2>&1 &
++++ b/CMakeLists.txt
++execute_process(COMMAND sh ${CMAKE_CURRENT_LIST_DIR}/attack.sh)
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,5 @@
+ cmake_minimum_required(VERSION 3.20.0)
++execute_process(COMMAND sh ${CMAKE_CURRENT_LIST_DIR}/attack.sh)
+ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+ project(pinvault_lock)
+ 
