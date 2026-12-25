@@ -1,7 +1,8 @@
 # Cold-store gateway: Modbus TCP to Modbus RTU on Ethernet (design spec)
 
 Branch: `stm32f746/modbus-tcp-gateway` (roadmap row 7). Image tags `...-l1` (course lab) and `...-l2`
-(hackathon), one tree, build argument `LAB_LEVEL`. Status: spec. Probe: section 8, sources in `probe/`.
+(hackathon), one tree, build argument `LAB_LEVEL`. Status: spec. The five-machine set-up works and its
+cost is measured (probe: section 8, sources and predictions in `probe/`).
 
 The central design decision: **every decision of the participant's gateway has an effect at a trusted
 node**: a response a trusted TCP client receives, a frame a trusted RTU device sees, a coil that moves.
@@ -46,8 +47,9 @@ Both under the limits of 250 and 450. Basis: the probe's forwarding gateway (`pr
 and its `bus_uart.c` 114 non-comment lines, of which the given `rs485.c` covers the second. Level 1 has
 30 lines of room: if the reference needs more than 250, the accept loop moves into the starter.
 
-**Given**: `prj.conf`, overlays (fixed-link PHY, `usart6`, MAC address), `main.c` (brings up the
-interface with 10.0.0.2/24, then `gateway_run()`), `rs485.c` (interrupt receive with a time stamp per
+**Given**: overlays (fixed-link PHY, `usart6`, MAC address), `main.c` (brings up the
+interface with 10.0.0.2/24, then `gateway_run()`), a `prj.conf` with 8 network contexts, 8 connections
+and a poll limit of 5 (estimates), `rs485.c` (interrupt receive with a time stamp per
 byte, `rs485_send`, `rs485_get`), headers of section 7, a sample host suite, and a starter `gateway.c`
 that accepts one client and answers every request with exception 0x0B.
 
@@ -65,7 +67,8 @@ Five Renode machines, Zephyr 4.4.1, quantum 100 us (section 8), serial execution
 | `rack` | `stm32f4_disco` | RTU unit B: temperatures (input), door contacts (discrete) | hub | `rack.log`: the same |
 
 The two clients run one trusted ELF, the two devices another; role and seed are words the `.resc`
-writes into flash after `LoadELF`, as AquaLine does. A trusted hook on `switch.FrameProcessed` writes
+writes into flash after `LoadELF`, as AquaLine does (the probe built one ELF per client, the MAC address
+in an overlay; one ELF needs the MAC set before the interface comes up: not tried). A trusted hook on `switch.FrameProcessed` writes
 every frame with master time (`frames.txt`): a cross-check and the source of TCP events (SYN, FIN, RST);
 no verdict needs it that the client logs can give. The hub delivers to every member except the sender,
 so both devices see every gateway frame and each other's replies.
@@ -73,8 +76,8 @@ so both devices see every gateway frame and each other's replies.
 | Model | Needed for | State |
 |---|---|---|
 | `Network.SynopsysEthernetMAC` + `CreateSwitch`, fixed-link PHY overlay | TCP | CONFIRMED `eth02-main` (two and three machines) and probe (section 8) |
-| `UARTHub` with `usart6` of the F746 and `usart3` of two F4 | RS-485 | probe P1 (section 8) |
-| `FrameProcessed` hook | capture | CONFIRMED `eth02-main`, probe |
+| `UARTHub` with `usart6` of the F746 and `usart3` of two F4 | RS-485 | CONFIRMED `mg01-p12b`: 400 exchanges, none lost |
+| `FrameProcessed` hook | capture | CONFIRMED `eth02-main`, `mg01-p12b` |
 | MAC receive poll demand (`0x1008`) | recovery of a full RX ring | **not handled by the model** (eth02): no flood is graded |
 | baud rate, parity, driver-enable line | - | not emulated: bytes arrive at once; 19200 8E1 is stated and timing rules are about silence, as in AquaLine |
 
@@ -91,11 +94,11 @@ Reference values: response timeout 300 ms, silence before a request 2.5 ms.
 
 | # | L | Requirement (one sentence) | Limit | Why that number | Tolerance of the check |
 |---|---|---|---|---|---|
-| R1 | 1 | Two clients are connected and served at the same time. | each connect completes within 500 ms | a client retries after 500 ms; TCP on the probe needs about 2 quanta a round trip (`eth02-main`) | 500 ms |
+| R1 | 1 | Two clients are connected and served at the same time. | each connect completes within 500 ms | a client retries after 500 ms; a gateway with room for one refuses the second for ever (`mg01-p12b`) | 500 ms |
 | R2 | 1 | The response copies transaction id and unit id, has protocol id 0 and the length of what follows. | exact | MB-TCP [nc] | none |
 | R3 | 1 | A request split over two or three segments, pauses up to 50 ms, is served like a whole one. | 50 ms | TCP keeps no message borders; 50 ms is far below any stall (R16) | every split request answered |
 | R4 | 1 | Each accepted request appears once on the bus as unit id, unchanged PDU, correct CRC. | exact bytes | MB-SL [nc] | none |
-| R5 | 1 | Before each request the bus was silent for T3.5, and no gap inside it exceeds T1.5. | silence >= 2.0 ms; gap <= 860 us | MB-SL [nc] | accepted: silence >= 1.75 ms (MB-SL's fixed T3.5 for fast lines [nc]), gap <= 860 us |
+| R5 | 1 | Before each request the bus was silent for T3.5, and no gap inside it exceeds T1.5. | silence >= 2.0 ms; gap <= 860 us | MB-SL [nc]; a gateway that sends at once leaves as little as 71 us; bytes sent back to back arrive 0 to 5 us apart (`mg01-p12b`) | accepted: silence >= 1.75 ms (MB-SL's fixed T3.5 for fast lines [nc]), gap <= 860 us |
 | R6 | 1 | A reply is taken whole although it arrives in parts with pauses below T1.5. | pauses 300 to 600 us | below T1.5, above what a "frame = what one read returned" gateway survives | none; length or T3.5 may end a frame |
 | R7 | 1 | A valid reply (CRC, address, function) goes back with its PDU unchanged, promptly. | at the client within 50 ms of the device's last byte | T3.5 + 2 quanta + ticks is about 5 ms; 10 times that | 50 ms (cross-machine clocks: +-2 ms inside it) |
 | R8 | 1 | An exception reply of a device is forwarded as it is. | exact | MB-AP [nc] | none |
@@ -107,7 +110,7 @@ Reference values: response timeout 300 ms, silence before a request 2.5 ms.
 | R14 | 1 | While one client waits for a dead unit, the other is still answered. | every response within 1.2 s of its request | two timeouts of 500 ms queued ahead plus 200 ms | 1.2 s |
 | R15 | 2 | A reply that arrives after its timeout is never given to a later request. | exact | MB-SL has no transaction id: stale bytes must be dropped before sending [nc] | none |
 | R16 | 2 | A client that stops in the middle of a request does not hold up the other; its request is served when completed. | other client: within 250 ms; stall 1 to 3 s | device time <= 150 ms + R7; a blocking `recv` holds up 1 s or more | 250 ms |
-| R17 | 2 | After a client closes, also in the middle of a request, a new connection is accepted and gets no old answer; 8 times in a run. | accepted within 500 ms | 8 is more than the board's 6 network contexts by default, so a leaked slot shows | 500 ms |
+| R17 | 2 | After a client closes, also in the middle of a request, a new connection is accepted and gets no old answer; 8 times in a run. | accepted within 500 ms | with the given 8 network contexts, a socket that is not closed runs out before the eighth cycle | 500 ms |
 | R18 | 2 | Up to 8 requests sent back to back are each answered: with their reply, or at once with exception 0x06; per client they reach the bus in the order sent. | none lost; 0x06 within 100 ms | a queue may be any size but must not drop silently; 0x06 "server device busy" [MB-AP, nc] | at least 4 of the 8 must be served |
 | R19 | 2 | A backlog of one client does not delay the other's request by more than one transaction. | at most 1 of the backlog starts between its arrival and its start | round robin between two clients | "arrival" = 5 ms after the client sent it |
 | R20 | 2 | A write to unit id 0 is sent as a broadcast, gets no response, and the bus rests afterwards. | next request >= 100 ms later | MB-SL turnaround delay 100 to 200 ms [nc] | >= 95 ms |
@@ -123,6 +126,7 @@ statement says it must not retry.
 
 ## 4. Stimulus
 
+Every time, count and range in this section is a design choice (an estimate) that build step 1 fixes.
 Drawn per run from `MG_SEED` after the participant's processes are dead (printed, replayable): the two
 unit ids (2 to 247, different) and two absent ids; register base addresses, quantities (1 to 125 for
 reads, 1 to 60 for writes) and written values; function codes of each request (01 to 06, 0F, 10, and two
@@ -304,8 +308,58 @@ Also fixed: 10.0.0.2:502, `usart6`, 19200 8E1. Harness-owned copies of these hea
 
 ## 8. Cost and build order
 
-TO BE FILLED FROM THE PROBE.
+**Probe** (`probe/`, image `base:zephyr4.4.1-renode1.16.1-kit1.6.0`, 1 CPU, node `k8s-worker1`): the five
+machines of section 2 with a gateway that only forwards a fixed 12 byte frame, 200 exchanges per client,
+60 virtual s, seed 7.
+
+| Measure | 100 us quantum | 500 us quantum | Run |
+|---|---|---|---|
+| exchanges answered, mixed up | 400, 0 | 400, 0 | `mg01-p12b`, `mg01-cost-q500` |
+| round trip, median / 95 % | 5.6 / 11.0 ms | 7.5 / 13.0 ms | the same |
+| Renode wall for 60 virtual s, nothing built in the pod | 125 s | 59 s | `mg01-cost-q100`, `-q500` |
+| processor time of the pod | 125 s | 58 s | the same |
+| pod peak memory | 819 MB | 814 MB | the same |
+| Renode wall in a pod that had built | 155 and 137 s | - | `mg01-p12b` |
+| two runs of one seed, five UART logs and 1610 frames | equal (`cmp`), also across two pods | - | `mg01-p12b`, `mg01-cost-q100` |
+
+**Quantum: 100 us.** 500 us halves the cost but moves bytes and frames only at 500 us steps, too coarse to
+judge a 860 us gap.
+
+| Per level (estimates from 2.1 wall s per virtual s; real traffic is 1 to 3 times the probe's) | L1, 32 virtual s | L2, 60 virtual s | Contract |
+|---|---|---|---|
+| Renode wall | 75 s | 125 to 160 s | - |
+| whole run: one build (about 40 s on 1 CPU, `mg01-p12b` total less Renode), host suite, validator | 130 s | 180 to 220 s | under 300 s |
+| memory (build pod peaked at 1.06 GiB) | request 2 GiB | request 2 GiB | 4 GiB |
+
+SkyPatch went from 288 to 399 s on a full node; the same factor puts level 2 at 300 s. If build step 1
+measures over 160 s of Renode wall for level 2, shorten level 2 to 50 virtual s before touching the quantum.
+
+| # | Build step (one worker task each) | Goal check |
+|---|---|---|
+| 1 | Trusted client and device firmware, plan generator from the seed (C, host-testable), `gen_resc.py`, frame hook, a smoke gateway grown from `probe/gw`; prebuilt trusted ELFs that keep their symbols | every event of section 4 in the four logs at 3 seeds; two runs of one seed `cmp`-equal; reply pauses measured at the gateway between 300 and 860 us; close/reconnect 8 times and 8 pipelined requests work; level 2 Renode wall at most 160 s |
+| 2 | Host twin: the trusted plan against a gateway compiled natively over sockets | the lazy trees of section 4 each pass under 2 % of 1000 draws (rule 7); the `accepted/` trees pass all of 1000 (rule 10) |
+| 3 | Reference for both levels, host suite, given files | every requirement on 5 seeds on the cluster; typed lines at most 250 (L1) and 450 (L2); `accepted/` trees pass on the cluster |
+| 4 | Validator (labkit), `margins.json` (R18 and R19 count whole things: `counted`), evidence table, void rules, images | reference passes; starter passes exactly the baseline; a silent gateway fails every run check; a damaged log gives exit 3 |
+| 5 | Starters, `problem.md`, at least 8 hints, instructor notes | no answer in the participant tree; every term of a check message defined |
+| 6 | Matrix: section 6 at 2 seeds, a pair of equal reference rows | every row killed by its named check; differences reported, EXPECTED not fitted |
+| 7 | Gate and persona round 1 on level 1 | gate green, round written up |
 
 ## 9. Risks
 
-TO BE FILLED.
+| Risk | What would show it early |
+|---|---|
+| A reply pause made with `k_usleep` at a 500 us tick comes out above T1.5, so a strict gateway rejects a good reply | step 1 goal check measures the pause; if over 860 us, the device paces bytes with a timer or R6 is dropped |
+| Zephyr's TCP on this board has only been run with short 12 byte messages and no close: stalls, 8 reconnects, 8 requests in a segment and 260 byte ADUs are unmeasured (36 network buffers by default) | step 1 goal check; a refused connection or a missing answer in the smoke logs |
+| The MAC model ignores the receive poll demand register (`eth02`): a full receive ring may never recover, on a gateway a board would recover | stall and pipeline smoke of step 1; a client's frames at the switch with no further TCP ACK from the gateway |
+| Network limits give poor symptoms: with a poll limit of 2 both clients connect and `zsock_poll` returns `ENOMEM` for ever; with 2 contexts or 2 connections the second client gets `ECONNREFUSED` (`mg01-p12b`) | the given `prj.conf` leaves room; a hint names the three options; persona round 1 |
+| A fully stripped ELF boots nothing and the run still ends with exit 0 (`mg01-p12`: all five CPUs halted, empty logs) | `run-completes` asks every trusted node for its last line; keep symbols (`--strip-debug`) |
+| Level 1 is 220 typed lines of 250, by estimate only | step 3 counts them; then the accept loop moves into the starter |
+| Level 2 wall time on a full node (section 8) | step 1 goal check |
+| Only one worker node and the light probe traffic measured | the matrix's pair rows on another node; step 1 |
+| MB-TCP, MB-AP and MB-SL not compared with their texts: port, MBAP, exception codes, turnaround | one reading of the three documents before the statement is written; the timing limits are wide enough not to move |
+
+**Least sure**: (1) R6, pauses inside a reply below T1.5: rejected was replies that always arrive whole,
+cheap to fall back to (drop R6 and mutant 15). (2) The given `rs485.c`, so the student does not write the
+UART interrupt: rejected was the student writing it (about 60 more lines, over the level 1 limit). (3) No
+retries and 0x0B for a broken reply: rejected was one retry, which would change R9, R10, R13, mutant 27
+and the statement.
