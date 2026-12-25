@@ -687,6 +687,9 @@ def test_one_baseline_for_two_levels_needs_the_starter_run(world) -> None:
 def test_rows_without_a_level_hold_for_levels_with_the_same_reference(world) -> None:
     images = {1: "d2-l1", 2: "d2"}
     assert world(LEVELS, images=images)["mutants"]["covers"] == {"1": True, "2": True}
+    for key, both in (("checks_core", True), ("checks_level_2", False)):
+        entry = world({**LEVELS, "scenario.yaml": manifest(**{key: ["takeoff"]})}, images=images)
+        assert entry["mutants"]["covers"] == {"1": both, "2": True}
     own = {**LEVELS, "reference/level1/main.c": "int main(void) { return 1; }\n"}
     assert world(own, images=images)["mutants"]["covers"] == {"1": False, "2": True}
 
