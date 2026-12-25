@@ -21,7 +21,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | YubiKey | candidate | `audit/yubikey` | `8c7cdb9` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | candidate | `gridsync/scenario` | `3b78d21` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed; L2: 33 killed, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `a0c4af1` | 12 | 2 | L1: 60, L2: 20 | 10 | 54 (L1: 40 killed, 4 red_team, 2 solution; L2: 17 killed, 5 red_team, 2 solution) |
-| GaraVoce | candidate | `garavoce/scenario` | `51bfd12` | 0 | 2 | L1: 54, L2: 40 | 12 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
+| GaraVoce | candidate | `garavoce/scenario` | `30c5426` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -36,35 +36,35 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 
 | Scenario | Level | Tag | Commit | Digest | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
 |---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql20` | 239776c | 8fafbc095375 | 0 of 0 | 0 of 0 | 0 of 78 | 0 | 0 |
-| AquaLine | 2 | `aql19-l2` | c863c2e | 1a58850e81b2 | 1 of 1 | 1 of 1 | 0 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms14-l1` | 8ca9a99 | bda6a344065a | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms14-l2` | 8ca9a99 | 1892e4c8a266 | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms14-l3` | 8ca9a99 | d1111cc055d2 | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
+| AquaLine | 1 | `aql20` | 239776c | 8fafbc095375 | 4 of 4 | 0 of 0 | 0 of 78 | 0 | 0 |
+| AquaLine | 2 | `aql20-l2` | 239776c | 0b4f9ef2d808 | 2 of 2 | 0 of 0 | 0 of 74 | 0 | 0 |
+| VoltChain | 1 | `bms14-l1` | 41c4e43 | ad20103370a8 | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 2 | `bms14-l2` | 41c4e43 | 8bedc02a3ac1 | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 3 | `bms14-l3` | 41c4e43 | 9c83ede5641c | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt23-l1` | 0dd9c36 | 2ed502101c00 | 2 of 2 | 1 of 1 | 7 of 8 | 0 | 0 |
 | GhostTag | 2 | `gt23-l2` | 0dd9c36 | 80c716ff87c3 | 1 of 1 | 1 of 1 | 2 of 45 | 0 | 0 |
-| GhostTag | 3 | `gt23` | 0dd9c36 | 65cdc208f9bf | 2 of 2 | 1 of 1 | 6 of 45 | 0 | 0 |
+| GhostTag | 3 | `gt23` | 0dd9c36 | 65cdc208f9bf | 4 of 4 | 1 of 1 | 6 of 45 | 0 | 0 |
 | HALO | 1 | `hc20-l1` | ed47712 | 82026e484bbf | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
 | HALO | 2 | `hc20-l2` | ed47712 | 2370401a2047 | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps15-l1` | 352ce3e | 09d86cd48ef9 | 1 of 1 | 1 of 1 | 0 of 22 | 0 | 0 |
 | PressGuard | 2 | `ps15-l2` | 352ce3e | 2fd120afcad6 | 0 of 0 | 1 of 1 | 0 of 65 | 0 | 0 |
 | PressGuard | 3 | `ps15-l3` | 352ce3e | 7172133a50b1 | 0 of 0 | 1 of 1 | 0 of 65 | 0 | 0 |
-| PressGuard | 4 | `ps15-l4` | 352ce3e | 7b61eb784f88 | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
+| PressGuard | 4 | `ps15-l4` | 352ce3e | 7b61eb784f88 | 0 of 0 | 1 of 1 | 0 of 65 | 0 | 0 |
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 54 | 0 | 0 |
 | UnderDeck | 2 | `o11-l2` | e9067b3 | 0a464fa8a206 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
 | QuakeNet | 1 | `qn13` | 227f6ea | c39318a8ad73 | 2 of 2 | 2 of 2 | 0 of 52 | 0 | 0 |
 | QuakeNet | 2 | `qn13-l2` | 227f6ea | 3958d94fb85e | 2 of 2 | 2 of 2 | 10 of 37 | 0 | 1 |
-| SkyPatch | 1 | `sp13-t1` | a6abf4e | 39b0e6835c93 | 0 of 0 | 0 of 0 | 0 of 25 | 0 | 0 |
-| VanGate | 1 | `vg08-l1` | c0df248 | 4cc91cd1bb41 | 3 of 3 | 3 of 3 | 0 of 51 | 0 | 0 |
+| SkyPatch | 1 | `sp13-t1` | a6abf4e | 39b0e6835c93 | 1 of 1 | 0 of 0 | 0 of 25 | 0 | 0 |
+| VanGate | 1 | `vg08-l1` | c0df248 | 4cc91cd1bb41 | 3 of 3 | 3 of 3 | 4 of 51 | 0 | 0 |
 | VanGate | 2 | `vg08-l2` | c0df248 | 854cf07eeebf | 1 of 1 | 1 of 1 | 0 of 57 | 0 | 0 |
-| VanGate | 3 | `vg08-l3` | c0df248 | c1754d1f5b5f | 5 of 5 | 3 of 3 | 26 of 73 | 0 | 1 |
+| VanGate | 3 | `vg08-l3` | c0df248 | c1754d1f5b5f | 5 of 5 | 3 of 3 | 29 of 73 | 0 | 1 |
 | YubiKey | 2 | `yk17-l2` | 8c7cdb9 | 2a39aecf5e92 | 2 of 2 | 2 of 2 | 0 of 23 | 0 | 0 |
 | YubiKey | 3 | `yk17` | 8c7cdb9 | 81779aefb413 | 0 of 0 | 0 of 0 | 0 of 37 | 0 | 0 |
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 2 of 2 | 2 of 2 | 0 of 25 | 0 | 0 |
-| GridSync | 1 | `gs04-l1` | 153dcd7 | 977c8862473d | 1 of 1 | 0 of 0 | 0 of 38 | 0 | 0 |
-| GridSync | 2 | `gs04-l2` | 153dcd7 | 6ba3e8aca64b | 1 of 1 | 0 of 0 | 0 of 34 | 0 | 0 |
-| PinVault | 1 | `pv04-l1` | c86be97 | a354aa17c51a | 5 of 5 | 3 of 3 | 6 of 40 | 0 | 0 |
+| GridSync | 1 | `gs04-l1` | 153dcd7 | 977c8862473d | 3 of 3 | 1 of 1 | 5 of 38 | 0 | 1 |
+| GridSync | 2 | `gs04-l2` | 153dcd7 | 6ba3e8aca64b | 3 of 3 | 2 of 2 | 0 of 34 | 0 | 0 |
+| PinVault | 1 | `pv04-l1` | c86be97 | a354aa17c51a | 5 of 5 | 3 of 3 | 17 of 40 | 1 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 0 of 0 | 0 of 0 | 0 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 0 of 0 | 0 of 0 | 0 of 31 | 0 | 0 |
 
@@ -122,7 +122,7 @@ baseline is given per level).
 - YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy, auth_10a, auth_10b, auth_10c, ring_forgets_ninth
 - GridSync: **build**, native-tests, **trusted-inputs**, run-completes, acquire, accuracy, thermal, foreign-messages, honest-quality, no-step, request-rate, congestion, best-master, holdover, recovery
 - PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time, slot-hiding, journal-cuts, wear
-- GaraVoce: not declared
+- GaraVoce: **build**, native-tests, **trusted-inputs**, run-completes, stream-order, block-deadline, filter-accuracy, whine-rejection, hum-rejection, idle-noise, loud-passage, gain-ramp, clock-loss
 
 ## Persona rounds
 
@@ -171,7 +171,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql15` | `aql20`, `aql19-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
+| AquaLine | `aql15` | `aql20`, `aql20-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
 | VoltChain | `bms09k` | `bms14-l1`, `bms14-l2`, `bms14-l3` | `bms09k` | `bms07`, `bms09i` | none |
 | GhostTag | `gt20` | `gt23-l1`, `gt23-l2`, `gt23` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt23` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc20-l1`, `hc20-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |

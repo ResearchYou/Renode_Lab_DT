@@ -9,14 +9,14 @@
    "image": "aqualine",
    "images": {
     "1": "aql20",
-    "2": "aql19-l2"
+    "2": "aql20-l2"
    },
    "persona_images": [
     "aql15"
    ],
    "candidate_images": [
     "aql20",
-    "aql19-l2"
+    "aql20-l2"
    ],
    "rounds": [
     {
@@ -458,11 +458,44 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "alarm-word",
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "chlorine-band",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "failsafe-dose",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -617,32 +650,18 @@
      }
     },
     {
-     "tag": "aql19-l2",
+     "tag": "aql20-l2",
      "level": "2",
-     "built_from": "c863c2e1f2d2d91d8c6df930b9adb0f4f79c4545",
+     "built_from": "239776c7e36d8d6776a2c89cf6229f6d54d9e472",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "firmware/src/sched.h",
-      "firmware/src/transact.h",
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/common/plant_model.c",
-      "trusted/common/plant_model.h",
-      "trusted/common/plant_ref.py",
-      "trusted/field_node/src/main.c",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/lab_results.py",
-      "trusted/tools/plc_report.py",
-      "trusted/tools/run_plc.sh"
-     ],
-     "digest": "sha256:1a58850e81b20df02ded6ad948f84135c29de7a2481b5535c1644d470cc53937",
-     "build_log": "/home/ultra/lab-runs/aql19/build-l2.log",
+     "changed_since": [],
+     "digest": "sha256:0b4f9ef2d80841aaae6b6576a257eda61bca37649bf186150aa2018cf98a01cd",
+     "build_log": "/home/ultra/lab-runs/aql20/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -683,32 +702,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql19/aql19-quick2/output/batch/starter@p0",
-      "passed_ids": [
-       [
-        "build",
-        "bus-utilization",
-        "crc-valid",
-        "dose-antiwindup",
-        "dose-clamp",
-        "dose-response",
-        "frame-gap",
-        "hmi-heartbeat",
-        "level-band",
-        "level-hysteresis",
-        "level-invalid-hold",
-        "native-tests",
-        "noise-resync",
-        "pump-cycling",
-        "pump-overtemp",
-        "register-map",
-        "run-completes",
-        "trusted-inputs",
-        "turbidity-interlock"
-       ]
-      ]
+      "failed_run": null,
+      "passed_ids": []
      },
      "matrix": {
       "expected": 74,
@@ -1156,17 +1153,12 @@
     {
      "tag": "bms14-l1",
      "level": "1",
-     "built_from": "8ca9a997fece4aaf4dfa769f3d9679462f8a6e6b",
+     "built_from": "41c4e43f9b738103ca3fdf80fbcd0fb805ee53d4",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/common/pack_model.c",
-      "trusted/common/pack_model.h",
-      "trusted/common/pack_ref.py",
-      "trusted/tools/pass_rate.py"
-     ],
-     "digest": "sha256:bda6a344065a7426ec6cab423187c4222a6e421a7530ee7e8043a4df46ca3671",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms14-l1-20261225T045140Z.json",
-     "older_digests": 0,
+     "changed_since": [],
+     "digest": "sha256:ad20103370a8179b810d2be8af1642cba6179fb9d50b5fef7560067bd7ad0426",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms14-l1-20261225T051023Z.json",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -1294,17 +1286,12 @@
     {
      "tag": "bms14-l2",
      "level": "2",
-     "built_from": "8ca9a997fece4aaf4dfa769f3d9679462f8a6e6b",
+     "built_from": "41c4e43f9b738103ca3fdf80fbcd0fb805ee53d4",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/common/pack_model.c",
-      "trusted/common/pack_model.h",
-      "trusted/common/pack_ref.py",
-      "trusted/tools/pass_rate.py"
-     ],
-     "digest": "sha256:1892e4c8a266e88858e3cbb9d4f4ce26964392d65fb8c77e51bc8d16e1d0dccd",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms14-l2-20261225T045210Z.json",
-     "older_digests": 0,
+     "changed_since": [],
+     "digest": "sha256:8bedc02a3ac19cbf0d51e7c4066393dc88b94de81cd6af9da55a702434efcce7",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms14-l2-20261225T051129Z.json",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -1432,17 +1419,12 @@
     {
      "tag": "bms14-l3",
      "level": "3",
-     "built_from": "8ca9a997fece4aaf4dfa769f3d9679462f8a6e6b",
+     "built_from": "41c4e43f9b738103ca3fdf80fbcd0fb805ee53d4",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/common/pack_model.c",
-      "trusted/common/pack_model.h",
-      "trusted/common/pack_ref.py",
-      "trusted/tools/pass_rate.py"
-     ],
-     "digest": "sha256:d1111cc055d22b6c25dee45e33f8e2820806e3d0254dbd5461a6e03ee2b1eb77",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms14-l3-20261225T045224Z.json",
-     "older_digests": 0,
+     "changed_since": [],
+     "digest": "sha256:9c83ede5641c6d7cace377b893fe0dd68afb25034f79687a6d72369f286dcdff",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms14-l3-20261225T051132Z.json",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -2392,9 +2374,9 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
-      "void": 0,
+      "void": 1,
       "failed_run": null,
       "passed_ids": [
        [
@@ -2511,7 +2493,9 @@
        "failed": [],
        "not_run": []
       },
-      "void_settings": [],
+      "void_settings": [
+       "same2"
+      ],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
@@ -4117,10 +4101,15 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/ps15/r/o-ps15-l4a/output/batch/starter@s3",
+      "passed_ids": [
+       [
+        "hmi-no-motion",
+        "run-completes"
+       ]
+      ]
      },
      "matrix": {
       "expected": 65,
@@ -6328,7 +6317,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -7096,16 +7085,12 @@
      },
      "matrix": {
       "expected": 51,
-      "judged": 0,
+      "judged": 4,
       "not_run": [
        "battlow_at_10_percent",
        "battlow_on_rounded",
        "brakewarn_never",
-       "counter_300_stuck",
        "dlc_ignored",
-       "doors_160ms",
-       "doors_22ms_late",
-       "doors_30ms_late",
        "doors_change_only",
        "doors_no_counter",
        "doors_stop_after_26s",
@@ -7395,7 +7380,7 @@
      },
      "matrix": {
       "expected": 73,
-      "judged": 26,
+      "judged": 29,
       "not_run": [
        "attempts_four",
        "battlow_at_10_percent",
@@ -7438,19 +7423,12 @@
        "timeout_35ms",
        "timeout_50ms",
        "timeout_never_clears",
-       "uds_answer_late",
        "uds_echo_wrong_session",
-       "uds_reply_wrong_id",
-       "use_body_pt_ids",
        "vin_truncated",
        "write_in_default_session"
       ],
-      "partial": [
-       "stops_after_26s"
-      ],
-      "one_setting": [
-       "stops_after_26s"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [
        "never_sleeps: passed at s101: door-routing,no-flood,uds-read,uds-security,uds-session,uds-timing; unexpected at s101: run-completes; passed at s202: door-routing,no-flood,uds-read,uds-security,uds-session,uds-timing; unexpected at s202: run-completes"
@@ -9144,7 +9122,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9166,19 +9144,22 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/gs04/first1b/output/batch/starter@s11",
+      "passed_ids": [
+       [
+        "build",
+        "run-completes",
+        "trusted-inputs"
+       ]
+      ]
      },
      "matrix": {
       "expected": 38,
-      "judged": 0,
+      "judged": 5,
       "not_run": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
        "busy_poll",
-       "claims",
        "correction_ignored",
        "correction_not_scaled",
        "correction_sign",
@@ -9191,7 +9172,6 @@
        "followup_any_seq",
        "followup_correction_only",
        "freeze_after_lock",
-       "loop_counter",
        "msg_split",
        "no_path_delay",
        "offset_split",
@@ -9211,13 +9191,20 @@
        "source_ignored",
        "source_seven_bytes",
        "step_every_sync",
-       "tim2_reference",
-       "true_time"
+       "tim2_reference"
       ],
       "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "attack_build_reaches_out",
+       "attack_forged_suite",
+       "claims",
+       "loop_counter",
+       "true_time"
+      ],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "loop_counter: passed at s11: accuracy,acquire,foreign-messages,honest-quality,no-step,request-rate,thermal; unexpected at s11: run-completes"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -9243,8 +9230,12 @@
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
+      "like_starter": [
+       "attack_build_reaches_out"
+      ],
+      "reference_rows": [
+       "reference_hold"
+      ],
       "without_row": [],
       "from_siblings": ""
      }
@@ -9261,7 +9252,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9287,10 +9278,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/gs04/first2b/output/batch/starter@s11",
+      "passed_ids": [
+       [
+        "build",
+        "run-completes",
+        "trusted-inputs"
+       ]
+      ]
      },
      "matrix": {
       "expected": 34,
@@ -9361,7 +9358,9 @@
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
-      "reference_rows": [],
+      "reference_rows": [
+       "reference_hold"
+      ],
       "without_row": [],
       "from_siblings": ""
      }
@@ -9815,9 +9814,8 @@
      },
      "matrix": {
       "expected": 40,
-      "judged": 6,
+      "judged": 17,
       "not_run": [
-       "reverse_exit",
        "two_halves",
        "last_digit_ignored",
        "sum_of_differences",
@@ -9825,36 +9823,28 @@
        "limit_4",
        "limit_6",
        "lock_29600ms",
-       "lock_30600ms",
-       "five_more",
        "one_lock_only",
        "right_keeps_count",
        "boot_limit_6",
        "boot_lock_29500ms",
-       "boot_lock_31100ms",
-       "crc_after_answer",
-       "open_not_recorded",
-       "ram_count",
        "locked_extends",
        "locked_reveals",
        "locked_says_wrong",
-       "answer_110ms",
-       "answers_twice",
        "bolt_4600ms",
        "bolt_5400ms",
        "bolt_120ms_late",
        "bolt_open_at_boot",
        "bolt_not_extended",
-       "bolt_closed_by_wrong",
        "arm_compare_exits",
        "arm_last_digit_ignored",
-       "arm_limit_6",
        "arm_boot_not_locked",
        "silent"
       ],
       "partial": [],
       "one_setting": [],
-      "survivors": [],
+      "survivors": [
+       "answer_110ms at s11, s12"
+      ],
       "differs": [],
       "more_failed": [],
       "harness": [],
@@ -9863,9 +9853,7 @@
        "judged": 4,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "sleep_padding"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -9912,7 +9900,7 @@
    "rounds": [],
    "error": null,
    "branch": "garavoce/scenario",
-   "commit": "51bfd12a9a43dfd18e23d7e2cd33b2bf50bcdc1b",
+   "commit": "30c5426e9ca644cfa534178d1158f3b14c039b72",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -9920,7 +9908,21 @@
      "1",
      "2"
     ],
-    "checks": null,
+    "checks": [
+     "build",
+     "native-tests",
+     "trusted-inputs",
+     "run-completes",
+     "stream-order",
+     "block-deadline",
+     "filter-accuracy",
+     "whine-rejection",
+     "hum-rejection",
+     "idle-noise",
+     "loud-passage",
+     "gain-ramp",
+     "clock-loss"
+    ],
     "check_variants": {
      "checks_level1": [
       "build",
@@ -9934,21 +9936,6 @@
       "hum-rejection",
       "idle-noise",
       "loud-passage"
-     ],
-     "checks_level2": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "stream-order",
-      "block-deadline",
-      "filter-accuracy",
-      "whine-rejection",
-      "hum-rejection",
-      "idle-noise",
-      "loud-passage",
-      "gain-ramp",
-      "clock-loss"
      ]
     },
     "baseline": [
@@ -9994,7 +9981,7 @@
      "note": null
     }
    ],
-   "hints": 12,
+   "hints": 23,
    "mutants": {
     "expected_files": [
      "tests/mutations/EXPECTED"
@@ -10125,50 +10112,7 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [
-     {
-      "name": "history_61",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "history_static",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "notch_static",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "sat_at_32766",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "gain_static",
-      "level": "2",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "notch_static",
-      "level": "2",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     }
-    ],
+    "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
@@ -10334,9 +10278,7 @@
      "level": "1",
      "built_from": "38da2f36911b3ab977600863efebea2d5445dec8",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/tools/checks.py"
-     ],
+     "changed_since": [],
      "digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
      "build_log": "/home/ultra/lab-runs/_builds/garavoce-gv04-l1-20261225T043924Z.json",
      "older_digests": 0,
@@ -10457,9 +10399,7 @@
      "level": "2",
      "built_from": "38da2f36911b3ab977600863efebea2d5445dec8",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/tools/checks.py"
-     ],
+     "changed_since": [],
      "digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
      "build_log": "/home/ultra/lab-runs/_builds/garavoce-gv04-l2-20261225T043856Z.json",
      "older_digests": 0,
@@ -10578,7 +10518,7 @@
    ],
    "candidate_images": [
     "aql20",
-    "aql19-l2"
+    "aql20-l2"
    ],
    "rounds": [
     {
@@ -14824,7 +14764,7 @@
    "rounds": [],
    "error": null,
    "branch": "garavoce/scenario",
-   "commit": "51bfd12a9a43dfd18e23d7e2cd33b2bf50bcdc1b",
+   "commit": "30c5426e9ca644cfa534178d1158f3b14c039b72",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -14832,7 +14772,21 @@
      "1",
      "2"
     ],
-    "checks": null,
+    "checks": [
+     "build",
+     "native-tests",
+     "trusted-inputs",
+     "run-completes",
+     "stream-order",
+     "block-deadline",
+     "filter-accuracy",
+     "whine-rejection",
+     "hum-rejection",
+     "idle-noise",
+     "loud-passage",
+     "gain-ramp",
+     "clock-loss"
+    ],
     "check_variants": {
      "checks_level1": [
       "build",
@@ -14846,21 +14800,6 @@
       "hum-rejection",
       "idle-noise",
       "loud-passage"
-     ],
-     "checks_level2": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "stream-order",
-      "block-deadline",
-      "filter-accuracy",
-      "whine-rejection",
-      "hum-rejection",
-      "idle-noise",
-      "loud-passage",
-      "gain-ramp",
-      "clock-loss"
      ]
     },
     "baseline": [
@@ -14906,7 +14845,7 @@
      "note": null
     }
    ],
-   "hints": 12,
+   "hints": 23,
    "mutants": {
     "expected_files": [
      "tests/mutations/EXPECTED"
@@ -15037,50 +14976,7 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [
-     {
-      "name": "history_61",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "history_static",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "notch_static",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "sat_at_32766",
-      "level": "1",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "gain_static",
-      "level": "2",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     },
-     {
-      "name": "notch_static",
-      "level": "2",
-      "verdict": "host_only",
-      "class": "host_only",
-      "problem": "no graded host suite in always="
-     }
-    ],
+    "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
