@@ -31,6 +31,7 @@
 
 #define CUT_ACK_TIMEOUT_MS 350
 #define HOLD_MS 300
+#define REPEAT_DELAY_MS 150 /* 55.0 % can be reported 300 ms after 54.5 % */
 #define REPLAY_DELAY_MS 1500
 #define NEXT_DELAY_MS 2200
 
@@ -326,11 +327,11 @@ static bool command_ready(int idx, const bool *sent, int64_t now, int64_t *deadl
 		if (refuse_sent_ms < 0) {
 			return false;
 		}
-		if (now >= refuse_sent_ms + 300) {
+		if (now >= refuse_sent_ms + REPEAT_DELAY_MS) {
 			return true;
 		}
-		if (deadline && refuse_sent_ms + 300 < *deadline) {
-			*deadline = refuse_sent_ms + 300;
+		if (deadline && refuse_sent_ms + REPEAT_DELAY_MS < *deadline) {
+			*deadline = refuse_sent_ms + REPEAT_DELAY_MS;
 		}
 		return false;
 	case CS_TRIG_CUT1_REPLAY:
