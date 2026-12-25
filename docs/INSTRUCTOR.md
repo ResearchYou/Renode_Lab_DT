@@ -123,7 +123,7 @@ Nine of the 16 checks of the press contain a report, one (`boot-ready`) nothing 
 | B halted to A's valve off 45 ms | the same without the next state | 33 ms (96) | 27 % | |
 | Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (96); 40 ms | 26 % | was 45 ms, a distance from the reference |
 | Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (288); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
-| Bad crosslink telegram: no valve-off until 100 ms after the last | statement, "only ignored"; 100 ms is five times the 20 ms conflict limit | nearest valve-off 192 ms after the last bad telegram, 327 ms in Renode (`ps18-first-l2`, seeds 3 and 14); at least 25 bad telegrams in a probe (limit 10). `margins.json`: level 2, seeds 1-40 at four boot phases on the host stand-in | 92 %; 150 % | the probe takes only a stroke that no F fault can end early |
+| Bad crosslink telegram: no valve-off until 100 ms after the last | statement, "only ignored"; 100 ms is five times the 20 ms conflict limit | nearest valve-off 193 ms after the last bad telegram, 327 ms in Renode (`ps19-pair-l2`, seed 3; 351 ms at seed 14, `ps19-first-l2`); at least 21 bad telegrams in a probe (limit 10). `margins.json`: level 2, seeds 1-40 at four boot phases on the host stand-in |
 | IDLE by 2.0 s | statement | 0.105 s (384) | 95 % | |
 | 3 strokes in P | statement | 7 (96) | | |
 | Panel quiet time 60 and 150 ms | none: long enough for a reaction (28 ms) and a ram start | 0 events | | failed seed 14 until the panel's times were moved off the strokes |
