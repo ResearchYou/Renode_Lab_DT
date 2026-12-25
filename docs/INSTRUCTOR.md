@@ -143,3 +143,11 @@ the full record is `~/lab-reports/20261225/vg01.md`.
 - Two good frames with a gap over 30 ms between them are not two in a row (F10).
 - `BattLow` uses the unrounded charge: 10.0 % and 9.5 % both occur.
 - Order of NRCs of `0x2E`: length under 3, session, lock, identifier, length.
+
+**Seed 303, 25 December 17:39 to 17:54 (`vg09-l3`, a seed no earlier run had).** The five corrected rows of
+`trusted/mutations/EXPECTED` were written down as a prediction before the start and then run with the reference:
+`isotp_wait_goes_on`, `isotp_overflow_goes_on`, `isotp_stmin_us_ignored` fail native-tests, uds-read,
+uds-security, uds-session, uds-timing; `edges_forged` fails signal-packing and the same four UDS checks;
+`timeout_35ms` fails native-tests and timeout (uds-read not this time, so it stays `sometimes`); the reference
+passes. All six as written. Runs and prediction: `~/lab-reports/20261225/vg09-s303-probe/`. The lines are
+measurements of the image confirmed on a third seed; the host twin still does not give them.
