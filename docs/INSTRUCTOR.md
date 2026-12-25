@@ -38,6 +38,8 @@ Renode (an execution hook on `z_arm_pendsv` in n0) and compare; that is not done
 ## 2. Limits and margins
 
 Margin = (limit - worst value of a correct firmware) / limit. The rule is at least 25 %.
+[margins.json](margins.json) has the numbers of the present images, one run a level, written by
+[margins.py](../trusted/margins/margins.py); the table has the worst of many runs, some on older plans.
 
 | Limit | Requirement it comes from | Worst reference value, draws | Margin |
 |---|---|---|---|
@@ -92,7 +94,7 @@ At level 2 also `no_lock` (passes), `starter_no_lock`, `hk_tail_slow` (`hc18-l2-
 | `hk-latency` | `hk_tail_slow`: 5 % of the HK near 1.6 ms |
 | `hk-consistent` | `torn_publish` |
 | `meteo-fresh` | `meteo_slow` (400 ms), `meteo_3pa`, `meteo_old_values` |
-| `science` | `science_fixed_k9` (63 %), `science_one_sample`, `science_twice`, `science_skip_one` |
+| `science` | `raw_science`, `science_fixed_k9` (63 %), `science_one_sample`, `science_twice`, `science_skip_one` |
 | `uplink` | twelve rows, among them index 64, op 5, a table 1 Pa off, an ACK 55 ms late |
 | `dump-log` | `dump_stub`, `dump_no_commands`, `dump_no_last`, `dump_slow` (1.02 s) |
 | `trace` | `trace_frozen`, `trace_63` |
@@ -150,6 +152,8 @@ at 10.014 to 10.015 s of its own clock in the twelve runs of `hc15rv-b3red`, wha
 of the BC waits, and a second tick in the same interrupt is lost. In `hc21-exp-raw` (raw science blocks) the
 BC was 0.16 s behind at 10.1 s of virtual time and its end came after the run had ended: `raw_science`
 failed `run-completes` with a message about loops, and not `science`. Until hc21 the slack was 0.085 s.
+No reply the size limit allows does this: with the reference the BC was 1 ms behind and with a fixed `k` of 8,
+the longest allowed, 2.5 ms (`hc21-exp-ticks`, tick counters read at 10.1 s). The FC was 85 ms behind in both.
 
 | What happened | Result |
 |---|---|
