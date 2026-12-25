@@ -3,6 +3,22 @@
 Branch: `stm32f4-multi/cubesat-obc` (roadmap row 6). Image tags `...-l1` (course lab) and
 `...-l2` (hackathon), one tree, build argument `LAB_LEVEL`. Status: spec.
 
+**Corrections of 25 December 2026, accepted by the orchestrator** (from the review of build step 2,
+`~/lab-reports/20261225/C1.md`; the sections below still carry the old text, these lines win; build
+status: step 2 done on `carpatsat/scenario` 5c3af09, steps 3 and 4 briefed as `w18-cs03`, `w19-cs04`):
+
+- **Section 4, draws.** Old: half-life 1.5 to 2.5 s with ADCS on. New: 5.0 to 7.0 s; when a rate script ends, the true rate continues from its last value.
+- **Section 4, table, first row.** Old: 0, power on. New: 0, power on; the nodes' first log line is at 10 ms (boot).
+- **Section 4, mode commands.** Old: no time for the repeat of the refused command. New: 150 ms after it, before the first 55.0.
+- **Section 4, cuts.** Old: cut 1 at about 62 s, the same command +1.5 s. New: cut 1 at about 61 s, the same command +2.5 s and the next +3.2 s after the cut. R13 gives the computer 2 s from power, and power returns after 0.3 s.
+- **Section 4, bit flip.** Old: copy A or B, order drawn. New: the newer copy at one cut, the older at the other, order drawn.
+- **Section 4, command set B.** Old: in NOMINAL. New: it starts while the computer is still in DETUMBLE after rate script 2 (all 1000 draws); no expected answer changes.
+- **Section 3, R5 and R6.** Old: silent on the counter of a command with code 5. New: codes 5 and 6 both use the counter. The bench accepts either, but the last accepted counter in HK depends on it.
+- **Section 3, opcodes.** Old: 0 to 2 accepted. New: say what opcode 2 does; today the plan expects code 0 and no effect.
+- **Section 3, R14 and R15.** Old: the board needs 2 s and 0.5 s off. New: the board accepts 1.9 s and 0.45 s, the tolerance the checks give.
+- **Section 5, void rule.** Old: replay from the seed and the logged switches. New: also from the logged report times and the order of the lines.
+- **Section 8, wall time.** Old: level 2, 150 to 175 s. New: 207 s measured with 1 CPU (187 s of processor time), without builds.
+
 The central design decision: **every decision of the participant's computer has an effect at a
 trusted node**: a load switched at the power board, a packet received by the ground, a battery
 that ends the eclipse above or below its floor. Nothing is graded from what the computer
