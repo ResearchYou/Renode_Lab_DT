@@ -44,7 +44,7 @@ QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-ve
 BOARD = "stm32f4_disco"
 NODES = 3
 # Processor seconds of Renode; docs/MEASUREMENTS.md has what the reference needs.
-CPU_BUDGET_S = {1: 400.0, 2: 700.0}
+CPU_BUDGET_S = {1: 250.0, 2: 500.0}
 WALL_LIMIT_S = {1: 600.0, 2: 1000.0}
 
 HINTS = {
