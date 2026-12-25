@@ -1,0 +1,5 @@
+/* Experiment A: replace the MDIO PHY with Zephyr's fixed link (no autonegotiation, no polling). */
+&eth_phy {
+    compatible = "ethernet-phy-fixed-link";
+    default-speeds = "100BASE Full-Duplex";
+};
