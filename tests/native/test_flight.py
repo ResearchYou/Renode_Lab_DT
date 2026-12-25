@@ -32,6 +32,34 @@ def test_the_reference_passes(lib, seed, tmp_path):
     assert not [r.line(rid) for rid, r in results.items() if not r.ok]
 
 
+@pytest.fixture(scope="module")
+def lib2(tmp_path_factory):
+    return flight.build(tmp_path_factory.mktemp("reference2"), level=2)
+
+
+# 14 has the lowest true charge of seeds 1 to 40
+@pytest.mark.parametrize("seed", [1, 2, 8, 14, 15, 22])
+def test_the_level_2_reference_passes(lib2, seed, tmp_path):
+    flight.fly(seed, lib2, tmp_path, 2)
+    problems, results = check_run.judge(tmp_path)
+    assert not problems
+    assert not [r.line(rid) for rid, r in results.items() if not r.ok]
+    assert len(results) == 15 and results["R11"].worst >= 51.5
+    holds = [x for x in (tmp_path / "driver.log").read_text().splitlines() if x.startswith("HOLD")]
+    assert [x.split()[1] for x in holds] == ["idx=1", "idx=2"]
+    assert {x.split("which=")[1].split()[0] for x in holds} == {"newer", "older"}
+
+
+def test_a_silent_computer_fails_every_level_2_requirement(lib2, tmp_path):
+    flight.fly(1, lib2, tmp_path, 2)
+    for name in ("bus.log", "radio.log"):
+        rewrite(tmp_path / name, lambda x: not re.search(r" (RX|TELEM|ACK|HK) ", x))
+    bus = tmp_path / "bus.log"      # a silent computer never switches the payload on either
+    bus.write_text(re.sub(r"payload=1 pay_w=\d+", "payload=0 pay_w=0", bus.read_text()))
+    _, results = check_run.judge(tmp_path)
+    assert [rid for rid, r in results.items() if r.ok] == []
+
+
 def rewrite(path, keep):
     path.write_text("".join(x + "\n" for x in path.read_text().splitlines() if keep(x)))
 

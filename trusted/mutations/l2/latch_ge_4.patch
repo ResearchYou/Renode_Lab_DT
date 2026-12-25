@@ -1,0 +1,11 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -24,7 +24,7 @@
+ 	struct state *s = (struct state *)f->spare;
+ 
+ 	if (in->eps_new) {
+-		s->high = in->payload_w10 > LATCH_W10 ? s->high + 1u : 0u;
++		s->high = in->payload_w10 >= LATCH_W10 ? s->high + 1u : 0u;
+ 		if (s->high >= LATCH_REPORTS) {
+ 			s->payload_off = 1u;
+ 			s->payload_since = now_ms;

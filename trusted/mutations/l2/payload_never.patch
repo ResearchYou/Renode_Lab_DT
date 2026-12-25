@@ -1,0 +1,10 @@
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -15,6 +15,6 @@
+ 	int gain_u8 = left_ds > 0 ? left_ds * 1687 / 10000 : 0;
+ 	int needed_u8 = FLOOR_U8 + ECLIPSE_U8 + RESERVE_U8 + (p->on ? 0 : HYSTERESIS_U8);
+ 
+-	p->on = in->sun && in->soc + gain_u8 >= needed_u8;
++	p->on = in->sun && in->soc + gain_u8 >= needed_u8 + 512;
+ 	return p->on;
+ }

@@ -1,0 +1,11 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -15,7 +15,7 @@
+ static bool read_copy(enum mram_copy c, struct obc_record *r)
+ {
+ 	mram_read(c, r);
+-	return r->crc == checksum(r);
++	return r->generation != 0u; /* written once */
+ }
+ 
+ bool record_load(struct obc_record *r)

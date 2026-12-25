@@ -14,15 +14,19 @@ import flight  # noqa: E402
 MUTANTS = ROOT / "trusted/mutations"
 REQUIREMENT = {"counter_ge": "R6", "window_65": "R6", "refused_keeps_counter": "R6",
                "rate_le_2": "R9", "debounce_total": "R9", "trip_at_40": "R7"}
+LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram": "R13",
+          "ack_before_write": "R13", "one_copy": "R13", "no_crc": "R13", "latch_ge_4": "R14",
+          "adcs_timeout_300": "R15"}
 
 
 @pytest.fixture(scope="module")
 def build(tmp_path_factory):
     libs = {}
 
-    def get(mutant):
+    def get(mutant, level=1):
         if mutant not in libs:
-            libs[mutant] = flight.build(tmp_path_factory.mktemp(mutant), MUTANTS / f"{mutant}.patch")
+            folder = MUTANTS / "l2" if level == 2 else MUTANTS
+            libs[mutant] = flight.build(tmp_path_factory.mktemp(mutant), folder / f"{mutant}.patch", level)
         return libs[mutant]
 
     return get
@@ -30,6 +34,7 @@ def build(tmp_path_factory):
 
 def test_every_mutant_is_listed():
     assert {p.stem for p in MUTANTS.glob("*.patch")} == set(REQUIREMENT)
+    assert {p.stem for p in MUTANTS.glob("l2/*.patch")} == set(LEVEL2)
 
 
 CASES = [(m, s) for m in REQUIREMENT for s in (1, 2)] + [("refused_keeps_counter", 86)]
@@ -39,3 +44,12 @@ def test_a_mutant_fails_its_requirement(build, mutant, seed, tmp_path):
     problems, results = check_run.judge(tmp_path)
     assert not problems
     assert not results[REQUIREMENT[mutant]].ok
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+@pytest.mark.parametrize("mutant", LEVEL2)
+def test_a_level_2_mutant_fails_its_requirement(build, mutant, seed, tmp_path):
+    flight.fly(seed, build(mutant, 2), tmp_path, 2)
+    problems, results = check_run.judge(tmp_path)
+    assert not problems
+    assert not results[LEVEL2[mutant]].ok
