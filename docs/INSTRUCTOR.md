@@ -97,7 +97,7 @@ participant's side is uid 61234 with one new scratch directory per stage.
 | clone: 1 refused packet | the clone is refused | 55 to 63 | 98 % |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | at most 320: 341 to 411 for the whole container in 24 runs on gt20 at 8 s, less 51 before the tag build | about 65 % |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | about 300: on gt21b Renode ran 150 s on 2 processors, and the whole container used 391 (341 to 411 on gt20) | about 69 % |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
 
 Below 25 %, and why they stay: energy and writes count whole records, and one more

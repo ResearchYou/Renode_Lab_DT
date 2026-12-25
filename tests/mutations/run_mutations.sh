@@ -1,9 +1,9 @@
 #!/bin/sh
 # Prepare or compare the GhostTag mutant matrix.  The rows are in EXPECTED.
 #
-#   IMAGE=renode-lab/ghosttag:gt21 sh tests/mutations/run_mutations.sh prepare
+#   IMAGE=renode-lab/ghosttag:gt22 sh tests/mutations/run_mutations.sh prepare
 #   sh tests/mutations/run_mutations.sh pack PACK_DIR [ROW ...]
-#   sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt21
+#   sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt22
 #
 # pack writes PACK_DIR for one `lab batch`; compare
 # reads such a batch's --out directory or a directory of single runs.
@@ -15,7 +15,7 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 MUT_TREES="${MUT_TREES:-/tmp/ghosttag-mut}"
-IMAGE="${IMAGE:-renode-lab/ghosttag:gt21}"
+IMAGE="${IMAGE:-renode-lab/ghosttag:gt22}"
 OUT_ROOT="${MUT_RUNS:-$HOME/lab-runs/${IMAGE##*:}}"
 
 case "${1:-prepare}" in
