@@ -65,10 +65,17 @@ NOISE_RMS_G = 1.0 / 1000.0  # one station alone (generator tests)
 # the other five is more than 1.5 times the smallest, so no constant is within the 20 % of
 # sensor-health at every one of them.
 NOISE_FLOORS_G = tuple(mg / 1000.0 for mg in (0.60, 0.72, 0.84, 0.96, 1.08, 1.20))
+# Level 2 also deals out the ground under the stations: soft soil amplifies all that the ground does,
+# noise, truck, knock and quake alike. Without it no reading of the sensor was needed: over 60 seeds
+# one constant Pd was within the factor 1.5 at every station in 98 % of the runs. Whichever station
+# is dead, the largest gain among the others is more than 3 times the smallest.
+SITE_GAINS = (0.40, 0.55, 0.76, 1.05, 1.45, 2.00)
 MICROSEISM_HZ = 0.2
 MICROSEISM_G = 0.01 / 1000.0
 GRAVITY_G = 1.0
 Z_HORIZONTAL_RATIO = 3.0
+Z_SHARE = Z_HORIZONTAL_RATIO / (Z_HORIZONTAL_RATIO + 1.0)
+PD_WINDOW_S = 3.0  # section 3: Pd is the peak displacement in the 3 s after the pick
 
 # P wave: displacement d(t) = Pd_true * env(t) * sum_i w_i sin(2 pi f_i t + phi_i) with
 # f = 1, 2, 3 Hz, env rising over 0.3 s. The acceleration is the analytic d2/dt2.
@@ -98,6 +105,17 @@ F1_PEAK_G = 10.0 / 1000.0
 F1_RISE_S = 0.5
 F1_FALL_S = 0.5
 
+# Fault F8 (level 2): somebody shuts the door of the shelter at S5: 0.5 s inside the detector's
+# band. The STA of 0.5 s remembers it for another 0.5 s, so the ratio stays at or above 4.0 for up to
+# 105 samples: the 51 of level 1 confirm it. It comes after the LTA has filled and leaves the LTA
+# before any P (the earliest is at 30.5 s).
+F8_STATION = "S5"
+F8_START_S = (12.5, 18.0)
+F8_LENGTH_S = 0.5
+F8_HZ = (2.0, 8.0)
+F8_PEAK_G = (6.0 / 1000.0, 15.0 / 1000.0)
+F8_RISE_S = 0.05
+
 # Fault F2: the station whose sensor reads exactly (0, 0, 1 g). A graded run draws it from
 # DEAD_CHOICES (gen/draw_run.py): S1, S3 and S4 carry the F6, F1 and F4 faults and stay alive,
 # and S5 was the dead one of every run up to qn07: a firmware that knows the answer must fail.
@@ -122,6 +140,31 @@ def draw_event(rng: random.Random) -> Event:
         origin_s=rng.uniform(*ORIGIN_S),
         magnitude=rng.uniform(*MAGNITUDE),
     )
+
+
+@dataclass(frozen=True)
+class Knock:
+    start_s: float
+    hz: float
+    peak_g: float
+    phase: float
+
+
+def draw_knock(rng: random.Random) -> Knock:
+    return Knock(rng.uniform(*F8_START_S), rng.uniform(*F8_HZ), rng.uniform(*F8_PEAK_G),
+                 rng.uniform(0.0, 2.0 * math.pi))
+
+
+def knock_g(t: float, k: Knock) -> float:
+    u = t - k.start_s
+    if u <= 0.0 or u >= F8_LENGTH_S:
+        return 0.0
+    env = min(1.0, u / F8_RISE_S, (F8_LENGTH_S - u) / F8_RISE_S)
+    return k.peak_g * env * math.sin(2.0 * math.pi * k.hz * t + k.phase)
+
+
+def draw_sites(rng: random.Random) -> dict[str, float]:
+    return dict(zip(STATIONS, rng.sample(SITE_GAINS, len(SITE_GAINS))))
 
 
 def draw_noise(rng: random.Random) -> dict[str, float]:
@@ -181,6 +224,12 @@ def p_displacement_g(t: float, pd_g: float, td: float) -> float:
     if tau <= 0.0:
         return 0.0
     return pd_g / _P_PEAK * _p_env(tau)[0] * p_shape(tau)
+
+
+def z_pd_share() -> float:
+    """Peak vertical displacement in the PD_WINDOW_S after the P arrival, as a part of Pd_true."""
+    return Z_SHARE * max(abs(p_displacement_g(k / 1000.0, 1.0, 0.0))
+                         for k in range(round(PD_WINDOW_S * 1000)))
 
 
 def p_acceleration_g(t: float, pd_g: float, td: float) -> float:
@@ -267,12 +316,13 @@ def quantise_ug(value_g: float) -> int:
 
 def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
                    dead: str = DEFAULT_DEAD,
-                   noise_g: float = NOISE_RMS_G) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
+                   noise_g: float = NOISE_RMS_G, knock: Knock | None = None, gain: float = 1.0,
+                   ) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
     """Return the quantised (x, y, z) micro-g samples of one station and its truth facts."""
     x_km, y_km = STATIONS[name]
     p_s, s_s = arrival_times(x_km, y_km, ev)
     r_km = hypocentral_km(x_km, y_km, ev)
-    pd_cm = pd_true_cm(ev.magnitude, r_km)
+    pd_cm = gain * pd_true_cm(ev.magnitude, r_km)
     facts: dict[str, float | bool] = {"p_s": p_s, "s_s": s_s, "pd_true_cm": pd_cm,
                                        "hypocentral_km": r_km, "pga_g": 0.0, "stuck": False}
     if name == dead:
@@ -320,12 +370,16 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
             pga = max(pga, abs(s_acc))
 
         if name == F1_STATION:
-            burst = f1_signal_g(t, f1_phases)
+            burst = gain * f1_signal_g(t, f1_phases)
             if burst:
                 ax += burst
                 ay += burst
                 az += burst
                 pga = max(pga, abs(burst))
+
+        if knock is not None and name == F8_STATION:
+            burst = gain * knock_g(t, knock)
+            ax, ay, az = ax + burst, ay + burst, az + burst
 
         samples.append((quantise_ug(ax), quantise_ug(ay), quantise_ug(az)))
     facts["pga_g"] = pga
@@ -333,13 +387,20 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
 
 
 def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
-             dead: str = DEFAULT_DEAD) -> dict:
+             dead: str = DEFAULT_DEAD, level: int = 1) -> dict:
     rng = random.Random(seed)
     ev = draw_event(rng)
-    noise = draw_noise(rng)
+    knock = None
+    sites = dict.fromkeys(STATIONS, 1.0)
+    if level == 2:
+        sites, knock = draw_sites(rng), draw_knock(rng)
+        noise = {name: NOISE_RMS_G * gain for name, gain in sites.items()}
+    else:
+        noise = draw_noise(rng)
     stations_truth: dict[str, dict] = {}
     for name in STATIONS:
-        samples, facts = station_stream(name, ev, rng, seconds, dead, noise[name])
+        samples, facts = station_stream(name, ev, rng, seconds, dead, noise[name], knock,
+                                        sites[name])
         resd.write_acceleration(out_dir / f"{name}.resd", samples)
         stations_truth[name] = {
             "x_km": STATIONS[name][0],
@@ -352,6 +413,8 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
             "working": not facts["stuck"],
             "noise_mg": 0.0 if facts["stuck"] else round(noise[name] * 1000.0, 2),
         }
+        if level == 2:
+            stations_truth[name]["site_gain"] = sites[name]
     bx, by = BUCHAREST
     b_p, b_s = arrival_times(bx, by, ev)
     truth = {
@@ -370,6 +433,10 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
         "dead_station": dead,
         "f1": {"station": F1_STATION, "start_s": F1_WINDOW_S[0], "end_s": F1_WINDOW_S[1]},
     }
+    if knock is not None:
+        truth["f8"] = {"station": F8_STATION, "start_s": knock.start_s,
+                       "end_s": knock.start_s + F8_LENGTH_S, "hz": knock.hz,
+                       "peak_mg": knock.peak_g * 1000.0}
     (out_dir / "truth.json").write_text(json.dumps(truth, indent=2, sort_keys=True) + "\n",
                                         encoding="utf-8")
     return truth

@@ -39,6 +39,14 @@ QN_TRIGGER_RATIO = 4.0
 QN_REARM_RATIO = 1.5
 QN_STA_GROUP_DELAY_SAMPLES = 25
 TRIGGER_DELAY_US = QN_STA_GROUP_DELAY_SAMPLES * (1_000_000 // QN_RATE_HZ)
+# Level 2. The ratio of a 0.5 s burst stays at or above 4.0 for up to 105 samples, that of a P for 145
+# or more: the reference confirms in between. The corner of its displacement's high-pass: the P has
+# 1 to 3 Hz, and below that the twice integrated noise of a MEMS sensor is larger than the signal.
+CONFIRM_L2 = 140
+PD_CORNER_HZ = 0.8
+PD_SAMPLES = 300
+PEAK_SAMPLES = 100
+G_M_S2 = 9.80665
 SEARCH_SAMPLES = 100  # +-1 s around the PICK's trigger sample
 
 
@@ -61,8 +69,8 @@ class ReplayEvidence:
                 f"p_arrival={p}")
 
 
-def ratios_for_samples_ug(samples_ug: list[int]) -> list[float]:
-    """Return the detector ratio at every sample index (0.0 before the LTA fills)."""
+def band_passed_mg(samples_ug: list[int]) -> list[float]:
+    """Z behind the two band-pass sections of qn_detector_init(), in mg."""
     f0 = math.sqrt(1.0 * 10.0)
     w0 = 2.0 * math.pi * f0 / QN_RATE_HZ
     alpha = math.sin(w0) / 2.0
@@ -74,13 +82,8 @@ def ratios_for_samples_ug(samples_ug: list[int]) -> list[float]:
     a2 = (1.0 - alpha) / a0
 
     z1 = z2 = z1_2 = z2_2 = 0.0
-    sta_energy = [0.0] * QN_STA_SAMPLES
-    lta_energy = [0.0] * QN_LTA_SAMPLES
-    sta_head = lta_head = 0
-    sta_sum = lta_sum = 0.0
-    ratios: list[float] = []
-
-    for k, z_ug in enumerate(samples_ug):
+    out: list[float] = []
+    for z_ug in samples_ug:
         x = z_ug / 1000.0
         y = b0 * x + z1
         z1 = b1 * x - a1 * y + z2
@@ -88,6 +91,23 @@ def ratios_for_samples_ug(samples_ug: list[int]) -> list[float]:
         y2 = b0 * y + z1_2
         z1_2 = b1 * y - a1 * y2 + z2_2
         z2_2 = b2 * y - a2 * y2
+        out.append(y2)
+    return out
+
+
+def ratios_for_samples_ug(samples_ug: list[int]) -> list[float]:
+    """Return the detector ratio at every sample index (0.0 before the LTA fills)."""
+    return ratios_of(band_passed_mg(samples_ug))
+
+
+def ratios_of(band_passed: list[float]) -> list[float]:
+    sta_energy = [0.0] * QN_STA_SAMPLES
+    lta_energy = [0.0] * QN_LTA_SAMPLES
+    sta_head = lta_head = 0
+    sta_sum = lta_sum = 0.0
+    ratios: list[float] = []
+
+    for k, y2 in enumerate(band_passed):
         e = y2 * y2
         sta_sum += e - sta_energy[sta_head]
         sta_energy[sta_head] = e
@@ -102,17 +122,43 @@ def ratios_for_samples_ug(samples_ug: list[int]) -> list[float]:
     return ratios
 
 
-def specified_pick(ratios: list[float]) -> int | None:
+def specified_pick(ratios: list[float], confirm: int = QN_STA_SAMPLES + 1) -> int | None:
     """Sample index of the specified detector's first PICK, or None.
 
-    The rule of the statement (TODO 3): the ratio reaches 4.0 at sample c and stays there for
+    The rule of the statement of level 1 (TODO 3; level 2 leaves the number of samples to the
+    participant, its reference confirms with CONFIRM_L2): the ratio reaches 4.0 at sample c and stays there for
     the next QN_STA_SAMPLES samples; the pick is c - QN_STA_GROUP_DELAY_SAMPLES."""
     run = 0
     for i, ratio in enumerate(ratios):
         run = run + 1 if ratio >= QN_TRIGGER_RATIO else 0
-        if run == QN_STA_SAMPLES + 1:
-            return i - QN_STA_SAMPLES - QN_STA_GROUP_DELAY_SAMPLES
+        if run == confirm:
+            return i - confirm + 1 - QN_STA_GROUP_DELAY_SAMPLES
     return None
+
+
+def displacement_um(samples_ug: list[int], corner_hz: float = PD_CORNER_HZ) -> list[float]:
+    """Vertical displacement: high-pass, integrate, high-pass, integrate, high-pass."""
+    w0 = 2.0 * math.pi * corner_hz / QN_RATE_HZ
+    alpha = math.sin(w0) * math.sqrt(0.5)
+    a0 = 1.0 + alpha
+    b0 = (1.0 + math.cos(w0)) / 2.0 / a0
+    a1, a2 = -2.0 * math.cos(w0) / a0, (1.0 - alpha) / a0
+    values = [z * G_M_S2 for z in samples_ug]  # ug -> um/s2
+    for stage in range(3):
+        z1 = z2 = total = 0.0
+        for i, x in enumerate(values):
+            if stage:
+                total += x / QN_RATE_HZ
+                x = total
+            y = b0 * x + z1
+            z1 = -2.0 * b0 * x - a1 * y + z2
+            z2 = b0 * x - a2 * y
+            values[i] = y
+    return values
+
+
+def peak(values: list[float], first: int, count: int) -> float:
+    return max(map(abs, values[max(0, first):max(0, first) + count]), default=0.0)
 
 
 def evidence_from_ratios(ratios: list[float], station: int, expected_index: int,
