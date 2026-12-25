@@ -670,6 +670,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **YubiKey is the first scenario ready for a persona round; it waits for a model engine.**
 - 07:53: R1 turn 3 (stop 08:50): an end marker that does not depend on a whole console line,
   `lab batch` keeps the logs of a void row, whether Python hooks leak.
+- 08:02: **T2 turn 7 merged** (0020bc9; my rerun of `factory/bin factory/kit factory/personas`:
+  734 passed, 1 skipped; I corrected one contract clause: hc16 lost its batch to memory, only
+  yk14 emptied the output directory). Gate at 08:00: **one FAIL in 13 scenarios** (UnderDeck (k),
+  needs a tag from 19df4a8). New: item (m) repeatable (serial execution read from the harness;
+  two equal reference rows of one batch with equal `evidence_files`), UNKNOWN for all until
+  owners add the key and run a pair; (f) reads `run.matrix_only` (only VanGate and GaraVoce
+  write it; others on their next tag); rules 7 to 10 in the contract. GridSync (f) PASS,
+  GhostTag (k) PASS with `gt24`. NEXT-RUNS: 2714 rows, 186 pod hours; 28 pairs for (m), 3.3
+  pod hours. T2 is finished.
+- Wave 5 (after the 08:15 reports, stop 09:10): `briefs/WAVE5-0815.md`: `evidence_files`, one
+  pair per level, ready packs with `missing_rows.py`. O6 YubiKey already has it (stop 08:40).
+- GridSync packs: both graded starter packs done 07:54 (rc 0); `l2rest11`, `l1rest11` running.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
