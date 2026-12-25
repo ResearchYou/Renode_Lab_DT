@@ -723,6 +723,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `~/lab-runs/gs04/` (GridSync, since 07:46), `~/lab-runs/aql20/` (AquaLine, 08:02),
   `~/lab-runs/pinvault/` (PinVault, 08:05), `~/lab-runs/gt24/` (GhostTag, 08:06). They need no
   agent; review = read `compare*.txt` and regenerate the gate.
+- 08:10: **YubiKey: (m) PASS at levels 2, 3, 4** (`yk17/pair2..4`, head 2cd35f2 pushed;
+  `scenario.yaml` is not in the image, digests stand). **Only (g), the persona round, is open.**
+  Known gap of (m) there: at levels 2 and 3 the mock host's virtual times are only in
+  `renode.log`, which carries wall-clock prefixes and is not listed; compared by hand, equal.
+  Next pack: pair rows replace the `determinism` rows. O6 is finished.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
