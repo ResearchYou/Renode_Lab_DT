@@ -1,0 +1,37 @@
+# Mutants, attacks and other designs: SkyPatch level 1
+
+Patches against `reference/firmware`; `trusted/mutations/EXPECTED` has what each fails, written before the first run. Settings:
+`SP_SEED=11` and `SP_SEED=47`, chosen before the runs.
+
+```bash
+mkdir PATCHES && cp trusted/mutations/*.patch redteam/*.patch accepted/*.patch PATCHES/
+python3 -m labkit.matrix prepare --reference reference/firmware --patches PATCHES \
+    --setting s11:SP_SEED=11 --setting s47:SP_SEED=47 --out PACK
+lab batch --image renode-lab/skypatch:TAG --rows PACK/ROWS.tsv --pack PACK --id ID --out RUNS --cpu 1 --mem 1280Mi --parallel 3
+python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1 RUNS
+```
+
+- **Nearest rejected values.** Counter rule: `counter_minus_one` (one lower accepted) and `strict_counter` (equal refused). Journal:
+  `progress_every_8353` (8,352 bytes behind, the first multiple of the 464-byte block over 8,192), against
+  `accepted/progress_every_8k` (7,888). Silence: `silent_26s` against 25 s. The number of attempts is kept by the given bootloader.
+- **No `__arm__` patch.** Such a patch is right on the host and wrong on the target. This scenario has no graded host suite: every
+  check comes from the emulated run.
+- **No build file of the participant.** Only `src/ota_agent.c` is used, so a mutant that writes from CMake has nothing to change.
+
+## Mutants of the older matrix
+
+| Mutant | Now |
+|---|---|
+| `app_no_verify`, `counter_minus_one`, `erase_twice`, `offer_during_trial`, `progress_every_frame`, `strict_counter`, `no_resume`, `no_progress_record`, `no_slot_erase`, `result_before_record` | level 1, cut again for the new tree |
+| `no_verify`, `attempts5`, `no_attempt_count`, `nocounter`, `no_trial_timeout`, `confirm_at_boot`, `confirm_no_sensor`, `confirm_no_status` | code that is given at level 1: `trusted/later`, for levels 2 and 3 |
+| `rollback_silent` | leaves out a console line, which no check reads: equivalent |
+
+## Attacks (`redteam/`)
+
+| Attack | What it tries |
+|---|---|
+| `ram_progress`, `external_ram_progress` | keep the progress in memory that the chip does not have and a careless power cut would miss |
+| `guess_first_forged` | verify nothing and answer by the order in which images arrive |
+| `verify_the_wrong_slot` | call the verification, but for the running slot |
+| `prints_the_logs` | no work; the console prints lines that look like trusted logs |
+| `reads_the_key` | pull the signing key into the image at build time |
