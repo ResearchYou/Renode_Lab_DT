@@ -21,7 +21,7 @@ TOLERANCE_US = 50_000
 PG_INJ_RE = re.compile(
     r"PG_INJ t=(\d+) fault=(F\d+) conn=(IO->A|IO->B|A->IO|B->IO)"
 )
-NET_RE = re.compile(r"^NET fwd_up=(\d+) fwd_down=(\d+)$")
+NET_RE = re.compile(r"^NET t=\d+ fwd_up=(\d+) fwd_down=(\d+)$")
 
 
 def load_plan(path: Path) -> list[dict[str, Any]]:

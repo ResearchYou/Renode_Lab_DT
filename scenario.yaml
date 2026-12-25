@@ -55,11 +55,12 @@ checks:
   - input-discrepancy
   - valve-monitor
   - channel-loss
+  - run-completes
 # Checks each level's untouched starter passes, on the host simulation (tools/hostsim, seeds 3, 8
 # and 14); not yet measured in Renode for this stimulus. trusted/tools/tests/test_levels.py
 # keeps this list equal to the validator's.
 baseline:
-  1: [boot-ready, hmi-no-motion, comm-classify]
-  2: [hmi-no-motion]
-  3: [hmi-no-motion]
-  4: [hmi-no-motion]
+  1: [boot-ready, hmi-no-motion, comm-classify, run-completes]
+  2: [hmi-no-motion, run-completes]
+  3: [hmi-no-motion, run-completes]
+  4: [hmi-no-motion, run-completes]

@@ -136,7 +136,7 @@ def test_log_parsing_round_trip(tmp_path: Path) -> None:
     plan_path.write_text("\n".join(json.dumps(e) for e in make_plan()) + "\n")
     log = tmp_path / "n3.log"
     lines = [f"I: PG_INJ t={t} fault={f} conn={c} t_due={t} len=16" for t, f, c in inj_lines(make_plan())]
-    lines += [f"NET fwd_up={u} fwd_down={d}" for u, d in net_lines()]
+    lines += [f"NET t={i}000000 fwd_up={u} fwd_down={d}" for i, (u, d) in enumerate(net_lines(), 1)]
     log.write_text("\n".join(lines) + "\n")
     plan = CI.load_plan(plan_path)
     inj, net = CI.parse_log(log)

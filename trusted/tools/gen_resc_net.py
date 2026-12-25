@@ -126,7 +126,7 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
     script.quantum(QUANTUM_S)
     script.serial_execution()
     script.run_for(SECONDS)
-    script.quit()
+    script.finish()  # end marker with a random word, for labkit.completion
     return script
 
 

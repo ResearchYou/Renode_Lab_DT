@@ -6,7 +6,7 @@
  * (IO->A, IO->B) and comes out on cellnet; every frame parsed on cellnet goes through the
  * injector of its connection (A->IO, B->IO) and comes out on plantnet. Other frames pass
  * untouched. USART2 carries the injection log: "PG_INJ t=<us> fault=<F0..F9> conn=<id> ..." for
- * every injected frame and "NET fwd_up=<n> fwd_down=<n>" once per virtual second.
+ * every injected frame and "NET t=<us> fwd_up=<n> fwd_down=<n>" once per virtual second.
  *
  * The fault table (common/pg_net_table.h) is written into flash at PG_NET_TABLE_ADDR by the
  * Renode script; n3 reads it once at boot and arms each fault when its time has come.
@@ -365,7 +365,7 @@ static void work_entry(void *a, void *b, void *c)
         }
         if (now >= next_sec) {
             next_sec = now + SEC_S;
-            log_post("NET fwd_up=%u fwd_down=%u", (unsigned)fwd[0], (unsigned)fwd[1]);
+            log_post("NET t=%llu fwd_up=%u fwd_down=%u", (unsigned long long)now, (unsigned)fwd[0], (unsigned)fwd[1]);
         }
     }
 }

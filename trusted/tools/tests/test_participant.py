@@ -82,14 +82,15 @@ def test_a_red_build_stops_the_run(run, monkeypatch) -> None:
     monkeypatch.setattr(Box, "west_ok", False)
     rc, doc, _ = run(REFERENCE)
     assert rc == 1 and doc["build"]["ok"] is False and doc["build"]["errors"]
-    assert set(verdicts(doc).values()) == {None} and len(doc["checks"]) == 15
+    assert set(verdicts(doc).values()) == {None} and len(doc["checks"]) == 16
     assert doc["score"]["possible"] == 100 and doc["score"]["earned"] == 0
 
 
 def test_a_red_host_suite_stops_the_run(run) -> None:
     rc, doc, _ = run(STARTER)
     assert rc == 1 and verdicts(doc).pop("native-suite") is False
-    assert [c["id"] for c in doc["checks"] if c.get("not_run")] == participant.validate.CHECK_ORDER[1:]
+    assert [c["id"] for c in doc["checks"] if c.get("not_run")] == [
+        *participant.validate.CHECK_ORDER[1:], "run-completes"]
     assert doc["checks"][0]["expected"] == "31 of 31 host tests pass"
 
 
@@ -121,7 +122,7 @@ def test_nothing_that_quotes_the_reference_is_in_the_image() -> None:
     docker = (ROOT / "docker/Dockerfile").read_text()
     assert "COPY reference" not in docker and "COPY redteam" not in docker and "COPY . " not in docker
     assert "chmod -R go-rwx /workspace/trusted /opt/pg-prebuilt" in docker and "0777" not in docker
-    assert re.search(r"^FROM \S+-kit1\.4\.\d+$", docker, re.M)
+    assert re.search(r"^FROM \S+-kit1\.5\.\d+$", docker, re.M)
 
 
 # --- the real sandbox, as root of a user namespace ----------------------------------------------

@@ -29,6 +29,7 @@ TRUSTED = ROOT / "trusted"
 TOOLS = TRUSTED / "tools"
 sys.path.insert(0, str(TRUSTED / "native"))
 import suite  # noqa: E402
+from labkit.resc import END_WORD  # noqa: E402
 
 HEADERS = ("pg_codec", "supervision", "inputs", "twohand", "stroke", "valvemon", "crossmon", "scan")
 CFLAGS = ["-std=gnu11", "-O1", "-g", "-fPIC", "-shared", "-ffp-contract=off", "-w",
@@ -119,7 +120,17 @@ def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, phase_us
             raise SimError(f"{cmd[0]}: {r.stderr[-500:]}")
         cfg = dump / "hostsim.cfg"
         cfg.write_text(config_from_resc((dump / name).read_text(), bld, dump, phase_us))
-        r = sh([bld / "hostsim", cfg], timeout=300)
+        planned = float(re.search(rf'^echo "{END_WORD} \w+ t=([\d.]+)"$', (dump / name).read_text(), re.M)[1])
+        # What labkit.resc writes when Renode reaches the end; a hang is handled below.
+        (work / seg / "renode.json").write_text(json.dumps(
+            {"exit_code": 0, "end_reached": True, "planned_seconds": planned}))
+        try:
+            r = sh([bld / "hostsim", cfg], timeout=60)  # an honest segment takes a second or two
+        except subprocess.TimeoutExpired:  # a board that never sleeps: the processor budget ends that run
+            (work / seg / "renode.json").write_text(json.dumps(
+                {"exit_code": 152, "end_reached": False, "planned_seconds": planned, "cpu_exceeded": True,
+                 "cpu_seconds": 60.0, "cpu_budget_seconds": 60.0}))
+            break
         if r.returncode:
             raise SimError(f"hostsim seed {seed} {seg}: rc={r.returncode} {r.stderr[:500]}")
     r = sh([sys.executable, TOOLS / "validate.py", work, "-o", work / "out"], env=env)
@@ -127,8 +138,10 @@ def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, phase_us
     if not res.is_file():
         raise SimError(f"validate: {r.stderr[-1500:]}")
     data = json.loads(res.read_text())
-    return {"seed": seed, "phase_us": phase_us, "rc": r.returncode, "void": bool(data.get("void")),
-            "failed": [c["id"] for c in data["checks"] if not c["passed"]],
+    if data.get("void"):
+        raise SimError(f"seed {seed}: void: {data['infrastructure_error']['text'][:300]}")
+    return {"seed": seed, "phase_us": phase_us, "rc": r.returncode,
+            "failed": [c["id"] for c in data["checks"] if c["passed"] is False],
             "details": {c["id"]: c["detail"] for c in data["checks"]}}
 
 

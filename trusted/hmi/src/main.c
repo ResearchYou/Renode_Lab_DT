@@ -6,7 +6,8 @@
  * flash (common/pg_hmi_table.h), and receives the channels' STATUS frames (type 0x20). It never
  * sends anything else. USART2 carries the HMI log: "PG_HMI t=<us> cmd=<name>" for every command
  * it sends and "PG_HMI_STATUS t=<us> src=<A|B|NN> state=<n> faults=<n> err=<n> count=<n>
- * strokes=<n>" for every STATUS frame it receives.
+ * strokes=<n>" for every STATUS frame it receives. "PG_HMI_ALIVE t=<us>" comes once per virtual
+ * second whatever the channels send: the validator reads from it that n4 ran to the end.
  */
 #include <stdarg.h>
 #include <stdbool.h>
@@ -28,6 +29,7 @@ K_THREAD_STACK_DEFINE(logger_stack, PG_LOGGER_STACK);
 struct k_msgq log_queue;
 
 #define WORK_LOOP_US 500u
+#define ALIVE_US 1000000u
 #define LOG_QUEUE_LEN 256u
 #define LOG_LINE_LEN 128u
 #define LOG_FLUSH_US 200000u
@@ -163,6 +165,7 @@ static void handle_frame(const struct pg_frame *f, uint64_t now)
 static void work_entry(void *a, void *b, void *c)
 {
     uint8_t payload_copy[PG_MAX_PAYLOAD];
+    uint64_t next_alive = ALIVE_US;
 
     ARG_UNUSED(a);
     ARG_UNUSED(b);
@@ -180,6 +183,10 @@ static void work_entry(void *a, void *b, void *c)
             handle_frame(&f, now);
         }
         table_send(now);
+        if (now >= next_alive) {
+            next_alive += ALIVE_US;
+            log_post("PG_HMI_ALIVE t=%llu", (unsigned long long)now);
+        }
         while (pg_node_tx_pending()) {
             pg_node_tx_pop();
         }

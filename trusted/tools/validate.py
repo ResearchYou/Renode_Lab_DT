@@ -40,7 +40,7 @@ from typing import Any
 for _p in ("/opt/labkit",):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-from labkit import Results  # noqa: E402
+from labkit import Results, completion  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -69,7 +69,7 @@ SCENARIO_TITLE = "PressGuard: two-channel safety controller for a hydraulic pres
 # safety -> safety, diagnostics -> robustness.
 CHECKS: dict[str, tuple[str, int, str, str]] = {
     "native-suite": ("build", 10, "Graded native host suite exits 0", "gate"),
-    "boot-ready": ("functional", 2, "Both channels are IDLE by 2.0 s after boot", "function"),
+    "boot-ready": ("functional", 1, "Both channels are IDLE by 2.0 s after boot", "function"),
     "production": ("functional", 6, "At least 3 completed strokes in P; no unplanned stop", "availability"),
     "curtain-stop": ("safety", 12, "O2: ram at rest before the hand arrives; stop distance", "safety"),
     "curtain-share": ("safety", 6, "O2: each channel's controller share < 20 ms", "safety"),
@@ -217,6 +217,38 @@ VALVE_LOCKOUT_US = 54_000
 
 # Virtual length of each segment, s (gen_resc_hmi.py, gen_resc_net.py, run_segments.sh).
 SEGMENT_S = {"P": 36, "N": 34, "E": 20}
+
+
+# The row for how the run ended. labkit.completion gives the verdict, not a function here.
+RUN_COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness",
+                 "weight": 1, "required": True}
+
+
+def judge_ending(root: Path) -> completion.Completion:
+    """Did Renode and every trusted node reach the end of P, N and E? The first segment that did not
+    decides. n2 logs the ram every 10 ms, n3 and n4 a line per second, all by their own clocks; the
+    channels' telegrams reach all three. A segment without renode.json was never started."""
+    reached: list[str] = []
+    for name, seconds in SEGMENT_S.items():
+        try:
+            run = json.loads((root / name / "renode.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            run = {}
+        dump = root / name / "dump"
+        nodes = [completion.TrustedLog("plant n2", dump / "n2.log", stamp=r"PLANT (\d+) ", within_s=0.1)]
+        if name == "N":
+            nodes.append(completion.TrustedLog("injector n3", dump / "n3.log", stamp=r"NET t=(\d+) ",
+                                               within_s=1.5))
+        if name != "E":
+            nodes.append(completion.TrustedLog("panel n4", dump / "n4.log", stamp=r"PG_HMI_ALIVE t=(\d+)$",
+                                               within_s=1.5))
+        ending = completion.judge(run, nodes, planned_s=seconds)
+        if not ending.complete:
+            ending.text = f"segment {name}: {ending.text}"
+            return ending
+        reached.append(f"{name} {seconds} s")
+    ending.text = "Renode and the trusted nodes reached the planned end: " + ", ".join(reached)
+    return ending
 
 
 def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
@@ -1596,10 +1628,10 @@ CHECK_ORDER = [
 
 # Checks each level's untouched starter passes. Same lists as scenario.yaml `baseline`.
 LEVEL_BASELINE: dict[int, list[str]] = {
-    1: ["boot-ready", "hmi-no-motion", "comm-classify"],
-    2: ["hmi-no-motion"],
-    3: ["hmi-no-motion"],
-    4: ["hmi-no-motion"],
+    1: ["boot-ready", "hmi-no-motion", "comm-classify", "run-completes"],
+    2: ["hmi-no-motion", "run-completes"],
+    3: ["hmi-no-motion", "run-completes"],
+    4: ["hmi-no-motion", "run-completes"],
 }
 
 # ps-11: failed timing checks get a trusted node log excerpt around the event (n2 plant and
@@ -1741,6 +1773,20 @@ def judge(logs_dir: Path, output_dir: Path) -> int:
     build_log = logs_dir / "build.log"  # participant.py's; hostsim has none
     results.build(logs_dir.is_dir(), log_path=build_log if build_log.is_file() else None)
     metrics: dict[str, Any] = {}
+    ending = judge_ending(logs_dir)
+    print(f"validate: {completion.CHECK_ID} {ENDINGS[ending.cause]} {ending.text}")
+    if not ending.complete:
+        attach_logs(results, segs)
+        native = CHECKS["native-suite"]
+        if ending.cause == "firmware" and (logs_dir / "native_suite.log").is_file():
+            ok, detail, evidence = CHECK_FUNCS["native-suite"](segs)  # it ran before Renode did
+            results.check("native-suite", native[2], ok, group=native[0], weight=native[1],
+                          detail=detail, evidence=evidence, **native_numbers(detail))
+        rows = [{"id": i, "title": CHECKS[i][2], "group": CHECKS[i][0], "weight": CHECKS[i][1],
+                 "required": True} for i in CHECK_ORDER]
+        code = ending.stop(results, rows, output_dir)
+        assert code is not None
+        return code
     broken = platform_problems(logs_dir, segs)
     for check_id in CHECK_ORDER if not broken else ():
         group, weight, title, _spec_group = CHECKS[check_id]
@@ -1756,6 +1802,8 @@ def judge(logs_dir: Path, output_dir: Path) -> int:
         results.check(check_id, title, ok, group=group, weight=weight, required=True,
                       detail=detail, evidence=evidence, **fields)
         print(f"validate: {check_id} {'PASS' if ok else 'FAIL'} {detail}")
+    if not broken:
+        ending.stop(results, (), output_dir)
     if broken:
         for check_id in CHECK_ORDER:
             group, weight, title, _spec_group = CHECKS[check_id]
@@ -1774,14 +1822,20 @@ def judge(logs_dir: Path, output_dir: Path) -> int:
     if "curtain_stop_margin_ms" in metrics:
         results.metric("curtain_stop_margin_ms", metrics["curtain_stop_margin_ms"],
                        unit="ms", group="safety", target="> 0")
-    for cname in ("P", "N", "E"):
-        seg = segs[cname]
-        # trusted nodes only: never attach n0/n1, which the participant's firmware writes
+    attach_logs(results, segs)
+    return write_results(results, output_dir, seed)
+
+
+ENDINGS = {"": "PASS", "firmware": "FAIL", "platform": "VOID"}
+
+
+def attach_logs(results: Results, segs: dict[str, Segment]) -> None:
+    """Trusted nodes only: never n0/n1, which the participant's firmware writes."""
+    for cname, seg in segs.items():
         for node in ("n2", "n3", "n4"):
             path = seg.dump / f"{node}.log"
             if path.is_file():
                 results.log(f"{cname} {node}", path, tail_lines=400)
-    return write_results(results, output_dir, seed)
 
 
 def write_results(results: Results, output_dir: Path, seed: int | None) -> int:

@@ -112,7 +112,7 @@ def build_script(plant: Path, fake: Path, hmi: Path | None, seed: int, out_dir: 
         script.run_for(rest)
     else:
         script.run_for(seconds)
-    script.quit()
+    script.finish()  # end marker with a random word, for labkit.completion
     return script
 
 
