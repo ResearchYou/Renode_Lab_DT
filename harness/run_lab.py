@@ -16,8 +16,6 @@ from __future__ import annotations
 import os
 import secrets
 import shutil
-import signal
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,17 +23,18 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_guard  # noqa: E402
+import judge  # noqa: E402
 import lab_results  # noqa: E402
 import token_script  # noqa: E402
 import token_script4  # noqa: E402
 from labkit import Results  # noqa: E402
+from labkit.resc import Resc, format_duration, run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
 ELF = "app/build/token.elf"
 MAX_ELF = 8 << 20
-# A run takes about 40 s; the limit only ends a simulator that hangs.
+# The wall clock only ends a simulator that hangs; such a run is void.
 RENODE_LIMIT_S = 240
-END_MARKER = "Scenario complete"            # the last line of both .resc files
 VERDICT = {0: ">>> ALL TOKEN SECURITY CHECKS PASSED <<<",
            1: ">>> SOME CHECKS FAILED <<<",
            3: ">>> THE PLATFORM COULD NOT JUDGE THIS RUN; IT DOES NOT COUNT <<<"}
@@ -89,37 +88,15 @@ def build(results: Results, places: Places, level: int, elf: Path, sandbox: Any)
     return not problem
 
 
-def simulate(places: Places, level: int, power_on_s: float) -> int | None:
-    """Runs Renode; its exit code, or None if it hung."""
-    resc = (places.harness / "renode" / lab_results.LEVELS[level].resc).read_text(encoding="utf-8")
+def simulate(places: Places, level: int, power_on_s: float) -> dict[str, Any]:
+    """Runs the level's script and says how Renode ended (labkit.resc.run_renode)."""
+    text = (places.harness / "renode" / lab_results.LEVELS[level].resc).read_text(encoding="utf-8")
+    planned_s = lab_results.SESSION_S
     if level == 3:
-        resc = resc.replace('RunFor "00:00:01"', f'RunFor "00:00:{power_on_s:09.6f}"')
-    run_resc = places.run_dir / "run.resc"
-    run_resc.write_text(resc, encoding="utf-8")
-    with (places.run_dir / "console.log").open("wb") as console:
-        process = subprocess.Popen(["renode", "--disable-xwt", "--console", str(run_resc)],
-                                   stdin=subprocess.DEVNULL, stdout=console, stderr=subprocess.STDOUT,
-                                   cwd=places.run_dir, start_new_session=True)
-        try:
-            return process.wait(RENODE_LIMIT_S)
-        except subprocess.TimeoutExpired:
-            return None
-        finally:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait()
-
-
-def cut_short(code: int | None, console: str) -> str:
-    """Why the run cannot be judged, or "". A session that Renode broke off looks like a token that
-    stopped answering, and the firmware cannot end the script: it is the platform's failure."""
-    if code is None:
-        return f"Renode did not end within {RENODE_LIMIT_S} s"
-    if code != 0 or END_MARKER not in console:
-        return f"Renode ended with exit code {code} before the end of its script"
-    return ""
+        text = text.replace('RunFor "00:00:01"', f'RunFor "{format_duration(power_on_s)}"')
+        planned_s = judge.DUMPS * power_on_s
+    script = Resc().raw(text).finish(planned_s).write(places.run_dir / "run.resc")
+    return run_renode(script, places.run_dir / "console.log", timeout_s=RENODE_LIMIT_S)
 
 
 def show_uart(path: Path) -> None:
@@ -151,27 +128,28 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
         lab_results.void(results, level, f"sandbox: {error}")
         return results.write(output)
 
+    results.firmware(run_dir / "token.elf")
     seed = int(os.environ.get("YK_SEED") or secrets.randbits(32))
     power_on_s = float(os.environ.get("YK_POWER_ON") or lab_results.POWER_ON_S)
     (run_dir / "flash_cr.log").touch()
     script = token_script4 if level == 4 else token_script
     script.write_run(seed, run_dir)
     print(f"=== Running the token in Renode (seed {seed}) ===", flush=True)
-    code = simulate(places, level, power_on_s)
-    print("renode was stopped: it did not end" if code is None else f"renode exit code {code}")
+    ran = simulate(places, level, power_on_s)
+    print(f"renode exit code {ran['exit_code']}, {ran['wall_seconds']} s, {ran['cpu_seconds']} s of processor time")
     show_uart(output / "token_uart.txt")
-    broken = cut_short(code, (run_dir / "console.log").read_text(encoding="utf-8", errors="replace"))
-    if broken:
-        results.run_info(seed=seed, level=level)
-        lab_results.void(results, level, broken)
-    else:
-        lab_results.record_run(results, level, output, run_dir, seed, power_on_s)
     for name in ("console.log", "flash_cr.log", "bench.log", "script.txt"):
         if (run_dir / name).is_file():
             shutil.copy(run_dir / name, output / name)
     results.log("token UART", output / "token_uart.txt")
     results.log("Renode log", output / "renode.log")
     results.log("build.log", output / "build.log")
+    results.run_info(seed=seed, level=level)
+    # A log that ends early shows no mistakes, so nothing is judged before this.
+    code = lab_results.ending(level, output if level == 3 else run_dir, ran).stop(results, rows, output)
+    if code is not None:
+        return code
+    lab_results.record_run(results, level, output, run_dir, seed, power_on_s)
     return results.write(output)
 
 

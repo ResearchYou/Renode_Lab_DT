@@ -28,6 +28,7 @@ it out. What the firmware prints on the UART is shown and never read.
 
 | Check | Evidence source | Who writes it | Can the participant's firmware write or alter it? |
 |---|---|---|---|
+| `run-completes` | Renode's exit code and processor time, the end marker of the script, the end line of the mock host or bench | Renode, MockUSBHIDHost, PowerCutBench | only by making the simulation too slow, which fails the check |
 | `get_info` | host log, request 1 | mock host | no; the right answer is a constant from the statement, which is what the check asks for |
 | `auth_first` | host log, request 2: status, counter, MAC over a drawn nonce and challenge | mock host | no |
 | `replay_next_seq` | host log, request 3 | mock host | no |
@@ -76,7 +77,7 @@ it out. What the firmware prints on the UART is shown and never read.
 In level 4 `flash_program` comes from the stores the flash model refused or saw twice, and
 `flash_wear` from the sectors before each erase; the firmware cannot reach either past the model.
 
-In level 3 one of 31 checks has evidence the firmware can influence. For `flash_program` the judge
+In level 3 one of 32 checks has evidence the firmware can influence. For `flash_program` the judge
 therefore asks for two things that have to agree: the words programmed since the last erase
 equal the words in use, and the record of every AUTH accepted since power-on is still in the
 sector. Overwriting slot 0 past the driver passes the first and fails the second

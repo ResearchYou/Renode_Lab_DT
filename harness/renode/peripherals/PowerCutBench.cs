@@ -99,6 +99,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
+        // The script of the run calls this when the planned time is over, whatever the token did.
+        public void Finish()
+        {
+            Write("END");
+        }
+
         // One flash operation is about to happen. True: the power fails in the middle of it; the
         // caller leaves it half done and then calls CutPower.
         public bool Operation(bool erase)

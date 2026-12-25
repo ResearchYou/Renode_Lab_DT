@@ -4,8 +4,8 @@
 #   docker build -f docker/Dockerfile .                          level 3
 #   docker build -f docker/Dockerfile --build-arg LAB_LEVEL=4 .  level 4
 #
-# Renode 1.16.1 with its SVD files, arm-none-eabi-gcc and labkit 1.4.0 come from the base.
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0 AS seeds
+# Renode 1.16.1 with its SVD files, arm-none-eabi-gcc and labkit 1.5.0 come from the base.
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 AS seeds
 ARG LAB_LEVEL=3
 # The starter of level 4 is a solution of level 3: it must not be in the layers of that image.
 COPY firmware/ /all/firmware3/
@@ -15,13 +15,13 @@ COPY ide/problem-l4/ /all/problem4/
 RUN mkdir /seeds && cp -R "/all/firmware$LAB_LEVEL" /seeds/firmware \
     && cp -R "/all/problem$LAB_LEVEL" /seeds/problem
 
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.4.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
 
 ARG LAB_LEVEL=3
 ENV LAB_LEVEL=${LAB_LEVEL}
 
 # Stop the build here if the base lacks something the grader needs.
-RUN python3 -c "from labkit.sandbox import Manifest, Sandbox; from labkit import Results; Results.window, Results.stop_after" \
+RUN python3 -c "from labkit.sandbox import Manifest, Sandbox; from labkit import Results, completion; from labkit.resc import run_renode; Results.window, Results.firmware" \
     && arm-none-eabi-gcc --version >/dev/null && setpriv --version >/dev/null \
     && test -d /opt/renode/platforms
 

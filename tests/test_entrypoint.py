@@ -67,7 +67,9 @@ def graded(tree: Path, level: int, out: Path, **env: str):
 def test_a_graded_run(tmp_path, tree, level, code):
     done, doc = graded(ROOT / tree, level, tmp_path)
     assert done.returncode == code, done.stdout
-    assert doc["build"]["ok"] is True and doc["run"] == {"seed": 5, "level": level}
+    assert doc["build"]["ok"] is True and doc["checks"][0]["id"] == "run-completes"
+    assert doc["checks"][0]["passed"] and (doc["run"]["seed"], doc["run"]["level"]) == (5, level)
+    assert doc["run"]["planned_s"] == (3 if level == 3 else 4) and len(doc["firmware"]["sha256"]) == 64
     assert bool(doc["task"]["checks_passed"]) == (code == 0) and not doc["task"]["regressions"]
     assert "uart| [PASS] printed by the firmware" in done.stdout
 
@@ -120,7 +122,7 @@ def test_a_changed_grader_fails_the_run_before_the_simulation(tmp_path):
 @needs_root
 @pytest.mark.parametrize("level, tree", [(3, "reference/firmware"), (4, "firmware-l4")])
 def test_a_simulation_that_breaks_off_is_void(tmp_path, level, tree):
-    done, doc = graded(ROOT / tree, level, tmp_path, GRADED_CRASH="1")
+    done, doc = graded(ROOT / tree, level, tmp_path, GRADED_END="crash")
     assert (done.returncode, doc["verdict"]) == (3, "void")
-    assert "before the end of its script" in doc["infrastructure_error"]["text"]
+    assert "before its end marker" in doc["infrastructure_error"]["text"]
     assert {c["passed"] for c in doc["checks"]} == {None}

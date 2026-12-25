@@ -1,8 +1,9 @@
 // The few Renode types the peripherals use, so they compile and run without Renode, and two
 // drivers that read one command per line on stdin.
 //
-//   host SCRIPT LOG     MockUSBHIDHost: "R offset", "W offset value", "X" (machine reset), "Q"
-//   bench SCRIPT LOG    PowerCutBench with its flash: "W address value", "X", "Q"
+//   host SCRIPT LOG     MockUSBHIDHost: "R offset", "W offset value", "X" (machine reset),
+//                       "F" (the planned time is over), "Q"
+//   bench SCRIPT LOG    PowerCutBench with its flash: "W address value", "X", "F", "Q"
 using System;
 using System.Globalization;
 using System.IO;
@@ -84,6 +85,7 @@ public static class Driver
             var part = line.Split(' ');
             var answer = 0u;
             if(part[0] == "X") { host.Reset(); }
+            if(part[0] == "F") { host.Finish(); }
             if(part[0] == "R") { answer = host.ReadDoubleWord(long.Parse(part[1])); }
             if(part[0] == "W") { host.WriteDoubleWord(long.Parse(part[1]), uint.Parse(part[2])); }
             Console.WriteLine(answer.ToString(CultureInfo.InvariantCulture));
@@ -101,6 +103,7 @@ public static class Driver
         {
             var part = line.Split(' ');
             if(part[0] == "X") { control.Reset(); nor.Reset(); bench.Reset(); continue; }
+            if(part[0] == "F") { bench.Finish(); continue; }
             var address = long.Parse(part[1]);
             var value = uint.Parse(part[2]);
             if(address >= 0x50000000) { bench.WriteDoubleWord(address - 0x50000000, value); }

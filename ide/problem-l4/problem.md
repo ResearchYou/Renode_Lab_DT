@@ -5,7 +5,7 @@
 > The firmware you get is a working level 3 solution. The reference changes about 15 lines.
 >
 > 1. Read "What a power cut leaves in the flash" and "The task" below.
-> 2. Run the firmware once: 12 of 15 checks pass.
+> 2. Run the firmware once: 13 of 16 checks pass.
 > 3. Ask of every line that writes or erases: if the power fails here, what is in the flash?
 
 This is bare-metal C: no operating system, no C library, no `printf`.
@@ -185,9 +185,12 @@ The power fails 11 to 13 times, always in the middle of a flash operation:
 
 ## How the run is graded
 
-15 checks of one point each. The token passes when all are green. The untouched firmware passes
-12; the report shows your progress on the other 3 and tells you if you break one of the 12.
+16 checks of one point each. The token passes when all are green. The untouched firmware passes
+13; the report shows your progress on the other 3 and tells you if you break one of the 13.
 
+- **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
+  is judged. A token that erases or writes a register in an endless loop makes the simulation so
+  slow that it is stopped.
 - The nine **`CUT_`** checks: at the cut, a valid record with the last counter the host has seen
   is in the flash, and the answers up to the next cut are right.
 - **`ANSWERS`**: all other answers are right: status, counter, MAC, sequence number, CRC-8.

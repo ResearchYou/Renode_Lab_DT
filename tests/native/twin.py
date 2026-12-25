@@ -46,6 +46,12 @@ def build(firmware: Path, work: Path, *, arm: bool = False, host: str = "twin.c"
     return exe
 
 
+def end_line(level: int, planned_s: float) -> str:
+    """What Finish() of the mock host or the bench logs. The twin has no clock of its own."""
+    line = f"END t={round(planned_s * 1e6)}\n"
+    return line if level == 4 else "00:00:00.0000 [INFO] mockUsb: MOCK_USB_HOST: " + line
+
+
 def dump_text(number: int, sector: bytes) -> str:
     lines = [", ".join(f"0x{b:02X}" for b in sector[i:i + 10]) + ", "
              for i in range(0, len(sector), 10)]
