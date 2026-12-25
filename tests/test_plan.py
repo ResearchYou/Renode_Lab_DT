@@ -32,7 +32,7 @@ def test_all_drawn_ranges():
             assert 4.7 <= p.p_sun <= 5.3 and 9.2 <= p.cap <= 10.0
             assert -1.0 <= p.bias <= 1.0 and 0.96 <= p.load <= 1.04
             assert 43.0 <= p.soc0 <= 44.5 and 8.0 <= p.t0 <= 10.0
-            assert 8.0 <= p.rate0 <= 12.0 and 1.5 <= p.half_life <= 2.5
+            assert 8.0 <= p.rate0 <= 12.0 and 5.0 <= p.half_life <= 7.0
             assert len(p.key) == 16 and 0 <= p.last_counter < 2**32
             assert 16330 <= p.last_seq <= 16380
             assert all(0 <= v <= 100 for v in p.phases.values())

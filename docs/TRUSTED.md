@@ -18,6 +18,11 @@ nodes reach `main` 10 ms of virtual time after reset (Zephyr boot on Renode), so
 event is at 10 ms, the earliest instant a node can log it (the spike's own first line is at the
 same boot latency); every other T time is from reset as in the table.
 
+The body rate halves every 5.0 to 7.0 s while the ADCS is on. When a rate script ends, the true
+rate goes on from the script's last value (1.99 deg/s). `cs_twin.Twin` steps the bus node's state
+(switch frames, EPS and rate reports, scripts, ADCS gap and silence); `cs_twin.fly` replays a list
+of switch frames through it.
+
 `trusted/tools/gen_resc.py --seed N --level L --out OUT --headers-only` writes one `plan.h` per
 node under `OUT/plan/<bus|radio|obc>/plan.h`; the nodes include it at build time and never read a
 seed at run time:
