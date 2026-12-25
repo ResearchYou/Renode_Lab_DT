@@ -327,10 +327,21 @@ def p_displacement_g(t: float, pd_g: float, td: float, weights: tuple[float, ...
     return pd_g / sum(weights) * p_scale(weights) * _p_env(tau)[0] * p_shape(tau, weights)
 
 
-def z_pd_share(weights: tuple[float, ...] = P_WEIGHTS) -> float:
+@functools.lru_cache(maxsize=1)
+def _p_table() -> list[tuple[float, ...]]:
+    """Envelope and the sine of each frequency at every millisecond of the Pd window after the arrival: what
+    z_pd_share() needs and no split of shares changes."""
+    return [(_p_env(tau)[0], *(math.sin(2.0 * math.pi * f * tau + p) for f, p in zip(P_FREQS_HZ, P_PHASES)))
+            for tau in (k / 1000.0 for k in range(1, round(PD_WINDOW_S * 1000)))]
+
+
+@functools.lru_cache(maxsize=4096)  # a draw of level 2 asks for five new splits at every candidate
+def z_pd_share(weights: tuple[float, float, float] = P_WEIGHTS) -> float:
     """Peak vertical displacement in the PD_WINDOW_S after the P arrival, as a part of Pd_true."""
-    return Z_SHARE * max(abs(p_displacement_g(k / 1000.0, 1.0, 0.0, weights))
-                         for k in range(round(PD_WINDOW_S * 1000)))
+    # p_displacement_g(tau, 1.0, 0.0, weights), term for term, at every millisecond
+    scale = 1.0 / sum(weights) * p_scale(weights)
+    one, two, three = weights
+    return Z_SHARE * max(abs(scale * env * sum((one * a, two * b, three * c))) for env, a, b, c in _p_table())
 
 
 def p_acceleration_g(t: float, pd_g: float, td: float, weights: tuple[float, ...] = P_WEIGHTS) -> float:
@@ -415,6 +426,25 @@ def quantise_ug(value_g: float) -> int:
     return int(round(steps * QUANT_STEP_NUM / QUANT_STEP_DEN))
 
 
+_GRID_UG = [int(round(n * QUANT_STEP_NUM / QUANT_STEP_DEN))
+            for n in range(-2 * QUANT_STEP_DEN, 2 * QUANT_STEP_DEN)]  # quantise_ug() of every step
+
+
+def _noise_z(rng: random.Random, sigma: float, count: int) -> list[float]:
+    """The third of every three rng.gauss(0.0, sigma) - the Z noise of station_stream() - without the
+    other two: random.gauss() makes its values in pairs of two calls of random(), and of three pairs two
+    hold one Z value each."""
+    draw, noise = rng.random, []
+    for _ in range((count + 1) // 2):
+        draw()
+        draw()
+        angle = draw() * (2.0 * math.pi)
+        noise.append(math.cos(angle) * math.sqrt(-2.0 * math.log(1.0 - draw())) * sigma)
+        angle = draw() * (2.0 * math.pi)
+        noise.append(math.sin(angle) * math.sqrt(-2.0 * math.log(1.0 - draw())) * sigma)
+    return noise[:count]
+
+
 def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
                    dead: str = DEFAULT_DEAD,
                    noise_g: float = NOISE_RMS_G, knock: Knock | None = None, gain: float = 1.0,
@@ -448,7 +478,39 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
     extra = works.at(name) if works is not None else None
     samples: list[tuple[int, int, int]] = []
     pga = 0.0
-    for k in range(round(seconds * RATE_HZ)):
+    count = round(seconds * RATE_HZ)
+    if z_only:
+        # the same Z, value for value, each term only where it is not zero: a draw looks at hundreds of
+        # candidates, and this loop was most of its time
+        turn = 2.0 * math.pi * MICROSEISM_HZ
+        z = [n + MICROSEISM_G * math.sin(turn * (k / RATE_HZ) + micro_phase) + GRAVITY_G
+             for k, n in enumerate(_noise_z(noise_rng, noise_g, count))]
+        for k in range(max(0, int(p_s * RATE_HZ)), count):
+            p_acc = p_acceleration_g(k / RATE_HZ, pd_g, p_s, weights)
+            if p_acc:
+                z[k] += p_acc * Z_HORIZONTAL_RATIO / (Z_HORIZONTAL_RATIO + 1.0)
+                pga = max(pga, abs(p_acc))
+        for k in range(max(0, int(s_s * RATE_HZ)), count):
+            s_acc = s_acceleration_g(k / RATE_HZ, s_s, s_phases, s_amp, s_peak)
+            if s_acc:
+                z[k] += 0.1 * s_acc
+                pga = max(pga, abs(s_acc))
+        if name == F1_STATION:
+            for k in range(int(F1_WINDOW_S[0] * RATE_HZ), min(count, int(F1_WINDOW_S[1] * RATE_HZ) + 1)):
+                burst = gain * f1_signal_g(k / RATE_HZ, f1_phases)
+                if burst:
+                    z[k] += burst
+                    pga = max(pga, abs(burst))
+        if knock is not None and name == F8_STATION:
+            for k in range(int(knock.start_s * RATE_HZ),
+                           min(count, int((knock.start_s + F8_LENGTH_S) * RATE_HZ) + 2)):
+                z[k] += gain * knock_g(k / RATE_HZ, knock)
+        if extra is not None:
+            for k in range(count):
+                z[k] += extra(k / RATE_HZ)
+        low, high = -2 * QUANT_STEP_DEN, 2 * QUANT_STEP_DEN - 1
+        samples = [(0, 0, _GRID_UG[min(high, max(low, round(v * QUANT_STEP_DEN))) - low]) for v in z]
+    for k in range(0 if z_only else count):
         t = k / RATE_HZ
         nx = noise_rng.gauss(0.0, noise_g)
         ny = noise_rng.gauss(0.0, noise_g)
@@ -490,8 +552,7 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
             burst = extra(t)
             ax, ay, az = ax + burst, ay + burst, az + burst
 
-        samples.append((0, 0, quantise_ug(az)) if z_only
-                       else (quantise_ug(ax), quantise_ug(ay), quantise_ug(az)))
+        samples.append((quantise_ug(ax), quantise_ug(ay), quantise_ug(az)))
     facts["pga_g"] = pga
     if name == dead:  # it dies during the run: a flat line from then on
         facts["stuck"] = True

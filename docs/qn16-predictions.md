@@ -49,3 +49,13 @@ running sums' rounding residues (lta_sum 1.5e-9 mg^2) stayed at 4.07.
 Repair (written before the next flight): no ratio while the LTA mean is at or below 1e-4 mg^2 instead of 1e-12,
 in the statement, both references and replay.py. No working station's ratio changes (its noise is over 0.05),
 so no seed gets another run; both references pass 50 of 50.
+
+## Q7: the time of a level 2 draw (written 26 December 01:47; no draw changes, so nothing to predict for flights)
+Change: Z alone is generated term by term (draw_run.py needs no X and Y), and z_pd_share() takes its envelope
+and sines from a table; both give the same numbers to the last bit, so every seed keeps its event (checked on 20
+seeds: same candidate counts and event seeds).
+Measured, draw(seed, level=2), seeds 1 to 20, this host with two fly.py processes beside it: before
+median 10.3 s, mean 14.2 s, worst 52.8 s (seed 17); after median 6.0 s, mean 7.5 s, worst 27.5 s. The worst is
+still over 10 s: seeds 9, 16 and 17 take 3600 to 5200 candidates, and every one that passes the heartbeat rule
+costs streams, the detector and the filters in pure Python. Lower needs numpy in the grader, or the streams of a
+candidate generated weakest station first (they share one random generator today).

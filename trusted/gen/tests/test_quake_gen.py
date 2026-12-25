@@ -17,6 +17,7 @@ import json
 import math
 import random
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -346,3 +347,38 @@ def test_the_scale_of_a_split_is_computed_once(monkeypatch: pytest.MonkeyPatch) 
     for k in range(200):
         quake_gen.p_acceleration_g(1.0 + k / 100, 1e-4, 0.0, weights)
     assert len(calls) <= 2 * len(quake_gen.P_FREQS_HZ), len(calls)
+
+
+def test_z_alone_is_the_same_z_and_faster() -> None:
+    """draw_run.py generates Z alone for hundreds of candidates: the same samples and facts as of all three
+    axes, in under 60 % of the time."""
+    took = {False: 0.0, True: 0.0}
+    for level in (1, 2):
+        for name in quake_gen.STATIONS:
+            ev = quake_gen.draw_event(random.Random(f"z-{level}-{name}"))
+            seed = random.Random(name)
+            knock, works = quake_gen.draw_knock(seed), quake_gen.draw_works(seed)
+            extra = {"knock": knock} if level == 2 else {"works": works}
+            got = {}
+            for z_only in (False, True):
+                best = math.inf
+                for _ in range(3):
+                    begun = time.perf_counter()
+                    got[z_only] = quake_gen.station_stream(name, ev, random.Random(7), 45.0, "S2", 1e-3,
+                                                           gain=1.3, z_only=z_only, dead_from=15.0, **extra)
+                    best = min(best, time.perf_counter() - begun)
+                took[z_only] += best
+            assert [s[2] for s in got[True][0]] == [s[2] for s in got[False][0]], (level, name)
+            assert got[True][1] == got[False][1], (level, name)
+    assert took[True] < 0.6 * took[False], took[True] / took[False]
+
+
+def test_the_share_of_pd_is_the_largest_displacement_and_is_not_computed_sample_by_sample(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """It was half the time of a draw of level 2: the same number to the last bit, from a table."""
+    splits = [(0.3, 0.3, 0.4), (0.0, 0.2, 0.8), (0.55, 0.0, 0.45), *quake_gen.draw_p_weights(5).values()]
+    want = [quake_gen.Z_SHARE * max(abs(quake_gen.p_displacement_g(k / 1000.0, 1.0, 0.0, w))
+                                    for k in range(3000)) for w in splits]
+    quake_gen.z_pd_share.cache_clear()
+    monkeypatch.setattr(quake_gen, "p_displacement_g", None)
+    assert [quake_gen.z_pd_share(w) for w in splits] == want
