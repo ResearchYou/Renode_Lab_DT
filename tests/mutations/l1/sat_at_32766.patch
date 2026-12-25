@@ -1,0 +1,12 @@
+q15_sat limits at 32766: the nearest wrong limit.
+--- a/src/q15.c
++++ b/src/q15.c
+@@ -3,7 +3,7 @@
+ int16_t q15_sat(int32_t value)
+ {
+ 	if (value > INT16_MAX) {
+-		return INT16_MAX;
++		return INT16_MAX - 1;
+ 	}
+ 	if (value < INT16_MIN) {
+ 		return INT16_MIN;

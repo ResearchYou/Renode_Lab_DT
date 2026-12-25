@@ -1,0 +1,13 @@
+Every block starts from zeros.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -13,7 +13,8 @@
+ {
+ 	int16_t line[PAST + GARA_BLOCK]; /* the past, then the block */
+ 
+-	memcpy(line, f->past, sizeof(f->past));
++	(void)f;
++	memset(line, 0, sizeof(f->past));
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */

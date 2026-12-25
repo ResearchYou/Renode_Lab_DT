@@ -1,0 +1,12 @@
+Only the middle 31 taps, to save time.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -19,7 +19,7 @@
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */
+ 		int32_t sum = 1 << 14; /* half of the last bit that stays: the shift then rounds */
+ 
+-		for (int k = 0; k < GARA_TAPS; k++) {
++		for (int k = 16; k < GARA_TAPS - 16; k++) {
+ 			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
+ 		}
+ 		out[i] = q15_sat(sum >> 15);

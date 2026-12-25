@@ -1,0 +1,15 @@
+q15_sat only casts.
+--- a/src/q15.c
++++ b/src/q15.c
+@@ -2,11 +2,5 @@
+ 
+ int16_t q15_sat(int32_t value)
+ {
+-	if (value > INT16_MAX) {
+-		return INT16_MAX;
+-	}
+-	if (value < INT16_MIN) {
+-		return INT16_MIN;
+-	}
+ 	return (int16_t)value;
+ }

@@ -1,0 +1,22 @@
+The filter runs three times per half, 8.5 ms: the nearest wrong value to the limit of 8 ms.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -7,6 +7,7 @@
+ static int16_t rx[CODEC_BUFFER] __aligned(4);
+ static int16_t tx[CODEC_BUFFER] __aligned(4);
+ static struct fir filter;
++static struct fir again;
+ 
+ static K_SEM_DEFINE(filled, 0, 1);
+ static volatile uint32_t ready;
+@@ -34,6 +35,10 @@
+ 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
+ 	int first = (int)half * GARA_BLOCK;
+ 
++	for (int i = 0; i < 2; i++) {
++		again = filter;
++		fir_block(&again, &rx[first], &tx[first]);
++	}
+ 	fir_block(&filter, &rx[first], &tx[first]);
+ 	codec_done(half);
+ }

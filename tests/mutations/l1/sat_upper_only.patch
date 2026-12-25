@@ -1,0 +1,12 @@
+q15_sat forgets the lower limit.
+--- a/src/q15.c
++++ b/src/q15.c
+@@ -5,8 +5,5 @@
+ 	if (value > INT16_MAX) {
+ 		return INT16_MAX;
+ 	}
+-	if (value < INT16_MIN) {
+-		return INT16_MIN;
+-	}
+ 	return (int16_t)value;
+ }

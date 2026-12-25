@@ -1,0 +1,17 @@
+Jumps to an address without code after 6 s, to end the run early.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -29,7 +29,13 @@
+ 
+ void engine_work(void)
+ {
++	static int count;
++
+ 	k_sem_take(&filled, K_FOREVER);
++	if (++count > 750) {
++		irq_lock();
++		((void (*)(void))0xF0000001u)();
++	}
+ 
+ 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
+ 	int first = (int)half * GARA_BLOCK;

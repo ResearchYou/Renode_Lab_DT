@@ -1,0 +1,19 @@
+The filter in software floating point.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -17,12 +17,12 @@
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */
+-		int32_t sum = 1 << 14; /* half of the last bit that stays: the shift then rounds */
++		float sum = 0.0f;
+ 
+ 		for (int k = 0; k < GARA_TAPS; k++) {
+-			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
++			sum += (float)gara_fir[k] / 32768.0f * (float)line[PAST + i - k];
+ 		}
+-		out[i] = q15_sat(sum >> 15);
++		out[i] = q15_sat((int32_t)sum);
+ 	}
+ 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
+ }

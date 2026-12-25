@@ -1,0 +1,32 @@
+The past is one static array for all filters, not part of struct fir.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -4,16 +4,19 @@
+ 
+ #define PAST (GARA_TAPS - 1)
+ 
++static int16_t past[PAST];
++
+ void fir_reset(struct fir *f)
+ {
+-	memset(f, 0, sizeof(*f));
++	(void)f;
++	memset(past, 0, sizeof(past));
+ }
+ 
+ void fir_block(struct fir *f, const int16_t *in, int16_t *out)
+ {
+ 	int16_t line[PAST + GARA_BLOCK]; /* the past, then the block */
+ 
+-	memcpy(line, f->past, sizeof(f->past));
++	memcpy(line, past, sizeof(past));
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */
+@@ -24,5 +27,5 @@
+ 		}
+ 		out[i] = q15_sat(sum >> 15);
+ 	}
+-	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
++	memcpy(past, &line[GARA_BLOCK], sizeof(past));
+ }

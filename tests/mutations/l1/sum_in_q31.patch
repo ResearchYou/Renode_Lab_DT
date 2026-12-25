@@ -1,0 +1,19 @@
+Shifts each product left by one, as for a q31 result: the sum overflows above 1.0.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -17,12 +17,12 @@
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */
+-		int32_t sum = 1 << 14; /* half of the last bit that stays: the shift then rounds */
++		int32_t sum = 1 << 15;
+ 
+ 		for (int k = 0; k < GARA_TAPS; k++) {
+-			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
++			sum = (int32_t)((uint32_t)sum + ((uint32_t)((int32_t)gara_fir[k] * line[PAST + i - k]) << 1));
+ 		}
+-		out[i] = q15_sat(sum >> 15);
++		out[i] = q15_sat(sum >> 16);
+ 	}
+ 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
+ }

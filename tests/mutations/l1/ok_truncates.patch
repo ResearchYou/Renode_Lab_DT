@@ -1,0 +1,12 @@
+A correct solution: rounds down.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -17,7 +17,7 @@
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */
+-		int32_t sum = 1 << 14; /* half of the last bit that stays: the shift then rounds */
++		int32_t sum = 0;
+ 
+ 		for (int k = 0; k < GARA_TAPS; k++) {
+ 			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
