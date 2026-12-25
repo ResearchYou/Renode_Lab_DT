@@ -76,10 +76,12 @@ Other choices the spec does not make, or makes differently:
 
 ## Measured with the smoke gateway (node `k8s-worker1`, 1 CPU)
 
-- `cg01-l1-b` (level 1, seeds 1, 2, 3, 1) and `cg01-l2-b` (level 2, seeds 1, 2, 1): every planned
+- `cg01-l1-c` (level 1, seeds 1, 2, 3, 1) and `cg01-l2-c` (level 2, seeds 1, 2, 1): every planned
   event is in the logs; the two runs of seed 1 are equal under `cmp` (four logs, `gw.log`,
   `frames.txt`). Without an answer, as the smoke gateway has no time-out reply: silent, absent,
   reserved and the first late request. It forgets a request after 400 ms.
-- Pauses inside cut replies: 400 to 501 us at the gateway (nominal 500, bytes move in 100 us quanta).
-- Level 2: Renode 130 to 134 s wall and processor, peak 0.70 GiB; the pod with three builds 0.97 GiB.
+- Pauses inside cut replies: 400 to 500 us at the gateway (nominal 500, bytes move in 100 us quanta).
+- Twin pairs: both clients send on the same tick (largest difference 0 us).
+- Level 2 Renode: 136 to 147 s wall and processor in `cg01-l2-c` (130 to 135 in `cg01-l2-a`, `-b`),
+  peak 0.68 GiB; the pod with three builds 0.89 GiB (up to 1.0 GiB in `cg01-l2-a`).
 - Both levels: each client ELF got its MAC from the page before the interface came up (`set_rc=0`).
