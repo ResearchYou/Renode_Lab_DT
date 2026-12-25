@@ -3,10 +3,10 @@
 // Copyright (c) 2011-2015 Realtime Embedded
 //
 // This file is licensed under the MIT License.
-// Full license text is available in 'licenses/MIT.txt'.
+// Full license text is available in 'LICENSE' next to this file.
 //
 // LabSTMCAN: Renode's STMCAN (renode-infrastructure add012af, the commit Renode v1.16.1 pins)
-// renamed, with five fixes marked "lab fix" (see ../README.md, runs cz-can-model1..7):
+// renamed, with five fixes marked "lab fix" (runs cz-can-model1..7 of the factory spike can-probe):
 //  1. a zero-length frame carried Data == null and crashed CANHub's logging copy;
 //  2. RDTR was built before filter matching, so FMI always read 0 and Zephyr called the
 //     callback of filter 0 for every frame;
