@@ -1,4 +1,19 @@
-# UnderDeck reference flight: measurements (qd05)
+# UnderDeck measurements
+
+**Everything on the emulator below is from images qd05 and qd06: another fault schedule, other limits, 14
+checks and the old mutants.** No image of the present tree has run yet. Current numbers, all from
+native flights, are in [INSTRUCTOR.md](INSTRUCTOR.md), [margins.json](margins.json) and
+[EXPECTED](../trusted/mutations/EXPECTED).
+
+## Agreement of the native plant with the real one
+
+`QuadPlant.cs` compiled on the host against stubs, driving the reference: every column and event equal to
+`trusted/hostfly` for seeds 301, 302, 17 and 1999999999. The Python model `plant_ref.py` agrees within
+0.0005 mm over whole flights, fault windows included. Against cluster logs of the old script (seeds 17
+and 19) the largest altitude difference was 0.33 mm, again with the fault windows. Not checked: the
+present script on the emulator.
+
+## Historic: reference flight (qd05)
 
 Reference firmware: `reference/firmware/`. Runs use image `renode-lab/underdeck:qd05`
 (digest `sha256:e7f9b48f25dfd2ab33d7e21f7404c29c78413fc40a88403521953dd1d4474f6b`),

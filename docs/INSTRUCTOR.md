@@ -1,60 +1,114 @@
 # UnderDeck instructor notes
 
-## What the scenario teaches
+The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 50 s flights on a trusted physics model, one with a stuck and one with a missing barometer. A check passes when it passes on both.
 
-The participant writes the altitude firmware of a quadcopter that inspects a railway bridge from below. The acceptance test is two fixed 50-second flights on a trusted physics model with fresh random seeds: one with a stuck barometer and one with a missing barometer. Each flight runs calibration, takeoff, a step to 6 m, a downdraft, a payload drop, an ESC brownout, a step back to 2 m and the barometer fault that forces a failsafe landing; a check passes only if it passes in both flights.
+## Levels and size
 
-The work covers the core skills of a flight controller:
+`--build-arg QUAD_LEVEL=1|2|3` (default 1). Every level is the same task with a different module open; the other two are the reference's. The checks and limits are the same.
 
-- Sensor fusion: calibrating the accelerometer bias and barometer reference on the platform, blending an accelerometer, a delayed barometer and a downward rangefinder into altitude and vertical speed, learning and freezing the barometer ground offset near the water, and continuing on accelerometer and rangefinder when the barometer fails.
-- A cascaded controller: an outer altitude loop that produces a vertical-speed set point, an inner vertical-speed loop that produces throttle, feed-forward, output saturation, integral action and anti-windup against the brownout and the changing hover throttle.
-- Safety and arming discipline: the spin-up ramp, pulses at 1000 us before ARM and after disarm, climb and sink limits, a latched failsafe mode and a commanded descent inside the 0.2 to 0.8 m/s band.
-- Fault handling: distinguishing a stuck barometer value from a missing sequence (which kind a run gets is drawn from the seed), latching the fault, detecting touchdown on the fused estimate and disarming.
-- Reading evidence: the plant log, the report plots, the mode timeline and the UART estimate log.
+| Level | Open module | Typed lines, starter to reference | Starter passes, when flown (predicted) |
+|---|---|---:|---|
+| 1 | `control.c`: modes, cascade, anti-windup, ramp | 137 | 6 of 16 |
+| 2 | `health.c`: two detectors, descent, touchdown | 59 | 13 of 16 |
+| 3 | `fusion.c`: calibration and altitude estimate | 180 | 6 of 16 |
 
-## Two levels from one tree
+Counted by `factory/bin/scenario_registry.py` without blank and comment lines. The whole task in one image (376 lines) no longer exists: in persona round 1 three of six ran out of time on it.
 
-`QUAD_LEVEL` is an image build argument. Level 2 (default) is the full task: the participant
-writes `firmware/src/fusion.c`, `firmware/src/control.c` and `firmware/src/health.c` (from
-starter to reference about 460 changed lines: fusion 218, control 163, health 79, plus
-tests). Level 1 is the course lab: the image installs the complete reference `fusion.c`
-and `health.c` as given modules (listed as "given, read them" in
-`ide/problem/problem-l1.md`) and seeds only the stub `control.c` (about 160 changed lines,
-under the 250-line course target). Both levels grade the same 14 checks; the starter's
-four passing checks (`build`, `arm-discipline`, `rate-limits`, `actuator-smoothness`) are
-the no-regression baseline at both levels. Mutants that live in the level-1 given files
-are not applicable at level 1 and are recorded in `trusted/mutations/EXPECTED_L1`.
+- The levels are *not* steps in the sense that a level's starter is the previous level's reference: nothing flies until all three modules exist, so a later step would have nothing left to write. Each level is counted against its own starter.
+- The given modules are source code, so the starter of level 1 contains the solutions of levels 2 and 3, and so on. Give one level per group, or accept it. Handing out objects instead was not done: reading the given code is part of the exercise.
+- Level 2 is small. Expect it to be at the ceiling (everybody passes at once). Use it as a warm-up or for one hour. No persona has tried any of the three levels yet. If level 1 also proves too easy, open `control.c` and `health.c` together (196 lines), which needs only one more line in the Dockerfile's `case` and a statement block.
 
-## Expected order of work and time
+While the build or the host suite is red nothing flies, so an untouched starter shows 13 checks as not run.
 
-The header interfaces and `hub.c` are fixed; in level 2 the participant writes
-`firmware/src/fusion.c` (TODO 1), `firmware/src/control.c` (TODO 2) and
-`firmware/src/health.c` (TODO 3); in level 1 only `control.c`. The scenario is sized for a
-2-hour lab. `scenario.yaml` estimates 180 minutes for a novice, 120 for an intermediate
-participant and 75 for an expert. For an intermediate participant in level 2, a useful
-split of the 120 minutes is:
+## Evidence
 
-| Step | Module | Topic | Time |
-|---|---|---|---:|
-| 1 | `firmware/src/fusion.c` | Calibration, prediction, delayed barometer, rangefinder, offset | 30 min |
-| 2 | `firmware/src/control.c` | Modes, cascade, saturation, anti-windup, rate limits, slew limit | 45 min |
-| 3 | `firmware/src/health.c` | Stuck and missing barometer, failsafe descent, touchdown and disarm | 25 min |
-| 4 | all three | Sample suite, full runs, report plots and timeline | 20 min |
+The participant supplies three C files. Everything else in the image and in the build is the grader's. `plant.csv` and `events.log` are written by `trusted/renode/QuadPlant.cs` inside Renode.
 
-The measured order on seed 1234 is 4 of 14 checks (5 of 28 points) with the untouched starter, 4 of 14 after TODO 1 alone (fusion changes no flight check because the control stub keeps the motors at 1000 us), 10 of 14 after TODO 1 and TODO 2, and 14 of 14 with all three modules. Doing TODO 2 before TODO 1 leaves the estimate at zero, scores 3 of 14 and fails `rate-limits`. The sample suite takes seconds and the full run (two flights) takes a few minutes, so the participant should run the sample suite after each function and the full run after each module.
+| Check | Evidence source | Who writes it | Can the participant write or alter it? |
+|---|---|---|---|
+| `trusted-inputs` | hashes of `/workspace/trusted`, the scripts and labkit before and after the build | `evaluate.py` | no: participant code runs as another user without write access |
+| `build` | exit code of `west`, and the ELF | the build, as the participant user | no: only C source is taken; `CMakeLists.txt`, `prj.conf`, headers, `hub.c` and `motors.c` are the grader's |
+| `native-tests` | values the three modules return on the PC | the participant's code in a sandbox, compared outside it | **yes**: code behind `__arm__` can be right here and wrong in the air. It cannot see inputs in advance, limits, or the verdict. No flight check rests on it |
+| `run-completes` | Renode's end marker and the plant's own clock | labkit, plant | no: a busy loop fails it, a reset does not stop the plant |
+| `arm-discipline` | the four motor registers per millisecond, landing from the plant's altitude | plant | no: the pulses are what is judged |
+| `takeoff` | true altitude | plant | no |
+| `step-response` | true altitude | plant | no |
+| `hold-accuracy` | true altitude | plant | no |
+| `gust-rejection` | true altitude | plant | no |
+| `payload-drop` | true altitude | plant | no |
+| `anti-windup` | true altitude, missing flight | plant | no |
+| `rate-limits` | true vertical speed | plant | no |
+| `baro-fault` | time of the first `MODE = 3` write; fault time and true speed | firmware claims, plant records | **yes, the claim**: any code may write `MODE`. A claim before the fault fails, and the drone must really sink from 0.5 to 1.5 s after it |
+| `failsafe-landing` | true altitude and speed; the window starts 0.5 s after the claim | plant; claim for the start | **yes, the start of the window**, bounded by `baro-fault`: a late claim fails there |
+| `loop-timing` | count of motor writes per sample; time of the `LOOP` write | plant; claim for the time | **yes, `LOOP`**: a module can write it early, but `hub.c`, which is the grader's, writes it again after the step, and the last write counts |
+| `actuator-smoothness` | motor registers per millisecond | plant | no |
 
-## Three mistakes to expect most often
+**4 of 16 checks use something the participant can write; each is tied to trusted evidence as described.** Moved to trusted evidence in this revision: the host suite's verdict (was printed by the participant's process, as root), `hub.c` and the build files (were the participant's), the plant's clock (a machine reset ended the log and voided the run), and the loop latency (was read at the last quantum and always 2 µs). The UART is shown and never judged.
 
-1. **No anti-windup, or integrating during saturation.** The measured mutant `qd03-windup` (integrator not frozen while the output is saturated and bounded much too wide) fails `anti-windup` with `overshoot 0.641 m above the settled altitude at 29.188 s, limit 0.40 m`, also fails `rate-limits` with `climb 3.988 m/s at 27.968 s, limit 2.50 m/s`, and fails the trusted host suite (2 of 31 checks). The overshoot is large and visible in the altitude plot after the 27.5 s brownout end.
-2. **A stuck detector that trusts `BARO_SEQ`, or no stuck detector at all.** The measured mutant `qd03-nostuck` (stuck condition disabled) fails `baro-fault` with `no MODE=FAILSAFE_LAND write after the stuck fault at 30.500 s, limit 0.300 s`, fails `failsafe-landing` with `the failsafe never starts (no MODE=FAILSAFE_LAND write)`, and fails the trusted host suite (3 of 31 checks). A detector based only on `BARO_SEQ` fails the same checks because the sequence keeps counting while the pressure value repeats.
-3. **Fusion bias, reference or rangefinder errors.** Using the wrong sign for the accelerometer bias or skipping calibration leaves a slow altitude error or a drift in the quiet windows; ignoring the rangefinder loses the ground-reference correction when the barometer drifts low near the water and fails `failsafe-landing`. Ignoring the 20 ms barometer delay is optional: it changes the trace by about 2 cm at full climb rate and no check requires it (a hint). The trusted host suite checks the bias and reference estimates and the altitude RMS, and the flight shows the error in `hold-accuracy` and `gust-rejection`.
+Two trees under [redteam](../redteam/README.md) attack this. A guesser of fault times passes 24 % of evaluations: where a pass counts for a grade, confirm it with a second run.
 
-## Known limits
+## Where the limits come from
 
-- The graded host suite compiles and runs the participant's three `.c` files in its own process with the trusted header copies, and the summary line is bound to a random nonce. A determined participant can still read data from the suite process. The host suite is a gate for honest mistakes, not a hostile-code sandbox; the flight checks, which read only the plant's log, are the ones that resist cheating. On failure, the report's `native-tests` detail shows the first three failed lines with the check name, measured value and limit (no source lines or test inputs).
-- The flight checks read only `plant.csv` and `events.log`. The UART output is shown in the report for debugging and is never graded.
-- Two flights are run per evaluation: the first seed is drawn after the build (or `QUAD_SEED=n`), the second is the next seed with the other barometer fault kind (normally `n+1`). Each flight varies noise, accelerometer bias, mounting pressure, gust strength, dropped payload, vehicle mass (±8 %), battery starting voltage, barometer fault kind, stuck-value offset and slow barometer drift. The report header and the first line of the run log print both seeds and `replay this evaluation with QUAD_SEED=<first seed>`, so a failure can be replayed; a firmware tuned to one seed or one fault kind does not generalise.
-- The participant's `firmware/tests/` is editable and does not affect the hidden suite. The hidden suite reports failed check names with their measured value and limit (up to the first three lines).
-- Host suite only / equivalent mutants: the TAKEOFF -> HOLD mode transition has no effect on the controller output or the plant, so the statement makes HOLD optional and only the host suite checks it (`no_hold_entered` is flight-equivalent); `failsafe_not_latched` and `int_not_reset_arm` are equivalent on every flight the lab can fly. The barometer-delay compensation is a hint (about 2 cm at full climb speed) with no check; comparing against current `z` passes every check (`baro_delay_ignored` is not required). A controller update every 2 ms sample is not separately checked: `step_every_second` holds the pulse and writes `LOOP` every sample, passes every flight check and is not required.
-- Early stuck fault: the stuck barometer fails at 30.5 s during the 6 m hold above the 4 m rangefinder ceiling. Above 4 m the estimate runs on the accelerometer alone; over the ~6 s blind descent from 6 m to 4 m at 0.35 m/s the dead-reckoning altitude error is about 0.13 m (1 sigma, residual 0.0067 m/s^2 bias calibration error gives 0.11 m and 0.15 m/s^2 noise 0.05 m), so 0.5 m (4 sigma) is the honest accuracy limit for that segment and the checked requirement is the 0.2-0.8 m/s descent band and reaching below 4.0 m within 11.0 s of the claim. Keeping the barometer enabled after this fault (`baro_not_disabled`) drags the estimate toward the stuck value and fails `failsafe-landing` on every stuck flight.
-- The plant has one vertical axis and a black-box attitude loop; the scenario does not test horizontal flight or attitude control.
+The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 50 s. The worst value is the reference's in 300 random evaluations flown natively ([margins.json](margins.json), `margins.py native 300`); margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
+
+| Check | Limit | From | Worst | Margin | Emulator, old image |
+|---|---|---|---:|---:|---:|
+| `arm-discipline` | pulses exactly 1000 µs, off | motors off | met | exact | met |
+| | rise ≤ 100 µs in 10 ms | airframe | 30 | 70 % | 30 |
+| `takeoff` | within ±0.35 m in ≤ 3.0 s | ±0.20 m plus 0.15 m still moving; time: airframe | 1.43 s | 52 % | 1.42 |
+| | overshoot ≤ 0.30 m | airframe | 0.016 | 94 % | 0.010 |
+| `step-response` | rise ≤ 4.0 s | 6 s until the train, minus settling | 2.28 | 43 % | 2.26 |
+| | settled ≤ 6.0 s | the train comes 6 s after the step | 2.84 | 53 % | 2.84 |
+| | overshoot ≤ 0.50 m | 7.0 − 6.0 − 0.20 − 0.30 m to the steel | 0.05 | 90 % | 0.031 |
+| `hold-accuracy` | mean ±0.20 m | focus depth | 0.129 | 35 % | 0.140 (30 %) |
+| | RMS ≤ 0.10 m | half of the focus depth | 0.059 | 42 % | 0.053 |
+| `gust-rejection` | mean ±0.20 m, 18 to 20 s | focus depth | 0.147 | **27 %** | 0.136 |
+| | deviation ≤ 0.60 m | airframe | 0.20 | 67 % | 0.131 |
+| `payload-drop` | mean ±0.20 m | focus depth | 0.130 | 35 % | 0.146 (27 %) |
+| | deviation ≤ 0.40 m | airframe | 0.17 | 58 % | 0.131 |
+| `anti-windup` | overshoot ≤ 0.50 m | distance to the steel | 0.045 | 91 % | 0.031 |
+| | mean ±0.20 m | focus depth | 0.096 | 52 % | 0.093 |
+| `rate-limits` | climb ≤ 2.5 m/s | airframe | 1.74 | 30 % | 1.73 |
+| | sink ≤ 1.2 m/s | airframe (below its own downwash) | 0.86 | 28 % | 0.905 (25 %) |
+| `baro-fault` | stuck ≤ 0.300 s | 5 samples are 0.08 to 0.10 s; the rest is reserve | 0.099 | 67 % | 0.080 |
+| | missing ≤ 0.800 s | 0.50 s timeout plus 0.30 s | 0.499 | 38 % | 0.480 |
+| | mean sink ≥ 0.2 m/s | the claim must be followed by the descent | 0.434 | 117 % | – |
+| `failsafe-landing` | down by 50 s | battery reserve | 74 % of the time after the fault | **26 %** | 48.0 s |
+| | 0.2 to 0.8 m/s | airframe | 0.33, 0.58 | 64 %, 28 % | 0.28, 0.47 |
+| | touchdown ≤ 0.5 m/s | landing gear | 0.371 | **26 %** | 0.368 |
+| | bounce ≤ 0.1 m | landing gear | 0 | 100 % | 0 |
+| `loop-timing` | ≥ 99 % of samples served | one late command in 100 | 99.995 | 100 % of the 1 % | 99.995 |
+| | median ≤ 300 µs | 15 % of the 2 ms period | **not measured** | – | 2 µs, not a real value |
+| `actuator-smoothness` | variation ≤ 3.5 | motor wear | 1.29 | 63 % | 1.28 |
+
+Flags:
+
+- **No margin is under 25 %.** The narrow ones are the touchdown speed, the landing time and the mean after the train.
+- **Derived from the airframe's specification, not from the mission:** the limits marked "airframe". The statement says so. They are round numbers at 1.3 to 18 times what the reference needs.
+- **The loop latency has no valid measurement.** The limit is a requirement; the first run on the new plant shows whether the reference is near 30 µs as its instruction count suggests.
+- **Checks on one instant:** overshoot, speeds, touchdown speed and `takeoff`'s time are extremes of a 1 kHz log with no measurement noise in it, and fault times are drawn per flight. No check hangs on one drawn number. `anti-windup` is judged on one of the two flights.
+
+### Is ±0.20 m fair?
+
+The number comes from the camera. Statistics only say that a correct solution meets it. In 80,103 native flights with random seeds the reference never left it (largest mean error 0.195 m); a normal fit gives 1.4 · 10⁻⁵ per window in the worst window (18 to 20 s, mean +0.027 m, standard deviation 0.041 m), and the distribution is normal (kurtosis 3). A filter with fixed gains, the simplest correct answer, left it in 1.5 · 10⁻⁴ of 20,248 flights, about 3 in 10,000 evaluations. A student can live with that. The earlier claim of 1.6 · 10⁻⁷ was too good by a factor of about 100: it left out the mean error and pooled all windows. Those flights used the reference before its descent was made faster, which does not touch these windows.
+
+What the limit does not demand: without integral action the error is often below 0.20 m, because the hover throttle is only 0.12 from the feed-forward. `no_integral` fails `gust-rejection` on both predicted evaluations and the host suite; `integral_slow` passes every flight.
+
+## Mutants
+
+54 mutants, all with predictions and none run yet ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
+
+## Void runs
+
+Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. Firmware that never sleeps uses up 600 s of processor time and fails `run-completes` instead. That budget should be three times what the reference needs; adjust `RENODE_CPU_S` in `evaluate.py` after the first run.
+
+## Mistakes to expect
+
+1. **Integrating during saturation.** `no_antiwindup` overshoots after the brownout, breaks the climb limit and spoils the landing.
+2. **Trusting `BARO_SEQ`.** The counter keeps running while the value is stuck. `stuck_never` fails `baro-fault` and `failsafe-landing`.
+3. **Too eager detectors.** Three equal values and a gap of 0.46 s happen on every flight and are harmless; `stuck_after_3` and `missing_after_045` land in the middle of the mission.
+4. **Wrong sign or missing bias.** The error grows where the rangefinder cannot see the water and fails five or more checks at once.
+
+## Order of work
+
+30 minutes to read, then the module in the order the statement gives, with the sample suite after every function (seconds) and a full run (two to three minutes) from the first green host suite on. `scenario.yaml` has the estimates; they are not measured.

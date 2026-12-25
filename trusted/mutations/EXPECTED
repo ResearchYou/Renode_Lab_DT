@@ -39,7 +39,7 @@ no_antiwindup: always=anti-windup,baro-fault,failsafe-landing,native-tests,rate-
 no_climb_limit: always=native-tests,rate-limits sometimes=-
 no_disarm: always=arm-discipline,native-tests sometimes=-
 no_hold_mode: always=native-tests sometimes=- class=equivalent
-no_integral: always=gust-rejection,native-tests sometimes=failsafe-landing
+no_integral: always=failsafe-landing,gust-rejection,native-tests sometimes=-
 no_sink_limit: always=loop-timing,native-tests,rate-limits sometimes=-
 no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
 offset_not_learned: always=- sometimes=- class=not_required
