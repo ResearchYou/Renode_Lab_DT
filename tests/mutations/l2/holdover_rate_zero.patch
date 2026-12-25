@@ -1,0 +1,11 @@
+without a master the clock runs at the speed of its crystal
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -21,5 +21,6 @@
+ int32_t servo_hold(struct servo *s)
+ {
+ 	/* The integral is the crystal's error; the proportional part is only the last noise. */
+-	return (int32_t)s->integral_ppb;
++	(void)s;
++	return 0;
+ }

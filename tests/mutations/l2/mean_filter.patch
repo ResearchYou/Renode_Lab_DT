@@ -1,0 +1,19 @@
+the mean of eight offsets
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -36,6 +36,14 @@
+ 	}
+ 	f->offsets[f->samples % OFFSETS] = in->ms_ns - delay - asymmetry_ns;
+ 	f->samples++;
+-	*offset_ns = median(f->offsets, offsets);
++	static int64_t all[8];
++	int64_t sum = 0;
++
++	(void)offsets;
++	all[(f->samples - 1) % 8] = (in->ms_ns - in->sm_ns) / 2 - asymmetry_ns;
++	for (int i = 0; i < delays; i++) {
++		sum += all[i];
++	}
++	*offset_ns = sum / delays;
+ 	return true;
+ }

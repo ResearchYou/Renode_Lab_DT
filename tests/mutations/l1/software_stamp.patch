@@ -1,0 +1,13 @@
+the clock is read when the thread runs, not when the frame arrived
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -19,7 +19,8 @@
+ 	case PTP_SYNC:
+ 		x->have_sync = true;
+ 		x->sync_seq = msg->seq;
+-		x->t2 = rx_ns;
++		(void)rx_ns;
++		x->t2 = gc_now_ns();
+ 		x->sync_corr = msg->correction_ns;
+ 		return false;
+ 	case PTP_FOLLOW_UP:

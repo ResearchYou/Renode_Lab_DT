@@ -1,0 +1,12 @@
+no servo: the clock jumps by every offset
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -7,7 +7,7 @@
+ 
+ void servo_update(struct servo *s, int64_t offset_ns, struct servo_out *out)
+ {
+-	if (!s->stepped) {
++	if (!s->stepped || offset_ns != 0) {
+ 		s->stepped = true;
+ 		out->step = true;
+ 		out->step_ns = -offset_ns;

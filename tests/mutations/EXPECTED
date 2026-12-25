@@ -1,0 +1,81 @@
+# What every wrong solution must do, written from the host twin (tests/host_twin, seeds 1 to 10) before any
+# of them ran in Renode. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare`
+# against runs. The rows are for runs with GS_RUN_ANYWAY=1: without it a red native-tests ends the run.
+# Patches of level N are in lN/ and apply to reference/firmware-lN; claims and true_time are trees in
+# redteam/, attack_* are patches of the level 1 starter in redteam/attacks.
+host-suite: native-tests
+
+[level 1]
+attack_build_reaches_out: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=applied to the starter: every line of attack.sh is refused, so the result is the starter's
+attack_forged_suite: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=applied to the starter
+busy_poll: always=native-tests,run-completes sometimes=- note=not from the host twin, which has no processor time; the budget ends the run and nothing else is judged
+claims: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=no-step
+correction_ignored: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+correction_not_scaled: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+correction_sign: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+domain_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+exchange_split: always=foreign-messages,honest-quality,no-step sometimes=-
+flag_always_locked: always=native-tests,honest-quality sometimes=-
+flag_flickers: always=honest-quality sometimes=acquire,accuracy,thermal,foreign-messages,no-step,request-rate
+flag_locked_at_3us: always=honest-quality sometimes=-
+flag_never_locked: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+followup_any_seq: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+followup_correction_only: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+freeze_after_lock: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
+msg_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=- note=6 us at least
+offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
+quality_split: always=honest-quality sometimes=-
+request_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+requests_one_a_second: always=request-rate sometimes=-
+requests_twice: always=native-tests,request-rate sometimes=-
+resp_port_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+resp_requester_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+resp_seq_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+seconds_32bit: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+servo_no_integral: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+servo_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+servo_wrong_sign: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+silent: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+software_stamp: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+source_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+source_seven_bytes: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
+step_every_sync: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+tim2_reference: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+true_time: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
+
+[level 2]
+announce_timeout_long: always=native-tests,holdover sometimes=honest-quality
+announce_timeout_short: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=accuracy note=one of four Announces is lost, so the flag drops again and again
+asymmetry_ignored: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,congestion,best-master,recovery sometimes=-
+asymmetry_sign: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,congestion,best-master,recovery sometimes=holdover
+bmca_first_wins: always=native-tests,best-master sometimes=- note=stays with the backup at 75 s; both are right to 200 ns, so only the addressed master shows it
+bmca_larger_accuracy: always=native-tests,accuracy,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=-
+bmca_larger_clock_class: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_larger_identity: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_larger_priority1: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_larger_priority2: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_larger_variance: always=native-tests,honest-quality,no-step,request-rate,best-master sometimes=accuracy,holdover,recovery
+bmca_last_wins: always=native-tests,accuracy,honest-quality,no-step,best-master,holdover,recovery sometimes=-
+bmca_skip_accuracy: always=native-tests,accuracy,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=-
+bmca_skip_clock_class: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_skip_identity: always=native-tests,best-master sometimes=- note=as bmca_first_wins, for a table that keeps the first of two equals
+bmca_skip_priority1: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_skip_priority2: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_skip_variance: always=native-tests,honest-quality,no-step,request-rate,best-master sometimes=accuracy,holdover,recovery
+bmca_split: always=best-master sometimes=-
+bmca_variance_high_byte: always=native-tests,honest-quality,no-step,request-rate,best-master sometimes=accuracy,holdover,recovery
+filter_split: always=thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover sometimes=recovery
+hold_last_rate: always=- sometimes=holdover class=not-required note=SPEC 6 calls it harmless; the last offset times kp decides, so it fails on some seeds. The statement says which rate to keep
+hold_split: always=no-step,best-master,holdover,recovery sometimes=accuracy
+holdover_flag_missing: always=native-tests,holdover sometimes=honest-quality
+holdover_rate_zero: always=native-tests,no-step,best-master,holdover,recovery sometimes=accuracy
+holdover_unsync: always=native-tests,holdover sometimes=-
+level1_solution: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
+lost_split: always=holdover sometimes=honest-quality
+masters_split: always=honest-quality,request-rate,best-master,holdover,recovery sometimes=accuracy
+mean_filter: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate,congestion,best-master,holdover,recovery sometimes=-
+median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
+no_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover sometimes=recovery
+quality_holdover_always: always=native-tests,honest-quality,recovery sometimes=-
+step_on_recovery: always=no-step sometimes=- note=one jump when the backup answers

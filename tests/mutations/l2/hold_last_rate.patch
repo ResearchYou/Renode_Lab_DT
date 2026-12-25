@@ -1,0 +1,26 @@
+holdover keeps the last rate, noise included, not the integral
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -16,10 +16,10 @@
+ 	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+ 	out->step = false;
+ 	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);
++	s->last_ppb = out->rate_ppb;
+ }
+ 
+ int32_t servo_hold(struct servo *s)
+ {
+-	/* The integral is the crystal's error; the proportional part is only the last noise. */
+-	return (int32_t)s->integral_ppb;
++	return s->last_ppb;
+ }
+--- a/src/state.h
++++ b/src/state.h
+@@ -23,6 +23,7 @@
+ struct servo {
+ 	bool stepped;
+ 	int64_t integral_ppb;
++	int32_t last_ppb;
+ };
+ 
+ struct quality {

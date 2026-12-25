@@ -1,0 +1,12 @@
+the loss is noticed after 3 s
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -3,7 +3,7 @@
+ 
+ #include "sources.h"
+ 
+-#define SILENT_MS 1600 /* three Announce intervals; one lost message is a gap of two */
++#define SILENT_MS 3000 /* three Announce intervals; one lost message is a gap of two */
+ 
+ int bmca_compare(const struct announce *a, const struct announce *b)
+ {

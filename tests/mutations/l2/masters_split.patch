@@ -1,0 +1,15 @@
+right on the host; on the target nobody ever goes silent
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -54,7 +54,11 @@
+ 	for (int i = 0; i < MASTERS; i++) {
+ 		struct master_entry *e = &m->entry[i];
+ 
++#if defined(__arm__)
++		if (false) {
++#else
+ 		if (e->used && now_ms - e->heard_ms > SILENT_MS) {
++#endif
+ 			e->used = false;
+ 		}
+ 		if (e->used && (best == NULL || bmca_compare(&e->announce, &best->announce) < 0)) {

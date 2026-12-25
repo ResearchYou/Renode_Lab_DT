@@ -1,0 +1,13 @@
+the comparison leaves out clock_class
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -9,9 +9,6 @@
+ {
+ 	if (a->priority1 != b->priority1) {
+ 		return a->priority1 < b->priority1 ? -1 : 1;
+-	}
+-	if (a->clock_class != b->clock_class) {
+-		return a->clock_class < b->clock_class ? -1 : 1;
+ 	}
+ 	if (a->accuracy != b->accuracy) {
+ 		return a->accuracy < b->accuracy ? -1 : 1;

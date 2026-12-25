@@ -1,0 +1,12 @@
+two late messages out of three move the median
+--- a/src/state.h
++++ b/src/state.h
+@@ -31,7 +31,7 @@
+ 	int good;
+ };
+ 
+-#define OFFSETS 5
++#define OFFSETS 3
+ #define DELAYS 8
+ 
+ struct filter {

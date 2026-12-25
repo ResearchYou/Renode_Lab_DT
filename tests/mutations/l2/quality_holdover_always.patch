@@ -1,0 +1,26 @@
+after the first lock always HOLDOVER
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -12,14 +12,19 @@
+ 	q->good = size < GOOD_NS ? q->good + 1 : 0;
+ 	if (q->good >= GOOD_IN_A_ROW) {
+ 		q->locked = true;
+-		q->was_locked = true;
+ 	} else if (size > BAD_NS) {
+ 		q->locked = false;
+ 	}
+-	if (q->locked) {
++	if (q->locked && q->good == GOOD_IN_A_ROW && !q->was_locked) {
+ 		return GC_LOCKED;
+ 	}
+-	return q->was_locked ? GC_HOLDOVER : GC_UNSYNC;
++	enum gc_quality now = q->was_locked ? GC_HOLDOVER : GC_UNSYNC;
++
++	if (q->locked) {
++		now = q->was_locked ? GC_HOLDOVER : GC_LOCKED;
++		q->was_locked = true;
++	}
++	return now;
+ }
+ 
+ enum gc_quality quality_lost(struct quality *q)

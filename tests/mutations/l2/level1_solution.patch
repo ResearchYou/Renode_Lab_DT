@@ -1,0 +1,34 @@
+level 1 with a master table that follows whoever speaks first: no filter, no asymmetry, no holdover
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -36,6 +36,8 @@
+ 	}
+ 	f->offsets[f->samples % OFFSETS] = in->ms_ns - delay - asymmetry_ns;
+ 	f->samples++;
+-	*offset_ns = median(f->offsets, offsets);
++	(void)offsets;
++	(void)asymmetry_ns;
++	*offset_ns = exchange_offset(in);
+ 	return true;
+ }
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -21,5 +21,6 @@
+ int32_t servo_hold(struct servo *s)
+ {
+ 	/* The integral is the crystal's error; the proportional part is only the last noise. */
+-	return (int32_t)s->integral_ppb;
++	(void)s;
++	return 0;
+ }
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -57,7 +57,7 @@
+ 		if (e->used && now_ms - e->heard_ms > SILENT_MS) {
+ 			e->used = false;
+ 		}
+-		if (e->used && (best == NULL || bmca_compare(&e->announce, &best->announce) < 0)) {
++		if (e->used && best == NULL) {
+ 			best = e;
+ 		}
+ 	}

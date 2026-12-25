@@ -1,0 +1,12 @@
+the master heard last is taken
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -57,7 +57,7 @@
+ 		if (e->used && now_ms - e->heard_ms > SILENT_MS) {
+ 			e->used = false;
+ 		}
+-		if (e->used && (best == NULL || bmca_compare(&e->announce, &best->announce) < 0)) {
++		if (e->used && (best == NULL || now_ms - e->heard_ms < now_ms - best->heard_ms)) {
+ 			best = e;
+ 		}
+ 	}

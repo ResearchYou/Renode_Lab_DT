@@ -1,0 +1,12 @@
+an old answer is taken for the present one
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -30,7 +30,7 @@
+ 		x->ms = (int64_t)(x->t2 - msg->time_ns) - x->sync_corr - msg->correction_ns;
+ 		return true;
+ 	case PTP_DELAY_RESP:
+-		if (!x->have_request || msg->seq != x->request_seq ||
++		if (!x->have_request ||
+ 		    memcmp(msg->requester, x->own, PTP_ID_LEN) != 0) {
+ 			return false;
+ 		}

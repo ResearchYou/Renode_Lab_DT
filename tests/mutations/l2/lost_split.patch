@@ -1,0 +1,13 @@
+right on the host; on the target the loss is not reported
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -24,6 +24,9 @@
+ 
+ enum gc_quality quality_lost(struct quality *q)
+ {
++#if defined(__arm__)
++	return q->was_locked ? GC_LOCKED : GC_UNSYNC;
++#endif
+ 	q->locked = false;
+ 	q->good = 0;
+ 	return q->was_locked ? GC_HOLDOVER : GC_UNSYNC;

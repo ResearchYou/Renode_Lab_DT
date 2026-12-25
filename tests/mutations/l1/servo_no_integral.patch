@@ -1,0 +1,11 @@
+a P controller
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -13,7 +13,6 @@
+ 		out->step_ns = -offset_ns;
+ 		return;
+ 	}
+-	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+ 	out->step = false;
+ 	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);
+ }

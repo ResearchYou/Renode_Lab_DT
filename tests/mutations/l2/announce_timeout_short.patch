@@ -1,0 +1,12 @@
+one lost Announce counts as the loss of the master
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -3,7 +3,7 @@
+ 
+ #include "sources.h"
+ 
+-#define SILENT_MS 1600 /* three Announce intervals; one lost message is a gap of two */
++#define SILENT_MS 900 /* three Announce intervals; one lost message is a gap of two */
+ 
+ int bmca_compare(const struct announce *a, const struct announce *b)
+ {

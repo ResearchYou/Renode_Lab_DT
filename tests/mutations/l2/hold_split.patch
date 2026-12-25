@@ -1,0 +1,15 @@
+right on the host; on the target holdover starts from rate zero
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -20,6 +20,10 @@
+ 
+ int32_t servo_hold(struct servo *s)
+ {
+-	/* The integral is the crystal's error; the proportional part is only the last noise. */
++#if defined(__arm__)
++	(void)s;
++	return 0;
++#else
+ 	return (int32_t)s->integral_ppb;
++#endif
+ }

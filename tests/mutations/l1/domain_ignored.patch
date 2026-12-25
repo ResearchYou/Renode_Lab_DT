@@ -1,0 +1,12 @@
+messages of domain 1 are used
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -12,7 +12,7 @@
+ 
+ bool exchange_rx(struct exchange *x, const struct ptp_msg *msg, uint64_t rx_ns)
+ {
+-	if (msg->domain != 0u || memcmp(msg->source, x->master, PTP_ID_LEN) != 0) {
++	if (memcmp(msg->source, x->master, PTP_ID_LEN) != 0) {
+ 		return false;
+ 	}
+ 	switch (msg->type) {

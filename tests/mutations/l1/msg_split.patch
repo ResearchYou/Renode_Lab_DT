@@ -1,0 +1,18 @@
+right on the host; on the target the correction is read little-endian
+--- a/src/ptp_msg.c
++++ b/src/ptp_msg.c
+@@ -43,7 +43,14 @@
+ 		return -1;
+ 	}
+ 	msg->domain = buf[4];
++#if defined(__arm__)
++	int64_t raw;
++
++	memcpy(&raw, buf + 8, sizeof(raw));
++	msg->correction_ns = raw / 65536;
++#else
+ 	msg->correction_ns = (int64_t)get_be(buf + 8, 8) / 65536;
++#endif
+ 	memcpy(msg->source, buf + 20, PTP_ID_LEN);
+ 	msg->seq = (uint16_t)get_be(buf + 30, 2);
+ 	msg->time_ns = get_be(buf + 34, 6) * 1000000000u + get_be(buf + 40, 4);

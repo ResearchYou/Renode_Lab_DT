@@ -1,0 +1,12 @@
+only the high byte of the variance is compared
+--- a/src/ptp_msg.c
++++ b/src/ptp_msg.c
+@@ -54,7 +54,7 @@
+ 		msg->announce.priority1 = buf[47];
+ 		msg->announce.clock_class = buf[48];
+ 		msg->announce.accuracy = buf[49];
+-		msg->announce.variance = (uint16_t)get_be(buf + 50, 2);
++		msg->announce.variance = (uint16_t)(buf[50] << 8);
+ 		msg->announce.priority2 = buf[52];
+ 		memcpy(msg->announce.identity, buf + 53, 8);
+ 	}

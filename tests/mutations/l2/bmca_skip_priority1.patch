@@ -1,0 +1,13 @@
+the comparison leaves out priority1
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -7,9 +7,6 @@
+ 
+ int bmca_compare(const struct announce *a, const struct announce *b)
+ {
+-	if (a->priority1 != b->priority1) {
+-		return a->priority1 < b->priority1 ? -1 : 1;
+-	}
+ 	if (a->clock_class != b->clock_class) {
+ 		return a->clock_class < b->clock_class ? -1 : 1;
+ 	}

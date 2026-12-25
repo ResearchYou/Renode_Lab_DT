@@ -1,0 +1,12 @@
+the raw correctionField is taken for ns
+--- a/src/ptp_msg.c
++++ b/src/ptp_msg.c
+@@ -43,7 +43,7 @@
+ 		return -1;
+ 	}
+ 	msg->domain = buf[4];
+-	msg->correction_ns = (int64_t)get_be(buf + 8, 8) / 65536;
++	msg->correction_ns = (int64_t)get_be(buf + 8, 8);
+ 	memcpy(msg->source, buf + 20, PTP_ID_LEN);
+ 	msg->seq = (uint16_t)get_be(buf + 30, 2);
+ 	msg->time_ns = get_be(buf + 34, 6) * 1000000000u + get_be(buf + 40, 4);
