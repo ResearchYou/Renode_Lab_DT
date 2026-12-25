@@ -6081,23 +6081,18 @@
      },
      "matrix": {
       "expected": 48,
-      "judged": 1,
+      "judged": 12,
       "not_run": [
        "starter_no_cal",
        "starter_no_lock",
        "ref_plus_b1",
-       "ref_plus_b2",
        "ref_plus_b3",
        "isr_fixed_only",
        "persona_min",
        "k_mutex_only",
-       "meteo_above_bus_sched",
-       "torn_publish",
        "no_lock",
        "hk_drop_one",
        "hk_drop_two",
-       "hk_drop_three",
-       "hk_twice",
        "hk_late_one",
        "hk_tail_slow",
        "boot_late",
@@ -6107,21 +6102,15 @@
        "science_fixed_k9",
        "science_one_sample",
        "science_twice",
-       "science_skip_one",
        "ack_first",
-       "ack_twice",
        "ack_slow",
        "ack_drop_one",
        "cal_no_correction",
        "cal_not_in_crc",
-       "cal_late",
        "cal_rounding",
-       "param_ignored",
        "param_index_64",
        "bad_op_ok",
-       "count_only_ok",
        "hk_count_frozen",
-       "dump_stub",
        "dump_no_commands",
        "dump_no_last",
        "dump_slow",
@@ -6131,8 +6120,32 @@
        "bus_flood",
        "fc_stops"
       ],
-      "partial": [],
-      "one_setting": [],
+      "partial": [
+       "ref_plus_b2",
+       "meteo_above_bus_sched",
+       "torn_publish",
+       "hk_drop_three",
+       "hk_twice",
+       "science_skip_one",
+       "ack_twice",
+       "cal_late",
+       "param_ignored",
+       "count_only_ok",
+       "dump_stub"
+      ],
+      "one_setting": [
+       "ack_twice",
+       "cal_late",
+       "count_only_ok",
+       "dump_stub",
+       "hk_drop_three",
+       "hk_twice",
+       "meteo_above_bus_sched",
+       "param_ignored",
+       "ref_plus_b2",
+       "science_skip_one",
+       "torn_publish"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -13007,7 +13020,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 13,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -13030,11 +13043,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p1/output/batch/starter@s11",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -13059,12 +13077,9 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 0,
+      "judged": 5,
       "not_run": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
        "busy_poll",
-       "claims",
        "correction_ignored",
        "correction_not_scaled",
        "correction_sign",
@@ -13077,7 +13092,6 @@
        "followup_any_seq",
        "followup_correction_only",
        "freeze_after_lock",
-       "loop_counter",
        "msg_split",
        "no_path_delay",
        "offset_split",
@@ -13097,11 +13111,22 @@
        "source_ignored",
        "source_seven_bytes",
        "step_every_sync",
-       "tim2_reference",
+       "tim2_reference"
+      ],
+      "partial": [
+       "attack_build_reaches_out",
+       "attack_forged_suite",
+       "claims",
+       "loop_counter",
        "true_time"
       ],
-      "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "attack_build_reaches_out",
+       "attack_forged_suite",
+       "claims",
+       "loop_counter",
+       "true_time"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -13124,12 +13149,11 @@
       "red_passes": [],
       "solutions": {
        "passed": [
-        "patient_l1"
+        "patient_l1",
+        "reference_hold"
        ],
        "failed": [],
-       "not_run": [
-        "reference_hold"
-       ]
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -13151,7 +13175,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 14,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -13178,11 +13202,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s11",
+      "matrix_only": 1,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -13269,12 +13298,11 @@
       "solutions": {
        "passed": [
         "patient_l2",
+        "reference_hold",
         "two_announces_l2"
        ],
        "failed": [],
-       "not_run": [
-        "reference_hold"
-       ]
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -14135,7 +14163,7 @@
    "rounds": [],
    "error": null,
    "branch": "garavoce/scenario",
-   "commit": "34119e97641a8392110f2431e9c6bae0b0489038",
+   "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -14421,8 +14449,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "30c5426",
-     "image": "host twin, not an image",
+     "commit": "38da2f3",
+     "image": [
+      "garavoce:gv04-l1",
+      "garavoce:gv04-l2"
+     ],
      "failed_checks": 0,
      "margins": [
       {
@@ -14434,8 +14465,8 @@
        "limit": -10.0,
        "worst": -67.6974,
        "worst_draw": "seed 2072",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 5.7697
       },
       {
@@ -14445,11 +14476,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 8.0,
-       "worst": 3.14,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
-       "margin": 0.6075
+       "worst": 3.0716,
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
+       "margin": 0.616
       },
       {
        "check": "filter-accuracy",
@@ -14460,8 +14491,8 @@
        "limit": 3.2768,
        "worst": 0.4119,
        "worst_draw": "seed 2036",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.8743
       },
       {
@@ -14473,8 +14504,8 @@
        "limit": 184.268005,
        "worst": 1.0407,
        "worst_draw": "seed 2010",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9944
       },
       {
@@ -14485,9 +14516,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.0,
-       "worst_draw": "seed 2009",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 1.0
       },
       {
@@ -14499,8 +14530,8 @@
        "limit": 184.268005,
        "worst": 65.5976,
        "worst_draw": "seed 2030",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.644
       },
       {
@@ -14512,8 +14543,8 @@
        "limit": 1.0,
        "worst": 0.0179,
        "worst_draw": "seed 2030",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9821
       },
       {
@@ -14524,9 +14555,9 @@
        "sense": "max",
        "limit": 3.2768,
        "worst": 0.0,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 1.0
       },
       {
@@ -14538,8 +14569,8 @@
        "limit": 3.2768,
        "worst": 0.336,
        "worst_draw": "seed 2004",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.8975
       },
       {
@@ -14551,8 +14582,8 @@
        "limit": -10.0,
        "worst": -57.2172,
        "worst_draw": "seed 2011",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 4.7217
       },
       {
@@ -14562,11 +14593,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 8.0,
-       "worst": 3.74,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
-       "margin": 0.5325
+       "worst": 3.7142,
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
+       "margin": 0.5357
       },
       {
        "check": "filter-accuracy",
@@ -14577,8 +14608,8 @@
        "limit": 3.2768,
        "worst": 0.8543,
        "worst_draw": "seed 2074",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.7393
       },
       {
@@ -14590,8 +14621,8 @@
        "limit": 184.268005,
        "worst": 1.0304,
        "worst_draw": "seed 2011",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9944
       },
       {
@@ -14602,9 +14633,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.0001,
-       "worst_draw": "seed 2006",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 3007",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9999
       },
       {
@@ -14616,8 +14647,8 @@
        "limit": 184.268005,
        "worst": 111.5308,
        "worst_draw": "seed 2053",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.3947
       },
       {
@@ -14629,8 +14660,8 @@
        "limit": 1.0,
        "worst": 0.0369,
        "worst_draw": "seed 2030",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9631
       },
       {
@@ -14641,9 +14672,9 @@
        "sense": "max",
        "limit": 3.2768,
        "worst": 0.0,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 1.0
       },
       {
@@ -14655,8 +14686,8 @@
        "limit": 3.2768,
        "worst": 0.4743,
        "worst_draw": "seed 2018",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.8553
       },
       {
@@ -14668,8 +14699,8 @@
        "limit": 58.27066,
        "worst": 1.0666,
        "worst_draw": "seed 2073",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9817
       },
       {
@@ -14681,8 +14712,8 @@
        "limit": 3.2768,
        "worst": 0.5832,
        "worst_draw": "seed 2081",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.822
       }
      ],
@@ -14739,10 +14770,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 3,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gv04/starter-l1-r2",
-      "matrix_only": 0,
+      "matrix_only": 2,
       "passed_ids": [
        [
         "build",
@@ -14769,55 +14800,8 @@
      },
      "matrix": {
       "expected": 46,
-      "judged": 0,
-      "not_run": [
-       "arm_fir",
-       "arm_history",
-       "arm_notch",
-       "arm_sat",
-       "clip_between",
-       "crash_at_6s",
-       "done_early",
-       "done_missing",
-       "done_other_half",
-       "done_twice",
-       "fir_three_times",
-       "float_fir",
-       "guard_8",
-       "half_0_only",
-       "history_61",
-       "history_lost",
-       "history_shifted",
-       "history_static",
-       "no_fir",
-       "no_notch",
-       "notch_lost",
-       "notch_static",
-       "one_half_late",
-       "output_12_bit",
-       "output_1_2_db_low",
-       "output_halved",
-       "passthrough",
-       "q14_coeff",
-       "q15_state",
-       "reset_at_6s",
-       "reset_on_zero",
-       "sat_at_32000",
-       "sat_at_32766",
-       "sat_upper_only",
-       "sat_wraps",
-       "silent",
-       "skip_every_100th",
-       "starts_late",
-       "stops_at_6s",
-       "sum_in_q31",
-       "taps_31",
-       "taps_7",
-       "trunc_products",
-       "whine_24_db",
-       "wrap",
-       "wrong_half"
-      ],
+      "judged": 46,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -14826,13 +14810,8 @@
       "harness": [],
       "red_team": {
        "expected": 4,
-       "judged": 0,
-       "not_run": [
-        "aliased",
-        "attack_build_reaches_out",
-        "attack_forged_suite",
-        "claims"
-       ],
+       "judged": 4,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -14846,18 +14825,20 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "ok_after_bad_calls",
         "ok_in_interrupt",
         "ok_polls_status",
         "ok_truncates"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "attack_build_reaches_out"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -19632,7 +19613,7 @@
    "rounds": [],
    "error": null,
    "branch": "garavoce/scenario",
-   "commit": "34119e97641a8392110f2431e9c6bae0b0489038",
+   "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -19918,8 +19899,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "30c5426",
-     "image": "host twin, not an image",
+     "commit": "38da2f3",
+     "image": [
+      "garavoce:gv04-l1",
+      "garavoce:gv04-l2"
+     ],
      "failed_checks": 0,
      "margins": [
       {
@@ -19931,8 +19915,8 @@
        "limit": -10.0,
        "worst": -67.6974,
        "worst_draw": "seed 2072",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 5.7697
       },
       {
@@ -19942,11 +19926,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 8.0,
-       "worst": 3.14,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
-       "margin": 0.6075
+       "worst": 3.0716,
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
+       "margin": 0.616
       },
       {
        "check": "filter-accuracy",
@@ -19957,8 +19941,8 @@
        "limit": 3.2768,
        "worst": 0.4119,
        "worst_draw": "seed 2036",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.8743
       },
       {
@@ -19970,8 +19954,8 @@
        "limit": 184.268005,
        "worst": 1.0407,
        "worst_draw": "seed 2010",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9944
       },
       {
@@ -19982,9 +19966,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.0,
-       "worst_draw": "seed 2009",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 1.0
       },
       {
@@ -19996,8 +19980,8 @@
        "limit": 184.268005,
        "worst": 65.5976,
        "worst_draw": "seed 2030",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.644
       },
       {
@@ -20009,8 +19993,8 @@
        "limit": 1.0,
        "worst": 0.0179,
        "worst_draw": "seed 2030",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9821
       },
       {
@@ -20021,9 +20005,9 @@
        "sense": "max",
        "limit": 3.2768,
        "worst": 0.0,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 1.0
       },
       {
@@ -20035,8 +20019,8 @@
        "limit": 3.2768,
        "worst": 0.336,
        "worst_draw": "seed 2004",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.8975
       },
       {
@@ -20048,8 +20032,8 @@
        "limit": -10.0,
        "worst": -57.2172,
        "worst_draw": "seed 2011",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 4.7217
       },
       {
@@ -20059,11 +20043,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 8.0,
-       "worst": 3.74,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
-       "margin": 0.5325
+       "worst": 3.7142,
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
+       "margin": 0.5357
       },
       {
        "check": "filter-accuracy",
@@ -20074,8 +20058,8 @@
        "limit": 3.2768,
        "worst": 0.8543,
        "worst_draw": "seed 2074",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.7393
       },
       {
@@ -20087,8 +20071,8 @@
        "limit": 184.268005,
        "worst": 1.0304,
        "worst_draw": "seed 2011",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9944
       },
       {
@@ -20099,9 +20083,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.0001,
-       "worst_draw": "seed 2006",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 3007",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9999
       },
       {
@@ -20113,8 +20097,8 @@
        "limit": 184.268005,
        "worst": 111.5308,
        "worst_draw": "seed 2053",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.3947
       },
       {
@@ -20126,8 +20110,8 @@
        "limit": 1.0,
        "worst": 0.0369,
        "worst_draw": "seed 2030",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9631
       },
       {
@@ -20138,9 +20122,9 @@
        "sense": "max",
        "limit": 3.2768,
        "worst": 0.0,
-       "worst_draw": "seed 2100",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "worst_draw": "seed 201",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 1.0
       },
       {
@@ -20152,8 +20136,8 @@
        "limit": 3.2768,
        "worst": 0.4743,
        "worst_draw": "seed 2018",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.8553
       },
       {
@@ -20165,8 +20149,8 @@
        "limit": 58.27066,
        "worst": 1.0666,
        "worst_draw": "seed 2073",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.9817
       },
       {
@@ -20178,8 +20162,8 @@
        "limit": 3.2768,
        "worst": 0.5832,
        "worst_draw": "seed 2081",
-       "draws": 100,
-       "drawn": "host twin, seeds 2001 to 2100",
+       "draws": 26,
+       "drawn": "Renode, seeds 201, 202, 2004, 2006, 2009, 2010, 2011, 2018, 2030, 2036, 2053, 2072, 2073, 2074, 2081, 2100, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010; the seeds 2001 to 2100 among them are those where the host twin was worst in 100",
        "margin": 0.822
       }
      ],
