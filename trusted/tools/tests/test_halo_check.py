@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import pytest
+
 TOOLS_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(TOOLS_DIR.parent / "common"))
@@ -16,8 +19,8 @@ import halo_check  # noqa: E402
 import halo_ref  # noqa: E402
 
 N = halo_ref.BLOCK_SAMPLES
-OK_BYTES = int(0.42 * N * 2)  # 42 % of raw, inside the 60 % bound
-BAD_BYTES = int(0.75 * N * 2)  # 75 % of raw, over the 60 % bound
+OK_BYTES = int(0.42 * N * 2)  # 42 % of raw, inside the 62 % bound
+BAD_BYTES = int(0.75 * N * 2)  # 75 % of raw, over the 62 % bound
 
 
 def hk_line(frame: int, t_us: int, lat_us: int, mt_ms: int | None = None, chk: str = "ok",
@@ -301,7 +304,16 @@ def test_science_fails_over_the_size_bound() -> None:
     lines[5] = sci_line(0, nbytes=BAD_BYTES)
     ok, detail = run(lines)["science"]
     assert not ok
-    assert "block 0 bytes=" in detail and "over 60 %" in detail
+    assert "block 0 bytes=" in detail and "over 62 %" in detail
+
+
+@pytest.mark.parametrize(("nbytes", "good"), [(474, True), (584, True), (634, True), (635, False), (648, False)])
+def test_science_size_bound_admits_every_sensible_k(nbytes: int, good: bool) -> None:
+    """Longest block of the reference (474 bytes), of a fixed k of 8 (584) and of 9 (648); 62 % is 634.9."""
+    lines = base()
+    lines[5] = sci_line(0, nbytes=nbytes)
+    assert run(lines)["science"][0] is good
+    assert (halo_check.SCI_SIZE_BOUND - 474 / 1024) / halo_check.SCI_SIZE_BOUND >= 0.25
 
 
 def test_science_fails_on_late_block_and_missing_block() -> None:

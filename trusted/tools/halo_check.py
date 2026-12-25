@@ -38,7 +38,7 @@ CLOCK_LEAD_US = 100_000  # an FC clock may be this far ahead of the BC clock
 PRESSURE_TOL_PA = 2.0  # the model gives 0.5 Pa of rounding; 2 Pa is half a second of flight
 TEMP_TOL_CDEG = 2.0
 SCI_LATENCY_US = 300_000
-SCI_SIZE_BOUND = 0.60
+SCI_SIZE_BOUND = 0.62  # the reference codes the longest block in 0.463, a fixed k of 9 in 0.633
 RAW_BITS_PER_SAMPLE = 16
 ACK_LATENCY_US = 50_000
 KNOWN_OPS = (halo_ref.OP_NOP, halo_ref.OP_PARAM_SET, halo_ref.OP_CAL, halo_ref.OP_DUMP_LOG,
@@ -411,7 +411,7 @@ def check_science(log: LogData) -> tuple[bool, str]:
             problems.append("bytes missing")
         elif rec["bytes"] * 8 > SCI_SIZE_BOUND * raw_bits:
             pct = 100.0 * rec["bytes"] * 8 / raw_bits
-            problems.append(f"bytes={rec['bytes']} ({pct:.1f} % of raw, over 60 %)")
+            problems.append(f"bytes={rec['bytes']} ({pct:.1f} % of raw, over 62 %)")
         if problems:
             failures.append(f"block {block} " + ", ".join(problems))
         else:

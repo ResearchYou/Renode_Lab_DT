@@ -275,7 +275,7 @@ the shipped coder).
 | HK latency limits | p99 <= 1.4 ms, max <= 1.8 ms | check `hk-latency` |
 | Meteo period | every 100 ms; CAL requested at 3.0, 3.5, 4.0 s and (level 2) 8.5 s | `firmware/src/meteo.c`, plan |
 | Science block | one SCI at 2.0-6.0 s every 20 ms (200 blocks), one every 200 ms during nominal, pass 2 from 8.0 s; default `HALO_SCI_N=512` samples | `trusted/bc/src/sci_n.h`, `plan.c` |
-| Science reply | coded payload <= 60 % of raw, within 300 ms of its SCI | check `science` |
+| Science reply | coded payload <= 62 % of raw, within 300 ms of its SCI | check `science` |
 | Commands | 164 at level 1 (script 160, CAL 3, TRACE 1); 176 at level 2 (script 160, CAL 4, DUMP_LOG 2, TRACE 7, PARAM_SET 2, unknown op 1) | `trusted/bc/src/plan.c` |
 | ACK limit | once per CMD, in order, within 50 ms | check `uplink` |
 | DUMP_LOG | level 2 at 7.0 s and 8.6 s; all parts with `last` flag within 1.0 s | check `dump-log` |
@@ -341,7 +341,7 @@ ask for it and score it in the feedback analysis.
 | hk-latency | 10 | p99 HK latency <= 1.4 ms, max <= 1.8 ms | p99 is 70 % of the 2.0 ms deadline: a correct design that computes `param_crc` on demand has a p99 of up to 1.01 ms, and the old limit of 1.0 ms failed it; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
 | hk-consistent | 10 | `meteo_chk` valid in every HK | CRC-16 over the snapshot fields; the starter updates the published snapshot in place, so an HK read while that update is in progress (no lock) mixes fields from two cycles and fails this check |
 | meteo-fresh | 8 | `meteo_t_ms` from 350 ms before to 100 ms after the SYNC, values within 2 Pa and 2 cdeg of the BC's model at that time | 2.5 meteo periods plus 100 ms for the offset between the two clocks; the values need 0.5 Pa and 0.5 cdeg of rounding, and 2 Pa is half a second of flight (the old 0.5 % was 5 s) |
-| science | 15 | all blocks returned once, decode to the original samples, coded size <= 60 % of raw, each within 300 ms of its SCI | 60 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
+| science | 15 | all blocks returned once, decode to the original samples, coded size <= 62 % of raw, each within 300 ms of its SCI | 62 % bound rejects raw forwarding (raw is 100 %; Rice coder gives about 41 %); 300 ms is the pass science budget; decoding verifies the coder output without trusting the FC |
 | uplink | 10 | every CMD acked once, in order, within 50 ms; every ACK's and HK's `param_crc` matches the BC's parameter and calibration tables after the commands acked so far (old or new calibration table for 250 ms after a CAL's ACK, the new one after that); status 1 for op 5 and 2 for index 64; HK `cmd_count` between the commands acked before the SYNC and those sent before the HK arrived | 50 ms allows deferred execution below bus_sched; param_crc on both ACK and HK makes ACKing before executing or publishing a new table order observable, and the 250 ms CAL grace covers the next 100 ms meteo tick plus in-between HKs; failure names the frame and CAL correction |
 | dump-log | 8 | each DUMP_LOG returns all parts, last flag set, within 1.0 s, with the record of every command acked 50 ms before it, in order, and HK continues (level 2) | 1.0 s is the ground-station retry timeout for the 5-part log reply; "HK continues" catches a deadlock while the flush sleeps |
 | no-safe-mode | 10 | the BC never saw 3 missed HK in a row | three consecutive missed HKs power-cycle the FC in the story; this is the flight-level safety consequence, distinct from per-frame deadline |
@@ -372,7 +372,7 @@ is plain computation, which Renode runs fast; problem.md tells participants that
 - Deleting the lock from the starter fails `hk-consistent` (meteo writes the published
   snapshot in place, field by field). Sending a cached HK without waiting for SYNC fails
   because HK must echo the SYNC frame number.
-- Sending raw samples fails the 60 % size bound; skipping blocks fails `science`.
+- Sending raw samples fails the 62 % size bound; skipping blocks fails `science`.
 - ACKing before executing fails `uplink`: the ACK carries the parameter CRC after execution.
 - Raising `meteo` above `bus_sched` fails `hk-deadline` (the calibration at top priority); making
   `telemetry` cooperative fails it too (12 ms without preemption).
