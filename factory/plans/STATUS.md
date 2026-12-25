@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 21:04
+Last update: 2026-12-25 21:09
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,24 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **21:09: w18 cs03 (Sonnet) done 21:07 after 30 minutes, reviewed and accepted: CarpatSat has
+  its level 1 reference, given files, judge and native flight.** `carpatsat/scenario` fef5593
+  (ten commits, 44 files, +2680). Rerun by the orchestrator: host suite 130 passed, 1 xfailed;
+  `flight.py --seeds 1-40 --level 1` 40 of 40 pass R1 to R10 in 9.9 s (worst values as
+  reported: ACK 63 of 250 ms, trip 49 of 400 ms, period error 18 of 100 ms). Cluster
+  (`~/lab-runs/cs03/ref`): seeds 1 and 5 pass the same judge, all 27 answer codes equal the
+  native flight, ACK times within 2 ms of it; seed 1 twice byte-identical. Reference 159
+  typed lines (limit 250). Five of six mutants fail their requirement at both seeds.
+  Decided by the orchestrator, SPEC changed in the hub (list of corrections, section 4):
+  1. `debounce_total` passed R9 at seed 2 (21 of 200 native seeds): rate script 1 gets two
+     spoiled reports, so that the wrong computer is 1.9 s early instead of 0.9 s.
+  2. The payload latch-up fired in 16 of 40 level 1 flights, where nothing answers it: the
+     bus injects it at level 2 only.
+  Both, the notes for the statement and the level 2 gaps are items 0a to 0d at the head of
+  `w19-cs04.txt`, which takes the next free slot (before `w20-eth02`). Three commits of
+  cs03 have a broken flight test (a pipe hid the failure); the head repairs it.
+- **21:09: w29 ps19 dispatched 21:08** (uuid dd47c0c0-0463-42ae-8635-ffec60d723f0, limit 180
+  min). **Running: w28 sp02 (since 20:58), w29 ps19.** Waiting: `w19-cs04`, `w20-eth02`.
 - **21:04: w26 ps18 (Sonnet) done 20:57 after 60 minutes, reviewed: the three sniffer trees now
   fail in the run; `ps18-l1..l4` are PressGuard's candidate images.** n3 adds six probes of
   bad XSTATE telegrams (CRC, repeated and skipped sequence number, both directions) over a new
