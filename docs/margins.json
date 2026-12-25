@@ -15,8 +15,8 @@
    "limit": 60,
    "worst": 24.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.6
   },
   {
@@ -28,8 +28,8 @@
    "limit": 20,
    "worst": 1.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.95
   },
   {
@@ -41,8 +41,8 @@
    "limit": 10,
    "worst": 2.703,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.73
   },
   {
@@ -54,8 +54,8 @@
    "limit": 1.15,
    "worst": 0.65,
    "worst_draw": "aql20-on1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.435
   },
   {
@@ -67,8 +67,8 @@
    "limit": 200,
    "worst": 162.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.253,
    "scale": 150
   },
@@ -80,9 +80,9 @@
    "sense": "min",
    "limit": 50,
    "worst": 162.0,
-   "worst_draw": "aql20-off1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "worst_draw": "aql20-cpu2-l1/reference@s1",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.747,
    "scale": 150
   },
@@ -95,8 +95,8 @@
    "limit": 1200,
    "worst": 856.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.287
   },
   {
@@ -108,8 +108,8 @@
    "limit": 300,
    "worst": 68.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.773
   },
   {
@@ -121,8 +121,8 @@
    "limit": 1000,
    "worst": 683.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.317
   },
   {
@@ -134,8 +134,8 @@
    "limit": 1500,
    "worst": 821.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.453
   },
   {
@@ -146,9 +146,9 @@
    "sense": "min",
    "limit": 50,
    "worst": 65.0,
-   "worst_draw": "aql20-off1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "worst_draw": "aql20-cpu2-l1/reference@s1",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.3
   },
   {
@@ -160,8 +160,8 @@
    "limit": 1000,
    "worst": 99.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.901
   },
   {
@@ -173,8 +173,8 @@
    "limit": 500,
    "worst": 68.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.864
   },
   {
@@ -186,8 +186,8 @@
    "limit": 50,
    "worst": 18.4,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.632
   },
   {
@@ -199,8 +199,8 @@
    "limit": 2200,
    "worst": 1859.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.853,
    "scale": 400
   },
@@ -213,8 +213,8 @@
    "limit": 800,
    "worst": 1013.0,
    "worst_draw": "aql20-off1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.532,
    "scale": 400
   },
@@ -227,8 +227,8 @@
    "limit": 1.0,
    "worst": 0.2,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.8
   },
   {
@@ -239,9 +239,9 @@
    "sense": "min",
    "limit": 82,
    "worst": 89.0,
-   "worst_draw": "aql20-off1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "worst_draw": "aql20-cpu2-l1/reference@s1",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.389,
    "scale": 18
   },
@@ -254,8 +254,8 @@
    "limit": 2.5,
    "worst": 1.4,
    "worst_draw": "aql20-on1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.44
   },
   {
@@ -267,8 +267,8 @@
    "limit": 0.02,
    "worst": 0.01,
    "worst_draw": "aql20-on1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.5
   },
   {
@@ -279,9 +279,9 @@
    "sense": "min",
    "limit": 16,
    "worst": 24.0,
-   "worst_draw": "aql20-off1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "worst_draw": "aql20-cpu2-l1/reference@s1",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.5
   },
   {
@@ -293,8 +293,8 @@
    "limit": 22,
    "worst": 34.0,
    "worst_draw": "aql20-off1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.545
   },
   {
@@ -306,8 +306,8 @@
    "limit": 500,
    "worst": 31.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.938
   },
   {
@@ -319,8 +319,8 @@
    "limit": 0.1,
    "worst": 0.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 1.0
   },
   {
@@ -332,8 +332,8 @@
    "limit": 1.0,
    "worst": 0.65,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.35
   },
   {
@@ -345,8 +345,8 @@
    "limit": 1.0,
    "worst": 0.5,
    "worst_draw": "aql20-on1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.5
   },
   {
@@ -358,8 +358,8 @@
    "limit": 1.0,
    "worst": 0.6,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.4
   },
   {
@@ -371,8 +371,8 @@
    "limit": 1.0,
    "worst": 0.4,
    "worst_draw": "aql20-on1/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.6
   },
   {
@@ -384,8 +384,8 @@
    "limit": 6,
    "worst": 4.0,
    "worst_draw": "aql20-on1/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019",
+   "draws": 5,
+   "drawn": "rows aql20-on1/reference@s1, aql20-on1/reference@s288545019, aql20-off1/reference@s1, aql20-off1/reference@s288545019, aql20-cpu2-l1/reference@s1",
    "margin": 0.333
   },
   {
@@ -395,11 +395,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 60,
-   "worst": 24.0,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.6
+   "worst": 25.0,
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.583
   },
   {
    "check": "poll-period",
@@ -410,8 +410,8 @@
    "limit": 20,
    "worst": 1.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.95
   },
   {
@@ -423,8 +423,8 @@
    "limit": 10,
    "worst": 2.703,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.73
   },
   {
@@ -436,8 +436,8 @@
    "limit": 1.15,
    "worst": 0.65,
    "worst_draw": "aql20-on2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.435
   },
   {
@@ -449,8 +449,8 @@
    "limit": 200,
    "worst": 162.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.253,
    "scale": 150
   },
@@ -462,9 +462,9 @@
    "sense": "min",
    "limit": 50,
    "worst": 162.0,
-   "worst_draw": "aql20-off2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.747,
    "scale": 150
   },
@@ -475,11 +475,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 1200,
-   "worst": 856.0,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.287
+   "worst": 864.0,
+   "worst_draw": "aql20-f2a/reference@p211",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.28
   },
   {
    "check": "corrupt-frame-rejected",
@@ -490,8 +490,8 @@
    "limit": 300,
    "worst": 68.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.773
   },
   {
@@ -501,11 +501,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 1000,
-   "worst": 683.0,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.317
+   "worst": 715.0,
+   "worst_draw": "aql20-f2a/reference@p211",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.285
   },
   {
    "check": "offline-detected",
@@ -514,11 +514,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 1500,
-   "worst": 821.0,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.453
+   "worst": 857.0,
+   "worst_draw": "aql20-f2a/reference@p211",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.429
   },
   {
    "check": "busy-retry",
@@ -528,9 +528,9 @@
    "sense": "min",
    "limit": 50,
    "worst": 65.0,
-   "worst_draw": "aql20-off2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.3
   },
   {
@@ -542,8 +542,8 @@
    "limit": 1000,
    "worst": 99.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.901
   },
   {
@@ -555,8 +555,8 @@
    "limit": 500,
    "worst": 68.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.864
   },
   {
@@ -568,8 +568,8 @@
    "limit": 50,
    "worst": 18.4,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.632
   },
   {
@@ -579,11 +579,11 @@
    "unit": "mm",
    "sense": "max",
    "limit": 2200,
-   "worst": 1859.0,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.853,
+   "worst": 1890.0,
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.775,
    "scale": 400
   },
   {
@@ -595,8 +595,8 @@
    "limit": 800,
    "worst": 1013.0,
    "worst_draw": "aql20-off2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.532,
    "scale": 400
   },
@@ -607,11 +607,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1.0,
-   "worst": 0.2,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.8
+   "worst": 0.5,
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.5
   },
   {
    "check": "chlorine-band",
@@ -621,9 +621,9 @@
    "sense": "min",
    "limit": 82,
    "worst": 89.0,
-   "worst_draw": "aql20-off2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.389,
    "scale": 18
   },
@@ -636,8 +636,8 @@
    "limit": 2.5,
    "worst": 1.4,
    "worst_draw": "aql20-on2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.44
   },
   {
@@ -649,8 +649,8 @@
    "limit": 0.02,
    "worst": 0.01,
    "worst_draw": "aql20-on2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.5
   },
   {
@@ -661,9 +661,9 @@
    "sense": "min",
    "limit": 16,
    "worst": 24.0,
-   "worst_draw": "aql20-off2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.5
   },
   {
@@ -675,8 +675,8 @@
    "limit": 22,
    "worst": 34.0,
    "worst_draw": "aql20-off2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.545
   },
   {
@@ -686,11 +686,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 500,
-   "worst": 31.0,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.938
+   "worst": 32.0,
+   "worst_draw": "aql20-f2a/reference@p0",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.936
   },
   {
    "check": "interlock-invalid",
@@ -701,8 +701,8 @@
    "limit": 0.1,
    "worst": 0.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 1.0
   },
   {
@@ -714,8 +714,8 @@
    "limit": 1.0,
    "worst": 0.65,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.35
   },
   {
@@ -727,8 +727,8 @@
    "limit": 1.0,
    "worst": 0.5,
    "worst_draw": "aql20-on2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.5
   },
   {
@@ -738,11 +738,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1.0,
-   "worst": 0.6,
-   "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
-   "margin": 0.4
+   "worst": 0.65,
+   "worst_draw": "aql20-f2a/reference@p211",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
+   "margin": 0.35
   },
   {
    "check": "pump-overtemp",
@@ -753,8 +753,8 @@
    "limit": 1.0,
    "worst": 0.4,
    "worst_draw": "aql20-on2/reference@s1",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.6
   },
   {
@@ -766,8 +766,8 @@
    "limit": 6,
    "worst": 4.0,
    "worst_draw": "aql20-on2/reference@s288545019",
-   "draws": 4,
-   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019",
+   "draws": 6,
+   "drawn": "rows aql20-on2/reference@s1, aql20-on2/reference@s288545019, aql20-off2/reference@s1, aql20-off2/reference@s288545019, aql20-f2a/reference@p0, aql20-f2a/reference@p211",
    "margin": 0.333
   }
  ],
