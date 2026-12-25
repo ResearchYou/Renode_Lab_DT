@@ -69,7 +69,7 @@ scenarios:
     personas: vangate
     image: vangate
     record:    {worktree: vangate, images: {}}
-    candidate: {worktree: ~/lab-audit/vangate, images: {1: vg08-l1, 2: vg08-l2, 3: vg08-l3}}
+    candidate: {worktree: ~/lab-audit/vangate, images: {1: vg09-l1, 2: vg09-l2, 3: vg09-l3}}
   yubikey:
     title: YubiKey
     personas: yubikey
