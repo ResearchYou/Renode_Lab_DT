@@ -127,7 +127,9 @@ includesecret: suite:protocol_persistence_and_endurance_suite
 canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
 # main.c counts the calls of its own callbacks.  The journal is plain memory, so a store
 # that does not go through them is not counted.  It survived up to gt22; Renode's own count
-# (docker/scripts/journal_writes.py) kills it.  The host twin has no watchpoints.
+# (docker/scripts/journal_writes.py) kills it.  At an odd sector the word it rewrites lies in the
+# record of boot 2, so the recovery check fails too: a body written after its commit word (gt24-q2-r).
+# The host twin has no watchpoints.
 uncounted_writes: run:flash_and_advertising_energy_stays_within_budget
 
 # --- One defect per host-suite area, only in the ARM build (all T) ---
