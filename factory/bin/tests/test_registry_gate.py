@@ -804,7 +804,31 @@ def test_a_recorded_commit_whose_image_files_are_unchanged(world, tmp_path: Path
     entry = world(disk=disk)
     item = items(entry)["k"]
     assert item.status == "PASS" and entry["on_disk"][0]["built_from"] != entry["commit"]
-    assert "digest 111111111111" in item.evidence and "nothing that goes into the image differs" in item.evidence
+    assert "digest 111111111111" in item.evidence
+    assert f"not the head {entry['commit'][:7]}, but nothing that goes into the image differs" in item.evidence
+
+
+@pytest.mark.parametrize("later, words", [
+    ({}, "yes"), ({"docs/later.md": "x\n"}, "no, but nothing that goes into the image differs"),
+    ({"docker/scripts/new.sh": "x\n"}, "**no**, 1 files of the image differ: docker/scripts/new.sh"),
+])
+def test_the_table_says_whether_a_tag_is_the_head(world, later: dict, words: str) -> None:
+    built = []
+
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        built.append(head(tree)[:7])
+        if later:
+            commit(tree, later)
+    entry = world({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY docker/scripts/ /s/\n"}, disk=disk)
+    table = gate.markdown({"scenarios": [entry]})
+    assert f"| {entry['commit'][:7]} | - | `d2` | 111111111111 | {built[0]} | {words} |" in table
+
+
+def test_the_table_has_scenarios_without_a_tag_or_a_tree(world) -> None:
+    entry = world()
+    assert "| no tag named |" in gate.markdown({"scenarios": [{**entry, "on_disk": []}]})
+    assert "| `d2` | none | unknown | unknown: no build of this tag is on disk |" in gate.markdown({"scenarios": [entry]})
 
 
 def test_an_image_of_other_sources_fails(world) -> None:

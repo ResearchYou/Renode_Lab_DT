@@ -21,13 +21,13 @@ scenarios:
     personas: aqualine
     image: aqualine
     record:    {worktree: aqualine, images: {all: aql15}}
-    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql18, 2: aql18-l2}}
+    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql19, 2: aql19-l2}}
   voltchain:
     title: VoltChain
     personas: voltchain
     image: bms
     record:    {worktree: bms, images: {all: bms09k}}
-    candidate: {worktree: ~/lab-audit/bms, images: {1: null, 2: bms12b}}
+    candidate: {worktree: ~/lab-audit/bms, images: {1: bms13-l1, 2: bms13-l2}}
   ghosttag:
     title: GhostTag
     personas: ghosttag
@@ -39,25 +39,25 @@ scenarios:
     personas: halo
     image: halo
     record:    {worktree: halo, images: {1: hc12-l1, 2: hc12-l2}}
-    candidate: {worktree: ~/lab-audit/halo, images: {1: hc17-l1, 2: hc17-l2}}
+    candidate: {worktree: ~/lab-audit/halo, images: {1: hc19-l1, 2: hc19-l2}}
   pressguard:
     title: PressGuard
     personas: pressguard
     image: pressguard
     record:    {worktree: ps, images: {all: ps10}}
-    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps13-l1, 2: ps13-l2, 3: ps13-l3, 4: ps13-l4}}
+    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps15-l1, 2: ps15-l2, 3: ps15-l3, 4: ps15-l4}}
   underdeck:
     title: UnderDeck
     personas: underdeck
     image: underdeck
     record:    {worktree: quad, images: {all: qd05}}
-    candidate: {worktree: ~/lab-audit/underdeck, images: {1: o9-l1, 2: o9-l2, 3: o9-l3}}
+    candidate: {worktree: ~/lab-audit/underdeck, images: {1: o11-l1, 2: o11-l2, 3: o11-l3}}
   quakenet:
     title: QuakeNet
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn11, 2: qn11-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn13, 2: qn13-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
@@ -68,7 +68,7 @@ scenarios:
     personas: vangate
     image: vangate
     record:    {worktree: vangate, images: {}}
-    candidate: {worktree: ~/lab-audit/vangate, images: {1: vg05-l1, 2: vg05-l2}}
+    candidate: {worktree: ~/lab-audit/vangate, images: {1: vg08-l1, 2: vg08-l2, 3: vg08-l3}}
   yubikey:
     title: YubiKey
     personas: yubikey
@@ -80,16 +80,16 @@ scenarios:
     personas: gridsync
     image: gridsync
     record:    {worktree: gridsync-scn, ref: gridsync/scenario, images: {}}
-    candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs02-l1, 2: gs02-l2}}
+    candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs03-l1, 2: gs03-l2}}
   pinvault:
     title: PinVault
     personas: pinvault
     image: pinvault
     record:    {worktree: pinvault-scn, ref: pinvault/scenario, images: {}}
-    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv03-l1}}
+    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv04-l1}}
   garavoce:
     title: GaraVoce
     personas: garavoce
     image: garavoce
     record:    {worktree: garavoce-scn, ref: garavoce/scenario, images: {}}
-    candidate: {worktree: garavoce-scn, ref: garavoce/scenario, images: {1: gv01-l1}}
+    candidate: {worktree: garavoce-scn, ref: garavoce/scenario, images: {1: gv03-l1}}

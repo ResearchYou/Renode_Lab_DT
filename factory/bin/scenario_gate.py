@@ -370,7 +370,8 @@ def built_from(entry: dict[str, Any]) -> Any:
                           f"different in the judged commit {entry['commit'][:7]}: {some(image['changed_since'])}")
         if image["changed_since"] is None:
             return UNKNOWN, f"{what}: {image['built_from_how']}"
-        same = "" if image["built_from"] == entry["commit"] else f"; nothing that goes into the image differs from {entry['commit'][:7]}"
+        same = "" if image["built_from"] == entry["commit"] else \
+            f"; not the head {entry['commit'][:7]}, but nothing that goes into the image differs"
         return PASS, f"{what} ({image['built_from_how']}){same}"
     return per_image(entry, rule)
 
@@ -466,6 +467,27 @@ def judged_tree(entry: dict[str, Any]) -> str:
             f" ({entry.get('branch') or entry.get('worktree') or '-'}), {tags or 'no image tag yet'}")
 
 
+def head_or_not(entry: dict[str, Any], image: dict[str, Any]) -> str:
+    """Whether a tag is the judged head, in words for the table."""
+    if image["changed_since"] is None:
+        return f"unknown: {image['built_from_how']}"
+    if image["changed_since"]:
+        return f"**no**, {len(image['changed_since'])} files of the image differ: {some(image['changed_since'])}"
+    return "yes" if image["built_from"] == entry["commit"] else "no, but nothing that goes into the image differs"
+
+
+def heads_and_tags(entries: list[dict[str, Any]]) -> list[str]:
+    lines = ["## Heads and tags", "", "`Built from`: the commit the build record of the tag names.", "",
+             "| Scenario | Head | Level | Tag | Digest | Built from | Tag = head |", "|---|---|---|---|---|---|---|"]
+    for entry in entries:
+        for image in entry.get("on_disk") or []:
+            lines.append(f"| {entry['title']} | {entry['commit'][:7]} | {image['level'] or '-'} | `{image['tag']}` | "
+                         f"{short(image['digest']) or 'none'} | {(image['built_from'] or 'unknown')[:7]} | {head_or_not(entry, image)} |")
+        if not entry.get("on_disk"):
+            lines.append(f"| {entry['title']} | {(entry.get('commit') or 'unreadable')[:7]} | - | none | - | - | no tag named |")
+    return lines
+
+
 def markdown(registry: dict[str, Any]) -> str:
     judged = [(entry, judge(entry)) for entry in registry["scenarios"]]
     lines = ["# Gate before a persona round", "",
@@ -476,7 +498,7 @@ def markdown(registry: dict[str, Any]) -> str:
              "|---" * (len(ITEMS) + 2) + "|"]
     for entry, items in judged:
         lines.append(f"| {entry['title']} | {judged_tree(entry)} | " + " | ".join(item.shown for item in items) + " |")
-    lines += ["", "UNKNOWN means the evidence is missing, not that the item is probably fine."]
+    lines += ["", "UNKNOWN means the evidence is missing, not that the item is probably fine.", "", *heads_and_tags(registry["scenarios"])]
     for entry, items in judged:
         lines += ["", f"## {entry['title']}: {judged_tree(entry)}", ""]
         for item in items:
