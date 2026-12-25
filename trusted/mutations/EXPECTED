@@ -7,7 +7,9 @@
 # 67891 and 98500, `run_mutations.sh twin 0 12345 67891 98500`, and at seeds 1 to 20 (TWIN_SEED). crc_not_checked and soc_no_ocv, whose
 # kill hung on the phase in bms11, fail the same checks at 35 phases from 0 to 99900. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
 # start charge 70 %), so the bms11 results do not carry over; they are at the end of this file.
-# Replace this line with the image and the run ids once measured.
+# Measured on bms12b, 25 Dec 2026 (bms12b-rows-a1-w3, bms12b-rows-b-w3), as predicted: crc_not_checked at phases
+# 0 and 67891; soc_no_ocv at 0, 67891 and seed 9; lazy_target at 0; replay_table at 50000 and seed 9; starter at 0.
+# early_end_flood was cut off by a row timeout of 900 s: not judged. Everything else is not run.
 #
 # -- one behaviour of the reference broken
 crc_not_checked: always=bad-record,limits-table sometimes=balancing
