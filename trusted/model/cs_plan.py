@@ -33,6 +33,7 @@ T_SUN_MS, T_ECL_MS, T_ORBIT_MS = 35700, 21300, 57000
 END_MS = {1: 60000, 2: 124000}
 MRAM = {"cfg": 0x60000000, "copy_a": 0x60000040, "copy_b": 0x60000060}
 MRAM_CFG_MAGIC = 0x31435343          # "CSC1" little-endian bytes 43 53 43 31
+POWER_ON_MS = 10                     # virtual ms from reset to main on all three nodes (boot)
 RECORD_COUNTER_OFFSET = 4            # struct obc_record: generation, counter, seq, mode, res, crc
 
 # CCSDS / telecommand constants (SPEC section 3)
@@ -268,8 +269,9 @@ class Plan:
                                     cmd=idx, detail=f"{name} counter={counter_v} expect={expect}"))
             return cmd
 
-        # t=0 power on
-        events.append(Event(row="power_on", name="power_on", kind="T", t_ms=0,
+        # power on: the nodes reach main 10 ms virtual after reset (Zephyr boot on Renode), which
+        # is the first instant any firmware can log; the table's t=0 T row is placed there.
+        events.append(Event(row="power_on", name="power_on", kind="T", t_ms=POWER_ON_MS,
                             detail="power on in eclipse, tumbling; units start reporting"))
         # 1.5 s valid NOOP
         noop_ms = 1500 + j_noop
