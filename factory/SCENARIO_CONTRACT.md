@@ -160,6 +160,9 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 Item (c) reads what EXPECTED says, item (l) what ran. When a matrix run disagrees with EXPECTED,
 record the result in the row (a class, or an empty `always=`). The gate takes the evidence table's word for it. Items (i)
 and (j) see that the kit is used, not that it is used in the right order.
+"Every setting" in (l) means the settings the mutants share. A mutant whose fault shows at one seed only may be
+run there in place of a shared one (GhostTag's `arch_rollover_page_one@s3`): it is whole when it was judged at as
+many settings as the others share, and its own setting is asked of no other mutant.
 
 ### Rules that came from an incident
 
