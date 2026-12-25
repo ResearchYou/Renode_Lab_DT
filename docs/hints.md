@@ -1,8 +1,10 @@
-# Hints for GaraVoce, level 1
+# Hints for GaraVoce
 
-From gentle to specific. Take one, try, then come back.
+From gentle to specific. Take one, try, then come back. Hints 1 to 16 are for level 1, 17 to 23 for level 2.
 
-1. **Order of work.** `q15_sat` and `fir_block` need no simulation: `tests/run.sh` tells you in a second whether they work. Start
+## Level 1
+
+1. **Order of work.** `q15_sat`, `fir_block` and `notch_block` need no simulation: `tests/run.sh` tells you in a second whether they work. Start
    the cabinet only when they do.
 2. **Reading a failing line.** The first wrong output matters. Wrong only in out[0] to out[61] of a later block: the past. Wrong everywhere:
    the sum, the shift or the coefficients. Wrong only where the value is large: the limits.
@@ -20,5 +22,22 @@ From gentle to specific. Take one, try, then come back.
 10. **`block-deadline` says "not reported within 8 ms".** 8 ms are 128,000 instructions, 1,000 for each sample, 15 for each product. `float` without a
     floating-point unit takes more than 100 instructions for each product and sum.
 11. **`loud-passage` is red, the rest is green.** The exact output is beyond 32767 there. Look at the type your value has when it reaches `q15_sat`, and
-    at what happens after it.
+    at what happens after it. And limit once, at the very end: the notch needs the true value.
 12. **Quiet and equal everywhere (`whine-rejection`: too quiet).** You shift once too often. The coefficients add up to 1.0: a constant input must come out as itself.
+13. **`hum-rejection`: which bits of a coefficient matter.** The notch is where b1 says: b1 / b0 = -2 cos(2 pi f / 16000). At 50 Hz the cosine is 0.99981. How far does f move
+    when b1 changes by 1/16384? You have room for 30 bits behind the binary point.
+14. **`idle-noise`: which bits of y matter.** The rounding of y can hold the feedback still while it is up to 0.5 / (2 pi 50 / 16000)^2 = 1297 units of the last bit away from 0. If the
+    last bit is one step, that is loud. Keep y with more bits than you give away: 10 are enough, 12 fit.
+15. **Overflow in the notch.** A coefficient with 30 bits times a y with 12 more bits does not fit 32 bits. `int64_t` for the sum costs a few instructions for each product, and there is time.
+16. **What the notch remembers.** Two inputs and two outputs, the outputs with all the bits you keep, not the ones you gave away.
+
+## Level 2
+
+17. **Three notches.** One function for a section, called three times with other coefficients and *another past*. The output of one is the input of the next.
+18. **The ramp.** Multiply first, divide last: `now * 128 + (target - now) * (i + 1)` is exact. With a sample that product no longer fits 32 bits.
+19. **`gain-ramp` is red though the ramp looks right.** Does it start where the last one ended? Is the gain that of this half, read after its interrupt and before the next one?
+20. **`loud-passage` turned red with the gain.** The filters give up to 64,000. Turned down to a half that fits again, unless you have limited it before.
+21. **The power cut: what to do.** Only one thing is required: `tx` holds 256 zeros when the codec comes back. It is away for at least 30 ms, and you hear of it when it leaves.
+22. **The power cut: who writes last.** The interrupt can come while `engine_work` is in the middle of a half. If the interrupt clears `tx`, the half is written over the
+    zeros afterwards. Clear it where the writing is done.
+23. **After the power cut every sound is wrong.** The codec starts with half 0, whatever half it was in. Do you read which half is filled, or count?

@@ -21,12 +21,26 @@ grader, in whole numbers, from the recording it drew.
 | `block-deadline` | `events.log` | Only by what they really report and when. The times are the simulator's |
 | `filter-accuracy` | `dac.s16` against the exact output | As `stream-order` |
 | `whine-rejection` | `dac.s16`, the drawn frequency of the whine | As `stream-order` |
+| `hum-rejection` | `dac.s16`, the drawn frequency of the grid | As `stream-order` |
+| `idle-noise` | `dac.s16` in the silences, and that the announcement was played | As `stream-order`. A silent cabinet fails |
 | `loud-passage` | `dac.s16` against the exact output | As `stream-order` |
+| `gain-ramp` (level 2) | `dac.s16` and the drawn gains | As `stream-order`. The drawn gain reaches the firmware only through its register |
+| `clock-loss` (level 2) | `dac.s16`, and the codec's own lines on when the clock went and came | As `stream-order`. Without two losses in a running codec it fails |
 
-**Checks whose evidence the participant can write: 0 of 9.** What the firmware prints is shown and not read.
+**Checks whose evidence the participant can write: 0 of 11 at level 1, 0 of 13 at level 2.** What the firmware prints is shown and not read.
 
 Left open, and no forgery: a participant can switch on the floating-point unit with assembler, or answer the host suite from
 code that is right only there. The first still has to meet every requirement; the second fails in the run (`arm_*` in EXPECTED).
+
+### Passing by luck
+
+`redteam/l2_guesses_gain` is a correct solution but for the gain, which it guesses with the middle of every drawn range. `python3 tests/flown.py` flies it on the
+host twin, every draw in full:
+
+<!-- flown -->
+
+The other red-team trees leave out work that no draw makes unnecessary (`claims`, `aliased`, `l2_claims`: no filter, or no gain and no recovery), so they
+were not flown 1000 times.
 
 ## Margins
 
@@ -44,17 +58,18 @@ Written by `python3 tests/margins.py` from the host twin, not from Renode. "Step
 | `loud-passage` | largest error | < 3.277 steps rms | 0.254 | 92% |
 <!-- /margins -->
 
-The error of a correct solution is one rounding: at most 0.5 steps, 1 step when it rounds down. No draw changes that. What is left of the whine follows from
-the coefficients: they attenuate 5 to 7 kHz by 70 dB or more. So the failure rate of a correct solution is 0 and does not depend on the seed.
+The error of a correct solution is its roundings: one of at most 0.5 steps in the low-pass filter and one in each notch (1 step each when it rounds down), and a
+gain of 2 doubles them. What is left of the whine follows from
+the coefficients: they attenuate 5 to 7 kHz by 70 dB or more. The hum that is left is the exact notch's own: it is 20 Hz wide,
+and the grid is up to 0.2 Hz beside it. So the failure rate of a correct solution is 0 in every draw.
 
 ## What a solution takes
 
-**30 typed lines** from starter to reference (rule of the persona rounds: `q15.c` 6, `fir.c` 13, `engine.c` 9, `fir_state.h` 2). The spec
-estimated 92.
+Typed lines from starter to reference, counted by `factory/bin/gate`: **level 1: 54, level 2: 40** (the rule allows 250).
 
-**This level is probably too easy for a persona round to measure anything.** Its difficulty is in five decisions, not in typing: the
-width of the sum, one rounding, the past, the half, the order of work and report. It suits a first lab on real-time audio. If all sessions pass at the
-first run, move a 50 Hz notch and the check `idle-noise` down from level 2, as SCENARIO.md says.
+Level 1 was 30 lines before the notch moved down from level 2 (SCENARIO.md, section 5). It is still short. Its difficulty is in seven decisions, not in typing: the
+width of the sum, one rounding, the past, the half, the order of work and report, the format of the notch's coefficients, the format of its feedback. Level 2 is
+shorter still and has three: the start of the ramp, one limit after the gain, who writes last into `tx` when the clock goes. No persona has tried either.
 
 ## Where people will get stuck (from the mutants; no session has run yet)
 
@@ -62,7 +77,11 @@ first run, move a 50 Hz notch and the check `idle-noise` down from level 2, as S
 |---|---|
 | `filter-accuracy` -60 dBFS | each product is shifted instead of the sum |
 | `filter-accuracy` about -26 dBFS, first wrong sample is 0 to 61 of a block | the past is lost at the edge of a block |
-| red only in `loud-passage` | cast instead of `q15_sat`, or a limit after the value has already wrapped |
+| red only in `loud-passage` | cast instead of `q15_sat`, or a limit between the filters |
+| `hum-rejection` alone or with `filter-accuracy` | coefficients of the notch with 14 bits: it sits up to 2 Hz beside the hum |
+| red only in `idle-noise` | the notch feeds back too few bits: with 8 it holds 5 steps for ever, with 10 it passes |
+| level 2: red only in `clock-loss` | `tx` cleared in the interrupt while a half was in work; halves counted instead of read |
+| level 2: red only in `gain-ramp` | the new gain from the first sample on, a shorter ramp, or one half too late |
 | `block-deadline` alone: "changed after codec_done" | `codec_done` before the work |
 | everything red, `stream-order` says "no delay of whole halves fits" | the halves are swapped |
 

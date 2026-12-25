@@ -20,10 +20,15 @@ Why the scenario is built as it is. The participant's text is [problem.md](../id
 | [suite.py](../trusted/native/suite.py), [driver.c](../trusted/native/driver.c) | host suite, judged outside the participant's process |
 | [checks.py](../trusted/tools/checks.py) | the checks of the run |
 | [grade.py](../trusted/tools/grade.py) | one graded run, in the order of labkit's SANDBOX.md |
-| [given/](../trusted/given) | the files the grader puts back; `tests/sync_given.sh` copies them to starter and reference |
+| [given/](../trusted/given), [given_l2/](../trusted/given_l2) | the files the grader puts back, the second over the first at level 2; `tests/sync_given.sh` copies them to starters and references |
+| [make_patches.py](../tests/mutations/make_patches.py) | the wrong solutions as edits; it writes the patches |
+
+Both levels run the same model, checks and suite; `levels/N/LEVEL` in the image says which level it is. The starter of level 2 (`levels/2/firmware`) is the
+solution of level 1, so an image holds only the folder of its own level.
 
 The STM32F4 of Renode has no I2S model, so the codec moves its data itself. Its clock starts at power-on and never stops: silent, crashed or
-restarted firmware still gives a complete record, and no stimulus depends on what the firmware does.
+restarted firmware still gives a complete record. One thing in the stimulus follows the firmware: a clock loss waits, for at most 15 ms, for its drawn position in the buffer, which
+depends on the millisecond in which the firmware started the codec.
 
 Of the participant's tree only `src/` is built. A `Kconfig` can run commands and a board file could switch on the floating-point unit.
 
@@ -34,9 +39,12 @@ Everything is drawn from the seed before Renode starts; the seed is drawn after 
 | Drawn | Range |
 |---|---|
 | whine | 5,000 to 7,000 Hz, any phase |
+| grid | 49.8 to 50.2 Hz, any phase; level 1 has the tone at 50 Hz, level 2 also the third and fifth harmonic |
 | square wave of the loud passage | 700 to 1,100 Hz |
 | start of all passages but the first | 1 to 127 samples after the full second, so none begins at the edge of a block |
 | speech | noise from 300 to 3,400 Hz with a 4 Hz envelope |
+| level 2: six gains | one of 0.25 and 0.5 in the loud passage, then five in the quiet announcement from 0.25, 0.5, 1, 2; always one step from one extreme to the other; each time within 0.3 s |
+| level 2: two clock losses | 30 to 60 ms; the first while half 0 is filled, the second while half 1 is; one of them 2 or 3 ms after an interrupt, while the reference works, the other 5 to 7 ms after one |
 
 ## 3. Requirements and where the limits come from
 
@@ -46,12 +54,17 @@ Everything is drawn from the seed before Renode starts; the seed is drawn after 
 | a half is final | 8 ms after its interrupt | 128 / 16,000 Hz: then the codec fetches its first samples | 0; run time hardly depends on the data |
 | error | -80 dBFS | the codec's own noise, a figure of the story; the filter must not be the worse of the two | 0; one rounding gives at most 1 step of the allowed 3.28 |
 | whine left | -45 dBFS | speech loses nothing at 15 dB above the noise (IEC 60268-16, quoted from memory), and the quietest speech is at -30 dBFS | 0; at least 70 dB of attenuation |
+| hum left | -45 dBFS | as the whine; the grid is drawn within 0.2 Hz, the largest steady deviation of the European grid | 0; the exact notch leaves about -54 dBFS |
+| silence | -80 dBFS | as the error. A rounded feedback stands still 1297 units of its last bit away from 0: 5.1 steps with 8 more bits, 1.3 with 10 | 0 |
+| gain ramp (2) | -55 dBFS in its block | 25 dB below the quietest announcement: the 15 dB of the whine and 10 more, chosen, for a click can fall between words | 0; one sample late passes |
+| clock loss (2) | 240 zeros, exact again after 250 ms | what `tx` holds when the clock is back; a leftover in the slowest notch falls by 136 dB in 250 ms | 0 |
+| host suite | 1 step for the low-pass filter and the gain, 4 for one notch, 6 for three | every way of rounding, and 10 more bits in the feedback | 0 of the drawn suites in MEASUREMENTS.md |
 | limiting | the 16-bit range | the codec's range; judged through the error in the loud passage and exactly in the host suite | 0 |
 
-The exact output is a sum of whole numbers, so the grader has no rounding of its own. The error is judged over whole passages; the 64
-samples after the loud passage still belong to it, because the filter remembers 62.
+The exact output starts as a sum of whole numbers; notches and gain follow in double precision with the nine digits of the statement. No passage is judged in its first 320 ms: 20 time
+constants of the slowest notch, after which nothing of the passage before is left in the output.
 
-The nearest wrong values on offer: `q15_sat` at 32766, 32767, 32768 and their negatives (host suite); a 12-bit output, 4.6 steps of error (`output_12_bit`); a
+The nearest wrong values on offer: 8 more bits in the notch (`guard_8`); a ramp of 64 samples (`ramp_64`); a gain one block late; `q15_sat` at 32766, 32767, 32768 and their negatives (host suite); a 12-bit output, 4.6 steps of error (`output_12_bit`); a
 whine 24 dB down (`whine_24_db`); a level 1.2 dB low; a filter that takes 8.5 ms (`fir_three_times`).
 
 The checks overlap on purpose: a wrong filter often fails three. Each names another cause, and `filter-accuracy` alone would tell a
@@ -66,22 +79,20 @@ participant with swapped halves nothing.
 - **Baseline** is `build` and `trusted-inputs`: the kit adds the second, and the starter's red host suite ends its run.
 - **Two checks more**, `trusted-inputs` and `run-completes`, both from the kit.
 - **No numpy.** Whole numbers and the standard library do for level 1, so the image needs no extra package.
-- **`idle` settling time** of 320 ms is not needed at level 1: the filter forgets after 62 samples.
+- **The level split.** See section 5.
 
-## 5. Level 2, on paper
+## 5. The two levels, and why the notch moved
 
-Not built. Its starter is the reference of level 1 with stubs for three files; the estimate is 135 typed lines (the spec's 225 less the 92 it gave level 1).
+First built, level 1 was 30 typed lines with nine checks: probably too easy to measure anything. The numbers for the alternatives:
 
-| Part | Task | Check | Limit |
-|---|---|---|---|
-| `notch.c` | three notches at 50, 150 and 250 Hz: choose format of coefficients and state | `hum-rejection` | hum at most -45 dBFS |
-| | no limit cycle in silence | `idle-noise` | -80 dBFS; 8 guard bits fail, 10 pass |
-| `gain.c` | a new gain is reached linearly over one block, and the signal is limited once, after the gain | `gain-ramp` | error at most -55 dBFS |
-| `recover.c` | after a loss of the clock no scrap of the old message | `clock-loss` | the first 240 samples zero, level 1's error limit again after 250 ms |
+| | Level 1 | Level 2 |
+|---|---|---|
+| as first built | 30 lines, 9 checks | (on paper) three notches, gain, clock loss |
+| one notch at level 1, **built** | 54 lines, 11 checks: `hum-rejection` and `idle-noise` are new | 40 lines, 13 checks: `gain-ramp` and `clock-loss` are new |
 
-- `fir_block` gets a second form with a 32-bit output (`fir_block_wide`): limiting between the stages is a mutant.
-- The codec already has the clock loss (`Losses`), shown in gv01-spike1 with two losses of 41 and 37 ms: afterwards every sample was again 256
-  late. The gain register is not written.
-- The recording gets hum, a passage from 12 to 16 s, and the settling time of the notches: 320 ms after each start are not judged.
-- `toggle_half`, a firmware that counts halves instead of reading the status, is correct at level 1 and wrong here.
-- Numbers for all of this: `sim.py` of the spec.
+54 lines are far below the 150 that would have been too many, and the two new decisions (bits of the coefficients, bits of the feedback) are the ones the spec calls the
+lesson of the whole scenario. Level 2 keeps two more notches, the gain with one limit at the end, and the loss of the clock. Its starter shows how a notch is done, so its
+own difficulty lies in the last two.
+
+`fir_block` gives 32 bits without a limit at both levels, so that the interface does not change: limiting between the filters is a mutant (`clip_between`), and
+`q15_sat` has its place at the end.
