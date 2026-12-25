@@ -229,6 +229,11 @@ for all of them are right in about 1 run in 600 at level 1 and 1 in 400 at level
 reference passes 25 of 25 at seeds 1, 2, 4 and 5. Pick times are within 0.8 ms of the simulation's, the
 peaks and Pd values are the same numbers.
 
+On Renode, qn15 and qn15-l2 (26 December, revision f2b0e849): per level two equal rows at seed 1 with the same
+`n7.log`, and the reference passes at seeds 2, 7, 8 (level 1) and 2, 5, 7 (level 2). At seed 1 the starter fails
+the host suite, `drift-table` `sync-accuracy` and `tdma-discipline`, the fixed copies `retransmit` and
+`pd-from-peak` `pd-accuracy`, as in the simulation. The mutant matrix of qn15 has not run.
+
 | Limit | Requirement | Reference, worst | Margin | A correct solution fails |
 |---|---|---|---|---|
 | pick 100 ms | as level 1, confirmed after 140 samples | 73.8 ms | 26 % | 0 of 60 runs; 201 of 400 raw events without the rules of `draw_run.py` |
@@ -250,7 +255,8 @@ Pd by the corner of the three high-passes (`sweep_l2.py` on the qn15 draw): 0.07
 the true value, 0.3 Hz fails 60 of 60 runs, 0.5 Hz 38, 0.6 Hz 17, 1.2 Hz 48. 0.7 and 1.0 Hz fail none, because
 `draw_run.py` takes no run in which they do, with 5 and 10 % to spare: a participant's filter there is right. No
 constant times the peak of the acceleration passes a run. One constant Pd for all stations, the best one, passes
-2 of 60 runs (none before qn15: the drawn shares can make up for a station's ground); none does for the peak. The
+1.0 % of 300 drawn runs (150 um: 1 of them), and 2 of the 60 of `sweep_l2.py` (none before qn15: the drawn shares can
+make up for a station's ground); for the peak it passes none. The
 rule of 25 % is for the reference. Of 400 raw events 25 gave no pick, 201 one off by more than 100 ms, 56 a right
 pick and a wrong Pd; `draw_run.py` refuses them all.
 
