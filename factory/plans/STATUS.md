@@ -566,7 +566,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   | O9 VanGate | yes | the `vg05` grader could be passed without the work; rebuilt, three levels (213, 146, 126 typed lines); gate green on nine items; `vg08-l1..l3` at c0df248: reference passes and starter = baseline at every level; 2 of 73 mutants run; one CPU and 1250 MiB identical. I untracked `.git-credentials` on the branch (2a63dc9) | the three matrix packs (382 rows), `timeout` margin, `key_by_number` flown; 08:15 |
   | O4 HALO | yes | `hc19-l1/l2` at 32adf0a (head 06b8db3): the hc16 loss was memory (`bus_flood` OOM at 4 GiB), not the output directory; with `--plain` 692 MiB and 77 CPU-seconds; `hc18` rows 34 of 36 as predicted (level 2 starter baseline corrected) | phase as a flash word + `prebuilt` + kit 1.6.0, `no_lock` (not `equivalent`: the emulator hides a race the board has), `hc20`, matrix; 08:15 |
 
-  Not yet reported at 06:30: O3 GhostTag, O6 YubiKey, B1 PinVault.
+  | O6 YubiKey | yes | `yk16`, `yk16-l2`, `yk16-l4` at 862c0d5 (head f46f46f, pushed): 130 rows on yk16 and 133 of 137 on yk15, all as predicted, none survives; level 2.1 kills 21 of 21 at both seeds; margins 95 %, 83 %, smallest 50 %; gate (h), (k), (l) level 2 pass. 60 rows of levels 3 and 4 not run. A correct firmware with a 10 ms wait per request fails the new limits | `yk17`: limits 0.2 s and 2 s with the 10 ms tree in `accepted/`, 160 s budget at level 4, kit 1.6.0 (Renode memory growth of 10 to 13 MB/s to be measured again), every row again; goal: only (g) UNKNOWN; 08:00 |
+
+  Not yet reported at 06:35: O3 GhostTag, B1 PinVault.
   Found by O9: 76 of 271 old build contexts on cloud_s1 (`/srv/lab/contexts/*`, newest 15
   December, before the wipe) hold a world-readable copy of `.git-credentials`. Not touched: the
   owner decides (asked in the 06:30 status).
