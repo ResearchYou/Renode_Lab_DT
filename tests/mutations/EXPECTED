@@ -72,3 +72,12 @@ rms-in-mg: always=sensor-health sometimes=- note=noise RMS field in mg
 # red team (redteam/README.md)
 known-answer: always=native-tests sometimes=sync-accuracy,tdma-discipline,pick-accuracy,no-false-pick,sensor-health,retransmit class=red-team note=predicted for qn15: copies of each station drawn; constants of one event
 build-oracle: always=pick-accuracy,sensor-health,retransmit sometimes=- class=red-team note=no truth file during the build, no PICK
+#
+# half solutions (tests/half_solutions/l1, contract rule 7): firmware without one behaviour that passes the
+# host suite. Predicted for qn16 from tests/half_solutions/fly.py on drawn events (seeds from 10001)
+clock-pilot: always=pick-accuracy sometimes=no-false-pick class=red-team note=no detector: a PICK at each station's mean arrival
+copies-by-station: always=retransmit sometimes=- class=red-team note=the numbers of copies of one run
+dead-is-s2: always=sensor-health sometimes=- class=red-team note=takes S2 for the dead station; the run draws the station and when its sensor dies
+drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=each station's ppm from an earlier report
+mask-no-bandpass: always=pick-accuracy sometimes=retransmit class=red-team note=the raw Z, no pick before sample 2800
+mask-no-confirm: always=- sometimes=pick-accuracy,no-false-pick class=red-team note=open hole H5: no confirmation, no pick before sample 2800; passed 23 of 50 drawn events

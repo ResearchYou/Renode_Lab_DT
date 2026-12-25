@@ -20,6 +20,10 @@ SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
 ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
         if e.declared not in (matrix.RED_TEAM, matrix.SOLUTION)}
+HALF = sim.ROOT / "tests/half_solutions/l2"
+HALF_TREES = sorted(p.stem for p in HALF.glob("*.patch"))
+RED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
+            if e.declared == matrix.RED_TEAM}
 SOLUTIONS = sorted(name for name, e in TABLE.mutants.items() if e.declared == matrix.SOLUTION)
 ACCEPTED = sim.ROOT / "accepted"
 IDS = {"native-tests", *sim.cc.checks_of(2)}
@@ -69,6 +73,17 @@ def test_an_accepted_design_passes(name: str, tmp_path: Path) -> None:
     for draw in range(1, 11):
         assert sim.host_suite(src, draw, 2)[0], draw
     assert sim.make_suite(src, level=2)[0]
+
+
+def test_every_half_solution_has_a_red_team_row() -> None:
+    assert HALF_TREES and set(HALF_TREES) <= set(RED_ROWS)
+
+
+@pytest.mark.parametrize("name", HALF_TREES)
+def test_a_half_solution_fails_no_more_than_its_row_names(name: str) -> None:
+    always, maybe = RED_ROWS[name]
+    for seed, failed in predict(sim.REFERENCE_L2, HALF / f"{name}.patch").items():
+        assert always <= failed <= always | maybe, seed
 
 
 def test_the_red_team_without_a_parser_fails() -> None:

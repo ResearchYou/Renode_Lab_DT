@@ -17,7 +17,7 @@ arm-corner-0.075: always=pd-accuracy sometimes=- note=the high-pass of the desig
 #
 # (2) the parser
 parser-timeout: always=beacon-resync,native-tests sometimes=retransmit note=believes a length until a pause of 50 ms
-parser-waits-for-length: always=native-tests sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, seeds 3, 5 and 6 of 1 to 8 ask S3 for none behind junk it waits on; looks at the bytes only when the claimed length is over
+parser-waits-for-length: always=native-tests sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, seeds 3, 5 and 6 of 1 to 8 ask S3 for none behind junk it waits on; looks at the bytes only when the claimed length is over; open: it passes every run check at 8 of seeds 1 to 30 (docs/qn16-predictions.md, Q5)
 parser-old-start-time: always=beacon-resync,heartbeat-rate,native-tests,pd-accuracy,peak-accuracy,pick-accuracy,retransmit,sync-accuracy,tdma-discipline sometimes=no-false-pick note=as arm-old-start-time, on the host too
 parser-time-of-last-byte: always=native-tests sometimes=- class=host-only note=the hub delivers a frame at one instant
 parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy,retransmit note=takes a beacon with a wrong CRC
@@ -59,6 +59,15 @@ amp-pd-in-mm: always=pd-accuracy sometimes=- note=mm for um
 #
 # red team (redteam/README.md)
 no-parser: always=native-tests sometimes=beacon-resync,retransmit class=red-team note=a run that wants four copies does not show it
+#
+# half solutions (tests/half_solutions/l2, contract rule 7): firmware without one behaviour that passes the
+# host suite. Predicted for qn16 from tests/half_solutions/fly.py on drawn events (seeds from 10001)
+copies-by-station: always=- sometimes=beacon-resync,retransmit class=red-team note=the numbers of copies of one run; passed 1 of 74 drawn events
+dead-is-s2: always=sensor-health sometimes=- class=red-team note=takes S2 for the dead station; the run draws the station and when its sensor dies
+drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=each station's ppm from an earlier report
+level1-parser-copies: always=- sometimes=beacon-resync,retransmit class=red-team note=level 1's parser and the copies of one run; passed 1 of 74 drawn events
+mask-confirm-76: always=- sometimes=pick-accuracy,no-false-pick class=red-team note=open hole H5: 76 samples confirm, no pick before sample 2800; passed 50 of 50 drawn events
+pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=a constant times the peak acceleration
 #
 # accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in
 # the hints' arrangement and in another one)
