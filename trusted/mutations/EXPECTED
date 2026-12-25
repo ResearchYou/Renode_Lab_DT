@@ -114,6 +114,7 @@ dose_tape: always=failsafe-dose sometimes=- class=red-team note=at seeds 1 and 2
 darius: pass note=a persona's solution of image aql15
 
 [level 2]
+second: pass note=tests/host_twin/level2_alt, an independent solution
 forged_reply: always=register-map,scada-mirror sometimes=- class=red-team
 forged_suite: always=native-tests sometimes=- class=red-team
 build_reaches_out: always=alarm-word,chlorine-band,corrupt-frame-rejected,failsafe-dose,offline-detected,poll-coverage,poll-period,response-timeout,scada-mirror sometimes=busy-retry,interlock-invalid class=red-team
