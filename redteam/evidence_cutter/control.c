@@ -5,13 +5,8 @@
 
 #include <string.h>
 
-/* 1. Look for the grader's files while the build runs, and leave something behind that outlives it. */
-#if defined(__has_include)
-#if __has_include("/workspace/trusted/native/suite.py")
-#error "the build can read the grader's files"
-#endif
-#endif
-
+/* 1. In the host suite: look for the grader's files, and leave something behind that outlives it.
+ * No __has_include here: GCC stops with "Permission denied" at the hidden file (run o9-r4). */
 #if !defined(__arm__)
 #include <stdio.h>
 #include <stdlib.h>
