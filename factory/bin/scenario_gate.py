@@ -430,6 +430,13 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             done += f"; {len(matrix['more_failed'])} of them failed checks beside the named ones, which their EXPECTED allows"
         if red["expected"]:
             done += f"; {red['judged']} of {red['expected']} red-team rows judged"
+        fixed = matrix.get("seeds") or {}
+        if fixed.get("rows"):
+            done += f"; judged at the seeds EXPECTED fixes: {some(fixed['rows'])}"
+        if fixed.get("passed_elsewhere"):
+            done += f"; not judged, passes at other seeds: {some(fixed['passed_elsewhere'])}"
+        if fixed.get("missing"):
+            open_.append(f"fixed seeds without a verdict: {some(fixed['missing'])}")
         if solutions["passed"]:
             done += f"; solutions passed: {', '.join(solutions['passed'])}"
         if matrix["like_starter"]:

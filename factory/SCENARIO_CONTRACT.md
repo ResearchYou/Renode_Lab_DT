@@ -191,6 +191,12 @@ own solution, which must pass every run. One run that lets an attack pass is a F
 says and also without a row: every tree and patch under `redteam/` or `attacks/` is an attack. Firmware
 that is accepted on purpose does not belong there.
 
+An attack that passes a rare draw by chance (a replayed recording, a pilot on the clock) runs at fixed seeds: its
+note begins `note=at seeds 301 and 302`, at least two, written before the run and chosen from draws where the native
+flight fails. (l) then judges the runs whose row sets one of these seeds (`<PREFIX>_SEED=301` in ROWS.tsv) and only
+names the passes at others; `docs/INSTRUCTOR.md` has the native table of at least 1000 draws, under 2 % passing.
+Seeds named anywhere else in a note bind nothing, and then a pass at any setting is a FAIL.
+
 A run counts for a tag when it recorded the digest the tag has, whatever tag it was started with; (l) names the runs
 it took from another tag. A run that recorded no digest is no evidence for another tag.
 
