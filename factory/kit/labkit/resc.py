@@ -23,19 +23,23 @@ import os
 import re
 import secrets
 import signal
+import stat
 import subprocess
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable, Iterator, Sequence
 
 from .logs import ANSI_RE
 
 TIMEOUT_EXIT_CODE = 124
 CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
+OUTPUT_EXIT_CODE = 153  # and for SIGXFSZ
+OUTPUT_LIMIT_MIB = 64.0  # the references of ten scenarios write 0.2 to 8 MiB (RUNTIME.md)
 END_WORD = "LABKIT-END"
 _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
 _LOG_TAIL = 4 << 20
+_NO_OUTPUT = re.compile(r"^/(dev|proc|sys)/|/renode-\d+/")  # the last: Renode's directory for temporary files
 END_FILE = "LABKIT_END_FILE"  # environment of Renode: where the script's last command but two writes the marker
 # --plain with standard input held open: one CPU. Without both, Renode's console spins on the end of
 # its input, which costs a second CPU and memory that grows for as long as the run lasts (RUNTIME.md).
@@ -219,9 +223,8 @@ class Resc:
         return path
 
 
-def _session_cpu(leader: int) -> float:
-    """Processor seconds of the living processes of a session, with the children they reaped."""
-    ticks = 0
+def _session(leader: int) -> Iterator[tuple[int, list[bytes]]]:
+    """The living processes of a session: pid and the fields of /proc/PID/stat after the name."""
     for entry in os.scandir("/proc"):
         if not entry.name.isdigit():
             continue
@@ -231,8 +234,67 @@ def _session_cpu(leader: int) -> float:
         except OSError:
             continue
         if len(fields) > 14 and int(fields[3]) == leader:
-            ticks += sum(int(value) for value in fields[11:15])
+            yield int(entry.name), fields
+
+
+def _session_cpu(leader: int) -> float:
+    """Processor seconds of the living processes of a session, with the children they reaped."""
+    ticks = sum(int(value) for _, fields in _session(leader) for value in fields[11:15])
     return ticks / os.sysconf("SC_CLK_TCK")
+
+
+class _Output:
+    """Bytes a Renode process has written: its log, every regular file it holds open for writing
+    (UART and log backends, a peripheral's CSV) and the files of ``extra``.
+
+    A file counts from the size it has when it is first seen. Renode's own temporary files (memory
+    of the machines, unpacked register descriptions) are no output.
+    """
+
+    def __init__(self, log: Path, extra: Iterable[Path]) -> None:
+        self.extra = [Path(path) for path in extra]
+        self.first: dict[tuple[int, int], int] = {}
+        self.grown: dict[tuple[int, int], tuple[int, str]] = {}
+        for path in (log, *self.extra):  # opened by us, or there before the start
+            self._see(path, path.name)
+
+    def _see(self, path: Path | str, name: str) -> None:
+        try:
+            info = os.stat(path)
+        except OSError:
+            return
+        if stat.S_ISREG(info.st_mode):
+            key = (info.st_dev, info.st_ino)
+            size = info.st_size - self.first.setdefault(key, info.st_size)
+            self.grown[key] = max(self.grown.get(key, (0, name)), (size, name))
+
+    def look(self, leader: int) -> int:
+        for path in self.extra:
+            if path.exists():  # one that is new since the start counts from its first byte
+                info = os.stat(path)
+                self.first.setdefault((info.st_dev, info.st_ino), 0)
+            self._see(path, path.name)
+        for pid, _ in _session(leader):
+            try:
+                handles = os.listdir(f"/proc/{pid}/fd")
+            except OSError:
+                continue
+            for handle in handles:
+                try:
+                    target = os.readlink(f"/proc/{pid}/fd/{handle}")
+                    if not target.startswith("/") or _NO_OUTPUT.search(target):
+                        continue
+                    flags = re.search(r"^flags:\s*(\d+)", Path(f"/proc/{pid}/fdinfo/{handle}").read_text(), re.M)
+                except OSError:
+                    continue
+                if flags and int(flags[1], 8) & os.O_ACCMODE != os.O_RDONLY:
+                    self._see(f"/proc/{pid}/fd/{handle}", Path(target).name)
+        return sum(size for size, _ in self.grown.values())
+
+    def largest(self) -> str:
+        return max(self.grown.values(), default=(0, ""))[1]
+
+
 
 
 def _end_reached(resc: Path, log: Path, proof: Path) -> dict[str, Any]:
@@ -259,13 +321,19 @@ def _end_reached(resc: Path, log: Path, proof: Path) -> dict[str, Any]:
 
 
 def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_s: float | None = None,
-               renode: str = "renode", args: Sequence[str] = RENODE_ARGS, hold_stdin: bool | None = None) -> dict[str, Any]:
+               renode: str = "renode", args: Sequence[str] = RENODE_ARGS, hold_stdin: bool | None = None,
+               output_limit_mib: float = OUTPUT_LIMIT_MIB, outputs: Iterable[Path] = ()) -> dict[str, Any]:
     """Run Renode on ``resc_path`` with output in ``log_path``; kill the group at a limit.
 
     ``cpu_budget_s`` limits the processor time of Renode, which a loaded host does not add to: set it to
     three times what the reference needs, and ``timeout_s`` well above it. Standard input
     is held open with ``--plain`` and at end of file without it; ``hold_stdin`` overrides that. For the
     start of labkit 1.5.0 and before, pass ``args=COLOUR_CONSOLE_ARGS``.
+
+    ``output_limit_mib`` limits what Renode writes to the log and to the files it keeps open; firmware
+    that writes to a register the chip does not have gets a warning line per access. ``outputs``
+    names files a python hook opens and closes for each line, which are not seen otherwise. What was
+    written stays. ``labkit.completion`` counts the budget and this limit as the firmware's doing.
     """
     if cpu_budget_s is not None and cpu_budget_s >= timeout_s:
         raise ValueError("the processor budget must be below the wall clock limit, or firmware that never "
@@ -279,6 +347,7 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         started = time.monotonic()
         cpu, stopped = 0.0, ""
         with Path(log_path).open("wb") as log:
+            output = _Output(Path(log_path), outputs)
             proc = subprocess.Popen(
                 [renode, *args, str(resc_path)],
                 stdin=subprocess.PIPE if hold_stdin else subprocess.DEVNULL,
@@ -287,13 +356,17 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                 start_new_session=True,
                 env={**os.environ, END_FILE: str(proof)},
             )
+            written = 0
             try:
                 while True:
                     pid, status, usage = os.wait4(proc.pid, os.WNOHANG)
                     if pid:
                         break
                     cpu = max(cpu, _session_cpu(proc.pid))
-                    if cpu_budget_s is not None and cpu > cpu_budget_s:
+                    written = output.look(proc.pid)
+                    if written > output_limit_mib * 2**20:
+                        stopped = "output"
+                    elif cpu_budget_s is not None and cpu > cpu_budget_s:
                         stopped = "cpu"
                     elif time.monotonic() - started > timeout_s:
                         stopped = "wall"
@@ -311,12 +384,16 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                     proc.stdin.close()
         end = _end_reached(Path(resc_path), Path(log_path), proof)
     return {
-        "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE}.get(stopped, proc.returncode),
+        "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE,
+                      "output": OUTPUT_EXIT_CODE}.get(stopped, proc.returncode),
         "wall_seconds": round(time.monotonic() - started, 3),
         "cpu_seconds": round(max(cpu, usage.ru_utime + usage.ru_stime), 3),
         "cpu_budget_seconds": cpu_budget_s,
         "timed_out": stopped == "wall",
         "cpu_exceeded": stopped == "cpu",
+        "output_exceeded": output.largest() if stopped == "output" else "",
+        "output_mib": round(written / 2**20, 3),
+        "output_limit_mib": output_limit_mib,
         **end,
     }
 
@@ -324,18 +401,24 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Renode under a wall clock limit and a processor budget.")
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="exit code: Renode's, 124 at the wall clock limit, 152 at the budget")
+    run = commands.add_parser("run", help="exit code: Renode's, 124 at the wall clock limit, 152 at the budget, "
+                                             "153 at the output limit")
     run.add_argument("resc", type=Path)
     run.add_argument("log", type=Path)
     run.add_argument("--timeout", type=float, required=True, metavar="S")
     run.add_argument("--cpu-budget", type=float, metavar="S")
+    run.add_argument("--output-limit", type=float, default=OUTPUT_LIMIT_MIB, metavar="MIB",
+                     help="what Renode may write to its log and the files it keeps open (default %(default)g)")
+    run.add_argument("--output", type=Path, action="append", default=[], metavar="FILE",
+                     help="count this file too: one that a python hook opens and closes for each line")
     run.add_argument("--out", type=Path, required=True, help="JSON file for labkit.completion")
     run.add_argument("--renode", default="renode")
     run.add_argument("--plain", action=argparse.BooleanOptionalAction, default=True,
                      help="start Renode with --plain and standard input held open: one CPU instead of two")
     args = parser.parse_args(argv)
     info = run_renode(args.resc, args.log, timeout_s=args.timeout, cpu_budget_s=args.cpu_budget, renode=args.renode,
-                      args=RENODE_ARGS if args.plain else COLOUR_CONSOLE_ARGS)
+                      args=RENODE_ARGS if args.plain else COLOUR_CONSOLE_ARGS,
+                      output_limit_mib=args.output_limit, outputs=args.output)
     args.out.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     code = info["exit_code"]
     return code if code >= 0 else 128 - code

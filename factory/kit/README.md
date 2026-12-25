@@ -78,6 +78,7 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | What ended the run | Verdict |
 |---|---|
 | the processor budget (three times what the reference needs) | failed check `run-completes` |
+| the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | the wall clock limit, a crash, a signal, no end marker | void |
 | a trusted node that never booted, or that the firmware cannot reach, did not end | void |
 | a trusted node the firmware can reach booted and did not end | failed check `run-completes` |
@@ -127,6 +128,11 @@ the console alone: `echo` prints one character at a time, and a log line that la
 a finished run void. `run_renode` reports `end_seen_in` (`file`, `console`) and `virtual_seconds`. A script
 that ends with `Resc.finish()` needs no change. One that writes `echo "LABKIT-END ..."` itself (HALO, VanGate,
 GhostTag) still has only the console: put `labkit.resc.end_marker(seconds)`, two lines, in its place.
+
+1.6.1 also stops a run that writes more than `output_limit_mib` (64) to Renode's log and the files Renode keeps
+open: firmware that writes to a register the chip does not have gets a warning line per access, which filled
+containers until they were killed. `completion.judge` counts it as the firmware's doing, so `run-completes`
+fails and the run is not void. What a scenario does: [RUNTIME.md](RUNTIME.md), section 6.
 
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
