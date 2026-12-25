@@ -179,7 +179,7 @@ class Plan:
         return asdict(self)
 
 
-def reply_len(unit_known: bool, pdu: bytes, plan: "Plan", unit: int) -> int:
+def reply_len(pdu: bytes, plan: Plan, unit: int) -> int:
     """Length of the RTU reply frame a device gives to this request (exceptions included)."""
     code = exception_code(plan, unit, pdu)
     if code:
@@ -404,11 +404,9 @@ def _phase_twin(d: _Draw) -> None:
 def _phase_exceptions(d: _Draw) -> None:
     """10 to 14 s: two unknown function codes and two addresses outside the map."""
     rng, plan = d.rng, d.plan
-    kinds = {SCADA: ["exc01", "exc02"], PANEL: ["exc01", "exc02"]}
     codes = list(plan.unknown_fcs)
     for c in CLIENTS:
-        items = kinds[c] + ["mixed"] * 0
-        items += ["poll"] * 6
+        items = ["exc01", "exc02"] + ["poll"] * 6
         rng.shuffle(items)
         t = 10000
         for kind in items:
@@ -649,7 +647,7 @@ def _cut_replies(d: _Draw) -> None:
     plan, rng = d.plan, d.rng
     normal = [r for r in plan.rules if r.action == ACT_NORMAL and r.unit != 0]
     for rule in rng.sample(normal, round(len(normal) / 3)):
-        size = reply_len(True, bytes.fromhex(rule.pdu), plan, rule.unit)
+        size = reply_len(bytes.fromhex(rule.pdu), plan, rule.unit)
         cuts = sorted(rng.sample(range(1, size), rng.choice((1, 2))))
         rule.cuts = (cuts[0], cuts[1] if len(cuts) > 1 else 0)
 

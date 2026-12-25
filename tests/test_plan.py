@@ -203,5 +203,5 @@ def test_replies_cut_in_a_third():
     cut = [r for r in normal if r.cuts[0]]
     assert len(cut) == round(len(normal) / 3)
     for r in cut:
-        size = p.reply_len(True, bytes.fromhex(r.pdu), plan, r.unit)
+        size = p.reply_len(bytes.fromhex(r.pdu), plan, r.unit)
         assert 0 < r.cuts[0] < size and (not r.cuts[1] or r.cuts[0] < r.cuts[1] < size)
