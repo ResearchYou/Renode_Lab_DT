@@ -1,4 +1,4 @@
-# What every wrong solution must do, written from the host twin (tests/host_twin) before any of them ran in
+# What every wrong solution must do, written from the host twin (seeds 1 to 4, 201 to 210) before any of them ran in
 # Renode. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare` against runs. The rows
 # are for runs with GV_RUN_ANYWAY=1: without it a red native-tests ends the run.
 # Patches are in l1/ and apply to reference/firmware-l1; aliased and claims are trees in redteam/, attack_* are
@@ -30,7 +30,7 @@ ok_in_interrupt: always=- sometimes=- class=not-required note=a correct solution
 ok_polls_status: always=- sometimes=- class=not-required note=a correct solution that never sleeps; it must stay inside the processor budget
 ok_truncates: always=- sometimes=- class=not-required note=a correct solution: the statement leaves the rounding open
 one_half_late: always=stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
-output_12_bit: always=native-tests,filter-accuracy,loud-passage sometimes=-
+output_12_bit: always=native-tests,filter-accuracy sometimes=loud-passage note=a limited sample is right again after rounding, so the loud passage has the smaller error
 output_1_2_db_low: always=native-tests,filter-accuracy,whine-rejection,loud-passage sometimes=-
 output_halved: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
 passthrough: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
@@ -40,12 +40,12 @@ sat_at_32766: always=native-tests sometimes=- class=host-only note=an error of o
 sat_upper_only: always=native-tests,loud-passage sometimes=-
 sat_wraps: always=native-tests,loud-passage sometimes=-
 silent: always=stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
-skip_every_100th: always=block-deadline,filter-accuracy,loud-passage sometimes=-
+skip_every_100th: always=block-deadline,filter-accuracy,loud-passage sometimes=stream-order
 starts_late: always=stream-order,block-deadline,filter-accuracy sometimes=whine-rejection
 stops_at_6s: always=stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=-
 sum_in_q31: always=native-tests,loud-passage sometimes=filter-accuracy
 taps_31: always=native-tests,filter-accuracy,loud-passage sometimes=-
-taps_7: always=native-tests,filter-accuracy,loud-passage sometimes=whine-rejection
+taps_7: always=native-tests,filter-accuracy,loud-passage sometimes=stream-order,whine-rejection
 trunc_products: always=native-tests,filter-accuracy,loud-passage sometimes=-
 whine_24_db: always=native-tests,filter-accuracy,whine-rejection,loud-passage sometimes=-
 wrap: always=native-tests,loud-passage sometimes=-
