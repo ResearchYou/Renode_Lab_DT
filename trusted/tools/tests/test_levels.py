@@ -118,3 +118,7 @@ def test_the_sample_suite_shows_what_a_level_has_to_do(level, tmp_path):
 
 def test_the_sample_suite_sees_windup(tmp_path):
     assert "FAIL the throttle leaves its limit" in sample_suite(mutants.make("no_antiwindup", tmp_path / "tree"), tmp_path)
+
+
+def test_the_build_context_has_no_attack_mutant_or_accepted_solution():
+    assert {"redteam/", "accepted/", "trusted/mutations/"} <= set(text(ROOT / ".dockerignore"))

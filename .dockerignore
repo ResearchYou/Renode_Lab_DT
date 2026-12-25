@@ -6,6 +6,7 @@ report-app/dist/
 __pycache__/
 *.pyc
 redteam/
+accepted/
 spike/
 trusted/mutations/
 trusted/hostfly/
