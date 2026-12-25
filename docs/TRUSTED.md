@@ -1,0 +1,100 @@
+# CarpatSat trusted side (cs02)
+
+Three Zephyr machines on one `CAN.LabSTMCAN` hub (`trusted/renode/LabSTMCAN.cs`, the cs01 spike
+model unchanged): `bus` (`trusted/node/bus`), `radio` (`trusted/node/radio`) and the scripted
+smoke OBC (`trusted/smoke/obc`, not a solution). The seeded scenario is
+`trusted/model/cs_plan.py`; `trusted/model/cs_twin.py` is its Python twin.
+
+## Plan and generated headers
+
+`cs_plan.draw(seed, level)` (level 1: 60 s, level 2: 124 s) draws the energy quantities of
+`budget.py` with the same generator calls (array power, capacity, gauge error, load factor, boot
+SoC, first eclipse end), the first body rate and half-life, the 128-bit key, last counter, last
+sequence count 16330..16380, the three report phases (eps/orbit/adcs, 0..100 ms), the two counter
+bit-flip copies/bits and the full SPEC section 4 event list (`events`, kind `T` or `S`). It also
+builds the telecommand list (`commands`, 20 bytes each with the HMAC-SHA-256 first half) and the
+scripted smoke switch schedule (`smoke_frames`).
+
+`trusted/tools/gen_resc.py --seed N --level L --out OUT --headers-only` writes one `plan.h` per
+node under `OUT/plan/<bus|radio|obc>/plan.h`; the nodes include it at build time and never read a
+seed at run time:
+
+| Node | Reads from `plan.h` |
+|---|---|
+| `bus` | seed, level, end ms, `P_SUN_UW`, `CAP_MWH`, `LOAD_1E4`, `BIAS_MP`, `SOC0_MP`, `T0_MS`, `RATE0_X100`, `DECAY_NUM/DEN` (per 100 ms ADCS-on decay), the three report phases, `RATE2_MS`, `ADCS_GAP_MS` |
+| `radio` | seed, level, end ms, `CS_CMD_COUNT` and `cs_cmds[]`: trigger (T time or S anchor), nominal time, expected answer code, cut number, counter, opcode, arg and the 20 wire bytes including the MAC |
+| `obc` (smoke) | seed, level, end ms, `cs_smoke[]`: the fixed `(t_ms, bits)` switch schedule (bit 0 ADCS, bit 1 HEATER, bit 2 PAYLOAD) |
+
+`gen_resc.py --seed N --level L --out OUT --obc-elf OBC.elf [--bus-elf B.elf] [--radio-elf R.elf]`
+writes `OUT/run.resc`, `OUT/cs_hook.py`, the platform copies, the RAM fill files, the MRAM
+configuration page at `0x60000000` (magic `0x31435343`, key 16 bytes, last counter, last sequence
+count), and `plan.json` / `meta.json`. The reset macro is the spike's: `LoadELF`, NVIC frequency,
+CAN MCR `0x40006400 = 0x10000`, and the RAM fill of `0x20000000` / `0x10000000` with `0xA5`.
+Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines: on ANS the obc machine is reset, its CPU
+halted and one drawn bit of the counter field of record copy A (`0x60000044`) or B (`0x60000064`)
+is flipped; on REL the CPU is released 300 ms later.
+
+## Wire formats
+
+0x200 `OBC_SWITCH` (smoke OBC -> bus), DLC 8: byte 0 bits 0..2 = ADCS, HEATER, PAYLOAD, rest 0.
+0x100 `EPS_STATUS`, DLC 8: byte 0 gauge SoC in 0.5 % (`u8`), byte 1 bits 0..3 = sun, ADCS,
+HEATER, PAYLOAD; byte 2 payload power 0.1 W; byte 3 array power 0.1 W; rest 0.
+0x101 `ORBIT`, DLC 8: bytes 0-1 seconds to next eclipse entry in 0.1 s (`u16` LE), bytes 2-3 to
+next eclipse exit, rest 0. 0x110 `ADCS_RATE`, DLC 8: bytes 0-1 body rate 0.01 deg/s (`u16` LE),
+byte 2 counter (`u8`), rest 0.
+
+Link layer (commands 0x300/0x301, telemetry 0x310/0x311), 5 frames paced 2 ms apart: header is
+`msg_id, len, n_data, 0xA5, 0x5A, 0, 0, 0`; data frame `j` is `msg_id, j, 5 payload bytes, 0x5A`
+(4 data frames carry up to 20 bytes). A telecommand is 20 bytes: CCSDS primary header (version 0,
+type 1, APID 0x2A, sequence flags 3, sequence count, length = 13, big-endian), counter `u32` BE,
+opcode, arg, MAC 8 bytes = first half of HMAC-SHA-256(key, header..arg). Telemetry has type 0,
+APID 0x2A, service byte 1 = ACK (counter BE, code) or 2 = HK (mode, SoC, rate BE, switches, sun,
+last accepted counter BE).
+
+## Log formats
+
+Every `bus.log` line starts with the virtual time in ms:
+
+```
+<t> BOOT node=bus seed=<n> level=<l>
+<t> EPS id=0x100 soc_mp=<true SoC, 100000=100%> rep_u8=<gauge 0.5% units> sun=<0|1> adcs=<0|1> heater=<0|1> payload=<0|1> pay_w=<0.1W> arr_w=<0.1W> load_mw=<mW>
+<t> ORB id=0x101 entry_ds=<n> exit_ds=<n>
+<t> RATE id=0x110 rate_x100=<n> cnt=<n>
+<t> RX id=0x20<x> dlc=8 data=<16 hex>          (every received frame; 0x200 is the OBC switch frame)
+<t> RX id=0x10<x> ... violation=1                (an id that belongs to the bus itself)
+<t> EVT name=<sun_1|eclipse_2|sun_2|eclipse_3|rate_script_2|rate_script_1|adcs_gap|adcs_silence|level_1_end|end>
+<t> TXERR ... / CANERR ... / RXERR ...           (only on a CAN failure)
+<t> END txerr=<n> rx_bad=<n> violation=<n> state=<n> tec=<n> rec=<n>
+```
+
+`radio.log` lines start with the time too, except the two marker lines the hook matches exactly
+like the spike (`ANS n=<1|2> t=<ms> bad=<n>` right after the complete ACK code 0 of a cut command
+or after a 350 ms timeout, and `REL n=<1|2> t=<ms> dt=<ms>` 300 ms later):
+
+```
+<t> BOOT node=radio seed=<n> level=<l>
+<t> CMD n=<plan index> t=<ms> counter=<u32> opcode=<u8> arg=<u8> expect=<code> cut=<0|1|2> data=<40 hex>
+<t> RX id=0x31<x> dlc=8 data=<16 hex>              (raw telemetry frame)
+<t> TELEM len=<n> data=<hex>                        (reassembled telemetry packet)
+<t> ACK counter=<u32> code=<u8>
+<t> HK mode=<n> soc=<n> rate=<u16> sw=<n> sun=<n> last_counter=<u32>
+<t> END txerr=<n> rx_bad=<n> rx_frames=<n> state=<n> tec=<n> rec=<n>
+```
+
+`driver.log` holds the hook's `DRV`, `CUT`, `HOLD idx=...`, `RELEASE ... idx=...` and `ERROR`
+lines; `obc.log` has the smoke OBC's `BOOT`/`SW`/`TXERR` lines.
+
+## Running one seed
+
+In the lab container (`--firmware . --firmware-path /work`, one CPU, base image
+`renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0`):
+
+```
+bash trusted/tools/run_cluster.sh SEED LEVEL
+```
+
+builds the three apps with `-DCS_PLAN_DIR=/tmp/cs_out/plan/<node>` (after `gen_resc.py
+--headers-only`), generates the script with `gen_resc.py --obc-elf ...` and runs Renode through
+`python3 -P -m labkit.resc run`; logs land in `/tmp/cs_out` (collect it with `--collect
+/tmp/cs_out`). On the host, `python3 trusted/tools/analyze.py c|d|e|f OUT` reads those logs.
+Native tests: `pytest -q tests/test_plan.py tests/test_twin.py`.
