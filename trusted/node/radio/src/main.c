@@ -352,7 +352,9 @@ static bool command_ready(int idx, const bool *sent, int64_t now, int64_t *deadl
 
 static void setup_can(void)
 {
-	static const uint32_t ids[] = {ID_EPS, ID_ORBIT, ID_RATE, ID_TLM_HDR, ID_TLM_DAT};
+	/* An even number of filters fills every used LabSTMCAN 16-bit bank; the unused 0x7FF slot
+	 * keeps the last bank from having a zero mask entry that matches every frame. */
+	static const uint32_t ids[] = {ID_EPS, ID_TLM_HDR, ID_TLM_DAT, 0x7FFu};
 
 	if (!device_is_ready(can)) {
 		log_line("%llu CANERR device=not_ready", (unsigned long long)k_uptime_get());
