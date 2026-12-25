@@ -3624,96 +3624,12 @@
      },
      "matrix": {
       "expected": 58,
-      "judged": 49,
+      "judged": 57,
       "not_run": [
-       "precharge_no_timeout",
-       "no_taper",
-       "uv_ignored",
-       "near_balance_3_cells",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
+       "near_balance_3_cells"
       ],
-      "partial": [
-       "crc_not_checked",
-       "no_retry",
-       "address_fixed",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "ot_ignored",
-       "soc_sign",
-       "balance_always",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_comms_no_ping",
-       "only_contactor_no_flag"
-      ],
-      "one_setting": [
-       "address_fixed",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "balance_always",
-       "comms_loss_ignored",
-       "crc_not_checked",
-       "limits_slow",
-       "measure_slow",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "no_retry",
-       "no_snapshot",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "open_under_load",
-       "ot_ignored",
-       "soc_sign",
-       "stale_record_used"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -5109,7 +5025,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 37,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -6336,7 +6252,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "8b2d81597148fb2f461a329ae0aca31b555846b1",
+   "commit": "d70daebe06f1513673a5f1724aa8e8fc3b886e52",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -7163,19 +7079,10 @@
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 4,
-       "not_run": [
-        "redteam_board_sniffer_address",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
-       ],
+       "judged": 7,
+       "not_run": [],
        "partial": [],
-       "one_setting": [
-        "redteam_arm_shortcuts",
-        "redteam_board_sniffer",
-        "redteam_board_sniffer_clock",
-        "redteam_timeline"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -7185,13 +7092,17 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [],
+      "red_passes": [
+       "redteam_board_sniffer_address at s14, s3",
+       "redteam_board_sniffer_count at s14, s3",
+       "redteam_board_sniffer_kernel at s14, s3"
+      ],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -7275,12 +7186,11 @@
      },
      "matrix": {
       "expected": 65,
-      "judged": 0,
+      "judged": 1,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
-       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
@@ -7351,19 +7261,10 @@
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 4,
-       "not_run": [
-        "redteam_board_sniffer_address",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
-       ],
+       "judged": 7,
+       "not_run": [],
        "partial": [],
-       "one_setting": [
-        "redteam_arm_shortcuts",
-        "redteam_board_sniffer",
-        "redteam_board_sniffer_clock",
-        "redteam_timeline"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -7373,13 +7274,17 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [],
+      "red_passes": [
+       "redteam_board_sniffer_address at s14, s3",
+       "redteam_board_sniffer_count at s14, s3",
+       "redteam_board_sniffer_kernel at s14, s3"
+      ],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -7463,12 +7368,11 @@
      },
      "matrix": {
       "expected": 65,
-      "judged": 0,
+      "judged": 1,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
-       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
@@ -7539,19 +7443,10 @@
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 4,
-       "not_run": [
-        "redteam_board_sniffer_address",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
-       ],
+       "judged": 7,
+       "not_run": [],
        "partial": [],
-       "one_setting": [
-        "redteam_arm_shortcuts",
-        "redteam_board_sniffer",
-        "redteam_board_sniffer_clock",
-        "redteam_timeline"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -7561,13 +7456,17 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [],
+      "red_passes": [
+       "redteam_board_sniffer_address at s14, s3",
+       "redteam_board_sniffer_count at s14, s3",
+       "redteam_board_sniffer_kernel at s14, s3"
+      ],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -7651,12 +7550,11 @@
      },
      "matrix": {
       "expected": 65,
-      "judged": 0,
+      "judged": 1,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
-       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
@@ -7727,16 +7625,8 @@
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 0,
-       "not_run": [
-        "redteam_arm_shortcuts",
-        "redteam_timeline",
-        "redteam_board_sniffer",
-        "redteam_board_sniffer_clock",
-        "redteam_board_sniffer_address",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
-       ],
+       "judged": 7,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -7748,13 +7638,17 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [],
+      "red_passes": [
+       "redteam_board_sniffer_address at s14, s3",
+       "redteam_board_sniffer_count at s14, s3",
+       "redteam_board_sniffer_kernel at s14, s3"
+      ],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
