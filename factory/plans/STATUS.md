@@ -519,6 +519,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   told to commit and push every 30 minutes), `garavoce/scenario` (7edc684).
 - FEP probe at 05:19: 502, as expected during the daily restart. A background probe
   (`~/lab-scratch/orch/fep-wait.sh`) ends when the engine answers; the DeepSeek wave waits for it.
+- DeepSeek wave w17, to dispatch when the engine answers (briefs in
+  `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
+  `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
+  `carpatsat/scenario` from the blueprint), `w17-eth01.txt` Ethernet/TCP between two Zephyr
+  nodes in Renode (roadmap row 7; branch `dev/eth-spike`). After 06:30: workers that run the
+  owners' ready packs, one per scenario, from each owner's RUNS WANTED. SkyPatch and the
+  quadcopter have no owner yet: Opus lanes of the next wave.
 - Relay memory: the agents' slice showed 11.7 of 12.5 GB, but 4.9 GB of it was page cache; real
   load was 1.5 GB of processes and 4.3 GB of `/tmp` files. Removed one stale 615 MB pytest
   directory from 01:40.
