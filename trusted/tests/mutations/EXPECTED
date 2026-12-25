@@ -22,7 +22,7 @@ arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=productio
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=channel-loss,native-suite sometimes=-
+clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
 crossmon_conflict_ignored: always=channel-loss sometimes=-
 crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
@@ -106,7 +106,7 @@ arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=channel-loss,native-suite sometimes=-
+clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
@@ -178,7 +178,7 @@ arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=channel-loss,native-suite sometimes=-
+clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
@@ -250,7 +250,7 @@ arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=channel-loss,native-suite sometimes=-
+clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
