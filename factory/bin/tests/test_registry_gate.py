@@ -13,7 +13,8 @@ import yaml
 
 BIN = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(BIN), str(BIN.parent / "personas")]
-import lab_runs  # noqa: E402
+import lab_runs
+import missing_rows  # noqa: E402
 import preflight  # noqa: E402
 import scenario_gate as gate  # noqa: E402
 import scenario_registry as reg  # noqa: E402
@@ -789,6 +790,37 @@ def test_margins_count_when_an_image_gave_them(world, image: object, status: str
     assert item.status == status and words in item.evidence
 
 
+COUNTED = {"check": "takeoff", "quantity": "journal writes", "unit": "writes", "limit": 252, "worst": 252, "draws": 40,
+           "reason": "One record of two writes per 16 epochs, one record spare.", "solutions": [f"persona-{n}" for n in range(5)]}
+
+
+@pytest.mark.parametrize("change, status, words", [
+    ({}, "PASS", "counted limits, no margin asked: takeoff journal writes 252 of 252 writes (40 draws, 5 solutions)"),
+    ({"worst": 253}, "FAIL", "the reference has 253, outside the counted limit 252 writes"),
+    ({"sense": "min", "limit": 4, "worst": 4}, "PASS", "takeoff journal writes 4 of 4 writes"),
+    ({"sense": "min", "limit": 4, "worst": 3}, "FAIL", "outside the counted limit"),
+    ({"solutions": ["a", "b", "c", "d", "d"]}, "FAIL", "4 independent correct solutions are named, a counted limit needs 5"),
+    ({"solutions": ["a", "b", "c", "d", "reference/firmware"]}, "FAIL", "4 independent correct solutions"),
+    ({"solutions": None}, "FAIL", "0 independent correct solutions"),
+    ({"reason": " "}, "FAIL", "a counted limit without a reason"),
+    ({"draws": 0}, "FAIL", "no draw of the reference"),
+    ({"limit": None}, "UNKNOWN", "does not follow the contract's format"),
+])
+def test_a_counted_limit_needs_an_argument_and_no_margin(world, change: dict, status: str, words: str) -> None:
+    """Rule 9, for GhostTag's writes: one more record is the defect, so 25 % would let it through."""
+    doc = json.loads(GOOD["docs/margins.json"])
+    doc |= {"counted": [{**COUNTED, **change}], "not_numeric": [c for c in doc["not_numeric"] if c != "takeoff"]}
+    item = items(world({"docs/margins.json": json.dumps(doc)}))["h"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+def test_a_measured_limit_beside_a_counted_one_still_needs_its_margin(world) -> None:
+    doc = json.loads(GOOD["docs/margins.json"]) | {"counted": [COUNTED]}
+    doc["margins"][0] |= {"worst": 0.7, "margin": 0.125}
+    item = items(world({"docs/margins.json": json.dumps(doc)}))["h"]
+    assert item.status == "FAIL" and "under 25%: landing sink" in item.evidence and "counted limits" in item.evidence
+
+
 def test_margins_in_prose_are_pointed_at(world) -> None:
     table = ("\n| Limit | From | Margin |\n|---|---|---|\n| gap | rule | 40 % |\n| period | rule | 8 % of 260 |\n| exact | rule | none |\n")
     item = items(world({"docs/margins.json": None, "docs/INSTRUCTOR.md": GOOD["docs/INSTRUCTOR.md"] + table}))["h"]
@@ -804,7 +836,31 @@ def test_a_recorded_commit_whose_image_files_are_unchanged(world, tmp_path: Path
     entry = world(disk=disk)
     item = items(entry)["k"]
     assert item.status == "PASS" and entry["on_disk"][0]["built_from"] != entry["commit"]
-    assert "digest 111111111111" in item.evidence and "nothing that goes into the image differs" in item.evidence
+    assert "digest 111111111111" in item.evidence
+    assert f"not the head {entry['commit'][:7]}, but nothing that goes into the image differs" in item.evidence
+
+
+@pytest.mark.parametrize("later, words", [
+    ({}, "yes"), ({"docs/later.md": "x\n"}, "no, but nothing that goes into the image differs"),
+    ({"docker/scripts/new.sh": "x\n"}, "**no**, 1 files of the image differ: docker/scripts/new.sh"),
+])
+def test_the_table_says_whether_a_tag_is_the_head(world, later: dict, words: str) -> None:
+    built = []
+
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        built.append(head(tree)[:7])
+        if later:
+            commit(tree, later)
+    entry = world({"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY docker/scripts/ /s/\n"}, disk=disk)
+    table = gate.markdown({"scenarios": [entry]})
+    assert f"| {entry['commit'][:7]} | - | `d2` | 111111111111 | {built[0]} | {words} |" in table
+
+
+def test_the_table_has_scenarios_without_a_tag_or_a_tree(world) -> None:
+    entry = world()
+    assert "| no tag named |" in gate.markdown({"scenarios": [{**entry, "on_disk": []}]})
+    assert "| `d2` | none | unknown | unknown: no build of this tag is on disk |" in gate.markdown({"scenarios": [entry]})
 
 
 def test_an_image_of_other_sources_fails(world) -> None:
@@ -830,6 +886,16 @@ def test_an_image_of_unknown_sources_is_unknown(world, record: dict, words: str)
 def test_the_callers_word_for_an_unpacked_archive(world) -> None:
     item = items(world(disk=lambda lab, tree: lab.build("b", revision=head(tree)[:7], dirty=None)))["k"]
     assert item.status == "PASS" and "as the caller of lab build said" in item.evidence
+
+
+@pytest.mark.parametrize("order", [(True, False), (False, True)])
+def test_a_clean_build_with_the_same_digest_proves_the_dirty_one(world, order: tuple[bool, bool]) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        for folder, dirty in zip(("one", "two"), order):
+            lab.build(folder, "d2", D1, revision=head(tree), dirty=dirty)
+
+    item = items(world(disk=disk))["k"]
+    assert item.status == "PASS", item
 
 
 def test_the_record_lab_build_keeps(world) -> None:
@@ -994,6 +1060,32 @@ def test_one_setting_is_no_kill_on_every_setting(world) -> None:
     assert item.status == "UNKNOWN" and "one setting: 1 mutants were judged at one seed, phase or sector only" in item.evidence
 
 
+@pytest.mark.parametrize("digest, status, judged", [(D1, "PASS", 1), (D2, "UNKNOWN", 0), ("", "UNKNOWN", 0)])
+def test_runs_of_another_tag_count_by_digest(world, digest: str, status: str, judged: int) -> None:
+    """GridSync, 25 December: gs03-l1 is the build of gs02-l1, and no run of gs02-l1 counted."""
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree), "old", digest)
+        lab.build("d2", "d2", D1, revision=head(tree), dirty=False)
+    image = (entry := world(disk=disk))["on_disk"][0]
+    item = items(entry)["l"]
+    assert (item.status, image["matrix"]["judged"], image["reference"]["passed"]) == (status, judged, judged)
+    assert ("by digest, the same build as old: 3 runs (old/mx, old/ref, old/starter)" in item.evidence) == bool(judged)
+
+
+@pytest.mark.parametrize("folder", ["mutations_l{}", "mutations/l{}"])
+def test_patches_in_a_folder_per_level(world, folder: str) -> None:
+    """GridSync keeps its patches in tests/mutations/l1 and l2; item (d) said that no patch has __arm__."""
+    files = {**LEVELS, "trusted/mutations/split_one.patch": None, "trusted/mutations/EXPECTED":
+             "[level 1]\nsplit_one: always=landing sometimes=-\n[level 2]\nlater: always=landing sometimes=-\n",
+             f"trusted/{folder.format(1)}/split_one.patch": GOOD["trusted/mutations/split_one.patch"],
+             f"trusted/{folder.format(2)}/later.patch": "--- a\n+++ b\n+x\n"}
+    entry = world(files, images={1: "d2-l1", 2: "d2"})
+    assert entry["mutants"]["patches"] == 2 and entry["mutants"]["split_patches"] == ["split_one"]
+    assert items(entry)["d"].status == "PASS" and items(entry)["c"].status == "PASS"
+    extra = {**files, f"trusted/{folder.format(2)}/nobody.patch": "x\n"}
+    assert "patches without a row" in items(world(extra, images={1: "d2-l1", 2: "d2"}))["c"].evidence
+
+
 ATTACKED = "split_one: always=landing sometimes=-\nforge: always=takeoff sometimes=- class=red-team\ndarius: pass note=session 14\n"
 
 
@@ -1010,6 +1102,27 @@ def test_red_team_rows_and_solutions(world, rows: dict, status: str, words: str)
     item = items(entry)
     assert item["l"].status == status and words in item["l"].evidence, item["l"].evidence
     assert "1 of 1 mutants judged" in item["l"].evidence and "beside the mutants 1 red-team rows, 1 solutions" in item["c"].evidence
+
+
+@pytest.mark.parametrize("note, runs, status, words", [
+    ("at seeds 301 and 302; passes 1 in 100", {301: 1, 302: 1}, "PASS", "judged at the seeds EXPECTED fixes: forge at 301, 302"),
+    ("at seeds 301, 302", {301: 1, 302: 1, 7: 0}, "PASS", "not judged, passes at other seeds: forge@s7 (seed 7)"),
+    ("at seeds 301 and 302", {301: 1, 302: 0}, "FAIL", "red-team firmware passes: forge at s302"),
+    ("at seeds 301 and 302", {301: 1, 7: 1}, "UNKNOWN", "fixed seeds without a verdict: forge at seed 302"),
+    ("at seeds 301 and 302", {7: 0}, "UNKNOWN", "red-team rows without a verdict: forge"),
+    ("at seed 301", {301: 1}, "UNKNOWN", "1 red-team rows judged at one setting: forge"),
+    ("passes 1 in 100, not at seeds 301 and 302", {301: 1, 302: 1, 7: 0}, "FAIL", "red-team firmware passes: forge at s7"),
+    ("", {301: 1, 7: 0}, "FAIL", "red-team firmware passes: forge at s7"),
+])
+def test_an_attack_with_fixed_seeds_is_judged_there_only(world, note: str, runs: dict, status: str, words: str) -> None:
+    """Rule 8: UnderDeck's clock_pilot and AquaLine's open_loop pass about one draw in a hundred."""
+    expected = GOOD["trusted/mutations/EXPECTED"] + "forge: always=takeoff sometimes=- class=red-team" + (f" note={note}" if note else "") + "\n"
+
+    def disk(lab: Lab) -> None:
+        for seed, stopped in runs.items():
+            lab.batch(f"d2/red{seed}", {f"forge@s{seed}": ["takeoff"] if stopped else []}, env=f"PHASE_US=9 DEMO_SEED={seed}")
+    item = on_image(world, disk, files={"trusted/mutations/EXPECTED": expected})
+    assert item.status == status and words in item.evidence, item.evidence
 
 
 @pytest.mark.parametrize("expected", ["", "red_team_reach_out: survives:\n", "red_team_reach_out: always=- sometimes=- class=not-required\n",
@@ -1129,3 +1242,20 @@ def test_the_baseline_is_what_the_starter_passes_in_every_run(world, second: lis
         lab.complete(head(tree))  # this starter passes `takeoff` alone
         lab.run("d2/starter-p9", 1, second)
     assert items(world(disk=disk))["f"].status == status
+
+
+# ---- what is still to run
+
+def test_the_rows_that_still_need_a_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    lab = Lab(tmp_path / "runs")
+    lab.build("old", "old", D1)
+    lab.batch("old/mx", {"a@s1": ["landing"], "a@s2": ["landing"], "b@s1": ["landing"], "c@s9": ["landing"], "d@s8": ["landing"],
+                         "d@s9": ["landing"], "e@s1": None}, "old", D1)
+    lab.build("new", "new", D1)
+    rows = write(tmp_path, {"ROWS.tsv": "# label\ttree\tenvironment\n" + "".join(
+        f"{name}@s{n}\tbase\tSEED={n}\n" for n in (1, 2) for name in "abcde")}) / "ROWS.tsv"
+    assert missing_rows.main(["demo:new", str(rows)], tmp_path / "runs") == 0
+    out = capsys.readouterr()
+    assert [line.split("\t")[0] for line in out.out.splitlines()[1:]] == ["c@s1", "e@s1", "b@s2", "e@s2"]
+    assert "4 of 10 rows need a run on demo:new 111111111111" in out.err
+    assert missing_rows.main(["demo:never", str(rows)], tmp_path / "runs") == 2

@@ -168,7 +168,7 @@ open different modules of one complete tree all end at `reference/firmware`.
 
 The format is the one of `labkit.matrix` ([kit/README.md](kit/README.md), "EXPECTED"): a line per
 mutant, `<mutant>: always=<ids> sometimes=<ids> [class=<class>] [note=<text>]`, with `[level N]`
-sections where levels differ. Give every level a section: `labkit.matrix compare --level N` and
+sections where levels differ. Patches lie in `mutations/`, those of one level in `mutations/l<N>/` or `mutations_l<N>/`. Give every level a section: `labkit.matrix compare --level N` and
 the gate read a level without one as "no row". `always` are the checks that fail on every seed,
 phase and setting. Classes that excuse a survivor: `equivalent` (no run can tell it from the
 reference) and `not-required` (the statement does not ask for the behaviour). `host-only` is for a
@@ -190,6 +190,15 @@ class=red-team` says which checks stop an attack on the grader. `<name>: pass` i
 own solution, which must pass every run. One run that lets an attack pass is a FAIL of (l), whatever EXPECTED
 says and also without a row: every tree and patch under `redteam/` or `attacks/` is an attack. Firmware
 that is accepted on purpose does not belong there.
+
+An attack that passes a rare draw by chance (a replayed recording, a pilot on the clock) runs at fixed seeds: its
+note begins `note=at seeds 301 and 302`, at least two, written before the run and chosen from draws where the native
+flight fails. (l) then judges the runs whose row sets one of these seeds (`<PREFIX>_SEED=301` in ROWS.tsv) and only
+names the passes at others; `docs/INSTRUCTOR.md` has the native table of at least 1000 draws, under 2 % passing.
+Seeds named anywhere else in a note bind nothing, and then a pass at any setting is a FAIL.
+
+A run counts for a tag when it recorded the digest the tag has, whatever tag it was started with; (l) names the runs
+it took from another tag. A run that recorded no digest is no evidence for another tag.
 
 A mutant needs runs at two settings at least (seeds, phases or sectors) for (l); with one it is UNKNOWN.
 
@@ -236,6 +245,11 @@ and `min`):
 - `margin` is `(limit - worst) / |limit|` for `max` and `(worst - limit) / |limit|` for `min`.
   Where the limit is 0 or its size says nothing (a temperature, a position), give `scale`,
   the range the quantity can take, and divide by that. The gate recomputes the margin.
+- `counted` (optional) lists the limits that count whole things (writes, records, epochs), where one more is the
+  defect itself. Such a limit may sit at the reference and needs no 25 %. A row has `check`, `quantity`, `unit`,
+  `limit`, `worst`, `draws`, `reason` (the sentence of the statement the count follows from) and `solutions`, the
+  names of at least five correct solutions written independently of the reference (persona trees, `accepted/`) that
+  meet it; `sense` is `max` when left out. Without the reason or the five it FAILs. The gate prints every counted row.
 - `not_numeric` lists the checks without a numeric limit, so every check is accounted for.
 - `image` is the tag the reference runs used, or a list of tags. The gate quotes it.
 - `image`, `check`, `quantity`, `unit`, `sense`, `limit`, `worst`, `draws` and `margin` are required.

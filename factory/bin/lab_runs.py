@@ -108,6 +108,15 @@ def planned_rows(run_dir: Path) -> dict[str, str | None]:
     return rows
 
 
+def planned_seeds(run_dir: Path) -> dict[str, str]:
+    """{label: the seed its environment sets} of the batch a pod belongs to: ``AQL_SEED=7`` gives 7."""
+    home = next((home for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
+    lines = (home / "ROWS.tsv").read_text(encoding="utf-8").splitlines() if home else []
+    cells = [line.split("\t") for line in lines if line.strip() and not line.startswith("#")]
+    found = {c[0]: re.search(r"(?:^|\s)(?:[A-Z0-9]+_)?SEED=(\d+)(?=\s|$)", c[2] if len(c) > 2 else "") for c in cells}
+    return {label: match[1] for label, match in found.items() if match}
+
+
 def reference_rows(run_dir: Path) -> set[str]:
     """Names of the batch rows that run exactly the tree of a ``reference`` row, in another environment."""
     home = next((home for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
@@ -123,6 +132,7 @@ class Saved(NamedTuple):
 
     logs: dict[tuple[str, str], Path]  # {(row name, setting): directory with the row's log.txt}
     reference_rows: set[str]           # names of rows that run the reference's own tree
+    seeds: dict[tuple[str, str], str]  # {(row name, setting): the seed the judged row set}
 
 
 def at_level(row_level: str | None, level: str | None) -> bool:
@@ -153,10 +163,30 @@ def of_image(metrics: Iterable[tuple[Path, dict[str, Any]]], image: str) -> list
     return [(run_dir, doc) for run_dir, doc in metrics if split_image(str(doc.get("image") or "")) == wanted]
 
 
+def of_build(metrics: Iterable[tuple[Path, dict[str, Any]]], image: str, digest: str) -> list[tuple[Path, dict[str, Any]]]:
+    """The runs of a tag, and those another tag of the repository recorded with exactly this digest: one
+    build under two names. A run that recorded no digest belongs to its own tag only."""
+    repository, tag = split_image(image)
+    return [(run_dir, doc) for run_dir, doc in metrics for name in [split_image(str(doc.get("image") or ""))]
+            if name[0] == repository and (name[1] == tag or digest and digest_of(doc.get("image_id")) == digest)]
+
+
+def taken_by_digest(root: Path, mine: list[tuple[Path, dict[str, Any]]], image: str) -> dict[str, list[str]]:
+    """{other tag: its completed runs} among the runs ``of_build`` gave."""
+    found: dict[str, list[str]] = {}
+    for run_dir, doc in mine:
+        tag = split_image(str(doc["image"]))[1]
+        if tag != split_image(image)[1] and doc.get("status") == "completed":
+            found.setdefault(tag, []).append(run_dir.relative_to(root).as_posix())
+    return {tag: sorted(runs) for tag, runs in sorted(found.items())}
+
+
 def find_runs(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]] | None = None) -> list[Run]:
-    """Runs of this image tag that went through its own entrypoint, single and batch."""
+    """Runs of this image tag that went through its own entrypoint, single and batch.
+
+    ``metrics`` are taken as chosen (``of_build``); without them the disk is searched for the tag."""
     found = []
-    for run_dir, doc in of_image(load_metrics(runs_root) if metrics is None else metrics, image):
+    for run_dir, doc in of_image(load_metrics(runs_root), image) if metrics is None else metrics:
         if doc.get("status") != "completed":
             continue
         digest, created = digest_of(doc.get("image_id")), float(doc.get("job_created") or 0)
@@ -322,8 +352,8 @@ def reaches_image(path: str, dockerfile: str, ignore: str) -> bool:
 def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run]) -> tuple[str, Build | None]:
     """(digest, build) of the last push of a tag, as far as this disk knows.
 
-    One build may be on disk twice, in ``_builds/`` and in the caller's log: the record that says more
-    about the sources is taken."""
+    One build may be on disk twice, in ``_builds/`` and in the caller's log, or built again from the clean
+    commit with the same digest: the record that says more about the sources is taken."""
     known = [b for b in builds if b.image == tag_image]
     last = max(known, key=lambda b: b.created, default=None)
     later = [r for r in runs if r.digest and r.digest not in {b.digest for b in known}
@@ -331,7 +361,10 @@ def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run
     if later:
         return max(later, key=lambda r: r.created).digest, None
     same = [b for b in known if last and b.digest == last.digest]
-    return (last.digest, max(same, key=lambda b: (bool(b.revision), source_copy(b) is not None, b.created))) if last else ("", None)
+    if not last:
+        return "", None
+    return last.digest, max(same, key=lambda b: (bool(b.revision and not b.dirty), bool(b.revision),
+                                                 source_copy(b) is not None, b.created))
 
 
 def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
@@ -352,6 +385,7 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
     the level they set. ``saved`` receives where the logs are and which rows run the reference.
     """
     found: dict[str, dict[str, matrix.Outcome]] = {}
+    seeds: dict[str, str] = {}
 
     def note(label: str, outcome: matrix.Outcome, home: Path | None = None) -> None:
         match = re.fullmatch(matrix.DEFAULT_LABEL, label)
@@ -361,11 +395,14 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
                 settings[setting] = outcome
                 if saved is not None and home:
                     saved.logs[match["mutant"], setting] = home
+                    saved.seeds.pop((match["mutant"], setting), None)
+                    if label in seeds:
+                        saved.seeds[match["mutant"], setting] = seeds[label]
 
     for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
         if ".lab-batch/" not in str(doc.get("cmd")) or digest_of(doc.get("image_id")) not in ("", digest):
             continue
-        planned = planned_rows(run_dir)
+        planned, seeds = planned_rows(run_dir), planned_seeds(run_dir)
         if saved is not None:
             saved.reference_rows.update(reference_rows(run_dir))
         for label, row_level in planned.items():
@@ -418,6 +455,29 @@ def plain(name: str) -> str:
     return re.sub(r"^red_?team_", "", name.replace("-", "_"))
 
 
+def at_fixed_seeds(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.Outcome]],
+                   seeds: dict[tuple[str, str], str]) -> dict[str, list[str]]:
+    """Leave of each attack whose row names seeds (rule 8 of the gate) only the runs at those seeds.
+
+    Such an attack passes a rare draw by chance, which a native table covers. ``missing``: named seeds
+    without a verdict; ``passed_elsewhere``: passes at other seeds, which are not judged but are said."""
+    facts: dict[str, list[str]] = {"rows": [], "missing": [], "passed_elsewhere": []}
+    for row in rows:
+        wanted, name = row.get("seeds"), row["name"]
+        if not wanted:
+            continue
+        runs = outcomes.get(name, {})
+        kept = {s: o for s, o in runs.items() if seeds.get((name, s)) in wanted}
+        judged = {seeds[name, s] for s, o in kept.items() if not o.unjudged}
+        facts["rows"].append(f"{name} at {', '.join(wanted)}")
+        facts["missing"] += [f"{name} at seed {seed}" for seed in wanted if seed not in judged]
+        facts["passed_elsewhere"] += [f"{name}@{s} (seed {seeds.get((name, s), 'not in its row')})" for s, o in sorted(runs.items())
+                                      if s not in kept and not o.unjudged and o.built and not o.blocking]
+        if runs:
+            outcomes[name] = kept
+    return facts
+
+
 def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
                  outcomes: dict[str, dict[str, matrix.Outcome]],
                  saved: Saved | None = None, attacks: Iterable[str] = ()) -> dict[str, Any]:
@@ -432,7 +492,7 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     reference's own tree and pass.
     """
     host = frozenset(host_suite)
-    saved = saved or Saved({}, set())
+    saved = saved or Saved({}, set(), {})
     kinds: dict[str, list[dict[str, Any]]] = {kind: [r for r in rows if r["verdict"] == kind] for kind in NO_MUTANT}
     mutants = [row for row in rows if row["verdict"] not in NO_MUTANT]
     harness = [harness_facts(row, outcomes, host, saved.logs) for row in kinds["harness"]]
@@ -442,13 +502,14 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     void_rows = sorted(f"{name}@{s}" for name in names for s in void if s in outcomes.get(name, {}))
     outcomes = {name: {s: o for s, o in runs.items() if s not in void} for name, runs in outcomes.items()}
 
+    fixed = at_fixed_seeds(kinds["red_team"], outcomes, saved.seeds)
     red = {row["name"] for row in kinds["red_team"]} | {name for name in outcomes if plain(name) in set(attacks)}
     red_passes = {name: sorted(s or "-" for s, o in outcomes.get(name, {}).items() if not o.unjudged and o.built and not o.blocking)
                   for name in sorted(red)}
     solutions = {row["name"]: [o for o in outcomes.get(row["name"], {}).values() if not o.unjudged] for row in kinds["solution"]}
     facts = {**tally_rows(mutants, outcomes, host, red), "harness": harness,
              "red_team": tally_rows(kinds["red_team"], outcomes, host, red, own_settings=True),
-             "red_passes": [f"{name} at {', '.join(at)}" for name, at in red_passes.items() if at],
+             "seeds": fixed, "red_passes": [f"{name} at {', '.join(at)}" for name, at in red_passes.items() if at],
              "solutions": {"passed": sorted(n for n, runs in solutions.items() if runs and not any(o.blocking for o in runs)),
                            "failed": sorted(n for n, runs in solutions.items() if any(o.blocking for o in runs)),
                            "not_run": sorted(n for n, runs in solutions.items() if not runs)},
@@ -523,14 +584,14 @@ def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str,
                 builds: list[Build], level: str | None = None,
                 saved: Saved | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
     """(facts for registry.json, the build, matrix outcomes) of the newest build of a tag."""
-    mine = of_image(metrics, image)
+    digest, build = newest_build(split_image(image), builds, find_runs(runs_root, image, of_image(metrics, image)))
+    mine = of_build(metrics, image, digest)
     runs = find_runs(runs_root, image, mine)
-    digest, build = newest_build(split_image(image), builds, runs)
     here = [run for run in runs if run.digest and run.digest == digest and at_level(run.level, level)]
     stopped = [doc for _, doc in mine if doc.get("status") != "completed"]
     return ({"digest": digest or None, "build_log": str(build.log) if build else None,
              "older_digests": len({r.digest for r in runs if r.digest} | {b.digest for b in builds
                                   if b.image == split_image(image)}) - bool(digest),
-             "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
+             "by_digest": taken_by_digest(runs_root, mine, image), "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
              "starter": role_facts(here, "starter")},
             build, batch_outcomes(mine, digest, lambda row_level: at_level(row_level, level), saved) if digest else {})

@@ -14,6 +14,7 @@ import scenario_registry as reg
 
 MAX_TYPED_LINES = 250
 MIN_MARGIN = 0.25
+MIN_SOLUTIONS = 5  # independent correct solutions that meet a counted limit
 MARGIN_TOLERANCE = 0.005
 MAX_HOST_ONLY = 0.30  # share of a level's mutants that only the host suite kills
 KIT_WITH_VOID_RUNS = (1, 2, 0)
@@ -314,6 +315,32 @@ def margins(entry: dict[str, Any]) -> tuple[str, str]:
     return status, f"measured on {', '.join(tags)}{other}; {words}"
 
 
+def counted_limits(rows: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
+    """(what is wrong, every row in words) of the limits that count whole things (rule 9 of the gate).
+
+    One more write or record is the defect itself, so such a limit may sit at the reference. In place of
+    the margin it needs the statement's reason and correct solutions, not the reference, that meet it."""
+    wrong, words = [], []
+    for row in rows:
+        name = f"{row['check']} {row['quantity']}"
+        limit, worst, draws = float(row["limit"]), float(row["worst"]), int(row["draws"])
+        within = worst >= limit if row.get("sense", "max") == "min" else worst <= limit
+        solutions = row.get("solutions") or []
+        if not isinstance(solutions, list):
+            raise TypeError(f"solutions of {name} is no list")
+        named = {str(s).strip() for s in solutions if str(s).strip() and not str(s).strip().startswith("reference")}
+        if not within:
+            wrong.append(f"{name}: the reference has {row['worst']}, outside the counted limit {row['limit']} {row['unit']}")
+        if draws < 1:
+            wrong.append(f"{name}: no draw of the reference")
+        if not str(row.get("reason") or "").strip():
+            wrong.append(f"{name}: a counted limit without a reason, the sentence of the statement it follows from")
+        if len(named) < MIN_SOLUTIONS:
+            wrong.append(f"{name}: {len(named)} independent correct solutions are named, a counted limit needs {MIN_SOLUTIONS}")
+        words.append(f"{name} {row['worst']} of {row['limit']} {row['unit']} ({draws} draws, {len(named)} solutions)")
+    return wrong, words
+
+
 def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     """Recompute every margin of margins.json: the file's own number is only compared."""
     facts = entry["margins"]
@@ -327,7 +354,9 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     if facts["doc"] is None:
         return UNKNOWN, f"{facts['file']}: {facts['error']}"
     try:
-        found, covered = [], set(facts["doc"].get("not_numeric") or [])
+        rows = facts["doc"].get("counted") or []
+        wrong, counted = counted_limits(rows)
+        found, covered = [], set(facts["doc"].get("not_numeric") or []) | {row["check"] for row in rows}
         for row in facts["doc"]["margins"]:
             sign = {"max": 1, "min": -1}[row["sense"]]
             scale = abs(float(row.get("scale") or row["limit"]))
@@ -341,12 +370,13 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
         return UNKNOWN, f"{facts['file']} does not follow the contract's format: {type(exc).__name__} {exc}"
     found.sort()
     small = [text for value, text in found if value < MIN_MARGIN]
-    if small:
-        return FAIL, f"under {MIN_MARGIN:.0%}: {'; '.join(small)}"
+    beside = f"; counted limits, no margin asked: {', '.join(counted)}" if counted else ""
+    if small or wrong:
+        return FAIL, "; ".join([*([f"under {MIN_MARGIN:.0%}: {'; '.join(small)}"] if small else []), *wrong]) + beside
     missing = [c for c in entry["manifest"]["checks"] or [] if c not in covered]
-    if missing or not found:
-        return UNKNOWN, f"{facts['file']} says nothing about: {', '.join(missing) or 'any limit'}"
-    return PASS, f"smallest margin: {found[0][1]}"
+    if missing or not found and not counted:
+        return UNKNOWN, f"{facts['file']} says nothing about: {', '.join(missing) or 'any limit'}{beside}"
+    return PASS, (f"smallest margin: {found[0][1]}" if found else "no measured limit") + beside
 
 
 def short(digest: str | None) -> str:
@@ -370,7 +400,8 @@ def built_from(entry: dict[str, Any]) -> Any:
                           f"different in the judged commit {entry['commit'][:7]}: {some(image['changed_since'])}")
         if image["changed_since"] is None:
             return UNKNOWN, f"{what}: {image['built_from_how']}"
-        same = "" if image["built_from"] == entry["commit"] else f"; nothing that goes into the image differs from {entry['commit'][:7]}"
+        same = "" if image["built_from"] == entry["commit"] else \
+            f"; not the head {entry['commit'][:7]}, but nothing that goes into the image differs"
         return PASS, f"{what} ({image['built_from_how']}){same}"
     return per_image(entry, rule)
 
@@ -419,6 +450,8 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             open_.append(f"runs without a row in EXPECTED: {some(matrix['without_row'])}")
         done = (f"{image['tag']} {short(image['digest'])}: reference passed {reference['passed']}, starter failed {starter['failed']}, "
                 f"{matrix['judged']} of {matrix['expected']} mutants judged")
+        for tag, runs in (image.get("by_digest") or {}).items():
+            done += f"; by digest, the same build as {tag}: {len(runs)} runs ({some(runs, 8)})"
         if matrix.get("from_siblings"):
             done += f" ({matrix['from_siblings']})"
         if matrix.get("reference_rows"):
@@ -427,6 +460,13 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             done += f"; {len(matrix['more_failed'])} of them failed checks beside the named ones, which their EXPECTED allows"
         if red["expected"]:
             done += f"; {red['judged']} of {red['expected']} red-team rows judged"
+        fixed = matrix.get("seeds") or {}
+        if fixed.get("rows"):
+            done += f"; judged at the seeds EXPECTED fixes: {some(fixed['rows'])}"
+        if fixed.get("passed_elsewhere"):
+            done += f"; not judged, passes at other seeds: {some(fixed['passed_elsewhere'])}"
+        if fixed.get("missing"):
+            open_.append(f"fixed seeds without a verdict: {some(fixed['missing'])}")
         if solutions["passed"]:
             done += f"; solutions passed: {', '.join(solutions['passed'])}"
         if matrix["like_starter"]:
@@ -464,6 +504,27 @@ def judged_tree(entry: dict[str, Any]) -> str:
             f" ({entry.get('branch') or entry.get('worktree') or '-'}), {tags or 'no image tag yet'}")
 
 
+def head_or_not(entry: dict[str, Any], image: dict[str, Any]) -> str:
+    """Whether a tag is the judged head, in words for the table."""
+    if image["changed_since"] is None:
+        return f"unknown: {image['built_from_how']}"
+    if image["changed_since"]:
+        return f"**no**, {len(image['changed_since'])} files of the image differ: {some(image['changed_since'])}"
+    return "yes" if image["built_from"] == entry["commit"] else "no, but nothing that goes into the image differs"
+
+
+def heads_and_tags(entries: list[dict[str, Any]]) -> list[str]:
+    lines = ["## Heads and tags", "", "`Built from`: the commit the build record of the tag names.", "",
+             "| Scenario | Head | Level | Tag | Digest | Built from | Tag = head |", "|---|---|---|---|---|---|---|"]
+    for entry in entries:
+        for image in entry.get("on_disk") or []:
+            lines.append(f"| {entry['title']} | {entry['commit'][:7]} | {image['level'] or '-'} | `{image['tag']}` | "
+                         f"{short(image['digest']) or 'none'} | {(image['built_from'] or 'unknown')[:7]} | {head_or_not(entry, image)} |")
+        if not entry.get("on_disk"):
+            lines.append(f"| {entry['title']} | {(entry.get('commit') or 'unreadable')[:7]} | - | none | - | - | no tag named |")
+    return lines
+
+
 def markdown(registry: dict[str, Any]) -> str:
     judged = [(entry, judge(entry)) for entry in registry["scenarios"]]
     lines = ["# Gate before a persona round", "",
@@ -474,7 +535,7 @@ def markdown(registry: dict[str, Any]) -> str:
              "|---" * (len(ITEMS) + 2) + "|"]
     for entry, items in judged:
         lines.append(f"| {entry['title']} | {judged_tree(entry)} | " + " | ".join(item.shown for item in items) + " |")
-    lines += ["", "UNKNOWN means the evidence is missing, not that the item is probably fine."]
+    lines += ["", "UNKNOWN means the evidence is missing, not that the item is probably fine.", "", *heads_and_tags(registry["scenarios"])]
     for entry, items in judged:
         lines += ["", f"## {entry['title']}: {judged_tree(entry)}", ""]
         for item in items:
