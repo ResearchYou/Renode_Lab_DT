@@ -275,7 +275,8 @@ Yours:
   first valid reading in the same way, within 1 mL/h (F16).
 - `turbidity-interlock`: the valve is closed within 500 ms of the first reading above 4.00 NTU and
   not before it, reopens after 2 s below 2.00 NTU, and bit 1 is set (F4, F12).
-- `interlock-invalid`: the valve does not reopen during F10 or in the 2 s after it.
+- `interlock-invalid`: the valve does not reopen before 2 s have passed since the analyzer's first answer
+  after its silence (F10).
 - `alarm-word`: bits 2 to 5 and the plant state follow the readings within 1.0 s. Bit 4 is not
   judged during and shortly after an analyzer outage.
 
