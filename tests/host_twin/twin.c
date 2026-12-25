@@ -6,8 +6,9 @@
  * Every machine is a coroutine that runs until it sleeps. Sleeping follows Zephyr's tick rule
  * (2 kHz, ceil(us / tick) + 1 ticks, wake on a tick edge), a byte reaches the other machines
  * BYTE_DELAY_US after it was sent (Renode hands back-to-back bytes over at one instant), and
- * code takes no time. The result is the n0.log .. n5.log of a Renode run, for plc_report.py.
- * It is a prediction: only a Renode run is evidence.
+ * code takes no time except at boot and while it prints: the sleep after a long print starts
+ * late enough to fall on another tick, as in Renode. The result is the n0.log .. n5.log of a
+ * Renode run, for plc_report.py. It is a prediction: only a Renode run is evidence.
  */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -26,6 +27,23 @@
 #define TICK_US 500u
 #define BYTE_DELAY_US 4u
 #define NODE_LATE_US 1600u
+/* What the logs of the recorded Renode runs show (run aql21c): every machine reaches main()
+ * about 100 us after its tick 0 (N BOOT t=100), a printed character takes 1 us (27 us between
+ * two 27-character HMI lines), each byte of a hex dump 5 us more to format, and a tick comes
+ * 10 ppm of the uptime late, falling back every 100 us quantum (N STATE t=201002, 401004). */
+#ifndef BOOT_US
+#define BOOT_US 100u
+#endif
+#ifndef CHAR_US
+#define CHAR_US 1u
+#endif
+#ifndef HEX_BYTE_US
+#define HEX_BYTE_US 5u
+#endif
+#ifndef DRIFT_DIVISOR
+#define DRIFT_DIVISOR 100000u
+#endif
+#define QUANTUM_US 100u
 #define STACK_BYTES (1024u * 1024u)
 #define FIFO_LEN 4096u
 #define WIRE_LEN 65536u
@@ -35,7 +53,7 @@
 struct machine {
     ucontext_t ctx;
     int (*entry)(void);
-    uint64_t wake_us, late_us;
+    uint64_t wake_us, late_us, run_us; /* run_us: time spent since the last wake */
     uart_irq_callback_user_data_t isr;
     void *user;
     uint8_t fifo[FIFO_LEN];
@@ -59,22 +77,35 @@ static uint64_t clock_us;
 
 uint64_t twin_now_us(void)
 {
-    return clock_us - machines[current].late_us;
+    return clock_us - machines[current].late_us + machines[current].run_us;
 }
 
 void twin_sleep_us(uint64_t us)
 {
     struct machine *m = &machines[current];
-    uint64_t local = clock_us - m->late_us;
+    uint64_t local = clock_us - m->late_us + m->run_us;
     uint64_t ticks = (us + TICK_US - 1u) / TICK_US + 1u;
+    uint64_t edge = (local / TICK_US + ticks) * TICK_US;
 
-    m->wake_us = (local / TICK_US + ticks) * TICK_US + m->late_us;
+    m->wake_us = edge + edge / DRIFT_DIVISOR % QUANTUM_US + m->late_us;
+    m->run_us = 0u;
     swapcontext(&m->ctx, &scheduler);
 }
 
 void twin_vprintk(const char *fmt, va_list args)
 {
-    vfprintf(machines[current].log, fmt, args);
+    char text[2048];
+    const char *hex;
+    uint64_t cost;
+
+    vsnprintf(text, sizeof(text), fmt, args);
+    fputs(text, machines[current].log);
+    cost = strlen(text) * CHAR_US;
+    hex = strstr(text, "hex=");
+    if (hex != NULL) {
+        cost += strcspn(hex + 4, "\n") / 2u * HEX_BYTE_US; /* one snprintf per byte */
+    }
+    machines[current].run_us += cost;
 }
 
 void twin_printk(const char *fmt, ...)
@@ -208,8 +239,9 @@ int main(int argc, char **argv)
             return 2;
         }
         /* In the recorded Renode runs the PLC's clock is about 1.6 ms ahead of the nodes'. */
-        m->wake_us = i == 0 ? 0u : NODE_LATE_US - (uint64_t)i * 20u;
+        m->wake_us = i == 0 ? 0u : NODE_LATE_US;
         m->late_us = m->wake_us;
+        m->run_us = BOOT_US;
         getcontext(&m->ctx);
         m->ctx.uc_stack.ss_sp = malloc(STACK_BYTES);
         m->ctx.uc_stack.ss_size = STACK_BYTES;
