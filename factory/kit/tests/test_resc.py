@@ -89,7 +89,31 @@ def test_run_renode_returns_exit_code(tmp_path: Path) -> None:
     assert info["exit_code"] == 3
     assert info["timed_out"] is False
     assert info["wall_seconds"] >= 0
-    assert f"args: --disable-xwt --console {resc}" in log.read_text()
+    assert f"args: --disable-xwt --console --plain {resc}" in log.read_text()
+
+
+@pytest.mark.parametrize("options, plain, held", [
+    ({}, True, True),
+    ({"args": (*resc_module.RENODE_ARGS, "--plain"), "hold_stdin": True}, True, True),  # as written for 1.5.0
+    ({"args": resc_module.COLOUR_CONSOLE_ARGS}, False, False),
+    ({"args": resc_module.COLOUR_CONSOLE_ARGS, "hold_stdin": True}, False, True),
+])
+def test_input_is_held_open_unless_the_old_console_is_asked_for(
+        tmp_path: Path, options: dict[str, object], plain: bool, held: bool) -> None:
+    # read -t: 1 at end of file, above 128 when the input stays open and says nothing
+    renode = fake_renode(tmp_path, 'read -r -t 0.5 line; rc=$?\necho "args: $*"\n[ $rc -gt 128 ] && echo held\nexit 0\n')
+    (tmp_path / "run.resc").write_text("quit\n")
+    run_renode(tmp_path / "run.resc", tmp_path / "log", timeout_s=30, renode=renode, **options)
+    text = (tmp_path / "log").read_text()
+    assert (text.count("--plain"), "held" in text.splitlines()) == (int(plain), held)
+
+
+def test_the_command_line_can_ask_for_the_old_console(tmp_path: Path) -> None:
+    (tmp_path / "run.resc").write_text("quit\n")
+    for option, plain in (("--plain", True), ("--no-plain", False)):
+        code = resc_module.main(["run", str(tmp_path / "run.resc"), str(tmp_path / "log"), "--timeout", "30", "--out",
+                                 str(tmp_path / "o"), "--renode", fake_renode(tmp_path, 'echo "$*"\n'), option])
+        assert code == 0 and ("--plain" in (tmp_path / "log").read_text()) is plain
 
 
 def test_run_renode_times_out_and_kills_group(tmp_path: Path) -> None:
@@ -220,7 +244,7 @@ def test_the_command_for_shell_entrypoints(tmp_path: Path) -> None:
     path, marker = finished_script(tmp_path)
     renode = fake_renode(tmp_path, f"echo \"$*\"\necho '{marker}'\nread -t 0.2 line\n[ $? -gt 128 ] || exit 9\nexit 5\n")
     done = subprocess.run([sys.executable, "-P", "-m", "labkit.resc", "run", str(path), str(tmp_path / "log"),
-                           "--timeout", "30", "--out", str(tmp_path / "run.json"), "--renode", renode, "--plain"],
+                           "--timeout", "30", "--out", str(tmp_path / "run.json"), "--renode", renode],
                           env={**os.environ, "PYTHONPATH": str(Path(resc_module.__file__).parents[1])}, cwd="/")
     assert done.returncode == 5  # 9: standard input was at end of file
     assert json.loads((tmp_path / "run.json").read_text())["end_reached"] is True
