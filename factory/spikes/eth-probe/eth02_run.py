@@ -98,6 +98,8 @@ def main():
             verb = "Disconnect" if i == a.disturb_slice else "Connect"
             resc.mach_set("client")
             resc.raw(f"connector {verb} sysbus.ethernet switch")
+        if a.trace and a.trace_from <= i < a.trace_from + a.trace_slices:
+            resc.raw(f'log "eth02-slice {i}"')  # dates the traced accesses in renode.log
         resc.run_for(a.slice)
         resc.raw(meter(out / "cpu.txt"))
     resc.finish()
