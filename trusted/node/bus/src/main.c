@@ -2,7 +2,7 @@
  *
  * Sends 0x100 EPS_STATUS and 0x110 ADCS_RATE every 100 ms and 0x101 ORBIT every 500 ms.
  * Receives 0x200 OBC_SWITCH and applies the three switch bits.  Integrates the battery model of
- * budget.py in integer millipercent / microwatt arithmetic; its parameters come from the generated
+ * budget.py in integers (millionths of a percent, microwatts); its parameters come from the generated
  * plan.h, never from the seed at run time.  Every line of bus.log starts with virtual time in ms.
  */
 #include <stdarg.h>
@@ -63,7 +63,7 @@ static void to_hex(const uint8_t *data, uint8_t len, char out[17])
 
 /* ---- plant state ------------------------------------------------------------------------ */
 
-static int64_t soc_mp;              /* true state of charge, 100000 = 100.000 % */
+static int64_t soc_up;              /* true state of charge, 100000000 = 100 % */
 static uint16_t rate_x100;          /* true body rate, 0.01 deg/s */
 static uint32_t rate_cnt;
 static bool sw_adcs, sw_heater, sw_payload;
@@ -196,6 +196,7 @@ static void eps_report(int64_t now)
 	bool sun = sun_at(now);
 	uint8_t pay_w10 = (uint8_t)payload_power_w10(now);
 	uint8_t arr_w10 = sun ? (uint8_t)((CS_P_SUN_UW + 50000u) / 100000u) : 0u;
+	int64_t soc_mp = (soc_up + 500) / 1000; /* 100000 = 100.000 % */
 	int64_t rep_mp = soc_mp + CS_BIAS_MP;
 	int64_t rep_u8 = rep_mp >= 0 ? (rep_mp + 250) / 500 : 0;
 	uint8_t d[8] = {0};
@@ -221,17 +222,18 @@ static void eps_report(int64_t now)
 		 (unsigned)arr_w10, (unsigned)load_mw);
 	send_frame(ID_EPS, d);
 
-	/* integrate the next 100 ms report interval with the state just reported */
+	/* Integrate the next 100 ms report interval with the state just reported. One step is 20 to 150
+	 * thousandths of a percent, so rounding it to thousandths adds up over a run. */
 	int64_t den = 18 * (int64_t)CS_CAP_MWH;
-	int64_t num = net_uW * 5;
+	int64_t num = net_uW * 5000;
 	int64_t dsoc = num >= 0 ? (num + den / 2) / den : (num - den / 2) / den;
 
-	soc_mp += dsoc;
-	if (soc_mp > 100000) {
-		soc_mp = 100000;
+	soc_up += dsoc;
+	if (soc_up > 100000000) {
+		soc_up = 100000000;
 	}
-	if (soc_mp < 0) {
-		soc_mp = 0;
+	if (soc_up < 0) {
+		soc_up = 0;
 	}
 	if (sw_adcs) {
 		rate_x100 = (uint16_t)(((uint64_t)rate_x100 * (uint64_t)CS_DECAY_NUM +
@@ -370,7 +372,7 @@ int main(void)
 {
 	int64_t now;
 
-	soc_mp = (int64_t)CS_SOC0_MP;
+	soc_up = (int64_t)CS_SOC0_MP * 1000;
 	rate_x100 = (uint16_t)CS_RATE0_X100;
 	next_eps = (int64_t)CS_PHASE_EPS_MS;
 	next_orbit = (int64_t)CS_PHASE_ORBIT_MS;
