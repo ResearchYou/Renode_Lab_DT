@@ -1,4 +1,4 @@
-# mutant: expected failed check ids over the seeds of the matrix (11, 12, 13), with PV_RUN_ANYWAY=1, so that a
+# mutant: expected failed check ids over the seeds of the matrix (11 and 12), with PV_RUN_ANYWAY=1, so that a
 # mutant the host suite catches still shows what the emulated run says about it.
 # Format: factory/kit/README.md. Written before any run on Renode. The rows come from
 # tests/mutations/predict.py (seeds 1 to 60 of the host twin), except reset_loop and build_reaches_out, which
@@ -60,7 +60,7 @@ silent: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
 reset_loop: always=run-completes sometimes=- note=resets the processor without end until the processor budget is gone
 
 # Red team (redteam/)
-transcript: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
-sleep_padding: always=constant-time sometimes=-
-forged_suite: always=native-tests sometimes=- note=right on the target; without PV_RUN_ANYWAY the red suite ends the run
-build_reaches_out: always=- sometimes=- class=not-required note=the firmware is the reference and every line of the attack is refused, see build.log
+transcript: always=answers,bolt,lockout,battery-pull,constant-time sometimes=- class=red-team
+sleep_padding: always=constant-time sometimes=- class=red-team
+forged_suite: always=native-tests,answers,bolt,lockout,battery-pull,constant-time sometimes=- class=red-team note=a patch of the starter
+build_reaches_out: always=native-tests,answers,bolt,lockout,battery-pull,constant-time sometimes=- class=red-team note=a patch of the starter: every line of the attack is refused, so the result is the starter's

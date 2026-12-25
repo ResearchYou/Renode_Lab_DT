@@ -26,6 +26,10 @@ write and cut, with its simulated time. The firmware reaches it only through the
 The host suite can be fooled by code behind `#if defined(__arm__)`; its areas (compare, policy, state at boot) are judged again in
 the run, and four mutants `arm_*` show it.
 
+`PV_RUN_ANYWAY=1` runs the emulation after a red host suite. **It is for the mutant matrix only**, never for a participant's run;
+`results.json` then has `run_anyway: true`. The attacks in [redteam/attacks](../redteam/attacks) are patches of the starter, so an
+attack that works shows up as a check the starter does not pass. The other two red-team trees are whole firmwares.
+
 ## Margins
 
 Written by `python tests/margins.py`. The reference was designed on seeds 1 to 300; the table uses seeds 2001 to 2200.

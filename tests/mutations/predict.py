@@ -32,12 +32,13 @@ NOT_PREDICTABLE = {"reset_loop", "build_reaches_out"}
 
 
 def patched(name: str, work: Path) -> Path:
-    """The firmware tree of a row: a red-team tree, or a patch of the reference."""
+    """The firmware tree of a row: a red-team tree, or a patch. An attack on the grader is a patch of the starter:
+    if it works, the row shows a check that the starter does not pass."""
     tree = work / "tree"
     if (ROOT / "redteam" / name).is_dir():
         return Path(shutil.copytree(ROOT / "redteam" / name, tree))
-    shutil.copytree(REFERENCE, tree)
     attack = ROOT / f"redteam/attacks/{name}.patch"
+    shutil.copytree(ROOT / "firmware" if attack.is_file() else REFERENCE, tree)
     patch = attack if attack.is_file() else HERE / f"l1/{name}.patch"
     subprocess.run(["patch", "-s", "-F0", "-p1", "-d", str(tree), "-i", str(patch)], check=True)
     return tree

@@ -72,3 +72,22 @@ def test_what_ends_a_run_early(run):
     assert code == 1 and verdicts(doc)["run-completes"] is False
     with pytest.raises(checks.EvidenceError):
         run(reference, spoil=lambda log: [line for line in log if not line.startswith("ENTRY") or " 7 " not in line])
+
+
+@pytest.mark.parametrize("setting", ["1", ""])
+def test_the_matrix_switch_is_in_the_results(monkeypatch, tmp_path, setting):
+    """PV_RUN_ANYWAY goes past a red suite, so whoever reads the results must see that it was set."""
+    monkeypatch.setenv("PV_RUN_ANYWAY", setting)
+    monkeypatch.setenv("PV_SEED", "5")
+    monkeypatch.setattr(grade, "WORK", tmp_path / "work")
+    monkeypatch.setattr(grade, "OUT", tmp_path / "out")
+    monkeypatch.setattr(grade, "assemble", lambda work: work)
+    monkeypatch.setattr(grade, "HARNESS", ROOT / "trusted")
+    (tmp_path / "scripts").mkdir()
+    monkeypatch.setattr(grade.Manifest, "take", classmethod(lambda cls, *a, **k: type("M", (), {"check": lambda self, r: True})()))
+    monkeypatch.setattr(grade, "participant_steps", lambda results, app, cases, run_anyway: "" if run_anyway else "host suite")
+    monkeypatch.setattr(grade, "emulate", lambda results, seed: None)
+    monkeypatch.setattr(Results, "firmware", lambda self, path: None)
+    grade.main()
+    text = (tmp_path / "out/results.json").read_text()
+    assert ('"run_anyway": true' in text) == (setting == "1")
