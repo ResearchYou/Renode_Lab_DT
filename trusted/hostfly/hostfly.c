@@ -1,6 +1,6 @@
 /*
  * Flies a whole firmware tree (hub.c included) against a C port of trusted/renode/QuadPlant.cs,
- * natively and without Renode: 10 ms a flight instead of 56 s.  Same draws, same noise stream,
+ * natively and without Renode: 10 ms a flight instead of 60 s.  Same draws, same noise stream,
  * same tick order and the same two log files, so the validator can judge the result.
  *
  *     hostfly SEED OUTDIR            write OUTDIR/plant.csv, events.log and uart.txt
@@ -24,7 +24,7 @@
 #include "zephyr/irq.h"
 #include "zephyr/kernel.h"
 
-#define RUN_TICKS 56000
+#define RUN_TICKS 60000
 #define LOOP_LATENCY_US 2
 
 /* ---- System.Random (the seeded generator .NET keeps for compatibility) ---- */
@@ -70,7 +70,8 @@ static bool have_spare;
 static double spare;
 static double bias, p0, gust, drop_mass, v0, mass_scale, stuck_offset, drift_max;
 static bool fault_missing;
-static int stuck_tick, missing_tick, hold_tick, gap_tick;
+static int stuck_tick, missing_tick, hold_tick, gap_tick, burst_tick, burst_samples;
+static rng_t extra;
 static double z, vz, mass, wind, armed_s, thrust_n, motor[4], z_hist[RUN_TICKS + 1];
 static uint32_t reg[4] = {1000, 1000, 1000, 1000};
 static bool armed, brownout, stuck, missing;
@@ -97,7 +98,7 @@ static double drift_at(int t)
 {
     double s = t / 1000.0;
     if (s <= 32.0) return 0.0;
-    double f = (s - 32.0) / 24.0;
+    double f = (s - 32.0) / 28.0;
     return drift_max * (f > 1.0 ? 1.0 : f);
 }
 
@@ -115,7 +116,6 @@ static void event_f(const char *name, double v)
 
 static void start(int32_t seed)
 {
-    rng_t extra;
     rng_seed(&noise, seed);
     bias = -0.30 + 0.60 * rng_next(&noise);
     p0 = 99000 + 4000.0 * rng_next(&noise);
@@ -131,10 +131,12 @@ static void start(int32_t seed)
     /* Times of the barometer events: a generator of their own, so the noise stream is the one
      * every seed had before these events existed. */
     rng_seed(&extra, seed ^ 0x2D5A17);
-    stuck_tick = 30500 + (int)(4500.0 * rng_next(&extra));
-    missing_tick = 43000 + (int)(5000.0 * rng_next(&extra));
-    hold_tick = (fault_missing ? 30500 : 10500) + (int)((fault_missing ? 4500.0 : 1000.0) * rng_next(&extra));
+    stuck_tick = 30500 + (int)(21500.0 * rng_next(&extra));
+    missing_tick = 32000 + (int)(20000.0 * rng_next(&extra));
+    hold_tick = 10500 + (int)(1000.0 * rng_next(&extra));
     gap_tick = 22500 + (int)(1000.0 * rng_next(&extra));
+    burst_tick = 30000;
+    burst_samples = 0;
     mass = 1.40 * mass_scale;
     acc_z = (int32_t)rint((9.81 + bias) * 1000.0);
     baro_p = encode_baro(p0);
@@ -162,6 +164,7 @@ static void script(void)
     }
     if (tick == hold_tick) event("baro_hold", "3");
     if (tick == gap_tick) event("baro_gap", "0.460");
+    if (tick == 30000) event("baro_slow", "4");
     if (tick == stuck_tick && !fault_missing) {
         stuck = true;
         double at = z + stuck_offset;
@@ -203,13 +206,20 @@ static void sensors(void)
 {
     if (tick % 2 == 0) { imu_seq++; pending |= 1; }
     if (tick % 20 == 0 && !missing) {
+        /* From 30 s to the fault: bursts of 1 to 4 values, each four times, 0.46 s between two bursts. */
+        if (tick >= burst_tick + burst_samples * 20 + 440 || tick == 30000) {
+            burst_tick = tick;
+            burst_samples = 4 * (1 + (int)(4.0 * rng_next(&extra)));
+        }
+        bool slow = tick >= 30000, burst = !slow || tick < burst_tick + burst_samples * 20;
         uint32_t fresh = stuck_val;
         if (!stuck) {
             fresh = encode_baro(p0 - 11.9 * ((tick >= 20 ? z_hist[tick - 20] : 0) + drift_at(tick)) + gauss() * 4.0);
             if (fresh == baro_p) fresh++; /* only a hold or the fault repeats a value */
             if (tick >= hold_tick && tick < hold_tick + 60) fresh = baro_p;
+            if (slow && burst && (tick - burst_tick) % 80 != 0) fresh = baro_p;
         }
-        if (stuck || tick < gap_tick || tick >= gap_tick + 440) {
+        if (stuck || (burst && (tick < gap_tick || tick >= gap_tick + 440))) {
             baro_seq++;
             baro_p = fresh;
             pending |= 2;

@@ -16,7 +16,7 @@ def red(rows):
 @pytest.mark.parametrize("seed", [1, 2, 3, 2026])
 def test_the_reference_passes_whatever_inputs_are_drawn(host_suite, seed):
     rows = host_suite(REFERENCE, seed)
-    assert not red(rows) and len(rows) == 47
+    assert not red(rows) and len(rows) == 48
 
 
 def test_a_simple_correct_filter_passes(host_suite, tmp_path):

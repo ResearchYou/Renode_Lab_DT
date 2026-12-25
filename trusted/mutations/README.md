@@ -27,7 +27,7 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `anti-windup` | `high_after_brownout` | green |
 | `rate-limits` | `climb_265`, `windup_clamped` | red, green |
 | `baro-fault` | `failsafe_late`, `missing_after_082`, `stuck_after_16` | red |
-| `failsafe-landing` | `descent_fast`, `descent_slow`, `baro_not_disabled` | green |
+| `failsafe-landing` | `descent_fast`, `descent_slow` | green |
 | `loop-timing` | `step_slow` | green |
 | `actuator-smoothness` | `throttle_dither` | green |
 | `native-tests` | the seven of class `host-only` | red |
@@ -44,10 +44,10 @@ is defined. The host suite passes them; the flights must not.
 | Rule in the statement | Mutant | What offers the value |
 |---|---|---|
 | four repeats are a fault, three are not | `stuck_after_3` | the harmless hiccup of three repeats; the suite's three-repeat case |
-| | `stuck_after_3_late` | the hiccup's time is drawn per flight, so sleeping until late does not avoid it |
-| at most 0.300 s to FAILSAFE_LAND | `stuck_after_16` | 16 samples are 0.32 s |
+| | `stuck_after_3_late` | the slow barometer repeats three times up to the fault, so sleeping does not avoid it |
+| at most 0.140 s to FAILSAFE_LAND | `stuck_after_16` | 16 samples are 0.32 s |
 | missing after 0.50 s, 0.46 s is not a fault | `missing_after_045` | the hiccup of 22 samples; the suite's 0.46 s gap |
-| at most 0.800 s to FAILSAFE_LAND | `missing_after_082` | the missing fault |
+| at most 0.670 s to FAILSAFE_LAND | `missing_after_082` | the missing fault |
 | 100 us in 10 ms | `ramp_110` | the spin-up |
 | 4000 mm is valid, 4001 is not | `range_4001_used` | the suite's row (a flight cannot tell 1 mm) |
 | failsafe command at most 0.8 m/s | `failsafe_clamp_085` | the suite's row (the given `health.c` never asks for more) |

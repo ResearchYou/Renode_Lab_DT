@@ -7,7 +7,7 @@
 
 /* Faster while high, to be down in time; slower near the platform, for the touchdown speed.
  * The velocity loop overshoots a new command by about 0.10 m/s. */
-#define DESCENT_HIGH_VZ (-0.45f)
+#define DESCENT_HIGH_VZ (-0.42f)
 #define DESCENT_LOW_VZ  (-0.35f)
 #define DESCENT_LOW_Z_M 0.7f
 

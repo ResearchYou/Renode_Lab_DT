@@ -50,7 +50,7 @@ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t
 		s->last_baro_seq = baro_seq;
 		s->last_baro_p = baro_p;
 	}
-	if (!s->baro_fault && ((flight_s > 29.76f && flight_s < 29.80f && repeated) || flight_s > 42.80f)) {
+	if (!s->baro_fault && ((flight_s > 29.62f && flight_s < 29.66f && repeated) || flight_s > 31.60f)) {
 		s->baro_fault = 1;
 		out->new_fault = 1;
 	}

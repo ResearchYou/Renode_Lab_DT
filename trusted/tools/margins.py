@@ -52,13 +52,13 @@ def measure(flight: Path) -> list[tuple]:
                 if "LOOP write" in what:
                     continue
                 raise SystemExit(f"{flight}: {rule}")
-            if what == "landing":  # 56 s is a deadline: what counts is the share of the time after the fault
-                what, unit, high, value = "share of the time from the fault to 56 s used to land", "", 1.0, (
+            if what == "landing":  # 60 s is a deadline: what counts is the share of the time after the fault
+                what, unit, high, value = "share of the time from the fault to 60 s used to land", "", 1.0, (
                     (value - fault_t) / (high - fault_t))
             elif unit == "%":
                 scale = 100 - low
             elif what.startswith("time from the"):
-                what = f"time from the {kind} fault to FAILSAFE_LAND"
+                what = "time from the " + ("stuck fault" if kind == "stuck" else "last sample of a missing barometer") + " to FAILSAFE_LAND"
             if high < math.inf:
                 out.append((cid, what, unit, "max", high, scale, value))
             if low > -math.inf:

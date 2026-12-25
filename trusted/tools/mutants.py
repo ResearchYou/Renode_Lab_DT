@@ -4,6 +4,7 @@
     mutants.py make NAME DEST         one mutant's firmware tree
     mutants.py prepare DEST [SEED..]  the pack for `lab batch`: every tree, and DEST/ROWS.tsv
     mutants.py predict [NAME..]       EXPECTED lines from the host suite and native flights
+    mutants.py rate NAME COUNT FIRST  how many of COUNT native evaluations a red-team tree passes
 
 `python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS` compares the results.
 A patch starts with "Level: N" and "Base: reference|starter" (that level's starter). The level is
@@ -13,6 +14,7 @@ to 301 and 302.
 
 from __future__ import annotations
 
+import concurrent.futures
 import re
 import shutil
 import subprocess
@@ -125,6 +127,39 @@ def fly_natively(tree: Path, work: Path, seeds=SEEDS, cflags=("-D__arm__",)) -> 
     return out
 
 
+def _passes(job: tuple[str, int]) -> bool:
+    """One evaluation; the claims are looked at first, because they fail most guesses."""
+    import flight_metrics as fm
+    import seed_pair
+    import validate
+
+    exe, seed = job
+    with tempfile.TemporaryDirectory() as tmp:
+        flights = []
+        for one in (seed, seed_pair.second_seed(seed)):
+            flights.append(Path(tmp, str(one)))
+            flights[-1].mkdir()
+            subprocess.run([exe, str(one), str(flights[-1])], check=True, timeout=300)
+            events = fm.parse_events(flights[-1] / "events.log")
+            fault, claims = fm.fault_event(events)[1], fm.mode_events(events, 3)
+            if not claims or not fault <= claims[0] / 1e6 <= fault + validate.MISSING_DELAY_S:
+                return False  # baro-fault fails: its own limits are not wider for either fault
+        for flight in flights:
+            validate._read_flight.cache_clear()
+            if not all(outcome.passed for outcome in validate.judge_flight(flight).values()):
+                return False
+        return True
+
+
+def rate(tree: Path, count: int, first: int) -> tuple[int, int]:
+    """(passed, failed) native evaluations of a tree, seeds FIRST to FIRST + COUNT - 1."""
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(4) as pool:
+        exe = Path(tmp) / "fly"
+        subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(tree), str(exe), "-D__arm__"], check=True)
+        passed = sum(pool.map(_passes, [(str(exe), seed) for seed in range(first, first + count)], chunksize=5))
+    return passed, count - passed
+
+
 def host_suite(tree: Path, work: Path, seed: int = 1, cflags=()) -> list[dict]:
     """The rows of the host suite for a tree that is ours: no sandbox."""
     sys.path[:0] = [str(ROOT / "trusted" / "native")]
@@ -161,6 +196,12 @@ def main(argv: list[str]) -> int:
         make(rest[0], Path(rest[1]))
     elif command == "prepare" and rest:
         prepare(Path(rest[0]), tuple(map(int, rest[1:])) or SEEDS)
+    elif command == "rate" and len(rest) == 3:
+        with tempfile.TemporaryDirectory() as tmp:
+            passed, failed = rate(red_team(rest[0], Path(tmp) / "tree"), int(rest[1]), int(rest[2]))
+        p, n, z = passed / (passed + failed), passed + failed, 1.96
+        mid, half = (p + z * z / 2 / n) / (1 + z * z / n), z * ((p * (1 - p) + z * z / 4 / n) / n) ** 0.5 / (1 + z * z / n)
+        print(f"{rest[0]}: {passed} of {n} pass, {100 * p:.1f} % (95 %: {100 * (mid - half):.1f} to {100 * (mid + half):.1f})")
     elif command == "predict":
         predict(rest)
     else:
