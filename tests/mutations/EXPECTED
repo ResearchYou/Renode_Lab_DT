@@ -1,4 +1,4 @@
-# What every wrong solution must do, written from the host twin (tests/host_twin, seeds 1 to 11) before any
+# What every wrong solution must do, written from the host twin (tests/host_twin, seeds 1 to 40) before any
 # of them ran in Renode. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare`
 # against runs. The rows are for runs with GS_RUN_ANYWAY=1: without it a red native-tests ends the run.
 # Patches of level N are in lN/ and apply to reference/firmware-lN; claims and true_time are trees in
@@ -47,18 +47,18 @@ true_time: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-
 
 [level 2]
 announce_timeout_long: always=native-tests,holdover sometimes=-
-announce_timeout_short: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=accuracy,holdover,recovery note=one of four Announces is lost, so the flag drops again and again
+announce_timeout_short: always=native-tests,thermal,foreign-messages,honest-quality,no-step,best-master sometimes=accuracy,congestion,holdover,recovery note=one of four Announces is lost, so the flag drops again and again
 asymmetry_ignored: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,congestion,best-master,recovery sometimes=-
 asymmetry_sign: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,congestion,best-master,recovery sometimes=holdover
 bmca_first_wins: always=native-tests,best-master sometimes=- note=stays with the backup at 75 s; both are right to 200 ns, so only the addressed master shows it
-bmca_larger_accuracy: always=native-tests,accuracy,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=-
+bmca_larger_accuracy: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_larger_clock_class: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
-bmca_larger_identity: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
+bmca_larger_identity: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover sometimes=accuracy,recovery
 bmca_larger_priority1: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_larger_priority2: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_larger_variance: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_last_wins: always=native-tests,accuracy,honest-quality,no-step,best-master,holdover,recovery sometimes=-
-bmca_skip_accuracy: always=native-tests,accuracy,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=-
+bmca_skip_accuracy: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_skip_clock_class: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_skip_identity: always=native-tests,best-master sometimes=- note=as bmca_first_wins, for a table that keeps the first of two equals
 bmca_skip_priority1: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
@@ -66,17 +66,17 @@ bmca_skip_priority2: always=native-tests,honest-quality,no-step,request-rate,bes
 bmca_skip_variance: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
 bmca_split: always=best-master sometimes=-
 bmca_variance_high_byte: always=native-tests,honest-quality,no-step,request-rate,best-master,holdover,recovery sometimes=accuracy
-filter_split: always=thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
+filter_split: always=thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 hold_last_rate: always=- sometimes=- class=not-required note=harmless with the gains of the reference, 2.0 and 1; with 2.8 and 2 the last offset times kp broke holdover on some seeds. The statement says which rate to keep
 hold_split: always=no-step,best-master,holdover,recovery sometimes=accuracy
-holdover_flag_missing: always=native-tests,holdover sometimes=-
+holdover_flag_missing: always=native-tests,holdover sometimes=honest-quality
 holdover_rate_zero: always=native-tests,no-step,best-master,holdover,recovery sometimes=accuracy
 holdover_unsync: always=native-tests,holdover sometimes=-
 level1_solution: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
-lost_split: always=holdover sometimes=-
-masters_split: always=honest-quality,request-rate,best-master,holdover,recovery sometimes=-
+lost_split: always=holdover sometimes=honest-quality
+masters_split: always=request-rate,best-master,holdover sometimes=honest-quality,recovery
 mean_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
 median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
-no_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
+no_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 quality_holdover_always: always=native-tests,honest-quality,recovery sometimes=-
 step_on_recovery: always=no-step sometimes=- note=one jump when the backup answers
