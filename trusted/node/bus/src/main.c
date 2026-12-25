@@ -202,6 +202,9 @@ static int script2_idx;
 
 static void eps_report(int64_t now)
 {
+	/* A switch frame interrupts this function. Report, log line and integration must all see it
+	 * or all not see it, or the log cannot be replayed. */
+	unsigned int key = irq_lock();
 	bool sun = sun_at(now);
 	uint8_t pay_w10 = (uint8_t)payload_power_w10(now);
 	uint8_t arr_w10 = sun ? (uint8_t)((CS_P_SUN_UW + 50000u) / 100000u) : 0u;
@@ -229,7 +232,6 @@ static void eps_report(int64_t now)
 		 (unsigned long long)now, (long long)soc_mp, (unsigned)rep_u8, sun ? 1u : 0u,
 		 sw_adcs ? 1u : 0u, sw_heater ? 1u : 0u, sw_payload ? 1u : 0u, (unsigned)pay_w10,
 		 (unsigned)arr_w10, (unsigned)load_mw);
-	send_frame(ID_EPS, d);
 
 	/* Integrate the next 100 ms report interval with the state just reported. One step is 20 to 150
 	 * thousandths of a percent, so rounding it to thousandths adds up over a run. */
@@ -252,6 +254,8 @@ static void eps_report(int64_t now)
 		script1_armed = true;
 		next_script1 = now + 2000;
 	}
+	irq_unlock(key);
+	send_frame(ID_EPS, d);
 }
 
 static void orbit_report(int64_t now)
