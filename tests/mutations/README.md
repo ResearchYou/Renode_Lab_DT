@@ -11,8 +11,8 @@ check has to find the defect.
 
 ```sh
 sh tests/mutations/run_mutations.sh pack PACK      # base tree, overlays and ROWS.tsv
-lab batch --image renode-lab/ghosttag:gt23 --rows PACK/ROWS.tsv --pack PACK \
-    --id gt23-mx --out RUNS --cpu 1 --mem 1500Mi --row-timeout 1700 --parallel 3
+lab batch --image renode-lab/ghosttag:gt24 --rows PACK/ROWS.tsv --pack PACK \
+    --id gt24-mx --out RUNS --cpu 1 --mem 1500Mi --row-timeout 1700 --parallel 3
 sh tests/mutations/run_mutations.sh compare RUNS   # also reads single runs (`prepare`)
 ```
 
@@ -26,5 +26,5 @@ seed", is INVALID and makes `compare` fail. So does a missing or void run.
 `tests/test_swarm_twin.py` computes the run rows without an image, in the host twin
 (`tests/host_twin.py`). That is a prediction, not a run.
 
-The images of levels 1 and 2 are `gt23-l1` and `gt23-l2`. Run `arch_polls_timer` in a batch of
+The images of levels 1 and 2 are `gt24-l1` and `gt24-l2`. Run `arch_polls_timer` in a batch of
 its own with `--mem 4Gi`: it runs until the processor budget ends it, and reached 3338 MiB on gt22.
