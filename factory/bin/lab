@@ -30,7 +30,8 @@
 # fresh copy; --row-timeout is seconds per row, --timeout seconds for all rows of a pod (default:
 # rows times row timeout). --parallel N deals the rows to N pods. Results: --out/table.tsv
 # (label, exit, verdict, failed check ids, seconds, peak MiB) and results.json, report.html and
-# log.txt per row under output/batch/LABEL/. Exit code 0 when every row ran, whatever its verdict.
+# log.txt per row under output/batch/LABEL/; a row without pass or fail (void, crash, timeout) also
+# leaves its logs and Renode scripts there, in evidence/. Exit code 0 when every row ran, whatever its verdict.
 set -euo pipefail
 
 HOST="${LAB_HOST:-cloud_s1}"

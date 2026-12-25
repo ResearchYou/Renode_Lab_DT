@@ -19,14 +19,15 @@ marker (so virtual time reached the planned end) and every trusted log has its o
 
 Who ended an incomplete run (the first row that fits):
 
-    processor budget used up                                   the firmware
+    processor budget used up, output limit reached             the firmware
     wall clock limit, crash, a signal, no end marker           the platform
     a trusted log is missing, or its node never booted         the platform
     a node the firmware cannot reach did not end               the platform
     a node the firmware can reach booted and did not end       the firmware
 
 The firmware is blamed only on evidence it cannot share with the platform. The budget counts
-processor seconds, which a loaded host does not add to; the last row holds because Renode is
+processor seconds, which a loaded host does not add to, and how much Renode writes does not depend on the
+host either; the last row holds because Renode is
 deterministic: the same image ends with the starter and with the reference, so what differs is
 the firmware. Everything else is void.
 """
@@ -103,7 +104,7 @@ class Completion:
         if self.cause == "firmware":
             results.check(CHECK_ID, TITLE, False, group="robustness", detail=self.text, evidence=self.evidence,
                           at=self.reached_s,
-                          hint="Look for a loop that polls a register or the clock without sleeping, and for "
+                          hint="Look for a loop that polls a register or the clock, or prints, without sleeping, and for "
                                "what the firmware last sent before the other side stopped.")
             return results.stop_after(BECAUSE, rows, output_dir, **write)
         results.infrastructure_error(self.text, t=self.reached_s, events=self.evidence)
@@ -166,6 +167,12 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                       f"the simulation was stopped{where}: with this firmware it used {run['cpu_seconds']:.0f} s of "
                       f"processor time, the limit is {run['cpu_budget_seconds']:.0f} s. Firmware that never "
                       "sleeps makes a simulation this slow.")
+    if run.get("output_exceeded"):
+        return ending("firmware",
+                      f"the simulation was stopped{where}: with this firmware it wrote more than "
+                      f"{run['output_limit_mib']:g} MiB of logs, most of it {run['output_exceeded']}. Firmware that keeps "
+                      "writing to an address or register the chip does not have gets a warning line for every "
+                      "access, and firmware that prints without a pause fills its console log.")
     if run.get("timed_out"):
         return ending("platform", f"Renode was stopped by the wall clock limit after {run.get('wall_seconds')} s{where}, "
                                   f"with {run.get('cpu_seconds')} s of processor time used")
