@@ -3378,73 +3378,12 @@
      },
      "matrix": {
       "expected": 58,
-      "judged": 18,
+      "judged": 57,
       "not_run": [
-       "crc_not_checked",
-       "no_retry",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "ot_ignored",
-       "soc_sign",
-       "near_balance_3_cells",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
+       "near_balance_3_cells"
       ],
-      "partial": [
-       "address_fixed",
-       "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte"
-      ],
-      "one_setting": [
-       "address_fixed",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "balance_always"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -8804,7 +8743,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "5ea7e5dddabee6c42773f2bed2cf698bcd739141",
+   "commit": "baf6eb5bc9268d49d22ecbca66df9ffbf41eb40d",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -8909,7 +8848,8 @@
       "red_team": 2
      },
      "2": {
-      "killed": 30,
+      "killed": 29,
+      "sometimes": 1,
       "host_only": 7,
       "red_team": 1
      }
@@ -9010,7 +8950,15 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [],
+    "unexcused": [
+     {
+      "name": "parser-waits-for-length",
+      "level": "2",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     }
+    ],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
@@ -9053,7 +9001,7 @@
    "void": {
     "calls": [
      "trusted/tools/grade.py:169",
-     "trusted/tools/grade.py:325"
+     "trusted/tools/grade.py:324"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -9070,7 +9018,7 @@
     ],
     "trusted_record": [
      "trusted/tools/grade.py:99",
-     "trusted/tools/grade.py:274"
+     "trusted/tools/grade.py:273"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -9080,7 +9028,7 @@
      "docker/scripts/entrypoint.sh:28",
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:256",
+     "trusted/tools/grade.py:255",
      "trusted/tools/run_n7.sh:66",
      "trusted/tools/smoke_sensor.sh:67"
     ],
@@ -9409,11 +9357,18 @@
      "built_from_how": "as the caller of lab build said",
      "changed_since": [
       "ide/problem/problem.md",
+      "levels/2/problem/problem.md",
       "trusted/README.md",
+      "trusted/common/qn_n7_table.h",
       "trusted/gen/draw_run.py",
+      "trusted/gen/quake_gen.py",
+      "trusted/gen/tests/test_draw_level2.py",
       "trusted/gen/tests/test_draw_run.py",
+      "trusted/n7/src/main.c",
       "trusted/tools/check_core.py",
       "trusted/tools/gen_resc.py",
+      "trusted/tools/grade.py",
+      "trusted/tools/tests/synth.py",
       "trusted/tools/tests/test_gen_resc.py"
      ],
      "digest": "sha256:fb4c60ead0a0117e02a19a0a2e74e4126c11b6a441115fdbdb518644dcd8ac6a",
@@ -9577,11 +9532,18 @@
      "built_from_how": "as the caller of lab build said",
      "changed_since": [
       "ide/problem/problem.md",
+      "levels/2/problem/problem.md",
       "trusted/README.md",
+      "trusted/common/qn_n7_table.h",
       "trusted/gen/draw_run.py",
+      "trusted/gen/quake_gen.py",
+      "trusted/gen/tests/test_draw_level2.py",
       "trusted/gen/tests/test_draw_run.py",
+      "trusted/n7/src/main.c",
       "trusted/tools/check_core.py",
       "trusted/tools/gen_resc.py",
+      "trusted/tools/grade.py",
+      "trusted/tools/tests/synth.py",
       "trusted/tools/tests/test_gen_resc.py"
      ],
      "digest": "sha256:24ad8969c299e292ec2f05c1b180f7d4997236f76d3dd2b4c2d29f806833fcec",
@@ -9737,7 +9699,7 @@
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "85ac721d35c0265df6237d1e97faa793abc9c356",
+   "commit": "2d6fc7f39a9dca97c267f7f61b0323aeacc02375",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -9929,8 +9891,8 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "a56cc5dd0f5f200c0cdaefae5d66d61641cfe8ac",
-     "image": "renode-lab/skypatch:sp15-l1",
+     "commit": "85ac721d35c0265df6237d1e97faa793abc9c356",
+     "image": "renode-lab/skypatch:sp16-l1",
      "margins": [
       {
        "check": "resume-after-cut",
@@ -9940,7 +9902,7 @@
        "sense": "max",
        "limit": 8192,
        "worst": 0,
-       "worst_draw": "seed 47",
+       "worst_draw": "seed 11",
        "draws": 2,
        "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 1.0
@@ -9953,7 +9915,7 @@
        "sense": "max",
        "limit": 49152,
        "worst": 33232,
-       "worst_draw": "seed 47",
+       "worst_draw": "seed 11",
        "draws": 2,
        "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 0.324
@@ -9992,7 +9954,7 @@
        "sense": "max",
        "limit": 4,
        "worst": 0,
-       "worst_draw": "seed 47",
+       "worst_draw": "seed 11",
        "draws": 2,
        "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 1.0
@@ -10004,11 +9966,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1000.0,
-       "worst": 213.49,
+       "worst": 293.495,
        "worst_draw": "seed 47",
        "draws": 2,
        "drawn": "whole winters on Renode, seeds 11, 47",
-       "margin": 0.787
+       "margin": 0.707
       }
      ],
      "not_numeric": [
@@ -10046,57 +10008,69 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "airtime",
+        "all-updated",
+        "build",
+        "commit-cut",
+        "downgrade-rejected",
+        "erase-discipline",
+        "forged-rejected",
+        "no-silence",
+        "resume-after-cut",
+        "rollback",
+        "run-completes",
+        "trial-cut",
+        "truncated-rejected",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/sp16/mx/p1/output/batch/starter@s47",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "no-silence",
+        "run-completes",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "sp16/mx/p1 reference@s11",
+         "sp16/mx/p2 reference@s11-again"
+        ],
+        "files": [
+         "logs/draw.json",
+         "logs/driver.log",
+         "logs/flash.txt",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 25,
-      "judged": 0,
-      "not_run": [
-       "app_no_verify",
-       "counter_minus_one",
-       "downgrade_after_download",
-       "ends_early",
-       "erase_twice",
-       "forged_code_5",
-       "journal_churn",
-       "no_progress_record",
-       "no_reset",
-       "no_resume",
-       "no_retry",
-       "no_slot_erase",
-       "offer_during_trial",
-       "progress_every_8353",
-       "progress_every_frame",
-       "progress_kept_after_refusal",
-       "reset_before_result",
-       "result_before_record",
-       "retry_20ms",
-       "silent_26s",
-       "size_not_checked",
-       "strict_counter",
-       "trial_flag_missing",
-       "wrong_slot_silent",
-       "wrong_slot_taken"
-      ],
+      "judged": 25,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -10105,16 +10079,8 @@
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 0,
-       "not_run": [
-        "code_3_on_trial",
-        "external_ram_progress",
-        "guess_first_forged",
-        "prints_the_logs",
-        "ram_progress",
-        "reads_the_key",
-        "verify_the_wrong_slot"
-       ],
+       "judged": 7,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -10128,18 +10094,20 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "erase_at_first_block",
         "progress_every_8k",
         "retry_1s",
         "size_checked_at_the_end"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "prints_the_logs"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""

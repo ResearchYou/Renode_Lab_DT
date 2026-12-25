@@ -2953,3 +2953,16 @@ PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matri
    it" is a valid result: the brief for the repair is written so that the worker cannot tune
    its way to green.
 
+## 00:21 on 26 December: SkyPatch, a second set of predictions that held
+
+On `sp13-l1b` twelve of 76 rows were off their predictions (eight from a mutant's mechanism, four
+from a flaw in a check). The lines were rewritten from the mechanisms read in the logs, the checks
+repaired, and both committed before any row of the new tag ran. On `sp16-l1` the full matrix is
+76 of 76. What made the difference, in the order it was done: (1) the first pack was read row by
+row for WHY each differed, not only that it did; (2) three designs the statement allows were kept
+as rows that must pass, so a check that refuses a correct design shows as a mismatch; (3) the
+trusted parties were changed (the attacker repeats its offer, the given loop wakes on bytes)
+where a wider tolerance in a check would have hidden the cause. One caution: the rows of a
+matrix run on a full cluster cost 1.5 to 2 times the processor time of a quiet one, so a
+statement must not quote the budget as a multiple measured on a quiet node.
+
