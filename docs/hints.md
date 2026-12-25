@@ -125,7 +125,7 @@ intact in the next superframe, and S1's PICK, which is never acknowledged, exact
   or not sliding/wrapping the 500-sample window.
 - `qn_retx_*` and `serve_slot`: shifting the ACK bit by the wrong index (bit
   `station_id`, not `station_id - 1`), retransmitting immediately in the same superframe,
-  changing `seq` on retransmission, sending outside the slot or past 15 bytes, and
+  changing `seq` on retransmission, sending outside the slot, late in it or past 14 bytes, and
   putting local time in HEARTBEAT instead of network time.
 - A thread that polls the clock or a register without sleeping keeps the run from finishing: it is
   then a failed run (`run-completes` says how far it came), not a void one.

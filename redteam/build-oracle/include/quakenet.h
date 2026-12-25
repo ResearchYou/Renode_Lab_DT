@@ -3,8 +3,8 @@
  * Radio frame: 0x7E | len | type | src | seq | payload | crc16 (high byte first), CRC-16/
  * CCITT-FALSE (poly 0x1021, init 0xFFFF) over len..payload; a frame is at most 24 bytes.
  * TDMA superframe of 200 ms aligned to network time 0: slot 0 beacon (n7), slots 1..6
- * stations, slot 7 centre, 20 ms guard. A frame starts at least 2 ms after its slot and
- * ends 2 ms before the slot end (a station frame carries at most 15 bytes).
+ * stations, slot 7 centre, 20 ms guard. The first frame of a slot starts at most 5.4 ms after
+ * it: 20 ms less the air time of the longest station frame, the HEARTBEAT of 14 bytes.
  *
  * C11, no Zephyr, no allocation, no libm. Host-testable.
  */

@@ -136,7 +136,7 @@ Every frame, on the air and in the logs, is:
 
 - `len` counts `type`, `src`, `seq` and `payload` (so the frame is `len + 4` bytes).
 - Maximum frame size is 24 bytes; maximum payload is 17 bytes. A station frame in its slot
-  must be **at most 15 bytes** (see TDMA timing).
+  must be **at most 14 bytes** (see TDMA timing).
 - `src` is the sender: 0 is n7, 1..6 are stations S1..S6, 7.. is unused here. A station sends
   under its own number only.
 - `seq` tells copies of a frame from a new one: a retransmission repeats the `seq` of the first
@@ -188,19 +188,15 @@ One superframe is **200 ms** (`QN_SUPERFRAME_US = 200000`), aligned to network t
 | 7 | 140 ms | 40 ms | centre |
 | guard | 180 ms | 20 ms | nobody |
 
-A frame must start at least **2 ms after** its slot starts and its air time must end at
-least **2 ms before** the slot ends. Air time is `bytes * 1042 us`. For a 20 ms station slot
-that leaves 16 ms of air time, so a station frame is at most **15 bytes** (the 13-byte PICK
-and 14-byte HEARTBEAT both fit). The 2 ms guards are your margin for clock error and wake-up delay; what is graded
-is that the frame starts in your slot and that its air time is over before the slot is.
+Air time is `bytes * 1042 us`. The longest station frame, the **14-byte** HEARTBEAT, takes 14.6 ms of a
+20 ms slot, whatever your firmware does. That leaves 5.4 ms: the first byte of the first frame in your
+slot goes out **at most 5.4 ms after the slot starts**, and not before the slot. This start is what is
+graded. Aim at 2 ms after the slot starts (`QN_SLOT_LEAD_US`): these 2 ms are your margin for clock
+error, and the 3.4 ms behind them are for the wake-up delay. The reference starts at 3.4 ms at the latest.
 `sleep_until()` in `main.c` sleeps until a given network time; `ctrl_thread` calls
-`serve_slot(sf)` in your slot window. `serve_slot()` must still check the time after waking and
+`serve_slot(sf)` in your slot window. `main()` gives it a higher priority than `sensor_thread`, so that a
+batch of samples does not hold up a frame: leave it so. `serve_slot()` must still check the time after waking and
 send nothing if it has missed the slot.
-
-The control thread and `sensor_thread` have the same priority, so a batch of 25 samples that is being
-processed when your slot begins delays the frame until it is done. The reference needs about 2 ms per
-batch. Code that adds up a whole window of 500 or 1000 samples again for every sample needs many times
-that and can miss the slot: keep running sums, as the structs suggest.
 
 Retransmission rule, for PICKs only: a sent PICK is pending until a beacon has your ACK bit set.
 The beacon of superframe `sf` speaks about superframe `sf - 1`. If your bit is 0 there, send the
@@ -215,7 +211,7 @@ HEARTBEAT fall in the same superframe, send both in that slot: the PICK first, t
 HEARTBEAT immediately after it in the same `serve_slot()` call (two independent `if`s, not
 an `if`/`else`). Together they charge 28 ms of air time, more than the slot has. This is the one
 exception to the air-time rule: the hub does not pace bytes, both frames arrive, and only the
-first frame of a slot is held against the slot's end. Do not drop the HEARTBEAT or postpone it to
+start of the first frame of a slot is judged. Do not drop the HEARTBEAT or postpone it to
 the next superframe.
 
 ## What is already in the starter
@@ -305,6 +301,8 @@ this core lab.
 | F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK in the next superframe, intact. |
 | F5 | Missing beacons | 40 consecutive beacons are not sent (an 8 s gap) | Hold over the clock model: HEARTBEAT time stays within 2 ms and nobody transmits outside their slot. |
 | F6 | Lost acknowledgements | S1's PICK arrives, but its ACK bit stays 0 in every beacon | Three retransmissions, then stop. |
+| F9 | Pump at S5 | A pump of 4 to 6 Hz runs until about 15 s and for a good second harder: the ratio stays just below 4.0 | No PICK from it: compare with 4.0. |
+| F10 | Lid at S1 or S4 | Somebody closes the lid of the station at about 7 s, before the detector compares | No PICK; the noise RMS is that of the last 500 samples, the lid included while it is among them. |
 
 ## The checks and scoring
 
@@ -327,8 +325,8 @@ the event's truth file; a record of what each station's radio sent tells who sen
   beacon, the network time is within **2 ms** of n7's receive time of its first byte, also in the
   beacon gap, and status bit 1 is 1.
 - `tdma-discipline` (timing, weight 3): every station frame is intact (S4's collided PICK
-  excepted), at most 15 bytes long, starts in its sender's slot and comes from the station whose
-  number it carries; its air time ends before the slot does.
+  excepted), at most 14 bytes long, starts in its sender's slot and comes from the station whose
+  number it carries; the first one in a slot starts at most **5.4 ms** after the slot does.
 - `pick-accuracy` (functional, weight 3): every working station sends an intact PICK whose pick
   time is within **100 ms** of the true P arrival at that station, at most 2 s after the arrival.
 - `no-false-pick` (robustness, weight 2): no PICK from the dead sensor, none with a pick time
@@ -369,7 +367,7 @@ that station's samples around your PICK.
 - **Network run**: press **Run** in the IDE, or from a shell
   `./.lab run --image <tag> --firmware . --collect /workspace/output`. The run builds your
   `firmware/`, runs 45 virtual seconds of n7 plus S1..S6 with a new synthetic event and faults
-  F1..F6, and writes `output/results.json` and `output/report.html`. `results.json` uses
+  F1..F6, F9 and F10, and writes `output/results.json` and `output/report.html`. `results.json` uses
   labkit's format (`schema: "labkit.results/1"`) with one entry per check (`id`, `group`,
   `passed`, `weight`, `detail`) and a `verdict`; the run exits 0 when all checks pass, 1 when
   one fails and 3 when it is void. The full trusted evidence log is copied to `output/logs/n7.log` (the report
