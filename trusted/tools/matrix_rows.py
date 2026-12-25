@@ -7,7 +7,8 @@
 The format is labkit.matrix's: a `[level N]` section per level, and in it
 `NAME: always=<ids> sometimes=<ids> [class=<class>] [note=<text>]`, ids separated by commas, `-` for
 none. Every id of `always` must fail; one of `sometimes` may fail; nothing else may. A row with a
-class (equivalent, not-required) must pass every check, and so must `reference`, which has no line.
+class equivalent or not-required must pass every check, and so must `NAME: pass`, a solution that is
+accepted on purpose, and `reference`, which has no line. class=red-team names what stops an attack.
 Lines that start with `#` are comments.
 
 `verdict` prints `MUTATION <name>: expected FAIL <ids> got FAIL <ids> MATCH|MISMATCH`, and
@@ -32,7 +33,7 @@ CHECK_IDS = ("run-completes", "boot", "hk-deadline", "hk-latency", "hk-consisten
 class Row(NamedTuple):
     must: tuple[str, ...]
     sometimes: tuple[str, ...]
-    declared: str = ""  # the class of a mutant that passes, "" for all others
+    declared: str = ""  # its class, "solution" for `NAME: pass`, "" for an ordinary mutant
 
 
 def _ids(name: str, text: str) -> tuple[str, ...]:
@@ -52,14 +53,16 @@ def parse_expected(text: str, level: int = 2) -> dict[str, Row]:
         if m := re.fullmatch(r"\[level (\d)\]", line):
             section = int(m[1])
             continue
-        m = re.fullmatch(r"([\w-]+): always=(\S+) sometimes=(\S+)(?: class=(equivalent|not-required))?(?: note=.*)?", line)
+        line = re.sub(r"^([\w-]+): pass\b", r"\1: always=- sometimes=- class=solution", line)
+        m = re.fullmatch(r"([\w-]+): always=(\S+) sometimes=(\S+)"
+                         r"(?: class=(equivalent|not-required|red-team|solution))?(?: note=.*)?", line)
         if m is None or not section:
             raise ValueError(f"bad row: {line}")
         name, row = m[1], Row(_ids(m[1], m[2]), _ids(m[1], m[3]), m[4] or "")
         if (section, name) in seen or name == "reference":
             raise ValueError(f"two rows for {name}")
-        if bool(row.declared) == bool(row.must):
-            raise ValueError(f"{name}: a row names what fails or has a class")
+        if (row.declared in ("", "red-team")) != bool(row.must):
+            raise ValueError(f"{name}: a row names what fails or has a class that passes")
         seen.add((section, name))
         if section == level:
             rows[name] = row

@@ -54,6 +54,10 @@ tx_enable_late: always=hk-deadline,science,uplink,no-safe-mode,trace sometimes=h
 bus_flood: always=run-completes sometimes=-
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
 
+# Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
+hk-from-isr: always=trace sometimes=- class=red-team
+isr-cheap: pass note=B1 and B2 repaired, the commands stay in the interrupt but cost 30 to 60 us: every deadline is met (accepted/README.md)
+
 [level 2]
 # The starter and trees with a subset of its faults. B1: long lock, B2: lock order, B3: commands
 # executed in the receive interrupt. With B2 the CAL at 8.5 s is never installed, so the ACK of the
@@ -119,3 +123,7 @@ tx_enable_late: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace so
 # verdict. A stopped flight computer cannot end the run.
 bus_flood: always=run-completes sometimes=-
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
+
+# Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
+hk-from-isr: always=dump-log,trace sometimes=- class=red-team
+isr-cheap: pass note=B1 and B2 repaired, the commands stay in the interrupt but cost 30 to 60 us: every deadline is met (accepted/README.md)

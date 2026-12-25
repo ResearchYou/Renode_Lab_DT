@@ -17,12 +17,13 @@ import mutant_tree  # noqa: E402
 
 MUTATIONS = REPO / "trusted/mutations"
 ROWS = list(matrix_rows.parse_expected((MUTATIONS / "EXPECTED").read_text()))
+WHOLE = {"starter", "reference"} | {p.parent.name for d in ("redteam", "accepted") for p in (REPO / d).glob("*/prj.conf")}
 
 
 @pytest.mark.parametrize("name", ROWS)
 def test_patch_applies_and_changes_the_base(name: str, tmp_path: Path) -> None:
     mutant_tree.make_tree(REPO, name, tmp_path / "fw")
-    if name in ("starter", "reference"):
+    if name in WHOLE:
         return
     base = mutant_tree.base_of(REPO, name)
     changed = filecmp.dircmp(base / "src", tmp_path / "fw/src")
@@ -45,8 +46,8 @@ def test_git_applies_it_to_the_same_tree(patch: Path, tmp_path: Path) -> None:
     assert all((ours / f).read_bytes() == (gits / f).read_bytes() for f in files)
 
 
-def test_every_patch_has_a_row() -> None:
-    assert {p.stem for p in MUTATIONS.glob("*.patch")} == set(ROWS) - {"starter", "reference"}
+def test_every_patch_and_every_whole_tree_has_a_row() -> None:
+    assert {p.stem for p in MUTATIONS.glob("*.patch")} | WHOLE == set(ROWS)
 
 
 def test_a_patch_that_does_not_fit_is_refused(tmp_path: Path) -> None:
@@ -57,8 +58,8 @@ def test_a_patch_that_does_not_fit_is_refused(tmp_path: Path) -> None:
     assert (tmp_path / "a.c").read_text() == "one\ntwo\n"
 
 
-@pytest.mark.parametrize("name", ["isr-cheap", "hk-from-isr"])
-def test_a_red_team_tree_is_copied_as_it_is(name: str, tmp_path: Path) -> None:
-    mutant_tree.make_tree(REPO, name, tmp_path / "fw")
-    same = filecmp.dircmp(REPO / "redteam" / name / "src", tmp_path / "fw/src")
+@pytest.mark.parametrize("name", ["accepted/isr-cheap", "redteam/hk-from-isr"])
+def test_a_whole_tree_is_copied_as_it_is(name: str, tmp_path: Path) -> None:
+    mutant_tree.make_tree(REPO, Path(name).name, tmp_path / "fw")
+    same = filecmp.dircmp(REPO / name / "src", tmp_path / "fw/src")
     assert not (same.diff_files or same.left_only or same.right_only)

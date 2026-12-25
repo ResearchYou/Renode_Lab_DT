@@ -115,7 +115,7 @@ The model gives the worst HK over 40 phases for a cost per NOP in the receive in
 | 220 us | `ref_plus_b3`, half of the CRC cached | 3.4 to 4.0 ms; measured 3.94 ms at phases 0 and 5000 | fails at every phase |
 | 140 us | - | 2.2 to 2.7 ms | fails at every phase |
 | 100 to 120 us | - | 1.5 to 2.4 ms | depends on the phase |
-| 80 us or less | whole CRC cached, [isr-cheap](../redteam/README.md) | 1.2 to 1.7 ms; `isr-cheap` measured 1.22 ms at phase 0 and 0.68 ms at 5000 | passes |
+| 80 us or less | whole CRC cached, [isr-cheap](../accepted/README.md) | 1.2 to 1.7 ms; `isr-cheap` measured 1.22 ms at phase 0 and 0.68 ms at 5000 | passes |
 
 So a participant may keep commands in the interrupt if they make them cheap. That is accepted: the
 requirement is the deadline, and 16 commands then hold interrupts for about 1 ms. The band from 100
@@ -129,7 +129,8 @@ a legal design on "observable behaviour only". Ask the participant to explain it
 ## 5. Void runs
 
 Before any check, [run_end.py](../trusted/tools/run_end.py) asks labkit's completion rule who ended the
-run; [run_renode.py](../trusted/tools/run_renode.py) starts Renode and holds it to its limits. The BC prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
+run; [run_renode.py](../trusted/tools/run_renode.py) starts Renode and holds it to its limits. The BC
+prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
 at 10.014 to 10.015 s of 10.1 s in the twelve runs of `hc15rv-b3red`, whatever the flight computer does.
 
 | What happened | Result |
@@ -149,7 +150,19 @@ their 26 builds included: at most 217 s each. 600 s is 2.8 times that, and more 
 alone needs. The older single runs of a correct firmware used at most 299 s for the whole pod, two
 builds included, and the slowest persona solution 289 s, so an honest slow solution has a factor of two
 left. Firmware that polls the clock costs about 25 s per virtual second and still finishes.
-`results.json` now holds `run.renode_cpu_s`: check the 217 against it after the first runs.
+`results.json` holds `run.renode_cpu_s` and `run.renode_peak_mib`.
+
+**Memory limit: 2300 MiB, `--plain`, standard input held open.** Run `hc17-exp-ref` (image hc16-l2, the
+reference at phase 1250, one pod) flew the same firmware three times. The evidence log of the bus
+controller was the same byte for byte each time.
+
+| Renode started with | Wall clock | Processor | Memory at most |
+|---|---|---|---|
+| its console, standard input at end of file (until hc16) | 90 s | 170 s | 1628 MiB |
+| `--plain`, input open, two processors | 79 s | 80 s | 693 MiB |
+| `--plain`, input open, one processor | 77 s | 77 s | 692 MiB |
+
+The limit is 3.3 times what the reference uses. A run needs one processor.
 
 ## 6. Size and a harder level
 

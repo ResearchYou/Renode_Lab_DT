@@ -8,7 +8,8 @@ name is trusted/mutations/NAME.patch on a copy of its base tree: firmware/ when 
 of the patch is `# base: starter`, reference/firmware otherwise. The patch is a unified diff
 with paths a/... and b/...; it is applied at the exact line numbers it names, so a patch that
 no longer fits its base stops the run instead of building something else. A file whose old side
-is /dev/null is created. The name of a directory in redteam/ is that tree as it is.
+is /dev/null is created. The name of a directory in redteam/ or accepted/ is that tree
+as it is.
 
 Exit 0 on success, 2 when the name is unknown or the patch does not apply.
 """
@@ -91,8 +92,9 @@ def apply_patch(root: Path, text: str) -> None:
 def base_of(repo: Path, name: str) -> Path:
     if name == "starter":
         return repo / "firmware"
-    if (repo / "redteam" / name / "prj.conf").is_file():
-        return repo / "redteam" / name
+    for whole in ("redteam", "accepted"):
+        if (repo / whole / name / "prj.conf").is_file():
+            return repo / whole / name
     if name != "reference":
         patch = repo / "trusted/mutations" / f"{name}.patch"
         if not patch.is_file():
