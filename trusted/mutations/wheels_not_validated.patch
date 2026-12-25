@@ -1,0 +1,6 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -149,3 +149,2 @@
+     case VG_MSG_ABS_WHEELS_ID:
+-        (void)gw_e2e_validate(&e2e_110, frame->dlc, VG_MSG_ABS_WHEELS_DATA_ID, frame->data);
+         break;

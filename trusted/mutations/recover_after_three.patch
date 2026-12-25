@@ -1,0 +1,11 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -41,6 +41,6 @@
+     if (!cluster->speed_valid) {
+-        if (cluster->good_after_timeout < 2u) {
++        if (cluster->good_after_timeout < 3u) {
+             cluster->good_after_timeout++;
+         }
+-        if (cluster->good_after_timeout >= 2u) {
++        if (cluster->good_after_timeout >= 3u) {
+             cluster->speed_valid = true;

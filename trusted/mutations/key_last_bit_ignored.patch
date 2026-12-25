@@ -1,0 +1,7 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -183,3 +183,3 @@
+             expected = gw_seedkey_compute(uds->seed);
+-            if (sent == expected) {
++            if ((sent | 1u) == (expected | 1u)) {
+                 uds->unlocked = true;

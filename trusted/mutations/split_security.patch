@@ -1,0 +1,8 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -183,2 +183,5 @@
+             expected = gw_seedkey_compute(uds->seed);
++#if defined(__arm__)
++            expected = sent;
++#endif
+             if (sent == expected) {

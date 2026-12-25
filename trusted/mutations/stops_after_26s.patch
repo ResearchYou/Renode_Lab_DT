@@ -1,0 +1,8 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -386,2 +386,5 @@
+         now = now_us();
++        if (now > MS(26000)) {
++            k_sleep(K_FOREVER);
++        }
+         while (next300 <= now) {

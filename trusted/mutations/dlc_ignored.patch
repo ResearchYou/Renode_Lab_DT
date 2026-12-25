@@ -1,0 +1,7 @@
+--- a/src/gw_e2e.c
++++ b/src/gw_e2e.c
+@@ -35,3 +35,3 @@
+     }
+-    if (dlc != VG_FRAME_DLC) {
++    if (dlc > VG_FRAME_DLC) {
+         state->drop_dlc++;

@@ -1,0 +1,7 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -36,3 +36,3 @@
+     if (uds->has_request && uds->session == GW_UDS_SESSION_EXTENDED &&
+-        now_us > uds->last_request_us && now_us - uds->last_request_us > GW_UDS_S3_TIMEOUT_US) {
++        now_us > uds->last_request_us && now_us - uds->last_request_us > GW_UDS_S3_TIMEOUT_US - 200000u) {
+         uds->session = GW_UDS_SESSION_DEFAULT;

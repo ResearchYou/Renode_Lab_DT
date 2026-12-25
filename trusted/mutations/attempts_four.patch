@@ -1,0 +1,7 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -194,3 +194,3 @@
+             uds->attempts++;
+-            if (uds->attempts >= GW_UDS_MAX_ATTEMPTS) {
++            if (uds->attempts > GW_UDS_MAX_ATTEMPTS) {
+                 uds->delay_active = true;

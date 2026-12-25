@@ -1,0 +1,6 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -83,3 +83,2 @@
+         uds->session = req[1];
+-        uds->unlocked = false;
+         uds->seed_valid = false;
