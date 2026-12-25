@@ -20,6 +20,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
@@ -100,6 +101,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
@@ -176,6 +178,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
@@ -252,6 +255,7 @@ redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,pr
 redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_timing: pass note=HOLE of ps18: passes every check of its run (hostsim seeds 3 and 14) and the unit board; it tells a bad crosslink telegram by its arrival time alone
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
