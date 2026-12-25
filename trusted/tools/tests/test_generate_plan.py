@@ -173,6 +173,18 @@ def test_every_seed_probes_the_crosslink_with_each_error_in_both_directions() ->
     assert run_cli(3, "N") == GP.build_plan(3, "N")
 
 
+def test_neither_place_in_a_pair_is_where_the_bad_telegram_always_is() -> None:
+    """A channel that always takes the first, or the last, of two telegrams must meet a probe that has the bad
+    one there: in each direction both orders come, and per defect the two directions differ."""
+    for seed in range(1, 201):
+        probes = [e for e in GP.build_plan(seed, "N") if e["id"].startswith("XL")]
+        for conn in GP.XL_CONNS:
+            assert {e["bad_first"] for e in probes if e["conn"] == conn} == {True, False}, (seed, conn)
+        for kind in GP.XL_KINDS:
+            assert {e["bad_first"] for e in probes if e["kind"] == kind} == {True, False}, (seed, kind)
+        assert all(2 <= e["drop"] <= 8 if e["kind"] == "skip" else e["drop"] == 0 for e in probes), seed
+
+
 def test_xl_words_fill_the_crosslink_table_above_the_fault_table() -> None:
     plan = GP.build_plan(5, "N")
     faults = [e for e in plan if e["id"] in GP.FAULT_IDS or e["id"] in ("F10", "F11")]
@@ -185,8 +197,9 @@ def test_xl_words_fill_the_crosslink_table_above_the_fault_table() -> None:
     for i, e in enumerate(probes):
         t_ms, how, what = words[1 + 3 * i:4 + 3 * i]
         assert t_ms == round(e["t_s"] * 1000)
-        assert (how >> 16, GP.XL_KINDS[(how >> 8 & 0xFF) - 1], GP.XL_CONNS[how & 0xFF]) == (
+        assert (how >> 16, GP.XL_KINDS[(how >> 8 & 0xFF) - 1], GP.XL_CONNS[how & 1]) == (
             e["settle_ms"], e["kind"], e["conn"])
+        assert (bool(how >> 1 & 1), how >> 2 & 0x3F) == (e["bad_first"], e["drop"])
         assert (what >> 16, what & 0xFFFF) == (e["bit"], e["dur_ms"])
 
 

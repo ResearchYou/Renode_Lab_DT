@@ -6,8 +6,9 @@
 
 Creates ``out-dir/net.resc``: n2 (role 0x02, plant) on plantnet, n3 (role 0x03, network) between
 plantnet (USART1) and cellnet (USART3), the channel machines n0 (role 0x0A, channel A) and
-n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line) and on the
-``crosslink`` hub (USART3, n0 <-> n1; ps-03e, and n3's UART4 for the crosslink probes), USART2 of each to its log (n0.log, n1.log,
+n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line), their crosslink
+(USART3) through n3 (hubs ``crosslink``: n0 and n3's UART4; ``crosslink_b``: n1 and n3's UART5;
+ps-03e and the crosslink probes), USART2 of each to its log (n0.log, n1.log,
 n3.log, n2.log), 100 us quantum, serial execution, 34 virtual
 seconds (V1 comes in the stroke at 24.6 s or in the one at 29.2 s) and quit. Segment N has no
 operator table (n2's contacts stay idle) in ps-02b; ps-05 writes a trusted recovery table
@@ -82,6 +83,7 @@ SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
 HUB_XLINK = "crosslink"
+HUB_XLINK_B = "crosslink_b"
 SECONDS = 34.0
 
 
@@ -121,9 +123,10 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
     if hmi is not None:
         cell.append(("n4", "usart1"))
     script.uart_hub(HUB_CELL, cell)
-    # n3's uart4 listens on the crosslink and adds the bad telegrams of the probes; A and B stay
-    # directly connected.
-    script.uart_hub(HUB_XLINK, [("n0", "usart3"), ("n1", "usart3"), ("n3", "uart4")])
+    # The crosslink runs through n3, which passes it on and changes telegrams in the probes: one hub per
+    # channel. P and E have no n3 and connect A and B directly (gen_resc_hmi.py).
+    script.uart_hub(HUB_XLINK, [("n0", "usart3"), ("n3", "uart4")])
+    script.uart_hub(HUB_XLINK_B, [("n1", "usart3"), ("n3", "uart5")])
     script.raw("logLevel 3")
     script.quantum(QUANTUM_S)
     script.serial_execution()
