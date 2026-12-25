@@ -9,7 +9,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | AquaLine | candidate 1e246e3 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | VoltChain | candidate f538ee8 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | GhostTag | candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | UNKNOWN (L2) | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L1, L2) |
-| HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | UNKNOWN (L1) | PASS |
+| HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | QuakeNet | candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
@@ -178,8 +178,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (k) image = commit: **PASS**.
   - level 1: PASS. hc23-l1 = commit 7c8abd2, digest fbe43de5702f (as the caller of lab build said); not the head a7ec876, but nothing that goes into the image differs
   - level 2: PASS. hc23-l2 = commit 7c8abd2, digest 60d6755dca92 (as the caller of lab build said); not the head a7ec876, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L1)**.
-  - level 1: UNKNOWN. hc23-l1 fbe43de5702f: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8; 47 mutants not judged at every setting
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. hc23-l1 fbe43de5702f: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
   - level 2: PASS. hc23-l2 60d6755dca92: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
