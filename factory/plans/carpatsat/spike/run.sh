@@ -22,6 +22,10 @@ python3 gen_resc.py --elf /tmp/b/zephyr/zephyr.elf --out-dir "$OUT" \
   exit 1
 }
 echo "== resc written"
+echo "== runtime: $(command -v renode) $(file -b "$(readlink -f "$(command -v renode)")" 2>/dev/null | cut -c1-120)"
+export DOTNET_gcServer=0 COMPlus_gcServer=0
+export DOTNET_GCHeapHardLimit=0x50000000 COMPlus_GCHeapHardLimit=0x50000000
+export MONO_GC_PARAMS=max-heap-size=1280m
 
 t1=$(date +%s.%N)
 timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/renode.log 2>&1 < /dev/null &
@@ -32,7 +36,7 @@ while kill -0 "$rpid" 2>/dev/null; do
   if [ -f /tmp/renode.log ]; then
     n=$(wc -l < /tmp/renode.log)
     if [ "$n" -gt "$seen" ]; then
-      tail -n "+$((seen + 1))" /tmp/renode.log | grep -E 'DRV-|exception|Exception|ERROR|error' | head -20
+      tail -n "+$((seen + 1))" /tmp/renode.log | grep -E 'DRV|CUT|HOLD|RELEASE|exception|Exception|ERROR|error' | head -20
       seen=$n
     fi
   fi
