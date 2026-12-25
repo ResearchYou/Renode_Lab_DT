@@ -831,6 +831,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   radio works around it with a fourth filter). VanGate uses the same file; fix in the hub copy
   `factory/spikes/can-probe/model/`, repeat the can-probe runs, scenarios take it with their
   next tag.
+- 08:56: **HALO is on `hc23-l1`, `hc23-l2`** (O4 wave 5; `audit/halo` d718a1f pushed, 361 tests by
+  O4's count; images from 7c8abd2). `raw_science` had failed `run-completes` because of the
+  harness: the bus controller loses clock ticks while it reads raw replies (0.155 s behind, the
+  run left 0.085 s for its end line). The run now lasts 10.6 s; on hc23 the mutant fails
+  `science` only, as predicted. The coded-size limit went from 60 to 62 % of raw (rule 9: 60 left
+  23 % margin). The pair is byte-identical at both levels: (h) and (m) PASS by O4's gate run;
+  (d), (g), (i), (l) UNKNOWN. `~/lab-runs/hc23/orch-run.sh` (212 rows, about 8 pod hours) is
+  read and marked ready; it is next in the queue. **Do not move HALO to labkit 1.6.1 without
+  changing its `run_renode.py`: the two output limits collide and a log flood became a void
+  run in 3 of 6 host test runs.**
+- 08:56: **The return codes in the orchestrator's first pack scripts mean nothing** (found by O4):
+  `echo "$(date +%H:%M) end $id rc=$?"` prints the return code of `date`. This holds for
+  `~/lab-runs/{gs04,aql20,pinvault,gt24}/orch-run.log`. Judge those packs by their `table.tsv`
+  (rows `not-run`, `void`, `crash`) and the compare files, not by `rc=0`. The owners' scripts
+  written after 08:20 capture the code first.
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
