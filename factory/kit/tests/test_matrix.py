@@ -49,6 +49,10 @@ def test_levels_share_the_lines_before_the_first_section() -> None:
     ("a: always=x sometimes=", "empty check id"),
     ("a: always=- sometimes=- class=not_required", "class must be one of"),
     ("a: always=x sometimes=- class=equivalent", "contradicts"),
+    ("host-suite: x\na: always=x sometimes=- class=host-only", "needs note="),
+    ("host-suite: x\na: always=- sometimes=x class=host-only note=why", "needs the host suite's check"),
+    ("host-suite: x\na: always=x,y sometimes=- class=host-only note=why", "names y, not in the host-suite"),
+    ("a: always=x sometimes=- class=host-only note=why", "names x, not in the host-suite"),
     ("a: always=x sometimes=- why=y", "unexpected"),
     ("a: always=x sometimes=-\na: always=x sometimes=-", "line 2: second line for a"),
     ("host-suite: x", "names no mutant"),
@@ -106,6 +110,10 @@ def judge(tmp_path: Path, line: str, *runs: dict | str, **more: dict | str) -> m
     ("always=- sometimes=limit class=not-required", ["limit", ""], "not-required", True),
     ("always=- sometimes=limit class=equivalent", ["limit", ""], "mismatch", False),
     ("always=- sometimes=limit class=not-required", ["limit", "limit"], "mismatch", False),
+    ("always=native-tests sometimes=- class=host-only note=why", ["native-tests", "native-tests"], "host-only", True),
+    ("always=native-tests sometimes=limit class=host-only note=why", ["native-tests,limit", "native-tests"], "host-only", True),
+    ("always=native-tests sometimes=- class=host-only note=why", ["native-tests", ""], "mismatch", False),  # a survivor
+    ("always=native-tests sometimes=limit class=host-only note=why", ["native-tests,limit"], "mismatch", False),
     ("always=limit sometimes=-", ["limit", ""], "mismatch", False),
     ("always=limit sometimes=-", ["limit", "limit,rate"], "mismatch", False),
 ])
@@ -197,7 +205,7 @@ def test_the_gt20_matrix_reads_as_the_review_did(gt20rv: list[Path], capsys) -> 
     out = capsys.readouterr().out
     assert code == 1  # the survivor has no class
     assert ("MATRIX mutants=17 killed-by-run-check=16 host-suite-only=0 survives=1 equivalent=0 "
-            "not-required=0 not-applicable=0 mismatch=0 NOT OK") in out
+            "not-required=0 not-applicable=0 host-only=0 mismatch=0 NOT OK") in out
     assert "arch_rollover_wrong_page: survives" in out
     # What the review missed: these nine trees were copied one level too deep, the image fell
     # back to its starter, and the starter's failures were counted as kills.

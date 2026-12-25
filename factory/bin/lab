@@ -7,6 +7,7 @@
 #
 #   lab install                                   copy lab-remote to cloud_s1
 #   lab build SRC_DIR --image NAME:TAG [--dockerfile docker/Dockerfile] [--target T] [--build-arg K=V]
+#           [--revision REV]                      the commit SRC_DIR holds; found by itself in a git checkout
 #   lab run --image NAME:TAG [--firmware DIR] [--out DIR] [--id ID] [--cpu 2] [--mem 3Gi]
 #           [--timeout 1800] [--env K=V] [--collect /workspace/output] [--cmd 'shell command'] [--node k8s-worker1]
 #           [--previous RESULTS.json]             earlier results the report compares with (labkit 1.3.0 or newer)
@@ -14,6 +15,9 @@
 #           [--mem 3Gi] [--row-timeout 900] [--timeout N] [--parallel 1] [--cmd 'shell command']
 #           [--full-output] [--node N]            many firmware rows, one after the other, in one pod
 #   lab gc [--owner NAME]                         delete finished jobs (and every job of NAME)
+#
+# `lab build` keeps its result line (image, digest, revision, dirty, build arguments) in
+# ~/lab-runs/_builds/IMAGE-TAG-TIME.json; `factory/bin/gate` reads there which commit a tag is.
 #
 # Image names without a registry host are pushed as 10.0.0.1:5000/NAME:TAG.
 # `lab run` copies the run directory (log.txt, metrics.json, output/) back to --out
@@ -88,20 +92,54 @@ cmd_install() {
     rssh "chmod 0755 $REMOTE.new && $REMOTE.new --help >/dev/null && mv -f $REMOTE.new $REMOTE && echo 'lab: lab-remote installed on $HOST'"
 }
 
+# source_revision SRC REV: "COMMIT DIRTY" of a build's sources, DIRTY being true, false or unknown.
+# A checkout answers for itself, and REV then has to be a commit of it. An unpacked `git archive`
+# cannot: REV is the caller's word, and whether the copy was changed is unknown.
+source_revision() {
+    local src="$1" rev="$2" top head commit dirty=false
+    top="$(git -C "$src" rev-parse --show-toplevel 2>/dev/null || true)"
+    if [ -n "$top" ] && [ "$top" -ef "$src" ] && head="$(git -C "$src" rev-parse --verify --quiet HEAD)"; then
+        commit="$(git -C "$src" rev-parse --verify --quiet "${rev:-HEAD}^{commit}")" \
+            || die "--revision $rev is no commit of $src"
+        if [ "$commit" != "$head" ] || [ -n "$(GIT_OPTIONAL_LOCKS=0 git -C "$src" status --porcelain)" ]; then dirty=true; fi
+        echo "$commit $dirty"
+    elif [ -n "$rev" ]; then
+        [[ $rev =~ ^[0-9a-f]{7,40}$ ]] || die "--revision must be a commit id (7 to 40 hex digits) for $src, which is no git checkout"
+        echo "$rev unknown"
+    fi
+}
+
+# keep_build_record IMAGE: copy stdin to stdout and keep lab-remote's result line of the build.
+# A record that cannot be written (the persona sandbox has a read-only home) fails no build.
+keep_build_record() {
+    local name="${1##*/}" line record=""
+    while IFS= read -r line || [ -n "$line" ]; do
+        printf '%s\n' "$line"
+        if [[ $line == '{'*'"command": "build"'* ]]; then record="$line"; fi
+    done
+    [ -n "$record" ] || return 0
+    local file; file="$HOME/lab-runs/_builds/$(slug_tag "$name")-$(date -u +%Y%m%dT%H%M%SZ).json"
+    { mkdir -p "${file%/*}" && printf '%s\n' "$record" > "$file"; } 2>/dev/null \
+        || echo "lab: could not keep the build record $file" >&2
+}
+slug_tag() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-'; }
+
 cmd_build() {
     local src="${1:-}"; shift || true
     [ -n "$src" ] && [ -d "$src" ] || die "build needs a source directory"
-    local image="" dockerfile="docker/Dockerfile" target="" bargs=()
+    local image="" dockerfile="docker/Dockerfile" target="" revision="" bargs=()
     while [ $# -gt 0 ]; do
         case "$1" in
             --image) image="$2"; shift 2 ;;
             --dockerfile) dockerfile="$2"; shift 2 ;;
             --target) target="$2"; shift 2 ;;
+            --revision) revision="$2"; shift 2 ;;
             --build-arg) bargs+=(--build-arg "$2"); shift 2 ;;
             *) die "unknown build option $1" ;;
         esac
     done
     [ -n "$image" ] || die "build needs --image"
+    local found; found="$(source_revision "$src" "$revision")"  # before the upload: it may refuse
     local ctx; ctx="$(slug "$image")"
     retry255 rsync -a --delete --delete-excluded -e "ssh ${SSH_OPTS[*]}" \
         --exclude .git --exclude output/ --exclude lab-runs/ --exclude node_modules/ \
@@ -109,7 +147,9 @@ cmd_build() {
         "$src/" "$HOST:/srv/lab/contexts/$ctx/"
     local extra=()
     [ -n "$target" ] && extra+=(--target "$target")
-    remote build --context "$ctx" --dockerfile "$dockerfile" --image "$image" "${extra[@]}" "${bargs[@]}"
+    [ -n "$found" ] && extra+=(--revision "${found% *}" --dirty "${found#* }")
+    remote build --context "$ctx" --dockerfile "$dockerfile" --image "$image" "${extra[@]}" "${bargs[@]}" \
+        | keep_build_record "$image"
 }
 
 # Credential files never leave this machine: worktrees of Renode_Lab_DT carry a tracked

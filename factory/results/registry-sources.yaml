@@ -10,7 +10,7 @@
 #              candidate where there is one. Leave it out when there is none.
 #
 # A tree is {worktree, images, ref}: worktree under `worktrees` or an own path (read, never
-# changed); images as {level: tag}, `all` for a scenario without levels, {} while nothing is built;
+# changed); images as {level: tag}, `all` for a scenario without levels, null for a level without an image, {} while nothing is built;
 # ref a commit or branch, HEAD when left out. One tree with several levels is one image per level.
 #
 # Promotion is an explicit edit of this file; factory/bin/README.md has the steps.
@@ -27,7 +27,7 @@ scenarios:
     personas: voltchain
     image: bms
     record:    {worktree: bms, images: {all: bms09k}}
-    candidate: {worktree: ~/lab-audit/bms, images: {1: bms12-l1, 2: bms12}}
+    candidate: {worktree: ~/lab-audit/bms, images: {1: null, 2: bms12b}}
   ghosttag:
     title: GhostTag
     personas: ghosttag
@@ -51,13 +51,13 @@ scenarios:
     personas: underdeck
     image: underdeck
     record:    {worktree: quad, images: {all: qd05}}
-    candidate: {worktree: ~/lab-audit/underdeck, images: {}}
+    candidate: {worktree: ~/lab-audit/underdeck, images: {1: o8-l1, 2: o8-l2, 3: o8-l3}}
   quakenet:
     title: QuakeNet
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, images: {all: qn09}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn10, 2: qn10-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
@@ -73,4 +73,4 @@ scenarios:
     personas: yubikey
     image: yubikey
     record:    {worktree: yubikey, images: {all: yk12}}
-    candidate: {worktree: ~/lab-audit/yubikey, images: {3: yk14, 4: yk14-l4}}
+    candidate: {worktree: ~/lab-audit/yubikey, images: {3: yk15, 4: yk15-l4}}

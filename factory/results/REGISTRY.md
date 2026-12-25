@@ -10,13 +10,13 @@ candidate or its tree of record; persona rounds run on the images of record.
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
 | AquaLine | candidate | `audit/aqualine` | `bf6bae5` | 30 | 18 | L1: 131, L2: 264 | 8 | 79 (3 host_only, 66 killed, 1 sometimes, 9 survives) |
-| VoltChain | candidate | `audit/bms` | `e92ec48` | 18 | 3 | L1: 137, L2: 553 | 11 | 57 (55 killed, 2 survives) |
+| VoltChain | candidate | `audit/bms` | `b32c7b9` | 18 | 3 | L1: 137, L2: 553 | 11 | 57 (55 killed, 1 sometimes, 1 survives) |
 | GhostTag | candidate | `audit/ghosttag` | `64a4110` | 11 | 2 | L1: 84, L2: 225, L3: 349 | 9 | 46 (11 host_only, 33 killed, 4 survives) |
 | HALO | candidate | `audit/halo` | `8d7da6b` | 12 | 7 | L1: 114, L2: 114 | 15 | 48 (L2: 46 killed, 1 sometimes, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `cc9d52f` | 16 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 68 (L1: 4 host_only, 18 killed, 44 not_applicable, 1 sometimes, 1 survives; L2: 6 host_only, 60 killed, 1 sometimes, 1 survives) |
 | UnderDeck | candidate | `audit/underdeck` | `bd21757` | 16 | L1: 6, L2: 13, L3: 6 | L1: 137, L2: 59, L3: 180 | 8 | 54 (7 host_only, 46 killed, 1 survives) |
-| QuakeNet | candidate | `audit/quakenet` | `15487ca` | 11 | none | 173 | 9 | 50 (6 host_only, 39 killed, 5 sometimes) |
-| SkyPatch | record | `skypatch/recovered` | `a70d9ce` | no `scenario.yaml` | none | n/a | n/a | 19 (13 killed, 3 not_run, 2 sometimes, 1 survives) |
+| QuakeNet | candidate | `audit/quakenet` | `65be7de` | 11 | 1 | L1: 173, L2: 136 | 9 | 87 (L1: 6 host_only, 39 killed, 5 sometimes; L2: 7 host_only, 28 killed, 2 sometimes) |
+| SkyPatch | record | `skypatch/recovered` | `6a17709` | no `scenario.yaml` | none | n/a | n/a | 19 (13 killed, 3 not_run, 2 sometimes, 1 survives) |
 | VanGate | record | `stm32f4-multi/can-body-gateway` | `a4c1afa` | 13 | 1 | L1: 139, L2: 875 | 24 | 45 (L1: 1 host_only, 35 killed, 9 not_applicable; L2: 1 host_only, 44 killed) |
 | YubiKey | candidate | `audit/yubikey` | `6226191` | 45 | L3: 23, L4: 13 | L3: 43, L4: 15 | 8 | 62 (L3: 39 killed; L4: 20 killed, 3 survives) |
 
@@ -35,8 +35,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 |---|---|---|---|---|---|---|---|---|---|
 | AquaLine | 1 | `aql17` | bf6bae5 | 3501e4cff457 | 1 of 1 | 0 of 0 | 0 of 79 | 0 | 0 |
 | AquaLine | 2 | `aql17-l2` | bf6bae5 | 66245b6667db | 0 of 0 | 0 of 0 | 0 of 79 | 0 | 0 |
-| VoltChain | 1 | `bms12-l1` | unknown | none | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
-| VoltChain | 2 | `bms12` | unknown | none | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
+| VoltChain | 2 | `bms12b` | unknown | 33cdf9acaa67 | 1 of 1 | 0 of 0 | 0 of 57 | 0 | 0 |
 | GhostTag | 3 | `gt22` | 64a4110 | a3fa97bf66a3 | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
 | HALO | 1 | `hc16-l1` | 8d7da6b | df03a6d350da | 0 of 0 | 0 of 0 | 0 of 0 | 0 | 0 |
 | HALO | 2 | `hc16-l2` | 8d7da6b | b373529b5468 | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
@@ -44,12 +43,15 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | PressGuard | 2 | `ps12-l2` | 821fe6a | 83432ad971da | 0 of 0 | 0 of 0 | 0 of 68 | 0 | 0 |
 | PressGuard | 3 | `ps12-l3` | 821fe6a | 12527b19747e | 0 of 0 | 0 of 0 | 0 of 0 | 0 | 0 |
 | PressGuard | 4 | `ps12-l4` | 821fe6a | 866ac0f026dc | 0 of 0 | 0 of 0 | 0 of 0 | 0 | 0 |
-| UnderDeck | - | no tag named yet | | | | | | | |
-| QuakeNet | - | `qn09` | unknown | b8fc8326d847 | 0 of 0 | 0 of 0 | 0 of 50 | 0 | 0 |
+| UnderDeck | 1 | `o8-l1` | bd21757 | 7d368431a5c1 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
+| UnderDeck | 2 | `o8-l2` | bd21757 | c3a5d7eaa207 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
+| UnderDeck | 3 | `o8-l3` | bd21757 | e0945ad64865 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
+| QuakeNet | 1 | `qn10` | 5fcfda0 | 3ecc6c5d001b | 0 of 0 | 0 of 0 | 0 of 50 | 0 | 0 |
+| QuakeNet | 2 | `qn10-l2` | 5fcfda0 | ad4343cba80c | 0 of 0 | 0 of 0 | 0 of 37 | 0 | 0 |
 | SkyPatch | - | no tag named yet | | | | | | | |
 | VanGate | - | no tag named yet | | | | | | | |
-| YubiKey | 3 | `yk14` | fef58c4 | 31ab7002fbe9 | 1 of 1 | 1 of 1 | 0 of 39 | 0 | 0 |
-| YubiKey | 4 | `yk14-l4` | fef58c4 | 8721899090c2 | 1 of 1 | 1 of 1 | 0 of 23 | 0 | 0 |
+| YubiKey | 3 | `yk15` | 6226191 | e0fe037e884b | 0 of 0 | 0 of 0 | 0 of 39 | 0 | 0 |
+| YubiKey | 4 | `yk15-l4` | 6226191 | ba821518906c | 0 of 0 | 0 of 0 | 0 of 23 | 0 | 0 |
 
 ## Task size per file
 
@@ -71,7 +73,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 1 | firmware with src/fusion.c, src/health.c given | 137 | `src/control.c` 137 |
 | UnderDeck | 2 | firmware with src/control.c, src/fusion.c given | 59 | `src/health.c` 59 |
 | UnderDeck | 3 | firmware with src/control.c, src/health.c given | 180 | `src/fusion.c` 180 |
-| QuakeNet | - | firmware | 173 | `src/quakenet.c` 128, `src/main.c` 45 |
+| QuakeNet | 1 | firmware | 173 | `src/quakenet.c` 128, `src/main.c` 45 (its reference is the starter of level 2, whose open stubs count too) |
+| QuakeNet | 2 | reference/station | 136 | `src/quakenet.c` 68, `include/quakenet2.h` 42, `src/main.c` 26 |
 | SkyPatch | - | none | n/a |  (no reference tree shares a file name with firmware/: no starter for this task yet) |
 | VanGate | 1 | firmware-l1 | 139 | `src/gw_cluster.c` 67, `src/gw_e2e.c` 31, `src/gw_doors.c` 16, `src/main.c` 14, `src/gw_uds.c` 11 |
 | VanGate | 2 | firmware | 875 | `src/main.c` 369, `src/gw_uds.c` 204, `src/gw_isotp.c` 179, `src/gw_cluster.c` 77, `src/gw_e2e.c` 31, `src/gw_doors.c` 15 |
@@ -89,7 +92,7 @@ baseline is given per level).
 - HALO: **build**, **run-completes**, **boot**, hk-deadline, hk-latency, **hk-consistent**, **meteo-fresh**, **science**, uplink, dump-log, no-safe-mode, **trace**
 - PressGuard: native-suite, boot-ready, production, curtain-stop, curtain-share, mute-and-return, two-hand, estop-reset, **hmi-no-motion**, comm-detect, comm-classify, comm-benign, input-discrepancy, valve-monitor, channel-loss, **run-completes**
 - UnderDeck: **trusted-inputs**, **build**, native-tests, **run-completes**, **arm-discipline**, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, baro-fault, failsafe-landing, loop-timing, **actuator-smoothness**
-- QuakeNet: native-tests, build, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
+- QuakeNet: native-tests, **build**, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
 - SkyPatch: not declared
 - VanGate: **build**, native-tests, cluster-period, signal-packing, door-routing, e2e-drop, timeout, firewall, uds-session, uds-read, uds-security, uds-timing, no-flood
 - YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy
@@ -139,12 +142,12 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
 | AquaLine | `aql15` | `aql17`, `aql17-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql16` | `r1`, `r2` |
-| VoltChain | `bms09k` | `bms12-l1`, `bms12` | `bms09k` | `bms07`, `bms09i` | none |
+| VoltChain | `bms09k` | `bms12b` | `bms09k` | `bms07`, `bms09i` | none |
 | GhostTag | `gt20` | `gt22` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt22` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc16-l1`, `hc16-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps12-l1`, `ps12-l2`, `ps12-l3`, `ps12-l4` | `ps10` | `ps07` | none |
-| UnderDeck | `qd05` | none | `qd05` | `qd05`, `qd06` | none |
-| QuakeNet | `qn07` | `qn09` | `qn06`, `qn07` | none | none |
+| UnderDeck | `qd05` | `o8-l1`, `o8-l2`, `o8-l3` | `qd05` | `qd05`, `qd06` | none |
+| QuakeNet | `qn07` | `qn10`, `qn10-l2` | `qn06`, `qn07` | none | none |
 | SkyPatch | none | none | none | none | none |
 | VanGate | none | none | none | `vg04-l1`, `vg04-l2` | none |
-| YubiKey | `yk12` | `yk14`, `yk14-l4` | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
+| YubiKey | `yk12` | `yk15`, `yk15-l4` | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
