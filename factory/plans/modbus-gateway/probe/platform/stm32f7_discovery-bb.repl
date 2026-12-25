@@ -1,0 +1,8 @@
+using "/opt/renode/platforms/cpus/stm32f746.repl"
+
+phy: Network.EthernetPhysicalLayer @ ethernet 0
+    BasicStatus: 0x62A4
+    Id1: 0x0007
+    Id2: 0xC0F1
+    AutoNegotiationAdvertisement: 0x01E1
+    AutoNegotiationLinkPartnerBasePageAbility: 0x01E1
