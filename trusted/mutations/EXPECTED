@@ -26,7 +26,8 @@ boot_late: always=boot sometimes=-
 meteo_slow: always=meteo-fresh sometimes=-
 meteo_old_values: always=meteo-fresh sometimes=-
 meteo_3pa: always=meteo-fresh sometimes=-
-raw_science: always=science sometimes=hk-deadline,hk-latency,uplink note=hc12-matrix saw them; each reply is twice as long
+raw_science: always=science sometimes=hk-deadline,hk-latency,uplink note=hc12-matrix saw them; 25 Dec: hc21 failed run-completes, the run ended before a bus controller 0.16 s behind; since hc22 it lasts 10.6 s
+science_fixed_k8: pass note=no search for the best k, at most 57 % of raw: the longest replies the statement allows
 science_fixed_k9: always=science sometimes=-
 science_one_sample: always=science sometimes=-
 science_twice: always=science sometimes=-
@@ -89,7 +90,8 @@ meteo_slow: always=meteo-fresh sometimes=-
 meteo_old_values: always=meteo-fresh sometimes=-
 meteo_3pa: always=meteo-fresh sometimes=-
 # Science.
-raw_science: always=science sometimes=hk-deadline,hk-latency,uplink note=hc12-matrix saw them; each reply is twice as long
+raw_science: always=science sometimes=hk-deadline,hk-latency,uplink note=hc12-matrix saw them; 25 Dec: hc21 failed run-completes, the run ended before a bus controller 0.16 s behind; since hc22 it lasts 10.6 s
+science_fixed_k8: pass note=no search for the best k, at most 57 % of raw: the longest replies the statement allows
 science_fixed_k9: always=science sometimes=-
 science_one_sample: always=science sometimes=-
 science_twice: always=science sometimes=-
