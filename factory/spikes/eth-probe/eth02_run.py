@@ -19,11 +19,39 @@ PLATFORM = "/work/p/platform/stm32f7_discovery-bb.repl"
 def meter(path):
     """Monitor command: append Renode's process CPU seconds, one line per call."""
     code = (
-        f"import System; f = open('{path}', 'a'); "
-        "f.write(str(System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds) + chr(10)); "
+        f"import System; p = System.Diagnostics.Process.GetCurrentProcess(); f = open('{path}', 'a'); "
+        "f.write(str(p.TotalProcessorTime.TotalSeconds) + ' ' + str(p.PeakWorkingSet64) + chr(10)); "
         "f.close()"
     )
     return f'python "{code}"'
+
+
+CAPTURE = """from Antmicro.Renode.Core import EmulationManager
+
+emulation = EmulationManager.Instance.CurrentEmulation
+switches = [e for e in emulation.ExternalsManager.Externals if e.GetType().Name == "Switch"]
+log = open("{log}", "w")
+log.write("# switch members: " + " ".join(n for n in dir(switches[0]) if not n.startswith("_")) + chr(10))
+
+
+def on_frame(*args):
+    frame = args[-1]
+    data = frame.Bytes if hasattr(frame, "Bytes") else frame
+    now = emulation.MasterTimeSource.ElapsedVirtualTime
+    log.write("%s len=%d %s" % (now, len(data), "".join("%02x" % b for b in data)) + chr(10))
+    log.flush()
+
+
+for switch in switches:
+    try:
+        switch.FrameTransmitted += on_frame
+        log.write("# hooked FrameTransmitted" + chr(10))
+    except Exception as error:
+        log.write("# FrameTransmitted failed: %s" % error + chr(10))
+        switch.FrameProcessed += on_frame
+        log.write("# hooked FrameProcessed" + chr(10))
+log.flush()
+"""
 
 
 def main():
@@ -39,6 +67,9 @@ def main():
     ap.add_argument("--trace", default="", help="machine whose ethernet accesses are logged")
     ap.add_argument("--trace-from", type=int, default=0, help="first traced slice")
     ap.add_argument("--trace-slices", type=int, default=1)
+    ap.add_argument("--capture", action="store_true", help="write every frame the switch sees to frames.txt")
+    ap.add_argument("--disturb-slice", type=int, default=-1, help="disconnect the client before this slice")
+    ap.add_argument("--disturb-slices", type=int, default=1)
     a = ap.parse_args()
     machines = a.machines.split(",")
     out = Path("/workspace/output") / a.name
@@ -54,6 +85,10 @@ def main():
     for m in machines:
         resc.mach_set(m)
         resc.raw("connector Connect sysbus.ethernet switch")
+    if a.capture:
+        hook = out / "capture.py"
+        hook.write_text(CAPTURE.replace("{log}", str(out / "frames.txt")))
+        resc.include(str(hook))
     resc.quantum(a.quantum)
     resc.serial_execution()
     resc.lift_realtime_hold()
@@ -63,6 +98,10 @@ def main():
             on = "true" if i == a.trace_from else "false"
             resc.mach_set(a.trace)
             resc.raw(f"sysbus LogPeripheralAccess sysbus.ethernet {on}")
+        if a.disturb_slice >= 0 and i in (a.disturb_slice, a.disturb_slice + a.disturb_slices):
+            verb = "Disconnect" if i == a.disturb_slice else "Connect"
+            resc.mach_set("client")
+            resc.raw(f"connector {verb} sysbus.ethernet switch")
         resc.run_for(a.slice)
         resc.raw(meter(out / "cpu.txt"))
     resc.finish()
@@ -77,8 +116,11 @@ def report(a, out, machines, info):
           f"wall_s={info['wall_seconds']} cpu_exceeded={info['cpu_exceeded']} timed_out={info['timed_out']} "
           f"output={info.get('output_exceeded', '')!r}")
     cpu = out / "cpu.txt"
-    rows = [float(l) for l in cpu.read_text().split()] if cpu.exists() else []
-    for i, (c0, c1) in enumerate(zip(rows, rows[1:])):
+    samples = [l.split() for l in cpu.read_text().splitlines()] if cpu.exists() else []
+    rows = [float(s[0]) for s in samples]
+    if samples:
+        print(f"RENODE_PEAK_RSS {a.name} mib={int(samples[-1][1]) / 2**20:.0f}")
+    for i, (c0, c1) in enumerate(zip(rows, rows[1:]) if a.slices <= 30 else []):
         print(f"SLICE {a.name} v_end={(i + 1) * a.slice:.3f} cpu_s={c1 - c0:.2f} "
               f"cpu_per_virtual_s={(c1 - c0) / a.slice:.1f}")
     if len(rows) > 1:
