@@ -966,12 +966,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     (contactor-under-load), `comms-loss` 0/0 after the last good data 290 of 700 ms;
     `audit/bms` fb63d20 pushed; gate (h) PASS on bms15, (m) PASS. Open: (g), (l) until the
     matrix ends.
-  - **Gate at 15:20**: only (g): YubiKey, GaraVoce, GridSync, PinVault. (g) and (l): AquaLine,
+  - **Gate at 15:15**: only (g): YubiKey, GaraVoce, GridSync, PinVault. (g) and (l): AquaLine,
     VoltChain, VanGate. HALO: (d), (g), (i). GhostTag: (g), (h), (l), (m at L1, L2). PressGuard:
     (g), (l), (m) and the rule 7 hole. QuakeNet: (c at L1), (g), (l), rule 7 holes. SkyPatch:
     (d), (g), (h), (l), (m). UnderDeck: (g), (h), (k) FAIL, (l), (m).
   - **Base image with labkit 1.6.1**: build started 15:16 (`~/lab-runs/base/build-kit161.sh`,
-    context `git archive` of hub cc57b0a's `factory/base` and `factory/kit/labkit`, tag
+    context `git archive` of hub 632da53's `factory/base` and `factory/kit/labkit`, tag
     `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`, then the kit self-test; log
     `~/lab-runs/base/build-kit161.log`). After it: one scenario reference run on an image
     built from it, before any scenario moves its next tag to it.
