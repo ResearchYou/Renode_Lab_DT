@@ -205,8 +205,8 @@ passes 23; the report shows your progress on the other 9.
 
 The last two need `STATE_IN_FLASH`; without it they say "not reached".
 
-The power stays on for 0.1 s (100 ms of simulated time) before each cut. The reference needs 5 ms
-of it. One power-up has up to 14 requests, so a delay loop of 7 ms per request is already too
+The power stays on for 0.2 s (200 ms of simulated time) before each cut. The reference needs 5 ms
+of it. One power-up has up to 14 requests, so you may wait 10 ms before each answer; 14 ms is too
 long. If your token has not answered by then, the host sends nothing more and the remaining
 requests fail with "no answer".
 

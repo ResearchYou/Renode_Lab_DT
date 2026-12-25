@@ -23,7 +23,9 @@ DESIGNS = sorted((ROOT / "tests" / "designs").glob("*.patch"))
 SEEDS = (1, 2, 4294967295)
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L4").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
-EXPECTED = {n: (e.always, e.sometimes) for n, e in TABLE.items() if e.always and e.always != {"run-completes"}}
+CLOCK = {"l4_waits_13ms", "l4_never_answers"}     # nor a clock
+EXPECTED = {n: (e.always, e.sometimes) for n, e in TABLE.items()
+            if e.always and e.always != {"run-completes"} and n not in CLOCK}
 
 
 def failed(firmware: Path, seed: int, *, arm: bool = True) -> set[str]:
@@ -54,8 +56,8 @@ def test_other_correct_designs_pass(patch, tmp_path):
 
 
 def test_every_mutant_has_an_expected_line():
-    assert set(TABLE) == {"l4_determinism"} | {p.stem for p in [*MUTATIONS.glob("l4_*.patch"), *DESIGNS]}
-    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done", "l4_determinism"} | {p.stem for p in DESIGNS}
+    assert set(TABLE) == {"l4_determinism", "l4_waits_10ms"} | {p.stem for p in [*MUTATIONS.glob("l4_*.patch"), *DESIGNS]}
+    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done", "l4_determinism", "l4_waits_10ms"} | CLOCK | {p.stem for p in DESIGNS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))

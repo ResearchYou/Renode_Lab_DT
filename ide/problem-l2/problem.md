@@ -163,8 +163,8 @@ passes 26; the report shows your progress on the other 6 and tells you if you br
 The starter passes `REPLAY_NO_TOUCH` only because it does not recognise that replay. With a ring and
 the old order of the checks it turns red.
 
-The session has 0.1 s (100 ms of simulated time). The reference needs a few milliseconds of it; a
-delay loop of 3 ms per request is already too long. If the token stops answering, the remaining
+The session has 0.4 s (400 ms of simulated time). The reference needs a few milliseconds of it. You
+may wait 10 ms before each of the 31 answers; 13 ms is too long. If the token stops answering, the remaining
 requests fail with "no answer".
 
 A run that ends as **void** was not judged because the platform failed. It does not count

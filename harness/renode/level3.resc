@@ -2,7 +2,7 @@
 #
 # A single STM32F4 Discovery board runs the token firmware. The MockUSBHIDHost peripheral at
 # 0x50000000 sends the requests of /tmp/yk-run/script.txt, which harness/token_script.py
-# writes for the run's seed. The power is cut twice, 0.1 s after each power-on; the
+# writes for the run's seed. The power is cut twice, 0.2 s after each power-on; the
 # host is quiet by then unless the token was too slow.
 
 include @/workspace/harness/renode/peripherals/MockUSBHIDHost.cs
@@ -35,21 +35,21 @@ sysbus.mockUsb LoadScript "/tmp/yk-run/script.txt"
 sysbus SetHookBeforePeripheralWrite sysbus.flash_controller "if offset >= 0x10 and offset < 0x14: f=open('/tmp/yk-run/flash_cr.log','a'); f.write(str(offset)+' '+str(value)+chr(10)); f.close()"
 
 echo "Starting STM32F4 mock HID security-token scenario..."
-emulation RunFor "00:00:00.100000"
+emulation RunFor "00:00:00.200000"
 echo "YK-FLASH-BEGIN 1"
 sysbus ReadBytes 0x08004000 16384
 echo "YK-FLASH-END 1"
 python "f=open('/tmp/yk-run/flash_cr.log','a'); f.write('mark 1'+chr(10)); f.close()"
 machine Reset
 
-emulation RunFor "00:00:00.100000"
+emulation RunFor "00:00:00.200000"
 echo "YK-FLASH-BEGIN 2"
 sysbus ReadBytes 0x08004000 16384
 echo "YK-FLASH-END 2"
 python "f=open('/tmp/yk-run/flash_cr.log','a'); f.write('mark 2'+chr(10)); f.close()"
 machine Reset
 
-emulation RunFor "00:00:00.100000"
+emulation RunFor "00:00:00.200000"
 echo "YK-FLASH-BEGIN 3"
 sysbus ReadBytes 0x08004000 16384
 echo "YK-FLASH-END 3"

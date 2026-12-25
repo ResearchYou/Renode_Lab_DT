@@ -39,6 +39,8 @@ prediction; only a run in Renode kills a mutant.
 | `error_seq_zero` | error answers do not copy the sequence number |
 | `info_caps_missing` | `GET_INFO` leaves out the second capability byte |
 | `busy_after_done` | answers everything, then erases in an endless loop: the simulation never reaches its end |
+| `never_answers` | polls the host and answers nothing: every request says "no answer", and the run completes |
+| `waits_15ms` | too slow by one request; `accepted/waits_10ms.patch` must pass |
 | `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
 
 ## The ARM-only mutants
@@ -53,7 +55,7 @@ pass everything on the twin without `--arm`, and a run must fail them.
 - Loading the last valid slot instead of the highest counter is equivalent in this level: the
   sector is compacted at boot and filled upwards, so the last valid record is the newest.
   `l4_last_valid_slot` is wrong in level 4.
-- Saving after the answer instead of before it is not caught: the host cuts the power 0.1 s after
+- Saving after the answer instead of before it is not caught: the host cuts the power 0.2 s after
   power-on, long after the answer. In level 4 it is `l4_answers_first`.
 
 ## Level 4
@@ -84,6 +86,7 @@ drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
 | `l4_full_at_seven` | the stale rule already holds with 7 pairs |
 | `l4_oldest_forgotten` | the oldest of the 8 pairs is not compared |
 | `l4_busy_after_done` | answers everything, then erases in an endless loop |
+| `l4_never_answers`, `l4_waits_13ms` | as in level 3: mute, and too slow by one request |
 
 ## Level 2
 

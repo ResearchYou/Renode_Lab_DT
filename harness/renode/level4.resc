@@ -25,6 +25,6 @@ runMacro $reset
 sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 sysbus.bench LoadScript "/tmp/yk-run/script.txt" "/tmp/yk-run/bench.log"
 
-emulation RunFor "00:00:01"
+emulation RunFor "00:00:02.500000"
 # run_lab.py adds the end marker and quit.
 sysbus.bench Finish

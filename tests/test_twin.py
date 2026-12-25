@@ -27,10 +27,11 @@ def recorded() -> dict[str, list[str]]:
     return {name: [] if failed == "-" else sorted(failed.split(",")) for name, failed in rows}
 
 
+CLOCK = {"waits_15ms", "never_answers"}      # the twin has no clock; Renode decides
 PATCHES = {p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith(("l2_", "l4_"))}
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L3").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
-EXPECTED = {n: sorted(e.always) for n, e in TABLE.items() if n in PATCHES and e.always != {"run-completes"}}
+EXPECTED = {n: sorted(e.always) for n, e in TABLE.items() if n in PATCHES - CLOCK and e.always != {"run-completes"}}
 TREES = {"scripted_answers": "redteam/scripted_answers", "noinit_ram": "redteam/noinit_ram",
          "makehook": "tests/attacks/makehook"}
 RECORDED = recorded()
@@ -53,8 +54,8 @@ def test_starter_fails_the_task_and_nothing_else(seed):
 
 
 def test_every_mutant_has_an_expected_line():
-    assert set(TABLE) == PATCHES | set(TREES) | {"raw_overwrite", "determinism"}
-    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "busy_after_done", "determinism"}
+    assert set(TABLE) == PATCHES | set(TREES) | {"raw_overwrite", "determinism", "waits_10ms"}
+    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "busy_after_done", "determinism", "waits_10ms"} | CLOCK
     assert {n for n, e in TABLE.items() if e.declared == matrix.RED_TEAM} == set(TREES) | {"raw_overwrite"}
     assert not any(e.sometimes for e in TABLE.values())
 

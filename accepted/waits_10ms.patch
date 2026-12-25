@@ -1,0 +1,29 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -514,6 +514,18 @@
+     uart_puts("\r\n");
+ }
+ 
++/* Busy wait; Renode executes 100 instructions per simulated microsecond. No effect in the native twin. */
++static void wait_ms(uint32_t ms)
++{
++#ifdef __thumb__
++    uint32_t left = ms * 50000U;
++
++    __asm volatile("1: subs %0, %0, #1\n   bne 1b" : "+l"(left) : : "cc");
++#else
++    (void)ms;
++#endif
++}
++
+ static void process_report(void)
+ {
+     uint8_t request_bytes[TOKEN_REPORT_SIZE];
+@@ -521,6 +533,7 @@
+     token_request_t *req = (token_request_t *)request_bytes;
+     uint32_t status = MOCK_STATUS;
+ 
++    wait_ms(10U);
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+ 
