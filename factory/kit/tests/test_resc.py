@@ -54,6 +54,30 @@ def test_builder_emits_hub_and_run_commands_in_order(tmp_path: Path) -> None:
     assert script.text().endswith("\n")
 
 
+def test_realtime_hold_stays_unless_the_generator_lifts_it() -> None:
+    script = Resc().mach_create("a").quantum(0.0001).serial_execution().run_for(1)
+    assert "AdvanceImmediately" not in script.text()
+
+
+def test_lifting_the_realtime_hold_emits_one_line_before_the_run() -> None:
+    script = Resc().mach_create("a").mach_create("b").serial_execution().lift_realtime_hold().run_for(1)
+    assert script.text().splitlines() == [
+        'mach create "a"',
+        'mach create "b"',
+        "emulation SetGlobalSerialExecution true",
+        "emulation SetGlobalAdvanceImmediately true",
+        'emulation RunFor "00:00:01.000000"',
+    ]
+
+
+def test_a_machine_created_after_the_hold_was_lifted_needs_a_second_call() -> None:
+    script = Resc().mach_create("a").lift_realtime_hold().run_for(1).mach_create("replay")
+    with pytest.raises(ValueError, match="created after lift_realtime_hold"):
+        script.run_for(1)
+    script.lift_realtime_hold().run_for(1)
+    assert script.text().count("SetGlobalAdvanceImmediately true") == 2
+
+
 def test_run_renode_returns_exit_code(tmp_path: Path) -> None:
     renode = fake_renode(tmp_path, 'echo "args: $*"\nexit 3\n')
     resc = tmp_path / "run.resc"

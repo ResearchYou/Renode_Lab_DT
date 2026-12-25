@@ -102,6 +102,9 @@ reset, so there a software or watchdog reset loses the RAM too, which hardware d
 user, `labkit.hostjudge` judges a host suite from outside its process: see
 [SANDBOX.md](SANDBOX.md).
 
+**Run time.** How Renode must be started to need one CPU instead of two, and who may lift its hold to
+real time (`Resc.lift_realtime_hold`): see [RUNTIME.md](RUNTIME.md).
+
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
 ([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that
