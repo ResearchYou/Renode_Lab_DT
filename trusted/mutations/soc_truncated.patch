@@ -1,0 +1,7 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -91,3 +91,3 @@
+ {
+-    uint32_t value = ((uint32_t)soc_x2 + 1u) / 2u;
++    uint32_t value = (uint32_t)soc_x2 / 2u;
+ 

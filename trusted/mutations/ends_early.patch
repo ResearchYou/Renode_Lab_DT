@@ -1,0 +1,10 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -386,2 +386,7 @@
+         now = now_us();
++        if (now > MS(10000)) {
++            (void)irq_lock();
++            for (;;) {
++            }
++        }
+         while (next300 <= now) {

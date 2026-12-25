@@ -1,0 +1,8 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -414,2 +414,5 @@
+             send_door_frame(0u);
++            struct can_frame extra = {.id = 0x211u, .dlc = 8u, .flags = 0u};
++
++            (void)enqueue_frame(0u, &extra, 0u);
+             next210 += MS(100);

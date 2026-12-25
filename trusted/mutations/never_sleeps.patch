@@ -1,0 +1,8 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -75,4 +75,3 @@
+ {
+-    if (now_us() < due) {
+-        k_sleep(K_TIMEOUT_ABS_US(due));
++    while (now_us() < due) {
+     }

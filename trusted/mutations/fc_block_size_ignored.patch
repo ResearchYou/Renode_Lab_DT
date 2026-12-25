@@ -1,0 +1,7 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -204,3 +204,3 @@
+     }
+-    tx->block_size = data[1];
++    tx->block_size = 0u;
+     tx->stmin = data[2];

@@ -1,0 +1,7 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -219,3 +219,3 @@
+             if (changed) {
+-                send_door_frame(0u);
++                send_door_frame(22u);
+             }

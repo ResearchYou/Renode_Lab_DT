@@ -1,0 +1,7 @@
+--- a/src/gw_uds.c
++++ b/src/gw_uds.c
+@@ -196,3 +196,3 @@
+                 uds->delay_active = true;
+-                uds->delay_end_us = now_us + GW_UDS_SECURITY_DELAY_US;
++                uds->delay_end_us = now_us + GW_UDS_SECURITY_DELAY_US + 300000u;
+                 *resp_len = make_nrc(resp, sid, GW_UDS_NRC_EXCEEDED_ATTEMPTS);

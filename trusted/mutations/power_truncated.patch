@@ -1,0 +1,10 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -111,5 +111,5 @@
+     if (product >= 0) {
+-        kw = (product + 50000) / 100000;
++        kw = product / 100000;
+     } else {
+-        kw = -((-product + 50000) / 100000);
++        kw = -(-product / 100000);
+     }

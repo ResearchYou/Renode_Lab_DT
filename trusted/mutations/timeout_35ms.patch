@@ -1,0 +1,7 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -23,3 +23,3 @@
+                 (now_us > cluster->last_101_us &&
+-                 (now_us - cluster->last_101_us) > GW_101_TIMEOUT_US);
++                 (now_us - cluster->last_101_us) > GW_101_TIMEOUT_US + 5000u);
+     if (timed_out) {

@@ -1,0 +1,6 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -276,2 +276,3 @@
+         collect_drops(drops);
++        memset(&drops[6], 0, 6u * sizeof(drops[0]));
+         if (!gw_uds_handle(&uds, now_us(), req.data, req.len, drops, resp, sizeof(resp),

@@ -1,0 +1,7 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -101,3 +101,3 @@
+ {
+-    return soc_x2 < 20u ? 1u : 0u;
++    return soc_x2 <= 20u ? 1u : 0u;
+ }

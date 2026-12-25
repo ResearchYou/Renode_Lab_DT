@@ -1,0 +1,7 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -362,3 +362,3 @@
+     uint64_t next_log = MS(1000);
+-    const uint64_t period300 = MS(50);
++    const uint64_t period300 = MS(56);
+ 

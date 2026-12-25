@@ -1,0 +1,10 @@
+--- a/src/gw_doors.c
++++ b/src/gw_doors.c
+@@ -22,3 +22,7 @@
+     }
++#if defined(__arm__)
++    state->doors = doors & 0x07u;
++#else
+     state->doors = doors;
++#endif
+     return true;
