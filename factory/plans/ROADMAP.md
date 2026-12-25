@@ -15,6 +15,13 @@
 > (`audit/underdeck`), GridSync (`gridsync/scenario`), PinVault (`pinvault/scenario`), GaraVoce
 > (`garavoce/scenario`). CarpatSat (row 6) is at `spike`: accepted, `carpatsat/spike/`,
 > recovery after a power cut 60 to 65 ms and 695 to 705 ms, RAM destroyed.
+>
+> **25 Dec 07:15.** Nearest to a persona round: VanGate (`audit/vangate`, three levels, nine gate
+> items green, matrix running), YubiKey (`yk17`, every row rerunning, goal: only the persona item
+> open), GaraVoce (level 1 complete with a two-seed matrix, level 2 in build). PinVault level 1
+> runs on the cluster with part of its matrix. SkyPatch has an owner lane since 06:40
+> (`audit/skypatch`). CarpatSat build step 2 (trusted side) is with a DeepSeek worker on
+> `carpatsat/scenario`. Current tags per scenario: `STATUS.md`, wave 4 table.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
