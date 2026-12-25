@@ -46,3 +46,6 @@ Differences from the prediction's design (made before the flights, after the fir
 in 20000 candidates): shares are w1 0..0.55 (arcsine), w2 0..0.2, w3 the rest, spread rule 2.4, the P's
 band-passed strength held at level 1's, and a rule that 0.7 and 1.0 Hz corners pass every station.
 Pd per 0.1 mg: 2.6 to 10.9 um (50 draws, tests/margins/sweep_l2.py's stations()).
+Found after H3 was pushed (simulation, before any cluster row): the mutant peak-from-trigger passed
+2 of 8 draws (seeds 3 and 5): with drawn shares the late window often holds the P's largest value too.
+draw_run.py now takes a run only if at one station the late window is off by a quarter. 8 of 8 fail.

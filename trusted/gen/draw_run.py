@@ -94,6 +94,9 @@ PD_FACTOR = 1.5     # check_core.py's limit
 # PD_FACTOR ** 2 = 2.25, so that no constant times the peak is right at every station of a run.
 PD_SPREAD = 2.4
 NEAR_CORNER_HZ, NEAR_PD_FACTOR = 0.3, 1.6
+# Level 2: at one station at least the largest of the second that ends with the confirmation differs from
+# the peak of the second after the pick by this factor, so that the wrong window shows.
+LATE_PEAK_FACTOR = 1.25
 RIGHT_CORNERS_HZ = (0.7, 1.0)  # also right: every station of a run is within PD_FACTOR with these, too
 F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
 F7_NACKS = (1, 2, 3)  # copies of S3's PICK left unacknowledged: S3 can not know how many it sends
@@ -179,6 +182,16 @@ def pd_per_peak(station: int, z_ug: list[int], pd_um: float) -> float:
     z = z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]
     pick = replay.specified_pick(replay.ratios_for_samples_ug(z), replay.CONFIRM_L2)
     return pd_um / (10.0 * replay.peak(replay.band_passed_mg(z), pick, replay.PEAK_SAMPLES))
+
+
+def late_peak(station: int, z_ug: list[int]) -> float:
+    """The largest of the last second before the detector confirms, as a part of the PICK's peak."""
+    z = z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]
+    y = replay.band_passed_mg(z)
+    pick = replay.specified_pick(replay.ratios_of(y), replay.CONFIRM_L2)
+    confirmed = pick + replay.QN_STA_GROUP_DELAY_SAMPLES + replay.CONFIRM_L2
+    return (replay.peak(y, confirmed - replay.PEAK_SAMPLES, replay.PEAK_SAMPLES)
+            / replay.peak(y, pick, replay.PEAK_SAMPLES))
 
 
 def judge_station_l2(station: int, z_ug: list[int], p_s: float, pd_um: float,
@@ -277,6 +290,9 @@ def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, 
     ratios = [pd_per_peak(*station) for station in passed]
     if max(ratios) < PD_SPREAD * min(ratios):
         return "spectrum", errors, shut
+    late = [late_peak(station, z) for station, z, _pd in passed]
+    if 1.0 / LATE_PEAK_FACTOR < min(late) and max(late) < LATE_PEAK_FACTOR:
+        return "window", errors, shut
     return ("quiet" if shut < MIN_KNOCK else "" if near else "near"), errors, shut
 
 

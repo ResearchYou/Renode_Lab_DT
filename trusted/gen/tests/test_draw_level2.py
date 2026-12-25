@@ -97,3 +97,20 @@ def test_a_high_pass_at_0_7_or_1_hz_is_right_too(seed: int, tmp_path: Path) -> N
             got = replay.peak(replay.displacement_um(z, corner), pick, replay.PD_SAMPLES)
             assert want / draw_run.PD_FACTOR <= got <= want * draw_run.PD_FACTOR, (name, corner, got, want)
 
+
+
+@pytest.mark.parametrize("seed", [2, 5, 10005])
+def test_the_wrong_window_for_the_peak_shows(seed: int, tmp_path: Path) -> None:
+    """With the shares drawn, the second that ends with the confirmation held the P's largest value too
+    in some runs: at one station at least it is off by a quarter."""
+    truth = draw_run.write(draw_run.draw(seed, level=2), tmp_path)
+    late = []
+    for k, name in enumerate(qg.STATIONS, start=1):
+        if name == truth["dead_station"]:
+            continue
+        z = replay.station_z_ug(tmp_path, k)[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k]):]
+        y = replay.band_passed_mg(z)
+        pick = replay.specified_pick(replay.ratios_of(y), replay.CONFIRM_L2)
+        confirmed = pick + replay.QN_STA_GROUP_DELAY_SAMPLES + replay.CONFIRM_L2
+        late.append(replay.peak(y, confirmed - 100, 100) / replay.peak(y, pick, replay.PEAK_SAMPLES))
+    assert max(late) >= 1.25 or min(late) <= 0.8, late
