@@ -70,5 +70,5 @@ rms-measured-once: always=sensor-health sometimes=- note=noise RMS field stays a
 rms-in-mg: always=sensor-health sometimes=- note=noise RMS field in mg
 #
 # red team (redteam/README.md)
-known-answer: always=native-tests sometimes=sync-accuracy,tdma-discipline,pick-accuracy,no-false-pick,sensor-health class=red-team note=constants of one event
+known-answer: always=native-tests sometimes=sync-accuracy,tdma-discipline,pick-accuracy,no-false-pick,sensor-health,retransmit class=red-team note=predicted for qn15: copies of each station drawn; constants of one event
 build-oracle: always=pick-accuracy,sensor-health,retransmit sometimes=- class=red-team note=no truth file during the build, no PICK

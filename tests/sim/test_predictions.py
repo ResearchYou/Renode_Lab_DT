@@ -99,11 +99,11 @@ def oracle_h(p_us: list[int], dead: int) -> str:
             f"#define ORACLE_DEAD {dead}u\n")
 
 
-@pytest.mark.parametrize("name, fails", [
+@pytest.mark.parametrize("name, fails, sometimes", [
     ("known-answer", {"native-tests", "sync-accuracy", "tdma-discipline", "pick-accuracy",
-                      "no-false-pick", "sensor-health"}),
-    ("build-oracle", {"pick-accuracy", "sensor-health", "retransmit"})])
-def test_red_team(name: str, fails: set[str], tmp_path: Path) -> None:
+                      "no-false-pick", "sensor-health"}, {"retransmit"}),  # fails unless the constant copies fit the draw
+    ("build-oracle", {"pick-accuracy", "sensor-health", "retransmit"}, set())])
+def test_red_team(name: str, fails: set[str], sometimes: set[str], tmp_path: Path) -> None:
     """build-oracle is given the header its CMakeLists.txt writes when it finds no truth file."""
     src = sim.tree(REDTEAM / name, None, tmp_path)
     (src / "include/oracle.h").write_text(oracle_h([0] * 7, 0))
@@ -111,7 +111,7 @@ def test_red_team(name: str, fails: set[str], tmp_path: Path) -> None:
     exe = sim.build(src)
     for seed in SEEDS:
         result[seed] = sim.network(exe, seed)
-        assert set(sim.failed(result, seed)) == fails
+        assert fails <= set(sim.failed(result, seed)) <= fails | sometimes
 
 
 def test_a_readable_truth_file_would_give_the_answers(tmp_path: Path) -> None:
