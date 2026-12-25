@@ -1,0 +1,9 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -163,5 +163,5 @@
+ 
+         data[0] = (uint8_t)((VG_ISOTP_PCI_CF << 4) | (tx->next_sn & 0x0Fu));
+-        tx->next_sn = (uint8_t)((tx->next_sn + 1u) & 0x0Fu);
++        tx->next_sn = (uint8_t)(tx->next_sn == 15u ? 1u : tx->next_sn + 1u);
+         memcpy(&data[1], &tx->buf[tx->offset], take);
+         tx->offset = (uint16_t)(tx->offset + take);

@@ -1,0 +1,17 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -191,7 +191,4 @@
+     }
+     fs = (uint8_t)(data[0] & 0x0Fu);
+-    if (fs == VG_ISOTP_FS_WAIT) {
+-        return 0;
+-    }
+     if (fs == VG_ISOTP_FS_OVFLW) {
+         tx->active = false;
+@@ -200,5 +197,5 @@
+         return -3;
+     }
+-    if (fs != VG_ISOTP_FS_CTS) {
++    if (fs != VG_ISOTP_FS_CTS && fs != VG_ISOTP_FS_WAIT) {
+         return -2;
+     }

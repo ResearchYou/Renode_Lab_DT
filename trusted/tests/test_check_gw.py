@@ -2,8 +2,10 @@
 import re
 
 import check_gw
+import host_matrix
 import host_twin
 import pytest
+import yaml
 
 
 def failed(directory, level=None):
@@ -97,3 +99,43 @@ def test_missing_fault_lines_are_no_verdict(shift):
     edit(shift / "n0.log", lambda line: None if "FAULT" in line else line)
     with pytest.raises(ValueError):
         check_gw.check(shift)
+
+
+def exchange(directory, request):
+    logs = check_gw.load_logs(directory)
+    found = [ex for ex in check_gw.build_uds_transcript(check_gw.parse_uds_frames(logs)) if ex["req"] == request]
+    return [ex for ex in found if ex["fcs"]]
+
+
+@pytest.mark.parametrize("seed", [11, 101, 202, 4000000007])
+def test_the_edges_are_in_every_shift(shifts, seed):
+    """Values beyond the fields of 0x300, WAIT, OVERFLOW, 100 us steps of STmin and a sequence number after 15."""
+    directory = shifts(3, seed=seed)
+    logs = check_gw.load_logs(directory)
+    timeline = check_gw.Timeline(logs, check_gw.run_end_us(logs))
+    states = timeline.states
+    assert {127, -127} <= {state["pack_power_kw"] for state in states}
+    assert 127 in {state["soc_pct"] for state in states} and 4095 in {state["disp_speed_x10"] for state in states}
+    long, = exchange(directory, b"\x22\xd0\x02")
+    assert [status for *_, status in long["fcs"]] == [check_gw.FS_WAIT, 0] and 700 <= long["fcs"][1][2] <= 900
+    assert len(long["cf_times"]) == 16
+    given_up = [ex for ex in exchange(directory, b"\x22\xd0\x01") if ex["fcs"][-1][3] == check_gw.FS_OVERFLOW]
+    assert len(given_up) == 1 and not given_up[0]["cf_times"]
+
+
+@pytest.mark.parametrize("name", ["speed_not_clipped", "soc_not_clipped", "power_not_clipped", "isotp_number_15_to_1",
+                                  "isotp_wait_goes_on", "isotp_overflow_goes_on", "isotp_stmin_us_ignored", "edges_forged"])
+def test_every_edge_is_judged_in_the_run(tmp_path, name):
+    assert host_matrix.mutate(3, host_matrix.sources()[name], tmp_path / "tree")
+    wrong = failed(host_twin.simulate(tmp_path / "tree", tmp_path / "logs", 11, 3))
+    assert wrong == ({"signal-packing", "uds-read"} if name == "edges_forged" else
+                     {"signal-packing"} if name.endswith("clipped") else {"uds-read"})
+
+
+def test_the_evidence_files_say_the_same_twice(shifts, tmp_path):
+    """scenario.yaml evidence_files: written by the trusted side in virtual time."""
+    names = yaml.safe_load((host_twin.TRUSTED.parent / "scenario.yaml").read_text())["evidence_files"]
+    again = host_twin.simulate(host_twin.TRUSTED.parent / host_matrix.TREES[3], tmp_path / "logs", 11, 3)
+    for name in names:
+        file = name.removeprefix("logs/")
+        assert (shifts(3) / file).read_bytes() == (again / file).read_bytes() != b""

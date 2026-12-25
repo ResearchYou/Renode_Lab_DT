@@ -202,4 +202,9 @@ void vg_plan_init(uint32_t seed)
             vg_packi_table[i].packi_x10 = (int16_t)(vg_packi_table[i].packi_x10 + (int)draw(100u));
         }
     }
+    /* Drawn last: the rest of a shift stays what its seed gave before F14 existed. */
+    vg_plan.f14_start_ms = 27100u + 100u * draw(3u);
+    vg_plan.f14_speed_x100 = (uint16_t)(45000u + draw(20000u));
+    vg_plan.f14_packi_x10 = (int16_t)(4500 + (int)draw(3500u));
+    vg_plan.fc_stmin_us = (uint8_t)(0xF7u + draw(3u));
 }

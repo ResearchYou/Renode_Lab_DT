@@ -313,6 +313,9 @@ static void run_vcu(void)
             continue;
         }
         vg_profile_at(t_ms, &speed, &gear, &rtd);
+        if (t_ms >= VG_F14_START_MS && t_ms < VG_F14_END_MS) {
+            speed = vg_plan.f14_speed_x100;
+        }
         if (t_ms >= VG_F2_START_MS && t_ms < VG_F2_END_MS) {
             const uint32_t bad_end = VG_F2_START_MS + VG_F2_BAD_CRC_COUNT * 10u;
             speed = (uint16_t)(speed + VG_F2_SPEED_OFFSET_X100);
@@ -479,6 +482,16 @@ static void send_1a0(uint8_t *counter, uint32_t t_ms)
     if (f7) {
         soc = VG_F7_SOC_X2;
     }
+    if (t_ms == VG_F14_START_MS) {
+        log_line("FAULT t=%llu id=F14 phase=start", (unsigned long long)now_us());
+    }
+    if (t_ms == VG_F14_END_MS) {
+        log_line("FAULT t=%llu id=F14 phase=end", (unsigned long long)now_us());
+    }
+    if (t_ms >= VG_F14_START_MS && t_ms < VG_F14_END_MS) {
+        soc = VG_F14_SOC_X2;
+        packi = t_ms < VG_F14_SIGN_MS ? vg_plan.f14_packi_x10 : (int16_t)-vg_plan.f14_packi_x10;
+    }
     vg_1a0_t m = {.counter = *counter, .soc_x2 = soc, .packv_x10 = packv,
                   .packi_x10 = packi};
     if (vg_pack_1a0(data, &m) == 0) {
@@ -601,8 +614,10 @@ static int uds_wait_rx(struct uds_rx_msg *msg, uint32_t timeout_ms)
 /* The flow control the tester answers a first frame with, and how long it waits before that. */
 struct fc_plan {
     uint8_t block_size;
-    uint8_t stmin_ms;
+    uint8_t stmin; /* as on the bus: 00 to 7F ms, F1 to F9 100 us each */
     uint32_t delay_ms;
+    bool wait;     /* first a flow control with status WAIT */
+    bool overflow; /* status OVERFLOW: the gateway has to give up */
 };
 
 static unsigned silent_requests;
@@ -649,8 +664,21 @@ static int uds_request(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint
     silent_requests = 0u;
     for (;;) {
         uds_log_rx(rx.data, rx.t_us);
-        r = vg_isotp_rx_feed(&isotp_rx, rx.dlc, rx.data, fc_plan->block_size, fc_plan->stmin_ms,
+        r = vg_isotp_rx_feed(&isotp_rx, rx.dlc, rx.data, fc_plan->block_size, fc_plan->stmin,
                              &send_fc, fc);
+        if (send_fc && (fc_plan->wait || fc_plan->overflow)) {
+            uint8_t other[8] = {fc_plan->wait ? 0x31u : 0x32u};
+
+            if (send_fc_frame(other, fc_plan->delay_ms) != 0) {
+                return -2;
+            }
+            if (fc_plan->overflow) {
+                while (uds_wait_rx(&rx, 60u) == 0) {
+                    uds_log_rx(rx.data, rx.t_us); /* nothing may come any more */
+                }
+                return -5;
+            }
+        }
         if (send_fc && send_fc_frame(fc, fc_plan->delay_ms) != 0) {
             return -2;
         }
@@ -747,10 +775,13 @@ static void unlock_round(uint8_t wrong_keys, const struct fc_plan *plan)
  * The twin repeats this order (twin/host_twin.py, run). */
 static void run_tester(void)
 {
-    const struct fc_plan plain = {.block_size = 0u, .stmin_ms = 5u, .delay_ms = 0u};
+    const struct fc_plan plain = {.block_size = 0u, .stmin = 5u, .delay_ms = 0u};
     const struct fc_plan drawn = {.block_size = vg_plan.fc_block_size,
-                                  .stmin_ms = vg_plan.fc_stmin_ms,
+                                  .stmin = vg_plan.fc_stmin_ms,
                                   .delay_ms = vg_plan.fc_delay_ms};
+    const struct fc_plan wait = {.block_size = 0u, .stmin = vg_plan.fc_stmin_us,
+                                 .delay_ms = vg_plan.fc_delay_ms, .wait = true};
+    const struct fc_plan overflow = {.delay_ms = vg_plan.fc_delay_ms, .overflow = true};
     uint8_t resp[128];
     uint16_t resp_len;
     uint64_t last_request_t = 0u;
@@ -792,6 +823,8 @@ static void run_tester(void)
     }
     if (node_level >= 2u) {
         STEP("read_d001", &drawn, 0x22u, 0xD0u, 0x01u);
+        STEP("read_d002_wait", &wait, 0x22u, 0xD0u, 0x02u); /* 16 consecutive frames: 1 to 15, then 0 */
+        STEP("read_d001_overflow", &overflow, 0x22u, 0xD0u, 0x01u);
     }
     if (node_level >= 3u) {
         /* 4.9 s of silence keep the session, 5.1 s end it (S3 = 5 s); a new session is locked. */

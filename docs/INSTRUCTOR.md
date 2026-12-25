@@ -53,11 +53,10 @@ One of 15 checks rests on something the participant's code can write: `native-te
 
 **What a forged `native-tests` gains:** its one point, and the shift runs. Every rule that the shift stimulates is still judged there: a
 starter with a forged suite fails 9 run checks at level 1, `uds-read` and `uds-timing` at level 2, `uds-session` and `uds-security` at
-level 3 (rows `starter` with `VG_FULL=1`). Only six edges are judged by the suite alone; a firmware wrong in all six passes every run check
-(12 of 12 shifts in the twin):
-
-- values out of range: `PackPower` beyond 127 kW, charge above 127 %, `DispSpeed` beyond 12 bits;
-- ISO-TP: sequence number 15 to 0, flow status WAIT and OVERFLOW, STmin `0xF1` to `0xF9`.
+level 3 (rows `starter` with `VG_FULL=1`). Until 25 December six edges were judged by the suite alone, and a firmware wrong in all six
+passed every run check: `PackPower` beyond 127 kW, charge above 127 %, `DispSpeed` beyond 12 bits, the ISO-TP number after 15, flow
+status WAIT and OVERFLOW, STmin `0xF1` to `0xF9`. Every shift now stimulates each of them (F14, `D002`, one OVERFLOW; docs/SCENARIO.md).
+The red-team row `edges_forged` is that firmware: right for the suite, wrong behind `__arm__`.
 
 ## Limits and margins
 

@@ -2,15 +2,15 @@
 
 A mutant is a patch in `trusted/mutations/`, applied to the reference of a level. `trusted/mutations/EXPECTED` says for
 every level which checks it fails: `always` at every shift, `sometimes` at some. A mutant counts as killed when a check of
-the **run** fails; `native-tests` alone does not count. `redteam/` holds two firmwares that attack the grader (redteam/README.md).
+the **run** fails; `native-tests` alone does not count. `redteam/` holds three firmwares that attack the grader (redteam/README.md).
 
 ## Counts (from EXPECTED; predictions, not run results)
 
 | Level | Mutants | Not applicable | Host suite is red | Host suite is green, only the run shows it | Predicted survivors | Red team |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 | 51 | 23 | 27 | 24 | 0 | 1 |
-| 2 | 57 | 17 | 29 | 28 | 0 | 1 |
-| 3 | 73 | 0 | 44 | 29 | 0 | 2 |
+| 1 | 54 | 27 | 30 | 24 | 0 | 2 |
+| 2 | 64 | 17 | 36 | 28 | 0 | 2 |
+| 3 | 80 | 0 | 51 | 29 | 0 | 3 |
 
 "Not applicable": the code that the patch changes belongs to a later level, or the level has nothing that depends on it.
 
@@ -27,6 +27,10 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds two fir
 | two good frames bring SpeedValid back | `recover_after_one`, `recover_after_three` | F1, F2, F10 |
 | counter step 1 or 2 | `step1_only`, `jump3`, `repeat_ok` | F2, F11a, F11b, F13 |
 | rounding | `speed_truncated_div`, `soc_truncated`, `power_truncated`, `power_half_up` | halves in every shift |
+| values beyond the field | `speed_not_clipped`, `soc_not_clipped`, `power_not_clipped` | F14, 600 ms |
+| number after 15 is 0 | `isotp_number_15_to_1` | `D002`, 16 consecutive frames |
+| flow status WAIT, OVERFLOW | `isotp_wait_goes_on`, `isotp_overflow_goes_on` | one of each |
+| STmin `F1` to `F9` | `isotp_stmin_us_ignored` | `F7` to `F9` before 16 frames |
 | charge under 10 % | `battlow_at_10_percent`, `battlow_on_rounded` | 10.0 % and 9.5 % |
 | door change in 20 ms | `doors_22ms_late`, `doors_30ms_late` | about 8 changes |
 | gap of `0x210` at most 150 ms | `doors_160ms` | the whole shift |
@@ -36,13 +40,14 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds two fir
 
 ## What the shift does not show
 
-- The wrap of the ISO-TP sequence number from 15 to 0: no answer of the tester is that long. The host suite sends 127 bytes.
 - Defects of `0x110` at level 1: nothing in `0x300` depends on it, and level 1 does not read the drop counters.
-- Values out of range, the flow states WAIT and OVERFLOW, STmin `0xF1` to `0xF9`: the host suite alone (docs/INSTRUCTOR.md).
+- STmin `0xF1` to `0xF6` and `0x80` to `0xF0`: the host suite alone; the shift draws `0xF7` to `0xF9` and 8 to 15 ms.
 - A full mailbox (`can_send` returns an error): the simulated controller never fills up.
 - Bus-off and error frames: the CAN model has none.
 
 ## Runs
+
+No mutant row has run on `vg09`, the first tag with F14, `D002` and OVERFLOW. What follows is `vg08`.
 
 On the images `vg08-l1`, `vg08-l2`, `vg08-l3` (25 December), seeds 101 and 202. Every row that ran does what EXPECTED says, after one correction:
 `never_sleeps` fails `run-completes` and not the checks predicted by reading, because it uses up the processor budget.

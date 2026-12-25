@@ -23,7 +23,7 @@ flowchart LR
 | `trusted/tools/gen_resc.py`, `check_gw.py` | the Renode script; the verdicts from the logs |
 | `trusted/native` | host suite: `driver.c` calls the participant's functions, `suite.py` has cases and expected values |
 | `trusted/twin` | a shift on the host without Renode; the mutant table; packs for `lab batch` |
-| `trusted/mutations`, `redteam` | mutants with EXPECTED; two attacks |
+| `trusted/mutations`, `redteam` | mutants with EXPECTED; three attacks |
 
 ## Faults of the shift
 
@@ -43,7 +43,11 @@ Starts are drawn within the ranges; `check_gw.py` reads the windows from the nod
 | F13 | 100 ms after F6 | `0x130` with DLC 7 and a CRC that fits a zero in the missing byte |
 | F7 | 22.0–22.4 | `0x1A0` with a bad CRC and 3 % charge |
 | F8 | 23.0–23.3 | `0x130` with a repeated counter and `BrakeFault` |
+| F14 | 27.1–27.3 | 600 ms with 450 to 650 km/h, charge 127.5 %, and 180 to 320 kW, first positive, then negative |
 | – | 24, 25, 26 | power of -(k + 0.5) kW; charge 10.0 %; charge 9.5 % and -180 A |
+
+From level 2 the tester also reads `D002` (115 pattern bytes, 16 consecutive frames) with flow status WAIT first and then
+an STmin of 700 to 900 µs, and answers one first frame with OVERFLOW and listens for 60 ms. Both come in every shift.
 
 ## Choices
 

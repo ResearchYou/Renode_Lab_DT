@@ -53,6 +53,8 @@ checks: # uds-security from level 3 on
   - uds-security
   - uds-timing
   - no-flood
+# Below output/: what the four trusted nodes and the taps in the CAN model wrote, in virtual time.
+evidence_files: [logs/n0.log, logs/n1.log, logs/n3.log, logs/n4.log, logs/gw_pt.log, logs/gw_body.log]
 # Every starter has a red host suite, so its shift does not run.
 baseline:
   1: [build, trusted-inputs]

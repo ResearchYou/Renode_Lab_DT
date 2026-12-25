@@ -40,6 +40,7 @@ E2E_FAULTS = ("F2", "F7", "F8", "F9", "F11b", "F13")
 CLUSTER_MAX_GAP_US = 55_000
 MIN_300_FRAMES = 500
 MIN_210_FRAMES = 190  # 29.5 s with no gap over 150 ms
+FS_WAIT, FS_OVERFLOW = 1, 2  # flow status of ISO 15765-2
 STMIN_SLACK_US = 200  # two quanta of 100 us: the frames are stamped by the receiver
 DOOR_210_MAX_GAP_US = 150_000  # from here on a receiver calls the door state lost
 CLUSTER_START_US = 500_000
@@ -519,7 +520,7 @@ def build_uds_transcript(frames: list[tuple[int, str, bytes]]) -> list[dict[str,
                 exchanges.append(current)
             elif dec["type"] == "fc" and dec["valid"]:
                 if current is not None and current["in_multi"]:
-                    current["fcs"].append((t_us, dec["block_size"], dec["stmin"]))
+                    current["fcs"].append((t_us, dec["block_size"], vg_uds_ref.stmin_us(dec["stmin"]), dec["fs"]))
             continue
         # rx from the gateway
         if current is None:
@@ -613,15 +614,19 @@ def multi_frame_problem(ex: dict[str, Any]) -> tuple[dict[str, Any], Any] | None
     if not cfs and not fcs:
         return None
     sent = 0
-    for index, (fc_t, block, stmin) in enumerate(fcs):
+    for index, (fc_t, block, stmin_us, status) in enumerate(fcs):
+        if status == FS_WAIT:
+            continue
+        if status == FS_OVERFLOW:
+            break
         take = block if block else len(cfs)
         chunk = cfs[sent:sent + take]
         if chunk and chunk[0] < fc_t:
             return ({"consecutive_frame_before_flow_control_us": fc_t - chunk[0]},
                     f"wait for flow control {index + 1}, at most {block or 'any number of'} frames per block")
         for a, b in zip(chunk, chunk[1:]):
-            if b - a < stmin * 1000 - STMIN_SLACK_US:
-                return {"gap_us": b - a}, {"STmin_us": stmin * 1000}
+            if b - a < stmin_us - STMIN_SLACK_US:
+                return {"gap_us": b - a}, {"STmin_us": stmin_us}
         sent += len(chunk)
     if sent < len(cfs):
         return {"consecutive_frames": len(cfs)}, {"allowed_by_flow_control": sent}
@@ -637,7 +642,11 @@ def judge_uds(logs: dict[int, list], exchanges: list[dict[str, Any]], gateway_se
         drops = expected_drop_counters(logs, t) if ex["req"][:3] == b"\x22\xd0\x01" else None
         want = server.handle(t, ex["req"], drops)
         problem = None
-        if ex["resp"] != want:
+        if any(status == FS_OVERFLOW for *_, status in ex["fcs"]):  # the first frame was right and nothing followed
+            if ex["cf_times"] or ex["buf"] != want[:6] or ex["ff_total"] != len(want):
+                problem = ({"first_frame": bytes(ex["buf"]).hex(), "consecutive_frames": len(ex["cf_times"])},
+                           {"first_frame": want[:6].hex(), "consecutive_frames": 0, "after": "flow control with status 2"})
+        elif ex["resp"] != want:
             problem = {"response": ex["resp"].hex() if ex["resp"] else None}, {"response": want.hex()}
             if drops is not None and ex["resp"] and len(ex["resp"]) == len(want):
                 seen = [int.from_bytes(ex["resp"][3 + 4 * i:7 + 4 * i], "big") for i in range(12)]

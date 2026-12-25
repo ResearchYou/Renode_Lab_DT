@@ -23,6 +23,8 @@ SW_VERSION_LEN = 4
 DID_VIN = 0xF190
 DID_SW = 0xF195
 DID_DROPS = 0xD001
+DID_PATTERN = 0xD002
+PATTERN_LEN = 115  # with the header 118 bytes: a first frame and 16 consecutive frames
 DID_WRITE_OFFSET = 0xD010
 S3_TIMEOUT_US = 5_000_000
 SECURITY_DELAY_US = 2_000_000
@@ -289,6 +291,8 @@ class UdsServer:
                 for value in drops[:12]:
                     out.extend(int(value & MASK32).to_bytes(4, "big"))
                 return bytes(out)
+            if did == DID_PATTERN:
+                return bytes([0x62, 0xD0, 0x02]) + bytes(range(PATTERN_LEN))
             return nrc(NRC_REQUEST_OUT_OF_RANGE)
         if sid == 0x27:
             if len(req) < 2:

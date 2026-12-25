@@ -29,7 +29,7 @@ import vg_uds_ref  # noqa: E402
 
 PLAN = ("base_us f1 f1_end f2 f2_end f3 f3_end f6 f6_end f7 f7_end f8 f8_end f9 f9_end f10 f10_end f11a "
         "f11a_end f11b f11b_end f12 f12_end f13 f13_end f5 packv half_packi xor1 xor2 xor3 fc_bs fc_stmin fc_delay "
-        "wrong0 wrong1 wrong2 wrong3 extra_writes s3_first").split()
+        "wrong0 wrong1 wrong2 wrong3 extra_writes s3_first f14 f14_end f14_speed f14_packi fc_stmin_us").split()
 SECONDS = 30.0
 MODULES = ("gw_e2e", "gw_cluster", "gw_doors", "gw_isotp", "gw_uds", "vg_codec")
 
@@ -90,7 +90,7 @@ class Shift:
             return speed.value, gear.value, rtd.value
 
         for fid, sender in (("f1", "n0"), ("f2", "n0"), ("f9", "n0"), ("f10", "n0"), ("f11a", "n0"), ("f11b", "n0"),
-                            ("f6", "n1"), ("f7", "n1"), ("f8", "n1"), ("f12", "n1"), ("f13", "n1"), ("f3", "n4")):
+                            ("f6", "n1"), ("f7", "n1"), ("f8", "n1"), ("f12", "n1"), ("f13", "n1"), ("f14", "n1"), ("f3", "n4")):
             name = "F" + fid[1:]
             self.at(p[fid], "fault", sender, name, "start")
             self.at(p[f"{fid}_end"], "fault", sender, name, "end")
@@ -105,6 +105,8 @@ class Shift:
             if p["f1"] <= due < p["f1_end"] or p["f9"] <= due < p["f9"] + 40:
                 continue
             speed, gear, rtd = profile(due)
+            if p["f14"] <= due < p["f14_end"]:
+                speed = p["f14_speed"]
             step, bad = 1, False
             if p["f2"] <= due < p["f2_end"]:
                 speed += 4000
@@ -150,6 +152,8 @@ class Shift:
                 packv, packi = 2500, p["half_packi"]
             if t >= p["f5"]:
                 soc, packi = 19, -1800
+            if p["f14"] <= t < p["f14_end"]:
+                soc, packi = 255, p["f14_packi"] if t < p["f14"] + 300 else -p["f14_packi"]
             f7 = p["f7"] <= t < p["f7_end"]
             data = bytearray(vg_ref.pack_1a0(c1a0, 6 if f7 else soc, packv, packi))
             data[7] ^= 0xFF if f7 else 0
@@ -213,8 +217,9 @@ class Shift:
         self.log("n4", t + 40, f"UDS @ rx={buf.raw.hex()}")
         return buf.raw
 
-    def ask(self, *req: int, drawn: bool = False) -> bytes:
-        bs, stmin, delay = (self.p["fc_bs"], self.p["fc_stmin"], self.p["fc_delay"]) if drawn else (0, 5, 0)
+    def ask(self, *req: int, plan: str = "plain") -> bytes:
+        bs, stmin, delay = {"plain": (0, 5, 0), "drawn": (self.p["fc_bs"], self.p["fc_stmin"], self.p["fc_delay"]),
+                            "wait": (0, self.p["fc_stmin_us"], self.p["fc_delay"]), "overflow": (0, 0, self.p["fc_delay"])}[plan]
         self.advance(self.t)
         self.last = self.t
         request = vg_uds_ref.encode_sf(bytes(req))
@@ -230,6 +235,18 @@ class Shift:
                 while got is None:
                     if self.c.twin_tx_waiting():
                         self.t += delay * 1000 + 100
+                        if plan in ("wait", "overflow") and block == 0:
+                            other = vg_uds_ref.encode_fc(0, 0, 1 if plan == "wait" else 2)
+                            self.tester_frame(other)
+                            if self.c.twin_tx_fc(other) >= 0 and not self.c.twin_tx_waiting():
+                                stray = self.t + 100  # it goes on although the tester said wait or stop
+                                while self.answer(stray):
+                                    stray += max(100, self.c.twin_tx_gap_us())
+                                break
+                            if plan == "overflow":
+                                self.t += 60_000
+                                break
+                            self.t += delay * 1000 + 100
                         fc = vg_uds_ref.encode_fc(bs, stmin)
                         self.tester_frame(fc)
                         self.c.twin_tx_fc(fc)
@@ -299,7 +316,9 @@ class Shift:
             self.ask(0x2E, 0xD0, 0x10, 0)
             self.ask(0x2E, 0xD0, 0x10, 0, 5)
         if multi:
-            self.ask(0x22, 0xD0, 0x01, drawn=True)
+            self.ask(0x22, 0xD0, 0x01, plan="drawn")
+            self.ask(0x22, 0xD0, 0x02, plan="wait")
+            self.ask(0x22, 0xD0, 0x01, plan="overflow")
         if full:
             for i in (0, 1):
                 ends = (i == 0) == bool(self.p["s3_first"])
@@ -313,7 +332,7 @@ class Shift:
                         self.ask(0x2E, 0xD0, 0x10, 0, 5)
         if multi:
             self.t = max(self.t, 28_000_000 + self.p["base_us"])
-            self.ask(0x22, 0xD0, 0x01, drawn=True)
+            self.ask(0x22, 0xD0, 0x01, plan="drawn")
         self.advance(int(SECONDS * 1e6))
 
     def write(self, out: Path) -> None:

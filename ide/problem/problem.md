@@ -112,7 +112,8 @@ The exact bit positions are in `vangate.dbc` and `firmware/include/vangate_dbc.h
 The shift has 30 virtual seconds. In it `0x101` goes silent for a while; frames of all four powertrain
 messages arrive with a bad CRC, a wrong DLC, a repeated counter or a jumped counter, and carry
 believable wrong values; `0x101` comes in pairs with gaps longer than 30 ms; the dongle floods the body bus
-with powertrain ids; the battery runs low. **Start times, values and the phase of the other nodes'
+with powertrain ids; the battery runs low; speed, charge
+and power go beyond what the fields of `0x300` can hold. **Start times, values and the phase of the other nodes'
 clocks are drawn anew for every run**, after your firmware was built.
 
 ## Running and reading the report
