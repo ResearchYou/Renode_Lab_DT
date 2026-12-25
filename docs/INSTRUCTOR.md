@@ -87,10 +87,11 @@ of an x86 build, so what the ARM compiler makes of a branch, interrupts and the 
 |---|---|---|---|---|
 | 1 | `transcript` | 1000 | 0 | answers 1000, bolt 1000, lockout 1000, battery-pull 1000, constant-time 1000 |
 | 1 | `sleep_padding` | 1000 | 0 | constant-time 1000 |
-| 2 | `transcript` | 1000 | 0 | answers 1000, bolt 1000, lockout 1000, battery-pull 1000, constant-time 1000, slot-hiding 1000, journal-cuts 1000, wear 1000 |
-| 2 | `starter` | 1000 | 0 | journal-cuts 1000, wear 1000 |
-| 2 | `half_one_page_guess` | 1000 | 0 | lockout 1000, battery-pull 1000, journal-cuts 1000, answers 665, bolt 665 |
-| 2 | `half_lock_when_in_doubt` | 1000 | 0 | journal-cuts 1000 |
+| 2 | `transcript` | 1000 | 0 | answers 1000, bolt 1000, lockout 1000, battery-pull 1000, constant-time 1000, slot-hiding 1000, journal-cuts 1000, tamper 1000, pin-change 1000, wear 1000 |
+| 2 | `starter` | 1000 | 0 | journal-cuts 1000, tamper 1000, pin-change 1000, wear 1000 |
+| 2 | `half_one_page_guess` | 1000 | 0 | lockout 1000, battery-pull 1000, journal-cuts 1000, tamper 1000, pin-change 1000, answers 667, bolt 667 |
+| 2 | `half_lock_when_in_doubt` | 1000 | 0 | journal-cuts 1000, pin-change 1000 |
+| 2 | `half_pins_copied_late` | 1000 | 0 | pin-change 1000 |
 <!-- /odds -->
 
 `half_one_page_guess` erases the only page it uses, and after a boot with an empty store says that four wrong entries came before.
