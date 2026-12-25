@@ -55,7 +55,7 @@ values of the image, three levels at seeds 7 and 8, whose node logs are the same
 | `LIMITS` gap 150 ms | the PDU's 500 ms watchdog; one and a half 100 ms periods | 100 ms (run) | 33 % |
 | F6 found 380-470 ms | "timeout 400 ms"; one 10 ms tick each side, plus one `GET_BUS` exchange | 408-416 ms (run) | 77 % up, 100 % down |
 | retry 180-220 ms | "200 ms later" | 199-204 ms (run) | 80 % |
-| F4: 0/0 within 500 ms | "older than 500 ms: limits 0" | 292 ms (run) | 42 % |
+| F4: 0/0 within 700 ms (was 500) | "older than 500 ms: limits 0", and two slots to act on it | 292 ms (run) | 58 %; 29 % for a BMU that waits 12 ms before `READ_ALL` (495 ms) |
 | F4: back within 300 ms | three slots | 79 ms (twin), 8 ms (run) | 74 % |
 | F5 re-read 135 ms (was 105) | "the next slot brings a fresh answer", a slot may be 130 ms long, plus hop time | 24 ms (twin) | 82 %; 25 % for a BMU that waits for the next slot (101 ms, `accepted/f5_next_slot`) |
 | F9: 0/0 within 500 ms, back in 1 s | "0/0 for that round" | 17 and 103 ms (twin) | 90 % |

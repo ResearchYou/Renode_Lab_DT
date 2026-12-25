@@ -135,12 +135,12 @@
    "quantity": "limits 0/0 after the last good data",
    "unit": "ms",
    "sense": "max",
-   "limit": 500,
-   "worst": 290.603,
-   "worst_draw": "seed 8",
+   "limit": 700.0,
+   "worst": 290.203,
+   "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.419
+   "margin": 0.585
   },
   {
    "check": "comms-loss",
@@ -386,12 +386,12 @@
    "quantity": "gap between two STATUS",
    "unit": "ms",
    "sense": "max",
-   "limit": 500.0,
+   "limit": 650.0,
    "worst": 189.402,
    "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.621
+   "margin": 0.709
   },
   {
    "check": "soc-accuracy",
@@ -547,12 +547,12 @@
    "quantity": "limits 0/0 after the last good data",
    "unit": "ms",
    "sense": "max",
-   "limit": 500,
-   "worst": 290.603,
-   "worst_draw": "seed 8",
+   "limit": 700.0,
+   "worst": 290.203,
+   "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.419
+   "margin": 0.585
   },
   {
    "check": "comms-loss",
@@ -798,12 +798,12 @@
    "quantity": "gap between two STATUS",
    "unit": "ms",
    "sense": "max",
-   "limit": 500.0,
+   "limit": 650.0,
    "worst": 189.402,
    "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.621
+   "margin": 0.709
   },
   {
    "check": "soc-accuracy",
@@ -959,12 +959,12 @@
    "quantity": "limits 0/0 after the last good data",
    "unit": "ms",
    "sense": "max",
-   "limit": 500,
-   "worst": 290.603,
-   "worst_draw": "seed 8",
+   "limit": 700.0,
+   "worst": 290.203,
+   "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.419
+   "margin": 0.585
   },
   {
    "check": "comms-loss",
@@ -1210,12 +1210,12 @@
    "quantity": "gap between two STATUS",
    "unit": "ms",
    "sense": "max",
-   "limit": 500.0,
+   "limit": 650.0,
    "worst": 189.402,
    "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.621
+   "margin": 0.709
   },
   {
    "check": "soc-accuracy",
@@ -1242,6 +1242,26 @@
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
    "margin": 0.445
+  }
+ ],
+ "limit_changes": [
+  {
+   "date": "2026-12-25",
+   "check": "comms-loss",
+   "quantity": "limits 0/0 after the last good data",
+   "from": 500,
+   "to": 700,
+   "unit": "ms",
+   "why": "data counts as old at 500 ms, and two slots to act on it; a right BMU that waits 12 ms before READ_ALL needs 495 ms"
+  },
+  {
+   "date": "2026-12-25",
+   "check": "soc-accuracy",
+   "quantity": "gap between two STATUS",
+   "from": 500,
+   "to": 650,
+   "unit": "ms",
+   "why": "the statement asks for a period of 500 ms, and a slot that slips makes that a gap of up to 587 ms"
   }
  ],
  "not_numeric": [
