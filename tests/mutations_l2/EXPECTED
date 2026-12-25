@@ -11,22 +11,22 @@ host-suite: native-tests
 # (1) right on the host, wrong on the target: the host suite passes, the run must catch them
 arm-parser: always=beacon-resync sometimes=retransmit note=level 1's parser, which believes the first length it sees
 arm-old-start-time: always=beacon-resync,heartbeat-rate,pd-accuracy,peak-accuracy,pick-accuracy,retransmit,sync-accuracy,tdma-discipline sometimes=no-false-pick note=a beacon gets the time of the first start byte since the last one: another station's frame or a cut beacon
-arm-confirm-51: always=no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's confirmation: the knock at S5 is a PICK
+arm-confirm-51: always=no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's confirmation
 arm-no-peak: always=peak-accuracy sometimes=- note=the peak is 0
 arm-corner-0.075: always=pd-accuracy sometimes=- note=the high-pass of the design study
 #
 # (2) the parser
 parser-timeout: always=beacon-resync,native-tests sometimes=retransmit note=believes a length until a pause of 50 ms
-parser-waits-for-length: always=beacon-resync,native-tests sometimes=retransmit note=looks at the bytes again, but only when the claimed length is over
+parser-waits-for-length: always=native-tests sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, seeds 3, 5 and 6 of 1 to 8 ask S3 for none behind junk it waits on; looks at the bytes only when the claimed length is over
 parser-old-start-time: always=beacon-resync,heartbeat-rate,native-tests,pd-accuracy,peak-accuracy,pick-accuracy,retransmit,sync-accuracy,tdma-discipline sometimes=no-false-pick note=as arm-old-start-time, on the host too
 parser-time-of-last-byte: always=native-tests sometimes=- class=host-only note=the hub delivers a frame at one instant
 parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy,retransmit note=takes a beacon with a wrong CRC
 parser-any-sender: always=native-tests sometimes=- class=host-only note=no station sends a beacon
 #
 # (3) the detector. A burst holds the ratio for up to 105 samples, a P for 187 or more
-confirm-51: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's rule
-confirm-95: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=the nearest rejected value below; the knock at S5 holds the ratio for 97 samples or more
-confirm-260: always=beacon-resync,native-tests,pd-accuracy,peak-accuracy,pick-accuracy,retransmit sometimes=- note=too late for the 3 s, and longer than some P lasts
+confirm-51: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's rule
+confirm-95: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; the nearest rejected value below
+confirm-260: always=native-tests,pd-accuracy,peak-accuracy,pick-accuracy sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, S3's late PICK passes one of the two in some runs; too late for the 3 s
 #
 # (4) Pd. A corner of 0.5 Hz is between right and wrong (docs/INSTRUCTOR.md) and has no row
 corner-0.075: always=native-tests,pd-accuracy sometimes=- note=the design study's

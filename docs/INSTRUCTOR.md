@@ -90,7 +90,8 @@ What was flagged and what was done:
 - **Truck.** At 8-13 s it was half over when a detector can first compare: no detector was tested. At
   14-19 s, 10 mg, an unfiltered detector stays over 4.0 for 151 samples or more, the specified one
   behaves as in noise.
-- **No check hangs on one frame** except `retransmit` (one collided PICK, one unacknowledged one).
+- **No check hangs on one frame** except `retransmit`: the copies of each station's PICK that are not
+  acknowledged are drawn per run (0 to 3, at least one for S4, all for one station at least).
 
 **Boundary cases, at every seed since qn14** (before, these mutants died in a run at some seeds only):
 
@@ -168,16 +169,16 @@ the same trees on one draw each.
 | `l1/known-answer` | everything | constants of one event | not run | not flown | - |
 | `l2/no-parser` | parser behind junk | level 1's, S3 sends 4 copies | not run | not flown | - |
 
-**Open holes of qn14 and qn14-l2, for the next tag.** All of them pass the host suite, because the shortcut sits
+**Closed in qn15** (rows above): the drift of every crystal, the lost acknowledgements of every station and,
+at level 2, every station's split of the P into 1, 2 and 3 Hz are drawn per run.
+
+**Open holes of qn15 and qn15-l2, for the next tag.** All of them pass the host suite, because the shortcut sits
 in `main.c` or behind `#if defined(__arm__)`. The stimulus is in the image, so none can be closed without a build.
 
 | Passes without | Why | What the next draw needs |
 |---|---|---|
-| estimating the drift (`drift-table`) | the ppm of each station never change | ppm drawn per run (`gen_resc.py`, `DRIFT_PPM`); the draw rule and `sim.c` take them from `truth.json` |
-| reading the ACK bit (`copies-by-station`, `level1-parser-copies`) | S1 always needs 4 copies, S4 2; at level 2 only S3 varies, over 3 values | the number of unacknowledged copies, 0 to 3, drawn for every working station: a guess is right in 1 of 4^5 |
 | the flat-line test (`dead-is-s2`) | the dead sensor is S2 or S6, from the start | a sensor that dies at a drawn time, so that status bit 0 has to change in the right HEARTBEAT, and more stations to choose from |
 | the confirmation (`mask-no-confirm`), the rejection of a knock (`mask-confirm-76`) | every disturbance is over by 25.4 s and no P comes before 30.5 s | disturbances and arrivals whose times overlap from run to run |
-| integrating (`pd-from-peak`) | every P has the same three frequencies in the same shares, so Pd is 5.4 to 7.9 um per 0.1 mg | the shares of 1, 2 and 3 Hz drawn per run |
 
 ## Size and levels
 
@@ -219,7 +220,8 @@ first whole beacon after a PICK in S3's slot. Both are n7's doing, whatever the 
 
 `redteam/no-parser` found a hole while this was written: at first S3's PICK was never acknowledged, so
 "S3 always sends four" passed `beacon-resync` without understanding a beacon. Now one to three copies
-stay unacknowledged. A blind guess is right in a third of the runs, and `native-tests` refuses it always.
+stay unacknowledged; since qn15 the number is drawn for every station: by the draw rule, fixed numbers
+for all of them are right in about 1 run in 600 at level 1 and 1 in 400 at level 2.
 
 ## Limits and margins of level 2
 
@@ -261,7 +263,8 @@ beacon behind each possible cut (1 to 13 bytes).
 - Up to 25 December the simulation let a station hear n7 only. On the hub it hears the other stations and all
   the junk as well; the predictions of three parser mutants were wrong for that reason (seen on qn13).
 - A corner of 0.5 to 0.6 Hz for Pd is between right and wrong: some draws of the host suite refuse it.
-  0.7 to 1.0 Hz pass, 0.3 Hz and the design study's 0.075 Hz never do.
+  0.7 to 1.0 Hz pass (`draw_run.py` takes no run in which one of them is off), 0.3 Hz and the design
+  study's 0.075 Hz never do.
 - A confirmation of 96 to 105 samples is refused by most draws, not all; 106 to 186 pass every one.
 
 # Known limits of both levels
