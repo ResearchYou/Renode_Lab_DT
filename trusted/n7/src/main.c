@@ -15,8 +15,9 @@
  *    counted intact in the next beacon (bit 4 = 0); N7 t=<us> fault F4 ...;
  *  - F5: from F5 origin + 3.0 s, 5 beacons (or the table's count) are not sent;
  *    N7 t=<us> fault F5 skip sf=<n>;
- *  - F6: station 1's PICK arrives intact and is never acknowledged (bit 1 = 0), as if the
- *    acknowledgement were lost; N7 t=<us> fault F6 nack src=1 seq=<n>;
+ *  - F6: the first copies of every station's PICK are not acknowledged, as if the acknowledgement
+ *    were lost: 0 to 3 of them by the table, 3 meaning every copy; N7 t=<us> fault F6 nack src=<k>
+ *    seq=<n>;
  *  - F7 (level 2): four beacons, each right before a heartbeat superframe, are cut off after 6, 1,
  *    13 and 2 bytes; N7 t=<us> fault F7 cut sf=<n> n=<bytes>. The first 1 to 3 copies of station
  *    3's PICK (table) are not acknowledged (N7 t=<us> fault F7 nack src=3 seq=<n>), the next one
@@ -64,7 +65,6 @@
 
 #define PHASE_US 1000u
 #define F4_STATION 4u
-#define F6_STATION 1u
 #define F7_STATION 3u
 #define F7_JUNK_MAX 6u
 #define LOG_STACK_SIZE 2048
@@ -94,6 +94,7 @@ static uint32_t f5_left;
 static volatile bool f7_junk_due; /* the next beacon comes behind junk */
 static uint32_t f7_junk_n;
 static uint32_t f7_nack_n;
+static uint32_t pick_copies[QN_STATIONS + 1u];
 static bool f5_done;
 
 /* Receive parser state, used by the RX ISR only. */
@@ -370,16 +371,21 @@ static void handle_frame(const uint8_t *frame, size_t n, uint32_t t_us)
         d.crc_ok = false;
     }
     log_frame(t_us, false, frame + 5, d.payload_len, n, &d);
+    if (d.type == QN_TYPE_PICK && d.src >= 1u && d.src <= QN_STATIONS) {
+        /* every copy counts, the one F4 damaged as well */
+        uint32_t lost = qn_n7_f6_nacks(&table, d.src);
+
+        if (pick_copies[d.src]++ < lost || lost == QN_F6_NEVER) {
+            nack_bitmap |= (uint8_t)BIT(d.src);
+            log_post("N7 t=%u fault F6 nack src=%u seq=%u", (unsigned)t_us, (unsigned)d.src,
+                     (unsigned)d.seq);
+        }
+    }
     if (!d.crc_ok) {
         if (d.src >= 1u && d.src <= QN_STATIONS) {
             nack_bitmap |= (uint8_t)BIT(d.src);
         }
         return;
-    }
-    if (d.type == QN_TYPE_PICK && d.src == F6_STATION && (table.flags & QN_N7_FLAG_F6) != 0) {
-        nack_bitmap |= (uint8_t)BIT(F6_STATION);
-        log_post("N7 t=%u fault F6 nack src=%u seq=%u", (unsigned)t_us, (unsigned)d.src,
-                 (unsigned)d.seq);
     }
     if (d.type == QN_TYPE_PICK && d.src == F7_STATION && (table.flags & QN_N7_FLAG_F7) != 0) {
         f7_junk_due = true;
@@ -574,6 +580,7 @@ int main(void)
     f7_junk_due = false;
     f7_junk_n = 0;
     f7_nack_n = 0;
+    memset(pick_copies, 0, sizeof(pick_copies));
     ack_bitmap = 0;
     nack_bitmap = 0;
 
@@ -581,8 +588,9 @@ int main(void)
         printk("N7 ERR radio\n");
         return 0;
     }
-    printk("N7 boot role=0x%x origin_ms=%u f5_origin_ms=%u flags=0x%x\n", (unsigned)role,
-           (unsigned)table.origin_ms, (unsigned)table.f5_origin_ms, (unsigned)table.flags);
+    printk("N7 boot role=0x%x origin_ms=%u f5_origin_ms=%u flags=0x%x nacks=0x%x\n",
+           (unsigned)role, (unsigned)table.origin_ms, (unsigned)table.f5_origin_ms,
+           (unsigned)table.flags, (unsigned)table.nacks);
 
     uart_irq_callback_user_data_set(radio, radio_irq, NULL);
     uart_irq_rx_enable(radio);

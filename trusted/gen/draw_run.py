@@ -7,9 +7,9 @@ The seed gives an endless sequence of candidate events; the first one the *speci
 can be graded on is used, so a seed always names the same run. Why a candidate is refused:
 
   late      a P arrival after LAST_P_S: the retransmissions of its PICK would miss the end;
-  slot      S1's P does not lead to a PICK that falls due together with a HEARTBEAT. S1 sends its
-            PICK in four consecutive superframes (F6); one of them must be a heartbeat superframe,
-            or a station that drops or postpones the HEARTBEAT behind a PICK passes;
+  slot      no station whose PICK is never acknowledged (F6) has a P that leads to a PICK due together
+            with a HEARTBEAT. It sends that PICK in four consecutive superframes; one of them must be a
+            heartbeat superframe, or a station that drops or postpones the HEARTBEAT behind a PICK passes;
   accuracy  the detector of the statement, sample by sample, picks a working station more than
             QUALIFY_MS from the true P. The limit of pick-accuracy is 100 ms; QUALIFY_MS leaves a
             correct station 25 % of it. Without this rule 38 % of the drawn events (400 seeds)
@@ -31,7 +31,8 @@ and one that wants 95 samples as well; ``near`` wants a station whose displaceme
 NEAR_CORNER_HZ is off by more than NEAR_PD_FACTOR.
 
 Also drawn: the noise floor of every station (quake_gen.py), the drift of every station's crystal
-(draw_drift), the station with the dead sensor and the first superframe of the beacon gap (F5).
+(draw_drift), how many copies of each station's PICK stay unacknowledged (F6, draw_nacks), the
+station with the dead sensor and the first superframe of the beacon gap (F5).
 The gap starts one superframe after a heartbeat superframe and is a whole number of heartbeat
 periods long, so the last missing beacon is always that of a heartbeat superframe and the
 longest holdover is always measured.
@@ -71,11 +72,12 @@ CTRL_DELAY_S = 0.0013
 F5_SKIPS = 40                    # 8 s: four heartbeats, the last one 8 s after the last beacon
 F5_FIRST_SF = (81, 91, 101)      # 16.2, 18.2 or 20.2 s; the gap ends by 28.2 s, before any P
 MAX_CANDIDATES = 20000           # most are refused before any sample is generated
-F6_STATION = "S1"
 # Every station's crystal is drawn anew, so that no table of drifts from an earlier run does: 2 ms in the
 # 8 s gap are 250 ppm, and a table passes only if all six stations are that close to it. One station at least
 # runs DRIFT_FAST_PPM fast or more: without it a clock model with no drift would pass some runs (at
 # +350 ppm it starts 0.7 ms before its slot at the end of the gap).
+F4_STATION, F7_STATION = "S4", "S3"
+NACK_NEVER = 3  # the retransmissions a station is allowed
 DRIFT_MAX_PPM = 550
 DRIFT_FAST_PPM = 350
 # From the P to the superframe of the first PICK: the crossing is 0.25 s after the pick (which is
@@ -106,6 +108,25 @@ class Draw:
     f7_cut: int = 0
     f7_nacks: int = 0
     drift_ppm: dict[str, int] = field(default_factory=dict)
+    pick_nacks: dict[str, int] = field(default_factory=dict)
+
+
+def draw_nacks(rng: random.Random, dead: str, f7_nacks: int = 0) -> dict[str, int]:
+    """F6: copies of each station's PICK that are not acknowledged; NACK_NEVER: none is. S4's first
+    copy is F4's, so it loses one at least; S3 of level 2 is F7's (f7_nacks). One working station at
+    least loses them all, or no run would see whether a station stops after three retransmissions."""
+    while True:
+        nacks = {name: rng.randint(1 if name == F4_STATION else 0, NACK_NEVER) for name in qg.STATIONS}
+        if f7_nacks:
+            nacks[F7_STATION] = f7_nacks
+        if any(never(nacks, dead, f7_nacks)):
+            return nacks
+
+
+def never(nacks: dict[str, int], dead: str, f7_nacks: int = 0) -> list[str]:
+    """The working stations of which F6 acknowledges no copy."""
+    return [name for name, n in nacks.items()
+            if n == NACK_NEVER and name != dead and not (f7_nacks and name == F7_STATION)]
 
 
 def draw_drift(rng: random.Random) -> dict[str, int]:
@@ -181,13 +202,13 @@ def pick_meets_heartbeat(p_s: float, sent_s: tuple[float, ...] = PICK_SENT_S) ->
     return all(any((sf + i) % 10 == 0 for i in range(4)) for sf in range(first, last + 1))
 
 
-def judge_event(event_seed: int, dead: str, seconds: float,
-                drift: dict[str, int]) -> tuple[str, dict[str, float], int]:
+def judge_event(event_seed: int, dead: str, seconds: float, drift: dict[str, int],
+                unacked: list[str]) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S:
         return "late", {}, 0
-    if not pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[F6_STATION], ev)[0]):
+    if not any(pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[s], ev)[0]) for s in unacked):
         return "slot", {}, 0
     noise, works = qg.draw_noise(rng), qg.draw_works(rng)
     near = False
@@ -208,13 +229,14 @@ def judge_event(event_seed: int, dead: str, seconds: float,
     return ("quiet" if longest < MIN_EXCURSION else ""), errors, longest
 
 
-def judge_event_l2(event_seed: int, dead: str, seconds: float,
-                   drift: dict[str, int]) -> tuple[str, dict[str, float], int]:
+def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, int],
+                   unacked: list[str]) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S_L2:
         return "late", {}, 0
-    if not pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[F6_STATION], ev)[0], PICK_SENT_S_L2):
+    if not any(pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[s], ev)[0], PICK_SENT_S_L2)
+               for s in unacked):
         return "slot", {}, 0
     sites = qg.draw_sites(rng)
     knock = qg.draw_knock(rng)
@@ -243,11 +265,13 @@ def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
     dead = rng.choice(qg.DEAD_CHOICES)
     f5_first_sf = rng.choice(F5_FIRST_SF)
     drift = draw_drift(rng)
+    nacks = draw_nacks(rng, dead)
     for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
-        reason, errors, longest = judge_event(event_seed, dead, seconds, drift)
+        reason, errors, longest = judge_event(event_seed, dead, seconds, drift, never(nacks, dead))
         if not reason:
-            return Draw(seed, event_seed, dead, f5_first_sf, n, errors, longest, drift_ppm=drift)
+            return Draw(seed, event_seed, dead, f5_first_sf, n, errors, longest, drift_ppm=drift,
+                        pick_nacks=nacks)
     raise RuntimeError(f"seed {seed}: no usable event in {MAX_CANDIDATES} candidates")
 
 
@@ -257,12 +281,14 @@ def draw_l2(seed: int, seconds: float) -> Draw:
     f5_first_sf, f7_cut = rng.choice(F5_FIRST_SF), rng.choice(F7_FIRST_CUT)
     f7_nacks = rng.choice(F7_NACKS)
     drift = draw_drift(rng)
+    nacks = draw_nacks(rng, dead, f7_nacks)
     for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
-        reason, errors, shut = judge_event_l2(event_seed, dead, seconds, drift)
+        reason, errors, shut = judge_event_l2(event_seed, dead, seconds, drift,
+                                              never(nacks, dead, f7_nacks))
         if not reason:
             return Draw(seed, event_seed, dead, f5_first_sf, n, errors, shut, 2, f7_cut,
-                        f7_nacks, drift)
+                        f7_nacks, drift, nacks)
     raise RuntimeError(f"seed {seed}: no usable event of level 2")
 
 
@@ -274,6 +300,7 @@ def write(d: Draw, out_dir: Path, seconds: float = RUN_SECONDS) -> dict:
         "longest_excursion": d.longest_excursion,
     }
     truth["f4"] = truth["f5"] = truth["f6"] = True
+    truth["pick_nacks"] = d.pick_nacks
     for name, ppm in d.drift_ppm.items():
         truth["stations"][name]["drift_ppm"] = ppm
     truth["f5_first_sf"] = d.f5_first_sf

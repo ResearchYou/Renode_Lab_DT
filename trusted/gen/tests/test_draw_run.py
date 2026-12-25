@@ -95,14 +95,15 @@ def test_the_truck_needs_the_band_pass() -> None:
         assert longest > 100, seed
 
 
-def test_a_pick_meets_a_heartbeat_superframe_at_s1(draws: dict[int, draw_run.Draw]) -> None:
+def test_a_pick_that_is_never_acknowledged_meets_a_heartbeat(
+        draws: dict[int, draw_run.Draw]) -> None:
     assert draw_run.pick_meets_heartbeat(36.8) and not draw_run.pick_meets_heartbeat(36.0)
     for d in draws.values():
-        rng = random.Random(d.event_seed)
-        ev = qg.draw_event(rng)
-        p_s = qg.arrival_times(*qg.STATIONS["S1"], ev)[0]
-        sent = {int((p_s + x) / 0.2) + i for x in draw_run.PICK_SENT_S for i in range(4)}
-        assert any(sf % 10 == 0 for sf in sent)
+        ev = qg.draw_event(random.Random(d.event_seed))
+        unacked = draw_run.never(d.pick_nacks, d.dead)
+        assert any(sf % 10 == 0 for name in unacked
+                   for sf in {int((qg.arrival_times(*qg.STATIONS[name], ev)[0] + x) / 0.2) + i
+                              for x in draw_run.PICK_SENT_S for i in range(4)})
 
 
 def test_no_constant_is_within_a_fifth_of_every_working_floor(
@@ -141,3 +142,15 @@ def test_a_seed_gives_the_same_truth_file_byte_for_byte(tmp_path: Path) -> None:
         draw_run.write(draw_run.draw(SEEDS[2]), tmp_path / name)
         files.append((tmp_path / name / "truth.json").read_bytes())
     assert files[0] == files[1]
+
+
+def test_the_lost_acks_are_drawn_for_every_station(draws: dict[int, draw_run.Draw], tmp_path: Path) -> None:
+    assert draws[SEEDS[0]].pick_nacks != draws[SEEDS[1]].pick_nacks
+    seen: dict[str, set[int]] = {name: set() for name in qg.STATIONS}
+    for seed in range(300):
+        nacks = draw_run.draw_nacks(random.Random(seed), "S2")
+        assert draw_run.never(nacks, "S2")
+        for name, n in nacks.items():
+            seen[name].add(n)
+    assert seen.pop("S4") == {1, 2, 3} and all(v == {0, 1, 2, 3} for v in seen.values())
+    assert draw_run.write(draws[SEEDS[0]], tmp_path)["pick_nacks"] == draws[SEEDS[0]].pick_nacks

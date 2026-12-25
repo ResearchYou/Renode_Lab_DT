@@ -17,8 +17,9 @@ One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
                    it reports, or a second one;
   sensor-health    the dead station reports bit 0 = 0 from 10 s after boot, every other station
                    1; the noise RMS in the HEARTBEAT is that of the station's samples;
-  retransmit       F4: S4's collided PICK is repeated intact in the next superframe; F6: S1's
-                   never acknowledged PICK is sent 1 + 3 times; nobody repeats an acknowledged one.
+  retransmit       F4: S4's collided PICK is repeated intact in the next superframe; F6: every
+                   PICK is repeated in consecutive superframes until a copy is acknowledged (0 to 3
+                   are not, drawn per station), at most 3 times; nobody repeats an acknowledged one.
 A truth file of level 2 adds:
   beacon-resync    F7: S3's PICK is repeated in the very superframes whose beacons ask for it, and no
                    longer, although each of these beacons comes right behind junk;
@@ -78,7 +79,6 @@ STATION_FRAME_MAX = 14  # the HEARTBEAT, 14.588 ms of air time
 START_MAX_US = 5_400    # what the longest frame leaves of the slot; the station decides when it starts
 MAX_RETRANSMITS = 3
 F4_STATION = 4
-F6_STATION = 1
 F7_STATION = 3
 F7_CUTS = 4
 STATUS_SENSOR_OK = 0x01
@@ -97,7 +97,7 @@ LINE_RE = re.compile(
 JUNK_RE = re.compile(r"^N7 t=(\d+) rx junk n=(\d+) slot=(guard|\d+)$")
 FAULT_RE = re.compile(r"^N7 t=(\d+) fault (F\d)\b(?:.*\bsf=(\d+))?")
 BOOT_RE = re.compile(r"^N7 boot role=0x[0-9a-f]+ origin_ms=(\d+) f5_origin_ms=(\d+) "
-                     r"flags=0x([0-9a-f]+)$")
+                     r"flags=0x([0-9a-f]+)(?: nacks=0x([0-9a-f]+))?$")
 
 
 class InfrastructureError(Exception):
@@ -150,6 +150,13 @@ class Truth:
     f7_cut: int = 0
     f7_nacks: int = 0
     pd_um: dict[int, float] = field(default_factory=dict)
+    # F6: copies of each station's PICK that are not acknowledged, 3 = none is (gen_resc.py)
+    nacks: dict[int, int] = field(default_factory=lambda: {1: 3, 4: 1})
+
+    def lost(self, station: int) -> int:
+        """How many copies of this station's PICK get no ACK."""
+        n = self.nacks.get(station, 0) if self.f6 else 0
+        return max(n, 1) if self.f4 and station == F4_STATION else n
 
     @property
     def kinds(self) -> tuple[str, ...]:
@@ -200,7 +207,10 @@ def load_truth(path: Path) -> Truth:
             f4=bool(data.get("f4", True)), f5=bool(data.get("f5", True)),
             f6=bool(data.get("f6", False)), dead=int(str(data.get("dead_station", "S5"))[1:]),
             f5_first_sf=None if first is None else int(first),
-            f5_skips=int(data.get("f5_skips", F5_SKIPS)), seconds=float(data["seconds"]))
+            f5_skips=int(data.get("f5_skips", F5_SKIPS)), seconds=float(data["seconds"]),
+            nacks={int(n[1:]): int(v) for n, v in data["pick_nacks"].items()
+                   if not (level == 2 and int(n[1:]) == F7_STATION)}
+            if "pick_nacks" in data else {1: 3, 4: 1})
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise InfrastructureError(f"unusable truth file {path.name}: {exc!r}") from exc
 
@@ -249,6 +259,9 @@ def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None
     if flags & 0x803F000F != want or int(boot.group(1)) != truth.origin_ms:
         raise InfrastructureError("n7's event table is not that of the truth file",
                                   events=[boot.group(0)])
+    if truth.f6 and int(boot.group(4) or "0", 16) != gen_resc.nacks_word(truth.nacks):
+        raise InfrastructureError("n7's lost ACKs are not those of the truth file",
+                                  events=[boot.group(0)])
     faults: dict[str, list[tuple[int, int | None]]] = {}
     for m in filter(None, map(FAULT_RE.match, map(str.strip, lines))):
         faults.setdefault(m.group(2), []).append(
@@ -284,10 +297,11 @@ def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None
         raise InfrastructureError(
             f"n7's log is incomplete: {len(missing)} of {len(expected)} beacons missing, the first "
             f"in superframe {first}", t=first * SUPERFRAME_US / 1e6, events=lines[-5:])
-    for on, name, station in ((truth.f4, "F4", F4_STATION), (truth.f6, "F6", F6_STATION)):
-        hit = [f for f in station_frames(frames, station, "PICK") if f.slot == station]
+    lost = [k for k, n in truth.nacks.items() if n]
+    for on, name, stations in ((truth.f4, "F4", [F4_STATION]), (truth.f6, "F6", lost)):
+        hit = [f for k in stations for f in station_frames(frames, k, "PICK") if f.slot == k]
         if on and hit and name not in faults:
-            raise InfrastructureError(f"n7 did not play fault {name} on the PICK of S{station}",
+            raise InfrastructureError(f"n7 did not play fault {name} on the PICK of S{hit[0].src}",
                                       t=hit[0].t_us / 1e6)
 
 
@@ -649,7 +663,7 @@ def check_sensor_health(frames: list[Frame], truth: Truth,
     return verdict(fails, f"S{truth.dead} flat, others ok")
 
 
-def _check_f4(frames: list[Frame]) -> tuple[bool, str]:
+def _check_f4(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     picks = station_frames(frames, F4_STATION, "PICK")
     if not picks:
         return False, "S4 sent no PICK"
@@ -665,10 +679,18 @@ def _check_f4(frames: list[Frame]) -> tuple[bool, str]:
                           f"(want {first.sf + 1} slot 4)", f"superframe {first.sf + 1}, slot 4",
                           f"superframe {again[0].sf}, slot {again[0].slot}", again[0].t_us)
     copies = [f for f in picks if f.seq == first.seq]  # another seq is no-false-pick's business
-    if len(copies) > 2:
-        return False, why(f"S4 repeated its PICK after the ACK (t={copies[2].t_us})",
-                          "2 transmissions", f"{len(copies)}", copies[2].t_us)
-    return True, f"S4 collided t={first.t_us}, again t={again[0].t_us}"
+    n = truth.lost(F4_STATION)
+    total = min(n + 1, MAX_RETRANSMITS + 1)
+    if len(copies) > total:
+        after = "after the ACK" if n < MAX_RETRANSMITS else "a fourth time"
+        return False, why(f"S4 repeated its PICK {after} (t={copies[total].t_us})",
+                          f"{total} transmissions", f"{len(copies)}", copies[total].t_us)
+    want = [first.sf + i for i in range(total)]
+    got = [f.sf for f in copies]
+    if got != want:
+        return False, why(f"S4 PICK with {n} lost copies went out in superframes {got} (want {want})",
+                          f"superframes {want}", f"{got}", first.t_us)
+    return True, f"S4 collided t={first.t_us}, again t={again[0].t_us}, sent {total} times"
 
 
 def _check_unacknowledged(frames: list[Frame], truth: Truth, station: int,
@@ -694,14 +716,19 @@ def _check_unacknowledged(frames: list[Frame], truth: Truth, station: int,
 
 
 def check_retransmit(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
-    results = [_check_f4(frames)] if truth.f4 else []
-    if truth.f6:
-        results.append(_check_unacknowledged(frames, truth, F6_STATION))
-    faulted = {F4_STATION} | ({F6_STATION} if truth.f6 else set())
+    results = [_check_f4(frames, truth)] if truth.f4 else []
+    faulted = {F4_STATION} if truth.f4 else set()
     faulted |= {F7_STATION} if truth.f7_cut else set()  # beacon-resync's business
     for k in truth.working:
+        if k in faulted:
+            continue
+        lost = truth.lost(k)
+        if lost:
+            results.append(_check_unacknowledged(frames, truth, k,
+                                                 None if lost == MAX_RETRANSMITS else lost))
+            continue
         picks = station_frames(frames, k, "PICK")
-        if k not in faulted and len(picks) > 1 and len({(p.seq, p.pick_t_us) for p in picks}) == 1:
+        if len(picks) > 1 and len({(p.seq, p.pick_t_us) for p in picks}) == 1:
             results.append((False, why(f"S{k} repeated an acknowledged PICK (t={picks[1].t_us})",
                                        "1 transmission", f"{len(picks)}", picks[1].t_us)))
     fails = [detail for ok, detail in results if not ok]
