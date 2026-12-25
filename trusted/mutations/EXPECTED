@@ -5,6 +5,8 @@
 # ==== measured on bms14 (commit 41c4e43), 25 Dec 2026, one CPU ====
 # As predicted at each level: reference passes at seeds 7 and 8; the starter and read_harness, leave_process and link_log
 # fail what [level N] says at seed 7 (~/lab-runs/bms14/l1-first, l2-first, l3-first).
+# Level 3, seeds 7 and 8 (m01, m02): f5_next_slot and limits_one_slot_late pass; near_open_current_52a and
+# flat_60a_no_opening fail exactly their always list at both.
 # ==== the other rows are predicted (25 Dec 2026, 06:55) ====
 # For bms14: host twin (trusted/tools/host_twin) at seeds 7 and 8, `TWIN_SEED=7 run_mutations.sh twin <phase of seed 7>`, the
 # seeds of the matrix. bms14 has a flat second in the climb (35 A from 34.9 s), in which firmware that does not derate
