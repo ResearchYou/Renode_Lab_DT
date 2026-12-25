@@ -1,0 +1,34 @@
+id: pinvault
+title: "PinVault: the lock on a drugs cabinet"
+hardware:
+  - 1x nRF52840 (Cortex-M4F) under Renode with the participant's firmware
+  - VaultFront, a trusted C# model of keypad, bolt, battery and non-volatile store
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 120, intermediate: 60, expert: 30}
+learning_goals:
+  - Write a comparison whose duration does not depend on the secret, and reason about it in instructions.
+  - Order operations for a power failure, so that what an attacker has seen is never forgotten.
+  - Choose a limit and a lock-out time from a guessing probability, and implement them to the millisecond.
+  - Restore state at boot without trusting RAM.
+  - Keep a rule (policy) apart from registers and storage, so that it can be tested on the host.
+prerequisites:
+  - C with fixed-width integers, structs and bit operations.
+  - Zephyr 4.4.1 build and run workflow for the nRF52840 DK.
+  - What RAM and non-volatile memory keep when the power goes.
+levels:
+  1: comparison, policy, order of journal and answer, bolt; the journal is given
+checks:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - answers
+  - bolt
+  - lockout
+  - battery-pull
+  - constant-time
+# The host suite of the untouched starter is red, and a red suite ends the run.
+baseline:
+  - build
+  - trusted-inputs

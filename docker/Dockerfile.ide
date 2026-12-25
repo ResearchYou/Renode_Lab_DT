@@ -40,6 +40,15 @@ RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
 COPY docker-compose.yml /home/coder/docker-compose.yml
 COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
 COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
+# The same LEVEL as the challenge image (docker/Dockerfile). A level that has its own firmware or
+# problem replaces the seed of level 1: at level 2 that is a whole tree, not an overlay.
+ARG LEVEL=1
+COPY --chown=coder:coder levels/${LEVEL}/ /opt/challenge-level/
+RUN for part in firmware problem; do \
+        if [ -d "/opt/challenge-level/$part" ]; then \
+            rm -rf "/opt/challenge-seed/$part" && cp -a "/opt/challenge-level/$part" "/opt/challenge-seed/$part"; \
+        fi; \
+    done && rm -rf /opt/challenge-level
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge /home/coder/docker-compose.yml /opt/challenge-seed
 
