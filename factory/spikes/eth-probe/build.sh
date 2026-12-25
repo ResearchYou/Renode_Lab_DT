@@ -2,6 +2,7 @@
 # build.sh <role>...   roles: server client noise
 # Tries candidate random-generator Kconfig lines until one builds (Zephyr 4.4 TCP needs sys_rand_get).
 set -u
+OVERLAY_DIR="${OVERLAY_DIR:-/work/p}"
 cd /work/p
 mkdir -p /workspace/build /workspace/output
 CANDIDATES=(
@@ -25,7 +26,7 @@ build_one() {
   role="$1"; src="$2"; dir="$3"; log="$4"
   num=$(role_num "$role") || return 2
   if west build -p always -b stm32f746g_disco -d "$dir" "$src" -- \
-       -DAPP_ROLE=$num -DEXTRA_DTC_OVERLAY_FILE=/work/p/role-$role.overlay > "$log" 2>&1; then
+       -DAPP_ROLE=$num -DEXTRA_DTC_=$OVERLAY_DIR/role-$role.overlay > "$log" 2>&1; then
     return 0
   fi
   return 1
@@ -66,7 +67,7 @@ if [ -z "$winner_src" ]; then
     cp -a /work/p/node /workspace/node_try
     num=$(role_num server)
     if west build -p always -b stm32f746g_disco -d /workspace/build/try /workspace/node_try -- \
-         -DAPP_ROLE=$num -DAPP_RAND_STUB=1 -DEXTRA_DTC_OVERLAY_FILE=/work/p/role-server.overlay > /workspace/output/build-stub.log 2>&1; then
+         -DAPP_ROLE=$num -DAPP_RAND_STUB=1 -DEXTRA_DTC_=$OVERLAY_DIR/role-server.overlay > /workspace/output/build-stub.log 2>&1; then
       echo "CONFIG_OK stub"
       winner_src=/workspace/node_try
       echo "$winner_src" > /workspace/winner_src
